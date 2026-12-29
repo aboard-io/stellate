@@ -1,35 +1,14 @@
 # The room: where a band stands
 
-The Table is one instrument on one track. Here it becomes a room that several tracks play in: a trombone, a piano and a snare, each
-played by its own track, each heard by the others. Two questions decide the rest: how a track plays a thing (1), and where the
-microphones go (3).
+Assign a track to each instrument to play several parts in one shared Room. A trombone, piano and snare can have independent performances and mixer strips while their sounds reach the same microphones.
+
+See [How it goes](#how-it-goes) for mixer behavior and [Synths in the room](ROOM-SYNTHS.md) for a rack with its own loudspeaker.
 
 ## Three ways
 
-**A. The tracks play into the Table's track.** `playsInto` is there already: a track of notes only, playing another one's instrument.
-
-- Format: nothing new but which thing it means, and that changes with every move of the tracks.
-- Engine: `Hands.cpp` makes one set of keys and pedals of all who play in. For two hands on one piano that is right. For a trombone and
-  a piano it is wrong, and would have to be taken apart again.
-- For a person: no strip. The header says "→ Table", the fader is gone. Three players, one fader.
-
-**B. A place in the room is the track's instrument.** A track's instrument is already `track.host = { id, state }`: a drone, a drum
-machine, the Table itself. One more, `stand`, with one number in it: which thing of the room it stands at.
-
-- Format: no new field in a song. `host: { id: 'stand', state: { slot } }`. The engine's track gets one number, `stands`.
-- Engine: the Table reads the notes of each such track where it reads its own today, on their sample. What the near microphone hears is
-  put where the track's own voices would have been, before its effects. From there it is a track as any.
-- For a person: everything they know. Mute, solo, fader, pan, effects, sends, freeze and stems are the track's. Give the track another
-  sound and it has left the room; Undo, and it is back.
-
-**C. A room of the song's own.** `song.room`, beside tracks and buses, with its own place in the mixer.
-
-- Format: a new part of the song, with its own commands, undo, saving, merging of two songs, and a strip that is neither track nor bus.
-- Engine: a stage between the voices and the tracks; the Table is made twice.
-- For a person: clear, and one more thing to learn. The Table and the room would do the same and be two.
-
-**B is taken.** It costs one number, and what is hardest to get right (mute, solo, moving tracks, two hands on one piano) is what tracks do
-already. What it does not give: two rooms in one song. There is one Table in a song, and so one room.
+- **Play a shared instrument.** Route a second track of notes to the same instrument with `playsInto`. The engine combines keys and pedals in `Hands.cpp`. Both performances share a mixer strip.
+- **Play an object in the Room.** Use a stand host, `{ id: 'stand', state: { slot } }`. The engine reads the track's notes at their sample positions and returns the near microphone signal before the track's effects. The track retains mute, solo, level, pan, sends, freeze and stem export.
+- **Place a rack or drum machine.** Keep its patch on the track and use `track.stands` to associate it with a loudspeaker in the Room. The strip plays the direct signal. The room receives the loudspeaker signal.
 
 ## How it goes
 
@@ -38,33 +17,33 @@ piano. By hand, by a roll or by a machine it is played whoever stands there. Wit
 Every player has their own keys, three pedals, bend and loudness. The notes of the room's own track go to the chosen thing, as before, if
 nobody else stands there.
 
-**Mute and solo.** A muted player stops playing: it is not enough to shut the microphone, for the others hear it too. The instrument still
-answers in the pair. Solo a player, and only they play, heard by their own microphone and by the room. Solo the room, and all play, heard by
-the pair alone.
+**Mute and solo.** Muting a player stops the performance at its source. Closing the near microphone alone would still let other instruments hear the player. A muted instrument can still resonate into the stereo pair. Solo a player to hear that performance through its near microphone and the pair. Solo the Room to keep all players active and hear only the pair.
 
 **Microphones.** The near one stands 30 cm from its instrument and is turned to it, so it hears a neighbour as softly as distance makes it,
 and half of that. It is mono. The pair is the Table's two microphones, and its strip is the Table's track. A thing on a string has no
 microphone: its sound goes where the string goes, once.
 
-**DRY · ROOM**, one slider: left, the near ones alone; right, the pair alone; in the middle both, as they are.
+**DRY · ROOM** controls the balance. At the left you hear only near microphones. At the right you hear only the stereo pair. The midpoint keeps both at their original levels.
 
-**The order.** The Table's track is worked out first of all tracks, so that the near microphones are there when the others begin. Nobody is
-a block late, and there is nothing for the delay compensation to know.
+**Processing order.** The engine processes the Table track first. Each player's near microphone is ready in the same block, so routing through the Room needs no extra delay compensation.
 
-**Hearing.** Every ear reads what was in the air a step ago or more, and all publish together, so the order of things does not matter. An
-ear is far softer than an instrument, and what comes in is held to a limit: a round of things that hear each other dies away. Under -90 dB
-an ear is shut.
+**Hearing.** Every instrument reads pressure from at least one simulation step earlier. All instruments publish together, so changing their order leaves the result unchanged. Low gain and limited input let feedback between instruments die away. Paths below −90 dB switch off.
 
 **The room itself.** Choose width, depth, height and a finish from curtain, wood, plaster, stone, felt and glass.
 The pair hears the direct sound, four walls, the ceiling, the floor and a diffuse tail. The room and each player have their own
 rack of mixer inserts. See [the physics review](ROOM-PHYSICS.md) for the signal paths and how edits reach them.
 
-**Who hears.** The microphones, never the camera.
+**Who hears.** Moving a microphone changes the recording. Moving a camera changes the view.
+
+For a numerical comparison of two seats in an SDK app, use RoomKit.
+
+```include
+source:room-seat-measurements
+```
 
 ## What it costs
 
-One core of a shared machine, on which the same open piano took anything from 27 to 35 %. So each beat is the fastest of several passes, and
-where it was measured before and after the last merges both are given. Whole passes of Everybody ran from 45 to 87 %.
+These CPU measurements used one core of a shared machine. The same open piano used 27–35% across runs, and full passes of Everybody varied from 45% to 87%. The table takes the fastest of several passes for each beat and includes both results where measurements straddled a merge.
 
 | | on the whole | the dearest beat |
 |---|---|---|
@@ -73,8 +52,7 @@ where it was measured before and after the last merges both are given. Whole pas
 | Everybody, the piano without its pedal | 28 % | 35 % |
 | Six, and nobody plays | 2 % | |
 
-The strings of the open piano are the dearest thing by far. What sleeps: a thing that is quiet and hears nothing; every ear, three seconds
-after the last player; any way through the air under -90 dB. Nothing gets simpler with distance yet: a thing sounds in full or not at all.
+The open piano strings cost the most CPU time. A quiet object sleeps when it hears nothing. All listeners sleep three seconds after the last player stops. Air paths below −90 dB switch off. Distance affects level, but an active model always runs at full detail.
 
 ## Left to others, and left out
 
@@ -86,7 +64,7 @@ heard by the others.
 
 Two lists in the Room's state, in sixteenths of its own round (`bars`):
 
-- `flings`: `[when, what, x, y, z, vx, vy, vz, turns x, y, z]`, at most 48. What: brick, ball, coin, mallet, axe, 0 to 4. Centimetres and
+- `flings`: `[when, what, x, y, z, vx, vy, vz, turns x, y, z]`, at most 512 per round (`MOST_FLINGS` in `src/stellate88/table/Thing.h`). What: brick, ball, coin, mallet, axe, 0 to 4. Centimetres and
   centimetres a second. It is thrown as a hand would throw it, and it belongs to the round: a jump into the middle finds the same things
   broken, and the next round begins whole.
   For an instrument, use `100 + slot`. Three nulls for the place mean it leaves its stand.
@@ -101,8 +79,7 @@ A start may have `parts: [8, 8, 6]`: its players' notes are then cut into a scen
 
 ## The arrangement in the room
 
-Arrange, Room and Map in the bar are three views of one song. The track that is chosen, what plays and what is solo carry over.
-Address of each: `#song`, `#room/in`, `#map`.
+The top bar offers Arrange, Room, Canvas and Map. Switching views keeps the selected track, playback and solo state. Use `#song` for the arrangement, `#room/in` for the Room and `#map` for the Map. See [the surface](SURFACE.md) for navigation.
 
 `stand.all` gives every track that has none yet a place, in one step:
 

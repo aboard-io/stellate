@@ -1,6 +1,8 @@
-// Bidirectional DAWproject (v1.0) open interchange (.dawproject ZIP: metadata.xml + project.xml + optional audio/*.wav).
-// Uses S88Zip (zero-dependency pure-JS ZIP). No DOMParser required — includes a tiny pure-JS XML parser so it works
-// identically in browsers and Node. Defines S88DawProject.
+// @handbook dawproject-package
+// A `.dawproject` file is a ZIP archive. Read `project.xml` for the arrangement,
+// `metadata.xml` for descriptive fields and `audio/` for any embedded recordings.
+// Use `exportProject` to write the archive and `importProject` to read it back.
+// @endhandbook
 (function (root) {
 'use strict';
 

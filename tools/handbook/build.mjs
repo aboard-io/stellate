@@ -1,6 +1,8 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import MiniSearch from 'minisearch';
+import { readingOrder } from './contents.mjs';
+import { excerpts } from './excerpts.mjs';
 import { apiPages } from './api.mjs';
 import { expand, render } from './markdown.mjs';
 import { localize, readerLocale } from './locale.mjs';
@@ -9,7 +11,10 @@ import { manualAnchors } from './manual.mjs';
 import { nativePages } from './native.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const out = path.join(root, 'build/handbook');
+const destination = path.join(root, 'build/handbook');
+mkdirSync(path.dirname(destination), { recursive: true });
+const out = mkdtempSync(destination + '-');
+process.on('exit', () => rmSync(out, { recursive: true, force: true }));
 const read = file => readFileSync(path.join(root, file), 'utf8');
 const write = (name, data) => writeFileSync(path.join(out, name), data);
 const tag = process.argv.includes('--locale') ? process.argv[process.argv.indexOf('--locale') + 1] : 'en';
@@ -48,7 +53,7 @@ function* passages(page, sections) {
     const excerpt = body.replace(/^#+ .*\n?/, '').replace(/<!--.*?-->/gs, '')
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[\x60*|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 145);
     yield {
-      id: page.id + '/' + section.slug, page: page.id, title: page.title, group: page.group,
+      id: page.id + '/' + section.slug, page: page.id, title: page.title, group: page.group, part: page.part,
       heading: section.text, slug: section.slug, body, excerpt, line: section.line + 1,
     };
   }
@@ -64,19 +69,20 @@ function catalog() {
   };
 }
 
-const guides = ['start', 'studio', 'signal', 'agents', 'standard', 'writing', 'credits']
+const guides = ['start', 'contents', 'studio', 'signal', 'agents', 'standard', 'writing', 'credits']
   .map(id => chapter('docs/handbook/' + id + '.md', 'Guides', id));
 guides.splice(1, 0, catalog(), chapter('docs/KITS.md', 'Guides', 'architecture'));
 
 const api = apiPages(root, manifest.kits);
-const pages = [...guides, ...api, ...await nativePages(root), ...library()];
+const references = await nativePages(root);
+const pages = [...guides, ...api, ...library(), ...references, ...excerpts(root)];
 const byId = new Map();
 const files = new Map();
 for (const page of pages) {
   if (!/^[a-z0-9-]+$/.test(page.id) || byId.has(page.id)) throw new Error('Invalid or duplicate page: ' + page.id);
   if (!existsSync(path.join(root, page.source.split('#')[0]))) throw new Error('Unknown source: ' + page.source);
   byId.set(page.id, page);
-  files.set(page.source, page.id);
+  if (page.group) files.set(page.source, page.id);
 }
 
 mkdirSync(path.join(out, 'pages'), { recursive: true });
@@ -151,9 +157,12 @@ const index = [];
 const book = [];
 const links = [];
 const anchors = new Map();
-for (const page of localized.values()) {
+const ordered = readingOrder(localized, JSON.parse(read('ui/docs/index.json')));
+const chapters = [...guides, ...api, ...ordered, ...pages.filter(p => p.group === 'Libraries'), ...references];
+for (const chapter of chapters) {
+  const page = chapter.part ? chapter : localized.get(chapter.id);
   const { id, group, source, title } = page;
-  if (group === 'Guides') {
+  if (/^(?:`{3,}|~{3,}) *include\s*$/m.test(page.markdown)) {
     page.markdown = expand(page, localized);
     page.anchors = render({ ...page, anchors: null, markdown: expand(byId.get(id), byId) }, files).sections;
   }
@@ -163,7 +172,7 @@ for (const page of localized.values()) {
     if (href.startsWith('#/')) links.push([id, href]);
   }
   search.addAll([...passages(page, rendered.sections)]);
-  index.push({ id, group, title, source, view: sourceLink(source) });
+  index.push({ id, group, part: page.part, title, source, view: sourceLink(source) });
   write('pages/' + id + '.html', rendered.html);
   write('pages/' + id + '.md', page.markdown + '\n');
   book.push('<!-- ' + source + ' -->\n' + page.markdown);
@@ -179,7 +188,19 @@ write('search.json', JSON.stringify(search));
 write('llms.txt', ['# Stellate SDK', '', '> Read the quickstart first. Fetch one Markdown page at a time. Source paths are relative to the checkout.', '',
   ...index.flatMap((p, i) => [
     ...(p.group !== index[i - 1]?.group ? ['\n## ' + p.group + '\n'] : []),
+    ...(p.part && p.part !== index[i - 1]?.part ? ['\n### ' + p.part + '\n'] : []),
     '- [' + p.title + '](pages/' + p.id + '.md)',
   ])].join('\n') + '\n');
 write('llms-full.txt', book.join('\n\n---\n\n') + '\n');
+// Publish a complete build. Reusing the directory would ship deleted chapters,
+// translations and source snapshots on the next build.
+const previous = out + '-previous';
+if (existsSync(destination)) renameSync(destination, previous);
+try {
+  renameSync(out, destination);
+} catch (error) {
+  if (existsSync(previous)) renameSync(previous, destination);
+  throw error;
+}
+rmSync(previous, { recursive: true, force: true });
 console.log('Generated ' + index.length + ' pages and ' + search.documentCount + ' searchable sections in build/handbook.');

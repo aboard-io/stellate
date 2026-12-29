@@ -1,5 +1,5 @@
 // Stellate 88 EffectKit — Layer 1 (MIT)
-// Captures the Effect Labs architecture (docs/EFFECT-LABS.md, docs/EFFECT-LABS-FACES.json),
+// Captures the Effect Labs architecture (docs/EFFECT-LABS.md, kits/effect-kit/faces.json),
 // declarative effect/lab state -> native CommandKit parts, and DSP curve visualizers.
 // Zero static node:* imports; works natively in both browsers and Node.
 import { definePart } from '../command-kit/index.mjs';
@@ -7,7 +7,7 @@ import { FxMeasure, FxPictures } from '../../ui/lib/audio-visuals/index.mjs';
 
 import { readJson, optionalAsset } from '../shared/assets.mjs';
 
-const FACES_URL = new URL('../../docs/EFFECT-LABS-FACES.json', import.meta.url);
+const FACES_URL = new URL('./faces.json', import.meta.url);
 
 export { FxMeasure, FxPictures };
 
@@ -18,7 +18,16 @@ export const EFFECT_LIMITS = Object.freeze({
   supportsDrawingTables: true,
 });
 
-/** Canonical ordered signal path shared across all Effect Labs (docs/EFFECT-LABS.md). */
+// @handbook lab-signal
+// Follow the processed signal from Input to Mix. A split sends frequency ranges to
+// separate parts. The bands join before the output stage. Moving a bend after
+// the sum changes which frequencies reach it together.
+//
+// Mix blends the processed signal with the dry branch. At zero, listen for the
+// original note. At full Mix, a closed gate should give you silence. Compare
+// the two endpoints before checking any intermediate setting.
+// @endhandbook
+/** Ordered signal stages. Skip stages the selected lab does not use. */
 export const SOUND_PATH_STAGES = Object.freeze([
   'dry-fork', 'input', 'pre-tilt', 'pre-split-parts', 'split',
   'band-parts', 'sum', 'undo-tilt', 'post-sum-parts', 'even',
@@ -31,7 +40,7 @@ export const EFFECT_LABS = Object.freeze([
   { id: 'filterlab', name: 'Filterlab', front: ['Cutoff', 'Resonance', 'Drive', 'Follow', 'Mix'], about: 'Dual linked filters in series or parallel with envelope follow.' },
   { id: 'limitlab', name: 'Limitlab', front: ['Threshold', 'Ratio', 'Attack', 'Release', 'Mix'], about: 'Dynamics, compressor, and true-peak look-ahead limiter.' },
   { id: 'freqlab', name: 'Freqlab', front: ['Shift', 'Amount', 'Width', 'Range', 'Mix'], about: 'Dynamic multi-band EQ with per-band sidechain detection.' },
-  { id: 'delaylab', name: 'Delaylab', front: ['Time', 'Feedback', 'Tone', 'Duck', 'Mix'], about: 'Multi-tap tempo-synced echo and ducked feedback delays.' },
+  { id: 'delaylab', name: 'Delaylab', front: ['Time', 'Feedback', 'Tone', 'Duck', 'Mix'], about: 'Layer clean, reversed and granular taps on one delay line.' },
   { id: 'verblab', name: 'Verblab', front: ['Decay', 'Size', 'Pre-delay', 'Tone', 'Mix'], about: 'Shared reverb tail, geometry, pre-delay, and high/low decay.' },
   { id: 'modlab', name: 'Modlab', front: ['Rate', 'Depth', 'Width', 'Phase', 'Mix'], about: 'Chorus, flanger, phaser, and frequency shifting.' },
   { id: 'pitchlab', name: 'Pitchlab', front: ['Pitch', 'Strength', 'Speed', 'Formant', 'Mix'], about: 'Pitch shifting, formant control, and note-level tuning.' },

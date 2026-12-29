@@ -5,9 +5,7 @@
 // A program that this one writes files for, or that people hold beside it, is not one it was drawn from, and has to
 // be called by its name (Ableton Live, whose sets, racks and controllers it makes and reads): that is not in NAMES. The bare model numbers players use as words for a
 // sound (303, 808, 909) may stay in prose as a genre's shorthand, but never in a name the screen shows (SHOWN: a
-// preset's, a kit's or its pads', a sample's, a set's, a card's, a song's or its tracks', a band's chair). An older
-// song's old values are read under the new names by ui/os/doc/schema.js S.RENAMED, whose block is fenced off with
-// "real-names: off" and "real-names: on".
+// preset's, a kit's or its pads', a sample's, a set's, a card's, a song's or its tracks', a band's chair).
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -54,7 +52,7 @@ const ABOUT = [
   // A lab's id, which its address and old songs hold.
   { names: ['Buchla'], files: 'tools/grid-off\\.json|ui/model-d\\.|tests/sketch-spl\\.test\\.mjs|' + LISTS },
   // The engine's struck model has this name, and songs keep it. Taking it out takes a new name in the engine, and
-  // S.RENAMED for the songs, in one change.
+  // the factory songs in the same change.
   { names: ['Clavinet'], files: 'src/stellate88/(BuiltKind|Kinds|StruckKeys|SynthParts)\\.|ui/model\\.js|ui/kit/synth-icons\\.js|ui/os/core/net-units\\.js|tools/(fit|model_lab)/|ui/genres\\.json|ui/spl/genres/|' + LISTS },
   // What people call their tracks, and what the export's own library calls its sounds: read, to choose a sound.
   { names: ['Rhodes', 'Leslie', 'Clavinet', 'Motown'], files: 'ui/os/export/|ui/os/doc/note-score\\.js|tools/ableton/donor/' },

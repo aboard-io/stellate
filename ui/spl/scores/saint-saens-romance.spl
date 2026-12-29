@@ -582,14 +582,10 @@ piano_left_hand.patterns = [
 # HORN
 horn.patch = {
   name: "French horn, model", "filter": 0, gain: 20.99, slop: 4, player: 50,
-  ops: [
-    {
-      "type": "BRASS", wave: 3, pos: 86, cons: 55, env: {a: 45, s: 100, r: 200}, table: "", posY: 64,
-      morph: {stages: []}, damp: 47, snap: 30,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "french-horn", controls: {
+    breath: 86, lip: 64, tongue: 55, flutter: 0,
+    valve: 0, hand: 30, brass: 47, players: 0,
+  }},
   lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50}],
   mod: [
     {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
@@ -600,11 +596,9 @@ horn.patch = {
 piano_right_hand.patch = {
   name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 18.31, slop: 0,
   sympathy: 30,
-  ops: [
-    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "concert-grand", controls: {
+    hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50,
+  }},
 }
 
 data.tracks = [horn, piano_right_hand, piano_left_hand]

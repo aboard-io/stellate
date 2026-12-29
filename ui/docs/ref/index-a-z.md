@@ -719,6 +719,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Mixer and effects](../limits.md#mixer-and-effects), Limits
 - [Mixer commands](cmd-mix.md)
 - [Mixing](../mixing.md)
+- [Mixing grains with echoes](../delaylab.md#mixing-grains-with-echoes), Delaylab
 - [Mixing the pads](../drum-kits.md#mixing-the-pads), Drum kits
 - [Mixing two songs on the decks](../live.md#mixing-two-songs-on-the-decks), Playing live
 - [Model a recording](../model-recording.md)

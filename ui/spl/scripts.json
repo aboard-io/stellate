@@ -5855,6 +5855,18 @@
  ],
  "instruments": [
   {
+   "id": "alto-sax",
+   "name": "ALTO SAXOPHONE",
+   "path": "spl/instruments/alto-sax.spl",
+   "about": "Add a little growl to a held note and listen for the voice behind the reed."
+  },
+  {
+   "id": "bassoon",
+   "name": "BASSOON",
+   "path": "spl/instruments/bassoon.spl",
+   "about": "Try a softer double reed on a low note and compare the attack."
+  },
+  {
    "id": "bowed-bar",
    "name": "BOWED BAR",
    "path": "spl/instruments/bowed-bar.spl",
@@ -5867,10 +5879,52 @@
    "about": "BOWED PLATE: a bow on the edge of a steel plate, fingers on its still lines, as a player draws figures in sand on one."
   },
   {
+   "id": "celesta",
+   "name": "CELESTA",
+   "path": "spl/instruments/celesta.spl",
+   "about": "Strike a metal bar near its end and listen to the ringing tail."
+  },
+  {
+   "id": "cello",
+   "name": "CELLO",
+   "path": "spl/instruments/cello.spl",
+   "about": "Compare a slow bow stroke with a faster one on a low note."
+  },
+  {
+   "id": "clarinet",
+   "name": "CLARINET",
+   "path": "spl/instruments/clarinet.spl",
+   "about": "Hold a note and loosen the grip on the reed for a darker tone."
+  },
+  {
    "id": "clavi",
    "name": "CLAVI",
    "path": "spl/instruments/clavi.spl",
    "about": "CLAVI: a tangent that strikes the string and stays on it, stopping it where it presses, and a pickup under it"
+  },
+  {
+   "id": "concert-grand",
+   "name": "CONCERT GRAND",
+   "path": "spl/instruments/concert-grand.spl",
+   "about": "Listen to a chord with the lid open, then close it and compare the attack."
+  },
+  {
+   "id": "cornett",
+   "name": "CORNETT",
+   "path": "spl/instruments/cornett.spl",
+   "about": "Try a light tongue attack on this wooden horn with finger holes."
+  },
+  {
+   "id": "flugelhorn",
+   "name": "FLUGELHORN",
+   "path": "spl/instruments/flugelhorn.spl",
+   "about": "Compare a round, gentle attack with a firmer brass tone."
+  },
+  {
+   "id": "flute",
+   "name": "FLUTE",
+   "path": "spl/instruments/flute.spl",
+   "about": "Change the angle of the air across the lip plate, then add a breath pulse."
   },
   {
    "id": "flutepiano",
@@ -5883,6 +5937,12 @@
    "name": "FOLDS",
    "path": "spl/instruments/folds.spl",
    "about": "THE VOICE AS PARTS: two-mass vocal folds between the lungs and trachea (a duct, an absorbing end) and the vocal tract,"
+  },
+  {
+   "id": "french-horn",
+   "name": "FRENCH HORN",
+   "path": "spl/instruments/french-horn.spl",
+   "about": "Move the hand into the bell to hear an open note turn into a stopped one."
   },
   {
    "id": "gm-128",
@@ -5958,6 +6018,30 @@
    "about": "KETTLE: a felt mallet on a stretched membrane over a kettle of air. The note is the (1,1) mode of the head, as a"
   },
   {
+   "id": "marimba",
+   "name": "MARIMBA",
+   "path": "spl/instruments/marimba.spl",
+   "about": "Compare soft and hard mallets on a low wooden bar."
+  },
+  {
+   "id": "melodic-tom",
+   "name": "MELODIC TOM",
+   "path": "spl/instruments/melodic-tom.spl",
+   "about": "Hold a note for a drum roll, then compare soft and firm strokes."
+  },
+  {
+   "id": "nylon-guitar",
+   "name": "NYLON-STRING GUITAR",
+   "path": "spl/instruments/nylon-guitar.spl",
+   "about": "Move from fingertip to nail and listen for the change in a single pluck."
+  },
+  {
+   "id": "oboe",
+   "name": "OBOE",
+   "path": "spl/instruments/oboe.spl",
+   "about": "Start a high note softly and adjust the grip on the double reed."
+  },
+  {
    "id": "pickup-string",
    "name": "PICKUP STRING",
    "path": "spl/instruments/pickup-string.spl",
@@ -6006,16 +6090,40 @@
    "about": "SLAP TUBE: a foam paddle slapped on the end of a plastic pipe. While the paddle is down the pipe is shut and pushes back;"
   },
   {
+   "id": "steel-guitar",
+   "name": "STEEL-STRING GUITAR",
+   "path": "spl/instruments/steel-guitar.spl",
+   "about": "Play a bright chord near the bridge and let the open strings ring."
+  },
+  {
    "id": "struck-string",
    "name": "STRUCK STRING",
    "path": "spl/instruments/struck-string.spl",
    "about": "STRUCK STRING: a felt hammer on three strings of a key, tuned a little apart, on a bridge that gives: the board"
   },
   {
+   "id": "trombone",
+   "name": "TROMBONE",
+   "path": "spl/instruments/trombone.spl",
+   "about": "Play two connected notes and slow the slide between them."
+  },
+  {
    "id": "tromborgan",
    "name": "TROMBORGAN",
    "path": "spl/instruments/tromborgan.spl",
    "about": "TROMBORGAN: the player's lips on a rank of pipes, an octave and fifths above, all fed from one chest. The lips lock"
+  },
+  {
+   "id": "trumpet",
+   "name": "TRUMPET",
+   "path": "spl/instruments/trumpet.spl",
+   "about": "Start with an open bell and try each mute on the same short phrase."
+  },
+  {
+   "id": "tuba",
+   "name": "TUBA",
+   "path": "spl/instruments/tuba.spl",
+   "about": "Hold a low note and increase breath pressure until the sound fills out."
   },
   {
    "id": "unison",
@@ -6028,6 +6136,18 @@
    "name": "UNIVERSAL TRAINED INSTRUMENT (ML GM-128)",
    "path": "spl/instruments/universal-gm.spl",
    "about": "One trained Neural-DDSP instrument (ddsp-gm.bin) covering & morphing across all 128 GM programs."
+  },
+  {
+   "id": "vibraphone",
+   "name": "VIBRAPHONE",
+   "path": "spl/instruments/vibraphone.spl",
+   "about": "Let a bar ring while the motor moves the vanes under it."
+  },
+  {
+   "id": "violin",
+   "name": "VIOLIN",
+   "path": "spl/instruments/violin.spl",
+   "about": "Move the bow toward the bridge and listen to the upper strings."
   },
   {
    "id": "wind-harp",

@@ -14,7 +14,7 @@
 const Y = root.S88Yard, K = root.S88SeqKit; if (!Y) return; const { KINDS, FIELDS, WORLD } = Y, STEPS = 120, DT = 1 / 240, WIDE = Y.WIDE / 10, HIGH = Y.HIGH / 10, QUIET = 0.5, APART = 10, LOOSE = 12, TOGETHER = 6, SOFT = 0.4, HARD_BLOW = 13, USUAL_BLOW = 9, AGAIN = 180;
 /** @type {any} */ let R = null; /** @type {Promise<boolean> | null} */ let coming = null;
 // (it is a module and it waits for its own WebAssembly: a page with none of these things asks for nothing)
-const ready = () => coming || (coming = import(root.document ? new URL('lib/rapier/rapier.js', root.document.baseURI).href : '../../lib/rapier/rapier.js') // (with no page, from beside this file)
+const ready = () => coming || (coming = import(root.location?.href ? new URL('lib/rapier/rapier.js', root.location.href).href : '../../lib/rapier/rapier.js') // (with no page, from beside this file)
   .then((/** @type {any} */ m) => m.init().then(() => { R = m; W.on = true; return true; })).catch((/** @type {any} */ e) => { coming = null; throw e; }));
 // what meets what
 const LAND = 1, BALL = 2, BOB = 4, FLY = 8, HARD = 16, HEAD = 32, SCENT = 64, NEEDLE = 128, MARK = 256, meets = (/** @type {number} */ is, /** @type {number} */ what) => (is << 16) | what;

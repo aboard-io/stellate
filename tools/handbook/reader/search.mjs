@@ -10,8 +10,8 @@ function tokenize(text) {
 
 export const options = {
   tokenize,
-  fields: ['title', 'heading', 'body'],
-  storeFields: ['page', 'title', 'group', 'heading', 'slug', 'excerpt', 'line'],
+  fields: ['part', 'title', 'heading', 'body'],
+  storeFields: ['part', 'page', 'title', 'group', 'heading', 'slug', 'excerpt', 'line'],
 };
 
 export function find(index, query, limit = 12) {

@@ -114,10 +114,66 @@ double pitch(const std::vector<float>& a, double t0, double t1, double lo = 50, 
 double cents(double hz, double want) { return 1200 * std::log2(hz / want); }
 double hzOf(int n) { return 440 * std::pow(2.0, (n - 69) / 12.0); }
 std::string num(double v) { char b[32]; std::snprintf(b, sizeof b, "%.3g", v); return b; }
+
+// Exercise the public instrument schema and the scalar playback branch
+// independently of the editor or its four-operator patch builder.
+void modelVoices() {
+    const Json direct = Json::parse(R"({"instrument":{"family":"model","id":"concert-grand","controls":{"hardness":64}}})");
+    const Json factory = Json::parse(R"({
+        "name":"Grand piano, model","algo":11,"filter":0,"gain":17.81,"level":90,
+        "menv":{"a":0,"d":950,"s":0,"r":300},"panMode":3,"width":40,
+        "slop":0,"sympathy":30,"player":50,"handling":20,
+        "ops":[{"type":"PIANO","wave":0,"vel":0,"pos":64,"posY":64,"posZ":64,
+                "detune":12,"damp":50,"snap":50,"sub":0,"dens":50}]
+    })");
+    const auto document = [](const Json& patch) {
+        Json song = Json::parse(R"({"v":5,"seed":12345,"tracks":[{"midiCh":1,"sends":[0,0,0]}]})");
+        song.find("tracks")->at(0).set("patch", patch);
+        return song;
+    };
+    const auto strike = [&](const Json& patch) {
+        return renderMidi(document(patch).dump(), .6, [](int block) {
+            std::vector<MidiEvent> events;
+            if (block == 0) events.push_back({0, 0x90, 60, 91});
+            if (block == blockAt(.25)) events.push_back({0, 0x80, 60, 45});
+            return events;
+        });
+    };
+    const auto piano = strike(direct);
+    check(finite(piano) && peak(piano) > 0 && piano == strike(factory),
+          "Model voices: the concert grand matches the factory strike and release sample for sample");
+    Json stale = direct;
+    stale.set("ops", Json::parse(R"([{"type":"OSC","mangles":[{}]}])"));
+    stale.set("n9Mat", Json::parse("[[1,0,2,100]]"));
+    stale.set("algo", 0);
+    check(strike(stale) == piano, "Model voices: stray routing cannot replace a direct instrument");
+
+    Studio st;
+    st.prepare(SR, 256);
+    check(st.setSong(document(direct)) &&
+          st.setValues(Json::parse(R"([[["tracks",0,"patch","instrument","controls","hardness"],117]])")),
+          "Model voices: edit a named control without replacing the song");
+    const Json saved = Json::parse(st.songJson(false))["tracks"][0]["patch"];
+    check(!saved.has("ops") && !saved.has("algo") && saved["instrument"]["controls"]["hardness"].num() == 117 &&
+          strike(saved) != piano, "Model voices: edits survive saving and change the next strike");
+    const auto extreme = patchFromJson(Json::parse(R"({
+        "instrument":{"id":"concert-grand","family":"model","controls":{"hardness":255,"spread":-1}},
+        "gain":0
+    })"));
+    check(extreme.ops.front().pos == 127 && extreme.ops.front().detune == 0 && extreme.gain == 0,
+          "Model voices: clamp each control to its own range and respect explicit zero gain");
+    const auto wrongFamily = patchFromJson(Json::parse(R"({"instrument":{"family":"drums","id":"concert-grand"}})"));
+    check(wrongFamily.cost == 0, "Model voices: an ID cannot select a voice from another family");
+    const auto tom = patchFromJson(Json::parse(R"({"instrument":{"family":"drums","id":"melodic-tom"}})"));
+    check(tom.source == PatchVoice::Source::Direct && tom.cost == opCost(tom.ops.front()),
+          "Model voices: a drum uses one physical voice");
+}
 } // namespace
 
 int main(int argc, char** argv) {
     if (argc > 1 && std::strcmp(argv[1], "--js") == 0) { std::printf("%s", kind::jsTable()); return 0; }
+    modelVoices();
+    if (argc > 1 && std::strcmp(argv[1], "--model-voices") == 0) return failures ? 1 : 0;
     std::string ui = "ui";
     for (const char* d : { "ui", "../ui", "../../ui" }) if (std::ifstream(std::string(d) + "/tables.json")) { ui = d; break; }
     lj = readFile(ui + "/samples.json"); lw = readFile(ui + "/samples.wav"); tj = readFile(ui + "/tables.json"); tw = readFile(ui + "/tables.wav");

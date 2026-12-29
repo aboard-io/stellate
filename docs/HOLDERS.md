@@ -2,11 +2,9 @@
 
 ![Projected outlines of the nine seated tracks](holders.png)
 
-The orange instruments are in the front row. The blue instruments are in the
-back row. At 23° down and 8.5 m from the centre, all nine projected shapes
-retained 100.0% of their area to one decimal place. The check uses the Room
-seat planner and the triangles drawn at medium detail. It cannot show the
-effect of the lamps on the finish, shadows, or visibility from other angles.
+Use this projection to check whether a holder hides another instrument. Orange outlines show the front row and blue outlines show the back row.
+
+At a downward angle of 23° and a distance of 8.5 m from the center, each of the nine instruments retained 100.0% of its projected area to one decimal place. The check combines the Room seat planner with medium-detail triangles. It measures occlusion from this one viewpoint. Verify shadows, finishes and other angles in the Room.
 
 Rebuild the drawing with `S88_ENGINE_DIR=build/next node tools/holder-proof.mjs`.
 The tool writes `build/holders.svg` and prints each visible fraction. To update
@@ -14,12 +12,7 @@ the image here, run `rsvg-convert -o docs/holders.png build/holders.svg`.
 
 ## Measurements
 
-The middle is halfway between the highest and lowest points of the resting
-instrument mesh, including the playing mechanism and excluding its added
-holder. A mouthpiece or drumhead can be well above that midpoint. The total
-includes the holder. Self-standing means the original construction needs no
-additional support. The marimba from the nine-track example is included for
-comparison. The tapper is a freestanding player.
+The **middle** is halfway between the highest and lowest points of the resting instrument mesh, including the playing mechanism and excluding the holder. The mouthpiece or drumhead may sit well above that point. **Total** includes the holder. A self-standing instrument needs no added support. The marimba from the example provides a comparison. The tapper stands independently.
 
 | Instrument | Holder | Middle (cm) | Total (kg) | Holder (kg) | Self-standing |
 |---|---|---:|---:|---:|---|

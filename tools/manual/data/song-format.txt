@@ -65,6 +65,9 @@ A sound is a patch. A patch holds up to four operators, one filter, the envelope
 The song object is the outermost one. It holds the tempo, the key, the tracks, the arrangement and the settings of the mixer.
 
 @@ song skip=prog,fold,s85
+note = A note about the song, such as the credit for a score
+stage = The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix and level
+optics = The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order
 v = The version of the format
 name = The name of the song
 id = An identifier that the program gives the song
@@ -74,7 +77,7 @@ swingDiv = The note that swings: 8 for eighths, 16 for sixteenths
 key = The key note, where 0 is C and 11 is B
 scale{one of 16 names: see [Scales](ref/ref-scales.md)} = The scale
 meter = The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths
-theory = What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide
+theory = The IDs of the rhythm, scale, tuning and guide chosen from [Music of the world](theory.md)
 tuning = The tuning of the whole song: see [Tuning](#tuning)
 ref = The note that the tuning is measured from, and its frequency: `n`, a MIDI note, and `hz`. None is A at 440 Hz
 console = The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it
@@ -107,7 +110,7 @@ limits = What the song may use of the engine: see [Limits of the song](#limits-o
 mix = The master strip: see [Master strip](#master-strip)
 video = The picture: see [Video](#video). None is no picture
 film = The film that the picture is made from. None is no film
-tapeTable = The Tape Table: the loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
+tapeTable = The tape in the Room, its loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
 zones = The key zones of the keyboard: see [Key zone](#key-zone)
 midiKnobs = The settings of the song that follow a MIDI controller: the number of the controller, and the place of the setting. See [MIDI](midi.md)
 lossDry = How loud the song is under the Loss loops, in percent
@@ -286,9 +289,12 @@ curve = The shape of the line to the next point
 A track is one line of the song: its sounds, its patterns and its strip on the mixer. For what the fields do in use, see [Tracks](tracks.md).
 
 @@ tracks.[] skip=insert
+stickies = The effects and movements on the track. Each entry has a recipe ID, a start in bars, a length in beats and an amount
+stands = The number of the synth in the Room that plays this track's rack or drum machine. -1 means none
+depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
 freeze = The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made.
 name = The name of the track
-color{RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK} = The colour of the track
+color{RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK} = The color of the track
 mode = How the track plays: 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO
 patch = The sound of the track: see [Patch](#patch)
 kit = The pads of a drum track, one patch for each. Pads 0 to 7 play
@@ -347,7 +353,7 @@ vecOn = The vector stick, which balances the four operators
 vecX = The stick from left to right
 vecY = The stick from bottom to top
 vecOrbit = Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side
-mic = The microphone chosen for it, and how far away it is, in metres. The engine does not read it
+mic = The microphone chosen for it, and how far away it is, in meters. The engine does not read it
 mixWas = What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it
 kindWas = The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it
 vid = The video layer that the notes play: 0 none
@@ -383,7 +389,7 @@ kit = The pads, on a drum track
 render = How the place is made: for headphones, for loudspeakers, or off
 az = The direction around the listener, in degrees. 0 is in front
 el = The height, in degrees. 90 is overhead
-dist = The distance, in metres
+dist = The distance, in meters
 doppler = Bends the pitch as the track moves
 air = Dulls the sound with distance
 @@end
@@ -461,7 +467,7 @@ hits = The attacks that were found in the take, in frames
 passes = In a recording round a loop, the frames where the later passes begin
 sung = The notes that were found in the recording, and what was done to them: see [Putting a voice in tune](sung-notes.md)
 name = The name on the clip
-col = The colour of the clip: 0 blue, 1 green, 2 amber, 3 red, 4 violet, 5 cyan, 6 grey, 7 black. Left out, it is the colour of the track
+col = The color of the clip: 0 blue, 1 green, 2 amber, 3 red, 4 violet, 5 cyan, 6 gray, 7 black. Left out, it is the color of the track
 comp = The comp that made the clip, by its `id`. Empty is none
 @@end
 
@@ -487,7 +493,7 @@ A lane is one take.
 media = The take, by its number
 from = The first frame of the take that belongs to the lane
 name = The name of the lane
-col = The colour of the lane
+col = The color of the lane
 @@end
 
 A part plays one lane until the next part begins.
@@ -538,7 +544,7 @@ menv = The modulation envelope: see [Envelope](#envelope)
 glide = The time from one pitch to the next, in milliseconds
 glideMode = When notes glide: 0 ALWAYS, 1 LEGATO, 2 SLIDE
 accent = What an accented note adds
-panMode = How the voices spread: 0 CENTRE, 1 ALTERNATE, 2 RANDOM, 3 BY KEY
+panMode = How the voices spread: 0 CENTER, 1 ALTERNATE, 2 RANDOM, 3 BY KEY
 width = How far the voices spread
 bits = The word length of the voice
 rate = The sample rate of the voice: 0 FULL, 1 32K, 2 22K, 3 11K
@@ -556,9 +562,9 @@ micRX = The right microphone, from side to side
 micRY = The right microphone, from back to front
 micHeight = The height of the microphones
 micPattern = The pattern of the microphones
-player = How much a modelled instrument shapes a phrase as a player does, in percent
+player = How much a modeled instrument shapes a phrase as a player does, in percent
 handling = The noise of the hands on the instrument, in percent
-board = The body of a modelled instrument, in percent
+board = The body of a modeled instrument, in percent
 sympathy = The open strings that ring with the played ones, in percent
 hammerNoise = The noise of the hammers, in percent
 gain = Levels the sound with others, in decibels
@@ -680,7 +686,7 @@ smooth = Eases into and out of the leg
 
 @@ paths.[]
 name = The name of the path
-col = The colour of the path
+col = The color of the path
 places = The places, as in [Path](#path)
 loop = The place that the path returns to
 rel = The place where a held note waits. -1 is none
@@ -692,6 +698,7 @@ free = A note takes up the path where the last note left it
 ### Pad strip
 
 @@ tracks.[].patch.strip
+depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
 level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
 sends = The amounts to the buses, in their order
@@ -808,7 +815,7 @@ voice = The singer's own voice, when it is not one of the types: see [Voice](#vo
 engine = How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER
 seng = The engine of each singer. -1 uses `engine`
 glottis = The source of the voice: 0 PULSE, 1 WAVE
-len{0, or 13 to 19} = The length of the throat, in centimetres. 0 is the length of the type
+len{0, or 13 to 19} = The length of the throat, in centimeters. 0 is the length of the type
 rd = The shape of the pulse, from pressed to loose
 effort = How hard the singer sings
 singRing = The ring near 3 kHz of a trained voice
@@ -893,7 +900,7 @@ sync = The time in the tempo of the song. 0 is free
 
 @@ tracks.[].patch.ops.[].voice
 name = The name of the voice
-len = The length of the throat, in centimetres
+len = The length of the throat, in centimeters
 lo = The lowest note of the range
 hi = The highest note of the range
 keep = Sings a note out of range an octave or more inside it
@@ -978,6 +985,7 @@ units{object: a machine's id to its own `notes`, `lanes` and other fields of a p
 ## Note
 
 @@ tracks.[].patterns.[].notes.[]
+fi = The finger number printed in the score, from 1 to 5. 0 leaves it unspecified
 s = The step where the note starts
 n = The key, or the pad on a drum track
 l = The length, in steps
@@ -1073,7 +1081,7 @@ id = The identifier that sections use
 name = The name of the scene
 pats = The pattern of each track. -1 rests
 padMute = The muted pads of each track, one bit for each pad
-color = The colour of the scene
+color = The color of the scene
 lanes = Lanes that belong to the scene: see [Lane](#lane)
 prog = The chord sequence of the scene, by its `id`. Empty is the first one
 picture = The scene's part of the film. The engine does not read it
@@ -1118,8 +1126,9 @@ amount = How much the transition does
 A bus is a strip of the mixer that takes other strips. A track plays into it with `out`, or gives it a part of its sound with `sends`. A bus can play into another bus and send to it, as long as the sound never comes round to where it was.
 
 @@ buses.[]
+depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
 name = The name of the bus
-color = The colour of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK
+color = The color of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK
 level = The level of the fader
 pan = The place between left and right
 out = Where the bus goes: 0 the master, otherwise another bus, counted from 1
@@ -1140,7 +1149,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 @@ tracks.[].inserts.[]
 type{a name: see [Inserts](ref/ref-inserts.md)} = Which effect it is
 p = The controls of the effect, in order
-steps = The pattern of a gate, one bit for each of 16 steps. 65535 is every step
+rows = The seven rhythm lanes and the order of the slices in [Beatlab](beatlab.md)
 mix = How much of the effect you hear, in percent
 mode = The mode of the effect
 on = Runs the effect
@@ -1194,10 +1203,10 @@ eccentric = Disc: bends the pitch once in each turn
 bleed = Disc: the next groove, heard one turn early
 scratch = Disc: a click once in each turn
 crackle = Disc: small clicks in new places
-depth = Room: the length, in centimetres
-width = Room: the width, in centimetres
-height = Room: the height, in centimetres
-target = What the slow wave moves: 0 Off, 1 Feedback, 2 Head, 3 Drift, 4 Filter, 5 Colour, 6 Playback
+depth = Room: the length, in centimeters
+width = Room: the width, in centimeters
+height = Room: the height, in centimeters
+target = What the slow wave moves: 0 Off, 1 Feedback, 2 Head, 3 Drift, 4 Filter, 5 Color, 6 Playback
 amount = How far the slow wave moves it
 period = The cycle of the slow wave: over 0 in quarters of a beat, under 0 in hundredths of a hertz
 shape = The shape of the slow wave: 0 Soft, 1 Triangle, 2 Ramp, 3 Square
@@ -1334,7 +1343,7 @@ wipe = The pattern of a wipe
 beats = The length of a wipe, in beats
 soft = How soft the edge of the wipe is
 border = The width of a border on the edge
-bcol = The colour of the border
+bcol = The color of the border
 rev = Runs the wipe backwards
 text = What the layer says from here, with `do` WORDS
 @@end
@@ -1364,14 +1373,14 @@ bypass = Plays the clip with no variation
 variation = How the clip plays: see [Variation](#variation)
 name = The name of the clip
 n = The number of frames
-pal = The palette. Each colour is a 12-bit number
+pal = The palette. Each color is a 12-bit number
 data = The frames, packed as text
 note = What the clip is
 url = Where the clip came from
 title = The title of the source
 year = The year of the source
 cat = The category
-licence = The licence
+licence = The license
 beats = The length in beats. 0 plays at the frame rate
 fd = The frames of a painting, each packed as text
 cycle = Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `on`
@@ -1387,7 +1396,7 @@ name = The name of the scene
 slot = The address that a cue or a layer uses
 bars = The length, in bars
 loop = Repeats the scene
-bg = The colour of the background, as a place in the palette
+bg = The color of the background, as a place in the palette
 track = The track whose notes move the shapes. -1 is none
 shapes = The shapes: see the next table
 cam = The camera: `yaw`, `pitch` and `eye`, the distance
@@ -1400,7 +1409,7 @@ A shape has these fields.
 
 @@ video.motion.[].shapes.[]
 kind{one of 16 names} = The kind: LINE, BOX, OVAL, POLY, TEXT, SPRITE, CUBE, BALL, TUBE, CONE, RING, LATHE, LETTER, TEAPOT, MODEL or CHART
-col = The colour, as a place in the palette
+col = The color, as a place in the palette
 fill = Fills the shape
 w = The width
 h = The height
@@ -1414,7 +1423,7 @@ follow = Turns the shape to face along the path
 vel = How much the velocity of a note changes the size
 pitch = What the pitch of a note moves
 shade = How a solid is shaded
-dither = Mixes two colours to shade between them
+dither = Mixes two colors to shade between them
 keys = The poses on the timeline: see the next table
 item = The model from the library, by its name
 mesh = A model that was brought in, packed as text

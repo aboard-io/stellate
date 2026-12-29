@@ -1,11 +1,10 @@
 # One physics for everything in the Room
 
-One engine owns every body: its mass, shape, touch, friction, joints, motors and falls, in the browser, in a plug-in and in an export. What
-vibrates stays ours. The engine says who touched whom, where, how hard, how fast it slid and when, and that is what our strings, skins, bars and boards get.
+Box3D determines when two objects touch, where the contact occurs and how hard they hit or slide. Stellate uses those contacts to excite strings, skins, bars and boards. The same division of work applies in the browser, plug-in and offline export.
 
 ## The choice: Box3D 0.1.0
 
-C17, MIT, by the author of Box2D. In `third_party/box3d`, with a few lines changed ([its README](../third_party/box3d/README.md)).
+[Box3D](../third_party/box3d/README.md) is Erin Catto’s C17 physics engine, distributed under the MIT licence. The linked README describes the local changes.
 
 Six scenes, the same for each engine, 500 steps a second, sizes in centimetres and grams (`tools/physics-trial`). Emscripten 7.0.4 and clang 18, one thread, no fused
 multiplying. Times are microseconds for one step in WebAssembly in node, native in brackets, on a shared Linux machine: good for comparing, not for promising.

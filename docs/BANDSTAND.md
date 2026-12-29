@@ -1,15 +1,12 @@
 # The stage
 
-An effect of the mix. Tracks, groups and single drums stand at places on a stage, and the place is heard: not only from which side a
-sound comes, but how far away it is, off which walls it comes back, and the one room that everybody is in.
+Place tracks, groups or individual drums on **Stage** to hear their direction, distance, wall reflections and shared ambience. Stage is a mixer effect. For microphones and instruments that resonate together, see [the Room](ROOM.md).
 
-Mixer, **Stage**: the picture opens beside the strips (`ui/daw-stage.js`). On a phone it has the page to itself.
+Choose **Stage** in the mixer. It opens beside the strips on a large screen and fills the page on a phone. The view lives in `ui/daw-stage.js`.
 
 ## Pan and stage are one number
 
-**On the stage a strip's pan is its left and right.** There is no second one. Drag a track on the picture and its pan turns in the
-mixer; turn the pan, by hand, by an LFO or by a line, and it walks on the picture. A strip that stands there has the stage's sign
-before its pan. What a strip gets anew is one number, its **depth**, 0 at the front to 100 at the back.
+Drag a track sideways on Stage and its pan changes in the mixer. Turning the pan knob or automating it with an LFO or a line moves the track on Stage. A stage icon beside the pan control identifies participating strips. Each strip adds one setting, **depth**, from 0 at the front to 100 at the back.
 
 - On the stage the pan is heard as a direction (level and time), and the plain balance of the strip is not used as well.
 - Off the stage, or with the stage turned off, the pan is the balance that it always was. Nobody has to be moved back.
@@ -46,8 +43,7 @@ Pan and depth of every strip and the five settings take LFOs, envelopes, the whe
 the chosen track's movers. On the picture the icon is where a hand put it, the patch round it is as far as it is taken, and the
 small disc is where it is now.
 
-Nothing jumps. Places are smoothed over 15 ms, and a delay glides no faster than 0.02 samples a sample, so who runs to the
-back drops by a third of a semitone at most. The lateness of the back is a third of the true one, for the players' sake.
+Positions smooth over 15 ms. Delay changes by at most 0.02 samples per sample, keeping the pitch drop below about a third of a semitone as a source moves away. The engine uses one third of the physical back-row delay to help players keep time.
 
 ## Commands
 

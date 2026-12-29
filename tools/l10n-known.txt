@@ -48,7 +48,7 @@ lib/index.html	"Vendored musl 1.2.5 transcendentals (MIT) ensuring bit-identical
 lib/index.html	"Which open-source libraries could replace our own code, and which did."
 lib/index.html	"Zero Build · Native ESM"
 lib/index.html	"Zero-Engine-dependency DSP primitives:"
-lib/index.html	"docs/THIRD-PARTY-AUDIT.md"
+lib/index.html	"docs/handbook/credits.md"
 lib/index.html	"internal layers, and C++ static libraries."
 lib/index.html	"llms.txt"
 lib/index.html	"s88_dsp_core"

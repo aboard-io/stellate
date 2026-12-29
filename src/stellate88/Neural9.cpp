@@ -1,5 +1,5 @@
-// Neural9 scalar renderer. The vector backend in VoiceSimd.cpp consumes
-// the same compiled programs. Both write only after the voice mix.
+// Scalar playback for direct instruments and Neural9. The vector backend
+// in VoiceSimd.cpp consumes the same compiled operator programs.
 #include "Neural9Pcm.h"
 #include "Maths.h"
 #include "Piano.h"
@@ -19,12 +19,15 @@ static float compand(float x, float steps) {
 }
 
 // a control block's samples, one voice at a time (the reference; VoiceSimd.cpp runs four voices at once)
-float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
+float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
+    Engine& engine = *this;
     using K = n9::Kernel;
     using n9::PcmRead;
     const int n = blk.n;
     const Patch& P = engine.patchOf(v);
-    const Algo A = algoOf(P);
+    const bool direct = P.source == PatchVoice::Source::Direct;
+    const int sourcesInVoice = direct ? 1 : numOps;
+    const Algo A = direct ? Algo{} : algoOf(P);
     float* outL = engine.currentVoiceOut() != nullptr ? engine.currentVoiceOut() : &engine.trackBuf[size_t(v.t * 2 * engine.maxBlock)]; // (a split pad: its own strip, section 35)
     float* outR = outL + engine.maxBlock;
     float* outv = v.outv;
@@ -60,7 +63,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     float notch[4]={}, opW[4]={};
     int stringKind[4]={};
     const bool woodSend = engine.currentVoiceOut() == nullptr && v.pad < 0 && Engine::woodOps(P) == 2;
-    if(plate.family)for(int k=0;k<4;k++){
+    if (plate.family) for (int k = 0; k < sourcesInVoice; ++k) {
         const Op& ok=P.ops[size_t(k)];
         stringKind[k]=strings::Body::profile(P,ok);
         if(stringKind[k]){
@@ -70,7 +73,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     }
     const bool n9MatAny = P.n9MatAny;
     const float n9EnvK = n9MatAny ? float(1.0 - s88m::exp(-1.0 / (0.004 * engine.sr))) : 0.f;
-    for (int k=0;k<4;++k) {
+    for (int k = 0; k < sourcesInVoice; ++k) {
         auto& mic=v.ops[k].mic;
         const auto type=P.ops[k].type;
         if (!Capture::supports(type) || !(P.micPair || (mic && mic->ready))) continue;
@@ -78,7 +81,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         if (mic) mic->prepare(P,type,P.ops[k].wave,engine.reg(v.t,v.note),float(engine.sr));
     }
     // (RackOuts.h) the AUX OUTs of the rack this voice plays that go to a bus: a bit each, and the voice's part of their buses
-    const int auxGo = engine.currentVoiceOut() == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;
+    const int auxGo = !direct && engine.currentVoiceOut() == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;
     RackOuts::Voice* av = auxGo ? engine.auxVoice(v) : nullptr;
     RackOuts* auxBus = av ? engine.rackOuts[v.t].get() : nullptr;
     if (av && av->on) for (int k = 0; k < 4; ++k) if (blk.program[k] == K::LiveTable) for (Juice& q : av->juice) q.set(engine.cur->song.waveJuice[size_t(P.ops[size_t(k)].liveProg)], float(engine.sr));
@@ -88,7 +91,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     // plain: an oscillator, a table, a sample, a drum or a choir in every slot, and nothing that ties the operators to one another
     // but the algorithm. The loop below is built twice, once with the rest known to be absent: it is most of a song's voices
     bool plain = !n9MatAny && !P.body.on && !tricks;
-    for (int k = 0; k < 4; ++k) {
+    for (int k = 0; k < sourcesInVoice; ++k) {
         const Op& o = P.ops[size_t(k)];
         const K kernel = blk.program[k];
         plain = plain && (n9::vectorizable(kernel) || kernel == K::Choir || kernel == K::Drum);
@@ -104,8 +107,53 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     }
     const bool chain = filt || filt2 || P.drive > 0;
     const float gk = (filt || filt2) && hr <= 1 ? 1.4f / std::sqrt(drive) * hr : 1 / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
-    const auto samples = [&](auto is) {
-    constexpr bool PLAIN = decltype(is)::value;
+    // Both model paths exchange energy with the same bridge. A direct
+    // instrument has no modulation input, ring gain or feedback to resolve.
+    auto tickModel = [&](int k, int j, float reaction, float excitation, float ringGain, float sign, float& wide) {
+        OpState& s = v.ops[k];
+        kind::Mem mem{s.pl.buf, s.kind.st, reaction};
+        mem.side = &wide;
+        float incident = 0;
+        if (stringKind[k]) {
+            auto& f = plate.frame(i + j);
+            mem.returning = f.centre + notch[k] * f.rock;
+            mem.incident = &incident;
+        }
+        float mono = s.kind.tick ? s.kind.tick(mem, excitation) * ringGain * sign : 0.f;
+        if (s.kind.open) mono = s.kind.opened(mono);
+        if (mem.incident && opLv[k] > 0 && opW[k] > 0 && std::isfinite(incident))
+            plate.couple(i + j, clampf(incident, -2, 2), notch[k], opW[k]);
+        return mono;
+    };
+    auto panSource = [&](int k, int j, float mono, float level, float wide, bool ring, float ringIn,
+                         float sign, float& left, float& right) {
+        const float out = mono * level, pan = opPan[k];
+        if (miked[k]) {
+            OpState& s = v.ops[k];
+            const Op& o = P.ops[size_t(k)];
+            const bool grand = o.type == OP_PIANO;
+            const float action = grand && s.kind.tick && !ring && !n9MatAny ? piano::actionTap(s.pl.buf) * sign : 0.f;
+            if (grand && P.micPair && !o.out && !engine.currentVoiceOut())
+                engine.bridgeBuf[size_t(v.t * engine.maxBlock + i + j)] += out * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
+            s.mic->tick(mono, action, grand, left, right);
+            left *= level * (1 - pan);
+            right *= level * (1 + pan);
+        } else {
+            left = out * (1 - pan);
+            right = out * (1 + pan);
+            if (wide != 0 && !n9MatAny) {
+                const float w = wide * level * (ring ? ringIn : 1.f) * sign;
+                left -= w * (1 - pan);
+                right += w * (1 + pan);
+            }
+        }
+    };
+    // Select once per control block. Keep a single DAC, filter and fade path.
+    enum class Mode { Plain, Patched, Direct };
+    const auto samples = [&](auto mode) {
+    constexpr bool PLAIN = decltype(mode)::value == Mode::Plain;
+    constexpr bool DIRECT = decltype(mode)::value == Mode::Direct;
+    constexpr bool PATCHED = decltype(mode)::value == Mode::Patched;
     int slots[4] = { 0, 1, 2, 3 }, nSlots = 4;
     for (int j = 0; j < n; ++j) {
         if (!PLAIN) s88SetBlockSampleIdx(i + j);
@@ -114,7 +162,17 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         int auxed = 0;          // (this sample: the outputs with something of their own)
         float ax[2 * auxOuts];
         float curRaw[4] = {}, contact[4] = {};
-        for (int slot = 0; slot < nSlots; ++slot) {
+        if constexpr (DIRECT) {
+            OpState& voice = v.ops[0];
+            if (opLv[0] != 0 || !voice.done) {
+                float wide = 0;
+                const float mono = P.ops.front().type == OP_DRUM
+                    ? drumSample(voice.dr, dp[0], 0.f)
+                    : tickModel(0, j, 0, 0, 1, 1, wide);
+                const float level = blk.opLv0[0] + (opLv[0] - blk.opLv0[0]) * at;
+                panSource(0, j, mono, level, wide, false, 1, 1, L, R);
+            }
+        } else for (int slot = 0; slot < nSlots; ++slot) {
             const int k = slots[slot];
             const Op& o = P.ops[size_t(k)];
             OpState& s = v.ops[k];
@@ -292,19 +350,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             } else if (!PLAIN && kernel == K::Graph && nu == 1) {
                 mono = s.kind.tick != nullptr ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign : 0.f;
             } else if (!PLAIN && kernel == K::Model && nu == 1) { // (section 57: a kind's model, a sample at a time)
-                kind::Mem mem{s.pl.buf,s.kind.st,reaction};
-                mem.side=&wide;
-                float incident=0;
-                if(stringKind[k]){
-                    auto& f=plate.frame(i+j);
-                    mem.returning=f.centre+notch[k]*f.rock;
-                    mem.incident=&incident;
-                }
-                mono = s.kind.tick ? s.kind.tick(mem,(ring ? 0.f : pm + fbk) + pressure) * (ring ? ringIn : 1.f) * rsign : 0.f;
-                if (s.kind.open) mono = s.kind.opened(mono);
-                if(mem.incident && opLv[k]>0 && opW[k]>0 && std::isfinite(incident)){
-                    plate.couple(i+j,clampf(incident,-2,2),notch[k],opW[k]);
-                }
+                mono = tickModel(k, j, reaction, (ring ? 0.f : pm + fbk) + pressure, ring ? ringIn : 1.f, rsign, wide);
             } else for (int u = 0; u < nu; ++u) {
                 float w = 0;
                 if (!PLAIN && master_ > 0) {
@@ -386,20 +432,8 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 float ol = 0.f, or_ = 0.f;
                 if (sings[k]) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } ol = sumL * lv2 * (1 - pp); or_ = sumR * lv2 * (1 + pp); }
                 else if (nu > 1) { ol = sumL * blk.uni[k] * lv2; or_ = sumR * blk.uni[k] * lv2; }
-                else if (!PLAIN && miked[k]) {
-                    const bool grand=o.type==OP_PIANO;
-                    const float action=grand && s.kind.tick && !ring && !n9MatAny
-                        ? piano::actionTap(s.pl.buf)*rsign : 0.f;
-                    if (grand && P.micPair && !o.out && !engine.currentVoiceOut())
-                        engine.bridgeBuf[size_t(v.t*engine.maxBlock+i+j)] += outm*vlev*.3f*(v.fadeStep>0?v.fade:1.f);
-                    s.mic->tick(mono,action,grand,ol,or_);
-                    ol*=lv2*(1-opPan[k]); or_*=lv2*(1+opPan[k]);
-                }
-                else {
-                    const float pp = opPan[k];
-                    ol = outm * (1 - pp); or_ = outm * (1 + pp);
-                    if (!PLAIN && wide != 0 && !n9MatAny) { const float w = wide * lv2 * (ring ? ringIn : 1.f) * rsign; ol -= w * (1 - pp); or_ += w * (1 + pp); }
-                }
+                else if constexpr (PLAIN) { ol = outm * (1 - opPan[k]); or_ = outm * (1 + opPan[k]); }
+                else panSource(k, j, mono, lv2, wide, ring, ringIn, rsign, ol, or_);
                 if (!PLAIN && woodSend && o.type == OP_PHYS && o.out == 0 && kind::woodOf(o.wave) >= 0) { // (one sound among others: to its own body, Engine::renderWood)
                     engine.woodBuf[size_t((v.t * numOps + k) * engine.maxBlock + i + j)] += .5f * (ol + or_) * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
                     // (a section's players sit left and right: what differs between the ears stays, past the wood)
@@ -423,16 +457,16 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             nSlots = 0;
             for (int k = 0; k < 4; ++k) if (blk.program[k] != K::Silent) slots[nSlots++] = k;
         }
-        if (!PLAIN && n9MatAny) { for (int q = 0; q < 4; ++q) v.n9Prev[q] = curRaw[q]; }
-        if (!PLAIN && onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)
+        if (PATCHED && n9MatAny) { for (int q = 0; q < 4; ++q) v.n9Prev[q] = curRaw[q]; }
+        if (PATCHED && onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)
             float pu, tr, nz;
             chipConsoleIn(v.chip, P.chip, opLv, chipOp, pu, tr, nz);
             const float g = vlev * (v.fadeStep > 0 ? v.fade : 1.f);
             const size_t q = size_t(v.t * engine.maxBlock + i + j);
             engine.busP[q] += pu * g;
             engine.busT[q] += (tr / 8227.f + nz / 12241.f) * g;
-        } else if (!PLAIN && console) { const float m = chipConsole(v.chip, P.chip, opLv, chipOp, engine.sr); L += m; R += m; } // (section 63: the console's mixer)
-        if (!PLAIN && P.body.on) body.tick(v.body,contact,L,R);
+        } else if (PATCHED && console) { const float m = chipConsole(v.chip, P.chip, opLv, chipOp, engine.sr); L += m; R += m; } // (section 63: the console's mixer)
+        if (PATCHED && P.body.on) body.tick(v.body,contact,L,R);
         // the DAC
         // the voice's word clock (RATE): a hold at its own rate, the voice's samples taken at its ticks (no
         // anti-alias filter, as a sampler's pitched-down sample) and its steps band-limited (polyBLEP, a sample
@@ -507,7 +541,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         outL[ix] += L;
         outR[ix] += R;
         if (j == n - 1) { v.last[0] = L; v.last[1] = R; }
-        if (!PLAIN && auxed) {
+        if (PATCHED && auxed) {
             for (int c = 0; c < 2 * auxOuts; ++c) av->last[c] = 0;
             for (int p = 0; p < auxOuts; ++p) if ((auxed >> p) & 1)
                 for (int c = 0; c < 2; ++c) { const float q = ax[2 * p + c] * gain; av->last[2 * p + c] = q; auxBus->side(p, c, engine.maxBlock)[ix] += q; }
@@ -517,8 +551,9 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         if (a > peak) peak = a;
     }
     };
-    if (plain) { samples(std::true_type {}); s88SetBlockSampleIdx(i + n - 1); }
-    else samples(std::false_type {});
+    if (direct) samples(std::integral_constant<Mode, Mode::Direct>{});
+    else if (plain) { samples(std::integral_constant<Mode, Mode::Plain>{}); s88SetBlockSampleIdx(i + n - 1); }
+    else samples(std::integral_constant<Mode, Mode::Patched>{});
     v.heard = std::max(peak, v.heard * std::max(0.f, 1 - float(n / (0.02 * engine.sr))));
     return peak;
 }

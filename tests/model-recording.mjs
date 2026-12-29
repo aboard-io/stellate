@@ -8,7 +8,11 @@ const J = require('../ui/fit-job.js'), Fit = require('../ui/s88fit.js'), answers
 /** a worker without a thread */
 export const port = () => { const ready = Fit({ wasmBinary: wasm }).then(answers); return { ask: async (what, m = {}) => (await ready)[what](m), close() {} }; };
 export const catalog = J.catalog(JSON.parse(readFileSync(ui + 'presets/patches.json', 'utf8')));
-export const named = name => catalog.find(m => m.name === name);
+export function named(name) {
+  const entry = catalog.find(m => m.name === name);
+  if (!entry) throw new Error('Missing recording model: ' + name);
+  return entry;
+}
 
 /** { x, at }: the samples at 48 kHz, and where each note was put, in seconds */
 export async function record(model, keys, set, gap = 0.5) {

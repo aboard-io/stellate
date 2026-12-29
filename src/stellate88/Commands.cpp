@@ -201,6 +201,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.set("rec", rec != 0);
         r.set("metro", metro != 0);
         r.set("quant", quant);
+        r.set("concertGrand", true);
+        r.set("modelVoices", true);
         r.set("songVersion", songFormat); // the newest song version the engine reads (Model.h)
         r.set("maxTracks", numTracks);
 

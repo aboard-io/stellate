@@ -5,7 +5,7 @@
 import { readJson, isNode, optionalAsset } from '../shared/assets.mjs';
 
 const NODE_PATH = 'node:path';
-const SPL_SPEC_URL = new URL('../../docs/llm/spl-spec.json', import.meta.url);
+const SPL_SPEC_URL = new URL('./spec.json', import.meta.url);
 const SPL_VERIFY_URL = new URL('../../tools/spl_verify.mjs', import.meta.url);
 
 /** Normalize dotted SPL command IDs ("track.level") against colon command-graph IDs ("track:level"). */
@@ -144,7 +144,7 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
   };
 }
 
-/** Load docs/llm/spl-spec.json universally (fetch() in browser, lazy node:fs in Node). */
+/** Load kits/spl-kit/spec.json universally (fetch() in browser, lazy node:fs in Node). */
 export async function loadSplSpec() {
   return optionalAsset(SPL_SPEC_URL, readJson, null);
 }

@@ -181,27 +181,19 @@ tenor_2.patch = {
 # BASS 1
 bass_1.patch = {
   name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "cello", controls: {
+    pressure: 114, speed: 88, place: 18, damping: 18,
+    body: 50, open: 40, expression: 58, handling: 50,
+  }},
 }
 
 # BASS 2
 bass_2.patch = {
   name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "cello", controls: {
+    pressure: 114, speed: 88, place: 18, damping: 18,
+    body: 50, open: 40, expression: 58, handling: 50,
+  }},
 }
 
 data.tracks = [tenor_1, tenor_2, bass_1, bass_2]

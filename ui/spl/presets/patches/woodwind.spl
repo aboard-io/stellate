@@ -2,6 +2,7 @@
 # Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
 # docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
+use "model-bank"
 let presets = []
 
 # ---- flute
@@ -114,13 +115,10 @@ push(presets, patch({
 }))
 
 # A flute simulated: a jet of breath across an edge, a tube, and the player's own vibrato.
-push(presets, patch({
+push(presets, entry({
   name: "Flute, model", cat: "Woodwind", group: "Flute", home: 76, tags: ["legato", "breath"],
   about: "A jet of breath across an edge, with the player's own vibrato.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 10, vel: 50, pos: 102, posY: 64, posZ: 28, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("flute"),
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
 
@@ -223,13 +221,10 @@ push(presets, patch({
 }))
 
 # A clarinet simulated: a reed on a straight tube, so the low notes are hollow.
-push(presets, patch({
+push(presets, entry({
   name: "Clarinet, model", cat: "Woodwind", group: "Clarinet", home: 67, tags: ["legato", "breath"],
   about: "A reed on a straight tube, so the low notes are hollow.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 8, vel: 50, pos: 104, posY: 50, posZ: 36, damp: 50, breath: 8, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("clarinet"),
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
 
@@ -280,13 +275,10 @@ push(presets, patch({
 }))
 
 # An oboe simulated: a double reed on a narrow cone.
-push(presets, patch({
+push(presets, entry({
   name: "Oboe, model", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato", "breath"],
   about: "A double reed on a narrow cone.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 4, vel: 50, pos: 105, posY: 43, posZ: 36, damp: 50, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("oboe"),
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
 
@@ -326,14 +318,11 @@ push(presets, patch({
 }))
 
 # A bassoon simulated.
-push(presets, patch({
+push(presets, entry({
   name: "Bassoon, model", cat: "Woodwind", group: "Oboe and bassoon",
   tags: ["legato", "breath"],
   about: "A double reed on a long folded cone.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 6, vel: 50, pos: 105, posY: 43, posZ: 70, damp: 75, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("bassoon"),
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
 
@@ -458,15 +447,10 @@ push(presets, patch({
 }))
 
 # An alto simulated: the reed, the cone, the player's breath and tongue.
-push(presets, patch({
+push(presets, entry({
   name: "Alto sax, model", cat: "Woodwind", group: "Saxophone", tags: ["legato", "breath"],
   about: "The reed, the cone, the player's breath and tongue.",
-  patch: {
-    filter: 0, slop: 5, player: 50,
-    ops: [{type: "WIND", wave: 1, pos: 102, posY: 40, posZ: 40, damp: 50, breath: 8, snap: 0, cons: 60, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
+  patch: model_voice("alto-sax"),
   flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
 }))
 

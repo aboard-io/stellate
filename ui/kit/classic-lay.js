@@ -1,4 +1,4 @@
-// WHERE THINGS STAND ON A CLASSIC'S PANEL (docs/synths/ROUND-2.md, The shared layout). A face says what belongs together, and what
+// WHERE THINGS STAND ON A CLASSIC'S PANEL. A face says what belongs together, and what
 // its picture is; where each knob stands follows from that, twice: at a desk in the areas the face gives, and on a phone in one
 // column 380 wide, the picture first and whole, then the programs, then the groups, wrapped. Nothing is ever beside the screen.
 //

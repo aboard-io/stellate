@@ -42,7 +42,9 @@ details { margin-bottom: 22px }
 summary { cursor: pointer; font-weight: 650; color: var(--ink); padding: 0 10px 8px; list-style: none }
 summary::-webkit-details-marker { display: none }
 summary::after { content: '+'; float: inline-end; color: var(--muted); font-weight: 400 }
-details[open] summary::after { content: '−' }
+details details { margin: 6px 0 8px; padding-inline-start: 8px }
+details details summary { font-weight: 500 }
+details[open] > summary::after { content: '−' }
 nav a, aside a { display: block; padding: 6px 11px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; border-radius: 6px }
 nav a:hover, aside a:hover { background: var(--hover); text-decoration: none }
 nav [aria-current] { background: var(--active); color: var(--accent); font-weight: 600 }

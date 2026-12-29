@@ -257,14 +257,10 @@ organ_left_hand.patterns = [
 # TRUMPET
 trumpet.patch = {
   name: "Trumpet, model", "filter": 0, gain: 13.14, slop: 4, player: 50,
-  ops: [
-    {
-      "type": "BRASS", pos: 90, cons: 70, env: {a: 30, s: 100, r: 120}, table: "", posY: 64,
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "trumpet", controls: {
+    breath: 90, lip: 64, tongue: 70, flutter: 0,
+    valve: 0, mute: 0, brass: 50, players: 0,
+  }},
   lfo: [{rate: 84, delay: 500, depth: 25}, {shape: 0, rate: 50}],
   mod: [
     {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},

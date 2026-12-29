@@ -1,10 +1,12 @@
 # What can go on the map
 
-The plane of cards that this looks at is gone (`surface-map.js`, `S88Surface.map`). The page is now three shells over one tree of places: [SHELLS.md](SHELLS.md). What is said of each editor still holds; what is said of the plane does not.
+Use this inventory to look up a component's behavior at different zoom levels. The page uses [Classic, Phone and Map](SHELLS.md) over one tree of places. The original audit examined a different layout. Check editor requirements against `ui/surface-places.js` and `ui/surface.js`.
 
-This is a source audit of the current page against [ZUI §5](ZUI.md#5-what-a-component-says-about-itself). Paths start in `ui/`. The last column grades today's implementation. The three columns before it specify the replacement. “Pass” on a helper means keep it in that role. It does not certify its parent, or claim a browser measurement.
+Read the first column as evidence from the source audit against [ZUI §5](ZUI.md#5-what-a-component-says-about-itself). Paths start in `ui/`. The middle columns specify far, near and open states. The last column records the finding at that revision. A pass applies only to the listed component. Confirm current behavior in the browser before opening an issue.
 
-**Fix in this order.**
+`tests/atlas-on-stellate-traits.test.mjs` checks the inventory against registered kinds. Keep the kind identifiers and five-column format when adding a row.
+
+**Prioritize findings by their effect on the user.**
 
 1. **F1 — unintended work or lost work.** Browsing can replace a song, run a command, add a scene or edit the wrong target. Preserve drafts before dropping views. Separate entry from committing a change.
 2. **F2 — trapped or displaced.** A panel hides the way back, a wheel or pinch goes to the wrong owner, or a window measurement puts an action out of reach. Fix the shared host before adapting individual editors.
@@ -14,7 +16,7 @@ All F codes mean fail. Within a rank start with the shared path. Many failures h
 
 ## How to read the inventory
 
-[traits.js](../ui/lib/atlas/traits.js) exports the same dictionary as CommonJS and `S88AtlasTraits`. Read `traits[kind].lock` for a **kind**, then give the lock machine a lookup by **id**. Null means no independent editor. A child shown within another lock always uses its owner's lock. Sizes are design sizes in CSS pixels. The host gives the entire available rectangle at scale one. No minimum width is imposed.
+The [Stellate adapter](../tools/atlas/adapters/traits.js) extends the [Atlas defaults](../ui/lib/atlas/traits.js) with the kinds below. Read `traits[kind].lock` for a **kind**, then give the lock machine a lookup by **id**. Null means no independent editor. A child shown within another lock always uses its owner's lock. Sizes are design sizes in CSS pixels. The host gives the entire available rectangle at scale one. No minimum width is imposed.
 
 | Locked column | Width × height | Scroll | Local zoom |
 | --- | --- | --- | --- |
@@ -106,7 +108,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | Room registry, lazy load and door buttons, rooms.js:11–35 | Door | Subject and availability | Owner, route | F2. Prefix routes bypass kind lookup. Resolve to the same id as the map before mounting. |
 | Frame host, room-host.js:41–52 | Tool mark | Session summary | Owner, one frame | F2. Keys cross the frame but there is no shared gesture boundary. Route Escape after menus and pass start-edge state to host. |
 | `compose` genre, draft and idea grid, room-compose.js:69–86, :140 | Sprouting bars | Draft form and idea | Page, compose | F3 R. Project draft before generating or playing. |
-| `harmony` chords along time, reasons and pictures: room-harmony.js, room-harmony-maps.js, chord-flow.js (with daw-rows.js) | Chord wheel | Active chord and neighbours | Dock, desk and phone, audition and edit | F2 R. The chosen chord is U.chords, so the row and the editor agree. |
+| `harmony` chords along time, reasons and pictures: room-harmony.js:39, room-harmony-maps.js, chord-flow.js (with daw-rows.js) | Chord wheel | Active chord and neighbours | Dock, desk and phone, audition and edit | F2 R. The chosen chord is U.chords, so the row and the editor agree. |
 | `tuning` interval editor, room-tuning.js:20, :57 | Offset ladder | Scope and deviations | Page, edit scale | F1. Typed input is local. Persist pending steps before resize or exit. |
 | `score` engraving and writing, room-score.js:48, :68, :94 | Staff | Measures and voices | Grid, read and edit | F3 R. Supply staff geometry without mounting writer. Keep observer cleanup. |
 | `remix` launches parts, room-remix.js:8, daw.js:177–186 | Launch matrix | Queued and playing cells | Desk, launch and take | F2. Uses window dimensions. Size cells against container and retain launch state in engine. |
@@ -175,9 +177,9 @@ Each row covers the renderer that a person enters. A different library script or
 | Chord harp, studio-labs.js:18, kit/labs.css:76 | String fan | Held chord | Desk, sweep | F2 T. Replace viewport height with container height. Show voicing only. |
 | `tape` table, studio-labs.js:21–22, :888–889, tape-studio.js:172–186 | Threaded reels | Loop path or carrier positions | Desk, arrange tape | F3 T. Project paths from scene state without starting animation. |
 | Chip studio, synth book and two sketch panels, studio-labs.js:23–26, :890–893, kit/sketch-paper.js:181, :346 | Chip, book and circuit outlines | Registers, page or patch | Desk, instrument | F3 T. Publish patch and page. Keep drawn lettering inside. |
-| Visuals, studio-labs.js | Frame | Last image | Desk, steer | F3 T. Use current still and freeze motion on request. |
+| Visuals, studio-labs.js:43 | Frame | Last image | Desk, steer | F3 T. Use current still and freeze motion on request. |
 | Life experiment, studio-labs.js:896 | Cell cluster | Board and rule | Grid, seed | F3 T. Reuse the Life projection above. |
-| The Yard, yard.js | The world | What stands in it (`S88LabStore.state('yard')`) | Desk, move and throw | F3 T. Draw where things begin; `S88YardArt.draw` takes any size. |
+| The Yard, yard.js:13 | The world | What stands in it (`S88LabStore.state('yard')`) | Desk, move and throw | F3 T. Draw where things begin; `S88YardArt.draw` takes any size. |
 | Subway, studio-labs.js:764, kit/labs.css:88 | Junction | Current station | Desk, navigate | F2 T. Size by container and show chord placements. |
 | Tape and rack selector, studio-labs.js:850 | Reel over rails | Applied wear and rack | Desk, choose | F3 T. Reflect the selected track's chain. |
 
@@ -201,6 +203,10 @@ Each row covers the renderer that a person enters. A different library script or
 | Bass line and peg keyboard, kit/classics/silverfish.js:16, kit/classics/walnut.js:34 | Slide and pegs | Pitch run and held lengths | Owner, edit steps | F3 T. Use line reader for both. |
 | Patch case, kit/classics/fieldcase.js:46 | Twin cases | Slider values and sockets | Owner, patch | F3 T. Show actual normalled and patched connections. |
 | Voice and orbit panels, kit/classics/quintet.js:25, kit/classics/orrery.js:58 | Five lamps and orbit | Active voices and modulation | Owner, program | F3 T. Use driven lights and static path on map. |
+| `bellwether`, kit/classics/bellwether.js:48 | Paired rods | Operator phases, resultant and waveform | Owner, program | Pass for the trait. Keep the rods in the same coordinate system. |
+| `brigade`, kit/classics/brigade.js:39 | Twin delay lines | Sample history and delay between lines | Owner, program | Pass for the trait. Preserve the time offset between the two rows. |
+| `roundelay`, kit/classics/roundelay.js:50 | Voice triangle | Voice levels, gates and modulation | Owner, program | Pass for the trait. Draw each link between the two voices it connects. |
+| `spindrift`, kit/classics/spindrift.js:43 | Facing combs | Partial levels and shared frequencies | Owner, program | Pass for the trait. Align both combs to the same pitch axis. |
 
 ## System additions
 

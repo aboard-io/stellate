@@ -161,9 +161,47 @@ function drag(box, at) {
   });
 }
 
+// Keep the page and audition settings when an edit or undo repaints the dock.
+// The document owns all eight values, including edits made outside this panel.
+const labViews = new Map();
+function modelLab(box) {
+  const into = TR.midiInto(U.t), t = into < 0 ? U.t : into;
+  const track = S().tracks[t], instrument = track?.patch?.instrument;
+  if (!instrument || track.mode >= 3 || track.host) return false;
+  const { id, controls } = instrument, spec = W.S88InstrumentSpecs[id];
+  if (!spec) return false;
+  if (labViews.get(t)?.id !== id) labViews.set(t, { id, state: {} });
+  const path = ['tracks', t, 'patch', 'instrument', 'controls'];
+  const label = msg(spec.title || 'model-lab-grand');
+  const view = W.S88ModelLab.face({
+    spec, values: controls, state: labViews.get(t).state, t: msg,
+    art: { piano: 'art/instruments/concert-grand.svg', hammer: 'art/instruments/hammer.svg', model: 'art/instruments/' + id + '.svg' },
+    change(key, value, gesture) {
+      g.edit([W.S88Ops.set([...path, key], value)], label, gesture && [t, id, key, gesture].join('/'));
+    },
+    done: paint,
+    reset() {
+      const defaults = W.S88InstrumentKit.createInstrument(spec).controls;
+      g.edit([W.S88Ops.set(path, defaults)], label);
+      paint();
+    },
+    hear(velocity, pitch) {
+      M.start();
+      M.flush?.();
+      return g.heard(t, pitch, velocity, 1400);
+    },
+    close: () => U.toSounds(t),
+    source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
+  });
+  box.replaceChildren(view);
+  return true;
+}
+
+
 /** ID: a bus on the Map, which is not the one that is chosen in the song */
 function draw(box, id = null, tab = 'sound') {
   if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box, null, tab); } finally { U.bus = was; } }
+  if (!U.bus && tab === 'sound' && modelLab(box)) return;
   const of = shownOf(tab), chosen = U.t;
   if (of.t == null) return lay(box, of.list, null, tab);
   // (everything here is made for the chosen track: that is the other one while it is made)

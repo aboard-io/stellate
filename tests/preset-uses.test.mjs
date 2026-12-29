@@ -20,7 +20,6 @@ for (const f of [...files('ui'), ...files('docs')]) {
   for (const [, args] of t.matchAll(/preset\.load((?: +\w+=(?:\\?"[^"\\\n]*\\?"|[^\s"`]+))+)/g)) {
     const arg = k => (args.match(new RegExp('\\b' + k + '=\\\\?"([^"\\\\]*)\\\\?"')) || [])[1], k = KIND[arg('for')], n = arg('name');
     // This table records deliberately misspelt commands and their refusals.
-    if (f === 'docs/SPL-REVIEW.md' && t.includes('preset.load' + args + '` | `preset.load REFUSED`')) continue;
     if (k && n && !/[{$<]|^NO SUCH/.test(n)) want(k, n, f);
   }
 }

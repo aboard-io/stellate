@@ -1,14 +1,15 @@
 # Use the engine from your own program
 
-The composer, the energy curves and the song format are plain JavaScript with no page, clock or sound card in them. You can use them from Node, from another page or in a tool for a screen reader. This is for people who write code.
+A host can read, arrange and edit a song without opening the workstation or starting an audio device. This guide uses Stellate's JavaScript composer and energy curves from Node. The same song model works on a web page or in a screen reader tool.
 
 ## A host in 20 lines
 
-A song is a JSON object. [studio-control.js](../ui/studio-control.js) edits one through functions you give it: how to read the song, how to replace it, and how to set one part of it.
+The host owns the song JSON. Supply [studio-control.js](../ui/studio-control.js) with callbacks to read the current song, replace it after arranging a score and write a changed field after applying a plan.
 
-Make a song to work on:
+Run these commands from the repository root to create the input file.
 
 ```sh
+mkdir -p build
 node tools/spl.js ui/spl/songs/river.spl build/first.json
 ```
 
@@ -36,7 +37,7 @@ host.apply(plan);
 console.log(song.automation[0].points);
 ```
 
-It prints the track names and three points of a level curve on the drums.
+Look for a list of track names followed by the points of a level curve on track zero, the drums. Use `plan` to preview the proposed automation. Only `apply` writes it to the song.
 
 | Call | Does |
 | --- | --- |
@@ -47,7 +48,7 @@ It prints the track names and three points of a level curve on the drums.
 | `plan(curve, tracks, targets)` | Works out level, `cutoff` or `sendA` curves and changes nothing. One number for each bar, and one at the end. Lanes a person drew are left alone |
 | `apply(plan)` | Calls `set` with them. Do this when the person says yes |
 
-`storage` is optional: anything with `getItem` and `setItem`. [The test](../tests/studio-control.test.mjs) is a complete host in memory: `node tests/studio-control.test.mjs`.
+To persist settings, pass `storage` with `getItem` and `setItem` methods. [The in-memory host test](../tests/studio-control.test.mjs) shows a complete example. Run it with `node tests/studio-control.test.mjs`.
 
 ## Sound
 
@@ -59,4 +60,10 @@ It prints the track names and three points of a level curve on the drums.
 
 ## Screens
 
-To put a part of Stellate in another site, use its address in a frame. Everything has one: `#room:recording/in` or `#manual.first-song/in`. [Architecture](ARCHITECTURE.md#addresses) lists the kinds.
+To embed a specific view in another site, use its address as the frame source. For example, append `#room:recording/in` or `#manual.first-song/in` to the page URL. See [address formats](SHELLS.md#an-address-says-where-you-are).
+
+For an SDK app with its own entry point, check the fields in `app.json` before mounting views.
+
+```include
+studio-kit#validateappmanifest
+```

@@ -1,3 +1,7 @@
+// Dimensions used by the drawing. These reference values came from product listings and need physical verification.
+// Cello body, length — 75 cm — [74](https://www.thomannmusic.com/gewa_ideale_vc2_cello_4_4.htm) to [76 cm](https://www.thomann.de/be/gewa_maestro_6_cello_4_4.htm); [an old one, 75](https://emuseum.nmmusd.org/objects/12462/violoncello)
+// Cello string, nut to bridge — 69 cm — 69 to 69.5 cm (the same makers' lists); the old one 71.2
+// Cello strings C, G, D, A — 1.65, 1.2, 0.9, 0.7 mm — [1.71, 1.17, 0.98, 0.75 mm](https://www.long-mcquade.com/267811/Band---Orchestral/Orchestral-Cases---Accessories/Jargar/Classic-4-4-Cello-String-Set---Medium-Tension.htm)
 // The cello as it is drawn, from curves: on its spike and held at the neck, an arm with two joints that draws the bow, and a sled of four rubber
 // fingers behind the fingerboard. Where the bow, the finger and the strings are is the engine's (src/stellate88/table/Cello.h). What a hand can
 // move is blue.

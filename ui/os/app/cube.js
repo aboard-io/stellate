@@ -36,7 +36,7 @@ A.cubeName = (/** @type {CubeSong} */ song, /** @type {string | null | undefined
 // the sound that plays a cube as the cards' presets do: KEY across X (29 over the point 64: the keys it was made at),
 // VELOCITY up Y, the mod envelope along Z (from the start's frame to the last as it decays), its own amp envelope held
 A.cubePatch = (/** @type {string} */ name) => {
-  const p = M.patch({ name: name.slice(0, 24), algo: 11, filter: 0 });
+  const p = /** @type {OperatorPatch} */ (M.patch({ name: name.slice(0, 24), algo: 11, filter: 0 }));
   // (Z, TIME, walked by the operator's MORPH envelope from the strike at 0 to the end, as the ROM cards' cubes are: 14.8)
   Object.assign(p.ops[0], { type: 'TABLE', table: name, pos: 64, posY: 0, posZ: 127, vel: 75, level: 100, env: { a: 2, d: 3000, s: 70, r: 300 },
     morph: { on: 1, mode: 'ENV', from: 0, stages: [], loop: 0, env: { a: 0, d: 4000, s: 0, r: 300 }, depth: -100, axis: 'Z' } });

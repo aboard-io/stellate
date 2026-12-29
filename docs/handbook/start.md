@@ -37,3 +37,5 @@ music-kit#miditoname
 - [Open a studio](#/studio) to turn a room and its instruments into an SPL script.
 - [Follow a signal](#/signal) from an SPL filter to the native engine.
 - [Find a kit](#/catalog) for your own tool or [search from a terminal](#/agents).
+- [Explore the engineering chapters](contents.md) to follow a song from the editor to the speakers.
+- [Exchange songs with another application](../../ui/os/export/README.md) using DAWproject, Live or Move.

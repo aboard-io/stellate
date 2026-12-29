@@ -343,7 +343,12 @@ struct Op {
     // (13..19; 0: as the voice type has it). rd: the pulse's Rd (0.3 pressed .. 2.7 breathy). The vowel square is pos, posY
     // (0..127 each; its path the morph) and vsq how far the vowels go to it. The vibrato's depth is speech.vib. singRing
     // is the RING control (JSON "singRing"; "ring" is the STELLATE 84's ring modulation below)
-    int engine = 5, glottis = 0; // (a new singer SUNG, 2026-12-16; one read without an engine CUBE, as it was saved: Model.cpp opFrom)
+    /// @handbook voice-engine
+    /// A new voice uses The Singer (engine 6). Omitting `engine` has the same
+    /// effect in a patch and a song. Set it explicitly to compare the same
+    /// phrase with SUNG (5) or CUBE (3).
+    /// @endhandbook
+    int engine = 6, glottis = 0;
     int seng[4] = { -1, -1, -1, -1 };
     float len = 0, rd = 0.8f, effort = 50, singRing = 15, open = 0, tongue = 0, nasal = 0, growl = 0, fry = 0;
     float vibRate = 5.5f, vibDelay = 250, vibReg = 60, scoop = 15, overshoot = 40, diction = 50, legato = 50;
@@ -595,6 +600,10 @@ struct N9Patch { uint8_t mode = 0; float amt = 0; };
 
 // what a voice plays of a patch: all of it but the strip of the pad that it is
 struct PatchVoice {
+    // A direct instrument uses one voice from the model or drum pool.
+    // Its parameters are compiled when the patch is read.
+    enum class Source { Operators, Direct };
+    Source source = Source::Operators;
     material::Settings body;
     std::string name = "INIT";
     int algo = ALGO_LAYER, filter = 1;
@@ -1269,6 +1278,10 @@ struct Song {
     // The order they are mixed in: each after all that plays into it or sends to it (orderBuses, as the song is read and when a
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};
+    /// Resolve bus order when reading a song or opening a send during playback.
+    /// Each bus follows the sources that feed it, regardless of its position
+    /// in the mixer. `busOrder` lists bus indices and `busAt` maps each index to
+    /// its position. A send to a bus already mixed contributes no audio.
     void orderBuses();
     bool labLane=false;
     std::vector<SongLane> autos; // the song's automation, as places that it moves (Lanes.h)
@@ -1347,15 +1360,20 @@ void insertSlotFromJson(const Json& j, InsertSlot& is);
 void eqFromJson(const Json& j, EqSettings& q);
 // an AUDIO track's clips from the song's track.clips (section 44), their takes not yet found (resolveAudio)
 void clipsFromJson(Track& tr, const Json& clips);
-// A song of version 1 or 2 as version 3 (the same JSON, moved): clips cut into sections and scenes, prog into progs (a
-// lift as a lifted sequence), the track's mangles onto each pattern, the single lane into lanes, the single insert into
-// inserts, version 1's patches and echoes. A version 3 song comes back as it is.
+/// Format used by the current song catalogue and native playback tests.
+constexpr int songFormat = 5;
+
+/// Expand compact producer data to a playable song without mutating the input.
+/// Import resolves clip boundaries, chord sequences and operator chains before
+/// routing the mix. Documents at or above songFormat pass through unchanged.
 Json migrateSong(const Json& j);
-Json sendsToBuses(Json s); // (its last step, version 4 to 5: Song5.cpp)
-constexpr int songFormat = 5; // (an older one is migrated whole: Song3.cpp)
-// Names for the new scenes ids of a version 3 song (docs/STELLATE88.md section 11, "Scene names"; ui/os/doc/names.js is
-// the same): each its first section's role in the song (INTRO, VERSE, BUILD, CHORUS / DROP / PEAK, BREAK, BREAKDOWN, FILL,
-// OUTRO, LOOP), a scene in no section its music's, numbered where taken (VERSE 2), unique, at most 16 characters.
+
+/// Map mixer groups and fixed sends to buses, including automation targets.
+Json sendsToBuses(Json s);
+
+/// Name each scene from its first section's role, or from the music if the
+/// scene is unused. Names are unique, numbered as needed and at most 16
+/// characters long. The editor uses the same rules in ui/os/doc/names.js.
 std::vector<std::string> sceneNames(const Json& song, const std::vector<std::string>& ids);
 // The chord under a scene, beats into it (the scene's sequence looped; the key's tonic chord when there is none)
 Chord chordAt(const Song& s, int scene, double beat, int* index = nullptr, int* prog = nullptr);
@@ -1365,12 +1383,15 @@ Chord homeChord(const Song& s, int scene);
 int followTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how); // (the chords as the track has them: chordOn)
 int unfollowTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how);
 Chord chordOn(const Song& s, const Track* tr, const Chord& c); // a chord of the song in a track's keys (the same, unless the track has an octave of its own)
-// Song version 3: every pitched track that can follows the chords: its notes written against each scene's home chord
-// (the inverse of what sounds), follow DEGREE; a track whose notes cannot (a pattern heard under chords that would need
-// it written two ways, or with mangles) stays OFF. What plays is the same, note for note.
-// each: a track follows if only some of its patterns can be so written; the others keep their notes, the chords move
-// them, and the track's "moved" says how many
-Json adoptFollow(const Json& v3, bool each = false);
+
+/// Rewrite literal pitches relative to each scene's home chord. By default,
+/// enable DEGREE only when every pattern on a track can retain its sound.
+/// @param song Song with the pitches as played.
+/// @param each Allow partial conversion. Patterns with no single valid spelling
+/// keep their written notes, so following the chords may change what plays.
+/// @return A copy with follow modes and, for partial conversions, a count of
+/// affected patterns in each track's `moved` field.
+Json adoptFollow(const Json& song, bool each = false);
 Patch patchFromJson(const Json& j);
 // the voices an operator sounds (its unison, doubled by CHORUS; 1 for those that have none: a VOICE's singers are its own,
 // PLUCK, DRUM, a noise, a kind's model that takes none: section 57.2)
@@ -1378,9 +1399,18 @@ int unisonOf(const Op& o);
 int opCost(const Op& o);       // one sounding operator's slots a unison voice (OP_COST; an OSC's SUPERSAW and ADDITIVE more: section 31)
 int voiceCost(const Patch& p); // the voice's own parts' slots: its filter, drive and DAC grit (section 22.10)
 int patchCost(const Patch& p); // the slots one note of the patch takes (OP_COST; a driver, sync and ring a slot more: section 24)
-// A song of more tracks than `most` folded into that many (section 22): a drum track onto another kit's free pads, a track that rests
-// where another plays onto that one as one of its sounds (a section-level sound change), else the quietest part dropped.
-// What happened is in song.fold. A song of that many or fewer comes back as it is. (ui/os/doc/schema.js S.fold does the same.)
+/// Fit a song to a smaller track budget. Each pass tries these steps in order.
+///
+/// 1. **PADS** moves drums to another kit's free pads.
+/// 2. **SOUND** combines parts that play in different sections. The incoming
+///    patterns use an extra sound on the receiving track.
+/// 3. **DROPPED** removes the part that plays the fewest bars, counting repeats.
+///    If tied, the later track goes first.
+///
+/// @param v3 Song data. The function leaves the input unchanged.
+/// @param most Maximum number of tracks in the target build.
+/// @return A song with decisions recorded in `song.fold`. Songs within
+/// the limit pass through unchanged.
 Json foldTracks(const Json& v3, int most = numTracks);
 // Points every TABLE operator at its set: the song's own by name, then the ROM, then the ROM's first.
 void resolveTables(Song& s, const TableRom* rom);

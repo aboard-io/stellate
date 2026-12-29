@@ -1,6 +1,6 @@
 # Handwriting Canvas
 
-The **Handwriting Canvas** is Stellate 88's third top-level interface, alongside **Arrange** and **Room** (`Arrange | Room | Canvas | Map`). It unifies chalk tracks, drum grids, and tactile duplicable **Pieces of Paper** ("skritch with pencil" physical sound engine) on a single zoomable, pannable musical canvas.
+Choose **Canvas** in the top bar to draw notes, edit drum grids and play paper strokes on one zoomable surface. Pan across the song to work on a different section. Arrange, Room and Map use the same song.
 
 ## What is on the Canvas
 
@@ -11,9 +11,11 @@ The **Handwriting Canvas** is Stellate 88's third top-level interface, alongside
 
 ## Effects and movement
 
-Tap the + or a bar below the chords. The note belongs to the chalk in your hand. Drag it by the body to move it or by the right edge to change its length. Tap it to choose a different recipe, adjust the amount, copy, cut, duplicate or peel it off. Tap an empty bar to paste there. The same keyboard shortcuts work as for marks.
+Tap **+** or a bar below the chords to add a note to the active chalk track. Drag its body to move it or its right edge to resize it. Tap the note to change the recipe or amount, copy, cut, duplicate or remove it. Tap an empty bar to paste. The keyboard shortcuts match those for marks.
 
-A track keeps `stickies` in insertion order. Each has a recipe `id`, a zero-based `bar` on a beat boundary, a length of 1 to 128 `beats` and an `amount` from 0 to 100. The commands take `t` for the track and `i` for the index of an existing note. Notes on different settings can stack. Tap the stack to pick one. Two notes that move the same setting can meet at an edge.
+The track's `stickies` array preserves insertion order. Each entry stores a recipe `id`, a zero-based `bar` on a beat boundary, a duration of 1–128 `beats` and an `amount` from 0 to 100. Commands use `t` for the track and `i` for the note index.
+
+Notes for different settings can overlap. Tap a stack to choose a note. Notes that change the same setting may touch at their edges.
 
 For playback and export, `ui/os/app/sticky.js` combines the intervals with the current automation and appends temporary inserts as needed. The song keeps the original points, curves and inserts, including edits made while the notes are on. The LFO card and rail use the same shapes. Sampling those shapes on the song clock keeps the movement in time across new attacks and leaves the instrument’s LFO slots free. A short fade inside each edge keeps the insert mix dry outside the note.
 

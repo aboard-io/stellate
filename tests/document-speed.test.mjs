@@ -1,5 +1,5 @@
 // WHAT ONE VALUE COSTS IN A LARGE SONG: 32 tracks and 64 sections. Work is counted, not timed, wherever it can be: a pattern and a
-// section here know when they are read. One time is looked at, with much to spare. docs/SPEED-REVIEW.md, findings 2, 3 and 10.
+// section here know when they are read. One time is looked at, with much to spare.
 //   node tests/document-speed.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

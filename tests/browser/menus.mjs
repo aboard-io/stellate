@@ -89,8 +89,8 @@ for (const [size, viewport] of [['desk', { width: 1440, height: 900 }], ['phone'
   await right(p, '.surface .track[data-t="1"] .rh, .surface .track[data-t="1"]', size + ' track');
   await right(p, '.surface .cell, .surface [data-k^=cell]', size + ' cell');
   await right(p, '.parts [data-k^=sec]', size + ' section');
-  for (const at of ['t1.notes', 't1.sound', 't1.effects', 't0.sound', 't0.notes', 'mix', 'chords', 'moves', 'tempo', 'video']) { await go(at); await buttons(p, size + ' ' + at); }
-  for (const at of ['room:compose/in', 'room:harmony/in', 'room:score/in', 'room:script/in', 'room:learn/in', 'room:recording/in', 'room:model/in', 'room:decks/in', 'room:reference/in', 'room:export/in', 'room:tuning/in']) {
+  for (const at of ['t1.notes', 't1.sound', 't1.effects', 't0.sound', 't0.notes', 'mix', 'chords', 'tempo', 'video']) { await go(at); await buttons(p, size + ' ' + at); }
+  for (const at of ['room:remix/in', 'room:compose/in', 'room:harmony/in', 'room:score/in', 'room:script/in', 'room:learn/in', 'room:recording/in', 'room:model/in', 'room:decks/in', 'room:reference/in', 'room:export/in', 'room:tuning/in']) {
     await p.evaluate(a => { location.hash = '#' + a; }, at);
     await p.waitForTimeout(1200);
     await buttons(p, size + ' ' + at);

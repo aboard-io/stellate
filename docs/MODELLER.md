@@ -1,10 +1,14 @@
 # The modeller, rebuilt
 
-Asked for on 22 December 2026: rebuild the modeller and NEURON to allow for everything in [the modelling plan](MODELING-PLAN.md), before more instruments are made. This is the design. Section 7 says what must be shown to work.
+The brief on 22 December 2026 was to rebuild the modeller and NEURON before adding more instruments. The goal was to let a fitted instrument share forces and signals with another model.
+
+Sections 1–6 describe the design. Section 7 sets the acceptance tests. Compare those goals with the implementation report in section 9, which records the results and remaining gaps on that date.
+
+To write a patch or add a unit, use [Working with the modeller](MODELLER-GUIDE.md).
 
 ## 1. What stands in the way now
 
-There are two modellers, and each has what the other lacks.
+At the start of the redesign, the fitted instruments and BUILT solved different parts of the problem.
 
 | | The fitted instruments (PIANO, WIND, BRASS, GUITAR, STRUCK, PHYS) | BUILT |
 | --- | --- | --- |
@@ -95,16 +99,7 @@ Ideas to build, best first:
 
 ## 8. Order
 
-1. The declaration, and all present kinds moved to it.
-2. Memory by need, and the three lives.
-3. NEURON's cables: signals to named inputs, then joints.
-4. Ports opened: BUILT first, then cello, piano, guitar, reeds, brass, struck.
-5. The player, with MPE.
-6. Moving bodies.
-7. Slots past four, and quality settings.
-8. SPL words, the editor's data, the documentation.
-
-Instruments wait until step 4: the bird, shouts, machines, and the world instruments with new recordings.
+The original design depended on a shared declaration for each kind and on memory that followed the lifetime of a note, track or song. Opening ports then allowed the player, moving bodies and other units to exchange forces. Section 9 records which of the proposed checks ran.
 
 ## 9. Where it stands, 22 December 2026
 
@@ -165,3 +160,19 @@ Still to do: ports on the piano, guitar, reeds, brass and struck models; quality
 Steel guitar, harp, ukulele and banjo are the smoothest. Except on the upright bass, the partials of the models die away too evenly, which a body joined two-way would change. The two struck pianos and the banjo lack the knock between the partials. Part of the scatter comes from where a string is plucked and from the room, and the steel guitar and ukulele have only 12 and 9 notes, so these are leads and not targets.
 
 Drums are the other way round. Their scatter by twelfth octaves is 5.7 to 7.5 dB in the conga, bongo, frame drum, timpani, bass drum and toms, against 3.6 to 5.3 recorded: too few modes, not too smooth a body. The snare agrees (4.1 and 4.4).
+
+## Research behind the listening tests
+
+For most measured winds, two adjacent recorded notes differ by 5 to 6.6 dB when compared harmonic by harmonic. The best models scored 5 to 7 dB. At that scale a lower score on sustained notes can hide an unnatural attack, missing breath noise or a poor transition. Compare the [second score](FIT.md) with [listening tests](LISTENING-TESTS.md) before ranking a change.
+
+The following research leads came from abstracts reviewed on 22 December 2026. Check the full papers and licences before relying on them.
+
+| Gap | Lead | Note |
+| --- | --- | --- |
+| What people hear | [Thresholds for guitar models](https://hal.archives-ouvertes.fr/hal-01461755), [simulated and real trumpets](https://hal.archives-ouvertes.fr/hal-01504205), [inharmonicity](https://core.ac.uk/download/357253971.pdf) | weights for the new score |
+| A score near to hearing | [Perceptual, neural, physical matching](https://arxiv.org/pdf/2301.02886), [similarity measures compared](https://webdocs.cs.ualberta.ca/~zaiane/postscript/sound_matching_IEEE.pdf) | the second finds that the best measure depends on the synthesizer, and advises listening tests |
+| Bow force and speed | [Bowed responses of cello strings](https://zenodo.org/records/17782565), [cello bow kinematics](https://zenodo.org/records/10696680), [six cellists](https://zenodo.org/records/17207713) | robot and human |
+| Bodies | [Bridge admittance of the violin family](http://mtg.upf.edu/system/files/publications/smac_adm_2013_v3.pdf), a 2026 violin set on Zenodo (10.5281/zenodo.18696785), Mores' 65 classical guitars | the first is a method with a passivity constraint |
+| Direction | [Directivities of 41 instruments](https://arxiv.org/abs/2307.02110) | sources disagree on the licence, and two say non-commercial. Do not use until settled |
+| Stable, cheap nonlinear parts | Scalar auxiliary variable methods, as in [a harpsichord model](https://arxiv.org/pdf/2612.14918) | known to drift in pitch after repeated blows unless corrected |
+| Gradient fitting | [Differentiable modal synthesis](https://arxiv.org/abs/2407.05516), [a stable form](https://arxiv.org/abs/2601.10453) | tested on simulated strings, not on recordings |

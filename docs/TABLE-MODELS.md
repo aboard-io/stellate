@@ -1,13 +1,10 @@
 # Where the shapes on the Table come from
 
-Most instruments on the Table are drawn from curves in their own `look.js`: lathed, swept and bent from the measures that their models in
-the engine also use. Each shape is worked out in the page as it is first drawn, and adds only its few kilobytes of code. The piano's case
-is the exception: it began as a model that is given away (below).
+Use this chapter to check model dimensions and asset licenses before changing a 3D instrument. Most Table instruments generate their shapes the first time they appear. Each `look.js` turns, sweeps and bends curves using dimensions shared with the engine. That keeps the drawing code to a few kilobytes. The [piano case](#the-pianos-case) uses an imported mesh.
 
 ## What was looked for
 
-Collections that give away scanned or modelled instruments as CC0, in the public domain or CC-BY would have been a start. On 27 December
-2026 the machine this was built on could reach none of them. Its network allows a list of sites, and these are not on it:
+**Research record, 27 December 2026.** The search targeted CC0, public-domain and CC BY instrument scans and models. Network restrictions on the build machine prevented direct inspection of the collections below.
 
 | Site | Licence of what it has | What would have been looked for |
 | --- | --- | --- |
@@ -18,12 +15,11 @@ Collections that give away scanned or modelled instruments as CC0, in the public
 | commons.wikimedia.org | per file: only CC0, public domain or CC-BY | scans (STL) of instruments in museums |
 | grab3d.com | CC0 for the piano it was read for; the others not read | trombone, clarinet, cello and drum kit as GLB files, each with its licence beside it |
 
-Nobody has looked at what those pages hold today, so this table says where to look, not what is there.
+Check each asset and its license on the original site before using it. The table lists candidates for investigation.
 
 ## The clavinet's measures
 
-No open model of one is known, so it is drawn from what is written about the instrument. The machine it was built on could open none of
-these pages: the numbers are from what a search showed of them on 27 December 2026. **Read the pages before you trust a number.**
+The original review found no suitable open clavinet model. It used specifications visible in search results on 27 December 2026. The linked pages were inaccessible from the build machine. Verify the figures against those sources before relying on them.
 
 | What | Taken as | Said by |
 | --- | --- | --- |
@@ -36,19 +32,18 @@ these pages: the numbers are from what a search showed of them on 27 December 20
 | Switches | six at the left: four for the tone, two for the pickups. What the last two do is told in different ways | [1](https://till.com/articles/Clavinet/), [2](http://www.workrobot.com/music/clavinet.html), [3](https://www.jupitervintagepianos.com) |
 | Mute | a slider at the right | the same |
 
-Found nowhere, and so guessed: how long the strings are (74 cm to 14 cm between anvil and bridge) and how they lie (aslant and nearly parallel, or
-the long ones would not fit), how far a key goes down, the levers' springs, and the width of the panels. The strip at the front that hides the machine heads
-is left off, as the lid is. The strings are drawn a little thicker than they would be, to be seen. The harp's shape is in
-`src/stellate88/ClavHarp.h`, and the drawing has the same numbers.
+**Estimated dimensions.** The strings run 74 cm to 14 cm between anvil and bridge. They sit at an angle, nearly parallel, so the longest ones fit. Key travel, lever springs and panel widths are estimates too.
+
+The drawing leaves off the lid and the front strip covering the machine heads. It exaggerates string thickness for visibility. The harp geometry matches `src/stellate88/ClavHarp.h`.
 
 ## If you bring one in
 
-1. Take it from the collection itself, under 10 MB, and keep the page that states the licence. CC0, public domain or CC-BY. Nothing else.
-2. It is data. Read its points and faces, never run anything that came with it.
-3. Reduce it, and bake it into a small file of our own: places, normals, faces.
-4. The parts that move have to be parts. A scan is one lump: cut the slide, the keys or the pegs out of it, or draw those.
-5. Its measures must agree with the engine's (`src/stellate88/table/NAME.h`), or a finger lands beside what it hits.
-6. Add a row here: the file, its source, its author, its licence, its size before and after.
+1. Download the model from the original collection. Keep the file under 10 MB and save its license page. Accept only CC0, public domain or CC BY.
+2. Read the vertex and face data. Leave bundled scripts and executables untouched.
+3. Simplify the mesh, then store positions, normals and faces in a compact local file.
+4. Separate moving parts such as slides, keys and pegs. If the scan merges them into the body, cut them out or draw them separately.
+5. Match the dimensions in `src/stellate88/table/NAME.h` so touches line up with the instrument.
+6. Record the file, source, author, license and sizes before and after conversion here.
 
 | File | Source | Author | Licence | Size |
 | --- | --- | --- | --- | --- |
@@ -56,7 +51,7 @@ is left off, as the lid is. The strings are drawn a little thicker than they wou
 
 ## The piano's case
 
-`ui/table/things/piano/case.bin` (192 KB, 13,040 triangles) is cut out of a model that was made to be given away.
+The piano case is a 192 KB mesh with 13,040 triangles in `ui/table/things/piano/case.bin`. The source and conversion details below explain how to reproduce it.
 
 `tools/piano_case.py` does it again from the model's file: its first lines say how. Kept: the case with its arms, legs, lyre and rods, the
 wood inside the rim, the soundboard, the plate's rim, the lid in its two leaves, the prop, the board over the keys, the desk's shelf, one

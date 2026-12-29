@@ -1,5 +1,21 @@
-// The bench stays in the compiler's frame. Only Room takes the completed
-// mechanism off its jig, so finger pivots, bow travel and fits stay local.
+/**
+ * @handbook room-holder-selection
+ * The compiler builds the playing mechanism in its own coordinates. The Room then positions the whole assembly. Finger pivots, bow travel and the fitted dimensions stay local to the instrument.
+ *
+ * Omit the holder directive to use the family default. After `fit` or `use`, write `holder none` to keep the original support or `holder auto` to restore automatic placement after inheriting an override.
+ *
+ * | Instrument | Automatic support |
+ * | --- | --- |
+ * | Bowed string or guitar | `shoulder` for strings, `lap` for guitars |
+ * | Woodwind | `across` for a folded tube, otherwise `flute` for a jet or `reed` for a reed |
+ * | Coiled horn | `brass` |
+ * | Drum or cymbal | `legs` under a shell, `cymbal` under a disc. Kicks keep their own support. |
+ * | Keys and bars | The instrument’s own supports |
+ *
+ * Choose `cradle` for a padded post without extra tilt.
+ * @endhandbook
+ */
+
 import { baseOf, material, cm } from '../../tools/instruments/core.mjs';
 
 export const holders = ['auto','none','shoulder','lap','reed','across','flute','brass','legs','cymbal','cradle'];

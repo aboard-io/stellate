@@ -1,10 +1,10 @@
 # Bowed strings
 
-Stellate 88, December 2026
+Violin, viola, cello and double bass share the [bow and string model](../src/stellate88/Bowed.cpp). Each has its own [fitted constants](../tools/fit/fitted/BOWED.json) and [radiation data](../tools/fit/radiation.json). Choose **Violin, model**, **Viola, model**, **Cello, model** or **Double bass, model** to hear one player. Choose **String quartet, model** for the ensemble.
 
-Violin, viola, cello and double bass are one model of a string and a bow, with four sets of constants fitted to recordings. The code is `src/stellate88/Bowed.cpp`. The constants are in `tools/fit/fitted/BOWED.json` and `tools/fit/radiation.json`. The presets are Violin, model; Viola, model; Cello, model; Double bass, model and MODEL STRING QUARTET.
+**Diagnose a sound.** For a flat or thin tone, start with the wooden body and high notes. For a click or a gap in a phrase, check the fingering and stroke sections. To compare against recordings, use the measurements and listening checks at the end.
 
-The first listener found the strings flat, with no sense of a wooden instrument. A sketch of the wooden body below was heard on 22 December 2026 and called about right. The engine's own version of it is matched to that sketch by measurement and has not been heard yet.
+**Interpret the evidence.** On 22 December 2026 a listener described the initial sound as flat and found the wooden-body sketch convincing. The first engine comparison matched that sketch by measurement. Later listening tests of the violin and viola are recorded separately. The older contact measurements predate the shared bridge.
 
 ## What is built
 
@@ -248,6 +248,8 @@ The bow now receives the moving bridge reflection. Sliding work reduces grip and
 Run the command at the top of `tests/string-body.cpp` to check reciprocity, delay, decay and block boundaries. The articulation and string-contact tests exercise lane changes during sustained notes.
 
 ## Original research priorities
+
+These questions came from the earlier contact study. Compare the shared bridge results above before repeating an experiment.
 
 1. **Find the stable region for each string.** The 10 cm mismatch is sensitive to pressure. A fixed pressure reduction also spoils the 4 cm result. [Schoonderwaldt's bowing-machine work](https://dael.euracoustics.org/landing_pages/aaua/64871.html) found bow force was the strongest influence on spectral brightness in those experiments. Distance and speed change which forces work. Fit stable single-slip, double-slip and irregular regions across all three controls using [robotic G2 measurements](https://zenodo.org/records/17782538). Start with the default bow point, approximately 4.16 cm on a 68 cm string. Let Player coordinate the controls while manual lanes retain authority.
 2. **Test attacks from rest.** The first catch currently writes a partial travelling wave into both delay lines. This can mask the difference between a clean attack, a slow catch and a scrape. Compare it with starting from rest under a force and acceleration trajectory. Measure cycles until regular motion and inspect extra releases. [Galluzzo's cello D-string apparatus](https://euphonics.org/9-3-2-the-galluzzo-bowing-machine/) and [Guettler analysis](https://euphonics.org/9-5-4-automated-analysis-of-bowed-string-transients/) give a practical benchmark. The G2 measurements above do not validate starts.

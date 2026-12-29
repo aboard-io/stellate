@@ -1,14 +1,10 @@
 # The singing voice as an instrument
 
-Two earlier passes tuned the choir's rules against measurements (docs/VOICE-MEASURED.md, docs/VOICE-POP.md). This
-pass does the voice the way the piano, sax, brass and guitar were done: measure real recordings, use a model whose
-parameters can be read off them, fit, and judge on held-out material. It separates two questions:
+How close can a synthesiser get to a singer when it knows every control value? How much of that detail can it recover from a played note? The first experiment isolates the sound of the voice. The second also tests timing, pronunciation and expression.
 
-- (A) can the synthesiser reproduce a real singer at all, handed perfect controls (copy synthesis)?
-- (B) can those controls be generated from a played note?
+Sections 1–5 trace SUNG from recorded controls to playable notes. Sections 6–9 cover speech and sections 10–11 cover VOX-ML. For the current singing engine, start with [SINGER](SINGER.md). For the measurements that informed the earlier choir, see [classical singing](VOICE-MEASURED.md) and [pop singing](VOICE-POP.md).
 
-The references are VocalSet 1.1 (CC BY 4.0, 20 singers; `~/dev/stellate-ref/voice/`, outside the repo). Singers are
-named by the dataset's anonymous ids. No audio from it is in the repo, only numbers derived from it.
+The reference set is VocalSet 1.1 (Wilkins, Seetharaman, Wahl and Pardo, ISMIR 2018, CC BY 4.0). The study identifies its 20 singers by anonymous IDs. Only derived measurements are in the repository.
 
 ## 1. Copy synthesis
 
@@ -437,10 +433,7 @@ whole engine, CUBE 148). It does not beat CUBE on every count:
 - **The vibrato's level swing.** CUBE's harmonic AM is nearer the singers' for the alto and soprano (7.1 and 6.8 dB
   per 100 cents against their 6.1 and 5.3, SUNG's 3.5 and 5.1).
 - **The breath.** The bass is 8 dB too airy above 2 kHz, and the breathy style puts its air too high.
-- **No listening verdict yet.** The user's last word was that the voice still sounds silly.
-
-So the default stays CUBE. The change, when it comes, is one line in the VOICE operator's default engine plus the
-like-for-like factory presets, and it moves their goldens.
+- Compare these measurements with a listening test before selecting a voice.
 
 ## 5. Pass three
 
@@ -517,18 +510,13 @@ tract (an operator feeding the VOICE), which SUNG has no tract to take.
 
 The words' timing has not been measured against VocalSet's excerpts yet.
 
-### 5.6 SUNG the default
+### 5.6 Choose a voice
 
-A new VOICE operator sings SUNG (Model.h, model.js SING_DEFAULTS, a kind turned to VOICE on SOUND). A singer read
-without an ENGINE was saved when CUBE was the default, and sings CUBE: the engine's opFrom and the screen's
-S.engineKept (schema.js) both say so, and tests/s88voice.cpp and tests/renamed.test.mjs hold them to it.
+```include
+source:voice-engine
+```
 
-The factory's like-for-like singers moved to SUNG: VOX LEAD, CHOIR 1..4, FIFTHS CHOIR, SPREAD CHOIR, BASS SINGERS,
-SOPRANO, CHANT BASSES, CHANT DRONE, SCHOLA, ORGANALIS, CANTOR, STRUM CHOIR. And the songs whose singers they are:
-CHOIR, HYMN, CHANT BEAT, RIVER, NEW RIVER, TRANCE GATE. These keep CUBE, a character SUNG does not model: WOW BASS (a
-talking bass), ROBOT VOX and ROBOT CHOIR, WHISPER, VOCODER, VOWEL SWEEP (a formant sweep), and the songs' cast
-characters (CHANNEL 88's, KARAOKE AT THE MALL's, BAND RIVER ROAD's whisperer). Nine moved presets were trimmed again
-to -20 LUFS (VOX LEAD by 1 dB, the rest 0.3..0.4). CUBE REG now moves SUNG's register too.
+Check a patch on its own and inside a song. The [native test](../tests/s88voice.cpp) and [JavaScript test](../tests/voice-defaults.test.mjs) check both paths.
 
 ### 5.7 The tuning test
 

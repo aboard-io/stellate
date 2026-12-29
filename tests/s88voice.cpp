@@ -787,17 +787,14 @@ int main() {
     }
 #endif
 
-    // the default engine (2026-12-16, docs/VOICE.md 5.6): a new singer sings SUNG; a singer read without an ENGINE was
-    // saved when CUBE was the default and sings CUBE (a song's, a preset's); the factory's like-for-like singers SUNG,
-    // the characters and the machines CUBE
     {
-        check(Op().engine == SE_SUNG, "default engine: a new VOICE operator sings SUNG");
+        check(Op().engine == SE_SINGER, "new voices use The Singer");
         const Patch none = patchFromJson(Json::parse(patchOf(voiceOpX(1, ""))));
-        check(none.ops[0].engine == SE_CUBE, "default engine: a singer saved without ENGINE sings CUBE, as it was saved");
+        check(none.ops[0].engine == SE_SINGER, "a patch without engine uses The Singer");
         const Patch sung = patchFromJson(Json::parse(patchOf(voiceOpX(1, "\"engine\":5"))));
         check(sung.ops[0].engine == SE_SUNG, "default engine: a singer saved as SUNG sings SUNG");
-        const Song old = songFromJson(Json::parse("{\"v\":4,\"name\":\"OLD\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"patch\":" + patchOf(voiceOpX(1, "")) + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}]}"));
-        check(old.tracks[0].patch.ops[0].engine == SE_CUBE, "default engine: an older song's singer, no ENGINE saved, sings CUBE");
+        const Song song = songFromJson(Json::parse("{\"v\":5,\"tracks\":[{\"name\":\"T\",\"mode\":1,\"patch\":" + patchOf(voiceOpX(1, "")) + "}]}"));
+        check(song.tracks[0].patch.ops[0].engine == SE_SINGER, "a song without an engine uses The Singer");
 #ifdef S88_UI_DIR
         bool ok = false;
         auto readText = [](const std::string& path) { std::ifstream f(path, std::ios::binary); std::stringstream q; q << f.rdbuf(); return q.str(); };

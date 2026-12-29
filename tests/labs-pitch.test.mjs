@@ -7,7 +7,7 @@ import offline from '../tools/spl-engine.js';
 const {S88:M,S88FxFace:F}=window;
 const type='PITCHLAB';
 const bank=F.sheetOf(M.insert({type}),M.song).presets.map(p=>preset(type,p.name));
-assert.equal(bank.length,8);
+assert.equal(bank.length, M.LABS[type].presets.length);
 await import('../ui/audition.js');
 const preview=window.S88Audition.sung(bank[0]).tracks[0];
 assert.equal(preview.inserts[0].type,type);

@@ -1,4 +1,4 @@
-// What a hand can take in the drawings of the ten (docs/synths/ROUND-3-KEYS.md), at a desk and on a phone:
+// What a hand can take in the drawings of the ten, at a desk and on a phone:
 //   whatever the settings are, neighbours pulled towards each other too, each handle can be told from the next, lies inside the drawing
 //     and is the one that is found under a finger on its middle;
 //   a handle goes where the hand goes; Escape and a second finger take a pull back; the page's name is not said again on the panel.

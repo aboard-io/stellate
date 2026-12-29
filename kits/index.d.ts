@@ -4,6 +4,7 @@ import * as MusicKit from './music-kit/index.js';
 import * as SongKit from './song-kit/index.js';
 import * as AudioKit from './audio-kit/index.js';
 import * as SPLKit from './spl-kit/index.js';
+import * as InstrumentKit from './instrument-kit/index.js';
 import * as ModelKit from './model-kit/index.js';
 import * as EffectKit from './effect-kit/index.js';
 import * as ModKit from './mod-kit/index.js';
@@ -22,6 +23,7 @@ export {
   SongKit,
   AudioKit,
   SPLKit,
+  InstrumentKit,
   ModelKit,
   EffectKit,
   ModKit,

@@ -195,15 +195,21 @@ S88_API void s88_host_clock(int valid, int playing, double bpm, double pos16) {
     if (valid) studio->engine().setHostClock(playing != 0, bpm, pos16);
     else studio->engine().clearHostClock();
 }
-// STEMS, for an export (ui/export-core.js): on, each block also leaves Engine::stemCount pairs of planar channels of
-// `block` frames each: the tracks, the buses, the mix before the master. Returns the buffer (0: off)
+/// Enable stem capture before offline export. After each render block, read
+/// the stereo pairs in order: tracks, buses, then the mix before the master.
+/// @param on Nonzero enables capture. Zero disables it and releases the view.
+/// @return Borrowed float buffer, or null when disabled or uninitialized.
+/// Copy samples before rendering the next block. Reacquire the buffer after
+/// changing capture settings. Read channel spacing with `s88_stem_layout(3)`.
 S88_API float* s88_stems(int on) {
     if (!studio) return nullptr;
     stems.assign(on ? size_t(s88::Engine::stemCount) * 2 * size_t(maxBlock) : 0, 0.f);
     studio->engine().setStems(on ? stems.data() : nullptr, maxBlock);
     return on ? stems.data() : nullptr;
 }
-// how the pairs are laid out: 0 the tracks, 1 the buses, 3 the frames of a block
+/// Query the stem buffer layout.
+/// @param k Select 0 for track count, 1 for bus count, 2 for the reserved
+/// field (zero), or 3 for the stride in frames per channel.
 S88_API int s88_stem_layout(int k) { return k == 0 ? s88::numTracks : k == 1 ? s88::numBuses : k == 2 ? 0 : maxBlock; }
 // A take (Take.h), in and out by its bytes: a piece put in (meta: as audioPut's), its id or -1; a part's
 // frames, 65536 to a part, interleaved (0: no such part), good until the next call

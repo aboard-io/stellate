@@ -1,6 +1,7 @@
 // The patches of the model kit (ui/model-kit.js) and of the factory's presets by name, as the engine takes them, for
 // tools/fit/play.cpp: node tools/fit/patches.mjs [--root DIR] OUT.json [id or preset name ...]   (none: every wind,
 // brass, reed and organ)
+import { resonator } from '../instruments/resonator.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { dirname, join, resolve } from 'node:path';
@@ -20,7 +21,7 @@ await window.S88SplBridge.ensureReady();
 const kit = window.S88ModelKit.build(window.S88SplBridge.meta, window.S88SplBridge.neural9Instrument);
 const [out, ...names] = args;
 const FAM = ['WIND', 'BRASS', 'doubleReed', 'freeReed', 'flue', 'organ'];
-const factory = JSON.parse(read('presets/patches.json'));
+const factory = JSON.parse(read('presets/patches.json')).map(p => p.patch.instrument ? { ...p, patch: resonator(p.patch) } : p);
 const want = names.length ? names : [...kit.models.filter(m => FAM.includes(m.family)).map(m => m.id), 'great',
   ...factory.filter(p => (p.patch.ops ?? []).some(o => o && ['WIND', 'BRASS'].includes(o.type))).map(p => p.name)];
 const all = {};

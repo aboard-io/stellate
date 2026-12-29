@@ -18,13 +18,19 @@
 # set_progression, harmony_move, walk_chord, modulate) and the rhythm cube (cube-rhythm: rhythm_read, rhythm_place,
 # bar_place, rhythm_make, sweep_density, feel_mix, part_clock).
 #
-# A corner function takes (x, y, z), each 0 at one face of the cube and 1 at the other, and gives a frame: 256 numbers
-# from -1 to 1, or a wave's name. Give it by its name alone (my_corner, no brackets); the cube calls it. The frames
-# are worked out once and written into the song's own sets, as the TABLE page writes them.
+# @handbook cube-wave-frames
+# Use `cube(kind, dims, corners)` for an oscillator (`"wave"`) or modulation shape (`"lfo"`).
+# Give one to three positive integer dimensions, with at most 64 frames in total.
 #
-# A place is [x, y, z], each 0 to 127, or a name given by mark(). A time between places is a number of bars, or words:
-# "3 beats", "500 ms", "1/8", "1/4 T", "1/8 DOT". A time that is a tempo division stays one when the tempo changes.
+# A corner function receives `x`, `y` and `z` between 0 and 1. Return a wave name or 256 samples
+# in the range −1 to 1. If a frame exceeds that range, all frames scale by the same factor.
+# The library evaluates each corner once and stores the set in the song with `cube.put`.
 #
+# A playback position uses a different scale. Supply `[x, y, z]` in **0 to 127** or name the
+# position with `mark`. Path times can be numbers in bars or strings like `"3 beats"`, `"500 ms"`
+# or `"1/8 T"`. A tempo division follows tempo changes.
+# @endhandbook
+
 # Names: pulse_wave, noise_wave, slide_path, stretch_path and origin_at, not pulse, noise, slide, stretch and origin,
 # which are music's, racks', songs' and genre-room's, and a script may use those too. A path is a list, so SPL's own
 # reverse() runs it backwards, and + joins two.

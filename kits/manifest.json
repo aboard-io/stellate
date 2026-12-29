@@ -86,6 +86,19 @@
       "sources": ["ui/os/core/spl.js", "ui/os/core/spl-effect.js", "ui/os/core/micro.js", "ui/spl/libraries/", "tools/spl_verify.mjs"]
     },
     {
+      "id": "instrument-kit",
+      "name": "InstrumentKit",
+      "layer": 1,
+      "optional": false,
+      "env": ["node", "browser"],
+      "uses": ["spl-kit"],
+      "about": "Read an SPL instrument, edit its controls and save a playable setting.",
+      "entry": "./kits/instrument-kit/index.mjs",
+      "types": "./kits/instrument-kit/index.d.ts",
+      "skill": "./kits/instrument-kit/SKILL.md",
+      "sources": ["kits/instrument-kit/instruments.json", "ui/spl/instruments/", "tools/model-lab-voices.json", "tools/instrument-lab.mjs", "ui/kit/instrument-specs.js", "ui/locales/en/fitted-lab.ftl"]
+    },
+    {
       "id": "model-kit",
       "name": "ModelKit",
       "layer": 1,
@@ -96,7 +109,7 @@
       "entry": "./kits/model-kit/index.mjs",
       "types": "./kits/model-kit/index.d.ts",
       "skill": "./kits/model-kit/SKILL.md",
-      "sources": ["instruments/", "parts/", "ui/model-kit.js", "ui/model-tuning.js", "ui/spl/libraries/instrument.spl", "docs/MODEL_REGISTRY.json"]
+      "sources": ["instruments/", "parts/", "ui/model-kit.js", "ui/model-tuning.js", "ui/spl/libraries/instrument.spl", "kits/model-kit/registry.json"]
     },
     {
       "id": "effect-kit",
@@ -109,7 +122,7 @@
       "entry": "./kits/effect-kit/index.mjs",
       "types": "./kits/effect-kit/index.d.ts",
       "skill": "./kits/effect-kit/SKILL.md",
-      "sources": ["ui/os/core/lab-store.js", "ui/os/app/labs.js", "ui/kit/fx-face.js", "docs/EFFECT-LABS-FACES.json", "docs/EFFECT-LABS.md"]
+      "sources": ["ui/os/core/lab-store.js", "ui/os/app/labs.js", "ui/kit/fx-face.js", "kits/effect-kit/faces.json"]
     },
     {
       "id": "mod-kit",

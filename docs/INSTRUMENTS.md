@@ -1,6 +1,12 @@
 # Making instruments
 
-Paul, 28 December 2026: "We should have one simple pipeline for making an instrument and their 3d models should live with their audio models and physical materials models." And: "work backwards from the idea that we eventually want to make our own instruments not just destroy and smash them. Smashing is a way to learn. But for example it would be interesting to make a bagpipe trumpet. Or an open string 20 foot tall piano. So we want these things to be consistent and remixable as materials and objects and to connect to the sound modeling at a very deep level, not per instrument but per resonator and material."
+Start with an instrument that already plays. Change one part, then compare its sound, mass and movement against the original. The part list, fitted reference and Room files belong together under `instruments/<id>/`.
+
+- **Change a material or dimension.** Follow the steel marimba example below.
+- **Add a family or a new part.** Follow the oboe walkthrough, including the reference measurements and merge instructions.
+- **Connect sound generators without building a Room object.** Use [BUILT](INSTRUMENT.md) for a graph of physical parts or [NET](MODELLER-GUIDE.md) for a patch of units.
+
+The part lists here use the instrument compiler’s line format. They share the `.spl` extension with Stellate scripts. Run them with [tools/instrument.mjs](../tools/instrument.mjs).
 
 ## Remix a fit
 
@@ -8,10 +14,12 @@ A variation needs one file. For example,
 [`instruments/steel-marimba/steel-marimba.spl`](../instruments/steel-marimba/steel-marimba.spl)
 contains the whole instrument.
 
-    use marimba
-    set notes of=springSteel
-    set pipes length=.76
-    room
+```text
+use marimba
+set notes of=springSteel
+set pipes length=.76
+room
+```
 
 `use` borrows the parts, joints and frozen reference. `set` edits one id
 or all members of a named bank. `remove` takes one out. Reconnect any
@@ -33,19 +41,19 @@ the foot and the instrument's geometry to place the pad. The bow, fingers,
 grips and sounding points share the instrument's pose. A hard impact can
 release the pad and leave the column and foot together on the floor.
 
-Omit the directive for automatic placement. After `fit` or `use`, write
-`holder none` to keep the original construction, or `holder auto` to reset
-an inherited choice. For example, a variation can say
+```include
+source:room-holder-selection
+```
 
-    use violin
-    holder lap
-    room
+For example, put a violin on a lap support.
 
-Choose `shoulder` or `lap` for a soundboard, `flute`, `reed` or `across` for
-a woodwind, `brass` for a coiled horn, `legs` for a shell and `cymbal` for
-a disc. A `cradle` uses a padded post without an extra tilt. Kicks, keyboards
-and bar instruments keep their own supports. See the [projected outlines
-and measurements](HOLDERS.md).
+```text
+use violin
+holder lap
+room
+```
+
+Check the [projected outlines and measurements](HOLDERS.md) when you change the support.
 
 ## Add an instrument
 
@@ -175,6 +183,8 @@ used the review's draft dimensions and an incremental `build/all` build.
 Allow time for a full engine build in a new worktree.
 
 ## The rule
+
+> Paul, 28 December 2026: "We should have one simple pipeline for making an instrument and their 3d models should live with their audio models and physical materials models." And: "work backwards from the idea that we eventually want to make our own instruments not just destroy and smash them. Smashing is a way to learn. But for example it would be interesting to make a bagpipe trumpet. Or an open string 20 foot tall piano. So we want these things to be consistent and remixable as materials and objects and to connect to the sound modeling at a very deep level, not per instrument but per resonator and material."
 
 Paul, the same morning: "The sound modeling is good so don't redo that. Map to it."
 

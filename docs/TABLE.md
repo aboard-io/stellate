@@ -1,8 +1,8 @@
 # The Table: what we agreed to build, and by what rules
 
-Three minds wrote sixty ideas apart from each other, then voted without knowing whose was whose. The owner's rule
-was: if all three agree that it makes the instrument more unique and interesting, go ahead. These fourteen passed. Everything here is built to docs/PLUGIN-STANDARD.md, as
-"experimental": a world of its own look, with sound as true as we can make it.
+This design record explains how objects share sound, motion and time on the Table. For a new implementation, start with [the rules](#the-rules-of-the-table) and [the object guide](TABLE-THINGS.md). The [Room](ROOM.md) builds on the Table to let several tracks play together.
+
+Three contributors independently proposed sixty ideas and voted anonymously. Fourteen earned unanimous support for giving the instrument a distinctive musical behavior. The designs follow the experimental category of the [plugin standard](PLUGIN-STANDARD.md), which allows a distinct visual style while retaining the sound modeling requirements.
 
 ## The fourteen
 
@@ -15,7 +15,7 @@ was: if all three agree that it makes the instrument more unique and interesting
 | `table/ball` | A ball trapped under a bat: a roll that closes into a note. | The bat works at every rebound, so the note can be held; it dies when the hand stops. Skin, tin or glass beneath. |
 | `table/harp` | Five to seven bare strings, a ring that slides, a bottle, tape that rubs them, wind that sings them. | Sliding keeps the waves that are on the string. Turning the fan picks the partial. |
 | `table/clavinet` | A clavinet with its lid off, to play, to pluck, to switch and to mute. | It rings between the key's rubber tip and the bridge, heard by two pickups in two places. The key up, yarn stops it. |
-| `table/piano` | A concert grand, 274 cm, with 88 keys, three pedals and a lid, to play, to touch and to prepare. | What lies on a string is coupled to its partials where it lies, so its place matters. Taken off, the string is a piano's again. A string touched without its key sounds [under its damper](table/ROUND-3-piano.md). |
+| `table/piano` | A concert grand, 274 cm, with 88 keys, three pedals and a lid, to play, to touch and to prepare. | What lies on a string is coupled to its partials where it lies, so its place matters. Taken off, the string is a piano's again. A string touched without its key sounds under its damper. |
 | `table/saw` | A hand saw: it clanks, until it is bent into an S. | The trapped mode and its loss follow from the curve; a poor S leaks. A bow of its own, so that one thumb is enough. |
 | `table/mug` | Stir and tap: two octaves down, climbing home by itself. | Bubbles set the speed of sound and the loss. It clears in as many bars as one asks. Sound first: if it is only a swept resonance, stop. |
 | `effect/third-copy` | An office copier for a bar of music. | The phase is kept where the picture is whole. Not watery: prove that before drawing the copier. |
@@ -31,8 +31,7 @@ the shared drum roll and forty more.
 
 ## The clockwork
 
-The owner asked for more noisemakers and more clockworks, and for no animals or stories. The drum machine (`mainspring`, `pegwheel`) and the
-drone clock (`stepgears`, `singwheel`, `needleplate`) came first. Then a list of fifteen went to a vote of three, each marking out of ten alone.
+The second round focused on noisemakers and clockwork. Animals and stories were outside the brief. The drum machine (`mainspring`, `pegwheel`) and drone clock (`stepgears`, `singwheel`, `needleplate`) came first. Three reviewers then independently scored fifteen proposals out of ten.
 
 | | What | Marks | |
 | --- | --- | --- | --- |
@@ -68,9 +67,9 @@ twice). All four are built. The last three play the engine's measured bars and s
 
 ## The machines that hit things
 
-The owner asked for clockwork that plays the instruments and slowly destroys them. Each is a cogwheel with a tower on it. It has a weight
-inside, so it goes by itself, and it takes round any plain wheel it touches: a cog between two of them makes one clock of both.
-All five hit through [the same blow](TABLE-THINGS.md#a-blow-what-a-machine-is-to-an-instrument), so they work on anything that stands there.
+Five clockwork machines play instruments and gradually wear them out. Each has a tower on a gear and an internal weight that drives it. Touching a plain gear makes that gear turn. Put a gear between two machines to synchronize them.
+
+All five use the [same strike interface](TABLE-THINGS.md#a-blow-what-a-machine-is-to-an-instrument), so each can play any object that accepts blows.
 
 | | What | What it does to a piano |
 | --- | --- | --- |
@@ -102,16 +101,14 @@ board and three legs. Everything goes in steps: sour, frayed, gone. A snapped st
 buzzes. A cracked board carries less of the bass and buzzes. The lid is boards on hinges and each leg hangs from a
 plate: what gives there comes off, falls and lies about ([PHYSICS.md](PHYSICS.md#what-breaks)). On two legs the dampers no longer all come down. `WEAR` says how easily; at 0 nothing hurts it.
 
-It is the same every time. A round begins with what the song says is worn (`worn` and `broken` in the piano), and then only the round's own blows change
-it, so a loop, a jump and an export agree. `room.wear` breaks one thing, `room.scars` keeps what is broken now as the start, and
-`room.mend` makes all of it new.
+Every round starts with the piano's saved `worn` and `broken` values. Only impacts during that round change them, which keeps loops, seeks and exports consistent. Use `room.wear` to damage a part, `room.scars` to save the current damage as the starting state and `room.mend` to restore the instrument.
 
 **A blow** (`src/stellate88/table/PianoBlow.h`) is heard three ways: as the strings, keys or iron that it met; as a rough
 contact on the case and whatever is loose on it (`table/Rough.h`), which has no note of its own; and held for half a second at a height above the music, so that ten times the blow is louder but not ten times as loud.
 
-**The air** ([ROUND-3-piano.md](table/ROUND-3-piano.md#second-part-the-piano-answers)). What sounds near the open piano sets its undamped strings going, with no string led to it: a trombone, a drum, what the track plays. The start *Trombone into the piano* has it. Test: `node tests/table/piano-air.test.mjs`.
+**The air.** An open piano's undamped strings vibrate in response to a nearby trombone, drum or track, even without a direct connection. Try *Trombone into the piano*. Check the coupling with `node tests/table/piano-air.test.mjs`.
 
-**The action** ([ROUND-3-piano.md](table/ROUND-3-piano.md)). A damper stirs when its key is 45 % down and is clear at 55 %; the pedal lifts all of them, and half way the felt only brushes the strings.
+**The action.** A damper starts rising at 45% key travel and clears the string at 55%. The pedal lifts all dampers. At half travel the felt brushes the strings.
 What touches a string without its key (a hand, a mallet, a brick, a loose end) sounds under that damper. *Silent keys* under the picture lets a hand put keys down without a hammer. The
 tuning machine puts its string's key down itself. The picture gets how far each key is down and each damper up from the engine, a byte a key.
 
@@ -152,8 +149,7 @@ Not proved: how any of it sounds. Nobody has listened yet.
 
 ## The rules of the table
 
-**The five questions.** Every thing answers: what if I am knocked, blown on, made wet, tied to something, or left
-alone? "Nothing" is an answer, but it is said in the declaration. So things work with things their makers never saw.
+**The five questions.** Declare how the object responds to a knock, wind, water, a connection to another object and being left alone. An explicit response of “nothing” is valid. The declaration lets independently developed objects interact predictably.
 
 **What joins them.**
 - Sound is led by a string somebody drew, from one thing to another. Only ends that fit light up while it is drawn.
@@ -236,7 +232,7 @@ stays in gear.
     tests/table/fan.test.mjs        the five questions, energy, the same export twice and after a jump, silence is
                                     free, 390 px
 
-A thing that reaches into another thing's folder is refused. Adding the hundredth is adding a folder.
+Keep each object in its own folder. The generator rejects direct dependencies between object folders. Use the shared interfaces described in [Building a thing for the Table](TABLE-THINGS.md).
 
 ## In this order
 

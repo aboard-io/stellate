@@ -32,6 +32,13 @@ export function expand(page, pages, trail = []) {
   for (const token of parser.parse(page.markdown, {}).reverse()) {
     if (token.type !== 'fence' || token.level || token.info.trim() !== 'include') continue;
     const reference = token.content.trim();
+    if (reference.startsWith('source:')) {
+      const target = pages.get('excerpt-' + reference.slice(7));
+      if (!target) throw new Error(page.source + ': unknown passage ' + reference);
+      const link = '[`' + target.source + '`](repo:' + target.source + '#L' + target.line + ')';
+      lines.splice(token.map[0], token.map[1] - token.map[0], target.markdown, '', link);
+      continue;
+    }
     const [id, slug, extra] = reference.split('#');
     const target = pages.get(id);
     if (!target || extra !== undefined) throw new Error(page.source + ': unknown include ' + reference);
@@ -49,7 +56,6 @@ export function expand(page, pages, trail = []) {
 export const repository = 'https://github.com/aboard-io/stellate/blob/next/';
 
 function route(href, page, files, sourceLink) {
-  if (href.startsWith('#/docs/')) return manualLink('docs', href.slice(7));
   if (href.startsWith('#/')) return href;
   if (href.startsWith('repo:')) return sourceLink(href.slice(5));
   if (/^(?:[a-z]+:|\/\/)/i.test(href)) return href;

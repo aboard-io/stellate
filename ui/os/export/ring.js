@@ -1,7 +1,9 @@
-// Where a note falls in the exported arrangement, for the DAWproject and Ableton Live exports: with the song's swing, its track's
-// shuffle and groove, as the engine plays it. Each section is a clip there, and a clip cuts what lies outside it, so a string
-// left ringing over the end of its section rings on, and a note early or late enough to cross into another section's clip is
-// put in that one. Defines S88Ring.
+// @handbook export-timing
+// Live and DAWproject represent each section as a clip. Apply swing, shuffle
+// and groove before choosing the clip for a note. An early attack can move a
+// note into the previous clip. Keep a ringing note whole when its release falls
+// after the section ends.
+// @endhandbook
 (function (root) {
 'use strict';
 

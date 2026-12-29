@@ -268,6 +268,14 @@ void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw);
 // (((K x (hi - lo)) + lo) x 0.001 x SR + 0.5, floored)
 constexpr double LATE_MS = 50;   // the most a program may declare
 constexpr int LATE_SAMPLES = 256;
+/// Convert the program's declared look-ahead to samples. A fixed delay
+/// or a knob range spans 0–50 ms. A separate offset adds 0–256 samples.
+/// Round the time component to the nearest frame, with ties rounded up.
+/// @param p Verified program. Invalid programs report zero.
+/// @param knobs Current settings on a scale from 0 to 100. With no knob
+/// array, the delay starts at the low end of the declared range.
+/// @param sr Render rate in frames per second.
+/// @return Declared delay in samples, excluding spectral frame latency.
 inline int lateSamples(const Prog& p, const float* knobs, double sr) {
     if (!p.ok) return 0;
     if (p.late.k < 0 && p.late.lo <= 0) return p.late.samples;

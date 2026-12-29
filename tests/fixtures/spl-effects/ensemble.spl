@@ -1,6 +1,6 @@
 # @title Ensemble
 # @insert ENSEMBLE
-# @icon fx:ENSEMBLE
+# @icon fx:MODLAB
 # @about Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.
 effect ENSEMBLE
   about "Hear a string machine chorus. Four moving copies on each side combine a slow sweep with a quick vibrato."

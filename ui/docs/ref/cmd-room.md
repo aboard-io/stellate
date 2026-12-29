@@ -4,7 +4,7 @@
 
 The Room is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.
 
-One track of a song can have [the Room](#room). What the track plays goes in at one end, through whatever it is led through, and out to the song.
+Use [`room.use`](#room-use) to put the Room on one track. Its sound travels through the objects you connect between input and output.
 
 A thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.
 
@@ -67,7 +67,7 @@ Table: Commands on this page
 | [`room.unpin`](#room-unpin) | Takes the peg out of a wheel at a step. |
 | [`room.unroll`](#room-unroll) | Take the paper out of the piano. |
 | [`room.untie`](#room-untie) | Takes a string or a belt off. |
-| [`room.use`](#room-use) | Puts [the Room](#room) on a track, with a few things on it to start from. |
+| [`room.use`](#room-use) | Places the Room on a track and adds a starting set of objects. |
 | [`room.wear`](#room-wear) | Choose what is broken at the start. |
 
 ## room.add
@@ -1497,7 +1497,7 @@ See also: [`room.tie`](cmd-room.md#room-tie), [`room.mic`](cmd-room.md#room-mic)
 room.use [track=WHOLE] [preset=TEXT] [notes=TRUE]
 ```
 
-Puts [the Room](#room) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
+Places the Room on a track and adds a starting set of objects. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
 
 Table: Arguments of room.use
 

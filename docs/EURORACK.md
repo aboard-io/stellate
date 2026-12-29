@@ -1,19 +1,18 @@
 # The Eurorack builder
 
-It is a room in the Library. Choose a patch or an empty case, put modules in, patch them with cords, and play the result from a track.
-A rack is an instrument like any other: it opens in a window over the timeline, its knobs take lanes and controllers, and it is
-saved with the song. [Racks and studios as instruments](STUDIO-INSTRUMENTS.md) covers that part.
+Open the Eurorack builder in the Library. Start with a patch or an empty case, add modules and connect them with cords. Play the result from a track.
+
+The rack opens over the timeline. You can automate its knobs or assign controllers, and the song saves the rack. See [Studios as instruments](STUDIO-INSTRUMENTS.md) for track integration.
 
 ![A case with the module drawer open](pictures/eurorack-1280.png)
 
-Nobody has listened to these patches or modules yet. The tests measure them: heard, not clipped, in tune where they hold the key.
+The original tests measured whether the patches produced sound, avoided clipping and stayed in tune where they tracked the key. The review did not include listening tests.
 
 ## The case
 
-A case has rows, a width in HP, a depth in mm and a supply for each row in mA at +12 V, −12 V and +5 V. There are six to begin
-from, 1 × 84 HP to 4 × 126 HP, and every number can be typed. At the foot is what each row holds: HP, depth and current. A meter
-goes red when a module is too deep or the row draws too much. The rack still plays. A module with no room is refused; when a
-case is made smaller, what no longer fits stays below it, marked, until it is moved or taken out.
+Start with one of six case sizes, from 1 × 84 HP to 4 × 126 HP, or enter your own dimensions. Set row width in HP and depth in millimeters. Each row has separate current limits in mA for +12 V, −12 V and +5 V.
+
+Check the meters below the case for width, depth and current. Red indicates excess depth or current. The rack still plays. A module wider than the available space cannot be added. If you shrink a case, displaced modules remain marked below it until you move or remove them.
 
 The panels are to scale. An HP is 5.08 mm, 14.55 px where a row is 368 px. A module's width follows from its panel, and its
 panel from its declaration, so no width is typed by hand. Depth and current are made up, in the range real modules have.
@@ -48,14 +47,13 @@ CUBE, CUBE MIX, TOUCH, TRACK IN and SLOTS are in [A rack as a cube](RACK-CUBE.md
 BUCKETS is the one delay inside a case: up to 85 ms, so a cord can sweep it, feed it back or carry its sound on. ECHO and
 SPRINGS are longer, and come after OUTPUT.
 
-SCOPE draws what goes into it. The drawing is worked out by the page from the patch, on the key held or on A, not taken from
-the sound playing.
+SCOPE calculates a waveform from the patch using the held note, or A when no note is held. Use it as a preview. It does not sample live audio.
 
 ### When it is silent
 
-Press a key: if nothing is heard, the page says where the sound stops, and **Mend** puts that right (`rack.why`). With a cable in
-hand, a module pressed in the list goes into that cable. **Swap** puts another module in the place of the one chosen, with its
-cables and its knobs. `node tools/rehearse.mjs patching` plays the jobs people do here, with no page.
+If a key produces silence, read the message showing where the signal stops. Choose **Mend** to repair the routing (`rack.why`). To insert a module into a connection, hold the cable and select the module in the list. Use **Swap** to replace a selected module while retaining its cables and knob settings.
+
+Run `node tools/rehearse.mjs patching` to exercise these tasks without opening the page.
 
 ### Which module does it
 

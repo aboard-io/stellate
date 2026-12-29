@@ -1,11 +1,10 @@
 # The Fourth Hand, wide
 
-What the clockwork becomes: a wide bench, ten mechanisms, one music box, and any instrument of the workstation at the end of
-a hammer. [FOURTH-HAND.md](FOURTH-HAND.md) has how it works. This page has what changes, and at its end what is not done.
+Use this guide to choose among ten mechanisms, route notes to another track and edit the music box pattern. For the engine model and timing rules, see [The Fourth Hand](FOURTH-HAND.md).
 
 ## The ten
 
-Each takes its force from the train, and what it does loads it.
+Each mechanism draws force from the train. Adding a part changes the load on its driver.
 
 | | what one sees | what it is for |
 |---|---|---|
@@ -20,15 +19,13 @@ Each takes its force from the train, and what it does loads it.
 | **Rod** | a pin off the middle draws a rod to and fro | moves any control of the workstation, as an LFO does |
 | **Bellows** | a cam lifts the board, and the air holds a chord until it is down | long notes, for what sustains |
 
-The chord cam goes: the chords come from the arrangement.
+The arrangement supplies chord changes.
 
-Three of these are one thing to the engine: a driven wheel whose place is a function of its driver's (`Way` in
-`fourth/Train.h`: the cross, the ovals, the clutch). They differ in that function and its slope, and the slope is what loads
-the driver.
+The step wheel, oval gears and clutch use the same `Way` model in `fourth/Train.h`. Each defines a function that maps the driver's position to the driven wheel's position. Its slope determines the load on the driver.
 
 ## How a note gets to another instrument
 
-A box, a hammer and the bellows each have `voice`: -1 its own steel, skins and reeds, or a track of the song.
+Set `voice` on the music box, hammer or bellows. A value of −1 selects the mechanism's own comb, skin or reeds. A track number routes the notes to that track.
 
 1. *What it plays* has the song's tracks, and *A new instrument…*, which adds a track, gives it to the part and opens the
    library that tracks use. So any instrument will do, with its own strip in the mixer.
@@ -43,18 +40,15 @@ A box, a hammer and the bellows each have `voice`: -1 its own steel, skins and r
 
 ## Its notes
 
-A pin is a note: `{ s, n, l, v }`. A pattern is one turn of the disc, whatever that takes in bars. `v` is how high the pin
-stands. On a track the pins **are** the track's first pattern, so the workstation's note editor writes them, with all its
-commands. The lab by itself keeps the same notes in `box.notes`. Its *Edit notes* button puts the machine on a track, and
-opens the editor there.
+Each pin stores a note as `{ s, n, l, v }`. A pattern spans one turn of the disc, regardless of bar count. Velocity `v` sets the pin height. On a track, the pins are the first pattern. Edit them with the normal note editor.
+
+The standalone lab stores pins in `box.notes`. Select **Edit notes** to put the machine on a track and open its note editor.
 
 When the notes are not those the machine came with, the box has a small badge. Press it to have the first ones back.
 
 ## Scale and chord
 
-`lock`: OFF, SCALE or CHORD, the workstation's names. The comb is chromatic. The engine asks for the song's key, scale and
-the chord **at the moment the pin lets go**, and that decides which tongue the pin is on: the nearest in the scale, or in the
-chord. Notes posted to another track are locked alike. No list of scales of its own.
+Choose OFF, SCALE or CHORD for `lock`. The comb is chromatic. When a pin releases, the engine reads the song's current key, scale and chord, then picks the nearest allowed tongue. The same rule applies to notes routed to other tracks.
 
 ## The bench
 
@@ -103,16 +97,11 @@ In a rack it keeps a panel of its own size, 1180 by 772, and there it sounds by 
 
 ## Retired
 
-The chord cam (`snail`), its `stairs`, the machine's own `scale` and its list. The strip with its pointer code, keys and
-drawing. The commands `pin`, `move`, `unpin`, `step`, `restep`, `unstep`, `stairs`: `fourth.notes` says a
-whole turn at once, `fourth.step` one step, and by hand the box's are the note editor's own. The page's own `gesture`: `S88Hold` has it. The second,
-third and fourth disc.
+Use the arrangement for chords and the song for scales. The music box has one disc. Set a whole turn with `fourth.notes`, change one step with `fourth.step` or edit the track pattern by hand. Pointer gestures use `S88Hold`.
 
 ## After the review
 
-A reader's fifteen findings were looked at in the code. Fourteen were real and are mended; each has a test that failed or could not
-be asked before, in `tests/s88fourth.cpp`, `tests/fourth-hand.test.mjs`, `tests/commands/fourth.js` and
-`tests/browser/fourth-hand-holds.mjs`. The other, old saves, needs nothing: there are no users, and the repo has none.
+The following checks cover fourteen confirmed issues. Regression tests live in `tests/s88fourth.cpp`, `tests/fourth-hand.test.mjs`, `tests/commands/fourth.js` and `tests/browser/fourth-hand-holds.mjs`.
 
 - A wheel may turn at most 16 times for one of the first; one that would go faster is refused, and in a song it stands.
 - A plate that is changed as it plays goes on from where it is, under a finger too. Bellows shut, and a posted note ends as its own wheel says.

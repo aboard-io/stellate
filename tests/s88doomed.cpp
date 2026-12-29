@@ -1,15 +1,6 @@
-// The effects that were obviously bad in retrospect (docs/STELLATE88.md 37.1; src/stellate88/Doomed.h), each doing
-// the one thing it is for:
-//   PING-PONG II  BOUNCE: each repeat 0.8 of the gap before, down to a buzz roll; CLICK: each repeat rougher than the
-//                 last; TABLE TENNIS: some repeats missed, some dull
-//   MAIL ECHO     in order with LOST 0; LOST 100: the same repeats, not in order
-//   WIDER         the stereo level kept, the mono sum gone (MONO); WIDTH 0 the track
-//   SPONSOR DUCK  the last half bar of each bar down by DEPTH, only while playing
-//   LAUGH TRACK   an audience on the downbeat (by CHANCE), or on a drop
-//   VHS           29.97 ticks a second, dropouts, the tracking's wobble
-//   SHOEBOX       the tail louder than the note
-// and a pad's strip (no ring) passes the ring's three dry, the dice are the seed's, SMART MIX's estimates hold.
-// S88_DOOMED_WAV=<dir> writes each one on a phrase, for listening.
+// LAUGH TRACK (section 37.1 in docs/STELLATE88.md)
+// Check downbeats, CHANCE, transport stop, drops and repeatable playback.
+// S88_DOOMED_WAV=<dir> writes laugh_track.wav for listening.
 #include "../src/stellate88/Insert.h"
 #include "../src/stellate88/SmartMix.h"
 #include <algorithm>

@@ -1,11 +1,8 @@
 # One oscillator: the cube
 
-An evaluation, 2026-12-14. The question: can the wave cube take the place of the other oscillators, so there is one
-oscillator to make better, every shape can move, and the LFOs and the vector synth use the same thing?
+A wave cube holds a grid of single-cycle waveforms. Moving a point through the grid changes the timbre. A path records that motion. A plucked string, sample or singer needs its own playback process.
 
-Short answer: yes for everything that is a single cycle, which is most of what the oscillator kinds are. No for noise
-and for the kinds that are processes (a plucked string, a sample, a singer). It needs three engine changes first, or
-the cube is a worse saw than the one we have.
+Start with **Cubes in SPL** for a working example. The engineering study below compares oscillator designs as of 14 December 2026. Sections titled **What is built** document the implemented features and test results. The RIVER example is a design exercise.
 
 ## What there is now
 
@@ -86,18 +83,6 @@ picture can come from one function.
 - CPU, if the one-read path is not there first. The budget tests exist for this.
 - ROM size: `ui/tables.wav` is 18.6 MB already; 2048-point basics add little (a few frames).
 
-## Order of work
-
-- **A. On screen only (no engine change).** One kind, OSC, whose WAVE picker lists the basic shapes and then the cubes.
-  Picking a basic shape stores an OSC as now; picking a cube stores a TABLE as now. Width, SHAPE and X are one slider
-  in one place. PD, VECTOR and CHIP stay as they are. Nothing sounds different; the person sees one oscillator.
-- **B. The engine.** The one-read path and price; 2048-point basics; the raw read; the LFO's table read and SHAPE.
-  Null tests against BLEP. VECTOR on the lattice.
-- **C. Retire.** Map OSC waves, PD, VECTOR and chip waves to cubes at load; remove their cards; NOISE its own kind.
-
-A is days of JavaScript and SPL. B is C++ and wants the CPU-time tests on a quiet machine. C should wait until B has
-passed its null tests on the factory songs.
-
 ## What is built (2026-12-14)
 
 - **Generated sets.** BASICS (sine, triangle, saw, pulse), COMBINED (the four AND-ed waves) and PD (eight shapes) are
@@ -156,10 +141,9 @@ A cube holds waves today: a place in it yields one cycle. The same lattice can h
 
 ---
 
-# Part two: everything as cubes (a design, 2026-12-14; none of it built)
+## Applying cubes beyond oscillators
 
-Part one made the cube the one oscillator. This part asks how far the idea goes: sound, mixing, theory,
-composition, genres, effects, and at the end a whole song.
+The following design uses the same four concepts for harmony, rhythm, effects and even a complete arrangement. Only some of these uses reached the engine. The implementation notes below identify which ones.
 
 ## The general cube
 
@@ -442,72 +426,29 @@ automation. No kernel is stored as a curve yet: see "What is built: effects as c
 
 ## Cubes in SPL
 
-SPL has what this needs already (maps, lists, functions, `use`, bars written as strings), so cubes are a
-library, `use "cube"`, and no new syntax. Five ideas carry it.
+```include
+source:cube-wave-frames
+```
 
-1. **A cube is a map** made by one call. Its kind says what the corners hold and how they are read.
-2. **Corners come from a function of the axes**, so nobody writes out 64.
-3. **Places have names**, so a path reads as an arrangement.
-4. **A path is a list**, and a motif's transformations are functions on it.
-5. **Wiring is one verb:** something drives a cube's point.
+This example assigns a two-frame wave to operator A on track 2. The final line reads the frame at the saw end of the grid.
 
 ```spl
 use "cube"
 
-# a wave cube: X from sine to saw, Y folds it, Z adds noise
-def growl_corner(x, y, z)
-  return noise(z * 0.3) + fold(blend(sine, saw, x), y * 4)
+def corner(x, y, z)
+  if x > 0.5
+    return "saw"
+  end
+  return "sine"
 end
-let growl = cube("wave", [4, 4, 2], growl_corner)
 
-# a rhythm cube: corners are bars, written as grooves already are
-let hats = cube("rhythm", [2, 2, 1], {
-  "0 0": "x...x...x...x...",  "1 0": "x.x.x.x.x.x.x.x.",
-  "0 1": "..x...x...x...x.",  "1 1": "x.xxx.x.x.xxx.x."
-})
-
-# a harmony cube has no corners to write: theory gives the lattice
-let keys = cube("harmony", {root: "D", mode: "dorian"})
-
-# names, then an arrangement: a place, and the bars taken to reach the next
-mark(form, "intro", [10, 20, 30])
-mark(form, "verse", [60, 50, 40])
-mark(form, "chorus", [120, 110, 90])
-drive(form, path(["intro", 4, "verse", 8, "chorus", 8]))
-
-# a motif is a short path; development is geometry
-let hook = path([[0, 3, 0], 1, [2, 3, 0], 1, [4, 3, 10], 2])
-play(lead, [hook, slide(mirror(hook), 2), hook, stretch(reverse(hook), 2)])
-
-# movers and wiring
-drive(growl, orbit({shape: "circle", bars: 2}))
-drive(hats, walk({speed: 0.2, seed: 7}))
-drive(growl.x, chip.cube)
-cascade(form, {hats: "same", growl: "same"})
-
-# asking
-say read(hats, [64, 0, 0])
-say near(form)
+track.select track=2
+let c = play_on(cube("wave", [2, 1, 1], corner), "A")
+mark(c, "bright", [127, 0, 0])
+say read(c, "bright")
 ```
 
-| Word | Does |
-|---|---|
-| `cube(kind, dims, corners)` | makes one; corners from a function, a map of places, or nothing where the kind gives them |
-| `mark(c, name, place)` | names a place |
-| `path(list)` | places (or names) and the bars between; `loop`, `release` as options |
-| `slide`, `mirror`, `reverse`, `stretch` | a path moved: transpose, invert, retrograde, augment |
-| `orbit`, `walk` | movers that give a point: three locked LFOs; smooth random in three |
-| `drive(target, mover)` | a cube, or one axis of one, follows a mover |
-| `cascade(parent, children)` | the parent's read sets the children's points |
-| `read(c, place)`, `near(c)` | what a place yields; the named place nearest the point |
-| `curve(fn)`, `curve("0 .2 .8 1")` | a kernel's frame from a function or from breakpoints |
-
-The library guarantees three things: the same song gives the same result (CHANCE is seeded from song, part, bar
-and step); one statement is one undo; an error names the corner ("corner 1 0 1: a rhythm needs 16 steps").
-
-Buildable on the engine as it stands: `cube("wave", ...)` writing a song's own set, `mark`, a `path` as
-AUTOMORPH's legs, and `drive(x, chip.cube)`. The other kinds, `cascade`, `orbit` and `walk` wait for the engine
-work below. (SPL functions are written with `def`; whether one can be passed by name was not checked.)
+See the [library tests](../ui/spl/libraries/cube.test.spl) for additional examples of reading, marking and moving between frames.
 
 ## RIVER in cubes and paths
 
@@ -826,26 +767,6 @@ its counterpoint is not in the model.**
 - MIX between two impulse responses, two reverbs, two unlike kernels: by ear only.
 - A long piece (a hundred bars, a return, a key change) rebuilt and played beside the original.
 
-## Order of work for part two
-
-0. **The `cube` library in SPL**, its first slice: wave cubes, marks, paths as AUTOMORPH's legs, the chip's
-   register. It runs on the engine as it stands, and every later step adds a kind to it, not a screen.
-1. **The path**, with PATH X, Y, Z as sources. Every cube needs it; AUTOMORPH becomes one.
-2. **Y and Z registers, the rule register (MIX, STEP, RANK, CHANCE), WRAP and an origin** in the chip, so a path
-   can drive any slot.
-3. **The harmony cube** on CHORDS (STEP): [3, 4, 2], two axes wrapped, a movable origin for the key. First cube
-   outside sound; the lattice is given by theory.
-4. **The rhythm cube** on NOTES: RANK read, Euclid and its relatives as recipes at the corners, feel as a kernel;
-   CHANCE only for ornament. With it the **per-part clock**. Then the pitch cube and motif paths.
-5. **The setting cube**, for sounds, effects and mangles at once.
-   Then **kernel cubes**: the shaper first (SHAPER reads a curve already), then the vocoder's five curves.
-6. **The form cube and cascade**, then the genre cube from the catalog.
-7. **A proof:** the demo song rebuilt as cubes and paths, played beside the original.
-8. **The mix cube**, after output buses.
-
-Step 7 is the real answer to "can a song be a series of cubes": until a known song survives the trip, the
-argument above is an argument.
-
 ## What is built for part two (2026-12-14): steps 1 and 2, the engine half
 
 - **The path** (`Path` in `Model.h`, the walk in `Path.h`, its mirror `M.pathStep` in `ui/model.js`). A sound has up to
@@ -887,7 +808,7 @@ command cannot be called this way (it could not be awaited where it was not fore
 
 | Word | Does | Through |
 |---|---|---|
-| `cube(kind, dims, corners)`, `cube_as(name, ...)` | "wave" or "lfo"; up to 4 a side (a row up to 64); corners from a function of (x, y, z) 0..1, a map `{"i j k": frame}` or a list; the set scaled by one number if a frame passes 1 | `table.put` (new: a whole set, written over by name) |
+| `cube(kind, dims, corners)`, `cube_as(name, ...)` | "wave" or "lfo"; up to 64 frames in total; corners from a function of (x, y, z) 0..1, a map `{"i j k": frame}` or a list; the set scaled by one number if a frame passes 1 | `cube.put` (replaces a whole set by name) |
 | `sine`, `saw`, `triangle`, `square`, `pulse_wave(w)`, `noise_wave(amount, dice)`, `blend`, `fold`, `harmonics`, `curve(fn or "0 .5 1")`, `layer`, `gain` | frames of 256 points | |
 | `play_on(c, "A")`, `play_on(c, "LFO 2")` | an operator plays it, or an LFO reads its shape from it | `op.shape`; `lfo.shape`, `lfo.table` |
 | `mark`, `nearest(c, place)`, `near(c)`, `point(c)`, `read(c, place)` | names; the wave a place gives, read as the engine would (wrap, rule, origin) | |

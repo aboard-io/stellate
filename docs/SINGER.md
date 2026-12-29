@@ -1,7 +1,6 @@
 # The new singer
 
-The old singing voice slides between notes, slurs its words, and changes person from one syllable to the next. This is
-its replacement, built from nothing. Three designs were made apart and agreed on all but one point.
+SINGER gives each singer a consistent vocal identity across notes. It plans pitch, consonants and breaths for a phrase before rendering the sound. The comparison below explains why it replaced [SUNG](VOICE.md) as the default. See **The switch** for how existing songs select their engine and [Singing robots](SINGING-ROBOTS.md) for how a Room body follows the words.
 
 ## What was wrong
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { resonator } from '../tools/instruments/resonator.mjs';
 import library from '../ui/library.js';
 import { instruments, assemble, header, lookSource, performance, readParts } from '../tools/instrument.mjs';
 import { parse } from '../tools/table-things.mjs';
@@ -83,7 +84,10 @@ for (const [name, path] of instruments) {
     const patch = library.named(presets, title + ', model')?.patch ??
       library.named(pads, title);
     const mapped = performance(spec, 64).patch;
-    for (const v of spec.voices) assert.deepEqual(performance(spec, v.note).patch, patch);
+    // Compare every mapped resonator with the fit, then render the public instrument
+    // and its raw Table voice independently. Their stereo output must be identical.
+    const fit = patch.instrument ? resonator(patch) : patch;
+    for (const v of spec.voices) assert.deepEqual(performance(spec, v.note).patch, fit);
     for (const block of [17, 128]) {
       const a = await sound(patch, block), b = await sound(mapped, block);
       assert(peak(b) > .001);

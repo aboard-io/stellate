@@ -253,7 +253,7 @@ export const patchOf = (patches, p) => {
   }
   const rec = named(patches, p.sound); if (!rec) throw new Error('no sound ' + p.sound);
   const patch = JSON.parse(JSON.stringify(rec.patch)); if (p.trim) patch.gain = Math.max(-24, Math.min(24, Math.round(((patch.gain || 0) + p.trim) * 100) / 100));
-  if (p.singers) { for (const o of patch.ops) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
+  if (p.singers) { for (const o of patch.ops || []) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
 /** what a part's track is besides its notes: a sound and a strip, or the part whose instrument it plays */
 const trackOf = (patches, p) => { if (p.playsInto) return { playsInto: p.playsInto }; const d = SOUNDS[p.sound] || { level: 70, send: 28 };
   return { level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], patch: patchOf(patches, p) }; };

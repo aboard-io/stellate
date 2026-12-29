@@ -156,8 +156,20 @@ let shared = false; // (somebody else has changed this song: see clear)
 Doc.load = (song, o = {}) => {
   if (away && o.source === 'remote') { late.push(() => { Doc.load(song, o); }); return true; }
   let s = S.migrate(song);
-  const moves = M.upgradeEffects(s);
-  if (moves) window.S88Host?.say(moves);
+  // Reject an unknown processor before replacing the song or clearing undo.
+  const unsupported = /** @type {string[]} */ ([]);
+  S.forEachInsertChain(s, (path, list) => {
+    if (!Array.isArray(list)) {
+      unsupported.push(path.join('.') + ': expected an insert chain');
+      return;
+    }
+    list.forEach((insert, i) => {
+      if (insert && !M.INSERT_TYPES.some(type => type.name === insert.type)) {
+        unsupported.push([...path, i].join('.') + ': unsupported effect ' + insert.type);
+      }
+    });
+  });
+  if (unsupported.length) return refuse(o, O.set([], s), unsupported);
   if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
   // A fresh load bypasses dispatch and its checks.
   if (s.theory?.own !== undefined) {

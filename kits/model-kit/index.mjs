@@ -1,11 +1,11 @@
 // Stellate 88 ModelKit — Layer 1 (MIT)
 // Dedicated physical modeling SDK for BUILT instruments (exciters, resonators, radiators),
-// spec validation, SPL code generation, and loading docs/MODEL_REGISTRY.json, instruments/, parts/.
+// spec validation, SPL code generation, and loading kits/model-kit/registry.json, instruments/, parts/.
 // Zero static node:* imports; works natively in both browsers and Node.
 import { isNode, readJson, optionalAsset } from '../shared/assets.mjs';
 
 const NODE_FS = 'node:fs/promises';
-const MODEL_REGISTRY_URL = new URL('../../docs/MODEL_REGISTRY.json', import.meta.url);
+const MODEL_REGISTRY_URL = new URL('./registry.json', import.meta.url);
 const INSTRUMENTS_URL = new URL('../../instruments/', import.meta.url);
 const PARTS_URL = new URL('../../parts/', import.meta.url);
 
@@ -237,7 +237,12 @@ export function modelSpecToSpl(spec) {
   return lines.join('\n') + '\n';
 }
 
-/** Load docs/MODEL_REGISTRY.json universally, plus directory listings of instruments/ and parts/ in Node. */
+/**
+ * Read the fitted model catalogue and calibration history bundled with ModelKit.
+ * Node lists instrument and part directories. Browsers return model IDs as
+ * strings and an empty parts list. A missing registry yields an empty catalogue.
+ * @throws {SyntaxError} If the registry contains invalid JSON.
+ */
 export async function loadModelRegistry() {
   const registry = await optionalAsset(MODEL_REGISTRY_URL, readJson, { models: [], runs: [], latest: null });
   let instruments = [];

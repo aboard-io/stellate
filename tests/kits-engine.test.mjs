@@ -7,7 +7,8 @@ import { analyzeBuffer, createBrowserHost } from '../kits/audio-kit/index.mjs';
 import { createQuartetPart, readScoreSource } from '../kits/song-kit/index.mjs';
 import { midiToName, nameToMidi, quantizeNotes } from '../kits/music-kit/index.mjs';
 import { defineEffectLab } from '../kits/effect-kit/index.mjs';
-import { createModelSpec, addPart, setPlay, addJoin, validateModelSpec, modelSpecToSpl } from '../kits/model-kit/index.mjs';
+import { MODELS } from '../tools/model_lab/catalog.mjs';
+import { loadModelRegistry, createModelSpec, addPart, setPlay, addJoin, validateModelSpec, modelSpecToSpl } from '../kits/model-kit/index.mjs';
 import { evaluateLane, createModPart, LFO_SHAPES } from '../kits/mod-kit/index.mjs';
 import { compileSplStudioToAtlas, verifySplFile } from '../kits/spl-kit/index.mjs';
 import { createRoomPart, seatAcoustics, validateStudioTemplate, loadStudioTemplate } from '../kits/room-kit/index.mjs';
@@ -87,6 +88,14 @@ test('RoomKit respects microphone coordinates and allows undo to the initial dim
   assert.ok(graph.run('room:setDimensions', { width: 8, depth: 6, height: 4 }).ok);
   graph.history.undo();
   assert.equal(graph.slices.room.width, 20);
+});
+
+test('ModelKit ships the latest fit for every model in the calibration catalogue', async () => {
+  const { registry } = await loadModelRegistry();
+  assert.equal(registry.latest.modelCount, MODELS.length);
+  assert.deepEqual(registry.latest, registry.runs.at(-1));
+  const identities = rows => rows.map(({ id, prog }) => [id, prog]).sort(([a], [b]) => a - b);
+  assert.deepEqual(identities(registry.models), identities(MODELS));
 });
 
 test('ModelKit output compiles with the published SPL command arguments', async () => {

@@ -1,25 +1,22 @@
 # The desk in the Room, and the machines beside it
 
-Plan, 28 December 2026. The arrangement plays in the Room; its channels come together at a large mixing desk, and each effect lab is a machine
-with knobs and lamps, standing at the desk.
+The Room lets you mix an arrangement from a 3D desk. Each strip controls a track or bus, and each effect insert appears as a separate machine. The design below dates from 28 December 2026. See [Built](#built) for the implementation and its limits.
 
 ## What it is
 
-- The desk is the song's mixer, seen as an object. A strip is a track or a bus. Every fader, knob and button is one of the mixer's own
-  commands (`track.level`, `track.eq`, `bus.send`, `insert.bypass` ...). There is no second mixer, no new state, and a turn is one step of undo.
-- A machine is one insert of the song: its lab, its settings, its lamps. Two Delaylabs in the song are two machines.
-- Neither changes the sound. They have no place among the microphones, and are not heard.
+- The desk sends the same commands as the mixer, including `track.level`, `track.eq`, `bus.send` and `insert.bypass`. A turn creates one undo step. The mixer owns the state.
+- Each insert has its own controls, settings and lamps. Two Delaylab inserts appear as two machines.
+- Moving a case leaves the mix unchanged. Neither the desk nor the machines emit sound into the Room microphones.
 
 ## Like with like
 
-From the bottom of a strip, as the hand meets it: fader and meter; mute, solo; pan and width; sends, each in its bus's colour; low cut and EQ, a knob
-a band and its frequency beside it; inserts, one lamp each; where it goes. Strips stand as the tracks stand in the song, then the buses, then the master with the
-loudness meters and the listening controls. The same row does the same job on every strip.
-The machines stand in the order of the sound: drive, filter, dynamics, EQ, modulation, pitch, delay, reverb. A track's inserts light their machine when the track is chosen.
+Read a strip from the bottom up. Start at the fader and meter, then move through mute and solo, pan and width, sends in bus colors, low cut and EQ, insert lamps and output routing. Each EQ band has a knob with its frequency beside it. The same row serves the same purpose on every strip.
+
+The proposed layout puts tracks in song order, followed by buses and a master section with loudness meters and listening controls. It groups machines by signal flow from drive through filter, dynamics, EQ, modulation, pitch, delay and reverb. Selecting a track lights the machines for its inserts.
 
 ## One maker
 
-`S88SynthLook.make` builds a body out of plates, dials, sliders, switches, lamps, screens and lettering, which are data. The desk and the machines are such data:
+`S88SynthLook.make` builds the desk and effect cases from the same descriptions used for synthesizers. Each description lists plates, dials, sliders, switches, lamps, screens and lettering.
 
 - `ui/room/desk.js`: the song to plates. A control has `command` and `args` where a synth's has `param`.
 - `ui/room/machine.js`: a lab's face and parts (from the SPL labs) to plates.
@@ -50,7 +47,9 @@ On a phone, tap a strip or lab module to come close enough for 44 px targets. Ta
 
 ## Built
 
-A 13 cm throw, vacant bays blanked off, the master between the two banks and machines in signal order from left to right, Beatlab last. Each follows a socket (track, pad, bus or master, slot and lab type). Moving an insert carries its machine with it. Removing the insert takes the machine away in the same undo step. Pick the case to move it without changing who plays the keyboard.
+The built desk has 13 cm fader travel, blank panels over vacant bays and the master between two banks of strips. Machines follow signal order from left to right, with Beatlab last.
+
+A machine follows its insert by owner (track, pad, bus or master), slot and lab type. Move an insert and the machine follows it. Remove the insert and the machine disappears in the same undo step. To move a case without changing keyboard focus, select the case itself.
 
 ### What stays on the mixer page
 

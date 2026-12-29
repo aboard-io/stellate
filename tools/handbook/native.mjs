@@ -28,7 +28,7 @@ function description(lines, row) {
       parts.unshift(lines[i].trim().replace(/^\/\/[/!]?/, ''));
     }
   }
-  return parts.map(line => line.trim()
+  return parts.filter(line => !/^\s*@(?:end)?handbook\b/.test(line)).map(line => line.trim()
     .replace(/\*\/$/, '')
     .replace(/^@brief\s+/, '')
     .replace(/^@param\s+(\w+)\s+/, '\n- `$1` — ')

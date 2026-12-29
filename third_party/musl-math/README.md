@@ -3,7 +3,7 @@
 The engine's transcendental functions (sin, cos, tan, exp, exp2, expm1, log, log2, log10, log1p, pow, tanh, sinh,
 cosh, atan, atan2, asin, hypot, each in double and float), so the plugin (macOS's clang) and the browser (emscripten)
 compute every value alike, bit for bit. Without it macOS's libm and emscripten's musl disagree in the last bit of every
-one of them, and the demos rendered -52 to -61 dBFS apart (docs/ENGINE-REVIEW.md, change 10).
+one of them, and the demos rendered -52 to -61 dBFS apart.
 
 - **Source**: musl 1.2.5, the v1.2.5 snapshot from git.musl-libc.org, 2026-12-08: `src/math/*.c` and `*_data.h` for
   the functions above and their helpers, `src/internal/libm.h`, `arch/generic/fp_arch.h`, `COPYRIGHT`.

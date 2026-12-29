@@ -48,7 +48,6 @@ module.exports = {
   bus: show('Return arrow', 'Assigned effect, feed and return level', form),
   master: show('Output funnel', 'Enabled stages, ceiling and output peak', page),
   mixing: show('Fader bank', 'Channels, groups, routes and reduction', desk),
-  perform: show('Hand over keys', 'Held keys, active moves, loop and take', desk),
   plugin: show('Plug pins', 'Loaded device, status and exposed values', page),
   modulation: show('Paired arrows', 'Source, target, amount and active range', page),
 
@@ -85,6 +84,10 @@ module.exports = {
   classic: show('Keybed', 'Program, keys and step lights', desk),
 
   // Parts belong to the surrounding editor. A second lock would steal its gestures.
+  bellwether: show('Paired rods', 'Operator phases, resultant and waveform'),
+  brigade: show('Twin delay lines', 'Sample history and delay between the two lines'),
+  roundelay: show('Voice triangle', 'Voice levels, gates and modulation between voices'),
+  spindrift: show('Facing combs', 'Partial levels and shared frequencies'),
   icon: show('Family outline', 'Item identity and status'),
   'sub-life': show('Rule stencil', 'Rule and seed selection'),
   'sub-life-grid': show('Cell lattice', 'Active cells in the pattern'),

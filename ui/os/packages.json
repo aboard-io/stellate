@@ -394,6 +394,7 @@
     "drum-machines.js",
     "hosts.js",
     "control-surface.js",
+    "lab-search.js",
     "lab-store.js",
     "fourth-plate.js",
     "lab-fourth.js",

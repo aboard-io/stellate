@@ -1,6 +1,7 @@
 import { holders, prepare, mounted } from '../parts/holder/part.mjs';
 import { bindStrike } from '../parts/stick/part.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resonator } from './instruments/resonator.mjs';
 import library from '../ui/library.js';
 import { workshop, baseOf, material, fields, fittedHeader } from './instruments/core.mjs';
 import { fileURLToPath } from 'node:url';
@@ -246,7 +247,7 @@ function preset(name) {
   const title = name.replaceAll('-', ' ');
   patches ??= JSON.parse(read('ui/presets/patches.json'));
   const patch = library.named(patches, title + ', model')?.patch;
-  if (patch) return patch;
+  if (patch) return patch.instrument ? resonator(patch) : patch;
   pads ??= JSON.parse(read('ui/presets/kits.json'))
     .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);
   return library.named(pads, title);

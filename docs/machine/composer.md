@@ -1,14 +1,16 @@
 # The band and its genres
 
-This page covers the composer: the program that turns a genre into a song. It also covers what comes with the machine: genres, presets, themes and drum patterns.
+Choose a genre and a seed to get a complete, editable song. The composer writes the parts, assigns instruments and sets the mix. For the same inputs it repeats its choices, so you can change one setting and hear what it does.
 
-The composer is `ui/stellate.js`. It is plain JavaScript with no screen, reached as `window.S88.band` in the browser and with `require` in Node. It writes a song that you then edit like any other.
+- **Start a song.** Try the [DUB and TECHNO example](#8-the-genres-and-the-composer), then use [COMPOSE](#34-compose-a-new-song-or-a-genre-mixed-in) to blend a different genre into it.
+- **Change one part.** See [casting](#27-casting-who-plays-and-who-sings) for the players and [style](#28-how-a-style-shapes-the-song) for how they perform.
+- **Create a genre.** Follow [Write a genre](../../ui/docs/genres.md). The [genre catalog](../GENRES.md) includes listening examples and known gaps.
 
-To make a genre yourself, open [Write a genre](../../ui/docs/genres.md). To hear the catalogue and read what is known to be missing from it, see [GENRES.md](../GENRES.md).
+[The composer](../../ui/stellate.js) runs without a screen. The examples call it `B`. Use `window.S88.band` in the browser or `require('./ui/stellate.js')` from the repository root in Node.
 
 ## 8. The genres and the composer
 
-A **genre** is a short record. It says how the music goes, not which notes to play.
+A **genre** describes the rules that guide the players. Its fields control timing, harmony, arrangement, instrumentation and the starting mix.
 
 | Field | What it holds |
 | --- | --- |
@@ -23,7 +25,7 @@ A **genre** is a short record. It says how the music goes, not which notes to pl
 | `sounds`, `kit`, `who` | the instruments and who plays them |
 | `colour`, `trim`, `tone`, `glue`, `amp` | the starting mix ([section 16](#16-how-the-band-produces-a-song)) |
 
-A theme is written a step a character:
+Read a theme from left to right, one character per step. A theme counts the tonic as 1. A chord cycle counts it as 0.
 
 | Character | Meaning |
 | --- | --- |
@@ -32,7 +34,7 @@ A theme is written a step a character:
 | `-` | hold the note before |
 | `.` | rest |
 
-The drum lanes are K kick, S snare, C clap, H hat, O open hat, T tom, R rim and B bell. A 4/4 bar has 16 steps. A meter in twelve has 12.
+Use one drum lane per sound. K is kick, S snare, C clap, H closed hat, O open hat, T tom, R rim and B bell. A 4/4 bar has 16 steps. A meter in twelve has 12.
 
 `B.build(song, options)` turns the genre into a song. It lays out a form of sections, writes the chord changes, and has each of four members play their theme in every bar. What a member does with the theme depends on the section. The composer names each change with a word: AGAIN, GROWS, LANDS, CARRIES, SLOW, HEAD, FLIPPED, ANSWER, PEDAL, WALKS, FILL, STOPS and others.
 
@@ -52,7 +54,11 @@ The parts come from the generators in `ui/generators`: `melody.js`, `bassline.js
 
 The chant genres use a composer of their own in the same file. It writes a sung line from Latin words, and has no drummer.
 
-The genres are SPL scripts in `ui/spl/genres`. `node tools/genres.js` runs them and writes `ui/genres.json`, which the composer reads. `node tools/genres.js --check` fails if the two differ.
+Edit [the SPL genre files](../../ui/spl/genres/) and run `node tools/genres.js` to rebuild `ui/genres.json`. Use `node tools/genres.js --check` to compare the source and catalog without writing files. In a script, `use "genres"` exposes the [genre library](../../ui/spl/libraries/genres.spl). For example, use its timing function to move the offbeats.
+
+```include
+spl-genres#tempo
+```
 
 This script makes a song in one genre and mixes half of another into it:
 
@@ -83,7 +89,7 @@ The credits and licences for the recordings are in `ui/CREDITS.txt`. `build/s88l
 
 ## 16. How the band produces a song
 
-The composer also sets the mix. `produce` in `ui/stellate.js` reads the genre and the member, and uses no chance: the same genre always gets the same mix.
+Once the players have their parts, `produce` in [stellate.js](../../ui/stellate.js) sets levels, effects and modulation. It reads the genre and the player without drawing random numbers. The same combination always starts with the same mix.
 
 | Part | How it is set |
 | --- | --- |
@@ -285,7 +291,7 @@ A blues is twelve bars of dominant sevenths: I7 for four bars, IV7 for two, I7 f
 
 ## 34. COMPOSE: a new song, or a genre mixed in
 
-The commands are in `ui/os/app/band.js`. The Studio has its own genre editor, described below.
+Use the [band commands](../../ui/os/app/band.js) to build a new arrangement or change the current song. The Studio’s genre editor controls the rules those commands use.
 
 | Name | Command | What it does |
 | --- | --- | --- |
@@ -296,13 +302,15 @@ The commands are in `ui/os/app/band.js`. The Studio has its own genre editor, de
 
 Each is one undo step. `band.play` makes a genre's song and plays it.
 
-If the song is playing when you mix in a genre, the new version starts at the next bar line and the music does not stop. The screen sends `replaceSong` instead of `setSong`. The engine holds the new song until the first sample of the next bar and splits the audio block there. Notes already sounding ring out. If a newer song arrives while one is waiting, it takes its place. With the transport stopped, the song changes at once.
+MIX IN and its undo use `replaceSong`. With the transport stopped, the change is immediate. During playback you can audition several choices before the next bar.
+
+```include
+cpp-stellate88-studio#s88studioreplacesong
+```
 
 GENRE DESIGN edits a genre: its drums, themes, changes, sections, members and rules. The commands are `design.genre.*`. A genre you save is listed with the others.
 
 In the Studio, the genre editor keeps your own genres in the browser under `s88_custom_genres`. Each has a name, family, base style, scale, tempo and cast. The composer then builds a song from the base style.
-
-A song through several genres in turn, called JOURNEY, is retired. MIX IN replaced it.
 
 Tests: `tests/s88replace.cpp` for the change at the bar, and the command tests named for COMPOSE.
 

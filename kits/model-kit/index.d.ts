@@ -62,5 +62,40 @@ export declare function setPlay(spec: ModelSpec, opts?: Partial<ModelSpec['play'
 export declare function validateModelSpec(spec: unknown): { ok: boolean; errors: string[] };
 /** Serialize a previously validated graph to an SPL instrument script. */
 export declare function modelSpecToSpl(spec: ModelSpec): string;
-/** Read the model registry. Node also lists instrument and part directories. */
-export declare function loadModelRegistry(): Promise<{ registry: { models: Array<{ id: number; name: string; [key: string]: unknown }>; runs: unknown[]; latest: unknown }; instruments: string[]; parts: string[] }>;
+
+/** A physical model calibrated to a ROM sample. Each vector follows the order of `params`. */
+export interface FittedModel {
+  id: number;
+  prog: number;
+  name: string;
+  family: string;
+  sample: string;
+  params: string[];
+  baseVec: number[];
+  bestVec: number[];
+  baseScore: number;
+  bestScore: number;
+  delta: number;
+  rmsDb: number;
+  nans: number;
+  [key: string]: unknown;
+}
+
+/** One calibration run. Scores include the whole catalogue even for a partial refit. */
+export interface ModelFitRun {
+  timestamp: string;
+  modelCount: number;
+  refitCount?: number;
+  scope?: 'percussion' | 'all';
+  backend?: string;
+  avgScore: number;
+  totalNans: number;
+  byFamily: Record<string, number>;
+}
+
+/** Read the bundled fits or an empty catalogue if absent. Only Node lists local directories. */
+export declare function loadModelRegistry(): Promise<{
+  registry: { models: FittedModel[]; runs: ModelFitRun[]; latest: ModelFitRun | null };
+  instruments: string[];
+  parts: string[];
+}>;

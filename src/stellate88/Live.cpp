@@ -525,7 +525,7 @@ void Engine::handleMidi(const MidiEvent& e) {
             case 66:
                 if (!rt.sostenuto && e.d2 >= 64) { // down: it catches the dampers that are up now
                     rt.sostenuto = true;
-                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = (rt.struck.down[n >> 5] >> (n & 31)) & 1;
+                    for (int n = 0; n < 128; ++n) rt.sostCaught[n] = ((rt.struck.down[n >> 5] >> (n & 31)) & 1) || (rt.sustain && waiting_(n));
                 } else if (rt.sostenuto && e.d2 < 48) { // up: what it held and no key or sustain pedal holds comes up
                     rt.sostenuto = false;
                     for (int n = 0; n < 128; ++n) {

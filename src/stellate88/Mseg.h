@@ -22,7 +22,11 @@ struct MsegRt {
     bool rel = false, tail = false, hold = false, done = false;
 };
 
-// a leg's shape: x 0..1 through it, c -1..1 (0 straight; above, quick then slow; below, slow then quick)
+/// Shape one segment of a multi-stage envelope.
+/// @param x Fraction of the segment elapsed, from 0 to 1.
+/// @param c Curve from −1 to 1. Zero is linear. Positive values start fast
+/// and slow down. Negative values start slowly and accelerate.
+/// @return Fraction of the level change to apply.
 inline float msegCurve(float x, float c) {
     if (c > -1e-3f && c < 1e-3f) return x;
     const float k = c * 6;
@@ -39,7 +43,16 @@ inline float msegLeg(const Mseg& m, const MsegRt& r, int i, float x) {
 // how long the leg into point i takes (backwards, the leg it walks back along: the one out of i+1)
 inline float msegLegMs(const Mseg& m, int i, int dir) { return std::max(0.f, dir > 0 ? m.t[i] : m.t[std::min(i + 1, m.n - 1)]); }
 
-// advance ms; released: the key is up; relMs: the fall after the last point; fast: a steal's 12 ms. Returns the output
+/// Advance the envelope by one control interval. Releasing a key resumes
+/// the envelope from its current level toward the point after sustain or the
+/// end of the loop. If no point follows, the release time controls the fade.
+/// @param r Per-voice state. Each call updates it in place.
+/// @param m Envelope points and loop settings.
+/// @param released True once the key is up.
+/// @param ms Elapsed time in milliseconds.
+/// @param relMs Release time in milliseconds after the final point.
+/// @param fast Use the 12 ms fade for a stolen voice.
+/// @return Envelope level after inversion, or zero when the voice ends.
 inline float msegStep(MsegRt& r, const Mseg& m, bool released, double ms, float relMs, bool fast) {
     if (r.done) return 0;
     if (fast && !r.tail) { r.tail = true; r.rel = true; }

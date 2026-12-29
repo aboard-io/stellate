@@ -12,7 +12,7 @@
 //
 // The song and the transport
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
-//   setSong(json) -> bool             the whole song (JSON text); version 1 songs are migrated
+//   setSong(json) -> bool             the whole song as JSON text
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
@@ -227,8 +227,7 @@
 //
 // ============================================================================ M, for the screen
 // Everything model.js defines (tables, constructors, M.MANGLES, M.INSERT_TYPES, M.PARAMS ...), plus:
-//   track.inserts          0 to 3 inserts in series ({type, p, steps, mix, mode, on}); a song's old single `insert` loads as
-//                          [insert] (none if OFF), by M.migrateSong here and by the engine
+//   track.inserts          Ordered processor chain ({type, p, mix, mode, on}).
 //   M.ready                Promise: the song, settings and samples are in. Await it before drawing.
 //   M.backend              'juce' | 'web'        M.plugin  true inside the plugin
 //   M.call(cmd, ...args)   the native function, a Promise

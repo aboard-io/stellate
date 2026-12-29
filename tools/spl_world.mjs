@@ -1,6 +1,9 @@
-// The theory shelf (docs/THEORY-PLAN.md): every rhythm, scale and tuning of ui/spl/theory/{rhythm,scale,tuning}/PLACE/NAME.spl, and every example of ui/spl/theory/SUBJECT/PLACE/NAME.spl,
-// run, checked, and written as one file the program reads, ui/spl/theory/index.json. What a genre's composer needs of the
-// rhythms, scales and tunings, their steps and strokes without the words about them, goes to ui/generators/shelf.js too.
+// @handbook theory-shelf
+// Each rhythm, scale or tuning has an SPL record under `ui/spl/theory/`.
+// The builder runs the examples and writes the collection to `ui/spl/theory/index.json`.
+// The composer reads the playable steps and strokes from `ui/generators/shelf.js`.
+// Change the record once and rebuild both views.
+// @endhandbook
 //   node tools/spl_world.mjs           write it
 //   node tools/spl_world.mjs --words   print the translator's Fluent template
 //   node tools/spl_world.mjs --check   say if it is out of date, or if a value is wrong

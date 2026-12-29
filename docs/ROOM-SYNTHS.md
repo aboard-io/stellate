@@ -1,7 +1,6 @@
 # Synths in the room
 
-Every rack and every drum machine of the app can stand in the room as itself: its case, its panel, its knobs, its keys, and a loudspeaker with a
-place. There is one thing, `synth`, for all of them. Nothing about it is made for one synth by hand, so a synth that is new in the racks is in the room the same day.
+Place a rack or drum machine in the Room to play its own knobs and keys and position its loudspeaker. All models share the `synth` object. The renderer reads the rack definition to build the case and panel, so a new rack uses the same path as existing instruments.
 
 ![Taproot in the room](room/synth-taproot.webp)
 
@@ -14,13 +13,13 @@ place. There is one thing, `synth`, for all of them. Nothing about it is made fo
 
 ## The sound
 
-The track's voices are made before the room, as they always were (`Process.cpp`). `src/stellate88/table/Synth.h` is only the loudspeaker: it plays the track's
-strip into the room from its place, and the microphones and the other instruments hear it. It is not delayed. It costs about half of one per cent of a core more than the same rack on an ordinary track (`tests/table/synth.test.mjs`).
+`Process.cpp` renders the track voices before processing the Room. The loudspeaker in `src/stellate88/table/Synth.h` plays the strip at the chosen position, where microphones and other instruments can hear it. This adds no block of latency. The comparison in `tests/table/synth.test.mjs` measured about half a percentage point of one CPU core above the ordinary rack track.
 
 ## The picture
 
-`S88SynthLook.make(rack, patch)` (`ui/room/synth-look*.js`) makes the whole body from the rack's own data: case, plates, lettering, knobs, sliders, switches, jacks, cords, lamps, screens and keys.
-It is solid from the first frame, and no page is photographed for it. `ui/room/synth.js` stands it in the room: it fits it to `box`, says what each knob is set to, which keys are down and how bright each lamp is, and sets the loudspeaker beside it.
+`S88SynthLook.make(rack, patch)` in `ui/room/synth-look*.js` builds a solid model from rack data. It includes the case, plates, lettering, knobs, sliders, switches, jacks, cords, lamps, screens and keys. This gives the first frame a complete panel without capturing a screenshot.
+
+`ui/room/synth.js` fits the model to `box`, sets the knob positions, pressed keys and lamp brightness, and places the loudspeaker beside it.
 
 - It is life-size: Taproot is 119 cm wide, 74 deep and 38 high. `caseOf` in `ui/os/app/stand.js` keeps the size of each instrument in one piece in a table, so that a script without a page gives the same. `tests/table/synth-size.test.mjs` compares it with the bodies of all racks, and writes it again with `--write`.
 - How much is drawn goes by how far each synth is itself, and only the one in front has everything. Knobs of one shape are one draw call.
@@ -65,7 +64,7 @@ A rack that has a cord in that input, or a TRACK IN, keeps what it has. Two inst
 
 ## What it costs to draw
 
-One frame in ms, at one pixel to a pixel. There is no graphics card in the machine this was measured on: the processor draws. So only the proportions say something.
+The table reports milliseconds per frame at a 1:1 pixel ratio. The test machine rendered on the CPU. Use these numbers to compare scene sizes on that machine. Hardware with a GPU will have different frame times.
 
 | | No synth | One | Six | Twenty |
 | --- | --- | --- | --- | --- |

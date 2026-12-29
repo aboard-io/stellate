@@ -1,14 +1,18 @@
 # The hosts and the core
 
-This page covers the programs the engine runs inside, the song as a document, and the commands that change it.
+To add a host, follow a command from the Studio to the engine and back. To add an editor, follow an edit from the song document through validation and undo.
 
-The screens are the Studio's. [How the parts fit](../STELLATE88.md#how-the-parts-fit) describes them, and [HIG.md](../HIG.md) has the rules for wording and layout.
+- [Save or reopen a song](#6-the-song-as-a-picture-of-a-floppy) without losing its embedded data.
+- [Connect a host](#7-the-engine-and-its-hosts) and choose which work belongs to the engine.
+- [Change a document](#10-the-song-as-a-document) with reversible operations.
+
+For Studio layouts, start with [How the parts fit](../STELLATE88.md#how-the-parts-fit) and the [interface guidelines](../HIG.md).
 
 ## 6. The song as a picture of a floppy
 
-A saved song is a PNG of a 3.5 inch floppy disk. The label shows its name and a few facts, and the song is inside the file. To open it, drop the picture on the Studio.
+Drop the original PNG of a 3.5-inch floppy disk onto the Studio to open the song. The label shows the name and a few details. The private `stLa` chunk holds the actual data. Converting the image to JPEG removes the chunk.
 
-Both the page (`ui/daw-files.js`) and commands read and write the song inside a private PNG chunk named `stLa` via `ui/os/core/png.js` (only the original PNG keeps the chunk; re-saving as JPEG strips it).
+Both [the file controls](../../ui/daw-files.js) and commands use [the same PNG reader and writer](../../ui/os/core/png.js).
 
 The chunk holds:
 
@@ -24,7 +28,11 @@ Samples that came with STELLATE 88 are stored by name only.
 
 ## 7. The engine and its hosts
 
-A screen never touches the engine directly. It calls one function, `s88(command, ...)`, and gets status back many times a second. The file `ui/bridge.js` wraps this as `window.S88`, and the full list of commands is at its head. `Studio::call` in `src/stellate88/Commands.cpp` answers them.
+The Studio sends `s88(command, ...)` calls through [the bridge](../../ui/bridge.js), exposed as `window.S88`. Its header lists the commands. The host returns status updates many times per second. [Commands.cpp](../../src/stellate88/Commands.cpp) implements the native dispatch point.
+
+```include
+cpp-stellate88-studio#s88studiocall
+```
 
 | Host | How the engine runs | Files |
 | --- | --- | --- |
@@ -51,7 +59,7 @@ Tests: `tests/s88sync.cpp` checks that notes land on their sample and stay with 
 
 ## 10. The song as a document
 
-Every change to a song is an **op**, a small piece of data. There are three kinds, in `ui/os/doc/ops.js`:
+Represent each change as a small data object called an **op**. The [document operations](../../ui/os/doc/ops.js) support three edits.
 
 | Op | What it does |
 | --- | --- |
@@ -59,9 +67,9 @@ Every change to a song is an **op**, a small piece of data. There are three kind
 | `splice` | takes items out of a list and puts others in |
 | `move` | moves items within a list |
 
-Each op has an opposite that undoes it. UNDO and REDO use those, and do not keep copies of the song. Before an op is applied it is checked against the schema in `ui/os/doc/schema.js`.
+[The schema](../../ui/os/doc/schema.js) checks an operation before the editor applies it. Each operation has an inverse. UNDO and REDO store these operations, saving the cost of keeping a copy of the whole song for each edit.
 
-A **command** is an edit or an action with a name, such as `song.bpm`. The registry is `ui/os/core/commands.js`. A command knows its label, its icon, its tip, when it can run, and why not when it cannot. Scripts, the console, lessons and the loop studios run commands. The Studio's own controls make ops directly.
+A **command** names an edit or action, such as `song.bpm`. The [command registry](../../ui/os/core/commands.js) supplies the label, icon, tip, availability and reason a command is unavailable. Scripts, the console, lessons and loop studios use commands. Studio controls can also create operations directly.
 
 The commands' transport has four states, in `ui/os/core/transport.js`: STOPPED, PLAYING, LOOPING a scene, and RECORDING. A pattern or scene you launch while playing starts at the next bar.
 
@@ -91,6 +99,14 @@ A song that comes with STELLATE 88 has a floppy drawn for it. The color of the d
 The four tables of the music driver are [section 24](song.md#24-the-music-driver) in [the song](song.md). ARP moves the whole note and FILTER the filter. WAVE can drive OSC and PD operators, and PULSE only OSC. You choose which operators. While a note plays, the engine reports the row and the tick of each table in its status, as `drvRow`, so a screen can light the row in use. Tests: `tests/s88driver.cpp`.
 
 A wave cube's axes are named by what changes along them, such as BRIGHTER or HOLLOW. A cube that comes with STELLATE 88 has names in `ui/tables.json`, made by `tools/make_tables.py`. For any other, `ui/os/app/table.js` works the names out from the waves. The cube is [section 46](singing-and-samples.md#46-resample-to-cube) in [singing and samples](singing-and-samples.md).
+
+## 39. Edit a driver table
+
+Select a sound or drum pad and hold a note. Choose **CHORD ARP** to hear the note, its major third and its fifth in a loop. Switch to **MINOR ARP** to hear the middle pitch move down a semitone. Choosing a preset replaces the entire driver, including the other tables.
+
+To build your own pattern, add rows to ARP. Set the pitch and duration of each row, then add a LOOP pointing to the first row or an END to stop the table. The first edit adds a driver if the sound has none. Undo reverses both changes together.
+
+See [row values and timing](song.md#24-the-music-driver) and [the editor commands](../../ui/os/app/driver.js).
 
 ## 48. The core and the screens
 

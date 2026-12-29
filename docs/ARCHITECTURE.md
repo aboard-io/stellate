@@ -114,7 +114,7 @@ Follow the [package boundaries](../ui/os/README.md). The application runs withou
 
 ## Standalone libraries & catalogs
 
-Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `vse88`/`s88_vse`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Candidate third-party replacements for custom infrastructure are tracked in [THIRD-PARTY-AUDIT.md](THIRD-PARTY-AUDIT.md).
+Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `vse88`/`s88_vse`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Check [open source credits](handbook/credits.md) before choosing a dependency.
 
 ## What to run after a change
 
@@ -266,7 +266,7 @@ A track is NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. [sound-kinds.js](../ui/
 
 ### Effect labs
 
-The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. [Verblab](../src/stellate88/LabSpace.h) separates the first walls from the tail. It prepares extra tanks and impulse partitions off the audio thread. [Modlab](../src/stellate88/LabMotion.h) reserves one history per letter and prepares original processors on demand. See [the folding notes](EFFECT-LABS.md#the-seven-shipping-labs).
+The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. [Verblab](../src/stellate88/LabSpace.h) separates the first walls from the tail. It prepares extra tanks and impulse partitions off the audio thread. [Modlab](../src/stellate88/LabMotion.h) reserves one history per letter and prepares original processors on demand. See [how to choose a lab](EFFECT-LABS.md).
 
 ## Layered sounds
 

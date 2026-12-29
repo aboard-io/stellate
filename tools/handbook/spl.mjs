@@ -76,6 +76,9 @@ function programPage(root, source, spl, chip) {
   const blocks = [
     '# ' + title,
     about || program.about,
+    '**Standalone example.** Compare the SPL source with the compiled instructions below. ' +
+      'The example name and its metadata may differ from the current effects menu. ' +
+      'To try it as a new script, copy the block from `effect` through its final `end`.',
     'DSP-88 v' + program.mc + ' · ' + program.code.length + ' instructions · ' + result.cost + ' cycles per sample',
     '## Source', fence('spl', program.spl),
     '## Instructions',

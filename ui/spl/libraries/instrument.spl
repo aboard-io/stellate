@@ -1,9 +1,16 @@
-# THE INSTRUMENT GRAPH (docs/INSTRUMENT.md 10, 11): an instrument as data. A script names parts the engine provides
-# (exciters, resonators, radiators), sets their values, says which values a fitter may move and which are the card's
-# controls, joins the parts, and says how a note plays them. It builds a map, and design.instrument instrument=i gives it
-# to the selected operator, a BUILT operator from then on. The scripts in ui/spl/instruments are the shipped ones:
-# tools/instrument_build.mjs runs each, tunes it key by key and builds the engine's library from them.
+# Assemble a playable BUILT instrument from a graph of connected parts.
+#
+# @handbook built-instrument-graph
+# An instrument script builds a map. The audio engine reads that map when the song loads and synthesizes each sample.
+#
+# 1. Start with `instrument(name)`. Add each exciter, resonator and radiator with a unique id. A part’s `values` set its starting parameters. Its `fitted` list names the parameters the fitter can adjust.
+# 2. Connect parts by id. A port written as `id` means the first port. Use `id.N` to choose another. Use `excite` for one port, `between` for a valve between two ports, or `tie` for two coupled ports with a given area.
+# 3. Choose a junction for several ports. A `chest` shares effort and takes an area for each port. A `unison` shares flow, as when one hammer drives several strings. A `bridge` couples the far ends of strings to a board.
+# 4. Connect the output with `radiate`. Use `play` to name the exciters and dampers and set the drive at each end of the velocity range.
+# 5. Add controls and shape lanes as needed. Finish with `design.instrument instrument=i` to assign the map named `i` to the selected operator.
+# @endhandbook
 
+# Create an empty BUILT graph. Add parts and joins to this same map before assigning it to an operator.
 def instrument(name)
   return {instrument: name, parts: [], joins: [], radiate: [], play: {exciters: [], dampers: [], soft: 0.3, loud: 1, release: 0}, controls: [], lanes: []}
 end
@@ -13,56 +20,65 @@ def part(i, id, kind, values, fitted)
   push(i.parts, {id: id, kind: kind, set: values, fit: fitted})
   return id
 end
-# a resonator tuned to a multiple of the note (a rank's pipes), or not tuned (tune 0: a tract, a board)
+# Tune the part to a multiple of the note frequency. Use 0 for a fixed resonator such as a tract or board.
 def tuned(i, id, kind, values, ratio)
   push(i.parts, {id: id, kind: kind, set: values, fit: [], tune: ratio})
   return id
 end
 
-# the joins. A port is "id" (its first) or "id.N"
+# Connect exciter `x` to a port. Use `id` for the first port or `id.N` for port N.
 def excite(i, x, port)
   push(i.joins, {excite: x, on: port})
 end
+# Place the valve `x` between its upstream and downstream ports.
 def between(i, x, up, down)
   push(i.joins, {excite: x, between: [up, down]})
 end
+# Couple ports `a` and `b` across the specified area.
 def tie(i, a, b, area)
   push(i.joins, {tie: [a, b], area: area})
 end
+# Share effort across the junction. Pair each port with its corresponding area.
 def chest(i, x, ports, areas)
   push(i.joins, {excite: x, junction: ports, common: "effort", areas: areas})
 end
+# Drive multiple ports together with one exciter, such as a hammer on three strings.
 def unison(i, x, ports)
   push(i.joins, {excite: x, junction: ports, common: "flow"})
 end
+# Attach the bridge ports of the strings to one soundboard.
 def bridge(i, board, strings)
   push(i.joins, {bridge: board, strings: strings})
 end
+# Send output from part `r` to a radiator such as a body, pickup or bell.
 def radiate(i, r, to)
   push(i.radiate, {from: r, to: to})
 end
 
-# how a note plays it: the exciters it starts and stops, the parts damped on release (after `release` seconds), the
-# drive at velocity 0 and 1
+# Choose the exciters a note triggers and the parts it damps after `release` seconds.
+# The drive spans `soft` at velocity 0 to `loud` at velocity 1.
 def play(i, exciters, dampers, soft, loud, release)
   i.play = {exciters: exciters, dampers: dampers, soft: soft, loud: loud, release: release}
 end
-# a card's control (at most seven): its name (up to 8 letters), its tip, where it starts (0..1) and what it moves, a
-# list of move() and shape(): each 0..1 over a value's range, linear or exp, or a shape lane's place
+# Add one of up to seven controls. Give it a name of at most eight letters, a tip, an initial value
+# from 0 to 1 and a list of `move` or `shape` bindings.
 def control(i, name, tip, value, moves)
   push(i.controls, {name: name, tip: tip, value: value, moves: moves})
 end
+# Map a knob to a parameter range. Use `linear` or `exp`. For an exponential curve both limits must be positive.
 def move(p, param, lo, hi, curve)
   return {part: p, param: param, lo: lo, hi: hi, curve: curve}
 end
+# Move the named shape lane with a control.
 def shape(name)
   return {lane: name}
 end
-# a shape lane on a tract: [time from the note's start in seconds, a vowel or [q1, q2], the velum's opening m^2]
+# Set a timed tract shape. Each point gives seconds since the note began, a vowel or `[q1, q2]`,
+# and the velum opening in square metres.
 def lane(i, name, p, points)
   push(i.lanes, {name: name, part: p, points: points})
 end
-# a shape lane a control moves along, its points evenly from 0 to 1 (their times unused)
+# Spread the shapes evenly along a control from 0 to 1. The point times are ignored.
 def shapes(i, name, p, points)
   push(i.lanes, {name: name, part: p, points: points, by: "control"})
 end
@@ -79,6 +95,7 @@ end
 def kit(name)
   return {instrument: name, gain: 1, zones: [], range: [35, 81]}
 end
+# Add a key range and its instrument to a kit. A positive `pitchHz` fixes the pitch in hertz.
 def zone(k, lo, hi, inst, pitchHz)
   let z = {lo: lo, hi: hi, inst: inst}
   if pitchHz > 0

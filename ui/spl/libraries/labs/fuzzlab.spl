@@ -2,6 +2,71 @@
 use "frame" as F
 use "lab-parts" as P
 
+# Layer and movement studies (see lab-presets.spl for the recipe format).
+def studies()
+  return [
+    ["Small valve desk", "layers",
+     "A soft knee feeds a valve and tape in series. The input follower lets hard hits reach the tape.",
+     31, ["Soft","Valve","Tape"],
+     {DRIVE: 30, AMOUNT1: 9, AMOUNT2: 12, AMOUNT3: 11, BLEND1: 51, BLEND2: 43, BLEND3: 30, OUTPUT: 47, RATE1: 23},
+     [["Wave1","LEAN2",11], ["Level","BLEND3",17]]],
+    ["Two guitar cabinets", "layers",
+     "One branch runs through an amp and speaker. The other rounds off a hard clip before the branches meet.",
+     33, ["Amp","Hard","Speaker","Soft"],
+     {TONE: 75, JOIN: 25, TOUCH: 50, DRIVE: 27, AMOUNT1: 11, AMOUNT2: 12, AMOUNT3: 79, AMOUNT4: 7, BALANCE: 34, BLEND2: 50, OUTPUT: 58, RATE2: 26},
+     [["Wave2","BALANCE",21], ["Wave1","LEAN1",13]]],
+    ["Four band console", "layers",
+     "Tape warms the low band. Diodes and a valve color the middle while air rides the top.",
+     34, ["Tape","Diode","Valve","Air"],
+     {JOIN: 100, TOUCH: 50, DRIVE: 27, BAND2: 33, BAND3: 67, BAND4: 100, AMOUNT1: 10, AMOUNT2: 11, AMOUNT3: 9, AMOUNT4: 13, OUTPUT: 46, RATE3: 27},
+     [["Wave3","BLEND3",-24], ["Wave1","LEAN2",16]]],
+    ["Turn the fold", "motion",
+     "A triangle changes the symmetry of a fold. A low-pass stage and glue tame its sharpest turns.",
+     16, ["Fold","Low","Glue"],
+     {DRIVE: 34, AMOUNT1: 22, AMOUNT2: 78, AMOUNT3: 25, BLEND1: 64, OUTPUT: 55, WAVE1: 33, RATE1: 39},
+     [["Wave1","LEAN1",31], ["Wave1","AMOUNT2",-12]]],
+    ["Staircase keys", "motion",
+     "A square wave switches step depth. Filter out the lowest edge before the worn tape stage.",
+     22, ["Steps","High","Wear"],
+     {DRIVE: 29, AMOUNT1: 42, AMOUNT2: 14, AMOUNT3: 34, BLEND1: 63, WAVE3: 100, RATE3: 49},
+     [["Wave3","AMOUNT1",22], ["Wave1","LEAN3",17]]],
+    ["Half and whole", "motion",
+     "A saw crossfades two rectifiers. An independent wave changes the weight of the low octave.",
+     33, ["Half","Full","Under"],
+     {JOIN: 25, DRIVE: 32, AMOUNT1: 16, AMOUNT2: 11, AMOUNT3: 33, BLEND3: 25, WAVE4: 67, RATE4: 31, RATE2: 38},
+     [["Wave4","BALANCE",41], ["Wave2","BLEND3",21]]],
+    ["Transient glass", "touch",
+     "A fast envelope catches the bright edge. A slower one shifts weight toward the oxide after the punch.",
+     33, ["Glass","Punch","Oxide"],
+     {DRIVE: 29, AMOUNT1: 14, AMOUNT2: 29, AMOUNT3: 24, BLEND1: 32, BLEND3: 30, OUTPUT: 36, RISE1: 12, RISE2: 73},
+     [["Env1","BLEND1",26], ["Env2","BLEND3",38]]],
+    ["Starved pickup", "touch",
+     "Hard plucks starve the first stage. A twin circuit and speaker round off the brittle tail.",
+     19, ["Starve","Twin","Speaker"],
+     {DRIVE: 29, AMOUNT1: 27, AMOUNT2: 15, AMOUNT3: 68, BLEND1: 81, BLEND2: 55, OUTPUT: 43, TONE: 14, ATTACK: 7, RELEASE: 53},
+     [["Level","AMOUNT1",28], ["Level","LEAN2",-22]]],
+    ["Bass under pressure", "touch",
+     "Leave the lowest band clean. A follower pushes the upper growl and relaxes the last compressor.",
+     33, ["Soft","Growl","Glue"],
+     {JOIN: 50, CUT: 32, BAND2: 33, BAND3: 33, DRIVE: 28, AMOUNT1: 4, BLEND1: 0, AMOUNT2: 17, AMOUNT3: 24, BLEND3: 65},
+     [["Level","AMOUNT2",14], ["Env1","BLEND3",-28]]],
+    ["Dust on the reel", "interplay",
+     "A slow wave moves the noise behind tape. Loud input fades the noise back while increasing the wear.",
+     35, ["Noise","Tape","Wear"],
+     {DRIVE: 27, AMOUNT1: 29, BLEND1: 48, AMOUNT2: 16, AMOUNT3: 56, OUTPUT: 50, RATE1: 21},
+     [["Wave1","BLEND1",8], ["Level","Depth1",-7], ["Wave4","LEAN2",14,"Env2"], ["Level","AMOUNT3",18]]],
+    ["Circuit in the loop", "interplay",
+     "A gate opens the polynomial stage. The polynomial stage bends the circuit output before the speaker.",
+     20, ["Circuit","Poly","Speaker"],
+     {DRIVE: 29, AMOUNT1: 14, AMOUNT2: 12, AMOUNT3: 65, BLEND2: 47, RETURN: 8, TUNE: 54, RATE2: 27, RISE2: 71},
+     [["Wave2","LEAN1",29,"Env2"], ["Env1","BLEND2",18], ["Level","AMOUNT1",7]]],
+    ["Broken harmonics", "interplay",
+     "The upper band passes through a fractal bend and crusher. Loud notes deepen the trim sweep above the clean lows.",
+     19, ["Soft","Fractal","Crusher"],
+     {JOIN: 50, CUT: 49, DRIVE: 27, BAND2: 33, BAND3: 33, AMOUNT1: 6, AMOUNT2: 13, AMOUNT3: 29, BLEND2: 55, BLEND3: 41, RATE3: 35},
+     [["Wave3","LEVEL2",9,"Level"], ["Wave4","AMOUNT3",19,"Env1"], ["Env2","LEAN2",22]]]]
+end
+
 export def layout()
   let front = [["DRIVE", "Drive", 37.5, "linear", -12, 36, "dB"],
                ["TONE", "Tone", 50, "linear", -9, 9, "dB"],
@@ -34,5 +99,5 @@ export def layout()
                 ["Small radio", {KIND1: 82, AMOUNT1: 20, KIND2: 18, AMOUNT2: 34, KIND3: 79, AMOUNT3: 75, OUTPUT: 55}, 13],
                 ["Worn groove", {KIND1: 100, AMOUNT1: 48, KIND2: 64, AMOUNT2: 22, OUTPUT: 44.5}, 41],
                 ["Side warmth", {CHANNEL: 100, DRIVE: 75, TONE: 70, BITE: 70, OUTPUT: 31}]]
-  return F.make("drive", front, parts, ["Series", "Parallel", "2 bands", "3 bands", "4 bands"], sounds)
+  return F.make("drive", front, parts, ["Series", "Parallel", "2 bands", "3 bands", "4 bands"], sounds + studies())
 end

@@ -391,9 +391,11 @@ A knob that drives several settings is a NUMBER node cabled to each of them. The
 
 Open an insert as a design to edit its script, faceplate and instruction listing. An insert without a script opens as a NATIVE block. Edits belong to the song and leave the factory insert unchanged.
 
-Use `# @insert` to identify the insert a script implements. [make_micro_ports.mjs](../../tools/make_micro_ports.mjs) reads [effect scripts](../../ui/spl/effects/) and writes programs to [ui/micro](../../ui/micro/) and metadata to [micro-ported.js](../../ui/os/core/micro-ported.js). For complete examples, compare [Machine Echo in SPL](../../tests/fixtures/spl-effects/machine-echo.spl) with its [compiled program](../../ui/micro/echo.json). A `patch-*.spl` example uses `design.dsp` to build a graph.
+Use `# @insert` to identify the insert a script implements. [make_micro_ports.mjs](../../tools/make_micro_ports.mjs) reads the [effect scripts](../../ui/spl/effects/) and writes the [current insert definitions](../../ui/os/core/micro-ported.js). A native effect defines its controls in SPL and renders the sound in C++.
 
-The mixer uses the faster C++ implementations. Some SPL examples model only part of an insert. FILTER covers its low-pass mode and RING MOD uses a fixed pitch. [s88micro.cpp](../../tests/s88micro.cpp) compares the ports with the originals.
+The [compiled programs](../../ui/micro/) also serve as standalone examples. Compare [Machine Echo in SPL](../../tests/fixtures/spl-effects/machine-echo.spl) with its [compiled instructions](../../ui/micro/echo.json). To experiment, copy the block from `effect` through the last `end`. The metadata above it can refer to a different set of factory effects. A `patch-*.spl` example uses `design.dsp` to build a graph.
+
+Some examples model part of an effect. FILTER covers the low-pass mode and RING MOD uses a fixed pitch. [The native tests](../../tests/s88micro.cpp) compare the output of the DSP-88 interpreter with the same program running as a USER insert.
 
 ### 49.4 A second input, the song's clock and a bank of bands
 

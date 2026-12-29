@@ -1,29 +1,30 @@
 # STELLATE 88: the specification
 
-This is what the STELLATE 88 is and how it behaves today. The code is the authority. If this text and the code disagree, the code is right and the text is a mistake.
+This specification describes how Stellate stores, plays and edits songs. Use it when implementing a host, reading a song file or checking a change against the engine. If the code and the specification disagree, verify the behavior in the implementation and correct the text.
 
-Comments in the code cite this specification by section number, such as "docs/STELLATE88.md 43.8". Find the number in the [contents](#contents) and follow the link. The numbers do not run in order and never change. A few were given out twice, and the contents say so.
-
-To learn to use it, read [the manual](../ui/docs/about-manual.md) instead. It opens in the Library, under MANUAL. To find your way around the repository, read [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Follow a source comment.** A citation such as `docs/STELLATE88.md 43.8` points to a [numbered section](#by-number). Section numbers stay stable even when the chapters move. The index marks numbers used twice.
+- **Find a subsystem.** Use the [architecture diagram](#how-the-parts-fit) or browse the [chapters](#contents) by task.
+- **Develop with the SDK.** Read [the kit guide](KITS.md) and [the quickstart](handbook/start.md).
+- **Learn the controls.** Open [the manual](../ui/docs/about-manual.md) in the Studio Library. For repository structure, read [the architecture guide](ARCHITECTURE.md).
 
 ## 0. What it is
 
-The STELLATE 88 is a music workstation that runs in a browser, as a plugin, or as an app. It makes sound, writes songs with you, sings, and draws pictures in time with the music.
+Stellate 88 is a music workstation for browsers, plugins and standalone apps. You can write songs, play instruments, synthesize singing voices and synchronize video with the music.
 
 | Part | What it does |
 | --- | --- |
 | Sound engine | plays the voices. A voice has up to four operators and a filter |
-| Effects processor | runs inserts on tracks, pads, buses and the master, including the [seven effect labs](EFFECT-LABS.md#the-seven-shipping-labs) |
+| Effects processor | runs inserts on tracks, pads, buses and the master, including the [nine effect labs](machine/mix.md#37-the-inserts) |
 | Mixer | mixes the tracks and masters the result |
-| Video chip | draws pictures, words and wipes. It is a program, named for the way it is programmed |
+| Video chip | draws pictures, text and wipes in time with the song |
 | Composer | turns a genre into a song |
 | SPL | the language that songs, effects and screens are written in |
 
-In the code and in some comments, these parts have short names: `isd` for the sound engine, `dsp` for the effects processor and `vse` for the video chip.
+Source files and comments use three short names. `isd` refers to the sound engine, `dsp` to the effects processor and `vse` to the video chip.
 
 ## How the parts fit
 
-There is one sound engine, one kind of song, and one interface.
+The Studio and the script runner share the song format and command system. Each host runs the same C++ sound engine. The video engine runs separately so drawing a frame cannot delay audio.
 
 ```
   The page: ui/index.html
@@ -53,15 +54,18 @@ There is one sound engine, one kind of song, and one interface.
 
 ### The page
 
-`ui/index.html` has two views. **Song** is an arranger: the sounds down the side, the parts across, and a drawer under them for the chosen sound and the mix ([DAW.md](DAW.md)). **Map** is the song and everything in the library on one plane to zoom into ([SURFACE.md](SURFACE.md)). A studio, a lab, a rack, the score, scripts, recording and export are rooms, which take the window.
+[The Studio](../ui/index.html) offers two views.
 
-It is plain JavaScript, with no build step. Any change to the song is a command, or goes through `Doc.dispatch`, so it can be undone.
+- [Song](DAW.md) arranges tracks vertically and parts horizontally. Use the drawer below the arrangement to edit the selected sound and the mix.
+- [Map](SURFACE.md) puts the song and the library on one zoomable plane.
+
+A studio, lab, rack, score, script, recording session or export opens in a room that fills the window. The interface uses plain JavaScript with no build step. Edits pass through commands or `Doc.dispatch` so they can be undone.
 
 ### The song's commands
 
-A command is an edit or an action with a name, such as `song.bpm`. The commands and the logic under them are in `ui/os`, divided into packages ([section 48](machine/screens.md#48-the-core-and-the-screens)). They draw nothing.
+A command names an edit or action, such as `song.bpm`. [The core packages](machine/screens.md#48-the-core-and-the-screens) in `ui/os` implement the behavior independently of drawing.
 
-They run in a hidden page of the same site, `ui/script.html`, with a song and an engine of its own. Nothing done there changes the open song.
+A hidden page on the same site, [script.html](../ui/script.html), runs commands in isolation. Its engine and song are separate from the open document. The Studio decides when to bring a result back.
 
 | File | What it does |
 | --- | --- |
@@ -75,7 +79,7 @@ A lesson and a loop studio each open a hidden page and close it when you leave. 
 
 ### Songs are scripts
 
-A song is an SPL script. The ones that come with STELLATE 88 are in `ui/spl/songs`, and printed scores are in `ui/spl/scores`. `ui/os/doc/song-spl.js` turns a song into a script and back. When you edit a song's script in the Studio, your version stays in the browser until you put the original back.
+Stellate stores [bundled songs](../ui/spl/songs/) and [printed scores](../ui/spl/scores/) as SPL scripts. [song-spl.js](../ui/os/doc/song-spl.js) converts between the song object and the script. When you edit a song’s script in the Studio, your copy stays in browser storage until you restore the original.
 
 This script makes a one-bar song:
 
@@ -90,11 +94,13 @@ beat("FLOOR", {
 }, 100, 70, 118, 0)
 ```
 
-Inside, the engine reads the song as JSON, and a saved floppy holds JSON too ([section 6](machine/screens.md#6-the-song-as-a-picture-of-a-floppy)). You never have to write it.
+The engine reads JSON. [Saved floppy images](machine/screens.md#6-the-song-as-a-picture-of-a-floppy) contain compressed JSON. The editor handles both conversions.
 
 ### What SPL is used for
 
-SPL is STELLATE 88's own language ([section 53](machine/spl.md#53-the-language)). A script can make a song, a genre, a sound, an effect, a change to notes, a video scene, a tool with controls, a lesson, or a page of the Studio. An effect written in SPL is compiled to microcode, which the engine runs on every sample ([section 74](machine/microcode.md#74-the-effect-block)).
+[SPL](machine/spl.md#53-the-language) describes songs, genres, sounds, note transformations, video scenes, tools, lessons and Studio controls. [Effect blocks](machine/microcode.md#74-the-effect-block) compile to DSP-88 instructions that process audio.
+
+For a concrete example, compare [Machine Echo](../ui/micro/echo.json) with the [instruction table](../src/stellate88/Instructions.inc). In the handbook these links open the SPL source and disassembly, and the generated opcode reference.
 
 ### How it is tested
 
@@ -108,7 +114,7 @@ SPL is STELLATE 88's own language ([section 53](machine/spl.md#53-the-language))
 
 ## Contents
 
-Sections with a number of their own are listed in order. Each links to the page it is on.
+Choose a chapter by subject, or jump to the [numbered index](#by-number).
 
 | Page | What is on it |
 | --- | --- |
@@ -124,7 +130,7 @@ Sections with a number of their own are listed in order. Each links to the page 
 | [SPL](machine/spl.md) | the language, the console, courses |
 | [The hosts and the core](machine/screens.md) | the browser and the plugin, the song as a document, the commands |
 
-Some subjects have a document of their own, which goes further than this one:
+These guides cover individual instruments, studios and design choices in more detail.
 
 | Subject | Document |
 | --- | --- |
@@ -169,27 +175,27 @@ Some subjects have a document of their own, which goes further than this one:
 | 17 (used twice) | [Dynamics](machine/mix.md#17-dynamics) |  |
 | 18 | [Move a song toward another genre](machine/composer.md#18-move-a-song-toward-another-genre) |  |
 | 19 | [SUBs](machine/song.md#19-subs) | [19.1](machine/song.md#191-lines-and-groups) [19.2](machine/song.md#192-life) [19.3](machine/song.md#193-commands) |
-| 20 | [The converter](machine/mix.md#20-the-converter) | [20.1](machine/mix.md#201-the-circuit) [20.2](machine/mix.md#202-smart-mix-and-the-converter) [20.3](machine/mix.md#203-room) |
+| 20 | [The converter](machine/mix.md#20-the-converter) | [20.1](machine/mix.md#201-the-circuit) [20.2](machine/mix.md#202-smart-mix-and-the-converter) [20.3](machine/mix.md#203-ducking-the-bass) |
 | 21 | [The singing voice](machine/singing-and-samples.md#21-the-singing-voice) | [21.1](machine/singing-and-samples.md#211-the-choirs-controls) [21.2](machine/singing-and-samples.md#212-the-source-and-the-singing-physics) [21.3](machine/singing-and-samples.md#213-the-tracts) [21.4](machine/singing-and-samples.md#214-the-choir-director) [21.5](machine/singing-and-samples.md#215-the-phoneme-stream) [21.6](machine/singing-and-samples.md#216-songs-without-the-later-fields) [21.7](machine/singing-and-samples.md#217-the-choir-tuned-the-characters) [21.8](machine/singing-and-samples.md#218-the-throat-the-tract-drawn-as-it-sings) [21.9](machine/singing-and-samples.md#219-style-the-voices-headroom-the-words-noise-and-air) |
-| 22 | [The budget](machine/song.md#22-the-budget) | [22.1](machine/song.md#221-eight-tracks) [22.2](machine/song.md#222-the-voice-pool) [22.3](machine/song.md#223-rom-and-ram) [22.4](machine/song.md#224-the-band-knows-the-budget) [22.5](machine/song.md#225-where-it-is-shown) [22.6](machine/song.md#226-the-demo-songs) [22.7](machine/song.md#227-tests) [22.8](machine/song.md#228-the-effects-budget) [22.9](machine/song.md#229-the-cpu-meter) [22.10](machine/song.md#2210-what-a-voice-costs) |
+| 22 | [The budget](machine/song.md#22-the-budget) | [22.1](machine/song.md#221-track-limits-and-folding) [22.2](machine/song.md#222-the-voice-pool) [22.3](machine/song.md#223-rom-and-ram) [22.4](machine/song.md#224-the-band-knows-the-budget) [22.5](machine/song.md#225-where-it-is-shown) [22.6](machine/song.md#226-the-demo-songs) [22.7](machine/song.md#227-tests) [22.8](machine/song.md#228-the-effects-budget) [22.9](machine/song.md#229-the-cpu-meter) [22.10](machine/song.md#2210-what-a-voice-costs) |
 | 23 | [Pad mute and solo](machine/song.md#23-pad-mute-and-solo) |  |
 | 24 | [The music driver](machine/song.md#24-the-music-driver) |  |
 | 25 | [Measuring the genres](machine/composer.md#25-measuring-the-genres) |  |
 | 27 | [Casting: who plays and who sings](machine/composer.md#27-casting-who-plays-and-who-sings) | [27.1](machine/composer.md#271-the-rules) [27.2](machine/composer.md#272-what-the-cast-changes) [27.3](machine/composer.md#273-the-rule-check) [27.4](machine/composer.md#274-listening-to-a-cast) [27.5](machine/composer.md#275-tests) [27.6](machine/composer.md#276-the-tag-and-the-production-style) [27.7](machine/composer.md#277-the-genre-names-its-players) |
 | 28 | [How a style shapes the song](machine/composer.md#28-how-a-style-shapes-the-song) | [28.1](machine/composer.md#281-and-282-lines-colour-and-changes) [28.3](machine/composer.md#283-the-drummer-and-the-form) [28.4](machine/composer.md#284-what-the-song-uses) [28.5](machine/composer.md#285-swing) [28.6](machine/composer.md#286-words) [28.7](machine/composer.md#287-the-develop-mangle) [28.8](machine/composer.md#288-members-length-and-lyric-on-the-screen) [28.9](machine/composer.md#289-the-blues) [28.10](machine/composer.md#2810-the-idiom-check) |
 | 30 | [MANGLE tabs: an operator with its own notes](machine/voices.md#30-mangle-tabs-an-operator-with-its-own-notes) |  |
-| 31 | [Oscillators, modulation and samples](machine/voices.md#31-oscillators-modulation-and-samples) | [31.1](machine/voices.md#311-fixed-and-ratio) [31.2](machine/voices.md#312-the-oscs-waves) [31.3](machine/voices.md#313-noise) [31.4](machine/voices.md#314-other-kinds-of-oscillator) [31.5](machine/voices.md#315-the-mod-matrix) [31.6](machine/voices.md#316-held-lfo-vibrato) [31.7](machine/voices.md#317-the-lfos) [31.8](machine/voices.md#318-samples-and-track-sounds) [31.9](machine/voices.md#319-tests) |
+| 31 | [Oscillators, modulation and samples](machine/voices.md#31-oscillators-modulation-and-samples) | [31.1](machine/voices.md#311-fixed-and-ratio) [31.2](machine/voices.md#312-the-oscs-waves) [31.3](machine/voices.md#313-noise) [31.4](machine/voices.md#314-other-kinds-of-oscillator) [31.5](machine/voices.md#315-the-mod-matrix) [31.6](machine/voices.md#316-vibrato-depth) [31.7](machine/voices.md#317-the-lfos) [31.8](machine/voices.md#318-samples-and-track-sounds) [31.9](machine/voices.md#319-tests) |
 | 32 | [A song's disk](machine/screens.md#32-a-songs-disk) |  |
 | 34 | [COMPOSE: a new song, or a genre mixed in](machine/composer.md#34-compose-a-new-song-or-a-genre-mixed-in) |  |
 | 35 | [The mixer: strips, buses and sends](machine/mix.md#35-the-mixer-strips-buses-and-sends) |  |
 | 36 | [The factory programming](machine/voices.md#36-the-factory-programming) |  |
-| 37 | [The inserts](machine/mix.md#37-the-inserts) | [Effect labs](EFFECT-LABS.md) |
+| 37 | [The inserts](machine/mix.md#37-the-inserts) | [37.1](machine/mix.md#371-laugh-track) |
 | 38 | [The driver's status, and the names of a cube's axes](machine/screens.md#38-the-drivers-status-and-the-names-of-a-cubes-axes) |  |
-| 39 | [VINYL program](../ui/micro/vinyl.json) |  |
+| 39 | [Edit a driver table](machine/screens.md#39-edit-a-driver-table) |  |
 | 40 | [Tunings](machine/song.md#40-tunings) |  |
 | 41 | [ROM cards: instruments as wave cubes](machine/singing-and-samples.md#41-rom-cards-instruments-as-wave-cubes) |  |
 | 42 | [Bring your own instrument](machine/singing-and-samples.md#42-bring-your-own-instrument) |  |
-| 43 | [The video chip](machine/video.md#43-the-video-chip) | [43.1](machine/video.md#431-the-chip) [43.2](machine/video.md#432-a-channel-a-video-voice) [43.3](machine/video.md#433-the-master) [43.4](machine/video.md#434-notes-and-modulation-drive-it) [43.5](machine/video.md#435-what-the-song-stores) [43.6](machine/video.md#436-fixed-choices) [43.7](machine/video.md#437-the-chip-in-the-browser-the-driver-and-vid) [43.8](machine/video.md#438-sources-clips-cues-and-karaoke) [43.9](machine/video.md#439-the-wipe-pattern-generator) [43.10](machine/video.md#4310-type-and-line-art) [43.11](machine/video.md#4311-a-wipes-edge-on-the-screen-laser-the-pitch-bars) [43.12](machine/video.md#4312-the-crawl-and-cable) [43.13](machine/video.md#4313-type-cartridge-1) [43.14](machine/video.md#4314-words-from-a-track-and-keeping-video-off-the-audio-thread) [43.15](machine/video.md#4315-setup-each-sources-settings-and-the-broadcast-playlist) [43.16](machine/video.md#4316-the-film-library-the-rest-of-the-settings-wide) [43.17](machine/video.md#4317-the-video-chips-interface) [43.18](machine/video.md#4318-paint-the-paint-program-and-the-tvs-graphics) [43.19](machine/video.md#4319-cycling-depth-and-step-in-the-chip) [43.20](machine/video.md#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe) [43.21](machine/video.md#4321-text-on-a-cue-ads-sing-along) [43.30](machine/video.md#4330-render-karaoke-the-song-as-a-film-file) [43.31](machine/video.md#4331-new-river-the-demo-song) [43.32](machine/video.md#4332-faces-disk-1) [43.33](machine/video.md#4333-motion-scenes-and-an-appearances-own-clock) [43.34](machine/video.md#4334-solid-shaded-solids-on-motions-stage) [43.35](machine/video.md#4335-chip-load-what-a-frame-costs) [43.36](machine/video.md#4336-layer-order-antialias-moving-a-layer) [43.37](machine/video.md#4337-photo-disk-1) [43.38](machine/video.md#4338-one-clock-per-video-clip) |
+| 43 | [The video chip](machine/video.md#43-the-video-chip) | [43.1](machine/video.md#431-the-chip) [43.2](machine/video.md#432-a-channel-a-video-voice) [43.3](machine/video.md#433-the-master) [43.4](machine/video.md#434-notes-and-modulation-drive-it) [43.5](machine/video.md#435-what-the-song-stores) [43.6](machine/video.md#436-fixed-choices) [43.7](machine/video.md#437-the-chip-in-the-browser-the-driver-and-vid) [43.8](machine/video.md#438-sources-clips-cues-and-karaoke) [43.9](machine/video.md#439-the-wipe-pattern-generator) [43.10](machine/video.md#4310-type-and-line-art) [43.11](machine/video.md#4311-a-wipes-edge-on-the-screen-laser-the-pitch-bars) [43.12](machine/video.md#4312-scrolling-text) [43.13](machine/video.md#4313-type-cartridge-1) [43.14](machine/video.md#4314-words-from-a-track-and-keeping-video-off-the-audio-thread) [43.15](machine/video.md#4315-setup-each-sources-settings-and-the-broadcast-playlist) [43.16](machine/video.md#4316-the-film-library-the-rest-of-the-settings-wide) [43.17](machine/video.md#4317-the-video-chips-interface) [43.18](machine/video.md#4318-paint-the-paint-program-and-the-tvs-graphics) [43.19](machine/video.md#4319-cycling-depth-and-step-in-the-chip) [43.20](machine/video.md#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe) [43.21](machine/video.md#4321-text-on-a-cue-ads-sing-along) [43.30](machine/video.md#4330-render-karaoke-the-song-as-a-film-file) [43.31](machine/video.md#4331-new-river-the-demo-song) [43.32](machine/video.md#4332-faces-disk-1) [43.33](machine/video.md#4333-motion-scenes-and-an-appearances-own-clock) [43.34](machine/video.md#4334-solid-shaded-solids-on-motions-stage) [43.35](machine/video.md#4335-chip-load-what-a-frame-costs) [43.36](machine/video.md#4336-layer-order-antialias-moving-a-layer) [43.37](machine/video.md#4337-photo-disk-1) [43.38](machine/video.md#4338-one-clock-per-video-clip) |
 | 44 | [The AUDIO track and the recorder](machine/recording.md#44-the-audio-track-and-the-recorder) | [44.1](machine/recording.md#441-takes-and-clips) [44.2](machine/recording.md#442-recording) [44.3](machine/recording.md#443-import) [44.4](machine/recording.md#444-memory) [44.5](machine/recording.md#445-the-editor) [44.6](machine/recording.md#446-smart-mix) [44.7](machine/recording.md#447-the-engines-calls) [44.9](machine/recording.md#449-the-studios-clip-page-and-warping) [44.10](machine/recording.md#4410-what-a-recording-says-of-itself) [44.11](machine/recording.md#4411-takes-round-a-loop-and-comps) [44.12](machine/recording.md#4412-how-a-take-is-kept) |
 | 45 | [MEMORY](machine/song.md#45-memory) | [45.1](machine/song.md#451-the-stores) [45.2](machine/song.md#452-the-budget-call) [45.3](machine/song.md#453-the-commands) |
 | 46 | [RESAMPLE TO CUBE](machine/singing-and-samples.md#46-resample-to-cube) | [46.1](machine/singing-and-samples.md#461-from-a-track) [46.2](machine/singing-and-samples.md#462-from-an-audio-take) [46.3](machine/singing-and-samples.md#463-in-the-song) [46.4](machine/singing-and-samples.md#464-the-commands) |
@@ -213,12 +219,11 @@ Some subjects have a document of their own, which goes further than this one:
 | 63 | [CHIP: macros, chip voices and the buzzer](machine/voices.md#63-chip-macros-chip-voices-and-the-buzzer) | [63.1](machine/voices.md#631-the-console-bus) [63.2](machine/voices.md#632-the-noise-on-its-chips-clock) [63.3](machine/voices.md#633-blep) |
 | 64 | [MSEG: an envelope drawn as points](machine/voices.md#64-mseg-an-envelope-drawn-as-points) |  |
 | 65 | [Paraphonic: many oscillators, one filter](machine/voices.md#65-paraphonic-many-oscillators-one-filter) |  |
-| 66 | [Bucket delay](../ui/docs/delaylab.md) |  |
 | 67 | [PLACE: a track in the space around you](machine/mix.md#67-place-a-track-in-the-space-around-you) |  |
 | 68 | [CHIP 12, LED 12 and the LED filter](machine/mix.md#68-chip-12-led-12-and-the-led-filter) |  |
 | 69 | [Delay compensation](machine/mix.md#69-delay-compensation) | [69.1](machine/mix.md#691-what-reports-latency) [69.2](machine/mix.md#692-the-paths) [69.3](machine/mix.md#693-ramped-knobs) [69.4](machine/mix.md#694-latency-on-the-screen) [69.5](machine/mix.md#695-the-rest-of-the-machine) |
 | 70 | [FM6 and FM4: the classic FM voices](machine/voices.md#70-fm6-and-fm4-the-classic-fm-voices) | [70.1](machine/voices.md#701-the-kinds) [70.2](machine/voices.md#702-the-files) [70.3](machine/voices.md#703-the-editor) [70.4](machine/voices.md#704-presets) [70.5](machine/voices.md#705-how-close) [70.6](machine/voices.md#706-tests) |
-| 71 | [The effects library](machine/mix.md#71-the-effects-library) | [71.1](machine/mix.md#711-granular) [Drive](../ui/docs/fuzzlab.md) |
+| 71 | [The effects library](machine/mix.md#71-the-effects-library) | [71.1](machine/mix.md#711-granular) [71.2](machine/mix.md#712-guitar-amplifiers) |
 | 72 | [SAMPLE regions and version 4](machine/microcode.md#72-sample-regions-and-version-4) |  |
 | 73 | [Moving knobs 5 to 16, and nodes for the newer instructions](machine/microcode.md#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions) |  |
 | 74 | [The `effect` block](machine/microcode.md#74-the-effect-block) | [74.1](machine/microcode.md#741-a-part-at-a-higher-rate-oversample) [74.2](machine/microcode.md#742-a-function-owns-its-state) [74.3](machine/microcode.md#743-the-path-drawn) |

@@ -4,7 +4,10 @@
 use "racks"
 use "classics"
 
-# instrument KIND in rack R, its knobs at SET, RIDES the knobs on the twelve, OUTS its two sides, HOLD ms its longest tail
+# Add a voice to rack `r` and return `{r, m}` with the rack and its new module.
+# `set` maps parameter names to initial values. `rides` assigns controls to the twelve
+# lane and controller slots. Pass one or two output names in `outs` and the maximum
+# release time in milliseconds in `hold`. The voice wrappers supply those defaults.
 def complex_voice(r, kind, title, set, rides, outs, hold)
   let m = module(r, title)
   design.model unit=kind module=m.name id=m.p x=m.x y=m.y face=m.face row=m.row

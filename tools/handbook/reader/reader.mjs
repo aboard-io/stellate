@@ -40,10 +40,17 @@ for (const [group, pages] of groups) {
   list.open = group === 'Guides' || group === 'Kits';
   const title = element('summary', groupLabel(group));
   list.append(title);
-  for (const { id, title } of pages) {
-    const item = link(title, '#/' + id);
-    item.dataset.page = id;
-    list.append(item);
+  for (const [part, chapters] of Map.groupBy(pages, page => page.part)) {
+    const section = part ? element('details') : list;
+    if (part) {
+      section.append(element('summary', part));
+      list.append(section);
+    }
+    for (const { id, title } of chapters) {
+      const item = link(title, '#/' + id);
+      item.dataset.page = id;
+      section.append(item);
+    }
   }
   nav.append(list);
 }
@@ -109,7 +116,7 @@ window.addEventListener('scroll', updateToc, { passive: true });
 function show(page, html) {
   const { title, group, id, next } = page;
   document.title = title + ' · Stellate SDK';
-  $('#crumb').textContent = groupLabel(group) + '   /   ' + title;
+  $('#crumb').textContent = [groupLabel(group), page.part, title].filter(Boolean).join('   /   ');
   $('aside #source').href = page.view;
   const file = 'pages/' + id + '.md';
   $('aside #markdown').href = file;
@@ -119,7 +126,7 @@ function show(page, html) {
   $('footer #next').href = next ? '#/' + next.id : '#/start';
   nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
   const selected = nav.querySelector('[data-page="' + id + '"]');
-  selected.parentNode.open = true;
+  for (let parent = selected.parentNode; parent !== nav; parent = parent.parentNode) parent.open = true;
   selected.setAttribute('aria-current', 'page');
   const rect = selected.getBoundingClientRect();
   if (rect.top < 70 || rect.bottom > innerHeight) nav.scrollTop = selected.offsetTop - nav.clientHeight / 3;

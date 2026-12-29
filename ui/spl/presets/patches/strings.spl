@@ -3,17 +3,15 @@
 # Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
 # docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
+use "model-bank"
 let presets = []
 
 # ---- violin
 
-push(presets, patch({
+push(presets, entry({
   name: "Violin, model", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
   about: "A bow that sticks and slips on four strings and a body in front; a line slurs.",
-  patch: {
-    filter: 0, slop: 0, player: 100, handling: 70,
-    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 40, posY: 66, posZ: 94, damp: 18, snap: 0, breath: 40, dens: 62, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("violin"),
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
 
@@ -47,13 +45,10 @@ push(presets, patch({
 
 # ---- cello
 
-push(presets, patch({
+push(presets, entry({
   name: "Cello, model", cat: "Strings", group: "Cello", tags: ["arco"],
   about: "A bowed cello: the violin's bow on longer strings and a bigger body.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 11, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("cello"),
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
 

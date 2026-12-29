@@ -1,12 +1,19 @@
 # Singing, cubes, samples and cards
 
-The singing voice and its words, the wave cubes, the instruments you bring as files, the cards that hold recorded sounds, the studios of tools, and the key zones that send one keyboard to several tracks.
+Start with the source of the sound. A singing operator generates speech from the words on a note. A wave cube blends single cycles of sound. A sample instrument selects recordings across a keyboard.
+
+- [Put words on notes](#21-the-singing-voice) and time their consonants.
+- [Load a SoundFont, SFZ or folder of recordings](#42-bring-your-own-instrument).
+- [Build a wave cube](#46-resample-to-cube) from a track or a single pitched take.
+- [Split or layer the keyboard](#59-key-zones) across tracks.
+
+The remaining sections cover [ROM cards](#41-rom-cards-instruments-as-wave-cubes), [studios](#56-the-studios), [General MIDI](#58-the-gm-card) and [the Archive card](#76-the-archive-card).
 
 ## 2. The formant choir
 
-An operator of type `VOICE` sings. It has up to four singers, a voice type, a style, one of six engines, and words that sit on the notes. [Section 21](#21-the-singing-voice) has all of it. `src/stellate88/Speech.cpp` holds the choir and `src/stellate88/Synth.cpp` starts it.
+Set an operator to `VOICE`, choose a voice type, style and one of six engines, then assign words to notes. Each operator can sing with up to four voices. See [section 21](#21-the-singing-voice) for settings. [Speech.cpp](../../src/stellate88/Speech.cpp) implements the choir and [Synth.cpp](../../src/stellate88/Synth.cpp) starts it.
 
-A syllable's vowel lands on the beat, so its leading consonants start early, by their own length. The most is 150 ms, 200 ms on a stressed syllable, and never more than a step. A note can set its own lead instead. This is in `src/stellate88/Sequencer.cpp`.
+Listen for the vowel on the beat. [The sequencer](../../src/stellate88/Sequencer.cpp) starts leading consonants early by their duration, up to 150 ms for an ordinary syllable or 200 ms for a stressed one, with a maximum of one step. A note can override that lead.
 
 On a legato note the singer carries on: the breath, the filters and the vibrato go on through the join and the pitch slides.
 
@@ -140,8 +147,13 @@ With `glottis` at WAVE the source is a frame of the wavetable in `table`, chosen
 | 3 | CUBE | the vowels read from the SUNG VOWEL CUBE, [section 47](#47-the-singer-as-a-cube) |
 | 4 | VOX-ML | a learned voice for speech, from the card `ui/cards/vox-ml.bin` |
 | 5 | SUNG | up to 96 harmonics read off envelopes measured from singers, with the breath in bands. `src/stellate88/Sung.h` |
+| 6 | The Singer | Plans the vocal line across a phrase. See [the voice guide](../SINGER.md). |
 
-A `VOICE` operator made in the app sings by SUNG. A song whose operator has no `engine` field sings by CUBE. FLAT and SPOKEN are speech, which CUBE has no frames for, so those styles use SUNG in its place, or RESON for ROBOT. CUBE without its card sings by RESON.
+```include
+source:voice-engine
+```
+
+FLAT and SPOKEN are speech, which CUBE has no frames for, so those styles use SUNG in its place, or RESON for ROBOT. CUBE without its card sings by RESON.
 
 TUBE's shape is 44 areas set by two numbers, the main two ways that a mouth moves between vowels (`src/stellate88/Tract.h`). The vowels' values are in `src/stellate88/TractData.h`, which `tools/tract_fit.cpp` writes. The other engines find the same two numbers from the resonances, so every engine has a throat to draw. TUBE takes throats from 8 to 19.3 cm and holds a length outside that to the nearest end.
 
@@ -175,7 +187,7 @@ Each phoneme carries its stress, a start in ms from the beat (negative for the c
 
 ### 21.6 Songs without the later fields
 
-A field that is missing takes the default in 21.1, except `engine`, which is CUBE when missing. A song that has a `lyric` on its track gets its words put on its notes as it loads: see Words.
+A field that is missing takes the default in 21.1. A song that has a `lyric` on its track gets its words put on its notes as it loads: see Words.
 
 ### 21.7 The choir tuned; the characters
 
@@ -219,8 +231,6 @@ Choosing a voice writes its values into the operator as `voice`, and they can th
 ### 21.8 THE THROAT: the tract drawn as it sings
 
 The engine's status has `speechNow` with 44 areas in square cm from the folds to the lips, the opening of the nose, and how much of the sound is voiced. They are the areas of the last singer to sing, whichever engine sings. `Choir::areaNow` works them out.
-
-The older interface drew them as a side view of a head. The Studio does not.
 
 ### 21.9 STYLE, the voice's headroom, the words' noise and air
 
@@ -294,7 +304,7 @@ The engine answers `words(t, p)`, `lyricSplit(text, lang)` and `pron(word, lang)
 
 ## 41. ROM cards: instruments as wave cubes
 
-A wave cube is a wavetable with three axes. Each point of its lattice is one frame, a single cycle of sound. A `TABLE` operator reads it at a place X, Y, Z, and mixes the eight frames around that place. [CUBE.md](../CUBE.md) has the operator, its paths and its rules, and [the cubes page](../../ui/docs/cubes.md) is a tour to play.
+A wave cube is a wavetable with three axes. Each point holds one frame, a single cycle of sound. Set X, Y and Z on a `TABLE` operator to blend the eight surrounding frames. See [cube controls and paths](../CUBE.md) or try the [interactive tour](../../ui/docs/cubes.md).
 
 A ROM card is a named group of cubes and samples. Six are always in the machine: PIANO, GUITARS, WINDS, BRASS, STRINGS and VOICES. Each cube on them comes from one recorded instrument. X is REGISTER, low to high. Y is VELOCITY. Z is TIME for a sound that dies away, and BREATH for one that is held. All are 8 x 4 x 8 except the SUNG VOWEL CUBE ([section 47](#47-the-singer-as-a-cube)).
 
@@ -368,7 +378,7 @@ The commands are `op.morphMode k value` (0 OFF, 1 ENV, 2 AUTO), `op.morphAxis k 
 
 ## 42. Bring your own instrument
 
-`ui/os/core/instrument.js` makes one instrument across the keys from files. It takes a SoundFont (`.sf2`), an SFZ with its samples, or two or more WAV, AIFF or FLAC files with notes in their names.
+[The instrument importer](../../ui/os/core/instrument.js) maps one collection of recordings across the keyboard. Supply a SoundFont (`.sf2`), an SFZ and its samples, or two or more WAV, AIFF or FLAC files with pitches in their filenames.
 
 **Files by name.** The root is the last note in the name, where C4 is 60: `C#4`, `Cs4`, `Db4` and `F#-1` all work. Without one it is a number by itself from 12 to 120. A dynamic is `v`, `vel`, `velocity`, `layer` or `l` with a number, or a word from `ppp` to `fff`. `rr2` is a turn in a round robin. Each root's keys run halfway to its neighbours, the lowest down to 0 and the highest up to 127. The dynamics found become layers from 1. The instrument's name is the words that the files share, else the folder's, cut to 14 letters. A loop in a WAV's `smpl` chunk is kept.
 
@@ -396,11 +406,17 @@ Tests: `tests/s88cards.cpp`, and `tests/commands/tests.js`.
 
 ## 46. RESAMPLE TO CUBE
 
-This turns a sound into a cube of 8 x 4 x 8 frames of 1024 points, 512 KB, and puts it on a track wired to play. The source is a track or a take of audio. The code is `src/stellate88/Studio.cpp`, `src/stellate88/Audio.cpp` and `ui/os/app/cube.js`.
+Resampling puts a playable cube on a new track. If all tracks are in use, the Studio uses the source track. Each 512 KB cube contains 8 × 4 × 8 frames of 1,024 points. Choose a track to capture several pitches and velocities, or a recorded take to capture one note.
+
+[Studio.cpp](../../src/stellate88/Studio.cpp) and [Audio.cpp](../../src/stellate88/Audio.cpp) perform the analysis. [The cube commands](../../ui/os/app/cube.js) expose it to the Studio.
 
 ### 46.1 From a track
 
-The track has to be POLY or MONO. An engine of its own plays the sound at 48 kHz, dry, with no sends, no master and a clean converter. Each of 8 keys is held for three seconds at each of 4 velocities:
+Start a job with `audioCube`. The engine samples the combinations below.
+
+```include
+cpp-stellate88-studio#s88studiostartcube
+```
 
 | Axis | Where |
 |---|---|
@@ -410,11 +426,15 @@ The track has to be POLY or MONO. An engine of its own plays the sound at 48 kHz
 
 A frame is made from four periods under a window. The pitch is measured, and the key's own is used if the measure is more than half an octave off. The harmonics under 20 kHz are put back into one cycle with their phases set by a fixed curve, so that frames next to each other mix without cancelling.
 
-The work is done in small slices while the machine plays. `audioCube` starts it and `audioCubeStatus` returns `state`, `done` out of 32, and the `id` of the cube, or -1 when there was no room. One runs at a time, and `audioCubeCancel` stops it.
+Poll `audioCubeStatus` for `state`, `done` (notes completed out of 32) and `id` (the cube’s media ID, or −1 if it did not fit). One job runs at a time. Call `audioCubeCancel` to stop it.
 
 ### 46.2 From an AUDIO take
 
-`audioCubeTake(id, from, to, name)` makes a cube from part of a take. It has to be at least a twentieth of a second long and to have a pitch. The take is one note, so the frames are the same along X. Y dulls the harmonics for the lower velocities. Z is the eight moments, moved closer together when the part is short.
+Use `audioCubeTake(id, from, to, name)` for a recorded note. The frame range follows [the native method](../../src/stellate88/Studio.h).
+
+```include
+cpp-stellate88-studio#s88studiocubefromtake
+```
 
 ### 46.3 In the song
 
@@ -552,7 +572,7 @@ Tests: `tests/s88gm.cpp`, `tests/commands/gm.js` and `tests/gm_card.test.mjs`, w
 
 ## 59. Key zones
 
-A zone sends a range of keys to a track. With several, one keyboard plays several sounds, split or layered.
+A key zone sends a range of MIDI notes to one track. Use adjacent zones to split a keyboard, or overlapping zones to layer sounds.
 
 ```spl
 song.init

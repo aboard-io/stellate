@@ -2,7 +2,7 @@
 
 The language that songs, sounds, racks, effects, lessons and tests are written in, and that calls every command of the program. The
 manual teaches it ([ui/docs/spl.md](../ui/docs/spl.md)). This page has the rules that keep it one language, and where each is held.
-What it was before is in [SPL-REVIEW.md](SPL-REVIEW.md).
+Run `node tools/spl-survey.mjs` to count the constructs in the current scripts.
 
 ## One spelling
 

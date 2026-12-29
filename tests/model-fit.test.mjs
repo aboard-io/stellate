@@ -19,6 +19,40 @@ const N = require('../ui/fit-notes.js'), J = require('../ui/fit-job.js'), Search
 const R = J.RATE;
 const ok = words => console.log('ok ' + words);
 
+// Every family preset can be probed. Only offer the recording worker voices
+// it knows how to synthesize. The picker uses this same catalogue.
+{
+  const voices = JSON.parse(readFileSync(new URL('../tools/model-lab-voices.json', import.meta.url)));
+  const family = JSON.parse(readFileSync(ui + 'presets/patches.json')).filter(p => p.patch.instrument);
+  assert.deepEqual(family.map(p => p.patch.instrument.id).sort(), Object.keys(voices).sort());
+  const unsupported = [];
+  for (const {name, patch} of family) {
+    const before = structuredClone(patch);
+    const {id} = patch.instrument;
+    const probe = J.resonator(patch), [op] = probe.ops;
+    const {type, wave, bindings, limits} = voices[id];
+    assert.equal(probe.instrument, undefined);
+    assert.equal(probe.ops.length, 1);
+    assert.deepEqual([op.type, op.wave], [type, wave], name);
+    // Move all eight controls off their defaults, including values of zero.
+    const edited = structuredClone(patch);
+    for (const [key, [min, max]] of Object.entries(limits))
+      edited.instrument.controls[key] = patch.instrument.controls[key] === min ? max : min;
+    const raw = J.resonator(edited);
+    for (const [key, field] of Object.entries(bindings)) {
+      const actual = field.startsWith('patch.') ? raw[field.slice(6)] : raw.ops[0][field];
+      assert.equal(actual, edited.instrument.controls[key], id + '.' + key);
+    }
+    const entry = catalog.find(m => m.full === name);
+    if (J.fits(op)) assert.deepEqual(entry?.patch, { ...probe, player: 0 }, name);
+    else { unsupported.push(id); assert.equal(entry, undefined, name); }
+    op.pos = -1;
+    assert.deepEqual(patch, before, name);
+  }
+  assert.deepEqual(unsupported.sort(), ['cornett', 'melodic-tom']);
+  ok('all family voices expose a raw resonator and supported models reach the recording room');
+}
+
 // 1. the notes
 const KEYS = [45, 50, 55, 59, 64], nylon = named('Nylon guitar'), truth = { pos: 104, posY: 34, damp: 66, snap: 30 };
 const { x, at } = await record(nylon, KEYS, truth);

@@ -43,6 +43,19 @@ function createControl(create, kind, label, prop) {
 }
 
 /**
+ * @handbook controls-command-binding
+ * `bindControl` reads the selected argument from a command's input schema.
+ * An enum creates a menu, a boolean creates a toggle, a bounded number creates
+ * a range input and a string creates a text field. Without a matching argument,
+ * the control runs the command as an action.
+ *
+ * Supply `get` to read the current value after a change or undo. A refusal appears
+ * in `binding.meta.reason` and in the control's title. For commands with extra
+ * constraints, provide `checkCan` to test a valid alternative. Call `destroy()`
+ * when the view closes to release its event listener and graph subscription.
+ * @endhandbook
+ */
+/**
  * Bind a DOM element (real browser element or lightweight mock implementing setAttribute/addEventListener)
  * to a CommandKit command. Automatically keeps value, aria-disabled, refusal tooltip, and undo in sync.
  */

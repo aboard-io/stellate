@@ -1,6 +1,6 @@
 # @title Tape
 # @insert TAPE
-# @icon fx:TAPE
+# @icon studioTape
 # @about Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast.
 effect TAPE
   about "Record through a soft clipper, then move the playback head to bend the pitch."

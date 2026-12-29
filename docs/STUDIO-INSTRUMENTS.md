@@ -1,8 +1,6 @@
 # Studios as instruments
 
-A track's instrument can be a rack or a whole studio. Choose it with **Change the sound** on the track. **Open it** shows its
-own face in a room, and the song plays on. What you change there is an edit of the song: saved with it, undone with it.
-Two tracks can hold the same studio, set differently.
+Use **Change the sound** on a track to choose a rack or studio. Select **Open it** to edit the instrument while the song plays. Each track keeps its own settings, even if two tracks use the same studio. Saving the song or undoing an edit includes those settings.
 
 | | where |
 |---|---|
@@ -16,17 +14,15 @@ Two tracks can hold the same studio, set differently.
 
 ## Two kinds
 
-**A rack is the track's voice.** Its patch is a design in `song.micro`, and the engine runs it LIVE, a copy a voice. Every
-track that already played a rack is one of these.
+**Rack.** The track plays a patch stored as a design in `song.micro`. The engine runs a LIVE instance for each voice.
 
-**A studio has several parts.** The song keeps it whole on one track:
+**Studio.** A studio can have several parts. The song stores the entire instrument on one track.
 
     track.host = { id, v, name, notes: KEYS | OWN, cc, state }
 
-`S88Hosts.expand(song)` makes the song the engine is given: the studio's tracks stand in for the one, its programs and
-wave sets join the song's lists, its bus becomes a bus. `strip` takes them out of what the engine gives back (a recorded
-note). A song with no studio in it goes to the engine as the same object, byte for byte. Export, the film and the DJ page
-use the same expanded song, so they sound the same.
+`S88Hosts.expand(song)` replaces a studio track with its component tracks for playback. It adds programs, wave sets and buses to the corresponding song lists. When an event such as a recorded note comes back from the engine, `strip` removes the expansion. If the song has no studio, the original object passes through unchanged.
+
+Export, film playback and the DJ page all use the expanded song. Check this step first if you hear different instruments on two playback paths.
 
 `notes: KEYS` plays the studio from this track's notes. `OWN` plays the patterns made in the studio, one to each of this
 track's patterns (the Drone Lab: held).
@@ -50,10 +46,9 @@ A small face is not drawn yet: on the timeline an instrument is its name and OPE
 
 ## Moving its knobs
 
-Twelve of a rack's knobs can move while it sounds: RACK 1 to 12, which a pattern's lanes, the four LFOs, the mod matrix, a
-timeline lane and a controller all reach. In KNOBS, MOVE gives a knob one of the twelve; LANE and MIDI do it for you. Until
-then a knob is a number compiled into the program: turning it on the page is still heard at once, but it cannot be
-modulated. A studio's twelve are its own list, and each of its knobs also takes a timeline lane and a controller.
+Assign up to twelve live controls per rack. In **Knobs**, choose **Move** to assign a knob to RACK 1–12. **Lane** and **MIDI** assign a destination automatically. A pattern lane, one of four LFOs, the modulation matrix, a timeline lane or a controller can drive these destinations.
+
+Unassigned knobs are constants in the compiled program. Turning them still changes the sound immediately. Assign a destination to modulate them. A studio supplies its own twelve controls, each available to a timeline lane or controller.
 
 A macro is several knobs on one of the twelve.
 

@@ -137,11 +137,8 @@ void Doomed::laugh(const float* p, float* L, float* R, int n, const FxCtx& c, fl
     }
 }
 
-// ============================================================================ VHS
-// The track through a video cassette's linear audio track: read 7 ms late from the ring, the delay wandering with
-// TRACKING (a 0.35 Hz sway, a slow random walk, a 6.5 Hz flutter: up to about 5 ms); the head switching 29.97 times a
-// second, a tick each (TICKS); DROPOUTS (up to one every two seconds, 30..150 ms each: the sound down 24 dB, noise in
-// its place); TONE the bandwidth (5..14 kHz), and a little hiss.
+// VERBLAB model 7 follows the first 150 ms of each note and raises the room
+// return over 0.2 to 3 seconds. The gain follows the power in both channels.
 void Doomed::swell(const float* p, const float* xl, const float* xr, float* yl, float* yr, int n) {
     const double secs = 0.2 + 2.8 * u01(p[1]);
     const float rise = s88m::pow(10.f, 12 * u01(p[2]) / 20);

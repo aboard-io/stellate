@@ -1,6 +1,8 @@
 # More instruments: plucked, bowed and blown
 
-Twenty-seven instruments that genres and lessons ask for by name, and that had only stand-ins. The struck, scraped and shaken ones are in [HANDS.md](HANDS.md). No recording is in any of them, and **there was no recording of any of them to compare with**: each starts from a relative that was fitted to recordings, and is changed by what is known of its strings, its box, its pipe or its lips. Numbers that are guesses are named here as guesses.
+These 27 instruments use a related model as their starting point. The original study had no recordings of these specific instruments. Its tables separate inherited parameters from changes based on string length, materials, body shape, bore or lip motion.
+
+Use the **Relative** column to trace a starting fit back to [plucked strings](GUITAR.md), [bowed strings](BOWED-STRINGS.md) or [winds](WIND.md). Treat the estimates as hypotheses when you compare these models with new recordings. For struck, scraped and shaken instruments see [Hands](HANDS.md).
 
 ## Plucked: fifteen models of GUITAR
 
@@ -90,5 +92,9 @@ The gaida and other bagpipes (the BAGPIPE model stands nearest), the sanxian, th
 
 ## To hear them
 
-    python3 tools/listen/phrases.py pipa erhu ney     a phrase, a soft note and a loud one, in build/more
-    build/engine/s88wild GUITAR play PIPA out.wav note=57
+With the native player built, compare a phrase, a soft note and a loud note in `build/more`. The second command renders a single pipa note at MIDI key 57.
+
+```sh
+python3 tools/listen/phrases.py pipa erhu ney
+build/engine/s88wild GUITAR play PIPA out.wav note=57
+```

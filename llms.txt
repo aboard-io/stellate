@@ -4,6 +4,7 @@
 
 ## Start with the SDK
 
+- [Inside Stellate](docs/handbook/contents.md) — choose a task and follow it through the system.
 - [Agent guide](docs/handbook/agents.md) — find one section and a focused check.
 - [Architecture](docs/KITS.md) — kit boundaries, entry points and app layout.
 - [Coding standard](docs/handbook/standard.md) — what to check before changing an API.
@@ -29,7 +30,7 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 ## SPL Scripting & Machine Spec
 
 - [SPL Authoring Guide](docs/llm/SPL-LLM-GUIDE.md)
-- [Machine-readable SPL Spec](docs/llm/spl-spec.json)
+- [Machine-readable SPL Spec](kits/spl-kit/spec.json)
 - Verify & audition any `.spl`: `node tools/spl_verify.mjs path/to/file.spl --json`
 
 ## Composable C++17 CMake Targets (JUCE-free)
@@ -43,7 +44,7 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 ## Catalogs & Audits
 
 - [MODULES.md](MODULES.md): Full JS, OS-package, and C++ module map with usage examples.
-- [docs/THIRD-PARTY-AUDIT.md](docs/THIRD-PARTY-AUDIT.md): Which libraries could replace our own code, and which did.
+- [docs/handbook/credits.md](docs/handbook/credits.md): Open source dependencies and licenses.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): System architecture and build guide.
 
 ## SDK inspection

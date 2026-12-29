@@ -38,6 +38,18 @@ function musicShell(name, view, phoneWidth, sidebar = false) {
   });
 }
 
+/**
+ * @handbook atlas-music-layouts
+ * For an SDK app, choose a preset from `MUSIC_SHELLS`. All three place a toolbar above
+ * the main region. The `daw` preset adds a 240-pixel list beside the map and switches to
+ * the phone shell below 820 scaled pixels. The `instrument` preset uses the map alone
+ * and switches below 640. The `pocket` preset starts with a list and has no breakpoint.
+ *
+ * Zoom Atlas validates and freezes each layout. To customize one, pass a copy with
+ * your changes to `defineShell`. Track sizes accept numbers in scaled pixels, `'auto'`
+ * for standard sizing or `'*'` for the remaining space.
+ * @endhandbook
+ */
 /** Ready-to-use layouts. Width thresholds use Atlas scaled pixels. */
 export const MUSIC_SHELLS = Object.freeze({
   daw: musicShell('daw', 'map', 820, true),

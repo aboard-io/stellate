@@ -1,4 +1,4 @@
-// STELLATE 88 song kernel: LIMITS (docs/ENGINE-MODERN.md), what a song may use of the engine: song.limits, each a number
+// STELLATE 88 song kernel: LIMITS, what a song may use of the engine: song.limits, each a number
 // or free (left out). The engine reads the same object (src/stellate88/SongLimits.h, which says what each one does) and
 // answers M.call('limits') with what is used of each. Pure: ops for the caller to dispatch (the
 // commands: os/app/limits.js). Defines window.S88Limits.

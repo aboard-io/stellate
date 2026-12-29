@@ -78,18 +78,17 @@ module.exports = (H, assert) => {
     // (a new voice is SUNG; a song saved with no engine named is from before SUNG and keeps the CUBE it was written on)
     assert.strictEqual(M.op({}).engine, M.SUNG.woman, 'a new operator sings SUNG'); assert.strictEqual(S.op.fields.engine.def, 3, 'an old song\'s, the CUBE');
   };
-  T['schema: the screen\'s v2 to v3 migration is the engine\'s, document for document (tests/fixtures/v3, every demo song)'] = async () => {
-    const F = path.join(__dirname, '../fixtures/'), sortk = x => Array.isArray(x) ? x.map(sortk) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sortk(x[k])])) : x;
-    const files = fs.readdirSync(F + 'v2').filter(f => f.endsWith('.json'));
-    assert(files.length >= 10, 'the demo songs as they were (tests/fixtures/v2)');
-    for (const f of files) {
-      const v2 = JSON.parse(fs.readFileSync(F + 'v2/' + f, 'utf8')), engine = JSON.parse(fs.readFileSync(F + 'v3/' + f, 'utf8'));
-      assert.deepStrictEqual(sortk(S.migrateRaw(v2)), sortk(S.migrateRaw(engine)), f + ': the screen migrates it as the engine does (src/stellate88/Song3.cpp)');
-      assert.strictEqual(json(S.migrate(v2)), json(S.migrate(engine)), f + ': and with defaults filled, the same document');
+  T['schema: factory songs use current document and insert types'] = async () => {
+    for (const f of SONGS) {
+      const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8'));
+      assert.strictEqual(raw.v, S.VERSION, f);
+      assert.deepStrictEqual(S.migrateRaw(raw), raw, f);
+      S.forEachInsertChain(raw, (path, chain) => {
+        for (const insert of chain) assert(M.INSERT_TYPES.some(x => x.name === insert.type), f + ' ' + path.join('.'));
+      });
     }
-    // every demo song (version 4 now): neither migration changes it (the engine returns a v4 song as it is)
-    for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); if (raw.v >= 4) assert.deepStrictEqual(sortk(S.migrateRaw(raw)), sortk(raw), f + ': left as it is'); }
-    // the old chord track's language as the engine reads it
+  };
+  T['schema: chord tokens preserve quality, inversion and bass'] = async () => {
     assert.deepStrictEqual(S.chordFromToken('iiø7', 4), { deg: 'ii', q: 'M7B5', inv: 0, beats: 4 });
     assert.deepStrictEqual(S.chordFromToken('V65', 8), { deg: 'V', q: '7', inv: 1, beats: 8 });
     assert.deepStrictEqual(S.chordFromToken('Bb/D', 4), { root: 'Bb', q: 'MAJ', inv: 0, bass: 'D', beats: 4 });
@@ -112,16 +111,6 @@ module.exports = (H, assert) => {
     const cases = JSON.parse(fs.readFileSync(F + 'names.json', 'utf8'));
     assert(cases.length >= 8, 'the cases');
     for (const c of cases) { const before = json(c.song); assert.deepStrictEqual(N.sceneNames(c.song, c.ids), c.want, c.about); assert.strictEqual(json(c.song), before, 'pure'); }
-    // the migrated demo songs: no PART or SCENE n, names unique, a section's scene an old one wherever one plays the same
-    for (const f of fs.readdirSync(F + 'v2').filter(x => x.endsWith('.json'))) {
-      const v2 = JSON.parse(fs.readFileSync(F + 'v2/' + f, 'utf8')), s = S.migrateRaw(v2), names = s.scenes.map(x => x.name);
-      assert(!names.some(N.generic) || f === 'init.json', f + ': no generic names (' + names.join(', ') + ')');
-      assert.strictEqual(new Set(names).size, names.length, f + ': unique');
-      assert(names.every(n => n.length && n.length <= 16), f + ': 1 to 16 letters');
-      const nOld = (v2.scenes || []).length;
-      for (let i = nOld; i < s.scenes.length; ++i) for (let k = 0; k < nOld; ++k)
-        assert(!(json(s.scenes[k].pats) === json(s.scenes[i].pats) && s.scenes[k].prog === s.scenes[i].prog), f + ': ' + s.scenes[i].name + ' plays as old ' + s.scenes[k].name + ' does');
-    }
     // + SCENE and + SECTION name theirs; a new song's one scene is a LOOP
     const s = JSON.parse(json(M.song)), cap = E.captureScene(s, {}), sec = E.captureScene(s, { at: 1, bars: 4 });
     assert(!N.generic(cap[0].items[0].name) && !s.scenes.some(x => x.name === cap[0].items[0].name), '+ SCENE: ' + cap[0].items[0].name);

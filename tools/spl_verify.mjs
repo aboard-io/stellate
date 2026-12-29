@@ -5,7 +5,7 @@
 //   2. Real SPL Engine Compiler / Runtime (DSP-88 bytecode for effects, JSON graph for BUILT instruments,
 //      room spec evaluation for studios, core S88Spl.parse for all scripts)
 //   3. Real 48 kHz Audio Safety & Acoustic Probe (zero NaN/Inf, peak ceiling, non-silent response)
-//      plus optional --audition out.wav export.
+//      plus optional --audition out.wav export for DSP-88 programs. Native effects only expose controls here.
 //
 // Usage:
 //   node tools/spl_verify.mjs <file.spl> [--json] [--audition out.wav]
@@ -190,8 +190,17 @@ export async function verifySplSource(src, opts = {}) {
         knobs: (prog.params || prog.knobs || []).length,
         delayLines: (prog.lines || []).length,
       };
-      audio = probeEffectAudio(rt, prog, opts.audition || null);
-      if (!audio.ok) compile.ok = false;
+      if (built.face?.native) {
+        // The JS program is a pass-through stub. Only the native engine can
+        // render the effect. Never label a dry probe as an audition.
+        compile.details.native = built.face.native;
+        if (opts.audition) {
+          throw new Error(`Audition ${built.face.native} in the native engine. The SPL verifier can only check its controls.`);
+        }
+      } else {
+        audio = probeEffectAudio(rt, prog, opts.audition || null);
+        if (!audio.ok) compile.ok = false;
+      }
     } catch (e) {
       compile.ok = false;
       compile.error = e.line ? `line ${e.line}: ${e.message}` : String(e.message || e);

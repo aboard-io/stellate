@@ -15,6 +15,7 @@
 //   add --json for the numbers alone, --harmonics to print the harmonics' levels over time
 //
 // The analysis (readWav, analyse, pool, ...) is exported for tests/wind_measure.test.mjs.
+import { resonator } from './instruments/resonator.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -493,7 +494,7 @@ export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, brea
   const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
   const found = given ? { patch: given } : named(patches, preset); // (patch: a sound of one's own)
   if (!found) throw new Error('no preset named ' + preset);
-  const patch = JSON.parse(JSON.stringify(found.patch));
+  const patch = ops.length ? resonator(found.patch) : structuredClone(found.patch);
   for (const o of ops) { const [k, v] = o.split('='); patch.ops[0][k] = Number.isFinite(+v) ? +v : v; } // (operator A's fields: --op pos=10)
   const srcs = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE'];
   for (const r of routes) {

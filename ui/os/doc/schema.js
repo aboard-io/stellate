@@ -63,7 +63,7 @@ function build(M) {
       round: num(0, 1, 0), bounce: num(0, 12, 0), swoop: num(0, 12, 0), apart: num(0, 100, 0), cackle: num(0, 1, 0), speed: num(0.25, 4, 1), tail: num(0, 4000, 0),
       fewest: int(1, 4, 1), buzz: bit(0), unvoiced: bit(0),
       press: num(0, 1, 0), growl: num(0, 100, 0), whistle: num(0, 100, 0), flip: num(0, 7, 0), cubeReg: num(-24, 24, 0), snap: bit(0), scat: bit(0) })),
-    engine: int(0, 6, 3), seng: arr(int(-1, 5, -1), 0, 4), // (engine missing: CUBE, as a song saved before SUNG was the default sings)
+    engine: int(0, 6, M.SING_DEFAULTS.engine), seng: arr(int(-1, 5, -1), 0, 4),
     glottis: int(0, 1, 0), len: num(0, 19, 0), rd: num(0.3, 2.7, 0.8), effort: num(0, 100, 50), singRing: num(0, 100, 15),
     open: num(-100, 100, 0), tongue: num(-100, 100, 0), nasal: num(0, 100, 0), growl: num(0, 100, 0), fry: num(0, 100, 0), vibRate: num(3, 9, 5.5), vibDelay: num(0, 2000, 250), style: num(0, 9, 0),
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
@@ -142,6 +142,29 @@ function build(M) {
     rows: arr(str(480, ''), 0, 8), // Beatlab lanes and slice order
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
+
+  // @handbook insert-chains
+  // A track, each drum pad, each bus and the master mix can own an insert chain.
+  // Check pads in alternate sounds too. A loop can run a separate chain on every
+  // pass. Use the same paths when validating a song and when moving a sidechain
+  // input after an edit.
+  // @endhandbook
+  S.forEachInsertChain = (song, visit) => {
+    song.tracks.forEach((track, t) => {
+      visit(['tracks', t, 'inserts'], track.inserts || []);
+      [track, ...(track.sounds || [])].forEach((sound, i) => {
+        const path = i ? ['tracks', t, 'sounds', i - 1] : ['tracks', t];
+        sound.kit?.forEach((pad, p) => {
+          if (pad?.strip?.inserts) visit([...path, 'kit', p, 'strip', 'inserts'], pad.strip.inserts);
+        });
+      });
+    });
+    song.buses?.forEach((bus, b) => visit(['buses', b, 'inserts'], bus.inserts || []));
+    if (song.mix?.inserts) visit(['mix', 'inserts'], song.mix.inserts);
+    song.loss?.forEach((loop, i) => {
+      if (loop?.inserts) visit(['loss', i, 'inserts'], loop.inserts);
+    });
+  };
   // the strip EQ (14.1): 0..127 each; gains 64 flat (0 -15 dB, 127 +15 dB); the frequencies and Q on log scales through
   // their defaults (lowF 20..500 Hz, 64 = 100 Hz; midF 200 Hz..8 kHz, 55 = 1 kHz; midQ 0.3..6, 51 = 1; highF 1.5..16 kHz,
   // 90 = 8 kHz: M.eqLowHz, M.eqMidHz, M.eqQ, M.eqHighHz). Missing: flat (bypassed). A track's, a bus's, a pad's, the master's
@@ -158,7 +181,12 @@ function build(M) {
   S.path = obj({ places: arr(place, 0, 16), loop: int(-1, 15, -1), rel: int(-1, 15, -1), lib: str(16, ''), scale: num(0.001, 1000, 1), free: bit(0) });
   // the song's PATHS library (M.libPath): named, coloured, with its own clock
   S.libPath = obj({ name: str(16, 'PATH'), col: int(0, 7, 0), places: arr(place, 1, 16), loop: int(-1, 15, 0), rel: int(-1, 15, -1), bars: num(0, 64, 0), ratio: num(0.125, 8, 1), free: bit(0) });
+  const instrument = obj({
+    family: oneOf(['model', 'drums']), id: oneOf(Object.keys(M.INSTRUMENTS)),
+    controls: obj({}, { each: int(-100, 200, 0) })
+  }, { req: ['family', 'id', 'controls'] });
   S.patch = obj({
+    instrument, tuningCents: int(-100, 100, 0),
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     filter2: int(0, M.FILTERS.length - 1, 0), cut2: num(0, 127, 127), res2: num(0, 127, 0), fenv2: num(-127, 127, 0), fshape2: num(0, 127, 64), push: num(-24, 24, 0), // (the second filter, after the drive; push: dB into the drive)
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), keep: int(0, 1, 0), priority: int(0, 2, 0), again: int(0, 1, 0), voices: int(0, 32, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
@@ -392,8 +420,8 @@ function build(M) {
     // (43.34) the camera, the room and the lights keyed on the timeline: none, the scene's own above throughout
     camKeys: arr(obj({ t: int(0, 256, 0), ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400),
       amb: int(0, 100, 20), az0: int(-360, 360, -40), el0: int(-90, 90, 40), level0: int(0, 100, 80), az1: int(-360, 360, 120), el1: int(-90, 90, 10), level1: int(0, 100, 0) }, { req: ['t'] }), 0, 32) }, { req: ['shapes'] });
-  // v: the channels' order (43.2): 2, channel 1 on top (a song without it, from before, had 4 on top: S.vidTop turns it round)
-  S.video = obj({ v: int(1, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), variation:clipVariation, ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
+  // Video channel 1 is the top layer.
+  S.video = obj({ v: int(2, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), variation:clipVariation, ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
     kara: nul(obj({ on: bit(0), t: int(-1, maxT - 1, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
   // meter.step: the grid's steps in one beat of a cycle, 0 when a bar is the grid's own sixteen. turned: a cycle
   // that ends on its heavy stroke, laid with that stroke on the bar's first beat (S88World.fit). theory: what the song took
@@ -583,6 +611,29 @@ function build(M) {
   };
   /** @param {any} t @param {number} i @param {string[]} errs */
   const trackHolds = (t, i, errs) => {
+    // A scalar edit has to satisfy the selected instrument, even if a different
+    // instrument uses the same name with a wider range.
+    const checkPatch = (/** @type {any} */ p, /** @type {string} */ path) => {
+      if (!p?.instrument) return;
+      const { id, family, controls } = p.instrument;
+      const def = Object.hasOwn(M.INSTRUMENTS, id) && M.INSTRUMENTS[id];
+      if (!def || family !== def.family || !controls) {
+        errs.push(path + ': unknown or incomplete instrument');
+        return;
+      }
+      if (['ops','algo','n9Mat','n9Input'].some(k => k in p)) errs.push(path + ': an instrument cannot also have an operator graph');
+      for (const key of Object.keys(controls)) if (!Object.hasOwn(def.limits, key)) errs.push(path + ': unknown control ' + key);
+      for (const key of Object.keys(def.limits)) {
+        const [lo, hi] = def.limits[key], value = controls[key];
+        if (!Number.isInteger(value) || value < lo || value > hi) errs.push(path + '.instrument.controls.' + key + ': expected ' + lo + ' to ' + hi);
+      }
+    };
+    const sound = (/** @type {any} */ s, /** @type {string} */ prefix) => {
+      checkPatch(s?.patch, prefix + '.patch');
+      if (Array.isArray(s?.kit)) s.kit.forEach((/** @type {any} */ p, /** @type {number} */ k) => checkPatch(p, prefix + '.kit.' + k));
+    };
+    sound(t, 'tracks.' + i);
+    if (Array.isArray(t.sounds)) t.sounds.forEach((/** @type {any} */ s, /** @type {number} */ k) => sound(s, 'tracks.' + i + '.sounds.' + k));
     if (t.cur != null && t.cur >= t.patterns.length) errs.push(`tracks.${i}.cur: ${t.cur} of ${t.patterns.length} patterns`);
     if (t.host?.id === 'tabletop' && t.host.state?.things?.length > 64) errs.push(`tracks.${i}.host.state.things: ${t.host.state.things.length} things, and a table holds 64`);
     if (t.mode === 3 && !Array.isArray(t.kit)) errs.push(`tracks.${i}.kit: a drum track without a kit`);
@@ -689,8 +740,7 @@ function build(M) {
   for (const d of M.DESTS || []) if (d.id !== 'OFF' && !S.LANE.DSTS.includes(d.id)) S.LANE.DSTS.push(d.id); // (and everything modulatable: section 15)
   const sceneId = (/** @type {any} */ s, /** @type {any} */ k) => { const used = new Set((s.scenes || []).map((/** @type {any} */ x) => x.id)); let n = k + 1; while (used.has('s' + n)) n++; return 's' + n; };
   S.newSceneId = (/** @type {any} */ s) => sceneId(s, (s.scenes || []).length);
-  // version 2 to 3 (section 11), as the engine does it (src/stellate88/Song3.cpp migrateSong; tests/fixtures/v3 holds
-  // what both make of every demo song, and tests/ui/kernel.js checks they agree): the clip grid becomes sections of
+  // The clip grid becomes sections of
   // scenes; mangles move into the patterns; the one lane becomes a list of lanes; the one-line chord track becomes
   // chord sequences. The grid is cut at every bar where a clip starts or ends; each run of bars between two cuts is a
   // section; runs that play the same patterns (and chords) share one scene. The old scenes are kept, first (a muted
@@ -952,7 +1002,7 @@ function build(M) {
     { to: 5, run: (/** @type {any} */ s) => Sends.toBuses(s) },
   ];
   S.VERSION = 5;
-  // the migrations alone (no defaults filled): for a version 2 song, the engine's migrateSong exactly (tests/fixtures/v3)
+  // Convert incoming clip arrangements before filling document defaults.
   S.migrateRaw = input => {
     let s = clone(typeof input === 'string' ? JSON.parse(input) : input);
     for (const m of S.MIGRATIONS) if (!(s.v >= m.to)) { s = m.run(s); s.v = m.to; }
@@ -1003,61 +1053,8 @@ function build(M) {
     (s.tracks || []).forEach((/** @type {any} */ t) => isObj(t) && (t.patterns || []).forEach((/** @type {any} */ q) => { if (!isObj(q)) return; fix(q.notes); (q.subs || []).forEach((/** @type {any} */ u) => (u.vars || []).forEach((/** @type {any} */ v) => fix(v.notes))); }));
     return s;
   };
-  // values renamed in the fiction, read from an older song under their new names (tools/real_names.js keeps the old
-  // ones from coming back): a SOLID's shading, an
-  // operator's kind and an effect's or insert's program (`type`, wherever it is), a SAMPLE's sample, a TABLE's set
-  // real-names: off (the old names, read once more)
-  S.RENAMED = { shade: { GOURAUD: 'SMOOTH' }, type: /** @type {Record<string, string>} */ ({ LA: 'SPLICE' }),
-    sample: /** @type {Record<string, string>} */ ({ CLAVINET: 'CLAV', 'KAWAI GRAND': 'WARM GRAND' }), table: /** @type {Record<string, string>} */ ({ 'CP-70 CUBE': 'ELEC GRAND CUBE' }) };
-  // the drum machines' and the bass machine's model numbers (2026-12-11): the sounds, the kits' pads, the samples
-  for (const p of ['KICK', 'SNARE', 'RIM', 'CLAP', 'HAT', 'OPEN HAT', 'TOM MID', 'CRASH', 'RIDE', 'COWBELL', 'TAMB']) S.RENAMED.sample['808 ' + p] = 'BOOM ' + p;
-  // real-names: on
-  // and a name changed for what the thing now does: the TRANSITION's (it was the REMIX) AUTO REMIX, AUTO (2026-12-11)
-  S.RENAMED.mode = /** @type {Record<string, string>} */ ({ 'AUTO REMIX': 'AUTO' });
-  S.renamed = (/** @type {any} */ s) => {
-    const R = S.RENAMED;
-    for (const sc of isObj(s.video) && Array.isArray(s.video.motion) ? s.video.motion : [])
-      for (const sh of isObj(sc) && Array.isArray(sc.shapes) ? sc.shapes : []) if (isObj(sh) && R.shade[sh.shade]) sh.shade = R.shade[sh.shade];
-    // (an old kind or program is no other `type`'s value, nor an old sample's or set's name a user's: the whole song)
-    const walk = (/** @type {any} */ o) => {
-      if (Array.isArray(o)) { o.forEach(walk); return; }
-      if (!isObj(o)) return;
-      for (const k of ['type', 'sample', 'table']) { const m = /** @type {Record<string, string>} */ (/** @type {any} */ (R)[k]), v = o[k]; if (typeof v === 'string' && Object.prototype.hasOwnProperty.call(m, v)) o[k] = m[v]; }
-      for (const k in o) if (o[k] && typeof o[k] === 'object') walk(o[k]);
-    };
-    walk(s.tracks); walk(s.buses); walk(s.mix);
-    if (isObj(s.remix) && typeof s.remix.mode === 'string' && Object.prototype.hasOwnProperty.call(R.mode, s.remix.mode)) s.remix.mode = R.mode[s.remix.mode];
-    return s;
-  };
-  // Channel 1 on top (43.2, 2026-12-11; Paul: "the default video should be words over all other things. Make channel 1
-  // the top channel"). The chip mixed channel 1 first, 4 on top; now 4 first, 1 on top. A song from before (its video
-  // without v 2) is turned round so it looks as it did: its channels 4, 3, 2, 1 become 1, 2, 3, 4, and what names a
-  // channel follows (a cue's ch, a track's vid). tests/vse88.cpp holds the chip to it: the channels turned round draw
-  // the picture from before, bit for bit. Pure on the song given (migrate's own copy); idempotent.
-  S.vidTop = (/** @type {any} */ s) => {
-    const v = isObj(s) && isObj(s.video) ? s.video : null;
-    if (!v || v.v === 2) return s;
-    if (Array.isArray(v.channels) && v.channels.length === 4) v.channels = v.channels.slice().reverse();
-    if (Array.isArray(v.cues)) v.cues = v.cues.map((/** @type {any} */ q) => isObj(q) && typeof q.ch === 'number' ? Object.assign({}, q, { ch: 3 - (q.ch & 3) }) : q)
-      .sort((/** @type {any} */ a, /** @type {any} */ b) => isObj(a) && isObj(b) ? (a.bar | 0) - (b.bar | 0) || (a.ch | 0) - (b.ch | 0) : 0); // (in time order, a bar's by channel, as the screen keeps them)
-    for (const t of Array.isArray(s.tracks) ? s.tracks : []) if (isObj(t) && (t.vid | 0) > 0) t.vid = 5 - Math.min(4, t.vid | 0);
-    v.v = 2;
-    return s;
-  };
-  // a singer saved without its ENGINE was saved when CUBE was the default (until 2026-12-16; SUNG since): it keeps CUBE,
-  // as the engine's opFrom reads it. Every patch a song holds (the track's, its other sounds', a kit's pads)
-  S.engineKept = (/** @type {any} */ s) => {
-    const patch = (/** @type {any} */ p) => { if (isObj(p) && Array.isArray(p.ops)) for (const o of p.ops) if (isObj(o) && o.type === 'VOICE' && o.engine == null) o.engine = 3; };
-    const kit = (/** @type {any} */ k) => { if (Array.isArray(k)) k.forEach(patch); };
-    for (const t of isObj(s) && Array.isArray(s.tracks) ? s.tracks : []) {
-      if (!isObj(t)) continue;
-      patch(t.patch); kit(t.kit);
-      for (const g of Array.isArray(t.sounds) ? t.sounds : []) if (isObj(g)) { patch(g.patch); kit(g.kit); }
-    }
-    return s;
-  };
   S.migrate = input => {
-    const s = S.vidTop(S.renamed(S.chordWords(S.flowLyrics(S.fold(S.engineKept(S.migrateRaw(input)))))));
+    const s = S.chordWords(S.flowLyrics(S.fold(S.migrateRaw(input))));
     s.tracks = (s.tracks || []).map((/** @type {any} */ t) => Object.assign({}, t, t.patch ? { patch: M.patch(t.patch) } : {}, Array.isArray(t.kit) ? { kit: t.kit.map(M.patch) } : {}));
     return fill(s);
   };

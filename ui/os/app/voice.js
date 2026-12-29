@@ -17,11 +17,11 @@ const pt = (/** @type {CommandCtx} */ c) => /** @type {Patch | undefined} */ (O.
 // else the one expanded on SOUND, else the operator chosen if it is a VOICE, else the first
 /** a NEURON operator whose core is the singer takes the same settings, where a command names it @param {any} o */
 const sings = o => !!o && o.type === 'BUILT' && !!o.inst && (o.inst.parts || []).some((/** @type {any} */ q) => q && q.kind === 'ddsp' && (q.set || q.params || {}).coreA === 7);
-const vop = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => { const p = pt(c); if (!p) return -1; const isV = (/** @type {any} */ k) => k != null && k >= 0 && p.ops[k | 0] && p.ops[k | 0].type === 'VOICE';
+const vop = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => { const p = pt(c); if (!p?.ops) return -1; const isV = (/** @type {any} */ k) => k != null && k >= 0 && p.ops[k | 0] && p.ops[k | 0].type === 'VOICE';
   if (a && (isV(a.k) || sings(p.ops[a.k | 0]))) return a.k | 0; if (!c.drum) { const w = A.voiceWideOp ? A.voiceWideOp(p) : -1; if (w >= 0) return w; if (isV(U.op)) return U.op | 0; } return p.ops.findIndex(o => o.type === 'VOICE'); };
 /** the VOICE operator the pages show (the shown track's sound): its index, -1 none */
 A.voiceK = () => vop(C.ctx());
-const vo = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => { const p = pt(c), k = vop(c, a); return p && k >= 0 ? p.ops[k] : null; };
+const vo = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => { const p = pt(c), k = vop(c, a); return p?.ops && k >= 0 ? p.ops[k] : null; };
 // the VOICE operator, where the command's when says there is one
 const voi = (/** @type {CommandCtx} */ c) => /** @type {Operator} */ (vo(c));
 const opPath = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => PP(c).concat('ops', Math.max(0, vop(c, a)));
@@ -35,7 +35,7 @@ const awake = c => c.tr && c.tr.mode === 4 && !(c.tr.clips || []).length ? [O.se
 // a command that needs a singer: an operator made a VOICE first (the first empty one), as SOUND does it
 // (then, on the big screen, its card expanded: the controls are there)
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
-const needsV = c => { const p = pt(c); if (!p) return null; if (hasV(c)) return null; const k = p.ops.findIndex(o => (o.type || 'OFF') === 'OFF'); return ['op.kind', { k: k >= 0 ? k : 0, type: 'VOICE' }]; };
+const needsV = c => { const p = pt(c); if (!p?.ops) return null; if (hasV(c)) return null; const k = p.ops.findIndex(o => (o.type || 'OFF') === 'OFF'); return ['op.kind', { k: k >= 0 ? k : 0, type: 'VOICE' }]; };
 const SHOWS = ['THE VOWEL SQUARE', 'THE THROAT', 'THE CUBE'], SHOW_SHORT = ['SQUARE', 'THROAT', 'CUBE'];
 const ENGINES = ['RESON', 'TUBE', 'FOF', 'CUBE', 'VOX-ML', 'SUNG', 'SINGER'], CHOIR_ENGINES = ENGINES.slice(0, 6), GLOTTIS = ['PULSE', 'WAVE'];
 // STYLE (docs/VOICE-POP.md): how the singer sings. Speech.cpp's STYLES, in its order
@@ -82,7 +82,7 @@ const NUMS = [
   ['voice.wavePos', 'posZ', 'WAVE POS', 'POS', 'Where in the wave cube the glottis reads'],
 ];
 const numDef = (/** @type {typeof NUMS[number]} */ [id, key, label, short, tip, fmt, step]) => ({ id, args: { value: 'num' }, label, short, noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip,
-  value: opV(key, Object.assign({ fmt: fmt || ((/** @type {number} */ v) => String(Math.round(v))), step: step || 1 }, key === 'len' ? { show: (/** @type {number} */ v) => v || typeLen(A.patch().ops[A.voiceK()]), map: (/** @type {number | string} */ v) => clamp(+v, 13, 19) } : key === 'singCoarse' ? { min: -48, max: 48, map: (/** @type {number | string} */ v) => clamp(Math.round(+v), -48, 48) } : key === 'singFine' ? { min: -50, max: 50, map: (/** @type {number | string} */ v) => clamp(+v, -50, 50) } : {})),
+  value: opV(key, Object.assign({ fmt: fmt || ((/** @type {number} */ v) => String(Math.round(v))), step: step || 1 }, key === 'len' ? { show: (/** @type {number} */ v) => v || typeLen((A.patch().ops || [])[A.voiceK()]), map: (/** @type {number | string} */ v) => clamp(+v, 13, 19) } : key === 'singCoarse' ? { min: -48, max: 48, map: (/** @type {number | string} */ v) => clamp(Math.round(+v), -48, 48) } : key === 'singFine' ? { min: -50, max: 50, map: (/** @type {number | string} */ v) => clamp(+v, -50, 50) } : {})),
   gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = O.get(c.s, ['tracks', c.t]) && C.range(id, {}), st = step || 1; return { value: n ? +(Math.round((n.min + rnd(r, 1000) / 1000 * (n.max - n.min)) / st) * st).toFixed(2) : 0 }; } });
 // the vowel square's path: the operator's morph, as the cube's automorph keeps it (points 0..127 a side)
 const morphPath = (/** @type {CommandCtx} */ c) => opPath(c).concat('morph');
@@ -239,5 +239,5 @@ A.wordAt = (line, t) => {
 // ======================================================================= the VOICE operator, expanded in SOUND
 // (SOUND draws a VOICE operator's card the width of all four while it is expanded; the card's head is
 // SOUND's, its body this: the words it sings, the choir, the singer, the vowel square)
-A.voiceWideOp = (/** @type {Patch} */ pt) => { const k = U.voiceWide; return k != null && k >= 0 && U.voiceWideT === U.track && pt === A.patch() && pt.ops[k] && pt.ops[k].type === 'VOICE' ? k : -1; };
+A.voiceWideOp = (/** @type {Patch} */ pt) => { const k = U.voiceWide; return k != null && k >= 0 && U.voiceWideT === U.track && pt === A.patch() && pt.ops?.[k] && pt.ops[k].type === 'VOICE' ? k : -1; };
 })();

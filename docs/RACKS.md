@@ -2,9 +2,9 @@
 
 [Stellate](README.md) · [machine specification, section 49](STELLATE88.md)
 
-SYS > RACK has the big modular systems as cabinets: panels on rails, cables between jacks, sound from the engine.
-Each rack is a voice design played by a track, so the track's notes play it, it is saved in the song, and every change is
-one undo step.
+Open **SYS → RACK** to patch a modular synthesizer. Each cabinet has panels on rails and jacks you can connect with cables. The track plays the patch, the song saves it and each edit creates one undo step.
+
+For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matrix Cabinet](MATRIX-CABINET.md). To trace a signal see [rack lamps](RACK-LAMPS.md).
 
 ## Using one
 
@@ -34,9 +34,7 @@ one undo step.
 
 ## Whole instruments
 
-An instrument with a face of its own is one module (`ui/os/core/rack-whole.js`, `S88Wholes`). Its sound runs in an engine slot
-of its own, so it takes none of the rack's instructions, and a module put beside it changes nothing of it, to the sample
-(`tests/rack-whole.test.mjs`). There are four kinds, and one way to use them:
+An instrument with its own panel occupies one module in the rack. It runs in a separate engine slot and uses no rack instructions. The sample comparison in `tests/rack-whole.test.mjs` checks that adding a neighboring module leaves its output unchanged. The four categories share the `S88Wholes` registry in `ui/os/core/rack-whole.js`.
 
 - a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`,
   and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, and the [four complex voices](COMPLEX-VOICES.md));
@@ -46,7 +44,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
   lent to the rack (below).
 - a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`, `eightyfive`), with the page's own state (below).
 
-`S88Wholes.ALL` is the list: id, title, rack file, rows, width, jacks. To add one, add a line there, and its rack file.
+To register an instrument, add its rack file and an entry to `S88Wholes.ALL`. Supply the ID, title, rack file, rows, width and jacks.
 
 | Instrument | Jacks in, after PITCH and GATE | Out |
 | --- | --- | --- |
@@ -513,10 +511,9 @@ knob only sends numbers.
 
 ## Feedback
 
-A cable may make a loop. What comes back is one sample old and held within 4 either way (1 is about 5 V), so a loop turned up
-too far roars and does not run away. A sample is 21 millionths of a second: it leaves a mixer's feedback as it should be up to
-about 2 kHz, and tunes a loop that sings a little flat, more the higher it sings (measured in
-[SIGNAL-CHAIN.md](SIGNAL-CHAIN.md)). A filter's own resonance is inside the filter and is not affected.
+A feedback cable returns the previous sample, limited to ±4 internal units. One unit is about 5 V. Excess gain can make the loop loud, but the signal stays bounded.
+
+At 48 kHz the delay is about 21 microseconds. Mixer feedback tracks the intended response up to about 2 kHz. A self-oscillating loop runs slightly flat, increasingly so at high frequencies. See [signal-chain measurements](SIGNAL-CHAIN.md). Resonance inside a filter bypasses the cable delay.
 
 ## How clean
 
@@ -533,8 +530,7 @@ Its track's own filter is off until it is asked for. The racks here are levelled
 
 ## Limits
 
-A voice has 512 instructions, 256 values and 32 filters. The heaviest shipped patch, West Cabinet Vocoder, takes 294
-instructions and about 820 cycles a sample. A module without cables costs nothing. A song holds 64 designs.
+Budget each voice for 512 instructions, 256 values and 32 filters. Unconnected modules use no instructions. A song stores up to 64 designs. In the measured set of shipped patches, West Cabinet Vocoder was the most expensive at 294 instructions and roughly 820 cycles per sample.
 
 ## Where it is
 

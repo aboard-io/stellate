@@ -128,7 +128,7 @@ template<class L> int price(const float* p,bool admission=true) {
             int id=choice(p[i],L::last[i]);
             if(!id) continue;
             ++slots;
-            if(!eq) total+=36;
+            if(!eq) total+=id==1?84:36;
             else if(id==12) {total+=predictCost; ++predict;}
             else if(id==13) {total+=smoothCost; ++smooth;}
             else total+=id==6 || id==9 ? 200:120;
@@ -453,6 +453,8 @@ template<class Layout> struct Host final : fxl::Fx {
     void effective(float* p,int n) const override {
         if constexpr(cutsBeat || pitch || mod || space || freq || taps) if(n==size && !fresh)
             for(int k=0;k<matrix;k++) if(!Layout::discrete[k]) p[k]=float(v[k]);
+        if constexpr(taps) if(n==size && !fresh)
+            for(int k=0;k<3;++k) p[extra+2+k]=float(v[matrix+k]);
     }
     int meters(float* m) const override {
         // Effective front controls and the local offsets after all modulation.
@@ -583,9 +585,11 @@ template<class Layout> struct Host final : fxl::Fx {
         // Destination codes after Order refer to the appended continuous fields.
         if constexpr(drive) { target[matrix]=p[extra+1]; target[matrix+1]=p[extra+2]; }
         if constexpr(dynamics) target[matrix+1]=p[extra+2];
-        shift=used?float(movement.route(p+matrix,target,matrix+(filter?0:2),Layout::discrete,matrix)):0;
+        if constexpr(taps) std::copy_n(p+extra+2,3,target+matrix);
+        constexpr int destinations=matrix+(filter?0:taps?3:2);
+        shift=used?float(movement.route(p+matrix,target,destinations,Layout::discrete,matrix)):0;
         const double slew=1-s88m::exp(-16/(.01*sr));
-        for (int k=0;k<matrix+(filter?0:2);++k)
+        for (int k=0;k<destinations;++k)
             v[k] = fresh || (taps && (!k || (k>=11 && k<sources && (k-11)%5==0))) || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
         mode=cutsBeat || pitch || mod || space || freq || taps ? 0 : choice(v[4],Layout::last[4]);
         if constexpr(dynamics) {
@@ -613,7 +617,7 @@ template<class Layout> struct Host final : fxl::Fx {
             if constexpr(cutsBeat) cutsBeatPath.set(v,p,order);
             if constexpr(mod) motion.set(v,p,fresh,time,fade.wet);
             if constexpr(space) hall.set(v,std::max(1.,time.bpm));
-            if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order);
+            if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order,v+matrix);
             if constexpr(freq) if(v[4]>=50) {
                 double f=scale(v[8],100,800)*s88m::exp2((v[0]-50)/50);
                 for(int i=0;i<2;i++,f*=8) g[i]=s88m::tan(3.14159265*std::min(.45,f/sr));

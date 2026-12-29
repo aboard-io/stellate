@@ -459,7 +459,13 @@ public:
     // planar channels: every track after its fader, every bus after its own, and last the mix before
     // the master's fader and section. nullptr: none (as always while playing live)
     static constexpr int stemCount = numTracks + numBuses + 1;
-    void setStems(float* buf, int stride); // (not from the audio thread)
+    /// Capture track and bus outputs after their faders, plus the stereo mix
+    /// before the master fader and processing. Set this up off the audio thread.
+    /// @param buf Caller-owned array of `stemCount * 2 * stride` floats. Keep
+    /// it alive until capture stops. Pass `nullptr` to stop.
+    /// @param stride Frames reserved per channel. Use at least the maximum
+    /// render block size. The two channels in each pair occupy separate planes.
+    void setStems(float* buf, int stride);
     void clearHostClock() { host.valid = false; }
     // ---- MIDI out (section 60, MidiOut.cpp): what the tracks play, as they play it (after the mangles, the chords and
     // the follow: track.midiPort, midiOutCh, midiLocal), and the clock. The block process() last made, its offsets in
@@ -797,9 +803,9 @@ private:
     float renderVoice(Voice& v, int i0, int i1);
     bool voiceControl(Voice& v, int i, VoiceBlock& b);       // Synth.cpp: a control block (false: the voice ended)
     void hardRestart(int t, int lay = -1); // (lay: a MANGLE operator's layer's voices, docs 30)                                // a driver's hard restart: the track's held notes let go fast (section 24)
+    float renderScalar(Voice& v, const VoiceBlock& b, int i);
     struct Neural9 {
         Engine& engine;
-        float render(Voice& v, const VoiceBlock& b, int i);
         float renderGroup(Voice* const* vs, int nv, int i0, int i1);
     };
     void voiceFlush(Voice& v);

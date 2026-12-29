@@ -1142,27 +1142,19 @@ cello.patterns = [
 # VIOLIN 1
 violin_1.patch = {
   name: "Violin, model", "filter": 0, gain: -5.44, slop: 0, player: 100, handling: 70,
-  ops: [
-    {
-      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "violin", controls: {
+    pressure: 48, speed: 88, place: 54, damping: 18,
+    body: 50, open: 40, expression: 100, handling: 70,
+  }},
 }
 
 # VIOLIN 2
 violin_2.patch = {
   name: "Violin, model", "filter": 0, gain: -4.94, slop: 0, player: 100, handling: 70,
-  ops: [
-    {
-      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "violin", controls: {
+    pressure: 48, speed: 88, place: 54, damping: 18,
+    body: 50, open: 40, expression: 100, handling: 70,
+  }},
 }
 
 # VIOLA
@@ -1181,14 +1173,10 @@ viola.patch = {
 # CELLO
 cello.patch = {
   name: "Cello, model", "filter": 0, gain: -1.86, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "cello", controls: {
+    pressure: 114, speed: 88, place: 18, damping: 18,
+    body: 50, open: 40, expression: 58, handling: 50,
+  }},
 }
 
 data.tracks = [violin_1, violin_2, viola, cello]

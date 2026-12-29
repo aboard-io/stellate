@@ -1,4 +1,15 @@
 // Stellate 88 — Plain & Semantic Controls TypeScript Contract (MIT)
+/**
+ * @handbook plain-value-gestures
+ * A Plain control calls `set(value, dragId)` as its value changes. Forward the same
+ * `dragId` for all edits in one gesture so a single Undo restores the starting value.
+ * Cancellation sends the original value back through the same callback.
+ *
+ * Pass `label` for the accessible name. Use `format` to include the unit in
+ * `aria-valuetext` while `aria-valuenow` holds the numeric value. A control with
+ * a default (`def`) can reset on a double-click.
+ * @endhandbook
+ */
 export interface ValueControlOptions {
   id?: string;
   label: string;
@@ -47,6 +58,17 @@ export declare function menu(anchor: HTMLElement, items: Array<MenuItem | '-' | 
 export declare function closeMenu(): void;
 export declare function defs(): HTMLElement;
 
+/**
+ * @handbook plain-control-style
+ * `S88Controls.control(o)` uses the key and label to choose a shape, size, color
+ * and icon. The first matching rule in `LOOKS` wins. Override the result with
+ * `o.shape`, `o.size`, `o.hue` or `o.icon` when a setting needs different treatment.
+ *
+ * Use green for level, orange for tone, blue for pitch, violet for time, teal for
+ * space, red for grit, amber for modulation and pink for voice. Keep a visible
+ * name and value so the meaning survives without color.
+ * @endhandbook
+ */
 export declare function control(opts: SemanticControlOptions): HTMLElement;
 export declare function modules(title: string | null, kids: Array<HTMLElement | null | false>, map?: Record<string, string>): HTMLElement | null;
 export declare function bar(opts: SemanticControlOptions): HTMLElement;

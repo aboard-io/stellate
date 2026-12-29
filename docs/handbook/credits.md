@@ -14,3 +14,7 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 - [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) and its C and C++ grammars parse native declarations (MIT). Gregor and Menci’s [tree-sitter-wasms](https://github.com/Gregoor/tree-sitter-wasms) supplies prebuilt grammars (Unlicense for the package). Stellate’s own SPL parser, compiler and disassembler supply the language and chip reference.
 - [markdown-it](https://github.com/markdown-it/markdown-it) (MIT) gives the build source line maps for inclusions. [github-slugger](https://github.com/Flet/github-slugger) (ISC) assigns heading anchors. [Highlight.js](https://highlightjs.org/) colors examples (BSD-3-Clause).
 - Luca Ongaro’s [MiniSearch](https://github.com/lucaong/minisearch) (MIT) ranks the same sections in the browser and terminal. Its license ships with the reader.
+
+## Native audio and data
+
+The engine uses [PocketFFT](../../third_party/pocketfft/) for Fourier transforms, [dr_libs](../../third_party/dr_libs/) for audio files and [yyjson](../../third_party/yyjson/) for JSON. The [musl math routines](../../third_party/musl-math/) keep numerical results consistent across targets. The [Surge tuning library](../../third_party/surge-tunings/) and [MTS-ESP](../../third_party/mts-esp/) support tuning. Consult the license and attribution files in each directory when redistributing a build.

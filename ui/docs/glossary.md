@@ -31,15 +31,15 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Choke | One drum that ends another when it plays, such as a closed hat and an open hat. [Drum kits](drum-kits.md) |
 | Chord | Three or more notes that sound together. [Chords](chords.md) |
 | Chord symbol | A short name of a chord, such as Am7. [Notation in scripts](spl-notation.md#chord-symbols) |
-| Chorus | An effect that adds copies with a small moving delay, or the part of a song that returns. [Effects](effects-rack.md#chorus-and-width) |
+| Chorus | An effect that adds copies with a small moving delay, or the part of a song that returns. [Modlab](modlab.md#moving-a-copy) |
 | Clip | A recording on an audio track, or a picture on the video row. |
 | Clock, of MIDI | Messages that keep machines at one tempo. [MIDI](midi.md) |
 | Comb filter | A short delay added to the sound, which makes evenly spaced peaks. [Filters](filters.md#combs-and-resonators) |
 | Command | One instruction to the program with a name and arguments, such as `song.bpm value=100`. [Commands](commands.md) |
 | Comp | A take put together from the best parts of several takes. [Recording](recording.md) |
-| Compressor | An effect that makes loud parts quieter, so that the level changes less. [Effects](effects-rack.md#dynamics) |
+| Compressor | An effect that makes loud parts quieter, so that the level changes less. [Limitlab](limitlab.md) |
 | Console | The place where you type commands. [The Library](library.md#reading-and-changing-a-script) |
-| Convolution | Combining a sound with a short recording of a room, so that it seems to be in the room. [Effects](effects-rack.md#special-reverb) |
+| Convolution | Combining a sound with a short recording of a room, so that it seems to be in the room. [Verblab](verblab.md#holding-a-sound) |
 | Counterpoint | Writing two or more melodies that sound well together. [Counterpoint](counterpoint.md) |
 | Cue | A picture placed at a bar of the song. [Video](video.md) |
 | Cutoff | The frequency at which a filter begins to remove sound. [Filters](filters.md) |
@@ -51,10 +51,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | --- | --- |
 | Decay | The time in which a sound falls from its peak to its held level. |
 | Decibel, dB | A unit of level. A change of 6 dB is about twice or half the amplitude. |
-| Delay | An effect that plays the sound again after a time. [Effects](effects-rack.md#echo) |
+| Delay | An effect that plays the sound again after a time. [Delaylab](delaylab.md) |
 | Destination | The control that a modulation source moves. [Destinations](ref/ref-destinations.md) |
 | Detune | To set a sound a little above or below its pitch. |
-| Distortion | A change to the shape of a wave that adds new harmonics. [Effects](effects-rack.md#distortion) |
+| Distortion | A change to the shape of a wave that adds new harmonics. [Fuzzlab](fuzzlab.md) |
 | Driver | A program that plays chip sounds from tables of values. [Chips](chips.md#the-driver) |
 | Dry | The sound without the effect. The opposite is wet. |
 | Ducking | Lowering one sound while another plays. [Mixing](mixing.md#lowering-one-track-when-another-plays) |
@@ -155,7 +155,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Resampling | Recording a sound of the program to use it as a sample. |
 | Resonance | A peak in a filter near its cutoff. [Filters](filters.md) |
 | Rest | A silence of a known length. |
-| Reverb | An effect that adds the sound of a space. [Effects](effects-rack.md#reverb) |
+| Reverb | An effect that adds the sound of a space. [Verblab](verblab.md) |
 | Ring modulation | Multiplying two sounds, which gives the sums and differences of their frequencies. |
 | Room | A screen for one kind of work, in the place of the song, such as Export or Score. [The window](studio-window.md#rooms) |
 | Root | The note on which a chord or a scale is built. |
@@ -206,7 +206,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | --- | --- |
 | Velocity | How hard a note is struck, from 1 to 127. [Notes](notes.md#setting-how-a-note-is-played) |
 | Vibrato | A regular change of pitch. |
-| Vocoder | An effect that gives one sound the changing tone of another, often speech. [Effects](effects-rack.md#the-vocoder) |
+| Vocoder | An effect that gives one sound the changing tone of another, often speech. [Pitchlab](pitchlab.md#carry-words-on-a-chord) |
 | Voice | One sounding note of an instrument, one part of a chord, or the singer. [Voices](voices.md) |
 | Voice leading | Moving from chord to chord so that each voice moves a short distance. [Chords](chords.md#moving-one-voice-of-a-chord) |
 | Voicing | The order and the octaves of the notes of a chord. |

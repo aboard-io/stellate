@@ -1,18 +1,23 @@
 # Recording, MIDI and the looper
 
-This page covers sound and signals that cross the edge of the machine: recording the input, editing what you recorded, playing other instruments by MIDI, keeping time with them, and looping what you play.
+Use an AUDIO track to record and arrange a performance, a loop to overdub while playing, or MIDI to drive another instrument.
+
+- [Record a take](#442-recording) with a count-in and a sample-accurate stop.
+- [Edit clips](#441-takes-and-clips) without changing the original recording.
+- [Send notes and synchronize clocks](#60-midi-out-and-the-clock) with other machines.
+- [Overdub a loop](#61-the-looper) and keep it as a recording.
 
 ## 44. The AUDIO track and the recorder
 
-A track has one of four kinds: POLY, MONO, DRUMS or AUDIO. An AUDIO track plays recordings instead of notes. Notes sent to it are refused, and its patterns are kept but silent.
+Choose AUDIO when a track should play recordings. POLY, MONO and DRUMS play notes. An AUDIO track rejects incoming notes but keeps its patterns silent, so you can switch back without losing them.
 
-The code is in `src/stellate88`: `Take.h` (a take), `Audio.cpp` (the store and the readers), `TakeEdit.cpp` and `Stretch.cpp` (the editor) and `Warp.cpp` (playing clips). The commands are in `ui/os/app/audio.js`.
+[Audio.cpp](../../src/stellate88/Audio.cpp) manages the store and readers. [TakeEdit.cpp](../../src/stellate88/TakeEdit.cpp) and [Stretch.cpp](../../src/stellate88/Stretch.cpp) implement edits. [Warp.cpp](../../src/stellate88/Warp.cpp) plays the clips. The Studio exposes these operations through [audio commands](../../ui/os/app/audio.js).
 
 ### 44.1 Takes and clips
 
-A **take** is a recording: stereo, 32-bit float, at its own rate. A recording is made at the engine's rate and a file keeps the rate it came with ([44.12](#4412-how-a-take-is-kept)). Each take has a number. It is stored apart from the tracks, in the studio's media store.
+A **take** holds the samples. Recording uses the engine’s sample rate. Importing a file preserves its original rate. The Studio assigns each take a media number and stores it separately from the tracks. See [take storage](#4412-how-a-take-is-kept).
 
-A **clip** puts part of a take on a track. A track holds up to 256 clips in `clips`.
+A **clip** places a range of that take on a track. Each track can hold up to 256 entries in `clips`. The start position uses musical time, while the source range and fades use audio frames.
 
 | Field | Range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -39,11 +44,9 @@ A clip at its own tempo and pitch comes out sample for sample as it was recorded
 
 ### 44.2 Recording
 
-You choose a bar to start, a bar to stop, and how many bars of click to hear first. The transport plays from the first click. Recording starts and stops on the exact samples of those bars. With no stop bar, it runs until you press STOP. A take can be an hour long at most, or less if memory runs out.
+Choose the start bar, an optional stop bar and the number of count-in bars. The transport starts with the click. Recording starts and stops on the exact samples of the selected bars. With no stop bar, press **Stop** to finish. The maximum duration is one hour, subject to available memory.
 
-When recording stops, the take goes on the track as one clip. One UNDO takes it off.
-
-You play along with what you hear, and you hear it late. The recorder places the input earlier by that delay, so the take lines up with the other tracks ([61.5](#615-delay-monitoring-and-saving)).
+The new take appears on the track as a single clip. Undo once to remove it. To compensate for what you hear late while playing along, the recorder shifts the input earlier by the [monitoring delay](#615-delay-monitoring-and-saving).
 
 | Where the machine runs | The input |
 | --- | --- |
@@ -148,19 +151,23 @@ A comp is data on the track (`track.comps`): lanes, each a take and a frame to b
 
 ### 44.12 How a take is kept
 
-There is one kind of take: 32-bit float, stereo, up to an hour long. What is over full scale is kept. It is stored in parts of 65,536 frames, so a recording grows without ever moving. The recorder, the importers, the editor, the looper's saved loops and KEEP all make this kind.
+Recordings use 32-bit floating-point samples. [Take.h](../../src/stellate88/Take.h) defines how a take grows without copying previous audio.
 
-The editor writes a new take part by part. A paste between takes of different rates is converted with a windowed sinc; the 1 kHz test tone stays within -80 dB of itself. The looper still plays from 16-bit buffers of its own, and what it saves is exactly what it plays.
+```include
+cpp-stellate88-take#s88take
+```
+
+The editor writes a new take one part at a time. When a paste crosses sample rates, the windowed sinc converter keeps the 1 kHz test signal’s error below −80 dB. The looper plays from its own 16-bit buffers and saves the same samples it plays.
 
 The browser keeps takes in IndexedDB (`ui/takes.js`), and a saved song file carries them, up to 300 MB.
 
 In the browser, a take longer than 5.5 seconds stays in that storage, and the engine has a few seconds of it at a time ([Long recordings](../ARCHITECTURE.md#long-recordings)).
 
-Tests: `tests/s88clips.cpp`, `tests/s88audio.cpp`, `tests/clips.test.mjs`, `tests/browser/clip-cards.mjs`.
+See the tests for [clips in the engine](../../tests/s88clips.cpp), [audio storage](../../tests/s88audio.cpp), [clip commands](../../tests/clips.test.mjs) and [clip visibility at different zoom levels](../../tests/browser/map-clips.mjs).
 
 ## 60. MIDI out and the clock
 
-A track can play another instrument. The machine can also lead another machine's tempo, or follow it.
+Send a track’s notes to an external instrument or synchronize two transports. Choose one device to send the clock and let the other follow it.
 
 ### 60.1 A track's notes out
 
@@ -218,7 +225,7 @@ Tests: `tests/s88midiout.cpp`, `tests/clockin.test.mjs`, `tests/midi.test.mjs`.
 
 ## 61. The looper
 
-The looper records a phrase and plays it back in time while you play more over it. The code is `src/stellate88/Looper.h` and `Looper.cpp`.
+Record a phrase, then play another part while it repeats in time. [Looper.h](../../src/stellate88/Looper.h) defines the loop states. [Looper.cpp](../../src/stellate88/Looper.cpp) implements them.
 
 ### 61.1 The loops
 

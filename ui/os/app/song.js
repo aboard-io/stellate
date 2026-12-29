@@ -38,23 +38,17 @@ A.INIT = {
     s.tracks[4].mode = 3; s.tracks[4].name = 'PERC'; s.tracks[4].kit = A.INIT.kit(); s.tracks[4].patch = A.INIT.patch(); s.tracks[4].follow = 'OFF'; // (a drum track follows nothing)
     return s;
   },
-  track: i => { const t = M.newTrack(i, { patch: A.INIT.patch() }); delete /** @type {Track & { mangles?: unknown }} */ (t).mangles; t.inserts = []; delete t.insert; t.patterns = [E.newPattern('A', 16)]; return t; },
+  track: i => { const t = M.newTrack(i, { patch: A.INIT.patch() }); delete /** @type {Track & { mangles?: unknown }} */ (t).mangles; t.inserts = []; t.patterns = [E.newPattern('A', 16)]; return t; },
   pattern: (name, len) => E.newPattern(name || 'A', len || 16),
   patch: () => M.patch(D.initPatch()), // (whole, as a song read from a file has it: a plain wave is a table)
   kit: () => Array.from({ length: 8 }, (_, k) => Object.assign(A.INIT.patch(), { name: 'PAD ' + (k + 1), note: 36 + k })),
   op: () => D.initOp(),
   insert: () => ({ type: 'OFF', p: [50, 50, 50, 50], mix: 100 }),
 };
-// ======================================================================= inserts: as many a track as anybody likes (or the one)
-// track.inserts (as many as anybody likes, in series, each {type, p, mix, on}) when the engine has it; else track.insert alone.
-// the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)
-// s: the song they are in (the one that is open, if none is given)
+// Update the whole chain in one undoable edit.
 A.insertOps = (t, fn, s = M.song) => {
   const tr = s.tracks[t], list = fn(A.inserts(tr).map(x => Object.assign({}, x)));
-  const first = list.find(x => x.on !== 0) || A.INIT.insert(), plain = Object.assign({}, first); delete plain.on;
-  const ops = [O.set(['tracks', t, 'inserts'], list)];
-  if ('insert' in tr && !O.equal(plain, tr.insert)) ops.push(O.set(['tracks', t, 'insert'], Object.assign({ mode: 0 }, plain)));
-  return ops;
+  return [O.set(['tracks', t, 'inserts'], list)];
 };
 
 // the time signature (with optional cyclic groupings / unmetered mode), and the tempo curve's points in order

@@ -1,5 +1,4 @@
-// The piano touched by several at once, and by hand (src/stellate88/PreparedStrings.h, FxPack.h's StruckNotes, table/World.h's Limbs;
-// docs/table/ROUND-3-piano.md, "Third part"). The first test is of the strings alone, native: piano-touch.cpp.
+// The piano touched by several at once, and by hand (src/stellate88/PreparedStrings.h, FxPack.h's StruckNotes, table/World.h's Limbs). The first test is of the strings alone, native: piano-touch.cpp.
 //   node tests/table/piano-touch.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

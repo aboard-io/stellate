@@ -12,8 +12,8 @@
     "hash": "0147b54d5f0125e3"
   },
   "fit-job.js": {
-    "tag": "3",
-    "hash": "c615c6a9c11b4c38"
+    "tag": "4",
+    "hash": "e943704d284b7e1e"
   },
   "fit-notes.js": {
     "tag": "3",
@@ -24,20 +24,20 @@
     "hash": "4f86a126c193c7c5"
   },
   "fit-search.js": {
-    "tag": "4",
-    "hash": "88a6cf94f6c0430d"
+    "tag": "5",
+    "hash": "f8d6f33749910985"
   },
   "fit-worker.js": {
-    "tag": "4",
-    "hash": "623b378b85a61984"
+    "tag": "5",
+    "hash": "48c333f26f665f68"
   },
   "s88fit.js": {
-    "tag": "3",
-    "hash": "a5b804bb3a2fad0c"
+    "tag": "4",
+    "hash": "151bf6b342a11623"
   },
   "s88fit.wasm": {
-    "tag": "4",
-    "hash": "fad3c65895d8bbc5"
+    "tag": "5",
+    "hash": "f31155c30ddd7c51"
   },
   "sound-ahead.js": {
     "tag": "4",

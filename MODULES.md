@@ -77,4 +77,4 @@ target_link_libraries(my_micro_fx PRIVATE s88_micro)
 
 ## 4. Note on Remaining Coupled Areas
 
-The physical modeling voices (`Piano.cpp`, `Guitar.cpp`, `Brass.cpp`, `Bowed.cpp`, `Reed.cpp`, `Drone.cpp`, etc.) still include `Model.h`/`Engine.h` for preset/table definitions and currently live inside `s88_engine` rather than separate per-instrument libraries. See [`docs/THIRD-PARTY-AUDIT.md`](docs/THIRD-PARTY-AUDIT.md) for where vendored third-party libraries can shrink engine maintenance further.
+The physical modeling voices (`Piano.cpp`, `Guitar.cpp`, `Brass.cpp`, `Bowed.cpp`, `Reed.cpp`, `Drone.cpp`, etc.) still include `Model.h`/`Engine.h` for preset/table definitions and currently live inside `s88_engine` rather than separate per-instrument libraries. See [open source credits](docs/handbook/credits.md) for the tools and libraries we use.

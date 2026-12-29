@@ -3,8 +3,12 @@
 import assert from 'node:assert/strict';
 import {source,preset} from '../tools/labs-audio.mjs';
 const {S88:M,S88FxFace:F,S88App:A}=window;
+// An optional list of Lab IDs scopes the same audio checks to changed banks.
+const types=['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB'];
+const only=process.argv.slice(2);
+for (const id of only) assert(types.includes(id), 'Unknown bank ' + id);
 const clips=await Promise.all([0,1,2].map(i=>source(i)));
-for(const type of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) {
+for(const type of only.length ? only : types) {
   const sheet=F.sheetOf(M.insert({type}),M.song), bank=[];
   let worst=0, top=-Infinity;
   for(const {name} of sheet.presets) {
@@ -38,6 +42,7 @@ for(const type of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB'
       }
     }
     const residual=10*Math.log10(diff/energy);
+    if (residual<=-22) console.warn(type, a.name, b.name, residual, "dB residual");
     if (residual<closest) { closest=residual; pair=[a.name,b.name]; }
   }
   console.log(type,{worst,top,closest,pair});

@@ -47,10 +47,14 @@ test('translations preserve anchors, code, links and fallback text', () => {
   assert.equal(ar.dir, 'rtl');
   assert.notEqual(ar.labels.search, readerLocale(root, 'en').labels.search);
   assert.equal(readerLocale(root, 'fr').labels.search, readerLocale(root, 'en').labels.search);
-  const page = { id: 'start', markdown: read('docs/handbook/start.md') };
+  const source = 'docs/handbook/start.md';
+  const page = { id: 'start', source, markdown: read(source) };
   const data = JSON.parse(read('docs/handbook/locales/ar/start.json'));
   const { messages, markdown, sections } = localize(page, data);
-  assert.match(render({ ...page, markdown, anchors: sections }, new Map()).html, /id="quickstart">البدء/);
+  const files = new Map([['docs/handbook/contents.md', 'contents']]);
+  const { html } = render({ ...page, markdown, anchors: sections }, files);
+  assert.match(html, /id="quickstart">البدء/);
+  assert.match(html, /href="#\/contents"/);
   assert.ok(markdown.includes('## Change the key'));
   assert.ok(markdown.includes(snippet('docs/handbook/start.md').split('\n')[0]));
   for (const [key, word] of [['import-a-kit.1', 'node'], ['where-next.1', '#/studio']]) {
