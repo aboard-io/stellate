@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10107,
+ "count": 10131,
  "strings": [
   {
    "id": "001698d357",
@@ -687,6 +687,13 @@
    "text": "EACH NOTE DIVIDED INTO REPEATS: A COUNT OF PIECES OR ONE A STEP, THEIR VELOCITIES SHAPED",
    "at": [
     "mangles/split:5 about"
+   ]
+  },
+  {
+   "id": "02b10c028e",
+   "text": "Gradual volume bloom from quiet to full.",
+   "at": [
+    "libraries/sticky:117 map:about"
    ]
   },
   {
@@ -4633,6 +4640,13 @@
    ]
   },
   {
+   "id": "10b26b96b1",
+   "text": "Complex",
+   "at": [
+    "libraries/sticky:22 map:label"
+   ]
+  },
+  {
    "id": "10b28a8c1e",
    "text": "Full",
    "at": [
@@ -5255,6 +5269,13 @@
    "text": "String, tube, bar, skin, plate, bell or room, of any size and material. STRIKE it, or MOUNT something on it.",
    "at": [
     "libraries/euro-units:79 @module about"
+   ]
+  },
+  {
+   "id": "130b1227d5",
+   "text": "Dreamy",
+   "at": [
+    "libraries/sticky:21 map:label"
    ]
   },
   {
@@ -11668,6 +11689,13 @@
    ]
   },
   {
+   "id": "291aef1b2d",
+   "text": "Rhythmic filter LFO locked to the bar grid.",
+   "at": [
+    "libraries/sticky:119 map:about"
+   ]
+  },
+  {
    "id": "291e74f76f",
    "text": "C Am7 C C Cmaj7 Db G7 G7 Em G7",
    "at": [
@@ -13126,6 +13154,13 @@
     "racks/quintet-fifths:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "2ddf1cf52d",
+   "text": "Push harmonic saturation to lift a chorus or drop.",
+   "at": [
+    "libraries/sticky:108 map:about"
+   ]
   },
   {
    "id": "2ddfe7a016",
@@ -15272,6 +15307,7 @@
    "id": "34ec58a8e1",
    "text": "Chords",
    "at": [
+    "libraries/sticky:9 map:label",
     "studios/chords:1 @title"
    ],
    "max": 40
@@ -23019,6 +23055,13 @@
    ]
   },
   {
+   "id": "4fc4b69e3e",
+   "text": "Section-boundary transition sticky notes grouped by musical feel.",
+   "at": [
+    "libraries/sticky:10 map:about"
+   ]
+  },
+  {
    "id": "4fc5066cf0",
    "text": "Gm A D7 A Cm7 A C Gm Eb7 Dmaj7 C#7 Cmaj7 C#7 Cmaj7",
    "at": [
@@ -23652,6 +23695,13 @@
    ]
   },
   {
+   "id": "518e92980f",
+   "text": "Widen the stereo image for lush sustained chords.",
+   "at": [
+    "libraries/sticky:110 map:about"
+   ]
+  },
+  {
    "id": "51973a39e7",
    "text": "Bohlen-Pierce: no octave: a twelfth in thirteen equal steps.",
    "at": [
@@ -23798,6 +23848,13 @@
     "pictures/bloom:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5219eb9a71",
+   "text": "Pull",
+   "at": [
+    "libraries/sticky:24 map:label"
+   ]
   },
   {
    "id": "521e6dd5a9",
@@ -33903,6 +33960,7 @@
    "id": "737f29e4fc",
    "text": "Twist",
    "at": [
+    "libraries/sticky:25 map:label",
     "pictures/80-tunnel:9 slider(label)",
     "pictures/brickwork:66 design.control label=",
     "pictures/iris:8 slider(label)",
@@ -36732,6 +36790,13 @@
    ]
   },
   {
+   "id": "7d551b5de7",
+   "text": "Lo-fi edge for intros, breakdowns, and fills.",
+   "at": [
+    "libraries/sticky:109 map:about"
+   ]
+  },
+  {
    "id": "7d5536610a",
    "text": "Dynamics",
    "at": [
@@ -37634,6 +37699,13 @@
     "racks/snapper-bellows:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "8057f8b2a5",
+   "text": "Sad",
+   "at": [
+    "libraries/sticky:20 map:label"
+   ]
   },
   {
    "id": "805c9a21b7",
@@ -39938,6 +40010,13 @@
    ]
   },
   {
+   "id": "88da5ba41e",
+   "text": "Classic four-on-the-floor sidechain breathing.",
+   "at": [
+    "libraries/sticky:118 map:about"
+   ]
+  },
+  {
    "id": "88e5431db4",
    "text": "Listen for a saxophone that slides up into its notes, and for a banjo where you expected a piano",
    "at": [
@@ -41816,10 +41895,24 @@
    "max": 40
   },
   {
+   "id": "8f25a85926",
+   "text": "Effects",
+   "at": [
+    "libraries/sticky:11 map:label"
+   ]
+  },
+  {
    "id": "8f29ba1362",
    "text": "c4@2 a3 c4 f4@2 e4@2 | d4@2 c4 a3 a3@2 ~@2 | bb3 c4 d4@2 f4 d4 bb3@2 | c4@3 bb3 g3@2 ~@2",
    "at": [
     "stellate-85/paper-robot:14 notes85(text)"
+   ]
+  },
+  {
+   "id": "8f2d327b84",
+   "text": "Modulation sticky notes for swells, pumps, LFO wobbles, and risers.",
+   "at": [
+    "libraries/sticky:12 map:about"
    ]
   },
   {
@@ -43489,6 +43582,13 @@
    "text": "Bright twin-string steel waveguide, air.",
    "at": [
     "presets/recipes:107 map:about"
+   ]
+  },
+  {
+   "id": "9475efceaf",
+   "text": "Chord progression sticky notes showing Roman numeral and emotional function.",
+   "at": [
+    "libraries/sticky:9 map:about"
    ]
   },
   {
@@ -46496,6 +46596,13 @@
    "text": "A piano note blurred in time.",
    "at": [
     "presets/kinds:112 map:about"
+   ]
+  },
+  {
+   "id": "9e53b40505",
+   "text": "Slow stereo movement across the mix.",
+   "at": [
+    "libraries/sticky:120 map:about"
    ]
   },
   {
@@ -50011,6 +50118,13 @@
    "max": 180
   },
   {
+   "id": "aa1f5ec455",
+   "text": "Pulsing vintage amplitude shimmer.",
+   "at": [
+    "libraries/sticky:122 map:about"
+   ]
+  },
+  {
    "id": "aa20220821",
    "text": "Eight bars that stay where they are, and what moves instead",
    "at": [
@@ -50256,6 +50370,13 @@
    "text": "SING A LINE",
    "at": [
     "studios/sing-a-line:7 map:title"
+   ]
+  },
+  {
+   "id": "ab39260fea",
+   "text": "Transitions",
+   "at": [
+    "libraries/sticky:10 map:label"
    ]
   },
   {
@@ -51080,6 +51201,13 @@
     "sounds/bowed:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ae1ef01432",
+   "text": "Dark",
+   "at": [
+    "libraries/sticky:26 map:label"
+   ]
   },
   {
    "id": "ae2ebcb211",
@@ -55791,6 +55919,13 @@
    "text": "B Emaj7 C#m B E B E F# D#m7 B E F# B B7 E F#7 B",
    "at": [
     "scores/bach-wtc1-fugue-9:15 map:text"
+   ]
+  },
+  {
+   "id": "be31a86c98",
+   "text": "Happy",
+   "at": [
+    "libraries/sticky:19 map:label"
    ]
   },
   {
@@ -60821,6 +60956,7 @@
    "id": "cf9b77061f",
    "text": "Open",
    "at": [
+    "libraries/sticky:23 map:label",
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:15 padbutton(label)",
     "studios/pulse:14 padbutton(label)"
@@ -61227,6 +61363,13 @@
    "text": "One maqam lets you join almost anything.",
    "at": [
     "studios/form-wasla:16 making_own(recap)"
+   ]
+  },
+  {
+   "id": "d0ab04add5",
+   "text": "Bring up the echo near the end, then fade it out.",
+   "at": [
+    "libraries/sticky:106 map:about"
    ]
   },
   {
@@ -62519,6 +62662,13 @@
    "at": [
     "scores/jingle-bells:15 map:text",
     "scores/yankee-doodle:15 map:text"
+   ]
+  },
+  {
+   "id": "d55c5c8506",
+   "text": "Exponential upward tension into a downbeat.",
+   "at": [
+    "libraries/sticky:121 map:about"
    ]
   },
   {
@@ -67330,6 +67480,13 @@
    ]
   },
   {
+   "id": "e5d6a2b742",
+   "text": "Open the filter smoothly into the next phrase.",
+   "at": [
+    "libraries/sticky:105 map:about"
+   ]
+  },
+  {
    "id": "e5d837c4d6",
    "text": "Your own in sevens",
    "at": [
@@ -70212,6 +70369,13 @@
    ]
   },
   {
+   "id": "ee478494a9",
+   "text": "Insert effect sticky notes for filter sweeps, delay throws, and textures.",
+   "at": [
+    "libraries/sticky:11 map:about"
+   ]
+  },
+  {
    "id": "ee4f24719b",
    "text": "Slendro, pathet sanga",
    "at": [
@@ -71806,6 +71970,7 @@
    "id": "f3c1a2d240",
    "text": "Modulation",
    "at": [
+    "libraries/sticky:12 map:label",
     "sounds/modulation:1 @title"
    ],
    "max": 40
@@ -72539,6 +72704,13 @@
    "text": "You wrote two parts and got more than two.",
    "at": [
     "studios/sound-difference:21 shaping(recap)"
+   ]
+  },
+  {
+   "id": "f6553784a0",
+   "text": "Wash the tail in warm room ambience before pulling back.",
+   "at": [
+    "libraries/sticky:107 map:about"
    ]
   },
   {
