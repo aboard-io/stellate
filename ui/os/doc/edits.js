@@ -256,6 +256,12 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
  * read as they left it: two changes of one list would undo each other. @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
 const follows = (s, map) => {
   const keys = remapKeys(s, map), room = keys.some(o => o.path[2] === 'host') ? O.applyAll(s, keys) : s;
+  if (s.transformLinks?.length) {
+    const links = s.transformLinks.map(l => ({
+      ...l, sourceTrack: map(l.sourceTrack), targetTracks: l.targetTracks.map(map),
+    })).filter(l => l.sourceTrack >= 0 && !l.targetTracks.includes(-1));
+    keys.push(O.set(['transformLinks'], links));
+  }
   return keys.concat(remapInto(s, map), remapNames(s, map, room));
 };
 // Removing the Room track and switching off the Room use the same edits.
@@ -418,6 +424,14 @@ E.addPattern = (s, t, name, len) => {
 /** @param {Song} s @param {number} t @param {(p: number) => number} map */
 const remapPatterns = (s, t, map) => {
   /** @type {Op[]} */ const ops = [];
+  if (s.transformLinks?.length) {
+    const links = s.transformLinks.flatMap(l => {
+      if (l.sourceTrack !== t) return l.targetTracks.includes(t) && map(0) !== 0 ? [] : [l];
+      const sourcePattern = map(l.sourcePattern ?? 0);
+      return sourcePattern < 0 ? [] : [{ ...l, sourcePattern }];
+    });
+    ops.push(O.set(['transformLinks'], links));
+  }
   s.scenes.forEach((sc, k) => { const v = sc.pats[t]; if (v != null && v >= 0) { const n = map(v); if (n !== v) ops.push(O.set(['scenes', k, 'pats', t], n)); } });
   return ops;
 };

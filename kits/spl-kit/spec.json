@@ -2681,6 +2681,14 @@
         "transform_pattern_notes"
       ]
     },
+    "transforms": {
+      "uses": [],
+      "exports": [
+        "tile",
+        "transform_grid",
+        "wire"
+      ]
+    },
     "tune": {
       "uses": [],
       "exports": [
@@ -3181,6 +3189,11 @@
       "x",
       "y",
       "turn"
+    ],
+    "builder.transform": [
+      "program",
+      "preset",
+      "track"
     ],
     "builder.use": [
       "value",
@@ -8796,6 +8809,11 @@
       "instead",
       "track"
     ],
+    "room.transform": [
+      "slot",
+      "program",
+      "preset"
+    ],
     "room.turn": [
       "slot",
       "value",
@@ -9696,7 +9714,8 @@
     "sticky.change": [
       "track",
       "i",
-      "id"
+      "id",
+      "program"
     ],
     "sticky.move": [
       "track",
@@ -9708,7 +9727,8 @@
       "id",
       "bar",
       "beats",
-      "amount"
+      "amount",
+      "program"
     ],
     "sticky.remove": [
       "track",
@@ -10389,6 +10409,95 @@
     ],
     "track.wordsFrom": [
       "value"
+    ],
+    "transform.apply": [
+      "id",
+      "preset",
+      "program",
+      "spl",
+      "track",
+      "pattern",
+      "fromBar",
+      "toBar",
+      "notes",
+      "live",
+      "separateVoices",
+      "seed"
+    ],
+    "transform.branch": [
+      "id",
+      "r",
+      "c",
+      "on"
+    ],
+    "transform.check": [
+      "id",
+      "preset",
+      "program",
+      "track",
+      "pattern",
+      "fromBar",
+      "toBar"
+    ],
+    "transform.join": [
+      "id",
+      "r",
+      "c",
+      "on"
+    ],
+    "transform.make": [
+      "name",
+      "preset",
+      "rows",
+      "cols"
+    ],
+    "transform.open": [
+      "id",
+      "preset",
+      "spl"
+    ],
+    "transform.save": [
+      "name",
+      "id",
+      "program"
+    ],
+    "transform.tile.add": [
+      "id",
+      "r",
+      "c",
+      "tile",
+      "params",
+      "down",
+      "up"
+    ],
+    "transform.tile.move": [
+      "id",
+      "r",
+      "c",
+      "toR",
+      "toC"
+    ],
+    "transform.tile.remove": [
+      "id",
+      "r",
+      "c"
+    ],
+    "transform.tile.set": [
+      "id",
+      "r",
+      "c",
+      "key",
+      "value",
+      "params",
+      "bypass",
+      "mute",
+      "down",
+      "up"
+    ],
+    "transform.writeOut": [
+      "track",
+      "pattern",
+      "id"
     ],
     "transport.fill": [
       "on"
@@ -11640,7 +11749,7 @@
       "value"
     ]
   },
-  "iconsCount": 358,
+  "iconsCount": 404,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

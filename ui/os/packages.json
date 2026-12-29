@@ -77,7 +77,9 @@
     "S88TuningLine",
     "S88Octave",
     "S88Scale",
-    "S88PhraseVary"
+    "S88PhraseVary",
+    "S88TransformTiles",
+    "S88Transforms"
    ],
    "uses": [
     "engine"
@@ -109,7 +111,9 @@
     "find-chords.js",
     "tuning-line.js",
     "octave.js",
-    "accompany.js"
+    "accompany.js",
+    "transform-tiles.js",
+    "transforms.js"
    ]
   },
   {
@@ -602,6 +606,7 @@
     "console-compose.js",
     "score.js",
     "notation.js",
+    "transforms.js",
     "drums.js",
     "pointer.js",
     "console-teach.js",

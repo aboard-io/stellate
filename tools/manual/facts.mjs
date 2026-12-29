@@ -19,6 +19,7 @@ export const COMMAND_PAGES = [
   ['view', 'View and page commands', ['view', 'go', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch', 'feedback', 'faults']],
   ['transport', 'Transport and performance commands', ['transport', 'play', 'keys', 'jam', 'follow', 'groove']],
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
+  ['transform', 'Transformation commands', ['transform']],
   ['select', 'Selection commands', ['sel', 'sub']],
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
   ['track', 'Track, bus and zone commands', ['track', 'bus', 'zone', 'midi', 'tuning', 'plugin']],

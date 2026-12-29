@@ -1,9 +1,7 @@
 // THE NOTE EDITOR, MORE OF IT (ui/daw-notes.js has it in its bar): what is done to notes that are written, and what plays in place of
 // them. What is done once, to what is chosen or to all, is in the bar's menus: Time, Pitch, Loudness, and Length with one bar kept to go
 // round. What stays on the notes has a button each, and opens beside them, on the same steps, one at a time:
-//   Transforms     nineteen lanes under the notes, a value for each cell of a bar, and changes put on whole. The pattern keeps what was
-//                  written before them in its own field, `shaped`, so they come off again, after a reload too. The sums are SPL
-//                  (ui/spl/libraries/transform-lanes.spl, motif-ops.spl), run by ui/spl-bridge.js, which loads when this is first opened
+//   Transforms     the shared grid, on the selection or the whole pattern
 //   As it plays    the engine's own rules (pattern.mangles), each time round, and lanes that move a setting step by step (pattern.lanes)
 //   Subs           a box of notes that is different each time round (pattern.subs)
 // Every change is a command (ui/os/app/notes.js). Defines window.S88DawWriting: a function of the note editor's helpers (g).
@@ -218,65 +216,42 @@ const pressed = i => document.querySelectorAll('.pl-pop .pl-seg button').forEach
 function evenly(x) { const pad = U.pad, len = E.padLength(x.pat(), pad), hits = x.pat().notes.filter(n => n.n === pad).length;
   return mod(x.names[pad], set(...sl(x, msg('writing-hits-spread-evenly'), 'euclid', Math.min(hits, len), 0, Math.min(32, len), (v, id) => { x.run('drum.euclid', { pad, hits: Math.round(v) }, id); x.redraw(); }), ...sl(x, msg('writing-steps-before-it-repeats'), 'padlen', len, 1, x.pat().len, (v, id) => { v = Math.round(v); x.run('drum.length', { pad, value: v === x.pat().len ? 0 : v }, id); x.redraw(); }))); }
 
-// ======================================================================= Transforms
-let BR = null, loading = null, failed = '';
-const bridge = () => { if (BR || failed || !window.S88Rooms) return BR; if (!loading) loading = window.S88Rooms.need('spl-bridge.js').then(() => window.S88SplBridge.ensureReady()).then(() => { BR = window.S88SplBridge; paint(); }).catch(e => { failed = String(e.message || e); paint(); }); return null; };
-/** notes as one number: whether anyone has changed them since the transforms made them */
-const mark = p => { let k = p.len | 0; for (const n of p.notes) for (const v of [n.s, n.n, Math.round(n.l * 100), n.v, n.o || 0, n.r || 1, n.p ?? 100]) k = Math.imul(k ^ v, 16777619) + 11 | 0; return k; };
-const fresh = x => { const p = x.pat(); return { notes: O.clone(p.notes), len: p.len, bars: clamp(Math.ceil(p.len / x.spb), 1, 16), lanes: {}, grids: {}, every: {}, locked: [], fit: true, ops: [] }; };
-/** the transforms on a pattern, or null: none, or its notes were changed by hand since */
-const on = p => p.shaped && p.shaped.out === mark(p) ? p.shaped : null;
-const live = new Map(), key = x => x.t + ':' + x.pi, state = x => live.get(key(x)) || on(x.pat()) || fresh(x);
-const laneKey = () => W.op + (W.pad >= 0 ? '@' + W.pad : ''), axis = op => BR.meta.lanes.find(l => l.op === op), opOf = k => k.split('@')[0];
-const vals = (st, k) => { const n = st.bars * (st.grids[k] || (LANES[opOf(k)] || [0, 1])[1]), v = st.lanes[k] || [], id = axis(opOf(k)).ident; return Array.from({ length: n }, (_, i) => v[i] ?? id); };
-const does = (st, k) => (st.lanes[k] || []).some(v => v != null && Math.abs(v - axis(opOf(k)).ident) > 1e-6), usedBy = (st, op) => Object.keys(st.lanes).some(k => opOf(k) === op && does(st, k));
-
-let busy = false; const queue = new Map();
-/** the notes made again from what was written, and put in the song: one command. While a lane is drawn only the newest counts */
-async function remake(x, st, label, merge) {
-  const k = key(x); live.set(k, st); queue.set(k, { x, st, label, merge }); if (busy) return; busy = true;
-  try { while (queue.size) { const [q, job] = queue.entries().next().value; queue.delete(q); const { x: y, st: z } = job, lanes = Object.keys(z.lanes).filter(l => does(z, l)), plain = !lanes.length && !z.ops.length;
-    const chords = (y.pitch.on ? Array.from({ length: z.bars }, (_, i) => y.pitch.symbol(i * y.spb)) : await BR.chordsForBars(S(), y.k, z.bars)).map(c => BR.chordInfoFor(S(), c)), order = BR.meta.lanes.map(l => l.op);
-    const layers = lanes.sort((a, b) => order.indexOf(opOf(a)) - order.indexOf(opOf(b))).map(l => ({ key: l, op: opOf(l), voice: l.includes('@') ? +l.split('@')[1] : -1 }));
-    const notes = plain ? z.notes : (await BR.call('apply_lanes_pattern', z.notes, z.len, z.bars, y.spb, S().key || 0, S().scale || 'MAJOR', chords, y.drum, { lanes: Object.fromEntries(lanes.map(l => [l, vals(z, l)])), grids: Object.fromEntries(lanes.map(l => [l, vals(z, l).length / z.bars])), layers, locked: z.locked, fit_on: z.fit, ops: z.ops })).slice(0, 4096);
-    const len = plain ? z.len : Math.min(256, z.bars * y.spb), p = { ...O.clone(y.pat()), notes, len }; if (plain && !z.locked.length && z.bars === clamp(Math.ceil(z.len / y.spb), 1, 16)) delete p.shaped; else { p.shaped = { ...z, out: 0 }; p.shaped.out = mark(p); }
-    const was = [U.k, U.t]; y.run('pattern.put', { pattern: p }, job.merge, job.label); const got = y.pat(); if (got.shaped && got.shaped.out !== mark(got)) y.run('pattern.put', { pattern: { ...O.clone(got), shaped: { ...O.clone(got.shaped), out: mark(got) } } }, job.merge, job.label); if (was[0] !== y.k || was[1] !== y.t) [U.k, U.t] = was; } }
-  catch (e) { say(msg('writing-that-transform-could-not-be-made')); window.S88Faults.error('', e); }
-  finally { busy = false; live.clear(); if (!P.dragging) paint(); }
-}
-let gestures = 0; const gesture = () => 'shape' + (++gestures) + performance.now();
-const alter = (x, f, label) => { const st = O.clone(state(x)); f(st); return remake(x, st, label, gesture()); };
-const wordOf = op => { for (const l of Object.values(BR.meta.deck)) for (const t of l) if (t.op === op.op && Object.entries(t.args || {}).every(([k, v]) => op[k] === v)) return TILES[t.title] || t.title; const ax = axis(op.op); return op.op === 'snap' ? msg('writing-strong-beats-on-the-chord') : op.op === 'shuffle' ? msg('writing-shuffle') : ax ? msg('writing-lane-amount', { name: LANES[op.op][0], amount: say1(ax, op.v) }) : nice(op.op); };
+// ======================================================================= Transforms (shared S88TransformGrid)
 function transforms(x) {
-  if (!bridge()) return [h('p', { class: 'none' }, failed ? msg('writing-the-transforms-did-not-load', { failed }) : msg('writing-getting-the-transforms'))];
-  const p = x.pat(), st = state(x), k = laneKey(), ax = axis(W.op), cells = vals(st, k).length / st.bars, stale = p.shaped && !on(p) && !live.has(key(x)), tiles = BR.meta.deck[W.group] || [], any = on(p), pads = x.drum ? [[-1, msg('writing-every-drum')], ...x.names.map((n, i) => [i, n])] : null;
-  const change = f => alter(x, f, 'TRANSFORM');
-  return [wide(mod(msg('writing-bar-by-bar'), stale && h('p', null, msg('writing-these-notes-were-changed-by-hand')), GROUPS.map(([name, ops]) => [name, ops.split(' ').filter(op => !(x.drum && axis(op).pitch))]).filter(q => q[1].length).map(([name, ops]) => row(h('b', null, name), ops.map(op => btn(LANES[op][0], () => { W.op = op; paint(); }, { k: 'lane:' + op, on: W.op === op, cls: usedBy(st, op) ? 'has' : '' })))))),
-    mid(mod(LANES[W.op][0], h('p', null, msg('writing-draw-it-under-the-notes')), set(h('b', null, msg('writing-cells-a-bar')), choice(msg('writing-cells-a-bar'), [1, 2, 4, 8, 16].map(n => [n, String(n)]), cells, n => change(q => { const v = vals(q, k), m = q.bars * n; q.grids[k] = n; q.lanes[k] = Array.from({ length: m }, (_, i) => v[Math.floor(i * v.length / m)]); })),
-      st.bars > 1 && [h('b', null, msg('writing-repeats-every')), pick(msg('writing-repeats-every'), [[0, msg('writing-does-not-repeat')], ...[1, 2, 4, 8].filter(n => n < st.bars).map(n => [n, msg('count-bars', { count: n })])], st.every[k] || 0, n => change(q => { q.every[k] = n; if (n) { const v = vals(q, k), c = v.length / q.bars; q.lanes[k] = v.map((_, i) => v[i % (n * c)]); } }))],
-      pads && [h('b', null, msg('writing-on')), pick(msg('writing-on'), pads, W.pad, v => { W.pad = v; paint(); })]), row(btn(msg('writing-clear-this-lane'), () => change(q => { delete q.lanes[k]; delete q.every[k]; }), { off: !does(st, k) })))),
-    mid(mod(msg('writing-the-whole-of-it'), set(h('b', null, msg('writing-bars')), choice(msg('writing-bars'), [1, 2, 4, 8].filter(n => n * x.spb <= 256).map(n => [n, String(n)]), st.bars, n => change(q => { const m = Object.fromEntries(Object.keys(q.lanes).map(l => [l, vals(q, l)])); for (const l in m) { const c = m[l].length / q.bars; q.lanes[l] = Array.from({ length: n * c }, (_, i) => q.every[l] ? m[l][i % (q.every[l] * c)] : m[l][i] ?? axis(opOf(l)).ident); } q.bars = n; q.locked = q.locked.filter(b => b < n); })),
-      !x.drum && [h('b', null, msg('writing-strong-beats')), choice(msg('writing-strong-beats'), [[true, msg('writing-on-the-chord')], [false, msg('writing-free')]], st.fit !== false, v => change(q => { q.fit = v; }))],
-      st.bars > 1 && [h('b', null, msg('writing-leave-alone')), h('div', { class: 'wrow', style: { margin: 0 } }, Array.from({ length: Math.min(16, st.bars) }, (_, b) => btn(String(b + 1), () => change(q => { q.locked = q.locked.includes(b) ? q.locked.filter(v => v !== b) : q.locked.concat(b); }), { on: st.locked.includes(b), say: msg('writing-leave-bar-as-written', { value: (b + 1) }), k: 'lock:' + b })))]),
-      row(btn(msg('writing-surprise-me'), () => { const l = x.drum ? BR.meta.surpriseDrums : BR.meta.surpriseMelodic; change(q => { q.ops = O.clone(l[Math.floor(Math.random() * l.length)]); }); }), btn(msg('writing-keep'), () => { const q = O.clone(x.pat()); delete q.shaped; x.run('pattern.put', { pattern: q }); say(msg('writing-these-are-the-written-notes-now')); paint(); }, { off: !any, title: msg('writing-the-notes-stay-as-they-sound') }), btn(msg('writing-take-off'), () => change(q => { q.lanes = {}; q.every = {}; q.ops = []; q.locked = []; q.bars = clamp(Math.ceil(q.len / x.spb), 1, 16); }), { off: !any, cls: 'bad', title: msg('writing-back-to-the-notes-as-they') })))),
-    vast(mod(msg('writing-put-on-whole'), st.ops.length > 0 && row(h('b', null, msg('writing-on-now')), st.ops.map((op, i) => btn([wordOf(op), icon('close', 11)], () => change(q => { q.ops.splice(i, 1); }), { k: 'off:' + i, on: true, say: msg('writing-take-off-one', { change: wordOf(op) }) }))), row(choice(msg('writing-put-on-whole'), [['time', msg('writing-group-time')], ['pitch', msg('writing-group-pitch')], ['order', msg('writing-group-order')], ['shape', msg('writing-group-shape')]].filter(q => q[0] !== 'pitch' || !x.drum), W.group, v => { W.group = v; paint(); })), row(tiles.map((t, i) => btn(TILES[t.title] || t.title, () => change(q => { q.ops.push({ op: t.op, ...t.args, ...(t.op === 'shuffle' ? { v: 1 + Math.floor(Math.random() * 98) } : {}) }); }), { k: 'tile:' + W.group + i })))))];
-}
-/** the lane under the notes */
-function shapeLane(x) {
-  const k = laneKey(), ax = axis(W.op); let held = null; const now = () => held || state(x);
-  const draw = (c, w, H) => { const st = now(), v = vals(st, k), n = v.length, cw = x.x(x.spb * st.bars) / n, y = f => 6 + (1 - f) * (H - 12), zero = y(v2f(ax, ax.ident)); c.font = FONT; c.textBaseline = 'middle'; c.textAlign = 'center';
-    for (const b of st.locked) { c.fillStyle = '#dde1e1'; c.fillRect(x.x(b * x.spb), 0, x.x(x.spb), H); }
-    for (let i = 0; i <= n; ++i) { c.fillStyle = i % (n / st.bars) ? '#e2e6e6' : '#b9c0c0'; c.fillRect(i * cw, 0, 1, H); }
-    v.forEach((q, i) => { const at = y(v2f(ax, q)), idle = Math.abs(q - ax.ident) < 1e-6; c.globalAlpha = idle ? 0.35 : 1; c.fillStyle = x.col; c.beginPath(); c.roundRect(i * cw + 2, Math.min(at, zero) - 1.5, Math.max(2, cw - 4), Math.max(3, Math.abs(at - zero) + 3), 3); c.fill(); c.globalAlpha = 1;
-      if (!idle && cw > 34) { const t = say1(ax, q), tw = c.measureText(t).width + 8; if (tw < cw - 2) { const ty = clamp(at < zero ? at - 9 : at + 10, 8, H - 8); c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(i * cw + cw / 2 - tw / 2, ty - 7, tw, 14); c.fillStyle = INK; c.fillText(t, i * cw + cw / 2, ty + 0.5); } } }); c.textAlign = 'left'; };
-  const down = (ev, at) => { const id = gesture(), st = O.clone(state(x)); held = st; let last = null; st.lanes[k] = vals(st, k); st.grids[k] = st.lanes[k].length / st.bars;
-    const put = e => { const a = at(e), v = st.lanes[k], c = st.grids[k], i = clamp(Math.floor(a.s / x.spb * c), 0, v.length - 1), f = 1 - (a.y - 6) / (a.H - 12), from = last || { i, f }, dir = i >= from.i ? 1 : -1, ev = st.every[k] ? st.every[k] * c : 0;
-      for (let j = from.i; ; j += dir) { const g = i === from.i ? f : from.f + (f - from.f) * (j - from.i) / (i - from.i); for (let z = 0; z < v.length; ++z) if ((z === j || ev && z % ev === j % ev) && !st.locked.includes(Math.floor(z / c))) v[z] = f2v(ax, g); if (j === i) break; } last = { i, f }; remake(x, st, 'TRANSFORM', id); };
-    put(ev); x.drag(ev, put); };
-  return { name: LANES[W.op][0], note: W.pad >= 0 && x.drum ? x.names[W.pad] : '', H: 84, draw, down };
+  const Grid = window.S88TransformGrid;
+  if (!Grid) return [h('p', { class: 'none' }, msg('tx-title'))];
+  const p = x.pat(), t = x.t, pi = x.pi;
+  const link = A.transforms?.activeLinkFor?.(S(), t, pi);
+  const selIdx = x.sel();
+  const host = h('div', { class: 'wm', style: { flex: '1 1 100%', width: '100%', 'max-width': '100%', padding: '6px' } });
+  const initialProg = link?.program || p.transform?.program || A.transforms?.current;
+  const range = selIdx.length ? { notes: selIdx } : {};
+  const input = A.transforms.previewInput(S(), t, pi, range);
+  Grid.mount(host, {
+    program: initialProg,
+    live: !!(link?.live ?? p.transform?.live ?? true),
+    canWriteOut: !!(link?.live || p.transform?.live),
+    sourceNotes: input.notes,
+    context: input.context,
+    previewOnMount: false,
+    onApply(prog, o) {
+      const args = { program: prog, t, p: pi, live: o.live, separateVoices: false };
+      if (selIdx.length) args.notes = selIdx;
+      x.run('transform.apply', args);
+      paint();
+    },
+    onWriteOut() {
+      x.run('transform.writeOut', { t, p: pi, id: link?.id });
+      paint();
+    },
+  });
+  return [host];
 }
 
 // ======================================================================= As it plays: the rules, and settings step by step
+const mark = p => { let k = p.len | 0; for (const n of p.notes) for (const v of [n.s, n.n, Math.round(n.l * 100), n.v, n.o || 0, n.r || 1, n.p ?? 100]) k = Math.imul(k ^ v, 16777619) + 11 | 0; return k; };
+const key = x => x.t + ':' + x.pi;
+let gestures = 0; const gesture = () => 'shape' + (++gestures) + performance.now();
 const heardAs = new Map(); // (what the engine makes of a pattern, by the pattern)
 function plays(x) { const p = x.pat(), k = key(x), was = heardAs.get(k), id = JSON.stringify([p.notes.length, p.mangles, p.lanes.filter(l => /^MANGLE/.test(l.dst)), mark(p)]); if (was && was.id === id) return was.notes; const keep = { id, notes: was ? was.notes : null }; heardAs.set(k, keep); if (heardAs.size > 12) heardAs.delete(heardAs.keys().next().value);
   Promise.resolve(M.render(x.t, x.pi)).catch(() => null).then(r => { keep.notes = Array.isArray(r) ? r : L.localBake(S(), x.t, x.pi); x.redraw(); }); return keep.notes; }
@@ -359,7 +334,7 @@ const TABS = window.S88L10n.table(() => ([
 ])), MAKE = { transforms, plays: rules, subs };
 Object.assign(P.ICONS, { ntransforms: { lines: 'M4 20V11M9 20V5M14 20v-7M19 20V8' }, nrules: { lines: 'M4 8a8 6 0 0 1 14-1M18 3v4h-4M20 16a8 6 0 0 1-14 1M6 21v-4h4' }, nsubs: { lines: 'M4 5h16v14H4zM8 9h4v2H8zM13 13h4v2h-4z' } });
 /** has: there is something of it on these notes already */
-const has = (x, k) => { const p = x.pat(); return k === 'transforms' ? !!p.shaped : k === 'plays' ? p.mangles.length + p.lanes.length > 0 : (p.subs || []).length > 0; };
+const has = (x, k) => { const p = x.pat(); return k === 'transforms' ? !!(p.transform?.live || (S().transformLinks?.length && A.transforms.activeLinkFor(S(), x.t, x.pi))) : k === 'plays' ? p.mangles.length + p.lanes.length > 0 : (p.subs || []).length > 0; };
 /** for the toolbar: a button for each, that opens it beside the notes */
 const toggles = x => TABS.map(([k, name, sign, about]) => { const open = shown(x) && W.tab === k; return h('button', { type: 'button', class: 'pl-b' + (has(x, k) ? ' has' : ''), 'data-k': 'notes:' + k, 'aria-pressed': String(open), title: about,
   onclick: () => { x.front(); W.on = !open; W.tab = k; W.box = false; paint(); } }, icon(sign, 18, 1.9), h('span', null, name)); });
@@ -371,9 +346,9 @@ function panel(x) {
   return h('div', { class: 'nemore', role: 'group', 'aria-label': name }, h('div', { class: 'top' }, h('h3', null, name), h('span', { class: 'sp' }), h('button', { type: 'button', class: 'pl-b', 'data-k': 'notes:close', 'aria-label': msg('app-close'), title: msg('app-close'), onclick: () => { W.on = W.box = false; paint(); } }, icon('close', 16))),
     h('div', { class: 'wms', 'data-scroll': 'more:' + W.tab }, MAKE[W.tab](x)));
 }
-const low = x => !shown(x) ? null : W.tab === 'transforms' && BR ? (x.drum && axis(W.op).pitch && (W.op = 'stacc'), shapeLane(x)) : W.tab === 'plays' && x.pat().lanes[W.lane] ? stepLane(x) : null;
+const low = x => !shown(x) ? null : W.tab === 'plays' && x.pat().lanes[W.lane] ? stepLane(x) : null;
 /** drawn on the grid before the notes, and after them */
-const under = (x, c) => { if (!shown(x) || W.tab !== 'transforms') return; const st = live.get(key(x)) || on(x.pat()); if (!st) return; c.strokeStyle = '#7d8485'; c.lineWidth = 1; for (let s0 = 0; s0 < x.grid; s0 += Math.max(1, st.len)) for (const n of st.notes) { const r = x.rowOf(n.n); if (r >= 0 && s0 + n.s < x.grid) c.strokeRect(x.x(s0 + n.s) + 1.5, r * x.RH() + 2.5, Math.max(4, x.x(x.drum ? 1 : n.l) - 3), x.RH() - 5); } };
+const under = () => {};
 const place = window.S88DawNotePlace?.(g, n => pitches(n)); // (where the keyboard is among the notes: ui/daw-note-place.js)
 const over = (x, c) => { place?.draw(x, c); if (SUBS(x).length) drawSubs(x, c); if (W.ghost && shown(x)) { const b = boxOf(x, W.ghost); if (b) { c.strokeStyle = INK; c.lineWidth = 2; c.setLineDash([4, 3]); c.strokeRect(...b); c.setLineDash([]); } }
   if (shown(x) && W.tab === 'plays' && x.pat().mangles.some(m => m.on)) { const l = plays(x); if (l) { c.strokeStyle = INK; c.lineWidth = 1.5; c.fillStyle = 'rgba(28,30,33,.16)'; for (const n of l) { const r = x.rowOf(n.n); if (r < 0 || n.s >= x.grid) continue; c.beginPath(); c.roundRect(x.x(n.s + (n.o || 0) / 100) + 2, r * x.RH() + 2.5, Math.max(4, x.x(x.drum ? 1 : n.l) - 4), x.RH() - 5, 3); c.fill(); c.stroke(); } } } };

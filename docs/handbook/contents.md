@@ -40,6 +40,7 @@ A song stores instructions for a performance. Follow the data from notes and pat
 
 Choose what should stay recognizable when a song changes. A different instrument can leave a phrase intact. A different meter can move every accent.
 
+- [Build a grid of musical transformations](../TRANSFORMS.md)
 - [Play a score in the workstation](../SCORE-PLAYER.md)
 - [Find the edition and license for a score](../SCORE-CREDITS.md)
 - [Choose the players and the form](../GENRES.md)

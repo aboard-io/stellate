@@ -5063,6 +5063,7 @@
   "theory-tables": "theory-tables.spl",
   "theory": "theory.spl",
   "transform-lanes": "transform-lanes.spl",
+  "transforms": "transforms.spl",
   "tune": "tune.spl",
   "universal-gm": "universal-gm.spl",
   "verse": "verse.spl",

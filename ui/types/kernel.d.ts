@@ -58,7 +58,24 @@ interface SubPass { plays: number; die: number[] }
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; bySection(s: Song): ((SubPass | null)[] | null)[] | null; grown(s: any, t: number, pat: any, sec: number): { at(pass: number): Note[]; forEach(visit: (notes: Note[], i: number) => void): void } | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
+interface TransformProgram {
+  id: string; name: string; about?: string; rows: number; cols: number; seed: number;
+  live?: boolean | number;
+  cells: { r: number; c: number; tile: string; params?: Record<string, unknown>;
+    down?: boolean; up?: boolean; mute?: boolean; bypass?: boolean }[];
+}
+interface LiveTransform {
+  program: TransformProgram; live: boolean | number; outputs?: Note[][];
+  sourceFrom?: number; sourceTo?: number; seed?: number;
+}
+interface Song {
+  transforms?: TransformProgram[];
+  transformLinks?: (LiveTransform & {
+    id: string; sourceTrack: number; sourcePattern?: number; targetTracks: number[]; baseNotes?: Note[];
+  })[];
+}
 interface Pattern {
+  transform?: (LiveTransform & { sourceNotes: Note[] }) | null;
   /** Marks held with this pattern while another loop plays. */
   chalk?: Track['chalk'];
   /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
@@ -78,7 +95,7 @@ interface LossRoute {
 interface Track {
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;
-  stickies?: { id: string; bar: number; beats: number; amount: number }[];
+  stickies?: { program?: TransformProgram | null; id: string; bar: number; beats: number; amount: number }[];
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
