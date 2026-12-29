@@ -16,7 +16,7 @@
 const I = window.S88Inst = /** @type {S88InstApi} */ ({});
 const P = () => window.S88PNG;
 const M = () => window.S88;
-const MAX_S = 12; // seconds a sample (the engine's import: engine.js)
+const MAX_FRAMES = 12000000; // same upper bound as the WAV reader
 // a part before its keys and layer are set (zoneUp sets them)
 /** @typedef {Omit<InstPart, 'lo' | 'hi' | 'vel'> & { lo?: number, hi?: number, vel?: number }} RawPart */
 // a SoundFont generator: its amount as a range (lo, hi) or a number (v); a zone's generators, by op
@@ -73,24 +73,30 @@ I.readWav = bytes => {
   let data = null, loop = null;
   for (let o = 12; o + 8 <= bytes.length;) {
     const id = tag(o), n = dv.getUint32(o + 4, true), b = o + 8;
+    if (b+n>bytes.length || id==='fmt ' && n<16) return null;
     if (id === 'fmt ') { fmt = { code: dv.getUint16(b, true), ch: dv.getUint16(b + 2, true), rate: dv.getUint32(b + 4, true), bits: dv.getUint16(b + 14, true) }; if (fmt.code === 0xfffe && n >= 26) fmt.code = dv.getUint16(b + 24, true); } // (extensible: its subformat)
     else if (id === 'data') data = [b, Math.min(n, bytes.length - b)];
     else if (id === 'smpl' && n >= 36 + 24 && dv.getUint32(b + 28, true) > 0) loop = [dv.getUint32(b + 36 + 8, true), dv.getUint32(b + 36 + 12, true) + 1];
     o = b + n + (n & 1);
   }
-  if (!fmt || !data || !fmt.ch) return null;
+  if (!fmt || !data || !fmt.ch || fmt.ch>2 || !fmt.bits || fmt.rate<1000 || fmt.rate>768000) return null;
   const code = fmt.code;
-  const w = fmt.bits / 8, frames = Math.floor(data[1] / (w * fmt.ch)), out = new Float32Array(frames);
+  const w = fmt.bits / 8, frames = Math.floor(data[1] / (w * fmt.ch)), out = new Float32Array(Math.min(frames,MAX_FRAMES));
+  if (frames<1 || frames>MAX_FRAMES) return null;
+  const channels=fmt.ch===2?[new Float32Array(frames),new Float32Array(frames)]:null;
   if (!(code === 1 && (w === 1 || w === 2 || w === 3 || w === 4)) && !(code === 3 && w === 4)) return null;
   for (let i = 0; i < frames; ++i) {
     let sum = 0;
     for (let c = 0; c < fmt.ch; ++c) {
       const o = data[0] + (i * fmt.ch + c) * w;
-      sum += code === 3 ? dv.getFloat32(o, true) : w === 1 ? (bytes[o] - 128) / 128 : w === 2 ? dv.getInt16(o, true) / 32768 : w === 3 ? ((bytes[o] | bytes[o + 1] << 8 | bytes[o + 2] << 16) << 8 >> 8) / 8388608 : dv.getInt32(o, true) / 2147483648;
+      const sample = code === 3 ? dv.getFloat32(o, true) : w === 1 ? (bytes[o] - 128) / 128 : w === 2 ? dv.getInt16(o, true) / 32768 : w === 3 ? ((bytes[o] | bytes[o + 1] << 8 | bytes[o + 2] << 16) << 8 >> 8) / 8388608 : dv.getInt32(o, true) / 2147483648;
+      if (!Number.isFinite(sample)) return null;
+      if (channels) channels[c][i]=sample;
+      sum+=sample;
     }
     out[i] = sum / fmt.ch;
   }
-  return { rate: fmt.rate, data: out, loop: loop && loop[1] - loop[0] >= 8 && loop[1] <= frames ? loop : null };
+  return { rate: fmt.rate, data: out, channels, loop: loop && loop[1] - loop[0] >= 2 && loop[1] <= frames ? loop : null };
 };
 /** @param {Float32Array} d */
 const peakOf = d => { let p = 0; for (let i = 0; i < d.length; ++i) p = Math.max(p, Math.abs(d[i])); return p; };
@@ -134,69 +140,106 @@ I.fromNamed = files => {
 };
 
 // ======================================================================= SFZ
-/** @param {string} v */
-const sfzNote = v => { const n = parseInt(v, 10); return String(n) === String(v).trim() ? n : I.noteIn('x ' + v); };
-I.fromSFZ = (text, files, name) => {
-  const clean = String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  const byName = new Map(files.map(f => [base(f.name).toLowerCase() + '.' + (/\.([a-z0-9]+)$/i.exec(f.name) || ['', ''])[1].toLowerCase(), f]));
-  /** @type {{ from: Record<string, string>, own: Record<string, string> }[]} */
-  const regions = [];
-  /** @type {Record<string, string>} */
-  let control = {};
-  /** @type {Record<string, string>} */
-  let global = {};
-  /** @type {Record<string, string>} */
-  let group = {};
-  /** @type {Record<string, string> | null} */
-  let cur = null;
-  /** @type {string | null} */
-  let where = null;
-  const opRe = /([A-Za-z_][A-Za-z0-9_]*)=([^\s<]*(?:\s+(?![A-Za-z_][A-Za-z0-9_]*=)[^\s<=]+)*)/g;
-  for (const tok of clean.split(/(<[a-z_]+>)/)) {
-    const h = /^<([a-z_]+)>$/.exec(tok);
-    if (h) {
-      where = h[1];
-      if (where === 'region') { cur = {}; regions.push({ from: Object.assign({}, global, group), own: cur }); } else if (where === 'group') { group = {}; cur = null; } else if (where === 'global' || where === 'master') { global = where === 'global' ? {} : global; group = {}; cur = null; } else if (where === 'control') { control = {}; cur = null; }
-      continue;
+// SFZ has inclusive frame bounds. Keep them that way in the song so neither
+// saving nor editing a loop moves the last frame.
+/** @param {Uint8Array} bytes */
+function aiff(bytes) {
+  const d = new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  const marks = new Map();
+  let begin, end, rate;
+  for (let o=12;o+8<=bytes.length;) {
+    const n=d.getUint32(o+4), a=o+8, b=a+n;
+    if (b>bytes.length) throw Error('Truncated AIFF');
+    switch (d.getUint32(o)) {
+    case 0x434f4d4d: // COMM
+      if (n<18) throw Error('Short COMM');
+      rate=Math.round(d.getUint32(a+10)*2**(d.getUint16(a+8)-16383-31)); break;
+    case 0x4d41524b: // MARK
+      for (let k=a+2,i=0;i<d.getUint16(a) && k+7<=b;i++) {
+        marks.set(d.getInt16(k),d.getUint32(k+2));
+        k+=6+((bytes[k+6]+2)&~1);
+      }
+      break;
+    case 0x494e5354: // INST
+      if (n>=20 && d.getUint16(a+8)) { begin=d.getInt16(a+10); end=d.getInt16(a+12); }
     }
-    let m; opRe.lastIndex = 0;
-    while ((m = opRe.exec(tok))) {
-      const k = m[1].toLowerCase(), v = m[2].trim();
-      (where === 'region' ? /** @type {Record<string, string>} */ (cur) : where === 'group' ? group : where === 'control' ? control : global)[k] = v;
+    o=b+(n&1);
+  }
+  return {rate,loop:marks.has(begin)&&marks.has(end)?[marks.get(begin),marks.get(end)+1]:null};
+}
+// Preserve the source frame numbers through decodeAudioData's resampling.
+/** @param {Uint8Array} bytes */
+function compressed(bytes) {
+  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  if (bytes.length<32) return null;
+  let rate=0;
+  if (d.getUint32(0)===0x664c6143 && !(bytes[4]&127)) {
+    rate=d.getUint32(18)>>>12;
+    if ((bytes[21]&15)*4294967296+d.getUint32(22)>MAX_FRAMES) throw Error('FLAC recording too long');
+  }
+  if (d.getUint32(0)===0x4f676753) {
+    const p=27+bytes[26];
+    if (p+16<=bytes.length && bytes[p]===1 && d.getUint32(p+1)===0x766f7262) rate=d.getUint32(p+12,true);
+    else if (p+8<=bytes.length && d.getUint32(p)===0x4f707573) rate=48000;
+  }
+  return rate?{rate,loop:null}:null;
+}
+I.fromSFZ = (text,files,name,entry='main.sfz') => {
+  const F=window.S88SFZ, parsed=F.parse(text,F.index(files),entry);
+  const {warnings,control,curves}=parsed, cache=new Map(), parts=[];
+  let decoded=0;
+  for (const {file,region} of parsed.parts) {
+    let asset=cache.get(file);
+    if (!asset) {
+      const wav=file?.bytes;
+      if (wav && (decoded+=wav.length)>256*1024*1024) throw Error('SFZ audio exceeds 256 MiB');
+      try {
+        const w=wav && I.readWav(wav);
+        const meta=w || (wav && String.fromCharCode(...wav.subarray(0,4))==='FORM'?aiff(wav):wav?compressed(wav):null);
+        if (meta?.rate && (meta.rate<1000 || meta.rate>768000)) throw Error('Invalid sample rate');
+        if (wav && !meta && !/\.(flac|ogg|oga)$/i.test(file.name)) throw Error('Unrecognised audio');
+        asset={wav,meta,peak:w?peakOf(w.data):null};
+      } catch (e) { warnings.push(file.name+' — '+String(e)); asset={bad:true}; }
+      cache.set(file,asset);
     }
+    if (asset.bad) continue;
+    const {meta,wav,peak}=asset, sc=meta?.rate?kept(meta.rate):1;
+    const {sample,...r}=region;
+    const root=r.pitch_keycenter??60, lo=r.lokey??0, hi=r.hikey??127;
+    if (meta?.loop) { r.loop_start??=meta.loop[0]; r.loop_end??=meta.loop[1]-1; }
+    r.loop_mode??=r.loop_end!=null?'loop_continuous':'no_loop';
+    for (const k of ['offset','loop_start','offset_random']) if (r[k]!=null) r[k]=Math.round(r[k]*sc);
+    for (const k of ['end','loop_end']) if (r[k]!=null) r[k]=Math.round((r[k]+1)*sc)-1;
+    let loop=r.loop_mode.startsWith('loop_') && r.loop_end!=null?[r.loop_start??0,r.loop_end+1]:null;
+    if (loop && (loop[0]<0 || loop[1]-loop[0]<2)) { warnings.push('Invalid loop '+sample); r.loop_mode='no_loop'; loop=null; delete r.loop_start; delete r.loop_end; }
+    parts.push({name:base(file?.name||'silence').slice(0,14).toUpperCase(),wav,root,lo,hi,region:r,
+      dyn:r.lovel??0,rr:r.seq_position??1,tune:-((r.tune||0)+100*(r.transpose||0)),loop,peak,asset});
   }
-  /** @type {RawPart[]} */
-  const parts = [];
-  for (const r of regions) {
-    const o = Object.assign({}, r.from, r.own);
-    if (!o.sample) continue;
-    const path = ((control.default_path || '') + o.sample).replace(/\\/g, '/'), f = byName.get(path.replace(/^.*\//, '').toLowerCase());
-    if (!f) continue;
-    const key = o.key != null ? sfzNote(o.key) : null, lo = o.lokey != null ? sfzNote(o.lokey) : key, hi = o.hikey != null ? sfzNote(o.hikey) : key;
-    const root = o.pitch_keycenter != null ? sfzNote(o.pitch_keycenter) : key != null ? key : lo != null ? lo : 60;
-    const w = I.readWav(f.bytes), sc = w ? kept(w.rate) : 1;
-    const loop = o.loop_start != null && o.loop_end != null && o.loop_mode !== 'no_loop' && o.loop_mode !== 'one_shot' ? [Math.round(+o.loop_start * sc), Math.round((+o.loop_end + 1) * sc)] : w && w.loop ? w.loop.map(x => Math.round(x * sc)) : null;
-    parts.push({ name: base(f.name).slice(0, 14).toUpperCase(), wav: f.bytes, root: root == null ? 60 : root, lo: lo == null ? 0 : lo, hi: hi == null ? 127 : Math.max(lo || 0, hi),
-      dyn: o.lovel != null ? +o.lovel : 0, rr: 1, tune: -((+o.tune || 0) + 100 * (+o.transpose || 0)), loop, peak: w ? peakOf(w.data) : 0 });
-  }
-  if (!parts.length) return null;
-  return { name: (name || nameOf(parts.map(p => ({ name: p.name })))).slice(0, 14).toUpperCase(), parts: level(zoneUp(parts)) };
+  return {name:(name||'Instrument').slice(0,14).toUpperCase(),parts:zoneUp(parts),control,curves,warnings};
 };
 
 // ======================================================================= SoundFont 2
-// its first preset (the lowest bank and number): each sample once (the zones that share it joined: their key ranges, the
-// lowest velocity), the left of a stereo pair
+// its first preset (the lowest bank and number): shared PCM, separate velocity and key ranges
 I.fromSF2 = (bytes, name) => {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), tag = /** @param {number} o */ o => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
   if (bytes.length < 12 || tag(0) !== 'RIFF' || tag(8) !== 'sfbk') return null;
   /** @type {Record<string, [number, number]>} */
   const chunks = {};
   /** @param {number} a @param {number} b */
-  const walk = (a, b) => { for (let o = a; o + 8 <= b;) { const id = tag(o), n = dv.getUint32(o + 4, true); if (id === 'LIST') walk(o + 12, o + 8 + n); else chunks[id] = [o + 8, n]; o += 8 + n + (n & 1); } };
+  const walk = (a, b, depth=0) => {
+    if (depth>8 || b>bytes.length) throw Error('Invalid SoundFont list');
+    for (let o=a;o+8<=b;) {
+      const id=tag(o), n=dv.getUint32(o+4,true);
+      if (o+8+n>b) throw Error('Truncated SoundFont');
+      if (id==='LIST') walk(o+12,o+8+n,depth+1);
+      else chunks[id]=[o+8,n];
+      o+=8+n+(n&1);
+    }
+  };
   walk(12, bytes.length);
   for (const k of ['smpl', 'phdr', 'pbag', 'pgen', 'inst', 'ibag', 'igen', 'shdr']) if (!chunks[k]) return null;
   /** @param {string} k @param {number} size */
-  const recs = (k, size) => { const [o, n] = chunks[k], out = []; for (let i = 0; i + size <= n; i += size) out.push(o + i); return out; };
+  const recs = (k, size) => { const [o, n] = chunks[k], out = []; if(n>size*65536) throw Error('SoundFont table too large'); for (let i = 0; i + size <= n; i += size) out.push(o + i); return out; };
   /** @param {number} o @param {number} n */
   const str = (o, n) => { let s = ''; for (let i = 0; i < n && bytes[o + i]; ++i) s += String.fromCharCode(bytes[o + i]); return s.trim(); };
   const phdr = recs('phdr', 38).map(o => ({ name: str(o, 20), preset: dv.getUint16(o + 20, true), bank: dv.getUint16(o + 22, true), bag: dv.getUint16(o + 24, true) }));
@@ -208,46 +251,70 @@ I.fromSF2 = (bytes, name) => {
   const shdr = recs('shdr', 46).map(o => ({ name: str(o, 20), start: dv.getUint32(o + 20, true), end: dv.getUint32(o + 24, true), ls: dv.getUint32(o + 28, true), le: dv.getUint32(o + 32, true),
     rate: dv.getUint32(o + 36, true), pitch: bytes[o + 40], corr: dv.getInt8(o + 41), type: dv.getUint16(o + 44, true) }));
   /** @param {number[]} bags @param {Gen[]} gen @param {number} a @param {number} b */
-  const zones = (bags, gen, a, b) => { const out = /** @type {Zone[]} */ ([]); for (let z = a; z < b; ++z) { const g = /** @type {Zone} */ ({}); for (let k = bags[z]; k < bags[z + 1]; ++k) g[gen[k].op] = gen[k]; out.push(g); } return out; };
+  const zones = (bags, gen, a, b) => { if (b>=bags.length || b<a) throw Error('Invalid SoundFont zones'); const out = /** @type {Zone[]} */ ([]); for (let z = a; z < b; ++z) { const g = /** @type {Zone} */ ({}); for (let k = bags[z]; k < bags[z + 1]; ++k) g[gen[k].op] = gen[k]; out.push(g); } return out; };
   const presets = phdr.slice(0, -1).map((p, i) => Object.assign(p, { end: phdr[i + 1].bag })).sort((a, b) => a.bank - b.bank || a.preset - b.preset);
   if (!presets.length) return null;
   const pr = presets[0], smpl = chunks.smpl[0];
   /** @param {Zone} g @param {number} op @param {number} lo @param {number} hi */
   const range = (g, op, lo, hi) => g[op] ? [Math.max(lo, g[op].lo), Math.min(hi, g[op].hi)] : [lo, hi];
-  /** @type {Map<number, { s: typeof shdr[number], st: number, en: number, root: number, lo: number, hi: number, dyn: number, tune: number, loop: number[] | null }>} */
+  /** @type {Map<number, { s: typeof shdr[number], region:Record<string,number|string>, st: number, en: number, root: number, lo: number, hi: number, dyn: number, tune: number, loop: number[] | null }>} */
   const byKey = new Map();
+  let audioBytes=0, inspected=0;
+  const recordings = new Map();
   const pz = zones(pbag, pgen, pr.bag, pr.end), pglob = /** @type {Zone} */ (pz.length && !pz[0][41] ? pz[0] : {});
   for (const pg of pz) {
     if (!pg[41]) continue;
     const ins = inst[pg[41].v & 0xffff], next = inst[(pg[41].v & 0xffff) + 1];
     if (!ins || !next) continue;
+    if ((inspected+=next.bag-ins.bag)>65536) throw Error('Too many SoundFont zones');
     const iz = zones(ibag, igen, ins.bag, next.bag), iglob = /** @type {Zone} */ (iz.length && !iz[0][53] ? iz[0] : {});
     const [pkl, pkh] = range(Object.assign({}, pglob, pg), 43, 0, 127), [pvl, pvh] = range(Object.assign({}, pglob, pg), 44, 0, 127);
     for (const z of iz) {
       if (!z[53]) continue;
       const g = Object.assign({}, iglob, z), s = shdr[g[53].v & 0xffff];
-      if (!s || s.type & 0x8000 || s.type === 4 || s.end <= s.start) continue; // (ROM samples; the right of a pair)
+      if (!s || s.type & 0x8000 || s.rate<1000 || s.rate>768000 || s.end <= s.start) continue; // ROM samples and invalid recordings
       const [kl, kh] = range(g, 43, pkl, pkh), [vl, vh] = range(g, 44, pvl, pvh);
       if (kl > kh || vl > vh) continue;
       const add = /** @param {number} op */ op => (g[op] ? g[op].v : 0);
       const st = s.start + add(0) + 32768 * add(4), en = s.end + add(1) + 32768 * add(12);
-      const root = g[58] && g[58].v >= 0 ? g[58].v : s.pitch, key = g[53].v & 0xffff; // (a sample once: FluidR3's nine velocity zones are one sample through a filter)
+      const root = g[58] && g[58].v >= 0 ? g[58].v : s.pitch;
       const loops = (add(54) & 1) === 1, ls = s.ls + add(2) + 32768 * add(45) - st, le = s.le + add(3) + 32768 * add(50) - st;
       const tune = -(s.corr + 100 * add(51) + add(52) + 100 * ((pg[51] || pglob[51] || { v: 0 }).v) + ((pg[52] || pglob[52] || { v: 0 }).v));
-      const have = byKey.get(key);
-      if (have) { have.lo = Math.min(have.lo, kl); have.hi = Math.max(have.hi, kh); have.dyn = Math.min(have.dyn, vl); continue; }
-      byKey.set(key, { s, st, en, root: root > 127 ? 60 : root, lo: kl, hi: kh, dyn: vl, tune, loop: loops && ls >= 0 && le - ls >= 8 ? [ls, le] : null });
+      if (st<0 || en<=st || en>chunks.smpl[1]/2 || byKey.size>=8192) continue;
+      const total=/** @param {number} op */ op=>add(op)+(pg[op]||pglob[op]||{v:0}).v;
+      /** @type {Record<string,number|string>} */
+      const region={lokey:kl,hikey:kh,lovel:vl,hivel:vh,pitch_keycenter:root>127?60:root,tune:-tune,
+        loop_mode:loops?(add(54)===3?'loop_sustain':'loop_continuous'):'no_loop',
+        volume:-total(48)/10,pan:total(17)/5,pitch_keytrack:g[56]?add(56):100};
+      if (g[57]) region.group=region.off_by=add(57);
+      if (!g[17] && (s.type===2 || s.type===4)) region.pan=s.type===2?-100:100;
+      for (const [op,key] of /** @type {[number,string][]} */ ([[33,'delay'],[34,'attack'],[35,'hold'],[36,'decay'],[38,'release']]))
+        if (g[op]||pg[op]||pglob[op]) region['ampeg_'+key]=2**(total(op)/1200);
+      region.ampeg_sustain=100*10**(-total(37)/200);
+      if (g[8]) region.cutoff=8.176*2**(total(8)/1200);
+      byKey.set(byKey.size, {s,st,en,root:Number(region.pitch_keycenter),lo:kl,hi:kh,dyn:vl,tune,region,loop:loops && ls>=0 && le-ls>=8?[ls,le]:null});
     }
   }
   /** @type {RawPart[]} */
   const parts = [];
   for (const z of byKey.values()) {
-    const n = Math.min(z.en - z.st, Math.floor(z.s.rate * MAX_S)), pcm = new Int16Array(n);
-    for (let i = 0; i < n; ++i) { const o = smpl + 2 * (z.st + i); pcm[i] = o + 1 < bytes.length ? dv.getInt16(o, true) : 0; }
-    let pk = 0; for (let i = 0; i < n; ++i) pk = Math.max(pk, Math.abs(pcm[i]));
-    const sc = kept(z.s.rate);
-    parts.push({ name: z.s.name.slice(0, 14).toUpperCase(), wav: P().wav(pcm, z.s.rate), root: z.root, lo: z.lo, hi: z.hi, dyn: z.dyn, rr: 1, tune: z.tune,
-      loop: z.loop && z.loop[1] <= n ? z.loop.map(x => Math.round(x * sc)) : null, peak: pk / 32768 });
+    const n=z.en-z.st, sc=kept(z.s.rate);
+    if (n>MAX_FRAMES) throw Error('SoundFont recording too long');
+    const id=z.st+':'+z.en+':'+z.s.rate;
+    if (!recordings.has(id)) {
+      if ((audioBytes+=2*n)>256*1024*1024) throw Error('SoundFont exceeds 256 MiB');
+      const pcm=new Int16Array(n);
+      let pk=0;
+      for (let i=0;i<n;++i) {
+        pcm[i]=dv.getInt16(smpl+2*(z.st+i),true);
+        pk=Math.max(pk,Math.abs(pcm[i]));
+      }
+      recordings.set(id,{wav:P().wav(pcm,z.s.rate),peak:pk/32768});
+    }
+    if (z.loop && z.loop[1]<=n) { z.region.loop_start=Math.round(z.loop[0]*sc); z.region.loop_end=Math.round(z.loop[1]*sc)-1; }
+    else z.region.loop_mode='no_loop';
+    parts.push({ name: z.s.name.slice(0, 14).toUpperCase(), region:z.region, ...recordings.get(id), root: z.root, lo: z.lo, hi: z.hi, dyn: z.dyn, rr: 1, tune: z.tune,
+      loop: z.loop && z.loop[1] <= n ? z.loop.map(x => Math.round(x * sc)) : null });
   }
   if (!parts.length) return null;
   return { name: (name || pr.name || 'SOUNDFONT').toUpperCase().slice(0, 14).trim(), parts: level(zoneUp(parts)) };
@@ -260,22 +327,60 @@ I.plan = files => {
   const sf2 = files.find(f => ext(f.name) === 'sf2');
   if (sf2) return I.fromSF2(sf2.bytes, base(sf2.name).toUpperCase());
   const sfz = files.find(f => ext(f.name) === 'sfz');
-  if (sfz) return I.fromSFZ(new TextDecoder().decode(sfz.bytes), files, base(sfz.name).toUpperCase());
+  if (sfz) return I.fromSFZ(new TextDecoder().decode(sfz.bytes), files, base(sfz.name).toUpperCase(), sfz.path||sfz.name);
   return I.fromNamed(files.filter(f => ['wav', 'wave', 'aif', 'aiff', 'flac'].includes(ext(f.name))));
 };
 // each part imported (in the RAM's room), then made its zone: {name, zones, layers, got, first} (got < parts: RAM full)
+// Each distinct recording enters RAM once. Regions hold only its bank indices.
 I.load = async plan => {
-  const m = M();
-  let got = 0, first = -1;
+  const m=M(), loaded=new Map(), regions=[], warnings=[...(plan.warnings||[])];
+  let got=0, first=-1;
+  /** @param {InstPart} p @param {Uint8Array} bytes @param {number|null} peak */
+  const put=async (p,bytes,peak) => {
+    const i=await m.importSample(new Uint8Array(bytes).buffer,p.name,true);
+    if (!(typeof i==='number' && i>=0)) throw Error('Cannot decode or out of sample RAM');
+    await m.sampleZone(i,{group:plan.name,root:p.root,lo:p.lo,hi:p.hi,vel:p.vel,rr:p.rr||1,tune:p.tune||0,
+      loop:p.loop||null,peak:peak??undefined},true);
+    if (first<0) first=i;
+    return i;
+  };
   for (const p of plan.parts) {
-    const w = p.wav, i = await m.importSample(w.slice().buffer, p.name, true);
-    if (typeof i !== 'number' || i < 0) break;
-    await m.sampleZone(i, { group: plan.name, root: p.root, lo: p.lo, hi: p.hi, vel: p.vel, rr: p.rr || 1, tune: p.tune || 0, loop: p.loop || null, peak: p.peak == null ? undefined : p.peak }, true);
-    if (first < 0) first = i;
+    let ids=loaded.get(p.wav);
+    if (!ids) {
+      ids={sample:-1};
+      loaded.set(p.wav,ids);
+      if (p.wav) try {
+        let channels=p.asset?.meta?.channels, rate=p.asset?.meta?.rate;
+        if (p.asset && !channels && !p.asset.meta?.data && typeof OfflineAudioContext!=='undefined') {
+          const ctx=new OfflineAudioContext(2,1,Math.min(48000,rate||48000));
+          const buf=await ctx.decodeAudioData(p.wav.slice().buffer);
+          if (buf.length>MAX_FRAMES) throw Error('Recording too long');
+          rate=buf.sampleRate;
+          channels=Array.from({length:Math.min(2,buf.numberOfChannels)},(_,c)=>buf.getChannelData(c));
+        }
+        if (channels) {
+          for (const [c,data] of channels.entries()) {
+            const pcm=Int16Array.from(data,v=>Math.round(Math.max(-1,Math.min(1,v))*32767));
+            ids[c?'right':'sample']=await put(p,P().wav(pcm,rate),peakOf(data));
+          }
+        } else ids.sample=await put(p,p.wav,p.peak);
+      } catch (e) { warnings.push(p.name+' — '+String(e)); }
+    }
+    if (p.wav && ids.sample<0) continue;
     ++got;
+    if (p.region) regions.push({...p.region,...ids});
   }
   if (m.refreshSamples) await m.refreshSamples();
-  const zones = new Set(plan.parts.slice(0, got).map(p => p.lo + ':' + p.hi)).size, layers = Math.max(0, ...plan.parts.slice(0, got).map(p => p.vel));
-  return { name: plan.name, zones, layers, got, first, of: plan.parts.length };
+  for (const [wav,{sample}] of loaded) {
+    const s=m.samples?.[sample];
+    if (!s || !wav) continue;
+    const p=plan.parts.find(x=>x.wav===wav);
+    if (!p || s.len==null) continue;
+    const data=p.asset?.meta?.data;
+    if (data && s.len<Math.floor(data.length*kept(p.asset.meta.rate))) warnings.push(p.name+' shortened to fit RAM');
+  }
+  const zones=new Set(plan.parts.map(p=>p.lo+':'+p.hi)).size,layers=Math.max(0,...plan.parts.map(p=>p.vel));
+  return {name:plan.name,zones,layers,got,first,of:plan.parts.length,warnings,
+    sampler:{regions,control:plan.control||{},curves:plan.curves||[]}};
 };
 })();

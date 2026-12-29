@@ -372,6 +372,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [ECHO](ref-mangles.md#echo), Mangles
 - [Editing a clip](../recording.md#editing-a-clip), Recording audio
+- [Editing regions](../samples.md#editing-regions), Samples
 - [Editing the curve](../freqlab.md#editing-the-curve), Freqlab
 - [Effects](ref-controls.md#effects), Controls
 - [EFFECTS](ref-destinations.md#effects), Modulation destinations
@@ -548,6 +549,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## I
 
 - [If](../spl-statements.md#if), Statements
+- [Importing an SFZ or SoundFont](../samples.md#importing-an-sfz-or-soundfont), Samples
 - [In a script](../synth-book.md#in-a-script), Synth Book
 - [In another music program](../files.md#in-another-music-program), Songs and files
 - [Insert](../song-format.md#insert), The song format
@@ -986,6 +988,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Saving a disk and opening it](../files.md#saving-a-disk-and-opening-it), Songs and files
 - [Saving a pattern](../delaylab.md#saving-a-pattern), Delaylab
 - [Saving a score](../score.md#saving-a-score), The score
+- [Saving SFZ](../samples.md#saving-sfz), Samples
 - [Saving the notes as a MIDI file](../midi.md#saving-the-notes-as-a-midi-file), MIDI
 - [Saving your own sound](../tracks.md#saving-your-own-sound), Tracks
 - [Say](../spl-statements.md#say), Statements

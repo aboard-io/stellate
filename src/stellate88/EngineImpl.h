@@ -167,6 +167,7 @@ template <class L, class T, class F> bool lend(L& from, T*& at, const bool& on, 
 template <class L, class T> bool lend(L& from, T*& at, const bool& on) { return lend(from, at, on, [](const T&) { return true; }); }
 
 struct Engine::Voice {
+    regions::Key regionKey;
     Gesture gesture;
     int bowAt = 0;                 // samples into a string control step
     float bowFrom[numOps] = {};    // beginning of its gain ramp
@@ -332,6 +333,7 @@ struct LayerRt {
 struct Layers { std::vector<LayerRt> at; NoteList pre; explicit Layers(int n) : at(size_t(n)) {} };
 
 struct Engine::TrackRt : LiveRt {
+    regions::Player sampler;
     // PLAYS INTO (Hands.cpp), on a track others play into: the tracks holding each key (a bit each; [0] its own voices',
     // [1 + j] its MANGLE layer j's) and when each was last struck
     uint64_t keys[1 + maxLayers][128] = {}; // (two bits a track: its sequence's, and 32 up its hand's)

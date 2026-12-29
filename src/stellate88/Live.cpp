@@ -432,6 +432,12 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
                 const auto& out = rt.outs[note][j];
                 if (out.own == keyStroke(src, note)) in.struck.close(out.n, out.own, false, std::max(0, blockPos), rvel, t);
             }
+            for (int j = 0; j < numVoices; ++j) {
+                Voice& v = voiceAt(playsOn[t], j);
+                if (v.on && v.held && v.note == note && basePatchOf(v).sampler)
+                    in.sampler.event(*basePatchOf(v).sampler, v.regionKey, v.age, 1,
+                        double(sampleClock + uint64_t(blockPos) - v.regionKey.at) / sr);
+            }
             rt.sustained[note] |= 1u << src;
             rt.keyRel[note] = uint8_t(rvel & 127);
             recordOff(t, note, rvel, src);
@@ -514,6 +520,8 @@ void Engine::handleMidi(const MidiEvent& e) {
         } else if (type == 0xE0) {
             rt.bend = float(((e.d2 << 7) | e.d1) - 8192) / 8192.f * mpe.range[ch]; // (2 semitones, unless RPN 0 said otherwise)
         } else if (type == 0xB0) {
+            rt.sampler.cc[e.d1 & 127] = (e.d2 & 127) + 1;
+            if (e.d1 == 121) std::fill_n(rt.sampler.cc, 128, 0);
             switch (e.d1) {
             case 1: rt.modWheel = float(e.d2) / 127.f; break;
             case 5: // glide time: 0..127 is 0..1.5 s, on a curve

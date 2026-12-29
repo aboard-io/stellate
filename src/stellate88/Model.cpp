@@ -1472,6 +1472,7 @@ Patch patchFromJson(const Json& input) {
         const Json& j = direct ? settings : input;
         if (!direct) p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
         p.name = j["name"].str(p.name);
+        if (j["sampler"].isObject()) p.sampler = regions::read(j["sampler"]);
         p.filter = std::clamp(inum(j, "filter", p.filter), 0, isd::FILTER_COUNT - 1);
         p.fshape = clampf(num(j, "fshape", 64), 0, 127);
         p.filter2 = std::clamp(inum(j, "filter2", 0), 0, isd::FILTER_COUNT - 1);

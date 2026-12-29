@@ -2845,6 +2845,18 @@
     "text": "Purpose"
    },
    {
+    "id": "importing-an-sfz-or-soundfont",
+    "text": "Importing an SFZ or SoundFont"
+   },
+   {
+    "id": "editing-regions",
+    "text": "Editing regions"
+   },
+   {
+    "id": "saving-sfz",
+    "text": "Saving SFZ"
+   },
+   {
     "id": "putting-a-sample-on-a-track",
     "text": "Putting a sample on a track"
    },

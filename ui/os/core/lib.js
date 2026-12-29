@@ -294,7 +294,10 @@ L.songFromPNG = async bytes => {
       const old = (o.userSamples || [])[k]; if (old && ni >= 0) map[old.index] = ni;
       if (old && old.zone && ni >= 0 && M.sampleZone) { let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v)); await M.sampleZone(ni, Object.assign({}, old.zone, { peak: pk / 32767 })); } // (its level as saved)
     }
-    for (const t of o.tracks) for (const p of [t.patch].concat(t.kit || []).filter(Boolean)) for (const op of p.ops || []) if (op.type === 'SAMPLE' && map[op.sample] != null) op.sample = map[op.sample];
+    for (const t of o.tracks) for (const p of [t.patch].concat(t.kit || []).filter(Boolean)) {
+      for (const op of p.ops || []) if (op.type === 'SAMPLE' && map[op.sample] != null) op.sample = map[op.sample];
+      for (const r of p.sampler?.regions || []) for (const k of ['sample','right']) if (map[r[k]] != null) r[k]=map[r[k]];
+    }
     delete o.userSamples; json = JSON.stringify(o);
   } else if (/"userSamples"/.test(json)) { const o = JSON.parse(json); delete o.userSamples; json = JSON.stringify(o); }
   const o = JSON.parse(json);

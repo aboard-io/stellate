@@ -382,11 +382,11 @@ The commands are `op.morphMode k value` (0 OFF, 1 ENV, 2 AUTO), `op.morphAxis k 
 
 **Files by name.** The root is the last note in the name, where C4 is 60: `C#4`, `Cs4`, `Db4` and `F#-1` all work. Without one it is a number by itself from 12 to 120. A dynamic is `v`, `vel`, `velocity`, `layer` or `l` with a number, or a word from `ppp` to `fff`. `rr2` is a turn in a round robin. Each root's keys run halfway to its neighbours, the lowest down to 0 and the highest up to 127. The dynamics found become layers from 1. The instrument's name is the words that the files share, else the folder's, cut to 14 letters. A loop in a WAV's `smpl` chunk is kept.
 
-**SFZ.** The headers `<control>` (for `default_path`), `<global>`, `<master>`, `<group>` and `<region>`. The opcodes `sample`, `key`, `lokey`, `hikey`, `pitch_keycenter`, `lovel`, `tune`, `transpose`, `loop_start`, `loop_end` and `loop_mode`. A sample is found by its file name; the folder is ignored.
+**SFZ.** The [reader and writer](../../ui/os/core/sfz.js) resolve paths inside the supplied files and expand includes, variables and inherited settings. See the [opcode census and limits](../SFZ.md). The song and SPL store the expanded map in `patch.sampler`. Its `regions` refer by `sample` and optional `right` to the same recordings as the rest of the machine. Loop ends and key and velocity bounds here are inclusive. Crossfade is in seconds. `control` holds controller defaults and `curves` holds numbered point sets.
 
-**SoundFont.** The first preset, by bank and then number. Each sample is taken once, with its zones joined, and cut at 12 seconds. The right side of a stereo pair and ROM samples are left out. Root keys, tuning, loops, and the overlap of the preset's and the instrument's ranges are kept.
+**SoundFont.** The first preset by bank and number uses the same map. Each recording can serve multiple regions with different ranges, tuning, envelopes and loops. Stereo sides play as separate panned regions. ROM samples are unavailable.
 
-The levels between the samples are kept, with the loudest at 0.95. When the RAM is full the import stops and says how many samples are in.
+[The engine](../../src/stellate88/Regions.cpp) compiles the map at patch read time. A mapped patch plays through up to 96 sample heads per track in place of its ordinary operator graph. A head reads the bank directly. Its loop interpolation wraps neighbours at the seam. [Sampler commands](../../ui/os/app/regions.js) edit the song and write an SFZ package or capture a track at chosen keys and velocities. See [Samples](../../ui/docs/samples.md) for the editor.
 
 Each sample is a user sample with a zone, set by the engine call `sampleZone(i, zone)` and saved in the song as `userSamples[].zone`:
 
@@ -400,9 +400,9 @@ Each sample is a user sample with a zone, set by the engine call `sampleZone(i, 
 | `loop` | `[start, end]` in frames, at least 8 apart |
 | `peak` | the level it is brought to |
 
-A key plays the samples whose keys take it. The velocity picks the layer, in equal parts of 128.
+For ordinary operators the velocity picks the layer in equal parts of 128. A region map instead tests every interval explicitly, allowing gaps and overlaps. The bank zone loop end is exclusive.
 
-Tests: `tests/s88cards.cpp`, and `tests/commands/tests.js`.
+Tests include `tests/sfz.test.mjs`, `tests/sfz-commands.test.mjs`, `tests/sfz-legacy.test.mjs` and `tests/s88cards.cpp`.
 
 ## 46. RESAMPLE TO CUBE
 

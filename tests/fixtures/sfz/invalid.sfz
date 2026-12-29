@@ -1,0 +1,2 @@
+#include "../outside.inc"
+<region> sample=tone.wav

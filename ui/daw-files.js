@@ -59,8 +59,8 @@ async function open(g, file) {
   } catch (e) { g.say(String(e.message || e)); }
 }
 /** files handed over, by a drop or the picker: the sounds among them where they were let go, or else the first as the song */
-const take = (g, files, at) => { const l = [...files], s = l.filter(isSound), films = l.filter(isFilm); return films.length ? toFilm(g, films) : s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
-const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.png,.json,.s88,.spl,.txt,.scl,.kbm,.dawproject,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*,video/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
+const take = (g, files, at) => { const l = [...files], s = l.filter(isSound), films = l.filter(isFilm); if (l.some(f=>/\.(sfz|sf2|zip)$/i.test(f.name))) { g.samplerFiles=l; g.enter('room:sampler'); return false; } return films.length ? toFilm(g, films) : s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
+const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.sfz,.sf2,.zip,.inc,.png,.json,.s88,.spl,.txt,.scl,.kbm,.dawproject,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*,video/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
 
 // ======================================================================= a sound file, and where it goes
 const S = () => M.song, isRow = t => !!S().tracks[t] && S().tracks[t].mode === 4;
@@ -224,6 +224,9 @@ const items = (g, el) => {
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) unmark(); });
-addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault(); take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
+addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d ? [...d.files] : []; unmark(); if (!files.length || e.defaultPrevented || !g) return; e.preventDefault();
+  const entries=[...d.items].map(i=>i.webkitGetAsEntry?.()).filter(Boolean);
+  if (entries.some(x=>x.isDirectory)) { g.samplerFiles=entries; g.enter('room:sampler'); return; }
+  take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
 window.S88DawFiles = { isSound, items, save, keepIt, saveAs, open, land, placeAt, link };
 })();

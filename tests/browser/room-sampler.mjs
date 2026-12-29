@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {chromium,home} from './site.mjs';
+const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+try {
+  const page=await browser.newPage({viewport:{width:390,height:840},hasTouch:true});
+  const errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if (url.origin!==new URL(home()).origin) return route.abort();
+    const name=decodeURIComponent(url.pathname.slice(1))||'index.html';
+    const base=resolve(/^s88engine\.(js|wasm)$/.test(name)?process.env.S88_ENGINE_DIR||'ui':'ui');
+    const path=resolve(base,name);
+    if (!path.startsWith(base+'/') || !existsSync(path)) return route.fulfill({status:404});
+    return route.fulfill({path,headers:{'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'}});
+  });
+  await page.goto(home(''));
+  await page.waitForFunction(()=>window.S88Surface?.whole);
+  await page.evaluate(()=>{S88Surface.page.U.t=1;S88Surface.visit('room:sampler/in',0);});
+  const file=page.getByRole('button',{name:'Files',exact:true});
+  const [chooser]=await Promise.all([page.waitForEvent('filechooser'),file.click()]);
+  const wave=await page.evaluate(()=>Array.from(S88PNG.wav(Int16Array.from({length:4096},(_,i)=>Math.sin(i*Math.PI/24)*17000),48000)));
+  await chooser.setFiles([{name:'zone.sfz',mimeType:'text/plain',buffer:Buffer.from('<region> sample=reed.wav lokey=24 hikey=72')},
+    {name:'reed.wav',mimeType:'audio/wav',buffer:Buffer.from(wave)}]);
+  const rect=page.locator('canvas[aria-label="Key and velocity ranges"]');
+  try {await rect.waitFor({timeout:8000});} catch(e){console.log((await page.locator('body').innerText()).slice(-550));throw e;}
+  const b=await rect.boundingBox();
+  await page.mouse.move(b.x+b.width*.4,b.y+80);await page.mouse.down();
+  await page.mouse.move(b.x+b.width*.45,b.y+80);await page.mouse.up();
+  const region=()=>page.evaluate(()=>S88.song.tracks[1].patch.sampler.regions[0]);
+  assert((await region()).lokey>24);
+  await page.getByRole('button',{name:'Find a loop'}).click();
+  await page.waitForFunction(()=>S88.song.tracks[1].patch.sampler.regions[0].loop_end>0);
+  assert.equal((await region()).loop_mode,'loop_continuous');
+  const [zip]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Save SFZ'}).click()]);
+  assert.match(zip.suggestedFilename(),/\.zip$/);
+  assert.deepEqual(errors,[]);
+} finally { await browser.close(); }

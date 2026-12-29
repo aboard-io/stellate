@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Regions.h"
 #include "Lanes.h"
 #include "SingerPhrase.h"
 #include "SingerList.h"
@@ -661,6 +662,7 @@ struct PatchVoice {
     uint32_t turns = 0; // scalar edits since load, for voices with their own modulation copy
 };
 struct Patch : PatchVoice {
+    std::shared_ptr<const regions::Map> sampler;
     PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
 };
 // the patch's algorithm as it plays: a VOICE is always heard, wherever it sits (a singer is no FM modulator: in a

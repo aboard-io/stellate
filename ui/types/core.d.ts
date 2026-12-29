@@ -421,12 +421,22 @@ interface WavRead { rate: number; data: Float32Array; loop: number[] | null }
 /** a part of an instrument: a sample, its keys lo..hi around root, its layer vel (1..), round robin, tune (cents above
  *  its root), loop (frames at 32 kHz), peak (its level over the loudest's; null unknown); dyn the dynamic it was read as */
 interface InstPart {
+  region?:Record<string,number|string>; asset?:any;
   name: string; wav: Uint8Array; root: number; lo: number; hi: number; vel: number; dyn: number; rr: number; tune: number;
   loop: number[] | null; peak: number | null;
 }
-interface InstPlan { name: string; parts: InstPart[] }
+interface InstPlan { name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
+declare var S88SFZ: {
+  parse(text:string,lookup:(path:string)=>InstFile|undefined,entry?:string):any;
+  index(files:InstFile[]):(path:string)=>InstFile|undefined;
+  files(input:File[],lazy?:boolean):Promise<InstFile[]>;
+  prepare(files:InstFile[],entry:InstFile):Promise<InstPlan|null>;
+  operator(op:Operator):SamplerMap;
+  write(name:string,map:SamplerMap):Promise<Uint8Array>;
+  capture(track:Track,keys:number[],velocities:number[]):Promise<Uint8Array>;
+};
 /** what loading made: zones, layers, parts imported (got < of: the RAM is full), the first sample's index */
-interface InstLoaded { name: string; zones: number; layers: number; got: number; first: number; of: number }
+interface InstLoaded { sampler:SamplerMap; warnings:string[]; name: string; zones: number; layers: number; got: number; first: number; of: number }
 interface S88InstApi {
   /** a note (MIDI) in a file name, null for none */
   noteIn(name: string | null | undefined): number | null;
@@ -434,7 +444,7 @@ interface S88InstApi {
   velIn(name: string | null | undefined): number | null;
   readWav(bytes: Uint8Array | null | undefined): WavRead | null;
   fromNamed(files: InstFile[]): InstPlan | null;
-  fromSFZ(text: string, files: InstFile[], name?: string): InstPlan | null;
+  fromSFZ(text: string, files: InstFile[], name?: string, entry?:string): InstPlan | null;
   fromSF2(bytes: Uint8Array, name?: string): InstPlan | null;
   /** which of these, for dropped files */
   plan(files: InstFile[]): InstPlan | null;

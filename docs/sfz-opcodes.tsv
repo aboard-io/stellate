@@ -1,0 +1,2202 @@
+opcode	instruments	status
+sample	526	held
+lovel	431	added
+hivel	430	added
+seq_position	406	added
+hikey	324	held
+lokey	324	held
+seq_length	306	added
+ampeg_release	254	added
+loop_mode	249	added
+group	227	added
+key	224	held
+amp_velcurve_63	221	added
+cutoff	207	added
+ampeg_attack	204	added
+curve_index	204	added
+off_by	204	added
+v000	204	added
+v127	204	added
+amp_velcurve_42	201	added
+ampeg_sustain	195	added
+pitch_keycenter	195	held
+fil_type	171	added
+ampeg_hold	170	added
+amp_velcurve_21	157	added
+amp_velcurve_95	154	added
+off_mode	153	added
+ampeg_decay	150	added
+bend_down	149	added
+bend_up	149	added
+volume	149	added
+pitch_keytrack	145	added
+amp_velcurve_25	141	added
+amp_velcurve_76	140	added
+amp_velcurve_85	140	added
+amp_velcurve_31	136	added
+transpose	135	held
+label_cc10	130	metadata
+label_cc7	130	metadata
+set_cc7	130	added
+offset	126	added
+label_cc101	124	metadata
+amplitude_oncc7	121	added
+off_time	121	added
+set_cc101	121	added
+pan_oncc10	120	added
+label_cc112	118	metadata
+v063	115	added
+amp_velcurve_106	113	added
+locc100	110	added
+label_cc105	108	metadata
+tune	107	held
+width	107	added
+amplitude_cc101	101	added
+amp_velcurve_51	99	added
+locc101	99	added
+label_cc113	98	metadata
+label_cc114	98	metadata
+note_polyphony	98	added
+pan	97	added
+amp_velcurve_84	95	added
+cutoff2	95	added
+fil2_type	95	added
+label_cc100	95	metadata
+amp_velcurve_101	94	added
+amplitude_cc102	92	added
+amp_velcurve_47	90	added
+hicc4	90	added
+label_cc102	90	metadata
+locc102	90	added
+locc4	90	added
+default_path	89	held
+v095	89	added
+amp_velcurve_18	88	added
+amp_velcurve_54	88	added
+label_cc4	88	metadata
+amp_velcurve_36	86	added
+label_cc117	86	metadata
+label_cc116	85	metadata
+amp_veltrack	82	added
+label_cc111	82	metadata
+set_hdcc10	82	added
+sw_hikey	82	added
+sw_last	82	added
+sw_lokey	82	added
+amp_velcurve_15	81	added
+polyphony	81	added
+label_cc107	80	metadata
+sw_default	80	added
+amp_velcurve_111	78	added
+amp_velcurve_79	78	added
+amplitude_cc103	78	added
+sw_label	78	metadata
+label_cc115	77	metadata
+lfo01_freq	77	added
+set_cc112	77	added
+lfo02_freq	76	added
+trigger	76	added
+group_label	75	metadata
+region_label	75	metadata
+ampeg_decay_curvecc109	74	added
+ampeg_decay_oncc109	74	added
+ampeg_hold_curvecc109	74	added
+ampeg_hold_oncc109	74	added
+ampeg_sustain_curvecc109	74	added
+ampeg_sustain_oncc109	74	added
+amplitude_curvecc7	74	added
+delay_cc107	74	added
+delay_curvecc107	74	added
+eq1_bw	74	per-region EQ
+eq1_freq	74	per-region EQ
+offset_cc107	74	added
+offset_curvecc107	74	added
+pan_curvecc10	74	added
+tune_cc105	74	added
+lfo02_phase	72	added
+label_cc103	70	metadata
+set_cc102	70	added
+locc103	69	added
+set_cc103	68	added
+set_cc105	67	added
+hirand	66	added
+lorand	66	added
+amp_velcurve_1	65	added
+end	64	added
+locc105	64	added
+off_shape	64	unsupported extension
+label_cc21	62	metadata
+lfo01_freq_oncc112	62	added
+locc80	61	added
+set_cc107	61	added
+amp_velcurve_73	60	added
+set_cc115	60	added
+set_cc116	60	added
+amp_velcurve_109	59	added
+amp_velcurve_91	59	added
+label_cc77	59	metadata
+lfo03_freq	58	added
+lfo02_wave	56	added
+lfo03_freq_oncc117	56	added
+lfo03_wave	56	added
+locc51	55	added
+v064	55	added
+hicc130	54	virtual controller
+label_cc72	54	metadata
+lfo01_delay_oncc115	54	added
+lfo01_fade_oncc116	54	added
+lfo02_freq_oncc117	54	added
+lfo03_phase	54	added
+locc130	54	virtual controller
+on_hicc130	54	virtual controller
+on_locc130	54	virtual controller
+label_cc90	53	metadata
+label_cc31	52	metadata
+lfo03_pitch_oncc117	52	added
+amp_velcurve_102	51	added
+amp_velcurve_50	51	added
+amplitude_cc81	51	added
+amp_velcurve_105	50	added
+amplitude_cc82	50	added
+eq1_gain_oncc77	50	per-region EQ
+label_cc109	50	metadata
+label_cc92	49	metadata
+lfo03_phase_oncc131	49	added
+set_cc100	49	added
+label_cc67	48	metadata
+label_cc91	48	metadata
+locc81	48	added
+set_cc10	48	added
+hicc100	47	added
+label_cc1	46	metadata
+label_cc71	46	metadata
+set_cc111	46	added
+amplitude_curvecc101	45	added
+amplitude_curvecc102	45	added
+label_cc95	45	metadata
+locc113	45	added
+label_cc25	44	metadata
+set_cc31	44	added
+v085	44	added
+hicc67	43	added
+label_cc104	43	metadata
+label_cc70	43	metadata
+locc67	43	added
+offset_random	43	added
+amp_velcurve_127	42	added
+fil_keytrack	42	added
+label_cc110	42	metadata
+lfo02_freq_lfo01_oncc117	42	extended modulation
+lfo02_pitch_oncc117	42	added
+locc52	42	added
+label_cc34	41	metadata
+label_cc80	41	metadata
+locc90	41	added
+set_cc104	41	added
+set_cc95	41	added
+hicc105	40	added
+label_cc81	40	metadata
+lfo02_phase_oncc135	40	added
+amplitude_cc83	39	added
+amplitude_cc86	39	added
+label_cc118	39	metadata
+set_cc117	39	added
+amplitude_cc93	38	added
+label_cc40	38	metadata
+label_cc93	38	metadata
+pan_oncc101	38	added
+tune_cc95	38	added
+label_cc94	37	metadata
+locc92	37	added
+amplitude_cc92	36	added
+amplitude_oncc100	36	added
+set_cc1	36	added
+set_cc110	36	added
+v001	36	added
+amplitude_cc100	35	added
+fileg_depth	35	added
+fileg_sustain	35	added
+locc82	35	added
+rt_decay	35	added
+amp_velcurve_69	34	added
+amplitude_cc112	34	added
+amplitude_cc96	34	added
+locc112	34	added
+locc83	34	added
+locc93	34	added
+master_label	34	metadata
+amp_velcurve_64	33	added
+amplitude_cc113	33	added
+fileg_decay	33	added
+label_cc24	33	metadata
+label_cc36	33	metadata
+lfo01_pitch_oncc21	33	added
+lfo02_freq_lfo01_oncc112	33	extended modulation
+lfo03_freq_lfo2_oncc117	33	extended modulation
+ampeg_attack_shape	32	unsupported extension
+label_cc106	32	metadata
+label_cc33	32	metadata
+label_cc74	32	metadata
+label_cc76	32	metadata
+set_cc81	32	added
+set_cc90	32	added
+ampeg_release_oncc107	31	added
+amplitude_cc114	31	added
+label_cc32	31	metadata
+label_cc39	31	metadata
+label_cc42	31	metadata
+label_cc43	31	metadata
+label_cc82	31	metadata
+locc114	31	added
+resonance	31	added
+amp_velcurve_28	30	added
+ampeg_release_oncc104	30	added
+label_cc37	30	metadata
+label_cc41	30	metadata
+v041	30	added
+v048	30	added
+v055	30	added
+v069	30	added
+v075	30	added
+v080	30	added
+amp_velcurve_14	29	added
+amp_velcurve_56	29	added
+amp_velcurve_90	29	added
+amp_velcurve_98	29	added
+ampeg_decay_curvecc89	29	added
+ampeg_decay_curvecc99	29	added
+ampeg_decay_oncc89	29	added
+ampeg_decay_oncc99	29	added
+ampeg_hold_curvecc89	29	added
+ampeg_hold_curvecc99	29	added
+ampeg_hold_oncc89	29	added
+ampeg_hold_oncc99	29	added
+ampeg_sustain_curvecc89	29	added
+ampeg_sustain_curvecc99	29	added
+ampeg_sustain_oncc89	29	added
+ampeg_sustain_oncc99	29	added
+amplitude_cc94	29	added
+cutoff_cc87	29	added
+cutoff_cc97	29	added
+cutoff2_cc88	29	added
+cutoff2_cc98	29	added
+fileg_attack	29	added
+hicc80	29	added
+hicc90	29	added
+label_cc20	29	metadata
+label_cc30	29	metadata
+label_cc38	29	metadata
+label_cc44	29	metadata
+label_cc83	29	metadata
+label_cc96	29	metadata
+locc53	29	added
+tune_cc85	29	added
+bend_smooth	28	unsupported extension
+label_cc35	28	metadata
+label_cc98	28	metadata
+lfo01_pitch_oncc111	28	added
+locc42	28	added
+var01_mod	28	extended modulation
+width_oncc31	28	added
+amp_velcurve_108	27	added
+amp_velcurve_72	27	added
+label_cc15	27	metadata
+locc94	27	added
+set_cc106	27	added
+set_cc40	27	added
+set_cc72	27	added
+sw_hilast	27	added
+sw_lolast	27	added
+var01_oncc131	27	extended modulation
+ampeg_attack_oncc100	26	added
+locc111	26	added
+set_cc43	26	added
+var01_cutoff	26	extended modulation
+label_cc119	25	metadata
+label_cc45	25	metadata
+lfo01_volume_oncc114	25	added
+locc30	25	added
+set_cc44	25	added
+set_cc70	25	added
+set_cc82	25	added
+tune_curvecc34	25	added
+ampeg_decay_shape	24	unsupported extension
+amplitude_cc43	24	added
+label_cc17	24	metadata
+label_cc22	24	metadata
+label_cc46	24	metadata
+label_cc75	24	metadata
+label_cc85	24	metadata
+label_cc86	24	metadata
+locc23	24	added
+set_cc15	24	added
+set_cc16	24	added
+set_cc17	24	added
+set_cc42	24	added
+amp_velcurve_112	23	added
+group_volume	23	added
+label_cc23	23	metadata
+label_cc47	23	metadata
+lfo01_cutoff	23	added
+lfo01_cutoff_oncc113	23	added
+master_volume	23	added
+pan_curvecc33	23	added
+set_cc32	23	added
+set_cc33	23	added
+set_cc86	23	added
+ampeg_attack_oncc24	22	added
+ampeg_release_oncc24	22	added
+amplitude_cc105	22	added
+amplitude_cc80	22	added
+cutoff_cc92	22	added
+fileg_attackcc94	22	added
+fileg_decaycc95	22	added
+fileg_depthcc93	22	added
+label_cc27	22	metadata
+label_cc49	22	metadata
+label_cc84	22	metadata
+locc31	22	added
+locc70	22	added
+locc71	22	added
+locc72	22	added
+offset_curvecc25	22	added
+offset_oncc25	22	added
+resonance_cc91	22	added
+set_cc34	22	added
+v004	22	added
+v035	22	added
+v77	22	added
+var01_oncc92	22	extended modulation
+var02_curvecc133	22	extended modulation
+var02_curvecc90	22	extended modulation
+var02_cutoff	22	extended modulation
+var02_mod	22	extended modulation
+var02_oncc133	22	extended modulation
+var02_oncc90	22	extended modulation
+volume_curvecc24	22	added
+volume_oncc24	22	added
+amplitude_cc42	21	added
+label_cc18	21	metadata
+locc20	21	added
+set_cc18	21	added
+set_cc30	21	added
+amp_velcurve_100	20	added
+amp_velcurve_120	20	added
+amp_velcurve_32	20	added
+amplitude_cc39	20	added
+amplitude_cc47	20	added
+amplitude_cc71	20	added
+amplitude_cc72	20	added
+label_cc400	20	metadata
+label_cc401	20	metadata
+label_cc48	20	metadata
+locc107	20	added
+locc27	20	added
+locc39	20	added
+locc47	20	added
+set_cc114	20	added
+set_cc4	20	added
+set_cc92	20	added
+ampeg_decay_oncc102	19	added
+ampeg_hold_oncc101	19	added
+ampeg_release_curvecc4	19	added
+ampeg_release_oncc4	19	added
+ampeg_sustain_oncc103	19	added
+amplitude_cc30	19	added
+amplitude_cc4	19	added
+amplitude_cc70	19	added
+amplitude_cc85	19	added
+amplitude_curvecc4	19	added
+amplitude_smoothcc4	19	unsupported extension
+hicc21	19	added
+label_cc108	19	metadata
+label_cc120	19	metadata
+label_cc29	19	metadata
+label_cc53	19	metadata
+label_cc73	19	metadata
+lfo03_freq_lfo02_oncc117	19	extended modulation
+locc21	19	added
+locc25	19	added
+locc85	19	added
+param_offset	19	external effect
+set_cc108	19	added
+set_cc400	19	bank control
+set_cc401	19	bank control
+set_cc41	19	added
+set_cc80	19	added
+type	19	external effect
+amp_velcurve_35	18	added
+amp_velcurve_96	18	added
+ampeg_decay_oncc76	18	added
+ampeg_hold_oncc76	18	added
+ampeg_sustain_oncc76	18	added
+label_cc89	18	metadata
+lfo01_delay_oncc116	18	added
+lfo02_delay_oncc116	18	added
+pitcheg_delay_oncc116	18	added
+pitcheg_depth_oncc111	18	added
+set_cc53	18	added
+set_cc75	18	added
+set_hdcc72	18	added
+v077	18	added
+amp_velcurve_38	17	added
+amp_velcurve_40	17	added
+amp_velcurve_70	17	added
+amp_velcurve_89	17	added
+ampeg_decay_curvecc76	17	added
+ampeg_hold_curvecc76	17	added
+ampeg_sustain_curvecc76	17	added
+amplitude_cc33	17	added
+amplitude_cc38	17	added
+amplitude_cc48	17	added
+label_cc122	17	metadata
+label_cc88	17	metadata
+locc38	17	added
+locc41	17	added
+locc48	17	added
+pan_curvecc36	17	added
+pan_curvecc40	17	added
+set_cc74	17	added
+set_cc83	17	added
+tune_curvecc103	17	added
+amp_velcurve_110	16	added
+amp_velcurve_114	16	added
+amp_velcurve_13	16	added
+amp_velcurve_43	16	added
+amp_velcurve_58	16	added
+amp_velcurve_81	16	added
+ampeg_decay_oncc36	16	added
+ampeg_hold_oncc36	16	added
+ampeg_release_oncc72	16	added
+ampeg_sustain_oncc36	16	added
+amplitude_cc53	16	added
+amplitude_curvecc33	16	added
+amplitude_curvecc43	16	added
+amplitude_curvecc53	16	added
+label_cc121	16	metadata
+label_cc26	16	metadata
+label_cc28	16	metadata
+label_cc50	16	metadata
+label_cc52	16	metadata
+label_cc55	16	metadata
+label_cc78	16	metadata
+label_cc87	16	metadata
+offset_cc35	16	added
+offset_cc45	16	added
+offset_cc55	16	added
+pan_cc33	16	added
+pan_cc43	16	added
+pan_cc53	16	added
+set_cc50	16	added
+set_cc52	16	added
+v042	16	added
+amp_velcurve_104	15	added
+amp_velcurve_23	15	added
+amp_velcurve_46	15	added
+amp_velcurve_92	15	added
+ampeg_decay_curvecc36	15	added
+ampeg_hold_curvecc36	15	added
+ampeg_sustain_curvecc36	15	added
+ampeg_sustain_oncc96	15	added
+amplitude_cc31	15	added
+hicc23	15	added
+label_cc19	15	metadata
+label_cc54	15	metadata
+label_cc56	15	metadata
+label_cc57	15	metadata
+label_cc59	15	metadata
+locc29	15	added
+locc59	15	added
+pan_curvecc32	15	added
+pan_curvecc43	15	added
+pan_curvecc53	15	added
+pan_curvecc82	15	added
+set_cc109	15	added
+set_cc87	15	added
+amp_velcurve_115	14	added
+ampeg_decay_curvecc70	14	added
+ampeg_decay_oncc70	14	added
+ampeg_hold_curvecc70	14	added
+ampeg_hold_oncc70	14	added
+ampeg_sustain_curvecc70	14	added
+ampeg_sustain_curvecc96	14	added
+ampeg_sustain_oncc70	14	added
+amplitude_cc40	14	added
+amplitude_cc50	14	added
+amplitude_oncc113	14	added
+amplitude_oncc80	14	added
+eg06_level0	14	extended modulation
+eg06_level1	14	extended modulation
+eg06_pitch_oncc140	14	virtual controller
+eg06_sustain	14	extended modulation
+eg06_time0	14	extended modulation
+eg06_time1	14	extended modulation
+label_cc79	14	metadata
+label_cc99	14	metadata
+lfo03_freq_lfo01_oncc117	14	extended modulation
+lfo04_freq	14	added
+lfo04_freq_oncc117	14	added
+lfo04_phase	14	added
+lfo04_phase_oncc131	14	added
+lfo04_pitch_oncc117	14	added
+lfo04_wave	14	added
+locc22	14	added
+locc74	14	added
+set_cc120	14	added
+set_cc91	14	added
+tune_oncc34	14	added
+v060	14	added
+v100	14	added
+xfin_locc1	14	added
+xfout_locc1	14	added
+amp_velcurve_39	13	added
+ampeg_decay_oncc46	13	added
+ampeg_decay_oncc56	13	added
+ampeg_hold_oncc46	13	added
+ampeg_hold_oncc56	13	added
+ampeg_sustain_oncc46	13	added
+ampeg_sustain_oncc56	13	added
+amplitude_cc32	13	added
+amplitude_cc52	13	added
+eq1_gain	13	per-region EQ
+label_cc123	13	metadata
+label_cc51	13	metadata
+lfo01_eq1freq_oncc114	13	extended modulation
+lfo01_eq1gain_oncc114	13	extended modulation
+lfo02_phase_oncc131	13	added
+locc118	13	added
+locc26	13	added
+locc32	13	added
+locc40	13	added
+locc50	13	added
+locc91	13	added
+pan_cc82	13	added
+pan_cc88	13	added
+pan_curvecc88	13	added
+set_cc122	13	added
+set_cc51	13	added
+set_cc88	13	added
+set_cc89	13	added
+sw_down	13	added
+sw_vel	13	unsupported extension
+tune_cc103	13	added
+tune_cc34	13	added
+tune_cc44	13	added
+tune_cc54	13	added
+tune_cc83	13	added
+tune_cc89	13	added
+tune_curvecc44	13	added
+tune_curvecc54	13	added
+amp_velcurve_11	12	added
+amp_velcurve_118	12	added
+amp_velcurve_45	12	added
+amp_velcurve_9	12	added
+amp_veltrack_oncc99	12	added
+ampeg_attackcc15	12	added
+ampeg_decay_curvecc46	12	added
+ampeg_decay_curvecc56	12	added
+ampeg_decay_oncc98	12	added
+ampeg_decaycc15	12	added
+ampeg_hold_curvecc46	12	added
+ampeg_hold_curvecc56	12	added
+ampeg_hold_oncc98	12	added
+ampeg_holdcc15	12	added
+ampeg_releasecc17	12	added
+ampeg_sustain_curvecc46	12	added
+ampeg_sustain_curvecc56	12	added
+ampeg_sustain_oncc98	12	added
+amplitude_cc37	12	added
+amplitude_cc49	12	added
+amplitude_cc57	12	added
+amplitude_cc59	12	added
+amplitude_oncc1	12	added
+amplitude_oncc11	12	added
+delay_cc15	12	added
+gain_oncc16	12	added
+hicc18	12	added
+hicc20	12	added
+hicc25	12	added
+label_cc11	12	metadata
+label_cc16	12	metadata
+label_cc58	12	metadata
+label_cc64	12	metadata
+lfo01_freq_oncc114	12	added
+lfo01_pitch_oncc112	12	added
+lfo02_freq_oncc114	12	added
+lfo02_pitch_oncc111	12	added
+lfo04_freq_lfo3_oncc117	12	extended modulation
+lfo04_freq_oncc136	12	added
+lfo2_freq_lfo1_oncc119	12	extended modulation
+lfo2_pitch_oncc118	12	added
+locc18	12	added
+locc37	12	added
+locc43	12	added
+locc49	12	added
+locc57	12	added
+locc64	12	added
+locc78	12	added
+locc86	12	added
+set_cc113	12	added
+set_cc19	12	added
+set_cc38	12	added
+set_cc39	12	added
+set_cc54	12	added
+set_hdcc80	12	added
+set_hdcc99	12	added
+tune_cc74	12	added
+tune_curvecc83	12	added
+tune_curvecc89	12	added
+v037	12	added
+v043	12	added
+v073	12	added
+v084	12	added
+v107	12	added
+amp_velcurve_27	11	added
+ampeg_sustain_curvecc98	11	added
+amplitude_oncc20	11	added
+amplitude_oncc24	11	added
+hicc118	11	added
+lfo02_pitch_oncc113	11	added
+locc28	11	added
+pan_cc17	11	added
+pan_cc36	11	added
+pan_oncc122	11	added
+set_cc20	11	added
+set_cc21	11	added
+set_cc22	11	added
+set_cc23	11	added
+set_cc36	11	added
+set_cc37	11	added
+set_cc45	11	added
+set_cc71	11	added
+tune_cc102	11	added
+tune_oncc123	11	added
+xfin_hicc1	11	added
+amp_velcurve_83	10	added
+ampeg_attackcc20	10	added
+ampeg_decaycc21	10	added
+ampeg_releasecc22	10	added
+amplitude_cc41	10	added
+amplitude_cc51	10	added
+amplitude_cc78	10	added
+amplitude_cc90	10	added
+amplitude_curvecc82	10	added
+amplitude_oncc22	10	added
+amplitude_oncc42	10	added
+delay_cc20	10	added
+delay_curvecc110	10	added
+delay_oncc110	10	added
+label_cc125	10	metadata
+label_cc97	10	metadata
+lfo01_volume	10	added
+locc104	10	added
+locc106	10	added
+offset_cc110	10	added
+offset_cc84	10	added
+offset_curvecc110	10	added
+offset_oncc98	10	added
+pan_cc40	10	added
+pan_cc44	10	added
+pan_curvecc102	10	added
+pan_curvecc44	10	added
+pan_oncc33	10	added
+set_cc118	10	added
+set_cc76	10	added
+set_hdcc22	10	added
+tune_cc108	10	added
+tune_curvecc74	10	added
+v020	10	added
+v030	10	added
+v040	10	added
+v046	10	added
+v053	10	added
+v067	10	added
+v087	10	added
+v097	10	added
+amp_velcurve_116	9	added
+amp_velcurve_59	9	added
+amp_velcurve_65	9	added
+amp_veltrack_curvecc99	9	added
+ampeg_attack_oncc98	9	added
+ampeg_decay_curvecc98	9	added
+ampeg_hold_curvecc98	9	added
+ampeg_sustain_curvecc19	9	added
+ampeg_sustain_oncc19	9	added
+amplitude_cc106	9	added
+amplitude_cc15	9	added
+amplitude_cc16	9	added
+amplitude_cc35	9	added
+amplitude_cc58	9	added
+amplitude_cc79	9	added
+amplitude_cc84	9	added
+amplitude_cc91	9	added
+amplitude_curvecc11	9	added
+amplitude_oncc21	9	added
+amplitude_oncc23	9	added
+amplitude_oncc28	9	added
+eq2_freq	9	per-region EQ
+eq3_freq	9	per-region EQ
+hicc107	9	added
+hicc19	9	added
+label_cc69	9	metadata
+locc15	9	added
+locc16	9	added
+locc19	9	added
+locc46	9	added
+locc58	9	added
+locc79	9	added
+pan_cc107	9	added
+pan_cc87	9	added
+pan_cc92	9	added
+pan_curvecc107	9	added
+pan_curvecc17	9	added
+pan_curvecc87	9	added
+pan_curvecc92	9	added
+pan_oncc81	9	added
+pitchlfo_depth_oncc1	9	added
+pitchlfo_fade	9	added
+set_cc119	9	added
+set_cc35	9	added
+set_cc73	9	added
+set_cc96	9	added
+set_cc97	9	added
+set_hdcc11	9	added
+set_hdcc20	9	added
+set_hdcc21	9	added
+set_hdcc23	9	added
+tune_cc18	9	added
+tune_cc37	9	added
+tune_cc41	9	added
+tune_cc94	9	added
+tune_curvecc18	9	added
+tune_curvecc41	9	added
+tune_curvecc95	9	added
+v031	9	added
+amp_velcurve_53	8	added
+ampeg_attack_curvecc131	8	added
+ampeg_attack_oncc131	8	added
+ampeg_attack_oncc71	8	added
+ampeg_attackcc29	8	added
+ampeg_decay_curvecc49	8	added
+ampeg_decay_curvecc90	8	added
+ampeg_decay_oncc49	8	added
+ampeg_decay_oncc90	8	added
+ampeg_hold_curvecc49	8	added
+ampeg_hold_curvecc90	8	added
+ampeg_hold_oncc49	8	added
+ampeg_hold_oncc71	8	added
+ampeg_hold_oncc90	8	added
+ampeg_releasecc29	8	added
+ampeg_sustain_curvecc121	8	added
+ampeg_sustain_curvecc49	8	added
+ampeg_sustain_curvecc90	8	added
+ampeg_sustain_oncc121	8	added
+ampeg_sustain_oncc49	8	added
+ampeg_sustain_oncc90	8	added
+amplitude	8	added
+amplitude_cc104	8	added
+amplitude_cc29	8	added
+amplitude_cc34	8	added
+amplitude_cc46	8	added
+amplitude_cc74	8	added
+amplitude_curvecc29	8	added
+amplitude_oncc26	8	added
+amplitude_oncc72	8	added
+amplitude_oncc73	8	added
+amplitude_smoothcc29	8	unsupported extension
+eq1_freq_oncc1	8	per-region EQ
+eq1_gain_oncc1	8	per-region EQ
+eq2_gain_oncc1	8	per-region EQ
+eq3_gain_oncc1	8	per-region EQ
+label_cc124	8	metadata
+label_cc3	8	metadata
+lfo01_volume_oncc113	8	added
+locc24	8	added
+locc34	8	added
+locc35	8	added
+locc77	8	added
+locc84	8	added
+offset_curvecc64	8	added
+offset_oncc110	8	added
+offset_oncc64	8	added
+pan_cc101	8	added
+pan_cc102	8	added
+pan_cc106	8	added
+pan_curvecc106	8	added
+pan_oncc32	8	added
+pitchlfo_freq_oncc3	8	added
+set_cc27	8	added
+set_cc69	8	added
+set_cc93	8	added
+set_cc94	8	added
+set_hdcc24	8	added
+set_hdcc25	8	added
+set_hdcc26	8	added
+set_hdcc27	8	added
+set_hdcc28	8	added
+set_hdcc29	8	added
+set_hdcc3	8	added
+set_hdcc30	8	added
+set_hdcc31	8	added
+set_hdcc32	8	added
+set_hdcc33	8	added
+tune_cc120	8	added
+tune_cc45	8	added
+tune_cc75	8	added
+tune_curvecc37	8	added
+tune_curvecc45	8	added
+tune_curvecc75	8	added
+tune_curvecc81	8	added
+v032	8	added
+v31	8	added
+v80	8	added
+amp_velcurve_10	7	added
+amp_velcurve_113	7	added
+amp_velcurve_60	7	added
+amp_velcurve_75	7	added
+amp_velcurve_80	7	added
+amp_velcurve_93	7	added
+ampeg_decay_curvecc71	7	added
+ampeg_decay_oncc71	7	added
+ampeg_hold_curvecc71	7	added
+ampeg_sustain_curvecc71	7	added
+ampeg_sustain_oncc71	7	added
+amplitude_cc116	7	added
+amplitude_cc117	7	added
+amplitude_cc27	7	added
+amplitude_oncc25	7	added
+amplitude_oncc27	7	added
+amplitude_oncc29	7	added
+amplitude_oncc30	7	added
+amplitude_oncc31	7	added
+amplitude_oncc41	7	added
+eg06_time1_oncc109	7	extended modulation
+hicc1	7	added
+hicc29	7	added
+label_cc126	7	metadata
+lfo01_delay_oncc111	7	added
+lfo01_fade_oncc112	7	added
+lfo01_freq_oncc110	7	added
+lfo01_pitch_oncc109	7	added
+lfo02_pitch_oncc114	7	added
+locc1	7	added
+locc116	7	added
+locc117	7	added
+locc95	7	added
+pan_cc32	7	added
+pan_curvecc35	7	added
+pan_curvecc38	7	added
+pan_curvecc39	7	added
+pan_oncc35	7	added
+pan_oncc36	7	added
+pan_oncc38	7	added
+pan_oncc39	7	added
+pan_oncc40	7	added
+set_cc125	7	added
+set_hdcc34	7	added
+set_hdcc35	7	added
+set_hdcc36	7	added
+set_hdcc37	7	added
+set_hdcc38	7	added
+set_hdcc39	7	added
+set_hdcc40	7	added
+set_hdcc41	7	added
+set_hdcc42	7	added
+tune_cc72	7	added
+tune_cc76	7	added
+tune_cc81	7	added
+tune_cc86	7	added
+tune_cc90	7	added
+tune_curvecc72	7	added
+tune_curvecc76	7	added
+tune_curvecc86	7	added
+tune_curvecc90	7	added
+xfout_hicc1	7	added
+amp_velcurve_119	6	added
+amp_velcurve_12	6	added
+amp_velcurve_74	6	added
+amp_velcurve_82	6	added
+amp_velcurve_99	6	added
+ampeg_attack_oncc69	6	added
+ampeg_delay	6	added
+ampeg_release_oncc71	6	added
+amplitude_cc107	6	added
+amplitude_cc73	6	added
+amplitude_oncc70	6	added
+amplitude_oncc74	6	added
+amplitude_oncc77	6	added
+cutoff_cc74	6	added
+cutoff_curvecc131	6	added
+cutoff_oncc131	6	added
+eq2_bw	6	per-region EQ
+eq3_bw	6	per-region EQ
+fileg_release	6	added
+gain_cc74	6	added
+hicc27	6	added
+label_cc14	6	metadata
+lfo01_phase	6	added
+lfo02_eq1freq_oncc115	6	extended modulation
+lfo02_eq1gain_oncc115	6	extended modulation
+lfo02_freq_oncc112	6	added
+lfo02_volume	6	added
+lfo02_volume_oncc113	6	added
+lfo03_phase_oncc135	6	added
+locc109	6	added
+note_selfmask	6	unsupported extension
+offset_oncc75	6	added
+pan_curvecc34	6	added
+pan_curvecc37	6	added
+pan_oncc34	6	added
+pan_oncc37	6	added
+set_cc121	6	added
+set_cc124	6	added
+set_cc126	6	added
+set_hdcc1	6	added
+set_hdcc73	6	added
+set_hdcc74	6	added
+set_hdcc75	6	added
+set_hdcc77	6	added
+set_hdcc78	6	added
+v052	6	added
+v090	6	added
+v101	6	added
+amp_random	5	added
+amp_velcurve_24	5	added
+amp_velcurve_26	5	added
+amp_velcurve_30	5	added
+amp_velcurve_41	5	added
+amp_velcurve_71	5	added
+amp_velcurve_77	5	added
+amplitude_cc108	5	added
+amplitude_cc109	5	added
+amplitude_cc124	5	added
+amplitude_cc125	5	added
+amplitude_cc95	5	added
+amplitude_cc97	5	added
+amplitude_oncc107	5	added
+amplitude_oncc75	5	added
+amplitude_oncc91	5	added
+amplitude_oncc92	5	added
+amplitude_oncc95	5	added
+cutoff_cc115	5	added
+eg1_depth_lfo05	5	extended modulation
+eg1_depth_lfo06	5	extended modulation
+eg1_level0_oncc117	5	extended modulation
+eg1_level1_oncc117	5	extended modulation
+hicc26	5	added
+hicc28	5	added
+lfo01_eq1gain_oncc21	5	extended modulation
+lfo01_volume_oncc21	5	added
+lfo03_delay_oncc115	5	added
+lfo03_fade_oncc116	5	added
+lfo03_freq_oncc112	5	added
+lfo03_pitch_oncc21	5	added
+lfo05_depth_lfo03	5	extended modulation
+lfo05_freq	5	added
+lfo05_freq_lfo01	5	extended modulation
+lfo05_freq_lfo01_oncc112	5	extended modulation
+lfo05_freq_lfo03	5	extended modulation
+lfo05_freq_lfo03_oncc112	5	extended modulation
+lfo05_freq_oncc117	5	added
+lfo05_phase	5	added
+lfo05_phase_oncc131	5	added
+lfo05_pitch	5	added
+lfo05_wave	5	added
+lfo06_depth_lfo03	5	extended modulation
+lfo06_freq	5	added
+lfo06_freq_lfo05	5	extended modulation
+lfo06_freq_oncc117	5	added
+lfo06_phase	5	added
+lfo06_phase_oncc131	5	added
+lfo06_pitch	5	added
+lfo06_wave	5	added
+locc108	5	added
+locc124	5	added
+locc125	5	added
+locc96	5	added
+locc97	5	added
+loop_end	5	held
+loop_start	5	held
+pan_cc110	5	added
+pan_cc114	5	added
+pan_cc118	5	added
+pan_cc126	5	added
+pan_curvecc110	5	added
+pan_curvecc114	5	added
+pan_curvecc118	5	added
+pan_curvecc126	5	added
+pan_oncc82	5	added
+pan_oncc96	5	added
+resonance2	5	added
+set_cc14	5	added
+set_cc98	5	added
+set_hdcc92	5	added
+tune_cc127	5	added
+tune_cc33	5	added
+tune_cc98	5	added
+tune_curvecc33	5	added
+tune_curvecc94	5	added
+tune_curvecc98	5	added
+amp_velcurve_122	4	added
+amp_velcurve_16	4	added
+amp_velcurve_34	4	added
+amp_velcurve_6	4	added
+amp_velcurve_67	4	added
+amp_velcurve_8	4	added
+amp_velcurve_88	4	added
+amp_veltrack_oncc73	4	added
+ampeg_attackcc100	4	added
+ampeg_decay_curvecc41	4	added
+ampeg_decay_oncc105	4	added
+ampeg_decay_oncc41	4	added
+ampeg_dynamic	4	unsupported extension
+ampeg_hold_curvecc41	4	added
+ampeg_hold_oncc105	4	added
+ampeg_hold_oncc41	4	added
+ampeg_release_curvecc67	4	added
+ampeg_release_oncc67	4	added
+ampeg_releasecc64	4	added
+ampeg_sustain_curvecc41	4	added
+ampeg_sustain_oncc105	4	added
+ampeg_sustain_oncc41	4	added
+ampeg_sustain_oncc73	4	added
+amplitude_cc111	4	added
+amplitude_curvecc93	4	added
+amplitude_oncc105	4	added
+amplitude_oncc122	4	added
+amplitude_oncc200	4	bank control
+amplitude_oncc201	4	bank control
+amplitude_oncc202	4	bank control
+amplitude_oncc203	4	bank control
+amplitude_oncc204	4	bank control
+amplitude_oncc205	4	bank control
+amplitude_oncc206	4	bank control
+amplitude_oncc207	4	bank control
+amplitude_oncc208	4	bank control
+amplitude_oncc209	4	bank control
+amplitude_oncc210	4	bank control
+amplitude_oncc211	4	bank control
+amplitude_oncc212	4	bank control
+amplitude_oncc213	4	bank control
+amplitude_oncc214	4	bank control
+amplitude_oncc300	4	bank control
+amplitude_oncc301	4	bank control
+amplitude_oncc302	4	bank control
+amplitude_oncc303	4	bank control
+amplitude_oncc304	4	bank control
+amplitude_oncc305	4	bank control
+amplitude_oncc306	4	bank control
+amplitude_oncc307	4	bank control
+amplitude_oncc308	4	bank control
+amplitude_oncc309	4	bank control
+amplitude_oncc310	4	bank control
+amplitude_oncc311	4	bank control
+amplitude_oncc312	4	bank control
+amplitude_oncc313	4	bank control
+amplitude_oncc314	4	bank control
+amplitude_oncc38	4	added
+amplitude_oncc39	4	added
+amplitude_oncc43	4	added
+amplitude_oncc44	4	added
+amplitude_oncc45	4	added
+amplitude_oncc90	4	added
+amplitude_smoothcc1	4	unsupported extension
+cutoff_oncc110	4	added
+fil_veltrack	4	added
+fileg_attackcc120	4	added
+fileg_decaycc121	4	added
+fileg_depthcc119	4	added
+fileg_hold	4	added
+hicc22	4	added
+label_cc127	4	metadata
+label_cc200	4	metadata
+label_cc201	4	metadata
+label_cc202	4	metadata
+label_cc203	4	metadata
+label_cc204	4	metadata
+label_cc205	4	metadata
+label_cc206	4	metadata
+label_cc207	4	metadata
+label_cc208	4	metadata
+label_cc209	4	metadata
+label_cc210	4	metadata
+label_cc211	4	metadata
+label_cc212	4	metadata
+label_cc213	4	metadata
+label_cc214	4	metadata
+label_cc300	4	metadata
+label_cc301	4	metadata
+label_cc302	4	metadata
+label_cc303	4	metadata
+label_cc304	4	metadata
+label_cc305	4	metadata
+label_cc306	4	metadata
+label_cc307	4	metadata
+label_cc308	4	metadata
+label_cc309	4	metadata
+label_cc310	4	metadata
+label_cc311	4	metadata
+label_cc312	4	metadata
+label_cc313	4	metadata
+label_cc314	4	metadata
+lfo02_volume_oncc110	4	added
+lfo03_freq_lfo03_oncc117	4	extended modulation
+lfo03_volume_oncc122	4	added
+lfo3_freq_lfo2_oncc117	4	extended modulation
+locc200	4	bank control
+locc201	4	bank control
+locc202	4	bank control
+locc203	4	bank control
+locc204	4	bank control
+locc205	4	bank control
+locc206	4	bank control
+locc207	4	bank control
+locc208	4	bank control
+locc209	4	bank control
+locc210	4	bank control
+locc211	4	bank control
+locc212	4	bank control
+locc213	4	bank control
+locc214	4	bank control
+locc300	4	bank control
+locc301	4	bank control
+locc302	4	bank control
+locc303	4	bank control
+locc304	4	bank control
+locc305	4	bank control
+locc306	4	bank control
+locc307	4	bank control
+locc308	4	bank control
+locc309	4	bank control
+locc310	4	bank control
+locc311	4	bank control
+locc312	4	bank control
+locc313	4	bank control
+locc314	4	bank control
+locc44	4	added
+locc75	4	added
+locc76	4	added
+locc89	4	added
+offset_oncc106	4	added
+pan_curvecc75	4	added
+pan_curvecc78	4	added
+pan_oncc107	4	added
+pan_oncc29	4	added
+pan_oncc75	4	added
+pan_oncc78	4	added
+pan_oncc86	4	added
+set_cc11	4	added
+set_cc127	4	added
+set_hdcc200	4	bank control
+set_hdcc201	4	bank control
+set_hdcc202	4	bank control
+set_hdcc203	4	bank control
+set_hdcc204	4	bank control
+set_hdcc205	4	bank control
+set_hdcc206	4	bank control
+set_hdcc207	4	bank control
+set_hdcc208	4	bank control
+set_hdcc209	4	bank control
+set_hdcc210	4	bank control
+set_hdcc211	4	bank control
+set_hdcc212	4	bank control
+set_hdcc213	4	bank control
+set_hdcc214	4	bank control
+set_hdcc300	4	bank control
+set_hdcc301	4	bank control
+set_hdcc302	4	bank control
+set_hdcc303	4	bank control
+set_hdcc304	4	bank control
+set_hdcc305	4	bank control
+set_hdcc306	4	bank control
+set_hdcc307	4	bank control
+set_hdcc308	4	bank control
+set_hdcc309	4	bank control
+set_hdcc310	4	bank control
+set_hdcc311	4	bank control
+set_hdcc312	4	bank control
+set_hdcc313	4	bank control
+set_hdcc314	4	bank control
+set_hdcc43	4	added
+set_hdcc44	4	added
+set_hdcc67	4	added
+set_hdcc76	4	added
+set_hdcc79	4	added
+set_hdcc81	4	added
+set_hdcc82	4	added
+set_hdcc84	4	added
+set_hdcc86	4	added
+set_hdcc87	4	added
+set_hdcc88	4	added
+set_hdcc90	4	added
+tune_curvecc107	4	added
+tune_curvecc120	4	added
+tune_oncc106	4	added
+tune_oncc40	4	added
+tune_oncc72	4	added
+tune_oncc80	4	added
+tune_oncc92	4	added
+v068	4	added
+v096	4	added
+width_curvecc1	4	added
+width_oncc1	4	added
+amp_velcurve_107	3	added
+amp_velcurve_124	3	added
+amp_velcurve_48	3	added
+amp_velcurve_52	3	added
+amp_velcurve_57	3	added
+ampeg_attackcc43	3	added
+ampeg_attackcc55	3	added
+ampeg_attackcc70	3	added
+ampeg_decay_curvecc54	3	added
+ampeg_decay_curvecc73	3	added
+ampeg_decay_oncc54	3	added
+ampeg_decay_oncc73	3	added
+ampeg_decaycc56	3	added
+ampeg_delaycc55	3	added
+ampeg_hold_curvecc54	3	added
+ampeg_hold_curvecc73	3	added
+ampeg_hold_oncc54	3	added
+ampeg_hold_oncc73	3	added
+ampeg_releasecc58	3	added
+ampeg_releasecc83	3	added
+ampeg_sustain_curvecc54	3	added
+ampeg_sustain_curvecc73	3	added
+ampeg_sustain_oncc48	3	added
+ampeg_sustain_oncc54	3	added
+amplitude_curvecc59	3	added
+amplitude_curvecc60	3	added
+amplitude_curvecc61	3	added
+amplitude_curvecc62	3	added
+amplitude_curvecc63	3	added
+amplitude_oncc109	3	added
+amplitude_oncc14	3	added
+amplitude_oncc15	3	added
+amplitude_oncc215	3	bank control
+amplitude_oncc216	3	bank control
+amplitude_oncc217	3	bank control
+amplitude_oncc218	3	bank control
+amplitude_oncc219	3	bank control
+amplitude_oncc220	3	bank control
+amplitude_oncc221	3	bank control
+amplitude_oncc222	3	bank control
+amplitude_oncc223	3	bank control
+amplitude_oncc224	3	bank control
+amplitude_oncc225	3	bank control
+amplitude_oncc226	3	bank control
+amplitude_oncc227	3	bank control
+amplitude_oncc228	3	bank control
+amplitude_oncc229	3	bank control
+amplitude_oncc230	3	bank control
+amplitude_oncc231	3	bank control
+amplitude_oncc232	3	bank control
+amplitude_oncc233	3	bank control
+amplitude_oncc234	3	bank control
+amplitude_oncc235	3	bank control
+amplitude_oncc236	3	bank control
+amplitude_oncc237	3	bank control
+amplitude_oncc238	3	bank control
+amplitude_oncc239	3	bank control
+amplitude_oncc240	3	bank control
+amplitude_oncc241	3	bank control
+amplitude_oncc242	3	bank control
+amplitude_oncc243	3	bank control
+amplitude_oncc244	3	bank control
+amplitude_oncc245	3	bank control
+amplitude_oncc246	3	bank control
+amplitude_oncc247	3	bank control
+amplitude_oncc248	3	bank control
+amplitude_oncc249	3	bank control
+amplitude_oncc250	3	bank control
+amplitude_oncc251	3	bank control
+amplitude_oncc252	3	bank control
+amplitude_oncc253	3	bank control
+amplitude_oncc254	3	bank control
+amplitude_oncc255	3	bank control
+amplitude_oncc256	3	bank control
+amplitude_oncc257	3	bank control
+amplitude_oncc258	3	bank control
+amplitude_oncc259	3	bank control
+amplitude_oncc260	3	bank control
+amplitude_oncc261	3	bank control
+amplitude_oncc262	3	bank control
+amplitude_oncc263	3	bank control
+amplitude_oncc264	3	bank control
+amplitude_oncc265	3	bank control
+amplitude_oncc266	3	bank control
+amplitude_oncc267	3	bank control
+amplitude_oncc268	3	bank control
+amplitude_oncc269	3	bank control
+amplitude_oncc270	3	bank control
+amplitude_oncc271	3	bank control
+amplitude_oncc272	3	bank control
+amplitude_oncc273	3	bank control
+amplitude_oncc274	3	bank control
+amplitude_oncc275	3	bank control
+amplitude_oncc276	3	bank control
+amplitude_oncc277	3	bank control
+amplitude_oncc278	3	bank control
+amplitude_oncc279	3	bank control
+amplitude_oncc280	3	bank control
+amplitude_oncc281	3	bank control
+amplitude_oncc282	3	bank control
+amplitude_oncc283	3	bank control
+amplitude_oncc284	3	bank control
+amplitude_oncc285	3	bank control
+amplitude_oncc286	3	bank control
+amplitude_oncc287	3	bank control
+amplitude_oncc288	3	bank control
+amplitude_oncc289	3	bank control
+amplitude_oncc290	3	bank control
+amplitude_oncc291	3	bank control
+amplitude_oncc292	3	bank control
+amplitude_oncc293	3	bank control
+amplitude_oncc294	3	bank control
+amplitude_oncc295	3	bank control
+amplitude_oncc296	3	bank control
+amplitude_oncc297	3	bank control
+amplitude_oncc298	3	bank control
+amplitude_oncc299	3	bank control
+amplitude_oncc315	3	bank control
+amplitude_oncc316	3	bank control
+amplitude_oncc317	3	bank control
+amplitude_oncc46	3	added
+amplitude_oncc50	3	added
+amplitude_oncc51	3	added
+amplitude_oncc57	3	added
+amplitude_oncc59	3	added
+amplitude_oncc60	3	added
+amplitude_oncc61	3	added
+amplitude_oncc62	3	added
+amplitude_oncc63	3	added
+amplitude_oncc71	3	added
+amplitude_oncc94	3	added
+cutoff_cc117	3	added
+cutoff2_cc115	3	added
+hicc14	3	added
+hicc64	3	added
+label_cc215	3	metadata
+label_cc216	3	metadata
+label_cc217	3	metadata
+label_cc218	3	metadata
+label_cc219	3	metadata
+label_cc220	3	metadata
+label_cc221	3	metadata
+label_cc222	3	metadata
+label_cc223	3	metadata
+label_cc224	3	metadata
+label_cc225	3	metadata
+label_cc226	3	metadata
+label_cc227	3	metadata
+label_cc228	3	metadata
+label_cc229	3	metadata
+label_cc230	3	metadata
+label_cc231	3	metadata
+label_cc232	3	metadata
+label_cc233	3	metadata
+label_cc234	3	metadata
+label_cc235	3	metadata
+label_cc236	3	metadata
+label_cc237	3	metadata
+label_cc238	3	metadata
+label_cc239	3	metadata
+label_cc240	3	metadata
+label_cc241	3	metadata
+label_cc242	3	metadata
+label_cc243	3	metadata
+label_cc244	3	metadata
+label_cc245	3	metadata
+label_cc246	3	metadata
+label_cc247	3	metadata
+label_cc248	3	metadata
+label_cc249	3	metadata
+label_cc250	3	metadata
+label_cc251	3	metadata
+label_cc252	3	metadata
+label_cc253	3	metadata
+label_cc254	3	metadata
+label_cc255	3	metadata
+label_cc256	3	metadata
+label_cc257	3	metadata
+label_cc258	3	metadata
+label_cc259	3	metadata
+label_cc260	3	metadata
+label_cc261	3	metadata
+label_cc262	3	metadata
+label_cc263	3	metadata
+label_cc264	3	metadata
+label_cc265	3	metadata
+label_cc266	3	metadata
+label_cc267	3	metadata
+label_cc268	3	metadata
+label_cc269	3	metadata
+label_cc270	3	metadata
+label_cc271	3	metadata
+label_cc272	3	metadata
+label_cc273	3	metadata
+label_cc274	3	metadata
+label_cc275	3	metadata
+label_cc276	3	metadata
+label_cc277	3	metadata
+label_cc278	3	metadata
+label_cc279	3	metadata
+label_cc280	3	metadata
+label_cc281	3	metadata
+label_cc282	3	metadata
+label_cc283	3	metadata
+label_cc284	3	metadata
+label_cc285	3	metadata
+label_cc286	3	metadata
+label_cc287	3	metadata
+label_cc288	3	metadata
+label_cc289	3	metadata
+label_cc290	3	metadata
+label_cc291	3	metadata
+label_cc292	3	metadata
+label_cc293	3	metadata
+label_cc294	3	metadata
+label_cc295	3	metadata
+label_cc296	3	metadata
+label_cc297	3	metadata
+label_cc298	3	metadata
+label_cc299	3	metadata
+label_cc315	3	metadata
+label_cc316	3	metadata
+label_cc317	3	metadata
+label_cc60	3	metadata
+label_cc61	3	metadata
+label_cc62	3	metadata
+label_cc63	3	metadata
+lfo02_cutoff	3	added
+locc14	3	added
+locc215	3	bank control
+locc216	3	bank control
+locc217	3	bank control
+locc218	3	bank control
+locc219	3	bank control
+locc220	3	bank control
+locc221	3	bank control
+locc222	3	bank control
+locc223	3	bank control
+locc224	3	bank control
+locc225	3	bank control
+locc226	3	bank control
+locc227	3	bank control
+locc228	3	bank control
+locc229	3	bank control
+locc230	3	bank control
+locc231	3	bank control
+locc232	3	bank control
+locc233	3	bank control
+locc234	3	bank control
+locc235	3	bank control
+locc236	3	bank control
+locc237	3	bank control
+locc238	3	bank control
+locc239	3	bank control
+locc240	3	bank control
+locc241	3	bank control
+locc242	3	bank control
+locc243	3	bank control
+locc244	3	bank control
+locc245	3	bank control
+locc246	3	bank control
+locc247	3	bank control
+locc248	3	bank control
+locc249	3	bank control
+locc250	3	bank control
+locc251	3	bank control
+locc252	3	bank control
+locc253	3	bank control
+locc254	3	bank control
+locc255	3	bank control
+locc256	3	bank control
+locc257	3	bank control
+locc258	3	bank control
+locc259	3	bank control
+locc260	3	bank control
+locc261	3	bank control
+locc262	3	bank control
+locc263	3	bank control
+locc264	3	bank control
+locc265	3	bank control
+locc266	3	bank control
+locc267	3	bank control
+locc268	3	bank control
+locc269	3	bank control
+locc270	3	bank control
+locc271	3	bank control
+locc272	3	bank control
+locc273	3	bank control
+locc274	3	bank control
+locc275	3	bank control
+locc276	3	bank control
+locc277	3	bank control
+locc278	3	bank control
+locc279	3	bank control
+locc280	3	bank control
+locc281	3	bank control
+locc282	3	bank control
+locc283	3	bank control
+locc284	3	bank control
+locc285	3	bank control
+locc286	3	bank control
+locc287	3	bank control
+locc288	3	bank control
+locc289	3	bank control
+locc290	3	bank control
+locc291	3	bank control
+locc292	3	bank control
+locc293	3	bank control
+locc294	3	bank control
+locc295	3	bank control
+locc296	3	bank control
+locc297	3	bank control
+locc298	3	bank control
+locc299	3	bank control
+locc315	3	bank control
+locc316	3	bank control
+locc317	3	bank control
+locc60	3	added
+locc61	3	added
+locc62	3	added
+locc63	3	added
+locc88	3	added
+offset_oncc44	3	added
+pan_oncc16	3	added
+pan_oncc25	3	added
+pan_oncc52	3	added
+pan_oncc71	3	added
+pan_oncc76	3	added
+pan_oncc91	3	added
+pan_oncc93	3	added
+resonance_cc118	3	added
+resonance2_cc116	3	added
+set_cc12	3	added
+set_cc24	3	added
+set_cc25	3	added
+set_cc26	3	added
+set_cc28	3	added
+set_cc29	3	added
+set_cc46	3	added
+set_cc47	3	added
+set_cc55	3	added
+set_cc56	3	added
+set_cc57	3	added
+set_cc58	3	added
+set_cc60	3	added
+set_cc61	3	added
+set_cc62	3	added
+set_cc63	3	added
+set_cc77	3	added
+set_hdcc215	3	bank control
+set_hdcc216	3	bank control
+set_hdcc217	3	bank control
+set_hdcc218	3	bank control
+set_hdcc219	3	bank control
+set_hdcc220	3	bank control
+set_hdcc221	3	bank control
+set_hdcc222	3	bank control
+set_hdcc223	3	bank control
+set_hdcc224	3	bank control
+set_hdcc225	3	bank control
+set_hdcc226	3	bank control
+set_hdcc227	3	bank control
+set_hdcc228	3	bank control
+set_hdcc229	3	bank control
+set_hdcc230	3	bank control
+set_hdcc231	3	bank control
+set_hdcc232	3	bank control
+set_hdcc233	3	bank control
+set_hdcc234	3	bank control
+set_hdcc235	3	bank control
+set_hdcc236	3	bank control
+set_hdcc237	3	bank control
+set_hdcc238	3	bank control
+set_hdcc239	3	bank control
+set_hdcc240	3	bank control
+set_hdcc241	3	bank control
+set_hdcc242	3	bank control
+set_hdcc243	3	bank control
+set_hdcc244	3	bank control
+set_hdcc245	3	bank control
+set_hdcc246	3	bank control
+set_hdcc247	3	bank control
+set_hdcc248	3	bank control
+set_hdcc249	3	bank control
+set_hdcc250	3	bank control
+set_hdcc251	3	bank control
+set_hdcc252	3	bank control
+set_hdcc253	3	bank control
+set_hdcc254	3	bank control
+set_hdcc255	3	bank control
+set_hdcc256	3	bank control
+set_hdcc257	3	bank control
+set_hdcc258	3	bank control
+set_hdcc259	3	bank control
+set_hdcc260	3	bank control
+set_hdcc261	3	bank control
+set_hdcc262	3	bank control
+set_hdcc263	3	bank control
+set_hdcc264	3	bank control
+set_hdcc265	3	bank control
+set_hdcc266	3	bank control
+set_hdcc267	3	bank control
+set_hdcc268	3	bank control
+set_hdcc269	3	bank control
+set_hdcc270	3	bank control
+set_hdcc271	3	bank control
+set_hdcc272	3	bank control
+set_hdcc273	3	bank control
+set_hdcc274	3	bank control
+set_hdcc275	3	bank control
+set_hdcc276	3	bank control
+set_hdcc277	3	bank control
+set_hdcc278	3	bank control
+set_hdcc279	3	bank control
+set_hdcc280	3	bank control
+set_hdcc281	3	bank control
+set_hdcc282	3	bank control
+set_hdcc283	3	bank control
+set_hdcc284	3	bank control
+set_hdcc285	3	bank control
+set_hdcc286	3	bank control
+set_hdcc287	3	bank control
+set_hdcc288	3	bank control
+set_hdcc289	3	bank control
+set_hdcc290	3	bank control
+set_hdcc291	3	bank control
+set_hdcc292	3	bank control
+set_hdcc293	3	bank control
+set_hdcc294	3	bank control
+set_hdcc295	3	bank control
+set_hdcc296	3	bank control
+set_hdcc297	3	bank control
+set_hdcc298	3	bank control
+set_hdcc299	3	bank control
+set_hdcc315	3	bank control
+set_hdcc316	3	bank control
+set_hdcc317	3	bank control
+set_hdcc83	3	added
+set_hdcc85	3	added
+set_hdcc89	3	added
+set_hdcc91	3	added
+set_hdcc93	3	added
+set_hdcc94	3	added
+set_hdcc95	3	added
+set_hdcc96	3	added
+tune_cc15	3	added
+tune_oncc17	3	added
+tune_oncc26	3	added
+tune_oncc30	3	added
+tune_oncc53	3	added
+tune_oncc77	3	added
+tune_oncc82	3	added
+tune_oncc87	3	added
+xfin_hivel	3	added
+xfin_lovel	3	added
+xfout_hivel	3	added
+xfout_lovel	3	added
+amp_velcurve_117	2	added
+amp_velcurve_19	2	added
+amp_velcurve_68	2	added
+amp_velcurve_87	2	added
+amp_velcurve_97	2	added
+ampeg_attack_oncc141	2	virtual controller
+ampeg_attackcc101	2	added
+ampeg_decay_curvecc125	2	added
+ampeg_decay_curvecc48	2	added
+ampeg_decay_curvecc96	2	added
+ampeg_decay_oncc125	2	added
+ampeg_decay_oncc48	2	added
+ampeg_decay_oncc96	2	added
+ampeg_decaycc133	2	added
+ampeg_hold_curvecc125	2	added
+ampeg_hold_curvecc48	2	added
+ampeg_hold_oncc125	2	added
+ampeg_hold_oncc48	2	added
+ampeg_holdcc133	2	added
+ampeg_release_curvecc64	2	added
+ampeg_release_oncc84	2	added
+ampeg_release_shape	2	unsupported extension
+ampeg_releasecc106	2	added
+ampeg_sustain_curvecc125	2	added
+ampeg_sustain_curvecc48	2	added
+ampeg_sustain_oncc125	2	added
+amplitude_cc110	2	added
+amplitude_cc115	2	added
+amplitude_cc118	2	added
+amplitude_cc119	2	added
+amplitude_cc120	2	added
+amplitude_cc75	2	added
+amplitude_cc76	2	added
+amplitude_cc77	2	added
+amplitude_cc89	2	added
+amplitude_curvecc103	2	added
+amplitude_curvecc68	2	added
+amplitude_curvecc83	2	added
+amplitude_oncc101	2	added
+amplitude_oncc103	2	added
+amplitude_oncc110	2	added
+amplitude_oncc117	2	added
+amplitude_oncc12	2	added
+amplitude_oncc120	2	added
+amplitude_oncc32	2	added
+amplitude_oncc37	2	added
+amplitude_oncc49	2	added
+amplitude_oncc68	2	added
+amplitude_oncc69	2	added
+amplitude_oncc76	2	added
+amplitude_oncc78	2	added
+amplitude_oncc81	2	added
+amplitude_oncc85	2	added
+amplitude_oncc86	2	added
+amplitude_oncc88	2	added
+amplitude_oncc89	2	added
+cutoff_cc102	2	added
+cutoff_cc111	2	added
+cutoff_oncc120	2	added
+delay	2	added
+eg06_time1_oncc120	2	extended modulation
+eg06_time1_oncc123	2	extended modulation
+eq1_gain_oncc121	2	per-region EQ
+eq2_gain	2	per-region EQ
+eq3_gain	2	per-region EQ
+fil_keycenter	2	added
+fil2_keytrack	2	added
+fileg_attackcc105	2	added
+fileg_decaycc106	2	added
+fileg_depthcc104	2	added
+fileg_vel2depth	2	added
+hicc121	2	added
+hicc70	2	added
+label_cc12	2	metadata
+label_cc68	2	metadata
+lfo01_delay	2	added
+lfo01_delay_oncc93	2	added
+lfo01_delay_oncc98	2	added
+lfo01_fade	2	added
+lfo01_fade_oncc94	2	added
+lfo01_fade_oncc99	2	added
+lfo01_freq_oncc92	2	added
+lfo01_freq_oncc97	2	added
+lfo01_pitch_oncc96	2	added
+lfo01_volume_oncc1	2	added
+lfo01_volume_oncc100	2	added
+lfo01_volume_oncc101	2	added
+lfo01_wave	2	added
+lfo02_cutoff_oncc107	2	added
+lfo02_delay_oncc98	2	added
+lfo02_fade_oncc99	2	added
+lfo02_freq_oncc108	2	added
+lfo02_freq_oncc96	2	added
+lfo02_pan	2	added
+lfo02_pan_oncc95	2	added
+lfo03_delay_oncc116	2	added
+lfo03_freq_oncc114	2	added
+lfo03_volume_oncc118	2	added
+lfo04_freq_lfo2_oncc117	2	extended modulation
+lfo3_freq_lfo1_oncc116	2	extended modulation
+lfo3_freq_lfo1_oncc117	2	extended modulation
+lfo3_freq_lfo1_oncc118	2	extended modulation
+lfo3_freq_lfo2_oncc118	2	extended modulation
+lfo3_pitch_oncc115	2	added
+lfo3_pitch_oncc117	2	added
+lfo3_pitch_oncc119	2	added
+locc110	2	added
+locc115	2	added
+locc119	2	added
+locc120	2	added
+locc121	2	added
+locc45	2	added
+locc54	2	added
+locc68	2	added
+locc73	2	added
+offset_cc73	2	added
+offset_curvecc73	2	added
+pan_curvecc79	2	added
+pan_curvecc80	2	added
+pan_curvecc81	2	added
+pan_curvecc83	2	added
+pan_curvecc84	2	added
+pan_curvecc85	2	added
+pan_oncc106	2	added
+pan_oncc110	2	added
+pan_oncc114	2	added
+pan_oncc118	2	added
+pan_oncc121	2	added
+pan_oncc21	2	added
+pan_oncc79	2	added
+pan_oncc80	2	added
+pan_oncc83	2	added
+pan_oncc84	2	added
+pan_oncc85	2	added
+pan_oncc87	2	added
+pitcheg_hold	2	added
+resonance_cc103	2	added
+set_cc13	2	added
+set_cc49	2	added
+set_cc68	2	added
+set_cc85	2	added
+set_hdcc45	2	added
+set_hdcc70	2	added
+set_hdcc71	2	added
+set_hdcc98	2	added
+sustain_cc	2	added
+tune_cc112	2	added
+tune_cc113	2	added
+tune_cc79	2	added
+tune_curvecc111	2	added
+tune_curvecc115	2	added
+tune_curvecc119	2	added
+tune_curvecc127	2	added
+tune_oncc102	2	added
+tune_oncc107	2	added
+tune_oncc111	2	added
+tune_oncc115	2	added
+tune_oncc119	2	added
+tune_oncc122	2	added
+tune_oncc22	2	added
+tune_oncc47	2	added
+tune_oncc97	2	added
+v054	2	added
+v062	2	added
+v072	2	added
+v086	2	added
+v106	2	added
+var01_eq1freq	2	extended modulation
+var01_eq1gain	2	extended modulation
+var01_oncc111	2	extended modulation
+var01_oncc121	2	extended modulation
+volume_curvecc86	2	added
+volume_curvecc87	2	added
+volume_oncc86	2	added
+volume_oncc87	2	added
+width_curvecc76	2	added
+width_curvecc79	2	added
+width_oncc106	2	added
+width_oncc76	2	added
+width_oncc79	2	added
+xfin_hicc120	2	added
+xfin_hicc121	2	added
+xfout_locc120	2	added
+amp_velcurve_123	1	added
+amp_velcurve_33	1	added
+amp_velcurve_44	1	added
+amp_velcurve_55	1	added
+amp_veltrack_curvecc69	1	added
+amp_veltrack_oncc69	1	added
+ampeg_attack_curvecc100	1	added
+ampeg_attack_curvecc98	1	added
+ampeg_attack_oncc125	1	added
+ampeg_attack_oncc70	1	added
+ampeg_attack_oncc80	1	added
+ampeg_attack_oncc83	1	added
+ampeg_attack_oncc89	1	added
+ampeg_decay_curvecc110	1	added
+ampeg_decay_oncc110	1	added
+ampeg_decay_oncc72	1	added
+ampeg_decay_oncc82	1	added
+ampeg_decay_oncc93	1	added
+ampeg_decaycc93	1	added
+ampeg_hold_curvecc110	1	added
+ampeg_hold_oncc110	1	added
+ampeg_hold_oncc81	1	added
+ampeg_release_oncc74	1	added
+ampeg_release_oncc90	1	added
+ampeg_release_oncc93	1	added
+ampeg_releasecc101	1	added
+ampeg_releasecc93	1	added
+ampeg_sustain_curvecc110	1	added
+ampeg_sustain_oncc110	1	added
+ampeg_sustain_oncc33	1	added
+ampeg_sustain_oncc38	1	added
+ampeg_sustain_oncc43	1	added
+ampeg_sustain_oncc53	1	added
+ampeg_sustain_oncc74	1	added
+ampeg_sustain_oncc83	1	added
+amplitude_cc45	1	added
+amplitude_cc7	1	added
+amplitude_cc87	1	added
+amplitude_cc88	1	added
+amplitude_curvecc75	1	added
+amplitude_curvecc76	1	added
+amplitude_curvecc77	1	added
+amplitude_oncc106	1	added
+amplitude_oncc111	1	added
+amplitude_oncc13	1	added
+amplitude_oncc400	1	bank control
+amplitude_oncc401	1	bank control
+amplitude_oncc402	1	bank control
+amplitude_oncc403	1	bank control
+amplitude_oncc404	1	bank control
+amplitude_oncc405	1	bank control
+amplitude_oncc406	1	bank control
+amplitude_oncc407	1	bank control
+amplitude_oncc408	1	bank control
+amplitude_oncc409	1	bank control
+amplitude_oncc410	1	bank control
+amplitude_oncc411	1	bank control
+amplitude_oncc412	1	bank control
+amplitude_oncc413	1	bank control
+amplitude_oncc414	1	bank control
+amplitude_oncc500	1	bank control
+amplitude_oncc501	1	bank control
+amplitude_oncc502	1	bank control
+amplitude_oncc503	1	bank control
+amplitude_oncc504	1	bank control
+amplitude_oncc505	1	bank control
+amplitude_oncc506	1	bank control
+amplitude_oncc507	1	bank control
+amplitude_oncc508	1	bank control
+amplitude_oncc509	1	bank control
+amplitude_oncc510	1	bank control
+amplitude_oncc511	1	bank control
+amplitude_oncc512	1	bank control
+amplitude_oncc513	1	bank control
+amplitude_oncc514	1	bank control
+amplitude_oncc607	1	bank control
+amplitude_oncc608	1	bank control
+amplitude_oncc609	1	bank control
+amplitude_oncc610	1	bank control
+amplitude_oncc611	1	bank control
+amplitude_oncc612	1	bank control
+amplitude_oncc613	1	bank control
+amplitude_oncc614	1	bank control
+cutoff_cc120	1	added
+cutoff_cc124	1	added
+cutoff_oncc101	1	added
+cutoff_oncc86	1	added
+cutoff_oncc91	1	added
+cutoff2_cc119	1	added
+cutoff2_cc126	1	added
+cutoff2_curvecc126	1	added
+delay_cc1	1	added
+delay_oncc91	1	added
+eg06_time1_oncc124	1	extended modulation
+eq1_bw_oncc92	1	per-region EQ
+eq1_bw_oncc95	1	per-region EQ
+eq1_freq_oncc80	1	per-region EQ
+eq1_freq_oncc83	1	per-region EQ
+eq1_gain_curvecc86	1	per-region EQ
+eq1_gain_curvecc89	1	per-region EQ
+eq1_gain_oncc86	1	per-region EQ
+eq1_gain_oncc89	1	per-region EQ
+eq2_bw_oncc93	1	per-region EQ
+eq2_bw_oncc96	1	per-region EQ
+eq2_freq_oncc81	1	per-region EQ
+eq2_freq_oncc84	1	per-region EQ
+eq2_gain_curvecc87	1	per-region EQ
+eq2_gain_curvecc90	1	per-region EQ
+eq2_gain_oncc87	1	per-region EQ
+eq2_gain_oncc90	1	per-region EQ
+eq3_bw_oncc94	1	per-region EQ
+eq3_bw_oncc97	1	per-region EQ
+eq3_freq_oncc82	1	per-region EQ
+eq3_freq_oncc85	1	per-region EQ
+eq3_gain_curvecc88	1	per-region EQ
+eq3_gain_curvecc91	1	per-region EQ
+eq3_gain_oncc88	1	per-region EQ
+eq3_gain_oncc91	1	per-region EQ
+fileg_attackcc126	1	added
+fileg_decaycc127	1	added
+fileg_depthcc125	1	added
+gain_cc119	1	added
+gain_cc73	1	added
+global_volume	1	added
+hicc71	1	added
+hicc85	1	added
+hicc92	1	added
+label_cc13	1	metadata
+label_cc402	1	metadata
+label_cc403	1	metadata
+label_cc404	1	metadata
+label_cc405	1	metadata
+label_cc406	1	metadata
+label_cc407	1	metadata
+label_cc408	1	metadata
+label_cc409	1	metadata
+label_cc410	1	metadata
+label_cc411	1	metadata
+label_cc412	1	metadata
+label_cc413	1	metadata
+label_cc414	1	metadata
+label_cc500	1	metadata
+label_cc501	1	metadata
+label_cc502	1	metadata
+label_cc503	1	metadata
+label_cc504	1	metadata
+label_cc505	1	metadata
+label_cc506	1	metadata
+label_cc507	1	metadata
+label_cc508	1	metadata
+label_cc509	1	metadata
+label_cc510	1	metadata
+label_cc511	1	metadata
+label_cc512	1	metadata
+label_cc513	1	metadata
+label_cc514	1	metadata
+label_cc607	1	metadata
+label_cc608	1	metadata
+label_cc609	1	metadata
+label_cc610	1	metadata
+label_cc611	1	metadata
+label_cc612	1	metadata
+label_cc613	1	metadata
+label_cc614	1	metadata
+lfo01_delay_oncc104	1	added
+lfo01_delay_oncc113	1	added
+lfo01_fade_oncc105	1	added
+lfo01_fade_oncc114	1	added
+lfo01_freq_oncc103	1	added
+lfo01_pitch_oncc1	1	added
+lfo02_cutoff_oncc122	1	added
+lfo02_delay_oncc124	1	added
+lfo02_fade_oncc125	1	added
+lfo02_freq_oncc115	1	added
+lfo02_freq_oncc123	1	added
+lfo02_phase_oncc145	1	virtual controller
+lfo03_phase_oncc145	1	virtual controller
+locc400	1	bank control
+locc401	1	bank control
+locc402	1	bank control
+locc403	1	bank control
+locc404	1	bank control
+locc405	1	bank control
+locc406	1	bank control
+locc407	1	bank control
+locc408	1	bank control
+locc409	1	bank control
+locc410	1	bank control
+locc411	1	bank control
+locc412	1	bank control
+locc413	1	bank control
+locc414	1	bank control
+locc500	1	bank control
+locc501	1	bank control
+locc502	1	bank control
+locc503	1	bank control
+locc504	1	bank control
+locc505	1	bank control
+locc506	1	bank control
+locc507	1	bank control
+locc508	1	bank control
+locc509	1	bank control
+locc510	1	bank control
+locc511	1	bank control
+locc512	1	bank control
+locc513	1	bank control
+locc514	1	bank control
+locc607	1	bank control
+locc608	1	bank control
+locc609	1	bank control
+locc610	1	bank control
+locc611	1	bank control
+locc612	1	bank control
+locc613	1	bank control
+locc614	1	bank control
+locc87	1	added
+offset_cc131	1	added
+offset_cc33	1	added
+offset_cc38	1	added
+offset_cc43	1	added
+offset_cc48	1	added
+offset_cc53	1	added
+offset_cc74	1	added
+offset_oncc112	1	added
+on_hicc64	1	unsupported extension
+on_locc64	1	unsupported extension
+pan_cc10	1	added
+pan_cc31	1	added
+pan_cc41	1	added
+pan_cc46	1	added
+pan_cc51	1	added
+pan_curvecc27	1	added
+pan_curvecc28	1	added
+pan_curvecc29	1	added
+pan_curvecc30	1	added
+pan_curvecc31	1	added
+pan_curvecc67	1	added
+pan_oncc108	1	added
+pan_oncc27	1	added
+pan_oncc28	1	added
+pan_oncc30	1	added
+pan_oncc31	1	added
+pan_oncc67	1	added
+pan_oncc88	1	added
+pan_oncc94	1	added
+pan_oncc95	1	added
+pitch	1	added
+pitch_oncc93	1	added
+pitch_oncc94	1	added
+pitchlfo_freq	1	added
+resonance_cc116	1	added
+resonance_cc121	1	added
+resonance2_cc127	1	added
+set_cc123	1	added
+set_cc79	1	added
+set_cc84	1	added
+set_hdcc400	1	bank control
+set_hdcc401	1	bank control
+set_hdcc402	1	bank control
+set_hdcc403	1	bank control
+set_hdcc404	1	bank control
+set_hdcc405	1	bank control
+set_hdcc406	1	bank control
+set_hdcc407	1	bank control
+set_hdcc408	1	bank control
+set_hdcc409	1	bank control
+set_hdcc410	1	bank control
+set_hdcc411	1	bank control
+set_hdcc412	1	bank control
+set_hdcc413	1	bank control
+set_hdcc414	1	bank control
+set_hdcc46	1	added
+set_hdcc500	1	bank control
+set_hdcc501	1	bank control
+set_hdcc502	1	bank control
+set_hdcc503	1	bank control
+set_hdcc504	1	bank control
+set_hdcc505	1	bank control
+set_hdcc506	1	bank control
+set_hdcc507	1	bank control
+set_hdcc508	1	bank control
+set_hdcc509	1	bank control
+set_hdcc510	1	bank control
+set_hdcc511	1	bank control
+set_hdcc512	1	bank control
+set_hdcc513	1	bank control
+set_hdcc514	1	bank control
+set_hdcc607	1	bank control
+set_hdcc608	1	bank control
+set_hdcc609	1	bank control
+set_hdcc610	1	bank control
+set_hdcc611	1	bank control
+set_hdcc612	1	bank control
+set_hdcc613	1	bank control
+set_hdcc614	1	bank control
+set_hdcc69	1	added
+set_hdcc97	1	added
+sostenuto_sw	1	unsupported extension
+sustain_sw	1	added
+tune_cc32	1	added
+tune_cc42	1	added
+tune_cc47	1	added
+tune_cc52	1	added
+tune_cc55	1	added
+tune_curvecc32	1	added
+tune_curvecc87	1	added
+tune_oncc32	1	added
+tune_oncc81	1	added
+tune_stepcc32	1	unsupported extension
+var01_curvecc120	1	extended modulation
+var01_oncc1	1	extended modulation
+var01_oncc120	1	extended modulation
+var01_oncc124	1	extended modulation
+volume_oncc1	1	added
+volume_oncc91	1	added
+width_oncc108	1	added
+width_oncc110	1	added
+xfin_hicc100	1	added
+xfin_hicc105	1	added
+xfout_locc100	1	added

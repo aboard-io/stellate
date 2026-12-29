@@ -155,6 +155,9 @@ void Studio::askAgain() {
 void Studio::noteCardsUsed(const Song& sg) {
     cardsUsed.clear();
     auto patch = [&](const Patch& pa) {
+        if (pa.sampler) for (int i : regions::recordings(*pa.sampler))
+            if (size_t(i) < bnk.samples.size() && !bnk.samples[size_t(i)].card.empty())
+                cardsUsed.insert(bnk.samples[size_t(i)].card);
         for (const Op& o : pa.ops) {
             if (o.type == OP_TABLE && o.tab != nullptr && !o.tab->card.empty()) cardsUsed.insert(o.tab->card);
             if (o.type == OP_VOICE && o.cube != nullptr && !o.cube->card.empty()) cardsUsed.insert(o.cube->card); // (CUBE: section 47)
