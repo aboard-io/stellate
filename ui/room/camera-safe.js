@@ -50,11 +50,15 @@ function clearance(obs, opts = {}) {
 
 /**
  * Exact 2D signed distance & outward normal from point (px, pz) to a flat's
- * floor footprint (`flat.p` expanded by `flat.r`).
- * Returns `{ d, nx, nz }` where `d < 0` means strictly inside the footprint.
- * @param {number} px @param {number} pz @param {TableFlat} flat
+ * floor footprint (`flat.p` expanded by `flat.r`), written into `out` with
+ * zero per-call allocation. `out.d < 0` means strictly inside the footprint.
  */
-function dist2DFlat(px, pz, flat) {
+const _d2 = { d: 0, nx: 1, nz: 0 };
+const _pt = [0, 0, 0];
+const _esc = [0, 0, 0];
+const _cand = [0, 0, 0];
+
+function dist2DFlatInto(px, pz, flat, out) {
   const pts = flat.p;
   const r = flat.r || 0;
   if (!pts || pts.length <= 1) {
@@ -62,12 +66,12 @@ function dist2DFlat(px, pz, flat) {
     const cz = pts?.[0]?.[1] ?? flat.y;
     const dx = px - cx, dz = pz - cz;
     const len = Math.hypot(dx, dz);
-    if (len < 1e-6) return { d: -r, nx: 1, nz: 0 };
-    return { d: len - r, nx: dx / len, nz: dz / len };
+    if (len < 1e-6) { out.d = -r; out.nx = 1; out.nz = 0; return out; }
+    out.d = len - r; out.nx = dx / len; out.nz = dz / len;
+    return out;
   }
   if (pts.length === 2) {
     const a = pts[0], b = pts[1];
-    if (!a || !b) return { d: -r, nx: 1, nz: 0 };
     const ex = b[0] - a[0], ez = b[1] - a[1];
     const l2 = ex * ex + ez * ez;
     const t = l2 > 1e-8 ? clamp(((px - a[0]) * ex + (pz - a[1]) * ez) / l2, 0, 1) : 0;
@@ -75,9 +79,11 @@ function dist2DFlat(px, pz, flat) {
     const len = Math.hypot(dx, dz);
     if (len < 1e-6) {
       const el = Math.sqrt(l2) || 1;
-      return { d: -r, nx: -ez / el, nz: ex / el };
+      out.d = -r; out.nx = -ez / el; out.nz = ex / el;
+      return out;
     }
-    return { d: len - r, nx: dx / len, nz: dz / len };
+    out.d = len - r; out.nx = dx / len; out.nz = dz / len;
+    return out;
   }
   // Convex polygon: check each edge's outward half-plane (oriented away from flat.x, flat.y).
   let inside = true;
@@ -104,8 +110,14 @@ function dist2DFlat(px, pz, flat) {
       outNz = d > 1e-6 ? dz / d : nz;
     }
   }
-  if (inside) return { d: maxSd - r, nx: inNx, nz: inNz };
-  return { d: minEdgeDist - r, nx: outNx, nz: outNz };
+  if (inside) { out.d = maxSd - r; out.nx = inNx; out.nz = inNz; return out; }
+  out.d = minEdgeDist - r; out.nx = outNx; out.nz = outNz;
+  return out;
+}
+
+function dist2DFlat(px, pz, flat) {
+  const o = dist2DFlatInto(px, pz, flat, _d2);
+  return { d: o.d, nx: o.nx, nz: o.nz };
 }
 
 /**
@@ -114,8 +126,8 @@ function dist2DFlat(px, pz, flat) {
  * @param {TableVec3} eye @param {TableFlat} flat
  */
 function dist3DFlat(eye, flat) {
-  const [ex, ey, ez] = eye;
-  const h = dist2DFlat(ex, ez, flat);
+  const ex = eye[0], ey = eye[1], ez = eye[2];
+  const h = dist2DFlatInto(ex, ez, flat, _d2);
   let dY;
   if (ey < flat.lo) dY = flat.lo - ey;
   else if (ey > flat.hi) dY = ey - flat.hi;
@@ -125,21 +137,19 @@ function dist3DFlat(eye, flat) {
 }
 
 /**
- * Shortest escape vector [ox, oy, oz] to move eye [ex, ey, ez] outside `flat`
- * by at least `pad` cm, or null if already clear.
- * @param {TableVec3} eye @param {TableFlat} flat @param {number} pad @param {number} [maxY]
- * @returns {TableVec3 | null}
+ * Shortest escape vector written into `out` to move eye [ex, ey, ez] outside `flat`
+ * by at least `pad` cm, or false if already clear.
  */
-function escapeFlat(eye, flat, pad, maxY = Infinity) {
-  const [ex, ey, ez] = eye;
+function escapeFlatInto(eye, flat, pad, maxY, out) {
+  const ex = eye[0], ey = eye[1], ez = eye[2];
   // Fast bounding-sphere / vertical reject
-  if (ey >= flat.hi + pad || ey <= flat.lo - pad) return null;
+  if (ey >= flat.hi + pad || ey <= flat.lo - pad) return false;
   const bdx = ex - flat.x, bdz = ez - flat.y;
   const maxR = (flat.far || 0) + pad;
-  if (bdx * bdx + bdz * bdz >= maxR * maxR) return null;
+  if (bdx * bdx + bdz * bdz >= maxR * maxR) return false;
 
-  const h = dist2DFlat(ex, ez, flat);
-  if (h.d >= pad) return null;
+  const h = dist2DFlatInto(ex, ez, flat, _d2);
+  if (h.d >= pad) return false;
 
   let dY, dirY;
   if (ey < flat.lo) { dY = flat.lo - ey; dirY = -1; }
@@ -152,9 +162,12 @@ function escapeFlat(eye, flat, pad, maxY = Infinity) {
 
   if (h.d > 0 && dY > 0) {
     const dist = Math.hypot(h.d, dY);
-    if (dist >= pad) return null;
+    if (dist >= pad) return false;
     const push = pad - dist + 0.05;
-    return [(h.nx * h.d / dist) * push, (dirY * dY / dist) * push, (h.nz * h.d / dist) * push];
+    out[0] = (h.nx * h.d / dist) * push;
+    out[1] = (dirY * dY / dist) * push;
+    out[2] = (h.nz * h.d / dist) * push;
+    return true;
   }
 
   const pushH = pad - h.d + 0.05;
@@ -162,102 +175,322 @@ function escapeFlat(eye, flat, pad, maxY = Infinity) {
   const pushTop = overTopY - ey;
   // Prefer gliding over low obstacles if already near or above their top; otherwise slide around horizontally.
   if (dY > 0 && dirY > 0 && overTopY <= maxY) {
-    return [0, pushTop, 0];
+    out[0] = 0; out[1] = pushTop; out[2] = 0;
+    return true;
   }
   if (ey >= flat.hi - 6 && pushTop > 0 && pushTop < pushH * 1.1 && overTopY <= maxY) {
-    return [0, pushTop, 0];
+    out[0] = 0; out[1] = pushTop; out[2] = 0;
+    return true;
   }
-  return [h.nx * pushH, 0, h.nz * pushH];
+  out[0] = h.nx * pushH; out[1] = 0; out[2] = h.nz * pushH;
+  return true;
+}
+
+function escapeFlat(eye, flat, pad, maxY = Infinity) {
+  return escapeFlatInto(eye, flat, pad, maxY, _esc) ? [_esc[0], _esc[1], _esc[2]] : null;
 }
 
 /** Check whether eye [ex, ey, ez] is inside roomBounds and clear of every obstacle by at least `padFn(obs)`.
  * @param {TableVec3} eye @param {readonly RoomSafeObstacle[]} obstacles @param {RoomSafeBounds | null | undefined} bounds @param {(obs: RoomSafeObstacle) => number} padFn */
 function isClear(eye, obstacles, bounds, padFn) {
-  const [ex, ey, ez] = eye;
+  const ex = eye[0], ey = eye[1], ez = eye[2];
   if (bounds) {
     if (ex < bounds.minX - 1e-4 || ex > bounds.maxX + 1e-4 ||
         ez < bounds.minZ - 1e-4 || ez > bounds.maxZ + 1e-4 ||
         ey < bounds.floorY - 1e-4 || ey > bounds.maxY + 1e-4) return false;
   }
-  for (const obs of obstacles) {
+  for (let i = 0; i < obstacles.length; ++i) {
+    const obs = obstacles[i];
+    const flats = obs.flats;
+    if (!flats || !flats.length) continue;
     const pad = padFn(obs);
-    for (const f of obs.flats || []) {
-      if (dist3DFlat(eye, f) < pad - 0.05) return false;
+    const lim = pad - 0.05;
+    for (let j = 0; j < flats.length; ++j) {
+      const f = flats[j];
+      if (ey >= f.hi + pad || ey <= f.lo - pad) continue;
+      const bdx = ex - f.x, bdz = ez - f.y;
+      const maxR = (f.far || 0) + pad;
+      if (bdx * bdx + bdz * bdz >= maxR * maxR) continue;
+      if (dist3DFlat(eye, f) < lim) return false;
     }
   }
   return true;
 }
 
-/** Clamp eye [ex, ey, ez] inside roomBounds (walls, floor, ceiling).
- * @param {TableVec3} eye @param {RoomSafeBounds | null | undefined} bounds @returns {TableVec3} */
+/** Clamp eye [ex, ey, ez] inside roomBounds (walls, floor, ceiling) into `out`. */
+function clampBoundsInto(eye, bounds, out) {
+  if (!bounds) {
+    out[0] = eye[0];
+    out[1] = Math.max(18, eye[1]);
+    out[2] = eye[2];
+    return out;
+  }
+  out[0] = clamp(eye[0], bounds.minX, bounds.maxX);
+  out[1] = clamp(eye[1], bounds.floorY ?? 18, bounds.maxY);
+  out[2] = clamp(eye[2], bounds.minZ, bounds.maxZ);
+  return out;
+}
+
 function clampBounds(eye, bounds) {
-  if (!bounds) return [eye[0], Math.max(18, eye[1]), eye[2]];
-  return [
-    clamp(eye[0], bounds.minX, bounds.maxX),
-    clamp(eye[1], bounds.floorY ?? 18, bounds.maxY),
-    clamp(eye[2], bounds.minZ, bounds.maxZ),
-  ];
+  return clampBoundsInto(eye, bounds, [0, 0, 0]);
+}
+
+/**
+ * Exact first intersection along segment `start -> dest` (`t in [0, 1]`) with any
+ * obstacle flat expanded by `padFn(obs)`. Since every flat is convex in 3D,
+ * `dist3DFlat(start + t * d, f)` is convex in `t`, so analytic bounding-cylinder
+ * clipping + golden-section minimum + binary entry refinement never tunnels over
+ * even sub-centimetre microphone poles across room-wide diagonal zooms.
+ */
+function firstHitOnRay(start, dest, obstacles, padFn) {
+  const sx = start[0], sy = start[1], sz = start[2];
+  const dx = dest[0] - sx, dy = dest[1] - sy, dz = dest[2] - sz;
+  const h2 = dx * dx + dz * dz;
+  let bestT = Infinity, hitId = null;
+  const PHI = 0.6180339887498949;
+
+  for (let i = 0; i < obstacles.length; ++i) {
+    const obs = obstacles[i];
+    const flats = obs.flats;
+    if (!flats || !flats.length) continue;
+    const pad = padFn(obs);
+    const tCap = bestT < 1 ? bestT : 1;
+    for (let j = 0; j < flats.length; ++j) {
+      const f = flats[j];
+      // 1. Exact vertical slab [f.lo - pad, f.hi + pad]
+      let t0 = 0, t1 = tCap;
+      if (Math.abs(dy) < 1e-8) {
+        if (sy <= f.lo - pad || sy >= f.hi + pad) continue;
+      } else {
+        const ta = (f.lo - pad - sy) / dy;
+        const tb = (f.hi + pad - sy) / dy;
+        if (ta < tb) {
+          if (ta > t0) t0 = ta;
+          if (tb < t1) t1 = tb;
+        } else {
+          if (tb > t0) t0 = tb;
+          if (ta < t1) t1 = ta;
+        }
+        if (t0 > t1) continue;
+      }
+
+      // 2. Exact horizontal bounding cylinder radius R = f.far + pad
+      const R = (f.far || 0) + pad;
+      const ox = sx - f.x, oz = sz - f.y;
+      if (h2 < 1e-10) {
+        if (ox * ox + oz * oz >= R * R) continue;
+      } else {
+        const b = ox * dx + oz * dz;
+        const c = ox * ox + oz * oz - R * R;
+        const disc = b * b - h2 * c;
+        if (disc < 0) continue;
+        const sq = Math.sqrt(disc);
+        const qa = (-b - sq) / h2;
+        const qb = (-b + sq) / h2;
+        if (qa > t0) t0 = qa;
+        if (qb < t1) t1 = qb;
+        if (t0 > t1) continue;
+      }
+
+      // 3. Convex distance minimization on [t0, t1]
+      const evalAt = t => {
+        _pt[0] = sx + dx * t;
+        _pt[1] = sy + dy * t;
+        _pt[2] = sz + dz * t;
+        return dist3DFlat(_pt, f);
+      };
+
+      let hitT = -1;
+      if (evalAt(t0) < pad) {
+        hitT = t0;
+      } else {
+        let a = t0, b = t1;
+        let c = b - (b - a) * PHI, d = a + (b - a) * PHI;
+        let fc = evalAt(c), fd = evalAt(d);
+        if (fc < pad) hitT = c;
+        else if (fd < pad) hitT = d;
+        else if (evalAt(t1) < pad) hitT = t1;
+        else {
+          for (let k = 0; k < 18; ++k) {
+            if (fc < fd) {
+              b = d; d = c; fd = fc;
+              c = b - (b - a) * PHI; fc = evalAt(c);
+              if (fc < pad) { hitT = c; break; }
+            } else {
+              a = c; c = d; fc = fd;
+              d = a + (b - a) * PHI; fd = evalAt(d);
+              if (fd < pad) { hitT = d; break; }
+            }
+          }
+          if (hitT < 0) {
+            const tm = (a + b) * 0.5;
+            if (evalAt(tm) < pad) hitT = tm;
+          }
+        }
+      }
+
+      if (hitT >= 0) {
+        // Binary refine the exact boundary entry in [t0, hitT] (or [0, hitT])
+        let lo = t0 > 0 ? t0 : 0, hi = hitT;
+        if (evalAt(lo) < pad) {
+          lo = 0;
+        }
+        if (evalAt(0) < pad) {
+          lo = 0;
+        } else {
+          for (let k = 0; k < 14; ++k) {
+            const mid = (lo + hi) * 0.5;
+            if (evalAt(mid) < pad) hi = mid; else lo = mid;
+          }
+        }
+        if (lo < bestT) {
+          bestT = lo;
+          hitId = obs.id;
+        }
+      }
+    }
+  }
+  return hitId ? { t: bestT, id: hitId } : null;
+}
+
+/**
+ * Search upward and outward across the entire room bounds for the nearest point
+ * to `origin` that satisfies `isClear(..., padFn)`.
+ */
+function findNearestFree(origin, center, obstacles, bounds, padFn) {
+  const floorY = bounds?.floorY ?? 18;
+  const maxY = bounds?.maxY ?? 260;
+  let best = null, bestD2 = Infinity;
+
+  const tryPoint = (x, y, z) => {
+    _cand[0] = x; _cand[1] = y; _cand[2] = z;
+    clampBoundsInto(_cand, bounds, _cand);
+    const ddx = _cand[0] - origin[0], ddy = _cand[1] - origin[1], ddz = _cand[2] - origin[2];
+    const d2 = ddx * ddx + ddy * ddy + ddz * ddz;
+    if (d2 >= bestD2) return;
+    if (!isClear(_cand, obstacles, bounds, padFn)) return;
+    bestD2 = d2;
+    if (!best) best = [_cand[0], _cand[1], _cand[2]];
+    else { best[0] = _cand[0]; best[1] = _cand[1]; best[2] = _cand[2]; }
+  };
+
+  // Build candidate heights: current, stepped upward, ceiling, floor, and directly above blocking tops.
+  const ys = [center[1]];
+  const addY = y => {
+    const cy = clamp(y, floorY, maxY);
+    for (let i = 0; i < ys.length; ++i) if (Math.abs(ys[i] - cy) < 2) return;
+    ys.push(cy);
+  };
+  for (let i = 0; i < obstacles.length; ++i) {
+    const obs = obstacles[i];
+    const pad = padFn(obs);
+    for (let j = 0; j < (obs.flats?.length || 0); ++j) {
+      const f = obs.flats[j];
+      const dx = center[0] - f.x, dz = center[2] - f.y;
+      const r = (f.far || 0) + pad + 4;
+      if (dx * dx + dz * dz <= r * r && f.hi + pad + 0.25 <= maxY) addY(f.hi + pad + 0.25);
+    }
+  }
+  for (const dy of [18, 38, 65, 100, 145]) addY(center[1] + dy);
+  addY(maxY);
+  addY(floorY);
+
+  // 1. Check directly above/below both `origin` and `center` first (rad = 0)
+  for (let yi = 0; yi < ys.length; ++yi) {
+    tryPoint(origin[0], ys[yi], origin[2]);
+    tryPoint(center[0], ys[yi], center[2]);
+  }
+
+  // 2. Expanding rings all the way out to the room boundary, stopping once no farther ring can beat `bestD2`.
+  const maxReach = bounds
+    ? Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) + 40
+    : 800;
+  const radii = [14, 24, 38, 56, 80, 115, 160, 215, 280, 360, 450, 560];
+  for (let r = 680; r <= maxReach; r += 120) radii.push(r);
+
+  const oxOff = center[0] - origin[0], ozOff = center[2] - origin[2];
+  const centerShift = Math.hypot(oxOff, ozOff);
+  for (let ri = 0; ri < radii.length; ++ri) {
+    const rad = radii[ri];
+    const minPossible = Math.max(0, rad - centerShift);
+    if (best && minPossible * minPossible >= bestD2) break;
+    const spokes = rad >= 160 ? 24 : 16;
+    for (let yi = 0; yi < ys.length; ++yi) {
+      const y = ys[yi];
+      for (let i = 0; i < spokes; ++i) {
+        const a = (i / spokes) * Math.PI * 2;
+        tryPoint(center[0] + Math.cos(a) * rad, y, center[2] + Math.sin(a) * rad);
+      }
+    }
+  }
+
+  // 3. Always test room corners & wall midpoints at ceiling/current/floor if still not found
+  if (!best && bounds) {
+    const xs = [bounds.minX, (bounds.minX + bounds.maxX) * 0.5, bounds.maxX];
+    const zs = [bounds.minZ, (bounds.minZ + bounds.maxZ) * 0.5, bounds.maxZ];
+    for (const y of [maxY, center[1], floorY]) {
+      for (const x of xs) for (const z of zs) tryPoint(x, y, z);
+    }
+  }
+
+  return best;
 }
 
 /**
  * Push a single point out of all obstacles and room bounds (iterative projection).
- * If two bodies squeeze a corner, searches a clean ring around the point so
- * the returned position is NEVER inside any wall, floor, ceiling, body, or person.
- * @param {TableVec3} eye @param {readonly RoomSafeObstacle[]} obstacles @param {RoomSafeBounds | null | undefined} bounds @param {(obs: RoomSafeObstacle) => number} padFn @param {TableVec3 | null} [fallbackEye]
+ * If two bodies or a crowded room squeeze a corner, searches upward and outward
+ * across the room so the returned position is NEVER inside any wall, floor,
+ * ceiling, body, or person.
  */
 function projectClear(eye, obstacles, bounds, padFn, fallbackEye = null) {
   const maxY = bounds?.maxY ?? 260;
-  let cur = clampBounds(eye, bounds);
-  let collided = false;
-  /** @type {string | null} */
+  const cur = clampBounds(eye, bounds);
+  let collided = cur[0] !== eye[0] || cur[1] !== eye[1] || cur[2] !== eye[2];
   let blockedBy = null;
 
   for (let pass = 0; pass < 8; ++pass) {
     let moved = false;
-    for (const obs of obstacles) {
+    for (let i = 0; i < obstacles.length; ++i) {
+      const obs = obstacles[i];
+      const flats = obs.flats;
+      if (!flats || !flats.length) continue;
       const pad = padFn(obs);
-      for (const f of obs.flats || []) {
-        const esc = escapeFlat(cur, f, pad, maxY);
-        if (!esc) continue;
-        cur[0] += esc[0];
-        cur[1] += esc[1];
-        cur[2] += esc[2];
+      for (let j = 0; j < flats.length; ++j) {
+        if (!escapeFlatInto(cur, flats[j], pad, maxY, _esc)) continue;
+        cur[0] += _esc[0];
+        cur[1] += _esc[1];
+        cur[2] += _esc[2];
         collided = true;
         blockedBy = obs.id;
         moved = true;
       }
     }
-    const clamped = clampBounds(cur, bounds);
-    if (clamped[0] !== cur[0] || clamped[1] !== cur[1] || clamped[2] !== cur[2]) {
-      cur = clamped;
+    const prevX = cur[0], prevY = cur[1], prevZ = cur[2];
+    clampBoundsInto(cur, bounds, cur);
+    if (cur[0] !== prevX || cur[1] !== prevY || cur[2] !== prevZ) {
       collided = true;
       moved = true;
     }
     if (!moved) break;
   }
 
-  // Guarantee zero penetration even in squeezed wall+body corners.
-  const hardPad = (/** @type {RoomSafeObstacle} */ obs) => Math.min(padFn(obs), obs.person || PERSON_KINDS.has(obs.kind) ? 16 : PHYSICAL_MIN);
+  // Guarantee zero penetration even in squeezed wall+body corners or dense 36/49/64-cabinet rooms.
+  const hardPad = obs => Math.min(padFn(obs), obs.person || PERSON_KINDS.has(obs.kind) ? 16 : PHYSICAL_MIN);
   if (!isClear(cur, obstacles, bounds, hardPad)) {
-    // Search expanding horizontal + upward rings for the nearest strictly clear point inside bounds.
-    /** @type {TableVec3 | null} */
-    let best = null;
-    let bestD2 = Infinity;
-    for (const rad of [14, 24, 38, 56, 80, 115, 160]) {
-      for (const dy of [0, 18, 38, 65]) {
-        const y = clamp(cur[1] + dy, bounds?.floorY ?? 18, maxY);
-        for (let i = 0; i < 16; ++i) {
-          const a = (i / 16) * Math.PI * 2;
-          const cand = clampBounds([cur[0] + Math.cos(a) * rad, y, cur[2] + Math.sin(a) * rad], bounds);
-          if (!isClear(cand, obstacles, bounds, hardPad)) continue;
-          const d2 = (cand[0] - eye[0]) ** 2 + (cand[1] - eye[1]) ** 2 + (cand[2] - eye[2]) ** 2;
-          if (d2 < bestD2) { bestD2 = d2; best = cand; }
-        }
-      }
-      if (best) break;
+    collided = true;
+    let best = findNearestFree(eye, cur, obstacles, bounds, hardPad);
+    if (!best && fallbackEye && isClear(fallbackEye, obstacles, bounds, hardPad)) {
+      best = fallbackEye.slice();
     }
-    if (best) cur = best;
-    else if (fallbackEye && isClear(fallbackEye, obstacles, bounds, hardPad)) cur = [fallbackEye[0], fallbackEye[1], fallbackEye[2]];
+    if (!best) {
+      const strictPad = () => 0.5;
+      best = findNearestFree(eye, cur, obstacles, bounds, strictPad);
+    }
+    if (best) {
+      cur[0] = best[0]; cur[1] = best[1]; cur[2] = best[2];
+    } else if (fallbackEye && isClear(fallbackEye, obstacles, bounds, () => 0.5)) {
+      cur[0] = fallbackEye[0]; cur[1] = fallbackEye[1]; cur[2] = fallbackEye[2];
+    }
   }
 
   return { eye: cur, collided, blockedBy };
@@ -266,11 +499,10 @@ function projectClear(eye, obstacles, bounds, padFn, fallbackEye = null) {
 /**
  * Resolve camera eye motion from `prevEye` to `targetEye` against all room
  * walls/floor/ceiling and every standing, moving, or thrown body.
- * - Sweeps `prevEye -> targetEye` in substeps (<= 10 cm) so the camera NEVER
- *   tunnels through bodies or people and smoothly slides around them.
- * - On `motion === 'zoom'`, stops cleanly at understanding distance along the
- *   approach ray instead of teleporting to the opposite side of an object.
- * @param {TableVec3 | null | undefined} prevEye @param {TableVec3} targetEye @param {readonly RoomSafeObstacle[] | null | undefined} obstacles @param {RoomSafeBounds | null | undefined} bounds @param {RoomSafeOpts} [opts]
+ * - On `motion === 'zoom'`, uses exact convex-distance ray intersection so even
+ *   long diagonal zooms stop cleanly at thin microphone poles.
+ * - On unobstructed non-zoom moves, proves the entire segment clear in O(obstacles)
+ *   with zero stepping; when obstructed, advances to the contact and slides smoothly.
  */
 function resolveEye(prevEye, targetEye, obstacles, bounds, opts = {}) {
   const list = obstacles || [];
@@ -285,59 +517,55 @@ function resolveEye(prevEye, targetEye, obstacles, bounds, opts = {}) {
 
   const dx = dest[0] - start[0], dy = dest[1] - start[1], dz = dest[2] - start[2];
   const dist = Math.hypot(dx, dy, dz);
+  const startClear = isClear(start, list, bounds, padFn);
 
-  // When zooming straight toward an obstacle, stop at understanding distance along the ray.
-  if (opts.motion === 'zoom' && dist > 1e-3 && isClear(start, list, bounds, padFn)) {
-    const steps = Math.max(4, Math.min(80, Math.ceil(dist / 6)));
-    let lastClear = start;
-    for (let i = 1; i <= steps; ++i) {
-      const f = i / steps;
-      /** @type {TableVec3} */
-      const pt = [start[0] + dx * f, start[1] + dy * f, start[2] + dz * f];
-      /** @type {string | null} */
-      let hit = null;
-      for (const obs of list) {
-        const pad = padFn(obs);
-        for (const fl of obs.flats || []) {
-          if (dist3DFlat(pt, fl) < pad) { hit = obs.id; break; }
-        }
-        if (hit) break;
-      }
-      if (hit) {
-        // Binary refine the exact stop point right at the understanding boundary.
-        let lo = (i - 1) / steps, hi = f;
-        for (let k = 0; k < 6; ++k) {
-          const mid = (lo + hi) * 0.5;
-          /** @type {TableVec3} */
-          const mp = [start[0] + dx * mid, start[1] + dy * mid, start[2] + dz * mid];
-          if (isClear(mp, list, bounds, padFn)) lo = mid; else hi = mid;
-        }
-        /** @type {TableVec3} */
-        const stopped = [start[0] + dx * lo, start[1] + dy * lo, start[2] + dz * lo];
-        return { eye: stopped, collided: true, slid: false, blockedBy: hit };
-      }
-      lastClear = pt;
+  // Fast exact ray test when starting clear: proves unobstructed path in O(obstacles)
+  // and catches ANY thin obstacle (e.g. microphone pole) on long diagonal moves.
+  if (dist > 1e-4 && startClear) {
+    const hit = firstHitOnRay(start, dest, list, padFn);
+    if (!hit) {
+      const wallHit = dest[0] !== targetEye[0] || dest[1] !== targetEye[1] || dest[2] !== targetEye[2];
+      return { eye: dest, collided: wallHit, slid: false, blockedBy: null };
     }
-    return { eye: lastClear, collided: false, slid: false, blockedBy: null };
+    if (opts.motion === 'zoom') {
+      const stopped = [start[0] + dx * hit.t, start[1] + dy * hit.t, start[2] + dz * hit.t];
+      return { eye: stopped, collided: true, slid: false, blockedBy: hit.id };
+    }
+    // Non-zoom move hit an obstacle: jump cleanly to the contact point, then slide smoothly over remaining distance.
+    let cur = [start[0] + dx * hit.t, start[1] + dy * hit.t, start[2] + dz * hit.t];
+    const rem = (1 - hit.t) * dist;
+    const steps = Math.max(1, Math.min(48, Math.ceil(rem / 10)));
+    const sdx = (dest[0] - cur[0]) / steps, sdy = (dest[1] - cur[1]) / steps, sdz = (dest[2] - cur[2]) / steps;
+    let blockedBy = hit.id;
+    for (let i = 1; i <= steps; ++i) {
+      _pt[0] = cur[0] + sdx; _pt[1] = cur[1] + sdy; _pt[2] = cur[2] + sdz;
+      const res = projectClear(_pt, list, bounds, padFn, cur);
+      if (res.blockedBy) blockedBy = res.blockedBy;
+      cur = res.eye;
+    }
+    const slid = Math.hypot(cur[0] - start[0], cur[1] - start[1], cur[2] - start[2]) > 0.5;
+    return { eye: cur, collided: true, slid, blockedBy };
   }
 
-  // Swept substepping with smooth tangential sliding around bodies.
-  const steps = Math.max(1, Math.min(64, Math.ceil(dist / 10)));
-  /** @type {TableVec3} */
-  let cur = [start[0], start[1], start[2]];
-  // First ensure start itself is not trapped inside a newly moved/thrown body.
-  const startRes = projectClear(cur, list, bounds, padFn);
-  cur = startRes.eye;
-  let collided = startRes.collided;
-  let blockedBy = startRes.blockedBy;
+  // Starting trapped (or zero-distance check): push clear first, then sweep if moving.
+  let cur = start.slice();
+  let collided = false;
+  let blockedBy = null;
+  if (!startClear) {
+    const startRes = projectClear(cur, list, bounds, padFn);
+    cur = startRes.eye;
+    collided = startRes.collided;
+    blockedBy = startRes.blockedBy;
+  }
 
   if (dist > 1e-4) {
-    /** @type {TableVec3} */
-    const stepVec = [dx / steps, dy / steps, dz / steps];
+    const rdx = dest[0] - cur[0], rdy = dest[1] - cur[1], rdz = dest[2] - cur[2];
+    const remDist = Math.hypot(rdx, rdy, rdz);
+    const steps = Math.max(1, Math.min(64, Math.ceil(remDist / 10)));
+    const sdx = rdx / steps, sdy = rdy / steps, sdz = rdz / steps;
     for (let i = 1; i <= steps; ++i) {
-      /** @type {TableVec3} */
-      const next = [cur[0] + stepVec[0], cur[1] + stepVec[1], cur[2] + stepVec[2]];
-      const res = projectClear(next, list, bounds, padFn, cur);
+      _pt[0] = cur[0] + sdx; _pt[1] = cur[1] + sdy; _pt[2] = cur[2] + sdz;
+      const res = projectClear(_pt, list, bounds, padFn, cur);
       if (res.collided) {
         collided = true;
         if (res.blockedBy) blockedBy = res.blockedBy;
@@ -421,14 +649,21 @@ function rayHitsFlat(E, P, f) {
 function occludersBetween(eye, targetPts, targetId, obstacles) {
   if (!eye || !targetPts?.length || !obstacles?.length) return [];
   const out = [];
-  for (const obs of obstacles) {
-    if (!obs || obs.id === targetId || !obs.flats?.length) continue;
+  const nPts = targetPts.length;
+  for (let i = 0; i < obstacles.length; ++i) {
+    const obs = obstacles[i];
+    if (!obs || obs.id === targetId) continue;
+    const flats = obs.flats;
+    if (!flats || !flats.length) continue;
     let hits = 0;
-    for (const pt of targetPts) {
-      if (obs.flats.some(f => rayHitsFlat(eye, pt, f))) ++hits;
+    for (let p = 0; p < nPts; ++p) {
+      const pt = targetPts[p];
+      for (let j = 0; j < flats.length; ++j) {
+        if (rayHitsFlat(eye, pt, flats[j])) { ++hits; break; }
+      }
     }
     if (hits > 0) {
-      out.push({ id: obs.id, who: obs.who, fraction: hits / targetPts.length });
+      out.push({ id: obs.id, who: obs.who, fraction: hits / nPts });
     }
   }
   return out;

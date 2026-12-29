@@ -489,7 +489,7 @@ function make(canvas) {
     if (!S.guests || !S.studio) return raw;
     syncBounds(extra);
     const Hgoal = S.studio.room();
-    const Hcur = extra ? Hgoal : (S.studio.state.hall || Hgoal);
+    const Hcur = (extra || motion === 'fly') ? Hgoal : (S.studio.state.hall || Hgoal);
     // Stay strictly inside BOTH the current walls and the target walls so no wall ever lowers mid-transition
     const H = [Math.max(Hgoal[0], Hcur[0]), Math.max(Hgoal[1], Hcur[1]), Math.min(Hgoal[2], Hcur[2]), Math.min(Hgoal[3], Hcur[3])];
     const roof = S.studio.state.roof || 272;
@@ -547,49 +547,55 @@ function make(canvas) {
     // Final guarantee: clamp eye E directly inside [minX..maxX] x [18..maxY] x [minZ..maxZ] AND clear of all bodies/people/thrown objects
     const Safe = root.S88RoomSafe;
     const obstacles = S.guests?.obstacles ? S.guests.obstacles() : [];
+    S._obs = obstacles;
     const bounds = { minX, maxX, minZ, maxZ, floorY: 18, maxY };
+    const placeEye = (goalEye, zoomStop) => {
+      if (zoomStop) {
+        const f = frameOf(v);
+        const lookPt = [v.x, EYE + (v.h || 0), v.y];
+        v.d = Math.max(LEAST, dot([goalEye[0] - lookPt[0], goalEye[1] - lookPt[1], goalEye[2] - lookPt[2]], f.dir));
+      }
+      for (let iter = 0; iter < 3; ++iter) {
+        const st = standing(v);
+        const ex = v.x + st.eye[0], ey = st.eye[1], ez = v.y + st.eye[2];
+        const dx = goalEye[0] - ex, dy = goalEye[1] - ey, dz = goalEye[2] - ez;
+        if (dx * dx + dy * dy + dz * dz < 1e-4) break;
+        v.x += dx;
+        v.y += dz;
+        const nextH = (v.h || 0) + dy;
+        if (nextH >= 0) {
+          v.h = nextH;
+        } else {
+          v.h = 0;
+          // If h hit 0 while eye must be lower, bring pitch/d down so standing(v).eye[1] matches goalEye[1]
+          const effPitch = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
+          const sinP = Math.sin(effPitch);
+          if (sinP > 0.05) v.d = Math.max(LEAST, (goalEye[1] - EYE) / sinP);
+        }
+      }
+    };
     if (Safe && obstacles.length) {
       const prevE = S.shown && motion !== 'fly' ? eyeOf(S.view) : E;
       const res = Safe.resolveEye(prevE, E, obstacles, bounds, {
         ...(motion ? { motion } : {}), focusId: S.focusId || S.sel || '', locked: S.locked,
       });
       if (res.eye[0] !== E[0] || res.eye[1] !== E[1] || res.eye[2] !== E[2]) {
-        if (motion === 'zoom' && !res.slid) {
-          // Stopped along the zoom ray at understanding distance: keep look target steady by adjusting d.
-          const f = frameOf(v);
-          const lookPt = [v.x, EYE + (v.h || 0), v.y];
-          const dNew = Math.max(LEAST, dot([res.eye[0] - lookPt[0], res.eye[1] - lookPt[1], res.eye[2] - lookPt[2]], f.dir));
-          v.d = dNew;
-          const st2 = standing(v);
-          v.x = res.eye[0] - st2.eye[0];
-          v.y = res.eye[2] - st2.eye[2];
-          v.h = Math.max(0, (v.h || 0) + (res.eye[1] - st2.eye[1]));
-        } else {
-          const st = standing(v);
-          v.x = res.eye[0] - st.eye[0];
-          v.y = res.eye[2] - st.eye[2];
-          v.h = Math.max(0, (v.h || 0) + (res.eye[1] - E[1]));
-        }
+        placeEye(res.eye, motion === 'zoom' && !res.slid);
       }
     } else if (E[0] < minX || E[0] > maxX || E[2] < minZ || E[2] > maxZ || E[1] < 18 || E[1] > maxY) {
-      const st = standing(v);
-      const ex = clamp(E[0], minX, maxX);
-      const ey = clamp(E[1], 18, maxY);
-      const ez = clamp(E[2], minZ, maxZ);
-      v.x = ex - st.eye[0];
-      v.y = ez - st.eye[2];
-      v.h = Math.max(0, (v.h || 0) + (ey - E[1]));
+      placeEye([clamp(E[0], minX, maxX), clamp(E[1], 18, maxY), clamp(E[2], minZ, maxZ)], false);
     }
     return v;
   };
-  /** Smoothly ease occluders standing between the camera eye and the chosen/locked thing out of sight.
-   * @param {number} dt
-   */
+  /** Smoothly ease occluders standing between the camera eye and the chosen/locked thing out of sight. */
+  const _fadeTargets = new Map();
+  const _fadeEyeW = [0, 0, 0];
+  const _fadeSample = [];
   const updateFades = dt => {
     const Safe = root.S88RoomSafe;
-    const targets = new Map();
-    const obstacles = S.guests?.obstacles ? S.guests.obstacles() : [];
-    /** @param {string} id */
+    const targets = _fadeTargets;
+    targets.clear();
+    const obstacles = S._obs || (S.guests?.obstacles ? S.guests.obstacles() : []);
     const whoOf = id => {
       if (id[0] === 'g') return +id.slice(1);
       if (id[0] === 'm') return 100 + +id.slice(1);
@@ -605,18 +611,29 @@ function make(canvas) {
       const pts = corners(chosenId);
       if (pts.length) {
         let cx = 0, cy = 0, ch = 0;
-        for (const p of pts) { cx += p[0]; cy += p[1]; ch += p[2]; }
+        for (let i = 0; i < pts.length; ++i) { cx += pts[i][0]; cy += pts[i][1]; ch += pts[i][2]; }
         cx /= pts.length; cy /= pts.length; ch /= pts.length;
-        // Sample center + representative corners in world [x, height, y]
-        /** @type {[number, number, number][]} */
-        const sample = [[cx, ch, cy]];
+        // Sample center + representative corners in world [x, height, y] (reusing sample slots)
+        let nSample = 0;
+        if (!_fadeSample[0]) _fadeSample[0] = [0, 0, 0];
+        _fadeSample[0][0] = cx; _fadeSample[0][1] = ch; _fadeSample[0][2] = cy;
+        nSample = 1;
         const step = Math.max(1, Math.floor(pts.length / 8));
-        for (let i = 0; i < pts.length && sample.length < 9; i += step) sample.push([pts[i][0], pts[i][2], pts[i][1]]);
+        for (let i = 0; i < pts.length && nSample < 9; i += step) {
+          if (!_fadeSample[nSample]) _fadeSample[nSample] = [0, 0, 0];
+          _fadeSample[nSample][0] = pts[i][0];
+          _fadeSample[nSample][1] = pts[i][2];
+          _fadeSample[nSample][2] = pts[i][1];
+          ++nSample;
+        }
+        _fadeSample.length = nSample;
         const st = standing(S.view);
-        /** @type {[number, number, number]} */
-        const eyeW = [S.view.x + st.eye[0], st.eye[1], S.view.y + st.eye[2]];
-        const occ = Safe.occludersBetween(eyeW, sample, chosenId, obstacles);
-        for (const o of occ) {
+        _fadeEyeW[0] = S.view.x + st.eye[0];
+        _fadeEyeW[1] = st.eye[1];
+        _fadeEyeW[2] = S.view.y + st.eye[2];
+        const occ = Safe.occludersBetween(_fadeEyeW, _fadeSample, chosenId, obstacles);
+        for (let i = 0; i < occ.length; ++i) {
+          const o = occ[i];
           if (o.who < 0) continue;
           const prev = targets.get(o.id);
           const goal = S.locked ? 0.0 : (o.fraction >= 0.45 ? 0.06 : 0.16);
@@ -983,6 +1000,7 @@ function make(canvas) {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const dpr = root.devicePixelRatio || 1, d = Math.min(dpr * (dpr < 1.5 ? 2 : 1.5), 3) * FINE[pace.level], W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } S.w = w; S.h = h;
     string(); glide(dt);
     // Keep the eye strictly outside bodies even when something moves or is thrown at the camera.
+    S._obs = null;
     if (S.guests && S.shown) S.view = insideRoom(S.view);
     camera(); updateFades(dt); hang();
     // the engine says how it is some twenty times a second: between, it goes on as it was going
@@ -1213,7 +1231,7 @@ function make(canvas) {
   const look = (g, quick) => { S.follow = false; S.quick = !!quick; S.goal = within(g, 'fly'); };
   return {
     /** close to these places, [[x, y, how high], ...], seen from there: soon there, for a hand is waiting */
-    near: (pts, yaw, pitch, slowly) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1), !slowly),
+    near: (pts, yaw, pitch, slowly) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1, S.locked ? [4, 58, 4, 62] : null), !slowly),
     /** closer by so much about a place [x, how high, y], which comes to stand at this point of the canvas */
     about: (p, x, y, by) => {
       const v = S.goal || S.view, g = { ...within({ ...v, d: v.d / by }), h: 0 }, f = frameOf(v), e = standing(v).eye, q = [v.x + e[0] - p[0], e[1] - p[1], v.y + e[2] - p[2]];

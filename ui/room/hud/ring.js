@@ -54,12 +54,6 @@ function actionsFor(thing, T, C, A, stand) {
   const cabinet = k.id === 'desk' || k.id === 'machine';
   if (thing.seq) out.push({id:'patch',label:root.S88L10n.t('seq-plug'),icon:'hand',
     accent:'blue',command:'seq.plug',args:{from:thing.slot}});
-  if ((thing.seq || k.id === 'machine' || k.gear || T.playable?.(thing.kind)) && can('room.transform', { slot: thing.slot })) {
-    out.push({
-      id: 'transform', label: root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform', icon: 'wrench', accent: 'blue',
-      command: 'room.transform', args: { slot: thing.slot },
-    });
-  }
   if ((isKeys || k.near || cabinet || thing.seq || k.id === 'screen' || k.dials?.length > 0 || stand?.canLock?.(thing.slot)) && can('room.lock', { slot: thing.slot, on: true })) {
     out.push({
       id: 'lock', label: root.S88L10n ? root.S88L10n.t('room-lock') : 'Lock in', icon: 'lock', accent: 'orange',
@@ -100,6 +94,13 @@ function actionsFor(thing, T, C, A, stand) {
     });
   }
 
+  if ((thing.seq || k.id === 'machine' || k.gear || T.playable?.(thing.kind)) && can('room.transform', { slot: thing.slot })) {
+    out.push({
+      id: 'transform', label: root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform', icon: 'wrench', accent: 'blue',
+      command: 'room.transform', args: { slot: thing.slot },
+    });
+  }
+
   if (!T.plain?.(thing.kind) && can('room.take', { slot: thing.slot })) {
     out.push({
       id: 'take', label: 'Take away', icon: 'scissors', accent: 'red',
@@ -120,7 +121,12 @@ function actionsFor(thing, T, C, A, stand) {
     });
   }
 
-  return out.slice(0, 6);
+  if (out.length > 6) {
+    const takeIdx = out.findIndex(a => a.id === 'take');
+    if (takeIdx >= 6) return [...out.slice(0, 5), out[takeIdx]];
+    return out.slice(0, 6);
+  }
+  return out;
 }
 
 /**
@@ -246,9 +252,7 @@ function drawToolIcon(ctx, icon, w, h, ink) {
     ctx.beginPath();
     ctx.arc(cx, cy - r * 0.25, r * 0.42, Math.PI, 0, false);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.rect(cx - r * 0.56, cy - r * 0.2, r * 1.12, r * 0.92);
-    ctx.stroke();
+    ctx.strokeRect(cx - r * 0.56, cy - r * 0.2, r * 1.12, r * 0.92);
   } else if (icon === 'wrench') {
     // Open-jaw studio spanner
     ctx.beginPath();

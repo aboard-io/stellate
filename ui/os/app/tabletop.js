@@ -95,13 +95,16 @@ const act = (name, args, gen, more = {}) => ({
     // insert.remove follows the other sockets, removes this case and
     // remaps learned knobs, all using the addresses before the edit.
     if (d.remove) return C.get('insert.remove').run(c,d.remove.args);
+    const beforeSlots = new Set((d.first || d.t < 0 ? [] : read(c.s, d.t)?.things || []).map((/** @type {any} */ q) => q.slot));
+    const addedMachines = (/** @type {any} */ tbl) =>
+      new Set((tbl?.things || []).filter((/** @type {any} */ q) => q.kind === 'machine' && !beforeSlots.has(q.slot)).map((/** @type {any} */ q) => q.slot));
     if (d.patch) {
       const place = d.first ? T.stands.kept(c.s, d.next)
         : [O.set(['tracks', d.t, 'host', 'state'], d.next)];
       const combined = [...place, ...d.patch.ops];
       if (a.x == null && a.y == null) {
         const nextSong = O.applyAll(c.s, combined);
-        const tidied = T.stands.arrangeLabs(nextSong, d.next);
+        const tidied = T.stands.arrangeLabs(nextSong, d.next, addedMachines(d.next));
         if (tidied !== d.next) {
           const place2 = d.first ? T.stands.kept(c.s, tidied)
             : [O.set(['tracks', d.t, 'host', 'state'], tidied)];
@@ -111,15 +114,13 @@ const act = (name, args, gen, more = {}) => ({
       return combined;
     }
     if (d.first && name === 'add' && ['machine', 'desk'].includes(a.kind)) {
-      const tidied = a.kind === 'machine' && a.x == null && a.y == null ? T.stands.arrangeLabs(c.s, d.next) : d.next;
+      const tidied = a.kind === 'machine' && a.x == null && a.y == null ? T.stands.arrangeLabs(c.s, d.next, addedMachines(d.next)) : d.next;
       return T.stands.kept(c.s, tidied);
     }
     const ops = [];
     let nextTable = d.next;
     if (name === 'add' && a.kind === 'machine' && a.x == null && a.y == null) {
-      nextTable = T.stands.arrangeLabs(c.s, nextTable);
-    } else if (name === 'take' && T.at(read(c.s, d.t), d.slot)?.kind === 'machine') {
-      nextTable = T.stands.arrangeLabs(c.s, nextTable);
+      nextTable = T.stands.arrangeLabs(c.s, nextTable, addedMachines(nextTable));
     }
     // Sounding Room things added via room.add get a track in Arrange with an editable pattern.
     const addedSound = name === 'add' && T.stands.makesSound(a.kind) && T.kind(a.kind)?.shelf !== 'singers';

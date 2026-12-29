@@ -255,7 +255,7 @@ function under(slot, line_, touch, unit, width = Infinity) {
     part = q;
     point = [clamp(a[0], q.x-w+.02, q.x+w-.02), clamp(a[1], q.z-h+.02, q.z+h-.02)];
   }
-  const directControl = Boolean(part && (!touch ? px >= 2.2 : px >= 8) && (part.kind === 'knob' || part.kind === 'slider' || part.kind === 'switch'));
+  const directControl = Boolean(!deck.drums && part && !part.drum && (!touch ? px >= 2.2 : px >= 8) && (part.kind === 'knob' || part.kind === 'slider' || part.kind === 'switch'));
   if (zoom && inside && !directControl) return { zoom, far: at[2], px };
   if (!part && !inside) return null;
   const v = valuesOf(root.S88.song, root.S88Tabletop.stands.at(root.S88.song, slot)[0]);

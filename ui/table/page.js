@@ -335,7 +335,40 @@ function mount(el, host) {
   const syncScribble = () => {
     if (!locked || !room) { scribbleBar.hidden = true; return; }
     const s = table(), t = s && T.at(s, locked.slot);
-    if (!t || t.kind !== 'desk' || locked.maxPanX <= 4) { scribbleBar.hidden = true; return; }
+    if (!t) { scribbleBar.hidden = true; return; }
+    // On phones locked to a Lab panel, provide section zoom shortcuts alongside the full-face Whole view.
+    if (t.kind === 'machine' && room.state.w < 700) {
+      const views = [
+        { id: 'whole', label: 'Whole', panX: 0, panY: 0, opts: null },
+        { id: 'main', label: 'Main', panX: 0, panY: 16, opts: { viewW: 62, viewH: 34 } },
+        { id: 'left', label: 'Parts A–D', panX: -15, panY: -12, opts: { viewW: 32, viewH: 34 } },
+        { id: 'right', label: 'Parts E–H', panX: 15, panY: -12, opts: { viewW: 32, viewH: 34 } },
+        { id: 'lfo', label: 'LFO', panX: 0, panY: -26, opts: { viewW: 60, viewH: 24 } },
+      ];
+      const curId = locked.sectionId || 'whole';
+      const sig = 'lab:' + t.slot;
+      if (scribbleBar.dataset.sig !== sig) {
+        scribbleBar.dataset.sig = sig;
+        scribbleBar.replaceChildren(...views.map(vw => h('button', {
+          type: 'button',
+          class: 'rh-scribble-tab',
+          'data-sec': vw.id,
+          'aria-label': vw.label,
+          onclick: () => {
+            if (scribbleDrag?.moved || !locked) return;
+            locked.sectionId = vw.id;
+            locked.viewOpts = vw.opts;
+            panLockedTo(vw.panX, vw.panY);
+          },
+        }, vw.label)));
+      }
+      scribbleBar.hidden = false;
+      for (const btn of scribbleBar.children) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.sec === curId));
+      }
+      return;
+    }
+    if (t.kind !== 'desk' || locked.maxPanX <= 4) { scribbleBar.hidden = true; return; }
     const keep = desk?.entryOf(t, room);
     const strips = keep?.panel?.strips || desk?.panel?.(M.song)?.strips || [];
     const items = [];
@@ -369,7 +402,7 @@ function mount(el, host) {
   /** @param {number} nx @param {number} ny */
   const panLockedTo = (nx, ny) => {
     if (!locked || !room || !stand) return;
-    const res = stand.lockFrame(locked.slot, nx, ny, false);
+    const res = stand.lockFrame(locked.slot, nx, ny, false, locked.viewOpts || null);
     if (!res) return;
     locked.panX = res.panX; locked.panY = res.panY;
     locked.maxPanX = res.maxPanX; locked.maxPanY = res.maxPanY;
@@ -418,8 +451,28 @@ function mount(el, host) {
     }
     const m = room.middle('g' + sl);
     const z = T.sizeOf(t);
-    const [sx, sy, sw] = m ? room.at([m[0], (z?.[2] || 90) + 12, m[2]]) : [0, 0, -1];
-    if (sw < 0.5 || sx < -40 || sx > room.state.w + 40 || sy < -20 || sy > room.state.h + 20) {
+    const [fx, fy, fw] = m ? room.at([m[0], 0, m[2]]) : [0, 0, -1];
+    // Project the thing's 3D bounding box so the lock chip always sits UNDER the feet or BESIDE it,
+    // never covering a singer's face or the playing surface.
+    let minSx = Infinity, maxSx = -Infinity, minSy = Infinity, maxSy = -Infinity, anyInFront = false;
+    if (m && z) {
+      const rad = (t.turn || 0) * Math.PI / 180, ca = Math.cos(rad), sa = Math.sin(rad);
+      const hx = (z[0] || 40) * 0.5, hz = (z[1] || 40) * 0.5, hh = z[2] || 90;
+      for (const ix of [-1, 1]) for (const iz of [-1, 1]) for (const iy of [0, hh]) {
+        const wx = m[0] + ix * hx * ca - iz * hz * sa;
+        const wz = m[2] + ix * hx * sa + iz * hz * ca;
+        const [px, py, pw] = room.at([wx, iy, wz]);
+        if (pw >= 0.5) {
+          anyInFront = true;
+          if (px < minSx) minSx = px;
+          if (px > maxSx) maxSx = px;
+          if (py < minSy) minSy = py;
+          if (py > maxSy) maxSy = py;
+        }
+      }
+    }
+    const W = room.state.w, H = room.state.h;
+    if (!anyInFront || maxSx < -40 || minSx > W + 40 || maxSy < -20 || minSy > H + 20) {
       lockChip.hidden = true;
       lockChipSlot = -1;
       return;
@@ -433,8 +486,32 @@ function mount(el, host) {
     }
     lockChip.hidden = false;
     const cw = lockChip.offsetWidth || 120;
-    const cx = clamp(sx - cw * 0.5, 12, Math.max(12, room.state.w - cw - 12));
-    const cy = clamp(sy - 48, 60, Math.max(60, room.state.h - 108));
+    const ch = lockChip.offsetHeight || 44;
+    const footX = fw >= 0.5 ? fx : (minSx + maxSx) * 0.5;
+    const footY = Math.max(fw >= 0.5 ? fy : -Infinity, maxSy);
+    const botPad = W < 700 ? 128 : 68;
+    let cx, cy;
+    // 1. Prefer directly under the feet / base of the thing
+    if (footY + 10 + ch <= H - botPad) {
+      cx = clamp(footX - cw * 0.5, 12, Math.max(12, W - cw - 12));
+      cy = Math.max(60, footY + 10);
+    } else {
+      // 2. Otherwise sit beside the lower silhouette (never over a singer's face or keys)
+      const rightSpace = W - 12 - (maxSx + 12);
+      const leftSpace = minSx - 24;
+      const lowerY = clamp(minSy + (maxSy - minSy) * 0.72 - ch * 0.5, 64, Math.max(64, H - ch - botPad));
+      if (rightSpace >= cw && rightSpace >= leftSpace) {
+        cx = maxSx + 12;
+        cy = lowerY;
+      } else if (leftSpace >= cw) {
+        cx = minSx - cw - 12;
+        cy = lowerY;
+      } else {
+        // 3. Very close up filling screen width: tuck cleanly above bottom chrome, away from face/controls
+        cx = clamp(footX - cw * 0.5, 12, Math.max(12, W - cw - 12));
+        cy = Math.max(64, H - ch - botPad);
+      }
+    }
     lockChip.style.transform = `translate(${Math.round(cx)}px, ${Math.round(cy)}px)`;
   };
   const unlockNow = (restoreView = true) => {

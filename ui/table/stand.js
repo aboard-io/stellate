@@ -637,6 +637,9 @@ function make(room, T, units = () => []) {
     }
     const [x, y, z, w] = p.q; return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0, 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0, 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0, p.x - X, lift + p.z, p.y - Z, 1]);
   };
+  let obsCacheBodies = null;
+  let obsCacheList = null;
+  const obsScratch = [];
   /** what stands there as solids (ui/table/solid.js), made again when anything has moved @returns {TableBody[]} */
   const bodies = () => {
     if (!state) return [];
@@ -1027,26 +1030,83 @@ function make(room, T, units = () => []) {
       const quad = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
       return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: t.box || ['projector', 'cloth', 'screen'].includes(t.kind) ? z[2] : k.size[2], steep: l.steep || 0, front: !!l.front, sits: l.sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (l.view?.[0] || 0) : null, down: l.view?.[1], hull: l.hull ? l.hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : l.sits ? quad.map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
-    /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
+    /** cached obstacle geometry for camera safety & soft occlusion (zero allocation when static) */
     obstacles() {
       if (!state) return [];
-      /** @type {RoomSafeObstacle[]} */
-      const out = [];
       const cur = posed();
-      if (!cur) return out;
-      const all = T.bodies(cur);
-      for (const b of all) {
+      if (!cur) return [];
+      const hasDynamic = Boolean(grip || (now?.bodies && now.bodies.length) || (now?.loose && now.loose.length));
+      if (!hasDynamic && cur === state) {
+        const all = bodies();
+        if (obsCacheBodies === all && obsCacheList) return obsCacheList;
+        const fresh = [];
+        for (let i = 0; i < all.length; ++i) {
+          const b = all[i];
+          if (b.id[0] === 'g') {
+            const sl = +b.id.slice(1);
+            if (waiting(sl)) continue;
+            const t = cur.things.find(q => q.slot === sl);
+            if (!t) continue;
+            const z = T.sizeOf(t);
+            fresh.push({
+              id: b.id, who: sl, kind: t.kind, x: b.x, y: b.y,
+              size: z, span: Math.max(z[0], z[1], z[2]),
+              flats: Solid.flats(b), dynamic: false,
+            });
+          } else if (b.id[0] === 'm') {
+            const k = +b.id.slice(1);
+            const m = cur.mics[k];
+            if (!m) continue;
+            fresh.push({
+              id: b.id, who: 100 + k, kind: 'mic', x: m[0], y: m[1],
+              size: [20, 20, m[2] + 6], span: Math.max(20, m[2] + 6),
+              flats: Solid.flats(b), dynamic: false,
+            });
+          }
+        }
+        obsCacheBodies = all;
+        obsCacheList = fresh;
+        return fresh;
+      }
+      const out = obsScratch;
+      out.length = 0;
+      const all = cur === state ? bodies() : T.bodies(cur);
+      for (let i = 0; i < all.length; ++i) {
+        const b = all[i];
         if (b.id[0] === 'g') {
           const sl = +b.id.slice(1);
-          if (!standing(sl)) continue;
+          const row = carried(sl);
+          if (!row && waiting(sl)) continue;
           const t = cur.things.find(q => q.slot === sl);
           if (!t) continue;
           const z = T.sizeOf(t);
-          out.push({
-            id: b.id, who: sl, kind: t.kind, x: b.x, y: b.y,
-            size: z, span: Math.max(z[0], z[1], z[2]),
-            flats: Solid.flats(b), dynamic: Boolean(grip && grip.pose?.(b.id)),
-          });
+          if (row) {
+            const [px, pz, py] = location(row);
+            const qx = row[6] ?? 0, qy = row[7] ?? 0, qz = row[8] ?? 0, qw = row[9] ?? 1;
+            const rBound = Math.max(row[13] || 10, Math.hypot(z[0], z[1]) * 0.5);
+            let flats;
+            if (qx * qx + qz * qz < 0.02) {
+              const yawDeg = Math.atan2(2 * (qy * qw), 1 - 2 * qy * qy) * 180 / Math.PI;
+              flats = Solid.flats({ id: b.id, x: px, y: py, turn: yawDeg, solids: T.solidsOf(t) });
+              for (let j = 0; j < flats.length; ++j) {
+                flats[j].lo = Math.max(0, flats[j].lo + pz);
+                flats[j].hi = flats[j].hi + pz;
+              }
+            } else {
+              flats = [{ p: [[px, py]], r: rBound, lo: Math.max(0, pz - rBound), hi: pz + Math.max(z[2], rBound), x: px, y: py, far: rBound }];
+            }
+            out.push({
+              id: b.id, who: sl, kind: t.kind, x: px, y: py,
+              size: z, span: Math.max(z[0], z[1], z[2]),
+              flats, dynamic: true,
+            });
+          } else {
+            out.push({
+              id: b.id, who: sl, kind: t.kind, x: b.x, y: b.y,
+              size: z, span: Math.max(z[0], z[1], z[2]),
+              flats: Solid.flats(b), dynamic: Boolean(grip && grip.pose?.(b.id)),
+            });
+          }
         } else if (b.id[0] === 'm') {
           const k = +b.id.slice(1);
           const m = cur.mics[k];
@@ -1058,7 +1118,7 @@ function make(room, T, units = () => []) {
           });
         }
       }
-      // Dynamic flying / thrown / carried bodies (from engine status)
+      // Dynamic flying / thrown bodies (from engine status; carried slots row[2] <= -2 are handled above)
       if (now?.bodies) {
         for (let i = 0; i < now.bodies.length; ++i) {
           const row = now.bodies[i];
@@ -1102,7 +1162,27 @@ function make(room, T, units = () => []) {
       /** @param {TableFlat} f @param {TableBody} b @param {number} [up] @returns {number[]} */
       const one = (f, b, up = 0) => { const p = f.p[0] || [0, 0], q = f.p[1], o = f.p[3], l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l && q ? (q[0] - p[0]) / l : 1, l && q ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
       const lifts = (/** @type {TableBody} */ b) => { const t = b.id[0] === 'g' ? thing(+b.id.slice(1)) : null, l = t ? lookOf(t.kind).lift : undefined, g = t ? gave[t.slot] : undefined; return l && g ? Math.max(0, l(g)) : 0; };
-      for (const b of all) { const up = lifts(b); for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); } }
+      for (const b of all) {
+        const t = b.id[0] === 'g' ? thing(+b.id.slice(1)) : null;
+        if (t && (t.kind === 'singer' || t.kind === 'baritone' || t.kind === 'choristers')) {
+          // Soft rounded shoe contact shadows directly under each boot sole (never a hard black square slab)
+          const rad = (t.turn || 0) * Math.PI / 180;
+          const seats = t.kind === 'choristers' ? [[0, -59, 0.12], [-6, 0, 0], [0, 59, -0.12]] : [[0, 0, 0]];
+          for (const [sx0, sz0, dt0] of seats) {
+            const a0 = rad + dt0, c0 = Math.cos(a0), s0 = Math.sin(a0);
+            for (const side of [-1, 1]) {
+              const fa = a0 + side * 0.17, fc = Math.cos(fa), fs = Math.sin(fa);
+              const lx = sx0 + side * 1.35 + 4 * Math.cos(side * 0.17);
+              const lz = sz0 + side * 10 + 4 * Math.sin(side * 0.17);
+              const wx = t.x + lx * c0 - lz * s0, wy = t.y + lx * s0 + lz * c0;
+              floor.push([wx - X, wy - Z, fc, fs, 6.2, 0.0, 4.4, 3.2, 12, whose(b)]);
+            }
+          }
+          continue;
+        }
+        const up = lifts(b);
+        for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); }
+      }
       /** @type {Array<[number, TableFlat, TableBody, TableFlat, TableBody]>} */
       const pair = [];
       all.forEach((a, i) => all.slice(i + 1).forEach(b => { for (const f of Solid.flats(a)) for (const g of Solid.flats(b)) { if (Math.hypot(f.x - g.x, f.y - g.y) > f.far + g.far + 7) continue; const d = Solid.apart(f, g); if (d < 7) pair.push([d, f, a, g, b]); } }));
@@ -1351,7 +1431,7 @@ function make(room, T, units = () => []) {
         || t.seq || k?.dials?.length > 0 || k?.near || nearOf(t));
     },
     /** Compute square-on locked framing + pan bounds for any controllable device, and frame it. */
-    lockFrame(slot, panX = 0, panY = 0, slowly = false) {
+    lockFrame(slot, panX = 0, panY = 0, slowly = false, viewOpts = null) {
       const t = state && thing(slot);
       if (!t) return null;
       const vw = Math.max(320, room.state.w || 1366), vh = Math.max(320, room.state.h || 800);
@@ -1381,14 +1461,15 @@ function make(room, T, units = () => []) {
         const pose = root.S88RoomMachine?.LAB_POSE || { y: 89, z: 0, roll: 0.38 };
         totalW = 64; totalH = 68;
         lean = Math.PI / 2 - pose.roll;
-        down = phone ? 52 : 62;
-        if (phone) {
-          // Fill phone width cleanly with >= 44 px targets (top header + plot + main knobs + presets)
-          viewW = Math.min(totalW, Math.max(28, vw / 12.5));
-          viewH = Math.min(totalH, 42);
-          at = [0, pose.y - Math.sin(pose.roll) * -10, Math.cos(pose.roll) * -10];
+        down = phone ? 56 : 62;
+        if (phone && viewOpts?.viewW) {
+          viewW = Math.min(totalW, Math.max(24, viewOpts.viewW));
+          viewH = Math.min(totalH, Math.max(24, viewOpts.viewH || 34));
+          at = [0, pose.y, pose.z];
         } else {
-          viewW = 64; viewH = 68;
+          // On both phone (360/390) and desktop, frame the ENTIRE Lab face edge-to-edge (title, Time, Mix, all columns)
+          viewW = phone ? 57 : 64;
+          viewH = 68;
           at = [0, pose.y, pose.z];
         }
       } else if (t.kind === 'screen') {
