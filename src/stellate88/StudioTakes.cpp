@@ -25,7 +25,14 @@ int Studio::addTake(TakePtr take, const std::string& name, double bpm) {
 }
 
 int Studio::importAudioPcm(const float* x, size_t frames, int ch, double rate, const std::string& name) { // (at the file's own rate)
-    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(frames) * 8 > double(takeRoom())) { if (frames > 0) lack("take", name); return -1; }
+    const long need = long(frames) * 8;
+    const size_t partBytes = size_t(Take::partFrames) * 8, want = std::max(size_t(need), partBytes);
+    if (frames > 0 && double(frames) <= rate * takeSecsMost && takesUsed() + need <= takeBytesMost && (need > takeRoom() || !heap::fits(want, partBytes))) {
+        eng->collectGarbage();
+        letGo();
+        if (need > takeRoom() || !heap::fits(want, partBytes)) heap::more(want, partBytes);
+    }
+    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(need) > double(takeRoom())) { if (frames > 0) lack("take", name); return -1; }
     const size_t dot = name.find_last_of('.');
     TakePtr take = makeTake(x, frames, ch, rate);
     if (!take) lack("take", name);
@@ -63,7 +70,14 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     const auto it = takesOpen.find(id);
     if (it == takesOpen.end()) return -1;
     TakeWriter& w = *it->second.second;
-    bool ok = w.frames() + long(frames) <= long(w.rate()) * (takeSecsMost + 4) && long(frames) * 8 <= takeRoom();
+    const long need = long(frames) * 8;
+    const size_t partBytes = size_t(Take::partFrames) * size_t(w.frameBytes()), want = std::max(size_t(need), partBytes);
+    if (takesUsed() + need <= takeBytesMost && (need > takeRoom() || !heap::fits(want, partBytes))) {
+        eng->collectGarbage();
+        letGo();
+        if (need > takeRoom() || !heap::fits(want, partBytes)) heap::more(want, partBytes);
+    }
+    bool ok = w.frames() + long(frames) <= long(w.rate()) * (takeSecsMost + 4) && need <= takeRoom();
     ok = ok && w.add(x, long(frames));
     if (!ok || (!open && w.frames() < 1)) { if (!ok) lack("take", it->second.first.name); takesOpen.erase(it); return -1; }
     if (open) return id;

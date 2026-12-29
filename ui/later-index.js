@@ -633,7 +633,7 @@ files: [
 {"file":"audition.js","lines":244,"hash":"2bwaq011en9","names":{"S88Audition":"o"}},
 {"file":"browse-hear.js","lines":186,"hash":"29c10rb8vsf","names":{"S88BrowseHear":"f"}},
 {"file":"find-words.js","lines":188,"hash":"wa8penpkl0","names":{"S88FindWords":"o"}},
-{"file":"daw-clips.js","lines":607,"hash":"1mc1ulukb2j","names":{"S88.onTakesDrawn":"f","S88DawClips":"o"}},
+{"file":"daw-clips.js","lines":608,"hash":"25qi8ot9y6f","names":{"S88.onTakesDrawn":"f","S88DawClips":"o"}},
 {"file":"rack-panels.js","lines":90,"hash":"238wogr4nkl","names":{"S88RackPanels":"o"}},
 {"file":"daw-racks.js","lines":108,"hash":"1eno6o9r8y2","names":{"S88DawRacks":"f"}},
 {"file":"daw-note-place.js","lines":138,"hash":"1z8bpnzez7q","names":{"S88DawNotePlace":"f"}},

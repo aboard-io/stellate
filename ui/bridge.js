@@ -1089,7 +1089,7 @@ onEvent('s88status', raw => onStatus(raw));
 M.audioRec = { state: 0, track: -1, in: 0, frames: 0, input: 0, armed: false, media: -1 };
 M.takes = [];
 let mediaVersion = -1;
-async function refreshTakes() { const l = await call('audioList'); M.takes = Array.isArray(l) ? l : []; M.onTakes && M.onTakes(); if (M.onTakesDrawn) M.onTakesDrawn(); }
+async function refreshTakes() { const l = await call('audioList'); M.takes = Array.isArray(l) ? l : []; M.onTakes && M.onTakes(); if (M.onTakesDrawn && (!window.S88Later || window.S88Later.ran('daw-clips.js'))) M.onTakesDrawn(); }
 M.refreshTakes = refreshTakes;
 M.sungFind = opts => call('sungFind', opts);
 M.sungState = () => call('sungState', {});
@@ -1167,9 +1167,9 @@ M.audioOut = async ids => {
   for (const id of ids) {
     const t = M.takes.find(x => x.id === id); if (!t) continue;
     if (t.kind === 'CUBE') { const pcm = await call('audioPcm', id); if (pcm) out.push({ id, kind: t.kind, name: t.name, pcm, pts: t.pts, dims: t.dims }); continue; }
-    const pcm = [];
-    for (let f = 0; f < t.frames; f += 65536) {
-      const part = await call('audioPcm', id, f, Math.min(t.frames, f + 65536), t.pack ? 16 : 32);
+    const pcm = [], step = t.pack ? 65536 : 16384;
+    for (let f = 0; f < t.frames; f += step) {
+      const part = await call('audioPcm', id, f, Math.min(t.frames, f + step), t.pack ? 16 : 32);
       if (typeof part !== 'string') throw Error(part?.error || 'Could not read ' + t.name);
       pcm.push(part);
     }

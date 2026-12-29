@@ -95,7 +95,8 @@ async function editor(body,g,t,room=false) {
   let ck=K.clock(M.song,M.tempoMap(M.song)), G=K.geo(c,T,ck);
   const key=[t,k,c.media,G.from,G.len,c.rev||0].join('/');
   const view=hand?.media===c.media && hand.view.source.frames===G.all?hand.view:new window.S88WaveView({frames:G.all,read:i=>TK.part(c.media,i)});
-  if(hand?.key!==key || hand.view!==view) hand={key,view,media:c.media,a:0,b:0,start:0,span:G.len,mode:'Edit',snap:'Free',sens:50,help:false};
+  const same=hand?.t===t && hand.media===c.media;
+  if(hand?.key!==key || hand.view!==view) hand={key,view,t,media:c.media,a:0,b:0,start:0,span:G.len,mode:same?hand.mode:'Edit',snap:same?hand.snap:'Free',sens:same?hand.sens:50,help:same?hand.help:false};
   const u=hand, source=f=>G.from+(c.rev?G.len-f:f), offset=f=>c.rev?G.from+G.len-f:f-G.from;
   const a=()=>Math.min(u.a,u.b), b=()=>Math.max(u.a,u.b);
   let tint=g.color(t);

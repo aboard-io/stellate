@@ -382,7 +382,8 @@ function partOf(t, k = U.k) {
 }
 /** the clip that is open is one there is, and is the one that is marked */
 function mend() {
-  if (U.tab !== 'notes' || U.shut || U.bus || S().tracks[U.t].mode === 4) return;
+  const tr = S().tracks[U.t];
+  if (U.tab !== 'notes' || U.shut || U.bus || !tr || tr.mode === 4) return;
   const k = partOf(U.t);
   if (k !== U.k) { U.k = k; U.sel = []; }
   if (U.mark?.t === U.t && E.sectionAt(S(), Math.floor(U.mark.at + 1e-6))?.k === k) return;

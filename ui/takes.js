@@ -13,7 +13,8 @@ const info = id => (M.takes || []).find(t => t.id === id);
 
 /** a take's frames, a part at a time: fn(Float32Array interleaved stereo, first frame) */
 async function read(id, fn) {
-  const t = info(id); if (!t) throw new Error('This recording is not here.');
+  let t = info(id); if (!t) { await first; await sync(); t = info(id); }
+  if (!t) throw new Error('This recording is not here.');
   for (let at = 0, k = 0; at < t.frames; at += PART, ++k) {
     const n = Math.min(PART, t.frames - at); let x = null;
     if (web()) x = await part(id,k);
@@ -29,7 +30,7 @@ async function part(id,k) {
   if(typeof data!=='string') throw Error('The recording could not be read');
   return new Float32Array(bytes(data).buffer);
 }
-async function whole(id) { const t = info(id), out = new Float32Array((t ? t.frames : 0) * 2); await read(id, (x, at) => { out.set(x, at * 2); }); return out; }
+async function whole(id) { let t = info(id); if (!t) { await first; await sync(); t = info(id); } const out = new Float32Array((t ? t.frames : 0) * 2); await read(id, (x, at) => { out.set(x, at * 2); }); return out; }
 // ---- what a take says of itself, its attacks and its tempo: found by a worker, once each
 const listened = new Map();
 /** @returns {Promise<{hits: number[], tempo?: {bpm: number, down: number, sure: number}}>} */
@@ -173,7 +174,12 @@ async function peaks(id, frames, from, to, cols) {
 }
 /** as M.audioOut gives one */
 async function carried(t) {
-  const pcm = []; for (let k = 0; k * PART < t.frames; ++k) { const x = await stored(t.id, k); if (!x) throw new Error('a part of the recording is missing'); pcm.push(b64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength))); }
+  const pcm = []; for (let k = 0; k * PART < t.frames; ++k) {
+    const x = t.away ? await stored(t.id, k) : await part(t.id, k);
+    if (!x) throw new Error('a part of the recording is missing');
+    const raw = !t.away && t.pack ? Int16Array.from(x, v => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))) : x;
+    pcm.push(b64(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength)));
+  }
   return { id: t.id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, ...(t.pack ? { pack: 1, bits: 16 } : {}), pcm };
 }
 /** the song's takes there: those the engine lacks from storage, those storage lacks into it */
@@ -250,7 +256,25 @@ async function fromFile(f) {
 }
 
 if (M) {
-  const out = M.audioOut; if (out) M.audioOut = async ids => { await have(ids); const l = []; for (const id of ids) { const t = info(id); l.push(...(t && t.away ? [await carried(t)] : await out([id]))); } return l; }; // (a file, an export and a deck are given them too)
+  const out = M.audioOut; if (out) M.audioOut = async ids => { await have(ids); const l = []; for (const id of ids) { const t = info(id); l.push(...(t && (t.away || web() && t.kind !== 'CUBE') ? [await carried(t)] : await out([id]))); } return l; }; // (a file, an export and a deck are given them too)
+  const decodePcm = (s, bits) => { const u = bytes(s); return bits === 16 ? Float32Array.from(new Int16Array(u.buffer, u.byteOffset, u.byteLength >> 1), v => v / 32768) : new Float32Array(u.buffer, u.byteOffset, u.byteLength >> 2); };
+  const load = M.audioIn; if (load) M.audioIn = async list => {
+    if (!web()) return load(list);
+    const map = {};
+    for (const m of list || []) {
+      if (!m || !m.pcm) continue;
+      if (m.kind === 'CUBE') { Object.assign(map, await load([m])); continue; }
+      const parts = Array.isArray(m.pcm) ? m.pcm : [m.pcm], each = m.bits === 16 ? 4 : 8;
+      const lens = parts.map(s => ((s.length * 3 >> 2) - (s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0)) / each);
+      const total = lens.reduce((a, n) => a + n, 0);
+      let id = 0;
+      if (total > LONG && lens.slice(0, -1).every(n => n === PART)) id = await put(0, { name: m.name, bpm: m.bpm, rate: m.rate, ...(m.pack ? { pack: 1 } : {}) }, total, k => decodePcm(parts[k], m.bits));
+      else for (const [meta, pcm] of M.mediaPuts(m)) if (id >= 0) id = await web().takePut(id, meta, decodePcm(pcm, m.bits));
+      if (id > 0) map[m.id] = id;
+    }
+    await M.refreshTakes();
+    return map;
+  };
   const near = M.audioPeaks; if (near) M.audioPeaks = async (id, from, to, cols) => { const t = info(id); return t && t.away ? peaks(id, t.frames, from, to, cols) : near(id, from, to, cols); };
   const was = M.onTakes; M.onTakes = () => { if (was) was(); sync(); };
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)

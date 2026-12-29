@@ -11,11 +11,12 @@
 .rec-editor { flex:none; height:clamp(350px,52vh,590px); min-width:0 }
 .rec-lanes { flex:none }
 .rec-lanes > div { display:flex; align-items:center; gap:8px; margin-bottom:6px }
-.rec-lanes .lamp { width:18%; min-height:44px }
+.pl .rec-lanes .lamp { width:18%; min-height:44px }
 .rec-lanes canvas { flex:1; min-width:0; height:52px; touch-action:none }
 @media(max-width:820px) {
   .rec-editor { height:clamp(520px,68vh,620px) }
-  .r-recording .rbar h2 { flex:1; min-width:0 }
+  .r-recording .rbar h2 { flex:0 0 auto; white-space:nowrap }
+  .r-recording .rbar .rec-say { flex:1 1 100%; order:4 }
   .rec-go { flex-basis:100% }
   .rec-io > label { flex-basis:calc(50% - 6px) }
 }
