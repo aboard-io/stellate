@@ -242,6 +242,7 @@ inline double apart(int n, int u) {
 }
 inline Mem copyMem(Play& s, float* buf, int u) { return s.nu > 1 ? Mem { nullptr, buf + u * int(stateBytes / sizeof(float)) } : Mem { buf, s.st }; }
 inline float tickCopy(Play& s, float* buf, int u, float pm) { return s.tick(copyMem(s, buf, u), pm); }
+void dropBuilt(Play& s); // a voice cut short, before finished()
 float tickBuilt(Play& s, float* buf, float pm, float exc); // OP_BUILT tick with simultaneous FM/PM + physical excitation
 static_assert(8 * stateBytes <= memLen * int(sizeof(float)), "eight copies' states fit the operator's memory");
 // the model an operator of this type and wave plays takes unison

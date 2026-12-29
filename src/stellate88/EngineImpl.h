@@ -172,6 +172,10 @@ struct Engine::Voice {
     float bowFrom[numOps] = {};    // beginning of its gain ramp
     bool on = false;
     OpState ops[numOps];
+    void stop() {
+        if (on) for (auto& s : ops) if (s.mem && s.kind.opType == OP_BUILT) kind::dropBuilt(s.kind);
+        on = false;
+    }
     int note = 60;
     float vel = 1;
     float relVel = 0; // its release velocity, 0..1, once its key is let go (section 57.3: RELEASE VEL)

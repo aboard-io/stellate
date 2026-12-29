@@ -1148,7 +1148,7 @@ void Bodies::meets(const World& w, const Moving* was) {
                 b3Body_SetLinearDamping(id, .06f);
                 if (supported && tilt < .95f) {
                     const float surface = m.rim * std::fabs(dot(m.spin, along(m.is.turn, {0,0,1})));
-                    const float speed = std::min(surface, std::hypot(m.v.x,m.v.y));
+                    const float speed = std::min(surface, s88m::hypot(m.v.x,m.v.y));
                     if (speed > 3 && w.rings && !w.silent) w.rings->rolling(i, m, middle, speed, dt);
                 }
             } else {

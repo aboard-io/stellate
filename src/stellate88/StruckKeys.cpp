@@ -46,6 +46,11 @@ struct Voice {
     double sr, hz0;
     float y, vy, K, p, mu, dt; // the hammer: place, speed, its spring
     int touching, since;
+    // On a repeat the contact first loads the moving surface. The
+    // hammer impulse (or pin release) follows this short damped interval.
+    bool carry;
+    int contact;
+    float elapsed, absorption, levelBy, riseByContact;
     float force, light;
     struct Noise { float env, fall, amp, b, a1, a2, y1, y2, x1, x2; } knock[2]; // the knock and the thump
     float tr, ti, tcr, tci, tIn, tOut, dry; // the tube on the lowest mode
@@ -167,6 +172,7 @@ void start(Mem m, const Ctl& c, int model) {
     const Spec& s = specOf(model);
     const Op& o = *c.op;
     v.model = model;
+    v.carry = carries(o);
     v.shape = int(s.shape);
     v.sr = c.sr;
     v.hz0 = c.hz;
@@ -181,18 +187,27 @@ void start(Mem m, const Ctl& c, int model) {
     const float ring = std::clamp(float(o.damp) / 50 - 1, -1.f, 1.f), noise = std::clamp(float(o.snap) / 50, 0.f, 2.f);
     const double f0 = c.hz * s88m::pow(2., L(TUNE) / 1200);
     const double longer = s88m::pow(4., double(ring));
-    const float vary = L(VARY);
+    // A key keeps its own colour. The player's stroke below changes each time.
+    const float vary = v.carry ? std::max(.35f, L(VARY)) : L(VARY);
     v.plain = L(PLUCK) < 0.5f || L(EAR) > 0;
     // the blow
     const float touch = std::clamp(c.vel, 0.02f, 1.f);
     const double lo = std::max(1e-3f, L(VLO));
-    const double speed = s88m::pow(lo, double(1 - touch));
+    double speed = s88m::pow(lo, double(1 - touch));
+    // Limit the travel of the clavinet tip and the hard disk mallet
+    // above the measured middle touch. Keep the slope continuous there.
+    if ((o.tinkleBell || model == CLAVINET) && touch > .62f) {
+        const double x = (touch - .62) / .38;
+        const double travel = model == CROTALES ? 1.2 : .55;
+        speed /= 1 + travel * x * x;
+    }
     v.p = std::max(1.05f, L(FELT));
     v.mu = L(HYST);
     v.firm = std::max(0.f, L(FIRM));
     // (past the ends of the keyboard that was measured the whole instrument is stretched, its hammer with it)
     const double past = key < s.lo ? key - s.lo : key > s.hi ? key - s.hi : 0;
-    const double tau = std::max(6. / (c.sr * OS), double(L(TAU)) * s88m::pow(2., -past / 12) * 1e-3 * s88m::pow(3., -double(hard)) * (1 + 0.03 * v.rng.bi()));
+    const double hand = v.carry ? std::clamp(double(c.touch), 0., 1.) : 0;
+    const double tau = std::max(6. / (c.sr * OS), double(L(TAU)) * s88m::pow(2., -past / 12) * 1e-3 * s88m::pow(3., -double(hard)) * (1 + (.03 + .06 * hand) * v.rng.bi()));
     // (a mass of one thrown at one: the contact lasts I(p) times (K)^(-1/(p+1)); I from the energy integral)
     const double q = 1.0 / (v.p + 1);
     const double I = 2 * s88m::pow((v.p + 1) / 2, q) * (1 + 0.2146 * q * 2) * 1.02; // (Beta function's fit, 1 % from p 1 to 5)
@@ -223,7 +238,11 @@ void start(Mem m, const Ctl& c, int model) {
         for (int i = 0; i < modes; ++i) {
             double r = at(s.ratio[i], a), t = atLog(s.t60[i], a), g = at(s.gain[i], a);
             if (g < -90) continue;
-            if (i) { r *= 1 + 0.0012 * vary * scatter(model, nk, 3 * i); g += vary * scatter(model, nk, 3 * i + 1); }
+            if (o.tinkleBell) t *= 1.35;
+            if (i) {
+                if (!o.tinkleBell) r *= 1 + .0012 * vary * scatter(model, nk, 3 * i);
+                g += vary * scatter(model, nk, 3 * i + 1);
+            }
             t *= s88m::pow(1.12, double(vary) * scatter(model, nk, 3 * i + 2) * 0.6);
             t *= longer;
             if (c.deeds) { // (on the Table, Deeds.h: what lies on the bar comes along with it as far as that shape moves there; sawn under its middle, it bends there more easily)
@@ -324,6 +343,11 @@ void start(Mem m, const Ctl& c, int model) {
     v.dry = 6.9078f / std::max(0.02f, L(TUBET));
     v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
     v.fan = 0.25f;
+    if (model == VIBRAPHONE && v.fanDepth > 0) {
+        const double hz = .8 + 7.2 * v.fanDepth * v.fanDepth;
+        const double phase = double(c.now) * hz / c.sr;
+        v.fan = float(phase - std::floor(phase));
+    }
     v.mouth = c.mouth; v.mouthBy = 0; v.mouthFor = 0;
     if (clavinet) {
         v.pick = pickOf(o); v.tone = toneOf(o); v.mute = muteOf(o);
@@ -387,17 +411,26 @@ void start(Mem m, const Ctl& c, int model) {
         v.freed = float(speed);
         if (clavinet) v.fresh = float(holds(v));
     }
-    v.rise = L(RISE) > 0.02f ? 0.f : 1.f;
-    v.riseBy = float(1 - s88m::exp(-1 / (std::max(0.02, double(L(RISE))) * 1e-3 * c.sr)));
+    double rise = L(RISE);
+    if (clavinet) rise = std::max(rise, .7 * std::clamp((touch - .62) / .28, 0., 1.));
+    // Below the fitted bars, a full-force blow can put a single-sample
+    // impulse into the limiter. Leave the measured register untouched.
+    if (model == XYLOPHONE && key < s.lo) {
+        const double below = std::min(1., (s.lo - key) / 12.);
+        const double hardHit = std::clamp((touch - .62) / .28, 0., 1.);
+        rise = std::max(rise, below * hardHit * 5);
+    }
+    v.rise = rise > .02 ? 0.f : 1.f;
+    v.riseBy = float(1 - s88m::exp(-1 / (std::max(0.02, rise) * 1e-3 * c.sr)));
     v.relTo = 0;
 }
 
 void block(Mem m, const Ctl& c) {
     Voice& v = voiceOf(m);
     bool again = false, down = c.held;
+    for (int i = 0; i < v.n; ++i)
+        if (std::abs(v.zr[i]) + std::abs(v.zi[i]) < 1e-18f) v.zr[i] = v.zi[i] = 0;
     if (v.model == CLAVINET) {
-        // (what has died is nothing: left to fall on, its numbers get so small that a machine works at them many times as long)
-        for (int i = 0; i < v.n; ++i) if (std::abs(v.zr[i]) + std::abs(v.zi[i]) < 1e-18f) v.zr[i] = v.zi[i] = 0;
         const int pick = pickOf(*c.op), tone = toneOf(*c.op);
         if (pick != v.pick || tone != v.tone) { // a switch thrown while it rings
             v.pick = pick; v.tone = tone; v.taps = float(rockers(tone, at(specOf(v.model).line[NHZ], knot(specOf(v.model), 69 + 12 * s88m::log2(v.hz0 / 440))))); v.glide = clav::GLIDE;
@@ -429,12 +462,16 @@ void block(Mem m, const Ctl& c) {
     if (again || std::abs(bend - 1 - v.bent) > 1e-6f) { v.bent = bend - 1; turn(v, bend); }
     v.held = c.held;
     if (c.mouth != v.mouth) { v.mouthFor = std::max(1, c.n); v.mouthBy = (c.mouth - v.mouth) / float(v.mouthFor); }
+    if (v.model == TINES) {
+        v.fanDepth = std::clamp(c.op->cons / 100, 0.f, 1.f);
+        if (v.fanDepth == 0) v.fanStep = 0;
+    }
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
     if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
     float e = 0;
     if (v.model == CLAVINET && v.tone == 0) for (int i = 0; i < v.n; ++i) e += std::abs(v.zi[i]) * std::abs(v.under[i]); // (no rocker down: silent, and still ringing)
     for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * (std::abs(v.out[i]) + (v.shape == STRING ? std::abs(v.swing[i]) : 0)) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
-    v.quiet = v.touching ? 1.f : e;
+    v.quiet = v.contact || v.touching ? 1.f : e;
 }
 
 inline void blow(Voice& v) {
@@ -467,9 +504,11 @@ inline void blow(Voice& v) {
 
 float tick(Mem m, float pm) {
     Voice& v = voiceOf(m);
-    float hit = v.freed;
-    v.freed = 0;
-    if (v.touching) {
+    if (v.elapsed < 1) v.elapsed += OS * v.dt;
+    const bool loading = v.contact > 0;
+    float hit = 0;
+    if (!loading) { hit = v.freed; v.freed = 0; }
+    if (!loading && v.touching) {
         for (int k = 0; k < OS; ++k) { blow(v); hit += v.force * v.dt; }
     } else {
         for (int i = 0; i < v.count; i += LANES)
@@ -485,33 +524,46 @@ float tick(Mem m, float pm) {
         for (int i = 1; i < n; ++i) {
             const float under = std::clamp(bend, -8.f, 8.f);
             bend += v.zi[i] * v.w[0] / v.w[i];
-            v.zr[i] += v.feed * under * under;
+            if (std::abs(under) > 1e-16f) v.zr[i] += v.feed * under * under;
         }
     }
     const float drive = pm * 0.02f + m.reaction * 0.0004f;
     if (drive != 0) for (int i = 0; i < v.n; ++i) v.zr[i] += drive * v.push[i];
-    if (v.glide > 0) { --v.glide; for (int i = 0; i < v.n; ++i) v.out[i] += v.outBy[i]; }
+    if (!loading && v.glide > 0) { --v.glide; for (int i = 0; i < v.n; ++i) v.out[i] += v.outBy[i]; }
     float sum[LANES] = {}, dis[LANES] = {};
     for (int i = 0; i < v.count; i += LANES)
         for (int j = 0; j < LANES; ++j) { sum[j] += v.out[i + j] * v.zr[i + j]; dis[j] += v.swing[i + j] * v.zi[i + j]; }
     float y = 0, x = 0;
     for (int j = 0; j < LANES; ++j) { y += sum[j]; x += dis[j]; }
+    float motor = 0;
+    if (v.fanStep > 0) {
+        v.fan += v.fanStep;
+        if (v.fan >= 1) v.fan -= 1;
+        const float z = 4 * std::abs(v.fan - .5f) - 1;
+        motor = z * (1.5f - .5f * z * z);
+    }
     if (v.tOut != 0) {
         const float in = v.zr[0] * v.out[0] * v.dry * 2 / float(v.sr);
         const float r = v.tr + in;
         v.tr = r * v.tcr - v.ti * v.tci;
         v.ti = r * v.tci + v.ti * v.tcr;
+        // Clear the decaying resonator, preserving the first tiny input
+        // while the mallet is still accelerating the bar.
+        if (!v.touching) {
+            v.tr = kind::snap0(v.tr);
+            v.ti = kind::snap0(v.ti);
+        }
         float g = v.tOut;
-        if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; g *= 0.55f + 0.45f * z * (1.5f - 0.5f * z * z); }
+        if (v.fanStep > 0) g *= .55f + .45f * motor;
         if (v.mouthFor > 0) { --v.mouthFor; v.mouth += v.mouthBy; }
         if (v.mouth != 1) g *= v.mouth;
         y += g * v.tr;
     }
     if (v.shape == STRING) y += x;
     if (v.shape == BAR) { const float was = v.was; v.was = y; y -= was; } // (what a small thing throws into the air: nothing of the push itself, all of its edge)
-    if (v.rise < 0.9999f) { v.rise += (1 - v.rise) * v.riseBy; y *= v.rise; }
+    if (v.rise < 0.9999f) { if (!loading) v.rise += (1 - v.rise) * v.riseBy; y *= v.rise; }
     for (auto& z : v.knock) {
-        z.env = z.env * z.fall + hit;
+        z.env = kind::snap0(z.env * z.fall + hit);
         if (z.amp > 0 && z.env > 1e-7f) {
             const float n = v.rng.bi() * z.env, b = z.b * (n - z.x2) + z.a1 * z.y1 + z.a2 * z.y2;
             z.x2 = z.x1; z.x1 = n; z.y2 = z.y1; z.y1 = kind::snap0(b);
@@ -528,9 +580,34 @@ float tick(Mem m, float pm) {
         v.l1 = kind::snap0(2 * v.lB0 * hp - v.lA1 * w + v.l2);
         v.l2 = kind::snap0(v.lB0 * hp - v.lA2 * w);
         y = w;
-        if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; y *= 1 - 0.35f * v.fanDepth * (1 - z * (1.5f - 0.5f * z * z)); }
+        if (v.fanStep > 0) y *= 1 - .35f * v.fanDepth * (1 - motor);
     }
-    return y * v.level;
+    const float sample = y * v.level;
+    if (loading) {
+        // Apply the contact loss after radiation. The acceleration
+        // difference and its history must use the same units and gain.
+        for (int i = 0; i < v.n; ++i) {
+            v.zr[i] *= v.absorption;
+            v.zi[i] *= v.absorption;
+        }
+        v.tr *= v.absorption;
+        v.ti *= v.absorption;
+        v.was *= v.absorption;
+        v.level += v.levelBy;
+        v.rise += v.riseByContact;
+        if (v.model == CLAVINET && v.glide > 0) {
+            --v.glide;
+            for (int i = 0; i < v.n; ++i) v.out[i] += v.outBy[i];
+        }
+        if (--v.contact == 0) {
+            if (v.model == CLAVINET) turn(v, 1 + v.bent);
+            for (int i = 0; i < v.n; ++i) {
+                if (v.touching) v.y += v.phi[i] * v.zi[i]; // no spring preload
+                else v.zi[i] += v.hi[i];
+            }
+        }
+    }
+    return sample;
 }
 
 bool done(Mem m) {
@@ -547,6 +624,50 @@ const Spec& specOf(int model) { return override_ ? *override_ : SPECS[model]; }
 #else
 const Spec& specOf(int model) { return SPECS[std::clamp(model, 0, NSPEC - 1)]; }
 #endif
+
+bool carries(const Op& o) {
+    return o.type == OP_STRUCK && (o.wave == VIBRAPHONE || o.wave == CLAVINET || (o.wave == CROTALES && o.tinkleBell));
+}
+
+// start() supplies the new player and contact. The key keeps its motion,
+// the radiation path (including the previous sample) and the motor phase.
+bool inherit(float* next, const float* ringing) {
+    auto& v = *reinterpret_cast<Voice*>(next);
+    const auto& was = *reinterpret_cast<const Voice*>(ringing);
+    if (!v.carry || !was.carry || v.model != was.model || v.hz0 != was.hz0) return false;
+    // A mallet has less travel between close strokes. Let the available
+    // speed recover with time since the last contact, independent of rate.
+    const float recovery = float(1 - s88m::exp(-was.elapsed / .024));
+    v.vy *= recovery;
+    v.freed *= recovery;
+    v.contact = std::max(1, int(.002 * v.sr));
+    v.absorption = float(s88m::exp(-1200. / v.sr));
+    v.levelBy = (v.level - was.level) / float(v.contact);
+    v.riseByContact = (v.rise - was.rise) / float(v.contact);
+    v.level = was.level;
+    v.rise = was.rise;
+    for (int i = 0; i < v.n; ++i) {
+        if (!v.touching) v.hi[i] = v.zi[i] * recovery; // pending pin displacement
+        v.zr[i] = i < was.n ? kind::snap0(was.zr[i]) : 0;
+        v.zi[i] = i < was.n ? kind::snap0(was.zi[i]) : 0;
+    }
+    if (v.model == CLAVINET) {
+        // The previous tip sets the string length and pickup colour until
+        // the new one has seated. Change the pickup during compression.
+        v.glide = v.contact;
+        for (int i = 0; i < std::min(v.n, was.n); ++i) {
+            v.outBy[i] = (v.out[i] - was.out[i]) / float(v.glide);
+            v.out[i] = was.out[i];
+            v.cr[i] = was.cr[i]; v.ci[i] = was.ci[i];
+        }
+    }
+    v.fan = was.fan;
+    v.mouth = was.mouth;
+    v.tr = was.tr; v.ti = was.ti; v.was = was.was;
+    std::copy_n(was.knock, 2, v.knock);
+    v.rng = was.rng;
+    return true;
+}
 
 void freeModes(kind::Mem m, int n, float* cr, float* ci, float* gain) {
     const auto& v = voiceOf(m);
