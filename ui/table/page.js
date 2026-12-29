@@ -341,7 +341,14 @@ function mount(el, host) {
   const piano = room && root.S88TablePiano.make(hands_);
   const grips = room && root.S88TableGrip.make(hands_);
   const cables = room && root.S88RoomCables?.make({...hands_,reveal:()=>{ if (nearTo<0) return false; outer(); return true; }});
-  const held_ = room ? [cables,root.S88RoomHand.make(hands_), piano, grips].filter(Boolean) : [];
+  const panels = room && root.S88RoomHand.make({ ...hands_,
+    approach(sl, module) {
+      hud?.closeRing();
+      if (module) moduleAt(sl, module);
+      else nearer(sl, true);
+    }
+  });
+  const held_ = room ? [cables, panels, piano, grips].filter(Boolean) : [];
   const tray = room && root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } });
   if (tray) box.append(tray.box);
   parts = root.S88TableTape.make({ run, btn: () => null, set: () => null, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
@@ -497,25 +504,11 @@ function mount(el, host) {
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view') return;
     const t = performance.now(), pickId = g.pick || '', twice = tapped > 0 && t - tapped < 330 && tappedPick === pickId;
     tapped = twice ? 0 : t; tappedPick = twice ? '' : pickId;
-    // A tap on the plate brings that module to the hand. Dragging the
-    // case still moves it. Empty space at working distance steps back.
-    if (desk && g.from) {
-      const active = desk.focus.get(nearTo);
-      if (active && !active.overview) { outer(); return; }
-      // The Room's pick disc can miss the ends of a long desk.
-      let target;
-      for (const thing of table()?.things || []) {
-        if (thing.kind !== 'desk' && thing.kind !== 'machine') continue;
-        const sl = thing.slot;
-        if (active && sl !== nearTo) continue;
-        const pick = desk.under(thing,stand.line(sl,...g.from),true,room.state.unit,true);
-        if (!pick || target && target.pick.far <= pick.far) continue;
-        if (g.pick && g.slot !== sl && (g.slot == null || stand.sees(g.slot,...g.from))) continue;
-        target = { sl,pick };
-      }
-      if (target) { moduleAt(target.sl,target.pick); return; }
-      if (active) { outer(); return; }
+    if (g.from && panels?.tap(g.from, ev.pointerType === 'touch', g.slot)) {
+      tapped = 0;
+      return;
     }
+    if (!g.pick && desk?.focus.has(nearTo)) { outer(); return; }
     if (twice || g.goNear) {
       tapped = 0; tappedPick = '';
       hud?.closeRing();
@@ -525,18 +518,14 @@ function mount(el, host) {
     if (nearTo >= 0 && g.pick !== 'g' + nearTo) { outer(); if (!g.pick) return; }
     if (g.what === 'pin') {
       tapped = 0;
-      const had = sel === g.pick || nearTo === g.slot;
       choose(g.pick, true, g.id);
       toggle(g.slot, g.step, g.q, g.high, g.id);
-      if (!had) hud?.openRing(g.slot);
       return;
     }
     if (g.what === 'peg') {
       tapped = 0;
-      const had = sel === g.pick || nearTo === g.slot;
       choose(g.pick, true, g.id);
       toggle(g.slot, g.step, g.q, undefined, g.id);
-      if (!had) hud?.openRing(g.slot);
       return;
     }
     choose(g.pick || '');

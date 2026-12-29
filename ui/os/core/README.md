@@ -52,6 +52,7 @@ headless (`tests/core.test.mjs`).
 - **`S88Yard`**: what stands in the Yard and its settings, as they are kept in the song (docs/YARD.md).
 - **`S88YardWorld`**: the Yard's world, moved by Rapier, and the notes it gives.
 - **`S88YardPlayer`**: the Yard's own clock and voice, apart from the song's.
+- **`S88DrumBeats`** reads the drum machine beat books for the Room and the rack.
 - **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.

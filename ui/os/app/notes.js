@@ -486,6 +486,32 @@ A.noteDefs([
   ...(/** @type {[string, number, string, string, string][]} */ ([['roll.brush', 3, 'BRUSH', 'noteHit', 'Paint notes along the grid'], ['roll.line', 8, 'LINE', 'noteSlide', 'Draw a run in one stroke. Over notes, they keep their rhythm and take the line'], ['roll.eraser', 4, 'ERASER', 'eraser', 'Drag over notes to remove them'], ['roll.scissors', 5, 'SCISSORS', 'noteSplit', 'Click inside a note to cut it there'],
     ['roll.glue', 6, 'GLUE', 'noteJoin', 'Click a note to join it to the next one at its pitch'], ['roll.loudness', 7, 'LOUDNESS', 'noteVelocity', 'Drag a note up or down to change its velocity']])).map(([id, v, label, icon, tip]) => /** @type {CommandSpec} */ ({ id, args: {}, label, short: label, icon, tip, on: () => U.roll.tool === v, gen: () => ({}), run: () => { U.roll.tool = v; } })),
   { id: 'roll.snap', args: { value: 'num' }, label: 'SNAP', icon: 'noteQuantise', tip: 'The grid that drawing and moving keep to, in steps. 0 is off', when: (c, a) => a.value >= 0 && a.value <= 64, gen: (c, r) => ({ value: [0, 1, 2, 4, 16][rnd(r, 5)] }), run: (c, a) => { U.roll.snap = a.value; } },
+  { id: 'pattern.key', args: { i: 'int', copy: 'int?' }, icon: 'steps',
+    label: () => /** @type {any} */ (window).S88L10n.t('drum-key-pattern'),
+    tip: (c, a) => /** @type {any} */ (window).S88L10n.t(a.copy == null ? 'drum-key-pattern-tip' : 'drum-key-copy-tip'),
+    writes: ['tracks.*.patterns', 'tracks.*.cur'],
+    when: (c, a) => a.i >= 0 && a.i < E.PATTERNS_MAX && (a.copy == null || !!c.tr.patterns[a.copy]),
+    gen: (c, r) => ({ i: rnd(r, c.tr.patterns.length) }),
+    run: (c, a) => {
+      const doc = window.S88Doc, mark = doc.mark(), patterns = c.tr.patterns.slice();
+      const path = ['tracks', c.t, 'patterns'], ops = [];
+      // Patterns form a dense list. Leave intervening keys silent and
+      // preserve every existing index (including scene references).
+      while (patterns.length <= a.i) {
+        const p = E.newPattern(E.nextPatternName({ ...c.tr, patterns }), 16);
+        ops.push(O.insert(path, patterns.length, p));
+        patterns.push(p);
+      }
+      if (a.copy != null && a.copy !== a.i) {
+        const copy = O.clone(patterns[a.copy]);
+        copy.name = patterns[a.i].name;
+        ops.push(O.set([...path, a.i], copy));
+      }
+      const label = /** @type {any} */ (window).S88L10n.t(a.copy == null ? 'drum-key-pattern' : 'drum-key-copy');
+      if (ops.length) doc.dispatch(ops, { label });
+      A.transport({ type: 'LAUNCH_PATTERN', t: c.t, p: a.i });
+      if (ops.length) doc.gather(mark, label);
+    } },
   { id: 'pattern.launch', args: { i: 'int' }, label: 'PATTERN', noIcon: 'its label is the pattern', short: (c, a) => (c.tr.patterns[a.i] || {}).name, on: (c, a) => c.p === a.i, when: (c, a) => !!c.tr.patterns[a.i],
     tip: (c, a) => { const q = c.tr.patterns[a.i]; return q ? `Pattern ${q.name}, ${q.len} steps. ` + (A.playing() ? 'Plays from the next bar' : 'Click to edit it') : ''; }, gen: (c, r) => ({ i: rnd(r, c.tr.patterns.length) }),
     run: (c, a) => { A.transport({ type: 'LAUNCH_PATTERN', t: c.t, p: a.i }); } },

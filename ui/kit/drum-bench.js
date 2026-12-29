@@ -1,7 +1,7 @@
 // THE BENCH OF THE DRUM MACHINES (docs/CLONES.md, Drum machines): five panels that differ in one thing, a picture with a hand in
 // it, and have the rest alike: its beats, a button a drum with that drum's hits under its name, the steps of the drum in hand, and
-// that drum's knobs together. Said once, it is made twice: 1200 px wide, and 380 for a phone. The name, the tempo and the transport are the page's.
-// A drum's button is one pattern seen small, and the steps are where it is changed. JACQUARD has neither row: its card is the pattern.
+// that drum's knobs together. The wide face uses the same keys and map as the other drum machines.
+// The 380 px phone panel shows each voice's rhythm on its key and keeps JACQUARD's punched card.
 //
 //   B.make(id, { face, ink, case, finish, level, knob, point, on, keys, colours, step(i): how far a step stands down, picture or card })
 //     dials: { r, w, h, across }: larger knobs, where the picture leaves room
@@ -24,7 +24,6 @@ const PRINT = 10.2, KNOB = [13, 24.5], TAU = Math.PI * 2; // (a capital's height
 const fit = (t, x, y, w, o = {}) => { const size = o.size || PRINT, at = (track, wide) => root.S88Type.draw(t, { size, track, wide }).w; let track = .14, wide = o.wide || 1; if (at(track, wide) > w) track = .1; if (at(track, wide) > w) wide = Math.max(.6, wide * w / at(track, wide)); return word(t, x, y, { size, track, wide, anchor: o.anchor || 'middle', pen: 1.15 }); };
 /** a flat key with its word on it @param {any} o */
 const key = o => `<button type="button" class="db-key${o.on ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" ${o.attr} aria-label="${esc(o.name || o.t)}" title="${esc(o.tip || o.name || o.t)}"${o.press == null ? '' : ` aria-pressed="${!!o.press}"`}${o.off ? ' disabled' : ''} style="left:${f(o.x)}px;top:${f(o.y)}px;width:${f(o.w)}px;height:${f(o.h)}px;--cap:${o.cap}${o.lit ? ';--lit:' + o.lit : ''}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${o.ink}">${o.d ? `<path class="cl-way" style="stroke:${o.ink}" d="${o.d}"/>` : fit(o.t, o.w / 2, o.h / 2 + PRINT / 2, o.w - 8)}</svg></button>`;
-const way = (w, h, by) => `M${f(w / 2 - by * 2)},${f(h / 2 - 5)}l${by * 5},5l${-by * 5},5`;
 const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 120; }, on = cap => (dark(cap) ? '#f3eee1' : '#1b1c20');
 let blue = ''; const BLUE = () => blue || (blue = getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#3a63cc');
 function hand(g, x, y, way = 'both', held = false) {
@@ -44,12 +43,16 @@ function plan(phone, q, voices) {
   if (phone) {
     const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), beat = { x: 10, y: 22, w: 276, h: 44 }, swing = [330, 26], pic = P && { x: 10, y: 105, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 94 : pic.y + pic.h + 12;
     const at = { w: 380, beat, swing, pic, book: { x: 10, y: 70, w: 360, h: 474 } }; if (card) { at.tiles = { x: 6, y, w: 368 / 7, h: 49, cols: 7, gap: 5, short: true }; y += 2 * 49 + 3; at.halves = { x: 2, y, w: 376, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 322, left: 22, cw: 44, top: 7, rh: 44, rows: 7 }; at.acts = { x: 10, y: y + 380, w: 360, h: 44 }; y += 436; }
-    const tiles = () => { at.tiles = { x: 10, y, w: tw, h: 49, cols, gap: 5 }; y += rows * 49 + 5; }, edit = () => { at.modes = { x: 10, y, w: 73, h: 44, across: 5 }; y += 52; if (!card) { at.steps = { x: 10, y, cw: 45, h: 50, row: 68, per: 8, gap: .5 }; y += 2 * 68 + 4; } at.pattern = { x: 10, y, h: 44, w: card ? [44, 74, 44, 104, 0, 82] : [44, 46, 44, 92, 58, 66] }; y += 60; };
-    if (!card) tiles(); edit(); at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4; return at;
+    const tiles = () => { at.tiles = { x: 10, y, w: tw, h: 49, cols, gap: 5 }; y += rows * 49 + 5; }, edit = () => { at.modes = { x: 10, y, w: 73, h: 44, across: 5 }; y += 52; if (!card) { at.steps = { x: 10, y, cw: 45, h: 50, row: 68, per: 8, gap: .5 }; y += 2 * 68 + 4; } at.pattern = { y }; y += 68; };
+    if (!card) tiles(); edit(); at.bank = y; y += 272; at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4; return at;
   }
-  if (card) return { w: 1200, h: 602, beat: { x: 916, y: 24, w: 260, h: 40 }, book: { x: 776, y: 70, w: 400, h: 412 }, card: { x: 24, y: 24, w: 866, h: 496, left: 142, cw: 44.5, top: 7, rh: 37 }, name: { x: 918, y: 98 }, knobs: { x: 910, y: 118, w: 90, h: 92, across: 3 }, modes: { x: 916, y: 340, w: 132, h: 42, across: 2 }, swing: [1114, 438], acts: { x: 24, y: 540, w: 400, h: 38 }, pattern: { x: 472, y: 540, h: 38, w: [40, 60, 40, 118, 80, 80] } };
-  const cols = n > 10 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols), h = P.h, y = 24 + h + 16, e = y + rows * 50 + 12;
-  return { w: 1200, h: e + 42 + 14 + 78 + 14, beat: { x: 684, y: 24, w: 380, h: 40 }, swing: [1126, 24], book: { x: 684, y: 70, w: 492, h: 412 }, pic: { x: 24, y: 24, w: 636, h }, name: { x: 688, y: 134 }, knobs: { x: 680, y: 158, w: 124, h: 100, across: 4, ...q.dials }, tiles: { x: 24, y, w: 1152 / cols, h: 50, cols, gap: 6 }, pattern: { x: 24, y: e, h: 38, w: [40, 72, 40, 124, 84, 84] }, modes: { x: 646, y: e, w: 106, h: 38, across: 5 }, steps: { x: 24, y: e + 54, cw: 72, h: 56, row: 78, per: 16, gap: 4 } };
+  const top = card ? 248 : P.h + 26;
+  return { w: 1200, h: top + 476, beat: { x: 686, y: 18, w: 370, h: 46 },
+    swing: [1126, 18], book: { x: 684, y: 72, w: 492, h: 412 },
+    pic: P && { x: 18, y: 10, w: 636, h: P.h },
+    name: { x: 688, y: 99 },
+    knobs: { x: card ? 18 : 680, y: card ? 100 : 126, w: 124, h: 106,
+      across: card ? 8 : 4, ...q.dials } };
 }
 
 // ---- the pattern, all of it drawn again when it changes: the drums, what a press does, the steps or the card, and which pattern it is
@@ -60,7 +63,7 @@ function steps(o) {
   // the drums: a press is heard, and takes it in hand
   if (at.tiles) { const T = at.tiles; [-1, ...(q.card ? [...o.order].reverse() : o.order)].forEach((k, i) => {
     const w = T.w - T.gap, h = T.h - T.gap, nm = k < 0 ? 'ACCENT' : V[k][0], t = T.short ? (k < 0 ? 'AC' : V[k][1]) : nm, cap = k < 0 ? q.level : K, m = (w - 12) / 16; let marks = ''; for (let c = 0; c < 16 && from + c < pat.len; ++c) { const is = hit(k, from + c); marks += `<rect x="${f(6 + c * m + .6)}" y="${is ? h - 13 : h - 9}" width="${f(m - 1.2)}" height="${is ? 7 : 2}"${is ? '' : ` opacity="${c % 4 ? .28 : .55}"`}/>`; }
-    out.push(`<button type="button" class="db-tile" data-cl-voice="${k}" aria-pressed="${k === state.voice}" aria-label="${esc(nm)}" title="${esc(nm + ': hear it, and set its steps')}" style="left:${f(T.x + T.gap / 2 + i % T.cols * T.w)}px;top:${f(T.y + Math.floor(i / T.cols) * T.h)}px;width:${f(w)}px;height:${h}px;--cap:${cap}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${on(cap)}">${marks ? `<g class="db-marks" fill="${on(cap)}">${marks}</g>` : ''}${fit(t, w / 2, h / 2 + 1, w - 8)}</svg></button>`);
+    out.push(`<button type="button" class="db-tile" data-cl-voice="${k}" aria-pressed="${k === state.voice}" aria-label="${esc(nm)}" title="${esc(msg(k < 0 ? 'drum-key-accent-tip' : 'drum-key-voice-tip'))}" style="left:${f(T.x + T.gap / 2 + i % T.cols * T.w)}px;top:${f(T.y + Math.floor(i / T.cols) * T.h)}px;width:${f(w)}px;height:${h}px;--cap:${cap}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${on(cap)}">${marks ? `<g class="db-marks" fill="${on(cap)}">${marks}</g>` : ''}${fit(t, w / 2, h / 2 + 1, w - 8)}</svg></button>`);
   }); }
   X.MODES.forEach((m, i) => { const M = at.modes, is = state.mode === m; small(M.x + i % M.across * M.w, M.y + Math.floor(i / M.across) * (M.h + 6), M.w - 4, M.h, `data-cl-mode="${m}"`, X.modeWord(m).toUpperCase(), X.modeWord(m), { press: is, on: is, tip: msg('drum-mode-' + m + '-tip'), ...(is ? { cap: q.on, ink: '#1b1c20' } : {}) }); });
   const hole = (k, i, cls, box, inner = '') => { const there = i < pat.len, lit = there && hit(k, i); out.push(`<button type="button" class="${cls}${lit ? ' is-on' : ''}${there && hard(k, i) ? ' is-hard' : ''}${k === state.voice ? ' is-mine' : ''}" data-cl-step="${i}"${q.card ? ` data-cl-pad="${k}"` : ''} aria-pressed="${lit}" aria-label="${said(k < 0 ? 'ACCENT' : V[k][0], k, i)}"${there ? '' : ' disabled'} style="${box}"><i data-cl-lamp="${i}" data-on="0"></i>${inner}</button>`); };
@@ -79,10 +82,24 @@ function steps(o) {
     const i = from + c, w = S.cw - 2 * S.gap, x = S.x + c % S.per * S.cw, y = S.y + Math.floor(c / S.per) * S.row + (q.step && !phone ? q.step(c) : 0);
     hole(state.voice, i, 'db-step', `left:${f(x + S.gap)}px;top:${f(y)}px;width:${f(w)}px;height:${S.h}px;--cap:${q.colours[c >> 2]}`, signs(state.voice, i, w, S.h - 8, '#1b1c20')); if (c % 4 === 0 && i < pat.len) ink.push(word(String(i + 1), x + S.cw / 2, y + S.h + 13, { size: PRINT, pen: 1.15 }));
   } }
-  const G = at.pattern, last = p >= tr.patterns.length - 1, put = [0]; G.w.forEach((w, i) => put.push(put[i] + w + (i > 2 && w ? 4 : 0))); const px = i => G.x + put[i], ar = G.w[0];
-  small(px(0), G.y, G.w[0], G.h, 'data-cl-do="pat-"', '', 'The pattern before', { d: way(ar, G.h, -1), off: p < 1 }); ink.push(fit(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, px(1) + G.w[1] / 2, G.y + G.h / 2 + 5.1, G.w[1] - 4)); small(px(2), G.y, G.w[2], G.h, last ? 'data-cl-do="new"' : 'data-cl-do="pat+"', '', last ? 'A new pattern' : 'The next pattern', { d: last ? `M${ar / 2},${G.h / 2 - 5}v10m-5,-5h10` : way(ar, G.h, 1) });
-  small(px(3) + 4, G.y, G.w[3], G.h, 'data-cl-do="len"', pat.len + ' STEPS', pat.len + ' steps', { tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' }); if (G.w[4]) small(px(4) + 4, G.y, G.w[4], G.h, 'data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + 16)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + 16)}`, { off: pages < 2 }); small(px(5) + 4, G.y, G.w[5], G.h, 'data-cl-do="clear"', 'CLEAR', 'Clear ' + name);
-  return `<div class="cl-lane cl-drums db-lane${q.card ? ' has-card' : ''}${q.light ? ' has-light' : ''}" style="left:0;top:0;width:${at.w}px;height:${at.h}px;--lit:${q.on};--pt-ink:${q.ink}" role="group" aria-label="The pattern's steps">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg></div>`;
+  const G = at.pattern;
+  const command = (id, x, y, w, t, more = {}) =>
+    small(x, y, w, 44, `data-cl-do="${id}"`, t, t, { tip: msg('drum-key-'+id+'-tip'), ...more });
+  command('len', 10, G.y, 98, X.keyWord('len') + ' ' + pat.len);
+  command('next', 132, G.y, 112, X.keyWord('page') + ' ' + (state.page+1) + '/' + pages, { off: pages < 2 });
+  command('clear', 268, G.y, 100, X.keyWord('clear'));
+  command('bank', 10, at.bank, 84, X.keyWord('bank') + ' ' + X.bankName(state.bank));
+  command('copy', 10, at.bank+68, 84, X.keyWord('copy'), { on: state.copy != null, press: state.copy != null });
+  ink.push(fit(X.keyWord('pattern'), 52, at.bank+160, 80));
+  for (let i = 0; i < 16; i++) {
+    const n = state.bank*16+i, status = X.keyStatus(o, tr, p, n);
+    const label = X.bankName(state.bank)+(i+1);
+    const mark = { current: '>', full: '*', queued: '+', empty: '' }[status];
+    small(118+i%4*66, at.bank+(i>>2)*66, 44, 44, `data-cl-pattern="${n}"`,
+      mark+label, label+' '+X.keyWord(status), { press: n === p, on: n === p,
+        cap: n === p ? q.on : K, tip: msg('drum-key-pattern-tip') });
+  }
+  return `<div class="cl-lane cl-drums db-lane${q.card ? ' has-card' : ''}${q.light ? ' has-light' : ''}" style="left:0;top:0;width:${at.w}px;height:${at.h}px;--lit:${q.on};--pt-ink:${q.ink}" role="group" aria-label="${X.keyWord('steps')}">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg></div>`;
 }
 
 // ---- which of its beats a pattern is, if it is one: what is in the pattern says, and nothing is remembered beside it
@@ -93,26 +110,29 @@ const beatOf = (m, pat) => beatSums(m).indexOf(sum(pat.notes.filter(q => q.s < p
 function make(id, q) {
   const m = { id, ...root.S88DrumMachines.defs[id] }, V = m.voices, P0 = q.picture || {}, G0 = P0.light || q.light, order = q.order || V.map((_, k) => k);
   const spec = phone => {
-    const at = plan(phone, q, V.length), controls = [], leaves = [[-1, 'ACCENT'], ...order.map(k => [k, V[k][0]])], pic = at.pic, B0 = at.beat, side = phone ? 44 : 40, K = q.keys;
+    const at = plan(phone, q, V.length), controls = [], leaves = [[-1, 'ACCENT'], ...order.map(k => [k, V[k][0]])], pic = at.pic, B0 = at.beat, side = phone ? 44 : 50, K = q.keys;
     const knob = (k, voice, x, y, more) => controls.push({ k, voice, x, y: y + KNOB[1] + (at.knobs.r ? 6 : 0), r: at.knobs.r || KNOB[0], model: q.model || 'ribs', cap: q.knob, point: q.point, label: k, w: 50, ...more });
     knob('SHUFFLE', 'TIME', ...at.swing);
     for (const [k, name] of leaves) (k < 0 ? ['LEVEL'] : ['LEVEL', ...V[k][3].split(' ')]).forEach((t, j) => knob(t, name, at.knobs.x + at.knobs.w * (j % at.knobs.across + .5), at.knobs.y + at.knobs.h * Math.floor(j / at.knobs.across), { leaf: 'v' + k, ...(t === 'LEVEL' ? { cap: q.level } : {}) }));
     return { face: q.face, w: at.w, h: at.h, ink: q.ink, laneInk: q.ink, controls, long: phone, made: q.made,
-      body: P => P.plate(0, 0, at.w, at.h, q.case, q.finish || 'satin', 2, 'cl-body') + '<i class="db-mark" hidden></i>' + (G0 ? (l => root.S88Display.screen(l, ' data-db-light') + (q.light && phone ? '' : root.S88Display.shine(l, 'is-flat') + root.S88Display.house(G0.house, l)))((b => [b.x, b.y, b.w, b.h])(pic || at.card)) : '') + (pic ? `<div class="db-pic${P0.light ? ' is-glass' : ''}" data-db-pic style="left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px"><canvas aria-hidden="true"></canvas><svg class="pt-ink" aria-hidden="true">${P0.print ? P0.print(P, pic.w, pic.h, phone) : ''}</svg></div>` : ''),
+      body: P => P.plate(0, 0, at.w, at.h, q.case, q.finish || 'satin', 2, 'cl-body') + '<i class="db-mark" hidden></i>' + (G0 && (pic || phone) ? (l => root.S88Display.screen(l, ' data-db-light') + (q.light && phone ? '' : root.S88Display.shine(l, 'is-flat') + root.S88Display.house(G0.house, l)))((b => [b.x, b.y, b.w, b.h])(pic || at.card)) : '') + (pic ? `<div class="db-pic${P0.light ? ' is-glass' : ''}" data-db-pic style="left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px"><canvas aria-hidden="true"></canvas><svg class="pt-ink" aria-hidden="true">${P0.print ? P0.print(P, pic.w, pic.h, phone) : ''}</svg></div>` : ''),
       over: (P, face) => {
         const now = beatNow(face.place), cap = K, ink = on(K), y = B0.y, h = B0.h, none = empty(face.place);
-        return key({ x: B0.x, y, w: side, h, attr: 'data-db="before"', name: msg('drum-beats-before'), d: way(side, h, -1), cap, ink }) + key({ x: B0.x + B0.w - side, y, w: side, h, attr: 'data-db="next"', name: msg('drum-beats-next'), d: way(side, h, 1), cap, ink })
-          + key({ x: B0.x + side + 4, y, w: B0.w - 2 * side - 8, h, attr: `data-db="book" data-is="${esc(now)}"`, t: now, name: msg('drum-beats') + ': ' + now, cap, ink, lit: q.on, cls: 'db-call' + (none ? ' is-asking' : '') })
+        const actions = phone ? '' : (q.card || []).map(([k, t, tip], i) =>
+          key({ x: 24+i*146, y, w: 94, h, attr: `data-db-do="${k}"`, t, tip, cap, ink })).join('');
+        const gap = phone ? 4 : 26;
+        return actions + key({ x: B0.x, y, w: side, h, attr: 'data-db="before"', name: msg('drum-beats-before'), t: D().keyWord('beat-prev'), cap, ink }) + key({ x: B0.x + B0.w - side, y, w: side, h, attr: 'data-db="next"', name: msg('drum-beats-next'), t: D().keyWord('beat-next'), cap, ink })
+          + key({ x: B0.x + side + gap, y, w: B0.w - 2 * (side + gap), h, attr: `data-db="book" data-is="${esc(now)}"`, t: now, name: msg('drum-beats') + ': ' + now, cap, ink, lit: q.on, cls: 'db-call' + (none ? ' is-asking' : '') })
           + leaves.map(([k, name]) => `<div class="cl-leaf" data-cl-leaf="v${k}" hidden><svg class="pt-ink" aria-hidden="true">${P.word(name, at.name.x, at.name.y, { size: 11, anchor: 'start', track: .2, pen: 1.4 })}</svg></div>`).join('')
           + `<div class="db-book" data-db-book hidden style="--on:${q.on};left:${at.book.x}px;top:${at.book.y}px;width:${at.book.w}px;height:${at.book.h}px" role="group" aria-label="${esc(msg('drum-beats'))}">${BK().of(id).map((b, i) => `<button type="button" class="db-page" data-db-beat="${i}">${esc(b.name)}</button>`).join('')}</div>`; },
-      drums: { x: 0, y: 0, fold: phone ? 8 : 16, bench: q, at, order },
+      drums: { x: 0, y: phone ? 0 : at.h-476, colours: q.colours, fold: phone ? 8 : 16, bench: q, at, order },
       tick: (box, track, face) => tick(box, face, pic, phone, at.card) };
   };
   const empty = place => !D().pattern(place).pat.notes.length;
   const beatNow = place => { const pat = D().pattern(place).pat, i = beatOf(m, pat); return (pat.notes.length ? i >= 0 ? BK().of(id)[i].name : msg('drum-beats-own') : msg('drum-beats-none')).toUpperCase(); };
 
   function tick(box, face, pic, phone, C) {
-    const o = { ...face.spec.drums, ...face.place }, state = D().stateOf(o), cv = box.querySelector('[data-db-pic] canvas'), lit = G0 && root.S88Display.view(box.querySelector('[data-db-light]'), G0.kind, pic ? { w: pic.w, h: pic.h, ...P0.light.o(pic.w, pic.h, phone) } : { w: C.w, h: C.h, cols: phone ? 8 : 16, rows: C.rows || order.length + 1, left: C.left, top: C.top, cw: C.cw, rh: C.rh }), g = cv && cv.getContext('2d'), book = box.querySelector('[data-db-book]'), lane = () => { const u = o.unit && root.S88RackTracks.where(o.track, o.unit); return u >= 0 && u !== '' && u != null ? u : o.track; };
+    const o = { ...face.spec.drums, ...face.place }, state = D().stateOf(o), cv = box.querySelector('[data-db-pic] canvas'), lit = G0 && (pic || phone) && root.S88Display.view(box.querySelector('[data-db-light]'), G0.kind, pic ? { w: pic.w, h: pic.h, ...P0.light.o(pic.w, pic.h, phone) } : { w: C.w, h: C.h, cols: phone ? 8 : 16, rows: C.rows || order.length + 1, left: C.left, top: C.top, cw: C.cw, rh: C.rh }), g = cv && cv.getContext('2d'), book = box.querySelector('[data-db-book]'), lane = () => { const u = o.unit && root.S88RackTracks.where(o.track, o.unit); return u >= 0 && u !== '' && u != null ? u : o.track; };
     let hot = null, shown = null, seen = null, kit = null, vals = new Map(), step = -1, drag = false, last = 0, size = 0, looked = -1e9, looks = 0; const hits = new Map(), song = () => root.S88.song;
     const c = { w: pic ? pic.w : 0, h: pic ? pic.h : 0, phone, place: o, machine: m, state, now: 0, voice: 0, step: -1, playing: false, pat: null, dirty: true, still: still(), beats: BK().of(id),
       hit: k => (hits.has(k) ? c.now - hits.get(k) : 1e9), knob: (voice, label) => { const p = vals.get(voice + '.' + label); return p ? p.value : 0; },

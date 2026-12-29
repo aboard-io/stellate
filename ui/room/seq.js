@@ -171,6 +171,7 @@ function look(kind) {
         keep.body = W.S88SynthLook.make(kind,panel({...o,kind},phone));
         keep.song = M.song; keep.pi = pi;
       }
+      keep.kind = kind;
       if (o.slot>=0) W.S88RoomDesk.laid.set(o.slot,keep);
       keep.body.draw(P,o);
     }};

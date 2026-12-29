@@ -19,7 +19,7 @@ root.S88DawBlank = () => {
     tr.follow = 'OFF';
     if (mode === 3) tr.kit = kit;
     else tr.patch = M.patch(O.clone(kept('patches', sound).patch || {}));
-    tr.patterns = [{ name: 'A', len: 32, notes: [], mangles: [], lanes: [] }];
+    tr.patterns = [{ name: 'A', len: mode === 3 ? 16 : 32, notes: [], mangles: [], lanes: [] }];
   });
   Object.assign(s.scenes[0], { name: 'VERSE', pats: [0, 0, 0, 0] });
   s.sections = [{ scene: s.scenes[0].id, bars: 8 }];

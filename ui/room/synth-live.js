@@ -43,23 +43,45 @@ function again(q) {
 const behind = slot => { if (on && on.slot === slot) on.behind = true; };
 const plain = (q, now) => { if (now - q.last < SLOW) return; q.last = now; canvases(q); const moves = root.S88True.sounds(q.t) || root.S88.song !== q.song || !q.once; q.song = root.S88.song; if (!moves) return; q.once = true; for (const e of q.glasses) if (e.el.dataset.dpFrames == null && e.el.dataset.dpKind == null) copy(q, e); };
 function tend(slot, song, t, set, room, wake) {
-  const now = root.performance.now(); if (!on || on.slot !== slot || on.t !== t || on.set !== set || on.room !== room) { if (on && now - on.asked < 60 && on.slot !== slot) return null; begin(slot, song, t, set, room, wake); if (!on) return null; }
-  on.asked = now; on.behind = false; plain(on, now); return on;
+  const now = root.performance.now(); if (!on || on.slot !== slot || on.t !== t || on.key !== set.key || on.room !== room) { if (on && now - on.asked < 60 && on.slot !== slot) return null; begin(slot, song, t, set, room, wake); if (!on) return null; }
+  on.set = set; on.asked = now; on.behind = false; plain(on, now); return on;
 }
 /** how bright the lamp is that part I is */
 const lamp = i => { const e = on && on.parts[i], el = e && e.el; if (!el) return 0; const v = parseFloat(el.style.getPropertyValue('--v')); return el.classList.contains('rkf-lamp') ? Math.min(1, Math.abs(v) || 0) : el.classList.contains('is-lit') ? 1 : 0; };
 
 // ---- a hand: the same events as it would have there. The smallest thing that the place is on has it
-const HANDS = 'button:not(:disabled),[role=slider],.sc-grip,[data-cl-map],[data-grip],[tabindex="0"]';
+const HANDS = 'button:not(:disabled),[role=slider],.sc-grip,[data-cl-map],.db-pic canvas,[data-grip],[tabindex="0"]';
 /** SCALE: px of the screen to one of its page, so that a finger has as much room round a small button as anywhere */
 function press(slot, x, y, touch, scale = 1) {
-  const q = on; if (!q || q.slot !== slot) return null; const o = q.box.getBoundingClientRect(), pad = (touch ? 22 : 4) / Math.max(0.1, scale), X = o.left + x, Y = o.top + y; let el = null, least = 1e12;
-  for (const e of q.box.querySelectorAll(HANDS)) { if (e.closest('.rk-title,.cl-keys')) continue; const r = e.getBoundingClientRect(); if (!r.width || X < r.left - pad || X > r.right + pad || Y < r.top - pad || Y > r.bottom + pad) continue; const out = Math.hypot(Math.max(r.left - X, 0, X - r.right), Math.max(r.top - Y, 0, Y - r.bottom)), a = 1e4 * out + r.width * r.height + 40 * Math.hypot(X - r.left - r.width / 2, Y - r.top - r.height / 2); if (a < least) { least = a; el = e; } }
+  const q = on;
+  if (!q || q.slot !== slot) return null;
+  const o = q.box.getBoundingClientRect(), X = o.left+x, Y = o.top+y;
+  let el, least = Infinity, bounds;
+  for (const e of q.box.querySelectorAll(HANDS)) {
+    if (e.closest('.rk-title,.cl-keys')) continue;
+    const r = e.getBoundingClientRect(), w = r.width/2, h = r.height/2;
+    if (!w || !h) continue;
+    const gutter = e.matches('canvas') ? 22 : w;
+    const score = root.S88RoomHand.score(X-r.left-w, Y-r.top-h, w, h, scale, touch, gutter);
+    if (score < least) { least = score; el = e; bounds = r; }
+  }
   if (!el) return null; for (let e = el; e && e !== q.stage; e = e.parentElement) if (!Object.hasOwn(e, 'setPointerCapture')) e.setPointerCapture = () => {}; // (a hand that is not the browser's cannot be caught)
-  let last = [X, Y], moved = false; const tell = (kind, at, more = {}) => (el.isConnected ? el : q.box).dispatchEvent(new root.PointerEvent(kind, { bubbles: true, cancelable: true, pointerId: POINTER, pointerType: 'mouse', isPrimary: true, button: kind === 'pointermove' ? -1 : 0, buttons: kind === 'pointerup' ? 0 : 1, clientX: at[0], clientY: at[1], ...more }));
+  const start = [Math.max(bounds.left+1, Math.min(bounds.right-1, X)),
+    Math.max(bounds.top+1, Math.min(bounds.bottom-1, Y))];
+  let last = start, moved = false; const tell = (kind, at, more = {}) => (el.isConnected ? el : q.box).dispatchEvent(new root.PointerEvent(kind, { bubbles: true, cancelable: true, pointerId: POINTER, pointerType: 'mouse', isPrimary: true, button: kind === 'pointermove' ? -1 : 0, buttons: kind === 'pointerup' ? 0 : 1, clientX: at[0], clientY: at[1], ...more }));
   tell('pointerdown', last); wokeBy(q); return { name: el.getAttribute('aria-label') || '', el,
-    move(a, b) { last = [o.left + a, o.top + b]; if (Math.hypot(a - x, b - y) > 3) moved = true; tell('pointermove', last); }, says: () => (el.isConnected && (el.getAttribute('aria-valuetext') || el.getAttribute('aria-valuenow'))) || '',
-    end() { tell('pointerup', last); if (!moved && el.isConnected && el.matches('button,[data-sc]')) el.click(); wokeBy(q); }, cancel() { tell('pointercancel', last); wokeBy(q); } };
+    move(a, b) { last = [start[0]+a-x, start[1]+b-y]; if (Math.hypot(a - x, b - y) > 3) moved = true; tell('pointermove', last); }, says: () => (el.isConnected && (el.getAttribute('aria-valuetext') || el.getAttribute('aria-valuenow'))) || '',
+    end() {
+      tell('pointerup', last);
+      // The step's pointer gesture has already edited the pattern.
+      if (!moved && el.isConnected) {
+        if (el.matches('.db-pic canvas')) tell('click', last, { buttons: 0 });
+        else if (el.matches('button:not([data-cl-step]),[data-sc]')) el.click();
+      }
+      wokeBy(q);
+    },
+    cancel() { tell('pointercancel', last); wokeBy(q); }
+  };
 }
 /** a switch that also makes the track play one note at a time (UNISON), on its page: the button for it, or null */
 const mono = (slot, p) => (on && on.slot === slot && p.node ? [...on.box.querySelectorAll('[data-cl-mono]')].find(e => e.dataset.rkNode === p.node && e.dataset.rkParam === p.param) || null : null);

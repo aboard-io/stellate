@@ -151,8 +151,10 @@ const SYNTH_HORN = [34, 26, 48];
 /** Default local `[x, y, turn]` offset of a synth's loudspeaker (`side = +1` right, `-1` left). */
 function defaultSynthHorn(box, side = 1) {
   const s = side < 0 ? -1 : 1;
+  // Leave sight of the rear corner when looking across a deep case.
+  const gap = clamp(((box[1] || 38) - SYNTH_HORN[1]) * .5, 6, 15);
   return [
-    Math.round((s * ((box[0] || 60) * 0.5 + SYNTH_HORN[0] * 0.5 + 6)) * 10) / 10,
+    Math.round((s * ((box[0] || 60) * 0.5 + SYNTH_HORN[0] * 0.5 + gap)) * 10) / 10,
     Math.round((-(box[1] || 38) * 0.5 + SYNTH_HORN[1] * 0.5) * 10) / 10,
     0,
   ];
