@@ -65,6 +65,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    unsigned loopSong = 0; // changes only on a new document, survives edits before adoption
     std::vector<LanePlace> hands; // the settings that a hand has just been at (Lanes.h: they are its own until the song stops)
     std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
     Need coming;         // the sounds that are on their way to it (Pieces.h): their room is left for them
@@ -85,6 +86,10 @@ public:
     size_t room() const { return (rd.load(std::memory_order_acquire) + N - 1 - wr.load(std::memory_order_relaxed)) % N; } // (the writer's)
     size_t available() const { // reader's snapshot of the published prefix
         return (wr.load(std::memory_order_acquire) + N - rd.load(std::memory_order_relaxed)) % N;
+    }
+    const T* front() const { // reader only, valid until pop
+        const size_t r = rd.load(std::memory_order_relaxed);
+        return r == wr.load(std::memory_order_acquire) ? nullptr : &buf[r];
     }
     bool pop(T& v) {
         const size_t r = rd.load(std::memory_order_relaxed);
@@ -240,6 +245,7 @@ struct Status {
     long audioRecFrames = 0;
     float inPeak = 0;
     // ---- THE LOOPER (section 60): each loop; the one the footswitch works, its MIDI CC (-1 none), LEARN waiting
+    unsigned loopSong = 0;
     LoopStatus loops[numLoops];
     TapeStatus table;
     int loopSel = 0, loopCc = 80;
@@ -352,7 +358,12 @@ public:
     void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
     void collectGarbage();
     void turned(const Song& S, const Command& c); // (Parts.cpp)
-    bool command(const Command& c) { return commands.push(c); }
+    bool command(const Command& c) {
+        if (c.type == Command::Loop) return deckCommands.push({c, publishedDeck, sentCommands});
+        if (!commands.push(c)) return false;
+        ++sentCommands;
+        return true;
+    }
     bool popRecord(RecordEvent& e) { return records.pop(e); }
     // the last block's status (not for the audio thread): a copy; on one thread the status itself, as it is until the next block
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
@@ -881,17 +892,16 @@ private:
     void recordTable(int n, const float* mainL, const float* mainR);
     LossReturn lossReturn;
     std::vector<float> loopBuf, lossBuf;
-    static constexpr int deckDelay = 128; // post-fader sends finish after the Room
-    std::array<float, 2 * deckDelay> deckReturn {};
-    int deckAt = 0;
+    struct ReturnGain { float l = 1, r = 1; };
+    float sendGain[numTracks][numLoops] {};
     double lossStart = 0, lossSps = 1;
-    bool loopMix = false, loopWantPlay = false;
+    bool loopWantPlay = false;
     double bpmHold = 0;
     std::atomic<double> loopTempoOut { 0 };
     int loopSel = 0, loopCc = 80, loopCcVal = 0;
     bool loopLearn = false;
     void loopAct(int k, int a); // (an act, the transport started for it, a free loop's tempo taken)
-    void runLooper(int n, double p0, double sps);
+    void resetLoops();
     double spanP0 = 0, spanSps = 1; // (the block's first sixteenth and its samples per sixteenth: shaped lanes read the time)
     double s16() const { return sr * 60.0 / bpm / 4; }
     // the tempo of the clock that leads us, the host's or MIDI's; 0: the song's own
@@ -926,6 +936,12 @@ private:
     built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;
+    // A saved take or pedal command for the next bar must wait for its
+    // document without holding up transport commands. Keep their FIFO order
+    // within a song by counting the ordinary commands ahead of each one.
+    struct DeckCommand { Command cmd; unsigned song, before; };
+    Fifo<DeckCommand, 1024> deckCommands;
+    unsigned publishedDeck = 0, sentCommands = 0, readCommands = 0;
     std::atomic<bool> hushWanted { false };
     Fifo<RecordEvent, 4096> records;
 
@@ -1176,6 +1192,7 @@ private:
     float* stem(int k, int ch, int n) { return stemBuf != nullptr && n <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) : nullptr; }
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; what waits between two places (busLates); each keyed slot's KEY (InsertPlace::key); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
+    PdcSlot lossTap[numTracks], lossPlayback;
     Part<PdcLine> pdcTrack[numTracks];
     Part<PdcLine> pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> insertDry; // shared scratch for monitoring and delayed bypass

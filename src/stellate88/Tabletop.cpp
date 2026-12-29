@@ -199,7 +199,10 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             pushed[i] = t["push"][1].str("");
         }
         s.things = std::max(s.things, i + 1);
-        if (std::strcmp(p.kind->id, "looper") == 0) s.deck = i;
+        if (std::strcmp(p.kind->id, "looper") == 0) {
+            s.multipleDecks = s.deck >= 0;
+            s.deck = i;
+        }
         if (std::strcmp(p.kind->id, "tape") == 0) s.tape = i;
     }
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
@@ -473,7 +476,6 @@ struct Unit::State {
     float loud[MOST_THINGS] = {}, wood = 0, woodV = 0, woodAt = 0, sum = 0;
     Vec blown[MOST_THINGS];
     Vec mic[2];
-    Air deckSide; // side signal alongside the shared mono history
     // a band in a room (table/Band.h)
     Band band;
     Scatter impactRoom;
@@ -498,7 +500,6 @@ struct Unit::State {
         size_t n = 1024;
         while (double(n) < sr * .27 + STEP * 2) n *= 2; // (longest first reflection. For every place there is: whoever comes to stand there while it plays finds it)
         for (Air& a : w.air) a.line.assign(n, 0.f);
-        deckSide.line.assign(n, 0.f);
     }
     ~State() {
         for (auto& slot : made) {
@@ -1052,12 +1053,6 @@ struct Unit::State {
             }
             if (dozes >> i & 1) {} // (it is still, and nothing comes to it: its ends are silent, as they were cleared)
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
-            else if (i == s.deck) {
-                if (ctx.loopsL) {
-                    std::copy_n(ctx.loopsL + block, n, out[i].l[0]);
-                    std::copy_n(ctx.loopsR + block, n, out[i].r[0]);
-                }
-            }
             else if (std::strcmp(k.id, "in") == 0) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
             float pk = 0;
@@ -1113,7 +1108,7 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) {
             Air& a = w.air[i];
             if (!a.open) a.mic = false;
-            if (a.open || (s.put[i].kind && s.put[i].kind->out && (w.hears & ~w.led[i] & ~tabletop::some(i)))) hear(i, *s.put[i].kind, n, mixL, mixR, i == s.deck);
+            if (a.open || (s.put[i].kind && s.put[i].kind->out && (w.hears & ~w.led[i] & ~tabletop::some(i)))) hear(i, *s.put[i].kind, n, mixL, mixR);
             else a.valid = 0; // (nobody listens: it costs nothing)
         }
         // The feedback paths of moving sources belong to a physics step.
@@ -1215,19 +1210,18 @@ struct Unit::State {
         w.nHits = 0;
     }
     // What sounds goes into the air, for whoever listens. The two room microphones hear what is untied: as late and as soft as it is far. 30 cm away it is as loud as by a string
-    void hear(int i, const Kind& k, int n, float* mixL, float* mixR, bool deck) {
+    void hear(int i, const Kind& k, int n, float* mixL, float* mixR) {
         Air& a = w.air[i];
         if (a.line.empty()) return;
         const uint32_t mask = uint32_t(a.line.size() - 1);
         // Two coherent patches share the amplitude of a wide soundboard.
-        const int paths = deck || (room.on && k.bell.span > 0) ? 4 : 2;
+        const int paths = room.on && k.bell.span > 0 ? 4 : 2;
         auto& far = a.targetFar;
         auto& gain = a.targetGain;
         if (a.open && (!a.mic || a.paths != w.paths)) {
             a.paths = w.paths;
             for (int m = 0; m < paths; ++m) {
-                const Vec from = deck ? w.patch(i, {m < 2 ? -24.f : 24.f, 0, 88}) :
-                    paths == 2 ? w.source(i) :
+                const Vec from = paths == 2 ? w.source(i) :
                     w.patch(i, k.bell.at + Vec { (m < 2 ? -.5f : .5f)*k.bell.span, 0, 0 });
                 const Vec receiver = mic[m%2];
                 const float cm = length(from - receiver);
@@ -1254,18 +1248,12 @@ struct Unit::State {
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
             a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;
-            if (deck) {
-                const float side = .5f * (out[i].l[0][x] - out[i].r[0][x]) * panel;
-                deckSide.line[at & mask] = std::isfinite(side) ? side : 0;
-                deckSide.valid = a.valid;
-            }
             if (a.open) for (int m = 0; m < paths; ++m) {
                 float& d = a.far[m];
                 float& g = a.gain[m];
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);
                 g += (gain[m] - g) * 0.002f;
                 float sample = a.sample(at + 1, d + 1);
-                if (deck) sample += (m < 2 ? 1.f : -1.f) * deckSide.sample(at + 1, d + 1);
                 (m%2 ? mixR : mixL)[x] += g * (room.on || microphones ? a.direct[m].filter(sample) : sample);
             }
         }
@@ -1306,8 +1294,21 @@ struct Unit::State {
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
         ran = clk.running;
         expect = clk.pos16 + clk.inc16 * n;
+        if (c.cabinet && s.deck >= 0) {
+            // The cabinet is a monitor. Its position follows the two ears,
+            // but it never writes air, strings, tape or the near microphones.
+            const int d = s.deck;
+            float wire = 0;
+            if (s.tied[d]) for (const auto& q : s.strings)
+                if (q.from == d && !q.belt && !std::strcmp(s.put[q.to].kind->id, "out"))
+                    wire += q.level;
+            for (int ch = 0; ch < 2; ++ch) {
+                const Vec from = w.patch(d, {ch ? 24.f : -24.f, 0, 88});
+                const float gain = Air::level(length(from - mic[ch])) * w.pass(from, mic[ch]);
+                c.cabinet[ch] = s.level * (s.tied[d] ? wire : gain);
+            }
+        }
         if (coming) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); says(s, n, other); return; }
-        if (c.loopsTaken) *c.loopsTaken = true;
 
         for (int i = 0; i < n;) {
             w.reelAt = i;
@@ -1353,7 +1354,6 @@ struct Unit::State {
                 const int at = i + x;
                 const auto* r = w.reel;
                 if (!(audible && band.sounds(at, 1)) && std::fabs(L[at]) + std::fabs(R[at]) < 1e-6f &&
-                    (s.deck < 0 || !c.loopsL || std::fabs(c.loopsL[at]) + std::fabs(c.loopsR[at]) < 1e-6f) &&
                     (!r || std::fabs(r->l[at]) + std::fabs(r->r[at]) < 1e-6f)) continue;
                 if (asleep() && x > 0) m = x;
                 else idle = 0;

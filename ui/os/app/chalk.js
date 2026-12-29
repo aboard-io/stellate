@@ -5,7 +5,7 @@
 const { S88: M, S88App: A, S88Ops: O, S88Edits: E, S88C: C, S88L: L, S88Chalk: K, S88Cells: Cells } = window;
 const msg = /** @type {any} */ (window).S88L10n.t, icon = 'pencil';
 const tOf = (c, a) => a.t ?? c.t;
-const WRITES = ['tracks', 'scenes', 'sections'];
+const WRITES = ['tracks', 'scenes', 'sections', 'score'];
 
 /** Apply base chalk ops and immediately mirror them into the song's patterns/clips in the same undo step. */
 function withSync(s, targets, baseOps) {
@@ -204,7 +204,7 @@ C.defs('chalk', [
       let as = a.name || name(a.kind); for (let n = 2; names.has(as); ++n) as = (a.name || name(a.kind)) + ' ' + n;
       const sound = instrument(a.kind);
       const to = q.to && (a.lock ? A.lock.made(c.s, a.lock) : { to: q.to });
-      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], sum: 0, lines: [] }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 100 : 30 } });
+      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], lines: [] }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 100 : 30 } });
     } },
   { id: 'chalk.draw', args: { strokes: 'list', t: 'int?' }, writes: WRITES, icon,
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
@@ -397,8 +397,12 @@ C.defs('chalk', [
     gen: (c, r) => ({ how: r() < .5 ? 'slide' : 'keys' }),
     run(c, a) {
       const t = tOf(c, a), ink = inkOf(c.s.tracks[t]);
-      const base = [set(t, { ...ink, ...a.how ? { how: a.how } : {}, ...a.hide != null ? { hide: a.hide ? 1 : 0 } : {} })];
-      return ink.strokes.length ? withSync(c.s, [t], base) : base;
+      const next={...ink};
+      if (a.hide!=null) next.hide=+a.hide;
+      if (!a.how) return [set(t,next)];
+      next.how=a.how;
+      next.strokes=ink.strokes.map(q=>({...q}));
+      return withSync(c.s,[t],[set(t,next)]);
     } },
 ]);
 

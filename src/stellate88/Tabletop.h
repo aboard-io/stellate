@@ -42,6 +42,7 @@ struct Spec {
     int chosen = -1;                 // whose keys the track's notes are
     RoomIs room;                     // the walls, where it stands in a room (docs/ROOM.md)
     int deck = -1;                   // the four loops, heard together here
+    bool multipleDecks = false;       // an ambiguous THROUGH destination in an imported table
     int tape = -1;                   // the tape machine, where it stands on this table
     bool taped = false;              // a string goes to it: that is what it records
     bool tied[MOST_THINGS] = {};     // its string goes to Way out, bypassing the microphones

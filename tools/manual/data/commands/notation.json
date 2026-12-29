@@ -107,6 +107,8 @@
   "length": "Duration in sixteenths",
   "pitch": "MIDI pitch",
   "velocity": "Attack strength",
-  "note": "Note index"
+  "note": "Note index",
+  "staff": "Staff of the part: 1 above, 2 below",
+  "invertMode": "diatonic stays in the scale, chromatic counts semitones"
  }
 }

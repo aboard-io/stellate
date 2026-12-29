@@ -32,6 +32,10 @@ public:
         ready.store(false, std::memory_order_release);
         journal = LossJournal(); bufL = {}; bufR = {};
     }
+    void reset(LossMemory& m) {
+        attach(m, false);
+        virt = lastLate = 0;
+    }
     bool made() const { return ready.load(std::memory_order_acquire); }
     // the audio thread, before the looper's block: the memory writes to the journal while the loop has inserts
     void attach(LossMemory& m, bool on) {

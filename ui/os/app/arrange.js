@@ -377,8 +377,23 @@ C.defs('arrange', [
     gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 101) } : null; } })),
   // every pattern this section plays, as long as one bar of the song's time signature
   { id: 'section.fitMeter', args: { k: 'int' }, requires: ['arrange.section'], label: 'PATTERNS TO ONE BAR', icon: 'noteQuantise', tip: (c, a) => 'Make every pattern of ' + sceneName(c.s, a.k) + ' as long as a bar of the time signature', gen: secArgs,
-    run: (c, a) => { const m = c.s.meter || { num: 4, den: 4 }, len = clamp(Math.round(m.num * 16 / m.den), 1, 256), sc = E.sceneOf(c.s, a.k); if (!sc) return [];
-      return c.s.tracks.flatMap((tr, t) => { const pat = tr.patterns[sc.pats[t]]; return pat && pat.len !== len ? E.setPatternLength(c.s, t, sc.pats[t], len) : []; }); } },
+    run: (c,{k}) => {
+      const m=c.s.meter||{num:4,den:4}, ops=/** @type {Op[]} */ ([]);
+      let s=c.s;
+      const add=(/** @type {Op[]} */ more)=>{ ops.push(...more); s=O.applyAll(s,more); };
+      for (const [t,tr] of s.tracks.entries()) {
+        const sc=E.sceneOf(s,k), p=sc?.pats[t]??-1, pat=tr.patterns[p];
+        const len=clamp(Math.round(m.num*stepsPerBar(tr.div)/m.den),1,256);
+        if (!pat || pat.len===len) continue;
+        if (E.sceneSections(s,k).length>1 || s.scenes.some(x=>x!==sc && x.pats[t]===p)) {
+          const copy=E.copyCell(s,k,t);
+          if (!copy.length) return false;
+          add(copy);
+        }
+        add(E.setPatternLength(s,t,E.sceneOf(s,k)?.pats[t]??p,len));
+      }
+      return ops;
+    } },
   // FORM: a section's place on the form's path is its scene; moved to another scene's place, it plays that scene
   { id: 'section.scene', args: { k: 'int', i: 'int', add: 'bool?' }, writes: ['sections'], label: (c, a) => a.add ? 'A SECTION OF THIS SCENE' : 'PLAY THIS SCENE HERE', icon: 'scene',
     when: (c, a) => !!c.s.scenes[a.i] && (a.add ? a.k >= 0 && a.k <= c.s.sections.length && c.s.sections.length < 512 : hasSec(c, a)), whyNot: (c, a) => a.add ? 'The song holds 512 parts at most' : 'A section and a scene',

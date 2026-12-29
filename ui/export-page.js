@@ -59,7 +59,8 @@ function plan(source, o, tools = root.S88Automation) {
   const wantWritten = opts.musicxml === 'written' || opts.musicxml === 'mxl' || !!opts.mxl;
   const scoreMeta = wantWritten && hosted.song.score ? JSON.parse(JSON.stringify(hosted.song.score)) : undefined;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', mxl: !!opts.mxl, split: !!opts.split, ...(scoreMeta ? { scoreMeta } : {}), meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto };
+    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', mxl: !!opts.mxl, split: !!opts.split, ...(scoreMeta ? { scoreMeta } : {}), meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? grown(song) : null,
+    heard: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? root.S88Heard.table(song) : null, auto: hosted.auto };
 }
 
 /** SMART MIX with ears: the song played through an engine of its own, off the page, and what to change

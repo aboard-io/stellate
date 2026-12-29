@@ -1,6 +1,6 @@
 {
   "ui/model.js": {
-    "writes": 3,
+    "writes": 2,
     "why": "It makes the song and loads it before there is a document or a command: S88Doc.load calls it"
   },
   "ui/bridge.js": {

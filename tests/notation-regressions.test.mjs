@@ -32,6 +32,36 @@ async function initBars(nBars, num = 4, den = 4) {
   Doc.load(s);
 }
 
+// 0. A track that follows the chords is written, and sent to a file, as it sounds
+{
+  await initBars(2);
+  const s = clone(M.song), t = s.tracks.findIndex(x => x.mode === 0), sc = s.scenes[0];
+  s.key = 2; s.scale = 'DORIAN';
+  const prog = s.progs.find(q => q.id === sc.prog) || s.progs[0];
+  sc.prog = prog.id;
+  prog.chords = [{ root: 'D', q: 'MIN7', beats: 4 }, { root: 'A#', q: 'MAJ7', beats: 4 }];
+  delete prog.home;
+  // D F A C over D minor 7; the keys that sound as B flat, D, F and A over the next chord
+  Object.assign(s.tracks[t], { follow: 'DEGREE', div: 1, patterns: [{ name: 'A', len: 32,
+    notes: [0, 16].flatMap(at => (at ? [62, 66, 69, 73] : [62, 65, 69, 72]).map(n => ({ s: at, n, l: 16, v: 90 }))) }] });
+  sc.pats[t] = 0;
+  Doc.load(s);
+  const real = M.song.tracks[t].patterns[0].notes.map(n => window.S88Lock.follow(M.song, M.song.tracks[t], n.s, n.n)).sort((a, b) => a - b);
+  assert.deepEqual(real, [58, 62, 62, 65, 65, 69, 69, 72], 'the song itself: ' + real);
+  const heard = window.S88Heard.table(M.song);
+  for (const o of [{}, { preserveRepeats: true }, { heard: JSON.parse(JSON.stringify(heard)) }]) {
+    const doc = S.fromSong(M.song, o), part = doc.parts.find(p => p.trackIdx === t);
+    assert.deepEqual(part.notes.map(n => n.n).sort((a, b) => a - b), real);
+    assert.deepEqual(part.notes.filter(n => n.key != null).map(n => n.key).sort((a, b) => a - b), [62, 66, 69, 73]);
+    const back = MX.read(MX.write(doc).text).parts.flatMap(p => p.notes.map(n => n.n));
+    for (const n of real) assert(back.includes(n), 'in the file: ' + back);
+    assert(!back.includes(66) && !back.includes(73));
+  }
+  const paper = S.fromSong(M.song, { preserveRepeats: true }).parts.find(p => p.trackIdx === t).notes.find(n => n.n === 58);
+  await C.exec('notation.note.edit', { t, p: paper.patternIdx, i: paper.noteIdx, bar: paper.barIndex, dn: 12 });
+  assert(S.fromSong(M.song).parts.find(p => p.trackIdx === t).notes.some(n => n.n === 70), 'an octave up');
+}
+
 // 1. Structured MusicXML round-trip must preserve <ending> elements
 {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -462,16 +492,17 @@ await check('Arrange moves sparse changes and later rests with the music', async
 await check('Notation opens the written parts and mounts only nearby systems', async () => {
   // Exercise the view's sizing, selection and scroll handlers without a browser.
   const noop = () => {};
-  const controls = new Map();
+  const controls = new Map(), events = {};
   function h(tag, attrs = {}, ...children) {
     const el = { ...attrs, children, style: attrs.style || {},
       clientWidth: 354, clientHeight: 560, offsetHeight: 34, scrollTop: 0,
-      addEventListener(k, fn) { this[k] = fn; },
+      addEventListener(k, fn) { const prev=this[k]; this[k]=e=>{prev?.(e); fn(e);}; },
       append(child) { this.children.push(child); child.remove = () => {
         this.children.splice(this.children.indexOf(child), 1);
       }; },
       replaceChildren(...items) { this.children = items; },
-      querySelector: () => null, querySelectorAll: () => [],
+      prepend: noop, focus: noop, getBoundingClientRect: () => ({top:0,left:0,right:354,bottom:200}),
+      querySelector: sel => sel === '.ink' ? el.children[0] : null, querySelectorAll: () => [],
       classList: { add: noop, toggle: noop },
     };
     controls.set(attrs['data-k'] || attrs.class, el);
@@ -481,13 +512,13 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   const host = Object.assign(Object.create(window), {
     S88Rooms: room, S88Plain: { h, choice: () => h('div'), closeMenu: noop },
     S88Pinch: { on: () => noop, keys: () => noop },
-    addEventListener: noop, removeEventListener: noop,
+    addEventListener(k,fn) { events[k]=fn; }, removeEventListener: noop,
   });
   vm.runInNewContext(readFileSync(new URL('../ui/room-score.js', import.meta.url), 'utf8'), {
-    window: host, document: {}, requestAnimationFrame: noop, cancelAnimationFrame: noop,
+    window: host, document: {}, performance, requestAnimationFrame: noop, cancelAnimationFrame: noop,
     ResizeObserver: class { observe() {} disconnect() {} },
   });
-  const g = { U: { t: 2, k: 0 }, nice: s => s, paint: noop, secBars: q => q.bars,
+  const g = { U: { t: 2, k: 0 }, nice: s => s, heard: noop, paint: noop, secBars: q => q.bars,
     patAt: (k, t) => window.S88Edits.sceneOf(M.song, k)?.pats[t] ?? -1 };
   const open = () => room.made.score(h('div'), g);
   const systems = () => controls.get('sc-roll').children.filter(e => e.class === 'sc-bars');
@@ -532,7 +563,40 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   assert.equal((ink.match(/class="score-note"/g) || []).length, 8);
   assert.equal(systems()[1]['data-bar'], 2);
   assert.ok(parseFloat(systems()[4].style.top) < 560);
+  const down = (note,shiftKey=false,bar=0) => {
+    controls.get('paper').pointerdown({button:0,clientX:96,clientY:45,shiftKey,
+      target:{closest:sel=>sel==='.score-note'?{dataset:{track:2,note,bar}}:null}});
+  };
+  const up = () => events.pointerup({type:'pointerup'});
+  const click = (...args) => { down(...args); up(); };
+  click(0);
+  click(1,true);
+  assert.equal(window.S88Notation.getSelection().notes.length,4);
+  click(2);
+  assert.deepEqual(Array.from(window.S88Notation.getSelection().notes,x=>x.i),[2]);
   single.close();
+
+  const duet=clone(plain);
+  delete duet.score; duet.tracks[2].cur=0;
+  duet.sections=[0,1].map(i=>({scene:duet.scenes[i].id,bars:1,repeat:1}));
+  duet.tracks[2].patterns=[0,1].map(i=>{
+    duet.scenes[i].pats[2]=i;
+    const p=window.S88Edits.newPattern('Duet',16);
+    p.notes=(i?[67]:[60,64,65]).map((n,j)=>M.note({s:j*4,n,l:1,v:90}));
+    return p;
+  });
+  Doc.load(duet);
+  const drag=await open();
+  click(0);
+  click(0,true,1);
+  down(0,false,1);
+  controls.get('paper').pointermove({clientX:121,clientY:45});
+  up();
+  const selected=window.S88Notation.getSelection().notes;
+  assert.deepEqual(Array.from(selected,x=>[x.bar,x.s]),[[0,1],[0,5],[0,9],[1,1]]);
+  Doc.undo();
+  assert.deepEqual(M.song,duet);
+  drag.close();
 
   plain.sections = [];
   Doc.load(plain);

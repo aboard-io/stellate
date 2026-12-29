@@ -421,15 +421,16 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 | `how` | slide, keys | `slide` | `slide` bends one note along a line, `keys` strikes a note for each line of the paper |
 | `hide` | 0 or 1 | 0 | 1 hides the sheet |
 | `strokes` | list, 0 to 1200 objects | empty | The marks: see below |
-| `put` | list, 0 to 512 of 0 to 65536 | empty | Where it was saved: a bar, how many bars, and so on in pairs |
-| `sum` | whole number, 0 to 2,147,483,647 | 0 | A number made from the notes that were saved, to know when the drawing has changed since |
+| `put` | list, 0 to 512 of 0 to 8,388,608 | empty | Where it was saved: a bar, how many bars, and so on in pairs |
 | `lines` | list, 0 to 256 objects | empty | Original lines saved when strokes are sliced |
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `id` | whole number, 1 to 1,000,000,000 | 1 | The number of the line. Each note it made carries the same number as `ink` |
 | `lock` | object, or `null` | none | Pitch and timing constraints for this stroke |
 | `k` | whole number, 0 to 3 | required | What drew it: 0 line, 1 dots, 2 shade, 3 scribble |
-| `m` | list, 3 to 1200 of 0 to 1,048,576 | required | Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127 |
+| `fragment` | 0 or 1 | 0 | 1 for the part of a longer line that falls in one turn of a repeated clip |
+| `m` | list, 3 to 1200 of 0 to 4,294,967,296 | required | Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127 |
 | `q` | number, 0 to 100 | 0 | How far it is straightened, 0 to 100 |
 | `sid` | whole number, 0 to 1,000,000,000 | 0 | Identifier that links slices to the original line |
 | `len` | number, 0 to 256 | 0 | Duration of a sliced note in sixteenths |
@@ -1016,7 +1017,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
 | `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
 | `fi` | whole number, 0 to 5 | 0 | The finger number printed in the score, from 1 to 5. 0 leaves it unspecified |
-| `ink` | 0 or 1 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
+| `ink` | whole number, 0 to 1,000,000,000 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.

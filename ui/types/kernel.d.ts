@@ -12,6 +12,7 @@ type MoveOp = { op: 'move'; path: Path; at: number; n: number; to: number };
 type Op = SetOp | SpliceOp | MoveOp;
 
 interface Note {
+  ink?: number;
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
   id?: number; lines?: SubLine[]; group?: number; place?: number;
   w?: string; ph?: string; cl?: number; rv?: number; f?: number; j?: number; x?: { b?: number[]; p?: number[]; y?: number[] };

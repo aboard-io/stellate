@@ -148,7 +148,7 @@ module.exports = (H, assert) => {
       assert(K.saved(M.song, t), 'drawn strokes sync immediately to the song grid');
       const w = written(t);
       assert.equal(w.length, l.length);
-      w.forEach((q, i) => { near(q.at, l[i].at, .02); near(q.l, l[i].len, .02); near(q.n * 100, l[i].c, 60); assert.equal(q.ink, 1); });
+      w.forEach((q, i) => { near(q.at, l[i].at, .02); near(q.l, l[i].len, .02); near(q.n * 100, l[i].c, 60); assert.equal(q.ink, K.of(M.song.tracks[t]).strokes[i].id); });
       assert.deepEqual(K.drawn(M.song).filter(k => !K.saved(M.song,k)), []); assert.equal(others(), rest); assert.equal(E.songBars(M.song), bars);
       assert.equal(K.of(M.song.tracks[t]).strokes.length, 2);
       // a note a person adds in the grid is theirs, and is there after the drawing is changed

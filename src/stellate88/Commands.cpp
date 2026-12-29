@@ -99,11 +99,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     auto B = [&](size_t k) { return a[k].isNumber() ? a[k].num() != 0 : false; };
     using C = Command;
     if (cmd == "scala") return scala(a[0]);
-    if (cmd == "setSong") return a[0].isString() ? setSong(a[0].str()) : setSong(Json(a[0]));
+    if (cmd == "setSong") return a[0].isString() ? setSong(a[0].str(), B(1)) : setSong(Json(a[0]), B(1));
     if (cmd == "replaceSong") { // (at the next bar while playing: docs/STELLATE88.md 34)
         bool ok = true;
         Json j = a[0].isString() ? Json::parse(a[0].str(), &ok) : Json(a[0]);
-        return ok && replaceSong(std::move(j));
+        return ok && replaceSong(std::move(j), B(1));
     }
     if (cmd == "getSong") return songJson(true);
     if (cmd == "ownSong") { // (the song without what is only heard, for the host to save; null: there is nothing in it that is)

@@ -143,7 +143,7 @@ and 25 more changes
 ## notation.erase
 
 ```text
-notation.erase [track=WHOLE] [pattern=WHOLE] [notes=LIST] [bar=WHOLE] [step=NUMBER] [vc=WHOLE] [fromBar=WHOLE] [toBar=WHOLE] [marks=TRUE] [rests=TRUE]
+notation.erase [track=WHOLE] [pattern=WHOLE] [notes=LIST] [bar=WHOLE] [step=NUMBER] [vc=WHOLE] [staff=WHOLE] [fromBar=WHOLE] [toBar=WHOLE] [marks=TRUE] [rests=TRUE]
 ```
 
 Erase selected notes, rests, or markings in the score.
@@ -158,6 +158,7 @@ Table: Arguments of notation.erase
 | `bar` | whole number | No |  |  | Written bar index. |
 | `step` | number | No |  |  | Start in sixteenths. |
 | `vc` | whole number | No |  |  | Staff voice from 1 to 4. |
+| `staff` | whole number | No |  |  | Staff of the part: 1 above, 2 below. |
 | `fromBar` | whole number | No |  |  | First written bar. |
 | `toBar` | whole number | No |  |  | End of the bar range. |
 | `marks` | true or false | No |  |  | Erase markings. |
@@ -204,7 +205,7 @@ song.score: added a map
 ## notation.note.edit
 
 ```text
-notation.note.edit [track=WHOLE] [pattern=WHOLE] [note=WHOLE] [notes=LIST] [bar=WHOLE] [pitch=WHOLE] [up=WHOLE] [step=NUMBER] [later=NUMBER] [o=NUMBER] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST|NULL] [fi=WHOLE] [tie=TEXT] [slur=TEXT] [art=TEXT] [orn=TEXT] [dy=TEXT] [wedge=TEXT] [width=TEXT] [rest=TRUE]
+notation.note.edit [track=WHOLE] [pattern=WHOLE] [note=WHOLE] [notes=LIST] [bar=WHOLE] [pitch=WHOLE] [up=WHOLE] [step=NUMBER] [later=NUMBER] [o=NUMBER] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST|NULL] [fi=WHOLE] [tie=TEXT] [slur=TEXT] [art=TEXT] [orn=TEXT] [dy=TEXT] [wedge=TEXT] [width=TEXT] [rest=TRUE] [staff=WHOLE]
 ```
 
 Edit pitch, rhythm, voice, spelling, tuplet, tie, slur, articulation, ornament, fingering, dynamic, lyric, or rest toggle.
@@ -237,6 +238,7 @@ Table: Arguments of notation.note.edit
 | `wedge` | string | No |  |  | Crescendo or diminuendo. |
 | `width` | string | No |  |  | Width of the marking. |
 | `rest` | true or false | No |  |  | Write a rest. |
+| `staff` | whole number | No |  |  | Staff of the part: 1 above, 2 below. |
 
 ```spl alone
 notation.note.put track=1 bar=0 step=0 pitch=60 length=4
@@ -252,7 +254,7 @@ See also: [`notation.note.put`](cmd-notation.md#notation-note-put).
 ## notation.note.put
 
 ```text
-notation.note.put [track=WHOLE] [bar=WHOLE] [step=NUMBER] [pitch=WHOLE] [notes=LIST] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST] [fi=WHOLE] [rest=TRUE]
+notation.note.put [track=WHOLE] [bar=WHOLE] [step=NUMBER] [pitch=WHOLE] [notes=LIST] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST] [fi=WHOLE] [rest=TRUE] [staff=WHOLE]
 ```
 
 Insert a note, chord, or rest at a bar and step in the score.
@@ -273,6 +275,7 @@ Table: Arguments of notation.note.put
 | `tup` | list | No |  |  | Tuplet ratio. |
 | `fi` | whole number | No |  |  | Finger from 1 to 5. |
 | `rest` | true or false | No |  |  | Write a rest. |
+| `staff` | whole number | No |  |  | Staff of the part: 1 above, 2 below. |
 
 ```spl alone
 notation.note.put track=1 bar=0 step=0 pitch=60 length=4
@@ -342,7 +345,7 @@ See also: [`notation.note.put`](cmd-notation.md#notation-note-put), [`notation.r
 ## notation.vary
 
 ```text
-notation.vary kind=TEXT [track=WHOLE] [tracks=LIST] [fromBar=WHOLE] [toBar=WHOLE] [fromStep=NUMBER] [toStep=NUMBER] [mode=TEXT] [semitones=WHOLE] [steps=WHOLE] [by=WHOLE] [tile=TRUE] [contour=TEXT] [articulation=TEXT] [subKind=TEXT] [bothHands=TRUE] [seed=WHOLE]
+notation.vary kind=TEXT [track=WHOLE] [tracks=LIST] [fromBar=WHOLE] [toBar=WHOLE] [fromStep=NUMBER] [toStep=NUMBER] [mode=TEXT] [invertMode=TEXT] [semitones=WHOLE] [steps=WHOLE] [by=WHOLE] [tile=TRUE] [contour=TEXT] [articulation=TEXT] [subKind=TEXT] [bothHands=TRUE] [seed=WHOLE]
 ```
 
 Repeat and vary the selected phrase into subsequent bars, in place, or as a 2nd ending.
@@ -359,6 +362,7 @@ Table: Arguments of notation.vary
 | `fromStep` | number | No |  |  | Start within the phrase. |
 | `toStep` | number | No |  |  | End within the phrase. |
 | `mode` | string | No |  |  | Placement of the variation. |
+| `invertMode` | string | No |  |  | diatonic stays in the scale, chromatic counts semitones. |
 | `semitones` | whole number | No |  |  | Pitch shift in semitones. |
 | `steps` | whole number | No |  |  | Scale steps. |
 | `by` | whole number | No |  |  | Amount of change. |

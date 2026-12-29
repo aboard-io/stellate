@@ -368,7 +368,6 @@ void Engine::runCommand(const Command& c) {
         case LA_STOP_LOSS:
             // Stop the routed slots together, even if the display is a block behind.
             for (int k = 0; k < numLoops; ++k) loopAct(k, LA_STOP_LOSS);
-            lossReturn.reset();
             break;
         case LOOP_BUFFERS: looper.setBuffers(c.a, c.pcm, long(c.cap), false); break;
         case LOOP_PAGES: looper.setPages(c.a, c.pcm, long(c.cap)); break;
@@ -399,32 +398,6 @@ void Engine::loopAct(int k, int a) {
     const double t = looper.takeTempo();
     if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); }
     if ((start || t > 0) && !playing && !hostLeads) play();
-}
-
-// the loops over this block: into their tracks' spans (before the inserts) or the master's share
-void Engine::runLooper(int n, double p0, double sps) {
-    lossStart = p0;
-    lossSps = sps;
-    loopMix = false;
-    if (!looper.active()) return;
-    const Song& S = cur->song;
-    std::fill(loopBuf.begin(), loopBuf.end(), 0.f);
-    float* oL[numLoops];
-    float* oR[numLoops];
-    for (int k = 0; k < numLoops; ++k) {
-        const int t = looper.track(k);
-        if (t >= 0 && t < S.nTracks) { oL[k] = &trackBuf[size_t(t * 2 * maxBlock)]; oR[k] = oL[k] + maxBlock; }
-        else { oL[k] = loopBuf.data(); oR[k] = loopBuf.data() + maxBlock; }
-    }
-    Looper::Ctx c;
-    c.playing = playing; c.p0 = p0; c.sps = sps; c.n = n; c.sr = sr;
-    c.late16 = double(pdcTotal.load(std::memory_order_relaxed) + loopLate()) / std::max(1e-9, sps); // (section 69; the round trip, 61.5)
-    for (int k = 0; k < numLoops; ++k) c.bus[k].active = S.loss[k].on;
-    c.sel = loopSel;
-    looper.process(c, inL, inR, oL, oR);
-    loopMix = true;
-    const double t = looper.takeTempo(); // (a free loop that filled its buffer)
-    if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); loopWantPlay = true; } // (the transport starts with the next block)
 }
 
 // THE TAPE TABLE: its heads into the sends and (after them) the mix; then what this block sounded like, onto the tape. The
@@ -1475,31 +1448,21 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int i = 0; i < n; ++i) reel.peak = std::max(reel.peak, std::max(std::fabs(reel.l[i]), std::fabs(reel.r[i])));
         songCtx.reel = &reel;
     }
-    bool deckUsed = false, delayReturn = false;
-    // Loss Studio can listen to the returns with the song turned down.
-    // Keep its separate monitor path when it would also turn down the Room.
+    // The Room and assigned strips offer controls only. Loop audio
+    // enters the mix once, downstream of every tap that can feed a loop.
+    const bool loops = looper.active() || S.lossActive;
+    ReturnGain faders[numTracks], buses[busPlaces], cabinet;
+    const auto fader = [](float level, float pan, bool open) {
+        const float g = open ? clampf(level, 0, 200) / 100 : 0;
+        const float p = clampf(pan / 100, -1, 1);
+        return ReturnGain{g * std::min(1.f, 1 - p), g * std::min(1.f, 1 + p)};
+    };
+    const auto times = [](ReturnGain a, ReturnGain b) { return ReturnGain{a.l * b.l, a.r * b.r}; };
+    int deck = -1;
+    bool multipleDecks = false;
     bool lossSolo = false;
     if (S.lossActive)
         for (const auto& r : S.loss) lossSolo |= r.on && r.solo && !r.bypass;
-    // Only the first Room that actually runs can take the loops.
-    const auto feedDeck = [&](FxCtx& ctx) {
-        ctx.loopsTaken = &deckUsed;
-        delayReturn = S.lossActive && !lossSolo && S.lossDry == 1;
-        if (!delayReturn) {
-            ctx.loopsL = loopMix ? loopBuf.data() : nullptr;
-            ctx.loopsR = loopMix ? loopBuf.data() + maxBlock : nullptr;
-            return;
-        }
-        // The send scratch is free until the strips run. Keep the master
-        // copy dry in case the Room is still catching up after a seek.
-        ctx.loopsL = lossBuf.data();
-        ctx.loopsR = ctx.loopsL + maxBlock;
-        for (int i = 0; i < n; ++i) {
-            const int j = (deckAt + i) % deckDelay;
-            lossBuf[i] = deckReturn[j] + (loopMix ? loopBuf[i] : 0.f);
-            lossBuf[i + maxBlock] = deckReturn[j + deckDelay] + (loopMix ? loopBuf[i + maxBlock] : 0.f);
-        }
-    };
     songCtx.tracks=strikes;
     songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
@@ -1702,11 +1665,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool hostKey = inputKey && !t && !k && isLab(slot.type);
                     const float* keyPtr = hostKey ? inputKey + outBase
                         : keyOf(slot, aL[t], aR[t], kl, kd);
-                    if (!deckUsed && (loopMix || S.lossActive) && slot.on && slot.mix > 0 &&
-                        slot.tabletop && slot.tabletop->deck >= 0 && ip->tabletopUnit()) feedDeck(tctx);
+                    float pair[2] = {-1, -1};
+                    if (loops && deck < 0 && slot.on && slot.mix > 0 &&
+                        slot.tabletop && slot.tabletop->deck >= 0 && ip->tabletopUnit())
+                        tctx.cabinet = pair;
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
-                    tctx.loopsL = tctx.loopsR = nullptr;
-                    tctx.loopsTaken = nullptr;
+                    tctx.cabinet = nullptr;
+                    if (pair[0] >= 0) {
+                        deck = t;
+                        multipleDecks = slot.tabletop->multipleDecks;
+                        cabinet = {pair[0] * slot.mix / 100, pair[1] * slot.mix / 100};
+                    }
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
                     if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
@@ -1955,19 +1924,34 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const Aim to = aim(pdc.trackFor[t], og, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!lets(trackThru[t], k + 1)) sends[k] = 0;
         const bool taped = S.table.set.on && S.table.from == t;
-        if (S.lossActive || taped) {
+        auto* line = lossTap[t].get();
+        if (S.lossActive || taped || line) {
             if (!oL) oL = tap;
             if (!oR) oR = tap + maxBlock;
         }
         strips[t].process(L, R, level, pan, muted, sends, to.l, to.r, to.sl, to.sr, oL, oR, n, sr, tr.sendPre, color, true, lets(trackThru[t], og));
+        if (loops) faders[t] = fader(level, pan, !muted && lets(trackThru[t], og));
         if (taped) { std::copy_n(oL, n, tableIn.data()); std::copy_n(oR, n, tableIn.data() + maxBlock); }
+        const float *sendL = oL, *sendR = oR;
+        // A latent output bus is still ahead of this strip. Delay only
+        // the private send copy, never a stem or the recorded track.
+        if (line) {
+            if (oL != tap) std::copy_n(oL, n, tap);
+            if (oR != tap + maxBlock) std::copy_n(oR, n, tap + maxBlock);
+            line->run(tap, tap + maxBlock, n, pdc.total - pdc.wants[pdc.trackFor[t]]);
+            sendL = tap; sendR = tap + maxBlock;
+        }
         if (S.lossActive) for (int k = 0; k < numLoops; ++k) {
             const float gain = tr.lossSends[k];
-            if (!S.loss[k].on || !(gain > 0)) continue;
+            float& now = sendGain[t][k];
+            if (now < 0) now = gain;
+            if (!S.loss[k].on || !(gain > 0 || now > 0)) continue;
+            const float step = float(200 / sr);
             float* bus = lossBuf.data() + 2 * k * maxBlock;
             for (int i = 0; i < n; ++i) {
-                bus[i] += oL[i] * gain;
-                bus[i + maxBlock] += oR[i] * gain;
+                now += std::clamp(gain - now, -step, step);
+                bus[i] += sendL[i] * now;
+                bus[i + maxBlock] += sendR[i] * now;
             }
         }
         peaks[t] = strips[t].peak;
@@ -1989,7 +1973,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const int g = S.busOrder[at];
         const MixBus& G = S.buses[size_t(g)];
         BusRun* const run = busRuns[g].get();
-        if (run == nullptr) { for (int ch = 0; ch < 2; ++ch) if (float* o = stem(numTracks + g, ch, n)) std::fill_n(o, n, 0.f); continue; } // (not made yet)
+        if (run == nullptr) { // (not made yet)
+            buses[g + 1] = {0, 0};
+            for (int ch = 0; ch < 2; ++ch) if (float* o = stem(numTracks + g, ch, n)) std::fill_n(o, n, 0.f);
+            continue;
+        }
         float *gL = run->in.data(), *gR = gL + maxBlock;
         {
             float *sentL = gR + maxBlock, *sentR = sentL + maxBlock;
@@ -2116,6 +2104,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (onStage) pan = 0;
         }
         run->strip.process(gL, gR, G.level, pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
+        if (loops) buses[g + 1] = fader(G.level, pan, !G.mute && lets(busThru[g], out));
         busPeaks[g] = std::max(busPeaks[g], run->strip.peak);
         stemInTime(numTracks + g, pdc.busFor[g], n);
         std::fill(run->in.begin(), run->in.end(), 0.f);
@@ -2143,56 +2132,96 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (at + 400 <= n) clickQ[q] = clickQ[--nClickQ];
         else ++q;
     }
+    // A standalone master tape can print the full return. Keep its own
+    // playback outside the print. A Room tape or a tape feeding buses can
+    // reach a track again, so keep those taps upstream of the looper.
+    bool printMaster = !tableOn && S.table.set.on && S.table.from == -1;
+    for (int g = 0; g < S.nBuses; ++g) if (S.table.sends[g] > 0) printMaster = false;
     if (!tableOn) for (int i = 0; i < n; ++i) { mainL[i] += tableOut[size_t(i)]; mainR[i] += tableOut[size_t(maxBlock + i)]; }
-    if (deckUsed) loopMix = false;
-    delayReturn &= deckUsed;
-    if (!delayReturn && deckAt) { deckReturn.fill(0.f); deckAt = 0; }
-    if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
-    if (loopMix) { const float* lL = loopBuf.data(); const float* lR = lL + maxBlock; for (int i = 0; i < n; ++i) { mainL[i] += lL[i]; mainR[i] += lR[i]; } } // (the loops through no track)
-    if (S.lossActive) {
-        Looper::Ctx c;
-        c.lossPass = true;
-        c.playing = playing; c.p0 = lossStart; c.sps = lossSps; c.n = n; c.sr = sr;
-        float* left[numLoops];
-        float* right[numLoops];
-        // Track taps are finished. Reuse their scratch space for the wet sum.
-        std::fill_n(tap, n, 0.f);
-        std::fill_n(tap + maxBlock, n, 0.f);
-        bool audible = false;
-        lossReturn.monitor(mainL, mainR, n, sr, lossSolo ? 0.f : S.lossDry);
-        for (int k = 0; k < numLoops; ++k) {
-            const auto& r = S.loss[k];
-            auto& bus = c.bus[k];
-            bus.active = r.on; bus.monitor = r.monitor;
-            bus.silent = r.bypass || (lossSolo && !r.solo);
-            bus.copy = { r.copyMode, r.hz, r.bits, r.linear, r.medium, r.tape, r.room, r.listen, r.motion, r.film, r.disc };
-            bus.grid = r.grid; bus.length = r.length;
-            bus.left = lossBuf.data() + 2 * k * maxBlock;
-            bus.right = bus.left + maxBlock;
-            left[k] = tap; right[k] = tap + maxBlock;
-            audible |= bus.active && !bus.silent && (bus.monitor || playing);
+    if (!printMaster) recordTable(n, mainL, mainR);
+    const float dry = !S.lossActive ? 1.f : lossSolo ? 0.f : S.lossDry;
+    if (printMaster) {
+        // recordTable subtracts the direct tape. Give that copy exactly
+        // the same dry ramp as the mix, even on entry to Loss solo.
+        auto tapeGain = lossReturn;
+        tapeGain.monitor(tableOut.data(), tableOut.data() + maxBlock, n, sr, dry);
+    }
+    lossReturn.monitor(mainL, mainR, n, sr, dry);
+    // Fold main outputs backwards in bus order. Bus inserts also feed
+    // instruments via subTapBuf, so only their strip controls are safe.
+    if (loops) {
+        for (int at = S.nBuses - 1; at >= 0; --at) {
+            const int g = S.busOrder[at];
+            buses[g + 1] = times(buses[g + 1], buses[S.outOfBus(g)]);
         }
-        // A scheduled start or stop can fall anywhere in the block. Let the
-        // filter decay through normal stops, independent of the block size.
-        if (!audible) lossReturn.resetDC();
-        for (int k = 0; k < numLoops; ++k) lossChain[k].attach(looper.memory(k), S.loss[k].on && S.loss[k].inserts.size() > 0);
-        looper.process(c, nullptr, nullptr, left, right);
-        for (int k = 0; k < numLoops; ++k) // (the generation copied in this block, through the loop's inserts)
-            if (S.loss[k].on && S.loss[k].inserts.size() > 0)
-                lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts, S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
-        if (delayReturn) {
-            const int at = deckAt % deckDelay, first = std::min(n, deckDelay - at);
-            float* l = deckReturn.data();
-            for (int i = 0; i < n; ++i) {
-                const int j = (at + i) % deckDelay;
-                l[j] = l[j + deckDelay] = 0;
+        for (int t = 0; t < S.nTracks; ++t)
+            faders[t] = times(faders[t], buses[S.outOf(S.tracks[size_t(t)])]);
+        if (deck >= 0) {
+            cabinet = times(cabinet, faders[deck]);
+            if (multipleDecks) faders[deck] = {0, 0};
+        }
+    }
+    // Render each head once, crossfading between two returns in the
+    // same sample time. Track inputs have already reached master time.
+    // Keep clocking both lines with silence until their tails leave.
+    auto* wet = lossPlayback.get();
+    if (loops || pdc.on || (wet && wet->gliding())) {
+        float *l = loopBuf.data(), *r = l + maxBlock;
+        float *monitorL = r + maxBlock, *monitorR = monitorL + maxBlock;
+        for (float* buf : {l, r, tap, tap + maxBlock, monitorL, monitorR}) std::fill_n(buf, n, 0.f);
+        if (loops) {
+            Looper::Ctx c;
+            c.playing = playing; c.p0 = lossStart; c.sps = lossSps; c.n = n; c.sr = sr;
+            c.sel = loopSel;
+            c.late16 = double(pdcTotal.load(std::memory_order_relaxed) + loopLate()) / std::max(1e-9, lossSps);
+            c.busLate16 = pdc.total / std::max(1e-9, lossSps);
+            c.wetL = tap; c.wetR = tap + maxBlock;
+            c.monitorL = monitorL; c.monitorR = monitorR;
+            float *left[numLoops], *right[numLoops];
+            for (int k = 0; k < numLoops; ++k) {
+                left[k] = l; right[k] = r;
+                const auto& route = S.loss[k];
+                auto& bus = c.bus[k];
+                bus.active = route.on;
+                const int t = looper.track(k);
+                const ReturnGain through = t >= 0 && t < S.nTracks ? faders[t] : cabinet;
+                const ReturnGain gain = route.on ? (dry == 1 ? cabinet : ReturnGain{}) : times(through, {dry, dry});
+                bus.gainL = gain.l; bus.gainR = gain.r;
+                if (!route.on) continue;
+                bus.monitor = route.monitor;
+                bus.silent = route.bypass || (lossSolo && !route.solo);
+                bus.copy = { route.copyMode, route.hz, route.bits, route.linear, route.medium, route.tape, route.room, route.listen, route.motion, route.film, route.disc };
+                bus.grid = route.grid; bus.length = route.length;
+                bus.left = lossBuf.data() + 2 * k * maxBlock;
+                bus.right = bus.left + maxBlock;
             }
-            lossReturn.mix(tap, tap + maxBlock, l + at, l + deckDelay + at, first, sr);
-            if (first < n) lossReturn.mix(tap + first, tap + maxBlock + first, l, l + deckDelay, n - first, sr);
-            deckAt = at + n;
-        } else lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
-    } else lossReturn.reset();
-    recordTable(n, mainL, mainR);
+            for (int k = 0; k < numLoops; ++k)
+                lossChain[k].attach(looper.memory(k), S.loss[k].on && S.loss[k].inserts.size() > 0);
+            looper.process(c, inL, inR, left, right);
+            for (int k = 0; k < numLoops; ++k)
+                if (S.loss[k].on && S.loss[k].inserts.size() > 0)
+                    lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts, S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
+            const double tempo = looper.takeTempo();
+            if (tempo > 0) {
+                bpmHold = bpm = bpmGoal = tempo;
+                bpmRate = 0;
+                loopTempoOut.store(tempo);
+                loopWantPlay = true;
+            }
+        }
+        if (pdc.on) pdcLoop.get()->run(l, r, n, pdc.total);
+        if (wet) wet->run(tap, tap + maxBlock, n, pdc.total);
+        for (int i = 0; i < n; ++i) {
+            mainL[i] += l[i];
+            mainR[i] += r[i];
+            tap[i] += monitorL[i];
+            tap[i + maxBlock] += monitorR[i];
+        }
+        lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
+    } else if (lossReturn.ringing()) {
+        lossReturn.mix(silence.data(), silence.data(), mainL, mainR, n, sr);
+    }
+    if (printMaster) recordTable(n, mainL, mainR);
     if (float* o = stem(stemCount - 1, 0, n)) { std::copy_n(mainL, n, o); std::copy_n(mainR, n, stem(stemCount - 1, 1, n)); } // (STEMS: the mix, before the master)
     if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     // ---- the master's own inserts: the whole mix through each, before its level and the master's section
@@ -2363,15 +2392,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     int most = lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock;
     if (movingLab) most = std::min(maxBlock, 16);
-    // Read each return before overwriting it, including on a song change.
-    const auto hasReturn = [](const Snapshot* snap) {
-        if (snap && snap->song.lossActive)
-            for (const auto& tr : snap->song.tracks)
-                for (const auto& slot : tr.inserts)
-                    if (slot.tabletop && slot.tabletop->deck >= 0) return true;
-        return false;
-    };
-    if (most > deckDelay && n > deckDelay && (hasReturn(cur) || hasReturn(waiting))) most = deckDelay;
     // Keep Room sends and their control changes inside one control interval.
     if (cur && n > eng::CTL && most > eng::CTL) {
         for (int t = 0; t < cur->song.nTracks; ++t) {
@@ -2456,7 +2476,22 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
-    while (commands.pop(c)) runCommand(c);
+    for (;;) {
+        const bool ordinary = commands.front() != nullptr;
+        const auto* next = deckCommands.front();
+        if (next && int(next->song - st.loopSong) <= 0 && int(next->before - readCommands) <= 0) {
+            DeckCommand d;
+            deckCommands.pop(d);
+            // Buffer ownership outlives a document. Retire superseded loads
+            // in order without writing them into the new deck.
+            if (d.song == st.loopSong || d.cmd.b == LOOP_BUFFERS || d.cmd.b == LOOP_PAGES || d.cmd.b == LOOP_CC)
+                runCommand(d.cmd);
+            else if (d.cmd.b == LOOP_LOAD) loopLoads.fetch_add(1, std::memory_order_release);
+        } else if (ordinary && commands.pop(c)) {
+            ++readCommands;
+            runCommand(c);
+        } else break;
+    }
     const bool turned = turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
     if (loopWantPlay) { loopWantPlay = false; if (!playing && !(host.valid && syncToHost.load(std::memory_order_relaxed))) play(); }
 
@@ -2718,7 +2753,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     renderSpan(pos, n);
     blockPos = n;
-    if (!notesOnly) runLooper(n, p0, sps); // ---- THE LOOPER (section 60): after the voices, before the inserts
+    lossStart = p0;
+    lossSps = sps;
     if (playing) {
         pos16 = p1;
         freeForm.advance(ffSec1, ffBeat1);

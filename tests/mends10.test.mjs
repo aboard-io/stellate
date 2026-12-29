@@ -251,27 +251,33 @@ test('a grid cut uses the lock that wrote the surviving note',async()=>{
   await switchTo(1);
   await go('track.lock',{t:1,grid:4,time:100});
   set(['tracks',1,'patterns',1,'notes'],tr().patterns[1].notes.slice(1));
-  assert.equal(tr().patterns[1].notes[0].ink,1);
+  const kept=tr().patterns[1].notes[0];
+  assert.equal(kept.ink,ink().strokes[0].id);
   await go('chalk.draw',{t:1,strokes:[K.stroke(0,[[12,6400,90]])]});
-  assert.deepEqual(tr().patterns[1].notes.map(n=>[n.s,n.n]),[[8,62],[12,63]]);
+  const [first,last]=tr().patterns[1].notes;
+  assert.equal(tr().patterns[1].notes.length,2);
+  assert.deepEqual(first,kept);
+  assert.deepEqual([last.s,last.n],[12,63]);
 });
 
 // Compare every sounding attack, including any orphan no longer marked as ink.
-// The current lock is a preview until the next pen edit.
+// Copies are plain notes. Check all attacks for doubles, and each owner separately.
 function agree(where) {
   const s=M.song;
   const key=n=>[n.s,n.o,n.n,n.v,n.l].join('/');
   const written=K.written(s,1).flatMap(r=>r.notes).map(z=>key(K.kept(s,tr(),z,0))).sort();
-  const heard=Cells.clips(s,1).flatMap(c=>Cells.notes(s,1,c)).map(h=>key({...h.note,s:h.at})).sort();
-  assert.deepEqual(heard,written,where);
+  const grid=Cells.clips(s,1).flatMap(c=>Cells.notes(s,1,c));
+  const at=h=>key({...h.note,s:h.at});
+  const heard=grid.map(at).sort();
+  assert.deepEqual(grid.filter(h=>h.note.ink).map(at).sort(),written,where);
   assert.equal(new Set(heard).size,heard.length,where);
   const playing=new Set(s.sections.map((_,k)=>E.sceneOf(s,k).pats[1]));
   for (const [p,pat] of tr().patterns.entries()) {
-    if(!playing.has(p) && pat.notes.length) assert(pat.chalk,where+' missing parked drawing '+p);
+    if(!playing.has(p) && pat.notes.some(n=>n.ink)) assert(pat.chalk,where+' missing parked drawing '+p);
     if(!pat.chalk) continue;
     const local=O.apply(s,O.set(['tracks',1,'chalk'],pat.chalk));
     const marks=K.written(local,1).flatMap(r=>r.notes).map(z=>key(K.kept(local,tr(),z,0)));
-    assert.deepEqual(pat.notes.map(key).sort(),marks.sort(),where+' parked');
+    assert.deepEqual(pat.notes.filter(n=>n.ink).map(key).sort(),marks.sort(),where+' parked');
   }
   assert.equal(new Set(ink().lines.map(l=>l.id)).size,ink().lines.length,where);
   for (const q of ink().strokes) if(q.sid) assert(ink().lines.some(l=>l.id===q.sid),where);
@@ -303,6 +309,11 @@ test('300 repeatable walks between grid, sheet and sections',()=>{
       Doc.seal();
       const count=Doc.history.length;
       assert.notEqual(w.S88C.exec(id,args),false,where);
+      if (id==='cell.copyNotes') {
+        const source=s.tracks[1].patterns[E.sceneOf(s,k).pats[1]];
+        const dest=tr().patterns[E.sceneOf(M.song,k).pats[1]];
+        assert.deepEqual(dest.notes,source.notes.map(({ink,...n})=>n),where);
+      }
       agree(where);
       if(Doc.history.length===count){assert.deepEqual(M.song,s,where);continue;}
       const after=M.song;
@@ -514,13 +525,16 @@ test('restarting a flat lane refreshes its slider during playback',()=>{
   state.lanesPlayed=[['hardness',40]]; frame(); assert.equal(slider.value,40);
 });
 
-test('a variation and the original own independent sliced lines',async()=>{
+test('a variation copies the music and leaves the sliced line on the original',async()=>{
   fresh(); await draw(); await slice(4);
   await go('section.copy',{k:0,vary:1});
-  assert.equal(ink().lines.length,2);
-  assert.deepEqual(ink().lines.map(l=>l.orig.m[0]),[0,4096]);
+  const copy=()=>tr().patterns[E.sceneOf(M.song,1).pats[1]];
+  const notes=copy().notes;
+  assert.equal(ink().lines.length,1);
+  assert.deepEqual(notes,tr().patterns[1].notes.map(({ink,...n})=>n));
   agree('variation');
-  await go('chalk.unslice',{t:1,id:ink().lines[1].id});
-  assert.deepEqual(K.notes(M.song,1).map(z=>z.at),[0,4,128]);
+  await go('chalk.unslice',{t:1,id:ink().lines[0].id});
+  assert.deepEqual(K.notes(M.song,1).map(z=>z.at),[0]);
+  assert.deepEqual(copy().notes,notes);
   agree('one line restored');
 });

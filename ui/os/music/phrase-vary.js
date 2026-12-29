@@ -31,6 +31,8 @@ function cleanNote(/** @type {any} */ x, /** @type {number} */ t, /** @type {num
   return out;
 }
 
+function extra({w,ph,cl,...x}) { return x; }
+
 /** Enforce collision safety per (vc, n): deduplicate simultaneous hits (< 0.125 step) and trim overlaps. */
 function collisionSafe(/** @type {any[]} */ notes) {
   const groups = new Map();
@@ -189,13 +191,13 @@ function apply(notes, opts = {}) {
           if (p2 != null && p2 !== next.n && p1 !== next.n) {
             const sub = r2(l0 / 3), lMain = r2(l0 - sub * 2);
             out.push(cleanNote(x, from + t0, x.n, lMain, x.v));
-            out.push(cleanNote(x, from + t0 + lMain, p1, sub, Math.max(40, (x.v ?? 100) - 8)));
-            out.push(cleanNote(x, from + t0 + lMain + sub, p2, r2(l0 - lMain - sub), Math.max(40, (x.v ?? 100) - 6)));
+            out.push(cleanNote(extra(x), from + t0 + lMain, p1, sub, Math.max(40, (x.v ?? 100) - 8)));
+            out.push(cleanNote(extra(x), from + t0 + lMain + sub, p2, r2(l0 - lMain - sub), Math.max(40, (x.v ?? 100) - 6)));
           } else if (p1 !== x.n && p1 !== next.n) {
             const sub = r2(Math.min(l0 * 0.5, Math.max(0.5, Math.floor(l0 * 0.5))));
             const lMain = r2(l0 - sub);
             out.push(cleanNote(x, from + t0, x.n, lMain, x.v));
-            out.push(cleanNote(x, from + t0 + lMain, p1, sub, Math.max(40, (x.v ?? 100) - 8)));
+            out.push(cleanNote(extra(x), from + t0 + lMain, p1, sub, Math.max(40, (x.v ?? 100) - 8)));
           } else {
             out.push(cleanNote(x, from + t0, x.n, l0, x.v));
           }
@@ -205,13 +207,13 @@ function apply(notes, opts = {}) {
           const lHead = r2(l0 - sub * 2);
           const nb = diaStep(x.n, 1, key, scale);
           out.push(cleanNote(x, from + t0, x.n, Math.max(0.5, lHead), x.v));
-          out.push(cleanNote(x, from + t0 + Math.max(0.5, lHead), nb, sub, Math.max(40, (x.v ?? 100) - 10)));
-          out.push(cleanNote(x, from + t0 + Math.max(0.5, lHead) + sub, x.n, Math.max(0.5, r2(l0 - Math.max(0.5, lHead) - sub)), Math.max(40, (x.v ?? 100) - 5)));
+          out.push(cleanNote(extra(x), from + t0 + Math.max(0.5, lHead), nb, sub, Math.max(40, (x.v ?? 100) - 10)));
+          out.push(cleanNote(extra(x), from + t0 + Math.max(0.5, lHead) + sub, x.n, Math.max(0.5, r2(l0 - Math.max(0.5, lHead) - sub)), Math.max(40, (x.v ?? 100) - 5)));
         } else {
           // Short neighbor subdivision: main -> upper neighbor
           const sub = r2(l0 * 0.5);
           out.push(cleanNote(x, from + t0, x.n, sub, x.v));
-          out.push(cleanNote(x, from + t0 + sub, diaStep(x.n, 1, key, scale), r2(l0 - sub), Math.max(40, (x.v ?? 100) - 10)));
+          out.push(cleanNote(extra(x), from + t0 + sub, diaStep(x.n, 1, key, scale), r2(l0 - sub), Math.max(40, (x.v ?? 100) - 10)));
         }
       }
     }
@@ -227,7 +229,7 @@ function apply(notes, opts = {}) {
         const kh = x._t + ':' + vc + ':' + hn;
         if (!seen.has(kh)) {
           seen.add(kh);
-          out.push(cleanNote(x, from + x._t, hn, x._l, Math.max(30, (x.v ?? 100) - 10)));
+          out.push(cleanNote(extra(x), from + x._t, hn, x._l, Math.max(30, (x.v ?? 100) - 10)));
         }
       }
     }
@@ -264,7 +266,7 @@ function apply(notes, opts = {}) {
         if (pt >= span - 0.05) break;
         const pn = pattern[k % pattern.length];
         const vel = clamp(Math.round((ref.v ?? 100) + (k % 4 === 0 ? 4 : -6)), 20, 127);
-        out.push(cleanNote(ref, from + pt, pn, Math.min(stepDur, span - pt), vel));
+        out.push(cleanNote(k ? extra(ref) : ref, from + pt, pn, Math.min(stepDur, span - pt), vel));
       }
     }
   } else if (kind === 'simplify') {

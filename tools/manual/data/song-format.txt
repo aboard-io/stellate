@@ -426,10 +426,11 @@ how = `slide` bends one note along a line, `keys` strikes a note for each line o
 hide = 1 hides the sheet
 strokes = The marks: see below
 put = Where it was saved: a bar, how many bars, and so on in pairs
-sum = A number made from the notes that were saved, to know when the drawing has changed since
 @@end
 
 @@ tracks.[].chalk.strokes.[]
+id = The number of the line. Each note it made carries the same number as `ink`
+fragment = 1 for the part of a longer line that falls in one turn of a repeated clip
 fine = Fractional timing adjustment
 len = Duration of a sliced note in sixteenths
 sid = Identifier that links slices to the original line

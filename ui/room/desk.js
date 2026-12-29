@@ -339,12 +339,15 @@ function under(t,line,touch,unit,aim = false,room = null) {
     return [f[0]+u*d[0],(f[2]+u*d[2]-l.z)*c-(f[1]+u*d[1]-l.y)*s,u*Math.hypot(...d)];
   };
   const [x,z,far] = meet(.5), px = unit/far;
+  // Use the same fitted scale for the panel and its floor pedal.
+  const height = room?.state.h || Infinity;
+  const deckMinimum = touch ? Math.min(9,Math.max(3,(height-72)/65)) : 4;
   if (t.kind==='looper' && d[1]<0 && (z>29 || far<0 || Math.abs(x)>l.wide/2)) {
     const u = (3.3-f[1])/d[1], distance = u*Math.hypot(...d);
     const pad = touch ? 22*distance/unit : 0;
     if (u>0 && Math.abs(f[0]+u*d[0])<=Math.max(7.5,pad) &&
         Math.abs(f[2]+u*d[2]-42)<=Math.max(11,pad)) {
-      if (unit/distance + 1e-6 < (touch ? 9 : 4)) return {far:distance,px:unit/distance,zoom:true};
+      if (unit/distance + 1e-6 < deckMinimum) return {far:distance,px:unit/distance,zoom:true};
       const q = l.controls.find(q=>q.pedal);
       return {part:q,p:q,far:distance,px:unit/distance};
     }
@@ -352,17 +355,13 @@ function under(t,line,touch,unit,aim = false,room = null) {
   if (far < 0 || Math.abs(x) > l.wide/2) return null;
   if (t.kind === 'looper') {
     if (z < -25 || z > 29) return null;
-    // The near view fits a 55 cm plate between the HUD and the bottom
-    // margin. Allow for perspective at its far corners on a short screen.
-    const height = room?.state.h || Infinity;
-    const minimum = touch ? Math.min(9,Math.max(3,(height-72)/65)) : 4;
-    const pad = touch ? (22+1e-6)/Math.max(minimum,px) : 0;
+    const pad = touch ? (22+1e-6)/Math.max(deckMinimum,px) : 0;
     let best = null, least = Infinity;
     for (const q of l.controls) {
       const w = q.width/2 || q.r, h = q.r+(q.travel || 0)/2;
       const dx = x-q.x, dz = z-q.z;
       if (Math.abs(dx)>Math.max(pad,w) || Math.abs(dz)>Math.max(pad,h)) continue;
-      if (px + 1e-6 < minimum) return {far,px,zoom:true};
+      if (px + 1e-6 < deckMinimum) return {far,px,zoom:true};
       const dist = W.S88RoomHand.score(dx,dz,w,h,px,touch);
       if (dist < least) { least = dist; best = {part:q,p:q,far,px}; }
     }

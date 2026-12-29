@@ -660,6 +660,9 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
   // Index once. Both column spacing and drawing use the same segments.
   const byBar = bars.map(() => voicesData.map(() => /** @type {any[]} */ ([])));
   for (const voice of voicesData) for (const seg of voice) byBar[seg.bi][seg.vi].push(seg);
+  // An empty first voice says nothing in a bar where another one plays: its rest would stand on their notes.
+  for (const bar of byBar)
+    if (bar.slice(1).some(l => l.length)) bar[0] = bar[0].filter((/** @type {any} */ q) => !q.measureRest || q.explicit);
   const tr = staff.transpose;
   const shift = staff.drums ? 0 : (tr?.chromatic || 0) + 12 * (tr?.octaveChange || 0);
   let clef = staff.clef;
@@ -844,7 +847,7 @@ function layout(input, opts) {
     }
     cols.push({ tick: s1, x: lx + rightPad });
     const w = lx + rightPad;
-    barLayouts.push({ bi, B, s0, s1, w, x0: curX, x1: curX + w, headerW, leftPad, rightPad, cols, names });
+    barLayouts.push({ bi, B, s0, s1, w, x0: curX, x1: curX + w, headerW, leftPad, rightPad, cols, names, empty: onlyWholeRest });
     curX += w;
   }
 
@@ -1106,7 +1109,9 @@ function engrave(input, opts = {}) {
     let left = sys.xOffset + sys.headerW;
     names.forEach(([tick, text], i) => {
       const limit = sys.xOffset + sys.totalW - remaining * size;
-      const x = clamp(tickToX(tick) - .45 * sp, left, limit);
+      // An empty bar's rest stands in its middle; the chord still belongs at the first beat.
+      const bar = sys.bars.find(b => Math.abs(b.s0 - tick) < 1e-6);
+      const x = clamp((bar?.empty ? bar.x0 + bar.leftPad : tickToX(tick)) - .45 * sp, left, limit);
       bodySvg.push(`<text class="chord" x="${f1(x)}" y="${f1(sysTopStaffY + chordY)}" ` +
         `fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(size)}" ` +
         `font-weight="700">${esc(text)}</text>`);
