@@ -548,13 +548,22 @@ function fits(s, t, where, toT = t) {
   const a = s.tracks[t], b = s.tracks[toT];
   return !b || !at(s, t, where) ? PICK.why : toT === t ? '' : wrong(b, a.mode === 3, steps(a));
 }
+// A grid copy has no pen owners and cannot reuse the source slot.
+/** @param {Clip} c */
+function detached(c) {
+  if (!c.src.notes.some(n=>n.ink)) return c;
+  const {home,of,...q}=c;
+  const notes=c.src.notes.map(({ink,...n})=>n);
+  return {...q,src:{...q.src,notes}};
+}
 /** a clip put at a bar, on its own track or another; copy leaves the one there was */
 function move(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ toT = t, /** @type {boolean} */ copy = false) {
   const why = fits(s, t, from, toT);
   if (why) return { why };
   const { all, c } = /** @type {{ all: Seen[], c: Seen }} */ (pick(s, t, from)), go = Math.max(0, step(to * steps(s.tracks[t])));
   if (toT === t && go === c.from) return { ops: [] };
-  const there = put(s, known(s, t, c), go), left = copy ? all : all.filter(q => q !== c);
+  const orig=known(s,t,c), there=put(s,copy?detached(orig):orig,go);
+  const left=copy?all:all.filter(q=>q!==c);
   if (toT === t) return write(s, [{ t, was: all, next: [...cleared(s, t, left, there.from, there.to), there] }]);
   const theirs = clips(s, toT);
   return write(s, [...copy ? [] : [{ t, was: all, next: left }], { t: toT, was: theirs, next: [...cleared(s, toT, theirs, there.from, there.to), there] }]);
@@ -606,7 +615,7 @@ const takes = (s, t, q) => !q || !s.tracks[t] ? 'Copy a clip first' : wrong(s.tr
 function paste(s, t, where, q, other) {
   const why = takes(s, t, q);
   if (why) return { why };
-  const from = Math.max(0, step(where * steps(s.tracks[t]))), was = clips(s, t), { home, of, ...c } = q.notes, pat = home && s.tracks[home[0]]?.patterns[home[1]];
+  const from = Math.max(0, step(where * steps(s.tracks[t]))), was = clips(s, t), { home, of, ...c } = detached(q.notes), pat = home && s.tracks[home[0]]?.patterns[home[1]];
   return write(s, [{ t, was, next: [...cleared(s, t, was, from, from + q.long), put(s, { ...c, ...!other && of ? { of } : {}, ...!other && pat && sameMusic(pat, c.src) ? { home } : {} }, from)] }]);
 }
 // Give one pass of a repeating clip its own notes. As with Split,

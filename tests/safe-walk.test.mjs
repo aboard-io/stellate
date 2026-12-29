@@ -1,0 +1,330 @@
+// Replay one walk with SEED=37 node tests/safe-walk.test.mjs
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { dice } from './room/machine.mjs';
+const H=createRequire(import.meta.url)('./headless').boot();
+await H.ready;
+const {S88:M,S88App:A,S88C:C,S88Doc:D,S88Ops:O,S88Schema:S,
+  S88Edits:E,S88Chalk:K,S88Notation:N,S88State:{U}}=window;
+await A.chalk.ready();
+await A.worldReady();
+const exec=(id,a)=>C.exec(id,a);
+const run=(id,a)=>assert.notEqual(exec(id,a),false,id);
+const clone=O.clone, json=JSON.stringify;
+const section=(s,k,t)=>s.tracks[t].patterns[E.sceneOf(s,k)?.pats[t]];
+const div=tr=>M._internal.DIV_STEPS[tr.div??1];
+const clean=({ink,...n})=>n;
+const chosen=()=>json([N.getSelection(),U.roll.sel,U.roll.selKey,U.track,U.arrange.at,U.roll.editCell]);
+const stroke=x=>K.stroke(0,[[x,6900,90],[x+2,6900,90]]);
+const fixtures=[];
+for (const [num,den] of [[3,4],[6,8],[4,4]]) {
+  await C.exec('song.init',{},{confirmed:true});
+  run('song.meter',{num,den});
+  run('auto.add',{track:1,param:'level',lo:0,hi:100,
+    points:[{bar:0,val:.2},{bar:2,val:.6},{bar:7,val:.8}]});
+  run('sticky.put',{t:1,id:'pump',bar:1,beats:4,amount:80});
+  const s=clone(M.song);
+  s.tracks.length=4;
+  s.tracks[2].playsInto=1;
+  s.tracks[3].clock='FREE';
+  s.tempo=[{bar:0,bpm:120,to:'HOLD'},{bar:2,bpm:98,to:'HOLD'}];
+  s.play={amount:50,phrases:[0,20,48,72,144,144],tune:[[0,1]]};
+  s.sections=[0,1,0].map(i=>({scene:'s'+i,bars:3,repeat:1}));
+  s.scenes=[0,1,2].map(i=>({...s.scenes[0],id:'s'+i,pats:[i,i,i,i]}));
+  for (const [t,tr] of s.tracks.entries()) {
+    tr.patterns=[0,1,2].map(i=>{
+      const len=t===3?32:48;
+      const pat=E.newPattern('P'+i,len);
+      const n=t?48+t*5+i:i;
+      pat.notes=[M.note({s:0,n,l:1,v:95,o:-30}),
+        M.note({s:3,n:n+1,l:.66,v:88,o:33,tup:[3,2],
+          ...(t===1?{w:'sun',ph:'sun',rv:60,x:{b:[0,.2]}}:{})}),
+        M.note({s:18,n:n+2,l:2,v:80})];
+      if (t) pat.lanes=[{dst:'CUTOFF',on:1,play:'LOOP',
+        vals:Array.from({length:len},(_,i)=>i+10)}];
+      if (t===2) pat.lanes.push({dst:'PAN',steps:3,vals:[30,40,50],play:'LOOP',on:1});
+      return pat;
+    });
+  }
+  D.load(s);
+  run('chalk.draw',{t:1,strokes:[stroke(7),stroke(25)]});
+  const last=num===4?2:3;
+  run('notation.repeat.set',{fromBar:0,toBar:last,times:2});
+  run('notation.ending.set',{fromBar:last,toBar:last,passes:[1,2]});
+  run('notation.jump.set',{kind:'segno',bar:0});
+  assert.deepEqual(S.validate(M.song),[]);
+  assert(M.song.score.repeats[0].endings.length);
+  fixtures.push(M.song);
+}
+
+// Independent of the score reader. Expand pattern clocks, then compare
+// the attacks and lane values of every unaffected written measure.
+function bars(s,t,linear=false) {
+  const tr=s.tracks[t], d=div(tr), len=s.meter.num*16/s.meter.den;
+  let start=0;
+  const grid=[];
+  for (const [k,sec] of s.sections.entries()) {
+    const pat=section(s,k,t), steps=sec.bars*(sec.repeat||1)*16/d;
+    for (let j=0;j<steps;++j) {
+      const x=(tr.clock==='FREE'?start+j:j)%pat?.len;
+      const notes=pat?.notes.filter(n=>n.s===x).map(n=>json({...clean(n),s:0})).sort()||[];
+      const vals=pat?.lanes?.map(l=>[l.dst,l.vals[(tr.clock==='FREE'?start+j:j)%l.vals.length]])
+        .filter(([,v])=>v!==-1)||[];
+      grid.push([notes,vals]);
+    }
+    start+=steps;
+  }
+  if (linear) return grid;
+  const pm=s.score?.playMap;
+  const count=pm?.writtenBars??Math.ceil(start*d/len);
+  return Array.from({length:count},(_,w)=>{
+    const a=(pm?.barToPlayed[w]?.[0]??w)*len/d;
+    // A partial final measure ends in silence, even if the next
+    // splice has to allocate the remaining steps explicitly.
+    return json(Array.from({length:len/d},(_,i)=>grid[a+i]||[[],[]]));
+  });
+}
+function unique(s) {
+  for (const tr of s.tracks) for (const p of tr.patterns) {
+    const keys=p.notes.map(n=>[n.s,n.o||0,n.n,n.vc||1].join('/'));
+    assert.equal(new Set(keys).size,keys.length,'doubled attack');
+    const ids=p.chalk?.strokes.map(q=>q.id)||[];
+    assert.equal(ids.length,new Set(ids).size);
+    assert.deepEqual(new Set(ids),new Set(p.notes.map(n=>n.ink).filter(Boolean)));
+  }
+}
+// Named boundary cases that a short random walk need not visit.
+function boundaries() {
+  H.reset();
+  const s=clone(fixtures[2]), t=1;
+  delete s.score;
+  s.sections=[{scene:'s0',bars:2,repeat:2},{scene:'s1',bars:2,repeat:1}];
+  D.load(s);
+  run('notation.note.put',{t,bar:2,notes:[60,64,67].map(n=>({n,s:6,l:1}))});
+  assert(!section(M.song,0,t).notes.some(n=>n.s===6));
+  assert.equal(U.roll.selKey,t+':'+E.sceneOf(M.song,1).pats[t]);
+  const selection=chosen();
+  D.refuseEdit=()=>true;
+  try { assert.equal(exec('notation.note.edit',{dn:2}),false); }
+  finally { delete D.refuseEdit; }
+  assert.equal(chosen(),selection);
+  run('notation.note.edit',{dn:2});
+  assert.deepEqual(N.getSelection().notes.map(x=>x.n),[62,66,69]);
+  D.undo(); assert.equal(chosen(),selection);
+  D.redo();
+  run('notation.bar.remove',{at:3});
+  assert.equal(N.writtenBarCount(M.song),3);
+  assert.equal(E.songBars(M.song),5);
+  assert.deepEqual(N.timeline(M.song).hits(t,2).filter(h=>h.n.s===6)
+    .map(h=>h.n.n),[62,66,69]);
+
+  D.load(clone(fixtures[2]));
+  const hit=N.timeline(M.song).hits(t,0).find(h=>h.n.ph);
+  run('notation.note.edit',{t,p:hit.p,i:hit.i,bar:0,w:'sky'});
+  for (const k of [0,1]) {
+    const note=section(M.song,k,t).notes.find(n=>n.s===3);
+    assert.equal(note.w,'sky');
+    assert(!note.ph);
+    assert.equal(note.o,33);
+  }
+  run('notation.select',{tracks:[1,2],fromBar:0,toBar:3});
+  const before=chosen();
+  run('notation.erase',{});
+  for (const u of [1,2]) for (let w=0;w<=3;w++)
+    assert.equal(N.timeline(M.song).hits(u,w).length,0);
+  D.undo(); assert.equal(chosen(),before);
+  const old=M.song;
+  run('notation.bar.insert',{at:0});
+  for (const q of old.tempo) assert(M.song.tempo.some(n=>
+    n.bpm===q.bpm && (n.bar===q.bar+1 || q.bar===0 && n.bar===0)));
+  for (const q of old.tracks[t].stickies) assert(M.song.tracks[t].stickies.some(n=>
+    n.bar===q.bar+1 && n.id===q.id));
+  for (const q of old.automation[0].points.filter(x=>!x.cut))
+    assert(M.song.automation[0].points.some(n=>n.bar===q.bar+1 && n.val===q.val));
+  assert(M.song.play.phrases.includes(16+old.play.phrases[2]));
+  const pat=section(M.song,1,t);
+  assert(pat.chalk.strokes.length);
+  const p=E.sceneOf(M.song,1).pats[t];
+  const index=pat.notes.findIndex(n=>n.ink);
+  assert(D.dispatch([...E.removeNotes(M.song,t,p,[index]),...E.deletePattern(M.song,t,2)]));
+  unique(M.song);
+  assert.equal(section(M.song,1,t).chalk.strokes.length,pat.chalk.strokes.length-1);
+
+  const free=clone(s);
+  free.sections[0]={scene:'s0',bars:3,repeat:1};
+  free.tracks[t].patterns[1]=E.newPattern('B',32);
+  delete free.tracks[t].chalk;
+  D.load(free);
+  run('track.select',{t});
+  run('chalk.draw',{t,strokes:[stroke(53),stroke(61)]});
+  run('track.clock',{value:'FREE'});
+  const track=()=>M.song.tracks[t];
+  assert.deepEqual(track().chalk.strokes.map(q=>q.m[0]/32),[69,77]);
+  run('song.scale',{value:M.SCALE_NAMES[1]});
+  const slot=E.sceneOf(M.song,1).pats[t];
+  assert(D.dispatch(E.removeNotes(M.song,t,slot,[1])));
+  const kept=track().patterns[slot].notes[0];
+  run('chalk.draw',{t,strokes:[stroke(57)]});
+  assert.deepEqual(track().patterns[slot].notes[0],kept);
+  assert.equal(track().patterns[slot].notes.length,2);
+  unique(M.song);
+  run('chalk.new',{kind:'voice'});
+  const v=M.song.tracks.length-1;
+  run('track.select',{t:v});
+  run('chalk.draw',{t:v,strokes:[stroke(4)]});
+  run('words.voices',{how:'THIRD'});
+  const follower=M.song.tracks[v+1];
+  assert.equal(follower.voiceOf,v);
+  assert(!follower.chalk && follower.patterns.every(p=>!p.chalk));
+  assert(follower.patterns.some(p=>p.notes.length));
+  unique(M.song);
+}
+boundaries();
+const genSel=C.all().filter(c=>c.id.startsWith('sel.') && c.gen &&
+  !/\.(all|none|set|toggle|copy)$/.test(c.id));
+const covered=new Set();
+async function walk(seed) {
+  const r=dice(seed), pick=n=>Math.floor(r()*n);
+  H.reset();
+  D.load(clone(fixtures[seed%fixtures.length]));
+  for (let i=0;i<10;i++) {
+    const s=M.song, t=1, k=pick(s.sections.length), pat=section(s,k,t);
+    const p=E.sceneOf(s,k)?.pats[t]??-1, count=N.writtenBarCount(s);
+    const bar=pick(count), at=E.sectionStart(s,k);
+    const x=16*at+5, hit=N.timeline(s).hits(t,bar)[0];
+    const range={t,fromBar:bar,toBar:bar};
+    run('track.select',{t});
+    if (p>=0) run('pattern.key',{i:p});
+    if (pat?.notes.length) {
+      run('sel.set',{idxs:[pick(pat.notes.length)]});
+      run('sel.copy',{});
+    }
+    const sels=genSel[pick(genSel.length)];
+    const q=K.of(s.tracks[t]).strokes, j=pick(q.length);
+    const list=[j], step=q[j]?.m[0]/32||0;
+    const target=C.ctx().p;
+    const choices=[
+      ['notation.note.put',{t,bar,n:80+i,step:2,l:.5}],
+      ['notation.note.put',{t,bar,n:140}],
+      ['notation.erase',range],['notation.note.put',{t,bar,rest:true,staff:2}],
+      ['notation.vary',{...range,kind:'repeat',mode:'inplace'}],
+      ['notation.vary',{...range,kind:'invert',mode:'inplace',invertMode:'chromatic'}],
+      ['notation.attr.set',{t,bar,clef:'bass'}],
+      ['notation.bar.insert',{at:bar}],['notation.bar.remove',{at:bar}],
+      ['notation.repeat.set',{fromBar:0,toBar:Math.min(2,count-1),times:2}],
+      ['notation.jump.set',{bar,kind:'segno'}],
+      ['notation.ending.set',{fromBar:1,toBar:1,passes:[1]}],
+      ['chalk.draw',{t,strokes:[stroke(x)]}],
+      ['chalk.paste',{t,strokes:[stroke(0)],at:x}],
+      ['chalk.rub',{t,path:[[x,6900]],wide:.25,high:60}],
+      ['chalk.set',{t,how:'keys'}],
+      ['sel.duplicate',{}],['sel.copyTo',{ds:2,dn:4}],['sel.paste',{at:10}],
+      ['pattern.double',{}],['pattern.length',{value:16+pick(32)}],
+      ['pattern.clear',{}],['pattern.duplicate',{}],['pattern.remove',{}],
+      ['pattern.key',{i:0,copy:1}],['cell.copyNotes',{t,k,open:false}],
+      ['cell.set',{t,k,p:0,alone:true}],['cell.newNotes',{t,k,open:false}],
+      ['cell.repeat',{t,at}],['cell.move',{t,at,to:at+1}],['cell.clear',{t,at}],
+      ['cell.split',{t,at:at+1}],['cell.trim',{t,at,to:at+1}],
+      ['section.bars',{k,bars:1+pick(5)}],['section.add',{blank:true,bars:3}],
+      ['section.move',{k,to:pick(s.sections.length)}],['section.remove',{k}],
+      ['section.copy',{k,vary:t}],['section.ghost',{k}],['section.fitMeter',{k}],
+      ['scene.remove',{i:2}],['song.key',{value:pick(12)}],
+      ['song.scale',{value:M.SCALE_NAMES[(i+1)%M.SCALE_NAMES.length]}],['track.div',{value:pick(5)}],
+      ['track.lock',{t,grid:4,time:100}],['track.mode',{v:pick(2)}],
+      ['track.follow',{t,value:pick(3)}],['track.clock',{value:'FREE'}],
+      ['track.duplicate',{t}],['track.move',{from:t,to:2}]
+    ];
+    if (hit) choices.push(['notation.note.edit',{t,p:hit.p,i:hit.i,bar,w:'sky',dn:1}]);
+    if (q.length) choices.push(['chalk.remove',{t,list}],['chalk.slice',{t,list,grid:1}],
+      ['chalk.unslice',{t}],['chalk.straighten',{t,list,value:80}],
+      ['chalk.change',{t,list,up:100}],['chalk.noteMove',{t,at:step,n:69,up:1}],
+      ['chalk.noteRemove',{t,at:step,n:69}]);
+    if (pat?.notes.length) {
+      const a=sels.gen(C.ctx(),dice(seed*10+i));
+      if (a) choices.push([sels.id,a],[sels.id,a],[sels.id,a]);
+    }
+    const [id,a]=s.sections.length?choices[pick(choices.length)]:
+      ['section.add',{blank:true,bars:3}];
+    const where=json({seed,i,id,a});
+    if (process.env.TRACE || process.env.SEED) console.log(where,pat?.len);
+    try {
+      D.seal();
+      const before=M.song, old=json(before), sel=chosen(), n=D.history.length;
+      const result=await exec(id,a), after=M.song;
+      if (result===false) {
+        assert.equal(chosen(),sel,'refusal changed selection');
+        assert.equal(json(after),old);
+        assert.equal(D.history.length,n);
+        continue;
+      }
+      if (n===D.history.length) { assert.equal(json(after),old); continue; }
+      covered.add(id);
+      assert.deepEqual(S.validate(after),[]);
+      unique(after);
+      if (/^(sel|pattern|chalk|song)\.|^notation\.(note|erase|vary|attr)/.test(id)) {
+        for (const key of ['automation','tempo','play']) assert.deepEqual(after[key],before[key]);
+        before.tracks.forEach((tr,u)=>assert.deepEqual(after.tracks[u].stickies,tr.stickies));
+      }
+      if (id.startsWith('notation.')) {
+        for (let u=0;u<before.tracks.length;u++) {
+          const left=bars(before,u), right=bars(after,u);
+          if (id==='notation.bar.insert') right.splice(bar,1);
+          if (id==='notation.bar.remove') left.splice(bar,1);
+          if (u===t && /^notation\.(note|erase|vary)/.test(id))
+            left[bar]=right[bar];
+          assert.equal(right.length,left.length,'bar count');
+          for(let w=0;w<right.length;w++)
+            assert.equal(right[w],left[w],'track '+u+' bar '+w);
+        }
+      } else if (id==='section.fitMeter') {
+        for (let u=0;u<before.tracks.length;u++) for (let b=0;b<s.sections.length;b++)
+          if (b!==k) assert.deepEqual(section(after,b,u),section(before,b,u));
+      } else if (/^(section|scene|song)\./.test(id)) {
+        for (const [u,tr] of before.tracks.entries())
+          for (const [b,p] of tr.patterns.entries())
+            assert.deepEqual(after.tracks[u].patterns[b],p);
+      } else if (/track\.(move|duplicate)/.test(id)) {
+        const restored=after.tracks.map(tr=>tr.patterns);
+        if (id==='track.move') restored.splice(t,0,...restored.splice(2,1));
+        else assert(restored.splice(t+1,1)[0].every(p=>!p.chalk));
+        assert.deepEqual(restored,before.tracks.map(tr=>tr.patterns));
+      } else {
+        for (const [u,tr] of before.tracks.entries()) if (u!==t)
+          assert.deepEqual(after.tracks[u].patterns,tr.patterns);
+        if (/^(sel|pattern|cell)\./.test(id)) {
+          const next=after.tracks[t].patterns.slice();
+          if (id==='pattern.remove') next.splice(target,0,null);
+          if (id==='pattern.duplicate') next.splice(target+1,1);
+          for (const [b,pat] of before.tracks[t].patterns.entries()) {
+            if (id.startsWith('cell.')) {
+              // Clip IDs are allocated and collected by the clip editor.
+              if (!pat.made && !pat.spans)
+                assert(next.some(q=>O.equal({...q,id:0},{...pat,id:0})));
+            }
+            else if (b!==(id==='pattern.key'?0:target)) assert.deepEqual(next[b],pat);
+          }
+        }
+        if (/^chalk\.(draw|paste)$/.test(id)) {
+          const right=bars(after,t,true);
+          for (const [j,[notes,lanes]] of bars(before,t,true).entries()) {
+            assert.deepEqual(right[j][1],lanes);
+            for (const note of notes) assert(right[j][0].includes(note),note);
+          }
+        }
+        if (id.startsWith('track.'))
+          assert.deepEqual(after.tracks[t].patterns,before.tracks[t].patterns);
+        if (id.startsWith('chalk.'))
+          for (const [b,p] of before.tracks[t].patterns.entries())
+            for (const note of p.notes.filter(n=>!n.ink))
+              assert(after.tracks[t].patterns[b].notes.some(x=>O.equal(x,note)) ||
+                /^chalk\.(rub|note)/.test(id),json([b,note,after.tracks[t].patterns[b].notes.slice(0,5)]));
+      }
+      const edited=json(after);
+      D.undo(); if (json(M.song)!==old) assert.deepEqual(M.song,JSON.parse(old),'undo');
+      D.redo(); if (json(M.song)!==edited) assert.deepEqual(M.song,JSON.parse(edited),'redo');
+    } catch (e) { console.log(where); throw e; }
+  }
+}
+if (process.env.SEED) await walk(+process.env.SEED);
+else for (let seed=+(process.env.START||1);seed<=250;++seed) await walk(seed);
+console.log('Passed',covered.size,'commands', [...covered].sort().join(' '));

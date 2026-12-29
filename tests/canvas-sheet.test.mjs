@@ -288,7 +288,11 @@ test('duplicate chalk and follow the same track after a move and a deletion',()=
   chalk.onclick({currentTarget:chalk});
   menu[1].find(i=>i.label==='Duplicate chalk').go();
   const copy=M.song.tracks[+byClass('pl hw hs').dataset.track];
-  for(const k of ['patch','lock','stickies','chalk'])assert.deepEqual(copy[k],tr[k],k);
+  for(const k of ['patch','lock','stickies'])assert.deepEqual(copy[k],tr[k],k);
+  assert.deepEqual(copy.chalk.strokes,[]);
+  const music=track=>track.patterns.map(p=>p.notes.map(({ink,...n})=>n));
+  assert.deepEqual(music(copy),music(tr));
+  assert(!copy.patterns.some(p=>p.chalk||p.notes.some(n=>n.ink)));
   const box=byClass('pl hw hs');
   assert.equal(+box.dataset.track,1);
   run('track.move',{from:1,to:3});assert.equal(+box.dataset.track,3);

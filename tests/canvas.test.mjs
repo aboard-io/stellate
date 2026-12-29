@@ -26,11 +26,8 @@ test('saved DEGREE part under an edited chord', () => {
   run('chord.root',{p:0,i:1,value:7});
   assert(!K.saved(M.song,t));assert.equal(K.of(M.song.tracks[t]).strokes.length,1);
   D.undo();assert(K.saved(M.song,t));
-  // Pre-upgrade songs identified a drawing by its sounding pitches.
-  let hash=2166136261;
-  for (const c of JSON.stringify(K.notes(M.song,t))) hash=Math.imul(hash ^ c.charCodeAt(0),16777619);
-  D.dispatch([O.set(['tracks',t,'chalk','sum'],hash>>>1)]);
-  assert(K.saved(M.song,t),'legacy drawing');
+  D.load(JSON.parse(JSON.stringify(M.song)));
+  assert(K.saved(M.song,t),'saved pattern and drawing still agree');
   run('chord.root',{p:0,i:1,value:7});
   const w = K.played(M.song);
   const hit = Cells.clips(w,t).flatMap(c=>Cells.notes(w,t,c)).find(h=>h.note.ink);
@@ -76,7 +73,7 @@ test('cut, copy and move carry sticky spans, saved ranges and strokes',async()=>
   assert.deepEqual(K.points(tr().chalk.strokes[0]).at(-1),[64,6200,85]);
   assert.equal(tr().chalk.strokes.length,1);
   const grid=()=>Cells.clips(M.song,0).flatMap(c=>Cells.notes(M.song,0,c)).filter(h=>h.note.ink).map(h=>[h.at,h.note.l]);
-  assert.deepEqual(grid(),[[56,8]]);
+  assert.deepEqual(grid(),[[56,16]]);
   assert(K.saved(M.song,0));
   const [l]=A.sticky.plan(M.song).lanes;
   assert.equal(window.S88Automation.eval(l,3.96),tr().level/100);
@@ -85,7 +82,7 @@ test('cut, copy and move carry sticky spans, saved ranges and strokes',async()=>
   run('section.move',{k:0,to:1,copy:true});
   assert.deepEqual(bars(),[[3,4],[7,4]]);
   assert.deepEqual(tr().chalk.put,[3,1,7,1]);
-  assert.deepEqual(grid(),[[56,8],[120,8]]);
+  assert.deepEqual(grid(),[[56,16],[120,16]]);
   assert(K.saved(M.song,0));
   run('sticky.remove',{t:0,i:0});
   run('section.move',{k:1,to:0});
@@ -207,7 +204,7 @@ test('ending on the cut leaves no mark or note in the next section',async()=>{
   run('section.bars',{k:0,bars:2});
   const marks=M.song.tracks[0].chalk.strokes.map(q=>K.points(q).map(p=>p[0]));
   const grid=Cells.clips(M.song,0).flatMap(c=>Cells.notes(M.song,0,c)).filter(h=>h.note.ink).map(h=>[h.at,h.note.l]);
-  assert.deepEqual({marks,grid},{marks:[[0,32],[32,96]],grid:[[0,32],[32,64]]});
+  assert.deepEqual({marks,grid},{marks:[[0,32],[32,96]],grid:[[0,64],[32,64]]});
 });
 test('grid edits retire the corresponding mark',async()=>{
   await bass();draw(0,K.stroke(0,[[4,6000,90]]));assert(K.saved(M.song,0),'pen writes immediately');
@@ -242,8 +239,11 @@ test('a copy in other bars is a part of its own, and a silenced note is missing 
   const kept = Cells.kept(M.song, 0, 0), r = Cells.paste(M.song, 0, 2, kept);
   D.dispatch(r.ops);
   const at = s => Cells.clips(s, 0).flatMap(c => Cells.notes(s, 0, c)).filter(h => h.note.ink).map(h => h.at);
-  assert.deepEqual(at(M.song), [4, 36]); assert(K.saved(M.song, 0), 'copied');
-  assert.deepEqual(at(K.played(M.song)), [4, 36]);
+  assert.deepEqual(at(M.song), [4]); assert(K.saved(M.song, 0), 'copied');
+  assert.deepEqual(at(K.played(M.song)), [4]);
+  const copies=()=>Cells.clips(M.song,0).flatMap(c=>Cells.notes(M.song,0,c))
+    .filter(h=>!h.note.ink).map(h=>h.at);
+  assert.deepEqual(copies(),[36]);
   draw(0, K.stroke(0, [[40, 6700, 90]]));
   const every = s => Cells.clips(s, 0).flatMap(c => Cells.notes(s, 0, c)).map(h => h.at);
   assert.deepEqual(every(K.played(M.song)), [4, 36, 40]);
