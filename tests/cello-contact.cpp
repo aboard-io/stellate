@@ -9,6 +9,7 @@ extern "C" float s88m_expf(float x){return std::exp(x);}
 extern "C" double s88m_exp2(double x){return std::exp2(x);}
 extern "C" double s88m_log2(double x){return std::log2(x);}
 extern "C" double s88m_atan2(double y,double x){return std::atan2(y,x);}
+extern "C" double s88m_tan(double x){return std::tan(x);}
 extern "C" double s88m_pow(double x,double y){return std::pow(x,y);}
 
 int main(){
@@ -62,6 +63,21 @@ int main(){
         assert(!hand.taken && late.carried==0);
         // A direction lane can arrive just after note-on.
         c.posZ=(64-direction*24)/127.f;
+        // The hand crosses zero without erasing or reseeding either line.
+        k.model.block(first,c);
+        bool crossed = false;
+        for (int i=0; i<int(.02*rate); ++i) {
+            const float before=one.vel;
+            const double wave=bowedWaves(first);
+            k.model.tick(first,0);
+            if (before*direction>=0 && one.vel*direction<0) {
+                assert(std::abs(one.vel)<.01f);
+                assert(wave>0 && bowedWaves(first)>.65*wave);
+                crossed=true;
+                break;
+            }
+        }
+        assert(crossed);
         play(first,.05);
         assert(one.direction*direction<0 && one.vel*direction<0);
         // Held then let go for long enough, the next stroke is a new one.

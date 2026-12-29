@@ -115,7 +115,7 @@ void bowSet(Mem m, const Ctl& c) {
     for (int i = 0; i < s.n; ++i) {
         const float t = s.age - s.late[i];
         const bool on = t >= 0 && !(s.let && s.age - s.off >= s.stop[i]);
-        float speed = 1, scratch = 1 + s.bite;
+        float speed = 1, scratch = .08f + s.bite;
         // A bow that turns: each stroke its own length and strength, and no two players together. The sign is the wave's.
         if (!touched) s.turns[i] = -1;
         else if (on) {
@@ -137,14 +137,14 @@ void bowSet(Mem m, const Ctl& c) {
             }
             const float x = s.stroke[i];
             speed = s.hold[i] * (s.way[i] > 0 ? 1.08f : .92f) * std::min(1.f, .35f + 3.2f * x) * (1 - .45f * x * x);
-            scratch = 2.6f + 3.4f * std::max(0.f, 1 - 5 * x); // (the hairs drag as they turn)
+            scratch = .12f + 2.2f * std::max(0.f, 1 - 6 * x); // (the hairs drag as they turn)
         }
         const bool turns = touched && tremolo <= 0 && on;
         if (turns) {
             const float edge = std::min(s.turns[i] > 0 ? s.stroke[i] : 1.f, 1 - s.stroke[i]) * s.beat[i]; // (seconds to the nearest turn)
             const float dip = clip(1 - edge / .07f, 0, 1), deep = std::min(1.f, c.loose) * .75f;
             speed = float(s88m::exp(.115 * double(c.loose) * 1.9 * double(bow::restless(s.own + uint32_t(i) * 7919u, .9 * s.age + i)))) * c.air * (1 - deep * dip * dip);
-            scratch *= 1 + .8f * dip;
+            scratch += .6f * dip;
         }
         // As the bow turns the string rings on, and mostly the new stroke falls in with it: the wave turned over and moved half
         // a period on, which leaves the note itself unbroken. Without this a tremolo's fundamental splits in two,
@@ -153,12 +153,15 @@ void bowSet(Mem m, const Ctl& c) {
         if (tremolo > 0 && !touched && s.bow[i] * s.last[i] < 0 && s.rng.uni() < s.lock) s.ph[i] += s.ph[i] < .5f ? .5f : -.5f;
         s.last[i] = s.bow[i];
         s.to[i] = on ? s.way[i] * speed : 0.f;
-        s.press[i] = on ? scratch : 0.f;
-        s.rate[i] = float(dt > 0 ? 1 / (std::max(.0025f, on ? (tremolo > 0 || (turns && t > .15f) ? std::min(.012f, s.rise[i]) : s.rise[i]) : .035f) * c.sr) : 0);
+        s.press[i] = on ? scratch * c.grip : 0.f;
+        const float rise = tremolo > 0 || (turns && t > .15f) ?
+            std::min(.012f, s.rise[i]) : s.rise[i] * (1 - .6f * c.brisk);
+        const float ring = .065f + .009f * float(s.section) + .02f * trait(s.section, i, 7);
+        s.rate[i] = dt > 0 ? float(1 / (std::max(.0025f, on ? rise : ring) * c.sr)) : 0.f;
         // The hands, two players a block: a slow drift, a trembling, and the finger's rocking once the note is settled.
         if (c.n == 0 || ((i ^ s.turn) & 3) == 0) {
             const float settle = 1 + 1.2f * float(s88m::exp(-std::max(0.f, t) / .1f));
-            const float rock = shake * (c.loose > 0 ? clip((t - .16f - loose * s.waits[i]) * 2.2f, 0, 1) * (1 + loose * s.rocks[i]) : clip((t - .16f) * 3, 0, 1));
+            const float rock = .68f * shake * (c.loose > 0 ? clip((t - .23f - loose * s.waits[i]) * 2.2f, 0, 1) * (1 + loose * s.rocks[i]) : clip((t - .23f) * 3, 0, 1));
             const float at = t * s.vib[i] * (touched ? 1 + loose * s.quicker[i] : 1) + s.wobble[i];
             const float drift = 2.5f * bow::restless((touched ? s.own : c.seed) + uint32_t(i) * 7919u, 1.1 * s.age + i) + 1.2f * (touched ? bow::restless(s.own ^ (uint32_t(i) * 104729u + 0x5bd1u), 60. * s.age) : s.rng.bi());
             const float cents = apart * (s.cents[i] * settle + drift) + rock * float(s88m::sin(TAU * at));
@@ -216,7 +219,7 @@ void bowStart(Mem m, const Ctl& c) {
         for (int i = 0; i < s.n; ++i) {
             s.late[i] = i == first ? 0.f : apart * .024f * d.uni() * quick;
             s.rise[i] *= float(s88m::exp2(double(k) * (.3 * d.throw_() - .4 * double(c.vel))));
-            s.stop[i] = apart * .045f * d.uni();
+            s.stop[i] = apart * (.017f + .012f * trait(s.section, i, 8) + .009f * d.bi());
             s.way[i] = (d.uni() < .85f ? 1.f : -1.f) * (c.wet > 0 ? -1.f : 1.f);
         }
         s.bite *= (c.wet > 0 ? 1.f : s.section < 2 ? 1.2f : 1.7f) * // (low strings are dug into)
@@ -275,7 +278,7 @@ float bowTick(Mem m, float pm) {
         const float falls = was * now <= 0 ? s.falls[i] : 0.f; // (the bow stands still: here the wave may move and nothing is heard of it)
         s.ph[i] = p + falls;
         s.falls[i] -= falls;
-        s.weight[i] += (s.press[i] - s.weight[i]) * s.rate[i];
+        s.weight[i] += (s.press[i] - s.weight[i]) * (s.press[i] > 0 ? s.rate[i] : .01f);
         const float x = s.bow[i] * w + s.weight[i] * hair * (s.hiss + s.grit * under);
         const float v3 = x - s.i2[i], v1 = s.a1[i] * s.i1[i] + s.a2[i] * v3, v2 = s.i2[i] + s.a2[i] * s.i1[i] + s.a3[i] * v3;
         s.i1[i] = 2 * v1 - s.i1[i];

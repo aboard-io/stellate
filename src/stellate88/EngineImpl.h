@@ -168,6 +168,8 @@ template <class L, class T> bool lend(L& from, T*& at, const bool& on) { return 
 
 struct Engine::Voice {
     Gesture gesture;
+    int bowAt = 0;                 // samples into a string control step
+    float bowFrom[numOps] = {};    // beginning of its gain ramp
     bool on = false;
     OpState ops[numOps];
     int note = 60;
