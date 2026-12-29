@@ -314,9 +314,21 @@ const secMenu = (el, k) => {
   const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
   const split = C.labelOf('section.split'), start = secStart(k), end = start + secBars(x);
   const move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
+  const singChoice = () => {
+    const tr = s.tracks[U.t];
+    if (!tr || !A.W?.sings(tr) || (tr.voiceOf ?? -1) >= 0) return null;
+    const trV = A.W.vowel(tr), eff = M.vowelAt(s, U.t, k), secOwn = x.vowel?.[U.t] || '';
+    const opts = M.VOWELS.map(v => [v, msg('voice-vowel-' + v.toLowerCase())]);
+    return h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('voice-sing-as'), opts, eff, v => {
+      closeMenu();
+      const want = v === trV ? '' : v;
+      if (want !== secOwn) act('section.vowel', { k, t: U.t, value: want });
+    }));
+  };
   menu(el, [
     { head: uses > 1 ? msg('daw-part-played', { part: secName(k), count: uses }) : secName(k) },
     lengthOf(k),
+    singChoice(),
     partNames(k),
     { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), secName(k), v => edit([O.set(['scenes', E.sceneIndex(s, x.scene), 'name'], v)], 'RENAME PART')) },
     { label: msg('daw-copy-to-vary'), off: !E.sceneRoom(s), go: () => { if (act('section.copy', { k })) { U.k = k + 1; paint(); } } },

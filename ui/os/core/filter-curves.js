@@ -171,4 +171,104 @@ D.filterCurve = (type, cut, res, shape) => {
   const gain = D.filterGain(type, cut, res, shape);
   return x => clamp((20 * Math.log10(Math.max(1e-4, gain(20 * 1000 ** clamp(x, 0, 1)))) + 36) / 54, 0, 1);
 };
+
+// Filter Lab's 58 kinds mapped to M.FILTERS (0..40) and LabFilters.h circuits (41..57) (src/stellate88/LabPaths.inc).
+D.FILTER_LAB_SOLVER = [0, 1, 4, 3, 5, 23, 17, 16, 12, 6, 13, 15, 14, 40, 19, 35, 30, 24, 25, 21, 26, 27, 7, 2, 8, 9, 20, 18, 36, 31, 32, 33, 34, 10, 11, 22, 28, 29, 37, 38, 39, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57];
+
+// Characteristic [cut, res, shape] for each filter type so its icon shows what it truly does and reads apart from its neighbors.
+/** @type {Record<string, [number, number, number]>} */
+const ICON_POSE = {
+  'LOW 6': [70, 0, 64], 'LOW 12': [76, 42, 64], 'LOW 24': [78, 56, 64], 'ACID 24': [70, 114, 64],
+  'LADDER 24': [84, 92, 34], 'DIODE 24': [74, 102, 96], 'OTA 24': [80, 96, 112],
+  'CLIP 12': [78, 96, 64], 'SCREAM 12': [72, 118, 104], 'BUTTER': [82, 0, 120], 'RIPPLE': [84, 48, 127],
+  'ELLIPTIC': [64, 0, 127], 'SLOPE': [56, 0, 32], 'LPG': [64, 30, 98], 'LED 12': [66, 0, 100],
+  'HIGH': [52, 42, 64], 'HIGH 24': [60, 80, 64], 'BAND': [66, 58, 64], 'BAND 24': [66, 88, 64], 'DUAL 12': [84, 72, 48],
+  'NOTCH': [66, 76, 64], 'PEAK': [66, 74, 114], 'TILT': [66, 0, 116],
+  'SVF MORPH': [66, 72, 42], 'SVF 24': [66, 80, 74], 'MULTI 12': [66, 68, 32], 'POLE MIX': [66, 74, 64], 'CHIP 12': [66, 80, 90],
+  'COMB +': [60, 84, 38], 'COMB -': [60, 84, 38], 'FLANGE': [60, 74, 118], 'PHASER': [66, 78, 76], 'RESONATOR': [58, 64, 64],
+  'VOWEL': [88, 74, 0], 'THROAT': [88, 70, 120],
+  'FOLD 24': [74, 76, 84], 'RING 24': [74, 86, 64], 'CHAOS': [68, 94, 88], 'FM CUT': [74, 74, 96], 'CRUSH 24': [76, 68, 88],
+};
+
+// Transfer approximations for Filter Lab's 17 analog circuit topologies (LabFilters.h ids 41..57).
+/** @type {Record<number, (x: number) => number>} */
+const LAB_CIRCUITS = {
+  41: x => { const g = D.filterCurve(2, 82, 20, 64)(x); return g; }, // Clean 4-pole
+  42: x => D.filterCurve(2, 74, 52, 64)(x), // Round 4-pole
+  43: x => D.filterCurve(15, 70, 72, 48)(x), // Poles IC tap mix
+  44: x => D.filterCurve(2, 56, 36, 64)(x), // Basement deep LP
+  45: x => D.filterCurve(17, 74, 48, 24)(x), // Tandem cascaded LP
+  46: x => D.filterCurve(14, 76, 78, 96)(x), // Field resonant LP
+  47: x => D.filterCurve(12, 78, 90, 20)(x), // Transistor ladder
+  48: x => D.filterCurve(18, 66, 74, 64)(x), // State SVF
+  49: x => D.filterCurve(1, 74, 82, 64)(x), // Pair low
+  50: x => D.filterCurve(4, 56, 82, 64)(x), // Pair hi
+  51: x => D.filterCurve(5, 66, 92, 64)(x), // Logic ring notch
+  52: x => D.filterCurve(13, 74, 94, 88)(x), // Silver diode ladder
+  53: x => D.filterCurve(13, 72, 118, 108)(x), // Wild high-fb diode
+  54: x => D.filterCurve(16, 66, 80, 64)(x), // Inverter morph notch
+  55: x => D.filterCurve(2, 76, 96, 64)(x), // Ladder B driven
+  56: x => D.filterCurve(3, 66, 78, 64)(x), // State B band-pass
+  57: x => { // 4-band fixed resonant bank at 250, 500, 1000, 2000 Hz
+    const hz = 20 * 1000 ** clamp(x, 0, 1);
+    let re = 0, im = 0;
+    for (const f0 of [250, 500, 1000, 2000]) { const [a, b] = pair(hz / f0, 0.22).band; re += a; im += b; }
+    return clamp((20 * Math.log10(Math.max(1e-4, Math.hypot(re, im) * 0.55)) + 36) / 54, 0, 1);
+  },
+};
+
+/** @type {Map<string, number[][]>} */
+const iconPtsCache = new Map();
+/** @type {Map<string, string>} */
+const iconSvgCache = new Map();
+
+/** Computed once per filter type (0..40 M.FILTERS, 41..57 Filter Lab circuits). Returns [[x, y], ...] in 0..1. */
+D.filterIconPoints = (type, n = 64) => {
+  const id = type | 0, key = id + ':' + n;
+  const hit = iconPtsCache.get(key);
+  if (hit) return hit;
+  /** @type {(x: number) => number} */
+  let fn;
+  if (id <= 0) {
+    fn = () => 36 / 54;
+  } else if (id > 40 && LAB_CIRCUITS[id]) {
+    fn = LAB_CIRCUITS[id];
+  } else {
+    const name = D.FILTERS[id] || '';
+    const [cut, res, shape] = ICON_POSE[name] || [{ comb: 60, voice: 88, low: 78 }[D.filterFamily(id) || ''] || 66, 74, 64];
+    const base = D.filterCurve(id, cut, res, shape);
+    // Nonlinear filters whose linear small-signal curve matches a plain ladder/LP: add their true harmonic/stepped character.
+    if (name === 'CRUSH 24') fn = x => Math.round(base(Math.floor(x * 7) / 7) * 6) / 6;
+    else if (name === 'FOLD 24') fn = x => clamp(base(x) + (x > 0.45 && x < 0.78 ? 0.16 * Math.sin((x - 0.45) / 0.33 * Math.PI * 3) : 0), 0.04, 0.98);
+    else if (name === 'RING 24') fn = x => clamp(base(x) * (0.88 + 0.14 * Math.cos(x * Math.PI * 10)), 0.04, 0.98);
+    else if (name === 'FM CUT') fn = x => clamp(base(clamp(x + 0.055 * Math.sin(x * Math.PI * 9), 0, 1)), 0.04, 0.98);
+    else fn = base;
+  }
+  const pts = Array.from({ length: n + 1 }, (_, i) => [i / n, fn(i / n)]);
+  iconPtsCache.set(key, pts);
+  return pts;
+};
+
+/** Compact miniature SVG of a filter's true curve, readable at 20 px, cached once per type and size. */
+D.filterIconSvg = (type, w = 22, h = 16) => {
+  const id = type | 0, key = `${id}:${w}:${h}`;
+  const hit = iconSvgCache.get(key);
+  if (hit) return hit;
+  if (id <= 0) {
+    const y = (h * 0.5).toFixed(1), x0 = 1.5, x1 = (w - 1.5).toFixed(1);
+    const svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">` +
+      `<path d="M${x0} ${y}H${x1}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.4 2.4" opacity=".68"/></svg>`;
+    iconSvgCache.set(key, svg);
+    return svg;
+  }
+  const pts = D.filterIconPoints(id, 28);
+  const padX = 1.4, padY = 1.8, iw = w - padX * 2, ih = h - padY * 2;
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${(padX + x * iw).toFixed(1)} ${(padY + (1 - y) * ih).toFixed(1)}`).join('');
+  const area = `${d}L${(padX + iw).toFixed(1)} ${(h - 1).toFixed(1)}L${padX.toFixed(1)} ${(h - 1).toFixed(1)}Z`;
+  const svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">` +
+    `<path d="${area}" fill="currentColor" opacity=".17"/>` +
+    `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  iconSvgCache.set(key, svg);
+  return svg;
+};
 })();

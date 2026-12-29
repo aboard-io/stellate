@@ -863,6 +863,8 @@
 "words.pron": "Track > Pattern > Words > Say it this way",
 "words.unpron": "Track > Pattern > Words > As the dictionary has it",
 "track.lang": "Track > Lang",
+"track.vowel": "Track > Vowel",
+"section.vowel": "Arrange > Section > Section vowel",
 "track.wordsFrom": "Track > Words from",
 "track.playsInto": "Track > Plays into",
 "words.voices": "Track > Pattern > Words > More than one note at a time",

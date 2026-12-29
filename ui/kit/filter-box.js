@@ -29,13 +29,11 @@ const SAYS = {
 const shapeSays = type => { const f = SAYS[M.FILTERS[type]]; return f ? v => f(v / 127) : v => String(Math.round(v)); };
 
 // ================================================================== what is chosen from
-/** SHAPE where a small picture of a type says most */
-const POSE = { PEAK: 112, TILT: 112, FLANGE: 118, 'SVF MORPH': 8, 'SVF 24': 64, 'MULTI 12': 64, 'POLE MIX': 64, 'CHIP 12': 90, 'LED 12': 100, SLOPE: 50, 'LADDER 24': 0, 'DUAL 12': 60, LPG: 64, RESONATOR: 0, THROAT: 120, VOWEL: 0 };
-const points = (type, cut, res, shape, n = 64) => { const c = D.filterCurve(type, cut, res, shape); return Array.from({ length: n + 1 }, (_, i) => [i / n, c(i / n)]); };
-const drawn = type => points(type, { comb: 60, voice: 88, low: 78 }[D.filterFamily(type)] || 66, 74, POSE[M.FILTERS[type]] ?? 64, 200);
+const drawn = type => D.filterIconPoints(type, 160);
+const icon = (type, w = 22, h0 = 16) => h('span', { class: 'fb-ico', 'aria-hidden': 'true', html: D.filterIconSvg(type, w, h0) });
 let groups = null;
 const families = off => (groups ||= D.FILTER_FAMILIES.map(([id, names]) => ({ id, name: msg('filter-family-' + id), short: msg('filter-jump-' + id), items: names.map(n => M.FILTERS.indexOf(n)).map(type => ({ id: type, name: name(type), about: about(type), points: drawn(type) })) })),
-  off ? [{ id: 'off', items: [{ id: 0, name: name(0), about: about(0), points: points(0) }] }, ...groups] : groups);
+  off ? [{ id: 'off', items: [{ id: 0, name: name(0), about: about(0), points: drawn(0) }] }, ...groups] : groups);
 
 // ================================================================== where a filter is
 const KEYS = { filter: { cut: 'cut', res: 'res', shape: 'fshape', sweep: 'fenv', free: 110 }, filter2: { cut: 'cut2', res: 'res2', shape: 'fshape2', sweep: 'fenv2', free: 127 } };
@@ -69,7 +67,7 @@ function show(title, note, color, places, at) {
       const parts = type ? { cut: q.cut(), ...(uses('res') && { res: q.res() }) } : {}, shaped = uses('shape') && q.shaped(type);
       const big = CT.response(parts, { label: name(type), color: CT.HUES.tone, open: true, keys: ['cut', 'res'], lines: true }, () => [q.type(), q.shape()]);
       if (shaped) { const was = shaped.shown; shaped.shown = live => { was?.(live); big.redraw(); }; }
-      const step = (i, n) => h('button', { type: 'button', 'aria-pressed': String(i === at), 'data-k': 'filterbox.' + i, onclick: () => { at = i; box.show(); } }, h('small', null, msg('filter-place-' + (i + 1))), h('b', null, name(n)));
+      const step = (i, n) => h('button', { type: 'button', 'aria-pressed': String(i === at), 'data-k': 'filterbox.' + i, onclick: () => { at = i; box.show(); } }, h('small', null, msg('filter-place-' + (i + 1))), h('b', null, icon(n, 20, 14), name(n)));
       const lines = l => h('div', { class: 'rg-pile sb-pile' }, l.filter(Boolean).map(e => (e.stand?.(false), e)));
       const side = h('div', { class: 'sb-side' },
         places.length > 1 && h('div', { class: 'sb-chain', role: 'group', 'aria-label': msg('filter-chain') }, step(0, places[0].type()), h('i', { 'aria-hidden': 'true' }), step(1, places[1].type())),
@@ -86,8 +84,8 @@ function open(path, which = 'filter') {
   const between = () => [g.K(msg('filter-push'), path.concat('push'), { min: -24, max: 24, def: 0, mid: true, hear, up: false, format: v => U.db(v), about: msg('filter-push-about') }), g.K(msg('filter-drive'), path.concat('drive'), { max: 127, def: 0, hear, up: false })];
   show(msg('filter-title'), soundName(path), CT.HUES.tone, ['filter', 'filter2'].map(k => ({ ...ofSound(path, k), between })), which === 'filter2' ? 1 : 0);
 }
-const said = (type, id, go) => ({ word: name(type), label: msg('filter-choose', { now: name(type) }), id, open: go });
+const said = (type, id, go) => ({ word: name(type), label: msg('filter-choose', { now: name(type) }), id, open: go, art: icon(type, 20, 14) });
 const kind = (path, which) => said(ofSound(path, which).type(), path.concat(which).join('.'), () => open(path, which));
 
-root.S88FilterBox = { lend, open, kind, name, shapeName, shapeSays, get ready() { return !!g; } };
+root.S88FilterBox = { lend, open, kind, icon, name, shapeName, shapeSays, get ready() { return !!g; } };
 })(typeof window !== 'undefined' ? window : globalThis);

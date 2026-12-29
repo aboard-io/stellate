@@ -65,6 +65,7 @@ Table: Commands on this page
 | [`section.txLength`](#section-txlength) | Sets the length of a transition, and where in the section it starts. |
 | [`section.txMix`](#section-txmix) | Sets how much of the transition of a section is heard over the song. |
 | [`section.unlink`](#section-unlink) | Gives a section a scene of its own when several sections share one. |
+| [`section.vowel`](#section-vowel) | Sets a singing track to sing one section on a vowel or on its written words, overriding the track's own choice for that section alone. |
 
 ## arrange.locate
 
@@ -1354,6 +1355,34 @@ song.scenes length: was 1, now 2
 ```
 
 See also: [`section.ghost`](cmd-arrange.md#section-ghost), [`section.copy`](cmd-arrange.md#section-copy).
+
+## section.vowel
+
+```text
+section.vowel section=WHOLE [track=WHOLE] value=TEXT
+```
+
+Sets a singing track to sing one section on a vowel or on its written words, overriding the track's own choice for that section alone. An empty value follows the track again.
+
+Table: Arguments of section.vowel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `value` | string | Yes | "", WORDS, AH, EH, EE, OH, OO |  | `""` follows the track, `"WORDS"` sings the written words in this section, or `"AH"`, `"EH"`, `"EE"`, `"OH"`, or `"OO"` sings on that vowel. |
+
+Needs: a section and a melodic track.
+
+```spl alone
+section.vowel section=0 track=1 value="AH"
+```
+
+```result
+song.sections[0].vowel: added ["","AH"]
+```
+
+See also: [`track.vowel`](cmd-track.md#track-vowel), [`section.pc`](cmd-arrange.md#section-pc), [`words.section`](cmd-words.md#words-section).
 
 ## Related topics
 

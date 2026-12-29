@@ -94,7 +94,14 @@ interface S88DefsApi {
   /** a wave's picture: its value at phase p (0..1), by the song's number, at SHAPE (0..1) */
   waveFn(w: number, shape?: number, partials?: number[]): (p: number) => number;
   /** pictures of sound (docs/HIG.md 9), each a function to plot */
+  FILTER_FAMILIES: [string, string[]][];
+  FILTER_LAB_SOLVER: number[];
+  filterFamily(type: number): string | null;
+  filterStart(type: number): { cut: number; shape: number; res: number };
+  filterGain(type: number, cut?: number, res?: number, shape?: number): (hz: number) => number;
   filterCurve(type: number, cut?: number, res?: number, shape?: number): (x: number) => number; filterArt(type: number, cut?: number, res?: number, shape?: number): (p: number) => number;
+  filterIconPoints(type: number, n?: number): number[][];
+  filterIconSvg(type: number, w?: number, h?: number): string;
   envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number, L?: Partial<Lfo> | null): (p: number) => number; lfoPoints(L: Partial<Lfo>): number[][] | null; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
   LFO_DIVS: string[]; SYNCS: string[];
   TRACK_PARAMS: string[];

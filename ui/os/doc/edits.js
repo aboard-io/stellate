@@ -33,13 +33,20 @@ const remapScenes = (s, map, fill = -1) => {
       if (!O.equal(out, was)) ops.push(O.set(['scenes', k, key], out));
     });
   });
-  // the sections' sound changes follow their tracks (section 22)
+  // the sections' sound changes and per-section vowels follow their tracks (section 22)
   (s.sections || []).forEach((x, k) => {
-    if (!Array.isArray(x.pc)) return;
-    /** @type {number[]} */ const out = []; x.pc.forEach((v, t) => { const n = map(t); if (n >= 0) out[n] = v; });
-    for (let i = 0; i < out.length; ++i) if (out[i] === undefined) out[i] = -1;
-    while (out.length && out[out.length - 1] < 0) out.pop();
-    if (!O.equal(out, x.pc)) ops.push(out.length ? O.set(['sections', k, 'pc'], out) : O.set(['sections', k, 'pc'], undefined));
+    if (Array.isArray(x.pc)) {
+      /** @type {number[]} */ const out = []; x.pc.forEach((v, t) => { const n = map(t); if (n >= 0) out[n] = v; });
+      for (let i = 0; i < out.length; ++i) if (out[i] === undefined) out[i] = -1;
+      while (out.length && out[out.length - 1] < 0) out.pop();
+      if (!O.equal(out, x.pc)) ops.push(out.length ? O.set(['sections', k, 'pc'], out) : O.set(['sections', k, 'pc'], undefined));
+    }
+    if (Array.isArray(x.vowel)) {
+      /** @type {string[]} */ const out = []; x.vowel.forEach((v, t) => { const n = map(t); if (n >= 0) out[n] = v; });
+      for (let i = 0; i < out.length; ++i) if (out[i] === undefined) out[i] = '';
+      while (out.length && !out[out.length - 1]) out.pop();
+      if (!O.equal(out, x.vowel)) ops.push(out.length ? O.set(['sections', k, 'vowel'], out) : O.set(['sections', k, 'vowel'], undefined));
+    }
   });
   // the KEY ZONES follow their tracks (section 59); a zone of a track removed goes with it
   if (Array.isArray(s.zones) && s.zones.length) {
@@ -332,11 +339,13 @@ E.duplicateTrack = (s, i) => {
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
-  // the copy plays what the original does in every scene, and changes sound where it does
-  const pcs = (s.sections || []).map((x, k) => {
-    if (!Array.isArray(x.pc) || x.pc.length <= i) return null;
-    const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); return O.set(['sections', k, 'pc'], v);
-  }).filter(x => x !== null);
+  // the copy plays what the original does in every scene, and changes sound/vowel where it does
+  const pcs = (s.sections || []).flatMap((x, k) => {
+    /** @type {Op[]} */ const out = [];
+    if (Array.isArray(x.pc) && x.pc.length > i) { const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); out.push(O.set(['sections', k, 'pc'], v)); }
+    if (Array.isArray(x.vowel) && x.vowel.length > i) { const v = x.vowel.slice(); v.splice(i + 1, 0, x.vowel[i]); out.push(O.set(['sections', k, 'vowel'], v)); }
+    return out;
+  });
   const zones = Array.isArray(s.zones) && s.zones.some(x => x.t > i) ? [O.set(['zones'], s.zones.map(x => x.t > i ? Object.assign({}, x, { t: x.t + 1 }) : x))] : []; // (the KEY ZONES follow their tracks)
   const scenes = s.scenes.map((sc, k) => {
     const v = sc.pats.slice();
@@ -373,6 +382,18 @@ const pcOps = (s, t, f) => (s.sections || []).map((x, k) => {
 }).filter(x => x !== null);
 // section k sends track t sound v (-1: no change)
 E.setPc = (s, k, t, v) => { const x = s.sections[k]; if (!x || !s.tracks[t] || v < -1 || v > (s.tracks[t].sounds || []).length) return []; return pcOps(s, t, (now, j) => j === k ? v : now); };
+// section k sings track t on vowel v ('' inherits the track's choice)
+E.setSectionVowel = (s, k, t, v) => {
+  const x = s.sections[k];
+  if (!x || !s.tracks[t]) return [];
+  const list = Array.isArray(x.vowel) ? x.vowel.slice() : [];
+  const now = list[t] || '', want = v || '';
+  if (want === now) return [];
+  while (list.length <= t) list.push('');
+  list[t] = want;
+  while (list.length && !list[list.length - 1]) list.pop();
+  return [O.set(['sections', k, 'vowel'], list.length ? list : undefined)];
+};
 // the track's sound kept as a new track sound (a copy: edit the sound on, and switch between them)
 E.addSound = (s, t) => {
   const tr = s.tracks[t]; if (!tr || (tr.sounds || []).length >= (M().MAX_SOUNDS || 15)) return [];

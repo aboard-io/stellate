@@ -114,7 +114,7 @@ interface Track {
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
   /** the track whose instrument its notes play (-1 or none: its own) */
   playsInto?: number; still?: number;
-  lang?: string; wordsFrom?: number;
+  lang?: string; vowel?: string; wordsFrom?: number;
   /** more than one note at a time on a track that sings, and the track whose echo or hum this one is (os/app/singers.js) */
   manyVoices?: ManyVoices; voiceOf?: number;
   eq?: any; out?: number; vca?: number; free?: number; freeKind?: string; timeBase?: string; fps?: number; freeClips?: any[]; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
@@ -124,7 +124,7 @@ interface Track {
 /** beats: how much later an echo is; was: the singer's own settings, to go back to */
 interface ManyVoices { how: 'TOGETHER' | 'DOUBLE' | 'ECHO' | 'THIRD' | 'TOP' | 'HUM'; beats?: number; apart?: string; hum?: string; third?: string; was?: { choir: number; harmony: number; mixed: number } | null }
 interface Scene { /** the scene it is a copy of, made for a clip (os/doc/cells.js) */ made?: string; id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string; /** its picture in the film (os/app/film.js) */ picture?: any }
-interface Section { /** cut from the one before it, which had so many bars; put after the end, for a clip (os/doc/cells.js) */ on?: number; grown?: number; transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
+interface Section { /** cut from the one before it, which had so many bars; put after the end, for a clip (os/doc/cells.js) */ on?: number; grown?: number; transition?: { beat?:number; beats?:number; mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length?: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[]; vowel?: string[]; /** its own picture, and the change it comes in with (os/app/film.js) */ picture?: any; entrance?: any }
 /** a chord of a sequence. As the composer voices it (each optional): voicing, the notes in semitones from the root
  * placed at C4 (H.voicingRoot: 60 + the root's pitch class), the whole chord as it sounds; addBass (1), the root
  * doubled an octave below; pedal, a bass note held under this chord and the span - 1 chords after it */
@@ -320,6 +320,7 @@ interface S88EditsApi {
   moveTrack(s: Song, from: number, to: number): Op[];
   // track sounds
   setPc(s: Song, k: number, t: number, v: number): Op[];
+  setSectionVowel(s: Song, k: number, t: number, v: string): Op[];
   addSound(s: Song, t: number): Op[];
   editSound(s: Song, t: number, p: number): Op[];
   removeSound(s: Song, t: number, p: number): Op[];

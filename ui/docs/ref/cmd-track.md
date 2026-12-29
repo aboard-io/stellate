@@ -106,6 +106,7 @@ Table: Commands on this page
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
 | [`track.unfreeze`](#track-unfreeze) | Return to the original notes, clips and effects. |
 | [`track.vca`](#track-vca) | Makes the level of a track follow the VCA fader of a bus. |
+| [`track.vowel`](#track-vowel) | Sets the selected singing track to sing its notes on a vowel while keeping its written words intact. |
 | [`track.width`](#track-width) | Sets how wide a track is between left and right. |
 | [`track.word`](#track-word) | Sets which word of the lyric the track sings next. |
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
@@ -2496,6 +2497,33 @@ song.tracks[1].vca: added 1
 ```
 
 See also: [`bus.vca`](cmd-track.md#bus-vca).
+
+## track.vowel
+
+```text
+track.vowel value=NUMBER
+```
+
+Sets the selected singing track to sing its notes on a vowel while keeping its written words intact. Choosing `"WORDS"` sings the written words again.
+
+Table: Arguments of track.vowel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | WORDS, AH, EH, EE, OH, OO | WORDS | `"WORDS"` sings the written words, or `"AH"`, `"EH"`, `"EE"`, `"OH"`, or `"OO"` sings on that vowel. |
+
+Needs: a melodic track.
+
+```spl alone
+track.select track=6
+track.vowel value="AH"
+```
+
+```result
+song.tracks[6].vowel: added "AH"
+```
+
+See also: [`section.vowel`](cmd-arrange.md#section-vowel), [`track.lang`](cmd-track.md#track-lang), [`words.set`](cmd-words.md#words-set).
 
 ## track.width
 

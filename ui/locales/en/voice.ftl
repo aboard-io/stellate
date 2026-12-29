@@ -212,3 +212,17 @@ voice-draw-first = Draw some notes first, then type their words
 # Inside a note that is hollow, since it is not heard: a second track hums it, or nothing does.
 voice-note-hums = hums
 voice-note-silent = silent
+
+## Singing on a vowel while keeping the written words
+
+voice-sing-as = Sing
+voice-sing-section = This section
+voice-sing-own = Only here
+voice-vowel-words = Words
+voice-vowel-ah = Ah
+voice-vowel-eh = Eh
+voice-vowel-ee = Ee
+voice-vowel-oh = Oh
+voice-vowel-oo = Oo
+voice-vowel-kept = Singing on { $vowel }. Your words stay here and return when you pick Words.
+voice-vowel-words-here = Singing words in this section.

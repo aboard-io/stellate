@@ -14986,7 +14986,7 @@
   "group": "Commands",
   "number": "7.125",
   "path": "ref/cmd-arrange",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "arrange-locate",
@@ -15187,6 +15187,10 @@
    {
     "id": "section-unlink",
     "text": "section.unlink"
+   },
+   {
+    "id": "section-vowel",
+    "text": "section.vowel"
    },
    {
     "id": "related-topics",
@@ -21962,7 +21966,7 @@
   "group": "Commands",
   "number": "7.164",
   "path": "ref/cmd-track",
-  "cells": 99,
+  "cells": 100,
   "heads": [
    {
     "id": "bus-add",
@@ -22327,6 +22331,10 @@
    {
     "id": "track-vca",
     "text": "track.vca"
+   },
+   {
+    "id": "track-vowel",
+    "text": "track.vowel"
    },
    {
     "id": "track-width",

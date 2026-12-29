@@ -2988,6 +2988,7 @@ This index lists every function, library function, command and block word of SPL
 - [section.txLength](cmd-arrange.md#section-txlength), Arrangement commands
 - [section.txMix](cmd-arrange.md#section-txmix), Arrangement commands
 - [section.unlink](cmd-arrange.md#section-unlink), Arrangement commands
+- [section.vowel](cmd-arrange.md#section-vowel), Arrangement commands
 - [sectiondrums](lib-genres.md#sectiondrums), The genres library
 - [sectionplays](lib-genres.md#sectionplays), The genres library
 - [sections](lib-river-form.md#sections), The river-form library
@@ -3569,6 +3570,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.tuning](cmd-track.md#track-tuning), Track, bus and zone commands
 - [track.unfreeze](cmd-track.md#track-unfreeze), Track, bus and zone commands
 - [track.vca](cmd-track.md#track-vca), Track, bus and zone commands
+- [track.vowel](cmd-track.md#track-vowel), Track, bus and zone commands
 - [track.width](cmd-track.md#track-width), Track, bus and zone commands
 - [track.word](cmd-track.md#track-word), Track, bus and zone commands
 - [track.wordsFrom](cmd-track.md#track-wordsfrom), Track, bus and zone commands

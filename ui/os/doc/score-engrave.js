@@ -570,6 +570,7 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
       gn.step = orig.step; gn.noteIdx = orig.noteIdx ?? orig.i; gn.trackIdx = orig.trackIdx;
       gn.fi = orig.fi || orig.technical?.fingering || gn.fi;
       gn.w = orig.w || orig.words?.[0] || gn.w;
+      gn.extender = orig.extender || gn.extender;
       gn.articulations = orig.articulations; gn.ornaments = orig.ornaments; gn.slur = orig.slur;
       gn.technical = orig.technical; gn.harmony = orig.harmony; gn.grace = orig.grace;
       gn.dy = orig.dy || orig.dynamics?.[0] || gn.dy; gn.wedge = orig.wedge;
@@ -981,7 +982,7 @@ function layout(input, opts) {
               if (!fingers.has(x)) fingers.set(x, []);
               fingers.get(x).push(q.fi);
             }
-            if (showLyrics && !st.drums && q.w?.trim() && !/^[*_]$/.test(q.w.trim())) lyrics = true;
+            if (showLyrics && !st.drums && (q.extender || (q.w?.trim() && !/^[*_]$/.test(q.w.trim())))) lyrics = true;
             if (showDyn && q.dy && q.dy !== '>') dyn = true;
             if (showDyn && q.wedge) wedge = true;
           }
@@ -1344,6 +1345,18 @@ function engrave(input, opts = {}) {
       lines.forEach((sysSegs, vi) => {
         const chordPlacements = row.stems[vi];
         let lastDyn = '';
+        /** @type {number | null} */
+        let extX = null;
+        /** @type {number | null} */
+        let extEnd = null;
+        const flushExt = (/** @type {number | null} */ endX) => {
+          if (extX == null) return;
+          const x2 = endX != null ? endX : extEnd;
+          if (x2 != null && x2 > extX + sp * 0.4) {
+            bodySvg.push(`<line class="score-extender" x1="${f1(extX)}" y1="${f1(tY + row.lyricY + 1)}" x2="${f1(x2)}" y2="${f1(tY + row.lyricY + 1)}" stroke="${fg}" stroke-width="0.95"/>`);
+          }
+          extX = null; extEnd = null;
+        };
 
         for (let siSeg = 0; siSeg < sysSegs.length; ++siSeg) {
           const sg = sysSegs[siSeg], B = bars[sg.bi];
@@ -1547,15 +1560,28 @@ function engrave(input, opts = {}) {
             }
           }
 
-          // Lyrics beneath staff
+          // Lyrics beneath staff (including vocal extender lines)
           if (showLyrics && !stopT && !st.drums) {
             const word = chordNotes.map((/** @type {any} */ q) => (q.w || '').trim()).find(Boolean);
+            const ext = chordNotes.map((/** @type {any} */ q) => q.extender || '').find(Boolean);
+            if (ext !== 'continue' && ext !== 'stop') flushExt(null);
             if (word && word !== '*' && word !== '_') {
               const lx = x;
               bodySvg.push(`<text class="score-lyric" x="${f1(lx)}" y="${f1(tY + row.lyricY)}" ` +
                 `fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.85)}" ` +
                 `text-anchor="middle">${esc(word)}</text>`);
-
+            }
+            if (ext === 'start') {
+              const wHalf = word ? word.length * sp * 0.62 + sp * 0.55 : rx + sp * 0.35;
+              extX = x + wHalf;
+              extEnd = null;
+            } else if (ext === 'continue' || ext === 'stop') {
+              if (extX == null) {
+                const bl0 = sys.bars.find(b => b.bi === sg.bi);
+                extX = bl0 ? Math.min(x - rx, bl0.x0 + sp * 0.6) : x - rx;
+              }
+              extEnd = x + rx;
+              if (ext === 'stop') flushExt(Math.max(extX + sp * 1.2, extEnd));
             }
           }
 
@@ -1574,6 +1600,10 @@ function engrave(input, opts = {}) {
               }
             }
           }
+        }
+        if (extX != null) {
+          const sysRight = sys.bars[sys.bars.length - 1].x1 - sp * 0.4;
+          flushExt(Math.max(extX + sp * 1.2, extEnd ?? sysRight, sysRight));
         }
 
         // Stem positions are relative to the staff until painting.

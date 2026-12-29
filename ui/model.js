@@ -1845,6 +1845,174 @@ M.padOfKey = (tr, key, first = 36) => M.padOf(tr, key - first);
 M.newTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: M.COLORS[i % 8], mode: 0, patch: M.patch({}), kit: null, lyric: '', word: 0, level: 80, pan: 0,
   sends: [0, 0, 0], mute: 0, solo: 0, patterns: [M.newPattern('A')], cur: 0, div: 1, groove: 0, human: 0, shuffle: 0, snap: 1, midiCh: Math.min(16, i + 1),
   inserts: [], follow: o && o.mode === 3 ? 'OFF' : 'DEGREE', decay: 50, role: 'AUTO' }, o);
+
+// Sing a vowel over existing words: pre-engine note rewriting (no C++ change).
+M.VOWELS = ['WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'];
+M.VOWEL_NAMES = ['WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'];
+M.VOWEL_PH = { AH: 'AA1', EH: 'EH1', EE: 'IY1', OH: 'O1', OO: 'UW1' };
+M.VOWEL_TEXT = { AH: 'Ah', EH: 'Eh', EE: 'Ee', OH: 'Oh', OO: 'Oo' };
+M.vowelNorm = v => {
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < M.VOWELS.length) return M.VOWELS[v];
+  if (typeof v !== 'string') return null;
+  const u = v.trim().toUpperCase();
+  return M.VOWELS.includes(u) ? u : null;
+};
+M.vowelAt = (song, t, k) => {
+  const sv = k != null && k >= 0 ? song?.sections?.[k]?.vowel?.[t] : '';
+  if (sv && M.VOWELS.includes(sv)) return sv;
+  const tv = song?.tracks?.[t]?.vowel;
+  return tv && M.VOWELS.includes(tv) ? tv : 'WORDS';
+};
+/** Rewrite notes of a pattern to sing one pure vowel without mutating the song. */
+M.vowelNotes = (notes, vowel) => {
+  const ph = /** @type {Record<string, string>} */ (M.VOWEL_PH)[vowel];
+  if (!ph || !Array.isArray(notes) || !notes.length) return notes;
+  const order = notes.map((_, i) => i).sort((a, b) => (notes[a].s - notes[b].s) || (notes[b].n - notes[a].n));
+  /** @type {number[][]} */ const groups = [];
+  for (const i of order) {
+    const g = groups[groups.length - 1];
+    if (g && Math.abs(notes[i].s - notes[g[0]].s) < 0.001) g.push(i);
+    else groups.push([i]);
+  }
+  const hasWords = notes.some(n => (n.w && n.w !== '-' && n.w !== '_') || n.ph);
+  const out = notes.map(n => ({ ...n }));
+  let started = false, afterBreath = false;
+  for (const g of groups) {
+    const top = out[g[0]];
+    const shared = g.map(i => notes[i].ph ? '/' + notes[i].ph + '/' : (notes[i].w || '')).find(Boolean) || '';
+    for (const i of g) { delete out[i].w; delete out[i].ph; delete out[i].cl; }
+    if (shared === '_') {
+      top.w = '_';
+      afterBreath = true;
+      continue;
+    }
+    const slurred = started && !afterBreath && (shared === '-' || (hasWords && !shared) || !!top.g || ((top.j || 0) & 3) === 1);
+    if (slurred) top.w = '-';
+    else { top.ph = ph; started = true; afterBreath = false; }
+  }
+  return out;
+};
+/** Playback-only rewrite of a song for tracks/sections singing on a vowel. Returns `song` untouched when none do.
+ * @param {any} song @returns {any} */
+M.vowelPlayed = (/** @type {any} */ song) => {
+  if (!song || !Array.isArray(song.tracks)) return song;
+  const active = song.tracks.some((/** @type {any} */ tr) => tr && tr.vowel && tr.vowel !== 'WORDS')
+    || (song.sections || []).some((/** @type {any} */ sec) => Array.isArray(sec?.vowel) && sec.vowel.some((/** @type {string} */ v) => v && v !== 'WORDS'));
+  if (!active) return song;
+  /** @type {any[]} */ const sections = song.sections || [];
+  /** @type {any[] | null} */ let tracks = null;
+  /** @type {any[] | null} */ let scenes = null;
+  /** @type {any[] | null} */ let outSections = null;
+  const needTracks = () => (tracks ||= song.tracks.slice());
+  const needScenes = () => (scenes ||= (song.scenes || []).map((/** @type {any} */ sc) => ({ ...sc, pats: (sc.pats || []).slice() })));
+  const needSections = () => (outSections ||= sections.map((/** @type {any} */ sec) => ({ ...sec })));
+  const sceneById = (/** @type {string} */ id) => (scenes || song.scenes || []).findIndex((/** @type {any} */ sc) => sc && sc.id === id);
+  const rewritePat = (/** @type {any} */ p, /** @type {string} */ v) => {
+    const next = { ...p, notes: M.vowelNotes(p.notes || [], v) };
+    delete next.wordsLeft;
+    if (Array.isArray(p.subs) && p.subs.length) {
+      next.subs = p.subs.map((/** @type {any} */ u) => ({ ...u, vars: (u.vars || []).map((/** @type {any} */ vr) => ({ ...vr, notes: M.vowelNotes(vr.notes || [], v) })) }));
+    }
+    return next;
+  };
+  const effectiveFor = (/** @type {number} */ t, /** @type {number} */ k) => {
+    const tr = song.tracks[t];
+    if (!tr || tr.mode === 3 || tr.mode === 4) return 'WORDS';
+    const own = M.vowelAt(song, t, k);
+    if (own !== 'WORDS') return own;
+    const lead = tr.voiceOf;
+    if (lead != null && lead >= 0 && song.tracks[lead]?.manyVoices?.how !== 'HUM') return M.vowelAt(song, lead, k);
+    return 'WORDS';
+  };
+  song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
+    if (!tr || tr.mode === 3 || tr.mode === 4) return;
+    const lead = tr.voiceOf;
+    const trackDef = tr.vowel && tr.vowel !== 'WORDS' ? tr.vowel
+      : (lead != null && lead >= 0 && song.tracks[lead]?.manyVoices?.how !== 'HUM' ? (song.tracks[lead].vowel || 'WORDS') : 'WORDS');
+    const secVowels = sections.map((/** @type {any} */ _, /** @type {number} */ k) => effectiveFor(t, k));
+    const hasAny = trackDef !== 'WORDS' || secVowels.some((/** @type {string} */ v) => v !== 'WORDS');
+    if (!hasAny) return;
+    const nextTr = { ...tr, patterns: (tr.patterns || []).slice() };
+    delete nextTr.vowel;
+    if (trackDef !== 'WORDS') {
+      nextTr.lyric = '/' + M.VOWEL_PH[trackDef] + '/';
+      nextTr.word = 0;
+    }
+    if (tr.wordsFrom != null && tr.wordsFrom >= 0 && (tr.vowel && tr.vowel !== 'WORDS' || sections.some((/** @type {any} */ x) => x?.vowel?.[t] && x.vowel[t] !== 'WORDS'))) {
+      nextTr.wordsFrom = -1;
+    }
+    // Zero operator vowel formant shift when the track sings a pure vowel throughout so formants match the chosen vowel.
+    const allPure = trackDef !== 'WORDS' && secVowels.every((/** @type {string} */ v) => v !== 'WORDS');
+    if (allPure && nextTr.patch?.ops?.some((/** @type {any} */ o) => o?.type === 'VOICE' && o.vowel)) {
+      nextTr.patch = { ...nextTr.patch, ops: nextTr.patch.ops.map((/** @type {any} */ o) => o?.type === 'VOICE' && o.vowel ? { ...o, vowel: 0 } : o) };
+    }
+    // Map each pattern index to the distinct vowel modes used by sections playing it.
+    /** @type {Map<number, Set<string>>} */ const uses = new Map();
+    sections.forEach((/** @type {any} */ sec, /** @type {number} */ k) => {
+      const sc = (scenes || song.scenes || [])[sceneById(sec.scene)];
+      const p = sc?.pats?.[t] ?? -1;
+      if (p < 0 || !nextTr.patterns[p]) return;
+      let set = uses.get(p);
+      if (!set) { set = new Set(); uses.set(p, set); }
+      set.add(secVowels[k]);
+    });
+    /** @type {Map<string, number>} */ const clonedPat = new Map();
+    nextTr.patterns.forEach((/** @type {any} */ p, /** @type {number} */ pi) => {
+      const set = uses.get(pi);
+      if (!set) {
+        if (trackDef !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, trackDef);
+        return;
+      }
+      if (set.size === 1) {
+        const only = [...set][0];
+        if (only !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, only);
+        return;
+      }
+      // Shared pattern with mixed vowel modes across sections: keep original for WORDS (or trackDef), clone for others.
+      const keep = set.has('WORDS') ? 'WORDS' : trackDef;
+      if (keep !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, keep);
+      for (const v of set) {
+        if (v === keep) continue;
+        if (nextTr.patterns.length >= 64) break;
+        const ni = nextTr.patterns.length;
+        nextTr.patterns.push(v === 'WORDS' ? p : rewritePat(p, v));
+        clonedPat.set(pi + ':' + v, ni);
+      }
+    });
+    if (clonedPat.size) {
+      const scList = needScenes(), secList = needSections();
+      // Track which sections need a scene clone when a scene is shared by sections with different vowels.
+      /** @type {Map<string, string>} */ const sceneFor = new Map();
+      secList.forEach((/** @type {any} */ sec, /** @type {number} */ k) => {
+        const v = secVowels[k], si = scList.findIndex((/** @type {any} */ x) => x && x.id === sec.scene);
+        if (si < 0) return;
+        const pi = scList[si].pats?.[t] ?? -1;
+        const target = clonedPat.get(pi + ':' + v);
+        if (target == null) return;
+        const sharedScene = secList.some((/** @type {any} */ other, /** @type {number} */ ok) => ok !== k && other.scene === sec.scene && secVowels[ok] !== v);
+        if (!sharedScene) { scList[si].pats[t] = target; return; }
+        const key = sec.scene + ':' + t + ':' + v;
+        let id = sceneFor.get(key);
+        if (!id && scList.length < 64) {
+          id = sec.scene + '_v' + scList.length;
+          const copy = { ...scList[si], id, pats: scList[si].pats.slice() };
+          copy.pats[t] = target;
+          scList.push(copy);
+          sceneFor.set(key, id);
+        }
+        if (id) sec.scene = id;
+      });
+    }
+    needTracks()[t] = nextTr;
+  });
+  if (!tracks) return song;
+  const cleanSections = (outSections || sections).map((/** @type {any} */ sec) => {
+    if (!sec?.vowel) return sec;
+    const { vowel, ...rest } = sec; void vowel;
+    return rest;
+  });
+  return { ...song, tracks, ...(scenes ? { scenes } : {}), sections: cleanSections };
+};
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 // Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 3, a scene
 // of every track's first pattern placed once for four bars, a chord sequence of the key's tonic under it

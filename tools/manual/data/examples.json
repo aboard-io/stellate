@@ -1307,6 +1307,9 @@
  "section.transition": {
   "src": "section.transition section=0 mode=\"BUILD\""
  },
+ "section.vowel": {
+  "src": "section.vowel section=0 track=1 value=\"AH\""
+ },
  "sel.all": {
   "src": "sel.all"
  },
@@ -1558,6 +1561,9 @@
  },
  "track.lang": {
   "src": "track.select track=1\ntrack.lang value=\"JA\""
+ },
+ "track.vowel": {
+  "src": "track.select track=1\ntrack.vowel value=\"AH\""
  },
  "track.level": {
   "src": "track.level track=6 value=69"
