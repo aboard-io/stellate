@@ -253,5 +253,102 @@ await check('an inverted chord moves by an octave as a whole',async()=>{
 await parity('an added bass overrides the inversion',{chords:[I,{...I,inv:1,addBass:1}],notes:[60,64,67].map(n=>note(n))});
 await parity('inversion and chord tones',{track:{follow:'CHORD TONES'},chords:[I,{...I,inv:1}],notes:[61,65,67].map(n=>note(n))});
 await parity('mixed beat lengths',{chords:[{...I,beats:.5},{...IV,beats:1.25},{...V,beats:2.25}],notes:[0,4,8,12].map(s=>note(60,s))});
+// Derive expected attacks from the old performance, independently of the
+// editor and its play map. A null bar is a newly inserted rest.
+async function splice(s,command,args,order) {
+  Doc.load(s);
+  const before=played(M.song);
+  const want=order.flatMap((src,dst)=>src==null?[]:before
+    .filter(([at])=>Math.floor(at/1600)===src)
+    .map(([at,t,n])=>[at+(dst-src)*1600,t,n]));
+  await C.exec(command,args);
+  assert.deepEqual(played(M.song),want,command+' engine');
+  for(const preserveRepeats of [false,true]) {
+    const page=S.fromSong(M.song,{preserveRepeats});
+    assert.deepEqual(unfolded(page),want,command+' page '+preserveRepeats);
+    if(preserveRepeats && command==='notation.repeat.set')
+      assert.equal(page.repeats.length,1);
+  }
+}
+let seed=1977;
+const random=n=>Math.floor((seed=seed*16807%2147483647)*n/2147483647);
+for(const follow of ['OFF','DEGREE','SEMITONE','CHORD TONES']) {
+  for(let i=0;i<3;++i) await check('cut '+follow+' '+i,async()=>{
+    const bars=4+random(3), len=[12,16,24][i], at=1+random(bars-2);
+    const chords=[I,IV,V,{deg:'vi',q:'MIN'}].map(c=>({...c,beats:1+random(12)/2}));
+    const s=song({bars,len,chords,home:i===1?V:null,track:{follow,
+      clock:i===0?'RESET':'FREE',...i===2?{tuning:equal(19)}:{}},
+      notes:Array.from({length:len/4},(_,j)=>note(54+random(15),j*4))});
+    if (i===2) {
+      s.sections=[{scene:'a',bars:at+1,repeat:1},{scene:'b',bars:bars-at-1,repeat:1}];
+      s.scenes.push({...s.scenes[0],id:'b',prog:'q'});
+      s.progs.push({id:'q',name:'Q',chords:chords.slice().reverse(),home:I});
+    }
+    const order=Array.from({length:bars},(_,j)=>j);
+    const a=order.slice(0,at), b=order.slice(at);
+    await splice(s,'notation.bar.remove',{at,count:1},[...a,...b.slice(1)]);
+    await splice(s,'notation.bar.insert',{at,count:1},[...a,null,...b]);
+    const count=i===2?2:1;
+    await splice(s,'notation.repeat.set',{fromBar:at,toBar:at+count-1,times:2},[...a,...b.slice(0,count),...b]);
+  });
+}
+await check('repeat sign over the second chord',async()=>{
+  const s=song({bars:4,chords:[I,IV,V,{deg:'vi',q:'MIN',beats:4}]});
+  await splice(s,'notation.repeat.set',{fromBar:1,toBar:1,times:2},[0,1,1,2,3]);
+  assert.deepEqual(keys(),[60,65,65,55,57]);
+  const svg=window.S88ScoreEngrave.svgFile(S.fromSong(M.song,{preserveRepeats:true}));
+  assert.match(svg,/class="score-repeat" data-bar="1" data-times="2"/);
+  await splice(s,'notation.bar.remove',{at:1,count:1},[0,2,3]);
+  assert.deepEqual(keys(),[60,55,57]);
+});
+await check('a metre change after setting a repeat preserves the closing bar',async()=>{
+  Doc.load(song({bars:4,chords:[I,IV,V,{deg:'vi',q:'MIN',beats:4}]}));
+  await C.exec('notation.repeat.set',{fromBar:1,toBar:1,times:2});
+  for (const num of [3,4]) {
+    await C.exec('notation.attr.set',{bar:1,num});
+    const page=S.fromSong(M.song,{preserveRepeats:true});
+    assert.equal(page.bars[1].lenBeats,num);
+    assert.deepEqual(page.playOrder,[0,1,1,2,3]);
+    assert.deepEqual(keys(),[60,65,65,55,57]);
+    assert.deepEqual(unfolded(page),played(M.song));
+  }
+});
+await check('mixed metre across a chord and a physical bar',async()=>{
+  Doc.load(song({bars:4,chords:[I,IV,V],notes:[0,4,8,12].map(i=>note(60,i))}));
+  await C.exec('notation.attr.set',{bar:1,num:3,den:4});
+  const before=keys();
+  await C.exec('notation.repeat.set',{fromBar:1,toBar:1,times:2});
+  const want=[...before.slice(0,7),...before.slice(4)];
+  assert.deepEqual(played(M.song).map(x=>x[2]),want);
+  assert.deepEqual(keys(),want);
+  assert.deepEqual(unfolded(S.fromSong(M.song,{preserveRepeats:true})),played(M.song));
+});
+await check('loop conditions and a FREE clock move with the played bars',async()=>{
+  for (const clock of ['FREE','RESET']) {
+    const s=song({bars:6,track:{clock},notes:[note(60),note(67,8,{c:2})]});
+    s.tracks[0].patterns[0].lanes=[{dst:'VELOCITY',on:1,steps:3,play:'PINGPONG',vals:[61,87,98]}];
+    await splice(s,'notation.bar.remove',{at:1,count:1},[0,2,3,4,5]);
+    const values=so=>S.timeline(so).sections.flatMap(({a,b,sc})=>{
+      const p=so.tracks[0].patterns[sc.pats[0]], at=clock==='FREE'?a:0;
+      return window.S88CellMusic.lanesOf(p,at,at+b-a)[0].vals;
+    });
+    const v=values(s);
+    assert.deepEqual(values(M.song),[...v.slice(0,16),...v.slice(32)]);
+  }
+});
+await check('the roll edits the displayed key in a track tuning',async()=>{
+  Doc.load(song({track:{tuning:equal(19)},chords:[I,IV],notes:[]}));
+  C.front({track:0,pattern:0});
+  const view=H.view(M.song,M.song.tracks[0],16);
+  assert(view.on);
+  const n=view.heard(4,60);
+  assert.notEqual(n,60);
+  await C.exec('note.add',{heardAt:view.from,notes:[note(n,4)]});
+  const raw=M.song.tracks[0].patterns[0].notes[0];
+  assert.notEqual(raw.n,n);
+  assert.equal(view.read(raw).n,n);
+  assert.equal(played(M.song).at(-1)[2],n);
+  assert.equal(keys().at(-1),n);
+});
 assert.deepEqual(failures,[]);
 console.log('ok   sounding score, commands and pen lines');

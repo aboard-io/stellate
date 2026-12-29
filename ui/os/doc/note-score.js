@@ -225,7 +225,8 @@ const valueAt = (/** @type {number[][]} */ list, /** @type {number} */ t) => { l
 
 /** @param {any} score @param {{patches:any[], kits:any[], into?:any}} o */
 X.toSong = (score, o) => {
-  const M = root.S88, S = root.S88Schema, told = { doubled: 0, joined: /** @type {string[]} */ ([]), out: /** @type {string[]} */ ([]) }, left = (score.left || []).slice(), into = o.into || null;
+  const M = root.S88, S = root.S88Schema, told = { doubled: 0, joined: /** @type {string[]} */ ([]), out: /** @type {string[]} */ ([]) }, left = (score.left || []).slice();
+  let into = o.into || null;
   let scoreSrc = score;
   const isStructured = Array.isArray(score.bars) && Array.isArray(score.playOrder) && score.playOrder.length > score.bars.length && score.writtenBars == null && (score.repeats?.length || score.jumps?.length);
   if (isStructured) {
@@ -306,9 +307,19 @@ X.toSong = (score, o) => {
   // ---- the windows, a section each. Into a song: its own sections, and more after them where the notes go on
   const divs = parts.map(p => divOf(p.notes, pad)), marks = new Map(); for (const m of scoreSrc.marks || []) { const q = Math.round(m.t * 4 + pad); const at = m.t < 1e-6 ? 0 : q; if (!marks.has(at)) marks.set(at, m.text); }
   let most = Math.min(256, ...divs.map(d => Math.floor(256 * DIVS[d] / 16) * 16)); if (total / most > 60 && most < 256) { divs.fill(1); most = 256; }
-  const win = /** @type {{a:number, b:number, name:string, k:number, part:number}[]} */ ([]);
-  if (into) { let c = 0; into.sections.forEach((/** @type {any} */ sec, /** @type {number} */ k) => { for (let r = 0; r < (sec.repeat || 1); ++r) { const long = (sec.bars || 4) * 16; for (let q = 0; q < long; q += most) win.push({ a: c + q, b: c + Math.min(long, q + most), name: '', k, part: q || r ? 1 : 0 }); c += long; } }); if (total > c) { const more = cuts(new Set([...lines].map(q => q - c)), new Set([...marks.keys()].map(q => q - c)), total - c, barSteps, most); for (let i = 0; i + 1 < more.length; ++i) win.push({ a: c + more[i], b: c + more[i + 1], name: '', k: -1, part: 0 }); } }
-  else { let at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65 && marks.size) at = cuts(lines, new Set(), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1, part: 0 }); }
+  const win = /** @type {{a:number, b:number, name:string, k:number}[]} */ ([]);
+  if (into) {
+    const d=root.S88SectionCut.divide(into,most);
+    if (d.why) throw new Error(d.why);
+    into=d.s;
+    let c=0;
+    into.sections.forEach((sec,k)=>{
+      const a=c;
+      c+=sec.bars*16;
+      win.push({a,b:c,name:'',k});
+    });
+    if (total > c) { const more = cuts(new Set([...lines].map(q => q - c)), new Set([...marks.keys()].map(q => q - c)), total - c, barSteps, most); for (let i = 0; i + 1 < more.length; ++i) win.push({ a: c + more[i], b: c + more[i + 1], name: '', k: -1 }); } }
+  else { let at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65 && marks.size) at = cuts(lines, new Set(), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1 }); }
   const label = (/** @type {number} */ a, /** @type {number} */ b) => { const on = bars.map((/** @type {any} */ x, /** @type {number} */ i) => ({ i, a: x.t * 4 + pad, b: (x.t + x.len) * 4 + pad })).filter((/** @type {any} */ x) => x.b > a + 0.01 && x.a < b - 0.01), n0 = pad ? 0 : 1; return on.length ? 'BARS ' + (on[0].i + n0) + (on.length > 1 ? '-' + (on[on.length - 1].i + n0) : '') : 'END'; };
   for (const w of win) w.name = String(marks.get(w.a) || label(w.a, w.b)).slice(0, 24);
   const stray = [...marks.keys()].filter(q => q < total && !win.some(w => w.a === q)).length; if (stray && !into) left.push(many(stray, 'mark') + ' inside a section left out: a section starts on a line of four beats');
@@ -427,9 +438,7 @@ X.toSong = (score, o) => {
     if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {any} */ x) => x.id === base).pats.splice(T0, added.length, ...grid[k]); }
       else { to = free(); const src = from ? clone(song.scenes.find((/** @type {any} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(grid[k]) }); }
       taken.set(id, to); }
-    const sec = from ? clone(from) : {}, tail = win[k + 1] && win[k + 1].k === w.k && win[k + 1].part; if (tail || w.k < 0) delete sec.transition; if (w.part) { delete sec.picture; delete sec.entrance; }
-    const was = sections[sections.length - 1]; if (was && w.part && was.scene === to && was.bars * 16 === w.b - w.a && !was.transition && (was.repeat || 1) < 64) { was.repeat = (was.repeat || 1) + 1; if (sec.transition) was.transition = sec.transition; return; }
-    sections.push({ ...sec, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
+    sections.push({ ...from, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
   });
   if (song.scenes.length > 64) throw new Error('There is no room: with these parts the song would need ' + song.scenes.length + ' scenes, and 64 is the most');
   if (sections.length > 512) throw new Error('There is no room: the song would have more than 512 sections');
@@ -629,6 +638,8 @@ X.timeline = (song,heard=undefined) => {
           song.tracks.forEach((tr,t)=>{
             const pat=tr.patterns?.[r.sc.pats[t]], div=DIVS[tr.div??1]||1;
             if (pat) for (const size of [pat.len,...(pat.padSteps||[])]) if (size) periods.add(size*div);
+            if (pat) for (const n of pat.notes) if (n.c>=1 && n.c<=3)
+              periods.add((pat.padSteps?.[n.n]||pat.len)*div*(n.c+1));
           });
           cycles.set(r.sc,periods);
         }
@@ -717,6 +728,7 @@ X.timeline = (song,heard=undefined) => {
         const list=len===pat.len && made?.[pass%made.length] || pat.notes;
         list.forEach((n,i)=>{
           const step=first+pass*size+n.s*div;
+          if (n.c>=1 && n.c<=3 && pass%(n.c+1)) return;
           if (period(n)===len && n.s<len && step>=from-1e-6 && step<to-1e-6)
             put(n,step,list===pat.notes?i:-1,p,div);
         });
@@ -757,32 +769,57 @@ X.remapMarks = (song,after,score,sources) => {
 // source intervals as score-follow. Reuse intact sections and scenes.
 X.syncRepeats = (song,opts={}) => {
   const O=root.S88Ops, E=root.S88Edits, K=root.S88Chalk;
-  const old=X.timeline(song), meta=opts.nextScore||song.score||{};
+  const old=X.timeline(song), meta=opts.nextScore||old.expanded||song.score||{};
+  const Cut=root.S88SectionCut;
+  // Carry effective program changes over a deleted section, or back
+  // to the beginning of a repeated run. Do not retrigger at each cut.
+  let state=song.tracks.map(()=>0), playing=state;
+  const sounds=old.sections.map(({sec})=>{
+    if (sec.pc) state=state.map((v,t)=>sec.pc[t]>=0?sec.pc[t]:v);
+    return state;
+  });
   const repeats=opts.repeats??old.repeats, jumps=opts.jumps??meta.jumps??[];
   const N=opts.writtenBars??old.count, pm=X.resolveRepeats(N,repeats,jumps);
-  const measure=measures(song,meta), runs=[], used=new Map();
+  const measure=measures(opts.nextSong||song,meta), runs=[], used=new Map();
   let total=0;
-  function push(r,a,len) {
+  function push(r,a,len,blank=false) {
     const last=runs.at(-1);
-    if (last && r===last.r && (!r || last.a+last.len===a)) last.len+=len;
-    else runs.push({r,a,len,start:total});
+    if (last && blank===last.blank && r===last.r && last.a+last.len===a) last.len+=len;
+    else runs.push({r,a,len,blank,start:total});
     total+=len;
   }
   for (const w of pm.playOrder) {
     const i=opts.sources?.[w]??w;
     let left=measure(w).len;
+
     if (i>=0) {
       const src=old.bar(i), pass=used.get(i)||0;
       used.set(i,pass+1);
       let at=src.passes[pass]??src.at;
-      for (const r of old.sections) {
-        if (r.b<=at || !left) continue;
-        const n=Math.min(left,r.b-at);
+      const stop=at+src.len;
+      // Never borrow from the following measure when a bar grows,
+      // or silently discard attacks when a repeated bar gets shorter.
+      if (left<src.len) {
+        for (let k=old.sectionAt(at+left);old.sections[k]?.a<stop;++k) {
+          let occupied=false;
+          for (let t=0;t<song.tracks.length;++t)
+            old.attacks(t,k,at+left,stop,null,()=>{ occupied=true; });
+          if (occupied) return {ok:false,why:'The shorter measure would cut notes from bar '+(i+1)+'.'};
+        }
+      }
+      for (let k=old.sectionAt(at);left && at<stop && k<old.sections.length;++k) {
+        const r=old.sections[k];
+        const n=Math.min(left,r.b-at,stop-at);
         push(r,at,n);
         at+=n; left-=n;
+        if (left && at===stop) { push(r,at,left,true); left=0; }
       }
     }
-    if (left) push(null,0,left);
+    if (left) {
+      const next=i<0 ? opts.sources.slice(w+1).find(x=>x>=0) : null;
+      const at=next==null?old.total:old.bar(next).at;
+      push(old.sections[old.sectionAt(at)]||old.sections.at(-1),at,left,true);
+    }
   }
   if (pm.barToPlayed.some(l=>!l.length))
     return {ok:false,why:'A bar is never played'};
@@ -790,21 +827,22 @@ X.syncRepeats = (song,opts={}) => {
   if (!repeats.length) delete score.repeats;
   if (!jumps.length) delete score.jumps;
   if (!repeats.length && !jumps.length && !(total%16)) delete score.playMap;
-  if (total%16) push(null,0,16-total%16);
-  const d=root.S88Piece.draft(song), sections=[], pieces=[];
+  if (total%16) {
+    const last=runs.at(-1);
+    push(last.r,last.a+last.len,16-total%16,true);
+  }
+  const d=root.S88Piece.draft(opts.nextSong||song), sections=[], pieces=[];
   const fail={ok:false,why:'No room for these bars'};
   if (total>512*256*16) return fail;
   const limit=16*Math.floor(16*Math.min(1,...song.tracks.map(tr=>DIVS[tr.div??1]||1)));
   for (let start=0,i=0;start<total;) {
     const first=runs[i], r=first.r, src=r?.sc;
-    const whole=r && first.start===start && first.a===r.a && first.len===r.b-r.a;
+    const whole=r && !first.blank && first.start===start && first.a===r.a && first.len===r.b-r.a;
     const same=whole && song.tracks.every((tr,t)=>{
       const pat=tr.patterns[src.pats[t]];
       if (!pat || tr.clock!=='FREE' || start===r.a) return true;
       const shift=(start-r.a)/(DIVS[tr.div??1]||1);
-      return !(shift%pat.len) && !pat.padSteps?.some(n=>n && shift%n) &&
-        !pat.lanes?.some(l=>l.play==='ONCE' ||
-          shift%((l.steps||pat.len)*(l.play==='PINGPONG'?2:1)));
+      return shift%K.periodOf(pat)===0;
     });
     let end=start;
     const list=[];
@@ -817,52 +855,73 @@ X.syncRepeats = (song,opts={}) => {
       if (end===run.start+run.len) ++i;
     } while (end%16);
     const bars=(end-start)/16;
-    pieces.push(list.map(q=>q.r?{a:q.a,len:q.len}:{a:0,len:q.len,blank:true}));
-    if (same) sections.push(r.sec);
-    else {
-      const source=list.find(q=>q.r)?.r, scene=source?.sc, pats=[];
-      // A physical section cannot switch programs or chords partway
-      // through. Never silently give a second part the first one's sound.
-      const settings=({sc,sec})=>{
-        const {name,color,id,pats,...sound}=sc;
-        const {scene,bars,repeat,...part}=sec;
-        return {sound,part};
+    pieces.push(list.map(q=>q.r && !q.blank?{a:q.a,len:q.len}:{a:0,len:q.len,blank:true}));
+    const source=list.find(q=>q.r && !q.blank)?.r, scene=source?.sc, pats=[];
+    let sec=source?.sec;
+    if (!same) {
+      const real=list.filter(q=>q.r && !q.blank);
+      const settings=({sc})=>{
+        const {name,color,id,pats,prog,made,...sound}=sc;
+        return sound;
       };
-      if (list.some(q=>q.r && q.r!==source &&
-          !O.equal(settings(source),settings(q.r))))
+      if (real.some(q=>q.r!==source && (!O.equal(settings(source),settings(q.r)) ||
+          !O.equal(sounds[source.k],sounds[q.r.k]))))
         return {ok:false,why:'Different settings in one section'};
+      sec={};
+      for (const q of real) {
+        const cut=Cut.part(q.r.sec,(q.a-q.r.a)/4,q.len/4);
+        if (cut.why) return {ok:false,why:cut.why};
+        if (q===real[0]) sec=cut.sec;
+        const tx=cut.sec.transition;
+        if (tx && (q.dst || q.len!==end-start)) {
+          if (q!==real[0] && sec.transition) return {ok:false,why:'Two transitions would occupy one section.'};
+          sec.transition={...tx,beat:q.dst/4+Cut.turning({...cut.sec,bars:q.len/16,repeat:1}).from};
+        }
+      }
+      const harmony=Cut.progression(d,list.map(q=>({
+        sc:q.r?.sc||song.scenes[0],at:(q.a-(q.r?.a||0))/4,size:q.len/4
+      })));
+      if (harmony.why) return {ok:false,why:harmony.why};
       for (const [t,tr] of song.tracks.entries()) {
         const div=DIVS[tr.div??1]||1, free=tr.clock==='FREE';
-        const spans=list.map(({r,a,len,dst})=>({
-          pat:r && tr.patterns[r.sc.pats[t]], at:r?(a-(free?0:r.a))/div:0,
-          size:len/div,dst:dst/div
+        const spans=list.map(({r,a,len,dst,blank})=>({
+          pat:!blank && r && tr.patterns[r.sc.pats[t]], at:r?(a-(free?0:r.a))/div:0,
+          size:len/div,dst:dst/div,song,t,k:r?.k
         }));
         if (!spans.some(q=>q.pat)) { pats.push(-1); continue; }
+        const phase=free?start/div:0;
+        const first=spans[0];
+        if (spans.length===1 && (first.at-phase)%K.periodOf(first.pat)===0) {
+          pats.push(scene.pats[t]);
+          continue;
+        }
         const size=(end-start)/div;
         if (spans.some(q=>!Number.isInteger(q.size))) return fail;
-        const pat=K.material(tr,size,spans,free?start/div:0);
+        const pat=K.material(tr,size,spans,phase);
+        if (pat.notes.length>4096) return {ok:false,why:'A pattern holds at most 4096 notes.'};
         const patterns=d.s.tracks[t].patterns;
         let p=patterns.findIndex(x=>O.equal(x,pat));
         if (p<0) {
-          if (patterns.length>=64) return fail;
+          if (patterns.length>=64) return {ok:false,why:'This track already has 64 patterns.'};
           p=patterns.length;
           E.ownPattern(d.s,pat);
           d.add([K.install(O.insert(['tracks',t,'patterns'],p,pat),pat)]);
         }
         pats.push(p);
       }
-      const base=scene||{name:'BARS',color:'t0',prog:song.scenes[0]?.prog||''};
-      const sc={...base,pats};
-      let id=d.s.scenes.find(x=>O.equal(x,{...sc,id:x.id}))?.id;
-      if (!id) {
-        if (!E.sceneRoom(d.s)) return fail;
-        id=E.newSceneId(d.s);
-        d.add([O.insert(['scenes'],d.s.scenes.length,{...sc,id})]);
-      }
-      const sec=source?.sec;
-      sections.push({...sec,scene:id,bars,repeat:1});
+      const base=scene||{name:'BARS',color:'t0'};
+      const id=Cut.scene(d,{...base,pats,prog:harmony.prog});
+      if (!id) return {ok:false,why:E.SCENES_FULL};
+      sec={...sec,scene:id,bars,repeat:1};
     }
-    if (sections.length>512) return fail;
+    if (source) {
+      const next=sounds[source.k];
+      if (next.some((v,t)=>v!==playing[t] && sec.pc?.[t]!==v))
+        sec={...sec,pc:next.map((v,t)=>v!==playing[t]?v:sec.pc?.[t]??-1)};
+      playing=next;
+    }
+    sections.push(sec);
+    if (sections.length>512) return {ok:false,why:'A song holds at most 512 sections.'};
     start=end;
   }
   let a=0,b=0;

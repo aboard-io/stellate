@@ -463,7 +463,7 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
   delete pat.srcs;
   const sheet=bank(), div=divOf(tr), lanes=new Map(), subs=[];
   let id=0;
-  for (const {pat:p,at,size,dst} of pieces) {
+  for (const {pat:p,at,size,dst,song,t,k} of pieces) {
     if (!p) continue;
     const pos=i=>mod(phase+dst+i,len);
     for (const [j,{l,key,vals}] of Music().lanesOf(p,at,at+size).entries()) {
@@ -473,11 +473,21 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
         continue;
       }
       if (!lanes.has(name)) {
-        const lane={...l,play:'LOOP',vals:Array(len).fill(-1)};
+        const lane=Music().unlaned(l,Array(len).fill(-1));
         if (l.steps) lane.steps=len;
         lanes.set(name,lane);
       }
       vals.forEach((v,i)=>lanes.get(name).vals[pos(i)]=v);
+    }
+    // A partial SUB cannot carry its original rectangle or count.
+    // Use the same performed turns as clips, leaving the source intact.
+    if (song && p.subs?.length && !p.chalk) {
+      const index=E().sceneOf(song,k).pats[t];
+      const origin=tr.clock==='FREE'?0:E().sectionStart(song,k)*16/div;
+      const when={plays:E().playsBefore(song,t,k),die:[song.seed??1,t,index,origin]};
+      for (const h of Music().heard(song,t,p,at,at+size,when))
+        if (!h.quiet) pat.notes.push({...Music().bare(h.q),s:pos(h.x-at)});
+      continue;
     }
     turnsOf(tr,p,at,size,(by,lo,hi,list,period)=>{
       const shift=pos(by+lo)-lo, ids=new Map();
@@ -489,6 +499,10 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
       for (const n of list) {
         if (n.ink && skip(n.ink,by)) continue;
         const x={...n,s:pos(n.s+by)};
+        if (n.c>=1 && n.c<=3) {
+          if (Math.round((at+by)/period)%(n.c+1)) continue;
+          delete x.c;
+        }
         if (ids.has(n.ink)) x.ink=ids.get(n.ink); else delete x.ink;
         pat.notes.push(x);
       }
@@ -518,8 +532,9 @@ const periodOf=pat=>Music().period(pat);
 // Only split sections that cannot fit this edit in a pattern. Points are
 // played sixteenths. Unedited stretches can still run the original scene.
 function windows(d,t,points,written=false,reserved=new Set()) {
-  const E=root.S88Edits, s=d.s, div=divOf(s.tracks[t]);
-  const limit=Math.floor(256*div/16);
+  const E=root.S88Edits, s=d.s, Cut=root.S88SectionCut;
+  // Explicit section boundaries need no private pattern for a pen.
+  const limit=t==null?0:Math.floor(256*divOf(s.tracks[t])/16);
   if (!s.sections.some(x=>x.bars*(x.repeat||1)>limit)) return '';
   const map=root.S88Score.timeline(s), sections=[], pieces=[];
   const push=(sec,a,len)=>{
@@ -528,10 +543,11 @@ function windows(d,t,points,written=false,reserved=new Set()) {
   };
   let split=false;
   const edited=new Map();
-  for (const {a,b,sec,sc} of map.sections) {
+  for (const {a,b,k,sec,sc} of map.sections) {
     const total=(b-a)/16, cuts=new Map();
     if (total>limit) for (const x of points) {
       if (x<a || x>=b) continue;
+      if (t==null) { cuts.set((x-a)/16,(x-a)/16); continue; }
       const bar=Math.floor((x-a)/16), pass=bar-bar%sec.bars;
       const start=pass+Math.floor((bar-pass)/limit)*limit;
       cuts.set(start,Math.min(pass+sec.bars,start+limit));
@@ -566,7 +582,7 @@ function windows(d,t,points,written=false,reserved=new Set()) {
           if (!own && !shift) continue;
           const phase=tr.clock==='FREE'?(a+start*16)/divOf(tr):0;
           const size=own?n*step:Math.min(n*step,period);
-          const q=pat?material(tr,size,[{pat,at:phase||r.at,size,dst:0}],phase):
+          const q=pat?material(tr,size,[{pat,at:phase||r.at,size,dst:0,song:s,t:u,k}],phase):
             E.newPattern(sc.name,size);
           if (q.notes.length>4096) return 'A pattern holds at most 4096 notes.';
           if (q.subs?.length>8) return 'A pattern holds at most 8 subpatterns.';
@@ -589,16 +605,13 @@ function windows(d,t,points,written=false,reserved=new Set()) {
           }
           pats[u]=p;
         }
-        const scene={...sc,pats};
-        let id=d.s.scenes.find(x=>O.equal(x,{...scene,id:x.id}))?.id;
-        if (!id) {
-          if (!E.sceneRoom(d.s)) return E.SCENES_FULL;
-          id=E.newSceneId(d.s);
-          d.add([O.insert(['scenes'],d.s.scenes.length,{...scene,id})]);
-        }
-        const part={...sec,scene:id,bars,repeat};
-        if (start) delete part.entrance;
-        if (start+n<total) delete part.transition;
+        const cut=Cut.part(sec,start*4,n*4);
+        if (cut.why) return cut.why;
+        const harmony=Cut.progression(d,[{sc,at:start*4}]);
+        if (harmony.why) return harmony.why;
+        const id=Cut.scene(d,{...sc,pats,prog:harmony.prog});
+        if (!id) return E.SCENES_FULL;
+        const part={...cut.sec,scene:id,bars,repeat};
         push(part,a+start*16,n*16);
         if (sections.length>512) return 'This edit would need more than 512 sections.';
         start+=n;

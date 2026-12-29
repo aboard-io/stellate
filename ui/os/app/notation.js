@@ -226,9 +226,13 @@ function range(s,t,from,to) {
 }
 /** what the song would be with these bars repeated, or why it cannot be @param {any} song @param {any} a */
 function tryRepeat(song, a) {
-  const repeats = clone(timeline(song).repeats).filter((/** @type {any} */ r) => r.fromBar !== a.fromBar || r.toBar !== a.toBar);
-  if (!a.clear) repeats.push({ fromBar: a.fromBar, toBar: a.toBar, times: a.times ?? 2 });
-  return Score.syncRepeats(song, { writtenBars: writtenBarCount(song), repeats, jumps: song.score?.jumps || [] });
+  const old=timeline(song), matches=r=>r.fromBar===a.fromBar && r.toBar===a.toBar;
+  const repeats=old.repeats.filter(r=>!matches(r));
+  if (!a.clear) {
+    repeats.push({...old.repeats.find(matches),fromBar:a.fromBar,toBar:a.toBar,times:a.times??2});
+    repeats.sort((x,y)=>x.fromBar-y.fromBar || x.toBar-y.toBar);
+  }
+  return Score.syncRepeats(song,{writtenBars:old.count,repeats});
 }
 
 function selected(d,refs) {
@@ -455,17 +459,20 @@ function shiftScoreBars(/** @type {any} */ sc, /** @type {number} */ atBar, /** 
   return out;
 }
 
-function cutMeasures(/** @type {any} */ s, /** @type {number} */ at,
+function planMeasures(/** @type {any} */ s, /** @type {number} */ at,
     /** @type {number} */ delta) {
   const sources = Array.from({ length: writtenBarCount(s) }, (_, i) => i);
   if (delta > 0) sources.splice(at, 0, ...Array(delta).fill(-1));
   else sources.splice(at, -delta);
   const nextScore = shiftScoreBars({ ...(timeline(s).expanded||s.score), repeats:timeline(s).repeats }, at, delta, barStepsAt(s, at) / 4);
   if (nextScore.bars) nextScore.bars=nextScore.bars.filter(b=>b.barIndex<sources.length);
-  const result = Score.syncRepeats(s, {
+  return Score.syncRepeats(s, {
     writtenBars: sources.length, sources, nextScore,
     repeats: nextScore.repeats || [], jumps: nextScore.jumps || [],
   });
+}
+function cutMeasures(s,at,delta) {
+  const result=planMeasures(s,at,delta);
   if (!result.ok) { Host.say(result.why); return false; }
   return recordSelection(result.ops,emptySel(),s);
 }
@@ -494,9 +501,9 @@ function normClefObj(/** @type {any} */ v, /** @type {number} */ staff = 1) {
 }
 
 // ======================================================================= Commands (scope: 'notation')
-const WRITES_NOTES = ['tracks.*.patterns', 'tracks.*.cur', 'tracks.*.chalk', 'sections', 'scenes', 'score'];
+const WRITES_NOTES = ['tracks.*.patterns', 'tracks.*.cur', 'tracks.*.chalk', 'sections', 'scenes', 'progs', 'score'];
 const WRITES_STRUCT = WRITES_NOTES;
-const WRITES_ATTR = ['tracks.*.patch', 'tracks.*.playsInto', 'meter', 'key', 'scale', 'bpm', 'tempo', 'score'];
+const WRITES_ATTR = [...WRITES_STRUCT, 'tracks.*.patch', 'tracks.*.playsInto', 'meter', 'key', 'scale', 'bpm', 'tempo'];
 
 C.defs('notation', [
   // 1. Selection helper (headless & UI synchronized)
@@ -876,9 +883,13 @@ C.defs('notation', [
       if (count < 1 || count > 16) return false;
       const at = a.at ?? writtenBarCount(c.s);
       if (at < 0 || at > writtenBarCount(c.s)) return false;
-      return c.s.scenes.length < E.MAX_SCENES - 1 && c.s.sections.length + 2 <= 512;
+      return planMeasures(c.s,at,count).ok;
     },
-    whyNot: () => 'Cannot insert bars: song reaches scene (64) or section (512) limits',
+    whyNot: (c,a) => {
+      const at=a.at??writtenBarCount(c.s), count=a.count??1;
+      return count>=1 && count<=16 && at>=0 && at<=writtenBarCount(c.s)
+        ? planMeasures(c.s,at,count).why : 'Choose a place in the song and 1 to 16 bars.';
+    },
     gen: (c) => ({ at: writtenBarCount(c.s), count: 1 }),
     run: (c, a) => {
       return cutMeasures(c.s,a.at??writtenBarCount(c.s),a.count??1);
@@ -895,9 +906,13 @@ C.defs('notation', [
     writes: WRITES_STRUCT,
     when: (c, a) => {
       const count = a.count ?? 1, W = writtenBarCount(c.s);
-      return count >= 1 && count <= 16 && a.at >= 0 && a.at + count <= W && W - count >= 1 && c.s.scenes.length <= E.MAX_SCENES;
+      return count >= 1 && count <= 16 && a.at >= 0 && a.at + count <= W && W - count >= 1 && planMeasures(c.s,a.at,-count).ok;
     },
-    whyNot: () => 'Keep at least one bar in the song and specify a valid range',
+    whyNot: (c,a) => {
+      const count=a.count??1, W=writtenBarCount(c.s);
+      return count>=1 && count<=16 && a.at>=0 && a.at+count<=W && count<W
+        ? planMeasures(c.s,a.at,-count).why : 'Keep at least one bar in the song and specify a valid range';
+    },
     gen: (c) => writtenBarCount(c.s) > 1 ? { at: writtenBarCount(c.s) - 1, count: 1 } : null,
     run: (c, a) => {
       return cutMeasures(c.s,a.at,-(a.count??1));
@@ -1006,8 +1021,11 @@ C.defs('notation', [
             }
             if (a.symbol != null) entry.symbol = a.symbol;
             if (bar > 0) {
-              if (a.num != null) entry.num = a.num;
-              if (a.den != null) entry.den = a.den;
+              if (a.num!=null || a.den!=null) {
+                const m=sc.bars.filter(b=>b.barIndex<=bar && b.num && b.den).at(-1)||d.s.meter;
+                entry.num=a.num??m?.num??4;
+                entry.den=a.den??m?.den??4;
+              }
               if (a.fifths != null) entry.fifths = a.fifths;
               if (a.minor != null) entry.minor = !!a.minor;
             }
@@ -1015,6 +1033,16 @@ C.defs('notation', [
           }
           return sc;
         });
+      }
+      // A linear song simply gains new barlines. A written play map
+      // also needs new physical windows for each pass of those bars.
+      if (a.num!=null || a.den!=null) {
+        const old=timeline(c.s);
+        if (d.s.score?.playMap || old.repeats.length) {
+          const res=Score.syncRepeats(c.s,{nextSong:d.s,nextScore:d.s.score});
+          if (!res.ok) { Host.say(res.why); return false; }
+          d.add(res.ops);
+        }
       }
       return d.ops;
     },
@@ -1035,21 +1063,13 @@ C.defs('notation', [
       return !!tryRepeat(c.s, a).ok;
     },
     whyNot: (/** @type {any} */ c, /** @type {any} */ a) =>
-      a?.toBar < writtenBarCount(c.s) && tryRepeat(c.s, a).why === 'Different settings in one section'
-        ? 'These bars reach into a part with other chords or sounds. Choose whole parts.' : 'There is no room to repeat these bars',
+      a?.fromBar>=0 && a.toBar>=a.fromBar && a.toBar<writtenBarCount(c.s)
+        ? tryRepeat(c.s,a).why || 'Choose 2 to 64 passes.' : 'Choose bars in the song.',
     gen: (c) => ({ fromBar: 0, toBar: Math.max(0, Math.min(3, writtenBarCount(c.s) - 1)), times: 2 }),
     run: (c, a) => {
-      const d = draft(c.s), W = writtenBarCount(d.s);
-      const old = clone(timeline(d.s).repeats);
-      const existing = old.find((/** @type {any} */ r) => r.fromBar === a.fromBar && r.toBar === a.toBar);
-      const repeats = old.filter((/** @type {any} */ r) => !(r.fromBar === a.fromBar && r.toBar === a.toBar));
-      if (!a.clear) {
-        repeats.push({ ...(existing || {}), fromBar: a.fromBar, toBar: a.toBar, times: clamp(a.times ?? 2, 2, 64) });
-        repeats.sort((x, y) => x.fromBar - y.fromBar || x.toBar - y.toBar);
-      }
-      const res = applySyncRepeats(d, W, repeats, d.s.score?.jumps || []);
+      const res=tryRepeat(c.s,a);
       if (!res.ok) { Host.say(res.why); return false; }
-      return recordSelection(d.ops,emptySel(),d.s);
+      return recordSelection(res.ops,emptySel(),c.s);
     },
   },
 

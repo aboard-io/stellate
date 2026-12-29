@@ -22,6 +22,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `sync()`: edits made in place become ops.
   - `fromEngine(ops)` and `engineSong(song)`.
   - `listeners`.
+- **`S88SectionCut`** keeps the progression and its home chord, program changes and transitions in place across section cuts. `section.split` takes a section index `k` and a bar offset `at`, both from zero.
 - **`S88Cells`**: the clips of a track where they are on the bars: `of`, `clips`, `at`, `move`, `trim`, `split`, `clear`, `kept`, `paste`. Each gives `{ ops }`, or `{ why }` in words.
   - `fits`, `reaches`, `cuts`, `takes`: why a clip cannot be moved, trimmed, cut or pasted there, or nothing. They are quick, for a drag to ask.
   - `notes(song, t, clip)`: the notes of a clip as they are played, `[{ at, note, sub, time, quiet }]`, for a picture of it.

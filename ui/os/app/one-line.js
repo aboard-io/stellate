@@ -125,7 +125,15 @@ const build = (r, name) => {
     rows = r.sections.map((/** @type {any} */ x) => ({ base: { name: x.name, prog: x.harmony ? OL.harmonyText(x.harmony).replace(/^(.{23}).{2,}$/, '$1…') : '' }, bars: x.bars, pats: [] }));
     for (const h of new Set(rows.map(x => x.base.prog))) s.progs.push({ id: 'p' + (s.progs.length + 1), name: h || '0', chords: chordsOf(h ? r.head.harmony : [{ by: 0 }], cx) });
     rows.forEach(x => { x.base.prog = s.progs.find((/** @type {any} */ p) => p.name === (x.base.prog || '0')).id; });
-  } else rows = r.sections.map((/** @type {any} */ x) => { const sc = s.scenes.find((/** @type {any} */ q) => q.id === s.sections[x.k].scene); return { base: sc, bars: x.bars, pats: sc.pats.slice() }; });
+  } else {
+    const d=window.S88SectionCut.divide(s);
+    if (d.why || d.s.sections.length!==r.sections.length) throw fail(d.why || 'The parts need shorter patterns.', '');
+    Object.assign(s,d.s);
+    rows = r.sections.map((/** @type {any} */ x, /** @type {number} */ k) => {
+      const sc = s.scenes.find((/** @type {any} */ q) => q.id === s.sections[k].scene);
+      return { base: sc, bars: x.bars, pats: sc.pats.slice() };
+    });
+  }
   for (const t of r.tracks) {
     const nm = title(t.name).slice(0, 24), old = whole ? -1 : s.tracks.findIndex((/** @type {any} */ x) => x.name.toLowerCase() === nm.toLowerCase()), i = old < 0 ? s.tracks.length : old, S = t.sound, sets = t.sets, get = (/** @type {string} */ k, /** @type {number} */ d) => sets[k] ? sets[k][0] : d;
     s.buses = s.buses || []; const sends = /** @type {number[]} */ ([]), into = /** @type {Record<string, number>} */ ({}); for (const k of /** @type {('echo' | 'room')[]} */ (['echo', 'room'])) if (sets[k] || S[k]) { into[k] = busFor(s, k); while (sends.length <= into[k]) sends.push(0); sends[into[k]] = get(k, S[k] || 0); }
@@ -154,7 +162,7 @@ const build = (r, name) => {
   rows.forEach((row, k) => {
     while (row.pats.length < s.tracks.length) row.pats.push(-1); const id = JSON.stringify([row.base.id || row.base.name, row.base.prog, row.pats]);
     if (!by.has(id)) { let own = row.base.id && !used.has(row.base.id) ? row.base.id : ''; for (let n = 1; !own; ++n) if (!used.has('s' + n) && !old.some((/** @type {any} */ x) => x.id === 's' + n)) own = 's' + n; used.add(own); by.set(id, own); scenes.push(Object.assign({}, row.base, { id: own, color: row.base.color || M.COLORS[scenes.length % 8], pats: row.pats })); }
-    sections.push(Object.assign({}, whole ? {} : s.sections[r.sections[k].k], { scene: by.get(id), bars: row.bars * B / 16 })); delete sections[k].repeat;
+    sections.push(Object.assign({}, whole ? {} : s.sections[k], { scene: by.get(id), bars: row.bars * B / 16 })); delete sections[k].repeat;
   });
   for (const x of old) if (!used.has(x.id)) { const p = x.pats.slice(); while (p.length < s.tracks.length) p.push(-1); scenes.push(Object.assign({}, x, { pats: p })); }
   if (scenes.length > 64) throw fail('That is more than 64 different sections: a delayed voice makes each one new. A shorter form.', '');
