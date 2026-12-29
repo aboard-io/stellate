@@ -334,6 +334,7 @@ class S88Processor extends AudioWorkletProcessor {
       if (e.data.type !== 'turn') this.rouse();
       if (e.data.type === 'turn') {
         this.owed = false;
+        if (this.asleep) return; // ASLEEP already reached the page. Status would signal a wake.
         if (this.meter) this.meter.playing = e.data.playing;
         if (this.m) this.tidy();
         return;

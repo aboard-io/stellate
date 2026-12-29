@@ -360,6 +360,110 @@ static void testRoomAllocations(Suite& t) {
     t.check(peak > 0.05f, "the room is heard");
 }
 
+static void testMidiOrder(Suite& t) {
+    struct Output final : PluginMidi::Output {
+        int room = 0, count = 0, offs = 0;
+        struct Sent { int status, key, frame; } sent[8] {};
+        bool send(const Engine::MidiOut& e, int frame) override {
+            if (room < e.n) return false;
+            room -= e.n;
+            if (count < 8) sent[count] = {e.b[0], e.b[1], frame};
+            ++count;
+            if ((e.b[0] & 0xf0) == 0x80) ++offs;
+            return true;
+        }
+    } out;
+    PluginMidi queue;
+    int delays[4] {0, 128, 5000, 0};
+    const auto begin = [&](int bytes) {
+        out = {};
+        out.room = bytes;
+        queue.begin(out, 128, delays);
+    };
+    begin(2);
+    queue.event({5, 1, 3, {0x90, 60, 100}});
+    queue.event({50, 1, 1, {0xf8}});
+    queue.finish();
+    t.check(out.count == 0, "clock cannot pass a refused note");
+    begin(4);
+    queue.finish();
+    t.check(out.count == 2 && out.sent[0].key == 60 && out.sent[1].status == 0xf8, "retry the entire prefix in order");
+
+    begin(0);
+    queue.event({22, 2, 3, {0x90, 60, 100}});
+    queue.event({2, 2, 3, {0x90, 62, 100}});
+    queue.finish();
+    begin(3);
+    queue.finish();
+    t.check(out.count == 1 && out.sent[0].key == 62 && out.sent[0].frame == 2, "earliest delayed note fits first");
+    begin(3);
+    queue.finish();
+    t.check(out.count == 1 && out.sent[0].key == 60 && !out.sent[0].frame, "later note retried at zero");
+
+    const auto fill = [&] {
+        for (int i = 0; i < 16 * Engine::maxMidiOut; ++i) queue.event({0, 1, 1, {0xf8}});
+    };
+    begin(0);
+    fill();
+    queue.event({10, 1, 3, {0x80, 60, 10}});
+    queue.event({10, 3, 3, {0x80, 60, 20}});
+    queue.finish();
+    begin(100000);
+    queue.finish();
+    t.check(out.offs == 1, "later release on another port cannot postpone the first");
+    for (int i = 2; i <= 39; ++i) { begin(100); queue.finish(); }
+    t.check(out.offs == 1 && out.sent[0].frame == 18, "second release keeps its own time");
+
+    begin(0);
+    fill();
+    queue.event({500, 1, 3, {0x80, 60, 10}});
+    queue.finish();
+    begin(100000);
+    queue.event({372, 1, 3, {0x90, 60, 100}});
+    queue.finish();
+    begin(100);
+    queue.finish();
+    begin(100);
+    queue.event({116, 1, 3, {0x90, 61, 100}});
+    queue.event({116, 1, 3, {0x90, 62, 0}});
+    queue.finish();
+    t.check(out.count == 4 && out.sent[0].status == 0x80 && out.sent[1].key == 62 &&
+            out.sent[2].key == 60 && out.sent[3].key == 61, "same frame releases first, then arrival order across blocks");
+
+    begin(0);
+    queue.event({72, 2, 3, {0x90, 63, 100}});
+    queue.finish();
+    queue.reset();
+    begin(100);
+    queue.finish();
+    t.check(!out.count, "no delayed events in a new session");
+
+    // Fill both the ordinary budget and release reserve. Exercise every
+    // channel/key, including updates that must move towards the heap root.
+    constexpr int keys = 16 * 128, reserve = 16 * Engine::maxMidiOut;
+    checkRender(t, "exhausted MIDI release reserve", [&] {
+        begin(0);
+        fill();
+        for (int i = 0; i < reserve; ++i) queue.event({0, 1, 3, {0x80, 60, 64}});
+        for (int k = 0; k < keys; ++k) {
+            Engine::MidiOut release {10, 3, 3, {uint8_t(0x80 | (k / 128)), uint8_t(k % 128), 64}};
+            queue.event(release);
+            release.port = 1;
+            queue.event(release);
+            queue.event(release);
+        }
+        queue.finish();
+        begin(4 * reserve + 3); // stop after the first counted release
+        queue.finish();
+    });
+    t.check(out.offs == reserve + 1, "partial drain accepts one counted release");
+    begin(100000);
+    queue.finish();
+    t.check(out.offs == 2 * keys - 1, "all remaining early releases precede delayed ones");
+    for (int i = 3; i <= 39; ++i) { begin(100000); queue.finish(); }
+    t.check(out.offs == keys && out.sent[0].frame == 18, "every final release retained at its own time");
+}
+
 static void testPluginEvents(Suite& t) {
     PluginBlock slice;
     slice.base = 48000;
@@ -368,50 +472,53 @@ static void testPluginEvents(Suite& t) {
         t.check(slice.position16(true, 7, bpm, 48000) == 7 + bpmIn(bpm) / 15, "slice follows engine tempo");
 
     struct Output final : PluginMidi::Output {
-        int room = 0, count = 0, offs = 0, offset = -1;
+        int room = 0, count = 0, offs = 0;
+        bool timed = true;
         bool send(const Engine::MidiOut& e, int frame) override {
             if (!room) return false;
             --room;
             ++count;
             if ((e.b[0] & 0xf0) == 0x80) ++offs;
-            offset = frame;
+            timed &= frame == ((e.b[0] & 0xf0) == 0x80 ? 7 : 3);
             return true;
         }
     } out;
     PluginMidi queue;
     int delays[4] {0, 32, 0, 0};
     Engine::MidiOut on {3, 1, 3, {0x90, 60, 110}}, off {7, 2, 3, {0x80, 60, 64}};
-    bool timed = true;
     checkRender(t, "offline MIDI without timer", [&] {
         for (int i = 0; i < 10000; ++i) {
             out.room = 2;
             queue.begin(out, 32, delays);
-            if (i) timed &= out.offset == 7;
             queue.event(on);
-            timed &= out.offset == 3;
             queue.event(off);
+            queue.finish();
         }
         out.room = 1;
         queue.begin(out, 32, delays);
+        queue.finish();
     });
-    t.check(timed && out.count == 20000 && out.offs == 10000, "no starvation or stale offsets");
+    t.check(out.timed && out.count == 20000 && out.offs == 10000, "no starvation or stale offsets");
     checkRender(t, "MIDI overflow", [&] {
         out.room = 0;
         queue.begin(out, 128, delays);
         for (int i = 0; i < 20000; ++i) queue.event(on);
         for (int i = 0; i < 3000; ++i) queue.event(off);
+        queue.finish();
         // The next two blocks fill too. New traffic must not jump
         // ahead of the releases stranded by the initial burst.
         for (int b = 0; b < 2; ++b) {
             out.room = 16 * Engine::maxMidiOut;
             queue.begin(out, 128, delays);
             for (int i = 0; i < 16 * Engine::maxMidiOut; ++i) queue.event(on);
+            queue.finish();
         }
     });
     t.check(out.offs == 13000, "releases survive a full queue");
 
     out.room = 30000;
     queue.begin(out, 128, delays);
+    queue.finish();
     Studio st;
     st.prepare(48000, 256);
     st.setSong(std::string(R"({"v":3,"tracks":[{"midiPort":1,"midiLocal":false,"patterns":[{"len":16}]}]})"));
@@ -428,6 +535,7 @@ static void testPluginEvents(Suite& t) {
         queue.begin(out, 256, delays);
         engine.process(l, r, nullptr, 256, burst, 1024);
         engine.setMidiSink(nullptr);
+        queue.finish();
     });
     t.check(out.offs == 1023, "all retriggers and final release beyond the packet limit");
 }
@@ -482,27 +590,54 @@ static void testPluginBuffers(Suite& t) {
 
 static void testInbox(Suite& t) {
     WorkgroupInbox<std::shared_ptr<int>> inbox;
-    WorkgroupMailbox<std::shared_ptr<int>> group;
     auto initial = std::make_shared<int>(-1);
     std::weak_ptr<int> reference = initial;
-    inbox.post(initial);
-    initial.reset();
-    inbox.consume([&](const auto& value) { group.publish(value); });
-    const auto& joined = group.read();
+    checkRender(t, "workgroup before startup", [&] {
+        inbox.post(initial);
+        initial.reset();
+    });
+    inbox.reclaim();
+    const auto* joined = inbox.pin(1);
+    t.check(joined && *joined && **joined == -1, "first worker sees earlier workgroup");
+    size_t freed = 0, allocated = 0;
+    for (int i = 0; i < 10; ++i) {
+        auto next = std::make_shared<int>(i);
+        ScopedNoAlloc guard;
+        inbox.post(next);
+        next.reset();
+        freed += guard.freeCount();
+        allocated += guard.allocCount();
+    }
+    t.check(!freed && !allocated, "replacing unread groups defers all destruction");
     std::atomic<int> running {2};
     auto publish = [&] {
-        for (int i = 0; i < 10000; ++i) inbox.post(std::make_shared<int>(i));
+        for (int i = 0; i < 10000; ++i) {
+            auto value = std::make_shared<int>(i);
+            while (!inbox.post(value)) std::this_thread::yield();
+        }
         --running;
     };
     std::thread a(publish), b(publish);
-    while (running) inbox.consume([&](const auto& value) { group.publish(value); });
+    bool valid = true;
+    while (running) {
+        const auto* held = inbox.pin(2);
+        inbox.reclaim();
+        if (held) valid &= *held && **held >= 0;
+        inbox.leave(2);
+    }
     a.join();
     b.join();
-    inbox.consume([&](const auto& value) { group.publish(value); });
-    t.check(joined && *joined == -1, "joined workgroup stays pinned");
-    t.check(*group.read() == 9999, "last host workgroup published");
-    group.clear();
-    t.check(reference.expired(), "stopped mailbox released its handles");
+    t.check(valid && joined && *joined && **joined == -1, "both workers stay pinned during reclamation");
+    inbox.leave(1);
+    inbox.reclaim();
+    t.check(reference.expired(), "departed worker released its handle");
+    const auto* last = inbox.pin(1);
+    t.check(last && *last && **last == 9999, "last host workgroup published");
+    std::weak_ptr<int> current;
+    if (last) current = *last;
+    inbox.leave(1);
+    inbox.clear();
+    t.check(current.expired() && !inbox.pin(1), "stopped mailbox released its handles");
 }
 
 static void testWorkgroupChange(Suite& t) {
@@ -728,6 +863,7 @@ int main(int argc, char** argv) {
     suite.add("provisioned-inserts", testInserts);
     suite.add("looper-recording", testRecording);
     suite.add("a-band-in-a-room-allocates-nothing", testRoomAllocations);
+    suite.add("plugin-order", testMidiOrder);
     suite.add("plugin-events", testPluginEvents);
     suite.add("plugin-buffers", testPluginBuffers);
     suite.add("workgroup-inbox", testInbox);

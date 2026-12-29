@@ -5,7 +5,7 @@
 // MIDI, the playhead, outputs), the window, files and dialogs, and decoding audio files.
 #include "Files.h"
 #include "Studio.h"
-#include "PluginBlock.h"
+#include "PluginMidiOutput.h"
 #include "SingerNet.h"
 #include "Pdc.h"
 #include "../host/PluginHostManager.h"
@@ -204,37 +204,37 @@ public:
         const int frames = std::max(64, block);
         studio.prepare(sampleRate, frames);
         scratch.setSize(4, frames);
-        midiOutput.prepare();
+        midiOutput.prepare(wrapperType == wrapperType_Standalone);
         if (leadLines.empty()) for (int i = 0; i <= s88::numTracks; ++i) leadLines.push_back(std::make_unique<s88::PdcLine>(2)); // (60.3: a negative port offset's lead)
         for (auto& l : leadLines) l->reset();
         setLatencySamples(studio.engine().latencySamples() + midiLead()); // ---- MXA-88: the true-peak limiter's lookahead, the PDC's delay (section 69), a negative MIDI offset's lead (60.3)
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
     }
     void releaseResources() override {
+        midiOutput.release();
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setParallelTracks(false);
-        for (auto& group : workgroups) group.clear();
-        inbox.consume([](const auto&) {});
+        const std::lock_guard<std::mutex> lock(studioLock);
+        inbox.clear();
 #endif
     }
 
 #if S88_HAS_JUCE && defined(__APPLE__)
     void audioWorkgroupContextChanged(const juce::AudioWorkgroup& workgroup) override {
-        inbox.post(workgroup);
+        if (inbox.post(workgroup)) studio.engine().notifyAudioWorkgroupChanged();
     }
 
     static bool syncWorkerWorkgroup(void* ctx, int workerIndex, bool leaving) {
         auto* self = static_cast<Processor*>(ctx);
         if (self == nullptr || workerIndex < 0 || workerIndex > s88::kMaxDagWorkers) return false;
-        auto& token = self->workgroupTokens[size_t(workerIndex)];
-        if (leaving) {
-            token = {};
-            return false;
-        }
+        const auto worker = size_t(workerIndex);
+        auto& token = self->workgroupTokens[worker];
         token = {};
-        const auto& wg = self->workgroups[size_t(workerIndex)].read();
-        if (!wg) return false;
-        wg.join(token); // (it says nothing: the token does)
+        self->inbox.leave(worker);
+        if (leaving) return false;
+        const auto* wg = self->inbox.pin(worker);
+        if (wg && *wg) wg->join(token);
+        if (!token) self->inbox.leave(worker);
         return bool(token);
     }
 #endif
@@ -242,13 +242,6 @@ public:
     void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals noDenormals;
         auto& e = studio.engine();
-#if S88_HAS_JUCE && defined(__APPLE__)
-        inbox.consume([&](const auto& wg) {
-            const int count = e.parallelWorkerCount();
-            for (int w = 1; w <= count; ++w) workgroups[size_t(w)].publish(wg);
-            if (count) e.notifyAudioWorkgroupChanged();
-        });
-#endif
         const int n = buffer.getNumSamples(), channels = buffer.getNumChannels();
         if (n <= 0) { midi.clear(); return; }
         for (int i = 0; i < s88::numParams; ++i) { // host automation into the song
@@ -292,15 +285,14 @@ public:
         const double rate = getSampleRate() > 0 ? getSampleRate() : 48000;
         const int lead = std::min(s88::PDC_CAP - 1, s88::Engine::midiPortDelays(offMs, rate, portDelay));
 
-        midi.clear();
-        midiOutput.buffer = &midi;
-        midiQueue.begin(midiOutput, n, portDelay);
-        e.setMidiSink(&midiQueue);
-        e.live(!isNonRealtime());
+        const bool offline = isNonRealtime();
+        midiOutput.begin(midi, offline, n, portDelay);
+        e.setMidiSink(&midiOutput.queue);
+        e.live(!offline);
         s88::renderPluginBlocks(buffer.getArrayOfWritePointers(), channels, getTotalNumInputChannels(), tracks, n,
                                 scratch.getArrayOfWritePointers(), scratch.getNumSamples(), midiEvents.data(), nm,
                                 [&](const s88::PluginBlock& block) {
-            midiQueue.base = block.base;
+            midiOutput.queue.base = block.base;
             e.setInput(block.inL, block.inR);
             if (tempo > 0) e.setHostClock(hostPlaying, tempo, block.position16(hostPlaying, position, tempo, rate));
             e.process(block.left, block.right, block.hasTracks ? block.tracks : nullptr, block.size, block.events, block.count);
@@ -311,7 +303,7 @@ public:
             }
         });
         e.setMidiSink(nullptr);
-        midiOutput.buffer = nullptr;
+        midiOutput.finish();
     }
 
     // ------------------------------------------------------------------ state
@@ -528,8 +520,10 @@ private:
     juce::ThreadPool sungPool { 1 };
     void timerCallback() override {
         const std::lock_guard<std::mutex> lock(studioLock);
-        midiOutput.prepare();
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
+#if S88_HAS_JUCE && defined(__APPLE__)
+        inbox.reclaim();
+#endif
         studio.idle();
         makeSung();
         // (section 69) the output's latency moves with the inserts (PDC): the host told when it does
@@ -548,49 +542,9 @@ private:
     std::array<float, s88::numParams> lastParam {};
     std::array<s88::MidiEvent, 1024> midiEvents {};
     juce::AudioBuffer<float> scratch { 4, 4096 };
-    s88::PluginMidi midiQueue;
-
-    // JUCE 9 MidiBuffer::clear uses clearQuick. Reuse that storage forever,
-    // including offline. Only a new or undersized host buffer needs a swap.
-    struct MidiOutput final : s88::PluginMidi::Output {
-        juce::MidiBuffer* buffer = nullptr;
-        struct Spare {
-            juce::MidiBuffer midi;
-            std::atomic<bool> ready {false};
-        };
-        std::array<Spare, 4> spares;
-
-        void prepare() {
-            for (auto& spare : spares) if (!spare.ready.load(std::memory_order_acquire)) {
-                spare.midi.clear();
-                spare.midi.ensureSize(16 * s88::Engine::maxMidiOut * 9);
-                spare.ready.store(true, std::memory_order_release);
-            }
-        }
-
-        bool send(const s88::Engine::MidiOut& e, int frame) override {
-            // In the pinned JUCE Array, getLock() returns the ArrayBase
-            // itself. Its capacity is in bytes for MidiBuffer::data.
-            using Storage = juce::ArrayBase<juce::uint8, juce::DummyCriticalSection>;
-            const int available = static_cast<const Storage&>(buffer->data.getLock()).capacity();
-            const int used = buffer->data.size();
-            if (available - used < 6 + e.n) { // int32 time + uint16 length
-                for (auto& spare : spares) {
-                    if (!spare.ready.load(std::memory_order_acquire)) continue;
-                    if (static_cast<const Storage&>(spare.midi.data.getLock()).capacity() - used < 6 + e.n) return false;
-                    spare.midi.addEvents(*buffer, 0, -1, 0);
-                    spare.midi.swapWith(*buffer);
-                    spare.ready.store(false, std::memory_order_release);
-                    return buffer->addEvent(e.b, e.n, frame);
-                }
-                return false;
-            }
-            return buffer->addEvent(e.b, e.n, frame);
-        }
-    } midiOutput;
+    s88::PluginMidiOutput midiOutput;
 #if S88_HAS_JUCE && defined(__APPLE__)
     s88::WorkgroupInbox<juce::AudioWorkgroup> inbox;
-    std::array<s88::WorkgroupMailbox<juce::AudioWorkgroup>, s88::kMaxDagWorkers + 1> workgroups;
     std::array<juce::WorkgroupToken, s88::kMaxDagWorkers + 1> workgroupTokens {};
 #endif
 };

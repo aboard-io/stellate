@@ -117,3 +117,19 @@ test('waking leaves an outstanding turn in flight until its reply', async () => 
   blocks();
   assert.equal(turns(), 2);
 });
+
+for (const numbers of [false, true]) test(`a late turn cannot send waking status after sleep (numbers=${numbers})`, async () => {
+  const engine = { ...silent(), HEAP32: Int32Array.of(0, 2, 42), _s88_status_numbers: () => 4 };
+  const w = await worklet({ engine, options: { numbers } });
+  const blocks = () => { for (let i = 0; i < 13; ++i) w.p.process([], w.out); };
+  blocks();
+  w.p.quiet = 3749;
+  w.p.process([], w.out);
+  w.tell({ type: 'turn' });
+  blocks();
+  assert.deepEqual(w.said.map(m => m.type), ['ready', 'turn', 'asleep']);
+  w.p.rouse();
+  blocks();
+  w.tell({ type: 'turn' });
+  assert.deepEqual(w.said.slice(3).map(m => m.type), ['turn', 'status']);
+});
