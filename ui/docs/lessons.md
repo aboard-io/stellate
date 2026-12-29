@@ -13,7 +13,7 @@ You make a short piece in each lesson: a line, a row of chords, a beat or the pl
 ## Before you start
 
 - Open a song with a melodic track and a drum track. A lesson can play its notes with a sound of the open song.
-- Know that a lesson does not change the song until you choose **Put it in the song**.
+- Know that a lesson does not change the song until you choose **Put in song**.
 
 Table: The courses
 
@@ -32,14 +32,12 @@ Table: The courses
 
 To open a course from the Library:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click the shelf **Learn**.
-3. Click **Music theory**.
-   The subjects stand in a list, from **Rhythm** to **Writing it down**.
-4. Click a subject, and click a course, such as **Drums** in **Rhythm**.
-5. Click **Start**.
+3. Under **Composition**, choose **Rhythm**.
+4. Open the drum course.
    The course opens over the song, at the lesson where you left it.
-6. Click the cross at the top right when you want to go back to the song.
+5. Click the cross at the top right when you want to go back to the song.
 
 ## Work through a lesson
 
@@ -71,10 +69,10 @@ Table: The controls of a course
 | **Hear mine** | Plays what you wrote. |
 | **Take back** | Takes back your last change. |
 | **Next lesson** | Goes on. It appears when the check has nothing against your work. |
-| **More**, **Show the answer** | Writes one correct answer in place of your work. **Take back** brings your work back. |
-| **More**, **Clear it** | Removes everything that you wrote. |
-| **More**, **Put it in the song** | Puts your work into the part of the song that is named beside it. One **Undo** takes it out. Song form and Chords do not have it. |
-| **More**, **Show the score** | Shows your work on staves, in Counterpoint and Harmony. |
+| **More**, **Show answer** | Writes one correct answer in place of your work. **Take back** brings your work back. |
+| **More**, **Clear** | Removes everything that you wrote. |
+| **More**, **Put in song** | Puts your work into the part of the song that is named beside it. One **Undo** takes it out. Song form and Chords do not have it. |
+| **More**, **Show score** | Shows your work on staves, in Counterpoint and Harmony. |
 
 Some courses have controls of their own above the board.
 

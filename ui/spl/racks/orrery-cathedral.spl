@@ -2,7 +2,7 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-cathedral.spl
 # @icon T_OSC
 # @title Orrery Cathedral
-# @about Stone and coloured glass: a fifth hangs far above every key.
+# @about Stone and colored glass: a fifth hangs far above every key.
 use "classics"
 
 track.select track=1

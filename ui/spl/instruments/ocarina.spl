@@ -1,5 +1,5 @@
 # @title Ocarina
-# @about Follow the wind through the narrow channel. Aim it at the blade, then just past it.
+# @about Raise the wind pressure. Change the jet offset in the model to vary the tone.
 
 let instrument_spec = {
   family: "model",
@@ -21,8 +21,8 @@ let instrument_spec = {
      label: "fitted-lab-panel-air", low: "fitted-lab-panel-air-low",
      high: "fitted-lab-panel-air-high"},
     {key: "aim", min: 8, max: 118, def: 64, icon: "mouth", hue: "tone",
-     label: "fitted-lab-panel-aim", low: "fitted-lab-panel-aim-low",
-     high: "fitted-lab-panel-aim-high"},
+     label: "fitted-lab-panel-offset", low: "fitted-lab-panel-offset-low",
+     high: "fitted-lab-panel-offset-high"},
     {key: "jet", min: 15, max: 85, def: 50, icon: "x", hue: "pitch",
      label: "fitted-lab-panel-jet", low: "fitted-lab-panel-jet-low",
      high: "fitted-lab-panel-jet-high"},

@@ -973,7 +973,7 @@
    ]
   },
   "vid.clipCat": {
-   "about": "Writes down the number that the film of a clip has in the catalogue it comes from.",
+   "about": "Writes down the number that the film of a clip has in the catalog it comes from.",
    "args": {
     "value": "The number as text, up to 24 characters."
    },
@@ -987,7 +987,7 @@
   "vid.clipLicence": {
    "about": "Writes down who owns the film of a clip and how it may be used.",
    "args": {
-    "value": "The licence, up to 40 characters."
+    "value": "The license, up to 40 characters."
    },
    "needs": "a clip in the slot.",
    "example": "vid.clipTest slot=0\nvid.clipLicence slot=0 value=\"Public domain\"",
@@ -1060,7 +1060,7 @@
    ]
   },
   "vid.libCat": {
-   "about": "Changes the catalogue number that the library gives for a film. The number is kept on this computer and not in the song.",
+   "about": "Changes the catalog number that the library gives for a film. The number is kept on this computer and not in the song.",
    "args": {
     "k": "The film, counted from 0.",
     "value": "The number as text, up to 24 characters. It turns into capitals."
@@ -1076,7 +1076,7 @@
    "about": "Changes what the library says about who owns a film and how it may be used. The text is kept on this computer and not in the song.",
    "args": {
     "k": "The film, counted from 0.",
-    "value": "The licence, up to 40 characters."
+    "value": "The license, up to 40 characters."
    },
    "needs": "the film library loaded.",
    "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
@@ -1618,7 +1618,7 @@
    ]
   },
   "film.set": {
-   "about": "Sets what a scene is: its name, its background colour, its colour and how many bars it lasts.",
+   "about": "Sets what a scene is: its name, its background color, its color and how many bars it lasts.",
    "args": {
     "set": "The settings: `name`, `bg`, `color` and `bars`. `bars` is 1 to 32."
    },
@@ -1641,7 +1641,7 @@
    ]
   },
   "film.look": {
-   "about": "Gives the whole film another look: other pictures, colours and letters in every scene, by the rules of the look. The same look again, or none, gives other pictures in it. What was changed by hand stays.",
+   "about": "Gives the whole film another look: other pictures, colors and letters in every scene, by the rules of the look. The same look again, or none, gives other pictures in it. What was changed by hand stays.",
    "args": {
     "look": "The look: `CITY`, `MACHINE`, `REEL`, `ROAD`, `WILD`, `SPACE`, `LIGHT` or `TAPE`.",
     "seed": "Which pictures of the look, from 0. The same number gives the same film."
@@ -1750,7 +1750,7 @@
    ]
   },
   "film.thingSet": {
-   "about": "Sets what a thing is: where it stands at the start and at the end, its colour, blend, text, speed and fades, and the settings of its kind.",
+   "about": "Sets what a thing is: where it stands at the start and at the end, its color, blend, text, speed and fades, and the settings of its kind.",
    "args": {
     "set": "The settings, such as `text`, `color`, `fadeIn`, or `start` and `end` with `x`, `y`, `scale`, `rot` and `opacity`. `start` and `end` change only the fields given."
    },
@@ -1772,7 +1772,7 @@
    ]
   },
   "film.thingSwap": {
-   "about": "Puts another thing in the place of one. Where it stands, its colour and how it comes and goes stay.",
+   "about": "Puts another thing in the place of one. Where it stands, its color and how it comes and goes stay.",
    "args": {
     "thing": "The new thing: a map with its `kind` and its settings."
    },
@@ -1785,7 +1785,7 @@
    ]
   },
   "film.spread": {
-   "about": "Gives the colour and the effects of one thing to every picture on its layer, through the whole film. Each scene keeps its own picture.",
+   "about": "Gives the color and the effects of one thing to every picture on its layer, through the whole film. Each scene keeps its own picture.",
    "needs": "a thing in the scene",
    "changes": "the film or the pictures of the sections",
    "example": "film.put scene=0 thing={kind:\"VSE\",gen:\"plasma\",name:\"Plasma\",layer:3}\nfilm.spread scene=0 id=0",
@@ -1799,7 +1799,7 @@
    "args": {
     "slot": "The place in the list of effects, counted from 0. The effects act in order.",
     "type": "The effects of film are `\"SCRATCH\"`, `\"SLIP\"`, `\"BURN\"`, `\"GATE\"` and `\"STRIPS\"`. Those that damage the signal are `\"TEAR\"`, `\"FREEZE\"` and `\"BEND\"`. The others are `\"JPEG\"`, `\"TABLES\"`, `\"DRIFT\"`, `\"ORDER\"`, `\"MELT\"`, `\"TAPE\"`, `\"SYNC\"`, `\"FIELDS\"`, `\"SPLIT\"`, `\"STUCK\"`, `\"SMEAR\"`, `\"TUNNEL\"`, `\"MIRROR\"`, `\"DITHER\"` and `\"KEY\"`. Use `\"OFF\"` to remove an effect. Leave out `type` to adjust the effect there.",
-    "set": "`amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `\"KEY\"`. `off:true` bypasses the effect. Set `drive` to `\"HELD\"` for steady strength, `\"BEAT\"` or `\"BAR\"` for a pulse, or `\"SOUND\"` to follow the sound level. `\"RISE\"` and `\"FALL\"` increase or decrease the strength over the length of the thing. An effect with settings of its own has them in `set`, by name. `moves` says what moves a setting, as in `visualLab.moves`."
+    "set": "`amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the color to remove with `\"KEY\"`. `off:true` bypasses the effect. Set `drive` to `\"HELD\"` for steady strength, `\"BEAT\"` or `\"BAR\"` for a pulse, or `\"SOUND\"` to follow the sound level. `\"RISE\"` and `\"FALL\"` increase or decrease the strength over the length of the thing. An effect with settings of its own has them in `set`, by name. `moves` says what moves a setting, as in `visualLab.moves`."
    },
    "ranges": {
     "slot": "0 to 15"
@@ -1820,9 +1820,9 @@
    ]
   },
   "film.grade": {
-   "about": "Adjusts the light and colour of one thing before its effects. Set `colour` to `-100` for black and white.",
+   "about": "Adjusts the light and color of one thing before its effects. Set `colour` to `-100` for black and white.",
    "args": {
-    "set": "`light`, `contrast`, `colour`, `warm` and `hue` run from -100 to 100. Raising `light` by 50 adds one stop of exposure. `colour` sets the colour strength and `warm` shifts the balance from blue towards red. `fade` washes out the picture and `grain` adds specks. Both run from 0 to 100."
+    "set": "`light`, `contrast`, `colour`, `warm` and `hue` run from -100 to 100. Raising `light` by 50 adds one stop of exposure. `colour` sets the color strength and `warm` shifts the balance from blue towards red. `fade` washes out the picture and `grain` adds specks. Both run from 0 to 100."
    },
    "notes": "Set a value to `0` to clear that adjustment. Leave out `set` to clear them all.",
    "example": "film.put scene=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.grade scene=0 id=0 set={colour:-100,grain:20}"
@@ -1831,7 +1831,7 @@
    "about": "Sets a key to mark where a thing is or how it looks on a beat. Between keys the picture changes from one pose to the next.",
    "args": {
     "at": "The beat from the start of the thing, from 0 through its length. For a title starting on beat 8, `at=2` falls on beat 10 of the scene.",
-    "pose": "`x` and `y` give the centre and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture. `rx` and `ry` turn a 3D shape about the X and Y axes. All three angles are in degrees.",
+    "pose": "`x` and `y` give the center and `w` and `h` give the size, in percentages of the picture. `scale` and `opacity` are percentages. `rot` turns the picture. `rx` and `ry` turn a 3D shape about the X and Y axes. All three angles are in degrees.",
     "ease": "How the picture moves from this key to the next. Choose `\"LINEAR\"`, `\"SMOOTH\"`, `\"EASE IN\"`, `\"EASE OUT\"`, `\"BOUNCE\"` or `\"STEP\"`. With `\"STEP\"` it jumps halfway between the keys.",
     "off": "`true` removes the key."
    },
@@ -1897,7 +1897,7 @@
     "snap": "The grid spacing in beats. Use `0` for no snapping. Rounds `to` to the nearest multiple of this value from the start of the scene. Use `0.5` for half beats.",
     "ripple": "With `\"OUT\"`, `true` shifts things on the same layer that start at or after the old end. They move by the same amount as the end. Otherwise they stay in place."
    },
-   "notes": "Normally the edge stops at its neighbour on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.",
+   "notes": "Normally the edge stops at its neighbor on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.",
    "example": "film.put scene=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.put scene=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.trim scene=0 id=0 edge=\"OUT\" to=6 ripple=true"
   }
  },

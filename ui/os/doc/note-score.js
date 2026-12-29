@@ -144,14 +144,17 @@ X.findKey = parts => {
 };
 
 // ======================================================================= a score as a song
-/** a part's notes in order, none twice, none struck while the same key still sounds */
-function tidy(/** @type {any} */ p, /** @type {any} */ told) {
+/** Order and shorten overlapping keys. Only an import folds doubled notes
+ * and reports them. An export retains each attack the engine plays. */
+function tidy(/** @type {any} */ p, /** @type {any} */ told=null) {
   const out = /** @type {any[]} */ ([]), last = new Map();
   for (const x of p.notes.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t || a.n - b.n || b.d - a.d)) {
-    const k = x.n + ':' + (x.voice || 1);
+    // Two pattern keys can snap to one unison. Keep their identities
+    // distinct on the page so both remain editable.
+    const k = x.n + ':' + (x.voice || 1) + ':' + (x.key ?? x.n);
     const h = last.get(k);
-    if (h && Math.abs(h.t - x.t) < 0.002) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); if (!h.w && x.w) h.w = x.w; told.doubled++; continue; }
-    if (h && h.t + h.d > x.t) h.d = x.t - h.t;
+    if (told && h && Math.abs(h.t - x.t) < 0.002) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); if (!h.w && x.w) h.w = x.w; told.doubled++; continue; }
+    if (h && x.t > h.t && h.t + h.d > x.t) h.d = x.t - h.t;
     const y = { ...x }; out.push(y); last.set(k, y);
   }
   return out;
@@ -223,7 +226,8 @@ const valueAt = (/** @type {number[][]} */ list, /** @type {number} */ t) => { l
 
 /** @param {any} score @param {{patches:any[], kits:any[], into?:any}} o */
 X.toSong = (score, o) => {
-  const M = root.S88, S = root.S88Schema, told = { doubled: 0, joined: /** @type {string[]} */ ([]), out: /** @type {string[]} */ ([]) }, left = (score.left || []).slice(), into = o.into || null;
+  const M = root.S88, S = root.S88Schema, told = { doubled: 0, joined: /** @type {string[]} */ ([]), out: /** @type {string[]} */ ([]) }, left = (score.left || []).slice();
+  let into = o.into || null;
   let scoreSrc = score;
   const isStructured = Array.isArray(score.bars) && Array.isArray(score.playOrder) && score.playOrder.length > score.bars.length && score.writtenBars == null && (score.repeats?.length || score.jumps?.length);
   if (isStructured) {
@@ -304,9 +308,19 @@ X.toSong = (score, o) => {
   // ---- the windows, a section each. Into a song: its own sections, and more after them where the notes go on
   const divs = parts.map(p => divOf(p.notes, pad)), marks = new Map(); for (const m of scoreSrc.marks || []) { const q = Math.round(m.t * 4 + pad); const at = m.t < 1e-6 ? 0 : q; if (!marks.has(at)) marks.set(at, m.text); }
   let most = Math.min(256, ...divs.map(d => Math.floor(256 * DIVS[d] / 16) * 16)); if (total / most > 60 && most < 256) { divs.fill(1); most = 256; }
-  const win = /** @type {{a:number, b:number, name:string, k:number, part:number}[]} */ ([]);
-  if (into) { let c = 0; into.sections.forEach((/** @type {any} */ sec, /** @type {number} */ k) => { for (let r = 0; r < (sec.repeat || 1); ++r) { const long = (sec.bars || 4) * 16; for (let q = 0; q < long; q += most) win.push({ a: c + q, b: c + Math.min(long, q + most), name: '', k, part: q || r ? 1 : 0 }); c += long; } }); if (total > c) { const more = cuts(new Set([...lines].map(q => q - c)), new Set([...marks.keys()].map(q => q - c)), total - c, barSteps, most); for (let i = 0; i + 1 < more.length; ++i) win.push({ a: c + more[i], b: c + more[i + 1], name: '', k: -1, part: 0 }); } }
-  else { let at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65 && marks.size) at = cuts(lines, new Set(), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1, part: 0 }); }
+  const win = /** @type {{a:number, b:number, name:string, k:number}[]} */ ([]);
+  if (into) {
+    const d=root.S88SectionCut.divide(into,most);
+    if (d.why) throw new Error(d.why);
+    into=d.s;
+    let c=0;
+    into.sections.forEach((sec,k)=>{
+      const a=c;
+      c+=sec.bars*16;
+      win.push({a,b:c,name:'',k});
+    });
+    if (total > c) { const more = cuts(new Set([...lines].map(q => q - c)), new Set([...marks.keys()].map(q => q - c)), total - c, barSteps, most); for (let i = 0; i + 1 < more.length; ++i) win.push({ a: c + more[i], b: c + more[i + 1], name: '', k: -1 }); } }
+  else { let at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65 && marks.size) at = cuts(lines, new Set(), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1 }); }
   const label = (/** @type {number} */ a, /** @type {number} */ b) => { const on = bars.map((/** @type {any} */ x, /** @type {number} */ i) => ({ i, a: x.t * 4 + pad, b: (x.t + x.len) * 4 + pad })).filter((/** @type {any} */ x) => x.b > a + 0.01 && x.a < b - 0.01), n0 = pad ? 0 : 1; return on.length ? 'BARS ' + (on[0].i + n0) + (on.length > 1 ? '-' + (on[on.length - 1].i + n0) : '') : 'END'; };
   for (const w of win) w.name = String(marks.get(w.a) || label(w.a, w.b)).slice(0, 24);
   const stray = [...marks.keys()].filter(q => q < total && !win.some(w => w.a === q)).length; if (stray && !into) left.push(many(stray, 'mark') + ' inside a section left out: a section starts on a line of four beats');
@@ -425,9 +439,7 @@ X.toSong = (score, o) => {
     if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {any} */ x) => x.id === base).pats.splice(T0, added.length, ...grid[k]); }
       else { to = free(); const src = from ? clone(song.scenes.find((/** @type {any} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(grid[k]) }); }
       taken.set(id, to); }
-    const sec = from ? clone(from) : {}, tail = win[k + 1] && win[k + 1].k === w.k && win[k + 1].part; if (tail || w.k < 0) delete sec.transition; if (w.part) { delete sec.picture; delete sec.entrance; }
-    const was = sections[sections.length - 1]; if (was && w.part && was.scene === to && was.bars * 16 === w.b - w.a && !was.transition && (was.repeat || 1) < 64) { was.repeat = (was.repeat || 1) + 1; if (sec.transition) was.transition = sec.transition; return; }
-    sections.push({ ...sec, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
+    sections.push({ ...from, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
   });
   if (song.scenes.length > 64) throw new Error('There is no room: with these parts the song would need ' + song.scenes.length + ' scenes, and 64 is the most');
   if (sections.length > 512) throw new Error('There is no room: the song would have more than 512 sections');
@@ -508,25 +520,28 @@ X.resolveRepeats = (writtenBars, repeats = [], jumps = []) => {
 // A bar owns attacks by their grid step. The offset changes when they
 // sound, never which bar a click or a repeat addresses.
 function measures(song,meta) {
-  const changes=new Map();
-  (meta.bars||[]).forEach((b,i)=>{
-    if (b?.num>0 && b.den>0) changes.set(b.barIndex??i,b.num*16/b.den);
-  });
-  const m=song.meter||{}, base=m.unmetered?16:(m.num||4)*16/(m.den||4);
-  const starts=[0], lengths=[];
+  // Resolve sparse changes on the written ruler, before any repeat
+  // is unfolded. A return can restore the opening key and metre.
+  const changes=new Map(), bars=[], m=song.meter||{}, scale=song.scale||'MAJOR';
+  (meta.bars||[]).forEach((b,i)=>{ if (b) changes.set(b.barIndex??i,b); });
+  const base={num:m.unmetered?4:m.num||4,den:m.unmetered?4:m.den||4,
+    fifths:X.fifthsOf(song.key||0,scale),minor:X.minorish(scale)};
   return i=>{
-    while (lengths.length<=i) {
-      const len=changes.get(lengths.length)??lengths.at(-1)??base;
-      lengths.push(len);
-      starts.push(starts.at(-1)+len);
+    while (bars.length<=i) {
+      const b=changes.get(bars.length), last=bars.at(-1), prev=last?.attrs||base;
+      const valid=b?.num>=1 && b.num<=32 && [1,2,4,8,16].includes(b.den);
+      const attrs={...b,num:valid?b.num:prev.num,den:valid?b.den:prev.den,
+        fifths:b?.fifths??prev.fifths,minor:b?.minor??prev.minor};
+      bars.push({start:last?last.start+last.len:0,len:attrs.num*16/attrs.den,attrs});
     }
-    return {start:starts[i],len:lengths[i]};
+    return bars[i];
   };
 }
 const maps=new WeakMap();
-X.timeline = song => {
-  if (maps.has(song)) return maps.get(song);
-  const meta=song.score||{}, measure=measures(song,meta);
+X.timeline = (song,heard=undefined,grown=root.S88SubTypes?.bySection(song)) => {
+  const cached=maps.get(song);
+  if (cached && cached.grown===grown) return cached;
+  let meta=song.score||{}, measure=measures(song,meta);
   let end=0;
   const sections=(song.sections||[]).map((sec,k)=>{
     const a=end;
@@ -547,6 +562,18 @@ X.timeline = song => {
   // Compact arrangement repeats are finite by construction. They
   // need no navigation loop guard, even at 256 bars by 64 passes.
   let pm=meta.playMap;
+  // Older scores can keep the repeat signs without the derived map.
+  // Accept them only if unfolding accounts for the actual arrangement.
+  if (!pm && meta.repeats?.length && !meta.jumps?.length) {
+    const n=Math.max(...meta.repeats.flatMap(r=>[r.toBar,...(r.endings||[]).map(e=>e.toBar)]))+1;
+    if (n>0 && n<=count) {
+      const prefix=X.resolveRepeats(n,meta.repeats);
+      let size=prefix.playOrder.reduce((sum,w)=>sum+measure(w).len,0), bars=n;
+      while (size<end && bars<count) size+=measure(bars++).len;
+      if (size===end) pm=X.resolveRepeats(bars,meta.repeats);
+    }
+  }
+  const explicit=!!pm;
   if (!pm) {
     const playOrder=[], writtenBars=Math.max(1,count);
     const barToPlayed=Array.from({length:writtenBars},()=>[]);
@@ -567,6 +594,108 @@ X.timeline = song => {
     total+=measure(w).len;
     return a;
   });
+  // Most repeats are whole cycles of the same pattern under exactly
+  // the same harmony. Compare attacks only when those cycles differ.
+  function sectionAt(at) {
+    let lo=0,hi=sections.length;
+    while (lo<hi) { const mid=(lo+hi)>>1; if (sections[mid].b<=at+1e-6) lo=mid+1; else hi=mid; }
+    return lo;
+  }
+  const H=root.S88Heard, L=root.S88Lock || require('./lock.js');
+  const spans=heard ?? H?.table(song);
+  function harmony(a,b,len) {
+    if (!spans) return true;
+    for (let i=0;i<len;) {
+      const x=L.spanAt(spans,a+i), y=L.spanAt(spans,b+i);
+      if (x.id!==y.id) return false;
+      const next=Math.min(x.to-a,y.to-b);
+      if (next<=i) return false;
+      i=next;
+    }
+    return true;
+  }
+  function signature(t,at,len) {
+    const list=[];
+    for (let k=sectionAt(at);k<sections.length && sections[k].a<at+len;k++) {
+      strikes(t,k,at,at+len,(n,step,i,pos,j,pitch)=>{
+        list.push([r4(pos-at),pitch,n.l,n.v,n.vc||1,n.w]);
+      });
+    }
+    return JSON.stringify(list.sort());
+  }
+  const cycles=new Map();
+  function different(w) {
+    const passes=pm.barToPlayed[w];
+    if (!passes || passes.length<2) return false;
+    const a=starts[passes[0]], len=measure(w).len, r=sections[sectionAt(a)];
+    for (let j=1;j<passes.length;j++) {
+      const b=starts[passes[j]];
+      if (r && b+len<=r.b && r.sc && !grown?.some(row=>row?.[r.k])) {
+        let periods=cycles.get(r.sc);
+        if (!periods) {
+          periods=new Set();
+          song.tracks.forEach((tr,t)=>{
+            const pat=tr.patterns?.[r.sc.pats[t]], div=DIVS[tr.div??1]||1;
+            if (pat) for (const size of [pat.len,...(pat.padSteps||[])]) if (size) periods.add(size*div);
+            if (pat) for (const n of pat.notes) if (L.every(n)>1)
+              periods.add((pat.padSteps?.[n.n]||pat.len)*div*L.every(n));
+          });
+          cycles.set(r.sc,periods);
+        }
+        let aligned=true;
+        for (const size of periods) if (Math.abs((b-a)/size-Math.round((b-a)/size))>1e-6) aligned=false;
+        if (aligned && !(a%16) && !(b%16) && !(len%16) && harmony(a,b,len)) continue;
+      }
+      if (song.tracks.some((tr,t)=>tr.mode!==4 && signature(t,a,len)!==signature(t,b,len))) return true;
+    }
+    return false;
+  }
+  let repeats=explicit ? meta.repeats||[] : compact, expanded=null;
+  if (pm.playOrder.length>pm.writtenBars) {
+    const changed=new Set();
+    for (let w=0;w<pm.writtenBars;w++) if (different(w)) changed.add(w);
+    if (changed.size) {
+      // Open the containing repeat as a unit. Keep disjoint repeats
+      // and their endings. A jump can revisit any part of the score.
+      const open=new Set(changed);
+      for (const r of repeats) {
+        const end=Math.max(r.toBar,...(r.endings||[]).map(e=>e.toBar));
+        for (let w=r.fromBar;w<=end;w++) if (changed.has(w)) {
+          for (let v=r.fromBar;v<=end;v++) open.add(v);
+          break;
+        }
+      }
+      const sources=[], first=new Map(), barToPlayed=[];
+      const playOrder=pm.playOrder.map((w,i)=>{
+        if (open.has(w)||meta.jumps?.length||!first.has(w)) {
+          first.set(w,sources.length); sources.push(w); barToPlayed.push([]);
+        }
+        const v=first.get(w);
+        barToPlayed[v].push(i);
+        return v;
+      });
+      const move=r=>({...r,fromBar:first.get(r.fromBar),toBar:first.get(r.toBar)});
+      repeats=meta.jumps?.length ? [] : repeats.filter(r=>!open.has(r.fromBar)).map(r=>({
+        ...move(r),...r.endings && {endings:r.endings.map(move)}
+      }));
+      pm={playOrder,playedToBar:playOrder,barToPlayed,writtenBars:sources.length};
+      meta={...meta,playMap:pm,repeats,jumps:[]};
+      for (const name of ['marks','rests']) if (meta[name]?.length) {
+        const list=meta[name], byBar=new Map();
+        for (const x of list) {
+          if (!byBar.has(x.bar)) byBar.set(x.bar,[]);
+          byBar.get(x.bar).push(x);
+        }
+        meta[name]=list.filter(x=>x.bar==null).concat(sources.flatMap((w,bar)=>
+          (byBar.get(w)||[]).map(x=>({...x,bar}))));
+      }
+      if (meta.bars?.length) {
+        meta.bars=sources.map((w,barIndex)=>({...measure(w).attrs,barIndex}));
+        measure=measures(song,meta);
+      }
+      expanded=meta;
+    }
+  }
   const bar=w=>{
     const {start,len}=measure(w);
     const passes=(pm.barToPlayed[w]||[]).map(i=>starts[i]);
@@ -574,7 +703,7 @@ X.timeline = song => {
     return {start,len,passes,at};
   };
   function locate(t,step) {
-    const r=sections.find(q=>step>=q.a-1e-6 && step<q.b-1e-6);
+    const r=step>=-1e-6 && sections[sectionAt(step)];
     if (!r) return null;
     const tr=song.tracks[t], div=DIVS[tr.div??1]||1;
     const p=r.sc?.pats[t]??-1, pat=tr.patterns[p];
@@ -585,33 +714,30 @@ X.timeline = song => {
   // shorter drum rows and a FREE clock already partway around.
   function attacks(t,k,a,b,made,put) {
     const r=sections[k], tr=song.tracks[t];
-    const {pat,p,div}=locate(t,Math.max(a,r.a));
+    const p=r.sc?.pats[t]??-1, pat=tr.patterns?.[p], div=DIVS[tr.div??1]||1;
     if (!pat) return;
-    const first=tr.clock==='FREE'?0:r.a;
-    const rows=tr.mode===3 && pat.padSteps;
-    const period=n=>rows?.[n.n]||pat.len;
-    const from=Math.max(a,r.a), to=Math.min(b,r.b);
-    for (const len of new Set([pat.len,...(rows||[]).filter(Boolean)])) {
-      const size=len*div;
-      for (let pass=Math.floor((from-first)/size);first+pass*size<to;++pass) {
-        const list=len===pat.len && made?.[pass%made.length] || pat.notes;
-        list.forEach((n,i)=>{
-          const step=first+pass*size+n.s*div;
-          if (period(n)===len && n.s<len && step>=from-1e-6 && step<to-1e-6)
-            put(n,step,list===pat.notes?i:-1,p,div);
-        });
-      }
-    }
+    L.attacks(tr,pat,div,r.a,Math.max(a,r.a),Math.min(b,r.b),made,
+      (n,step,i)=>put(n,step,i,p,div),song);
+  }
+  // Generated notes sound alongside the stored keys but have no editable index.
+  function strikes(t,k,a,b,put) {
+    const made=grown?.[t]?.[k], tr=song.tracks[t], r=sections[k];
+    if (!r.sc || !tr.patterns?.[r.sc.pats[t]]) return;
+    if (spans && L.follows(tr))
+      return L.play(song,tr,t,r,Math.max(a,r.a),Math.min(b,r.b),made,spans,put);
+    attacks(t,k,a,b,made,(n,step,i,p,div)=>{
+      L.strikes(n,step,div,(at,j)=>put(n,step,i,at,j,n.n));
+    });
   }
   function hits(t,w) {
     const {at,len}=bar(w), out=[];
-    for (const r of sections) if (r.a<at+len && r.b>at)
-      attacks(t,r.k,at,at+len,null,(n,step,i,p,div)=>
-        out.push({t,p,i,n,step,bar:w,div,k:r.k}));
+    for (let k=sectionAt(at);k<sections.length && sections[k].a<at+len;k++)
+      attacks(t,k,at,at+len,null,(n,step,i,p,div)=>
+        out.push({t,p,i,n,step,bar:w,div,k}));
     return out;
   }
-  const map={sections,pm,bar,locate,hits,attacks,total,starts,
-    repeats:meta.repeats||compact,count:pm.writtenBars};
+  const map={sections,pm,bar,measure,locate,hits,attacks,strikes,grown,total,starts,
+    sectionAt,expanded,repeats,spans,count:pm.writtenBars};
   maps.set(song,map);
   return map;
 };
@@ -637,32 +763,57 @@ X.remapMarks = (song,after,score,sources) => {
 // source intervals as score-follow. Reuse intact sections and scenes.
 X.syncRepeats = (song,opts={}) => {
   const O=root.S88Ops, E=root.S88Edits, K=root.S88Chalk;
-  const old=X.timeline(song), meta=opts.nextScore||song.score||{};
+  const old=X.timeline(song), meta=opts.nextScore||old.expanded||song.score||{};
+  const Cut=root.S88SectionCut;
+  // Carry effective program changes over a deleted section, or back
+  // to the beginning of a repeated run. Do not retrigger at each cut.
+  let state=song.tracks.map(()=>0), playing=state;
+  const sounds=old.sections.map(({sec})=>{
+    if (sec.pc) state=state.map((v,t)=>sec.pc[t]>=0?sec.pc[t]:v);
+    return state;
+  });
   const repeats=opts.repeats??old.repeats, jumps=opts.jumps??meta.jumps??[];
   const N=opts.writtenBars??old.count, pm=X.resolveRepeats(N,repeats,jumps);
-  const measure=measures(song,meta), runs=[], used=new Map();
+  const measure=measures(opts.nextSong||song,meta), runs=[], used=new Map();
   let total=0;
-  function push(r,a,len) {
+  function push(r,a,len,blank=false) {
     const last=runs.at(-1);
-    if (last && r===last.r && (!r || last.a+last.len===a)) last.len+=len;
-    else runs.push({r,a,len,start:total});
+    if (last && blank===last.blank && r===last.r && last.a+last.len===a) last.len+=len;
+    else runs.push({r,a,len,blank,start:total});
     total+=len;
   }
   for (const w of pm.playOrder) {
     const i=opts.sources?.[w]??w;
     let left=measure(w).len;
+
     if (i>=0) {
       const src=old.bar(i), pass=used.get(i)||0;
       used.set(i,pass+1);
       let at=src.passes[pass]??src.at;
-      for (const r of old.sections) {
-        if (r.b<=at || !left) continue;
-        const n=Math.min(left,r.b-at);
+      const stop=at+src.len;
+      // Never borrow from the following measure when a bar grows,
+      // or silently discard attacks when a repeated bar gets shorter.
+      if (left<src.len) {
+        for (let k=old.sectionAt(at+left);old.sections[k]?.a<stop;++k) {
+          let occupied=false;
+          for (let t=0;t<song.tracks.length;++t)
+            old.attacks(t,k,at+left,stop,null,()=>{ occupied=true; });
+          if (occupied) return {ok:false,why:'The shorter measure would cut notes from bar '+(i+1)+'.'};
+        }
+      }
+      for (let k=old.sectionAt(at);left && at<stop && k<old.sections.length;++k) {
+        const r=old.sections[k];
+        const n=Math.min(left,r.b-at,stop-at);
         push(r,at,n);
         at+=n; left-=n;
+        if (left && at===stop) { push(r,at,left,true); left=0; }
       }
     }
-    if (left) push(null,0,left);
+    if (left) {
+      const next=i<0 ? opts.sources.slice(w+1).find(x=>x>=0) : null;
+      const at=next==null?old.total:old.bar(next).at;
+      push(old.sections[old.sectionAt(at)]||old.sections.at(-1),at,left,true);
+    }
   }
   if (pm.barToPlayed.some(l=>!l.length))
     return {ok:false,why:'A bar is never played'};
@@ -670,21 +821,22 @@ X.syncRepeats = (song,opts={}) => {
   if (!repeats.length) delete score.repeats;
   if (!jumps.length) delete score.jumps;
   if (!repeats.length && !jumps.length && !(total%16)) delete score.playMap;
-  if (total%16) push(null,0,16-total%16);
-  const d=root.S88Piece.draft(song), sections=[], pieces=[];
+  if (total%16) {
+    const last=runs.at(-1);
+    push(last.r,last.a+last.len,16-total%16,true);
+  }
+  const d=root.S88Piece.draft(opts.nextSong||song), sections=[], pieces=[];
   const fail={ok:false,why:'No room for these bars'};
   if (total>512*256*16) return fail;
   const limit=16*Math.floor(16*Math.min(1,...song.tracks.map(tr=>DIVS[tr.div??1]||1)));
   for (let start=0,i=0;start<total;) {
     const first=runs[i], r=first.r, src=r?.sc;
-    const whole=r && first.start===start && first.a===r.a && first.len===r.b-r.a;
+    const whole=r && !first.blank && first.start===start && first.a===r.a && first.len===r.b-r.a;
     const same=whole && song.tracks.every((tr,t)=>{
       const pat=tr.patterns[src.pats[t]];
       if (!pat || tr.clock!=='FREE' || start===r.a) return true;
       const shift=(start-r.a)/(DIVS[tr.div??1]||1);
-      return !(shift%pat.len) && !pat.padSteps?.some(n=>n && shift%n) &&
-        !pat.lanes?.some(l=>l.play==='ONCE' ||
-          shift%((l.steps||pat.len)*(l.play==='PINGPONG'?2:1)));
+      return shift%K.periodOf(pat)===0;
     });
     let end=start;
     const list=[];
@@ -697,52 +849,73 @@ X.syncRepeats = (song,opts={}) => {
       if (end===run.start+run.len) ++i;
     } while (end%16);
     const bars=(end-start)/16;
-    pieces.push(list.map(q=>q.r?{a:q.a,len:q.len}:{a:0,len:q.len,blank:true}));
-    if (same) sections.push(r.sec);
-    else {
-      const source=list.find(q=>q.r)?.r, scene=source?.sc, pats=[];
-      // A physical section cannot switch programs or chords partway
-      // through. Never silently give a second part the first one's sound.
-      const settings=({sc,sec})=>{
-        const {name,color,id,pats,...sound}=sc;
-        const {scene,bars,repeat,...part}=sec;
-        return {sound,part};
+    pieces.push(list.map(q=>q.r && !q.blank?{a:q.a,len:q.len}:{a:0,len:q.len,blank:true}));
+    const source=list.find(q=>q.r && !q.blank)?.r, scene=source?.sc, pats=[];
+    let sec=source?.sec;
+    if (!same) {
+      const real=list.filter(q=>q.r && !q.blank);
+      const settings=({sc})=>{
+        const {name,color,id,pats,prog,made,...sound}=sc;
+        return sound;
       };
-      if (list.some(q=>q.r && q.r!==source &&
-          !O.equal(settings(source),settings(q.r))))
+      if (real.some(q=>q.r!==source && (!O.equal(settings(source),settings(q.r)) ||
+          !O.equal(sounds[source.k],sounds[q.r.k]))))
         return {ok:false,why:'Different settings in one section'};
+      sec={};
+      for (const q of real) {
+        const cut=Cut.part(q.r.sec,(q.a-q.r.a)/4,q.len/4);
+        if (cut.why) return {ok:false,why:cut.why};
+        if (q===real[0]) sec=cut.sec;
+        const tx=cut.sec.transition;
+        if (tx && (q.dst || q.len!==end-start)) {
+          if (q!==real[0] && sec.transition) return {ok:false,why:'Two transitions would occupy one section.'};
+          sec.transition={...tx,beat:q.dst/4+Cut.turning({...cut.sec,bars:q.len/16,repeat:1}).from};
+        }
+      }
+      const harmony=Cut.progression(d,list.map(q=>({
+        sc:q.r?.sc||song.scenes[0],at:(q.a-(q.r?.a||0))/4,size:q.len/4
+      })));
+      if (harmony.why) return {ok:false,why:harmony.why};
       for (const [t,tr] of song.tracks.entries()) {
         const div=DIVS[tr.div??1]||1, free=tr.clock==='FREE';
-        const spans=list.map(({r,a,len,dst})=>({
-          pat:r && tr.patterns[r.sc.pats[t]], at:r?(a-(free?0:r.a))/div:0,
-          size:len/div,dst:dst/div
+        const spans=list.map(({r,a,len,dst,blank})=>({
+          pat:!blank && r && tr.patterns[r.sc.pats[t]], at:r?(a-(free?0:r.a))/div:0,
+          size:len/div,dst:dst/div,song,t,k:r?.k
         }));
         if (!spans.some(q=>q.pat)) { pats.push(-1); continue; }
+        const phase=free?start/div:0;
+        const first=spans[0];
+        if (spans.length===1 && (first.at-phase)%K.periodOf(first.pat)===0) {
+          pats.push(scene.pats[t]);
+          continue;
+        }
         const size=(end-start)/div;
         if (spans.some(q=>!Number.isInteger(q.size))) return fail;
-        const pat=K.material(tr,size,spans,free?start/div:0);
+        const pat=K.material(tr,size,spans,phase);
+        if (pat.notes.length>4096) return {ok:false,why:'A pattern holds at most 4096 notes.'};
         const patterns=d.s.tracks[t].patterns;
         let p=patterns.findIndex(x=>O.equal(x,pat));
         if (p<0) {
-          if (patterns.length>=64) return fail;
+          if (patterns.length>=64) return {ok:false,why:'This track already has 64 patterns.'};
           p=patterns.length;
           E.ownPattern(d.s,pat);
           d.add([K.install(O.insert(['tracks',t,'patterns'],p,pat),pat)]);
         }
         pats.push(p);
       }
-      const base=scene||{name:'BARS',color:'t0',prog:song.scenes[0]?.prog||''};
-      const sc={...base,pats};
-      let id=d.s.scenes.find(x=>O.equal(x,{...sc,id:x.id}))?.id;
-      if (!id) {
-        if (!E.sceneRoom(d.s)) return fail;
-        id=E.newSceneId(d.s);
-        d.add([O.insert(['scenes'],d.s.scenes.length,{...sc,id})]);
-      }
-      const sec=source?.sec;
-      sections.push({...sec,scene:id,bars,repeat:1});
+      const base=scene||{name:'BARS',color:'t0'};
+      const id=Cut.scene(d,{...base,pats,prog:harmony.prog});
+      if (!id) return {ok:false,why:E.SCENES_FULL};
+      sec={...sec,scene:id,bars,repeat:1};
     }
-    if (sections.length>512) return fail;
+    if (source) {
+      const next=sounds[source.k];
+      if (next.some((v,t)=>v!==playing[t] && sec.pc?.[t]!==v))
+        sec={...sec,pc:next.map((v,t)=>v!==playing[t]?v:sec.pc?.[t]??-1)};
+      playing=next;
+    }
+    sections.push(sec);
+    if (sections.length>512) return {ok:false,why:'A song holds at most 512 sections.'};
     start=end;
   }
   let a=0,b=0;
@@ -764,86 +937,114 @@ const LANE_CC = ['LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DECAY', 'SEND A', 'SEND
 /** What the pen drew, written as a player would like to read it. Only the paper copy is rounded: patternIdx, noteIdx, step and
  * barIndex still name the real attack. One line of the pen is one voice: each note lasts until the next begins, or stops
  * for a rest one can see. @param {any[]} notes @param {any} tr @param {any[]} bars @param {number} grid */
-function penned(notes, tr, bars, grid) {
-  if (!tr.chalk) return;
-  const lines = new Map(), loose = [];
+function penned(notes, tr, bars, grid, pen, ink, sourceBars) {
+  if (!tr.chalk && !ink) return;
+  const lines=[], last=new Map(), loose=[], ends=new Map(), joins=new Map();
+  const strokes=tr.patterns.map((p,i)=>new Map((ink?.[i]||p.chalk?.strokes)?.map(q=>[q.id,q])));
+  const div=DIVS[tr.div??1]||1;
   for (const n of notes) {
-    const raw = tr.patterns[n.patternIdx]?.notes[n.noteIdx];
+    const pat=tr.patterns[n.patternIdx], raw=pat?.notes[n.noteIdx];
     if (!raw || raw.tup) continue;
-    if (!raw.ink) { if (raw.o || raw.l % 1) loose.push(n); continue; }
-    const key = n.patternIdx + '/' + raw.ink;
-    if (!lines.has(key)) lines.set(key, []);
-    lines.get(key).push(n);
-  }
-  // A drawn note changed by hand is no longer the pen's, but it still stands in its line.
-  for (const n of loose) {
-    const home = [...lines].find(([key, line]) => key.startsWith(n.patternIdx + '/') &&
-      line.some((/** @type {any} */ x) => x.t < n.t) && line.some((/** @type {any} */ x) => x.t > n.t));
-    if (home) home[1].push(n); else lines.set(n.patternIdx + '/loose/' + n.noteIdx + '/' + n.t, [n]);
-  }
-  /** @type {any[][]} */ const strokes = []; // (each stroke as its attacks; an attack may be a chord)
-  for (const line of lines.values()) {
-    line.sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t);
-    const hits = /** @type {any[]} */ ([]);
-    for (const n of line) {
-      const hit = hits[hits.length - 1];
-      if (hit && Math.abs(hit.raw - n.t) < 1e-6) { hit.notes.push(n); continue; }
-      const b = bars[n.barIndex], last = b.beatOffset + Math.max(0, b.lenBeats - grid);
-      let t = b.beatOffset + Math.max(0, Math.round((n.t - b.beatOffset) / grid) * grid);
-      if (hit && t <= hit.t) t = hit.t + grid; // (two in one sixteenth stand side by side)
-      hits.push({ raw: n.t, t: Math.min(t, last), end: n.t + n.d, notes: [n] });
+    const origin=r4(n.attack-raw.s*div), turn=n.patternIdx+'/'+origin;
+    const saved=pen.get([n.trackIdx,sourceBars[n.barIndex]??n.barIndex,raw.s,raw.n].join('/'));
+    if (!raw.ink && !saved) {
+      if (raw.o || raw.l%1) loose.push({n,turn});
+      continue;
     }
-    strokes.push(hits);
+    // A stroke can continue into another cell. Starting another
+    // cycle of the same pattern always starts a fresh occurrence.
+    const id=saved||raw.ink, prev=last.get(id), stroke=strokes[n.patternIdx].get(raw.ink);
+    // Stroke numbers are local to a cell. At a cut the two samples
+    // share song time, pitch and pressure, even if their ids differ.
+    const edge=i=>[stroke.k,r4(origin+stroke.m.at(i)/(root.S88Chalk?.FINE||32)),
+      stroke.m.at(i+1),stroke.m.at(i+2)].join('/');
+    const join=stroke?.fragment && joins.get(edge(0));
+    const across=!stroke && prev && prev.pattern!==n.patternIdx && prev.section+1===n.sectionIdx &&
+      prev.end>=n.t-grid && prev.bar+1===n.barIndex;
+    const line=prev && (prev.turn===turn || across) ? prev.line : join||[];
+    if (!line.length) lines.push(line);
+    line.push(n);
+    if (stroke?.fragment) joins.set(edge(-3),line);
+    last.set(id,{line,turn,pattern:n.patternIdx,section:n.sectionIdx,bar:n.barIndex,end:n.t+n.d});
+    if (!ends.has(turn)) ends.set(turn,[]);
+    ends.get(turn).push({end:n.t+n.d,n,line});
   }
-  strokes.sort((a, b) => a[0].t - b[0].t);
-  strokes.forEach((hits, k) => hits.forEach((hit, i) => {
-    let end = Math.max(hit.t + grid, Math.round(hit.end / grid) * grid);
-    const next = hits[i + 1]?.t ?? strokes[k + 1]?.[0].t;
-    // a stroke's own next note ends this one; another stroke's only where they brush
-    if (next > hit.t && (hits[i + 1] ? next < end + 2 * grid : Math.abs(next - end) <= grid)) end = next;
-    for (const n of hit.notes) { n.t = hit.t; n.d = end - hit.t; }
-  }));
+  // A hand edit retires the ink. Index original releases by turn,
+  // then prefer the release nearest this attack and its pitch.
+  for (const list of ends.values()) {
+    for (const x of list) x.until=x.line.at(-1).t;
+    list.sort((a,b)=>a.end-b.end);
+  }
+  for (const {n,turn} of loose) {
+    const list=ends.get(turn)||[];
+    let lo=0,hi=list.length;
+    while (lo<hi) { const mid=(lo+hi)>>1; if (list[mid].end<n.t) lo=mid+1; else hi=mid; }
+    let best=null, distance=Infinity;
+    for (let i=Math.max(0,lo-4);i<Math.min(list.length,lo+4);i++) {
+      const x=list[i], delta=Math.abs(x.end-n.t);
+      if (x.n.t>=n.t || delta>grid || x.until<=n.t) continue;
+      const cost=delta+Math.abs(n.n-x.n.n)*.001;
+      if (cost<distance) { best=x.line; distance=cost; }
+    }
+    if (best) best.push(n); else lines.push([n]);
+  }
+  for (const line of lines) {
+    line.sort((a,b)=>a.t-b.t);
+    const hits=[];
+    for (const n of line) {
+      const prev=hits.at(-1);
+      if (prev && Math.abs(prev.raw-n.t)<1e-6) prev.notes.push(n);
+      else hits.push({raw:n.t,bar:n.barIndex,notes:[n]});
+    }
+    // Refine only crowded bars. Reserve one slot for each remaining
+    // attack, including the last one just before the barline.
+    for (let i=0,j;i<hits.length;i=j) {
+      for (j=i+1;j<hits.length && hits[j].bar===hits[i].bar;j++);
+      const b=bars[hits[i].bar], start=b.beatOffset, end=start+b.lenBeats;
+      let unit=grid;
+      while ((j-i)*unit>b.lenBeats+1e-6 || (unit>1/128 && j-i>1 && hits[j-2].raw>end-1.5*unit)) unit/=2;
+      let min=start;
+      for (let k=i;k<j;k++) {
+        const h=hits[k];
+        h.unit=unit;
+        h.t=clamp(start+Math.round((h.raw-start)/unit)*unit,min,end-(j-k)*unit);
+        min=h.t+unit;
+      }
+    }
+    const chord=hits.some(h=>h.notes.length>1);
+    hits.forEach((h,i)=>{
+      const next=hits[i+1]?.t;
+      for (const n of h.notes) {
+        let end=Math.max(h.t+h.unit,Math.round((n.t+n.d)/h.unit)*h.unit);
+        if (!chord && next>h.t && next<end+2*h.unit) end=next;
+        n.t=h.t; n.d=end-h.t;
+      }
+    });
+  }
+  notes.sort((a,b)=>a.t-b.t || a.n-b.n);
 }
 
 /** The notes are the ones heard: a track that follows the chords is written where it sounds, and `key` keeps the key stored in
  *  the pattern where that is another. @param {any} song
- *  @param {{from?:number, to?:number, grown?:any, heard?:any, includeMuted?:boolean, preserveRepeats?:boolean}} [o] from, to:
- *  sixteenths; heard: S88Heard.table of the song, where it cannot be made here (a worker) */
+ *  @param {{from?:number, to?:number, grown?:any, ink?:any, heard?:any, includeMuted?:boolean, preserveRepeats?:boolean}} [o] from, to:
+ *  sixteenths; heard: optional shared timeline from S88Heard.table */
 X.fromSong = (song, o = {}) => {
-  const preserveRepeats = !!o.preserveRepeats, scMeta = song.score || null;
+  const preserveRepeats = !!o.preserveRepeats, timeline=X.timeline(song,o.heard,o.grown), scMeta = timeline.expanded || song.score || null;
   const barsIn = (/** @type {any} */ x) => (x.bars || 4) * (x.repeat || 1);
   const linearAll = (song.sections || []).reduce((/** @type {number} */ a, /** @type {any} */ x) => a + barsIn(x), 0) * 16;
   const m = song.meter || {}, num = clamp(Math.round(m.num) || 4, 1, 32), den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
-  const barLenBeats = num * 4 / den, barSixteenths = Math.max(1, Math.round(barLenBeats * 4));
   const scale = song.scale || 'MAJOR', fifths0 = X.fifthsOf(song.key || 0, scale), minor0 = X.minorish(scale);
 
   // Build written vs linear bar traversal
   const fullRange = (o.from == null || o.from <= 0) && (o.to == null || o.to >= linearAll);
-  const timeline=X.timeline(song);
+
   const useCompactScore=preserveRepeats && fullRange && linearAll>0;
 
-  // Changes are sparse. A key or meter stays in force until replaced.
-  const changes = new Map();
-  (scMeta?.bars || []).forEach((/** @type {any} */ b, /** @type {number} */ i) =>
-    b && changes.set(b.barIndex ?? i, b));
-  const effective = /** @type {any[]} */ ([]);
-  const barMetaOf = (/** @type {number} */ w) => {
-    while (effective.length <= w) {
-      const change = changes.get(effective.length), prev = effective.at(-1);
-      const valid = change?.num >= 1 && change.num <= 32 &&
-        [1, 2, 4, 8, 16].includes(change.den);
-      effective.push({ ...change, num: valid ? change.num : prev?.num,
-        den: valid ? change.den : prev?.den, fifths: change?.fifths ?? prev?.fifths,
-        minor: change?.minor ?? prev?.minor });
-    }
-    return effective[w];
-  };
   const makeDocBar = (/** @type {number} */ w, /** @type {number} */ bIdx, /** @type {number} */ beatOff, /** @type {any} */ extra = {}) => {
-    const bm = barMetaOf(w), bNum = bm?.num || num, bDen = bm?.den || den, lenBeats = bNum * 4 / bDen;
+    const {attrs:bm,len}=timeline.measure(w), lenBeats=len/4;
     return {
       number: String(w + 1), barIndex: bIdx, t: beatOff, beatOffset: beatOff, len: lenBeats, lenBeats, full: lenBeats,
-      ...(bm?.num ? { num: bm.num, den: bm.den } : {}), ...(bm?.symbol ? { symbol: bm.symbol } : {}),
-      ...(bm?.fifths != null ? { fifths: bm.fifths, minor: !!bm.minor } : {}),
+      num:bm.num, den:bm.den, fifths:bm.fifths, minor:!!bm.minor, ...(bm.symbol ? { symbol: bm.symbol } : {}),
       ...(bm?.barlineRight ? { barlineRight: bm.barlineRight } : {}),
       ...(bm?.rehearsal ? { rehearsal: bm.rehearsal } : {}),
       ...(bm?.clefChanges ? { clefChanges: clone(bm.clefChanges) } : {}),
@@ -851,7 +1052,8 @@ X.fromSong = (song, o = {}) => {
     };
   };
 
-  const secRanges=timeline.sections, heard=o.heard || (root.S88Lock && root.S88Heard?.table(song));
+  const secRanges=timeline.sections;
+  const sourceBars=[];
   const from = o.from || 0;
   let to = o.to || linearAll;
   const left = /** @type {string[]} */ ([]);
@@ -864,7 +1066,7 @@ X.fromSong = (song, o = {}) => {
     docPlayOrder=pm.playOrder.slice();
     for (let w=0;w<W;++w) {
       const {start,at}=bar(w);
-      const sectionIdx=secRanges.find(r=>r.a<=at && at<r.b)?.k;
+      const sectionIdx=secRanges[timeline.sectionAt(at)]?.k;
       docBars.push(makeDocBar(w,w,start/4,{sectionIdx}));
     }
     totalWrittenSteps=bar(W).start;
@@ -889,21 +1091,21 @@ X.fromSong = (song, o = {}) => {
       docBars[b].nav = { ...(docBars[b].nav || {}), [j.kind]: j.kind === 'segno' ? 'segno' : j.kind === 'coda' ? 'coda' : true };
     }
   } else {
-    if (o.to == null && scMeta?.playMap?.playOrder?.length) {
-      let playSteps = 0;
-      for (const wb of scMeta.playMap.playOrder) {
-        const bm = barMetaOf(wb), bNum = bm?.num || num, bDen = bm?.den || den;
-        playSteps += Math.max(1, Math.round((bNum * 4 / bDen) * 4));
+    // A range is in played sixteenths. Intersect it with the actual
+    // measures, including a possible partial measure at either edge.
+    const {starts,total,pm}=timeline;
+    if (scMeta?.playMap && total>from) to=Math.min(to,total);
+    for (let i=0;i<starts.length && starts[i]<to;i++) {
+      const a=Math.max(from,starts[i]), b=Math.min(to,starts[i+1]??total);
+      if (b<=a) continue;
+      const idx=docBars.length, sectionIdx=secRanges[timeline.sectionAt(a)]?.k;
+      const db=makeDocBar(pm.playOrder[i],idx,(a-from)/4,{sectionIdx,number:String(i+1)});
+      if (b-a<db.full*4) {
+        db.len=db.lenBeats=(b-a)/4;
+        db.implicit=true;
       }
-      if (playSteps > from && playSteps < to) to = playSteps;
-    }
-    const startBar = Math.floor(from / barSixteenths);
-    let cumBeat = 0;
-    for (let b = startBar; from + cumBeat * 4 < to - 1e-6; ++b) {
-      const sectionIdx = secRanges.find(sr => sr.b > from + cumBeat * 4)?.k;
-      const idx = b - startBar, db = makeDocBar(b, idx, cumBeat, { sectionIdx });
+      sourceBars.push(pm.playOrder[i]);
       docBars.push(db);
-      cumBeat += db.lenBeats;
       docPlayOrder.push(idx);
     }
   }
@@ -917,8 +1119,12 @@ X.fromSong = (song, o = {}) => {
     }
     return lo;
   };
-  const byBar = new Map();
+  const byBar = new Map(), pen=new Map();
   for (const mark of scMeta?.marks || []) {
+    if (mark.kind==='pen') {
+      pen.set([mark.t,mark.bar,mark.step,mark.n].join('/'),'pen'+mark.value);
+      continue;
+    }
     if (!mark.kind) continue;
     const key = mark.t + '/' + mark.bar;
     if (!byBar.has(key)) byBar.set(key, []);
@@ -931,34 +1137,28 @@ X.fromSong = (song, o = {}) => {
     const sound = song.tracks[tr.playsInto] || tr;
     const D = DIVS[tr.div ?? 1] || 1, program = X.programOf(sound), drums = program === 128, keys = tr.mode === 3 ? X.drumKeys(tr) : null, notes = /** @type {any[]} */ ([]), moves = /** @type {Record<string, number[][]>} */ ({});
     const emitBarSlice = (/** @type {any} */ sec, /** @type {number} */ k, /** @type {number} */ secAt, /** @type {number} */ sliceFrom, /** @type {number} */ sliceTo, /** @type {number} */ outOffset, /** @type {number} */ barIdx) => {
-      const long = barsIn(sec) * 16, sc = (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), pi = sc && sc.pats ? sc.pats[t] : -1, p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null, quiet = sc && sc.padMute && sc.padMute[t] || 0;
+      const long = barsIn(sec) * 16, sc = secRanges[k].sc, pi = sc && sc.pats ? sc.pats[t] : -1, p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null, quiet = sc && sc.padMute && sc.padMute[t] || 0;
       if (p) {
-        const steps = Math.round(long / D), first = tr.clock === 'FREE' ? Math.round(secAt / D) : 0, made = o.grown && o.grown[t] && o.grown[t][k];
-        const put = (/** @type {any} */ x, /** @type {number} */ s0, /** @type {number} */ noteIdx) => {
-          if (x.c === 4 || (keys && ((quiet | (tr.padMute || 0)) >> (x.n % keys.length) & 1))) return;
+        const steps = Math.round(long / D), first = tr.clock === 'FREE' ? Math.round(secAt / D) : 0;
+        timeline.strikes(t,k,sliceFrom,sliceTo,(x,anchor,noteIdx,s,q,pitch)=>{
+          if (keys && ((quiet | (tr.padMute || 0)) >> (x.n % keys.length) & 1)) return;
           const reps = Math.max(1, x.r || 1);
-          for (let q = 0; q < reps; ++q) {
-            const s = secAt + (s0 + (x.o || 0) / 100 + q / reps) * D, l = (reps > 1 ? Math.max(0.9 / reps, q + 1 < reps ? 0 : (x.l || 1) - q / reps) : x.l || 1) * D;
-            const anchor=secAt+s0*D;
-            if (anchor<sliceFrom-1e-6 || anchor>=sliceTo-1e-6) continue;
-            const s1 = Math.max(sliceFrom, s), e = x.x || {}, rel = (/** @type {number[]} */ b) => b.map((v, i) => i % 2 ? v : v * D / 4);
-            const tBeats = (s1 - sliceFrom + outOffset) / 4, dBeats = Math.max(0.01, Math.min(s + l, barIdx >= 0 ? linearAll : sliceTo) - s1) / 4;
-            const key = clamp(Math.round(x.n), 0, 127), n = keys || !heard ? key : root.S88Heard.sounds(heard[t], anchor, key);
-            notes.push({
-              ...(n !== key ? { key } : {}),
-              t: tBeats, d: dBeats, n: keys ? keys[((Math.round(x.n) % keys.length) + keys.length) % keys.length] : n,
-              v: clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127),
-              voice: x.vc || 1, staff: 1, barIndex: barIdx >= 0 ? barIdx : barAt(tBeats),
-              sectionIdx: k, trackIdx: t, patternIdx: pi, step: x.s, ...(useCompactScore ? {attack:anchor} : {}), ...(noteIdx >= 0 ? { noteIdx } : {}),
-              ...(x.sp ? { sp: x.sp } : {}),
-              ...(Array.isArray(x.tup) && x.tup.length >= 2 ? { tup: x.tup.slice(0, 3), tuplet: { actual: x.tup[0], normal: x.tup[1] } } : {}),
-              ...(x.w && !q ? { w: x.w } : {}), ...(x.fi && !q ? { fi: x.fi } : {}), ...(x.j & 12 ? { how: x.j & 12 } : {}),
-              ...(e.b && e.b.length ? { b: rel(e.b) } : {}), ...(e.p && e.p.length ? { p: rel(e.p) } : {})
-            });
-          }
-        };
-        timeline.attacks(t,k,sliceFrom,sliceTo,made,
-          (n,step,i)=>put(n,(step-secAt)/D,i));
+          const l = (reps > 1 ? Math.max(0.9 / reps, q + 1 < reps ? 0 : (x.l || 1) - q / reps) : x.l || 1) * D;
+          const s1 = Math.max(barIdx>=0 ? 0 : sliceFrom, s), e = x.x || {}, rel = (/** @type {number[]} */ b) => b.map((v, i) => i % 2 ? v : v * D / 4);
+          const tBeats = (s1 - sliceFrom + outOffset) / 4, dBeats = Math.max(0.01, Math.min(s + l, barIdx >= 0 ? linearAll : sliceTo) - s1) / 4;
+          const key = clamp(Math.round(x.n), 0, 127), n = keys ? key : pitch;
+          notes.push({
+            ...(n !== key ? { key } : {}),
+            t: tBeats, d: dBeats, n: keys ? keys[((Math.round(x.n) % keys.length) + keys.length) % keys.length] : n,
+            v: clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127),
+            voice: x.vc || 1, staff: 1, barIndex: barIdx >= 0 ? barIdx : barAt(tBeats),
+            sectionIdx: k, trackIdx: t, patternIdx: pi, step: x.s, ...(preserveRepeats ? {attack:anchor,...q && {hit:q}} : {}), ...(noteIdx >= 0 ? { noteIdx } : {}),
+            ...(x.sp ? { sp: x.sp } : {}),
+            ...(Array.isArray(x.tup) && x.tup.length >= 2 ? { tup: x.tup.slice(0, 3), tuplet: { actual: x.tup[0], normal: x.tup[1] } } : {}),
+            ...(x.w && !q ? { w: x.w } : {}), ...(x.fi && !q ? { fi: x.fi } : {}), ...(x.j & 12 ? { how: x.j & 12 } : {}),
+            ...(e.b && e.b.length ? { b: rel(e.b) } : {}), ...(e.p && e.p.length ? { p: rel(e.p) } : {})
+          });
+        });
         for (const l of p.lanes || []) if (l.on !== 0 && LANE_CC.includes(l.dst) && l.vals && l.vals.length) { const list = moves[l.dst] = moves[l.dst] || []; for (let s = 0; s < steps; ++s) { const v = l.vals[(first + s) % l.vals.length], q = secAt + s * D; if (v >= 0 && q >= sliceFrom - 1e-6 && q < sliceTo) list.push([(q - sliceFrom + outOffset) / 4, v]); } }
       }
       for (const dst of Object.keys(moves)) if (secAt >= sliceFrom && secAt < sliceTo && !(p && (p.lanes || []).some((/** @type {any} */ l) => l.on !== 0 && l.dst === dst))) { const home = dst === 'LEVEL' ? (tr.level ?? 80) * 1.27 : dst === 'PAN' ? 64 + (tr.pan || 0) * 0.63 : null; if (home != null) moves[dst].push([(secAt - sliceFrom + outOffset) / 4, Math.round(home)]); }
@@ -968,8 +1168,10 @@ X.fromSong = (song, o = {}) => {
       for (let w=0;w<timeline.count;++w) {
         const {at,len,start,passes}=timeline.bar(w);
         if (!passes.length) continue;
-        for (const sr of secRanges) if (sr.a<at+len && sr.b>at)
+        for (let k=timeline.sectionAt(at);k<secRanges.length && secRanges[k].a<at+len;k++) {
+          const sr=secRanges[k];
           emitBarSlice(sr.sec,sr.k,sr.a,at,at+len,start,w);
+        }
       }
     } else {
       let at = 0;
@@ -981,14 +1183,14 @@ X.fromSong = (song, o = {}) => {
 
     for (const k of Object.keys(moves)) { const l = moves[k].sort((a, b) => a[0] - b[0]).filter((x, i, a) => !i || x[1] !== a[i - 1][1]); if (l.length) moves[k] = l; else delete moves[k]; }
     const own = sound.tuning && !drums ? Tune.moved(song, sound) : null; // (an instrument tuned by itself may stand elsewhere than the song)
-    const tidied = tidy({ notes }, { doubled: 0 });
-    if (useCompactScore) penned(tidied, tr, docBars, Math.max(1, D) / 4);
+    const tidied = tidy({ notes });
+    if (preserveRepeats) penned(tidied, tr, docBars, Math.max(1, D) / 4, pen, o.ink?.[t], sourceBars);
     for (const n of tidied) {
       const raw = tr.patterns[n.patternIdx]?.notes[n.noteIdx];
       const arts = new Set();
       if (raw?.a) arts.add('accent');
       if ((raw?.j & 3) === 3) arts.add('staccato');
-      for (const m of byBar.get(t + '/' + n.barIndex) || []) {
+      for (const m of byBar.get(t + '/' + (sourceBars[n.barIndex]??n.barIndex)) || []) {
         if (m.step != null && m.step !== n.step || m.n != null && m.n !== raw?.n) continue;
         if (m.kind === 'dy') n.dynamics = [m.value];
         if (m.kind === 'art') arts.add(m.value);

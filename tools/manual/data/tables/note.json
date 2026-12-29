@@ -295,6 +295,12 @@
     "note:MULT",
     "mangles:ECHO"
    ]
+  },
+  "OCTAVE": {
+   "about": "Number of keys per octave in the song tuning."
+  },
+  "SEMITONES": {
+   "about": "Moves the first pitch by the second value in semitones."
   }
  },
  "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",

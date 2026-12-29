@@ -710,7 +710,7 @@ Give a voice words, a syllable for each note.
 use "songs"
 song.init
 song.bpm value=88
-singer(3, "VOICE", "ALTO", 85, 50, [0, 10, 25])
+singer(3, "VOICE", 2, 85, 50, [0, 10, 25])
 track.select track=3
 sing([{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}, {s: 8, n: 64, l: 8}], "riv- er run")
 ```

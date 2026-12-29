@@ -557,6 +557,27 @@
     "chord.add",
     "chord.deg"
    ]
+  },
+  "chord.kind": {
+   "about": "Make the chord any kind there is: by its symbol, or by its notes over the root",
+   "example": "prog.write text=\"C F G C\"\nchord.kind chord=0 progression=0 kind=\"m7\"",
+   "args": {
+    "kind": "Chord suffix or space-separated intervals."
+   }
+  },
+  "prog.find": {
+   "about": "Replace the chords of each scene from the notes in the song. For an unpadded pickup, give its length in quarter notes.",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"E4\", 4], [8, \"G4\", 4]]\nprog.find",
+   "args": {
+    "pickup": "Pickup length in quarter notes."
+   }
+  },
+  "prog.write": {
+   "args": {
+    "text": "Write chord names such as `C Am F G` or degrees such as `ii7 V7 I`. Use a vertical bar to divide measures, `@` to extend a chord, `*` to repeat it, `%` to repeat a bar and `/` to name the bass note."
+   },
+   "about": "Type a chord progression, one chord a bar. Put bar lines between bars to fit more in one.",
+   "example": "prog.write text=\"C F G C\""
   }
  }
 }

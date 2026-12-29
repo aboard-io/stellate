@@ -18,7 +18,7 @@ const PULL = 0.04;           // the most the tempo given leans to close it (4%)
 
 class ClockIn {
   constructor() {
-    /** @type {number[]} */ this.ts = []; // the last ticks' times
+    this.ts = new Float64Array(WINDOW + 1); this.used = 0; // the last ticks' times
     this.running = false;
     this.pending = 0;  // 1 start, 2 continue: playing from the next tick
     this.base = 0;     // the song position the count starts from (sixteenths)
@@ -56,20 +56,20 @@ class ClockIn {
     const gap = this.lastT >= 0 ? t - this.lastT : 0;
     if (gap > this.lost) { // (a gap: the fit starts again; a second as long as the first is no gap but a slow clock)
       const slow = gap < SLOWEST && this.before > LOST && Math.abs(gap - this.before) < 0.3 * gap;
-      ts.length = 0; this.lock = false;
-      if (slow) ts.push(this.lastT - this.before, this.lastT);
+      this.used = 0; this.lock = false;
+      if (slow) { ts[0] = this.lastT - this.before; ts[1] = this.lastT; this.used = 2; }
       if (slow && this.fell >= 0 && !this.pending) { this.count = this.fell + 1; this.running = true; this.fell = -1; } // (it was only slow: it goes on)
     }
     this.before = gap;
-    ts.push(t);
-    if (ts.length > WINDOW + 1) ts.shift();
+    if (this.used === ts.length) { ts.copyWithin(0, 1); --this.used; }
+    ts[this.used++] = t;
     this.fit();
     if (this.pending) { this.pending = 0; this.running = true; this.count = 0; this.pos = this.base; this.posT = t; this.rate = this.period > 0 ? 1 / (this.period * 6) : 8; }
     else if (this.running) { if (++this.count === 0) this.pos = this.base; } // (a song position while running: from this tick)
     this.lastT = t;
   }
   fit() {
-    const ts = this.ts, n = ts.length;
+    const ts = this.ts, n = this.used;
     if (n < 2) return;
     let sx = 0, sy = 0, sxx = 0, sxy = 0;
     for (let i = 0; i < n; ++i) { const y = ts[i] - ts[0]; sx += i; sy += y; sxx += i * i; sxy += i * y; }
@@ -90,16 +90,21 @@ class ClockIn {
   }
   /** the engine's clock at time t (the start of a block): valid (a tempo known), playing, bpm and the place. The
    *  place moves on from the last call at the tempo given then, so it is where the engine will be
-   *  @param {number} t @returns {{ valid: boolean, playing: boolean, bpm: number, pos: number }} */
-  advance(t) {
+   *  @param {number} t @param {{ valid: boolean, playing: boolean, bpm: number, pos: number }} [out] reusable result */
+  advance(t, out = { valid: false, playing: false, bpm: 0, pos: 0 }) {
     if (this.running && this.lastT >= 0 && t - this.lastT > this.lost) { const n = this.count; this.stop(this.lastT + this.period); this.fell = n; this.lock = false; }
-    if (!this.running) { this.posT = t; return { valid: this.period > 0, playing: false, bpm: this.bpm || 120, pos: this.pos }; }
+    if (!this.running) {
+      this.posT = t;
+      out.valid = this.period > 0; out.playing = false; out.bpm = this.bpm || 120; out.pos = this.pos;
+      return out;
+    }
     if (this.posT >= 0 && t > this.posT) this.pos += (t - this.posT) * this.rate;
     this.posT = t;
     const want = this.place(t), err = want - this.pos, r0 = this.period > 0 ? 1 / (this.period * 6) : 8;
     if (Math.abs(err) >= 1) { this.pos = want; this.rate = r0; } // (a sixteenth out: lost, so there at once)
     else this.rate = r0 * (1 + Math.max(-PULL, Math.min(PULL, err / GLIDE / r0)));
-    return { valid: true, playing: true, bpm: this.rate * 15, pos: this.pos };
+    out.valid = out.playing = true; out.bpm = this.rate * 15; out.pos = this.pos;
+    return out;
   }
   /** for the screen @param {number} t */
   state(t) { return { lock: this.lock && t - this.lastT < this.lost, bpm: Math.round(this.bpm * 10) / 10, playing: this.running, pos: this.place(t) }; }

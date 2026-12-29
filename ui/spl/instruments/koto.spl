@@ -1,5 +1,5 @@
 # @title Koto
-# @about Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge.
+# @about Try a harder pick. Pluck closer to the bridge for a brighter sound.
 
 let instrument_spec = {
   family: "model",
@@ -11,8 +11,8 @@ let instrument_spec = {
      about: "fitted-lab-pair-panel-pick-about"},
     {label: "fitted-lab-pair-panel-sustain",
      about: "fitted-lab-pair-panel-sustain-about"},
-    {label: "fitted-lab-pair-panel-board",
-     about: "fitted-lab-pair-panel-board-about"},
+    {label: "fitted-lab-pair-panel-resonance",
+     about: "fitted-lab-pair-panel-resonance-about"},
     {label: "fitted-lab-pair-panel-output",
      about: "fitted-lab-pair-panel-output-about"}
   ],
@@ -22,7 +22,7 @@ let instrument_spec = {
      high: "fitted-lab-panel-pick-high"},
     {key: "pluck", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
      label: "fitted-lab-panel-pluck", low: "fitted-lab-panel-pluck-low",
-     high: "fitted-lab-panel-pluck-high"},
+     high: "fitted-lab-panel-middle"},
     {key: "ring", min: 5, max: 95, def: 50, icon: "decay", hue: "pitch",
      label: "fitted-lab-panel-ring", low: "fitted-lab-panel-ring-low",
      high: "fitted-lab-panel-ring-high"},

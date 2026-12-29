@@ -242,7 +242,8 @@
    "args": {
     "notes": "The notes: a list of maps. Each needs `s`, 0 to 255, and `n`, 0 to 127. `l` is 1 and `v` is 100 when they are left out.",
     "mono": "`true` first removes the notes that start on the step of the first new note. Without it, nothing is removed.",
-    "words": "The words the notes sing: one string with a space between syllables, or a list with a syllable for each note. Notes that start together share a syllable."
+    "words": "The words the notes sing: one string with a space between syllables, or a list with a syllable for each note. Notes that start together share a syllable.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "changes": "the pattern's list of notes",
    "errors": "`note.add REFUSED` when the list is empty or a step or key is out of range. `DRUM HITS SING NO WORDS` when `words` is given on a drum track",
@@ -262,7 +263,8 @@
     "s": "The step the chord starts at, counted from 0.",
     "l": "The length of each note, in steps. The default is 4.",
     "v": "The velocity of each note, 1 to 127. The default is 96.",
-    "shape": "The chord: `\"NOTE\"`, `\"TRIAD\"`, `\"SEVENTH\"`, `\"SUS\"`, `\"OPEN\"`, `\"OCTAVE\"` or `\"POWER\"`. The default is `\"TRIAD\"`."
+    "shape": "The chord: `\"NOTE\"`, `\"TRIAD\"`, `\"SEVENTH\"`, `\"SUS\"`, `\"OPEN\"`, `\"OCTAVE\"` or `\"POWER\"`. The default is `\"TRIAD\"`.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "ranges": {
     "n": "0 to 127",
@@ -284,7 +286,8 @@
     "s": "The new first step. A step past the end of the pattern becomes the last step.",
     "n": "The new key, 0 to 127, or the pad, 0 to 7, on a drum track.",
     "l": "The new length in steps, 1 or more.",
-    "o": "How far off its step the note starts, in hundredths of a step. A note a little late is `o=20`, and one a little early `o=-20`."
+    "o": "How far off its step the note starts, in hundredths of a step. A note a little late is `o=20`, and one a little early `o=-20`.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "ranges": {
     "o": "-50 to 50"
@@ -305,7 +308,10 @@
    "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"C4\", 4]]\nnote.join note=0\nsay song.tracks[2].patterns[0].notes[0].l",
    "see": [
     "note.split"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "note.lead": {
    "about": "Sets how long before its beat a sung note starts its consonants, so that the vowel falls on the beat.",
@@ -337,7 +343,8 @@
   "note.split": {
    "about": "Cuts a note in two at a step. The second part has the pitch and settings of the first.",
    "args": {
-    "at": "The step to cut at. It is inside the note, and a part of a step is rounded to a whole one."
+    "at": "The step to cut at. It is inside the note, and a part of a step is rounded to a whole one.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "needs": "a note that is long enough to cut",
    "changes": "the notes of the pattern",
@@ -399,7 +406,8 @@
   "notes.set": {
    "about": "Changes what is given of several notes at once, and leaves the rest of each note as it was.",
    "args": {
-    "to": "The changes: a list of pairs, each the number of a note and a map of what to set. The map may have `s`, `n`, `l`, `v`, `o`, `p`, `r`, `rv`, `a`, `g`, `c` and `f`. [Notes and the note editor](../notes.md) says what each is."
+    "to": "The changes: a list of pairs, each the number of a note and a map of what to set. The map may have `s`, `n`, `l`, `v`, `o`, `p`, `r`, `rv`, `a`, `g`, `c` and `f`. [Notes and the note editor](../notes.md) says what each is.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "changes": "the notes of the pattern",
    "errors": "`notes.set REFUSED` when a pair names a note that is not there.",
@@ -421,7 +429,8 @@
   "notes.transpose": {
    "about": "Moves the selected notes up or down by a number of semitones. With no selection, it moves every note of the pattern.",
    "args": {
-    "d": "The number of semitones. A negative number moves the notes down. A key stops at 0 or 127."
+    "d": "The number of semitones. A negative number moves the notes down. A key stops at 0 or 127.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "errors": "`DRUM HITS DO NOT TRANSPOSE` on a drum track",
    "example": "track.select track=1\nphrase.put text=\"c2 eb g c3\"\nnotes.transpose by=5",
@@ -526,7 +535,8 @@
   "pattern.put": {
    "about": "Puts a whole pattern in the place of the pattern in front: its notes, its lanes and its length. The pattern in front keeps its name.",
    "args": {
-    "pattern": "The pattern: a map with a list of `notes`, and, if wanted, `lanes` and `len`."
+    "pattern": "The pattern: a map with a list of `notes`, and, if wanted, `lanes` and `len`.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "changes": "the pattern; nothing is selected after it",
    "errors": "`pattern.put REFUSED` when the map has no list of notes.",
@@ -896,13 +906,37 @@
     "octaves": "How many octaves it goes through.",
     "to": "How far it goes on: `BAR`, the end of the bar, or `PART`, the end of the pattern.",
     "seed": "A whole number that decides a random order.",
-    "v": "The velocity of the notes, 1 to 127."
+    "v": "The velocity of the notes, 1 to 127.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "example": "track.select track=2\nnote.arp step=0 pitch=60 every=1",
    "see": [
     "sel.arp",
     "note.chord"
    ]
+  },
+  "roll.line": {
+   "about": "Draw a run in one stroke. Over notes, they keep their rhythm and take the line",
+   "example": "roll.line"
+  },
+  "pattern.key": {
+   "about": "Play this pattern at the next bar or open it now when stopped. An unused key starts with 16 steps.",
+   "example": "pattern.key pattern=1",
+   "args": {
+    "copy": "Copy the source pattern."
+   }
+  },
+  "roll.under": {
+   "about": "What the lane under the notes shows, and a drag in it sets: v, velocity; p, chance; r, repeats",
+   "example": "roll.under value=\"v\""
+  },
+  "notes.shape": {
+   "about": "Notes keep their rhythm and take the pitches of a line, given as [step, pitch] points. Between two points it goes straight",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"E4\", 4], [8, \"G4\", 4]]\nnotes.shape line=[[0,60],[4,65]]",
+   "args": {
+    "line": "Pairs of step and MIDI pitch.",
+    "heardAt": "Position of the repeated passage you heard."
+   }
   }
  }
 }

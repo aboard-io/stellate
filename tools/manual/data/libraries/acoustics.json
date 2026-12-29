@@ -1,0 +1,70 @@
+{
+ "about": "Build a listening lesson around a physical instrument. Each step pairs a sound with a task.",
+ "functions": {
+  "ac_range": {
+   "about": "Set a physical parameter k within [lo, hi]; to is where show me sets it",
+   "params": {
+    "goal": "Step title",
+    "ask": "Instruction for the player",
+    "model": "Initial instrument",
+    "k": "Control name",
+    "lo": "Lowest accepted value",
+    "hi": "Highest accepted value",
+    "to": "Demonstration value",
+    "recap": "What to listen for afterward",
+    "note": "Preview pitch"
+   },
+   "example": "use \"acoustics\"\nsay ac_range(\"Balance\", \"Listen to the attack.\", \"flute\", \"level\", 40, 70, 55, \"Compare the levels.\", 60)"
+  },
+  "ac_compare": {
+   "about": "Switch between two or more modeled instruments and compare them",
+   "params": {
+    "goal": "Step title",
+    "ask": "Instruction for the player",
+    "model": "Initial instrument",
+    "models": "Instruments to compare",
+    "recap": "What to listen for afterward",
+    "note": "Preview pitch"
+   },
+   "example": "use \"acoustics\"\nsay ac_compare(\"Balance\", \"Listen to the attack.\", \"flute\", [\"flute\",\"clarinet\"], \"Compare the levels.\", 60)"
+  },
+  "ac_explore": {
+   "about": "Shape at least n physical parameters freely to explore the model's acoustic space",
+   "params": {
+    "goal": "Step title",
+    "ask": "Instruction for the player",
+    "model": "Initial instrument",
+    "ks": "Controls to explore",
+    "n": "Required count",
+    "recap": "What to listen for afterward",
+    "note": "Preview pitch"
+   },
+   "example": "use \"acoustics\"\nsay ac_explore(\"Balance\", \"Listen to the attack.\", \"flute\", [\"level\",\"breath\"], 2, \"Compare the levels.\", 60)"
+  },
+  "ac_keep": {
+   "about": "The last step: the instrument, as it is now, goes into the open song",
+   "params": {
+    "ask": "Instruction for the player",
+    "model": "Initial instrument",
+    "recap": "What to listen for afterward"
+   },
+   "example": "use \"acoustics\"\nsay ac_keep(\"Listen to the attack.\", \"flute\", \"Compare the levels.\")"
+  },
+  "ac_at": {
+   "about": "What a step begins from: {posy: 100}",
+   "params": {
+    "s": "Lesson step",
+    "vals": "Initial settings"
+   },
+   "example": "use \"acoustics\"\nsay ac_at({}, {level:50})"
+  },
+  "ac_tune": {
+   "about": "A step with a tune of its own: \"open\" or \"chord\" (phrases in ui/os/app/acoustics-room.js)",
+   "params": {
+    "s": "Lesson step",
+    "name": "Phrase name"
+   },
+   "example": "use \"acoustics\"\nsay ac_tune({}, \"open\")"
+  }
+ }
+}

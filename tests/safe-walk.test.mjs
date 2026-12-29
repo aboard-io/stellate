@@ -75,7 +75,7 @@ function bars(s,t,linear=false) {
     start+=steps;
   }
   if (linear) return grid;
-  const pm=s.score?.playMap;
+  const pm=N.timeline(s).expanded?.playMap??s.score?.playMap;
   const count=pm?.writtenBars??Math.ceil(start*d/len);
   return Array.from({length:count},(_,w)=>{
     const a=(pm?.barToPlayed[w]?.[0]??w)*len/d;
@@ -100,7 +100,12 @@ function boundaries() {
   delete s.score;
   s.sections=[{scene:'s0',bars:2,repeat:2},{scene:'s1',bars:2,repeat:1}];
   D.load(s);
-  run('notation.note.put',{t,bar:2,notes:[60,64,67].map(n=>({n,s:6,l:1}))});
+  // The 48-step pattern has not come round after two bars.
+  // Both passes are written, then the next section starts at bar 4.
+  assert.equal(N.writtenBarCount(M.song),6);
+  assert.notDeepEqual(N.timeline(M.song).hits(t,0).map(h=>h.n.n),
+    N.timeline(M.song).hits(t,2).map(h=>h.n.n));
+  run('notation.note.put',{t,bar:4,notes:[60,64,67].map(n=>({n,s:6,l:1}))});
   assert(!section(M.song,0,t).notes.some(n=>n.s===6));
   assert.equal(U.roll.selKey,t+':'+E.sceneOf(M.song,1).pats[t]);
   const selection=chosen();
@@ -112,10 +117,10 @@ function boundaries() {
   assert.deepEqual(N.getSelection().notes.map(x=>x.n),[62,66,69]);
   D.undo(); assert.equal(chosen(),selection);
   D.redo();
-  run('notation.bar.remove',{at:3});
-  assert.equal(N.writtenBarCount(M.song),3);
+  run('notation.bar.remove',{at:5});
+  assert.equal(N.writtenBarCount(M.song),5);
   assert.equal(E.songBars(M.song),5);
-  assert.deepEqual(N.timeline(M.song).hits(t,2).filter(h=>h.n.s===6)
+  assert.deepEqual(N.timeline(M.song).hits(t,4).filter(h=>h.n.s===6)
     .map(h=>h.n.n),[62,66,69]);
 
   D.load(clone(fixtures[2]));
@@ -188,6 +193,12 @@ function sheet(length,repeat=1,division=1) {
   delete s.score;
   s.scenes.length=3;
   s.sections=[{scene:'s0',bars:length,repeat},{scene:'s0',bars:2,repeat:1}];
+  // The backing must itself repeat for this to exercise editing
+  // every pass of one written bar.
+  if (repeat>1) for (const tr of s.tracks) {
+    tr.patterns[0].len=32;
+    tr.follow='OFF';
+  }
   const tr=s.tracks[1];
   tr.div=division;
   tr.patterns[0]=E.newPattern('A',32);
@@ -203,7 +214,7 @@ function longEdit(length,repeat,division,pen) {
   else run('notation.note.put',{t,bar,step,n:69,l:1});
   const edited=M.song;
   assert.deepEqual(S.validate(edited),[]);
-  assert.equal(N.writtenBarCount(edited),length+2);
+  assert.equal(N.writtenBarCount(edited),(pen?length*repeat:length)+2);
   const attacks=s=>bars(s,t,true).flatMap(([notes],j)=>notes.map(()=>j*div(s.tracks[t])));
   const passes=Array.from({length:repeat},(_,i)=>(i*length+bar)*16+step);
   assert.deepEqual(attacks(edited),pen?[at]:passes);

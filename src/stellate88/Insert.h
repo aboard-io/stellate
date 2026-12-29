@@ -75,15 +75,6 @@ public:
     InsertProc& operator=(const InsertProc&) = delete;
     ~InsertProc(); // (Insert.cpp)
     void forget(); // (the message thread's: what the audio thread has done with since the effect was changed, freed)
-    void letGo() {
-        delete ringStore.exchange(nullptr);
-        delete ringSpent;
-        delete noticeStore.exchange(nullptr);
-        delete packStore.exchange(nullptr);
-        delete mcNew.exchange(nullptr);
-        delete mcOld.exchange(nullptr);
-        for (auto& f : libNew) delete f.exchange(nullptr);
-    }
     // withRing false: no CHOPPER, TAPE or VINYL, which pass the track dry (a pad strip). lazyRing (the engine's track and
     // group inserts): their 3 s ring (0.55 MB at 48 kHz) is made only when a song first asks for one of the three,
     // off the audio thread (provisionRing); until then it is empty. It is written only while one of them plays, so a
@@ -112,7 +103,7 @@ public:
     // insert passes the track dry. Once made it stays.
     void provisionLib(int insType);
     void provisionSteps(const InsertSlot& s);
-    bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[fxl::place(insType)] || libNew[fxl::place(insType)].load(std::memory_order_acquire)); }
+    bool hasLib(int insType) const { return fxl::isLib(insType) && libStore[fxl::place(insType)].load(std::memory_order_acquire) != nullptr; }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
         if (isLab(s.type) && !s.on && heldType==s.type && bypass<1) return true;
@@ -142,8 +133,8 @@ public:
     tabletop::Unit* tabletopHand() { return tabletopU.load(std::memory_order_acquire); }
     fourth::Unit* fourthHand() { return fourthU.load(std::memory_order_acquire); }
     const fourth::Unit* fourthUnit() const { return fourthU.load(std::memory_order_acquire); }
-    const Doomed& doomed() const { return pks->doom; }
-    bool hasPack() const { return pks != nullptr; }
+    const Doomed& doomed() const { return packStore.load(std::memory_order_acquire)->doom; }
+    bool hasPack() const { return packStore.load(std::memory_order_acquire) != nullptr; }
     // (section 69) the latency of what it ran in its last block, in samples (the engine plans from insertLatency)
     int latency() const { return lat; }
     // (a rack's module, UnitFx.cpp) has it something still to give after a silence
@@ -159,6 +150,15 @@ public:
     float labReduction=0;
 
 private:
+    void letGo() {
+        delete ringStore.exchange(nullptr);
+        delete ringSpent;
+        delete noticeStore.exchange(nullptr);
+        delete packStore.exchange(nullptr);
+        delete mcNew.exchange(nullptr);
+        delete mcOld.exchange(nullptr);
+        for (auto& f : libStore) delete f.exchange(nullptr);
+    }
     void packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     // Prepare the effects pack (section 37) and LAUGH TRACK (section 37.1) in prepare() or on first use.
@@ -172,15 +172,17 @@ private:
         void prepare(double rate, std::vector<int16_t>* rg) { for (int k = 0; k < PROGRAMS; ++k) if (has(k)) make(k, rate, rg); } // (at another rate)
         void reset(); // (those it has)
     };
-    std::unique_ptr<PackSet> pks;
+    // Store pointers are published once and owned until letGo(). Only the renderer
+    // uses the cached pointers while running, including during reset().
+    PackSet* pks = nullptr;
     std::atomic<PackSet*> packStore { nullptr }; // (made off the audio thread, taken up by process())
+    std::atomic<bool> packAsked { false };
     bool packLazy = false;
-    PackSet* packMade = nullptr; // (provisionPack's: the newest, wherever it is)
     void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
-    std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
+    fxl::Fx* libs[fxl::COUNT] {};
     std::atomic<fxl::Fx*> fuzzMade{nullptr}, delayMade{nullptr}, modMade{nullptr}, verbMade{nullptr};
-    std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
+    std::atomic<fxl::Fx*> libStore[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
     bool clean = false; // (reset, and nothing run since: a second reset has nothing to do)
     std::unique_ptr<mc::Machine> mcm;

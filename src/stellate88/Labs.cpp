@@ -418,6 +418,7 @@ template<class Layout> struct Host final : fxl::Fx {
     bool requested=false;
     ~Host() override { delete incoming.load(); reclaim(); }
     void reclaim() override {
+        if constexpr(space) hall.reclaim();
         auto p=retired.exchange(nullptr);
         while(p) {auto next=p->older;delete p;p=next;}
     }

@@ -5,9 +5,9 @@ use "lab-parts" as P
 # Layer and movement studies (see lab-presets.spl for the recipe format).
 def studies()
   return [
-    ["Small valve desk", "layers",
-     "A soft knee feeds a valve and tape in series. The input follower lets hard hits reach the tape.",
-     31, ["Soft","Valve","Tape"],
+    ["Small tube desk", "layers",
+     "A soft knee feeds a tube and tape in series. The input follower lets hard hits reach the tape.",
+     31, ["Soft","Tube","Tape"],
      {DRIVE: 30, AMOUNT1: 9, AMOUNT2: 12, AMOUNT3: 11, BLEND1: 51, BLEND2: 43, BLEND3: 30, OUTPUT: 47, RATE1: 23},
      [["Wave1","LEAN2",11], ["Level","BLEND3",17]]],
     ["Two guitar cabinets", "layers",
@@ -16,8 +16,8 @@ def studies()
      {TONE: 75, JOIN: 25, TOUCH: 50, DRIVE: 27, AMOUNT1: 11, AMOUNT2: 12, AMOUNT3: 79, AMOUNT4: 7, BALANCE: 34, BLEND2: 50, OUTPUT: 58, RATE2: 26},
      [["Wave2","BALANCE",21], ["Wave1","LEAN1",13]]],
     ["Four band console", "layers",
-     "Tape warms the low band. Diodes and a valve color the middle while air rides the top.",
-     34, ["Tape","Diode","Valve","Air"],
+     "Tape warms the low band. Diodes and a tube color the middle while air rides the top.",
+     34, ["Tape","Diode","Tube","Air"],
      {JOIN: 100, TOUCH: 50, DRIVE: 27, BAND2: 33, BAND3: 67, BAND4: 100, AMOUNT1: 10, AMOUNT2: 11, AMOUNT3: 9, AMOUNT4: 13, OUTPUT: 46, RATE3: 27},
      [["Wave3","BLEND3",-24], ["Wave1","LEAN2",16]]],
     ["Turn the fold", "motion",

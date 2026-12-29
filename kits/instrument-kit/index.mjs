@@ -94,6 +94,9 @@ export function createInstrument(spec, overrides = {}) {
 // only has access to local variables. No song commands or library loaders.
 async function evaluate(source, spl) {
   if (typeof source !== 'string') throw new TypeError('Expected SPL source text');
+  // The console can hand tests to a separate app host. Declarations stay local.
+  const test = spl.parse?.(source).tests?.[0];
+  if (test) throw new SyntaxError('SPL line ' + test.line + ': Instrument declarations cannot run tests');
   const session = spl.session({
     song: () => ({}), has: () => false, check: () => [], whyNot: () => 'Instrument declarations cannot run commands',
     exec() { throw new Error('Instrument declarations cannot run commands'); },

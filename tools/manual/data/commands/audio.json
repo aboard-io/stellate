@@ -730,13 +730,13 @@
    ]
   },
   "comp.set": {
-   "about": "Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes.",
+   "about": "Sets the name of a comp and how long one take fades into the next, or the name and color of one of its lanes.",
    "args": {
     "name": "The name of the comp.",
     "fade": "How long one take fades into the next, in milliseconds.",
-    "lane": "The lane to rename or colour, counted from 0.",
+    "lane": "The lane to rename or color, counted from 0.",
     "laneName": "What to call the lane.",
-    "laneCol": "The colour of the lane."
+    "laneCol": "The color of the lane."
    },
    "ranges": {
     "fade": "0 to 500",

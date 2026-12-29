@@ -17,7 +17,7 @@ interface S88AppApi {
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
   destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
-  lfoRuns(L: Partial<Lfo>): string; // (mod.js) note, once, free or shared
+  lfoRuns(L: Partial<Lfo>): string; // (mod-view.js) note, once, free or shared
   /** the same for each way of a wave cube */
   cubeDests(at: string): { axis: string; id: string; t: number; pad: number }[]; // (mod.js)
   /** where a route takes a setting, and the routes to one with how far they take it */
@@ -29,10 +29,10 @@ interface S88AppApi {
     GROUPS(): ModGroup[]; groupOf(m: Route): number; groupDests(g: number): string[]; assigned(m: Route | null | undefined): boolean;
     dstId(m: Partial<Route>): string; SRC_SHORT: string[]; GSHORT: Record<string, string>; NL(): number; NR(): number;
     stepsOf(L: Partial<Lfo>): number[]; divOf(L: Partial<Lfo>): number; unitOf(m: Partial<Route> | null | undefined): RouteUnit;
-  }; // (mod.js)
+  }; // (mod-view.js)
   /** the routes of the track's sound that move a destination: [route, its slot] */
   routesTo(dest: ModDest): [Route, number][];
-  destShown(id: string, t?: number): boolean; // (path.js, docs/CUBE.md part two)
+  destShown(id: string, t?: number): boolean; // (mod-view.js)
   /** an operator's MANGLE tab: any operator that sounds, on a pitched track */
   opChainOk(c: CommandCtx, k: number): boolean; // (sound.js)
   sliceIndex(op: Operator): number; // (sound.js)

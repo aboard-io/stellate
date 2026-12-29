@@ -1,6 +1,6 @@
 {
  "about": "The racks library builds a modular synthesizer: modules side by side, joined by cables. A rack is a voice design, so every note runs its own copy of it.",
- "intro": "Start with `rack`, add modules, join their jacks with `patch`, and end with `play`, which puts the rack on operator A of the selected track. Each module takes the rack and a name, and returns a map of its jacks. A cable goes from an output to an input, so `patch(osc.saw, r.out)` is heard at once.\n\nPitch is a multiple of the note: 1 is the note, 2 an octave above it. A cutoff is counted in harmonics of the note in the same way, so a sound keeps its colour up the keyboard. Times are in milliseconds.\n\nThe modules here are plain. The libraries [east](lib-east.md), [west](lib-west.md), [cabinet](lib-cabinet.md) and [west200](lib-west200.md) add larger ones and bring this library with them. The functions from `module` to `jack` are for writing a module of your own.",
+ "intro": "Start with `rack`, add modules, join their jacks with `patch`, and end with `play`, which puts the rack on operator A of the selected track. Each module takes the rack and a name, and returns a map of its jacks. A cable goes from an output to an input, so `patch(osc.saw, r.out)` is heard at once.\n\nPitch is a multiple of the note: 1 is the note, 2 an octave above it. A cutoff is counted in harmonics of the note in the same way, so a sound keeps its color up the keyboard. Times are in milliseconds.\n\nThe modules here are plain. The libraries [east](lib-east.md), [west](lib-west.md), [cabinet](lib-cabinet.md) and [west200](lib-west200.md) add larger ones and bring this library with them. The functions from `module` to `jack` are for writing a module of your own.",
  "guide": [
   "racks",
   "sound"
@@ -34,10 +34,10 @@
    "notes": "A rack that never calls it wraps its modules to the width of the view."
   },
   "style": {
-   "about": "Sets the look of the faceplates made after it, and gives the rack the colours of that look to choose from.",
+   "about": "Sets the look of the faceplates made after it, and gives the rack the colors of that look to choose from.",
    "params": {
     "r": "(map) The rack that `rack` returned",
-    "name": "(string) \"east\" for black panels with silver knobs, \"west\" for cream panels with coloured knobs, or \"\" for plain grey"
+    "name": "(string) \"east\" for black panels with silver knobs, \"west\" for cream panels with colored knobs, or \"\" for plain gray"
    },
    "example": "use \"racks\"\nlet r = rack(\"DARK BOX\")\nstyle(r, \"east\")\nlet osc = vco(r, \"VCO\")\npatch(osc.saw, r.out)",
    "see": [
@@ -46,11 +46,11 @@
    ]
   },
   "colourways": {
-   "about": "Lists the colours that a style can wear.",
+   "about": "Lists the colors that a style can wear.",
    "params": {
     "name": "(string) The style, \"east\" or \"west\". Any other name gives an empty list"
    },
-   "returns": "(list) For each one, a list of its name and a map of its colours. East has BLACK, WALNUT, SILVER and YELLOW, and west has CREAM, GREY, RED and DARK",
+   "returns": "(list) For each one, a list of its name and a map of its colors. East has BLACK, WALNUT, SILVER and YELLOW, and west has CREAM, GREY, RED and DARK",
    "example": "use \"racks\"\nfor c in colourways(\"west\")\n  say c[0] + \" \" + c[1].plate\nend",
    "see": [
     "racks:style"
@@ -98,7 +98,7 @@
    ]
   },
   "role": {
-   "about": "Sets the job of the next module, which gives the stripe of colour under its name.",
+   "about": "Sets the job of the next module, which gives the stripe of color under its name.",
    "params": {
     "r": "(map) The rack that `rack` returned",
     "name": "(string) \"osc\", \"filter\", \"env\", \"vca\", \"mix\", \"mod\", \"noise\" or \"util\""

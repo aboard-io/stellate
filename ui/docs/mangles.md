@@ -16,7 +16,7 @@ Table: Mangles and transform lanes compared
 | --- | --- | --- |
 | What it is | A rule with settings | Values that you draw, one for each cell |
 | Can write notes of its own | Yes | No |
-| Where it is | **As it plays**, in the tab **Clip** | **Transforms**, in the tab **Clip** |
+| Where it is | **Rules**, in the tab **Clip** | **Transforms**, in the tab **Clip** |
 
 ## How mangles work
 
@@ -30,7 +30,7 @@ The program works out one bar at a time. A mangle that uses chance draws the sam
 - Shapers of pitch add or move notes, such as ARP, CHORD, HARMONY and OCTAVE.
 - Shapers of time and force change when and how hard notes play, such as ECHO, ROLL, THIN and VELOCITY.
 
-## Adding a mangle in the tab Notes
+## Adding a mangle in the Clip tab
 
 To add a mangle to a pattern:
 
@@ -106,13 +106,12 @@ To raise one beat by an octave:
 1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
 3. Click the tab **Clip**.
-4. Click **More**.
-5. Click **Transforms**.
-6. Click **Octave**.
+4. Open **Transforms**.
+5. Choose **Octave**.
    A lane appears under the notes, with four cells for each bar.
-7. Drag a cell up.
+6. Drag a cell up.
    The notes over it move up, and the written ones stay as outlines.
-8. Double-click the cell to put it back.
+7. Double-click the cell to put it back.
 
 **Cells a bar** sets how fine the lane is, and **Repeats every** lets a short lane go round. **Clear this lane** takes it off.
 
@@ -275,7 +274,7 @@ track.level track=1 value=0
 track.select track=2
 mangle.add type="ARP"
 mangle.param slot=0 setting="oct" value=2
-mangle.add type="DELAYLAB"
+mangle.add type="ECHO"
 mangle.param slot=1 setting="time" value=3
 mangle.param slot=1 setting="repeats" value=3
 mangle.param slot=1 setting="pitch" value=12

@@ -54,8 +54,8 @@ Use it when you want a song to start from, or a part that you can change. You ma
 
 To open the Composer:
 
-1. Click the name of the song in the bar.
-2. Choose **Write a new song…**.
+1. Open the song menu at the left of the bar.
+2. Choose **Compose…**.
    The Compose room opens.
 3. Choose a genre, or start from an idea of your own.
 4. Move the dials, and listen to what they do.
@@ -76,7 +76,7 @@ Use it for every song that you want to finish. The other products lead here.
 
 The Studio is what you see when STELLATE opens: the song, with the editor of what you choose under it. To come back to it from another place, click the cross of that place, or **Song** in the bar.
 
-It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export** in the menu of the song makes files for other programs.
+It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export…** in the menu of the song makes files for other programs.
 
 Read next: [The window](studio-window.md), [Arranging a song](timeline.md) and [Mixing](mixing.md).
 
@@ -89,7 +89,7 @@ Use it when a preset is close to what you want, or when you want an instrument t
 To open the Modeler on a track:
 
 1. Click the name of a track.
-2. Click the tab **Devices**.
+2. Open the instrument tab. It shows the instrument name or, on a phone, **Sound**.
    The instrument appears, with its effects and its channel.
 3. Click the three dots of the instrument, and choose **Edit sound…**.
    The NEURON room opens with this sound. It shows the voices and what moves them.
@@ -107,13 +107,11 @@ Use it when you want to choose the parts of a sound and their order, or to let s
 
 To open the Rack:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click **Racks**.
    The racks appear in groups.
-3. Click a group, such as **Cabinets**.
-4. Click a rack, for example Cabinet 55.
-5. Click **Open**.
-   The rack opens with its modules and its cables, and the song has a new track that plays it.
+3. Under **Modular**, choose *Cabinet 55*.
+   The rack opens on the selected track.
 
 It gives the others a sound, on a track that the Studio mixes. The [Eurorack](#rack:eurorack-acid/in) is a case that you fill yourself, and it plays from a track too. In a script, [`op.modular`](ref/cmd-op.md#op-modular) puts a rack on a track, and the [`racks`](ref/lib-racks.md) library builds a new one.
 
@@ -131,9 +129,9 @@ To open the Voice:
 2. Click the three dots on its head, and choose **Replace instrument…**.
    The Library opens at the sounds.
 3. Click **Voice**, and click a singer.
-   The notes of the track are now sung. The tab **Devices** has a box for the words.
+   The notes of the track are now sung. The instrument tab has a box for the words.
 
-It gives the others a singer on a track, which the Studio mixes as any other. The Composer can write the tune that it sings. In a script, the `voice` and `word` commands set the singer and the words.
+It gives the others a singer on a track, which the Studio mixes as any other. The Composer can write the tune that it sings. In a script, the `voice` and `words` commands set the singer and the words.
 
 Read next: [Voices and lyrics](voices.md) and [Singing voices](ref/ref-voices.md).
 
@@ -163,22 +161,22 @@ Use it to begin without a plan, or for ten minutes with no song in mind. You mak
 
 To open an instrument from Play:
 
-1. Show the browser with the button at the left of the bar, or press B.
-2. Click **Studios**.
-   The groups appear, from **Things to play with** to **Experiments**.
-3. Click a group.
-4. Click Stellate 85, Drone Lab or another one.
-5. Click **Open**.
-   The instrument opens over the song.
+1. Press B to show the browser. On a phone, tap **Browser**.
+2. Open **Racks**.
+   Find *Stellate 85* under **Classics**. Find **Drone Lab**, **Machine Builder** and **Handwriting** under **Experimental**.
+3. Choose the instrument. If the name appears twice, choose the second row for the studio.
+   The first row adds a rack to the track.
 
-It gives the others tracks or a song. In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **Keep in song** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.
+For Acid, open **Studios**. Look under **Experiments** · **Beats and lines**. For the Acid Line lesson, open **Learn**, then **Production** and **Make a style**.
+
+In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **Open as a new song**. Drone Lab has **Keep in song** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.
 
 Read next: [Studios and rooms](studios.md).
 
 ## Notes
 
 - Every product uses the same library, the same files and the same limits. [The Library](library.md), [Files](files.md) and [Limits](limits.md) describe them.
-- A script of a Stellate 85 piece makes a piece, and not yet a song. The Stellate 85 itself turns it into tracks.
+- A Stellate 85 script creates a piece. Choose **KEEP IN SONG** in **FILE** to add its four tracks to the open song.
 - Undo takes back a song that another product put in the place of yours.
 
 ## Related topics

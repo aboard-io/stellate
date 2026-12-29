@@ -12,7 +12,7 @@ This chapter covers the cube of a track, the cube of a NEURON voice, paths that 
 
 ## The box Place in the waves
 
-The tab **Devices** of a track with a wave cube starts with the cube, and the point in it is the place in the waves. Drag the point to the side and up or down, and the wave under it changes with it.
+The instrument tab of a track with a wave cube starts with the cube, and the point in it is the place in the waves. Drag the point to the side and up or down, and the wave under it changes with it.
 
 ![A track with wave cubes: 1 the point in the cube, 2 the wave at the point, 3 the box of a cube, 4 the wave set, 5 what moves the point, 6 blended or in steps, 7 joins the ends of a direction](img/cubes-tab.png)
 
@@ -33,13 +33,13 @@ Table: The controls of a wave cube
 To give a voice of a sound a cube:
 
 1. Click the name of the track.
-2. Click the tab **Devices**.
+2. Click the instrument tab.
 3. Click the three dots of the instrument, and choose **Edit sound…**.
    The sound opens in NEURON, with one card for each voice.
 4. Click **Change** on the card of the voice.
 5. Click **Wave cubes**.
    The groups tell you what the waves are, for example **Analog**, **Organ** and **Vowels**.
-6. Under **Vowels**, click **Vowel cube**.
+6. Under **Vowels**, click *Vowel cube*.
    You hear a note with it.
 7. Click **Done**.
 8. Drag the point in the cube.
@@ -52,11 +52,14 @@ A cube can also stand in a rack, with cables for X, Y and Z. See [Wave cube](rac
 
 ## Add a direction
 
-1. Under **Wave cubes**, choose **Analog**, then **Saw**.
+To build a cube from a saw wave:
+
+1. Under **Wave cubes**, choose **Saw** under **Analog**.
+   The first row runs along X.
 2. Drag across the row to move along X.
 3. In the voice, open **Add a row on Y** and choose **Square**.
 4. Move along Y. At one end you hear the saws, at the other the squares.
-5. Under **Add a row on Z**, choose **Vowels**. Z now blends the plane towards that row.
+5. Under **Add a row on Z**, choose **Vowels**. Z now blends the plane toward that row.
 
 You can add Z first. Each step makes a new wave cube in the song. Undo takes back one step. The rows share the same number of places along X. The program blends between waves to fit shorter rows and keeps the whole cube within 64 waves.
 
@@ -108,7 +111,7 @@ An LFO moves the point round and round at its own speed. A path is a list of pla
 
 To make the point follow a path:
 
-1. Click the three dots of the instrument in the tab **Devices**, and choose **Edit sound…**.
+1. Click the three dots of the instrument in the instrument tab, and choose **Edit sound…**.
 2. Click the name of a voice that has a cube.
 3. Click **Path** under **Movement**.
    A path of nine places appears, and the picture of the cube shows its way.

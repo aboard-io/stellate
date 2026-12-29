@@ -38,9 +38,9 @@ Table: The head of a track
 | The wide bar | Sets the level of the track in the mix. |
 | The narrow bar | Sets the place of the track between left and right. |
 
-**S** is there on the chosen track, and on a track that has the pointer over it. On a phone, the head has the name, **M** and the three dots.
+**S** is there on the chosen track, and on a track that has the pointer over it. On a phone, the head has the name, **M** and **S**. Tap the name to open **Sound**. Hold the head to open the track menu.
 
-The head of a drum track has an arrow too. It opens the kit: a row for each drum under the track, with the level of the drum in its name, **M**, **S** and its [automation](automation.md). The button **more drums** at the end adds the drums that the song does not play, and says how many there are. The arrow closes the kit again.
+The head of a drum track has an arrow too. It opens the kit: a row for each drum under the track, with the level of the drum in its name, **M**, **S** and its [automation](automation.md). The last button shows how many drums are hidden. Press it to show them. The arrow closes the kit again.
 
 ## The menu of a track
 
@@ -73,7 +73,7 @@ in the recording. The level, pan, sends and their changes over the song
 still work. The buses and the master still run as you listen.
 
 The head says **Frozen**. If the tempo changes, or you edit the track
-that keys a compressor, it says **Out of date**. Choose **Freeze again**
+that keys a compressor, it says **Frozen · Out of date**. Choose **Freeze again**
 to hear the change. Choose **Unfreeze** to go back to the
 original. Editing its notes, sound or effects unfreezes it in the same step.
 
@@ -100,7 +100,7 @@ choose **Unbounce** in the track menu to restore the original.
 
 To add a track:
 
-1. Click **Add a sound**, under the last track.
+1. Click **Add track**, under the last track.
    A menu shows the kinds of track.
 2. Choose a kind, for example **Drums**.
    The new track appears under the others.
@@ -171,7 +171,7 @@ A track of the kind **Bass** plays one note at a time. Glide makes the pitch sli
 
 To set the glide of a track:
 
-1. Click the name of the track, and the tab **Devices**.
+1. Click the name of the track, and the instrument tab.
 2. Press **All settings**, and find the box **Playing**.
 3. Raise **Glide**.
    Each note slides from the one before.
@@ -207,7 +207,7 @@ To give a track another sound:
 
 1. Click the name of the track.
 2. Click the three dots on its head, and choose **Replace instrument…**.
-   The Library opens at the sounds, in groups such as **Analogue** and **Voices**.
+   The Library opens at the sounds, in groups such as **Analog** and **Voices**.
 3. Type a word, or click a group.
 4. To hear a sound first, rest the pointer on its name, or hold your finger on it.
    It plays. The track keeps the sound it has.
@@ -222,7 +222,7 @@ A sound that you change stays in the song. To have it in other songs, save it as
 
 To save a sound:
 
-1. Click the name of the track, and the tab **Devices**.
+1. Click the name of the track, and the instrument tab.
 2. Click the three dots of the instrument, and choose **Save preset**.
    A field asks for a name.
 3. Type a name, and click **Save**.
@@ -234,7 +234,7 @@ The sound is kept in this browser. [The song format](song-format.md) shows how a
 
 A zone is a range of keys that plays one track. With no zones, a MIDI keyboard plays the active track. A song has up to 8 zones.
 
-The box **Which keys play it**, among **All settings** on the tab **Devices**, draws the zones over a keyboard. Drag an end of a zone, or the whole of one. [Playing from MIDI](midi.md) has the steps.
+The box **Which keys play it**, among **All settings** on the instrument tab, draws the zones over a keyboard. Drag an end of a zone, or the whole of one. [Playing from MIDI](midi.md) has the steps.
 
 Table: The commands for a zone
 
@@ -296,7 +296,7 @@ The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.d
 
 ## Related topics
 
-- [The sound of a track](sound.md): the controls of the tab **Devices**.
+- [The sound of a track](sound.md): the controls of the instrument tab.
 - [Mixing](mixing.md): levels, sends, buses and the master.
 - [Drum kits](drum-kits.md): the 8 pads of a drum track.
 - [MIDI](midi.md): connecting a keyboard.

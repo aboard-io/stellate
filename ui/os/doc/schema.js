@@ -351,7 +351,7 @@ function build(M) {
   S.chord = obj({ deg: str(6, 'I'), root: str(8, ''), q: S.kind, inv: int(0, 11, 0), bass: str(8, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
     voicing: arr(num(-48, 48, 0), 0, 12), addBass: bit(0), pedal: nul(obj({ note: str(8, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
-  S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
+  S.prog = obj({ clipAt: num(0, 65536, 0), id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
   S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(24, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, ''),
     made: str(16, '') }, { req: ['id', 'pats'] }); // (made: a copy that a clip put in one part made, of this scene; 'rest': of a part put after the end. cells.js)
   // pc: a sound change per track at the section's start (-1 none; 0 the track's own sound; k its sound k)

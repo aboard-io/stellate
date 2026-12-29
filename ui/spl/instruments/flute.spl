@@ -19,7 +19,7 @@ let instrument_spec = {
     {key: "lip", min: 0, max: 127, def: 64, icon: "mouth", hue: "tone",
      label: "fitted-lab-lip-jet", low: "fitted-lab-lip-jet-low", high: "fitted-lab-lip-jet-high"},
 
-    # Attack and colour
+    # Attack and color
     {key: "jet", min: 0, max: 100, def: 50, icon: "x", hue: "tone",
      label: "fitted-lab-jet", low: "fitted-lab-jet-low", high: "fitted-lab-jet-high"},
     {key: "tongue", min: 0, max: 100, def: 50, icon: "attack", hue: "grit",

@@ -1,0 +1,27 @@
+{
+ "about": "Assemble controls, signal paths and presets for an effect Lab.",
+ "functions": {
+  "make": {
+   "about": "Combines a panel with its audio paths and preset bank.",
+   "params": {
+    "block": "Processor kind",
+    "front": "Front controls",
+    "parts": "Control rows for each part",
+    "joins": "Routing names",
+    "recipes": "Preset recipes"
+   },
+   "example": "use \"frame\"\nlet k = [\"PUSH\",\"Push\",50,\"linear\",0,100,\"%\"]\nsay make(\"filter\", [k,k,k,k], [[k,k,k,k,k,k,k]], [\"One\"], [])"
+  },
+  "assemble": {
+   "about": "Combines a panel with its audio paths and preset bank.",
+   "params": {
+    "block": "Processor kind",
+    "fields": "Front controls",
+    "parts": "Control rows for each part",
+    "joins": "Routing names",
+    "recipes": "Preset recipes"
+   },
+   "example": "use \"frame\"\nlet k = [\"PUSH\",\"Push\",50,\"linear\",0,100,\"%\"]\nsay assemble(\"filter\", [k,k,k,k,k,k,k,k,k], [[k,k,k,k,k,k,k]], [\"One\"], [])"
+  }
+ }
+}
