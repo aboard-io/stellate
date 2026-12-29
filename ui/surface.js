@@ -326,7 +326,7 @@ function work(region, thing) {
 }
 
 /** an effect opens in the place it is in, over its neighbours there, and nowhere else */
-W.S88FxFace.inside = () => [...bodies].find(q => q.region?.isConnected && q.region.clientWidth)?.region || null;
+W.S88FxFace.inside = () => [...bodies].find(q => q.region?.isConnected && q.region.clientWidth && shows(q.id) && !q.region.closest('.za-f.rest'))?.region || null;
 
 /** the lines that move the controls of a track, on the bars of the song */
 function lines(box, thing) {
@@ -1276,6 +1276,7 @@ function repaint() {
   if (P.typing?.isConnected) return P.typing.addEventListener('typed', repaint, { once: true });
   // (what two fingers came down on stays there until they are up, or the page would no longer hear them)
   if (gliding || W.S88Hold.several && touching) { late = true; return; }
+  g.U.painted?.();
   g.tick++;
   g.U.docked = !room;
   g.TR.mend();

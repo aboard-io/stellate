@@ -58,9 +58,14 @@ function openTile(at,x,slot) {
   if (at.pad!=null) U.pad=at.pad;
   if (at.t!=null) TR.openAt('effects',at.t);
   else TR.openBus(at.g<0?'master':'bus'+at.g);
+  g.paint();
   const host=g.fxHost({...at,slot},at.t!=null?color(at.t):at.g>=0?g.busColor(at.g):INK);
-  if (x.ext) return document.querySelector('[data-k="'+host.id+'.open"]')?.click();
-  W.S88FxFace.open(host);
+  const open=(tries=6)=>{
+    if (!W.S88FxFace.inside?.() && tries>0) return requestAnimationFrame(()=>open(tries-1));
+    if (x.ext) return document.querySelector('[data-k="'+host.id+'.open"]')?.click();
+    W.S88FxFace.open(host);
+  };
+  open();
 }
 function miniature(grid,at) {
   const pos=c=>[10+20*(c%5),10+20*Math.floor(c/5)];
@@ -207,11 +212,10 @@ const addBus = () => R.newBus({}, () => { U.bus = 'bus' + (S().buses.length - 1)
 const plusBus = () => (S().buses || []).length < M.MAX_BUSES && h('button', { type: 'button', class: 'pl-b pl-q mxbus', 'data-k': 'mx.addbus', title: msg('mixer-add-bus'), onclick: addBus }, icon('plus', 16), h('span', null, msg('mixer-bus')));
 
 /** a row of every strip, shown or put away */
-const turn = (k, on) => { rows[k] = !on; try { localStorage.setItem(KEPT, JSON.stringify(rows)); } catch { /* (not kept) */ } paint(); };
+const turn = (k, on) => { rows[k] = !on; try { localStorage.setItem(KEPT, JSON.stringify(rows)); } catch { /* (not kept) */ } g.paint(); };
 /** the mixer, by the box it is in: its parts, and its strips as they were made @type {WeakMap<Element, any>} */
 const views = new WeakMap();
-function draw(box) {
-  A.mixBegins?.();
+function measure(box) {
   const small = box.clientWidth < 640, high = box.clientHeight - 14, s = S(), had = s.buses || [];
   const strips = [...s.tracks.map((q, t) => [q, { t }]), ...had.map((q, i) => [q, { g: i }]), [s.mix || {}, null], ...s.tracks.flatMap((q, t) => TR.isKit(t) && TR.kits.has(t) ? TR.drumsOf(t).map(pad => [q.kit[pad].strip || {}, { t, pad }]) : [])];
   places = 1 + Math.max(...strips.map(([q]) => (q.inserts || []).filter(busy).length));
@@ -221,6 +225,11 @@ function draw(box) {
   // Include the miniature, padding, border and gaps in the scroll budget.
   const insertHeight = n => 3 + (n > 1 ? 54 : 0) + n * row + (n - 1) * (small ? 2 : 1);
   const some = insertHeight(Math.min(places, 3)), least = Math.min(all, 2.5 * SEND), show = { ins: rows.ins ?? (small || high - REST - some > LEAST), snd: rows.snd ?? (small || high - REST - some - least > LEAST + 40) };
+  return { small, high, strips, all, insertHeight, some, least, show };
+}
+function draw(box) {
+  A.mixBegins?.();
+  const { small, high, strips, all, insertHeight, some, least, show } = measure(box);
   const room = high - REST - LEAST - 40 - (show.ins ? some : 0);
   wayDeep = small || all <= room ? all : Math.max(least, Math.floor(room / SEND - .5) * SEND + SEND / 2);
   const free = high - REST - LEAST - (show.snd ? wayDeep : 0) + ROW / 2;
@@ -273,12 +282,17 @@ const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': '
   W.S88Bench.item({g:-1}), { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
   { label: msg('mixer-add-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: addBus }, { label: msg('mixing-new-effect-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: () => R.effectBus(el, () => { U.bus = 'bus' + (S().buses.length - 1); }) }], { label: msg('mixer-more') }) }, icon('more', 18));
 /** what the head of the dock has for the mixer: which rows the strips show, and the console */
-let seen = { ins: true, snd: true }, at = '';
+let seen = null, at = '';
+function shown() {
+  const box = document.querySelector('.za-f[data-place="mix"]:not(.rest) .pane.draw') || document.querySelector('.za-f[data-place="mix"]:not(.rest) .za-in');
+  return box?.clientWidth ? (seen = measure(box).show) : (seen || { ins: rows.ins ?? true, snd: rows.snd ?? true });
+}
 function tools() {
   const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, name);
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
-  return [toStage(), button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)), compare(), more()];
+  const now = shown();
+  return [toStage(), button('ins', msg('mixer-effects'), now.ins, msg('mixer-show-effects'), () => turn('ins', shown().ins)), button('snd', msg('mixing-sends'), now.snd, msg('mixer-show-sends'), () => turn('snd', shown().snd)), compare(), more()];
 }
-return { draw, tools, says: () => [!!U.stage, seen.ins, seen.snd, A.U.mix.ab?.cur, !!U.console].join() };
+return { draw, tools, says: () => { const now = shown(); return [!!U.stage, now.ins, now.snd, A.U.mix.ab?.cur ?? 1, !!U.console].join(); } };
 };
 })();

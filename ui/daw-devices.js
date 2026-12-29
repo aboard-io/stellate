@@ -156,6 +156,16 @@ function modelLab(box) {
 }
 
 
+function effectsSame(a, b) {
+  if (!a || !b || a.fixed.some((v, i) => v !== b.fixed[i])) return false;
+  if (a.owner === b.owner) return true;
+  if (!a.owner || !b.owner) return false;
+  const keys = new Set([...Object.keys(a.owner), ...Object.keys(b.owner)]);
+  for (const k of keys) if (k !== 'joins' && k !== 'inserts' && a.owner[k] !== b.owner[k]) return false;
+  const shape = list => (list || []).map(j => [j.from, j.to, j.kind, j.level].join(':')).join('|');
+  if (shape(a.owner.joins) !== shape(b.owner.joins)) return false;
+  return a.owner.inserts === b.owner.inserts || JSON.stringify(a.owner.inserts) === JSON.stringify(b.owner.inserts);
+}
 /** ID: a bus on the Map, which is not the one that is chosen in the song */
 function draw(box, id = null, tab = 'sound') {
   if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box, null, tab); } finally { U.bus = was; } }
@@ -178,6 +188,13 @@ function draw(box, id = null, tab = 'sound') {
     }
   }
   const of = shownOf(tab), chosen = U.t;
+  if (tab === 'effects' && of.t == null && !U.seek) {
+    const s = S(), owner = !U.bus ? s.tracks[U.t] : U.bus === 'master' ? s.mix : s.buses?.[Number(U.bus.slice(3))];
+    const snap = { owner, fixed: [U.bus || '', U.t, owner?.mode === 3 ? U.pad : -1, s.master, s.buses, s.micro,
+      box.clientWidth, box.clientHeight, innerWidth <= 820, [...U.open].sort().join(), W.S88L10n.lang()] };
+    if (box.querySelector('.lg-board') && effectsSame(box._fxSnap, snap)) return;
+    box._fxSnap = snap;
+  } else box._fxSnap = null;
   if (of.t == null) return lay(box, of.list, null, tab);
   // (everything here is made for the chosen track: that is the other one while it is made)
   try { U.t = of.t; lay(box, cards(tab), of.first, tab); } finally { U.t = chosen; }

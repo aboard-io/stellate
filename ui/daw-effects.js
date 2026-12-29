@@ -303,6 +303,7 @@ function banks() {
       [edge(-1,0,'loud',65,58),direct(92)]]
   ].map(([name,inserts,joins])=>({name:title(name),grid:{inserts,joins}}));
 }
+let activeSeam = null;
 function card(g,at,label) {
   const grid=M.gridOf(owner(M.song,at)), {inserts,joins}=grid;
   const color=at.t!=null?g.color(at.t):at.g>=0?g.busColor(at.g):'#406779';
@@ -528,10 +529,12 @@ function card(g,at,label) {
     };
     show();
     pop=P.menu(anchor,[box],{label:title('join'),closed:()=>{
+      if (activeSeam?.position===position) activeSeam=null;
       restore();
       window.removeEventListener('resize',position);
       window.removeEventListener('scroll',position,true);
     }});
+    activeSeam={boardId,position};
     pop.setAttribute('role','dialog');
     if (down) pop.classList.add('lg-sheet');
     position();
@@ -656,14 +659,17 @@ function card(g,at,label) {
       open.onpointermove=ev=>{
         if (Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<7) return;
         moved=true;
+        P.dragging=true;
         const dest=target(ev);
         for (const el of field.querySelectorAll('.lg-cell')) el.classList.toggle('drop',dest===el && el!==tile);
       };
       open.onlostpointercapture=()=>{
         open.onpointermove=null;
+        P.dragging=false;
         for (const el of field.querySelectorAll('.drop')) el.classList.remove('drop');
       };
       open.onpointerup=ev=>{
+        P.dragging=false;
         const dest=target(ev);
         if (!moved || !field.contains(dest)) return;
         move(Number(dest.dataset.cell));
@@ -703,6 +709,7 @@ function card(g,at,label) {
     b.style.left=x/width*100+'%'; b.style.top=y/height*100+'%';
     field.append(b);
   }
+  if (activeSeam?.boardId===boardId) queueMicrotask(()=>activeSeam?.position());
   return {id:'lab-grid'+(at.pad??''),w:[5,6,9],tall:true,el:root};
 }
 W.S88DawEffects = { open, heardOn, make, card, encode, decode, banks };
