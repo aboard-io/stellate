@@ -317,10 +317,8 @@ for (const k of T.THINGS) {
   }
   const clockworkCount = T.START.filter(p => p.folder === 'clockwork').length;
   const wholesCount = w.S88Wholes?.ALL?.length || 0;
-  const labCount = Object.keys(w.S88.LABS).length + T.stands.unplaced(w.S88.song,
-    A.tabletop() || { things:[] }).length;
   const extraVoices = w.S88.SINGERS.length - 2; // two bodies serve all six voices
-  const expectedItems = labCount - 1 + extraVoices + (wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount));
+  const expectedItems = extraVoices + (wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount));
   assert(clockworkCount >= 8, 'expected clockwork machine sets in T.START');
   assert.equal(fittedCount, expectedItems * 2, `expected all things + drawn synths + clockwork machines fitted at both sizes, got ${fittedCount}`);
 
@@ -952,19 +950,13 @@ for (const k of T.THINGS) {
   assert.deepEqual(Array.from(shelves.find(s=>s.id==='sequencers').items,i=>i.id).sort(),['drumgrid','stepseq']);
   const allAdd = shelves.flatMap(s => s.items);
   const machines = allAdd.filter(x => x.repKind === 'machine');
-  const types = Object.keys(w.S88.LABS);
-  assert.deepEqual(machines.slice(0,types.length).map(x=>x.args.lab),types);
-  assert.equal(new Set(machines.map(x => x.imgPath)).size,types.length);
-  for (const x of machines) {
-    assert(x.title && x.imgPath && x.command === 'room.add');
-    assert(C.when(x.command,x.args),x.title);
-  }
+  assert.equal(machines.length,0);
   const plainThings = new Set(allAdd.filter(x => !x.repKind || x.args.singer != null)
     .map(x => x.repKind || x.id));
   const drawnSynths = allAdd.filter(x => x.synthFace);
   const bringMachines = allAdd.filter(x => x.bring);
   const expectedPlain = w.S88Wholes?.ALL?.length ? T.THINGS.length - 1 : T.THINGS.length;
-  assert.equal(plainThings.size, expectedPlain - 1, `Add shelves have ${plainThings.size} things, expected ${expectedPlain}`);
+  assert.equal(plainThings.size, expectedPlain, `Add shelves have ${plainThings.size} things, expected ${expectedPlain}`);
   if (w.S88Wholes?.ALL?.length) assert.equal(drawnSynths.length, w.S88Wholes.ALL.length, `Add shelves have ${drawnSynths.length} drawn synths, expected ${w.S88Wholes.ALL.length}`);
   assert(bringMachines.length >= 8, `Machines shelf should include clockwork machine sets, got ${bringMachines.length}`);
   assert.equal(new Set(allAdd.map(x => x.id)).size, allAdd.length, 'duplicate item in Add shelves');

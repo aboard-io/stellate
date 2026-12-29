@@ -51,7 +51,7 @@ function actionsFor(thing, T, C, A, stand) {
   }
 
   const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavinet';
-  const cabinet = k.id === 'desk' || k.id === 'machine';
+  const cabinet = k.id === 'desk';
   if (thing.seq) out.push({id:'patch',label:root.S88L10n.t('seq-plug'),icon:'hand',
     accent:'blue',command:'seq.plug',args:{from:thing.slot}});
   if ((isKeys || k.near || cabinet || thing.seq || k.id === 'screen' || k.dials?.length > 0 || stand?.canLock?.(thing.slot)) && can('room.lock', { slot: thing.slot, on: true })) {
@@ -94,7 +94,7 @@ function actionsFor(thing, T, C, A, stand) {
     });
   }
 
-  if ((thing.seq || k.id === 'machine' || k.gear || T.playable?.(thing.kind)) && can('room.transform', { slot: thing.slot })) {
+  if ((thing.seq || k.gear || T.playable?.(thing.kind)) && can('room.transform', { slot: thing.slot })) {
     out.push({
       id: 'transform', label: root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform', icon: 'wrench', accent: 'blue',
       command: 'room.transform', args: { slot: thing.slot },

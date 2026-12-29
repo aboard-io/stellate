@@ -110,10 +110,10 @@ test('Room inventory, isolated player meter and drawing',async()=>{
   const win=window;
   assert(win.S88Tabletop);
   const by=win.S88Tabletop.stands.PLAYED;
-  assert.equal(T.THINGS.length,193);
+  assert.equal(T.THINGS.length,192);
   // These are objects, mechanisms, processors or separately hosted voices.
   // A change of eligibility needs an explicit decision in this inventory.
-  const other = 'anvil axe baffle baritone boot bow cam camera choristers cloth cog comb desk drumgrid fan fingers flywheel foot geneva giant glitch in kettle looper machine mainspring mallets marbles monitor needleplate out paper pegwheel pendulum picks projector quills rack scope screen singer singwheel slide speaker stepgears stepseq sticks synth tape tapper the-drop tuner videosynth';
+  const other = 'anvil axe baffle baritone boot bow cam camera choristers cloth cog comb desk drumgrid fan fingers flywheel foot geneva giant glitch in kettle looper mainspring mallets marbles monitor needleplate out paper pegwheel pendulum picks projector quills rack scope screen singer singwheel slide speaker stepgears stepseq sticks synth tape tapper the-drop tuner videosynth';
   assert.equal(T.THINGS.map((/** @type {{ id: string }} */ t)=>t.id).filter((/** @type {string} */ id)=>!by.includes(id)).join(' '),other);
   for(const {id} of T.THINGS) {
     const l=Stand.LOOKS[id]; assert(l,id);

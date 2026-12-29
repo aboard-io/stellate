@@ -83,7 +83,7 @@ const aim = (T, s, o) => {
   /** @type {TableVec3} */
   const from = [x, y, z + (keys ? 40 : grand ? 42 : 62)];
   // Drop flat onto a cabinet. A long sideways throw skips off its top.
-  if (!o.to && o.what === 'brick' && (t?.kind === 'desk' || t?.kind === 'machine'))
+  if (!o.to && o.what === 'brick' && t?.kind === 'desk')
     return { from, way: [0, 0, -10] };
   // (under its lid, from the side that opens)
   if (grand && t && !keys) { const a = t.turn * Math.PI / 180; from[0] -= Math.sin(a) * 72; from[1] += Math.cos(a) * 72; } else if (!keys) { from[0] += 20; from[1] += 62; } return { from, way: [(x - from[0]) / secs, (y - from[1]) / secs, (z - from[2]) / secs + 490 * secs] };

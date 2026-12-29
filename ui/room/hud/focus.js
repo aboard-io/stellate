@@ -153,18 +153,20 @@ function cabinets(things,active,rect,room) {
   /** @type {HudFocusItem[]} */
   const out = [];
   for (const t of things) {
-    if (t.kind !== 'desk' && t.kind !== 'machine' && t.kind !== 'glitch' && t.kind !== 'looper') continue;
+    if (t.kind !== 'desk' && t.kind !== 'glitch' && t.kind !== 'looper') continue;
     const keep = D.entryOf(t,room), id = 'face:'+t.slot;
-    const p = keep?.insert === t.insert ? keep?.panel : null;
+    const p = keep?.panel;
     if (!p || !keep) {
       // It may be outside the current frustum. Near will bring it into view.
-      out.push({ id,label:String(t.insert || root.S88Tabletop.kind(t.kind).title),role:'button',rect:rect(t) });
+      out.push({ id,label:String(root.S88Tabletop.kind(t.kind).title),role:'button',rect:rect(t) });
       continue;
     }
-    const name = keep.lab ? (p.words[0]?.[0] ?? '')+' '+(p.words[1]?.[0] ?? '') : (p.words[0]?.[0] ?? '');
+    const name = p.words[0]?.[0] ?? '';
     out.push({ id,label:name,role:'button',rect:rect(t) });
     if (!active.startsWith(id+':')) continue;
-    const groups = p.strips ? [...p.strips.map(s => s.controls),p.controls.filter(q => Math.abs(q.x)<10)] : [p.controls];
+    const groups = p.strips ? [...p.strips.map(s => s.controls),
+      p.controls.filter(q => Math.abs(q.x)<10)] : [p.controls];
+    if (p.strips) groups.push(p.controls.filter(q => q.wing));
     groups.forEach((list,i) => {
       const group = id+':'+i, title = list.find(q => q.strip)?.legend ||
         (p.strips ? root.S88L10n.t('daw-master') : name);

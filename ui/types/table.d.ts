@@ -216,7 +216,6 @@ interface TableThing {
   knob?: string | null;
   hears?: boolean;
   seq?: unknown;
-  insert?: unknown;
   video?: {
     channel?: string;
     hold?: number | null;
@@ -350,7 +349,6 @@ interface TableStandsApi {
   rackAt(song: Song, k: number): unknown;
   slotAt(song: Song, k: number): number;
   deskWidth?(song: Song): number;
-  labs?(song: Song): ReadonlyArray<{ x: { type: string }; insert: string; name: string; args: { slot: number } }>;
   at(song: Song, slot: number): number[];
   named(name: string): string;
 }
@@ -846,7 +844,6 @@ interface StandThingArg {
   slot: number;
   singer?: number | null | undefined;
   wire?: Record<string, string> | undefined;
-  insert?: unknown;
   seq?: unknown;
   box?: TableVec3 | null | undefined;
   horn?: [number, number, number] | null | undefined;
@@ -1217,7 +1214,7 @@ interface S88TableStandInstance {
   canLock(slot: number): boolean;
   /** whether the page shows a lock over it: something to turn or play */
   offersLock(slot: number): boolean;
-  lockFrame(slot: number, panX?: number, panY?: number, slowly?: boolean, viewOpts?: { viewW?: number; viewH?: number } | null): {
+  lockFrame(slot: number, panX?: number, panY?: number, slowly?: boolean): {
     slot: number;
     panX: number;
     panY: number;
@@ -1238,7 +1235,7 @@ interface S88TableStandInstance {
   assemble(reduced?: boolean): void;
   assembling(): boolean;
   onLoad(fn: () => void): () => void;
-  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { crop?: StandMiniCrop | null; insert?: unknown; singer?: number | null | undefined }): void;
+  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { crop?: StandMiniCrop | null; singer?: number | null | undefined }): void;
   miniatureBounds(kind: string, crop?: StandMiniCrop | null, singer?: number | null): TableVec3[] | null;
   readonly waits: boolean;
   grips(slot: number): StandGripItem[];
@@ -1949,6 +1946,7 @@ interface S88RoomCablesApi {
 }
 
 interface S88RoomDeskApi {
+  listen?(time?: number): void;
   laid: Map<unknown, unknown>;
   focus: Map<number, unknown>;
   panel?(song: Song, bank?: number): { strips?: ReadonlyArray<{ x: number; at: { t: number; g?: number | null }; controls: readonly HudDeskControl[] }>; controls: readonly HudDeskControl[] };
@@ -2293,16 +2291,14 @@ interface S88RoomSafeApi {
   occludersBetween(eye: TableVec3 | null | undefined, targetPts: readonly TableVec3[] | null | undefined, targetId: string | null | undefined, obstacles: readonly RoomSafeObstacle[] | null | undefined): Array<{ id: string; who: number; fraction: number }>;
   minDistance(eye: TableVec3, obstacles: readonly RoomSafeObstacle[] | null | undefined): { distance: number; id: string | null };
 }
-interface S88RoomMachineApi {
-  LAB_POSE: { y: number; z: number; roll: number };
-  FACE_W: number;
-  FACE_H: number;
-  FAMILY_COLOR: Record<string, string>;
-  panel(song: Song, lab: unknown): unknown;
-  icon(type: string): string;
-}
 declare var S88RoomSafe: S88RoomSafeApi;
+interface S88RoomMachineApi {
+  wing(panel: unknown, song: Song, page: number): void;
+  visible(P: unknown, x: number): boolean;
+  modes: readonly string[];
+}
 declare var S88RoomMachine: S88RoomMachineApi | undefined;
+
 declare var S88RoomSession: S88RoomSessionApi | undefined;
 declare var S88RoomOptics: S88RoomOpticsApi;
 declare var S88RoomParts: S88RoomPartsApi;

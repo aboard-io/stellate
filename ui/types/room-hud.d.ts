@@ -899,7 +899,6 @@ type HudEmitMiniFn = (
   angle: number,
   tilt?: number,
   crop?: StandMiniCrop | null,
-  insert?: string | null,
   singer?: number | null,
 ) => void;
 
@@ -965,6 +964,7 @@ interface S88HudTrayApi {
 // ---------------------------------------------------------------------------
 
 interface HudDeskControl extends RoomHudControl {
+  wing?: boolean;
   x: number;
   z?: number;
   r?: number;
@@ -980,6 +980,12 @@ interface HudDeskControl extends RoomHudControl {
 }
 
 interface HudDeskPanel {
+  wing?: {
+    field: number;
+    module: number;
+    active?: { slot:number };
+    labs: ReadonlyArray<{slot:number; type:string}>;
+  };
   pose?: { y: number; z: number; roll: number };
   words: ReadonlyArray<readonly [string, ...unknown[]]>;
   strips?: ReadonlyArray<{ x: number; at: { t: number; g?: number | null }; controls: readonly HudDeskControl[] }>;
@@ -987,8 +993,6 @@ interface HudDeskPanel {
 }
 
 interface HudDeskEntry {
-  insert?: unknown;
-  lab?: unknown;
   panel: HudDeskPanel;
 }
 
@@ -1133,8 +1137,6 @@ interface HudPlacingState {
   kind: string;
   synthFace: string;
   singer?: number | undefined;
-  insert?: string | undefined;
-  lab?: string | undefined;
   imgPath: string;
   title: string;
   x: number;
@@ -1217,7 +1219,6 @@ interface TableState {
 }
 
 interface TableStandsApi {
-  unplaced(song: Song, table: TableState): ReadonlyArray<{ x: { type: string }; insert: string; name: string; args: { slot: number } }>;
   faceSize?(face: string): TableVec3 | null;
 }
 

@@ -1,9 +1,9 @@
-// Same housing, labeling, hit testing and gesture coalescing as the audio labs.
+// Video controls use the console hand.
 (function (W) {
 'use strict';
 const D=W.S88RoomDesk;
 function face(R){
-  const p=D.board('machine',66,{y:80,z:17,roll:Math.PI/2});
+  const p=D.board('glitch',66,{y:80,z:17,roll:Math.PI/2});
   p.kind='glitch';
   p.word('GLITCH',0,-23,2.6,35);
   p.button(-22,-23,2,D.green,'On','optics.power',{},false,{edit:v=>['optics.power',{on:!!v}]});
@@ -29,16 +29,16 @@ function face(R){
   for(const q of p.controls) q.hit=[4.6,q.travel?6:4.5];
   return p;
 }
-const cabinet=D.look('machine');
+const cabinet=D.look('glitch');
 S88TableLook('glitch',{...cabinet,
   preview:K=>K.sheet((u,v)=>[u-.5,v-.5,0],2,2,.02),
   draw(P,t){
   const V=W.S88Host?.pictures?.(),R=W.S88PictureBus;
-  if (!R||!V) return cabinet.draw(P,t);
+  if (!R||!V) return;
   const k=t.keep||{},s=W.S88.song,d=R.read(s);
   if(!k.body) {
     k.panel=face(R);
-    k.body=W.S88SynthLook.make('machine',k.panel);
+    k.body=W.S88SynthLook.make('glitch',k.panel);
   }
   k.kind='glitch'; k.song=s;
   if(t.slot>=0 && !W.S88RoomCamera.taking) D.laid.set(t.slot,k);
