@@ -298,8 +298,10 @@ the chants, women have his part. No group of men sings but qawwali's party (`gro
 for "Man, sung" anywhere. To give him a genre back, put its name in `leads`. The songs, the scores and the theory examples we ship keep to this too: a viola and a
 cello (or two bass viols, in the old music) have the tenor and the bass, and she has the leads.
 
-**One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
-patch's filter and envelope do not reach her. From a chord she takes the highest note. A mangle's layer, SAY IT, a
+**One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. Each line
+has its own stereo filter history. The newest key supplies both patch filters with the same cutoff, resonance,
+key follow, filter envelope and modulation as its other operators. With the filters off the signal passes unchanged.
+She shapes her own volume. From a chord she takes the highest note. A mangle's layer, SAY IT, a
 second SINGER in one patch, and an engine without her card sing with SUNG.
 
 **Groups.** SINGERS from 2 to 8 makes a group. They share one line (one plan, one run of the net: that is what costs), and each has a
@@ -363,6 +365,7 @@ the whole track is moved by the octaves that suit it best. Set `COARSE` and the 
 
 | Setting | In the file | At rest | What it does |
 |---|---|---|---|
+| Vowel | `vowel` | 0 | Keep the words at center. Choose ee, eh, oh or oo to change their vowels and keep consonants and slurs |
 | Breath | `breath` | 50 | 12 dB less or more noise in the voice |
 | Effort | `effort` | 50 | Softer and darker, or louder and brighter: her own way, learned |
 | Air | `singRing` | 100, his 0 | The top over 7.5 kHz, which the recordings do not have. At 100 there is as much as just under it. With none she loses her breath: the owner heard it at once |

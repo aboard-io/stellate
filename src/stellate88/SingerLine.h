@@ -19,6 +19,7 @@ namespace singer {
 constexpr double AHEAD = 1.5;               // s: how long before a song's note she hears of it
 
 struct Manners {                            // what can be asked of her
+    float vowel = 0;                        // 0 follows the words, otherwise the chosen vowel
     float breath = 0;                       // dB, on the breath in her vowels
     float effort = 0;                       // -5 .. 5: soft to strong
     float air = 0;                          // 0..1: the top her recordings do not have (over 7.5 kHz), made up
@@ -111,6 +112,7 @@ public:
     struct Cue { uint8_t sound = PAU, flags = 0; float t0 = 0, t1 = 0; };
     int cues(uint64_t fromSample, int n, const Card* c, Cue* out, int most) const;
 private:
+    float vowel = 0;
     struct Kept {
         Note note;
         double start = 0, end = 0;          // samples, by the clock as it last was

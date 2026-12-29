@@ -20,6 +20,13 @@ Syllable ah() {
     s.nCore = 1;
     return s;
 }
+// Change only the nuclei. Consonants, stress, the time of a syllable and the
+// carry into another note belong to the original word.
+void chooseVowel(Syllable& x, float amount) {
+    if (amount == 0) return;
+    const auto sound = amount < -50 ? IY : amount < 0 ? EH : amount > 50 ? UW : AO;
+    for (int i = 0; i < x.nCore; ++i) if (isVowel(x.core[size_t(i)].sound)) x.core[size_t(i)].sound = sound;
+}
 bool sameSounds(const Syllable& a, const Syllable& b) {
     const auto same = [](const auto& x, int n, const auto& y, int m) {
         if (n != m) return false;
@@ -338,6 +345,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
     if (others == nullptr && (others = waiting.load(std::memory_order_acquire)) != nullptr) for (int who = 1; who < CHORUS; ++who) seat(who, chance);
     group = others != nullptr ? std::clamp(m.singers, 1, CHORUS) : 1;
     wide = m.wide;
+    vowel = m.vowel;
     const Share share = shareOf(singers);
     waits = share.waits; most = share.most;
     score.plan.set(&c.habits, m.lead, m.vibrato);
@@ -365,6 +373,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
                 Planner first;
                 first.set(&c.habits, m.lead, Vibrato());
                 Syllable x = start.note.kind == WORD ? start.note.s : ah();
+                chooseVowel(x, vowel);
                 x.start = 10; x.end = 11;
                 first.push(x);
                 const double entry = start.start - ((lines > 0 ? BREATHES : LEAD) + 10 - first.phone(0).t1) * rate, begins = entry - WARMS * rate;
@@ -452,6 +461,7 @@ void Line::give(Score& to, const Kept& k) const {
     to.vowel = ah();
     to.vowel.core[0] = x.core[size_t(x.nCore - 1)];
     to.haveVowel = true;
+    chooseVowel(x, vowel);
     plan.push(x);
 }
 // The end of what she sings, once no note is near that would change it, and so much of the plan as the net may ask for
@@ -568,6 +578,7 @@ void Line::byHand(double now, const Manners& m) {
         score.vowel = ah();
         score.vowel.core[0] = x.core[size_t(x.nCore - 1)];
         score.haveVowel = true;
+        chooseVowel(x, vowel);
         score.plan.pressed(x, t);
     }
     nDone = 0;

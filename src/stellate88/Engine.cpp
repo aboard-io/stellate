@@ -1038,6 +1038,10 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool wasPo
         }
         // a sung word on a MONO track waits up to 60 ms for the next note: one that comes is sung legato
         if (tr.mode != MODE_POLY && v.spOn && !v.spDone && !v.released) {
+            // The continuous singer already lets go at key-up. Start her filter
+            // release there too, or the whole audible tail can fall inside grace.
+            // strikeAgain returns it to sustain if the next note joins.
+            if (v.byHer && (v.filtOn || patchOf(v).filter2)) v.mst = 3;
             v.graceAt = sampleClock + uint64_t(blockPos) + uint64_t(0.06 * sr);
             v.nstack = 0;
             continue;

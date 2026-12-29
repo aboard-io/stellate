@@ -18,7 +18,7 @@ const HOWS = {
 };
 /** the section that is open, by its track; and whether a whole lyric is being put in */
 const open = new Map(), whole = new Set();
-let typing = 0;
+let typing = 0, pending = null;
 
 window.S88DawLyrics = (g, t, act) => {
 /** the section in front, open to type in (words.open) */
@@ -35,12 +35,20 @@ const line = (words, more) => h('p', { class: 'ly-say', ...more }, words);
 /** a field for words keeps its place while the song changes under it: the page is made again when it is left */
 const field = (props, { write, leave }) => {
   const e = h('textarea', { class: 'pl-in words', spellcheck: 'false', autocapitalize: 'off', ...props });
-  let wait = 0;
-  const now = () => { clearTimeout(wait); wait = 0; return write(e.value); };
+  let wait = 0, writing;
+  // Pronunciation can finish asynchronously. Keep writes in order and let Hear
+  // take the last edit even before the debounce timer or blur.
+  const now = () => {
+    clearTimeout(wait); wait = 0;
+    const value = e.value;
+    return writing = Promise.resolve(writing).then(() => write(value));
+  };
+  const flush = () => wait ? now() : writing;
   e.addEventListener('focus', () => { P.typing = e; });
-  e.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(now, 350); });
+  e.addEventListener('input', () => { pending = flush; clearTimeout(wait); wait = setTimeout(now, 350); });
   e.addEventListener('blur', async () => {
-    if (wait) await now();
+    await flush();
+    if (pending === flush) pending = null;
     if (P.typing === e) P.typing = null;
     e.dispatchEvent(new Event('typed'));
     g.paint();
@@ -183,7 +191,11 @@ function about(how) {
   if (how === 'DOUBLE') return [line(msg('voice-double-about')), choice(msg('voice-second-singer'), [['SAME', msg('voice-same-note')], ['OCTAVE', msg('voice-an-octave')]], m.apart || 'SAME', v => set({ apart: v }))];
   if (how === 'ECHO') {
     const now = m.beats ?? 2, all = [...new Set([...BEATS, now])].sort((a, b) => a - b), lost = W.echoLoses(tr);
-    return [line(msg('voice-echo-about', { name: second })), h('label', null, msg('voice-later-by'), h('select', { class: 'pl-pick', 'data-k': 'vocal.beats', onchange: e => set({ beats: all[e.target.selectedIndex] }) }, all.map(b => h('option', { selected: b === now }, msg('voice-beats', { count: b }))))),
+    return [line(msg('voice-echo-about', { name: second })), line(msg('voice-later-by')),
+      h('div', { class: 'vp-pick', role: 'group', 'aria-label': msg('voice-later-by') }, all.map(b =>
+        button('vocal.beats.' + b, String(b), () => set({ beats: b }), {
+          'aria-pressed': String(b === now), 'aria-label': msg('voice-beats', { count: b }), title: msg('voice-beats', { count: b })
+        }))),
       lost > 0 && line(msg('voice-echo-loses', { count: lost }))];
   }
   if (how === 'THIRD') return [line(msg('voice-third-about', { name: second })), choice(msg('voice-a-third'), [['ABOVE', msg('voice-above')], ['BELOW', msg('voice-below')]], m.third || 'BELOW', v => set({ third: v }))];
@@ -194,7 +206,7 @@ const voices = () => {
   const now = W.how(tr);
   const pick = how => { if (!C.can('words.voices', { how })) return g.say(C.whyNot('words.voices', { how })); act('words.voices', { how }); g.paint(); };
   const second = () => { const at = t + 1; if (!act('words.track')) return; g.U.t = A.U.track = at; g.paint(); };
-  return { id: 'lyrics.voices' + t, first: 1, name: msg('voice-more-than-one'), cls: 'lyr', sections: [{ w: [3, 3, 4], fits: true, body: () => h('div', { class: 'ly-many' },
+  return { id: 'lyrics.voices' + t, icon: 'voice', first: 1, name: msg('voice-more-than-one'), cls: 'lyr', sections: [{ w: [3, 3, 4], fits: true, body: () => h('div', { class: 'ly-many' },
     h('div', { class: 'ly-hows', role: 'radiogroup', 'aria-label': msg('voice-more-than-one') }, W.HOWS.map(how => h('button', { type: 'button', role: 'radio', class: 'pl-b', 'data-k': 'vocal.how.' + how, 'aria-checked': String(how === now), 'aria-pressed': String(how === now), onclick: () => pick(how) }, HOWS[how]()))),
     h('div', { class: 'ly-about' }, about(now), h('div', { class: 'ly-two' }, line(msg('voice-two-tracks')), button('vocal.second', msg('voice-make-second'), second)))) }] };
 };
@@ -208,4 +220,6 @@ const follower = () => {
 if (!W.sings(tr)) return [];
 return (tr.voiceOf ?? -1) >= 0 && S().tracks[tr.voiceOf] ? [follower()] : [voices(), lyrics()]; // (each goes in front of the one before it)
 };
+window.S88DawLyrics.section = t => open.get(t);
+window.S88DawLyrics.flush = () => pending?.();
 })();

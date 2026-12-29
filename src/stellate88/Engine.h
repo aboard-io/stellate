@@ -1099,6 +1099,7 @@ private:
     void singersStop();
     void singersLetGo(); // lines that no song needs any more (with collectGarbage: not on the audio thread)
     void singersHeed();
+    void singerFilter(const Voice& v, int i, const VoiceBlock& b);
     bool renderSinger(int t, int i0, int i1);
     bool renderSingers(int t, bool men, int i0, int i1);
     tabletop::VoiceCues singerCues(int t, int n) const;
