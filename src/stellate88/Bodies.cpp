@@ -394,6 +394,7 @@ int Bodies::add(const World& w, Moving m, uint64_t id, float late, bool ejected)
     int n = 0;
     while (n < MOST_BODIES && now->body[n].on) ++n;
     const b3BodyId body = b3LoadBodyId(id);
+    if (w.rings) w.rings->forget(n);
     b3Body_SetUserData(body, whose(n + 1));
     m.on = m.awake = now->used = true; m.slot = w.self;
     // Keys ejected by the action start on the audio clock. A fracture
@@ -1706,19 +1707,20 @@ static void without(b3BodyId body, uint64_t parts, bool moves, float grams) {
     else { m.center = {}; m.inertia = {}; m.inertia.cx.x = m.inertia.cy.y = m.inertia.cz.z = 100 * grams; } // (nothing of it is left that could be hit: a lump, ten centimetres about its middle)
     m.mass = grams; b3Body_SetMassData(body, m);
 }
+static void rollingRim(Moving& frame, b3BodyId id) {
+    if (frame.intact != 1 || !frame.frame) return;
+    for (auto shape : List(id)) {
+        const auto part = said(b3Shape_GetUserData(shape));
+        if (!part.part) frame.rim = frame.frame->rollingRadius(part.of);
+    }
+}
 void Bodies::sheds(int slot, uint64_t solids, float grams) {
     if (flying(slot)) now->body[now->hung[slot]].intact &= ~solids;
     now->off[slot] |= solids; now->hurt = now->used = true;
     if (!now->stand[slot + 1]) return;
     const auto id = b3LoadBodyId(now->stand[slot + 1]);
     without(id, solids, now->hung[slot] >= 0, grams);
-    if (thrownFrame(slot) && now->hung[slot] >= 0) {
-        Moving& frame = now->body[now->hung[slot]];
-        if (frame.intact == 1 && frame.frame) for (auto shape : List(id)) {
-            const auto part = said(b3Shape_GetUserData(shape));
-            if (!part.part) frame.rim = frame.frame->rollingRadius(part.of);
-        }
-    }
+    if (thrownFrame(slot) && hangs(slot)) rollingRim(now->body[now->hung[slot]],id);
     if (solids == 1) for (int i = 0; const Form* f = formOf(slot, i); ++i) {
         if (std::strcmp(f->name, "footing")) continue;
         const auto& foot = f->part[0];
@@ -2060,7 +2062,8 @@ int Bodies::broken(const World& w, const Put* placed, Shard* to, int most) const
         // Form -1 has no part mask. Use its low bits for the mounting
         // (0 for the original fixed feet, 1 thrown, 2 collapsed).
         const uint32_t state = frame.launched ? (frame.collapsed ? 2u : 1u) | (w.thing[s] ? w.thing[s]->frameState() << 2 : 0) : 0;
-        to[n++] = { s, -1, state | (uint32_t(now->stress[s].level) << 24), now->off[s], now->hung[s] >= 0, now->hung[s] >= 0 ? own(s, frame.is) : Pose {}, frame.grams, now->stress[s].peak };
+        to[n++] = { s, -1, state | (uint32_t(now->stress[s].level) << 24), now->off[s], now->hung[s] >= 0, now->hung[s] >= 0 ? own(s, frame.is) : Pose {}, frame.grams,
+                    now->stress[s].peak, now->stress[s].ground };
     }
     for (const Now::Wound& q_ : now->wound) if (n < most && q_.slot >= 0 && q_.body < 0 && q_.bonds) to[n++] = { q_.slot, q_.form, q_.parts, q_.bonds, false, {} };
     for (int i = 0; i < now->high && n < most; ++i) if (const Moving& m = now->body[i]; m.on && m.piece) {
@@ -2078,7 +2081,9 @@ void Bodies::restore(World& w) {
     hang(w, slot, pending.at, &rest, {}, 0, pending.state & 2);
     if (hangs(slot)) {
         if (pending.grams > 0) weighs(now->hung[slot], pending.grams);
-        now->body[now->hung[slot]].collapsed = pending.state & 2;
+        auto& frame = now->body[now->hung[slot]];
+        frame.collapsed = pending.state & 2;
+        if (thrownFrame(slot)) rollingRim(frame,b3LoadBodyId(now->stand[slot+1]));
         sleeps(now->hung[slot]);
     }
     pending = {};
@@ -2112,6 +2117,7 @@ void Bodies::breaks(World& w, const Shard* all, int many, int slot) {
             if (q_.free && (q_.parts & 1)) now->thrownFrames |= Some(1) << slot;
             now->stress[slot].level = std::min(4u, q_.parts >> 24);
             now->stress[slot].peak = q_.peak;
+            now->stress[slot].ground = q_.ground;
             sheds(slot, q_.bonds & may, 0);
             if (q_.free && (q_.parts & 3)) now->restore[slot] = { at, q_.parts & 0xffffffu, q_.grams };
             else if (q_.free) { hang(w, slot, at); if (now->hung[slot] >= 0) sleeps(now->hung[slot]); }

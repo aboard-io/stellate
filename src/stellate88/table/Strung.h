@@ -18,14 +18,18 @@ template <int STRINGS, int PARTS = 12> struct Strung {
     float bodyDamp = -1, bodyLow = -1;
     double sr = 48000;
     bool rings = false, driven = false;
+    float loud = 0;
     struct Due { int after = -1; float velocity = 0; uint32_t seed = 0; } due[STRINGS+1];
     int pending = 0;
     float pad[STRINGS] {};
+    float freeR[STRINGS*PARTS] {}, freeI[STRINGS*PARTS] {};
     void contact(int s, float loss) {
         if (pad[s] == loss) return;
-        const float scale = float(s88m::exp((pad[s]-loss)/sr));
+        const float scale = float(s88m::exp(-loss/sr));
         for (int k = s*PARTS; k < (s+1)*PARTS; ++k) {
-            cr[k] *= scale; ci[k] *= scale;
+            if (!pad[s]) { freeR[k] = cr[k]; freeI[k] = ci[k]; }
+            cr[k] = freeR[k]*scale;
+            ci[k] = freeI[k]*scale;
         }
         pad[s] = loss;
     }
@@ -68,6 +72,7 @@ template <int STRINGS, int PARTS = 12> struct Strung {
     void provision(double rate) { sr = rate; rest(); }
     void rest() {
         driven = rings = false;
+        loud = 0;
         pending = 0;
         for (auto& p : due) p = {};
         std::fill_n(re, MANY, 0.f); std::fill_n(im, MANY, 0.f);
@@ -103,13 +108,26 @@ template <int STRINGS, int PARTS = 12> struct Strung {
         const float r = s88m::exp2(-rate * 1.4426950f / float(sr)), a = 6.2831853f * float(hz / sr);
         cr[j] = r * s88m::cos(a); ci[j] = r * s88m::sin(a); in[j] = 2 * peak * (1 - s88m::exp2(-free * 1.4426950f / float(sr)));
     }
+    void listen(World& w, Vec at, float level, const float* bridge, float* reply, int n) {
+        const bool flying = w.bodies->flying(w.self);
+        auto air = w.heard(at,GIVES*level/1.6f);
+        if (!rings && !flying) {
+            for (float x : air) if (std::fabs(x) >= 1e-7f) rings = true;
+            if (!rings) return;
+        }
+        if (flying) for (int i = 0; i < n; ++i) air[i] += .4f*bridge[i];
+        run(air.data(),reply,n,w.ends(n));
+    }
     // adds what they give back to `out`
-    void run(const float* x, float* out, int n) {
-        float loud = 0;
-        for (int i = 0; i < n; ++i) loud = std::max(loud, std::fabs(x[i]));
-        if (loud < 1e-7f && !rings) return;
-        rings = true;
-        for (int i = 0; i < n; ++i) {
+    void run(const float* x, float* out, int n, bool end) {
+        int start = 0;
+        if (!rings) {
+            while (start < n && std::fabs(x[start]) < 1e-7f) ++start;
+            if (start == n) return;
+            rings = true;
+        }
+        for (int i = start; i < n; ++i) {
+            loud = std::max(loud,std::fabs(x[i]));
             if (pending) arrive();
             float sum[4] = {};
             for (int g = 0; g < MANY; g += 4) for (int q = 0; q < 4; ++q) {
@@ -118,10 +136,12 @@ template <int STRINGS, int PARTS = 12> struct Strung {
             }
             out[i] += sum[0] + sum[1] + sum[2] + sum[3];
         }
+        if (!end) return;
         float most = 0;
         for (int s = 0; s < STRINGS; ++s) { float e = 0; for (int j = s * PARTS; j < (s + 1) * PARTS; ++j) e += re[j] * re[j] + im[j] * im[j]; line[s].sum = std::sqrt(e); most = std::max(most, e); }
         for (int j = STRINGS * PARTS; j < MANY; ++j) most = std::max(most, re[j] * re[j] + im[j] * im[j]);
         if (!pending && loud < 1e-7f && most < 1e-12f) rest();
+        loud = 0;
     }
     bool quiet() const { return !rings; }
     float swings(int s) const { return std::min(1.f, 4 * line[s].sum); }

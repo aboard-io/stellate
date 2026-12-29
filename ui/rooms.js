@@ -11,7 +11,7 @@
 const msg = window.S88L10n.t;
 
 root.S88App.reference.open = () => root.S88Surface.page.enter('room:reference');
-root.S88App.modelFrom.open = () => root.S88Surface.page.enter('room:model');
+root.S88App.openModel = () => root.S88Surface.page.enter('room:model');
 const LIST = {
   reference: {
     get name() { return msg('ref-title'); },

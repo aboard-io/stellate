@@ -84,7 +84,7 @@ constexpr int MOST_PIECES = 96;    // that lie or fly about on one table, those 
 constexpr int FEW = 12;            // of those are kept for what is large: keys and hammers may not take a leg's place
 constexpr int MOST_WOUNDS = MOST_PIECES + 24; // broken forms that are remembered: a piece may break again, and so may what still stands
 constexpr int MOST_SHARDS = MOST_WOUNDS + MOST_PIECES + 24; // that a song has of all its things together
-struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; float grams = 0, peak = 0; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
+struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; float grams = 0, peak = 0, ground = 0; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
 
 // Two that met. As whoever is told sees it: `body` is its own (or, where one of its solids was hit, `other` is)
 struct Strike {

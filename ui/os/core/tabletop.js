@@ -281,22 +281,22 @@ const SHARDS = 240, broken_ = (k, list) => {
   const l = [];
   for (const q of Array.isArray(list) ? list : []) {
     if (!Array.isArray(q) || !q.every(Number.isFinite) || q[0] < -1 || q[0] >= (k.bodies || []).length) continue;
-    const frame = q[0] === -1 && (q.length === 6 || q.length === 13);
+    const frame = q[0] === -1 && (q.length === 7 || q.length === 14);
     if (!frame && q.length !== 4 && q.length !== 11) continue;
-    const row = q.slice(0, frame ? -2 : q.length).map((v, i) =>
+    const row = q.slice(0, frame ? -3 : q.length).map((v, i) =>
       i < 4 ? Math.max(i ? 0 : -1, Math.floor(v)) :
       i < 7 ? r2(clamp(v, -900, 900)) : Math.round(clamp(v, -1, 1) * 1e4) / 1e4);
-    if (frame) row.push(clamp(q.at(-2), 0, k.grams), clamp(q.at(-1), 0, 1e9));
+    if (frame) row.push(clamp(q.at(-3), 0, k.grams), clamp(q.at(-2), 0, 1e9), clamp(q.at(-1), 0, 1e9));
     l.push(row);
     if (l.length === SHARDS) break;
   }
   return l.length ? { broken: l } : {};
 };
-/** A -2 row supplies the preceding frame's grams and peak joules. @param {any} l */
+/** A -2 row supplies the preceding frame's grams, peak joules and ground work. @param {any} l */
 const shards = l => {
   const out = [];
   for (let i = 0; i + 11 < (l?.length || 0); i += 12) {
-    if (l[i] === -2 && out.at(-1)?.[0] === -1) out.at(-1).push(l[i + 1], l[i + 2]);
+    if (l[i] === -2 && out.at(-1)?.[0] === -1) out.at(-1).push(l[i + 1], l[i + 2], l[i + 3]);
     else out.push([...l.slice(i, i + 4), ...(l[i + 4] ? l.slice(i + 5, i + 12) : [])]);
   }
   return out;

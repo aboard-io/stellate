@@ -104,7 +104,9 @@ test('the two grands break open and the undamped wires die away through the long
   assert(!state(e).bodies.some(b => b[2] === 9), 'the castings are still mounted at two seconds');
   const initial = wear(e, 0, 'string').length;
   assert(initial > 0 && wear(e, 1, 'string').length > 0, 'both rails release wires on failure');
-  const b = e.render(12);
+  const b = e.render(8);
+  for (let i = 0; i < 2; ++i) assert(wear(e, i, 'string').length < 44);
+  e.render(4);
   const t = state(e);
   for (let i = 0; i < 2; i++) {
     const forms = t.bodies.filter(row => row[1] === i).map(row => row[2]);
@@ -119,7 +121,6 @@ test('the two grands break open and the undamped wires die away through the long
     assert(t.things[i][15] & 0x3ffff);
     assert(forms.includes(8) && forms.includes(7) && forms.some(f => f === 5 || f === 6));
     assert.equal(wear(e, i, 'damper').length, 88);
-    assert(wear(e, i, 'string').length < 44);
   }
   assert(t.bodies.filter(b => b[1] === 0 && b[2] === 0).length > 1, 'the bottom lid split');
   assert(display()(s, t).every(([, matrix]) => matrix.every(Number.isFinite)));
@@ -134,10 +135,23 @@ test('the two grands break open and the undamped wires die away through the long
   assert.deepEqual(state(e).bodies, state(jump).bodies);
   for (const i of [0, 1]) assert.deepEqual(jump.call('tabletopWorn', 0, 0, i), e.call('tabletopWorn', 0, 0, i));
   await reopen(s, e, [0, 1]);
-  const tail = e.render(9);
-  const decay = db(rms(a, SR)) - db(rms(tail, 7 * SR, 8 * SR));
+  // Both castings have already hit. Require new physical breaks
+  // well after that, including a second wave after twenty seconds.
+  const torn = () => [0, 1].map(i => wear(e, i, 'string').length);
+  const early = torn();
+  e.render(6);
+  const halfway = torn();
+  const late = e.render(6);
+  const final = torn();
+  for (let i = 0; i < 2; ++i) {
+    assert(halfway[i] > early[i] && final[i] > halfway[i], [early, halfway, final]);
+    assert(final[i] < 66, 'some courses still hold tension');
+  }
+  assert(db(rms(late)) > db(rms(a, SR)) - 12, 'late breaks shake the soundboard');
+  const tail = e.render(7);
+  const decay = db(rms(a, SR)) - db(rms(tail, 5 * SR, 6 * SR));
   assert(decay > 24 && decay < 54, decay + ' dB');
-  assert(rms(tail, 8 * SR) > 0);
+  assert(rms(tail, 6 * SR) > 0);
   change(e, T.acts.mend(s, {}));
   e.render(.03);
   for (const slot of [0, 1]) {
@@ -200,8 +214,8 @@ test('a late throw lands on the same sample in blocks of 1 and 128', async () =>
 
 // Stereo float32 samples with timed key lifts, 48 kHz, 128 frames.
 // Include the near-silent decay and the response to another instrument.
-const sound = async s => {
-  const e = await engine();
+const sound = async (s, block = 128) => {
+  const e = await engine(block);
   assert(e.call('setSong', JSON.stringify(H.expand(s, false))));
   e.call('transport', { mode: 'SONG' });
   e.call('play');
@@ -224,7 +238,11 @@ test('unhit Room instruments retain their original sound, alone and beside the g
     assert.equal(await sound(song(played, { notes: [[0, 36, 1, 20], [16, 55, 1, 127]] })), room[kind], kind);
     if (kind === 'piano') continue;
     const beside = table([['piano', -160, 0, { LID: 66.7, PEDAL: 30 }], [kind, 80, 80], ['out', 0, 140]], [[0, 0, 2, 0], [1, 0, 2, 0]], { chosen: 0 });
-    assert.equal(await sound(song(beside, { notes: [[0, 36, 6, 50], [4, 43, 6, 78], [8, 48, 6, 106]] })), room['piano+' + kind], 'piano+' + kind);
+    const response = song(beside, { notes: [[0, 36, 6, 50], [4, 43, 6, 78], [8, 48, 6, 106]] });
+    const pair = 'piano+' + kind;
+    assert.equal(await sound(response), room[pair], pair);
+    if (kind === 'cello' || kind === 'guitar')
+      assert.equal(await sound(response, 1), room[pair], pair + ' one sample at a time');
   }
 });
 

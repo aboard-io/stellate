@@ -54,8 +54,13 @@ class Crash {
             const float l = 2 * s.half.z, r = s.radius, ri = std::max(0.f, r - .1f);
             const float f = 3.5608f * speed * .5f * std::sqrt(r*r + ri*ri) / (l*l);
             const float air = 17150 / (l + 1.22f * r);
-            excite(at, delay, 2.15f*amp, {{f,8,.88f},{2.7565f*f,16,.56f},{5.404f*f,34,.32f},{8.933f*f,56,.24f},
-                {air,13,.73f},{2*air,23,.44f},{3*air,36,.29f},{83,41,.52f}}, .002f);
+            // The open column radiates weakly on a side strike.
+            // A broad lip drives the wood over a longer contact.
+            const float span = std::clamp(l/65,.5f,1.6f);
+            const float board = 183/std::sqrt(span);
+            excite(at,delay,3.4f*amp,{{board,53,1.38f},{1.64f*board,72,1.14f},
+                {3.72f*board,104,.67f},{f,30,.64f},{2.7565f*f,51,.38f},
+                {5.404f*f,78,.23f},{air,29,.21f},{2*air,42,.14f}},.025f);
         } else if (p.of == Of::ROSEWOOD && s.shape == Solid::BOX) {
             // The undercuts tune the 36..21 cm blanks over three octaves.
             const float f = 130.813f * s88m::exp2((36 - 2*s.half.y) * .2f);
@@ -112,13 +117,15 @@ class Crash {
         }
     }
 public:
+    void forget(int id) { recent[id] = {}; }
+    void newRound() { for (auto& q : recent) q = {}; }
     void reset(float sr) {
         rate = sr; count = 0; drive = bearing = 0;
         recovery = s88m::exp(-.8f/sr);
         floorWave.setup(sr);
         wreck.setup(sr);
         for (auto& v : voices) v.peak = 0;
-        for (auto& q : recent) q = {};
+        newRound();
     }
     // Input transformer of the frame pickup only. Its overload follows
     // contact pressure. The room and the mechanical pickup stay separate.
@@ -130,6 +137,8 @@ public:
         for (int i = 0; i < n; ++i) {
             drive *= recovery;
             bearing *= recovery;
+            if (drive < 1e-20f) drive = 0;
+            if (bearing < 1e-20f) bearing = 0;
             // Under full compression most energy goes straight through the
             // slab. Recover bridge radiation as the pressure comes off.
             const float release = std::clamp((.82f-bearing)*6,0.f,1.f);
@@ -158,7 +167,7 @@ public:
         wreck.release(at,strain,size,splinters);
         for (int j = 0; j < 6; ++j) {
             const float f = (180 + 225 * float(j)) * (.65f + .65f*World::some(count));
-            excite(at,int(rate * .014f * float(j) * World::some(count+13)),.51f * strain,
+            excite(at,int(rate * .014f * float(j) * World::some(count+13)),strain/(1+.55f*j),
                 {{f,42,.48f},{1.18f*f,52,.39f},{1.57f*f,48,.4f},{1.91f*f,73,.32f},
                  {2.38f*f,64,.32f},{3.1f*f,88,.28f},{3.63f*f,96,.25f},{4.21f*f,110,.24f}},.31f);
         }
@@ -178,9 +187,12 @@ public:
         const float bore = 17150/(len+1.22f*r);
         const float tap = wreck.rub(id,at,speed,m.grams*.00981f*(1-tilt),f,bore,
                                     speed * dt / (6.2831853f*r));
-        if (tap > .024f) {
-            excite(at,0,1.17f*tap,{{f,17,.52f},{2.7565f*f,23,.63f},{5.404f*f,42,.44f},
-                {8.933f*f,67,.33f},{2*bore,45,.29f},{3*bore,56,.28f}},.003f);
+        if (tap > .02f) {
+            // Both lips bear on the floor. The bending wave is damped
+            // by the other end even before it rolls over the next dent.
+            excite(at,0,2.4f*tap,{{157,72,1},{267,95,.88f},{431,121,.74f},
+                {733,167,.51f},{f,59,.47f},{2.7565f*f,88,.34f},
+                {5.404f*f,128,.23f},{bore,76,.19f}},.13f);
         }
     }
     void collision(const World& w, const Strike& s, const Moving& m, const Moving& o, float work) {
@@ -202,7 +214,7 @@ public:
             const float joules = incident > 0 ? incident : work;
             auto& last = recent[id];
             if (last.first < 0 || time < last.time) last.first = time;
-            if (time < last.time - .01 || time - last.time > (last.slab ? .30 : .052)) {
+            if (time < last.time - .01 || time - last.time > (tube ? .009 : last.slab ? .30 : .052)) {
                 last.time = time;
                 last.slab = floor;
                 last.work = 0;

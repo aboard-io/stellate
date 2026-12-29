@@ -503,15 +503,9 @@ public:
             const float z = x * gain, a = std::fabs(z);
             *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
-        auto air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
-        if (w.bodies->flying(w.self))
-            for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
         float reply[STEP] = {};
-        // After an impact the quiet tests must see the same boundaries
-        // even when the host cuts a Table step in the middle of a ring.
         const bool driven = near.driven;
-        if (b.collided) for (int i = 0; i < n; ++i) near.run(&air[i], reply + i, 1);
-        else near.run(air.data(), reply, n);
+        near.listen(w,w.me().place({ 0, 14.5f, 41 }),w.dial(D::LOUD),out.l[0],reply,n);
         if (driven) for (int i = 0; i < n; ++i)
             w.conduct(i, reply[i] * (1.45f - .32f*b.box.open));
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }

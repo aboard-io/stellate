@@ -233,6 +233,7 @@ public:
                 line.reach = 1-b.wear[i];
                 if constexpr (P::type == OP_GUITAR || P::type == OP_PIANO) {
                     if (line.hz == hz) continue;
+                    sympathetic.contact(i,0);
                     line.hz = hz;
                     for (int k = 1; k <= modes; ++k) {
                         double f, loss;
@@ -322,7 +323,7 @@ public:
         float dry[STEP] {};
         if constexpr (strings || bars) if (!sympathetic.quiet()) {
             float silence[STEP] {}, reply[STEP] {};
-            sympathetic.run(silence,reply,n);
+            sympathetic.run(silence,reply,n,w.ends(n));
             for (int i = 0; i < n; ++i) {
                 w.conduct(i,reply[i]);
                 if constexpr (bowed) dry[i] = reply[i];

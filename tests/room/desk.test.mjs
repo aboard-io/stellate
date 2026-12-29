@@ -365,7 +365,9 @@ test('Every machine key has a clear 44 px touch target and a labeled command', (
         assert.equal(desk.under(t,line,true,1100)?.p,q,q.label);
       }
     }
-    assert(!desk.under(t,{from:[30,80,118],dir:[0,0,-1]},true,1100));
+    const cheek = {from:[30,p.pose.y,p.pose.z+100.5],dir:[0,0,-1]};
+    assert.equal(desk.under(t,cheek,true,1100,true).far,100);
+    assert(!desk.under(t,cheek,true,1100));
   }
   Doc.load(song);
 });
