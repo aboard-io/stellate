@@ -1270,6 +1270,9 @@ struct Unit::State {
             block = w.block = i;
             const Some audible = w.band ? band.sounds(i, m) : 0;
             dozes &= ~audible;
+            // The reel feeds the tape machine independently of its input lead.
+            // A silent player can still have a recorded loop playing back.
+            if (w.reel) dozes &= ~tabletop::some(s.tape);
             // Sleep only at step boundaries. Wake at the actual input
             // sample, never at the start of a block containing it.
             for (int x = 0; x < m; ++x) {
