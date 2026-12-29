@@ -41,7 +41,7 @@ function mover(t) {
   return [all.find(q => q.id === id) || all.find(q => q.id === 'lfos' + t)].filter(Boolean);
 }
 function instrument(t) {
-  if (W.S88DawVoice.singing(t)) return W.S88DawVoice.panel(g, t);
+  if (W.S88DawVoice.singing(t)) return W.S88DawSung.panel(g, t);
   const tr = S().tracks[t], sound = SI.of(tr), title = nameOf(t), every = g.soundCards(!U.wide);
   // (a recording first, and the way to a room after it)
   if (tr.mode === 4) return every.sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));

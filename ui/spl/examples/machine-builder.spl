@@ -1,0 +1,20 @@
+# Machine Builder by commands: a small waltz built part by part and placed in the Room.
+song.init
+song.name value="MACHINE BUILDER"
+song.bpm value=112
+song.meter beats=3 unit=4
+builder.use value="empty"
+builder.add kind="gear" teeth=24 by=1 at=43
+builder.add kind="box" teeth=24 by=2 at=30
+builder.notes part=3 length=24 value=[{s: 0, n: 48, l: 6, v: 84}, {s: 0, n: 67, l: 2, v: 108}, {s: 4, n: 71, l: 2, v: 62}, {s: 8, n: 74, l: 2, v: 80},
+  {s: 12, n: 43, l: 6, v: 84}, {s: 12, n: 72, l: 2, v: 102}, {s: 16, n: 69, l: 2, v: 58}, {s: 20, n: 65, l: 2, v: 76}]
+builder.add kind="gear" teeth=36 by=3 at=14
+builder.add kind="hammer" teeth=12 what="skin" by=4 at=44 to=15
+builder.notes part=5 length=12 value=[{s: 0, v: 90}]
+builder.add kind="hammer" teeth=12 what="hat" by=4 at=327 to=345
+builder.notes part=6 length=12 value=[{s: 4, v: 60}, {s: 8, v: 44}]
+builder.set control="drive.error" value=45
+builder.set control="drive.fly" value=25
+builder.choose control="lock" value="SCALE"
+builder.toRoom
+section.bars section=0 bars=16

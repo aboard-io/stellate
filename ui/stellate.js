@@ -3910,9 +3910,20 @@ function letRing(g, hands, N, chord, strums = false) {
   return { thumb, hand: G.ensemble.ringing({ hands: thumb ? hands : [hands[1]], sound, N, chord, strums }) };
 }
 /** a hand at a fret of its instrument's neck @param {Patch | null | undefined} patch @param {number} fret @param {string} [sound] */
-function handAt(patch, fret, sound = '') { const frets = generators().ensemble.strung(sound)?.[1]; for (const o of /** @type {any[]} */ (patch?.ops || [])) if (o.type === 'GUITAR' && fret && frets) o.posZ = Math.round(127 * fret / frets); }
+function handAt(patch, fret, sound = '') {
+  const frets = generators().ensemble.strung(sound)?.[1]; if (!fret || !frets) return;
+  const at = Math.round(127 * fret / frets), its = /** @type {any} */ (patch)?.instrument;
+  if (its && /guitar/.test(its.id)) { its.controls = { ...its.controls, position: at }; return; }
+  for (const o of /** @type {any[]} */ (patch?.ops || [])) if (o.type === 'GUITAR') o.posZ = at;
+}
 /** a mute on a sound: in the bell of a horn it is the muted trumpet's (ui/presets), on anything else a darker tone @param {Patch} patch */
 function muffle(patch) {
+  const its = /** @type {any} */ (patch).instrument, bell = its && ({ 'french-horn': 'hand', trumpet: 'mute', cornett: 'mute', flugelhorn: 'mute', trombone: 'mute', tuba: 'mute' })[/** @type {'trumpet'} */ (its.id)];
+  if (bell) {
+    its.controls = { ...its.controls, breath: 106, brass: 44, tongue: 55, [bell]: 90 };
+    patch.gain = clamp((patch.gain || 0) + 5, -24, 24);
+    return;
+  }
   const horn = (patch.ops || []).filter(o => /** @type {any} */ (o).type === 'BRASS');
   for (const o of /** @type {any[]} */ (horn)) { o.pos = 106; o.damp = 44; o.snap = 90; o.cons = 55; }
   if (horn.length) { patch.gain = clamp((patch.gain || 0) + 5, -24, 24); return; }

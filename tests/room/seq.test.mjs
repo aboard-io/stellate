@@ -193,12 +193,18 @@ test('removing a playing source releases every destination',async()=>{
   assert.deepEqual(e.status().heldNotes.slice(1,3),[[],[]]);
 });
 
-test('taking the instrument away restores its own score',async()=>{
+test('leaving the instrument restores its own score, and taking it removes the track',async()=>{
   await band();
   note(1,57);
-  run('room.take',{slot:0});
+  run('stand.leave',{t:1});
   assert.deepEqual((await play()).heldNotes[1],[57]);
   assert(!T.seq.unplugged(M.song,1));
+  Doc.undo();
+  const count = M.song.tracks.length;
+  run('room.take',{slot:0});
+  assert.equal(M.song.tracks.length, count - 1);
+  Doc.undo();
+  assert.equal(M.song.tracks.length, count);
 });
 
 test('spring delays odd steps by half the divided period',async()=>{
@@ -338,8 +344,9 @@ test('a removed destination cannot hold a note on a new last track',async()=>{
     assert(Doc.dispatch([O.set(['tracks',t,'patch'],M.song.tracks[2].patch)]));
   };
   add();
-  run('stand.put',{t,kind:'speaker'});
-  run('seq.plug',{from:3,to:5});
+  const destSlot = A.standOf(t)?.slot;
+  assert(destSlot >= 0, 'new track is seated automatically in the Room');
+  run('seq.plug',{from:3,to:destSlot});
   const e = await engine();
   function hear(start=false) {
     assert(e.call('setSong',JSON.stringify(Hosts.expand(M.song,false))));
@@ -380,7 +387,7 @@ for (const [id,args] of [['room.take',{slot:1}],['stand.leave',{t:2}],
     note(1,57);
     run('seq.plug',{from:3,to:1});
     run('seq.plug',{from:3,to:4,kind:'clock'});
-    run('room.take',{slot:0});
+    run('stand.leave',{t:1});
     assert.equal(thing(3).seq.track,1);
     assert.deepEqual((await play()).heldNotes[2],[57]);
     const before = JSON.stringify(M.song);

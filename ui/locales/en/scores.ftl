@@ -27,6 +27,7 @@ scores-found = { $count ->
 }
 # Shown after searching scores when nothing matches.
 scores-empty = No scores found
+scores-looking = Looking…
 # Shown after opening a score from the library.
 scores-opened = Opened { $name }
 # Shown when a score search fails over the network.
@@ -37,6 +38,10 @@ rooms-scores = Find a score
 scores-words = Title, composer or instrument
 # Beside the small keyboard: playing notes searches for the tune.
 scores-tune = Or play the first notes of a tune
+scores-tune-more = { $count ->
+    [one] One more note to search
+   *[other] { $count } more notes to search
+}
 # Button: take away the last note of the tune.
 scores-last = Undo
 # Button: take away all notes of the tune.

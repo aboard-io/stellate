@@ -744,6 +744,8 @@ function make(room, T, units = () => []) {
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       const asmElapsed = assembleAt >= 0 && !still ? (secs - assembleAt) : ASSEMBLE_DUR;
       if (assembleAt >= 0 && asmElapsed >= ASSEMBLE_DUR) assembleAt = -1;
+      const frameStart = root.performance ? root.performance.now() : 0;
+      let builtThisFrame = 0;
       for (let ti = 0; ti < state.things.length; ++ti) {
         const t = state.things[ti], row = carried(t.slot);
         if (!row && waiting(t.slot)) continue;
@@ -759,6 +761,12 @@ function make(room, T, units = () => []) {
           }
           continue;
         }
+        // Progressive body meshing: spread heavy WebGL mesh builds across frames so a 24-track Room never stalls.
+        if (!made[t.kind] && builtThisFrame > 0 && root.performance && root.performance.now() - frameStart > 10) {
+          waits = true;
+          continue;
+        }
+        const wasMade = !!made[t.kind];
         if (t.kind === 'rack') g.units = units(t);
         const up = liftFn ? liftFn(t.slot) : 0;
         let asmDrop = 0, asmSc = 1;
@@ -770,7 +778,7 @@ function make(room, T, units = () => []) {
           asmDrop = -(1 - easeOut) * Math.min(28, Math.max(12, z[2] * 0.45));
           asmSc = 0.86 + 0.14 * easeOut;
         }
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot };
+        P.meshes = meshes(t.kind); if (!wasMade && made[t.kind]) ++builtThisFrame; P.own = { kind: t.kind, one: t.slot, id: t.slot };
         if (row) {
           const [x, h, y] = location(row);
           P.M = mul(at(x - X, lift + h, y - Z), lies(...row.slice(6, 10)));

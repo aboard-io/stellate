@@ -96,6 +96,7 @@
   "daw-lfo.js",
   "daw-moving.js",
   "daw-lyrics.js",
+  "daw-sung.js",
   "daw-voice.js",
   "daw-keys.js",
   "daw-playing.js",

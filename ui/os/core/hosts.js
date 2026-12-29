@@ -82,7 +82,7 @@ const soundOps = (song, t, w) => {
  * (names and fields as docs/MODELLER.md declares an input's) @param {any} song @param {number} t */
 const panelParams = (song, t) => {
   const a = at(song, t); if (!a) return [];
-  if (a.kind === 'studio') return a.def.params(a.host.state).map((/** @type {any} */ p) => ({ rate: 'control', slot: -1, unit: '', ...p }));
+  if (a.kind === 'studio') return a.def.params(a.host.state, song).map((/** @type {any} */ p) => ({ rate: 'control', slot: -1, unit: '', ...p }));
   if (a.kind === 'drums') return D().params(song.tracks[t]).concat(a.design == null ? [] : controls(song.micro[a.design].graph, rackList(song.tracks[t])));
   return controls(song.micro[a.design].graph, rackList(song.tracks[t]));
 };
@@ -374,7 +374,10 @@ const releaseOps = (song, t, key) => {
 /** knob KEY to VALUE (in its own units) @param {any} song @param {number} t @param {string} key @param {number} value */
 const setOps = (song, t, key, value) => {
   const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
-  if (a.kind === 'studio') { const s = clone(a.host.state); a.def.set(s, key, value); return { ops: stateOps(song, t, s), error: '' }; }
+  if (a.kind === 'studio') {
+    if (a.def.setOps) return a.def.setOps(song, t, key, value);
+    const s = clone(a.host.state); a.def.set(s, key, value); return { ops: stateOps(song, t, s), error: '' };
+  }
   if (a.kind === 'drums' && (a.design == null || D().params(song.tracks[t]).some((/** @type {any} */ p) => p.key === key))) return D().ops(song, t, key, value);
   const p = knob(song, t, key); if (!p) return { ops: [], error: 'No knob ' + key };
   if (p.main) {

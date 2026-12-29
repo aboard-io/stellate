@@ -760,28 +760,28 @@ yard-p-moon = A moon drops balls
 yard-p-shaken = A swing in the garden
 # A start of the lab THE YARD.
 yard-p-all = All of it
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-lullaby = Lullaby
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-tune = A tune
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-three = Three against four
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-beat = A beat
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-apart = Drifting apart
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-five = Five against eight
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-swing = Leaning on the beat
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-fourth = Every fourth bar
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-breath = Two breaths
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-harp = Rolling chords
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-empty = Empty plate
+# Built-in mechanisms in Machine Builder.
+builder-start-lullaby = Lullaby
+# Built-in mechanisms in Machine Builder.
+builder-start-tune = A tune
+# Built-in mechanisms in Machine Builder.
+builder-start-three = Three against four
+# Built-in mechanisms in Machine Builder.
+builder-start-beat = A beat
+# Built-in mechanisms in Machine Builder.
+builder-start-apart = Drifting apart
+# Built-in mechanisms in Machine Builder.
+builder-start-five = Five against eight
+# Built-in mechanisms in Machine Builder.
+builder-start-swing = Leaning on the beat
+# Built-in mechanisms in Machine Builder.
+builder-start-fourth-bar = Every fourth bar
+# Built-in mechanisms in Machine Builder.
+builder-start-breath = Two breaths
+# Built-in mechanisms in Machine Builder.
+builder-start-harp = Rolling chords
+# Built-in mechanisms in Machine Builder.
+builder-start-empty = Empty plate
 # A sound of the SEXTANT.
 sextant-p-glass-tines = Glass Tines
 # A sound of the SEXTANT.

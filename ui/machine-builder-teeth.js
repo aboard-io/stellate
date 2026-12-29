@@ -1,6 +1,6 @@
-// THE FOURTH HAND's gears, as shapes (docs/FOURTH-HAND.md): teeth of module 1 cut as a hob cuts them, 20 degrees, with the
+// MACHINE BUILDER's gears, as shapes (docs/FOURTH-HAND.md): teeth of module 1 cut as a hob cuts them, 20 degrees, with the
 // clearance they need, so that two of them turn in each other without touching but where they push. Lengths are mm.
-// Defines window.S88FourthTeeth { PLAY, half(n, r), tip(n), root(n), outline(n), overlap(a, b, turn) }.
+// Defines window.S88MachineTeeth { PLAY, half(n, r), tip(n), root(n), outline(n), overlap(a, b, turn) }.
 (function (/** @type {any} */ root) {
 'use strict';
 const TAN = Math.tan(Math.PI / 9), PLAY = 0.05, TIP = 1, ROOT = 1.25, TAU = Math.PI * 2;
@@ -27,6 +27,6 @@ function overlap(a, b, turn) {
   for (const [x, y] of outline(a)) { const c = Math.cos(turn), s = Math.sin(turn), X = x * c - y * s - far, Y = x * s + y * c, r = Math.hypot(X, Y); if (r > tip(b)) continue; const to = Math.atan2(Y, X) - its, off = Math.abs(to - Math.round(to / TAU * b) * TAU / b); deep = Math.max(deep, (half(b, r) - off) * r); }
   return deep;
 }
-root.S88FourthTeeth = { PLAY, half, tip, root: foot, outline, overlap };
-if (typeof module !== 'undefined' && module.exports) module.exports = root.S88FourthTeeth;
+root.S88MachineTeeth = { PLAY, half, tip, root: foot, outline, overlap };
+if (typeof module !== 'undefined' && module.exports) module.exports = root.S88MachineTeeth;
 })(typeof window !== 'undefined' ? window : globalThis);

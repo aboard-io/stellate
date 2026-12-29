@@ -283,6 +283,11 @@ function mount(el, host) {
     deselect: () => choose('', true),
   }) : null;
   if (stand && hud) stand.lift(sl => hud.liftOf(sl));
+  const session = root.S88RoomSession ? root.S88RoomSession.make({
+    stage: box, run, host,
+    onFocusSlot: sl => { choose('g' + sl); flyLook({ slot: sl }); },
+    chosenSlot: () => chosen()?.slot ?? -1,
+  }) : null;
 
   // ---- Live note playing on instruments directly in the room
   const down = new Map();
@@ -585,6 +590,7 @@ function mount(el, host) {
     let did = true;
     if (parts.key(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === '0' || ev.key === 'Home') whole();
+    else if (ev.key === 's' && !ev.ctrlKey && !ev.metaKey) session?.toggle();
     else if (ev.key === 'b') back();
     else if (ev.key === '+' || ev.key === '=' || ev.key === '-') room.zoom(room.state.w / 2, room.state.h / 2, ev.key === '-' ? 1 / 1.4 : 1.4);
     else if (ev.key === ',' || ev.key === '.') { const next = l[(l.indexOf(sel) + (ev.key === '.' ? 1 : -1) + l.length) % l.length]; choose(next); if (next[0] === 'g') hud?.openRing(+next.slice(1)); }
@@ -631,6 +637,7 @@ function mount(el, host) {
     if (s && !all().includes(sel)) { sel = ''; if (room) room.select(''); hud?.closeRing(); }
     if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
     tray?.paint(s, Boolean(hud?.isModal?.()));
+    session?.paint();
     if (room) {
       room.pads(16, 56, 16, 16);
       room.table(bare(s));
@@ -690,6 +697,7 @@ function mount(el, host) {
     stand.now(s ? n : null, secs, dt, calm.matches);
     pins(s); piano?.follow(); parts.frame(ms);
     const hudBusy = hud ? hud.step(dt, ms) : false;
+    if (session?.isOpen()) session.paint();
     if (!stirs(n, ms, hudBusy)) return;
     room.draw(secs);
   };
@@ -703,7 +711,7 @@ function mount(el, host) {
       desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);
       clearTimeout(said); clearTimeout(lingers);
-      hud?.off(); tray?.off();
+      hud?.off(); tray?.off(); session?.off();
       if (room) held_.forEach(q => q.off());
       for (const [n] of down) press(n, false);
       P.closeMenu(); P.dragging = false; parts.off();
@@ -759,11 +767,21 @@ function mount(el, host) {
             }
           }
         }
+      } else if (C.when('stand.all', {})) {
+        // Seat every unseated playable track of the song when entering the Room.
+        run('stand.all', {});
+        if (room) { follow(); room.state.shown = false; room.all(true); opens = true; }
       } else if (!table() && hud && !A.roomUi?.menu?.open) {
-        // Only an empty room with nothing named in the address opens the flight case.
+        // Only a room with no playable tracks opens the flight case.
         run('room.menu', { open: true, section: 'rooms' });
       }
       if (wantPlate != null && table() && T.at(table(), wantPlate)) hud?.openPlate(wantPlate);
+      else if (!v && table()) {
+        // Preserve the selected track's standing thing when switching into the Room.
+        const st = host?.selectedTrack?.() ?? A.U?.track;
+        const sl = st != null ? A.standOf?.(st)?.slot : null;
+        if (sl != null && T.at(table(), sl)) choose('g' + sl, true);
+      }
     },
   });
 }

@@ -301,6 +301,12 @@ M.INSTRUMENTS = {
   "melodic-tom": {"family":"drums","type":"PHYS","wave":45,"limits":{"strike":[0,127],"pressure":[0,127],"roll":[0,100],"velocity":[0,100],"expression":[0,100],"tuning":[-50,50],"level":[0,127],"pan":[-64,64]}},
 };
 // END INSTRUMENTS
+/** what a patch plays, to be read and not written: its layers, or for an instrument that keeps its controls alone
+ *  the one model behind it @param {any} patch @returns {any[]} */
+M.layers = patch => {
+  const its = patch?.instrument && M.INSTRUMENTS[patch.instrument.id];
+  return its ? [{ level: 100, type: its.type, wave: its.wave | 0, instrument: patch.instrument.id }] : patch?.ops || [];
+};
 M.patchCost = p => p?.instrument ? M.OP_COST[M.INSTRUMENTS[p.instrument.id]?.type] || 0 : (p && Array.isArray(p.ops) ? p.ops : []).reduce((a, o) => {
   if (!o || !M.OP_COST[o.type]) return a;
   const n = o.type === 'VOICE' ? Math.min(4, Math.max(1, o.choir || 1)) : M.unisonOf(o);

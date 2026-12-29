@@ -30445,14 +30445,6 @@
    "max": 10
   },
   {
-   "id": "65c0a60d9a",
-   "text": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
-   "at": [
-    "racks/fourth-hand:5 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "65c19700bb",
    "text": "Split the gallop",
    "at": [
@@ -32190,14 +32182,6 @@
    "max": 180
   },
   {
-   "id": "6b6781c9fb",
-   "text": "Fourth Hand",
-   "at": [
-    "racks/fourth-hand:4 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "6b69e20dda",
    "text": "The 1047: one resonant filter with its low, band, high and notch out at once. Its resonance goes on until it rings",
    "at": [
@@ -33570,6 +33554,14 @@
    "at": [
     "presets/kinds:335 map:about"
    ]
+  },
+  {
+   "id": "701d09456c",
+   "text": "Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms.",
+   "at": [
+    "racks/machine-builder:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "702221cba3",
@@ -71502,6 +71494,14 @@
     "theory/sedi-donka:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "eda3bb3c4f",
+   "text": "Machine Builder",
+   "at": [
+    "racks/machine-builder:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "eda777fe90",

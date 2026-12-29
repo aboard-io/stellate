@@ -1,7 +1,7 @@
-// THE FOURTH HAND's metal, and the pens it is drawn with (ui/fourth-hand-art.js, ui/fourth-hand-struck.js). Lit from the upper
+// MACHINE BUILDER's metal, and the pens it is drawn with (ui/machine-builder-art.js, ui/machine-builder-struck.js). Lit from the upper
 // left, and the light does not turn with the wheels: brass brushed in circles keeps its two bright cones, and each flank of a
 // tooth shines as it comes round to the light. Lengths are mm on the plate.
-// Defines window.S88FourthMetal.
+// Defines window.S88MachineMetal.
 (function (/** @type {any} */ root) {
 'use strict';
 /** @typedef {CanvasRenderingContext2D} G */
@@ -122,7 +122,7 @@ function window_(/** @type {Path2D} */ g, /** @type {number} */ hub, /** @type {
 }
 /** a gear of N teeth: its outline, the windows between its arms, and its edges by the way they face. SPOKE from: where windows begin */
 const gear = (/** @type {number} */ n) => once('g' + n, () => {
-  const p = new Path2D(), pts = root.S88FourthTeeth.outline(n), r = n / 2, inner = r - 3.1, hub = Math.max(2, r * 0.17), WAYS = 28;
+  const p = new Path2D(), pts = root.S88MachineTeeth.outline(n), r = n / 2, inner = r - 3.1, hub = Math.max(2, r * 0.17), WAYS = 28;
   pts.forEach((/** @type {number[]} */ q, /** @type {number} */ i) => (i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1]))); p.closePath();
   const arms = r < 18 ? 5 : 6, holes = new Path2D(), open = inner - hub > 3.2;
   if (open) for (let k = 0; k < arms; ++k) window_(holes, hub, inner, k / arms * TAU, TAU / arms, 1.15 + r * 0.03);
@@ -158,5 +158,5 @@ function wheel(/** @type {G} */ g, /** @type {number} */ x, /** @type {number} *
   if (hot > 0.02) { g.globalAlpha = hot; ring(g, 0, 0, k.r - 0.2, C.hot, 1.5); }
   g.restore(); return k;
 }
-root.S88FourthMetal = { TAU, LIGHT, C, METAL, clamp, mix, rgb, tone, lit, once, dot, disc, ring, line, bar, brushed, shade, jewel, cap, screw, glow, plateOf, window_, gear, wheel };
+root.S88MachineMetal = { TAU, LIGHT, C, METAL, clamp, mix, rgb, tone, lit, once, dot, disc, ring, line, bar, brushed, shade, jewel, cap, screw, glow, plateOf, window_, gear, wheel };
 })(window);

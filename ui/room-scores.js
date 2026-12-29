@@ -16,13 +16,13 @@ window.S88Rooms.made.scores = async (el, g) => {
   await A.scores.check();
   const ask = { q: '', shelf: '', composer: '', tune: [] };
   let cursor = '';
-  let turn = 0, timer = 0, items = [], more = false, failed = false, busy = '', on = '', shut = false;
+  let turn = 0, timer = 0, waiting = false, items = [], more = false, failed = false, busy = '', on = '', shut = false;
   let everybody = null, apart = {}, shown = 12; // (who is on the shelf; the works whose versions are laid out; how many of the people)
   const asked = () => !!(ask.q.trim() || ask.shelf || ask.composer || ask.tune.length >= ENOUGH);
 
   // ---- asking. An answer that comes after a later question is dropped
   async function find(from = 0) {
-    clearTimeout(timer);
+    clearTimeout(timer); timer = 0;
     const mine = ++turn;
     if (!from) {
       cursor = ''; items = []; more = false; apart = {};
@@ -31,8 +31,9 @@ window.S88Rooms.made.scores = async (el, g) => {
         if (ask.shelf) persons(0);
       }
     }
-    failed = false;
-    if (!asked()) return draw();
+    failed = false; waiting = asked();
+    if (!waiting) return draw();
+    if (!from) draw(); // (what was pressed answers at once, and the scores follow)
     try {
       const withTune = ask.tune.length >= ENOUGH;
       const r = await A.scores.search({
@@ -41,10 +42,11 @@ window.S88Rooms.made.scores = async (el, g) => {
         tune: withTune ? ask.tune.map(noteOf).join(' ') : '',
       });
       if (mine !== turn || shut) return;
+      waiting = false;
       cursor = r.next || '';
       items = from ? items.concat(r.items) : r.items;
       more = !!r.more && r.items.length > 0;
-    } catch { if (mine !== turn || shut) return; failed = true; }
+    } catch { if (mine !== turn || shut) return; waiting = false; failed = true; }
     draw();
   }
   async function persons(from) {
@@ -86,13 +88,16 @@ window.S88Rooms.made.scores = async (el, g) => {
       style: `inset-inline-start:${x * 100}%;width:${w * 100}%${black ? `;height:${KB.LONG * 100}%` : ''}`, onclick: () => press(n) })));
   }
   function tune() {
-    line.replaceChildren(...(ask.tune.length ? [h('b', null, ask.tune.map(noteOf).join(' ')),
+    const short = ENOUGH - ask.tune.length;
+    line.replaceChildren(...(ask.tune.length ? [h('b', null, ask.tune.map(noteOf).join(' ')), short > 0 && h('span', null, msg('scores-tune-more', { count: short })),
       h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'back', onclick: () => { ask.tune.pop(); tune(); find(); } }, msg('scores-last')),
-      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'clear', onclick: () => { ask.tune = []; tune(); find(); } }, msg('scores-clear'))]
+      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'clear', onclick: () => { ask.tune = []; tune(); find(); } }, msg('scores-clear'))].filter(Boolean)
       : [h('span', null, msg('scores-tune'))]));
   }
-  const by = name => { ask.composer = name; find(); el.scrollTop = 0; };
-  const at = shelf => { Object.assign(ask, { shelf, composer: '' }); find(); el.scrollTop = 0; };
+  const by = name => { settle(); ask.composer = name; find(); el.scrollTop = 0; };
+  // (a key or two pressed by accident is no tune: it goes when a shelf or a composer is chosen)
+  const settle = () => { if (ask.tune.length < ENOUGH) { ask.tune = []; tune(); } };
+  const at = shelf => { settle(); Object.assign(ask, { shelf, composer: '' }); find(); el.scrollTop = 0; };
 
   // ---- what there is: the shelves; on one, who is on it and its pieces; of a composer, everything in the order of its numbers
   const list = h('div', { class: 'sc-list' });
@@ -148,12 +153,12 @@ window.S88Rooms.made.scores = async (el, g) => {
     if (!info) return list.replaceChildren(h('p', { role: 'alert' }, msg('scores-none')));
     if (failed) return list.replaceChildren(h('p', { role: 'alert' }, msg('scores-failed')), h('button', { type: 'button', class: 'pl-b', onclick: () => find() }, msg('scores-again')));
     if (!asked()) return list.replaceChildren(h('div', { class: 'sc-shelves' }, (info.shelves || []).filter(s => s.works).map(s => tile('h' + s.name, s.name, s.works, () => at(s.name)))));
-    const people = !ask.composer && !ask.q.trim() && !ask.tune.length ? everybody : null;
+    const people = !ask.composer && !ask.q.trim() && ask.tune.length < ENOUGH ? everybody : null;
     list.replaceChildren(...(people?.items.length ? [h('div', { class: 'sc-people' }, people.items.slice(0, shown).map(c => tile('c' + c.name, c.name, c.works, () => by(c.name))),
       (people.more || people.items.length > shown) && h('button', { type: 'button', 'data-k': 'people', onclick: () => { shown += 38; if (people.items.length < shown && people.more) persons(people.items.length); else draw(); } }, h('b', null, msg('scores-more'))))] : []),
       ...results(),
       ...(more ? [h('button', { type: 'button', class: 'pl-b sc-more', 'data-k': 'more', onclick: () => find(items.length) }, msg('scores-more'))] : []));
-    if (!items.length && !timer) list.append(h('p', null, msg('scores-empty')));
+    if (!items.length) list.append(h('p', { role: 'status' }, msg(waiting || timer ? 'scores-looking' : 'scores-empty')));
   }
   const top = h('div', { class: 'sc-ask' }, h('div', { class: 'rbar' }, window.S88Rooms.title(msg('rooms-scores')), words, who), line, keys);
   el.classList.add('sc');

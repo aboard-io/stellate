@@ -33,6 +33,9 @@ async function open(id, el, up) {
       const beat = Math.floor((pos % 16) / 4) + 1;
       return bar + '.' + beat;
     },
+    viewBar: () => g.U.from || 0,
+    setViewBar: b => { g.U.from = Math.max(0, b); },
+    openPattern: (k, t) => { page.leave(); up.S88C.exec('cell.editNotes', { k, t }); g.paint(); },
     selectedTrack: now, toast: g.say, ready: async () => {}, getSong: song, melodicTrack: melodic, playNote: note, playDrum: (pad, v) => note(drums(), pad, 180, v), changed: t => { if (t >= 0) g.U.t = t; g.paint(); }, setApp: a => (a === 'gallery' ? page.leave() : page.enter('lab:' + a)), openRoom: (r, path) => page.enter((/racks\//.test(path || '') ? 'rack:' : 'studio:') + r), openFux: () => page.enter('course:counterpoint'), enter: id => page.enter(id),
     // (the library's playable sounds, by family, and a song of one track with one of them)
     sounds: () => B.shelves.flatMap(s => s.families).map(f => ({ name: f.name, items: f.items.filter(x => x.item?.kind === 'patches') })).filter(f => f.items.length), sampleOf: x => B.sample(x),

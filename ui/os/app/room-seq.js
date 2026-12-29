@@ -255,5 +255,188 @@ function unplugged(s,t) {
   }
   return !!q && (has(q,t) || T.at(q,k)?.patched) && !leads(q).some(c => c[2] === k && c[4] === 'note');
 }
+
+// ======================================================================= Unified sequencer & noise-maker projection for Arrange and Canvas
+const CLOCKWORK_SEQ = new Set(['pegwheel', 'comb', 'geneva', 'marbles', 'mallets', 'cam', 'singwheel', 'pendulum', 'quills', 'needleplate', 'mainspring', 'flywheel', 'stepgears', 'tuner']);
+const PIN_WHEELS = new Set(['pegwheel', 'comb', 'geneva', 'marbles', 'mallets']);
+const MELODIC_MACHINES = new Set(['comb', 'marbles', 'mallets', 'geneva', 'quills', 'singwheel', 'needleplate']);
+const DIR_NAMES = ['Fwd', 'Rev', 'Pend', 'Rand'];
+
+/** toggle a peg on any pinned Room wheel in one undo step */
+C.def({
+  id: 'seq.togglePin',
+  args: { slot: 'int|str', step: 'int', high: 'num?' },
+  writes: ['tracks'],
+  icon: 'steps',
+  label: () => W.S88L10n.t('seq-toggle-pin'),
+  tip: () => W.S88L10n.t('seq-toggle-pin-tip'),
+  when: (c, a) => {
+    const q = H.read(c.s), o = q && T.at(q, slot(q, a.slot)), k = o && T.kind(o.kind);
+    return !!(o && k?.pins && Number.isInteger(a.step) && a.step >= 0);
+  },
+  whyNot: () => msg('ports'),
+  run(c, a) {
+    const q = H.read(c.s), sl = slot(q, a.slot), o = T.at(q, sl);
+    if (!o) return [];
+    const step = Math.max(0, Math.round(a.step));
+    const exists = (o.pins || []).some(([p]) => Math.round(p) === step);
+    const next = exists
+      ? T.acts.unpin(q, { slot: sl, step }, T.loop(c.s))
+      : T.acts.pin(q, { slot: sl, step, high: a.high ?? 75 }, T.loop(c.s));
+    return typeof next === 'string' ? [] : H.kept(c.s, next);
+  },
+});
+
+/** deterministic hits for a pinned or clockwork Room thing over one cycle */
+function hitsOfThing(s, o, k) {
+  const dialVal = id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(o, id)) : null; };
+  const steps = Math.max(4, Math.round(T.steps(o) || dialVal('COUNT') || 16));
+  const scale = M.scaleSteps?.(s.scale) || [0, 2, 4, 5, 7, 9, 11];
+  const rootKey = (s.key || 0) % 12;
+  const oct = dialVal('OCTAVE');
+  const baseMidi = oct != null ? 12 * (Math.round(oct) + 1) + rootKey : 60 + rootKey;
+  if (o.kind === 'stepseq' || o.kind === 'drumgrid') {
+    const tr = o.seq?.track >= 0 ? s.tracks[o.seq.track] : null;
+    const pat = tr && tr.patterns?.[tr.cur || 0];
+    const start = o.seq?.start ?? 0, end = Math.max(start + 1, Math.min(o.seq?.end ?? 16, pat?.len || 16));
+    const span = Math.max(1, end - start);
+    const hits = (pat?.notes || []).filter(n => n.s >= start && n.s < end)
+      .map(n => ({ at: n.s - start, n: n.n, v: n.v || 90, l: n.l || 1, kind: o.kind }));
+    return { cycleSteps: span, hits };
+  }
+  if (o.kind === 'tape') {
+    const bars = Math.max(1, s.tapeTable?.bars || 4);
+    const cycleSteps = bars * 16;
+    const hits = Array.from({ length: bars }, (_, b) => ({ at: b * 16, n: 60, v: 85, l: 16, kind: 'tape' }));
+    return { cycleSteps, hits };
+  }
+  if (o.kind === 'piano' && o.roll) {
+    const holes = T.holes ? T.holes(o.roll) : [];
+    const maxStep = holes.reduce((m, h) => Math.max(m, (h[0] || 0) + (h[2] || 1)), 16);
+    const cycleSteps = Math.max(16, Math.ceil(maxStep / 16) * 16);
+    const hits = holes.map(h => ({ at: h[0] || 0, n: h[1] ?? 60, v: h[3] ?? 90, l: h[2] || 1, kind: 'roll' }));
+    return { cycleSteps, hits };
+  }
+  if (Array.isArray(o.pins) && o.pins.length) {
+    const melodic = MELODIC_MACHINES.has(o.kind);
+    const hits = o.pins.map(([at_, hi]) => {
+      const deg = Math.floor(Math.max(0, Math.min(100, hi ?? 50)) / 100 * 12);
+      const n = melodic ? Math.max(24, Math.min(108, baseMidi + Math.floor(deg / scale.length) * 12 + scale[deg % scale.length])) : 48;
+      return { at: at_ % steps, n, v: Math.max(24, Math.min(127, Math.round((hi ?? 75) * 1.27))), l: melodic ? 2 : 1, kind: o.kind };
+    }).sort((a, b) => a.at - b.at);
+    return { cycleSteps: steps, hits };
+  }
+  if (o.kind === 'pendulum') {
+    return { cycleSteps: 16, hits: [{ at: 0, n: 60, v: 96, l: 2, kind: 'pendulum' }, { at: 8, n: 67, v: 82, l: 2, kind: 'pendulum' }] };
+  }
+  if (o.kind === 'singwheel') {
+    return { cycleSteps: steps, hits: [{ at: 0, n: baseMidi, v: 88, l: steps, kind: 'singwheel' }, { at: 0, n: baseMidi + 7, v: 74, l: steps, kind: 'singwheel' }] };
+  }
+  if (o.kind === 'quills') {
+    const q = Math.max(2, Math.min(8, Math.round(dialVal('QUILLS') || 4)));
+    const hits = Array.from({ length: q }, (_, i) => ({ at: i * (16 / q), n: baseMidi + scale[i % scale.length], v: 84, l: 2, kind: 'quills' }));
+    return { cycleSteps: 16, hits };
+  }
+  if (o.kind === 'ball') {
+    return { cycleSteps: 16, hits: [0, 4, 8, 12].map(at_ => ({ at: at_, n: 60, v: 90, l: 1, kind: 'ball' })) };
+  }
+  return { cycleSteps: steps, hits: [{ at: 0, n: 60, v: 82, l: 1, kind: o.kind }] };
+}
+
+/** all Room sequencers, clockwork machines, tape loops, piano rolls, and Machine Builder tracks in SONG */
+A.roomSequencers = (song = M.song) => {
+  if (!song || !Array.isArray(song.tracks)) return [];
+  const out = [];
+  const q = H.read(song);
+  const rt = H.room(song);
+  const F = W.S88MachineBuilder;
+  if (q) {
+    for (const o of q.things) {
+      const k = T.kind(o.kind);
+      if (!k) continue;
+      const isSeq = o.kind === 'stepseq' || o.kind === 'drumgrid';
+      const isClock = CLOCKWORK_SEQ.has(o.kind);
+      const isTape = o.kind === 'tape';
+      const isRoll = o.kind === 'piano' && !!o.roll;
+      const isBall = o.kind === 'ball';
+      if (!isSeq && !isClock && !isTape && !isRoll && !isBall) continue;
+      const { cycleSteps, hits } = hitsOfThing(song, o, k);
+      const boundTrack = isSeq ? (o.seq?.track ?? -1) : (H.at(song, o.slot)[0] ?? -1);
+      const isPin = PIN_WHEELS.has(o.kind);
+      const editable = isSeq ? 'steps' : isPin ? 'pins' : isTape ? 'tape' : isRoll ? 'roll' : 'dials';
+      const canPrint = isSeq ? boundTrack >= 0 : !!k.prints;
+      const printCmd = !canPrint ? null : isSeq ? { cmd: 'seq.print', args: { slot: o.slot } } : { cmd: 'room.print', args: { slot: o.slot } };
+      const openIn = F && F.CLOCKWORK.includes(o.kind) ? 'lab:machine-builder' : 'room';
+      const title = isRoll ? T.called(q, o) + ' roll' : T.called(q, o);
+      const summary = isSeq
+        ? `${cycleSteps} steps · ${DIR_NAMES[o.seq?.dir || 0]}`
+        : isTape
+          ? `${song.tapeTable?.bars || 4} bars · ${song.tapeTable?.lock === 'FREE' ? 'Free' : 'Synced'}`
+          : isPin
+            ? `${cycleSteps} steps · ${(o.pins || []).length} pegs`
+            : isRoll
+              ? `${hits.length} roll notes`
+              : `${cycleSteps} steps${canPrint ? ' · Prints notes' : ''}`;
+      out.push({
+        id: 'slot:' + o.slot + (isRoll ? ':roll' : ''),
+        kind: isRoll ? 'roll' : o.kind,
+        title,
+        slot: o.slot,
+        track: boundTrack >= 0 ? boundTrack : rt,
+        ownTrack: boundTrack,
+        cycleSteps,
+        editable,
+        canPrint,
+        printCmd,
+        openIn,
+        summary,
+        hits,
+        pins: isPin ? (o.pins || []).slice() : null,
+        seq: isSeq ? { ...(o.seq || {}) } : null,
+      });
+    }
+  }
+  // Machine Builder tracks
+  song.tracks.forEach((tr, t) => {
+    if (tr?.host?.id !== 'builder' || !F) return;
+    const s = F.from(F.read(tr.host.state), tr);
+    const hits = [];
+    const bx = F.boxOf(s);
+    const cycleSteps = Math.max(16, Math.min(256, Math.round((Number.isFinite(F.bars(s)) ? F.bars(s) : 1) * 16) || (bx ? bx.len : 16)));
+    if (bx) for (const n of bx.notes) hits.push({ at: n.s, n: n.n, v: n.v || 90, l: n.l || 1, kind: 'box' });
+    for (const p of s.parts) {
+      if (p.kind === 'hammer') for (const n of p.notes || []) hits.push({ at: n.s, n: p.note || 48, v: n.v || 90, l: 1, kind: 'hammer' });
+      else if (p.kind === 'bellows') for (const n of p.notes || []) hits.push({ at: n.s, n: p.low || 48, v: n.v || 80, l: n.l || 4, kind: 'bellows' });
+    }
+    hits.sort((a, b) => a.at - b.at);
+    out.push({
+      id: 'track:' + t,
+      kind: 'builder',
+      title: tr.name || W.S88L10n.t('builder-title'),
+      slot: tr.stands >= 0 ? tr.stands : -1,
+      track: t,
+      ownTrack: t,
+      cycleSteps,
+      editable: 'builder',
+      canPrint: hits.length > 0,
+      printCmd: { cmd: 'builder.print', args: { t } },
+      openIn: 'lab:machine-builder',
+      summary: `${s.parts.length} parts · ${Math.max(1, Math.round(cycleSteps / 16))} bars`,
+      hits,
+      pins: null,
+      seq: null,
+      partsCount: s.parts.length,
+      lock: s.lock,
+    });
+  });
+  return out;
+};
+
+/** sequencers & noise makers belonging to track T in Arrange */
+A.roomSequencerForTrack = (song, t) => {
+  const all = A.roomSequencers(song);
+  return all.filter(x => x.track === t);
+};
+
 T.seq = {take,whyNotPlug,seat,expand,unplugged,clock};
 })(window);

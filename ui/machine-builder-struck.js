@@ -1,11 +1,11 @@
-// WHAT THE FOURTH HAND'S HAMMERS FALL ON, drawn from above as it would lie on the plate: skins in their hoops, cymbals on their
+// WHAT MACHINE BUILDER'S HAMMERS FALL ON, drawn from above as it would lie on the plate: skins in their hoops, cymbals on their
 // stems, a cowbell, a block, a bell, a tambourine. Each answers a blow as hard as it was struck: a skin gives where the hammer
 // lands and its waves run out, a cymbal tips and sways until it has rung out, jingles shake.
-// Defines window.S88FourthStruck { draw(g, what, r, o) }: about the pen's place, R mm large.
+// Defines window.S88MachineStruck { draw(g, what, r, o) }: about the pen's place, R mm large.
 //   o: { to: the way the hammer comes from is behind it, radians; blow: 0 to 1, how hard; since: s since it; hz, pad }
 (function (/** @type {any} */ root) {
 'use strict';
-const K = root.S88FourthMetal, { TAU, LIGHT, METAL, clamp, rgb, lit, disc, ring, line, brushed, shade, screw } = K;
+const K = root.S88MachineMetal, { TAU, LIGHT, METAL, clamp, rgb, lit, disc, ring, line, brushed, shade, screw } = K;
 /** @typedef {CanvasRenderingContext2D} G */
 /** @typedef {{ to: number, blow: number, since: number, hz: number, pad: number }} O */
 
@@ -149,5 +149,5 @@ const DRAW = { skin, tom, snare, hat: hats(0.25), openhat: hats(1.9), crash, rid
 const draw = (/** @type {G} */ g, /** @type {string} */ what, /** @type {number} */ r, /** @type {Partial<O>} */ o = {}) => {
   g.save(); (DRAW[what] || skin)(g, r, { to: 0, blow: 0, hz: 400, pad: 20, ...o, since: Math.min(999, o.since ?? 999) }); g.restore();
 };
-root.S88FourthStruck = { draw };
+root.S88MachineStruck = { draw };
 })(window);
