@@ -12,10 +12,7 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replac
 /** the parts of the plate that a phone brings near, each as wide as the page: x, y, w, h @type {Array<[number, number, number, number]>} */
 const NEAR = [[240, 218, 610, 364], [244, 4, 626, 214], [0, 0, 240, 526], [0, 526, 240, 582], [240, 582, 620, 278], [860, 0, 460, 214], [860, 214, 460, 430], [240, 860, 540, 248], [780, 860, 540, 248]];
 
-/** @typedef {{ id: number; type: string }} DroneInsert */
-/** @typedef {{ lfo: number; to: string; amt: number }} DroneRoute */
-/** @typedef {{ from: string; to: string }} DroneTie */
-/** @typedef {Record<string, unknown> & { travel?: { n: number }; inserts: DroneInsert[]; routes: DroneRoute[]; ties: DroneTie[] }} DroneState */
+/** @typedef {DroneLabState} DroneState */
 
 /** how it looks at rest, for the module list and the library @type {Map<string, string>} */
 const drawn = new Map();
@@ -37,10 +34,10 @@ function live(box, track, face, hand) {
   /** @param {string} text */
   const tell = text => { if (m.said) m.said.textContent = text; }, rack = root.S88RackLabFace.hold(track, face, hand, { id: NAME, busy: () => !!m.drag, tell }), { st, now, run: inside } = rack;
   /** @type {{ n: number; x: number } | null} */ let moved = null;
-  const progress = () => { const s = /** @type {DroneState} */ (st()), t = s.travel, n = /** @type {{ moved?: number; bands?: unknown } | null} */ (now()); if (!t) { moved = null; return 1; } if (n) moved = { n: t.n, x: (n.moved ?? -1) >= 0 ? (n.moved ?? 1) : 1 }; return moved && moved.n === t.n ? moved.x : 0; };
-  /** @type {Record<string, unknown> | null} */ let on = null; let n = 0, when = 0;
+  const progress = () => { const s = st(), t = s.travel, n = now(); if (!t) { moved = null; return 1; } if (n) moved = { n: t.n, x: (n.moved ?? -1) >= 0 ? (n.moved ?? 1) : 1 }; return moved && moved.n === t.n ? moved.x : 0; };
+  /** @type {DroneLabPlainState | null} */ let on = null; let n = 0, when = 0;
   const draw = X.mount(box, { st, now, progress, tell, bpm: () => M().song.bpm || 120, voice: () => {}, add: () => {}, again: () => {}, run: inside, bands: () => { const q = now(); return q && q.bands; },
-    shown: () => { const s = /** @type {DroneState} */ (st()), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || n !== s.travel.n || t - when > 90) { on = D().here(s, x); n = s.travel.n; when = t; } return on; },
+    shown: () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || n !== s.travel.n || t - when > 90) { on = D().here(s, x); n = s.travel.n; when = t; } return on; },
     push: () => rack.push(), done: rack.done });
   const pic = box.querySelector('.dm-still'); if (pic) pic.remove();
   box.addEventListener('change', ev => { const s = ev.target instanceof Element ? /** @type {HTMLSelectElement | null} */ (ev.target.closest('select[data-dm-menu]')) : null; if (!s || !s.value || !s.dataset.dmMenu) return; ev.stopPropagation(); rack.set({ [s.dataset.dmMenu]: s.value }, s.getAttribute('aria-label')); });
@@ -57,7 +54,7 @@ function live(box, track, face, hand) {
     s.addEventListener('change', ev => { ev.stopPropagation(); const [type, sound] = s.value.split(':'); s.value = ''; if (type) inside('insert', Object.assign({ type }, sound ? { sound } : {}, i < 4 ? { v: i + 1 } : {}), what); }); if (over) over.append(s); return s; });
   const pace = T.pace(box), see = () => {
     const t = root.performance.now(); if (!pace.due(t, !!m.drag)) return; draw(t); if (!m.adds || !m.L) return;
-    const s = /** @type {DroneState} */ (st()), L0 = m.L; adds.forEach((e, i) => { const p = m.adds?.[i]; if (!p) return; const x = (p[0] / L0.W * 100).toFixed(2) + '%', y = (p[1] / L0.H * 100).toFixed(2) + '%'; if (e.style.left !== x) e.style.left = x; if (e.style.top !== y) e.style.top = y; const full = s.inserts.filter(q => D().tray(q.id) === (i < 4 ? 1 : 2)).length >= D().TRAY; if (e.disabled !== full) e.disabled = full; });
+    const s = st(), L0 = m.L; adds.forEach((e, i) => { const p = m.adds?.[i]; if (!p) return; const x = (p[0] / L0.W * 100).toFixed(2) + '%', y = (p[1] / L0.H * 100).toFixed(2) + '%'; if (e.style.left !== x) e.style.left = x; if (e.style.top !== y) e.style.top = y; const full = s.inserts.filter(q => D().tray(q.id) === (i < 4 ? 1 : 2)).length >= D().TRAY; if (e.disabled !== full) e.disabled = full; });
   };
   see.pause = () => rack.stop(); return see;
 }
@@ -88,18 +85,18 @@ function more(el, track, face, hand) {
   const places = s => parts(s).map(g => ({ name: g.title, list: g.keys.filter(k => goes(k) && D().control(s, k)).map(k => /** @type {[string, string]} */ ([k, name(s, k)])) })).filter(g => g.list.length);
   /** @param {RackLabListKit} kit @param {{ dial: HTMLElement | null; k: string; away: () => void; name: string }} o */
   const line = (kit, o) => kit.h('li', null, o.dial, kit.btn(o.k, msg('rack-drone-take-away'), o.away, { icon: 'bin', say: msg('rack-drone-take-away') + ': ' + o.name }));
-  /** @param {Record<string, unknown>} raw @param {RackLabListKit} kit */
-  const routes = (raw, kit) => { const s = /** @type {DroneState} */ (raw); return kit.h('div', { class: 'rk-set-body' },
+  /** @param {DroneState} s @param {RackLabListKit} kit */
+  const routes = (s, kit) => kit.h('div', { class: 'rk-set-body' },
     kit.h('div', { class: 'rk-set-new' }, kit.pick('r.lfo', msg('rack-drone-lfo'), lfo, range(12, n => /** @type {[string, string]} */ ([String(n), msg('drone-lab-lfo-number', { index: n })])), v => { lfo = v; }), kit.pick('r.to', msg('rack-drone-moves'), to, places(s), v => { to = v; }), kit.btn('r.add', msg('rack-drone-connect'), () => kit.rack.run('connect', { lfo: +lfo, to }, msg('rack-drone-connect')), { icon: 'plus' })),
-    kit.h('ul', { class: 'rk-set-lines' }, s.routes.map(r => { const label = msg('drone-lab-from-to', { from: msg('drone-lab-lfo-number', { index: r.lfo }), to: name(s, r.to) }); return line(kit, { name: label, k: 'r.' + r.lfo + r.to, away: () => kit.rack.run('disconnect', { lfo: r.lfo, to: r.to }, label), dial: amount(label, r.lfo + '>' + r.to, r.amt, -100, 30, v => { r.amt = v; kit.rack.push(s, !!root.S88Plain.dragging); }, kit.rack.done) }); }))); };
+    kit.h('ul', { class: 'rk-set-lines' }, s.routes.map(r => { const label = msg('drone-lab-from-to', { from: msg('drone-lab-lfo-number', { index: r.lfo }), to: name(s, r.to) }); return line(kit, { name: label, k: 'r.' + r.lfo + r.to, away: () => kit.rack.run('disconnect', { lfo: r.lfo, to: r.to }, label), dial: amount(label, r.lfo + '>' + r.to, r.amt, -100, 30, v => { r.amt = v; kit.rack.push(s, !!root.S88Plain.dragging); }, kit.rack.done) }); })));
   /** @param {string} label @param {string} k @param {number} value @param {number} min @param {number} def @param {(v: number) => void} set @param {() => void} done */
   const amount = (label, k, value, min, def, set, done) => root.S88Controls?.control({ k, id: k, label, value, min, max: 100, step: 1, def, mid: min < 0, size: 'M', shape: 'dial', format: (/** @type {number} */ v) => Math.round(v) + '%', set, done }) ?? null;
-  /** @param {Record<string, unknown>} raw @param {RackLabListKit} kit */
-  const ties = (raw, kit) => { const s = /** @type {DroneState} */ (raw); return kit.h('div', { class: 'rk-set-body' },
+  /** @param {DroneState} s @param {RackLabListKit} kit */
+  const ties = (s, kit) => kit.h('div', { class: 'rk-set-body' },
     kit.h('div', { class: 'rk-set-new' }, kit.pick('t.from', msg('rack-drone-from'), from, NODES, v => { from = v; }), kit.pick('t.to', msg('rack-drone-into'), into, NODES, v => { into = v; }), kit.btn('t.add', msg('rack-drone-connect'), () => kit.rack.run('tie', { from, to: into }, msg('rack-drone-connect')), { icon: 'plus' })),
-    kit.h('ul', { class: 'rk-set-lines' }, s.ties.map(t => { const label = msg('drone-lab-from-to', { from: end(t.from), to: end(t.to) }); return line(kit, { name: label, k: 't.' + t.from + t.to, away: () => kit.rack.run('untie', { from: t.from, to: t.to }, label), dial: kit.one(s, t.from + '>' + t.to, label) }); }))); };
-  return root.S88RackLabFace.list(el, track, face, hand, { id: NAME, groups: raw => { const s = /** @type {DroneState} */ (raw), all = parts(s), i = all.findIndex(g => g.id === 'feed'), [feed] = i >= 0 ? all.splice(i, 1) : [undefined];
-    /** @type {RackLabListGroup[]} */ const out = [{ id: 'routes', title: msg('rack-drone-routes'), open: true, is: [s.routes, s.inserts.map(x => x.id)], body: routes }];
+    kit.h('ul', { class: 'rk-set-lines' }, s.ties.map(t => { const label = msg('drone-lab-from-to', { from: end(t.from), to: end(t.to) }); return line(kit, { name: label, k: 't.' + t.from + t.to, away: () => kit.rack.run('untie', { from: t.from, to: t.to }, label), dial: kit.one(s, t.from + '>' + t.to, label) }); })));
+  return root.S88RackLabFace.list(el, track, face, hand, { id: NAME, groups: s => { const all = parts(s), i = all.findIndex(g => g.id === 'feed'), [feed] = i >= 0 ? all.splice(i, 1) : [undefined];
+    /** @type {RackLabListGroup<DroneState>[]} */ const out = [{ id: 'routes', title: msg('rack-drone-routes'), open: true, is: [s.routes, s.inserts.map(x => x.id)], body: routes }];
     if (feed) out.push({ ...feed, open: true, is: s.ties, body: ties });
     return [...out, ...all]; } });
 }

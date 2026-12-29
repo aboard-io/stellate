@@ -2,36 +2,67 @@
 // One pure function per musical transformation: notes in, notes out. No DOM, no clock, deterministic seed.
 // Reuses S88Phrase, S88Counterpoint, S88Harmony, S88Rhythm, S88Chords, S88Automata.
 // Defines window.S88TransformTiles (and module.exports in Node).
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
-/** @typedef {{ s: number, n: number, l: number, v?: number, o?: number, vc?: number, sp?: number, j?: number, a?: number, g?: number, r?: number, p?: number, track?: number, [k: string]: any }} TNote */
-/** @typedef {{ key: string, type: 'int'|'num'|'choice'|'bool'|'str', min?: number, max?: number, step?: number, unit?: string, choices?: (string|number)[], def: any }} TParam */
-/** @typedef {{ key: number, scale: string, chords: any[], chordAt?: (step: number) => number[], barSteps: number, beatSteps: number, bars: number, drums: boolean, seed: number, against: TNote[], secondary: TNote[], library: Record<string, any>, depth: number, subject?: TNote[], csTemplate?: any, runProgram?: (prog: any, notes: TNote[], ctx: TCtx) => { notes: TNote[] } }} TCtx */
-/** @typedef {{ id: string, family: 'pitch'|'time'|'shape'|'voices'|'choice'|'flow', icon: string, color: string, in: string, out: string, params: TParam[], run: (notes: TNote[], params: Record<string, any>, ctx: TCtx) => TNote[] }} TTile */
+/** @typedef {TransformNote} TNote */
+/** @typedef {TransformCtx} TCtx */
+/** @typedef {TransformTile} TTile */
 
-const P = root.S88Phrase || (typeof require === 'function' ? /** @type {any} */ (require)('./phrase.js') : null);
-const CP = root.S88Counterpoint || (typeof require === 'function' ? /** @type {any} */ (require)('./counterpoint.js') : null);
-const HA = root.S88Harmony || (typeof require === 'function' ? /** @type {any} */ (require)('./harmony.js') : null);
-const RH = root.S88Rhythm || (typeof require === 'function' ? /** @type {any} */ (require)('./rhythm.js') : null);
-const AU = root.S88Automata || (typeof require === 'function' ? /** @type {any} */ (require)('./automata.js') : null);
+/** @param {string} id @returns {unknown} */
+function req(id) { return typeof require === 'function' ? require(id) : null; }
+/** @param {unknown} v @returns {v is S88PhraseApi} */
+function isPhrase(v) { return typeof v === 'object' && v !== null && 'scaleOf' in v; }
+/** @param {unknown} v @returns {v is S88CounterpointApi} */
+function isCounterpoint(v) { return typeof v === 'object' && v !== null; }
+/** @param {unknown} v @returns {v is S88HarmonyApi} */
+function isHarmony(v) { return typeof v === 'object' && v !== null; }
+/** @param {unknown} v @returns {v is S88RhythmApi} */
+function isRhythm(v) { return typeof v === 'object' && v !== null; }
+/** @param {unknown} v @returns {v is S88AutomataApi} */
+function isAutomata(v) { return typeof v === 'object' && v !== null && 'begin' in v; }
 
-/** Family palette (each >= 5:1 against white & warm-paper surfaces; never used as the only cue). */
-const FAMILIES = /** @type {Record<string, { id: string, color: string, order: number }>} */ ({
+const pLoaded = req('./phrase.js');
+const P = root.S88Phrase || (isPhrase(pLoaded) ? pLoaded : null);
+const cpLoaded = req('./counterpoint.js');
+const CP = root.S88Counterpoint || (isCounterpoint(cpLoaded) ? cpLoaded : null);
+const haLoaded = req('./harmony.js');
+const HA = root.S88Harmony || (isHarmony(haLoaded) ? haLoaded : null);
+const rhLoaded = req('./rhythm.js');
+const RH = root.S88Rhythm || (isRhythm(rhLoaded) ? rhLoaded : null);
+const auLoaded = req('./automata.js');
+const AU = root.S88Automata || (isAutomata(auLoaded) ? auLoaded : null);
+
+/** @param {TransformParams} p @param {string} k @param {number} d @returns {number} */
+const numP = (p, k, d) => {
+  const v = p[k];
+  if (typeof v === 'number') return v;
+  if (v === undefined) return d;
+  return Number(v);
+};
+/** @param {TransformParams} p @param {string} k @param {string} d @returns {string} */
+const strP = (p, k, d) => (p[k] !== undefined ? String(p[k]) : d);
+/** @param {TransformParams} p @param {string} k @returns {boolean} */
+const boolP = (p, k) => Boolean(p[k]);
+
+/** Family palette (each >= 5:1 against white & warm-paper surfaces; never used as the only cue).
+ * @type {Record<TransformFamilyId, TransformFamily>} */
+const FAMILIES = {
   pitch: { id: 'pitch', color: '#1448D6', order: 0 },
   time: { id: 'time', color: '#A84400', order: 1 },
   shape: { id: 'shape', color: '#00657D', order: 2 },
   voices: { id: 'voices', color: '#7B2CBF', order: 3 },
   choice: { id: 'choice', color: '#116638', order: 4 },
   flow: { id: 'flow', color: '#3D454D', order: 5 },
-});
+};
 
-/** Standard SATB vocal ranges (MIDI): Soprano C4-G5, Alto F3-D5, Tenor C3-G4, Bass E2-D4. */
-const VOICE_RANGES = /** @type {Record<string, [number, number]>} */ ({
+/** Standard SATB vocal ranges (MIDI): Soprano C4-G5, Alto F3-D5, Tenor C3-G4, Bass E2-D4.
+ * @type {Record<string, [number, number]>} */
+const VOICE_RANGES = {
   soprano: [60, 79],
   alto: [53, 74],
   tenor: [48, 67],
   bass: [40, 62],
-});
+};
 const VOICE_NAMES = ['', 'soprano', 'alto', 'tenor', 'bass'];
 
 /** Flat keys by pitch class (F=5, Bb=10, Eb=3, Ab=8, Db=1, Gb=6); sharp keys otherwise. */
@@ -41,8 +72,8 @@ const FLAT_MINOR_KEYS = new Set([0, 2, 3, 5, 7, 8, 10]);
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const pc = (/** @type {number} */ n) => ((Math.round(n) % 12) + 12) % 12;
 const r2 = (/** @type {number} */ x) => Math.round(x * 100) / 100;
-const startOf = (/** @type {TNote} */ x) => (x.s || 0) + (x.o || 0) / 100;
-const minorish = (/** @type {string} */ s) => /MINOR|AEOLIAN|DORIAN|PHRYGIAN/i.test(String(s || ''));
+const startOf = (/** @type {Pick<Note, 's' | 'o'>} */ x) => (x.s || 0) + (x.o || 0) / 100;
+const minorish = (/** @type {string | undefined} */ s) => /MINOR|AEOLIAN|DORIAN|PHRYGIAN/i.test(String(s || ''));
 
 /** Deterministic Mulberry32 PRNG. */
 function rng(/** @type {number} */ seed) {
@@ -61,7 +92,8 @@ function packTime(/** @type {number} */ t, /** @type {TNote} */ base) {
   const ticks = Math.max(-50, Math.round(t * 100));
   const s = Math.floor((ticks + 50) / 100);
   const o = ticks - s * 100;
-  const out = /** @type {TNote} */ ({ ...base, s });
+  /** @type {TNote} */
+  const out = { ...base, s };
   if (o) out.o = o; else delete out.o;
   return out;
 }
@@ -77,23 +109,24 @@ function makeNote(/** @type {TNote} */ base, /** @type {number} */ t, /** @type 
 }
 
 /** Clone a note list safely. */
-function cloneNotes(/** @type {TNote[]} */ ns) {
+function cloneNotes(/** @type {readonly TNote[]} */ ns) {
   return (ns || []).map(x => ({ ...x }));
 }
 
 /** Sort notes canonically by start time, voice, pitch. */
-function sortNotes(/** @type {TNote[]} */ ns) {
+function sortNotes(/** @type {readonly TNote[]} */ ns) {
   return ns.slice().sort((a, b) => startOf(a) - startOf(b) || (a.vc || 1) - (b.vc || 1) || a.n - b.n);
 }
 
 /** Collision-safe note deduplication per (voice, pitch) without dropping distinct voices. */
-function cleanVoiceNotes(/** @type {TNote[]} */ notes) {
+function cleanVoiceNotes(/** @type {readonly TNote[]} */ notes) {
   /** @type {Map<string, TNote[]>} */
   const groups = new Map();
   for (const x of notes) {
     const key = (x.vc || 1) + ':' + x.n;
-    if (!groups.has(key)) groups.set(key, []);
-    /** @type {TNote[]} */ (groups.get(key)).push({ ...x });
+    let bucket = groups.get(key);
+    if (!bucket) { bucket = []; groups.set(key, bucket); }
+    bucket.push({ ...x });
   }
   /** @type {TNote[]} */
   const out = [];
@@ -126,7 +159,7 @@ function scalePcs(/** @type {{ key?: number, scale?: string }} */ ctx) {
 }
 
 /** Scale step index (continuous integer across octaves) and chromatic offset from scale tone. */
-function toScalePos(/** @type {number} */ midi, /** @type {TCtx} */ ctx) {
+function toScalePos(/** @type {number} */ midi, /** @type {Pick<TCtx, 'key' | 'scale'>} */ ctx) {
   const pcs = scalePcs(ctx), N = pcs.length;
   const k = pc(ctx.key || 0);
   const rel = midi - k;
@@ -135,72 +168,82 @@ function toScalePos(/** @type {number} */ midi, /** @type {TCtx} */ ctx) {
   const steps = pcs.map(p => pc(p - k)).sort((a, b) => a - b);
   let bestDeg = 0, bestDiff = 99;
   for (let i = 0; i < N; ++i) {
-    const d = rem - steps[i];
+    const st = steps[i] ?? 0;
+    const d = rem - st;
     if (Math.abs(d) < Math.abs(bestDiff)) { bestDeg = i; bestDiff = d; }
   }
   return { deg: oct * N + bestDeg, acc: bestDiff, steps, N, k };
 }
 
 /** Convert scale degree + accidental back to MIDI pitch. */
-function fromScalePos(/** @type {number} */ deg, /** @type {number} */ acc, /** @type {TCtx} */ ctx) {
+function fromScalePos(/** @type {number} */ deg, /** @type {number} */ acc, /** @type {Pick<TCtx, 'key' | 'scale'>} */ ctx) {
   const pcs = scalePcs(ctx), N = pcs.length, k = pc(ctx.key || 0);
   const steps = pcs.map(p => pc(p - k)).sort((a, b) => a - b);
   const oct = Math.floor(deg / N);
   const idx = ((deg % N) + N) % N;
-  return clamp(k + oct * 12 + steps[idx] + (acc || 0), 0, 127);
+  return clamp(k + oct * 12 + (steps[idx] ?? 0) + (acc || 0), 0, 127);
 }
 
 /** Shift a MIDI note by `by` diatonic scale steps, preserving chromatic alteration. */
-function stepBy(/** @type {number} */ n, /** @type {number} */ by, /** @type {TCtx} */ ctx) {
+function stepBy(/** @type {number} */ n, /** @type {number} */ by, /** @type {Pick<TCtx, 'key' | 'scale'>} */ ctx) {
   const pos = toScalePos(n, ctx);
   return fromScalePos(pos.deg + Math.round(by), pos.acc, ctx);
 }
 
 /** Infer the subject's true key/scale when the song's key does not fit the subject notes. */
-function inferSubjectKey(/** @type {TNote[]} */ notes, /** @type {number} */ songKey, /** @type {string} */ songScale) {
+function inferSubjectKey(/** @type {readonly TNote[]} */ notes, /** @type {number} */ songKey, /** @type {string} */ songScale) {
   const sKey = pc(songKey || 0);
   const sScale = String(songScale || 'MAJOR');
   if (!notes || !notes.length) return { key: sKey, scale: sScale, inferred: false };
   const sorted = sortNotes(notes);
+  const firstNote = sorted[0];
+  const lastNote = sorted[sorted.length - 1];
+  if (!firstNote || !lastNote) return { key: sKey, scale: sScale, inferred: false };
+  /** @type {number[]} */
   const w = Array(12).fill(0);
   let totalW = 0;
   for (const x of sorted) {
     const wt = Math.min(4, Math.max(0.5, x.l || 1));
-    w[pc(x.n)] += wt;
+    const idx = pc(x.n);
+    w[idx] = (w[idx] ?? 0) + wt;
     totalW += wt;
   }
   const songPcs = new Set(scalePcs({ key: sKey, scale: sScale }));
   let inSong = 0;
-  for (let p = 0; p < 12; ++p) if (songPcs.has(p)) inSong += w[p];
+  for (let p = 0; p < 12; ++p) if (songPcs.has(p)) inSong += w[p] ?? 0;
   const songIsMin = minorish(sScale);
-  const hasMin3 = w[pc(sKey + 3)] > 0;
-  const hasMaj3 = w[pc(sKey + 4)] > 0;
+  const hasMin3 = (w[pc(sKey + 3)] ?? 0) > 0;
+  const hasMaj3 = (w[pc(sKey + 4)] ?? 0) > 0;
   const thirdConflict = (!songIsMin && hasMin3 && !hasMaj3) || (songIsMin && hasMaj3 && !hasMin3);
   if (!thirdConflict && totalW > 0 && inSong / totalW >= 0.92) {
     return { key: sKey, scale: sScale, inferred: false };
   }
-  const firstPc = pc(sorted[0].n);
-  const secondPc = sorted.length > 1 ? pc(sorted[1].n) : -1;
-  const lastPc = pc(sorted[sorted.length - 1].n);
+  const firstPc = pc(firstNote.n);
+  const secondNote = sorted[1];
+  const secondPc = secondNote ? pc(secondNote.n) : -1;
+  const lastPc = pc(lastNote.n);
   const KS = [
     [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
     [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17],
   ];
-  const mean = (/** @type {number[]} */ a) => a.reduce((x, y) => x + y, 0) / 12;
+  const mean = (/** @type {readonly number[]} */ a) => a.reduce((x, y) => x + y, 0) / 12;
   const wm = mean(w);
   let best = { score: -1e9, key: sKey, scale: sScale };
   for (let m = 0; m < 2; ++m) {
     const isMin = m === 1;
     const scaleName = isMin ? 'MINOR' : 'MAJOR';
     const baseSteps = isMin ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
-    const pm = mean(KS[m]);
+    const ksRow = KS[m];
+    if (!ksRow) continue;
+    const pm = mean(ksRow);
     for (let k = 0; k < 12; ++k) {
       const set = new Set(baseSteps.map(i => pc(k + i)));
       let fit = 0;
       for (let p = 0; p < 12; ++p) {
-        if (set.has(p)) fit += w[p];
-        else if (isMin && p === pc(k + 11)) fit += w[p] * 0.88; // harmonic minor leading tone
-        else if (isMin && p === pc(k + 9)) fit += w[p] * 0.65;  // melodic minor raised 6th
+        const wp = w[p] ?? 0;
+        if (set.has(p)) fit += wp;
+        else if (isMin && p === pc(k + 11)) fit += wp * 0.88; // harmonic minor leading tone
+        else if (isMin && p === pc(k + 9)) fit += wp * 0.65;  // melodic minor raised 6th
       }
       let score = totalW > 0 ? (fit / totalW) * 4.5 : 0;
       if (lastPc === k) score += 2.4;
@@ -209,13 +252,13 @@ function inferSubjectKey(/** @type {TNote[]} */ notes, /** @type {number} */ son
       if (firstPc === k) score += 1.5;
       else if (firstPc === pc(k + 7)) score += 1.25;
       if ((firstPc === k && secondPc === pc(k + 7)) || (firstPc === pc(k + 7) && secondPc === k)) score += 1.6;
-      const own3 = w[pc(k + (isMin ? 3 : 4))];
-      const opp3 = w[pc(k + (isMin ? 4 : 3))];
+      const own3 = w[pc(k + (isMin ? 3 : 4))] ?? 0;
+      const opp3 = w[pc(k + (isMin ? 4 : 3))] ?? 0;
       if (own3 > 0 && opp3 === 0) score += 1.1;
       else if (own3 === 0 && opp3 > 0) score -= 2.4;
       let a = 0, b = 0, c = 0;
       for (let i = 0; i < 12; ++i) {
-        const x = KS[m][i] - pm, y = w[(i + k) % 12] - wm;
+        const x = (ksRow[i] ?? 0) - pm, y = (w[(i + k) % 12] ?? 0) - wm;
         a += x * y; b += x * x; c += y * y;
       }
       score += 1.2 * (a / Math.sqrt(b * c || 1));
@@ -228,7 +271,7 @@ function inferSubjectKey(/** @type {TNote[]} */ notes, /** @type {number} */ son
 }
 
 /** Detect the minimal repeating subject bar range inside a pattern/selection (e.g. 2 bars repeated across 4 or 8 bars). */
-function detectSubjectBars(/** @type {TNote[]} */ notes, /** @type {number} */ barSteps = 16) {
+function detectSubjectBars(/** @type {readonly TNote[]} */ notes, /** @type {number} */ barSteps = 16) {
   const bar = Math.max(4, barSteps || 16);
   if (!notes || !notes.length) return { fromBar: 0, toBar: 0, bars: 0, notes: [] };
   const sorted = sortNotes(notes);
@@ -262,7 +305,7 @@ function detectSubjectBars(/** @type {TNote[]} */ notes, /** @type {number} */ b
 }
 
 /** Spell accidental `sp` (-1 flat, 0 natural/key-default, 1 sharp) according to key and harmonic context. */
-function spellFor(/** @type {number} */ n, /** @type {TCtx} */ ctx, /** @type {boolean} */ dominantContext) {
+function spellFor(/** @type {number} */ n, /** @type {Pick<TCtx, 'key' | 'scale'>} */ ctx, /** @type {boolean} */ dominantContext) {
   const k = pc((ctx.key || 0) + (dominantContext ? 7 : 0));
   const isMin = minorish(ctx.scale);
   const p = pc(n);
@@ -291,7 +334,9 @@ function chordPcsAt(/** @type {number} */ step, /** @type {TCtx} */ ctx) {
     for (const ch of ctx.chords) {
       const len = (ch.beats || 4) * beat;
       if (wrapped >= at && wrapped < at + len) {
-        const rootPc = ch.root != null ? pc(ch.root) : scalePcs(ctx)[ch.deg || 0];
+        const sPcs = scalePcs(ctx);
+        const degIdx = typeof ch.deg === 'number' ? ch.deg : Number(ch.deg || 0);
+        const rootPc = ch.root != null ? pc(Number(ch.root)) : (sPcs[Number.isFinite(degIdx) ? degIdx : 0] ?? 0);
         const q = String(ch.q || 'MAJ').toUpperCase();
         const ivs = q.includes('DIM') ? [0, 3, 6] : q.includes('AUG') ? [0, 4, 8] : q.includes('MIN') || q === 'M' || q === 'M7' ? [0, 3, 7] : [0, 4, 7];
         return ivs.map(i => pc(rootPc + i));
@@ -300,7 +345,7 @@ function chordPcsAt(/** @type {number} */ step, /** @type {TCtx} */ ctx) {
     }
   }
   const pcs = scalePcs(ctx);
-  return [pcs[0], pcs[2 % pcs.length], pcs[4 % pcs.length]];
+  return [pcs[0] ?? 0, pcs[2 % pcs.length] ?? 4, pcs[4 % pcs.length] ?? 7];
 }
 
 /** Nearest MIDI pitch whose pitch class is in `allowed`. */
@@ -315,7 +360,7 @@ function nearestIn(/** @type {number} */ n, /** @type {number[]} */ allowed) {
 }
 
 /** Compute phrase start and bar-aligned span for a note list. */
-function spanOf(/** @type {TNote[]} */ ns, /** @type {TCtx} */ ctx) {
+function spanOf(/** @type {readonly Note[]} */ ns, /** @type {{ barSteps?: number }} */ ctx = {}) {
   if (!ns.length) return { from: 0, to: ctx.barSteps || 16, span: ctx.barSteps || 16 };
   const bar = ctx.barSteps || 16;
   // A pickup or a late attack belongs to its written bar. An offset alone
@@ -329,7 +374,7 @@ function spanOf(/** @type {TNote[]} */ ns, /** @type {TCtx} */ ctx) {
 
 /** Fit a line into `[lo, hi]` by minimal whole-octave shift (0 if it already fits!).
  * If `preferBelow` is finite, prefers the highest octave fitting inside `[lo, hi]` whose mean sits below `preferBelow`. */
-function fitRange(/** @type {TNote[]} */ ns, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ preferBelow = Infinity) {
+function fitRange(/** @type {readonly TNote[]} */ ns, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ preferBelow = Infinity) {
   if (!ns.length) return [];
   const minN = Math.min(...ns.map(x => x.n));
   const maxN = Math.max(...ns.map(x => x.n));
@@ -344,7 +389,7 @@ function fitRange(/** @type {TNote[]} */ ns, /** @type {number} */ lo, /** @type
     const below = valid.filter(k => avg + k * 12 <= preferBelow);
     const pickFrom = below.length ? below : valid;
     pickFrom.sort((a, b) => Math.abs(a) - Math.abs(b) || b - a);
-    const sh = pickFrom[0] * 12;
+    const sh = (pickFrom[0] ?? 0) * 12;
     return sh === 0 ? cloneNotes(ns) : ns.map(x => ({ ...x, n: clamp(x.n + sh, 0, 127) }));
   }
   const mid = (lo + hi) / 2;
@@ -370,14 +415,15 @@ function ivKind(/** @type {number} */ iv) {
 }
 
 /** Check all pairs of voices for parallel 5ths/8ves, unprepared strong-beat dissonance, crossing, and SATB range.
- * @param {TNote[]} notes @param {TCtx} ctx */
+ * @param {readonly TNote[]} notes @param {{ beatSteps?: number }} [ctx] */
 function checkVoices(notes, ctx) {
   /** @type {Map<number, TNote[]>} */
   const byVoice = new Map();
   for (const x of sortNotes(notes || [])) {
     const v = clamp(Math.round(x.vc || 1), 1, 4);
-    if (!byVoice.has(v)) byVoice.set(v, []);
-    /** @type {TNote[]} */ (byVoice.get(v)).push(x);
+    let list = byVoice.get(v);
+    if (!list) { list = []; byVoice.set(v, list); }
+    list.push(x);
   }
   const vIds = [...byVoice.keys()].sort((a, b) => a - b); // 1=Soprano (highest) .. 4=Bass (lowest)
   /** @type {{ step: number, rule: string, voices: number[], text: string }[]} */
@@ -392,11 +438,13 @@ function checkVoices(notes, ctx) {
 
   // 1. SATB range check per voice
   for (const v of vIds) {
-    const range = VOICE_RANGES[VOICE_NAMES[v]];
-    if (!range) continue;
-    for (const x of /** @type {TNote[]} */ (byVoice.get(v))) {
+    const vName = VOICE_NAMES[v] || '';
+    const range = VOICE_RANGES[vName];
+    const vList = byVoice.get(v);
+    if (!range || !vList) continue;
+    for (const x of vList) {
       if (x.n < range[0] || x.n > range[1]) {
-        addIssue(startOf(x), 'range', [v], 'Voice ' + v + ' (' + VOICE_NAMES[v] + ') out of range at step ' + x.s);
+        addIssue(startOf(x), 'range', [v], 'Voice ' + v + ' (' + vName + ') out of range at step ' + x.s);
       }
     }
   }
@@ -412,22 +460,29 @@ function checkVoices(notes, ctx) {
   /** @type {TNote[][]} */
   let sounding = [[], [], [], [], []];
   for (let i = 0; i < sorted.length;) {
-    const t = r2(startOf(sorted[i]));
+    const curNote = sorted[i];
+    if (!curNote) break;
+    const t = r2(startOf(curNote));
     const prev = sounding;
     sounding = prev.map(list => list.filter(x => r2(startOf(x) + (x.l || 1)) > t));
-    while (i < sorted.length && Object.is(r2(startOf(sorted[i])), t)) {
-      const x = sorted[i++];
-      sounding[clamp(Math.round(x.vc || 1), 1, 4)].push(x);
+    while (i < sorted.length) {
+      const nextNote = sorted[i];
+      if (!nextNote || !Object.is(r2(startOf(nextNote)), t)) break;
+      i++;
+      const bucket = sounding[clamp(Math.round(nextNote.vc || 1), 1, 4)];
+      if (bucket) bucket.push(nextNote);
     }
     for (const list of sounding) list.sort((a, b) => a.n - b.n);
-    const bottom = Math.min(...vIds.map(v => sounding[v][0]?.n ?? 999));
+    const bottom = Math.min(...vIds.map(v => sounding[v]?.[0]?.n ?? 999));
     const onBeat = Math.abs(t - Math.round(t / beat) * beat) < 0.05;
     for (const high of vIds) for (const low of vIds) {
       if (low <= high) continue;
       const pair = [high, low];
       const where = ' between voices ' + high + ' and ' + low + ' at step ' + t;
-      for (const [ai, a] of sounding[high].entries()) {
-        for (const [bi, b] of sounding[low].entries()) {
+      const highList = sounding[high] || [];
+      const lowList = sounding[low] || [];
+      for (const [ai, a] of highList.entries()) {
+        for (const [bi, b] of lowList.entries()) {
           if (a.n < b.n) addIssue(t, 'crossing', pair, 'Crossing' + where);
           if (r2(startOf(a)) !== t || r2(startOf(b)) !== t) continue;
           const interval = pc(Math.abs(a.n - b.n));
@@ -435,7 +490,7 @@ function checkVoices(notes, ctx) {
           if (onBeat && ivKind(interval) === 'dissonant' && !upperFourth) {
             addIssue(t, 'dissonance', pair, 'Unprepared dissonance' + where);
           }
-          const x = prev[high][ai], y = prev[low][bi];
+          const x = prev[high]?.[ai], y = prev[low]?.[bi];
           if (!x || !y || (a.n - x.n) * (b.n - y.n) <= 0) continue;
           if (interval !== pc(Math.abs(x.n - y.n))) continue;
           if (interval === 7 || interval === 0) {
@@ -462,7 +517,7 @@ function checkVoices(notes, ctx) {
 }
 
 /** Compute a true tonal or real fugue answer of `notes` in the dominant key (`key + 7`). */
-function buildAnswerNotes(/** @type {TNote[]} */ notes, /** @type {{ mode?: string, interval?: string, octave?: number }} */ p, /** @type {TCtx} */ ctx) {
+function buildAnswerNotes(/** @type {readonly TNote[]} */ notes, /** @type {{ mode?: string, interval?: string, octave?: number }} */ p, /** @type {TCtx} */ ctx) {
   if (!notes.length || ctx.drums) return cloneNotes(notes);
   const sorted = sortNotes(notes);
   const tonicCtx = { ...ctx, key: pc(ctx.key || 0), scale: ctx.scale || 'MAJOR' };
@@ -474,17 +529,28 @@ function buildAnswerNotes(/** @type {TNote[]} */ notes, /** @type {{ mode?: stri
   const degree = (/** @type {TNote} */ x) => pc(x.n - tonicCtx.key);
   // Answer the opening dominant (including repetitions) with the tonic.
   let head = 0;
-  while (head < sorted.length && degree(sorted[head]) === 0) head++;
+  while (head < sorted.length) {
+    const hNote = sorted[head];
+    if (!hNote || degree(hNote) !== 0) break;
+    head++;
+  }
   let end = head;
-  while (end < sorted.length && degree(sorted[end]) === 7) end++;
+  while (end < sorted.length) {
+    const eNote = sorted[end];
+    if (!eNote || degree(eNote) !== 7) break;
+    end++;
+  }
 
   // A final raised fourth resolving to V establishes the dominant.
   // Answer that cadence back in the home key, including its leading tone.
   const last = sorted.length - 1;
   let cadence = last + 1;
-  if (last > 0 && degree(sorted[last]) === 7 && degree(sorted[last - 1]) === 6) {
+  const lastN = sorted[last];
+  const prevN = last > 0 ? sorted[last - 1] : undefined;
+  if (last > 0 && lastN && prevN && degree(lastN) === 7 && degree(prevN) === 6) {
     cadence = last - 1;
-    if (cadence > 0 && degree(sorted[cadence - 1]) === 2) cadence--;
+    const preCad = cadence > 0 ? sorted[cadence - 1] : undefined;
+    if (cadence > 0 && preCad && degree(preCad) === 2) cadence--;
   }
   const mapNote = (/** @type {TNote} */ x, /** @type {number} */ i) => {
     const mutate = isTonal && ((i >= head && i < end) || i >= cadence);
@@ -501,7 +567,7 @@ function buildAnswerNotes(/** @type {TNote[]} */ notes, /** @type {{ mode?: stri
 /** Deterministically synthesize ONE singable, octave-invertible Countersubject template for `(subject, ctx)`.
  * Returns `{ leadRest, subjSpan, entries: { relT, l, degInDom, acc, v }[] }` where each note is valid BOTH
  * in dominant key above the Answer AND in tonic key above the Subject (invertible counterpoint at the octave!). */
-function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /** @type {TCtx} */ ctx) {
+function generateCountersubjectTemplate(/** @type {readonly TNote[]} */ subjectNotes, /** @type {TCtx} */ ctx) {
   const subj = sortNotes(subjectNotes || []);
   if (!subj.length) return { leadRest: 0, subjSpan: ctx.barSteps || 16, entries: [] };
   const bar = ctx.barSteps || 16;
@@ -525,7 +591,9 @@ function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /**
 
   const noteAt = (/** @type {TNote[]} */ list, /** @type {number} */ t) => {
     for (let i = list.length - 1; i >= 0; --i) {
-      const x = list[i], s0 = startOf(x);
+      const x = list[i];
+      if (!x) continue;
+      const s0 = startOf(x);
       if (t >= s0 - 1e-4 && t < s0 + (x.l || 1) - 1e-4) return x;
     }
     return null;
@@ -578,7 +646,6 @@ function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /**
   if (!degPool.length) degPool.push({ deg: baseDomDeg, acc: 0, domMidi: clamp(fromScalePos(baseDomDeg, 0, domCtx), 60, 78) });
 
   // Reference anchor in tonicCtx (one octave below Soprano -> Alto over Tenor)
-  const tonicShift = -5; // domCtx -> tonicCtx down a 5th (or +7 up a 4th); we compare relative to relSubj shifted -12
   const relSubjTenor = relSubj.map(x => ({ ...x, n: x.n - 12 }));
   const tonicMidiOf = (/** @type {number} */ degInDom, /** @type {number} */ acc) => {
     // Same scale degree in tonicCtx, placed one fifth below domMidi (so Alto sits above Tenor = relSubj - 12)
@@ -652,6 +719,7 @@ function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /**
 
   for (let si = 0; si < slots.length; ++si) {
     const sl = slots[si];
+    if (!sl) continue;
     const isLast = si === slots.length - 1;
     const isPenult = si === slots.length - 2;
     const cands = degPool.slice();
@@ -664,10 +732,11 @@ function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /**
         }
       }
     }
+    /** @type {{ score: number, path: { deg: number, acc: number, domMidi: number, tonMidi: number }[] }[]} */
     const nextBeam = [];
     for (const state of beam) {
-      const prev = state.path.length ? state.path[state.path.length - 1] : null;
-      const prev2 = state.path.length >= 2 ? state.path[state.path.length - 2] : null;
+      const prev = state.path.length ? state.path[state.path.length - 1] ?? null : null;
+      const prev2 = state.path.length >= 2 ? state.path[state.path.length - 2] ?? null : null;
       for (const c of cands) {
         const tonM = tonicMidiOf(c.deg, c.acc);
         const ckDom = pairCheck(c.domMidi, prev ? prev.domMidi : null, relAns, sl.relT, sl.l);
@@ -685,7 +754,7 @@ function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /**
           if (isMin && prev.acc === 1 && ((prev.deg % N) + N) % N === 6 && c.domMidi !== prev.domMidi + 1) continue;
           // If previous note was an off-beat dissonance, MUST resolve by step!
           const prevSl = slots[si - 1];
-          const prevAns = noteAt(relAns, prevSl.relT);
+          const prevAns = prevSl ? noteAt(relAns, prevSl.relT) : null;
           if (prevAns && ivKind(Math.abs(prev.domMidi - prevAns.n)) === 'dissonant') {
             if (leap < 1 || leap > 2) continue;
           }
@@ -749,27 +818,35 @@ function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /**
 
   const best = beam[0];
   if (!best || !best.path.length) return { leadRest, subjSpan, entries: [] };
-  const entries = best.path.map((pt, i) => ({
-    relT: slots[i].relT,
-    l: slots[i].l,
-    degInDom: pt.deg,
-    acc: pt.acc,
-    domMidi: pt.domMidi,
-    tonMidi: pt.tonMidi,
-    v: i === 0 ? 92 : (Math.abs(slots[i].relT % beat) < 0.05 ? 90 : 84),
-  }));
+  /** @type {TransformCsEntry[]} */
+  const entries = [];
+  for (let i = 0; i < best.path.length; ++i) {
+    const pt = best.path[i];
+    const sl = slots[i];
+    if (!pt || !sl) continue;
+    entries.push({
+      relT: sl.relT,
+      l: sl.l,
+      degInDom: pt.deg,
+      acc: pt.acc,
+      domMidi: pt.domMidi,
+      tonMidi: pt.tonMidi,
+      v: i === 0 ? 92 : (Math.abs(sl.relT % beat) < 0.05 ? 90 : 84),
+    });
+  }
   return { leadRest, subjSpan, entries };
 }
 
 /** Generate a rules-checked counterpoint / countersubject line against `against` voices.
  * Avoids parallel 5ths/8ves, unprepared strong-beat dissonances, voice crossings, and out-of-range pitches. */
-function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[]} */ againstNotes, /** @type {Record<string, any>} */ params, /** @type {TCtx} */ ctx) {
+function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[]} */ againstNotes, /** @type {TransformParams} */ params, /** @type {TCtx} */ ctx) {
   if (!ownNotes.length && !againstNotes.length) return [];
   const beat = ctx.beatSteps || 4;
   const bar = ctx.barSteps || 16;
-  const style = String(params.style || 'countersubject');
-  const ownVc = clamp(Math.round(params.voice || (ownNotes[0]?.vc ?? 1)), 1, 4);
-  const rangeKey = params.range && params.range !== 'auto' ? String(params.range) : VOICE_NAMES[ownVc];
+  const style = strP(params, 'style', 'countersubject');
+  const ownVc = clamp(Math.round(numP(params, 'voice', 0) || (ownNotes[0]?.vc ?? 1)), 1, 4);
+  const rangeParam = strP(params, 'range', 'auto');
+  const rangeKey = rangeParam && rangeParam !== 'auto' ? rangeParam : (VOICE_NAMES[ownVc] || 'soprano');
   const [rLo, rHi] = VOICE_RANGES[rangeKey] || [48, 79];
 
   const ownEnd = ownNotes.length ? Math.max(...ownNotes.map(x => startOf(x) + (x.l || 1))) : 0;
@@ -784,15 +861,18 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   for (const x of againstNotes || []) {
     const v = clamp(Math.round(x.vc || 1), 1, 4);
     if (v === ownVc) continue;
-    if (!otherVoices.has(v)) otherVoices.set(v, []);
-    /** @type {TNote[]} */ (otherVoices.get(v)).push(x);
+    let bucket = otherVoices.get(v);
+    if (!bucket) { bucket = []; otherVoices.set(v, bucket); }
+    bucket.push(x);
   }
   const otherAt = (/** @type {number} */ t) => {
     /** @type {{ vc: number, note: TNote }[]} */
     const out = [];
     for (const [v, list] of otherVoices.entries()) {
       for (let i = list.length - 1; i >= 0; --i) {
-        const x = list[i], s0 = startOf(x);
+        const x = list[i];
+        if (!x) continue;
+        const s0 = startOf(x);
         if (t >= s0 - 1e-4 && t < s0 + (x.l || 1) - 1e-4) { out.push({ vc: v, note: x }); break; }
       }
     }
@@ -800,13 +880,14 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   };
 
   // ---- Mode A: Reusable invertible Countersubject (stays the same with each entry!)
+  const spanParam = numP(params, 'span', 0);
   if (style === 'countersubject' && subjectRef.length) {
     const csWinFrom = Math.ceil(ownEnd / bar - 1e-6) * bar;
-    const csWinTo = params.span > 0 ? csWinFrom + params.span : csWinFrom + subjSpan;
+    const csWinTo = spanParam > 0 ? csWinFrom + spanParam : csWinFrom + subjSpan;
     const tpl = ctx.csTemplate || generateCountersubjectTemplate(subjectRef, ctx);
     const useDom = ownVc === 1 || ownVc === 3; // Soprano over Alto (dom), Tenor over Bass (dom); Alto over Tenor (tonic)
     const octAdj = ownVc === 3 ? -12 : 0;      // Tenor sings the exact CS an octave below Soprano
-    const lastOwn = ownNotes.length ? ownNotes[ownNotes.length - 1] : null;
+    const lastOwn = ownNotes.length ? ownNotes[ownNotes.length - 1] ?? null : null;
     /** @type {TNote[]} */
     const csNotes = [];
     for (const e of tpl.entries) {
@@ -816,13 +897,14 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
       while (m < rLo) m += 12;
       while (m > rHi) m -= 12;
       const sp = spellFor(m, ctx, useDom);
-      const nt = /** @type {TNote} */ ({
+      /** @type {TNote} */
+      const nt = {
         s: Math.floor(t + 1e-6),
         n: clamp(m, rLo, rHi),
         l: r2(Math.min(e.l, csWinTo - t)),
         v: e.v,
         vc: ownVc,
-      });
+      };
       if (sp) nt.sp = sp;
       if (lastOwn?.track != null) nt.track = lastOwn.track;
       csNotes.push(packTime(t, nt));
@@ -832,7 +914,7 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
 
   // ---- Mode B: Rules-checked free counterpoint (with expressive rests!) or species counterpoint
   let winFrom = style === 'free' ? Math.ceil(ownEnd / bar - 1e-6) * bar : againstStart;
-  let winTo = params.span > 0 ? winFrom + params.span : Math.max(againstEnd, winFrom + subjSpan);
+  let winTo = spanParam > 0 ? winFrom + spanParam : Math.max(againstEnd, winFrom + subjSpan);
   if (winTo <= winFrom + 0.05) return cloneNotes(ownNotes);
 
   // Build bar-aligned rhythmic grid with expressive breathing rests at new entries!
@@ -872,7 +954,6 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   // Allowed scale pitches inside [rLo, rHi] (in tonic or dominant key depending on which entry is sounding!)
   const tonicPcs = scalePcs(ctx);
   const domPcs = scalePcs({ ...ctx, key: pc((ctx.key || 0) + 7) });
-  const isMin = minorish(ctx.scale);
   const poolFor = (/** @type {number} */ t) => {
     // Entries 2 & 4 (odd multiples of subjSpan: bars 3-4, 7-8) are in dominant key; entries 1 & 3 (bars 1-2, 5-6) in tonic!
     const entryIdx = Math.floor((t + 0.01) / subjSpan);
@@ -886,7 +967,7 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
     return { pool: p.length ? p : [Math.round((rLo + rHi) / 2)], useDom };
   };
 
-  const lastOwn = ownNotes.length ? ownNotes[ownNotes.length - 1] : null;
+  const lastOwn = ownNotes.length ? ownNotes[ownNotes.length - 1] ?? null : null;
   const startPitch = lastOwn ? clamp(lastOwn.n, rLo, rHi) : Math.round((rLo + rHi) / 2);
   const rand = rng((ctx.seed ?? 1) + ownVc * 97);
 
@@ -904,6 +985,7 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
 
   const scorePitch = (/** @type {number} */ n, /** @type {number} */ si, /** @type {number} */ pPitch, /** @type {number} */ p2Pitch, /** @type {boolean} */ afterRest) => {
     const slot = slots[si];
+    if (!slot) return -1e9;
     const t = slot.t;
     const onBeat = Math.abs(t % beat) < 0.05;
     const othersNow = otherAt(t);
@@ -990,12 +1072,15 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   let fBeam = [{ score: 0, path: [] }];
   for (let si = 0; si < slots.length; ++si) {
     const slot = slots[si];
-    const afterRest = si === 0 || (slot.t - (slots[si - 1].t + slots[si - 1].l)) > 0.25;
+    if (!slot) continue;
+    const prevSlot = si > 0 ? slots[si - 1] : undefined;
+    const afterRest = !prevSlot || (slot.t - (prevSlot.t + prevSlot.l)) > 0.25;
     const { pool: cands, useDom } = poolFor(slot.t);
+    /** @type {{ score: number, path: { n: number, useDom: boolean }[] }[]} */
     const nextBeam = [];
     for (const st of fBeam) {
-      const pPitch = st.path.length ? st.path[st.path.length - 1].n : startPitch;
-      const p2Pitch = st.path.length >= 2 ? st.path[st.path.length - 2].n : pPitch;
+      const pPitch = st.path.length ? (st.path[st.path.length - 1]?.n ?? startPitch) : startPitch;
+      const p2Pitch = st.path.length >= 2 ? (st.path[st.path.length - 2]?.n ?? pPitch) : pPitch;
       for (const cand of cands) {
         const s0 = scorePitch(cand, si, pPitch, p2Pitch, afterRest);
         if (s0 <= -1e8) continue;
@@ -1008,7 +1093,7 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
       const othersBefore = (!afterRest && slot.t > 0) ? otherAt(slot.t - 0.02) : [];
       const onBeatFb = Math.abs(slot.t % beat) < 0.05;
       for (const st of fBeam.slice(0, 4)) {
-        const pPitch = st.path.length ? st.path[st.path.length - 1].n : startPitch;
+        const pPitch = st.path.length ? (st.path[st.path.length - 1]?.n ?? startPitch) : startPitch;
         for (const cand of cands) {
           const cross = othersNow.some(o => (ownVc < o.vc && cand < o.note.n) || (ownVc > o.vc && cand > o.note.n));
           const lowFb = othersNow.length ? Math.min(cand, ...othersNow.map(o => o.note.n)) : cand;
@@ -1036,15 +1121,18 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   const chosenPath = fBeam[0]?.path || [];
   for (let si = 0; si < chosenPath.length; ++si) {
     const slot = slots[si];
-    const { n: bestPitch, useDom } = chosenPath[si];
+    const stepChoice = chosenPath[si];
+    if (!slot || !stepChoice) continue;
+    const { n: bestPitch, useDom } = stepChoice;
     const sp = spellFor(bestPitch, ctx, useDom);
-    const note = /** @type {TNote} */ ({
+    /** @type {TNote} */
+    const note = {
       s: Math.floor(slot.t + 1e-6),
       n: bestPitch,
       l: slot.l,
       v: clamp(Math.round((lastOwn?.v ?? 90) - 6), 48, 110),
       vc: ownVc,
-    });
+    };
     if (sp) note.sp = sp;
     if (lastOwn?.track != null) note.track = lastOwn.track;
     generated.push(packTime(slot.t, note));
@@ -1059,7 +1147,8 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
 /** Solve a clean 4-voice authentic cadence (bar N: predominant -> V with raised leading tone, bar N+1: I)
  * jointly across all present voices so there are ZERO parallels, ZERO crossings, and proper resolution. */
 function solveCadenceNoteList(/** @type {TNote[]} */ ownNotes, /** @type {TNote[]} */ againstNotes, /** @type {TCtx} */ ctx) {
-  if (!ownNotes.length) return [];
+  const lastNote = ownNotes[ownNotes.length - 1];
+  if (!lastNote) return [];
   const bar = ctx.barSteps || 16;
   const beat = ctx.beatSteps || 4;
   const ownVc = clamp(Math.round(ownNotes[0]?.vc || 1), 1, 4);
@@ -1087,7 +1176,8 @@ function solveCadenceNoteList(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   const lastByVc = {};
   for (let v = 1; v <= 4; ++v) {
     const vNotes = all.filter(x => clamp(Math.round(x.vc || 1), 1, 4) === v && startOf(x) < cadStart - 0.01).sort((a, b) => startOf(a) - startOf(b));
-    if (vNotes.length) lastByVc[v] = vNotes[vNotes.length - 1].n;
+    const tail = vNotes[vNotes.length - 1];
+    if (tail) lastByVc[v] = tail.n;
   }
 
   // Canonical SATB chord voicings for iv/IV -> V -> I inside [lo, hi]
@@ -1101,49 +1191,48 @@ function solveCadenceNoteList(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   };
 
   // Evaluate standard SATB authentic cadence patterns (IV/iv -> V -> I, ii6 -> V -> I, and V6/4 -> V -> I; ALL end on complete tonic triad!)
+  /** @type {[[number, number, number, number], [number, number, number, number], [number, number, number, number]][]} */
   const patterns = [
-    // [S, A, T, B] pitch classes for [PreDom, Dom, Tonic] — every pattern has root, 3rd, and 5th in Tonic!
-    // Pattern 1: IV/iv -> V -> I (S: 1 -> 7 -> 1, A: 6 -> 5 -> 5, T: 4 -> 2 -> 3, B: 4 -> 5 -> 1)
     [[k, sixthPc, subdomPc, subdomPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
-    // Pattern 2: IV/iv -> V -> I (S: 6 -> 5 -> 5, A: 4 -> 2 -> 3, T: 1 -> 7 -> 1, B: 4 -> 5 -> 1)
     [[sixthPc, subdomPc, k, subdomPc], [domPc, superPc, leadPc, domPc], [domPc, thirdPc, k, k]],
-    // Pattern 3: IV/iv -> V -> I (S: 4 -> 2 -> 3, A: 1 -> 7 -> 1, T: 6 -> 5 -> 5, B: 4 -> 5 -> 1)
     [[subdomPc, k, sixthPc, subdomPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]],
-    // Pattern 4: IV/iv -> V -> I (S: 4 -> 7 -> 1, A: 1 -> 2 -> 3, T: 6 -> 5 -> 5, B: 4 -> 5 -> 1)
     [[subdomPc, k, sixthPc, subdomPc], [leadPc, superPc, domPc, domPc], [k, thirdPc, domPc, k]],
-    // Pattern 5: vi (doubled 3rd) -> V -> I (contrary motion against Bass 6 -> 5 -> 1)
     [[k, thirdPc, k, sixthPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
-    // Pattern 6: vi (doubled 3rd) -> V -> I (S: 3 -> 2 -> 3, A: 1 -> 7 -> 1, T: 6 -> 5 -> 5)
     [[thirdPc, k, sixthPc, sixthPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]],
-    // Pattern 7: ii6 -> V -> I (Bass 4 -> 5 -> 1, S: 2 -> 7 -> 1, A: 6 -> 5 -> 5, T: 4 -> 2 -> 3)
     [[superPc, sixthPc, subdomPc, subdomPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
-    // Pattern 8: I6 -> V -> I (Bass 3 -> 5 -> 1, S: 1 -> 7 -> 1, A: 5 -> 5 -> 5, T: 1 -> 2 -> 3)
     [[k, domPc, k, thirdPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
-    // Pattern 9: I6 -> V -> I (Bass 3 -> 5 -> 1, S: 5 -> 2 -> 3, A: 1 -> 7 -> 1, T: 5 -> 5 -> 5)
     [[domPc, k, domPc, thirdPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]],
-    // Pattern 10: I6 -> V -> I (Bass 3 -> 5 -> 1, S: 5 -> 5 -> 5, A: 3 -> 2 -> 3, T: 1 -> 7 -> 1)
     [[domPc, thirdPc, k, thirdPc], [domPc, superPc, leadPc, domPc], [domPc, thirdPc, k, k]],
   ];
   if (!isMin) {
-    // Pattern 11 & 12: ii -> V -> I (major only; circle-of-fifths bass 2 -> 5 -> 1)
     patterns.push([[subdomPc, sixthPc, superPc, superPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]]);
     patterns.push([[sixthPc, subdomPc, superPc, superPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]]);
   }
 
-  const vRanges = [VOICE_RANGES.soprano, VOICE_RANGES.alto, VOICE_RANGES.tenor, VOICE_RANGES.bass];
+  /** @type {readonly [number, number][]} */
+  const vRanges = [
+    VOICE_RANGES.soprano || [60, 79],
+    VOICE_RANGES.alto || [53, 74],
+    VOICE_RANGES.tenor || [48, 67],
+    VOICE_RANGES.bass || [40, 62],
+  ];
+  /** @type {readonly [number, number, number, number]} */
   const defaultTargets = [71, 64, 57, 46];
-  const hasPar = (/** @type {number[]} */ c1, /** @type {number[]} */ c2) => {
+  const hasPar = (/** @type {readonly number[]} */ c1, /** @type {readonly number[]} */ c2) => {
     for (let i = 0; i < 4; ++i) for (let j = i + 1; j < 4; ++j) {
-      if (c1[i] === c2[i] || c1[j] === c2[j]) continue;
-      const p1 = pc(Math.abs(c1[i] - c1[j])), p2 = pc(Math.abs(c2[i] - c2[j]));
+      const a1 = c1[i] ?? 0, a2 = c2[i] ?? 0, b1 = c1[j] ?? 0, b2 = c2[j] ?? 0;
+      if (a1 === a2 || b1 === b2) continue;
+      const p1 = pc(Math.abs(a1 - b1)), p2 = pc(Math.abs(a2 - b2));
       if ((p2 === 0 || p2 === 7) && p1 === p2) return true;
     }
     return false;
   };
-  const hasCross = (/** @type {number[]} */ ch) => ch[0] < ch[1] || ch[1] < ch[2] || ch[2] < ch[3];
+  const hasCross = (/** @type {readonly number[]} */ ch) =>
+    (ch[0] ?? 0) < (ch[1] ?? 0) || (ch[1] ?? 0) < (ch[2] ?? 0) || (ch[2] ?? 0) < (ch[3] ?? 0);
 
-  const prevCh = [1, 2, 3, 4].map((v, i) => lastByVc[v] ?? defaultTargets[i]);
-  let bestChords = /** @type {number[][] | null} */ (null);
+  const prevCh = [1, 2, 3, 4].map((v, i) => lastByVc[v] ?? defaultTargets[i] ?? 60);
+  /** @type {[number[], number[], number[]] | null} */
+  let bestChords = null;
   let bestSc = -1e12;
 
   for (const pat of patterns) {
@@ -1151,30 +1240,42 @@ function solveCadenceNoteList(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
       for (const tBias of [0, -12]) {
         for (const bBias of [0, -12, 12]) {
           const bias = [sBias, 0, tBias, bBias];
-          const ch0 = pat[0].map((pClass, i) => fit(pClass, (lastByVc[i + 1] ?? defaultTargets[i]) + bias[i], vRanges[i][0], vRanges[i][1]));
-          const ch1 = pat[1].map((pClass, i) => fit(pClass, ch0[i], vRanges[i][0], vRanges[i][1]));
-          const ch2 = pat[2].map((pClass, i) => fit(pClass, ch1[i] + (i === 3 && ch1[i] > 50 ? -7 : 0), vRanges[i][0], vRanges[i][1]));
+          const ch0 = pat[0].map((pClass, i) => {
+            const rngI = vRanges[i] || [40, 79];
+            return fit(pClass, (lastByVc[i + 1] ?? defaultTargets[i] ?? 60) + (bias[i] ?? 0), rngI[0], rngI[1]);
+          });
+          const ch1 = pat[1].map((pClass, i) => {
+            const rngI = vRanges[i] || [40, 79];
+            return fit(pClass, ch0[i] ?? 60, rngI[0], rngI[1]);
+          });
+          const ch2 = pat[2].map((pClass, i) => {
+            const rngI = vRanges[i] || [40, 79];
+            const c1v = ch1[i] ?? 60;
+            return fit(pClass, c1v + (i === 3 && c1v > 50 ? -7 : 0), rngI[0], rngI[1]);
+          });
           if (hasCross(ch0) || hasCross(ch1) || hasCross(ch2)) continue;
           if (hasPar(prevCh, ch0) || hasPar(ch0, ch1) || hasPar(ch1, ch2)) continue;
           // Forbid awkward melodic tritones in any voice entering or inside the cadence
           let badMel = false;
           for (let i = 0; i < 4; ++i) {
-            if (Math.abs(ch0[i] - prevCh[i]) === 6 || Math.abs(ch1[i] - ch0[i]) === 6 || Math.abs(ch2[i] - ch1[i]) === 6) badMel = true;
-            if (pc(ch1[i]) === leadPc && ch2[i] !== ch1[i] + 1) badMel = true;
+            const pv = prevCh[i] ?? 60, c0v = ch0[i] ?? 60, c1v = ch1[i] ?? 60, c2v = ch2[i] ?? 60;
+            if (Math.abs(c0v - pv) === 6 || Math.abs(c1v - c0v) === 6 || Math.abs(c2v - c1v) === 6) badMel = true;
+            if (pc(c1v) === leadPc && c2v !== c1v + 1) badMel = true;
           }
           if (badMel) continue;
           let sc = 0;
           for (let i = 0; i < 4; ++i) {
-            const d0 = Math.abs(ch0[i] - prevCh[i]);
-            const d1 = Math.abs(ch1[i] - ch0[i]);
-            const d2 = Math.abs(ch2[i] - ch1[i]);
+            const pv = prevCh[i] ?? 60, c0v = ch0[i] ?? 60, c1v = ch1[i] ?? 60, c2v = ch2[i] ?? 60;
+            const d0 = Math.abs(c0v - pv);
+            const d1 = Math.abs(c1v - c0v);
+            const d2 = Math.abs(c2v - c1v);
             sc -= d0 * 1.6 + d1 * 1.2 + d2 * 1.5;
             if (i < 3 && d0 > 7) sc -= 30;
             if (i < 3 && d1 > 7) sc -= 35;
             if (i < 3 && d2 > 7) sc -= 45;
-            if (i < 2 && ch2[i] - ch2[i + 1] > 12) sc -= 18;
-            if (i < 2 && ch1[i] - ch1[i + 1] > 12) sc -= 12;
-            if (i < 3 && ch2[i] === ch2[i + 1]) sc -= 14; // avoid unison collapse in final chord
+            if (i < 2 && c2v - (ch2[i + 1] ?? 0) > 12) sc -= 18;
+            if (i < 2 && c1v - (ch1[i + 1] ?? 0) > 12) sc -= 12;
+            if (i < 3 && c2v === (ch2[i + 1] ?? -1)) sc -= 14; // avoid unison collapse in final chord
           }
           if (sc > bestSc) { bestSc = sc; bestChords = [ch0, ch1, ch2]; }
         }
@@ -1192,7 +1293,6 @@ function solveCadenceNoteList(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   }
 
   const vi = ownVc - 1;
-  const lastNote = ownNotes[ownNotes.length - 1];
   const preDur = bar >= 16 ? beat * 2 : beat;
   const domDur = bar - preDur;
   const tonDur = bar;
@@ -1204,11 +1304,18 @@ function solveCadenceNoteList(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
     return nt;
   };
   const cadNotes = [
-    mk(cadStart, bestChords[0][vi], preDur, 92),
-    mk(cadStart + preDur, bestChords[1][vi], domDur, 96),
-    mk(cadStart + bar, bestChords[2][vi], tonDur, 94),
+    mk(cadStart, bestChords[0][vi] ?? lastNote.n, preDur, 92),
+    mk(cadStart + preDur, bestChords[1][vi] ?? lastNote.n, domDur, 96),
+    mk(cadStart + bar, bestChords[2][vi] ?? lastNote.n, tonDur, 94),
   ];
   return cleanVoiceNotes(cloneNotes(ownNotes).concat(cadNotes));
+}
+
+/** Run a registered tile by id (used by composite tiles).
+ * @param {string} id @param {TNote[]} notes @param {TransformParams} params @param {TCtx} ctx @returns {TNote[]} */
+function runTile(id, notes, params, ctx) {
+  const tile = BY_ID[id];
+  return tile ? tile.run(notes, params, ctx) : cloneNotes(notes);
 }
 
 // ========================================================================= Tile definitions (46 tiles, 6 families)
@@ -1224,10 +1331,11 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (ctx.drums) return cloneNotes(notes);
-      const amt = Math.round(p.amount || 0);
+      const amt = Math.round(numP(p, 'amount', 0));
       if (!amt) return cloneNotes(notes);
+      const mode = strP(p, 'mode', 'step');
       return notes.map(x => {
-        const nn = p.mode === 'semitone' ? clamp(x.n + amt, 0, 127) : stepBy(x.n, amt, ctx);
+        const nn = mode === 'semitone' ? clamp(x.n + amt, 0, 127) : stepBy(x.n, amt, ctx);
         const sp = spellFor(nn, ctx, false);
         const out = { ...x, n: nn };
         if (sp) out.sp = sp; else delete out.sp;
@@ -1245,17 +1353,20 @@ const LIST = [
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
       const sorted = sortNotes(notes);
-      let anchor = sorted[0].n;
-      if (p.axis === 'middle') {
+      const first = sorted[0];
+      if (!first) return cloneNotes(notes);
+      let anchor = first.n;
+      const axis = strP(p, 'axis', 'first');
+      if (axis === 'middle') {
         const lo = Math.min(...sorted.map(x => x.n)), hi = Math.max(...sorted.map(x => x.n));
         anchor = Math.round((lo + hi) / 2);
-      } else if (p.axis === 'root') {
-        const oct = Math.floor((sorted[0].n - pc(ctx.key)) / 12);
+      } else if (axis === 'root') {
+        const oct = Math.floor((first.n - pc(ctx.key)) / 12);
         anchor = oct * 12 + pc(ctx.key || 0);
-      } else if (p.axis === 'note') {
-        anchor = clamp(Math.round(p.note ?? 60), 0, 127);
+      } else if (axis === 'note') {
+        anchor = clamp(Math.round(numP(p, 'note', 60)), 0, 127);
       }
-      if (p.mode === 'chromatic') {
+      if (strP(p, 'mode', 'diatonic') === 'chromatic') {
         return notes.map(x => ({ ...x, n: clamp(2 * anchor - x.n, 0, 127) }));
       }
       const aPos = toScalePos(anchor, ctx);
@@ -1274,11 +1385,14 @@ const LIST = [
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
       const sorted = sortNotes(notes);
-      const oct = Math.floor((sorted[0].n - pc(ctx.key)) / 12);
+      const first = sorted[0];
+      if (!first) return cloneNotes(notes);
+      const oct = Math.floor((first.n - pc(ctx.key)) / 12);
       const pcs = scalePcs(ctx);
       let axisDeg = oct * pcs.length;
-      if (p.axis === 'dominant') axisDeg = oct * pcs.length + Math.min(4, pcs.length - 1);
-      else if (p.axis === 'middle') {
+      const axis = strP(p, 'axis', 'tonic');
+      if (axis === 'dominant') axisDeg = oct * pcs.length + Math.min(4, pcs.length - 1);
+      else if (axis === 'middle') {
         const dLo = Math.min(...sorted.map(x => toScalePos(x.n, ctx).deg));
         const dHi = Math.max(...sorted.map(x => toScalePos(x.n, ctx).deg));
         axisDeg = Math.round((dLo + dHi) / 2);
@@ -1297,9 +1411,9 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (ctx.drums) return cloneNotes(notes);
-      const sh = Math.round(p.shift ?? 1) * 12;
+      const sh = Math.round(numP(p, 'shift', 1)) * 12;
       const moved = notes.map(x => ({ ...x, n: clamp(x.n + sh, 0, 127) }));
-      if (!p.double) return moved;
+      if (!boolP(p, 'double')) return moved;
       return cleanVoiceNotes(cloneNotes(notes).concat(moved.map(x => ({ ...x, v: clamp(Math.round((x.v ?? 96) * 0.85), 1, 127) }))));
     },
   },
@@ -1311,8 +1425,10 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (ctx.drums) return cloneNotes(notes);
-      const lo = Math.min(p.low ?? 48, p.high ?? 72);
-      const hi = Math.max(lo + 11, p.high ?? 72);
+      const lowP = numP(p, 'low', 48);
+      const highP = numP(p, 'high', 72);
+      const lo = Math.min(lowP, highP);
+      const hi = Math.max(lo + 11, highP);
       return fitRange(notes, lo, hi);
     },
   },
@@ -1324,7 +1440,11 @@ const LIST = [
       { key: 'octave', type: 'int', min: -2, max: 2, step: 1, def: 0 },
     ],
     run(notes, p, ctx) {
-      return buildAnswerNotes(notes, p, ctx);
+      return buildAnswerNotes(notes, {
+        mode: strP(p, 'mode', 'tonal'),
+        interval: strP(p, 'interval', 'fifth'),
+        octave: numP(p, 'octave', 0),
+      }, ctx);
     },
   },
   {
@@ -1337,9 +1457,11 @@ const LIST = [
       if (ctx.drums) return cloneNotes(notes);
       const pcs = scalePcs(ctx);
       const beat = ctx.beatSteps || 4;
+      const beats = strP(p, 'beats', 'all');
+      const to = strP(p, 'to', 'key');
       return notes.map(x => {
-        if (p.beats === 'strong' && Math.abs(startOf(x) % beat) > 0.1) return { ...x };
-        const allowed = p.to === 'chord' ? chordPcsAt(startOf(x), ctx) : pcs;
+        if (beats === 'strong' && Math.abs(startOf(x) % beat) > 0.1) return { ...x };
+        const allowed = to === 'chord' ? chordPcsAt(startOf(x), ctx) : pcs;
         const nn = nearestIn(x.n, allowed);
         const sp = spellFor(nn, ctx, false);
         const out = { ...x, n: nn };
@@ -1355,9 +1477,11 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
-      const f = Number(p.factor ?? 1.5);
+      const f = numP(p, 'factor', 1.5);
       const sorted = sortNotes(notes);
-      const a0 = toScalePos(sorted[0].n, ctx);
+      const first = sorted[0];
+      if (!first) return cloneNotes(notes);
+      const a0 = toScalePos(first.n, ctx);
       return notes.map(x => {
         const pos = toScalePos(x.n, ctx);
         const d = Math.round((pos.deg - a0.deg) * f);
@@ -1375,7 +1499,7 @@ const LIST = [
     run(notes, p, ctx) {
       if (!notes.length) return [];
       const bar = ctx.barSteps || 16;
-      if (p.scope === 'bar') {
+      if (strP(p, 'scope', 'phrase') === 'bar') {
         return sortNotes(notes.map(x => {
           const b0 = Math.floor(x.s / bar) * bar;
           const rel = startOf(x) - b0, l = x.l || 1;
@@ -1398,7 +1522,7 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length) return [];
-      const f = clamp(Number(p.factor ?? 2), 1, 8);
+      const f = clamp(numP(p, 'factor', 2), 1, 8);
       const { from } = spanOf(notes, ctx);
       return sortNotes(notes.map(x => makeNote(x, from + (startOf(x) - from) * f, x.n, (x.l || 1) * f, x.v ?? 96)));
     },
@@ -1411,10 +1535,10 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length) return [];
-      const f = clamp(Number(p.factor ?? 0.5), 0.125, 1);
+      const f = clamp(numP(p, 'factor', 0.5), 0.125, 1);
       const { from, span } = spanOf(notes, ctx);
       const shrunk = notes.map(x => makeNote(x, from + (startOf(x) - from) * f, x.n, (x.l || 1) * f, x.v ?? 96));
-      if (!p.tile) return sortNotes(shrunk);
+      if (!boolP(p, 'tile')) return sortNotes(shrunk);
       const subSpan = Math.max(1, span * f);
       /** @type {TNote[]} */
       const out = [];
@@ -1435,10 +1559,10 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length) return [];
-      const by = Number(p.steps || 0);
+      const by = numP(p, 'steps', 0);
       if (!by) return cloneNotes(notes);
       const bar = ctx.barSteps || 16;
-      if (p.scope === 'bar') {
+      if (strP(p, 'scope', 'phrase') === 'bar') {
         return sortNotes(notes.map(x => {
           const t = startOf(x), b0 = Math.floor(t / bar) * bar;
           const nt = (((t - b0 + by) % bar) + bar) % bar;
@@ -1465,8 +1589,8 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       const bar = ctx.barSteps || 16, beat = ctx.beatSteps || 4;
-      const delay = p.subject ? spanOf(ctx.subject || notes, ctx).span : Number(p.bars || 0) * bar;
-      const dt = delay + Number(p.beats || 0) * beat + Number(p.steps || 0);
+      const delay = boolP(p, 'subject') ? spanOf(ctx.subject || notes, ctx).span : numP(p, 'bars', 0) * bar;
+      const dt = delay + numP(p, 'beats', 0) * beat + numP(p, 'steps', 0);
       if (!dt) return cloneNotes(notes);
       return sortNotes(notes.map(x => makeNote(x, Math.max(0, startOf(x) + dt), x.n, x.l || 1, x.v ?? 96)));
     },
@@ -1481,11 +1605,12 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length) return [];
-      const times = clamp(Math.round(p.times ?? 2), 1, 8);
+      const times = clamp(Math.round(numP(p, 'times', 2)), 1, 8);
       const { span } = spanOf(notes, ctx);
-      const stride = p.gap > 0 ? p.gap : span;
-      const fade = clamp(Number(p.fade || 0), 0, 100) / 100;
-      const dStep = Math.round(p.step || 0);
+      const gap = numP(p, 'gap', 0);
+      const stride = gap > 0 ? gap : span;
+      const fade = clamp(numP(p, 'fade', 0), 0, 100) / 100;
+      const dStep = Math.round(numP(p, 'step', 0));
       /** @type {TNote[]} */
       const out = [];
       for (let k = 0; k < times; ++k) {
@@ -1505,8 +1630,8 @@ const LIST = [
       { key: 'amount', type: 'int', min: 0, max: 100, step: 5, def: 100, unit: '%' },
     ],
     run(notes, p) {
-      const g = Math.max(0.25, Number(p.grid || 1));
-      const amt = clamp(Number(p.amount ?? 100), 0, 100) / 100;
+      const g = Math.max(0.25, numP(p, 'grid', 1));
+      const amt = clamp(numP(p, 'amount', 100), 0, 100) / 100;
       return cleanVoiceNotes(notes.map(x => {
         const t = startOf(x);
         const q = Math.round(t / g) * g;
@@ -1521,8 +1646,8 @@ const LIST = [
       { key: 'grid', type: 'choice', choices: [2, 4], def: 2 },
     ],
     run(notes, p) {
-      const amt = clamp(Number(p.amount ?? 35), 0, 75) / 100;
-      const g = Number(p.grid || 2); // 2 = 16th swing (odd steps), 4 = 8th swing (odd 8ths)
+      const amt = clamp(numP(p, 'amount', 35), 0, 75) / 100;
+      const g = numP(p, 'grid', 2); // 2 = 16th swing (odd steps), 4 = 8th swing (odd 8ths)
       const shift = amt * 0.6 * (g / 2);
       return sortNotes(notes.map(x => {
         const t = startOf(x);
@@ -1540,15 +1665,19 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length) return [];
-      const dist = clamp(Math.round(p.distance ?? 8), 1, 64);
+      const dist = clamp(Math.round(numP(p, 'distance', 8)), 1, 64);
       const { from, to } = spanOf(notes, ctx);
-      const src = p.answer && !ctx.drums ? BY_ID.answer.run(notes, { mode: 'tonal', interval: 'fifth', octave: 0 }, ctx) : cloneNotes(notes);
-      return sortNotes(src.map(x => {
+      const src = boolP(p, 'answer') && !ctx.drums ? runTile('answer', notes, { mode: 'tonal', interval: 'fifth', octave: 0 }, ctx) : cloneNotes(notes);
+      const trunc = boolP(p, 'truncate');
+      /** @type {TNote[]} */
+      const out = [];
+      for (const x of src) {
         const nt = startOf(x) + dist;
-        if (p.truncate && nt >= to) return null;
-        const nl = p.truncate ? Math.min(x.l || 1, Math.max(0.25, to - nt)) : (x.l || 1);
-        return makeNote(x, Math.max(from, nt), x.n, nl, x.v ?? 96);
-      }).filter(Boolean));
+        if (trunc && nt >= to) continue;
+        const nl = trunc ? Math.min(x.l || 1, Math.max(0.25, to - nt)) : (x.l || 1);
+        out.push(makeNote(x, Math.max(from, nt), x.n, nl, x.v ?? 96));
+      }
+      return sortNotes(out);
     },
   },
   {
@@ -1559,8 +1688,8 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       const rand = rng((ctx.seed ?? 1) + 313);
-      const tm = clamp(Number(p.timing ?? 16), 0, 50) / 100;
-      const vl = clamp(Number(p.velocity ?? 14), 0, 40);
+      const tm = clamp(numP(p, 'timing', 16), 0, 50) / 100;
+      const vl = clamp(numP(p, 'velocity', 14), 0, 40);
       return sortNotes(notes.map(x => {
         const dt = (rand() * 2 - 1) * tm * 0.4;
         const dv = Math.round((rand() * 2 - 1) * vl);
@@ -1578,11 +1707,12 @@ const LIST = [
       if (!notes.length) return [];
       const sorted = sortNotes(notes);
       const { to } = spanOf(sorted, ctx);
-      const g = clamp(Number(p.gate ?? 100), 15, 120) / 100;
-      if (p.mode === 'staccato') {
+      const g = clamp(numP(p, 'gate', 100), 15, 120) / 100;
+      const mode = strP(p, 'mode', 'legato');
+      if (mode === 'staccato') {
         return sorted.map(x => ({ ...x, l: clamp(r2((x.l || 1) * Math.min(0.5, g)), 0.25, 256), j: 3 }));
       }
-      if (p.mode === 'gate') {
+      if (mode === 'gate') {
         return sorted.map(x => ({ ...x, l: clamp(r2((x.l || 1) * g), 0.125, 256) }));
       }
       return sorted.map((x, i) => {
@@ -1601,10 +1731,11 @@ const LIST = [
       { key: 'rotate', type: 'int', min: 0, max: 15, step: 1, def: 0 },
     ],
     run(notes, p, ctx) {
-      const steps = clamp(Math.round(p.steps ?? 16), 2, 32);
-      const hits = clamp(Math.round(p.hits ?? 5), 1, steps);
-      const rot = Math.round(p.rotate || 0);
+      const steps = clamp(Math.round(numP(p, 'steps', 16)), 2, 32);
+      const hits = clamp(Math.round(numP(p, 'hits', 5)), 1, steps);
+      const rot = Math.round(numP(p, 'rotate', 0));
       const mask = P && P.spread ? P.spread(hits, steps, rot) : Array.from({ length: steps }, (_, i) => ((i * hits) % steps) < hits);
+      /** @type {TNote[]} */
       const src = notes.length ? sortNotes(notes) : [{ s: 0, n: ctx.drums ? 0 : 60 + pc(ctx.key || 0), l: 1, v: 100 }];
       const { from } = notes.length ? spanOf(notes, ctx) : { from: 0 };
       /** @type {TNote[]} */
@@ -1614,6 +1745,7 @@ const LIST = [
         const hit = RH ? (mask[i] === true || mask[i] === 1) : !!mask[i];
         if (!hit) continue;
         const base = src[pi % src.length];
+        if (!base) continue;
         out.push(makeNote(base, from + i, base.n, 1, i % 4 === 0 ? Math.min(127, (base.v ?? 96) + 10) : (base.v ?? 96)));
         pi++;
       }
@@ -1634,8 +1766,9 @@ const LIST = [
       const sorted = sortNotes(notes);
       const { from, to, span } = spanOf(sorted, ctx);
       const bar = ctx.barSteps || 16;
-      if (p.part === 'subdivide') {
-        const cuts = clamp(Math.round(p.cuts ?? 2), 2, 8);
+      const part = strP(p, 'part', 'head');
+      if (part === 'subdivide') {
+        const cuts = clamp(Math.round(numP(p, 'cuts', 2)), 2, 8);
         /** @type {TNote[]} */
         const out = [];
         for (const x of sorted) {
@@ -1648,8 +1781,8 @@ const LIST = [
         }
         return out;
       }
-      const len = Math.min(span, Math.max(2, Number(p.bars ?? 1) * bar));
-      if (p.part === 'tail' || p.part === 'last') {
+      const len = Math.min(span, Math.max(2, numP(p, 'bars', 1) * bar));
+      if (part === 'tail' || part === 'last') {
         const cut = Math.max(from, to - len);
         return sorted.filter(x => startOf(x) >= cut - 0.05).map(x => makeNote(x, startOf(x) - cut + from, x.n, Math.min(x.l || 1, to - startOf(x)), x.v ?? 96));
       }
@@ -1667,31 +1800,35 @@ const LIST = [
       if (!notes.length) return [];
       const sorted = sortNotes(notes);
       const beat = ctx.beatSteps || 4;
-      if (p.mode === 'every2') return sorted.filter((_, i) => i % 2 === 0);
-      if (p.mode === 'dropWeak') return sorted.filter(x => Math.abs(startOf(x) % beat) < 0.25 || (x.v ?? 96) >= 100);
-      if (p.mode === 'density') {
+      const mode = strP(p, 'mode', 'skeleton');
+      if (mode === 'every2') return sorted.filter((_, i) => i % 2 === 0);
+      if (mode === 'dropWeak') return sorted.filter(x => Math.abs(startOf(x) % beat) < 0.25 || (x.v ?? 96) >= 100);
+      if (mode === 'density') {
         const rand = rng((ctx.seed ?? 1) + 701);
-        const keep = clamp(Number(p.keep ?? 50), 10, 100) / 100;
-        return sorted.filter((x, i) => i === 0 || rand() < keep);
+        const keep = clamp(numP(p, 'keep', 50), 10, 100) / 100;
+        return sorted.filter((_x, i) => i === 0 || rand() < keep);
       }
       // Skeleton: keep beat-anchored or longest note per beat bin and sustain to next
       /** @type {Map<string, TNote[]>} */
       const bins = new Map();
       for (const x of sorted) {
         const k = Math.floor((startOf(x) + 0.05) / beat) + ':' + (x.vc || 1);
-        if (!bins.has(k)) bins.set(k, []);
-        /** @type {TNote[]} */ (bins.get(k)).push(x);
+        let bucket = bins.get(k);
+        if (!bucket) { bucket = []; bins.set(k, bucket); }
+        bucket.push(x);
       }
       /** @type {TNote[]} */
       const kept = [];
       for (const grp of bins.values()) {
         const on = grp.filter(q => Math.abs(startOf(q) % beat) < 0.25);
-        const pick = on.length ? on[0] : grp.reduce((a, b) => ((b.l || 1) > (a.l || 1) ? b : a));
-        kept.push({ ...pick });
+        const pick = on[0] ?? grp.reduce((a, b) => ((b.l || 1) > (a.l || 1) ? b : a));
+        if (pick) kept.push({ ...pick });
       }
       const res = sortNotes(kept);
       for (let i = 0; i < res.length; ++i) {
-        const x = res[i], nxt = res.find((q, j) => j > i && (q.vc || 1) === (x.vc || 1) && startOf(q) > startOf(x) + 0.1);
+        const x = res[i];
+        if (!x) continue;
+        const nxt = res.find((q, j) => j > i && (q.vc || 1) === (x.vc || 1) && startOf(q) > startOf(x) + 0.1);
         if (nxt) x.l = clamp(r2(startOf(nxt) - startOf(x)), 0.25, 256);
       }
       return res;
@@ -1705,13 +1842,14 @@ const LIST = [
       { key: 'density', type: 'int', min: 2, max: 8, step: 1, def: 4 },
     ],
     run(notes, p, ctx) {
-      const bar = ctx.barSteps || 16, beat = ctx.beatSteps || 4;
+      const beat = ctx.beatSteps || 4;
       const { from, to } = spanOf(notes, ctx);
-      const fillLen = Math.min(to - from, Math.max(beat, Math.round(p.beats ?? 2) * beat));
+      const fillLen = Math.min(to - from, Math.max(beat, Math.round(numP(p, 'beats', 2)) * beat));
       const cut = to - fillLen;
-      const step = Math.max(0.5, beat / clamp(Math.round(p.density ?? 4), 1, 8));
-      if (p.mode === 'passing' && !ctx.drums) {
-        return BY_ID.ornament.run(notes, { style: 'passing', amount: 2 }, ctx);
+      const step = Math.max(0.5, beat / clamp(Math.round(numP(p, 'density', 4)), 1, 8));
+      const mode = strP(p, 'mode', 'roll');
+      if (mode === 'passing' && !ctx.drums) {
+        return runTile('ornament', notes, { style: 'passing', amount: 2 }, ctx);
       }
       const kept = notes.filter(x => startOf(x) < cut - 0.05);
       const count = Math.max(1, Math.round(fillLen / step));
@@ -1724,7 +1862,7 @@ const LIST = [
         const vel = clamp(Math.round(58 + frac * 62), 30, 127);
         // On drums: snare (1) -> tom (5) cascade; on pitched: ascending scale run
         const nn = ctx.drums
-          ? (p.mode === 'snare' ? 1 : (k >= count - 2 ? 5 : 1))
+          ? (mode === 'snare' ? 1 : (k >= count - 2 ? 5 : 1))
           : stepBy(baseNote.n, k - Math.floor(count / 2), ctx);
         hits.push(makeNote(baseNote, t, nn, Math.max(0.5, step * 0.9), vel));
       }
@@ -1740,24 +1878,28 @@ const LIST = [
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
       const sorted = sortNotes(notes);
+      const style = strP(p, 'style', 'passing');
+      const amount = numP(p, 'amount', 1);
       /** @type {TNote[]} */
       const out = [];
       for (let i = 0; i < sorted.length; ++i) {
-        const x = sorted[i], t0 = startOf(x), l0 = x.l || 1;
+        const x = sorted[i];
+        if (!x) continue;
+        const t0 = startOf(x), l0 = x.l || 1;
         if (l0 < 2) { out.push({ ...x }); continue; }
         const nxt = sorted.find((q, j) => j > i && (q.vc || 1) === (x.vc || 1) && startOf(q) > t0 + 0.1);
         const vel = Math.max(40, (x.v ?? 96) - 8);
-        if (p.style === 'trill') {
-          const sub = Math.max(0.5, l0 / (2 * clamp(p.amount || 1, 1, 3) + 2));
+        if (style === 'trill') {
+          const sub = Math.max(0.5, l0 / (2 * clamp(amount || 1, 1, 3) + 2));
           const steps = Math.max(2, Math.round(l0 / sub));
           const up = stepBy(x.n, 1, ctx);
           for (let k = 0; k < steps; ++k) {
             out.push(makeNote(x, t0 + k * sub, k % 2 ? up : x.n, Math.min(sub, l0 - k * sub), k === 0 ? (x.v ?? 96) : vel));
           }
-        } else if (p.style === 'turn' || (p.style === 'neighbor' && l0 >= 3)) {
+        } else if (style === 'turn' || (style === 'neighbor' && l0 >= 3)) {
           const sub = r2(Math.min(1, l0 / 4));
           const up = stepBy(x.n, 1, ctx), dn = stepBy(x.n, -1, ctx);
-          if (p.style === 'turn') {
+          if (style === 'turn') {
             out.push(makeNote(x, t0, x.n, sub, x.v ?? 96));
             out.push(makeNote(x, t0 + sub, up, sub, vel));
             out.push(makeNote(x, t0 + sub * 2, x.n, sub, vel));
@@ -1792,10 +1934,11 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length) return [];
-      const times = clamp(Math.round(p.times ?? 3), 1, 4);
-      const stepAmt = Math.round(p.steps ?? -1);
+      const times = clamp(Math.round(numP(p, 'times', 3)), 1, 4);
+      const stepAmt = Math.round(numP(p, 'steps', -1));
       const { span } = spanOf(notes, ctx);
-      const stride = p.gap > 0 ? p.gap : span;
+      const gap = numP(p, 'gap', 0);
+      const stride = gap > 0 ? gap : span;
       /** @type {TNote[]} */
       const out = [];
       for (let k = 0; k < times; ++k) {
@@ -1820,17 +1963,18 @@ const LIST = [
       if (!notes.length) return [];
       const sorted = sortNotes(notes);
       const pitches = sorted.map(x => x.n);
-      if (p.source === 'secondary' && Array.isArray(ctx.secondary) && ctx.secondary.length) {
+      const source = strP(p, 'source', 'secondary');
+      if (source === 'secondary' && Array.isArray(ctx.secondary) && ctx.secondary.length) {
         const rhythmSrc = sortNotes(ctx.secondary);
-        return rhythmSrc.map((r, i) => ({ ...r, n: pitches[i % pitches.length] }));
+        return rhythmSrc.map((r, i) => ({ ...r, n: pitches[i % pitches.length] ?? r.n }));
       }
-      if (p.source === 'secondary') return cloneNotes(sorted);
-      if (p.source === 'reverse') {
+      if (source === 'secondary') return cloneNotes(sorted);
+      if (source === 'reverse') {
         const revP = pitches.slice().reverse();
-        return sorted.map((x, i) => ({ ...x, n: revP[i] }));
+        return sorted.map((x, i) => ({ ...x, n: revP[i] ?? x.n }));
       }
-      const k = ((Math.round(p.rotate ?? 1) % pitches.length) + pitches.length) % pitches.length;
-      return sorted.map((x, i) => ({ ...x, n: pitches[(i + k) % pitches.length] }));
+      const k = ((Math.round(numP(p, 'rotate', 1)) % pitches.length) + pitches.length) % pitches.length;
+      return sorted.map((x, i) => ({ ...x, n: pitches[(i + k) % pitches.length] ?? x.n }));
     },
   },
   {
@@ -1843,7 +1987,8 @@ const LIST = [
       if (!notes.length || ctx.drums) return cloneNotes(notes);
       const sorted = sortNotes(notes);
       const { to } = spanOf(sorted, ctx);
-      const unit = Math.max(0.5, Number(p.rate || 2));
+      const unit = Math.max(0.5, numP(p, 'rate', 2));
+      const pattern = strP(p, 'pattern', 'up');
       /** @type {{ t: number, l: number, items: TNote[] }[]} */
       const slices = [];
       for (const x of sorted) {
@@ -1854,21 +1999,27 @@ const LIST = [
       /** @type {TNote[]} */
       const out = [];
       for (let i = 0; i < slices.length; ++i) {
-        const sl = slices[i], nextT = i + 1 < slices.length ? slices[i + 1].t : to;
+        const sl = slices[i];
+        if (!sl) continue;
+        const ref = sl.items[0];
+        if (!ref) continue;
+        const nextSl = slices[i + 1];
+        const nextT = nextSl ? nextSl.t : to;
         const dur = Math.min(nextT - sl.t, Math.max(...sl.items.map(q => q.l)));
         const ps = sl.items.length >= 2
           ? [...new Set(sl.items.map(q => q.n))].sort((a, b) => a - b)
-          : [sl.items[0].n, stepBy(sl.items[0].n, 2, ctx), stepBy(sl.items[0].n, 4, ctx)].sort((a, b) => a - b);
-        const low = ps[0], mid = ps[Math.floor(ps.length / 2)], high = ps[ps.length - 1];
-        const seq = p.pattern === 'alberti' ? [low, high, mid, high]
-          : p.pattern === 'down' ? ps.slice().reverse()
-          : p.pattern === 'updown' && ps.length > 2 ? [...ps, ...ps.slice(1, -1).reverse()]
+          : [ref.n, stepBy(ref.n, 2, ctx), stepBy(ref.n, 4, ctx)].sort((a, b) => a - b);
+        const low = ps[0] ?? ref.n;
+        const mid = ps[Math.floor(ps.length / 2)] ?? ref.n;
+        const high = ps[ps.length - 1] ?? ref.n;
+        const seq = pattern === 'alberti' ? [low, high, mid, high]
+          : pattern === 'down' ? ps.slice().reverse()
+          : pattern === 'updown' && ps.length > 2 ? [...ps, ...ps.slice(1, -1).reverse()]
           : ps;
         const cnt = Math.max(1, Math.round(dur / unit));
         const step = dur / cnt;
-        const ref = sl.items[0];
         for (let k = 0; k < cnt; ++k) {
-          out.push(makeNote(ref, sl.t + k * step, seq[k % seq.length], step, clamp((ref.v ?? 96) + (k % 4 === 0 ? 4 : -6), 24, 127)));
+          out.push(makeNote(ref, sl.t + k * step, seq[k % seq.length] ?? ref.n, step, clamp((ref.v ?? 96) + (k % 4 === 0 ? 4 : -6), 24, 127)));
         }
       }
       return cleanVoiceNotes(out);
@@ -1885,15 +2036,16 @@ const LIST = [
       if (!notes.length) return [];
       const sorted = sortNotes(notes);
       const { from, span } = spanOf(sorted, ctx);
-      const lo = clamp(Number(p.low ?? 52), 1, 127), hi = clamp(Number(p.high ?? 112), 1, 127);
+      const lo = clamp(numP(p, 'low', 52), 1, 127), hi = clamp(numP(p, 'high', 112), 1, 127);
       const beat = ctx.beatSteps || 4;
+      const shape = strP(p, 'shape', 'cresc');
       return sorted.map(x => {
         const f = clamp((startOf(x) - from) / Math.max(1, span - 1), 0, 1);
         let v = x.v ?? 96;
-        if (p.shape === 'cresc') v = Math.round(lo + (hi - lo) * f);
-        else if (p.shape === 'dim') v = Math.round(hi + (lo - hi) * f);
-        else if (p.shape === 'arch') v = Math.round(lo + (hi - lo) * (f < 0.5 ? f * 2 : (1 - f) * 2));
-        else if (p.shape === 'accent') v = Math.abs(startOf(x) % beat) < 0.1 ? hi : lo;
+        if (shape === 'cresc') v = Math.round(lo + (hi - lo) * f);
+        else if (shape === 'dim') v = Math.round(hi + (lo - hi) * f);
+        else if (shape === 'arch') v = Math.round(lo + (hi - lo) * (f < 0.5 ? f * 2 : (1 - f) * 2));
+        else if (shape === 'accent') v = Math.abs(startOf(x) % beat) < 0.1 ? hi : lo;
         else v = Math.round((lo + hi) / 2);
         return { ...x, v: clamp(v, 1, 127) };
       });
@@ -1907,30 +2059,33 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
-      if (p.target === 'cadence') {
+      const target = strP(p, 'target', 'auto');
+      if (target === 'cadence') {
         const against = Array.isArray(ctx.against) ? ctx.against : [];
         return solveCadenceNoteList(notes, against, ctx);
       }
-      const beats = clamp(Math.round(p.beats ?? 2), 0, 8);
+      const beats = clamp(Math.round(numP(p, 'beats', 2)), 0, 8);
       if (beats === 0) return cloneNotes(notes);
       const sorted = sortNotes(notes);
       const last = sorted[sorted.length - 1];
+      if (!last) return sorted;
       const pcs = scalePcs(ctx), N = pcs.length;
       const lastPos = toScalePos(last.n, ctx);
       const lastDeg = ((lastPos.deg % N) + N) % N;
       // In auto mode, only insert a codetta bridge when the subject ends off tonic/dominant
-      if (p.target === 'auto' && (lastDeg === 0 || lastDeg === 4)) {
+      if (target === 'auto' && (lastDeg === 0 || lastDeg === 4)) {
         return sorted;
       }
-      const wantDeg = p.target === 'tonic' ? 0 : 4;
-      const targetMidi = nearestIn(last.n, [pcs[wantDeg % N]]);
+      const wantDeg = target === 'tonic' ? 0 : 4;
+      const targetPc = pcs[wantDeg % N] ?? 0;
+      const targetMidi = nearestIn(last.n, [targetPc]);
       const beat = ctx.beatSteps || 4;
       const startAt = r2(startOf(last) + (last.l || 1));
       const steps = Math.max(2, beats * 2);
       const unit = r2((beats * beat) / steps);
       const startDeg = lastPos.deg, endDeg = toScalePos(targetMidi, ctx).deg;
       const ownVc = clamp(Math.round(last.vc || 1), 1, 4);
-      const [cLo, cHi] = VOICE_RANGES[VOICE_NAMES[ownVc]] || [40, 79];
+      const [cLo, cHi] = VOICE_RANGES[VOICE_NAMES[ownVc] || ''] || [40, 79];
       const againstList = Array.isArray(ctx.against) ? ctx.against : [];
       /** @type {TNote[]} */
       const bridge = [];
@@ -1955,7 +2110,7 @@ const LIST = [
           nn = best;
         }
         prevN = nn;
-        const sp = spellFor(nn, ctx, p.target === 'dominant');
+        const sp = spellFor(nn, ctx, target === 'dominant');
         const nt = makeNote(last, at, nn, unit, clamp((last.v ?? 96) - 6, 48, 120));
         if (sp) nt.sp = sp; else delete nt.sp;
         bridge.push(nt);
@@ -1974,8 +2129,9 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length) return [];
-      const vc = clamp(Math.round(p.voice ?? 1), 1, 4);
-      const rk = p.range === 'auto' ? VOICE_NAMES[vc] : String(p.range || 'free');
+      const vc = clamp(Math.round(numP(p, 'voice', 1)), 1, 4);
+      const rangeParam = strP(p, 'range', 'auto');
+      const rk = rangeParam === 'auto' ? (VOICE_NAMES[vc] || 'free') : rangeParam;
       const range = VOICE_RANGES[rk];
       // Voice 1 (Subject) stays EXACTLY as written (pitch & explicit spelling); lower voices stay below higher voices!
       let preferBelow = Infinity;
@@ -1989,10 +2145,11 @@ const LIST = [
       const fitted = (!ctx.drums && range)
         ? (vc === 1 ? cloneNotes(notes) : fitRange(notes, range[0], range[1], preferBelow))
         : cloneNotes(notes);
+      const doSpell = boolP(p, 'spell');
       return fitted.map((x, idx) => {
         const orig = notes[idx];
         const out = { ...x, vc, track: vc - 1 };
-        if (p.spell && !ctx.drums) {
+        if (doSpell && !ctx.drums) {
           // Preserve explicit spelling on input notes (e.g. subject); otherwise spell by (inferred) key
           if (orig && orig.sp != null && orig.sp !== 0) {
             out.sp = orig.sp;
@@ -2012,8 +2169,8 @@ const LIST = [
       { key: 'shift', type: 'int', min: -24, max: 24, step: 1, def: -12 },
     ],
     run(notes, p, ctx) {
-      const vc = clamp(Math.round(p.voice ?? 2), 1, 4);
-      const sh = Math.round(p.shift ?? -12);
+      const vc = clamp(Math.round(numP(p, 'voice', 2)), 1, 4);
+      const sh = Math.round(numP(p, 'shift', -12));
       const copy = notes.map(x => ({ ...x, n: ctx.drums ? x.n : clamp(x.n + sh, 0, 127), vc, track: vc - 1 }));
       return cleanVoiceNotes(cloneNotes(notes).concat(copy));
     },
@@ -2027,8 +2184,9 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
-      const ivs = p.mode === 'third' ? [2] : p.mode === 'sixth' ? [5] : p.mode === 'fifth' ? [4] : p.mode === 'triad' ? [2, 4] : [Math.round(p.interval ?? 2)];
-      const vs = clamp(Number(p.velScale ?? 85), 30, 100) / 100;
+      const mode = strP(p, 'mode', 'third');
+      const ivs = mode === 'third' ? [2] : mode === 'sixth' ? [5] : mode === 'fifth' ? [4] : mode === 'triad' ? [2, 4] : [Math.round(numP(p, 'interval', 2))];
+      const vs = clamp(numP(p, 'velScale', 85), 30, 100) / 100;
       /** @type {TNote[]} */
       const out = cloneNotes(notes);
       for (const x of notes) {
@@ -2049,30 +2207,35 @@ const LIST = [
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
       const sorted = sortNotes(notes);
-      const nV = clamp(Math.round(p.voices ?? 4), 3, 4);
+      const nV = clamp(Math.round(numP(p, 'voices', 4)), 3, 4);
+      const style = strP(p, 'style', 'smooth');
       /** @type {TNote[]} */
       const out = [];
-      let prevChord = /** @type {number[] | null} */ (null);
+      /** @type {number[] | null} */
+      let prevChord = null;
       for (const x of sorted) {
         const cPcs = chordPcsAt(startOf(x), ctx);
         let chord = [x.n];
         for (let k = 1; k < nV; ++k) {
-          const wantPc = cPcs[k % cPcs.length];
+          const wantPc = cPcs[k % cPcs.length] ?? 0;
           let cand = nearestIn(x.n - k * 4, [wantPc]);
-          while (cand >= chord[chord.length - 1]) cand -= 12;
+          const tail = chord[chord.length - 1] ?? x.n;
+          while (cand >= tail) cand -= 12;
           if (cand < 36) cand += 12;
           chord.push(cand);
         }
         chord.sort((a, b) => a - b);
-        if (p.style === 'drop2' && chord.length >= 3) {
-          chord[chord.length - 2] = clamp(chord[chord.length - 2] - 12, 36, 96);
+        if (style === 'drop2' && chord.length >= 3) {
+          const idx = chord.length - 2;
+          chord[idx] = clamp((chord[idx] ?? 60) - 12, 36, 96);
           chord.sort((a, b) => a - b);
-        } else if (p.style === 'open' && chord.length >= 3) {
-          chord[1] = clamp(chord[1] - 12, 36, 96);
+        } else if (style === 'open' && chord.length >= 3) {
+          chord[1] = clamp((chord[1] ?? 60) - 12, 36, 96);
           chord.sort((a, b) => a - b);
-        } else if (p.style === 'smooth' && prevChord) {
+        } else if (style === 'smooth' && prevChord) {
+          const prevRef = prevChord;
           chord = chord.map((n, i) => {
-            const ref = prevChord ? prevChord[Math.min(i, prevChord.length - 1)] : n;
+            const ref = prevRef[Math.min(i, prevRef.length - 1)] ?? n;
             let best = n;
             for (const o of [-12, 0, 12]) {
               const c = n + o;
@@ -2115,7 +2278,8 @@ const LIST = [
       if (ctx.drums) return cloneNotes(notes);
       const beat = ctx.beatSteps || 4, bar = ctx.barSteps || 16;
       const { from, to } = spanOf(notes, ctx);
-      const lo = p.low ?? 40, hi = Math.max(lo + 12, p.high ?? 58);
+      const lo = numP(p, 'low', 40), hi = Math.max(lo + 12, numP(p, 'high', 58));
+      const style = strP(p, 'style', 'walking');
       const fitBass = (/** @type {number} */ midi) => {
         let m = midi;
         while (m < lo) m += 12;
@@ -2128,29 +2292,30 @@ const LIST = [
       for (let t = from; t < to - 0.05; t += beat) {
         const cPcs = chordPcsAt(t, ctx);
         const nextPcs = chordPcsAt(t + beat, ctx);
-        const root = fitBass(48 + cPcs[0]);
+        const root = fitBass(48 + (cPcs[0] ?? 0));
         const pos = Math.round(((t - from) % bar) / beat);
         let n = root;
-        if (p.style === 'pedal') {
+        if (style === 'pedal') {
           n = fitBass(48 + pc(ctx.key || 0));
-        } else if (p.style === 'octaves') {
+        } else if (style === 'octaves') {
           n = pos % 2 === 1 ? fitBass(root + 12) : root;
-        } else if (p.style === 'roots') {
-          n = pos === 2 ? fitBass(48 + cPcs[2 % cPcs.length]) : root;
+        } else if (style === 'roots') {
+          n = pos === 2 ? fitBass(48 + (cPcs[2 % cPcs.length] ?? 0)) : root;
         } else {
           // Walking bass: beat 1 root, beat 2 third/step, beat 3 fifth, beat 4 chromatic/diatonic approach to next root
           if (pos === 0) n = root;
           else if (pos === 1) n = fitBass(nearestIn(prev + 2, cPcs));
-          else if (pos === 2) n = fitBass(48 + cPcs[2 % cPcs.length]);
+          else if (pos === 2) n = fitBass(48 + (cPcs[2 % cPcs.length] ?? 0));
           else {
-            const nxtRoot = fitBass(48 + nextPcs[0]);
+            const nxtRoot = fitBass(48 + (nextPcs[0] ?? 0));
             const approach = nxtRoot > prev ? nxtRoot - 1 : nxtRoot + 1;
             n = fitBass(approach);
           }
         }
         prev = n;
         const sp = spellFor(n, ctx, false);
-        const nt = /** @type {TNote} */ ({ s: Math.round(t), n, l: beat * 0.9, v: pos === 0 ? 104 : 90, vc: 4, track: 3 });
+        /** @type {TNote} */
+        const nt = { s: Math.round(t), n, l: beat * 0.9, v: pos === 0 ? 104 : 90, vc: 4, track: 3 };
         if (sp) nt.sp = sp;
         out.push(nt);
       }
@@ -2167,11 +2332,11 @@ const LIST = [
       { key: 'unit', type: 'choice', choices: ['note', 'bar'], def: 'note' },
     ],
     run(notes, p, ctx) {
-      const n = clamp(Math.round(p.n ?? 2), 1, 16);
-      const off = ((Math.round(p.offset || 0) % n) + n) % n;
+      const n = clamp(Math.round(numP(p, 'n', 2)), 1, 16);
+      const off = ((Math.round(numP(p, 'offset', 0)) % n) + n) % n;
       const bar = ctx.barSteps || 16;
       const sorted = sortNotes(notes);
-      if (p.unit === 'bar') {
+      if (strP(p, 'unit', 'note') === 'bar') {
         return sorted.filter(x => (Math.floor(startOf(x) / bar) % n) === off);
       }
       return sorted.filter((_, i) => (i % n) === off);
@@ -2186,12 +2351,15 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       const bar = ctx.barSteps || 16;
-      const a = Math.min(p.from ?? 1, p.to ?? 4) - 1;
-      const b = Math.max(p.from ?? 1, p.to ?? 4) - 1;
+      const fromP = numP(p, 'from', 1);
+      const toP = numP(p, 'to', 4);
+      const a = Math.min(fromP, toP) - 1;
+      const b = Math.max(fromP, toP) - 1;
+      const inv = boolP(p, 'invert');
       return sortNotes(notes).filter(x => {
         const bi = Math.floor(startOf(x) / bar);
         const inside = bi >= a && bi <= b;
-        return p.invert ? !inside : inside;
+        return inv ? !inside : inside;
       });
     },
   },
@@ -2201,7 +2369,7 @@ const LIST = [
       { key: 'prob', type: 'int', min: 0, max: 100, step: 5, def: 75, unit: '%' },
     ],
     run(notes, p, ctx) {
-      const prob = clamp(Number(p.prob ?? 75), 0, 100) / 100;
+      const prob = clamp(numP(p, 'prob', 75), 0, 100) / 100;
       if (prob >= 1) return cloneNotes(notes);
       if (prob <= 0) return [];
       const rand = rng((ctx.seed ?? 1) + 509);
@@ -2216,14 +2384,15 @@ const LIST = [
     ],
     run(notes, p, ctx) {
       const beat = ctx.beatSteps || 4;
-      const thr = Number(p.threshold ?? 60);
+      const thr = numP(p, 'threshold', 60);
+      const when = strP(p, 'when', 'onBeat');
       return sortNotes(notes).filter(x => {
-        if (p.when === 'high') return x.n >= thr;
-        if (p.when === 'low') return x.n <= thr;
-        if (p.when === 'long') return (x.l || 1) >= Math.max(1, thr / 16);
-        if (p.when === 'short') return (x.l || 1) < Math.max(1, thr / 16);
+        if (when === 'high') return x.n >= thr;
+        if (when === 'low') return x.n <= thr;
+        if (when === 'long') return (x.l || 1) >= Math.max(1, thr / 16);
+        if (when === 'short') return (x.l || 1) < Math.max(1, thr / 16);
         const on = Math.abs(startOf(x) % beat) < 0.15;
-        return p.when === 'onBeat' ? on : !on;
+        return when === 'onBeat' ? on : !on;
       });
     },
   },
@@ -2233,7 +2402,7 @@ const LIST = [
       { key: 'voice', type: 'int', min: 1, max: 4, step: 1, def: 1 },
     ],
     run(notes, p) {
-      const vc = clamp(Math.round(p.voice ?? 1), 1, 4);
+      const vc = clamp(Math.round(numP(p, 'voice', 1)), 1, 4);
       return sortNotes(notes).filter(x => (x.vc || 1) === vc);
     },
   },
@@ -2245,6 +2414,7 @@ const LIST = [
       { key: 'density', type: 'int', min: 20, max: 90, step: 5, def: 50, unit: '%' },
     ],
     run(notes, p, ctx) {
+      if (!AU) return cloneNotes(notes);
       const rows = 8, cols = Math.min(32, ctx.barSteps || 16);
       const low = notes.length ? Math.min(...notes.map(x => x.n)) : 60 + pc(ctx.key || 0);
       const base = toScalePos(low, ctx).deg;
@@ -2256,12 +2426,13 @@ const LIST = [
         cells.push(c + 256 * clamp(row, 0, rows - 1));
       }
       if (!notes.length) cells.push(768, 772, 1032);
-      const rule = p.rule === 'life' ? 'B3/S23' : String(p.rule).replace('rule', 'W');
+      const ruleName = strP(p, 'rule', 'life');
+      const rule = ruleName === 'life' ? 'B3/S23' : ruleName.replace('rule', 'W');
       const sim = AU.begin({ rule, rows, cols, wrap: 1, seed: ctx.seed ?? 1, cells });
-      const frame = sim.frame(clamp(Math.round(p.steps ?? 2), 1, 8)).cells;
+      const frame = sim.frame(clamp(Math.round(numP(p, 'steps', 2)), 1, 8)).cells;
       /** @type {TNote[]} */
       const out = [];
-      const maxNotes = Math.max(4, Math.round((rows * cols * clamp(Number(p.density ?? 50), 10, 90)) / 200));
+      const maxNotes = Math.max(4, Math.round((rows * cols * clamp(numP(p, 'density', 50), 10, 90)) / 200));
       for (let c = 0; c < cols; ++c) {
         for (let r = 0; r < rows; ++r) {
           if (!frame[r * cols + c]) continue;
@@ -2287,7 +2458,7 @@ const LIST = [
       { key: 'dedupe', type: 'bool', def: 1 },
     ],
     run(notes, p) {
-      return !p.dedupe ? sortNotes(cloneNotes(notes)) : cleanVoiceNotes(notes);
+      return !boolP(p, 'dedupe') ? sortNotes(cloneNotes(notes)) : cleanVoiceNotes(notes);
     },
   },
   {
@@ -2298,7 +2469,7 @@ const LIST = [
       { key: 'delay', type: 'int', min: 0, max: 32, step: 2, def: 0 },
     ],
     run(notes, p, ctx) {
-      return BY_ID.repeat.run(notes, { times: p.times ?? 2, gap: p.delay || 0, fade: 0, step: p.step || 0 }, ctx);
+      return runTile('repeat', notes, { times: numP(p, 'times', 2), gap: numP(p, 'delay', 0), fade: 0, step: numP(p, 'step', 0) }, ctx);
     },
   },
   {
@@ -2307,7 +2478,7 @@ const LIST = [
       { key: 'ref', type: 'str', def: '' },
     ],
     run(notes, p, ctx) {
-      const ref = String(p.ref || '').trim();
+      const ref = strP(p, 'ref', '').trim();
       if (!ref || !ctx.runProgram) return cloneNotes(notes);
       const target = ctx.library && ctx.library[ref];
       if (!target) throw new Error('Unknown program ' + ref);
@@ -2321,15 +2492,15 @@ const LIST = [
       { key: 'amount', type: 'int', min: 0, max: 100, step: 5, def: 50, unit: '%' },
     ],
     run(notes, p, ctx) {
-      const amt = clamp(Number(p.amount ?? 50), 0, 100);
+      const amt = clamp(numP(p, 'amount', 50), 0, 100);
       if (amt === 0 || !notes.length) return cloneNotes(notes);
-      const k = String(p.kind || 'echo');
+      const k = strP(p, 'kind', 'echo');
       // Musical note-level realization of Canvas sticky moods/effects
-      if (k === 'echo') return BY_ID.repeat.run(notes, { times: amt > 60 ? 3 : 2, gap: 4, fade: 45, step: 0 }, ctx);
-      if (k === 'bright' || k === 'happy') return BY_ID.harmonize.run(notes, { mode: 'third', velScale: Math.round(50 + amt * 0.4) }, ctx);
-      if (k === 'warm' || k === 'dark') return BY_ID.octave.run(notes, { shift: -1, double: amt > 40 ? 1 : 0 }, ctx);
-      if (k === 'space' || k === 'dreamy') return BY_ID.legato.run(notes, { mode: 'legato', gate: Math.round(90 + amt * 0.2) }, ctx);
-      if (k === 'sad') return BY_ID.dynamics.run(notes, { shape: 'dim', low: 45, high: Math.round(70 + amt * 0.3) }, ctx);
+      if (k === 'echo') return runTile('repeat', notes, { times: amt > 60 ? 3 : 2, gap: 4, fade: 45, step: 0 }, ctx);
+      if (k === 'bright' || k === 'happy') return runTile('harmonize', notes, { mode: 'third', velScale: Math.round(50 + amt * 0.4) }, ctx);
+      if (k === 'warm' || k === 'dark') return runTile('octave', notes, { shift: -1, double: amt > 40 ? 1 : 0 }, ctx);
+      if (k === 'space' || k === 'dreamy') return runTile('legato', notes, { mode: 'legato', gate: Math.round(90 + amt * 0.2) }, ctx);
+      if (k === 'sad') return runTile('dynamics', notes, { shape: 'dim', low: 45, high: Math.round(70 + amt * 0.3) }, ctx);
       return cloneNotes(notes);
     },
   },
@@ -2339,24 +2510,26 @@ const LIST = [
 const BY_ID = Object.fromEntries(LIST.map(t => [t.id, t]));
 
 /** Merge tile defaults with partial params. */
-function defaultsOf(/** @type {string} */ id, /** @type {Record<string, any>} */ given = {}) {
+function defaultsOf(/** @type {string} */ id, /** @type {TransformParams} */ given = {}) {
   const tile = BY_ID[id];
-  /** @type {Record<string, any>} */
+  /** @type {TransformParams} */
   const out = {};
   if (!tile) return { ...given };
   for (const pr of tile.params) {
-    out[pr.key] = given && given[pr.key] !== undefined ? given[pr.key] : pr.def;
+    const val = given ? given[pr.key] : undefined;
+    out[pr.key] = val !== undefined ? val : pr.def;
   }
   return out;
 }
 
+/** @type {S88TransformTilesApi} */
 const api = {
   FAMILIES,
   VOICE_RANGES,
   VOICE_NAMES,
   LIST,
   BY_ID,
-  get: (/** @type {string} */ id) => Object.hasOwn(BY_ID, id) ? BY_ID[id] : null,
+  get: (/** @type {string} */ id) => Object.hasOwn(BY_ID, id) ? (BY_ID[id] ?? null) : null,
   byFamily: (/** @type {string} */ fam) => LIST.filter(t => t.family === fam),
   defaultsOf,
   inferSubjectKey,

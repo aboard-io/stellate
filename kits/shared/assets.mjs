@@ -56,7 +56,9 @@ export async function readJson(url) {
   const target = requireUrl(url);
   const text = await readText(target);
   try {
-    return /** @type {unknown} */ (JSON.parse(text));
+    /** @type {unknown} */
+    const parsed = JSON.parse(text);
+    return parsed;
   } catch (cause) {
     const detail = cause instanceof Error ? cause.message : String(cause);
     throw new KitSyntaxError('SYNTAX_ERROR', target.pathname, `Invalid JSON in ${target.pathname}: ${detail}`, { cause });
@@ -64,29 +66,48 @@ export async function readJson(url) {
 }
 
 /**
+ * Supply null when an asset is missing. Malformed content, access
+ * failures and transport errors still reach the caller with their diagnostics.
+ * @template T
+ * @overload
+ * @param {URL} url
+ * @param {(url: URL) => Promise<T>} reader
+ * @returns {Promise<T | null>}
+ */
+/**
  * Supply a fallback only when an asset is missing. Malformed content, access
  * failures and transport errors still reach the caller with their diagnostics.
  * @template T
- * @template [F=null]
+ * @template F
+ * @overload
+ * @param {URL} url
+ * @param {(url: URL) => Promise<T>} reader
+ * @param {F} fallback
+ * @returns {Promise<T | F>}
+ */
+/**
+ * @template T
+ * @template F
  * @param {URL} url
  * @param {(url: URL) => Promise<T>} reader
  * @param {F} [fallback]
- * @returns {Promise<T | F>}
+ * @returns {Promise<T | F | null>}
  */
-export async function optionalAsset(url, reader, fallback = /** @type {F} */ (null)) {
+export async function optionalAsset(url, reader, fallback) {
   const target = requireUrl(url);
   if (typeof reader !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'reader', 'Asset reader must be a function.');
   }
+  const hasFallback = arguments.length >= 3;
   try {
     return await reader(target);
   } catch (error) {
     const cause = error instanceof KitError ? error.cause : error;
     if (cause && typeof cause === 'object' && 'code' in cause && cause.code === 'ENOENT') {
-      return fallback;
+      return hasFallback && fallback !== undefined ? fallback : null;
     }
     if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
-      return fallback;
+      return hasFallback && fallback !== undefined ? fallback : null;
     }
     throw error;
   }

@@ -19,7 +19,7 @@ const spec = await readInstrumentSpec(source, S88Spl);
 const piano = createInstrument(spec, { hardness: 32, lid: 75 });
 const saved = instrumentToSpl(piano);
 const restored = await readInstrumentState(saved, spec, S88Spl);
-console.log(restored.controls.lid); // 75
+console.log(restored.controls['lid']); // 75
 ```
 
 The [Concert grand source](../../ui/spl/instruments/concert-grand.spl) declares eight controls. The first three accept whole numbers from 0 to 127. The others run from 0 to 100. Passing an unknown key or a fraction throws a TypeError. A value outside the range throws a RangeError.

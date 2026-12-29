@@ -242,6 +242,9 @@ function checkSurfaceHygiene() {
     if (/:\s*object\b|<\s*object\s*>/.test(code)) {
       errors.push(`${rel}: contains loose \`object\` type in public declaration`);
     }
+    if (/\bRecord\s*<\s*(?:string|PropertyKey)\s*,\s*unknown\s*>|\[\s*\w+\s*:\s*string\s*\]\s*:\s*unknown\b/.test(code)) {
+      errors.push(`${rel}: contains open unknown record type in public declaration`);
+    }
 
     // Check cross-kit .d.ts imports against manifest.json `uses`
     if (rel.startsWith('kits/')) {
@@ -384,6 +387,9 @@ function checkHandbookExamples() {
         allowJs: true,
         checkJs: true,
         strict: true,
+        noUncheckedIndexedAccess: true,
+        exactOptionalPropertyTypes: true,
+        noPropertyAccessFromIndexSignature: true,
         noImplicitReturns: true,
         noFallthroughCasesInSwitch: true,
         useUnknownInCatchVariables: true,

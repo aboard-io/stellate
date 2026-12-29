@@ -1,7 +1,7 @@
 // Stellate 88 CommandKit — Adapter bridging an explicit S88C instance into command-graph HelpSource.
 // Never reads window.S88 or globalThis.S88C; callers pass the S88C instance explicitly.
 import { KitError, KitTypeError } from '../shared/errors.mjs';
-import { assertAcyclic, assertDenseArray, assertRecord, isRecord } from '../shared/validate.mjs';
+import { assertAcyclic, assertDenseArray, isRecord, ownProp, readFields, readOptionalFields } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('../../ui/lib/command-graph/index.js').Asked} Asked
@@ -39,8 +39,8 @@ function jsonValue(value, path) {
       return assertDenseArray(v, at, 'Arguments').map((item, i) => read(item, at + '[' + i + ']'));
     }
     if (isRecord(v) && [null, Object.prototype].includes(Object.getPrototypeOf(v))) {
-      const record = assertRecord(v, at, 'Arguments');
-      return Object.fromEntries(Object.entries(record).map(([k, item]) =>
+      const fields = readFields(v, at, 'Arguments');
+      return Object.fromEntries([...fields.entries()].map(([k, item]) =>
         [k, read(item, at + '.' + k)]));
     }
     throw new KitTypeError('INVALID_TYPE', at, 'Expected a JSON value.');
@@ -72,7 +72,9 @@ function describeArgument(arg) {
   if (arg.choices?.length) {
     const path = 'args.' + arg.name + '.choices';
     property.enum = assertDenseArray(arg.choices, path, 'Choices').map((choice, i) => {
-      const value = isRecord(choice) && 'value' in choice ? choice['value'] : choice;
+      const value = typeof choice === 'object' && choice !== null && !Array.isArray(choice) && Object.hasOwn(choice, 'value')
+        ? ownProp(choice, 'value')
+        : choice;
       return jsonValue(value, path + '[' + i + ']');
     });
   }
@@ -154,8 +156,8 @@ export function createS88CommandAdapter(S88C, opts = {}) {
   if (!S88C || typeof S88C !== 'object' || typeof S88C.all !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'S88C', 'createS88CommandAdapter requires an S88C instance with .all().');
   }
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Adapter options');
-  const onHeard = safeOpts['onHeard'];
+  const safeOpts = readOptionalFields(opts, 'opts', 'Adapter options');
+  const onHeard = safeOpts.get('onHeard');
   if (onHeard !== undefined && typeof onHeard !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'opts.onHeard', 'opts.onHeard must be a function.');
   }

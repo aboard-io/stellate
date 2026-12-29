@@ -53,12 +53,23 @@ export interface StudioTemplate {
   readonly effects?: readonly string[];
 }
 
+/** Hall acoustics attached to a historical mixing console preset. */
+export interface ConsoleHallPreset {
+  readonly space: string;
+  readonly seconds: number;
+  readonly volume: number;
+  readonly mic: readonly [number, number, number];
+  readonly near: number;
+  readonly heard: string;
+  readonly trim?: number;
+}
+
 /** One historical mixing console preset from ui/presets/consoles.json. */
 export interface ConsolePreset {
   readonly name: string;
   readonly about?: string;
   readonly era?: string;
-  readonly hall?: Readonly<Record<string, unknown>>;
+  readonly hall?: ConsoleHallPreset;
 }
 
 /** One microphone profile from ui/presets/mics.json. */

@@ -1221,11 +1221,15 @@ function create(host) {
       + (ED().subType(u) === 'LIFE' ? lifeText(u) : u.vars.map((v, k) => VAR_LETTER(k) + (v.rep > 1 ? '×' + v.rep : '') + (k === (u.sel || 0) ? '*' : '')).join(' ') + (ED().subType(u) === 'LINKS' ? ' · LINKS' : ''));
   }
   // a LIFE SUB: life conway glider every 2
-  const LF = () => root.S88SubLife, LIFE_NUM = { seed: 'seed', fill: 'fill', every: 'every', step: 'step', most: 'most', vel: 'v' }, LIFE_ON = ['wrap', 'join', 'flat', 'fresh'];
+  const LF = () => root.S88SubLife;
+  /** @type {Record<string, 'seed' | 'fill' | 'every' | 'step' | 'most' | 'v'>} */
+  const LIFE_NUM = { seed: 'seed', fill: 'fill', every: 'every', step: 'step', most: 'most', vel: 'v' };
+  /** @type {readonly ('wrap' | 'join' | 'flat' | 'fresh')[]} */
+  const LIFE_ON = ['wrap', 'join', 'flat', 'fresh'];
   function lifeText(u) {
     const l = LF().of(u), d = LF().DEFAULTS;
     return 'LIFE ' + root.S88Automata.nameOf(l.rule) + (root.S88Automata.nameOf(l.rule) === l.rule ? '' : ' (' + l.rule + ')') + ' · ' + (l.cells ? l.cells.length + ' cells drawn' : 'seed ' + l.seed + ', fill ' + l.fill)
-      + Object.keys(LIFE_NUM).filter(k => !/seed|fill/.test(k) && l[LIFE_NUM[k]] !== d[LIFE_NUM[k]]).map(k => ' · ' + k + ' ' + l[LIFE_NUM[k]]).join('') + LIFE_ON.filter(k => l[k] !== d[k]).map(k => ' · ' + k + (l[k] ? ' on' : ' off')).join('') + (l.keys === d.keys ? '' : ' · keys ' + l.keys.toLowerCase()) + (l.end === d.end ? '' : ' · end ' + l.end.toLowerCase());
+      + Object.entries(LIFE_NUM).filter(([k, prop]) => !/seed|fill/.test(k) && l[prop] !== d[prop]).map(([k, prop]) => ' · ' + k + ' ' + l[prop]).join('') + LIFE_ON.filter(k => l[k] !== d[k]).map(k => ' · ' + k + (l[k] ? ' on' : ' off')).join('') + (l.keys === d.keys ? '' : ' · keys ' + l.keys.toLowerCase()) + (l.end === d.end ? '' : ' · end ' + l.end.toLowerCase());
   }
   /** the words after life, as sub.life's arguments: a rule, a first picture, then settings */
   function readLife(words) {

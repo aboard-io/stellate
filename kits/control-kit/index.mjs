@@ -15,6 +15,19 @@ export {
 } from '../../ui/lib/audio-visuals/index.mjs';
 
 /**
+ * Runtime contract check for the lazy-loaded plain DOM module.
+ * @param {unknown} mod
+ * @returns {mod is typeof import('../../ui/lib/plain/index.js')}
+ */
+function isPlainModule(mod) {
+  if (typeof mod !== 'object' || mod === null) return false;
+  for (const name of ['Plain', 'Controls', 'Icons', 'knob', 'slider', 'choice']) {
+    if (Reflect.get(mod, name) === undefined) return false;
+  }
+  return true;
+}
+
+/**
  * Lazy-load browser DOM controls & 445 SVG icons (`ui/lib/plain/index.mjs`).
  * @returns {Promise<typeof import('../../ui/lib/plain/index.js')>}
  */
@@ -22,7 +35,12 @@ export async function loadPlain() {
   if (typeof window === 'undefined') {
     throw new KitError('UNSUPPORTED_ENV', '', 'ControlKit.loadPlain() requires a browser DOM environment.');
   }
-  return /** @type {Promise<typeof import('../../ui/lib/plain/index.js')>} */ (import('../../ui/lib/plain/index.mjs'));
+  /** @type {unknown} */
+  const mod = await import('../../ui/lib/plain/index.mjs');
+  if (!isPlainModule(mod)) {
+    throw new KitError('IO_ERROR', 'plain', 'Plain DOM widget module failed runtime contract check.');
+  }
+  return mod;
 }
 
 /**

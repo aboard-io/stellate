@@ -6,9 +6,14 @@ export declare function readBytes(url: URL): Promise<Uint8Array>;
 export declare function readText(url: URL): Promise<string>;
 /** Parse a JSON asset. Preserves the parser diagnostic and identifies the asset. */
 export declare function readJson(url: URL): Promise<unknown>;
+/** Supply null when an asset is missing (ENOENT or HTTP 404). */
+export declare function optionalAsset<T>(
+  url: URL,
+  reader: (url: URL) => Promise<T>
+): Promise<T | null>;
 /** Supply a fallback only when an asset is missing (ENOENT or HTTP 404). */
-export declare function optionalAsset<T, F = null>(
+export declare function optionalAsset<T, F>(
   url: URL,
   reader: (url: URL) => Promise<T>,
-  fallback?: F
+  fallback: F
 ): Promise<T | F>;

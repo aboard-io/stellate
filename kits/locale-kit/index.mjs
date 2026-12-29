@@ -6,7 +6,7 @@ import '../../ui/lib/l10n/catalog.js';
 import '../../ui/lib/l10n/catalog-en.js';
 import '../../ui/lib/l10n/index.js';
 import '../../ui/music-labels.js';
-import { KitTypeError } from '../shared/errors.mjs';
+import { KitError, KitTypeError } from '../shared/errors.mjs';
 import { assertFiniteNumber } from '../shared/validate.mjs';
 
 /**
@@ -16,11 +16,45 @@ import { assertFiniteNumber } from '../shared/validate.mjs';
  * @typedef {import('./index.d.ts').LtrMusicalRules} LtrMusicalRules
  */
 
-const globals = /** @type {{ S88L10n: L10nRuntime, S88MusicLabels: MusicLabelsRuntime }} */ (
-  /** @type {unknown} */ (globalThis)
-);
-const l10n = globals.S88L10n;
-const musicLabels = globals.S88MusicLabels;
+/**
+ * Runtime contract check for the loaded Fluent L10n runtime.
+ * @param {unknown} value
+ * @returns {value is L10nRuntime}
+ */
+function isL10nRuntime(value) {
+  if (typeof value !== 'object' || value === null) return false;
+  for (const name of ['t', 'el', 'table', 'onChange', 'ready', 'setLang', 'choose', 'lang', 'dir', 'has', 'number', 'date', 'list', 'unit', 'percent', 'fromSource', 'refresh', 'stretch']) {
+    if (typeof Reflect.get(value, name) !== 'function') return false;
+  }
+  const langs = Reflect.get(value, 'languages');
+  return Reflect.get(value, 'missing') instanceof Map && typeof langs === 'object' && langs !== null;
+}
+
+/**
+ * Runtime contract check for the loaded MusicLabels runtime.
+ * @param {unknown} value
+ * @returns {value is MusicLabelsRuntime}
+ */
+function isMusicLabelsRuntime(value) {
+  if (typeof value !== 'object' || value === null) return false;
+  const units = Reflect.get(value, 'units');
+  if (typeof units !== 'object' || units === null) return false;
+  for (const name of ['noteName', 'noteSystem', 'setNoteSystem', 'meterInfo', 'microtonalLabel', 'sentence', 'hasCJK', 'segmentWords', 'segmentGraphemes', 'wrapLines', 'nameIn', 'wholeIn']) {
+    if (typeof Reflect.get(value, name) !== 'function') return false;
+  }
+  return Array.isArray(Reflect.get(value, 'NOTE_SYSTEMS')) && Array.isArray(Reflect.get(value, 'METER_PRESETS'));
+}
+
+const rawL10n = Reflect.get(globalThis, 'S88L10n');
+const rawMusicLabels = Reflect.get(globalThis, 'S88MusicLabels');
+if (!isL10nRuntime(rawL10n)) {
+  throw new KitError('IO_ERROR', 'locale.l10n', 'Fluent L10n runtime failed contract check.');
+}
+if (!isMusicLabelsRuntime(rawMusicLabels)) {
+  throw new KitError('IO_ERROR', 'locale.musicLabels', 'MusicLabels runtime failed contract check.');
+}
+const l10n = rawL10n;
+const musicLabels = rawMusicLabels;
 
 export const {
   t,

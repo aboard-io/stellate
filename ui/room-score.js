@@ -81,6 +81,7 @@ window.S88Rooms.made.score = async (el, g) => {
   const writes = t => S().tracks[t] && S().tracks[t].mode !== 4;
 
   const st = {
+    all: false,
     on: new Set([U.t]),
     tool: 'select', // 'select' | 'note' | 'rest' | 'erase'
     dur: 'quarter',
@@ -379,9 +380,12 @@ window.S88Rooms.made.score = async (el, g) => {
       const l = [head, ...window.S88Edits.handsOf(s, head)].filter(x => writes(x) && s.tracks[x].patterns.some(p => p.notes.length));
       return l.length ? l : [t];
     };
-    const isVocalPart = t => /^(soprano|alto|tenor|bass)$/i.test(String(s.tracks[t]?.name || '').trim()) ||
+    const isVocalPart = (/** @type {number} */ t) => /^(soprano|alto|tenor|bass)$/i.test(String(s.tracks[t]?.name || '').trim()) ||
       (s.transformLinks || []).some(lk => lk && (lk.sourceTrack === t || (lk.targetTracks || []).includes(t)));
-    const keyed = p => !isVocalPart(p.t) && KEYS.test(s.tracks[p.t].name + ' ' + (s.tracks[p.t].patch?.name || ''));
+    const keyed = (/** @type {{ t: number }} */ p) => {
+      const tr = s.tracks[p.t];
+      return !!tr && !isVocalPart(p.t) && KEYS.test(tr.name + ' ' + (tr.patch?.name || ''));
+    };
 
     const each = activeParts.flatMap(p => {
       const split = !p.isDrums && keyed(p) && together(p.t).length === 1 && Win.halves(p.notes);
@@ -1113,16 +1117,20 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // ---- Transformation Toolkit Drawer (replaces legacy score-vary-* list; live engraved preview before accept)
+  /** @type {{ tracks: number[]; fromBar?: number; toBar?: number } | null} */
   let txCtx = null;
   let txOpen = false;
   const txHost = h('div', { class: 'rcard sc-tx', 'data-k': 'score-tx-panel', hidden: true });
 
+  /** @returns {{ tracks: number[]; fromBar?: number; toBar?: number }} */
   function resolveTransformCtx() {
-    if (st.phrase && st.phrase.fromBar <= st.phrase.toBar) {
+    /** @type {{ tracks: number[]; fromBar: number; toBar: number; notes?: { t: number; p: number; i: number }[] } | null} */
+    const phrase = st.phrase;
+    if (phrase && phrase.fromBar <= phrase.toBar) {
       return {
-        tracks: st.phrase.tracks.length ? st.phrase.tracks : [activeTrackIndex()],
-        fromBar: st.phrase.fromBar,
-        toBar: st.phrase.toBar,
+        tracks: phrase.tracks.length ? phrase.tracks : [activeTrackIndex()],
+        fromBar: phrase.fromBar,
+        toBar: phrase.toBar,
       };
     }
     return { tracks: [activeTrackIndex()] };
@@ -1143,16 +1151,19 @@ window.S88Rooms.made.score = async (el, g) => {
     if (restoreTrial && window.S88Doc?.tried) {
       window.S88Doc.tried();
       engrave();
-      g.paint();
+      if (typeof g.paint === 'function') g.paint();
     }
     draw();
   }
 
+  /** @param {{ tracks: number[]; fromBar?: number; toBar?: number }} [ctx] */
   function openTransform(ctx) {
     txCtx = ctx || resolveTransformCtx();
     const t = txCtx.tracks[0] ?? activeTrackIndex();
+    /** @type {{ notes?: { t: number; p: number; i: number }[] } | null} */
+    const phrase = st.phrase;
     const address = A.transforms.scoreSelection(S(), t, {
-      ...txCtx, notes: st.phrase?.notes,
+      ...txCtx, ...(phrase?.notes ? { notes: phrase.notes } : {}),
     });
     if (!address) return;
     const { p, ...range } = address;
@@ -1163,7 +1174,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const Doc = window.S88Doc;
     if (!Grid) return;
     const link = A.transforms.activeLinkFor(S(), t, p);
-    const attached = link || S().tracks[t].patterns[p]?.transform;
+    const attached = link || S().tracks[t]?.patterns[p]?.transform;
     const input = A.transforms.previewInput(S(), t, p, range);
     const baseSnapshot = input.notes;
     Grid.mount(txHost, {
@@ -1174,9 +1185,10 @@ window.S88Rooms.made.score = async (el, g) => {
       context: input.context,
       previewOnMount: baseSnapshot.length > 0,
       onPlay() {
-        if (C?.exec) C.exec(g.playing() ? 'transport.stop' : 'transport.play');
+        const isPlaying = typeof g.playing === 'function' ? g.playing() : false;
+        if (C?.exec) C.exec(isPlaying ? 'transport.stop' : 'transport.play');
       },
-      onPreview(result, prog, o) {
+      onPreview(_result, prog, o) {
         if (!baseSnapshot.length) return;
         const built = A.transforms.preview({
           program: prog,
@@ -1202,14 +1214,14 @@ window.S88Rooms.made.score = async (el, g) => {
           const voices = res?.check?.stats?.voices || 1;
           if (voices > 1) keepAllStaves();
           closeTransform(false);
-          g.paint();
+          if (typeof g.paint === 'function') g.paint();
         }
       },
       onWriteOut() {
         if (Doc?.tried) Doc.tried();
         run('transform.writeOut', { t, p, id: link?.id });
         closeTransform(false);
-        g.paint();
+        if (typeof g.paint === 'function') g.paint();
       },
       onClose() { closeTransform(true); },
     });
@@ -1217,13 +1229,14 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // the one change made without opening the toolkit
+  /** @param {{ tracks: number[]; fromBar?: number; toBar?: number }} ctx */
   function repeatPhrase(ctx) {
     const { tracks, fromBar, toBar } = ctx;
     const res = run('notation.vary', { heard: true, kind: 'repeat', mode: 'after', tracks, fromBar, toBar });
     if (res === false) return;
     const sel = Not?.getSelection?.();
-    if (sel) Not.restore(sel);
-    g.paint();
+    if (sel) Not.restore?.(sel);
+    if (typeof g.paint === 'function') g.paint();
   }
 
   paper.addEventListener('contextmenu', ev => {

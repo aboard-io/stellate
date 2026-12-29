@@ -116,7 +116,9 @@ function plan(s) {
     if (!tr.stickies?.length) return tr;
     const { stickies, ...played } = tr;
     if (tr.freeze || (tr.host && tr.host.id !== 'stand') || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return played;
-    const inserts = A.inserts(tr).slice(), groups = new Map(), txStickies = [];
+    const inserts = A.inserts(tr).slice(), groups = new Map();
+    /** @type {NonNullable<Track['stickies']>} */
+    const txStickies = [];
     for (const n of [...tr.stickies].sort((a, b) => a.bar - b.bar)) {
       if (isTxId(n.id) && n.program && n.amount) { txStickies.push(n); continue; }
       const r = recipes.get(n.id);
@@ -128,8 +130,9 @@ function plan(s) {
     if (txStickies.length && Array.isArray(patterns)) {
       const tx = A.transforms;
       const { barSteps, beatSteps } = tx.ctxOf(s, t);
-      patterns = patterns.map((pat, p) => {
+      patterns = patterns.map((/** @type {Pattern} */ pat, /** @type {number} */ p) => {
         for (const st of txStickies) {
+          if (!st.program) continue;
           const fromStep = Math.round(st.bar * barSteps);
           const toStep = fromStep + st.beats * beatSteps;
           pat = tx.project(s, t, p, pat, st.program, { fromStep, toStep });

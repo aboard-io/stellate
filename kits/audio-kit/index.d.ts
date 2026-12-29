@@ -1,4 +1,5 @@
 import type { Input, MidiNoteNumber, TrackIndex, SampleFrame } from '../shared/units.js';
+import type { JsonObject } from '../shared/validate.js';
 
 export * from './hosts.js';
 import type { AudioHost, AudioHostKind, RenderedAudio } from './hosts.js';
@@ -10,7 +11,7 @@ export interface CppTargetDescriptor {
 }
 
 /** Serialized or structured song payload sent to the engine. */
-export type SongDocumentInput = string | Readonly<Record<string, unknown>>;
+export type SongDocumentInput = string | JsonObject;
 
 /** Transport, notes and offline rendering for one audio host. Call dispose when finished. */
 export interface AudioEngine {

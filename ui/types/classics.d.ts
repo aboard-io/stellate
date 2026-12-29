@@ -623,9 +623,9 @@ interface S88ClassicDrumsApi {
   [key: string]: unknown;
 }
 
-interface RackLabHoldHandle {
-  st(): Record<string, unknown>;
-  now(): Record<string, unknown> | null;
+interface RackLabHoldHandle<S = Record<string, unknown>, N = Record<string, unknown>> {
+  st(): S;
+  now(): N | null;
   push(s?: unknown, on?: boolean): void;
   done(): void;
   run(name: string, args?: Record<string, unknown>, label?: string): boolean;
@@ -638,27 +638,80 @@ interface RackLabListKit {
   h: S88PlainApi['h'];
   btn(k: string, label: string, go: () => void, o?: { on?: boolean; say?: string; icon?: string }): HTMLElement;
   pick(k: string, label: string, value: string, options: Array<[string, string] | { name: string; list: Array<[string, string]> }>, go: (v: string) => void): HTMLElement;
-  one(s: Record<string, unknown>, k: string, label?: string): HTMLElement | null;
+  one(s: object, k: string, label?: string): HTMLElement | null;
   nice(t: string): string;
   rack: RackLabHoldHandle;
 }
 
-interface RackLabListGroup {
+interface RackLabListGroup<S = Record<string, unknown>> {
   id: string;
   title: string;
   keys?: string[];
   open?: boolean;
   is?: unknown;
-  body?(s: Record<string, unknown>, kit: RackLabListKit): HTMLElement;
+  body?(s: S, kit: RackLabListKit): HTMLElement;
 }
 
 interface S88RackLabFaceApi {
+  hold(track: number, face: ClassicFace, hand: ClassicHand, opts: { id: 'drone'; busy?: () => boolean; tell?: (t: string) => void }): RackLabHoldHandle<DroneLabState, DroneLiveSnapshot>;
   hold(track: number, face: ClassicFace, hand: ClassicHand, opts: Record<string, unknown>): RackLabHoldHandle;
+  list(el: Element, track: number, face: ClassicFace, hand: ClassicHand, opts: { id: 'drone'; groups: (s: DroneLabState) => RackLabListGroup<DroneLabState>[] }): {
+    see(t?: number): void;
+    stop(): void;
+  };
   list(el: Element, track: number, face: ClassicFace, hand: ClassicHand, opts: { id: string; groups: (s: Record<string, unknown>) => RackLabListGroup[] }): {
     see(t?: number): void;
     stop(): void;
   };
   [key: string]: unknown;
+}
+
+interface RackStudioInternalState {
+  data: { racks: Array<{ id: string; title: string; cabinet?: string; about?: string; tags?: string[]; path?: string; notes?: string }> } | null;
+  tab: string;
+  rack: string;
+  track: number;
+  scale: number;
+  fit: string;
+  cables: boolean;
+  side: string;
+  more: boolean;
+  mode: 'phone' | 'mid' | 'desk';
+  sel: string;
+  pick: { jack: { dir: string; node: string; port: number; name?: string }; module: string; lifted?: boolean } | null;
+  key: number;
+  oct: number;
+  notes: unknown;
+  status: string;
+  bad: boolean;
+  busy: boolean;
+  el: HTMLElement | null;
+  host: { scheduleRender?(): void; fits?(box: { w: number; h: number }): void } | null;
+  room: boolean;
+  only: boolean;
+  card: boolean;
+  seen: unknown;
+  turn: { at: number; graph: unknown; was: unknown; timer: ReturnType<typeof setTimeout> | number } | null;
+  narrow?: boolean;
+  wholes?: Array<{ name: string; module: ClassicFace['module']; node: { program?: string } }>;
+  rack3?: { modules: Array<{ name: string; face?: string; fx?: { unit: string }; jacks: Array<{ dir: string; node: string; port: number; name: string; kind?: string; wired?: boolean }> }>; cables: Array<{ a: string; b: string; kind?: string; from: { node: string; port: number; name: string }; to: { node: string; port: number; name: string } }> } | null;
+  lamps?: unknown;
+  types?: Map<string, string>;
+  corded?: Set<string>;
+  mixer?: string;
+  classic?: string | null;
+  asked?: number;
+  byHand?: boolean;
+  corner?: string;
+  ear?: unknown;
+  graph?: unknown;
+  held?: unknown;
+  hold?: boolean;
+  mend?: unknown;
+  near?: unknown;
+  stage?: HTMLElement | null;
+  swap?: unknown;
+  watch?: unknown;
 }
 
 interface S88RackStudioApi {
@@ -704,34 +757,6 @@ interface S88CubeShape {
 
 interface S88CubeApi {
   shape(w: number, h: number, opts?: Record<string, unknown>): S88CubeShape;
-}
-
-interface S88DroneMachineState {
-  said?: HTMLElement | null;
-  drag?: unknown;
-  adds?: Array<[number, number] | null>;
-  L?: { W: number; H: number };
-}
-
-interface S88DroneMachineInstance {
-  state: S88DroneMachineState;
-  picture(s: Record<string, unknown>, w: number): string;
-  mount(box: Element, opts: Record<string, unknown>): (t: number) => void;
-}
-
-interface S88DroneMachineApi {
-  make(): S88DroneMachineInstance;
-}
-
-interface S88DroneVoicesApi {
-  NODES: string[];
-  TRAY: number;
-  spec(s: Record<string, unknown>): string;
-  here(s: Record<string, unknown>, x: number): Record<string, unknown>;
-  EFFECTS(): string[];
-  sounds(e: string): Array<{ name: string; label: string }>;
-  tray(id: number): number;
-  control(s: Record<string, unknown>, k: string): { name: string } | null;
 }
 
 interface S88SextantApi {
@@ -782,7 +807,7 @@ interface S88MusicLabelsApi {
 
 interface S88LabStoreApi {
   get(name: string): {
-    keys(s: Record<string, unknown>): string[];
+    keys(s: object): string[];
     [key: string]: unknown;
   };
 }
@@ -800,6 +825,7 @@ interface S88ControlsApi {
 interface S88IconsApi {
   FAMILIES: Record<string, { word: string }>;
   effect(e: string): { family?: string } | undefined;
+  set?(): Promise<{ icons?: Record<string, S88IconSvgDef> } | null>;
 }
 
 interface S88Model {
@@ -824,8 +850,6 @@ declare var S88RackLabFace: S88RackLabFaceApi;
 declare var S88RackStudio: S88RackStudioApi | undefined;
 declare var S88HwControls: S88HwControlsApi;
 declare var S88Cube: S88CubeApi | undefined;
-declare var S88DroneMachine: S88DroneMachineApi | undefined;
-declare var S88DroneVoices: S88DroneVoicesApi;
 declare var S88Sextant: S88SextantApi;
 declare var S88SextantFace: S88SextantFaceApi | undefined;
 declare var S88Stellate85: { make(): { mount(el: Element | null, opts: Record<string, unknown>): void; see(): void; stop(): void } } | undefined;

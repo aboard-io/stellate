@@ -25,7 +25,7 @@ export interface RoomPartState {
 export interface RoomPart {
   name: string;
   state: RoomPartState;
-  commands: Record<string, Command>;
+  commands: Record<string, Command<RoomPartState>>;
 }
 
 /** Create undoable room settings. Dimensions are in metres. The mix runs from 0 (dry) to 4 (room). */

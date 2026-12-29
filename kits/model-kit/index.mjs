@@ -4,7 +4,17 @@
 // Zero static node:* imports; works natively in both browsers and Node.
 import { isNode, readJson, optionalAsset } from '../shared/assets.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertFiniteNumber, assertNonEmptyString, assertRecord } from '../shared/validate.mjs';
+import {
+  assertDenseArray,
+  assertFiniteNumber,
+  assertNonEmptyString,
+  assertObject,
+  errorCode,
+  isRecord,
+  ownProp,
+  readFields,
+  readOptionalFields,
+} from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./index.d.ts').ModelParamValue} ModelParamValue
@@ -15,11 +25,12 @@ import { assertDenseArray, assertFiniteNumber, assertNonEmptyString, assertRecor
  * @typedef {import('./index.d.ts').ModelControlSpec} ModelControlSpec
  * @typedef {import('./index.d.ts').ModelSpec} ModelSpec
  * @typedef {import('./index.d.ts').ModelValidationResult} ModelValidationResult
+ * @typedef {import('./index.d.ts').FittedModel} FittedModel
+ * @typedef {import('./index.d.ts').ModelFitRun} ModelFitRun
  * @typedef {import('./index.d.ts').ModelRegistryData} ModelRegistryData
  * @typedef {import('./index.d.ts').LoadedModelRegistry} LoadedModelRegistry
  */
 
-const NODE_FS = 'node:fs/promises';
 const MODEL_REGISTRY_URL = new URL('./registry.json', import.meta.url);
 const INSTRUMENTS_URL = new URL('../../instruments/', import.meta.url);
 const PARTS_URL = new URL('../../parts/', import.meta.url);
@@ -76,6 +87,20 @@ export function createModelSpec(name = 'Untitled Model') {
 }
 
 /**
+ * Validate a part parameter value at runtime.
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {ModelParamValue}
+ */
+function checkModelParamValue(value, path) {
+  if (typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (Array.isArray(value)) {
+    return assertDenseArray(value, path, 'Parameter vector').map((v, i) => assertFiniteNumber(v, `${path}[${i}]`, 'Vector element'));
+  }
+  throw new KitTypeError('INVALID_TYPE', path, 'Model parameter must be a number, string, boolean, or numeric array.');
+}
+
+/**
  * Add a part (exciter, resonator, or radiator) to a model spec. Mutates and returns spec.
  * @param {ModelSpec} spec
  * @param {string} id
@@ -85,16 +110,21 @@ export function createModelSpec(name = 'Untitled Model') {
  * @returns {ModelSpec}
  */
 export function addPart(spec, id, kind, set = {}, fit = []) {
-  assertRecord(spec, 'spec', 'Model spec');
+  assertObject(spec, 'spec', 'Model spec');
   if (!Array.isArray(spec.parts)) throw new KitTypeError('INVALID_TYPE', 'spec.parts', 'spec.parts must be an array.');
   const cleanId = assertNonEmptyString(id, 'id', 'Part id');
   const cleanKind = assertNonEmptyString(kind, 'kind', 'Part kind');
-  const safeSet = set === undefined ? {} : assertRecord(set, 'set', 'Part parameters');
+  const safeSet = readOptionalFields(set, 'set', 'Part parameters');
   const safeFit = fit === undefined ? [] : assertDenseArray(fit, 'fit', 'Fit parameters');
+  /** @type {Record<string, ModelParamValue>} */
+  const copiedSet = {};
+  for (const [k, v] of safeSet.entries()) {
+    copiedSet[k] = checkModelParamValue(v, `set.${k}`);
+  }
   spec.parts.push({
     id: cleanId,
     kind: cleanKind,
-    set: /** @type {Record<string, ModelParamValue>} */ ({ ...safeSet }),
+    set: copiedSet,
     fit: safeFit.map(String),
   });
   return spec;
@@ -107,9 +137,9 @@ export function addPart(spec, id, kind, set = {}, fit = []) {
  * @returns {ModelSpec}
  */
 export function addJoin(spec, join) {
-  assertRecord(spec, 'spec', 'Model spec');
+  assertObject(spec, 'spec', 'Model spec');
   if (!Array.isArray(spec.joins)) throw new KitTypeError('INVALID_TYPE', 'spec.joins', 'spec.joins must be an array.');
-  assertRecord(join, 'join', 'Model join');
+  assertObject(join, 'join', 'Model join');
   spec.joins.push({ ...join });
   return spec;
 }
@@ -124,7 +154,7 @@ export function addJoin(spec, join) {
  * @returns {ModelSpec}
  */
 export function addControl(spec, name, tip, value = 0.5, moves = []) {
-  assertRecord(spec, 'spec', 'Model spec');
+  assertObject(spec, 'spec', 'Model spec');
   if (!Array.isArray(spec.controls)) throw new KitTypeError('INVALID_TYPE', 'spec.controls', 'spec.controls must be an array.');
   const cleanName = assertNonEmptyString(name, 'name', 'Control name');
   if (typeof tip !== 'string') throw new KitTypeError('INVALID_TYPE', 'tip', 'Control tip must be a string.');
@@ -132,12 +162,12 @@ export function addControl(spec, name, tip, value = 0.5, moves = []) {
   const safeMoves = assertDenseArray(moves, 'moves', 'Control moves');
   /** @type {ModelMoveSpec[]} */
   const copiedMoves = safeMoves.map((raw, i) => {
-    const m = assertRecord(raw, `moves[${i}]`, `Move ${i}`);
-    const part = assertNonEmptyString(m['part'], `moves[${i}].part`, 'Move part');
-    const param = assertNonEmptyString(m['param'], `moves[${i}].param`, 'Move param');
-    const lo = assertFiniteNumber(m['lo'], `moves[${i}].lo`, 'Move lo');
-    const hi = assertFiniteNumber(m['hi'], `moves[${i}].hi`, 'Move hi');
-    const curve = m['curve'] === undefined ? 'linear' : m['curve'];
+    const m = readFields(raw, `moves[${i}]`, `Move ${i}`);
+    const part = assertNonEmptyString(m.get('part'), `moves[${i}].part`, 'Move part');
+    const param = assertNonEmptyString(m.get('param'), `moves[${i}].param`, 'Move param');
+    const lo = assertFiniteNumber(m.get('lo'), `moves[${i}].lo`, 'Move lo');
+    const hi = assertFiniteNumber(m.get('hi'), `moves[${i}].hi`, 'Move hi');
+    const curve = m.get('curve') === undefined ? 'linear' : m.get('curve');
     if (curve !== 'linear' && curve !== 'exp') {
       throw new KitTypeError('UNKNOWN_VALUE', `moves[${i}].curve`, `Unknown curve "${String(curve)}".`);
     }
@@ -154,14 +184,23 @@ export function addControl(spec, name, tip, value = 0.5, moves = []) {
  * @returns {ModelSpec}
  */
 export function setPlay(spec, opts = {}) {
-  assertRecord(spec, 'spec', 'Model spec');
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Play options');
-  for (const field of ['soft', 'loud', 'release']) {
-    if (safeOpts[field] !== undefined) {
-      assertFiniteNumber(safeOpts[field], `opts.${field}`, `play.${field}`);
-    }
-  }
-  spec.play = { ...spec.play, .../** @type {Partial<ModelSpec['play']>} */ (safeOpts) };
+  assertObject(spec, 'spec', 'Model spec');
+  const safeOpts = readOptionalFields(opts, 'opts', 'Play options');
+  const soft = safeOpts.has('soft') ? assertFiniteNumber(safeOpts.get('soft'), 'opts.soft', 'play.soft') : undefined;
+  const loud = safeOpts.has('loud') ? assertFiniteNumber(safeOpts.get('loud'), 'opts.loud', 'play.loud') : undefined;
+  const release = safeOpts.has('release') ? assertFiniteNumber(safeOpts.get('release'), 'opts.release', 'play.release') : undefined;
+  const rawExciters = safeOpts.get('exciters');
+  const exciters = rawExciters !== undefined ? assertDenseArray(rawExciters, 'opts.exciters', 'Play exciters').map(String) : undefined;
+  const rawDampers = safeOpts.get('dampers');
+  const dampers = rawDampers !== undefined ? assertDenseArray(rawDampers, 'opts.dampers', 'Play dampers').map(String) : undefined;
+  spec.play = {
+    ...spec.play,
+    ...(exciters !== undefined ? { exciters } : {}),
+    ...(dampers !== undefined ? { dampers } : {}),
+    ...(soft !== undefined ? { soft } : {}),
+    ...(loud !== undefined ? { loud } : {}),
+    ...(release !== undefined ? { release } : {}),
+  };
   return spec;
 }
 
@@ -171,9 +210,16 @@ export function setPlay(spec, opts = {}) {
  * @returns {{ name: string; refs: string[]; args: unknown[] } | null}
  */
 function joinCall(join) {
-  if (!join || typeof join !== 'object' || Array.isArray(join)) return null;
-  const j = /** @type {Record<string, unknown>} */ (join);
-  const { excite, on, bridge, strings, tie, between, junction, common, areas } = j;
+  if (!isRecord(join)) return null;
+  const excite = ownProp(join, 'excite');
+  const on = ownProp(join, 'on');
+  const bridge = ownProp(join, 'bridge');
+  const strings = ownProp(join, 'strings');
+  const tie = ownProp(join, 'tie');
+  const between = ownProp(join, 'between');
+  const junction = ownProp(join, 'junction');
+  const common = ownProp(join, 'common');
+  const areas = ownProp(join, 'areas');
   if (typeof excite === 'string' && excite && typeof on === 'string' && on) {
     return { name: 'excite', refs: [excite, on], args: [excite, on] };
   }
@@ -181,7 +227,7 @@ function joinCall(join) {
     return { name: 'bridge', refs: [bridge, ...strings.map(String)], args: [bridge, strings] };
   }
   if (Array.isArray(tie) && tie.length === 2) {
-    return { name: 'tie', refs: tie.map(String), args: [...tie, j['area'] ?? 0.001] };
+    return { name: 'tie', refs: tie.map(String), args: [...tie, ownProp(join, 'area') ?? 0.001] };
   }
   if (typeof excite === 'string' && excite && Array.isArray(between) && between.length === 2) {
     return { name: 'between', refs: [excite, ...between.map(String)], args: [excite, ...between] };
@@ -205,37 +251,43 @@ function joinCall(join) {
 export function validateModelSpec(spec) {
   /** @type {string[]} */
   const errors = [];
-  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) {
+  if (!isRecord(spec)) {
     return { ok: false, errors: ['Model spec must be an object'] };
   }
-  const s = /** @type {Record<string, unknown>} */ (spec);
-  if (typeof s['instrument'] !== 'string' || !s['instrument'].trim()) {
+  const instrument = ownProp(spec, 'instrument');
+  if (typeof instrument !== 'string' || !instrument.trim()) {
     errors.push('Model spec requires a non-empty instrument name');
   }
   for (const field of ['joins', 'radiate', 'controls']) {
-    if (s[field] != null && !Array.isArray(s[field])) errors.push(`Model ${field} must be an array`);
+    const val = ownProp(spec, field);
+    if (val != null && !Array.isArray(val)) errors.push(`Model ${field} must be an array`);
   }
-  const play = s['play'] && typeof s['play'] === 'object' && !Array.isArray(s['play'])
-    ? /** @type {Record<string, unknown>} */ (s['play'])
-    : null;
+  const playRaw = ownProp(spec, 'play');
+  const play = isRecord(playRaw) ? playRaw : null;
   for (const field of ['soft', 'loud', 'release']) {
-    if (play?.[field] != null && (typeof play[field] !== 'number' || !Number.isFinite(play[field]))) {
+    const fv = play ? ownProp(play, field) : undefined;
+    if (fv != null && (typeof fv !== 'number' || !Number.isFinite(fv))) {
       errors.push(`play.${field} must be a finite number`);
     }
   }
-  if (s['gain'] != null && (typeof s['gain'] !== 'number' || !Number.isFinite(s['gain']))) {
+  const gain = ownProp(spec, 'gain');
+  if (gain != null && (typeof gain !== 'number' || !Number.isFinite(gain))) {
     errors.push('Model gain must be finite');
   }
-  const range = s['range'];
-  if (range != null && (
-    !Array.isArray(range)
-    || range.length !== 2
-    || !range.every(n => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 127)
-    || /** @type {number} */ (range[0]) > /** @type {number} */ (range[1])
-  )) {
-    errors.push('Model range must be an ordered pair of MIDI keys in 0..127');
+  const range = ownProp(spec, 'range');
+  if (range != null) {
+    const lo = Array.isArray(range) ? range[0] : undefined;
+    const hi = Array.isArray(range) ? range[1] : undefined;
+    if (!Array.isArray(range)
+      || range.length !== 2
+      || typeof lo !== 'number' || !Number.isInteger(lo) || lo < 0 || lo > 127
+      || typeof hi !== 'number' || !Number.isInteger(hi) || hi < 0 || hi > 127
+      || lo > hi) {
+      errors.push('Model range must be an ordered pair of MIDI keys in 0..127');
+    }
   }
-  const parts = Array.isArray(s['parts']) ? s['parts'] : [];
+  const rawParts = ownProp(spec, 'parts');
+  const parts = Array.isArray(rawParts) ? rawParts : [];
   if (!parts.length) errors.push('Model spec requires at least one part');
   if (parts.length > BUILT_LIMITS.maxParts) {
     errors.push(`Too many parts (${parts.length} > max ${BUILT_LIMITS.maxParts})`);
@@ -243,23 +295,22 @@ export function validateModelSpec(spec) {
   /** @type {Map<string, { id: string; kind: string }>} */
   const ids = new Map();
   for (const rawP of parts) {
-    const p = rawP && typeof rawP === 'object' ? /** @type {Record<string, unknown>} */ (rawP) : null;
-    const pid = p?.['id'];
-    const pkind = p?.['kind'];
+    const pid = ownProp(rawP, 'id');
+    const pkind = ownProp(rawP, 'kind');
     if (typeof pid !== 'string' || !pid.trim()) errors.push('Part is missing id');
     else if (ids.has(pid)) errors.push(`Duplicate part id: ${pid}`);
     else ids.set(pid, { id: pid, kind: typeof pkind === 'string' ? pkind : '' });
     if (typeof pkind !== 'string' || !ALL_KINDS.has(pkind)) errors.push(`Unknown part kind: ${String(pkind)}`);
   }
-  const controls = Array.isArray(s['controls']) ? s['controls'] : [];
+  const rawControls = ownProp(spec, 'controls');
+  const controls = Array.isArray(rawControls) ? rawControls : [];
   if (controls.length > BUILT_LIMITS.maxControls) {
     errors.push(`Too many controls (${controls.length} > max ${BUILT_LIMITS.maxControls})`);
   }
   for (const rawC of controls) {
-    const c = rawC && typeof rawC === 'object' ? /** @type {Record<string, unknown>} */ (rawC) : null;
-    const cname = c?.['name'];
-    const ctip = c?.['tip'];
-    const cval = c?.['value'];
+    const cname = ownProp(rawC, 'name');
+    const ctip = ownProp(rawC, 'tip');
+    const cval = ownProp(rawC, 'value');
     if (typeof cname !== 'string' || !cname.trim() || cname.length > BUILT_LIMITS.maxControlName) {
       errors.push(`Control name "${String(cname)}" must be 1..${BUILT_LIMITS.maxControlName} chars`);
     }
@@ -269,19 +320,18 @@ export function validateModelSpec(spec) {
     if (cval != null && (typeof cval !== 'number' || !Number.isFinite(cval) || cval < 0 || cval > 1)) {
       errors.push(`Control "${String(cname)}" needs a value in 0..1`);
     }
-    const moves = c?.['moves'];
+    const moves = ownProp(rawC, 'moves');
     if (!Array.isArray(moves)) {
       errors.push(`Control "${String(cname)}" needs an array of moves`);
       continue;
     }
     for (const rawM of moves) {
-      const m = rawM && typeof rawM === 'object' ? /** @type {Record<string, unknown>} */ (rawM) : null;
-      const mparam = m?.['param'];
-      const mlo = m?.['lo'];
-      const mhi = m?.['hi'];
-      const mcurve = m?.['curve'];
-      const mpart = m?.['part'];
-      if (!m || typeof mparam !== 'string' || !mparam.trim()
+      const mparam = ownProp(rawM, 'param');
+      const mlo = ownProp(rawM, 'lo');
+      const mhi = ownProp(rawM, 'hi');
+      const mcurve = ownProp(rawM, 'curve');
+      const mpart = ownProp(rawM, 'part');
+      if (!isRecord(rawM) || typeof mparam !== 'string' || !mparam.trim()
         || typeof mlo !== 'number' || !Number.isFinite(mlo)
         || typeof mhi !== 'number' || !Number.isFinite(mhi)) {
         errors.push(`Control "${String(cname)}" needs a parameter and finite lo and hi values`);
@@ -298,7 +348,8 @@ export function validateModelSpec(spec) {
       }
     }
   }
-  const playExciters = Array.isArray(play?.['exciters']) ? play['exciters'] : [];
+  const rawExciters = play ? ownProp(play, 'exciters') : undefined;
+  const playExciters = Array.isArray(rawExciters) ? rawExciters : [];
   if (!playExciters.length) {
     errors.push('play.exciters must name at least one exciter part');
   }
@@ -308,12 +359,14 @@ export function validateModelSpec(spec) {
     if (!p) errors.push(`play.exciters references missing part: ${ex}`);
     else if (!EXCITER_SET.has(p.kind)) errors.push(`play.exciters part "${ex}" has non-exciter kind: ${p.kind}`);
   }
-  const playDampers = Array.isArray(play?.['dampers']) ? play['dampers'] : [];
+  const rawDampers = play ? ownProp(play, 'dampers') : undefined;
+  const playDampers = Array.isArray(rawDampers) ? rawDampers : [];
   for (const rawD of playDampers) {
     const damper = String(rawD);
     if (!ids.has(damper)) errors.push(`play.dampers references missing part: ${damper}`);
   }
-  const joins = Array.isArray(s['joins']) ? s['joins'] : [];
+  const rawJoins = ownProp(spec, 'joins');
+  const joins = Array.isArray(rawJoins) ? rawJoins : [];
   for (const join of joins) {
     const coupling = joinCall(join);
     if (!coupling) {
@@ -335,7 +388,7 @@ export function validateModelSpec(spec) {
  * @returns {string}
  */
 export function modelSpecToSpl(spec) {
-  assertRecord(spec, 'spec', 'Model spec');
+  assertObject(spec, 'spec', 'Model spec');
   const title = assertNonEmptyString(spec.instrument, 'spec.instrument', 'Instrument name');
   /** @param {unknown} v */
   const fmt = v => JSON.stringify(v);
@@ -382,37 +435,111 @@ export function modelSpecToSpl(spec) {
 }
 
 /**
+ * Parse a ModelFitRun entry from registry.json.
+ * @param {unknown} raw
+ * @param {string} path
+ * @returns {ModelFitRun}
+ */
+function parseFitRun(raw, path) {
+  const f = readFields(raw, path, 'Model fit run');
+  const scopeRaw = f.get('scope');
+  const backendRaw = f.get('backend');
+  const refitRaw = f.get('refitCount');
+  /** @type {Record<string, number>} */
+  const byFamily = {};
+  const bf = readOptionalFields(f.get('byFamily'), `${path}.byFamily`, 'Scores by family');
+  for (const [k, v] of bf.entries()) {
+    if (typeof v === 'number' && Number.isFinite(v)) byFamily[k] = v;
+  }
+  return {
+    timestamp: typeof f.get('timestamp') === 'string' ? String(f.get('timestamp')) : '',
+    modelCount: typeof f.get('modelCount') === 'number' ? Number(f.get('modelCount')) : 0,
+    ...(typeof refitRaw === 'number' ? { refitCount: refitRaw } : {}),
+    ...(scopeRaw === 'percussion' || scopeRaw === 'all' ? { scope: scopeRaw } : {}),
+    ...(typeof backendRaw === 'string' ? { backend: backendRaw } : {}),
+    avgScore: typeof f.get('avgScore') === 'number' ? Number(f.get('avgScore')) : 0,
+    totalNans: typeof f.get('totalNans') === 'number' ? Number(f.get('totalNans')) : 0,
+    byFamily,
+  };
+}
+
+/**
+ * Parse a FittedModel entry from registry.json.
+ * @param {unknown} raw
+ * @param {string} path
+ * @returns {FittedModel}
+ */
+function parseFittedModel(raw, path) {
+  const f = readFields(raw, path, 'Fitted model');
+  const paramsRaw = f.get('params');
+  const baseVecRaw = f.get('baseVec');
+  const bestVecRaw = f.get('bestVec');
+  return {
+    id: typeof f.get('id') === 'number' ? Number(f.get('id')) : 0,
+    prog: typeof f.get('prog') === 'number' ? Number(f.get('prog')) : 0,
+    name: typeof f.get('name') === 'string' ? String(f.get('name')) : '',
+    family: typeof f.get('family') === 'string' ? String(f.get('family')) : '',
+    sample: typeof f.get('sample') === 'string' ? String(f.get('sample')) : '',
+    params: Array.isArray(paramsRaw) ? paramsRaw.map(String) : [],
+    baseVec: Array.isArray(baseVecRaw) ? baseVecRaw.map(v => (typeof v === 'number' ? v : 0)) : [],
+    bestVec: Array.isArray(bestVecRaw) ? bestVecRaw.map(v => (typeof v === 'number' ? v : 0)) : [],
+    baseScore: typeof f.get('baseScore') === 'number' ? Number(f.get('baseScore')) : 0,
+    bestScore: typeof f.get('bestScore') === 'number' ? Number(f.get('bestScore')) : 0,
+    delta: typeof f.get('delta') === 'number' ? Number(f.get('delta')) : 0,
+    rmsDb: typeof f.get('rmsDb') === 'number' ? Number(f.get('rmsDb')) : 0,
+    nans: typeof f.get('nans') === 'number' ? Number(f.get('nans')) : 0,
+  };
+}
+
+/**
+ * Parse ModelRegistryData at runtime.
+ * @param {unknown} raw
+ * @returns {ModelRegistryData}
+ */
+function parseModelRegistry(raw) {
+  const f = readFields(raw, 'registry', 'Model registry');
+  const rawModels = f.get('models');
+  const rawRuns = f.get('runs');
+  const rawLatest = f.get('latest');
+  const models = Array.isArray(rawModels)
+    ? rawModels.map((m, i) => parseFittedModel(m, `registry.models[${i}]`))
+    : [];
+  const runs = Array.isArray(rawRuns)
+    ? rawRuns.map((r, i) => parseFitRun(r, `registry.runs[${i}]`))
+    : [];
+  const latest = isRecord(rawLatest) ? parseFitRun(rawLatest, 'registry.latest') : null;
+  return { models, runs, latest };
+}
+
+/**
  * Read the fitted model catalogue and calibration history bundled with ModelKit.
  * Node lists instrument and part directories. Browsers return model IDs as
  * strings and an empty parts list. A missing registry yields an empty catalogue.
  * @returns {Promise<LoadedModelRegistry>}
  */
 export async function loadModelRegistry() {
-  const raw = await optionalAsset(MODEL_REGISTRY_URL, readJson, { models: [], runs: [], latest: null });
-  const registry = /** @type {ModelRegistryData} */ (raw);
+  const raw = await optionalAsset(MODEL_REGISTRY_URL, readJson, null);
+  const registry = raw === null ? { models: [], runs: [], latest: null } : parseModelRegistry(raw);
   /** @type {string[]} */
   let instruments = [];
   /** @type {string[]} */
   let parts = [];
   if (isNode) {
-    const fsMod = /** @type {{ readdir(u: URL, o: { withFileTypes: true }): Promise<Array<{ name: string; isDirectory(): boolean }>> }} */ (
-      await import(NODE_FS)
-    );
+    const fsMod = await import('node:fs/promises');
     /** @param {URL} url */
     async function listDirs(url) {
       try {
         const entries = await fsMod.readdir(url, { withFileTypes: true });
         return entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
       } catch (error) {
-        const code = typeof error === 'object' && error !== null ? /** @type {{ code?: unknown }} */ (error).code : undefined;
-        if (code === 'ENOENT') return [];
+        if (errorCode(error) === 'ENOENT') return [];
         throw error;
       }
     }
     [instruments, parts] = await Promise.all([listDirs(INSTRUMENTS_URL), listDirs(PARTS_URL)]);
-  } else if (Array.isArray(registry?.models)) {
+  } else {
     instruments = registry.models
-      .map(m => m?.id ?? m?.name)
+      .map(m => m.id ?? m.name)
       .filter(id => id != null)
       .map(String)
       .sort();

@@ -39,58 +39,79 @@ const controlFields = ['key', 'min', 'max', 'def', 'icon', 'hue', 'label', 'low'
 
 /**
  * @param {unknown} value
+ * @returns {value is InstrumentFamily}
+ */
+function isInstrumentFamily(value) {
+  return value === 'model' || value === 'rack' || value === 'analog' || value === 'cubic'
+    || value === 'fm' || value === 'sampler' || value === 'voice' || value === 'drums';
+}
+
+/**
+ * @param {unknown} value
  * @param {string} name
  * @param {string} path
  * @param {readonly string[]} [allowed]
- * @returns {Record<string, unknown>}
+ * @returns {ReadonlyMap<string, unknown>}
  */
-function record(value, name, path, allowed) {
+function readMap(value, name, path, allowed) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw badType('INVALID_TYPE', path, name + ' must be a map.');
   }
   if (Object.hasOwn(value, '__proto__')) {
     throw badType('UNKNOWN_FIELD', path ? path + '.__proto__' : '__proto__', name + ' must not define __proto__.');
   }
-  const rec = /** @type {Record<string, unknown>} */ (value);
+  const fields = new Map(Object.entries(value));
   if (allowed) {
-    for (const key of Object.keys(rec)) {
+    for (const key of fields.keys()) {
       if (!allowed.includes(key)) {
         throw badType('UNKNOWN_FIELD', path ? `${path}.${key}` : key, name + ' has an unknown field: ' + key + '.');
       }
     }
   }
-  return rec;
+  return fields;
 }
 
 /**
  * @param {unknown} value
  * @param {string} field
  * @param {string} path
+ * @returns {string}
  */
 function messageId(value, field, path) {
   if (typeof value !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(value)) {
     throw badType('INVALID_FORMAT', path, field + ' must be a message ID.');
   }
+  return value;
 }
 
 /**
- * @param {Record<string, unknown>} spec
+ * @param {ReadonlyMap<string, unknown>} spec
  * @param {readonly unknown[]} controls
+ * @returns {{ title?: string; preview?: number; groups?: { label: string; about: string }[] }}
  */
 function checkPresentation(spec, controls) {
-  if (spec['title'] !== undefined) messageId(spec['title'], 'title', 'spec.title');
-  if (spec['preview'] !== undefined) checkValue({ key: 'preview', min: 0, max: 127 }, spec['preview'], 'spec.preview');
-  const groups = spec['groups'];
-  if (groups === undefined) return;
+  /** @type {{ title?: string; preview?: number; groups?: { label: string; about: string }[] }} */
+  const out = {};
+  const rawTitle = spec.get('title');
+  if (rawTitle !== undefined) out.title = messageId(rawTitle, 'title', 'spec.title');
+  const rawPreview = spec.get('preview');
+  if (rawPreview !== undefined) out.preview = checkValue({ key: 'preview', min: 0, max: 127 }, rawPreview, 'spec.preview');
+  const groups = spec.get('groups');
+  if (groups === undefined) return out;
   if (!Array.isArray(groups) || groups.length !== 4 || controls.length !== 8) {
     throw badRange('OUT_OF_RANGE', 'spec.groups', 'Use four groups with two controls each.');
   }
+  /** @type {{ label: string; about: string }[]} */
+  const parsedGroups = [];
   for (let i = 0; i < groups.length; i++) {
     if (!Object.hasOwn(groups, i)) throw badType('INVALID_TYPE', `spec.groups[${i}]`, 'Group list must not be sparse.');
-    const group = record(groups[i], 'Group', `spec.groups[${i}]`, ['label', 'about']);
-    messageId(group['label'], 'group label', `spec.groups[${i}].label`);
-    messageId(group['about'], 'group description', `spec.groups[${i}].about`);
+    const group = readMap(groups[i], 'Group', `spec.groups[${i}]`, ['label', 'about']);
+    const label = messageId(group.get('label'), 'group label', `spec.groups[${i}].label`);
+    const about = messageId(group.get('about'), 'group description', `spec.groups[${i}].about`);
+    parsedGroups.push({ label, about });
   }
+  out.groups = parsedGroups;
+  return out;
 }
 
 /**
@@ -99,16 +120,16 @@ function checkPresentation(spec, controls) {
  * @returns {{ family: InstrumentFamily; id: string }}
  */
 function identity(value, path) {
-  const rec = record(value, 'Instrument', path);
-  const family = rec['family'];
-  const id = rec['id'];
-  if (typeof family !== 'string' || !/** @type {readonly string[]} */ (INSTRUMENT_FAMILIES).includes(family)) {
+  const rec = readMap(value, 'Instrument', path);
+  const family = rec.get('family');
+  const id = rec.get('id');
+  if (!isInstrumentFamily(family)) {
     throw badType('UNKNOWN_VALUE', `${path}.family`, 'Expected a known instrument family.');
   }
   if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) {
     throw badType('INVALID_FORMAT', `${path}.id`, 'Use a lowercase instrument ID such as concert-grand.');
   }
-  return { family: /** @type {InstrumentFamily} */ (family), id };
+  return { family, id };
 }
 
 /**
@@ -140,6 +161,97 @@ function checkValue({ key, min, max }, value, path) {
 }
 
 /**
+ * Validate and materialize a parsed InstrumentSpec plus its built default control values.
+ * @param {unknown} spec
+ * @param {unknown} overrides
+ * @returns {{ spec: InstrumentSpec; state: { family: InstrumentFamily; id: string; controls: Record<string, number> }; hasSource: boolean }}
+ */
+function validateSpecAndBuild(spec, overrides) {
+  const specRec = readMap(spec, 'Specification', 'spec', specFields);
+  const ident = identity(spec, 'spec');
+  const hasSource = specRec.has('source');
+  const rawSource = specRec.get('source');
+  if (rawSource !== undefined && typeof rawSource !== 'string') {
+    throw badType('INVALID_TYPE', 'spec.source', 'Expected SPL source text.');
+  }
+  /** @type {Record<string, number>} */
+  const builtControls = {};
+  /** @type {InstrumentControl[]} */
+  const parsedControls = [];
+  const rawControls = specRec.get('controls');
+  if (!Array.isArray(rawControls)) throw badType('INVALID_TYPE', 'spec.controls', 'Declare controls as an ordered list.');
+  for (let i = 0; i < rawControls.length; i++) {
+    if (!Object.hasOwn(rawControls, i)) throw badType('INVALID_TYPE', `spec.controls[${i}]`, 'Controls list must not be sparse.');
+  }
+  const pres = checkPresentation(specRec, rawControls);
+  const ovRec = overrides === undefined ? new Map() : readMap(overrides, 'Overrides', 'overrides');
+  for (let i = 0; i < rawControls.length; i++) {
+    const cPath = `spec.controls[${i}]`;
+    const control = readMap(rawControls[i], 'Control', cPath, controlFields);
+    const key = checkKey(control.get('key'), `${cPath}.key`);
+    const icon = control.get('icon') !== undefined ? messageId(control.get('icon'), key + '.icon', `${cPath}.icon`) : undefined;
+    const hue = control.get('hue') !== undefined ? messageId(control.get('hue'), key + '.hue', `${cPath}.hue`) : undefined;
+    const label = control.get('label') !== undefined ? messageId(control.get('label'), key + '.label', `${cPath}.label`) : undefined;
+    const low = control.get('low') !== undefined ? messageId(control.get('low'), key + '.low', `${cPath}.low`) : undefined;
+    const high = control.get('high') !== undefined ? messageId(control.get('high'), key + '.high', `${cPath}.high`) : undefined;
+    if (Object.hasOwn(builtControls, key)) throw badType('DUPLICATE_VALUE', `${cPath}.key`, 'Duplicate control: ' + key + '.');
+    const min = control.get('min');
+    const max = control.get('max');
+    const def = control.get('def');
+    if (typeof min !== 'number' || typeof max !== 'number' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
+      throw badRange('OUT_OF_RANGE', cPath, key + ' needs ordered integer limits.');
+    }
+    const cleanDef = checkValue({ key, min, max }, def, `${cPath}.def`);
+    const rawVal = ovRec.has(key) ? ovRec.get(key) : cleanDef;
+    builtControls[key] = checkValue({ key, min, max }, rawVal, `overrides.${key}`);
+    parsedControls.push({
+      key,
+      min,
+      max,
+      def: cleanDef,
+      ...(icon !== undefined ? { icon } : {}),
+      ...(hue !== undefined ? { hue } : {}),
+      ...(label !== undefined ? { label } : {}),
+      ...(low !== undefined ? { low } : {}),
+      ...(high !== undefined ? { high } : {}),
+    });
+  }
+  for (const key of ovRec.keys()) {
+    if (!Object.hasOwn(builtControls, key)) throw badType('UNKNOWN_FIELD', `overrides.${key}`, 'Unknown control: ' + key + '.');
+  }
+  /** @type {InstrumentSpec} */
+  const parsedSpec = {
+    family: ident.family,
+    id: ident.id,
+    controls: parsedControls,
+    ...(pres.title !== undefined ? { title: pres.title } : {}),
+    ...(pres.preview !== undefined ? { preview: pres.preview } : {}),
+    ...(pres.groups !== undefined ? { groups: pres.groups } : {}),
+    ...(typeof rawSource === 'string' ? { source: rawSource } : {}),
+  };
+  return {
+    spec: parsedSpec,
+    state: { family: ident.family, id: ident.id, controls: builtControls },
+    hasSource,
+  };
+}
+
+/**
+ * Runtime proof that a validated state matches a concrete Spec's family, id, and control keys.
+ * @template {InstrumentSpec} Spec
+ * @param {Spec} spec
+ * @param {{ family: InstrumentFamily; id: string; controls: Record<string, number> }} candidate
+ * @returns {candidate is import('./index.d.ts').InstrumentState<Spec>}
+ */
+function isStateForSpec(spec, candidate) {
+  if (candidate.family !== spec.family || candidate.id !== spec.id) return false;
+  for (const control of spec.controls) {
+    if (!Object.hasOwn(candidate.controls, control.key)) return false;
+  }
+  return true;
+}
+
+/**
  * Build a fresh control map in declaration order. Values are integer positions
  * with inclusive limits. Unknown keys, fractions and out-of-range edits fail.
  * The specification and edits stay untouched.
@@ -149,46 +261,11 @@ function checkValue({ key, min, max }, value, path) {
  * @returns {import('./index.d.ts').InstrumentState<Spec>}
  */
 export function createInstrument(spec, overrides = {}) {
-  const specRec = record(spec, 'Specification', 'spec', specFields);
-  const ident = identity(specRec, 'spec');
-  if (specRec['source'] !== undefined && typeof specRec['source'] !== 'string') {
-    throw badType('INVALID_TYPE', 'spec.source', 'Expected SPL source text.');
+  const { state } = validateSpecAndBuild(spec, overrides);
+  if (!isStateForSpec(spec, state)) {
+    throw badType('INVALID_TYPE', 'spec', 'Built instrument state did not match specification.');
   }
-  /** @type {Record<string, number>} */
-  const builtControls = {};
-  const rawControls = specRec['controls'];
-  if (!Array.isArray(rawControls)) throw badType('INVALID_TYPE', 'spec.controls', 'Declare controls as an ordered list.');
-  for (let i = 0; i < rawControls.length; i++) {
-    if (!Object.hasOwn(rawControls, i)) throw badType('INVALID_TYPE', `spec.controls[${i}]`, 'Controls list must not be sparse.');
-  }
-  checkPresentation(specRec, rawControls);
-  const ovRec = overrides === undefined ? {} : record(overrides, 'Overrides', 'overrides');
-  for (let i = 0; i < rawControls.length; i++) {
-    const cPath = `spec.controls[${i}]`;
-    const control = record(rawControls[i], 'Control', cPath, controlFields);
-    const key = checkKey(control['key'], `${cPath}.key`);
-    for (const field of ['icon', 'hue', 'label', 'low', 'high']) {
-      if (control[field] !== undefined) messageId(control[field], key + '.' + field, `${cPath}.${field}`);
-    }
-    if (Object.hasOwn(builtControls, key)) throw badType('DUPLICATE_VALUE', `${cPath}.key`, 'Duplicate control: ' + key + '.');
-    const min = control['min'];
-    const max = control['max'];
-    const def = control['def'];
-    if (typeof min !== 'number' || typeof max !== 'number' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
-      throw badRange('OUT_OF_RANGE', cPath, key + ' needs ordered integer limits.');
-    }
-    const cleanDef = checkValue({ key, min, max }, def, `${cPath}.def`);
-    const rawVal = Object.hasOwn(ovRec, key) ? ovRec[key] : cleanDef;
-    builtControls[key] = checkValue({ key, min, max }, rawVal, `overrides.${key}`);
-  }
-  for (const key of Object.keys(ovRec)) {
-    if (!Object.hasOwn(builtControls, key)) throw badType('UNKNOWN_FIELD', `overrides.${key}`, 'Unknown control: ' + key + '.');
-  }
-  return /** @type {import('./index.d.ts').InstrumentState<Spec>} */ ({
-    family: ident.family,
-    id: ident.id,
-    controls: builtControls,
-  });
+  return state;
 }
 
 /**
@@ -239,27 +316,29 @@ async function evaluate(source, spl) {
  * @returns {import('./index.d.ts').InstrumentState<Spec>}
  */
 function matchState(spec, state) {
-  const stRec = record(state, 'State', 'state', stateFields);
+  const stRec = readMap(state, 'State', 'state', stateFields);
   identity(spec, 'spec');
-  if (stRec['family'] !== spec.family || stRec['id'] !== spec.id) {
+  if (stRec.get('family') !== spec.family || stRec.get('id') !== spec.id) {
     throw badType('INVALID_TYPE', 'state', 'Expected ' + spec.family + ' instrument ' + spec.id + '.');
   }
-  const controls = record(stRec['controls'], 'Saved controls', 'state.controls');
-  const restored = createInstrument(spec, /** @type {Partial<import('./index.d.ts').InstrumentState<Spec>['controls']>} */ (controls));
+  const controls = readMap(stRec.get('controls'), 'Saved controls', 'state.controls');
+  const { state: restored } = validateSpecAndBuild(spec, Object.fromEntries(controls));
   for (const key of Object.keys(restored.controls)) {
-    if (!Object.hasOwn(controls, key)) throw badType('MISSING_FIELD', `state.controls.${key}`, 'Missing control: ' + key + '.');
+    if (!controls.has(key)) throw badType('MISSING_FIELD', `state.controls.${key}`, 'Missing control: ' + key + '.');
+  }
+  if (!isStateForSpec(spec, restored)) {
+    throw badType('INVALID_TYPE', 'state', 'Restored instrument state did not match specification.');
   }
   return restored;
 }
 
 /**
  * @param {ReadonlyMap<string, unknown>} vars
- * @returns {import('./index.d.ts').InstrumentState<InstrumentSpec>}
+ * @returns {{ spec: InstrumentSpec; defaults: import('./index.d.ts').InstrumentState<InstrumentSpec> }}
  */
 function declaredDefaults(vars) {
-  const spec = /** @type {InstrumentSpec} */ (vars.get('instrument_spec'));
-  const defaults = createInstrument(spec);
-  if (Object.hasOwn(spec, 'source')) throw badType('UNKNOWN_FIELD', 'instrument_spec.source', 'SPL declarations cannot override source.');
+  const { spec, state: defaults, hasSource } = validateSpecAndBuild(vars.get('instrument_spec'), undefined);
+  if (hasSource) throw badType('UNKNOWN_FIELD', 'instrument_spec.source', 'SPL declarations cannot override source.');
   if (vars.has('instrument_state')) {
     const saved = matchState(spec, vars.get('instrument_state'));
     for (const key of Object.keys(defaults.controls)) {
@@ -268,7 +347,7 @@ function declaredDefaults(vars) {
       }
     }
   }
-  return defaults;
+  return { spec, defaults };
 }
 
 /**
@@ -280,16 +359,13 @@ function declaredDefaults(vars) {
  */
 export async function readInstrumentSpec(source, spl) {
   const vars = await evaluate(source, spl);
-  declaredDefaults(vars);
-  const spec = /** @type {InstrumentSpec} */ (vars.get('instrument_spec'));
-  /** @type {InstrumentSpec & { readonly source: string }} */
-  const copy = {
+  const { spec } = declaredDefaults(vars);
+  return {
     ...spec,
     controls: Array.from(spec.controls, control => ({ ...control })),
     ...(spec.groups ? { groups: Array.from(spec.groups, group => ({ ...group })) } : {}),
     source,
   };
-  return copy;
 }
 
 /**
@@ -303,7 +379,7 @@ export async function readInstrumentSpec(source, spl) {
  */
 export async function readInstrumentState(source, spec, spl) {
   const vars = await evaluate(source, spl);
-  const state = vars.has('instrument_spec') ? declaredDefaults(vars) : vars.get('instrument_state');
+  const state = vars.has('instrument_spec') ? declaredDefaults(vars).defaults : vars.get('instrument_state');
   return matchState(spec, state);
 }
 
@@ -317,12 +393,13 @@ export async function readInstrumentState(source, spec, spl) {
  * @returns {string}
  */
 export function instrumentToSpl(state, spec) {
-  const stRec = record(state, 'State', 'state', stateFields);
-  const { family, id } = identity(stRec, 'state');
-  const entries = Object.entries(record(stRec['controls'], 'Controls', 'state.controls'));
+  const stRec = readMap(state, 'State', 'state', stateFields);
+  const { family, id } = identity(state, 'state');
+  const controlsMap = readMap(stRec.get('controls'), 'Controls', 'state.controls');
   if (spec !== undefined) {
     const { controls } = matchState(spec, state);
-    const rows = spec.controls.map(c => JSON.stringify({ ...c, def: controls[/** @type {keyof typeof controls} */ (c.key)] }));
+    const matchedMap = new Map(Object.entries(controls));
+    const rows = spec.controls.map(c => JSON.stringify({ ...c, def: matchedMap.get(c.key) }));
     /** @type {string[]} */
     const presentation = [];
     if (spec.title !== undefined) presentation.push('  title: ' + JSON.stringify(spec.title) + ',');
@@ -337,7 +414,7 @@ export function instrumentToSpl(state, spec) {
       'for c in instrument_spec.controls', '  instrument_state.controls[c.key] = c.def', 'end', '',
     ].join('\n');
   }
-  const rows = entries.map(([key, value]) => {
+  const rows = [...controlsMap.entries()].map(([key, value]) => {
     checkKey(key, `state.controls.${key}`);
     const clean = checkValue({ key }, value, `state.controls.${key}`);
     return '    ' + key + ': ' + clean;

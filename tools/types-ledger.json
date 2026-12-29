@@ -122,7 +122,7 @@
       "any": 0
     },
     "tests/atlas-people.test.mjs": {
-      "errors": 108,
+      "errors": 107,
       "any": 0
     },
     "tests/atlas-rich.test.mjs": {
@@ -178,7 +178,7 @@
       "any": 0
     },
     "tests/automata.test.mjs": {
-      "errors": 42,
+      "errors": 41,
       "any": 0
     },
     "tests/bank-parts.test.mjs": {
@@ -230,7 +230,7 @@
       "any": 0
     },
     "tests/browser/alike.mjs": {
-      "errors": 84,
+      "errors": 83,
       "any": 0
     },
     "tests/browser/app-start.mjs": {
@@ -378,7 +378,7 @@
       "any": 0
     },
     "tests/browser/drone-machine.mjs": {
-      "errors": 80,
+      "errors": 79,
       "any": 0
     },
     "tests/browser/drone-wheels-phone.mjs": {
@@ -486,7 +486,7 @@
       "any": 0
     },
     "tests/browser/fx-face.mjs": {
-      "errors": 76,
+      "errors": 75,
       "any": 0
     },
     "tests/browser/fx-pictures.mjs": {
@@ -826,7 +826,7 @@
       "any": 0
     },
     "tests/browser/plane-writing.mjs": {
-      "errors": 41,
+      "errors": 39,
       "any": 0
     },
     "tests/browser/plugin-pages.mjs": {
@@ -870,7 +870,7 @@
       "any": 0
     },
     "tests/browser/rack-cube-whole.mjs": {
-      "errors": 70,
+      "errors": 67,
       "any": 0
     },
     "tests/browser/rack-cube.mjs": {
@@ -886,7 +886,7 @@
       "any": 0
     },
     "tests/browser/rack-fourth-whole.mjs": {
-      "errors": 76,
+      "errors": 75,
       "any": 0
     },
     "tests/browser/rack-fx.mjs": {
@@ -962,7 +962,7 @@
       "any": 0
     },
     "tests/browser/room-chance.mjs": {
-      "errors": 62,
+      "errors": 60,
       "any": 0
     },
     "tests/browser/room-chords.mjs": {
@@ -1074,7 +1074,7 @@
       "any": 0
     },
     "tests/browser/room-tape.mjs": {
-      "errors": 33,
+      "errors": 32,
       "any": 0
     },
     "tests/browser/room-video.mjs": {
@@ -1134,7 +1134,7 @@
       "any": 0
     },
     "tests/browser/sextant.mjs": {
-      "errors": 93,
+      "errors": 91,
       "any": 0
     },
     "tests/browser/side-library.mjs": {
@@ -1218,7 +1218,7 @@
       "any": 0
     },
     "tests/browser/studio-balance.mjs": {
-      "errors": 19,
+      "errors": 18,
       "any": 0
     },
     "tests/browser/studio-controls.mjs": {
@@ -1258,7 +1258,7 @@
       "any": 0
     },
     "tests/browser/sung.mjs": {
-      "errors": 160,
+      "errors": 158,
       "any": 0
     },
     "tests/browser/surface-map.mjs": {
@@ -1354,7 +1354,7 @@
       "any": 0
     },
     "tests/browser/unruly.mjs": {
-      "errors": 112,
+      "errors": 110,
       "any": 0
     },
     "tests/browser/video-synth.mjs": {
@@ -1366,7 +1366,7 @@
       "any": 0
     },
     "tests/browser/visual-lab.mjs": {
-      "errors": 61,
+      "errors": 60,
       "any": 0
     },
     "tests/browser/vse-gpu-pix.mjs": {
@@ -1422,7 +1422,7 @@
       "any": 0
     },
     "tests/canvas-sheet.test.mjs": {
-      "errors": 154,
+      "errors": 153,
       "any": 0
     },
     "tests/canvas-song-hashes.mjs": {
@@ -1446,15 +1446,15 @@
       "any": 0
     },
     "tests/cells-music.test.mjs": {
-      "errors": 84,
+      "errors": 83,
       "any": 0
     },
     "tests/cells.test.mjs": {
-      "errors": 99,
+      "errors": 98,
       "any": 0
     },
     "tests/chart.test.mjs": {
-      "errors": 3,
+      "errors": 2,
       "any": 0
     },
     "tests/chip.test.mjs": {
@@ -1470,7 +1470,7 @@
       "any": 1
     },
     "tests/chord-move.test.mjs": {
-      "errors": 99,
+      "errors": 98,
       "any": 0
     },
     "tests/chord-tools.test.mjs": {
@@ -1950,7 +1950,7 @@
       "any": 0
     },
     "tests/dawproject.test.mjs": {
-      "errors": 48,
+      "errors": 47,
       "any": 0
     },
     "tests/delay-grains.test.mjs": {
@@ -2134,7 +2134,7 @@
       "any": 0
     },
     "tests/generators.test.mjs": {
-      "errors": 65,
+      "errors": 63,
       "any": 0
     },
     "tests/genre-dials.test.mjs": {
@@ -2146,7 +2146,7 @@
       "any": 0
     },
     "tests/genre-language.test.mjs": {
-      "errors": 80,
+      "errors": 79,
       "any": 0
     },
     "tests/genre-models.test.mjs": {
@@ -2154,7 +2154,7 @@
       "any": 0
     },
     "tests/genre-parts.test.mjs": {
-      "errors": 38,
+      "errors": 37,
       "any": 0
     },
     "tests/genre-qualities.test.mjs": {
@@ -2186,7 +2186,7 @@
       "any": 0
     },
     "tests/genre-song.test.mjs": {
-      "errors": 33,
+      "errors": 32,
       "any": 0
     },
     "tests/genre-spl.test.mjs": {
@@ -2278,7 +2278,7 @@
       "any": 0
     },
     "tests/gpu-audio.test.mjs": {
-      "errors": 39,
+      "errors": 9,
       "any": 0
     },
     "tests/grand.test.mjs": {
@@ -2346,7 +2346,7 @@
       "any": 0
     },
     "tests/hosts.test.mjs": {
-      "errors": 38,
+      "errors": 35,
       "any": 0
     },
     "tests/house-lesson.test.mjs": {
@@ -2402,7 +2402,7 @@
       "any": 0
     },
     "tests/instruments/holder.test.mjs": {
-      "errors": 18,
+      "errors": 17,
       "any": 0
     },
     "tests/instruments/keys.test.mjs": {
@@ -2414,7 +2414,7 @@
       "any": 0
     },
     "tests/instruments/postures.test.mjs": {
-      "errors": 20,
+      "errors": 19,
       "any": 0
     },
     "tests/instruments/proportions.test.mjs": {
@@ -2510,7 +2510,7 @@
       "any": 0
     },
     "tests/labs-picture.test.mjs": {
-      "errors": 42,
+      "errors": 41,
       "any": 0
     },
     "tests/labs-pitch.test.mjs": {
@@ -2522,7 +2522,7 @@
       "any": 0
     },
     "tests/labs-sound.test.mjs": {
-      "errors": 81,
+      "errors": 73,
       "any": 0
     },
     "tests/labs-start.test.mjs": {
@@ -2606,7 +2606,7 @@
       "any": 0
     },
     "tests/melody.test.mjs": {
-      "errors": 57,
+      "errors": 55,
       "any": 0
     },
     "tests/mends-faces.test.mjs": {
@@ -2694,7 +2694,7 @@
       "any": 0
     },
     "tests/model-panel-automation.test.mjs": {
-      "errors": 13,
+      "errors": 12,
       "any": 0
     },
     "tests/model-panel.test.mjs": {
@@ -2722,7 +2722,7 @@
       "any": 0
     },
     "tests/move/screen.test.mjs": {
-      "errors": 157,
+      "errors": 156,
       "any": 0
     },
     "tests/neural9.test.mjs": {
@@ -2734,7 +2734,7 @@
       "any": 0
     },
     "tests/new-synths.test.mjs": {
-      "errors": 13,
+      "errors": 12,
       "any": 0
     },
     "tests/no-garbage.test.mjs": {
@@ -2766,7 +2766,7 @@
       "any": 1
     },
     "tests/notes-heard.test.mjs": {
-      "errors": 52,
+      "errors": 51,
       "any": 0
     },
     "tests/one-line.test.mjs": {
@@ -2890,7 +2890,7 @@
       "any": 0
     },
     "tests/rack-fx.test.mjs": {
-      "errors": 83,
+      "errors": 82,
       "any": 0
     },
     "tests/rack-lamps.test.mjs": {
@@ -2898,7 +2898,7 @@
       "any": 0
     },
     "tests/rack-machines.test.mjs": {
-      "errors": 80,
+      "errors": 79,
       "any": 0
     },
     "tests/rack-modules.test.mjs": {
@@ -2926,7 +2926,7 @@
       "any": 0
     },
     "tests/rack-whole.test.mjs": {
-      "errors": 173,
+      "errors": 172,
       "any": 0
     },
     "tests/racks.test.mjs": {
@@ -2954,7 +2954,7 @@
       "any": 0
     },
     "tests/repertoire.test.mjs": {
-      "errors": 32,
+      "errors": 31,
       "any": 0
     },
     "tests/repl-model.test.mjs": {
@@ -2966,7 +2966,7 @@
       "any": 0
     },
     "tests/returns.test.mjs": {
-      "errors": 44,
+      "errors": 41,
       "any": 0
     },
     "tests/room-parts.test.mjs": {
@@ -3086,7 +3086,7 @@
       "any": 0
     },
     "tests/safe-walk.test.mjs": {
-      "errors": 106,
+      "errors": 105,
       "any": 0
     },
     "tests/sax-model.test.mjs": {
@@ -3098,11 +3098,11 @@
       "any": 0
     },
     "tests/scope-engine.test.mjs": {
-      "errors": 31,
+      "errors": 29,
       "any": 0
     },
     "tests/scope.test.mjs": {
-      "errors": 59,
+      "errors": 54,
       "any": 0
     },
     "tests/score-engrave.test.mjs": {
@@ -3162,7 +3162,7 @@
       "any": 0
     },
     "tests/sextant.test.mjs": {
-      "errors": 53,
+      "errors": 52,
       "any": 0
     },
     "tests/shelf.test.mjs": {
@@ -3186,7 +3186,7 @@
       "any": 0
     },
     "tests/singer.test.mjs": {
-      "errors": 35,
+      "errors": 34,
       "any": 0
     },
     "tests/sketch-scene.test.mjs": {
@@ -3338,7 +3338,7 @@
       "any": 0
     },
     "tests/sub-types.test.mjs": {
-      "errors": 52,
+      "errors": 51,
       "any": 0
     },
     "tests/sung-words.test.mjs": {
@@ -3406,7 +3406,7 @@
       "any": 0
     },
     "tests/table/automaton.test.mjs": {
-      "errors": 74,
+      "errors": 71,
       "any": 0
     },
     "tests/table/axe.test.mjs": {
@@ -3498,7 +3498,7 @@
       "any": 0
     },
     "tests/table/falls.test.mjs": {
-      "errors": 75,
+      "errors": 74,
       "any": 0
     },
     "tests/table/fan.test.mjs": {
@@ -3514,7 +3514,7 @@
       "any": 0
     },
     "tests/table/foot.test.mjs": {
-      "errors": 8,
+      "errors": 7,
       "any": 0
     },
     "tests/table/geneva.test.mjs": {
@@ -3854,7 +3854,7 @@
       "any": 0
     },
     "tests/third-copy.test.mjs": {
-      "errors": 11,
+      "errors": 10,
       "any": 0
     },
     "tests/third-party-web.test.mjs": {
@@ -3870,7 +3870,7 @@
       "any": 0
     },
     "tests/trumpet.test.mjs": {
-      "errors": 14,
+      "errors": 11,
       "any": 0
     },
     "tests/tuning-heard.test.mjs": {
@@ -3918,7 +3918,7 @@
       "any": 0
     },
     "tests/video-synth.test.mjs": {
-      "errors": 98,
+      "errors": 94,
       "any": 0
     },
     "tests/views-audit.test.mjs": {
@@ -3934,7 +3934,7 @@
       "any": 0
     },
     "tests/views-mends.test.mjs": {
-      "errors": 39,
+      "errors": 38,
       "any": 0
     },
     "tests/views-room-session.test.mjs": {
@@ -5518,7 +5518,7 @@
       "any": 0
     },
     "ui/alike-page.js": {
-      "errors": 175,
+      "errors": 174,
       "any": 0
     },
     "ui/alike-worker.js": {
@@ -5587,7 +5587,7 @@
       "any": 0
     },
     "ui/daw-bar.js": {
-      "errors": 54,
+      "errors": 53,
       "any": 0
     },
     "ui/daw-blank.js": {
@@ -5599,7 +5599,7 @@
       "any": 0
     },
     "ui/daw-devices.js": {
-      "errors": 125,
+      "errors": 122,
       "any": 0
     },
     "ui/daw-dock.js": {
@@ -5607,7 +5607,7 @@
       "any": 0
     },
     "ui/daw-effects.js": {
-      "errors": 132,
+      "errors": 131,
       "any": 1
     },
     "ui/daw-files.js": {
@@ -5647,7 +5647,7 @@
       "any": 0
     },
     "ui/daw-lyrics.js": {
-      "errors": 99,
+      "errors": 97,
       "any": 0
     },
     "ui/daw-marks.js": {
@@ -5663,7 +5663,7 @@
       "any": 0
     },
     "ui/daw-moves.js": {
-      "errors": 220,
+      "errors": 218,
       "any": 0
     },
     "ui/daw-moving.js": {
@@ -5671,7 +5671,7 @@
       "any": 0
     },
     "ui/daw-note-base.js": {
-      "errors": 32,
+      "errors": 31,
       "any": 4
     },
     "ui/daw-note-drums.js": {
@@ -5691,7 +5691,7 @@
       "any": 1
     },
     "ui/daw-note-record.js": {
-      "errors": 127,
+      "errors": 125,
       "any": 0
     },
     "ui/daw-note-space.js": {
@@ -5727,7 +5727,7 @@
       "any": 1
     },
     "ui/daw-rows.js": {
-      "errors": 488,
+      "errors": 483,
       "any": 0
     },
     "ui/daw-settings.js": {
@@ -5747,7 +5747,7 @@
       "any": 1
     },
     "ui/daw-tracks.js": {
-      "errors": 422,
+      "errors": 419,
       "any": 1
     },
     "ui/daw-video.js": {
@@ -5763,11 +5763,11 @@
       "any": 0
     },
     "ui/daw-writing.js": {
-      "errors": 367,
+      "errors": 274,
       "any": 0
     },
     "ui/daw.js": {
-      "errors": 911,
+      "errors": 908,
       "any": 0
     },
     "ui/doc-cells-plane.js": {
@@ -5802,32 +5802,16 @@
       "errors": 54,
       "any": 0
     },
-    "ui/drone-desk.js": {
-      "errors": 201,
-      "any": 0
-    },
-    "ui/drone-kinds.js": {
-      "errors": 51,
-      "any": 0
-    },
     "ui/drone-lab.js": {
-      "errors": 900,
+      "errors": 750,
       "any": 0
     },
     "ui/drone-machine.js": {
-      "errors": 956,
+      "errors": 776,
       "any": 0
     },
     "ui/drone-tubes.js": {
       "errors": 202,
-      "any": 0
-    },
-    "ui/drone-tunings.js": {
-      "errors": 21,
-      "any": 0
-    },
-    "ui/drone-voices.js": {
-      "errors": 713,
       "any": 0
     },
     "ui/export-core.js": {
@@ -5932,7 +5916,7 @@
       "any": 0
     },
     "ui/handwriting-sheet.js": {
-      "errors": 890,
+      "errors": 885,
       "any": 0
     },
     "ui/handwriting-sticky.js": {
@@ -6040,7 +6024,7 @@
       "any": 0
     },
     "ui/kit/fx-face.js": {
-      "errors": 407,
+      "errors": 405,
       "any": 2
     },
     "ui/kit/fx-labs.js": {
@@ -6084,7 +6068,7 @@
       "any": 0
     },
     "ui/kit/instrument-specs.js": {
-      "errors": 59,
+      "errors": 47,
       "any": 0
     },
     "ui/kit/keep.js": {
@@ -6124,7 +6108,7 @@
       "any": 3
     },
     "ui/kit/model-lab.js": {
-      "errors": 261,
+      "errors": 260,
       "any": 0
     },
     "ui/kit/model-pictures.js": {
@@ -6401,7 +6385,7 @@
       "any": 4
     },
     "ui/lib/plain/index.mjs": {
-      "errors": 14,
+      "errors": 12,
       "any": 0
     },
     "ui/lib/surface/index.d.ts": {
@@ -6509,7 +6493,7 @@
       "any": 0
     },
     "ui/life-lab.js": {
-      "errors": 33,
+      "errors": 32,
       "any": 0
     },
     "ui/lock-pick.js": {
@@ -6557,7 +6541,7 @@
       "any": 0
     },
     "ui/mod-bar.js": {
-      "errors": 79,
+      "errors": 78,
       "any": 0
     },
     "ui/mod-drag.js": {
@@ -6941,7 +6925,7 @@
       "any": 1
     },
     "ui/os/app/one-line.js": {
-      "errors": 46,
+      "errors": 45,
       "any": 35
     },
     "ui/os/app/optics.js": {
@@ -7269,8 +7253,8 @@
       "any": 11
     },
     "ui/os/core/drone-player.js": {
-      "errors": 3,
-      "any": 9
+      "errors": 2,
+      "any": 0
     },
     "ui/os/core/drum-machines.js": {
       "errors": 0,
@@ -7553,16 +7537,12 @@
       "any": 58
     },
     "ui/os/doc/cells.js": {
-      "errors": 146,
+      "errors": 138,
       "any": 46
     },
     "ui/os/doc/chalk.js": {
       "errors": 582,
       "any": 2
-    },
-    "ui/os/doc/chord-move.js": {
-      "errors": 114,
-      "any": 0
     },
     "ui/os/doc/clips.js": {
       "errors": 133,
@@ -7588,10 +7568,6 @@
       "errors": 38,
       "any": 0
     },
-    "ui/os/doc/limits.js": {
-      "errors": 0,
-      "any": 10
-    },
     "ui/os/doc/lock.js": {
       "errors": 278,
       "any": 0
@@ -7604,21 +7580,9 @@
       "errors": 108,
       "any": 178
     },
-    "ui/os/doc/names.js": {
-      "errors": 17,
-      "any": 3
-    },
     "ui/os/doc/note-score.js": {
       "errors": 268,
       "any": 105
-    },
-    "ui/os/doc/ops.js": {
-      "errors": 8,
-      "any": 18
-    },
-    "ui/os/doc/piece-chords.js": {
-      "errors": 3,
-      "any": 0
     },
     "ui/os/doc/piece.js": {
       "errors": 6,
@@ -7648,10 +7612,6 @@
       "errors": 57,
       "any": 19
     },
-    "ui/os/doc/section-cut.js": {
-      "errors": 62,
-      "any": 0
-    },
     "ui/os/doc/sends-to-buses.js": {
       "errors": 14,
       "any": 37
@@ -7668,10 +7628,6 @@
       "errors": 20,
       "any": 27
     },
-    "ui/os/doc/sub-life.js": {
-      "errors": 0,
-      "any": 30
-    },
     "ui/os/doc/sub-types.js": {
       "errors": 6,
       "any": 11
@@ -7679,10 +7635,6 @@
     "ui/os/doc/sung.js": {
       "errors": 122,
       "any": 0
-    },
-    "ui/os/doc/zip.js": {
-      "errors": 25,
-      "any": 1
     },
     "ui/os/export/als.js": {
       "errors": 263,
@@ -7731,26 +7683,6 @@
     "ui/os/export/s88-to-als.js": {
       "errors": 67,
       "any": 5
-    },
-    "ui/os/host/browser.js": {
-      "errors": 0,
-      "any": 4
-    },
-    "ui/os/host/encoder.js": {
-      "errors": 21,
-      "any": 24
-    },
-    "ui/os/host/gpu-audio.js": {
-      "errors": 10,
-      "any": 13
-    },
-    "ui/os/host/host.js": {
-      "errors": 1,
-      "any": 8
-    },
-    "ui/os/host/mkv.js": {
-      "errors": 17,
-      "any": 10
     },
     "ui/os/music/abc.js": {
       "errors": 280,
@@ -7909,7 +7841,7 @@
       "any": 0
     },
     "ui/rack-studio.js": {
-      "errors": 937,
+      "errors": 830,
       "any": 0
     },
     "ui/rack-whole.js": {
@@ -7925,7 +7857,7 @@
       "any": 23
     },
     "ui/repl-engine.js": {
-      "errors": 627,
+      "errors": 618,
       "any": 0
     },
     "ui/repl-line.js": {
@@ -7937,7 +7869,7 @@
       "any": 1
     },
     "ui/room-compose.js": {
-      "errors": 503,
+      "errors": 498,
       "any": 0
     },
     "ui/room-decks.js": {
@@ -7945,7 +7877,7 @@
       "any": 0
     },
     "ui/room-export.js": {
-      "errors": 180,
+      "errors": 167,
       "any": 0
     },
     "ui/room-face.js": {
@@ -7989,7 +7921,7 @@
       "any": 1
     },
     "ui/room-model.js": {
-      "errors": 153,
+      "errors": 151,
       "any": 0
     },
     "ui/room-neuron.js": {
@@ -8013,15 +7945,15 @@
       "any": 0
     },
     "ui/room-reference.js": {
-      "errors": 181,
+      "errors": 179,
       "any": 0
     },
     "ui/room-remix.js": {
-      "errors": 22,
+      "errors": 20,
       "any": 0
     },
     "ui/room-score.js": {
-      "errors": 505,
+      "errors": 476,
       "any": 0
     },
     "ui/room-scores.js": {
@@ -8029,7 +7961,7 @@
       "any": 0
     },
     "ui/room-script.js": {
-      "errors": 307,
+      "errors": 305,
       "any": 0
     },
     "ui/room-sight.js": {
@@ -8045,7 +7977,7 @@
       "any": 0
     },
     "ui/room-video.js": {
-      "errors": 468,
+      "errors": 466,
       "any": 0
     },
     "ui/room/cables.js": {
@@ -8177,7 +8109,7 @@
       "any": 10
     },
     "ui/sound-kinds.js": {
-      "errors": 149,
+      "errors": 148,
       "any": 0
     },
     "ui/sound-workshops.js": {
@@ -8241,7 +8173,7 @@
       "any": 6
     },
     "ui/stoats.js": {
-      "errors": 296,
+      "errors": 294,
       "any": 1
     },
     "ui/studio-components.js": {
@@ -8253,7 +8185,7 @@
       "any": 0
     },
     "ui/studio-labs.js": {
-      "errors": 142,
+      "errors": 140,
       "any": 0
     },
     "ui/studio-runner.js": {
@@ -8356,28 +8288,12 @@
       "errors": 49,
       "any": 0
     },
-    "ui/table/things/accordion/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/agogo/look.js": {
-      "errors": 148,
-      "any": 0
-    },
     "ui/table/things/airbed/look.js": {
-      "errors": 49,
-      "any": 0
-    },
-    "ui/table/things/alto-sax/look.js": {
-      "errors": 141,
+      "errors": 48,
       "any": 0
     },
     "ui/table/things/anvil/look.js": {
       "errors": 32,
-      "any": 0
-    },
-    "ui/table/things/applause-hands/look.js": {
-      "errors": 162,
       "any": 0
     },
     "ui/table/things/automaton/look.js": {
@@ -8393,75 +8309,23 @@
       "any": 0
     },
     "ui/table/things/bagpipe-trumpet/look.js": {
-      "errors": 154,
-      "any": 0
-    },
-    "ui/table/things/bagpipe/look.js": {
-      "errors": 155,
+      "errors": 2,
       "any": 0
     },
     "ui/table/things/ball/look.js": {
       "errors": 9,
       "any": 0
     },
-    "ui/table/things/bandoneon/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/banjo/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/baritone-sax/look.js": {
-      "errors": 141,
-      "any": 0
-    },
     "ui/table/things/baritone/look.js": {
       "errors": 3,
       "any": 0
     },
-    "ui/table/things/bass-clarinet/look.js": {
-      "errors": 141,
-      "any": 0
-    },
-    "ui/table/things/bass-viol/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/bassoon/look.js": {
-      "errors": 142,
-      "any": 0
-    },
-    "ui/table/things/bird/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/blast-barrel/look.js": {
-      "errors": 158,
-      "any": 0
-    },
-    "ui/table/things/blown-bottle/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/bongo/look.js": {
-      "errors": 150,
-      "any": 0
-    },
     "ui/table/things/boot/look.js": {
-      "errors": 22,
+      "errors": 17,
       "any": 0
     },
     "ui/table/things/bow/look.js": {
       "errors": 5,
-      "any": 0
-    },
-    "ui/table/things/bowed-cello/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/breath-mouth/look.js": {
-      "errors": 157,
       "any": 0
     },
     "ui/table/things/cam/look.js": {
@@ -8470,10 +8334,6 @@
     },
     "ui/table/things/camera/look.js": {
       "errors": 10,
-      "any": 0
-    },
-    "ui/table/things/celesta/look.js": {
-      "errors": 150,
       "any": 0
     },
     "ui/table/things/cello/look.js": {
@@ -8489,19 +8349,11 @@
       "any": 0
     },
     "ui/table/things/clarinet/look.js": {
-      "errors": 176,
-      "any": 0
-    },
-    "ui/table/things/clav/look.js": {
-      "errors": 150,
+      "errors": 174,
       "any": 0
     },
     "ui/table/things/clavinet/look.js": {
       "errors": 162,
-      "any": 0
-    },
-    "ui/table/things/closed-hat/look.js": {
-      "errors": 153,
       "any": 0
     },
     "ui/table/things/cog/look.js": {
@@ -8512,100 +8364,32 @@
       "errors": 19,
       "any": 0
     },
-    "ui/table/things/concert-vibraphone/look.js": {
-      "errors": 150,
-      "any": 0
-    },
     "ui/table/things/conch/look.js": {
-      "errors": 204,
-      "any": 0
-    },
-    "ui/table/things/conga/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/contrabassoon/look.js": {
-      "errors": 139,
+      "errors": 1,
       "any": 0
     },
     "ui/table/things/cornett/look.js": {
-      "errors": 149,
-      "any": 0
-    },
-    "ui/table/things/cowbell/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/crash/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/crotales/look.js": {
-      "errors": 155,
+      "errors": 2,
       "any": 0
     },
     "ui/table/things/desk/look.js": {
       "errors": 1,
       "any": 0
     },
-    "ui/table/things/dhol/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/double-bass/look.js": {
-      "errors": 147,
-      "any": 0
-    },
     "ui/table/things/drumgrid/look.js": {
       "errors": 1,
-      "any": 0
-    },
-    "ui/table/things/dulcimer/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/electric-grand/look.js": {
-      "errors": 144,
-      "any": 0
-    },
-    "ui/table/things/electric-guitar/look.js": {
-      "errors": 174,
-      "any": 0
-    },
-    "ui/table/things/english-horn/look.js": {
-      "errors": 142,
-      "any": 0
-    },
-    "ui/table/things/erhu/look.js": {
-      "errors": 144,
       "any": 0
     },
     "ui/table/things/fan/look.js": {
       "errors": 11,
       "any": 0
     },
-    "ui/table/things/fiddle/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/finger-bass/look.js": {
-      "errors": 174,
-      "any": 0
-    },
     "ui/table/things/fingers/look.js": {
       "errors": 21,
       "any": 0
     },
-    "ui/table/things/floor-tom/look.js": {
-      "errors": 153,
-      "any": 0
-    },
     "ui/table/things/flugelhorn/look.js": {
-      "errors": 154,
-      "any": 0
-    },
-    "ui/table/things/flute/look.js": {
-      "errors": 147,
+      "errors": 2,
       "any": 0
     },
     "ui/table/things/flywheel/look.js": {
@@ -8614,14 +8398,6 @@
     },
     "ui/table/things/foot/look.js": {
       "errors": 35,
-      "any": 0
-    },
-    "ui/table/things/fret-hand/look.js": {
-      "errors": 157,
-      "any": 0
-    },
-    "ui/table/things/fretless-bass/look.js": {
-      "errors": 178,
       "any": 0
     },
     "ui/table/things/geneva/look.js": {
@@ -8640,14 +8416,6 @@
       "errors": 26,
       "any": 0
     },
-    "ui/table/things/glockenspiel/look.js": {
-      "errors": 148,
-      "any": 0
-    },
-    "ui/table/things/gong-ageng/look.js": {
-      "errors": 155,
-      "any": 0
-    },
     "ui/table/things/gong/look.js": {
       "errors": 7,
       "any": 0
@@ -8656,56 +8424,20 @@
       "errors": 169,
       "any": 0
     },
-    "ui/table/things/harmonica/look.js": {
-      "errors": 152,
-      "any": 0
-    },
-    "ui/table/things/harmonium/look.js": {
-      "errors": 146,
-      "any": 0
-    },
     "ui/table/things/harp/look.js": {
       "errors": 29,
       "any": 0
     },
-    "ui/table/things/harpsichord/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/helicopter/look.js": {
-      "errors": 157,
-      "any": 0
-    },
     "ui/table/things/horn/look.js": {
-      "errors": 156,
+      "errors": 2,
       "any": 0
     },
     "ui/table/things/in/look.js": {
       "errors": 1,
       "any": 0
     },
-    "ui/table/things/jazz-kick/look.js": {
-      "errors": 148,
-      "any": 0
-    },
-    "ui/table/things/jazz-ride/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/jazz-snare/look.js": {
-      "errors": 153,
-      "any": 0
-    },
     "ui/table/things/kaleidoscope/look.js": {
       "errors": 16,
-      "any": 0
-    },
-    "ui/table/things/kalimba/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/kendang/look.js": {
-      "errors": 150,
       "any": 0
     },
     "ui/table/things/kettle/look.js": {
@@ -8714,10 +8446,6 @@
     },
     "ui/table/things/kick/look.js": {
       "errors": 55,
-      "any": 0
-    },
-    "ui/table/things/koto/look.js": {
-      "errors": 151,
       "any": 0
     },
     "ui/table/things/lens/look.js": {
@@ -8740,20 +8468,12 @@
       "errors": 35,
       "any": 0
     },
-    "ui/table/things/mandolin/look.js": {
-      "errors": 146,
-      "any": 0
-    },
     "ui/table/things/marbles/look.js": {
       "errors": 17,
       "any": 0
     },
     "ui/table/things/marimba/look.js": {
       "errors": 127,
-      "any": 0
-    },
-    "ui/table/things/melodic-tom/look.js": {
-      "errors": 153,
       "any": 0
     },
     "ui/table/things/mirror/look.js": {
@@ -8764,64 +8484,12 @@
       "errors": 5,
       "any": 0
     },
-    "ui/table/things/mridangam/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/music-box/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/muted-trumpet/look.js": {
-      "errors": 142,
-      "any": 0
-    },
     "ui/table/things/needleplate/look.js": {
       "errors": 35,
       "any": 0
     },
-    "ui/table/things/nylon-guitar/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/oboe/look.js": {
-      "errors": 149,
-      "any": 0
-    },
-    "ui/table/things/ocarina/look.js": {
-      "errors": 149,
-      "any": 0
-    },
-    "ui/table/things/open-hat/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/open-piano/look.js": {
-      "errors": 160,
-      "any": 0
-    },
-    "ui/table/things/orchestra-box/look.js": {
-      "errors": 163,
-      "any": 0
-    },
-    "ui/table/things/oud/look.js": {
-      "errors": 146,
-      "any": 0
-    },
     "ui/table/things/out/look.js": {
       "errors": 1,
-      "any": 0
-    },
-    "ui/table/things/overdriven-guitar/look.js": {
-      "errors": 178,
-      "any": 0
-    },
-    "ui/table/things/paired-disc/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/pan-pipes/look.js": {
-      "errors": 153,
       "any": 0
     },
     "ui/table/things/pane/look.js": {
@@ -8832,12 +8500,8 @@
       "errors": 14,
       "any": 0
     },
-    "ui/table/things/pedal-harp/look.js": {
-      "errors": 148,
-      "any": 0
-    },
     "ui/table/things/pegwheel/look.js": {
-      "errors": 82,
+      "errors": 81,
       "any": 0
     },
     "ui/table/things/pendulum/look.js": {
@@ -8848,16 +8512,8 @@
       "errors": 410,
       "any": 0
     },
-    "ui/table/things/piccolo/look.js": {
-      "errors": 147,
-      "any": 0
-    },
     "ui/table/things/picks/look.js": {
       "errors": 14,
-      "any": 0
-    },
-    "ui/table/things/pipe-organ/look.js": {
-      "errors": 151,
       "any": 0
     },
     "ui/table/things/pipes/look.js": {
@@ -8868,48 +8524,20 @@
       "errors": 12,
       "any": 0
     },
-    "ui/table/things/plucked-cello/look.js": {
-      "errors": 150,
-      "any": 0
-    },
     "ui/table/things/prism/look.js": {
       "errors": 2,
       "any": 0
     },
     "ui/table/things/quills/look.js": {
-      "errors": 22,
+      "errors": 21,
       "any": 0
     },
     "ui/table/things/rack/look.js": {
       "errors": 4,
       "any": 0
     },
-    "ui/table/things/recorder/look.js": {
-      "errors": 144,
-      "any": 0
-    },
-    "ui/table/things/reed-piano/look.js": {
-      "errors": 155,
-      "any": 0
-    },
     "ui/table/things/robot/look.js": {
       "errors": 77,
-      "any": 0
-    },
-    "ui/table/things/room-kick/look.js": {
-      "errors": 148,
-      "any": 0
-    },
-    "ui/table/things/room-snare/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/sarangi/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/saron/look.js": {
-      "errors": 156,
       "any": 0
     },
     "ui/table/things/saxophone/look.js": {
@@ -8924,28 +8552,12 @@
       "errors": 7,
       "any": 0
     },
-    "ui/table/things/shakuhachi/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/shamisen/look.js": {
-      "errors": 178,
-      "any": 0
-    },
-    "ui/table/things/shehnai/look.js": {
-      "errors": 155,
-      "any": 0
-    },
     "ui/table/things/singer/look.js": {
       "errors": 1,
       "any": 0
     },
     "ui/table/things/singwheel/look.js": {
       "errors": 17,
-      "any": 0
-    },
-    "ui/table/things/sitar/look.js": {
-      "errors": 146,
       "any": 0
     },
     "ui/table/things/slide/look.js": {
@@ -8956,24 +8568,8 @@
       "errors": 112,
       "any": 0
     },
-    "ui/table/things/soprano-sax/look.js": {
-      "errors": 146,
-      "any": 0
-    },
     "ui/table/things/speaker/look.js": {
       "errors": 4,
-      "any": 0
-    },
-    "ui/table/things/steel-guitar/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/steel-marimba/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/steel-pan/look.js": {
-      "errors": 141,
       "any": 0
     },
     "ui/table/things/stepgears/look.js": {
@@ -8988,60 +8584,16 @@
       "errors": 33,
       "any": 0
     },
-    "ui/table/things/surdo/look.js": {
-      "errors": 150,
-      "any": 0
-    },
     "ui/table/things/synth/look.js": {
       "errors": 1,
-      "any": 0
-    },
-    "ui/table/things/tabla/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/taiko/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/tambourine/look.js": {
-      "errors": 155,
       "any": 0
     },
     "ui/table/things/tape/look.js": {
       "errors": 6,
       "any": 0
     },
-    "ui/table/things/tapper/look.js": {
-      "errors": 156,
-      "any": 0
-    },
-    "ui/table/things/telephone/look.js": {
-      "errors": 151,
-      "any": 0
-    },
-    "ui/table/things/tenor-sax/look.js": {
-      "errors": 139,
-      "any": 0
-    },
-    "ui/table/things/tenor-trombone/look.js": {
-      "errors": 148,
-      "any": 0
-    },
     "ui/table/things/the-drop/look.js": {
       "errors": 110,
-      "any": 0
-    },
-    "ui/table/things/timbales/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/tine-piano/look.js": {
-      "errors": 150,
-      "any": 0
-    },
-    "ui/table/things/tonewheel-organ/look.js": {
-      "errors": 155,
       "any": 0
     },
     "ui/table/things/tongues/look.js": {
@@ -9053,35 +8605,15 @@
       "any": 0
     },
     "ui/table/things/trumpet/look.js": {
-      "errors": 154,
+      "errors": 2,
       "any": 0
     },
     "ui/table/things/tuba/look.js": {
-      "errors": 156,
-      "any": 0
-    },
-    "ui/table/things/tubular-bells/look.js": {
-      "errors": 155,
+      "errors": 2,
       "any": 0
     },
     "ui/table/things/tuner/look.js": {
       "errors": 22,
-      "any": 0
-    },
-    "ui/table/things/twelve-string/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/ukulele/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/upright-bass/look.js": {
-      "errors": 147,
-      "any": 0
-    },
-    "ui/table/things/upright-piano/look.js": {
-      "errors": 156,
       "any": 0
     },
     "ui/table/things/vibraphone/look.js": {
@@ -9090,30 +8622,6 @@
     },
     "ui/table/things/videosynth/look.js": {
       "errors": 9,
-      "any": 0
-    },
-    "ui/table/things/viola/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/violin/look.js": {
-      "errors": 146,
-      "any": 0
-    },
-    "ui/table/things/whistle/look.js": {
-      "errors": 155,
-      "any": 0
-    },
-    "ui/table/things/wood-hoop-snare/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/woodblock/look.js": {
-      "errors": 153,
-      "any": 0
-    },
-    "ui/table/things/xylophone/look.js": {
-      "errors": 150,
       "any": 0
     },
     "ui/takes.js": {
@@ -9129,7 +8637,7 @@
       "any": 0
     },
     "ui/tape-room.js": {
-      "errors": 1246,
+      "errors": 1181,
       "any": 0
     },
     "ui/tape-studio.js": {
@@ -9161,11 +8669,11 @@
       "any": 0
     },
     "ui/track-studio.js": {
-      "errors": 44,
+      "errors": 42,
       "any": 1
     },
     "ui/tuning-ui.js": {
-      "errors": 54,
+      "errors": 53,
       "any": 0
     },
     "ui/tutorials/card.js": {
@@ -9194,7 +8702,7 @@
     },
     "ui/types/kernel.d.ts": {
       "errors": 0,
-      "any": 90
+      "any": 89
     },
     "ui/types/model.d.ts": {
       "errors": 0,
@@ -9237,7 +8745,7 @@
       "any": 0
     },
     "ui/visual-lab.js": {
-      "errors": 182,
+      "errors": 180,
       "any": 0
     },
     "ui/wb-ide.js": {

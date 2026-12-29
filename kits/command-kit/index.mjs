@@ -1,7 +1,8 @@
 // Stellate 88 CommandKit — Layer 0 (MIT)
 // Unified command-graph runtime (ftrain/command-graph), JSON-path Ops/DocumentStore (ui/lib/ops),
 // and explicit adapter for legacy S88C registries.
-import { assertNonEmptyString, assertRecord } from '../shared/validate.mjs';
+import { KitTypeError } from '../shared/errors.mjs';
+import { assertNonEmptyString, assertObject } from '../shared/validate.mjs';
 
 export {
   FaultError,
@@ -58,13 +59,21 @@ export { createS88CommandAdapter } from './adapter.mjs';
  * @returns {import('../../ui/lib/command-graph/index.js').Part<S> & { state: S; commands: NonNullable<import('../../ui/lib/command-graph/index.js').Part<S>['commands']>; readonly checks?: Readonly<Record<string, (state: S) => string | boolean | void>> }}
  */
 export function definePart(spec) {
-  const rec = assertRecord(spec, 'spec', 'Part specification');
-  assertNonEmptyString(rec['name'], 'spec.name', 'Part name');
-  if (rec['state'] !== undefined) assertRecord(rec['state'], 'spec.state', 'Part state');
-  if (rec['commands'] !== undefined) assertRecord(rec['commands'], 'spec.commands', 'Part commands');
-  return {
-    ...spec,
-    state: /** @type {S} */ (spec.state ?? {}),
-    commands: /** @type {NonNullable<import('../../ui/lib/command-graph/index.js').Part<S>['commands']>} */ (spec.commands ?? {}),
-  };
+  assertObject(spec, 'spec', 'Part specification');
+  assertNonEmptyString(spec.name, 'spec.name', 'Part name');
+  if (spec.state !== undefined) assertObject(spec.state, 'spec.state', 'Part state');
+  if (spec.commands !== undefined) assertObject(spec.commands, 'spec.commands', 'Part commands');
+  /** @type {NonNullable<import('../../ui/lib/command-graph/index.js').Part<S>['commands']>} */
+  const commands = spec.commands ?? {};
+  if (spec.state !== undefined) {
+    return { ...spec, state: spec.state, commands };
+  }
+  /** @param {unknown} value @returns {value is S} */
+  const isPartState = value => typeof value === 'object' && value !== null && !Array.isArray(value);
+  /** @type {unknown} */
+  const blank = {};
+  if (!isPartState(blank)) {
+    throw new KitTypeError('INVALID_TYPE', 'spec.state', 'Part state must be an object.');
+  }
+  return { ...spec, state: blank, commands };
 }

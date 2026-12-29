@@ -239,7 +239,7 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
     if (!scope && !changed) continue;
     const owner = scope && byScope.get(scope);
     const res = owner && owner.files.has(rel) ? owner
-      : results.find(r => r.files.has(rel) && rel.endsWith('.d.ts'));
+      : results.find(r => r.files.has(rel) && (rel.endsWith('.d.ts') || !scope));
     if (!res) {
       if (changed || (scope && /\.m?[jt]s$/.test(rel))) {
         problems.push(rel + ': outside the checked projects');
@@ -247,7 +247,11 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
       continue;
     }
     const text = fs.readFileSync(path.join(root, rel), 'utf8');
-    if (changed) {
+    if (rel.startsWith('kits/')) {
+      for (const escape of escapes(rel, text)) {
+        problems.push(rel + ': kit must have zero unchecked types: ' + escape.slice(0, 100));
+      }
+    } else if (changed) {
       for (const escape of newEscapes(rel, policy.old(rel), text)) {
         if (escape.startsWith('@ts-')) continue;
         problems.push(rel + ': new unchecked type: ' + escape.slice(0, 100));

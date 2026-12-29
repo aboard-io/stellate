@@ -2,7 +2,7 @@
 // Zero static node:* imports so AudioKit imports cleanly in browsers too.
 import { isNode, readBytes } from '../shared/assets.mjs';
 import { hostCall, KitError, KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertFiniteNumber, assertNonEmptyString, assertRecord, assertSafeInteger, zeroPos } from '../shared/validate.mjs';
+import { assertFiniteNumber, assertNonEmptyString, assertSafeInteger, readOptionalFields, zeroPos } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./hosts.d.ts').AudioHostKind} AudioHostKind
@@ -37,9 +37,41 @@ function frameCount(blocks, frames) {
   return total;
 }
 
-const NODE_PATH = 'node:path';
-const NODE_MODULE = 'node:module';
-const NODE_URL = 'node:url';
+/**
+ * Parse and validate an engine status snapshot returned by WASM.
+ * @param {unknown} raw
+ * @returns {AudioHostStatus}
+ */
+function parseAudioHostStatus(raw) {
+  const fields = readOptionalFields(raw, 'status', 'Audio host status');
+  /** @type {AudioHostStatus['transport']} */
+  let transport;
+  const rawTransport = fields.get('transport');
+  if (rawTransport !== undefined && typeof rawTransport === 'object' && rawTransport !== null && !Array.isArray(rawTransport)) {
+    const tf = readOptionalFields(rawTransport, 'status.transport', 'Transport status');
+    const playing = Boolean(tf.get('playing'));
+    const bar = tf.get('bar');
+    const step = tf.get('step');
+    const bpm = tf.get('bpm');
+    const mode = tf.get('mode');
+    transport = {
+      playing,
+      ...(typeof bar === 'number' ? { bar } : {}),
+      ...(typeof step === 'number' ? { step } : {}),
+      ...(typeof bpm === 'number' ? { bpm } : {}),
+      ...(typeof mode === 'string' ? { mode } : {}),
+    };
+  }
+  const cpu = fields.get('cpu');
+  const peakL = fields.get('peakL');
+  const peakR = fields.get('peakR');
+  return {
+    ...(transport !== undefined ? { transport } : {}),
+    ...(typeof cpu === 'number' ? { cpu } : {}),
+    ...(typeof peakL === 'number' ? { peakL } : {}),
+    ...(typeof peakR === 'number' ? { peakR } : {}),
+  };
+}
 
 /** @type {Map<string, Promise<Uint8Array>>} */
 const bankFileCache = new Map();
@@ -101,41 +133,45 @@ export async function createNodeHeadlessHost(opts = {}) {
   if (!isNode) {
     throw new KitError('UNSUPPORTED_ENV', '', 'createNodeHeadlessHost() is only supported in Node.');
   }
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Headless host options');
-  if (safeOpts['engineDir'] !== undefined && typeof safeOpts['engineDir'] !== 'string') {
+  const safeOpts = readOptionalFields(opts, 'opts', 'Headless host options');
+  const rawEngineDir = safeOpts.get('engineDir');
+  if (rawEngineDir !== undefined && typeof rawEngineDir !== 'string') {
     throw new KitTypeError('INVALID_TYPE', 'opts.engineDir', 'opts.engineDir must be a string.');
   }
-  const sampleRate = safeOpts['sampleRate'] === undefined
+  const rawSampleRate = safeOpts.get('sampleRate');
+  const sampleRate = rawSampleRate === undefined
     ? 48000
-    : assertFiniteNumber(safeOpts['sampleRate'], 'opts.sampleRate', 'Sample rate');
+    : assertFiniteNumber(rawSampleRate, 'opts.sampleRate', 'Sample rate');
   if (sampleRate <= 0) {
     throw new KitRangeError('OUT_OF_RANGE', 'opts.sampleRate', 'Sample rate must be positive.');
   }
-  const blockSize = safeOpts['blockSize'] === undefined
+  const rawBlockSize = safeOpts.get('blockSize');
+  const blockSize = rawBlockSize === undefined
     ? 128
-    : Math.max(16, Math.min(512, Math.round(assertFiniteNumber(safeOpts['blockSize'], 'opts.blockSize', 'Block size'))));
+    : Math.max(16, Math.min(512, Math.round(assertFiniteNumber(rawBlockSize, 'opts.blockSize', 'Block size'))));
 
   /** @type {AudioBankName[]} */
   const bankNames = [];
-  if (safeOpts['loadBanks'] === true) {
+  const rawLoadBanks = safeOpts.get('loadBanks');
+  if (rawLoadBanks === true) {
     bankNames.push('samples', 'tables');
-  } else if (Array.isArray(safeOpts['loadBanks'])) {
-    for (const [i, n] of safeOpts['loadBanks'].entries()) {
+  } else if (Array.isArray(rawLoadBanks)) {
+    for (const [i, n] of rawLoadBanks.entries()) {
       if (n === 'samples' || n === 'tables' || n === 'gm') bankNames.push(n);
       else throw new KitTypeError('UNKNOWN_VALUE', `opts.loadBanks[${i}]`,
         'Choose samples, tables or gm.');
     }
-  } else if (safeOpts['loadBanks'] !== undefined && safeOpts['loadBanks'] !== false) {
+  } else if (rawLoadBanks !== undefined && rawLoadBanks !== false) {
     throw new KitTypeError('INVALID_TYPE', 'opts.loadBanks', 'opts.loadBanks must be a boolean or bank name list.');
   }
 
   const [pathLib, modLib, urlLib] = await Promise.all([
-    /** @type {Promise<{ resolve(...p: string[]): string; dirname(p: string): string; join(...p: string[]): string }>} */ (import(NODE_PATH)),
-    /** @type {Promise<{ createRequire(u: string): (id: string) => unknown }>} */ (import(NODE_MODULE)),
-    /** @type {Promise<{ fileURLToPath(u: string): string; pathToFileURL(p: string): URL }>} */ (import(NODE_URL)),
+    import('node:path'),
+    import('node:module'),
+    import('node:url'),
   ]);
   const defaultEngineDir = pathLib.resolve(pathLib.dirname(urlLib.fileURLToPath(import.meta.url)), '../../ui');
-  const engineDir = pathLib.resolve(typeof safeOpts['engineDir'] === 'string' && safeOpts['engineDir'] ? safeOpts['engineDir'] : defaultEngineDir);
+  const engineDir = pathLib.resolve(typeof rawEngineDir === 'string' && rawEngineDir ? rawEngineDir : defaultEngineDir);
   const req = modLib.createRequire(import.meta.url);
   /**
    * @typedef {{
@@ -230,7 +266,9 @@ export async function createNodeHeadlessHost(opts = {}) {
     const b = allocStr(json);
     try {
       const text = mod.UTF8ToString(mod._s88_call(a, b));
-      return /** @type {unknown} */ (JSON.parse(text));
+      /** @type {unknown} */
+      const parsed = JSON.parse(text);
+      return parsed;
     } finally {
       mod._free(a);
       mod._free(b);
@@ -246,7 +284,9 @@ export async function createNodeHeadlessHost(opts = {}) {
     callSync,
     status(tape = 0) {
       ensureHost(disposed);
-      return /** @type {AudioHostStatus} */ (JSON.parse(mod.UTF8ToString(mod._s88_status(tape ? 1 : 0))));
+      /** @type {unknown} */
+      const parsed = JSON.parse(mod.UTF8ToString(mod._s88_status(tape ? 1 : 0)));
+      return parseAudioHostStatus(parsed);
     },
     start: async () => { callSync('play'); },
     stop: async () => { callSync('stop'); },
@@ -319,18 +359,20 @@ export function createBrowserHost(backend, opts = {}) {
     throw new KitTypeError('MISSING_FIELD', 'backend.removeEventListener',
       'A backend that subscribes must also unsubscribe.');
   }
-  const safeOpts = assertRecord(opts, 'opts', 'Browser host options');
-  const sampleRate = safeOpts['sampleRate'] === undefined
+  const safeOpts = readOptionalFields(opts, 'opts', 'Browser host options');
+  const rawSampleRate = safeOpts.get('sampleRate');
+  const sampleRate = rawSampleRate === undefined
     ? 48000
-    : assertFiniteNumber(safeOpts['sampleRate'], 'opts.sampleRate', 'Sample rate');
+    : assertFiniteNumber(rawSampleRate, 'opts.sampleRate', 'Sample rate');
   if (sampleRate <= 0) throw new KitRangeError('OUT_OF_RANGE', 'opts.sampleRate', 'Sample rate must be positive.');
-  const blockSize = safeOpts['blockSize'] === undefined
+  const rawBlockSize = safeOpts.get('blockSize');
+  const blockSize = rawBlockSize === undefined
     ? 128
-    : assertSafeInteger(safeOpts['blockSize'], 1, 16384, 'opts.blockSize', 'Block size');
+    : assertSafeInteger(rawBlockSize, 1, 16384, 'opts.blockSize', 'Block size');
 
   const hasNativeBridge = typeof globalThis !== 'undefined'
     && Boolean(Reflect.get(globalThis, '__JUCE__'));
-  const rawKind = safeOpts['kind'];
+  const rawKind = safeOpts.get('kind');
   /** @type {AudioHostKind} */
   let kind;
   if (rawKind === undefined) {
@@ -408,20 +450,22 @@ export function createBrowserHost(backend, opts = {}) {
  * @returns {MockAudioHost}
  */
 export function createMockHost(handlers = {}, opts = {}) {
-  const safeHandlers = handlers === undefined ? {} : assertRecord(handlers, 'handlers', 'Mock handlers');
-  for (const [name, fn] of Object.entries(safeHandlers)) {
+  const safeHandlers = readOptionalFields(handlers, 'handlers', 'Mock handlers');
+  for (const [name, fn] of safeHandlers.entries()) {
     if (typeof fn !== 'function') {
       throw new KitTypeError('INVALID_TYPE', 'handlers.' + name, 'Expected a command handler.');
     }
   }
-  const safeOpts = assertRecord(opts, 'opts', 'Mock host options');
-  const sampleRate = safeOpts['sampleRate'] === undefined
+  const safeOpts = readOptionalFields(opts, 'opts', 'Mock host options');
+  const rawSampleRate = safeOpts.get('sampleRate');
+  const sampleRate = rawSampleRate === undefined
     ? 48000
-    : assertFiniteNumber(safeOpts['sampleRate'], 'opts.sampleRate', 'Sample rate');
+    : assertFiniteNumber(rawSampleRate, 'opts.sampleRate', 'Sample rate');
   if (sampleRate <= 0) throw new KitRangeError('OUT_OF_RANGE', 'opts.sampleRate', 'Sample rate must be positive.');
-  const blockSize = safeOpts['blockSize'] === undefined
+  const rawBlockSize = safeOpts.get('blockSize');
+  const blockSize = rawBlockSize === undefined
     ? 128
-    : assertSafeInteger(safeOpts['blockSize'], 1, 16384, 'opts.blockSize', 'Block size');
+    : assertSafeInteger(rawBlockSize, 1, 16384, 'opts.blockSize', 'Block size');
 
   /** @type {MockCallRecord[]} */
   const log = [];
@@ -440,9 +484,10 @@ export function createMockHost(handlers = {}, opts = {}) {
       ensureHost(disposed);
       assertNonEmptyString(cmd, 'cmd', 'Audio command');
       log.push({ cmd, args: [...args] });
-      const handler = Object.hasOwn(safeHandlers, cmd) ? safeHandlers[cmd] : undefined;
+      const handler = safeHandlers.get(cmd);
       return typeof handler === 'function'
-        ? hostCall('handlers.' + cmd, () => handler(...args)) : true;
+        ? hostCall('handlers.' + cmd, () => Reflect.apply(handler, undefined, args))
+        : true;
     },
     start: async () => {
       ensureHost(disposed);

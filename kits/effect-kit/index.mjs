@@ -6,7 +6,7 @@ import { definePart } from '../command-kit/index.mjs';
 import { FxMeasure, FxPictures } from '../../ui/lib/audio-visuals/index.mjs';
 import { readJson, optionalAsset } from '../shared/assets.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertNonEmptyString, assertRecord, deepFreeze } from '../shared/validate.mjs';
+import { assertDenseArray, assertNonEmptyString, assertObject, deepFreeze, readFields, readOptionalFields } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('../command-kit/index.js').Command} Command
@@ -68,26 +68,58 @@ export const EFFECT_LABS = deepFreeze([
  * @returns {Promise<Record<string, never> | readonly EffectLabFace[]>}
  */
 export async function loadEffectLabFaces() {
-  const data = await optionalAsset(FACES_URL, readJson, /** @type {Record<string, never>} */ ({}));
-  return /** @type {Record<string, never> | readonly EffectLabFace[]} */ (data);
+  const data = await optionalAsset(FACES_URL, readJson, null);
+  if (data === null) {
+    /** @type {Record<string, never>} */
+    const empty = {};
+    return empty;
+  }
+  const items = assertDenseArray(data, 'faces', 'Effect lab faces');
+  /** @type {EffectLabFace[]} */
+  const faces = items.map((raw, i) => {
+    const f = readFields(raw, `faces[${i}]`, `Effect lab face ${i}`);
+    const name = assertNonEmptyString(f.get('name'), `faces[${i}].name`, 'Face name');
+    const lineRaw = f.get('line');
+    const line = typeof lineRaw === 'string' ? lineRaw : '';
+    const front = assertDenseArray(f.get('front'), `faces[${i}].front`, 'Face front controls');
+    return { name, line, front: [...front] };
+  });
+  return faces;
 }
 
 /**
  * @param {string} key
- * @param {EffectLabParamSpec} param
- * @returns {{ type: 'integer' | 'number'; minimum: number; maximum: number }}
+ * @param {unknown} rawParam
+ * @returns {{ param: EffectLabParamSpec; input: { type: 'integer' | 'number'; minimum: number; maximum: number } }}
  */
-function numericInput(key, param) {
-  assertRecord(param, `spec.params.${key}`, `Parameter ${key}`);
-  const minimum = param.min ?? 0;
-  const maximum = param.max ?? 100;
-  const step = param.step ?? 1;
+function parseParam(key, rawParam) {
+  const f = readFields(rawParam, `spec.params.${key}`, `Parameter ${key}`);
+  const minRaw = f.get('min');
+  const maxRaw = f.get('max');
+  const stepRaw = f.get('step');
+  const defRaw = f.get('def');
+  const labelRaw = f.get('label');
+  const tipRaw = f.get('tip');
+  const unitRaw = f.get('unit');
+  const minimum = minRaw === undefined ? 0 : minRaw;
+  const maximum = maxRaw === undefined ? 100 : maxRaw;
+  const step = stepRaw === undefined ? 1 : stepRaw;
   if (typeof minimum !== 'number' || typeof maximum !== 'number' || typeof step !== 'number'
     || ![minimum, maximum, step].every(Number.isFinite) || maximum < minimum || step <= 0) {
     throw new KitRangeError('OUT_OF_RANGE', `spec.params.${key}`, `Invalid range or step for ${key}.`);
   }
   const type = [minimum, maximum, step].every(Number.isInteger) ? 'integer' : 'number';
-  return { type, minimum, maximum };
+  /** @type {EffectLabParamSpec} */
+  const param = {
+    ...(typeof labelRaw === 'string' ? { label: labelRaw } : {}),
+    ...(typeof tipRaw === 'string' ? { tip: tipRaw } : {}),
+    ...(typeof minRaw === 'number' ? { min: minRaw } : {}),
+    ...(typeof maxRaw === 'number' ? { max: maxRaw } : {}),
+    ...(typeof stepRaw === 'number' ? { step: stepRaw } : {}),
+    ...(typeof defRaw === 'number' ? { def: defRaw } : {}),
+    ...(typeof unitRaw === 'string' ? { unit: unitRaw } : {}),
+  };
+  return { param, input: { type, minimum, maximum } };
 }
 
 /**
@@ -115,36 +147,35 @@ function checkValue(key, input, value) {
  * @returns {EffectLabDefinition}
  */
 export function defineEffectLab(spec) {
-  const safeSpec = assertRecord(spec, 'spec', 'Effect lab specification');
-  const id = assertNonEmptyString(safeSpec['id'], 'spec.id', 'Effect lab id').trim();
-  const title = safeSpec['title'] !== undefined ? assertNonEmptyString(safeSpec['title'], 'spec.title', 'Effect lab title') : id;
-  const paramsRaw = safeSpec['params'] !== undefined ? assertRecord(safeSpec['params'], 'spec.params', 'Effect params') : {};
-  const choicesRaw = safeSpec['choices'] !== undefined ? assertRecord(safeSpec['choices'], 'spec.choices', 'Effect choices') : {};
-  const actsRaw = safeSpec['acts'] !== undefined ? assertRecord(safeSpec['acts'], 'spec.acts', 'Effect acts') : {};
-  const initialRaw = safeSpec['initial'] !== undefined ? assertRecord(safeSpec['initial'], 'spec.initial', 'Initial state') : {};
+  assertObject(spec, 'spec', 'Effect lab specification');
+  const id = assertNonEmptyString(spec.id, 'spec.id', 'Effect lab id').trim();
+  const title = spec.title !== undefined ? assertNonEmptyString(spec.title, 'spec.title', 'Effect lab title') : id;
+  const paramsFields = readOptionalFields(spec.params, 'spec.params', 'Effect params');
+  const choicesFields = readOptionalFields(spec.choices, 'spec.choices', 'Effect choices');
+  if (spec.acts !== undefined) assertObject(spec.acts, 'spec.acts', 'Effect acts');
+  if (spec.initial !== undefined) assertObject(spec.initial, 'spec.initial', 'Initial state');
 
   /** @type {Record<string, EffectLabParamSpec>} */
   const params = {};
   /** @type {Record<string, EffectLabChoiceSpec>} */
   const choices = {};
   /** @type {Record<string, Command>} */
-  const acts = /** @type {Record<string, Command>} */ ({ ...actsRaw });
+  const acts = spec.acts ? { ...spec.acts } : {};
 
   /** @type {Array<{ key: string; command: string; input: { type?: 'integer' | 'number'; minimum?: number; maximum?: number; enum?: (string | number)[] }; label: string; doc: string }>} */
   const controls = [];
   /** @type {Map<string, Json>} */
   const defaults = new Map();
-  for (const [key, rawParam] of Object.entries(paramsRaw)) {
-    const param = /** @type {EffectLabParamSpec} */ (rawParam);
-    const input = numericInput(key, param);
-    params[key] = { ...param };
+  for (const [key, rawParam] of paramsFields.entries()) {
+    const { param, input } = parseParam(key, rawParam);
+    params[key] = param;
     defaults.set(key, param.def ?? input.minimum);
     controls.push({ key, command: `set_${key}`, input, label: param.label || key, doc: param.tip || `Set ${param.label || key}` });
   }
-  for (const [key, rawChoice] of Object.entries(choicesRaw)) {
+  for (const [key, rawChoice] of choicesFields.entries()) {
     if (defaults.has(key)) throw new KitTypeError('DUPLICATE_VALUE', `spec.choices.${key}`, `Duplicate control: ${key}.`);
-    const choiceRec = assertRecord(rawChoice, `spec.choices.${key}`, `Choice ${key}`);
-    const vals = assertDenseArray(choiceRec['values'], `spec.choices.${key}.values`, `Choice values for ${key}`);
+    const choiceFields = readFields(rawChoice, `spec.choices.${key}`, `Choice ${key}`);
+    const vals = assertDenseArray(choiceFields.get('values'), `spec.choices.${key}.values`, `Choice values for ${key}`);
     if (!vals.length) {
       throw new KitRangeError('OUT_OF_RANGE', `spec.choices.${key}.values`, `Provide at least one choice for ${key}.`);
     }
@@ -154,22 +185,33 @@ export function defineEffectLab(spec) {
       }
       return v;
     });
-    const labelStr = typeof choiceRec['label'] === 'string' && choiceRec['label'] ? choiceRec['label'] : key;
-    const tipStr = typeof choiceRec['tip'] === 'string' && choiceRec['tip'] ? choiceRec['tip'] : `Choose ${labelStr}`;
-    const defVal = choiceRec['def'];
+    const rawLabel = choiceFields.get('label');
+    const rawTip = choiceFields.get('tip');
+    const labelStr = typeof rawLabel === 'string' && rawLabel ? rawLabel : key;
+    const tipStr = typeof rawTip === 'string' && rawTip ? rawTip : `Choose ${labelStr}`;
+    const defVal = choiceFields.get('def');
     /** @type {EffectLabChoiceSpec} */
     const copiedChoice = {
-      ...(typeof choiceRec['label'] === 'string' ? { label: choiceRec['label'] } : {}),
-      ...(typeof choiceRec['tip'] === 'string' ? { tip: choiceRec['tip'] } : {}),
+      ...(typeof rawLabel === 'string' ? { label: rawLabel } : {}),
+      ...(typeof rawTip === 'string' ? { tip: rawTip } : {}),
       ...(typeof defVal === 'string' || typeof defVal === 'number' ? { def: defVal } : {}),
       values: [...cleanVals],
     };
     choices[key] = copiedChoice;
-    defaults.set(key, /** @type {Json} */ (defVal !== undefined ? defVal : (cleanVals[0] ?? '')));
+    /** @type {Json} */
+    let resolvedDef;
+    if (typeof defVal === 'string' || typeof defVal === 'number') {
+      resolvedDef = defVal;
+    } else if (defVal !== undefined) {
+      throw new KitRangeError('UNKNOWN_VALUE', `initial.${key}`, `Unknown choice for ${key}: ${String(defVal)}.`);
+    } else {
+      resolvedDef = cleanVals[0] ?? '';
+    }
+    defaults.set(key, resolvedDef);
     controls.push({ key, command: `choose_${key}`, input: { enum: [...cleanVals] }, label: labelStr, doc: tipStr });
   }
   /** @type {Record<string, Json>} */
-  const initialState = /** @type {Record<string, Json>} */ ({ ...Object.fromEntries(defaults), ...initialRaw });
+  const initialState = { ...Object.fromEntries(defaults), ...(spec.initial ?? {}) };
   for (const { key, command, input } of controls) {
     if (Object.hasOwn(acts, command)) throw new KitTypeError('DUPLICATE_VALUE', `spec.acts.${command}`, `Duplicate command: ${command}.`);
     checkValue(key, input, initialState[key]);

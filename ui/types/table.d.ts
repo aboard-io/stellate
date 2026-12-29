@@ -227,6 +227,7 @@ interface TableThing {
     [key: string]: unknown;
   };
   lean?: TableHandPose;
+  transform?: TransformProgram;
 }
 
 interface TableState {
@@ -426,6 +427,8 @@ interface S88TabletopApi {
   noteAt(thing: TableThing, high: number, song: Song): number | null;
   material(thing: TableThing, part: string, one?: string): string;
   carried(s: TableState, micIndex: number, pos: unknown): TableMic;
+  setTransform(s: TableState, slot: number, prog: TransformProgram | null): TableState;
+  runTransform(thing: TableThing | null | undefined, notes: TransformNote[], ctx: TransformCtxInput): TransformNote[];
 }
 
 // ======================================================================= thrown (ui/table/throw.js, throw-hand.js)
@@ -541,7 +544,7 @@ interface StandTransformOpts {
   turn?: number;
   tip?: number;
   roll?: number;
-  size?: number | TableVec3;
+  size?: number | TableVec3 | number[];
   glow?: number;
   how?: number[] | null;
 }
@@ -719,7 +722,7 @@ interface StandTouchHit {
 
 interface StandGripRaw {
   at: TableVec3;
-  by?: TableVec3;
+  by?: readonly [number, number, number] | undefined;
   dial?: string;
   tap?: boolean;
   spring?: boolean;
@@ -820,11 +823,144 @@ interface PianoLifeApi {
   rest(px: number): void;
 }
 
+interface TableLookWear {
+  channel: number;
+  note: number;
+  loss: number;
+  count?: number;
+  slot?: number;
+}
+
+interface TableLookMotion {
+  rpm?: number;
+  centre?: boolean;
+  told?: number;
+  dial?: string;
+  channel?: number;
+  raw?: boolean;
+  unit?: boolean;
+  feedback?: number;
+  stroke?: ReadonlyArray<readonly [number, number]>;
+  oneShot?: boolean;
+  pressure?: boolean;
+  osc?: number;
+  period?: number;
+  on?: number;
+  rest?: number;
+  factor?: number;
+  min?: number;
+  bias?: number;
+  pitch?: boolean;
+  wave?: string;
+  restSpin?: number;
+  phase?: number;
+  full?: boolean;
+  gain?: number;
+  threshold?: number;
+  vector?: number;
+  pivot?: readonly [number, number, number];
+  roll?: number;
+  tip?: number;
+  turn?: number;
+  move?: readonly [number, number, number];
+  scale?: readonly [number, number, number];
+  reverseTravel?: boolean;
+}
+
+type TableLookMotionRef = string | number | TableLookMotion | ReadonlyArray<string | number | TableLookMotion> | null | undefined;
+
+interface TableLookHandle {
+  dial: string;
+  by?: readonly [number, number, number];
+  at: readonly [number, number, number];
+  motion?: TableLookMotionRef;
+  shape?: string;
+}
+
+interface TableLookStand {
+  type?: string;
+  centre?: readonly [number, number, number];
+  span?: number | readonly number[];
+  pose: {
+    x: number;
+    y: number;
+    z: number;
+    tip: number;
+    roll: number;
+    turn?: number;
+  };
+}
+
+interface TableLookSpiralSpec {
+  radius: number;
+  apex: number;
+  turns: number;
+  growth: number;
+  spire: number;
+  pitch: number;
+  canal: number;
+  knobs: number;
+  relief: number;
+  flare: number;
+  slit: number;
+  angle: number;
+  wall?: number;
+  of?: string;
+  lip?: string;
+}
+
+interface TableLookPiece {
+  of: string;
+  at: readonly [number, number, number];
+  piece: number;
+  size?: readonly [number, number, number];
+  rod?: readonly [number, number];
+  rings?: ReadonlyArray<readonly [number, number]>;
+  line?: ReadonlyArray<readonly [number, number, number]>;
+  radii?: readonly number[];
+  radius?: number;
+  depth?: number;
+  inlet?: number;
+  curvature?: number;
+  undercut?: number;
+  arch?: ReadonlyArray<readonly [number, number, number, number?, number?]>;
+  side?: number;
+  outline?: ReadonlyArray<readonly [number, number]>;
+  thickness?: number;
+  edge?: number;
+  spiral?: number | TableLookSpiralSpec;
+  group?: number;
+  axis?: 'x' | 'y' | 'z' | string;
+  angle?: number;
+  turn?: number;
+  offset?: number;
+  mount?: Pick<StandTransformOpts, 'x' | 'y' | 'z' | 'turn' | 'tip' | 'roll'>;
+  motion?: TableLookMotionRef;
+  colour?: string | readonly [number, number, number] | null;
+  holder?: boolean;
+  stretch?: boolean;
+  bloom?: TableLookMotion;
+  until?: number;
+  flat?: number | readonly number[];
+  glow?: string | TableLookMotion;
+}
+
+interface TableLookDescription {
+  stand?: TableLookStand | null;
+  path?: ReadonlyArray<readonly [number, number, number, number]>;
+  draw: readonly TableLookPiece[];
+  motions: Readonly<Record<string, TableLookMotion>>;
+  handles: readonly TableLookHandle[];
+  wear?: Readonly<Record<string, TableLookWear>>;
+  outlets: ReadonlyArray<readonly number[] | undefined>;
+  frames?: ReadonlyArray<readonly number[]>;
+}
+
 interface TableLookSpec {
   shapes(K: StandShapeKit): Record<string, RoomMeshData>;
   draw(P: StandDrawPen, t: StandThingArg): void;
-  ends?: { in?: ReadonlyArray<readonly number[]>; out?: ReadonlyArray<readonly number[]>; wheel?: readonly [number, number, number, number] };
-  moving?(t: StandThingArg): boolean;
+  ends?: { in?: ReadonlyArray<readonly number[] | undefined>; out?: ReadonlyArray<readonly number[] | undefined>; wheel?: readonly [number, number, number, number] };
+  moving?: ((t: StandThingArg) => boolean) | undefined;
   steep?: number;
   front?: boolean;
   sits?: boolean;
@@ -1275,6 +1411,9 @@ interface TapeTableState {
   run?: boolean;
   back?: boolean;
   from: number;
+  start?: number;
+  ox?: number;
+  oy?: number;
   tape?: unknown;
   heads: TapeHeadItem[];
   things: TapeThingItem[];
@@ -1315,9 +1454,44 @@ interface TapeSectionItem {
   off: number;
 }
 
+interface TapeHangInfo {
+  k: number;
+  c: number[];
+  m: number[];
+  mid: number[];
+  half: number;
+  r: number;
+  flat: boolean;
+  size: number;
+  off: number;
+}
+
+interface TapeSolvedPart {
+  z0: number;
+  z1: number;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  cx?: number;
+  cy?: number;
+  len: number;
+  from: number;
+  arc?: boolean;
+  turn?: number;
+  sag?: number;
+  hang?: boolean;
+  hung?: number;
+  low?: number;
+  k?: number;
+  h0?: TapeHangInfo;
+  h1?: TapeHangInfo;
+}
+
 interface TapeSolvedPath {
   length: number;
-  parts: Array<{ z0: number; z1: number }>;
+  parts: TapeSolvedPart[];
+  rubs?: Array<{ at: number; on: number }>;
 }
 
 interface S88TapePathApi {
@@ -1325,10 +1499,12 @@ interface S88TapePathApi {
   readonly MID: number;
   free(x: TapeHeadItem | TapeThingItem): boolean;
   hangs(x: { kind: string }): boolean;
+  wraps?(x: TapeThingItem): boolean;
+  pull?(things: TapeThingItem[]): number;
   height(x: TapeHeadItem | TapeThingItem): number;
   radius(x: TapeThingItem): number;
   solve(tape: TapeTableState): TapeSolvedPath;
-  point(p: TapeSolvedPath, s: number): { x: number; y: number; z: number };
+  point(p: TapeSolvedPath, s: number): { x: number; y: number; z: number; ux?: number; uy?: number; climb?: number };
   nearest(p: TapeSolvedPath, x: number, y: number): { s: number; d: number };
 }
 
@@ -1345,6 +1521,7 @@ interface S88TapeTimeApi {
 interface S88TapeHeadsApi {
   GOOD: Record<string, number>;
   PRESETS: Record<string, Record<string, Record<string, number>>>;
+  shapes(): Record<string, RoomMeshData>;
 }
 
 interface TapeRoomView {
@@ -1457,6 +1634,12 @@ interface S88TableMaterialsApi {
 
 interface S88TapeMaterialsApi {
   NUMBER: Record<string, number>;
+  KIND?: Record<string, number>;
+  FIRST?: number;
+  SEEN?: string;
+  MADE?: string;
+  MOVED?: string;
+  picture?(gl: WebGL2RenderingContext, program: unknown, lit: string): unknown;
 }
 
 interface RoomHudControl {
@@ -1475,6 +1658,8 @@ interface RoomHudController {
   openPlate(slot: number): void;
   closePlate?(slot?: number | null): void;
   openPlates(): number[];
+  openTransform?(slotArg?: number): void;
+  closeTransform?(): void;
   addAt(xy: TableVec2): void;
   announce(text: string): void;
   panning(): boolean;
@@ -1604,7 +1789,7 @@ interface S88PlainApi {
   slider(o: Record<string, unknown>): HTMLElement;
   fader(o: Record<string, unknown>): HTMLElement;
   tools(o: Record<string, unknown>): HTMLElement;
-  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | '-' | null | undefined | false>, opts?: { label?: string; closed?: () => void }): HTMLElement | void;
+  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { label?: string; closed?: () => void }): HTMLElement | void;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void): HTMLElement;
   closeMenu(): void;
   dismissed(e: Event): boolean;
@@ -1679,12 +1864,104 @@ interface Window {
   S88Surface?: S88SurfaceGlobalApi;
 }
 
-interface ParamDef {
-  step?: number;
+interface TapeRoomInternalState {
+  table: TapeTableState | null;
+  path: TapeSolvedPath | null;
+  now: {
+    state?: string;
+    works?: number[];
+    pos?: number;
+    bpm?: number;
+    age?: number;
+    lamp?: number[];
+    moves?: number[];
+    knocks?: number[];
+    rubs?: number[];
+    sways?: number[];
+    pads?: number[];
+    turns?: number[];
+    swings?: number[];
+    heads?: number[];
+    run?: number;
+    speed?: number;
+  } | null;
+  at: number;
+  pos: number;
+  have: number;
+  sel: string;
+  over: string;
+  pads: number[];
+  straight: number;
+  view: TapeRoomView;
+  goal: TapeRoomView | null;
+  follow: boolean;
+  held: boolean;
+  close: [number, number, number];
+  slice: number;
+  turnAsk: number;
+  w: number;
+  h: number;
+  vp: Float32Array | null;
+  eye: [number, number, number];
+  eye2?: [number, number, number] | null;
+  spots: number[];
+  dust: Array<{ x: number; y: number; z: number; vx: number; vy: number; vz: number; a: number; r: number; c: number[] }>;
+  lamp: number[];
+  lampAt?: number[];
+  lampCol?: [number, number, number][];
+  turns: number[];
+  swings: number[];
+  still: boolean;
+  tapeKey: string;
+  sides: Record<number, Record<number, number>>;
+  moves: number[] | null;
+  moved: number[] | null;
+  movedAt: number;
+  movedIn: number;
+  hidden: Set<string>;
+  studio?: {
+    room(): { w: number; h: number; d: number; floor?: number; wall?: number };
+    sun(d: number, yaw: number): { sun: number[]; lvp: Float32Array };
+    level: number;
+    light?(): void;
+  };
+  renewed?: () => void;
+  hangs?: Record<number, TapeHangInfo>;
+  guests?: TapeRoomGuest | null;
+  hud?: TapeRoomGuest | null;
+  hudFrame?: RoomDrawRow[] | null;
+  bows?: Float32Array;
+  bpm?: number;
+  calls?: number;
+  crisp?: boolean;
+  dir?: [number, number, number];
+  feet?: { floor: number[][] | number[]; near: number[][] | number[] };
+  fine?: number;
+  fitted?: string;
+  front?: boolean;
+  most?: number;
+  nowAt?: number;
+  pokes?: Float32Array;
+  quick?: boolean;
+  reach?: number;
+  right?: [number, number, number];
+  roll?: number;
+  run?: number;
+  shot?: { eye: [number, number, number]; dir: [number, number, number]; right: [number, number, number]; up: [number, number, number]; fov: number; vp: Float32Array } | null;
+  shown?: boolean;
+  sized?: string;
+  spin?: Record<number, Float32Array>;
+  srcs?: Float32Array;
+  sunYaw?: number;
+  sways?: Float32Array;
+  unit?: number;
+  up?: [number, number, number];
+  was?: Record<number, { x: number; y: number }>;
+  window?: { rect: [number, number, number, number]; at: TableVec3; yaw: number; pitch: number; wide: number } | null;
 }
 
-interface S88DroneVoicesApi {
-  PRESETS?: Array<{ id: string; name: string }>;
+interface ParamDef {
+  step?: number;
 }
 
 // ======================================================================= global var declarations (none duplicated elsewhere)

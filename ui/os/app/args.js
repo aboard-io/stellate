@@ -54,8 +54,8 @@ C.about({
   // transformation toolkit (ui/os/app/transforms.js)
   'transform.r': num('Grid row, from 0', 0, 7), 'transform.c': num('Grid column, from 0', 0, 15),
   'transform.toR': num('Destination grid row, from 0', 0, 7), 'transform.toC': num('Destination grid column, from 0', 0, 15),
-  'transform.tile': word('Tile id', () => (W.S88TransformTiles?.LIST || []).map((/** @type {any} */ x) => x.id)),
-  'transform.preset': word('Built-in preset id', () => (W.S88Transforms?.PRESETS || []).map((/** @type {any} */ x) => x.id)),
+  'transform.tile': word('Tile id', () => (window.S88TransformTiles?.LIST || []).map(x => x.id)),
+  'transform.preset': word('Built-in preset id', () => (window.S88Transforms?.PRESETS || []).map(x => x.id)),
   'transform.params': say('Tile parameter overrides'), 'transform.program': say('Inline transform grid program object'),
   'transform.spl': say('SPL source text of a transform program'),
   'transform.live': say('Keep linked live to the source notes (true) or write out (false)'),

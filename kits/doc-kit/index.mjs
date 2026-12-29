@@ -4,14 +4,15 @@
 import * as markedModule from '../../ui/vendor/marked.js';
 import { createHelp, vouch } from '../command-kit/index.mjs';
 import { isNode, readText, optionalAsset } from '../shared/assets.mjs';
-import { KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertNonEmptyString, assertRecord } from '../shared/validate.mjs';
+import { KitError, KitTypeError } from '../shared/errors.mjs';
+import { assertDenseArray, assertNonEmptyString, assertObject, readFields, readOptionalFields } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('../command-kit/index.js').Call} Call
  * @typedef {import('../command-kit/index.js').Found} Found
  * @typedef {import('../command-kit/index.js').HelpSource} HelpSource
  * @typedef {import('../command-kit/index.js').Hint} Hint
+ * @typedef {import('./index.d.ts').DocHeading} DocHeading
  * @typedef {import('./index.d.ts').PlayableDocCell} PlayableDocCell
  * @typedef {import('./index.d.ts').ParsedPlayableDoc} ParsedPlayableDoc
  * @typedef {import('./index.d.ts').ParsePlayableDocOptions} ParsePlayableDocOptions
@@ -22,15 +23,77 @@ import { assertDenseArray, assertNonEmptyString, assertRecord } from '../shared/
  */
 
 /** @typedef {{ type: string; raw: string; text?: string; depth?: number; lang?: string }} MarkedToken */
-/** @type {{ lexer(src: string): readonly MarkedToken[] }} */
-const marked = /** @type {{ default?: { lexer(src: string): readonly MarkedToken[] } }} */ (/** @type {unknown} */ (markedModule)).default
-  ?? /** @type {{ marked: { lexer(src: string): readonly MarkedToken[] } }} */ (/** @type {unknown} */ (globalThis)).marked;
-const NODE_PATH = 'node:path';
-const NODE_URL = 'node:url';
+/** @typedef {{ lexer(src: string): readonly MarkedToken[] }} MarkedApi */
+
+/**
+ * @param {unknown} value
+ * @returns {value is MarkedApi}
+ */
+function isMarkedApi(value) {
+  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'lexer') === 'function';
+}
+
+/** @returns {MarkedApi} */
+function resolveMarked() {
+  const fromDefault = Reflect.get(markedModule, 'default');
+  if (isMarkedApi(fromDefault)) return fromDefault;
+  if (isMarkedApi(markedModule)) return markedModule;
+  const fromGlobal = Reflect.get(globalThis, 'marked');
+  if (isMarkedApi(fromGlobal)) return fromGlobal;
+  throw new KitError('IO_ERROR', 'marked', 'Marked markdown lexer failed to initialize.');
+}
+
+const marked = resolveMarked();
 const KITS_ROOT_URL = new URL('../', import.meta.url);
 
 /** @param {URL} url */
 const readTextOptional = url => optionalAsset(url, readText, null);
+
+/**
+ * Validate a pre-parsed playable document object at the runtime boundary.
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {ParsedPlayableDoc}
+ */
+function parseDocInput(value, path) {
+  const fields = readFields(value, path, 'ParsedPlayableDoc');
+  const title = fields.get('title');
+  const text = fields.get('text');
+  const rawHeadings = fields.get('headings');
+  const rawCells = fields.get('cells');
+  if (typeof title !== 'string' || typeof text !== 'string' || !Array.isArray(rawHeadings) || !Array.isArray(rawCells)) {
+    throw new KitTypeError('INVALID_TYPE', path, `${path} must be a ParsedPlayableDoc.`);
+  }
+  const rawId = fields.get('id');
+  const id = typeof rawId === 'string' ? rawId : '';
+  /** @type {DocHeading[]} */
+  const headings = rawHeadings.map((h, hi) => {
+    const hf = readFields(h, `${path}.headings[${hi}]`, 'Doc heading');
+    const hText = hf.get('heading');
+    const level = hf.get('level');
+    const line = hf.get('line');
+    return {
+      level: typeof level === 'number' ? level : 1,
+      heading: typeof hText === 'string' ? hText : '',
+      line: typeof line === 'number' ? line : 1,
+    };
+  });
+  /** @type {PlayableDocCell[]} */
+  const cells = rawCells.map((c, ci) => {
+    const cf = readFields(c, `${path}.cells[${ci}]`, 'Playable doc cell');
+    const flagsRaw = cf.get('flags');
+    const usesRaw = cf.get('uses');
+    return {
+      index: typeof cf.get('index') === 'number' ? Number(cf.get('index')) : ci,
+      line: typeof cf.get('line') === 'number' ? Number(cf.get('line')) : 1,
+      flags: Array.isArray(flagsRaw) ? flagsRaw.map(String) : [],
+      code: typeof cf.get('code') === 'string' ? String(cf.get('code')) : '',
+      uses: Array.isArray(usesRaw) ? usesRaw.map(String) : [],
+      heading: typeof cf.get('heading') === 'string' ? String(cf.get('heading')) : '',
+    };
+  });
+  return { id, title, headings, cells, text };
+}
 
 /**
  * Collect exported symbol names recursively across a Kit's local relative `.d.ts` barrels.
@@ -81,20 +144,22 @@ export function parsePlayableDoc(markdown, opts = {}) {
   if (typeof markdown !== 'string') {
     throw new KitTypeError('INVALID_TYPE', 'markdown', 'Markdown source must be a string.');
   }
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Parse options');
-  if (safeOpts['id'] !== undefined && typeof safeOpts['id'] !== 'string') {
+  const safeOpts = readOptionalFields(opts, 'opts', 'Parse options');
+  const rawId = safeOpts.get('id');
+  const rawTitle = safeOpts.get('title');
+  if (rawId !== undefined && typeof rawId !== 'string') {
     throw new KitTypeError('INVALID_TYPE', 'opts.id', 'opts.id must be a string.');
   }
-  if (safeOpts['title'] !== undefined && typeof safeOpts['title'] !== 'string') {
+  if (rawTitle !== undefined && typeof rawTitle !== 'string') {
     throw new KitTypeError('INVALID_TYPE', 'opts.title', 'opts.title must be a string.');
   }
-  /** @type {Array<{ level: number; heading: string; line: number }>} */
+  /** @type {DocHeading[]} */
   const headings = [];
   /** @type {PlayableDocCell[]} */
   const cells = [];
   /** @type {Set<string>} */
   const imports = new Set();
-  let title = typeof safeOpts['title'] === 'string' && safeOpts['title'] ? safeOpts['title'] : undefined;
+  let title = typeof rawTitle === 'string' && rawTitle ? rawTitle : undefined;
   let heading = '';
   let line = 1;
 
@@ -119,7 +184,7 @@ export function parsePlayableDoc(markdown, opts = {}) {
     }
     cells.push({ index: cells.length, line: start, flags, code: body, uses: [...imports], heading });
   }
-  const id = typeof safeOpts['id'] === 'string' ? safeOpts['id'] : '';
+  const id = typeof rawId === 'string' ? rawId : '';
   return { id, title: title || id || 'Untitled', headings, cells, text: markdown };
 }
 
@@ -135,28 +200,24 @@ function normalize(text) {
  * @returns {ContextualHelp}
  */
 export function createContextualHelp(opts) {
-  const safeOpts = assertRecord(opts, 'opts', 'Contextual help options');
-  const graph = /** @type {HelpSource | undefined} */ (safeOpts['graph']);
+  assertObject(opts, 'opts', 'Contextual help options');
+  const graph = opts.graph;
   if (!graph || typeof graph !== 'object' || !graph.registry) {
     throw new KitTypeError('INVALID_TYPE', 'opts.graph', 'createContextualHelp requires a CommandKit engine or HelpSource { graph }.');
   }
-  const rawDocs = safeOpts['docs'] !== undefined ? assertDenseArray(safeOpts['docs'], 'opts.docs', 'Docs') : [];
-  const locale = safeOpts['locale'] !== undefined
-    ? /** @type {{ has?(id: string): boolean; t(id: string): string }} */ (assertRecord(safeOpts['locale'], 'opts.locale', 'Locale'))
-    : undefined;
+  const rawDocs = opts.docs !== undefined ? assertDenseArray(opts.docs, 'opts.docs', 'Docs') : [];
+  if (opts.locale !== undefined) {
+    assertObject(opts.locale, 'opts.locale', 'Locale');
+    if (typeof opts.locale.t !== 'function') {
+      throw new KitTypeError('INVALID_TYPE', 'opts.locale.t', 'Locale must provide a t() function.');
+    }
+  }
+  const locale = opts.locale;
 
   const chapters = rawDocs.map((input, i) => {
-    /** @type {ParsedPlayableDoc} */
-    let doc;
-    if (typeof input === 'string') {
-      doc = parsePlayableDoc(input, { id: `doc-${i}` });
-    } else {
-      const rec = assertRecord(input, `opts.docs[${i}]`, `Doc ${i}`);
-      if (typeof rec['title'] !== 'string' || typeof rec['text'] !== 'string' || !Array.isArray(rec['headings']) || !Array.isArray(rec['cells'])) {
-        throw new KitTypeError('INVALID_TYPE', `opts.docs[${i}]`, `Doc ${i} must be a ParsedPlayableDoc.`);
-      }
-      doc = /** @type {ParsedPlayableDoc} */ (/** @type {unknown} */ (rec));
-    }
+    const doc = typeof input === 'string'
+      ? parsePlayableDoc(input, { id: `doc-${i}` })
+      : parseDocInput(input, `opts.docs[${i}]`);
     const headingText = doc.headings.map(h => h.heading).join(' ');
     return { doc, searchText: normalize(`${doc.title} ${headingText} ${doc.text}`) };
   });
@@ -240,8 +301,8 @@ export async function generateKitSummary(kitIdOrDir) {
     baseUrl = new URL(`${input}/`, KITS_ROOT_URL);
   } else if (isNode) {
     const [pathLib, urlLib] = await Promise.all([
-      /** @type {Promise<{ resolve(p: string): string; basename(p: string): string; sep: string }>} */ (import(NODE_PATH)),
-      /** @type {Promise<{ pathToFileURL(p: string): URL }>} */ (import(NODE_URL)),
+      import('node:path'),
+      import('node:url'),
     ]);
     const dir = pathLib.resolve(input);
     fallbackName = pathLib.basename(dir);
@@ -252,12 +313,16 @@ export async function generateKitSummary(kitIdOrDir) {
 
   const pkgText = await readTextOptional(new URL('package.json', baseUrl));
   const skill = (await readTextOptional(new URL('SKILL.md', baseUrl))) || '';
-  const pkg = /** @type {{ name?: string; version?: string }} */ (pkgText ? JSON.parse(pkgText) : { name: fallbackName });
+  /** @type {unknown} */
+  const rawPkg = pkgText ? JSON.parse(pkgText) : null;
+  const pkgFields = rawPkg ? readFields(rawPkg, 'package.json', 'Package manifest') : new Map();
+  const pkgName = pkgFields.get('name');
+  const pkgVersion = pkgFields.get('version');
   const exportsSet = await collectDtsExports(new URL('index.d.ts', baseUrl));
   const firstLine = skill.split('\n').find(l => l.trim() && !l.startsWith('#')) || '';
   return {
-    name: pkg.name || fallbackName,
-    version: pkg.version || '0.0.0',
+    name: typeof pkgName === 'string' && pkgName ? pkgName : fallbackName,
+    version: typeof pkgVersion === 'string' && pkgVersion ? pkgVersion : '0.0.0',
     summary: firstLine.trim(),
     exports: [...exportsSet],
     skillLines: skill ? skill.split('\n').length : 0,

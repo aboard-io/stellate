@@ -10,13 +10,21 @@
 // copy (lab.state) and push() has the commands make the same change; run() is one command by name.
 // Defines window.S88DroneLab {mount, refresh, stop, runtime}.
 'use strict';
-(function (root) {
-const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
+(function (/** @type {typeof globalThis} */ root) {
+const l10n = root.S88L10n || (typeof require === 'function' ? require('./lib/l10n/index.js') : null);
+/** @param {string} id @param {Record<string, string | number>} [vars] @returns {string} */
+const msg = (id, vars) => (typeof l10n === 'object' && l10n !== null && 't' in l10n && typeof l10n.t === 'function' ? l10n.t(id, vars) : id);
 const D = root.S88DroneVoices, L = root.S88LabKit, T = root.S88DroneTunings, P = root.S88DronePlayer, Store = root.S88LabStore;
 const COLORS = ['#1D5BFF', '#E52521', '#00A859', '#7B2CBF'], ON = ['#FFF', '#FFF', '#111', '#FFF']; // (the voices', and the ink on each)
 const FONT = '"Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif', NS = 'http://www.w3.org/2000/svg';
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pct = v => Math.round(v) + '%', signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
-const lab = { state: D ? D.preset('cab55') : null, get run() { return P.run; }, get busy() { return !!P.busy; }, page: null, say: '', box: null, host: null, timer: 0, raf: 0, lfo: 0, held: null, line: '', past: [], tap: null, hosted: null, paint: [], labels: [], meters: [], mods: [] };
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** @param {number} v */
+const pct = v => Math.round(v) + '%';
+/** @param {number} v @param {string} [u] */
+const signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
+/** @type {DroneLabController} */
+const lab = { state: D.preset('cab55'), get run() { return P.run; }, get busy() { return !!P.busy; }, page: null, say: '', box: null, host: null, timer: 0, raf: 0, lfo: 0, held: null, line: '', past: [], tap: null, hosted: null, paint: [], labels: [], meters: [], mods: [] };
 const seen = () => lab.run || lab.tap || null; // what sounds: the lab's own engine, or, as a track's instrument, the song's
 const st = () => lab.state, bpm = () => (root.S88.song && root.S88.song.bpm) || 120;
 /** what the engine says of the drone now: { lfo: [[phase, the four voices' values] x 12], cube, hz, node, insert, out }, or null */

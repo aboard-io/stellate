@@ -4,7 +4,7 @@
 // Zero static node:* imports; works natively in both browsers and Node.
 import { readJson, isNode, optionalAsset } from '../shared/assets.mjs';
 import { KitError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertNonEmptyString, assertRecord } from '../shared/validate.mjs';
+import { assertDenseArray, assertNonEmptyString, assertObject, isRecord, ownProp, readFields, readOptionalFields } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('../command-kit/index.js').Engine} Engine
@@ -12,16 +12,16 @@ import { assertDenseArray, assertNonEmptyString, assertRecord } from '../shared/
  * @typedef {import('../command-kit/index.js').Ran} Ran
  * @typedef {import('../command-kit/index.js').Registry} Registry
  * @typedef {import('../command-kit/index.js').Slices} Slices
- * @typedef {import('./index.d.ts').SplHostOptions<Slices, unknown>} AnySplHostOptions
  * @typedef {import('./index.d.ts').StudioNode} StudioNode
  * @typedef {import('./index.d.ts').StudioSpec} StudioSpec
  * @typedef {import('./index.d.ts').CompileStudioOptions} CompileStudioOptions
  * @typedef {import('./index.d.ts').CompiledAtlasStudio} CompiledAtlasStudio
+ * @typedef {import('./index.d.ts').SplDomainSpec} SplDomainSpec
  * @typedef {import('./index.d.ts').SplSpecCatalog} SplSpecCatalog
+ * @typedef {import('./index.d.ts').SplDiagnostic} SplDiagnostic
  * @typedef {import('./index.d.ts').SplVerifyResult} SplVerifyResult
  */
 
-const NODE_PATH = 'node:path';
 const SPL_SPEC_URL = new URL('./spec.json', import.meta.url);
 const SPL_VERIFY_URL = new URL('../../tools/spl_verify.mjs', import.meta.url);
 
@@ -42,6 +42,16 @@ function resolveCmdId(registry, id) {
 }
 
 /**
+ * Runtime contract check that graph slices satisfy the default State when no custom readState is provided.
+ * @template State
+ * @param {unknown} slices
+ * @returns {slices is State}
+ */
+function isDefaultState(slices) {
+  return typeof slices === 'object' && slices !== null;
+}
+
+/**
  * Create a host-agnostic SPL runtime host bound to any CommandKit (command-graph) engine.
  * Works for experimental apps with tiny state slices as well as the full DAW.
  * @template [State=Slices]
@@ -50,20 +60,23 @@ function resolveCmdId(registry, id) {
  * @returns {import('./index.d.ts').SplHost<State, Library>}
  */
 export function createSplHost(opts) {
-  const safeOpts = assertRecord(opts, 'opts', 'SPL host options');
-  const graph = /** @type {Pick<Engine, 'registry' | 'run' | 'slices'> & Partial<Pick<Engine, 'can'>> | undefined} */ (safeOpts['graph']);
-  if (!graph || typeof graph.registry?.commands?.has !== 'function' || typeof graph.run !== 'function') {
+  assertObject(opts, 'opts', 'SPL host options');
+  const graph = opts.graph;
+  if (!graph || typeof graph !== 'object' || typeof graph.registry?.commands?.has !== 'function' || typeof graph.run !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'opts.graph', 'createSplHost requires a CommandKit engine { graph }.');
   }
-  const readState = safeOpts['readState'];
+  const readState = opts.readState;
   if (readState !== undefined && typeof readState !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'opts.readState', 'opts.readState must be a function.');
   }
-  const rawLibs = safeOpts['libraries'];
-  /** @type {Readonly<Record<string, Library>>} */
-  const libraries = rawLibs === undefined
-    ? Object.create(null)
-    : /** @type {Readonly<Record<string, Library>>} */ ({ ...assertRecord(rawLibs, 'opts.libraries', 'SPL libraries') });
+  /** @type {Map<string, Library>} */
+  const libraries = new Map();
+  if (opts.libraries !== undefined) {
+    assertObject(opts.libraries, 'opts.libraries', 'SPL libraries');
+    for (const [k, v] of Object.entries(opts.libraries)) {
+      libraries.set(k, v);
+    }
+  }
 
   /** @param {string} id */
   const has = id => typeof id === 'string' && resolveCmdId(graph.registry, id) !== null;
@@ -94,9 +107,18 @@ export function createSplHost(opts) {
   /** @param {string} name @returns {Library | null} */
   const lib = name => {
     if (typeof name !== 'string' || !name) return null;
-    return Object.hasOwn(libraries, name) ? /** @type {Library} */ (libraries[name]) : null;
+    return libraries.has(name) ? (libraries.get(name) ?? null) : null;
   };
-  const stateReader = /** @type {(() => State) | undefined} */ (readState);
+  /** @returns {State} */
+  const getState = () => {
+    if (readState) return readState();
+    /** @type {unknown} */
+    const slices = graph.slices;
+    if (!isDefaultState(slices)) {
+      throw new KitTypeError('INVALID_TYPE', 'graph.slices', 'CommandKit engine slices must be an object.');
+    }
+    return slices;
+  };
   return {
     has,
     check,
@@ -104,10 +126,10 @@ export function createSplHost(opts) {
     exec,
     lib,
     get state() {
-      return stateReader ? stateReader() : /** @type {State} */ (/** @type {unknown} */ (graph.slices));
+      return getState();
     },
     get song() {
-      return stateReader ? stateReader() : /** @type {State} */ (/** @type {unknown} */ (graph.slices));
+      return getState();
     },
   };
 }
@@ -121,15 +143,15 @@ export function createSplHost(opts) {
  * @returns {CompiledAtlasStudio}
  */
 export function compileSplStudioToAtlas(studioSpec, opts = {}) {
-  const safeSpec = assertRecord(studioSpec, 'studioSpec', 'Studio specification');
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Compile options');
-  const renderKind = safeOpts['renderKind'];
+  assertObject(studioSpec, 'studioSpec', 'Studio specification');
+  if (opts !== undefined) assertObject(opts, 'opts', 'Compile options');
+  const renderKind = opts.renderKind;
   if (renderKind !== undefined && typeof renderKind !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'opts.renderKind', 'opts.renderKind must be a function.');
   }
-  const rootId = typeof safeSpec['id'] === 'string' && safeSpec['id'] ? safeSpec['id'] : 'spl-studio';
-  const title = typeof safeSpec['title'] === 'string' && safeSpec['title'] ? safeSpec['title'] : 'SPL Studio';
-  const tree = safeSpec['tree'] !== undefined ? safeSpec['tree'] : studioSpec;
+  const rootId = typeof studioSpec.id === 'string' && studioSpec.id ? studioSpec.id : 'spl-studio';
+  const title = typeof studioSpec.title === 'string' && studioSpec.title ? studioSpec.title : 'SPL Studio';
+  const tree = studioSpec.tree !== undefined ? studioSpec.tree : studioSpec;
   /** @type {Set<string>} */
   const leafKinds = new Set();
   /** @type {CompiledAtlasStudio['data']['children']} */
@@ -139,7 +161,7 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
   /** @type {Set<object>} */
   const ancestors = new Set();
   /**
-   * @param {unknown} node
+   * @param {StudioNode | undefined} node
    * @param {string} groupTitle
    * @param {string} path
    */
@@ -149,33 +171,31 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
       throw new KitTypeError('CYCLE', path, 'Studio tree contains a cycle.');
     }
     ancestors.add(node);
-    visitNode(/** @type {StudioNode} */ (node), groupTitle, path);
-    ancestors.delete(node);
-  };
-  /**
-   * @param {StudioNode} node
-   * @param {string} groupTitle
-   * @param {string} path
-   */
-  const visitNode = (node, groupTitle, path) => {
     const kind = typeof node.kind === 'string' && node.kind ? node.kind : 'text';
     if (kind === 'split_h' || kind === 'split_v') {
-      const items = node.items !== undefined ? assertDenseArray(node.items, `${path}.items`, 'Split items') : [];
-      for (let i = 0; i < items.length; i++) visit(items[i], groupTitle, `${path}.items[${i}]`);
+      if (node.items !== undefined) {
+        assertDenseArray(node.items, `${path}.items`, 'Split items');
+        for (let i = 0; i < node.items.length; i++) visit(node.items[i], groupTitle, `${path}.items[${i}]`);
+      }
+      ancestors.delete(node);
       return;
     }
     if (kind === 'panel') {
       visit(node.body, node.title || groupTitle || title, `${path}.body`);
+      ancestors.delete(node);
       return;
     }
     if (kind === 'tabs') {
-      const tabs = node.items !== undefined ? assertDenseArray(node.items, `${path}.items`, 'Tab items') : [];
-      for (let i = 0; i < tabs.length; i++) {
-        const tab = /** @type {StudioNode | undefined} */ (tabs[i]);
-        if (tab && typeof tab === 'object') {
-          visit(tab.body, tab.label || groupTitle || title, `${path}.items[${i}].body`);
+      if (node.items !== undefined) {
+        assertDenseArray(node.items, `${path}.items`, 'Tab items');
+        for (let i = 0; i < node.items.length; i++) {
+          const tab = node.items[i];
+          if (tab && typeof tab === 'object') {
+            visit(tab.body, tab.label || groupTitle || title, `${path}.items[${i}].body`);
+          }
         }
       }
+      ancestors.delete(node);
       return;
     }
     leafKinds.add(kind);
@@ -184,8 +204,9 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
       id,
       name: String(node.title || groupTitle || kind),
       kind: `sdk.${kind}`,
-      data: { sdkNode: { ...node }, graphBound: Boolean(safeOpts['graph']) },
+      data: { sdkNode: { ...node }, graphBound: Boolean(opts.graph) },
     });
+    ancestors.delete(node);
   };
   visit(tree, title, 'studioSpec');
 
@@ -202,12 +223,11 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
 
   /** @type {CompiledAtlasStudio['plugin']['kinds']} */
   const kinds = {};
-  const renderFn = /** @type {((leafKind: string) => unknown) | undefined} */ (renderKind);
   for (const lk of leafKinds) {
     kinds[`sdk.${lk}`] = {
       name: lk,
       say: item => `${item.name} (${lk})`,
-      ...(renderFn ? { open: renderFn(lk) } : {}),
+      ...(renderKind ? { open: renderKind(lk) } : {}),
     };
   }
 
@@ -225,13 +245,168 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
   };
 }
 
+/** @param {unknown} value @returns {string[] | undefined} */
+function optStrings(value) {
+  return Array.isArray(value) ? value.map(String) : undefined;
+}
+
+/**
+ * Validate and materialize `kits/spl-kit/spec.json` at runtime.
+ * @param {unknown} raw
+ * @returns {SplSpecCatalog}
+ */
+function parseSplSpec(raw) {
+  const f = readFields(raw, 'spec', 'SPL spec catalog');
+  /** @type {Record<string, SplDomainSpec>} */
+  const domains = {};
+  for (const [k, v] of readOptionalFields(f.get('domains'), 'spec.domains', 'SPL domains').entries()) {
+    const df = readFields(v, `spec.domains.${k}`, `SPL domain ${k}`);
+    const limitsRaw = df.get('limits');
+    /** @type {Record<string, number> | undefined} */
+    let limits;
+    if (isRecord(limitsRaw)) {
+      limits = {};
+      for (const [lk, lv] of readFields(limitsRaw, `spec.domains.${k}.limits`, 'Domain limits').entries()) {
+        if (typeof lv === 'number') limits[lk] = lv;
+      }
+    }
+    const partsRaw = df.get('parts');
+    /** @type {Record<string, readonly string[]> | undefined} */
+    let parts;
+    if (isRecord(partsRaw)) {
+      parts = {};
+      for (const [pk, pv] of readFields(partsRaw, `spec.domains.${k}.parts`, 'Domain parts').entries()) {
+        if (Array.isArray(pv)) parts[pk] = pv.map(String);
+      }
+    }
+    const lib = df.get('library');
+    const applyCmd = df.get('applyCommand');
+    const builtins = optStrings(df.get('builtins'));
+    const scales = optStrings(df.get('scales'));
+    const chipOps = optStrings(df.get('chipOps'));
+    const disallowed = optStrings(df.get('disallowed'));
+    const joinHelpers = optStrings(df.get('joinHelpers'));
+    const controlHelpers = optStrings(df.get('controlHelpers'));
+    const requiredMeta = optStrings(df.get('requiredMeta'));
+    const requiredFields = optStrings(df.get('requiredFields'));
+    const surfaces = optStrings(df.get('surfaces'));
+    const helpers = optStrings(df.get('helpers'));
+    domains[k] = {
+      description: typeof df.get('description') === 'string' ? String(df.get('description')) : '',
+      ...(typeof lib === 'string' ? { library: lib } : {}),
+      ...(typeof applyCmd === 'string' ? { applyCommand: applyCmd } : {}),
+      ...(limits !== undefined ? { limits } : {}),
+      ...(builtins !== undefined ? { builtins } : {}),
+      ...(scales !== undefined ? { scales } : {}),
+      ...(chipOps !== undefined ? { chipOps } : {}),
+      ...(disallowed !== undefined ? { disallowed } : {}),
+      ...(parts !== undefined ? { parts } : {}),
+      ...(joinHelpers !== undefined ? { joinHelpers } : {}),
+      ...(controlHelpers !== undefined ? { controlHelpers } : {}),
+      ...(requiredMeta !== undefined ? { requiredMeta } : {}),
+      ...(requiredFields !== undefined ? { requiredFields } : {}),
+      ...(surfaces !== undefined ? { surfaces } : {}),
+      ...(helpers !== undefined ? { helpers } : {}),
+    };
+  }
+  /** @type {Record<string, readonly string[]>} */
+  const commands = {};
+  for (const [k, v] of readOptionalFields(f.get('commands'), 'spec.commands', 'SPL commands').entries()) {
+    commands[k] = Array.isArray(v) ? v.map(String) : [];
+  }
+  /** @type {Record<string, { readonly uses: readonly string[]; readonly exports: readonly string[] }>} */
+  const libraries = {};
+  for (const [k, v] of readOptionalFields(f.get('libraries'), 'spec.libraries', 'SPL libraries').entries()) {
+    const lf = readFields(v, `spec.libraries.${k}`, `SPL library ${k}`);
+    libraries[k] = {
+      uses: optStrings(lf.get('uses')) ?? [],
+      exports: optStrings(lf.get('exports')) ?? [],
+    };
+  }
+  return {
+    schemaVersion: typeof f.get('schemaVersion') === 'number' ? Number(f.get('schemaVersion')) : 1,
+    language: typeof f.get('language') === 'string' ? String(f.get('language')) : 'SPL',
+    keywords: optStrings(f.get('keywords')) ?? [],
+    builtinFunctions: optStrings(f.get('builtinFunctions')) ?? [],
+    domains,
+    commands,
+    libraries,
+  };
+}
+
 /**
  * Load kits/spl-kit/spec.json universally (fetch() in browser, lazy node:fs in Node).
  * @returns {Promise<SplSpecCatalog | null>}
  */
 export async function loadSplSpec() {
   const data = await optionalAsset(SPL_SPEC_URL, readJson, null);
-  return /** @type {SplSpecCatalog | null} */ (data);
+  return data === null ? null : parseSplSpec(data);
+}
+
+/**
+ * Validate a result returned by `tools/spl_verify.mjs`.
+ * @param {unknown} raw
+ * @returns {SplVerifyResult}
+ */
+function parseVerifyResult(raw) {
+  const f = readFields(raw, 'result', 'SPL verify result');
+  /** @type {Record<string, string>} */
+  const meta = {};
+  for (const [k, v] of readOptionalFields(f.get('meta'), 'result.meta', 'Verify metadata').entries()) {
+    if (v != null) meta[k] = String(v);
+  }
+  const rawDiags = f.get('diagnostics');
+  /** @type {SplDiagnostic[]} */
+  const diagnostics = Array.isArray(rawDiags)
+    ? rawDiags.map((d, i) => {
+        const df = readFields(d, `result.diagnostics[${i}]`, `Diagnostic ${i}`);
+        const severity = df.get('severity');
+        const code = df.get('code');
+        const line = df.get('line');
+        const col = df.get('col');
+        return {
+          ...(typeof severity === 'string' ? { severity } : {}),
+          ...(typeof code === 'string' ? { code } : {}),
+          message: typeof df.get('message') === 'string' ? String(df.get('message')) : '',
+          ...(typeof line === 'number' ? { line } : {}),
+          ...(typeof col === 'number' ? { col } : {}),
+        };
+      })
+    : [];
+  const compF = readOptionalFields(f.get('compile'), 'result.compile', 'Compile status');
+  const compErr = compF.get('error');
+  const compDetails = compF.get('details');
+  const rawAudio = f.get('audio');
+  /** @type {SplVerifyResult['audio']} */
+  let audio = null;
+  if (isRecord(rawAudio)) {
+    const af = readFields(rawAudio, 'result.audio', 'Audio probe');
+    const frames = af.get('frames');
+    const peak = af.get('peak');
+    const rms = af.get('rms');
+    const hasNaN = af.get('hasNaN');
+    const clipped = af.get('clipped');
+    audio = {
+      ...(typeof frames === 'number' ? { frames } : {}),
+      ...(typeof peak === 'number' ? { peak } : {}),
+      ...(typeof rms === 'number' ? { rms } : {}),
+      ...(typeof hasNaN === 'boolean' ? { hasNaN } : {}),
+      ...(typeof clipped === 'boolean' ? { clipped } : {}),
+    };
+  }
+  return {
+    ok: Boolean(f.get('ok')),
+    file: typeof f.get('file') === 'string' ? String(f.get('file')) : '',
+    kind: typeof f.get('kind') === 'string' ? String(f.get('kind')) : '',
+    meta,
+    diagnostics,
+    compile: {
+      ok: Boolean(compF.get('ok')),
+      ...(typeof compErr === 'string' ? { error: compErr } : {}),
+      ...(compDetails !== undefined ? { details: compDetails } : {}),
+    },
+    audio,
+  };
 }
 
 /**
@@ -245,13 +420,20 @@ export async function verifySplFile(filePath, opts = {}) {
     throw new KitError('UNSUPPORTED_ENV', '', 'verifySplFile() requires Node (runs tools/spl_verify.mjs).');
   }
   const target = assertNonEmptyString(filePath, 'filePath', 'SPL file path');
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Verify options');
-  if (safeOpts['audition'] !== undefined && typeof safeOpts['audition'] !== 'string') {
+  const safeOpts = readOptionalFields(opts, 'opts', 'Verify options');
+  const audition = safeOpts.get('audition');
+  if (audition !== undefined && typeof audition !== 'string') {
     throw new KitTypeError('INVALID_TYPE', 'opts.audition', 'opts.audition must be a string.');
   }
-  const [pathLib, verifier] = await Promise.all([
-    /** @type {Promise<{ resolve(p: string): string }>} */ (import(NODE_PATH)),
-    /** @type {Promise<{ verifySplFile(p: string, o?: { readonly audition?: string }): Promise<SplVerifyResult> }>} */ (import(SPL_VERIFY_URL.href)),
+  const [pathLib, verifierMod] = await Promise.all([
+    import('node:path'),
+    import(SPL_VERIFY_URL.href),
   ]);
-  return verifier.verifySplFile(pathLib.resolve(target), /** @type {{ readonly audition?: string }} */ (safeOpts));
+  const verifyFn = ownProp(verifierMod, 'verifySplFile');
+  if (typeof verifyFn !== 'function') {
+    throw new KitError('IO_ERROR', 'spl_verify', 'SPL verifier module does not export verifySplFile().');
+  }
+  const cleanOpts = audition !== undefined ? { audition } : {};
+  const raw = await Reflect.apply(verifyFn, undefined, [pathLib.resolve(target), cleanOpts]);
+  return parseVerifyResult(raw);
 }

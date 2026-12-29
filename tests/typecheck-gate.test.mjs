@@ -29,8 +29,11 @@ test('reject assertions and open bags, even inside nested types', () => {
     'const bad = value as unknown as Song;',
     'function bad(value?: string) { return value!; }',
     'type Bad = Readonly<Record<string, unknown>>;',
+    'type Alias = { [key: string]: unknown };',
+    'type PropKey = Record<PropertyKey, unknown>;',
+    'type LooseFn = Function;',
     'type Nested = { id: string; more: { value: any } };',
-  ]) assert.ok(newEscapes('test.ts', '', text).length);
+  ]) assert.ok(newEscapes('test.ts', '', text).length, 'expected escape in: ' + text);
   const js = 'const bad = /** @type {Song} */ (/** @type {unknown} */ (raw));';
   assert.equal(newEscapes('test.js', '', js).length, 2);
   assert.deepEqual(newEscapes('test.js', js, js), []);
@@ -127,6 +130,13 @@ test('runTypecheck fails end-to-end on planted faults in an isolated workspace',
     writeFile('ui/types/broken.d.ts', 'export interface Bad { x: NonExistentType; }\n');
     const badDts = await runTypecheck({ root: tmp, ledgerPath });
     assert.equal(badDts.ok, false, 'broken .d.ts must fail with skipLibCheck: false');
+
+    // 5. Plant an open record in kits/ (must fail unconditionally)
+    writeFile('ui/types/broken.d.ts', 'export interface Good { x: string }\n');
+    writeFile('kits/clean.d.ts', 'export type Loose = { [k: string]: unknown };\nexport declare const ok: boolean;\n');
+    const badKit = await runTypecheck({ root: tmp, ledgerPath });
+    assert.equal(badKit.ok, false, 'open record in kits/ must fail unconditionally');
+    writeFile('kits/clean.d.ts', 'export declare const ok: boolean;\n');
 
     writeFile('ui/types/broken.d.ts', 'export interface Good { x: string }');
     writeFile('stray folder/renamed.cts', 'export const ok = true;');

@@ -5,9 +5,8 @@
 (function () {
 'use strict';
 const M = window.S88, O = window.S88Ops;
-const L = window.S88Limits = /** @type {S88LimitsApi} */ ({});
-/** each limit: its key, name, range, unit and what it does (the ranges: SongLimits.cpp LIMIT_FIELDS) */
-L.FIELDS = [
+/** each limit: its key, name, range, unit and what it does (the ranges: SongLimits.cpp LIMIT_FIELDS) @type {LimitField[]} */
+const FIELDS = [
   { key: 'tracks', name: 'TRACKS', lo: 1, hi: M.MAX_TRACKS, unit: '', tip: 'Tracks past this number are silent. They stay in the song' },
   { key: 'voices', name: 'VOICES', lo: 1, hi: 1024, unit: '', tip: 'Notes sounding at once. One more takes the quietest' },
   { key: 'operators', name: 'OPERATORS', lo: 1, hi: 65535, unit: '', tip: 'Operators sounding at once, over every track' },
@@ -18,7 +17,7 @@ L.FIELDS = [
   { key: 'memory', name: 'MEMORY', lo: 64, hi: 1048576, unit: 'KB', tip: 'Samples, drawn tables and cubes together' },
 ];
 /** the starting points, by what they do (SongLimits.cpp LIMIT_PRESETS: tests/ui/limits.js holds the two equal) @type {LimitPreset[]} */
-L.PRESETS = [
+const PRESETS = [
   { name: 'FREE', about: 'No limits', limits: {} },
   { name: '16 BIT 44 KHZ', about: 'The mix at 44.1 kHz in 16 bits. Nothing else is limited', limits: { rate: 44100, bits: 16 } },
   { name: '256 OPERATORS', about: '256 operators, 1536 cycles of effects, 2 MB', limits: { operators: 256, effects: 1536, memory: 2048 } },
@@ -27,23 +26,45 @@ L.PRESETS = [
   { name: '8 BIT 22 KHZ', about: 'Four tracks, four notes, 512 KB, 8 bits held at 22 kHz', limits: { tracks: 4, voices: 4, rate: 22050, bits: 8, memory: 512, converter: '8-BIT' } },
   { name: '3 VOICES', about: 'Three tracks, three notes at once, no room for more', limits: { tracks: 3, voices: 3 } },
 ];
-L.CONVERTERS = ['SONG', 'CLEAN', 'LADDER', '8-BIT'];
-const own = (/** @type {any} */ s) => !!(s && s.limits && typeof s.limits === 'object' && !Array.isArray(s.limits));
-/** a song's limits (none: everything free) @param {any} [s] @returns {SongLimits} */
-L.of = s => { s = s || M.song; return own(s) ? s.limits : {}; };
-/** the preset a song's limits are, or '' @param {any} [s] */
-L.presetOf = s => { const l = JSON.stringify(sorted(L.of(s))), p = L.PRESETS.find(q => JSON.stringify(sorted(q.limits)) === l); return p ? p.name : ''; };
-const sorted = (/** @type {any} */ o) => Object.keys(o).filter(k => o[k]).sort().map(k => [k, o[k]]);
-/** a limit's value said: "8", "FREE", "26040 HZ" @param {string} key @param {any} [s] */
-L.text = (key, s) => { const f = L.FIELDS.find(q => q.key === key), v = /** @type {any} */ (L.of(s))[key]; return v ? v + (f && f.unit ? ' ' + f.unit : '') : key === 'converter' ? 'SONG' : 'FREE'; };
-/** the ops that set one limit (a number, or converter's name; 0 or '' frees it): none if it is so already @param {any} s @param {string} key @param {any} v */
-L.set = (s, key, v) => {
-  const f = L.FIELDS.find(q => q.key === key), to = /** @type {any} */ (Object.assign({}, L.of(s)));
-  if (!f && key !== 'converter') return [];
-  if (f) v = v > 0 ? Math.max(f.lo, Math.min(f.hi, Math.round(v))) : 0;
-  if (v) to[key] = v; else delete to[key];
+const CONVERTERS = ['SONG', 'CLEAN', 'LADDER', '8-BIT'];
+
+/** @param {SongData | null | undefined} s @returns {s is SongData & { limits: SongLimits }} */
+const own = s => !!(s && s.limits && typeof s.limits === 'object' && !Array.isArray(s.limits));
+/** @param {SongData | null} [s] @returns {SongLimits} */
+const of = s => { const src = s || M.song; return own(src) ? src.limits : {}; };
+/** @typedef {'tracks' | 'voices' | 'operators' | 'slots' | 'effects' | 'rate' | 'bits' | 'memory'} NumericLimitKey */
+/** @param {string} k @returns {k is NumericLimitKey} */
+const isNumericKey = k => k === 'tracks' || k === 'voices' || k === 'operators' || k === 'slots' || k === 'effects' || k === 'rate' || k === 'bits' || k === 'memory';
+/** @param {SongLimits} o @param {string} k @returns {number | string | undefined} */
+const readKey = (o, k) => (k === 'converter' ? o.converter : isNumericKey(k) ? o[k] : undefined);
+/** @param {SongLimits} o */
+const sorted = o => Object.keys(o).filter(k => readKey(o, k)).sort().map(k => [k, readKey(o, k)]);
+
+/** @param {SongData | null} [s] */
+const presetOf = s => { const l = JSON.stringify(sorted(of(s))), p = PRESETS.find(q => JSON.stringify(sorted(q.limits)) === l); return p ? p.name : ''; };
+/** @param {string} key @param {SongData | null} [s] */
+const text = (key, s) => { const f = FIELDS.find(q => q.key === key), v = readKey(of(s), key); return v ? v + (f && f.unit ? ' ' + f.unit : '') : key === 'converter' ? 'SONG' : 'FREE'; };
+/** @param {SongData} s @param {string} key @param {unknown} v @returns {Op[]} */
+const set = (s, key, v) => {
+  const f = FIELDS.find(q => q.key === key);
+  /** @type {SongLimits} */
+  const to = Object.assign({}, of(s));
+  if (f && isNumericKey(key)) {
+    const n = typeof v === 'number' ? v : Number(v);
+    const val = n > 0 ? Math.max(f.lo, Math.min(f.hi, Math.round(n))) : 0;
+    if (val) to[key] = val; else delete to[key];
+  } else if (key === 'converter') {
+    const conv = typeof v === 'string' ? v : '';
+    if (conv) to.converter = conv; else delete to.converter;
+  } else {
+    return [];
+  }
   return own(s) && O.equal(to, s.limits) ? [] : [O.set(['limits'], to)];
 };
-/** the ops that make a preset the whole of a song's limits @param {any} s @param {string} name */
-L.preset = (s, name) => { const p = L.PRESETS.find(q => q.name === name); return !p || (own(s) && O.equal(s.limits, p.limits)) ? [] : [O.set(['limits'], Object.assign({}, p.limits))]; };
+/** @param {SongData} s @param {string} name @returns {Op[]} */
+const preset = (s, name) => { const p = PRESETS.find(q => q.name === name); return !p || (own(s) && O.equal(s.limits, p.limits)) ? [] : [O.set(['limits'], Object.assign({}, p.limits))]; };
+
+/** @type {S88LimitsApi} */
+const L = { FIELDS, PRESETS, CONVERTERS, of, presetOf, text, set, preset };
+window.S88Limits = L;
 })();

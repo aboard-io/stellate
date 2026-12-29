@@ -17,25 +17,39 @@
 // What the hand can take is found by place (grasp), and each has a slider of its own for the keyboard (keys).
 // Defines window.S88DroneMachine {mount(parent, api), state, make() -> another, picture(state, width)}.
 'use strict';
-(function (root) {
-const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
+(function (/** @type {typeof globalThis} */ root) {
+const l10n = root.S88L10n || (typeof require === 'function' ? require('./lib/l10n/index.js') : null);
+/** @param {string} id @param {Record<string, string | number>} [vars] @returns {string} */
+const msg = (id, vars) => (typeof l10n === 'object' && l10n !== null && 't' in l10n && typeof l10n.t === 'function' ? l10n.t(id, vars) : id);
 const D = root.S88DroneVoices, T = root.S88DroneTunings, E = root.S88Engrave, TAU = 2 * Math.PI, N = 96, { INK, WHITE } = E, True = root.S88True;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), mix = (a, b, x) => a + (b - a) * x, ease = x => x * x * (3 - 2 * x), LONG = 600; // (the longest the weight here goes to; the panel's goes on to an hour)
-/** one machine: { mount, state, picture }. A page may have as many as it likes, each with its own (a rack's: ui/kit/classics/dronelab.js) */
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** @param {number} a @param {number} b @param {number} x */
+const mix = (a, b, x) => a + (b - a) * x;
+/** @param {number} x */
+const ease = x => x * x * (3 - 2 * x), LONG = 600; // (the longest the weight here goes to; the panel's goes on to an hour)
+/** one machine: { mount, state, picture }. A page may have as many as it likes, each with its own (a rack's: ui/kit/classics/dronelab.js) @returns {S88DroneMachineInstance} */
 const make = () => {
-/** what the plate remembers between two drawings of the page */
-const m = { api: null, box: null, cvs: null, was: 0, soft: new Map(), wheels: [0, 1, 2, 3].map(() => ({ wave: new Float32Array(N), ver: 0, theta: 0, x: 0, y: 0, r: 1 })), beat: 0, run: 0, turned: 0, grit: [0, 0, 0, 0], phase: [0, 0, 0, 0], hz: [0, 0, 0, 0], high: [0, 0, 0, 0], loud: 0, bands: null, busy: false, calm: false, drawn: '', laid: false, drag: null, sel: 0, wide: null, still: null, keys: [], paths: new Map(), ghosts: [] };
+/** what the plate remembers between two drawings of the page @type {S88DroneMachineState} */
+const m = { api: null, box: null, cvs: null, was: 0, soft: new Map(), wheels: [0, 1, 2, 3].map(() => ({ wave: new Float32Array(N), ver: 0, theta: 0, x: 0, y: 0, r: 1, R: 1, high: 0, teeth: 8, inner: 0, hole: 0, ring: 0, band: 0, hub: 0, on: 1, shut: 0, goal: 1, disc: 0, tied: [] })), beat: 0, run: 0, turned: 0, grit: [0, 0, 0, 0], phase: [0, 0, 0, 0], hz: [0, 0, 0, 0], high: [0, 0, 0, 0], loud: 0, bands: null, busy: false, calm: false, drawn: '', laid: false, drag: null, sel: 0, wide: null, still: null, keys: [], paths: new Map(), ghosts: [], R: 104, wall: 104, z: 1, scale: 1, near: 1, rate: 60, len: 100, low: 40, far: 40, half: 15, turns: [0, 0, 0, 0], lanes: [], stations: [], hits: [] };
 
 // ---------------------------------------------------------------- what moves slowly: v goes to where it is told, over `secs`
+/** @param {string} id @param {number} to @param {number} dt @param {number} secs */
 function slow(id, to, dt, secs) {
   let q = m.soft.get(id); if (!q) m.soft.set(id, q = { v: to, d: 0 }); if (!(dt > 0)) return q.v;
   if (q.v === to && !q.d) return to; if (Math.abs(q.v - to) < 1e-4 * Math.max(1, Math.abs(to)) && Math.abs(q.d) < 1e-3 * Math.max(1, Math.abs(to))) { q.d = 0; return (q.v = to); }
   m.busy = true; const w = 6 / Math.max(0.12, secs), x = q.v - to, e = Math.exp(-w * dt), b = q.d + w * x; q.v = to + (x + b * dt) * e; q.d = (q.d - w * b * dt) * e; return q.v;
 }
-let clock = 0, heavy = 0; const slowly = (id, to) => slow(id, to, clock, Math.max(0.2, heavy)), quick = (id, to) => slow(id, to, clock, 0.2);
+let clock = 0, heavy = 0;
+/** @param {string} id @param {number} to */
+const slowly = (id, to) => slow(id, to, clock, Math.max(0.2, heavy));
+/** @param {string} id @param {number} to */
+const quick = (id, to) => slow(id, to, clock, 0.2);
 
 // ---------------------------------------------------------------- where things stand
+/** @type {DroneMachineLayout} */
 const WIDE = { W: 1320, H: 1108, note: [100, 116, 78], pend: [112, 262, 50, 190], seis: [250, 10, 612, 1], train: [240, 224, 600, 350], lanes: [626, 690, 754, 818], room: [1070, 402, 176], lane: [262, 1240], out: 1292, bank: [886, 984], row: 1054, last: [962, 1060, 1132, 1166], hang: [896, 14, 226], dash: [220, 16, 168], board: [0, 1, 2, 3].map(i => [6, 536 + i * 140]), book: [946, 16, 1], glass: [1276, 12, 1] };
+/** @type {DroneMachineLayout} */
 const TALL = { W: 560, H: 2500, note: [104, 112, 78], pend: [336, 34, 46, 176], seis: [22, 234, 516, 2], train: [24, 468, 512, 300], lanes: [852, 942, 1032, 1122], room: [226, 1384, 164], lane: [36, 524], out: 0, bank: [1612, 1710], row: 1780, last: [490, 420, 330, 296], turn: 1874, hang: [506, 8, 180], dash: [236, 16, 170], board: [[14, 1986], [300, 1986], [14, 2128], [300, 2128]], book: [30, 2290, 1.4], glass: [496, 2290, 1.4] };
 const OCT = r => Math.log2(r), SIZE = oct => 100 * Math.pow(2, -0.35 * oct), OCT_OF = r => -Math.log2(r / 100) / 0.35;
 const tieOf = (s, k) => s.ties.reduce((a, t) => (t.from === 'v' + k && t.to === 'v' + (k + 1) || t.to === 'v' + k && t.from === 'v' + (k + 1) ? Math.max(a, t.amt) : a), 0);
@@ -237,6 +251,7 @@ function weight(g, L, s) {
 }
 
 // ---------------------------------------------------------------- one drawing
+/** @type {DroneDeskInstance | null} */
 let desk = null;
 /** nothing sounds, nothing is on its way and nothing was changed since the last picture, which stands */
 function unchanged(k, s, st) { const now = JSON.stringify([k, m.sel, root.S88.TABLE_ROM.length, m.api.bpm(), m.api.progress(), s === st ? 0 : s, st]), same = now === m.drawn; m.drawn = now; return same && m.laid && !m.busy && !m.drag && !m.wheels.some(w => w.move); }

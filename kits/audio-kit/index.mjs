@@ -3,7 +3,7 @@
 // Zero window.S88 singleton requirement.
 import { analyzeBuffer, createNodeHeadlessHost, createBrowserHost, createMockHost } from './hosts.mjs';
 import { hostCall, KitError, KitTypeError } from '../shared/errors.mjs';
-import { assertAcyclic, assertSafeInteger, assertNonEmptyString, assertRecord, deepFreeze } from '../shared/validate.mjs';
+import { assertAcyclic, assertSafeInteger, assertNonEmptyString, assertObject, deepFreeze } from '../shared/validate.mjs';
 
 export { analyzeBuffer, createNodeHeadlessHost, createBrowserHost, createMockHost };
 
@@ -58,7 +58,7 @@ export function createAudioEngine(host) {
     setSong: async song => {
       ensureOpen();
       if (typeof song === 'string') return hostCall('host.call', () => host.call('setSong', song));
-      assertRecord(song, 'song', 'Song');
+      assertObject(song, 'song', 'Song');
       assertAcyclic(song, 'song');
       let json;
       try {

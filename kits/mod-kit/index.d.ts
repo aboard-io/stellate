@@ -40,7 +40,7 @@ export interface ModPartState {
 export interface ModPart {
   name: string;
   state: ModPartState;
-  commands: Record<string, Command>;
+  commands: Record<string, Command<ModPartState>>;
 }
 
 /** Preview one fractional cycle position. Set uni for a 0..1 output instead of −1..1. Drawn steps use percent. */

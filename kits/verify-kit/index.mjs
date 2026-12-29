@@ -4,7 +4,7 @@ import { clashes, createEngine, explore, vouch } from '../command-kit/index.mjs'
 import { check as checkTheme, tell as tellTheme } from '../atlas-kit/index.mjs';
 import { analyzeBuffer, createAudioEngine } from '../audio-kit/index.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertFiniteNumber, assertRecord } from '../shared/validate.mjs';
+import { assertDenseArray, assertFiniteNumber, assertObject } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('../audio-kit/index.js').AudioEngine} AudioEngine
@@ -57,6 +57,14 @@ function checkHelp(parts, options) {
 }
 
 /**
+ * @param {VerifyParts} value
+ * @returns {value is readonly Part[]}
+ */
+function isPartList(value) {
+  return Array.isArray(value);
+}
+
+/**
  * Look for broken transitions, shortcut conflicts and unreachable help steps.
  * A bounded walk can succeed with whole=false. Check both fields for a proof.
  * @param {VerifyParts} parts
@@ -64,15 +72,23 @@ function checkHelp(parts, options) {
  * @returns {CommandVerificationResult}
  */
 export function verifyCommandParts(parts, opts = {}) {
-  const list = Array.isArray(parts)
-    ? /** @type {Part[]} */ (/** @type {unknown} */ ([...assertDenseArray(parts, 'parts', 'Command parts')]))
-    : [/** @type {Part} */ (/** @type {unknown} */ (assertRecord(parts, 'parts', 'Command part')))];
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Verify command options');
-  const graph = explore(list, /** @type {WalkOptions} */ (safeOpts['explore'] ?? {}));
-  const keyClashes = checkKeys(list, /** @type {Parameters<typeof clashes<Entry>>[1]} */ (safeOpts['clashes'] ?? safeOpts['keyReasons'] ?? {}));
-  const help = safeOpts['skipVouch']
-    ? { ok: true, whole: graph.whole, issues: /** @type {string[]} */ ([]) }
-    : checkHelp(list, /** @type {WalkOptions} */ (safeOpts['vouch'] ?? safeOpts['explore'] ?? {}));
+  /** @type {Part[]} */
+  let list;
+  if (isPartList(parts)) {
+    assertDenseArray(parts, 'parts', 'Command parts');
+    list = [...parts];
+  } else {
+    assertObject(parts, 'parts', 'Command part');
+    list = [parts];
+  }
+  if (opts !== undefined) assertObject(opts, 'opts', 'Verify command options');
+  const graph = explore(list, opts.explore ?? {});
+  const keyClashes = checkKeys(list, opts.clashes ?? opts.keyReasons ?? {});
+  /** @type {string[]} */
+  const emptyIssues = [];
+  const help = opts.skipVouch
+    ? { ok: true, whole: graph.whole, issues: emptyIssues }
+    : checkHelp(list, opts.vouch ?? opts.explore ?? {});
   return {
     ok: !graph.broken && !keyClashes.twice.length && help.ok,
     states: graph.states.length,
@@ -133,15 +149,15 @@ function stereoDifference(a, b) {
  * @returns {Promise<AudioVerificationResult>}
  */
 export async function verifyAudio(host, setupFn, opts = {}) {
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Audio verification options');
+  if (opts !== undefined) assertObject(opts, 'opts', 'Audio verification options');
   if (setupFn !== undefined && typeof setupFn !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'setupFn', 'setupFn must be a function.');
   }
-  const blocks = safeOpts['blocks'] === undefined ? 16 : safeOpts['blocks'];
-  const frames = safeOpts['frames'];
-  const minPeak = safeOpts['minPeak'] === undefined ? 0 : safeOpts['minPeak'];
-  const mutateFn = safeOpts['mutateFn'];
-  const requireChange = Boolean(safeOpts['requireChange']);
+  const blocks = opts.blocks === undefined ? 16 : opts.blocks;
+  const frames = opts.frames;
+  const minPeak = opts.minPeak === undefined ? 0 : opts.minPeak;
+  const mutateFn = opts.mutateFn;
+  const requireChange = Boolean(opts.requireChange);
 
   if (typeof blocks !== 'number' || !Number.isSafeInteger(blocks) || blocks < 1) {
     throw new KitRangeError('OUT_OF_RANGE', 'opts.blocks', 'blocks must be a positive integer.');
@@ -194,26 +210,19 @@ export async function verifyAudio(host, setupFn, opts = {}) {
  * @returns {Promise<AppVerificationResult>}
  */
 export async function verifyApp(opts = {}) {
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'App verification options');
+  if (opts !== undefined) assertObject(opts, 'opts', 'App verification options');
   /** @type {{ commands?: CommandVerificationResult; theme?: ThemeVerificationResult; audio?: AudioVerificationResult }} */
   const results = {};
-  if (safeOpts['parts'] !== undefined) {
-    results.commands = verifyCommandParts(/** @type {VerifyParts} */ (safeOpts['parts']));
+  if (opts.parts !== undefined) {
+    results.commands = verifyCommandParts(opts.parts);
   }
-  if (safeOpts['theme'] !== undefined) {
-    results.theme = await verifyTheme(/** @type {Parameters<typeof checkTheme>[0]} */ (safeOpts['theme']));
+  if (opts.theme !== undefined) {
+    results.theme = await verifyTheme(opts.theme);
   }
-  if (safeOpts['audioHost'] !== undefined) {
-    results.audio = await verifyAudio(
-      /** @type {AudioHost} */ (safeOpts['audioHost']),
-      /** @type {AudioConfigure | undefined} */ (safeOpts['audioSetup']),
-      /** @type {AudioVerifyOptions | undefined} */ (safeOpts['audioOpts']),
-    );
+  if (opts.audioHost !== undefined) {
+    results.audio = await verifyAudio(opts.audioHost, opts.audioSetup, opts.audioOpts);
   }
-  const manifest = safeOpts['manifest'] && typeof safeOpts['manifest'] === 'object'
-    ? /** @type {{ id?: unknown }} */ (safeOpts['manifest'])
-    : null;
-  const id = typeof manifest?.id === 'string' && manifest.id ? manifest.id : 'app';
+  const id = typeof opts.manifest?.id === 'string' && opts.manifest.id ? opts.manifest.id : 'app';
   return {
     ok: Object.values(results).every(result => result.ok),
     id,

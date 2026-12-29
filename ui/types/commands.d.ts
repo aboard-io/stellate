@@ -13,7 +13,7 @@ type CommandArgs = Record<string, any>;
 /** a field of a command that is a constant or a function of the context */
 type Lazy<T> = T | ((ctx: CommandCtx, args: CommandArgs) => T);
 /** what running a command gives back: ops (one undo step), a promise of them, or an effect's result */
-type CommandResult = { right?: string; left?: string } | { bpm:number; first:number } | Op[] | Promise<unknown> | { files: string[] } | boolean | string | null | undefined | void;
+type CommandResult = { right?: string; left?: string } | { bpm:number; first:number } | TransformProgram | { program: TransformProgram; spl: string } | { notes: Note[] } | { ok: boolean; issues: unknown[] } | Op[] | Promise<unknown> | { files: string[] } | boolean | string | null | undefined | void;
 
 /** a command (C.def): every action a person can take */
 interface CommandSpec {
@@ -270,7 +270,7 @@ interface S88HostApi {
   go(page: string): void; shown?: string;
   pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>; download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
   exportFile?(name: string, base64: string, mime?: string): Promise<string> | string | void;
-  use(impl: Partial<S88HostApi>): void; headless(): void; nextFrame(): void; said: string[];
+  use(impl: Partial<S88HostHandlers>): Partial<S88HostHandlers>; headless(): void; nextFrame(): void; said: string[];
   clamp(v: number, a: number, b: number): number;
 }
 declare var S88Host: S88HostApi;

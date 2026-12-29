@@ -4,7 +4,7 @@ import type { Engine, Json, Ran, Schema, Slices } from '../command-kit/index.js'
 export type ControlKind = 'knob' | 'choice' | 'toggle' | 'text' | 'action';
 
 /** Named arguments passed to the bound command. */
-export type CommandArgs = Readonly<Record<string, unknown>>;
+export type CommandArgs = Readonly<Record<string, Json | undefined>>;
 
 /** Minimal DOM or test-double element contract accepted by bindControl. */
 export interface ControlElement {

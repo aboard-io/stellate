@@ -1,7 +1,7 @@
 // Stellate 88 RoomKit — Pure room acoustics & microphone proximity math.
 // Aligned with ui/table/things.js (S88RoomFinishes) and ui/consoles.js (Barron hall model).
 import { KitRangeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertFiniteNumber, assertRecord, deepFreeze, zeroPos } from '../shared/validate.mjs';
+import { assertDenseArray, assertFiniteNumber, deepFreeze, readFields, zeroPos } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./acoustics.d.ts').RoomMaterialName} RoomMaterialName
@@ -48,9 +48,12 @@ export const ROOM_LIMITS = Object.freeze({
  */
 function resolveMaterial(name) {
   const key = typeof name === 'string' ? name.toUpperCase() : 'WOOD';
-  if (Object.hasOwn(ROOM_MATERIALS, key)) {
-    return ROOM_MATERIALS[/** @type {RoomMaterialName} */ (key)];
-  }
+  if (key === 'CURTAIN') return ROOM_MATERIALS.CURTAIN;
+  if (key === 'WOOD') return ROOM_MATERIALS.WOOD;
+  if (key === 'PLASTER') return ROOM_MATERIALS.PLASTER;
+  if (key === 'STONE') return ROOM_MATERIALS.STONE;
+  if (key === 'FELT') return ROOM_MATERIALS.FELT;
+  if (key === 'GLASS') return ROOM_MATERIALS.GLASS;
   return ROOM_MATERIALS.WOOD;
 }
 
@@ -71,14 +74,17 @@ function resolveMaterial(name) {
  * @returns {number}
  */
 export function estimateRt60(room) {
-  const rec = assertRecord(room, 'room', 'Room');
-  const wVal = rec['width'] === undefined ? 8 : assertFiniteNumber(rec['width'], 'room.width', 'Room width');
-  const dVal = rec['depth'] === undefined ? 6 : assertFiniteNumber(rec['depth'], 'room.depth', 'Room depth');
-  const hVal = rec['height'] === undefined ? 3 : assertFiniteNumber(rec['height'], 'room.height', 'Room height');
+  const rec = readFields(room, 'room', 'Room');
+  const rawW = rec.get('width');
+  const rawD = rec.get('depth');
+  const rawH = rec.get('height');
+  const wVal = rawW === undefined ? 8 : assertFiniteNumber(rawW, 'room.width', 'Room width');
+  const dVal = rawD === undefined ? 6 : assertFiniteNumber(rawD, 'room.depth', 'Room depth');
+  const hVal = rawH === undefined ? 3 : assertFiniteNumber(rawH, 'room.height', 'Room height');
   const w = clamp(wVal || 8, ROOM_LIMITS.minWidth, ROOM_LIMITS.maxWidth);
   const d = clamp(dVal || 6, ROOM_LIMITS.minDepth, ROOM_LIMITS.maxDepth);
   const h = clamp(hVal || 3, ROOM_LIMITS.minHeight, ROOM_LIMITS.maxHeight);
-  const mat = resolveMaterial(rec['material']);
+  const mat = resolveMaterial(rec.get('material'));
   const vol = w * d * h;
   const area = 2 * (w * d + w * h + d * h);
   const effA = Math.max(0.05, area * mat.absorption);
@@ -104,7 +110,7 @@ export function estimateRt60(room) {
  * @returns {SeatAcousticsResult}
  */
 export function seatAcoustics(hall, seat) {
-  const rec = assertRecord(hall, 'hall', 'Hall');
+  const rec = readFields(hall, 'hall', 'Hall');
   const seatArr = assertDenseArray(seat, 'seat', 'Seat coordinates');
   if (seatArr.length < 2 || seatArr.length > 3) {
     throw new KitRangeError('OUT_OF_RANGE', 'seat', 'Seat must be [x, y] or [x, y, z] in metres.');
@@ -113,12 +119,12 @@ export function seatAcoustics(hall, seat) {
   const y = assertFiniteNumber(seatArr[1], 'seat[1]', 'Seat y');
   const z = seatArr.length === 3 ? assertFiniteNumber(seatArr[2], 'seat[2]', 'Seat z') : 1.2;
 
-  const rawMic = rec['mic'] ?? rec['micPair'];
+  const rawMic = rec.get('mic') ?? rec.get('micPair');
   let mx = 0;
   let my = 0;
   let mz = 3;
   if (rawMic !== undefined) {
-    const micArr = assertDenseArray(rawMic, rec['mic'] !== undefined ? 'hall.mic' : 'hall.micPair', 'Mic coordinates');
+    const micArr = assertDenseArray(rawMic, rec.get('mic') !== undefined ? 'hall.mic' : 'hall.micPair', 'Mic coordinates');
     if (micArr.length !== 3) {
       throw new KitRangeError('OUT_OF_RANGE', 'hall.mic', 'Mic position must be [x, y, z] in metres.');
     }
@@ -127,16 +133,21 @@ export function seatAcoustics(hall, seat) {
     mz = assertFiniteNumber(micArr[2], 'hall.mic[2]', 'Mic z');
   }
 
-  const vol = rec['volume'] !== undefined
-    ? assertFiniteNumber(rec['volume'], 'hall.volume', 'Hall volume')
-    : ((rec['width'] !== undefined ? assertFiniteNumber(rec['width'], 'hall.width', 'Hall width') : 8)
-      * (rec['depth'] !== undefined ? assertFiniteNumber(rec['depth'], 'hall.depth', 'Hall depth') : 6)
-      * (rec['height'] !== undefined ? assertFiniteNumber(rec['height'], 'hall.height', 'Hall height') : 3));
+  const rawVol = rec.get('volume');
+  const rawW = rec.get('width');
+  const rawD = rec.get('depth');
+  const rawH = rec.get('height');
+  const vol = rawVol !== undefined
+    ? assertFiniteNumber(rawVol, 'hall.volume', 'Hall volume')
+    : ((rawW !== undefined ? assertFiniteNumber(rawW, 'hall.width', 'Hall width') : 8)
+      * (rawD !== undefined ? assertFiniteNumber(rawD, 'hall.depth', 'Hall depth') : 6)
+      * (rawH !== undefined ? assertFiniteNumber(rawH, 'hall.height', 'Hall height') : 3));
   if (vol <= 0) throw new KitRangeError('OUT_OF_RANGE', 'hall.volume', 'Hall volume must be positive.');
-  const rawT = rec['rt60'] ?? rec['seconds'];
+  const rawT = rec.get('rt60') ?? rec.get('seconds');
   const T = Math.max(0.15, rawT !== undefined ? assertFiniteNumber(rawT, 'hall.rt60', 'Hall RT60') : estimateRt60(hall));
   const r = Math.max(0.3, Math.hypot(x - mx, y - my, mz - z));
-  const near = rec['near'] !== undefined ? assertFiniteNumber(rec['near'], 'hall.near', 'Reference distance') : 6;
+  const rawNear = rec.get('near');
+  const near = rawNear !== undefined ? assertFiniteNumber(rawNear, 'hall.near', 'Reference distance') : 6;
   if (near <= 0) throw new KitRangeError('OUT_OF_RANGE', 'hall.near', 'Reference distance must be positive.');
   const roomEnergy = ((31200 * T) / vol) * Math.exp((-0.04 * r) / T);
   const directEnergy = 100 / (r * r);
@@ -173,14 +184,16 @@ function copyEq(value, path) {
   /** @type {MicEq} */
   const eq = {};
   if (value === undefined) return eq;
-  const data = assertRecord(value, path, 'EQ');
-  if (data['cut'] !== undefined) {
-    eq.cut = assertFiniteNumber(data['cut'], path + '.cut', 'Cut frequency');
+  const data = readFields(value, path, 'EQ');
+  const cut = data.get('cut');
+  if (cut !== undefined) {
+    eq.cut = assertFiniteNumber(cut, path + '.cut', 'Cut frequency');
   }
   for (const k of bands) {
-    if (data[k] === undefined) continue;
+    const rawBand = data.get(k);
+    if (rawBand === undefined) continue;
     const field = path + '.' + k;
-    const band = assertDenseArray(data[k], field, 'EQ band');
+    const band = assertDenseArray(rawBand, field, 'EQ band');
     eq[k] = band.map((v, i) => assertFiniteNumber(v, field + '[' + i + ']', 'EQ value'));
   }
   return eq;
@@ -196,11 +209,12 @@ function copyEq(value, path) {
  */
 export function applyMicEq(baseEq, mic, metres = 0.3) {
   const out = copyEq(baseEq, 'baseEq');
-  const safeMic = assertRecord(mic, 'mic', 'Mic profile');
+  const safeMic = readFields(mic, 'mic', 'Mic profile');
   const dist = assertFiniteNumber(metres, 'metres', 'Distance in metres');
   if (dist < 0) throw new KitRangeError('OUT_OF_RANGE', 'metres', 'Distance must be non-negative.');
-  const lean = safeMic['lean'] === undefined ? 0 : assertFiniteNumber(safeMic['lean'], 'mic.lean', 'Mic lean');
-  const add = copyEq(safeMic['eq'], 'mic.eq');
+  const rawLean = safeMic.get('lean');
+  const lean = rawLean === undefined ? 0 : assertFiniteNumber(rawLean, 'mic.lean', 'Mic lean');
+  const add = copyEq(safeMic.get('eq'), 'mic.eq');
   const up = lean && dist ? Math.min(6, micProximity(lean, dist)) : 0;
   if (up >= 0.5) add.low = [(add.low?.[0] ?? 0) + up, 150];
   for (const k of bands) {

@@ -6,24 +6,25 @@
 /* global window, document */
 (function () {
 'use strict';
-const W = /** @type {any} */ (window);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const styledDocs = new WeakSet();
 let iconHooked = false;
-/** @type {Record<string, any> | null} */
+/** @type {Record<string, S88IconSvgDef> | null} */
 let cachedIcons = null;
 /** @type {Set<() => void>} */
 const iconListeners = new Set();
 
-function msg(/** @type {string} */ id, /** @type {any} */ args) {
-  return W.S88L10n ? W.S88L10n.t(id, args) : id;
+/** @param {string} id @param {Record<string, string | number>} [args] @returns {string} */
+function msg(id, args) {
+  return window.S88L10n ? window.S88L10n.t(id, args) : id;
 }
 
 const KEY_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const VOICE_SHORT = ['S', 'A', 'T', 'B'];
 
-function pullIcons(/** @type {any} */ set) {
-  const map = (set && set.icons) || (W.S88IconSvgs && W.S88IconSvgs.icons) || null;
+/** @param {{ icons?: Record<string, S88IconSvgDef> } | null} set */
+function pullIcons(set) {
+  const map = (set && set.icons) || (window.S88IconSvgs && window.S88IconSvgs.icons) || null;
   if (map) cachedIcons = map;
 }
 
@@ -39,12 +40,12 @@ function ensureIconsReady(/** @type {() => void} */ onReady) {
   if (!iconHooked && typeof document !== 'undefined') {
     iconHooked = true;
     document.addEventListener('kit-icons', () => {
-      if (W.S88Icons?.set) W.S88Icons.set().then(s => { pullIcons(s); notify(); });
+      if (window.S88Icons?.set) window.S88Icons.set().then(s => { pullIcons(s); notify(); });
       else { pullIcons(null); notify(); }
     });
   }
-  if (!cachedIcons && W.S88Icons?.set) {
-    W.S88Icons.set().then(s => { pullIcons(s); notify(); });
+  if (!cachedIcons && window.S88Icons?.set) {
+    window.S88Icons.set().then(s => { pullIcons(s); notify(); });
   }
 }
 
@@ -194,16 +195,26 @@ function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
   d.head.append(s);
 }
 
-/** Look up icon definition from S88Icons (loaded via S88Icons.set()) or window.S88IconSvgs. */
-function iconDataOf(/** @type {string} */ name) {
-  if (cachedIcons && cachedIcons[name]) return cachedIcons[name];
-  const box = W.S88IconSvgs;
-  if (!box) return null;
-  return (box.icons && box.icons[name]) || box[name] || null;
+/** @param {unknown} v @returns {v is S88IconSvgDef} */
+function isIconSvgDef(v) {
+  return typeof v === 'object' && v !== null && 'p' in v && Array.isArray(v.p);
 }
 
-/** Render a drawn SVG icon from S88IconSvgs (24x24) as an inline <svg> element. */
-function makeIconSvg(/** @type {string} */ name, /** @type {string} */ accentColor) {
+/** Look up icon definition from S88Icons (loaded via S88Icons.set()) or window.S88IconSvgs.
+ * @param {string} name @returns {S88IconSvgDef | null} */
+function iconDataOf(name) {
+  if (cachedIcons && cachedIcons[name]) return cachedIcons[name];
+  const box = window.S88IconSvgs;
+  if (!box) return null;
+  const fromIcons = box.icons && box.icons[name];
+  if (fromIcons) return fromIcons;
+  const direct = box[name];
+  return isIconSvgDef(direct) ? direct : null;
+}
+
+/** Render a drawn SVG icon from S88IconSvgs (24x24) as an inline <svg> element.
+ * @param {string} name @param {string} [accentColor] @returns {SVGSVGElement} */
+function makeIconSvg(name, accentColor) {
   const el = document.createElementNS(SVG_NS, 'svg');
   el.setAttribute('viewBox', '0 0 24 24');
   el.setAttribute('aria-hidden', 'true');
@@ -238,8 +249,9 @@ function makeIconSvg(/** @type {string} */ name, /** @type {string} */ accentCol
   return el;
 }
 
-/** Render a mini piano-roll SVG of the notes after a tile, in its family color. */
-function makeMiniRoll(/** @type {any[]} */ notes, /** @type {string} */ color) {
+/** Render a mini piano-roll SVG of the notes after a tile, in its family color.
+ * @param {readonly Note[]} notes @param {string} [color] @returns {SVGSVGElement} */
+function makeMiniRoll(notes, color) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 60 12');
   svg.setAttribute('preserveAspectRatio', 'none');
@@ -274,32 +286,40 @@ function makeMiniRoll(/** @type {any[]} */ notes, /** @type {string} */ color) {
   return svg;
 }
 
-/** Audition a note list safely through the engine if available (non-mutating preview). */
-function defaultHear(/** @type {any[]} */ notes) {
-  const M = W.S88;
+/** Audition a note list safely through the engine if available (non-mutating preview).
+ * @param {readonly Note[]} notes */
+function defaultHear(notes) {
+  const M = window.S88;
   if (!notes || !notes.length || !M) return;
   const sorted = notes.slice().sort((a, b) => (a.s || 0) - (b.s || 0)).slice(0, 24);
-  const t0 = sorted[0].s || 0;
+  const first = sorted[0];
+  if (!first) return;
+  const t0 = first.s || 0;
   const stepMs = 60000 / Math.max(40, (M.song?.bpm || 120) * 4);
-  const track = W.S88State?.U?.track || 0;
+  const track = window.S88State?.U?.track || 0;
   if (typeof M.notePreview === 'function') {
+    const previewNote = M.notePreview.bind(M);
     for (const x of sorted) {
       const delay = Math.round(((x.s || 0) - t0) * stepMs);
       const dur = Math.max(80, Math.round((x.l || 1) * stepMs));
-      W.setTimeout(() => { try { M.notePreview(track, x.n, x.v ?? 90, dur); } catch { /* quiet */ } }, delay);
+      window.setTimeout(() => { try { previewNote(track, x.n, x.v ?? 90, dur); } catch { /* quiet */ } }, delay);
     }
   } else if (typeof M.preview === 'function') {
-    try { M.preview(track, sorted[0].n, sorted[0].v ?? 90); } catch { /* quiet */ }
+    try { M.preview(track, first.n, first.v ?? 90); } catch { /* quiet */ }
   }
 }
 
-/** Compact short label for square tile face (full name is in inspector, title, aria-label, and tray). */
-function shortLabel(/** @type {string} */ tileId, /** @type {any} */ cell) {
+/** Compact short label for square tile face (full name is in inspector, title, aria-label, and tray).
+ * @param {string} tileId @param {TransformCell | null} cell @returns {string} */
+function shortLabel(tileId, cell) {
   if (tileId === 'codetta' && cell?.params?.target === 'cadence') return 'Cadence';
   if (tileId === 'counterpoint' && cell?.params?.style === 'free') return 'Free CP';
   if (tileId === 'counterpoint') return 'Counter';
-  if (tileId === 'voice' && cell?.params?.voice) return ['Voice', 'Soprano', 'Alto', 'Tenor', 'Bass'][cell.params.voice] || 'Voice';
-  const map = /** @type {Record<string, string>} */ ({
+  if (tileId === 'voice' && typeof cell?.params?.voice === 'number') {
+    return ['Voice', 'Soprano', 'Alto', 'Tenor', 'Bass'][cell.params.voice] || 'Voice';
+  }
+  /** @type {Record<string, string>} */
+  const map = {
     transpose: 'Shift', invert: 'Invert', mirror: 'Mirror', octave: 'Octave', fold: 'Fold',
     answer: 'Answer', snap: 'Snap', widen: 'Widen', reverse: 'Reverse', augment: 'Slower',
     diminish: 'Faster', rotate: 'Rotate', shift: 'Delay', repeat: 'Repeat', quantize: 'Grid',
@@ -309,12 +329,14 @@ function shortLabel(/** @type {string} */ tileId, /** @type {any} */ cell) {
     copyVoice: 'Copy V', harmonize: 'Harm.', voicing: 'Voicing', bass: 'Bass',
     every: 'Every', onBar: 'On bar', chance: 'Chance', filter: 'Filter', byVoice: 'Voice',
     life: 'Life', split: 'Split', join: 'Join', loop: 'Loop', program: 'Prog.', sticky: 'Sticky',
-  });
+  };
   return map[tileId] || msg('tx-tile-' + tileId);
 }
 
-/** Build the crisp SVG branch & flow connection overlay for the 2D grid. */
-function makeWiresSvg(/** @type {any} */ prog, /** @type {any} */ lastResult, /** @type {number} */ cellSz, /** @type {number} */ colGap, /** @type {number} */ rowGap, /** @type {number} */ lblW) {
+/** Build the crisp SVG branch & flow connection overlay for the 2D grid.
+ * @param {TransformProgram} prog @param {TransformRunResult | null} lastResult
+ * @param {number} cellSz @param {number} colGap @param {number} rowGap @param {number} lblW */
+function makeWiresSvg(prog, lastResult, cellSz, colGap, rowGap, lblW) {
   const cols = prog.cols, rows = prog.rows;
   const stepX = cellSz + colGap;
   const stepY = cellSz + rowGap;
@@ -327,7 +349,7 @@ function makeWiresSvg(/** @type {any} */ prog, /** @type {any} */ lastResult, /*
 
   const cx = (/** @type {number} */ c) => lblW + c * stepX + cellSz / 2;
   const cy = (/** @type {number} */ r) => r * stepY + cellSz / 2;
-  const byPos = new Map((prog.cells || []).map((/** @type {any} */ x) => [x.r + ':' + x.c, x]));
+  const byPos = new Map((prog.cells || []).map(x => [x.r + ':' + x.c, x]));
 
   const addLine = (/** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ x2, /** @type {number} */ y2, /** @type {string} */ stroke, /** @type {boolean} */ arrow, /** @type {string} */ dir) => {
     const ln = document.createElementNS(SVG_NS, 'line');
@@ -357,22 +379,25 @@ function makeWiresSvg(/** @type {any} */ prog, /** @type {any} */ lastResult, /*
   const active = Array.from({ length: rows }, () => Array(cols).fill(false));
   for (let c = 0; c < cols; ++c) {
     for (let r = 0; r < rows; ++r) {
-      const cell = byPos.get(r + ':' + c);
-      const fromLeft = c === 0 ? r === 0 : (active[r][c - 1] && !byPos.get(r + ':' + (c - 1))?.up);
-      const fromAbove = r > 0 && active[r - 1][c] && (byPos.get((r - 1) + ':' + c)?.down || byPos.get((r - 1) + ':' + c)?.tile === 'split');
+      const row = active[r];
+      const aboveRow = r > 0 ? active[r - 1] : undefined;
+      const fromLeft = c === 0 ? r === 0 : (Boolean(row?.[c - 1]) && !byPos.get(r + ':' + (c - 1))?.up);
+      const fromAbove = r > 0 && Boolean(aboveRow?.[c]) && (byPos.get((r - 1) + ':' + c)?.down || byPos.get((r - 1) + ':' + c)?.tile === 'split');
       const hasTrace = (lastResult?.trace?.[r]?.[c]?.length || 0) > 0;
-      active[r][c] = !!(fromLeft || fromAbove || hasTrace);
+      if (row) row[c] = !!(fromLeft || fromAbove || hasTrace);
     }
   }
 
   for (let r = 0; r < rows; ++r) {
+    const row = active[r];
     // Find last occupied column on row r so horizontal flow lines reach cleanly across empty passthrough cells
     let lastUsedC = -1;
     for (let c = 0; c < cols; ++c) if (byPos.get(r + ':' + c)) lastUsedC = c;
     for (let c = 0; c < cols; ++c) {
       const cell = byPos.get(r + ':' + c);
+      const isAct = Boolean(row?.[c]);
       // Horizontal flow right
-      if (c < cols - 1 && active[r][c] && !cell?.up && (c < lastUsedC || byPos.get(r + ':' + (c + 1)))) {
+      if (c < cols - 1 && isAct && !cell?.up && (c < lastUsedC || byPos.get(r + ':' + (c + 1)))) {
         const nextCell = byPos.get(r + ':' + (c + 1));
         const x1 = cx(c) + cellSz / 2 - 1;
         const x2 = cx(c + 1) - cellSz / 2 + 1;
@@ -381,7 +406,7 @@ function makeWiresSvg(/** @type {any} */ prog, /** @type {any} */ lastResult, /*
         if (!cell) {
           addLine(cx(c) - cellSz / 2, cy(r), cx(c) + cellSz / 2, cy(r), '#596066', false, 'r');
         }
-      } else if (!cell && active[r][c] && c < lastUsedC) {
+      } else if (!cell && isAct && c < lastUsedC) {
         addLine(cx(c) - cellSz / 2, cy(r), cx(c) + cellSz / 2, cy(r), '#596066', false, 'r');
       }
       // Downward branch fork
@@ -402,18 +427,18 @@ function makeWiresSvg(/** @type {any} */ prog, /** @type {any} */ lastResult, /*
 }
 
 /** Mount the shared Transform Grid editor inside `host`.
- * @param {HTMLElement} host @param {any} [opts] */
+ * @param {HTMLElement} host @param {TransformGridOpts} [opts] @returns {TransformGridHandle} */
 function mount(host, opts = {}) {
   ensureStyle(host?.ownerDocument);
-  const T = W.S88Transforms;
-  const TT = W.S88TransformTiles;
-  const P = W.S88Plain;
+  const T = window.S88Transforms;
+  const TT = window.S88TransformTiles;
+  const P = window.S88Plain;
   const h = P.h;
 
   const getSource = () => (typeof opts.sourceNotes === 'function' ? opts.sourceNotes() : opts.sourceNotes) || [];
-  const getCtx = () => (typeof opts.context === 'function' ? opts.context() : opts.context) || { key: W.S88?.song?.key || 0, scale: W.S88?.song?.scale || 'MAJOR', barSteps: 16, beatSteps: 4 };
+  const getCtx = () => (typeof opts.context === 'function' ? opts.context() : opts.context) || { key: window.S88?.song?.key || 0, scale: window.S88?.song?.scale || 'MAJOR', barSteps: 16, beatSteps: 4 };
   const isDrumCtx = !!getCtx().drums;
-  let prog = T.normalize(opts.program || W.S88App?.transforms?.current || T.preset(isDrumCtx ? 'drum-fill' : 'fugue-4'));
+  let prog = T.normalize(opts.program || window.S88App?.transforms?.current || T.preset(isDrumCtx ? 'drum-fill' : 'fugue-4'));
   let live = opts.live !== undefined ? !!opts.live : (prog.live !== false);
   let selR = 0, selC = 0;
   let activeFam = isDrumCtx ? 'time' : 'pitch';
@@ -423,8 +448,12 @@ function mount(host, opts = {}) {
   let saveNameDraft = prog.name || '';
   /** @type {{ r: number, c: number } | null} */
   let dragFrom = null;
-  let lastKey = '', lastChordAt, failed = '';
-  let lastResult = /** @type {any} */ (null);
+  let lastKey = '';
+  /** @type {((step: number) => number[]) | undefined} */
+  let lastChordAt;
+  let failed = '';
+  /** @type {TransformRunResult | null} */
+  let lastResult = null;
 
   const rootEl = h('div', { class: 'txg pl', 'data-k': 'transform-toolkit' });
   const headEl = h('div', { class: 'txg-head' });
@@ -462,10 +491,10 @@ function mount(host, opts = {}) {
     } catch (error) {
       failed = String(error);
       lastResult = null;
-      W.S88Doc?.tried?.();
+      window.S88Doc?.tried?.();
       return null;
     }
-    if (W.S88App?.transforms) W.S88App.transforms.current = prog;
+    if (window.S88App?.transforms) window.S88App.transforms.current = prog;
     if (notifyPreview && src.length > 0 && typeof opts.onPreview === 'function') {
       opts.onPreview(lastResult, prog, { live });
     }
@@ -478,7 +507,7 @@ function mount(host, opts = {}) {
     else defaultHear(notes);
   }
 
-  function setProgram(/** @type {any} */ next, notify = true) {
+  function setProgram(/** @type {TransformProgram} */ next, notify = true) {
     const normalized = T.normalize(next);
     if (JSON.stringify(prog) === JSON.stringify(normalized)) {
       renderHeader();
@@ -504,7 +533,7 @@ function mount(host, opts = {}) {
   function playAll() {
     if (isEmptySource()) return;
     if (typeof opts.onPlay === 'function') opts.onPlay(lastResult, prog);
-    else if (W.S88C?.exec) W.S88C.exec('transport.play');
+    else if (window.S88C?.exec) window.S88C.exec('transport.play');
     else defaultHear(lastResult?.notes || []);
   }
 
@@ -583,8 +612,8 @@ function mount(host, opts = {}) {
   function renderDrawer() {
     drawerEl.hidden = !menuOpen;
     if (!menuOpen) return;
-    const all = W.S88App?.transforms?.allPrograms ? W.S88App.transforms.allPrograms(W.S88?.song) : T.PRESETS;
-    const presetBtns = all.map((/** @type {any} */ p) => h('button', {
+    const all = window.S88App?.transforms?.allPrograms ? window.S88App.transforms.allPrograms(window.S88?.song) : T.PRESETS;
+    const presetBtns = all.map(p => h('button', {
       type: 'button',
       class: 'pl-b',
       'data-k': 'tx-preset-' + p.id,
@@ -613,7 +642,9 @@ function mount(host, opts = {}) {
       'aria-label': msg('tx-name'),
       placeholder: msg('tx-name'),
       value: saveNameDraft,
-      oninput: (/** @type {any} */ e) => { saveNameDraft = e.target.value; },
+      oninput: (/** @type {Event} */ e) => {
+        if (e.target instanceof HTMLInputElement) saveNameDraft = e.target.value;
+      },
       onkeydown: (/** @type {KeyboardEvent} */ e) => {
         e.stopPropagation();
         if (e.key === 'Enter') { e.preventDefault(); doSave(); }
@@ -621,9 +652,9 @@ function mount(host, opts = {}) {
     });
     const doSave = () => {
       const cleanName = (saveNameDraft || prog.name || 'Transform').trim();
-      const saved = W.S88C?.exec('transform.save', { name: cleanName, program: prog });
-      if (!saved?.program) return;
-      prog = saved.program;
+      const saved = window.S88C?.exec('transform.save', { name: cleanName, program: prog });
+      if (!saved || typeof saved !== 'object' || !('program' in saved) || !saved.program) return;
+      prog = T.normalize(saved.program);
       saveNameDraft = prog.name;
       renderHeader();
       renderDrawer();
@@ -838,13 +869,13 @@ function mount(host, opts = {}) {
 
   function focusCell(/** @type {number} */ r, /** @type {number} */ c) {
     const el = gridWrap.querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
-    if (el && typeof /** @type {any} */ (el).focus === 'function') /** @type {any} */ (el).focus();
+    if (el instanceof HTMLElement) el.focus();
   }
 
   function renderInspector() {
     const cell = T.cellAt(prog, selR, selC);
     const tile = cell && cell.tile ? TT.get(cell.tile) : null;
-    if (!tile) {
+    if (!cell || !tile) {
       const acts = h('div', { class: 'txg-insp-head' },
         h('span', { style: { color: '#3d454d', 'font-size': '12px', 'margin-inline-end': 'auto' } }, msg('tx-select-tile')),
         selR > 0 ? h('button', {
@@ -913,8 +944,9 @@ function mount(host, opts = {}) {
           set: (/** @type {number} */ v) => setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: pr.type === 'int' ? Math.round(v) : v })),
         }));
       } else if (pr.type === 'choice') {
-        const prettyChoice = (/** @type {any} */ ch) => {
-          const map = /** @type {Record<string, string>} */ ({
+        const prettyChoice = (/** @type {string | number} */ ch) => {
+          /** @type {Record<string, string>} */
+          const map = {
             step: 'Scale step', semitone: 'Semitone', diatonic: 'Diatonic', chromatic: 'Chromatic',
             first: 'First note', middle: 'Center', root: 'Key root', note: 'Fixed note',
             tonal: 'Tonal', real: 'Real', fifth: 'Fifth', fourth: 'Fourth',
@@ -933,13 +965,16 @@ function mount(host, opts = {}) {
             countersubject: 'Countersubject', walking: 'Walking', pedal: 'Pedal', octaves: 'Octaves', roots: 'Roots',
             high: 'High', low: 'Low', long: 'Long', short: 'Short', onBeat: 'On beat', offBeat: 'Off beat',
             life: 'Life', rule30: 'Rule 30', rule90: 'Rule 90', rule110: 'Rule 110',
-          });
+          };
           return map[String(ch)] || String(ch);
         };
-        const optsList = (pr.choices || []).map((/** @type {any} */ ch) => [ch, prettyChoice(ch)]);
+        /** @type {Array<readonly [string | number, string]>} */
+        const optsList = (pr.choices || []).map(ch => [ch, prettyChoice(ch)]);
+        const rawChoice = vals[pr.key];
+        const choiceVal = typeof rawChoice === 'string' || typeof rawChoice === 'number' ? rawChoice : String(rawChoice ?? '');
         paramsWrap.append(h('div', { class: 'txg-param-row' + (optsList.length >= 4 ? ' wide' : '') },
           h('label', null, pLabel),
-          P.choice(pLabel, optsList, vals[pr.key], (/** @type {any} */ v) => setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: v })))));
+          P.choice(pLabel, optsList, choiceVal, v => setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: v })))));
       } else if (pr.type === 'bool') {
         paramsWrap.append(h('div', { class: 'txg-param-row' },
           h('label', null, pLabel),
@@ -950,7 +985,11 @@ function mount(host, opts = {}) {
           type: 'text',
           value: String(vals[pr.key] || ''),
           'aria-label': pLabel,
-          onchange: (/** @type {any} */ e) => setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: e.target.value })),
+          onchange: (/** @type {Event} */ e) => {
+            if (e.target instanceof HTMLInputElement) {
+              setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: e.target.value }));
+            }
+          },
         });
         paramsWrap.append(h('div', { class: 'txg-param-row' }, h('label', null, pLabel), inp));
       }
@@ -999,18 +1038,24 @@ function mount(host, opts = {}) {
       type: 'button', class: 'pl-b txg-go',
       onclick: () => {
         try {
-          const parsed = T.fromSpl(area.value);
+          const text = area instanceof HTMLTextAreaElement ? area.value : '';
+          const parsed = T.fromSpl(text);
           splErr = '';
           setProgram(parsed, true);
         } catch (e) {
-          splErr = String(e && e.message || e);
+          splErr = e instanceof Error ? e.message : String(e);
           errEl.textContent = splErr;
         }
       },
     }, msg('tx-spl-apply'));
     const copyBtn = h('button', {
       type: 'button', class: 'pl-b',
-      onclick: () => { try { navigator.clipboard?.writeText(area.value); } catch { /* noop */ } },
+      onclick: () => {
+        try {
+          const text = area instanceof HTMLTextAreaElement ? area.value : '';
+          navigator.clipboard?.writeText(text);
+        } catch { /* noop */ }
+      },
     }, msg('tx-spl-copy'));
     splEl.replaceChildren(area, h('div', { class: 'txg-bar' }, loadBtn, copyBtn), errEl);
   }
@@ -1042,5 +1087,5 @@ function mount(host, opts = {}) {
   };
 }
 
-W.S88TransformGrid = { mount, makeIconSvg, makeMiniRoll };
+window.S88TransformGrid = { mount, makeIconSvg, makeMiniRoll };
 })();

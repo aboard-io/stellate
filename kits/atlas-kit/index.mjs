@@ -4,34 +4,116 @@ import * as AtlasSrc from '../../ui/lib/atlas/src/index.js';
 import * as CheckSrc from '../../ui/lib/atlas/src/look/check.js';
 import * as ProveSrc from '../../ui/lib/atlas/src/core/prove.js';
 import flowPluginSrc, { flow as flowSrc } from '../../ui/lib/atlas/src/plugins/flow.js';
+import { KitError } from '../shared/errors.mjs';
 
 /** @typedef {typeof import('../../types/index.js')} AtlasIndexMod */
 /** @typedef {typeof import('../../types/check.js')} AtlasCheckMod */
 /** @typedef {typeof import('../../types/prove.js')} AtlasProveMod */
 /** @typedef {typeof import('../../types/flow.js')} AtlasFlowMod */
+/** @typedef {import('../../types/plugin.js').Plugin} AtlasPlugin */
 
-const atlas = /** @type {AtlasIndexMod} */ (/** @type {unknown} */ (AtlasSrc));
-const checkMod = /** @type {AtlasCheckMod} */ (/** @type {unknown} */ (CheckSrc));
-const proveMod = /** @type {AtlasProveMod} */ (/** @type {unknown} */ (ProveSrc));
+/**
+ * Runtime contract check for the vendored Zoom Atlas index module.
+ * @param {unknown} mod
+ * @returns {mod is AtlasIndexMod}
+ */
+function isAtlasIndex(mod) {
+  if (typeof mod !== 'object' || mod === null) return false;
+  for (const name of ['AtlasError', 'createAtlas', 'definePlugin', 'defineShell', 'defineTheme', 'fromPages', 'fromRows', 'fromServer', 'fromTree']) {
+    if (typeof Reflect.get(mod, name) !== 'function') return false;
+  }
+  const defs = Reflect.get(mod, 'defaults');
+  return typeof defs === 'object' && defs !== null;
+}
 
-export const AtlasError = atlas.AtlasError;
-export const createAtlas = atlas.createAtlas;
-export const defaults = atlas.defaults;
-export const definePlugin = atlas.definePlugin;
-export const defineShell = atlas.defineShell;
-export const defineTheme = atlas.defineTheme;
-export const fromPages = atlas.fromPages;
-export const fromRows = atlas.fromRows;
-export const fromServer = atlas.fromServer;
-export const fromTree = atlas.fromTree;
+/**
+ * Runtime contract check for the vendored Zoom Atlas theme-check module.
+ * @param {unknown} mod
+ * @returns {mod is AtlasCheckMod}
+ */
+function isAtlasCheck(mod) {
+  return typeof mod === 'object' && mod !== null
+    && typeof Reflect.get(mod, 'check') === 'function'
+    && typeof Reflect.get(mod, 'tell') === 'function';
+}
 
-export const check = checkMod.check;
-export const tell = checkMod.tell;
-export const asItems = proveMod.asItems;
-export const proveExplore = proveMod.explore;
-export const proveFuzz = proveMod.fuzz;
-export const flowPlugin = /** @type {import('../../types/plugin.js').Plugin} */ (/** @type {unknown} */ (flowPluginSrc));
-export const flow = /** @type {AtlasFlowMod['flow']} */ (/** @type {unknown} */ (flowSrc));
+/**
+ * Runtime contract check for the vendored Zoom Atlas prove module.
+ * @param {unknown} mod
+ * @returns {mod is AtlasProveMod}
+ */
+function isAtlasProve(mod) {
+  return typeof mod === 'object' && mod !== null
+    && typeof Reflect.get(mod, 'asItems') === 'function'
+    && typeof Reflect.get(mod, 'explore') === 'function'
+    && typeof Reflect.get(mod, 'fuzz') === 'function';
+}
+
+/**
+ * Runtime contract check for the vendored Zoom Atlas flow plugin.
+ * @param {unknown} value
+ * @returns {value is AtlasPlugin}
+ */
+function isAtlasPlugin(value) {
+  return typeof value === 'object' && value !== null
+    && typeof Reflect.get(value, 'name') === 'string'
+    && typeof Reflect.get(value, 'api') === 'number';
+}
+
+/**
+ * Runtime contract check for the vendored Zoom Atlas flow factory.
+ * @param {unknown} value
+ * @returns {value is AtlasFlowMod['flow']}
+ */
+function isFlowFactory(value) {
+  return typeof value === 'function';
+}
+
+/** @type {unknown} */
+const atlasRaw = AtlasSrc;
+/** @type {unknown} */
+const checkRaw = CheckSrc;
+/** @type {unknown} */
+const proveRaw = ProveSrc;
+/** @type {unknown} */
+const flowPluginRaw = flowPluginSrc;
+/** @type {unknown} */
+const flowRaw = flowSrc;
+
+if (!isAtlasIndex(atlasRaw)) {
+  throw new KitError('IO_ERROR', 'atlas', 'Zoom Atlas index module failed runtime contract check.');
+}
+if (!isAtlasCheck(checkRaw)) {
+  throw new KitError('IO_ERROR', 'atlas.check', 'Zoom Atlas check module failed runtime contract check.');
+}
+if (!isAtlasProve(proveRaw)) {
+  throw new KitError('IO_ERROR', 'atlas.prove', 'Zoom Atlas prove module failed runtime contract check.');
+}
+if (!isAtlasPlugin(flowPluginRaw)) {
+  throw new KitError('IO_ERROR', 'atlas.flowPlugin', 'Zoom Atlas flow plugin failed runtime contract check.');
+}
+if (!isFlowFactory(flowRaw)) {
+  throw new KitError('IO_ERROR', 'atlas.flow', 'Zoom Atlas flow factory failed runtime contract check.');
+}
+
+export const AtlasError = atlasRaw.AtlasError;
+export const createAtlas = atlasRaw.createAtlas;
+export const defaults = atlasRaw.defaults;
+export const definePlugin = atlasRaw.definePlugin;
+export const defineShell = atlasRaw.defineShell;
+export const defineTheme = atlasRaw.defineTheme;
+export const fromPages = atlasRaw.fromPages;
+export const fromRows = atlasRaw.fromRows;
+export const fromServer = atlasRaw.fromServer;
+export const fromTree = atlasRaw.fromTree;
+
+export const check = checkRaw.check;
+export const tell = checkRaw.tell;
+export const asItems = proveRaw.asItems;
+export const proveExplore = proveRaw.explore;
+export const proveFuzz = proveRaw.fuzz;
+export const flowPlugin = flowPluginRaw;
+export const flow = flowRaw;
 
 /**
  * Zoom Atlas validates each shell and freezes the result. Keep fresh nested

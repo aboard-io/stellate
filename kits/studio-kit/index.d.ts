@@ -16,7 +16,7 @@ export interface AppManifest {
   readonly shell: keyof typeof MUSIC_SHELLS;
   readonly entry: string;
   readonly template?: string;
-  readonly plugin?: Readonly<Record<string, unknown>>;
+  readonly plugin?: StudioPluginOptions;
 }
 
 /** Options for createStudioPlugin. */

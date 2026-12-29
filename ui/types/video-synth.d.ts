@@ -233,6 +233,12 @@ interface S88PlainApi {
   range(opts: Record<string, unknown>): S88PlainRangeEl;
   icon(name: string, size?: number): Node;
   lfos(label: string): Node;
+  choice<T>(
+    label: string,
+    options: ReadonlyArray<readonly [T, string]>,
+    value: T | undefined,
+    onChange: (value: T) => void,
+  ): HTMLElement;
 }
 
 interface S88HoldApi {

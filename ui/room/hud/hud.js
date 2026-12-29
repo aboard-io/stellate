@@ -1299,15 +1299,18 @@ function make(rawOpts) {
       } else if (kind === 'look') {
         onLook?.(data);
       } else if (kind === 'transform') {
-        openTransformSheet(data?.slot);
+        const slotVal = data && typeof data === 'object' && 'slot' in data && typeof data.slot === 'number' ? data.slot : undefined;
+        openTransformSheet(slotVal);
       }
     };
   }
 
+  /** @type {HTMLElement | null} */
   let txOverlay = null;
   function closeTransformSheet() {
     if (txOverlay) { txOverlay.remove(); txOverlay = null; }
   }
+  /** @param {number} [slotArg] */
   function openTransformSheet(slotArg) {
     closeTransformSheet();
     const Grid = root.S88TransformGrid;
@@ -1316,7 +1319,7 @@ function make(rawOpts) {
     if (!Grid || !P || !s || !stage) return;
     const thing = (slotArg != null ? T.at(s, slotArg) : null)
       || (s.chosen != null ? T.at(s, s.chosen) : null)
-      || (s.things || []).find(q => q.seq || T.kind(q.kind)?.id === 'machine' || T.kind(q.kind)?.gear)
+      || (s.things || []).find(q => Boolean(q.seq || T.kind(q.kind)?.id === 'machine' || T.kind(q.kind)?.gear))
       || (s.things || [])[0];
     if (!thing) { say?.('Add a machine in the Room first'); return; }
     const slot = thing.slot;
@@ -1344,9 +1347,11 @@ function make(rawOpts) {
     sheet.append(mountHost);
     stage.append(sheet);
     txOverlay = sheet;
-    const trkIdx = thing.seq?.track ?? A.standBy(slot)[0] ?? A.U?.track ?? 0;
+    const seqTrack = thing.seq && typeof thing.seq === 'object' && 'track' in thing.seq && typeof thing.seq.track === 'number' ? thing.seq.track : undefined;
+    const trkIdx = seqTrack ?? A?.standBy?.(slot)?.[0] ?? root.S88State?.U?.track ?? 0;
     const song = root.S88.song;
-    const input = A.transforms.previewInput(song, trkIdx, song.tracks[trkIdx]?.cur || 0);
+    const input = A?.transforms.previewInput(song, trkIdx, song.tracks[trkIdx]?.cur || 0);
+    if (!input) return;
     Grid.mount(mountHost, {
       program: thing.transform || A?.transforms?.current || root.S88Transforms?.preset('canon'),
       live: true,
@@ -2055,7 +2060,7 @@ function make(rawOpts) {
     sound?.play('detent', panForX(tok.cx), 0.9);
     closeRing();
     if (tok.id === 'patch') { o.patch?.(Number(tok.args.from)); return; }
-    if (tok.id === 'transform') { openTransformSheet(tok.args?.slot); return; }
+    if (tok.id === 'transform') { openTransformSheet(typeof tok.args?.slot === 'number' ? tok.args.slot : undefined); return; }
     run(tok.command, tok.args || {});
   }
 

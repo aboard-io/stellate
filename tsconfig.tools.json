@@ -23,6 +23,9 @@
     "tools/**/*.js",
     "tools/**/*.mjs",
     "tools/**/*.ts",
-    "tools/**/*.mts"
+    "tools/**/*.mts",
+    "parts/look.js",
+    "parts/plucked/carve.mjs",
+    "parts/spiral/part.mjs"
   ]
 }

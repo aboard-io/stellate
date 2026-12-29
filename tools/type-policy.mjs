@@ -36,9 +36,21 @@ export function escapes(file, text) {
       if (type && type !== 'const') found.push(type + ' ' + node.getText(tree));
     } else if (ts.isTypeReferenceNode(node)
         && node.typeName.getText(tree) === 'Record'
-        && node.typeArguments?.[0]?.kind === ts.SyntaxKind.StringKeyword
+        && node.typeArguments?.length === 2
         && node.typeArguments[1]?.kind === ts.SyntaxKind.UnknownKeyword) {
-      found.push('Record<string, unknown>');
+      const keyArg = node.typeArguments[0];
+      if (keyArg && (keyArg.kind === ts.SyntaxKind.StringKeyword
+          || keyArg.getText(tree) === 'PropertyKey'
+          || (ts.isUnionTypeNode(keyArg)
+            && keyArg.types.some(t => t.kind === ts.SyntaxKind.StringKeyword)))) {
+        found.push(node.getText(tree));
+      }
+    } else if (ts.isIndexSignatureDeclaration(node)
+        && node.type
+        && (node.type.kind === ts.SyntaxKind.UnknownKeyword || node.type.kind === ts.SyntaxKind.AnyKeyword)) {
+      found.push(node.getText(tree));
+    } else if (ts.isTypeReferenceNode(node) && node.typeName.getText(tree) === 'Function') {
+      found.push('Function');
     } else if (node.kind === ts.SyntaxKind.AnyKeyword || node.kind === ts.SyntaxKind.JSDocAllType) {
       found.push('any');
     }

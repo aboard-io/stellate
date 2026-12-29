@@ -2,14 +2,15 @@
 // Canonical catalog of mountable Atlas music views (incl. Quartet & 3D Room),
 // Atlas plugin builder, and 5-file App Contract manifest validator.
 import { definePlugin, MUSIC_SHELLS } from '../atlas-kit/index.mjs';
-import { KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertNonEmptyString, assertRecord, deepFreeze } from '../shared/validate.mjs';
+import { KitError, KitTypeError } from '../shared/errors.mjs';
+import { assertDenseArray, assertNonEmptyString, assertObject, deepFreeze, isRecord, ownProp } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('../../types/plugin.js').Plugin} Plugin
  * @typedef {import('../../types/plugin.js').Kind} Kind
  * @typedef {import('./index.d.ts').StudioKindDescriptor} StudioKindDescriptor
  * @typedef {import('./index.d.ts').StudioPluginOptions} StudioPluginOptions
+ * @typedef {import('./index.d.ts').StudioPlugin} StudioPlugin
  * @typedef {import('./index.d.ts').ManifestValidationResult} ManifestValidationResult
  */
 
@@ -36,22 +37,41 @@ const VALID_SHELLS = Object.keys(MUSIC_SHELLS);
 const nonblank = value => typeof value === 'string' && value.trim().length > 0;
 
 /**
+ * Runtime contract check for Zoom Atlas plugin names (`scope/name`).
+ * @param {string} value
+ * @returns {value is Plugin['name']}
+ */
+function isPluginName(value) {
+  return value.includes('/');
+}
+
+/**
+ * Runtime proof that a defined plugin exposes its kinds table.
+ * @param {Plugin} plugin
+ * @returns {plugin is StudioPlugin}
+ */
+function hasKindsTable(plugin) {
+  return typeof plugin.kinds === 'object' && plugin.kinds !== null;
+}
+
+/**
  * Build a Zoom Atlas plugin registering selected studio music kinds and view mounts.
  * @param {StudioPluginOptions} [opts={}]
- * @returns {import('./index.d.ts').StudioPlugin}
+ * @returns {StudioPlugin}
  */
 export function createStudioPlugin(opts = {}) {
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Studio plugin options');
-  const name = /** @type {Plugin['name']} */ (
-    safeOpts['name'] !== undefined ? assertNonEmptyString(safeOpts['name'], 'opts.name', 'Plugin name') : 'stellate/studio'
-  );
-  const version = safeOpts['version'] !== undefined ? assertNonEmptyString(safeOpts['version'], 'opts.version', 'Plugin version') : '1';
-  const about = safeOpts['about'] !== undefined ? assertNonEmptyString(safeOpts['about'], 'opts.about', 'Plugin description') : 'Stellate music views';
-  const viewsRaw = safeOpts['views'] !== undefined ? assertRecord(safeOpts['views'], 'opts.views', 'Plugin views') : {};
+  if (opts !== undefined) assertObject(opts, 'opts', 'Studio plugin options');
+  const rawName = opts.name !== undefined ? assertNonEmptyString(opts.name, 'opts.name', 'Plugin name') : 'stellate/studio';
+  if (!isPluginName(rawName)) {
+    throw new KitTypeError('INVALID_FORMAT', 'opts.name', 'Plugin name must have the form "scope/name".');
+  }
+  const version = opts.version !== undefined ? assertNonEmptyString(opts.version, 'opts.version', 'Plugin version') : '1';
+  const about = opts.about !== undefined ? assertNonEmptyString(opts.about, 'opts.about', 'Plugin description') : 'Stellate music views';
+  if (opts.views !== undefined) assertObject(opts.views, 'opts.views', 'Plugin views');
   /** @type {readonly string[] | undefined} */
   let kindIds;
-  if (safeOpts['kinds'] !== undefined) {
-    const list = assertDenseArray(safeOpts['kinds'], 'opts.kinds', 'Studio kinds');
+  if (opts.kinds !== undefined) {
+    const list = assertDenseArray(opts.kinds, 'opts.kinds', 'Studio kinds');
     kindIds = list.map((k, i) => assertNonEmptyString(k, `opts.kinds[${i}]`, 'Kind id'));
   }
 
@@ -61,7 +81,7 @@ export function createStudioPlugin(opts = {}) {
   /** @type {Record<string, Kind>} */
   const pluginKinds = {};
   for (const k of chosen) {
-    const viewOpen = Object.hasOwn(viewsRaw, k.id) ? viewsRaw[k.id] : undefined;
+    const viewOpen = opts.views && Object.hasOwn(opts.views, k.id) ? opts.views[k.id] : undefined;
     if (viewOpen !== undefined && typeof viewOpen !== 'function') {
       throw new KitTypeError('INVALID_TYPE', `opts.views.${k.id}`, `View mount for "${k.id}" must be a function.`);
     }
@@ -71,11 +91,15 @@ export function createStudioPlugin(opts = {}) {
       say: item => `${item.name || k.name} — ${k.about}`,
     };
     if (typeof viewOpen === 'function') {
-      kindDef.open = /** @type {NonNullable<Kind['open']>} */ (/** @type {unknown} */ (viewOpen));
+      kindDef.open = viewOpen;
     }
     pluginKinds[k.id] = kindDef;
   }
-  return /** @type {import('./index.d.ts').StudioPlugin} */ (definePlugin({ name, api: 1, version, about, kinds: pluginKinds }));
+  const built = definePlugin({ name: rawName, api: 1, version, about, kinds: pluginKinds });
+  if (!hasKindsTable(built)) {
+    throw new KitError('IO_ERROR', 'plugin.kinds', 'Defined studio plugin is missing its kinds table.');
+  }
+  return built;
 }
 
 /**
@@ -87,26 +111,29 @@ export function createStudioPlugin(opts = {}) {
 export function validateAppManifest(manifest) {
   /** @type {string[]} */
   const errors = [];
-  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+  if (!isRecord(manifest)) {
     return { ok: false, errors: ['App manifest must be an object'] };
   }
-  const m = /** @type {Record<string, unknown>} */ (manifest);
-  if (!nonblank(m['id']) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(m['id'])) {
+  const id = ownProp(manifest, 'id');
+  if (!nonblank(id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
     errors.push('manifest.id must be lowercase kebab-case (a-z, 0-9, -)');
   }
-  if (!nonblank(m['title'])) {
+  const title = ownProp(manifest, 'title');
+  if (!nonblank(title)) {
     errors.push('manifest.title must be a non-empty string');
   }
-  const kits = m['kits'];
+  const kits = ownProp(manifest, 'kits');
   if (!Array.isArray(kits) || !kits.length) {
     errors.push('manifest.kits must list at least one Kit ID');
-  } else if (!kits.every(id => nonblank(id) && /^[a-z0-9]+(?:-[a-z0-9]+)*-kit$/.test(id))) {
+  } else if (!kits.every(kitId => nonblank(kitId) && /^[a-z0-9]+(?:-[a-z0-9]+)*-kit$/.test(kitId))) {
     errors.push('manifest.kits must contain kit IDs such as music-kit');
   }
-  if (typeof m['shell'] !== 'string' || !VALID_SHELLS.includes(m['shell'])) {
+  const shell = ownProp(manifest, 'shell');
+  if (typeof shell !== 'string' || !VALID_SHELLS.includes(shell)) {
     errors.push(`manifest.shell must be one of: ${VALID_SHELLS.join(', ')}`);
   }
-  if (!nonblank(m['entry'])) {
+  const entry = ownProp(manifest, 'entry');
+  if (!nonblank(entry)) {
     errors.push('manifest.entry must specify the app entry module path');
   }
   return { ok: errors.length === 0, errors };

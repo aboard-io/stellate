@@ -106,11 +106,13 @@ function hasId(v) {
 }
 ```
 
-`tools/type-policy.mjs` parses changed files. It rejects new assertions,
-including casts through `unknown`, JSDoc expression casts, non-null assertions
-and literal `Record<string, unknown>` types. Use `as const` for literals.
-Existing exceptions are compared by path and occurrence. Aliases, predicates
-that claim too much, and changes to the value behind an old cast need review.
+`tools/type-policy.mjs` parses changed files (and every file under `kits/`
+unconditionally). It rejects assertions, including casts through `unknown`,
+JSDoc expression casts, non-null assertions, bare `Function`, and open
+unknown-record types (`Record<string, unknown>`, `Record<PropertyKey, unknown>`,
+and `{ [key: string]: unknown }`). Use `as const` for literals. Existing
+exceptions outside `kits/` are compared by path and occurrence. Predicates that
+claim too much and changes to the value behind an old cast still need review.
 
 ### 3. No `@ts-ignore` or `@ts-nocheck`; `@ts-expect-error` only in refusal tests
 
@@ -320,11 +322,14 @@ Run `npm run kits:check` for all 17 kits.
   deep. Tests exercise return values. Shared annotations, generic overloads
   and third-party types such as command-graph still need independent review.
 - Consumers compile with NodeNext, Bundler and strict checkJs. The handbook
-  check compiles examples with relative or `stellate88/` imports.
+  check compiles examples with relative or `stellate88/` imports under
+  `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, and
+  `noPropertyAccessFromIndexSignature`.
 - The manifest and export checks verify paths and dependencies inside the
-  checkout. `tests/kit-install.test.mjs` packs InstrumentKit, installs it
-  offline and uses the installed files in plain JS and strict TypeScript.
-  A private kit importing siblings outside its directory needs the workspace.
+  checkout. `tests/kit-install.test.mjs` packs every kit (all 17, via
+  `tools/kits-pack.mjs`), installs each alone offline in an empty folder, and
+  exercises the installed package from both plain JS and strict TypeScript
+  with `@ts-expect-error` refusal checks.
 
 ## C++ equal standard (for later)
 
@@ -352,17 +357,16 @@ strict project for the additional flags. Kit implementations have their
 own project. Declarations are checked across compilation contexts.
 
 The ledger limits diagnostics, explicit `any` and suppressions per path.
-The separate syntax comparison still permits the existing kit inventory
-of 157 assertion occurrences and 38 literal open records at review time.
-These include adapters and validator outputs. Review them where values enter
-from external code, starting with Atlas and command-graph.
+Files under `kits/` are locked unconditionally at zero assertions, zero open
+unknown-record types, zero `any`, and zero suppressions.
 Run `node tools/typecheck.mjs --write` to record decreases after a clean
 check. Neither hand edits nor the writer can increase the ceilings from
 HEAD or the review base. Set `TYPES_BASE` in CI to a trusted commit with
 a ledger. Locally the default uses the merge base with trunk once available,
 then the policy's introduction commit, then HEAD during bootstrap. A changed
 baseline cannot police itself. Trading one diagnostic for another in the
-same file can also escape a count check.
+same legacy ledger file can still escape a count check until that file reaches
+zero.
 
 ## Review measurements
 

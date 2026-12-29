@@ -864,12 +864,12 @@ X.syncRepeats = (song,opts={}) => {
       sec={};
       for (const q of real) {
         const cut=Cut.part(q.r.sec,(q.a-q.r.a)/4,q.len/4);
-        if (cut.why) return {ok:false,why:cut.why};
+        if (cut.why || !cut.sec) return {ok:false,why:cut.why||'Invalid section cut'};
         if (q===real[0]) sec=cut.sec;
         const tx=cut.sec.transition;
         if (tx && (q.dst || q.len!==end-start)) {
           if (q!==real[0] && sec.transition) return {ok:false,why:'Two transitions would occupy one section.'};
-          sec.transition={...tx,beat:q.dst/4+Cut.turning({...cut.sec,bars:q.len/16,repeat:1}).from};
+          sec.transition={...tx,beat:q.dst/4+(Cut.turning({...cut.sec,bars:q.len/16,repeat:1})?.from??0)};
         }
       }
       const harmony=Cut.progression(d,list.map(q=>({

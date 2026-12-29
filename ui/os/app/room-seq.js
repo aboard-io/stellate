@@ -198,14 +198,18 @@ function clock(s,q,o,port=0) {
   const base = parent ? clock(s,q,T.at(q,parent[0]),parent[1]) : {period:M._internal.DIV_STEPS[tr?.div ?? 1]};
   return {...base,period:Math.min(256,Math.max(.5,base.period*o.seq.divDen/o.seq.divNum))};
 }
+/** @param {Song} s @param {Track[]} tracks @param {TableState} q */
 function transformPatterns(s,tracks,q) {
   for (const o of q.things) {
     if (!o.transform) continue;
-    const t = o.seq?.track ?? track(s, o.slot);
-    if (!tracks[t]?.patterns) continue;
-    const patterns = tracks[t].patterns.map((pat, p) =>
-      A.transforms.project(s, t, p, pat, o.transform));
-    tracks[t] = { ...tracks[t], patterns };
+    const seqTrack = o.seq && typeof o.seq === 'object' && 'track' in o.seq && typeof o.seq.track === 'number' ? o.seq.track : undefined;
+    const t = seqTrack ?? track(s, o.slot);
+    const tr = tracks[t];
+    if (!tr?.patterns) continue;
+    const prog = o.transform;
+    const patterns = tr.patterns.map((/** @type {Pattern} */ pat, /** @type {number} */ p) =>
+      A.transforms.project(s, t, p, pat, prog));
+    tracks[t] = { ...tr, patterns };
   }
 }
 function expand(s,out) {
@@ -219,7 +223,7 @@ function expand(s,out) {
     const outputs = outputsOf(s,q,o.slot);
     const {dir,start,end} = o.seq;
     let stop = end;
-    if (o.transform) tracks[t].patterns.forEach((pat, p) => {
+    if (o.transform) tracks[t].patterns.forEach((/** @type {Pattern} */ pat, /** @type {number} */ p) => {
       if (out.tracks[t].patterns[p].len <= end) stop = Math.max(stop, pat.len);
     });
     const roomSeq = {slot:o.slot,outputs,dir,start,end:stop,...clock(s,q,o)};
@@ -256,7 +260,7 @@ function take(s,next,ops) {
 // score once no other instrument is playing it.
 A.roomSeqRule = (was,s,q) => {
   // Refuse an unplayable edit while it can still be undone as a unit.
-  if (q.things.some(o => o.transform)) {
+  if (q.things.some((/** @type {TableThing} */ o) => o.transform)) {
     try {
       const tracks = M.stickyPlan(s)?.tracks || s.tracks;
       transformPatterns(s, tracks.slice(), q);

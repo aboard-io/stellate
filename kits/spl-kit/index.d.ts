@@ -26,7 +26,7 @@ export interface StudioNode {
   readonly items?: readonly StudioNode[];
   readonly body?: StudioNode;
   readonly command?: string;
-  readonly args?: Readonly<Record<string, unknown>>;
+  readonly args?: Readonly<Record<string, Json | undefined>>;
 }
 
 /** Top-level studio specification accepted by compileSplStudioToAtlas. */
@@ -72,13 +72,32 @@ export interface CompiledAtlasStudio {
   leafKinds: string[];
 }
 
+/** One domain entry in `kits/spl-kit/spec.json` (`effect`, `instrument`, `studio`, or `lesson`). */
+export interface SplDomainSpec {
+  readonly description: string;
+  readonly library?: string;
+  readonly applyCommand?: string;
+  readonly limits?: Readonly<Record<string, number>>;
+  readonly builtins?: readonly string[];
+  readonly scales?: readonly string[];
+  readonly chipOps?: readonly string[];
+  readonly disallowed?: readonly string[];
+  readonly parts?: Readonly<Record<string, readonly string[]>>;
+  readonly joinHelpers?: readonly string[];
+  readonly controlHelpers?: readonly string[];
+  readonly requiredMeta?: readonly string[];
+  readonly requiredFields?: readonly string[];
+  readonly surfaces?: readonly string[];
+  readonly helpers?: readonly string[];
+}
+
 /** Parsed SPL language catalog from kits/spl-kit/spec.json. */
 export interface SplSpecCatalog {
   readonly schemaVersion: number;
   readonly language: string;
   readonly keywords: readonly string[];
   readonly builtinFunctions: readonly string[];
-  readonly domains: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  readonly domains: Readonly<Record<string, SplDomainSpec>>;
   readonly commands: Readonly<Record<string, readonly string[]>>;
   readonly libraries: Readonly<Record<string, { readonly uses: readonly string[]; readonly exports: readonly string[] }>>;
 }
@@ -97,7 +116,7 @@ export interface SplVerifyResult {
   readonly ok: boolean;
   readonly file: string;
   readonly kind: string;
-  readonly meta: Readonly<Record<string, unknown>>;
+  readonly meta: Readonly<Record<string, string>>;
   readonly diagnostics: readonly SplDiagnostic[];
   readonly compile: { readonly ok: boolean; readonly error?: string; readonly details?: unknown };
   readonly audio: { readonly frames?: number; readonly peak?: number; readonly rms?: number; readonly hasNaN?: boolean; readonly clipped?: boolean } | null;

@@ -58,6 +58,16 @@ export interface SketchPageSpec {
   readonly controls?: readonly { readonly id?: string; readonly kind?: string; readonly label?: string; readonly x?: number; readonly y?: number }[];
 }
 
+/** Control state passed to Sketch.compilePage / compileSketchPage. */
+export interface SketchPageState {
+  readonly params?: Readonly<Record<string, number | string | boolean>>;
+  readonly bars?: Readonly<Record<string, readonly number[]>>;
+  readonly steps?: Readonly<Record<string, readonly (number | boolean)[]>>;
+  readonly rockers?: Readonly<Record<string, number | boolean | string>>;
+  readonly xys?: Readonly<Record<string, { readonly x: number; readonly y: number }>>;
+  readonly matrices?: Readonly<Record<string, Readonly<Record<string, number | boolean>>>>;
+}
+
 /** Send a test signal through a processor and measure the output. Use a separate engine for measurement so a live performance can continue undisturbed. */
 export declare const FxMeasure: {
   measure(
@@ -93,7 +103,7 @@ export declare const Sketch: {
   crossoutSvg(x: number, y: number, wrong: string, right: string, opts?: HandWriteOptions): string;
   tapeSvg(x: number, y: number, w?: number, h?: number, angle?: number, seed?: number): string;
   arrowSvg(x1: number, y1: number, cx: number, cy: number, x2: number, y2: number, color?: string, seed?: number): string;
-  compilePage(spec: SketchPageSpec, state?: Readonly<Record<string, unknown>>): string;
+  compilePage(spec: SketchPageSpec, state?: SketchPageState): string;
 };
 
 /** Draw data from `FxMeasure.measure` at a width and height in pixels. The result includes markup and coordinates for overlays. */
@@ -101,6 +111,6 @@ export declare function drawEffectPicture(data: EffectMeasurement, width: number
 /** Choose the plot for a processor from its type and settings. An unrecognized processor falls back to the hits display. */
 export declare function effectKindOf(unit: EffectUnitDescriptor): string;
 /** Render a complete sketch page as an SVG string. Supply the current control state to redraw the same layout with new values. */
-export declare function compileSketchPage(spec: SketchPageSpec, state?: Readonly<Record<string, unknown>>): string;
+export declare function compileSketchPage(spec: SketchPageSpec, state?: SketchPageState): string;
 /** Draw a label at the supplied coordinates as SVG paths, so the lettering stays consistent without an installed font. */
 export declare function handWrite(text: string, x: number, y: number, opts?: HandWriteOptions): string;

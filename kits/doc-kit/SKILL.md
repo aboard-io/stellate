@@ -9,8 +9,8 @@ import { parsePlayableDoc, generateKitSummary } from './kits/doc-kit/index.mjs';
 
 const markdown = ['# Geometry', '~~~spl alone', 'use "math"', '~~~'].join('\n');
 const chapter = parsePlayableDoc(markdown, { id: 'geometry' });
-console.log(chapter.cells[0].line); // 2, the opening fence
-console.log(chapter.cells[0].uses); // ['math']
+console.log(chapter.cells[0]?.line); // 2, the opening fence
+console.log(chapter.cells[0]?.uses); // ['math']
 const kit = await generateKitSummary('room-kit');
 console.log(kit.exports.includes('seatAcoustics')); // true
 ```

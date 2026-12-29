@@ -3,7 +3,7 @@ interface S88FilmEncoder {
   kind: string; frame(rgba: Uint8Array, k: number): void; audio(left: Float32Array, right: Float32Array): void; ready(): Promise<void>;
   end(ms: number): Promise<{ bytes: Uint8Array; blob?: Blob; mime: string; ext: string; frames: number; packets: number }>; close(): void;
 }
-interface S88HostApi { encoder(o: { w: number; h: number; fps: number; rate: number; scale?: number; format?: 'auto' | 'mp4' | 'webm'; asBlob?: boolean }): Promise<S88FilmEncoder | { why: string }>; }
+interface S88HostApi { encoder(o: S88FilmEncoderOptions): Promise<S88FilmEncoder | { why: string }>; }
 interface RenderPlan {
   fps: number; rate: number; bpm: number; bars: number; frames: number; songFrames: number;
   samples: number; stopAt: number; ms: number;
@@ -22,7 +22,7 @@ interface RenderApi {
   [k: string]: unknown;
 }
 interface S88AppApi { render: RenderApi; }
-interface Window { S88Mkv?: Record<string, unknown>; S88Later?: S88LaterApi; }
+interface Window { S88Mkv?: S88MkvApi; S88Later?: S88LaterApi; }
 /** how much of what is needed has come (ui/kit/loading.js) */
 interface S88Meter {
   shown: number; readonly waits: string[]; clear(): void;

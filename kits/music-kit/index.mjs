@@ -3,7 +3,7 @@
 // Zero DOM, zero audio-engine dependency.
 import { Phrase } from '../../ui/lib/music/index.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertFiniteNumber, assertRecord, zeroPos } from '../shared/validate.mjs';
+import { assertDenseArray, assertFiniteNumber, assertObject, zeroPos } from '../shared/validate.mjs';
 
 export {
   Chords,
@@ -43,7 +43,7 @@ function midiNumber(value, path) {
 function copyNote(item, index) {
   const path = `notes[${index}]`;
   if (!item) throw new KitTypeError('INVALID_TYPE', path, 'Expected a note.');
-  assertRecord(item, path, 'Note');
+  assertObject(item, path, 'Note');
   const note = { ...item };
   assertFiniteNumber(note.s, path + '.s', 'Note start');
   midiNumber(note.n, path + '.n');

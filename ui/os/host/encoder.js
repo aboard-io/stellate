@@ -9,61 +9,98 @@
 (function () {
 'use strict';
 if (typeof window === 'undefined' || !window.S88Host || typeof document === 'undefined' || !document.createElement) return;
-const W = /** @type {any} */ (window), Mkv = W.S88Mkv;
 // the codecs asked for, the first the browser codes: [WebCodecs' name, Matroska's]
+/** @type {readonly (readonly [string, string])[]} */
 const VIDEO = [['vp09.00.31.08', 'V_VP9'], ['vp8', 'V_VP8'], ['av01.0.05M.08', 'V_AV1'], ['avc1.42E01F', 'V_MPEG4/ISO/AVC']];
+/** @type {readonly (readonly [string, string])[]} */
 const VIDEO_MP4 = [['avc1.42E01F', 'V_MPEG4/ISO/AVC'], ['av01.0.05M.08', 'V_AV1'], ['vp09.00.31.08', 'V_VP9'], ['vp8', 'V_VP8']];
+/** @type {readonly (readonly [string, string])[]} */
 const AUDIO = [['opus', 'A_OPUS'], ['mp4a.40.2', 'A_AAC']];
+/** @type {readonly (readonly [string, string])[]} */
 const AUDIO_MP4 = [['mp4a.40.2', 'A_AAC'], ['opus', 'A_OPUS']];
-const MP4_V = /** @type {Record<string, string>} */ ({ 'V_MPEG4/ISO/AVC': 'avc', V_VP9: 'vp9', V_AV1: 'av1' });
-const MP4_A = /** @type {Record<string, string>} */ ({ A_AAC: 'aac', A_OPUS: 'opus' });
-const NAME = /** @type {Record<string, string>} */ ({ V_VP9: 'VP9', V_VP8: 'VP8', V_AV1: 'AV1', 'V_MPEG4/ISO/AVC': 'H.264', A_OPUS: 'OPUS', A_AAC: 'AAC' });
-/** the MP4 writer, fetched the first time */
-const muxer = () => W.Mp4Muxer ? Promise.resolve(W.Mp4Muxer) : new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'vendor/mp4-muxer.js'; e.onload = () => ok(W.Mp4Muxer); e.onerror = () => { e.remove(); no(new Error('The MP4 writer did not load')); }; document.body.append(e); });
-const turn = () => new Promise(res => { if (typeof MessageChannel === 'undefined') return setTimeout(res, 0); const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); res(null); }; c.port2.postMessage(0); });
-const bytesOf = (/** @type {any} */ d) => !d ? null : d instanceof Uint8Array ? d : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d);
+/** @type {Record<string, string>} */
+const MP4_V = { 'V_MPEG4/ISO/AVC': 'avc', V_VP9: 'vp9', V_AV1: 'av1' };
+/** @type {Record<string, string>} */
+const MP4_A = { A_AAC: 'aac', A_OPUS: 'opus' };
+/** @type {Record<string, string>} */
+const NAME = { V_VP9: 'VP9', V_VP8: 'VP8', V_AV1: 'AV1', 'V_MPEG4/ISO/AVC': 'H.264', A_OPUS: 'OPUS', A_AAC: 'AAC' };
+/** the MP4 writer, fetched the first time @returns {Promise<S88Mp4MuxerLib>} */
+const muxer = () => window.Mp4Muxer ? Promise.resolve(window.Mp4Muxer) : new Promise((ok, no) => {
+  const e = document.createElement('script');
+  e.src = 'vendor/mp4-muxer.js';
+  e.onload = () => {
+    if (window.Mp4Muxer) ok(window.Mp4Muxer);
+    else no(new Error('The MP4 writer did not load'));
+  };
+  e.onerror = () => { e.remove(); no(new Error('The MP4 writer did not load')); };
+  document.body.append(e);
+});
+const turn = () => new Promise(res => { if (typeof MessageChannel === 'undefined') { setTimeout(res, 0); return; } const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); res(null); }; c.port2.postMessage(0); });
+/** @param {BufferSource | null | undefined} d @returns {Uint8Array<ArrayBuffer> | null} */
+const bytesOf = d => {
+  if (!d) return null;
+  if (d instanceof Uint8Array) return d.buffer instanceof ArrayBuffer ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : d.slice();
+  if (ArrayBuffer.isView(d)) return d.buffer instanceof ArrayBuffer ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice();
+  return new Uint8Array(d);
+};
+/** @param {unknown} e @returns {string} */
+const errorText = e => e instanceof Error ? e.message : String(e);
 
 // Opus TOC (RFC 6716 §3.1). The last packet can include silence beyond the input.
-const opusSamples = (/** @type {Uint8Array} */ data) => {
-  const mode = data[0] >> 3, code = data[0] & 3;
-  const size = mode < 12 ? [480,960,1920,2880][mode & 3] : mode < 16 ? 480 << (mode & 1) : 120 << (mode & 3);
-  return size * (code === 0 ? 1 : code === 3 ? data[1] & 63 : 2);
+/** @param {Uint8Array} data @returns {number} */
+const opusSamples = data => {
+  const b0 = data[0] ?? 0, b1 = data[1] ?? 0;
+  const mode = b0 >> 3, code = b0 & 3;
+  const silk = [480, 960, 1920, 2880];
+  const size = mode < 12 ? (silk[mode & 3] ?? 960) : mode < 16 ? 480 << (mode & 1) : 120 << (mode & 3);
+  return size * (code === 0 ? 1 : code === 3 ? b1 & 63 : 2);
 };
-/** Does an encoder set up like this really code a picture? One that said yes to its settings can still stop at the first one */
-async function codes(/** @type {any} */ cfg, /** @type {number} */ w, /** @type {number} */ h) {
+/** Does an encoder set up like this really code a picture? One that said yes to its settings can still stop at the first one
+ * @param {S88WebCodecsVideoEncoderCtor} VideoEncoderCtor
+ * @param {S88WebCodecsVideoFrameCtor} VideoFrameCtor
+ * @param {S88WebCodecsVideoConfig} cfg @param {number} w @param {number} h */
+async function codes(VideoEncoderCtor, VideoFrameCtor, cfg, w, h) {
   let ok = false, bad = false;
-  /** @type {any} */ let e = null;
+  /** @type {S88WebCodecsVideoEncoder | null} */ let e = null;
   try {
-    e = new W.VideoEncoder({ output: () => { ok = true; }, error: () => { bad = true; } });
+    e = new VideoEncoderCtor({ output: () => { ok = true; }, error: () => { bad = true; } });
     e.configure(cfg);
-    const f = new W.VideoFrame(new Uint8Array(w * h * 4), { format: 'RGBX', codedWidth: w, codedHeight: h, timestamp: 0 });
+    const f = new VideoFrameCtor(new Uint8Array(w * h * 4), { format: 'RGBX', codedWidth: w, codedHeight: h, timestamp: 0 });
     try { e.encode(f, { keyFrame: true }); } finally { f.close(); }
     await Promise.race([e.flush(), new Promise(res => setTimeout(res, 3000))]);
   } catch (x) { bad = true; }
   try { if (e && e.state !== 'closed') e.close(); } catch (x) { /* closed */ }
   return ok && !bad;
 }
-/** How many samples an AAC encoder puts before the sound. The browser does not say, and it differs, so a click is coded and looked for */
-async function leadOf(/** @type {any} */ cfg) {
+/** How many samples an AAC encoder puts before the sound. The browser does not say, and it differs, so a click is coded and looked for
+ * @param {S88WebCodecsAudioEncoderCtor} AudioEncoderCtor
+ * @param {S88WebCodecsAudioDataCtor} AudioDataCtor
+ * @param {S88WebCodecsAudioConfig} cfg */
+async function leadOf(AudioEncoderCtor, AudioDataCtor, cfg) {
   const n = 24000, at = 9600, usual = 2112;
-  if (typeof W.AudioDecoder !== 'function') return usual;
+  const AudioDecoderCtor = window.AudioDecoder;
+  if (typeof AudioDecoderCtor !== 'function') return usual;
   try {
-    /** @type {any[]} */ const packets = [];
-    /** @type {any} */ let set = null;
-    const e = new W.AudioEncoder({ output: (/** @type {any} */ c, /** @type {any} */ m) => { packets.push(c); if (m && m.decoderConfig) set = set || m.decoderConfig; }, error: () => {} });
+    /** @type {S88WebCodecsEncodedChunk[]} */ const packets = [];
+    /** @type {S88WebCodecsDecoderConfig | null} */ let set = null;
+    const e = new AudioEncoderCtor({ output: (c, m) => { packets.push(c); if (m && m.decoderConfig) set = set || m.decoderConfig; }, error: () => {} });
     e.configure(cfg);
     const x = new Float32Array(n * 2);
     x[at] = x[n + at] = 0.9;
-    const d = new W.AudioData({ format: 'f32-planar', sampleRate: cfg.sampleRate, numberOfFrames: n, numberOfChannels: 2, timestamp: 0, data: x });
+    const d = new AudioDataCtor({ format: 'f32-planar', sampleRate: cfg.sampleRate, numberOfFrames: n, numberOfChannels: 2, timestamp: 0, data: x });
     e.encode(d);
     d.close();
     await e.flush();
     e.close();
+    if (!set) return usual;
     let heard = 0, top = 0, where = -1;
-    const back = new W.AudioDecoder({ output: (/** @type {any} */ a) => {
+    const back = new AudioDecoderCtor({ output: a => {
       const y = new Float32Array(a.numberOfFrames);
       a.copyTo(y, { planeIndex: 0, format: 'f32-planar' });
-      for (let i = 0; i < y.length; ++i) if (Math.abs(y[i]) > top) { top = Math.abs(y[i]); where = heard + i; }
+      for (let i = 0; i < y.length; ++i) {
+        const mag = Math.abs(y[i] ?? 0);
+        if (mag > top) { top = mag; where = heard + i; }
+      }
       heard += y.length;
       a.close();
     }, error: () => {} });
@@ -75,7 +112,7 @@ async function leadOf(/** @type {any} */ cfg) {
     return top > 0.05 && lead >= 0 && lead < 8192 ? lead : usual;
   } catch (x) { return usual; }
 }
-/** Concatenate Uint8Array parts once into a single Uint8Array. @param {Uint8Array[]} parts */
+/** Concatenate Uint8Array parts once into a single Uint8Array. @param {readonly Uint8Array[]} parts @returns {Uint8Array<ArrayBuffer>} */
 function joinParts(parts) {
   let total = 0;
   for (const p of parts) total += p.byteLength;
@@ -90,11 +127,12 @@ function joinParts(parts) {
 /** An MP4 whose sound begins after what its encoder put before it, and ends where the song does: an edit list in the sound's
  * track. Shifts chunk offsets that lie after moov, promoting overflowing stco tables to co64. Works on either a full MP4
  * or a standalone moov buffer placed at moovFilePos.
- * @param {Uint8Array} file @param {number} lead in samples @param {number} ms @param {number} [moovFilePos] */
+ * @param {Uint8Array} file @param {number} lead in samples @param {number} ms @param {number} [moovFilePos] @returns {Uint8Array<ArrayBuffer>} */
 function trimmed(file, lead, ms, moovFilePos) {
+  const toOwn = () => file.buffer instanceof ArrayBuffer ? new Uint8Array(file.buffer, file.byteOffset, file.byteLength) : file.slice();
   const v = new DataView(file.buffer, file.byteOffset, file.byteLength);
   const tagAt = (/** @type {number} */ p) =>
-    String.fromCharCode(file[p + 4], file[p + 5], file[p + 6], file[p + 7]);
+    String.fromCharCode(file[p + 4] ?? 0, file[p + 5] ?? 0, file[p + 6] ?? 0, file[p + 7] ?? 0);
   const boxInfo = (/** @type {number} */ p, /** @type {number} */ lim) => {
     if (p + 8 > lim) return null;
     let size = v.getUint32(p), head = 8;
@@ -120,11 +158,11 @@ function trimmed(file, lead, ms, moovFilePos) {
   let moov = null;
   for (let q = 0; q + 8 <= file.length;) {
     const b = boxInfo(q, file.length);
-    if (!b) return file;
+    if (!b) return toOwn();
     if (b.name === 'moov') { moov = b; break; }
     q = b.end;
   }
-  if (!moov) return file;
+  if (!moov) return toOwn();
   const moovAbs = moovFilePos != null ? moovFilePos : moov.pos;
   const traks = inside(moov.pos + moov.head, moov.end, 'trak');
   const kindOf = (/** @type {{ pos: number, head: number, end: number }} */ t) => {
@@ -134,9 +172,9 @@ function trimmed(file, lead, ms, moovFilePos) {
     return hdlr && hdlr.pos + 20 <= hdlr.end ? String.fromCharCode(...file.subarray(hdlr.pos + 16, hdlr.pos + 20)) : '';
   };
   const sounTrak = traks.find(q => kindOf(q) === 'soun');
-  if (!sounTrak) return file;
+  if (!sounTrak) return toOwn();
   const sounTkhd = inside(sounTrak.pos + sounTrak.head, sounTrak.end, 'tkhd')[0];
-  if (!sounTkhd) return file;
+  if (!sounTkhd) return toOwn();
 
   // Collect all stco tables inside moov and find the fixed-point set that must promote to co64.
   /** @type {{ pos: number, count: number, maxAfter: number }[]} */
@@ -186,7 +224,7 @@ function trimmed(file, lead, ms, moovFilePos) {
 
   const CONTAINERS = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl']);
   /** Rebuild a box subtree inside moov without mutating the input buffer.
-   * @param {{ name: string, pos: number, head: number, size: number, end: number }} b @returns {Uint8Array[]} */
+   * @param {{ name: string, pos: number, head: number, size: number, end: number }} b @returns {Uint8Array<ArrayBuffer>[]} */
   const rebuild = b => {
     if (b.name === 'stco') {
       const n = v.getUint32(b.pos + 12);
@@ -230,7 +268,7 @@ function trimmed(file, lead, ms, moovFilePos) {
       return [buf, edts];
     }
     if (CONTAINERS.has(b.name)) {
-      /** @type {Uint8Array[]} */
+      /** @type {Uint8Array<ArrayBuffer>[]} */
       const kids = [];
       let bodyLen = 0;
       for (const ch of inside(b.pos + b.head, b.end, '')) {
@@ -245,45 +283,66 @@ function trimmed(file, lead, ms, moovFilePos) {
       head.set(file.subarray(b.pos + 4, b.pos + 8), 4);
       return [joinParts([head, ...kids])];
     }
-    return [file.subarray(b.pos, b.end)];
+    return [file.slice(b.pos, b.end)];
   };
 
   const newMoov = rebuild(moov)[0];
+  if (!newMoov) return toOwn();
   if (moov.pos === 0 && moov.end === file.length) return newMoov;
   return joinParts([file.subarray(0, moov.pos), newMoov, file.subarray(moov.end)]);
 }
-W.S88Host._trimMp4 = trimmed;
-/** @type {any} */ (window).S88Encoder = {
-  open: async (/** @type {{ w: number, h: number, fps: number, rate: number, scale?: number, format?: string, asBlob?: boolean }} */ o) => {
-    if (typeof W.VideoEncoder !== 'function' || typeof W.AudioEncoder !== 'function' || typeof W.VideoFrame !== 'function' || typeof W.AudioData !== 'function')
+window.S88Host._trimMp4 = trimmed;
+window.S88Encoder = {
+  open: async o => {
+    const VideoEncoderCtor = window.VideoEncoder;
+    const AudioEncoderCtor = window.AudioEncoder;
+    const VideoFrameCtor = window.VideoFrame;
+    const AudioDataCtor = window.AudioData;
+    if (typeof VideoEncoderCtor !== 'function' || typeof AudioEncoderCtor !== 'function' || typeof VideoFrameCtor !== 'function' || typeof AudioDataCtor !== 'function')
       return { why: 'This browser has no WebCodecs. A recent Chrome, Edge or Firefox renders films' };
+    const Mkv = window.S88Mkv;
     const reqFmt = o.format === 'mp4' || o.format === 'webm' ? o.format : 'auto';
-    const z = Math.max(1, o.scale | 0), w = o.w * z, h = o.h * z, fps = o.fps, rate = o.rate;
-    /** @type {any} */ let vc = null, /** @type {any} */ ac = null;
+    const z = Math.max(1, (o.scale ?? 0) | 0), w = o.w * z, h = o.h * z, fps = o.fps, rate = o.rate;
+    /** @type {{ cfg: S88WebCodecsVideoConfig, fallbackCfg: S88WebCodecsVideoConfig | null, id: string } | null} */
+    let vc = null;
+    /** @type {{ cfg: S88WebCodecsAudioConfig, id: string } | null} */
+    let ac = null;
     // (each codec in hardware first, then as the browser likes: the codec, and so the kind of file, is the same either way)
     for (const [codec, id] of (reqFmt === 'mp4' ? VIDEO_MP4 : VIDEO)) {
-      const base = Object.assign({ codec, width: w, height: h, bitrate: 3000000, framerate: fps, latencyMode: 'realtime' }, id === 'V_MPEG4/ISO/AVC' ? { avc: { format: 'avc' } } : {});
-      for (const cfg of [Object.assign({ hardwareAcceleration: 'prefer-hardware' }, base), base]) {
-        try { const r = await W.VideoEncoder.isConfigSupported(cfg); if (r && r.supported) { vc = { cfg, fallbackCfg: cfg === base ? null : base, id }; break; } } catch (e) { /* the next */ }
+      /** @type {S88WebCodecsVideoConfig} */
+      const base = id === 'V_MPEG4/ISO/AVC'
+        ? { codec, width: w, height: h, bitrate: 3000000, framerate: fps, latencyMode: 'realtime', avc: { format: 'avc' } }
+        : { codec, width: w, height: h, bitrate: 3000000, framerate: fps, latencyMode: 'realtime' };
+      /** @type {S88WebCodecsVideoConfig} */
+      const hw = { hardwareAcceleration: 'prefer-hardware', ...base };
+      for (const cfg of [hw, base]) {
+        try { const r = await VideoEncoderCtor.isConfigSupported(cfg); if (r && r.supported) { vc = { cfg, fallbackCfg: cfg === base ? null : base, id }; break; } } catch (e) { /* the next */ }
       }
       if (vc) break;
     }
     if (!vc) return { why: 'This browser codes no film here (VP9, VP8, AV1 or H.264)' };
     for (const [codec, id] of (reqFmt === 'mp4' ? AUDIO_MP4 : AUDIO)) {
+      /** @type {S88WebCodecsAudioConfig} */
       const cfg = { codec, sampleRate: rate, numberOfChannels: 2, bitrate: 160000 };
-      try { const r = await W.AudioEncoder.isConfigSupported(cfg); if (r && r.supported) { ac = { cfg, id }; break; } } catch (e) { /* the next */ }
+      try { const r = await AudioEncoderCtor.isConfigSupported(cfg); if (r && r.supported) { ac = { cfg, id }; break; } } catch (e) { /* the next */ }
     }
     if (!ac) return { why: 'This browser codes no sound for a film here (Opus or AAC)' };
-    const useMp4 = !!(MP4_V[vc.id] && MP4_A[ac.id]) && (reqFmt === 'mp4' || (reqFmt === 'auto' && vc.id === 'V_MPEG4/ISO/AVC' && ac.id === 'A_AAC'));
+    const mp4VideoCodec = MP4_V[vc.id];
+    const mp4AudioCodec = MP4_A[ac.id];
+    const useMp4 = !!(mp4VideoCodec && mp4AudioCodec) && (reqFmt === 'mp4' || (reqFmt === 'auto' && vc.id === 'V_MPEG4/ISO/AVC' && ac.id === 'A_AAC'));
     if (reqFmt === 'mp4' && !useMp4) return { why: 'This browser cannot write an MP4. Choose WebM' };
-    if (vc.fallbackCfg && !await codes(vc.cfg, w, h)) { vc.cfg = vc.fallbackCfg; vc.fallbackCfg = null; }
-    const lead = useMp4 && ac.id === 'A_AAC' ? await leadOf(ac.cfg) : 312;
-    /** @type {any} */ let mp4Lib = null; if (useMp4) try { mp4Lib = await muxer(); } catch (e) { return { why: String(e && /** @type {any} */ (e).message || e) }; }
-    const isWebm = !useMp4 && Mkv.webm({ codec: vc.id }, { codec: ac.id });
-    /** @type {{ track: number, ms: number, us: number, dur: number, key: boolean, data: Uint8Array, meta?: any, discardNs?: number }[]} */ const chunks = [];
-    /** @type {{ pos: number, data: Uint8Array }[]} */ const mp4Parts = [];
+    if (!useMp4 && !Mkv) return { why: 'Matroska writer not loaded' };
+    if (vc.fallbackCfg && !await codes(VideoEncoderCtor, VideoFrameCtor, vc.cfg, w, h)) { vc.cfg = vc.fallbackCfg; vc.fallbackCfg = null; }
+    const lead = useMp4 && ac.id === 'A_AAC' ? await leadOf(AudioEncoderCtor, AudioDataCtor, ac.cfg) : 312;
+    /** @type {S88Mp4MuxerLib | null} */ let mp4Lib = null;
+    if (useMp4) try { mp4Lib = await muxer(); } catch (e) { return { why: errorText(e) }; }
+    const isWebm = !useMp4 && !!Mkv && Mkv.webm({ codec: vc.id }, { codec: ac.id });
+    /** @type {{ track: number, ms: number, us: number, dur: number, key: boolean, data: Uint8Array<ArrayBuffer>, meta?: S88WebCodecsChunkMeta, discardNs?: number }[]} */
+    const chunks = [];
+    /** @type {{ pos: number, data: Uint8Array<ArrayBuffer> }[]} */
+    const mp4Parts = [];
     let mp4Len = 0, closed = false;
-    const mp4Write = (/** @type {Uint8Array} */ data, /** @type {number} */ pos) => {
+    const mp4Write = (/** @type {Uint8Array<ArrayBuffer>} */ data, /** @type {number} */ pos) => {
       if (closed) return;
       if (pos === mp4Len) {
         mp4Parts.push({ pos, data });
@@ -299,7 +358,9 @@ W.S88Host._trimMp4 = trimmed;
       // Patch overlapping header bytes in place (e.g. mdat size header at finalize).
       let off = 0;
       for (let i = 0; i < mp4Parts.length && off < data.byteLength; i++) {
-        const part = mp4Parts[i], pEnd = part.pos + part.data.byteLength, cur = pos + off;
+        const part = mp4Parts[i];
+        if (!part) continue;
+        const pEnd = part.pos + part.data.byteLength, cur = pos + off;
         if (cur >= pEnd) continue;
         if (cur < part.pos) break;
         const start = cur - part.pos, n = Math.min(data.byteLength - off, part.data.byteLength - start);
@@ -307,25 +368,31 @@ W.S88Host._trimMp4 = trimmed;
         off += n;
       }
       if (off < data.byteLength) {
-        const tail = data.subarray(off);
+        const tail = data.slice(off);
         mp4Parts.push({ pos: mp4Len, data: tail });
         mp4Len += tail.byteLength;
       }
     };
     // Stream MP4 chunks directly as they arrive so long exports never retain chunks[] plus multiple full-file copies.
-    const mp4Mux = useMp4
+    const mp4Mux = useMp4 && mp4Lib && mp4VideoCodec && mp4AudioCodec
       ? new mp4Lib.Muxer({
           target: new mp4Lib.StreamTarget({ onData: mp4Write }),
-          video: { codec: MP4_V[vc.id], width: w, height: h, frameRate: fps },
-          audio: { codec: MP4_A[ac.id], numberOfChannels: 2, sampleRate: rate },
+          video: { codec: mp4VideoCodec, width: w, height: h, frameRate: fps },
+          audio: { codec: mp4AudioCodec, numberOfChannels: 2, sampleRate: rate },
           fastStart: false,
           firstTimestampBehavior: 'offset',
         })
       : null;
     const vdef = Math.round(1e6 / fps);
-    /** @type {Uint8Array | null} */ let vpriv = null, /** @type {Uint8Array | null} */ apriv = null, /** @type {any} */ vmeta = null, /** @type {any} */ ameta = null, /** @type {any} */ failed = null, frames = 0, packets = 0, samples = 0, last = performance.now();
-    const fail = (/** @type {any} */ e) => { failed = failed || e || new Error('the encoder stopped'); };
-    const take = (/** @type {number} */ track) => (/** @type {any} */ c, /** @type {any} */ meta) => {
+    /** @type {Uint8Array<ArrayBuffer> | null} */ let vpriv = null;
+    /** @type {Uint8Array<ArrayBuffer> | null} */ let apriv = null;
+    /** @type {S88WebCodecsChunkMeta | null} */ let vmeta = null;
+    /** @type {S88WebCodecsChunkMeta | null} */ let ameta = null;
+    /** @type {unknown} */ let failed = null;
+    let frames = 0, packets = 0, samples = 0, last = performance.now();
+    const fail = (/** @type {unknown} */ e) => { failed = failed || e || new Error('the encoder stopped'); };
+    /** @param {1 | 2} track @returns {(c: S88WebCodecsEncodedChunk, meta?: S88WebCodecsChunkMeta) => void} */
+    const take = track => (c, meta) => {
       if (closed || failed) return;
       const data = new Uint8Array(c.byteLength); c.copyTo(data);
       const d = meta && meta.decoderConfig && meta.decoderConfig.description;
@@ -337,7 +404,8 @@ W.S88Host._trimMp4 = trimmed;
         try {
           if (track === 1) {
             // (VP9 in an MP4 has to say its colours, which not every browser does)
-            const made = (vmeta || meta || {}).decoderConfig;
+            const made = (vmeta || meta)?.decoderConfig;
+            /** @type {S88WebCodecsChunkMeta | undefined} */
             const cfgMeta = frames ? undefined : {
               decoderConfig: {
                 codec: vc.cfg.codec, codedWidth: w, codedHeight: h,
@@ -347,8 +415,9 @@ W.S88Host._trimMp4 = trimmed;
             };
             mp4Mux.addVideoChunkRaw(data, c.type === 'key' ? 'key' : 'delta', Math.max(0, c.timestamp), c.duration || vdef, cfgMeta);
           } else {
-            const head = ac.id === 'A_OPUS' ? apriv || Mkv.opusHead(2, rate, 312) : apriv;
-            const made = (ameta || meta || {}).decoderConfig;
+            const head = ac.id === 'A_OPUS' ? apriv || (Mkv ? Mkv.opusHead(2, rate, 312) : null) : apriv;
+            const made = (ameta || meta)?.decoderConfig;
+            /** @type {S88WebCodecsChunkMeta | undefined} */
             const cfgMeta = packets ? undefined : {
               decoderConfig: { codec: ac.cfg.codec, numberOfChannels: 2, sampleRate: rate, ...made, ...(head ? { description: head } : {}) },
             };
@@ -357,11 +426,11 @@ W.S88Host._trimMp4 = trimmed;
           }
         } catch (e) { fail(e); return; }
       } else {
-        chunks.push({ track, ms: c.timestamp / 1000, us: c.timestamp, dur: c.duration || 0, key: c.type === 'key', data, meta: meta || undefined });
+        chunks.push({ track, ms: c.timestamp / 1000, us: c.timestamp, dur: c.duration || 0, key: c.type === 'key', data, ...(meta ? { meta } : {}) });
       }
       if (track === 1) frames++; else packets++;
     };
-    const ve = new W.VideoEncoder({ output: take(1), error: fail }), ae = new W.AudioEncoder({ output: take(2), error: fail });
+    const ve = new VideoEncoderCtor({ output: take(1), error: fail }), ae = new AudioEncoderCtor({ output: take(2), error: fail });
     try {
       try { ve.configure(vc.cfg); } catch (e) {
         if (!vc.fallbackCfg) throw e;
@@ -369,27 +438,35 @@ W.S88Host._trimMp4 = trimmed;
         ve.configure(vc.cfg);
       }
       ae.configure(ac.cfg);
-    } catch (e) { return { why: 'The browser\'s encoder would not start: ' + String(e && /** @type {any} */ (e).message || e) }; }
+    } catch (e) { return { why: 'The browser\'s encoder would not start: ' + errorText(e) }; }
     const big = z > 1 ? new Uint32Array(w * h) : null;
     return {
-      kind: (useMp4 ? 'MP4 ' : isWebm ? 'WEBM ' : 'MKV ') + NAME[vc.id] + ' + ' + NAME[ac.id],
+      kind: (useMp4 ? 'MP4 ' : isWebm ? 'WEBM ' : 'MKV ') + (NAME[vc.id] ?? vc.id) + ' + ' + (NAME[ac.id] ?? ac.id),
       /** a picture, o.w by o.h RGBA: each of its pixels z by z in the film @param {Uint8Array} rgba @param {number} k */
       frame(rgba, k) {
         if (failed) throw failed;
-        let buf = /** @type {any} */ (rgba);
+        /** @type {BufferSource} */
+        let buf = rgba.buffer instanceof ArrayBuffer ? new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength) : rgba.slice();
         if (big) {
           const src = new Uint32Array(rgba.buffer, rgba.byteOffset, o.w * o.h);
-          for (let y = 0; y < o.h; ++y) { const row = y * z * w; for (let x = 0, q = row; x < o.w; ++x) { const p = src[y * o.w + x]; for (let i = 0; i < z; ++i) big[q++] = p; } for (let i = 1; i < z; ++i) big.copyWithin(row + i * w, row, row + w); }
+          for (let y = 0; y < o.h; ++y) {
+            const row = y * z * w;
+            for (let x = 0, q = row; x < o.w; ++x) {
+              const p = src[y * o.w + x] ?? 0;
+              for (let i = 0; i < z; ++i) big[q++] = p;
+            }
+            for (let i = 1; i < z; ++i) big.copyWithin(row + i * w, row, row + w);
+          }
           buf = big;
         }
-        const f = new W.VideoFrame(buf, { format: 'RGBX', codedWidth: w, codedHeight: h, timestamp: Math.round(k * 1e6 / fps), duration: Math.round(1e6 / fps) });
+        const f = new VideoFrameCtor(buf, { format: 'RGBX', codedWidth: w, codedHeight: h, timestamp: Math.round(k * 1e6 / fps), duration: Math.round(1e6 / fps) });
         try { ve.encode(f, { keyFrame: k % (fps * 2) === 0 }); } finally { f.close(); }
       },
       /** @param {Float32Array} l @param {Float32Array} r */
       audio(l, r) {
         if (failed) throw failed;
         const n = l.length, data = new Float32Array(n * 2); data.set(l, 0); data.set(r, n);
-        const d = new W.AudioData({ format: 'f32-planar', sampleRate: rate, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(samples * 1e6 / rate), data });
+        const d = new AudioDataCtor({ format: 'f32-planar', sampleRate: rate, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(samples * 1e6 / rate), data });
         samples += n;
         try { ae.encode(d); } finally { d.close(); }
       },
@@ -403,32 +480,37 @@ W.S88Host._trimMp4 = trimmed;
       async end(ms) {
         await ve.flush(); await ae.flush(); if (failed) throw failed;
         try { ve.close(); ae.close(); } catch (e) { /* closed */ }
-        const head = ac.id === 'A_OPUS' ? apriv || Mkv.opusHead(2, rate, 312) : apriv;
+        const head = ac.id === 'A_OPUS' ? apriv || (Mkv ? Mkv.opusHead(2, rate, 312) : null) : apriv;
         if (mp4Mux) {
           mp4Mux.finalize();
           closed = true;
-          const before = ac.id === 'A_OPUS' && head ? head[10] | head[11] << 8 : lead;
+          const before = ac.id === 'A_OPUS' && head ? (head[10] ?? 0) | ((head[11] ?? 0) << 8) : lead;
           // Patch only the trailing moov box with the AAC/Opus edit list — zero copy of mdat.
           for (let i = mp4Parts.length - 1; i >= 0; --i) {
-            const p = mp4Parts[i].data;
+            const entry = mp4Parts[i];
+            if (!entry) continue;
+            const p = entry.data;
             if (p.byteLength >= 8 && p[4] === 109 && p[5] === 111 && p[6] === 111 && p[7] === 118) {
-              mp4Parts[i].data = trimmed(p, before, samples * 1000 / rate, mp4Parts[i].pos);
+              entry.data = trimmed(p, before, samples * 1000 / rate, entry.pos);
               break;
             }
           }
           const rawParts = mp4Parts.map(p => p.data);
           mp4Parts.length = 0;
           if (o.asBlob) {
-            const blob = new Blob(/** @type {BlobPart[]} */ (rawParts), { type: 'video/mp4' });
+            const blob = new Blob(rawParts, { type: 'video/mp4' });
             return { blob, bytes: new Uint8Array(0), mime: 'video/mp4', ext: 'mp4', frames, packets };
           }
           const bytes = joinParts(rawParts);
           return { bytes, mime: 'video/mp4', ext: 'mp4', frames, packets };
         }
         closed = true;
-        const skip = ac.id === 'A_OPUS' && head ? (head[10] | head[11] << 8) : 0;
+        if (!Mkv) throw new Error('Matroska writer not loaded');
+        const skip = ac.id === 'A_OPUS' && head ? ((head[10] ?? 0) | ((head[11] ?? 0) << 8)) : 0;
         if (ac.id === 'A_OPUS') {
-          let decoded = 0, tail;
+          let decoded = 0;
+          /** @type {typeof chunks[number] | undefined} */
+          let tail;
           for (const c of chunks) if (c.track === 2) { decoded += opusSamples(c.data); tail = c; }
           const extra = decoded - skip - Math.round(samples * 48000 / rate);
           if (tail && extra > 0 && extra < opusSamples(tail.data)) tail.discardNs = Math.round(extra * 1e9 / 48000);
@@ -444,7 +526,7 @@ W.S88Host._trimMp4 = trimmed;
           const blob = new Blob(parts, { type: mime });
           return { blob, bytes: new Uint8Array(0), mime, ext, frames, packets };
         }
-        const bytes = parts.length === 1 ? parts[0] : joinParts(parts);
+        const bytes = parts.length === 1 ? (parts[0] ?? new Uint8Array(0)) : joinParts(parts);
         return { bytes, mime, ext, frames, packets };
       },
       close() {

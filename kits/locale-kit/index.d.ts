@@ -35,7 +35,7 @@ export declare function t(id: string, args?: MessageVariables): string;
 /** Bind a live element to its translated label and attributes. */
 export declare function el<T extends Element>(node: T, id: string, args?: MessageVariables): T;
 /** Build a plain record once and refresh its properties in place on language changes. */
-export declare function table<T extends Record<string, unknown>>(factory: () => T): T;
+export declare function table<T extends object>(factory: () => T): T;
 /** Subscribe to language changes. Call the returned function to unsubscribe. */
 export declare function onChange(fn: (code: string) => void): () => boolean;
 /** Wait for the current translation load to finish, including a fallback to English. */

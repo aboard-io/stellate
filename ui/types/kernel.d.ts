@@ -15,6 +15,7 @@ interface Note {
   ink?: number;
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
   id?: number; lines?: SubLine[]; group?: number; place?: number;
+  vc?: number; sp?: number; tup?: number[];
   w?: string; ph?: string; cl?: number; rv?: number; f?: number; j?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
 }
 /** the score player (docs/SCORE-PLAYER.md), in steps from the song's start: phrases' beginnings, [step, track] who has the tune, and by track [step, velocity, ...] the printed swells */
@@ -48,7 +49,7 @@ interface S88AutomataApi {
 interface LifeGrid { keys: number[]; rows: number; cols: number; step: number }
 type LifeSettings = Required<Omit<SubLifeData, 'cells'>> & { cells?: number[] };
 interface S88SubLifeApi {
-  DEFAULTS: Record<string, unknown>; ENDS: string[]; KEYS: string[];
+  DEFAULTS: LifeSettings; ENDS: string[]; KEYS: string[];
   of(u: Partial<Sub>): LifeSettings; ruleOf(t: string): string | null; isShape(t: string): boolean;
   grid(s: SongData, drum: boolean, u: Sub, tr?: Track): LifeGrid; run(s: SongData, drum: boolean, u: Sub, tr?: Track): { l: LifeSettings; g: LifeGrid; run: LifeRun };
   asked(s: SongData, drum: boolean, u: Sub, a: Record<string, unknown>, tr?: Track): Record<string, unknown>; change(l: Partial<SubLifeData> | null | undefined, by: Record<string, unknown>): SubLifeData | null;
@@ -61,11 +62,16 @@ interface SubPass { plays: number; die: number[] }
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; bySection(s: Song): ((SubPass | null)[] | null)[] | null; grown(s: any, t: number, pat: any, sec: number): { at(pass: number): Note[]; forEach(visit: (notes: Note[], i: number) => void): void } | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
+type TransformParamValue = string | number | boolean;
+type TransformParams = Record<string, TransformParamValue>;
+interface TransformCell {
+  r: number; c: number; tile: string; params?: TransformParams;
+  down?: boolean; up?: boolean; mute?: boolean; bypass?: boolean;
+}
 interface TransformProgram {
   id: string; name: string; about?: string; rows: number; cols: number; seed: number;
   live?: boolean | number;
-  cells: { r: number; c: number; tile: string; params?: Record<string, unknown>;
-    down?: boolean; up?: boolean; mute?: boolean; bypass?: boolean }[];
+  cells: TransformCell[];
 }
 interface LiveTransform {
   program: TransformProgram; live: boolean | number; outputs?: Note[][];
@@ -200,9 +206,9 @@ interface RawSong { tracks?: any[]; scenes?: any[]; sections?: any[]; band?: any
 interface SceneMeasure { n: number; fill: number; drums: boolean }
 /** ui/os/doc/names.js: window.S88Names. Its songs are raw: the migration hands it songs not yet checked. */
 interface S88NamesApi {
-  measure(song: RawSong, sc: Scene | Record<string, unknown>): SceneMeasure;
+  measure(song: RawSong, sc: unknown): SceneMeasure;
   peakWord(song: RawSong): string;
-  roles(song: RawSong, extra?: string[]): { sec: string[]; secs: { scene: string; [k: string]: unknown }[]; alone: string[] };
+  roles(song: RawSong, extra?: string[]): { sec: string[]; secs: { scene: string; bars?: unknown; repeat?: unknown }[]; alone: string[] };
   sceneNames(song: RawSong, ids: string[]): string[];
   nameFor(song: RawSong, pats: number[], at?: number, bars?: number): string;
   generic(name: unknown): boolean;
@@ -517,7 +523,36 @@ declare var S88Sung: Record<string, any>;
 declare var S88Heard: Record<string, any>;
 declare var S88Lock: Record<string, any>;
 declare var S88ChordMove: { after(was: Song, is: Song): Op[]; drawnAnew(was: Song, is: Song, ops: Op[]): Op[]; doubled(s: Song): number[]; goes(tr: Track): boolean };
-declare var S88SectionCut: Record<string, any>;
+interface SectionCutSpan { sc: Scene | undefined; at: number; size?: number }
+interface SectionCutDraft { w: Song; run(ops: Op[]): void }
+interface S88SectionCutApi {
+  progression(d: ReturnType<S88PieceApi['draft']>, spans: SectionCutSpan[], clip?: boolean): { prog?: string; why?: undefined } | { why: string; prog?: undefined };
+  scene(d: ReturnType<S88PieceApi['draft']>, settings: Omit<Scene, 'id' | 'prog'> & { id?: string; prog?: string | undefined }): string | null;
+  part(sec: Section, at: number, size: number): { sec: Section; why?: undefined } | { why: string; sec?: undefined };
+  split(s: Song, k: number, at: number): { why: string; ops: Op[] };
+  divide(s: Song, limit?: number, notes?: { at: number }[] | null): { why: string; s: Song; ops: Op[] };
+  turning(x: Section): { long: number; from: number } | null;
+  clipParts(g: SectionCutDraft, k: number, c: number, one?: number): string;
+  continues(s: Song, first: Scene, next: Scene, at: number): boolean;
+  release(g: SectionCutDraft, sc: Scene, source: Scene | string | false | null | undefined): void;
+  ruler(before: Song, after: Pick<Song, 'sections'>, ops: Op[]): void;
+}
+interface ZipWriteEntry { name: string; data: Uint8Array | ArrayBuffer | ArrayBufferView | string; store?: boolean }
+interface ZipReadOptions { maxEntries?: number; maxTotalBytes?: number; maxBytes?: number; skipZeroCrc?: boolean }
+interface ZipDirectoryEntry { name: string; method: number; crc: number; compSize: number; rawSize: number; localOff: number; end: number; slice: Uint8Array }
+interface ZipArchive { names: string[]; get(name: string, limit?: number): Promise<Uint8Array | undefined>; files: Map<string, Uint8Array>; sync(): Map<string, Uint8Array> }
+interface S88ZipApi {
+  crc32(bytes: Uint8Array, seed?: number): number;
+  isZip(bytes: Uint8Array | ArrayBuffer | ArrayBufferView | string): boolean;
+  write(entries: ZipWriteEntry[], when?: Date): Uint8Array;
+  writeAsync(entries: ZipWriteEntry[], when?: Date): Promise<Uint8Array>;
+  read(bytes: Uint8Array | ArrayBuffer | ArrayBufferView | string, opts?: ZipReadOptions): Map<string, Uint8Array>;
+  readAsync(bytes: Uint8Array | ArrayBuffer | ArrayBufferView | string, opts?: ZipReadOptions): Promise<Map<string, Uint8Array>>;
+  open(bytes: Uint8Array | ArrayBuffer | ArrayBufferView | string, opts?: ZipReadOptions): ZipArchive;
+  parseDirectory(bytes: Uint8Array | ArrayBuffer | ArrayBufferView | string, opts?: ZipReadOptions): ZipDirectoryEntry[];
+}
+declare var S88Zip: S88ZipApi;
+declare var S88SectionCut: S88SectionCutApi;
 declare var S88Chalk: Record<string, any>;
 declare var S88Doc: S88DocApi;
 declare var S88Automata: S88AutomataApi;

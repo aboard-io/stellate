@@ -1,4 +1,4 @@
-import type { Call, Found, HelpSource, Hint, vouch } from '../command-kit/index.js';
+import type { Call, Found, HelpSource, Hint, Json, vouch } from '../command-kit/index.js';
 
 /** A complete SPL block with the library imports in scope at its end. */
 export interface PlayableDocCell {
@@ -68,7 +68,7 @@ export interface CommandHelpResult {
 
 /** Contextual help facade returned by createContextualHelp. */
 export interface ContextualHelp {
-  helpFor(commandId: string, args?: Readonly<Record<string, unknown>>): CommandHelpResult;
+  helpFor(commandId: string, args?: Readonly<Record<string, Json | undefined>>): CommandHelpResult;
   search(query: string): { readonly query: string; readonly commands: Found[]; readonly chapters: ChapterMatch[] };
   next(): Hint[];
   close(): void;

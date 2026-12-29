@@ -1,9 +1,9 @@
-import type { Asked, HelpSource } from '../../ui/lib/command-graph/index.js';
+import type { Asked, HelpSource, Json } from '../../ui/lib/command-graph/index.js';
 
 /** Callback invoked when a command runs through the adapted registry. */
 export type CommandHeardListener = (event: Asked) => void;
 /** Named arguments passed to a legacy S88C command. */
-export type S88CommandArgs = Readonly<Record<string, unknown>>;
+export type S88CommandArgs = Readonly<Record<string, Json | undefined>>;
 /** Static or computed label string on a legacy command spec. */
 export type S88CommandLabel = string | ((...args: never[]) => string);
 

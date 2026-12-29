@@ -13,7 +13,7 @@ export function zeroPos(n) {
 /**
  * True when value is a non-null, non-array object (including null-prototype maps).
  * @param {unknown} value
- * @returns {value is Record<string, unknown>}
+ * @returns {boolean}
  */
 export function isRecord(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -24,16 +24,65 @@ export function isRecord(value) {
  * @param {unknown} value
  * @param {string} path
  * @param {string} label
- * @returns {Record<string, unknown>}
+ * @returns {void}
  */
-export function assertRecord(value, path, label) {
-  if (!isRecord(value)) {
+export function assertObject(value, path, label) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new KitTypeError('INVALID_TYPE', path, `${label} must be an object.`);
   }
   if (Object.hasOwn(value, '__proto__')) {
     throw new KitTypeError('UNKNOWN_FIELD', path ? `${path}.__proto__` : '__proto__', `${label} must not define an own __proto__ property.`);
   }
-  return value;
+}
+
+/**
+ * Assert value is a non-null, non-array object without __proto__ and return its own enumerable entries.
+ * @param {unknown} value
+ * @param {string} path
+ * @param {string} label
+ * @returns {ReadonlyMap<string, unknown>}
+ */
+export function readFields(value, path, label) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new KitTypeError('INVALID_TYPE', path, `${label} must be an object.`);
+  }
+  if (Object.hasOwn(value, '__proto__')) {
+    throw new KitTypeError('UNKNOWN_FIELD', path ? `${path}.__proto__` : '__proto__', `${label} must not define an own __proto__ property.`);
+  }
+  return new Map(Object.entries(value));
+}
+
+/**
+ * Read own enumerable entries of an optional object (empty map when undefined).
+ * @param {unknown} value
+ * @param {string} path
+ * @param {string} label
+ * @returns {ReadonlyMap<string, unknown>}
+ */
+export function readOptionalFields(value, path, label) {
+  return value === undefined ? new Map() : readFields(value, path, label);
+}
+
+/**
+ * Read an own property from an unknown value without prototype lookup.
+ * @param {unknown} value
+ * @param {string} key
+ * @returns {unknown}
+ */
+export function ownProp(value, key) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  return Object.hasOwn(value, key) ? Reflect.get(value, key) : undefined;
+}
+
+/**
+ * Read an error's string `code` property if present (e.g. 'ENOENT').
+ * @param {unknown} error
+ * @returns {string | undefined}
+ */
+export function errorCode(error) {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const code = Reflect.get(error, 'code');
+  return typeof code === 'string' ? code : undefined;
 }
 
 /**

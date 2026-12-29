@@ -59,7 +59,7 @@ export interface QuartetPartState {
 export interface QuartetPart {
   name: string;
   state: QuartetPartState;
-  commands: Record<string, Command>;
+  commands: Record<string, Command<QuartetPartState>>;
 }
 
 /** Create an independent mix (returns a fresh copy). Invalid inputs throw KitTypeError or KitRangeError. */

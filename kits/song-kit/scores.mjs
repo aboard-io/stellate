@@ -2,15 +2,13 @@
 // Zero static node:* imports; loads ui/spl/scores/index.json via fetch() in browsers or lazy node:fs in Node.
 import { isNode, readText, readJson, optionalAsset } from '../shared/assets.mjs';
 import { KitError, KitTypeError } from '../shared/errors.mjs';
-import { assertRecord } from '../shared/validate.mjs';
+import { errorCode, readFields, readOptionalFields } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./scores.d.ts').ScoreEntry} ScoreEntry
  * @typedef {import('./scores.d.ts').ScoreFilter} ScoreFilter
  */
 
-const NODE_FS = 'node:fs/promises';
-const NODE_PATH = 'node:path';
 const SCORES_BASE_URL = new URL('../../ui/spl/scores/', import.meta.url);
 const SCORES_INDEX_URL = new URL('../../ui/spl/scores/index.json', import.meta.url);
 
@@ -27,19 +25,53 @@ const titleize = slug =>
     .join(' ');
 
 /**
+ * Validate and build a ScoreEntry from parsed index JSON.
+ * @param {unknown} raw
+ * @param {string} path
+ * @returns {ScoreEntry}
+ */
+function parseScoreEntry(raw, path) {
+  const f = readFields(raw, path, 'Score entry');
+  const id = typeof f.get('id') === 'string' ? String(f.get('id')) : '';
+  const composer = typeof f.get('composer') === 'string' ? String(f.get('composer')) : 'traditional';
+  const title = typeof f.get('title') === 'string' ? String(f.get('title')) : titleize(id);
+  const family = f.get('family');
+  const bpm = f.get('bpm');
+  const key = f.get('key');
+  const scale = f.get('scale');
+  const bars = f.get('bars');
+  const tracks = f.get('tracks');
+  return {
+    id,
+    file: `${id}.spl`,
+    path: `ui/spl/scores/${id}.spl`,
+    composer,
+    title,
+    ...(typeof family === 'string' ? { family } : {}),
+    ...(typeof bpm === 'number' ? { bpm } : {}),
+    ...(typeof key === 'string' ? { key } : {}),
+    ...(typeof scale === 'string' ? { scale } : {}),
+    ...(typeof bars === 'number' ? { bars } : {}),
+    ...(typeof tracks === 'number' ? { tracks } : {}),
+  };
+}
+
+/**
  * List public-domain classical notation scores with full metadata from ui/spl/scores/index.json.
  * Returns a fresh array of score copies.
  * @param {ScoreFilter} [opts={}]
  * @returns {Promise<ScoreEntry[]>}
  */
 export async function listScores(opts = {}) {
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Score filter');
+  const safeOpts = readOptionalFields(opts, 'opts', 'Score filter');
   for (const key of ['dir', 'composer', 'family', 'match']) {
-    if (safeOpts[key] !== undefined && typeof safeOpts[key] !== 'string') {
+    const val = safeOpts.get(key);
+    if (val !== undefined && typeof val !== 'string') {
       throw new KitTypeError('INVALID_TYPE', `opts.${key}`, `opts.${key} must be a string.`);
     }
   }
-  const dir = typeof safeOpts['dir'] === 'string' && safeOpts['dir'] ? safeOpts['dir'] : undefined;
+  const rawDir = safeOpts.get('dir');
+  const dir = typeof rawDir === 'string' && rawDir ? rawDir : undefined;
 
   /** @type {ScoreEntry[]} */
   let items;
@@ -48,15 +80,14 @@ export async function listScores(opts = {}) {
       throw new KitError('UNSUPPORTED_ENV', 'opts.dir', 'listScores({ dir }) is only supported in Node.');
     }
     const [fsMod, pathMod] = await Promise.all([
-      /** @type {Promise<{ readdir(p: string, o: { withFileTypes: true }): Promise<Array<{ name: string; isFile(): boolean }>> }>} */ (import(NODE_FS)),
-      /** @type {Promise<{ join(...p: string[]): string }>} */ (import(NODE_PATH)),
+      import('node:fs/promises'),
+      import('node:path'),
     ]);
     let entries;
     try {
       entries = await fsMod.readdir(dir, { withFileTypes: true });
     } catch (error) {
-      const code = typeof error === 'object' && error !== null ? /** @type {{ code?: unknown }} */ (error).code : undefined;
-      if (code === 'ENOENT') return [];
+      if (errorCode(error) === 'ENOENT') return [];
       throw error;
     }
     items = entries
@@ -77,19 +108,15 @@ export async function listScores(opts = {}) {
   } else {
     const raw = await readJson(SCORES_INDEX_URL);
     const list = Array.isArray(raw) ? raw : [];
-    items = list.map(rawEntry => {
-      const entry = /** @type {ScoreEntry} */ (rawEntry);
-      return {
-        ...entry,
-        file: `${entry.id}.spl`,
-        path: `ui/spl/scores/${entry.id}.spl`,
-      };
-    });
+    items = list.map((rawEntry, i) => parseScoreEntry(rawEntry, `scores[${i}]`));
   }
 
-  const composerFilter = typeof safeOpts['composer'] === 'string' ? safeOpts['composer'].toLowerCase().trim() : '';
-  const familyFilter = typeof safeOpts['family'] === 'string' ? safeOpts['family'].toLowerCase().trim() : '';
-  const matchFilter = typeof safeOpts['match'] === 'string' ? safeOpts['match'].toLowerCase().trim() : '';
+  const rawComposer = safeOpts.get('composer');
+  const rawFamily = safeOpts.get('family');
+  const rawMatch = safeOpts.get('match');
+  const composerFilter = typeof rawComposer === 'string' ? rawComposer.toLowerCase().trim() : '';
+  const familyFilter = typeof rawFamily === 'string' ? rawFamily.toLowerCase().trim() : '';
+  const matchFilter = typeof rawMatch === 'string' ? rawMatch.toLowerCase().trim() : '';
   return items.filter(it => {
     if (composerFilter && !String(it.composer || '').toLowerCase().includes(composerFilter)) return false;
     if (familyFilter && !String(it.family || '').toLowerCase().includes(familyFilter)) return false;
@@ -125,21 +152,22 @@ export async function readScoreSource(id, opts = {}) {
   if (typeof id !== 'string') {
     throw new KitTypeError('INVALID_TYPE', 'id', 'Score id must be a string.');
   }
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Score options');
-  if (safeOpts['dir'] !== undefined && typeof safeOpts['dir'] !== 'string') {
+  const safeOpts = readOptionalFields(opts, 'opts', 'Score options');
+  const rawDir = safeOpts.get('dir');
+  if (rawDir !== undefined && typeof rawDir !== 'string') {
     throw new KitTypeError('INVALID_TYPE', 'opts.dir', 'opts.dir must be a string.');
   }
   const clean = id.replace(/\.spl$/, '');
   if (!clean || /[\\/]/.test(clean) || clean === '.' || clean === '..') return null;
   let source = new URL(`${encodeURIComponent(clean)}.spl`, SCORES_BASE_URL);
-  const dir = typeof safeOpts['dir'] === 'string' && safeOpts['dir'] ? safeOpts['dir'] : undefined;
+  const dir = typeof rawDir === 'string' && rawDir ? rawDir : undefined;
   if (dir) {
     if (!isNode) {
       throw new KitError('UNSUPPORTED_ENV', 'opts.dir', 'readScoreSource({ dir }) is only supported in Node.');
     }
     const [pathMod, urlMod] = await Promise.all([
-      /** @type {Promise<{ join(...p: string[]): string }>} */ (import(NODE_PATH)),
-      /** @type {Promise<{ pathToFileURL(p: string): URL }>} */ (import('node:url')),
+      import('node:path'),
+      import('node:url'),
     ]);
     source = urlMod.pathToFileURL(pathMod.join(dir, `${clean}.spl`));
   }

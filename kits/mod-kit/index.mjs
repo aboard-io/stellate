@@ -3,7 +3,7 @@
 // (matching Synth.cpp / ui/daw-moves.js), and a native CommandKit modulation part.
 import { definePart } from '../command-kit/index.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertSafeInteger, assertDenseArray, assertFiniteNumber, assertNonEmptyString, assertRecord, zeroPos } from '../shared/validate.mjs';
+import { assertSafeInteger, assertDenseArray, assertFiniteNumber, assertNonEmptyString, readFields, readOptionalFields, zeroPos } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./index.d.ts').LfoSpec} LfoSpec
@@ -50,9 +50,10 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
  * @returns {number}
  */
 export function evaluateLfo(lfo, cycles) {
-  const rec = assertRecord(lfo, 'lfo', 'LFO specification');
-  const shape = rec['shape'] === undefined ? 0 : assertSafeInteger(rec['shape'], 0, LFO_SHAPES.length - 1, 'lfo.shape', 'LFO shape');
-  const uni = rec['uni'];
+  const rec = readFields(lfo, 'lfo', 'LFO specification');
+  const rawShape = rec.get('shape');
+  const shape = rawShape === undefined ? 0 : assertSafeInteger(rawShape, 0, LFO_SHAPES.length - 1, 'lfo.shape', 'LFO shape');
+  const uni = rec.get('uni');
   if (uni !== undefined && typeof uni !== 'boolean' && uni !== 0 && uni !== 1) {
     throw new KitTypeError('INVALID_TYPE', 'lfo.uni', 'Use true, false, 0 or 1.');
   }
@@ -61,7 +62,7 @@ export function evaluateLfo(lfo, cycles) {
   const p = c - n;
   /** @type {readonly number[] | null} */
   let st = null;
-  if (rec['steps'] !== undefined) {
+  if (rec.get('steps') !== undefined) {
     assertDenseArray(lfo.steps, 'lfo.steps', 'LFO steps');
     if (lfo.steps) {
       for (let i = 0; i < lfo.steps.length; i++) {
@@ -114,10 +115,10 @@ export function evaluateLane(points, bar) {
   /** @type {{ bar: number; val: number; to?: 'LINEAR' | 'HOLD' } | undefined} */
   let after;
   for (let i = 0; i < list.length; i++) {
-    const rec = assertRecord(list[i], `points[${i}]`, `Lane point ${i}`);
-    const pBar = assertFiniteNumber(rec['bar'], `points[${i}].bar`, 'Point bar');
-    const pVal = assertFiniteNumber(rec['val'], `points[${i}].val`, 'Point value');
-    const rawTo = rec['to'];
+    const rec = readFields(list[i], `points[${i}]`, `Lane point ${i}`);
+    const pBar = assertFiniteNumber(rec.get('bar'), `points[${i}].bar`, 'Point bar');
+    const pVal = assertFiniteNumber(rec.get('val'), `points[${i}].val`, 'Point value');
+    const rawTo = rec.get('to');
     if (rawTo !== undefined && rawTo !== 'LINEAR' && rawTo !== 'HOLD') {
       throw new KitTypeError('UNKNOWN_VALUE', `points[${i}].to`, 'Choose LINEAR or HOLD.');
     }
@@ -141,19 +142,26 @@ export function evaluateLane(points, bar) {
  * @returns {ModPart}
  */
 export function createModPart(opts = {}) {
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Mod part options');
-  const name = safeOpts['name'] !== undefined ? assertNonEmptyString(safeOpts['name'], 'opts.name', 'Part name') : 'mod';
-  const sources = safeOpts['sources'] !== undefined
-    ? assertDenseArray(safeOpts['sources'], 'opts.sources', 'Sources').map((v, i) => assertNonEmptyString(v, `opts.sources[${i}]`, 'Source'))
+  const safeOpts = readOptionalFields(opts, 'opts', 'Mod part options');
+  const rawName = safeOpts.get('name');
+  const name = rawName !== undefined ? assertNonEmptyString(rawName, 'opts.name', 'Part name') : 'mod';
+  const rawSources = safeOpts.get('sources');
+  const sources = rawSources !== undefined
+    ? assertDenseArray(rawSources, 'opts.sources', 'Sources').map((v, i) => assertNonEmptyString(v, `opts.sources[${i}]`, 'Source'))
     : ['LFO1', 'LFO2', 'MENV', 'HAND_PRESS'];
-  const targets = safeOpts['targets'] !== undefined
-    ? assertDenseArray(safeOpts['targets'], 'opts.targets', 'Targets').map((v, i) => assertNonEmptyString(v, `opts.targets[${i}]`, 'Target'))
+  const rawTargets = safeOpts.get('targets');
+  const targets = rawTargets !== undefined
+    ? assertDenseArray(rawTargets, 'opts.targets', 'Targets').map((v, i) => assertNonEmptyString(v, `opts.targets[${i}]`, 'Target'))
     : ['cutoff', 'res', 'pan', 'level'];
   if (!sources.length || !targets.length) {
     throw new KitRangeError('OUT_OF_RANGE', !sources.length ? 'opts.sources' : 'opts.targets', 'Supply at least one source and target.');
   }
-  const rawMax = safeOpts['maxRoutes'] === undefined ? 4 : assertFiniteNumber(safeOpts['maxRoutes'], 'opts.maxRoutes', 'maxRoutes');
+  const rawMaxField = safeOpts.get('maxRoutes');
+  const rawMax = rawMaxField === undefined ? 4 : assertFiniteNumber(rawMaxField, 'opts.maxRoutes', 'maxRoutes');
   const maxRoutes = clamp(Math.round(rawMax), 1, 32);
+  /** @type {Record<string, LanePoint[]>} */
+  const lanes = {};
+  for (const t of targets) lanes[t] = [];
   /** @type {import('./index.d.ts').ModPartState} */
   const state = {
     routes: [],
@@ -161,14 +169,12 @@ export function createModPart(opts = {}) {
       { shape: 0, rate: 50, depth: 100, uni: false },
       { shape: 1, rate: 25, depth: 50, uni: false },
     ],
-    lanes: Object.fromEntries(targets.map(t => [t, /** @type {LanePoint[]} */ ([])])),
+    lanes,
   };
 
   /** @typedef {{ readonly state: import('./index.d.ts').ModPartState }} ModCtx */
-  return /** @type {ModPart} */ (/** @type {unknown} */ (definePart({
-    name,
-    state,
-    commands: {
+  /** @type {Record<string, import('../command-kit/index.js').Command<import('./index.d.ts').ModPartState>>} */
+  const commands = {
       wire: {
         doc: 'Connect a modulation source to a target parameter',
         input: {
@@ -308,6 +314,6 @@ export function createModPart(opts = {}) {
           set: { lanes: { ...c.state.lanes, [a.dst]: a.points } },
         }),
       },
-    },
-  })));
+    };
+  return definePart({ name, state, commands });
 }
