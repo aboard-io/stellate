@@ -2,9 +2,35 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "wind-iowa",
+      "name": "Musical Instrument Samples (MIS)",
+      "does": "We used wind and brass notes to fit tone and measured how pitch changes as a brass note ends.",
+      "author": "University of Iowa Electronic Music Studios",
+      "license": "\u201cmay be downloaded and used for any projects, without restrictions\u201d",
+      "home": "https://theremin.music.uiowa.edu/MIS.html",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
+      "id": "wind-vcsl",
+      "name": "Versilian Community Sample Library",
+      "does": "We used non-vibrato notes to fit the tenor saxophone.",
+      "author": "Versilian Studios LLC",
+      "license": "CC0 1.0",
+      "home": "https://github.com/sgossner/VCSL",
+      "files": [],
+      "recording": true,
+      "in": [
+        "training"
+      ]
+    },
+    {
       "id": "wind-tiny",
       "name": "TinySOL",
-      "does": "We measured ordinary notes for spectra and attack envelopes.",
+      "does": "We used these notes to fit the accordion and bowed strings. Offline checks of wind spectra and attacks left all 14 wind sounds unchanged.",
       "author": "Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz",
       "license": "CC BY 4.0",
       "home": "https://zenodo.org/records/3685367",
@@ -17,7 +43,7 @@
     {
       "id": "wind-bricks",
       "name": "ChoraleBricks",
-      "does": "We used solo stems and alignments for wind spectra and timing.",
+      "does": "We used solo stems and alignments for offline checks of wind spectra and timing. No shipped settings came from these checks.",
       "author": "Stefan Balke, Axel Berndt, Meinard Müller",
       "license": "CC BY 4.0",
       "home": "https://zenodo.org/records/20849469",
@@ -30,8 +56,8 @@
     {
       "id": "wind-mtg",
       "name": "MTG Solo Saxophones",
-      "does": "We measured saxophone spectra from the recordings prepared by kinwie.",
-      "author": "MTG",
+      "does": "We used recordings prepared by kinwie to fit the baritone saxophone.",
+      "author": "Music Technology Group (UPF)",
       "license": "CC BY 4.0",
       "home": "https://github.com/sfzinstruments/MTG.SoloSax",
       "files": [],

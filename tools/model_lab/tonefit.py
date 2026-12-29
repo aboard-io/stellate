@@ -315,6 +315,11 @@ def shelf(bands, f, sr=48000.):
     return out
 
 
+def unpack_bands(p, peaks):
+    """Map free coordinates to the table, including its fixed types and shelf Qs."""
+    return [(1, np.exp(p[1]), p[2], .7), (2, np.exp(p[3]), p[4], .7)] + [(0, np.exp(p[5 + 3 * i]), p[6 + 3 * i], np.exp(p[7 + 3 * i])) for i in range(peaks)]
+
+
 def bands_of(eq, F, peaks=4):
     """The solved curve as biquads: a shelf at each end and `peaks` peaks, least squares over the frequencies heard."""
     f = np.geomspace(max(50, F.min()), min(13000, F.max()), 80); y = basis(f) @ eq
@@ -326,7 +331,7 @@ def bands_of(eq, F, peaks=4):
         cs = np.linspace(lf[0], lf[-1], peaks + 2)[1:-1] + rng.normal(0, .25, peaks)
         for c in cs: p += [c, float(np.interp(c, lf, res)) * .6, np.log(1.0)]
         lo = [-60, lf[0], -24, lf[len(lf) // 2], -36] + [lf[0], -20, np.log(.5)] * peaks; hi = [60, lf[len(lf) // 2], 24, lf[-1], 24] + [lf[-1], 20, np.log(4)] * peaks
-        un = lambda p: [(1, np.exp(p[1]), p[2], .7), (2, np.exp(p[3]), p[4], .7)] + [(0, np.exp(p[5 + 3 * i]), p[6 + 3 * i], np.exp(p[7 + 3 * i])) for i in range(peaks)]
+        un = lambda p: unpack_bands(p, peaks)
         fn = lambda p: np.concatenate([ww * (shelf(un(p), f) + p[0] - y), .02 * np.array([p[2], p[4], *p[6::3]])])
         s = least_squares(fn, np.clip(p, np.array(lo) + 1e-6, np.array(hi) - 1e-6), bounds=(lo, hi), max_nfev=200)
         if best is None or s.cost < best[0]: best = (s.cost, un(s.x), float(np.sqrt(np.mean((shelf(un(s.x), f) + s.x[0] - y) ** 2))))

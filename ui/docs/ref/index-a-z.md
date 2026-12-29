@@ -1606,6 +1606,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [WILD](ref-operators.md#wild), Operators
 - [Wind](ref-articulations.md#wind), Articulations
 - [WIND](ref-operators.md#wind), Operators
+- [Wind measurements](../credits.md#wind-measurements), Open source
 - [Winds](ref-wavetables.md#winds), Wave cubes
 - [Winds, reeds and pipes](../models.md#winds-reeds-and-pipes), Models of instruments
 - [Word and sign commands](cmd-lesson-words.md)

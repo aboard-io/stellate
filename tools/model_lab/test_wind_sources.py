@@ -1,5 +1,7 @@
 """Check the evidence rules, inventories and pinned sound without rendering."""
 import csv
+import io
+import subprocess
 from collections import Counter
 import json
 import unittest
@@ -8,8 +10,11 @@ from wind_sources import LEDGER, approved, split
 from windkit import refs
 from wind_tables import DATA, pad
 from wind_sources import LAB, NAMES, ROOT
-from wind_origin import pinned, trunk
-from wind_constants import decision
+from wind_origin import BRASS, pinned, trunk
+import tonefit
+import unsteady
+from wind_constants import decision, inventory_csv, numbers, unique_bounds, lines
+from wind_writers import recording_inputs, spread, table_changes, radiation_revision
 from wind_evidence import summarize
 import numpy as np
 from wind_audit import selections
@@ -87,6 +92,152 @@ class WindSources(unittest.TestCase):
         self.assertEqual(pooled['pooled']['estimate'],4)
         self.assertTrue(decision(4,pooled))
 
+    def test_complete_inventory(self):
+        # Includes every value, origin, attribution and evidence field, even
+        # outside the totals. Equal counts can't conceal swapped or stale rows.
+        with (LAB/'wind_constants.csv').open() as f:
+            for line,(actual,expected) in enumerate(zip(f,io.StringIO(inventory_csv()),strict=True),1):
+                self.assertEqual(actual,expected,f'wind_constants.csv:{line}')
+
+    def test_fit_writers(self):
+        with (LAB/'wind_constants.csv').open() as f:
+            index = {(r['instrument'],r['constant']):r for r in csv.DictReader(f)}
+        header = trunk('FitTables.h')
+        radiation = trunk('RadiationTables.h')
+        inputs,_ = recording_inputs()
+        seen = set()
+        for family,indices,voices in [('WIND',range(8),NAMES),('BRASS',BRASS,NAMES[8:])]:
+            path = 'tools/fit/fitted/'+family+'.json'
+            fit = json.loads(pinned(path))
+            for b,n in zip(indices,voices):
+                model = fit['models'][b]
+                c = tonefit.INST[model]
+                self.assertEqual((c['table'],c['row']),(family,b))
+                writable = {tonefit.key_of(k) for k in c['params']}
+                source, = inputs[c.get('ref',model)]
+                origin = 'Philharmonia' if source=='phil' else 'open recording'
+                for key,param in fit['params'].items():
+                    pair = param['rows'][b]
+                    line = header.split(f'Line {family}_{key}[',1)[1].split('=',1)[1].splitlines()[0]
+                    self.assertEqual(list(map(float,numbers(line)))[2*b:2*b+2],pair)
+                    if key=='EDGE' and not any(pair):
+                        continue
+                    for end,value in zip(('lo','hi'),pair,strict=True):
+                        cell = n,key+'.'+end
+                        r = index[cell]
+                        seen.add(cell)
+                        self.assertEqual(r['location'],f'FitTables.h {family}_{key}[{b}]')
+                        self.assertEqual(float(r['trunk']),value)
+                        written = (key in writable and pair not in ([0,0],[1,1])
+                                   and table_changes(path)[model,key]==radiation_revision(model))
+                        self.assertEqual(r['origin'],origin if written else 'ear',cell)
+                        if not written:
+                            continue
+                        self.assertIn('tonefit.py',r['source'])
+                        self.assertIn('Philharmonia' if source=='phil' else source,r['source'])
+                tuning = header.split(f'float {family}_TUNE[',1)[1].splitlines()[1+b]
+                for j,x in enumerate(numbers(tuning)):
+                    cell = n,f'{family}_TUNE[{j}]'
+                    if cell in index:
+                        self.assertEqual(float(index[cell]['trunk']),float(x),cell)
+                # Independently read the installed C++ row. Vary the actual
+                # solver coordinates to distinguish fitted cells from topology.
+                line = radiation.split('Table '+c['rad']+'[',1)[1].splitlines()[1+b]
+                values = list(map(float,numbers(line)))
+                peaks = int(values[0])-2
+                fixed = tonefit.unpack_bands(np.full(5+3*peaks,np.nan),peaks)
+                self.assertEqual(float(index[n,'radiation.gain']['trunk']),values[1])
+                self.assertEqual(float(index[n,'bands']['trunk']),values[0])
+                for j,band in enumerate(fixed):
+                    for i,k in enumerate(('type','hz','db','q')):
+                        cell = n,f'band{j}.{k}'
+                        r = index[cell]
+                        self.assertEqual(float(r['trunk']),values[2+4*j+i],cell)
+                        self.assertEqual(r['origin'],origin if np.isnan(band[i]) else 'ear',cell)
+        self.assertEqual(seen,{k for k,r in index.items() if r['location'].startswith('FitTables.h ')
+                               and not r['location'].startswith('FitTables.h row ')})
+
+    def test_player_writers(self):
+        with (LAB/'wind_constants.csv').open() as f:
+            rows = list(csv.DictReader(f))
+        # Trace the study commands without opening audio. A shared script
+        # name says nothing about which archive the subcommand uses.
+        with patch('builtins.print'), patch.object(spread.glob,'glob',return_value=[]) as glob, \
+                patch.object(spread,'phil',return_value=[]) as phil, \
+                patch.object(spread.os.path,'exists',return_value=True):
+            spread.ends()
+            phil.assert_not_called()
+            self.assertEqual({call.args[0] for call in glob.call_args_list},
+                             {spread.REF+'/'+pattern for _,_,pattern in spread.ending_runs()})
+            studies = {name for r in rows if 'after spread.py ' in r['source']
+                       for name in r['source'].split('after spread.py ')[1].split(' (')[0].split(' / ')}
+            for name in studies:
+                study = getattr(spread,name)
+                phil.reset_mock()
+                study()
+                self.assertTrue(phil.called,study.__name__)
+                if study is spread.starts:
+                    self.assertEqual({c.args[0] for c in phil.call_args_list},set(spread.START_PHRASES))
+        with patch.object(unsteady.w,'refs',return_value=[]) as refs:
+            unsteady.recorded('oboe')
+            refs.assert_called_once()
+        brass = json.loads(pinned('tools/fit/fitted/BRASS.json'))['models']
+        _,ends = recording_inputs()
+        for r in rows:
+            if r['constant']=='ENDS':
+                model = brass[BRASS[NAMES.index(r['instrument'])-8]]
+                if model in ends:
+                    self.assertEqual(ends[model],{'iowa'})
+                    self.assertEqual(r['origin'],'open recording')
+                    self.assertIn('iowa spread.py ends',r['source'])
+                else:
+                    self.assertEqual(float(r['trunk']),0)
+                    self.assertEqual(r['origin'],'ear')
+            elif 'spread.py' in r['source']:
+                self.assertEqual(r['origin'],'Philharmonia')
+                self.assertIn('after spread.py ',r['source'])
+            if r['constant'].startswith('OWN_START.'):
+                measured = r['instrument'].replace('-',' ') in spread.START_PHRASES
+                self.assertEqual('spread.py starts' in r['source'],measured)
+        # Check whole source expressions, independent of inventory line ranges.
+        for name,begin,end,study in [
+                ('Touch.h','void own(', 'kept = d.uni()', 'spread.py held'),
+                ('KindVoice.cpp','const double t=c.clock;', 'if(o.type==OP_PHYS', 'unsteady.py'),
+                ('Reed.cpp','if (contra) fc *=', ';', '6e1fc5b62')]:
+            code = trunk(name).split(begin,1)[1].split(end,1)[0]
+            expected = [float(x) for line in code.splitlines() if 'o.wave' not in line
+                        for x in numbers(line) if float(x) not in (0,1,6.2831853)]
+            start = trunk(name).split(begin,1)[0].count('\n')+1
+            locations = {f'{name}:{i}' for i in range(start,start+len(code.splitlines()))}
+            actual = [r for r in rows if r['location'] in locations and r['origin']!='physics']
+            self.assertEqual([float(r['trunk']) for r in actual],expected,name)
+            for r in actual:
+                self.assertIn(study,r['source'])
+                self.assertEqual(r['origin'],'open recording' if study=='unsteady.py' else 'Philharmonia')
+
+    def test_inline_expressions(self):
+        for code,want in [
+                ('v < 17 ? 17 : v > 65 ? 65 : v',[17,65]),
+                ('v < .7 ? .7 : v, w < .7 ? .7 : w',[.7,.7]),
+                ('x * 3 < sr * .42 ? x * 3 : sr * .42',[3,.42]),
+                ('if (x < 3 * hz) x = 3 * hz;',[3]),
+                ('std::min(x, .3f) + .8f * std::max(0.f, x - .3f)',[.3,.8,0]),
+                ('a = .8 * x + .8 * y;',[.8,.8])]:
+            self.assertEqual(list(map(float,numbers(unique_bounds(code)))),want)
+        with (LAB/'wind_constants.csv').open() as f:
+            rows = list(csv.DictReader(f))
+        for r in rows:
+            if '#' not in r['constant']:
+                continue
+            v = abs(float(r['trunk']))
+            name,line = r['location'].split(':')
+            code = lines(name)[int(line)-1].split('//')[0]
+            if (v<=1e-4 and v!=3e-5 or v in (.7071,.999999,6.2831853)
+                    or v in (10,20,40) and 'pow(10.' in code
+                    or 'PI / 180' in code and v==180 or 'dev / 12' in code
+                    or v==2 and ('C_AIR' in code or '3e-5' in code)):
+                self.assertEqual(r['origin'],'physics',r['constant'])
+
     def test_provenance(self):
         with (LAB/'wind_constants.csv').open() as f:
             rows = list(csv.DictReader(f))
@@ -94,12 +245,23 @@ class WindSources(unittest.TestCase):
         self.assertEqual(len(rows),len(index))
         active = [r for r in rows if r['status'] not in ('unused','out of scope')]
         report = (LAB/'wind_round4.md').read_text()
+        old_csv = subprocess.check_output(['git','show','7385edbeb:tools/model_lab/wind_constants.csv'],
+                                          cwd=ROOT,text=True)
+        old = Counter(r['origin'] for r in csv.DictReader(io.StringIO(old_csv))
+                      if r['status'] not in ('unused','out of scope'))
         for origin,label in [('ear','Ear, design or untraced'),('self-calibration','Engine self-calibration'),
                              ('open recording','Open recordings'),('Philharmonia','Philharmonia, including hand transfers'),
                              ('physics','Physics and math'),('closed material','Closed material'),('paper','Paper')]:
             before,after = [Counter(r[k] for r in active)[origin] for k in ('origin','after')]
-            self.assertIn(f'| {label} | {before:,} | {after:,} |',report)
-        self.assertIn(f'| **In scope** | **{len(active):,}** | **{len(active):,}** |',report)
+            self.assertIn(f'| {label} | {old[origin]:,} | {before:,} | {after:,} |',report)
+        self.assertIn(f'| **In scope** | **{old.total():,}** | **{len(active):,}** | **{len(active):,}** |',report)
+        iowa = sum(r['source'].startswith('iowa ') for r in active)
+        transfers = sum('after spread.py ' in r['source'] for r in active)
+        self.assertIn(f'Iowa MIS accounts for {iowa}',report)
+        self.assertIn(f'{transfers} hand settings',report)
+        self.assertIn(f'The CSV has {len(rows):,} rows',report)
+        self.assertEqual(Counter(r['origin'] for r in active if r['status']=='open work'),
+                         {'closed material':40,'Philharmonia':80})
         closed = [r for r in rows if r['origin']=='closed material']
         self.assertEqual(len(closed),40)
         for r in closed:
@@ -109,7 +271,7 @@ class WindSources(unittest.TestCase):
             self.assertEqual(r['trunk'],r['final'])
             self.assertEqual(r['origin'],r['after'])
             self.assertNotIn(r['status'],('supported','edge'))
-            if 'spread.py' in r['source'] or 'Philharmonia' in r['source']:
+            if 'Philharmonia' in r['source']:
                 self.assertEqual(r['origin'],'Philharmonia')
             if r['location'].startswith(('ReedTune','BrassTune')) or any(
                     k in r['constant'] for k in ('_TUNE[','caneCorrection','STEADY')):

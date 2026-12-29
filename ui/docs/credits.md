@@ -20,6 +20,15 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [MTS-ESP](https://github.com/ODDSound/MTS-ESP) by ODDSound Ltd. (0BSD). Connects native plug-ins to an installed dynamic tuning service.
 - [JUCE](https://github.com/juce-framework/JUCE) by Raw Material Software Ltd. (AGPL-3.0-only). Packages the native engine as VST3, Audio Unit, and standalone plug-ins.
 
+## Wind measurements
+
+- [Musical Instrument Samples (MIS)](https://theremin.music.uiowa.edu/MIS.html) by University of Iowa Electronic Music Studios (“may be downloaded and used for any projects, without restrictions”). We used wind and brass notes to fit tone and measured how pitch changes as a brass note ends.
+- [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios LLC (CC0 1.0). We used non-vibrato notes to fit the tenor saxophone.
+- [TinySOL](https://zenodo.org/records/3685367) by Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We used these notes to fit the accordion and bowed strings. Offline checks of wind spectra and attacks left all 14 wind sounds unchanged.
+- [ChoraleBricks](https://zenodo.org/records/20849469) by Stefan Balke, Axel Berndt, Meinard Müller ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We used solo stems and alignments for offline checks of wind spectra and timing. No shipped settings came from these checks.
+- [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) by Music Technology Group (UPF) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We used recordings prepared by kinwie to fit the baritone saxophone.
+- [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) by Philharmonia Orchestra (Own terms — open to measure, not to redistribute). We measured instrument controls, tone, onsets and player variation.
+
 ## What draws the page
 
 - [abc2svg](https://chiselapp.com/user/moinejf/repository/abc2svg) by Jean-François Moine (LGPL-3.0-or-later). Engraves ABC music notation as SVG with its music glyph font.
@@ -48,10 +57,6 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 
 ## What builds it
 
-- [TinySOL](https://zenodo.org/records/3685367) by Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz (CC BY 4.0). We measured ordinary notes for spectra and attack envelopes.
-- [ChoraleBricks](https://zenodo.org/records/20849469) by Stefan Balke, Axel Berndt, Meinard Müller (CC BY 4.0). We used solo stems and alignments for wind spectra and timing.
-- [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) by MTG (CC BY 4.0). We measured saxophone spectra from the recordings prepared by kinwie.
-- [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) by Philharmonia Orchestra (Own terms — open to measure, not to redistribute). We measured instrument controls, tone, onsets and player variation.
 - [Tonal (@tonaljs/interval)](https://github.com/tonaljs/tonal) by Dani Gómez (MIT). Generates musical interval tables for the scripting language.
 - [TypeScript](https://www.typescriptlang.org/) by Microsoft Corporation (Apache-2.0). Type-checks scripts and extracts API declarations for the handbook.
 - [Rolldown](https://rolldown.rs/) by Rolldown Team (MIT). Parses, minifies, and bundles JavaScript for the web build.

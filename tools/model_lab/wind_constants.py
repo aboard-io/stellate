@@ -1,10 +1,14 @@
 """Regenerate the scalar inventory from the pinned trunk and the session-level evidence."""
 import csv
+import io
 import json
 import re
 from collections import Counter, defaultdict
 from functools import cache
 
+import tonefit
+import fit_gestures
+from wind_writers import recording_inputs, source_id, spread, fit_origin, radiation_revision, band_fields
 from wind_origin import BRASS, fields, trunk, pinned
 from wind_sources import LAB, NAMES, LOW, TOP
 from wind_onsets import TIMES, FAMILIES, medians
@@ -13,10 +17,19 @@ PH, PAPER, EAR, OPEN, CLOSED = 'physics','paper','ear','open recording','closed 
 CD = 'CD 08a561187 acoustic_calibration.md'
 PHIL = 'Philharmonia'
 TERMS = 'Philharmonia (open to measure, not to redistribute)'
-SPREAD = TERMS+' hand scaling after spread.py PLAYER.md'
 DERIVED = 'self-calibration'
 rows = []
 estimates = defaultdict(dict)
+
+
+def transfer(study):
+    return PHIL, f'{TERMS} hand scaling after spread.py {study} (PLAYER.md)'
+
+
+def recording(source, study):
+    if source=='phil':
+        return PHIL, TERMS+' '+study
+    return OPEN, source+' '+study
 
 
 @cache
@@ -103,6 +116,8 @@ def body():
                 source = 'synthetic kit pitch vs ET Reed.cpp:57'
                 if i==7 and j in (6,8): source += ' revised in 08a561187'
                 add(n,f'caneCorrection[{j}]',x,f'Reed.cpp:{l}',DERIVED,source,'cents')
+    brass = json.loads(pinned('tools/fit/fitted/BRASS.json'))
+    _,ends = recording_inputs()
     for i,b in enumerate(BRASS,8):
         n = NAMES[i]
         l = 54+b
@@ -121,7 +136,15 @@ def body():
             add(n,key,x,f'Brass.cpp:{l}',*src,u)
         for key,l in [('BELL_R',69),('ENDS',114),('SHAKES',473),('BODY_HZ',759),('BODY_Q',760),('BODY_DB',761)]:
             src = (EAR,'catalogue diameters Brass.cpp:66') if l==69 else (EAR,'design after WIND.md 9 and PLAYER.md')
-            if key in ('ENDS','SHAKES'): src = PHIL,SPREAD
+            if key=='SHAKES':
+                src = transfer('tremble')
+            if key=='ENDS':
+                sources = ends.get(brass['models'][b])
+                if sources:
+                    src = recording(source_id(sources),'spread.py ends hand scaling WIND.md 21')
+                else:
+                    assert float(table('Brass.cpp',l)[b])==0
+                    src = EAR,'no release adjustment, unmeasured WIND.md 21'
             add(n,key,table('Brass.cpp',l)[b],f'Brass.cpp:{l}',*src)
         for j,x in enumerate(table('Brass.cpp',287+b)):
             add(n,f'STEADY[{j//3}][{j%3}]',x,f'Brass.cpp:{287+b}',DERIVED,'whole engine ET deviation WIND.md 15','cents')
@@ -133,15 +156,24 @@ def tables():
         fit = json.loads(pinned(f'tools/fit/fitted/{family}.json'))
         for i,b in enumerate(indices,0 if family=='WIND' else 8):
             n = NAMES[i]
-            src = (PHIL,TERMS+' '+('f09187dc7' if i==5 else '6d0605c30')) if i in (5,7) else (
-                OPEN,{2:'vcsl',3:'mtg'}.get(i,'iowa')+' windkit.py tasks / tonefit.py')
+            model = fit['models'][b]
+            config = tonefit.INST[model]
+            assert (config['table'],config['row'],config['rad']) == (family,b,bank)
+            source = source_id(recording_inputs()[0][config.get('ref',model)])
+            rev = radiation_revision(model)
+            study = f'windkit.py tasks / tonefit.py {rev}'
+            if model=='tuba':
+                study += ' with hand edits WIND.md 21'
+            src = recording(source,study)
             for key,obj in fit['params'].items():
-                for end,x in zip(('lo','hi'),obj['rows'][b]):
-                    origin = src
-                    if family=='WIND' and key in ('RAD','BELLW','LIPHOLD') or family=='BRASS' and key in ('HOLD','ACCENT','RADS') and x in (0,1):
-                        origin = EAR,'fixed/default or pitch servo WIND.md 10'
-                    if key=='NOISE' and i==5: origin = EAR,'7d3ef07d6 manual revision'
-                    if key=='EDGE' and x==0: continue
+                pair = obj['rows'][b]
+                if key=='EDGE' and pair==[0,0]:
+                    continue
+                fitted,reason = fit_origin(model,key,pair)
+                if family=='WIND' and key=='RAD':
+                    reason += ', earlier sax spectrum comparison WIND.md 7.2'
+                origin = src if fitted else (EAR,reason)
+                for end,x in zip(('lo','hi'),pair,strict=True):
                     velocity = i==5 and key in ('GAMV','DYNV','ZDYN')
                     add(n,key+'.'+end,x,f'FitTables.h {family}_{key}[{b}]',*origin,
                         reason='single dynamic, cannot measure velocity law' if velocity else '',
@@ -162,24 +194,27 @@ def tables():
                     for j,x in enumerate(values[:count]):
                         add(n,key+f'[{j}]',x,f'{header}:{l}',DERIVED,'synthetic pitch / slot centre '+header+':1')
             row = rad[bank][b]
+            assert row['name']==model and len(row['bands'])==config.get('bands',6)
             where = f'RadiationTables.h {bank}[{b}]'
             add(n,'radiation.gain',row['gain'],where,DERIVED,'engine loudness target tonefit.py --tune')
             add(n,'bands',len(row['bands']),where,EAR,'six-stage topology tonefit.py')
-            for j,band in enumerate(row['bands']):
-                for key,x in zip(('type','hz','db','q'),band):
-                    source = (EAR,'fixed filter topology tonefit.py') if key=='type' or key=='q' and j<2 else src
-                    add(n,f'band{j}.{key}',x,where,*source)
+            for key,x,free in band_fields(row['bands']):
+                origin = src if free else (EAR,'fixed filter topology tonefit.py')
+                add(n,key,x,where,*origin)
 
 
 def player():
+    assert list(TIMES)==fit_gestures.TIMES==list(map(int,table('GestureFit.h',4)))
     for j,t in enumerate(TIMES):
         add('all','gestureMs'+str(j),t,'GestureFit.h:4',EAR,'fit_gestures.py analysis grid','ms')
     for i,n in enumerate(FAMILIES.values()):
         for u,d in enumerate(['soft','firm']):
             l = 23+4*i+u
-            for t,x in zip(TIMES,table('GestureFit.h',l)):
+            family = fit_gestures.FAMILIES[i+4]
+            assert lines('GestureFit.h')[21+4*i].endswith('// '+family)
+            for t,x in zip(TIMES,table('GestureFit.h',l),strict=True):
                 dead = n=='double reeds' and t<=65
-                add(n,d+str(t),x,f'GestureFit.h:{l}',PHIL,TERMS+' fit_gestures.py','relative RMS',
+                add(n,d+str(t),x,f'GestureFit.h:{l}',PHIL,TERMS+' fit_gestures.py '+family,'relative RMS',
                     'zero depth through 120 ms KindVoice.cpp:390' if dead else '',status='unused' if dead else 'unchanged')
     bank = json.loads(pinned('ui/presets/patches.json'))
     voices = json.loads(pinned('ui/fit-job.js').split('const FIT_VOICES = ')[1].split(';')[0].replace(',\n}', '\n}'))
@@ -191,9 +226,11 @@ def player():
             if not isinstance(x,(float,int)) or not x:
                 return
             src = EAR,'factory voicing'
+            if n=='trombone' and path=='breath':
+                src = EAR,'manual revision after listening 7d3ef07d6 GM-MODELS.md:343'
             if (n=='bassoon' and path in ('reed','throat') or
                     n=='contrabassoon' and path in ('pos','damp')):
-                src = PHIL,TERMS+' MODEL_KIT.md:104'
+                src = PHIL,TERMS+' 6e1fc5b62 MODEL_KIT.md double reeds'
             if n in ('trumpet','tuba','french-horn') and path in ('breath','brass'):
                 src = EAR,'native MODEL preset 6e1fc5b62, see MODEL_KIT.md'
             add(n,'patch.slide' if path=='slide' else path,x,site,*src)
@@ -256,8 +293,81 @@ def syntax_free(code):
     return code.replace('std::min(o.wave, 9)','').replace('pow(2.0,','pow(')
 
 
+def block(name,needle,enclosing=False):
+    """Take a whole definition, including assignments moved within its braces."""
+    source = lines(name)
+    start, = [i for i,s in enumerate(source) if needle in s]
+    start -= int(enclosing)
+    assert '{' in source[start]
+    depth = 0
+    for i in range(start,len(source)):
+        code = source[i].split('//')[0]
+        depth += code.count('{')-code.count('}')
+        if not depth:
+            return start+1,i+1
+    raise ValueError(needle)
+
+
+# The repeated arm of a min/max is the same bound. Match the whole
+# expression (including a scale or offset), never a set of values per line.
+ATOM = r'(?:[\w.]+(?:\([\w. +\-]+\)|\[\w+\])?)'
+BOUND = rf'-?{ATOM}(?:\s*[-+*/]\s*{ATOM})*'
+
+
+def unique_bounds(code):
+    # min(a * k, b * m), including cast expressions such as float(n - 8)
+    code = re.sub(rf'({BOUND})\s*[<>]=?\s*({BOUND})\s*\?\s*\1\s*:\s*\2(?![\w.])',
+                  r'minmax(\1, \2)',code)
+    code = re.sub(rf'([<>]=?\s*({BOUND})\s*\?\s*)\2(?=\s*:)',r'\1_',code)
+    code = re.sub(rf'([<>]=?\s*({BOUND})\s*\?\s*{ATOM}\s*:\s*)\2(?![\w.])',r'\1_',code)
+    code = re.sub(rf'(if\s*\(\s*({ATOM})\s*[<>]=?\s*({BOUND})\s*\)\s*\2\s*=\s*)\3(?=;)',r'\1_',code)
+    # A ramp reuses its threshold as the zero point.
+    code = re.sub(rf'(({ATOM})\s*[<>]=?\s*(-?[\d.]+f?)\s*\?\s*[^;]*?)(?:\2\s*-\s*\3|\3\s*-\s*\2)(?![\w.])',r'\1_',code)
+    # A normalised attack or slide ends at the same time as its guard.
+    code = re.sub(r'(([\w.]+)\s*<\s*([\d.]+f?)\b[^;?]*?\b\2\s*/\s*)\3\b',r'\1_',code)
+    # A piecewise curve subtracts the knee and adds it back, sometimes
+    # in several branches. Preserve any independently chosen slope.
+    code = re.sub(r'(if \((\w+) > ([\d.]+)\) [{][^;]*\(\2 - )\3(\)[^;]*;[^;]*\* \()\3(?= \+)',
+                  r'\1_\4_',code)
+    for var,knee in re.findall(r'std::min\(([\w.]+), ([\d.]+f?)\)',code):
+        code = code.replace(f'{var} - {knee})', f'{var} - _)')
+    code = re.sub(r'(([\w.]+) >= ([\d.]+) \? 0 : \2 <= 0 \? 1 : \(_\) / )\3\b',r'\1_',code)
+    return code
+
+
+def conversion(code,v):
+    if v in (1200,440,69,12) and any(z in code for z in ('log2','pow(2','exp2','dev / 12')):
+        return 'equal temperament'
+    if v==.5 and re.search(r'\bint\(.*(?:\+ 0\.5|\? 0\.5 : -0\.5)',code):
+        return 'round to nearest integer'
+    if (v in (6.2831853,.1151293) or v==10 and 'pow(10.' in code
+            or v in (20,40) and f'/ {int(v)}' in code and 'pow(10.' in code):
+        return 'phase / decibel conversion'
+    if v==180 and 'PI /' in code:
+        return 'degrees to radians'
+    if v==2 and ('C_AIR' in code or '3e-5' in code):
+        return 'round trip acoustic path'
+    if v in (.01,.02) and 'C_AIR' in code:
+        return 'centimetres to metres, round trip for .02'
+    if v==.01 and 'o.cons*' in code:
+        return 'percent to fraction'
+    if v==.7071 and 'sin(' in code:
+        return 'Butterworth Q'
+    if (v<=.001 or .99999<v<1) and re.search(r'[<>]=?\s*-?(?:1e-\d+|0?\.0+\d+|0?\.99999\d*)f?\b',code):
+        return 'numerical threshold'
+    if v==.6180339887498949:
+        return 'golden section search'
+    if v==2.449 and 'uni()' in code:
+        return 'unit variance triangular noise'
+    if v==.5 and any(x in code for x in ('S.o1 + core(', 'S.y + S.lower', 'S.y-S.y1')):
+        return 'arithmetic mean'
+    if v==48000:
+        return 'reference sample rate'
+
+
 def coefficients():
     # Remaining model equations. Omit state storage, indices, seeds and arithmetic identities.
+    own_start,own_end = block('Touch.h','void own(')
     ranges = {
         'Brass.cpp': ('brass', [(73,73),(79,80),(83,84),(96,96),(111,111),(220,285),
             (294,472),(474,758),(762,787),(797,1036)]),
@@ -268,10 +378,12 @@ def coefficients():
         'Players.h': ('brass-section',[(14,80)]),
         'OneBreath.h': ('all', [(23,24),(29,31),(55,55),(74,81)]),
         'Bore.h': ('all',[(18,50),(80,129),(144,205)]),
-        'Touch.h': ('all',[(27,27),(81,125),(144,157),(183,195)]),
+        'Touch.h': ('all',[(27,27),(own_start,own_end),(81,125),
+                            block('Touch.h','inline Held held('),(183,195)]),
         'Performer.h': ('all',[(16,24),(160,167),(184,226)]),
         'Family.h': ('all',[(14,17)]),
         'Radiation.h': ('all',[(17,17)])}
+    breath_start,breath_end = block('KindVoice.cpp','const double t=c.clock;', enclosing=True)
     for name,(scope,intervals) in ranges.items():
         for l,raw in enumerate(lines(name),1):
             if not any(a<=l<=b for a,b in intervals):
@@ -296,34 +408,46 @@ def coefficients():
                 code = code.split(', CLARINET')[0]
             if (name=='Brass.cpp' and l in (111,797)) or (name=='KindVoice.cpp' and l in (183,184,206)):
                 continue
-            if name=='Reed.cpp' and l==283:
-                add('contrabassoon','upper cutoff boost',.44,'Reed.cpp:283',PHIL,TERMS+' MODEL_KIT.md:104')
-                add('contrabassoon','boost start',12,'Reed.cpp:283',EAR,'6e1fc5b62','semitones')
-                add('contrabassoon','boost ramp',4,'Reed.cpp:283',EAR,'6e1fc5b62','semitones')
+            if name=='Reed.cpp' and 'if (contra) fc *=' in code:
+                boost,start,ramp = numbers(code)[1:-2]
+                for key,x in [('upper cutoff boost',boost),('boost start',start),('boost ramp',ramp)]:
+                    add('contrabassoon',key,x,f'{name}:{l}',PHIL,
+                        TERMS+' hand scaling 6e1fc5b62 MODEL_KIT.md double reeds',
+                        '' if key=='upper cutoff boost' else 'semitones')
                 continue
-            expression = syntax_free(code)
+            expression = syntax_free(unique_bounds(code))
             loc = f'{name}:{l}'
             for j,x in enumerate(numbers(expression)):
                 v = abs(float(x))
                 if v in (0,1) or v>100000 or v==2 and 'PI' in code:
                     continue
                 origin,src = EAR,'design or untraced'
-                if v in (1200,440,69,12) and any(z in code for z in ('log2','pow(2','exp2','1200','440')):
-                    origin,src = PH,'equal temperament'
-                if v in (6.2831853,.1151293) or name=='Radiation.h' and v==40:
-                    origin,src = PH,'phase / decibel conversion'
+                math = conversion(code,v)
+                if math:
+                    origin,src = PH,math
                 if name=='Bore.h' and v==345:
                     origin,src = PH,'air at room temperature WIND.md 3.1'
                 if v==3e-5:
                     origin,src = PAPER,'Fletcher and Rossing viscothermal loss WIND.md 2'
                 if name=='Brass.cpp' and l==650 and v in (1.2,142):
                     origin,src = PH,'air nonlinearity and bulk modulus Brass.cpp:642'
+                if name=='Reed.cpp' and ('S.scoop =' in code or 'S.kScoop =' in code and v==.1):
+                    origin,src = EAR,'recording-informed scoop, source untraced WIND.md 7.2'
+                if name=='Reed.cpp' and ('S.swell =' in code or 'S.swellK =' in code):
+                    origin,src = EAR,'recording-informed attack, source untraced Reed.cpp:347'
                 if name=='Brass.cpp' and l==757 and v==3200:
                     origin,src = OPEN,'iowa WIND.md 15'
-                if ((name=='KindVoice.cpp' and (l<=136 or 180<=l<=236)) or
-                        (name=='Brass.cpp' and 812<=l<=822) or
-                        (name=='Touch.h' and l>=144)):
-                    if origin==EAR: origin,src = PHIL,SPREAD
+                if origin==EAR:
+                    if name=='KindVoice.cpp' and breath_start<=l<=breath_end:
+                        origin,src = OPEN,'windkit.py via unsteady.py recorded, hand scaling WIND.md 14'
+                        if 'swell' in code or 'pulse' in code:
+                            src += ' (paired reed adaptation ef42974e7)'
+                    elif name=='KindVoice.cpp' and (l<=136 or 180<=l<=236):
+                        origin,src = transfer('repeats / tremble' if l>=189 else 'phrases')
+                    elif name=='Brass.cpp' and 812<=l<=822:
+                        origin,src = transfer('tremble')
+                    elif name=='Touch.h' and (own_start<=l<=own_end or l>=144):
+                        origin,src = transfer('tremble' if l>=181 else 'held')
                 target = scope
                 if name=='Brass.cpp' and l==734: target='muted-trumpet'
                 if name=='Brass.cpp' and 708<=l<=712: target='french-horn'
@@ -338,34 +462,43 @@ def coefficients():
                     n = NAMES[j if key=='OPEN' else 8+BRASS.index(j)]
                 else:
                     continue
-                add(n,key+f'[{j}]',x,f'{name}:{l}',PHIL,SPREAD)
+                add(n,key+f'[{j}]',x,f'{name}:{l}',*transfer('tremble' if name=='Brass.cpp' else 'held / repeats'))
     keeps = table('Touch.h',181)
     assert len(keeps)==5
     for i,x in enumerate(keeps):
         # Keep the flugelhorn entry visible but outside the fourteen voices.
         name = NAMES[8+BRASS.index(i)] if i in BRASS else 'flugelhorn'
-        add(name,f'KEEPS[{i}]',x,'Touch.h:181',PHIL,SPREAD,
+        add(name,f'KEEPS[{i}]',x,'Touch.h:181',*transfer('tremble'),
             reason='outside wind inventory' if i not in BRASS else '',status='out of scope' if i not in BRASS else 'unchanged')
-    for i,x in enumerate(table('Brass.cpp',111)):
-        add(NAMES[10+i//3],'OWN_START.'+['apart','later','latest'][i%3],x,'Brass.cpp:111',
-            PHIL,SPREAD)
+    groups = re.findall(r'[{]([^{}]*)[}]',lines('Brass.cpp')[110])
+    for i in BRASS:
+        n = NAMES[8+BRASS.index(i)]
+        if not groups[i]:
+            continue
+        # No recorded tuba phrase. The horn study and listening guided the transfer.
+        src = transfer('starts') if n.replace('-',' ') in spread.START_PHRASES else (
+            EAR,'hand transfer without matching phrase WIND.md 21')
+        for key,x in zip(('apart','later','latest'),numbers(groups[i]),strict=True):
+            add(n,'OWN_START.'+key,x,'Brass.cpp:111',*src)
 
 
-def write():
-    assert len(set((r[0],r[1]) for r in rows))==len(rows)
-    with (LAB/'wind_constants.csv').open('w') as f:
-        out = csv.writer(f,lineterminator='\n')
-        out.writerow('instrument constant location units trunk origin source open_sources total files notes interior span_dB estimate low high final after status note'.split())
-        out.writerows(rows)
-    for j in (5,-3):
-        print(Counter(r[j] for r in rows if r[-2] not in ('unused','out of scope')))
-    print(Counter(r[-2] for r in rows))
-
-
-if __name__=='__main__':
+def inventory_csv():
+    rows.clear()
     inputs()
     body()
     tables()
     player()
     coefficients()
-    write()
+    assert len(set((r[0],r[1]) for r in rows))==len(rows)
+    f = io.StringIO()
+    out = csv.writer(f,lineterminator='\n')
+    out.writerow('instrument constant location units trunk origin source open_sources total files notes interior span_dB estimate low high final after status note'.split())
+    out.writerows(rows)
+    return f.getvalue()
+
+
+if __name__=='__main__':
+    (LAB/'wind_constants.csv').write_text(inventory_csv())
+    for j in (5,-3):
+        print(Counter(r[j] for r in rows if r[-2] not in ('unused','out of scope')))
+    print(Counter(r[-2] for r in rows))

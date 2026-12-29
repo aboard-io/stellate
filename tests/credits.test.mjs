@@ -45,6 +45,29 @@ test('credits check passes on the repository', () => {
   assert.ok(loadCredits(ROOT).length >= 50);
 });
 
+test('wind recording notices follow the source register in all three editions', () => {
+  const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/sources/sources.json')));
+  const entries = loadCredits(ROOT).filter(e => e.recording);
+  const notices = fs.readFileSync(path.join(ROOT, 'ui/CREDITS.txt'), 'utf8');
+  assert.ok(!notices.includes('End of wind measurements'));
+  const section = notices.split('23. Wind measurements')[1].split('24. The scores')[0];
+  const chapters = ['docs/handbook/credits.md', 'ui/docs/credits.md'].map(file =>
+    fs.readFileSync(path.join(ROOT, file), 'utf8').split('## Wind measurements')[1].split('\n## ')[0]);
+  for (const entry of entries) {
+    const source = sources.find(s => s.id === entry.id.slice('wind-'.length));
+    assert.equal(entry.home, source.page);
+    assert.equal(entry.license, source.license);
+    for (const edition of [section, ...chapters]) {
+      for (const field of [entry.home, entry.author, entry.does]) assert.ok(edition.includes(field), field);
+    }
+  }
+  for (const edition of [section, ...chapters]) {
+    assert.ok(edition.includes('University of Iowa'));
+    assert.equal(edition.split('https://creativecommons.org/licenses/by/4.0/').length - 1,
+      entries.filter(e => e.license === 'CC BY 4.0').length);
+  }
+});
+
 test('pluginCredits exports the plug-ins list with verbatim license texts', () => {
   const list = pluginCredits(ROOT);
   assert.ok(list.length >= 10);

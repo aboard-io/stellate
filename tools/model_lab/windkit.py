@@ -211,11 +211,11 @@ def job(args):
     return out
 
 
-def tasks():
+def tasks(files=None):
     t = []
     W, F, O = REF / 'winds-iowa', REF / 'flutes-reeds', REF / 'organs'
     def iowa(inst, d, pat):
-        for p in sorted(d.glob('*.aif*')):
+        for p in sorted(matching(files, d, '*.aif*')):
             m = re.fullmatch(pat + r'\.(pp|mf|ff)\.([A-G][b#]?\d(?:[A-G][b#]?\d)?)\.aiff?', p.name)
             if m: t.append((p, m[1], 'run', run_keys(m[2]), inst))
     iowa('soprano', W / 'dynamics', r'SopSax\.NoVib'); iowa('alto', W / 'dynamics', r'AltoSax\.NoVib')
@@ -226,9 +226,9 @@ def tasks():
     iowa('oboe', F / 'oboe-iowa/dynamics', 'oboe'); iowa('bassoon', F / 'bassoon-iowa/dynamics', 'Bassoon')
     iowa('flutevib', F / 'flute-iowa/dynamics', r'flute\.vib')
     def single(inst, d, pat, dyn='mf', up=12):
-        for p in sorted(d.glob('*.wav')):
+        for p in sorted(matching(files, d, '*.wav')):
             m = re.search(pat, p.name)
-            if m and p.stat().st_size > 1000: t.append((p, dyn, 'one', key_of(m[1]) + up, inst))
+            if m and (p.stat().st_size if files is None else files[p]) > 1000: t.append((p, dyn, 'one', key_of(m[1]) + up, inst))
     note = r'_([A-G]#?\d)_'
     for a, b in (('sopranorecorder', 'soprano'), ('altorecorder', 'alto'), ('tenorrecorder', 'tenor'), ('bassrecorder', 'bass')):
         single(a, F / f'baroque-{b}-recorder-vcsl/Sustain', note)
@@ -236,7 +236,7 @@ def tasks():
     single('ocarina2', F / 'ocarina-typical-vcsl/Sustains/Sus', note)
     single('piccolo', F / 'piccolo-vsco2/Sus', note)
     single('tenor', F / 'tenorsax-vcsl/Non-Vibrato', r'_([A-G]#?\d)_vl2', 'mf'); single('tenor', F / 'tenorsax-vcsl/Non-Vibrato', r'_([A-G]#?\d)_vl3', 'ff')
-    for p in sorted((F / 'bari-mtg-wav').glob('bar_[pmf]_*.wav')):  # (numbered up the keys from concert C2)
+    for p in sorted(matching(files, F / 'bari-mtg-wav', 'bar_[pmf]_*.wav')):  # (numbered up the keys from concert C2)
         d, i = p.stem.split('_')[1:]
         t.append((p, {'p': 'pp', 'm': 'mf', 'f': 'ff'}[d], 'one', 35 + int(i), 'baritone'))
     for n in ('special20-c', 'special20-f', 'super64'):
@@ -253,6 +253,13 @@ def tasks():
     if os.environ.get('S88_REF_EXTRA'):
         raise ValueError('Unregistered wind folder. Use the source ledger.')
     return t
+
+
+def matching(files, folder, pattern):
+    """Run task selectors on disk or against a ledger of absolute paths and sizes."""
+    if files is None:
+        return folder.glob(pattern)
+    return (p for p in files if p.parent == folder and p.match(pattern))
 
 
 def refs(rebuild=False):

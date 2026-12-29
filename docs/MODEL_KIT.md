@@ -112,7 +112,7 @@ This historical study used the [Philharmonia Orchestra recordings](https://philh
 
 The table describes the model kit study. The native factory presets at `6e1fc5b62` already used breath and brass controls of 90/50 for MODEL TRUMPET, 86/47 for MODEL HORN and 90/50 for MODEL TUBA. The current controls match those pairs. The first two match the probe baselines and the last differs from the baseline of 86/48 in the opposite direction from the reported reductions. The [wind inventory](../tools/model_lab/wind_round4.md) counts the native pairs as factory choices. Shared player measurements have their own credits.
 
-Validation pitches were excluded from the automatic search, then used to review candidates. These are development results. Contrabassoon was refined after examining register failures. Its original result above predates the bore change. Rerunning the tool measures both control sets against the current bore. The shorter effective bore approximates fingering and leaves the two blades, pressure and tract active. The next validation needs independent recordings and slurred transitions.
+Validation pitches were excluded from the automatic search, then used to review candidates. These are development results. Contrabassoon was refined after examining register failures. The cutoff boost of 0.44, its start at 12 semitones and its four-semitone ramp were set together by hand during this study. Its original result above predates the bore change. Rerunning the tool measures both control sets against the current bore. The shorter effective bore approximates fingering and leaves the two blades, pressure and tract active. The next validation needs independent recordings and slurred transitions.
 
 ## Instrument coverage
 
