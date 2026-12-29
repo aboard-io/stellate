@@ -205,7 +205,7 @@ song.score: added a map
 ## notation.note.edit
 
 ```text
-notation.note.edit [track=WHOLE] [pattern=WHOLE] [note=WHOLE] [notes=LIST] [bar=WHOLE] [pitch=WHOLE] [up=WHOLE] [step=NUMBER] [later=NUMBER] [o=NUMBER] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST|NULL] [fi=WHOLE] [tie=TEXT] [slur=TEXT] [art=TEXT] [orn=TEXT] [dy=TEXT] [wedge=TEXT] [width=TEXT] [rest=TRUE] [staff=WHOLE]
+notation.note.edit [track=WHOLE] [pattern=WHOLE] [note=WHOLE] [notes=LIST] [bar=WHOLE] [heard=TRUE] [unit=TEXT] [pitch=WHOLE] [up=WHOLE] [step=NUMBER] [later=NUMBER] [o=NUMBER] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST|NULL] [fi=WHOLE] [tie=TEXT] [slur=TEXT] [art=TEXT] [orn=TEXT] [dy=TEXT] [wedge=TEXT] [width=TEXT] [rest=TRUE] [staff=WHOLE]
 ```
 
 Edit pitch, rhythm, voice, spelling, tuplet, tie, slur, articulation, ornament, fingering, dynamic, lyric, or rest toggle.
@@ -219,6 +219,8 @@ Table: Arguments of notation.note.edit
 | `note` | whole number | No |  |  | Note index. |
 | `notes` | list | No |  |  | Notes or selected indices. |
 | `bar` | whole number | No |  |  | Written bar index. |
+| `heard` | true or false | No |  |  | True takes the pitch and its change as they sound. Left out, they are as written. |
+| `unit` | string | No |  |  | What the amount counts: the key’s steps or semitones. |
 | `pitch` | whole number | No |  |  | MIDI pitch. |
 | `up` | whole number | No |  |  | Pitch shift. |
 | `step` | number | No |  |  | Start in sixteenths. |
@@ -254,7 +256,7 @@ See also: [`notation.note.put`](cmd-notation.md#notation-note-put).
 ## notation.note.put
 
 ```text
-notation.note.put [track=WHOLE] [bar=WHOLE] [step=NUMBER] [pitch=WHOLE] [notes=LIST] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST] [fi=WHOLE] [rest=TRUE] [staff=WHOLE]
+notation.note.put [heard=TRUE] [track=WHOLE] [bar=WHOLE] [step=NUMBER] [pitch=WHOLE] [notes=LIST] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST] [fi=WHOLE] [rest=TRUE] [staff=WHOLE]
 ```
 
 Insert a note, chord, or rest at a bar and step in the score.
@@ -263,6 +265,7 @@ Table: Arguments of notation.note.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| `heard` | true or false | No |  |  | True takes the pitch as it should sound, and writes the note that gives it under the chord there. |
 | `track` | whole number | No |  |  | Track index. |
 | `bar` | whole number | No |  |  | Written bar index. |
 | `step` | number | No |  |  | Start in sixteenths. |
@@ -345,7 +348,7 @@ See also: [`notation.note.put`](cmd-notation.md#notation-note-put), [`notation.r
 ## notation.vary
 
 ```text
-notation.vary kind=TEXT [track=WHOLE] [tracks=LIST] [fromBar=WHOLE] [toBar=WHOLE] [fromStep=NUMBER] [toStep=NUMBER] [mode=TEXT] [invertMode=TEXT] [semitones=WHOLE] [steps=WHOLE] [by=WHOLE] [tile=TRUE] [contour=TEXT] [articulation=TEXT] [subKind=TEXT] [bothHands=TRUE] [seed=WHOLE]
+notation.vary kind=TEXT [heard=TRUE] [track=WHOLE] [tracks=LIST] [fromBar=WHOLE] [toBar=WHOLE] [fromStep=NUMBER] [toStep=NUMBER] [mode=TEXT] [invertMode=TEXT] [semitones=WHOLE] [steps=WHOLE] [by=WHOLE] [tile=TRUE] [contour=TEXT] [articulation=TEXT] [subKind=TEXT] [bothHands=TRUE] [seed=WHOLE]
 ```
 
 Repeat and vary the selected phrase into subsequent bars, in place, or as a 2nd ending.
@@ -355,6 +358,7 @@ Table: Arguments of notation.vary
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `kind` | string | Yes |  |  | Direction or variation name. |
+| `heard` | true or false | No |  |  | True varies the pitches as they sound, after the chords have moved them. Left out, it varies them as written. |
 | `track` | whole number | No |  |  | Track index. |
 | `tracks` | list | No |  |  | Track indices. |
 | `fromBar` | whole number | No |  |  | First written bar. |

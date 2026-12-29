@@ -484,7 +484,7 @@ C.defs('arrange', [
     tip: (c, a) => (a.copy ? 'The same part again at another place. The first one stays' : 'Move a section along the song'),
     gen: (c, r) => { const n = c.s.sections.length, copy = r() < 0.3; return n > 1 ? { k: rnd(r, n), to: rnd(r, n), ...(copy && { copy }) } : null; },
     run: (c, a) => { U.arrange.at = a.to; return a.copy ? E.ghostSection(c.s, a.k, a.to) : E.moveSection(c.s, a.k, a.to); } },
-  { id: 'section.split', args: { k: 'int', at: 'int' }, label: 'SPLIT SECTION', icon: 'noteCut',
+  { id: 'section.split', args: { k: 'int', at: 'int' }, label: 'Split section', icon: 'noteCut',
     writes: ['sections', 'scenes', 'progs', 'tracks.*.patterns', 'score'],
     tip: 'Split before bar at, counted from zero within this section. Keep the music on both sides.',
     when: (c,a) => !window.S88SectionCut.split(c.s,a.k,a.at).why,

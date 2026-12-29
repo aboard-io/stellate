@@ -213,6 +213,7 @@ const items = (g, el) => {
     ...[['chords', msg('tabs-chords')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
     '-',
     { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
+    { label: msg('song-menu-open-source'), go: () => C.exec('help.credits') },
     { label: msg('song-menu-language'), go: langMenu },
     { label: msg('song-menu-note-naming'), go: noteMenu },
     { label: msg('song-menu-shortcuts'), go: keymapMenu },

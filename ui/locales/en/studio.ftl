@@ -2733,6 +2733,7 @@ song-menu-language = Language…
 # The heading of the menu. song-menu-language, with three dots, opens it.
 song-menu-language-title = Language
 song-menu-learn-compose = Start page
+song-menu-open-source = Open source
 song-menu-new-song = New song
 # How notes are called: C D E or do re mi.
 song-menu-note-naming = Note names…

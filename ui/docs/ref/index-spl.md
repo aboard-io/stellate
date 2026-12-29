@@ -2975,6 +2975,7 @@ This index lists every function, library function, command and block word of SPL
 - [section.remove](cmd-arrange.md#section-remove), Arrangement commands
 - [section.scene](cmd-arrange.md#section-scene), Arrangement commands
 - [section.select](cmd-arrange.md#section-select), Arrangement commands
+- [section.split](cmd-arrange.md#section-split), Arrangement commands
 - [section.transition](cmd-arrange.md#section-transition), Arrangement commands
 - [section.txAmount](cmd-arrange.md#section-txamount), Arrangement commands
 - [section.txLength](cmd-arrange.md#section-txlength), Arrangement commands

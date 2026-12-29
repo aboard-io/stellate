@@ -3,7 +3,9 @@
 Offline-first, zero-dependency libraries shipped directly with Stellate 88 so the
 app works with no build step and no remote CDN requests. Every library defines its
 own natural global (never an `S88*` global) and works in browsers (and Node where
-supported by consumers and tests).
+supported by consumers and tests). For the full open source inventory and generated
+notices across the whole project, see [docs/handbook/credits.md](../../docs/handbook/credits.md)
+(generated from [credits.json](../../credits.json) by `node tools/credits.mjs`).
 
 | File | Package & Version | License | Global | Consumer(s) |
 | --- | --- | --- | --- | --- |

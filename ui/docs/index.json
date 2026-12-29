@@ -14911,7 +14911,7 @@
   "group": "Commands",
   "number": "7.124",
   "path": "ref/cmd-arrange",
-  "cells": 49,
+  "cells": 50,
   "heads": [
    {
     "id": "arrange-locate",
@@ -15088,6 +15088,10 @@
    {
     "id": "section-select",
     "text": "section.select"
+   },
+   {
+    "id": "section-split",
+    "text": "section.split"
    },
    {
     "id": "section-transition",
@@ -26718,12 +26722,43 @@
   ]
  },
  {
+  "name": "credits",
+  "title": "Open source",
+  "about": "STELLATE is MIT-licensed software built with open source libraries, fonts, tools, and published research. Each library keeps its own license.",
+  "part": "shared",
+  "group": "Formats and Terms",
+  "number": "9.33",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "what-makes-the-sound",
+    "text": "What makes the sound"
+   },
+   {
+    "id": "what-draws-the-page",
+    "text": "What draws the page"
+   },
+   {
+    "id": "what-builds-it",
+    "text": "What builds it"
+   },
+   {
+    "id": "what-stellate-learned-from",
+    "text": "What STELLATE learned from"
+   },
+   {
+    "id": "sounds-scores-and-pictures",
+    "text": "Sounds, scores, and pictures"
+   }
+  ]
+ },
+ {
   "name": "index-a-z",
   "title": "Index",
   "about": "This index lists every chapter and section by its title, from A to Z. The index of SPL words lists the functions and commands.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.33",
+  "number": "9.34",
   "path": "ref/index-a-z",
   "cells": 0,
   "heads": [
@@ -26831,7 +26866,7 @@
   "about": "This index lists every function, library function, command and block word of SPL. The general index lists the subjects.",
   "part": "shared",
   "group": "Formats and Terms",
-  "number": "9.34",
+  "number": "9.35",
   "path": "ref/index-spl",
   "cells": 0,
   "heads": [
