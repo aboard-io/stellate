@@ -355,12 +355,14 @@ This index lists every function, library function, command and block word of SPL
 - [chalk.change](cmd-labs.md#chalk-change), Lab commands
 - [chalk.draw](cmd-labs.md#chalk-draw), Lab commands
 - [chalk.layer](cmd-labs.md#chalk-layer), Lab commands
+- [chalk.line](cmd-labs.md#chalk-line), Lab commands
 - [chalk.new](cmd-labs.md#chalk-new), Lab commands
 - [chalk.noteLocal](cmd-labs.md#chalk-notelocal), Lab commands
 - [chalk.noteMove](cmd-labs.md#chalk-notemove), Lab commands
 - [chalk.noteRemove](cmd-labs.md#chalk-noteremove), Lab commands
 - [chalk.paste](cmd-labs.md#chalk-paste), Lab commands
 - [chalk.remove](cmd-labs.md#chalk-remove), Lab commands
+- [chalk.rhythm](cmd-labs.md#chalk-rhythm), Lab commands
 - [chalk.rub](cmd-labs.md#chalk-rub), Lab commands
 - [chalk.set](cmd-labs.md#chalk-set), Lab commands
 - [chalk.slice](cmd-labs.md#chalk-slice), Lab commands

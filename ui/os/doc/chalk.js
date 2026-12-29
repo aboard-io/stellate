@@ -77,7 +77,12 @@ function paper(s, t) {
   return { s, t, tr, drum, how: ink.how, lock: K.of(tr), rows: drum ? M().padsOf(tr) : 0, slow: 2 }; // One eighth note at every tempo.
 }
 /** the lock as a mark has it: straightened, it is nearer to its lines and its grid than the rest of the sheet */
-const lockOf = (P, q) => (q.q ? { ...P.lock, pull: Math.max(P.lock.pull, q.q), time: Math.max(P.lock.time, q.q) } : P.lock);
+function lockOf(P,q) {
+  const own=q.lock;
+  const pinned='lock' in q && (q.straight || own?.rhythm || P.lock.rhythm);
+  const k=pinned ? {...P.lock,grid:own?.grid??1,time:own?.time??0,rhythm:own?.rhythm} : P.lock;
+  return q.q ? {...k,pull:Math.max(k.pull,q.q),time:Math.max(k.time,q.q)} : k;
+}
 /** the lines at a step, asked for along a mark */
 function ruled(P, k, from, to) {
   const l = K.spans(P.s, P.tr, k, Math.min(from, to) - 8, Math.max(from, to) + 8);
@@ -92,12 +97,14 @@ function swell(list, start, v) {
 }
 // Start a grid with its bar, even when a bar is not a multiple of it.
 function snap(k,x) {
+  if (k.rhythm) return mix(x,root.S88Rhythm.nearBeat(k.rhythm,x).at,k.time/100);
   const origin = Math.floor(x/16)*16;
   return origin + K.quantise(x-origin,k.grid,k.time);
 }
 /** a dot, or each of a row of them */
 function dot(P, k, at, y, p, long) {
   const on = Math.max(0, snap(k,at));
+  if(k.rhythm && k.time) p*=root.S88Rhythm.nearBeat(k.rhythm,at).weight;
   if (P.drum) return { at: on, len: 1, pad: clamp(Math.floor(y / 100), 0, P.rows - 1), v: vel(p) };
   const lines = K.linesAt(P.s, P.tr, k, on);
   return { at: on, len: long, c: tone(P, k, lines, y), v: vel(p) };
@@ -107,6 +114,38 @@ function tone(P, k, lines, y) {
   if (!lines.length) return P.how === 'keys' ? Math.round(y / 100) * 100 : y;
   const c = lines[K.nearest(lines, y)].c, off = clamp(y - c, -60, 60) * (1 - k.pull / 100);
   return P.how === 'keys' ? c : c + off;
+}
+// A line has two handles regardless of the number of attacks. At full snap
+// enumerate the actual crossings, never the pointer samples. Shift the
+// figure as a unit at weaker snap, preserving its unequal spaces.
+function ruledLine(P,k,l,straight) {
+  const a=l[0], b=l.at(-1), flat=a[1]===b[1];
+  const g=k.rhythm, R=root.S88Rhythm;
+  const pitch={...k,to:k.to==='free'?'semi':k.to,pull:100};
+  const key=(x,y)=>tone(P,pitch,K.linesAt(P.s,P.tr,pitch,x),y);
+  if (!g && straight && !P.drum && flat) {
+    const from=snap(k,a[0]), to=Math.max(from+.05,snap(k,b[0])), c=key(from,a[1]);
+    return {path:[[from,c,a[2]],[to,c,b[2]]],notes:[{at:from,c,len:to-from,v:a[2]}]};
+  }
+  const cycle=g || {period:k.grid,hits:[0],weights:[1]};
+  const near=R.nearBeat(cycle,a[0]).at;
+  // A cycle beginning with a rest must keep that rest. In particular,
+  // never take a hit from the previous cycle to fill a silent downbeat.
+  const origin=Math.floor(a[0]/cycle.period)*cycle.period;
+  const rest=near<origin || a[0]===origin && near>origin;
+  const offset=rest?0:(a[0]-near)*(1-k.time/100);
+  const start=k.time===100?Math.max(0,a[0]-.016):rest?a[0]:near;
+  // A pen point is rounded to 1/32 step. Accept that much uncertainty
+  // at the boundaries so a tuplet ending exactly at a handle stays out.
+  const beats=R.beats(cycle,start,b[0]-offset-.016);
+  const f=sampler(l), fixed=flat && !P.drum?key(a[0],a[1]):null;
+  const notes=beats.map(({at:x,weight},i)=>{
+    const at=x+offset, [,y,p]=f(at), v=vel(p*weight);
+    if (P.drum) return {at,pad:clamp(Math.floor((straight?a[1]:y)/100),0,P.rows-1),v,len:1};
+    const gap=Math.min(b[0]-at,(beats[i+1]?.at??R.nearBeat(cycle,x,1).at)-x);
+    return {at,c:fixed??key(at,y),v,len:Math.max(.05,gap*.82)};
+  });
+  return {notes,dots:notes,...(straight?{path:l}:{})};
 }
 /** hits in even time along a line */
 function row(P, k, l, each) {
@@ -228,6 +267,7 @@ function read(P, q) {
     }
     return { notes: [hit], dots: [hit] };
   }
+  if (wide && (q.straight || k.rhythm && q.k===1)) return ruledLine(P,k,l,!!q.straight);
   const small = wide < (P.drum ? .7 : .3) && (P.drum || high < 60 || all.length < 2);
   const roll = q.k === 3 || P.drum && q.k < 2 ? turns(all) : null, rolls = roll && (q.k === 3 ? roll.at.length > 2 : roll.at.length > 4);
   if (rolls) { const notes = rolled(P, k, all, roll); return { notes: hands(P, notes), path: carried(P, all, notes, roll), roll: true }; }
@@ -420,6 +460,14 @@ function cachedBoard(s,t) {
   const was=boards.get(s.tracks[t]);
   return was && boardKey(s,t).every((x,i)=>x===was.key[i]) ? was : null;
 }
+// A long arrangement can have hundreds of thousands of starts. Its
+// two-point paths are needed only for notes that actually reach the screen.
+class ArrangedNote {
+  /** @type {number[][] | undefined} */
+  line;
+  constructor(q,i,hit) { this.q=q; this.i=i; this.notes=[hit]; }
+  get path() { return this.line??=points(this.q); }
+}
 function* buildBoard(s,t) {
   const tr=s.tracks[t];
   const key=boardKey(s,t);
@@ -439,9 +487,11 @@ function* buildBoard(s,t) {
     const pad=drum?M().padOf(tr,n.n):null;
     const pitch=drum?pad*100+50:K.tuned(s,tr,K.follow(s,tr,at,n.n));
     if (pitch==null) continue;
-    const q={...exactHit(at,pitch,n.v||100,len,drum),layer,source:{step:h.at,note:n,at,pitch}};
-    const hit={at,len,v:n.v||100,...(drum?{pad}:{c:pitch})};
-    const r={q,i:strokes.length,notes:[hit],...(drum?{dots:[hit]}:{path:points(q)})};
+    const q=exactHit(at,pitch,n.v||100,len,drum);
+    q.layer=layer;
+    q.source={step:h.at,note:n,at,pitch};
+    const hit=drum?{at,len,v:n.v||100,pad}:{at,len,v:n.v||100,c:pitch};
+    const r=drum?{q,i:strokes.length,notes:[hit],dots:[hit]}:new ArrangedNote(q,strokes.length,hit);
     strokes.push(q); list.push(r);
     if (!(list.length%256)) yield;
   }
@@ -461,8 +511,9 @@ function* buildBoard(s,t) {
   for (const r of list) {
     if (!(r.i%512)) yield;
     if (ink.hide || layers[r.q.layer||0]?.hide) continue;
-    const b=extent(r.q,r);
-    for (let i=Math.floor(b.x0/16);i<=Math.floor(b.x1/16);i++) {
+    const note=r.q.source && r.notes[0], b=note?null:extent(r.q,r);
+    const start=note?note.at:b.x0, end=note?note.at+note.len:b.x1;
+    for (let i=Math.floor(start/16);i<=Math.floor(end/16);i++) {
       if (!bars.has(i)) bars.set(i,[]);
       bars.get(i).push(r);
     }
@@ -922,8 +973,8 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
         const sustain=single && !q.k && tr.mode!==3 && !q.len;
         cutStroke(q,Math.round(a*FINE),sustain || b===endStep?Infinity:Math.round(b*FINE),
           -Math.round(origin*FINE),out);
-        const mark={...(out[0]||move(q,-origin)),id,lock:tr.lock||null};
-        if (!single && (q.m[0]<a*FINE || q.m.at(-3)>=b*FINE)) mark.fragment=1;
+        const mark={...(out[0]||move(q,-origin)),id,lock:q.lock||tr.lock||null};
+        if (!single && (q.m[0]<a*FINE || q.m.at(-3)>b*FINE)) mark.fragment=1;
         stamp(sheet,mark,ink.lines.find(l=>l.id===q.sid),-origin,lines);
       }
     }
@@ -1181,6 +1232,10 @@ function rub(list, path, rx, ry, seen, opts = {}) {
     if ((!seen || r) && (b.x1 < left - rx || b.x0 > right + rx || b.y1 < low - h || b.y0 > high + h)) {
       out.push(q); return;
     }
+    if (q.straight && r?.dots) {
+      out.push(...withoutHits(q,r,z=>near(z.at,z.c??z.pad*100+50),whole));
+      return;
+    }
     if (q.len && !drum) {
       out.push(...subtract(q,cuts(path,q.m[1],rx,effRy),whole));
       return;
@@ -1241,9 +1296,18 @@ function rub(list, path, rx, ry, seen, opts = {}) {
   return out;
 }
 /** remove all strokes or stroke portions inside [from, to) sixteenths */
+function withoutHits(q,r,gone,whole=false) {
+  const kept=r.notes.filter(z=>!gone(z));
+  if(kept.length===r.notes.length) return [q];
+  return whole?[]:kept.map(z=>({...exactHit(z.at,z.c??z.pad*100+50,z.v,z.len,z.pad!=null),layer:q.layer||0}));
+}
 function clearRange(list, from, to, drum = false, readAll = null) {
   const out = [];
   list.forEach((q, i) => {
+    if(q.straight && readAll?.[i]?.dots) {
+      out.push(...withoutHits(q,readAll[i],z=>z.at>=from&&z.at<to));
+      return;
+    }
     if (q.len && !drum) { out.push(...subtract(q,[[from,to]])); return; }
     const l = points(q), r = readAll?.[i];
     if (drum && q.k < 3 && r?.dots?.length > 1 && !r.roll) {
@@ -1338,7 +1402,8 @@ function songGrid(s, tr, opts = {}) {
   return clamp(g, 1 / 6, 16);
 }
 function exactHit(at,y,p,len,drum) {
-  const m = flat(drum ? [[at,y,p]] : [[at,y,p],[at+len,y,p]]);
+  const time=clamp(Math.round(at*FINE),0,FAR), pitch=clamp(Math.round(y),0,12800), v=clamp(Math.round(p),1,127);
+  const m=drum?[time,pitch,v]:[time,pitch,v,clamp(Math.round((at+len)*FINE),0,FAR),pitch,v];
   return { k:drum ? 1 : 0, m, len, fine:at - m[0]/FINE };
 }
 /** cut a drawn line into discrete grid-quantized notes; pitch follows the line by key and scale */
@@ -1347,6 +1412,11 @@ function sliceStroke(s, t, q, opts = {}) {
   if (l.length < 2) return null;
   const x0 = l[0][0], x1 = l.at(-1)[0];
   if (x1 - x0 < 0.05) return null;
+  if(k.rhythm && opts.grid==null && !opts.triplets) {
+    return ruledLine(P,{...k,time:100},l,false).notes.map(z=>({
+      ...exactHit(z.at,z.c??z.pad*100+50,z.v,z.len,P.drum),layer:q.layer||0
+    }));
+  }
   const grid = songGrid(s, P.tr, opts);
   const pitchLock = { ...k, to: opts?.to || (k.to === 'free' ? 'key' : k.to), pull: 100 };
   const f = sampler(l);

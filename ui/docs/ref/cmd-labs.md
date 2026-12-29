@@ -30,12 +30,14 @@ Table: Commands on this page
 | [`chalk.change`](#chalk-change) | Moves, stretches, turns over or copies marks. |
 | [`chalk.draw`](#chalk-draw) | Draws on the current layer. |
 | [`chalk.layer`](#chalk-layer) | Chooses a layer to draw on. |
+| [`chalk.line`](#chalk-line) | Draws a straight line on one drum row or through the scale. |
 | [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a color and a lock of its own. |
 | [`chalk.noteLocal`](#chalk-notelocal) | Edit this pass on its own |
 | [`chalk.noteMove`](#chalk-notemove) | Move or resize a song note directly on the Canvas |
 | [`chalk.noteRemove`](#chalk-noteremove) | Remove a song note directly on the Canvas |
 | [`chalk.paste`](#chalk-paste) | Place the copied or cut marks onto this chalk at the chosen bar. |
 | [`chalk.remove`](#chalk-remove) | Clears the selected marks, a range of bars or a whole track. |
+| [`chalk.rhythm`](#chalk-rhythm) | Sets the rhythm grid and optionally changes the rhythm of selected marks. |
 | [`chalk.rub`](#chalk-rub) | Rubs out what is under a path. |
 | [`chalk.set`](#chalk-set) | Says how a chalk plays a line, and hides or shows its sheet. |
 | [`chalk.slice`](#chalk-slice) | Cut a drawn line into notes on the grid by key and scale |
@@ -296,6 +298,40 @@ song.tracks[0].chalk: added a map
 
 See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
 
+## chalk.line
+
+```text
+chalk.line [track=WHOLE] from=NUMBER to=NUMBER y=NUMBER [end=NUMBER] [velocity=WHOLE] [index=WHOLE]
+```
+
+Draws a straight line on one drum row or through the scale. A level pitched line holds one note until you choose a rhythm.
+
+Table: Arguments of chalk.line
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | Track number, starting at 0. Defaults to the selected track. |
+| `from` | number | Yes |  |  | Start in sixteenths. |
+| `to` | number | Yes |  |  | End in sixteenths, excluded. |
+| `y` | number | Yes |  |  | Starting pitch in cents or pad number times 100 plus 50. |
+| `end` | number | No |  |  | Ending pitch in cents. |
+| `velocity` | whole number | No |  |  | Velocity from 1 to 127. |
+| `index` | whole number | No |  |  | Replace this line, from 0. |
+
+Changes: the drawing and notes on the track.
+
+```spl alone
+chalk.line from=0 to=16 y=6000
+```
+
+```result
+song.tracks[0].patterns length: was 1, now 2
+song.tracks[0].chalk: added a map
+song.scenes[0].pats[0]: was 0, now 1
+```
+
+See also: [`chalk.rhythm`](cmd-labs.md#chalk-rhythm), [`chalk.draw`](cmd-labs.md#chalk-draw).
+
 ## chalk.new
 
 ```text
@@ -352,7 +388,7 @@ song.tracks[2].patterns length: was 1, now 2
 song.scenes[0].pats[2]: was 0, now 1
 ```
 
-See also: [`chalk.layer`](cmd-labs.md#chalk-layer), [`chalk.new`](cmd-labs.md#chalk-new), [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.noteRemove`](cmd-labs.md#chalk-noteremove).
+See also: [`chalk.line`](cmd-labs.md#chalk-line), [`chalk.new`](cmd-labs.md#chalk-new), [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.noteRemove`](cmd-labs.md#chalk-noteremove).
 
 ## chalk.noteMove
 
@@ -440,7 +476,7 @@ song.tracks[0].chalk: added a map
 song.scenes[0].pats[0]: was 0, now 1
 ```
 
-See also: [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.noteRemove`](cmd-labs.md#chalk-noteremove), [`chalk.remove`](cmd-labs.md#chalk-remove), [`chalk.rub`](cmd-labs.md#chalk-rub).
+See also: [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.noteRemove`](cmd-labs.md#chalk-noteremove), [`chalk.remove`](cmd-labs.md#chalk-remove), [`chalk.rhythm`](cmd-labs.md#chalk-rhythm).
 
 ## chalk.remove
 
@@ -477,6 +513,43 @@ and 1 more changes
 ```
 
 See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
+
+## chalk.rhythm
+
+```text
+chalk.rhythm [track=WHOLE] [id=TEXT] [count=WHOLE] [steps=WHOLE] [turn=WHOLE] [source=WHOLE] [clip=WHOLE] [saved=WHOLE] [hits=LIST] [period=NUMBER] [keep=TEXT] [list=LIST]
+```
+
+Sets the rhythm grid and optionally changes the rhythm of selected marks. Choose a preset, a source track or clip, a saved rhythm or a custom list of hits with a period.
+
+Table: Arguments of chalk.rhythm
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | Track number, starting at 0. Defaults to the selected track. |
+| `id` | string | No |  |  | A preset such as `1/4`, `swing60` or `son-32`. Use `hold` for a sustained note or `euclid` with count, steps and turn. |
+| `count` | whole number | No |  |  | How many hits in each cycle. |
+| `steps` | whole number | No |  |  | Steps in the cycle. |
+| `turn` | whole number | No |  |  | How many steps to rotate left. |
+| `source` | whole number | No |  |  | Copy the starts on this track, from 0. |
+| `clip` | whole number | No |  |  | Limit the source to this clip, from 0. |
+| `saved` | whole number | No |  |  | Use a saved rhythm, from 0. |
+| `hits` | list | No |  |  | Increasing start times in sixteenths. |
+| `period` | number | No |  |  | Length of a custom cycle in sixteenths. |
+| `keep` | string | No |  |  | Save a copy in this song under this name. |
+| `list` | list | No |  |  | Apply to these mark numbers, from 0. |
+
+Changes: the track lock, any selected marks and any rhythm saved with keep.
+
+```spl alone
+chalk.rhythm id="1/4"
+```
+
+```result
+song.tracks[0].lock: added a map
+```
+
+See also: [`chalk.line`](cmd-labs.md#chalk-line), [`track.lock`](cmd-track.md#track-lock).
 
 ## chalk.rub
 

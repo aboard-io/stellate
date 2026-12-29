@@ -99,6 +99,25 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // ---- drums on their own lines: ticks, and a scribble that is a roll
   await press('new-drums');
   await p.waitForTimeout(120);
+  await press('board');
+  await press('lock-grid');
+  await press('rh-world');
+  await shot('rhythm');
+  await press('rh-straight');
+  await press('rh-pick-1/4');
+  assert.equal(await p.locator('.rg-picker').count(),0);
+  await press('tool-straight');
+  const bottom=await drum(0), row=await part('pad-0').boundingBox();
+  assert(row.height>=44 && Math.abs(row.y+row.height-b.y-b.height)<1);
+  const firstBar=await part('bar-0').boundingBox();
+  await draw([[.001,bottom(.5)],[Math.min(.999,4*firstBar.width/b.width),bottom(.1)]]);
+  assert.deepEqual((await state()).notes.map(z=>[z.pad,z.at]),Array.from({length:16},(_,i)=>[0,i*4]));
+  await shot('four-on-the-floor');
+  await press('undo');
+  assert.equal((await state()).notes.length,0);
+  await press('undo');
+  await press('new-drums');
+  await press('tool-line');
   const ticks = [.08, .36, .6];
   for (const x of ticks) {
     const kickY = await drum(0);

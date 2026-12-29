@@ -47,6 +47,7 @@ const OWN = {
   // chords
   'chord.kind.q': 'kind', 'chord.add.i': 'after', 'chord.suggest.i': 'after', 'prog.lay.i': 'path', 'prog.library.lib': 'sequence', 'prog.set.i': 'sequence',
   // notes and patterns
+  'chalk.rhythm.k': 'count', 'chalk.rhythm.n': 'steps',
   'transform.p': 'pattern',
   'note.edit.o': 'offset', 'drum.hit.a': 'accent', 'drum.hit.f': 'flam', 'sel.field.k': 'field', 'rhythm.a': 'from', 'rhythm.b': 'to', 'rhythm.n': 'steps',
   'rhythm.feel.f': 'amount', 'lane.play.v': 'mode', 'lane.set.v': 'value', 'lane.line.s0': 'from', 'lane.line.s1': 'to',

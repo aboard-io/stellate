@@ -2,6 +2,7 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {setTimeout as realTimer} from 'node:timers';
 import {performance as wall} from 'node:perf_hooks';
 const H=createRequire(import.meta.url)('./headless').boot();
 await H.ready;
@@ -26,6 +27,7 @@ class El extends EventTarget {
     super(); this.tagName=tag.toUpperCase(); this.dataset={}; this.style={setProperty:noop};
     this.classList={add:noop,contains:()=>false,toggle:noop}; this.isConnected=true;
     for(const [k,v] of Object.entries(attrs||{})) this.setAttribute(k,v);
+    if(tag==='input')this.value??='';
     this.replaceChildren(...kids);
   }
   dispatchEvent(e){
@@ -468,6 +470,47 @@ test('Room plus creates and assigns one loop with one undo',async()=>{
   assert.deepEqual(M.song,was);
 });
 
+test('picker and Shift-drag on a kick, endpoint edit and cancel',async()=>{
+  window.S88HandSheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  run('chalk.new',{kind:'drums'});
+  const t=M.song.tracks.length-1, doc=window.S88Doc;
+  await import('../ui/lock-pick.js');
+  playing=false;
+  window.S88HandSheet.mount(el,{selectedTrack:()=>t});
+  await new Promise(resolve=>setImmediate(resolve));resize();
+  const sheet=byClass('hs-sheet'), kick=byKey('pad-0');
+  assert.match(kick.title,/kick/i);
+  assert(parseFloat(kick.style.height)>=44);
+  assert.equal(parseFloat(kick.style.top)+parseFloat(kick.style.height),480);
+  const inMenu=k=>menu[1].map(q=>q?.find?.(x=>x.dataset.k===k)).find(Boolean);
+  boardOption('lock-grid').onclick();
+  inMenu('rh-yours').onclick();
+  assert(inMenu('rh-pick-euclid'));
+  inMenu('rh-world').onclick();
+  assert(inMenu('rh-pick-son-32'));
+  inMenu('rh-straight').onclick();
+  inMenu('rh-pick-1/4').onclick();
+  assert(!menu);
+  const before=M.song;
+  const down=(x,shiftKey=false)=>fire(sheet,'pointerdown',{clientX:x,clientY:453,shiftKey});
+  const move=(type,x,y=448)=>fire(win,type,{clientX:x,clientY:y});
+  down(54,true);
+  move('pointermove',120,120); frame(180);
+  assert.equal(M.song,before);
+  move('pointerup',390,100);
+  const hits=()=>K.notes(M.song,t).map(q=>[q.pad,q.at]);
+  assert.deepEqual(hits(),Array.from({length:16},(_,i)=>[0,i*4]));
+  byKey('tool-straight').onclick();
+  down(389); move('pointermove',245); move('pointercancel',245);
+  assert.equal(hits().length,16);
+  down(389); move('pointerup',222);
+  assert.equal(hits().length,8);
+  doc.undo(); assert.equal(hits().length,16);
+  doc.undo(); assert.deepEqual(M.song,before);
+  window.S88HandSheet.stop();
+});
+
 test('300 bars, 24 tracks and live transforms during playback: erase and move never edit or walk clips during contact',async()=>{
   window.S88HandSheet.stop();
   await C.exec('song.init',{},{confirmed:true});
@@ -491,7 +534,7 @@ test('300 bars, 24 tracks and live transforms during playback: erase and move ne
   const sheet=byClass('hs-sheet'), cells=window.S88Cells, old=cells.notes;
   assert.equal(K.board(M.song,0).strokes.length,4800);
   const before=M.song, history=doc.history.length;
-  const times=[];
+  const times=[], virtualTimer=globalThis.setTimeout, virtualClock=globalThis.performance;
   try {
     for(const key of ['v','e']) {
       fire(sheet,'keydown',{key});
@@ -513,7 +556,15 @@ test('300 bars, 24 tracks and live transforms during playback: erase and move ne
       fire(win,key==='v'?'pointercancel':'pointerup');
     }
     console.log('Canvas contact + mocked frame, ms', {max:Math.max(...times),p95:times.sort((a,b)=>a-b)[228]});
-    for(let i=0;i<100 && doc.history.length===history;i++) await H.tick(5);
+    // The headless clock drains every zero-delay timer in a single tick.
+    globalThis.setTimeout=realTimer; globalThis.performance=wall;
+    const released=wall.now();
+    let last=released, gap=0;
+    for(let i=0;i<1000 && doc.history.length===history;i++) {
+      await new Promise(r=>realTimer(r,2));
+      const now=wall.now(); gap=Math.max(gap,now-last); last=now;
+    }
+    console.log('Canvas release to dispatch, ms', {total:last-released, longestPoll:gap});
     assert.equal(doc.history.length,history+1);
     assert(K.board(M.song,0).strokes.length<4800);
     assert(K.board(M.song,23).strokes.length<4800);
@@ -529,6 +580,7 @@ test('300 bars, 24 tracks and live transforms during playback: erase and move ne
     assert.equal(K.board(M.song,1).strokes.length,4800);
     doc.undo();assert.deepEqual(M.song,before);
   } finally {
+    globalThis.setTimeout=virtualTimer; globalThis.performance=virtualClock;
     cells.notes=old;
     window.S88HandSheet.stop();
   }

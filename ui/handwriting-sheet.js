@@ -30,7 +30,7 @@ function mount(el, host) {
   const papers = () => A.hand.boards(M.song);
 
   // ================================================================ state
-  const T_SLICE = 4, T_RUB = 5, T_SEL = 6;
+  const T_SLICE = 4, T_RUB = 5, T_SEL = 6, T_LINE = 7;
   let paperKind = 0, tool = 0, hand = null, sel = [];
   let rubMode = 'slice', rubSize = 1, rubAll = false, stickyOn = false;
   let followPlay = true, sliceGrid = 'song', sliceCut = null;
@@ -240,10 +240,11 @@ function mount(el, host) {
   }, { title: msg('sheet-loop-tip') });
   const paperBtn = sign('paper', 'paper', msg('sheet-paper'), () => { paperKind = 1 - paperKind; box.dataset.paper = paperKind; lookOf = ''; changed(); });
 
-  const viewRange = () => [clamp(Math.floor(Math.max(0, view.x) / 16) * 16, 0, long()), clamp(Math.ceil(Math.min(long(), Math.max(0, view.x) + across()) / 16) * 16, 16, long())];
+  const viewRange = () => [clamp(Math.floor(Math.max(0, view.x) / measure()) * measure(), 0, long()), clamp(Math.ceil(Math.min(long(), Math.max(0, view.x) + across()) / measure()) * measure(), measure(), long())];
   // One chalk in hand. The song, the sound and the layers live behind it.
   start();
-  const lock = Pick.row({ song, track: () => T(), set: (args, merge) => run('track.lock', args, merge && 'lock' + merge) });
+  const lock = Pick.row({ song, anchor:()=>boardBtn,
+    choose:args=>run('chalk.rhythm',{...args,...(sel.length?{list:sel}:{})}), track: () => T(), set: (args, merge) => run('track.lock', args, merge && 'lock' + merge) });
   const [scale, pull, grid, snap] = lock.el?.children || [];
   const swatch = (t, i = 0) => h('i', { class: 'hs-stub', style: { '--c': colorOf(t), opacity: shade(i) } });
   const shade = i => 1 - (i % 5) * .14;
@@ -284,16 +285,16 @@ function mount(el, host) {
     const t=T(), tr=track(), c=ink(), b=K.board(song(),t), active=c.active||0;
     const layer=b.layers[active]||{}, mono=!!A.chalk.mono(song(),t,active);
     const [va,vb]=viewRange(), list=papers();
-    const barField=(id,value)=>h('input',{type:'number',inputmode:'numeric',min:1,max:bars(),value,
+    const barField=(id,value)=>h('input',{type:'number',inputmode:'numeric',min:1,max:measures(),value,
       'data-k':id,'aria-label':msg('sheet-'+id),oninput:checkRange});
-    const from=barField('first-bar',Math.min(bars(),va/16+1)), to=barField('last-bar',vb/16);
+    const from=barField('first-bar',Math.min(measures(),va/measure()+1)), to=barField('last-bar',Math.ceil(vb/measure()));
     const clear=action('clear-bars',msg('sheet-clear-bars'),()=>{
       sel=[];
-      run('chalk.remove',{from:(Number(from.value)-1)*16,to:Number(to.value)*16});
+      run('chalk.remove',{from:(Number(from.value)-1)*measure(),to:Number(to.value)*measure()});
     });
     function checkRange() {
       const a=Number(from.value), b=Number(to.value);
-      clear.disabled=!c.strokes.length || !Number.isInteger(a) || !Number.isInteger(b) || a<1 || b>bars() || a>b;
+      clear.disabled=!c.strokes.length || !Number.isInteger(a) || !Number.isInteger(b) || a<1 || b>measures() || a>b;
       clear.setAttribute('aria-label',clear.disabled?msg('sheet-clear-bars'):msg('sheet-clear-view',{from:a,to:b}));
     }
     checkRange();
@@ -469,8 +470,9 @@ function mount(el, host) {
   }
 
   // ---------------------------------------------------------------- tools & contextual action strips
-  const TOOLS = ['line', 'dots', 'shade', 'scribble', 'slice', 'rubber', 'select'];
+  const TOOLS = ['line', 'dots', 'shade', 'scribble', 'slice', 'rubber', 'select', 'straight'];
   const SIGNS = {
+    straight: '<path d="M4 19 18 6"/><circle cx="19" cy="5" r="2"/>',
     line: '<path d="M3 17c4-12 7 4 11-5s5-7 7-7"/>', dots: '<g fill="currentColor" stroke="none"><circle cx="5" cy="16" r="2.200"/><circle cx="12" cy="8" r="2.200"/><circle cx="19" cy="13" r="2.200"/></g>',
     shade: '<path d="M3 14c6-6 12 4 18-4v6c-6 7-12-3-18 4z" fill="currentColor" opacity=".55" stroke="none"/><path d="M3 14c6-6 12 4 18-4"/>', scribble: '<path d="M3 18 6 6l3 12L12 6l3 12L18 6l3 12"/>',
     slice: '<path d="M4 18 20 6M7 7l3 3M14 14l3 3" /><circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2"/>',
@@ -623,7 +625,7 @@ function mount(el, host) {
     show(); stale=true;
   }
   function toolOptions(at) {
-    const choices=TOOLS.slice(0,5).map((id,i)=>action('choose-'+id,msg('sheet-'+id),()=>chooseTool(i),{'aria-pressed':String(tool===i)}));
+    const choices=TOOLS.map((id,i)=>action('choose-'+id,msg('sheet-'+id),()=>chooseTool(i),{'aria-pressed':String(tool===i)}));
     const acts=tool===T_RUB?rubActs:tool===T_SEL?selectActs:tool===T_SLICE?sliceActs:null;
     pop(at,msg('sheet-options'),[acts,h('div',{class:'hs-picks'},choices)]);
   }
@@ -650,6 +652,10 @@ function mount(el, host) {
     return barCount;
   }
   const long=()=>bars()*16;
+  const measure=()=>root.S88Piece.metre(song()).bar;
+  const measures=()=>Math.ceil(long()/measure());
+  const snapAt=(k,x)=>k.rhythm?mix(x,root.S88Rhythm.nearBeat(k.rhythm,x).at,k.time/100):L.quantise(x,k.grid,k.time);
+  const advance=(k,x,dir)=>k.rhythm?root.S88Rhythm.nearBeat(k.rhythm,x,dir).at:x+dir*k.grid;
   const MAP = 0, RULER_H = 44, TX_H = 22, CHORD_H = 38;
   const noteHeight = () => notes().length ? 48 : 44;
   const TOP = () => RULER_H + (stickyOn && Sticky ? TX_H + CHORD_H + noteHeight() : 0);
@@ -661,12 +667,22 @@ function mount(el, host) {
     return Math.max(.025, Math.min(room * .8, Math.max(32, room - 190)) / long());
   };
   const X = x => LEFT() + (x - view.x) * view.px, Yp = c => TOP() + paperHigh() / 2 - (c - view.mid) * view.py;
-  const Yd = v => height - v / 100 * view.dh + view.dy, Y = v => (drums() ? Yd(v) : Yp(v));
-  const atX = px => view.x + (px - LEFT()) / view.px, atY = py => (drums() ? (height + view.dy - py) / view.dh * 100 : view.mid + (TOP() + paperHigh() / 2 - py) / view.py);
+  // Swap visual lanes only. The pad number in the pattern stays unchanged.
+  let kitSeen, kick=0;
+  function lane(v) {
+    if (kitSeen!==track().kit) {
+      kitSeen=track().kit;
+      kick=A.chalk.kick(track());
+    }
+    const i=Math.floor(v/100);
+    return v+(i===0?kick:i===kick?-kick:0)*100;
+  }
+  const Yd = v => height - lane(v) / 100 * view.dh + view.dy, Y = v => (drums() ? Yd(v) : Yp(v));
+  const atX = px => view.x + (px - LEFT()) / view.px, atY = py => (drums() ? lane(clamp((height + view.dy - py) / view.dh * 100,0,rows()*100-1)) : view.mid + (TOP() + paperHigh() / 2 - py) / view.py);
   const rows = () => Math.min(M.padsOf(track()), 16);
   const padName = i => {
     const p = (track().kit || [])[i];
-    return p?.name && p.name !== 'INIT' ? p.name.charAt(0) + p.name.slice(1).toLowerCase() : msg('sheet-pad', { n: i + 1 });
+    return p?.name && p.name !== 'INIT' ? p.name.charAt(0) + p.name.slice(1).toLowerCase() : msg('rh-pad-'+i);
   };
 
   function keepIn() {
@@ -678,14 +694,14 @@ function mount(el, host) {
     view.py = clamp(view.py, .035, 1.2);
     const half = paperHigh() / 2 / view.py;
     view.mid = clamp(view.mid, Math.min(6300, 600 + half), Math.max(6300, 12000 - half));
-    view.dh = clamp(view.dh, Math.max(18, paperHigh() / 16), 140);
+    view.dh = clamp(view.dh, Math.max(44, paperHigh() / 16), 140);
     view.dy = clamp(view.dy, 0, Math.max(0, rows() * view.dh - paperHigh()));
   }
   function zoomBy(factor, cx = LEFT() + (width - LEFT()) / 2, cy = TOP() + paperHigh() / 2) {
     const u = atX(cx), v = atY(cy);
     view.px = clamp(view.px * factor, minPx(), 64);
     if (factor < 1) {
-      if (drums()) view.dh = clamp(view.dh * Math.sqrt(factor), Math.max(18, paperHigh() / 16), 140);
+      if (drums()) view.dh = clamp(view.dh * Math.sqrt(factor), Math.max(44, paperHigh() / 16), 140);
       else view.py = clamp(view.py * Math.sqrt(factor), .035, 1.2);
     }
     keepIn();
@@ -696,7 +712,7 @@ function mount(el, host) {
     view.px = clamp((width - LEFT()) / Math.max(16, long() * 1.04), minPx(), 64);
     view.x = 0;
     if (drums()) {
-      view.dh = clamp(paperHigh() / Math.max(1, rows()), 18, 84);
+      view.dh = clamp(paperHigh() / Math.max(1, rows()), 44, 84);
       view.dy = 0;
     } else {
       const l = ink().strokes;
@@ -714,7 +730,7 @@ function mount(el, host) {
   }
   function look() {
     if (!height) return;
-    if (drums()) { view.dh = Math.max(coarse.matches ? 45 : 36, paperHigh() / Math.min(rows(), 8)); view.dy = 0; keepIn(); return; }
+    if (drums()) { view.dh = Math.max(45, paperHigh() / Math.min(rows(), 8)); view.dy = 0; keepIn(); return; }
     const l = ink().strokes, b = l.length ? K.box(l) : null, known = mids.get(T());
     view.mid = known ?? (b ? (b.y0 + b.y1) / 2 : hand.fresh === 'bass' || track().role === 'BASS' ? 4300 : 6400);
     keepIn();
@@ -800,14 +816,17 @@ function mount(el, host) {
       g.setLineDash([]);
     }
 
-    // vertical time grid (shows exact drum grid resolution when zoomed enough)
-    const gridEach = drums() && k.grid * view.px >= 7 ? k.grid : [1, 2, 4, 16, 32, 64, 128].find(n => n * view.px >= (n < 4 ? 13 : n < 16 ? 9 : 26)) || 256;
-    const xStart = Math.max(0, Math.floor(view.x / gridEach) * gridEach);
-    for (let x = xStart; x <= Math.min(long(), view.x + across()); x += gridEach) {
-      const bar = Math.abs(x % 16) < 1e-4, beat = Math.abs(x % 4) < 1e-4;
-      const px = X(x); if (px < left - 1 || px > width + 1) continue;
-      g.fillStyle = tone(bar ? .36 : beat ? .17 : (drums() ? .11 : .06));
-      g.fillRect(Math.round(px), bar ? 0 : top, 1, height);
+    // Written bar lines and the actual attacks share the same time axis.
+    const end=Math.min(long(),view.x+across()), barSize=measure();
+    const cycle=k.rhythm || {period:k.grid,hits:[0],weights:[1]};
+    let last=-10;
+    for(const {at,weight} of root.S88Rhythm.beats(cycle,view.x,end)) {
+      const px=Math.round(X(at)); if(px-last<3) continue;
+      last=px;
+      g.fillStyle=tone(weight>1?.38:.14); g.fillRect(px,top,weight>1?2:1,height);
+    }
+    for(let x=Math.ceil(view.x/barSize)*barSize;x<=end;x+=barSize) {
+      g.fillStyle=tone(.36); g.fillRect(Math.round(X(x)),0,1,height);
     }
 
     // interactive "+ 4 bars" pill on canvas desk after song end
@@ -865,10 +884,10 @@ function mount(el, host) {
       }
       sb += len;
     }
-    const wide = 16 * view.px, skip = wide > 26 ? 1 : wide > 13 ? 2 : wide > 6 ? 4 : wide > 3 ? 8 : 16;
-    for (let b = Math.max(0, Math.floor(view.x / 16)); b * 16 < Math.min(long(), view.x + across()); b++) {
-      if (b % skip || X(b * 16) < left - 4) continue;
-      g.fillStyle = tone(.66); g.font = '500 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillText(String(b + 1), X(b * 16) + 5, rulerMid);
+    const wide = measure() * view.px, skip = wide > 26 ? 1 : wide > 13 ? 2 : wide > 6 ? 4 : wide > 3 ? 8 : 16;
+    for (let b = Math.max(0, Math.floor(view.x / measure())); b * measure() < Math.min(long(), view.x + across()); b++) {
+      if (b % skip || X(b * measure()) < left - 4) continue;
+      g.fillStyle = tone(.66); g.font = '500 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillText(String(b + 1), X(b * measure()) + 5, rulerMid);
     }
 
     chordRects = [];
@@ -1102,7 +1121,11 @@ function mount(el, host) {
       const now=shapeOf(r), was=tween?.from.get(r.q.m), i=r.q.layer||0;
       if (i!==(c.active||0)) continue;
       g.globalAlpha=(r.bands ? .62 : 1)*(b.layers[i]?.mute ? .48 : 1);
-      mark(pen,was && f<1?between(was,now,f):now,Y,view.dh,drum);
+      if(r.q.straight) {
+        const l=K.points(r.q);
+        g.save(); g.globalAlpha*=drum?.48:.8; traceLine(g,[l[0],l.at(-1)]); g.restore();
+        mark(pen,{...now,path:null},Y,view.dh,drum);
+      } else mark(pen,was && f<1?between(was,now,f):now,Y,view.dh,drum);
     }
     g.restore();
   }
@@ -1213,9 +1236,9 @@ function mount(el, host) {
       Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h1 + 'px' });
       list.push(b);
     };
-    for (let i = Math.max(0, Math.floor(view.x / 16)); i < Math.min(bars(), (view.x + across()) / 16); i++) {
-      add('bar-' + i, msg('sticky-bar', { bar: i + 1 }), { x: X(i * 16), y: MAP, w: view.px * 16, h: RULER_H }, () => {
-        C.exec('transport.locate', { bar: i }); say(msg('sheet-from-bar', { bar: i + 1 }));
+    for (let i = Math.max(0, Math.floor(view.x / measure())); i < Math.min(measures(), (view.x + across()) / measure()); i++) {
+      add('bar-' + i, msg('sticky-bar', { bar: i + 1 }), { x: X(i * measure()), y: MAP, w: view.px * measure(), h: RULER_H }, () => {
+        C.exec('transport.locate', { bar: i*measure()/16 }); say(msg('sheet-from-bar', { bar: i + 1 }));
       });
     }
     if (stickyBtnRect) {
@@ -1242,7 +1265,7 @@ function mount(el, host) {
       }, left, top);
     }
     if (drums()) for (let i = 0; i < rows(); ++i) add('pad-' + i, padName(i),
-      { x: 0, y: Yd((i + 1) * 100), w: left, h: view.dh }, () => { M.start?.(); strike(i, 100); }, 0, top);
+      { x: 0, y: Yd(i*100+50)-view.dh/2, w: left, h: view.dh }, () => { M.start?.(); strike(i, 100); }, 0, top);
     const focus = targets.contains(document.activeElement) && document.activeElement.dataset.k;
     P.fill(targets, list);
     if (focus && !targets.contains(document.activeElement)) (list.find(b => b.dataset.k === focus) || sheet).focus({ preventScroll: true });
@@ -1259,7 +1282,53 @@ function mount(el, host) {
     return null;
   }
 
+  // Use only the two handles during contact. The command samples the
+  // rhythm once on release, even if no intermediate move was delivered.
+  function beginLine(x,y,e,handleOnly=false) {
+    const [a,b]=musicAt(x,y);
+    let start=[a,drums()?Math.floor(b/100)*100+50:b,pressOf(e,0)], index;
+    let radius=22;
+    for (const r of K.visible(song(),T(),atX(x-radius),atX(x+radius))) {
+      if(handleOnly && !sel.includes(r.i)) continue;
+      if(!r.q.straight || (r.q.layer||0)!==(track().chalk?.active||0)) continue;
+      const l=K.points(r.q);
+      const distance=Math.hypot(X(l.at(-1)[0])-x,Y(l.at(-1)[1])-y);
+      if(distance<=radius) {
+        start=l[0]; index=r.i; radius=distance;
+      }
+    }
+    if(index==null && handleOnly) return false;
+    if(index==null) start[0]=handleTime(a,L.of(track()));
+    live={straight:true,start,index,x,y,far:0,l:[start,start],lock:index==null?L.of(track()):K.board(song(),T()).strokes[index].lock};
+    hint.hidden=true;
+    lineTo(x,y);
+    return true;
+  }
+  function handleTime(x,k) {
+    if(!k || k.time!==100) return x;
+    const to=snapAt(k,x);
+    return Math.abs(x-to)*view.px<=4 && Math.abs(x-to)<.5*k.grid ? clamp(to,0,long()) : x;
+  }
+  function lineTo(x,y) {
+    const [a,b]=musicAt(x,y),[x0,y0,v]=live.start;
+    const level=drums() || Math.abs(y-Y(y0))<=Math.max(6,Math.min(14,Math.abs(x-X(x0))*.045));
+    live.l[1]=[handleTime(a,live.lock),level?y0:b,v];
+    live.far=Math.max(live.far,Math.hypot(x-live.x,y-live.y));
+    stale=true;
+  }
+  function putLine(l,index) {
+    const [from,y,v]=l[0], [to,end]=l.at(-1);
+    if(Math.abs(to-from)<1/K.FINE) return;
+    run('chalk.line',{from,to,y,end,v,...(index==null?{}:{index})});
+  }
+  function traceLine(g,l) {
+    const [a,b]=l;
+    g.strokeStyle=colorOf(T()); g.lineWidth=3; g.lineCap='round';
+    g.beginPath(); g.moveTo(X(a[0]),Y(a[1])); g.lineTo(X(b[0]),Y(b[1])); g.stroke();
+    g.beginPath(); g.arc(X(b[0]),Y(b[1]),6,0,2*Math.PI); g.stroke();
+  }
   function begin(x, y, e) {
+    if(tool===T_LINE || tool===0 && e.shiftKey) return beginLine(x,y,e);
     hush();
     M.start?.();
     if (!drums()) mids.set(T(), view.mid);
@@ -1269,8 +1338,8 @@ function mount(el, host) {
     hint.hidden=true; stale=true;
     if (drums() && (tool === 0 || tool === 1)) {
       const pad = clamp(Math.floor(b / 100), 0, rows() - 1);
-      const qStep = L.quantise(a, k.grid, k.time);
-      const existing = K.drumHitAt(song(), T(), qStep, pad, Math.max(.35, k.grid * .45));
+      const qStep = snapAt(k,a);
+      const existing = K.drumHitAt(song(), T(), qStep, pad, k.rhythm ? .18 : Math.max(.35, k.grid * .45));
       live.drumPad = pad;
       live.drumGrid = qStep;
       live.drumHit = existing;
@@ -1283,6 +1352,7 @@ function mount(el, host) {
     if (tool < 4) { if (voice.t < 0 || hand.fresh) M.flush?.(); audition(a, b, drums() ? 90 : p, true); }
   }
   function onward(x, y, e) {
+    if(live.straight) return lineTo(x,y);
     const now = performance.now(), ms = Math.max(1, now - live.at), d = Math.hypot(x - live.x, y - live.y);
     if (d < 1) return;
     live.speed += (d / ms - live.speed) * (1 - Math.exp(-ms / 30));
@@ -1314,8 +1384,8 @@ function mount(el, host) {
         return;
       }
       if (live.drumMode === 'paint') {
-        const qStep = L.quantise(a, k.grid, k.time), key = Math.round(qStep * 100);
-        if (!live.painted.has(key) && !K.drumHitAt(song(), T(), qStep, live.drumPad, Math.max(.35, k.grid * .45))) {
+        const qStep = snapAt(k,a), key = Math.round(qStep * 100);
+        if (!live.painted.has(key) && !K.drumHitAt(song(), T(), qStep, live.drumPad, k.rhythm ? .18 : Math.max(.35, k.grid * .45))) {
           live.painted.add(key);
           strike(live.drumPad, 92);
         }
@@ -1330,6 +1400,10 @@ function mount(el, host) {
   function lift() {
     const q = live; live = null; hush();
     if (!q) return;
+    if(q.straight) {
+      if(q.far>=1) putLine(q.l,q.index);
+      stale=true; return;
+    }
 
     if (drums() && (tool === 0 || tool === 1)) {
       const k = L.of(track()), padY = q.drumPad * 100 + 50;
@@ -1337,21 +1411,22 @@ function mount(el, host) {
         rubEnd();
         return;
       }
+      const tickAt=(at,v)=>K.exactHit(at,padY,k.rhythm?Math.min(127,Math.round(v*root.S88Rhythm.nearBeat(k.rhythm,at).weight)):v,1,true);
       if (q.drumMode === 'paint') {
-        const strokes = [...q.painted].sort((a, b) => a - b).map(s100 => K.stroke(1, [[s100 / 100, padY, 92]]));
+        const strokes = [...q.painted].sort((a, b) => a - b).map(s100 => tickAt(s100/100,92));
         if (strokes.length) run('chalk.draw', { strokes });
         changed();
         return;
       }
       // Single click on existing drum hit: toggle it OFF effortlessly!
       if (q.drumHit && q.far < 7) {
-        run('chalk.rub', { path: [[q.drumHit.at, padY]], wide: Math.max(.35, k.grid * .45), high: 48 });
+        run('chalk.rub', { path: [[q.drumHit.at, padY]], wide: k.rhythm ? .18 : Math.max(.35, k.grid * .45), high: 48 });
         changed();
         return;
       }
       // Single click on empty cell: add a crisp hit on grid
       if (q.far < 7) {
-        run('chalk.draw', { strokes: [K.stroke(1, [[q.drumGrid, padY, 94]])] });
+        run('chalk.draw', { strokes: [tickAt(q.drumGrid,94)] });
         changed();
         return;
       }
@@ -1443,7 +1518,9 @@ function mount(el, host) {
   function pickMove(x, y, e) {
     if (box0) { Object.assign(box0, { x1: x, y1: y }); stale = true; return; }
     if (!move.args && Math.hypot(x - move.x, y - move.y) < 5) return;
-    const k = L.of(track()), grid = k.time > 0 && !e.altKey ? k.grid : 0, d = (x - move.x) / view.px, by = grid ? Math.round(d / grid) * grid : d;
+    const k=L.of(track()), d=(x-move.x)/view.px;
+    const base=move.stretch?atX(move.x):move.bounds.x0/K.FINE;
+    const by=e.altKey || !d ? d : k.rhythm ? snapAt(k,base+d)-base : L.quantise(d,k.grid,k.time);
     if (move.stretch) move.args = { wide: clamp((move.wide + by) / Math.max(.25, move.wide), .1, 16) };
     else { const up = drums() ? Math.round((move.y - y) / view.dh) * 100 : (move.y - y) / view.py; const b=move.bounds; move.args = { by: clamp(by, -b.x0 / K.FINE, long() - b.x1 / K.FINE), up: e.shiftKey ? 0 : clamp(up, -b.y0, 12700 - b.y1) }; }
     stale = true;
@@ -1485,7 +1562,7 @@ function mount(el, host) {
     if (!old) return;
     const sx=view.px/old.px, sy=drums()?view.dh/old.dh:view.py/old.py;
     const x=X(old.x)-LEFT()*sx;
-    const y=drums()?Yd(0)-(height+old.dy)*sy:Yp(old.mid)-(TOP()+paperHigh()/2)*sy;
+    const y=drums()?height+view.dy-(height+old.dy)*sy:Yp(old.mid)-(TOP()+paperHigh()/2)*sy;
     for (const c of [ruleEl,backEl,inkEl,targets,rail]) {
       c.style.transformOrigin='0 0';
       c.style.transform='matrix('+[sx,0,0,sy,x,y].join(',')+')';
@@ -1497,7 +1574,7 @@ function mount(el, host) {
   }
   function put(x, y, cx, cy) {
     view.x = x - (cx - LEFT()) / view.px;
-    if (drums()) view.dy = y / 100 * view.dh - height + cy; else view.mid = y + (cy - TOP() - paperHigh() / 2) / view.py;
+    if (drums()) view.dy = lane(y) / 100 * view.dh - height + cy; else view.mid = y + (cy - TOP() - paperHigh() / 2) / view.py;
     keepIn(); if (!drums()) mids.set(T(), view.mid);
     if (nav || wheelTimer) panPreview(); else soon();
   }
@@ -1518,7 +1595,7 @@ function mount(el, host) {
     if (e.ctrlKey || e.metaKey) {
       const f = Math.exp(-e.deltaY * k * .004);
       if (e.shiftKey) { view.py *= f; view.dh *= f; }
-      else { view.px = clamp(view.px * f, minPx(), 64); if (f < 1) { view.py = Math.max(.035, view.py * Math.sqrt(f)); view.dh = Math.max(18, view.dh * Math.sqrt(f)); } }
+      else { view.px = clamp(view.px * f, minPx(), 64); if (f < 1) { view.py = Math.max(.035, view.py * Math.sqrt(f)); view.dh = Math.max(44, view.dh * Math.sqrt(f)); } }
       keepIn();
       if (across() < long()) put(u, v, x, y); else panPreview();
       return;
@@ -1597,8 +1674,8 @@ function mount(el, host) {
           return;
         }
       }
-      const bar = clamp(Math.floor(atX(x) / 16), 0, bars() - 1);
-      C.exec('transport.locate', { bar });
+      const bar = clamp(Math.floor(atX(x) / measure()), 0, measures() - 1);
+      C.exec('transport.locate', { bar:bar*measure()/16 });
       say(msg('sheet-from-bar', { bar: bar + 1 }));
       return;
     }
@@ -1626,7 +1703,7 @@ function mount(el, host) {
     if (atX(x) > long() + .5 || atX(x) < -.5) { say(msg('sheet-ends')); return; }
     if (tool === T_RUB || isPenErase) { rubbed = { path: [], x, y, whole: isPenErase }; rubTo(x, y); }
     else if (tool === T_SLICE) { sliceCut = { px: [[x, y]], l: [musicAt(x, y)] }; stale = true; }
-    else if (tool === T_SEL) pick(x, y, e);
+    else if (tool === T_SEL) { if(!sel.length || !beginLine(x,y,e,true)) pick(x,y,e); }
     else begin(x, y, e);
   });
   sheet.addEventListener('pointermove', e => {
@@ -1715,7 +1792,7 @@ function mount(el, host) {
       if (cut.length >= 2) doSlice({ cut });
       else { const i = markAt(T(), spot(e)[0], spot(e)[1]); if (i >= 0) doSlice({ list: [i] }); }
       stale = true;
-    } else if (live) lift(); else if (rubbed) rubEnd(); else if (move || box0) pickEnd();
+    } else if (live) { if(live.straight) lineTo(...spot(e)); lift(); } else if (rubbed) rubEnd(); else if (move || box0) pickEnd();
   };
   sheet.addEventListener('pointerleave', () => { cursor = null; if (stickyHover >= 0) { stickyHover = -1; rule(); } stale = true; });
 
@@ -2112,7 +2189,7 @@ function mount(el, host) {
       return;
     }
     notePick = null; drawRail();
-    const clickStep = Math.max(0, Math.round(atX(x) / Math.max(1, L.of(track()).grid)) * Math.max(1, L.of(track()).grid));
+    const clickStep = Math.max(0,snapAt(L.of(track()),atX(x)));
     const hit=markAt(T(),x,y);
     if (hit>=0 && !sel.includes(hit)) { sel=[hit]; chooseTool(T_SEL); }
     const hasInk=ink().strokes.length>0;
@@ -2151,7 +2228,7 @@ function mount(el, host) {
       if (key === 'y') { e.preventDefault(); e.stopPropagation(); C.exec('edit.redo'); return; }
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[1-7]$/.test(e.key)) {
+    if (/^[1-8]$/.test(e.key)) {
       tool = Number(e.key) - 1; if (tool !== T_SEL) { sel = [];  } show(); draw();
     } else if (e.key.toLowerCase() === 'x') { tool = T_SLICE; sel = [];  show(); draw(); }
     else if (e.key.toLowerCase() === 'e') { tool = T_RUB; sel = [];  show(); draw(); }
@@ -2172,7 +2249,7 @@ function mount(el, host) {
   });
   function boardKey(e) {
     const k = L.of(track()), drum = drums(), way1 = WAY[e.key];
-    if (spotNow.x == null || drum !== spotNow.drum) Object.assign(spotNow, { x: Math.max(0, Math.ceil(view.x / 4) * 4), y: drum ? 50 : Math.round(view.mid / 100) * 100, drum });
+    if (spotNow.x == null || drum !== spotNow.drum) Object.assign(spotNow, { x: Math.max(0, Math.ceil(view.x / 4) * 4), y: drum ? lane(50) : Math.round(view.mid / 100) * 100, drum });
     const lines = drum ? null : L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, spotNow.x);
     if (e.key==='Enter' && tool===T_SEL) {
       const i=markAt(T(),X(spotNow.x),Y(spotNow.y));
@@ -2187,21 +2264,23 @@ function mount(el, host) {
         const l = sel.map(i => ink().strokes[i]), b = K.box(l);
         change({ by: way1[0] * (b.x0 + way1[0] * k.grid * K.FINE < 0 ? 0 : k.grid), up: way1[1] * 100 }, '', 'nudge' + sel.join());
       } else {
-        spotNow.x = clamp(spotNow.x + way1[0] * k.grid, 0, long());
-        if (way1[1]) spotNow.y = drum ? clamp(spotNow.y + way1[1] * 100, 50, rows() * 100 - 50) : lines[clamp(L.nearest(lines, spotNow.y) + way1[1], 0, lines.length - 1)].c;
+        if(way1[0]) spotNow.x = clamp(advance(k,spotNow.x,way1[0]), 0, long());
+        if (way1[1]) spotNow.y = drum ? lane(clamp(lane(spotNow.y) + way1[1] * 100, 50, rows() * 100 - 50)) : lines[clamp(L.nearest(lines, spotNow.y) + way1[1], 0, lines.length - 1)].c;
         else if (!drum) { const now = L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, spotNow.x); spotNow.y = now[L.nearest(now, spotNow.y)].c; }
         if (typed) typed.push([spotNow.x, spotNow.y, 90]);
         cursor = [X(spotNow.x), Y(spotNow.y)];
         const pitch = drum ? padName(Math.floor(spotNow.y / 100)) : M.noteName(Math.round(spotNow.y / 100), track());
-        write(speech, msg('sheet-position', { pitch, bar: Math.min(bars(), Math.floor(spotNow.x / 16) + 1), beat: 1 + spotNow.x % 16 / 4 }));
+        write(speech, msg('sheet-position', { pitch, bar: Math.min(measures(), Math.floor(spotNow.x / measure()) + 1), beat: 1 + spotNow.x % measure() / root.S88Piece.metre(song()).beat }));
         if (!drum) { hush(); sounds([keyOf(spotNow.y, spotNow.x)?.n].filter(n => n != null), 80); voice.off = setTimeout(hush, 160); }
         else strike(Math.floor(spotNow.y / 100), 80);
         if (spotNow.x < view.x || spotNow.x > view.x + across()) { view.x = spotNow.x - across() / 2; draw(); }
         stale = true;
       }
     } else if (e.key === 'Enter') {
-      if (typed) { const l = typed; typed = null; if (l.length > 1) run('chalk.draw', { strokes: [K.stroke(Math.min(tool, 3), l)] }); }
-      else typed = [[spotNow.x, spotNow.y, 90]];
+      if (typed) { const l = typed; typed = null;
+        if (l.straight) putLine(l);
+        else if (l.length > 1) run('chalk.draw', { strokes: [K.stroke(Math.min(tool, 3), l)] }); }
+      else { typed = [[spotNow.x, spotNow.y, 90]]; typed.straight=tool===T_LINE||tool===0&&e.shiftKey; }
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length) {
       if (run('chalk.remove', { list: sel })) { sel = []; changed(); }
     } else if (e.key === 'Escape' && (sel.length || typed)) {
@@ -2217,7 +2296,7 @@ function mount(el, host) {
       if (!wasDragged && !paperOverlay && e.target === document.activeElement) {
         const k = L.of(track());
         run('chalk.draw', { strokes: [K.stroke(1, [[spotNow.x ?? Math.max(0, Math.ceil(view.x / 4) * 4), spotNow.y ?? (drums() ? 50 : Math.round(view.mid / 100) * 100), 90]])] });
-        spotNow.x = clamp((spotNow.x ?? 0) + k.grid, 0, long());
+        spotNow.x = clamp(advance(k,spotNow.x??0,1),0,long());
       }
     }
   });
@@ -2230,9 +2309,9 @@ function mount(el, host) {
 
     // live drum hover cell ghost
     if (drums() && cursor && !live && !rubbed && !paperOverlay && cursor[0] >= LEFT() && cursor[1] >= TOP() && tool < 4) {
-      const k = L.of(track()), qStep = L.quantise(clamp(atX(cursor[0]), 0, long()), k.grid, k.time);
+      const k = L.of(track()), qStep = snapAt(k,clamp(atX(cursor[0]), 0, long()));
       const pad = clamp(Math.floor(atY(cursor[1]) / 100), 0, rows() - 1);
-      const existing = K.drumHitAt(song(), t, qStep, pad, Math.max(.35, k.grid * .45));
+      const existing = K.drumHitAt(song(), t, qStep, pad, k.rhythm ? .18 : Math.max(.35, k.grid * .45));
       const cx = X(qStep), cy = Yd(pad * 100 + 50);
       g.fillStyle = existing ? 'rgba(224,90,70,.24)' : colorOf(t);
       g.globalAlpha = existing ? .9 : .28;
@@ -2241,7 +2320,8 @@ function mount(el, host) {
     }
 
     if (live) {
-      if (drums() && live.drumMode === 'paint') {
+      if (live.straight) traceLine(g,live.l);
+      else if (drums() && live.drumMode === 'paint') {
         g.globalAlpha = .72;
         for (const s100 of live.painted) pen.tick(X(s100 / 100), Yd(live.drumPad * 100 + 50), 92, view.dh);
         g.globalAlpha = 1;
@@ -2274,7 +2354,8 @@ function mount(el, host) {
     }
     if (b) { g.strokeStyle = light; g.lineWidth = 1.5; g.setLineDash([6, 4]); g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); g.setLineDash([]); g.fillStyle = light; g.beginPath(); g.roundRect(b[2] - 4, (b[1] + b[3]) / 2 - 13, 8, 26, 3); g.fill(); }
     if (box0) { g.strokeStyle = light; g.lineWidth = 1; g.setLineDash([4, 4]); g.strokeRect(box0.x, box0.y, box0.x1 - box0.x, box0.y1 - box0.y); g.setLineDash([]); }
-    if (typed) { pen.line(typed.concat([[spotNow.x, spotNow.y, 90]]).map(q => [X(q[0]), Y(q[1]), q[2]])); }
+    if (typed?.straight) traceLine(g,[typed[0],[spotNow.x,drums()?typed[0][1]:spotNow.y]]);
+    else if (typed) { pen.line(typed.concat([[spotNow.x, spotNow.y, 90]]).map(q => [X(q[0]), Y(q[1]), q[2]])); }
 
     // slice cut gesture line + grabbed pattern note preview
     if (sliceCut && sliceCut.px.length > 1) {

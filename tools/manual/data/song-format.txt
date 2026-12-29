@@ -81,6 +81,7 @@ swingDiv = The note that swings: 8 for eighths, 16 for sixteenths
 key = The key note, where 0 is C and 11 is B
 scale{one of 16 names: see [Scales](ref/ref-scales.md)} = The scale
 meter = The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths
+rhythms = Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm.
 theory = The IDs of the rhythm, scale, tuning and guide chosen from [Music of the world](theory.md)
 tuning = The tuning of the whole song: see [Tuning](#tuning)
 ref = The note that the tuning is measured from, and its frequency: `n`, a MIDI note, and `hz`. None is A at 440 Hz
@@ -461,7 +462,8 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 @@ tracks.[].lock
 to = `key`, `chord`, `semi`, `free`, or the id of a scale or tuning
 pull = How strongly pitch goes to the lines
-grid = The grid for time, in sixteenths
+grid = The regular grid or average spacing, in sixteenths
+rhythm = A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit
 time = How strongly the starts of marks go to the grid
 name = The name of the scale or tuning
 steps = The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales
@@ -500,6 +502,7 @@ fine = Fractional timing adjustment
 len = Duration of a sliced note in sixteenths
 sid = Identifier that links slices to the original line
 lock = Pitch and timing constraints for this stroke
+straight = 1 for an editable straight line with two endpoints
 k = What drew it: 0 line, 1 dots, 2 shade, 3 scribble
 m = Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127
 q = How far it is straightened, 0 to 100

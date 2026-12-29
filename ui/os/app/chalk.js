@@ -205,8 +205,9 @@ function mono(s,t,i) {
   const b=K.board(s,t);
   return s.tracks[t].mode!==3 && (b.layers[i]?.mono ?? (inkOf(s.tracks[t]).how==='slide' && !b.bands.has(i)));
 }
-function addMarks(s,t,made) {
-  const ink=inkOf(s.tracks[t]), b=K.board(s,t), layer=ink.active||0;
+function addMarks(s,t,made,index) {
+  const ink=inkOf(s.tracks[t]), b=K.board(s,t), previous=b.strokes[index];
+  const layer=previous ? previous.layer||0 : ink.active||0;
   const P={...K.paper(s,t),how:ink.how}, replace=mono(s,t,layer);
   let left=b.strokes.slice();
   const originals=new Set(left);
@@ -216,14 +217,15 @@ function addMarks(s,t,made) {
       const hits=K.read(P,q).notes;
       if (hits.length) {
         const a=Math.min(...hits.map(z=>z.at)), end=Math.max(...hits.map(z=>z.at+z.len));
-        const affected=new Set([...K.visible(s,t,a,end)].map(r=>r.q));
+        const affected=new Map([...K.visible(s,t,a,end)].map(r=>[r.q,r]));
         left=left.flatMap(old=>{
-          if ((old.layer||0)!==layer || originals.has(old) && !affected.has(old)) return [old];
-          return K.clearRange([old],a,end);
+          if (old===previous || (old.layer||0)!==layer || originals.has(old) && !affected.has(old)) return [old];
+          return K.clearRange([old],a,end,false,[affected.get(old)]);
         });
       }
     }
-    left.push(q);
+    if(previous) left[left.indexOf(previous)]=q;
+    else left.push(q);
   }
   return edit(s,t,left);
 }
@@ -284,7 +286,112 @@ const layerError=(c,a)=>{
   return (a.add?n<4096:a.layer==null || a.layer>=0 && a.layer<n)?'':msg('chalk-bad');
 };
 
+// A clip is counted from its own beginning. A track includes the rests
+// before its first clip. Simultaneous voices contribute one attack.
+const kick=tr=>Math.max(0,tr.kit?.findIndex(p=>/\bkick|bass drum|^bd\b/i.test(p?.name))??0);
+function sources(s,t) {
+  return s.tracks[t].mode===4?s.tracks[t].clips||[]:Cells.clips(s,t);
+}
+function capture(s,t,clip) {
+  const tr=s.tracks[t];
+  if (!tr) return null;
+  const clips=sources(s,t), part=clip==null?null:clips[clip];
+  if (clip!=null && !part) return null;
+  const div=M._internal.DIV_STEPS[tr.div??1], start=part?.from||0;
+  const map=new Map();
+  let period=E.songBars(s)*16;
+  if(tr.mode===4) {
+    // Reuse the recording editor's mapping, including warp and loop passes.
+    for(const c of part?[part]:clips) {
+      if(c.mute) continue;
+      const g=A.sung.geo({s},c);
+      if(part) period=g.steps;
+      if(!g.len) continue;
+      const add=x=>map.set(x-(part?c.at:0),100);
+      if(c.hits?.length) {
+        for(const f of c.hits) if(f>=g.from && f<g.from+g.len) {
+          const at=c.rev?g.len-1-(f-g.from):f-g.from;
+          for(let i=0;i<g.loops;i++) add(g.place(i*g.len+at));
+        }
+      } else if(c.sung?.notes?.length) {
+        for(const n of c.sung.notes) for(const [x] of A.sung.spans(c,g,n)) add(x);
+      } else for(let i=0;i<g.loops;i++) add(g.place(i*g.len));
+    }
+  } else {
+    if(part) period=(part.to-start)*div;
+    for(const c of part?[part]:clips) for(const h of Cells.notes(s,t,c)) {
+      if(h.quiet) continue;
+      const at=Math.max(0,(h.at-start+(h.note.o||0)/100)*div);
+      map.set(at,Math.max(map.get(at)||0,h.note.v||100));
+    }
+  }
+  const hits=[...map.keys()].filter(x=>x>=0 && x<period).sort((a,b)=>a-b);
+  if(!hits.length || hits.length>65536 || period<.01 || period>2**27) return null;
+  return {id:'source',name:tr.name+(part?' · '+(clip+1):''),period,hits,weights:hits.map(x=>map.get(x)/100)};
+}
+function rhythm(s,a) {
+  if(a.source!=null) return capture(s,a.source,a.clip);
+  if(a.saved!=null) return s.rhythms?.[a.saved];
+  if(a.hits) {
+    const {hits,period}=a;
+    if(!(period>=.25 && period<=2**27 && hits.length && hits.length<=65536 &&
+      hits.every((x,i)=>Number.isFinite(x)&&x>=0&&x<period&&(!i||x>hits[i-1])))) return null;
+    return {id:'own',hits,period,weights:hits.map(()=>1)};
+  }
+  if(a.id==='hold') return null;
+  return window.S88Rhythm.cycle(a.id,window.S88Piece.metre(s).bar,a.k,a.n,a.turn);
+}
+function rhythmError(c,a) {
+  const fail=onTrack(c,a) || (a.list && picked(c,a));
+  if(fail) return fail;
+  if(a.keep!=null && (!a.keep.trim() || a.keep.length>80 || (c.s.rhythms?.length||0)>=64)) return msg('chalk-bad');
+  if([a.id,a.hits,a.source,a.saved].filter(v=>v!=null).length!==1 ||
+      a.clip!=null && a.source==null) return msg('chalk-bad-rhythm');
+  return rhythm(c.s,a) || a.id==='hold' && !a.keep?'':msg('chalk-bad-rhythm');
+}
+function setRhythm(c,a) {
+  const s=c.s,t=tOf(c,a),tr=s.tracks[t], g=rhythm(s,a);
+  const lock={...window.S88Lock.of(tr),rhythm:g};
+  if(g) lock.grid=Math.max(.25,Math.min(16,g.period/g.hits.length));
+  else lock.grid=1;
+  const ops=[O.set(['tracks',t,'lock'],lock)];
+  if(a.keep) ops.push(O.set(['rhythms'],[...s.rhythms||[],{...g,name:a.keep.trim()}]));
+  if(!a.list?.length) return ops;
+  const b=K.board(s,t), selected=new Set(a.list);
+  const next=b.strokes.map((q,i)=>{
+    if(!selected.has(i)) return q;
+    // Turn a sustained Arrange note into a playable horizontal mark.
+    if(q.len && tr.mode!==3) {
+      const [x,y,p]=K.points(q)[0];
+      return {...K.stroke(0,[[x,y,p],[x+q.len,y,p]]),straight:1,lock,layer:q.layer||0};
+    }
+    if(q.len || q.source) return {...q,q:lock.time,lock};
+    return {...q,lock,...(g && !q.straight && q.m.length>3 && q.k===0?{k:1}:{})};
+  });
+  const changed=edit(O.applyAll(s,ops),t,next,undefined,b);
+  return changed && ops.concat(changed);
+}
+function lineError(c,a) {
+  return onTrack(c,a) || ([a.from,a.to].every(x=>Number.isFinite(x)&&x>=0&&x<=E.songBars(c.s)*16) &&
+    Math.abs(a.from-a.to)>=1/K.FINE && [a.y,a.end??a.y].every(y=>y>=0&&y<=12700) &&
+    (a.v==null || a.v>=1&&a.v<=127) && (a.index==null || strokesOf(c,a)[a.index]?.straight) ? '' : msg('chalk-bad'));
+}
+function drawLine(c,a) {
+  const t=tOf(c,a),tr=c.s.tracks[t],b=K.board(c.s,t),old=b.strokes[a.index];
+  const v=a.v??old?.m[2]??92, drum=tr.mode===3;
+  const y=drum?Math.min(M.padsOf(tr)-1,Math.floor(a.y/100))*100+50:a.y;
+  const end=drum||Math.abs((a.end??y)-y)<45?y:a.end;
+  const pts=[[a.from,y,v],[a.to,end,v]].sort((a,b)=>a[0]-b[0]);
+  const mark={...K.stroke(0,pts),straight:1,lock:old?.lock||window.S88Lock.of(tr)};
+  return addMarks(c.s,t,[mark],a.index);
+}
 C.defs('chalk', [
+  { id:'chalk.line', args:{t:'int?',from:'num',to:'num',y:'num',end:'num?',v:'int?',index:'int?'}, writes:WRITES, icon,
+    label:()=>msg('sheet-straight'), tip:()=>msg('chalk-line-tip'), when:(c,a)=>!lineError(c,a), whyNot:lineError,
+    gen:()=>({from:0,to:8,y:6000}),run:drawLine },
+  { id:'chalk.rhythm', args:{t:'int?',id:'str?',k:'int?',n:'int?',turn:'int?',source:'int?',clip:'int?',saved:'int?',hits:'list?',period:'num?',keep:'str?',list:'list?'},
+    writes:[...WRITES,'rhythms'], icon, label:()=>msg('lock-rhythm'), tip:()=>msg('chalk-rhythm-tip'),
+    when:(c,a)=>!rhythmError(c,a), whyNot:rhythmError, gen:()=>({id:'1/4'}),run:setRhythm },
   { id:'chalk.layer', args:{ t:'int?', layer:'int?', add:'bool?', mono:'bool?', hide:'bool?', mute:'bool?' }, writes:['tracks'], icon,
     label:()=>msg('chalk-layer'), tip:()=>msg('chalk-layer-tip'), when:(c,a)=>!layerError(c,a), whyNot:layerError,
     gen:()=>({add:true}),
@@ -505,5 +612,5 @@ C.defs('chalk', [
     } },
 ]);
 
-Object.assign(A, { chalk: { erase, mono, BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
+Object.assign(A, { chalk: { kick, sources, capture, rhythm, erase, mono, BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
 })();

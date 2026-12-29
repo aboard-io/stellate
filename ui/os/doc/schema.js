@@ -299,9 +299,11 @@ function build(M) {
     first: int(0, 127, 0), last: int(0, 127, 127), root: int(0, 127, 60), keyed: bit(0), ref: int(-1, 127, -1), hz: num(0, 20000, 0) });
   // the lock (lock.js) that a pitch is drawn to, on the sheet and in the note editor; and what is drawn on the track's own sheet
   // (chalk.js). The engine is sent neither
-  S.lock = obj({ to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
+  const beatGrid = obj({ id:str(40,''), name:str(80,''), period:num(.01,2**27,16),
+    hits:arr(num(0,2**27,0),1,65536), weights:arr(num(0,2,1),1,65536) },{ req:['id','period','hits','weights'] });
+  S.lock = obj({ rhythm:nul(beatGrid), to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
-  const chalkStroke = obj({ layer: int(0, 4095, 0), id: int(1, 1e9, 1), lock: nul(S.lock), k: int(0, 3, 0), fragment: bit(0), m: arr(int(0, 2 ** 32, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
+  const chalkStroke = obj({ straight:bit(0), layer: int(0, 4095, 0), id: int(1, 1e9, 1), lock: nul(S.lock), k: int(0, 3, 0), fragment: bit(0), m: arr(int(0, 2 ** 32, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
   S.chalk = obj({ active: int(0, 4095, 0), layers: arr(obj({ hide: bit(0), mute: bit(0), mono: bit(0) }), 0, 4096), lock: nul(S.lock), how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 2 ** 23, 0), 0, 512), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
   S.pattern.fields.chalk = S.chalk;
   S.track = obj({
@@ -477,6 +479,7 @@ function build(M) {
     own: arr(obj({ id: str(80), name: str(256) }, { req: ['id', 'name'] }), 0, 5)
   }));
   S.song = obj({
+    rhythms:arr(beatGrid,0,64),
     v: int(1, 5, 5), name: str(24, 'UNTITLED'), note: str(2000, ''), id: str(64, ''), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
     scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), ref: nul(obj({ n: int(0, 127, 69), hz: num(8, 12600, 440) })), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells

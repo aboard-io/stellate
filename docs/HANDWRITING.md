@@ -14,8 +14,9 @@ Erase, move, copy and straighten notes from Arrange just like a line you drew. E
 
 | Tool | Pitched chalk | Drums |
 | --- | --- | --- |
-| Line | Draw higher for a higher pitch. A thicker stroke plays louder. Tap for one note. | Tap to toggle a hit. Drag along a row to paint hits, or start on a hit to erase. Draw a taller tick for a louder hit. |
-| Dots | Tap for a short note or drag to repeat along the grid. | Works like Line. |
+| Draw | Draw freehand. A thicker stroke plays louder. Tap for one note. | Tap to toggle a hit. Drag along a row to paint hits, or start on a hit to erase. Draw a taller tick for a louder hit. |
+| Line | Draw across to hold a note or repeat it in the chosen rhythm. Draw uphill or downhill to play a scale run. | Play the rhythm on the row where you started. |
+| Dots | Tap for a short note or drag to repeat along the grid. | Works like Draw. |
 | Shade | Hold a chord and vary its volume with pressure. | Draw a soft roll. |
 | Scribble | Turn back and forth for a tremolo, trill or run. | Draw a roll. |
 | Eraser | Cut a slice or remove a whole mark. Choose a size and one or all chalks. | Erase individual hits or a roll. |
@@ -26,6 +27,33 @@ A pen’s eraser works on both the chalkboard and an open Piece of Paper. Tap th
 Scale and pull affect pitch. Grid and snap affect timing. Changing the tempo changes playback speed while keeping the bends and roll hits in the same places in the score. Pressure swells play back with the song. On a track that follows chords, editing a chord can change the keys the grid needs to play the drawing.
 
 Drawing writes notes directly into clips alongside ordinary notes. Playback and export use those clips. Editing a note in Arrange retires the corresponding mark. Marks beyond the end of the song do not count. **Duplicate chalk** copies the track, including its sound, grid music, lock, drawing and sticky notes. Moving or copying sections carries the drawings and notes in those bars. Shortening a section cuts off the part outside the retained bars.
+
+## Four on the floor
+
+Choose a drum track. Open **Board**, set **Snap** to 100 and choose **Rhythm → Straight → 1/4**. Choose **Line** or hold Shift with **Draw**. Drag along the bottom row from the start of bar 1 to the start of bar 5. In 4/4 that gives 16 kicks, starting at sixteenths 0, 4, 8 and ending at 60. The ending boundary belongs to the next line. Undo removes the whole line in one step.
+
+The preview levels out near horizontal. Drag the circle at the right end to change the line. With **Select**, pick a line before choosing another rhythm to rewrite its hits. With nothing selected, a new choice leaves earlier lines alone. On pitched tracks, choose **Hold one note** for a sustained level line.
+
+## Picking a rhythm
+
+Each strip shows attacks from left to right. Larger dots play louder. Tap the play button to listen and tap the strip to choose it. The vertical guides on the board follow these dots. **Snap** pulls a mark toward the guides. At 0 a line can start off the grid, at 50 it moves halfway, and at 100 it plays the guide positions it crosses. The note editor offers the same picker under **Snap**.
+
+Under **Yours**, set the number of hits and steps for a Euclidean rhythm. Drag the wheel or use its arrow keys to rotate the hits. **From this track** can take starts from any track or one of its clips. The whole track includes leading rests. A clip begins at its own origin. Chords contribute one attack with the strongest velocity. Audio uses saved hit markers, sung note starts or, if neither exists, the start of each loop. Enter a name under **Save as** before choosing a strip to keep it with the song.
+
+### Meter and timing
+
+The picker shows the written meter and each strip’s duration. The cycle starts at song time zero. A named pattern fills one written bar except for son, rumba, cáscara and the 6/8 bell, which fill two. For example, a 3–2 clave spans 32 sixteenths in 4/4, 24 in 3/4 and 28 in 7/8. Fitting a traditional pattern to another meter is a drawing aid. Saved cycles and existing lines keep their timing if the meter changes. Pick a preset again to refit it.
+
+Plain subdivisions start again each bar. In 7/8 a quarter grid lands at 0, 4, 8 and 12, then 14. Longer values and dotted or tuplet values that do not divide the bar carry across it. Dotted values last 1½ times the base, triplets fit three in two and quintuplets fit five in four. Offbeats fall halfway through each quarter. Backbeat always repeats beats 2 and 4 over four quarters, even across written bar lines.
+
+Swing places the second eighth at the stated percentage of each quarter. Shuffle uses two thirds of a quarter or eighth. Gallop divides a quarter long–short–short and reverse gallop short–short–long. These restart at each bar and omit attacks past the bar line. Charleston uses beat 1 and the “and” of 2 in 4/4. Notes store fractional starts to the nearest hundredth of a track step.
+
+### Pattern choices and variations
+
+- The comparison in [Toussaint’s analysis of clave rhythms](https://jeff.cs.mcgill.ca/~godfried/publications/clave.pdf) gives the orientations used here for son, rumba, bossa, gahu, shiko and soukous. On the three side, rumba delays the last stroke of son by one pulse out of sixteen. The 2–3 choices exchange halves. Bossa uses the five-stroke guide. The Brazilian and African names identify specific timelines, each one part of a larger texture.
+- Tresillo divides eight pulses 3+3+2 and cinquillo divides them 2+1+2+1+2. The [6/8 bell](https://journals.sagepub.com/doi/full/10.1177/2059204319873308) uses the seven-stroke standard pattern starting with 2+2+1+2+2+2+1. Players also count this cycle from other strokes.
+- Cáscara uses the 2–3 shell part in the [Cuba lesson](../ui/spl/stoats/cuba.spl). Samba uses the repeating bass drum figure in the [Brazil lesson](../ui/spl/stoats/brazil.spl). Shell sticking, orchestration and accents vary.
+- The **Drums** strips are single parts to layer. [Dembow](https://rhythmdictionary.com/p/reggaeton-dembow) uses the syncopated snare against a separate quarter kick. Half-time puts the snare on beat 3. Boom-bap and two-step are example kick parts. The breakbeat pair adds light snare pickups around the backbeat. These styles have many grooves. The accent choices are suggestions for sketching.
 
 ## Working with the ruler
 
@@ -56,7 +84,9 @@ With the board focused, arrows move by pitch line or pad and along the grid. The
 
 | Action | Keys |
 | --- | --- |
-| Choose Line, Dots, Shade, Scribble, Slice, Eraser or Select | 1–7 |
+| Choose Draw, Dots, Shade, Scribble, Slice, Eraser or Select | 1–7 |
+| Choose Line | 8 |
+| Use Line while drawing freehand | Shift and drag or Shift+Enter |
 | Eraser or Select | E or V |
 | Smaller or larger Eraser | `[` or `]` |
 | Zoom out, zoom in or fit | `-`, `=` or `0` |
@@ -66,6 +96,23 @@ With the board focused, arrows move by pitch line or pad and along the grid. The
 | Delete selected marks or cancel a selection | Delete or Backspace, or Escape to cancel |
 
 ## SPL
+
+On an existing drum track with kick on pad zero, draw four bars in 4/4. The center of pad zero is 50. Each pad adds 100. Pitched lines use cents and can slope to an optional `end` pitch.
+
+```spl
+track.lock track=0 time=100
+chalk.rhythm track=0 id="1/4"
+chalk.line track=0 from=0 to=64 y=50
+```
+
+Change the first mark to clave, then save a rotated Euclidean rhythm for subsequent marks.
+
+```spl
+chalk.rhythm track=0 id="son-32" list=[0]
+chalk.rhythm track=0 id="euclid" count=3 steps=8 turn=1 keep="Turned three"
+```
+
+Use `source=1 clip=0` for the first clip on track 1, `saved=0` for the first saved rhythm or `hits=[0,3,6] period=8` for a custom cycle. The [shared rhythm table](../ui/os/music/rhythm.js) lists the IDs. Append `d`, `t` or `q` to subdivision IDs for dotted, triplet or quintuplet values.
 
 Layer numbers start at zero in SPL. The track defaults to the selected track. A clear range starts at `from` and ends just before `to`, in sixteenths. This example draws two lines and clears bars 9–16.
 

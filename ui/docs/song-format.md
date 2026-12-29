@@ -67,6 +67,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `rhythms` | list, 0 to 64 objects | empty | Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm. |
 | `v` | whole number, 1 to 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `note` | text, up to 2000 characters | empty | A note about the song, such as the credit for a score |
@@ -456,9 +457,10 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `rhythm` | object, or `null` | none | A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit |
 | `to` | text, up to 80 characters | `key` | `key`, `chord`, `semi`, `free`, or the id of a scale or tuning |
 | `pull` | number, 0 to 100 | 100 | How strongly pitch goes to the lines |
-| `grid` | number, 0.25 to 16 | 1 | The grid for time, in sixteenths |
+| `grid` | number, 0.25 to 16 | 1 | The regular grid or average spacing, in sixteenths |
 | `time` | number, 0 to 100 | 0 | How strongly the starts of marks go to the grid |
 | `name` | text, up to 60 characters | empty | The name of the scale or tuning |
 | `steps` | list, 0 to 128 of 0 to 12800 | empty | The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales |
@@ -490,6 +492,7 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `straight` | 0 or 1 | 0 | 1 for an editable straight line with two endpoints |
 | `layer` | whole number, 0 to 4095 | 0 | Layer of this mark, counted from 0 |
 | `id` | whole number, 1 to 1,000,000,000 | 1 | The number of the line. Each note it made carries the same number as `ink` |
 | `lock` | object, or `null` | none | Pitch and timing constraints for this stroke |

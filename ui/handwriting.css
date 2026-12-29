@@ -365,13 +365,15 @@ body.room-inside .hw { height: 100% }
 .hw.hs .hs-foot {
   --tap: 44px;
   display: grid;
-  grid-template-columns: minmax(80px, 180px) minmax(320px, 530px) 44px auto;
+  grid-template-columns: minmax(80px, 180px) minmax(364px, 570px) 44px auto;
   gap: 10px;
   justify-content: center;
   padding: 4px 8px max(4px, env(safe-area-inset-bottom));
 }
 .hs-foot .hs-tools { width: 100%; box-sizing: border-box; gap: 1px; padding: 2px }
 .hs .hs-foot .hs-tools button { width: auto; flex: 1 1 0; min-width: 44px; height: 44px; padding: 0; position: relative }
+.hs-foot .hs-tools [data-k=tool-line] { order:-2 }
+.hs-foot .hs-tools [data-k=tool-straight] { order:-1 }
 .hs-foot .hs-tools [aria-pressed=true]::after {
   content: ''; position: absolute; right: 4px; bottom: 4px; border: 3px solid transparent;
   border-right-color: currentColor; border-bottom-color: currentColor; opacity: .64;
@@ -407,17 +409,21 @@ body.room-inside .hw { height: 100% }
   border: 1px solid var(--pl-line); border-radius: 5px; background: #fff; color: #243730 }
 .hs-pop .hs-bars .pl-b { background: transparent; box-shadow: none; justify-content: start }
 @media (max-width: 710px) {
-  .hw.hs .hs-foot { grid-template-columns: 1fr minmax(182px, 46vw) 44px 44px; gap: 2px; padding-inline: 4px }
+  .hw.hs .hs-foot { grid-template-columns: 1fr minmax(183px, 46vw) 44px 44px; gap: 2px; padding-inline: 4px }
   .hs .hs-foot .hs-chalk { gap: 4px; padding-inline: 4px }
   .hs .hs-foot .hs-chalk svg { display: none }
   .hs .hs-foot [data-k=board] { padding: 0 !important }
-  .hs-foot [data-k=board] span, .hs .hs-foot .hs-tools button:is([data-k=tool-shade],[data-k=tool-scribble],[data-k=tool-slice]) { display: none }
-  .hs .hs-foot .hs-tools:has(:nth-child(n+3):nth-child(-n+5)[aria-pressed=true]) [data-k=tool-dots] { display: none }
-  .hs .hs-foot .hs-tools button:nth-child(n+3):nth-child(-n+5)[aria-pressed=true] { display: grid }
-  .hs .hs-foot .hs-tools button { font-size: 11px }
+  .hs-foot [data-k=board] span,
+  .hs .hs-foot .hs-tools button:nth-child(n+2):nth-child(-n+5):not([aria-pressed=true]),
+  .hs .hs-foot .hs-tools:has(:nth-child(n+2):nth-child(-n+5)[aria-pressed=true]) [data-k=tool-line] { display:none }
+  .hs .hs-foot .hs-tools button { font-size:11px }
 }
-@media (max-width: 365px) {
-  .hw.hs .hs-foot { grid-template-columns: 1fr 138px 44px 44px }
-  .hs .hs-foot .hs-tools button:nth-child(-n+5):not([aria-pressed=true]):not(:first-child),
-  .hs .hs-foot .hs-tools:has(:nth-child(n+2):nth-child(-n+5)[aria-pressed=true]) button:first-child { display: none }
+@media (max-width:365px) {
+  .hw.hs .hs-foot { grid-template-columns:1fr 138px 44px 44px }
+  .hs .hs-foot .hs-tools button:not([aria-pressed=true]):nth-child(7),
+  .hs .hs-foot .hs-tools:has(:nth-child(7)[aria-pressed=true]) [data-k=tool-rubber] { display:none }
+}
+@media (max-height:380px) {
+  .hw.hs .hs-foot { padding-block:0 }
+  .hs-foot .hs-tools { padding-block:0 }
 }

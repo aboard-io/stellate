@@ -1762,6 +1762,32 @@
     "chalk.draw"
    ]
   },
+  "chalk.line": {
+   "about": "Draws a straight line on one drum row or through the scale. A level pitched line holds one note until you choose a rhythm.",
+   "args": {
+    "t": "Track number, starting at 0. Defaults to the selected track.",
+    "v": "Velocity from 1 to 127."
+   },
+   "changes": "the drawing and notes on the track",
+   "example": "chalk.line from=0 to=16 y=6000",
+   "see": [
+    "chalk.rhythm",
+    "chalk.draw"
+   ]
+  },
+  "chalk.rhythm": {
+   "about": "Sets the rhythm grid and optionally changes the rhythm of selected marks. Choose a preset, a source track or clip, a saved rhythm or a custom list of hits with a period.",
+   "args": {
+    "t": "Track number, starting at 0. Defaults to the selected track.",
+    "id": "A preset such as `1/4`, `swing60` or `son-32`. Use `hold` for a sustained note or `euclid` with count, steps and turn."
+   },
+   "changes": "the track lock, any selected marks and any rhythm saved with keep",
+   "example": "chalk.rhythm id=\"1/4\"",
+   "see": [
+    "chalk.line",
+    "track.lock"
+   ]
+  },
   "chalk.draw": {
    "about": "Draws on the current layer. A mono layer replaces earlier notes in the same stretch.",
    "args": {
