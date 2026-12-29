@@ -14,6 +14,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_extra/juce_gui_extra.h>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <set>
 #include <thread>
@@ -170,11 +171,26 @@ public:
         studio.loadLibrary(resourceString("samples.json"), static_cast<const uint8_t*>(wav.getData()), wav.getSize());
         readResource("tables.wav", tables);
         studio.loadTables(resourceString("tables.json"), static_cast<const uint8_t*>(tables.getData()), tables.getSize());
-        // a card's files (THE GM CARD, section 58: cards/gm.json, cards/gm.bin), read when it is put in
+        // The native bundle is local. Stage the large voice files alongside
+        // the ROMs, once across plug-in instances, before taking studioLock.
+        // Studio still decodes only the cards the song actually calls for.
+        static const auto voices = [] {
+            std::map<std::string, juce::MemoryBlock> files;
+            const s88::Pieces pieces;
+            for (int k = 0; k <= s88::Pieces::VOX; ++k) {
+                const auto* file = pieces.nets[k].file;
+                readResource(juce::String(file), files[file]);
+            }
+            return files;
+        }();
         studio.readAsset = [](const std::string& path, std::vector<uint8_t>& out) {
-            juce::MemoryBlock b;
-            if (!readResource(juce::String(path), b)) return false;
-            out.assign(static_cast<const uint8_t*>(b.getData()), static_cast<const uint8_t*>(b.getData()) + b.getSize());
+            juce::MemoryBlock other;
+            const auto it = voices.find(path);
+            if (it == voices.end() && !readResource(juce::String(path), other)) return false;
+            const auto& b = it == voices.end() ? other : it->second;
+            if (b.getSize() == 0) return false;
+            const auto* data = static_cast<const uint8_t*>(b.getData());
+            out.assign(data, data + b.getSize());
             return true;
         };
     }

@@ -1,4 +1,4 @@
-# Held-out controls
+# neural9-morph on held-out notes
 
 Mean absolute error on [reserved notes](sources.json). Attack covers 100 ms. Level covers the full peak-normalized curve.
 

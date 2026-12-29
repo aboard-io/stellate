@@ -65,22 +65,23 @@ void Studio::lookUp(Snapshot& s) {
     const auto net = [&](int k) {
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
-        if (k == Pieces::MORPH) {
-            if (n.refused || pnet::registry().get(pnet::ROLE_MORPH)) return;
+        if (k >= Pieces::VOX) {
+            const auto& registry = pnet::registry();
+            if (n.refused || (k == Pieces::VOX ? registry.vox4.loaded : bool(registry.get(pnet::ROLE_MORPH)))) return;
             if (readAsset) {
                 std::vector<uint8_t> bytes;
                 n.in = readAsset(n.file, bytes) && pnet::registry().loadCard(bytes.data(), bytes.size());
                 n.refused = !n.in;
             } else if (pieces.on) {
                 pieces.want(n.file, 0, 0, now);
-                if (!asked[k]) coming += netRoom(20992);
+                if (!asked[k]) coming += netRoom(k == Pieces::VOX ? 3600 * heap::KB : 20992);
                 asked[k] = true;
             }
             return;
         }
-        if (!pieces.on || n.refused || (k < Pieces::VOX ? bool(pieces.cards[k]) : pnet::registry().vox4.loaded)) return;
+        if (!pieces.on || n.refused || pieces.cards[k]) return;
         pieces.want(n.file, 0, 0, now);
-        if (!asked[k]) coming += k == Pieces::VOX ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB); // (once, however many sing by it)
+        if (!asked[k]) coming += netRoom(2100 * heap::KB); // (once, however many sing by it)
         asked[k] = true;
     };
     for (int i = 0; i < s.song.nTracks; ++i) {
@@ -139,6 +140,13 @@ void Studio::lookUp(Snapshot& s) {
             }
         }
     });
+    // Forget outstanding downloads the new song no longer needs. A late
+    // delivery cannot satisfy (or refuse) a later request for the same file.
+    pieces.out.erase(std::remove_if(pieces.out.begin(), pieces.out.end(), [&](const Piece& p) {
+        if (!p.in && !p.bytes) for (const auto& n : pieces.nets)
+            if (p.file == n.file) return n.used != now;
+        return false;
+    }), pieces.out.end());
     for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes(), now);
     for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes(), now);
     pieces.refused.erase(std::remove_if(pieces.refused.begin(), pieces.refused.end(), [&](const auto& r) { return r.turn != now; }), pieces.refused.end()); // (the song reads it no more)
@@ -204,11 +212,11 @@ bool Studio::netAgain(const std::string& card) {
     return false;
 }
 
-std::string Studio::need() {
+std::string Studio::need(bool includeCards) {
     if (!streams.empty()) stream();
     std::string s;
     for (Piece& p : pieces.out) {
-        if (p.told) continue;
+        if (p.told && !(includeCards && !p.bytes && p.file.compare(0, 6, "cards/") == 0)) continue;
         p.told = true;
         s += (s.empty() ? "[" : ",") + ("[" + std::to_string(p.id) + ",\"" + p.file + "\"," + std::to_string(p.at) + "," + std::to_string(p.bytes) + "]");
     }

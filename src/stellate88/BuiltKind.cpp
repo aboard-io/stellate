@@ -82,7 +82,7 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
     c.note = note;
     c.vel = std::clamp(pp.vel, 0.05f, 1.0f);
     c.held = pp.held;
-    c.seed = uint32_t(note) * 2654435761u | 1u;
+    c.seed = pp.seed ? pp.seed : (uint32_t(note) * 2654435761u | 1u);
     if (pp.id >= 0 && pp.id <= 3) {
         op.type = OP_PIANO; op.wave = 0; c.soft = pp.id == 1 ? 1.f : 0.f; op.vel = 0; op.dens = 50; op.detune = 12;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
@@ -91,7 +91,7 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
         op.type = OP_PHYS; op.wave = pp.id == 61 ? kind::PHYS_PIZZ : pp.id == 62 ? 3 : 17;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = 100;
-        op.dens = 50; op.detune = 12; op.breath = pp.p6 * 100.f;
+        op.dens = 50; op.detune = 12 - 8 * pp.variation; op.breath = pp.p6 * 100.f;
     } else if ((pp.id >= 4 && pp.id <= 9) || (pp.id >= 58 && pp.id <= 60)) {
         static constexpr int plucks[] = {6, 12, 9};
         op.type = OP_GUITAR; op.wave = pp.id >= 58 ? plucks[pp.id - 58] : pp.id - 4; op.vel = 0; op.dens = 50;
@@ -99,7 +99,9 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = pp.p6 * 100.f;
     } else if (pp.id >= 10 && pp.id <= 14) {
         op.type = OP_BRASS; op.wave = pp.id - 10;
-        c.pos = 0.44f + 0.56f * pp.p1; c.posY = pp.p2; c.posZ = 0.5f;
+        c.pos = 0.44f + 0.56f * pp.p1; c.posY = pp.p2;
+        // Half-valve mixes the adjacent fingering into every note.
+        c.posZ = pp.variation > 0 ? 0.f : 0.5f;
         op.damp = pp.p3 * 100.f; op.cons = pp.p4 * 100.f; op.snap = pp.p5 * 100.f; op.breath = pp.p6 * 100.f;
     } else if (pp.id >= 43 && pp.id <= 45) { // (what each knob did to the voices these replaced: bell, bark, decay, click, tone, tremolo)
         op.type = OP_STRUCK; op.vel = 0; op.wave = pp.id == 45 ? 3 : pp.id - 43;
@@ -501,7 +503,7 @@ void applyEnv(inst::Voice* v, const Ctl& c) {
         const double att = c.drum ? clip(float(e.a / 1000.0), 0.001f, 5.0) : clip(float(e.a / 1000.0), 0.001f, 20.0);
         const double dec = c.drum ? clip(float(e.d / 1000.0), 0.005f, 1.2f) : clip(float(e.d / 1000.0), 0.005f, 30.0);
         const double rel = c.drum ? clip(float(e.r / 1000.0), 0.005f, 0.5) : clip(float(e.r / 1000.0), 0.005f, 30.0);
-        v->setEnvelope(att, dec, sus, rel);
+        v->setEnvelope(v->ddspCached ? att * v->ddspCached->attackScale : att, dec, sus, rel);
     }
     // Independent Core B Sculpt parameters carried on Op::pw (MATTER B) and Op::fb (DRIVE B)
     v->setCoreB(
@@ -552,6 +554,11 @@ void begin(St& S, float* buf, const Ctl& c, bool fresh) {
     const double key = std::round(69 + 12 * s88m::log2(S.hz0 / 440)), at = 440 * s88m::pow(2.0, (key - 69) / 12);
     if (std::fabs(1200 * s88m::log2(S.hz0 / at)) < 20) S.hz0 = at;
     S.ratio = c.hz / S.hz0; S.ph = 0; S.o0 = S.o1 = 0;
+    if (auto* dd = v->ddspCached; dd && dd->variation > 0) {
+        dd->hit = c.gesture() | 1u;
+        touch::Dice hand(dd->hit);
+        dd->attackScale = 1 + dd->variation * (.42 * hand.bi() + .55 * (.65 - c.vel));
+    }
     applyEnv(v, c);
     // More jet pressure alone can reduce output near the register break.
     // Keep fixed-pressure organ pipes independent of key velocity.
@@ -560,6 +567,8 @@ void begin(St& S, float* buf, const Ctl& c, bool fresh) {
     S.airDriven=jet || (!v->I.parts.empty() && v->I.parts.front().kind=="reed");
     S.fixedSupply=jet && v->I.soft==v->I.loud;
     S.level = jet && v->I.soft != v->I.loud ? .22f + clip(c.vel, 0, 1) : 1.f;
+    if (v->ddspCached && v->ddspCached->variation > 0)
+        S.level *= float(1 + v->ddspCached->variation * (c.vel - .65));
     v->noteOn(S.hz0, clip(c.vel, 0, 1));
     S.zoneRate = 1;
     S.skin = S.slot->choke = false;

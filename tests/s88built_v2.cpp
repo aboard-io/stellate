@@ -5,6 +5,7 @@
 #include "../src/stellate88/Built.h"
 #include "../src/stellate88/Instrument.h"
 #include "../src/stellate88/PlayerNet.h"
+#include "../src/stellate88/SynthParts.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -58,6 +59,27 @@ static Stats renderVoice(s88::inst::Voice& v, double hz, int samples = 4800, int
 
 int main(int argc, char** argv) {
     using namespace s88;
+    // Check the harmonic grid and the actual number of ticks per refresh.
+    // A change in program must also invalidate a partially used bank.
+    {
+        auto ddsp = std::make_unique<port::DdspExciter>();
+        auto& bank = ddsp->addA;
+        auto tick = [&](int program, double width) {
+            return ddsp->tickCoreAdd(bank, program, .4, .1, width, 0, .6, 0, 0);
+        };
+        for (int program : {7, 8, 9}) {
+            for (int i = 0; i < 129; ++i) {
+                assert(std::isfinite(tick(program, 1)));
+                assert(bank.left == 127 - i % 128);
+                assert(bank.ratio[0] == 1);
+                for (int h = 1; h < 32; ++h)
+                    assert(program == 9 ? bank.ratio[h] > h + 1 : bank.ratio[h] == h + 1);
+            }
+        }
+        bank.refresh(9, .5, 0, .5, 0, 48000);
+        assert(bank.ratio[31] == 32);
+        assert(ddsp->addB.left == 0);
+    }
     loadPnetCards();
 
     // 1. Unit-test multi-osc + radiator chain + radiator controls + neural morph

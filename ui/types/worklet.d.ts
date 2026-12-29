@@ -25,7 +25,7 @@ type PieceWanted = [id: number, file: string, at: number, bytes: number];
 /** the big files a piece at a time (wasm/post.js) */
 interface EnginePieces {
   list(kind: 'library' | 'tables' | 'card', json: string, bytes: number, name?: string): boolean;
-  need(): PieceWanted[]; put(id: number, bytes: Uint8Array | null): boolean; done(): boolean; lacked(): boolean;
+  need(includeCards?: boolean): PieceWanted[]; put(id: number, bytes: Uint8Array | null): boolean; done(): boolean; lacked(): boolean;
 }
 
 /** emscripten's module for the engine (src/stellate88/WasmApi.cpp's exports) */

@@ -807,6 +807,7 @@ struct DdspVoice {
     int grnWr = 0;
     struct Grain { double pos = 0.0; double rate = 1.0; float age = 0.f; float invLen = 0.001f; float gain = 0.f; };
     Grain grains[NUM_GRAINS] = {};
+    float scatter = 0;
     int grnSpawnCnt = 0;
 
     // Per-cycle organic pitch jitter & amplitude shimmer
@@ -1334,7 +1335,9 @@ struct DdspVoice {
             }
         }
 
-        const double effF0 = double(f0Cur) * double(jitRatio * slowDriftCur);
+        // The scattered grains already move in pitch. Keep their common
+        // oscillator steady so the pitch of the entire ring cannot wander.
+        const double effF0 = double(f0Cur) * (scatter > 0 ? 1.0 : double(jitRatio * slowDriftCur));
         const double dph = FastLut::TWO_PI * effF0 / sr;
         ph += dph;
         if (ph >= FastLut::TWO_PI) {
@@ -1552,8 +1555,16 @@ struct DdspVoice {
                 if (dVal < 0.88f) {
                     // Continue the oscillator cloud that seeded the ring until
                     // an external source (including a sample or cube) feeds it.
-                    const float osc = .55f*s1 + (dt01 < .24 ? .56f*s1*c1 : 0.f)
+                    float osc = .55f*s1 + (dt01 < .24 ? .56f*s1*c1 : 0.f)
                         + (dt01 < .16 ? .16f*s1*(4.f*c1*c1 - 1.f) : 0.f);
+                    // Leave an octave of headroom for the added partials.
+                    if (scatter > 0 && !fed) {
+                        const float s2 = 2.f * s1 * c1, c2 = 2.f * c1 * c1 - 1.f;
+                        const float s4 = 2.f * s2 * c2;
+                        osc += scatter * ((dt01 < .06 ? .29f * s4 : 0.f)
+                            + (dt01 < .04 ? .23f * (2.f * s4 * c2 - s2) : 0.f)
+                            + (dt01 < .03 ? .16f * 2.f * s4 * (2.f * c2 * c2 - 1.f) : 0.f));
+                    }
                     const float feed = fastTanh((fed ? excIn * 1.45f : osc * 1.25f) + strikeLp * strikeEnv * 0.4f);
                     grnBuf[grnWr] = grnBuf[grnWr] * 0.15f + feed * 0.85f;
                     grnWr = (grnWr + 1) & GRN_MASK;
@@ -1576,10 +1587,22 @@ struct DdspVoice {
                     else if (unisonCur > 0.55f && rPitch < 0.16f) pRate = 0.5;
                     else if (unisonCur > 0.65f && rPitch > 0.58f && rPitch <= 0.72f) pRate = 1.4983;
                     if (dVal > 0.42f && ((rng >> 16) & 3) == 0) pRate = -pRate;
+                    if (scatter > 0 && !fed && slot < (effF0 < 100 ? 5 : 4)) {
+                        // Four grains (five in the bass) follow whole periods
+                        // behind the write head. They hold pitch underneath
+                        // the reversed grains and the octave spray.
+                        const double period = sr / std::max(30.0, effF0);
+                        grains[slot].pos = grnWr - std::max(1.0, std::round(spray / period)) * period;
+                        pRate = 1;
+                    }
                     grains[slot].rate = pRate;
                     grains[slot].age = 0.f;
                     grains[slot].invLen = invLen;
                     grains[slot].gain = 0.58f;
+                    if (scatter > 0) {
+                        grains[slot].invLen *= 1.f + scatter * (.9f * rPos - .28f);
+                        grains[slot].gain *= 1.f + scatter * (.85f * rPitch - .38f);
+                    }
                 }
                 float gSum = 0.f;
                 for (int g = 0; g < NUM_GRAINS; ++g) {

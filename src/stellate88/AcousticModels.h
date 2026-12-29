@@ -623,7 +623,7 @@ struct AcousticFluteMalletVoice {
     void configureParams(const port::PhysParams& pp) {
         sr = pp.sr > 1000.0 ? pp.sr : 48000.0;
         dt = 1.0 / sr;
-        hz = std::clamp(pp.hz, 82.4, 4186.0);
+        hz = std::clamp(pp.hz, pp.variation > 0 ? 20.0 : 82.4, 4186.0);
         held = pp.held;
         p1 = std::clamp(pp.p1, 0.f, 1.f);
         p2 = std::clamp(pp.p2, 0.f, 1.f);
@@ -640,7 +640,7 @@ struct AcousticFluteMalletVoice {
         std::memset(this, 0, sizeof(*this));
         id = pp.id;
         vel = std::clamp(pp.vel, 0.05f, 1.f);
-        rng = uint32_t(id * 8191 + int(pp.hz) * 43) | 1u;
+        rng = pp.seed ? pp.seed : (uint32_t(id * 8191 + int(pp.hz) * 43) | 1u);
         configureParams(pp);
         age = 0.0; gate = 0.f; done = false;
         for (int i = 0; i < 4; ++i) { ph[i] = 0.0; env[i] = 1.f; }

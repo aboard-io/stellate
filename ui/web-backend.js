@@ -454,8 +454,12 @@ function cardFilesFor(/** @type {RawSong} */ song = M.song) {
     for (const z of inst?.zones || []) graph(z.inst || z, ml);
     for (const part of inst?.parts || []) if (part.kind === 'ddsp') {
       const { coreA = 0, program = 0, coreB = 0, morphTarget = 56 } = part.set || {};
-      if (ml && (coreA === 7 || coreB === 7)) files.add(vox);
-      if ((coreA === 0 && program < 128) || (coreB === 0 && morphTarget < 128)) files.add('cards/neural9-morph.bin');
+      // Match Studio::lookUp and DdspExciter::learned for both slots.
+      for (const [core, prog] of [[coreA, program], [coreB, morphTarget]]) {
+        const c = Math.sign(core) * Math.round(Math.abs(core)), p = Math.round(prog);
+        if (ml && c === 7) files.add(vox);
+        if (c === 0 && (p < 128 || p > 191)) files.add('cards/neural9-morph.bin');
+      }
     }
   }
   /** @param {any} patch */

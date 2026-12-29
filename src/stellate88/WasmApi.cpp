@@ -146,9 +146,9 @@ S88_API const char* s88_call(const char* cmd, const char* argsJson) {
 }
 
 // Pieces of the big files (Pieces.h). What the song lacks and has not asked for, as JSON: [[id, file, at, bytes], ...], or ""
-S88_API const char* s88_need() {
+S88_API const char* s88_need(int includeCards) {
     static std::string need;
-    need = studio ? studio->need() : "";
+    need = studio ? studio->need(includeCards != 0) : "";
     return need.c_str();
 }
 // where a piece's bytes go (0: it is not wanted now); 0 bytes: it cannot come

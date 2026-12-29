@@ -374,6 +374,8 @@ struct PhysSlot {
 struct PhysParams {
     int id = -1; // 0..3 Piano, 4..9 Guitar, 10..14 Brass, 15..18 Wind/Sax, 19..30 Drum Circuits
     double hz = 261.63, sr = 48000;
+    uint32_t seed = 0;
+    float variation = 0;
     float vel = 0.8f;
     bool held = true;
     float p1 = 0.5f, p2 = 0.5f, p3 = 0.5f, p4 = 0.5f, p5 = 0.5f, p6 = 0.5f;
@@ -467,6 +469,8 @@ struct DdspExciter : Exciter {
     }
 
     double sr = 48000, hz = 261.63, age = 0, drive = 1;
+    double variation = 0, touch = 0, attackScale = 1;
+    uint32_t hit = 0;
     double program = 0, morphTarget = 56, morph = 0; // default morph target 56 = Trumpet for instant psychedelic morphing!
     double bright = 0.5, breath = 0.12, warmth = 0.5, vibrato = 0.15;
     double inharmCtrl = 0.0, brassCtrl = 0.5, matterB = 0.5, driveB = 0.5, unisonCtrl = 0.5, strikeCtrl = 0.5, coreA = 0.0, coreB = 0.0;
@@ -477,6 +481,58 @@ struct DdspExciter : Exciter {
     double pcmPhA = 0.0, pcmPhB = 0.0;
     double cubePh = 0.0, addLfoPh = 0.0;
     double addPh[32] = {};
+    // A and B can both be ADD. Keep separate phases and control-rate weights.
+    struct PartialBank {
+        int program = -1, left = 0;
+        double phase[32] = {}, ratio[32] = {}, gain[32] = {}, decay[32] = {};
+
+        void refresh(int pr, double matter, double width, double brightness, double elapsed, double rateHz) {
+            program = pr;
+            left = 128;
+            const double tilt = 0.45 + 1.85 * (1.0 - brightness);
+            // The bell's width starts at a tuned tube. Anchor the strike pitch
+            // at h=1 even at full stretch. Draw and Odd/Even are harmonic.
+            const double stretch = pr == 9 ? 0.017 * width : 0.0;
+            for (int h = 0; h < 32; ++h) {
+                const double k = h + 1;
+                ratio[h] = k * std::sqrt((1.0 + stretch * k * k) / (1.0 + stretch));
+                gain[h] = 1.0 / s88m::pow(k, tilt);
+                if (pr == 8) gain[h] *= (h & 1) ? 0.2 + 0.8 * matter : 1.0 - 0.65 * matter;
+                if (pr == 9) {
+                    const double rate = 0.4 + 0.18 * k * (1.0 - matter);
+                    gain[h] *= s88m::exp(-elapsed * rate);
+                    decay[h] = s88m::exp(-rate / rateHz);
+                }
+            }
+        }
+        double tick(double step, double pm) {
+            --left;
+            const auto& table = pnet::lut();
+            double y = 0;
+            if (program == 9) {
+                for (int h = 0; h < 32 && step * ratio[h] < 0.44; ++h) {
+                    phase[h] += step * ratio[h];
+                    if (phase[h] >= 1) phase[h] -= 1;
+                    y += table.fastSin01(phase[h] + pm * pnet::FastLut::INV_TWO_PI) * gain[h];
+                    gain[h] *= decay[h];
+                }
+            } else {
+                phase[0] += step;
+                if (phase[0] >= 1) phase[0] -= 1;
+                // sin((n+1)x+p) = 2 cos(x) sin(nx+p) - sin((n-1)x+p).
+                const double x = phase[0] * pnet::FastLut::TWO_PI;
+                const double twice = 2 * s88m::cos(x);
+                double prev = s88m::sin(pm), cur = s88m::sin(x + pm);
+                for (int h = 0; h < 32 && step * (h + 1) < 0.44; ++h) {
+                    y += cur * gain[h];
+                    const double next = twice * cur - prev;
+                    prev = cur;
+                    cur = next;
+                }
+            }
+            return y;
+        }
+    } addA, addB;
     uint32_t addRng = 0x2468ACE1u;
     bool pcmDoneA = true, pcmDoneB = true;
     double level = 0.9, velSens = 0.75, noteVel = 0.85;
@@ -516,7 +572,7 @@ struct DdspExciter : Exciter {
     }
 
     // Core 10 (ADD): 32-harmonic additive + Cathedral Pipe Organ / Tonewheel / Combo Organ
-    double tickCoreAdd(double progVal, double mCtrl, double dCtrl, double uCtrl, double stCtrl, double brCtrl, double spCtrl, double extPm) {
+    double tickCoreAdd(PartialBank& bank, double progVal, double mCtrl, double dCtrl, double uCtrl, double stCtrl, double brCtrl, double spCtrl, double extPm) {
         const int pr = std::clamp(int(std::lround(progVal)), 0, 9);
         const double invSr = 1.0 / std::max(8000.0, sr);
         auto rnd = [&]() -> float {
@@ -568,20 +624,9 @@ struct DdspExciter : Exciter {
             const double drv = 1.0 + dCtrl * 3.0;
             sum = s88m::tanh(sum * drv) / s88m::tanh(drv);
         } else {
-            // 32-Harmonic Spectral Additive (7=Harmonic Draw, 8=Odd/Even Morph, 9=Inharmonic Bell Stretch)
-            const double stretch = (pr == 9) ? (0.002 + 0.014 * uCtrl) : (0.002 * uCtrl);
-            const double tilt = 0.45 + 1.85 * (1.0 - brCtrl);
-            for (int h = 0; h < 32; ++h) {
-                const double hk = double(h + 1);
-                const double fh = f0 * hk * std::sqrt(1.0 + stretch * hk * hk);
-                if (fh >= sr * 0.44) break;
-                addPh[h] += fh * invSr;
-                if (addPh[h] >= 1.0) addPh[h] -= 1.0;
-                double w = 1.0 / s88m::pow(hk, tilt);
-                if (pr == 8) w *= ((h & 1) == 0 ? (1.0 - 0.65 * mCtrl) : (0.2 + 0.8 * mCtrl));
-                if (pr == 9) w *= s88m::exp(-age * (0.4 + 0.18 * hk * (1.0 - mCtrl)));
-                sum += s88m::sin(6.283185307179586 * addPh[h] + extPm * 0.5) * w;
-            }
+            if (!bank.left || bank.program != pr)
+                bank.refresh(pr, mCtrl, uCtrl, brCtrl, age, sr);
+            sum = bank.tick(f0 * invSr, extPm * 0.5);
             sum *= 0.42 * (0.65 + 0.45 * (1.0 + dCtrl * 0.5));
             if (dCtrl > 0.02) sum = s88m::tanh(sum * (1.0 + dCtrl * 1.8)) / s88m::tanh(1.0 + dCtrl * 1.8);
         }
@@ -622,6 +667,15 @@ struct DdspExciter : Exciter {
         pp.p4 = float(std::clamp(strikeCtrl, 0.0, 1.0));
         pp.p5 = float(std::clamp(bright, 0.0, 1.0));
         pp.p6 = float(std::clamp(breath, 0.0, 1.0));
+        if (variation > 0) {
+            pp.seed = hit;
+            pp.variation = float(variation);
+            const double swell = s88m::sin(2 * PI * (1.2 + 0.4 * touch) * age)
+                               + 0.55 * s88m::sin(2 * PI * (4.7 + touch) * age);
+            // Small pressure changes as the player settles into the note.
+            pp.p1 = std::clamp(pp.p1 + float(variation * (.046 * swell - .13 * s88m::exp(-age / .045))), 0.f, 1.f);
+            pp.p4 = std::clamp(pp.p4 + float(.16 * touch), 0.f, 1.f);
+        }
         return pp;
     }
 
@@ -892,6 +946,12 @@ struct DdspExciter : Exciter {
         drive = (1.0 - velSens) + velSens * std::clamp(d, 0.0, 1.5);
         age = 0; frameCount = 0; held = true;
         cubePh = 0.0; addLfoPh = 0.0;
+        touch = variation * (double((hit * 2654435761u) >> 16) / 32768 - 1);
+        voice.scatter = (std::lround(coreA) == 4 || std::lround(coreB) == 4) ? float(variation) : 0.f;
+        if (variation > 0) voice.rng = hit | 1u;
+        addA.left = addB.left = 0;
+        std::fill_n(addA.phase, 32, 0.0);
+        std::fill_n(addB.phase, 32, 0.0);
         for (int h = 0; h < 32; ++h) addPh[h] = 0.0;
         addRng = uint32_t(int(hz * 13.0) * 2654435761u) | 1u;
         runner.reset();
@@ -962,7 +1022,7 @@ struct DdspExciter : Exciter {
         // the sound beside a recording: whatever its core is
         auto beside = [&](double core, double prog, double mCtrl, double dCtrl, int id, auto& phys) -> double {
             const int c = std::clamp(int(std::lround(core)), 0, 11);
-            if (c == 10) return tickCoreAdd(prog, mCtrl, dCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm);
+            if (c == 10) return tickCoreAdd(pAIdx >= 0 ? addB : addA, prog, mCtrl, dCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm);
             if (c == 11) return tickCoreCube(mCtrl, dCtrl, unisonCtrl, strikeCtrl, extPm);
             if (id >= 0) return (phys && br.tick && (!br.done || !br.done(*phys))) ? double(br.tick(*phys)) * physGain(id) : 0.0;
             return double(voice.tick(-1.f, excF, hasExtE, pmF));
@@ -998,7 +1058,7 @@ struct DdspExciter : Exciter {
             const double e = env.tick();
             if (e <= 0) return 0;
             const double sA = (cA == 10)
-                ? tickCoreAdd(program, inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm)
+                ? tickCoreAdd(addA, program, inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm)
                 : tickCoreCube(inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, extPm);
             // A cube or additive bank lives outside the oscillator bank.
             // In EXCITE, route it into the grain ring just like a PCM source.
@@ -1007,7 +1067,7 @@ struct DdspExciter : Exciter {
             if (cB == cA && mFrac < 0.005f) return sA * e * level * drive;
             if (cB == 10 || cB == 11) {
                 const double sB = (cB == 10)
-                    ? tickCoreAdd(morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
+                    ? tickCoreAdd(addB, morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
                     : tickCoreCube(matterB, driveB, unisonCtrl, strikeCtrl, extPm);
                 return ((1.0 - mFrac) * sA + mFrac * sB) * e * level * drive;
             }
@@ -1024,7 +1084,7 @@ struct DdspExciter : Exciter {
             const double e = env.tick();
             if (e <= 0) return 0;
             const double sB = (cB == 10)
-                ? tickCoreAdd(morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
+                ? tickCoreAdd(addB, morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
                 : tickCoreCube(matterB, driveB, unisonCtrl, strikeCtrl, extPm);
             const double sA = (idA >= 0 && physA && br.tick && (!br.done || !br.done(*physA)))
                 ? double(br.tick(*physA)) * physGain(idA)
@@ -1126,6 +1186,7 @@ struct DdspExciter : Exciter {
         p[i++] = { "sustain", "", 0, 1, &env.sustain };
         p[i++] = { "release", "s", 0.002, 30.0, &env.release };
         p[i++] = { "velSens", "", 0, 1, &velSens };
+        p[i++] = { "variation", "", 0, 1, &variation };
         return i;
     }
 };

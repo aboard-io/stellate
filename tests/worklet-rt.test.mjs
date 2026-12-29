@@ -147,6 +147,27 @@ test('a release cannot overtake a held MIDI attack while the last sample loads',
   w.tell({ type: 'midi', status: 128, d1: 60, d2: 0 });
   assert.deepEqual(events, []);
   w.tell({ type: 'pieces', list: [[2, new ArrayBuffer(4)]] });
+  assert.deepEqual(events, [144]);
+  w.turn(32);
   assert.deepEqual(events, [144, 128]);
   w.tell({ type: 'dispose' });
+});
+
+test('two fast taps each have a sounding interval after a delayed card', async () => {
+  const engine = silent(), events = [];
+  engine._s88_midi = (_, status, key, vel) => events.push([status, key, vel]);
+  const wanted = [[1, 'cards/neural9-morph.bin', 0, 0]];
+  const w = await worklet({ engine, pieces: () => ({
+    need: () => wanted.splice(0), put: () => true, done: () => true
+  }) });
+  w.p.want();
+  for (const key of [60, 64]) for (const vel of [90, 0])
+    w.tell({ type: 'midi', status: 144, d1: key, d2: vel });
+  w.tell({ type:'pieces', list:[[1, new ArrayBuffer(4)]] });
+  assert.deepEqual(events, [[144,60,90]]);
+  w.turn(32); // worklet chores run every 13 blocks at 48 kHz
+  assert.deepEqual(events, [[144,60,90],[144,60,0],[144,64,90]]);
+  w.turn(20);
+  assert.deepEqual(events[3], [144,64,0]);
+  w.tell({ type:'dispose' });
 });

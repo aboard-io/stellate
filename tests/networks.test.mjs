@@ -259,3 +259,81 @@ for (const core of [9,11]) {
   const x = await grains({core,...a}), y = await grains({core,...b});
   assert.ok(x.some((v,i)=>Math.abs(v-y[i])>.001),'grains hear core '+core);
 }
+
+// Isolate one slot at a time. The default second slot itself needs MORPH.
+{
+  const source = read('web-backend.js');
+  const files = Function('M', source.slice(source.indexOf('const nets ='), source.indexOf('function releaseSingers')) +
+    'return cardFilesFor;')({trackSingers: () => [], singerFile: String});
+  for (const [core, prog, expected] of [[.2, 200, [morph]], [.49, 127.49, [morph]], [.5, 56, []],
+    [0, 127.5, []], [0, 191.49, []], [0, 191.5, [morph]], [6.6, 60, [voice]]]) {
+    for (const side of ['A','B']) {
+      const set = {coreA:1,coreB:1,['core'+side]:core,[side==='A'?'program':'morphTarget']:prog};
+      const tracks = built({parts:[{kind:'ddsp',set}]});
+      tracks[0].patch.ops[0].engine = 4;
+      assert.deepEqual([...files({tracks})], expected);
+    }
+  }
+}
+
+for (const switchAway of [true, false]) {
+  const engine = await factory.of(program, {});
+  const {worklet} = await import('./worklet-scope.mjs');
+  let w;
+  globalThis.AudioWorkletProcessor = class {};
+  try { w = await worklet({engine,pieces:factory.pieces}); }
+  finally { delete globalThis.AudioWorkletProcessor; }
+  const send = (cmd,...args) => w.ask({type:'call',cmd,args});
+  const song = JSON.stringify({v:5,tracks:built(inst)});
+  await send('setSong',song);
+  const [id] = w.said.find(x=>x.type==='need').list[0];
+  const down = send('noteOn',0,60,100);
+  w.turn(60);
+  if (switchAway) {
+    await send('setSong',JSON.stringify({v:5,tracks:[{patch:{algo:11,ops:[{type:'OSC',level:100}]}}]}));
+    assert.equal(w.p.cards.size,0);
+    assert.equal(await down,false);
+    assert.equal(await send('noteOn',0,64,100),true);
+    w.turn(12);
+    assert.ok(w.out[0][0].some(x=>Math.abs(x)>.001));
+    await send('setSong',song);
+    w.tell({type:'pieces',list:[[id,null]]});
+    assert.equal(w.p.cards.size,1,'late failure belongs to abandoned request');
+  } else {
+    const up = send('noteOff',0,60);
+    w.turn(900);
+    w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
+    await Promise.all([down,up]);
+    w.turn(45);
+    assert.ok(w.out[0][0].some(x=>Math.abs(x)>.001),'short tap has a sounding interval');
+    w.turn(800);
+    assert.ok(w.out[0][0].every(x=>Math.abs(x)<.001),'tap released');
+  }
+  w.tell({type:'dispose'});
+}
+console.log('Card selection, abandoned requests and short taps passed');
+
+// Render through the song tool itself so a deleted card or a case mismatch
+// in its startup list fails before the take can be written.
+{
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { execFileSync } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 's88-whole-'));
+  try {
+    const out = join(dir, 'take.wav');
+    execFileSync(process.execPath, [join(ui, '../tools/sing/engine/whole.mjs'), 'take',
+      join(ui, 'songs/river.json'), out, '0', '.25'], {
+      env: { ...process.env, ENGINE: resolve(engine, '..') }
+    });
+    const wav = readFileSync(out);
+    assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+    assert.ok(wav.subarray(44).some(x => x !== 0));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+assert.doesNotMatch(read('spl/next.json'), /NEURON (JAZZ TOM|OPEN HAT|SIDE STICK)/);
+assert.doesNotMatch(inventory, /move a control/i);
+assert.match(read('../tools/playernet_train/RESULTS.md').split('\n')[0], /neural9-morph/i);
+console.log('Whole-song take and network names passed');

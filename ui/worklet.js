@@ -260,6 +260,7 @@ class S88Processor extends AudioWorkletProcessor {
     this.waiting = [];
     /** @type {EnginePieces | null} */
     this.pieces = null;
+    this.replay = /** @type {any[]} */ ([]);
     this.cards = new Set(/** @type {number[]} */ ([]));
     this.due = /** @type {Set<number>} */ (new Set()); // (the pieces asked for)
     this.held = /** @type {any[]} */ ([]); // (a PLAY that waits for them, and what came after it)
@@ -367,7 +368,7 @@ class S88Processor extends AudioWorkletProcessor {
   drowse(m) {
     if (++this.quiet * 128 < RESTS * sampleRate) return;
     this.quiet -= 100; // (if not now, asked again in a quarter of a second or so)
-    if (!m._s88_resting || this.rehearsal || this.clockOn || this.tapActive || this.due.size || this.held.length || this.again.length || !m._s88_resting()) return;
+    if (!m._s88_resting || this.rehearsal || this.clockOn || this.tapActive || this.replay.length || this.due.size || this.held.length || this.again.length || !m._s88_resting()) return;
     this.asleep = true;
     if (!this.ring) this.port.postMessage(ASLEEP);
   }
@@ -375,7 +376,7 @@ class S88Processor extends AudioWorkletProcessor {
   /** the engine and all its memory let go. Safari keeps the worklet of a page that is gone, with whatever it still holds */
   letGo() {
     this.disposed = true;
-    this.waiting.length = this.held.length = this.again.length = this.tapPool.length = this.tapTransfer.length = this.clockQ.length = this.events.length = 0;
+    this.waiting.length = this.replay.length = this.held.length = this.again.length = this.tapPool.length = this.tapTransfer.length = this.clockQ.length = this.events.length = 0;
     this.m = this.pieces = this.rehearsal = this.clock = this.tapSabHdr = this.tapSabData = null;
     if (this.bell) { Atomics.add(this.bell, BELL, 1); Atomics.notify(this.bell, BELL); }
     this.ring = this.bell = null;
@@ -435,23 +436,39 @@ class S88Processor extends AudioWorkletProcessor {
     // releases in order with attacks already waiting for that sample.
     if (((this.cards.size || this.held.length) && HANDS.test(what)) ||
         (this.due.size && STARTS.test(what)) || (this.held.length && AFTER.test(what))) {
+      d.atFrame = currentFrame;
       this.held.push(d);
       return;
     }
+    // New live input supersedes the delay. Finish the older events first
+    // so an early release cannot strand a scheduled attack.
+    if (this.replay.length && (HANDS.test(what) || what === 'setSong' || what === 'replaceSong')) this.dispatch(Infinity);
     this.handle(d);
     this.want();
   }
 
   /** what the engine lacks, asked for */
-  want() {
-    const list = this.pieces && !this.rehearsal ? this.pieces.need() : [];
-    if (!list.length) return;
+  want(abandon = false) {
+    const refresh = this.cards.size > 0;
+    const list = this.pieces && !this.rehearsal ? this.pieces.need(refresh) : [];
+    if (refresh) {
+      // The engine reports retained requests with their original IDs.
+      for (const id of this.cards) if (!list.some(p => p[0] === id)) {
+        this.cards.delete(id);
+        this.due.delete(id);
+      }
+    }
+    const fresh = refresh ? list.filter(p => !this.cards.has(p[0])) : list;
+    if (!fresh.length) {
+      if (refresh && !abandon && !this.due.size && this.held.length) this.goOn();
+      return;
+    }
     if (!this.due.size) this.until = currentTime + WAITS;
-    for (const [id, file] of list) {
+    for (const [id, file] of fresh) {
       this.due.add(id);
       if (file.startsWith('cards/')) this.cards.add(id);
     }
-    this.port.postMessage({ type: 'need', list });
+    this.port.postMessage({ type: 'need', list: fresh });
   }
 
   /** the pieces that have come, put in (null: one that cannot), and then what waited for them @param {[number, ArrayBuffer | null][]} list */
@@ -471,7 +488,39 @@ class S88Processor extends AudioWorkletProcessor {
   }
   goOn() {
     const held = [...this.again, ...this.held]; this.again = []; this.held = []; this.due.clear();
-    for (const d of held) this.take(d);
+    // Keep the spacing of a short performance without replaying seconds
+    // of history. Accept scheduled commands now, then dispatch by block.
+    const hands = held.filter(d => HANDS.test(d.cmd || d.type));
+    const first = hands[0]?.atFrame;
+    const span = hands[hands.length - 1]?.atFrame - first;
+    const scale = span > 0 ? Math.min(1, sampleRate / (4 * span)) : 1;
+    let delay = 0, release = 0;
+    for (const d of held) {
+      if (d.atFrame != null && HANDS.test(d.cmd || d.type)) {
+        const midi = d.type === 'midi' ? d.status & 240 : 0;
+        const down = /^(noteOn|liveNoteOn)$/.test(d.cmd) || (d.cmd === 'keyIn' && d.args[2] !== 0) ||
+          (midi === 144 && d.d2);
+        const up = /^(noteOff|liveNoteOff)$/.test(d.cmd) || (d.cmd === 'keyIn' && d.args[2] === 0) ||
+          midi === 128 || (midi === 144 && !d.d2);
+        delay = Math.max(delay, (d.atFrame - first) * scale, up ? release : 0);
+        // Two quick taps can share one input frame. Give each attack
+        // time to sound, even if the preceding release was delayed.
+        if (down) release = delay + .035 * sampleRate;
+        if (delay) {
+          d.atFrame = currentFrame + delay;
+          d.scheduled = true;
+          this.replay.push(d);
+          if (d.id != null) this.port.postMessage({ type: 'result', id: d.id, json: 'true' });
+          continue;
+        }
+      }
+      this.take(d);
+    }
+  }
+
+  /** @param {number} frame */
+  dispatch(frame) {
+    while (this.replay.length && this.replay[0].atFrame <= frame) this.handle(this.replay.shift());
   }
 
   /** @param {any} d */
@@ -483,6 +532,17 @@ class S88Processor extends AudioWorkletProcessor {
       const c0 = globalThis.__s88now();
       try { a = this.str(d.cmd); b = this.str(JSON.stringify(d.args || [])); json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.cmd); json = JSON.stringify({ told: true, error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
+      if (this.cards.size && json === 'true' && /^(setSong|replaceSong)$/.test(d.cmd)) {
+        const previous = [...this.cards];
+        this.want(true);
+        if (!previous.some(id => this.cards.has(id))) {
+          // An abandoned song must not strike keys or start the new one.
+          for (const old of this.held) if (old.id != null)
+            this.port.postMessage({ type: 'result', id: old.id, json: 'false' });
+          this.held.length = 0;
+          if (!this.due.size && this.again.length) this.goOn();
+        }
+      }
       if (this.pieces && this.pieces.lacked() && (d.tries = (d.tries || 0) + 1) < 3) { // (it reads a sound that is not here: given again when that is)
         this.want();
         if (this.due.size) { this.again.push(d); return; }
@@ -499,7 +559,7 @@ class S88Processor extends AudioWorkletProcessor {
         try { const r = JSON.parse(json); r.worklet = this.js; r.clock = CLOCK; r.heap = m.HEAPF32.buffer.byteLength; r.block = 128; json = JSON.stringify(r); } catch (e) { /* the engine's answer as it was */ }
         this.js = { ms: 0, peak: 0, late: 0, blocks: 0, slow: null };
       }
-      this.port.postMessage({ type: 'result', id: d.id, json });
+      if (!d.scheduled) this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'library' || d.type === 'tables') {
       // (a failure answers, saying why: before, a load that threw (memory refused, as an iPad's Safari may) left the
       // start-up line BUSY for ever)
@@ -596,6 +656,7 @@ class S88Processor extends AudioWorkletProcessor {
   /** the engine's chores, and how it stands, to the page */
   tidy() {
     const m = /** @type {S88EngineModule} */ (this.m);
+    if (this.replay.length) this.dispatch(currentFrame);
     if (this.due.size && !this.cards.size && currentTime > this.until) this.goOn(); // (the page did not bring them)
     const R = this.rehearsal, full = ++this.ticks % 8 === 0 && this.quiet * 128 < sampleRate ? 1 : 0; // (the tape's picture, not of a silence that grows)
     if (this.numbers && !R && m._s88_status_numbers) return this.tellNumbers(m, m._s88_status_numbers, full);

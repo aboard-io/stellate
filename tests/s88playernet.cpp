@@ -5,6 +5,7 @@
 #endif
 #include "../src/stellate88/PlayerNet.h"
 #include "../src/stellate88/Speech.h"
+#include "../src/stellate88/Studio.h"
 #include <cassert>
 #include <chrono>
 #include <cmath>
@@ -21,6 +22,23 @@ static std::vector<uint8_t> readFile(const std::string& p) {
 
 int main() {
     using namespace s88;
+    // Whole-bank native hosts have readAsset but never requestPieces().
+    {
+        Studio studio;
+        studio.prepare(48000, 128);
+        int reads = 0;
+        studio.readAsset = [&](const std::string& path, std::vector<uint8_t>& bytes) {
+            assert(path == "cards/vox-ml.bin");
+            ++reads;
+            bytes = readFile("ui/" + path);
+            return true;
+        };
+        const std::string song = R"({"v":5,"tracks":[{"patch":{"algo":11,"ops":[{"type":"VOICE","engine":4,"level":100}]}}]})";
+        assert(!pnet::registry().vox4.loaded);
+        assert(studio.setSong(song));
+        assert(pnet::registry().vox4.loaded && reads == 1);
+        assert(studio.setSong(song) && reads == 1);
+    }
     // 1. Load every S88PNET1 int8 ROM cards and verify headers + zero-NaN deterministic 100 Hz inference
     std::vector<std::string> files = {
         "ui/cards/vox-ml.bin",

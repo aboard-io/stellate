@@ -92,7 +92,7 @@ push(presets, entry({name: "Talkbox formant lead", ref: "Talkbox Formant Lead", 
 push(presets, entry({name: "Warm analog swell pad", ref: "Warm Analog Swell Pad", cat: "Voice recipes", group: "Pad",
   about: "Soft pad dissolving into grain cloud."}))
 push(presets, entry({name: "Shimmer grain cloud", ref: "Pure Shimmer Grain Cloud", cat: "Voice recipes", group: "Pad",
-  about: "6 overlapping reverse, octave shimmer grains."}))
+  about: "Six overlapping grains with reverse and octave shifts."}))
 push(presets, entry({name: "Frozen ice shimmer", ref: "Frozen Ice Shimmer", cat: "Voice recipes", group: "Pad",
   about: "Frozen grain buffer, glistening modal bells."}))
 push(presets, entry({name: "Cathedral choir halo", ref: "Cathedral Choir Halo", cat: "Voice recipes", group: "Pad",
@@ -102,7 +102,7 @@ push(presets, entry({name: "Bowed glass pad", ref: "Bowed Glass Pad", cat: "Voic
 push(presets, entry({name: "Spectral vector sweep", ref: "Spectral Vector Sweep", cat: "Voice recipes", group: "Pad",
   about: "Eight drifting waves, lush analog bed."}))
 push(presets, entry({name: "Nylon acoustic guitar", ref: "Nylon Acoustic Guitar", cat: "Voice recipes", group: "Guitar",
-  about: "Nylon strings with warm upper harmonics."}))
+  about: "Nylon strings and soundboard."}))
 push(presets, entry({name: "Twelve-string guitar", ref: "Steel 12-String Guitar", cat: "Voice recipes", group: "Guitar",
   about: "Bright steel strings and doubled harmonics."}))
 push(presets, entry({name: "Hollow jazz guitar", ref: "Clean Jazz Hollowbody", cat: "Voice recipes", group: "Guitar",
@@ -118,15 +118,15 @@ push(presets, entry({name: "Deep cello ensemble", ref: "Deep Cello Ensemble", ca
 push(presets, entry({name: "Lush string section", ref: "Lush String Section", cat: "Voice recipes", group: "Strings",
   about: "Wide ensemble, bowed string shimmer."}))
 push(presets, entry({name: "Pizzicato chamber", ref: "Pizzicato Chamber", cat: "Voice recipes", group: "Strings",
-  about: "Pizzicato section and a short pluck."}))
+  about: "Plucked violin section and wood body."}))
 push(presets, entry({name: "French horn section", ref: "French Horn Section", cat: "Voice recipes", group: "Brass and woodwind",
-  about: "Horn model and additive harmonics."}))
+  about: "Horn section with a warm bell."}))
 push(presets, entry({name: "Solo jazz trumpet", ref: "Solo Jazz Trumpet", cat: "Voice recipes", group: "Brass and woodwind",
   about: "Trumpet with a phase-distorted edge."}))
 push(presets, entry({name: "Warm tenor sax", ref: "Warm Tenor Sax", cat: "Voice recipes", group: "Brass and woodwind",
-  about: "Tenor reed with a warm analog layer."}))
+  about: "Tenor reed and resonant bore."}))
 push(presets, entry({name: "Breathy concert flute", ref: "Breathy Concert Flute", cat: "Voice recipes", group: "Brass and woodwind",
-  about: "Flute bore and airy harmonics."}))
+  about: "Air jet, breath and gentle vibrato."}))
 push(presets, entry({name: "Analog synth brass", ref: "Analog Synth Brass", cat: "Voice recipes", group: "Brass and woodwind",
   about: "Fat supersaw analog, FM punch."}))
 push(presets, entry({name: "Bronze temple bell", ref: "Bronze Temple Bell", cat: "Voice recipes", group: "Bells",

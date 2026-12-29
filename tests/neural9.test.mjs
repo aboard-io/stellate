@@ -172,3 +172,77 @@ for (const id of ['violin','viola','cello','arcoBass','oboe','englishHorn','bass
   }
 }
 console.log('Model kit voices and acoustic pads survive sharing and produce finite output');
+
+// Exercise the same patch conversion as the browser. The attack is free to
+// move. Find the strongest partial over the following half second, then
+// measure its pitch with a Hann window and a one-cent Goertzel scan.
+function tuning(x, key) {
+  const windowed = Float64Array.from(x.subarray(5760, 29760), (a, i) => a * (1 - Math.cos(2 * Math.PI * i / 24000)));
+  const step = 2 * Math.PI * 440 * 2 ** ((key - 69) / 12) / 48000;
+  function power(h, cents) {
+    const c = 2 * Math.cos(step * h * 2 ** (cents / 1200));
+    let p = 0, q = 0;
+    for (let i = 0; i < windowed.length; ++i) {
+      const f = windowed[i] + c * p - q;
+      q = p;
+      p = f;
+    }
+    return p*p + q*q - c*p*q;
+  }
+  const levels = [1,2,3,4,5].map(h => power(h, 0));
+  const harmonic = levels.indexOf(Math.max(...levels)) + 1;
+  let best = 0, watts = 0;
+  for (let cents = -60; cents <= 60; ++cents) {
+    const v = power(harmonic, cents);
+    if (v > watts) { watts = v; best = cents; }
+  }
+  assert.ok(watts > 1);
+  return best;
+}
+const browse = read('browse.js').toString();
+const cook = Function('root', 'M', 'O', browse.slice(browse.indexOf('async function recipeOp'),
+  browse.indexOf('async function partHeard')) + ';return recipeOp')(window, window.S88, {clone:structuredClone});
+const models = new Map([['Breathy Concert Flute',180], ['French Horn Section',141],
+  ['Pizzicato Chamber',189], ['Warm Tenor Sax',145], ['Nylon Acoustic Guitar',132]]);
+for (const name of [...models.keys(), 'Pure Shimmer Grain Cloud', 'Tubular Chimes', 'Upright Acoustic Bass', 'Solo Jazz Trumpet']) {
+  const r = n9Recipes.find(q => q.name === name);
+  const op = await cook(r);
+  if (models.has(name)) {
+    assert.equal(r.ca, 0);
+    assert.equal(r.pa, models.get(name));
+    assert.ok(r.morph <= 12);
+  }
+  const patch = window.S88.patch({ name, algo:11, cut:127, ops:[op] });
+  const song = JSON.stringify({ v:5, tracks:[{patch, midiCh:1, sends:[0,0,0]}] });
+  function render(key, vel) {
+    call('allOff');
+    assert.equal(call('setSong', song), true);
+    for (let i = 0; i < 16; ++i) e._s88_process(128);
+    call('noteOn', 0, key, vel);
+    const x = new Float32Array(256 * 128);
+    let sum = 0, peak = 0;
+    for (let i = 0; i < x.length; i += 128) {
+      e._s88_process(128);
+      const at = e._s88_out_left() >> 2;
+      x.set(e.HEAPF32.subarray(at, at + 128), i);
+    }
+    call('allOff');
+    for (const y of x) { sum += y*y; peak = Math.max(peak, Math.abs(y)); }
+    assert.ok(peak > .005 && peak < .95, name + ' peak ' + peak);
+    return { x, sum };
+  }
+  if (r.variation || name === 'Tubular Chimes') {
+    for (const key of [36, 48, 60, 72, 84]) {
+      const cents = tuning(render(key, 84).x, key);
+      assert.ok(Math.abs(cents) <= 5, name + ' key ' + key + ' cents ' + cents);
+    }
+  }
+  if (r.variation) {
+    const onset = () => render(60, 84).x.slice(0, 4800);
+    assert.notDeepEqual(onset(), onset(), name + ' repeated attack');
+  }
+  const soft = render(60, 44), loud = render(60, 118);
+  const dB = 10 * Math.log10(loud.sum / soft.sum);
+  assert.ok(dB > (name === 'Upright Acoustic Bass' ? 1 : 2), name + ' dynamics ' + dB);
+}
+console.log('Physical leads, repeated attacks, concert pitch, headroom and dynamics passed');

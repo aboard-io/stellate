@@ -483,7 +483,7 @@ settings an instrument has on the page. So what it finds is an ordinary preset.
 | --- | --- |
 | `wasm/build_fit.sh` | builds `ui/s88fit.js` and `ui/s88fit.wasm` from `fit_core.cpp` and `fit_wasm.cpp`: 709 KB, 303 KB compressed. It is a file of its own, loaded when a search begins |
 | `ui/fit-notes.js` | cuts a recording into notes, finds each pitch, and says why a note cannot be used |
-| `ui/fit-guess.js`, `ui/fit-references.js` | nearest factory sounds, measured by `tools/fit/guess.mjs` |
+| `ui/fit-guess.js`, `ui/fit-references.js` | factory and study profiles, measured by `tools/fit/guess.mjs` |
 | `ui/fit-job.js` | the job for one instrument: which settings move and how far, the weights, the preset at the end |
 | `ui/fit-worker.js`, `ui/fit-search.js` | workers that score candidates, and the search shared out among them. No shared memory, so no special headers. One fewer than half the processors, at most eight |
 | `ui/os/app/model-from.js` | what is known and the `model.*` commands |
@@ -523,13 +523,13 @@ harmonics differ from key to key in a way that one setting for all keys cannot f
 back gains what was thrown away before (six notes, 2400 tries: 5.6 dB to 4.2 where nothing was kept). With another note held back it
 still gains nothing. One note is a thin judge.
 
-**The guess** compares each note's attack, partials and pitch motion with measured factory notes. For each feature it divides the absolute difference by the factory standard deviation, with a floor of 0.5. Each model gets the mean distance to its closest note for each recorded note. The playable range filters the list after scoring.
+**The guess** compares a performance to each factory instrument and to individual study collections. Each source has three register averages. Between them the picker interpolates by pitch. Outside them it adds a distance penalty. It scores 83 measurements in groups, caps individual errors at 2.2 standard deviations and compares the shapes of the envelope, third-octave spectrum and harmonics. Pitch and vibrato measurements stay out of that sum. The lowest mean distance across sources gives the instrument's score. The room offers up to four models in playable range.
 
-The page starts a fit only for a clear match or an explicit choice. A clear match needs at least three distinct pitches, a mean distance of at most 40 and a distance at least 25% smaller than the runner-up in the full catalog. The confidence label reports the 80% threshold for that group. Otherwise the page offers up to four choices and leaves the model blank.
+The page starts a fit for a clear match or an explicit choice. A clear match needs at least three distinct pitches. At least half the notes must prefer the same instrument. Its mean distance must be at most 72 and at least 15% below the runner-up in the full catalog. The 80% label is the threshold for this group, not a probability calculated for an individual take.
 
-On 684 held-out trials from the Mac sound library, the first suggestion was right 265 times and the correct instrument appeared in the first four 480 times. The rule picked 30 times and was right 29 times. Room sound, effects and unusual registers can still give a misleading match.
+On 684 held-out Mac library trials the first suggestion was right 425 times and the first four included the instrument 603 times. Applying the room's range filter gave 410 and 567 hits. The full-catalog rule picked 125 times and was right 121 times. Banjo appeared in the first four only once in twelve trials. Room sound, effects and unusual registers can still give a misleading match.
 
-Run `node tools/fit/guess.mjs` to measure the factory sounds.
+Run `node tools/fit/guess.mjs` with the fitter built, ffmpeg available and `STELLATE_REF` pointing to the study collection (default `../stellate-ref`). It measures twelve pitches at three velocities per model and up to 24 notes per study source in [the study list](../tools/fit/guess-study.mjs). Only sources with at least eight usable study notes contribute a profile. The generated file stores one key and 83 four-bit values per register.
 
 **What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here.
 

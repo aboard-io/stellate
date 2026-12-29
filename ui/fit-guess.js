@@ -1,4 +1,4 @@
-// Compare measured attacks, partials and pitch motion with factory model notes.
+// Compare measured attacks, partials and decay with measured profiles.
 //   S88FitGuess.hear(x, sr, note)       one note as numbers, or null when it is too short
 //   S88FitGuess.guess(heard, allowed)   [{ name, p }], the closest first. p is a confidence floor, zero if unverified. heard: what hear gave for each note
 (function (root) {
@@ -94,35 +94,75 @@ function hear(x, sr, note) {
 
 let library;
 function references() {
-  const models = Object.entries(root.S88FitReferences).map(([name, rows]) => ({
-    name, rows: rows.map(row => Float32Array.from(atob(row), c => (c.charCodeAt(0) << 24 >> 24) / 16))
-  })).filter(m => m.rows.length);
-  // Standardize against the same factory population for every recording.
-  // Subtracting two z-scores cancels the mean. Limit the weight of near constants.
-  const all = models.flatMap(m => m.rows);
-  const scale = all[0].map((_, i) => {
-    const center = mean(all.map(row => row[i]));
-    return 1 / Math.max(0.5, Math.sqrt(mean(all.map(row => (row[i] - center) ** 2))));
+  // The key and 83 four-bit measurements, low to high register.
+  function unpack(encoded) {
+    const bytes = atob(encoded), rows = [];
+    for (let at = 0; at < bytes.length; at += 43) {
+      const values = Float32Array.from({ length: 83 }, (_, i) => {
+        const byte = bytes.charCodeAt(at + 1 + (i >> 1));
+        return ((i & 1 ? byte & 15 : byte >> 4) - 12) / 3;
+      });
+      rows.push({ key: bytes.charCodeAt(at), values });
+    }
+    return rows;
+  }
+  const models = Object.entries(root.S88FitReferences).map(([name, profiles]) => ({ name, curves: profiles.map(unpack) }));
+  const all = models.flatMap(m => m.curves.flat());
+  // A whole third-octave spectrum should not outweigh attack and decay.
+  const weights = new Float32Array(83);
+  let start = 0;
+  for (const [end, weight] of [[3,8],[11,8],[21,14],[29,14],[53,8],[65,14],[70,8],[72,4],[76,4],[77,4],[83,4]]) {
+    weights.fill(weight / (end - start), start, end);
+    start = end;
+  }
+  const scale = weights.map((_, i) => {
+    const center = mean(all.map(r => r.values[i]));
+    return 1 / Math.max(.25, Math.sqrt(mean(all.map(r => (r.values[i] - center) ** 2))));
   });
-  return { models, scale };
+  return { models, weights, scale };
 }
-function distance(a, b, scale) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]) * scale[i];
-  return sum;
+
+function shape(a, b, from, end) {
+  let x = 0, y = 0, xx = 0, yy = 0, xy = 0;
+  for (let i = from; i < end; i++) {
+    x += a[i]; y += b[i]; xx += a[i] ** 2; yy += b[i] ** 2; xy += a[i] * b[i];
+  }
+  const n = end - from, power = (xx - x*x/n) * (yy - y*y/n);
+  return power > 1e-10 ? 1 - (xy - x*y/n) / Math.sqrt(power) : 1;
 }
+
+function distance(note, rows, row, weights, scale) {
+  const key = note[86] * 18 + 60;
+  let i = 0;
+  while (i < rows.length - 2 && rows[i+1].key < key) i++;
+  const a = rows[i], b = rows[i+1], k = clip(key, a.key, b.key);
+  const mix = (k - a.key) / Math.max(1, b.key - a.key);
+  let sum = 10 * Math.abs(key - k) / 18;
+  for (let j = 0; j < row.length; j++) {
+    row[j] = a.values[j] + mix * (b.values[j] - a.values[j]);
+    sum += weights[j] * Math.min(2.2, Math.abs(note[j] - row[j]) * scale[j]);
+  }
+  return sum + 10 * shape(note, row, 11, 21) + 12 * shape(note, row, 29, 53) + 14 * shape(note, row, 53, 65);
+}
+
 function guess(heard, allowed = null) {
   const notes = heard.filter(Boolean);
   if (!notes.length) return [];
-  const { models, scale } = library ||= references();
-  const scores = models.map(({ name, rows }) => ({
-    name, error: mean(notes.map(note => Math.min(...rows.map(row => distance(note, row, scale))))), p: 0
-  })).sort((a,b) => a.error - b.error);
-  // Compare against the entire library before filtering for playable range.
-  // A lone available model or a repeated note cannot manufacture certainty.
+  const { models, weights, scale } = library ||= references(), row = new Float32Array(83);
+  // Match the whole performance to one source, factory or recorded.
+  const votes = notes.map(() => ({ name: '', error: Infinity }));
+  const scores = models.map(({ name, curves }) => {
+    const error = Math.min(...curves.map(rows => mean(notes.map((note, i) => {
+      const d = distance(note, rows, row, weights, scale);
+      if (d < votes[i].error) votes[i] = { name, error: d };
+      return d;
+    }))));
+    return { name, error, p: 0 };
+  }).sort((a,b) => a.error - b.error);
   const [first, next] = scores;
-  const keys = new Set(notes.map(note => Math.round(note[note.length - 2] * 18)));
-  if (keys.size >= 3 && next?.error > 0 && first.error <= 40 && first.error <= 0.75 * next.error) first.p = 0.8;
+  const keys = new Set(notes.map(note => Math.round(note[86] * 18)));
+  if (keys.size >= 3 && next?.error > 0 && first.error <= 72 && first.error <= 0.85 * next.error &&
+      votes.filter(q => q.name === first.name).length >= notes.length / 2) first.p = 0.8;
   return allowed ? scores.filter(q => allowed.includes(q.name)) : scores;
 }
 const api = { hear, guess };
