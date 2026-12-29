@@ -696,7 +696,7 @@ A.standSyncRule = (was, song, ops) => {
   for (let t = 0; t < song.tracks.length; ++t) {
     if (fromWas[t] >= 0 || t === rt || cannot(song, t)) continue;
     const inheritedSlot = slotAt(song, t);
-    const isDuplicateStands = inheritedSlot >= 0 && song.tracks[t].host?.id !== ID && at(was, inheritedSlot).length > 0;
+    const isDuplicateStands = inheritedSlot >= 0 && song.tracks[t].host?.id !== ID && at(was, inheritedSlot).length > 0 && at(song, inheritedSlot).length > 1; // (a copy, and not one that takes the place)
     if (inheritedSlot >= 0 && !isDuplicateStands) continue;
     if (next.things.length >= T.MOST) break;
     const tr = song.tracks[t];
