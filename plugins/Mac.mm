@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: MIT
 #import <WebKit/WebKit.h>
 #include <dlfcn.h>
 #include "Mac.h"
+
+extern "C" unsigned s88_asset(const char *, unsigned char *, unsigned);
 
 // Resolve against this binary even when a host has loaded several of our
 // formats with the same bundle identifier.
@@ -11,9 +14,46 @@ static NSURL *resources() {
     return [[exe.URLByDeletingLastPathComponent URLByDeletingLastPathComponent]
         URLByAppendingPathComponent:@"Resources"];
 }
+@interface S88WebView : WKWebView
+@property BOOL editing;
+@property(copy) NSString *notes;
+@end
+@implementation S88WebView
+- (BOOL)owns:(NSEvent *)event {
+    if (self.editing) return YES;
+    if (event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl |
+                               NSEventModifierFlagOption)) return NO;
+    NSString *key = event.charactersIgnoringModifiers.lowercaseString;
+    return (key.length == 1 && [self.notes containsString:key]) ||
+           [@[@36, @48, @53, @115, @116, @119, @121, @123, @124, @125, @126] containsObject:@(event.keyCode)];
+}
+- (void)keyDown:(NSEvent *)event {
+    if ([self owns:event]) [super keyDown:event];
+    else [self.nextResponder keyDown:event];
+}
+- (void)keyUp:(NSEvent *)event {
+    if ([self owns:event]) [super keyUp:event];
+    else [self.nextResponder keyUp:event];
+}
+- (BOOL)performKeyEquivalent:(NSEvent *)event {
+    if (!self.editing) return NO; // let the host search its remaining shortcuts
+    if (event.modifierFlags & NSEventModifierFlagCommand) {
+        NSString *key = event.charactersIgnoringModifiers.lowercaseString;
+        NSString *action = @{@"a":@"selectAll:", @"c":@"copy:", @"x":@"cut:", @"v":@"paste:"}[key];
+        if (action && [self tryToPerform:NSSelectorFromString(action) with:self]) return YES;
+        if ([key isEqual:@"z"]) {
+            if (event.modifierFlags & NSEventModifierFlagShift) [self.undoManager redo];
+            else [self.undoManager undo];
+            return YES;
+        }
+    }
+    return [super performKeyEquivalent:event];
+}
+@end
 @interface S88EmbeddedPage
     : NSObject <WKScriptMessageHandlerWithReply, WKURLSchemeHandler, WKNavigationDelegate, WKUIDelegate> {
   @public
+    NSOpenPanel *sheet;
     void *instance;
     std::string (*reply)(void *, const std::string &);
 }
@@ -27,8 +67,23 @@ static NSURL *resources() {
         done(nil, @"Page closed");
         return;
     }
+    NSArray *args = message.body;
+    if (![NSJSONSerialization isValidJSONObject:args] || ![args.firstObject isKindOfClass:NSString.class]) {
+        done(nil, @"Invalid request");
+        return;
+    }
+    if ([args.firstObject isEqual:@"focus"] && args.count == 3 &&
+        [args[1] isKindOfClass:NSNumber.class] && [args[2] isKindOfClass:NSString.class]) {
+        S88WebView *v = (S88WebView *)message.webView;
+        v.editing = [args[1] boolValue];
+        v.notes = args[2];
+        done(@YES, nil);
+        return;
+    }
     NSData *bytes = [NSJSONSerialization dataWithJSONObject:message.body options:0 error:nil];
+    if (!bytes) { done(nil, @"Invalid request"); return; }
     auto result = reply(instance, std::string((const char *)bytes.bytes, bytes.length));
+    if (!instance) { done(nil, @"Page closed"); return; }
     NSData *data = [NSData dataWithBytes:result.data() length:result.size()];
     done([NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingFragmentsAllowed error:nil], nil);
 }
@@ -46,7 +101,12 @@ static NSURL *resources() {
         return;
     }
     NSString *name = [[path substringFromIndex:1] stringByReplacingOccurrencesOfString:@"/" withString:@"__"];
-    NSData *data = [NSData dataWithContentsOfURL:[resources() URLByAppendingPathComponent:name]];
+    const unsigned size = s88_asset(name.UTF8String, nullptr, 0);
+    NSData *data = nil;
+    if (size) {
+        NSMutableData *asset = [NSMutableData dataWithLength:size];
+        if (s88_asset(name.UTF8String, (unsigned char *)asset.mutableBytes, size) == size) data = asset;
+    } else data = [NSData dataWithContentsOfURL:[resources() URLByAppendingPathComponent:name]];
     if (!data) {
         [task didFailWithError:[NSError errorWithDomain:NSURLErrorDomain
                                                    code:NSURLErrorFileDoesNotExist
@@ -77,12 +137,19 @@ static NSURL *resources() {
     runOpenPanelWithParameters:(WKOpenPanelParameters *)p
               initiatedByFrame:(WKFrameInfo *)frame
              completionHandler:(void (^)(NSArray<NSURL *> *))done {
-    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    if (!instance || !v.window || sheet || !frame.mainFrame) { done(nil); return; }
+    NSOpenPanel *panel = sheet = [NSOpenPanel openPanel];
+    panel.canChooseDirectories = p.allowsDirectories;
+    panel.canChooseFiles = !p.allowsDirectories;
     panel.allowsMultipleSelection = p.allowsMultipleSelection;
     [panel beginSheetModalForWindow:v.window
                   completionHandler:^(NSModalResponse r) {
-                    done(r == NSModalResponseOK ? panel.URLs : nil);
+                    self->sheet = nil;
+                    done(self->instance && r == NSModalResponseOK ? panel.URLs : nil);
                   }];
+}
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)view {
+    if (instance) [view reload];
 }
 @end
 namespace native {
@@ -93,13 +160,16 @@ std::string file(const char *name) {
 std::string encode(const void *b, size_t n) {
     return [[NSData dataWithBytes:b length:n] base64EncodedStringWithOptions:0].UTF8String;
 }
-void *timer(void *p, void (*f)(void *)) {
-    NSTimer *t = [NSTimer timerWithTimeInterval:1. / 60
-                                        repeats:YES
-                                          block:^(NSTimer *) {
-                                            f(p);
-                                          }];
-    [NSRunLoop.mainRunLoop addTimer:t forMode:NSRunLoopCommonModes];
+void onMain(void *p, void (*f)(void *)) {
+    if (NSThread.isMainThread) f(p);
+    else dispatch_sync(dispatch_get_main_queue(), ^{ f(p); });
+}
+void *timer(void *p, bool (*f)(void *)) {
+    NSTimer *t = [NSTimer timerWithTimeInterval:1. / 60 repeats:YES block:^(NSTimer *timer) {
+        if (timer.valid && !f(p) && timer.valid)
+            timer.fireDate = [NSDate dateWithTimeIntervalSinceNow:0.25];
+    }];
+    CFRunLoopAddTimer(CFRunLoopGetMain(), (__bridge CFRunLoopTimerRef)t, kCFRunLoopCommonModes);
     return (__bridge_retained void *)t;
 }
 void stop(void *t) {
@@ -115,7 +185,10 @@ void *page(void *p, std::string (*f)(void *, const std::string &)) {
     [config.userContentController addScriptMessageHandlerWithReply:h
                                                       contentWorld:WKContentWorld.pageWorld
                                                               name:@"s88"];
-    WKWebView *view = [[WKWebView alloc] initWithFrame:NSZeroRect configuration:config];
+    S88WebView *view = [[S88WebView alloc] initWithFrame:NSZeroRect configuration:config];
+    if (@available(macOS 12, *))
+        view.underPageBackgroundColor = [NSColor colorWithSRGBRed:220./255 green:223./255 blue:223./255 alpha:1];
+    view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     view.navigationDelegate = h;
     view.UIDelegate = h;
     [view loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"s88://local/plugin.html"]]];
@@ -124,8 +197,12 @@ void *page(void *p, std::string (*f)(void *, const std::string &)) {
 void close(void *p) {
     WKWebView *v = (__bridge_transfer WKWebView *)p;
     auto *h = (S88EmbeddedPage *)v.navigationDelegate;
-    if (h)
+    if (h) {
         h->instance = nullptr;
+        [h->sheet cancel:nil];
+    }
+    v.navigationDelegate = nil;
+    v.UIDelegate = nil;
     [v stopLoading];
     [v removeFromSuperview];
     [v.configuration.userContentController removeScriptMessageHandlerForName:@"s88"
@@ -138,6 +215,8 @@ void show(void *p, bool on) {
     [(__bridge NSView *)p setHidden:!on];
 }
 void attach(void *p, void *parent) {
-    [(__bridge NSView *)parent addSubview:(__bridge NSView *)p];
+    NSView *host = (__bridge NSView *)parent, *view = (__bridge NSView *)p;
+    view.frame = host.bounds;
+    [host addSubview:view];
 }
 } // namespace native

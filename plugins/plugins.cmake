@@ -5,10 +5,15 @@ set(S88_PLUGIN_BAKED "${CMAKE_BINARY_DIR}/plugin_data")
 execute_process(COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/bake.mjs" "${S88_PLUGIN_BAKED}" ${products} COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
 execute_process(COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${S88_PLUGIN_BAKED}" ${products} COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
 
+file(STRINGS "${S88_PLUGIN_BAKED}/page-inputs.txt" page_inputs)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${page_inputs})
 file(READ "${CMAKE_SOURCE_DIR}/plugins/catalog.json" S88_CATALOG)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/plugins/catalog.json" "${CMAKE_SOURCE_DIR}/plugins/param-ids.json"
   "${CMAKE_SOURCE_DIR}/plugins/model-patches.json" "${CMAKE_SOURCE_DIR}/plugins/bake.mjs"
-  "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${CMAKE_SOURCE_DIR}/plugins/ui/shell.js")
+  "${CMAKE_SOURCE_DIR}/plugins/settings.mjs" "${CMAKE_SOURCE_DIR}/plugins/resources.mjs"
+  "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${CMAKE_SOURCE_DIR}/plugins/shared.mjs"
+  "${CMAKE_SOURCE_DIR}/plugins/ui/plugin.html" "${CMAKE_SOURCE_DIR}/plugins/ui/shell.css"
+  "${CMAKE_SOURCE_DIR}/plugins/ui/shell.js")
 string(JSON S88_PLUGIN_VERSION GET "${S88_CATALOG}" version)
 string(JSON S88_PLUGIN_VENDOR GET "${S88_CATALOG}" vendor)
 string(JSON S88_PLUGIN_PREFIX GET "${S88_CATALOG}" bundlePrefix)
@@ -28,11 +33,13 @@ set(CLAP_WRAPPER_DOWNLOAD_DEPENDENCIES OFF)
 add_library(clap ALIAS s88_clap_headers)
 add_library(base-sdk-clap ALIAS s88_clap_headers)
 add_subdirectory(third_party/clap-wrapper)
-set_target_properties(s88_engine PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+
 
 add_library(PlugCore OBJECT plugins/Clap.cpp)
-target_link_libraries(PlugCore PRIVATE s88_clap_headers s88_engine)
-target_compile_options(PlugCore PRIVATE -Os -fvisibility=hidden -fvisibility-inlines-hidden)
+target_compile_features(PlugCore PRIVATE cxx_std_20)
+include(plugins/runtime.cmake)
+target_link_libraries(PlugCore PRIVATE s88_clap_headers PlugRuntime)
+target_compile_options(PlugCore PRIVATE -ffp-contract=off -Os -fvisibility=hidden -fvisibility-inlines-hidden)
 set_source_files_properties(plugins/Mac.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
 foreach(I RANGE ${S88_PLUGIN_LAST})
   foreach(KEY id target name code kind)
@@ -49,7 +56,7 @@ foreach(I RANGE ${S88_PLUGIN_LAST})
   set(args OUTPUT_NAME "${P_name}" BUNDLE_VERSION "${S88_PLUGIN_VERSION}"
       BUNDLE_IDENTIFIER "${S88_PLUGIN_PREFIX}.${P_id}")
   set(data "${S88_PLUGIN_BAKED}/${P_id}")
-  file(GLOB files CONFIGURE_DEPENDS "${data}/page/*" "${data}/plugin.json" "${data}/bank.txt")
+  file(GLOB files CONFIGURE_DEPENDS "${data}/native/*" "${data}/plugin.json" "${data}/bank.txt")
   set(art "${CMAKE_SOURCE_DIR}/plugins/icons/${P_id}.png")
   set(icon_file "")
   if(EXISTS "${art}")
@@ -86,9 +93,13 @@ foreach(I RANGE ${S88_PLUGIN_LAST})
       CXX_VISIBILITY_PRESET hidden OBJCXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
     # Objective-C class names share a namespace across bundles in a host.
     target_sources(${t} PRIVATE plugins/Mac.mm ${files})
-    target_compile_definitions(${t} PRIVATE S88EmbeddedPage=S88Page_${t})
-    target_link_libraries(${t} PRIVATE PlugCore s88_engine s88_clap_headers "-framework Cocoa" "-framework WebKit" z)
+    target_compile_definitions(${t} PRIVATE S88EmbeddedPage=S88Page_${t} S88WebView=S88Web_${t})
+    target_link_libraries(${t} PRIVATE PlugCore PlugRuntime s88_clap_headers "-framework Cocoa" "-framework WebKit" z)
     target_link_options(${t} PRIVATE -Wl,-dead_strip -Wl,-x)
+    add_custom_command(TARGET ${t} POST_BUILD
+      COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/resources.mjs" "${data}" "$<TARGET_BUNDLE_CONTENT_DIR:${t}>/Resources"
+      COMMAND "${CMAKE_COMMAND}" -E create_hardlink "$<TARGET_FILE:PlugRuntime>" "${out}/$<TARGET_FILE_NAME:PlugRuntime>"
+      VERBATIM)
     add_dependencies(${P_target}_All ${t})
     list(APPEND plugin_binaries "$<TARGET_FILE:${t}>")
   endforeach()

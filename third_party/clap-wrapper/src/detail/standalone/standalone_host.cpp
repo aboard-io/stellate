@@ -236,6 +236,10 @@ void StandaloneHost::process(const float *const *inputs, uint32_t inputChannels,
     return;
   }
 
+  const auto total = frameCount;
+  for (uint32_t at = 0; at < total; at += frameCount)
+  {
+  frameCount = std::min<uint32_t>(total - at, utilityBufferSize);
   clap_process process{};
   process.steady_time = steadyTime;
   process.transport = nullptr;  // this is a freefloating host
@@ -244,13 +248,6 @@ void StandaloneHost::process(const float *const *inputs, uint32_t inputChannels,
   process.frames_count = frameCount;
   process.audio_inputs_count = numAudioInputs;
   process.audio_outputs_count = numAudioOutputs;
-
-  assert(frameCount < utilityBufferSize);
-  if (frameCount >= utilityBufferSize)
-  {
-    LOGINFO("frameCount {} is beyond utility buffer size {}", frameCount, utilityBufferSize);
-    std::terminate();
-  }
 
   float *bufferChanPtr[utilityBufferMaxChannels]{};
   clap_audio_buffer buffers[utilityBufferMaxChannels]{};  // probably twice as large
@@ -312,7 +309,7 @@ void StandaloneHost::process(const float *const *inputs, uint32_t inputChannels,
     for (auto ch = 0U; ch < mainInChans; ++ch)
     {
       auto devChan = (ch < inputChannels) ? ch : inputChannels - 1;
-      memcpy(utilityBuffer[mainInIdx + ch], inputs[devChan], frameCount * sizeof(float));
+      memcpy(utilityBuffer[mainInIdx + ch], inputs[devChan] + at, frameCount * sizeof(float));
     }
   }
 
@@ -367,16 +364,14 @@ void StandaloneHost::process(const float *const *inputs, uint32_t inputChannels,
 
     for (auto ch = 0U; ch < fedChannels; ++ch)
     {
-      memcpy(outputs[ch], utilityBuffer[mainOutIdx + (monoBus ? 0 : ch)], frameCount * sizeof(float));
+      memcpy(outputs[ch] + at, utilityBuffer[mainOutIdx + (monoBus ? 0 : ch)], frameCount * sizeof(float));
     }
     for (auto ch = fedChannels; ch < outputChannels; ++ch)
-    {
-      memset(outputs[ch], 0, frameCount * sizeof(float));
-    }
+      memset(outputs[ch] + at, 0, frameCount * sizeof(float));
   }
-  else
-  {
-    silenceOutputs();
+  else if (outputs)
+    for (auto ch = 0U; ch < outputChannels; ++ch)
+      memset(outputs[ch] + at, 0, frameCount * sizeof(float));
   }
 }
 

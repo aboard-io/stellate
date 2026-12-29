@@ -7,6 +7,8 @@ namespace Clap
 class IAutomation
 {
  public:
+  // A full host queue leaves the next event in the instrument's ring.
+  virtual bool canEdit() const { return true; }
   virtual void onBeginEdit(clap_id id) = 0;
   virtual void onPerformEdit(const clap_event_param_value_t *value) = 0;
   virtual void onEndEdit(clap_id id) = 0;

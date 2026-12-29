@@ -549,7 +549,7 @@ void StandaloneHost::startAudioThreadOn(const std::string &inputDevice, uint32_t
 
   try
   {
-    startAudioThreadOnImpl(inputDevice, inputChannels, useInput, outputDevice, outputChannels, useOutput,
+    startAudioThreadOnImpl(inputDevice, inputChannels, useInput && numAudioInputs > 0, outputDevice, outputChannels, useOutput,
                            reqSampleRate);
   }
   catch (const std::exception &e)

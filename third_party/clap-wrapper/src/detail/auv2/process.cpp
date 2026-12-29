@@ -57,7 +57,7 @@ void ProcessAdapter::setupProcessing(ausdk::AUScope &audioInputs, ausdk::AUScope
   _plugin = plugin;
   _ext_params = ext_params;
   _automation = automationInterface;
-  _parameters = parameters;
+  (void)parameters;
 
   _supported_midi_dialects = supportedMIDIDialects;
   _preferred_midi_dialect =
@@ -164,7 +164,7 @@ void ProcessAdapter::setupProcessing(ausdk::AUScope &audioInputs, ausdk::AUScope
   _out_events.try_push = output_events_try_push;
 
   _events.clear();
-  _events.reserve(8192);
+  _events.reserve(8192 * 3);  // notes plus two endpoints per scheduled change
   _eventindices.clear();
   _eventindices.reserve(_events.capacity());
   _sysexBuffers.prepare(16);
@@ -452,8 +452,7 @@ bool ProcessAdapter::enqueueOutputEvent(const clap_event_header_t *event)
     case CLAP_EVENT_PARAM_GESTURE_BEGIN:
     {
       auto ev = (clap_event_param_gesture *)event;
-      auto param = _parameters->find(ev->param_id);
-      if (param != _parameters->end())
+      // The instrument publishes only known ids. Its parameter tree belongs to the UI.
       {
         if (_gesturedParameters.size() >= _gesturedParameters.capacity()) return false;
         _gesturedParameters.push_back(ev->param_id);
@@ -856,7 +855,7 @@ void ProcessAdapter::stopNote(int32_t note_id, int16_t channel, UInt32 inOffsetS
   }
 }
 
-void ProcessAdapter::addParameterEvent(const clap_param_info_t &info, double value,
+void ProcessAdapter::addParameterEvent(clap_id id, double value,
                                        uint32_t inOffsetSampleFrame)
 {
   if (_events.size() + 1 > _events.capacity()) return;
@@ -868,8 +867,8 @@ void ProcessAdapter::addParameterEvent(const clap_param_info_t &info, double val
   n.header.flags = 0;
 
   n.param.value = value;
-  n.param.param_id = info.id;
-  n.param.cookie = info.cookie;
+  n.param.param_id = id;
+  n.param.cookie = nullptr;
   n.param.port_index = -1;
   n.param.key = -1;
   n.param.channel = -1;

@@ -1,5 +1,7 @@
 # Native plug-ins
 
+See [round two](JUCE-FREE-ROUND2.md) for the current catalog, shared library and validation status.
+
 [Check record, sizes, risks and manual trials](JUCE-FREE-CHECKS.md)
 
 ## Study

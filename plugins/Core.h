@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 // The song and motion rules are shared with the original shell. Only control
 // threads edit a Studio. Render consumes the engine's published snapshots.
@@ -20,6 +21,7 @@
 #include <mutex>
 #include <string_view>
 #include <thread>
+#include <pthread.h>
 #include <vector>
 
 namespace {
@@ -132,6 +134,7 @@ struct Knob {
         x = snap(x);
         if (!m.words.empty())
             return m.words[size_t(std::lround(x * double(m.words.size() - 1)))];
+        if (m.t.size() < 2) return {};
         if (const double most = reach(m, from); most > 0)
             return Json(std::round(x * most));
         if (m.as)
@@ -346,6 +349,10 @@ struct Product {
                 stands.back()[k] = float(p[k].num());
         }
     }
+    bool poly() const {
+        return (kind == "model" && id != "stellate-winds") ||
+               (kind == "rack" && id != "silverfish" && id != "walnut");
+    }
     bool west() const { return kind == "west"; }
     bool effect() const { return kind == "effect"; }
 };
@@ -387,11 +394,13 @@ class Core {
         } else
             studio = std::make_unique<s88::Studio>();
         load(0, ++clock);
+        presetChanged = false;
         mover = std::thread([this] { run(); });
     }
 
     ~Core() {
         ending = true;
+        wake();
         if (mover.joinable())
             mover.join();
     }
@@ -405,7 +414,7 @@ class Core {
             return;
         const uint32_t now = ++clock;
 
-        const bool here = !defer && std::this_thread::get_id() == owner;
+        const bool here = !defer && pthread_main_np();
         if (!here)
             wanted.store(uint64_t(now) << 32 | uint32_t(i + 1));
         aim(i, now);
@@ -432,6 +441,8 @@ class Core {
             return;
         }
         studio->prepare(rate, room);
+        if (is.poly())
+            studio->command({s88::Command::Mpe, 15, 0, 48, 2});
         if (is.kind == "drums")
             studio->engine().hardAccent.store(
                 112); // (a hard note is an accent, as in other drum plug-ins: how much, the ACCENT knob says)
@@ -446,7 +457,12 @@ class Core {
         if (holding.load())
             note(ground, 100);
     }
-    void releaseResources() {}
+    void releaseResources() { reset(); }
+    void acknowledgePreset() { presetChanged = false; }
+    void setOffline(bool on) {
+        offline = on;
+        if (!on) wake();
+    }
     /** silent from the next block on, and nothing left of what came before (any thread) */
     void reset() {
         if (west)
@@ -471,20 +487,18 @@ class Core {
             take(j["song"], j["doc"], j["map"]);
             for (size_t k = 0; k < params.size(); ++k) {
                 const float v = is.stands[size_t(i)][k];
-                if (since(k, when))
-                    done[k] = v;
-                else
-                    stand(k, v);
-                if (since(k, when))
-                    own(k, moved[k].to.load()); // (moved while it was being put there, perhaps: the host's
-                                                // word is the later)
+                // Presets replace the whole bank of values. Only the rescan
+                // goes back to the host, never an automation write per knob.
+                done[k] = v;
+                if (!since(k, when)) set(k, v);
+                if (since(k, when)) set(k, moved[k].to.load());
+                said[k].to = params[k]->get();
             }
             program.store(i);
             ++changes;
         }
         nudge();
-        if (std::this_thread::get_id() == owner)
-            emit('p', i);
+        presetChanged = true;
     }
     void pick(int i) {
         asked.store(i);
@@ -500,7 +514,7 @@ class Core {
     bool change(int of, const Json &edits, const std::string &song, const std::string &copy,
                 const Json &turned = Json::array(), const Json &map = {}) {
         const std::lock_guard<std::recursive_mutex> lock(mu);
-        if (!studio || of != changes.load())
+        if (!studio || of != changes.load() || (!map.isNull() && !validMap(map)))
             return false;
         if (!song.empty()) {
             studio->setSong(filled(Json::parse(song)));
@@ -587,21 +601,25 @@ class Core {
     }
     bool restore(std::string_view bytes) {
         const auto s = Json::parse(bytes);
-        if (s["version"].integer() != 1 || s["id"].str() != is.id || !Json::parse(s["song"].str()).isObject())
+        const Json parsed = Json::parse(s["song"].str());
+        const auto map = Json::parse(s["map"].str());
+        if (s["version"].integer() != 1 || s["id"].str() != is.id ||
+            !parsed.isObject() || !parsed.size() || (!west && !parsed["tracks"][0].isObject()) ||
+            (s.has("map") && !s["map"].isString()) || (!s["map"].str().empty() && !validMap(map)))
             return false;
         bypass = s["bypass"].integer() != 0;
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
             loadedAt = ++clock; // (a preset asked for before this is not to come after it)
             const std::string song = s["song"].str();
-            const Json now = west ? Json() : filled(Json::parse(song));
+            const Json now = west ? Json() : filled(parsed);
             if (west) {
                 west->loadStateJson(s88::WestDistributor().stateJson(), false);
                 west->loadStateJson(song);
             } else
                 studio->setSong(now); // (what it does not say is as in a new one)
             doc = s["doc"].str();
-            learn(Json::parse(s["map"].str()));
+            learn(map);
             Reader read{now, {}};
             for (size_t k = 0; k < params.size();
                  ++k) { // (one that a state does not have yet stands where the song has it)
@@ -745,7 +763,7 @@ class Core {
         Moved(const Moved &) {}
     };
 
-    const std::thread::id owner = std::this_thread::get_id();
+    std::atomic<bool> presetChanged{false};
 
   public:
     struct Param {
@@ -790,7 +808,7 @@ class Core {
   private:
     void set(size_t k, float v) { params[k]->value.store(v); }
     void say(size_t k, float v) {
-        if (std::this_thread::get_id() == owner)
+        if (pthread_main_np())
             emit('=', int(k), v);
     }
     bool since(size_t k, uint32_t when) const {
@@ -851,11 +869,34 @@ class Core {
     const std::vector<Move> &moves(size_t k) const {
         return mine.empty() || mine[k].empty() ? is.knobs[k].moves : mine[k];
     }
+    bool validMap(const Json &map) const {
+        if (!map.isObject()) return false;
+        for (const auto &[key, sets] : map.members()) {
+            if (!sets.isArray() || !sets.size() || key.empty() ||
+                std::none_of(is.knobs.begin(), is.knobs.end(), [&](const Knob &k) { return k.key == key; }))
+                return false;
+            for (const auto &m : sets.items()) {
+                const auto &path = m["path"];
+                if (!path.isArray() || !path.size()) return false;
+                for (const auto &step : path.items())
+                    if (!step.isString() && !step.isNumber() && !step["id"].isNumber()) return false;
+                if (m.has("words")) {
+                    if (!m["words"].isArray() || m["words"].size() < 2) return false;
+                } else {
+                    if (!m["t"].isArray() || m["t"].size() < 2) return false;
+                    for (const auto &x : m["t"].items())
+                        if (!x.isNumber() || !std::isfinite(x.num())) return false;
+                }
+            }
+        }
+        return true;
+    }
     void learn(const Json &map) {
         mine.clear();
         mapped.clear();
         if (!map.isObject())
             return;
+        if (!validMap(map)) return;
         mapped = map.dump();
         mine.resize(is.knobs.size());
         for (size_t k = 0; k < is.knobs.size(); ++k)
@@ -912,12 +953,21 @@ class Core {
         stand(k, v);
     }
 
-    void nudge() { stirred = true; }
+    std::atomic<uint32_t> awake{0};
+    void wake() {
+        if (!awake.exchange(true)) awake.notify_one();
+    }
+    void nudge() {
+        if (!stirred.exchange(true) && !offline) wake();
+    }
     // A bounce must hear pending changes even if the main loop is stopped.
     // The worker owns parsing and allocation. Only an offline bounce waits.
     std::atomic<bool> bounce{false};
     void run() {
-        while (!ending) {
+        for (;;) {
+            awake.wait(false);
+            awake = false;
+            if (ending) return;
             if (bounce.load()) {
                 std::lock_guard<std::recursive_mutex> lock(mu);
                 settle();
@@ -933,7 +983,7 @@ class Core {
                 std::lock_guard<std::recursive_mutex> lock(mu);
                 follow();
             }
-            std::this_thread::sleep_for(std::chrono::microseconds(offline ? 100 : GAP * 1000));
+
         }
     }
     /** the knobs a host has moved, put in the song (with the lock held) */
@@ -1013,6 +1063,7 @@ class Core {
   public:
     void timerCallback() {
         settle();
+        if (presetChanged.exchange(false)) emit('p', program.load());
         for (size_t k = 0; k < held.size(); ++k)
             if (held[k] > 0 && --held[k] == 0)
                 emit(')', int(k));
@@ -1036,6 +1087,10 @@ class Core {
         bool all = false, any = false;
         void clear() { *this = {}; }
         void add(const s88::MidiEvent &e) {
+            if ((e.status & 15) && ((e.status & 240) == 128 || (e.status & 240) == 144)) {
+                all = any = true;
+                return;
+            }
             if (e.status == 0x80 || (e.status == 0x90 && e.d2 == 0)) {
                 up.set(e.d1 & 127);
                 any = true;
@@ -1050,10 +1105,10 @@ class Core {
         }
     };
     /** a channel message as the engine takes it: every channel plays the one track */
-    template <class M> static bool read(const M &m, s88::MidiEvent &e) {
+    template <class M> bool read(const M &m, s88::MidiEvent &e) {
         if (m.numBytes < 2 || m.data[0] < 0x80 || m.data[0] >= 0xF0)
             return false;
-        e = {m.samplePosition, uint8_t(m.data[0] & 0xF0), m.data[1], m.numBytes > 2 ? m.data[2] : uint8_t(0)};
+        e = {m.samplePosition, uint8_t(m.data[0] & (is.poly() ? 0xFF : 0xF0)), m.data[1], m.numBytes > 2 ? m.data[2] : uint8_t(0)};
         return true;
     }
 
@@ -1116,6 +1171,7 @@ class Core {
         }
         if (isNonRealtime()) {
             bounce.store(true);
+            wake();
             while (bounce.load())
                 std::this_thread::yield();
         }
@@ -1254,8 +1310,8 @@ class Core {
         uint32_t at = heardAt.load(std::memory_order_relaxed);
         for (int i = 0; i < n; ++i, ++at) {
             top = std::max({top, std::fabs(l[i]), std::fabs(r[i])});
-            heard[0][at % SCOPE] = l[i];
-            heard[1][at % SCOPE] = r[i];
+            heard[0][at % SCOPE].store(l[i], std::memory_order_relaxed);
+            heard[1][at % SCOPE].store(r[i], std::memory_order_relaxed);
         }
         heardAt.store(at, std::memory_order_release);
         loud.store(std::max(top, loud.load(std::memory_order_relaxed) * 0.9f), std::memory_order_relaxed);
@@ -1283,7 +1339,7 @@ class Core {
         Said(const Said &) {}
     };
     std::vector<Said> said; // where the host has each, by the last that either of us said
-    static constexpr int GAP = 2;
+
     std::thread mover;
     std::atomic<bool> stirred{false}, ending{false};
     std::atomic<uint32_t> clock{0};    // (counts what was asked for and moved, to tell which came later)

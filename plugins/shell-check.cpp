@@ -77,7 +77,7 @@ int main(int argc,char** argv) {
     }
     { // a host that is slow to hear of a preset, or of a knob on the page, does not hold up its audio thread
         struct Slow : juce::AudioProcessorListener { std::atomic<bool> in { false }; int left = 1; void wait() { if (juce::MessageManager::existsAndIsCurrentThread() && left-- > 0) { in = true; juce::Thread::sleep(400); } }
-            void audioProcessorParameterChanged(juce::AudioProcessor*, int, float) override { wait(); } void audioProcessorChanged(juce::AudioProcessor*, const ChangeDetails&) override {} void audioProcessorParameterChangeGestureBegin(juce::AudioProcessor*, int) override { wait(); } };
+            void audioProcessorParameterChanged(juce::AudioProcessor*, int, float) override { wait(); } void audioProcessorChanged(juce::AudioProcessor*, const ChangeDetails& change) override { if (change.programChanged) wait(); } void audioProcessorParameterChangeGestureBegin(juce::AudioProcessor*, int) override { wait(); } };
         for (const bool knob : { false, true }) {
             auto p = made(512); Slow slow; p->addListener(&slow); std::atomic<double> took { 0 };
             std::thread t([&] { while (!slow.in) std::this_thread::yield(); const double from = juce::Time::getMillisecondCounterHiRes(); for (auto* q : p->params) q->setValueNotifyingHost(.4f); took = juce::Time::getMillisecondCounterHiRes() - from; });
@@ -85,7 +85,11 @@ int main(int argc,char** argv) {
             else {
                 // Some patches change the model alone. Exercise the slow
                 // listener with the first patch that also moves a knob.
-                for (int i = 1; i < p->getNumPrograms() && !slow.in; ++i) p->pick(i);
+                for (int i = 1; i < p->getNumPrograms() && !slow.in; ++i) {
+                    p->pick(i);
+                    // A native preset notifies the host on the main timer.
+                    if (!slow.in) pump(50);
+                }
                 if (!slow.in) { wrong("no preset notified the host"); slow.in = true; }
             }
             t.join(); p->removeListener(&slow); if (took > 200) wrong(juce::String(knob ? "a knob" : "a preset") + " holds up the audio thread for " + juce::String(took.load(), 0) + " ms");

@@ -32,4 +32,15 @@ src/detail/auv2/incoming.h is new Stellate code, MIT. In
 src/detail/auv2/auv2_base_classes.h and src/wrapasauv2.cpp, independent
 bounded queues feed MIDI 1 and parameter changes to the adapter. SysEx
 is unused. The control thread waits for outstanding renders before
-teardown. An idle flush defers if a callback has already entered.
+teardown. The render thread owns reset and scheduled changes. The
+new detail/auv2/scheduled.h decodes immediate events and ramp endpoints.
+The private InstrumentAU connection drains editor messages and reports
+latency on idle. Only inactive instances flush on idle.
+
+Further local MIT edits to the same revision are in detail/clap/automation.h,
+detail/shared/fixedqueue.h, both wrappers and detail/vst3/process.cpp for
+bounded output, thread roles and note expression. generated_entrypoints.hxx.in
+selects the AU factory by type. The standalone sources listed above and
+macos/MainMenu.xib remove microphone use, split device blocks and add Edit.
+The ARA notice on detail/vst3/aravst3.h follows the companion ARA interface
+in detail/ara. No ARA implementation is included.

@@ -569,7 +569,9 @@
   "effect-16-setting-4": {"is":"tracks.0.inserts.0.drone.inserts.id16.p.3, 0 to 100, 0 to 100 in the song","since":2},
   "effect-16-setting-5": {"is":"tracks.0.inserts.0.drone.inserts.id16.p.4, 0 to 100, 0 to 100 in the song","since":2},
   "effect-16-setting-6": {"is":"tracks.0.inserts.0.drone.inserts.id16.p.5, 0 to 100, 0 to 100 in the song","since":2},
-  "effect-16-setting-7": {"is":"tracks.0.inserts.0.drone.inserts.id16.p.6, 0 to 100, 0 to 100 in the song","since":2}
+  "effect-16-setting-7": {"is":"tracks.0.inserts.0.drone.inserts.id16.p.6, 0 to 100, 0 to 100 in the song","since":2},
+  "pulse-damper-weight": {"is":"tracks.0.inserts.0.drone.pulse.follower, 0 to 100, 0 to 100 in the song","since":3},
+  "pulse-damper-bar": {"is":"tracks.0.inserts.0.drone.pulse.bar, -100 to 100, -100 to 100 in the song","since":3}
  },
  "field-case": {
   "cutoff": {"is":"fieldcase.i_cutoff.v, 10 to 16000 log, 0 to 100 in the song","since":1},

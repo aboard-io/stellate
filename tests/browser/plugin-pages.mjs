@@ -20,7 +20,7 @@ await new Promise(ok => server.listen(0, '127.0.0.1', ok)); server.unref(); cons
 
 /** the plug-in's side, in the page: it has the bank, answers as the shell does, and keeps what it was told */
 const under = bank => {
-  const told = window.told = [], heard = [], S = window.shell = {program: 0, changes: 1, p: bank[0].p.slice(), song: bank[0].song, doc: bank[0].doc || null, map: bank[0].map || null, west: false};
+  const told = window.told = [], S = window.shell = {program: 0, changes: 1, p: bank[0].p.slice(), song: bank[0].song, doc: bank[0].doc || null, map: bank[0].map || null, west: false};
   const answer = (cmd, a, b, c, d, e) => {
     if (cmd === 'look') return {p: S.p, program: S.program, changes: S.changes, loud: 0, hold: false};
     if (cmd === 'open') return {song: JSON.stringify(S.song), doc: S.doc ? JSON.stringify(S.doc) : '', map: S.map ? JSON.stringify(S.map) : '', p: S.p, program: S.program, changes: S.changes};
@@ -30,14 +30,17 @@ const under = bank => {
     if (cmd === 'wdGetState') return JSON.stringify(S.song); if (cmd === 'wdSetState') { if (b !== S.changes) return false; S.song = JSON.parse(a); return true; }
     if (cmd === 'wdPower') S.west = !!a; if (cmd === 'wdNote' || cmd === 'wdStrike') S.west = true; if (cmd === 'wdTelemetry') return JSON.stringify({power: S.west, vu: 0, leadVolt: [], outLevel: [], lpg: [], pulseFlash: [], compass: []});
     return cmd === 'status' ? 'null' : ''; };
-  window.__JUCE__ = {backend: {emitEvent: (_, {params, resultId}) => { if (!['look', 'heard', 'status', 'wdTelemetry'].includes(params[0])) told.push(params); const result = answer(...params); setTimeout(() => heard.forEach(f => f({promiseId: resultId, result})), 0); }, addEventListener: (_, f) => heard.push(f)}, initialisationData: {}};
+  window.webkit = {messageHandlers: {s88: {postMessage: async params => {
+    if (!['focus', 'look', 'heard', 'status', 'wdTelemetry'].includes(params[0])) told.push(params);
+    return answer(...params);
+  }}}};
 };
 const pages = {
   /** a hand on a control, by the mouse where the control is drawn; what it must have moved */
   async drag(p, at, up = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); assert(b.y + b.height / 2 < p.viewportSize().height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2, [dx, dy] = b.width > 3 * b.height ? [-up, 0] : [0, up]; /* (a line lies on its side) */ await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, {steps: 6}); await p.mouse.up(); },
 };
 /** where each kind has a control to drag, and a key or a pad to press */
-const CONTROL = {west: '[data-wd-knob="dist:0"]', effect: '.sets [role=slider]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
+const CONTROL = {west: '[data-wd-knob="dist:0"]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
 /** what is dragged in a plug-in: one with a face of its own has its points */
 const control = plug => CONTROL[plug.kind];
 for (const plug of list) {
@@ -48,32 +51,6 @@ for (const plug of list) {
     // it draws: more than a few colours, a name, the presets, and nothing over the window's edge
     await p.waitForFunction(() => !window.S88Cut().length, null, {timeout: 3000}).catch(() => {}); // (a big panel fits itself once its parts are measured)
     if (process.env.SHOTS) { await p.waitForTimeout(2500); await p.screenshot({path: join(process.env.SHOTS, plug.id + '.png')}); } assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); assert((await p.screenshot()).length > 20000, 'it draws nothing'); assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
-    if (plug.id === 'bucket' || plug.id === 'worn-tape') {
-      const name = plug.id === 'bucket' ? 'Time' : 'Wow';
-      const grips = p.locator('[data-grip="' + name + '"]');
-      assert.equal(await grips.count(), name === 'Time' ? 1 : 2);
-      const grip = grips.first();
-      const i = await p.evaluate(n => S88Page.about.params.findIndex(q => q.name === n), name);
-      const knob = p.locator('.sets [data-k=p' + i + ']');
-      const before = await knob.getAttribute('aria-valuenow');
-      const b = await grip.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-      const dir = +await grip.getAttribute('aria-valuenow') > 50 ? -1 : 1;
-      assert(b.width >= 44 && b.height >= 44);
-      await clear();
-      await p.mouse.move(x, y);
-      await p.mouse.down();
-      if (name === 'Time') await p.mouse.move(x + 95 * dir, y, { steps: 8 });
-      else await p.mouse.move(x, y - 28 * dir, { steps: 8 });
-      await p.waitForTimeout(100);
-      assert.notEqual(await knob.getAttribute('aria-valuenow'), before);
-      assert(await grip.locator('.fx-tag').isVisible());
-      await p.mouse.up();
-      assert.deepEqual(await told('grip'), [['grip', i, true], ['grip', i, false]]);
-      assert((await told('turn')).every(q => q[1] === i));
-      await grip.press('End');
-      await p.waitForTimeout(100);
-      assert.equal(await grips.last().getAttribute('aria-valuenow'), '100');
-    }
     // a preset, by the arrow in the head
     await clear(); await p.locator('#head button[aria-label="The next preset"]').click(); await p.waitForFunction(() => window.S88Page.program === 1); assert.deepEqual((await told('preset'))[0], ['preset', 1]); await p.waitForTimeout(150);
     // a control
@@ -81,6 +58,13 @@ for (const plug of list) {
     if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, control(plug), plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
     assert(moved.length, 'a control tells it nothing'); const last = moved[moved.length - 1]; assert.equal(last[0] === 'turn' ? last[3] : last[0] === 'change' ? last[1] : last[2], 2, 'which preset it was turned in');
     if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
+    const grips = await told('grip');
+    assert(grips.length, 'a drag has no gesture');
+    for (const i of new Set(grips.map(m => m[1]))) {
+      const edges = grips.filter(m => m[1] === i).map(m => Number(m[2]));
+      assert.equal(edges.length % 2, 0);
+      assert(edges.every((edge, n) => edge === 1 - n % 2), 'unpaired gesture for ' + i);
+    }
     // a turn is one step: undone, the panel's song is as it was, and the plug-in has that
     if (['rack', 'drums'].includes(plug.kind)) {
       await p.waitForTimeout(1600); /* (two turns of one knob, one soon after the other, are one) */ const at = () => p.evaluate(() => [window.S88Doc.history.length, JSON.stringify(window.S88.song)]), [n, was] = await at(); await pages.drag(p, control(plug), 30); await p.waitForTimeout(700);

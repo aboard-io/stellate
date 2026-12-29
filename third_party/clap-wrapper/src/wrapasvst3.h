@@ -405,6 +405,7 @@ class ClapAsVst3 : public Steinberg::Vst::SingleComponentEffect,
  private:
   std::vector<clap_id> _gesturedparameters;
   // from Clap::IAutomation
+  bool canEdit() const override { return !_queueToUI.full(); }
   void onBeginEdit(clap_id id) override;
   void onPerformEdit(const clap_event_param_value_t *value) override;
   void onEndEdit(clap_id id) override;
@@ -460,9 +461,10 @@ class ClapAsVst3 : public Steinberg::Vst::SingleComponentEffect,
   std::unique_ptr<clap_track_info_t> _trackInfo;
 
   // plugin state
-  bool _active = false;
+  std::atomic_bool _active{false};
+  std::atomic_uint _renders{0};
   os::State _os_attached;
-  bool _processing = false;
+  std::atomic_bool _processing{false};
 
   std::atomic_bool _requestedFlush = false;
 

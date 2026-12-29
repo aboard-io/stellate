@@ -1,5 +1,7 @@
 /* What every plug-in's page has: its name and its presets along the top, its face, and the keys along the foot. In the plain controls'
    own look (ui/kit/plain.css). The window is one size and is scaled whole, so nothing here answers to a width. */
+:root { color-scheme: light }
+input, textarea { -webkit-user-select: text; user-select: text }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #dcdfdf }
 body { display: flex; flex-direction: column; width: 100%; font: 500 14px/1.35 "Avenir Next", Avenir, system-ui, sans-serif; color: #1c1e21; -webkit-user-select: none; user-select: none; cursor: default }
 #head { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; background: #fbfbfa; border-bottom: 1px solid #c6cbcb; position: relative; z-index: 5 }

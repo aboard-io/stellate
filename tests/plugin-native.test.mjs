@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: MIT
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { distribution, FORMATS } from '../tools/package_mac_vsts.mjs';
+import { downloadPage } from '../plugins/installer/page.mjs';
+
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const {plugins} = JSON.parse(read('plugins/catalog.json'));
+const wrapper = name => read('third_party/clap-wrapper/src/' + name);
+
+test('each installer selects one shared file for every chosen format', () => {
+  assert.equal(plugins.length, 16);
+  assert.ok(plugins.every(p => p.kind !== 'effect'));
+  const parts = {};
+  for (const p of [...plugins, {id:'runtime'}]) for (const f of FORMATS) {
+    const id = p.id + '.' + f.id;
+    parts[id] = { id, kb: 10, file: id + '.pkg' };
+  }
+  for (const list of [plugins, plugins.slice(0, 1)]) {
+    const xml = distribution(list, '1', 'Test', parts, list.length === 1);
+    const disk = {file:'test.dmg', bytes:500};
+    const page = downloadPage({disk, version:'1', plugins:list.map(p => ({...p, pkg:disk}))});
+    assert.equal(page.match(/<h3>/g).length, list.length);
+    assert.doesNotMatch(page + xml, /Bucket|Worn Tape|Spring Tank|Grains|Surgical EQ/);
+    for (const f of FORMATS) {
+      assert.equal(xml.split('>runtime.' + f.id + '.pkg<').length, 2);
+      const row = xml.split('\n').find(s => s.includes('<choice id="runtime_' + f.id + '"'));
+      assert.ok(row.includes('selected="choices.' + f.id + '.selected'));
+      if (list.length > 1) for (const p of list)
+        assert.ok(row.includes('choices.' + p.id.replaceAll('-', '_') + '.selected'));
+    }
+  }
+});
+
+test('a paused drag and repeated keys each have one pair of gesture boundaries', async () => {
+  const events = {}, messages = [];
+  const on = (name, f) => (events[name] ||= []).push(f);
+  const send = (name, event) => events[name].forEach(f => f(event));
+  const doc = { documentElement:{style:{setProperty(){}}}, body:{style:{}}, addEventListener(){} };
+  const window = {
+    document:doc, addEventListener:on, requestAnimationFrame(){}, matchMedia:() => ({addEventListener(){}}),
+    S88Plain:{ICONS:{}, h:() => ({})}, S88Plugin:{kind:'model', size:[850,600],params:[{}]},
+    S88L10n:{t:k => k}, webkit:{messageHandlers:{s88:{postMessage:a => messages.push([...a])}}}
+  };
+  vm.runInNewContext(read('plugins/ui/shell.js'), {window, performance, innerWidth:850, innerHeight:600,
+    setTimeout, queueMicrotask});
+  const page = window.S88Page, e = {pointerId:1, target:{param:0}, code:'ArrowUp', key:'ArrowUp'};
+  send('pointerdown', e);
+  page.turn(0, .5);
+  await new Promise(r => setTimeout(r, 370));
+  page.mine(0, .6);
+  send('pointerup', e);
+  await new Promise(r => setTimeout(r, 5));
+  send('keydown', e);
+  send('keydown', e);
+  page.turn(0, .7);
+  send('keyup', e);
+  send('pointerdown', e);
+  send('blur', e);
+  assert.deepEqual(messages.filter(m => m[0] === 'grip').map(m => m[2]), [1,0,1,0,1,0]);
+});
+
+// Source boundaries complement the executable queue, host and page checks.
+// An installed AU and a window server are deliberately unnecessary here.
+test('AU ownership of reset, parameter lookup, idle notifications and tail', () => {
+  const au = wrapper('wrapasauv2.cpp'), h = wrapper('detail/auv2/auv2_base_classes.h');
+  const reset = au.slice(au.indexOf('::Reset(AudioUnitScope'), au.indexOf('::Render(AudioUnitRender'));
+  assert.match(reset, /\+\+_epoch/);
+  assert.doesNotMatch(reset, /\.drain|_processAdapter|_plugin->reset/);
+  assert.doesNotMatch(au, /#define NOTIFYDIRECT|_flushing|Base::ScheduleParameter/);
+  assert.match(au, /_notes\.drain[^]*?_renderEpoch = epoch[^]*?_plugin->reset\(\)/);
+  assert.match(au, /_instrument->drain[^]*?if \(!_initialized && _requestedFlush/);
+  assert.match(au, /PropertyChanged\(kAudioUnitProperty_Latency/);
+  assert.match(h, /SupportsTail\(\)[^]*?_ext\._tail/);
+  assert.doesNotMatch(wrapper('detail/auv2/process.cpp'), /_parametertree/);
+  for (const s of [au,wrapper('wrapasvst3.cpp')])
+    assert.equal(s.match(/_queueToUI\.tryPush/g).length, 3);
+  assert.match(wrapper('wrapasvst3.h'), /atomic_bool _active[^]*?atomic_bool _processing/);
+  assert.doesNotMatch(wrapper('wrapasvst3.cpp').split('if (_requestedFlush)').pop(), /AlwaysAudioThread/);
+});
+
+test('native view, keyboard, lifecycle and standalone guards', () => {
+  const mac = read('plugins/Mac.mm');
+  for (const name of ['nextResponder keyDown', 'performKeyEquivalent:', 'isValidJSONObject:',
+    'webViewWebContentProcessDidTerminate:', 'allowsDirectories', 'navigationDelegate = nil',
+    'UIDelegate = nil', 'timer.valid', 'dispatch_sync', 'underPageBackgroundColor'])
+    assert.ok(mac.includes(name), name);
+  assert.match(read('plugins/ui/plugin.html'), /default-src 'none'; script-src 'self' s88:;/);
+  assert.match(read('plugins/ui/shell.css'), /color-scheme:\s*light/);
+  const menu = wrapper('detail/standalone/macos/MainMenu.xib');
+  for (const action of ['cut','copy','paste','undo','redo','selectAll'])
+    assert.ok(menu.includes(action + ':'));
+  assert.doesNotMatch(wrapper('detail/standalone/macos/AppDelegate.mm'), /requestAccessForMediaType/);
+  assert.doesNotMatch(wrapper('detail/standalone/standalone_host.cpp'), /std::terminate\(/);
+  assert.match(wrapper('detail/vst3/aravst3.h'), /Celemony[^]*?Apache/);
+});
+
+test('device chunks, suspended workers and scope publication', () => {
+  const host = wrapper('detail/standalone/standalone_host.cpp');
+  assert.match(host, /at < total; at \+= frameCount/);
+  assert.match(host, /std::min<uint32_t>\(total - at, utilityBufferSize\)/);
+  assert.match(host, /memcpy\(outputs\[ch\] \+ at,/);
+  const core = read('plugins/Core.h'), clap = read('plugins/Clap.cpp');
+  assert.match(core, /awake\.wait\(false\)/);
+  assert.doesNotMatch(core, /sleep_for/);
+  assert.match(clap, /active = false; self\(p\)\.core\.releaseResources/);
+  assert.match(core, /releaseResources\(\) \{ reset\(\);/);
+  assert.match(core, /heard\[0\][^]*?memory_order_relaxed[^]*?heard\[1\][^]*?memory_order_relaxed[^]*?heardAt.store\(at, std::memory_order_release\)/);
+  assert.match(read('plugins/ui/shell.js'), /devicePixelRatio[^]*?dispatchEvent\(new Event\('resize'\)\)/);
+  assert.match(wrapper('detail/vst3/process.cpp'), /!_automation->canEdit\(\)[^]*?return false/);
+  assert.match(read('third_party/clap-wrapper/cmake/wrap_auv2.cmake'), /AUMusicDeviceFactory[^]*?"aufx"[^]*?AUBaseFactory/);
+  for (const file of ['Core.h','Clap.cpp','Page.h','Mac.h','Mac.mm'])
+    assert.match(read('plugins/' + file), /^\/\/ SPDX-License-Identifier: MIT/);
+});

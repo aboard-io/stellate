@@ -43,7 +43,7 @@ add_dependencies(plugins PluginCheck)
 
 # The check of the shell by itself (plugins/shell-check.cpp), in one plug-in of each sort whose shell differs
 add_custom_target(shell_checks)
-foreach(T WestDistributor Bucket DroneLab StellateBrass)
+foreach(T WestDistributor DroneLab StellateBrass)
   if(NOT TARGET ${T}Data)
     continue()
   endif()

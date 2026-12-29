@@ -28,6 +28,8 @@
 
 #include "process.h"
 #include "incoming.h"
+#include "scheduled.h"
+#include "../../../../../plugins/AudioUnit.h"
 #include <thread>
 #include "parameter.h"
 #include "detail/shared/fixedqueue.h"
@@ -392,7 +394,7 @@ class WrapAsAUV2 : public ausdk::AUBase,
   virtual Float64 GetTailTime() override;
   virtual bool SupportsTail() override
   {
-    return false;
+    return _plugin && _plugin->_ext._tail;
   }
 
   bool StreamFormatWritable(AudioUnitScope, AudioUnitElement) override
@@ -427,6 +429,10 @@ class WrapAsAUV2 : public ausdk::AUBase,
     return true;
   }
 
+  OSStatus GetParameter(AudioUnitParameterID, AudioUnitScope, AudioUnitElement,
+                        AudioUnitParameterValue &) override;
+  OSStatus ScheduleParameter(const AudioUnitParameterEvent *, UInt32) override;
+
   // AU Properties
   OSStatus GetPropertyInfo(AudioUnitPropertyID inID, AudioUnitScope inScope, AudioUnitElement inElement,
                            UInt32 &outDataSize, bool &outWritable) override;
@@ -442,7 +448,7 @@ class WrapAsAUV2 : public ausdk::AUBase,
   OSStatus MIDIEvent(UInt32 inStatus, UInt32 inData1, UInt32 inData2,
                      UInt32 inOffsetSampleFrame) override
   {
-    if (_initialized && !_notes.push({inStatus, inData1, inData2, inOffsetSampleFrame}))
+    if (_initialized && !_notes.push({inStatus, inData1, inData2, inOffsetSampleFrame, _epoch.load()}))
       _lostNotes = true;
     return noErr;
   }
@@ -922,16 +928,16 @@ class WrapAsAUV2 : public ausdk::AUBase,
   std::map<uint32_t, std::unique_ptr<Clap::AUv2::Parameter>> _parametertree;
   // Between setupParameters() on the main thread and the host's property getters,
   // which arrive on whichever thread the host builds its parameter tree on. Not
-  // taken by the audio thread: SetParameter() and the process adapter read the
-  // tree under render and must not block. See the note on Clumps above.
+  // taken by the audio thread. The adapter sends plain ids and a null
+  // cookie. The instrument has an immutable id list.
   std::mutex _paramTreeMutex;
   std::vector<AudioUnitParameterID> _orderedParameterList;
   bool _paramOrderingProvided{false};
   Clumps _clumps;
 
   // the CLAP parameter flagged CLAP_PARAM_IS_BYPASS, driven by kAudioUnitProperty_BypassEffect
-  clap_id _bypassParamID = CLAP_INVALID_ID;
-  bool _isBypassed = false;
+  std::atomic<clap_id> _bypassParamID{CLAP_INVALID_ID};
+  std::atomic_bool _isBypassed{false};
 
   // kAudioUnitProperty_OfflineRender, which a host sets around a faster than real time bounce
   bool _offlineRender = false;
@@ -1014,21 +1020,11 @@ class WrapAsAUV2 : public ausdk::AUBase,
   // "there are parameter events to move": set by param_request_flush() for the
   // plugin's direction and by SetParameter for the host's, serviced in onIdle()
   std::atomic_bool _requestedFlush = false;
-  // set by Render(), cleared by onIdle(): tells the idle tick whether a render
-  // has carried the plugin's events since it last looked. See onIdle().
-  std::atomic_bool _renderedSinceIdle = false;
-  // consecutive idle ticks that saw no render, saturating at the point where the
-  // idle tick takes over the flushing. Only onIdle() touches it.
-  uint32_t _idleTicksSinceRender = 0;
-  // how many of those ticks make a stopped host, sized from the block period in
-  // activateCLAP(). See onIdle().
-  static constexpr double kIdleTickMs = 10.0;
-  static constexpr uint32_t kMinIdleTicksBeforeFlush = 5;
-  uint32_t _idleTicksBeforeFlush = kMinIdleTicksBeforeFlush;
-
-  // Only control paths wait. An idle flush yields to a render in progress.
   ClapWrapper::detail::shared::SpinLock _processLock;
-  std::atomic<bool> _flushing{false};
+  const InstrumentAU *_instrument = nullptr;
+  unsigned _lastLatency = 0;
+  std::atomic<uint64_t> _epoch{0};
+  uint64_t _renderEpoch = 0;
   std::atomic<unsigned> _callbacks{0};
   struct Callback
   {
@@ -1036,22 +1032,20 @@ class WrapAsAUV2 : public ausdk::AUBase,
     explicit Callback(std::atomic<unsigned> &c) : count(c) { ++count; }
     ~Callback() { --count; }
   };
-  struct Midi { UInt32 status, first, second, offset; };
-  struct Change { AudioUnitParameterID id; float value; UInt32 offset; };
+  struct Midi { UInt32 status, first, second, offset; uint64_t epoch; };
+  using Change = Clap::AUv2::Change;
   Clap::AUv2::Incoming<Midi, 8192> _notes;
   Clap::AUv2::Incoming<Change, 8192> _changes;
   std::atomic<bool> _lostNotes{false};
-  void applyChanges(Clap::AUv2::ProcessAdapter &adapter)
+  void applyChanges(Clap::AUv2::ProcessAdapter &adapter, UInt32 frames = 0)
   {
     _changes.drain([&](const Change &c) {
-      auto p = _parametertree.find(c.id);
-      if (p != _parametertree.end())
-        adapter.addParameterEvent(p->second->info(), c.value, c.offset);
+      Clap::AUv2::apply(c, adapter, frames);
     });
   }
 
   // the queue from audiothread to UI thread
-  ClapWrapper::detail::shared::fixedqueue<queueEvent, 8192> _queueToUI;
+  ClapWrapper::detail::shared::fixedqueue<queueEvent, 16384> _queueToUI;
 
   std::vector<std::unique_ptr<MIDIOutput>> _midi_outports;
 };

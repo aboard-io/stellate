@@ -1,5 +1,4 @@
-// Stellate, MIT. MIDI and scheduled automation can arrive on different
-// threads. No producer touches an adapter, even during a restart.
+// SPDX-License-Identifier: MIT
 #pragma once
 #include <array>
 #include <atomic>
@@ -7,45 +6,64 @@
 
 namespace Clap::AUv2
 {
+// Publish *after* filling the slot. A suspended writer costs one slot, but
+// cannot hold back later MIDI. One consumer reverses each finite batch.
+// Tag free-list heads because another producer can recycle the same index
+// between our load and CAS. Links are atomic for those speculative reads.
 template <class T, uint32_t N> class Incoming
 {
-  static_assert((N & (N - 1)) == 0 && N > 0);
-  static_assert(std::atomic<uint32_t>::is_always_lock_free);
+  static_assert(std::atomic<uint64_t>::is_always_lock_free);
+  static_assert(N > 0 && N < 65536);
   struct Slot
   {
     T event{};
-    std::atomic<bool> ready{false};
+    std::atomic<uint32_t> next{};
   };
   std::array<Slot, N> slots{};
-  std::atomic<uint32_t> read{0}, write{0};
+  std::atomic<uint64_t> available{0};
+  std::atomic<uint32_t> pending{N};
+  static uint32_t index(uint64_t head) { return head & 65535; }
+  static uint64_t tag(uint64_t head) { return (head | 65535) + 1; }
 
 public:
-  bool push(T event)
+  Incoming()
   {
-    auto at = write.load();
-    for (unsigned tries = 0; tries < 16; ++tries)
-    {
-      if (at - read.load() >= N) return false;
-      if (!write.compare_exchange_strong(at, at + 1)) continue;
-      auto &slot = slots[at % N];
-      slot.event = event;
-      slot.ready.store(true);
-      return true;
-    }
-    return false;
+    for (uint32_t i = 0; i < N; ++i) slots[i].next = i + 1;
   }
-
-  // One consumer. A preempted producer can finish on the next block.
-  template <class F> void drain(F consume)
+  bool push(const T &event)
   {
-    const auto end = write.load();
-    for (auto at = read.load(); at != end; ++at)
+    auto head = available.load();
+    uint32_t i;
+    do
     {
-      auto &slot = slots[at % N];
-      if (!slot.ready.load()) break;
-      consume(slot.event);
-      slot.ready.store(false);
-      read.store(at + 1);
+      i = index(head);
+      if (i == N) return false;
+    } while (!available.compare_exchange_strong(head, tag(head) | slots[i].next.load()));
+    slots[i].event = event;
+    auto last = pending.load();
+    do { slots[i].next = last; } while (!pending.compare_exchange_strong(last, i));
+    return true;
+  }
+  template <class F> void drain(F consume) { drain(consume, [] {}); }
+  template <class F, class Start> void drain(F consume, Start start)
+  {
+    uint32_t first = N;
+    for (auto i = pending.exchange(N); i != N;)
+    {
+      const auto next = slots[i].next.load();
+      slots[i].next = first;
+      first = i;
+      i = next;
+    }
+    start();
+    while (first != N)
+    {
+      auto i = first;
+      first = slots[i].next.load();
+      consume(slots[i].event);
+      auto head = available.load();
+      do { slots[i].next = index(head); }
+      while (!available.compare_exchange_strong(head, tag(head) | i));
     }
   }
 };

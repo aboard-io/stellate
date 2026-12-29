@@ -221,7 +221,7 @@ tresult PLUGIN_API ClapAsVst3::setActive(TBool state)
 
     _gesturedparameters.reserve(8192);
 
-    _active = true;
+
     _processAdapter = new Clap::ProcessAdapter();
     _processAdapter->setupProcessing(
         _plugin->_plugin, _plugin->_ext._params, this->audioInputs, this->audioOutputs,
@@ -230,6 +230,7 @@ tresult PLUGIN_API ClapAsVst3::setActive(TBool state)
         _expressionmap & clap_supported_note_expressions::AS_VST3_NOTE_EXPRESSION_PRESSURE,
         _expressionmap & clap_supported_note_expressions::AS_VST3_NOTE_EXPRESSION_TUNING);
 
+    _active = true;
     // the freshly created ProcessAdapter needs the current bus activation states
     updateAudioBusses();
 
@@ -248,11 +249,12 @@ tresult PLUGIN_API ClapAsVst3::setActive(TBool state)
   {
     _os_attached.off();
 
-    if (_active)
+    if (_active.exchange(false))
     {
+      setProcessing(false);
+      while (_renders.load()) std::this_thread::yield();
       _plugin->deactivate();
     }
-    _active = false;
     delete _processAdapter;
     _processAdapter = nullptr;
 
@@ -295,6 +297,12 @@ static void silenceOutputBuffers(Steinberg::Vst::ProcessData &data)
 
 tresult PLUGIN_API ClapAsVst3::process(Vst::ProcessData &data)
 {
+  struct Render
+  {
+    std::atomic_uint &count;
+    explicit Render(std::atomic_uint &n) : count(n) { ++count; }
+    ~Render() { --count; }
+  } render(_renders);
   if (!_active || !_processing)
   {
     silenceOutputBuffers(data);
@@ -523,9 +531,9 @@ tresult PLUGIN_API ClapAsVst3::setProcessing(TBool state)
   }
   else
   {
-    if (_processing)
+    if (_processing.exchange(false))
     {
-      _processing = false;
+      while (_renders.load()) std::this_thread::yield();
       _plugin->stop_processing();
 
       // VST3 has no specific reset - but it should happen when setprocessing is being called
@@ -1253,6 +1261,12 @@ Vst::UnitID ClapAsVst3::getOrCreateUnitInfo(const char *modulename)
 void ClapAsVst3::setupWrapperSpecifics(const clap_plugin_t *plugin)
 {
   _useIMidiMapping = checkMIDIDialectSupport();
+  clap_note_port_info_t notes{};
+  _expressionmap = 0;
+  if (_plugin->_ext._noteports && _plugin->_ext._noteports->get(plugin, 0, true, &notes) &&
+      (notes.supported_dialects & CLAP_NOTE_DIALECT_CLAP))
+    _expressionmap = AS_VST3_NOTE_EXPRESSION_PRESSURE | AS_VST3_NOTE_EXPRESSION_TUNING |
+                     AS_VST3_NOTE_EXPRESSION_BRIGHTNESS;
 
   _vst3specifics = (clap_plugin_as_vst3_t *)plugin->get_extension(plugin, CLAP_PLUGIN_AS_VST3);
   if (_vst3specifics)
@@ -1851,16 +1865,16 @@ void ClapAsVst3::restartPlugin()
 void ClapAsVst3::onBeginEdit(clap_id id)
 {
   // receive beginEdit and pass it to the internal queue
-  _queueToUI.push(beginEvent(id));
+  _queueToUI.tryPush(beginEvent(id));
 }
 void ClapAsVst3::onPerformEdit(const clap_event_param_value_t *value)
 {
   // receive a value change and pass it to the internal queue
-  _queueToUI.push(valueEvent(value));
+  _queueToUI.tryPush(valueEvent(value));
 }
 void ClapAsVst3::onEndEdit(clap_id id)
 {
-  _queueToUI.push(endEvent(id));
+  _queueToUI.tryPush(endEvent(id));
 }
 
 // track-info
@@ -2040,7 +2054,7 @@ void ClapAsVst3::onIdle()
       Clap::ProcessAdapter pa;
       pa.setupProcessing(_plugin->_plugin, _plugin->_ext._params, audioInputs, audioOutputs, 0, 0, 0,
                          this->parameters, componentHandler, this, _gesturedparameters, false, false);
-      auto thisFn = _plugin->AlwaysAudioThread();  // just to pacify the clap-helper
+      auto thisFn = _plugin->AlwaysMainThread();
 
       pa.flush();
     }

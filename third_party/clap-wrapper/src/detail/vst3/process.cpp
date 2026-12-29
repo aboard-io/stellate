@@ -521,7 +521,7 @@ void ProcessAdapter::processInputEvents(Steinberg::Vst::IEventList *eventlist)
           n.note.key = vstevent.noteOn.pitch;
           _eventindices.push_back(_events.size());
           _events.push_back(n);
-          // MIDI-only engine. No per-note expression tracking.
+          if (_supportsPolyPressure || _supportsTuningNoteExpression) addToActiveNotes(&n.note);
 
           // CLAP doesn't support note-on retuning but does support note expressions so
           // convert but only if your target clap supports note expressions
@@ -595,6 +595,11 @@ void ProcessAdapter::processInputEvents(Steinberg::Vst::IEventList *eventlist)
           n.noteexpression.header.time = vstevent.sampleOffset;
           n.noteexpression.header.size = sizeof(clap_event_note_expression);
           n.noteexpression.note_id = vstevent.polyPressure.noteId;
+          n.noteexpression.expression_id = CLAP_NOTE_EXPRESSION_PRESSURE;
+          n.noteexpression.port_index = 0;
+          n.noteexpression.key = vstevent.polyPressure.pitch;
+          n.noteexpression.channel = vstevent.polyPressure.channel;
+          n.noteexpression.value = vstevent.polyPressure.pressure;
           for (auto &i : _activeNotes)
           {
             if (i.used && i.note_id == vstevent.polyPressure.noteId)
@@ -683,6 +688,7 @@ void ProcessAdapter::processInputEvents(Steinberg::Vst::IEventList *eventlist)
               }
               _eventindices.push_back(_events.size());
               _events.push_back(n);
+              break;
             }
           }
         }
@@ -693,6 +699,10 @@ void ProcessAdapter::processInputEvents(Steinberg::Vst::IEventList *eventlist)
 
 bool ProcessAdapter::enqueueOutputEvent(const clap_event_header_t *event)
 {
+  if (_automation && !_automation->canEdit() &&
+      (event->type == CLAP_EVENT_PARAM_VALUE || event->type == CLAP_EVENT_PARAM_GESTURE_BEGIN ||
+       event->type == CLAP_EVENT_PARAM_GESTURE_END))
+    return false;
   switch (event->type)
   {
     case CLAP_EVENT_NOTE_ON:
@@ -914,6 +924,7 @@ void ProcessAdapter::addToActiveNotes(const clap_event_note *note)
       return;
     }
   }
+  if (_activeNotes.size() == _activeNotes.capacity()) return;
   _activeNotes.emplace_back(ActiveNote{true, note->note_id, note->port_index, note->channel, note->key});
 }
 
@@ -922,7 +933,7 @@ void ProcessAdapter::removeFromActiveNotes(const clap_event_note *note)
   for (auto &i : _activeNotes)
   {
     if (i.used && i.port_index == note->port_index && i.channel == note->channel &&
-        i.note_id == note->note_id)
+        i.key == note->key && i.note_id == note->note_id)
     {
       i.used = false;
     }

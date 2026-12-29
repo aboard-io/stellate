@@ -171,6 +171,9 @@ WrapAsAUV2::WrapAsAUV2(const std::string &clapname, const std::string &clapid, i
   std::cout << "[clap-wrapper] auv2: Initialized '" << _desc->id << "' / '" << _desc->name << "' / '"
             << _desc->version << "'" << std::endl;
 
+  _instrument = static_cast<const InstrumentAU *>(
+      _plugin->_plugin->get_extension(_plugin->_plugin, InstrumentAU::id));
+
   // Logic may initialize an AU on a worker while its editor and idle timer run.
   // The SDK holds this lock across its complete non-realtime dispatch, including
   // changes to AUBase::IsInitialized() before and after the virtual callbacks.
@@ -208,7 +211,7 @@ WrapAsAUV2::~WrapAsAUV2()
         });
   }
 
-  const std::lock_guard<ausdk::AUMutex> mainThreadGuard(*_mainThreadMutex);
+  std::unique_lock<ausdk::AUMutex> mainThreadGuard(*_mainThreadMutex);
   // The index outlives this instance (it is cached per module) and its crawl
   // thread holds our callback, so it has to be dropped before anything else.
   if (_presetIndex && _presetIndexToken)
@@ -230,6 +233,8 @@ WrapAsAUV2::~WrapAsAUV2()
     destroyOpenUI();
 
     _os_attached.off();
+    // Termination may synchronously invalidate a timer on the main thread.
+    mainThreadGuard.unlock();
     _plugin->terminate();
     _plugin.reset();
   }
@@ -812,6 +817,35 @@ OSStatus WrapAsAUV2::GetParameterInfo(AudioUnitScope inScope, AudioUnitParameter
   return AUBase::GetParameterInfo(inScope, inParameterID, outParameterInfo);
 }
 
+OSStatus WrapAsAUV2::GetParameter(AudioUnitParameterID id, AudioUnitScope scope,
+                                  AudioUnitElement element, AudioUnitParameterValue &value)
+{
+  if (_instrument && scope == kAudioUnitScope_Global && !element)
+  {
+    double current = 0;
+    if (!_instrument->get(_plugin->_plugin, id, &current))
+      return kAudioUnitErr_InvalidParameter;
+    value = static_cast<float>(current);
+    return noErr;
+  }
+  return Base::GetParameter(id, scope, element, value);
+}
+
+OSStatus WrapAsAUV2::ScheduleParameter(const AudioUnitParameterEvent *events, UInt32 count)
+{
+  if (count && !events) return kAudio_ParamError;
+  for (UInt32 i = 0; i < count; ++i)
+  {
+    const auto &e = events[i];
+    Change c;
+    if (auto status = Clap::AUv2::decode(e, c)) return status;
+    if (!_changes.push(c)) return kAudioUnitErr_CannotDoInCurrentContext;
+    noteBypassParameterValue(c.id, c.value);
+    _requestedFlush = true;
+  }
+  return noErr;
+}
+
 OSStatus WrapAsAUV2::SetParameter(AudioUnitParameterID inID, AudioUnitScope inScope,
                                   AudioUnitElement inElement, AudioUnitParameterValue inValue,
                                   UInt32 inBufferOffsetInFrames)
@@ -820,7 +854,11 @@ OSStatus WrapAsAUV2::SetParameter(AudioUnitParameterID inID, AudioUnitScope inSc
   {
     // Producers publish only plain values. Adapter ownership stays with
     // render, or with the control thread when the unit is stopped.
-    if (!_changes.push({inID, inValue, inBufferOffsetInFrames}))
+    if (_instrument && !inBufferOffsetInFrames)
+    {
+      if (!_instrument->set(_plugin->_plugin, inID, inValue)) return kAudioUnitErr_InvalidParameter;
+    }
+    else if (!_changes.push({inID, inValue, inBufferOffsetInFrames}))
       return kAudioUnitErr_CannotDoInCurrentContext;
     _requestedFlush = true;
 
@@ -858,23 +896,8 @@ void WrapAsAUV2::SetBypassEffect(bool bypass)
   _isBypassed = bypass;
   if (_bypassParamID != CLAP_INVALID_ID)
   {
-    // The value is copied out under the lock rather than the call being made
-    // under it: SetParameter reaches the process adapter, which must not wait on
-    // the main thread's rebuild.
-    std::optional<double> value;
-    {
-      std::lock_guard<std::mutex> guard(_paramTreeMutex);
-      auto p = _parametertree.find(_bypassParamID);
-      if (p != _parametertree.end())
-      {
-        const auto &info = p->second->info();
-        value = bypass ? info.max_value : info.min_value;
-      }
-    }
-    if (value)
-    {
-      SetParameter(_bypassParamID, kAudioUnitScope_Global, 0, *value, 0);
-    }
+    // The CLAP bypass domain is always zero to one.
+    SetParameter(_bypassParamID, kAudioUnitScope_Global, 0, bypass ? 1.f : 0.f, 0);
   }
 }
 
@@ -985,7 +1008,7 @@ Float64 WrapAsAUV2::GetLatency()
   if (_plugin && _plugin->_ext._latency)
   {
     auto samplerate = this->GetStreamFormat(kAudioUnitScope_Output, 0).mSampleRate;
-    auto latency_in_samples = (double)(_plugin->_ext._latency->get(_plugin->_plugin));
+    auto latency_in_samples = _instrument ? _instrument->latency(_plugin->_plugin) : _plugin->_ext._latency->get(_plugin->_plugin);
     Float64 latencytime = latency_in_samples / samplerate;
 
     return latencytime;
@@ -1676,17 +1699,6 @@ bool WrapAsAUV2::activateCLAP()
     // set whenever the host changes it; once more here for a plugin that only reads it at activation
     applyRenderMode();
 
-    // How long onIdle() waits before it decides the host has stopped rendering.
-    // A fixed number of ticks cannot work: at 4096 frames and 44.1kHz a block is
-    // 93ms, so a host that is rendering perfectly normally leaves gaps longer
-    // than any small constant, and the idle tick would flush inside every one of
-    // them -- stealing the scheduled automation SetParameter queues, offsets and
-    // all. Three blocks is a gap no rendering host produces.
-    const double sampleRate = std::max(Output(0).GetStreamFormat().mSampleRate, 1.0);
-    const double blockMs = 1000.0 * static_cast<double>(maxSampleFrames) / sampleRate;
-    const auto ticks = static_cast<uint32_t>(std::ceil(3.0 * blockMs / kIdleTickMs));
-    _idleTicksBeforeFlush = std::max(kMinIdleTicksBeforeFlush, ticks);
-
     // the plugin's actually-declared audio port counts (0 when it has no
     // audio-ports extension); these may be fewer than the AU element counts
     uint32_t clapAudioInputs = 0, clapAudioOutputs = 0;
@@ -1790,15 +1802,10 @@ void WrapAsAUV2::releaseHostMIDIOutput()
 
 OSStatus WrapAsAUV2::Reset(AudioUnitScope scope, AudioUnitElement element)
 {
-  Callback callback(_callbacks);
   const auto result = Base::Reset(scope, element);
   if (result != noErr) return result;
-  if (_initialized && !_flushing)
-  {
-    _notes.drain([](const Midi &) {});
-    _processAdapter->reset();
-    _plugin->reset();
-  }
+  // Distinguish notes queued before the reset from those played after it.
+  ++_epoch;
   return noErr;
 }
 
@@ -1814,7 +1821,7 @@ OSStatus WrapAsAUV2::Render(AudioUnitRenderActionFlags &inFlags, const AudioTime
       kAudioOfflineUnitRenderAction_Preflight | kAudioOfflineUnitRenderAction_Complete;
 
   Callback callback(_callbacks);
-  if (_initialized && !_flushing && !(inFlags & cannotProcess))
+  if (_initialized && !(inFlags & cannotProcess))
   {
     // do the render dance
     // The adapter hands these to PullInput, which ORs in whatever the upstream
@@ -1855,23 +1862,23 @@ OSStatus WrapAsAUV2::Render(AudioUnitRenderActionFlags &inFlags, const AudioTime
 
     auto it_is = _plugin->AlwaysAudioThread();
 
-    if (_lostNotes.exchange(false))
-    {
-      _notes.drain([](const Midi &) {});
-      _processAdapter->addMIDIEvent(0xb0, 64, 0, 0);
-      _processAdapter->addMIDIEvent(0xb0, 66, 0, 0);
-      _processAdapter->addMIDIEvent(0xb0, 123, 0, 0);
-    }
-    else
-      _notes.drain([&](const Midi &m) {
+    // Detach the batch before sampling the reset epoch. A new key
+    // published after a concurrent reset can never be in an older batch.
+    const bool lost = _lostNotes.exchange(false);
+    _notes.drain([&](const Midi &m) {
+      if (!lost && m.epoch == _renderEpoch)
         _processAdapter->addMIDIEvent(m.status, m.first, m.second, m.offset);
-      });
-    applyChanges(*_processAdapter);
+    }, [&] {
+      const auto epoch = _epoch.load();
+      if (_renderEpoch != epoch || lost)
+      {
+        _renderEpoch = epoch;
+        _processAdapter->reset();
+        _plugin->reset();
+      }
+    });
+    applyChanges(*_processAdapter, inFrames);
     _processAdapter->process(data);
-
-    // This render carried whatever was queued in either direction, so the next
-    // idle tick has nothing to make up for. See onIdle().
-    _renderedSinceIdle = true;
 
     {
       for (auto &i : _midi_outports)
@@ -1915,15 +1922,7 @@ OSStatus WrapAsAUV2::Render(AudioUnitRenderActionFlags &inFlags, const AudioTime
   }
   else
   {
-    // Nothing rendered this cycle (the CLAP is down while onIdle() cycles it for
-    // a restart, or that tick still holds the process lock), and AUBase will not
-    // silence anything for us: the AU stays initialized throughout, so
-    // DoRenderBus copies the output element's cache into the host's buffer after
-    // every noErr Render and returning without writing replays the last block.
-    // Zero every output element, not just the bus being rendered - RenderBus
-    // answers the others from their caches - and the silence flag on top is only
-    // a hint. _renderedSinceIdle is left alone: the idle tick's flush still has
-    // to make up for this block.
+    // Never replay cached samples for a disabled render.
     const auto numOutputs = Outputs().GetNumberOfElements();
     for (UInt32 i = 0; i < numOutputs; ++i)
     {
@@ -1938,54 +1937,16 @@ OSStatus WrapAsAUV2::Render(AudioUnitRenderActionFlags &inFlags, const AudioTime
   return noErr;
 }
 
-#define NOTIFYDIRECT
-
-/*
- NOTIFYDIRECT defined means that we send the events within the AUDIO thread.
- This works now fine in all hosts. The actualy strategy to pass it to the UI thread
- and automate it from there does not work. Investigation is needed.
- */
-
 void WrapAsAUV2::onBeginEdit(clap_id id)
 {
   _openGestures.fetch_add(1, std::memory_order_relaxed);
 
-#ifdef NOTIFYDIRECT
-  AudioUnitEvent myEvent;
-  myEvent.mEventType = kAudioUnitEvent_BeginParameterChangeGesture;
-  myEvent.mArgument.mParameter.mAudioUnit = GetComponentInstance();
-  myEvent.mArgument.mParameter.mParameterID = (AudioUnitParameterID)id;
-  myEvent.mArgument.mParameter.mScope = kAudioUnitScope_Global;
-  myEvent.mArgument.mParameter.mElement = 0;
-  AUEventListenerNotify(NULL, NULL, &myEvent);
-
-#else
-  _queueToUI.push(BeginEvent(id));
-#endif
+  _queueToUI.tryPush(BeginEvent(id));
 }
 
 void WrapAsAUV2::onPerformEdit(const clap_event_param_value_t *value)
 {
-#ifdef NOTIFYDIRECT
-  Globals()->SetParameter(value->param_id, value->value);
-
-  // A plugin that moves its own bypass - restoring a project, or a bypass
-  // control in its own UI - has to move the host's bypass button with it, and
-  // a parameter value change is not that: the button is a property. The queued
-  // branch below has carried this since the bypass parameter was supported,
-  // but NOTIFYDIRECT means that branch never runs.
-  noteBypassParameterValue(value->param_id, value->value);
-  AudioUnitEvent myEvent;
-  myEvent.mEventType = kAudioUnitEvent_ParameterValueChange;
-  myEvent.mArgument.mParameter.mAudioUnit = GetComponentInstance();
-  myEvent.mArgument.mParameter.mParameterID = (AudioUnitParameterID)value->param_id;
-  myEvent.mArgument.mParameter.mScope = kAudioUnitScope_Global;
-  myEvent.mArgument.mParameter.mElement = 0;
-  AUEventListenerNotify(NULL, NULL, &myEvent);
-#else
-
-  _queueToUI.push(ValueEvent(value));
-#endif
+  _queueToUI.tryPush(ValueEvent(value));
 }
 
 void WrapAsAUV2::onEndEdit(clap_id id)
@@ -1997,17 +1958,7 @@ void WrapAsAUV2::onEndEdit(clap_id id)
   {
   }
 
-#ifdef NOTIFYDIRECT
-  AudioUnitEvent myEvent;
-  myEvent.mEventType = kAudioUnitEvent_EndParameterChangeGesture;
-  myEvent.mArgument.mParameter.mAudioUnit = GetComponentInstance();
-  myEvent.mArgument.mParameter.mParameterID = (AudioUnitParameterID)id;
-  myEvent.mArgument.mParameter.mScope = kAudioUnitScope_Global;
-  myEvent.mArgument.mParameter.mElement = 0;
-  AUEventListenerNotify(NULL, NULL, &myEvent);
-#else
-  _queueToUI.push(EndEvent(id));
-#endif
+  _queueToUI.tryPush(EndEvent(id));
 }
 
 void WrapAsAUV2::pushQueuedEventsToHost()
@@ -2148,7 +2099,7 @@ void WrapAsAUV2::onIdle()
     auv2shared_mm_request_resize(_uiconn._window, packedSize >> 16, packedSize & 0xffff);
   }
 
-  if (_requestRestart.exchange(false) && _plugin)
+  if (_requestRestart.exchange(false) && _plugin && !_instrument)
   {
     // AU has no host-facing "reinitialize me", but it needs none: the wrapper
     // owns the CLAP's activate/deactivate itself, so it can cycle it underneath
@@ -2200,75 +2151,36 @@ void WrapAsAUV2::onIdle()
     _requestedFlush = true;
   }
 
-  // The parameter flush.
-  //
-  // In CLAP a plugin can only push an output event -- a value its own editor
-  // changed, the gesture around it -- from inside process() or flush(), and the
-  // host's own parameter sets only reach the plugin the same way (SetParameter
-  // queues them on the process adapter while the plugin is active, and on the
-  // flush adapter while it is not). Both directions therefore stop dead
-  // whenever the host stops rendering, and AU hosts do stop: Logic will not run
-  // a track it knows carries no signal, and an initialized unit can sit there
-  // for minutes without a single Render() call. The VST3 SDK's AU wrapper and
-  // JUCE's never meet this because neither routes automation through the audio
-  // cycle at all -- they call AUParameterSet/AUEventListenerNotify straight from
-  // the editor callback. A CLAP has no equivalent to call, so the wrapper has to
-  // do the pulling.
-  //
-  // _requestedFlush says there is something to pull. The plugin sets it through
-  // param_request_flush(), which it may call at any moment and in any state --
-  // it is not a statement about processing, just "I have parameter events" --
-  // and SetParameter sets it for the other direction. What is left to decide
-  // here is only whether a render is going to do the job first.
-  //
-  // One empty tick is not proof the host has stopped, and guessing wrong costs
-  // something: the host schedules automation through SetParameter with a buffer
-  // offset, so a flush that beat the next render to the queue would deliver
-  // those values stripped of their offsets. How long to wait cannot be a
-  // constant either - at 4096 frames and 44.1kHz a block is 93ms, so a host
-  // rendering perfectly normally leaves gaps longer than any small number of
-  // 10ms ticks. activateCLAP() sizes the wait at three blocks, which no
-  // rendering host produces; once one really has stopped, the counter stays
-  // saturated and a request is served on the very next tick.
-  if (_renderedSinceIdle.exchange(false))
+  if (_instrument)
   {
-    _idleTicksSinceRender = 0;
+    // Never borrow the render adapter, including across a stopped transport.
+    const unsigned samples = _instrument->latency(_plugin->_plugin);
+    if (samples != _lastLatency)
+    {
+      _lastLatency = samples;
+      latency_changed();
+    }
+    const clap_output_events_t output{this, [](const clap_output_events_t *out,
+                                               const clap_event_header_t *event) {
+      auto &unit = *static_cast<WrapAsAUV2 *>(out->ctx);
+      if (unit._queueToUI.full()) return false;
+      if (event->type == CLAP_EVENT_PARAM_VALUE)
+        unit.onPerformEdit(reinterpret_cast<const clap_event_param_value_t *>(event));
+      else
+      {
+        const auto id = reinterpret_cast<const clap_event_param_gesture_t *>(event)->param_id;
+        if (event->type == CLAP_EVENT_PARAM_GESTURE_BEGIN) unit.onBeginEdit(id);
+        else unit.onEndEdit(id);
+      }
+      return true;
+    }};
+    _instrument->drain(_plugin->_plugin, &output);
   }
-  else if (_idleTicksSinceRender < _idleTicksBeforeFlush)
-  {
-    ++_idleTicksSinceRender;
-  }
-
-  if (_requestedFlush && _idleTicksSinceRender >= _idleTicksBeforeFlush)
+  if (!_initialized && _requestedFlush.exchange(false))
   {
     ClapWrapper::detail::shared::SpinLockGuard processGuard(_processLock);
-    _flushing = true;
-    if (_callbacks.load())
-    {
-      _flushing = false;
-      return;
-    }
-    // Cleared before the work, not after: a request that arrives while the
-    // plugin is inside flush() is about events this flush cannot have seen, and
-    // has to survive into the next tick.
-    _requestedFlush = false;
-
-    if (_initialized && _processAdapter)
-    {
-      auto guarantee_audiothread = _plugin->AlwaysAudioThread();
-      applyChanges(*_processAdapter);
-      _processAdapter->flush();
-    }
-    else
-    {
-      // Deactivated: the real adapter does not exist, and flush() is
-      // [main-thread] here. This is also the path that carries the host's
-      // parameter sets on an uninitialized unit -- SetParameter queues them on
-      // the flush adapter -- so it is a real delivery, not a courtesy call.
-      auto guarantee_mainthread = _plugin->AlwaysMainThread();
-      flushParameters();
-    }
-    _flushing = false;
+    auto main = _plugin->AlwaysMainThread();
+    flushParameters();
   }
 
   // Announce anything the flush just produced in this tick rather than the next.

@@ -1,8 +1,11 @@
+// SPDX-License-Identifier: MIT
 // One CLAP entry for all bundles. Product data lives next to the binary.
 #include <clap/clap.h>
 #include <clap/ext/configurable-audio-ports.h>
 #include <sstream>
+#include <utility>
 #include "Mac.h"
+#include "AudioUnit.h"
 #include "Core.h"
 #include <zlib.h>
 
@@ -25,46 +28,11 @@ const clap_plugin_descriptor_t *descriptor() {
         CLAP_VERSION, d.uid.c_str(), d.name.c_str(), "Stellate", "", "", "", d.version.c_str(), "", features};
     return &desc;
 }
-// Walk the host list in place. A parameter or a foreign event takes no MIDI slot.
-struct Midi {
-    const clap_input_events_t *list;
-    struct Cursor {
-        const clap_input_events_t *list;
-        uint32_t i;
-        bool operator!=(Cursor other) const { return i != other.i; }
-        void operator++() { ++i; }
-        struct Message {
-            int numBytes, samplePosition;
-            std::array<uint8_t, 3> data;
-        };
-        Message operator*() const {
-            auto h = list->get(list, i);
-            if (!h || h->space_id)
-                return {};
-            // The VST3 adapter emits CLAP notes even for MIDI-only ports.
-            if ((h->type == CLAP_EVENT_NOTE_ON || h->type == CLAP_EVENT_NOTE_OFF) &&
-                h->size >= sizeof(clap_event_note_t)) {
-                auto &n = *reinterpret_cast<const clap_event_note_t *>(h);
-                if (n.key < 0 || n.key > 127 || !std::isfinite(n.velocity))
-                    return {};
-                return {3,
-                        int(h->time),
-                        {uint8_t(h->type == CLAP_EVENT_NOTE_ON ? 0x90 : 0x80), uint8_t(n.key),
-                         uint8_t(std::lround(127 * std::clamp(n.velocity, 0., 1.)))}};
-            }
-            if (h->type != CLAP_EVENT_MIDI || h->size < sizeof(clap_event_midi_t))
-                return {};
-            auto m = reinterpret_cast<const clap_event_midi_t *>(h);
-            return {3, int(h->time), {m->data[0], m->data[1], m->data[2]}};
-        }
-    };
-    Cursor begin() const { return {list, 0}; }
-    Cursor end() const { return {list, list ? list->size(list) : 0}; }
-    int getNumEvents() const { return int(end().i); }
-};
+#include "Notes.h"
 struct Plugin {
     clap_plugin_t api{};
     Core core;
+    Notes voices;
     Page editor{core};
     const clap_host_t *host;
     const clap_host_params_t *params = nullptr;
@@ -72,7 +40,12 @@ struct Plugin {
     void *timer = nullptr;
     void *view = nullptr;
     uint32_t width = core.is.width, height = core.is.height;
-    int latency = 0;
+    std::atomic<int> latency{0};
+    std::atomic<bool> active{false}, inAU{false}, restart{false};
+    const clap_host_latency_t *hostLatency = nullptr;
+    bool destroyed = false;
+    // Keep storage alive across synchronous callbacks into the host.
+    std::shared_ptr<Plugin> lifetime;
     std::array<uint32_t, 2> inputs{2, 2};
     std::vector<clap_id> ids;
     struct Change {
@@ -99,10 +72,11 @@ struct Plugin {
     }
     int scale(int i) const { return ids[i] == byps ? 1 : std::max(1, core.is.knobs[i].steps - 1); }
     void init() {
+        hostLatency = static_cast<const clap_host_latency_t *>(host->get_extension(host, CLAP_EXT_LATENCY));
         params = static_cast<const clap_host_params_t *>(host->get_extension(host, CLAP_EXT_PARAMS));
         state = static_cast<const clap_host_state_t *>(host->get_extension(host, CLAP_EXT_STATE));
         core.notify = [this](char kind, int k, float value) {
-            if (!reporting)
+            if (!reporting || destroyed)
                 return;
             if (kind == 'p') {
                 rescan();
@@ -120,13 +94,14 @@ struct Plugin {
         };
         timer = native::timer(this, [](void *p) {
             auto &s = *static_cast<Plugin *>(p);
+            auto keep = s.lifetime;
             s.reporting = true;
             s.core.timerCallback();
             s.reporting = false;
-            if (s.latency != s.core.getLatencySamples()) {
-                s.latency = s.core.getLatencySamples();
+            if (!s.destroyed && !s.inAU && s.active && s.latency != s.core.getLatencySamples() &&
+                !s.restart.exchange(true))
                 s.host->request_restart(s.host);
-            }
+            return s.active || s.view;
         });
     }
     void rescan() {
@@ -136,20 +111,26 @@ struct Plugin {
     void close() {
         if (!view)
             return;
-        native::close(view);
-        view = nullptr;
+        native::close(std::exchange(view, nullptr));
         reporting = true;
         for (size_t i = 0; i < core.params.size(); ++i)
             core.grip(i, false);
         reporting = false;
         if (core.studio)
             core.studio->engine().taps().stopAll();
-        if (core.is.id == "surgical-eq")
-            core.studio->command({s88::Command::InsertListen, 0, 0, 0, 0});
     }
-    ~Plugin() {
+    void destroy() {
+        auto keep = std::move(lifetime);
+        destroyed = true;
         native::stop(timer);
         close();
+    }
+    bool set(clap_id id, double value) {
+        int k = index(id);
+        if (k < 0 || !std::isfinite(value)) return false;
+        if (id == byps) core.bypass = value >= .5;
+        else core.params[k]->setValue(float(value / scale(k)));
+        return true;
     }
     void flush(const clap_input_events_t *in, const clap_output_events_t *out) {
         const auto n = in ? in->size(in) : 0;
@@ -168,14 +149,11 @@ struct Plugin {
                     core.setCurrentProgram(int(std::lround(e.value)), true);
                     continue;
                 }
-                int k = index(e.param_id);
-                if (k < 0 || !std::isfinite(e.value))
-                    continue;
-                if (e.param_id == byps)
-                    core.bypass = e.value >= .5;
-                else
-                    core.params[k]->setValue(float(e.value / scale(k)));
+                set(e.param_id, e.value);
             }
+        if (!inAU) drain(out);
+    }
+    void drain(const clap_output_events_t *out) {
         unsigned at = read.load(), end = write.load();
         while (out && at != end) {
             auto c = queue[at % queue.size()];
@@ -226,7 +204,7 @@ struct Plugin {
             if (t->flags & CLAP_TRANSPORT_HAS_BEATS_TIMELINE)
                 audio.sixteenth = 4. * t->song_pos_beats / CLAP_BEATTIME_FACTOR;
         }
-        core.play(audio, Midi{b.in_events}, core.bypass.load());
+        core.play(audio, Notes::Stream{voices, b.in_events, b.out_events, core.is.poly()}, core.bypass.load());
         return CLAP_PROCESS_CONTINUE;
     }
 };
@@ -279,7 +257,7 @@ const clap_plugin_params_t params{
         int i = s.index(id);
         if (i < 0 || !b)
             return false;
-        *v = id == byps ? double(same(b, "On") || same(b, "1"))
+        *v = id == byps ? double(!strcasecmp(b, "on") || !strcasecmp(b, "true") || same(b, "1"))
                         : s.core.params[i]->getValueForText(b) * s.scale(i);
         return true;
     },
@@ -287,7 +265,7 @@ const clap_plugin_params_t params{
 const clap_plugin_audio_ports_t ports{
     [](P p, bool in) -> uint32_t {
         auto &d = self(p).core.is;
-        return in ? (d.effect() ? (d.id == "surgical-eq" ? 2 : 1) : 0) : 1;
+        return in ? (d.effect() ? 1 : 0) : 1;
     },
     [](P p, uint32_t i, bool in, clap_audio_port_info_t *q) {
         if (i >= ports.count(p, in))
@@ -329,12 +307,14 @@ const clap_plugin_configurable_audio_ports_t routing{
     },
 };
 const clap_plugin_note_ports_t notes{[](P, bool in) { return in ? 1u : 0u; },
-                                     [](P, uint32_t i, bool in, clap_note_port_info_t *q) {
+                                     [](P p, uint32_t i, bool in, clap_note_port_info_t *q) {
                                          if (i || !in)
                                              return false;
                                          *q = {};
                                          q->supported_dialects = q->preferred_dialect =
                                              CLAP_NOTE_DIALECT_MIDI;
+                                         if (self(p).core.is.poly())
+                                             q->supported_dialects |= CLAP_NOTE_DIALECT_MIDI_MPE | CLAP_NOTE_DIALECT_CLAP;
                                          strcpy(q->name, "Notes");
                                          return true;
                                      }};
@@ -411,13 +391,16 @@ const clap_plugin_gui_t gui{
         adjust(p, &s.width, &s.height);
         s.view = native::page(&s, [](void *v, const std::string &text) {
             auto &s = *static_cast<Plugin *>(v);
+            auto keep = s.lifetime;
             auto a = Json::parse(text);
             s.reporting = a[0].str() != "preset";
             auto r = s.editor.answer(a);
             s.reporting = false;
             const auto &cmd = a[0].str();
             if (cmd == "preset") {
+                s.core.acknowledgePreset();
                 s.rescan();
+                if (s.destroyed || !s.view) return r.dump();
                 if (auto *ext = static_cast<const clap_host_preset_load_t *>(
                         s.host->get_extension(s.host, CLAP_EXT_PRESET_LOAD))) {
                     char key[16];
@@ -425,7 +408,7 @@ const clap_plugin_gui_t gui{
                     ext->loaded(s.host, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, key);
                 }
             }
-            if (s.state && (cmd == "preset" || cmd == "change" || cmd == "hold" || cmd == "wdSetState"))
+            if (!s.destroyed && s.view && s.state && (cmd == "preset" || cmd == "change" || cmd == "hold" || cmd == "wdSetState"))
                 s.state->mark_dirty(s.host);
             return r.dump();
         });
@@ -451,6 +434,9 @@ const clap_plugin_gui_t gui{
         auto &s = self(p);
         if (!s.view)
             return false;
+        const auto &d = s.core.is;
+        if (s.inAU && h) w = std::min(w, uint32_t(std::round(double(h) * d.width / d.height)));
+        adjust(p, &w, &h);
         s.width = s.core.width = w;
         s.height = h;
         native::resize(s.view, w, h);
@@ -465,10 +451,12 @@ const clap_plugin_gui_t gui{
     [](P, const clap_window_t *) { return false; },
     [](P, const char *) {},
     [](P p) {
+        if (!self(p).view) return false;
         native::show(self(p).view, true);
         return true;
     },
     [](P p) {
+        if (!self(p).view) return false;
         native::show(self(p).view, false);
         return true;
     }};
@@ -481,8 +469,11 @@ const clap_plugin_preset_load_t load{[](P p, uint32_t kind, const char *, const 
     auto &s = self(p);
     if (end == key || *end || i < 0 || i >= s.core.getNumPrograms())
         return false;
+    auto keep = s.lifetime;
     s.core.setCurrentProgram(int(i));
+    s.core.acknowledgePreset();
     s.rescan();
+    if (s.destroyed) return false;
     if (auto *ext =
             static_cast<const clap_host_preset_load_t *>(s.host->get_extension(s.host, CLAP_EXT_PRESET_LOAD)))
         ext->loaded(s.host, kind, nullptr, key);
@@ -534,10 +525,19 @@ const clap_plugin_tail_t tail{[](P p) {
 }};
 const clap_plugin_render_t render{[](P) { return false; },
                                   [](P p, int mode) {
-                                      self(p).core.offline = mode == CLAP_RENDER_OFFLINE;
+                                      self(p).core.setOffline(mode == CLAP_RENDER_OFFLINE);
                                       return true;
                                   }};
 const void *extension(P p, const char *id) {
+    if (same(id, InstrumentAU::id)) {
+        static const InstrumentAU bridge{
+            [](P p, const clap_output_events_t *out) { self(p).drain(out); },
+            [](P p, clap_id id, double value) { return self(p).set(id, value); },
+            params.get_value,
+            [](P p) { return unsigned(self(p).core.getLatencySamples()); }};
+        self(p).inAU = true;
+        return &bridge;
+    }
     if (same(id, CLAP_EXT_PARAMS))
         return &params;
     if (same(id, CLAP_EXT_CONFIGURABLE_AUDIO_PORTS) || same(id, CLAP_EXT_CONFIGURABLE_AUDIO_PORTS_COMPAT))
@@ -566,23 +566,28 @@ const clap_plugin_factory_t factory{
         if (!h || !clap_version_is_compatible(h->clap_version) || !same(id, descriptor()->id))
             return nullptr;
         auto *s = new Plugin(h);
+        s->lifetime.reset(s);
         s->api = {descriptor(),
                   s,
                   [](P p) {
                       self(p).init();
                       return true;
                   },
-                  [](P p) { delete &self(p); },
+                  [](P p) { native::onMain(p->plugin_data, [](void *v) { static_cast<Plugin *>(v)->destroy(); }); },
                   [](P p, double rate, uint32_t, uint32_t max) {
                       auto &s = self(p);
                       s.core.prepareToPlay(rate, int(std::min(8192u, max)));
-                      s.latency = s.core.getLatencySamples();
+                      s.active = true;
+                      s.restart = false;
+                      auto samples = s.core.getLatencySamples();
+                      if (s.latency.exchange(samples) != samples && s.hostLatency && !s.inAU)
+                          s.hostLatency->changed(s.host);
                       return true;
                   },
-                  [](P) {},
+                  [](P p) { self(p).active = false; self(p).core.releaseResources(); },
                   [](P) { return true; },
-                  [](P) {},
-                  [](P p) { self(p).core.reset(); },
+                  [](P p) { self(p).voices = {}; self(p).core.reset(); },
+                  [](P p) { self(p).voices = {}; self(p).core.reset(); },
                   [](P p, const clap_process_t *b) { return self(p).process(*b); },
                   extension,
                   [](P) {}};

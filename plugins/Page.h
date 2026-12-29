@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // The page polls the scope and meters on the main thread.
 struct Page {
     Core &proc;
@@ -26,20 +27,6 @@ struct Page {
                 o.set("p", stands());
             o.set("program", proc.program.load());
             o.set("changes", proc.changes.load());
-            if (proc.studio && proc.is.id == "surgical-eq") {
-                o.set("rate", proc.getSampleRate());
-                const auto st = proc.studio->engine().status();
-                if (st.insertNowCount > 0) {
-                    const auto &now = st.insertNow[0];
-                    auto row = Json::array();
-                    row.push(now.track);
-                    row.push(now.slot);
-                    row.push(double(now.mix));
-                    for (int i = 0; i < now.count; ++i)
-                        row.push(double(now.p[i]));
-                    o.set("row", row);
-                }
-            }
             o.set("loud", double(proc.loud.load()));
             o.set("hold", proc.holding.load());
             return o;
@@ -84,10 +71,6 @@ struct Page {
         }
         if (cmd == "status")
             return (proc.status());
-        if (cmd == "insertListen" && proc.studio && proc.is.effect()) {
-            const int mode = std::clamp(int(num(1, 0)), 0, 9);
-            return proc.studio->command({s88::Command::InsertListen, 0, 0, 0, mode});
-        }
         if (cmd == "tapWatch") {
             auto o = Json::object();
             if (!proc.studio) {

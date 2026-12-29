@@ -93,6 +93,28 @@
                         </items>
                     </menu>
                 </menuItem>
+                <menuItem title="Edit" id="edit-main">
+                    <menu key="submenu" title="Edit" id="edit-items"><items>
+                    <menuItem title="Undo" keyEquivalent="z" id="menu-undo">
+                        <connections><action selector="undo:" target="-1" id="action-undo"/></connections>
+                    </menuItem>
+                    <menuItem title="Redo" keyEquivalent="Z" id="menu-redo">
+                        <connections><action selector="redo:" target="-1" id="action-redo"/></connections>
+                    </menuItem>
+                    <menuItem title="Cut" keyEquivalent="x" id="menu-cut">
+                        <connections><action selector="cut:" target="-1" id="action-cut"/></connections>
+                    </menuItem>
+                    <menuItem title="Copy" keyEquivalent="c" id="menu-copy">
+                        <connections><action selector="copy:" target="-1" id="action-copy"/></connections>
+                    </menuItem>
+                    <menuItem title="Paste" keyEquivalent="v" id="menu-paste">
+                        <connections><action selector="paste:" target="-1" id="action-paste"/></connections>
+                    </menuItem>
+                    <menuItem title="Select All" keyEquivalent="a" id="menu-selectAll">
+                        <connections><action selector="selectAll:" target="-1" id="action-selectAll"/></connections>
+                    </menuItem>
+                    </items></menu>
+                </menuItem>
                 <menuItem title="Window" id="aUF-d1-5bR">
                     <modifierMask key="keyEquivalentModifierMask"/>
                     <menu key="submenu" title="Window" systemMenu="window" id="Td7-aD-5lo">

@@ -4,8 +4,6 @@
 <dict>
     <key>NSHighResolutionCapable</key>
     <true/>
-    <key>NSMicrophoneUsageDescription</key>
-    <string>${MACOSX_BUNDLE_BUNDLE_NAME} would like microphone access.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>

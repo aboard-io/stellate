@@ -115,7 +115,7 @@ class ProcessAdapter
   void startNote(int32_t note_id, int16_t channel, float pitch, float velocity,
                  UInt32 inOffsetSampleFrame);
   void stopNote(int32_t note_id, int16_t channel, UInt32 inOffsetSampleFrame);
-  void addParameterEvent(const clap_param_info_t &info, double value, uint32_t inOffsetSampleFrame);
+  void addParameterEvent(clap_id id, double value, uint32_t inOffsetSampleFrame);
   // Hands the parameter events still queued here to another adapter, so they
   // survive this one being destroyed. Returns how many moved. See
   // WrapAsAUV2::deactivateCLAP().
@@ -196,7 +196,7 @@ class ProcessAdapter
   uint32_t _supported_midi_dialects = CLAP_NOTE_DIALECT_CLAP;
 
   Clap::IAutomation *_automation = nullptr;
-  ParameterTree *_parameters = nullptr;
+
 
   IMIDIOutputs *_midiouts = nullptr;
 

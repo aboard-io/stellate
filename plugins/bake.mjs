@@ -78,6 +78,8 @@ const KINDS = {
       pick('Orbit', 'Orbit for', ['orbit', 'for'], ['Headphones', 'Speakers'], ['PHONES', 'SPEAKERS']), turn('orbit.doppler', 'Orbit'), ...['rate', 'soft', 'swing'].map(k => turn('pulse.' + k, 'Pulse')), pick('Pulse', 'Pulse in time', ['pulse', 'div'], DIVS.slice(0, D.DELAY_DIVS + 1)),
       ...n(D.LFOS, i => { const g = 'LFO ' + i, l = ['lfos', i - 1]; return [turn(`lfo${i}.rate`, g), turn(`lfo${i}.depth`, g), pick(g, g + ' shape', [...l, 'shape'], M.LFO_SHAPES.map(words)), pick(g, g + ' in time', [...l, 'div'], DIVS), ...['phase', 'x', 'y', 'z'].map(k => turn(`lfo${i}.${k}`, g))]; }),
       ...n(D.INSERTS, i => { const g = 'Effect ' + i; return [pick(g, g + ' on', ['inserts', { id: i }, 'on'], ON), turn(`i${i}.mix`, g), ...n(7, k => [k > 4 ? { name: `${g} setting ${k}`, group: g, unit: '%', min: 0, max: 100, sets: [{ path: box, sub: ['inserts', { id: i }, 'p', k - 1], t: [0, 100], by: insert(k - 1)(i) }] } : turn(`i${i}.p${k}`, g)])]; })];
+    // Keep the previous order for hosts that remember a knob by index.
+    params.push(turn('pulse.follower', 'Pulse'), turn('pulse.bar', 'Pulse'));
     const all = leaves({ ...whole, inserts: Object.fromEntries(whole.inserts.map(x => [x.id, { ...x, p: Array(7).fill(0) }])) });
     return { params, all, presets: bank(params, e.drones.map(id => { const s = D.preset(id), song = D.song(s), p = D.PRESETS.find(x => x.id === id); song.id = 'plugin'; return { name: nice(p.name), song, doc: s }; })), root: D.root(D.preset(e.drones[0])) };
   },
@@ -140,44 +142,6 @@ const KINDS = {
     const params = DM.params(base.tracks[0]).filter(p => p.pad >= 0 || p.key === 'ACCENT.LEVEL').map(p => { const N = 40, sets = new Map(); for (let i = 0; i <= N; ++i) for (const o of DM.ops(base, 0, p.key, p.min + (p.max - p.min) * i / N).ops) for (const [q, v] of inside(null, o.value, o.path)) { if (typeof v !== 'number') continue; const k = q.join('.'); if (!sets.has(k)) sets.set(k, { path: q, t: [] }); sets.get(k).t[i] = v; }
       return { name: p.pad < 0 ? 'Accent' : nice(p.name), group: p.pad < 0 || p.label === 'LEVEL' ? 'Main' : nice(p.key.split('.')[0]), key: p.key, unit: '', min: 0, max: 10, sets: [...sets.values()].filter(s => new Set(s.t).size > 1) }; });
     return { params, all: DM.params(base.tracks[0]).map(p => p.key), presets: bank(params, songs) };
-  },
-  effect(e) {
-    const missing = e.effect.filter(type => !M.INSERT_TYPES.some(t => t.name === type));
-    if (missing.length)
-      throw new Error(e.id + ' requires unavailable engine inserts ' + missing.join(', '));
-    if (e.face) {
-      const sheet = W.S88Effect.sheet(W.S88Micro.NATIVE_FACES[e.face]);
-      const presets = [{ name: 'Flat', values: {} }, ...sheet.presets];
-      const ins = ['tracks', 0, 'inserts', 0];
-      const songs = presets.map(({ name, values }) => {
-        const p = sheet.params.map(q => values[q.k] ?? q.def);
-        const song = single({ name: e.face, inserts: [M.insert({ type: e.face, p, on: 1 })] });
-        Object.assign(song.mix, { limiter: 0, consoleOn: 0 });
-        song.tracks[0].level = 90.5;
-        return { name, song };
-      });
-      const params = sheet.params.map(q => ({
-        key: q.id, name: q.label, group: q.group || 'Band 1',
-        unit: q.unit, min: q.low, max: q.high,
-        ...(q.scale === 'exp' && { curve: 'log' }),
-        ...(q.marks && { names: Object.values(q.marks) }),
-        sets: [{ path: [...ins, 'p', q.k], t: [0, 100] }]
-      }));
-      params.push({ name: 'Mix', unit: '%', min: 0, max: 100,
-        sets: [{ path: [...ins, 'mix'], t: [0, 100] }] },
-        { name: 'On', unit: '', min: 0, max: 1, names: ['Off', 'On'],
-          sets: [{ path: [...ins, 'on'], t: [0, 1] }] });
-      const all = [...sheet.params.map(q => q.id), ins.concat('mix').join('.'), ins.concat('on').join('.')];
-      return { params, sheet, all, presets: bank(params, songs) };
-    }
-    const songs = e.presets.map(q => ({ name: q.name, song: single({ name: e.name.toUpperCase().slice(0, 14), inserts: q.chain.map((x, i) => ({ type: e.effect[i], p: x.p, steps: 65535, mix: x.mix, on: 1, ...(x.mode == null ? {} : { mode: x.mode }) })) }) }));
-    for (const s of songs) { s.song.mix.limiter = 0; s.song.mix.consoleOn = 0; s.song.tracks[0].level = 90.5; }
-    const params = e.effect.flatMap((type, k) => { const d = M.INSERT_TYPES.find(x => x.name === type), ins = ['tracks', 0, 'inserts', k], lead = k ? nice(type === 'VHS' ? 'Video' : type) + ' ' : '', word = s => (lead ? lead + String(s).toLowerCase() : nice(s));
-      return [...(d.modes ? [{ name: word('Mode'), unit: '', min: 0, max: d.modes.length - 1, names: d.modes.map(x => (/^[IV+]+$/.test(x) ? x : nice(x).replace(/ (i+)$/i, m => m.toUpperCase()))), sets: [{ path: [...ins, 'mode'], t: [0, d.modes.length - 1] }] }] : []),
-        ...d.params.map((p, i) => ({ name: word(p.label), unit: p.list ? '' : '%', min: p.min, max: p.max, ...(p.list ? { names: p.list.map(nice) } : {}), sets: [{ path: [...ins, 'p', i], t: [p.min, p.max] }] })), { name: word('Mix'), unit: '%', min: 0, max: 100, sets: [{ path: [...ins, 'mix'], t: [0, 100] }] }]; });
-    params.push({ name: 'Output', unit: '%', min: 0, max: 100, sets: [{ path: ['tracks', 0, 'level'], t: [0, 90.5] }] });
-    if (e.effect.length > 1) e.effect.forEach((type, k) => params.push({ name: (type === 'VHS' ? 'Video' : nice(type)) + ' on', unit: '', min: 0, max: 1, names: ON, sets: [{ path: ['tracks', 0, 'inserts', k, 'on'], t: [0, 1], or: 1 }] }));
-    return { params, all: [...e.effect.flatMap((type, k) => { const d = M.INSERT_TYPES.find(x => x.name === type), i = 'tracks.0.inserts.' + k; return [i + '.type', i + '.steps', i + '.on', i + '.mix', ...(d.modes ? [i + '.mode'] : []), ...d.params.map((_, n) => `${i}.p.${n}`)]; }), 'tracks.0.level'], presets: bank(params, songs) };
   },
 };
 const NAMES = { ENV2_RELEA: 'Release', ENV1_DECAY: 'Filter decay', LFO1_RATE: 'Slow rate', ENV_CUT: 'Contour', FM1_SH: 'Random pitch', VCF_ENV: 'Filter contour', VCF_SINE: 'Filter wobble', VOL1: 'Oscillator 1', VOL2: 'Oscillator 2', VOL3: 'Oscillator 3', FREQ1: 'Oscillator 1', FREQ2: 'Oscillator 2', FREQ3: 'Oscillator 3', FREQ_A: 'Frequency A', WIDTH_A: 'Width A', MIX_B: 'Oscillator B', ENV_AMOUNT: 'Contour', POLY_ENV: 'Envelope to pitch', POLY_B: 'B to pitch', LFO: 'Slow rate', FM: 'FM', ENV: 'Contour', WIDE: 'Width' };

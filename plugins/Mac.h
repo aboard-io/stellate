@@ -1,8 +1,10 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 #include <string>
 namespace native {
 std::string file(const char *);
-void *timer(void *, void (*)(void *));
+void onMain(void *, void (*)(void *));
+void *timer(void *, bool (*)(void *));
 void stop(void *);
 void *page(void *, std::string (*)(void *, const std::string &));
 void close(void *);

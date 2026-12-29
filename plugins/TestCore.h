@@ -20,6 +20,9 @@ class ShellProcessor : public Core, private juce::Timer {
     ~ShellProcessor() override { stopTimer(); }
     void addListener(juce::AudioProcessorListener *listener) {
         notify = [listener](char kind, int index, float v) {
+            if (kind == 'p')
+                listener->audioProcessorChanged(nullptr, juce::AudioProcessorListener::ChangeDetails{}
+                    .withProgramChanged(true));
             if (kind == '=')
                 listener->audioProcessorParameterChanged(nullptr, index, v);
             if (kind == '(')
@@ -29,7 +32,7 @@ class ShellProcessor : public Core, private juce::Timer {
         };
     }
     void removeListener(juce::AudioProcessorListener *) { notify = {}; }
-    void setNonRealtime(bool b) { offline = b; }
+    void setNonRealtime(bool b) { setOffline(b); }
     void processBlock(juce::AudioBuffer<float> &b, juce::MidiBuffer &m, bool muted = false) {
         auto *l = b.getWritePointer(0);
         auto *r = b.getWritePointer(1);

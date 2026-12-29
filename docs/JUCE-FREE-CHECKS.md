@@ -1,5 +1,7 @@
 # Native plug-in check record
 
+See [round two](JUCE-FREE-ROUND2.md) for the current catalog, shared library and validation status.
+
 This is a development build. No installer, signing, notarization,
 system installation, app migration or hosting migration was run.
 Commands use a POSIX shell at the repository root. Outputs remain under `build/clap`.

@@ -1,3 +1,7 @@
+// ARA SDK declarations
+// Copyright (c) 2012-2025, Celemony Software GmbH, All Rights Reserved.
+// SPDX-License-Identifier: Apache-2.0
+// https://www.apache.org/licenses/LICENSE-2.0
 #pragma once
 
 #include "../ara/ara.h"
