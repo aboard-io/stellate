@@ -856,7 +856,7 @@ function store(/** @type {any[]} */ list) {
 root.S88Hosts = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
   saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
-  rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, get, at, mountOps,
+  rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, known, get, at, mountOps,
   takeOffOps, stateOps, soundOps, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
   LANE_STEP, toNorm, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps

@@ -1982,7 +1982,10 @@ M.newSong = () => { M.song = demo(); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);
 // a song in (JSON text or an object): M.migrateSong, then filled with defaults
 M.loadSong = json => {
-  M.song = typeof json === 'string' ? JSON.parse(json) : json;
+  const next = typeof json === 'string' ? JSON.parse(json) : json;
+  const problem = window.S88Schema?.inputError(next);
+  if (problem) { window.S88Host?.say(problem); return false; }
+  M.song = next;
   M.migrateSong(M.song);
   M.song.tracks.forEach(t => { if (t.patch) t.patch = M.patch(t.patch); if (t.kit) t.kit = t.kit.map(M.patch); });
   if (!M.song.tables) M.song.tables = [];

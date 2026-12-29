@@ -1,5 +1,5 @@
 // STELLATE 88 core: ROOM SESSION SHEET (docs/ONE-SONG.md). Commands to view sections in order,
-// switch loops per player on the bar, add/copy/name/reorder sections, and record live playing into a new section.
+// switch loops per player on the bar, add/copy/name/reorder sections, and prepare a section for a take.
 // No drawing: ui/room/session.js draws the sheet in the Room.
 (function () {
 'use strict';
@@ -7,8 +7,14 @@ const { S88: M, S88App: A, S88C: C, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t;
 const icon = 'pSong';
 
-/** Live session queue state (transient performance state, not saved into song JSON). */
-const live = { nextSection: -1, queuedPat: /** @type {Record<number, number>} */ ({}) };
+// The transport owns the queue. Ignore its previous snapshot after
+// remapping, undo or load until a fresh status arrives.
+let obsolete;
+window.S88Doc.listeners.push((why,ops) => {
+  if (why === 'undo' || why === 'load' || why === 'redo' ||
+      ops.some(op => !op.path.length || (op.path[0] === 'tracks' && op.path.length === 1)))
+    obsolete = M.status;
+});
 
 const isPlayer = (/** @type {any} */ s, /** @type {number} */ t) => {
   const tr = s.tracks[t];
@@ -19,6 +25,7 @@ const isPlayer = (/** @type {any} */ s, /** @type {number} */ t) => {
  * @param {any} s @param {number} [posSteps] */
 function sessionState(s, posSteps = 0) {
   const bar = Math.max(0, Math.floor((posSteps || 0) / 16));
+  const live = s === M.song && A.playing() && M.status !== obsolete ? M.status : null;
   const sections = [];
   let at = 0;
   for (let k = 0; k < (s.sections || []).length; ++k) {
@@ -27,25 +34,28 @@ function sessionState(s, posSteps = 0) {
     const playing = bar >= at && bar < at + len;
     sections.push({
       k, name: sc?.name || String(k + 1), bars: sec.bars || 1, repeat: sec.repeat || 1,
-      from: at, to: at + len, playing, next: live.nextSection === k, scene: sc,
+      from: at, to: at + len, playing, next: live?.scenePending >= 0 && s.scenes[live.scenePending] === sc, scene: sc,
     });
     at += len;
   }
   const activeSec = sections.find(q => q.playing) || sections[0] || null;
   const T = /** @type {any} */ (window).S88Tabletop;
-  const tbl = T?.stands?.read?.(s);
+  const tbl = s.tracks.find(tr => tr.host?.id === 'tabletop')?.host.state;
+  const names = tbl && T.namesOf(tbl);
   const players = [];
   for (let t = 0; t < (s.tracks || []).length; ++t) {
     if (!isPlayer(s, t)) continue;
     const tr = s.tracks[t];
     const slot = T?.stands ? T.stands.slotAt(s, t) : -1;
-    const thing = slot >= 0 && tbl ? T.at(tbl, slot) : null;
-    const body = thing ? T.called(tbl, thing) : (tr.patch?.name && tr.patch.name !== 'INIT' ? tr.patch.name : '');
+    const body = names?.get(slot) || (tr.patch?.name && tr.patch.name !== 'INIT' ? tr.patch.name : '');
     const secPat = activeSec?.scene?.pats?.[t];
-    const playingPat = secPat != null && secPat >= 0 ? secPat : (tr.cur || 0);
+    const current = live?.cur?.[t], pending = live?.queued?.[t];
+    const playingPat = live && live.playStep?.[t] >= 0 && tr.patterns[current]
+      ? current : secPat ?? -1;
+    const queuedPat = tr.patterns[pending] ? pending : -1;
     players.push({
       t, name: tr.name, body, slot, mute: !!tr.mute, solo: !!tr.solo,
-      playingPat, queuedPat: live.queuedPat[t] ?? -1,
+      playingPat, queuedPat,
       patterns: (tr.patterns || []).map((/** @type {any} */ p, /** @type {number} */ i) => ({
         p: i, name: p.name || String.fromCharCode(65 + (i % 26)), len: p.len || 16, notes: (p.notes || []).length,
       })),
@@ -103,11 +113,11 @@ C.defs('session', [
         ops.push(O.set(['scenes', si, 'pats'], pats));
       }
       if (c.s.tracks[a.t].cur !== a.p) ops.push(O.set(['tracks', a.t, 'cur'], a.p));
-      if (A.playing?.()) {
-        live.queuedPat[a.t] = a.p;
-        if (C.when('pattern.queue', { t: a.t, p: a.p })) C.get('pattern.queue').run(c, { t: a.t, p: a.p });
-      } else {
-        delete live.queuedPat[a.t];
+      if (A.playing()) {
+        const args = { t:a.t, value:a.p, light:true };
+        if (!C.when('pattern.queue',args)) return false;
+        if (ops.length && !window.S88Doc.dispatch(ops,{label:msg('session-switch')})) return false;
+        return C.exec('pattern.queue',args);
       }
       return ops;
     } },
@@ -116,7 +126,7 @@ C.defs('session', [
     label: () => msg('session-record'), tip: () => msg('session-record-tip'),
     when: (c, a) => {
       const t = a.t ?? c.t;
-      return isPlayer(c.s, t) && c.s.tracks[t].patterns.length < E.PATTERNS_MAX && c.s.sections.length < 64;
+      return isPlayer(c.s, t) && c.s.tracks[t].patterns.length < E.PATTERNS_MAX && E.sceneRoom(c.s) && c.s.sections.length < 64;
     },
     whyNot: () => msg('session-why-record'),
     gen: c => {
@@ -132,7 +142,7 @@ C.defs('session', [
       const spb = Math.round(16 / (M._internal.DIV_STEPS[tr.div ?? 1] || 1));
       const newPatIdx = tr.patterns.length;
       const newPat = E.newPattern(E.nextPatternName(tr), Math.min(256, bars * spb));
-      const sceneId = 'sc' + (Date.now() % 1e6) + '_' + s.scenes.length;
+      const sceneId = E.newSceneId(s);
       const sceneName = String(a.name || ('TAKE ' + (s.sections.length + 1))).trim().slice(0, 16);
       const pats = (baseSc?.pats || s.tracks.map(() => 0)).slice();
       pats[t] = newPatIdx;
@@ -150,23 +160,11 @@ C.defs('session', [
         O.insert(['scenes'], s.scenes.length, newScene),
         O.insert(['sections'], insertAt, newSec),
       ];
-      // Calculate bar range of the newly inserted section so transport can locate & loop it
-      let fromBar = 0;
-      for (let i = 0; i < insertAt; ++i) fromBar += (s.sections[i].bars || 1) * (s.sections[i].repeat || 1);
-      A.selectTrack(t);
-      if (window.S88State?.U?.arrange) window.S88State.U.arrange.at = insertAt;
-      // Arm loop & recording on the new section when running interactively with transport
-      if (M.start && typeof document !== 'undefined') {
-        setTimeout(() => {
-          C.exec('transport.loopBars', { from: fromBar, to: fromBar + bars });
-          C.exec('transport.locate', { bar: fromBar });
-          if (!A.playing?.() && C.when('transport.rec', {})) C.exec('transport.rec', {});
-        }, 0);
-      }
+      // Preparation only. Leave transport, punch and selection alone.
       return ops;
     } },
 ]);
 
 A.sessionState = sessionState;
-A.sessionLive = live;
+
 })();

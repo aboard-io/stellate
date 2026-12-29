@@ -15,7 +15,12 @@ function withSync(s, targets, baseOps) {
   for (const t of targets) {
     if (!w.tracks[t] || w.tracks[t].mode === 4) continue;
     const r = K.write(w, t);
-    if (r && !('why' in r) && r.ops?.length) {
+    if ('why' in r) {
+      whyNot = r.why === 'full' ? msg('chalk-too-many') : r.why;
+      window.S88Host.say(whyNot);
+      return false;
+    }
+    if (r.ops?.length) {
       ops.push(...r.ops);
       w = O.applyAll(w, r.ops);
     }
@@ -27,38 +32,51 @@ function findPatternNote(s, t, at, n) {
   const tr = s.tracks[t];
   if (!tr || tr.mode === 4 || !Cells) return null;
   const div = M._internal.DIV_STEPS[tr.div ?? 1] || 1;
-  const targetStep = at / div;
+  const targetStep = at / div, owns = K.visibleInk(s,t);
   for (const c of Cells.clips(s, t)) {
     if (targetStep < c.from - 0.6 || targetStep > c.to + 0.6) continue;
-    for (const h of Cells.notes(s, t, c)) {
-      if (h.quiet || h.note.ink) continue;
+    for (const h of Cells.notes(s, t, c, true)) {
+      if (h.quiet || h.note.ink && owns(h.at)) continue;
       const hAt = h.at + (h.note.o || 0) / 100;
       const noteN = tr.mode === 3 ? M.padOf(tr, h.note.n) : h.note.n;
-      if (Math.abs(hAt - targetStep) <= 0.6 && noteN === n) {
+      if (Math.abs(hAt - targetStep) < .0051 && noteN === n) {
         const part = (c.list || []).find(q => h.at >= q.from && h.at < q.to) || c.list?.[0];
         const p = part?.p ?? -1, pat = p >= 0 ? tr.patterns[p] : null;
         if (!pat) continue;
-        const idx = pat.notes.findIndex(q => !q.ink && q.s === h.note.s && q.n === h.note.n);
-        if (idx >= 0) return { p, pat, idx, clip: c, div, h };
+        const idx = pat.notes.indexOf(h.note);
+        if (idx >= 0) return { p, pat, idx, part, div, h };
       }
     }
   }
   return null;
+}
+// A repeated pass is the same source. Crossing requires a different
+// pattern in the adjacent cell, with its own clock phase.
+function destination(s,t,hit,by) {
+  const { part,pat,div,h } = hit;
+  const at = h.at + (h.note.o || 0) / 100 + by / div;
+  const raw = h.note.s + (h.note.o || 0) / 100 + by / div;
+  if (!by || (raw >= 0 && raw < pat.len && at >= part.from && at < part.to))
+    return { p:part.p, pat, step:raw };
+  const k = part.k + Math.sign(by);
+  const to = s.sections[k] && Cells.inPart(s,t,k).find(q => at >= q.from && at < q.to);
+  if (!to || to.p === part.p) return null;
+  return { p:to.p, pat:to.pat, step:(to.go + at - to.from) % to.pat.len };
 }
 /** Find the chalk stroke index matching a timeline note (at in sixteenths, n MIDI/pad) on track t. */
 function findStrokeNote(s, t, at, n) {
   const tr = s.tracks[t];
   if (!tr || tr.mode === 4) return -1;
   const ink = K.of(tr);
-  if (!ink.strokes?.length) return -1;
+  if (!ink.strokes?.length || !K.saved(s,t)) return -1;
   const drum = tr.mode === 3;
   const all = K.all(s, t);
   for (const r of all) {
     if (drum) {
-      if (r.dots?.some(d => Math.abs(d.at - at) <= 0.6 && d.pad === n)) return r.i;
+      if (r.dots?.some(d => Math.abs(d.at - at) < .0051 && d.pad === n)) return r.i;
     } else {
-      if (r.notes?.some(q => Math.abs(q.at - at) <= 0.6 && Math.round((q.c ?? 0) / 100) === n)) return r.i;
-      if (r.dots?.some(d => Math.abs(d.at - at) <= 0.6 && Math.round((d.c ?? 0) / 100) === n)) return r.i;
+      if (r.notes?.some(q => Math.abs(q.at - at) < .0051 && Math.round((q.c ?? 0) / 100) === n)) return r.i;
+      if (r.dots?.some(d => Math.abs(d.at - at) < .0051 && Math.round((d.c ?? 0) / 100) === n)) return r.i;
     }
   }
   return -1;
@@ -68,10 +86,10 @@ function rubPatternNotes(s, t, path, wide, high) {
   if (!tr || tr.mode === 4 || !Cells) return [];
   const div = M._internal.DIV_STEPS[tr.div ?? 1] || 1, drum = tr.mode === 3;
   const L = window.S88Lock;
-  const byPat = new Map();
+  const byPat = new Map(), owns = K.visibleInk(s,t);
   for (const c of Cells.clips(s, t)) {
-    for (const h of Cells.notes(s, t, c)) {
-      if (h.quiet || h.note.ink) continue;
+    for (const h of Cells.notes(s, t, c, true)) {
+      if (h.quiet || h.note.ink && owns(h.at)) continue;
       const a0 = (h.at + (h.note.o || 0) / 100) * div;
       const a1 = a0 + (drum ? 0.5 : (h.note.l || 1) * div);
       const ny = drum ? M.padOf(tr, h.note.n) * 100 + 50 : (L?.tuned(s, tr, L.follow(s, tr, a0, h.note.n)) ?? h.note.n * 100);
@@ -106,6 +124,12 @@ const BOX = {
   drums: { kit: 'Room kit, model', how: 'keys', mode: 3 },
 };
 const name = id => msg('chalk-box-' + id);
+function instrument(kind) {
+  const q = BOX[kind], rec = recordOf(q);
+  if (!rec) return null;
+  return q.kit ? { kit: rec.kit.map((x,k) => M.patch({ note:36+k, ...A.clone(x) })) }
+    : { patch: L.patchFrom(rec) };
+}
 const recordOf = q => L.presetNamed(q.kit ? 'kits' : 'patches', q.kit || q.sound);
 /** an instrument that goes on sounding slides, one that is struck has keys. (A mono track, a bass, a lead and a voice slide) */
 function howOf(tr) {
@@ -124,7 +148,7 @@ const some = (c, a) => onTrack(c, a) || (strokesOf(c, a).length ? '' : msg('chal
 const picked = (c, a) => some(c, a) || (a.list && !a.list.every(i => Number.isInteger(i) && i >= 0 && i < strokesOf(c, a).length) ? msg('chalk-pick') : '');
 const tooMany = l => { const w = K.wrong(l); return w === 'full' ? msg('chalk-full', { marks: K.MOST, points: K.POINTS }) : w ? msg('chalk-bad') : ''; };
 const drawError = (c, a) => onTrack(c, a) || (!a.strokes?.length ? msg('chalk-bad') : K.wrong(a.strokes) === 'bad' ? msg('chalk-bad') : tooMany(strokesOf(c, a).concat(a.strokes)));
-const boxError = (c, a) => !BOX[a.kind] ? msg('chalk-no-such') : c.s.tracks.length >= A.maxTracks() ? msg('hand-no-tracks') : !recordOf(BOX[a.kind]) ? msg('chalk-waits') : '';
+const boxError = (c, a) => !BOX[a.kind] ? msg('chalk-no-such') : c.s.tracks.length >= A.maxTracks() ? msg('hand-no-tracks') : !recordOf(BOX[a.kind]) ? msg('chalk-waits') : A.seatError(c.s);
 const saveError = (c, a) => {
   if (a.t != null) return some(c, a) && !(c.s.tracks[a.t] && K.of(c.s.tracks[a.t]).put.length) ? some(c, a) : K.saved(c.s, a.t) ? msg('chalk-is-saved') : '';
   const l = K.drawn(c.s); return !l.length ? msg('chalk-none') : l.every(t => K.saved(c.s, t)) ? msg('chalk-is-saved') : '';
@@ -178,9 +202,9 @@ C.defs('chalk', [
     label: () => msg('chalk-new'), tip: () => msg('chalk-new-tip'), when: (c, a) => !boxError(c, a), whyNot: boxError,
     gen: (c, r) => ({ kind: Object.keys(BOX)[Math.floor(r() * Object.keys(BOX).length)] }),
     run(c, a) {
-      const q = BOX[a.kind], rec = recordOf(q), names = new Set(c.s.tracks.map(tr => tr.name));
+      const q = BOX[a.kind], names = new Set(c.s.tracks.map(tr => tr.name));
       let as = a.name || name(a.kind); for (let n = 2; names.has(as); ++n) as = (a.name || name(a.kind)) + ' ' + n;
-      const sound = q.kit ? { kit: rec.kit.map((x, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(x)))) } : { patch: L.patchFrom(rec) };
+      const sound = instrument(a.kind);
       const to = q.to && (a.lock ? A.lock.made(c.s, a.lock) : { to: q.to });
       return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], sum: 0, lines: [] }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 100 : 30 } });
     } },
@@ -259,17 +283,20 @@ C.defs('chalk', [
       const lines = (ink.lines || []).slice();
       let nextId = Math.max(0, ...lines.map(x => x.id), ...ink.strokes.map(q => q.sid || 0)) + 1;
       const out = [];
-      let changed = false;
+      let changed = false, error = '', count = 0;
       ink.strokes.forEach((q, i) => {
         if (!targets.includes(i)) { out.push(q); return; }
         const pieces = K.sliceStroke(c.s, t, q, { grid: a.grid, triplets: !!a.triplets, to: a.to });
+        if (pieces?.why) { error = pieces.why; return; }
         if (!pieces || !pieces.length) { out.push(q); return; }
+        count += pieces.length;
+        if (count > 256 || lines.length >= 256) { error = 'Slice up to 256 notes at once'; return; }
         const sid = nextId++;
         lines.push({ id: sid, orig: O.clone(q) });
-        if (lines.length > 256) lines.shift();
         for (const piece of pieces) out.push({ ...piece, sid });
         changed = true;
       });
+      if (error) { window.S88Host.say(whyNot = error); return false; }
       if (!changed) return [];
       if (tooMany(out)) return false;
       return withSync(c.s, [t], [set(t, { ...ink, strokes: out, lines })]);
@@ -301,6 +328,18 @@ C.defs('chalk', [
       const keptLines = lines.filter(x => !restored.has(x.id));
       return withSync(c.s, [t], [set(t, { ...ink, strokes: out, lines: keptLines })]);
     } },
+  { id: 'chalk.noteLocal', args: { at:'num', n:'int', t:'int?' }, writes: WRITES, icon:'dup',
+    label: () => 'Make local', tip: () => 'Edit this pass on its own',
+    when: (c,a) => !onTrack(c,a) && !!findPatternNote(c.s,tOf(c,a),a.at,a.n),
+    whyNot: (c,a) => onTrack(c,a) || msg('chalk-none'),
+    gen: () => null,
+    run(c,a) {
+      const t = tOf(c,a), hit = findPatternNote(c.s,t,a.at,a.n);
+      const q = Cells.local(c.s,t,hit.part,hit.h.at);
+      if (q.ops?.length) return q.ops;
+      window.S88Host.say(whyNot = q.why || 'No room for another pattern');
+      return false;
+    } },
   { id: 'chalk.noteMove', args: { at: 'num', n: 'int', by: 'num?', up: 'int?', len: 'num?', t: 'int?' }, writes: WRITES, icon: 'hand',
     label: () => 'Move note', tip: () => 'Move or resize a song note directly on the Canvas',
     when: (c, a) => !onTrack(c, a) && (!!findPatternNote(c.s, tOf(c, a), a.at, a.n) || findStrokeNote(c.s, tOf(c, a), a.at, a.n) >= 0),
@@ -316,15 +355,23 @@ C.defs('chalk', [
         return withSync(c.s, [t], [set(t, { ...ink, strokes: ink.strokes.map((q, i) => (i === si ? moved : q)) })]);
       }
       const { p, pat, idx, div } = hit, orig = pat.notes[idx];
-      const deltaSteps = (a.by || 0) / div;
-      const rawStep = orig.s + (orig.o || 0) / 100 + deltaSteps;
-      const newS = Math.max(0, Math.min(pat.len - 1, Math.round(rawStep)));
+      const to = destination(c.s,t,hit,a.by || 0);
+      if (!to) {
+        window.S88Host.say(whyNot = 'No different pattern in the next cell');
+        return false;
+      }
+      const rawStep = to.step;
+      const newS = Math.max(0, Math.min(to.pat.len - 1, Math.round(rawStep)));
       const newO = Math.max(-50, Math.min(50, Math.round((rawStep - newS) * 100)));
       const maxN = tr.mode === 3 ? Math.max(0, M.padsOf(tr) - 1) : 127;
       const newN = Math.max(0, Math.min(maxN, orig.n + (a.up || 0)));
       const newL = a.len != null ? Math.max(0.05, Math.min(256, Math.round((a.len / div) * 1000) / 1000)) : orig.l;
-      const next = pat.notes.map((q, i) => (i === idx ? { ...q, s: newS, o: newO, n: newN, l: newL } : q));
-      return [O.set(['tracks', t, 'patterns', p, 'notes'], next)];
+      const moved = { ...orig, s:newS, o:newO, n:newN, l:newL };
+      delete moved.ink;
+      const path = ['tracks',t,'patterns'];
+      if (p === to.p) return [O.set([...path,p,'notes',idx],moved)];
+      return [O.remove([...path,p,'notes'],idx),
+        O.insert([...path,to.p,'notes'],to.pat.notes.length,moved)];
     } },
   { id: 'chalk.noteRemove', args: { at: 'num', n: 'int', t: 'int?' }, writes: WRITES, icon: 'trash',
     label: () => 'Remove note', tip: () => 'Remove a song note directly on the Canvas',
@@ -365,5 +412,5 @@ C.defs('chalk', [
     } },
 ]);
 
-Object.assign(A, { chalk: { BOX: Object.keys(BOX), name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
+Object.assign(A, { chalk: { BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
 })();

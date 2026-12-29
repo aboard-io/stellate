@@ -59,23 +59,17 @@ const likeOf = (/** @type {any} */ tr) => { if (!tr) return 'piano'; if (tr.mode
 const room = (/** @type {any} */ s) => s.tracks.findIndex((/** @type {any} */ x) => x.host?.id === T.ID);
 const read = (/** @type {any} */ s) => { const t = room(s); return t < 0 ? null : T.state(s.tracks[t].host.state, T.loop(s)); };
 const slotAt = (/** @type {any} */ s, /** @type {number} */ t) => (s.tracks[t]?.host?.id === ID ? s.tracks[t].host.state?.slot ?? -1 : s.tracks[t]?.stands ?? -1);
-/** track k away from where it stands: what it played there it plays by itself again @param {any} s @param {number} k */
-const away = (s, k) => O.set(s.tracks[k].host?.id === ID ? ['tracks', k, 'host'] : ['tracks', k, 'stands'], s.tracks[k].host?.id === ID ? null : undefined);
-/** Keep a manual change of output made while seated. @param {any} s @param {number} k */
-function disconnect(s,k) {
-  const tr = s.tracks[k], g = roomBus(s);
-  const ops = tr.roomOut == null ? [] : [O.set(['tracks',k,'roomOut'],undefined)];
-  if (g >= 0 && tr.out === g+1)
-    ops.push(O.set(['tracks',k,'out'],tr.roomOut ?? 0));
-  return ops;
-}
+const { away, disconnect, roomBus } = E;
 /** @param {any} s @param {number} k */
-const leave = (s,k) => [away(s,k),...disconnect(s,k)];
+const leave = (s,k) => [away(s,k),...disconnect(s,k),O.set(['tracks',k,'detached'],1)];
 /** the tracks that play what is at a slot @param {any} s @param {number} slot @returns {number[]} */
 const at = (s, slot) => s.tracks.map((/** @type {any} */ _, /** @type {number} */ k) => k).filter((/** @type {number} */ k) => slotAt(s, k) === slot);
 const stands = (/** @type {number} */ slot, /** @type {any} */ name, start = '') => ({ id: ID, v: 1, name: String(name).slice(0, 24), notes: 'KEYS', state: { slot, ...(start ? { start } : {}) } });
 /** the tracks that stand where there is nothing any more play their own sound again. next: the Table as it will be, or null @param {any} s @param {any} next @returns {any[]} */
-const left = (s, next) => s.tracks.flatMap((/** @type {any} */ _, /** @type {number} */ k) => { const q = slotAt(s, k); return q >= 0 && !(next && T.at(next, q)) ? leave(s,k) : []; });
+const left = (s,next) => next ? s.tracks.flatMap((/** @type {any} */ _, /** @type {number} */ k) => {
+  const q = slotAt(s,k);
+  return q >= 0 && !T.at(next,q) ? leave(s,k) : [];
+}) : E.leaveRoom(s);
 
 /** how a loudspeaker is turned to look at the microphones @param {number} x @param {number} y */
 const toEars = (x, y) => Math.round(Math.atan2(230 - y, -x) * 180 / Math.PI);
@@ -153,17 +147,22 @@ const familyOf = (/** @type {any} */ s, /** @type {number} */ t) => {
   if (rackAt(s, t)) return tr.mode === 3 ? 'drums' : 'machines'; if (tr.mode === 3) return 'drums';
   return (FAMILIES.find(q => q[1].test(named)) || FAMILIES.find(q => q[1].test(said)))?.[0] || kin || 'machines';
 };
+// A second sequencer hand plays another body through its cable.
+const autoHands = (/** @type {any} */ table) => new Set(table?.things
+  .filter((/** @type {any} */ o) => o.seq?.auto).map((/** @type {any} */ o) => o.seq.track));
 /** where every track that has no place yet will stand: [{ t, kind, family, x, y, w, d }]. All in one shallow arc where six metres hold them;
  *  or else in rows as long as one another, each behind the gaps of the one before it @param {any} s */
 const seats = s => {
-  const order = FAMILIES.map(q => q[0]), free = s.tracks.map((/** @type {any} */ _, /** @type {number} */ t) => t).filter((/** @type {number} */ t) => !cannot(s, t) && slotAt(s, t) < 0 && (s.tracks[t].level ?? 80) > 0); // (one whose fader is shut is heard from its own place when it is opened)
+  const table = s.tracks[room(s)]?.host.state;
+  const hands = autoHands(table);
+  const order = FAMILIES.map(q => q[0]), free = s.tracks.map((/** @type {any} */ _, /** @type {number} */ t) => t).filter((/** @type {number} */ t) => !hands.has(t) && !s.tracks[t].detached && !cannot(s, t) && slotAt(s, t) < 0 && (s.tracks[t].level ?? 80) > 0); // (one whose fader is shut is heard from its own place when it is opened)
   const all = free.map((/** @type {number} */ t) => {
     const kind = bodyOf(s, t), k = T.kind(kind), [a, b] = kind === SYNTH ? caseOf(s, t) || k.size : k.size, side = k.faces === 90 || k.faces === 270;
     return { t, kind, family: familyOf(s, t), w: (side ? b : a) + (kind === SYNTH ? 46 : 0), d: side ? a : b, x: 0, y: 0 };
   }).sort((/** @type {any} */ a, /** @type {any} */ b) => order.indexOf(a.family) - order.indexOf(b.family) || a.t - b.t);
   const long = all.reduce((/** @type {number} */ n, /** @type {any} */ q) => n + q.w + GAP, 0), many = Math.max(1, Math.ceil(long / 640)), rows = /** @type {any[][]} */ (Array.from({ length: many }, () => []));
   let far = 0; for (const q of all) { rows[Math.min(many - 1, Math.floor((far + q.w / 2) / long * many))].push(q); far += q.w + GAP; }
-  let y = read(s) ? -220 : 60; // (its front edge. Beside a room that is there already: behind it)
+  let y = table ? -220 : 60; // (its front edge. Beside a room that is there already: behind it)
   for (const [i, row] of [...rows.entries()].reverse()) {
     if (!row.length) continue; const wide = row.reduce((a, q) => a + q.w + GAP, -GAP), deep = Math.max(...row.map(q => q.d)), off = (many - 1 - i) % 2 ? (row[0].w + GAP) / 2 : 0; let x = off - wide / 2, back = 0;
     for (const q of row) { q.x = Math.round(x + q.w / 2); const bow = 70 * (1 - (2 * (q.x - off) / Math.max(wide, 400)) ** 2); back = Math.max(back, bow); q.y = Math.round(y - deep / 2 - bow); x += q.w + GAP; }
@@ -265,8 +264,6 @@ const unplaced = (s, table) => labs(s).filter(l =>
   !table.things.some((/** @type {any} */ o) => o.insert === l.insert));
 // The microphones and each close pickup have their own strip. Put their
 // outputs in series. A parallel send back into the same bus doubles the sound.
-const roomBus = (/** @type {any} */ s) =>
-  s.buses?.findIndex((/** @type {any} */ b) => b.room === 1) ?? -1;
 /** @param {any} s @param {number} t @param {number} g @returns {Op[]} */
 function through(s,t,g) {
   const tr = s.tracks[t], path = ['tracks',t];
@@ -287,7 +284,9 @@ function through(s,t,g) {
 /** Also connect players seated after the machines. @param {any} s @param {number} t */
 function connect(s,t) {
   const g = roomBus(s);
-  return g >= 0 && s.tracks[room(s)]?.out === g+1 ? through(s,t,g) : [];
+  const ops = g >= 0 && s.tracks[room(s)]?.out === g+1 ? through(s,t,g) : [];
+  if (s.tracks[t].detached) ops.push(O.set(['tracks',t,'detached'],undefined));
+  return ops;
 }
 /** Plan the socket before placing the case. No edits on a failed placement.
  * @param {any} s @param {number} t @param {string} type */
@@ -381,14 +380,16 @@ const DOES = {
   },
   /** every track that has no place yet gets one: the arrangement is played in the room */
   all(/** @type {any} */ c) {
-    const plan = seats(c.s).slice(0,T.MOST - (read(c.s)?.things.length || 0));
+    const plan = seats(c.s), here = read(c.s);
+    if (Math.max(1,plan.length) + (here?.things.length || 0) > T.MOST)
+      return { why: msg('tabletop-why-full',{most:T.MOST}) };
     if (!plan.length) {
-      const table = read(c.s), next = table && furnish(c.s, table);
+      const table = here, next = table && furnish(c.s, table);
       return next && next !== table ? { ops: kept(c.s, next) } : { why: msg('stand-why-all') };
     }
     const no = room(c.s) < 0 ? full(c.s, 1) : ''; if (no) return { why: no };
     // Batch all seated things in one pass so a 24-track song opens the Room without stalling.
-    const here = read(c.s), size = roomFor(plan, here?.room || ROOM), start = here || empty();
+    const size = roomFor(plan, here?.room || ROOM), start = here || empty();
     const things = start.things.slice(), used = new Set(things.map((/** @type {any} */ x) => x.slot));
     const freeSlot = () => { let k = 0; while (used.has(k)) ++k; used.add(k); return k; };
     const trackOps = /** @type {any[]} */ ([]), bound = /** @type {{ t: number, kind: string, slot: number }[]} */ ([]);
@@ -608,7 +609,7 @@ const faceWhy = (s, a) => {
   if (a.kind !== SYNTH) return msg('tabletop-why-no-thing');
   if (!faceOf(a.face)) return msg('rack-preset-gone', { name: String(a.face) });
   const need = room(s) < 0 ? 2 : 1, no = full(s, need); if (no) return no;
-  const here = read(s); if (here && here.things.length >= T.MOST) return msg('tabletop-why-full');
+  const here = read(s); if (here && here.things.length >= T.MOST) return msg('tabletop-why-full',{most:T.MOST});
   return '';
 };
 /** build a drawn synth track + stand it in the room in one atomic ops array (one undo step) @param {any} _c @param {any} a */
@@ -678,44 +679,61 @@ A.standSyncRule = (was, song, ops) => {
   if (!was || !Array.isArray(ops) || !ops.length) return null;
   const rt = room(song), wasRt = room(was);
   if (rt < 0 || wasRt < 0) return null;
-  // Commands that directly edit the Room host or replace the whole song handle their own state.
-  if (ops.some(op => !op.path?.length ||
-      (op.path[0] === 'tracks' && (op.path[1] === rt || op.path[1] === wasRt) && op.path[2] === 'host'))) return null;
-  const wasTable = read(was);
-  let next = read(song), changedTable = false;
-  if (!wasTable || !next) return null;
+  if (ops.some(op => !op.path?.length)) return null;
+  if (ops.every(op => op.path[0] === 'tracks' && op.path.length >= 3 &&
+      ['mute','solo','patterns','cur','chalk','pan'].includes(op.path[2]))) return null;
   const { fromWas, removed } = trackMap(was, song, ops);
+  const wasTable = was.tracks[wasRt].host.state;
+  let next = song.tracks[rt].host.state, changedTable = false;
+  // Direct placement already chose the bindings. Deletion still has to
+  // clean up after cable and sequencer indices have been remapped.
+  if (next !== wasTable && !removed.length && !fromWas.includes(-1)) return null;
+  const counts = new Map(), occupied = new Set();
+  for (let i = 0; i < was.tracks.length; ++i) {
+    const slot = slotAt(was,i);
+    if (slot >= 0) counts.set(slot,(counts.get(slot) || 0) + 1);
+  }
+  for (const [t,wt] of fromWas.entries()) if (wt >= 0) occupied.add(slotAt(song,t));
   /** @type {any[]} */ const extraOps = [];
   const levelOf = (/** @type {any} */ tr) => Math.round(Math.max(5, Math.min(100, (tr?.level ?? 80) / 2)));
 
   // 1. Removed tracks -> remove their exclusive Room bodies.
   for (const wt of removed) {
     const sl = slotAt(was, wt);
-    if (sl < 0 || at(song, sl).length) continue;
+    if (sl < 0 || occupied.has(sl)) continue;
     const o = T.at(next, sl);
     if (!o || !isPlayerBody(o.kind)) continue;
     const taken = T.acts.take(next, { slot: sl }, T.loop(song));
     if (typeof taken !== 'string') { next = taken; changedTable = true; }
   }
 
-  // 2. Newly added playable tracks -> seat them in the Room automatically.
-  // (A copy of a `host: stand` track is intentionally its second hand on the same acoustic body.)
+  const hands = autoHands(next);
+  // New tracks, copies and returning players. A deliberate Leave does
+  // not count as an eligibility change.
   for (let t = 0; t < song.tracks.length; ++t) {
-    if (fromWas[t] >= 0 || t === rt || cannot(song, t)) continue;
-    const inheritedSlot = slotAt(song, t);
-    const isDuplicateStands = inheritedSlot >= 0 && song.tracks[t].host?.id !== ID && at(was, inheritedSlot).length > 0 && at(song, inheritedSlot).length > 1; // (a copy, and not one that takes the place)
-    if (inheritedSlot >= 0 && !isDuplicateStands) continue;
-    if (next.things.length >= T.MOST) break;
-    const tr = song.tracks[t];
-    const origThing = isDuplicateStands ? T.at(wasTable, inheritedSlot) : null;
-    const kind = bodyOf(song, t);
+    const wt = fromWas[t], tr = song.tracks[t], old = was.tracks[wt];
+    if (t === rt || old === tr || hands.has(t)) continue;
+    const sl = slotAt(song,t), prior = slotAt(was,wt);
+    const split = prior >= 0 && counts.get(prior) > 1 &&
+      (old.patch !== tr.patch || old.mode !== tr.mode || old.kit !== tr.kit);
+    const returning = old && !old.detached && prior < 0 && sl < 0 &&
+      (old.mode === 4 || (old.level === 0 && tr.level > 0) || (old.playsInto ?? -1) >= 0);
+    const copy = !old && sl >= 0 && occupied.has(sl);
+    if (old ? !returning && !split : sl >= 0 && !copy) continue;
+    if (cannot(song,t) && !(copy && tr.freeze)) continue;
+    if (next.things.length >= T.MOST) return { no: msg('tabletop-why-full',{most:T.MOST}) };
+    const origThing = copy ? T.at(wasTable, sl) : null;
+    const kind = origThing?.kind || bodyOf(song, t);
     const isSynth = kind === SYNTH, wantStands = isSynth || kind === SPEAKER || !!cast[kind];
     const spot = origThing ? [origThing.x + 65, origThing.y] : (SPOTS[kind] || [0, 60]);
     const more = isSynth ? { box: caseOf(song, t), knob: knobOf(song, t) } : undefined;
     const q = stood(next, kind, { x: spot[0], y: spot[1] }, more);
-    if (q.why || !q.next) continue;
+    if (q.why || !q.next) return { no: q.why || msg('tabletop-why-full',{most:T.MOST}) };
     next = q.next;
-    if (isSynth || kind === SPEAKER) {
+    if (origThing) {
+      next.things = next.things.map((/** @type {any} */ o) => o.slot === q.slot
+        ? { ...origThing, slot:q.slot, x:o.x, y:o.y } : o);
+    } else if (isSynth || kind === SPEAKER) {
       const lv = levelOf(tr);
       next = T.state({ ...next, things: next.things.map((/** @type {any} */ o) => (o.slot === q.slot ? { ...o, set: { ...o.set, LEVEL: lv } } : o)) }, T.loop(song));
     }
@@ -742,10 +760,14 @@ A.standSyncRule = (was, song, ops) => {
     if (wt < 0 || t === rt) continue;
     const wasSlot = slotAt(was, wt);
     if (wasSlot < 0) continue;
-    const wasThing = T.at(wasTable, wasSlot), curThing = T.at(next, wasSlot);
-    if (!wasThing || !curThing) continue;
-    if (at(was, wasSlot).length > 1) continue; // shared instrument: leave alone
     const wasTr = was.tracks[wt], tr = song.tracks[t];
+    if (wasTr === tr && was.micro === song.micro) continue;
+    if (counts.get(wasSlot) > 1) {
+      if (tr.mode === 4) extraOps.push(away(song,t),...disconnect(song,t));
+      continue;
+    }
+    const curThing = T.at(next, wasSlot);
+    if (!curThing || next !== wasTable && !changedTable) continue;
     // Intentional stand.leave / stand.by detaches the track without changing its instrument.
     if (((wasTr.host?.id === ID && !tr.host) || (wasTr.stands != null && tr.stands == null && !tr.host)) &&
         wasTr.patch === tr.patch && wasTr.kit === tr.kit && wasTr.mode === tr.mode && was.micro === song.micro) continue;
@@ -758,7 +780,8 @@ A.standSyncRule = (was, song, ops) => {
       wasRack?.machine?.id !== curRack?.machine?.id ||
       (!!curRack?.graph && curRack.design != null && was.micro?.[curRack.design]?.graph !== song.micro?.[curRack.design]?.graph);
     if (instChanged) {
-      if (cannot(song, t)) {
+      if (cannot(song, t) && !tr.freeze) {
+        extraOps.push(...disconnect(song,t));
         const taken = T.acts.take(next, { slot: wasSlot }, T.loop(song));
         if (typeof taken !== 'string') { next = taken; changedTable = true; }
         if (tr.stands != null) extraOps.push(O.set(['tracks', t, 'stands'], undefined));
@@ -805,6 +828,12 @@ A.standSyncRule = (was, song, ops) => {
 T.stands = { patchLab, roomBus, disconnect, followLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID, GM_ROOM, bodyOf, makesSound, stands, connect, answers, ROOM };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
-A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };
+A.standOf = (/** @type {number} */ t) => {
+  const slot = slotAt(M.song,t);
+  if (slot < 0) return null;
+  const q = M.song.tracks[room(M.song)]?.host.state;
+  const name = q && T.namesOf(q).get(slot);
+  return name ? {slot,name} : null;
+};
 A.standKinds = kinds; A.standLike = (/** @type {number} */ t) => likeOf(M.song.tracks[t]);
 })();

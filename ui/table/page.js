@@ -771,12 +771,13 @@ function mount(el, host) {
             }
           }
         }
-      } else if (C.when('stand.all', {})) {
+      } else if (wantPlate == null && C.when('stand.all', {})) {
         // Seat every unseated playable track of the song when entering the Room.
         run('stand.all', {});
         if (room) { follow(); room.state.shown = false; room.all(true); opens = { players: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
       } else if (!table() && hud && !A.roomUi?.menu?.open) {
-        // Only a room with no playable tracks opens the flight case.
+        // Nobody can be seated: say why if the song has players, and open the flight case either way.
+        if (M.song.tracks.some(tr => tr.patterns.some(p => p.notes.length))) host?.toast?.(C.whyNot('stand.all', {}));
         run('room.menu', { open: true, section: 'rooms' });
       }
       if (wantPlate != null && table() && T.at(table(), wantPlate)) hud?.openPlate(wantPlate);

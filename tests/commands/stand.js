@@ -47,8 +47,11 @@ module.exports = (H, assert) => {
       // (the room's track thrown away: until it is back they play their own)
       C.exec('track.remove', { t: n }, { confirmed: true }); assert.equal(M.song.tracks.length, n); assert.deepEqual(stands().filter(s => s >= 0), []); assert.equal(JSON.stringify(sent().tracks[1].patch.ops), JSON.stringify(M.song.tracks[1].patch.ops));
     },
-    'stand: a copy of a player is its second hand'() {
-      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.duplicate', { t: 1 }); const e = sent().tracks; assert.equal(e[1].stands, A.standOf(1).slot); assert.equal(e[2].playsInto, 1); assert(e[2].stands == null);
+    'stand: a copy of a player gets a body like it, of its own'() {
+      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.duplicate', { t: 1 });
+      const e = sent().tracks, [a, b] = [A.standOf(1), A.standOf(2)];
+      assert.equal(e[1].stands, a.slot); assert.equal(e[2].stands, b.slot); assert.notEqual(a.slot, b.slot);
+      assert.equal(T.at(now(), b.slot).kind, 'piano'); assert(e[2].playsInto == null);
     },
     'stand: of a drum kit the snare plays the snare'() {
       const n = M.song.tracks.length; C.exec('track.add', { mode: 3 }); C.exec('stand.put', { t: n }); assert.equal(T.at(now(), A.standOf(n).slot).kind, 'snare');

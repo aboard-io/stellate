@@ -60,13 +60,22 @@ function plug(s,q,row) {
 // Print one traversal into a new pattern only on explicit request. The machine
 // still edits the original. The destination uses its own division and clock.
 function print(s,q,o,t) {
-  const {track,dir,start,end} = o.seq, src = s.tracks[track], dst = s.tracks[t];
+  const src = s.tracks[o.seq.track], dst = s.tracks[t];
   if (!src || !matches(s,o,t)) return {why:msg('mode')};
-  const p = src.patterns[src.cur || 0], lo = Math.min(start,p.len-1), n = Math.min(end,p.len)-lo;
+  const k = A.playing() ? A.sectionAtBar(M.heardSteps()/16) : A.U.arrange.at ?? 0;
+  const p = src.patterns[E.sceneOf(s,k)?.pats[o.seq.track] ?? src.cur];
+  if (!p) return {why:'This section rests'};
   const target = q.things.find(m=>m.seq?.track===t);
   const rate = clock(s,q,o).period / (target ? clock(s,q,target).period : M._internal.DIV_STEPS[dst.div]);
-  const length = dir===2 ? n*2 : n, len = Math.ceil(rate*length);
+  const {len,notes} = traversal(s,o,p,rate);
   if (len>256 || dst.patterns.length>=E.PATTERNS_MAX) return {why:msg('print-full')};
+  const pattern = {...E.newPattern(E.nextPatternName(dst),len),notes};
+  return {ops:[O.insert(['tracks',t,'patterns'],dst.patterns.length,pattern)]};
+}
+function traversal(s,o,p,rate) {
+  const {track,dir,start,end} = o.seq;
+  const lo = Math.min(start,p.len-1), n = Math.min(end,p.len)-lo;
+  const length = dir===2 ? n*2 : n, len = Math.ceil(rate*length);
   const notes = [];
   for (let i=0;i<length;i++) {
     const k = dir===3 ? W.S88Automata.hash32(s.seed,track,i,317)%n :
@@ -78,8 +87,7 @@ function print(s,q,o,t) {
       notes.push({...note,s:step,l:note.l*rate,o:Math.round((at-step)*100+(note.o||0)*rate)});
     }
   }
-  const pattern = {...E.newPattern(E.nextPatternName(dst),len),notes};
-  return {ops:[O.insert(['tracks',t,'patterns'],dst.patterns.length,pattern)]};
+  return {len,notes,period:rate*length};
 }
 function change(s,id,a) {
   let q = H.read(s);
@@ -295,27 +303,12 @@ function hitsOfThing(s, o, k) {
   const rootKey = (s.key || 0) % 12;
   const oct = dialVal('OCTAVE');
   const baseMidi = oct != null ? 12 * (Math.round(oct) + 1) + rootKey : 60 + rootKey;
-  if (o.kind === 'stepseq' || o.kind === 'drumgrid') {
-    const tr = o.seq?.track >= 0 ? s.tracks[o.seq.track] : null;
-    const pat = tr && tr.patterns?.[tr.cur || 0];
-    const start = o.seq?.start ?? 0, end = Math.max(start + 1, Math.min(o.seq?.end ?? 16, pat?.len || 16));
-    const span = Math.max(1, end - start);
-    const hits = (pat?.notes || []).filter(n => n.s >= start && n.s < end)
-      .map(n => ({ at: n.s - start, n: n.n, v: n.v || 90, l: n.l || 1, kind: o.kind }));
-    return { cycleSteps: span, hits };
-  }
-  if (o.kind === 'tape') {
-    const bars = Math.max(1, s.tapeTable?.bars || 4);
-    const cycleSteps = bars * 16;
-    const hits = Array.from({ length: bars }, (_, b) => ({ at: b * 16, n: 60, v: 85, l: 16, kind: 'tape' }));
-    return { cycleSteps, hits };
-  }
-  if (o.kind === 'piano' && o.roll) {
-    const holes = T.holes ? T.holes(o.roll) : [];
-    const maxStep = holes.reduce((m, h) => Math.max(m, (h[0] || 0) + (h[2] || 1)), 16);
-    const cycleSteps = Math.max(16, Math.ceil(maxStep / 16) * 16);
-    const hits = holes.map(h => ({ at: h[0] || 0, n: h[1] ?? 60, v: h[3] ?? 90, l: h[2] || 1, kind: 'roll' }));
-    return { cycleSteps, hits };
+  if (o.kind === 'tape') return {cycleSteps:(s.tapeTable?.bars || 4)*16, hits:[]};
+  if (k.roll && o.roll) {
+    const roll = T.holes(o.roll);
+    const hits = roll.holes.filter(([at,n]) => n > 1 && (roll.parts < 0 || at < roll.parts))
+      .map(([at,n,l,v]) => ({at,n,l,v,kind:'roll'}));
+    return {cycleSteps:roll.length, hits, once:!roll.again};
   }
   if (Array.isArray(o.pins) && o.pins.length) {
     const melodic = MELODIC_MACHINES.has(o.kind);
@@ -326,48 +319,65 @@ function hitsOfThing(s, o, k) {
     }).sort((a, b) => a.at - b.at);
     return { cycleSteps: steps, hits };
   }
-  if (o.kind === 'pendulum') {
-    return { cycleSteps: 16, hits: [{ at: 0, n: 60, v: 96, l: 2, kind: 'pendulum' }, { at: 8, n: 67, v: 82, l: 2, kind: 'pendulum' }] };
-  }
-  if (o.kind === 'singwheel') {
-    return { cycleSteps: steps, hits: [{ at: 0, n: baseMidi, v: 88, l: steps, kind: 'singwheel' }, { at: 0, n: baseMidi + 7, v: 74, l: steps, kind: 'singwheel' }] };
-  }
-  if (o.kind === 'quills') {
-    const q = Math.max(2, Math.min(8, Math.round(dialVal('QUILLS') || 4)));
-    const hits = Array.from({ length: q }, (_, i) => ({ at: i * (16 / q), n: baseMidi + scale[i % scale.length], v: 84, l: 2, kind: 'quills' }));
-    return { cycleSteps: 16, hits };
-  }
-  if (o.kind === 'ball') {
-    return { cycleSteps: 16, hits: [0, 4, 8, 12].map(at_ => ({ at: at_, n: 60, v: 90, l: 1, kind: 'ball' })) };
-  }
-  return { cycleSteps: steps, hits: [{ at: 0, n: 60, v: 82, l: 1, kind: o.kind }] };
+  return { cycleSteps: steps, hits: [] };
 }
 
+// The two timelines share the same traversal and reset at section edges.
+function score(s,q,o) {
+  const {track} = o.seq, tr = s.tracks[track], speed = clock(s,q,o);
+  let at = 0;
+  const cycles = new Map();
+  const sections = s.sections.map((sec,k) => {
+    const from = at;
+    at += sec.bars * (sec.repeat || 1) * 16;
+    const p = tr?.patterns[E.sceneOf(s,k)?.pats[track]];
+    if (!cycles.has(p)) {
+      const pass = p && !speed.stop && traversal(s,o,p,speed.period);
+      const hits = pass ? pass.notes.map(n => ({...n, at:n.s + (n.o || 0)/100})) : [];
+      cycles.set(p,{ cycleSteps:pass?.period || 16, hits });
+    }
+    return { from,to:at,...cycles.get(p) };
+  });
+  return { ...sections[0], sections };
+}
+A.figureCycles = function* (sq,left,right) {
+  for (const part of sq.sections || [{ ...sq,from:0,to:sq.once ? sq.cycleSteps : right }]) {
+    const {from,to,hits,cycleSteps:cyc} = part;
+    if (to <= left || from >= right || !(cyc > 0)) continue;
+    const first = from + Math.max(0,Math.floor((left-from)/cyc))*cyc;
+    for (let off=first; off<Math.min(right,to); off+=cyc)
+      yield {off,cyc:Math.min(cyc,to-off),hits};
+  }
+};
+
 /** all Room sequencers, clockwork machines, tape loops, piano rolls, and Machine Builder tracks in SONG */
-A.roomSequencers = (song = M.song) => {
+function project(song) {
   if (!song || !Array.isArray(song.tracks)) return [];
   const out = [];
   const q = H.read(song);
   const rt = H.room(song);
   const F = W.S88MachineBuilder;
+  const owners = new Map();
+  song.tracks.forEach((tr,t) => owners.set(H.slotAt(song,t),t));
   if (q) {
     for (const o of q.things) {
       const k = T.kind(o.kind);
       if (!k) continue;
       const isSeq = o.kind === 'stepseq' || o.kind === 'drumgrid';
-      const isClock = CLOCKWORK_SEQ.has(o.kind);
+      const isClock = CLOCKWORK_SEQ.has(o.kind) || F?.CLOCKWORK.includes(o.kind);
+      const actuator = ['fan','bow','fingers','foot','picks','sticks','slide','tapper','the-drop'].includes(o.kind);
       const isTape = o.kind === 'tape';
-      const isRoll = o.kind === 'piano' && !!o.roll;
+      const isRoll = k.roll && !!o.roll;
       const isBall = o.kind === 'ball';
-      if (!isSeq && !isClock && !isTape && !isRoll && !isBall) continue;
-      const { cycleSteps, hits } = hitsOfThing(song, o, k);
-      const boundTrack = isSeq ? (o.seq?.track ?? -1) : (H.at(song, o.slot)[0] ?? -1);
+      if (!isSeq && !isClock && !isTape && !isRoll && !isBall && !actuator) continue;
+      const { cycleSteps, hits, sections, once } = isSeq ? score(song,q,o) : hitsOfThing(song,o,k);
+      const boundTrack = isSeq ? (o.seq?.track ?? -1) : (owners.get(o.slot) ?? -1);
       const isPin = PIN_WHEELS.has(o.kind);
       const editable = isSeq ? 'steps' : isPin ? 'pins' : isTape ? 'tape' : isRoll ? 'roll' : 'dials';
       const canPrint = isSeq ? boundTrack >= 0 : !!k.prints;
       const printCmd = !canPrint ? null : isSeq ? { cmd: 'seq.print', args: { slot: o.slot } } : { cmd: 'room.print', args: { slot: o.slot } };
       const openIn = F && F.CLOCKWORK.includes(o.kind) ? 'lab:machine-builder' : 'room';
-      const title = isRoll ? T.called(q, o) + ' roll' : T.called(q, o);
+      const title = T.namesOf(q).get(o.slot) + (isRoll ? ' roll' : '');
       const summary = isSeq
         ? `${cycleSteps} steps · ${DIR_NAMES[o.seq?.dir || 0]}`
         : isTape
@@ -389,8 +399,8 @@ A.roomSequencers = (song = M.song) => {
         canPrint,
         printCmd,
         openIn,
-        summary,
-        hits,
+        summary: isSeq || isRoll ? summary : hits.length ? 'About ' + summary : 'Live only',
+        sections, hits, once,
         pins: isPin ? (o.pins || []).slice() : null,
         seq: isSeq ? { ...(o.seq || {}) } : null,
       });
@@ -421,7 +431,7 @@ A.roomSequencers = (song = M.song) => {
       canPrint: hits.length > 0,
       printCmd: { cmd: 'builder.print', args: { t } },
       openIn: 'lab:machine-builder',
-      summary: `${s.parts.length} parts · ${Math.max(1, Math.round(cycleSteps / 16))} bars`,
+      summary: `About ${s.parts.length} parts · ${Math.max(1, Math.round(cycleSteps / 16))} bars`,
       hits,
       pins: null,
       seq: null,
@@ -430,13 +440,23 @@ A.roomSequencers = (song = M.song) => {
     });
   });
   return out;
-};
+}
 
-/** sequencers & noise makers belonging to track T in Arrange */
-A.roomSequencerForTrack = (song, t) => {
-  const all = A.roomSequencers(song);
-  return all.filter(x => x.track === t);
-};
+// Song edits replace the root. All rows of a paint share one projection.
+const cards = new WeakMap();
+function figures(song) {
+  if (!cards.has(song)) {
+    const all = project(song), rows = new Map();
+    for (const card of all) {
+      if (!rows.has(card.track)) rows.set(card.track,[]);
+      rows.get(card.track).push(card);
+    }
+    cards.set(song,{all,rows});
+  }
+  return cards.get(song);
+}
+A.roomSequencers = (song = M.song) => figures(song).all;
+A.roomSequencerForTrack = (song,t) => figures(song).rows.get(t) || [];
 
 T.seq = {take,whyNotPlug,seat,expand,unplugged,clock};
 })(window);

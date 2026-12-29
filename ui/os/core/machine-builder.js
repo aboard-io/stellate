@@ -202,7 +202,7 @@ function fromRoom(thing, song = M().song) {
         const what = PEGWHEEL_SOUNDS[Math.max(0, Math.min(PEGWHEEL_SOUNDS.length - 1, Math.round(stIdx)))] || 'skin';
         h.what = what; h.hz = SOUNDS[what][0]; h.pad = SOUNDS[what][1];
       }
-      if (pins && pins.length) h.notes = turnOf(pins.map(([at_, hi]) => ({ s: Math.round(at_), v: Math.max(12, Math.min(127, Math.round(hi * 1.27))) })), h.len, 'hammer');
+      if (pins) h.notes = turnOf(pins.map(([at_, hi]) => ({ s: Math.round(at_), v: Math.max(12, Math.min(127, Math.round(hi * 1.27))) })), h.len, 'hammer');
     }
     const lv = dialVal('LEVEL'); if (lv != null) s.level = clamp(lv, 0, 100, s.level);
   } else if (thing.kind === 'comb' || thing.kind === 'mallets' || thing.kind === 'marbles') {
@@ -214,7 +214,7 @@ function fromRoom(thing, song = M().song) {
       bx.low = low;
       const scale = M().scaleSteps?.(song?.scale) || [0, 2, 4, 5, 7, 9, 11];
       const rootKey = (song?.key || 0) % 12;
-      if (pins && pins.length) {
+      if (pins) {
         bx.notes = turnOf(pins.map(([at_, hi]) => {
           const deg = Math.floor(clamp(hi, 0, 100, 50) / 100 * 14);
           const n = low + rootKey + Math.floor(deg / scale.length) * 12 + scale[deg % scale.length];
@@ -226,7 +226,7 @@ function fromRoom(thing, song = M().song) {
     const lv = dialVal('LEVEL'); if (lv != null) s.level = clamp(lv, 0, 100, s.level);
   } else if (thing.kind === 'geneva') {
     const h = s.parts.find((/** @type {any} */ p) => p.kind === 'hammer');
-    if (h && pins && pins.length) {
+    if (h && pins) {
       if (steps) { h.teeth = whole(steps, 8, 48, 16); h.len = h.teeth; }
       h.notes = turnOf(pins.map(([at_, hi]) => ({ s: Math.round(at_), v: Math.max(20, Math.min(127, Math.round(hi * 1.27))) })), h.len, 'hammer');
     }
@@ -245,6 +245,7 @@ const mounts = (/** @type {any} */ o, /** @type {any} */ tr, /** @type {number} 
   const O = root.S88Ops, s = read(Store.clone(o)), p = sheet(tr), box = p && boxOf(s), ops = /** @type {any[]} */ ([]);
   for (const q of s.parts) if (q.voice === t) delete q.voice;
   if (!box) return { state: s, ops };
+  if (tr.host?.id === ID) return {state:s, ops:into(s,tr,t,'put')};
   if (p.notes.length && (tr.host || {}).id !== ID) { from(s, tr); box.came = Store.clone(box.notes); box.cameLen = box.len; }
   else ops.push(O.set(['tracks', t, 'patterns', 0, 'notes'], box.notes.map((/** @type {any} */ n) => M().note(n))), O.set(['tracks', t, 'patterns', 0, 'len'], box.len));
   return { state: s, ops };
@@ -265,7 +266,9 @@ const into = (/** @type {any} */ s, /** @type {any} */ tr, /** @type {number} */
     });
     ops.push(O.set(['tracks', t, 'patterns', 0, 'notes'], notes.concat(rest)));
   }
-  if (len !== box.len) ops.push(O.set(['tracks', t, 'patterns', 0, 'len'], box.len));
+  if (len !== box.len) {
+    ops.push(...root.S88Edits.resizePattern(tr,t,0,box.len));
+  }
   return ops;
 };
 

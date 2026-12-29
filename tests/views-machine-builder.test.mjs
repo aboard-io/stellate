@@ -83,6 +83,7 @@ test('Open a Room clockwork machine into Machine Builder, edit parts, save, and 
   C.exec('builder.save', { name: 'Room Bell Wheel' });
   assert.ok(Store.state('builder').saved['room-bell-wheel']);
 
+  const physical = T.at(T.stands.read(M.song),peg.slot);
   const beforeToRoom = JSON.stringify(M.song);
   C.exec('builder.toRoom', {});
   assert.deepEqual(Schema.validate(M.song), []);
@@ -92,8 +93,8 @@ test('Open a Room clockwork machine into Machine Builder, edit parts, save, and 
   const afterTbl = T.stands.read(M.song);
   const standing = T.at(afterTbl, bt.stands);
   assert.ok(standing, 'standing body exists at builder track slot');
-  assert.equal(Math.round(standing.x), Math.round(peg.x), 'kept Room x position');
-  assert.equal(Math.round(standing.y), Math.round(peg.y), 'kept Room y position');
+  assert.notEqual(bt.stands, peg.slot, 'conversion places a new copy');
+  assert.deepEqual(T.at(afterTbl, peg.slot), physical, 'the physical original stays intact');
 
   // Reopen the builder track from its Room slot
   C.exec('builder.use', { value: 'empty' });

@@ -1540,6 +1540,7 @@
 "chalk.straighten": "Track > Handwriting > Sketch > Straighten",
 "chalk.slice": "Track > Handwriting > Sketch > Slice",
 "chalk.unslice": "Track > Handwriting > Sketch > Unslice",
+"chalk.noteLocal": "Track > Handwriting > Sketch > Note local",
 "chalk.noteMove": "Track > Handwriting > Sketch > Note move",
 "chalk.noteRemove": "Track > Handwriting > Sketch > Note remove",
 "chalk.set": "Track > Handwriting > Sketch > Set",

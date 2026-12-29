@@ -212,6 +212,9 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
       s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
         if (map(i) < 0) gone.add(x.host?.id === 'stand' ? x.host.state.slot : x.stands);
       });
+      for (const [i,x] of s.tracks.entries()) {
+        if (map(i) >= 0) gone.delete(x.host?.id === 'stand' ? x.host.state.slot : x.stands);
+      }
       list(T(t,'host','state','cables'), c =>
         c[4] !== 'clock' && (lost.has(c[0]) || gone.has(c[2])) ? null : c);
     }
@@ -255,12 +258,33 @@ const follows = (s, map) => {
   const keys = remapKeys(s, map), room = keys.some(o => o.path[2] === 'host') ? O.applyAll(s, keys) : s;
   return keys.concat(remapInto(s, map), remapNames(s, map, room));
 };
+// Removing the Room track and switching off the Room use the same edits.
+E.roomBus = s => s.buses?.findIndex(b => b.room === 1) ?? -1;
+E.away = (s,t) => s.tracks[t].host?.id === 'stand'
+  ? O.set(T(t,'host'),null) : O.set(T(t,'stands'),undefined);
+E.disconnect = (s,t,g = E.roomBus(s)) => {
+  const tr = s.tracks[t];
+  if (tr.roomOut == null) return [];
+  const ops = [O.set(T(t,'roomOut'),undefined)];
+  // Preserve a manual change of output made while seated.
+  if (g >= 0 && tr.out === g+1) ops.push(O.set(T(t,'out'),tr.roomOut));
+  return ops;
+};
+E.leaveRoom = s => {
+  const g = E.roomBus(s);
+  return s.tracks.flatMap((tr,t) => [
+    ...(tr.host?.id === 'stand' || tr.stands != null ? [E.away(s,t)] : []),
+    ...E.disconnect(s,t,g),
+    ...(tr.detached ? [O.set(T(t,'detached'),undefined)] : []),
+  ]);
+};
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t === i ? -1 : t > i ? t - 1 : t;
   // (with the track that is the room goes the place of everybody who stands in it: they play their own sounds again)
-  const left = s.tracks[i].host?.id !== 'tabletop' ? [] : s.tracks.flatMap((/** @type {any} */ x, /** @type {number} */ t) => [...(x.stands == null ? [] : [O.set(['tracks', t, 'stands'], undefined)]), ...(x.host?.id === 'stand' ? [O.set(['tracks', t, 'host'], null)] : [])]);
+  const left = s.tracks[i].host?.id === 'tabletop'
+    ? E.leaveRoom(s) : [];
   return left.concat(follows(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
 };
 // A copied voice must have a private program and table, even for layered racks.
@@ -296,9 +320,9 @@ E.duplicateTrack = (s, i) => {
   const names = follows(s, map), c = clone(O.applyAll(s, names).tracks[i]);
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
-  delete c.stands; // (one plays a synth in the room, and its copy is heard as any track is)
+  // Keep the source slot until standSyncRule copies the body.
   delete c.voiceOf; // (a copy of an echo is a track like any other)
-  if (c.host?.id === 'tabletop') c.host = null; // (a song has one room: the copy plays its own sound)
+
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
@@ -449,9 +473,10 @@ function stretchSketch(lane,len) {
   for (const i of lane.handles) points[Math.floor(i*len/lane.vals.length)]=lane.vals[i];
   return {...E.sketchLane(lane,points),on:lane.on??1};
 }
-E.setPatternLength = (s, t, p, len) => {
-  const q = s.tracks[t].patterns[p];
-  const grid=s.tracks[t].mode===3 && q.padSteps?Math.max(len,...q.padSteps):len;
+E.setPatternLength = (s,t,p,len) => E.resizePattern(s.tracks[t],t,p,len);
+E.resizePattern = (tr,t,p,len) => {
+  const q = tr.patterns[p];
+  const grid=tr.mode===3 && q.padSteps?Math.max(len,...q.padSteps):len;
   // a SUB past the new end is cut there; one that starts past it goes (its shown notes stay, past the end)
   /** @type {Op[]} */ const subs = [];
   (q.subs || []).forEach((u, k) => { if (u.s >= grid) subs.push(O.remove(T(t, 'patterns', p, 'subs'), k)); else if (u.s + u.len > grid) subs.push(O.set(T(t, 'patterns', p, 'subs', k, 'len'), grid - u.s)); });

@@ -78,6 +78,7 @@ interface Track {
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   /** the synth on the Table that this track stands at (docs/ROOM-SYNTHS.md) */ stands?: number;
+  roomOut?: number; detached?: number;
   lossSends?: number[];
   auxOut?: number[];
   /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */
@@ -271,6 +272,10 @@ interface SubRect { s: number; len: number; lo: number; hi: number }
 /** ui/os/doc/edits.js: window.S88Edits. Each takes the song (never changes it) and returns the ops that make the edit;
  *  t a track, p a pattern, k a scene or section (as named), i a note or mangle, j a lane. */
 interface S88EditsApi {
+  roomBus(s: Song): number;
+  away(s: Song, t: number): Op;
+  disconnect(s: Song, t: number, g?: number): Op[];
+  leaveRoom(s: Song): Op[];
   followKnobs: (path: Path, knobs: any, prefix: string, map: (n: number) => number) => Op[];
   /** a key's remap when tracks are removed, moved or copied: the desk's logic puts it in (the kernel calls up to no page) */
   keyRemap: null | ((s: Song, map: (t: number) => number) => Op[]);
@@ -305,6 +310,7 @@ interface S88EditsApi {
   addPattern(s: Song, t: number, name: string, len: number): Op[];
   duplicatePattern(s: Song, t: number, p: number): Op[];
   deletePattern(s: Song, t: number, p: number): Op[];
+  resizePattern(tr: Track, t: number, p: number, len: number): Op[];
   setPatternLength(s: Song, t: number, p: number, len: number): Op[];
   musics(pat: Pattern): { at: Path; q: any }[];
   anew(pat: any): any;
@@ -408,6 +414,7 @@ interface OrNode extends SchemaBase { t: 'or'; alts: SchemaNode[] }
 type SchemaNode = NumNode | StrNode | EnumNode | KindNode | ObjNode | ArrNode | AnyNode | OrNode;
 /** ui/os/doc/schema.js: window.S88Schema. The nodes by name (S.song, S.track, S.note ...) and what reads them. */
 interface S88SchemaApi {
+  inputError(s: any): string;
   song: SchemaNode; VERSION: number;
   at(path: Path, node?: SchemaNode): SchemaNode | null;
   def(n: SchemaNode): any;

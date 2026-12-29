@@ -35,8 +35,7 @@ function playback(tr,t,s) {
   return M.newTrack(t, { patch:neutral(), ...mixOf(tr), name:tr.name, color:tr.color, mode:4, patterns,
     div:tr.div, clock:tr.clock, shuffle:tr.shuffle, groove:tr.groove, cur:tr.cur, midiCh:0, clips:[{ media:tr.freeze.media, at:0, lock:0 }] });
 }
-M.playFrozen = s => {
-  if (!s?.tracks?.some(tr => tr.freeze)) return s;
+A.frozenPlayback = s => {
   return { ...s, tracks:s.tracks.map((tr,t) => playback(tr,t,s)),
     automation:(s.automation || []).filter(l => {
       const t = l.target?.track;
@@ -101,8 +100,24 @@ function priorTrack(before,s,t,media) {
   before.tracks.forEach((x,k) => { if (x?.freeze?.media === media) hit.push(k); });
   return hit.length === 1 ? hit[0] : (before.tracks[t]?.freeze?.media === media ? t : -1);
 }
+// A player's instrument can live on the Room track. Its speaker
+// gain follows the live mixer and does not invalidate a print.
+const bodies = new WeakMap();
+function body(s,tr) {
+  const slot = tr.host?.id === 'stand' ? tr.host.state.slot : tr.stands;
+  if (!(slot >= 0)) return;
+  if (!bodies.has(s)) {
+    const room = s.tracks.find(x => x.host?.id === 'tabletop');
+    bodies.set(s,new Map(room?.host.state.things.map(x => [x.slot,x])));
+  }
+  const thing = bodies.get(s).get(slot);
+  if (thing?.kind !== 'speaker' && thing?.kind !== 'synth') return thing;
+  const { LEVEL, ...set } = thing.set || {};
+  return { ...thing,set };
+}
 function sourceChanged(before,s,t,prev = t) {
   const tr = s.tracks[t], was = before.tracks[prev];
+  if (!O.equal(body(before,was),body(s,tr))) return 'thaw';
   if (apart(s,t) && !apart(before,prev)) return 'thaw';
   if (changed(was,tr,before,s) || !O.equal(sourceAuto(before,prev),sourceAuto(s,t))) return 'thaw';
   if (GLOBAL.some(k => !O.equal(before[k],s[k])) || !O.equal(timelineOf(before,prev),timelineOf(s,t)) ||
@@ -119,8 +134,7 @@ function sourceChanged(before,s,t,prev = t) {
   });
   return depChanged ? 'stale' : '';
 }
-D.rules.push((before,s) => {
-  if (!before) return;
+A.freezeRule = (before,s) => {
   const ops = [];
   s.tracks.forEach((tr,t) => {
     const f = tr.freeze;
@@ -132,7 +146,7 @@ D.rules.push((before,s) => {
     else if (state === 'stale' && !f.stale) ops.push(O.set(['tracks',t,'freeze','stale'],1));
   });
   return ops;
-});
+};
 function bounce(s,t,media,from) {
   const tr = s.tracks[t], n = s.tracks.length;
   const ops = E.addTrack(s,{ patch:neutral(), ...mixOf(tr), mode:4, name:(tr.name.slice(0,17) + ' audio'),

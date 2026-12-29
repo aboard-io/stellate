@@ -107,7 +107,8 @@ const toRoomOps = (/** @type {any} */ song, /** @type {any} */ a) => {
     existingT = song.tracks.findIndex((/** @type {any} */ tr) => tr.host?.id === 'builder' && tr.stands === targetSlot);
   }
   if (existingT >= 0) {
-    const ops = [O.set(['tracks', existingT, 'host', 'state'], cleanState)];
+    const mounted = F.mounts(cleanState, song.tracks[existingT], existingT);
+    const ops = [O.set(['tracks', existingT, 'host', 'state'], mounted.state), ...mounted.ops];
     if (s.name) ops.push(O.set(['tracks', existingT, 'name'], s.name.slice(0, 24)));
     // Ensure it stands in the Room
     const after = O.applyAll(song, ops);
@@ -129,7 +130,7 @@ const toRoomOps = (/** @type {any} */ song, /** @type {any} */ a) => {
     }
     return { ops, track: existingT };
   }
-  // Case 2: replacing a Room clockwork slot in place OR adding fresh to Room
+  // A physical clockwork is a source for a new design. Keep it and all its links.
   const rt = song.tracks.findIndex((/** @type {any} */ tr) => tr.host?.id === T.ID);
   const tbl = rt >= 0 ? T.state(song.tracks[rt].host.state, T.loop(song)) : null;
   const oldThing = tbl && targetSlot != null ? T.at(tbl, targetSlot) : null;
@@ -140,26 +141,7 @@ const toRoomOps = (/** @type {any} */ song, /** @type {any} */ a) => {
   const ops = [...kept.ops];
   const newT = kept.track;
   const after = O.applyAll(song, ops);
-  const seatPos = oldThing ? { x: oldThing.x, y: oldThing.y, turn: oldThing.turn } : { x: a.x, y: a.y, turn: a.turn };
-  if (oldThing && F.CLOCKWORK.includes(oldThing.kind)) {
-    // Remove the old fixed clockwork thing and seat the editable Machine Builder machine at the exact same spot
-    const taken = T.acts.take(tbl, { slot: oldThing.slot });
-    if (typeof taken !== 'string') {
-      const base = T.acts.add(taken, { kind: 'speaker', x: seatPos.x, y: seatPos.y, turn: seatPos.turn, set: { LEVEL: Math.round(Math.max(5, Math.min(100, (after.tracks[newT].level ?? 80) / 2))) } }, T.loop(after));
-      if (typeof base !== 'string') {
-        const slot = base.things.at(-1).slot;
-        const cleanNext = T.state({ ...base, strings: base.strings.filter((/** @type {any} */ q) => q[0] !== slot && q[2] !== slot) });
-        ops.push(O.set(['tracks', rt, 'host', 'state'], cleanNext));
-        ops.push(O.set(['tracks', newT, 'stands'], slot));
-        ops.push(O.set(['tracks', newT, 'host', 'state', 'roomSlot'], slot));
-        if (Store.raw('builder')) ops.push(O.set(['labs', 'builder', 'roomSlot'], slot));
-        // Remove any auto-bound stand track that belonged to oldThing
-        const bound = song.tracks.findIndex((/** @type {any} */ tr) => tr.host?.id === 'stand' && tr.host.state?.slot === oldThing.slot);
-        if (bound >= 0) ops.push(...E.removeTrack(O.applyAll(song, ops), bound));
-        return { ops, track: newT, slot };
-      }
-    }
-  }
+  const seatPos = oldThing ? { x: oldThing.x + 65, y: oldThing.y, turn: oldThing.turn } : a;
   // Standard fresh placement into Room (creates Room if absent, seats builder track at a speaker cabinet)
   const roomState = tbl || T.stands.empty();
   const added = T.acts.add(roomState.room ? roomState : { ...roomState, room: T.stands.ROOM }, { kind: 'speaker', x: seatPos.x ?? 0, y: seatPos.y ?? 60, turn: seatPos.turn, set: { LEVEL: Math.round(Math.max(5, Math.min(100, (after.tracks[newT].level ?? 80) / 2))) } }, T.loop(after));

@@ -1,6 +1,6 @@
 // THE ROOM SESSION SHEET (docs/ONE-SONG.md): a score stand / cue chart inside the Room.
 // Shows sections in order, loops per player, what plays now and next, bar-quantized loop switching,
-// adding/copying/naming/reordering sections, and recording live playing into a new section.
+// adding/copying/naming/reordering sections, and preparing a section for a take.
 // Pure view: every edit runs commands in ui/os/app/session.js, arrange.js, notes.js.
 (function (root) {
 'use strict';
@@ -81,7 +81,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
     const key = JSON.stringify([
       M.song.name, M.song.bpm, st.bar, st.activeK,
       st.sections.map(q => [q.k, q.name, q.bars, q.playing, q.next]),
-      st.players.map(p => [p.t, p.name, p.body, p.mute, p.solo, p.playingPat, p.queuedPat, p.patterns.map(x => [x.name, x.notes])]),
+      st.players.map(p => [p.t, p.name, p.slot, p.body, p.mute, p.solo, p.playingPat, p.queuedPat, p.patterns.map(x => [x.name, x.notes])]),
       A.playing?.() ? 1 : 0,
     ]);
     if (!force && key === lastKey) return;
@@ -128,7 +128,6 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
             type: 'button', class: 'rs-sec-go',
             title: msg('session-launch-tip'),
             onclick: () => {
-              A.sessionLive.nextSection = sec.k;
               if (A.playing?.() && C.when('section.launch', { k: sec.k })) run('section.launch', { k: sec.k });
               else run('transport.locate', { bar: sec.from });
               paint(true);
@@ -178,7 +177,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
               host?.changed?.(pl.t);
               if (pl.slot >= 0 && onFocusSlot) onFocusSlot(pl.slot);
             },
-          }, h('strong', null, pl.name), pl.body ? h('small', null, pl.body) : null),
+          }, h('strong', null, pl.name), h('small', null, pl.slot < 0 ? 'Unseated' : pl.body)),
           h('div', { class: 'rs-pmix' },
             h('button', {
               type: 'button', class: 'rs-mini' + (pl.mute ? ' is-on' : ''),
@@ -208,10 +207,11 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
             type: 'button', class: 'rs-pad rs-add-loop',
             'aria-label': msg('session-new-loop'),
             onclick: () => {
-              A.selectTrack(pl.t);
-              if (run('pattern.new', {}) !== false) {
-                const np = M.song.tracks[pl.t].patterns.length - 1;
-                run('session.switch', { t: pl.t, p: np, k: st.activeK });
+              const t = pl.t, k = st.activeK, value = pl.patterns.length;
+              const len = pl.patterns[pl.playingPat]?.len || 16;
+              if (run('cell.newNotes', { t,k,len,open:false }) !== false) {
+                A.selectTrack(t);
+                if (A.playing()) run('pattern.queue', { t,value,light:true });
                 paint(true);
               }
             },
