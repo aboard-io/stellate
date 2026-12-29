@@ -168,7 +168,7 @@ const catalog = presets => (presets || []).flatMap(p => {
 });
 /** what each part of the difference weighs: a bar's harmonics say little, its bands and its ringing much */
 function weights(op) {
-  if (isDrum(op)) return { H: 0.05, T: 1, A: 0.6, N: 0.05, B: 1, C: 0.8, L: 0.4, D: 0.9 };
+  if (isDrum(op)) return { H: 0, T: 1, A: 0.6, N: 0, B: 1.5, C: 0.8, L: 0.4, D: 0.9 };
   if (op.type === 'BRASS' && op.wave === 5) return { H: 1, T: 0.5, A: 0.5, N: 0.3, B: 1.2, C: 0.3, L: 0.15, D: 0.5 };
   if (op.type === 'WIND' && op.wave === 17) return { H: 1, T: 0.25, A: 0.25, N: 0.45, B: 1.0, C: 0.3, L: 0.15, D: 0.5 };
   return inharmonic(op) ? { H: 0.25, T: 0.1, A: 0.3, N: 0.1, B: 1, C: 0.2, L: 0.1, D: 0.8 }
@@ -223,8 +223,8 @@ function dims(op) {
 function job(model, notes, held = [], { evals = 3000, seed = 1, stale, pull } = {}) {
   const w = weights(model.op), drum = isDrum(model.op);
   const cornett = model.op.type === 'BRASS' && model.op.wave === 5, shehnai = model.op.type === 'WIND' && model.op.wave === 17;
-  stale ??= cornett || shehnai ? 5 : 3;
-  pull ??= 2;
+  stale ??= cornett || shehnai || drum ? 5 : 3;
+  pull ??= drum ? 0.4 : cornett ? 0.5 : 2;
   // threads is fixed: the search's first step depends on it, and the same recording is to give the same model anywhere
   return { kind: 'op', type: model.op.type, sr: RATE, threads: 12, seed, sigma0: 0.22, budget: 1, gens: 60, maxEvals: evals, stale, pull,
     cDead: drum ? 0 : 15, ...(drum ? { drum: 1 } : {}),

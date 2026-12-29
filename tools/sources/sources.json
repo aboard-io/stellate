@@ -1,0 +1,2601 @@
+[
+  {
+    "id": "iowa",
+    "title": "Musical Instrument Samples",
+    "maker": "University of Iowa Electronic Music Studios",
+    "year": "2001, 2011, 2013 and other sessions",
+    "page": "https://theremin.music.uiowa.edu/MIS.html",
+    "doi": "unknown",
+    "license": "“may be downloaded and used for any projects, without restrictions”",
+    "licenseAt": "MIS.html, local _tools/pages/MIS.html (see also drums/README.txt)",
+    "verdict": "open",
+    "folders": [
+      "drums/cymbals-iowa",
+      "drums/gongs-iowa",
+      "drums/handpercussion-iowa",
+      "flutes-reeds/altoflute-iowa",
+      "flutes-reeds/bassflute-iowa",
+      "flutes-reeds/bassoon-iowa",
+      "flutes-reeds/clarinet-bass-iowa",
+      "flutes-reeds/clarinet-bb-iowa",
+      "flutes-reeds/clarinet-eb-iowa",
+      "flutes-reeds/flute-iowa",
+      "flutes-reeds/oboe-iowa",
+      "guitars/classical-iowa",
+      "mallets/bells-iowa",
+      "mallets/crotales-iowa",
+      "mallets/marimba-iowa",
+      "mallets/vibraphone-iowa",
+      "mallets/xylophone-iowa",
+      "piano-iowa",
+      "strings/cello-iowa",
+      "strings/doublebass-iowa",
+      "strings/viola-iowa",
+      "strings/violin-iowa",
+      "winds-iowa"
+    ],
+    "note": "Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed.",
+    "bytes": 7507664185,
+    "files": 2538,
+    "terms_read": true
+  },
+  {
+    "id": "vcsl",
+    "title": "Versilian Community Sample Library",
+    "maker": "Versilian Studios LLC",
+    "year": "unknown",
+    "page": "https://github.com/sgossner/VCSL",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "ui/CREDITS.txt:97 and family README.txt entries",
+    "verdict": "open",
+    "folders": [
+      "drums/vcsl",
+      "flutes-reeds/baroque-alto-recorder-vcsl",
+      "flutes-reeds/baroque-bass-recorder-vcsl",
+      "flutes-reeds/baroque-soprano-recorder-vcsl",
+      "flutes-reeds/baroque-tenor-recorder-vcsl",
+      "flutes-reeds/ocarina-small-vcsl",
+      "flutes-reeds/ocarina-typical-vcsl",
+      "flutes-reeds/tenorsax-vcsl",
+      "guitars/dantranh-vcsl",
+      "guitars/harp-vcsl-concert",
+      "guitars/harp-vcsl-folk",
+      "keys/grand-vcsl-kawai",
+      "keys/harpsichord-vcsl-english",
+      "keys/harpsichord-vcsl-flemish",
+      "keys/harpsichord-vcsl-french",
+      "keys/harpsichord-vcsl-italian",
+      "keys/harpsichord-vcsl-unk",
+      "keys/upright-vcsl-knight",
+      "keys/upright-vcsl-yamaha",
+      "mallets/glockenspiel-vcsl",
+      "mallets/marimba-vcsl",
+      "mallets/tubular-bells-1-vcsl",
+      "mallets/tubular-bells-2-vcsl",
+      "mallets/vibraphone-vcsl",
+      "mallets/xylophone-vcsl",
+      "organs/harmonica-hohner-special20-c-vcsl",
+      "organs/harmonica-hohner-special20-f-vcsl",
+      "organs/harmonica-hohner-super64-vcsl",
+      "organs/pipeorgan-vcsl",
+      "organs/renaissance-organ-vcsl"
+    ],
+    "note": "Recording attribution according to the local family README. No external license verification.",
+    "bytes": 4186255683,
+    "files": 3303,
+    "terms_read": true
+  },
+  {
+    "id": "vsco",
+    "title": "VSCO 2 Community Edition",
+    "maker": "Versilian Studios, Sam Gossner and Simon Dalzell",
+    "year": "2016",
+    "page": "https://github.com/sgossner/VSCO-2-CE",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "keys/README.txt, strings/README.txt and flutes-reeds/README.txt, open-more/vsco2-more/files/LICENSE and Readme.txt",
+    "verdict": "open",
+    "folders": [
+      "flutes-reeds/piccolo-vsco2",
+      "keys/upright-vsco2-nr1",
+      "keys/upright-vsco2-player",
+      "strings/doublebass-vsco2",
+      "open-more/vsco2-more"
+    ],
+    "note": "Readme.txt §2 “You are permitted to use these samples for ANY purpose.”",
+    "bytes": 935939332,
+    "files": 825,
+    "terms_read": true
+  },
+  {
+    "id": "tiny",
+    "title": "TinySOL",
+    "maker": "Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz",
+    "year": "2020",
+    "page": "https://zenodo.org/records/3685367",
+    "doi": "10.5281/zenodo.3685367",
+    "license": "CC BY 4.0",
+    "licenseAt": "strings/README.txt and organs/README.txt, Zenodo record, open-more/tinysol-all/SOURCE.json",
+    "verdict": "open",
+    "folders": [
+      "organs/accordion-tinysol",
+      "strings/tinysol",
+      "open-more/tinysol-all"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 1415765678,
+    "files": 2334,
+    "terms_read": true
+  },
+  {
+    "id": "fluid",
+    "title": "FluidR3 GM",
+    "maker": "Frank Wen",
+    "year": "2000–2002, 2008",
+    "page": "http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz",
+    "doi": "unknown",
+    "license": "MIT",
+    "licenseAt": "SoundFont COPYING reproduced in ui/CREDITS.txt:51",
+    "verdict": "open",
+    "folders": [],
+    "note": "GM card input 148398306 bytes, SHA-256 74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0. Full ROM build used Debian release, GM card used Ubuntu.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "fsbs-rom",
+    "title": "FSBS clean, jazz and dist1 SF2 banks",
+    "maker": "FreePats",
+    "year": "2022, 2026",
+    "page": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "bank READMEs quoted in ui/CREDITS.txt:79",
+    "verdict": "open",
+    "folders": [],
+    "note": "Processed versions of FSBS direct. Distortion bank page in credits line 89.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "kit",
+    "title": "Virtuosity Drums",
+    "maker": "Austin McMahon / Virtuosity",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/virtuosity_drums",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "drums/README.txt:142–151, kit-virtuosity/README.md and LICENSE",
+    "verdict": "open",
+    "folders": [
+      "drums/kit-virtuosity"
+    ],
+    "note": "Recording attribution according to the local family README. No external license verification.",
+    "bytes": 446406735,
+    "files": 1725
+  },
+  {
+    "id": "pan",
+    "title": "jSteelDrum",
+    "maker": "Jeff Learman",
+    "year": "2021",
+    "page": "https://github.com/sfzinstruments/jlearman.SteelDrum",
+    "doi": "unknown",
+    "license": "The Unlicense",
+    "licenseAt": "drums/README.txt:278–284, steelpan-jlearman/README.md:32 and LICENSE",
+    "verdict": "unknown",
+    "folders": [
+      "drums/steelpan-jlearman"
+    ],
+    "note": "Unlicense file refers to software. Local inventory assigns it to samples but no recording-specific grant confirmed.",
+    "bytes": 38469730,
+    "files": 368
+  },
+  {
+    "id": "tabla",
+    "title": "Tabla strokes dataset",
+    "maker": "Subodh Deolekar",
+    "year": "2020",
+    "page": "https://zenodo.org/records/4327350",
+    "doi": "10.5281/zenodo.4327350",
+    "license": "CC BY 4.0",
+    "licenseAt": "Zenodo record, ui/CREDITS.txt:610",
+    "verdict": "open",
+    "folders": [
+      "drums/tabla-zenodo"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 42796092,
+    "files": 650
+  },
+  {
+    "id": "rhodes",
+    "title": "jRhodes3d",
+    "maker": "Jeff Learman",
+    "year": "circa 2006",
+    "page": "https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "doi": "unknown",
+    "license": "CC BY 4.0",
+    "licenseAt": "epianos/rhodes-jrhodes3d/LICENSE for samples, not earlier NC release",
+    "verdict": "open",
+    "folders": [
+      "epianos/rhodes-jrhodes3d"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 22884538,
+    "files": 65
+  },
+  {
+    "id": "greg",
+    "title": "CP80, Wurlitzer EP200 and Pianet T",
+    "maker": "Greg Sullivan",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/GregSullivan.E-Pianos",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "epianos/gregsullivan/LICENSE and README.md",
+    "verdict": "open",
+    "folders": [
+      "epianos/gregsullivan"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 21443484,
+    "files": 172
+  },
+  {
+    "id": "mtg",
+    "title": "Solo Saxophones",
+    "maker": "Music Technology Group (UPF), prepared by kinwie",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/MTG.SoloSax",
+    "doi": "unknown",
+    "license": "CC BY 4.0",
+    "licenseAt": "flutes-reeds/saxes-mtg/README.md:35, four Freesound packs",
+    "verdict": "open",
+    "folders": [
+      "flutes-reeds/bari-mtg-wav",
+      "flutes-reeds/saxes-mtg"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 78084710,
+    "files": 493,
+    "terms_read": true
+  },
+  {
+    "id": "egfx",
+    "title": "EGFxSet clean",
+    "maker": "Hegel Pedroza, Gerardo Meza, Iran R. Roman",
+    "year": "unknown",
+    "page": "https://zenodo.org/records/7044411",
+    "doi": "10.5281/zenodo.7044411",
+    "license": "CC BY 4.0",
+    "licenseAt": "Zenodo record, guitars/README.txt:171",
+    "verdict": "open",
+    "folders": [
+      "guitars/electric-egfxset-clean"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 498913962,
+    "files": 690
+  },
+  {
+    "id": "ganjo",
+    "title": "Six-string banjo",
+    "maker": "itsclipping",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/ganjo",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/ganjo/LICENSE.md and README.md",
+    "verdict": "open",
+    "folders": [
+      "guitars/ganjo"
+    ],
+    "note": "Recording attribution according to the local family README. No external license verification.",
+    "bytes": 24480172,
+    "files": 61
+  },
+  {
+    "id": "sitar",
+    "title": "Discord GM 105 Sitar",
+    "maker": "Dr. Narayan Bhagawan Raikar",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/sitar-discordgm/105-Sitar/readme.md",
+    "verdict": "open",
+    "folders": [
+      "guitars/sitar-discordgm"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 10134258,
+    "files": 45
+  },
+  {
+    "id": "discord-shanai",
+    "title": "Discord GM 112 Shanai",
+    "maker": "Dr. Narayan Bhagawan Raikar",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-more/discord-shanai/files/Discord GM/Melodic/112-Shanai/readme.md",
+    "verdict": "open",
+    "folders": [
+      "open-more/discord-shanai"
+    ],
+    "note": "Contributed by Dr. Narayan Bhagawan Raikar under CC0 license (commit 7a9c478fe331f94f246d33332f0adedb25bbbe27). 17 notes A3–C6 (Shn06..Shn22.flac) refitted for shehnai.",
+    "bytes": 9046837,
+    "files": 24,
+    "terms_read": true
+  },
+  {
+    "id": "martin",
+    "title": "Discord GM Martin HD-28",
+    "maker": "Jeff Learman",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/steel-discordgm-martin SFZ header lines 2–4",
+    "verdict": "open",
+    "folders": [
+      "guitars/steel-discordgm-martin"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3150652,
+    "files": 15
+  },
+  {
+    "id": "upright",
+    "title": "Double bass pizzicato",
+    "maker": "D. Smolken",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/dsmolken.double-bass",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/README.txt and guitars/upright-dsmolken license",
+    "verdict": "open",
+    "folders": [
+      "guitars/upright-dsmolken"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 140712046,
+    "files": 187
+  },
+  {
+    "id": "meat",
+    "title": "Meatbass",
+    "maker": "Karoryfer",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/karoryfer.meatbass",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/README.txt and guitars/upright-karoryfer-meatbass license",
+    "verdict": "open",
+    "folders": [
+      "guitars/upright-karoryfer-meatbass",
+      "strings/doublebass-karoryfer-meatbass"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 231038446,
+    "files": 434
+  },
+  {
+    "id": "bigcat",
+    "title": "Cello",
+    "maker": "Karoryfer / bigcat",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/karoryfer-bigcat.cello",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "strings/README.txt and strings/cello-karoryfer-bigcat license",
+    "verdict": "open",
+    "folders": [
+      "strings/cello-karoryfer-bigcat"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 141334320,
+    "files": 479
+  },
+  {
+    "id": "dark",
+    "title": "Black and Blue basses",
+    "maker": "Karoryfer",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/README.txt and guitars/bass-karoryfer-darkblack license",
+    "verdict": "open",
+    "folders": [
+      "guitars/bass-karoryfer-darkblack"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 572841962,
+    "files": 1344
+  },
+  {
+    "id": "green",
+    "title": "Black and Green guitars",
+    "maker": "Brian Wood / Karoryfer",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/karoryfer.black-and-green-guitars",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/README.txt and guitars/electric-karoryfer-black-green license",
+    "verdict": "open",
+    "folders": [
+      "guitars/electric-karoryfer-black-green"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 544028976,
+    "files": 1396
+  },
+  {
+    "id": "emily",
+    "title": "Emily guitar",
+    "maker": "D. Smolken / Karoryfer",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/karoryfer.emilyguitar",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/README.txt and guitars/electric-karoryfer-emily license",
+    "verdict": "open",
+    "folders": [
+      "guitars/electric-karoryfer-emily"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 124950240,
+    "files": 323
+  },
+  {
+    "id": "shiny",
+    "title": "Shiny guitar",
+    "maker": "D. Smolken / Karoryfer",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/karoryfer.shinyguitar",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "guitars/README.txt and guitars/archtop-karoryfer-shiny license",
+    "verdict": "open",
+    "folders": [
+      "guitars/archtop-karoryfer-shiny"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 459254688,
+    "files": 846
+  },
+  {
+    "id": "salamander",
+    "title": "Salamander Grand Piano V3",
+    "maker": "Alexander Holm",
+    "year": "unknown",
+    "page": "https://archive.org/details/SalamanderGrandPianoV3",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "keys/grand-salamander/LICENSE.txt and docs/PIANO.md:3005",
+    "verdict": "open",
+    "folders": [
+      "keys/grand-salamander",
+      "../../Library/Caches/Stellate/Yamaha"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 513973946,
+    "files": 519
+  },
+  {
+    "id": "celesta",
+    "title": "A sampled celesta",
+    "maker": "Neil Bickford",
+    "year": "2019",
+    "page": "https://gitlab.com/echoparallax/a-sampled-celesta",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "mallets/celesta-bickford/README.md:124,140 and LICENSE:1 explicitly cover audio",
+    "verdict": "open",
+    "folders": [
+      "mallets/celesta-bickford"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 184176736,
+    "files": 1
+  },
+  {
+    "id": "euterpea",
+    "title": "Euterpea harmonium",
+    "maker": "donyaquick",
+    "year": "unknown",
+    "page": "https://freesound.org/people/donyaquick/sounds/330410/",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "organs/README.txt quotes sample page 330410, not software license",
+    "verdict": "open",
+    "folders": [
+      "organs/harmonium-euterpea"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 104507944,
+    "files": 37
+  },
+  {
+    "id": "hang",
+    "title": "Hang D minor",
+    "maker": "Gonzalo and Roberto / FreePats",
+    "year": "2017",
+    "page": "https://github.com/freepats/hang-D-minor",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "drums/hang-freepats"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "bytes": 13675199,
+    "files": 51
+  },
+  {
+    "id": "world",
+    "title": "World percussion",
+    "maker": "FreePats",
+    "year": "2020",
+    "page": "https://github.com/freepats/world-percussion",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "drums/worldpercussion-freepats"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "bytes": 7677225,
+    "files": 196
+  },
+  {
+    "id": "yr",
+    "title": "YR finger and picked bass",
+    "maker": "Andrea Biasior / FreePats",
+    "year": "2019",
+    "page": "https://github.com/freepats/electric-bass-YR",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "guitars/bass-freepats-yr-finger",
+      "guitars/bass-freepats-yr-picked"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 6268025,
+    "files": 25
+  },
+  {
+    "id": "fsbs",
+    "title": "FSBS direct",
+    "maker": "FreePats",
+    "year": "2022",
+    "page": "https://github.com/freepats/electric-guitar-FSBS-direct",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "guitars/electric-freepats-fsbs-direct"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 78523186,
+    "files": 122
+  },
+  {
+    "id": "uke",
+    "title": "Ukulele",
+    "maker": "Mateusz Dąbrowski / FreePats",
+    "year": "2026",
+    "page": "https://github.com/freepats/ukulele1",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "guitars/ukulele-freepats"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 2514949,
+    "files": 15
+  },
+  {
+    "id": "hn",
+    "title": "Button Accordion HN",
+    "maker": "Jeff Stauffer / FreePats",
+    "year": "2023",
+    "page": "https://github.com/freepats/button-accordion-HN",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "organs/accordion-freepats-hn"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 4458595,
+    "files": 34
+  },
+  {
+    "id": "kw",
+    "title": "Upright Piano KW",
+    "maker": "Gonzalo and Roberto / FreePats",
+    "year": "2017",
+    "page": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#UprightKW",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "keys/upright-freepats-kw"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 32799608,
+    "files": 66
+  },
+  {
+    "id": "classical",
+    "title": "Spanish classical guitar",
+    "maker": "Roberto / FreePats",
+    "year": "2008",
+    "page": "https://freepats.zenvoid.org/Guitar/SpanishClassicalGuitar/SpanishClassicalGuitar-SFZ+FLAC-20190618.7z",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "guitars/classical-freepats"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5287842,
+    "files": 48
+  },
+  {
+    "id": "kalimba",
+    "title": "Kalimba",
+    "maker": "Xavimart, Gonzalo and Roberto / FreePats",
+    "year": "2019",
+    "page": "https://freepats.zenvoid.org/Ethnic/Kalimba/Kalimba-SFZ-20190723.tar.xz",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "FreePats archive readme in listed folder, family README.txt",
+    "verdict": "open",
+    "folders": [
+      "drums/kalimba-freepats"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 14798708,
+    "files": 45
+  },
+  {
+    "id": "cello-bow-kinematics",
+    "title": "Dataset to \"A method for the reproduction of cello bow kinematics using a robotic arm and motion capture\"",
+    "maker": "Pàmies-Vilà, Montserrat",
+    "year": "unknown",
+    "page": "https://zenodo.org/records/10696680",
+    "doi": "10.5281/zenodo.10696680",
+    "license": "CC BY 4.0",
+    "licenseAt": "measured/cello-bow-kinematics/SOURCE.md:7, Zenodo record",
+    "verdict": "open",
+    "folders": [
+      "measured/cello-bow-kinematics"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "bytes": 37760609,
+    "files": 9
+  },
+  {
+    "id": "cello-six-players",
+    "title": "Motion-capture & audio recordings of contemporary bowing techniques on the cello by six experienced cellists",
+    "maker": "Pàmies-Vilà, Montserrat",
+    "year": "unknown",
+    "page": "https://zenodo.org/records/17207713",
+    "doi": "10.5281/zenodo.17207713",
+    "license": "CC BY 4.0",
+    "licenseAt": "measured/cello-six-players/SOURCE.md:7, Zenodo record",
+    "verdict": "open",
+    "folders": [
+      "measured/cello-six-players"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "bytes": 824279703,
+    "files": 10
+  },
+  {
+    "id": "guitar-mores",
+    "title": "Archive for the acoustical documentation of classical Spanish guitars, flamenco guitars and romantic guitars from private and public collections – bridge mobility",
+    "maker": "Robert Mores",
+    "year": "unknown",
+    "page": "https://zenodo.org/records/4604577",
+    "doi": "10.5281/zenodo.4604577",
+    "license": "CC BY 4.0",
+    "licenseAt": "measured/guitar-mores/SOURCE.md:7, Zenodo record",
+    "verdict": "open",
+    "folders": [
+      "measured/guitar-mores"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "bytes": 1101118729,
+    "files": 343
+  },
+  {
+    "id": "cello-bowed-responses",
+    "title": "A collection of bowed responses of cello strings (part 4)",
+    "maker": "Lampis, Alessio",
+    "year": "unknown",
+    "page": "https://zenodo.org/records/17782565",
+    "doi": "10.5281/zenodo.17782565",
+    "license": "CC BY 4.0",
+    "licenseAt": "measured/cello-bowed-responses/SOURCE.md:7, Zenodo record",
+    "verdict": "open",
+    "folders": [
+      "measured/cello-bowed-responses"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "bytes": 14978195422,
+    "files": 2
+  },
+  {
+    "id": "violin-cnsm",
+    "title": "CNSM Dataset",
+    "maker": "Pauget Ballesteros, Hugo",
+    "year": "unknown",
+    "page": "https://zenodo.org/records/18696785",
+    "doi": "10.5281/zenodo.18696785",
+    "license": "CC BY 4.0",
+    "licenseAt": "measured/violin-cnsm/SOURCE.md:7, Zenodo record",
+    "verdict": "open",
+    "folders": [
+      "measured/violin-cnsm"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings. Local holding only. No fit attributed.",
+    "bytes": 212,
+    "files": 1
+  },
+  {
+    "id": "vocal",
+    "title": "VocalSet",
+    "maker": "Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo",
+    "year": "2018",
+    "page": "https://zenodo.org/records/1442513",
+    "doi": "10.5281/zenodo.1442513",
+    "license": "CC BY 4.0",
+    "licenseAt": "Zenodo record, voice/README.txt:28 and ui/CREDITS.txt:244",
+    "verdict": "open",
+    "folders": [
+      "voice/vocalset"
+    ],
+    "note": "The study copy is VocalSet11.zip extracted (1.1). ui/CREDITS.txt:246 names 1.2 for the 200-cycle ROM, same Zenodo record. No 1.2 input hash confirmed.",
+    "bytes": 2792209216,
+    "files": 3613
+  },
+  {
+    "id": "irish",
+    "title": "The Irish Melodies",
+    "maker": "Michael J. O’Donnell",
+    "year": "unknown",
+    "page": "https://archive.org/details/TheIrishMelodies",
+    "doi": "unknown",
+    "license": "CC BY-SA 3.0 (share-alike)",
+    "licenseAt": "voice/irish-melodies/NOTICE.txt",
+    "verdict": "open",
+    "folders": [
+      "voice/irish-melodies"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 84815266,
+    "files": 7
+  },
+  {
+    "id": "carols",
+    "title": "Christmas Carol Collection",
+    "maker": "LibriVox",
+    "year": "2011",
+    "page": "https://archive.org/details/christmascarols2011_1112_librivox",
+    "doi": "unknown",
+    "license": "Public domain",
+    "licenseAt": "voice/carols-2011/NOTICE.txt",
+    "verdict": "open",
+    "folders": [
+      "voice/carols-2011"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 1527781884,
+    "files": 75
+  },
+  {
+    "id": "lehrer",
+    "title": "Comic songs",
+    "maker": "Tom Lehrer",
+    "year": "unknown",
+    "page": "https://tomlehrersongs.com",
+    "doi": "unknown",
+    "license": "unknown for recordings",
+    "licenseAt": "voice/lehrer/NOTICE.txt",
+    "verdict": "unknown",
+    "folders": [
+      "voice/lehrer"
+    ],
+    "note": "2022 notice here names music and lyrics. Recording rights unresolved.",
+    "bytes": 3658336721,
+    "files": 232
+  },
+  {
+    "id": "jukebox",
+    "title": "National Jukebox old records",
+    "maker": "Library of Congress",
+    "year": "unknown",
+    "page": "https://www.loc.gov/collections/national-jukebox/",
+    "doi": "unknown",
+    "license": "Public domain per project, scope unknown",
+    "licenseAt": "docs/SINGER.md:226, voice/jukebox/index.json",
+    "verdict": "unknown",
+    "folders": [
+      "voice/jukebox"
+    ],
+    "note": "Selected takes not logged. Local index names performers, years and individual archive IDs.",
+    "bytes": 6748566111,
+    "files": 493
+  },
+  {
+    "id": "cc62580",
+    "title": "It's Ready",
+    "maker": "ejc",
+    "year": "2020",
+    "page": "https://ccmixter.org/files/ejc/62580",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 13459721,
+    "files": 1
+  },
+  {
+    "id": "cc60755",
+    "title": "Jolly Old Saint Nicholas",
+    "maker": "mindmapthat",
+    "year": "2019",
+    "page": "https://ccmixter.org/files/mindmapthat/60755",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 4032478,
+    "files": 1
+  },
+  {
+    "id": "cc43309",
+    "title": "Alice In the City",
+    "maker": "orrisroot",
+    "year": "2013",
+    "page": "https://ccmixter.org/files/orrisroot/43309",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 8139801,
+    "files": 1
+  },
+  {
+    "id": "cc55876",
+    "title": "Missing Person",
+    "maker": "orrisroot",
+    "year": "2017",
+    "page": "https://ccmixter.org/files/orrisroot/55876",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/publicdomain/zero/1.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 7447458,
+    "files": 1
+  },
+  {
+    "id": "cc64915",
+    "title": "Justice Come Quickly (pell)",
+    "maker": "snowflake",
+    "year": "2022",
+    "page": "https://ccmixter.org/files/snowflake/64915",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 19200342,
+    "files": 1
+  },
+  {
+    "id": "cc46165",
+    "title": "A Foolish Game (pell)",
+    "maker": "snowflake",
+    "year": "2014",
+    "page": "https://ccmixter.org/files/snowflake/46165",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 10031494,
+    "files": 1
+  },
+  {
+    "id": "cc65540",
+    "title": "slow toxin (red-eyed beast)",
+    "maker": "katarina_rose",
+    "year": "2022",
+    "page": "https://ccmixter.org/files/katarina_rose/65540",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 6408068,
+    "files": 1
+  },
+  {
+    "id": "cc49521",
+    "title": "Motherless Child",
+    "maker": "libraryowl",
+    "year": "2015",
+    "page": "https://ccmixter.org/files/libraryowl/49521",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 2335181,
+    "files": 1
+  },
+  {
+    "id": "cc20578",
+    "title": "24 Ton Elephant A Cappella",
+    "maker": "Kaer_Trouz",
+    "year": "2009",
+    "page": "https://ccmixter.org/files/Kaer_Trouz/20578",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 6277282,
+    "files": 1
+  },
+  {
+    "id": "cc64438",
+    "title": "Ashes and Dreams - I Believe (main vocal)",
+    "maker": "DustyZonda",
+    "year": "2021",
+    "page": "https://ccmixter.org/files/DustyZonda/64438",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 7378944,
+    "files": 1
+  },
+  {
+    "id": "cc64150",
+    "title": "Taken",
+    "maker": "Ansa",
+    "year": "2021",
+    "page": "https://ccmixter.org/files/Ansa/64150",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 8388556,
+    "files": 1
+  },
+  {
+    "id": "cc55540",
+    "title": "Altar",
+    "maker": "Zutsuri",
+    "year": "2017",
+    "page": "https://ccmixter.org/files/Zutsuri/55540",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 10436751,
+    "files": 1
+  },
+  {
+    "id": "cc10272",
+    "title": "Don Quixote - (with guitar, vocals only attatched)",
+    "maker": "narva9",
+    "year": "2007",
+    "page": "https://ccmixter.org/files/narva9/10272",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3853628,
+    "files": 1
+  },
+  {
+    "id": "cc28576",
+    "title": "Picture Me",
+    "maker": "Beholdthebutterfly",
+    "year": "2010",
+    "page": "https://ccmixter.org/files/Beholdthebutterfly/28576",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3365452,
+    "files": 1
+  },
+  {
+    "id": "cc62096",
+    "title": "[Rhiannon] Holding Tighter Acapella",
+    "maker": "ascension",
+    "year": "2020",
+    "page": "https://ccmixter.org/files/ascension/62096",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 10594264,
+    "files": 1
+  },
+  {
+    "id": "cc29835",
+    "title": "Amazing_Grace_by_Queenie",
+    "maker": "queeniemusic",
+    "year": "2010",
+    "page": "https://ccmixter.org/files/queeniemusic/29835",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 7650997,
+    "files": 1
+  },
+  {
+    "id": "cc32831",
+    "title": "Sueños perdidos",
+    "maker": "SanchezBand",
+    "year": "2011",
+    "page": "https://ccmixter.org/files/SanchezBand/32831",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 8867784,
+    "files": 1
+  },
+  {
+    "id": "cc56847",
+    "title": "Traveling Lights",
+    "maker": "lisadb",
+    "year": "2017",
+    "page": "https://ccmixter.org/files/lisadb/56847",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3333058,
+    "files": 1
+  },
+  {
+    "id": "cc37126",
+    "title": "I need U",
+    "maker": "anny2k",
+    "year": "2012",
+    "page": "https://ccmixter.org/files/anny2k/37126",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 1899648,
+    "files": 1
+  },
+  {
+    "id": "cc47456",
+    "title": "Homesick",
+    "maker": "kizzylotus",
+    "year": "2014",
+    "page": "https://ccmixter.org/files/kizzylotus/47456",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3213315,
+    "files": 1
+  },
+  {
+    "id": "cc11367",
+    "title": "It's a Long Way Up",
+    "maker": "Briareus",
+    "year": "2007",
+    "page": "https://ccmixter.org/files/Briareus/11367",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 7317830,
+    "files": 1
+  },
+  {
+    "id": "cc6343",
+    "title": "Ophelia's Song (Vocals)",
+    "maker": "musetta",
+    "year": "2006",
+    "page": "https://ccmixter.org/files/musetta/6343",
+    "doi": "unknown",
+    "license": "CC BY 2.5",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/2.5/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3254693,
+    "files": 1
+  },
+  {
+    "id": "cc23625",
+    "title": "Good-night not good-bye",
+    "maker": "myvanillaworld",
+    "year": "2009",
+    "page": "https://ccmixter.org/files/myvanillaworld/23625",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3219456,
+    "files": 1
+  },
+  {
+    "id": "cc49677",
+    "title": "My Misspent Youth",
+    "maker": "Mr_Yesterday",
+    "year": "2015",
+    "page": "https://ccmixter.org/files/Mr_Yesterday/49677",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3976935,
+    "files": 1
+  },
+  {
+    "id": "cc58925",
+    "title": "I Lost the Blues",
+    "maker": "Mr_Yesterday",
+    "year": "2018",
+    "page": "https://ccmixter.org/files/Mr_Yesterday/58925",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3016128,
+    "files": 1
+  },
+  {
+    "id": "cc64470",
+    "title": "Fight The Blues For Christmas (2021)",
+    "maker": "speck",
+    "year": "2021",
+    "page": "https://ccmixter.org/files/speck/64470",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5006325,
+    "files": 1
+  },
+  {
+    "id": "cc64415",
+    "title": "3 Funky Kings",
+    "maker": "admiralbob77",
+    "year": "2021",
+    "page": "https://ccmixter.org/files/admiralbob77/64415",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5852936,
+    "files": 1
+  },
+  {
+    "id": "cc30047",
+    "title": "Light Me On Fire (pella)",
+    "maker": "admiralbob77",
+    "year": "2011",
+    "page": "https://ccmixter.org/files/admiralbob77/30047",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 6267968,
+    "files": 1
+  },
+  {
+    "id": "cc57922",
+    "title": "The Parting Glass",
+    "maker": "scomber",
+    "year": "2018",
+    "page": "https://ccmixter.org/files/scomber/57922",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 7421955,
+    "files": 1
+  },
+  {
+    "id": "cc35976",
+    "title": "I Can't Remember When - Lead Vox",
+    "maker": "KungFuFrijters",
+    "year": "2012",
+    "page": "https://ccmixter.org/files/KungFuFrijters/35976",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5015555,
+    "files": 1
+  },
+  {
+    "id": "cc24682",
+    "title": "Again and Again (pella)",
+    "maker": "cuajitoben",
+    "year": "2010",
+    "page": "https://ccmixter.org/files/cuajitoben/24682",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5706552,
+    "files": 1
+  },
+  {
+    "id": "cc16619",
+    "title": "Temporary Happy (vocals)",
+    "maker": "duckett",
+    "year": "2008",
+    "page": "https://ccmixter.org/files/duckett/16619",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 1585155,
+    "files": 1
+  },
+  {
+    "id": "cc26428",
+    "title": "Suzy And Johnny Save The Planet - Pella",
+    "maker": "dwb",
+    "year": "2010",
+    "page": "https://ccmixter.org/files/dwb/26428",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 7285073,
+    "files": 1
+  },
+  {
+    "id": "cc23670",
+    "title": "Sweet 16",
+    "maker": "Tenny",
+    "year": "2009",
+    "page": "https://ccmixter.org/files/Tenny/23670",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 2504468,
+    "files": 1
+  },
+  {
+    "id": "cc44572",
+    "title": "It's a Long Way to Tipperary",
+    "maker": "glennobrien",
+    "year": "2013",
+    "page": "https://ccmixter.org/files/glennobrien/44572",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 561780,
+    "files": 1
+  },
+  {
+    "id": "cc49088",
+    "title": "Big Stocks Are Falling - Acappella",
+    "maker": "doxent",
+    "year": "2015",
+    "page": "https://ccmixter.org/files/doxent/49088",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5020703,
+    "files": 1
+  },
+  {
+    "id": "cc68869",
+    "title": "Romantic Apathy",
+    "maker": "Coruscate",
+    "year": "2024",
+    "page": "https://ccmixter.org/files/Coruscate/68869",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3882885,
+    "files": 1
+  },
+  {
+    "id": "cc35429",
+    "title": "Gonna Love You More",
+    "maker": "ramblinglibrarian",
+    "year": "2012",
+    "page": "https://ccmixter.org/files/ramblinglibrarian/35429",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 4041656,
+    "files": 1
+  },
+  {
+    "id": "cc39381",
+    "title": "Love Came Back To The Dancefloor (Stems)",
+    "maker": "stellarartwars",
+    "year": "2012",
+    "page": "https://ccmixter.org/files/stellarartwars/39381",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3384676,
+    "files": 1
+  },
+  {
+    "id": "cc27900",
+    "title": "Freedom to Share",
+    "maker": "gurdonark",
+    "year": "2010",
+    "page": "https://ccmixter.org/files/gurdonark/27900",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5185873,
+    "files": 1
+  },
+  {
+    "id": "cc62018",
+    "title": "Don't You THink That I",
+    "maker": "mykleanthony",
+    "year": "2020",
+    "page": "https://ccmixter.org/files/mykleanthony/62018",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 7962166,
+    "files": 1
+  },
+  {
+    "id": "cc56966",
+    "title": "Vonnegut's Blues (acappella)",
+    "maker": "controlk",
+    "year": "2017",
+    "page": "https://ccmixter.org/files/controlk/56966",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 3092211,
+    "files": 1
+  },
+  {
+    "id": "cc46531",
+    "title": "Come Home",
+    "maker": "jlbrock44",
+    "year": "2014",
+    "page": "https://ccmixter.org/files/jlbrock44/46531",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 5895467,
+    "files": 1
+  },
+  {
+    "id": "cc27921",
+    "title": "Ain't it Sad",
+    "maker": "frog1999",
+    "year": "2010",
+    "page": "https://ccmixter.org/files/frog1999/27921",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 1988276,
+    "files": 1
+  },
+  {
+    "id": "cc29635",
+    "title": "The CC BY Song",
+    "maker": "Loveshadow",
+    "year": "2010",
+    "page": "https://ccmixter.org/files/Loveshadow/29635",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 4479837,
+    "files": 1
+  },
+  {
+    "id": "cc16508",
+    "title": "Bluey Shoey",
+    "maker": "ArthurSucks",
+    "year": "2008",
+    "page": "https://ccmixter.org/files/ArthurSucks/16508",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 2990640,
+    "files": 1
+  },
+  {
+    "id": "cc7954",
+    "title": "Breathe the Mysteries",
+    "maker": "PorchCat",
+    "year": "2006",
+    "page": "https://ccmixter.org/files/PorchCat/7954",
+    "doi": "unknown",
+    "license": "CC BY 2.5",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/2.5/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 2937461,
+    "files": 1
+  },
+  {
+    "id": "cc7961",
+    "title": "The Most Beautiful Girl I've Ever Seen (Acapella)",
+    "maker": "moetrain",
+    "year": "2006",
+    "page": "https://ccmixter.org/files/moetrain/7961",
+    "doi": "unknown",
+    "license": "CC BY 2.5",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/2.5/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 2831718,
+    "files": 1
+  },
+  {
+    "id": "cc42767",
+    "title": "On My Way (Vocal)",
+    "maker": "donnieozone",
+    "year": "2013",
+    "page": "https://ccmixter.org/files/donnieozone/42767",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/3.0/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 9912991,
+    "files": 1
+  },
+  {
+    "id": "cc7485",
+    "title": "Minha Tranquilidade A Cappella 01",
+    "maker": "Nervoso",
+    "year": "2006",
+    "page": "https://ccmixter.org/files/Nervoso/7485",
+    "doi": "unknown",
+    "license": "CC BY 2.5",
+    "licenseAt": "voice/pop-ccmixter/MANIFEST.txt http://creativecommons.org/licenses/by/2.5/",
+    "verdict": "open",
+    "folders": [
+      "voice/pop-ccmixter"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 1317495,
+    "files": 1
+  },
+  {
+    "id": "slt",
+    "title": "CMU ARCTIC slt",
+    "maker": "John Kominek and Alan W Black / Carnegie Mellon",
+    "year": "2003",
+    "page": "http://www.festvox.org/cmu_arctic/",
+    "doi": "unknown",
+    "license": "CMU “free for use for any purpose (commercial or otherwise)”",
+    "licenseAt": "cmu_us_slt_arctic/COPYING, see also ui/CREDITS.txt:620",
+    "verdict": "open",
+    "folders": [
+      "../stellate-voxml/build/vox-corpus/cmu_us_slt_arctic"
+    ],
+    "note": "Free for any purpose, commercial or not. Keep the notice, the names and the disclaimer; mark changes.",
+    "bytes": 108707694,
+    "files": 1132
+  },
+  {
+    "id": "bdl",
+    "title": "CMU ARCTIC bdl",
+    "maker": "John Kominek and Alan W Black / Carnegie Mellon",
+    "year": "2003",
+    "page": "http://www.festvox.org/cmu_arctic/",
+    "doi": "unknown",
+    "license": "CMU “free for use for any purpose (commercial or otherwise)”",
+    "licenseAt": "cmu_us_bdl_arctic/COPYING, see also ui/CREDITS.txt:620",
+    "verdict": "open",
+    "folders": [
+      "../stellate-voxml/build/vox-corpus/cmu_us_bdl_arctic"
+    ],
+    "note": "Free for any purpose, commercial or not. Keep the notice, the names and the disclaimer; mark changes.",
+    "bytes": 97911012,
+    "files": 1132
+  },
+  {
+    "id": "rms",
+    "title": "CMU ARCTIC rms",
+    "maker": "John Kominek and Alan W Black / Carnegie Mellon",
+    "year": "2004",
+    "page": "http://www.festvox.org/cmu_arctic/",
+    "doi": "unknown",
+    "license": "CMU “free for use for any purpose (commercial or otherwise)”",
+    "licenseAt": "cmu_us_rms_arctic/COPYING, see also ui/CREDITS.txt:620",
+    "verdict": "open",
+    "folders": [
+      "../stellate-voxml/build/vox-corpus/cmu_us_rms_arctic"
+    ],
+    "note": "Free for any purpose, commercial or not. Keep the notice, the names and the disclaimer; mark changes.",
+    "bytes": 127073168,
+    "files": 1132
+  },
+  {
+    "id": "clb",
+    "title": "CMU ARCTIC clb",
+    "maker": "John Kominek and Alan W Black / Carnegie Mellon",
+    "year": "2005",
+    "page": "http://www.festvox.org/cmu_arctic/",
+    "doi": "unknown",
+    "license": "CMU “free for use for any purpose (commercial or otherwise)”",
+    "licenseAt": "cmu_us_clb_arctic/COPYING, see also ui/CREDITS.txt:620",
+    "verdict": "open",
+    "folders": [
+      "../stellate-voxml/build/vox-corpus/cmu_us_clb_arctic"
+    ],
+    "note": "Free for any purpose, commercial or not. Keep the notice, the names and the disclaimer; mark changes.",
+    "bytes": 123204048,
+    "files": 1132
+  },
+  {
+    "id": "jmk",
+    "title": "CMU ARCTIC jmk",
+    "maker": "John Kominek and Alan W Black / Carnegie Mellon",
+    "year": "2003",
+    "page": "http://www.festvox.org/cmu_arctic/",
+    "doi": "unknown",
+    "license": "CMU “free for use for any purpose (commercial or otherwise)”",
+    "licenseAt": "cmu_us_jmk_arctic/COPYING, see also ui/CREDITS.txt:620",
+    "verdict": "open",
+    "folders": [
+      "../stellate-voxml/build/vox-corpus/cmu_us_jmk_arctic"
+    ],
+    "note": "Free for any purpose, commercial or not. Keep the notice, the names and the disclaimer; mark changes.",
+    "bytes": 104236790,
+    "files": 1132
+  },
+  {
+    "id": "bach",
+    "title": "Open Well-Tempered Clavier",
+    "maker": "Kimiko Ishizaka",
+    "year": "unknown",
+    "page": "https://archive.org/details/bach-well-tempered-clavier-book-1",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "tools/model_lab/piano_references.json:5",
+    "verdict": "open",
+    "folders": [
+      "../../Library/Caches/Stellate/Bach"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 124383446,
+    "files": 5
+  },
+  {
+    "id": "goldberg",
+    "title": "Open Goldberg",
+    "maker": "Kimiko Ishizaka",
+    "year": "unknown",
+    "page": "https://archive.org/details/cassetteur-open-goldberg-v1",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "tools/model_lab/piano_references.json:42",
+    "verdict": "open",
+    "folders": [
+      "../../Library/Caches/Stellate/Bach"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 27421353,
+    "files": 1
+  },
+  {
+    "id": "bodino",
+    "title": "Classical Guitar Works",
+    "maker": "Mark Bodino",
+    "year": "unknown",
+    "page": "https://archive.org/details/pandacd-5135-classical-guitar-works",
+    "doi": "unknown",
+    "license": "CC BY 3.0",
+    "licenseAt": "tools/model_lab/guitar_references.json:5",
+    "verdict": "open",
+    "folders": [
+      "../../Library/Caches/Stellate/Guitar"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 48109198,
+    "files": 5
+  },
+  {
+    "id": "henkel",
+    "title": "Sor variations Op. 9",
+    "maker": "Johannes Henkel",
+    "year": "unknown",
+    "page": "https://archive.org/details/FernandoSorVariationsOnAThemeByMozartOp.9",
+    "doi": "unknown",
+    "license": "CC BY-SA 3.0 (share-alike)",
+    "licenseAt": "tools/model_lab/guitar_references.json:45",
+    "verdict": "open",
+    "folders": [
+      "../../Library/Caches/Stellate/Guitar"
+    ],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "bytes": 60860160,
+    "files": 4
+  },
+  {
+    "id": "phil",
+    "title": "Orchestral sound samples",
+    "maker": "Philharmonia Orchestra",
+    "year": "unknown",
+    "page": "https://philharmonia.co.uk/resources/sound-samples/",
+    "doi": "unknown",
+    "license": "Own terms — open to measure, not to redistribute",
+    "licenseAt": "Philharmonia Sound Samples terms linked by docs/MODEL_KIT.md:76. Local summary only.",
+    "verdict": "own terms",
+    "folders": [
+      "../../Library/Caches/Stellate/Philharmonia"
+    ],
+    "note": "Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument.",
+    "bytes": 262179775,
+    "files": 20,
+    "terms_read": true
+  },
+  {
+    "id": "red",
+    "title": "Red Library Crowds Applause",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "https://archive.org/details/Red_Library_Crowds_Applause",
+    "doi": "unknown",
+    "license": "CC0 1.0 uploader claim",
+    "licenseAt": "archive-org/Red_Library_Crowds_Applause/SOURCE.md",
+    "verdict": "unknown",
+    "folders": [
+      "archive-org/Red_Library_Crowds_Applause"
+    ],
+    "note": "Uploader tag alone does not establish recording provenance. See ARCHIVE-LEADS.md. Local holding only. No fit attributed.",
+    "bytes": 70971348,
+    "files": 13
+  },
+  {
+    "id": "cor",
+    "title": "CorAnglais",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "https://archive.org/details/CorAnglais",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0 uploader claim",
+    "licenseAt": "archive-org/CorAnglais/SOURCE.md",
+    "verdict": "unknown",
+    "folders": [
+      "archive-org/CorAnglais"
+    ],
+    "note": "Uploader tag alone does not establish recording provenance. See ARCHIVE-LEADS.md. Local holding only. No fit attributed.",
+    "bytes": 86530724,
+    "files": 8
+  },
+  {
+    "id": "archive-SpokenWordSamples",
+    "title": "Thomas Park - Spoken Word Samples [treetrunk 370] (the NASA and Apollo clips only)",
+    "maker": "NASA; compiled by Thomas Park",
+    "year": "1970/1969 (compiled 2017)",
+    "page": "https://archive.org/details/SpokenWordSamples",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain: a work of the United States government (17 U.S.C. 105): NASA mission audio and NASA science features; the item is marked Public Domain Mark",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-721123-auction-sale-of-a-pawnbroker-s-goods",
+    "title": "Auction sale of a pawnbroker's goods",
+    "maker": "Harry Spencer (Columbia)",
+    "year": "1904",
+    "page": "https://archive.org/details/loc-jukebox-721123-auction-sale-of-a-pawnbroker-s-goods",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-78_tuning-in-on-the-radio_broadway-comedy-players_gbia0468885a",
+    "title": "Tuning In On The Radio",
+    "maker": "Broadway Comedy Players",
+    "year": "1924-04",
+    "page": "https://archive.org/details/78_tuning-in-on-the-radio_broadway-comedy-players_gbia0468885a",
+    "doi": "unknown",
+    "license": "US public domain per card credits (no mark)",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-gov.ntis.ava11109vnb1",
+    "title": "Duck and Cover",
+    "maker": "Federal Civil Defense Administration (Archer Productions)",
+    "year": "1951",
+    "page": "https://archive.org/details/gov.ntis.ava11109vnb1",
+    "doi": "unknown",
+    "license": "Public Domain (FedFlix, NTIS AVA11109VNB1)",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain: a work of the United States government (17 U.S.C. 105): made for the Federal Civil Defense Administration; the item is marked public domain",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-62543-victor-records-for-health-exercises",
+    "title": "Victor records for health exercises",
+    "maker": "Victor",
+    "year": "1922-06-22",
+    "page": "https://archive.org/details/loc-jukebox-62543-victor-records-for-health-exercises",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-817492-u-s-army-calls",
+    "title": "U. S. Army calls",
+    "maker": "Victor",
+    "year": "1920-01-26",
+    "page": "https://archive.org/details/loc-jukebox-817492-u-s-army-calls",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-133400-the-raven",
+    "title": "The raven",
+    "maker": "Victor (recitation)",
+    "year": "1913-06-05",
+    "page": "https://archive.org/details/loc-jukebox-133400-the-raven",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-127159-charge-of-the-light-brigade",
+    "title": "Charge of the Light Brigade",
+    "maker": "Victor (recitation)",
+    "year": "1909-01-30",
+    "page": "https://archive.org/details/loc-jukebox-127159-charge-of-the-light-brigade",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-132149-why-the-trusts-and-bosses-oppose-the-progressive-party",
+    "title": "Why the trusts and bosses oppose the Progressive Party",
+    "maker": "Theodore Roosevelt (Victor)",
+    "year": "1912-09-22",
+    "page": "https://archive.org/details/loc-jukebox-132149-why-the-trusts-and-bosses-oppose-the-progressive-party",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-132128-woodrow-wilson-on-democratic-principles",
+    "title": "Woodrow Wilson on democratic principles",
+    "maker": "Woodrow Wilson (Victor)",
+    "year": "1912-09-24",
+    "page": "https://archive.org/details/loc-jukebox-132128-woodrow-wilson-on-democratic-principles",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-62295-address-at-hoboken-on-return-for-burial-of-5-212-american-so",
+    "title": "Address at Hoboken on return for burial of 5,212 American soldiers",
+    "maker": "Warren G. Harding (Victor)",
+    "year": "1922-05-24",
+    "page": "https://archive.org/details/loc-jukebox-62295-address-at-hoboken-on-return-for-burial-of-5-212-american-so",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-661592-train-time-at-pumpkin-center",
+    "title": "Train-time at Pumpkin Center",
+    "maker": "Cal Stewart (Victor)",
+    "year": "1919-07-19",
+    "page": "https://archive.org/details/loc-jukebox-661592-train-time-at-pumpkin-center",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-78_the-okeh-laughing-record_gbia0046783a",
+    "title": "The Okeh Laughing Record",
+    "maker": "OKeh",
+    "year": "1922",
+    "page": "https://archive.org/details/78_the-okeh-laughing-record_gbia0046783a",
+    "doi": "unknown",
+    "license": "US public domain per card credits (no mark)",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-BeatLoopsVol01",
+    "title": "beat loops vol 01",
+    "maker": "sounds of pure destruction",
+    "year": "n.d.",
+    "page": "https://archive.org/details/BeatLoopsVol01",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "CC0 1.0: dedicated to the public domain by the recordist",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-BeatLoopsVolume02",
+    "title": "beat loops volume 02",
+    "maker": "sounds of pure destruction",
+    "year": "n.d.",
+    "page": "https://archive.org/details/BeatLoopsVolume02",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "CC0 1.0: dedicated to the public domain by the recordist",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-AceToneRhythmAceDrumLoopsForDownload",
+    "title": "ace tone rhythm ace drum loops for download",
+    "maker": "sounds of pure destruction",
+    "year": "n.d.",
+    "page": "https://archive.org/details/AceToneRhythmAceDrumLoopsForDownload",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "CC0 1.0: dedicated to the public domain by the recordist (an analog rhythm box, recorded by the uploader)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-HeatDish",
+    "title": "Mailbox Badger: Public Domain Drum Samples: Volume 1",
+    "maker": "Patrick Callan",
+    "year": "2015-05-20",
+    "page": "https://archive.org/details/HeatDish",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public Domain Mark 1.0: the drummer's own recordings, marked public domain by him (the preset drums of home keyboards in it are left out)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-producer-space-cc0-sample-library",
+    "title": "Producer Space - Complete CC0 Sample Library (Dance Vocal Shouts; Vocal Percussion FX)",
+    "maker": "Producer Space",
+    "year": "2016",
+    "page": "https://archive.org/details/producer-space-cc0-sample-library",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "CC0 1.0: dedicated to the public domain by Producer Space (its LICENSE.txt in the item)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-186254-livery-stable-blues",
+    "title": "Livery stable blues",
+    "maker": "Original Dixieland Jazz Band (Victor)",
+    "year": "1917-02-26",
+    "page": "https://archive.org/details/loc-jukebox-186254-livery-stable-blues",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "archive-loc-jukebox-28588-tiger-rag",
+    "title": "Tiger rag",
+    "maker": "Original Dixieland Jazz Band (Victor)",
+    "year": "1918-03-25",
+    "page": "https://archive.org/details/loc-jukebox-28588-tiger-rag",
+    "doi": "unknown",
+    "license": "Public Domain Mark 1.0",
+    "licenseAt": "ui/cards/archive.json sources, ui/CREDITS.txt:426",
+    "verdict": "open",
+    "folders": [],
+    "note": "Public domain in the US: a sound recording published before 1926 (17 U.S.C. 1401, the Music Modernization Act)",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "gb",
+    "title": "GarageBand Sampler Files",
+    "maker": "Apple",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown, excluded commercial or bundled library",
+    "licenseAt": "tools/model_lab/heard.py:91",
+    "verdict": "not open",
+    "folders": [],
+    "note": "The fitted sets are Turkish Oud Lute, Japanese Koto, Celtic Hammered Dulcimer, Muted Electric Guitar, Acoustic Harmonics, Slapped Electric Bass, Fretless Electric Bass and Indian Sitar. See tools/model_lab/heard.py:95–106.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "logic",
+    "title": "Logic EXS Factory Samples",
+    "maker": "Apple",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown, excluded commercial or bundled library",
+    "licenseAt": "tools/model_lab/heard.py:92",
+    "verdict": "not open",
+    "folders": [],
+    "note": "Music Box and Toy Melodica comparisons, plus Mac library trials used to tune ui/fit-guess.js thresholds (docs/FIT.md:530). No Logic instrument fit established.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "cd",
+    "title": "Solo strings, winds, brass, guitars and bass sample CDs",
+    "maker": "unknown",
+    "year": "1990s (first pass)",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown, excluded commercial or bundled library",
+    "licenseAt": "tools/model_lab/acoustic_calibration.md:3 and :54",
+    "verdict": "not open",
+    "folders": [],
+    "note": "318 WAVs reported for pass one, plus pass two. STR_Vc Arco Solo is a folder label. Disc titles, maker, license and file list unknown. See 08a561187.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "calls",
+    "title": "43 short shouts, installed sound library",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown, excluded commercial or bundled library",
+    "licenseAt": "docs/WILD.md:189",
+    "verdict": "not open",
+    "folders": [],
+    "note": "Evidence identifies the material, no license text found here.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "extra",
+    "title": "Additional wind targets",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "tools/model_lab/windkit.py:251",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "No source manifest found. No inference from a similar folder name.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "cheers",
+    "title": "Recorded studio cheers",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "docs/WILD.md:210",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "No source manifest found. No inference from a similar folder name.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "film",
+    "title": "Seven optical film audiences",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "docs/WILD.md:224",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "No source manifest found. No inference from a similar folder name.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "casals-01",
+    "title": "01No.1InGBwv10071.PreludeModerato",
+    "maker": "Pablo Casals",
+    "year": "unknown",
+    "page": "https://archive.org/details/01No.1InGBwv10071.PreludeModerato",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "tools/model_lab/cello.md:11–14",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "Earlier model only.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "casals-04",
+    "title": "04No.1InGBwv10074.SarabandeLento",
+    "maker": "Pablo Casals",
+    "year": "unknown",
+    "page": "https://archive.org/details/04No.1InGBwv10074.SarabandeLento",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "tools/model_lab/cello.md:11–14",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "Earlier model only.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "casals-08",
+    "title": "08No.2InDBwv10088.Allemande",
+    "maker": "Pablo Casals",
+    "year": "unknown",
+    "page": "https://archive.org/details/08No.2InDBwv10088.Allemande",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "tools/model_lab/cello.md:11–14",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "Earlier model only.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "casals-13",
+    "title": "13No.3InCBwv100913.Praeludium",
+    "maker": "Pablo Casals",
+    "year": "unknown",
+    "page": "https://archive.org/details/13No.3InCBwv100913.Praeludium",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "tools/model_lab/cello.md:11–14",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "Earlier model only.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "say",
+    "title": "macOS say, default, Fred, Ralph and Samantha",
+    "maker": "Apple",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "docs/VOICE.md:584,684",
+    "verdict": "not open",
+    "folders": [],
+    "note": "Reference named only as far as the measurement notes permit.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "claps",
+    "title": "Four solo and six group claps",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "docs/HANDS.md:62",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "Reference named only as far as the measurement notes permit.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "monochord",
+    "title": "G2 string motion",
+    "maker": "Robert Mores",
+    "year": "2018",
+    "page": "https://zenodo.org/records/1257872",
+    "doi": "10.5281/zenodo.1257872",
+    "license": "CC BY 4.0",
+    "licenseAt": "docs/BOWED-STRINGS.md:229",
+    "verdict": "open",
+    "folders": [],
+    "note": "See uses for the measured subset. Inventory covers local holdings.",
+    "files": 0,
+    "bytes": null
+  },
+  {
+    "id": "amp-loops",
+    "title": "Produced electric guitar loops (8 and 11)",
+    "maker": "unknown",
+    "year": "unknown",
+    "page": "unknown",
+    "doi": "unknown",
+    "license": "unknown",
+    "licenseAt": "docs/GUITAR.md:495–500",
+    "verdict": "unknown",
+    "folders": [],
+    "note": "Reference named only as far as the measurement notes permit.",
+    "bytes": null,
+    "files": 0
+  },
+  {
+    "id": "bricks",
+    "title": "ChoraleBricks: A Modular Multitrack Dataset for Wind Music Research",
+    "maker": "Stefan Balke, Axel Berndt, Meinard Müller",
+    "year": "2026",
+    "page": "https://zenodo.org/records/20849469",
+    "doi": "10.5281/zenodo.20849469",
+    "license": "CC BY 4.0",
+    "licenseAt": "Zenodo record and SOURCE.json",
+    "verdict": "open",
+    "folders": [
+      "open-more/choralebricks"
+    ],
+    "files": 120,
+    "bytes": 215226270,
+    "note": "Alignments and solo stems for repeated attacks, English horn and section timing.",
+    "terms_read": true
+  },
+  {
+    "id": "bear",
+    "title": "Bear Sax",
+    "maker": "Karoryfer Lecolds",
+    "year": "2017",
+    "page": "https://github.com/sfzinstruments/karoryfer.bear-sax",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.bear-sax"
+    ],
+    "files": 502,
+    "bytes": 78721652,
+    "note": "Solo sustains and repeated short notes. No duo mapping.",
+    "terms_read": true
+  },
+  {
+    "id": "war",
+    "title": "War Tuba",
+    "maker": "Karoryfer Lecolds, Jakub Lewicki",
+    "year": "2017",
+    "page": "https://github.com/sfzinstruments/karoryfer.war-tuba",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.war-tuba"
+    ],
+    "note": "Wind test only. Original condenser takes.",
+    "terms_read": true,
+    "files": 708,
+    "bytes": 66457984
+  },
+  {
+    "id": "were",
+    "title": "Weresax",
+    "maker": "Karoryfer Lecolds",
+    "year": "2018",
+    "page": "https://github.com/sfzinstruments/karoryfer.weresax",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.weresax"
+    ],
+    "note": "Wind test only. Original condenser takes.",
+    "terms_read": true,
+    "files": 128,
+    "bytes": 101219432
+  },
+  {
+    "id": "guitar-techs",
+    "title": "Guitar-TECHS: An Electric Guitar Dataset Covering Techniques, Musical Excerpts, Chords and Scales Using a Diverse Array of Hardware",
+    "maker": "Hegel Emmanuel Pedroza Villalobos, Termeh Taheri, Wallace Abreu, Ryan Corey, Iran R. Roman",
+    "year": "2025",
+    "page": "https://zenodo.org/records/14963133",
+    "doi": "10.1109/ICASSP49660.2025.10887996",
+    "license": "CC BY 4.0",
+    "licenseAt": "open-more/guitar-techs/SOURCE.json and Zenodo record 14963133",
+    "verdict": "open",
+    "folders": [
+      "open-more/guitar-techs"
+    ],
+    "note": "Direct-input palm-muted and natural-harmonic single notes (P1 & P2 techniques) segmented from aligned MIDI. Inventory covers local holdings.",
+    "bytes": 1586129841,
+    "files": 60
+  },
+  {
+    "id": "pipaset",
+    "title": "Pipaset preview: A multimodal dataset for AMT and EA tasks dedicated to Chinese music instrument Pipa",
+    "maker": "Yuancheng Wang",
+    "year": "2022",
+    "page": "https://zenodo.org/records/6760047",
+    "doi": "10.5281/zenodo.6760047",
+    "license": "CC BY 4.0",
+    "licenseAt": "open-more/pipaset/SOURCE.json and Zenodo record 6760047",
+    "verdict": "open",
+    "folders": [
+      "open-more/pipaset"
+    ],
+    "note": "Short-neck pear-bowl lute recordings used in an earlier oud comparison. The current diagnostic compares pipa only. Inventory covers local holdings.",
+    "bytes": 1335089689,
+    "files": 246
+  },
+  {
+    "id": "ergo",
+    "title": "Ergo Electric Upright Bass",
+    "maker": "D. Smolken / Karoryfer Lecolds",
+    "year": "2014",
+    "page": "https://github.com/sfzinstruments/karoryfer.ergo",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-sfz/sfzinstruments__karoryfer.ergo/files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.ergo"
+    ],
+    "note": "Fretless electric upright pizzicato single notes across multiple dynamics and round-robins. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2021). Inventory covers local holdings.",
+    "bytes": 249061978,
+    "files": 403
+  },
+  {
+    "id": "growlybass",
+    "title": "Growlybass",
+    "maker": "Karoryfer Lecolds",
+    "year": "2014",
+    "page": "https://github.com/sfzinstruments/karoryfer.growlybass",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-sfz/sfzinstruments__karoryfer.growlybass/files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.growlybass"
+    ],
+    "note": "Roundwound electric bass single notes across dynamics and round-robins used in rejected slap and pop experiments. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2022). Inventory covers local holdings.",
+    "bytes": 190765200,
+    "files": 389
+  },
+  {
+    "id": "hungarian-zither",
+    "title": "Hungarian Zither",
+    "maker": "sfzinstruments contributors",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/hungarian_zither",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-sfz/sfzinstruments__hungarian_zither/files/LICENSE and files/README.md",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__hungarian_zither"
+    ],
+    "note": "Wire-strung box zither reference. Terms read in files/LICENSE (CC0 1.0 Universal) and files/README.md. Inventory covers local holdings.",
+    "bytes": 178322902,
+    "files": 219
+  },
+  {
+    "id": "dulcimer-fs",
+    "title": "Multi-sampled Hammered Dulcimer (pack 19445)",
+    "maker": "iternetcone",
+    "year": "unknown",
+    "page": "https://freesound.org/people/iternetcone/packs/19445/",
+    "doi": "unknown",
+    "license": "CC BY 4.0",
+    "licenseAt": "open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src/_readme_and_license_19445.txt",
+    "verdict": "open",
+    "folders": [
+      "open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src"
+    ],
+    "note": "Nine single notes only, as named in ferrosintesis. Diagnostic comparison only.",
+    "bytes": 1157924,
+    "files": 9
+  }
+]

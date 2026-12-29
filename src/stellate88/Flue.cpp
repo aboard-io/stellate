@@ -35,8 +35,8 @@ const FlueDef DEFS[12] = {
     { 55, 91, 5000, .0065, STOPPED, 5.3f, 25, 0 },  // pan pipes
     { 62, 89, 2000, .0100, OPEN, 4.6f, 60, .5 },   // shakuhachi
     { 72, 98, 6000, .0200, CAVITY, 5.2f, 45, .4 },  // ocarina
-    { 38, 76, 6000, .0200, CAVITY, 4.4f, 20, .4 },  // a blown bottle, from a flagon to a phial
-    { 67, 105, 6000, .0200, CAVITY, 5.7f, 70, .4 },  // whistled, between the lips
+    { 38, 76, 6000, .0200, CAVITY, 4.4f, 20, .4 },  // a blown bottle, from a flagon to a phial (physics-derived)
+    { 67, 105, 6000, .0200, CAVITY, 5.7f, 25, .4 },  // whistled, between the lips (physics-derived, Wilson et al. 1971)
     { 57, 93, 1900, .0080, OPEN, 4.4f, 45, .5 },   // ney: a reed cut open at both ends, from the low mansur up three octaves
     { 60, 96, 2300, .0080, OPEN, 4.8f, 40, .3 },   // kaval: a long narrow wooden tube, blown on its rim
     { 67, 100, 2600, .0095, OPEN, 5.2f, 55, .2 },  // quena in G: a wide cane tube and a notch

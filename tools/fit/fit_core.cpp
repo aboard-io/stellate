@@ -588,11 +588,23 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
     F.f0 = f0nom * s88m::pow(2.0, F.cents / 1200.0);
     const int maxH = std::max(1, std::min(40, int(10500.0 / F.f0)));
     // The whole note's loudness: how it dies away, or does not.
+    // For a sustained recording whose clip includes a note-off release tail while renderOp holds the note,
+    // stop tracking fall before the sudden end-of-note release drop so release does not masquerade as decay.
+    bool sustained = false;
+    {
+        const size_t s1 = size_t((ta + 0.30) * sr / eh), s2 = size_t((ta + 0.65) * sr / eh);
+        if (s2 < env.size()) {
+            double mn = 1e9;
+            for (size_t k = s1; k <= s2; ++k) mn = std::min(mn, env[k]);
+            sustained = (mn > F.level - 6.0);
+        }
+    }
     for (int i = 0; i < NLONG; ++i) {
         const double t = ta + 0.05 + i * 0.05;
         if (t * sr + e >= double(len)) break;
         const size_t k = size_t(t * sr / eh);
         if (k >= env.size()) break;
+        if (sustained && i >= 6 && env[k] < F.level - 6.0) break;
         F.fall.push_back(std::max(-45.0, env[k] - top));
     }
     // Wide-range check over +-12 semitones to catch slot/register jumps without slow JS YIN.
@@ -986,8 +998,10 @@ Parts compare(const Job& j, const Note& nt, const Feat& r, const Feat& m, bool c
     if (j.drum) p.C = (std::max(0.0, std::fabs(p.dCents) - j.cDead) * 2.0 + std::max(0.0, std::fabs(m.glide - r.glide) - 6.0) * 0.5) / 10.0;
     if (nt.wD > 0) {
         s = 0;
-        const size_t nd = std::min(r.fall.size(), m.fall.size());
-        for (size_t i = 0; i < nd; ++i) s += std::fabs(r.fall[i] - m.fall[i]);
+        // Compare over all reference fall points (clamping m.fall at its end) so a slower attack
+        // cannot shrink m.fall.size() to skip tail samples of r.fall.
+        const size_t nd = m.fall.empty() ? 0 : r.fall.size();
+        for (size_t i = 0; i < nd; ++i) s += std::fabs(r.fall[i] - m.fall[std::min(i, m.fall.size() - 1)]);
         p.D = nd ? s / nd : 0;
     }
     p.total = nt.wH * p.H + nt.wT * p.T + nt.wA * p.A + nt.wN * p.N + nt.wB * p.B + nt.wD * p.D;
