@@ -114,15 +114,18 @@
   border-radius: 50%;
   filter: blur(12px);
 }
-.model-lab .ml-figure img { position: absolute; left: 6%; top: 5%; width: 88% }
+.model-lab .ml-figure img { position: absolute; left: 6%; top: 5%; width: 88%; height: 90%; object-fit: contain }
 .model-lab .ml-pointer { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 16px; font-weight: bold }
 .ml-fitted .ml-figure::before { content: none }
 .ml-fitted .ml-figure img {
-  inset: 0;
+  inset: var(--ml-label-space, 0px) 0 auto;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: calc(100% - var(--ml-label-space, 0px) - var(--ml-zone-space, 0px));
+  box-sizing: border-box;
+  padding: 8px;
 }
+/* Keep the whole silhouette clear of the caption and drum selector. */
+.ml-fitted .ml-figure:has(.ml-caption) { --ml-label-space: 42px }
 .ml-fitted .ml-caption {
   position: absolute;
   inset-inline-start: 8px;
@@ -333,4 +336,4 @@
   border-radius: 7px;
   font: inherit;
 }
-.ml-fitted .ml-figure:has(.ml-zone) img { height: calc(100% - 48px) }
+.ml-fitted .ml-figure:has(.ml-zone) { --ml-zone-space: 48px }

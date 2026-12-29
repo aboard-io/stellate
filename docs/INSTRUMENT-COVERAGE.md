@@ -13,7 +13,9 @@ Drum note numbers stay unchanged.
 
 Open the named model patch, adjust its controls and save a copy. To work from code, start with [the InstrumentKit example](../kits/instrument-kit/SKILL.md). Each ID below names a file in `ui/spl/instruments/`. For example, [concert-grand.spl](../ui/spl/instruments/concert-grand.spl) declares the hammer, strings and soundboard controls for Grand piano.
 
-| GM | SPL ID | Table object | Preview note |
+The body column names the panel model and the [GM Room object](../ui/table/gm-room.json). Where they differ, the panel comes first. Automatic placement also checks the sounding layers of the selected patch.
+
+| GM | SPL ID | Panel body and Room object | Preview note |
 |---|---|---|---|
 | 0 | `concert-grand` | `piano` | 60 |
 | 1 | `upright-piano` | `upright-piano` | 60 |
@@ -25,7 +27,7 @@ Open the named model patch, adjust its controls and save a copy. To work from co
 | 8 | `celesta` | `celesta` | 72 |
 | 9 | `glockenspiel` | `glockenspiel` | 84 |
 | 10 | `music-box` | `music-box` | 77 |
-| 11 | `vibraphone` | `vibraphone` | 60 |
+| 11 | `vibraphone` | `concert-vibraphone` | 60 |
 | 12 | `marimba` | `marimba` | 60 |
 | 13 | `xylophone` | `xylophone` | 72 |
 | 14 | `tubular-bells` | `tubular-bells` | 60 |
@@ -38,7 +40,7 @@ Open the named model patch, adjust its controls and save a copy. To work from co
 | 21 | `accordion` | `accordion` | 60 |
 | 22 | `harmonica` | `harmonica` | 67 |
 | 23 | `bandoneon` | `bandoneon` | 60 |
-| 24 | `nylon-guitar` | `guitar` | 60 |
+| 24 | `nylon-guitar` | `nylon-guitar` | 60 |
 | 25 | `steel-guitar` | `steel-guitar` | 60 |
 | 26, 27 | `electric-guitar` | `electric-guitar` | 60 |
 | 28 | `muted-guitar` | `electric-guitar` | 60 |
@@ -53,13 +55,13 @@ Open the named model patch, adjust its controls and save a copy. To work from co
 | 37 | `popped-bass` | `finger-bass` | 43 |
 | 40 | `violin` | `violin` | 69 |
 | 42 | `cello` | `cello` | 48 |
-| 47 | `kettle-drum` | `kettle` | 48 |
+| 47 | `kettle-drum` | `kettle` with the timpani body | 48 |
 | 56 | `trumpet` | `trumpet` | 60 |
 | 57 | `trombone` | `trombone` | 60 |
 | 58 | `tuba` | `tuba` | 40 |
 | 59 | `muted-trumpet` | `muted-trumpet` | 64 |
 | 60 | `french-horn` | `horn` | 53 |
-| 61 | `brass-section` | `trumpet` | 55 |
+| 61 | `brass-section` | `trumpet`, `trombone` and `saxophone` (alto) in the panel, `trumpet` in the Room | 55 |
 | 64 | `soprano-sax` | `soprano-sax` | 67 |
 | 65 | `alto-sax` | `saxophone` | 60 |
 | 66 | `tenor-sax` | `tenor-sax` | 55 |
@@ -74,14 +76,14 @@ Open the named model patch, adjust its controls and save a copy. To work from co
 | 75 | `pan-pipes` | `pan-pipes` | 72 |
 | 76 | `blown-bottle` | `blown-bottle` | 60 |
 | 77 | `shakuhachi` | `shakuhachi` | 65 |
-| 78 | `whistle` | `whistle` | 79 |
-| 79 | `ocarina` | `ocarina` | 72 |
+| 78 | `whistle` | Six-hole tin whistle in the panel, `whistle` (bellows) in the Room | 79 |
+| 79 | `ocarina` | Transverse clay flute in the panel, `ocarina` in the Room | 72 |
 | 104 | `sitar` | `sitar` | 60 |
 | 105 | `banjo` | `banjo` | 60 |
 | 106 | `shamisen` | `shamisen` | 60 |
 | 107 | `koto` | `koto` | 60 |
 | 108 | `kalimba` | `kalimba` | 67 |
-| 109 | `bagpipe` | `bagpipe` | 72 |
+| 109 | `bagpipe` | `bagpipe` with the drones spread for the panel | 72 |
 | 111 | `shehnai` | `shehnai` | 65 |
 | 112 | `crotales` | `crotales` | 79 |
 | 113 | `agogo` | `agogo` | 65 |
@@ -95,9 +97,8 @@ Open the named model patch, adjust its controls and save a copy. To work from co
 
 The [instrument list](../kits/instrument-kit/instruments.json) names each declaration.
 [Voice bindings](../tools/model-lab-voices.json) connect the controls to sound parameters.
-The [artwork tool](../tools/model-lab-art.mjs) projects Table geometry into panel artwork.
-Program 47 uses the Room's kettle object with a tuned drumhead diagram.
-Program 61 uses a trumpet to represent the brass section.
+The [artwork tool](../tools/model-lab-art.mjs) projects Table geometry and [wind instrument studies](../tools/model-lab-parts.mjs) into panel artwork. It leaves out the mechanical players and their rails.
+Program 47 puts the copper bowl, stand and pedal on the Room's kettle slot. Chipmunk keeps its singing kettle when used separately.
 The kit combines five Room meshes with a note selector.
 
 ## General MIDI tracker

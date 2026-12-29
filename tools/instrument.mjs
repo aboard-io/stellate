@@ -1,6 +1,8 @@
 import { spiralMesh } from '../parts/spiral/part.mjs';
 import * as windbow from '../parts/windbow/part.mjs';
 import * as bowedneck from '../parts/bowedneck/part.mjs';
+import { carved } from '../parts/plucked/carve.mjs';
+import { finishPlucked } from '../parts/plucked/finish.mjs';
 import { pluckedSupport } from '../parts/plucked/shapes.mjs';
 import { resolve } from 'node:path';
 import { holders, mounted } from '../parts/holder/part.mjs';
@@ -228,9 +230,9 @@ export function assemble(parts, ref = parts[fit], room = false) {
   const spec = { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
   if (room && !shop.support && ref.holder && !['none','auto'].includes(ref.holder))
     shop.hold(ref.holder);
-  if (shop.support) return mounted(spec,shop.boxes,shop.support);
-  if (room) spec.masses = shop.boxes.map(b=>Math.max(.001,b.grams));
-  return spec;
+  const placed = shop.support ? mounted(spec,shop.boxes,shop.support) : spec;
+  if (room && !shop.support) spec.masses = shop.boxes.map(b=>Math.max(.001,b.grams));
+  return spec.family === 'guitar' ? finishPlucked(placed, parts) : placed;
 }
 
 export function header(name, spec, thing) {
@@ -258,9 +260,10 @@ export function lookSource(id, spec) {
     spec.frame(n, 1).flatMap((v, i) => v ? [i, +v.toFixed(5)] : []));
   // Emit optional drawing code only for fits using those features.
   const timed = spec.type === 'WILD';
-  const features = { timed, standard: !timed, spiral: draw.some(q => q.spiral != null) };
+  const features = { carved: draw.some(q => q.outline), timed, standard: !timed, spiral: draw.some(q => q.spiral != null) };
   return read('parts/look.js').replace('INSTRUMENT', id)
     .replace(/^\/\/ @if (\w+)\n([\s\S]*?)^\/\/ @end\n/gm, (_, key, body) => features[key] ? body : '')
+    .replace('/* carved surface */', () => carved.toString())
     .replace('/* spiral surface */', () => spiralMesh.toString() + '\nconst spirals = new Map();')
     .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
