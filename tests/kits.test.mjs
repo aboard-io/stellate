@@ -718,7 +718,7 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
   const address = srv.address();
   assert.ok(address && typeof address !== 'string');
   const { port } = address;
-  const executablePath = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
+  const executablePath = process.env.CHROMIUM || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
   const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] });
   /** @type {string[]} */
   const pageErrors = [];

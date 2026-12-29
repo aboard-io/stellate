@@ -10,7 +10,7 @@ import type { Sheet } from './sheet.js';
 import type { OwnColor, Paint, Rule } from './theme.js';
 
 /** Kinds are global. Other names are local. For example, `done` in acme/review is `acme/review:done` outside */
-export interface Plugin<S = any> {
+export interface Plugin<S = unknown> {
   name: `${string}/${string}`;
   version: string;
   api: 1;
@@ -45,11 +45,11 @@ export type Setting = { doc: string; address?: boolean } & (
 );
 
 /** What a plug-in may do. It is less than the atlas: it cannot end it, change its options or ask a question */
-export interface PluginHost<S = any> extends Pick<Atlas,
+export interface PluginHost<S = unknown> extends Pick<Atlas,
   'run' | 'can' | 'go' | 'thing' | 'data' | 'menu' | 'on' | 'place' | 'chosen'> {
   /** the plug-in's own state, as in a command */
   readonly state: Readonly<S>;
-  setting(name: string): any;
+  setting(name: string): unknown;
   /** the color of a token now, as '#rrggbb', for a canvas of your own. The event `theme` says when to ask again */
   paint(token: Paint): string;
   /** says that pictures or marks must be made again, though no thing and no state has changed */
@@ -129,7 +129,7 @@ export interface Lens {
   say(thing: Thing): string;
 }
 /** Marks on things. It says what; the map finds room, counts what is in closed things and keeps off names */
-export interface Overlay<S = any> {
+export interface Overlay<S = unknown> {
   marks(ctx: Context<S>): readonly Mark[];
   /** what a closed thing says of the marks in it */
   roll?(count: number): string;
@@ -175,7 +175,7 @@ export interface Mark {
   ink?: Paint;
 }
 /** Another way to look at the same things, for a region of a shell */
-export interface View<S = any> {
+export interface View<S = unknown> {
   name: string;
   mount(box: HTMLElement, host: PluginHost<S>): { show(place: Place): void; resize?(size: Size): void; close(): void };
 }

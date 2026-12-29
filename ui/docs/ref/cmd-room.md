@@ -65,6 +65,7 @@ Table: Commands on this page
 | [`room.tear`](#room-tear) | Tear a hole in the paper: every note under it plays at once. |
 | [`room.throw`](#room-throw) | Drag it over the room and let go, or throw it. |
 | [`room.tie`](#room-tie) | Draws a string that leads the sound of one thing into another, or a belt between two that turn. |
+| [`room.transform`](#room-transform) | Run a grid on the notes of this machine. |
 | [`room.turn`](#room-turn) | Turns a thing where it stands. |
 | [`room.unpin`](#room-unpin) | Takes the peg out of a wheel at a step. |
 | [`room.unroll`](#room-unroll) | Take the paper out of the piano. |
@@ -1490,7 +1491,7 @@ room.throw what="ball" to=[90,90]
 
 The song does not change.
 
-See also: [`room.take`](cmd-room.md#room-take), [`room.tear`](cmd-room.md#room-tear), [`room.tie`](cmd-room.md#room-tie), [`room.turn`](cmd-room.md#room-turn).
+See also: [`room.take`](cmd-room.md#room-take), [`room.tear`](cmd-room.md#room-tear), [`room.tie`](cmd-room.md#room-tie), [`room.transform`](cmd-room.md#room-transform).
 
 ## room.tie
 
@@ -1526,6 +1527,34 @@ song.tracks[0].host.state.strings length: was 1, now 2
 ```
 
 See also: [`room.untie`](cmd-room.md#room-untie), [`room.string`](cmd-room.md#room-string).
+
+## room.transform
+
+```text
+room.transform slot=WHOLE [program=MAP] [preset=TEXT]
+```
+
+Run a grid on the notes of this machine.
+
+Table: Arguments of room.transform
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The slot number of the machine. |
+| `program` | map | No |  |  | The grid to run. |
+| `preset` | string | No |  |  | The name of a built-in grid, such as `canon`. |
+
+```spl alone
+builder.use value="tune"
+builder.toRoom
+room.transform slot=0 preset="canon"
+```
+
+```result
+song.tracks[9].host.state.things[0].transform: added a map
+```
+
+See also: [`room.throw`](cmd-room.md#room-throw), [`room.tie`](cmd-room.md#room-tie), [`room.turn`](cmd-room.md#room-turn), [`room.unpin`](cmd-room.md#room-unpin).
 
 ## room.turn
 

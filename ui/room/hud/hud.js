@@ -1298,8 +1298,69 @@ function make(rawOpts) {
         syncPlates(data.plates || []);
       } else if (kind === 'look') {
         onLook?.(data);
+      } else if (kind === 'transform') {
+        openTransformSheet(data?.slot);
       }
     };
+  }
+
+  let txOverlay = null;
+  function closeTransformSheet() {
+    if (txOverlay) { txOverlay.remove(); txOverlay = null; }
+  }
+  function openTransformSheet(slotArg) {
+    closeTransformSheet();
+    const Grid = root.S88TransformGrid;
+    const P = root.S88Plain;
+    const s = table();
+    if (!Grid || !P || !s || !stage) return;
+    const thing = (slotArg != null ? T.at(s, slotArg) : null)
+      || (s.chosen != null ? T.at(s, s.chosen) : null)
+      || (s.things || []).find(q => q.seq || T.kind(q.kind)?.id === 'machine' || T.kind(q.kind)?.gear)
+      || (s.things || [])[0];
+    if (!thing) { say?.('Add a machine in the Room first'); return; }
+    const slot = thing.slot;
+    const sheet = P.h('div', {
+      class: 'rcard pl',
+      role: 'dialog',
+      'aria-label': root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform',
+      'data-k': 'room-tx-dialog',
+      style: {
+        position: 'absolute',
+        left: '12px',
+        top: '56px',
+        width: 'min(520px, calc(100% - 24px))',
+        'max-height': 'calc(100% - 76px)',
+        'overflow-y': 'auto',
+        padding: '10px',
+        background: '#fbfbfa',
+        'border-radius': '12px',
+        border: '1.5px solid #596066',
+        'box-shadow': '0 14px 40px rgba(20,22,25,0.32)',
+        'z-index': '30',
+      },
+    });
+    const mountHost = P.h('div', { style: { 'max-width': '100%' } });
+    sheet.append(mountHost);
+    stage.append(sheet);
+    txOverlay = sheet;
+    const trkIdx = thing.seq?.track ?? A.standBy(slot)[0] ?? A.U?.track ?? 0;
+    const song = root.S88.song;
+    const input = A.transforms.previewInput(song, trkIdx, song.tracks[trkIdx]?.cur || 0);
+    Grid.mount(mountHost, {
+      program: thing.transform || A?.transforms?.current || root.S88Transforms?.preset('canon'),
+      live: true,
+      allowEmptyApply: true,
+      previewOnMount: false,
+      sourceNotes: input.notes,
+      context: input.context,
+      onApply(prog) {
+        run('room.transform', { slot, program: prog });
+        say?.((prog.name || 'Transform') + ' on ' + T.called(s, thing));
+        closeTransformSheet();
+      },
+      onClose: closeTransformSheet,
+    });
   }
 
   /** @param {readonly number[]} slots */
@@ -1994,6 +2055,7 @@ function make(rawOpts) {
     sound?.play('detent', panForX(tok.cx), 0.9);
     closeRing();
     if (tok.id === 'patch') { o.patch?.(Number(tok.args.from)); return; }
+    if (tok.id === 'transform') { openTransformSheet(tok.args?.slot); return; }
     run(tok.command, tok.args || {});
   }
 
@@ -3113,6 +3175,7 @@ function make(rawOpts) {
     focusTree.off();
     labels.clear();
     sound?.off();
+    closeTransformSheet();
     if (roomUi) {
       roomUi.emit = null;
       roomUi.menu = { open: false, section: '', shelf: '' };
@@ -3140,6 +3203,8 @@ function make(rawOpts) {
     sound,
     announce: focusTree.announce,
     activeBoxes: () => ui.activeBoxes || [],
+    openTransform: openTransformSheet,
+    closeTransform: closeTransformSheet,
     ringSlot: () => ui.ringSlot,
     placing: () => (ui.placing ? { ...ui.placing, buttons: currentPlaceButtons() } : null),
     openPlates: () => ui.plates.map(p => p.slot),

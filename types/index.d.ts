@@ -7,7 +7,7 @@ import type { Theme } from './theme.js';
 
 export function createAtlas(el: string | HTMLElement, o: AtlasOptions): Atlas;
 /** Each of these three checks what it is given, freezes it and gives it back */
-export function definePlugin<S = any>(plugin: Plugin<S>): Plugin<S>;
+export function definePlugin<S = unknown>(plugin: Plugin<S>): Plugin<S>;
 export function defineTheme(theme: Theme): Theme;
 export function defineShell(shell: Shell): Shell;
 export function fromRows<T>(rows: readonly T[], how?: RowMap<T>): EditableSource<readonly T[]>;

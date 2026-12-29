@@ -432,6 +432,7 @@ function work(tab, box, only = '') {
   const color1 = color(U.t), body = h('div', { class: 'body' + (tab === 'notes' ? ' stack' : ''), 'data-scroll': tab, style: { '--c': color1, '--tint': tint(color1) } });
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
+  else if (tab === 'transforms') window.S88DawTransforms?.mount(LENT, body);
   else {
     const list = tab === 'sound' && window.S88DawVoice.singing(U.t) ? window.S88DawSinger.panel(LENT, U.t) : withPlugs(({ sound, effects, mix, video: X.videoMods })[tab](), tab);
     if (tab === 'sound') list.push(...window.S88DawRecord.cards(LENT));

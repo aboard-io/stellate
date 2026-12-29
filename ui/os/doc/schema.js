@@ -246,8 +246,37 @@ function build(M) {
   const long = (/** @type {any} */ node, /** @type {any} */ more) => obj({ ...node.fields, ...more }, { req: node.req });
   S.source = obj({ len: int(1, 1e6, 16), notes: arr(long(S.note, { s: int(0, 1e6, 0) }), 0, 65536), mangles: arr(S.mangle, 0, 16), lanes: arr(long(S.lane, { vals: arr(int(-1, 127, -1), 0, 1e6) }), 0, 32),
     subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
+  const flagBool = either(bit(0), oneOf([true, false], false));
+  S.transformCell = obj({
+    r: int(0, 7, 0), c: int(0, 15, 0), tile: str(32, ''), params: obj({}, { open: true }),
+    down: flagBool, up: flagBool, bypass: flagBool, mute: flagBool,
+  }, { req: ['r', 'c'] });
+  S.transformProgram = obj({
+    id: str(64, 'custom'), name: str(64, 'Transform'), about: str(240, ''),
+    rows: int(1, 8, 2), cols: int(1, 16, 4), seed: int(-2147483648, 2147483647, 1),
+    live: flagBool, cells: arr(S.transformCell, 0, 128),
+  }, { req: ['name', 'cells'] });
+  S.transformLink = obj({
+    id: str(64, ''), sourceTrack: int(0, 63, 0), sourcePattern: int(0, 63, 0),
+    seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 4),
+    sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 32),
+    targetTracks: arr(int(0, 63, 0), 1, 8), program: S.transformProgram,
+    live: flagBool, baseNotes: arr(S.note, 0, 4096),
+  }, { req: ['id', 'sourceTrack', 'targetTracks', 'program'] });
   // made: a clip that came from another track put it here (cells.js)
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), drawn: nul(arr(obj({}, { open: true }), 0, 16)), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), wordsLeft: str(2000, ''), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js; wordsLeft: words with no note to sing them, os/app/words.js)
+  // shaped: notes under page transforms. wordsLeft: words with no note to sing them.
+  S.pattern = obj({
+    padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16),
+    notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32),
+    subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256),
+    drawn: nul(arr(obj({}, { open: true }), 0, 16)), made: bit(0), id: int(1, 1e9, 1),
+    spare: bit(0), wordsLeft: str(2000, ''), shaped: nul(obj({}, { open: true })),
+    transform: nul(obj({
+      program: S.transformProgram, live: flagBool, sourceNotes: arr(S.note, 0, 4096),
+      sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 16),
+      seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 1),
+    }, { open: true })),
+  }, { req: ['name', 'len', 'notes'] });
   { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
@@ -265,7 +294,7 @@ function build(M) {
   S.pattern.fields.chalk = S.chalk;
   S.track = obj({
     lock: nul(S.lock), chalk: nul(S.chalk),
-    stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50) },
+    stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50), program: nul(S.transformProgram) },
       { req: ['id', 'bar', 'beats', 'amount'] }), 0, 256),
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
@@ -543,6 +572,8 @@ function build(M) {
       midiPorts: arr(obj({ portId: str(64, ''), name: str(64, ''), isInput: bit(1), enabled: bit(1), clock: bit(0), sync: bit(0), mpe: bit(0), channel: int(0, 16, 0), offsetMs: int(-500, 500, 0) }, { open: true }), 0, 32),
       hwInsert: nul(obj({ sendBus: int(-1, 15, -1), returnBus: int(-1, 15, -1), latencySamples: int(0, 65535, 0), calibrated: bit(0) }, { open: true })),
     }, { open: true }),
+    transforms: arr(S.transformProgram, 0, 128),
+    transformLinks: arr(S.transformLink, 0, 64),
   }, { req: ['tracks'] });
 
   // ===================================================================== the schema at a path

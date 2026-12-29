@@ -4,5 +4,5 @@ import type { Source } from './data.js';
 /** ask: does a query with its values, `?1` for SQLite and `$1` for Postgres, and gives rows as objects. Give it a connection that can
  * only read. A row's sheet has its foreign keys as links, and what leads to it from other tables. `data.to` has where the keys lead,
  * which `zoom-atlas/flow` draws. live: looks for changes every so many ms */
-export function fromSQL(ask: (sql: string, values: string[]) => readonly any[] | Promise<readonly any[]>,
+export function fromSQL(ask: (sql: string, values: string[]) => readonly unknown[] | Promise<readonly unknown[]>,
   o?: { dialect?: 'sqlite' | 'postgres'; name?: string; live?: number }): Source;

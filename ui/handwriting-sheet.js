@@ -1819,7 +1819,7 @@ function mount(el, host) {
   const empty = [];
   const notes = () => track()?.stickies || empty;
   const selectedNote = () => notes().includes(notePick) ? notePick : null;
-  const noteName = n => msg('sticky-' + n.id);
+  const noteName = n => n && typeof n.id === 'string' && n.id.startsWith('tx:') ? (n.program?.name || msg('tx-sticky-title')) : msg('sticky-' + n.id);
   const noteAt = x => clamp(Math.floor(atX(x) / 16), 0, bars() - 1);
   function noteAction(action, args) {
     if (hand.fresh) {
@@ -1851,11 +1851,11 @@ function mount(el, host) {
       if (!r || x + w <= LEFT() || x >= width) return;
       const behind = notes().find((other, j) => j !== i && other.bar < A.sticky.end(n) && n.bar < A.sticky.end(other));
       const b = h('button', { type: 'button', class: 'hs-note', 'data-k': 'sticky-' + i,
-        'aria-pressed': String(n === notePick), title: noteName(n) + ' · ' + msg('sticky-help'),
+        'aria-pressed': String(n === notePick), title: noteName(n) + ' \u00b7 ' + msg('sticky-help'),
         'aria-label': [noteName(n), msg('sticky-bar', { bar: n.bar + 1 }), msg('sticky-beats', { beats: n.beats }),
           msg('sticky-amount') + ' ' + n.amount + '%'].join(', '),
         style: { left: x - LEFT() + 'px', width: w + 'px', '--paper': r.bg, '--ink': r.ink, '--edge': r.edge } },
-        h('span', { class: 'hs-slip' }, h('b', null, noteName(n)), Sticky.trace(n)), h('i'));
+        h('span', { class: 'hs-slip' }, h('b', null, noteName(n)), r.transform ? null : Sticky.trace(n)), h('i'));
       if (behind) {
         b.classList.add('stack');
         b.style.setProperty('--behind', A.sticky.recipe(behind.id)?.bg || r.edge);
@@ -1933,6 +1933,36 @@ function mount(el, host) {
       pop.append(action('add-here', msg('sticky-add-here'), tip('put'), () => noteMenu(pinned, bar)));
     }
     if (A.chalk.clip?.sticky) pop.append(action('paste', msg('sheet-paste-here'), tip('paste'), () => doPaste(bar * 16)));
+    if (root.S88TransformGrid) {
+      const txBox = h('div', { class: 'hs-sticky-sec' });
+      const openTxSticky = () => {
+        const host = h('div', { style: { width: 'min(500px, 88vw)', 'max-width': '100%' } });
+        const popEl = P.menu(pinned, [host], { label: msg('tx-sticky-title') });
+        if (popEl) popEl.style.maxWidth = 'min(540px, 94vw)';
+        const beats = n?.beats ?? Math.min(8, (bars() - bar) * 4);
+        const ctx = A.transforms.ctxOf(song(), T());
+        const fromStep = Math.round((n?.bar ?? bar) * ctx.barSteps);
+        const toStep = fromStep + beats * ctx.beatSteps;
+        const input = A.transforms.previewInput(song(), T(), track().cur || 0, { fromStep, toStep });
+        root.S88TransformGrid.mount(host, {
+          program: n?.program || root.S88Transforms?.preset('call-answer'),
+          live: true,
+          allowEmptyApply: true,
+          previewOnMount: false,
+          sourceNotes: input.notes,
+          context: input.context,
+          onApply(prog) {
+            P.closeMenu();
+            const what = n ? 'change' : 'put';
+            const args = n ? { i, id: 'tx:' + prog.id, program: prog } : { bar, id: 'tx:' + prog.id, beats, amount: 100, program: prog };
+            noteAction(what, args);
+          },
+          onClose: () => P.closeMenu(),
+        });
+      };
+      txBox.append(h('h5', null, msg('tx-sticky-title')), row(button('sticky-tx', n?.program ? msg('tx-sticky-edit') : msg('tx-title'), openTxSticky)));
+      pop.append(txBox);
+    }
     const reasons = new Map();
     for (const [title, group] of [[msg('sticky-effects'), Sticky.FX_STICKIES], [msg('sticky-movement'), Sticky.MOD_STICKIES]]) {
       const choices = row();

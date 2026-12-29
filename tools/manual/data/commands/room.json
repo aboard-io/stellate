@@ -679,6 +679,15 @@
     "at": "View to frame.",
     "slot": "Object name or slot number."
    }
+  },
+  "room.transform": {
+   "about": "Run a grid on the notes of this machine.",
+   "args": {
+    "program": "The grid to run.",
+    "preset": "The name of a built-in grid, such as `canon`.",
+    "slot": "The slot number of the machine."
+   },
+   "example": "builder.use value=\"tune\"\nbuilder.toRoom\nroom.transform slot=0 preset=\"canon\""
   }
  }
 }
