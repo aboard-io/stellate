@@ -197,6 +197,8 @@ struct Engine::Voice {
     float glideMs = 0;
     hand::Move move; // (its hand on the way there, for an instrument whose player slides: SlideHand.h)
     bool held = false, fresh = false;
+    float tailBend = 0;
+    float bendAt(float live) const { return released ? tailBend : live; }
     uint64_t liftedAt = 0; // (the sample its key came up on)
     bool over = false;     // the transport let it go: it rings out, and no note that begins takes it up (Engine::endTake)
     uint32_t ownDice = 1;  // (what it throws from then on)

@@ -205,7 +205,7 @@ const projects = o => [o.als && exportAls, o.dawproject && exportDawProject, o.a
 /** all that was asked for: the sound and the notes, then the projects. The last file made is given back, and all of them in `made` */
 async function make(o, how) { await root.S88App?.yardStand?.sure(); const made = []; if (sounds(o)) { const r = await run(o, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
 /** what is exported: the song without a room that is only looked at (ui/os/doc/store.js) */
-const songOut = () => { const s = root.S88Doc.own(); return root.S88App?.yardStand?.out(s) ?? s; }; // (and with the yard where it stands on a track)
+const songOut = () => { const s = root.S88App?.audition?.exportSong() ?? root.S88Doc.own(); return root.S88App?.yardStand?.out(s) ?? s; }; // (and with the yard where it stands on a track)
 /** why it could not be made, before any work */
 const check = o => { const x = fill(o), r = rangeOf(songOut(), x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
 let io = {};

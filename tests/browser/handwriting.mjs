@@ -31,8 +31,14 @@ async function rail(width) {
       await p.mouse.move(x, y); await p.mouse.down();
       await p.mouse.move(x + b.width / 4, y, { steps: 6 }); await p.mouse.up();
     };
-    assert(await height() <= 30);
-    assert((await part('add').boundingBox()).height >= 44);
+    async function checkMargin() {
+      const target = await part('add').boundingBox(), rail = await p.locator('.hs-note-rail').boundingBox();
+      const row = await p.locator('.hs-notes').boundingBox();
+      assert(target.width >= 44 && target.height >= 44);
+      assert(target.y >= rail.y && target.y + target.height <= rail.y + rail.height);
+      assert(target.x >= rail.x && target.x + target.width <= row.x);
+    }
+    await checkMargin();
     const history = () => p.evaluate(() => S88Doc.history.length);
     const start = await history();
     await p.locator('.hs [data-k=new-drums]').click();
@@ -49,6 +55,7 @@ async function rail(width) {
     const [pump] = await notes();
     assert.equal(pump.id, 'pump');
     assert(await height() >= 44);
+    await checkMargin();
     const paper = await part('0').boundingBox(), picture = await part('0').locator('svg').boundingBox();
     assert(paper.height >= 44 && paper.width >= 44);
     assert(picture.width > 0 && picture.x + picture.width <= paper.x + paper.width && picture.height > 0);
@@ -62,7 +69,10 @@ async function rail(width) {
     await tap('0'); await part('amount').press('ArrowLeft');
     assert.equal((await notes())[0].amount, pump.amount - 1);
     assert.notEqual(await curve(), shape);
-    await tap('0'); await tap('filter-sweep');
+    await p.page.keyboard.press('ArrowDown');
+    assert.equal((await notes())[0].amount, pump.amount - 2);
+    assert(await part('amount').evaluate(e => e === document.activeElement));
+    await tap('filter-sweep');
     assert.equal((await notes())[0].id, 'filter-sweep');
     await tap('0'); await tap('copy');
     await p.keyboard.press('Control+v');
@@ -77,7 +87,11 @@ async function rail(width) {
     await p.keyboard.press('Backspace'); assert.equal((await notes()).length, 1);
     await tap('0'); await tap('remove');
     assert.deepEqual(await notes(), []);
-    assert(await height() <= 30);
+    await p.evaluate(() => S88Doc.undo());
+    assert.match(await part('0').getAttribute('aria-label'), /beats.*%/);
+    await part('0').press('Delete');
+    assert.deepEqual(await notes(), []);
+    await checkMargin();
   } finally { await p.close(); }
 }
 

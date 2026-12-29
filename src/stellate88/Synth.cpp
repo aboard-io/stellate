@@ -350,6 +350,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     owned(v, striking);
     v.byHer = striking.hers && lineOf(t) != nullptr;
     v.held = !drum;
+    v.tailBend = rt.bend;
     v.released = false;
     v.note = note;
     v.vel = float(vel) / 127.f;
@@ -894,6 +895,7 @@ void Engine::release(Voice& v, bool fast) {
     if (v.chip.on) chipRelease(v.chip, patchOf(v).chip); // (section 63: the macros go past their release points)
     if (v.held) v.liftedAt = sampleClock + uint64_t(std::max(0, blockPos));
     v.held = false;
+    if (!v.released) v.tailBend = trk[size_t(v.t)].bend;
     v.released = true;
     // (a voice whose release is its envelope's sings on under it)
     const auto sungOut = [&](int i) { return !fast && cur != nullptr && patchOf(v).ops[size_t(i)].env.ring; };
@@ -995,7 +997,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     else if (v.mst == 2) v.menv += (P.menv.s / 100 - v.menv) * float(1 - v.mMenv.exp(-4.6 * n / std::max(1.0, menvD * esr / 1000)));
     else v.menv -= v.menv * float(1 - v.mMenv.exp(-4.6 * n / std::max(1.0, P.menv.r * esr / 1000)));
     if (para) v.menv = rt.para.men.v; // (the shared one)
-    double pitch = rt.bend + v.card.semis((double(sampleClock - cardOrigin) + i) / sr, slop); // (the cards' drift on the clock since PLAY)
+    double pitch = v.bendAt(rt.bend) + v.card.semis((double(sampleClock - cardOrigin) + i) / sr, slop); // (the cards' drift on the clock since PLAY)
     if (v.x.mode != VoiceExpr::NONE) { exprStep(v, n); pitch += v.x.now[XD_BEND]; } // (the note's own bend: Mpe.h)
     double rpitch = 0; // the voice's PITCH routes alone (an operator's PITCH MOD scales them for it, section 31)
     float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0, vecXMod = 0, vecYMod = 0;

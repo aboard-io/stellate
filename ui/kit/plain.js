@@ -350,7 +350,7 @@ function menu(at, items, o = {}) {
       const all = [...box.querySelectorAll('button, input, select, a[href], [tabindex="0"]')].filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length);
       return go(all[(all.indexOf(on) + (ev.shiftKey ? -1 : 1) + all.length) % all.length]);
     }
-    if (on.matches('select') || !items.length) return;
+    if (on.matches('select, input[type="range"]') || !items.length) return;
     if (step) return go(items[items.includes(on) ? (items.indexOf(on) + step + items.length) % items.length : step > 0 ? 0 : items.length - 1]);
     if (!items.includes(on)) return;
     if (ev.key === 'Home' || ev.key === 'End') return go(items.at(ev.key === 'Home' ? 0 : -1));

@@ -76,5 +76,9 @@ for (const event of ['pagehide','error','unhandledrejection'])
   window.addEventListener?.(event,abandon);
 
 A.audition = { nearest,scaleOf,grid,hold,
+  exportSong() {
+    const own = window.S88Doc.own();
+    return preview?.owner === 'chalk' ? preview.play(own) : own;
+  },
   holds: owner => preview?.owner === owner };
 })();

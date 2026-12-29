@@ -7,9 +7,19 @@ const M = /** @type {any} */ (window.S88), A = /** @type {any} */ (window.S88App
 // The Canvas is not needed to hear the notes kept on a track (os/app/sticky.js).
 window.S88Automation.stickyPlan = (/** @type {Song} */ s) => s?.tracks?.some(tr => tr?.stickies?.length) ? A.sticky.plan(s) : null;
 Doc.rules.push((was, s) => {
-  if (was?.automation === s.automation) return null;
+  if (was?.automation === s.automation && was?.tracks === s.tracks && was?.limits === s.limits && was?.mix === s.mix && was?.buses === s.buses) return null;
   const plan = window.S88Automation.stickyPlan(s);
-  return plan && A.sticky.full(plan) ? { no: /** @type {any} */ (window).S88L10n.t('sticky-full') } : null;
+  if (!plan) return null;
+  const msg = /** @type {any} */ (window).S88L10n.t;
+  if (A.sticky.full(plan, s)) return { no: msg('sticky-full') };
+  if (plan.places.size) {
+    const off = M.dspLoad({ ...s, tracks: plan.tracks }).bypassed;
+    if (off) {
+      const old = was && window.S88Automation.stickyPlan(was);
+      if (!old || off > M.dspLoad({ ...was, tracks: old.tracks }).bypassed) return { no: msg('sticky-budget') };
+    }
+  }
+  return null;
 });
 // ---- the tape table (os/app/tape-table.js): nothing on it stands in anything else, and a take kept is in the song
 Doc.onRefused = (/** @type {string} */ why) => Host.say(why);

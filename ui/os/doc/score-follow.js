@@ -14,6 +14,29 @@ const O = () => root.S88Ops, round = (/** @type {number} */ x) => Math.round(x *
 const passOf = (/** @type {any} */ s) => (s.bars || 4) * 16, longOf = (/** @type {any} */ s) => passOf(s) * (s.repeat || 1);
 const total = (/** @type {Piece[]} */ l) => l.reduce((n, p) => n + p.len, 0);
 
+// Clip in the original integer units (32 per sixteenth). Interpolate pressure
+// and pitch at a cut, and start another mark if a scribble doubles back.
+/** @param {any} q @param {number} a @param {number} b @param {number} by @param {any[]} out */
+function cutStroke(q, a, b, by, out) {
+  const m = q.m, inside = (/** @type {number} */ x) => a <= x && x < b;
+  let run = /** @type {number[]} */ ([]);
+  const flush = () => { if (run.length) out.push({ ...q, m: run }); run = []; };
+  if (inside(m[0])) run.push(m[0] + by, m[1], m[2]);
+  for (let i = 3; i < m.length; i += 3) {
+    const x = m[i - 3], y = m[i];
+    if (x !== y && Math.min(x,y) < b && Math.max(x,y) > a) {
+      for (const edge of x < y ? [a,b] : [b,a]) {
+        if (edge <= Math.min(x,y) || edge > Math.max(x,y) || edge === a && edge === Math.max(x,y)) continue;
+        const f = (edge - x) / (y - x);
+        const sample = (/** @type {number} */ j) => Math.round(m[i+j-3] + f * (m[i+j] - m[i+j-3]));
+        run.push(edge + by, sample(1), sample(2));
+      }
+    }
+    if (inside(y)) run.push(y + by, m[i+1], m[i+2]); else flush();
+  }
+  flush();
+}
+
 /** the first `len` sixteenths of some pieces @param {Piece[]} list @param {number} len @returns {Piece[]} */
 function head(list, len) {
   const out = /** @type {Piece[]} */ ([]);
@@ -84,7 +107,8 @@ function tracks(from, song, op) {
 /** @param {any} before @param {any[]} ops @returns {any[]} */
 X.follow = (before, ops) => {
   const play = before?.play?.phrases?.length ? before.play : null, lanes = (before?.automation || []).some((/** @type {any} */ l) => l?.points?.length);
-  if (!play && !lanes) return [];
+  const canvas = before?.tracks?.some((/** @type {any} */ t) => t.chalk || t.stickies?.length);
+  if (!play && !lanes && !canvas) return [];
   const root0 = (/** @type {any} */ op) => op.path[0], mine = ops.filter(op => root0(op) === 'sections' || root0(op) === 'tracks' && op.path.length === 1);
   if (!mine.length || ops.some(op => !op.path.length || root0(op) === 'play')) return [];
   let at = 0, song = before, from = before.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i);
@@ -97,6 +121,42 @@ X.follow = (before, ops) => {
   const list = joined(pieces.flat()), whole = list.length === 1 && !list[0].blank && list[0].a === 0 && list[0].len === at, kept = from.length === before.tracks.length && from.every((/** @type {number} */ x, /** @type {number} */ i) => x === i);
   if (!list.length || (whole && kept)) return [];
   const out = whole || ops.some(op => root0(op) === 'automation') ? [] : movements(before.automation || [], joined(drawn(pieces.flat())), at);
+  const saved = /** @type {number[]} */ ([]);
+  if (canvas && !whole) song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
+    const ink = tr.chalk && { strokes: [], put: [], ...tr.chalk };
+    if (!ink && !tr.stickies?.length) return;
+    const notes = /** @type {any[]} */ ([]), strokes = /** @type {any[]} */ ([]), put = /** @type {number[]} */ ([]);
+    each(list, (p, at) => {
+      if (p.blank) return;
+      const a = p.a / 16, b = a + p.len / 16, by = at / 16 - a;
+      for (const n of tr.stickies || []) {
+        const left = Math.max(a, n.bar), right = Math.min(b, n.bar + n.beats / 4);
+        if (left < right) notes.push({ ...n, bar: left + by, beats: (right - left) * 4 });
+      }
+      if (!ink) return;
+      for (let i = 0; i < ink.put.length; i += 2) {
+        const left = Math.max(a, ink.put[i]), right = Math.min(b, ink.put[i] + ink.put[i + 1]);
+        if (left < right) put.push(left + by, right - left);
+      }
+      for (const q of ink.strokes) cutStroke(q, a * 512, b * 512, by * 512, strokes);
+    });
+    if (tr.stickies?.length) out.push(O().set(['tracks', t, 'stickies'], notes.length ? notes : undefined));
+    if (ink) {
+      out.push(O().set(['tracks', t, 'chalk'], { ...ink, strokes, put }));
+      const old = from[t] < -1 ? -2 - from[t] : from[t];
+      if (old >= 0 && ink.put.length && tr.mode !== 4 && root.S88Chalk.saved(before, old)) saved.push(t);
+    }
+  });
+  // A section cut can leave a held grid note spanning the new boundary.
+  // Re-encode only drawings already saved, in this same undo step.
+  if (saved.length) {
+    let next = O().applyAll(song, out);
+    for (const t of saved) {
+      if (root.S88Chalk.saved(next, t)) continue;
+      const r = root.S88Chalk.write(next, t);
+      if (r.ops) { out.push(...r.ops); next = O().applyAll(next, r.ops); }
+    }
+  }
   if (!play) return out;
   const now = { ...play };
   if (!whole) {
