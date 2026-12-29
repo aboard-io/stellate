@@ -38,7 +38,7 @@ public:
     void jolt(Strings& s, float how);                   // the whole of it falls: every damper leaps, and all the strings say so
     // The freely ringing first mode of every remaining wire, including
     // courses too quiet to be admitted to the full bridge calculation.
-    void burst(Strings& s, float how);
+    void burst(Strings& s, float how, uint32_t plate);
     void resonate(float* l, float* r, int n);
     bool ringing() const { return remaining > 0; }
     void tap(Strings& s, float how);                    // something small and hard against the case

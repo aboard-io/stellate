@@ -44,34 +44,40 @@ async function reopen(s, e, slots) {
 }
 
 test('the rack gives up its bars and resonators and the loose wood comes to rest', async () => {
-  const s = crash('marimba'), e = await start(s);
+  const s = T.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
   const impact = e.render(3);
-  for (const block of [1, 7, 16]) same(impact, (await start(s, { block })).render(3));
+  for (const block of [1, 7, 16]) same(impact, (await start(s, { block, bars: 16 })).render(3));
   const pieces = () => state(e).bodies.filter(b => b[1] === 1 && b[2] >= 0 && b[14] > 0);
   const before = pieces();
-  assert.equal(before.length, 37 + 8);
+  assert.equal(before.length, 37 + 37);
   for (const b of before) {
     const p = centre('marimba', b);
     assert(p[2] > 0 && p.every(Number.isFinite));
   }
   const draw = display();
   assert(draw(s, state(e)).every(([, matrix]) => matrix.every(Number.isFinite)));
+  const rolling = before.filter(b => b[2] >= 2 && Math.hypot(...b.slice(10, 12)) > 10);
+  assert(rolling.length > 2, 'individual pipes still rolling at three seconds');
   e.render(1);
-  assert.deepEqual(pieces(), before);
-  const jump = await start(s, { from: 2 });
+  assert.notDeepEqual(pieces(), before);
+  const jump = await start(s, { from: 2, bars: 16 });
   jump.render(.1);
   e.render(.1);
   assert.deepEqual(state(jump).bodies, state(e).bodies);
+  e.render(19);
+  const rest = pieces();
+  e.render(1);
+  assert.deepEqual(pieces(), rest);
   const opened = await reopen(s, e, [1]);
   assert.deepEqual(opened.things[1].slice(12, 15), [37, 1, 1]);
-  assert.equal(opened.bodies.filter(b => b[1] === 1 && b[2] >= 0).length, 45);
+  assert.equal(opened.bodies.filter(b => b[1] === 1 && b[2] >= 0).length, rest.length);
   change(e, T.acts.mend(s, {}));
   e.render(.03);
   assert.equal(pieces().length, 0);
   assert.deepEqual(state(e).things[1].slice(12, 15), [0, 0, 0]);
 });
 
-test('the two grands break open and the undamped wires die away over fifteen seconds', async () => {
+test('the two grands break open and the undamped wires die away through the long bass decay', async () => {
   const s = landing(), e = await start(s, options), a = e.render(2);
   for (const block of [1, 7, 16, 128]) {
     const other = await start(s, options);
@@ -79,7 +85,7 @@ test('the two grands break open and the undamped wires die away over fifteen sec
     assert.deepEqual(state(other).bodies, state(e).bodies);
   }
   const initial = wear(e, 0, 'string').length;
-  const b = e.render(6);
+  const b = e.render(12);
   const t = state(e);
   for (let i = 0; i < 2; i++) {
     const forms = t.bodies.filter(row => row[1] === i).map(row => row[2]);
@@ -90,7 +96,7 @@ test('the two grands break open and the undamped wires die away over fifteen sec
     const tail = t.bodies.filter(row => row[1] === i && row[2] === 9);
     assert.deepEqual(tail.map(row => row[14]).sort(), i ? [] : [3, 4]);
     const frame = t.bodies.find(row => row[1] === i && row[2] <= -2);
-    assert(frame[5] < (i ? 95 : -20), 'the frame came down');
+    assert(frame[5] < (i ? 95 : -15), 'the frame came down');
     assert(t.things[i][15] & 0x3ffff);
     assert(forms.includes(8) && forms.includes(7) && forms.some(f => f === 5 || f === 6));
     assert.equal(wear(e, i, 'damper').length, 88);
@@ -100,15 +106,15 @@ test('the two grands break open and the undamped wires die away over fifteen sec
   assert(display()(s, t).every(([, matrix]) => matrix.every(Number.isFinite)));
   assert(wear(e, 0, 'string').length > initial);
   assert(rms(b) > 0);
-  const jump = await start(s, { ...options, from: 2 });
-  jump.render(.2);
+  const jump = await start(s, { ...options, from: 3 });
+  jump.render(2.2);
   e.render(.2);
   assert.deepEqual(state(e).bodies, state(jump).bodies);
   for (const i of [0, 1]) assert.deepEqual(jump.call('tabletopWorn', 0, 0, i), e.call('tabletopWorn', 0, 0, i));
   await reopen(s, e, [0, 1]);
   const tail = e.render(9);
   const decay = db(rms(a, SR)) - db(rms(tail, 7 * SR, 8 * SR));
-  assert(decay > 49 && decay < 61, decay + ' dB');
+  assert(decay > 24 && decay < 54, decay + ' dB');
   assert(rms(tail, 8 * SR) > 0);
   change(e, T.acts.mend(s, {}));
   e.render(.03);

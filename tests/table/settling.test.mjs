@@ -29,7 +29,15 @@ test('two broken grands settle and their wires fade without another landing', as
   // Launch at 0.25 s, then two metres at 6 m/s plus gravity.
   const landing = .52;
   const lead = .05; // include 50 ms of ringing before the first test window
-  e.render(landing + 6 - lead);
+  // Yield under sustained load. The first blow leaves feet supporting
+  // the case, then the loosened mounting plates tear out in succession.
+  e.render(landing + .3);
+  const initial = e.status().tabletop.things[0][5];
+  assert(initial < 7);
+  const collapse = e.render(8);
+  assert.equal(e.status().tabletop.things[0][5], 7);
+  assert(db(rms(collapse, 7 * SR)) > -34);
+  e.render(9 - .3 - lead);
   const pile = e.status().tabletop;
   assert.deepEqual(pile.damage.map(d => d[0]), [4, 3]);
   assert(pile.bodies.length > 10);
@@ -39,8 +47,8 @@ test('two broken grands settle and their wires fade without another landing', as
     assert(t < lead + 6 && (!i || t - hits[i - 1] >= 1), 'impacts at ' + hits);
   }
   const levels = Array.from({ length: 11 }, (_, i) => db(rms(tail, lead * SR + i * SR, lead * SR + (i + 1) * SR)));
-  assert(levels[0] > -60 && levels[8] > -95, 'strings still audible ' + levels);
+  assert(levels[0] > -60 && levels[8] > -78, 'strings still audible ' + levels);
   for (let i = 1; i < levels.length; ++i)
-    assert(levels[i] < levels[i - 1] + 1 && levels[i] > levels[i - 1] - 9, 'decay ' + levels);
+    assert(levels[i] < levels[i - 1] + 3 && levels[i] > levels[i - 1] - 9, 'decay ' + levels);
   assert.deepEqual(e.status().tabletop.bodies, pile.bodies);
 });
