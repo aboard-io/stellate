@@ -222,5 +222,71 @@ ok('loaded S88ScoreEngrave + S88ScoreWindow without S88Abc or abc2svg');
   ok('one justified system with signature, number, split tie and compound beams');
 }
 
+// A window is measured before it is mounted. Use the result exactly as
+// the view does, including when the next system has very different ink.
+{
+  const system = (notes, opts = {}, extra = []) => {
+    const staves = [{ clef: 'treble', notes }, ...extra];
+    const c = { start: 0, steps: 16, barSteps: 16, systemWidth: 354, ...opts };
+    const made = Win.made;
+    Object.assign(c, Eng.measureWindow(staves, c));
+    assert.equal(Win.made, made);
+    const g = Win.engrave(staves, c);
+    assert.equal(g.height, c.height);
+    assert.deepEqual([...c.tops], Array.from(g.staffBoxes, sb => sb.topY));
+    for (const hit of g.hits) {
+      assert.ok(hit.y >= 0 && hit.y + hit.h <= c.height);
+      assert.equal(g.geom.staffAtY(hit.cy).staffIdx, hit.staffIdx);
+    }
+    return g;
+  };
+  const y = (g, cls) => +g.svg.match(new RegExp('class="' + cls + '"[^>]* y="([.0-9-]+)"'))[1];
+  const note = { s: 0, l: 4, n: 69 };
+  const plain = system([note]);
+  const named = { chordNames: [{ s: 0, name: 'Bb' }, { s: 8, name: 'F#dim7/Ab' }] };
+  const tune = system([note], named);
+  assert.match(tune.svg, />B♭<\/text>/);
+  assert.match(tune.svg, />F♯°7\/A♭<\/text>/);
+  const names = [...tune.svg.matchAll(/class="chord" x="([.0-9]+)" y="([.0-9]+)"/g)];
+  assert.equal(names.length, 2);
+  assert.equal(names[0][2], names[1][2]);
+  assert.ok(+names[0][1] < +names[1][1]);
+  assert.ok(tune.geom.topPad - y(tune, 'chord') < 2 * tune.geom.space);
+  assert.ok(tune.height < 70);
+  assert.equal(system([note], { ...named, chords: false }).height, plain.height);
+
+  const upper = system([{ ...note, n: 96 }], named);
+  assert.ok(upper.height > tune.height + 24);
+  assert.ok(y(upper, 'chord') + 6 < upper.hits[0].cy);
+  assert.ok(system([{ ...note, n: 36 }]).height > plain.height + 24);
+  const below = { clef: 'bass', notes: [{ ...note, n: 48 }] };
+  system([{ ...note, n: 30 }], { scale: 1.38 }, [below]);
+  const marked = system([{ ...note, n: 84, fi: 5, dy: 'mf', w: 'sing' },
+    { ...note, n: 81, fi: 4 }], { ...named,
+    barMeta: [{ number: '13', ending: { numbers: [2], type: 'stop' } }] });
+  assert.match(marked.svg, /class="bn"[^>]*>13</);
+  const x = +marked.svg.match(/class="bn" x="([.0-9]+)"/)[1];
+  assert.ok(x < marked.bars[0].x0 && y(marked, 'bn') < marked.geom.topPad);
+  const roof = +marked.svg.match(/class="score-ending".*?V([.0-9]+)/)[1];
+  assert.ok(y(marked, 'chord') + 4 < roof);
+  assert.ok(roof + 12 < y(marked, 'score-finger'));
+  assert.ok(marked.staffBoxes[0].botY < y(marked, 'score-dyn'));
+  assert.ok(y(marked, 'score-dyn') + 10 < y(marked, 'score-lyric'));
+  assert.ok(y(marked, 'score-lyric') < marked.height);
+  ok('variable height, ledger hits, chord line and stacked directions');
+
+  const quarters = Array.from({ length: 8 }, (_, i) => ({ ...note, s: i * 4 }));
+  const last = { steps: 32, last: true, scale: 1.38 };
+  const short = system(quarters, { ...last, systemWidth: 1404 });
+  assert.ok(short.bars[1].x1 < 700);
+  const phone = system(quarters, last);
+  assert.ok(phone.bars[1].x1 > 330);
+  phone.hits.forEach((h, i) => {
+    assert.equal(phone.geom.barAtX(h.cx).barIndex, i < 4 ? 0 : 1);
+    assert.equal(phone.geom.stepToX(i * 4), h.cx);
+  });
+  ok('two measures keep natural width on a desk and fill a phone');
+}
+
 console.log('score-engrave: all passed');
 process.exit(0);

@@ -29,15 +29,12 @@
 }
 .r-score .sc-roll { position: relative; width: 100% }
 .r-score .paper .rnone {
-  position: absolute; top: 8px; width: 100%; max-width: none;
+  position: absolute; top: 12px; inset-inline: 12px; max-width: none;
   margin: 0; text-align: center; font-size: 14px; pointer-events: none
 }
 .r-score .ink > svg { display: block; width: 100% }
 .r-score .sc-bars { position: absolute; left: 0; right: 0 }
-.r-score .sc-bars > .chord {
-  position: absolute; top: 4px; font-weight: 700; line-height: 1.2;
-  white-space: nowrap; pointer-events: none
-}
+.r-score .chord { pointer-events: none }
 .r-score .sc-now { position: absolute; top: 0; bottom: 0; background: #ffd97a; opacity: .34; border-radius: 6px; pointer-events: none }
 .r-score .sc-now[data-pass]::after { content: "\00d7" attr(data-pass); position: absolute; top: 3px; right: 6px; font-size: 12px; font-weight: 700; color: #6e4e00 }
 .r-score .sc-selbar { position: absolute; top: 0; bottom: 0; background: rgba(11, 98, 214, .09); border-inline: 1.5px solid rgba(11, 98, 214, .45); border-radius: 6px; pointer-events: none }
