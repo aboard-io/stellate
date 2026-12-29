@@ -329,31 +329,7 @@ AudioChannelChoice StandaloneHost::channelChoiceFor(const std::string &deviceId,
 
 std::string StandaloneHost::defaultInputToOpen()
 {
-  guaranteeAudioBackend();
-  if (!audioBackend) return {};
-
-  const auto systemDefault{audioBackend->defaultInputDevice()};
-
-  // the system default input is usually a laptop's built-in microphone, which feeds the
-  // speakers beside it straight back, while an audio interface plugged in is what the
-  // user means. not saved: only a choice the user makes is (standalone_settings.h)
-  auto preferred{preferredFirstRunInput(deviceList(), systemDefault)};
-  if (!preferred.empty())
-  {
-    LOGINFO("Opening input '{}' rather than the system default", deviceName(preferred));
-    return preferred;
-  }
-
-  // nor a microphone, which no default opens: with no interface to prefer, this runs
-  // without an input until one is chosen
-  const auto *device{findDevice(systemDefault)};
-  if (!device || device->inputChannels == 0) return {};
-  if (device->isMicrophone)
-  {
-    LOGINFO("Not opening '{}': the default input is a microphone", device->name);
-    return {};
-  }
-  return systemDefault;
+  return {};
 }
 
 std::tuple<std::string, std::string, int32_t> StandaloneHost::getDefaultAudioInOutSampleRate()
@@ -549,6 +525,8 @@ void StandaloneHost::startAudioThreadOn(const std::string &inputDevice, uint32_t
 
   try
   {
+    // Gate every path, including persisted settings and device recovery.
+    if (useInput && inputAuthorized && !inputAuthorized()) useInput = false;
     startAudioThreadOnImpl(inputDevice, inputChannels, useInput && numAudioInputs > 0, outputDevice, outputChannels, useOutput,
                            reqSampleRate);
   }

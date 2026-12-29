@@ -303,6 +303,55 @@ int main(int argc,char **argv) {
                 CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
         }
         p->destroy(p);
+        // Compare a block-zero program event without a run loop against
+        // the selected live preset and an independently provisioned insert.
+        if (slot.type==s88::INS_VERBLAB || slot.type==s88::INS_BEATLAB) {
+            for (int offline : {0,1}) {
+                p=factory->create_plugin(factory,&host,d->id);
+                CHECK(p && p->init(p));
+                auto renderer=(const clap_plugin_render_t*)p->get_extension(p,CLAP_EXT_RENDER);
+                CHECK(renderer->set(p,offline?CLAP_RENDER_OFFLINE:CLAP_RENDER_REALTIME));
+                bank=(const clap_plugin_preset_load_t*)p->get_extension(p,CLAP_EXT_PRESET_LOAD);
+                if (!offline) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
+                CHECK(p->activate(p,rate,1,n) && p->start_processing(p));
+                auto ref=std::make_unique<s88::InsertProc>();
+                ref->prepare(rate,true,true,true);
+                ref->provisionPack(slot.type);
+                ref->provisionMicro(slot,*song);
+                ref->provisionSteps(slot);
+                ref->atOnce();
+                float a[n],b[n],u[n],v[n],l[n],r[n],scratch[2*n];
+                float *in[]={a,b}, *out[]={l,r};
+                clap_audio_buffer_t input{in,nullptr,2},output{out,nullptr,2};
+                clap_event_param_value_t e{};
+                e.header={sizeof e,0,0,CLAP_EVENT_PARAM_VALUE,0};
+                e.param_id=0x70727374; e.value=index;
+                clap_input_events_t events{offline?&e:nullptr,[](auto*s){return s->ctx?1u:0u;},
+                    [](auto*s,uint32_t){return (const clap_event_header_t*)s->ctx;}};
+                clap_event_transport_t t{};
+                t.flags=CLAP_TRANSPORT_IS_PLAYING|CLAP_TRANSPORT_HAS_TEMPO|CLAP_TRANSPORT_HAS_BEATS_TIMELINE;
+                t.tempo=120;
+                clap_process_t block{};
+                block.audio_inputs_count=block.audio_outputs_count=1;
+                block.audio_inputs=&input; block.audio_outputs=&output; block.frames_count=n;
+                block.in_events=&events; block.transport=&t;
+                for (int j=0;j<100;++j) {
+                    t.song_pos_beats=clap_beattime(j*n*2.*CLAP_BEATTIME_FACTOR/rate);
+                    s88::Clock clock{4.*t.song_pos_beats/CLAP_BEATTIME_FACTOR,8./rate,120,rate,true};
+                    clock.grid.bar=16;
+                    for (int k=0;k<n;++k)
+                        u[k]=v[k]=a[k]=b[k]=.4f*std::sin(.05f*(j*n+k))+((j*n+k)%1000?0:.5f);
+                    CHECK(render([&]{return p->process(p,&block)!=CLAP_PROCESS_ERROR;}));
+                    events.ctx=nullptr;
+                    ref->routed(scratch,delay,slot,u,v,n,clock,1,nullptr,nullptr);
+                    if (memcmp(u,l,sizeof l)||memcmp(v,r,sizeof r)) std::cerr<<"offline "<<offline<<" block "<<j<<"\n";
+                    CHECK(!memcmp(u,l,sizeof l) && !memcmp(v,r,sizeof r));
+                }
+                p->stop_processing(p);
+                p->deactivate(p);
+                p->destroy(p);
+            }
+        }
         ++index;
     }
     CHECK(index && (least==most || transitioned));

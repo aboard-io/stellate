@@ -25,10 +25,12 @@ export async function build({ root, out }) {
     '-DFETCHCONTENT_FULLY_DISCONNECTED=ON', '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64',
     '-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0']);
   go('cmake', ['--build', dir, '-j', jobs, '--target', 'plugins', 'PluginCheck',
-    'settings-check', 'shell-check', 'clap-check', 'au-check', 'vst-check', 'lab-check', 'incoming-check', 'notes-check']);
+    'settings-check', 'shell-check', 'clap-check', 'au-check', 'vst-check', 'lab-check', 'incoming-check', 'notes-check',
+    ...(!only || only.split(',').includes('freq-lab') ? ['editor-check'] : []),
+    ...(!only || only.split(',').includes('limit-lab') ? ['suite-check'] : [])]);
   const ids = list.map((/** @type {any} */ p) => p.id).join('|');
   go('ctest', ['--test-dir', dir, '--output-on-failure', '--no-tests=error',
-    '-R', `^(plugins_no_juce|plugin_bundles|plugin_incoming|plugin_notes|plugin_settings|plugin_au|plugin_vst|(shell|clap|insert)_(${ids}))$`]);
+    '-R', `^(plugins_no_juce|plugin_suite|plugin_editor|plugin_bundles|plugin_incoming|plugin_notes|plugin_settings|plugin_au|plugin_vst|(shell|clap|insert)_(${ids}))$`]);
   const suite = path.join(dir, 'Stellate_artefacts/Release');
   go(path.join(dir, 'PluginCheck_artefacts/Release/PluginCheck'),
     [path.join(suite,'VST3/Stellate.vst3'), path.join(suite,'AU/Stellate.component')]);

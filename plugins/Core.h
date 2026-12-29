@@ -3,6 +3,7 @@
 // The song and motion rules are shared with the original shell. Only control
 // threads edit a Studio. Render consumes the engine's published snapshots.
 #include <functional>
+#include <utility>
 #include <cstdio>
 #include <cctype>
 #include <chrono>
@@ -620,6 +621,13 @@ class Core {
         }
     }
 
+    void endEditing() {
+        if (lab) lab->listen = 0;
+        if (taps()) taps()->stopAll();
+        for (size_t k=0; k<held.size(); ++k)
+            if (std::exchange(held[k],0)) emit(')',int(k));
+    }
+
     std::string save() {
         settle(); // (a preset asked for a moment ago is the one to save)
         const std::lock_guard<std::recursive_mutex> lock(mu);
@@ -1112,6 +1120,9 @@ class Core {
     }
     /** the preset last asked for from another thread, if it is not in yet */
     void settle() {
+        // Keep claiming a request and publishing its rows in the same
+        // critical section, including when idle races an offline block.
+        const std::lock_guard<std::recursive_mutex> lock(mu);
         if (const uint64_t w = wanted.exchange(0); w != 0)
             load(int(uint32_t(w)) - 1, uint32_t(w >> 32));
     }
@@ -1197,6 +1208,12 @@ class Core {
         const bool drone = is.kind == "drone", nothing = !n || !l || !r;
         if (!room)
             return;
+        if (!nothing && isNonRealtime()) {
+            bounce.store(true);
+            wake();
+            while (bounce.load())
+                std::this_thread::yield();
+        }
         if (lab) {
             if (nothing) return;
             if (clean.exchange(false)) {
@@ -1270,12 +1287,6 @@ class Core {
                     late.add(e);
                 }
             return;
-        }
-        if (isNonRealtime()) {
-            bounce.store(true);
-            wake();
-            while (bounce.load())
-                std::this_thread::yield();
         }
         if (clean.load())
             forget();

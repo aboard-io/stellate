@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 
 /*
     VST3 process adapter
@@ -117,6 +118,7 @@ class ProcessAdapter
   };
   std::vector<ActiveNote> _activeNotes;
 
+  std::unique_ptr<std::atomic_bool[]> _inputActive;
   std::unique_ptr<clap_audio_buffer_t[]> _input_ports;
   std::unique_ptr<clap_audio_buffer_t[]> _output_ports;
   clap_event_transport_t _transport = {};

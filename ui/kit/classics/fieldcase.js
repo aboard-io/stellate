@@ -47,7 +47,7 @@ root.S88Classics.define('fieldcase', { face: 'din', pen: 0.7,
   w: W, h: H, ink: 'rgba(245, 243, 236, 0.95)',
   body: P => P.plate(0, 0, W, 528, DARK, 'wrinkle', 1, 'cl-body') + P.plate(12, 14, W - 24, 324, STEEL, 'satin', 4, 'cl-raised') + P.plate(12, 344, W - 24, 172, STEEL, 'satin', 9, 'cl-raised') + grille(P, 24, 356, 150, 148) + grille(P, 962, 356, 150, 148) + P.plate(0, 536, W, 180, DARK, 'wrinkle', 6, 'cl-body') + P.plate(12, 548, W - 24, 156, STEEL, 'satin', 2, 'cl-raised')
     + P.screw(20, 22, 0) + P.screw(W - 20, 22, 1) + P.screw(20, 330, 2) + P.screw(W - 20, 330, 3) + P.screw(20, 556, 1) + P.screw(W - 20, 556, 2),
-  print: P => ink.map(f => f(P)).join('') + cut.map(x => P.line(x, 26, x, 326)).join('') + [231, 305, 523, 594, 748, 886, 950].map(x => P.line(x, 354, x, 506)).join('') + P.word('FIELD CASE', 1180, 434, { size: 14, track: 0.16, wide: 1.1, face: 'stencil', pen: 2.4 }) + P.word('A CORD TAKES THE PLACE OF WHAT IS IN THE BOX', 1180, 450, { size: 3.4, track: 0.12 }) + P.word('BEND', 60, 694, { size: 4.8 }),
+  print: P => ink.map(f => f(P)).join('') + cut.map(x => P.line(x, 26, x, 326)).join('') + [231, 305, 523, 594, 748, 886, 950].map(x => P.line(x, 354, x, 506)).join('') + P.word('FIELD CASE', 1180, 434, { size: 14, track: 0.16, wide: 1.1, face: 'stencil', pen: 2.4 }) + P.word('A CORD TAKES THE PLACE OF WHAT IS IN THE BOX', 1180, 450, { size: 4.5, track: 0.12, width: 144 }) + P.word('BEND', 60, 694, { size: 4.8 }),
   controls: [...controls, ...[['glide', 'GLIDE', 128], ['tune', 'TUNE', 178], ['interval', 'INTERVAL', 228]].map(([k, label, x]) => ({ k, x, y: 612, r: 15, model: 'tall', cap: WHITE, label, w: 50 }))],
   jacks,
   wheels: [{ k: 'bend', x: 60, y: 622, back: true, name: 'pitch wheel' }],

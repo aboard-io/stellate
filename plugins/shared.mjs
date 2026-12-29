@@ -41,5 +41,4 @@ export function splitPages(out, ids) {
     if (!fs.existsSync(dest) || !fs.readFileSync(dest).equals(data)) fs.writeFileSync(dest,data);
   }
   pack('suite',entries);
-  for (const entry of entries) pack(entry.id,[entry]);
 }

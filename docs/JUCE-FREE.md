@@ -60,7 +60,7 @@ Use both architectures in one CMake build as in clap-wrapper/
 .github/workflows/pullreq.yml:56 and six-sines and two-filters
 .github/workflows/build-plugin.yml:41. Check both slices, each plist,
 the executable, preset bank and page in every bundle. Keep IDs and
-the version identical across formats. Only the effect app needs an
+the version identical across formats. Only Stellate.app needs an
 input entitlement. The standalone must accept denied input and device
 changes. The component needs neither blanket file nor network access.
 

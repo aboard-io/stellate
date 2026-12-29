@@ -7,10 +7,11 @@ import {inflateSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('catalog.json', import.meta.url), 'utf8'));
-const binaries = process.argv.slice(2);
+const binaries = process.argv.slice(2,6);
 const run = (cmd, ...args) => execFileSync(cmd,args,{encoding:'utf8',maxBuffer:32*1024*1024});
-const products = catalog.plugins.filter(p=>binaries.some(b=>b.endsWith('/'+p.name+'.app/Contents/MacOS/'+p.name)));
-assert(products.length && binaries.length === products.length+3);
+assert.equal(binaries.length,4);
+const products = catalog.plugins.filter(p=>process.argv.slice(6).includes(p.id));
+assert.equal(products.length,process.argv.length-6);
 const formats = new Set(), classes = new Set();
 let total = 0;
 for (const file of binaries) {
@@ -18,13 +19,13 @@ for (const file of binaries) {
   const ext = path.extname(bundle), app = ext === '.app';
   const resources = path.join(contents,'Resources'), name = path.basename(file);
   const plist = JSON.parse(run('plutil','-convert','json','-o','-',path.join(contents,'Info.plist')));
-  const list = app ? products.filter(p=>p.name===name) : products;
-  if (app) assert.equal(list.length,1);
-  else { assert.equal(name,'Stellate'); formats.add(ext); }
+  const list = products;
+  assert.equal(name,'Stellate');
+  formats.add(ext);
   assert.equal(plist.CFBundleExecutable,name);
-  assert.equal(plist.CFBundleIdentifier,catalog.bundlePrefix+'.'+(app ? list[0].id : 'suite'));
+  assert.equal(plist.CFBundleIdentifier,catalog.bundlePrefix+'.'+(app ? 'suite.app' : 'suite'));
   assert.equal(plist.CFBundleShortVersionString,catalog.version);
-  assert.equal(!!plist.NSMicrophoneUsageDescription,app && list[0].kind==='effect');
+  assert.equal(!!plist.NSMicrophoneUsageDescription,app);
   assert.deepEqual(fs.readdirSync(resources).sort(),app ?
     [plist.CFBundleIconFile,'MainMenu.nib','MainMenu.xib','Stellate.data'].sort() : ['Stellate.data']);
   for (const line of run('otool','-L',file).split('\n').filter(s=>s.startsWith('\t')))
@@ -102,5 +103,5 @@ for (const file of binaries) {
     } finally { fs.rmSync(temp,{recursive:true,force:true}); }
   }
 }
-assert.deepEqual(formats,new Set(['.component','.vst3','.clap']));
+assert.deepEqual(formats,new Set(['.app','.component','.vst3','.clap']));
 console.log('Total bytes',total);

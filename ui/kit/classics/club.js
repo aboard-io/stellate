@@ -20,8 +20,9 @@ root.S88Classics.define('club', { face: 'din',
   print: P => P.word('CLUB MACHINE', W - 44, 40,
     { size: 22, anchor: 'end', wide: 1.25, slant: 0.22, pen: 2.4 })
     + `<g style="--pt-ink:${PALE}">${PARTS.map(([t, c, w]) =>
-      P.word(t, X0 + (c + w/2)*COL, 85, { size: 13, track: .06, pen: 1.6,
-        wide: Math.min(1, (w*COL-8)/(t.length*10)), width: w*COL-8 })).join('')}</g>`
+      (t === 'TOTAL ACCENT' ? t.split(' ') : [t]).map((line,i,lines) =>
+        P.word(line, X0 + (c + w/2)*COL, lines.length===1 ? 85 : 78+i*15,
+          { size: 11, track: .07, pen: 1.35, width: w*COL-12 })).join('')).join('')}</g>`
     + `<g style="--pt-ink:#9999a2">${PARTS.slice(1).map(([, c]) =>
       P.line(X0+c*COL, 70, X0+c*COL, 271)).join('')}</g>`,
   bands: [[26, 62, W-52, 217, PALE]],

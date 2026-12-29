@@ -817,7 +817,15 @@ tresult PLUGIN_API ClapAsVst3::activateBus(Vst::MediaType type, Vst::BusDirectio
   // [main-thread] -- must not run while the Linux helper thread is inside this
   // plug-in's idle. \see _mainThreadLock
   std::lock_guard<std::recursive_mutex> mainThreadGuard(_mainThreadLock);
-  return super::activateBus(type, dir, index, state);
+  const auto result = super::activateBus(type, dir, index, state);
+  if (result == kResultOk && type == Vst::kAudio)
+  {
+    if (_active && _processAdapter) _processAdapter->activateAudioBus(dir, index, state);
+    const auto ext = _plugin->_ext._audio_ports_activation;
+    if (!_active || (ext && ext->can_activate_while_processing(_plugin->_plugin)))
+      _plugin->setBusActivation(dir == Vst::kInput, index, state);
+  }
+  return result;
 }
 
 tresult PLUGIN_API ClapAsVst3::setIoMode(Vst::IoMode mode)
@@ -1146,7 +1154,7 @@ void ClapAsVst3::addAudioBusFrom(uint32_t index, const clap_audio_port_info_t *i
   utf8_to_utf16l(info->name, (uint16_t *)name16, 255);
   if (is_input)
   {
-    addAudioInput(name16, spk, bustype, Vst::BusInfo::kDefaultActive);
+    addAudioInput(name16, spk, bustype, bustype == Vst::kMain ? Vst::BusInfo::kDefaultActive : 0);
   }
   else
   {
@@ -2477,6 +2485,7 @@ tresult ClapAsVst3::getBusInfo(Vst::MediaType type, Vst::BusDirection dir, int32
         else
         {
           bus.busType = (info.flags & CLAP_AUDIO_PORT_IS_MAIN) ? Vst::kMain : Vst::kAux;
+          if (bus.busType == Vst::kAux) bus.flags = 0;
         }
 
         utf8_to_utf16l(info.name, (uint16_t *)&bus.name[0], str16BufferSize(Steinberg::Vst::String128));

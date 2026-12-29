@@ -146,16 +146,19 @@ struct Plugin {
         if (params)
             params->rescan(host, CLAP_PARAM_RESCAN_VALUES);
     }
+    bool hidden = false;
+    void suspendEditor() {
+        auto keep = lifetime;
+        hidden = true;
+        reporting = true;
+        core.endEditing();
+        reporting = false;
+    }
     void close() {
         if (!view)
             return;
         native::close(std::exchange(view, nullptr));
-        reporting = true;
-        for (size_t i = 0; i < core.params.size(); ++i)
-            core.grip(i, false);
-        reporting = false;
-        if (core.lab) core.lab->listen = 0;
-        if (core.taps()) core.taps()->stopAll();
+        suspendEditor();
     }
     void destroy() {
         auto keep = std::move(lifetime);
@@ -441,9 +444,11 @@ const clap_plugin_gui_t gui{
         if (s.core.width > 0)
             s.width = s.core.width;
         adjust(p, &s.width, &s.height);
+        s.hidden = false;
         s.view = native::page(s.core.is.id, &s, [](void *v, const std::string &text) {
             auto &s = *static_cast<Plugin *>(v);
             auto keep = s.lifetime;
+            if (s.hidden) return std::string("null");
             auto a = Json::parse(text);
             s.reporting = a[0].str() != "preset";
             auto r = s.editor.answer(a);
@@ -504,12 +509,14 @@ const clap_plugin_gui_t gui{
     [](P, const char *) {},
     [](P p) {
         if (!self(p).view) return false;
+        self(p).hidden = false;
         native::show(self(p).view, true);
         return true;
     },
     [](P p) {
         if (!self(p).view) return false;
         native::show(self(p).view, false);
+        self(p).suspendEditor();
         return true;
     }};
 constexpr auto internal = CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN;
@@ -586,7 +593,8 @@ const void *extension(P p, const char *id) {
             [](P p, const clap_output_events_t *out) { self(p).drain(out); },
             [](P p, clap_id id, double value) { return self(p).set(id, value); },
             params.get_value,
-            [](P p) { return unsigned(self(p).core.getLatencySamples()); }};
+            [](P p) { return unsigned(self(p).core.getLatencySamples()); },
+            [](P p) { return self(p).core.getSampleRate(); }};
         self(p).inAU = true;
         return &bridge;
     }

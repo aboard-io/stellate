@@ -77,12 +77,12 @@ export function settle(made, out) {
 
 /** the pages: what it is, the license, and what to do next */
 function pages(dir, list, version, lic) {
-  const dirs = `<table><tr><td>CLAP</td><td><code>/Library/Audio/Plug-Ins/CLAP</code></td></tr><tr><td>VST3</td><td><code>/Library/Audio/Plug-Ins/VST3</code></td></tr><tr><td>Audio Unit</td><td><code>/Library/Audio/Plug-Ins/Components</code></td></tr><tr><td>Apps</td><td><code>/Applications/Stellate</code></td></tr></table>`;
+  const dirs = `<table><tr><td>CLAP</td><td><code>/Library/Audio/Plug-Ins/CLAP</code></td></tr><tr><td>VST3</td><td><code>/Library/Audio/Plug-Ins/VST3</code></td></tr><tr><td>Audio Unit</td><td><code>/Library/Audio/Plug-Ins/Components</code></td></tr><tr><td>App</td><td><code>/Applications/Stellate</code></td></tr></table>`;
   const about = `<p class="soft">For macOS 11 or later. Works without the internet. Version ${esc(version)}.</p>`;
   fs.writeFileSync(path.join(dir, 'welcome.html'), page('Introduction',
     `<img src="${picture(path.join(PARTS, 'art/welcome.png'))}" alt="Plug-in icons">
 <h1>${list.length} Stellate plug-ins</h1>
-<p>Choose CLAP, VST3 or Audio Unit. Each format includes the whole collection in one bundle. Each plug-in has its own name and presets in your music program. You can also choose individual standalone apps.</p>${about}`));
+<p>Choose CLAP, VST3 or Audio Unit. Each format includes the whole collection in one bundle. Each plug-in has its own name and presets in your music program. Choose App to open the collection in Stellate.app. Each selected format removes earlier individual installations of that format. The installer log lists the files and receipts.</p>${about}`));
   fs.writeFileSync(path.join(dir, 'license.html'), page('License', `<h1 style="margin-top:0">In short</h1>
 <p>You can use these plug-ins for anything, sell the music you make, and pass copies on.</p>
 <p>Our code uses the MIT license. The other components keep their own licenses.</p>
@@ -94,19 +94,44 @@ ${lic.parts.map(([n, t]) => `<h2>${esc(n)}</h2><pre>${esc(t.trim())}</pre>`).joi
 <h2>Where the files are</h2>${dirs}
 <p class="soft">A newer version that was there already is left as it is, and so is another maker’s plug-in of the same name.</p>
 <p class="soft">If you installed for yourself only, the same folders are in your home folder.</p>
-<p>Stellate.clap, Stellate.vst3 and Stellate.component each contain the complete collection. Each app runs on its own.</p>
-<h2>Removal</h2><p>Open “Remove Stellate plug-ins” on the same disk to remove the installed bundles and apps.</p>`));
+<p>Stellate.clap, Stellate.vst3 and Stellate.component each contain the complete collection. Stellate.app opens several windows with one audio and MIDI setup.</p>
+<h2>Removal</h2><p>Open “Remove Stellate plug-ins” on the same disk to remove the installed bundles and app.</p>`));
 }
 
 const suite = {id:'suite', name:'Stellate', target:'Stellate'};
-export const payloads = list => FORMATS.flatMap(f =>
-  (f.id === 'app' ? list : [suite]).map(p => ({p,f})));
+export const payloads = list => list.length ? FORMATS.map(f => ({p:suite,f})) : [];
+
+// Share the remover's exact inventory and revalidation. Installer passes
+// the installation location in $2 and target volume in $3. A component
+// cleans only its own format after its replacement has arrived.
+export function upgradeScript(format) {
+  if (!FORMATS.some(f=>f.id===format)) throw Error('Unknown format');
+  const code = read(path.join(PARTS,'remove.command'));
+  const start = code.indexOf('enter() {'), end = code.indexOf('\nmine=()');
+  if (start < 0 || end <= start) throw Error('Missing cleanup functions');
+  return `#!/bin/zsh -f
+${code.slice(start,end)}
+[[ $2 == /* && $3 == /* ]] || exit 1
+base=\${2%/}
+[[ -n $base ]] || base=\${3%/}
+old=()
+for one in \${(f)"$(named "$base" ${format})"}; do
+  rel=\${one#* }
+  if enter "$base" "$rel"; then no=$(why "$base" "$rel" "\${one%% *}"); else no="there is a link on the way to it"; fi
+  if [[ -n $no ]]; then print -r -- "Left: $base/$rel: $no"
+  else old+=("$one"); print -r -- "Replacing: $one"
+  fi
+done
+(( $#old )) || exit 0
+take "$base" "" "$old[@]"
+`;
+}
 
 export function distribution(list, version, title, pkgs) {
   const lines = [], choices = [], refs = [];
   for (const {p,f} of payloads(list)) {
     const key = p.id + '.' + f.id, k = pkgs[key];
-    const label = f.id === 'app' ? p.name + ' app' : f.name + ' · all plug-ins';
+    const label = f.name;
     const id = key.replace(/[.-]/g,'_');
     lines.push(`    <line choice="${id}"/>`);
     choices.push(`  <choice id="${id}" title="${esc(label)}" description="${esc(f.about)}" start_selected="${f.on}"><pkg-ref id="${k.id}"/></choice>`);
@@ -174,11 +199,11 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
         throw Error('External dependency in ' + bin);
       const data = fs.readFileSync(path.join(from,'Contents/Resources/Stellate.data'));
       const {ids} = JSON.parse(data.subarray(0,data.indexOf(10)).toString());
-      if (JSON.stringify(ids) !== JSON.stringify(p === suite ? list.map(x=>x.id) : [p.id]))
+      if (JSON.stringify(ids) !== JSON.stringify(list.map(x=>x.id)))
         throw Error('Wrong products in ' + bin);
       fs.mkdirSync(path.dirname(at), { recursive: true });
       run('ditto', ['--noextattr', '--norsrc', from, at]);
-      sig.bundle(at, p.kind === 'effect' && f.id === 'app' ? path.join(PARTS, 'input.plist') : undefined);
+      sig.bundle(at, f.id === 'app' ? path.join(PARTS, 'input.plist') : undefined);
     }
     if (sig.notary) { const zip = path.join(work, NAME + '.zip'), all = bundles.map(({p,f}) => placed(p,f)); run('ditto', ['-c', '-k', path.join(work, 'root'), zip]); sig.notarize(zip, all); fs.rmSync(zip); all.forEach(sig.assess); }
     for (const {p,f} of bundles) {
@@ -188,9 +213,12 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
         // always the folder it names: without this the installer would replace a copy it found somewhere else, such as a build folder. And
         // there, only an older one of ours: not a newer one, nor another maker's of the same name
         const plist = path.join(work, 'component.plist'); fs.writeFileSync(plist, `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><array><dict><key>RootRelativeBundlePath</key><string>${esc(path.join(f.to, `${p.name}.${f.ext}`))}</string><key>BundleIsRelocatable</key><false/><key>BundleIsVersionChecked</key><true/><key>BundleHasStrictIdentifier</key><true/><key>BundleOverwriteAction</key><string>upgrade</string></dict></array></plist>`);
-        const id = `${FAMILY}.${p.id}.${f.id}`, file = path.join(work, 'parts', `${p.id}.${f.id}.pkg`); run('pkgbuild', ['--root', root(p, f), '--component-plist', plist, '--identifier', id, '--version', version, '--install-location', '/', '--min-os-version', '11.0', '--compression', 'latest', file]);
+        const id = `${FAMILY}.${p.id}.${f.id}`, file = path.join(work, 'parts', `${p.id}.${f.id}.pkg`);
+        const scripts = fs.mkdtempSync(path.join(work,'scripts-'));
+        fs.writeFileSync(path.join(scripts,'postinstall'),upgradeScript(f.id),{mode:0o755});
+        run('pkgbuild', ['--scripts',scripts,'--root', root(p, f), '--component-plist', plist, '--identifier', id, '--version', version, '--install-location', '/', '--min-os-version', '11.0', '--compression', 'latest', file]);
         const bytes = sizeOf(at); made[`${p.id}.${f.id}`] = { id, file, kb: Math.ceil(bytes / 1024) };
-        for (const entry of entries) if (p === suite || p.id === entry.id)
+        for (const entry of entries)
           entry.formats[f.id] = { bundle: `${p.name}.${f.ext}`, bytes, folder: '/' + f.to };
         fs.rmSync(root(p, f), { recursive: true });
       }

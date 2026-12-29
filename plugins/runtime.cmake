@@ -2,7 +2,7 @@
 set(engine_dir "${CMAKE_SOURCE_DIR}/src/stellate88")
 file(GLOB_RECURSE inputs CONFIGURE_DEPENDS "${engine_dir}/*.h" "${engine_dir}/*.inc")
 file(GLOB_RECURSE shell_inputs CONFIGURE_DEPENDS
-  "plugins/*.h" "plugins/Mac.mm" "plugins/Clap.cpp" "plugins/plugins.cmake"
+  "plugins/*.h" "plugins/Mac.mm" "plugins/Suite.mm" "plugins/Clap.cpp" "plugins/plugins.cmake"
   "third_party/clap-wrapper/src/*" "third_party/clap-wrapper/cmake/*")
 list(APPEND inputs ${shell_inputs} ${S88_ENGINE_SOURCES} ${S88_MICRO_SOURCES} ${S88_DSP_CORE_SOURCES}
   "${CMAKE_CURRENT_LIST_FILE}" "${CMAKE_CURRENT_LIST_DIR}/forms.mjs")

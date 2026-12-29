@@ -12,4 +12,5 @@ struct InstrumentAU {
     bool (*set)(const clap_plugin_t *, clap_id, double);
     bool (*get)(const clap_plugin_t *, clap_id, double *);
     unsigned (*latency)(const clap_plugin_t *);
+    double (*sampleRate)(const clap_plugin_t *);
 };

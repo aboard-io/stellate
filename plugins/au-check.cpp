@@ -40,6 +40,10 @@ int main(int argc, char **argv) {
         auto write = reinterpret_cast<Write>(unit->Lookup(kAudioUnitSetParameterSelect));
         auto schedule = reinterpret_cast<Schedule>(unit->Lookup(kAudioUnitScheduleParametersSelect));
         CHECK(info && get && set && read && write && schedule);
+        double tail=0;
+        UInt32 tailSize=sizeof tail;
+        CHECK(!get(unit,kAudioUnitProperty_TailTime,scope,0,&tail,&tailSize));
+        CHECK(tail>0 && (tail>1000 || tail==int(tail)));
         Boolean writable = true;
         UInt32 size = 0;
         CHECK(!info(unit,kAudioUnitProperty_ParameterList,scope,0,&size,&writable) && size);

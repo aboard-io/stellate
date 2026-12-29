@@ -36,9 +36,8 @@ void WrappedView::ensure_ui()
     api = CLAP_WINDOW_API_X11;
 #endif
 
-    if (_extgui->is_api_supported(_plugin, api, false)) _extgui->create(_plugin, api, false);
-
-    _created = true;
+    _created = _extgui->is_api_supported(_plugin, api, false) &&
+               _extgui->create(_plugin, api, false);
   }
 }
 
@@ -116,25 +115,27 @@ tresult PLUGIN_API WrappedView::attached(void *parent, FIDString /*type*/)
 #endif
 
   ensure_ui();
-  _extgui->set_parent(_plugin, &_window);
-  _attached = true;
+  if (!_created || !_extgui->set_parent(_plugin, &_window)) return kResultFalse;
   if (_extgui->can_resize(_plugin))
   {
     uint32_t w = _rect.getWidth();
     uint32_t h = _rect.getHeight();
+    if ((_rect.getWidth() <= 0 || _rect.getHeight() <= 0) && !_extgui->get_size(_plugin, &w, &h))
+      return kResultFalse;
     if (_extgui->adjust_size(_plugin, &w, &h))
     {
-      _rect.right = _rect.left + w + 1;
-      _rect.bottom = _rect.top + h + 1;
+      _rect.right = _rect.left + w;
+      _rect.bottom = _rect.top + h;
     }
     _extgui->set_size(_plugin, w, h);
   }
-  _extgui->show(_plugin);
-  return kResultOk;
+  _attached = _extgui->show(_plugin);
+  return _attached ? kResultOk : kResultFalse;
 }
 
 tresult PLUGIN_API WrappedView::removed()
 {
+  if (_attached) _extgui->hide(_plugin);
   releaseAdditionalReferences();
   _attached = false;
   _window.ptr = nullptr;

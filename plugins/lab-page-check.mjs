@@ -129,6 +129,12 @@ for (const {id,insert,kind,size} of JSON.parse(fs.readFileSync(new URL('catalog.
   frame();
   assert(ids.face.querySelector('.fs-art').innerHTML.includes('<svg'));
   assert(w.S88Ready && ids.face.querySelector('.lab'));
+  for (const slider of ids.face.querySelector('.lab-flow').querySelectorAll('.rg')) {
+    const name=slider.getAttribute('aria-label');
+    assert(name && slider.tabIndex===0 && slider.title.includes(name),id+' '+name);
+    if (id==='mod-lab' && name==='Phase') assert.equal(slider.querySelector('output').textContent,'180°');
+  }
+  if (id==='beat-lab') assert.equal(ids.face.querySelector('.lab-models').getAttribute('aria-label'),'Part 1');
   const warning = ids.face.querySelector('.ff-warn'), picture=ids.face.querySelector('.fs');
   time+=400;
   picture.show();

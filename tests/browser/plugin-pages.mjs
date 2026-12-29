@@ -75,6 +75,22 @@ for (const plug of list) {
     if (plug.kind === 'effect') {
       const picture = p.locator('.lab-view').first(), slider = p.locator(control(plug)).first();
       const a = await picture.boundingBox(), b = await slider.boundingBox();
+      const names = await p.locator('.lab-flow .rg[role=slider]:visible').evaluateAll(sliders =>
+        sliders.map(s => {
+          const label=s.querySelector('b'), name=s.getAttribute('aria-label');
+          return !!(name && s.tabIndex===0 && s.title.includes(name) && label?.getBoundingClientRect().width && label.textContent);
+        }));
+      assert(names.length && names.every(Boolean),'hidden or unnamed Lab slider');
+      if (plug.id==='beat-lab' || plug.id==='delay-lab' || plug.id==='loop-lab') {
+        const selector = plug.id==='beat-lab' ? '.lab-row[data-n="16"]' :
+          plug.id==='delay-lab' ? '.lab-input .lab-row[data-n="5"]' : '.loop-steps';
+        const widths = await p.locator(selector).first().evaluate(row => {
+          const y=row.firstElementChild.offsetTop;
+          return [...row.children].filter(e=>e.offsetTop===y).map(e=>e.clientWidth);
+        });
+        if (plug.id==='loop-lab') assert([8,16].includes(widths.length) && Math.min(...widths)>=19);
+        else assert.equal(widths.length,plug.id==='beat-lab'?8:5);
+      }
       assert(a.height > h * .70 && a.y+a.height <= h+1);
       assert.equal(await p.locator('.ff-gap .ff-warn:visible').count(), 0, 'no readings expected while idle');
       await p.setViewportSize({width:w*1.5,height:h*1.5});

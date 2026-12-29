@@ -15,7 +15,7 @@ static NSURL *resources() {
         URLByAppendingPathComponent:@"Resources"];
 }
 @interface S88WebView : WKWebView
-@property BOOL editing;
+@property BOOL editing, interactive;
 @property(copy) NSString *notes;
 @end
 @implementation S88WebView
@@ -25,7 +25,9 @@ static NSURL *resources() {
                                NSEventModifierFlagOption)) return NO;
     NSString *key = event.charactersIgnoringModifiers.lowercaseString;
     return (key.length == 1 && [self.notes containsString:key]) ||
-           [@[@36, @48, @53, @115, @116, @119, @121, @123, @124, @125, @126] containsObject:@(event.keyCode)];
+           event.keyCode == 48 || // Tab enters the keyboard focus chain.
+           (self.interactive && [@[@36, @49, @53, @115, @116, @119, @121, @123, @124, @125, @126]
+                                 containsObject:@(event.keyCode)]);
 }
 - (void)keyDown:(NSEvent *)event {
     if ([self owns:event]) [super keyDown:event];
@@ -73,11 +75,12 @@ static NSURL *resources() {
         done(nil, @"Invalid request");
         return;
     }
-    if ([args.firstObject isEqual:@"focus"] && args.count == 3 &&
+    if ([args.firstObject isEqual:@"focus"] && args.count == 4 && [args[3] isKindOfClass:NSNumber.class] &&
         [args[1] isKindOfClass:NSNumber.class] && [args[2] isKindOfClass:NSString.class]) {
         S88WebView *v = (S88WebView *)message.webView;
         v.editing = [args[1] boolValue];
         v.notes = args[2];
+        v.interactive = [args[3] boolValue];
         done(@YES, nil);
         return;
     }
@@ -216,7 +219,6 @@ void *page(const std::string &id, void *p, std::string (*f)(void *, const std::s
     S88WebView *view = [[S88WebView alloc] initWithFrame:NSZeroRect configuration:config];
     if (@available(macOS 12, *))
         view.underPageBackgroundColor = [NSColor colorWithSRGBRed:220./255 green:223./255 blue:223./255 alpha:1];
-    view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     view.navigationDelegate = h;
     view.UIDelegate = h;
     [view loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"s88://local/plugin.html"]]];
@@ -236,15 +238,11 @@ void close(void *p) {
     [v.configuration.userContentController removeScriptMessageHandlerForName:@"s88"
                                                                 contentWorld:WKContentWorld.pageWorld];
 }
-void resize(void *p, int w, int h) {
-    [(__bridge NSView *)p setFrameSize:NSMakeSize(w, h)];
-}
 void show(void *p, bool on) {
-    [(__bridge NSView *)p setHidden:!on];
-}
-void attach(void *p, void *parent) {
-    NSView *host = (__bridge NSView *)parent, *view = (__bridge NSView *)p;
-    view.frame = host.bounds;
-    [host addSubview:view];
+    WKWebView *view = (__bridge WKWebView *)p;
+    // Recreate the page subscriptions and pointer state on re-show.
+    if (on && view.hidden) [view reload];
+    view.hidden = !on;
 }
 } // namespace native
+#include "Frame.h"

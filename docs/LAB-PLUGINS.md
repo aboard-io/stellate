@@ -10,9 +10,9 @@ The host supplies tempo, beat position and meter. With no host clock, the standa
 
 All ten use the native CLAP processor, VST3 and Audio Unit wrappers and standalone host in [Targets](TARGETS.md). Each has its own CLAP ID, VST3 class ID and Audio Unit subtype under `aufx` and `Stlt`. The five old effects keep their retired codes and parameter histories.
 
-Choose CLAP, VST3 or Audio Unit in the single installer. Each format bundle contains all the Labs and instruments. Each standalone app carries its own bank and editor. Open the remover on the same disk image to take the installed products off the Mac.
+Choose CLAP, VST3, Audio Unit or App in the installer. Each choice contains all the Labs and instruments. Stellate.app shares one audio and MIDI setup across windows and saves each open window’s settings. Open the remover on the same disk image to take the installed products off the Mac.
 
-The Lab window starts at 1060 × 500. The picture and controls scale together. “Live meter unavailable” means that the host is processing blocks but the editor cannot get fresh meter readings. The warning clears when readings resume or processing stops.
+The Lab window starts at 1320 × 600. The picture and controls scale together. “Live meter unavailable” means that the host is processing blocks but the editor cannot get fresh meter readings. The warning clears when readings resume or processing stops.
 
 The control counts exclude host bypass. Delay is the range measured in samples across the factory bank at 48 kHz. Tail is the declared allowance in seconds.
 
@@ -35,7 +35,7 @@ The control counts exclude host bypass. Delay is the range measured in samples a
 - The control side parses state, prepares algorithms and publishes one of three slots. The render side takes the newest slot at a block boundary and reads atomic parameters. It keeps the previous slot until a replacement is ready. Beat rows leave through the same exchange. The processor feeds the shared tap and meter code.
 - CLAP changes latency on activation. An active plug-in requests a restart and keeps the processor and delay history across a same-rate restart. The VST3 wrapper asks the host to read latency again. AU sends property changes at idle. A host may interrupt playback or defer compensation. Tail times are estimates. Loop, a held Beat freeze and a held Verb freeze request an unlimited tail.
 - `plugins/bake.mjs` reads the registry, the shared board's library and its Loop palettes. The page uses `S88FxFace.face`, the app's pictures and help. Matrix menus map named choices to the engine's sparse codes. The wave clock settings have separate automation lanes. A new registry field appears on the next build. Record its ID with `node plugins/param-ids.mjs delay-lab verb-lab` for those products. Keep previous entries intact.
-- The download page groups the Labs under Effects. Its license pages include the engine, wrapper, SDK and Fluent notices. The audio input entitlement belongs only to effect apps.
+- The download page groups the Labs under Effects. Its license pages include the engine, wrapper, SDK and Fluent notices. The audio input entitlement belongs only to Stellate.app. Input starts off. The microphone request follows the choice of an input.
 
 ## Focused checks
 
@@ -44,14 +44,14 @@ From the repository root, with the project dependencies present, build the nativ
 ```sh
 cmake -S . -B build/labs -G Ninja -DCMAKE_BUILD_TYPE=Release -DS88_MAC_VSTS=ON \
   -DS88_PRODUCTS=fuzz-lab,filter-lab,limit-lab,freq-lab,delay-lab,verb-lab,mod-lab,pitch-lab,beat-lab,loop-lab
-cmake --build build/labs --target plugins clap-check lab-check au-check vst-check
-ctest --test-dir build/labs -R '^(clap_|insert_|plugin_au|plugin_vst|plugin_bundles|plugins_no_juce)' --output-on-failure
+cmake --build build/labs --target plugins clap-check lab-check au-check vst-check editor-check suite-check
+ctest --test-dir build/labs -R '^(clap_|insert_|plugin_editor|plugin_suite|plugin_au|plugin_vst|plugin_bundles|plugins_no_juce)' --output-on-failure
 node plugins/lab-page-check.mjs build/labs/plugin_data
 ```
 
 The CLAP test saves each preset, switches away and restores it. It compares both output channels byte for byte with a separate engine insert for 400 blocks of 257 frames. It changes tempo and jumps the playhead in 7/8. Each keyed Lab runs in stereo with Hears and in mono with Hears deactivated. Loop records and plays deck A in stereo. The test switches palettes during playback and compares the saved state before and after recording. Every preset also gets a mono bypass check and a stereo zero Mix check against delayed input.
 
-The host test changes latency in Fuzz, Limit and Pitch. It compares wet audio with an uninterrupted insert and checks dry samples before and after reactivation. Beat switches Freeze on and off and checks tail notifications. A separate processor fixture moves all controls, reopens edited Beat rows in a fresh instance and checks a watched level tap on every Lab. The macOS allocator logger first checks itself with a known allocation and then counts activity on the render thread. It reported zero calls during the tested renders. The build opens the pages in a browser. The separate simulated document test draws an SVG, switches presets, simulates a drag and checks every automation value.
+For Verb and Beat, a program change in the first offline block and a preset loaded before live playback must both match an independently prepared insert, byte for byte, without an editor timer. The host test changes latency in Fuzz, Limit and Pitch. It compares wet audio with an uninterrupted insert and checks dry samples before and after reactivation. Beat switches Freeze on and off and checks tail notifications. A separate processor fixture moves all controls, reopens edited Beat rows in a fresh instance and checks a watched level tap on every Lab. The macOS allocator logger first checks itself with a known allocation and then counts activity on the render thread. It reported zero calls during the tested renders. The build opens the pages in a browser. The separate simulated document test draws an SVG, switches presets, simulates a drag and checks every automation value.
 
 The ID test allows only the historical widening of Touch and Width on the six modelled instruments. The Lab additions leave every earlier entry intact.
 

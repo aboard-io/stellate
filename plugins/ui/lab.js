@@ -81,6 +81,8 @@ api.measured = o => {
 api.tick = () => { if (dirty) { dirty = false; panel.show(); } };
 api.mount = (el,p) => {
   page = p;
+  if (p.about.insert === 'BEATLAB')
+    for (const q of p.about.sheet.params) if (/^KIND[1-8]$/.test(q.id)) q.label = q.group;
   page.about.params.forEach((q,i) => values.set(index(q),i));
   api.opened();
   M.sampleRate = () => rate;

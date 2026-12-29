@@ -1031,6 +1031,9 @@ Float64 WrapAsAUV2::GetTailTime()
   if (_plugin && _plugin->_ext._tail)
   {
     auto samplerate = this->GetStreamFormat(kAudioUnitScope_Output, 0).mSampleRate;
+    // Before Initialize the output format need not be the rate
+    // the embedded processor used to express its tail in samples.
+    if (_instrument) samplerate = _instrument->sampleRate(_plugin->_plugin);
     auto tailtime_in_samples = (double)(_plugin->_ext._tail->get(_plugin->_plugin));
     Float64 tailtime = tailtime_in_samples / samplerate;
 

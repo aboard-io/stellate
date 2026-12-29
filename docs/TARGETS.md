@@ -88,12 +88,16 @@ The Drone Lab's Key and Octave move the drone its Play button holds. A key playe
     ctest --test-dir build/clap -R '^(clap_silverfish|plugin_au|plugin_vst|plugin_incoming|plugin_notes|plugin_bundles|plugins_no_juce)$'
 
 Use comma-separated catalog IDs in `S88_PRODUCTS`. Leaving it empty
-selects all 16 instruments and 10 effects. The three self-contained bundles
-are `Stellate.clap`, `Stellate.vst3` and `Stellate.component` under
+selects all 16 instruments and 10 effects. The four self-contained bundles
+are `Stellate.clap`, `Stellate.vst3`, `Stellate.component` and `Stellate.app` under
 `Stellate_artefacts/Release`. Each links the engine privately. Each carries one
 `Contents/Resources/Stellate.data` archive with a per-product index and one
-compressed copy of each distinct file. A standalone app has its own executable,
-icon, page and bank. The app opens without any other product installed.
+compressed copy of each distinct file. In Stellate.app, choose a product from the list to open a window.
+You can open the same product twice. Windows share one audio and MIDI setup.
+Instruments receive the same MIDI input and effects receive the same audio input.
+Their stereo outputs add together. Save and Open keep a separate state for each
+open window. Quit and relaunch restore the last session. Input starts off.
+Choose an input in audio settings to request microphone access.
 
 The `plugins` target also runs `tests/browser/plugin-pages.mjs` on the baked
 pages. It requires Chromium or Chrome and the project Node dependencies.
@@ -122,7 +126,7 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 
 **The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the catalog pages in a browser and uses a control, a preset and a key on each.
 
-**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. Standalone apps are selected individually and start off. The download page offers just the disk image. With `S88_PLUGIN_SOURCE=1` the disk also contains a source archive. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
+**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. The four choices are CLAP, VST3, Audio Unit and App. App starts off. The download page offers just the disk image. With `S88_PLUGIN_SOURCE=1` the disk also contains a source archive. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 
 | What | Where it goes |
 | --- | --- |
@@ -131,7 +135,7 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 | Audio Unit | `/Library/Audio/Plug-Ins/Components` |
 | App | `/Applications/Stellate` |
 
-**Installing over what is there.** An older version of ours is replaced. A newer one is left as it is, and so is another maker's plug-in of the same name.
+**Installing over what is there.** Each selected format replaces older versions of the suite. The install log lists the old individual bundles, runtime libraries and receipts it removes for that format. The installer and remover use the same list of exact filenames and receipt IDs in `plugins/installer/remove.command`. Unknown revisions, altered files and another maker's products stay in place.
 
 **Taking them off.** `Remove Stellate plug-ins.command`, on the disk image, goes by the installer's own records. It removes a plug-in only if a record names it at that place, and it is still ours, unchanged, not a link, and of the owner that place has. It lists them and asks first. For those that need a password, it asks for the password, then looks at each again and deletes it in the same step, so nothing can be put in its place in between. Those in your home folder go to the Trash. Those for everyone are deleted, which needs a password. Folders stay, and it says what it left and why.
 
@@ -145,7 +149,7 @@ sources. It is optional. This packaging path rejects legacy builds.
     APPLE_SIGN_IDENTITY="Developer ID Application: ..." APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." \
       NOTARY_PROFILE=NAME node tools/package_mac_vsts.mjs
 
-`NAME` is a keychain profile, made once with `xcrun notarytool store-credentials NAME`: the key stays in the keychain. On a machine with no profile, an App Store Connect key does: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. Prefer the profile: Apple's tool takes the path and the ids only as arguments, which others on the same machine can see while it runs. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. Only the standalone effects request audio input.
+`NAME` is a keychain profile, made once with `xcrun notarytool store-credentials NAME`: the key stays in the keychain. On a machine with no profile, an App Store Connect key does: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. Prefer the profile: Apple's tool takes the path and the ids only as arguments, which others on the same machine can see while it runs. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. Only Stellate.app requests audio input.
 
 - An installer needs both certificates. A signed release stops before packaging if the Developer ID Installer certificate is missing.
 - **On GitHub:** Actions > "Mac plug-ins" > Run workflow builds the same thing on GitHub's Mac (`.github/workflows/mac-plugins.yml`). It runs only by hand, and keeps what it made with the run. With "sign" ticked it needs both certificates, exported together from Keychain Access as one `.p12`. Put them there yourself, and give no password on a command line: `base64 -i stellate.p12 | gh secret set MACOS_CERTIFICATE_P12`, then `gh secret set MACOS_CERTIFICATE_PASSWORD`, which asks. The first lines of the workflow name the three for Apple's check. Delete the `.p12` afterwards.

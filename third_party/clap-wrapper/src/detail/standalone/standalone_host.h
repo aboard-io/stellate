@@ -468,6 +468,7 @@ struct StandaloneHost : Clap::IHost, AudioStreamCallback
 
   // a stream is open and the plugin is processing it. startAudioThreadOn() settles this
   // before it returns, so it answers whether that open worked
+  std::function<bool()> inputAuthorized;
   bool isAudioRunning() const
   {
     return isActive && (currentOutputChannels > 0 || currentInputChannels > 0);

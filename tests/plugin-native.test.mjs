@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const {plugins} = JSON.parse(read('plugins/catalog.json'));
 const wrapper = name => read('third_party/clap-wrapper/src/' + name);
 
-test('one installer, three suite bundles and one self-contained app per product', () => {
+test('one installer, three suite bundles and one self-contained app for the collection', () => {
   assert.equal(plugins.length, 26);
   const labs = plugins.filter(p => p.kind === 'effect');
   assert.equal(labs.length,10);
@@ -29,8 +29,10 @@ test('one installer, three suite bundles and one self-contained app per product'
     assert.equal(page.match(/ download>/g).length,1);
     assert.match(page,/one installer and one remover/);
     assert.doesNotMatch(page + xml, /Bucket|Worn Tape|Spring Tank|Grains|Surgical EQ|runtime|dylib|href="[^"]*pkg/);
-    assert.equal(xml.match(/<choice id=/g).length,3+list.length);
-    for (const id of ['suite.clap','suite.vst3','suite.au',...list.map(p=>p.id+'.app')])
+    assert.equal(xml.match(/<choice id=/g).length,4);
+    assert.deepEqual([...xml.matchAll(/<choice id="[^"]+" title="([^"]+)"/g)].map(m=>m[1]),
+      ['CLAP','VST3','Audio Unit','App']);
+    for (const id of ['suite.clap','suite.vst3','suite.au','suite.app'])
       assert.equal(xml.split('>'+id+'.pkg<').length,2);
   }
 });
@@ -48,7 +50,9 @@ test('a paused drag and repeated keys each have one pair of gesture boundaries',
   const events = {}, messages = [];
   const on = (name, f) => (events[name] ||= []).push(f);
   const send = (name, event) => events[name].forEach(f => f(event));
-  const doc = { documentElement:{style:{setProperty(){}}}, body:{style:{}}, addEventListener(){} };
+  const doc = { documentElement:{style:{setProperty(){}}}, body:{style:{}}, addEventListener(name,fn) {
+    if (name==='focusin' || name==='focusout') on(name,fn);
+  } };
   const window = {
     document:doc, addEventListener:on, requestAnimationFrame(){}, matchMedia:() => ({addEventListener(){}}),
     S88Plain:{ICONS:{}, h:() => ({})}, S88Plugin:{kind:'model', size:[850,600],params:[{}]},
@@ -56,6 +60,16 @@ test('a paused drag and repeated keys each have one pair of gesture boundaries',
   };
   vm.runInNewContext(read('plugins/ui/shell.js'), {window, performance, innerWidth:850, innerHeight:600,
     setTimeout, queueMicrotask});
+  for (const tag of ['button','input','body']) {
+    doc.activeElement={matches:s=>s.split(',').includes(tag)};
+    send(tag==='body'?'focusout':'focusin');
+    await Promise.resolve();
+    const [cmd,editing,notes,interactive]=messages.at(-1);
+    assert.equal(cmd,'focus');
+    assert.equal(editing,tag==='input');
+    assert(notes.includes('a'));
+    assert.equal(interactive,tag==='button');
+  }
   const page = window.S88Page, e = {pointerId:1, target:{param:0}, code:'ArrowUp', key:'ArrowUp'};
   send('pointerdown', e);
   page.turn(0, .5);
@@ -99,10 +113,19 @@ test('native view, keyboard, lifecycle and standalone guards', () => {
     assert.ok(mac.includes(name), name);
   assert.match(read('plugins/ui/plugin.html'), /default-src 'none'; script-src 'self' s88:;/);
   assert.match(read('plugins/ui/shell.css'), /color-scheme:\s*light/);
+  assert.match(mac,/self\.interactive &&/);
+  const view = wrapper('detail/vst3/plugview.cpp');
+  const attach = view.slice(view.indexOf('WrappedView::attached('),view.indexOf('WrappedView::removed('));
+  assert.match(attach,/getWidth\(\) <= 0[^]*?get_size\(_plugin, &w, &h\)/);
+  assert.match(attach,/_rect.right = _rect.left \+ w;\s*_rect.bottom = _rect.top \+ h;/);
+  assert.match(view,/WrappedView::removed\(\)\s*\{\s*if \(_attached\) _extgui->hide\(_plugin\)/);
   const menu = wrapper('detail/standalone/macos/MainMenu.xib');
   for (const action of ['cut','copy','paste','undo','redo','selectAll'])
     assert.ok(menu.includes(action + ':'));
-  assert.match(wrapper('detail/standalone/macos/AppDelegate.mm'), /#ifdef S88_EFFECT_INPUT[^]*?requestAccessForMediaType[^]*?#endif/);
+  const app = wrapper('detail/standalone/macos/AppDelegate.mm');
+  assert.doesNotMatch(app.slice(app.indexOf('- (void)doSetup'),app.indexOf('- (void)applicationDidFinishLaunching')), /requestAccessForMediaType/);
+  assert.match(app, /shown.useInput[^]*?requestAccessForMediaType/);
+  assert.match(wrapper('detail/standalone/standalone_host_audio.cpp'), /defaultInputToOpen\(\)\s*\{\s*return \{\};/);
   assert.doesNotMatch(wrapper('detail/standalone/standalone_host.cpp'), /std::terminate\(/);
   assert.match(wrapper('detail/vst3/aravst3.h'), /Celemony[^]*?Apache/);
 });

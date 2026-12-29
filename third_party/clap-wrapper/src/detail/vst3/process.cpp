@@ -46,9 +46,11 @@ void ProcessAdapter::setupProcessing(const clap_plugin_t *plugin, const clap_plu
 
   if (numInputs > 0)
   {
+    _inputActive = std::make_unique<std::atomic_bool[]>(numInputs);
     _input_ports = std::make_unique<clap_audio_buffer_t[]>(numInputs);
     for (auto i = 0U; i < numInputs; ++i)
     {
+      _inputActive[i] = _audioinputs->at(i)->isActive();
       clap_audio_buffer_t &bus = _input_ports[i];
       Vst::BusInfo info;
       if (_audioinputs->at(i)->getInfo(info))
@@ -122,24 +124,8 @@ void ProcessAdapter::setupProcessing(const clap_plugin_t *plugin, const clap_plu
 
 void ProcessAdapter::activateAudioBus(Steinberg::Vst::BusDirection dir, int32 index, TBool state)
 {
-  /*
-    if (dir == Vst::kInput)
-    {
-      auto& map = _bogus_buffers->_in_channelmap[index];
-      if (state)
-        _bogus_buffers->_active_mask_in |= map._bitmap;
-      else
-        _bogus_buffers->_active_mask_in &= ~map._bitmap;
-    }
-    if (dir == Vst::kOutput)
-    {
-      auto& map = _bogus_buffers->_out_channelmap[index];
-      if (state)
-        _bogus_buffers->_active_mask_out |= map._bitmap;
-      else
-        _bogus_buffers->_active_mask_out &= ~map._bitmap;
-    }
-    */
+  if (dir == Vst::kInput && index >= 0 && uint32_t(index) < _processData.audio_inputs_count)
+    _inputActive[index] = state;
 }
 
 inline clap_beattime doubleToBeatTime(double t)
@@ -392,7 +378,7 @@ void ProcessAdapter::process(Steinberg::Vst::ProcessData &data)
     for (auto i = 0U; i < inbusses; ++i)
     {
       // a host may provide fewer busses than we declared; treat a missing bus like a channel mismatch
-      if (_vstdata->inputs && i < (uint32_t)_vstdata->numInputs &&
+      if ((!i || _inputActive[i]) && _vstdata->inputs && i < (uint32_t)_vstdata->numInputs &&
           _vstdata->inputs[i].numChannels == (Steinberg::int32)_input_ports[i].channel_count)
       {
         _input_ports[i].data32 = _vstdata->inputs[i].channelBuffers32;

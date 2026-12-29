@@ -493,10 +493,9 @@ bool StandaloneHost::saveStandaloneAndPluginSettings(const fs::path &intoDir, co
   clap_ostream cos{};
   cos.ctx = &ofs;
   cos.write = clapwrite;
-  clapPlugin->_ext._state->save(clapPlugin->_plugin, &cos);
+  const bool saved = clapPlugin->_ext._state->save(clapPlugin->_plugin, &cos);
   ofs.close();
-
-  return true;
+  return saved && !ofs.fail();
 }
 
 bool StandaloneHost::tryLoadStandaloneAndPluginSettings(const fs::path &fromDir,
@@ -517,9 +516,7 @@ bool StandaloneHost::tryLoadStandaloneAndPluginSettings(const fs::path &fromDir,
   clap_istream cis{};
   cis.ctx = &ifs;
   cis.read = clapread;
-  clapPlugin->_ext._state->load(clapPlugin->_plugin, &cis);
-  ifs.close();
-  return true;
+  return clapPlugin->_ext._state->load(clapPlugin->_plugin, &cis);
 }
 
 namespace

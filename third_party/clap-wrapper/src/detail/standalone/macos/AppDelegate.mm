@@ -366,8 +366,8 @@ static bool showingAudioError{false};
 
   const clap_plugin_entry *entry{nullptr};
 #ifdef STATICALLY_LINKED_CLAP_ENTRY
-  extern const clap_plugin_entry clap_entry;
-  entry = &clap_entry;
+  extern const clap_plugin_entry stellateApp;
+  entry = &stellateApp;
 #else
   // Library shenanigans t/k
   std::string clapName{HOSTED_CLAP_NAME};
@@ -544,15 +544,10 @@ static bool showingAudioError{false};
     [self showWindow];
     return;
   }
-#ifdef S88_EFFECT_INPUT
-  if ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] == AVAuthorizationStatusNotDetermined)
-  {
-    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio completionHandler:^(BOOL) {
-      dispatch_async(dispatch_get_main_queue(), ^{ [self doSetup]; });
-    }];
-    return;
-  }
-#endif
+  sa::getStandaloneHost()->inputAuthorized = [] {
+    return [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] == AVAuthorizationStatusAuthorized;
+  };
+  self.window.releasedWhenClosed = NO;
   self.requestCallbackTimer = [NSTimer timerWithTimeInterval:0.08
                                                       target:self
                                                     selector:@selector(timerCallback:)
@@ -784,6 +779,12 @@ static bool showingAudioError{false};
   if ([[self window] isMiniaturized]) [[self window] deminiaturize:nil];
   [[self window] makeKeyAndOrderFront:nil];
   [NSApp activateIgnoringOtherApps:YES];
+}
+
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)visible
+{
+  [self bringWindowToFront];
+  return NO;
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender
@@ -1508,8 +1509,7 @@ std::vector<std::string> ticked(const std::vector<MidiPortRow> &rows)
   auto standaloneHost = freeaudio::clap_wrapper::standalone::getStandaloneHost();
   auto [systemIn, out, sr] = standaloneHost->getDefaultAudioInOutSampleRate();
 
-  // what a first run opens: never a microphone, an interface in its place where there is
-  // one, otherwise "No Input", and the note says why
+  // Defaults never choose an input on the user’s behalf.
   [self fillDeviceMenusSelectingOutput:out input:standaloneHost->defaultInputToOpen()];
   [self resetChannelSelectionsPreferringOutput:0 input:0];
 
@@ -1628,6 +1628,26 @@ std::vector<std::string> ticked(const std::vector<MidiPortRow> &rows)
 - (bool)openShownAudio
 {
   const auto shown = [self shownSetup];
+  if (shown.useInput && !sa::getStandaloneHost()->inputAuthorized())
+  {
+    if ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] == AVAuthorizationStatusNotDetermined)
+    {
+      [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio completionHandler:^(BOOL granted) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+          if (openAudioSettings != self || [self shownSetup].inputId != shown.inputId) return;
+          if (granted) [self openShownAudio];
+          else [self showRunningSetup];
+        });
+      }];
+    }
+    else
+    {
+      [self showRunningSetup];
+      [inputNote setStringValue:@"Allow microphone access in System Settings to use an input."];
+      [inputNoteRow setHidden:NO];
+    }
+    return false;
+  }
   if (runsAs(shown))
   {
     [self updateLatencyNote];

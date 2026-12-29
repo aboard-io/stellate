@@ -761,9 +761,14 @@ function parameter(ctx,q,id,pick,read,choose) {
   const {host,sheet}=ctx, k=q.k;
   const bar=W.S88Plain.range({id,label:q.label,icon:icon(key),min:q.min,max:q.max,def:q.def,
     value:read(),mid:q.low<0 && q.high===-q.low,step:q.ear?1:.01,fine:q.ear?1:.1,
-    format:v=>key==='loop-period'?String(Math.round(v)):W.S88FxFace.valueOf(q,v,host.nice).replace(/ beats?$/,' ♩'),
+    format:v=>{
+      if(key==='loop-period') return String(Math.round(v));
+      const text=W.S88FxFace.valueOf(q,v,host.nice).replace(/ beats?$/,' ♩');
+      return host.single ? text.replace(/ °$/,'°') : text;
+    },
     parse:t=>W.S88FxFace.typed(q,t.replace(/♩$/,'')),set:(v,m)=>ctx.put(k,v,m),done:host.paint});
   help(bar,q.label,key);
+  if(host.single) bar.title=q.label+' · '+bar.title;
   let reach,dot;
   const way=bar.querySelector('.rg-way');
   bar.addEventListener('focusin',e=>{
