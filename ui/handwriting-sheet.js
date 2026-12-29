@@ -2074,7 +2074,8 @@ function mount(el, host) {
     if (news?.played || why === 'played') return;
     // (New, Open and their Undo put a whole song in place of this one)
     if (ops?.some(op => !op.path.length)) why = 'load';
-    if (why === 'load') hush();
+    // (a stroke waiting on the Paper was the last song's)
+    if (why === 'load') { hush(); paperCtrl?.retarget(-1); }
     const next = root.S88Doc.whos();
     if (next !== tracks && why !== 'load') {
       const remap = t => next.findIndex(q => q.id === tracks[t]?.id);
@@ -2095,7 +2096,7 @@ function mount(el, host) {
     }
     tracks = next;
     if (paperOverlay && !paperOverlay.fresh && !papers().includes(paperOverlay.t)) closePaper();
-    if (why === 'load') { shapes = new Map(); mids.clear(); paperCtrl?.retarget(-1); closePaper(); start(); listenIn(); }
+    if (why === 'load') { shapes = new Map(); mids.clear(); closePaper(); start(); listenIn(); }
     if (hand.t != null && !playable(hand.t)) { sel = []; start(); look(); }
     trial = null;
     if (!A.audition.holds('chalk')) listenIn();
