@@ -13,7 +13,7 @@ import { server } from '../tools/feedback/serve.mjs';
 import { cleanDatabase, extractCatalogue, extractTuneCodes, formatTitle, isBrokenText, repairText } from '../tools/scores/clean.mjs';
 import { makeWriter, openDb, resolveDuplicates } from '../tools/scores/db.mjs';
 import { openScores } from '../tools/scores/store.mjs';
-import { cleanPieceName, extractPieceNum, nonZeroOpenIvs, tunesBeginAlike } from '../tools/scores/works.mjs';
+import { extractPieceNum } from '../tools/scores/works.mjs';
 
 /** Minimal HTTP helper. @param {string} url */
 function req(url) {
@@ -179,9 +179,9 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(get('bachAttr').composer, 'Attributed to Johann Sebastian Bach');
   assert.equal(get('banch1').composer, 'Adriano Banchieri');
   assert.equal(get('attw1').composer, 'Thomas Attwood');
-  assert.equal(get('layb1').composer, '');
+  assert.equal(get('layb1').composer, 'Unknown composer');
   assert.equal(get('layb1').arranger, 'W. B. Laybourn');
-  assert.equal(get('arrDot1').composer, '');
+  assert.equal(get('arrDot1').composer, 'Unknown composer');
   assert.equal(get('arrDot1').arranger, 'Rahil Lakhman');
   assert.equal(get('tchaiArr').composer, 'Pyotr Ilyich Tchaikovsky');
   assert.equal(get('tchaiArr').arranger, 'Iddo Landau');
@@ -195,7 +195,7 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(get('cpdlDash').composer, 'Barcrofte');
   assert.equal(get('marais1').composer, 'Marin Marais');
   assert.equal(get('josh1').composer, 'Joshua Albert');
-  assert.equal(get('circaOnly').composer, '');
+  assert.equal(get('circaOnly').composer, 'Unknown composer');
 
   // Non-composers, tune codes, Traditional evidence, hidden scraps/no-title/broken
   assert.equal(get('junkComp').title, 'Mystery Jig');
@@ -204,7 +204,7 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(get('junkComp').shelf, 'Dance tunes');
   assert.equal(get('junkComp').living, 0);
 
-  assert.equal(get('userComp').composer, '');
+  assert.equal(get('userComp').composer, 'Unknown composer');
   assert.equal(get('userComp').living, 1);
   assert.equal(get('noTitle').hidden, 1);
   assert.equal(get('noTitle').hide_reason, 'no title');
@@ -286,11 +286,11 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal((await req(atPub + '/scores/find?composer=Toby+Fox&all=1')).json().items.length, 0);
   assert.equal((await req(atPub + '/scores/toby1.spl')).status, 404, 'STELLATE_SCORES_PUBLIC=1 must refuse living score by ID');
   assert.equal((await req(atPub + '/scores/popUnk.spl')).status, 404, 'STELLATE_SCORES_PUBLIC=1 must refuse unknown pop score by ID');
-  assert.equal((await req(atPub + '/scores/fl1.spl')).status, 200, 'STELLATE_SCORES_PUBLIC=1 still serves pre-1956 PD scores');
+  assert.equal((await req(atPub + '/scores/fl2.spl')).status, 200, 'STELLATE_SCORES_PUBLIC=1 still serves pre-1956 PD scores');
 });
 
 test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise apart, whole cycle apart, single pieces intact', async t => {
-  // Unit checks for piece-number, piece-name, and opening-tune matching (transposition, pickup, repeated notes)
+  // Unit checks for catalog and piece numbers
   assert.equal(extractPieceNum('Études Op.25', '"Thirds" — Étude Op. 25 No. 6 in G♯ minor', extractCatalogue('Études Op.25', '"Thirds" — Étude Op. 25 No. 6 in G♯ minor', '', 'Frédéric Chopin')).num, 6);
   assert.equal(extractPieceNum('24 Caprices Op.1', 'for D Clarinet — Caprice 24', null).num, 24);
   assert.equal(extractPieceNum('Lieder', 'Lied VI', null).num, 6);
@@ -299,17 +299,6 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
   assert.equal(extractPieceNum('Beauty and the Beast', 'Viola — #9 Be Our Guest', null).num, 9);
   assert.equal(extractPieceNum('Piano Sonata No.14 Op.27 No.2', 'Moonlight Sonata Op. 27 No. 2', extractCatalogue('Piano Sonata No.14 Op.27 No.2', 'Moonlight Sonata Op. 27 No. 2', '', 'Ludwig van Beethoven')).num, 0);
   assert.equal(extractPieceNum('Mass in C minor K.427/417a', '', extractCatalogue('Mass in C minor K.427/417a', '', '', 'Wolfgang Amadeus Mozart')).num, 0);
-  assert.equal(cleanPieceName('Études Op.25', '"Cello" in C♯ minor', 'Frédéric Chopin', 'Études Op.25'), 'cello');
-  assert.equal(cleanPieceName('Für Elise WoO 59', 'Arr. Mac Collins', 'Ludwig van Beethoven', 'Für Elise WoO 59'), '');
-  assert.equal(cleanPieceName('Il bianco e dolce cigno', 'Cantus', 'Jacques Arcadelt', 'Il bianco e dolce cigno'), '');
-
-  // Opening tune: repeated notes + pickup + transposition (intervals are already transposition-invariant)
-  const celloA = nonZeroOpenIvs('0 0 0 0 3 -7 0 0 6 -6 4 0 -2 1 -3 2 5 -1', '');
-  const celloB = nonZeroOpenIvs('12 3 -7 6 -6 4 -2 1 -3 2 5 -1', ''); // 1-note pickup, no repeated notes
-  assert.equal(tunesBeginAlike(celloA, celloB), true, 'matches across repeated notes and pickup');
-  const trillA = nonZeroOpenIvs('1 -1 1 -1 1 -1 1 -1 1 -1 1 -1', '');
-  const trillB = nonZeroOpenIvs('1 -1 1 -1 1 -1 1 -1 1 -1 1 -1', '');
-  assert.equal(tunesBeginAlike(trillA, trillB), false, 'rejects non-distinctive trills');
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-works-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

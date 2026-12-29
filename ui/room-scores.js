@@ -96,44 +96,33 @@ window.S88Rooms.made.scores = async (el, g) => {
 
   // ---- what there is: the shelves; on one, who is on it and its pieces; of a composer, everything in the order of its numbers
   const list = h('div', { class: 'sc-list' });
-  const under = (it, inside) => [
-    it.alias, inside || ask.composer ? '' : it.composer,
-    !inside && it.catalogue && !it.title.includes(it.catalogue) ? it.catalogue : '',
-    it.arranger, it.instruments, it.level, it.key,
+  const under = it => [
+    it.composer || msg('scores-unknown'),
+    msg('scores-bars', { count: it.bars }), it.instruments,
+    it.movement && msg('scores-movement', { number: it.movement }),
+    it.catalogue && !it.title.includes(it.catalogue) ? it.catalogue : '',
+    it.alias, it.arranger, it.level, it.key,
   ].filter(Boolean).join(' · ');
-  function movementName(it) {
-    if (!it.movement && it.title === it.parentTitle && it.sequence)
-      return [it.metre, window.S88Units.number(it.bars)].filter(Boolean).join(' · ');
-    const name = it.title !== it.parentTitle ? it.title : it.catalogue;
-    return [it.movement || '', name].filter(Boolean).join(' · ') || it.title;
-  }
-  const piece = (it, inside, child = false) => h('div', { class: 'sc-row' + (inside || child ? ' in' : '') },
+  const piece = (it, inside) => h('div', { class: 'sc-row' + (inside ? ' in' : '') },
     h('button', { type: 'button', class: 'sc-piece' + ([busy, on].includes(it.id) ? ' on' : ''), 'data-k': 's' + it.id, 'aria-busy': String(busy === it.id), onclick: () => open(it) },
       h('span', { class: 'sc-go', 'aria-hidden': 'true' }, icon('play', 18)),
-      h('span', { class: 'sc-name' }, h('b', null, child ? movementName(it) : it.title),
-        h('span', null, under(it, inside || child))),
+      h('span', { class: 'sc-name' }, h('b', null, it.title),
+        h('span', null, under(it))),
       h('span', { class: 'sc-long' }, length(it.seconds))),
     !inside && it.versions > 1 && h('button', { type: 'button', class: 'sc-more-of', 'data-k': 'v' + it.id, 'aria-expanded': String(!!apart[it.work]), 'aria-label': msg('scores-versions', { count: it.versions, name: it.title }),
       onclick: () => versions(it) }, icon('copy', 16), window.S88Units.number(it.versions)));
-  function workRows(it, child = false) {
-    return [piece(it, false, child), ...(apart[it.work] || []).map(x => piece(x, true))];
-  }
   function results() {
-    const drawn = new Set(), rows = [];
+    // Keep the first hit's place, including when another page adds arrangements.
+    const titles = new Map();
     for (const it of items) {
-      if (!it.parent) { rows.push(...workRows(it)); continue; }
-      if (drawn.has(it.parent)) continue;
-      drawn.add(it.parent);
-      const expanded = apart[it.parent];
-      rows.push(h('div', { class: 'sc-row' }, h('button', { type: 'button', class: 'sc-piece',
-        'aria-expanded': String(!!expanded), 'data-k': it.parent, onclick: () => versions({ work: it.parent }, true) },
-        icon('copy', 16), h('span', { class: 'sc-name' }, h('b', null, it.parentTitle),
-          !ask.composer && h('span', null, it.composer)))));
-      if (expanded) for (const child of expanded) rows.push(...workRows(child, true));
+      const key = it.title.toLowerCase();
+      if (!titles.has(key)) titles.set(key, []);
+      titles.get(key).push(piece(it, false));
+      for (const version of apart[it.work] || []) titles.get(key).push(piece(version, true));
     }
-    return rows;
+    return [...titles.values()].flat();
   }
-  async function versions(it, parent = false) {
+  async function versions(it) {
     if (apart[it.work]) { delete apart[it.work]; return draw(); }
     const mine = turn;
     const filters = { work: it.work, q: ask.q, composer: ask.composer, shelf: ask.shelf,
@@ -146,8 +135,7 @@ window.S88Rooms.made.scores = async (el, g) => {
         versions.push(...r.items);
         if (!r.more || !r.items.length) break;
       }
-      apart[it.work] = parent ? versions.sort((a,b) => a.sequence - b.sequence || b.bars - a.bars)
-        : versions.filter(x => x.id !== it.id);
+      apart[it.work] = versions.filter(x => x.id !== it.id);
       draw();
     }
     catch { g.say(msg('scores-failed')); }

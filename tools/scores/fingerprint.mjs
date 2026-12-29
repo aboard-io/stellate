@@ -32,7 +32,9 @@ export function fingerprint(row, blob) {
     if (s.length >= 8 && !streams.has(s)) streams.set(s, ticks);
   }
   // Read data tuples only. Never run SPL during indexing.
-  if (blob?.[0] === 31) for (const track of gunzipSync(blob).toString().split(/^# ---- /m).slice(1)) {
+  const source = blob?.[0] === 31 ? gunzipSync(blob).toString() : '';
+  const header = /^# (.+?): [\d.]+ BPM/.exec(source)?.[1] || '';
+  for (const track of source.split(/^# ---- /m).slice(1)) {
     const events = new Map();
     let start = 0;
     const drum = /mode: "DRUM/.test(track);
@@ -56,9 +58,9 @@ export function fingerprint(row, blob) {
     for (const [t,n] of events) top.set(t, Math.max(n, top.get(t) ?? n));
   }
   add(top);
-  if (!pitched && drums.length) return { lines: [], drums: drums.sort().join('|') };
+  if (!pitched && drums.length) return { header, lines: [], drums: drums.sort().join('|') };
   if (!streams.size) for (const s of openings(row)) streams.set(s, '');
-  return { lines: [...streams].map(([s,t]) => ({s,t})), pitched };
+  return { header, lines: [...streams].map(([s,t]) => ({s,t})), pitched };
 }
 export const splLines = blob => fingerprint({},blob).lines.map(x => x.s);
 
@@ -195,45 +197,4 @@ export function matches(lines, visit) {
     }
     for (const [j,weight] of votes) if (weight>=22) visit(i,j,weight);
   }
-}
-
-// One inserted note breaks two intervals. For a promising but interrupted
-// alignment, compare pitches directly with a local, gapped alignment.
-// Try transpositions witnessed by at least one shared four-step figure.
-export function pitchScore(a,b) {
-  function pitches({s}) {
-    const p = new Uint8Array(Math.min(128,s.length+1));
-    for (let i=1;i<p.length;i++) p[i]=(p[i-1]+s.charCodeAt(i-1))%12;
-    return p;
-  }
-  const row=new Int16Array(129);
-  let best=0;
-  for (const x of a) {
-    const p=pitches(x);
-    for (const y of b) {
-      if (Math.min(p.length,y.s.length+1)<=best/2) continue;
-      const q=pitches(y);
-      let tried=0;
-      for (let k=0;k<p.length-4;k++) {
-        const j=y.s.indexOf(x.s.slice(k,k+4));
-        if (j<0 || j>=q.length-4) continue;
-        const shift=(q[j]-p[k]+12)%12;
-        if (tried & (1<<shift)) continue;
-        tried |= 1<<shift;
-        row.fill(0);
-        for (const n of p) {
-          let prev=0;
-          const pc=(n+shift)%12;
-          for (let z=1;z<=q.length;z++) {
-            const up=row[z];
-            row[z]=Math.max(0,prev+(pc===q[z-1]?2:-3),up-2,row[z-1]-2);
-            prev=up;
-            best=Math.max(best,row[z]);
-          }
-        }
-        if (best>=64) return best/2;
-      }
-    }
-  }
-  return best/2;
 }

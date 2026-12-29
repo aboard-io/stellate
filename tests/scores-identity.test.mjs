@@ -66,7 +66,7 @@ test('credits, authority and a second witness, with modern originals protected',
   assert.equal(row('i').composer, 'Claude Debussy');
   for (const [id, credit] of [['i','John Elm'], ['j','Mary Fir'], ['k','Alice Ash']])
     assert.equal(row(id).arranger, credit);
-  assert.equal(row('l').composer, '');
+  assert.equal(row('l').composer, 'Unknown composer');
   assert.equal(row('m').composer, 'Frédéric Chopin');
   assert.equal(row('q').composer, 'Estell Grove');
   assert.equal(all.composers({ q: 'Rowan Cedar' }).items.length, 1);
@@ -95,7 +95,7 @@ test('translations, pickups, repeated notes, movement and compound boundaries', 
   assert.notEqual(row('a').work, row('c').work);
   for (const id of ['d','e','f']) assert.notEqual(row('a').work, row(id).work);
   assert.notEqual(row('g').work, row('h').work);
-  assert.equal(row('i').work, row('j').work);
+  assert.notEqual(row('i').work, row('j').work);
   for (const name of ['Gan Ainm','Waltz','Messiah'])
     assert.notEqual(row(name + '1').work, row(name + '2').work);
 });
@@ -124,10 +124,10 @@ test('a rare long match inside another part, transposed with an edit, ignores dr
 test('best matching version, counts, expansion and public filtering', t => {
   const tune = { ...opening, tuneToks: 'u4 d3 u6 u1 d5' };
   const { all, pub, row } = library(t, [
-    ['a','Für Elise','Beethoven',{ ...opening, instruments:'Grand piano', bars:80 }],
-    ['b','Para Elisa','Beethoven',{ ...tune, rating: 3, keyPc: 2 }],
-    ['c','Für Elise','Beethoven',{ ...tune, rating: 4, keyPc: 2 }],
-    ['d','Für Elise','Robin Lake',{ ...tune, rating: 5, keyPc: 2 }],
+    ['a','Für Elise','Ludwig van Beethoven',{ ...opening, instruments:'Grand piano', bars:80 }],
+    ['b','Para Elisa','Ludwig van Beethoven',{ ...tune, rating: 3, keyPc: 2 }],
+    ['c','Für Elise','Ludwig van Beethoven',{ ...tune, rating: 4, keyPc: 2 }],
+    ['d','Für Elise','',{ ...tune, rating: 5, keyPc: 2 }],
   ]);
   const work = row('a').work;
   assert.equal(all.find().items[0].id, 'a');
@@ -160,7 +160,7 @@ test('page boundaries follow the representative, including shelves and public ro
   for (let n = 1; n <= 35; n++) {
     for (const parts of [1, 2, 3])
       data.push([n + '_' + parts, 'Luminous Harbor Op. ' + n, 'Bach',
-        { parts, rating: 5 - parts / 10, views: n, arrangerRaw: parts === 1 ? 'Lee Lake' : '' }]);
+        { ...opening, parts, rating: 5 - parts / 10, views: n, arrangerRaw: parts === 1 ? 'Lee Lake' : '' }]);
   }
   const { all, pub } = library(t, data);
   for (const store of [all, pub]) {
@@ -179,6 +179,18 @@ test('page boundaries follow the representative, including shelves and public ro
       assert.ok(results.every(r => r.versions === count));
     }
   }
+});
+
+test('subtitle search keeps equal titles adjacent through the next page', t => {
+  const { all } = library(t, Array.from({length: 36}, (_, i) => [
+    String(i), i % 2 ? 'River Music' : 'Cloud Music', 'Bach',
+    {subtitle: 'Lantern', views: i, bars: 20 + i},
+  ]));
+  const first = all.find({q: 'Lantern'});
+  const next = all.find({q: 'Lantern', cursor: first.next});
+  const rows = first.items.concat(next.items);
+  assert.equal(new Set(rows.map(r => r.id)).size, 36);
+  assert.equal(rows.filter((r, i) => r.title !== rows[i-1]?.title).length, 2);
 });
 
 test('a repeated bass or scale cannot bridge otherwise unrelated pieces', t => {
@@ -216,8 +228,8 @@ test('a mass quoting a motet and independent excerpts stay separate', t => {
 
 test('the full two-hand piano score leads and an embedded arranger stays credited', t => {
   const { all, pub, row } = library(t, [
-    ['a','Für Elise','Beethoven',{ instruments:'Grand piano', parts:2, bars:110, rating:4 }],
-    ['b','Für Elise','Beethoven',{ subtitle:'Arr. Janet Grove', rating:5 }],
+    ['a','Für Elise','Ludwig van Beethoven',{ instruments:'Grand piano', parts:2, bars:110, rating:4 }],
+    ['b','Für Elise','Ludwig van Beethoven',{ subtitle:'Arr. Janet Grove', rating:5 }],
   ]);
   const lead = all.find({ q:'Elise' }).items[0];
   assert.equal(lead.id, 'a');
@@ -260,12 +272,12 @@ test('the raw credit vetoes publication even after a matching historical version
     { composerRaw:'Performed by Grace Lake' }, { composerRaw:'Lyrics by Blair Hill' },
     { composerRaw:'After Mr. Green' }, { composerRaw:'opb. Sam Elm' },
   ];
-  const { row, pub } = library(t,[['safe','River Song','Bach',opening],
-    ...raw.map((r,i)=>['x'+i,'River Song','Bach',{...opening,...r}])]);
+  const { row, pub } = library(t,[['safe','River Song','Johann Sebastian Bach',opening],
+    ...raw.map((r,i)=>['x'+i,'River Song','Johann Sebastian Bach',{...opening,...r}])]);
   assert.equal(row('x0').arranger,'Unknown Editor');
   for (const [i,r] of raw.entries()) {
     assert.equal(row('x'+i).living,1,String(i));
-    assert.equal(row('x'+i).composer_raw,r.composerRaw || 'Bach');
+    assert.equal(row('x'+i).composer_raw,r.composerRaw || 'Johann Sebastian Bach');
     assert.equal(row('x'+i).arranger_raw,r.arrangerRaw || '');
     assert.ok(!/Grace|Blair|Green|Sam Elm|badger/.test(row('x'+i).composer));
   }
@@ -288,7 +300,9 @@ test('only equal percussion, never title or catalogue against disagreeing music'
 
 test('multilingual movement order and exact numeric tokens in search', t => {
   for (const [s,n] of [['Mvt.1',1],['2. Satz',2],['3º movimiento',3],['4 th Movement',4],
-    ['Part IV',4],['Act II No. 10',10],['III. Presto',3],['second mouvement',2],['01 Coro',1]])
+    ['Part IV',4],['Act II No. 10',10],['III. Presto',3],['second mouvement',2],['01 Coro',1],
+    ['4 Trombones',0],['2 Violins 2 Cellos',0],['Sym No 5',0],['Sinfonía No.9',0],
+    ['Beethoven Sym No 5 - 1st Mvmnt',1],['No. 4',0],['3-part Invention',0]])
     assert.equal(movement('Sonata',s),n,s);
   const {all} = library(t,[
     ['j','Crystal Sonata Op. 92','Bach',{subtitle:'Part II'}],
@@ -299,8 +313,7 @@ test('multilingual movement order and exact numeric tokens in search', t => {
   ]);
   const hits=all.find({q:'Crystal Sonata'}).items;
   assert.deepEqual(hits.map(r=>r.id),['w','i','j','f']);
-  assert.ok(hits[0].parent);
-  assert.equal(all.find({work:hits[0].parent}).items.length,3);
+  assert.deepEqual(hits.map(r=>r.movement),[0,1,2,0]);
   assert.deepEqual(all.find({q:'Sonata 9'}).items.map(r=>r.id),['n']);
 });
 
@@ -333,19 +346,19 @@ test('a new lower id preserves the work and a good title on incremental rebuild'
   assert.deepEqual(append([['a','Evening']]),before);
 });
 
-test('the score room expands a parent, then a movement, then opens a version',async t=>{
+test('the score room lists arrangements side by side and opens a version',async t=>{
   const {runInNewContext}=await import('node:vm');
   const {all}=library(t,[
-    ['a','Forest Sonata Op. 32','Bach',{subtitle:'Movement I',rating:5}],
-    ['b','Forest Sonata Op. 32','Bach',{subtitle:'Movement I',rating:4}],
-    ['c','Forest Sonata Op. 32','Bach',{subtitle:'Movement II'}],
+    ['a','Forest Sonata Op. 32','Bach',{...opening,subtitle:'Movement I',rating:5}],
+    ['b','Forest Sonata Op. 32','Bach',{...opening,subtitle:'Movement I',rating:4}],
+    ['c','Forest Sonata Op. 32','Bach',{...opening,subtitle:'Movement II',instruments:'Violin',bars:48}],
   ]);
   const h=(tag,attrs,...children)=>({tag,attrs,children,classList:{add(){}},
     replaceChildren(...nodes){this.children=nodes;}});
   const root=h('main'), clicked=[];
   let room;
   const window={
-    S88L10n:{t:s=>s},S88Plain:{h,icon:()=>null},S88Units:{number:String},
+    S88L10n:{t:(s,o)=>s==='scores-bars'?o.count+' bars':s},S88Plain:{h,icon:()=>null},S88Units:{number:String},
     S88Keybed:{lay:()=>({keys:[]})},
     S88App:{scores:{check(){},summary:all.summary,search:all.find}},
     S88C:{exec:(cmd,args)=>clicked.push([cmd,args])},
@@ -359,25 +372,15 @@ test('the score room expands a parent, then a movement, then opens a version',as
   await new Promise(ok=>setImmediate(ok));
   const buttons=node=>node?.tag ? [node,...node.children.flatMap(buttons)].filter(x=>x.tag==='button') : [];
   const get=k=>buttons(root).find(x=>x.attrs['data-k']===k);
-  const parent=all.find({q:'Forest'}).items[0].parent;
-  assert.ok(parent);
-  assert.equal(get('sa'),undefined);
-  await get(parent).attrs.onclick();
+  const details = k => JSON.stringify(get(k).children);
+  assert.match(details('sa'), /Johann Sebastian Bach · 32 bars · Flute/);
+  assert.match(details('sc'), /Johann Sebastian Bach · 48 bars · Violin/);
   assert.ok(get('sa') && get('sc') && !get('sb'));
   await get('va').attrs.onclick();
   await get('sb').attrs.onclick();
   assert.equal(clicked[0][1].id,'b');
-  await get(parent).attrs.onclick();
+  await get('va').attrs.onclick();
   assert.equal(get('sb'),undefined);
-});
-
-test('the pitch comparison tolerates ornamentation and octave displacement',async()=>{
-  const {pitchScore,fingerprint}=await import('../tools/scores/fingerprint.mjs');
-  const phrase=[...melody,...melody.toReversed()];
-  const embellished=phrase.flatMap((n,i)=>i%9===1?[1,n-1]:[n+(i%2?12:-12)]);
-  const lines=ns=>fingerprint({tune_open:ns.join(' ')}).lines;
-  assert.ok(pitchScore(lines(phrase),lines(embellished))>=30);
-  assert.ok(pitchScore(lines(phrase),lines(phrase.map(n=>-n)))<20);
 });
 
 test('an arranger in parentheses is distinct from an explicit composer',t=>{
@@ -390,24 +393,20 @@ test('an arranger in parentheses is distinct from an explicit composer',t=>{
   assert.equal(row('a').composer,'John Doe');
   assert.equal(row('a').arranger,'Mary Hope');
   assert.equal(row('b').composer,'Rowan Cedar');
-  assert.equal(row('c').composer,'');
-  assert.equal(row('d').composer,'');
+  assert.equal(row('c').composer, 'Unknown composer');
+  assert.equal(row('d').composer, 'Unknown composer');
   assert.equal(row('d').arranger,'Rowan Cedar');
 });
 
-test('a complete pair of sections stays above its separate unlabeled parts',t=>{
+test('a complete pair of sections stays apart from its separate unlabeled parts',t=>{
   const first=[...melody,...melody.slice(4)].join(' ');
   const second=[...melody.toReversed(),...melody.toReversed().slice(2)].join(' ');
-  const {all,row}=library(t,[
+  const {row}=library(t,[
     ['i','Two Sketches Op. 11','Schubert',{bars:25,notes:80,tuneOpen:first}],
     ['ii','Two Sketches Op. 11','Schubert',{bars:30,notes:90,tuneOpen:second}],
     ['whole','Two Sketches Op. 11','Schubert',{bars:55,notes:170,tuneOpen:first,tuneMid:second}],
   ]);
   assert.equal(new Set(['i','ii','whole'].map(id=>row(id).work)).size,3);
-  assert.ok(row('whole').parent_work);
-  assert.equal(row('whole').parent_work,row('i').parent_work);
-  assert.equal(row('whole').parent_work,row('ii').parent_work);
-  assert.equal(all.find({q:'Two Sketches'}).items[0].id,'whole');
 });
 
 test('a scan extending into the next manuscript entry does not absorb it',t=>{
@@ -428,7 +427,34 @@ test('dedications and source credits do not name a composer',t=>{
     ['c','Autumn','Überliefert durch Simon Pine'],
   ]);
   for(const id of ['a','b','c']) {
-    assert.equal(row(id).composer,'');
+    assert.equal(row(id).composer, 'Unknown composer');
     assert.equal(row(id).living,1);
   }
+});
+
+test('a short shared passage cannot join catalogs or override distinct composers', t => {
+  const phrase = melody.slice(0,14);
+  const {row} = library(t, [
+    ['a','Lauds Op. 23','Bach',{tuneOpen:[...phrase,...Array(90).fill(2)].join(' ')}],
+    ['b','Lauds Op. 23','Bach',{tuneOpen:[...phrase,...Array(90).fill(-3)].join(' ')}],
+    ['c','Lauds Op. 23','Bach',{tuneOpen:phrase.join(' ')}],
+    ['d','Lauds Op. 23','Schubert',{tuneOpen:phrase.join(' ')}],
+    ['e','Sunset','Schubert',opening], ['f','Sunset','Bach',opening],
+    ['g','Prelude and Fugue Op. 5','Bach',{...opening,bars:34}],
+    ['h','Prelude and Fugue Op. 5','Bach',{...opening,bars:53}],
+  ]);
+  assert.equal(new Set(['a','b','c','d'].map(id => row(id).work)).size,4);
+  assert.notEqual(row('e').work,row('f').work);
+  assert.notEqual(row('g').work,row('h').work);
+});
+
+test('public checks use the original credit, tags, and embedded title', t => {
+  const data = [{composerRaw:'Isaac Watts'}, {composerRaw:'Traditional'}, {composerRaw:'Bach'},
+    {composerRaw:'Attribuate to Old Name (1700-1770)'}, {subtitle:'arrj: Kim Brown'},
+    {tags:'musescorearrangements'}, {tags:'youngjazzcomposers'}, {subtitle:'for two flutes'},
+    {tags:'transcription'}, {instruments:'Violin, Alto sax'}, {spl:gzipSync('# Other Piece: 120 BPM, C MAJOR\n'+track(melody,40))}];
+  const {pub,all} = library(t, data.map((r,i)=>['p'+i,'Blue Lantern','Johann Sebastian Bach',r]));
+  assert.equal(pub.find({all:1}).items.length,0);
+  for (const [i] of data.entries()) assert.equal(pub.getSpl('p'+i),null);
+  assert.ok(all.find({all:1}).items.every(r=>r.composer && r.title));
 });

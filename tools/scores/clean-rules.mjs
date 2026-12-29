@@ -20,9 +20,9 @@ export const SHELVES = [
 ];
 
 /**
- * Curated composers: [canonicalName, deathYear (null = still living / post-1956), aliases[]].
- * - deathYear <= 1956 -> public-domain composer (living = 0 unless a post-1956 arranger is present).
- * - deathYear > 1956 or null -> living = 1.
+ * Curated composers: [canonicalName, deathYear (null = still living / post-1955), aliases[]].
+ * - deathYear <= 1955 -> eligible for further public checks.
+ * - deathYear > 1955 or null -> living = 1.
  * - Bare surnames are included ONLY when unambiguous across distinct historical composers.
  */
 export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */ ([
@@ -40,7 +40,7 @@ export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */
   ['Bart Howard', 2004, []],
   ['Carlos Gardel', 1935, []],
   ['Christian Petzold', 1733, ['c petzold', 'christian petzoldt']],
-  ['James Lord Pierpont', 1893, ['j l pierpont', 'james pierpont']],
+  ['James Lord Pierpont', 1893, ['j l pierpont', 'james pierpont', 'james lord pierpon']],
   ['Claude Joseph Rouget de Lisle', 1836, ['rouget de lisle']],
   // --- Baroque, Renaissance & Early ---
   ['Johann Sebastian Bach', 1750, ['j s bach', 'js bach', 'bach', 'joh seb bach', 'jean sebastien bach', 'j sebastian bach', 'johann s bach', 'johann sebasitan bach', 'bach johann sebastian', 'bach j s', 'bach js']],
@@ -133,10 +133,10 @@ export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */
   ['Felix Mendelssohn', 1847, ['felix mendelssohn bartholdy', 'jakob ludwig felix mendelssohn', 'jakob ludwig felix mendelssohn bartholdy', 'f mendelssohn', 'f mendelssohn b', 'felix mendelsohn bartholdy', 'felix menselssohn bartholdy', 'mendelssohn', 'mendelssohn bartholdy', 'mendelssohn felix']],
   ['Fanny Mendelssohn', 1847, ['fanny hensel', 'fanny mendelssohn hensel', 'fanny hensel nee mendelssohn']],
   ['Franz Liszt', 1886, ['ferenc liszt', 'f liszt', 'liszt', 'liszt franz']],
-  ['Johannes Brahms', 1897, ['j brahms', 'brahms', 'brahms johannes']],
+  ['Johannes Brahms', 1897, ['j brahms', 'brahms', 'brahms johannes', 'johanes brahms']],
   ['Anton Bruckner', 1896, ['a bruckner', 'bruckner', 'bruckner anton']],
   ['Gustav Mahler', 1911, ['g mahler', 'mahler', 'mahler gustav']],
-  ['Richard Wagner', 1883, ['r wagner', 'wagner', 'wagner richard']],
+  ['Richard Wagner', 1883, ['r wagner', 'wagner', 'wagner richard', 'richard wanger']],
   ['Carl Maria von Weber', 1826, ['c m von weber', 'weber carl maria von']],
   ['Johann Strauss II', 1899, ['johann strauss jr', 'johann strauss', 'j strauss', 'j strauss ii']],
   ['Johann Strauss I', 1849, ['johann strauss sr']],
@@ -152,7 +152,7 @@ export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */
   ['Maurice Ravel', 1937, ['m ravel', 'ravel', 'ravel maurice']],
   ['Erik Satie', 1925, ['eric satie', 'e satie', 'satie', 'satie erik']],
   ['Camille Saint-Saëns', 1921, ['camille saint saens', 'c saint saens', 'saint saens']],
-  ['Gabriel Fauré', 1924, ['gabriel faure', 'g faure', 'faure']],
+  ['Gabriel Fauré', 1924, ['gabriel faure', 'g faure', 'foure', 'faure']],
   ['Georges Bizet', 1875, ['g bizet', 'bizet']],
   ['Hector Berlioz', 1869, ['h berlioz', 'berlioz']],
   ['César Franck', 1890, ['cesar franck', 'c franck', 'franck cesar']],
@@ -162,7 +162,7 @@ export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */
   ['Cécile Chaminade', 1944, ['cecile chaminade', 'chaminade']],
   ['Charles-Valentin Alkan', 1888, ['alkan']],
   ['Antonín Dvořák', 1904, ['antonin dvoaak', 'antonin dvorak', 'anton dvorak', 'a dvorak', 'dvorak', 'dvorak antonin']],
-  ['Bedřich Smetana', 1884, ['smetana']],
+  ['Bedřich Smetana', 1884, ['smetana', 'BedÅich Smetana']],
   ['Leoš Janáček', 1928, ['leos janacek', 'janacek']],
   ['Béla Bartók', 1945, ['bela bartok', 'bartok bela', 'b bartok', 'bartok']],
   ['Edvard Grieg', 1907, ['e grieg', 'grieg', 'grieg edvard']],
@@ -200,7 +200,7 @@ export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */
   ['Alexander Reinagle', 1809, []],
   ['Alexander Robert Reinagle', 1877, ['a r reinagle']],
 
-  // --- Scottish, Irish & British Traditional Tune Composers (died <= 1956) ---
+  // --- Scottish, Irish & British Traditional Tune Composers (died <= 1955) ---
   ['William Marshall', 1833, ['w marshall']],
   ['Niel Gow', 1807, ['neil gow']],
   ['Nathaniel Gow', 1831, []],
@@ -274,7 +274,7 @@ export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */
   ['Franz Gruber', 1863, ['franz xaver gruber']],
   ['Mykola Leontovych', 1921, ['leontovych']],
 
-  // --- Post-1956 / Living Composers (explicitly marked living = 1) ---
+  // --- Post-1955 / Living Composers (explicitly marked living = 1) ---
   ['Jean Sibelius', 1957, ['j sibelius', 'sibelius']],
   ['Ralph Vaughan Williams', 1958, ['r vaughan williams', 'vaughan williams']],
   ['Bentley DeForest Ackley', 1958, ['b d ackley']],
@@ -304,7 +304,8 @@ export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */
   ['Ennio Morricone', 2020, ['morricone']],
   ['Ryuichi Sakamoto', 2023, ['sakamoto']],
   ['Yohei Kato', null, ['yohei kato ae aea']],
-  ['Toby Fox', null, []],
+  ['Toby Fox', null, ['toby for']],
+  ['Elvis Presley', null, ['elvis presely']],
   ['Koji Kondo', null, []],
   ['Joe Hisaishi', null, []],
   ['Nobuo Uematsu', null, []],
@@ -500,7 +501,7 @@ export const MINOR_IT_ES_PT = new Set([
   'os', 'as', 'do', 'dos', 'das', 'em', 'no', 'na', 'nos', 'nas', 'sem', 'com', 'ou',
 ]);
 
-/** Genres that imply post-1956 living/copyrighted works when composer is unknown. */
+/** Genres that imply post-1955 living/copyrighted works when composer is unknown. */
 export const MODERN_GENRES = new Set([
   'pop', 'rock', 'soundtrack', 'hip-hop', 'electronic', 'metal', 'disco',
   'r&b / funk / soul', 'reggae / ska', 'darkwave',
