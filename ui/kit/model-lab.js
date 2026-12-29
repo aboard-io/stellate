@@ -210,6 +210,10 @@ function mechanism(kind, spec, t, change, done, section, format, hammer) {
   let held;
   let values;
   const axes = [];
+  // A finger on a part moves the part and not the page. (touch-action is not
+  // heeded on a group inside an SVG.)
+  const hold = (node, when = () => true) => node.addEventListener('touchstart',
+    e => { if (when(e)) e.preventDefault(); }, { passive: false });
   const begin = [];
   const arrows = [];
   let paired = false;
@@ -273,12 +277,13 @@ function mechanism(kind, spec, t, change, done, section, format, hammer) {
       tip.setAttribute('visibility', 'visible');
     };
     handle.addEventListener('pointerdown', begin[i]);
+    hold(handle);
     return handle;
   });
   // Let a finger land anywhere on the tool between its two grips.
-  motion.addEventListener('pointerdown', e => {
-    if (paired && e.target.getAttribute('stroke') !== tone) begin[0](e);
-  });
+  const tool = e => paired && e.target.getAttribute('stroke') !== tone;
+  motion.addEventListener('pointerdown', e => { if (tool(e)) begin[0](e); });
+  hold(motion, tool);
   el.append(tip);
   function draw(next) {
     values = next;

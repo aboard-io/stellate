@@ -35,7 +35,7 @@ fitted-lab-pair-touch = Player
 fitted-lab-pair-touch-about = Repeat one note at a steady velocity. Raise player variation first, then bring up handling noise to hear the player's movements between notes.
 
 fitted-lab-pair-bow = Bow stroke
-fitted-lab-pair-bow-about = Move the speed away from centre to start a stroke. The bow stops in the middle and reverses direction as you cross it. Add pressure a little at a time.
+fitted-lab-pair-bow-about = Move the speed away from center to start a stroke. The bow stops in the middle and reverses direction as you cross it. Add pressure a little at a time.
 
 fitted-lab-pair-bow-point = Contact
 fitted-lab-pair-bow-point-about = Move toward the bridge for a sharper tone. Play a few short notes and add damping to leave more space between them.
@@ -44,7 +44,7 @@ fitted-lab-pair-bow-body = Resonance
 fitted-lab-pair-bow-body-about = Set body resonance halfway for the natural sound of the wood. Raise open strings and listen for pitches that ring along with the bowed note.
 
 fitted-lab-pair-lips = Breath and lips
-fitted-lab-pair-lips-about = Start with lip tension halfway. Increase breath until the note speaks, then move the tension slowly to find a neighbouring pitch.
+fitted-lab-pair-lips-about = Start with lip tension halfway. Increase breath until the note speaks, then move the tension slowly to find a neighboring pitch.
 
 fitted-lab-pair-tongue = Articulation
 fitted-lab-pair-tongue-about = Repeat a note and listen to the first instant of sound as you sharpen the attack. Hold the next note and add a rolled tongue for a flutter.
@@ -67,7 +67,7 @@ fitted-lab-pair-brass-about = Play a loud note and raise the brassy edge until t
 fitted-lab-pair-air = Air stream
 fitted-lab-pair-air-about = Blow gently until a pitch emerges from the air. Change the angle across the lip plate to move from a hollow whistle to a fuller note.
 
-fitted-lab-pair-flute-jet = Attack and colour
+fitted-lab-pair-flute-jet = Attack and color
 fitted-lab-pair-flute-jet-about = Shorten the air jet for a brighter sound. Repeat a note and sharpen the tongue attack to hear how quickly the tone starts.
 
 fitted-lab-pair-flute-motion = Motion
@@ -86,7 +86,7 @@ fitted-lab-pair-reed-throat = Throat
 fitted-lab-pair-reed-throat-about = Play a high note and tune the throat to help it speak. Add growl to hear the roughness of a player humming into the instrument.
 
 fitted-lab-pair-mallet = Mallets
-fitted-lab-pair-mallet-about = Repeat one note while moving the strike toward the centre of the bar. Try a harder mallet to hear more of the high overtones.
+fitted-lab-pair-mallet-about = Repeat one note while moving the strike toward the center of the bar. Try a harder mallet to hear more of the high overtones.
 
 fitted-lab-pair-celesta = Hammers
 fitted-lab-pair-celesta-about = Play the same key softly and firmly. Harden the hammer for more attack, then move the strike along the metal bar to change which overtones ring.
@@ -95,7 +95,7 @@ fitted-lab-pair-tube = Resonance
 fitted-lab-pair-tube-about = Open the resonators under the bars and listen to the body of the note. Shorten the decay to keep a fast passage clear.
 
 fitted-lab-pair-frame = Impact and level
-fitted-lab-pair-frame-about = Bring up the knock of the frame until it just colours the attack. Match the output level before comparing two settings.
+fitted-lab-pair-frame-about = Bring up the knock of the frame until it just colors the attack. Match the output level before comparing two settings.
 
 fitted-lab-pair-vibes-impact = Attack
 fitted-lab-pair-vibes-impact-about = Play repeated notes. Raise impact noise to bring out the mallet and frame, then increase player variation to hear differences between strokes.
@@ -251,7 +251,7 @@ fitted-lab-mallet-celesta-high = Hard
 
 fitted-lab-strike = Strike point
 fitted-lab-strike-low = Near the end
-fitted-lab-strike-high = Toward centre
+fitted-lab-strike-high = Toward center
 
 fitted-lab-tube = Resonators
 fitted-lab-tube-low = Closed

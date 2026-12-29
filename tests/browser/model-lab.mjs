@@ -120,7 +120,11 @@ async function exercise(viewport) {
   const lab = page.locator('.model-lab:visible');
   const mode = which => lab.locator('[data-mode="' + which + '"]').click();
   const state = () => page.evaluate(() => S88.song.tracks[2].patch.instrument);
-  const undo = () => page.evaluate(() => S88Doc.undo());
+  // The panel follows the song on the next frame.
+  const undo = () => page.evaluate(async () => {
+    S88Doc.undo();
+    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+  });
   let saved;
   for (const [name, id, first, note] of presets) {
     await page.evaluate(name => {
