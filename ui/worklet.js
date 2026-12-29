@@ -5,10 +5,11 @@
 //   main -> worklet: {type: 'call', id, cmd, args}  {type: 'library' | 'tables', id, json, bytes}  {type: 'midi', status, d1, d2}
 //                    {type: 'card', id, name, json, bytes}: a card of samples put in (no bytes: taken out; THE GM CARD, section 58)
 //                    (bytes, in these three: the file's, or the number of them alone, and then the engine says what it wants of it)
-//                    {type: 'pieces', list: [[id, bytes or null], ...]}: what it wanted  {type: 'settled', id}: answered when it lacks none
+//                    {type: 'pieces', list: [[id, bytes or null, reason?], ...]}: what it wanted  {type: 'settled', id}: answered when it lacks none
 //                    {type: 'clock', on?, msgs?: [[status, d1, d2, frame]]}: MIDI clock in (section 60; on: it leads)
 //   worklet -> main: {type: 'ready'}  {type: 'result', id, json}  {type: 'spent', list}: the buffers of what was put in, done with
 //                    {type: 'need', list: [[id, file, at, bytes], ...]}: pieces of the files the song reads (src/stellate88/Pieces.h)
+//                    {type: 'cardStatus', file, why}: a current request completed, with a reason on failure
 //                    {type: 'status', text, wall, behind}: about 30 a second, its JSON's bytes; the wall's clock here, and the least the sound was
 //                    behind it since the last, both in seconds (ui/sound-buffer.js counts the gaps from them)
 //                    With shared memory (the option `status`: ui/status.js) there is no such message: the numbers are written there, and
@@ -29,8 +30,8 @@ const perf = globalThis.performance;
 globalThis.__s88now = perf && typeof perf.now === 'function' ? () => perf.now() : Date.now;
 const CLOCK = realClock ? 'performance.now' : 'Date.now (1 ms)';
 if (typeof globalThis.performance === 'undefined') globalThis.performance = /** @type {any} */ ({ now: () => (typeof currentTime === 'number' ? currentTime : 0) * 1000 });
-// Short waits for streaming samples. Cards must finish before the first
-// attack, even on a slow connection. Keep releases behind their attacks.
+// Wait for cards before the first attack, with the same deadline as samples.
+// Keep releases behind their attacks even when a request times out.
 const STARTS = /^(play|launchScene|settled)$/, AFTER = /^(stop|locate|transport|queuePattern)$/, WAITS = 2;
 const SONG = /^(setSong|replaceSong|backToOwn|restoreSong)$/;
 const EDIT = /^(editSong|setValues|gmProgram)$/;
@@ -264,8 +265,8 @@ class S88Processor extends AudioWorkletProcessor {
     this.pieces = null;
     /** @type {{ type?: string; cmd?: string; args?: unknown[]; id?: number; atFrame?: number; scheduled?: boolean; release?: boolean; status?: number; d2?: number }[]} */
     this.replay = [];
-    /** @type {Set<number>} */
-    this.cards = new Set();
+    /** @type {Map<number, string>} */
+    this.cards = new Map();
     this.due = /** @type {Set<number>} */ (new Set()); // (the pieces asked for)
     this.held = /** @type {any[]} */ ([]); // (a PLAY that waits for them, and what came after it)
     this.again = /** @type {any[]} */ ([]); // (the commands that read them, to be given again)
@@ -506,15 +507,23 @@ class S88Processor extends AudioWorkletProcessor {
     if (!this.due.size) this.until = currentTime + WAITS;
     for (const [id, file] of fresh) {
       this.due.add(id);
-      if (file.startsWith('cards/')) this.cards.add(id);
+      if (file.startsWith('cards/')) this.cards.set(id, file);
     }
     this.port.postMessage({ type: 'need', list: fresh });
   }
 
-  /** the pieces that have come, put in (null: one that cannot), and then what waited for them @param {[number, ArrayBuffer | null][]} list */
+  /** the pieces that have come, put in (null: one that cannot), and then what waited for them @param {[number, ArrayBuffer | null, string?][]} list */
   come(list) {
     const P = /** @type {EnginePieces} */ (this.pieces);
-    for (const [id, b] of list) { P.put(id, b && new Uint8Array(b)); this.due.delete(id); this.cards.delete(id); }
+    for (const [id, b, reason] of list) {
+      const file = this.cards.get(id);
+      const accepted = P.put(id, b && new Uint8Array(b));
+      this.due.delete(id);
+      this.cards.delete(id);
+      // Only acknowledge a current request. A late reply cannot change
+      // the message for a timed-out card or its replacement.
+      if (file) this.port.postMessage({ type: 'cardStatus', file, why: accepted ? '' : reason || 'Card unavailable' });
+    }
     this.back(list.map(x => x[1]));
     P.done();
     this.want();
@@ -688,7 +697,12 @@ class S88Processor extends AudioWorkletProcessor {
   tidy() {
     const m = /** @type {S88EngineModule} */ (this.m);
     if (this.replay.length) this.dispatch(currentFrame);
-    if (this.due.size && !this.cards.size && currentTime > this.until) this.goOn(); // (the page did not bring them)
+    if (this.due.size && currentTime >= this.until) {
+      // Retire each card in the engine before replaying queued commands.
+      // Ordinary streamed samples can still arrive after playback starts.
+      if (this.cards.size) this.come(Array.from(this.cards.keys(), id => [id, null, 'Timed out']));
+      if (this.due.size && !this.cards.size) this.goOn();
+    }
     const R = this.rehearsal, full = ++this.ticks % 8 === 0 && this.quiet * 128 < sampleRate ? 1 : 0; // (the tape's picture, not of a silence that grows)
     if (this.numbers && !R && m._s88_status_numbers) return this.tellNumbers(m, m._s88_status_numbers, full);
     const p = m._s88_status(full);

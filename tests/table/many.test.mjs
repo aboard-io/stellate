@@ -2,18 +2,61 @@
 //   S88_ENGINE_DIR=build/mine node tests/table/many.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { C, Hosts, M, engine, init, peak } from '../hosts-kit.mjs';
-const T = window.S88Tabletop, state = () => M.song.tracks.find(x => x.host?.id === 'tabletop').host.state;
-test('the table takes 64 and says why it does not take one more', async () => {
-  await init(2); await C.exec('stand.put', { t: 0, kind: 'marimba', x: 0, y: 0 });
-  for (let i = 1; i < 64; ++i) await C.exec('room.add', { kind: 'snare', x: 60 * (state().things.length % 8), y: 60 * (state().things.length >> 3) });
-  assert.equal(new Set(state().things.map(t => t.slot)).size, 64); assert.equal(Math.max(...state().things.map(t => t.slot)), 63); assert.equal(C.when('room.add', { kind: 'snare' }), false); assert.match(String(C.whyNot('room.add', { kind: 'snare' })), /64/);
+import { A, C, Hosts, M, engine, init, peak } from '../hosts-kit.mjs';
+const state = () => A.tabletop();
+test('a new player needs a track even while the table has space', async () => {
+  await init(2);
+  assert(await C.exec('stand.put', { t: 0, kind: 'marimba' }));
+  const snare = { kind: 'snare' };
+  for (let i = M.song.tracks.length; i < A.maxTracks(); ++i)
+    assert(await C.exec('room.add', { ...snare, x: 60 * (i % 8), y: 60 * (i >> 3) }));
+  assert.equal(M.song.tracks.length, A.maxTracks());
+  assert.equal(state().things.length, A.maxTracks() - 2);
+  assert.equal(C.when('room.add', snare), false);
+  assert.match(C.whyNot('room.add', snare), /tracks/i);
+  assert.equal(await C.exec('room.add', snare), false);
+  assert.match(window.S88Host.said.at(-1), /tracks/i);
+  assert(await C.exec('room.add', { kind: 'baffle' }));
 });
+
+test('64 things fit, the last players sound and wake, and the 65th is refused', async () => {
+  await init(2);
+  const players = [5, 37, 63];
+  assert(await C.exec('stand.put', { t: 0, kind: 'marimba' }));
+  for (let slot = 1; slot < 64; ++slot) {
+    const kind = players.includes(slot) ? 'marimba' : 'baffle';
+    const args = { kind, x: 120 * (slot % 8) - 420, y: 120 * (slot >> 3) - 420 };
+    assert(await C.exec('room.add', args), 'slot ' + slot);
+    assert.equal(state().things.at(-1).slot, slot);
+  }
+  assert.equal(new Set(state().things.map(t => t.slot)).size, 64);
+  const extra = { kind: 'snare' };
+  assert.equal(C.when('room.add', extra), false);
+  assert.match(C.whyNot('room.add', extra), /64/);
+  assert.equal(await C.exec('room.add', extra), false);
+  assert.match(window.S88Host.said.at(-1), /64/);
+  const song = Hosts.expand(M.song), e = await engine(song);
+  e.play(.2);
+  // Marimba reports four hand counters. In particular, 37 must not
+  // share the bit or the strikes of slot 5.
+  const hits = players.map(() => 0);
+  for (const slot of players) {
+    const track = song.tracks.findIndex(t => t.stands === slot);
+    assert(track >= 0);
+    for (const key of [60, 64]) {
+      e.call('noteOn', track, key, 110);
+      assert(peak(e.play(.4)) > .02, slot + ' sounds on ' + key);
+      ++hits[players.indexOf(slot)];
+      const { things } = e.status().tabletop;
+      assert.deepEqual(players.map(i => things[i].slice(7, 11).reduce((a, b) => a + b, 0)), hits);
+      e.call('noteOff', track, key);
+      e.play(8);
+      assert.equal(peak(e.play(.2)), 0, slot + ' rests');
+    }
+  }
+});
+
 test('a song with too many is refused, with the reason, and not cut', async () => {
   await init(2); await C.exec('stand.put', { t: 0, kind: 'marimba', x: 0, y: 0 }); const errors = n => { const s = structuredClone(M.song), h = s.tracks.find(x => x.host?.id === 'tabletop').host; h.state.things = Array.from({ length: n }, (_, slot) => ({ slot, kind: 'snare', x: slot * 50, y: 0, set: {} })); return window.S88Schema.validate(s).filter(e => /things/.test(e)); };
   assert.deepEqual(errors(64), []); assert.match(errors(65).join(), /65 things, and a table holds 64/);
-});
-test('a thing in a slot past the 32nd is heard, sleeps and wakes', async () => {
-  for (const slot of [5, 37, 63]) { await init(2); await C.exec('stand.put', { t: 0, kind: 'marimba', x: 0, y: 0 }); const s = structuredClone(state()), i = M.song.tracks.findIndex(x => x.host?.id === 'tabletop'), song = structuredClone(M.song); s.things[0].slot = slot; s.chosen = -1; song.tracks[i].host.state = s; song.tracks[0].host.state.slot = slot;
-    const e = await engine(Hosts.expand(song)); e.play(.2); e.call('noteOn', 0, 60, 110); assert(peak(e.play(.4)) > .02, slot + ' sounds'); e.play(8); e.call('noteOn', 0, 64, 110); assert(peak(e.play(.4)) > .02, slot + ' wakes'); }
 });

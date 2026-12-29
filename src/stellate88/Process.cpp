@@ -1490,7 +1490,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         return ReturnGain{g * std::min(1.f, 1 - p), g * std::min(1.f, 1 + p)};
     };
     const auto times = [](ReturnGain a, ReturnGain b) { return ReturnGain{a.l * b.l, a.r * b.r}; };
-    int deck = -1;
+    int deck = -1, deckTrack = -1;
     bool multipleDecks = false;
     bool lossSolo = false;
     if (S.lossActive)
@@ -1687,8 +1687,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const int k=routing.next(late);
             fadeRemoved(tr.inserts,k,aL[t],aR[t],n,clk);
             if(k==tr.inserts.size()) break;
-            if (!routing.run(k)) continue;
             const InsertSlot& own = tr.inserts[size_t(k)];
+            // Bypassing the cabinet skips its acoustics, not its output strip.
+            if (loops && deckTrack < 0 && own.tabletop && own.tabletop->deck >= 0) deckTrack = t;
+            if (!routing.run(k)) continue;
             const bool passedBy = own.at->passedBy.load(std::memory_order_relaxed);
             struct Level { InsertPlace& of; bool on = false; ~Level() { if (!on) of.prog.store(-1, std::memory_order_relaxed); } } level { *own.at };
             const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int16_t(k) };
@@ -2217,6 +2219,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         for (int t = 0; t < S.nTracks; ++t)
             faders[t] = times(faders[t], buses[S.outOf(S.tracks[size_t(t)])]);
+        if (deck < 0) deck = deckTrack;
         if (deck >= 0) {
             cabinet = times(cabinet, faders[deck]);
             if (multipleDecks) faders[deck] = {0, 0};
@@ -2246,7 +2249,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 bus.active = route.on;
                 const int t = looper.track(k);
                 const ReturnGain through = t >= 0 && t < S.nTracks ? faders[t] : cabinet;
-                const ReturnGain gain = route.on ? (dry == 1 ? cabinet : ReturnGain{}) : times(through, {dry, dry});
+                const ReturnGain gain = route.on ? cabinet : times(through, {dry, dry});
                 bus.gainL = gain.l; bus.gainR = gain.r;
                 if (!route.on) continue;
                 bus.monitor = route.monitor;

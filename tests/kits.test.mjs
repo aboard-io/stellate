@@ -873,7 +873,17 @@ test('19. real headless Chromium proves ControlKit.loadPlain(), AudioKit web-wor
             node.onprocessorerror = e => { clearTimeout(timer); reject(new Error('AudioWorklet processorerror: ' + e)); };
             node.port.onmessage = ({ data }) => {
               if (data.type === 'ready') { clearTimeout(timer); resolve(undefined); }
-              else if (data.type === 'result') {
+              else if (data.type === 'need') {
+                // Offline audio time cannot advance until start() resolves.
+                const pieces = data.list.map(async ([id, file]) => {
+                  if (!file.startsWith('cards/')) return [id, null];
+                  try {
+                    const response = await fetch('/ui/' + file, {signal: AbortSignal.timeout(2000)});
+                    return [id, response.ok ? await response.arrayBuffer() : null];
+                  } catch { return [id, null]; }
+                });
+                Promise.all(pieces).then(list => node.port.postMessage({type:'pieces', list}));
+              } else if (data.type === 'result') {
                 const done = pending.get(data.id);
                 pending.delete(data.id);
                 if (done) done(JSON.parse(data.json));
@@ -998,7 +1008,9 @@ test('19. real headless Chromium proves ControlKit.loadPlain(), AudioKit web-wor
       </script></body>`);
       return;
     }
-    const target = path.resolve(ROOT, '.' + pathname);
+    const target = process.env.S88_ENGINE_DIR && /^\/ui\/s88engine\.(js|wasm)$/.test(pathname)
+      ? path.resolve(ROOT, process.env.S88_ENGINE_DIR, path.basename(pathname))
+      : path.resolve(ROOT, '.' + pathname);
     if (!target.startsWith(ROOT + path.sep) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
       res.writeHead(404);
       res.end('Not found');

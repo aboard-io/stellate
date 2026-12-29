@@ -310,8 +310,8 @@ const b = play('Neural 9 B',built(inst,127),[]);
 assert.notDeepEqual(a,b);
 console.log('Cold start, card inventory, GM, kits, factory instruments, saved families and Neural 9 passed');
 
-// Run the real worklet before either bank has been listed. A slow card
-// cannot time out like an optional sample or let a release pass its attack.
+// Run the real worklet before either bank has been listed. A card arriving
+// just inside the two-second wait must sound from the first attack.
 /** @param {{ out: Float32Array[][] }} w */
 const leftOut = w => {
   const ch = w.out[0]?.[0];
@@ -336,11 +336,11 @@ async function firstNote(delay) {
   const need = w.said.find(x=>x.type==='need')?.list;
   assert.equal(need?.[0][1],morph);
   const deliver = () => w.tell({type:'pieces',list:[[need[0][0],Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
-  if (!delay) { w.turn(850); deliver(); }
+  if (!delay) { w.turn(700); deliver(); }
   const hit = send('noteOn',0,60,100);
   const ready = w.ask({type:'settled'});
   if (delay) {
-    w.turn(850);
+    w.turn(700);
     assert.equal(w.said.filter(x=>x.type==='result').length,1);
     assert.ok(leftOut(w).every(x=>x===0));
     deliver();
@@ -437,7 +437,7 @@ for (const switchAway of [true, false]) {
     assert.equal(w.p.cards.size,1,'late failure belongs to abandoned request');
   } else {
     const up = send('noteOff',0,60);
-    w.turn(900);
+    w.turn(640); // delivery at 700 blocks, before the deadline
     w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
     await Promise.all([down,up]);
     w.turn(45);
@@ -456,6 +456,67 @@ const trackOf = op => ({patch:{algo:11, ops:[op]}});
 const songOf = (...tracks) => JSON.stringify({v:5, tracks});
 const plainSong = songOf(trackOf(osc));
 const neural = built(inst)[0], vox = trackOf({type:'VOICE', engine:4, text:'hello', level:100});
+// Give the real worklet the page's answer, including the reason. Neither
+// side may depend on the other's clock to release play and settled.
+const backendSource = read('web-backend.js');
+const cardBackend = backendSource.slice(backendSource.indexOf('const nets ='), backendSource.indexOf('// LISTEN ON ('));
+for (const [failure, track] of /** @type {const} */ ([
+  ['404', neural], ['offline', vox], ['slow', trackOf({type:'VOICE',engine:6,level:100})], ['absent', neural]
+])) {
+  const {w,send} = await coldWorklet();
+  // On phones a healthy second card must get its turn before the deadline.
+  const phone = failure === 'slow';
+  await send('setSong',songOf(track,phone ? vox : trackOf(osc)));
+  const need = w.said.find(x=>x.type==='need');
+  assert.equal(need.list.length,phone ? 2 : 1);
+  const [[id,file]] = need.list;
+  const hit = send('noteOn',0,60,110), play = send('play'), settled = w.ask({type:'settled'});
+  w.turn(30);
+  assert.equal(w.said.filter(x=>x.type==='result').length,1);
+  const port = {postMessage:w.tell};
+  /** @type {string[]} */
+  const messages = [];
+  const page = Function('node','fetch','window','setTimeout','phone',`
+    const M={SINGERS:[0], singerFile:()=> 'cards/singer-soprano.bin', singerCards:{}};
+    const log={warn(){}};
+    ${cardBackend}
+    return {give,cardStatus};
+  `)({port}, async (/** @type {string} */ path) => {
+    if (phone && path===voice) return new Response(readFileSync(join(ui,path)));
+    if (failure==='404') return {ok:false,status:404};
+    if (failure==='offline') throw Error('offline');
+    return new Promise(()=>{});
+  }, {S88L10n:require('../ui/lib/l10n/index.js'), S88Host:{say:(/** @type {string} */ s)=>messages.push(s)}},
+  (/** @type {()=>void} */ fn, /** @type {number} */ ms)=>setTimeout(()=>{
+    // Advance the audio clock by the actual budget assigned to this
+    // download. Spending the whole two seconds would lose the VOX card.
+    w.turn(Math.ceil(ms * 48 / 128));
+    fn();
+  },0), phone);
+  if (failure==='absent') w.turn(760);
+  else await page.give(port,need.list);
+  assert.equal(w.p.due.size,0,failure);
+  assert.equal(w.p.cards.size,0);
+  await Promise.all([hit,play,settled]);
+  for (const m of w.said) if (m.type==='cardStatus') page.cardStatus(m);
+  assert.equal(messages.length,1);
+  assert.ok(messages[0]?.includes(file));
+  assert.match(messages[0],failure==='404'?/404/:failure==='offline'?/offline/:/timed out/i);
+  // A late success for the retired request cannot start a second voice.
+  w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,file))).buffer]]});
+  for (let i=0;i<90;++i) {
+    w.turn(1);
+    assert.ok(w.out[0].every(ch=>ch.every(v=>v===0)),failure+' leaked');
+  }
+  assert.equal(JSON.parse(w.said.findLast(m=>m.type==='status').json).transport.playing,true);
+  assert.equal(w.said.filter(m=>m.type==='cardStatus').length,need.list.length);
+  await send('noteOn',1,64,110);
+  w.turn(30);
+  assert.ok(leftOut(w).some(v=>Math.abs(v)>.01),'other voice must play');
+  w.tell({type:'dispose'});
+}
+console.log('Missing, offline, slow and unanswered cards leave only their voice silent');
+
 const opPath = ['tracks',0,'patch','ops',0];
 /** @type {ReadonlyArray<[string, SynthTrack[], unknown[], number]>} */
 const patchCases = [
@@ -504,7 +565,7 @@ for (const [track,file] of retryCases) {
 for (const stop of [true,false]) {
   const {w,send} = await coldWorklet();
   await send('setSong',songOf(neural));
-  const [id] = w.p.cards;
+  const [id] = w.p.cards.keys();
   const taps = [send('noteOn',0,60,100),send('noteOff',0,60),
     send('noteOn',0,65,100),send('noteOff',0,65)];
   const done = stop ? send('stop') : w.ask({type:'settled'});
