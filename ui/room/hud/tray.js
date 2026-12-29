@@ -216,7 +216,7 @@ function bestTurn(kindDef) {
  * feet strictly ABOVE the engraved ivory nameplate. The box is the thing's true hull,
  * open lid and all (or cropped working end for tall thin rods), so nothing reaches over
  * tabs or nameplates.
- * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number]; args?: { lab?: string; insert?: string; singer?: number } } | null | undefined} kindDef
+ * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number]; args?: { singer?: number } } | null | undefined} kindDef
  * @param {HudRect} cell
  * @param {Pick<HudTrayLayout, 'w' | 'h'>} lay
  * @param {number} scale
@@ -416,31 +416,6 @@ function addShelves(T) {
   for (const k of things) {
     // When the app's drawn synths (S88Wholes.ALL) are present, offer them individually by name on the Synths shelf.
     if (k.id === 'synth' && wholes.length) continue;
-    if (k.id === 'machine' && T?.stands && root.S88?.song) {
-      const table = root.S88App.tabletop() || /** @type {TableState} */ ({ things: [], strings: [], mics: [], chosen: -1, seed: 0 });
-      /** @type {HudTrayAddItem[]} */
-      const machines = [];
-      /**
-       * @param {string} type
-       * @param {{ lab?: string; insert?: string }} address
-       * @param {string} [suffix]
-       */
-      const offer = (type, address, suffix = '') => {
-        const labDef = root.S88.LABS[type];
-        machines.push({
-          id:'machine:' + (address.insert || type), repKind:k.id, size:k.size,
-          title:root.S88L10n.t(type.toLowerCase()+'-title') + suffix,
-          about:labDef ? root.S88L10n.t(labDef.key) : '', playable:false,
-          imgPath:'kit/shelf/machine-' + type + '.webp',
-          command:'room.add', args:{ kind:k.id, ...address },
-        });
-      };
-      for (const lab of Object.keys(root.S88.LABS)) offer(lab,{ lab });
-      for (const lab of T.stands.unplaced(root.S88.song,table))
-        offer(lab.x.type,{ insert:lab.insert },' · ' + lab.name + ' ' + (lab.args.slot+1));
-      by.get(shelfOf(k))?.unshift(...machines);
-      continue;
-    }
     if (root.S88?.SINGERS && ['singer','baritone'].includes(k.id)) {
       root.S88.SINGERS.forEach(({name},singer) => {
         if ((singer < 3) !== (k.id === 'singer')) return;
@@ -2119,8 +2094,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
             x: px, y: py, z: 0.02, size: [rw, rh, 1],
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
-          const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, singer);
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, singer);
         }
         continue;
       }
@@ -2129,8 +2103,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, singer);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, singer);
       }
     }
 

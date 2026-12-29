@@ -1,716 +1,446 @@
-// Flat Lab panels in the 3D Room, standing at the console's height and slope
-// (y = 74..106 cm, tilted toward a standing person, zero controls on the floor).
-// Renders the exact flat Labs' faces (alabaster surface, family --f accent,
-// S88Labs SVG icons, white live plot card, preset cards, section colors, LFO
-// chips) sharp when near, with physical 3D knobs/switches on top.
+// The last eighteen pitches of the desk. Only the page is local. The mixer
+// owns the selected strip and slot, and the song owns every setting and seam.
 (function (W) {
 'use strict';
-const D = W.S88RoomDesk, M = W.S88;
-/** @param {number} i */
-const letter = i => String.fromCharCode(65 + i);
-const fields = new Map();
-
-// Exact flat Lab family colors from ui/kit/fx-face.css (--f)
-const FAMILY_COLOR = {
-  drive: '#c02a45',
-  eq: '#3a63cc',
-  filter: '#3a63cc',
-  dynamics: '#a26c00',
-  delay: '#0f8193',
-  echo: '#0f8193',
-  space: '#7d4cc2',
-  modulation: '#22875a',
-  movement: '#22875a',
-  pitch: '#bd3783',
-  beat: '#22875a',
-  grains: '#22875a',
+const M = W.S88, A = W.S88App, D = W.S88RoomDesk;
+/**
+ * @typedef {{cell:number,slot:number,x:number,z:number,type:string}} Tile
+ * @typedef {{from:Tile,to:Tile,edge?:LabJoin|undefined}} Pair
+ * @typedef {(run:TableRunFn,id:string,e:PointerEvent)=>void} Press
+ */
+/** @type {Record<string,string>} */
+const colors = {
+  FUZZLAB:'#ff7161', FILTERLAB:'#78baff', FREQLAB:'#9b9aff',
+  LIMITLAB:'#ffc24f', DELAYLAB:'#58e3ef', VERBLAB:'#c7a0ff',
+  MODLAB:'#62e3ac', PITCHLAB:'#ff87c8', BEATLAB:'#c1e65f'
 };
-const WHOLE_COLOR = '#a26c00';
-const OUTPUT_COLOR = '#22875a';
-const MOTION_COLOR = '#0b7fc4';
-const SURFACE_HEX = '#f4f3ef';
-const CARD_HEX = '#ffffff';
-const INK_HEX = '#111418';
-const SOFT_HEX = '#262d34';
-const LINE_HEX = '#aeb7bc';
-
-// Console-height sloped panel pose: top z=-33 sits at y=101.2 cm,
-// bottom z=+33 sits at y=76.8 cm (console front rail y=74, top y=105).
-const LAB_POSE = { y: 89, z: 0, roll: 0.38 };
-const FACE_W = 60, FACE_H = 66; // cm on sloped face (x: -30..30, z: -33..33)
-
-// Compact live bridge emblem along the console-height top crest (y ~ 102..107 cm,
-// never towering above the console) that responds to channel signal and stops in silence/bypass.
-/**
- * @typedef {(t: number, v: number) => number} LabLiveNum
- * @typedef {{ shape: string, mat: string, c: string, x: number | LabLiveNum, z: number | LabLiveNum, y: number, size: number[], turn: number | LabLiveNum, glow: number | LabLiveNum }} LabHeadPart
- * @param {string} kind
- * @param {number[]} values
- * @param {string} accent
- */
-function apparatus(kind, values, accent) {
-  /** @type {LabHeadPart[]} */
-  const fixed = [];
-  /** @type {LabHeadPart[]} */
-  const live = [];
-  const steel = '#6b7378', dark = '#252b2f', rim = '#d6d4cc';
-  /** @param {number} k */
-  const level = k => (values[k] || 0) / 100;
-  /**
-   * @param {string} shape
-   * @param {string} mat
-   * @param {string} c
-   * @param {number | LabLiveNum} x
-   * @param {number | LabLiveNum} z
-   * @param {number} y
-   * @param {number[]} size
-   * @param {number | LabLiveNum} [turn]
-   * @param {number | LabLiveNum} [glow]
-   */
-  const part = (shape, mat, c, x, z, y, size, turn = 0, glow = 0) => {
-    const q = { shape, mat, c, x, z, y, size, turn, glow };
-    (typeof x === 'function' || typeof z === 'function' ||
-      typeof turn === 'function' || typeof glow === 'function' ? live : fixed).push(q);
-  };
-  /**
-   * @param {number | LabLiveNum} x
-   * @param {number | LabLiveNum} z
-   * @param {number} w
-   * @param {number} h
-   * @param {string} c
-   * @param {number} [y]
-   * @param {number | LabLiveNum} [angle]
-   * @param {number | LabLiveNum} [glow]
-   */
-  const strip = (x, z, w, h, c, y = 0.25, angle = 0, glow = 0) =>
-    part('tile', 'enamel', c, x, z, y, [w, 1, h], angle, glow);
-  /**
-   * @param {number | LabLiveNum} x
-   * @param {number | LabLiveNum} z
-   * @param {number} r
-   * @param {string} c
-   * @param {number} [y]
-   * @param {number | LabLiveNum} [glow]
-   */
-  const jewel = (x, z, r, c, y = 0.3, glow = 0) =>
-    part('screw', 'lacquer', c, x, z, y, [r, 0.7, r], 0, glow);
-  /** @param {number} v */
-  const glow = v => 0.08 + v * (0.55 + 0.37 * level(0));
-  /** @type {(bpm?: number) => number} */
-  let rate = () => 1.2 + level(0) * 4;
-
-  // Each lab family gets a distinct, low-profile animated bridge indicator (<= 4 cm tall on the crest).
-  switch (kind) {
-    case 'delay':
-      for (const s of [-1, 1]) {
-        part('screw', 'metal', steel, s * 10, 0, 0.2, [3.2, 1.1, 3.2]);
-        for (let j = 0; j < 3; ++j) {
-          const a = j * 2 * Math.PI / 3;
-          strip(t => s * 10 + 1.8 * Math.sin(a + t), t => -1.8 * Math.cos(a + t), 0.55, 1.5, accent, 0.75, t => a + t, glow);
-        }
-      }
-      rate = () => 5.5 - 4.8 * level(0);
-      break;
-    case 'space':
-      for (let j = -7; j <= 7; ++j)
-        strip(j * 2.2, (t, v) => v * 1.1 * Math.sin(t + j * 0.55), 0.7, 2.4, accent, 0.4, 0.2, glow);
-      rate = () => 9 - 6.5 * level(0);
-      break;
-    case 'drive':
-      for (let j = 0; j < 4; ++j) {
-        const x = (j - 1.5) * 9;
-        part('rim', 'metal', dark, x, 0, 0.1, [5.6, 1.4, 3.4]);
-        jewel(x, 0, 1.35, accent, 0.85, v => 0.08 + v * (0.4 + 0.5 * level(0)) * (values[9 + j * 7] ? 1 : 0.35));
-      }
-      break;
-    case 'filter':
-      for (let j = 0; j < 9; ++j) {
-        const x = (j - 4) * 3.6;
-        strip(x, 0, 2.4, 3.0, dark, 0.22);
-        strip(x, (t, v) => 1.0 - v * 2.0 / (1 + Math.exp(j - (1.5 + 5.5 * level(0) + 1.5 * Math.sin(t)))), 2.1, 0.85, accent, 0.36, 0, glow);
-      }
-      break;
-    case 'dynamics':
-      strip(0, 0, 18, 3.2, '#f5f2ea', 0.25, 0, 0.12);
-      strip((_t, v) => -7 + Math.min(14, v * (14 - 4 * level(0))), 0, 0.65, 2.8, accent, 0.45, 0, glow);
-      break;
-    case 'eq':
-      for (let i = 0; i < 8; ++i) {
-        const x = (i - 3.5) * 4.2, k = 9 + 10 * i;
-        strip(x, 0, 3.2, 3.0, dark, 0.22);
-        strip(x, 0, 2.6, 2.2, accent, 0.36, 0, v => v * (0.4 + 0.6 * level(1)) + (values[k] ? 0.3 * level(k + 3) : 0));
-      }
-      break;
-    case 'modulation':
-      for (const s of [-1, 1]) {
-        part('screw', 'metal', dark, s * 8, 0, 0.2, [2.6, 0.9, 2.6]);
-        strip(t => s * 8 + 1.5 * Math.sin(s * t), t => -1.5 * Math.cos(s * t), 0.6, 1.4, accent, 0.7, t => s * t, glow);
-      }
-      rate = () => 0.4 + 4.5 * level(0);
-      break;
-    case 'pitch':
-      part('screw', 'metal', steel, 0, 0, 0.2, [3.0, 1.0, 3.0]);
-      for (let j = 0; j < 5; ++j) {
-        const a = j * 2 * Math.PI / 5;
-        strip(t => 1.7 * Math.sin(a + t), t => -1.7 * Math.cos(a + t), 0.5, 1.3, accent, 0.75, t => a + t, glow);
-      }
-      rate = () => 2.8 * 3 ** (level(0) - 0.5);
-      break;
-    case 'beat':
-      for (let i = 0; i < 8; ++i) {
-        const x = (i - 3.5) * 4.4;
-        part('rim', 'metal', rim, x, 0, 0.2, [3.2, 1.0, 2.6]);
-        jewel(x, 0, 0.95, accent, 0.72, (v, t) => v && Math.floor(t) % 8 === i ? 1 : 0.06);
-      }
-      rate = bpm => (bpm || 120) / 60 * 2 ** Math.round(level(0) * 3);
-      break;
-  }
-  return { fixed, live, rate };
-}
-
-// Draw an SVG snippet from S88Labs.shape(...).look(w, h).html onto a 2D canvas rect.
-function drawPlotSvg(ctx, html, rx, ry, rw, rh, accent, small) {
-  if (!html) return;
-  const sw = small ? 128 : 460, sh = small ? 48 : 230;
-  const X = v => rx + (v / sw) * rw;
-  const Y = v => ry + (v / sh) * rh;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(rx, ry, rw, rh);
-  ctx.clip();
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  for (const [, tag, attrs, text] of html.matchAll(/<(path|circle|rect|text)\b([^>]*)>([^<]*)/g)) {
-    const q = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => m.slice(1)));
-    const cls = q.class || '';
-    const op = q.opacity != null ? Number(q.opacity) : 1;
-    if (tag === 'text') {
-      if (small) continue;
-      ctx.fillStyle = SOFT_HEX;
-      ctx.globalAlpha = Math.min(1, Math.max(0.85, op));
-      ctx.font = `700 ${Math.max(12, Math.round(rh * 0.125))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-      ctx.textAlign = q['text-anchor'] === 'end' ? 'right' : q['text-anchor'] === 'middle' ? 'center' : 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, X(+q.x), Y(+q.y));
-      continue;
-    }
-    ctx.globalAlpha = Math.min(1, op);
-    if (tag === 'rect') {
-      ctx.fillStyle = cls.includes('fs-does') ? accent : cls.includes('fs-came') ? '#cdd3d5' : '#e6e9e9';
-      if (cls.includes('fs-does')) ctx.globalAlpha = cls.includes('strong') ? 0.45 : 0.16;
-      ctx.fillRect(X(+q.x), Y(+q.y), (+q.width / sw) * rw, (+q.height / sh) * rh);
-      continue;
-    }
-    if (tag === 'circle') {
-      ctx.beginPath();
-      ctx.arc(X(+q.cx), Y(+q.cy), Math.max(1.5, (+q.r / sw) * rw), 0, Math.PI * 2);
-      ctx.fillStyle = accent;
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1, rw * 0.004);
-      ctx.stroke();
-      continue;
-    }
-    if (tag !== 'path' || !q.d) continue;
-    const isGrid = cls.includes('fs-grid') || cls.includes('fs-floor') || cls.includes('fs-note');
-    const isIn = cls.includes('fs-in');
-    const isDoes = cls.includes('fs-does') || cls.includes('fs-came') || cls.includes('fs-reach');
-    const isOut = cls.includes('fs-out') || cls.includes('fs-stem') || cls.includes('lab-live');
-    const isBeat = cls.includes('fs-beat') || cls.includes('fs-limit');
-    ctx.beginPath();
-    let x = 0, y = 0;
-    for (const [, cmd, a, b] of q.d.matchAll(/([MLHhVvZz])\s*(-?[\d.]+)?(?:[ ,]+(-?[\d.]+))?/g)) {
-      if (cmd === 'Z' || cmd === 'z') { ctx.closePath(); continue; }
-      const u = +a, v = b != null ? +b : 0;
-      const nx = cmd === 'h' ? x + u : cmd === 'H' ? u : (cmd === 'v' || cmd === 'V') ? x : u;
-      const ny = cmd === 'v' ? y + u : cmd === 'V' ? u : (cmd === 'h' || cmd === 'H') ? y : v;
-      if (cmd === 'M') ctx.moveTo(X(nx), Y(ny));
-      else ctx.lineTo(X(nx), Y(ny));
-      x = nx; y = ny;
-    }
-    if (isDoes) {
-      ctx.fillStyle = cls.includes('fs-came') ? '#cdd3d5' : cls.includes('fs-reach') ? INK_HEX : accent;
-      ctx.globalAlpha = cls.includes('strong') ? 0.42 : 0.16;
-      ctx.fill();
-    } else {
-      ctx.setLineDash(isGrid ? [3, 4] : isBeat ? [5, 5] : []);
-      ctx.strokeStyle = isOut ? accent : isIn ? '#a2a9ad' : isBeat ? INK_HEX : isGrid ? '#dfe3e3' : accent;
-      ctx.lineWidth = small ? Math.max(1.2, rh * 0.05)
-        : isOut ? Math.max(2, rh * (cls.includes('thin') ? 0.015 : 0.024))
-        : isGrid ? 1 : Math.max(1.2, rh * 0.012);
-      ctx.stroke();
-    }
-  }
-  ctx.setLineDash([]);
-  ctx.restore();
-}
-
-// Draw a 16x16 SVG glyph path from S88Labs.glyphs cleanly onto a 2D canvas.
-/**
- * @param {CanvasRenderingContext2D} ctx
- * @param {string} d
- * @param {number} cx
- * @param {number} cy
- * @param {number} size
- * @param {string} color
- */
-function drawGlyph(ctx, d, cx, cy, size, color) {
-  if (!d || typeof W.Path2D !== 'function') return;
-  ctx.save();
-  ctx.translate(cx - size / 2, cy - size / 2);
-  ctx.scale(size / 16, size / 16);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.65;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.stroke(new W.Path2D(d));
-  ctx.restore();
-}
-
-/**
- * @param {CanvasRenderingContext2D} ctx
- * @param {number} x
- * @param {number} y
- * @param {number} w
- * @param {number} h
- * @param {number} r
- */
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
-}
-
-function panel(song, lab) {
-  const p = D.board('machine', 66, { ...LAB_POSE });
-  p.surfaceHex = SURFACE_HEX;
-  p.accentHex = '#3a63cc';
-  p.plate(0, 0, FACE_W, FACE_H, SURFACE_HEX);
-  if (!lab) return p;
-
-  let { x } = lab;
-  const { args, name } = lab, F = W.S88FxFace;
-  if (!fields.has(x.type)) fields.set(x.type, F.sheetOf(x, song));
-  const sheet = fields.get(x.type), { count, stride, mix, sources, kind } = sheet.lab;
-  const accent = FAMILY_COLOR[sheet.family] || FAMILY_COLOR[kind] || '#3a63cc';
-  p.accentHex = accent;
-  p.family = sheet.family || kind;
-  const values = sheet.params.map((q, k) => x.p[k] ?? q.def);
-  const ctx = { sheet, x: () => x, full: () => values, host: { song: () => song } };
-  const field = k => W.S88Labs.field(ctx, k);
-  const value = (k, v) => F.valueOf(field(k), v ?? values[k], String);
-  const face = { sheet, p: ctx.full, value, selected: () => 0, rows: () => M.rowsOf(x),
-    bpm: () => song.bpm, bar: () => song.meter?.[0] || 4 };
-  const address = args.t == null ? (args.g < 0 ? 'master' : 'bus' + args.g)
-    : (args.pad == null ? String(args.t) : 'pad' + args.t + '.' + args.pad);
-  const hot = () => D.level(address);
-  const active = () => p.controls[0].live ?? p.controls[0].value;
-  const glyphFor = k => {
-    const g = W.S88Labs?.glyphs, fk = W.S88Labs?.fieldKey;
-    if (!g || !fk) return '';
-    const key = fk(ctx, field(k));
-    return g[key] || '';
-  };
-
-  // Words (also read by focus.js: p.words[0][0] = Lab name, p.words[1][0] = track/slot)
-  p.word(sheet.name, -18, -30.2, 2.0, 20);
-  p.word(name + ' · ' + (args.slot + 1), -18, -27.4, 1.0, 20);
-
-  // Power button (top-left, in flat Lab green)
-  p.button(-25.8, -23.6, 1.35, OUTPUT_COLOR, W.S88L10n.t('desk-power'), 'insert.bypass', args, x.on !== 0,
-    { hit: [2.2, 2.1], section: 'output' });
-  // Output level meter along right side of plot card
-  p.bars.push({ x: 27.2, z: -26.5, w: 1.2, h: 10.6, hot });
-  const chosen = () => args.t != null ? +(args.t === W.S88C.ctx().t)
-    : +(args.g === W.S88App.U.mix.sel?.g);
-  p.lamps.push({ x: -18.5, z: -23.6, r: 0.72, c: [0.18, 0.75, 0.44], hot: chosen });
-
-  /**
-   * @param {number} k
-   * @param {number} cx
-   * @param {number} z
-   * @param {number} r
-   * @param {string} cap
-   * @param {string} [part]
-   * @param {number} [span]
-   * @param {number[] | null} [hit]
-   * @param {string} [section]
-   */
-  function dial(k, cx, z, r, cap, part = '', span = 10, hit = null, section = 'main') {
-    const f = field(k), legend = f.label || f.id;
-    p.knob(cx, z, r, cap, part + legend, 'insert.param', { ...args, k }, values[k], f.def,
-      { legend, part, span, section, glyph: glyphFor(k), hit, format: v => value(k, v), step: 0.0001 });
-  }
-
-  // Row 2: 4 front settings (family color --f) + Mix (emerald output color)
-  for (let i = 0; i < 4; ++i)
-    dial(i, -23.5 + i * 11.75, -18.2, 1.42, accent, '', 10.8, [2.4, 2.0], 'main');
-  p.knob(23.5, -18.2, 1.42, OUTPUT_COLOR, W.S88L10n.t('desk-mix'), 'insert.mix', args, x.mix, mix,
-    { unit: '%', step: 1, section: 'output', glyph: W.S88Labs?.glyphs?.blend || '', hit: [2.4, 2.0] });
-
-  // Row 3: 4 flat preset cards with miniature plots in family color --f
-  const matches = a => x.mix === a.mix && a.p.every((v, k) => v === (x.p[k] ?? sheet.params[k].def))
-    && a.labClock.every((v, i) => v === (x.labClock?.[i] || 0))
-    && (!a.rows || M.rowsOf(x).every((v, i) => v === (a.rows[i] || '')));
-  sheet.presets.slice(0, 4).forEach((preset, j) => {
-    const next = sheet.params.map(q => preset.values[q.k] ?? q.def);
-    const recall = { ...args, type: x.type, p: next, mix: preset.mix,
-      labClock: preset.labClock || [0, 0, 0, 0], ...(kind === 'beat' && { rows: preset.rows || [] }) };
-    const icon = W.S88Labs.shape({ ...face, small: true, p: () => next,
-      mix: () => preset.mix, rows: () => M.rowsOf(recall) }).look(128, 48).html;
-    p.button((j - 1.5) * 14.5, -9.4, 1.65, accent, preset.name, 'insert.lab', recall, matches(recall),
-      { span: 13.0, action: true, icon, hit: [6.4, 1.85], section: 'preset' });
+const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
+/** @param {string} id */
+const gridName = id => W.S88L10n.t('labgrid-'+id);
+/** @param {string} type */
+const title = type => W.S88L10n.t(type.toLowerCase()+'-title');
+const channel = (s,a) => a.g === -1 ? s.mix : a.g != null ? s.buses?.[a.g]
+  : a.pad != null ? s.tracks[a.t]?.kit?.[a.pad]?.strip : s.tracks[a.t];
+// Keep the full name in the value readout. The plate has room for a
+// single short legend, with the part number already on the scribble strip.
+/** @type {Record<string,string>} */
+const legends = {
+  'Drive weight':'Weight', 'Threshold':'Thresh', 'Threshold offset':'Thr trim',
+  'Ratio factor':'Ratio x', 'Time factor':'Time x', 'Dynamic range':'Range',
+  'Res offset':'Res trim', 'Time change':'Time var', 'High decay':'Hi decay',
+  'Keep slides':'Slides', 'Repeat now':'Repeat', 'Feedback':'Feed',
+  'Resonance':'Res', 'Frequency':'Hz'
+};
+/** @param {string} label */
+const short = label => legends[label] || label.replace(/^Interval \d+$/,'Interval').slice(0,9);
+/** @param {string} name */
+const recallName = name => name.length<=12 ? name :
+  name.replace(/ the | a | for /g,' ').replace(/^(.{1,12}) .{1,}$/,'$1').slice(0,12);
+/** @param {PointerEvent} e @param {PlainMenuItem[]} items */
+const menu = (e,items) => {
+  const anchor = W.document.createElement('span');
+  anchor.getBoundingClientRect = () =>
+    new DOMRect(e?.clientX ?? W.innerWidth/2,e?.clientY ?? W.innerHeight/2,1,1);
+  const box = W.S88Plain.menu(anchor,items);
+  if (!box) return;
+  for (const b of box.querySelectorAll('button')) b.style.minHeight='44px';
+  const r=box.getBoundingClientRect();
+  if (r.bottom>W.innerHeight-8) box.style.top=Math.max(8,W.innerHeight-r.height-8)+'px';
+};
+function wing(p,s,page) {
+  const sel = A.U.mix.sel;
+  const at = sel?.g === -1 ? { g:-1 } : A.deskSel();
+  const strip = channel(s,at) || {};
+  const grid = M.gridOf(strip);
+  const start = p.controls.length, field = p.wide/2-56, module = field+36;
+  const track = at.t==null ? null : s.tracks[at.t];
+  const name = at.g===-1 ? 'Master' : strip.name || track?.name || 'Patch';
+  const cells = Array.from({ length:15 },(_,cell) => {
+    const slot = grid.inserts.findIndex(v => v?.type !== 'OFF' && v?.cell === cell);
+    const fx = grid.inserts[slot];
+    return { cell,slot,type:fx?.type || '',x:field+10.6*((cell/5|0)-1),z:-2+10.6*(cell%5-2) };
   });
-
-  // Row 4: 5 routing / whole fields in flat Lab amber (#a26c00)
-  for (let i = 0; i < 5; ++i)
-    dial(i + 4, (i - 2) * 11.75, -5.0, 1.05, WHOLE_COLOR, '', 10.8, [2.2, 1.6], 'whole');
-
-  // Row 5: Parts bank (z = +1.3 .. +25.1, 23.8 cm tall, 58 cm wide)
-  // Place each part knob on the left of its column cell so its label sits cleanly beside it with zero overlap.
-  const across = Math.min(count, 8), groups = Math.ceil(count / across);
-  const bankTop = 1.3, bankH = 23.8;
-  const gap = bankH / groups, headH = 1.65, dy = (gap - headH) / stride, width = 58 / across;
-  p.bankMeta = { across, groups, bankTop, gap, width, count };
-  for (let i = 0; i < count; ++i) {
-    const cx = ((i % across + 0.5) / across - 0.5) * 58, k = 9 + i * stride;
-    const z0 = bankTop + gap * Math.floor(i / across);
-    p.lamps.push({ x: cx + Math.min(2.2, width * 0.34), z: z0 + 0.85, r: 0.42, c: [0.13, 0.53, 0.35],
-      hot: () => active() && values[k] ? 0.18 + 0.82 * hot() : 0 });
-    const kr = Math.min(dy * 0.31, width * 0.14, 0.82);
-    const hw = Math.min(width * 0.28, Math.max(1.05, kr * 1.6));
-    const hh = Math.min(dy * 0.49, Math.max(1.01, kr * 1.45));
-    const kx = cx - width * 0.5 + hw + 0.18;
-    const labelStart = kx + kr * 1.45;
-    const labelSpan = Math.max(2.6, (cx + width * 0.5 - 0.35) - labelStart);
-    for (let j = 0; j < stride; ++j)
-      dial(k + j, kx, z0 + headH + (j + 0.5) * dy, kr,
-        j ? accent : '#4b5563', letter(i) + ' ', labelSpan, [hw, hh], 'part');
+  const labs = M.gridOrder(grid).map(i=>cells[i])
+    .filter(/** @returns {q is Tile} */ q=>!!q && !!M.LABS[q.type]);
+  const active = labs.find(q=>q.slot===A.U.mix.slot) || labs[0];
+  /** @type {Pair[]} */
+  const routes = [];
+  p.wing = { field,module,labs,active,at,page,cells,routes };
+  const wing=p.wing;
+  const address = at.g == null ? String(at.t) : at.g < 0 ? 'left' : 'bus'+at.g;
+  wing.hot = () => D.level(address);
+  /** @param {number} x @param {number} z @param {string} label
+   * @param {Press} perform @param {object} [opts] */
+  function action(x,z,label,perform,opts={}) {
+    p.button(x,z,1.72,D.milk,label,'',{},false,
+      { key:'pad.'+x+'.'+z,action:true,span:8,legend:short(label),perform,...opts });
   }
-
-  // Row 6: 4 LFO / motion chips in flat Lab sky-blue (#0b7fc4), z = +25.5..+32.8
-  p.chips = Array.from({ length: 4 }, (_, i) => {
-    const cx = (i - 1.5) * 14.5, k = sources + i * 3;
-    for (let j = 0; j < 3; ++j)
-      dial(k + j, cx + 4.35 * (j - 1), 29.3, 0.84, MOTION_COLOR, '', 4.2, [2.05, 1.45], 'motion');
-    return { cx, k, phase: 0 };
-  });
-
-  // Compact live apparatus strip in top bridge
-  p.head = apparatus(kind, values, accent);
-  /** @type {number | null} */
-  let last = null;
-  let turn = 0, revision = 0;
-  /** @param {number} secs @param {boolean} still */
-  p.tick = (secs, still) => {
-    const v = still || !active() ? 0 : hot();
-    const dt = v && last != null ? Math.min(0.08, Math.max(0, secs - last)) : 0;
-    last = v ? secs : null;
-    if (dt || p.level !== v) revision++;
-    p.level = v;
-    turn += dt * p.head.rate(song.bpm);
-    p.turn = turn;
-    for (const chip of p.chips) {
-      const l = chip.wave;
-      if (dt && l) chip.phase = l.mode === 4 ? (secs * song.bpm / 60 % 1) * 60 / song.bpm * l.hz % 1
-        : (chip.phase + dt * l.hz) % 1;
-    }
-    return revision;
+  /** @param {TableRunFn} run @param {number} x */
+  const lock = (run,x) => run('room.lock',{slot:p.slot,on:true,pan:x});
+  /** @param {TableRunFn} run @param {Tile|null|undefined} q */
+  wing.choose = (run,q) => {
+    if (q) A.U.mix.slot = q.slot;
+    lock(run,q ? module : field);
   };
-
-  for (const q of p.controls) {
-    if (!q.hit) {
-      const half = Math.max(1.8, q.r * 1.24);
-      q.hit = q.icon ? [6.4, 2.0] : [half, half];
-    }
-  }
-  D.paths(p);
-
-  let html = '', waves = '', faceVersion = 0;
-  function plot() {
-    for (const [i, chip] of p.chips.entries())
-      chip.wave = W.S88Labs.oscillator(values, chip.k, x.labClock?.[i] || 0, song.bpm);
-    const next = W.S88Labs.shape(face).look(460, 230, '').html;
-    const shapes = p.chips.map(q => q.wave.shape).join();
-    if (html === next && waves === shapes) return;
-    html = next; waves = shapes;
-    faceVersion++;
-    for (const side of [p.trace, p.grid]) side?.update();
-  }
-  plot();
-
-  // Sharp flat Lab face renderer (2D canvas -> PRINT texture on the sloped face).
-  // Automatically renders higher resolution when near; zero repaints/uploads at rest.
-  p.faceStamp = () => faceVersion + ':' + (active() ? 1 : 0) + ':' + x.mix + ':' + values.map(v => Math.round(v * 10)).join(',');
-  /** @param {CanvasRenderingContext2D} c2d @param {number} Wpx @param {number} Hpx */
-  p.paintFace = (c2d, Wpx, Hpx) => {
-    /** @param {number} cm */
-    const X = cm => (cm / FACE_W + 0.5) * Wpx;
-    /** @param {number} cm */
-    const Y = cm => (cm / FACE_H + 0.5) * Hpx;
-    /** @param {number} cm */
-    const Sx = cm => (cm / FACE_W) * Wpx;
-    /** @param {number} cm */
-    const Sy = cm => (cm / FACE_H) * Hpx;
-    const isOn = !!active();
-
-    // 1. Light alabaster surface (#fbfbfa) + family accent stripe along top
-    c2d.fillStyle = SURFACE_HEX;
-    c2d.fillRect(0, 0, Wpx, Hpx);
-    c2d.fillStyle = accent;
-    c2d.fillRect(0, 0, Wpx, Math.max(4, Sy(1.1)));
-
-    // 2. Header left: family glyph + Lab name + channel/slot subtitle + On pill (>= 12 px on 360px phones)
-    const famGlyph = W.S88Labs?.glyphs?.[kind + '-kind'] || W.S88Labs?.glyphs?.[kind] || W.S88Labs?.glyphs?.drive || '';
-    drawGlyph(c2d, famGlyph, X(-26.8), Y(-30.0), Sy(3.0), accent);
-    c2d.fillStyle = INK_HEX;
-    c2d.font = `700 ${Math.round(Sy(2.85))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-    c2d.textAlign = 'left';
-    c2d.textBaseline = 'middle';
-    c2d.fillText(sheet.name, X(-24.2), Y(-30.0), Sx(19.6));
-    c2d.fillStyle = SOFT_HEX;
-    c2d.font = `600 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-    c2d.fillText(name + ' · ' + (args.slot + 1), X(-24.2), Y(-26.8), Sx(19.6));
-    c2d.fillStyle = isOn ? OUTPUT_COLOR : SOFT_HEX;
-    c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-    c2d.fillText(isOn ? 'ON' : 'OFF', X(-23.0), Y(-23.6));
-
-    // 3. White live plot card (x: -4..+25.5, z: -31.8..-21.2) with soft shadow & family curve
-    const px0 = X(-4.0), py0 = Y(-31.8), pw = Sx(29.5), ph = Sy(10.5);
-    c2d.save();
-    c2d.shadowColor = 'rgba(24,30,34,0.12)';
-    c2d.shadowBlur = Math.max(4, Sy(0.55));
-    c2d.shadowOffsetY = Math.max(1, Sy(0.18));
-    roundRect(c2d, px0, py0, pw, ph, Math.max(4, Sy(0.7)));
-    c2d.fillStyle = CARD_HEX;
-    c2d.fill();
-    c2d.restore();
-    roundRect(c2d, px0, py0, pw, ph, Math.max(4, Sy(0.7)));
-    c2d.strokeStyle = LINE_HEX;
-    c2d.lineWidth = Math.max(1, Sy(0.12));
-    c2d.stroke();
-    c2d.save();
-    if (!isOn) c2d.globalAlpha = 0.35;
-    drawPlotSvg(c2d, html, px0 + Sx(0.8), py0 + Sy(0.5), pw - Sx(1.6), ph - Sy(1.0), accent, false);
-    c2d.restore();
-
-    // Crisp section divider lines
-    c2d.strokeStyle = LINE_HEX;
-    c2d.lineWidth = Math.max(1, Sy(0.12));
-    for (const divZ of [-20.7, -11.6, -7.2, 1.0, 25.3]) {
-      c2d.beginPath();
-      c2d.moveTo(X(-28.8), Y(divZ));
-      c2d.lineTo(X(28.8), Y(divZ));
-      c2d.stroke();
-    }
-
-    // 4. Preset cards (4 crisp white cards with miniature family plots + >= 12 px titles)
-    for (const q of p.controls) {
-      if (!q.icon) continue;
-      const on = !!q.value;
-      const cx0 = X(q.x - 6.6), cy0 = Y(q.z - 1.9), cw = Sx(13.2), ch = Sy(3.8);
-      roundRect(c2d, cx0, cy0, cw, ch, Math.max(3, Sy(0.45)));
-      c2d.fillStyle = on ? '#edf4fa' : CARD_HEX;
-      c2d.fill();
-      c2d.strokeStyle = on ? accent : LINE_HEX;
-      c2d.lineWidth = on ? Math.max(2, Sy(0.24)) : Math.max(1, Sy(0.12));
-      c2d.stroke();
-      drawPlotSvg(c2d, q.icon, cx0 + Sx(0.6), cy0 + Sy(0.15), cw - Sx(1.2), ch * 0.48, accent, true);
-      c2d.fillStyle = on ? accent : INK_HEX;
-      c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-      c2d.textAlign = 'center';
-      c2d.textBaseline = 'middle';
-      c2d.fillText(q.label, X(q.x), cy0 + ch * 0.76, cw - Sx(0.8));
-    }
-
-    // 5. Parts bank cards (subtle alternating light alabaster columns with crisp >= 12 px A/B/C headers)
-    for (let i = 0; i < count; ++i) {
-      const cx = ((i % across + 0.5) / across - 0.5) * 58;
-      const z0 = bankTop + gap * Math.floor(i / across);
-      const bx = X(cx - width / 2 + 0.25), by = Y(z0 + 0.14), bw = Sx(width - 0.5), bh = Sy(gap - 0.28);
-      roundRect(c2d, bx, by, bw, bh, Math.max(2, Sy(0.35)));
-      c2d.fillStyle = i % 2 ? '#eef1f2' : CARD_HEX;
-      c2d.fill();
-      c2d.strokeStyle = LINE_HEX;
-      c2d.lineWidth = Math.max(1, Sy(0.1));
-      c2d.stroke();
-      c2d.fillStyle = accent;
-      c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-      c2d.textAlign = 'left';
-      c2d.textBaseline = 'middle';
-      c2d.fillText(letter(i), bx + Sx(0.5), Y(z0 + 0.92));
-    }
-
-    // 6. LFO / motion chips (4 soft sky-blue cards along bottom with wave curves & >= 12 px titles)
-    for (const [i, chip] of p.chips.entries()) {
-      const lx = X(chip.cx - 6.7), ly = Y(25.55), lw = Sx(13.4), lh = Sy(7.2);
-      roundRect(c2d, lx, ly, lw, lh, Math.max(3, Sy(0.45)));
-      c2d.fillStyle = '#edf6fc';
-      c2d.fill();
-      c2d.strokeStyle = 'rgba(11,127,196,0.42)';
-      c2d.lineWidth = Math.max(1, Sy(0.12));
-      c2d.stroke();
-      c2d.fillStyle = MOTION_COLOR;
-      c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-      c2d.textAlign = 'left';
-      c2d.textBaseline = 'middle';
-      c2d.fillText('LFO ' + (i + 1), lx + Sx(0.55), Y(26.65));
-      if (chip.wave && W.S88ModBar?.wave) {
-        const d = W.S88ModBar.wave({ ...chip.wave, phase: 0 });
-        c2d.save();
-        c2d.strokeStyle = MOTION_COLOR;
-        c2d.lineWidth = Math.max(1.5, Sy(0.18));
-        c2d.lineCap = 'round';
-        c2d.lineJoin = 'round';
-        for (const pts of W.S88Display.strokes?.(d) || []) {
-          c2d.beginPath();
-          for (let j = 0; j < pts.length; j += 2) {
-            const wx = X(chip.cx + 1.4 + (pts[j] - 18) * 4.8 / 18);
-            const wy = Y(26.65 + (pts[j + 1] - 9) * 1.0 / 9);
-            if (!j) c2d.moveTo(wx, wy); else c2d.lineTo(wx, wy);
-          }
-          c2d.stroke();
-        }
-        c2d.restore();
-      }
-    }
-
-    // 7. Flat Lab control rings, icons, crisp high-contrast labels & value readouts (>= 12 px on 360px phones)
-    for (const q of p.controls) {
-      if (q.kind !== 'knob') continue;
-      const u = Math.max(0, Math.min(1, ((q.live ?? q.value) - q.min) / (q.max - q.min || 1)));
-      const secCol = q.section === 'whole' ? WHOLE_COLOR : q.section === 'output' ? OUTPUT_COLOR
-        : q.section === 'motion' ? MOTION_COLOR : accent;
-      const cx = X(q.x), cy = Y(q.z), rr = Sx(q.r * 1.32);
-      // Flat arc track + active fill arc around the 3D knob
-      const a0 = Math.PI * 0.72, a1 = Math.PI * 2.28, aNow = a0 + (a1 - a0) * u;
-      c2d.lineCap = 'round';
-      c2d.beginPath();
-      c2d.arc(cx, cy, rr, a0, a1);
-      c2d.strokeStyle = '#c5cdd1';
-      c2d.lineWidth = Math.max(1.8, Sx(Math.min(0.30, q.r * 0.26)));
-      c2d.stroke();
-      c2d.beginPath();
-      c2d.arc(cx, cy, rr, a0, aNow);
-      c2d.strokeStyle = secCol;
-      c2d.stroke();
-      // Exact flat Lab SVG icon beside/above knob when room permits (main/whole/output knobs)
-      const isMainOrWhole = q.section === 'main' || q.section === 'output' || q.section === 'whole';
-      const isMotion = q.section === 'motion';
-      const isPart = q.section === 'part';
-      if (q.glyph && isMainOrWhole && q.r >= 0.85) {
-        drawGlyph(c2d, q.glyph, X(q.x - q.r * 1.75), Y(q.z - q.r * 0.7), Sx(Math.min(1.85, q.r * 1.15)), secCol);
-      }
-      if (isPart) {
-        // Side-by-side layout inside parts bank: crisp label sits to the right of its knob, never colliding with neighbors or LFOs
-        const labelCm = Math.min(2.15, Math.max(1.55, dy * 0.74));
-        const labelH = Math.max(10, Math.round(Sy(labelCm)));
-        c2d.fillStyle = INK_HEX;
-        c2d.font = `700 ${labelH}px "Avenir Next", Avenir, system-ui, sans-serif`;
-        c2d.textAlign = 'left';
-        c2d.textBaseline = 'middle';
-        const lx = X(q.x + q.r * 1.45);
-        const maxW = Sx(Math.max(2.4, q.span || 3.8));
-        c2d.fillText(q.legend || q.label, lx, cy, maxW);
+  /** @param {TableRunFn} run @param {number} x @param {number} direction */
+  wing.swipe = (run,x,direction) => {
+    const i = x===field || !active ? -1 : labs.indexOf(active);
+    wing.choose(run,labs[(i+1+direction+labs.length+1)%(labs.length+1)-1]);
+  };
+  /** @param {TableRunFn} run @param {PointerEvent} e
+   * @param {number|undefined} cell @param {boolean} [room] */
+  function add(run,e,cell,room=false) {
+    menu(e,Object.keys(M.LABS).map(type=>({ label:title(type),go() {
+      if (room) {
+        if (run('room.add',{kind:'desk',lab:type})===false) return;
+        run('bus.select',{g:W.S88Edits.roomBus(M.song)});
       } else {
-        const labelCm = isMainOrWhole ? 2.18 : isMotion ? 2.05 : 2.0;
-        const labelH = Math.max(10, Math.round(Sy(labelCm)));
-        c2d.fillStyle = INK_HEX;
-        c2d.font = `700 ${labelH}px "Avenir Next", Avenir, system-ui, sans-serif`;
-        c2d.textAlign = 'center';
-        c2d.textBaseline = 'top';
-        const maxW = Sx(Math.max(3.2, (q.span || q.r * 3) - 0.2));
-        const labelY = Y(q.z + q.r * (isMainOrWhole ? 1.24 : 1.15));
-        c2d.fillText(q.legend || q.label, cx, labelY, maxW);
-        // Current value readout for main/routing/output knobs (>= 12 px on 360px, dark ink against white)
-        if (isMainOrWhole) {
-          const valStr = q.format ? q.format(q.live ?? q.value) : (Math.round(q.live ?? q.value) + (q.unit || ''));
-          const valH = Math.max(10, Math.round(Sy(2.15)));
-          c2d.fillStyle = SOFT_HEX;
-          c2d.font = `600 ${valH}px "Avenir Next", Avenir, system-ui, sans-serif`;
-          c2d.fillText(valStr, cx, labelY + labelH * 1.02, maxW);
+        if (run('grid.put',{...at,type,cell})===false) return;
+        A.U.mix.slot = M.gridOf(channel(M.song,at)).inserts.findIndex(x=>x?.cell===cell);
+      }
+      lock(run,module);
+    }})));
+  }
+  /** @param {TableRunFn} run @param {PointerEvent} e @param {number} x */
+  wing.menu = (run,e,x) => {
+    const room = W.S88Edits.roomBus(M.song);
+    const options = [
+      {label:'Lock to patch field',go:()=>lock(run,field)},
+      ...(active ? [{label:'Lock to '+title(active.type),go:()=>lock(run,module)}] : []),
+      {label:'Master',go:()=>{ A.U.mix.sel={g:-1}; lock(run,field); }},
+      {label:room<0 ? 'Add a Room Lab' : 'Room bus',go:()=>{
+        if (room<0) return add(run,e,0,true);
+        run('bus.select',{g:room}); lock(run,field);
+      }}
+    ];
+    if (active && x===module) {
+      options.push({label:'Remove '+title(active.type),
+        go:()=>run('insert.remove',{...at,slot:active.slot})});
+    }
+    menu(e,options);
+  };
+  p.plate(field,0,35.8,66,'#464e55');
+  p.plate(module,-10.45,35.8,45.1,'#596269');
+  p.plate(module,23,35.8,21.6,'#434b52');
+  for (const q of cells) {
+    const filled = q.slot>=0;
+    const label = filled ? q.type.replace(/LAB$/,'') : 'Add a Lab';
+    action(q.x,q.z,label,(run,_id,e)=>{
+      if (!filled) return add(run,e,q.cell);
+      if (M.LABS[q.type]) wing.choose(run,q);
+      else menu(e,['bypass','remove'].map(cmd=>({
+        label:cmd==='bypass'?'Bypass':'Remove',go:()=>run('insert.'+cmd,{...at,slot:q.slot})
+      })));
+    },{ tile:q,filled,cap:colors[q.type] || D.milk,value:+(q===active),
+      hit:filled ? [2.64,2.64] : [4.1,4.1] });
+  }
+  // Two diagonal joins can share a single corner.
+  /** @type {Map<string,{x:number,z:number,pairs:Pair[]}>} */
+  const seams = new Map();
+  for (const a of cells) for (const b of cells) {
+    if (a.slot<0 || b.slot<0 || a.cell>=b.cell ||
+        Math.abs(a.x-b.x)>11 || Math.abs(a.z-b.z)>11) continue;
+    const x=(a.x+b.x)/2, z=(a.z+b.z)/2, key=x+','+z;
+    if (!seams.has(key)) seams.set(key,{x,z,pairs:[]});
+    const edge = grid.joins.find(j=>j.from===a.cell && j.to===b.cell ||
+      j.from===b.cell && j.to===a.cell);
+    const reverse = edge ? edge.from===b.cell :
+      a.cell%5===b.cell%5 && grid.joins.some(j=>j.to===a.cell);
+    const pair = { from:reverse?b:a,to:reverse?a:b,edge };
+    seams.get(key)?.pairs.push(pair);
+    if (edge) routes.push(pair);
+  }
+  for (const {x,z,pairs} of seams.values()) {
+    action(x,z,gridName('join'),(run,_id,e)=>{
+      /** @param {Pair} pair */
+      function join({from,to,edge}) {
+        /** @param {string} kind */
+        const set = (kind,flip=false) => run('grid.join',{...at,kind,
+          from:(flip?to:from).cell,to:(flip?from:to).cell});
+        const label = 'Reverse '+from.type+' → '+to.type;
+        menu(e,[{label,go:()=>edge ? set(edge.kind,true) : join({from:to,to:from})},
+          ...modes.map(kind=>({label:gridName(kind),on:kind===(edge?.kind||'none'),
+            go:()=>set(kind)}))]);
+      }
+      if (pairs.length===1 && pairs[0]) join(pairs[0]);
+      else menu(e,pairs.map(pair=>({label:pair.from.type+' → '+pair.to.type,go:()=>join(pair)})));
+    },{seam:true,filled:pairs.some(q=>q.edge),value:+pairs.some(q=>q.edge),cap:D.green,
+      direction:pairs.filter(q=>q.edge)});
+  }
+  /** @param {number} x @param {string} label @param {Press} go */
+  const stripButton = (x,label,go) => action(x,31,label,go,
+    {strip:true,width:28,legend:label.slice(0,22),hit:[14,2.6]});
+  stripButton(field,name+' / Patch',(run,_id,e)=>wing.menu(run,e,field));
+  if (active && W.S88FxFace && W.S88Labs) {
+    moduleFace(p,wing,s,action);
+    stripButton(module,title(active.type)+' / '+wing.pageName,
+      (run,_id,e)=>wing.menu(run,e,module));
+  } else {
+    action(module,0,'Add a Lab',(run,_id,e)=>add(run,e,cells.find(q=>q.slot<0)?.cell),
+      {span:14});
+    stripButton(module,'Labs',(run)=>lock(run,field));
+  }
+  wing.controls = p.controls.slice(start);
+  for (const q of wing.controls) {
+    q.wing = true;
+    q.hit ||= [2.63,q.travel ? 8.2 : 2.63];
+  }
+  wing.draw = (P,print,block,pad,updates)=>draw(wing,P,print,block,pad,updates);
+}
+
+function moduleFace(p,w,s,action) {
+  const {active,at,module:x} = w, {type,slot} = active, args={...at,slot};
+  let fx = channel(s,at).inserts[slot];
+  const F=W.S88FxFace, sheet=F.sheetOf(fx,s), cap=colors[type];
+  const {count,stride,sources,mix,kind}=sheet.lab;
+  const values=sheet.params.map((f,k)=>fx.p[k]??f.def);
+  const ctx={sheet,x:()=>fx,full:()=>values,host:{song:()=>s}};
+  const field=k=>W.S88Labs.field(ctx,k);
+  const value=(k,v)=>F.valueOf(field(k),v??values[k],String);
+  const pages=[{name:'Main',k:0,n:9}];
+  for (let i=0;i<count;i++) pages.push({name:'Part '+(i+1),k:9+i*stride,n:stride});
+  for (let i=0;i<2;i++) pages.push({name:'LFO '+(1+i*2)+'-'+(2+i*2),k:sources+i*6,n:6});
+  pages.push({name:'Presets',k:0,n:0});
+  const page=pages[w.page] ?? {name:'Main',k:0,n:9};
+  w.pageName=page.name;
+  w.pages=pages;
+  w.cap=W.S88SynthLook.paint(cap);
+  const start=p.controls.length;
+  for (let i=0;i<page.n;i++) {
+    const k=page.k+i, f=field(k), label=f.label||f.id;
+    const cx=i===9 ? x+10 : x+10*(i%3-1), z=i===9 ? 19 : -15+7.55*(i/3|0);
+    p.knob(cx,z,1.93,cap,label,'insert.param',{...args,k},values[k],f.def,
+      {legend:short(label),span:9.1,format:v=>value(k,v),step:.0001});
+  }
+  if (!page.n) sheet.presets.slice(0,4).forEach((preset,i)=>{
+    const recall={...args,type,p:sheet.params.map(q=>preset.values[q.k]??q.def),
+      mix:preset.mix,labClock:preset.labClock||[0,0,0,0],
+      ...(kind==='beat' && {rows:preset.rows||[]})};
+    const read=()=>fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
+      recall.labClock.every((v,k)=>v===(fx.labClock?.[k]||0)) &&
+      (!recall.rows || M.rowsOf(fx).every((v,k)=>v===(recall.rows[k]||'')));
+    p.button(x+(i%2?7:-7),-13+(i>>1)*10,2,cap,preset.name,'insert.lab',recall,read(),
+      {span:13,legend:recallName(preset.name),read,action:true});
+  });
+  p.button(x-10,7.7,1.7,cap,'On','insert.bypass',args,fx.on!==0);
+  const power=p.controls.at(-1);
+  p.knob(x,7.7,1.93,cap,'Mix','insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
+  action(x+10,7.7,'Page',()=>{w.page=(w.page+1)%pages.length;w.dirty=true;});
+  const master=at.g===-1, prefix=at.g!=null?'bus':at.pad!=null?'pad':'track';
+  p.fader(x-10,22,cap,master?'song.master':prefix+'.level',master?{}:at,
+    master?s.master:channel(s,at)?.level,master?85:at.g!=null?100:80);
+  const fader=p.controls.at(-1);
+  fader.hit=[2.63,7.7];
+  if (prefix==='pad') fader.step=1;
+  p.bars.push({x:x-5,z:22,w:.85,h:13,hot:w.hot});
+  action(x+2,19,'Patch',run=>w.choose(run,null));
+  const controls=p.controls.slice(start);
+  const place=F.meterPlace({at:args});
+  const face={sheet,p:ctx.full,value,place,selected:()=>w.page<=count?Math.max(0,w.page-1):0,
+    rows:()=>M.rowsOf(fx),bpm:()=>s.bpm,bar:()=>s.meter?.[0]||4};
+  w.screen=screen(w,W.S88Labs.shape(face),kind,values,sheet);
+  w.place=place;
+  const meterId=at.t ?? (at.g<0 ? -1-M.MAX_BUSES : -1-at.g);
+  function readRow() {
+    const rows=place && M.status?.mix?.insertNow;
+    if (!rows) return;
+    for (let i=0;i<rows.length;i++) {
+      const row=rows[i];
+      if (row[0]===meterId && row[1]===slot) return row;
+    }
+  }
+  w.refresh=(song,live,changed)=>{
+    if (changed) {
+      const next=channel(song,at)?.inserts?.[slot];
+      if (!next || next.type!==type) return;
+      if (fx!==next || s.bpm!==song.bpm) w.screen.dirty=true;
+      fx=next; s=song;
+    }
+    const row=live && readRow();
+    w.row=row;
+    const dim=!(power.live??power.value);
+    w.dim=dim;
+    for (const q of controls) {
+      q.dim=dim;
+      const k=q.args.k;
+      if (row && !dim) {
+        if (k!=null) q.live=W.S88Labs.position(sheet,row,k)??q.live;
+        else if (q.command==='insert.mix') q.live??=row[2];
+      }
+    }
+    if (changed) {
+      for (let k=0;k<values.length;k++) values[k]=fx.p[k]??sheet.params[k].def;
+      // A change of part can rename its other knobs.
+      if (w.page>0 && w.page<=count) for (const q of controls) {
+        const k=q.args.k;
+        if (k!=null && q.label!==(field(k).label||field(k).id)) w.dirty=true;
+      }
+    }
+  };
+}
+
+// Test the glass in clip space before asking the Lab face for its plot.
+// The desk matrix already includes the camera's floating origin.
+function visible(P,x) {
+  const v=P.room?.state.vp, m=P.M;
+  if (!v || !m) return true;
+  let sides=31;
+  for (let i=0;i<4;i++) {
+    const u=x+(i&1?14:-14), z=i&2?-20:-31;
+    const h=79.6-.14944*z, d=.98877*z;
+    const a=m[0]*u+m[4]*h+m[8]*d+m[12];
+    const b=m[1]*u+m[5]*h+m[9]*d+m[13];
+    const c=m[2]*u+m[6]*h+m[10]*d+m[14];
+    const X=v[0]*a+v[4]*b+v[8]*c+v[12];
+    const Y=v[1]*a+v[5]*b+v[9]*c+v[13];
+    const Z=v[3]*a+v[7]*b+v[11]*c+v[15];
+    sides &= (X < -Z ? 1:0)|(X>Z ? 2:0)|(Y < -Z ? 4:0)|(Y>Z ? 8:0)|(Z<=0 ? 16:0);
+  }
+  return !sides;
+}
+
+// Use the face's native paths. The fixed stroke buffer shares a draw with
+// the rest of the console. Never tessellate a new face for a meter tick.
+function screen(w,shape,kind,values,shapeSheet) {
+  const x=w.module, height=.64;
+  let last=-Infinity;
+  // The lower ribbon is the Lab's mechanism. Its quads reuse the same
+  // stroke storage as the plot, even as the engine moves the controls.
+  const points = new Float32Array(2048*32);
+  let strokes=points;
+  let used=0, base=0, phase=0;
+  /** @param {number} u @param {number} v @param {number} width @param {number} depth */
+  function light(u,v,width,depth) {
+    for (let j=0;j<4;j++) {
+      points[used]=x+u+(j&1 ? width : -width)/2;
+      points[used+1]=height;
+      points[used+4]=1;
+      points[used+2]=-22+v+(j&2 ? depth : -depth)/2;
+      used+=8;
+    }
+  }
+  function mechanism() {
+    const v=w.signal;
+    if (!v) return;
+    // Mark live offsets of the four main knobs above the mechanism.
+    for (let k=0;k<4;k++) {
+      const now=w.row && W.S88Labs.position(shapeSheet,w.row,k);
+      if (now!=null && Math.abs(now-values[k])>.02)
+        light(24*(now*.01-.5),-7+k*1.5,.42,.42);
+    }
+    const head=(W.S88Labs.position(shapeSheet,w.row,0)??values[0])*.01;
+    if (kind==='delay' || kind==='pitch' || kind==='modulation') {
+      for (let i=0;i<2;i++) for (let j=0;j<3;j++) {
+        const a=phase*(i?-1:1)+j*2.0944;
+        light((i?9:-9)+Math.cos(a)*1.1,Math.sin(a)*.75,.44,.38);
+      }
+    } else if (kind==='dynamics') {
+      light(-11+22*v,0,.36,1.8);
+    } else {
+      for (let j=0;j<16;j++) {
+        const u=(j+.5)/16;
+        const level=kind==='beat' ? +(j===Math.floor(phase*3)%16)
+          : kind==='drive' ? +(u<v)
+          : kind==='filter' ? 1/(1+Math.exp(20*(u-head)))
+          : .5+.5*Math.sin(phase+j*(kind==='space'?.5:1.7));
+        light(24*(u-.5),0,.8,.16+1.4*v*level);
+      }
+    }
+  }
+  const trace={
+    /** @type {{write:(p:Float32Array)=>void}|null} */
+    buffer:null,
+    id:'wing.trace.'+x,
+    dirty:true,
+    mesh() {
+      const a=W.S88SynthParts.print();
+      for (let i=0;i<2048;i++) a.rect(x,-26,0,0,height);
+      return Object.assign(a,{strokes:true,used:0});
+    },
+    plot() {
+      const a=W.S88SynthParts.print();
+      /** @param {number} v */
+      const X=v=>x+27*(Math.min(1,Math.max(0,v/460))-.5);
+      /** @param {number} v */
+      const Z=v=>-26.5+8*(Math.min(1,Math.max(0,v/230))-.5);
+      const html=shape.look(460,230,'').html;
+      for (const [,tag,attrs] of html.matchAll(/<(path|circle|rect)\b([^>]*)>/g)) {
+        const q=Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>m.slice(1)));
+        if (+q.opacity<.35 || /fs-(grid|floor|note)/.test(q.class)) continue;
+        if (tag==='rect') a.rect(X(+q.x+q.width/2),Z(+q.y+q.height/2),
+          +q.width*27/460,+q.height*8/230,height);
+        if (tag==='circle') a.rect(X(q.cx),Z(q.cy),.38,.38,height);
+        if (!q.d) continue;
+        let u=0,v=0;
+        for (const [,op,r,t] of q.d.matchAll(/([MLHhVv])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g)) {
+          const b=op==='h'?u+(+r):/[vV]/.test(op)?u:+r;
+          const c=op==='v'?v+(+r):op==='V'?+r:t==null?v:+t;
+          if (op!=='M') a.line(X(u),Z(v),X(b),Z(c),q.class?.includes('fs-out')?.21:.11,height);
+          u=b; v=c;
         }
       }
+      return a.v;
     }
   };
-
-  // Vector trace & grid fallback (kept for Node tests and crisp miniature preview)
-  function glass(grid) {
-    const draw = () => {
-      const a = W.S88SynthParts.print();
-      phosphor(a, html, grid, 10.75, -26.2, 27.5, 9.6, 0.28);
-      if (!grid) for (const { cx, wave } of p.chips) {
-        const d = W.S88ModBar.wave({ ...wave, phase: 0 });
-        const X = vx => cx + 0.8 + (vx - 18) * 5.0 / 18, Z = vz => 26.5 + (vz - 9) * 1.15 / 9;
-        for (const pts of W.S88Display.strokes(d))
-          for (let j = 2; j < pts.length; j += 2)
-            a.line(X(pts[j - 2]), Z(pts[j - 1]), X(pts[j]), Z(pts[j + 1]), 0.14, 0.28);
-      }
-      return a;
-    };
-    return {
-      id: (grid ? 'grid' : 'glass') + lab.insert,
-      update() { if (this.buffer?.write) this.buffer.write(draw().v); },
-      attach(buffer) {
-        if (!buffer?.write) return;
-        this.buffer = buffer;
-        if (buffer.face && buffer.face !== this) this.update();
-        buffer.face = this;
-      },
-      mesh() {
-        const a = draw(), used = a.v.length / 8;
-        while (a.i.length < 1280 * 6) a.rect(0, 0, 0, 0, 0.28);
-        return Object.assign(a, { strokes: true, used });
-      },
-    };
-  }
-  p.trace = glass(false);
-  p.grid = glass(true);
-
-  p.refresh = (s, fx) => {
-    let redraw = fx !== x || song.bpm !== s.bpm || song.meter !== s.meter;
-    song = s; x = fx;
-    for (const q of p.controls) {
-      const { k } = q.args;
-      if (k != null) {
-        q.value = fx.p[k] ?? q.def;
-        const v = q.live ?? q.value;
-        if (values[k] !== v) { values[k] = v; redraw = true; }
-      } else if (q.action) q.value = +matches(q.args);
-      else q.value = q.command === 'insert.mix' ? fx.mix : +(fx.on !== 0);
+  /** @param {StandDrawPen} P @param {number} secs @param {boolean} still */
+  w.tick=(P,secs,still)=>{
+    if (!trace.buffer || secs>=last && secs-last<.05-1e-6 || !visible(P,x)) return;
+    const dt=Math.min(.1,Math.max(0,secs-last));
+    last=secs;
+    const signal=still || w.dim ? 0 : w.meter ?? w.hot();
+    if (!trace.dirty && !signal && !w.signal) return;
+    w.signal=signal;
+    if (trace.dirty) {
+      const plot=trace.plot();
+      base=Math.min(points.length-32*20,plot.length);
+      for (let i=0;i<base;i++) points[i]=plot[i];
+      strokes=points.subarray(0,base+20*32);
+      trace.dirty=false;
     }
-    if (redraw) { revision++; faceVersion++; plot(); }
+    const old=used;
+    used=base;
+    if (signal) phase+=dt*(1+values[0]*.06);
+    mechanism();
+    if (used<old) points.fill(0,used,old);
+    trace.buffer.write(strokes);
   };
-  return p;
+  return trace;
 }
 
-function phosphor(a, html, grid, cx, cz, w, h, height, small = false) {
-  const X = v => cx + w * (v / (small ? 128 : 460) - 0.5);
-  const Z = v => cz + h * (v / (small ? 48 : 230) - 0.5);
-  for (const [, tag, attrs, text] of html.matchAll(/<(path|circle|rect|text)\b([^>]*)>([^<]*)/g)) {
-    const q = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => m.slice(1)));
-    if ((Number(q.opacity) < 0.5) !== grid) continue;
-    const weight = small ? 0.11 : grid ? 0.09 : q.class?.includes('fs-out') ? 0.22 : 0.14;
-    if (!small && tag === 'text') a.word(text, X(q.x), Z(q.y), 0.6, height, 'guide', 6);
-    if (tag === 'rect') a.rect(X(+q.x + q.width / 2), Z(+q.y + q.height / 2),
-      X(q.width) - X(0), Z(q.height) - Z(0), height);
-    if (tag === 'circle') for (let i = 0; i < 24; ++i) {
-      const point = j => [X(+q.cx + q.r * Math.sin(j * Math.PI / 12)), Z(+q.cy + q.r * Math.cos(j * Math.PI / 12))];
-      a.line(...point(i), ...point(i + 1), 0.1, height);
-    }
-    if (tag !== 'path') continue;
-    let x = 0, y = 0;
-    for (const [, op, u, v] of q.d.matchAll(/([MLHhVv])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g)) {
-      const nx = op === 'h' ? x + (+u) : /[vV]/.test(op) ? x : +u;
-      const ny = op === 'v' ? y + (+u) : op === 'V' ? +u : v == null ? y : +v;
-      if (op !== 'M') a.line(X(x), Z(y), X(nx), Z(ny), weight, height);
-      x = nx; y = ny;
+function draw(w,P,print,block,pad,updates) {
+  const black=[.005,.009,.012], rim=[.047,.057,.063], off=[.024,.04,.043];
+  const x=w.module, trace=w.screen;
+  // Links sit on top of the rubber lips, underneath the seam key.
+  for (const {from,to,edge} of w.routes) {
+    const dx=to.x-from.x, dz=to.z-from.z, a=-Math.atan2(dx,dz);
+    const cap=W.S88SynthLook.paint(colors[from.type]||D.green);
+    for (let i=0;i<7;i++) {
+      const f=.24+i*.087;
+      pad(P,cap,from.x+dx*f,.68,from.z+dz*f,.64-i*.064,.66,.2,a);
+      const row=P.list?.at(-1);
+      if (row && P.retain) updates.push(still=>{
+        row[4]=!still && edge.level && w.flow>0 && w.pulse===i ? 1.4 : 0;
+      });
     }
   }
+  if (!trace) return;
+  block(P,black,x,.29,-25.4,29.4,.41,12.7,'rubber',true);
+  block(P,off,x,.51,-25.4,28.5,.16,11.9,'lacquer',true);
+  for (let i=0;i<w.pages.length;i++) {
+    const step=25/w.pages.length;
+    pad(P,i===w.page?w.cap:rim,x+(i+.5)*step-12.5,.62,-20.4,step*.7,.42,i===w.page?.6:0);
+  }
+  print(trace,w.dim?rim:w.cap,{glow:w.dim?0:.4});
+  const row=P.list?.at(-1);
+  if (!row?.[0]?.write) return;
+  trace.buffer=row[0];
+  trace.dirty=true;
+  // Attach before the first update, including a still frame.
+  w.tick({room:P.room,M:w.frame},w.time,w.still);
+  updates.push(()=>{
+    row[3]=w.dim?rim:w.cap;
+    row[4]=w.dim?0:.35+.75*(w.signal||0);
+  });
 }
-
-function icon(a, q) {
-  phosphor(a, q.icon, false, q.x, q.z, 10.2, 2.2, 0.52, true);
-}
-
-W.S88RoomMachine = { panel, icon, LAB_POSE, FACE_W, FACE_H, FAMILY_COLOR };
+W.S88RoomMachine={wing,visible,modes};
 })(window);

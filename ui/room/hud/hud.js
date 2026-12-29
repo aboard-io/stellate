@@ -1321,7 +1321,7 @@ function make(rawOpts) {
     if (!Grid || !P || !s || !stage) return;
     const thing = (slotArg != null ? T.at(s, slotArg) : null)
       || (s.chosen != null ? T.at(s, s.chosen) : null)
-      || (s.things || []).find(q => Boolean(q.seq || T.kind(q.kind)?.id === 'machine' || T.kind(q.kind)?.gear))
+      || (s.things || []).find(q => Boolean(q.seq || T.kind(q.kind)?.gear))
       || (s.things || [])[0];
     if (!thing) { say?.('Add a machine in the Room first'); return; }
     const slot = thing.slot;
@@ -1534,7 +1534,7 @@ function make(rawOpts) {
   function openPlate(slot) {
     if (slot == null || slot < 0) return;
     const t = T.at(table(),slot);
-    if (t?.kind === 'desk' || t?.kind === 'machine' || t?.kind === 'looper') {
+    if (t?.kind === 'desk' || t?.kind === 'looper') {
       closeRing();
       face = '';
       activateProxy('face:'+slot);
@@ -1667,8 +1667,6 @@ function make(rawOpts) {
       kind,
       synthFace,
       singer: typeof item.args?.singer === 'number' ? item.args.singer : undefined,
-      insert: typeof item.args?.insert === 'string' ? item.args.insert : undefined,
-      lab: typeof item.args?.lab === 'string' ? item.args.lab : undefined,
       imgPath: item.imgPath || '',
       title: item.title || '',
       x: picked.x, y: picked.y, turn: picked.turn || 0,
@@ -1694,8 +1692,8 @@ function make(rawOpts) {
     const hornArg = (p.synthFace || p.kind === 'synth') && Array.isArray(p.horn) ? { horn: p.horn } : {};
     const args = p.synthFace
       ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
-      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.lab ? { lab:p.lab } : {}),
-          ...(p.singer != null ? {singer:p.singer} : {}), ...(p.insert ? { insert:p.insert } : {}) };
+      : { kind: p.kind, x, y, turn, ...hornArg,
+          ...(p.singer != null ? {singer:p.singer} : {}) };
     const res = run('room.add', args);
     if (res === false) return;
     /** @param {unknown} ok */
@@ -2934,7 +2932,7 @@ function make(rawOpts) {
         const slopeMat = K.mul(caseMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
-        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert || p.lab, singer:p.singer });
+        stand.miniature(p.kind, ghostMat, 1, world,{ singer:p.singer });
       }
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
       if (isSynth && M.box && M.disc && M.hornRim && M.hornCone && M.hornHigh) {
@@ -3112,9 +3110,9 @@ function make(rawOpts) {
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
       /** @type {HudEmitMiniFn | null} */
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null, insert = null, singer = null) => {
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null, singer = null) => {
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
-        stand.miniature(kind, K.mul(caseM, localM), sc, front, { ...(crop ? { crop } : {}), insert, singer });
+        stand.miniature(kind, K.mul(caseM, localM), sc, front, { ...(crop ? { crop } : {}), singer });
       } : null;
       const onThumb = () => { ui.dirtyThumb = true; wake(); };
       /** @param {string} id */

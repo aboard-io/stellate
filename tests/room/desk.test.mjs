@@ -10,9 +10,9 @@ const need = createRequire(import.meta.url);
 window.S88Plain ||= {};
 for (const name of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 'kit/fx-face', 'kit/fx-labs',
   'room/synth-look-console', 'room/desk', 'room/machine', 'room/synth-panel',
-  'room/synth-hand', 'room/synth', 'table/things/desk/look', 'table/things/machine/look'])
+  'room/synth-hand', 'room/synth', 'table/things/desk/look'])
   need('../../ui/' + name + '.js');
-const { S88RoomDesk: desk, S88RoomMachine: machine, S88Tabletop: T } = window;
+const { S88RoomDesk: desk, S88Tabletop: T } = window;
 await init(2);
 Doc.load(need('../../ui/songs/six-in-a-room.json'));
 C.exec('stand.all', {});
@@ -31,6 +31,7 @@ test('Desk has a labelled control for each mixer action or a documented exceptio
     ...Array.from(page.matchAll(/act\('([\w]+\.\w+)'/g), m => m[1])];
   for (const id of commands) assert(ids.has(id) || notes.includes('`'+id+'`'), id);
   for (const q of desk.panel(song).controls) {
+    if (q.perform) continue;
     const args = q.kind === 'switch' ? q.args : { ...q.args, value:q.value };
     assert(C.when(q.command,args), q.key);
   }
@@ -39,33 +40,43 @@ test('Desk grows in eights and the nine SPL faces have working scales and traces
   function check(p) {
     assert.equal(new Set(p.controls.map(q => q.key)).size, p.controls.length);
     for (const q of p.controls) {
-      assert(q.label && q.command && q.args && Number.isFinite(q.value) && Number.isFinite(q.def), q.key);
+      assert(q.label && (q.command || q.perform) && q.args && Number.isFinite(q.value) && Number.isFinite(q.def), q.key);
       if (q.format) assert(q.format(q.value), q.key);
     }
   }
   for (let n = 1; n <= 48; n++) {
     const p = desk.panel({ tracks:dense.tracks.slice(0,n), buses:dense.buses.slice(0,Math.max(0,n-32)) });
-    assert.equal(p.wide, Math.max(120,24+32*Math.ceil(n/8)));
-    assert.equal(p.controls.filter(q => q.travel).length, n+1);
+    assert.equal(p.wide, 72+Math.max(120,24+32*Math.ceil(n/8)));
+    assert.equal(p.controls.filter(q => q.travel && !q.wing).length, n+1);
     assert(p.strips.every(q => Math.abs(q.x) <= p.wide/2-4));
     check(p);
   }
-  const labs = T.stands.labs(dense);
-  assert.equal(labs.length,9);
-  for (const lab of labs) {
-    const p = machine.panel(dense,lab), { v } = p.trace.mesh();
-    assert(v.length && v.every(Number.isFinite),lab.x.type);
-    const { count,stride } = M.LABS[lab.x.type];
-    assert.equal(p.controls.filter(q => q.command === 'insert.param').length,9+count*stride+12);
+  for (const [t,type] of types.entries()) {
+    A.U.track=t;
+    A.U.mix.sel=null;
+    const p=desk.panel(dense);
+    assert.equal(p.wing.active.type,type);
+    assert.equal(p.wing.cells.length,15);
+    const points=p.wing.screen.plot();
+    assert(points.length && points.every(Number.isFinite),type);
     check(p);
   }
+  A.U.track=0;
 });
 
 // Aim along the normal to a real plate and go through the Room's finger hit test.
 function handAt(kind,command) {
+  if (command.startsWith('insert.')) C.exec('bus.select',{g:0});
   const thing = cabinet(kind), look = desk.look(kind);
   look.draw({ in(o,f) { f(); }, part() {} }, { ...thing, keep:{}, px:32 });
-  const l = desk.laid.get(thing.slot).body.lies, p = l.controls.find(q => q.command === command);
+  const k = desk.laid.get(thing.slot);
+  if (command==='insert.lab') {
+    k.panel.wing.page=k.panel.wing.pages.length-1;
+    k.panel.wing.dirty=true;
+    look.draw({ in(o,f) { f(); }, part() {} }, { ...thing, keep:k, px:32 });
+  }
+  const l = k.body.lies, p = l.controls.find(q => q.command === command &&
+    (!command.startsWith('insert.') || q.wing));
   const c = Math.cos(l.roll), s = Math.sin(l.roll), said = [], calls = [];
   const line = () => ({ from:[p.x,l.y+20*c-p.z*s,l.z+20*s+p.z*c], dir:[0,-c,-s] });
   const hand = S88RoomHand.make({ table:() => ({ things:[thing] }), stand:{ line },
@@ -90,7 +101,7 @@ test('Desk and lab turns agree with the mixer and undo in one step', () => {
   for (const id of ['track.level','track.pan','track.eq','track.mute','track.solo','track.send',
     'bus.level','bus.pan','bus.eq','song.master','mix.width','insert.mix','insert.param','insert.bypass']) {
     Doc.load(song);
-    const h = handAt(id.startsWith('insert.') ? 'machine' : 'desk',id);
+    const h = handAt('desk',id);
     h.gesture(h.p.kind === 'switch' ? 0 : h.p.value > h.p.min+10 ? 60 : -60);
     assert.equal(Doc.history.length,1,id);
     const result = JSON.stringify(M.song);
@@ -121,8 +132,9 @@ test('The desk follows the playing lane and meter without writing to the song', 
     A.playing = () => true;
     S88DawTracks.played = () => [['tracks.0.level',17.5],['tracks.0.eq.on',0],
       ['mix.consoleOn',1],['buses.0.inserts.0.p.0',43],['buses.0.inserts.0.on',0]];
-    const m = { ...cabinet('machine'),keep:{},px:15 };
-    desk.look('machine').draw({ in(o,f) { f(); },part() {} },m);
+    C.exec('bus.select',{g:0});
+    const m = t;
+    draw();
     const active = (face,id) => face.keep.panel.controls.find(q => q.command === id).live;
     assert.equal(active(m,'insert.param'),43);
     assert.equal(active(m,'insert.bypass'),0);
@@ -131,6 +143,18 @@ test('The desk follows the playing lane and meter without writing to the song', 
     assert.equal(fader.live,17.5);
     assert.equal(active(t,'track.eqOn'),0);
     assert.equal(active(t,'mix.summing'),1);
+    const status=M.status;
+    try {
+      const fx=M.song.buses[0].inserts[0], lab=M.LABS[fx.type];
+      const row=[-1,0,63,...fx.p,...Array(16).fill(76)];
+      row[row.length-1]=lab.count;
+      row[3]=76;
+      M.status={mix:{insertNow:[row]}};
+      S88DawTracks.played=()=>[];
+      draw();
+      assert.equal(active(t,'insert.param'),76);
+      assert.equal(t.keep.panel.wing.dim,false);
+    } finally { M.status=status; }
     A.playing = () => false;
     draw();
     assert.equal(fader.live,undefined);
@@ -143,10 +167,10 @@ test('The desk follows the playing lane and meter without writing to the song', 
   }
 });
 
-test('The two silent kinds leave both channels bit-identical', async () => {
+test('The console and its wing leave both channels bit-identical', async () => {
   const bare = clone(song);
   const room = bare.tracks.find(t => t.host?.id === T.ID).host.state;
-  room.things = room.things.filter(t => !['desk','machine'].includes(t.kind));
+  room.things = room.things.filter(t => !(t.kind==='desk'));
   const play = async s => {
     const e = await engine(Hosts.expand(s,false));
     e.call('play','SONG');
@@ -159,18 +183,12 @@ test('The two silent kinds leave both channels bit-identical', async () => {
   }
 });
 
-test('48 strips and nine machines use at most 25 more draws per pass', () => {
+test('48 strips and a loaded wing share the console draw batch', () => {
   need('../../ui/table/throw-hand.js');
   Doc.load(dense);
-  for (const lab of T.stands.labs(M.song)) {
-    const p = machine.panel(M.song,lab);
-    for (const q of p.controls) {
-      const args = q.kind === 'switch' ? q.args : { ...q.args,value:q.value };
-      assert(C.when(q.command,args),lab.x.type + ' ' + q.label);
-    }
-  }
-  const things = [cabinetFrom('desk',0), ...T.stands.labs(M.song).map(({ insert },i) =>
-    ({ ...cabinetFrom('machine',i+1), insert }))];
+  A.U.mix.sel=null;
+  A.U.track=0;
+  const things = [cabinetFrom('desk',0)];
   function cabinetFrom(kind,slot) { return { kind,slot,x:0,y:0,turn:0,set:{} }; }
   let calls = 0, guests, uploads = 0, strokes = 0, bytes = 0;
   // Count at the WebGL boundary. All transforms, meshes and batching are real.
@@ -189,101 +207,21 @@ test('48 strips and nine machines use at most 25 more draws per pass', () => {
   stand.table(placed);
   const solids = guests.solids(0,0,() => false);
   assert.equal(desk.laid.get(0).strips.length,48);
-  assert.equal(desk.laid.get(9).insert,things[9].insert);
+  assert(desk.laid.get(0).panel.wing.active);
   assert(stand.goNear(0,false));
   const span = i => Math.max(...frame.map(p => p[i])) - Math.min(...frame.map(p => p[i]));
   assert(span(0) < 14 && span(1) > 19 && span(2) < 4);
-  const cabinets = solids.filter(s => ['desk','machine','console.knob'].includes(s[6]?.kind));
-  assert(cabinets.length > 10000);
+  const cabinets = solids.filter(s => ['desk','console.knob'].includes(s[6]?.kind));
+  assert(cabinets.length > 8000);
   batch.set(cabinets,m => S88TapeMaterials.CLEAR.includes(m) || m === 101);
   batch.each(false,{ u:() => 0 }, go => go());
   batch.each(true,{ u:() => 0 }, go => go());
   console.log(cabinets.length,'parts in',calls,'draw calls per pass');
   assert(calls > 0 && calls <= 25);
-  // Desk, machine, shared knobs and the glass pass.
-  assert(calls <= 3+5);
-  // Compare console-height sloped Lab panels: every machine stands at console
-  // height (<= 108 cm, never on the floor) with distinct family colors/apparatus.
-  const profiles = new Set();
-  for (const t of placed.things.filter(t=>t.kind==='machine')) {
-    let maxY = 0;
-    const crestParts = [];
-    for (const [mesh,m,,col,,,owner] of cabinets) {
-      if (owner.kind!=='machine' || owner.id!==t.slot) continue;
-      const {v,i} = mesh;
-      for (let j=0;j<v.length;j+=8) {
-        const y = m[1]*v[j]+m[5]*v[j+1]+m[9]*v[j+2]+m[13];
-        if (y > maxY) maxY = y;
-      }
-      if (m[13] > 101) crestParts.push([Math.round((m[12]-t.x)*10), Math.round(m[13]*10), col.map(c => Math.round(c*20)).join(',')].join(':'));
-    }
-    assert(maxY >= 102 && maxY <= 110, t.insert + ' maxY=' + maxY);
-    profiles.add(crestParts.sort().join('|'));
-  }
-  assert.equal(profiles.size, types.length, 'each lab type has a distinct panel crest/color');
-  const full = bytes, meshes = stand.parts();
-  bytes = uploads = strokes = 0;
-  const idle = guests.solids(0,0,() => false).filter(s =>
-    ['desk','machine','console.knob'].includes(s[6]?.kind));
-  batch.set(idle,m => S88TapeMaterials.CLEAR.includes(m) || m === 101);
-  assert.equal(bytes+uploads+strokes,0,'no mesh or transform uploads at rest');
-  bytes = uploads = 0;
-  const lab = T.stands.labs(M.song).find(l => l.x.type === 'DELAYLAB');
-  for (let value = 20; value < 23; value++) {
-    C.exec('insert.param',{ ...lab.args,k:0,value });
-    C.exec('track.level',{ t:0,value });
-    const frame = guests.solids(0,0,() => false).filter(s => ['desk','machine','console.knob'].includes(s[6]?.kind));
-    batch.set(frame,m => S88TapeMaterials.CLEAR.includes(m) || m === 101);
-    assert.equal(stand.parts(),meshes);
-    assert.equal(uploads,0);
-  }
-  assert(strokes && bytes > 0 && bytes < full);
-  const small = [], preview = [], origin = [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
-  stand.miniature('desk',origin,1,small);
-  stand.miniature('machine',origin,1,preview,{ insert:lab.insert });
-  assert(small.length > 50 && small.length < 150);
-  assert(preview.some(row => row[0].write));
-  batch.end();
-  Doc.load(song);
-});
-
-test('The same cabinet follows its socket through moves and removal, in one undo', () => {
-  const s = clone(need('../../ui/songs/six-in-a-room.json'));
-  const fuzz = () => M.insert({ type:'FUZZLAB' });
-  s.tracks[1].inserts = [fuzz(),fuzz()];
-  s.tracks[2].inserts = [fuzz()];
-  s.mix = { ...M.MIX_DEFAULTS(),inserts:[fuzz()] };
-  s.tracks[0].kit[0].strip = { ...M.PAD_STRIP_DEFAULTS(),inserts:[fuzz()] };
-  Doc.load(s);
-  C.exec('stand.all',{});
-  const before = JSON.stringify(M.song);
-  const at = id => A.tabletop().things.find(t => t.insert === id).slot;
-  const first = at('t1.0.FUZZLAB'), second = at('t1.1.FUZZLAB'), other = at('t2.0.FUZZLAB');
-  const bus = at('g0.0.DELAYLAB'), pad = at('t0p0.0.FUZZLAB'), master = at('master.0.FUZZLAB');
-  for (const [cmd,args,expected] of [
-    ['track.move',{ from:1,to:3 },[[first,'t3.0.FUZZLAB'],[other,'t1.0.FUZZLAB']]],
-    ['track.remove',{ t:0 },[[first,'t0.0.FUZZLAB'],[other,'t1.0.FUZZLAB'],[pad]]],
-    ['track.remove',{ t:1 },[[first],[second],[other,'t1.0.FUZZLAB']]],
-    ['bus.move',{ from:0,to:1 },[[bus,'g1.0.DELAYLAB']]],
-    ['bus.remove',{ g:0 },[[bus]]],
-    ['insert.move',{ t:1,slot:1,to:0 },[[first,'t1.1.FUZZLAB'],[second,'t1.0.FUZZLAB']]],
-    ['insert.move',{ t:1,slot:0,toT:2,to:0 },[[first,'t2.0.FUZZLAB'],[second,'t1.0.FUZZLAB'],[other,'t2.1.FUZZLAB']]],
-    ['insert.remove',{ t:1,slot:0 },[[first],[second,'t1.0.FUZZLAB']]],
-    ['insert.remove',{ t:0,pad:0,slot:0 },[[pad]]],
-    ['insert.remove',{ g:-1,slot:0 },[[master]]],
-    ['insert.remove',{ g:0,slot:0 },[[bus]]]
-  ]) {
-    assert(C.when(cmd,args),cmd);
-    C.exec(cmd,args);
-    for (const [slot,id] of expected) {
-      const t = T.at(A.tabletop(),slot);
-      if (id) assert.equal(t?.insert,id,cmd+' '+JSON.stringify(args));
-      else assert(!t,cmd+' '+JSON.stringify(args));
-    }
-    Doc.undo();
-    assert(JSON.stringify(M.song) === before,cmd);
-  }
-  Doc.load(song);
+  assert(calls <= 3);
+  const prior = uploads;
+  guests.solids(0,0,() => false);
+  assert.equal(uploads,prior);
 });
 
 test('A bank selects its first strip and every offered route is legal', () => {
@@ -302,10 +240,10 @@ test('Room focus reaches each control, with the reading the hand uses', () => {
   need('../../ui/room/hud/focus.js');
   const focus = window.S88HudFocus;
   Doc.load(song);
-  for (const t of A.tabletop().things.filter(t => ['desk','machine'].includes(t.kind))) {
+  for (const t of A.tabletop().things.filter(t => (t.kind==='desk'))) {
     desk.look(t.kind).draw({ in(o,f) { f(); },part() {} },{ ...t,keep:{} });
     const p = desk.laid.get(t.slot).panel, seen = new Set();
-    for (let i = 0; i <= (p.strips?.length || 0); i++) {
+    for (let i = 0; i <= (p.strips?.length || 0)+1; i++) {
       const cabinets = focus.cabinets([t],'face:'+t.slot+':'+i,() => ({ x:0,y:0,w:44,h:44 }));
       for (const it of focus.order({ cabinets })) if (it.q && it.valueText) {
         assert(it.label);
@@ -325,119 +263,16 @@ test('The desk keeps A before the first edit and a lit preset adds no undo', () 
   assert.notEqual(M.song.tracks[0].level,level);
   handAt('desk','mix.ab').gesture();
   assert.equal(M.song.tracks[0].level,level);
-  handAt('machine','insert.lab').gesture();
+  handAt('desk','insert.lab').gesture();
   const count = Doc.history.length;
-  handAt('machine','insert.lab').gesture();
+  handAt('desk','insert.lab').gesture();
   assert.equal(Doc.history.length,count);
-});
-
-test('Every machine key stands at console height with clear touch targets and labeled commands', () => {
-  Doc.load(dense);
-  const look = desk.look('machine');
-  for (const lab of T.stands.labs(M.song)) {
-    const t = {slot:19,kind:'machine',insert:lab.insert,keep:{}};
-    look.draw({in(o,f){f();},part(){}},t);
-    const p = t.keep.panel, list = p.controls;
-    const c = Math.cos(p.pose.roll), s = Math.sin(p.pose.roll);
-    assert.equal(p.chips.length,4);
-    const icons = list.filter(q=>q.icon);
-    assert.equal(icons.length,4);
-    for (const q of icons) {
-      const a = window.S88SynthParts.print();
-      machine.icon(a,q);
-      assert(a.v.length && a.v.every(Number.isFinite),lab.insert+' '+q.label);
-    }
-    for (const [i,q] of list.entries()) {
-      const [w,h] = q.hit;
-      assert(q.command && q.label && q.args);
-      // Every control stands at waist/console height (never near the floor).
-      const worldY = p.pose.y - s * q.z;
-      assert(worldY >= 74 && worldY <= 105, `${lab.insert} ${q.label} worldY=${worldY}`);
-      // At locked/close scale (px = 22 px/cm), every control is >= 44 px.
-      assert(w * 2 * 22 >= 44 && h * 2 * 22 >= 44, `${lab.insert} ${q.label} hit=${w}x${h}`);
-      for (const r of list.slice(i+1))
-        assert(Math.abs(q.x-r.x)>=w+r.hit[0]-1e-6 || Math.abs(q.z-r.z)>=h+r.hit[1]-1e-6,
-          lab.insert+' '+q.label+' and '+r.label);
-      // Aim along the sloped panel normal onto the control center and edges.
-      for (const dx of [-w * 0.6, 0, w * 0.6]) for (const dz of [-h * 0.6, 0, h * 0.6]) {
-        const px_ = q.x + dx, pz_ = q.z + dz;
-        const line = {
-          from: [px_, p.pose.y + 100.5 * c - pz_ * s, p.pose.z + 100.5 * s + pz_ * c],
-          dir: [0, -c, -s],
-        };
-        assert.equal(desk.under(t,line,true,2200)?.p,q,lab.insert+' '+q.label);
-      }
-    }
-    const cheek = {
-      from: [30, p.pose.y + 100.5 * c, p.pose.z + 100.5 * s],
-      dir: [0, -c, -s],
-    };
-    assert(Math.abs(desk.under(t,cheek,true,2200,true).far - 100) < 0.01);
-    assert(!desk.under(t,cheek,true,2200));
-  }
-  Doc.load(song);
-});
-test('Labs stand in signal-flow chain order beside the console and reflow tidily', () => {
-  const s = clone(need('../../ui/songs/six-in-a-room.json'));
-  s.tracks[1].inserts = [M.insert({ type: 'DELAYLAB' }), M.insert({ type: 'FUZZLAB' })];
-  s.mix = { ...M.MIX_DEFAULTS(), inserts: [M.insert({ type: 'LIMITLAB' })] };
-  Doc.load(s);
-  C.exec('stand.all', {});
-  const tb = A.tabletop();
-  const deskThing = tb.things.find(t => t.kind === 'desk');
-  const labsInRoom = tb.things.filter(t => t.kind === 'machine').sort((a, b) => a.x - b.x);
-  assert(labsInRoom.length >= 4);
-  // Every Lab stands at console row height/alignment, never scattered to the floor center.
-  for (const m of labsInRoom) assert.equal(m.turn, deskThing.turn);
-  // Exact signal-flow order left-to-right: track slot 0 (DELAYLAB) before track slot 1 (FUZZLAB),
-  // before bus (DELAYLAB), before master (LIMITLAB).
-  const idx = id => labsInRoom.findIndex(m => m.insert === id);
-  assert(idx('t1.0.DELAYLAB') < idx('t1.1.FUZZLAB'), 'track chain order preserved');
-  assert(idx('t1.1.FUZZLAB') < idx('g0.0.DELAYLAB'), 'track before bus');
-  assert(idx('g0.0.DELAYLAB') < idx('master.0.LIMITLAB'), 'bus before master');
-  // Swapping track inserts tidily reorders the bank in one undo step.
-  const before = JSON.stringify(M.song);
-  C.exec('insert.move', { t: 1, slot: 1, to: 0 });
-  const after = A.tabletop().things.filter(t => t.kind === 'machine').sort((a, b) => a.x - b.x);
-  const idx2 = id => after.findIndex(m => m.insert === id);
-  assert(idx2('t1.0.FUZZLAB') < idx2('t1.1.DELAYLAB'), 'bank reordered to match moved chain');
-  Doc.undo();
-  assert.equal(JSON.stringify(M.song), before, 'one undo restores bank and sockets');
-  Doc.load(song);
-});
-test('The apparatus responds to channel signal and stops in silence and bypass', () => {
-  const prior = desk.level;
-  let peak = 0;
-  desk.level = () => peak;
-  try {
-    for (const lab of T.stands.labs(dense)) {
-      const p = machine.panel(dense,lab);
-      const body = window.S88SynthLook.make('machine',p);
-      function headAt(secs) {
-        const rows = [];
-        body.draw({in(o,f){f();},part(shape,mat,c,o) {
-          if (o?.z < -33) rows.push([shape,o.x,o.z,o.turn,o.glow]);
-        }},{secs});
-        return JSON.stringify(rows);
-      }
-      const before = headAt(0);
-      assert.equal(headAt(1),before);
-      peak = .85;
-      headAt(2);
-      assert(headAt(2.06)!==before,lab.insert);
-      p.controls[0].live = 0;
-      assert.equal(headAt(3),headAt(4));
-      peak = 0;
-      p.controls[0].live = 1;
-      assert.equal(headAt(5),headAt(6));
-    }
-  } finally { desk.level = prior; }
 });
 
 test('The seated band uses the song faders up to unity (100 ceiling)',()=>{
   Doc.load(song);
   const controls = desk.panel(M.song).controls.filter(q=>q.travel);
-  assert.equal(controls.length,song.tracks.length+song.buses.length+1);
+  assert.equal(controls.filter(q=>!q.wing).length,song.tracks.length+song.buses.length+1);
   for (const q of controls) {
     const read = () => q.keys.reduce((x,k)=>x[k],M.song);
     assert.equal(q.value,read(),q.path);
@@ -459,4 +294,189 @@ test('Desk joins meet the correct cells even when slot order differs',()=>{
   assert.deepEqual(nodes.map(q=>q.gridCell),[6,0,1]);
   const pos=cell=>{const {x,z}=nodes.find(q=>q.gridCell===cell);return [x,z];};
   assert.deepEqual(p.links,joins.map(j=>[...pos(j.from),...pos(j.to)]));
+});
+test('Wing keeps all main, part, motion and preset controls on the same knobs',()=>{
+  for (const [t,type] of types.entries()) {
+    A.U.track=t;
+    A.U.mix.sel=null;
+    const main=desk.panel(dense).wing;
+    const def=M.LABS[type];
+    const found=new Set();
+    for (let i=0;i<main.pages.length;i++) {
+      const wing=desk.panel(dense,0,i).wing;
+      assert.equal(wing.module,main.module);
+      for (const q of wing.controls) {
+        assert(q.hit.every(v=>v>=2.6));
+        if (q.command==='insert.param') {
+          found.add(q.args.k);
+          assert(q.format(q.value));
+          assert(q.legend.length<=9);
+        }
+      }
+      wing.controls.find(q=>q.label==='Page').perform();
+      assert.equal(wing.page,(i+1)%wing.pages.length);
+      if (i===main.pages.length-1)
+        assert.equal(wing.controls.filter(q=>q.command==='insert.lab').length,4);
+    }
+    for (let k=0;k<9+def.count*def.stride;k++) assert(found.has(k),type+' '+k);
+    for (let i=0;i<12;i++) assert(found.has(def.sources+i));
+  }
+  A.U.track=0;
+});
+
+test('River wing follows the strip, frames the plate and reuses the glass',()=>{
+  Doc.load(need('../../ui/songs/river.json'));
+  C.exec('stand.all',{});
+  const t=cabinet('desk');
+  assert(!cabinet('machine'));
+  A.U.mix.sel=null;
+  const sizes=new Set();
+  let count=0;
+  for (const [i] of M.song.tracks.entries()) {
+    C.exec('track.select',{t:i});
+    const p=desk.panel(M.song);
+    sizes.add(p.wide);
+    count+=p.wing.labs.length;
+    assert.equal(p.wing.at.t,i);
+    assert(p.wing.controls.filter(q=>q.command==='insert.param').length<=9);
+  }
+  for (const [g] of M.song.buses.entries()) {
+    C.exec('bus.select',{g});
+    const p=desk.panel(M.song);
+    sizes.add(p.wide);
+    count+=p.wing.labs.length;
+    assert.equal(p.wing.at.g,g);
+  }
+  assert.equal(count,12);
+  assert.equal(sizes.size,1);
+  C.exec('track.select',{t:8});
+  assert.equal(A.U.mix.sel,null);
+  const wing=desk.panel(M.song).wing;
+  let guests, calls=0, updates=0, frame;
+  const gl=new Proxy({
+    drawElementsInstanced(){ calls++; },
+    bufferSubData(){ updates++; }
+  },{get:(o,k)=>o[k] || (()=>({}))});
+  const batch=S88TapeBatch.make(gl);
+  const state={w:1366,h:740,view:{d:100,yaw:0},unit:1100};
+  const stand=S88TableStand.make({ guests(g){ guests=g; },mesh:batch.mesh,
+    state,eye:()=>[0,110,100],near(points){frame=points;} },T);
+  stand.table(T.state({things:[t],mics:[]}));
+  const solids=guests.solids(0,0,()=>false);
+  const rows=solids.filter(q=>['desk','console.knob'].includes(q[6]?.kind));
+  batch.set(rows,m=>S88TapeMaterials.CLEAR.includes(m)||m===101);
+  for (const clear of [false,true]) batch.each(clear,{u:()=>0},go=>go());
+  console.log('River console',rows.length,'parts,',calls,'draws per pass');
+  assert(calls>0 && calls<=2);
+  assert(stand.canLock(t.slot));
+  for (const [width,height] of [[390,844],[360,800],[1366,800]]) {
+    state.w=width;
+    state.h=height-60;
+    for (const pan of [wing.field,wing.module]) {
+      const view=stand.lockFrame(t.slot,pan);
+      assert.equal(view.panX,pan);
+      assert.equal(frame.length,4);
+      // With pitch normal to the face, tape-room.holding reduces to the
+      // smaller of the two spans after the lock controls and toolbar.
+      const scale=Math.min((width-8)/view.viewW,(state.h-120)/view.viewH);
+      const target=Math.min(...wing.controls.flatMap(q=>q.hit))*2*scale;
+      assert(target>=44);
+      assert(1.5*scale>=13);
+      if (pan===wing.module) console.log(width,'px',scale,'px/cm',target,'px target');
+    }
+  }
+  const keep=desk.laid.get(t.slot), face=keep.panel.wing;
+  const buffer=face.screen.buffer;
+  assert(buffer);
+  let first;
+  buffer.write=v=>{updates++;first??=v;assert.equal(v,first);};
+  face.meter=.6;
+  updates=0;
+  for (let i=1;i<=120;i++) face.tick({},i/120,false);
+  assert.equal(updates,20);
+  const vp=new Float32Array(16), matrix=new Float32Array(16);
+  vp[12]=3; vp[15]=1;
+  face.tick({M:matrix,room:{state:{vp}}},2,false);
+  assert.equal(updates,20);
+  Doc.load(song);
+});
+
+test('The patch field places, joins, swaps and selects through the real hand',()=>{
+  Doc.load(song);
+  A.U.mix.sel=null;
+  C.exec('track.select',{t:2});
+  const t={...cabinet('desk'),keep:{},px:12};
+  const draw=()=>{
+    desk.look('desk').draw({in(o,f){f();},part(){}},t);
+    return t.keep.panel.wing;
+  };
+  let wing=draw(), point, choices;
+  const {roll,y,z}=t.keep.panel.pose, c=Math.cos(roll), s=Math.sin(roll);
+  const run=(id,args,merge)=>{
+    assert(C.when(id,args),id+' '+C.whyNot(id,args));
+    return C.exec(id,args,{merge});
+  };
+  const hand=S88RoomHand.make({table:()=>({things:[t]}),
+    stand:{line:()=>({from:[point.x,y+50*c-point.z*s,z+50*s+point.z*c],dir:[0,-c,-s]})},
+    room:{pick(){},state:{unit:500,locked:true},held(){}},choose(){},paint(){},
+    says(){},linger(){},run});
+  const press=(from,to)=>{
+    point=from;
+    const ev={pointerType:'touch',pointerId:3,preventDefault(){},type:'pointerup'};
+    assert(hand.begin(ev,[0,0],false));
+    if (to) {point=to;hand.move(ev,[100,100]);}
+    assert(hand.end(ev));
+  };
+  const was=window.S88Plain.menu, doc=window.document;
+  try {
+    window.S88Plain.menu=(_,items)=>{choices=items;};
+    window.document??={createElement(){return {};}};
+    for (const cell of [0,5]) {
+      const before=Doc.history.length;
+      press(wing.cells[cell]);
+      choices[cell?1:0].go();
+      wing=draw();
+      assert.equal(wing.active.cell,cell);
+      assert.equal(Doc.history.length,before+1);
+    }
+    const seam=wing.controls.find(q=>q.seam);
+    assert(seam);
+    press(seam);
+    assert.equal(choices.length,9);
+    choices[3].go();
+    wing=draw();
+    const grid=()=>M.gridOf(M.song.tracks[2]);
+    assert.equal(grid().joins[0].kind,'lows');
+    const before=JSON.stringify(grid());
+    press(wing.cells[0],wing.cells[5]);
+    wing=draw();
+    assert.equal(grid().inserts[0].cell,5);
+    assert.equal(grid().joins[0].from,5);
+    Doc.undo();
+    assert.equal(JSON.stringify(grid()),before);
+    wing=draw();
+    press(wing.cells[0]);
+    wing=draw();
+    assert.equal(wing.active.slot,0);
+    assert.equal(A.roomUi.lock.pan,wing.module);
+    press({x:wing.module,z:-25},{x:wing.module+1,z:-25});
+    assert.equal(A.roomUi.lock.pan,wing.field);
+    const n=Doc.history.length, seats=A.tabletop().things.length;
+    point={x:wing.field,z:26};
+    assert(hand.begin({button:2,preventDefault(){}},[0,0],false));
+    choices.find(q=>q.label==='Add a Room Lab').go();
+    choices[0].go();
+    wing=draw();
+    assert.equal(wing.at.g,S88Edits.roomBus(M.song));
+    assert.equal(wing.active.type,types[0]);
+    assert.equal(A.tabletop().things.length,seats);
+    assert.equal(Doc.history.length,n+1);
+    Doc.undo();
+    assert.equal(S88Edits.roomBus(M.song),-1);
+    C.exec('room.lock',{on:false});
+  } finally {
+    window.S88Plain.menu=was;
+    window.document=doc;
+    Doc.load(song);
+  }
 });

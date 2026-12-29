@@ -1100,7 +1100,7 @@ function make(room, T, units = () => []) {
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
       secs, still, chosen: state?.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, insert: t.insert, seq: t.seq, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: againDraw ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
+      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, seq: t.seq, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: againDraw ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
   };
   const loud = (/** @type {number} */ slot) => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   /** @type {number[]} */
@@ -1563,7 +1563,7 @@ function make(room, T, units = () => []) {
       const t = state && thing(slot);
       if (!t) return false;
       const k = kindOf(t);
-      return Boolean(['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(t.kind)
+      return Boolean(['desk', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(t.kind)
         || t.seq || k?.dials?.length > 0 || k?.near || nearOf(t));
     },
     /** A loudspeaker or a singer can be come near to, but has nothing to turn: no lock is offered over it. */
@@ -1572,7 +1572,7 @@ function make(room, T, units = () => []) {
       return Boolean(t && this.canLock(slot) && !['speaker', 'singer', 'baritone', 'choristers', 'mic'].includes(t.kind));
     },
     /** Compute square-on locked framing + pan bounds for any controllable device, and frame it. */
-    lockFrame(slot, panX = 0, panY = 0, slowly = false, viewOpts = null) {
+    lockFrame(slot, panX = 0, panY = 0, slowly = false) {
       const t = state && thing(slot);
       if (!t) return null;
       const vw = Math.max(320, room.state.w || 1366), vh = Math.max(320, room.state.h || 800);
@@ -1588,30 +1588,25 @@ function make(room, T, units = () => []) {
         totalH = 68;
         lean = Math.PI / 2 - pose.roll;
         down = phone ? 62 : 70;
-        if (phone) {
+        // Square to the glass. The lock toolbar and strip have their own
+        // margins in tape-room.holding. Pan values are plate centimeters.
+        if (panX >= totalW/2-74) {
+          const field = totalW/2-56;
+          panX = panX < field+18 ? field : field+36;
+          viewW = 36;
+          viewH = 65;
+          down = lean*180/Math.PI;
+          panY = 0;
+          at = [0, pose.y, 0];
+        } else if (phone) {
           // ~3 strips at a time at >= 30 px/cm so all Mute/Solo/Pan/EQ/Fader targets are >= 44 px
           viewW = Math.min(totalW, Math.max(11.5, vw / 30));
           viewH = Math.min(totalH, 26);
           at = [0, pose.y - Math.sin(pose.roll) * 18, Math.cos(pose.roll) * 18];
         } else {
-          viewW = Math.min(totalW, Math.max(58, vw / 11.5));
+          viewW = panX === 0 ? totalW : Math.min(totalW, Math.max(58, vw / 11.5));
           viewH = Math.min(totalH, 68);
           at = [0, pose.y - Math.sin(pose.roll) * 2, Math.cos(pose.roll) * 2];
-        }
-      } else if (t.kind === 'machine') {
-        const pose = root.S88RoomMachine?.LAB_POSE || { y: 89, z: 0, roll: 0.38 };
-        totalW = 64; totalH = 68;
-        lean = Math.PI / 2 - pose.roll;
-        down = phone ? 56 : 62;
-        if (phone && viewOpts?.viewW) {
-          viewW = Math.min(totalW, Math.max(24, viewOpts.viewW));
-          viewH = Math.min(totalH, Math.max(24, viewOpts.viewH || 34));
-          at = [0, pose.y, pose.z];
-        } else {
-          // On both phone (360/390) and desktop, frame the ENTIRE Lab face edge-to-edge (title, Time, Mix, all columns)
-          viewW = phone ? 57 : 64;
-          viewH = 68;
-          at = [0, pose.y, pose.z];
         }
       } else if (t.kind === 'screen') {
         const val = (/** @type {string} */ id) => T.meant(T.dial(k, id), T.value(t, id));
@@ -1767,7 +1762,7 @@ function make(room, T, units = () => []) {
         at: id => { const d = T.dial(k, id); return d ? d.rest : 0; },
         loud: 0, wind: [0, 0], told: opts?.singer != null || kind === 'choristers' ? [.84,0,.1] : [], eased: () => 0, goes: () => 0, stroke: () => 1, body: () => null,
         secs, still: true, chosen: false, taken: '', rim: k.gear ? { at: 0, sign: 1, jam: false, steps: typeof k.gear.steps === 'number' ? k.gear.steps : 16, r: 9.2, arm: 9.2, teeth: 0, arbors: [], pace: 0 } : null,
-        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, singer: opts?.singer, insert: opts?.insert,
+        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, singer: opts?.singer,
         box: k.id === 'synth' ? [60, 38, 14] : null,
         horn: k.id === 'synth' ? [52, -4, 0] : null,
         lies: [], made: part => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],

@@ -146,15 +146,10 @@ declare var __s88: S88Natives;
 declare var claude: ClaudeHost | undefined;
 declare var webkitAudioContext: typeof AudioContext;
 declare var S88FitReferences: Record<string, string[]> | undefined;
-interface LabSocketRef { t?: number; g?: number; pad?: number; loss?: number; slot: number }
 interface S88BenchDial { id: string; rest: number }
 interface S88BenchKind { dials: S88BenchDial[] }
-interface TableStandsApi {
-  followLabs?(song: Song, map: (a: LabSocketRef) => LabSocketRef | null): Op[];
-}
 interface S88TabletopApi {
   kind(id: string): S88BenchKind;
-  stands: TableStandsApi;
 }
 interface Window {
   S88Tabletop?: S88TabletopApi;

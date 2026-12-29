@@ -43,15 +43,15 @@ test('seat: asked twice, it says that all stand there', async () => {
   assert(!r.ok && r.why, 'it says why'); assert.equal(r.steps, 0);
 });
 
-test('seat: the desk and lab cabinets keep their places and survive a brick', async () => {
+test('seat: the desk and its inserts keep their places and survive a brick', async () => {
   m.load(fs.readFileSync('ui/songs/six-in-a-room.json', 'utf8'));
   await m.did('stand.all');
   const machines = () => m.table().things.filter(t => t.kind === 'machine');
-  assert.deepEqual(machines().map(t => t.insert), ['g0.0.DELAYLAB','g1.0.VERBLAB']);
+  assert.equal(machines().length,0);
   const mix = () => JSON.stringify([M.song.buses, M.song.master, M.song.mix,
     M.song.tracks.map(({ host, ...q }) => q)]);
   const before = mix();
-  for (const kind of ['desk','machine']) {
+  for (const kind of ['desk']) {
     const { slot, insert } = m.table().things.find(t => t.kind === kind);
     for (const [id, args] of [
       ['room.move',{ slot, x:-250, y:200 }], ['room.throw',{ what:'brick', slot }],
@@ -63,19 +63,19 @@ test('seat: the desk and lab cabinets keep their places and survive a brick', as
     }
   }
   m.load(m.song());
-  assert(machines().some(t => t.insert === 'g0.0.DELAYLAB'));
+  assert.equal(machines().length,0);
   assert(m.table().things.some(t => t.kind === 'desk'));
 });
 
-test('seat: the first cabinet leaves the instrument alone and uses the requested insert', async () => {
+test('seat: the first cabinet leaves the instrument alone and leaves its inserts on the bus', async () => {
   m.load(fs.readFileSync('ui/songs/six-in-a-room.json', 'utf8'));
-  const tracks = M.song.tracks.slice(), insert = 'g1.0.VERBLAB';
-  const result = await m.did('room.add',{ kind:'machine', insert });
+  const tracks = M.song.tracks.slice();
+  const result = await m.did('room.add',{ kind:'desk' });
   assert(result.ok, result.why);
-  assert.equal(m.table().things[0].insert,insert);
+  assert.equal(m.table().things[0].kind,'desk');
   assert.equal(M.song.tracks.length,tracks.length+1);
   assert.deepEqual(M.song.tracks.slice(0,tracks.length),tracks);
-  const twice = await m.did('room.add',{ kind:'machine', insert });
+  const twice = await m.did('room.add',{ kind:'desk' });
   assert(!twice.ok);
   assert.equal(m.table().things.length,1);
 });
