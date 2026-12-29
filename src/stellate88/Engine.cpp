@@ -101,35 +101,49 @@ void Engine::workerBlocks() {
     }
 }
 
+// The publication, borrow and epoch markers share one sequential order.
+// A reader of the old pointer must have entered before publication. Only
+// the block still in flight at that point can need the old owner.
+void Engine::publishExternal(ExternalSlot& place, std::shared_ptr<ExternalHostSlot> slot) {
+    place.published.store(slot.get());
+    const auto epoch = renderEpoch.load();
+    if (place.owner && (epoch & 1)) retiredSlots.push_back({epoch, std::move(place.owner)});
+    place.owner = std::move(slot);
+}
+
 void Engine::setExternalInsertSlot(int t, int k, std::shared_ptr<ExternalHostSlot> slot) {
     if (t < 0 || t >= numTracks || k < 0) return;
     outsideWaits.erase(std::remove_if(outsideWaits.begin(), outsideWaits.end(), [&](const Outside& o) { return o.t == t && o.k == k; }), outsideWaits.end());
-    if (k < insertCount(t)) std::atomic_store_explicit(&rows.track[t][size_t(k)]->outside, std::move(slot), std::memory_order_release);
+    if (k < insertCount(t)) publishExternal(rows.track[t][size_t(k)]->outside, std::move(slot));
     else if (slot) outsideWaits.push_back({ t, k, std::move(slot) }); // (its slot is not here yet)
     extAny.store(true, std::memory_order_release);
 }
 
 void Engine::setExternalInstrumentSlot(int t, std::shared_ptr<ExternalHostSlot> slot) {
     if (t < 0 || t >= numTracks) return;
-    std::atomic_store_explicit(&extInstSlots[size_t(t)], std::move(slot), std::memory_order_release);
+    publishExternal(extInstSlots[size_t(t)], std::move(slot));
     extAny.store(true, std::memory_order_release);
 }
 
 std::shared_ptr<ExternalHostSlot> Engine::externalInsertSlot(int t, int k) const {
     if (t < 0 || t >= numTracks || k < 0) return {};
-    if (k < insertCount(t)) return std::atomic_load_explicit(&rows.track[t][size_t(k)]->outside, std::memory_order_acquire);
+    if (k < insertCount(t)) return rows.track[t][size_t(k)]->outside.owner;
     for (const Outside& o : outsideWaits) if (o.t == t && o.k == k) return o.slot;
     return {};
 }
 
-std::shared_ptr<ExternalHostSlot> Engine::outsideOf(const InsertSlot& s) const {
+ExternalHostSlot* Engine::outsideOf(const InsertSlot& s) const {
     if (!extAny.load(std::memory_order_acquire) || !s.at) return {};
-    return std::atomic_load_explicit(&s.at->outside, std::memory_order_acquire);
+    return s.at->outside.published.load();
 }
 
 std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
-    if (!extAny.load(std::memory_order_acquire) || t < 0 || t >= numTracks) return {};
-    return std::atomic_load_explicit(&extInstSlots[size_t(t)], std::memory_order_acquire);
+    if (t < 0 || t >= numTracks) return {};
+    return extInstSlots[size_t(t)].owner;
+}
+
+ExternalHostSlot* Engine::instrumentOf(int t) const {
+    return extAny.load(std::memory_order_acquire) ? extInstSlots[size_t(t)].published.load() : nullptr;
 }
 
 void Engine::resetLoops() {
@@ -339,6 +353,11 @@ bool Engine::alone() {
 }
 
 void Engine::collectGarbage() {
+    if (!retiredSlots.empty()) {
+        const auto epoch = renderEpoch.load();
+        retiredSlots.erase(std::remove_if(retiredSlots.begin(), retiredSlots.end(),
+            [epoch](const RetiredSlot& old) { return old.epoch != epoch; }), retiredSlots.end());
+    }
     Snapshot* s = nullptr;
     while (retired.pop(s)) {
         if (!songGone) forget(); // (before it goes: a note that began on a patch of it must not be the one to free it)

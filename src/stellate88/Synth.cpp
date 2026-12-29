@@ -274,9 +274,13 @@ static bool functionWord(const std::string& w0) {
         "would", "can", "could", "shall", "should", "may", "might", "must", "i", "me", "my", "you", "your", "he", "him",
         "his", "she", "her", "it", "its", "we", "us", "our", "they", "them", "their", "this", "that", "these", "those",
         "some", "all", "no", "not", "so", "if", "than", "then", "up", "out", "into", "over", "under" };
-    std::string w;
-    for (char ch : w0) if (std::isalpha(static_cast<unsigned char>(ch))) w += char(std::tolower(static_cast<unsigned char>(ch)));
-    for (const char* f : FW) if (w == f) return true;
+    char w[sizeof("should")]; // longest entry, plus terminator
+    size_t n = 0;
+    for (unsigned char ch : w0) if (std::isalpha(ch)) {
+        if (n == sizeof(w) - 1) return false;
+        w[n++] = char(std::tolower(ch));
+    }
+    for (const char* f : FW) if (std::string_view(w, n) == f) return true;
     return false;
 }
 

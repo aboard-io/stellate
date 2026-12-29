@@ -101,6 +101,7 @@ void InsertProc::provisionPack(int t) {
     if (!packLazy || !packed(t)) return;
     const int k = PackSet::programOf(t);
     if (auto* packMade = packStore.load(std::memory_order_acquire)) { if (!packMade->has(k)) packMade->make(k, sr, ring); return; } // (a pad that is another effect in another kit)
+    if (packAsked.exchange(true, std::memory_order_acq_rel)) return;
     auto* q = new PackSet();
     q->make(k, sr, ring);
     packStore.store(q, std::memory_order_release);
@@ -185,6 +186,8 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
 
 void InsertProc::forget() {
     if(auto f=fuzzMade.load()) f->reclaim();
+    if(auto f=verbMade.load()) f->reclaim();
+    if (noticeMade) noticeMade->reclaim();
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel);
     if (NetInsert* q = net.load(std::memory_order_acquire)) q->forget();
 }

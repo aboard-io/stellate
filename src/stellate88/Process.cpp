@@ -810,13 +810,13 @@ void Engine::renderSpan(int i0, int i1) {
         if (tr.console && tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO)) bus = true;
         if (hands[t] != 0) anyHands = true;
     }
-    const bool useParallel = parallelOn.load(std::memory_order_relaxed) && graph.workerCount() > 0 && !bus && !anyHands && cur->song.nTracks > 1;
+    const bool useParallel = parallelOn.load(std::memory_order_acquire) && graph.workerCount() > 0 && !bus && !anyHands && cur->song.nTracks > 1;
     auto runOneTrack = [&](int t, bool doTail) {
         const double tq = prof.now(); // (MEMORY's CPU: each track's voices)
         trackAny[t] = false;
         const Track& tr = cur->song.tracks[size_t(t)];
         const int nSpan = i1 - i0;
-        if (auto extInst = externalInstrumentSlot(t)) {
+        if (auto extInst = instrumentOf(t)) {
             float* tL = &trackBuf[size_t(t * 2 * maxBlock)] + i0;
             float* tR = tL + maxBlock;
             extInst->processBlock(tL, tR, nSpan, extPlayFrame + i0);
@@ -865,7 +865,7 @@ void Engine::renderSpan(int i0, int i1) {
             const Track& tr = cur->song.tracks[size_t(t)];
             if (tr.lent) continue;
             const bool hasMat = tr.patch.n9MatAny;
-            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || externalInstrumentSlot(t) || lends(t) || tr.hears) {
+            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || instrumentOf(t) || lends(t) || tr.hears) {
                 serialTracks[size_t(nSerial++)] = t;
             } else {
                 tasks[size_t(nTasks++)] = { [](void* p, int tIdx, int wIdx) {
@@ -2378,6 +2378,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         double start = 0;
         BlockScope(Engine& engine, int frames) : e(engine), n(frames) {
             if (e.procDepth++ != 0) return;
+            ++e.renderEpoch;
             start = profNowMs();
             e.prof.begin();
             e.nMout = 0;
@@ -2386,6 +2387,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         }
         ~BlockScope() {
             if (--e.procDepth != 0) return;
+            ++e.renderEpoch;
             e.outFinish();
             if (n <= 0) return;
             const double ms = profNowMs() - start, deadline = n * 1000.0 / e.sr;

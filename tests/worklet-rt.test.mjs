@@ -59,3 +59,61 @@ test('clock order across messages, exact block boundary, and deferred status wit
   assert.equal(statuses, 1);
   assert.equal(w.said.find(m => m.type === 'status').json, '{}');
 });
+
+function silent() {
+  return {
+    _s88_init() {}, _s88_process() {}, _s88_resting: () => true,
+    _s88_out_left: () => 0, _s88_out_right: () => 512,
+    HEAPF32: new Float32Array(256), HEAPU8: new Uint8Array([123, 125, 0]),
+    _s88_status: () => 0,
+  };
+}
+
+test('offline rehearsal releases strikes and hears a transient without a page turn', async () => {
+  const engine = silent(), calls = [];
+  let block = 0;
+  engine.UTF8ToString = () => JSON.stringify({ meters: [0, +(block === 13)] });
+  const w = await worklet({ engine, options: { rehearsal: { strikes: [[1, 60]], ms: 5000 } } });
+  w.p.tell = (...args) => calls.push([block, ...args]);
+  for (block = 1; block <= 375; ++block) w.p.process([], w.out);
+  assert.deepEqual(calls, [[94, 'noteOff', 1, 60], [94, 'play']]);
+  assert.deepEqual(w.said.find(m => m.type === 'heard').tracks, [1]);
+  assert(!w.said.some(m => m.type === 'turn'));
+});
+
+test('Safari farewell stays alive until the last sweep acknowledges it', async () => {
+  const over = new Int32Array(new SharedArrayBuffer(8));
+  const w = await worklet({ engine: silent(), options: { over: over.buffer } });
+  Atomics.store(over, 0, 1);
+  for (let step = 1; step <= 16; ++step) {
+    assert.equal(w.p.process([], w.out), true);
+    assert.equal(Atomics.load(over, 1), 0);
+    assert.equal(w.p.part(), step < 16);
+  }
+  assert.equal(Atomics.load(over, 1), 1);
+  assert.equal(w.p.process([], w.out), false);
+});
+
+test('without shared memory, sleep wins over a turn due on the same block', async () => {
+  const w = await worklet({ engine: silent() });
+  w.p.quiet = 3749;
+  w.p.frames = 1600 - 128;
+  w.p.process([], w.out);
+  assert.deepEqual(w.said.map(m => m.type), ['ready', 'asleep']);
+});
+
+test('waking leaves an outstanding turn in flight until its reply', async () => {
+  const w = await worklet({ engine: silent() });
+  const blocks = () => { for (let i = 0; i < 13; ++i) w.p.process([], w.out); };
+  blocks();
+  w.p.quiet = 3749;
+  w.p.process([], w.out);
+  assert(w.p.asleep);
+  w.p.rouse();
+  blocks();
+  const turns = () => w.said.filter(m => m.type === 'turn').length;
+  assert.equal(turns(), 1);
+  w.tell({ type: 'turn' });
+  blocks();
+  assert.equal(turns(), 2);
+});

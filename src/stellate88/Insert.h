@@ -75,15 +75,6 @@ public:
     InsertProc& operator=(const InsertProc&) = delete;
     ~InsertProc(); // (Insert.cpp)
     void forget(); // (the message thread's: what the audio thread has done with since the effect was changed, freed)
-    void letGo() {
-        delete ringStore.exchange(nullptr);
-        delete ringSpent;
-        delete noticeStore.exchange(nullptr);
-        delete packStore.exchange(nullptr);
-        delete mcNew.exchange(nullptr);
-        delete mcOld.exchange(nullptr);
-        for (auto& f : libStore) delete f.exchange(nullptr);
-    }
     // withRing false: no CHOPPER, TAPE or VINYL, which pass the track dry (a pad strip). lazyRing (the engine's track and
     // group inserts): their 3 s ring (0.55 MB at 48 kHz) is made only when a song first asks for one of the three,
     // off the audio thread (provisionRing); until then it is empty. It is written only while one of them plays, so a
@@ -159,6 +150,15 @@ public:
     float labReduction=0;
 
 private:
+    void letGo() {
+        delete ringStore.exchange(nullptr);
+        delete ringSpent;
+        delete noticeStore.exchange(nullptr);
+        delete packStore.exchange(nullptr);
+        delete mcNew.exchange(nullptr);
+        delete mcOld.exchange(nullptr);
+        for (auto& f : libStore) delete f.exchange(nullptr);
+    }
     void packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     // Prepare the effects pack (section 37) and LAUGH TRACK (section 37.1) in prepare() or on first use.
@@ -176,6 +176,7 @@ private:
     // uses the cached pointers while running, including during reset().
     PackSet* pks = nullptr;
     std::atomic<PackSet*> packStore { nullptr }; // (made off the audio thread, taken up by process())
+    std::atomic<bool> packAsked { false };
     bool packLazy = false;
     void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);

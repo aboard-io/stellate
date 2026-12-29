@@ -108,6 +108,8 @@ runStep('Hot RT Path Debug-Print Scan', () => {
     'src/stellate88/Process.cpp',
     'src/stellate88/AudioGraph.cpp',
     'src/stellate88/Plugin.cpp',
+    'src/stellate88/PluginBlock.h',
+    'src/stellate88/MidiOut.cpp',
     'src/stellate88/Synth.cpp',
     'src/stellate88/Filter.cpp',
     'src/stellate88/Fx.cpp',
@@ -118,14 +120,10 @@ runStep('Hot RT Path Debug-Print Scan', () => {
     const full = path.join(ROOT, rel);
     if (!fs.existsSync(full)) continue;
     const lines = fs.readFileSync(full, 'utf8').split('\n');
-    let ifdefDepth = 0;
     for (let i = 0; i < lines.length; i++) {
       const ln = lines[i];
       const code = ln.replace(/\/\/.*$/, '');
-      if (/^\s*#\s*if/.test(code)) ifdefDepth++;
-      else if (/^\s*#\s*endif/.test(code) && ifdefDepth > 0) ifdefDepth--;
-      if (ifdefDepth > 0) continue;
-      if (/\b(std::cout|std::cerr|s(?:n)?printf\s*\(|printf\s*\(|fprintf\s*\(\s*std)/.test(code)) {
+      if (/\b(std::(?:cout|cerr|to_string|ostringstream|stringstream|format)\b|(?:s?n?|f|vsn?)printf\s*\()/.test(code)) {
         hits.push(`${rel}:${i + 1}: ${ln.trim().slice(0, 90)}`);
       }
     }
@@ -134,7 +132,7 @@ runStep('Hot RT Path Debug-Print Scan', () => {
     for (const h of hits) console.error('  ' + h);
     throw new Error(`${hits.length} debug print(s) or text formatting calls in hot RT path`);
   }
-  console.log(`ok   no unguarded debug prints or printf formatting in ${hotFiles.length} hot RT files`);
+  console.log(`ok   no debug prints or text formatting in ${hotFiles.length} hot RT files`);
 });
 
 // 6. clang-format dry-run on changed/new C++ files (if installed)

@@ -204,18 +204,23 @@ public:
         const int frames = std::max(64, block);
         studio.prepare(sampleRate, frames);
         scratch.setSize(4, frames);
-        prepareMidi();
+        midiOutput.prepare();
         if (leadLines.empty()) for (int i = 0; i <= s88::numTracks; ++i) leadLines.push_back(std::make_unique<s88::PdcLine>(2)); // (60.3: a negative port offset's lead)
         for (auto& l : leadLines) l->reset();
         setLatencySamples(studio.engine().latencySamples() + midiLead()); // ---- MXA-88: the true-peak limiter's lookahead, the PDC's delay (section 69), a negative MIDI offset's lead (60.3)
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
     }
-    void releaseResources() override {}
+    void releaseResources() override {
+#if S88_HAS_JUCE && defined(__APPLE__)
+        studio.engine().setParallelTracks(false);
+        for (auto& group : workgroups) group.clear();
+        inbox.consume([](const auto&) {});
+#endif
+    }
 
 #if S88_HAS_JUCE && defined(__APPLE__)
     void audioWorkgroupContextChanged(const juce::AudioWorkgroup& workgroup) override {
-        for (auto& group : workgroups) group.publish(workgroup);
-        studio.engine().notifyAudioWorkgroupChanged();
+        inbox.post(workgroup);
     }
 
     static bool syncWorkerWorkgroup(void* ctx, int workerIndex, bool leaving) {
@@ -226,8 +231,8 @@ public:
             token = {};
             return false;
         }
-        const auto& wg = self->workgroups[size_t(workerIndex)].read();
         token = {};
+        const auto& wg = self->workgroups[size_t(workerIndex)].read();
         if (!wg) return false;
         wg.join(token); // (it says nothing: the token does)
         return bool(token);
@@ -237,6 +242,13 @@ public:
     void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals noDenormals;
         auto& e = studio.engine();
+#if S88_HAS_JUCE && defined(__APPLE__)
+        inbox.consume([&](const auto& wg) {
+            const int count = e.parallelWorkerCount();
+            for (int w = 1; w <= count; ++w) workgroups[size_t(w)].publish(wg);
+            if (count) e.notifyAudioWorkgroupChanged();
+        });
+#endif
         const int n = buffer.getNumSamples(), channels = buffer.getNumChannels();
         if (n <= 0) { midi.clear(); return; }
         for (int i = 0; i < s88::numParams; ++i) { // host automation into the song
@@ -250,7 +262,7 @@ public:
             if (auto pos = ph->getPosition()) {
                 const auto ppq = pos->getPpqPosition();
                 const auto bpm = pos->getBpm();
-                if (bpm && *bpm > 0) { hostPlaying = pos->getIsPlaying(); tempo = *bpm; position = ppq ? *ppq * 4 : 0; }
+                if (bpm && *bpm > 0) { hostPlaying = pos->getIsPlaying(); tempo = s88::bpmIn(*bpm); position = ppq ? *ppq * 4 : 0; }
             }
         if (tempo <= 0) e.clearHostClock();
         // MTS-ESP (2b.4): a master's tuning, or one sent as MIDI Tuning Standard SysEx, where the song has none
@@ -281,53 +293,25 @@ public:
         const int lead = std::min(s88::PDC_CAP - 1, s88::Engine::midiPortDelays(offMs, rate, portDelay));
 
         midi.clear();
-        MidiPage* page = nullptr;
-        const uint64_t now = outFrame;
-        outFrame += uint64_t(n);
-        const auto send = [&](uint64_t at, const s88::Engine::MidiOut& event) {
-            if (at >= outFrame) return false;
-            if (!page) {
-                auto& next = midiPages[midiIndex];
-                if (!next.ready.load(std::memory_order_acquire)) return false;
-                page = &next;
-            }
-            if (page->count == maxEvents) return false;
-            page->buffer.addEvent(event.b, event.n, int(std::max(at, now) - now));
-            ++page->count;
-            return true;
-        };
-        int keep = 0;
-        for (int i = 0; i < nLate; ++i) {
-            const auto& pending = late[size_t(i)];
-            if (!send(pending.at, pending.e)) late[size_t(keep++)] = pending;
-        }
-        nLate = keep;
-
+        midiOutput.buffer = &midi;
+        midiQueue.begin(midiOutput, n, portDelay);
+        e.setMidiSink(&midiQueue);
         e.live(!isNonRealtime());
         s88::renderPluginBlocks(buffer.getArrayOfWritePointers(), channels, getTotalNumInputChannels(), tracks, n,
                                 scratch.getArrayOfWritePointers(), scratch.getNumSamples(), midiEvents.data(), nm,
                                 [&](const s88::PluginBlock& block) {
+            midiQueue.base = block.base;
             e.setInput(block.inL, block.inR);
-            if (tempo > 0) e.setHostClock(hostPlaying, tempo, position + block.base * tempo / (15 * rate));
+            if (tempo > 0) e.setHostClock(hostPlaying, tempo, block.position16(hostPlaying, position, tempo, rate));
             e.process(block.left, block.right, block.hasTracks ? block.tracks : nullptr, block.size, block.events, block.count);
             if (!leadLines.empty()) {
                 leadLines[0]->run(block.left, block.right, block.size, lead);
                 for (int t = 0; t < s88::numTracks; ++t) if (block.tracks[t * 2])
                     leadLines[size_t(t + 1)]->run(block.tracks[t * 2], block.tracks[t * 2 + 1], block.size, lead);
             }
-            const s88::Engine::MidiOut* ev = nullptr;
-            const int k = e.midiOut(ev);
-            for (int i = 0; i < k; ++i) {
-                const auto at = now + uint64_t(block.base) + uint64_t(ev[i].offset)
-                              + uint64_t(portDelay[std::clamp(int(ev[i].port) - 1, 0, 3)]);
-                if (!send(at, ev[i]) && nLate < int(late.size())) late[size_t(nLate++)] = { at, ev[i] };
-            }
         });
-        if (page) {
-            page->buffer.swapWith(midi);
-            page->ready.store(false, std::memory_order_release);
-            midiIndex = (midiIndex + 1) % midiPages.size();
-        }
+        e.setMidiSink(nullptr);
+        midiOutput.buffer = nullptr;
     }
 
     // ------------------------------------------------------------------ state
@@ -426,7 +410,7 @@ public:
             const auto* pcm = v.getProperty("pcm").getBinaryData();
             s88::Sample s;
             s.name = v.getProperty("name").toString().toStdString();
-            s.group = "U" + std::to_string(bank.samples.size());
+            s.group = (juce::String("U") + juce::String(int(bank.samples.size()))).toStdString();
             s.cat = "USER";
             s.user = true;
             s.root = v.getProperty("root", 60);
@@ -544,7 +528,7 @@ private:
     juce::ThreadPool sungPool { 1 };
     void timerCallback() override {
         const std::lock_guard<std::mutex> lock(studioLock);
-        prepareMidi();
+        midiOutput.prepare();
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
         studio.idle();
         makeSung();
@@ -563,30 +547,49 @@ private:
     std::array<juce::AudioParameterFloat*, s88::numParams> params {};
     std::array<float, s88::numParams> lastParam {};
     std::array<s88::MidiEvent, 1024> midiEvents {};
-    struct LateOut { uint64_t at = 0; s88::Engine::MidiOut e; }; // (MIDI out held for a later block by its port's offset)
-    std::array<LateOut, 1024> late {};
-    int nLate = 0;
-    uint64_t outFrame = 0;
     juce::AudioBuffer<float> scratch { 4, 4096 };
-    // JUCE does not expose the host buffer's capacity. After a swap even
-    // an empty buffer can have zero capacity. Refill on the message thread.
-    static constexpr int maxEvents = 2 * s88::Engine::maxMidiOut;
-    struct MidiPage {
-        juce::MidiBuffer buffer;
-        int count = 0;
-        std::atomic<bool> ready { false };
-    };
-    std::array<MidiPage, 64> midiPages;
-    size_t midiIndex = 0;
-    void prepareMidi() {
-        for (auto& page : midiPages) if (!page.ready.load(std::memory_order_acquire)) {
-            page.buffer.clear();
-            page.buffer.ensureSize(maxEvents * 16); // 3 bytes + JUCE timestamp and length
-            page.count = 0;
-            page.ready.store(true, std::memory_order_release);
+    s88::PluginMidi midiQueue;
+
+    // JUCE 9 MidiBuffer::clear uses clearQuick. Reuse that storage forever,
+    // including offline. Only a new or undersized host buffer needs a swap.
+    struct MidiOutput final : s88::PluginMidi::Output {
+        juce::MidiBuffer* buffer = nullptr;
+        struct Spare {
+            juce::MidiBuffer midi;
+            std::atomic<bool> ready {false};
+        };
+        std::array<Spare, 4> spares;
+
+        void prepare() {
+            for (auto& spare : spares) if (!spare.ready.load(std::memory_order_acquire)) {
+                spare.midi.clear();
+                spare.midi.ensureSize(16 * s88::Engine::maxMidiOut * 9);
+                spare.ready.store(true, std::memory_order_release);
+            }
         }
-    }
+
+        bool send(const s88::Engine::MidiOut& e, int frame) override {
+            // In the pinned JUCE Array, getLock() returns the ArrayBase
+            // itself. Its capacity is in bytes for MidiBuffer::data.
+            using Storage = juce::ArrayBase<juce::uint8, juce::DummyCriticalSection>;
+            const int available = static_cast<const Storage&>(buffer->data.getLock()).capacity();
+            const int used = buffer->data.size();
+            if (available - used < 6 + e.n) { // int32 time + uint16 length
+                for (auto& spare : spares) {
+                    if (!spare.ready.load(std::memory_order_acquire)) continue;
+                    if (static_cast<const Storage&>(spare.midi.data.getLock()).capacity() - used < 6 + e.n) return false;
+                    spare.midi.addEvents(*buffer, 0, -1, 0);
+                    spare.midi.swapWith(*buffer);
+                    spare.ready.store(false, std::memory_order_release);
+                    return buffer->addEvent(e.b, e.n, frame);
+                }
+                return false;
+            }
+            return buffer->addEvent(e.b, e.n, frame);
+        }
+    } midiOutput;
 #if S88_HAS_JUCE && defined(__APPLE__)
+    s88::WorkgroupInbox<juce::AudioWorkgroup> inbox;
     std::array<s88::WorkgroupMailbox<juce::AudioWorkgroup>, s88::kMaxDagWorkers + 1> workgroups;
     std::array<juce::WorkgroupToken, s88::kMaxDagWorkers + 1> workgroupTokens {};
 #endif

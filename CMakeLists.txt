@@ -966,6 +966,10 @@ add_test(NAME s88dspmatrix COMMAND s88dspmatrix WORKING_DIRECTORY ${CMAKE_BINARY
 add_executable(s88rtcontract tests/s88_rt_contract.cpp)
 target_link_libraries(s88rtcontract PRIVATE s88_engine Threads::Threads)
 target_compile_definitions(s88rtcontract PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_compile_definitions(s88rtcontract PRIVATE S88_WRAP_MALLOC)
+  target_link_options(s88rtcontract PRIVATE -Wl,--wrap=malloc,--wrap=free,--wrap=calloc,--wrap=realloc)
+endif()
 add_test(NAME s88rtcontract COMMAND s88rtcontract WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # State round-trip (bit-identical save/load across all factory songs) & adversarial JSON resilience

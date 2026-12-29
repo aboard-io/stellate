@@ -2,9 +2,12 @@
 // Learned from Shortcircuit XT (strict lock-free/alloc-free audio thread + messaging stress)
 // and Surge XT (block-size invariance across odd/small/large buffers).
 //
-// Compiled with -DS88_TEST_RT_ALLOC_GUARD to count C++ new/delete calls on the guarded thread.
+// Guard C++ and supported C heap calls across the renderer and its workers.
 #ifndef S88_TEST_RT_ALLOC_GUARD
 #define S88_TEST_RT_ALLOC_GUARD
+#endif
+#ifdef __APPLE__
+#define S88_TEST_WRAP_DARWIN
 #endif
 #define S88_TEST_RT_ALLOC_GUARD_IMPL
 #include "s88_test_kit.h"
@@ -12,6 +15,7 @@
 #include "../src/stellate88/PluginBlock.h"
 #include "../src/stellate88/Insert.h"
 #include "../src/stellate88/Filter.h"
+#include "../src/stellate88/Net.h"
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -44,7 +48,7 @@ template<class Render>
 static void checkRender(Suite& t, const std::string& name, Render render) {
     size_t allocations, frees, bytes;
     {
-        ScopedNoAlloc guard;
+        ScopedNoAlloc guard(true);
         render();
         allocations = guard.allocCount();
         frees = guard.freeCount();
@@ -52,6 +56,72 @@ static void checkRender(Suite& t, const std::string& name, Render render) {
     }
     t.check(!allocations && !frees, name + ": " + std::to_string(allocations) + " allocations (" +
             std::to_string(bytes) + " bytes), " + std::to_string(frees) + " frees");
+}
+
+// Calls through volatile pointers must survive Release allocation elision.
+static void testGuard(Suite& t) {
+    const auto probe = [&](const char* name, auto allocate) {
+        size_t made, freed;
+        {
+            ScopedNoAlloc guard(true);
+            allocate();
+            made = guard.allocCount();
+            freed = guard.freeCount();
+        }
+        t.check(made == 1 && freed == 1, std::string(name) + " counted once in each direction");
+    };
+    probe("ordinary new/delete", [] { ::operator delete(::operator new(37)); });
+    probe("aligned array new/delete", [] {
+        auto* p = ::operator new[](37, std::align_val_t(128), std::nothrow);
+        ::operator delete[](p, std::align_val_t(128));
+    });
+    probe("aligned new/delete", [] {
+        auto* p = ::operator new(37, std::align_val_t(128));
+        ::operator delete(p, std::align_val_t(128));
+    });
+#if defined(__APPLE__) || defined(S88_WRAP_MALLOC)
+    probe("malloc/free", [] {
+        auto volatile alloc = &std::malloc;
+        std::free(alloc(37));
+    });
+    probe("calloc/free", [] {
+        auto volatile alloc = &std::calloc;
+        std::free(alloc(7, 13));
+    });
+    probe("realloc/free", [] {
+        auto volatile alloc = &std::realloc;
+        std::free(alloc(nullptr, 37));
+    });
+#endif
+    AudioGraph graph;
+    std::atomic<bool> done {false};
+    graph.start(1);
+    probe("workgroup worker", [&] {
+        graph.setAudioWorkgroupSync([](void* ctx, int, bool leaving) {
+            if (!leaving && !static_cast<std::atomic<bool>*>(ctx)->load()) {
+                ::operator delete(::operator new(37));
+                static_cast<std::atomic<bool>*>(ctx)->store(true);
+            }
+            return !leaving;
+        }, &done);
+        for (int i = 0; !done && i < 1000; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        graph.setAudioWorkgroupSync(nullptr, nullptr);
+    });
+    graph.stop();
+}
+
+static void testLongWord(Suite& t) {
+    Studio st;
+    st.prepare(48000, 256);
+    t.check(st.setSong(std::string(R"({"v":3,"bpm":120,"tracks":[{"name":"sing",
+        "patch":{"algo":11,"ops":[{"type":"VOICE","level":100}]},"patterns":[{"name":"A","len":16,
+        "notes":[{"s":0,"n":60,"l":6,"v":100,"w":"supercalifragilisticexpialidocious"}]}]}],"scenes":[{"id":"s1","pats":[0]}],"sections":[{"scene":"s1","bars":2}]})")), "loaded long word");
+    st.command({Command::Play});
+    float l[256], r[256];
+    checkRender(t, "long lyric", [&] {
+        for (int i = 0; i < 16; ++i) st.engine().process(l, r, nullptr, 256, nullptr, 0);
+    });
+    t.check(st.engine().status().speechN > 0, "the voice sang");
 }
 
 static void testZeroAudioThreadAllocations(Suite& t) {
@@ -98,6 +168,13 @@ static void testZeroAudioThreadAllocations(Suite& t) {
             st.engine().process(L.data(), R.data(), nullptr, n, nullptr, 0);
         }
     });
+    st.engine().setParallelTracks(true, 2);
+    t.check(st.engine().parallelTracks() && st.engine().parallelWorkerCount() == 2, "worker pool published");
+    checkRender(t, "parallel render including first worker block", [&] {
+        for (int b = 0; b < 16; ++b) st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0);
+    });
+    st.engine().setParallelTracks(false);
+    t.check(!st.engine().parallelTracks() && !st.engine().parallelWorkerCount(), "worker pool stopped");
     t.check(st.engine().status().playing, "playing before song change");
     auto next = Json::parse(loadTestSongJson());
     next.set("seed", 137);
@@ -150,6 +227,11 @@ static void testInserts(Suite& t) {
         ip.prepare(48000.0, true, true, true);
         for (int pass = 0; pass < 2; ++pass) {
             slot.prog = pass;
+            if (type == INS_NOTICE) slot.p[notice::EARLY] = pass ? 8 : 2;
+            if (type == INS_VERBLAB) {
+                slot.p[4] = pass ? 45.f : 91.f; // reverse after convolution
+                slot.p[53] = 60;
+            }
             ip.provisionRing(type);
             ip.provisionPack(type);
             ip.provisionSteps(slot);
@@ -158,18 +240,80 @@ static void testInserts(Suite& t) {
             if (fxl::isLib(type)) t.check(ip.hasLib(type), "library effect published");
             if (InsertProc::packed(type)) t.check(ip.hasPack(), "pack published");
             checkRender(t, INSERT_NAMES[type], [&] {
-                for (int b = 0; b < 8; ++b) {
+                for (int b = 0; b < (type == INS_NOTICE ? 256 : 8); ++b) {
                     std::fill_n(L, 256, .1f);
                     std::fill_n(R, 256, -.1f);
-                    ip.process(slot, L, R, 256, clk, 1u, &ctx);
+                    if (type == INS_NOTICE) for (int i = 0; i < 256; ++i) {
+                        const int age = (b * 256 + i) % 16384;
+                        L[i] = R[i] = float(.6 * std::exp(-age / 900.) * std::sin(age * .31));
+                    }
+                    float scratch[512];
+                    ip.routed(scratch, insertLatency(slot, song, clk.sr), slot, L, R, 256, clk, 1u, &ctx);
                     clk.pos16 += 256 * clk.inc16;
                 }
             });
             if (type == INS_USER)
                 t.check(pass ? L[255] < -.2f : L[255] > .2f, "heard the selected USER program");
-            ip.forget();
+            if (type == INS_NOTICE) t.check(ip.shadows() > 0, "hits cast shadows");
+            if (pass && (type == INS_NOTICE || type == INS_VERBLAB)) {
+                size_t freed;
+                {
+                    ScopedNoAlloc guard;
+                    ip.forget();
+                    freed = guard.freeCount();
+                }
+                t.check(freed > 0, std::string("retired storage collected: ") + INSERT_NAMES[type]);
+            } else ip.forget();
         }
     }
+    InsertProc packed;
+    packed.prepare(48000, true, true, true);
+    std::atomic<int> ready {0};
+    const auto request = [&] {
+        ++ready;
+        while (ready < 2) std::this_thread::yield();
+        packed.provisionPack(INS_LAUGH);
+    };
+    std::thread publisher(request);
+    request();
+    publisher.join();
+    if (t.check(packed.hasPack(), "concurrent pack provision")) {
+        auto* first = &packed.doomed();
+        checkRender(t, "already provisioned", [&] { packed.provisionPack(INS_LAUGH); });
+        t.check(first == &packed.doomed(), "pack stays published");
+    }
+
+    ctx.note = 60;
+    ctx.held = ctx.running = true;
+    for (const std::string kind : {"drone", "tabletop", "fourth", "net", "test delay"}) {
+        InsertSlot slot;
+        slot.type = INS_USER;
+        if (kind == "drone") slot.drone = drone::read(R"({"voices":[{"ratio":4,"level":70,"cube":"SAW"}],"level":80})");
+        if (kind == "tabletop") slot.tabletop = tabletop::read(R"({"chosen":0,"things":[{"slot":0,"kind":"marimba"}]})");
+        if (kind == "fourth") slot.fourth = fourth::read(R"({"arbors":[[16]],"box":{"arbor":0,"pins":[[0,0.2,12,0.05]]}})");
+        if (kind == "net") slot.net = std::make_shared<std::string>(graph::libraryText(0));
+        if (kind == "test delay") { slot.type = INS_TEST_DELAY; slot.p[0] = 17; }
+        InsertProc ip;
+        ip.prepare(48000, true, true, true);
+        ip.provisionTest(slot.type);
+        ip.provisionMicro(slot, song);
+        t.check(ip.madeFor(slot, song) && (!slot.net || slot.netNum), "provisioned " + kind);
+        if (slot.tabletop) t.check(slot.tabletop->things == 1, "table has its instrument");
+        if (slot.fourth) t.check(slot.fourth->works.disc[0].pins == 1, "music box has its pin");
+        float scratch[512];
+        const int delay = insertLatency(slot, song, clk.sr);
+        clk.pos16 = 0;
+        checkRender(t, kind, [&] {
+            for (int b = 0; b < 32; ++b) {
+                std::fill_n(L, 256, .1f);
+                std::fill_n(R, 256, -.1f);
+                ip.routed(scratch, delay, slot, L, R, 256, clk, 1u, &ctx);
+                clk.pos16 += 256 * clk.inc16;
+            }
+        });
+        if (slot.type == INS_TEST_DELAY) t.check(ip.latency() == 17, "test delay ran");
+    }
+
 }
 
 static void testRecording(Suite& t) {
@@ -214,6 +358,78 @@ static void testRoomAllocations(Suite& t) {
         }
     });
     t.check(peak > 0.05f, "the room is heard");
+}
+
+static void testPluginEvents(Suite& t) {
+    PluginBlock slice;
+    slice.base = 48000;
+    t.check(slice.position16(false, 7, 120, 48000) == 7, "stopped position stays put");
+    for (double bpm : {.1, 120., 2000.})
+        t.check(slice.position16(true, 7, bpm, 48000) == 7 + bpmIn(bpm) / 15, "slice follows engine tempo");
+
+    struct Output final : PluginMidi::Output {
+        int room = 0, count = 0, offs = 0, offset = -1;
+        bool send(const Engine::MidiOut& e, int frame) override {
+            if (!room) return false;
+            --room;
+            ++count;
+            if ((e.b[0] & 0xf0) == 0x80) ++offs;
+            offset = frame;
+            return true;
+        }
+    } out;
+    PluginMidi queue;
+    int delays[4] {0, 32, 0, 0};
+    Engine::MidiOut on {3, 1, 3, {0x90, 60, 110}}, off {7, 2, 3, {0x80, 60, 64}};
+    bool timed = true;
+    checkRender(t, "offline MIDI without timer", [&] {
+        for (int i = 0; i < 10000; ++i) {
+            out.room = 2;
+            queue.begin(out, 32, delays);
+            if (i) timed &= out.offset == 7;
+            queue.event(on);
+            timed &= out.offset == 3;
+            queue.event(off);
+        }
+        out.room = 1;
+        queue.begin(out, 32, delays);
+    });
+    t.check(timed && out.count == 20000 && out.offs == 10000, "no starvation or stale offsets");
+    checkRender(t, "MIDI overflow", [&] {
+        out.room = 0;
+        queue.begin(out, 128, delays);
+        for (int i = 0; i < 20000; ++i) queue.event(on);
+        for (int i = 0; i < 3000; ++i) queue.event(off);
+        // The next two blocks fill too. New traffic must not jump
+        // ahead of the releases stranded by the initial burst.
+        for (int b = 0; b < 2; ++b) {
+            out.room = 16 * Engine::maxMidiOut;
+            queue.begin(out, 128, delays);
+            for (int i = 0; i < 16 * Engine::maxMidiOut; ++i) queue.event(on);
+        }
+    });
+    t.check(out.offs == 13000, "releases survive a full queue");
+
+    out.room = 30000;
+    queue.begin(out, 128, delays);
+    Studio st;
+    st.prepare(48000, 256);
+    st.setSong(std::string(R"({"v":3,"tracks":[{"midiPort":1,"midiLocal":false,"patterns":[{"len":16}]}]})"));
+    float l[256], r[256];
+    auto& engine = st.engine();
+    engine.process(l, r, nullptr, 256, nullptr, 0);
+    MidiEvent burst[1024];
+    for (auto& note : burst) note = {0, 0x90, 60, 100};
+    burst[1023] = {1, 0x80, 60, 64};
+    out = {};
+    out.room = 4096;
+    checkRender(t, "engine MIDI burst", [&] {
+        engine.setMidiSink(&queue);
+        queue.begin(out, 256, delays);
+        engine.process(l, r, nullptr, 256, burst, 1024);
+        engine.setMidiSink(nullptr);
+    });
+    t.check(out.offs == 1023, "all retriggers and final release beyond the packet limit");
 }
 
 static void testPluginBuffers(Suite& t) {
@@ -264,6 +480,31 @@ static void testPluginBuffers(Suite& t) {
     }
 }
 
+static void testInbox(Suite& t) {
+    WorkgroupInbox<std::shared_ptr<int>> inbox;
+    WorkgroupMailbox<std::shared_ptr<int>> group;
+    auto initial = std::make_shared<int>(-1);
+    std::weak_ptr<int> reference = initial;
+    inbox.post(initial);
+    initial.reset();
+    inbox.consume([&](const auto& value) { group.publish(value); });
+    const auto& joined = group.read();
+    std::atomic<int> running {2};
+    auto publish = [&] {
+        for (int i = 0; i < 10000; ++i) inbox.post(std::make_shared<int>(i));
+        --running;
+    };
+    std::thread a(publish), b(publish);
+    while (running) inbox.consume([&](const auto& value) { group.publish(value); });
+    a.join();
+    b.join();
+    inbox.consume([&](const auto& value) { group.publish(value); });
+    t.check(joined && *joined == -1, "joined workgroup stays pinned");
+    t.check(*group.read() == 9999, "last host workgroup published");
+    group.clear();
+    t.check(reference.expired(), "stopped mailbox released its handles");
+}
+
 static void testWorkgroupChange(Suite& t) {
     struct Counts { std::atomic<int> joins {0}, leaves {0}, tasks {0}; } first, second;
     const auto sync = [](void* ctx, int, bool leaving) {
@@ -294,9 +535,66 @@ static void testWorkgroupChange(Suite& t) {
         }
     });
     t.check(joined(second), "workers joined the replacement group");
+    graph.setAudioWorkgroupSync(nullptr, nullptr);
+    t.check(second.joins == second.leaves, "old context unused on return");
+    Counts failed;
+    graph.setAudioWorkgroupSync([](void* ctx, int, bool leaving) {
+        if (leaving) ++static_cast<Counts*>(ctx)->leaves;
+        else ++static_cast<Counts*>(ctx)->joins;
+        return false;
+    }, &failed);
+    t.check(joined(failed), "failed joins attempted");
     graph.stop();
+    t.check(!failed.leaves, "failed join has no leave");
     t.check(first.tasks == 800, "all jobs ran");
     t.check(first.joins == first.leaves && second.joins == second.leaves, "balanced workgroup hooks");
+}
+
+static void testOutside(Suite& t) {
+    struct Plugin final : ExternalPluginInstance {
+        PluginSlotSpec info;
+        std::atomic<bool> entered {false}, resume {false};
+        const PluginSlotSpec& spec() const override { return info; }
+        void prepare(double, int) override {}
+        void reset() override {}
+        void process(float* const*, int, float* const*, int, int, const ExternalMidiMsg*, int) override {
+            entered = true;
+            while (!resume.load()) std::this_thread::yield();
+        }
+        int latencySamples() const override { return 0; }
+        bool setParam(uint32_t, float) override { return false; }
+        float getParam(uint32_t) const override { return 0; }
+        bool getState(std::vector<uint8_t>&) const override { return false; }
+        bool setState(const std::vector<uint8_t>&) override { return false; }
+    };
+    Studio st;
+    st.prepare(48000, 256);
+    auto& e = st.engine();
+    st.setSong(loadTestSongJson());
+    st.command({Command::Play});
+    auto plugin = std::make_shared<Plugin>();
+    auto slot = std::make_shared<ExternalHostSlot>();
+    slot->live = plugin;
+    std::weak_ptr<ExternalHostSlot> old = slot;
+    e.setExternalInstrumentSlot(0, std::move(slot));
+    size_t calls = 0;
+    std::atomic<bool> done {false};
+    std::thread audio([&] {
+        float l[256], r[256];
+        ScopedNoAlloc guard;
+        e.process(l, r, nullptr, 256, nullptr, 0);
+        calls = guard.allocCount() + guard.freeCount();
+        done = true;
+    });
+    while (!plugin->entered && !done) std::this_thread::yield();
+    e.setExternalInstrumentSlot(0, nullptr);
+    e.collectGarbage();
+    t.check(plugin->entered && !old.expired(), "outside instrument retained during processing");
+    plugin->resume = true;
+    audio.join();
+    t.check(!calls && !old.expired(), "audio thread did not release the instrument");
+    e.collectGarbage();
+    t.check(old.expired(), "control thread reclaimed the instrument");
 }
 
 static void testThreadedLockFreeStress(Suite& t) {
@@ -314,8 +612,10 @@ static void testThreadedLockFreeStress(Suite& t) {
     std::atomic<double> maxObserved { 0.0 };
     std::atomic<int> blocksDone { 0 };
 
+    size_t heapCalls = 0;
     std::thread audioThread([&]() {
         std::vector<float> L(256, 0.f), R(256, 0.f);
+        ScopedNoAlloc guard;
         for (int b = 0; b < 400; ++b) {
             st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0);
             double pk = 0.0;
@@ -329,6 +629,7 @@ static void testThreadedLockFreeStress(Suite& t) {
             if (pk > maxObserved.load(std::memory_order_relaxed)) maxObserved.store(pk, std::memory_order_relaxed);
             blocksDone.fetch_add(1, std::memory_order_relaxed);
         }
+        heapCalls = guard.allocCount() + guard.freeCount();
         done.store(true, std::memory_order_release);
     });
 
@@ -360,6 +661,7 @@ static void testThreadedLockFreeStress(Suite& t) {
         std::this_thread::sleep_for(std::chrono::microseconds(50));
     }
     audioThread.join();
+    t.check(!heapCalls, "stress render free of heap calls");
 
     t.check(blocksDone.load() == 400, "audio thread completed all 400 blocks");
     t.check(!audioBad.load(), "no NaN/Inf across concurrent audio + message threads");
@@ -420,12 +722,17 @@ static void testBlockSizeInvariance(Suite& t) {
 
 int main(int argc, char** argv) {
     Suite suite("s88rtcontract");
+    suite.add("guard", testGuard);
+    suite.add("long-word", testLongWord);
     suite.add("zero-audio-thread-allocations", testZeroAudioThreadAllocations);
     suite.add("provisioned-inserts", testInserts);
     suite.add("looper-recording", testRecording);
     suite.add("a-band-in-a-room-allocates-nothing", testRoomAllocations);
+    suite.add("plugin-events", testPluginEvents);
     suite.add("plugin-buffers", testPluginBuffers);
+    suite.add("workgroup-inbox", testInbox);
     suite.add("workgroup-changes", testWorkgroupChange);
+    suite.add("outside", testOutside);
     suite.add("threaded-lock-free-stress", testThreadedLockFreeStress);
     suite.add("block-size-invariance", testBlockSizeInvariance);
     return suite.run(argc, argv);

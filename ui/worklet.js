@@ -357,7 +357,7 @@ class S88Processor extends AudioWorkletProcessor {
   rouse() {
     this.quiet = 0;
     if (!this.asleep) return;
-    this.asleep = false; this.owed = false;
+    this.asleep = false; // a pending turn still owns the next tidy()
     if (this.meter) this.meter.reset();
   }
   /** a silent block more: is it time to rest? @param {S88EngineModule} m */
@@ -638,7 +638,7 @@ class S88Processor extends AudioWorkletProcessor {
 
   /** @param {Float32Array[][]} inputs @param {Float32Array[][]} outputs */
   process(inputs, outputs) {
-    if (this.disposed) return false;
+    if (this.disposed) return this.sweeps > 0 && this.sweeps < SWEEPS;
     if (this.over && Atomics.load(this.over, 0)) {
       // awaitEnd does the collection between blocks. Without waitAsync,
       // drop the references and acknowledge directly, without a sweep.
@@ -741,12 +741,13 @@ class S88Processor extends AudioWorkletProcessor {
     if (this.frames >= sampleRate / 30) { // the status, as the plugin's editor sends it; the tape's picture every so often
       this.frames = 0;
       this.wall = t0 / 1000;
-      if (!this.owed) {
+      // OfflineAudioContext can finish the entire song before the page echoes a turn.
+      if (this.rehearsal) { this.tidy(); return true; }
+      if (!this.asleep && !this.owed) {
         this.owed = true; this.dueWall = t0;
         if (this.bell) { Atomics.add(this.bell, BELL, 1); Atomics.notify(this.bell, BELL); }
         else if (!this.ahead) this.port.postMessage(TURN);
       }
-      if (this.rehearsal) return true;
     }
     const ms = globalThis.__s88now() - t0, J = this.js;
     if (meter) meter.time(t0, ms);
