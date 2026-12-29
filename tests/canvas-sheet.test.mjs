@@ -149,6 +149,14 @@ test('a slide sends the last bend once per frame to its key and releases without
     fire(win,'pointercancel');Object.assign(M,{pitchBend,noteOn,noteOff});
   }
 });
+test('after a take the drawing is heard again',()=>{
+  if(byClass('hw-board'))byKey('close-paper').onclick();
+  frame(400);assert(A.audition.holds('chalk'));
+  M.transport.rec=true;M.previewPattern(M.song);frame(416);
+  assert(!A.audition.holds('chalk'),'not while recording');
+  M.transport.rec=false;frame(432);
+  assert(A.audition.holds('chalk'));
+});
 test('Space blur and a Paper tap with any tool',()=>{
   sheet.focus();fire(sheet,'keydown',{key:' '});fire(win,'blur');
   for(const key of '123456'){
@@ -185,6 +193,17 @@ test('canceled Paper erase leaves the writing in place',()=>{
     else assert(count()<before,'lifting at the same point really erases');
   }
   byKey('close-paper').onclick();
+});
+test('a new song takes nothing from the Paper that was open',async()=>{
+  const was=H.clone(M.song), t=A.hand.boards(M.song)[0];assert(t>=0);
+  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  const board=byClass('hw-board');resize();board.setPointerCapture=noop;
+  const contact={isPrimary:true,pointerType:'touch',clientX:80,clientY:78};
+  fire(board,'pointerdown',contact);fire(win,'pointerup');fire(board,'pointerup');
+  await C.exec('song.init',{},{confirmed:true});
+  assert.deepEqual(A.hand.boards(M.song),[]);
+  assert(A.audition.holds('chalk'));
+  window.S88Doc.load(was);
 });
 test('keyboard targets over the drawing',()=>{
   for(const k of ['chord-0','progressions','bar-0','paper-copy-'+A.hand.boards(M.song)[0],'paper-'+A.hand.boards(M.song)[0]])assert.equal(byKey(k)?.tagName,'BUTTON',k);

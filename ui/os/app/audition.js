@@ -36,6 +36,7 @@ const recording = () => M.transport?.rec || M.rec || M.audioRec?.state || M.audi
 /** Hear play(song) in place of the song. With nothing to try, OWNER lets go
  * of its own audition and leaves another room's alone. */
 function hold(owner, tried) {
+  if (tried && !preview && recording()) return;
   if (tried && (!tried.pat || M.song.tracks[tried.t]?.patterns[tried.p] !== tried.pat))
     tried = null;
   if (!tried && preview?.owner !== owner) return;

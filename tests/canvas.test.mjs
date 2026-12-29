@@ -243,6 +243,10 @@ test('a copy in other bars is a part of its own, and a silenced note is missing 
   const at = s => Cells.clips(s, 0).flatMap(c => Cells.notes(s, 0, c)).filter(h => h.note.ink).map(h => h.at);
   assert.deepEqual(at(M.song), [4, 36]); assert(K.saved(M.song, 0), 'copied');
   assert.deepEqual(at(K.played(M.song)), [4, 36]);
+  draw(0, K.stroke(0, [[40, 6700, 90]]));
+  const every = s => Cells.clips(s, 0).flatMap(c => Cells.notes(s, 0, c)).map(h => h.at);
+  assert.deepEqual(every(K.played(M.song)), [4, 36, 40]);
+  run('chalk.save', { t: 0 }); assert.deepEqual(every(M.song), [4, 36, 40]); assert(K.saved(M.song, 0));
 });
 test('a file of notes has the drawing that is not in the grid', async () => {
   await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); assert(!K.saved(M.song, 0));

@@ -53,6 +53,8 @@ test('a preview slide belongs to one note through release',async()=>{
   e.play(.1);assert.equal(hz(e),440);
   e.call('noteOff',0,57);assert.equal(hz(e),440);
   e.play(1);e.call('noteOn',0,57,110);assert.equal(hz(e),220);
+  e.call('noteOff',0,57);e.play(1);e.call('noteOn',0,57,110);e.call('pitchBend',0,0,57);
+  assert(Math.abs(pitchOf(e.play(.03)).hz-220)<4,'no chirp from the last slide');
 });
 test('soft release keeps the wheel active until it moves',async()=>{
   const e=await engine(s);
@@ -61,4 +63,19 @@ test('soft release keeps the wheel active until it moves',async()=>{
   const tail=()=>{const a=e.play(.03);assert(rms(a)>.0001);return Math.round(pitchOf(a).hz);};
   assert.equal(tail(),440);
   e.call('pitchBend',0,0);e.play(.04);assert.equal(tail(),220);
+});
+
+for(const r of [1,5000])test('the next sung syllable starts free of the last voice, release '+r,async()=>{
+  process.env.ENGINE=process.env.S88_ENGINE_DIR || 'ui';
+  const {patchOf,start}=await import('../tools/sing/engine/hear.mjs');
+  const e=await start();
+  const notes=[{s:1,n:60,v:100,l:4,w:'la',x:{b:[0,12,4,12]}},{s:8,n:64,l:8,w:'la',v:100}];
+  const patch=patchOf({env:{a:1,d:1,s:100,r}});
+  const song={v:4,bpm:120,tracks:[{mode:1,patch,patterns:[{len:64,notes}],level:80}]};
+  e.call('setSong',JSON.stringify(song)); e.process(4800);e.call('play');
+  // The singer starts her consonant before the new synth voice strikes.
+  // Check that precise entrance, including phase. The steady vowel alone
+  // sounds at the correct frequency even with the stale expression bug.
+  const onset=e.process(96000)[0].subarray(42000,54000);
+  assert.equal(createHash('sha256').update(onset).digest('hex'),'4ca58954be5a286efcb77f5d5ba9558673530cf96b4a0892f257657a6ef04b29');
 });

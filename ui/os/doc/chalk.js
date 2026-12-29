@@ -290,6 +290,8 @@ function signature(s, t) {
   }
   return signatures.get(list);
 }
+/** the steps the drawing was written to: drawn notes copied to other bars are a part like any other */
+const own = tr => { const { put } = of(tr), spb = Cells().steps(tr); return at => put.some((from, i) => !(i % 2) && at >= from * spb && at < (from + put[i + 1]) * spb); };
 function saved(s, t) {
   const tr = s.tracks[t], c = of(tr);
   if (!c.put.length) return !c.strokes.length || !signature(s, t).heard.length;
@@ -298,8 +300,7 @@ function saved(s, t) {
   if (c.sum !== sig.sum && c.sum !== (sig.legacy ??= sum(sig.heard))) return false;
   if (sig.patterns !== tr.patterns) {
     const keys = l => l.map(q => M().note({ ...Music().bare(q), s: q.s })).sort((a, b) => a.s - b.s || a.n - b.n);
-    const spb = Cells().steps(tr), ours = at => c.put.some((from, i) => !(i % 2) && at >= from * spb && at < (from + c.put[i + 1]) * spb);
-    const ink = [];
+    const ours = own(tr), ink = [];
     // (a copy put in other bars is an ordinary part by now; a drawn note that chance leaves out is missing)
     for (const l of Cells().clips(s, t)) for (const h of Cells().notes(s, t, l)) if (h.note.ink && !h.quiet && ours(h.at)) ink.push({ ...h.note, s: h.at });
     sig.matches = O.equal(keys(sig.written), keys(ink));
@@ -309,11 +310,11 @@ function saved(s, t) {
 }
 /** what a track plays in some bars but the notes that were drawn, with its lanes: what the drawing is put beside */
 function beside(s, t, from, to) {
-  const tr = s.tracks[t], spb = Cells().steps(tr), a = from * spb, b = to * spb, out = [], lanes = new Map();
+  const tr = s.tracks[t], spb = Cells().steps(tr), a = from * spb, b = to * spb, out = [], lanes = new Map(), ours = own(tr);
   let mangles = [], most = 0;
   for (const c of Cells().clips(s, t)) {
     if (c.to <= a || c.from >= b) continue;
-    for (const h of Cells().notes(s, t, c)) if (!h.quiet && h.at >= a && h.at < b && !h.note.ink) out.push({ ...Music().bare(h.note), s: h.at - a });
+    for (const h of Cells().notes(s, t, c)) if (!h.quiet && h.at >= a && h.at < b && !(h.note.ink && ours(h.at))) { const { ink, ...q } = Music().bare(h.note); out.push({ ...q, s: h.at - a }); }
     const q = Cells().kept(s, t, c.from / spb), lo = Math.max(a, c.from), hi = Math.min(b, c.to), at = q.notes.at - c.from;
     if (hi - lo > most) { most = hi - lo; mangles = q.notes.src.mangles || []; }
     for (const { l, key, vals } of Music().lanesOf(q.notes.src, at + lo, at + hi)) {

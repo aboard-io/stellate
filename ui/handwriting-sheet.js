@@ -2041,6 +2041,7 @@ function mount(el, host) {
       M.pitchBend(voice.t, voice.bend, voice.on[0]);
       voice.bend = null;
     }
+    if (!A.audition.holds('chalk')) listenIn(); // (a take is over)
     if (playing !== !!A.playing()) { playing = !!A.playing(); stale = true; due = true; show(); }
     if (now > until && line.textContent) write(line, '');
     if (tween) { const f = clamp((performance.now() - tween.began) / 240, 0, 1); tween.f = 1 - (1 - f) ** 3; if (f >= 1) tween = null; front(); }
@@ -2094,7 +2095,7 @@ function mount(el, host) {
     }
     tracks = next;
     if (paperOverlay && !paperOverlay.fresh && !papers().includes(paperOverlay.t)) closePaper();
-    if (why === 'load') { shapes = new Map(); mids.clear(); closePaper(); start(); listenIn(); }
+    if (why === 'load') { shapes = new Map(); mids.clear(); paperCtrl?.retarget(-1); closePaper(); start(); listenIn(); }
     if (hand.t != null && !playable(hand.t)) { sel = []; start(); look(); }
     trial = null;
     if (!A.audition.holds('chalk')) listenIn();

@@ -629,8 +629,8 @@ function mount(el, host, opts = {}) {
     draw();
   });
   observer.observe(board);
-  function listen(why) {
-    if (why === 'load') { t = hand.boards(M.song)[0] ?? -1; fresh = t < 0; drop(); }
+  function listen(why, ops) {
+    if (why === 'load' || ops?.some(op => !op.path.length)) { t = hand.boards(M.song)[0] ?? -1; fresh = t < 0; drop(); }
     if (t >= 0 && !has()) { t = hand.boards(M.song)[0] ?? -1; if (t < 0) fresh = true; hold(); }
     changed();
     if (going) setTimeout(() => { if (page && going && !touching && !A.playing()) { M.flush?.(); feel({ onward: 100 }); } }, 0);

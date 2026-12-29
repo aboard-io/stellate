@@ -254,6 +254,8 @@ void Engine::runCommand(const Command& c) {
         if (!c.b) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
         else for (auto& v : voices) if (v.on && v.held && v.own == HAND && v.by == c.a && v.note == c.b - 1) {
             // Only that key follows the slide. exprStep keeps its value on release.
+            // (what an earlier slide left on the key is not where this one starts)
+            if (v.x.mode != VoiceExpr::LIVE) v.x.now[XD_BEND] = 0;
             keyExprs.put(v.t, 0, v.note).v[XD_BEND] = c.x;
             v.x.mode = VoiceExpr::LIVE;
         }
