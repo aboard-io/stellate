@@ -7,6 +7,14 @@ const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let drags = 0;
 
+/** Layout beside CSS grid rows, using the same measures as plain.css. */
+function grid(style) {
+  const mod = parseFloat(style.getPropertyValue('--mod')) || 6;
+  const unit = parseFloat(style.getPropertyValue('--unit')) || 6 * mod;
+  const cell = unit + mod;
+  return { mod, unit, cell, six: 6 * cell - mod };
+}
+
 /** an element: h('button', {class, onclick, ...}, children) */
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -287,7 +295,25 @@ function strip(o) {
 const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }), fader = o => range({ up: true, bare: true, meter: true, ...o });
 
 /** one of a few, side by side. items: [[value, words]] */
-const choice = (label, items, now, pick) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, t)));
+/** Decorative artwork stays separate from the localized accessible name. */
+function sign(name) {
+  if (!name) return null;
+  const el = h('span', { class: 'pl-sign', 'aria-hidden': 'true' });
+  if (Object.hasOwn(ICONS, name)) el.append(icon(name, 16, 2));
+  else if (root.S88Icons?.draw) root.S88Icons.draw(el, name, 16);
+  else return null;
+  return el;
+}
+
+/** Buttons may take their drawing from a command without running it. */
+function action(label, props = {}, { variant = 'standard', command, symbol, compact = false } = {}) {
+  const art = symbol || (command && root.S88C?.get?.(command)?.icon);
+  const kind = { standard: '', primary: ' pl-primary', quiet: ' pl-q', toggle: ' pl-toggle', danger: ' pl-danger' }[variant];
+  return h('button', { type: 'button', ...props, class: 'pl-b' + kind + (compact ? ' pl-compact' : '') + (props.class ? ' ' + props.class : '') },
+    typeof art === 'string' && sign(art), label);
+}
+
+const choice = (label, items, now, pick, signs = {}) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, sign(signs[v]), t)));
 
 /** WHAT A MODULE CAN HAVE DONE TO IT, always in sight and in the same order: on or off, earlier, later, taken out. o: { id, name, on,
  *  power(), earlier(), later(), copy(), remove(), first, last, down: the modules lie under each other } */
@@ -374,5 +400,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, fill, icon, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

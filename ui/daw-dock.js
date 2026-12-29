@@ -6,6 +6,7 @@
 const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
 
 /** which of the tabs an editor of the page is in */
+const SIGNS = { tracks: 'rows', clip: 'newnotes', transforms: 'tx:shift', devices: 'keys', mods: 'curve', fx: 'fx', mixer: 'mixer', browser: 'side' };
 const OF = { notes: 'clip', lines: 'clip', chords: 'clip', transforms: 'transforms', sound: 'devices', mods: 'mods', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', transforms: 'transforms', devices: 'sound', mods: 'mods', fx: 'effects', mixer: 'mix' };
 
 /** page: { open(tab), close(), whole(), isWhole(), isPhone(), browser(), song() } */
@@ -82,7 +83,7 @@ function draw(el) {
     if (!d) return;
     e.preventDefault();
     for (let i = all.indexOf(document.activeElement) + d, n = 0; n < all.length; i += d, ++n) { const to = all[(i + all.length) % all.length]; if (!to.disabled) return to.focus(); }
-  } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, title: id === 'devices' ? name : null, disabled: id === 'mods' && !g.DV.moves(U.t), onclick: () => go(id) }, id === 'devices' ? h('span', null, name) : name)));
+  } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, title: id === 'devices' ? name : null, disabled: id === 'mods' && !g.DV.moves(U.t), onclick: () => go(id) }, W.S88Plain.sign(SIGNS[id]), h('span', { class: 'dklabel' }, name))));
   const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
   movers.before(tabs, phone ? '' : it ? title(it, false, two) : h('span', { class: 'dkof' }));
   movers.after(...(phone ? [] : [

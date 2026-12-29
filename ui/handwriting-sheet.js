@@ -663,9 +663,9 @@ function mount(el, host) {
   const mids = new Map();
   const bars = () => Math.max(1, E.songBars(M.song)), long = () => bars() * 16;
   const MAP = 18, RULER_H = 22, TX_H = 22, CHORD_H = 44;
-  const noteHeight = () => notes().length ? 48 : 44;
+  const noteHeight = () => notes().length ? 48 : 45;
   const TOP = () => MAP + (stickyOn && Sticky ? RULER_H + TX_H + CHORD_H + noteHeight() : (coarse.matches ? 44 : 36));
-  const LEFT = () => (width >= 700 ? 68 : hand && drums() ? 54 : 44), paperHigh = () => height - TOP();
+  const LEFT = () => (width >= 700 ? 68 : hand && drums() ? 54 : 45), paperHigh = () => height - TOP();
   const across = () => (width - LEFT()) / view.px;
   // Leave room beside the centered song for the 74px extension control.
   const minPx = () => {

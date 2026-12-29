@@ -845,12 +845,6 @@ let due = 0;
 function paint() { if (due) return; window.S88Frames.stir(); due = requestAnimationFrame(() => { due = 0; if (P.dragging) return; mend(); U.host(); window.S88ModLive.renewed(); }); }
 /** a time on the display: 3:07.5, and with hours when it has them: 26:03:07.5 */
 const clockTime = secs => { const t = Math.floor(secs * 10 + 1e-6), m = Math.floor(t / 600), s = (t % 600 / 10).toFixed(1).padStart(4, '0'); return m < 60 ? m + ':' + s : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ':' + s; };
-/** the bar and beat, which a phone writes in two lines */
-function stacked(e, text) {
-  const [bar, ...beat] = text.split('.');
-  if (e.dataset.bar !== bar) e.dataset.bar = bar;
-  if (e.dataset.beat !== beat.join('.')) e.dataset.beat = beat.join('.');
-}
 /** the same for the music of a room */
 function clockOf({ steps, bpm, metre }) {
   const n = Math.max(0, Math.floor(steps() + 1e-4)), beat = 16 / metre.den, bar = beat * metre.num, secs = n * 15 / bpm;
@@ -858,7 +852,6 @@ function clockOf({ steps, bpm, metre }) {
   for (const [at, text] of [['.pos', say], ['.clock', clockTime(secs)]]) {
     const e = $(at);
     if (e) worded(e, text);
-    if (e && at === '.pos') stacked(e, text);
   }
 }
 /** where the song is, on the display: the bar and beat, and the time since its start */
@@ -897,7 +890,6 @@ function clock(b) {
   }
   // (one a frame: Safari lays out a box that is held alone, but for two of them the whole page. It waits for one frame and no more, or it
   // would stand still on a page that is late)
-  if (e) stacked(e, text);
   if (e && worded(e, text) && !owed && c?.firstChild && playing()) { owed = true; return; }
   owed = false;
   if (!c) return;
