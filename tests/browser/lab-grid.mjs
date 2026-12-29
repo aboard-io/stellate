@@ -149,6 +149,8 @@ try {
       }
       if (width===1366) {
         await p.evaluate(()=>{const g=S88Surface.page.g;g.U.tab='mix';g.paint();});
+        const fx=p.getByRole('button',{name:'Effects',exact:true}).last();
+        if (await fx.getAttribute('aria-pressed')==='false') await fx.click();
         const mini=p.locator('[data-scroll="ins.t'+t+'"] .mx-grid').first();
         await mini.waitFor();
         assert.equal(await mini.locator('line').count(),3);
