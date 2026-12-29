@@ -52,7 +52,7 @@ function make(o) {
   const under = (xy,touch) => panelAt(o.table(),stand,room,xy,touch);
   /** is something else before it, a microphone or another instrument? */
   const hidden = (xy, slot, d) => { const got = room.pick(xy[0], xy[1], 3); if (!got || got.id === 'g' + slot) return false; if (got.id[0] === 'm') return true; if (got.id[0] !== 'g') return false; const k = +got.id.slice(1), e = stand.eye(k); return !!e && Math.hypot(...e) < d && stand.sees(k, xy[0], xy[1]); };
-  const say = (xy,p,v) => o.says(xy,p.label+' '+shown(p,v));
+  const say = (xy,p,v) => o.says(xy, p.wing && p.perform ? p.label : p.label+' '+shown(p,v));
   const strike = (g, n, how) => { const t = trackOf(g.slot); if (t == null) return; quiet(g); const live = !!M.transport?.rec; if (M.start) M.start(); M[live ? 'liveNoteOn' : 'noteOn'](t, n, how); g.note = { t, n, live }; Y.finger(g.slot, n, true); };
   const quiet = g => { const n = g.note; if (n) M[n.live ? 'liveNoteOff' : 'noteOff'](n.t, n.n); if (n) Y.finger(g.slot, n.n, false); g.note = null; };
   const hard = q => Math.round(clamp(48 + 74 * q.deep, 30, 122));
@@ -202,10 +202,6 @@ function make(o) {
           if (target) o.says(xy,g.p.label+' → '+(target.cell+1));
           return true;
         }
-        if (g.p.kind==='knob' && !g.slide && g.moved) {
-          g.slide=Math.abs(xy[0]-g.from[0])>Math.abs(xy[1]-g.from[1])?'page':'dial';
-        }
-        if (g.slide==='page') return true;
       }
       if (g.q.key) { const h = under(xy, false), k = h && h.t.slot === g.slot && h.q.key; if (k && k.note !== g.note?.n) { strike(g, k.note, hard(h.q)); o.says(xy, k.name); } else if (!k) quiet(g); return true; }
       if (g.press) { const at = Y.place(g.slot, stand.line(g.slot, xy[0], xy[1])); if (at && g.off) g.press.move(at[0] + g.off[0], at[1] + g.off[1]); if (g.moved && g.press.says()) o.says(xy, g.press.name + ' ' + g.press.says()); return true; }
@@ -253,7 +249,7 @@ function make(o) {
         if (target?.t.slot===g.slot && cell!=null && cell!==g.p.tile.cell)
           run('grid.move',{...wing.at,slot:g.p.tile.slot,cell},g.id);
       } else if (wing && up && g.moved && Math.abs(dx)>36 &&
-          (!g.p || g.tap || g.slide==='page')) wing.swipe(run,g.q.module.x,dx<0?1:-1);
+          (!g.p || (g.tap && !g.p.tile))) wing.swipe(run,g.q.module.x,dx<0?1:-1);
       if (wing && !g.p) {
         if (up && !g.moved) {
           const x=g.q.module.x;

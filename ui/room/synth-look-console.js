@@ -198,10 +198,47 @@ function lettering(p) {
     if (q.tile || q.seam) {
       if (q.tile && q.filled) a.word(q.legend,x,z+.6,1.68,.61,'guide',6.6);
       else if (q.direction?.length) {
-        for (const {from,to} of q.direction) {
-          const dx=Math.sign(to.x-from.x), dz=Math.sign(to.z-from.z);
-          for (const sign of [-1,1])
-            a.line(x+dx*.75,z+dz*.75,x+sign*dz*.52-dx*.3,z-sign*dx*.52-dz*.3,.24,.72);
+        const y=.72;
+        if (q.direction.length===1 && q.direction[0].edge?.kind && q.direction[0].edge.kind!=='all') {
+          const kind=q.direction[0].edge.kind;
+          if (kind==='lows') {
+            a.line(x-.65,z-.65,x-.65,z+.65,.22,y);
+            a.line(x-.65,z+.65,x+.65,z+.65,.22,y);
+            a.line(x-.65,z-.65,x+.65,z+.65,.22,y);
+            a.rect(x-.2,z+.25,.6,.45,y);
+          } else if (kind==='highs') {
+            a.line(x-.65,z-.65,x+.65,z-.65,.22,y);
+            a.line(x+.65,z-.65,x+.65,z+.65,.22,y);
+            a.line(x-.65,z-.65,x+.65,z+.65,.22,y);
+            a.rect(x+.2,z-.25,.6,.45,y);
+          } else if (kind==='loud') {
+            a.rect(x,z,1.3,.7,y);
+          } else if (kind==='quiet') {
+            a.line(x-.65,z-.38,x+.65,z-.38,.18,y);
+            a.line(x-.65,z+.38,x+.65,z+.38,.18,y);
+            a.line(x-.65,z-.38,x-.65,z+.38,.18,y);
+            a.line(x+.65,z-.38,x+.65,z+.38,.18,y);
+          } else if (kind==='removed') {
+            for (let k=0;k<8;k++) {
+              const a0=k*Math.PI/4, a1=(k+1)*Math.PI/4;
+              a.line(x+Math.cos(a0)*.66,z+Math.sin(a0)*.66,x+Math.cos(a1)*.66,z+Math.sin(a1)*.66,.16,y);
+            }
+            a.rect(x,z,.82,.2,y);
+          } else if (kind==='listens') {
+            for (let k=0;k<8;k++) {
+              const a0=k*Math.PI/4, a1=(k+1)*Math.PI/4;
+              a.line(x+Math.cos(a0)*.68,z+Math.sin(a0)*.68,x+Math.cos(a1)*.68,z+Math.sin(a1)*.68,.16,y);
+            }
+            a.rect(x,z,.46,.46,y);
+          }
+        } else {
+          for (const {from,to} of q.direction) {
+            const dx=Math.sign(to.x-from.x), dz=Math.sign(to.z-from.z);
+            const len=Math.hypot(dx,dz)||1, ux=dx/len, uz=dz/len;
+            a.line(x-ux*.65,z-uz*.65,x+ux*.58,z+uz*.58,.2,y);
+            for (const sign of [-1,1])
+              a.line(x+ux*.65,z+uz*.65,x+sign*uz*.48-ux*.1,z-sign*ux*.48-uz*.1,.2,y);
+          }
         }
       } else if (!q.filled) {
         a.rect(x,z,q.seam ? 1 : 2,.2,.61);
@@ -236,9 +273,24 @@ function lettering(p) {
       const t = .485*j, u = Math.sin(t)*r, v = -Math.cos(t)*r;
       a.line(x+u*1.05,z+v*1.05,x+u*1.24,z+v*1.24,.044*r+.015,.195);
     }
+    if (q.icon==='power') {
+      const cy=z+r*1.85, rad=.76, y=.195;
+      for (let k=0;k<9;k++) {
+        const a0=-Math.PI*.3+k*Math.PI*1.6/9, a1=-Math.PI*.3+(k+1)*Math.PI*1.6/9;
+        a.line(x+Math.cos(a0)*rad,cy+Math.sin(a0)*rad,x+Math.cos(a1)*rad,cy+Math.sin(a1)*rad,.18,y);
+      }
+      a.line(x,cy-rad-.18,x,cy+.05,.2,y);
+      continue;
+    }
+    if (q.icon==='grid') {
+      const cy=z+r*1.85, y=.195;
+      for (let gx=-1;gx<=1;gx++) for (let gz=-1;gz<=1;gz++)
+        a.rect(x+gx*.58,cy+gz*.58,.36,.36,y);
+      continue;
+    }
     if (q.bare) continue;
 
-    const h = q.wing ? 1.5 : q.hit ? 1.02 : Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
+    const h = q.wing ? 1.6 : q.hit ? 1.02 : Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
     word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.wing ? 1.8 : q.part ? 1.71 : 1.5)),
       h,q.side ? .5 : q.span || Math.max(.95,2.11*r));
   }
@@ -271,7 +323,8 @@ function make(p) {
   }
   const names = p.controls.filter(q => q.strip);
   const type = 'type' + JSON.stringify([p.words,p.links,p.controls.map(q =>
-    [q.x,q.z,q.r,q.legend || q.label,q.kind])]);
+    [q.x,q.z,q.r,q.legend || q.label,q.kind,q.icon,
+      q.direction?.map(d => [d.from.cell,d.to.cell,d.edge?.kind])])]);
   let cache;
   function draw(P,{ px = 5, still = false, secs = 0 } = {}) {
     const detail = +(px > 4) + 2*+(px > 3);

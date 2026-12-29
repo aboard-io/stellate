@@ -2257,6 +2257,12 @@ interface S88RoomSafeApi {
   minDistance(eye: TableVec3, obstacles: readonly RoomSafeObstacle[] | null | undefined): { distance: number; id: string | null };
 }
 declare var S88RoomSafe: S88RoomSafeApi;
+interface S88RoomMachineApi {
+  wing(panel: unknown, song: Song, page: number): void;
+  visible(P: unknown, x: number): boolean;
+  modes: readonly string[];
+}
+declare var S88RoomMachine: S88RoomMachineApi | undefined;
 
 declare var S88RoomSession: S88RoomSessionApi | undefined;
 declare var S88RoomOptics: S88RoomOpticsApi;

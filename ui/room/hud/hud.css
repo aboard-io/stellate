@@ -553,3 +553,11 @@
 .rh-tape-panel .tt-lane button { position:absolute; top:0; padding:0 }
 .rh-tape-panel .tt-lane .tt-stop { top:46px }
 .rh-tape-panel canvas { position:static; width:100%; height:64px }
+
+/* Popup menus inside the dark Room root keep crisp dark ink and clear icon alignment */
+.rh-root .pl-pop { background: rgba(251, 251, 250, 0.98); color: #141619; }
+.rh-root .pl-pop > button { color: #141619; justify-content: flex-start; gap: 10px; }
+.rh-root .pl-pop > button:hover, .rh-root .pl-pop > button:focus-visible { background: #e6e9ea; color: #141619; }
+.rh-root .pl-pop > button[aria-checked="true"] { background: #141619; color: #fbfbfa; }
+.rh-root .pl-pop > button .wing-ico,
+.rh-root .pl-pop > button .wing-glyph { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; font-size: 16px; line-height: 1; }

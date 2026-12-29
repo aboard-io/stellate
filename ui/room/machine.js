@@ -15,6 +15,7 @@ const colors = {
   MODLAB:'#62e3ac', PITCHLAB:'#ff87c8', BEATLAB:'#c1e65f'
 };
 const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
+const glyphs = ['○','→','◣','◥','▰','▱','⊖','◉'];
 /** @param {string} id */
 const gridName = id => W.S88L10n.t('labgrid-'+id);
 /** @param {string} type */
@@ -36,14 +37,31 @@ const short = label => legends[label] || label.replace(/^Interval \d+$/,'Interva
 /** @param {string} name */
 const recallName = name => name.length<=12 ? name :
   name.replace(/ the | a | for /g,' ').replace(/^(.{1,12}) .{1,}$/,'$1').slice(0,12);
-/** @param {PointerEvent} e @param {PlainMenuItem[]} items */
+/** @param {PointerEvent} e @param {(PlainMenuItem & {labIcon?:string,glyph?:string})[]} items */
 const menu = (e,items) => {
   const anchor = W.document.createElement('span');
   anchor.getBoundingClientRect = () =>
     new DOMRect(e?.clientX ?? W.innerWidth/2,e?.clientY ?? W.innerHeight/2,1,1);
   const box = W.S88Plain.menu(anchor,items);
   if (!box) return;
-  for (const b of box.querySelectorAll('button')) b.style.minHeight='44px';
+  const buttons = box.querySelectorAll('button');
+  buttons.forEach((b,i) => {
+    b.style.minHeight='44px';
+    const item = items[i];
+    if (item?.labIcon && W.S88Icons) {
+      const ico = W.document.createElement('span');
+      ico.className = 'wing-ico';
+      ico.setAttribute('aria-hidden','true');
+      ico.innerHTML = W.S88Icons.svg(W.S88Icons.effect(item.labIcon).icon,18);
+      b.prepend(ico);
+    } else if (item?.glyph) {
+      const g = W.document.createElement('span');
+      g.className = 'wing-glyph';
+      g.setAttribute('aria-hidden','true');
+      g.textContent = item.glyph;
+      b.prepend(g);
+    }
+  });
   const r=box.getBoundingClientRect();
   if (r.bottom>W.innerHeight-8) box.style.top=Math.max(8,W.innerHeight-r.height-8)+'px';
 };
@@ -90,7 +108,7 @@ function wing(p,s,page) {
   /** @param {TableRunFn} run @param {PointerEvent} e
    * @param {number|undefined} cell @param {boolean} [room] */
   function add(run,e,cell,room=false) {
-    menu(e,Object.keys(M.LABS).map(type=>({ label:title(type),go() {
+    menu(e,Object.keys(M.LABS).map(type=>({ label:title(type),labIcon:type,go() {
       if (room) {
         if (run('room.add',{kind:'desk',lab:type})===false) return;
         run('bus.select',{g:W.S88Edits.roomBus(M.song)});
@@ -120,8 +138,8 @@ function wing(p,s,page) {
     menu(e,options);
   };
   p.plate(field,0,35.8,66,'#464e55');
-  p.plate(module,-10.45,35.8,45.1,'#596269');
-  p.plate(module,23,35.8,21.6,'#434b52');
+  p.plate(module,-9.8,35.8,46.4,'#596269');
+  p.plate(module,23.7,35.8,20.2,'#434b52');
   for (const q of cells) {
     const filled = q.slot>=0;
     const label = filled ? q.type.replace(/LAB$/,'') : 'Add a Lab';
@@ -157,13 +175,13 @@ function wing(p,s,page) {
         /** @param {string} kind */
         const set = (kind,flip=false) => run('grid.join',{...at,kind,
           from:(flip?to:from).cell,to:(flip?from:to).cell});
-        const label = 'Reverse '+from.type+' → '+to.type;
-        menu(e,[{label,go:()=>edge ? set(edge.kind,true) : join({from:to,to:from})},
-          ...modes.map(kind=>({label:gridName(kind),on:kind===(edge?.kind||'none'),
+        const label = 'Reverse '+title(from.type)+' → '+title(to.type);
+        menu(e,[{label,glyph:'⇄',go:()=>edge ? set(edge.kind,true) : join({from:to,to:from})},
+          ...modes.map((kind,i)=>({label:gridName(kind),glyph:glyphs[i],on:kind===(edge?.kind||'none'),
             go:()=>set(kind)}))]);
       }
       if (pairs.length===1 && pairs[0]) join(pairs[0]);
-      else menu(e,pairs.map(pair=>({label:pair.from.type+' → '+pair.to.type,go:()=>join(pair)})));
+      else menu(e,pairs.map(pair=>({label:title(pair.from.type)+' → '+title(pair.to.type),go:()=>join(pair)})));
     },{seam:true,filled:pairs.some(q=>q.edge),value:+pairs.some(q=>q.edge),cap:D.green,
       direction:pairs.filter(q=>q.edge)});
   }
@@ -222,18 +240,18 @@ function moduleFace(p,w,s,action) {
     p.button(x+(i%2?7:-7),-13+(i>>1)*10,2,cap,preset.name,'insert.lab',recall,read(),
       {span:13,legend:recallName(preset.name),read,action:true});
   });
-  p.button(x-10,7.7,1.7,cap,'On','insert.bypass',args,fx.on!==0);
+  p.button(x-10,7.7,1.7,cap,'On','insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
   const power=p.controls.at(-1);
   p.knob(x,7.7,1.93,cap,'Mix','insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
   action(x+10,7.7,'Page',()=>{w.page=(w.page+1)%pages.length;w.dirty=true;});
   const master=at.g===-1, prefix=at.g!=null?'bus':at.pad!=null?'pad':'track';
-  p.fader(x-10,22,cap,master?'song.master':prefix+'.level',master?{}:at,
+  p.fader(x-10,22.5,cap,master?'song.master':prefix+'.level',master?{}:at,
     master?s.master:channel(s,at)?.level,master?85:at.g!=null?100:80);
   const fader=p.controls.at(-1);
   fader.hit=[2.63,7.7];
   if (prefix==='pad') fader.step=1;
-  p.bars.push({x:x-5,z:22,w:.85,h:13,hot:w.hot});
-  action(x+2,19,'Patch',run=>w.choose(run,null));
+  p.bars.push({x:x-5,z:22.5,w:.85,h:13,hot:w.hot});
+  action(x+2,19.5,'Patch',run=>w.choose(run,null),{icon:'grid',bare:true});
   const controls=p.controls.slice(start);
   const place=F.meterPlace({at:args});
   const face={sheet,p:ctx.full,value,place,selected:()=>w.page<=count?Math.max(0,w.page-1):0,
@@ -414,7 +432,7 @@ function draw(w,P,print,block,pad,updates) {
   for (const {from,to,edge} of w.routes) {
     const dx=to.x-from.x, dz=to.z-from.z, a=-Math.atan2(dx,dz);
     const cap=W.S88SynthLook.paint(colors[from.type]||D.green);
-    for (let i=0;i<7;i++) {
+    for (const i of [0,1,2,4,5,6]) {
       const f=.24+i*.087;
       pad(P,cap,from.x+dx*f,.68,from.z+dz*f,.64-i*.064,.66,.2,a);
       const row=P.list?.at(-1);

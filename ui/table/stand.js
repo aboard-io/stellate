@@ -1588,16 +1588,16 @@ function make(room, T, units = () => []) {
         totalH = 68;
         lean = Math.PI / 2 - pose.roll;
         down = phone ? 62 : 70;
-        // Square to the glass. The lock toolbar and strip have their own
-        // margins in tape-room.holding. Pan values are plate centimeters.
+        // Square to the glass, tilted slightly off mirror glare. The lock
+        // toolbar and strip have their own margins in tape-room.holding.
         if (panX >= totalW/2-74) {
           const field = totalW/2-56;
           panX = panX < field+18 ? field : field+36;
           viewW = 36;
-          viewH = 65;
-          down = lean*180/Math.PI;
+          viewH = 66.5;
+          down = lean*180/Math.PI - 6;
           panY = 0;
-          at = [0, pose.y, 0];
+          at = [0, pose.y - Math.sin(pose.roll) * 0.3, Math.cos(pose.roll) * 0.3];
         } else if (phone) {
           // ~3 strips at a time at >= 30 px/cm so all Mute/Solo/Pan/EQ/Fader targets are >= 44 px
           viewW = Math.min(totalW, Math.max(11.5, vw / 30));
