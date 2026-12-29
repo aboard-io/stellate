@@ -84,6 +84,16 @@ function after(line, t) {
   }
   return lo;
 }
+/** the notes that start within d of t @param {any[]} notes in time @param {number} t @param {number} d */
+function near(notes, t, d) {
+  const find = (/** @type {number} */ x) => {
+    let lo = 0, hi = notes.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (notes[m].t < x) lo = m + 1; else hi = m; }
+    return lo;
+  };
+  const from = find(t - d); // (a chord of more than 256 is no chord)
+  return notes.slice(from, Math.min(from + 256, find(t + d + 1e-6)));
+}
 /** a line of values while a note sounds, as [t, v, t, v ...] from its start; null when it rests all through */
 function during(/** @type {number[][]} */ line, /** @type {number} */ t, /** @type {number} */ d) {
   if (!line.length) return null; const v0 = last(line, t, 0), out = [0, v0]; let was = v0, any = !!v0;
@@ -159,7 +169,7 @@ X.read = (bytes, file = '') => {
       continue;
     }
     const drums = e.ch === 9, program = c.program.length ? last(c.program, e.t, c.program[0][1]) : -1, key = e.trk + '/' + (info[e.trk].port * 16 + e.ch) + '/' + (drums ? 'd' : program); if (!parts.has(key)) parts.set(key, { trk: e.trk, c, drums, program, notes: [] });
-    if (parts.size > 96) throw new Error('Too many MIDI parts');
+    if (parts.size > 1024) throw new Error('Too many MIDI parts');
     const p = parts.get(key), note = { t: e.t, d: 0, n: e.x, v: e.y };
     p.notes.push(note);
     if (!open.has(id)) open.set(id, { head: 0, notes: [] });
@@ -196,11 +206,16 @@ X.read = (bytes, file = '') => {
   }
   // ---- the words, on the part they are written with, else on the part whose notes start where they do
   let lyricWork = 0;
+  const starts = new Map(); // (the sixteenth each part's notes start in, counted once)
+  const startsOf = (/** @type {any} */ p) => {
+    if (!starts.has(p)) starts.set(p, new Set(p.notes.map((/** @type {any} */ n) => Math.round(n.t * 16))));
+    return starts.get(p);
+  };
   info.forEach((q, k) => {
-    lyricWork += q.lyrics.length * order.length;
-    if (lyricWork > 20000000) throw new Error('Too many MIDI lyrics to match');
-    const l = syllables(q.lyrics); if (!l.length) return; const mine = out.filter(p => p.trk === k && !p.drums), from = mine.length ? mine : out.filter(p => !p.drums), fits = from.map(p => ({ p, on: new Set(p.notes.map((/** @type {any} */ n) => Math.round(n.t * 16))) })).map(x => ({ p: x.p, hits: l.filter(y => x.on.has(Math.round(y.t * 16))).length - x.p.notes.length / 1e5 })).sort((a, b) => b.hits - a.hits)[0]; let lost = 0;
-    for (const y of l) { let best = null, d = 0.13; for (const n of fits ? fits.p.notes : []) { const z = Math.abs(n.t - y.t); if (z < d - 1e-9 || (best && z <= d + 1e-9 && n.n > best.n)) { best = n; d = z; } } if (best && !best.w) best.w = y.w; else ++lost; }
+    const l = syllables(q.lyrics); if (!l.length) return;
+    if ((lyricWork += l.length * out.length) > 5e7) throw new Error('Too many MIDI lyrics to match');
+    const mine = out.filter(p => p.trk === k && !p.drums), from = mine.length ? mine : out.filter(p => !p.drums), fits = from.map(p => ({ p, on: startsOf(p) })).map(x => ({ p: x.p, hits: l.filter(y => x.on.has(Math.round(y.t * 16))).length - x.p.notes.length / 1e5 })).sort((a, b) => b.hits - a.hits)[0]; let lost = 0;
+    for (const y of l) { let best = null, d = 0.13; for (const n of fits ? near(fits.p.notes, y.t, d) : []) { const z = Math.abs(n.t - y.t); if (z < d - 1e-9 || (best && z <= d + 1e-9 && n.n > best.n)) { best = n; d = z; } } if (best && !best.w) best.w = y.w; else ++lost; }
     if (lost) left.push(lost + (lost === 1 ? ' word has' : ' words have') + ' no note to stand on, and ' + (lost === 1 ? 'is' : 'are') + ' left out');
   });
   if (mods) left.push('The modulation wheel is left out: a sound here has a vibrato of its own'); if (held) left.push('The pedal is written as longer notes: ' + held);

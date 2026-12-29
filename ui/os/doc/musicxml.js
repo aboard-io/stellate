@@ -28,13 +28,16 @@ async function openMxl(b, maxBytes = MOST) {
       const xml = await archive.get(box, Math.min(cap, 65536));
       const container = kid(parse(text(xml)), 'container');
       const roots = kids(kid(container, 'rootfiles'), 'rootfile');
-      name = roots[0]?.at['full-path'];
-    } else name = keys.find(f => !/^META-INF|^__MACOSX/.test(f) && /\.(musicxml|xml)$/i.test(f));
+      // (a picture or a PDF may be named first)
+      name = (roots.find(x => /musicxml/i.test(x.at['media-type'] || '')) ||
+        roots.find(x => /\.(musicxml|xml)$/i.test(x.at['full-path'] || '')) || roots[0])?.at['full-path'];
+    }
+    name ??= keys.find(f => !/^META-INF|^__MACOSX/.test(f) && /\.(musicxml|xml)$/i.test(f));
     const raw = name && await archive.get(name);
     if (raw) return raw;
   } catch (e) {
     const msg = String(/** @type {Error} */ (e).message || e);
-    if (/too big/i.test(msg)) throw new Error('That .mxl file is too big');
+    if (/too big/i.test(msg) && !/damaged/.test(msg)) throw new Error('That .mxl file is too big');
     if (/too many entries/i.test(msg)) throw new Error('That .mxl file has too many entries');
     if (/Unsupported ZIP compression/i.test(msg)) throw new Error('That .mxl file is packed in a way that can’t be opened');
     throw new Error('That .mxl file is damaged');
@@ -126,13 +129,16 @@ function parse(src) {
 }
 const kid = (/** @type {any} */ x, /** @type {string} */ tag) => x && x.kids.find((/** @type {any} */ k) => k.tag === tag), kids = (/** @type {any} */ x, /** @type {string} */ tag) => x ? x.kids.filter((/** @type {any} */ k) => k.tag === tag) : [], words = (/** @type {any} */ x, /** @type {string} */ tag) => { const k = kid(x, tag); return k ? k.text.replace(/\s+/g, ' ').trim() : ''; };
 
+const MANY = 1 << 18; // (notes as played, of all parts together)
 const complex = () => new Error('That score has too many parts, bars or events');
 // All numeric text and attributes enter here, before arithmetic or indexing.
-// Missing optional values keep the caller's default.
+// Where the notes fall and how high they are must be right, or the file is refused.
+// Anything else that is missing or makes no sense is 0: the caller's default.
+const NEEDED = new Set(['divisions', 'duration', 'octave', 'alter', 'beats', 'beat-type']);
 const ranges = /** @type {Record<string, number[]>} */ ({
   divisions:[1,1e7], duration:[0,1e7], offset:[-1e7,1e7],
   beats:[1,64], 'beat-type':[1,64], tempo:[1,1000], 'per-minute':[1,1000],
-  tremolo:[0,4], 'root-alter':[-2,2], 'bass-alter':[-2,2],
+  tremolo:[0,8], 'root-alter':[-2,2], 'bass-alter':[-2,2],
   'midi-program':[1,128], 'midi-unpitched':[1,128], 'midi-channel':[1,16],
   fifths:[-7,7], octave:[-1,10], alter:[-12,12], staff:[1,32],
   times:[1,64], first:[0,1e7], second:[0,1e7], number:[0,1e7], voice:[1,1024],
@@ -146,12 +152,16 @@ function numeric(key, raw) {
   const n = Number(raw), [min,max] = ranges[key] || [-1024,1024];
   if (!(n >= min && n <= max) || (!decimals.has(key) && !Number.isInteger(n)) ||
       (n && Math.abs(n) < 1e-6) || // (nobody writes, or hears, less)
-      (key === 'beat-type' && (n & (n-1))))
-    throw new Error('Invalid ' + key + ' in the score');
+      (key === 'beat-type' && (n & (n-1)))) {
+    if (NEEDED.has(key)) throw new Error('Invalid ' + key + ' in the score');
+    return 0;
+  }
   return n;
 }
 /** @param {any} x @param {string} key */
 const value = (x,key) => numeric(key, words(x,key));
+/** beats a minute: 'ca. 120' and '108-112' are 120 and 108 @param {any} x */
+const metronome = x => numeric('per-minute', /\d+(\.\d+)?/.exec(words(x, 'per-minute'))?.[0]);
 
 /** the order the bars are played in: repeats, endings, da capo, dal segno, fine and coda @param {any[]} marks */
 function playOrder(marks) {
@@ -232,7 +242,7 @@ function rock(notes) {
     for (const x of one.concat(two)) pairs.splice(pairs.indexOf(x), 1);
     if (!two.length) { for (const x of one) out.push(x); continue; }
     const long = two[0].at + two[0].d - a.at, n = Math.max(2, 2 * Math.round(long * 2 ** a.rock.marks / 2));
-    if (out.length + n * (one.length + two.length) / 2 > 65536) throw complex();
+    if (out.length + n * (one.length + two.length) / 2 > MANY) throw complex();
     for (let i = 0; i < n; ++i) for (const x of i % 2 ? two : one) out.push({ ...x, at: a.at + i * long / n, d: long / n, start: false, stop: false, under: i ? true : x.under });
   }
   return out.sort((a, b) => a.m - b.m || a.at - b.at || a.i - b.i);
@@ -250,7 +260,7 @@ function perform(notes, o) {
     const own = x.orn ? Signs.ornament(x, { ...o, fifths: o.fifths(x.m) }) : [x], beats = x.tremolo ? 0.5 / 2 ** (x.tremolo - 1) : 0;
     for (const y of own) {
       const times = beats ? Math.max(1, Math.round(y.d / beats)) : 1;
-      if (out.length + times > 65536) throw complex();
+      if (out.length + times > MANY) throw complex();
       for (let i = 0; i < times; ++i) {
         const z = times > 1 ? { ...y, at: y.at + i * y.d / times, d: y.d / times, under: i ? false : y.under, start: y.start && i === times - 1, stop: y.stop && !i } : y;
         z.j = Signs.join(z); z.short = Signs.length(z); out.push(z);
@@ -284,11 +294,9 @@ X.read = (src, file = '', opt = {}) => {
     for (const g of openGroups.values()) g.partIds.push(p.at.id);
     const drums = new Map(), programs = new Map(); let program = -1, level = null, pan = null, ch = 0;
     for (const m of kids(p, 'midi-instrument')) {
-      if (words(m, 'midi-program')) {
-        const gm = clamp(value(m, 'midi-program') - 1, 0, 127);
-        programs.set(m.at.id, gm); if (program < 0) program = gm;
-      }
-      if (words(m, 'midi-unpitched')) drums.set(m.at.id, clamp(value(m, 'midi-unpitched') - 1, 0, 127));
+      const gm = value(m, 'midi-program') - 1, hit = value(m, 'midi-unpitched') - 1;
+      if (gm >= 0) { programs.set(m.at.id, gm); if (program < 0) program = gm; }
+      if (hit >= 0) drums.set(m.at.id, hit);
       if (words(m, 'volume')) level = clamp(Math.round(value(m, 'volume') * 1.27), 0, 127);
       if (words(m, 'pan')) pan = clamp(Math.round(64 + value(m, 'pan') / 90 * 63), 0, 127);
       ch = value(m, 'midi-channel') || ch;
@@ -462,7 +470,7 @@ X.read = (src, file = '', opt = {}) => {
       const w = kid(d, 'wedge'); if (w && w.at.type !== 'continue') marks.push({ m: i, at, x: w.at.type === 'stop' ? '!' : w.at.type === 'crescendo' ? '<' : '>' });
       for (const y of kids(d, 'words')) { const text = y.text.replace(/\s+/g, ' ').trim(), swell = Signs.swellWord(text); if (!text) continue; said.push({ m: i, at, text, part: pi }); if (swell) marks.push({ m: i, at, x: swell }); }
       const r = kid(d, 'rehearsal'); if (r && r.text.trim() && !named[i]) named[i] = r.text.trim();
-      const mt = kid(d, 'metronome'); if (mt && !(s && numeric('tempo', s.at.tempo) > 0) && value(mt, 'per-minute') > 0) tempo.push({ m: i, at, bpm: value(mt, 'per-minute') * (UNIT[words(mt, 'beat-unit')] || 1) * (kid(mt, 'beat-unit-dot') ? 1.5 : 1) });
+      const mt = kid(d, 'metronome'); if (mt && !(s && numeric('tempo', s.at.tempo) > 0) && metronome(mt) > 0) tempo.push({ m: i, at, bpm: metronome(mt) * (UNIT[words(mt, 'beat-unit')] || 1) * (kid(mt, 'beat-unit-dot') ? 1.5 : 1) });
     }
   }
   if (said.length > 4096 || waits.length > 1024 || tempo.length > 4096) throw complex();
@@ -493,7 +501,7 @@ X.read = (src, file = '', opt = {}) => {
   const heard = along(said.filter((x, i, l) => l.findIndex(q => q.text === x.text && Math.abs(spot(q) - spot(x)) < 1.01) === i), out);
   const holds = along(waits.slice().sort((a, b) => spot(a) - spot(b) || b.d - a.d).filter((x, i, l) => !l.slice(0, i).some(q => spot(q) <= spot(x) + 1e-6 && spot(q) + q.d > spot(x) + 1e-6)), out);
   const pace = Signs.tempoWords(heard, holds, base.map(x => x.t), t), fifths = (/** @type {number} */ i) => (signaturesKey[i] || { fifths: 0 }).fifths;
-  let available = 65536;
+  let available = MANY;
   const played = scores.flatMap(p => {
     const loud = Signs.loudness(travel(p.marks, out, Signs.levelOf, v => ({ x: 'mf', v: v || Signs.FIRST }), false));
     const notes = perform(rock(unhide(p.notes.filter(inside))), { quarter, above: !!opt.above, fifths });

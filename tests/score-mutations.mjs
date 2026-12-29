@@ -42,8 +42,6 @@ for (const [read,good] of cases.slice()) {
 }
 const hostile = [
   '<!DOCTYPE '.repeat(15000)+xml,
-  xml.replace('<trill-mark/>','<tremolo>30</tremolo>'),
-  xml.replace('120','1e-300'),
   xml.replace('>C</step>','>Z</step>'),
   xml.replace('>C</step>','>&#0;</step>'),
   xml.replace('>C</step>','>&#xD800;</step>'),
@@ -51,14 +49,15 @@ const hostile = [
   xml.replace('<forward><duration>12','<forward><duration>abc'),
   xml.replace(/<part id=.*<\/part>/s,p=>p.repeat(500))
 ];
-for (const tag of ['divisions','octave','midi-program','fifths',
-  'root-alter','duration']) {
+for (const tag of ['divisions','octave','duration']) {
   for (const v of ['-1000','1e-308','1e20','1e999','abc','NaN','1000000000'])
     hostile.push(xml.replace(new RegExp('(<'+tag+'>)[^<]*'),'$1'+v));
 }
 for (const src of hostile) cases.push([open,encode(src),true]);
-// One impossible meter does not cost a whole piece: it is left out.
-for (const tag of ['beats','beat-type']) {
+// What does not say where a note falls or how high it is does not cost a whole piece.
+for (const src of [xml.replace('<trill-mark/>','<tremolo>30</tremolo>'),xml.replace('120','1e-300')])
+  cases.push([open,encode(src),false,true]);
+for (const tag of ['beats','beat-type','midi-program','fifths','root-alter']) {
   for (const v of ['-1000','1e-308','1e20','1e999','abc','NaN','44.5','0'])
     cases.push([open,encode(xml.replace(new RegExp('(<'+tag+'>)[^<]*'),'$1'+v)),false,true]);
 }

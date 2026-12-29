@@ -220,6 +220,47 @@ test('seeded damaged scores finish within one second and leave the song alone',a
   }
 });
 
+test('what notation programs really write is read, not refused',()=>{
+  const plain = read([attrs()+nt('C4',48)]), one = (body,head=attrs()) => read([head+body]);
+  const voiced = v => nt('C4',48).replace(/<voice>[^<]*/,'<voice>'+v);
+  for (const v of ['soprano','1a','0']) assert.deepEqual(line(one(voiced(v)).parts[0]),line(plain.parts[0]));
+  const at = x => one(`<direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${x}</per-minute></metronome></direction-type></direction>`+nt('C4',48)).tempos[0].bpm;
+  assert.deepEqual(['108-112','ca. 120','96'].map(at),[108,120,96]);
+  assert.equal(one('<sound tempo="0"/>'+nt('C4',48)).parts[0].notes.length,1);
+  const roll = nt('C4',48,{orn:'x'}).replace('<x/>','<tremolo type="single">5</tremolo>');
+  assert(one(roll).parts[0].notes.length>=64);
+  const text = score([attrs()+nt('C4',48)]);
+  for (const [tag,v] of [['midi-program',0],['midi-channel',0]])
+    assert.equal(MX.read(text.replace('</score-part>',`<midi-instrument id="I"><${tag}>${v}</${tag}></midi-instrument></score-part>`)).parts[0].notes.length,1);
+  const bar = nt('C4',1).repeat(48), big = Array.from({length:32},()=>Array.from({length:52},(_,k)=>(k?'':attrs())+bar));
+  const start = performance.now(), sum = MX.read(score(...big)).parts.reduce((n,p)=>n+p.notes.length,0);
+  assert.equal(sum,32*52*48); assert(performance.now()-start<5000);
+});
+
+test('a song with words and a long set of instruments is read, not refused',()=>{
+  const F = window.S88MidiFile, vowels = ['la','lo','li'];
+  const tracks = Array.from({length:5},(_,t)=>({name:'T'+t,events:Array.from({length:4000},(_,i)=>[
+    ...(!t && i<600 ? [{at:i*240,b:[255,5,2,...Buffer.from(vowels[i%3])]}] : []),
+    {at:i*240,b:[144+t,60+t,100]},{at:i*240+200,b:[128+t,60+t,0]}]).flat()}));
+  const sung = F.read(F.file(tracks));
+  assert.equal(sung.parts.length,5); assert.equal(sung.parts[0].notes.filter(n=>n.w).length,600);
+  const many = Array.from({length:16},(_,t)=>({name:'M'+t,events:Array.from({length:7},(_,i)=>[
+    {at:i*960,b:[192+(t===9?0:t),i]},{at:i*960,b:[144+(t===9?0:t),60,100]},{at:i*960+900,b:[128+(t===9?0:t),60,0]}]).flat()}));
+  const wide = F.read(F.file(many)); assert.equal(wide.parts.length,112);
+  assert(S.toSong(wide,lib).song.tracks.length>0);
+});
+
+test('a picture named first in the archive is passed over, and damage is called damage',async()=>{
+  const Z = window.S88Zip, root = (p,m)=>`<rootfile full-path="${p}" media-type="${m}"/>`;
+  const files = [{name:'META-INF/container.xml',data:'<container><rootfiles>'+root('cover.png','image/png')+
+    root('s.musicxml','application/vnd.recordare.musicxml+xml')+'</rootfiles></container>'},
+    {name:'cover.png',data:'x'},{name:'s.musicxml',data:score([attrs()+nt('C4',48).repeat(9)])}];
+  const b = await Z.writeAsync(files); assert((await MX.open(b)).parts[0].notes.length);
+  const e = Z.open ? new TextDecoder('latin1').decode(b).lastIndexOf('s.musicxml',b.length/2) : 0;
+  const hurt = b.slice(); for (let i=0;i<12;i++) hurt[e+14+i]^=255;
+  await assert.rejects(MX.open(hurt),/damaged/);
+});
+
 test('140000 overlapping MIDI notes and truncated events',()=>{
   const F = window.S88MidiFile, count = 140000;
   const head = F.file([{name:'Long',events:[]}]);
