@@ -192,7 +192,7 @@ const MINI_FOCUS = {
  * Best three-quarter presentation angle (radians) for a kind in the Sample drawer.
  * - Piano: keys (-x) angled front-left toward viewer, grand curve back-right (never end-on).
  * - Clavinet / Robot / faces=270: front/keys toward viewer in 3/4 view.
- * - Singers (faces=90): singing horn/face toward viewer in 3/4 view.
+ * - Singers (faces=90): face toward viewer in 3/4 view.
  * - Broad-in-Z kinds: angled so broad side spans cleanly across recess width.
  * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number] } | null | undefined} kindDef
  */
@@ -234,7 +234,7 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5, boundsFn = null) {
   const tilt = focus ? focus.tilt : 0.24;
   const mz = -1.45;
 
-  const exactPts = boundsFn ? boundsFn(kindId, focus ? focus.crop : null) : null;
+  const exactPts = boundsFn ? boundsFn(kindId, focus ? focus.crop : null, kindDef.args?.singer) : null;
   /** @type {TableVec3[]} */
   let hullPts = [];
   if (Array.isArray(exactPts) && exactPts.length) {
@@ -435,7 +435,7 @@ function addShelves(T) {
         if ((singer < 3) !== (k.id === 'singer')) return;
         by.get('singers')?.push({
           id:'singer:' + singer, repKind:k.id,
-          title:root.S88L10n.t('vocal-' + name.toLowerCase()),
+          title:root.S88L10n.t(singer === 2 ? 'vocal-character-2' : 'vocal-' + name.toLowerCase()),
           about:k.about || '', size:k.size, faces:k.faces, playable:true,
           command:'room.add', args:{kind:k.id,singer}
         });
@@ -2104,7 +2104,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
           const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins);
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, c.args?.singer);
         }
         continue;
       }
@@ -2114,7 +2114,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
       }, 0);
       if (emitMini) {
         const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, c.args?.singer);
       }
     }
 

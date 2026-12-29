@@ -1118,6 +1118,7 @@ function make(room, T, units = () => []) {
           else section(k.shoe[0], k.shoe[1]);
         } else {
           const l = lookOf(t.kind);
+          if (l.batch) P.own.batch = l.batch;
           l.draw(P, g);
           if (l.moving?.(g)) waits = true;
         }
@@ -1343,9 +1344,9 @@ function make(room, T, units = () => []) {
       const quiet = {
         v: id => { const d = T.dial(k, id); return d ? T.meant(d, d.rest) : 0; },
         at: id => { const d = T.dial(k, id); return d ? d.rest : 0; },
-        loud: 0, wind: [0, 0], told: [], eased: () => 0, goes: () => 0, stroke: () => 1, body: () => null,
+        loud: 0, wind: [0, 0], told: opts?.singer != null || kind === 'choristers' ? [.84,0,.1] : [], eased: () => 0, goes: () => 0, stroke: () => 1, body: () => null,
         secs, still: true, chosen: false, taken: '', rim: k.gear ? { at: 0, sign: 1, jam: false, steps: typeof k.gear.steps === 'number' ? k.gear.steps : 16, r: 9.2, arm: 9.2, teeth: 0, arbors: [], pace: 0 } : null,
-        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, insert: opts?.insert,
+        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, singer: opts?.singer, insert: opts?.insert,
         box: k.id === 'synth' ? [60, 38, 14] : null,
         horn: k.id === 'synth' ? [52, -4, 0] : null,
         lies: [], made: part => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],
@@ -1390,14 +1391,14 @@ function make(room, T, units = () => []) {
       Object.assign(P, was);
     },
     /** exact cached local-space extreme vertices (26-direction hull) of a miniature (with optional crop) */
-    miniatureBounds(kind, crop = null) {
+    miniatureBounds(kind, crop = null, singer) {
       const l = lookOf(kind);
-      const key = kind + '|' + (crop ? JSON.stringify(crop) : '');
+      const key = kind + '|' + singer + '|' + (crop ? JSON.stringify(crop) : '');
       const cached = miniBoundsCache.get(key);
       if (cached && cached.look === l) return cached.pts;
       /** @type {RoomDrawRow[]} */
       const tmp = [];
-      api.miniature(kind, at(0, 0, 0), 1, tmp, crop ? { crop } : undefined);
+      api.miniature(kind, at(0, 0, 0), 1, tmp, { ...(crop ? { crop } : {}), singer });
       /** @type {Array<[number, number, number, number, TableVec3 | null]>} */
       const dirs = [];
       for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) {

@@ -155,12 +155,25 @@ const KIN = /** @type {Record<string, string>} */ ({ PIANO: 'keys', BRASS: 'bras
 /** the one modelled sound a track plays, as KIND:WAVE, or '' @param {any} tr */
 const modelOf = tr => { const on = M.layers(tr?.patch).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0); return tr && tr.mode !== 3 && (!tr.host || tr.host.id === ID) && on.length === 1 ? on[0].type + ':' + (on[0].wave | 0) : ''; };
 // The suggested seat and stand.all use the same match, including hand-built bodies.
-/** A track that sings is a person in the Room: a woman, a man or a group @param {any} tr */
+/** The loudest layer decides who stands here. A soft tone can sit under a choir.
+ * @param {any} tr */
+const lead = tr => {
+  let best;
+  for (const o of M.layers(tr.patch))
+    if (o && o.type !== 'OFF' && o.level > (best?.level ?? 0)) best = o;
+  return best;
+};
+/** @param {number} slot */
+const figure = slot => {
+  const track = M.song?.tracks.find((/** @type {any} */ tr) => tr.stands === slot);
+  const o = track && lead(track);
+  if (o?.type !== 'VOICE') return;
+  return o.engine === 6 && M.SINGERS[o.singer] ? o.singer : [5,3,2,0][o.voiceType];
+};
+/** A singing track keeps its acoustic shell when the carving changes. @param {any} tr */
 const singerBody = tr => {
   if (!A.W?.sings(tr) || (tr.host && tr.host.id !== ID)) return;
-  const on = M.layers(tr.patch).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0);
-  // A soft tone may lie under a choir. The loudest layer says who stands there.
-  const o = on.sort((/** @type {any} */ a, /** @type {any} */ b) => b.level - a.level)[0];
+  const o = lead(tr);
   if (o?.type !== 'VOICE') return;
   if (o.choir > 1) return 'choristers';
   return M.singsLow(o) ? 'baritone' : 'singer';
@@ -550,12 +563,12 @@ const PEOPLE = new Set(['singer', 'baritone', 'choristers']);
 /** A singer's track is called by the voice that sings, any other by its thing.
  * @param {string} kind @param {number} [singer] */
 const calledAs = (kind, singer = kind === 'baritone' ? 4 : 0) => (cast[kind]?.[0] === 6 && kind !== 'choristers'
-  ? msg('vocal-' + M.SINGERS[singer].name.toLowerCase()) : T.kind(kind).title).slice(0, 24);
+  ? msg(singer === 2 ? 'vocal-character-2' : 'vocal-' + M.SINGERS[singer].name.toLowerCase()) : T.kind(kind).title).slice(0, 24);
 /** @param {string} kind @param {string} [choice] */
 const voice = (kind, choice = '', singer = kind === 'baritone' ? 4 : 0) => {
-  const [engine, type] = cast[kind], low = choice === 'Low pipes';
+  const [engine, type] = cast[kind], low = choice === 'Low voices';
   return M.patch({
-    name: T.kind(kind).title, filter: 0, cut: 127, res: 0, level: 80,
+    name: calledAs(kind, singer), filter: 0, cut: 127, res: 0, level: 80,
     speech: { rate: 100, size: choice === 'Deeper' ? 115 : 100, vib: 0, glide: 0 },
     ops: [M.op({
       type: 'VOICE', engine,
@@ -859,7 +872,7 @@ A.standSyncRule = (was, song, ops) => {
   return [...(changedTable ? [O.set(['tracks', rt, 'host', 'state'], next)] : []), ...extraOps];
 };
 
-T.stands = { patchLab, roomBus, disconnect, followLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID, GM_ROOM, bodyOf, makesSound, stands, connect, answers, ROOM };
+T.stands = { figure, calledAs, patchLab, roomBus, disconnect, followLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID, GM_ROOM, bodyOf, makesSound, stands, connect, answers, ROOM };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => {

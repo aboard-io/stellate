@@ -2,15 +2,15 @@
   "id": "table/baritone",
   "shelf": "singers",
   "plain": true,
-  "sentence": "A walnut wardrobe. The lower he sings, the wider the doors.",
+  "sentence": "A carved singer in a concert coat. Pull the jaw for voice level or slide across the chest for resonance.",
   "near": {
     "at": [
-      14,
-      69,
+      9,
+      142,
       0
     ],
-    "wide": 64,
-    "high": 52,
+    "wide": 82,
+    "high": 91,
     "from": 90,
     "down": 8
   },

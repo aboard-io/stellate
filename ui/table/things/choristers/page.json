@@ -2,15 +2,15 @@
   "id": "table/choristers",
   "shelf": "singers",
   "plain": true,
-  "sentence": "Eight pipes share a wind chest. One comes in late.",
+  "sentence": "Three carved singers share the words. Each takes the breath and marks the beat in their own way.",
   "near": {
     "at": [
-      6,
-      51,
+      9,
+      142,
       0
     ],
-    "wide": 106,
-    "high": 52,
+    "wide": 196,
+    "high": 91,
     "from": 90,
     "down": 8
   },

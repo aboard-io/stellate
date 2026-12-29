@@ -9,7 +9,8 @@
 //   const batch = S88TapeBatch.make(gl)
 //   batch.mesh({ v, i }) -> mesh       a shape (position, normal, uv: eight numbers a corner). mesh.drop() when it is done with
 //   batch.set(solids, clear)           this frame's parts: [[mesh, matrix, material, colour, glow, texture, own, how], ...]
-//                                      own: { kind, one }, whose part it is (none: the room's own). how: three more numbers for
+//                                      own: { kind, one }, whose part it is (none: the room's own). An optional batch name
+//                                      groups different meshes in one draw without instancing. how: three more numbers for
 //                                      the shader (PART.how). clear(material): is it seen through, and so drawn last?
 //   batch.each(clear, pr, draw)        the groups that are clear, or are not: binds each and calls draw(go, texture); go() draws it
 //   batch.end()                        its memory given back
@@ -138,23 +139,40 @@ function make(gl) {
         put.push(saved);
         continue;
       }
-      const [m, , mat, , , tex, own] = s, seen = clear(mat), key = (own ? own.kind : tex ? 'texture ' + m.number : 'room') + texKey(tex) + (seen ? ' clear' : '');
+      const [m, , mat, , , tex, own] = s, seen = clear(mat), key = (own ? own.batch || own.kind : tex ? 'texture ' + m.number : 'room') + texKey(tex) + (seen ? ' clear' : '');
       let g = groups.get(key); if (!g) groups.set(key, g = { version: 0, slots: new Map(), ones: new Map(), clear: seen, built: -1 });
-      const who = own ? own.one : 0; let one = g.ones.get(who); if (!one) g.ones.set(who, one = { at: g.ones.size, times: new Map() });
+      // A cast shares one draw but each singer has different meshes. Put
+      // them side by side in the batch, keeping own.id for hit testing.
+      const who = own && !own.batch ? own.one : 0; let one = g.ones.get(who); if (!one) g.ones.set(who, one = { at: g.ones.size, times: new Map() });
       const nth = one.times.get(m) || 0, name = m.number + '.' + nth; one.times.set(m, nth + 1);
       let part = g.slots.get(name);
       if (!part) { // (of what comes one after another, scratches or drops, room is kept for as many again, so that it is not all built anew for each)
-        m.in.add(g); for (let k = nth; k < (nth < 8 ? nth + 1 : nth * 2); ++k) g.slots.set(m.number + '.' + k, { mesh: m, slot: g.slots.size });
+        m.in.add(g); for (let k = nth; k < (own?.batch || nth < 8 ? nth + 1 : nth * 2); ++k) g.slots.set(m.number + '.' + k, { mesh: m, slot: g.slots.size });
         part = g.slots.get(name);
       }
+      if (own?.batch) { g.compact = true; part.age = age; }
       g.tex = tex; g.age = age;
       const item = { group:g, one, slot:part.slot, s, who, groups, version:g.version };
-      if (s.fixed) s.batch = item;
+      if (s.fixed && !own?.batch) s.batch = item;
       put.push(item);
     }
     let base = 0;
     for (const [key, g] of groups) {
       if (g.age !== age) { if (age - g.age > 600) { drop(g); groups.delete(key); } continue; } // (not seen for some ten seconds)
+      // Retire replaced costumes and detail levels. Leaving zero-size
+      // instances in this batch would still submit their triangles.
+      if (g.compact) {
+        let slot = 0;
+        for (const [name, part] of g.slots) {
+          if (part.age === age) part.slot = slot++;
+          else {
+            // Occurrences of a mesh are numbered from zero without gaps.
+            if (name.endsWith('.0')) part.mesh.in.delete(g);
+            g.slots.delete(name);
+            g.built = -1;
+          }
+        }
+      }
       if (g.built !== g.slots.size) build(g);
       g.stride = g.slots.size; g.base = base; base += g.stride * g.ones.size;
     }

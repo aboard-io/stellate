@@ -7,6 +7,7 @@ const w = { console, performance, setTimeout: f => setImmediate(f), Math, Float3
 w.window = w; w.globalThis = w; vm.createContext(w);
 const run = f => vm.runInContext(ui(f), w, { filename: f });
 for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/stand.js']) run(f);
+export const Batch = w.S88TapeBatch, clearMaterials = w.S88TapeMaterials.CLEAR;
 export const T = w.S88Tabletop, Solid = w.S88TableSolid, Stand = w.S88TableStand, Throw = w.S88TableThrow;
 w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, playing: () => false }; // (the desk's faders ask the mixer)
 w.TextDecoder = TextDecoder; w.DataView = DataView; w.Uint8Array = Uint8Array;
@@ -16,13 +17,13 @@ w.S88L10n ||= { t: key => key }; w.S88C ||= { can: () => true, whyNot: () => '',
 w.S88.looper = { sel: 0, loops: [loop, loop, loop, loop] }; w.S88App.loopOf = () => loop;
 w.S88Tabletop.stands ||= { at: () => [], labs: () => [], deskWidth: () => 120 }; // (an empty song: nobody stands at anything)
 for (const f of ['camera', 'synth-look-panel', 'synth-look-parts', 'synth-look', 'synth-look-console', 'synth-panel', 'synth-live', 'synth', 'desk', 'machine', 'seq']) run(`room/${f}.js`);
-run('room/optics-kit.js'); run('table/works.js'); run('table/piano-life.js'); run('table/throw-hand.js');
+run('room/optics-kit.js'); run('table/works.js'); run('table/figures.js'); run('table/piano-life.js'); run('table/throw-hand.js');
 for (const k of T.THINGS) run(`table/things/${k.id}/look.js`);
 { const b = readFileSync(new URL('../../ui/table/things/piano/case.bin', import.meta.url)); Stand.LOOKS.piano.take(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }
 
 const { K } = Stand, meshes = {};
 /** all the parts of a kind of thing: [{ name, material, points: [[x, height, y]] }]. set: its dials; told: what the engine says */
-export function drawn(kind, { set = {}, pins = [[0, 90], [4, 40]], told = [], loud = 0, more = [], lies = [], px = 10, stroke = 1, keep = {}, made: of = {}, bodies = [], flight = false, instrument, detached, include, secs = 1 } = {}) {
+export function drawn(kind, { set = {}, pins = [[0, 90], [4, 40]], told = [], loud = 0, more = [], lies = [], px = 10, stroke = 1, keep = {}, made: of = {}, bodies = [], flight = false, instrument, detached, include, singer, still = false, secs = 1 } = {}) {
   const look = Stand.LOOKS[kind], k = T.kind(kind), made = meshes[kind] ||= look.shapes(K), out = [];
   const at = id => set[id] ?? T.dial(k, id)?.rest ?? 0, move = (M, o) => { M = K.mul(M, K.at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = K.mul(M, K.turn(o.turn)); if (o.tip) M = K.mul(M, K.tip(o.tip)); return o.roll ? K.mul(M, K.roll(o.roll)) : M; };
   const P = { M: K.at(), light() {}, picture(name, _film, o = {}) { made[name] ||= look[name](K); P.part(name, 'glass', null, o); }, in(o, fn) { const was = P.M; P.M = move(was, o); fn(); P.M = was; },
@@ -41,7 +42,7 @@ export function drawn(kind, { set = {}, pins = [[0, 90], [4, 40]], told = [], lo
       const points = []; for (let i = 0; i < m.v.length; i += 8) points.push([0, 1, 2].map(e => M[e] * m.v[i] + M[4 + e] * m.v[i + 1] + M[8 + e] * m.v[i + 2] + M[12 + e])); out.push({ name, material, colour, points, faces: m.i });
     } };
   const own = { kind, set }, rim = k.gear ? { at: 3.3, sign: 1, jam: false, steps: T.steps(own), r: T.rim(own), arm: T.arm(own), teeth: 0, arbors: k.gear.arbors.map(q => ({ x: q[0], y: q[1], k: q[2], teeth: 0 })), pace: 6 } : null;
-  look.draw(P, { flight, instrument, detached, made: (part, one) => T.material({ kind, made: of }, part, one), rim, pins, dice: () => 0.5, v: id => { const d = T.dial(k, id); return d ? T.meant(d, at(id)) : 0; }, at, loud, wind: [0, 0], told, eased: i => told[i] || 0, goes: i => told[i] || 0, secs, still: false, chosen: false, px, eye: [0, 40, 300], keep, dt: 0, roll: null, stroke: () => stroke, body: i => bodies[i] || null, more: i => more[i] || 0, lies });
+  look.draw(P, { flight, instrument, detached, made: (part, one) => T.material({ kind, made: of }, part, one), rim, pins, dice: () => 0.5, v: id => { const d = T.dial(k, id); return d ? T.meant(d, at(id)) : 0; }, at, loud, wind: [0, 0], told, eased: i => told[i] || 0, goes: i => told[i] || 0, secs, singer, still, chosen: false, px, eye: [0, 40, 300], keep, dt: 0, roll: null, stroke: () => stroke, body: i => bodies[i] || null, more: i => more[i] || 0, lies });
   return out;
 }
 /** how far a point is outside a solid, 0 inside */

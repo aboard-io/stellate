@@ -101,7 +101,7 @@ function make(o) {
         stand.take(g.slot, g.moved ? 'finger' + q.remove : null);
         o.says(xy, msg(g.moved ? 'tabletop-take-out' : 'tabletop-worn-finger') + ' ' + (q.remove + 1));
       } else if (q.dial && !q.tap && q.to && q.xy) {
-        if (!g.moved) { room.held(true); P.dragging = true; } g.moved = true;
+        if (!g.moved) { room.held(true); P.dragging = true; if (q.showDrag) stand.take(g.slot, q.dial); } g.moved = true;
         const v0 = q.to[0] - q.xy[0], v1 = q.to[1] - q.xy[1], l = Math.hypot(v0, v1) || 1, long = Math.max(l, 90), by = ((xy[0] - g.from[0]) * v0 + (xy[1] - g.from[1]) * v1) / l / long * 100 * (ev.shiftKey ? 0.2 : 1);
         run('room.set', { slot: g.slot, key: q.dial, value: T.clamp((g.value ?? 0) + by, 0, 100) }, g.id); const cur = it(g.slot); if (cur) o.says(xy, shown(cur, q.dial));
       } else if (q.lies != null && t.lies[q.lies] && q.way) {

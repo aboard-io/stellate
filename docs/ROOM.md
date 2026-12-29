@@ -10,6 +10,12 @@ See [How it goes](#how-it-goes) for mixer behavior and [Synths in the room](ROOM
 - **Play an object in the Room.** A player created for a Room piece uses a stand host, `{ id: 'stand', state: { slot, body: true } }`. The engine reads the track's notes at their sample positions and returns the near microphone signal before the track's effects. The track retains mute, solo, level, pan, sends, freeze and stem export.
 - **Seat a track.** Use `stand.put` for one track or `stand.all` for the band. Each track keeps its patch and sends its sound and notes to the body at `track.stands`. The keys move even when the body's own voices are asleep.
 
+## Singers
+
+On the Singers shelf, choose Soprano, Mezzo-soprano, Alto, Tenor, Baritone, Bass or Choir. The figure holds an open score and follows the words on its track. Choose **Near** to see the lips. Drag the jaw down to bring the voice up. Tap the chest to hear it ring, or drag across it to set the resonance. With reduced motion, only the mouth and jaw articulate.
+
+When you bring a song into the Room, the leading voice layer chooses the figure. Changing Bass to Tenor changes the carving at the same seat. See [Singing bodies](SINGING-ROBOTS.md) for timing, damage and saved songs.
+
 ## How it goes
 
 **Who plays.** A thing is played by the track that stands at it: one track at one thing. A second hand plays into that track, as on any

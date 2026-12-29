@@ -1,14 +1,19 @@
-# @title Her
-# @about A brass flower on a long stem. It sings through folded silk.
+# @title Soprano
+# @about A carved singer with a bound score. Pull the jaw for voice level or slide across the chest for resonance.
 thing singer v1
   native singer
   faces 90
-  stands 34 34 84
-  weighs 5000
-  solid cylinder 0 0 0 14 6
-  solid cylinder 0 0 6 7 36
-  solid box -5 0 42 16 5 31
-  solid box 1 0 53 24 32 31
+  stands 82 78 178
+  weighs 20500
+  solid box 4 0 0 31 36 15
+  solid box 0 0 14 34 53 49
+  solid box 0 0 63 31 46 35
+  solid box 1 0 94 35 45 41
+  solid box 4 -23 94 28 22 48
+  solid box 4 23 94 28 22 48
+  solid box 27 -24 100 28 30 43
+  solid box 25 11 101 28 38 27
+  solid box 0 0 134 36 28 44
   price 0.5
   wears
   knob LEVEL = 50

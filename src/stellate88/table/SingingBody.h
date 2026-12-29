@@ -31,9 +31,10 @@ struct SingingProfile {
     float mouthR = 5.5f;       // mouth opening radius (cm) for off-axis radiation corner
     float mouthWide = 65.0f;   // half-clarity angle (degrees) when head turns away
     float mouthTilt = 0.0f;    // optional mouth brightness tilt (dB; 0 = flat)
-    float massGrams = 5000.0f; // body mass (g) for blow scaling
-    float mouthZ = 70.0f;      // mouth height (cm); hits above favour jaw/head, below favour leak/crack
+    float massGrams = 5000.0f; // effective resonating mass (g) for blow scaling
+    float mouthZ = 70.0f;      // acoustic reference height (cm) for blow colour
     float tough = 1.0f;        // wear threshold scale (1 = normal)
+    float jawZ = 0.f;         // height of the physical jaw when different from mouthZ
 };
 
 class SingingBody : public Thing {
@@ -79,6 +80,11 @@ public:
     void begin(World& w) override { b = {}; restore(w.me()); }
     void seam(World& w) override { restore(w.me()); b.faultWait = 0; }
 
+    // A tap on the breastplate excites the same three modes as a knock.
+    void hand(World& w, Touch what, int, float, float how) override {
+        if (what == HIT && profile().jawZ > 0) knocked(w, how);
+    }
+
     void knocked(World& w, float how) override {
         const float h = unit(how);
         if (h < 0.01f) return;
@@ -104,8 +110,9 @@ public:
         const float wear = wearDial(w) * 0.02f;
         if (e * wear > 1.2f * p.tough && b.faultWait <= 0.f) {
             uint8_t first = FAULT_CRACK;
-            if (loc.z < p.mouthZ * 0.65f) first = FAULT_LEAK;
-            else if (loc.z < p.mouthZ * 0.92f) first = FAULT_CRACK;
+            const float jawZ = p.jawZ > 0 ? p.jawZ : p.mouthZ;
+            if (loc.z < jawZ * 0.65f) first = FAULT_LEAK;
+            else if (loc.z < jawZ * 0.92f) first = FAULT_CRACK;
             else if (std::fabs(loc.y) > 4.f) first = FAULT_TURNED;
             else first = FAULT_JAW;
             const uint8_t order[4] = { first, FAULT_LEAK, FAULT_CRACK, FAULT_JAW };
@@ -121,7 +128,7 @@ public:
                 piece.r = pick == FAULT_JAW ? 2.4f : pick == FAULT_TURNED ? 1.8f : 1.3f;
                 piece.grams = pick == FAULT_JAW ? 28.f : 12.f;
                 piece.bounce = 0.25f; piece.drag = 0.4f;
-                piece.at = w.me().place(w.me().mouth().at);
+                piece.at = p.jawZ > 0 ? q.met.at : w.me().place(w.me().mouth().at);
                 piece.v = w.me().place({ 35.f, 40.f * (w.dice(++b.serial) * 2 - 1), 45.f }) - w.me().place({});
                 w.letGo(piece);
             }
