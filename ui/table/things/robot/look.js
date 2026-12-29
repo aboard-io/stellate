@@ -155,7 +155,8 @@ S88TableLook('robot',{
       rails:join(rail(102),rail(108),...pair(s=>[
         // The plates reach back to two bars, clear of the sliding arms.
         [box(13,10,2,.65),at(0,105,51*s)], [box(3,3,29,.5),at(-5,102,36.5*s)]])),
-      disc,shaft, joint:box(7.2,10.6,6.4,.85), steel:lathe([[1,0],[1,1],[.01,1]],16), shoe:box(21,5,7,2),
+      disc,shaft, joint:box(7.2,10.6,6.4,.85), steel:lathe([[1,0],[1,1],[.01,1]],16), shoe:box(13,1.6,4.2,.45), felt:box(10.7,1,3.5,.3),
+      push:lathe([[1,0],[1,1],[.01,1]],16), sleeve:lathe([[1,0],[1,.94],[1.2,.95],[1.2,1],[.01,1]],16),
       ball:lathe(Array.from({length:17},(_,i)=>[2.4*Math.sin(i*Math.PI/16),2.4*Math.cos(i*Math.PI/16)]).reverse(),24),
       rim:lathe([[2.6,-.32],[2.94,-.32],[3,-.22],[3,.22],[2.94,.32],[2.6,.32],[2.6,-.32]],24),
       palm:box(3.9,3.1,9.8,.84), axle:join([lathe([[.72,-5],[.72,5]],12),K.roll(half)]),
@@ -204,9 +205,13 @@ S88TableLook('robot',{
       heel[1]=7-2*Math.max(foot,s<0?sostenuto:0);
       const reach=Math.max(1,Math.hypot(heel[0]-bench,heel[2])/86);
       heel[0]=bench+(heel[0]-bench)/reach; heel[2]/=reach;
-      const hip=[bench+20.5,31.5,11*s], knee=[(hip[0]+heel[0])/2,25+foot,(hip[2]+heel[2])/2];
-      hub(hip,2.6); link(hip,knee,1.9,brass); hub(knee,2); link(knee,heel,1.35,'springSteel');
-      put('shoe','leather',local(heel,6,-2,0),[.8,.8,.8],hide,{tip:-.1*foot,turn:angle});
+      const hip=[bench+20.5,31.5,11*s], far=Math.hypot(...hip.map((x,i)=>heel[i]-x));
+      // Straight pushrods, sliding like the columns, end in felt.
+      hub(hip,2.4); link(hip,heel,.95,'springSteel','push');
+      link(hip,hip.map((x,i)=>x+Math.min(.72,24/far)*(heel[i]-x)),1.6,brass,'sleeve'); hub(heel,1.5);
+      const o={tip:-.1*foot,turn:angle};
+      put('shoe',brass,local(heel,5,-1.2,0),1,null,o);
+      put('felt','redFelt',local(heel,5.5,-2.3,0),1,null,o);
     }
     for(const {hand,wrist:a,shoulder:b,elbow:e,fingers,dial,s,turn,tip:pitch,roll} of hands) {
       put('joint',aged,b); hub(b,3.6,brass);
