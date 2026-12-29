@@ -257,7 +257,8 @@ ceiling = The highest level that the limiter lets through, in decibels
 bits = The word length of the output
 dither = Adds noise that hides the steps of a short word
 eq = The equalizer: see [Equalizer](#equalizer)
-inserts = The effects on the whole mix, in series: see [Insert](#insert)
+inserts = The effects in the grid. See [Insert](#insert)
+joins = How sound runs between neighboring cells. See [Join](#join)
 @@end
 
 ### Key zone
@@ -384,7 +385,8 @@ midiLocal = Plays the track here as well as by MIDI
 console = The console stage of the track
 host = The studio instrument that the track plays: its `id`, version, name and state. `notes` is KEYS, or OWN when it plays by itself
 follow = How the notes follow the chords. A drum track does not follow
-inserts = The effects of the track, in series: see [Insert](#insert)
+inserts = The effects in the grid. See [Insert](#insert)
+joins = How sound runs between neighboring cells. See [Join](#join)
 decay = One control over the decays of the sound. 50 leaves them as they are
 dac = The converter of the track. SONG uses the song's
 tuning = The track's own tuning: see [Tuning](#tuning)
@@ -429,7 +431,7 @@ monitor = When the track lets you hear its input. The song keeps it and nothing 
 inputBus = The input that the track records, in the list of `io`. Kept, and not used yet
 outputBus = The output that the track plays to, in the list of `io`. Kept, and not used yet
 cueSend = How much goes to each headphone mix. Kept, and not used yet
-extPlugins = The plug-ins on the track. Kept, and not heard yet
+extPlugins = Hosted instruments on this track. Hosted effects are stored on their inserts
 units{object: a machine's id to its own `mode`, `kit`, `patch` and other fields of a track} = The drum machines in the track's rack that the keys of the track do not play. [Drum machines](racks.md#drum-machines)
 @@end
 
@@ -794,7 +796,8 @@ level = The level of the pad. 100 leaves it as it is
 pan = The place between left and right
 sends = The amounts to the buses, in their order
 sendPre = Takes each send before the pad's level
-inserts = The effects on the pad, in order. See [Insert](#insert)
+inserts = The effects in the grid. See [Insert](#insert)
+joins = How sound runs between neighboring cells. See [Join](#join)
 eq = The equalizer: see [Equalizer](#equalizer)
 @@end
 
@@ -1332,7 +1335,8 @@ sends = The amounts to the buses, in their order
 sendPre = Takes each send before the fader
 mute = Silences the bus
 solo = Plays only the soloed strips
-inserts = The effects, in series: see [Insert](#insert)
+inserts = The effects in the grid. See [Insert](#insert)
+joins = How sound runs between neighboring cells. See [Join](#join)
 eq = The equalizer: see [Equalizer](#equalizer)
 vca = The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are
 @@end
@@ -1342,6 +1346,14 @@ vca = The VCA fader of the bus, in percent. 100 leaves the tracks that follow it
 An insert is one effect in the path of a track, a pad, a bus, the master or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
 
 @@ tracks.[].inserts.[]
+ext = Hosted effect, its controls and its recorded substitute, if any
+cell = A place in the grid, counted across from the upper left, starting at zero
+send = What enters Delay or Verb. 0 always, 1 loud notes, 2 on a trigger, 3 hold
+threshold = How loud a note must be to enter, in dB
+hears = Use the key input for loud notes or triggers
+pattern = Steps that open Send when no key track is set. The first step is the low bit
+length = How many steps of the pattern repeat
+sendSteps = Send choices that repeat, one per sixteenth note
 type{a name: see [Inserts](ref/ref-inserts.md)} = Which effect it is
 p = The controls of the effect, in order
 rows = The seven rhythm lanes and the order of the slices in [Beatlab](beatlab.md)
@@ -1358,6 +1370,23 @@ extHwLat = How late it comes back, in samples
 gain = More or less of what the effect adds, in decibels
 sync = Sets the time or the speed by the tempo. -1 is as the effect does by itself
 div = The length, when `sync` is 1. The list depends on the effect
+@@end
+
+### Join
+
+A pair of cells takes one join. A join cannot send sound back to its source.
+
+@@ tracks.[].joins.[]
+from = The cell that sends. −1 takes the strip input
+to = The cell that receives. Use −1 at both ends for the direct path
+kind = Which part of the sound passes through. Listens feeds the key input
+level = How much passes through, in percent
+split = Crossover from 20 Hz to 20 kHz on a log scale, or threshold from -60 to 0 dB
+levels = Levels that repeat, one per sixteenth note
+splits = Split settings that repeat, one per sixteenth note
+rate = Speed of the sine wave in Hz
+levelDepth = How far the wave moves the level, in percentage points
+splitDepth = How far the wave moves the split, in percentage points
 @@end
 
 ### Equalizer

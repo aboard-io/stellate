@@ -47,7 +47,7 @@ Table: Commands on this page
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`plugin.bypass`](#plugin-bypass) | Turns a plug-in off, or on again. |
 | [`plugin.freeze`](#plugin-freeze) | Marks a plug-in to play from a frozen recording. |
-| [`plugin.load`](#plugin-load) | Puts the name of a CLAP, AU or VST3 plug-in on a track. |
+| [`plugin.load`](#plugin-load) | Places a hosted effect in the grid. |
 | [`plugin.macro`](#plugin-macro) | Sets one of the eight macro knobs of a plug-in. |
 | [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track. |
 | [`plugin.state`](#plugin-state) | Notes how a plug-in is, such as live, missing or crashed. |
@@ -943,22 +943,23 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.load
 
 ```text
-plugin.load track=WHOLE [slot=WHOLE] plugin=MAP
+plugin.load track=WHOLE [slot=WHOLE] [cell=WHOLE] plugin=MAP
 ```
 
-Puts the name of a CLAP, AU or VST3 plug-in on a track. The song keeps this. It does not change the sound yet.
+Places a hosted effect in the grid. Live sound needs a connected host.
 
 Table: Arguments of plugin.load
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `slot` | whole number | No |  |  | The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place. |
+| `slot` | whole number | No |  |  | The insert slot. Leave it out for the next free place. |
+| `cell` | whole number | No |  |  | An empty place in the grid, from 0 to 14. |
 | `plugin` | map | Yes |  |  | The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`. |
 
 ```spl alone
 plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-say song.tracks[1].extPlugins[0].name
+say song.tracks[1].inserts[0].ext.name
 ```
 
 ```result

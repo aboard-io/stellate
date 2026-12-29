@@ -53,6 +53,7 @@ const runFile = full => vm.runInContext(fs.readFileSync(full, 'utf8'), ctx, { fi
 // the commands' own words come first, as in ui/script.html
 for (const f of ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js']) runFile(path.join(UI, 'lib/l10n', f));
 runFile(path.join(UI, 'model.js'));
+runFile(path.join(UI, 'song-automation.js'));
 for (const p of pkg.packages) {
   if (p.bootstrap) continue;
   for (const f of p.files) {
@@ -142,19 +143,19 @@ exec('plugin.load', {
     state: 'Live',
   },
 });
-assert.equal(M.song.tracks[0].extPlugins.length, 1);
+assert.equal(M.song.tracks[0].inserts[0].ext.pluginId, "com.example.tape");
 exec('plugin.macro', { t: 0, slot: 0, index: 3, value: 0.84 });
-assert.equal(M.song.tracks[0].extPlugins[0].macros[3], 0.84);
+assert.equal(M.song.tracks[0].inserts[0].ext.macros[3], 0.84);
 exec('plugin.state', { t: 0, slot: 0, state: 'Crashed' });
-assert.equal(M.song.tracks[0].extPlugins[0].state, 'Crashed');
+assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Crashed');
 exec('plugin.state', { t: 0, slot: 0, state: 'Live' });
-assert.equal(M.song.tracks[0].extPlugins[0].state, 'Live');
+assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Live');
 exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 99 });
-assert.equal(M.song.tracks[0].extPlugins[0].preferFreeze, 1);
-assert.equal(M.song.tracks[0].extPlugins[0].frozenMediaId, 99);
-assert.equal(M.song.tracks[0].extPlugins[0].state, 'Frozen');
+assert.equal(M.song.tracks[0].inserts[0].ext.preferFreeze, 1);
+assert.equal(M.song.tracks[0].inserts[0].ext.frozenMediaId, 99);
+assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Frozen');
 exec('plugin.bypass', { t: 0, slot: 0 });
-assert.equal(M.song.tracks[0].extPlugins[0].bypass, 1);
+assert.equal(M.song.tracks[0].inserts[0].on, 0);
 
 // Schema validates full song with zero errors
 const issues = Schema.validate(M.song);
@@ -170,7 +171,7 @@ assert.deepEqual([M.song.tracks[0].outputBus, M.song.tracks[1].outputBus], [2, 0
 assert.equal(M.song.io.outputBuses[2].name, 'Ext HW 7-8');
 assert.deepEqual(M.song.io.cues.map(q => q.outBus), [0, 1], 'and the headphone cues follow');
 exec('plugin.remove', { t: 0, slot: 0 });
-assert.equal(M.song.tracks[0].extPlugins.length, 0);
+assert.equal(M.song.tracks[0].inserts.filter(x=>x.ext).length, 0);
 
 // 3. Registration checks
 const roomsJs = read('ui/rooms.js');

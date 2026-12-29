@@ -186,7 +186,12 @@ A.insertFree = list => { const i = (list || []).findIndex(isEmpty); return i < 0
 /** the place an insert may go: the one asked for (one of the first three, or no further than next to the last), else the first empty one (-1: too far) @param {CommandCtx} c @param {CommandArgs} a */
 const placeFor = (c, a) => { const l = A.insList(c.s, a), i = a.slot != null && (trackOnly(a) || a.slot < l.length) ? a.slot : A.insertFree(l); return i >= 0 && i <= Math.max(2, l.length) ? i : -1; };
 /** the ops that put x in a place, those before it kept (empty ones as OFF), none left empty after the last @param {CommandCtx} c @param {CommandArgs} a @param {number} at @param {Insert} x */
-const putInsert = (c, a, at, x) => A.insOps(c.s, a, l => { while (l.length < at) l.push(M.insert({ type: 'OFF' })); l[at] = x; while (l.length && isEmpty(l[l.length - 1])) l.pop(); return l; });
+const putInsert = (c, a, at, x) => A.insOps(c.s, a, l => {
+  while (l.length < at) l.push(M.insert({ type: 'OFF' }));
+  l[at] = !isEmpty(x) && l[at]?.cell != null ? {...x,cell:l[at].cell} : x;
+  while (l.length && isEmpty(l[l.length - 1])) l.pop();
+  return l;
+});
 // Admission happens before the first write, including when recalling a whole bank entry.
 /** @param {any} song @param {any} x @param {number[]} [p] @param {number} [on] @param {any} [was] */
 function labFits(song, x, p, on = x?.on, was = x) {
@@ -202,7 +207,7 @@ function labFits(song, x, p, on = x?.on, was = x) {
 const labWhy = () => /** @type {any} */ (window).S88L10n.t('labs-full');
 const typeName = (/** @type {number | string} */ v) => typeof v === 'number' ? D.INSERTS[v] : v;
 /** an insert changed to another type in its place: on or off, its gate and its key as they were, and its mix where it was moved @param {Song} s @param {Insert | undefined} x @param {string} type */
-const asType = (s, x, type) => { const n = newInsert(s, type); if (isEmpty(x)) return n; const was = /** @type {Insert} */ (x), def = M.insert({ type: was.type }).mix;
+const asType = (s, x, type) => { const n = newInsert(s, type); if (isEmpty(x)) return n; n.cell=x?.cell; const was = /** @type {Insert} */ (x), def = M.insert({ type: was.type }).mix;
   return Object.assign(n, { on: was.on }, was.mix !== def ? { mix: was.mix } : {}, A.hasKey({ type }) && was.key != null ? { key: was.key, keyPad: was.keyPad, keyHp: was.keyHp } : {}); };
 /** the song's program that an insert is to play: one it has (its number) or one to bring in. at -1: no room for it @param {Song} s @param {any} prog @returns {{ at: number, prog: any, isNew: boolean }} */
 const bringProg = (s, prog) => { const all = s.micro || []; if (typeof prog === 'number') return { at: all[prog] ? prog : -1, prog: all[prog], isNew: false };
@@ -315,12 +320,13 @@ function cabinets(s,a,map) {
 function moveInsert(c, a, copy) {
   // (a group's, the master's and a pad's have no lanes that would have to go with them, but controllers may move them)
   if (!trackOnly(a)) { U.mix.slot = a.to; const order = A.insList(c.s, a).map((_, i) => i); order.splice(a.to, 0, ...order.splice(a.slot, 1));
-    return A.insOps(c.s, a, l => order.map(i => l[i])).concat(followed(c.s, a, i => order.indexOf(i)), cabinets(c.s,a,i => order.indexOf(i))); }
+    return A.insOps(c.s, a, l => order.map((i,k) => ({...l[i],cell:l[k].cell}))).concat(followed(c.s, a, i => order.indexOf(i)), cabinets(c.s,a,i => order.indexOf(i))); }
   const from = a.t, to = a.toT != null ? a.toT : a.t, src = A.inserts(c.s.tracks[from]), x = Object.assign({}, src[a.slot]);
   if (to === from && !copy) { // within the track: the order, and every reference renumbered
     const order = src.map((_, i) => i); const [mv] = order.splice(a.slot, 1); order.splice(a.to, 0, mv);
-    U.mix.slot = a.to; return A.insertOps(from, l => order.map(i => l[i])).concat(remapRefs(c.s, from, n => order.indexOf(n - 1) + 1).ops,cabinets(c.s,a,i => order.indexOf(i)));
+    U.mix.slot = a.to; return A.insertOps(from, l => order.map((i,k) => ({...l[i],cell:l[k].cell}))).concat(remapRefs(c.s, from, n => order.indexOf(n - 1) + 1).ops,cabinets(c.s,a,i => order.indexOf(i)));
   }
+  delete x.cell;
   const at = clamp(a.to != null ? a.to : A.inserts(c.s.tracks[to]).length, 0, A.inserts(c.s.tracks[to]).length);
   // (first out of the one track, then a place made in the other, then what came with it put there: each on the song the last one left)
   let s = c.s, msg = '';
@@ -345,7 +351,159 @@ function moveInsert(c, a, copy) {
   Host.say((copy ? 'Copied ' : 'Moved ') + x.type + ' to ' + c.s.tracks[to].name + ', slot ' + (at + 1) + (msg ? ': ' + msg : ''));
   return ops;
 }
+// Cells address the seams. Moving a tile keeps its slot, lanes and processor.
+const ownerArgs = { t:'int?', g:'int?', pad:'int?' };
+/** @param {CommandCtx} c @param {CommandArgs} a @param {string} action */
+function gridEdit(c,a,action) {
+  const fail = (/** @type {string} */ why) => ({ why, ops:/** @type {Op[]} */ ([]) });
+  if (!A.insOwner(c,a)) return fail('Choose a track, bus or drum.');
+  const path = a.g === -1 ? ['mix'] : a.g != null ? ['buses',a.g] :
+    a.pad != null ? ['tracks',a.t,'kit',a.pad,'strip'] : ['tracks',a.t];
+  const owner = path.reduce((o,k)=>o?.[k],c.s);
+  let grid = M.gridOf(owner);
+  const extra=/** @type {Op[]} */ ([]);
+  let proposed=c.s;
+  const {inserts} = grid;
+  // Retarget in the same undo step as the graph. The slot order stays put.
+  const follow = (/** @type {string} */ oldKey, /** @type {string} */ newKey) => {
+    (c.s.automation || []).forEach((lane,i)=>{
+      const t=lane.target;
+      const same=a.g===-1 ? t.module==='master' : a.g!=null ? t.module==='bus' && t.k===a.g :
+        !t.module && t.track===a.t && (t.pad??-1)===(a.pad??-1);
+      if (same && t.param===oldKey) extra.push(O.set(['automation',i,'target','param'],newKey));
+    });
+  };
+  const cell = a.cell;
+  const occupied = (/** @type {number} */ k) => inserts.some(x=>x.type!=='OFF' && x.cell===k);
+  if (action==='put' || action==='move') {
+    if (!Number.isInteger(cell) || (action==='put' && occupied(cell))) return fail('Choose an empty place.');
+    if (action==='put') {
+      if (!D.INSERTS.includes(a.type) || a.type==='OFF') return fail('Choose an effect.');
+      if (a.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
+      let x = newInsert(c.s,a.type);
+      if (a.type==='USER' && a.prog!=null) {
+        const {at,prog,isNew}=bringProg(c.s,a.prog);
+        if (!isEffect(prog) || prog.error) return fail('Choose a working music effect.');
+        if (at<0) return fail('This song has 64 programs of its own already.');
+        if (isNew) {
+          const checked=window.S88Micro.verify(prog);
+          if (!checked.ok) return fail(checked.error || 'Choose a working music effect.');
+          const micro=[...(c.s.micro||[]),{...O.clone(prog),cost:checked.cost}];
+          proposed={...c.s,micro};
+          extra.push(O.set(['micro'],micro));
+        }
+        const p=(prog.defaults||[]).slice();
+        while (p.length<4) p.push(50);
+        x=A.userInsert(c.s,at,p);
+      }
+      x.cell=cell;
+      if (x.type==='EXT HW') {
+        const hw=c.s.io?.hwInsert;
+        x.extHwSend=hw?.sendBus??-1;
+        x.extHwRet=hw?.returnBus??-1;
+        x.extHwLat=hw?.latencySamples??0;
+      }
+      inserts[A.insertFree(inserts)]=x;
+      if (cell%5 && occupied(cell-1))
+        grid.joins.push({from:cell-1,to:cell,kind:'all',level:100,split:50});
+    } else {
+      const x = inserts[a.slot];
+      if (!x || x.type==='OFF') return fail('Choose an effect to move.');
+      const old=x.cell;
+      const other=inserts.find(y=>y.type!=='OFF' && y.cell===cell);
+      if (cell===old) return fail('Choose another place.');
+      // Map both ends from the original grid, including a join between
+      // the swapped Labs. follow() also reads the original lane targets.
+      const moved=(/** @type {number} */ k)=>k===old?cell:other && k===cell?old:k;
+      follow('grid:send:'+old,'grid:send:'+cell);
+      if (other) {
+        follow('grid:send:'+cell,'grid:send:'+old);
+        other.cell=old;
+      }
+      grid.joins=grid.joins.flatMap(j=>{
+        const from=moved(j.from), to=moved(j.to);
+        if (from===j.from && to===j.to) return [j];
+        if (from>=0 && (Math.abs(from%5-to%5)>1 || Math.abs(Math.floor(from/5)-Math.floor(to/5))>1)) return [];
+        for (const field of ['level','split'])
+          follow('grid:'+field+':'+j.from+':'+j.to,'grid:'+field+':'+from+':'+to);
+        return [{...j,from,to}];
+      });
+      x.cell=cell;
+    }
+  } else if (action==='join') {
+    const {from,to,kind}=a;
+    const k=grid.joins.findIndex(j=>j.from===from && j.to===to || j.from===to && j.to===from);
+    if (from===-1 && kind==='nothing' && to>=0) {
+      grid.joins[k<0?grid.joins.length:k]={from,to,kind:'all',level:0,split:50};
+    } else if (kind==='none') {
+      if (k<0) return fail('These effects are already apart.');
+      grid.joins.splice(k,1);
+    } else {
+      if (k>=0 && grid.joins[k].from!==from)
+        for (const field of ['level','split'])
+          follow('grid:'+field+':'+to+':'+from,'grid:'+field+':'+from+':'+to);
+      const edge = /** @type {any} */ ({...(k<0 ? {level:100,split:50} : grid.joins[k]),from,to,kind});
+      for (const field of ['level','split','rate','levels','splits','levelDepth','splitDepth'])
+        if (a[field]!=null) edge[field]=O.clone(a[field]);
+      grid.joins[k<0?grid.joins.length:k]=edge;
+    }
+  } else if (action==='send') {
+    const x=inserts[a.slot];
+    if (!x || !['DELAYLAB','VERBLAB'].includes(x.type)) return fail('Choose Delaylab or Verblab.');
+    for (const field of ['send','hears','threshold','length','pattern','sendSteps'])
+      if (a[field]!=null) x[field]=O.clone(a[field]);
+  } else {
+    try { grid=typeof a.data==='string'?JSON.parse(a.data):O.clone(a.data); }
+    catch { return fail('Choose a saved grid.'); }
+  }
+  const reason=M.gridError(grid);
+  if (reason) return fail(reason);
+  const cost = (/** @type {Insert[]} */ list) => list.reduce((sum,x) =>
+    sum + (x.on===0 || x.type==='OFF' ? 0 : M.insertCost(proposed,x)),0);
+  for (const x of grid.inserts) {
+    if (x.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
+    if (x.ext && !trackOnly(a)) return fail('Hosted effects need a track.');
+    if (action==='load' && (!Array.isArray(x.p) || (M.LABS[x.type] && x.p.length!==M.LABS[x.type].fields.length)))
+      return fail('Check the settings for '+x.type+'.');
+    if (M.LABS[x.type] && M.labCost(x.type,x.p)>1536) return fail(labWhy());
+  }
+  if (action==='load' || action==='put') {
+    const change=cost(grid.inserts)-cost(owner?.inserts || []);
+    const {load,cap}=M.dspLoad(c.s);
+    if (change>0 && load+change>cap) return fail(labWhy());
+  }
+  const ops = a.pad!=null && !owner
+    ? [O.set(path,{...M.PAD_STRIP_DEFAULTS(),inserts:grid.inserts,joins:grid.joins})]
+    : [O.set([...path,'inserts'],grid.inserts),O.set([...path,'joins'],grid.joins)];
+  ops.unshift(...extra);
+  const error=ops.flatMap(op=>S.checkOp(c.s,op))[0];
+  return error ? fail(error) : {why:'',ops};
+}
+/** @param {string} action */
+const gridCommand = action => ({
+  writes:['tracks','buses','mix'], icon:'fx:FILTERLAB',
+  when:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>!gridEdit(c,a,action).why,
+  whyNot:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>gridEdit(c,a,action).why,
+  run:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>gridEdit(c,a,action).ops
+});
 C.defs('mix', [
+  { id:'grid.put', ...gridCommand('put'), label:'PLACE AN EFFECT',
+    writes:['tracks','buses','mix','micro'],
+    args:{...ownerArgs,cell:'int',type:'str',prog:'int|obj?'},
+    tip:'Place an effect in cell 0 to 14. Five cells make a row. The effect on its left feeds it.' },
+  { id:'grid.move', ...gridCommand('move'), writes:['tracks','buses','mix','automation'], label:'MOVE AN EFFECT',
+    args:{...ownerArgs,slot:'int',cell:'int'},
+    tip:'Move an effect or swap two effects. Lanes follow the effects and any joins that still touch.' },
+  { id:'grid.join', ...gridCommand('join'), writes:['tracks','buses','mix','automation'], label:'JOIN TWO EFFECTS',
+    args:{...ownerArgs,from:'int',to:'int',kind:'str',level:'num?',split:'num?',
+      levels:'list?',splits:'list?',rate:'num?',levelDepth:'num?',splitDepth:'num?'},
+    tip:'Join touching cells. From -1 feeds a cell from the strip, or to -1 adds the dry path. Choose none, all, lows, highs, loud, quiet, removed or listens. Use nothing to close an input. Reverse a join by swapping its ends. Level and split run from 0 to 100. Use levels or splits for up to 16 steps, rate in Hz and signed depths for a wave.' },
+  { id:'grid.load', ...gridCommand('load'), label:'LOAD A GRID',
+    args:{...ownerArgs,data:'str|obj'}, tip:'Replace the effects and joins on one strip with a saved grid.' },
+  { id:'insert.send', ...gridCommand('send'), label:'LAB SEND',
+    args:{...ownerArgs,slot:'int',send:'int?',threshold:'num?',hears:'int?',
+      pattern:'int?',length:'int?',sendSteps:'list?'},
+    tip:'Send to the echo or room. Choose 0 for always, 1 for loud notes, 2 for triggers or 3 for hold. Use sendSteps to play up to 16 choices.' },
   { id: 'insert.add', args: { t: 'int?', type: 'str', slot: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, whyNot: (c, a) => M.LABS[a.type] && !labFits(c.s, { type: a.type }) ? labWhy() : a.type && !D.INSERTS.includes(a.type) ? 'No insert called ' + a.type : !A.insOwner(c, a) ? 'Say which track: track=2' : placeFor(c, a) >= 0 ? 'There is an insert in that place' : 'That place is too far after the last insert', label: 'ADD AN INSERT', icon: 'plus',
     when: (c, a) => (a.type !== 'LOOPLAB' || trackOnly(a)) && A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]) && labFits(c.s, { type: a.type }), tip: 'Add an insert, in the first empty place or the one named (slot). g: -1 is the master',
     gen: (c, r) => ({ t: tg(c, r), type: D.INSERTS[1 + rnd(r, D.INSERTS.length - 1)] }),

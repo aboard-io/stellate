@@ -523,7 +523,8 @@ function patchLab(s,t,type) {
   const chain = bus.inserts || [], insert = 'g'+g+'.'+chain.length+'.'+type;
   const out = s.tracks[t]?.out || 0;
   if (out && out !== g+1 && A.busReaches(s,out-1,g)) return { why:msg('desk-why-loop') };
-  const next = { ...bus, inserts:[...chain,fx] };
+  // (the grid finds it a cell after the last one, and joins the two)
+  const next = { ...bus, ...M.gridOf(bus,[...chain,fx]) };
   if (found < 0) next.out = out;
   const ops = [found < 0 ? O.set(['buses'],[...buses,next]) : O.set(['buses',g],next)];
   for (let i = 0; i < s.tracks.length; i++)

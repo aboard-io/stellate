@@ -251,11 +251,14 @@ S88_API int s88_sung_build(int id,const char* request) {
 S88_API const float* s88_take_part(int id, int k) {
     const s88::Media* m = studio ? studio->media().find(id) : nullptr;
     if (!m || !m->take || k < 0 || size_t(k) >= m->take->count()) return nullptr;
-    if (m->take->packed.empty()) return m->take->parts[size_t(k)].get();
+    if (m->take->stereo()) return m->take->parts[size_t(k)].get();
     if (studio->away(id) && !m->take->has(size_t(k))) return nullptr; // (the page has it)
     static std::vector<float> out(size_t(s88::Take::partFrames) * 2);
-    const int16_t* p = m->take->packed[size_t(k)].get();
-    for (size_t i = 0; i < out.size(); ++i) out[i] = p ? float(p[i]) * (1.f / 32768) : 0.f;
+    for (long i = 0; i < s88::Take::partFrames; ++i) {
+        const long f = k * s88::Take::partFrames + i;
+        out[2*i] = m->take->at(f, 0);
+        out[2*i+1] = m->take->at(f, 1);
+    }
     return out.data();
 }
 S88_API int s88_take_part_frames(int id, int k) { // (the last part is as long as what is in it)
@@ -297,11 +300,13 @@ S88_API int s88_tap_watch(int placeKind, int index, int slot, int kind) {
     tapErr.clear();
     const s88::TapPlace pl { uint8_t(placeKind < 0 ? 3 : placeKind > 3 ? 3 : placeKind), int8_t(index), int16_t(slot) };
     const s88::TapKind kd = s88::TapKind(kind < 0 ? 0 : kind >= s88::TAP_KINDS ? s88::TAP_KINDS - 1 : kind);
-    if (tapBuf.capacity() == 0) { // (here, for s88_tap_pack is called between blocks)
-        if (!s88::heap::spare(s88::TapBank::PACK_BYTES, s88::TapBank::PACK_BYTES)) { tapErr = "There is no memory left for a meter."; return -1; }
-        tapBuf.reserve(s88::TapBank::PACK_BYTES);
+    auto& taps = studio->engine().taps();
+    const size_t bytes = (taps.activeCount() + 1) * (s88::TapBank::PACK_BYTES / s88::TapBank::MAX_WATCHERS);
+    if (taps.activeCount() < s88::TapBank::MAX_WATCHERS && tapBuf.capacity() < bytes) { // (here, for s88_tap_pack is called between blocks)
+        if (!s88::heap::spare(bytes, bytes)) { tapErr = "There is no memory left for a meter."; return -1; }
+        tapBuf.reserve(bytes);
     }
-    return studio->engine().taps().watch(pl, kd, &tapErr);
+    return taps.watch(pl, kd, &tapErr);
 }
 S88_API int s88_tap_stop(int id) {
     return studio && studio->engine().taps().stop(id) ? 1 : 0;

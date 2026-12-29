@@ -22,6 +22,7 @@
 #include "Insert.h"
 #include "Turning.h"
 #include "InsertPlace.h"
+#include "LabGrid.h"
 #include "Drone.h"
 #include "Tabletop.h"
 #include "FourthHand.h"
@@ -1068,6 +1069,8 @@ private:
     // ---- the inserts: a place for each effect the song has (InsertPlace.h), and no more. The song that plays points at them;
     // rows is the message thread's list of the newest song's, by which the next one's find where they stood
     struct Row : std::vector<std::shared_ptr<InsertPlace>> {
+        std::shared_ptr<GridMemory> memory;
+        std::shared_ptr<GridFade> transition;
         InsertRow::Departures leaving; // also needed by a second edit during a fade
     };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
@@ -1078,7 +1081,10 @@ private:
     void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
     void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
-    static bool resetRow(InsertRow& r) { for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }
+    static bool resetRow(InsertRow& r) {
+        if (r.memory) r.memory->reset();
+        if (r.transition) *r.transition={};
+        for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }
     InsertProc* insertOf(int t, int k) { return cur != nullptr && t >= 0 && t < cur->song.nTracks && cur->song.tracks[size_t(t)].inserts.has(k) ? procOf(cur->song.tracks[size_t(t)].inserts[size_t(k)]) : nullptr; }
     struct Outside { int t, k; std::shared_ptr<ExternalHostSlot> slot; };
     std::vector<Outside> outsideWaits; // (a plug-in named before its slot is there)
@@ -1246,7 +1252,9 @@ private:
     bool trackInsertRuns(const InsertSlot& s) const;
     bool padRuns(int t, const InsertSlot& s) const { return s.type != INS_OFF && runs(s) && !(insHush[t] && s.type == INS_USER); }
     uint32_t padDice(int t, int p, int k) const { return hash32(cur->song.seed, uint32_t(t), 0x9AD0u + uint32_t(p) + 0x100u * uint32_t(k)); }
-    int padLate(int t, const InsertRow& r) const { int late = 0; for (const InsertSlot& s : r) if (padRuns(t, s)) late += insertLatency(s, cur->song, sr); return late; }
+    int padLate(int t, const InsertRow& r) const { return r.latency([&](const InsertSlot& s) {
+        return padRuns(t,s) ? insertLatency(s,cur->song,sr) : 0;
+    }); }
     void pdcPlan(const Song& S); // (Process.cpp, at the block's start: pdc)
     // this block's plan: each track's latency through its pads and inserts (trackLat), the place its strip is in time with
     // (trackFor) and the delay before its strip (trackComp); when each place wants its sound (wants: 0 the master, 1.. a bus), and

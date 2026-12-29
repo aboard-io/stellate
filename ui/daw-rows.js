@@ -357,6 +357,10 @@ const ofDrum = at => ['level', 'pan', ...(!at || A.stage.stands(at) ? ['depth'] 
 const drumName = (t, pad) => g.padsOf(S().tracks[t])[pad] || msg('daw-pad-number', { index: pad + 1 });
 /** what a lane moves. Under its own drum the drum's name is not said again */
 const sayLane = (l, alone) => {
+  if (l.target.param.startsWith('grid:')) {
+    const {track,pad}=l.target, tr=S().tracks[track];
+    return gridLabel(pad>=0?tr?.kit?.[pad]?.strip:tr,l.target.param);
+  }
   const t = l.target.track | 0, what = l.target.param === 'pitch' && l.target.pad >= 0 ? msg('daw-tune') : sayWhat(l.target.param, t);
   return l.target.pad >= 0 && !alone ? msg('rows-lane-of', { name: drumName(t, l.target.pad), what }) : what;
 };
@@ -378,12 +382,36 @@ const lanes = () => S().automation || [], own = l => l && l.target && !l.target.
 /** the bus or the master that a line moves (U.bus), or null: it is a track's */
 const overOf = l => !l?.target?.module ? null : l.target.module === 'bus' ? 'bus' + (l.target.k | 0) : 'master';
 /** what can be moved on a bus: as the song says it, its name, and its ends */
-const ofBus = k => [['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(A.stage.stands({ g: k }) ? [['bus_depth', msg('stage-depth'), 0, 100]] : []), ...(S().buses || []).flatMap((_, to) =>
+function gridSettings(strip) {
+  const out=[];
+  const {inserts,joins}=M.gridOf(strip);
+  const name=c=>g.fxName(inserts.find(x=>x?.type!=='OFF' && x?.cell===c));
+  for (const j of joins) {
+    const route=j.to<0?msg('labgrid-dry'):(j.from<0?msg('labgrid-in'):name(j.from))+' → '+name(j.to);
+    const add=(id,label)=>out.push(['grid:'+id+':'+j.from+':'+j.to,route+' · '+label,0,100]);
+    add('level',msg('daw-level'));
+    if (['lows','highs','loud','quiet'].includes(j.kind)) add('split',msg('labgrid-split'));
+  }
+  for (const x of inserts) if (['VERBLAB','DELAYLAB'].includes(x?.type))
+    out.push(['grid:send:'+x.cell,g.fxName(x)+' · '+msg('labgrid-send'),0,3]);
+  return out;
+}
+const gridLabel=(strip,param)=>gridSettings(strip).find(q=>q[0]===param)?.[1] || msg('labgrid-none');
+function gridLanes(t,pad=-1) {
+  const tr=S().tracks[t], strip=pad<0?tr:tr.kit[pad]?.strip;
+  return gridSettings(strip).filter(([param])=>!api.own(t,pad).some(l=>l.target.param===param))
+    .map(([param,label,lo,hi])=>({label,go:()=>{
+      if (act('auto.add',{track:t,pad,param,label:label.slice(0,24),lo,hi,points:[]})) opened(t,pad);
+    }}));
+}
+const ofBus = k => [...gridSettings(S().buses[k]),['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(A.stage.stands({ g: k }) ? [['bus_depth', msg('stage-depth'), 0, 100]] : []), ...(S().buses || []).flatMap((_, to) =>
   to !== k && !A.busReaches(S(), to, k) ? [['bus_send' + 'ABCDEFGHIJKLMNOP'[to], msg('rows-send-to', { effect: g.busName('bus' + to) }), 0, 100]] : [])];
 /** and on the whole song: how loud it is, and the stage's room */
-const ofSong = () => [['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg('stage-lane-' + k), 0, 100]) : [])];
+const ofSong = () => [...gridSettings(S().mix),['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg('stage-lane-' + k), 0, 100]) : [])];
 /** what a line of a bus or of the master moves there */
-const sayOver = l => l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
+const sayOver = l => l.target.param.startsWith('grid:') ?
+  gridLabel(l.target.module==='bus'?S().buses[l.target.k]:S().mix,l.target.param) :
+  l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
   : l.target.param === 'master' ? msg('rows-what-level') : l.target.param.startsWith('stage_') ? msg('stage-lane-' + l.target.param.slice(6)) : nice(l.target.label || l.label || l.target.param);
 /** what has just been added under a track is seen, from wherever it was added */
 function opened(t, pad) {
@@ -404,6 +432,10 @@ function drumNow(t, pad, param) {
 function standsAt(l) {
   const t = l.target.track | 0, { param, pad } = l.target;
   const { lo = 0, hi = 127 } = param.startsWith('model:') ? AU.goes(S(), l) || {} : l.target;
+  if (param.startsWith('grid:')) {
+    const place=AU.goes(S(),l);
+    return place ? (O.get(S(),place.path)??0)/place.hi : 0;
+  }
   if (pad >= 0) return drumNow(t, pad, param);
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
   if (host) return host.value;
@@ -423,7 +455,7 @@ function addDrumLane(t, pad, param) {
 function drumMenu(el, t, pad) {
   const free = ofDrum({ t, pad }).filter(id => !api.own(t, pad).some(l => l.target.param === id));
   return menu(el, [{ head: msg('rows-change-over-the-song', { name: drumName(t, pad) }) },
-    ...free.map(id => ({ label: id === 'pitch' ? msg('daw-tune') : sayWhat(id, t), go: () => addDrumLane(t, pad, id) }))], { label: msg('rows-automation') });
+    ...gridLanes(t,pad),...free.map(id => ({ label: id === 'pitch' ? msg('daw-tune') : sayWhat(id, t), go: () => addDrumLane(t, pad, id) }))], { label: msg('rows-automation') });
 }
 function addLane(t, param) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
@@ -471,6 +503,7 @@ function laneMenu(el, t, pad) {
   if (pad >= 0) return drumMenu(el, t, pad);
   const entries = [...modelControls(t).map(c => 'model:' + c.key), ...HO().main(S(), t).map(p => 'host:' + p.key), ...ofTrack(t)];
   const rows = entries.filter(id => !api.own(t, -1).some(l => l.target.param === id)).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
+  rows.push(...gridLanes(t));
   if (S().tracks[t].mode === 3) rows.push('-', { head: msg('rows-one-drum') }, ...g.padsOf(S().tracks[t]).map((name, k) => ({ label: name, sign: window.S88DrumIcons.of(S().tracks[t].kit[k]), go: () => drumMenu(el, t, k) })));
   if (S().tracks[t].mode < 3) rows.push('-', {
     label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {

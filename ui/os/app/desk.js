@@ -40,10 +40,11 @@ A.insOps = (s, a, fn) => {
     if (!next.length) delete list[k].inserts;
     return [O.set(['loss'], list)];
   }
-  if (a.g === -1) return [O.set(['mix'], { ...(s.mix || {}), inserts: fn((s.mix?.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))) })];
-  if (a.g != null) return busOps(s, a.g, x => { x.inserts = fn((x.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))); });
+  const change = (/** @type {any} */ x) => M.gridOf(x, fn((x.inserts || []).map((/** @type {Insert} */ q) => ({...q}))));
+  if (a.g === -1) return [O.set(['mix'], { ...s.mix, ...change(s.mix || {}) })];
+  if (a.g != null) return busOps(s, a.g, x => { Object.assign(x, change(x)); });
   const t = /** @type {number} */ (a.t); // (a pad's or a track's)
-  if (a.pad != null) return padOps(s, t, a.pad, st => { st.inserts = fn(A.insList(s, a).map(q => Object.assign({}, q))); });
+  if (a.pad != null) return padOps(s, t, a.pad, st => { Object.assign(st, change(st)); });
   return A.insertOps(t, fn, s);
 };
 /** a bus's name as it was made (none given) @param {string} name @param {number} g */

@@ -560,14 +560,14 @@ void Engine::pdcPlan(const Song& S) {
             }
         }
         int L = pdc.padLat[t] + tr.netLate;
-        for (const InsertSlot& is : tr.inserts) {
+        L+=tr.inserts.latency([&](const InsertSlot& is) {
             int insLat = (trackInsertRuns(is) && is.fits && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
             if (auto es = outsideOf(is); es && is.on) insLat += es->effectiveLatencySamples();
             const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, insLat, llLimit);
             is.at->passedBy.store(by, std::memory_order_relaxed);
             if (by) insLat = 0;
-            L += insLat;
-        }
+            return insLat;
+        });
         pdc.trackLat[t] = L;
     }
     // each bus is fed as late as it can be: in time for whichever of the places it plays into or sends to wants it first
@@ -575,7 +575,9 @@ void Engine::pdcPlan(const Song& S) {
     int wants[busPlaces] = {}, after[numBuses] = {}; // (after: how late a bus's sound is, from the latest that feeds it)
     for (int at = S.nBuses - 1; at >= 0; --at) {
         const int g = S.busOrder[at];
-        for (const InsertSlot& s : S.buses[size_t(g)].inserts) if (runs(s) && !(busHush && s.type == INS_USER)) pdc.busLat[g] += insertLatency(s, S, sr);
+        pdc.busLat[g] += S.buses[size_t(g)].inserts.latency([&](const InsertSlot& s) {
+            return runs(s) && !(busHush && s.type == INS_USER) ? insertLatency(s,S,sr) : 0;
+        });
         int to = S.outOfBus(g);
         const uint32_t sends = S.sendsOf(g);
         for (int k = 0; k < S.nBuses; ++k) if (((sends >> k) & 1) && wants[k + 1] < wants[to]) to = k + 1;
@@ -616,7 +618,9 @@ void Engine::pdcPlan(const Song& S) {
         for (int p = 0; p < auxOuts; ++p) if (const int g = auxBus(t, p); g > 0) pdc.auxComp[t][p] = pdc.wants[g]; // (all of what its bus waits for)
     }
     // (the master's inserts are after all that is lined up: what is heard is later by them, and nothing waits)
-    for (const InsertSlot& s : S.mix.inserts) if (runs(s) && !(busHush && s.type == INS_USER)) pdc.master += insertLatency(s, S, sr);
+    pdc.master += S.mix.inserts.latency([&](const InsertSlot& s) {
+            return runs(s) && !(busHush && s.type == INS_USER) ? insertLatency(s,S,sr) : 0;
+        });
     pdc.master = std::min(pdc.master, PDC_CAP - 1 - total);
     st.pdcTotal = total + pdc.master;
     pdcTotal.store(total + pdc.master, std::memory_order_relaxed);
@@ -1084,12 +1088,17 @@ void Engine::lendTrack(int t, int i0, int i1) {
         const PadStrip& ps = kit[size_t(p)].strip;
         float *pL = padOut(t, p) + i0, *pR = pL + maxBlock;
         clk.grid.late = 0;
-        for (int k = 0; k <= ps.inserts.size(); ++k) {
+        GridBlock routing(ps.inserts,pL,pR,n,clk,clk.grid.late,[&](const InsertSlot& s) {
+            return padRuns(t,s) ? insertLatency(s,cur->song,sr) : 0;
+        });
+        for (;;) {
+            const int k=routing.next(clk.grid.late);
             fadeRemoved(ps.inserts,k,pL,pR,n,clk);
             if(k==ps.inserts.size()) break;
+            if (!routing.run(k)) continue;
             if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                 const int l = insertLatency(s, cur->song, sr);
-                procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, nullptr);
+                procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, routing.key);
                 clk.grid.late += l;
             } else if(auto ip=procOf(s); ip && ip->fading()) {
                 ip->process(InsertSlot{},pL,pR,n,clk,0);
@@ -1457,7 +1466,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     // ---- the effects pack (section 37): what its programs know of the song now (the key, the scale, the chord track at
     // this beat), and the keys an insert listens to (a track as one, before anything moves it)
     const StruckNotes* strikes[numTracks];
-    for (int t=0; t<S.nTracks; ++t) strikes[t]=&trk[size_t(t)].struck;
+    for (int t=0; t<S.nTracks; ++t) {
+        const auto& tr=S.tracks[size_t(t)];
+        strikes[t]=tr.mode==MODE_AUDIO || (tr.free && tr.freeKind==FREE_AUDIO)
+            ? nullptr : &trk[size_t(t)].struck;
+    }
     FxCtx songCtx;
     songCtx.live = listened;
     playTable(n);
@@ -1530,12 +1543,19 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             float* pL = padOut(t, p);
             float* pR = pL + maxBlock;
             clk.grid.late = 0;
-            for (int k = 0; k <= ps.inserts.size(); ++k) {
+            GridBlock routing(ps.inserts,pL,pR,n,clk,clk.grid.late,[&](const InsertSlot& s) {
+                return padRuns(t,s) ? insertLatency(s,S,sr) : 0;
+            });
+            for (;;) {
+                const int k=routing.next(clk.grid.late);
                 fadeRemoved(ps.inserts,k,pL,pR,n,clk);
                 if(k==ps.inserts.size()) break;
+                if (!routing.run(k)) continue;
                 if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                     const int l = insertLatency(s, S, sr);
-                    procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, keyOf(s, pL, pR));
+                    const float* key=routing.key ? routing.key : keyOf(s,pL,pR);
+                    const FxCtx* events=s.send.hears ? &songCtx : nullptr;
+                    procOf(s)->routed(insertDry.data(),l,s,pL,pR,n,clk,padDice(t,p,k),events,key);
                     clk.grid.late += l;
                 } else if(auto ip=procOf(s); ip && ip->fading()) {
                     ip->process(InsertSlot{},pL,pR,n,clk,0);
@@ -1657,9 +1677,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (chanWatch) tapBank.captureChanPre(chanPl, aL[t], aR[t], n);
         if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, false);
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
-        for (int k = 0; k <= tr.inserts.size(); ++k) { // the inserts in series; each its own dice (the first's as when there was one)
+        GridBlock routing(tr.inserts,aL[t],aR[t],n,clk,late,[&](const InsertSlot& s) {
+            if (!trackInsertRuns(s) || !s.fits || s.at->passedBy.load(std::memory_order_relaxed)
+                || (insHush[t] && s.type==INS_USER)) return 0;
+            auto es=outsideOf(s);
+            return insertLatency(s,S,sr)+(es ? es->effectiveLatencySamples() : 0);
+        });
+        for (;;) {
+            const int k=routing.next(late);
             fadeRemoved(tr.inserts,k,aL[t],aR[t],n,clk);
             if(k==tr.inserts.size()) break;
+            if (!routing.run(k)) continue;
             const InsertSlot& own = tr.inserts[size_t(k)];
             const bool passedBy = own.at->passedBy.load(std::memory_order_relaxed);
             struct Level { InsertPlace& of; bool on = false; ~Level() { if (!on) of.prog.store(-1, std::memory_order_relaxed); } } level { *own.at };
@@ -1696,7 +1724,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
                                           insWatch && tapBank.placeNeedsHits(insPl), insWatch && tapBank.placeNeedsPitch(insPl));
                     const bool hostKey = inputKey && !t && !k && isLab(slot.type);
-                    const float* keyPtr = hostKey ? inputKey + outBase
+                    const float* keyPtr = routing.key ? routing.key : hostKey ? inputKey + outBase
                         : keyOf(slot, aL[t], aR[t], kl, kd);
                     float pair[2] = {-1, -1};
                     if (loops && deck < 0 && slot.on && slot.mix > 0 &&
@@ -2032,9 +2060,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             for (int q = 0; q < 4; ++q) { const float own = G.inserts[0].p[q]; moved[q] += tmove(t, fxpDest(g) + q, own) - own; }
         }
         clk.grid.shuffle = 0;
-        for (int k = 0; k <= G.inserts.size(); ++k) {
+        GridBlock routing(G.inserts,gL,gR,n,clk,late,[&](const InsertSlot& s) {
+            return runs(s) && !(busHush && s.type==INS_USER) ? insertLatency(s,S,sr) : 0;
+        });
+        for (;;) {
+            const int k=routing.next(late);
             fadeRemoved(G.inserts,k,gL,gR,n,clk);
             if(k==G.inserts.size()) break;
+            if (!routing.run(k)) continue;
             InsertSlot turned;
             if (k == 0 && moves) { // (one that would make it later than the plan has it stays as it is: a LIMITER's look-ahead)
                 turned = G.inserts[0];
@@ -2055,7 +2088,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (sink) sink->reset(clk.pos16, clk.inc16, gInsWatch && tapBank.placeNeedsKey(gInsPl),
                                       (gInsWatch && tapBank.placeNeedsHits(gInsPl)) || (gChanNeedSink && tapBank.chanSink().wantHits),
                                       gInsWatch && tapBank.placeNeedsPitch(gInsPl));
-                const float* keyPtr = keyOf(slot, gL, gR, &slot.at->key, kd);
+                const float* keyPtr = routing.key ? routing.key : keyOf(slot, gL, gR, &slot.at->key, kd);
                 FxCtx gctx = songCtx;
                 gctx.side = sideOf(slot, &slot.at->key, kd);
                 p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &gctx, keyPtr, sink);
@@ -2254,9 +2287,16 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     // ---- the master's own inserts: the whole mix through each, before its level and the master's section
     clk.grid.shuffle = 0;
-    for (int k = 0, late = pdc.total; k <= S.mix.inserts.size(); ++k) {
+    int masterLate=pdc.total;
+    GridBlock masterGrid(S.mix.inserts,mainL,mainR,n,clk,masterLate,[&](const InsertSlot& s) {
+        return runs(s) && !(busHush && s.type==INS_USER) ? insertLatency(s,S,sr) : 0;
+    });
+    for (;;) {
+        const int k=masterGrid.next(masterLate);
+        int& late=masterLate;
         fadeRemoved(S.mix.inserts,k,mainL,mainR,n,clk);
         if(k==S.mix.inserts.size()) break;
+        if (!masterGrid.run(k)) continue;
         const InsertSlot& slot = S.mix.inserts[size_t(k)];
         InsertProc* const p = procOf(slot);
         const TapPlace place { TAP_PLACE_MASTER, 0, int16_t(k) };
@@ -2266,7 +2306,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (watch) tapBank.capturePre(place, mainL, mainR, n);
         if (sink) sink->reset(clk.pos16, clk.inc16, tapBank.placeNeedsKey(place), tapBank.placeNeedsHits(place), tapBank.placeNeedsPitch(place));
         if (runs(slot) && !(busHush && slot.type == INS_USER)) {
-            key = keyOf(slot, mainL, mainR, &slot.at->key, late);
+            key = masterGrid.key ? masterGrid.key : keyOf(slot, mainL, mainR, &slot.at->key, late);
             clk.grid.late = late;
             FxCtx mctx = songCtx;
             mctx.side = sideOf(slot, &slot.at->key, late);

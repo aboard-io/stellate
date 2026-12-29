@@ -179,7 +179,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null; tapeTable?: { media?: number; [k: string]: unknown } | null; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; module?:string; param:string }}[]; io?: Record<string, unknown>; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null; tapeTable?: { media?: number; [k: string]: unknown } | null; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[]; io?: Record<string, unknown>; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {

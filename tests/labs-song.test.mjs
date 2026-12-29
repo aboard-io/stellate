@@ -34,6 +34,8 @@ class Node {
     this.children.splice(before?this.children.indexOf(before):this.children.length,0,n);
     n.parentElement=this;
   }
+  after(n){this.parentElement.insertBefore(n,this.nextSibling);}
+  replaceWith(n){this.parentElement.insertBefore(n,this);this.remove();}
   get firstChild(){return this.children[0];}
   get lastChild(){return this.children.at(-1);}
   get textContent(){return this.children.map(e=>e.textContent??e).join('');}
@@ -159,6 +161,47 @@ for (const type of Object.keys(M.LABS)) {
     }
   };
   assert.equal(!!board.querySelector('.lab-keys'),['DELAYLAB','LIMITLAB','FUZZLAB','FILTERLAB'].includes(type),type);
+  if (type==='DELAYLAB' || type==='VERBLAB') {
+    const send=mode=>buttons().find(b=>b.dataset.send===String(mode)).onclick();
+    for(const mode of [1,2]) {
+      send(mode);
+      check();
+      const panel=board.querySelector('.lg-send');
+      assert.equal(panel.parentElement,board);
+      const bar=panel.querySelector('.rg');
+      assert.ok(!bar.classList.contains('bare'));
+      assert.ok(bar.querySelector('b').textContent.length);
+      assert.match(bar.querySelector('output').textContent,mode===1?/24 dB/:/16/);
+    }
+    const steps=board.querySelector('.lg-steps');
+    assert.equal(steps.children.length,16);
+    const [,first,last]=steps.children;
+    first.closest=()=>first;
+    first.setPointerCapture=()=>{};
+    last.closest=()=>last;
+    document.elementFromPoint=()=>last;
+    steps.onpointerdown({target:first});
+    first.onpointermove({clientX:120,clientY:32});
+    first.onlostpointercapture();
+    delete document.elementFromPoint;
+    assert.equal(get().pattern,4369|6);
+    D.undo();
+    ctx.refresh();
+    assert.equal(get().pattern,undefined);
+    const old=window.addEventListener, remove=window.removeEventListener;
+    const events={};
+    window.addEventListener=(id,f)=>{events[id]=f;};
+    window.removeEventListener=id=>delete events[id];
+    const key={code:'KeyH',preventDefault(){},stopPropagation(){},target:{closest:()=>null}};
+    board.onkeydown(key);
+    assert.equal(get().send,3);
+    events.keyup(key);
+    assert.equal(get().send,2);
+    window.addEventListener=old;
+    window.removeEventListener=remove;
+    send(0);
+    check();
+  }
   if(type==='DELAYLAB') {
     const drums={name:'Kit',mode:3,kit:[{name:'Kick',ops:[]},{name:'Snare',ops:[]}]};
     host.song=()=>({...M.song,tracks:[M.song.tracks[0],drums,{name:'Vocal',mode:4}]});

@@ -279,7 +279,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             const Media& m = kv.second;
             Json o = Json::object();
             o.set("id", m.id); o.set("kind", m.kind == MEDIA_CUBE ? "CUBE" : "AUDIO"); o.set("name", m.name);
-            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) { o.set("rate", m.rate()); if (!m.take->packed.empty()) o.set("pack", 1); if (away(m.id)) o.set("away", 1); }
+            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes()));
+            if (m.take) {
+                o.set("rate", m.rate());
+                if (!m.take->packed.empty()) o.set("pack", 1);
+                if (!m.take->mono.empty() && m.take->parts.empty()) o.set("mono", 1);
+                if (away(m.id)) o.set("away", 1);
+            }
             if (m.bpm > 0) o.set("bpm", m.bpm);
             if (m.kind == MEDIA_CUBE) { o.set("pts", m.pts); Json d = Json::array(); for (int k = 0; k < 3; ++k) d.push(m.dims[k]); o.set("dims", d); }
             o.set("used", used.count(m.id) > 0);

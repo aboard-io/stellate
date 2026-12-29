@@ -1268,6 +1268,10 @@ This index lists every function, library function, command and block word of SPL
 - [grand](lib-euro-units.md#grand), The euro-units library
 - [GREATER](words-dsp.md#greater), Sound program nodes
 - [grid_hits](lib-rhythm.md#grid-hits), The rhythm library
+- [grid.join](cmd-insert.md#grid-join), Insert commands
+- [grid.load](cmd-insert.md#grid-load), Insert commands
+- [grid.move](cmd-insert.md#grid-move), Insert commands
+- [grid.put](cmd-insert.md#grid-put), Insert commands
 - [groove](lib-presets.md#groove), The presets library
 - [groove](lib-writing.md#groove), The writing library
 - [groove.save](cmd-transport.md#groove-save), Transport and performance commands
@@ -1368,6 +1372,7 @@ This index lists every function, library function, command and block word of SPL
 - [insert.program](cmd-insert.md#insert-program), Insert commands
 - [insert.remove](cmd-insert.md#insert-remove), Insert commands
 - [insert.row](cmd-insert.md#insert-row), Insert commands
+- [insert.send](cmd-insert.md#insert-send), Insert commands
 - [insert.type](cmd-insert.md#insert-type), Insert commands
 - [insert.wander](cmd-insert.md#insert-wander), Insert commands
 - [Inside the library](lib-gm-bank.md#inside-the-library), The gm-bank library

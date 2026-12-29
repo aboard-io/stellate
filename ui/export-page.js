@@ -156,7 +156,7 @@ async function carry(job, signal = undefined) {
       await root.S88Takes.read(id, (data, at) => {
         signal.throwIfAborted();
         job.parts.push({ id, data, meta: { name: t.name, rate: t.rate, bpm: t.bpm,
-          pack: t.pack, more: +!!at, open: +(at + data.length / 2 < t.frames) } });
+          pack: t.pack, mono: t.mono, more: +!!at, open: +(at + data.length / 2 < t.frames) } });
       });
       binary.add(id);
     }

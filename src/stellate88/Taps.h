@@ -336,8 +336,10 @@ private:
     };
 
     struct Pool {
-        Slot slots[POOL_SIZE];
-        SpecPipe specs[SPEC_POOL];
+        // Publish each pointer once via the active mask. Reuse its storage
+        // only after the audio thread has released the slot.
+        std::unique_ptr<Slot> slots[POOL_SIZE];
+        std::unique_ptr<SpecPipe> specs[SPEC_POOL];
         TapGrSink scratchSink, channelSink;
         std::vector<float> preL, preR, preChanL, preChanR;
         int preCap = 0;

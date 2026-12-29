@@ -99,16 +99,17 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
         if (error) *error = FULL_MSG;
         return -1;
     }
-    // (made for the first that is watched, never in a block: a page that shows none has a megabyte more for its songs)
-    if (!poolOwned && !heap::spare(sizeof(Pool) + 64 * heap::KB, sizeof(Pool))) {
+    const auto room = [&](size_t bytes) {
+        if (heap::spare(bytes, bytes)) return true;
         if (error) *error = "There is no memory left for a meter.";
-        return -1;
-    }
+        return false;
+    };
+    if (!poolOwned && !room(sizeof(Pool) + 128 * heap::KB)) return -1;
     Pool* p = ensurePoolLocked();
 
     auto findFreeSlot = [&]() -> int {
         for (int i = 0; i < POOL_SIZE; ++i) {
-            if (p->slots[i].state.load(std::memory_order_acquire) == SLOT_FREE) return i;
+            if (!p->slots[i] || p->slots[i]->state.load(std::memory_order_acquire) == SLOT_FREE) return i;
         }
         return -1;
     };
@@ -118,20 +119,24 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
         return -1;
     }
 
+    if (!p->slots[pi]) {
+        if (!room(sizeof(Slot))) return -1;
+        p->slots[pi] = std::make_unique<Slot>();
+    }
     int specIdx = -1;
     if (kind == TAP_SPECTRUM) {
         for (int i = 0; i < SPEC_POOL; ++i) {
-            if (p->specs[i].refCount > 0
-                && p->specs[i].place == place) {
+            if (p->specs[i] && p->specs[i]->refCount > 0
+                && p->specs[i]->place == place) {
                 specIdx = i;
-                ++p->specs[i].refCount;
+                ++p->specs[i]->refCount;
                 break;
             }
         }
         if (specIdx < 0) {
             auto findFreeSpec = [&]() -> int {
                 for (int i = 0; i < SPEC_POOL; ++i) {
-                    if (p->specs[i].state.load(std::memory_order_acquire) == SLOT_FREE) return i;
+                    if (!p->specs[i] || p->specs[i]->state.load(std::memory_order_acquire) == SLOT_FREE) return i;
                 }
                 return -1;
             };
@@ -140,7 +145,11 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
                 if (error) *error = FULL_MSG;
                 return -1;
             }
-            SpecPipe& sp = p->specs[specIdx];
+            if (!p->specs[specIdx]) {
+                if (!room(sizeof(SpecPipe))) return -1;
+                p->specs[specIdx] = std::make_unique<SpecPipe>();
+            }
+            SpecPipe& sp = *p->specs[specIdx];
             sp.place = place;
             sp.gen = nextGen++;
             sp.refCount = 1;
@@ -156,14 +165,14 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
         }
     }
 
-    Slot& s = p->slots[pi];
+    Slot& s = *p->slots[pi];
     s.place = place;
     s.kind = uint8_t(kind);
     s.specIdx = specIdx;
     const uint32_t epoch = generation[uid]++ & 0x0fffffffu;
     s.userId = int(epoch * MAX_WATCHERS + uint32_t(uid));
     s.gen = nextGen++;
-    s.specSeenSeq = specIdx >= 0 ? p->specs[specIdx].fftSeq : 0;
+    s.specSeenSeq = specIdx >= 0 ? p->specs[specIdx]->fftSeq : 0;
     s.overflow.store(false);
     s.wr.store(0, std::memory_order_relaxed);
     s.rd.store(0, std::memory_order_relaxed);
@@ -178,7 +187,7 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
 int TapBank::indexOf(int id) const {
     if (id < 0) return -1;
     const int pi = userToPool[id % MAX_WATCHERS];
-    return pi >= 0 && poolOwned->slots[pi].userId == id ? pi : -1;
+    return pi >= 0 && poolOwned->slots[pi]->userId == id ? pi : -1;
 }
 
 bool TapBank::stop(int id) {
@@ -188,7 +197,7 @@ bool TapBank::stop(int id) {
     Pool* p = poolOwned.get();
     if (!p) return false;
     userToPool[id % MAX_WATCHERS] = -1;
-    Slot& s = p->slots[pi];
+    Slot& s = *p->slots[pi];
     activeMask.fetch_and(~(uint64_t(1u) << pi), std::memory_order_release);
     // Only a pinned slot must wait until the end of the audio block.
     auto retire = [](std::atomic<uint8_t>& state) {
@@ -196,7 +205,7 @@ bool TapBank::stop(int id) {
     };
     retire(s.state);
     if (s.kind == TAP_SPECTRUM && s.specIdx >= 0 && s.specIdx < SPEC_POOL) {
-        SpecPipe& sp = p->specs[s.specIdx];
+        SpecPipe& sp = *p->specs[s.specIdx];
         if (--sp.refCount <= 0) {
             sp.refCount = 0;
             specActiveMask.fetch_and(~(uint32_t(1u) << s.specIdx), std::memory_order_release);
@@ -214,7 +223,7 @@ void TapBank::stopAll() {
             const std::lock_guard<std::mutex> lock(ctrlMu);
             int pi = userToPool[i];
             if (pi < 0) continue;
-            id = poolOwned->slots[pi].userId;
+            id = poolOwned->slots[pi]->userId;
         }
         stop(id);
     }
@@ -288,12 +297,12 @@ bool TapBank::readLocked(int id, TapReadout& out) {
     if (pi < 0) return false;
     Pool* p = poolOwned.get();
     if (!p) return false;
-    Slot& s = p->slots[pi];
+    Slot& s = *p->slots[pi];
     out.kind = s.kind;
 
     if (s.kind == TAP_SPECTRUM) {
         if (s.specIdx < 0 || s.specIdx >= SPEC_POOL) return false;
-        SpecPipe& sp = p->specs[s.specIdx];
+        SpecPipe& sp = *p->specs[s.specIdx];
         updateSpectrumLocked(*p, sp);
         out.fresh = sp.fftSeq != 0 && sp.fftSeq != s.specSeenSeq;
         if (out.fresh) s.specSeenSeq = sp.fftSeq;
@@ -449,7 +458,7 @@ void TapBank::packAll(std::vector<uint8_t>& out) {
     const std::lock_guard<std::mutex> lock(ctrlMu);
 #endif
     for (int id = 0; id < MAX_WATCHERS; ++id)
-        if (int pi = userToPool[id]; pi >= 0) packLocked(poolOwned->slots[pi].userId, out);
+        if (int pi = userToPool[id]; pi >= 0) packLocked(poolOwned->slots[pi]->userId, out);
 }
 
 // ========================================================================= Audio Thread
@@ -495,7 +504,7 @@ void TapBank::beginBlock(double pos16, double inc16) {
     while (m != 0 && nBlockSlots < MAX_WATCHERS) {
         const int idx = __builtin_ctzll(m);
         m &= m - 1;
-        Slot& s = p->slots[idx];
+        Slot& s = *p->slots[idx];
         uint8_t expected = SLOT_ACTIVE;
         if (!s.state.compare_exchange_strong(expected, SLOT_BUSY)) continue;
         if (s.seenGen != s.gen) {
@@ -518,7 +527,7 @@ void TapBank::beginBlock(double pos16, double inc16) {
     while (sm != 0 && nBlockSpecs < MAX_WATCHERS) {
         const int idx = __builtin_ctz(sm);
         sm &= sm - 1;
-        SpecPipe& sp = p->specs[idx];
+        SpecPipe& sp = *p->specs[idx];
         uint8_t expected = SLOT_ACTIVE;
         if (!sp.state.compare_exchange_strong(expected, SLOT_BUSY)) continue;
         if (sp.seenGen != sp.gen) {
@@ -541,8 +550,8 @@ void TapBank::endBlock() {
         uint8_t expected = SLOT_BUSY;
         if (!state.compare_exchange_strong(expected, SLOT_ACTIVE)) state.store(SLOT_FREE);
     };
-    for (int i = 0; i < nBlockSlots; ++i) release(blockPool->slots[blockSlots[i]].state);
-    for (int i = 0; i < nBlockSpecs; ++i) release(blockPool->specs[blockSpecs[i]].state);
+    for (int i = 0; i < nBlockSlots; ++i) release(blockPool->slots[blockSlots[i]]->state);
+    for (int i = 0; i < nBlockSpecs; ++i) release(blockPool->specs[blockSpecs[i]]->state);
     blockActive = false;
 }
 
@@ -551,7 +560,7 @@ bool TapBank::placeWatched(TapPlace place) const {
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p) return false;
     for (int i = 0; i < nBlockSlots; ++i) {
-        if (p->slots[blockSlots[i]].place == place) return true;
+        if (p->slots[blockSlots[i]]->place == place) return true;
     }
     return false;
 }
@@ -560,7 +569,7 @@ int TapBank::slotsWatched(int kind, int index) const {
     int most = 0;
     if (const Pool* p = blockActive ? poolPtr.load(std::memory_order_relaxed) : nullptr)
         for (int i = 0; i < nBlockSlots; ++i)
-            if (const TapPlace& at = p->slots[blockSlots[i]].place; at.kind == kind && at.index == index) most = std::max(most, at.slot + 1);
+            if (const TapPlace& at = p->slots[blockSlots[i]]->place; at.kind == kind && at.index == index) most = std::max(most, at.slot + 1);
     return most;
 }
 
@@ -569,7 +578,7 @@ bool TapBank::placeNeedsGr(TapPlace place) const {
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p) return false;
     for (int i = 0; i < nBlockSlots; ++i) {
-        const Slot& s = p->slots[blockSlots[i]];
+        const Slot& s = *p->slots[blockSlots[i]];
         if (s.kind == TAP_GAIN && s.place == place) return true;
     }
     return false;
@@ -580,7 +589,7 @@ bool TapBank::placeNeedsKey(TapPlace place) const {
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p) return false;
     for (int i = 0; i < nBlockSlots; ++i) {
-        const Slot& s = p->slots[blockSlots[i]];
+        const Slot& s = *p->slots[blockSlots[i]];
         if (s.kind == TAP_LEVEL && s.place == place) return true;
     }
     return false;
@@ -591,7 +600,7 @@ bool TapBank::placeNeedsHits(TapPlace place) const {
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p) return false;
     for (int i = 0; i < nBlockSlots; ++i) {
-        const Slot& s = p->slots[blockSlots[i]];
+        const Slot& s = *p->slots[blockSlots[i]];
         if (s.kind == TAP_HITS && s.place == place) return true;
     }
     return false;
@@ -600,7 +609,7 @@ bool TapBank::placeNeedsHits(TapPlace place) const {
 bool TapBank::placeNeeds(TapPlace place, TapKind kind) const {
     if (!blockActive) return false;
     for (int i = 0; i < nBlockSlots; ++i) {
-        const Slot& s = blockPool->slots[blockSlots[i]];
+        const Slot& s = *blockPool->slots[blockSlots[i]];
         if (s.kind == kind && s.place == place) return true;
     }
     return false;
@@ -611,7 +620,7 @@ bool TapBank::frameDue(TapPlace place, TapKind kind, int n) {
     const int hop = int(srAtomic.load(std::memory_order_relaxed) / 30);
     bool due = false;
     for (int i = 0; i < nBlockSlots; ++i) {
-        Slot& s = blockPool->slots[blockSlots[i]];
+        Slot& s = *blockPool->slots[blockSlots[i]];
         if (s.kind == kind && s.place == place && (s.thinN = std::min(s.thinN + n, hop)) == hop) due = true;
     }
     return due;
@@ -620,7 +629,7 @@ bool TapBank::frameDue(TapPlace place, TapKind kind, int n) {
 void TapBank::pushFrame(TapPlace place, TapKind kind, const float* values, int count) {
     if (!blockActive || count <= 0 || count > RING_MASK) return;
     for (int i = 0; i < nBlockSlots; ++i) {
-        Slot& s = blockPool->slots[blockSlots[i]];
+        Slot& s = *blockPool->slots[blockSlots[i]];
         if (s.kind != kind || !(s.place == place)) continue;
         s.thinN = 0;
         const uint32_t w = s.wr.load(std::memory_order_relaxed), r = s.rd.load(std::memory_order_acquire);
@@ -638,7 +647,7 @@ bool TapBank::placeNeedsPitch(TapPlace place) const {
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p) return false;
     for (int i = 0; i < nBlockSlots; ++i) {
-        const Slot& s = p->slots[blockSlots[i]];
+        const Slot& s = *p->slots[blockSlots[i]];
         if (s.kind == TAP_PITCH && s.place == place) return true;
     }
     return false;
@@ -775,12 +784,12 @@ void TapBank::capturePair(TapPlace place, const float* inL, const float* inR,
 
     // Shared spectrum pipes (one capture per unique watched place!)
     for (int i = 0; i < nBlockSpecs; ++i) {
-        SpecPipe& sp = p->specs[blockSpecs[i]];
+        SpecPipe& sp = *p->specs[blockSpecs[i]];
         if (sp.place == place) pushSpectrum(sp, inL, inR, outL, outR, n);
     }
 
     for (int i = 0; i < nBlockSlots; ++i) {
-        Slot& s = p->slots[blockSlots[i]];
+        Slot& s = *p->slots[blockSlots[i]];
         if (!(s.place == place)) continue;
 
         if (s.kind == TAP_LEVEL) {
@@ -868,7 +877,7 @@ void TapBank::recordTrackHit(int t, double at16, float level) {
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p) return;
     for (int i = 0; i < nBlockSlots; ++i) {
-        Slot& s = p->slots[blockSlots[i]];
+        Slot& s = *p->slots[blockSlots[i]];
         if (s.kind == TAP_HITS && s.place.kind == TAP_PLACE_TRACK && s.place.index == t && s.place.slot < 0) {
             pushHitPoint(s, at16, level);
         }

@@ -31,6 +31,36 @@ Select **Overdub** on A, play the reply and press **Finish**. Do the same on D. 
 
 Now choose **Motion → Three against four**. The recordings stay in place. A dips every three steps and D every four. Count twelve steps to hear the dips meet again.
 
+## Route a strip
+
+Open the [effects grid](../ui/docs/effects-rack.md) on a track, pad, bus or the master. The grid keeps **slot numbers** for existing automation. **Cell numbers** mark positions, counted from zero across five columns. On a phone the same numbers run down the columns. A series continues back across the next row so its ends touch.
+
+On an empty track, send the filtered note and an echo of the removed sound to the same room.
+
+```spl
+grid.put track=0 cell=0 type="FILTERLAB"
+grid.put track=0 cell=1 type="VERBLAB"
+grid.put track=0 cell=6 type="DELAYLAB"
+grid.join track=0 from=6 to=1 kind="all"
+grid.join track=0 from=0 to=6 kind="removed"
+```
+
+Use `from=-1` for the input tab and `from=-1 to=-1` for Direct. The input can take a split or `kind="nothing"`. Direct starts off. Choose `kind="none"` to remove a join. A grid file contains a single `grid.load` command. Change its track number before running it, or use `bus=-1` for the master.
+
+```spl
+grid.join track=0 from=-1 to=0 kind="highs" split=55 level=75
+grid.join track=0 from=-1 to=-1 kind="all" level=40
+```
+
+For a repeating motion, give a join up to sixteen sixteenth notes in `levels` or `splits`. Empty lists clear the sequence. Values run from 0 to 100. A frequency split runs from 20 to 20,000 Hz on a logarithmic scale. A level threshold runs from −60 to 0 dB. The sine wave runs from 0 to 20 Hz. Each depth adds up to 100 points in either direction. Reverse the join by swapping its ends. Moving a Lab keeps its lanes and all joins that still touch.
+
+```spl
+grid.join track=0 from=0 to=6 kind="highs" levels=[80,40,60,40] split=60 rate=0.5 splitDepth=15
+insert.send track=0 slot=2 send=2 pattern=17 length=8
+```
+
+Send modes 0 through 3 mean Always, Loud notes, On a trigger and Hold. In `pattern`, bit zero opens the first step. Set `hears=1` to use the source chosen with `insert.key`. For a sequence of modes, give `sendSteps` up to sixteen values. An empty list returns control to the face.
+
 ## Follow the signal
 
 ```include

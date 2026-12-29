@@ -451,3 +451,12 @@ test('The seated band uses the song faders up to unity (100 ceiling)',()=>{
     assert.equal(read(),q.value,q.path);
   }
 });
+test('Desk joins meet the correct cells even when slot order differs',()=>{
+  const inserts=[6,0,1].map(cell=>M.insert({type:'FILTERLAB',cell}));
+  const joins=[0,6].map(from=>({from,to:1,kind:'all',level:100,split:50}));
+  const p=desk.panel({tracks:[{name:'Room',inserts,joins}],buses:[]});
+  const nodes=p.controls.filter(q=>q.gridCell!=null);
+  assert.deepEqual(nodes.map(q=>q.gridCell),[6,0,1]);
+  const pos=cell=>{const {x,z}=nodes.find(q=>q.gridCell===cell);return [x,z];};
+  assert.deepEqual(p.links,joins.map(j=>[...pos(j.from),...pos(j.to)]));
+});

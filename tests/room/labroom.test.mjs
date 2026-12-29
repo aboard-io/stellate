@@ -38,7 +38,7 @@ test('Each lab in an empty song and in the last available bus of a full band',as
     assert.equal(Doc.history.length,1);
     assert.deepEqual(sockets(),['g'+g+'.0.'+lab]);
     assert.equal(M.song.buses[g].name,'Room');
-    assert.deepEqual(M.song.buses[g].inserts,[M.insert({type:lab})]);
+    assert.deepEqual(M.song.buses[g].inserts,[M.insert({type:lab,cell:0})]);
     assert.equal(M.song.tracks[A.tabletopTrack()].out,g+1);
     if (s===full) {
       assert.equal(M.song.tracks[0].out,g+1);

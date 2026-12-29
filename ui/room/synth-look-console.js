@@ -220,6 +220,7 @@ function meter(P,b,px,v) {
 // has to cut fresh lettering or allocate another mesh in the stand.
 function lettering(p) {
   const a = A.print(), word = (s,x,z,h,w) => a.word(String(s).toUpperCase(),x,z+h*.45,h,.195,'guide',w);
+  for (const [x,z,u,v] of p.links||[]) a.line(x,z,u,v,.085,.195);
   for (const q of p.words) word(...q);
   for (const q of p.controls) {
     const { x,z,r,kind } = q;
@@ -280,7 +281,7 @@ function make(p) {
     q.off = q.colour.map(v => .12 + v*.45);
   }
   const names = p.controls.filter(q => q.strip);
-  const type = 'type' + JSON.stringify([p.words,p.controls.map(q =>
+  const type = 'type' + JSON.stringify([p.words,p.links,p.controls.map(q =>
     [q.x,q.z,q.r,q.legend || q.label,q.kind])]);
   let cache, revision = 0, faceStamp = '', faceTier = 0;
   /** @type {{ tex: WebGLTexture | null, again: (c: HTMLCanvasElement) => void, drop?: () => void, canvas?: HTMLCanvasElement } | null} */

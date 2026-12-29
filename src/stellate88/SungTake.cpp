@@ -35,7 +35,7 @@ Parts touched(const Edits& notes, const Take& t) {
 std::shared_ptr<Take> copy(const Take& t) {
     auto out = std::make_shared<Take>(t);
     // A null replacement leaves the original packed loop part in use.
-    if (!t.packed.empty()) out->parts.resize(t.count());
+    if (!t.stereo()) out->parts.resize(t.count());
     return out;
 }
 // From 0 at an edge that meets untouched sound to 1 inside.
@@ -73,7 +73,7 @@ bool render(const Take& t, const Edits& edits, const std::set<size_t>& dirty, co
         if (!p) return false;
         out.parts[k] = writes[k] = Take::Part(p, std::free);
         long start = long(k) * Take::partFrames;
-        if (t.packed.empty())
+        if (t.stereo())
             std::copy_n(t.parts[k].get(), n * 2, p);
         else
             for (long f = 0; f < n; ++f)
@@ -283,7 +283,7 @@ long SungStore::bytes() const {
     for (auto& row : entries) {
         const auto& e = row.second;
         for (size_t k = 0; k < e.original->count(); ++k) {
-            auto raw = e.original->packed.empty() ? e.original->parts[k].get() : nullptr;
+            auto raw = e.original->stereo() ? e.original->parts[k].get() : nullptr;
             long charge = partLength(e.original->n, k) * 8;
             for (const auto& s : {e.playing.sound, Sound(e.staging)}) {
                 auto part = s ? s->parts[k].get() : raw;
@@ -310,7 +310,7 @@ void SungStore::resolve(Clip& clip, const Media& m, int slot) {
     // An edit can supersede a worker job before any part has arrived.
     if (e.staging) {
         for (size_t k = 0; k < m.take->count(); ++k) {
-            auto raw = m.take->packed.empty() ? m.take->parts[k].get() : nullptr;
+            auto raw = m.take->stereo() ? m.take->parts[k].get() : nullptr;
             auto old = e.playing.sound ? e.playing.sound->parts[k].get() : raw;
             auto next = e.staging->parts[k].get();
             if ((next != old && next != raw) || e.todo.count(k)) available += partLength(m.frames(), k) * 8;

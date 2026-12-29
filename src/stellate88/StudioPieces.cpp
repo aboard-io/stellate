@@ -81,7 +81,10 @@ void Studio::lookUp(Snapshot& s) {
         }
         if (!pieces.on || n.refused || pieces.cards[k]) return;
         pieces.want(n.file, 0, 0, now);
-        if (!asked[k]) coming += netRoom(2100 * heap::KB); // (once, however many sing by it)
+        // Reserve the resident singer weights once. Card::load keeps the
+        // matrices quantized. pieceRoom checks the temporary file too.
+        constexpr size_t singerBytes = 2100 * heap::KB;
+        if (!asked[k]) coming += Need{ singerBytes, singerBytes };
         asked[k] = true;
     };
     for (int i = 0; i < s.song.nTracks; ++i) {

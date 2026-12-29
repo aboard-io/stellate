@@ -278,21 +278,21 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   // Effects rack drawer (insert.* on the thing's track: list, bypass, take away, add lab, open full face)
   const standTracks = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
   const hostTrack = ctx.A?.tabletopTrack ? ctx.A.tabletopTrack() : -1;
-  const fxTrack = standTracks[0] != null ? standTracks[0] : (k.id === 'rack' || T?.playable?.(k.id) ? hostTrack : -1);
-  const fxTr = fxTrack >= 0 ? ctx.song?.tracks?.[fxTrack] : undefined;
-  if (fxTrack >= 0 && fxTr) {
-    const rawInserts = /** @type {Array<Insert | null | undefined>} */ (ctx.A?.inserts ? ctx.A.inserts(fxTr) : (fxTr.inserts || []));
-    const inserts = rawInserts
-      .map((x, idx) => (x && x.type && x.type !== 'OFF' ? { slot: idx, type: x.type, on: x.on !== 0 } : null))
-      .filter(/** @returns {u is { slot: number; type: string; on: boolean }} */ u => Boolean(u));
-    /** @type {HudPanelControl[]} */
+  const fxTrack = standTracks.length ? standTracks[0] : (k.id === 'rack' || T?.playable?.(k.id) ? hostTrack : -1);
+  if (fxTrack >= 0 && ctx.song?.tracks?.[fxTrack]) {
+    const tr = ctx.song.tracks[fxTrack];
+    const grid=root.S88?.gridOf?.(tr) || {inserts:tr.inserts||[],joins:tr.joins||[]};
+    const inserts=grid.inserts.map((x,slot)=>x && x.type!=='OFF' ?
+      {slot,cell:x.cell??slot,type:x.ext?.name||x.type,on:x.on!==0}:null)
+      .filter(Boolean).sort((a,b)=>a.cell-b.cell);
     const fxItems = [];
     for (const u of inserts) {
       fxItems.push({
         id: `ins:byp:${fxTrack}:${u.slot}`,
         fxTrack,
         fxSlot: u.slot,
-        name: niceTitle(u.type),
+        name: (u.cell+1)+' '+niceTitle(u.type)+grid.joins.filter(j=>j.from===u.cell)
+          .map(j=>' → '+(j.to+1)+(j.kind==='all'?'':' · '+(root.S88L10n?.t('labgrid-'+j.kind)||j.kind))).join(''),
         type: 'switch',
         value: u.on ? 100 : 0,
         def: 100,

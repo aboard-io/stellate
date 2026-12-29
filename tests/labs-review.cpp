@@ -95,7 +95,56 @@ static void stage5() {
     limit->process(p.data(),x,x,a,b,64,{});
     check("13 Even dip",limit->fade.wet,limit->fade.wet==1);
 }
+static void sendTriggers() {
+    InsertSlot slot;
+    slot.type=INS_DELAYLAB;
+    slot.send.hears=true;
+    slot.send.mode=2;
+    FxCtx ctx;
+    ctx.sendSlot=&slot;
+    ctx.bpm=120;
+    ctx.inc16=1./6000;
+    float x[1024],a[1024],b[1024];
+    for(int i=0;i<1024;i++) x[i]=float(.3*sin(i*.14));
+    ctx.side=x;
+    Send send;
+    int rises=0;
+    bool open=false;
+    for(int block=0;block<64;block++) {
+        send.read(ctx,x,x,256,48000);
+        for(double v:send.level) {
+            if(v>0 && !open) ++rises;
+            open=v>0;
+        }
+    }
+    check("one key onset despite zero crossings",rises,rises==1 && !open);
+    // A hit beyond the first two subdivisions of a native block.
+    auto h=std::make_unique<Host<Delaylab>>();
+    h->prepare(48000);
+    StruckNotes notes;
+    notes.add(813,60);
+    const StruckNotes* tracks[]={&notes};
+    slot.key=0;
+    ctx.tracks=tracks;
+    ctx.trackCount=1;
+    Params p{};
+    for (int i=0;i<insertKnobs(slot.type);i++) p[i]=insertUnset(slot.type,i);
+    h->process(p.data(),x,x,a,b,1024,ctx);
+    auto& s=h->send;
+    check("sample 813",s.level[45],s.level[44]==0 && s.level[45]>0);
+    check("no history on trigger",s.history.valid,s.history.data.empty());
+    slot.send.count=2;
+    slot.send.steps[1]=3;
+    s.provision(slot.send.canHold(),48000);
+    s.receive(true);
+    check("two seconds on reachable step",s.history.data.size(),!s.history.data.empty());
+    slot.send.steps[1]=1;
+    s.provision(slot.send.canHold(),48000);
+    s.receive(false);
+    check("unreachable history returned",s.history.data.size(),s.history.data.empty());
+}
 int main(int argc,char**){
+    sendTriggers();
     stage5();
     if(argc>1) return errors?1:0;
     auto h=std::make_unique<Host<Fuzzlab>>();

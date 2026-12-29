@@ -35,6 +35,8 @@ const squeeze = (q, heard) => {
   x.p[3] = (q.release ?? 150) / 10;
   return x;
 };
+// A saved Verblab can carry its decay in the first control alone.
+const secondsOf = s => s.seconds ?? (Number.isFinite(s.p?.[0]) ? .1*200**(s.p[0]/100) : 0);
 function space({name, seconds, db, ...slot}) {
   return {slot, db};
 }
@@ -96,8 +98,8 @@ const partFor = (K, tr, role) => { const n = nameOf(tr), of = f => K.parts.find(
 const guess = tr => tr.role && tr.role !== 'AUTO' ? tr.role : tr.mode === 3 ? 'DRUMS' : tr.mode === 1 && /bass/i.test(nameOf(tr)) ? 'BASS' : /sung|singer/.test(nameOf(tr)) ? 'VOICE' : /\bpad\b|string/.test(nameOf(tr)) ? 'PAD' : 'KEYS';
 
 // ======================================================================= what a console may set, and what was there
-const TRACK = ['level', 'rides', 'pan', 'width', 'dynamics', 'eq', 'sends', 'inserts', 'strips'], SONG = ['buses', 'mix'];
-const PLAIN = { level: 80, pan: 0, width: 100, dynamics: 100, sends: [], inserts: [] };
+const TRACK = ['level', 'rides', 'pan', 'width', 'dynamics', 'eq', 'sends', 'inserts', 'joins', 'strips'], SONG = ['buses', 'mix'];
+const PLAIN = { level: 80, pan: 0, width: 100, dynamics: 100, sends: [], inserts: [], joins: [] };
 // (rides: the LEVEL lanes drawn in its patterns, which play in place of the fader: they move with it, as SMART MIX moves them)
 const ridesOf = tr => (tr.patterns || []).flatMap((p, pi) => (p && p.lanes || []).flatMap((l, li) => l.dst === 'LEVEL' && Array.isArray(l.vals) ? [[pi, li, l.vals]] : []));
 const get = (tr, k) => k === 'rides' ? ridesOf(tr) : k === 'strips' ? tr.kit && tr.kit.map(p => (p && p.strip) || null) : tr[k];
@@ -208,6 +210,7 @@ function plan(now, song, K, amount, rep, heard, more) {
     for (const [k, w] of [['low', 'bottom'], ['mid', 'middle'], ['high', 'top']]) if (p.eq && p.eq[k] && Math.abs(p.eq[k][0]) >= 1.5) said.push((p.eq[k][0] > 0 ? 'more ' : 'less ') + w);
     said.push(...x.tools);
     if (t > 0) set.inserts = keep.concat(mine.slice(0, room).map(q => { const o = olds.find(z => z.type === q.type); return o ? Object.assign({}, q, { p: mixIn(o.p.slice(0, q.p.length), q.p, t), mix: r1(o.mix + (q.mix - o.mix) * t) }) : Object.assign({}, q, { mix: r1(q.mix * t) }); }), t < 0.5 ? olds.filter(z => !mine.some(q => q.type === z.type)).slice(0, Math.max(0, room - mine.length)) : []);
+    if (set.inserts) Object.assign(set,M.gridOf(tr,set.inserts));
     // the rooms: how loud each comes back against the part itself (its own rooms and no others: a console is its rooms too)
     const wet = Object.assign({}, p.wet || {}); if (x.sit && hall) wet[hall.name] = back(x); if (x.yours.room) for (const k in wet) wet[k] += x.yours.room;
     const much = s => wet[s.name] == null ? 0 : r1(clamp(100 * amp(wet[s.name] - s.db), 0, 100));
@@ -233,6 +236,7 @@ function plan(now, song, K, amount, rep, heard, more) {
       spaces.forEach((s, k) => {
         const i = seats[k], was = were[i], x = M.insert(Q.effect(s.slot, s.slot.type)), had = was && (was.inserts || [])[0], same1 = had && had.type === x.type;
         if (same1) x.p = mixIn(had.p.slice(0, x.p.length), x.p, t);
+        x.cell=0;
         top0.buses[i] = M.newBus(i, { name: s.name.charAt(0).toUpperCase() + s.name.slice(1), level: same1 ? r1(was.level + (s.slot.ret - was.level) * t) : s.slot.ret, inserts: [x] });
       });
       // (the song's other rooms, which nothing is sent to now)
@@ -252,7 +256,7 @@ function plan(now, song, K, amount, rep, heard, more) {
     top0.mix = m;
   }
   if (mx.width === 0) whole.push('one channel: everything in the middle'); else if (mx.width != null && mx.width !== 100) whole.push(mx.width < 100 ? 'a little narrower' : 'wider');
-  for (const s of spaces) whole.push(s.name + (s.slot.type === 'VERBLAB' ? ', ' + K.spaces.find(q => q.name === s.name).seconds + ' s' : '')); if (mx.glue) whole.push('held together a little'.replace('a little', mx.glue > 50 ? 'hard' : 'a little')); if (mx.tape) whole.push('on tape'); if (mx.desk > 25) whole.push('the desk pushed'); if (mx.loudness != null) whole.push('about ' + mx.loudness + ' LUFS');
+  for (const s of spaces) whole.push(s.name + (s.slot.type === 'VERBLAB' ? ', ' + r1(secondsOf(K.spaces.find(q => q.name === s.name))) + ' s' : '')); if (mx.glue) whole.push('held together a little'.replace('a little', mx.glue > 50 ? 'hard' : 'a little')); if (mx.tape) whole.push('on tape'); if (mx.desk > 25) whole.push('the desk pushed'); if (mx.loudness != null) whole.push('about ' + mx.loudness + ' LUFS');
   // the ops, against the song as it stands, each thing set kept beside what it was
   const memo = (now0, was0, new0, keys, path) => { const w = { was: {}, set: {} }; for (const k of keys) { const of = x => path.length ? get(x, k) ?? clone(PLAIN[k]) : get(x, k), v = of(new0), a = of(was0), n = of(now0); if (!same(v, a)) { w.was[k] = a === undefined ? null : clone(a); w.set[k] = clone(v ?? null); } if (!same(v, n)) { if (k === 'rides') for (const [pi, li, vals] of v) ops.push({ op: 'set', path: path.concat('patterns', pi, 'lanes', li, 'vals'), value: vals }); else if (k === 'strips') ops.push({ op: 'set', path: path.concat('kit'), value: new0.kit }); else ops.push({ op: 'set', path: path.concat(k), value: v }); } }
     const m = Object.keys(w.set).length ? w : undefined; if (!same(now0.mixWas, m)) ops.push({ op: 'set', path: path.concat('mixWas'), value: m }); };
@@ -268,7 +272,7 @@ const forGenre = (all, g) => (g.console && all.find(k => k.name === g.console)) 
 function wrong(K) {
   const e = [], names = (K.spaces || []).map(s => s.name), say = (ok, w) => { if (!ok) e.push(w); };
   say(typeof K.name === 'string' && K.name, 'it needs a name'); say(Array.isArray(K.parts) && K.parts.length, 'it needs parts'); say(names.length <= 3, 'a song has three spaces');
-  for (const s of K.spaces || []) { say((M.FX_TYPES || []).includes(s.type), s.type + ' is not an effect'); say(s.type !== 'VERBLAB' || s.seconds > 0, s.name + ' needs seconds'); }
+  for (const s of K.spaces || []) { say((M.FX_TYPES || []).includes(s.type), s.type + ' is not an effect'); say(s.type !== 'VERBLAB' || secondsOf(s) > 0, s.name + ' needs seconds'); }
   for (const p of (K.parts || []).concat(Object.values(K.pads || {}))) { for (const w in p.wet || {}) say(names.includes(w), w + ' is not one of its spaces'); for (const q of p.inserts || []) say((M.INSERT_TYPES || []).some(x => x.name === q.type), q.type + ' is not an insert'); if (p.squeeze) say(p.squeeze.ratio >= 1 && p.squeeze.ratio <= 20, 'a ratio is 1 to 20'); }
   if (K.parts) say(K.parts.some(p => p.for && p.for.includes('ANY')), 'one part has to be for ANY'); if (K.hall) say(names.includes(K.hall.space) && K.hall.volume > 0 && K.hall.seconds > 0, 'its hall needs a space, a volume and seconds');
   return e;

@@ -5,30 +5,38 @@
 // S88_ENGINE=a folder: the engine built there (S88_ENGINE_DIR of wasm/build.sh), else the page's own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { runInNewContext } from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 /** MB, its own data and stack in it */
 const LIMIT = 64;
-const ui = path.resolve(import.meta.dirname, '../ui'), dir = path.resolve(process.env.S88_ENGINE || ui);
+const ui = path.resolve(import.meta.dirname, '../ui'), dir = path.resolve(process.env.S88_ENGINE_DIR || process.env.S88_ENGINE || ui);
 const names = fs.readdirSync(path.join(ui, 'songs')).filter(f => f.endsWith('.json') && f !== 'index.json');
 
 /** an engine with the lists of the banks, its sounds given by the piece @param {import('node:test').TestContext} t @param {number} [most] MB */
-async function open(t, most) {
+async function open(t, most, rate=48000) {
   const E = createRequire(import.meta.url)(path.join(dir, 's88engine.js')), m = await E({ wasmBinary: fs.readFileSync(path.join(dir, 's88engine.wasm')), print() {}, printErr() {} });
   if (!m._s88_heap || !E.pieces) return t.skip('this engine is older than s88_heap');
   if (most) m._s88_heap_top(most * 1048576);
   const P = E.pieces(m), files = {};
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   const raw = (c, ...x) => { const a = str(c), b = str(JSON.stringify(x)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };
-  const read = (f, at, n) => files[f] ? files[f].subarray(at, at + n) : fs.existsSync(path.join(ui, f)) ? fs.readFileSync(path.join(ui, f)) : null;
-  m._s88_init(48000, 128);
+  const cards = new Set();
+  const read = (f, at, n) => {
+    if (files[f]) return files[f].subarray(at, at+n);
+    if (!fs.existsSync(path.join(ui,f))) return null;
+    if (f.startsWith('cards/')) cards.add(f);
+    return fs.readFileSync(path.join(ui,f));
+  };
+  m._s88_init(rate, 128);
   for (const [kind, name] of [['library', 'samples'], ['tables', 'tables']]) {
     const wav = fs.readFileSync(path.join(ui, name + '.wav')), { at, bytes } = E.wavData(wav);
     files[name] = wav.subarray(at, at + bytes); P.list(kind, fs.readFileSync(path.join(ui, name + '.json'), 'utf8'), bytes);
   }
-  return { m, call: (c, ...x) => P.run(read, () => raw(c, ...x)), feed: () => P.feed(read) };
+  return { m, cards, str, call: (c, ...x) => P.run(read, () => raw(c, ...x)), feed: () => P.feed(read) };
 }
 
 test('every song in turn, and again, inside the limit', async t => {
@@ -60,7 +68,7 @@ const hear = ({ m, feed }) => {
     assert.equal(m.HEAPU8.length, size, 'a block being made never takes memory');
     const l = m._s88_out_left() >> 2;
     for (let k = 0; k < 128; k++) sum += m.HEAPF32[l + k] ** 2;
-    if (i % 12 === 0) { st = JSON.parse(m.UTF8ToString(m._s88_status(0))); for (const x of st.left || []) said.add(x.say); feed(); }
+    if (i % 12 === 0) { m._s88_tap_pack(-1); st = JSON.parse(m.UTF8ToString(m._s88_status(0))); for (const x of st.left || []) said.add(x.say); feed(); }
   }
   assert.ok(Math.sqrt(sum / 96000) > 0.02 && st.transport.playing, 'it plays on');
   return { left: (st.left || []).map(x => x.say), said: [...said], grown: st.grown || 0 };
@@ -73,6 +81,133 @@ const convolvers = n => {
   for (const tr of places.slice(0, n)) (tr.inserts ||= []).push(structuredClone(CHAMBER));
   return JSON.stringify(s);
 };
+
+// Use the page's shipped-take path, substituting ffmpeg for Web Audio in node.
+/** @param {NonNullable<Awaited<ReturnType<typeof open>>>} e */
+async function recording({m,str,call}, channels=1) {
+  const parts=[];
+  const page = {
+    window: { S88L10n:{}, S88:{ refreshTakes() {} }, S88Web:{
+      takePart:true,
+      takePut(id,meta,x) {
+        parts.push(x);
+        const j=str(JSON.stringify(meta)), p=m._malloc(x.byteLength);
+        assert.ok(p);
+        m.HEAPF32.set(x,p>>2);
+        try { return m._s88_take_put(id,j,p,x.length/2); }
+        finally { m._free(p); m._free(j); }
+      }
+    }},
+    fetch:file=>({ok:true,arrayBuffer:()=>fs.readFileSync(path.join(ui,file))}),
+    OfflineAudioContext:class {
+      async decodeAudioData(input) {
+        const raw=execFileSync('ffmpeg',['-v','error','-i','pipe:0','-f','f32le','pipe:1'],{input,maxBuffer:8<<20});
+        const pcm=new Float32Array(raw.buffer,raw.byteOffset,raw.length/4);
+        assert.ok(pcm.length>600000 && pcm.length<630000);
+        return {length:pcm.length,numberOfChannels:channels,sampleRate:44100,getChannelData:c=>c?pcm.slice():pcm};
+      }
+    }
+  };
+  for (const f of ['os/doc/recordings.js','takes.js'])
+    runInNewContext(fs.readFileSync(path.join(ui,f),'utf8'),page);
+  await page.window.S88Takes.have([900001]);
+  assert.ok(page.window.S88Takes.picture(900001));
+  assert.equal(call('audioList').find(t=>t.id===900001).mono,1);
+  return ()=>{
+    for (const [k,x] of parts.entries()) {
+      const p=m._s88_take_part(900001,k)>>2;
+      assert.ok(p);
+      assert.ok(x.every((v,i)=>Object.is(v,m.HEAPF32[p+i])),'exact stereo readback, part '+k);
+    }
+  };
+}
+
+test('a short mono take releases the unused end of its last part', async t => {
+  const e=await open(t); if (!e) return;
+  const {m,str}=e, meta=str('{"mono":1}'), p=m._malloc(24);
+  try {
+    m.HEAPF32.set([0,0,.25,.25,-.5,-.5],p>>2);
+    const start=m._s88_heap(1);
+    assert.equal(m._s88_take_put(1,meta,p,3),1);
+    assert.ok(m._s88_heap(1)-start<65536,'three frames retained a 256 KiB part');
+    const at=m._s88_take_part(1,0)>>2;
+    assert.deepEqual([...m.HEAPF32.subarray(at,at+6)],[0,0,.25,.25,-.5,-.5]);
+  } finally { m._free(p); m._free(meta); }
+});
+
+for (const rate of [44100,48000]) for (const mode of ['from the chooser','reopened','exported'])
+test('River and three Labs at '+rate+' '+mode, async t => {
+  const fresh=mode!=='from the chooser';
+  const e=await open(t,undefined,rate); if (!e) return;
+  const {m,call,str}=e, s=river();
+  const {default:M}=await import('../ui/model.js');
+  const k=s.tracks.findIndex(tr=>tr.name==='KEYS'), row=s.tracks[k];
+  const labs=['FILTERLAB','VERBLAB','DELAYLAB'].map((type,i)=>M.insert({type,cell:[0,1,6][i]}));
+  const joins=[0,6].map(from=>({from,to:1,kind:'all',level:100,split:50}));
+  if (fresh) Object.assign(row,{inserts:labs,joins});
+  const used=()=>m._s88_heap(1);
+  let readback;
+  const take=async ()=>{
+    const loaded=used();
+    // Some decoders deliver a mono file as two identical buffers.
+    readback=await recording(e,mode==='from the chooser'?2:1);
+    assert.ok(used()-loaded>2300000 && used()-loaded<3000000,'one float per frame');
+  };
+  if (mode==='exported') await take(); // export-core carries in the audio before setSong
+  assert.equal(call('setSong',JSON.stringify(s)),true);
+  assert.equal([...e.cards].filter(f=>f.startsWith('cards/singer-')).length,2);
+  if (mode!=='exported') await take();
+  const watch=(slot,kind)=>assert.ok(m._s88_tap_watch(0,k,slot,kind)>=0);
+  const initial=used();
+  watch(-1,2);
+  assert.ok(used()-initial<400000,'only the first meter and spectrum');
+  call('transport',{mode:'SONG'}); call('play');
+  const check=()=>assert.deepEqual(hear(e),{left:[],said:[],grown:0});
+  check();
+  for (let i=0;i<labs.length;i++) {
+    if (!fresh) assert.equal(call('editSong',[[['tracks',k,'inserts'],labs.slice(0,i+1)],
+      [['tracks',k,'joins'],joins.slice(0,i?1:0)]]),true);
+    watch(i,1);
+    check();
+  }
+  if (!fresh) {
+    assert.equal(call('editSong',[[['tracks',k,'joins'],joins]]),true);
+    check();
+    assert.ok(used()-initial<4.6*1048576);
+  }
+  t.diagnostic((used()/1048576).toFixed(2)+' MiB allocated');
+  assert.equal(m.HEAPU8.length,LIMIT*1048576);
+  if (fresh || rate!==48000) {
+    readback();
+    assert.equal(m.HEAPU8.length,LIMIT*1048576);
+    return;
+  }
+  const before=used();
+  assert.equal(call('editSong',[[['tracks',k,'inserts',2,'send'],3]]),true);
+  hear(e); // retire the previous snapshot before measuring the buffer
+  const held=used()-before;
+  t.diagnostic('Hold added '+held+' bytes');
+  assert.ok(held>760000 && held<1100000);
+});
+
+test('the meter pool grows per watcher and reuses shared spectra', async t=>{
+  const e=await open(t); if (!e) return;
+  const {m}=e, used=()=>m._s88_heap(1);
+  const start=used();
+  const spectrum=i=>m._s88_tap_watch(0,i,-1,2);
+  const a=spectrum(0), first=used(), b=spectrum(0), shared=used(), c=spectrum(1);
+  assert.ok(a>=0 && b>=0 && c>=0);
+  assert.ok(first-start<400000);
+  assert.ok(shared-first>50000 && shared-first<110000);
+  assert.ok(used()-shared>shared-first+60000);
+  for (let i=3;i<8;i++) assert.ok(spectrum(i)>=0);
+  assert.equal(spectrum(8),-1);
+  const full=used();
+  m._s88_tap_stop_all();
+  for (let i=0;i<8;i++) assert.ok(spectrum(i)>=0);
+  assert.ok(used()-full<70000);
+  assert.equal(m._s88_tap_pack(-1)>0,true);
+});
 
 test('a song that needs more memory gets it, and nothing is said to be missing', async t => {
   const e = await open(t); if (!e) return;

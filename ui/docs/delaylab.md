@@ -4,7 +4,7 @@
 
 Delaylab plays up to sixteen copies of a sound at times you choose. One of them can feed the next round of repeats.
 
-In **FX**, open **Every effect** and search for `grain delay` to start with one grain tap. To hear grains alongside ordinary and reversed echoes, open Layers → Glass and dust.
+In **FX**, press an empty place, choose **Other effects** and open **Design in SPL** and search for `grain delay` to start with one grain tap. To hear grains alongside ordinary and reversed echoes, open Layers → Glass and dust.
 
 ## Purpose
 
@@ -44,6 +44,15 @@ In **Output**, try **Tape** followed by **Filter**, then use the arrows to swap 
 ## Saving a pattern
 
 Open the preset menu and choose **Save as**. **Share .spl** writes a copy you can load with **Open .spl**. Compare holds a second version while you listen. Choose the one you want to keep before closing.
+
+## Choosing what goes in
+
+**Send** changes what enters the effect. A sound already inside can finish. **Mix** sets how much of the result you hear.
+
+* **Always** lets every note through.
+* **Loud notes** opens the send above a threshold. Listen to the input or use **Hears** to let another sound open it.
+* **On a trigger** opens the send on a hit from the chosen track or drum. To draw a rhythm, choose the pattern, mark the steps and set the length. Each step lasts a sixteenth note.
+* **Hold** keeps new notes out and repeats up to two seconds of the sound inside. Choose another mode to let it fade away. With the face in focus, hold H for a moment and release it to return to the previous choice.
 
 ## Preset folders
 

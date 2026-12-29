@@ -41,13 +41,13 @@ int failures = 0;
 void check(bool ok, const std::string& what) { if (!ok) ++failures; if (!ok || std::getenv("ALL")) printf("%s %s\n", ok ? "ok" : "FAIL", what.c_str()); }
 
 // slack: how far over it may be, and still be a fair guess
-template <class Make> void weigh(const std::string& name, const Need& n, double slack, Make make) {
+template <class Make> void weigh(const std::string& name, const Need& n, double slack, Make make, bool checkPeak = false) {
     const size_t was = allInUse();
     live = big = peak = 0; on = true;
     { auto x = make(); on = false; live = std::max(live, allInUse() - std::min(was, allInUse())); }
     char b[200];
     std::snprintf(b, sizeof b, "%s: reckoned %.0f KB (blocks of %.0f), took %.0f (peak %.0f, blocks of %.0f)", name.c_str(), n.most() / 1024., n.piece / 1024., live / 1024., peak / 1024., big / 1024.);
-    check(n.most() >= live && n.piece + 1024 >= std::min(big, n.most()), b);
+    check(n.most() >= (checkPeak ? std::max(live, peak) : live) && n.piece + 1024 >= std::min(big, n.most()), b);
     check(double(n.most()) <= double(std::max(peak, live)) * slack + 140 * 1024, std::string("not too much, ") + b);
 }
 
@@ -86,6 +86,18 @@ int main() {
         weighed("32 loudspeakers", "speaker", 32);
     }
     for (double sr : { 48000.0, 96000.0 }) {
+        for (int mode = 0; mode < CONV_SAMPLE; ++mode) {
+            InsertSlot s;
+            s.type = INS_VERBLAB;
+            s.p[4] = 1000.f / 11; // convolver
+            s.p[53] = mode * 20.f;
+            weigh("Verblab impulse " + std::to_string(mode) + " at " + std::to_string(int(sr)), insertNeed(s, S, sr), 1.6, [&] {
+                auto i = std::make_unique<InsertProc>();
+                i->prepare(sr, true, true, true);
+                i->provisionPack(s.type); i->provisionMicro(s, S); i->provisionSteps(s);
+                return i;
+            }, true);
+        }
         for (int t = 1; t < INS_COUNT; ++t) for (int mode = 0; mode < 1; ++mode) {
             if (t == INS_USER) continue;
             InsertSlot s;

@@ -232,7 +232,8 @@ Each limit is a number. A limit that is left out, or is 0, is free. [Limits](lim
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the whole mix, in series: see [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `consoleDrive` | number, 0 to 100 | 0 | How hard the mix drives the console stage |
 | `consoleOn` | 0 or 1 | 1 | The console stage |
 | `gain` | number, -24 to 24 | 0 | The gain before the master strip, in decibels |
@@ -377,7 +378,8 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `console` | 0 or 1 | 0 | The console stage of the track |
 | `follow` | OFF, DEGREE, SEMITONE, CHORD TONES | `DEGREE` | How the notes follow the chords. A drum track does not follow |
 | `still` | 0 or 1 | 0 | With follow OFF: 1 keeps the notes as they are written when a hand changes the chords. 0 lets the change move them |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects of the track, in series: see [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `decay` | number, 0 to 100 | 50 | One control over the decays of the sound. 50 leaves them as they are |
 | `dac` | SONG, LADDER, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |
 | `tuning` | object, or `null` | none | The track's own tuning: see [Tuning](#tuning) |
@@ -427,7 +429,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `inputBus` | whole number, -1 to 15 | 0 | The input that the track records, in the list of `io`. Kept, and not used yet |
 | `outputBus` | whole number, 0 to 15 | 0 | The output that the track plays to, in the list of `io`. Kept, and not used yet |
 | `cueSend` | list, 0 to 2 of 0 to 1 | empty | How much goes to each headphone mix. Kept, and not used yet |
-| `extPlugins` | list, 0 to 4 objects | empty | The plug-ins on the track. Kept, and not heard yet |
+| `extPlugins` | list, 0 to 4 objects | empty | Hosted instruments on this track. Hosted effects are stored on their inserts |
 
 ### Sticky
 
@@ -785,7 +787,8 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the pad's level |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the pad, in order. See [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
 
@@ -1325,7 +1328,8 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the fader |
 | `mute` | 0 or 1 | 0 | Silences the bus |
 | `solo` | 0 or 1 | 0 | Plays only the soloed strips |
-| `inserts` | list, 0 to 10,000,000 objects | empty | The effects, in series: see [Insert](#insert) |
+| `joins` | list, 0 to 54 objects | empty | How sound runs between neighboring cells. See [Join](#join) |
+| `inserts` | list, 0 to 10,000,000 objects | empty | The effects in the grid. See [Insert](#insert) |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 
 ## Insert
@@ -1334,6 +1338,14 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `ext` | object, open | none | Hosted effect, its controls and its recorded substitute, if any |
+| `cell` | whole number, 0 to 14 | 0 | A place in the grid, counted across from the upper left, starting at zero |
+| `send` | whole number, 0 to 3 | 0 | What enters Delay or Verb. 0 always, 1 loud notes, 2 on a trigger, 3 hold |
+| `threshold` | number, -60 to 0 | -24 | How loud a note must be to enter, in dB |
+| `hears` | 0 or 1 | 0 | Use the key input for loud notes or triggers |
+| `pattern` | whole number, 0 to 65535 | 4369 | Steps that open Send when no key track is set. The first step is the low bit |
+| `length` | whole number, 1 to 16 | 16 | How many steps of the pattern repeat |
+| `sendSteps` | list, 0 to 16 of 0 to 3 | empty | Send choices that repeat, one per sixteenth note |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
 | `p` | list, 0 to 224 of 0 to 100 | empty | The controls of the effect, in order |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
@@ -1350,6 +1362,23 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
 | `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |
 | `extHwLat` | whole number, 0 to 65535 | 0 | How late it comes back, in samples |
+
+### Join
+
+A pair of cells takes one join. A join cannot send sound back to its source.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `from` | whole number, -1 to 14 | 0 | The cell that sends. −1 takes the strip input |
+| `to` | whole number, -1 to 14 | 1 | The cell that receives. Use −1 at both ends for the direct path |
+| `kind` | all, lows, highs, loud, quiet, removed, listens | `all` | Which part of the sound passes through. Listens feeds the key input |
+| `level` | number, 0 to 100 | 100 | How much passes through, in percent |
+| `split` | number, 0 to 100 | 50 | Crossover from 20 Hz to 20 kHz on a log scale, or threshold from -60 to 0 dB |
+| `levels` | list, 0 to 16 of 0 to 100 | empty | Levels that repeat, one per sixteenth note |
+| `splits` | list, 0 to 16 of 0 to 100 | empty | Split settings that repeat, one per sixteenth note |
+| `rate` | number, 0 to 20 | 1 | Speed of the sine wave in Hz |
+| `levelDepth` | number, -100 to 100 | 0 | How far the wave moves the level, in percentage points |
+| `splitDepth` | number, -100 to 100 | 0 | How far the wave moves the split, in percentage points |
 
 ### Equalizer
 
