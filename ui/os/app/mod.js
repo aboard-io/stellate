@@ -286,6 +286,16 @@ const routeName = (own, p, tr, t) => {
   /** @type {(re: RegExp) => string[]} */
   const has = re => re.exec(own)?.slice(1) || [];
   const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [free] = has(/^patch\.menv\.([adsr])$/);
+  const [control] = has(/^patch\.instrument\.controls\.(\w+)$/);
+  if (control) {
+    const binding = M.INSTRUMENTS[p?.instrument?.id]?.bindings[control];
+    if (typeof binding !== 'string') return;
+    const [at, field] = binding.split('.');
+    if (at === 'patch') return PATCHKEY[field];
+    if (at === 'rack') return 'RACK ' + (+field + 1);
+    const key = OPKEY[field || at];
+    return key && 'OP ' + (at === 'second' ? 'B ' : 'A ') + key;
+  }
   const [speech] = has(/^patch\.speech\.(\w+)$/);
   if (speech) return SPEECHKEY['voice.' + speech];
   if (opKey && p?.ops?.[op]?.type === 'VOICE') {
