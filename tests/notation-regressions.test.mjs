@@ -7,6 +7,8 @@
 //   5. S88MusicXml.write preserving per-voice articulations/slurs/vc on same-beat same-pitch notes
 //   6. S88ScoreFollow preserving/recomputing playMap after Arrange section ops so repeats survive
 // Run: node tests/notation-regressions.test.mjs
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { C, M, Doc, clone } from './hosts-kit.mjs';
 
@@ -456,6 +458,87 @@ await check('Arrange moves sparse changes and later rests with the music', async
   await C.exec('section.add', { at: 0, bars: 2 });
   assert.equal(written().bars.findIndex(b => b.fifths === 2), 5);
   assert.equal(M.song.score.rests[0].bar, 7);
+});
+await check('Notation opens the written parts and mounts only nearby systems', async () => {
+  // Exercise the view's sizing, selection and scroll handlers without a browser.
+  const noop = () => {};
+  const controls = new Map();
+  function h(tag, attrs = {}, ...children) {
+    const el = { ...attrs, children, style: attrs.style || {},
+      clientWidth: 354, clientHeight: 560, offsetHeight: 34, scrollTop: 0,
+      addEventListener(k, fn) { this[k] = fn; },
+      append(child) { this.children.push(child); child.remove = () => {
+        this.children.splice(this.children.indexOf(child), 1);
+      }; },
+      replaceChildren(...items) { this.children = items; },
+      querySelector: () => null, querySelectorAll: () => [],
+      classList: { add: noop, toggle: noop },
+    };
+    controls.set(attrs['data-k'] || attrs.class, el);
+    return el;
+  }
+  const room = { made: {}, need: noop };
+  const host = Object.assign(Object.create(window), {
+    S88Rooms: room, S88Plain: { h, choice: () => h('div'), closeMenu: noop },
+    S88Pinch: { on: () => noop, keys: () => noop },
+    addEventListener: noop, removeEventListener: noop,
+  });
+  vm.runInNewContext(readFileSync(new URL('../ui/room-score.js', import.meta.url), 'utf8'), {
+    window: host, document: {}, requestAnimationFrame: noop, cancelAnimationFrame: noop,
+    ResizeObserver: class { observe() {} disconnect() {} },
+  });
+  const g = { U: { t: 2, k: 0 }, nice: s => s, paint: noop, secBars: q => q.bars,
+    patAt: (k, t) => window.S88Edits.sceneOf(M.song, k)?.pats[t] ?? -1 };
+  const open = () => room.made.score(h('div'), g);
+  const systems = () => controls.get('sc-roll').children.filter(e => e.class === 'sc-bars');
+  const pressed = () => controls.get('staff-all')['aria-pressed'];
+  const load = name => window.S88Schema.migrate(JSON.parse(
+    readFileSync(new URL('../ui/songs/' + name + '.json', import.meta.url), 'utf8')));
+  Doc.load(load('hymn'));
+  const view = await open();
+  assert.equal(pressed(), 'true');
+  assert.equal(systems()[0]['data-bar'], 0);
+  assert.ok(systems().length < 6);
+  const paper = controls.get('paper');
+  paper.scrollTop = Math.floor(parseFloat(controls.get('sc-roll').style.height) / 2);
+  paper.scroll();
+  assert.ok(systems().every(e => e['data-bar'] > 0));
+  assert.ok(systems().some(e => e['data-bar'] === 12));
+  assert.ok(new Set(systems().map(e => e.style.height)).size > 1);
+  controls.get('player').onchange({ target: { value: '2' } });
+  view.paint();
+  assert.equal(pressed(), 'false');
+  view.close();
+  const back = await open();
+  assert.equal(pressed(), 'false');
+  back.close();
+
+  const song = load('fugue');
+  Doc.load(song);
+  const fugue = await open();
+  assert.equal(pressed(), 'true');
+  fugue.close();
+  const plain = clone(song);
+  plain.name = 'Quarters';
+  for (const scene of plain.scenes) scene.pats[2] = 0;
+  plain.tracks.forEach((tr, t) => {
+    for (const p of tr.patterns) p.notes = t !== 2 ? [] :
+      Array.from({ length: p.len / 4 }, (_, i) => ({ s: i * 4, l: 4, n: 48, v: 90 }));
+  });
+  Doc.load(plain);
+  const single = await open();
+  assert.equal(pressed(), 'false');
+  const ink = systems()[0].children[0].innerHTML;
+  assert.equal((ink.match(/class="score-note"/g) || []).length, 8);
+  assert.equal(systems()[1]['data-bar'], 2);
+  assert.ok(parseFloat(systems()[4].style.top) < 560);
+  single.close();
+
+  plain.sections = [];
+  Doc.load(plain);
+  const empty = await open();
+  assert.ok(parseFloat(systems()[0].style.top) > 12 + controls.get('rnone').offsetHeight);
+  empty.close();
 });
 assert.deepEqual(faults, []);
 

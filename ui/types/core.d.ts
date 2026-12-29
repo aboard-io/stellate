@@ -1233,6 +1233,9 @@ interface S88MusicXmlApi {
 }
 declare var S88MusicXml: S88MusicXmlApi;
 interface S88ScoreEngraveApi {
+  measureWindow(staves: any[], bars: any): {
+    height: number; gapAfter: number; tops: number[];
+  } | null;
   engrave(input: any, opts?: any): { svg: string; sig: string; sigWidth: number; width: number; height: number; staves: number[]; staffBoxes: any[]; bars: any[]; marks: [number, number][]; ties: any[]; hits: any[]; geom: any } | null;
   engraveWindow(staves: any[], bars: any): any;
   renderPattern(song: any, t: number, p: number, opts?: any): any;

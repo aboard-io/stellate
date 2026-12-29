@@ -689,14 +689,67 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
   return { barStarts, byBar, shift, clefs };
 }
 
+/** @param {any[]} stems @param {boolean} multiVoice @param {any[]} bars
+ * @param {number[]} barStarts @param {number} DIV @param {number} sp */
+function groupBeams(stems, multiVoice, bars, barStarts, DIV, sp) {
+  let ci = 0;
+  while (ci < stems.length) {
+    const first = stems[ci];
+    if (!first.isBeamable) { ++ci; continue; }
+    // Group consecutive beamable notes in same bar & beat (or compound beat)
+    const B = bars[first.bi], beatTicks = B.compound ? DIV * 1.5 : DIV * 4 / B.den;
+    const beatIdx = Math.floor((first.p - barStarts[first.bi]) / beatTicks + 1e-6);
+    let cj = ci;
+    while (cj + 1 < stems.length) {
+      const nxt = stems[cj + 1];
+      const nxtBeat = Math.floor((nxt.p - barStarts[nxt.bi]) / beatTicks + 1e-6);
+      if (!nxt.isBeamable || nxt.bi !== first.bi || nxtBeat !== beatIdx) break;
+      if (nxt.p > stems[cj].p + stems[cj].d + 1) break; // rest gap breaks beam
+      ++cj;
+    }
+    if (cj === ci) { ++ci; continue; }
+    // Beamed group [ci .. cj]
+    const grp = stems.slice(ci, cj + 1);
+    const avgStemDir = multiVoice ? first.dir : (grp.reduce((a, q) => a + q.dir, 0) >= 0 ? 1 : -1);
+    // Recompute stemStart/stemX cleanly with unified group direction
+    for (const g of grp) {
+      g.dir = avgStemDir;
+      g.stemX = avgStemDir < 0 ? g.x + sp * 0.58 - 0.6 : g.x - sp * 0.58 + 0.6;
+      g.stemStart = avgStemDir < 0 ? g.maxY : g.minY;
+      g.idealTip = avgStemDir < 0 ? g.minY - sp * 3.1 : g.maxY + sp * 3.1;
+    }
+    const gA = grp[0], gZ = grp[grp.length - 1];
+    const slope = clamp((gZ.idealTip - gA.idealTip) / Math.max(1, gZ.stemX - gA.stemX), -0.32, 0.32);
+    let yA = gA.idealTip;
+    for (const g of grp) {
+      const beamYAt = yA + slope * (g.stemX - gA.stemX);
+      const needed = avgStemDir < 0 ? Math.min(beamYAt, g.minY - sp * 2.75) : Math.max(beamYAt, g.maxY + sp * 2.75);
+      if ((avgStemDir < 0 && needed < beamYAt) || (avgStemDir > 0 && needed > beamYAt)) yA += needed - beamYAt;
+    }
+    const beamAt = (/** @type {number} */ bx) => yA + slope * (bx - gA.stemX);
+    for (const g of grp) {
+      g.stemEnd = beamAt(g.stemX);
+      g.joined = true;
+    }
+    first.beam = { grp, beamAt };
+    ci = cj + 1;
+  }
+}
+
+function chordText(/** @type {string} */ name) {
+  return name.replace(/half-diminished/g, 'ø7').replace(/diminished-seventh/g, '°7')
+    .replace(/dim(?:inished)?/gi, '°').replace(/^([A-G][#b]*)o(?=7|$|\/)/, '$1°')
+    .replace(/#/g, '♯').replace(/([A-G])bb/g, '$1♭♭')
+    .replace(/([A-G])b/g, '$1♭').replace(/b(?=\d)/g, '♭');
+}
+
 // ======================================================================= Main Engraver
-/** Engrave a ScoreDoc (or windowed staves) into SVG + signature + hitboxes + geometry.
- * @param {any} input @param {any} [opts] */
-function engrave(input, opts = {}) {
-  const mx = MX(), DIV = mx ? mx.DIV : 24, k = opts.scale || 1, sp = (opts.space || 6), gap = opts.gap || 40;
-  const fg = opts.fg || '#17191b', muted = opts.muted || '#525860', accent = opts.accent || '#0b62d6';
-  const showFingers = opts.fingers !== false, showChords = opts.chords !== false && opts.showChords !== false, showLyrics = opts.lyrics !== false;
-  const showDyn = opts.dynamics !== false, showBarNums = opts.barNumbers !== false, includeSig = opts.includeSig !== false;
+/** @param {any} input @param {any} opts */
+function layout(input, opts) {
+  const DIV = MX()?.DIV || 24, k = opts.scale || 1, sp = opts.space || 6;
+  const showFingers = opts.fingers !== false, showLyrics = opts.lyrics !== false;
+  const showChords = opts.chords !== false && opts.showChords !== false;
+  const showDyn = opts.dynamics !== false, showBarNums = opts.barNumbers !== false;
   const model = normalizeInput(input, opts);
   const { bars, staves } = model;
   if (!bars.length || !staves.length) return null;
@@ -708,6 +761,13 @@ function engrave(input, opts = {}) {
   const barStarts = staffPrep[0].barStarts;
 
   // Compute global tick columns & spacing per bar across ALL staves
+  const chordNames = [];
+  if (showChords) for (const q of opts.chordNames || []) {
+    const tick = Math.round((q.s - model.startStep) * DIV / 4);
+    chordNames.push({ tick, name: chordText(q.name) });
+  }
+  chordNames.sort((a, b) => a.tick - b.tick);
+  let nextChord = 0;
   const barLayouts = [];
   let curX = 0;
   const padLeft0 = opts.showInitialSigInBody ? 0 : 10;
@@ -716,12 +776,27 @@ function engrave(input, opts = {}) {
   for (let bi = 0; bi < bars.length; ++bi) {
     const B = bars[bi], s0 = barStarts[bi], barTicks = Math.round(B.lenBeats * DIV), s1 = s0 + barTicks;
     const ticks = new Set([s0, s1]);
+    const names = new Map();
+    while (nextChord < chordNames.length && chordNames[nextChord].tick < s1) {
+      const { tick, name } = chordNames[nextChord++];
+      if (tick >= s0) {
+        ticks.add(tick);
+        names.set(tick, name);
+      }
+    }
     const hasAccAt = new Map(), words = new Map();
     for (const spItem of staffPrep) {
       for (const vSegs of spItem.byBar[bi]) {
         for (const sg of vSegs) {
           ticks.add(sg.p);
           if (!sg.rest && sg.c) {
+            if (showChords && spItem === staffPrep[0] && sg.p === sg.c.a) {
+              const hm = sg.c.notes.find(q => q.harmony && !q.over)?.harmony;
+              if (hm) {
+                const suffix = hm.kind === 'minor' ? 'm' : hm.kind === 'major' ? '' : hm.kind || '';
+                names.set(sg.p, chordText(hm.root + suffix + (hm.bass ? '/' + hm.bass : '')));
+              }
+            }
             // Check if any note in chord needs an accidental estimate for spacing
             const nCnt = sg.c.notes.length;
             if (showLyrics && sg.p === sg.c.a) for (const n of sg.c.notes) {
@@ -763,12 +838,13 @@ function engrave(input, opts = {}) {
         if (ti > 0 && hasAccAt.has(tA)) lx += sp * 1.25;
         cols.push({ tick: tA, x: lx });
         lx += Math.max(sp * (1.85 + 2.65 * Math.sqrt(Math.max(.0625, dtBeats))),
-          (words.get(tA) || 0) + (words.get(tB) || 0));
+          (words.get(tA) || 0) + (words.get(tB) || 0),
+          names.has(tA) ? sp * (1.4 * names.get(tA).length + .5) : 0);
       }
     }
     cols.push({ tick: s1, x: lx + rightPad });
     const w = lx + rightPad;
-    barLayouts.push({ bi, B, s0, s1, w, x0: curX, x1: curX + w, headerW, leftPad, rightPad, cols });
+    barLayouts.push({ bi, B, s0, s1, w, x0: curX, x1: curX + w, headerW, leftPad, rightPad, cols, names });
     curX += w;
   }
 
@@ -799,8 +875,10 @@ function engrave(input, opts = {}) {
     // Justify full systems
     systems.forEach((sys, si) => {
       const musicSum = sys.bars.reduce((a, b) => a + b.w, 0);
-      const targetMusic = (maxW - sys.headerW);
-      const stretch = targetMusic / Math.max(1, musicSum);
+      const targetMusic = Math.max(1, maxW - sys.headerW);
+      const final = opts.systemWidth ? opts.last : si === systems.length - 1;
+      const short = final && sys.totalW < maxW * 2 / 3;
+      const stretch = short ? 1 : targetMusic / Math.max(1, musicSum);
       let sx = sys.xOffset + sys.headerW;
       for (const bl of sys.bars) {
         bl.x0 = sx;
@@ -815,17 +893,7 @@ function engrave(input, opts = {}) {
     systems.push({ bars: barLayouts, xOffset: 0, scaleX: 1, headerW: 0, totalW: curX });
   }
 
-  // Vertical layout of staves per system
-  const hasEndingsOrNav = bars.some(b => b.ending || b.nav || b.rehearsal || b.repeat?.backward || b.tempos?.length);
-  const topPad = opts.topPad || sp * (6 + (hasEndingsOrNav ? 4 : 0) + (showChords ? 3 : 0));
-  const hasLyrics = showLyrics && staves.some(st => st.notes.some((/** @type {any} */ n) => n.w && n.w.trim()));
-  const botPad = opts.botPad || sp * (hasLyrics ? 9 : 6);
-  const staffHeight = 4 * sp; // 24 in base units when sp=6
-  const staffStepY = staffHeight + Math.max(gap, sp * (hasLyrics ? 15 : 11));
-  const sysHeight = topPad + (staves.length - 1) * staffStepY + staffHeight + botPad;
-  const sysGap = opts.systemGap || sp * 4;
-  const totalHeight = systems.length * sysHeight + Math.max(0, systems.length - 1) * sysGap;
-  const bodyWidth = opts.wrapWidth ? opts.wrapWidth : Math.max(40, curX);
+  const bodyWidth = opts.wrapWidth || Math.max(40, curX);
 
   const tickToX = (/** @type {number} */ tick, /** @type {number | undefined} */ barIdx = undefined) => {
     const picked = barIdx != null && barLayouts[barIdx] ? [barLayouts[barIdx]] : barLayouts;
@@ -845,13 +913,173 @@ function engrave(input, opts = {}) {
     return 0;
   };
 
+  // Measure in local staff coordinates first. The same segments, including
+  // the final beam slopes, supply the SVG and the pointer geometry.
+  const staffHeight = 4 * sp;
+  let totalHeight = opts.wrapWidth && !opts.systemWidth ? 2 * sp : 0;
+  const vertical = systems.map((sys, index) => {
+    const names = sys.bars.flatMap(b => [...b.names]).sort((a, b) => a[0] - b[0]);
+    const rows = staffPrep.map((prep, si) => {
+      const st = prep.st, clef = prep.clefs[sys.bars[0].bi];
+      const lines = prep.byBar[0].map((_, vi) =>
+        sys.bars.flatMap(b => prep.byBar[b.bi][vi]));
+      const multiVoice = lines.filter(v => v.some(sg => !sg.rest)).length > 1;
+      let high = 0, low = staffHeight;
+      let dyn = false, wedge = false, lyrics = false;
+      const fingers = new Map();
+      const stems = lines.map((line, vi) => {
+        const placements = /** @type {any[]} */ ([]);
+        for (const sg of line) {
+          if (sg.rest) {
+            if (multiVoice && !sg.measureRest) {
+              if (vi % 2) low = Math.max(low, staffHeight + sp);
+              else high = Math.min(high, -sp);
+            }
+            continue;
+          }
+          const { topD, midD } = clefRange(prep.clefs[sg.bi]);
+          const notes = sg.c.notes.slice().sort((a, b) => a.n - b.n);
+          const lead = notes[0], attack = sg.p === sg.c.a && !lead.over;
+          const mapped = notes.map((/** @type {any} */ q) => {
+            const [step, oct, head] = st.drums ? drumPos(q.n)
+              : [q.written.step, q.written.octave, ''];
+            const d = diatonicAbs(step, oct), y = (topD - d) * sp * .5;
+            const accNeeded = attack && q.accidental;
+            const edge = sp * (accNeeded ? 1.55 : .6);
+            high = Math.min(high, y - edge);
+            low = Math.max(low, y + edge);
+            return { q, d, y, head, accNeeded, alter: q.written?.alter || 0,
+              caut: q.written?.cautionary || q.written?.courtesy };
+          });
+          const avg = mapped.reduce((sum, m) => sum + m.d, 0) / mapped.length;
+          const dir = multiVoice ? (vi % 2 ? 1 : -1) : (avg >= midD ? 1 : -1);
+          const ys = mapped.map(m => m.y);
+          const minY = Math.min(...ys), maxY = Math.max(...ys);
+          const x = tickToX(sg.p, sg.bi);
+          const isGrace = notes.some(q => q.grace), gScale = isGrace ? .68 : 1;
+          sg.heads = { notes, mapped, dir, gScale };
+          if (sg.type !== 'whole') {
+            const { bi, p, d, type } = sg;
+            placements.push({ bi, p, d, type, x, dir, minY, maxY, isGrace, gScale,
+              isBeamable: !isGrace && type !== 'half' && type !== 'quarter',
+              stemX: x - dir * (sp * .58 * gScale - .6),
+              stemStart: dir < 0 ? maxY : minY,
+              stemEnd: (dir < 0 ? minY : maxY) + dir * sp * 3.1 * gScale,
+              tuplet: sg.tuplet || (sg.trip && { actual: 3, tup: sg.tup }),
+            });
+          }
+          if (sg.p > sg.c.a || sg.p + sg.d < sg.c.b || lead.over || lead.on || lead.slur) {
+            high = Math.min(high, minY - sp * 1.65);
+            low = Math.max(low, maxY + sp * 1.65);
+          }
+          if (!attack) continue;
+          for (const q of notes) {
+            if (showFingers && !st.drums && q.fi) {
+              if (!fingers.has(x)) fingers.set(x, []);
+              fingers.get(x).push(q.fi);
+            }
+            if (showLyrics && !st.drums && q.w?.trim() && !/^[*_]$/.test(q.w.trim())) lyrics = true;
+            if (showDyn && q.dy && q.dy !== '>') dyn = true;
+            if (showDyn && q.wedge) wedge = true;
+          }
+          const arts = lead.articulations || [];
+          if (arts.length || showDyn && lead.dy === '>') {
+            const reach = sp * (.85 * Math.max(1, arts.length) + .85);
+            if (dir < 0) low = Math.max(low, maxY + reach);
+            else high = Math.min(high, minY - reach);
+          }
+          if (arts.includes('fermata') || lead.ornaments?.length ||
+              lead.technical?.bow || lead.technical?.harmonic || lead.bend?.length) {
+            high = Math.min(high, Math.min(0, minY) - sp * 3.2);
+          }
+        }
+        groupBeams(placements, multiVoice, bars, barStarts, DIV, sp);
+        for (const p of placements) {
+          const tip = p.stemEnd + p.dir * sp * (p.tuplet ? 2.6 : .15);
+          high = Math.min(high, tip);
+          low = Math.max(low, tip);
+        }
+        return placements;
+      });
+
+      // Stack only the rows in use, keeping each baseline level.
+      const depth = Math.max(0, ...Array.from(fingers.values(), f => f.length));
+      const fingerY = st.below ? low + 2 * sp : high - .7 * sp;
+      if (depth && st.below) low += (depth * 1.9 + .6) * sp;
+      if (depth && !st.below) high -= (depth * 1.9 + .6) * sp;
+      const wedgeY = low + 1.3 * sp;
+      if (wedge) low += 2.2 * sp;
+      const dynY = low + 1.95 * sp;
+      if (dyn) low += 2.45 * sp;
+      const lyricY = low + 1.9 * sp;
+      if (lyrics) low += 2.45 * sp;
+
+      const label = opts.wrapWidth && staves.length > 1 && st.name;
+      const treble = clef.sign === 'G';
+      const key = sys.bars[0].B.fifths;
+      const labelY = -sp * (clef.octaveChange > 0 ? 4.6 : treble || key ? 2.1 : 1);
+      const numberY = labelY - (label ? 2 * sp : 0);
+      let top = label ? labelY - 1.5 * sp : treble || key ? -1.5 * sp : 0;
+      if (!si && showBarNums && opts.embeddedBarNumbers) top = numberY - 1.5 * sp;
+      if (clef.octaveChange > 0) top = Math.min(top, -4 * sp);
+      const bottom = Math.max(low, sp * (clef.octaveChange < 0 ? 6.7 : treble ? 5.4 : 4.2));
+      return { lines, multiVoice, stems, fingers, fingerY, wedgeY, dynY, lyricY,
+        labelY, numberY, high, top: Math.min(top, high), bottom, y: 0 };
+    });
+
+    const first = rows[0];
+    let above = first.high;
+    const reserve = (/** @type {string} */ field, /** @type {number} */ spaces) => {
+      if (sys.bars.some(b => b.B[field])) above -= spaces * sp;
+      return above;
+    };
+    const repeatY = above - sp;
+    if (sys.bars.some(b => b.B.repeat?.backward)) above -= 2.5 * sp;
+    const endingY = reserve('ending', 2.6);
+    const tempoY = above - sp;
+    if (sys.bars.some(b => b.B.tempos?.length)) above -= 2.6 * sp;
+    const navY = reserve('nav', 3.2) + 1.5 * sp;
+    const rehearsalY = reserve('rehearsal', 3.2);
+    const chordY = above - sp;
+    if (names.length) above -= 2.95 * sp;
+    first.top = Math.min(first.top, above);
+    if (index) totalHeight += opts.systemGap ?? sp * 4;
+    for (const [i, row] of rows.entries()) {
+      const prev = rows[i - 1];
+      if (prev) {
+        row.y = prev.y + Math.max(staffHeight + (opts.gap || 0),
+          prev.bottom - row.top + 1.65 * sp);
+      } else {
+        row.y = totalHeight + Math.max(opts.topPad || 0, sp * .65 - row.top);
+      }
+      totalHeight = row.y + Math.max(staffHeight + (opts.botPad || 0), row.bottom + sp * .65);
+    }
+    return { rows, names, chordY, endingY, tempoY, navY, repeatY, rehearsalY };
+  });
+  return { model, staffPrep, barStarts, totalTicks, barLayouts, systems, vertical,
+    bodyWidth, totalHeight, staffHeight, tickToX, DIV, sp, k };
+}
+
+/** Engrave a ScoreDoc or a window of staves.
+ * @param {any} input @param {any} [opts] */
+function engrave(input, opts = {}) {
+  const plan = layout(input, opts);
+  if (!plan) return null;
+  const { model, staffPrep, barStarts, totalTicks, barLayouts, systems, vertical,
+    bodyWidth, totalHeight, staffHeight, tickToX, DIV, sp, k } = plan;
+  const { bars, staves } = model;
+  const fg = opts.fg || '#17191b', muted = opts.muted || '#525860';
+  const accent = opts.accent || '#0b62d6';
+  const showLyrics = opts.lyrics !== false, showDyn = opts.dynamics !== false;
+  const showBarNums = opts.barNumbers !== false, includeSig = opts.includeSig !== false;
+  const staffTopY = (/** @type {number} */ sys, /** @type {number} */ i) =>
+    vertical[sys].rows[i].y;
+  const topPad = staffTopY(0, 0);
+
   // Build SVG primitives
   const bodySvg = /** @type {string[]} */ ([]), hits = /** @type {any[]} */ ([]), tiesOut = /** @type {any[]} */ ([]), markPts = /** @type {[number, number][]} */ ([]);
   const barBoxes = /** @type {any[]} */ ([]), staffBoxes = /** @type {any[]} */ ([]);
   const selSet = new Set(Array.isArray(opts.sel) ? opts.sel : opts.sel instanceof Set ? opts.sel : []);
-
-  const sysY0 = (/** @type {number} */ si) => si * (sysHeight + sysGap);
-  const staffTopY = (/** @type {number} */ sysIdx, /** @type {number} */ stIdx) => sysY0(sysIdx) + topPad + stIdx * staffStepY;
 
   // Populate staffBoxes (for system 0 / horizontal mode)
   staves.forEach((st, si) => {
@@ -860,12 +1088,31 @@ function engrave(input, opts = {}) {
       staffIdx: si, partId: st.partId, trackIdx: st.trackIdx, staff: st.staffNum,
       clef: st.clef, drums: st.drums, below: st.below,
       topY: tY * k, botY: bY * k, space: sp * k,
+      inkTop: (tY + vertical[0].rows[si].top) * k,
+      inkBottom: (tY + vertical[0].rows[si].bottom) * k,
     });
   });
 
   // Render each system
   systems.forEach((sys, sysIdx) => {
     const sysTopStaffY = staffTopY(sysIdx, 0), sysBotStaffY = staffTopY(sysIdx, staves.length - 1) + staffHeight;
+
+    const { rows, names, chordY, endingY, tempoY, navY, repeatY, rehearsalY } = vertical[sysIdx];
+    // Leave room for the remaining symbols at the right edge. When
+    // changes are close, move a name only far enough to clear its neighbor.
+    const widths = names.map(([, text]) => .4 + .73 * text.length);
+    let remaining = widths.reduce((sum, w) => sum + w, 0);
+    const size = Math.min(1.95 * sp, (sys.totalW - sys.headerW) / Math.max(1, remaining));
+    let left = sys.xOffset + sys.headerW;
+    names.forEach(([tick, text], i) => {
+      const limit = sys.xOffset + sys.totalW - remaining * size;
+      const x = clamp(tickToX(tick) - .45 * sp, left, limit);
+      bodySvg.push(`<text class="chord" x="${f1(x)}" y="${f1(sysTopStaffY + chordY)}" ` +
+        `fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(size)}" ` +
+        `font-weight="700">${esc(text)}</text>`);
+      remaining -= widths[i];
+      left = x + widths[i] * size;
+    });
 
     // Draw system staff lines
     for (let si = 0; si < staves.length; ++si) {
@@ -896,7 +1143,12 @@ function engrave(input, opts = {}) {
         const st = staves[si], tY = staffTopY(sysIdx, si);
         const clef = staffPrep[si].clefs[sys.bars[0].bi], { topD } = clefRange(clef);
         if (staves.length > 1 && st.name) {
-          bodySvg.push(`<text class="score-part-name" x="${f1(sys.xOffset)}" y="${f1(tY - sp * 2.6)}" fill="${muted}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.55)}" font-weight="600">${esc(st.name)}</text>`);
+          const room = sys.headerW - sp;
+          const fit = st.name.length * sp > room
+            ? ` textLength="${f1(room)}" lengthAdjust="spacingAndGlyphs"` : '';
+          bodySvg.push(`<text class="score-part-name" x="${f1(sys.xOffset + .4 * sp)}" ` +
+            `y="${f1(tY + rows[si].labelY)}" fill="${muted}" font-family="system-ui,sans-serif" ` +
+            `font-size="${f1(sp * 1.55)}" font-weight="600"${fit}>${esc(st.name)}</text>`);
         }
         let hx = sys.xOffset + sp * 2.2;
         // The editor loads the bundled music font. Standalone SVG files
@@ -928,7 +1180,7 @@ function engrave(input, opts = {}) {
     let endStart = /** @type {any} */ (null);
     const flushEnding = (/** @type {number} */ endX, /** @type {boolean} */ stopHook) => {
       if (!endStart) return;
-      const ey = sysTopStaffY - sp * 3.4, eh = sp * 1.8, xA = endStart.x0, xB = endX;
+      const ey = sysTopStaffY + endingY, eh = sp * 1.8, xA = endStart.x0, xB = endX;
       const lbl = endStart.numbers.map((/** @type {number} */ n) => n + '.').join(', ');
       let path = `M${f1(xA)} ${f1(ey + eh)}V${f1(ey)}H${f1(xB)}`;
       if (stopHook) path += `V${f1(ey + eh)}`;
@@ -941,22 +1193,24 @@ function engrave(input, opts = {}) {
       const bl = sys.bars[li], B = bl.B, prevB = li > 0 ? sys.bars[li - 1].B : null;
       barBoxes.push({ barIndex: B.barIndex, number: B.number, x0: bl.x0 * k, x1: bl.x1 * k, beat0: B.beatOffset, lenBeats: B.lenBeats, num: B.num, den: B.den, fifths: B.fifths, minor: B.minor, repeat: B.repeat, ending: B.ending, nav: B.nav, rehearsal: B.rehearsal });
 
-      if (showBarNums && (!opts.wrapWidth || li === 0)) {
-        // Windowed mode expects bar numbers as `.bn` or embedded when standalone
-        if (opts.embeddedBarNumbers) {
-          bodySvg.push(`<text class="bn" x="${f1(bl.x0 + 2)}" y="${f1(sysTopStaffY - sp * 1.1)}" fill="${muted}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.6)}" font-weight="600">${esc(B.number)}</text>`);
-        }
+      if (showBarNums && opts.embeddedBarNumbers && (!opts.wrapWidth || !li)) {
+        const x = opts.wrapWidth ? sys.xOffset + sp * 2.2 : bl.x0 + sp * 2;
+        const y = sysTopStaffY + rows[0].numberY;
+        bodySvg.push(`<text class="bn" x="${f1(x)}" y="${f1(y)}" fill="${muted}" ` +
+          `text-anchor="middle" font-family="system-ui,sans-serif" ` +
+          `font-size="${f1(sp * 1.6)}" font-weight="600">${esc(B.number)}</text>`);
       }
 
       // Rehearsal mark
       if (B.rehearsal) {
-        const rx = bl.x0 + 4, ry = sysTopStaffY - sp * 4.4, rw = Math.max(sp * 2.8, B.rehearsal.length * sp * 1.3 + sp * 1.2);
+        const rx = bl.x0 + 4, ry = sysTopStaffY + rehearsalY;
+        const rw = Math.max(sp * 2.8, B.rehearsal.length * sp * 1.3 + sp * 1.2);
         bodySvg.push(`<g class="score-rehearsal" data-bar="${B.barIndex}" pointer-events="bounding-box"><rect x="${f1(rx)}" y="${f1(ry)}" width="${f1(rw)}" height="${f1(sp * 2.5)}" rx="2" fill="none" stroke="${fg}" stroke-width="1.2"/><text x="${f1(rx + rw / 2)}" y="${f1(ry + sp * 1.85)}" fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.7)}" font-weight="700" text-anchor="middle">${esc(B.rehearsal)}</text></g>`);
       }
 
       // Navigation symbols (Segno, Coda, D.C., D.S., To Coda, Fine)
       if (B.nav) {
-        const ny = sysTopStaffY - sp * 3.1;
+        const ny = sysTopStaffY + navY;
         let nx = bl.x0 + sp * 1.5;
         if (B.nav.segno) { bodySvg.push(`<g class="score-nav" data-bar="${B.barIndex}" data-nav="segno">${drawSegno(nx, ny, sp, fg)}</g>`); nx += sp * 3; }
         if (B.nav.coda) { bodySvg.push(`<g class="score-nav" data-bar="${B.barIndex}" data-nav="coda">${drawCoda(nx, ny, sp, fg)}</g>`); nx += sp * 3; }
@@ -969,7 +1223,7 @@ function engrave(input, opts = {}) {
 
       // Tempo marks in this bar
       for (const tp of B.tempos || []) {
-        const tx = bl.x0 + sp * 1.8, ty = sysTopStaffY - sp * 2.2;
+        const tx = bl.x0 + sp * 1.8, ty = sysTopStaffY + tempoY;
         if (tp.text) bodySvg.push(`<text x="${f1(tx)}" y="${f1(ty)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.75)}" font-style="italic" font-weight="700">${esc(tp.text)}</text>`);
         else bodySvg.push(`<text x="${f1(tx)}" y="${f1(ty)}" fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.65)}" font-weight="700">\u2669 = ${Math.round(tp.bpm)}</text>`);
       }
@@ -1048,7 +1302,11 @@ function engrave(input, opts = {}) {
           bodySvg.push(`<circle cx="${f1(bx - sp * 1.35)}" cy="${f1(tY + 1.5 * sp)}" r="${f2(sp * 0.24)}" fill="${fg}"/><circle cx="${f1(bx - sp * 1.35)}" cy="${f1(tY + 2.5 * sp)}" r="${f2(sp * 0.24)}" fill="${fg}"/>`);
         }
         if ((B.repeat.times || 2) >= 2) {
-          bodySvg.push(`<text class="score-repeat" data-bar="${B.barIndex}" data-times="${B.repeat.times || 2}" x="${f1(bx - sp * 0.3)}" y="${f1(sysTopStaffY - sp * 1.2)}" fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.65)}" font-weight="700" text-anchor="end">\u00d7${B.repeat.times || 2}</text>`);
+          bodySvg.push(`<text class="score-repeat" data-bar="${B.barIndex}" ` +
+            `data-times="${B.repeat.times || 2}" x="${f1(bx - sp * 0.3)}" ` +
+            `y="${f1(sysTopStaffY + repeatY)}" fill="${fg}" font-family="system-ui,sans-serif" ` +
+            `font-size="${f1(sp * 1.65)}" font-weight="700" ` +
+            `text-anchor="end">\u00d7${B.repeat.times || 2}</text>`);
         }
       } else if (B.barlineRight === 'light-heavy') {
         for (const [yA, yB] of spans) {
@@ -1069,25 +1327,22 @@ function engrave(input, opts = {}) {
 
     // Draw musical content per staff inside this system
     for (let si = 0; si < staves.length; ++si) {
-      const prep = staffPrep[si], st = prep.st, tY = staffTopY(sysIdx, si), bY = tY + staffHeight;
-      const lines = prep.byBar[0].map((_, vi) =>
-        sys.bars.flatMap(b => prep.byBar[b.bi][vi]));
-      const multiVoice = lines.filter(v => v.some(sg => !sg.rest)).length > 1;
+      const prep = staffPrep[si], st = prep.st, tY = staffTopY(sysIdx, si);
+      const row = rows[si], { lines, multiVoice } = row;
       /** @type {any[]} */
       const openSlurs = []; // track active slurs in this staff/system
       /** @type {any[]} */
       const openWedges = []; // track crescendo/diminuendo hairpins
       const prevSegByNote = new Map(); // track tied note segments for drawing tie curves
-      let lastChordX = -999;
+
 
       lines.forEach((sysSegs, vi) => {
-        const chordPlacements = /** @type {any[]} */ ([]);
-        const fingerPiles = /** @type {{ x: number, y: number, f: number[] }[]} */ ([]);
+        const chordPlacements = row.stems[vi];
         let lastDyn = '';
 
         for (let siSeg = 0; siSeg < sysSegs.length; ++siSeg) {
           const sg = sysSegs[siSeg], B = bars[sg.bi];
-          const { topD, midD, botD } = clefRange(prep.clefs[sg.bi]);
+          const { topD, botD } = clefRange(prep.clefs[sg.bi]);
           const x = tickToX(sg.p, sg.bi);
           if (sg.rest) {
             const expAttr = sg.explicit ? ' data-explicit="1"' : '';
@@ -1103,9 +1358,8 @@ function engrave(input, opts = {}) {
             continue;
           }
 
-          const c = sg.c, chordNotes = c.notes.slice().sort((a, b) => a.n - b.n);
+          const c = sg.c, { notes: chordNotes, mapped, dir, gScale } = sg.heads;
           const stopT = sg.p > c.a || chordNotes[0].over, startT = sg.p + sg.d < c.b || chordNotes[0].on;
-          const isGrace = chordNotes.some((/** @type {any} */ q) => !!q.grace), gScale = isGrace ? 0.68 : 1;
           const rx = sp * 0.58 * gScale;
 
           // Record time-map mark
@@ -1119,22 +1373,6 @@ function engrave(input, opts = {}) {
           if (sg.p + sg.d >= totalTicks) {
             for (const q of chordNotes) if (q.on) tiesOut.push({ n: q.n, side: 'out', at: model.startStep + sg.p / (DIV / 4), staff: si });
           }
-
-          // Map pitches to staff diatonic positions & Y
-          const mapped = chordNotes.map((/** @type {any} */ q) => {
-            if (st.drums) {
-              const [step, oct, head] = drumPos(q.n);
-              const d = diatonicAbs(step, oct);
-              return { q, d, y: tY + (topD - d) * sp * 0.5, alter: 0, accNeeded: false, caut: false, head, step, oct };
-            }
-            const w = q.written, d = diatonicAbs(w.step, w.octave);
-            const accNeeded = !stopT && q.accidental;
-            return { q, d, y: tY + (topD - d) * sp * 0.5, alter: w.alter, accNeeded, caut: !!(w.cautionary || w.courtesy), head: '', step: w.step, oct: w.octave };
-          });
-
-          // Stem direction: voice-aware if polyphonic, otherwise based on average diatonic distance from middle line
-          const avgD = mapped.reduce((a, m) => a + m.d, 0) / mapped.length;
-          const dir = multiVoice ? (vi % 2 === 0 ? -1 : 1) : (avgD >= midD ? 1 : -1); // -1 = stem UP, 1 = stem DOWN
 
           // Second-interval horizontal chord head offsets
           let headOff = mapped.map(() => 0);
@@ -1166,14 +1404,11 @@ function engrave(input, opts = {}) {
 
           const s0Val = chordNotes[0].origS0 ?? (model.startStep + c.a / (DIV / 4));
           const s1Val = chordNotes[0].origS1 ?? (model.startStep + c.b / (DIV / 4));
-          const isWhole = sg.type === 'whole';
-          const isBeamable = !isGrace && !isWhole && sg.type !== 'half' && sg.type !== 'quarter';
-
           // Draw chord noteheads + ledger lines + accidentals + dots inside .score-note
           const maxHeadOff = Math.max(...headOff);
           let minY = Infinity, maxY = -Infinity;
-          const noteIdxs = mapped.map((m, mi) => {
-            const q = m.q, nx = x + headOff[mi], ny = m.y;
+          mapped.forEach((m, mi) => {
+            const q = m.q, nx = x + headOff[mi], ny = tY + m.y;
             minY = Math.min(minY, ny); maxY = Math.max(maxY, ny);
             const noteKey = `${st.partId}:${si}:${B.barIndex}:${q.step ?? sg.p}:${q.n}`;
             const isSel = selSet.has(noteKey) || (q.noteIdx != null && selSet.has(`${q.trackIdx}:${q.noteIdx}`));
@@ -1233,19 +1468,7 @@ function engrave(input, opts = {}) {
 
             bodySvg.push(`<g class="${cls}" ${dataAttrs} pointer-events="bounding-box">${gInner}</g>`);
             hits.push({ kind: 'note', x: (nx - rx - 3) * k, y: (ny - sp * 0.55) * k, w: (rx * 2 + 6) * k, h: sp * 1.1 * k, cx: nx * k, cy: ny * k, barIndex: B.barIndex, staffIdx: si, partId: st.partId, trackIdx: q.trackIdx, step: q.step, noteIdx: q.noteIdx, voice: vi + 1, staff: st.staffNum, beat: beatVal, dur: sg.d / DIV, pitch: q.n });
-            return { nx, ny, m };
           });
-
-          // Chord symbol above top staff
-          if (showChords && si === 0 && vi === 0 && chordNotes[0].harmony) {
-            const hm = chordNotes[0].harmony;
-            const cText = (hm.root || '') + (hm.kind === 'minor' ? 'm' : hm.kind === 'major' ? '' : hm.kind || '') + (hm.bass ? '/' + hm.bass : '');
-            if (cText) {
-              const cx = Math.max(x, lastChordX + sp * 1.5);
-              bodySvg.push(`<text class="chord" x="${f1(cx)}" y="${f1(sysTopStaffY - sp * 6.3)}" fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(sp * 2.1)}" font-weight="700">${esc(cText)}</text>`);
-              lastChordX = cx + cText.length * sp * 1.25;
-            }
-          }
 
           // Dynamics & hairpins
           if (showDyn && !stopT) {
@@ -1255,7 +1478,9 @@ function engrave(input, opts = {}) {
               bodySvg.push(`<path d="M${f1(x - sp * 0.65)} ${f1(ay - sp * 0.35)}L${f1(x + sp * 0.65)} ${f1(ay)}L${f1(x - sp * 0.65)} ${f1(ay + sp * 0.35)}" fill="none" stroke="${fg}" stroke-width="1.3"/>`);
             } else if (dy && dy !== lastDyn) {
               lastDyn = dy;
-              bodySvg.push(`<text class="score-dyn" x="${f1(x)}" y="${f1(bY + sp * 4.8)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.95)}" font-style="italic" font-weight="700" text-anchor="middle">${esc(dy)}</text>`);
+              bodySvg.push(`<text class="score-dyn" x="${f1(x)}" y="${f1(tY + row.dynY)}" ` +
+                `fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.95)}" ` +
+                `font-style="italic" font-weight="700" text-anchor="middle">${esc(dy)}</text>`);
             }
             const wg = chordNotes.find((/** @type {any} */ q) => q.wedge)?.wedge;
             if (wg) {
@@ -1264,7 +1489,7 @@ function engrave(input, opts = {}) {
               } else if (wg.type === 'stop') {
                 const idx = openWedges.findIndex(w => w.number === (wg.number || 1));
                 if (idx >= 0) {
-                  const w0 = openWedges.splice(idx, 1)[0], wy = bY + sp * 3.2, spread = sp * 0.75;
+                  const w0 = openWedges.splice(idx, 1)[0], wy = tY + row.wedgeY, spread = sp * 0.75;
                   if (w0.type === 'crescendo') {
                     bodySvg.push(`<path class="score-wedge" d="M${f1(x)} ${f1(wy - spread)}L${f1(w0.x)} ${f1(wy)}L${f1(x)} ${f1(wy + spread)}" fill="none" stroke="${fg}" stroke-width="1.2"/>`);
                   } else {
@@ -1317,27 +1542,14 @@ function engrave(input, opts = {}) {
             }
           }
 
-          // Fingerings (.score-finger): stacked cleanly in chord column
-          if (showFingers && !stopT && !st.drums) {
-            const fis = chordNotes.filter((/** @type {any} */ q) => q.fi).sort((/** @type {any} */ a, /** @type {any} */ b) => (st.below ? b.n - a.n : a.n - b.n)).map((/** @type {any} */ q) => q.fi);
-            if (fis.length) {
-              let p = fingerPiles.find(q => Math.abs(q.x - x) < sp * 1.1);
-              if (!p) {
-                const baseY = st.below
-                  ? Math.max(bY + sp * 2, maxY + sp * (dir > 0 ? 5 : 2))
-                  : Math.min(tY - sp * 1.5, minY - sp * (dir < 0 ? 4 : 1.8));
-                fingerPiles.push(p = { x, y: baseY, f: [] });
-              }
-              p.f.push(...fis);
-            }
-          }
-
           // Lyrics beneath staff
           if (showLyrics && !stopT && !st.drums) {
             const word = chordNotes.map((/** @type {any} */ q) => (q.w || '').trim()).find(Boolean);
             if (word && word !== '*' && word !== '_') {
               const lx = x;
-              bodySvg.push(`<text class="score-lyric" x="${f1(lx)}" y="${f1(bY + sp * 7.5)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.85)}" text-anchor="middle">${esc(word)}</text>`);
+              bodySvg.push(`<text class="score-lyric" x="${f1(lx)}" y="${f1(tY + row.lyricY)}" ` +
+                `fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.85)}" ` +
+                `text-anchor="middle">${esc(word)}</text>`);
 
             }
           }
@@ -1357,83 +1569,34 @@ function engrave(input, opts = {}) {
               }
             }
           }
-
-          // Collect stem/beam placement info
-          if (!isWhole) {
-            const stemX = dir < 0 ? x + rx - 0.6 : x - rx + 0.6;
-            const stemStart = dir < 0 ? maxY : minY;
-            const stemEnd = (dir < 0 ? minY - sp * 3.1 * gScale : maxY + sp * 3.1 * gScale);
-            chordPlacements.push({ sg, bi: sg.bi, p: sg.p, d: sg.d, beat: Math.floor((sg.p - barStarts[sg.bi]) / DIV), x, dir, minY, maxY, stemX, stemStart, stemEnd, isBeamable, isGrace, gScale, type: sg.type, tuplet: sg.tuplet || (sg.trip ? { actual: 3, normal: 2, tup: sg.tup } : null) });
-          } else {
-            // Even whole notes can belong to a tuplet in rare cases
-            if (sg.trip) chordPlacements.push({ sg, bi: sg.bi, p: sg.p, d: sg.d, beat: Math.floor((sg.p - barStarts[sg.bi]) / DIV), x, dir, stemX: x, stemStart: minY, stemEnd: minY - sp * 2, isBeamable: false, isGrace, gScale, type: sg.type, tuplet: { actual: 3, normal: 2, tup: sg.tup } });
-          }
         }
 
-        // Draw fingerings sorted cleanly
-        for (const p of fingerPiles) {
-          p.f.sort((a, b) => a - b).forEach((f, idx) => {
-            const fy = p.y + (st.below ? idx : -idx) * sp * 1.9;
-            bodySvg.push(`<text class="score-finger" x="${f1(p.x)}" y="${f1(fy)}" style="font-size:${f1(sp * 2.05)}px" text-anchor="middle">${f}</text>`);
-          });
-        }
-
-        // Beaming & stem rendering pass
-        let ci = 0;
-        while (ci < chordPlacements.length) {
-          const first = chordPlacements[ci];
-          if (!first.isBeamable) {
+        // Stem positions are relative to the staff until painting.
+        for (const first of chordPlacements) {
+          const stemEnd = tY + first.stemEnd;
+          if (!first.joined) {
             // Standalone stem + optional flags + grace slash
-            bodySvg.push(`<line x1="${f1(first.stemX)}" y1="${f1(first.stemStart)}" x2="${f1(first.stemX)}" y2="${f1(first.stemEnd)}" stroke="${fg}" stroke-width="${f2(1.15 * first.gScale)}"/>`);
+            bodySvg.push(`<line x1="${f1(first.stemX)}" y1="${f1(tY + first.stemStart)}" ` +
+              `x2="${f1(first.stemX)}" y2="${f1(stemEnd)}" stroke="${fg}" ` +
+              `stroke-width="${f2(1.15 * first.gScale)}"/>`);
             const fCount = first.type === '32nd' ? 3 : first.type === '16th' ? 2 : first.type === 'eighth' ? 1 : 0;
-            if (fCount) bodySvg.push(drawFlag(first.stemX, first.stemEnd, first.dir, fCount, sp, fg, first.gScale));
+            if (fCount) bodySvg.push(drawFlag(first.stemX, stemEnd, first.dir, fCount, sp, fg, first.gScale));
             if (first.isGrace) {
-              bodySvg.push(`<line x1="${f1(first.stemX - sp * 0.5)}" y1="${f1(first.stemEnd + first.dir * sp * 0.6)}" x2="${f1(first.stemX + sp * 0.85)}" y2="${f1(first.stemEnd - first.dir * sp * 0.35)}" stroke="${fg}" stroke-width="1"/>`);
+              bodySvg.push(`<line x1="${f1(first.stemX - sp * 0.5)}" ` +
+                `y1="${f1(stemEnd + first.dir * sp * 0.6)}" x2="${f1(first.stemX + sp * 0.85)}" ` +
+                `y2="${f1(stemEnd - first.dir * sp * 0.35)}" stroke="${fg}" stroke-width="1"/>`);
             }
-            ++ci;
             continue;
           }
-          // Group consecutive beamable notes in same bar & beat (or compound beat)
-          const B = bars[first.bi], beatTicks = B.compound ? DIV * 1.5 : DIV * 4 / B.den;
-          const beatIdx = Math.floor((first.p - barStarts[first.bi]) / beatTicks + 1e-6);
-          let cj = ci;
-          while (cj + 1 < chordPlacements.length) {
-            const nxt = chordPlacements[cj + 1];
-            const nxtBeat = Math.floor((nxt.p - barStarts[nxt.bi]) / beatTicks + 1e-6);
-            if (!nxt.isBeamable || nxt.bi !== first.bi || nxtBeat !== beatIdx) break;
-            if (nxt.p > chordPlacements[cj].p + chordPlacements[cj].d + 1) break; // rest gap breaks beam
-            ++cj;
-          }
-          if (cj === ci) {
-            // Single unbeamed 8th/16th/32nd
-            bodySvg.push(`<line x1="${f1(first.stemX)}" y1="${f1(first.stemStart)}" x2="${f1(first.stemX)}" y2="${f1(first.stemEnd)}" stroke="${fg}" stroke-width="1.15"/>`);
-            const fCount = first.type === '32nd' ? 3 : first.type === '16th' ? 2 : 1;
-            bodySvg.push(drawFlag(first.stemX, first.stemEnd, first.dir, fCount, sp, fg, 1));
-            ++ci;
-            continue;
-          }
-
-          // Beamed group [ci .. cj]
-          const grp = chordPlacements.slice(ci, cj + 1);
-          const avgStemDir = multiVoice ? first.dir : (grp.reduce((a, q) => a + q.dir, 0) >= 0 ? 1 : -1);
-          // Recompute stemStart/stemX cleanly with unified group direction
-          for (const g of grp) {
-            g.dir = avgStemDir;
-            g.stemX = avgStemDir < 0 ? g.x + sp * 0.58 - 0.6 : g.x - sp * 0.58 + 0.6;
-            g.stemStart = avgStemDir < 0 ? g.maxY : g.minY;
-            g.idealTip = avgStemDir < 0 ? g.minY - sp * 3.1 : g.maxY + sp * 3.1;
-          }
+          if (!first.beam) continue;
+          const { grp } = first.beam, avgStemDir = first.dir;
           const gA = grp[0], gZ = grp[grp.length - 1];
-          const slope = clamp((gZ.idealTip - gA.idealTip) / Math.max(1, gZ.stemX - gA.stemX), -0.32, 0.32);
-          let yA = gA.idealTip;
+          const beamAt = (/** @type {number} */ x) => tY + first.beam.beamAt(x);
           for (const g of grp) {
-            const beamYAt = yA + slope * (g.stemX - gA.stemX);
-            const needed = avgStemDir < 0 ? Math.min(beamYAt, g.minY - sp * 2.75) : Math.max(beamYAt, g.maxY + sp * 2.75);
-            if ((avgStemDir < 0 && needed < beamYAt) || (avgStemDir > 0 && needed > beamYAt)) yA += needed - beamYAt;
-          }
-          const beamAt = (/** @type {number} */ bx) => yA + slope * (bx - gA.stemX);
-          for (const g of grp) {
-            bodySvg.push(`<line x1="${f1(g.stemX)}" y1="${f1(g.stemStart)}" x2="${f1(g.stemX)}" y2="${f1(beamAt(g.stemX))}" stroke="${fg}" stroke-width="1.15"/>`);
+            const x = f1(g.stemX);
+            const y = tY + (avgStemDir < 0 ? g.maxY : g.minY);
+            bodySvg.push(`<line x1="${x}" y1="${f1(y)}" x2="${x}" ` +
+              `y2="${f1(beamAt(g.stemX))}" stroke="${fg}" stroke-width="1.15"/>`);
           }
           const bThick = sp * 0.45, bGap = sp * 0.68;
           // Level 1 (8th) beam
@@ -1457,7 +1620,6 @@ function engrave(input, opts = {}) {
               k0 = k1 + 1;
             }
           }
-          ci = cj + 1;
         }
 
         // Tuplet brackets & ratio numbers
@@ -1472,7 +1634,8 @@ function engrave(input, opts = {}) {
           }
           if (tj >= ti) {
             const tLast = chordPlacements[tj], dir = t0.dir;
-            const y0 = (dir < 0 ? Math.min(...chordPlacements.slice(ti, tj + 1).map(q => q.stemEnd)) - sp * 1.4 : Math.max(...chordPlacements.slice(ti, tj + 1).map(q => q.stemEnd)) + sp * 1.7);
+            const tips = chordPlacements.slice(ti, tj + 1).map(q => q.stemEnd);
+            const y0 = tY + (dir < 0 ? Math.min(...tips) - sp * 1.4 : Math.max(...tips) + sp * 1.7);
             const xA = t0.x - sp * 0.4, xB = tLast.x + sp * 0.4, midX = (xA + xB) / 2;
             const numStr = String(t0.tuplet.actual || 3);
             if (tj > ti) {
@@ -1483,6 +1646,13 @@ function engrave(input, opts = {}) {
           ti = tj + 1;
         }
       });
+      for (const [x, fingers] of row.fingers) {
+        fingers.sort((a, b) => a - b).forEach((f, i) => {
+          const y = tY + row.fingerY + (st.below ? i : -i) * sp * 1.9;
+          bodySvg.push(`<text class="score-finger" x="${f1(x)}" y="${f1(y)}" ` +
+            `style="font-size:${f1(sp * 2.05)}px" text-anchor="middle">${esc(f)}</text>`);
+        });
+      }
     }
   });
 
@@ -1588,12 +1758,10 @@ function engrave(input, opts = {}) {
     xToStep(/** @type {number} */ x) { return this.xToBeat(x) * 4; },
     barAtX(/** @type {number} */ x) { return barBoxes.find(b => x < b.x1) || barBoxes[barBoxes.length - 1] || null; },
     staffAtY(/** @type {number} */ y) {
-      let best = staffBoxes[0] || null, bestDist = Infinity;
-      for (const sb of staffBoxes) {
-        const mid = (sb.topY + sb.botY) / 2, dist = Math.abs(y - mid);
-        if (dist < bestDist) { bestDist = dist; best = sb; }
-      }
-      return best;
+      // Split the clear space between rows. A distant ledger line
+      // still belongs to its own staff, even past the two staffs' midpoint.
+      return staffBoxes.find((sb, i) => !staffBoxes[i + 1] ||
+        y < (sb.inkBottom + staffBoxes[i + 1].inkTop) / 2);
     },
   };
 
@@ -1624,12 +1792,21 @@ function barlineSpans(/** @type {number} */ sysIdx, /** @type {any[]} */ staves,
   return spans;
 }
 
-/** Direct drop-in for S88ScoreWindow.engrave(staves, bars) */
+function systemOptions(/** @type {any} */ bars) {
+  return { ...bars, wrapWidth: bars.systemWidth / (bars.scale || 1),
+    includeSig: false, embeddedBarNumbers: true, markUnit: 'step' };
+}
+
+/** Compute the scroll offsets without creating offscreen SVGs or hit targets. */
+function measureWindow(/** @type {any[]} */ staves, /** @type {any} */ bars) {
+  const plan = layout(staves, systemOptions(bars));
+  if (!plan) return null;
+  return { height: plan.totalHeight * plan.k, gapAfter: plan.sp * plan.k * 3.2,
+    tops: plan.vertical[0].rows.map(r => r.y * plan.k) };
+}
+
 function engraveWindow(/** @type {any[]} */ staves, /** @type {any} */ bars) {
-  if (bars.systemWidth) return engrave(staves, {
-    ...bars, wrapWidth: bars.systemWidth / (bars.scale || 1),
-    includeSig: false, embeddedBarNumbers: true, markUnit: 'step',
-  });
+  if (bars.systemWidth) return engrave(staves, systemOptions(bars));
   return engrave(staves, { ...bars, markUnit: 'step', includeSig: true, showInitialSigInBody: false, embeddedBarNumbers: false });
 }
 
@@ -1668,7 +1845,8 @@ function svgFile(/** @type {any} */ scoreDoc, /** @type {any} */ opts = {}) {
   return res ? res.svg : '';
 }
 
-const api = { engrave, engraveWindow, renderPattern, svgFile, spellPitch, clefRange, keySigPositions, normClef };
+const api = { engrave, engraveWindow, measureWindow, renderPattern, svgFile,
+  spellPitch, clefRange, keySigPositions, normClef };
 root.S88ScoreEngrave = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

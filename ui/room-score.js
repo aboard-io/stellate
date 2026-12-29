@@ -10,6 +10,7 @@ const S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 let K = 0; // zoom scale; 0 = default size
 const LEAST = 0.7, MOST = 3.4, STEP = 1.2;
+let partChoice = null;
 const sees = { chords: true, fingers: true };
 const KEYS = /piano|grand|upright|keys?\b|clav|harpsi|celesta|organ|tine|reed|\bep\b|hand/i;
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3];
@@ -251,14 +252,16 @@ window.S88Rooms.made.score = async (el, g) => {
   const scale = () => K || (paper.clientWidth < 600 ? 1.38 : 1.65);
   function resize(times, x, y, x0 = x, y0 = y) {
     const hit = x == null ? null : chunkAtClient(x0, y0);
-    const bar = hit?.c.got.geom.barAtX(hit.lx)?.barIndex;
+    const geom = hit?.c.got.geom;
+    const bar = geom?.barAtX(hit.lx)?.barIndex;
+    const staff = geom?.staffAtY(hit.ly);
     K = clamp(scale() * times, LEAST, MOST);
     draw();
     const c = systemAt[bar];
     if (hit && c) {
       // Reflow may move a bar to a different line. Keep its staff
       // under the hand even when the horizontal position changes.
-      const local = hit.ly * c.scale / hit.c.scale;
+      const local = c.tops[staff.staffIdx] + (hit.ly - staff.topY) * c.scale / hit.c.scale;
       paper.scrollTop = c.y + local - (y - paper.getBoundingClientRect().top);
       look();
     }
@@ -285,7 +288,7 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   /** Build ScoreDoc via S88Score.fromSong(S(), { preserveRepeats: true }) and partition into virtualized bar chunks */
-  function lay() {
+  function lay(tryAll) {
     const m = meter(), s = S(), scaleName = s.scale || 'MAJOR';
     chunks = []; systemAt = []; clock = []; mounted.clear();
     barStartSteps = []; barLenSteps = [];
@@ -310,7 +313,14 @@ window.S88Rooms.made.score = async (el, g) => {
     total = curStep;
 
     // Map selected tracks to staves (respecting two-hand playsInto or automatic piano split)
-    const selectedTracks = [...st.on].filter(writes).sort((a, b) => a - b);
+    let selectedTracks = [...st.on].filter(writes).sort((a, b) => a - b);
+    if (st.all) {
+      const written = selectedTracks.filter(t =>
+        doc.parts.some(p => p.trackIdx === t && p.notes?.length) ||
+        doc.rests?.some(r => r.part === t));
+      if (tryAll && written.length < 2) return false;
+      if (written.length) selectedTracks = written;
+    }
     const activeParts = selectedTracks.map(t => {
       const part = (doc.parts || []).find(p => p.trackIdx === t);
       const tr = s.tracks[t];
@@ -416,9 +426,11 @@ window.S88Rooms.made.score = async (el, g) => {
     // Estimate the space needed at each onset, shared across players.
     // Only the systems in or near the viewport need the full engraving.
     const columns = docBars.map(() => new Map());
+    const plain = docBars.map(b => !b.repeat && !b.clefChanges?.length);
     for (const sf of staves) for (const n of sf.notes) {
       const col = columns[n.bar];
       if (!col) continue;
+      if (n.w || n.l < 4 || n.vc > 1 || n.fi || n.sp) plain[n.bar] = false;
       const tick = Math.round(n.s * 6);
       col.set(tick, Math.max(col.get(tick) || 28, (n.w?.length || 0) * 7 + 10));
     }
@@ -437,26 +449,41 @@ window.S88Rooms.made.score = async (el, g) => {
     });
     const w = width(), k = scale();
     const clefs = staves.map(sf => sf.clef);
-    let y = 0;
+    const header = fifths => 84 + Math.abs(fifths) * 9;
+    const compact = i => 17 + Math.max(2, columns[i].size) * 16;
+    let y = 16;
+    if (staves.every(sf => !sf.notes.length)) {
+      const hint = h('p', { class: 'rnone' }, msg('score-no-notes-in-this-part-write'));
+      roll.append(hint);
+      y += hint.offsetHeight + 12;
+    }
     for (let b = 0; b < meta.length;) {
       const start = barStartSteps[b], first = meta[b];
-      let need = 84 + Math.abs(first.fifths) * 9, end = b;
+      let need = header(first.fifths), end = b;
       do { need += widths[end++]; }
       while (end < meta.length && (need + widths[end]) * k <= w);
+      // Two simple measures can share a line at phone size. Keep the
+      // staff size and allow at least two spaces per onset after the key.
+      if (w < 600 && end === b + 1 && end < meta.length &&
+          plain[b] && plain[end] && !meta[end].showMeter &&
+          first.fifths === meta[end].fifths &&
+          columns[b].size <= 4 && columns[end].size <= 4) {
+        const pair = header(first.fifths) + compact(b) + compact(end);
+        if (pair * k <= w) { need = pair; ++end; }
+      }
       if (end + 1 === meta.length && end - b > 2 &&
           (widths[end - 1] + widths[end] + 84) * k <= w) {
         need -= widths[--end];
       }
       const size = Math.min(k, Math.max(.85, w / need));
-      const gap = 90, topPad = 60, botPad = 54;
-      const height = (topPad + botPad + 24 + (staves.length - 1) * (gap + 24)) * size;
       const c = {
         start, steps: (barStartSteps[end] ?? total) - start,
         barSteps: m.steps, barOffset: b, barCount: end - b,
         barMeta: meta.slice(b, end), num: first.num, den: first.den,
         fifths: first.fifths, minor: first.minor ?? Score.minorish(scaleName),
         showMeter: first.showMeter, last: end === meta.length,
-        systemWidth: w, scale: size, gap, topPad, botPad, height, y,
+        systemWidth: w, scale: size, y,
+        chordNames: sees.chords ? named(start, barStartSteps[end] ?? total) : [],
         musicFont: true, fingers: sees.fingers, chords: sees.chords,
       };
       c.clefs = clefs.slice();
@@ -465,9 +492,12 @@ window.S88Rooms.made.score = async (el, g) => {
           if (cc.partId === sf.partId && (cc.staff || 1) === sf.staffNum) clefs[i] = cc;
         });
       }
+      Object.assign(c, Engrave.measureWindow(systemStaves(c), c));
       chunks.push(c);
+      if (!b && tryAll && c.y + c.height > paper.clientHeight) return false;
       for (let i = b; i < end; ++i) systemAt[i] = c;
-      y += height;
+      // Leave more white space between systems than between staves.
+      y += c.height + c.gapAfter;
       b = end;
     }
     roll.style.height = Math.ceil(y) + 'px';
@@ -516,28 +546,18 @@ window.S88Rooms.made.score = async (el, g) => {
     return { ...sf, notes: visible, explicitRests, name: nice(S().tracks[sf.t].name) };
   }
 
+  function systemStaves(c) {
+    return staves.map((sf, i) => ({ ...staffSlice(sf, c), clef: c.clefs[i] }));
+  }
+
   function show(c) {
-    const got = Win.engrave(staves.map((sf, i) =>
-      ({ ...staffSlice(sf, c), clef: c.clefs[i] })), c);
+    const got = Win.engrave(systemStaves(c), c);
     if (!got) return;
     c.got = got;
     const ink = h('div', { class: 'ink' });
     put(ink, got.svg);
     c.el = h('div', { class: 'sc-bars', 'data-bar': c.barOffset,
-      style: { top: c.y + 'px', height: got.height + 'px' } }, ink);
-    if (sees.chords) {
-      let end = 0;
-      for (const q of named(c.start, c.start + c.steps)) {
-        const size = clamp(11 * c.scale, 13, 22);
-        const x = got.geom.stepToX(q.s - c.start);
-        const len = size * (.7 * q.name.length + .8);
-        const left = Math.min(x - 4, c.systemWidth - len);
-        if (left < end) continue;
-        c.el.append(h('span', { class: 'chord',
-          style: { left: left + 'px', 'font-size': size + 'px' } }, q.name));
-        end = left + len;
-      }
-    }
+      style: { top: c.y + 'px', height: c.height + 'px' } }, ink);
     c.el.classList.toggle('guess', staves.some(sf => sf.guess));
     roll.append(c.el);
     c.lit = [...ink.querySelectorAll('.score-note')].map(e =>
@@ -566,10 +586,11 @@ window.S88Rooms.made.score = async (el, g) => {
     drawSelBars();
   }
 
-  const visibleBar = () => atOrBefore(chunks, paper.scrollTop + 10, 'y')?.barOffset || 0;
+  const visibleBar = () => atOrBefore(chunks, paper.scrollTop + 12, 'y')?.barOffset || 0;
   function reveal(c) {
     if (!c) return;
-    paper.scrollTop = c.y;
+    const margin = clamp(paper.clientHeight - c.height, 0, 12);
+    paper.scrollTop = Math.max(0, c.y - margin);
     look();
   }
 
@@ -612,14 +633,21 @@ window.S88Rooms.made.score = async (el, g) => {
   function engrave() {
     const anchor = visibleBar();
     const delta = paper.scrollTop - (systemAt[anchor]?.y || 0);
+    const atTop = !paper.scrollTop || !systemAt[anchor];
     said = null;
     roll.replaceChildren(now, ghostEl, marqueeEl);
     paper.replaceChildren(roll);
-    lay();
-    if (total && staves.every(sf => !sf.notes.length)) {
-      roll.append(h('p', { class: 'rnone' }, msg('score-no-notes-in-this-part-write')));
+    // Only try All once, after the toolbar has taken its share of the
+    // page. Stop at the first system if the score is too tall.
+    const initial = opening && paper.clientHeight && paper.clientWidth;
+    if (initial) opening = false;
+    if (lay(initial && st.all) === false) {
+      st.all = false;
+      st.on = new Set(writes(U.t) ? groupOf(U.t) : []);
+      draw();
+      return;
     }
-    paper.scrollTop = (systemAt[anchor]?.y || 0) + delta;
+    paper.scrollTop = atTop ? 0 : (systemAt[anchor]?.y || 0) + delta;
     look();
   }
 
@@ -684,6 +712,7 @@ window.S88Rooms.made.score = async (el, g) => {
       const r = c.el.getBoundingClientRect();
       if (clientY >= r.top && clientY < r.bottom && clientX >= r.left && clientX <= r.right) {
         const ink = c.el.querySelector('.ink'), ir = ink.getBoundingClientRect();
+        if (clientX - ir.left > c.got.bars.at(-1).x1) return null;
         return { c, ink, lx: clientX - ir.left, ly: clientY - ir.top, inkRect: ir };
       }
     }
@@ -1275,9 +1304,10 @@ window.S88Rooms.made.score = async (el, g) => {
   // ---- Files
   function saveSvg() {
     if (!doc || !doc.parts?.length) return;
-    const parts = doc.parts.filter(p => st.on.has(p.trackIdx));
+    const parts = doc.parts.filter(p => staves.some(sf => sf.t === p.trackIdx));
     const svg = Engrave.svgFile({ ...doc, parts }, {
       width: 960, chords: sees.chords, fingers: sees.fingers,
+      chordNames: sees.chords ? named(0, total) : [],
     });
     if (!svg) return;
     const a = h('a', { href: URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), download: nice(S().name || 'Score') + ' score.svg' });
@@ -1344,6 +1374,8 @@ window.S88Rooms.made.score = async (el, g) => {
 
   function choosePart(t) {
     clearSel();
+    opening = false;
+    partChoice = { song: whose, t };
     st.all = t === -1;
     st.on = new Set(st.all ? players() : groupOf(t));
     if (!st.all) U.t = A.U.track = t;
@@ -1451,47 +1483,35 @@ window.S88Rooms.made.score = async (el, g) => {
     const s = S();
     const next = [s.meter, s.key, s.scale, s.bpm, s.tempo, s.score, s.progs,
       s.scenes, s.sections, s.tracks, paper.clientWidth, paper.clientHeight,
-      U.t, ...st.on];
+      whose, st.all, U.t];
     const dirty = next.some((q, i) => q !== previous[i]);
     previous = next;
     return dirty;
   };
 
-  let whose = '';
+  let whose = '', opening = false;
   const paint = () => {
-    const song = JSON.stringify([S().name, S().tracks.map(t => t.name)]);
-    const firstWritable = () => { const i = S().tracks.findIndex((_, t) => writes(t)); return i >= 0 ? i : 0; };
-    for (const t of [...st.on]) if (!writes(t)) st.on.delete(t);
-    if (!writes(U.t)) U.t = firstWritable();
+    const song = JSON.stringify([S().id, S().name, S().tracks.map(t => t.name)]);
+    if (!writes(U.t)) U.t = players()[0] ?? 0;
     U.k = clamp(U.k, 0, Math.max(0, S().sections.length - 1));
     if (song !== whose) {
       if (whose) {
         st.at = st.phrase = st.draft = null;
         chunks = [];
-        if (writes(U.t)) {
-          const of = window.S88Edits.playsInto(S(), U.t), head = of >= 0 ? of : U.t;
-          const l = [head, ...window.S88Edits.handsOf(S(), head)].filter(x => writes(x));
-          st.on = new Set(l.length ? l : [U.t]);
-        } else {
-          st.on = new Set();
-        }
       }
       whose = song;
+      const choice = partChoice?.song === song ? partChoice.t : null;
+      opening = choice == null;
+      if (choice != null && writes(choice)) U.t = choice;
+      st.all = choice === -1 || opening && players().length > 1;
     }
-    if (writes(U.t) && (!st.on.has(U.t) || !st.on.size)) {
-      const of = window.S88Edits.playsInto(S(), U.t), head = of >= 0 ? of : U.t;
-      const l = [head, ...window.S88Edits.handsOf(S(), head)].filter(x => writes(x));
-      st.on = new Set(l.length ? l : [U.t]);
-    }
-    for (const t of [...st.on]) if (!writes(t)) st.on.delete(t);
+
     if (st.at && !S().tracks[st.at.t]?.patterns[st.at.p]) st.at = null;
     if (st.at && !A.U.roll.editCell && A.U.roll.selKey === st.at.t + ':' + st.at.p && A.U.roll.sel?.length) {
       A.U.roll.editCell = { k: st.at.k ?? U.k, t: st.at.t, p: st.at.p, existing: true };
     }
-    if (st.all && st.on.size !== players().length) st.on = new Set(players());
     if (!changed()) return;
-    if (st.all) st.on = new Set(players());
-    else if (writes(U.t)) st.on = new Set(groupOf(U.t));
+    st.on = new Set(st.all ? players() : writes(U.t) ? groupOf(U.t) : []);
     draw();
   };
 
@@ -1501,17 +1521,16 @@ window.S88Rooms.made.score = async (el, g) => {
   ];
 
   function open() {
-    const n = S().sections.length, k0 = clamp(U.k, 0, Math.max(0, n - 1)), order = Array.from({ length: n }, (_, i) => (k0 + i) % n), all = S().tracks.map((_, t) => t).filter(writes);
+    const n = S().sections.length, k0 = clamp(U.k, 0, Math.max(0, n - 1));
+    const order = Array.from({ length: n }, (_, i) => (k0 + i) % n);
+    const all = players();
     const has = (k, t) => { const p = g.patAt(k, t); return p >= 0 && !!S().tracks[t]?.patterns[p]?.notes.length; };
     const mine = writes(U.t) ? order.find(k => has(k, U.t)) : undefined;
-    const k = mine ?? order.find(q => all.some(t => has(q, t))), t = mine != null ? U.t : k != null ? all.find(q => has(k, q)) : writes(U.t) ? U.t : all[0];
+    const k = mine ?? order.find(q => all.some(t => has(q, t)));
+    const t = mine != null ? U.t : k != null ? all.find(q => has(k, q))
+      : writes(U.t) ? U.t : all[0];
     if (k != null) U.k = k;
-    if (t != null) {
-      U.t = t;
-      const of = window.S88Edits.playsInto(S(), t), head = of >= 0 ? of : t;
-      const grp = [head, ...window.S88Edits.handsOf(S(), head)].filter(x => writes(x) && S().tracks[x].patterns.some(p => p.notes.length));
-      st.on = new Set(grp.length ? grp : [t]);
-    } else st.on = new Set();
+    if (t != null) U.t = t;
   }
 
   const go = k => reveal(systemAt[doc?.bars.findIndex(b => b.sectionIdx === k)]);
