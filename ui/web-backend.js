@@ -163,7 +163,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=1203', 'clockin.js?2', 'status.js?1', 'worklet.js?25'];
+const ENGINE = ['s88engine.js?v=1204', 'clockin.js?3', 'status.js?1', 'worklet.js?28'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -213,7 +213,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
   return ac;
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
-  if (thin.has(ac)) return ac.audioWorklet.addModule('sound-ahead.js?4');
+  if (thin.has(ac)) return ac.audioWorklet.addModule('sound-ahead.js?5');
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
   for (const f of ENGINE) await ac.audioWorklet.addModule(f);
 };
@@ -378,7 +378,7 @@ async function boot() {
   const loaded = programs(ctx);
   if (phone && !studio) await window.S88Loading?.scripts; // (on a narrow line the page's own scripts come first, and the song is seen sooner)
   let size = 0; // (compiled while it comes, where the browser can)
-  [program] = await Promise.all([fetch(W + '?v=1203', { cache: 'no-store' }).then(async r => {
+  [program] = await Promise.all([fetch(W + '?v=1204', { cache: 'no-store' }).then(async r => {
     if (!r.ok) throw new Error(W + ': ' + r.status);
     if (r.body && WebAssembly.compileStreaming && typeof TransformStream === 'function')
       return WebAssembly.compileStreaming(new Response(r.body.pipeThrough(new TransformStream({ transform(b, c) { L?.at(W, size += b.length); c.enqueue(b); } })), { headers: { 'Content-Type': 'application/wasm' } }));
@@ -1084,11 +1084,11 @@ async function exportRoms(song = M.song) {
   const active = new Map([...nets].filter(([file]) => !file.startsWith('cards/singer-')));
   for (const file of singerFiles(song)) active.set(file,net(file));
   const had = await Promise.all([...active].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
-  return { program: program || await need('s88engine.wasm?v=1203').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
+  return { program: program || await need('s88engine.wasm?v=1204').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate, song = M.song) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1203'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1204'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(song), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
@@ -1164,6 +1164,7 @@ window.S88Web = {
     let playing=false;
     n.onprocessorerror=ended;
     n.port.onmessage=({data})=>{
+      if(data.type==='turn')return n.port.postMessage(data);
       if(data.type==='need')return void give(n.port,data.list);
       if(data.type==='error')return ended();
       if(data.type==='result'){
@@ -1226,6 +1227,7 @@ window.S88Web = {
     n.port.onmessage = ({ data }) => {
       if (data.type === 'error') fail(data.message);
       else if (data.type === 'result') { const f = waiting.get(data.id); waiting.delete(data.id); if (f) f(JSON.parse(data.json)); }
+      else if (data.type === 'turn') n.port.postMessage(data);
       else if (data.type === 'need') void give(n.port, data.list);
       else if (data.type === 'status' && o.status) o.status(JSON.parse(said(data.text)));
     };

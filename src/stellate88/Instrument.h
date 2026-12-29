@@ -155,6 +155,9 @@ constexpr int maxControls = 7, maxParts = 32, maxZones = 64, maxNameLen = 8, max
 
 struct Instrument;
 struct ZoneDesc {
+    int skin = -1, chokeGroup = 0;
+    double tune = 1;
+    float damp = .5f, player = 0;
     int rackPair = -1; // optional level and tuning pair, sampled when the note starts
     int lo = 0, hi = 127;
     double pitchHz = 0; // > 0: fixed pitch (e.g. percussion hits); 0: follow MIDI note pitch
@@ -222,6 +225,12 @@ struct Instrument {
                 zd.lo = std::clamp(z["lo"].integer(0), 0, 127);
                 zd.hi = std::clamp(z["hi"].integer(zd.lo), zd.lo, 127);
                 zd.rackPair = std::clamp(z["rackPair"].integer(-1), -1, 5);
+                const Json& struck = z["struck"];
+                zd.skin = struck["skin"].integer(-1);
+                zd.tune = std::clamp(struck["tune"].num(1), .25, 4.);
+                zd.damp = float(std::clamp(struck["damp"].num(.5), 0., 1.));
+                zd.player = float(std::clamp(z["player"].num(0), 0., 100.) / 100);
+                zd.chokeGroup = z["chokeGroup"].integer(0);
                 zd.pitchHz = z["pitchHz"].num(0);
                 zd.inst = std::make_shared<Instrument>();
                 std::string zerr;

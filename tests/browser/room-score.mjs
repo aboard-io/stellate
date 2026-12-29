@@ -53,6 +53,30 @@ try {
     };
   });
 
+  // 0. Arrow keys move every chosen note, in both bars, and one undo takes a move back
+  const all = () => p.evaluate(() => JSON.stringify(window.S88.song.tracks.map(t => t.patterns.map(q => q.notes))));
+  const wide = await p.evaluate(() => {
+    const seen = new Map();
+    for (const n of document.querySelectorAll('.r-score .sc-bars .score-note')) {
+      const r = n.getBoundingClientRect();
+      if (!r.width || r.right > innerWidth || r.bottom > innerHeight) continue;
+      if (!seen.has(n.dataset.bar)) seen.set(n.dataset.bar, [r.x + r.width / 2, r.y + r.height / 2]);
+    }
+    return [...seen.values()].slice(0, 2);
+  });
+  if (wide.length === 2) {
+    await p.mouse.click(...wide[0]);
+    await p.keyboard.down('Shift'); await p.mouse.click(...wide[1]); await p.keyboard.up('Shift');
+    const picked = () => p.evaluate(() => S88Notation.getSelection().notes.map(x => window.S88.song.tracks[x.t].patterns[x.p].notes[x.i].n));
+    const was = await picked(), song = await all();
+    assert(was.length > 1, 'two bars are chosen');
+    await p.keyboard.press('Shift+ArrowUp');
+    assert.deepEqual((await picked()).sort((a, b) => a - b), was.map(n => n + 12).sort((a, b) => a - b), 'all go up an octave');
+    await p.keyboard.press('ControlOrMeta+z');
+    assert.equal(await all(), song, 'one undo');
+    await p.keyboard.press('Escape');
+  } else assert.fail('no two bars in sight');
+
   // 1. Click a notehead (including hollow half/whole noteheads), arrow nudge, octave shift, undo
   await p.locator('.r-score .sc-bars .score-note').first().click({ force: true });
   const a = await state();
@@ -93,7 +117,7 @@ try {
     const paper = document.querySelector('.r-score .paper').getBoundingClientRect();
     const sl = [...document.querySelectorAll('.r-score .sc-bars .slW')].find(e => {
       const r = e.getBoundingClientRect();
-      return r.right > paper.left + 140 && r.left < paper.right - 140;
+      return r.right > paper.left + 140 && r.left < paper.right - 140 && r.top > paper.top + 10 && r.bottom < paper.bottom - 10;
     }) || document.querySelector('.r-score .sc-bars .slW');
     const r = sl.getBoundingClientRect();
     const notes = [...document.querySelectorAll('.r-score .sc-bars .score-note')].map(e => e.getBoundingClientRect());
@@ -118,6 +142,9 @@ try {
   await p.waitForTimeout(150);
   await p.locator('[data-k=tool-select]').click();
 
+  // (in 3/4 one bar may reach into the next part, and then it cannot be repeated by itself)
+  await p.evaluate(() => window.S88C.exec('song.meter', { num: 4, den: 4 }));
+  await p.waitForTimeout(200);
   // Select a visible note & apply dynamic + repeat via menus
   const visPt = await p.evaluate(() => {
     const paper = document.querySelector('.r-score .paper').getBoundingClientRect();
@@ -217,8 +244,14 @@ try {
   assert.equal((await state()).bars, beforeVary.bars, 'undo reverts phrase variation');
 
   // 5. MusicXML inspector & direct XML apply (zero ABC!)
+  const openFile = async () => { // (beside the XML the page is narrower, and File is under More)
+    await p.waitForTimeout(400);
+    if (await p.locator('[data-k=file]').count()) return p.locator('[data-k=file]').click();
+    await p.locator('[data-k=more]').click();
+    await p.getByRole('menuitem', { name: 'File', exact: true }).click();
+  };
   const source = async () => {
-    await p.locator('[data-k=file]').click();
+    await openFile();
     await p.getByRole('menuitemcheckbox', { name: 'MusicXML', exact: true }).click();
   };
   await source();
@@ -246,7 +279,7 @@ try {
 
   // 6. File menu: .svg, .musicxml, .mxl downloads
   const saves = async name => {
-    await p.locator('[data-k=file]').click();
+    await openFile();
     return (await Promise.all([
       p.waitForEvent('download'),
       p.getByRole('menuitem', { name }).click(),

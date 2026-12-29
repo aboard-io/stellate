@@ -55,7 +55,7 @@ An example is drawn as notes, with time from left to right and high notes at the
 To take an example apart:
 
 1. Press **Examples**.
-2. Choose **Kotekan telu**, and press **Hear**.
+2. Choose *Kotekan telu*, and press **Hear**.
    A line moves through the notes as they play.
 3. Press **Use in the song**.
    Each part is on a track of its own, with its own sound and tuning.
@@ -157,7 +157,7 @@ Eight lessons change the sound and leave the notes alone. You choose who plays, 
 
 ### Words and singing
 
-A tune has to carry its words. These lessons show how stress, length and tone shape a line, from English and Persian verse to Yoruba and Cantonese. They also show what a voice can do beyond words: yodelling, overtone singing and rap. You move the syllables yourself and hear the line sung again. Begin with [Words on the beat](#studio:words-stress/in).
+A tune has to carry its words. These lessons show how stress, length and tone shape a line, from English and Persian verse to Yoruba and Cantonese. They also show what a voice can do beyond words: yodeling, overtone singing and rap. You move the syllables yourself and hear the line sung again. Begin with [Words on the beat](#studio:words-stress/in).
 
 ### Writing music down
 

@@ -1,7 +1,7 @@
 # Price includes Over4 and the mean over its steps (Shaper.h).
 # The voice and rack kernels keep state across samples, outside the numeric SPL compiler.
 export def bends()
-  return ["Off", "Soft", "Tape", "Valve", "Diode", "Hard", "Fold", "Half", "Full", "Poly",
+  return ["Off", "Soft", "Tape", "Tube", "Diode", "Hard", "Fold", "Half", "Full", "Poly",
           "Steps", "Noise", "Glass", "Fractal", "Crusher", "Starve", "Twin", "Amp", "Oxide",
           "Air", "Growl", "Circuit", "Low", "High", "Speaker", "Punch", "Glue", "Under", "Wear"]
 end

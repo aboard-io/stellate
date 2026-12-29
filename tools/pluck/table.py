@@ -48,6 +48,11 @@ def guitars():
             note = j.get('note') or '%d notes fitted, %d held out' % tuple(j['notes'])
         else:
             r = old(g) or old('steel'); p, note = r if old(g) else (r[0], 'NOT FITTED: STEEL')
+        # Playing setup over the measured response. Swing, obstacle, gap,
+        # reach, loss and softness (Guitar.h). Keep the fitted attack noise.
+        if g == 'pop': p['buzz'] = [.46, 1, 1.7, 0, .002, .75]
+        if g in ('slap', 'pop'): p['fc'][2] *= 1.12
+        if g == 'dulcimer': p['fc'][2] = 2200
         rows.append((g, p, note))
     out = ['// GUITAR\'s instruments (Guitar.h Prof), written by python tools/pluck/table.py from tools/pluck/fitted/*.json and, where that',
            '// has none, tools/guitar/fitted/*.json (docs/GUITAR.md). Generated: never edit by hand. Included by Guitar.cpp only.', '// clang-format off']

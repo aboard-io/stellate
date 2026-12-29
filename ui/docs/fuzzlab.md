@@ -26,15 +26,29 @@ Table: The main settings of Fuzzlab
 
 To bring out the upper notes of a bass:
 
-1. Select the bass track and open **Devices**.
-2. Click **Add effect** and choose **Fuzzlab**.
+1. Select the bass track and open **FX**.
+2. Under **Add effect**, choose **Fuzzlab**.
 3. Click the picture to open the effect.
 4. Open the preset menu and choose **Keep the bottom**.
-   The low band passes through. The upper band goes through **Valve** and **Low**.
+   The low band passes through. The upper band goes through **Tube** and **Low**.
 5. Click **Path**.
 6. Raise **Split** while the drums play.
    More of the bass stays clean.
 7. Open the preset menu and choose **Save as** to keep your settings.
+
+## Preset folders
+
+Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+
+Table: A starting point in each Fuzzlab folder
+
+| Folder | Preset | Listen for |
+| --- | --- | --- |
+| Basics | Warm the take | A rounder edge on the attack |
+| Layers | Small tube desk | The tube driving the tape |
+| Motion | Turn the fold | The changing bite of the folded wave |
+| Touch | Transient glass | A bright attack followed by a heavier tail |
+| Interplay | Dust on the reel | Noise receding on hard hits as the tape wears |
 
 ## In SPL
 
@@ -55,3 +69,4 @@ insert.mix track=1 slot=0 value=50
 ## Related topics
 
 - [The effects rack](effects-rack.md) explains **Listen** and **On**.
+- [Effects](effects.md) describes how to build effects in SPL.

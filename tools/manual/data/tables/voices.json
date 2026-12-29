@@ -114,7 +114,7 @@
   "LULLABY": {
    "about": "Sings slowly and softly with rounded vowels and a tail of 0.6 seconds."
   },
-  "AUTOTUNE": {
+  "Pitch correction": {
    "about": "Sings with the pitch snapped to the notes and no vibrato, from C2 to C6."
   }
  },

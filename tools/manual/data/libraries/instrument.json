@@ -91,7 +91,7 @@
     "i": "(map) The description that `instrument` returned",
     "a": "(string) The port on the first resonator, such as \"string.1\" for the far end of a string",
     "b": "(string) The port on the second resonator",
-    "area": "(number) The area of the piston between them, in square metres, such as 0.0015. A larger area ties them more tightly"
+    "area": "(number) The area of the piston between them, in square meters, such as 0.0015. A larger area ties them more tightly"
    },
    "example": "use \"instrument\"\nlet i = instrument(\"SINGING STRING\")\npart(i, \"hammer\", \"hammer\", {}, [])\npart(i, \"string\", \"string.wave\", {loss: 0.9995}, [])\ntuned(i, \"tract\", \"tract\", {}, 0)\nexcite(i, \"hammer\", \"string\")\ntie(i, \"string.1\", \"tract\", 0.0015)\nplay(i, [\"hammer\"], [\"string\"], 0.3, 1, 0.1)\ndesign.instrument instrument=i",
    "see": [
@@ -105,7 +105,7 @@
     "i": "(map) The description that `instrument` returned",
     "x": "(string) The id of the exciter",
     "ports": "(list of strings) The ports it feeds",
-    "areas": "(list of numbers) One area for each port. 1 suits a pipe. A string takes a small one, in square metres, such as 0.0001"
+    "areas": "(list of numbers) One area for each port. 1 suits a pipe. A string takes a small one, in square meters, such as 0.0001"
    },
    "example": "use \"instrument\"\nlet i = instrument(\"TWO PIPES\")\npart(i, \"lips\", \"lips\", {}, [])\npart(i, \"a\", \"tube\", {}, [])\ntuned(i, \"b\", \"tube\", {}, 2)\nchest(i, \"lips\", [\"a\", \"b\"], [1, 1])\nplay(i, [\"lips\"], [], 0.6, 0.9, 0)\nsay i.joins[0].common",
    "see": [
@@ -222,7 +222,7 @@
     "i": "(map) The description that `instrument` returned",
     "name": "(string) A name for the lane",
     "p": "(string) The id of a \"tract\" part",
-    "points": "(list) One list for each point: the time from the start of the note in seconds, the vowel, and how far the passage to the nose is open, in square metres. 0 shuts the nose"
+    "points": "(list) One list for each point: the time from the start of the note in seconds, the vowel, and how far the passage to the nose is open, in square meters. 0 shuts the nose"
    },
    "example": "use \"instrument\"\nlet i = instrument(\"REED VOICE\")\npart(i, \"reed\", \"reed\", {}, [])\ntuned(i, \"tract\", \"tract\", {}, 0)\nexcite(i, \"reed\", \"tract\")\nplay(i, [\"reed\"], [], 0.6, 0.9, 0)\nlane(i, \"VOWEL\", \"tract\", [[0, \"UW\", 0], [0.4, \"AA\", 0], [0.8, \"IY\", 0]])\ndesign.instrument instrument=i",
    "see": [
@@ -237,7 +237,7 @@
     "i": "(map) The description that `instrument` returned",
     "name": "(string) The name of the lane, which `shape` uses",
     "p": "(string) The id of a \"tract\" part",
-    "points": "(list) One list for each vowel: a time that is not used, the vowel, and the opening to the nose in square metres"
+    "points": "(list) One list for each vowel: a time that is not used, the vowel, and the opening to the nose in square meters"
    },
    "example": "use \"instrument\"\nlet i = instrument(\"VOWEL STRING\")\nshapes(i, \"VOWEL\", \"tract\", [[0, \"AA\", 0], [0, \"EH\", 0], [0, \"IY\", 0]])\nsay i.lanes[0].by",
    "see": [

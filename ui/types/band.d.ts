@@ -46,7 +46,7 @@ interface BandCycle { id: string; name: string; by: string; meter: any; steps: n
 type BandReturns = { turn?: boolean } & { [player: string]: string[] | boolean | undefined };
 interface BandGenre {
   motion?: { m: number; type: string; part?: string; low: number; high: number }[];
-  tradition?: string; score?: string; tuning?: Tuning; practice?: string;
+  tradition?: string; tuning?: Tuning; practice?: string;
   /** how its players play (ui/generators/played.js), one word for all of them or one for each seat */
   played?: Partial<Record<'repeats' | 'dynamics' | 'accents' | 'strums' | 'room', string | Record<string, string>>>;
   /** what a part does when it comes back (ui/generators/returns.js): a word for the first time, the next for the second */
@@ -313,14 +313,6 @@ interface BandKept {
   genre: string; themes: string[]; members: number[]; seed: number; takes?: { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }; words: string[][]; lift: BandLift | null;
 }
 /** song.band: what built it and what was done to it since (all of it optional: MORE LIKE marks any song) */
-type BandScoreHold = { part: 0 | 1; seed: number };
-type BandScoreBar = [number[][], number[][]];
-interface BandDiceScore {
-  id: string; source: string; patch: string; key: number; scale: string; bpm: number; meter: BandMeter; columns: number;
-  order: { name: string; part: 0 | 1; second?: boolean }[];
-  table: number[][]; bars: BandScoreBar[]; endings: Record<number, BandScoreBar>;
-}
-interface BandScoreRun { id: string; source: string; seeds: number[]; picks: number[][] }
 interface BandStudy {
   name: string; family: string; title: string; author: string; edition: string; url: string;
   year: number; place: string; key: number; mode: BandModeName; meter: BandMeter; bpm: number;
@@ -331,7 +323,6 @@ interface BandStudy {
 }
 interface BandRecord extends Partial<BandKept> {
   study?: { staff?: number } & Pick<BandStudy, 'title' | 'author' | 'edition' | 'url' | 'source' | 'encoding'>;
-  score?: BandScoreRun;
   text?: BandChantText; cast?: { voice: string; sing: Record<string, number> };
   units?: { start: number; bars: number; si: number }[]; style?: string;
   produced?: { density: number; reverbScale: number }; mixProfile?: string;
@@ -608,7 +599,6 @@ interface BandApi {
   flatten(song: BandSong, t: number): BandNote[][];
   addMember(song: BandSong, o?: BandAddOpts | null): BandBuiltSong;
   // reading a song back
-  rollScore(g: BandGenre, score: BandDiceScore, seed: number, hold?: BandScoreHold): BandSong;
   seedProfile(song: BandBuiltSong): BandSeedProfile;
   seedDifference(before: BandSeedProfile, after: BandSeedProfile): BandSeedDifference | null;
   chordInfo(song: BandBuiltSong): (bar: number, step: number) => number[];

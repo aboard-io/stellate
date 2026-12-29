@@ -36,7 +36,7 @@
    "part": "Where it goes",
    "name": "A bus",
    "range": "Menu",
-   "about": "Opens the menu of the bus, with its name, its colour and its place.",
+   "about": "Opens the menu of the bus, with its name, its color and its place.",
    "on": "/^(Bus \\d+|Ping-pong|Ensemble|Hall)$/",
    "sometimes": true
   },

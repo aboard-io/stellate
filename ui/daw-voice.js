@@ -34,7 +34,11 @@ window.S88DawVoice = { ...window.S88DawVoice, items, singing };
 
 window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = S().tracks[t]; if (!tr || singing(t)) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand;
-  const whole = () => { const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad], name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name);
+  // The device strip skips this card. Build its tuning picker only when the grid draws it.
+  const whole = () => {
+    const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad];
+    const name = pad ? g.padsOf(tr)[g.U.pad]
+      : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name);
     const open = () => {
       if (isStand) return g.enter('room');
       if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t;
@@ -53,8 +57,10 @@ window.S88Daw.plug('sound', g => {
       g.G.pick(msg('voice-tuning'), tunings, tr.tuning ? A.tuningAt(tr.tuning) : 0, tuned),
       btn(msg('voice-all-tunings'), 'tunings', () => g.enter('room:tuning'), { title: msg('voice-heard-and-drawn') })];
     // (a few buttons: one under another, and no wider than they are)
-    const list = h('div', { class: 'g-list v-whole' }, rooms, tune);
-    return { id: 'whole' + t, first: 1, name: msg('voice-whole-sound'), sections: [{ w: [2, 2, 2], fits: true, body: list }] }; };
+    return h('div', { class: 'g-list v-whole' }, rooms, tune);
+  };
+  const sound = { id: 'whole' + t, first: 1, name: msg('voice-whole-sound'),
+    sections: [{ w: [2, 2, 2], fits: true, body: whole }] };
 
   // ======================================================================= the keys
   const LO = 12, HI = 119, KB = window.S88Keybed, laid = KB.lay(LO, HI).keys, whites = laid.filter(k => !k.black).map(k => k.n);
@@ -87,6 +93,10 @@ window.S88Daw.plug('sound', g => {
     return { id: 'limits', name: msg('voice-limits'), sections: [{ fits: true, w: [3, 3, 4], body: () => { const l = L.PRESETS.map(called).concat(i < 0 ? [msg('voice-my-own')] : []), at = i < 0 ? L.PRESETS.length : i; return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '10px', 'font-size': '14px', overflow: 'auto' } }, h('select', { class: 'pl-pick', 'aria-label': msg('voice-held-to'), 'data-k': 'heldto', style: { flex: 'none', width: '100%' }, onchange: e => { const p = L.PRESETS[e.target.selectedIndex]; if (p) act('limits.preset', { name: p.name }); } }, l.map((n, j) => h('option', { selected: j === at }, n === 'Nothing' ? msg('app-no-limit') : n))), h('div', { style: { 'line-height': '1.6', color: says.length ? 'var(--pl-ink)' : 'var(--pl-soft)' } }, says.length ? says.map(x => h('div', null, x)) : msg('voice-hold-the-song-to-what-a'))); } }],
       more: () => [{ name: msg('voice-each-one'), list: L.FIELDS.map(f => { const l = [0, ...new Set(CHOICES[f.key].concat(now[f.key] || []))].filter(v => !v || v <= f.hi).sort((a, b) => a - b), e = g.G.pick(g.nice(f.name), l.map(v => v ? reads(f, v) : msg('voice-free')), l.indexOf(now[f.key] || 0), v => act('limits.set', { key: f.key, value: l[v] })); e.title = f.tip; return e; }).concat(g.G.pick(msg('voice-converter'), L.CONVERTERS.map(c => g.nice(c)), Math.max(0, L.CONVERTERS.indexOf(now.converter)), v => act('limits.converter', { value: L.CONVERTERS[v] }))) }] };
   }
-  return [tr.mode !== 4 && whole(), ...(tr.mode < 3 ? window.S88DawLyrics(g, t, act) : []), tr.mode !== 4 && zones(), limits()].filter(Boolean);
+  return [
+    tr.mode !== 4 && sound,
+    ...(tr.mode < 3 ? window.S88DawLyrics(g, t, act) : []),
+    tr.mode !== 4 && zones(), limits()
+  ].filter(Boolean);
 });
 })();

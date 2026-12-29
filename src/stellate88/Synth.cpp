@@ -274,9 +274,13 @@ static bool functionWord(const std::string& w0) {
         "would", "can", "could", "shall", "should", "may", "might", "must", "i", "me", "my", "you", "your", "he", "him",
         "his", "she", "her", "it", "its", "we", "us", "our", "they", "them", "their", "this", "that", "these", "those",
         "some", "all", "no", "not", "so", "if", "than", "then", "up", "out", "into", "over", "under" };
-    std::string w;
-    for (char ch : w0) if (std::isalpha(static_cast<unsigned char>(ch))) w += char(std::tolower(static_cast<unsigned char>(ch)));
-    for (const char* f : FW) if (w == f) return true;
+    char w[sizeof("should")]; // longest entry, plus terminator
+    size_t n = 0;
+    for (unsigned char ch : w0) if (std::isalpha(ch)) {
+        if (n == sizeof(w) - 1) return false;
+        w[n++] = char(std::tolower(ch));
+    }
+    for (const char* f : FW) if (std::string_view(w, n) == f) return true;
     return false;
 }
 
@@ -344,6 +348,18 @@ static void chooseStroke(Throw& hand, int key, int previous) {
     const int step = std::abs(key - previous);
     if (hand.length < .32f && (step == 0 || (step > 2 && hand.length > .075f)))
         hand.join = JOIN_STROKE;
+}
+
+static void reportWord(Status& status, int track, const char* word) {
+    auto& all = status.speechWord;
+    auto& one = status.speechWordT[track];
+    std::strncpy(all, word, sizeof all - 1);
+    all[sizeof all - 1] = 0;
+    std::strncpy(one, word, sizeof one - 1);
+    one[sizeof one - 1] = 0;
+    status.speechT = track;
+    ++status.speechN;
+    ++status.speechNt[track];
 }
 
 void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum, bool sayAll, int flags, double glideFrom, float neck) {
@@ -699,9 +715,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             sing(v, i, v.released, cs);
         }
         v.spOn = true;
-        std::snprintf(st.speechWord, sizeof st.speechWord, "%s", word);
-        st.speechT = t;
-        ++st.speechN; ++st.speechNt[t]; std::snprintf(st.speechWordT[t], sizeof st.speechWordT[t], "%s", word);
+        reportWord(st, t, word);
     }
 }
 
@@ -898,9 +912,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
                 sing(v, vo, false, cs);
             }
-            std::snprintf(st.speechWord, sizeof st.speechWord, "%s", wd != nullptr ? wd->word.c_str() : "-");
-            st.speechT = v.t;
-            ++st.speechN; ++st.speechNt[v.t]; std::snprintf(st.speechWordT[v.t], sizeof st.speechWordT[v.t], "%s", wd != nullptr ? wd->word.c_str() : "-");
+            reportWord(st, v.t, wd != nullptr ? wd->word.c_str() : "-");
         }
     }
 }
@@ -1282,6 +1294,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     for (int k = 0; k < 4; ++k) {
         const Op& o = P.ops[size_t(k)];
         OpState& s = v.ops[k];
+        if (s.mem && s.kind.opType == OP_BUILT && o.type != OP_BUILT) kind::dropBuilt(s.kind);
         if (!rackReady && (s.live || o.type == OP_NET)) {
             rackReady = true;
             for (int j = 0; j < 12; ++j) {
@@ -1337,7 +1350,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
             const bool kOver = !builtDrawn && ((o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type));
             if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
-            if (s.done) s.env = 0;
+            if (s.done) {
+                s.env = 0;
+                if (o.type == OP_BUILT) {
+                    kind::dropBuilt(s.kind);
+                }
+                if (o.type == OP_BUILT || o.type == OP_STRUCK) b.program[k] = Kernel::Silent; // no restart while another operator rings
+            }
             if (o.netUse) rt.nets.open(o.netUse->seat, laidOver(o.env) ? s.env : 1.f);
             if (!s.done && A.out[k]) alive = true;
             opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
@@ -1383,7 +1402,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     if (!alive) {
         if (v.held && v.gesture.slot>=0)
             rt.performer.lift(sampleClock+uint64_t(i),sr,v.snd,v.gesture.slot);
-        v.on = false;
+        v.stop();
         return false;
     }
     if (v.fresh) { // SAMPLE START routes move the start point of a new note

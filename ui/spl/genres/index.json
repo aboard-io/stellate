@@ -11,8 +11,7 @@
   "chance": "how often a drum hit plays, by lane and step",
   "meter": "44 34 24 54 38 58 68 78 98 use sixteenth steps. 128 uses twelve triplet steps",
   "tuning": "tuning preset from the machine's Chords library",
-  "motion": "per-member insert mix range in percent, following cutoff or level",
-  "score": "optional historical dice table from ui/scores"
+  "motion": "per-member insert mix range in percent, following cutoff or level"
  },
  "genres": [
   "house",

@@ -7,7 +7,6 @@ The composer writes songs in 540 genres. Each is a short SPL file in a folder of
 - [Check it](#check-it)
 - [What changes with the seed](#what-changes-with-the-seed)
 - [Dance scores](#dance-scores)
-- [A score you can roll](#a-score-you-can-roll)
 - [Import a score](#import-a-score)
 - [What it gets wrong](#what-it-gets-wrong)
 - [Missing repertoire](#missing-repertoire)
@@ -284,12 +283,6 @@ Seven printed dances come with the notes worked out by bar, in [repertoire](../u
 | [Slip Jig](../ui/spl/repertoire/slip-jig.spl) | Three groups of three. The first is dotted and the others are even | [Ryan's Mammoth Collection, 1883, p. 136](https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136), typed in from the print |
 
 These are studies with cues. The Library's [scores](../ui/spl/scores) are whole pieces in the public domain, a folder for each composer and one for beginners, brought in by [another tool](#import-a-score).
-
-## A score you can roll
-
-In a script, `dice_score("waltz-1793")` rolls a waltz. Each half can be rolled again on its own.
-
-The [176 bars](../ui/scores/waltz-1793.json) are from the [Simrock print of the dice waltz, Bonn, 1793](https://s9.imslp.org/files/imglnks/usimg/b/bc/IMSLP20432-PMLP47543-mozart_-_dice_waltz.pdf), which names Mozart, though that is not certain. Two dice choose each bar. The [Humdrum encoding](https://github.com/craigsapp/Musikalisches-Wuerfelspiel) by Craig Stuart Sapp, Daniel Shanahan and Mauricio Rodriguez helped with the copying. Trills are left out.
 
 ## Import a score
 

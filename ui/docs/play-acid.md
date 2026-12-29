@@ -31,7 +31,7 @@ Listen for the four kicks, and for the hat between them.
 
 ## Choose six steps for the bass
 
-The bass is on a track in **MONO**, so a new note takes over from the last one. This cell makes three rows of switches: which steps have a note, which notes slide, and which notes have an accent.
+The bass is on a track in **Mono**, so a new note takes over from the last one. This cell makes three rows of switches: which steps have a note, which notes slide, and which notes have an accent.
 
 ```spl
 use "widgets"

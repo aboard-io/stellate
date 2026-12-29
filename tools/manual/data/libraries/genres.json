@@ -23,7 +23,7 @@
    ]
   },
   "tradition": {
-   "about": "Names the group of music under which the catalogue lists the genre.",
+   "about": "Names the group of music under which the catalog lists the genre.",
    "params": {
     "group": "(string) The group, such as `\"JAZZ\"`. An empty string removes it."
    },
@@ -57,23 +57,10 @@
    },
    "returns": "`none`",
    "errors": "design.genre.motion REFUSED: CHOOSE A MEMBER FROM 0 TO 3, A BUILT-IN INSERT AND TWO MIX AMOUNTS FROM 0 TO 100",
-   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmotion_insert(3, \"DIODE CLIP\", 5, 16)",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmotion_insert(3, \"FUZZLAB\", 5, 16)",
    "see": [
     "colour",
     "design.genre.motion"
-   ]
-  },
-  "dice_score": {
-   "about": "Lets the genre play a printed dice game of 1793 in place of its own writing.",
-   "params": {
-    "id": "(string) The name of the score, such as `\"waltz-1793\"`."
-   },
-   "returns": "`none`",
-   "errors": "design.genre.score REFUSED: CHOOSE A SCORE FROM THE SCORES FOLDER",
-   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmeter(\"3/4\")\ndice_score(\"waltz-1793\")",
-   "see": [
-    "design.genre.score",
-    "scores"
    ]
   },
   "temperament": {
@@ -571,7 +558,7 @@
    "about": "Adds a variation of a theme, made by a rule.",
    "params": {
     "t": "(number) The part: 0 bass, 1 keys, 2 lead, 3 drums.",
-    "kind": "(string) `\"UP\"` moves the theme up by degrees and `\"SHIFT\"` makes it later. `\"THIN\"` keeps every nth beat, `\"ORN\"` puts a neighbour after every nth note, and `\"REV\"` turns it round. The drums know `\"SHIFT\"`, `\"THIN\"`, `\"REV\"` and `\"FILL\"`, which rolls through the last beats.",
+    "kind": "(string) `\"UP\"` moves the theme up by degrees and `\"SHIFT\"` makes it later. `\"THIN\"` keeps every nth beat, `\"ORN\"` puts a neighbor after every nth note, and `\"REV\"` turns it round. The drums know `\"SHIFT\"`, `\"THIN\"`, `\"REV\"` and `\"FILL\"`, which rolls through the last beats.",
     "n": "(number) The degrees, the steps, the beats or the notes that the kind counts.",
     "w": "(number) How often it plays beside the others, from 0 for never to 9."
    },

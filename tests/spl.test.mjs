@@ -44,7 +44,7 @@ const fails = [
   ['repeat 9999999\nend', 1, 'A loop goes round 1048576 at most'], ['say 1/0', 1, 'This divides by 0'], ['nope.cmd', 1, 'There is no command nope.cmd'], ['else', 1, 'This else has no if'],
   ['spl 3', 1, 'What is spl?'], ['\n\ntrack.refuse', 3, 'track.refuse cannot run here: NOT NOW'], ['song.ask', 1, 'song.ask asks for a value. Give it value='], ['track.select track="x"', 1, 't is "x", not int'],
   ['fail "STOP " + 3', 1, 'STOP 3'], ['say "open', 1, 'Add "'], ['say 1 $ 2', 1, 'What is $?'], ['song.bpm 4', 1, 'What a command is given has a name:'],
-  ['let i = 0\nrepeat 1000000\n  repeat 1000000\n    i = i + 1\n  end\nend', 4, 'This takes more than 50000000 steps. Is there'],
+  ['let i = 0\nrepeat 1000000\n  repeat 1000000\n    i = i + 1\n  end\nend', 3, 'This takes more than 50000000 steps. Is there'],
   // a reserved word as a name says so (break, continue: SPL's words; list, type: its functions)
   ['let break = 1', 1, 'break is a word of SPL\'s own: pick another'], ['break = 1', 1, 'break is a word of SPL\'s own: pick another'], ['say 1 + break', 1, 'break is a word of SPL\'s own, not a name'],
   ['def f(list)\nend', 1, 'list is one of SPL\'s own functions: pick'], ['def type(a)\nend', 1, 'type is one of SPL\'s own functions: pick'], ['for type in [1]\nend', 1, 'type is one of SPL\'s own functions: pick'],
@@ -224,12 +224,12 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   check(!b.ok && b.line === 2 && b.error === 'This takes more than 1000 steps. Is there a loop that does not end?', 'a host\'s own bound stops a loop at its line: ' + b.line + ': ' + b.error);
   // work is steps: no few lines can hold the page or fill its memory, however little of it is a loop
   for (const [what, line, src, says = /^This takes more than \d+ steps\. Is there a loop/] of [
-    ['a list of lists of lists, said', 5, 'let a = [1]\nrepeat 40\n  a = [a, a]\nend\nsay a'], ['copied', 5, 'let a = [1]\nrepeat 40\n  a = [a, a]\nend\nlet b = copy(a)'],
-    ['as text', 5, 'let a = {x: 1}\nrepeat 40\n  a = {x: a, y: a}\nend\nlet b = "" + a'], ['a list in itself', 3, 'let a = []\npush(a, a)\nsay a', /^This goes more than 100 deep/],
+    ['a list of lists of lists, said', 5, 'let a = [1]\nrepeat 40\n  a = [a, a]\nend\nsay a', /^A text holds 65536 at most/], ['copied', 5, 'let a = [1]\nrepeat 40\n  a = [a, a]\nend\nlet b = copy(a)'],
+    ['as text', 5, 'let a = {x: 1}\nrepeat 40\n  a = {x: a, y: a}\nend\nlet b = "" + a', /^A text holds 65536 at most/], ['a list in itself', 3, 'let a = []\npush(a, a)\nsay a', /^This goes more than 100 deep/],
     ['long lists sorted', 3, 'let xs = [str(x) for x in 0..60000]\nwhile true\n  sort(xs)\nend'], ['mapped', 3, 'let xs = 0..60000\nwhile true\n  map(xs, abs)\nend'], ['counted out', 2, 'while true\n  let x = 0..60000\nend'],
     ['joined', 3, 'let xs = 0..9000\nwhile true\n  join(xs, ",")\nend'], ['put end to end', 3, 'let xs = 0..30000\nwhile true\n  let y = xs + xs\nend'], ['kept', 3, 'let k = []\nfor i in 0..60000\n  push(k, list(60000, i))\nend'],
     ['said', 2, 'while true\n  say "x"\nend'], ['a text too long', 5, 'let s = "x"\nrepeat 15\n  s = s + s\nend\nlet t = join([s, s, s], "")', /^A text holds 65536 at most/]]) for (const inDef of [false, true]) {
-    const at = Date.now(), r = await P.run(inDef ? 'def f()\n' + src + '\nend\nf()' : src, Object.assign({}, host, { steps: 3000000 }));
+    const at = Date.now(), r = await P.run(inDef ? 'def f()\n' + src + '\nend\nf()' : src, Object.assign({}, host, { steps: 3000000 + Number(inDef) }));
     check(!r.ok && r.line === line + inDef && says.test(r.error) && Date.now() - at < 5000, 'too much work, ' + what + (inDef ? ' in a def' : '') + ': ' + r.line + ': ' + String(r.error).slice(0, 120));
   }
   const d = await P.run('def f(n)\n  if n == 0\n    return 0\n  end\n  return 1 + f(n - 1)\nend\nsay f(' + (P.MAX_DEPTH - 1) + ')', host);

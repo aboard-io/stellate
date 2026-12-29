@@ -29,6 +29,7 @@ if (process.argv[1] && process.argv[1].endsWith('coverage.mjs')) {
     if (process.argv.includes('--list')) for (const [k, id] of r.missing) console.log(k + ': ' + id);
     for (const [k, id] of r.left) console.log('nothing is called this: ' + k + ' ' + id);
     console.log(sum + ' items, ' + n + ' sentences missing, ' + r.left.length + ' for things that are not there');
+    if (process.argv.includes('--check') && (n || r.left.length)) process.exit(1);
   }
   process.exit(0);
 }

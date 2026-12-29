@@ -97,10 +97,10 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
 const edges = new WeakMap();
 /** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side. So has
  *  every body on a phone on its side */
-function lay(body, mods, { wraps = false } = {}) {
+function lay(body, mods, { wraps = false, stack = false } = {}) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
   const IN = parseFloat(st.getPropertyValue('--mod')) || 6, LINE = 7 * IN, CELL = 3 * LINE;
-  const phone = W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / (2 * LINE)), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
+  const phone = stack || W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / (2 * LINE)), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
   const tall = Math.max(3, Math.floor((room + IN) / LINE));
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
     const is = m.all || open(m.id), first = m.sections[0], own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;

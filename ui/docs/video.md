@@ -36,9 +36,9 @@ After the last scene, the first plays again.
 
 ## Changing the whole video
 
-The box **The film** changes every scene at once:
+To change every scene in **The film**:
 
-1. Choose a look beside **Look**, such as **Machines** or **The open road**.
+1. Choose a look beside **Look**, such as **Machines** or *The open road*.
    Every scene gets other pictures, colors and letters. What you changed by hand stays.
 2. Click **Other pictures** for the same look with other pictures in it.
 3. Write the first words beside **Title**, and the last ones beside **Last words**.
@@ -61,7 +61,7 @@ Table: What each part of a song gets
 
 To add a scene:
 
-1. Click the name of the song in the bar, and choose **Video**.
+1. Open the song menu at the left of the bar and choose **Video**.
 2. Click the scene in **Order** that the new one comes after.
 3. Click **Add**.
    A scene of four bars appears, and it is the chosen one.
@@ -78,7 +78,7 @@ To make a star that moves across a scene:
 1. Click **Add something**.
    A menu shows the kinds of things.
 2. Choose **Shapes**.
-3. Choose **Star**.
+3. Choose *Star*.
    The star is in the scene, and a box with its name appears.
 4. Drag the star in the box **Where it is** to the left side.
 5. Click **At the end**.
@@ -114,7 +114,7 @@ To choose a change between two scenes:
 1. Click the second of the two scenes in **Order**.
 2. Click the button beside **Comes in by**.
    A menu shows the changes in groups, such as **Wipes** and **Shapes**.
-3. Choose **Clock hand**.
+3. Under **Shapes**, choose the clock hand wipe.
 4. Click **More** in the box **Order**.
    The settings of the change are under **How it comes in**.
 5. Drag **Beats** to set how long the change takes.
@@ -128,11 +128,11 @@ To choose a change between two scenes:
 To let a thing move with the notes of a track:
 
 1. Click a thing under **In this scene**.
-2. Choose a track beside **Moves with the notes of** in the box with its name.
+2. Choose a track under **Moves with**.
    Each note of the track makes the thing larger, and it falls back until the next note.
 3. Click **Play** in the bar.
 
-**Moves with the sound** follows the loudness of the whole song instead: the size, the glow, the turning or the strength of the thing. A [script](#in-spl) can set the other ways in which a note moves a picture.
+Choose **All the sound** to follow the loudness of the whole song. Under **How**, choose what changes, the size, the glow, the turning or the strength of the thing. A [script](#in-spl) can set the other ways in which a note moves a picture.
 
 ## Following the parts of the song
 
@@ -166,7 +166,7 @@ Table: The studios for pictures
 | Studio | What it does |
 | --- | --- |
 | [Visual Lab](#lab:visuals/in) | Takes one picture and changes it, step by step: scratches, slips, burns, tears, freezes and bends. |
-| [Videotape](#room/videotape) in the Room | A loop of tape has the sound and the picture, and both wear. Televisions show what the heads read. It needs a browser with WebGL 2. |
+| [Videotape](studios.md#tape-table) in the Room | A loop of tape has the sound and the picture, and both wear. Televisions show what the heads read. It needs a browser with WebGL 2. |
 
 To make a scene in the **Visual Lab**:
 

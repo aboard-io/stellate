@@ -19,7 +19,7 @@
    ]
   },
   "roll": {
-   "about": "Makes a picture of the notes before and after the change. Old notes are grey, new ones are green, and notes that are removed are red.",
+   "about": "Makes a picture of the notes before and after the change. Old notes are gray, new ones are green, and notes that are removed are red.",
    "params": {
     "label": "(string) The words over the picture"
    },

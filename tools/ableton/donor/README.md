@@ -114,7 +114,7 @@ on every run rather than filing them here where nobody would read them again:
 
 ```
 ~/Music/Ableton/Factory Packs/Convolution Reverb/…/Convolution Reverb.amxd
-/Users/nsh/Library/Application Support/Ableton/Live 11 Core Library/…/Dotted Eighth Note.adv
+/Users/Shared/Library/Application Support/Ableton/Live 11 Core Library/…/Dotted Eighth Note.adv
 ```
 
 The first is the Max for Live device on `1-MIDI`; the second is a Simple Delay
@@ -414,7 +414,7 @@ not a chip can reach it.
 the PhaserNew carries **three `<Path>` elements**, all the same string —
 `/Applications/Ableton Live 12 Suite.app/…/Audio Effects/Phaser-Flanger`, its
 own `LastPresetRef`. That is the drum rack's hazard class, not the
-`/Users/nsh/` one: a factory device **inside the application bundle**, and an
+`/Users/Shared/` one: a factory device **inside the application bundle**, and an
 unresolved `LastPresetRef` costs a preset NAME in the title bar, never the
 device. The Amp and the Cabinet carry two `<Path>` elements each and **both are
 empty strings**. Gate 3 now prints a `note` line counting the Suite paths
@@ -798,7 +798,7 @@ says which one Live trusts, and the five values in this file are:
 |---|---|---|---|
 | `0` | 96 | nothing — both fields empty | `""` (a default-preset ref, no file) |
 | `3` | 62 | **the project folder** | `~/Desktop/Ableton2 Project/Samples/Imported/…` |
-| `1` | 77 | an unresolved `../..` walk | `/../../../Users/ama/Desktop`, `/Volumes/data/tmp/trunk/Latin Percussion/…` |
+| `1` | 77 | an unresolved `../..` walk | `/../../../Users/Shared/Desktop`, `/Volumes/data/tmp/trunk/Latin Percussion/…` |
 | `7` | 16 | the **Live application bundle** | `/Applications/Ableton Live 12 Suite.app/…/Drum Synth/DS Kick/…/DS Kick.amxd` |
 | `5` | 6 | a **Live Pack / library root** | `/Applications/…/Core Library/Racks/Drum Racks/Electronic/DS Drum Rack.adg`, `~/Music/Ableton/Factory Packs/Latin Percussion/Drums/Instrument Kits/Cabasa.adg` |
 
@@ -820,7 +820,7 @@ says which one Live trusts, and the five values in this file are:
 5. **Types 1, 5 and 7 are hazards, not options.** All 99 of them in this donor
    name a machine:
    - `~/Desktop/Ableton2 Project/…` — this machine only;
-   - `/../../../Users/ama/Desktop` and
+   - `/../../../Users/Shared/Desktop` and
      `/Volumes/data/tmp/trunk/Latin Percussion/…` — a **different user account**
      and a **pack-builder's volume**, baked into the Latin Percussion pack's own
      Sampler presets and shipped to every customer; the Cabasa rack carries them;
@@ -858,7 +858,7 @@ taking them twice would be weight for nothing:
 |---|---|---|---|
 | `AutoFilter2` | `1-MIDI` | `6-MIDI` | **Generic** — the `wah` / `sweep` / `fenv` chips, and the composed `cutoff` motion filter |
 | `Roar` | `1-MIDI` | — | ~~**Generic** — the `crunch` chip~~ **nobody, since 2026-09-03.** `crunch` is the box's `higain` insert, which is an AMP with a tone stack and a cab; Roar could say two of its nine knobs. It moved to donor 4's Amp + Cabinet — see Donor 4 → The two chips. |
-| `Delay` | return B | `6-MIDI` | **Ableton2** — the `echo` chip. Generic HAS one and we take the other one on purpose: Generic's is the return-B device carrying `/Users/nsh/…/Dotted Eighth Note.adv` in its `LastPresetRef`, and splicing the echo out of it would put a stranger's home directory on every track instead of on one return. Ableton2's has **zero** `<Path>` elements. |
+| `Delay` | return B | `6-MIDI` | **Ableton2** — the `echo` chip. Generic HAS one and we take the other one on purpose: Generic's is the return-B device carrying `/Users/Shared/…/Dotted Eighth Note.adv` in its `LastPresetRef`, and splicing the echo out of it would put a stranger's home directory on every track instead of on one return. Ableton2's has **zero** `<Path>` elements. |
 | `Reverb` | return A | `6-MIDI` | **Generic** — the return the desk's `rev` send lands on |
 | `Eq8` | `1-MIDI` | `6-MIDI` + 15 Cabasa pads | **Generic** — als.js `CHAIR_EQ`, since 2026-08-31 |
 | `Vocoder` | `1-MIDI` | `6-MIDI` | nobody — needs a modulator ROUTED IN, which `CarrierSource` is (a routing id, not a knob) |
@@ -876,7 +876,7 @@ clean `Delay`** into `nukernel/export/fxrack.js`: 96,502 bytes of XML,
 **6,017 gzipped**, the same generator/`--check` pattern as `donor.js` and
 `drumrack.js`, and test/als-page.browser.js runs all three checks now instead
 of one. Measured on a twelve-track export with an `echo` chip: 13 Delay devices
-in the file and the `/Users/nsh/` path still appears exactly **twice**, which is
+in the file and the `/Users/Shared/` path still appears exactly **twice**, which is
 the donor's own return B and nothing else.
 
 **`FilterEQ3` was measured before it was refused**, because the P3 brief asked

@@ -3453,7 +3453,7 @@ window.S88App.splLibraries = {
   "games": {"funcs":{"game_build":["text"]},"fields":{},"uses":[]},
   "genre-ears": {"funcs":{"listen_room":["g"]},"fields":{},"uses":["genre-room"]},
   "genre-room": {"funcs":{"bar_steps":["g"],"beat_steps":["g"],"beats":["g"],"meter_words":["g"],"hits":["s","n"],"counted":["g","i"],"counts_list":["g","steps"],"and_list":["words"],"counts":["g","steps"],"lane":["g","k"],"on_beats":["g","steps"],"kick_words":["g"],"back_words":["g"],"hat_words":["g"],"degree_words":["t","n"],"bass_words":["g"],"mode_names":[],"chord_names":[],"chord_words":["g"],"plays":["g","k","otherwise"],"sent_names":[],"plan_names":[],"origin":["g"],"pitch_words":["g"],"tempo_words":["g"],"weight":["sec"],"by_weight":["form"],"part_name":["p"],"section_drums":["g","band"],"drums_ask":["g","sec","band"],"bass_ask":["g","sec","band"],"keys_ask":["g","sec"],"lead_ask":["g","sec"],"why_for":["p"],"ask_for":["g","sec","p","band"],"section_words":["sec"],"recap_for":["g","sec","p","first","band"],"study_room":["g"],"practice_words":["g"],"genre_room":["g","form"]},"fields":{"mode_names":["ION","DOR","PHR","LYD","MIX","AEO","HAR"],"chord_names":["PLAIN","SEVENS","NINE","DOM7","JAZZ"],"sent_names":["VARY","LONG","HOLD","AABB","NONE"],"plan_names":["SONG","DANCE","HEAD","BLUES","DUB","ARC","AABA","STROPHIC","RAP","PUNK","RONDO","EDM"]},"uses":["room","theory","rhythm"]},
-  "genres": {"funcs":{"genre":["name","family"],"idiom":["name"],"field":["path","value"],"tradition":["group"],"tempo":["bpm","swing"],"feel":["swing","on"],"motion_insert":["m","device","low","high"],"dice_score":["id"],"temperament":["name"],"practice":["name"],"meter":["m"],"key":["note","mode","scale"],"harmony":["chords","follow"],"form":["plan","bars"],"changes":["c","x"],"named":["name","chords"],"verse":["x"],"chorus":["x"],"bridge":["x"],"drums":["lanes"],"lane":["letter","line"],"four":[],"backbeat":[],"offbeats":[],"eighths":[],"sixteenths":[],"spread":["n","steps","rot"],"themes":["three"],"bassline":["line"],"comp":["line"],"tune":["line"],"drummer":["sound","kit","level","tone"],"bass":["sound","who","walk","level","tone"],"keyplayer":["sound","who","look","plays","level","tone"],"chair3":["sound","who","look","plays","level","tone"],"lead":["sound","who","look","sentence","amp","level","tone"],"colour":["m","insert","amount","mix","chorus","delay","reverb","lfo","depth","sync","pan"],"rules":["hold","anchor","glue","habits"],"began":["year","place","source"],"placed":["x","y","how","kin"],"notes":["text"],"tags":["words"],"tempos":["lo","hi"],"variation":["t","kind","n","w"],"edited":["t","line","w","name"],"vary":["pct"],"section":["role","bars","reps","keep","low","mid","top"],"sectiondrums":["role","bars","reps","keep","low","mid","top","drums"],"each":["n"],"songlength":["lo","hi"],"must":["roles"],"norepeat":[],"energy":["curve"],"keychange":["n"],"rulescode":["text"],"prog":["i","name","chords"],"dropprog":["i"],"theme":["chair","i","name","line"],"drumbar":["i","name","lanes"],"sectionplays":["changes","low","mid","top","kit"],"fromsong":[],"slide_to":["target","pos"],"slide_blend":["target","other","mix","pos"],"slide_layer":["layer","value"],"slide_hold":["layer","on"],"slide_reset":[]},"fields":{"named":["name","chords"]},"uses":["euclid"]},
+  "genres": {"funcs":{"genre":["name","family"],"idiom":["name"],"field":["path","value"],"tradition":["group"],"tempo":["bpm","swing"],"feel":["swing","on"],"motion_insert":["m","device","low","high"],"temperament":["name"],"practice":["name"],"meter":["m"],"key":["note","mode","scale"],"harmony":["chords","follow"],"form":["plan","bars"],"changes":["c","x"],"named":["name","chords"],"verse":["x"],"chorus":["x"],"bridge":["x"],"drums":["lanes"],"lane":["letter","line"],"four":[],"backbeat":[],"offbeats":[],"eighths":[],"sixteenths":[],"spread":["n","steps","rot"],"themes":["three"],"bassline":["line"],"comp":["line"],"tune":["line"],"drummer":["sound","kit","level","tone"],"bass":["sound","who","walk","level","tone"],"keyplayer":["sound","who","look","plays","level","tone"],"chair3":["sound","who","look","plays","level","tone"],"lead":["sound","who","look","sentence","amp","level","tone"],"colour":["m","insert","amount","mix","chorus","delay","reverb","lfo","depth","sync","pan"],"rules":["hold","anchor","glue","habits"],"began":["year","place","source"],"placed":["x","y","how","kin"],"notes":["text"],"tags":["words"],"tempos":["lo","hi"],"variation":["t","kind","n","w"],"edited":["t","line","w","name"],"vary":["pct"],"section":["role","bars","reps","keep","low","mid","top"],"sectiondrums":["role","bars","reps","keep","low","mid","top","drums"],"each":["n"],"songlength":["lo","hi"],"must":["roles"],"norepeat":[],"energy":["curve"],"keychange":["n"],"rulescode":["text"],"prog":["i","name","chords"],"dropprog":["i"],"theme":["chair","i","name","line"],"drumbar":["i","name","lanes"],"sectionplays":["changes","low","mid","top","kit"],"fromsong":[],"slide_to":["target","pos"],"slide_blend":["target","other","mix","pos"],"slide_layer":["layer","value"],"slide_hold":["layer","on"],"slide_reset":[]},"fields":{"named":["name","chords"]},"uses":["euclid"]},
   "gm-bank-ext": {"funcs":{"_b2":["x"],"_gm_reed_pipe":["fam","sub","name"],"_gm_synth_lead":["sub","name"],"_gm_synth_pad":["sub","name"],"_gm_fx_ethnic_perc":["fam","sub","name"]},"fields":{},"uses":["instrument"]},
   "gm-bank": {"funcs":{"gm_names":[],"_gm_name":["p"],"_b":["x"],"_gm_piano":["sub","name"],"_gm_chromatic":["sub","name"],"_gm_organ":["sub","name"],"_gm_guitar":["sub","name"],"_gm_bass":["sub","name"],"_gm_strings":["sub","name"],"_gm_ensemble":["sub","name"],"_gm_brass":["sub","name"],"gm_program":["p"]},"fields":{},"uses":["instrument","gm-table","gm-bank-ext"]},
   "gm-table": {"funcs":{"gm_families_table":[],"_gm_rows":[],"_gm_unpack":["p","r","fams"],"gm_names_table":[],"gm_table":[],"gm_entry":["prog"]},"fields":{"_gm_unpack":["prog","name","label","family","cat","group","source","preset","trim","needs_hearing","refit"]},"uses":[]},
@@ -3844,15 +3844,15 @@ window.S88App.splMetadata = {
   },
   "instruments/agogo": {
     "title": "Agogo",
-    "about": "Hold the bell or block more tightly. Keep the key down to repeat the stroke."
+    "about": "Strike harder with the stick. Tighten the grip to shorten the ring."
   },
   "instruments/alto-sax": {
-    "title": "Alto saxophone",
+    "title": "Alto sax",
     "about": "Add a little growl to a held note and listen for the voice behind the reed."
   },
   "instruments/bagpipe": {
     "title": "Bagpipe",
-    "about": "Keep pressure on the bag and listen to the chanter reed open against the air."
+    "about": "Raise the bag pressure. Narrow the chanter reed opening and listen for a thinner tone."
   },
   "instruments/bandoneon": {
     "title": "Bandoneon",
@@ -3860,7 +3860,7 @@ window.S88App.splMetadata = {
   },
   "instruments/banjo": {
     "title": "Banjo",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/baritone-sax": {
     "title": "Baritone sax",
@@ -3892,7 +3892,7 @@ window.S88App.splMetadata = {
   },
   "instruments/clav-keys": {
     "title": "Clav",
-    "about": "The key pins a string against a metal stop. Soften the rubber and compare short strokes."
+    "about": "Harden the tangent strike. Soften the rubber tip and compare the attack."
   },
   "instruments/concert-grand": {
     "title": "Concert grand",
@@ -3908,7 +3908,7 @@ window.S88App.splMetadata = {
   },
   "instruments/distortion-guitar": {
     "title": "Distortion guitar",
-    "about": "Slide the pickup along the string. Listen for the change from a sharp edge to a fuller sound."
+    "about": "Try a harder pick and move the pickup away from the bridge."
   },
   "instruments/drawbar-organ": {
     "title": "Drawbar organ",
@@ -3924,7 +3924,7 @@ window.S88App.splMetadata = {
   },
   "instruments/electric-guitar": {
     "title": "Electric guitar",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/english-horn": {
     "title": "English horn",
@@ -3932,7 +3932,7 @@ window.S88App.splMetadata = {
   },
   "instruments/finger-bass": {
     "title": "Finger bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/flugelhorn": {
     "title": "Flugelhorn",
@@ -3948,7 +3948,7 @@ window.S88App.splMetadata = {
   },
   "instruments/fretless-bass": {
     "title": "Fretless bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/glockenspiel": {
     "title": "Glockenspiel",
@@ -3968,7 +3968,7 @@ window.S88App.splMetadata = {
   },
   "instruments/guitar-harmonics": {
     "title": "Guitar harmonics",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/harmonica": {
     "title": "Harmonica",
@@ -3980,7 +3980,7 @@ window.S88App.splMetadata = {
   },
   "instruments/harpsichord": {
     "title": "Harpsichord",
-    "about": "The jack lifts a quill past the string. Stiffen the quill and listen near the bridge."
+    "about": "Stiffen the quill and move the pluck from the bridge toward the middle of the string."
   },
   "instruments/honky-tonk-piano": {
     "title": "Honky-tonk piano",
@@ -4016,7 +4016,7 @@ window.S88App.splMetadata = {
   },
   "instruments/kalimba": {
     "title": "Kalimba",
-    "about": "Release a tine with your thumb. Change the point of contact and listen to the ring."
+    "about": "Pluck more firmly with your thumb. Move the release point toward the tip of the tine."
   },
   "instruments/kettle-drum": {
     "title": "Kettle drum",
@@ -4024,7 +4024,7 @@ window.S88App.splMetadata = {
   },
   "instruments/koto": {
     "title": "Koto",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/marimba": {
     "title": "Marimba",
@@ -4040,7 +4040,7 @@ window.S88App.splMetadata = {
   },
   "instruments/muted-guitar": {
     "title": "Muted guitar",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/muted-trumpet": {
     "title": "Muted trumpet",
@@ -4056,11 +4056,11 @@ window.S88App.splMetadata = {
   },
   "instruments/ocarina": {
     "title": "Ocarina",
-    "about": "Follow the wind through the narrow channel. Aim it at the blade, then just past it."
+    "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
   },
   "instruments/overdriven-guitar": {
     "title": "Overdriven guitar",
-    "about": "Slide the pickup along the string. Listen for the change from a sharp edge to a fuller sound."
+    "about": "Try a harder pick and move the pickup away from the bridge."
   },
   "instruments/pan-pipes": {
     "title": "Pan pipes",
@@ -4076,19 +4076,19 @@ window.S88App.splMetadata = {
   },
   "instruments/picked-bass": {
     "title": "Picked bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/pipe-organ": {
     "title": "Pipe organ",
-    "about": "Open more ranks and raise the wind pressure. Listen for the change in the bass pipes."
+    "about": "Add more stops, then raise the wind pressure under the pipes."
   },
   "instruments/popped-bass": {
     "title": "Popped bass",
-    "about": "Hook a string and let it snap back. Move your finger toward the bridge and compare the click."
+    "about": "Snap the string back harder. Move your finger toward the bridge and compare the click."
   },
   "instruments/recorder": {
     "title": "Recorder",
-    "about": "Follow the wind through the narrow channel. Aim it at the blade, then just past it."
+    "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
   },
   "instruments/rock-organ": {
     "title": "Rock organ",
@@ -4100,7 +4100,7 @@ window.S88App.splMetadata = {
   },
   "instruments/shamisen": {
     "title": "Shamisen",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/shehnai": {
     "title": "Shehnai",
@@ -4108,11 +4108,11 @@ window.S88App.splMetadata = {
   },
   "instruments/sitar": {
     "title": "Sitar",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/slap-bass": {
     "title": "Slap bass",
-    "about": "Strike with the side of the thumb. Move toward the fingerboard for a rounder slap."
+    "about": "Strike harder with the side of the thumb. Move toward the fingerboard for a rounder slap."
   },
   "instruments/soprano-sax": {
     "title": "Soprano sax",
@@ -4128,7 +4128,7 @@ window.S88App.splMetadata = {
   },
   "instruments/taiko": {
     "title": "Taiko",
-    "about": "Hit near the middle, then near the rim. Listen for the change from the hide to the wood."
+    "about": "Try a harder stick. Move the strike from the wooden rim to the center of the head."
   },
   "instruments/tenor-sax": {
     "title": "Tenor sax",
@@ -4160,7 +4160,7 @@ window.S88App.splMetadata = {
   },
   "instruments/upright-bass": {
     "title": "Upright bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/upright-piano": {
     "title": "Upright piano",
@@ -4176,11 +4176,11 @@ window.S88App.splMetadata = {
   },
   "instruments/whistle": {
     "title": "Whistle",
-    "about": "Follow the wind through the narrow channel. Aim it at the blade, then just past it."
+    "about": "Whistle more firmly. Change the angle of the air between the lips."
   },
   "instruments/woodblock": {
     "title": "Woodblock",
-    "about": "Hold the bell or block more tightly. Keep the key down to repeat the stroke."
+    "about": "Strike harder with the stick. Tighten the grip to shorten the ring."
   },
   "instruments/xylophone": {
     "title": "Xylophone",
@@ -5312,7 +5312,7 @@ window.S88App.splMetadata = {
   "racks/orrery-cathedral": {
     "icon": "T_OSC",
     "title": "Orrery Cathedral",
-    "about": "Stone and coloured glass: a fifth hangs far above every key."
+    "about": "Stone and colored glass: a fifth hangs far above every key."
   },
   "racks/orrery-chapel": {
     "icon": "T_OSC",
@@ -5357,7 +5357,7 @@ window.S88App.splMetadata = {
   "racks/orrery-glacier": {
     "icon": "T_OSC",
     "title": "Orrery Glacier",
-    "about": "Cold and slow, with a dark crack travelling through it."
+    "about": "Cold and slow, with a dark crack traveling through it."
   },
   "racks/orrery-gossamer": {
     "icon": "T_OSC",
@@ -5412,7 +5412,7 @@ window.S88App.splMetadata = {
   "racks/orrery-nebula": {
     "icon": "T_OSC",
     "title": "Orrery Nebula",
-    "about": "A cloud of saws with colours turning slowly inside it."
+    "about": "A cloud of saws with colors turning slowly inside it."
   },
   "racks/orrery-oracle": {
     "icon": "T_OSC",
@@ -6537,7 +6537,7 @@ window.S88App.splMetadata = {
   "racks/turnstile-turn": {
     "icon": "T_OSC",
     "title": "Turnstile Turn",
-    "about": "Each key is one oscillator, and each oscillator is another colour."
+    "about": "Each key is one oscillator, and each oscillator is another color."
   },
   "racks/turnstile-whistle": {
     "icon": "T_OSC",

@@ -8,41 +8,7 @@ A voice is a sound that sings or speaks words. It is a model of a mouth and a th
 
 Use a voice for a lead line with words, for a choir that holds vowels, or for speech. This chapter covers the box **Voice** of a track, the way words meet notes, and the commands for a voice in a script.
 
-[Singing voices](ref/ref-voices.md) lists the singers with their ranges.
-
-## The box Voice
-
-The tab **Devices** of a track that sings starts with its words. **All settings** shows its box **Voice**, with the level and the tuning, and **More** in the box opens the mouth, the breath and the singers.
-
-![The box of a voice with More open: 1 the mouth, 2 how clear the words are, 3 the number of singers, 4 the singer, 5 the model of the voice, 6 the throat, 7 the vibrato, 8 the style of singing, 9 how close the singers are](img/voices-box.png)
-
-Table: The groups of a voice
-
-| Group | Function |
-| --- | --- |
-| **Mouth** | Moves every vowel, and sets the length of the throat. |
-| **Words** | Sets how loud and how clear the consonants are. |
-| **Breath** | Adds air and whispering to the tone. |
-| **Singers** | Chooses who sings, how many of them, and in which intervals. |
-| **Model** | Chooses the way the voice is made. |
-| **Throat** | Sets the effort, the ring, the growl and the creak. |
-| **Vibrato** | Sets its speed, its wait and how even it is. |
-| **Phrasing** | Chooses the style of singing, or speech, and how notes join. |
-| **How together** | Sets how close the singers are in time and in pitch. |
-
-The filter, the envelopes, the effects and the mix are as on any track: see [The sound of a track](sound.md).
-
-Table: The voice models
-
-| Model | Function |
-| --- | --- |
-| **Singer** | Sings the words as one woman or one man, learned from real voices. An alto or a soprano is the woman, a tenor or a bass the man. A new voice is the woman. |
-| **Learned** | Makes the voice with a neural network. |
-| **Sung** | Uses values that were measured from recorded singers. |
-| **Resonator** | Puts a buzz through a set of filters. |
-| **Tube** | Works out the air in a throat, slice by slice. |
-| **Formant** | Makes each vowel from small grains of sound. |
-| **Cube** | Reads the vowels from a [cube](cubes.md). |
+Choose [one of the six singers](singers.md) for a natural register. On the instrument tab, the first card holds **Sound** and **Voice**. Delivery shapes the phrase. Tone and Level help the voice sit in the mix.
 
 ## Adding a voice and its words
 
@@ -51,16 +17,16 @@ The words of a track are on its notes, one syllable to a note. You type them in 
 To make a track that sings:
 
 1. [Add a track](tracks.md#adding-and-removing-a-track).
-2. Click **Replace** in the tab **Devices**.
+2. In the track menu, choose **Replace instrument…**.
 3. Click **Voice** in the list of families.
 4. Click a singer.
    You hear a note.
-5. Click **Done**.
+5. Return to the track list.
 6. Draw the notes of the melody in [the tab Clip](notes.md).
 
 To give a section its words:
 
-1. Click the tab **Devices** of the track. The box **Lyrics** lists every section of the song, in order.
+1. Click the instrument tab of the track. The box **Lyrics** lists every section of the song, in order.
 2. Click a section.
 3. Type the words.
    They go on the notes as you type, from the first note of that section.
@@ -110,16 +76,14 @@ For different words at the same time, use two tracks. **Make a second track** ad
 
 ## Changing the singer
 
-To choose another singer:
+To compare two voices:
 
-1. Click the tab **Devices** of the track, and press **All settings**.
-2. Click **More** in the box **Voice**.
-3. Choose a name beside **Singer**.
-4. Raise **Singers** to 2, 3 or 4 for more voices on each note.
-   The voices spread from left to right.
-5. Choose **Octaves**, **Fifths** or **Triad** beside **They sing** to give them notes of their own.
+1. Open the instrument tab on the singing track.
+2. Choose **Singer** under **Sound**.
+   Voice now lists the six registers.
+3. Choose another **Voice** and press **Hear**.
 
-A singer has a range. [The list](ref/ref-voices.md) gives the range of each one, so write the melody inside it.
+See [the six singers](singers.md) for their ranges. The [voice types](ref/ref-voices.md) belong to the other voice settings.
 
 ## Words and notes in a script
 

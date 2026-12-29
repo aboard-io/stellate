@@ -2,7 +2,9 @@
 
 <!-- guide -->
 
-Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open **Studios** in the browser to find **Remix** and **Decks**. For keys and loops, select a track and open **Devices**.
+Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open **Studios** and look under **Experiments** · **Play and record** for **Remix** and **Decks**.
+
+Open **Clip** for **Keys**. Find **Loops** on the instrument tab, called **Sound** on a phone.
 
 ## Purpose
 
@@ -14,8 +16,8 @@ Table: The tools for playing live
 | --- | --- | --- |
 | Repeat | The bar | Repeating one part while you work or play. |
 | Moves | **Remix** | Bending the whole song, or one track, while you hold a button. |
-| Keys | **Devices** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
-| Looper | **Devices**, **Loops** | Recording a voice or an instrument in layers. |
+| Keys | **Clip**, **Keys** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
+| Looper | the instrument tab, **Loops** | Recording a voice or an instrument in layers. |
 | Remix | [The Remix room](#room:remix/in) | Starting the parts of the song in a new order. |
 | Decks | [The Decks room](#room:decks/in) | Mixing two songs. |
 | Picture | **Video** | Showing [the picture](video.md) to an audience. |
@@ -24,10 +26,10 @@ Table: The tools for playing live
 
 To repeat one part of the song:
 
-1. Click the name of the part above the bars.
-2. Press the button with two arrows in the bar.
-   The button lights, and the part starts again each time it ends.
-3. Press the button again to let the song continue.
+1. Double-click the part name above the bars. On a phone, tap it twice.
+   **Loop** lights up.
+2. Press **Play** to hear the part repeat.
+3. Turn off **Loop** to let the song continue.
 
 [Arranging a song](timeline.md) describes the parts.
 
@@ -47,28 +49,7 @@ To play a move:
 
 ## The looper
 
-The looper has four loops. Each loop records the chosen track or the microphone, and can take layers on top of the first recording. When the song plays, a loop starts and ends on a bar, so it stays in time.
-
-![The box Loops while the first loop plays: 1 the loop, 2 takes the last layer off, 3 stops the loop, 4 empties it, 5 opens its other settings](img/live-looper.png)
-
-A loop is one round button. It always does the next thing: it records, plays or adds a layer. The word under it says what it does now.
-
-> **Warning:** Use headphones when a loop records the microphone. The microphone can pick up the speakers.
-
-To record a loop with two layers:
-
-1. Select a track and open **Devices**. Scroll to **Loops**.
-2. Choose the track, or **Microphone**, in the menu **Record** of the box **Loops**.
-3. Choose **2 bars** in the menu **For**.
-4. Press the play button in the bar.
-5. Press **Loop 1**.
-   It records for two bars from the next bar, and then it plays by itself.
-6. Press **Loop 1** again.
-   What sounds now goes on top of the loop.
-7. Press **Loop 1** again to keep the layer.
-8. Press **Undo** in the box to take the layer off.
-
-**Stop** stops the loop, and **Clear** empties it. **More** opens its level, **Keeps**, and the buttons that halve, double and reverse it. **Keeps** sets how much of the older layers stays under a new one.
+[Record a loop](looper.md) from the chosen track or a microphone. Use the four circles in the instrument tab to stop and restart parts independently. To change the sound each time it comes around, open [Looplab](looplab.md).
 
 ## Making a remix
 
@@ -88,7 +69,7 @@ You can also press one sound of a part. It starts at the next bar and plays with
 
 Press **End** to let everything go at the next bar. A sound that you press before the bar stays, and only the others go.
 
-To do the same from a controller, open **Controls** and choose **Clips** over the pads. Each column of pads is a track, and each step button is a part.
+In **Studios**, under **Play and record**, open [**Controls**](#lab:controls/in). Choose **Clips** above the pads. Each column plays one track. The step buttons start whole parts.
 
 ## Mixing two songs on the decks
 

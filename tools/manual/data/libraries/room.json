@@ -122,7 +122,7 @@
    "see": [
     "room:slideon",
     "room:accenton",
-    "room:changed"
+    "room:steps_changed"
    ]
   },
   "hit": {
@@ -185,18 +185,6 @@
    "see": [
     "room:accenton",
     "room:slides"
-   ]
-  },
-  "changed": {
-   "about": "Makes the check that the player has changed the pattern. A new note, a rest, a slide or an accent counts as a change of its step.",
-   "params": {
-    "n": "(whole number) How many steps have to differ from the pattern the step began with"
-   },
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay changed(4)",
-   "see": [
-    "room:setstep",
-    "room:hasnotes"
    ]
   },
   "hear": {
@@ -527,7 +515,7 @@
    "returns": "an action for the `show` list of a step",
    "example": "use \"room\"\nsay fader(1, 70)",
    "see": [
-    "room:between",
+    "room:level_between",
     "room:under",
     "room:mixstep"
    ]
@@ -569,20 +557,6 @@
     "room:mixstep"
    ]
   },
-  "between": {
-   "about": "Makes the check that the fader of a track is between two levels.",
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay between(1, 60, 80)",
-   "see": [
-    "room:under",
-    "room:fader"
-   ],
-   "params": {
-    "t": "(whole number) The track: 0 is DRUMS, 1 BASS, 2 KEYS and 3 LEAD",
-    "lo": "(number) The lowest value that counts",
-    "hi": "(number) The highest value that counts"
-   }
-  },
   "under": {
    "about": "Makes the check that one track sits below another. The fader has to be above 0.",
    "params": {
@@ -594,7 +568,7 @@
    "returns": "a check for a step",
    "example": "use \"room\"\nsay under(2, 0, 10, 30)",
    "see": [
-    "room:between",
+    "room:level_between",
     "room:fader"
    ]
   },
@@ -635,9 +609,9 @@
     "recap": "(string) The idea to keep, shown when the step is done"
    },
    "returns": "a step for the `lesson` list of a room",
-   "example": "use \"room\"\nlet s = mixstep(\"Seat the bass\", 1, \"level\", 70, \"Bring the bass up until you feel it.\", between(1, 60, 80), \"The bass holds up the kick.\")\nsay s.show\nsay s.check",
+   "example": "use \"room\"\nlet s = mixstep(\"Seat the bass\", 1, \"level\", 70, \"Bring the bass up until you feel it.\", level_between(1, 60, 80), \"The bass holds up the kick.\")\nsay s.show\nsay s.check",
    "see": [
-    "room:between",
+    "room:level_between",
     "room:panned",
     "room:spaced",
     "room:slowly"
@@ -1047,19 +1021,6 @@
     "room:formstep"
    ]
   },
-  "starts": {
-   "about": "Makes the rule that a section comes first.",
-   "params": {
-    "name": "(string) The section"
-   },
-   "returns": "a rule for `formstep`",
-   "example": "use \"room\"\nsay starts(\"INTRO\")",
-   "see": [
-    "room:opens",
-    "room:ends",
-    "room:formstep"
-   ]
-  },
   "opens": {
    "about": "Makes the rule that the song begins with these sections, in this order.",
    "params": {
@@ -1068,7 +1029,7 @@
    "returns": "a rule for `formstep`",
    "example": "use \"room\"\nsay opens([\"INTRO\", \"VERSE\"])",
    "see": [
-    "room:starts",
+    "room:first",
     "room:before"
    ]
   },
@@ -1105,7 +1066,7 @@
    "returns": "a rule for `formstep`",
    "example": "use \"room\"\nsay ends(\"OUTRO\")",
    "see": [
-    "room:starts",
+    "room:first",
     "room:formstep"
    ]
   },
@@ -1131,9 +1092,9 @@
     "recap": "(string) The idea to keep, shown when the step is done"
    },
    "returns": "a step for the `lesson` list of a room",
-   "example": "use \"room\"\nlet s = formstep(\"Frame the song\", \"Put the sections in order.\", [\"INTRO\", \"VERSE\", \"CHORUS\", \"OUTRO\"], [starts(\"INTRO\"), ends(\"OUTRO\"), blocks(4)], \"A frame tells the listener where they are.\")\nsay s.check",
+   "example": "use \"room\"\nlet s = formstep(\"Frame the song\", \"Put the sections in order.\", [\"INTRO\", \"VERSE\", \"CHORUS\", \"OUTRO\"], [first(\"INTRO\"), ends(\"OUTRO\"), blocks(4)], \"A frame tells the listener where they are.\")\nsay s.check",
    "see": [
-    "room:starts",
+    "room:first",
     "room:twice",
     "room:before",
     "room:arrange"
@@ -1296,7 +1257,7 @@
     "label": "(string) The words to show"
    },
    "returns": "an entry for the `parts` list of a room",
-   "example": "use \"room\"\nsay [voicepart(0, \"808\"), voicepart(1, \"303 A\")]",
+   "example": "use \"room\"\nsay [voicepart(0, \"Drums\"), voicepart(1, \"Bass A\")]",
    "see": [
     "room:onpart",
     "room:drumrow"
@@ -1350,7 +1311,7 @@
    "example": "use \"room\"\nsay hasnotes(5)",
    "see": [
     "room:haspitches",
-    "room:changed"
+    "room:steps_changed"
    ]
   },
   "haspitches": {
@@ -1363,6 +1324,65 @@
    "see": [
     "room:hasnotes"
    ]
+  },
+  "steps_changed": {
+   "about": "Makes the check that the player has changed the pattern. A new note, a rest, a slide or an accent counts as a change of its step.",
+   "params": {
+    "n": "(whole number) How many steps have to differ from the pattern the step began with"
+   },
+   "returns": "a check for a step",
+   "example": "use \"room\"\nsay steps_changed(4)",
+   "see": [
+    "room:setstep",
+    "room:hasnotes"
+   ]
+  },
+  "level_between": {
+   "about": "Makes the check that the fader of a track is between two levels.",
+   "returns": "a check for a step",
+   "example": "use \"room\"\nsay level_between(1, 60, 80)",
+   "see": [
+    "room:under",
+    "room:fader"
+   ],
+   "params": {
+    "t": "(whole number) The track: 0 is DRUMS, 1 BASS, 2 KEYS and 3 LEAD",
+    "lo": "(number) The lowest value that counts",
+    "hi": "(number) The highest value that counts"
+   }
+  },
+  "first": {
+   "about": "Makes the rule that a section comes first.",
+   "params": {
+    "name": "(string) The section"
+   },
+   "returns": "a rule for `formstep`",
+   "example": "use \"room\"\nsay first(\"INTRO\")",
+   "see": [
+    "room:opens",
+    "room:ends",
+    "room:formstep"
+   ]
+  },
+  "line": {
+   "about": "Replaces the lesson melody.",
+   "params": {
+    "notes": "Rows of step, pitch, length, slide and accent"
+   },
+   "example": "use \"room\"\nsay line([[0,60,4,0,0]])"
+  },
+  "voices": {
+   "about": "Lets the notes of a lesson overlap.",
+   "params": {},
+   "example": "use \"room\"\nsay voices()"
+  },
+  "because": {
+   "about": "Adds a listening reason before a task.",
+   "params": {
+    "why": "Listening prompt",
+    "s": "Lesson step"
+   },
+   "example": "use \"room\"\nsay because(\"Hear the attack\", {})"
   }
  }
 }

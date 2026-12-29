@@ -486,7 +486,12 @@ function laneRow(l, W, tall = 48, alone = false) {
   const lo = target?.lo ?? 0, hi = target?.hi ?? 127;
   // (drawn before its track played another's instrument: it is kept, and moves nothing meanwhile)
   const into = over ? -1 : g.TR.midiInto(t), idle = !target ? msg("rows-off") : into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
-  const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0; return /^(level|master|bus_level)$/.test(l.target.param) ? window.S88DawTracks.dbText(x) :
+  const model = target && l.target.param.startsWith('model:') && window.S88InstrumentSpecs[S().tracks[t].patch.instrument.id];
+  const item = model && model.controls.find(c => c.key === l.target.param.slice(6));
+  const format = item && window.S88ModelLab.reading(model, item, msg);
+  const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0;
+    if (format) return format(Math.round(x));
+    return /^(level|master|bus_level)$/.test(l.target.param) ? window.S88DawTracks.dbText(x) :
     drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : /^(bus_)?pan$/.test(l.target.param) ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
   const what = over ? sayOver(l) : sayLane(l, alone), said = over ? msg('rows-lane-of', { name: g.busName(over), what }) : what;
   const shapes = [['RISE', msg('rows-a-rise')], ['FALL', msg('rows-a-fall')],

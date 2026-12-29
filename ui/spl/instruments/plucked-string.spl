@@ -1,5 +1,5 @@
 use "instrument"
-# PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's travelling waves, a body.
+# PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's traveling waves, a body.
 let i = instrument("PLUCKED STRING")
 part(i, "quill", "plectrum", {}, ["stiffness", "hold"])
 part(i, "string", "string.wave", {strike: 0.12, loss: 0.998}, [])

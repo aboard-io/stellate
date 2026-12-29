@@ -124,7 +124,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (!host) aim();
   const raw = sung ? sung.pat : () => S().tracks[t].patterns[pi], H = window.S88Heard;
   const pass = sung ? { from: 0 } : position(k, t, raw().len);
-  const pitch = H.view(S(), tr, pass.from), heardAt = tr.mode < 3 && !tr.tuning ? pass.from : undefined;
+  const pitch = H.view(S(), tr, pass.from), heardAt = pitch.on ? pass.from : undefined;
   const pat = () => pitch.pattern(raw()), p = pat(), drum = tr.mode === 3, // (a bar and a beat are the song's metre's, where the track's steps can say it)
     metre = window.S88Piece.metre(S()), inSteps = n => n * perBar(tr) / 16, told = !sung && Number.isInteger(inSteps(metre.bar)) && Number.isInteger(inSteps(metre.beat)),
     beatSteps = sung ? 4 : told ? inSteps(metre.beat) : perBar(tr) / 4, world = window.S88World ? window.S88World.now(S()) : {}, cyc = sung ? null : cycleOf(tr, world.rhythm), guide = drum && window.S88World ? guideOf(tr, window.S88World.inSong(S(), S().theory?.guide)) : null, spb = cyc ? cyc.steps : told ? inSteps(metre.bar) : beatSteps * 4, names = drum ? padsOf(tr) : null, col = color(t), fold = R().fold | 0, tool = () => toolNow(drum, !!sung), sel = sung ? sung.sel : () => R().selKey === t + ':' + pi ? R().sel : [], pick = sung ? sung.pick : idxs => run('sel.set', { idxs });

@@ -1,6 +1,6 @@
 {
  "about": "A loop of tape stands in the Room. It runs over bark, stone and rust, past four heads, and wears a little every lap. These commands string it, record on it and move what stands along it.",
- "intro": "Put a tape in the song first with `room.tape.use`. There is one in a song.\n\nEach thing that the tape runs past has a number. It keeps the number for as long as it stands there, also when another thing is taken away. In a tape that you have just put there, the numbers are the places in the list, counted from 0. The heads have numbers of their own.\n\nRecording takes real time, so a script starts a recording and does not wait for the end of it.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.\n\nThe commands that start with `room.air` are for the loudspeakers and microphones round the tape.",
+ "intro": "Put a tape in the song first with `room.tape.use`. There is one in a song.\n\nEach thing that the tape runs past has a number. It keeps the number for as long as it stands there, also when another thing is taken away. On a new tape, the numbers are the places in the list, counted from 0. The heads have numbers of their own.\n\nRecording takes real time, so a script starts a recording and does not wait for the end of it.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.\n\nThe commands that start with `room.air` are for the loudspeakers and microphones round the tape.",
  "guide": [
   "live",
   "samples",
@@ -111,7 +111,7 @@
   "room.tape.pull": {
    "about": "Pulls the tape by hand. You hear it go by, and it wears as it goes.",
    "args": {
-    "cm": "How far, in centimetres along the path. Less than 0 pulls it back.",
+    "cm": "How far, in centimeters along the path. Less than 0 pulls it back.",
     "hold": "`true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go."
    },
    "needs": "a loop on the tape, from `room.tape.record`",
@@ -205,7 +205,7 @@
   "room.tape.more": {
    "about": "Puts more tape in the loop, folded back and forth round new posts.",
    "args": {
-    "value": "How much more tape, in metres.",
+    "value": "How much more tape, in meters.",
     "folds": "How many times it goes out and back. Without it, as many as suit the length."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
@@ -219,7 +219,7 @@
   "room.tape.speed": {
    "about": "Sets the speed of the tape. A slower tape loses more of its high notes.",
    "args": {
-    "value": "The speed in centimetres a second."
+    "value": "The speed in centimeters a second."
    },
    "needs": "a tape in the Room. With the length by bars, a recorded loop keeps its speed",
    "changes": "the tape in the Room",
@@ -391,10 +391,10 @@
    "about": "Puts something on the table, or hangs it from the ceiling. There is room for 48.",
    "args": {
     "kind": "What it is. These hold the tape: `\"POST\"`, `\"HOOK\"`, `\"PULLEY\"` and `\"WEIGHT\"`. A weight needs tape that hangs from a hook or a pulley. These wear it: `\"PINE\"`, `\"BIRCH\"`, `\"OAK\"`, `\"SAND\"`, `\"STONE\"`, `\"GLASS\"`, `\"FELT\"`, `\"IRON\"`, `\"TIN\"`, `\"ICE\"`, `\"HONEY\"` and `\"MAGNET\"`. These move it: `\"MARBLE\"`, `\"CAM\"`, `\"HAMMER\"`, `\"ARM\"`, `\"ROLLER\"` and `\"PINCH\"`.",
-    "x": "The place across the table in centimetres. 0 is the middle.",
-    "y": "The place down the table in centimetres. 0 is the middle.",
+    "x": "The place across the table in centimeters. 0 is the middle.",
+    "y": "The place down the table in centimeters. 0 is the middle.",
     "at": "The place round the loop, from 0 to 1, in place of `x` and `y`.",
-    "z": "How high it holds the tape, in centimetres over the floor."
+    "z": "How high it holds the tape, in centimeters over the floor."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
    "changes": "the tape in the Room",
@@ -418,8 +418,8 @@
    "about": "Moves what holds the tape. The loop is as long as its path, so a post pulled out makes a longer loop. The tape never goes through anything, itself least of all: what is in the way is pushed along with it.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "x": "The place across the table in centimetres. 0 is the middle.",
-    "y": "The place down the table in centimetres. 0 is the middle.",
+    "x": "The place across the table in centimeters. 0 is the middle.",
+    "y": "The place down the table in centimeters. 0 is the middle.",
     "snap": "`true` stops it where the loop is a whole number of beats, or of what `room.tape.grid` says."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
@@ -430,7 +430,7 @@
    "about": "Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "value": "The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it.",
+    "value": "The height over the floor in centimeters: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it.",
     "snap": "`true` stops it where the loop is a whole number of beats, or of what `room.tape.grid` says."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
@@ -515,7 +515,7 @@
    "about": "Sets how far over the tape a magnet hangs.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "value": "The distance in centimetres."
+    "value": "The distance in centimeters."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
    "changes": "the tape in the Room",
@@ -535,7 +535,7 @@
    "about": "Sets how far a magnet swings to each side.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "value": "The distance in centimetres."
+    "value": "The distance in centimeters."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
    "changes": "the tape in the Room",
@@ -555,8 +555,8 @@
    "about": "Flicks a marble. The flick is kept with the song, so the marble rolls the same way each time.",
    "args": {
     "k": "The thing on the table, counted from 0 in the order the tape passes.",
-    "vx": "The speed to the right, in centimetres a second.",
-    "vy": "The speed to the front, in centimetres a second."
+    "vx": "The speed to the right, in centimeters a second.",
+    "vy": "The speed to the front, in centimeters a second."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
    "changes": "the tape in the Room",
@@ -657,8 +657,8 @@
   "room.air.speaker": {
    "about": "Puts a loudspeaker by the tape. It plays what the heads hear into the air.",
    "args": {
-    "x": "Where it stands across, in centimetres from the middle. Leave it out for a free place.",
-    "y": "Where it stands down, in centimetres from the middle. Leave it out for a free place.",
+    "x": "Where it stands across, in centimeters from the middle. Leave it out for a free place.",
+    "y": "Where it stands down, in centimeters from the middle. Leave it out for a free place.",
     "turn": "Which way it faces, in degrees."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
@@ -671,8 +671,8 @@
   "room.air.mic": {
    "about": "Puts a microphone by the tape. What it hears goes back on the tape at a record head.",
    "args": {
-    "x": "Where it stands across, in centimetres from the middle. Leave it out for a free place.",
-    "y": "Where it stands down, in centimetres from the middle. Leave it out for a free place.",
+    "x": "Where it stands across, in centimeters from the middle. Leave it out for a free place.",
+    "y": "Where it stands down, in centimeters from the middle. Leave it out for a free place.",
     "turn": "Which way it faces, in degrees."
    },
    "needs": "a tape in the Room, from `room.tape.use`",
@@ -686,8 +686,8 @@
    "about": "Moves a loudspeaker. Nearer to a microphone, it is louder and sooner there.",
    "args": {
     "k": "The loudspeaker, counted from 0.",
-    "x": "Where it stands across, in centimetres from the middle.",
-    "y": "Where it stands down, in centimetres from the middle."
+    "x": "Where it stands across, in centimeters from the middle.",
+    "y": "Where it stands down, in centimeters from the middle."
    },
    "needs": "a loudspeaker by the tape, from `room.air.speaker`",
    "changes": "the air round the tape",
@@ -700,8 +700,8 @@
    "about": "Moves a microphone. Near enough to a loudspeaker, it howls.",
    "args": {
     "k": "The microphone, counted from 0.",
-    "x": "Where it stands across, in centimetres from the middle.",
-    "y": "Where it stands down, in centimetres from the middle."
+    "x": "Where it stands across, in centimeters from the middle.",
+    "y": "Where it stands down, in centimeters from the middle."
    },
    "needs": "a microphone by the tape, from `room.air.mic`",
    "changes": "the air round the tape",

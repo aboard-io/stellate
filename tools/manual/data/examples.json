@@ -41,9 +41,6 @@
  "auto.rec": {
   "src": "auto.rec"
  },
- "band.dice": {
-  "src": "band.pick name=\"WALTZ\"\nband.dice"
- },
  "band.length": {
   "src": "band.length value=\"FULL\""
  },

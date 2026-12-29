@@ -201,7 +201,7 @@
     "t": "The track, counted from 0. Without it, the sound goes on the selected track.",
     "group": "The name of the recording. Without it, the command uses the one that `sample.audition` chose."
    },
-   "example": "studio.keys name=\"GRAINS\" track=3",
+   "example": "studio.keys name=\"VARISPEED\" group=\"CELLO\" track=0",
    "see": [
     "studio.put",
     "samples"

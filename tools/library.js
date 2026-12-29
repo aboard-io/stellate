@@ -84,7 +84,12 @@ function tagsOf(kind, p, fact) {
 }
 /** @param {Record<string, any[]>} lists what the scripts make, by kind @param {any} T tree.spl's names, {tree, phrases, makers} @param {string[]} files the kinds kept in ui/presets */
 function build(lists, T, files) {
-  const facts = fs.existsSync(FACTS) ? JSON.parse(fs.readFileSync(FACTS, 'utf8')) : {}, items = [], idOf = (k, n) => k + ':' + slug(n);
+  const facts = fs.existsSync(FACTS) ? JSON.parse(fs.readFileSync(FACTS, 'utf8')) : {}, items = [], idOf = (k, n) => {
+    // Keep saved Library addresses when a display name changes.
+    if (k === 'ops' && n === 'Stemless mute trumpet') return 'ops:harmon-muted-trumpet';
+    if (k === 'drones' && n === 'Colored dust drone') return 'drones:coloured-dust-drone';
+    return k + ':' + slug(n);
+  };
   for (const [kind, list] of Object.entries(lists)) for (const p of list) {
     const fact = (facts[kind] || {})[p.name];
     const it = { id: idOf(kind, p.name), kind, name: p.name, family: p.cat, group: p.group, tags: tagsOf(kind, p, fact), about: p.about };

@@ -294,7 +294,7 @@ interface UiState {
   remix: RemixUi;
   band: {
     genre: string | null; seed: number; amount: number; sort: string; desc: number; q: string;
-    members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
+    members: number[]; length: string; lyric: string;
   };
   slider: {
     crossings: Record<string, number>; comparing: boolean;
@@ -834,6 +834,7 @@ interface ChordReason { id: string; kind: string; head: string; says: string; a:
 interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, any>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
 interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: any; why: TurnReason; low: number; cost: number; best: boolean }
 interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; /** how often it comes here in the genres, 0 to 1 */ likely: number; turn: ChordTurn | null }
+// chord-names.js supplies name and members before the editor needs chord-why.js.
 interface S88ChordWhyApi {
   /** the chords as H.voiced lays them, in half steps whatever the tuning's keys */ voiced(list: any[], key: any): any[];
   at(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordReason | null;
@@ -1344,7 +1345,18 @@ interface S88SplApi {
   paint(src: string): Uint8Array;
   run(src: string | SplProgram, host: SplHost, sess?: SplSession): Promise<SplResult>;
   /** a value of its own, all the way down */ copy(x: any): any;
-  /** who judges an EXPECT */ judge(j: SplJudge): void;
+  /** who judges an EXPECT */ judge(j: SplJudge): {
+    work(line: number, cost: number): void;
+    checkDepth(depth: number): void;
+    said(x: any): string;
+    eq(a: any, b: any): boolean;
+    order(op: string, a: number | string, b: number | string): boolean;
+    lower(s: string): string;
+    names(x: any): string[];
+    number(x: any): number;
+    has(xs: any, x: any): boolean;
+    join(xs: any[], sep: string): string;
+  };
   given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
   session(host: SplHost): { test(words: string): Promise<{ count: number, bad: number, out: string[] }>; run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[]; sess(): SplSession };

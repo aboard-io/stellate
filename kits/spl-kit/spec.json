@@ -824,7 +824,6 @@
         "chorus",
         "colour",
         "comp",
-        "dice_score",
         "dropprog",
         "drumbar",
         "drummer",
@@ -2992,12 +2991,8 @@
       "id"
     ],
     "band.another": [],
-    "band.dice": [],
     "band.hand": [
       "staff"
-    ],
-    "band.hold": [
-      "part"
     ],
     "band.length": [
       "value"
@@ -4371,9 +4366,6 @@
       "value"
     ],
     "design.genre.save": [
-      "value"
-    ],
-    "design.genre.score": [
       "value"
     ],
     "design.genre.script": [],
@@ -6858,6 +6850,8 @@
       "note",
       "notes",
       "bar",
+      "heard",
+      "unit",
       "pitch",
       "up",
       "step",
@@ -6880,6 +6874,7 @@
       "staff"
     ],
     "notation.note.put": [
+      "heard",
       "track",
       "bar",
       "step",
@@ -6912,6 +6907,7 @@
     ],
     "notation.vary": [
       "kind",
+      "heard",
       "track",
       "tracks",
       "fromBar",
@@ -9089,6 +9085,10 @@
     "section.select": [
       "section",
       "show"
+    ],
+    "section.split": [
+      "section",
+      "at"
     ],
     "section.transition": [
       "section",

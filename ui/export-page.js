@@ -1,7 +1,7 @@
 // EXPORT in the Studio (docs/machine/export.md): the dialog, the commands, and the song made ready to render. The sound
 // is made by export-core.js in a worker (export-worker.js), with an engine of its own. Defines window.S88ExportPage.
 //   open() close() isOpen()          the dialog (SONG, Export; the address over=export)
-//   plan(song, o) -> job             what to render, without its takes and samples (pure)
+//   plan(song, o) -> job             await for MIDI and score jobs, which load the pitch readers
 //   run(o, {progress}) -> Promise    renders and hands the file to the browser; stop() gives up
 //   ask(o, {progress})             the command song.export, for the dialog and the pages: { line, name?, error? }
 //   command(words) -> {o} | {error}  the REPL's words as options
@@ -39,11 +39,22 @@ function rangeOf(s, o) {
   return { from, to, name };
 }
 
-/** the notes a SUB makes for itself, by track and section, for the MIDI as written */
-const grown = (/** @type {any} */ s) => s.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => s.sections.map((/** @type {any} */ sec, /** @type {number} */ k) => { const sc = s.scenes.find((/** @type {any} */ x) => x.id === sec.scene), p = sc && tr.patterns && tr.patterns[sc.pats[t]]; return p && root.S88SubTypes ? root.S88SubTypes.grown(s, t, p, k) : null; }));
-
 /** @returns {any} the job, or { error } */
 function plan(source, o, tools = root.S88Automation) {
+  return o?.midi || o?.musicxml || o?.mxl ? notePlan(source,o,tools) : prepare(source,o,tools);
+}
+async function notePlan(source,o,tools) {
+  await root.S88Later?.sure();
+  for (const [name,file] of [['S88TuningLine','music/tuning-line'],['S88Octave','music/octave'],
+    ['S88Lock','doc/lock'],['S88Heard','doc/heard']]) {
+    if (root[name]) continue;
+    if (typeof document==='undefined') return {error:'Missing pitch reader '+name};
+    await loadExportFiles('os/'+file+'.js');
+    if (!root[name]) return {error:'Missing pitch reader '+name};
+  }
+  return prepare(source,o,tools);
+}
+function prepare(source,o,tools) {
   const opts = Object.assign({}, DEFAULTS, o), r = rangeOf(source, opts);
   if (r.error) return r;
   if (!opts.mix && !opts.stems && !opts.midi && !opts.musicxml && !opts.mxl) return { error: NONE };
@@ -57,9 +68,14 @@ function plan(source, o, tools = root.S88Automation) {
   if (most) return { error: 'These bars last ' + length(secs) + '. A WAV file holds ' + length(most) + ' at this rate and depth. Choose fewer bars, or a faster tempo.' };
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   const wantWritten = opts.musicxml === 'written' || opts.musicxml === 'mxl' || !!opts.mxl;
-  const scoreMeta = wantWritten && hosted.song.score ? JSON.parse(JSON.stringify(hosted.song.score)) : undefined;
+  // The engine copy omits the page. Keep its bar map and the stroke
+  // boundaries for engraving separately from the audio render.
+  const ink=wantWritten && hosted.song.tracks.map(tr=>tr.chalk ?
+    tr.patterns.map(p=>p.chalk?.strokes) : null);
+  const scoreMeta = (opts.musicxml || opts.mxl) && hosted.song.score ? JSON.parse(JSON.stringify(hosted.song.score)) : undefined;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', mxl: !!opts.mxl, split: !!opts.split, ...(scoreMeta ? { scoreMeta } : {}), meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto };
+    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', mxl: !!opts.mxl, split: !!opts.split, ...(scoreMeta ? { scoreMeta } : {}), ...(ink && ink.some(Boolean) ? {ink:JSON.parse(JSON.stringify(ink))} : {}), meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? root.S88SubTypes?.bySection(song) : null,
+    heard: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? root.S88Heard.table(song) : null, auto: hosted.auto };
 }
 
 /** SMART MIX with ears: the song played through an engine of its own, off the page, and what to change
@@ -219,15 +235,16 @@ const stop = () => { if (busy) busy.stop(); };
  * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
 async function run(o, io = {}) {
   if (busy) throw new Error('An export is already running.');
-  const job = plan(songOut(), o);
-  if (job.error) throw new Error(job.error);
-  const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
-  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
   let given = false, worker = null, end = () => {};
   busy = { stop: () => { given = true; if (worker) worker.postMessage({ stop: true }); else end(); } };
   try {
+    const job = await plan(songOut(),o);
+    if (given) return null;
+    if (job.error) throw new Error(job.error);
+    const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
+    if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
     let done;
-    await root.S88Later?.sure(); // (the notes' scripts, or the worker, are read from the site now)
+    if (!job.midi && !job.musicxml && !job.mxl) await root.S88Later?.sure();
     if (!sound) {
       for (const f of ['gm-table', 'note-score', 'midi-file', 'zip', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', zip: 'S88Zip', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
