@@ -109,7 +109,7 @@ push(presets, entry({
 # A vibraphone modelled, its motor off. MOTOR turns the fans in the tubes.
 push(presets, entry({
   name: "Vibraphone, model", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
-  about: "Aluminium bars with the motor off.",
+  about: "Aluminum bars with the motor off.",
   patch: model_voice("vibraphone"),
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
 }))

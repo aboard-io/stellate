@@ -1,5 +1,5 @@
 # @title Guitar harmonics
-# @about Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge.
+# @about Try a harder pick. Pluck closer to the bridge for a brighter sound.
 
 let instrument_spec = {
   family: "model",
@@ -11,8 +11,8 @@ let instrument_spec = {
      about: "fitted-lab-pair-panel-pick-about"},
     {label: "fitted-lab-pair-panel-sustain",
      about: "fitted-lab-pair-panel-sustain-about"},
-    {label: "fitted-lab-pair-panel-coil",
-     about: "fitted-lab-pair-panel-coil-about"},
+    {label: "fitted-lab-pair-panel-resonance",
+     about: "fitted-lab-pair-panel-harmonics-about"},
     {label: "fitted-lab-pair-panel-output",
      about: "fitted-lab-pair-panel-output-about"}
   ],
@@ -30,8 +30,8 @@ let instrument_spec = {
      label: "fitted-lab-panel-strings", low: "fitted-lab-panel-strings-low",
      high: "fitted-lab-panel-strings-high"},
     {key: "coil", min: 0, max: 100, def: 50, icon: "x", hue: "space",
-     label: "fitted-lab-panel-coil", low: "fitted-lab-panel-coil-low",
-     high: "fitted-lab-panel-coil-high"},
+     label: "fitted-lab-panel-body", low: "fitted-lab-panel-body-low",
+     high: "fitted-lab-panel-body-high"},
     {key: "touch", min: 0, max: 100, def: 50, icon: "person", hue: "move",
      label: "fitted-lab-panel-touch", low: "fitted-lab-panel-touch-low",
      high: "fitted-lab-panel-touch-high"},

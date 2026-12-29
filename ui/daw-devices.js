@@ -171,8 +171,13 @@ function modelLab(box) {
   if (!instrument || track.mode >= 3 || track.host) return false;
   const { id, controls } = instrument, spec = W.S88InstrumentSpecs[id];
   if (!spec) return false;
-  const key = [M.standing?.().song ?? S().id, U.t, t, id].join('/');
-  if (!labViews.has(key)) labViews.set(key, {});
+  const who = M.whos(), identity = who[t].id;
+  for (const old of labViews.keys()) if (!who.some(track => track.id === old)) labViews.delete(old);
+  if (!labViews.has(identity)) labViews.set(identity, new Map());
+  const views = labViews.get(identity);
+  if (!views.has(id)) views.set(id, {});
+  // A moved track keeps its page but needs fresh song paths and callbacks.
+  const key = [identity, U.t, t, id].join('/');
   const mounted = box.children[into < 0 ? 0 : 1];
   if (mounted?.labKey === key && box.children.length === (into < 0 ? 1 : 2)) {
     mounted.sync(controls);
@@ -181,12 +186,12 @@ function modelLab(box) {
   const path = ['tracks', t, 'patch', 'instrument', 'controls'];
   const label = msg(spec.title || 'model-lab-grand');
   const view = W.S88ModelLab.face({
-    spec, values: controls, state: labViews.get(key), t: msg, path: path.join('.'),
+    spec, values: controls, state: views.get(id), t: msg, path: path.join('.'),
     art: { piano: 'art/instruments/concert-grand.svg', hammer: 'art/instruments/hammer.svg', model: 'art/instruments/' + id + '.svg' },
     change(key, value, gesture) {
-      g.edit([W.S88Ops.set([...path, key], value)], label, gesture && [t, id, key, gesture].join('/'));
+      g.edit([W.S88Ops.set([...path, key], value)], label, gesture && [identity, id, gesture].join('/'));
     },
-    done: paint,
+    done: paint, seal: W.S88Doc.seal,
     reset() {
       const defaults = W.S88InstrumentKit.createInstrument(spec).controls;
       g.edit([W.S88Ops.set(path, defaults)], label);

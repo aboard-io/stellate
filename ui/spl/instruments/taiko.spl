@@ -1,5 +1,5 @@
 # @title Taiko
-# @about Hit near the middle, then near the rim. Listen for the change from the hide to the wood.
+# @about Try a harder stick. Move the strike from the wooden rim to the center of the head.
 
 let instrument_spec = {
   family: "drums",

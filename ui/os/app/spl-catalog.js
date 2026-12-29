@@ -3844,15 +3844,15 @@ window.S88App.splMetadata = {
   },
   "instruments/agogo": {
     "title": "Agogo",
-    "about": "Hold the bell or block more tightly. Keep the key down to repeat the stroke."
+    "about": "Strike harder with the stick. Tighten the grip to shorten the ring."
   },
   "instruments/alto-sax": {
-    "title": "Alto saxophone",
+    "title": "Alto sax",
     "about": "Add a little growl to a held note and listen for the voice behind the reed."
   },
   "instruments/bagpipe": {
     "title": "Bagpipe",
-    "about": "Keep pressure on the bag and listen to the chanter reed open against the air."
+    "about": "Raise the bag pressure. Narrow the chanter reed opening and listen for a thinner tone."
   },
   "instruments/bandoneon": {
     "title": "Bandoneon",
@@ -3860,7 +3860,7 @@ window.S88App.splMetadata = {
   },
   "instruments/banjo": {
     "title": "Banjo",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/baritone-sax": {
     "title": "Baritone sax",
@@ -3892,7 +3892,7 @@ window.S88App.splMetadata = {
   },
   "instruments/clav-keys": {
     "title": "Clav",
-    "about": "The key pins a string against a metal stop. Soften the rubber and compare short strokes."
+    "about": "Harden the tangent strike. Soften the rubber tip and compare the attack."
   },
   "instruments/concert-grand": {
     "title": "Concert grand",
@@ -3908,7 +3908,7 @@ window.S88App.splMetadata = {
   },
   "instruments/distortion-guitar": {
     "title": "Distortion guitar",
-    "about": "Slide the pickup along the string. Listen for the change from a sharp edge to a fuller sound."
+    "about": "Try a harder pick and move the pickup away from the bridge."
   },
   "instruments/drawbar-organ": {
     "title": "Drawbar organ",
@@ -3924,7 +3924,7 @@ window.S88App.splMetadata = {
   },
   "instruments/electric-guitar": {
     "title": "Electric guitar",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/english-horn": {
     "title": "English horn",
@@ -3932,7 +3932,7 @@ window.S88App.splMetadata = {
   },
   "instruments/finger-bass": {
     "title": "Finger bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/flugelhorn": {
     "title": "Flugelhorn",
@@ -3948,7 +3948,7 @@ window.S88App.splMetadata = {
   },
   "instruments/fretless-bass": {
     "title": "Fretless bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/glockenspiel": {
     "title": "Glockenspiel",
@@ -3968,7 +3968,7 @@ window.S88App.splMetadata = {
   },
   "instruments/guitar-harmonics": {
     "title": "Guitar harmonics",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/harmonica": {
     "title": "Harmonica",
@@ -3980,7 +3980,7 @@ window.S88App.splMetadata = {
   },
   "instruments/harpsichord": {
     "title": "Harpsichord",
-    "about": "The jack lifts a quill past the string. Stiffen the quill and listen near the bridge."
+    "about": "Stiffen the quill and move the pluck from the bridge toward the middle of the string."
   },
   "instruments/honky-tonk-piano": {
     "title": "Honky-tonk piano",
@@ -4016,7 +4016,7 @@ window.S88App.splMetadata = {
   },
   "instruments/kalimba": {
     "title": "Kalimba",
-    "about": "Release a tine with your thumb. Change the point of contact and listen to the ring."
+    "about": "Pluck more firmly with your thumb. Move the release point toward the tip of the tine."
   },
   "instruments/kettle-drum": {
     "title": "Kettle drum",
@@ -4024,7 +4024,7 @@ window.S88App.splMetadata = {
   },
   "instruments/koto": {
     "title": "Koto",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/marimba": {
     "title": "Marimba",
@@ -4040,7 +4040,7 @@ window.S88App.splMetadata = {
   },
   "instruments/muted-guitar": {
     "title": "Muted guitar",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/muted-trumpet": {
     "title": "Muted trumpet",
@@ -4056,11 +4056,11 @@ window.S88App.splMetadata = {
   },
   "instruments/ocarina": {
     "title": "Ocarina",
-    "about": "Follow the wind through the narrow channel. Aim it at the blade, then just past it."
+    "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
   },
   "instruments/overdriven-guitar": {
     "title": "Overdriven guitar",
-    "about": "Slide the pickup along the string. Listen for the change from a sharp edge to a fuller sound."
+    "about": "Try a harder pick and move the pickup away from the bridge."
   },
   "instruments/pan-pipes": {
     "title": "Pan pipes",
@@ -4076,19 +4076,19 @@ window.S88App.splMetadata = {
   },
   "instruments/picked-bass": {
     "title": "Picked bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/pipe-organ": {
     "title": "Pipe organ",
-    "about": "Open more ranks and raise the wind pressure. Listen for the change in the bass pipes."
+    "about": "Add more stops, then raise the wind pressure under the pipes."
   },
   "instruments/popped-bass": {
     "title": "Popped bass",
-    "about": "Hook a string and let it snap back. Move your finger toward the bridge and compare the click."
+    "about": "Snap the string back harder. Move your finger toward the bridge and compare the click."
   },
   "instruments/recorder": {
     "title": "Recorder",
-    "about": "Follow the wind through the narrow channel. Aim it at the blade, then just past it."
+    "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
   },
   "instruments/rock-organ": {
     "title": "Rock organ",
@@ -4100,7 +4100,7 @@ window.S88App.splMetadata = {
   },
   "instruments/shamisen": {
     "title": "Shamisen",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/shehnai": {
     "title": "Shehnai",
@@ -4108,11 +4108,11 @@ window.S88App.splMetadata = {
   },
   "instruments/sitar": {
     "title": "Sitar",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/slap-bass": {
     "title": "Slap bass",
-    "about": "Strike with the side of the thumb. Move toward the fingerboard for a rounder slap."
+    "about": "Strike harder with the side of the thumb. Move toward the fingerboard for a rounder slap."
   },
   "instruments/soprano-sax": {
     "title": "Soprano sax",
@@ -4128,7 +4128,7 @@ window.S88App.splMetadata = {
   },
   "instruments/taiko": {
     "title": "Taiko",
-    "about": "Hit near the middle, then near the rim. Listen for the change from the hide to the wood."
+    "about": "Try a harder stick. Move the strike from the wooden rim to the center of the head."
   },
   "instruments/tenor-sax": {
     "title": "Tenor sax",
@@ -4160,7 +4160,7 @@ window.S88App.splMetadata = {
   },
   "instruments/upright-bass": {
     "title": "Upright bass",
-    "about": "Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge."
+    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/upright-piano": {
     "title": "Upright piano",
@@ -4176,11 +4176,11 @@ window.S88App.splMetadata = {
   },
   "instruments/whistle": {
     "title": "Whistle",
-    "about": "Follow the wind through the narrow channel. Aim it at the blade, then just past it."
+    "about": "Whistle more firmly. Change the angle of the air between the lips."
   },
   "instruments/woodblock": {
     "title": "Woodblock",
-    "about": "Hold the bell or block more tightly. Keep the key down to repeat the stroke."
+    "about": "Strike harder with the stick. Tighten the grip to shorten the ring."
   },
   "instruments/xylophone": {
     "title": "Xylophone",

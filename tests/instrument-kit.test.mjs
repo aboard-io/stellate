@@ -137,3 +137,51 @@ test('signed tuning and drum pan retain their limits through SPL save and reload
     assert.throws(() => createInstrument(model, { tuning: 51 }), RangeError);
   }
 });
+
+test('instrument declarations reject test blocks before running a session', async () => {
+  const draft = 'test "one"\n  expect 1 is 1\nend\n' + source;
+  await assert.rejects(readInstrumentState(draft, spec, S88Spl), /SPL line 1: .*test/i);
+});
+
+test('SPL charges calls, loop iterations, snapshots and copied map entries', async () => {
+  for (const draft of [
+    'let twice = x => x + x\nlet n = twice(twice(twice(twice(1))))',
+    'repeat 12\nend',
+    'for n in [1,2,3,4,5,6,7,8]\nend',
+    'let a = copy({a:1,b:2,c:3,d:4})',
+  ]) assert.match((await S88Spl.run(draft, { steps: draft.includes('copy') ? 10 : 5 })).error, /steps/, draft);
+});
+
+test('SPL limits text and map growth, including computed keys', async () => {
+  for (const [draft, issue] of [
+    ['let a = str(list(200, list(200, 1)))', /text holds/],
+    ['let a = join(list(7000, ""), "1234567890")', /text holds/],
+    ['let m = {}\nfor n in 0..65537\n  m[n] = n\nend', /map holds/],
+    ['let m = {}\nm[["constructor"]] = 1', /no part called/],
+  ]) assert.match((await S88Spl.run(draft, {})).error, issue);
+});
+
+test('each listening exercise stays with its own pair of controls', () => {
+  const window = {};
+  runInNewContext(read('ui/kit/instrument-specs.js'), { window });
+  const bundle = new FluentBundle('en');
+  bundle.addResource(new FluentResource(read('ui/locales/en/fitted-lab.ftl')));
+  const pairs = new Map();
+  for (const spec of Object.values(window.S88InstrumentSpecs)) {
+    spec.groups?.forEach(({ about }, i) => {
+      const keys = spec.controls.slice(2*i, 2*i+2).map(c => c.key).join('/');
+      const lesson = bundle.formatPattern(bundle.getMessage(about).value);
+      if (!pairs.has(lesson)) pairs.set(lesson, keys);
+      assert.equal(pairs.get(lesson), keys, spec.id + ' ' + lesson);
+      const words = {
+        'body/touch': [/body/i, /variation/i], 'coil/touch': [/pickup|body/i, /variation/i],
+        'pick/coil': [/pick /i, /pickup/i], 'knock/touch': [/impact/i, /variation/i],
+        'stick/grip': [/stick/i, /grip/i], 'ring/touch': [/ring/i, /variation/i],
+        'octave/knock': [/octave/i, /impact/i], 'mouth/chiff': [/jet/i, /puff/i],
+        'tongue/lift': [/pluck/i, /tip/i], 'kettle/ring': [/air/i, /ring/i],
+        'smalllevel/smallpitch': [/level/i, /tune/i],
+      }[keys];
+      for (const word of words || []) assert.match(lesson, word, spec.id);
+    });
+  }
+});

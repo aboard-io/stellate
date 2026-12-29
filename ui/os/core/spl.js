@@ -35,6 +35,12 @@
   'use strict';
   // (the work a run may do, in steps: a program's, and a line typed in THE CONSOLE's, a person waiting on it)
   const MAX_STEPS = 50000000, MAX_STEPS_LIVE = 5000000, MAX_CMDS = 5000, MAX_LOOP = 1048576, MAX_LEN = 65536, MAX_DEPTH = 256, MAX_LIBS = 128;
+  // SPL maps only gain keys. Count additions without scanning the map on each write.
+  const sizes = new WeakMap();
+  function mapSize(/** @type {number} */ line, /** @type {number} */ n) {
+    if (n > MAX_LEN) throw spErr(line, 'A map holds ' + MAX_LEN + ' names at most');
+    return n;
+  }
   const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
   const KEYWORDS = new Set(['let', 'repeat', 'as', 'end', 'if', 'elif', 'else', 'say', 'fail', 'and', 'or', 'not', 'true', 'false', 'song',
     'for', 'in', 'while', 'break', 'continue', 'def', 'return', 'use', 'none', 'here', 'export']);
@@ -226,11 +232,20 @@
       return result.value;
     },
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
-    str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'This is no number: ' + show(x)); return n; },
+    str: (l, x) => show(x, 0, MAX_LEN, l), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'This is no number: ' + show(x)); return n; },
     upper: (l, s) => text(l, 'upper', s).toUpperCase(), lower: (l, s) => text(l, 'lower', s).toLowerCase(), trim: (l, s) => text(l, 'trim', s).trim(),
     type: (l, x) => x == null ? 'none' : typeof x === 'function' ? 'fn' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'num' : 'str',
     slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, 'slice wants a list or some text'); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
-    join: (l, x, sep) => { if (!isList(x)) throw spErr(l, 'join wants a list'); return x.map(show).join(sep == null ? '' : text(l, 'join', sep)); },
+    join: (l, x, sep) => {
+      if (!isList(x)) throw spErr(l, 'join wants a list');
+      const glue = sep == null ? '' : text(l, 'join', sep);
+      let left = MAX_LEN - glue.length * Math.max(0, x.length - 1);
+      return x.map(v => {
+        const part = show(v, 0, left, l);
+        left -= part.length;
+        return part;
+      }).join(glue);
+    },
     split: (l, s, sep) => cap(l, text(l, 'split', s).split(sep == null ? '' : text(l, 'split', sep))),
     keys: (l, m) => { if (!isMap(m)) throw spErr(l, 'keys wants a map'); return Object.keys(m); },
     has: (l, m, k) => isMap(m) ? Object.prototype.hasOwnProperty.call(m, show(k)) : isList(m) ? m.includes(k) : text(l, 'has', m).includes(show(k)),
@@ -251,7 +266,6 @@
   /** what each does to what it is given, for one item of a list or eight letters of a text @type {Record<string, number>} */
   const DOES = { join: 4, split: 2, has: 0.125, index: 0.125, sort: 8, reverse: 1, sum: 1 };
   for (const f of Object.keys(DOES)) { const does = MORE[f], by = DOES[f]; MORE[f] = (l, x, ...more) => { work(l, 1 + (isList(x) ? x.length : typeof x === 'string' ? x.length / 8 : 0) * by); return does(l, x, ...more); }; }
-  { const { join } = MORE; MORE.join = (l, x, by) => { const t = join(l, x, by); if (t.length > MAX_LEN) throw spErr(l, 'A text holds ' + MAX_LEN + ' at most'); return t; }; }
   { const { slice, list } = MORE; MORE.slice = (l, x, a, b) => { const y = slice(l, x, a, b); work(l, isList(y) ? y.length : 1); return y; }; MORE.list = (l, n, v) => { if (n > 0) work(l, n); return list(l, n, v); }; }
   // (map/filter/find/any/all: list helpers over a function or its name)
   const ARR_FNS = new Set(['map', 'filter', 'find', 'any', 'all']);
@@ -259,13 +273,27 @@
   /** @param {number} l @param {any[]} x */
   const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A list holds ' + MAX_LEN + ' at most'); return x; };
   /** a value as words: what SAY prints @param {any} x @returns {string} */
-  function show(x, deep = 0) {
-    if (x == null) return 'none';
-    if (typeof x === 'object') { if (deep > 100) throw spErr(METER.l, 'This goes more than 100 deep: does it hold itself?'); work(0, 20 + 20 * (isList(x) ? x.length : 1)); }
-    if (typeof x === 'function') { const nm = CLOSURES.get(x)?.name; return nm && nm !== '<lambda>' ? 'the function ' + nm : 'a function'; }
-    if (isList(x)) return '[' + x.map(v => typeof v === 'string' ? JSON.stringify(v) : show(v, deep + 1)).join(', ') + ']';
-    if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k], deep + 1))).join(', ') + '}';
-    return String(x);
+  function show(x, deep = 0, left = Infinity, line = 0) {
+    const take = (/** @type {string} */ text) => {
+      if ((left -= text.length) < 0) throw spErr(line, 'A text holds ' + MAX_LEN + ' at most');
+      return text;
+    };
+    if (x == null) return take('none');
+    if (typeof x === 'function') { const nm = CLOSURES.get(x)?.name; return take(nm && nm !== '<lambda>' ? 'the function ' + nm : 'a function'); }
+    if (typeof x !== 'object') return take(String(x));
+    if (deep > 100) throw spErr(METER.l, 'This goes more than 100 deep: does it hold itself?');
+    // Check the remaining space before expanding the next nested value.
+    const list = isList(x), keys = list ? null : Object.keys(x);
+    const n = keys ? keys.length : x.length;
+    work(line, 20 + 20 * n);
+    let out = take(list ? '[' : '{');
+    for (let i = 0; i < n; ++i) {
+      if (i) out += take(', ');
+      if (keys) out += take(keys[i] + ': ');
+      const v = x[keys ? keys[i] : i];
+      out += take(typeof v === 'string' ? JSON.stringify(v) : show(v, deep + 1, left, line));
+    }
+    return out + take(list ? ']' : '}');
   }
   /** a default filled in by what is given (a preset written as what differs from its kind's: ui/spl/libraries/presets.spl): maps
    * field by field, the default's fields first in its order, then the fields it lacks in the order given; lists place
@@ -276,6 +304,7 @@
       /** @type {Record<string, any>} */ const o = {};
       for (const k of Object.keys(d)) if (!BAD_KEYS.has(k)) o[k] = Object.prototype.hasOwnProperty.call(g, k) ? fill(l, d[k], g[k], n + 1) : copy(d[k]);
       for (const k of Object.keys(g)) if (!BAD_KEYS.has(k) && !Object.prototype.hasOwnProperty.call(d, k)) o[k] = copy(g[k]);
+      work(l, mapSize(l, Object.keys(o).length));
       return o;
     }
     if (isList(d) && isList(g)) return cap(l, g.map((v, i) => i < d.length ? fill(l, d[i], v, n + 1) : copy(v)).concat(d.slice(g.length).map(v => copy(v))));
@@ -285,9 +314,10 @@
   function copy(x, d = 0) {
     if (x == null || typeof x !== 'object') return x === undefined ? null : x;
     if (d > 32) return null;
-    work(0, 8 + (isList(x) ? x.length : 0));
-    if (isList(x)) return x.map(v => copy(v, d + 1));
-    /** @type {Record<string, any>} */ const o = {}; for (const k of Object.keys(x)) if (!BAD_KEYS.has(k)) o[k] = copy(x[k], d + 1); return o;
+    const keys = isList(x) ? null : Object.keys(x);
+    work(0, 8 + (keys ? keys.length : x.length));
+    if (!keys) return x.map(v => copy(v, d + 1));
+    /** @type {Record<string, any>} */ const o = {}; for (const k of keys) if (!BAD_KEYS.has(k)) o[k] = copy(x[k], d + 1); return o;
   }
 
   // ---------------------------------------------------------------- expressions (a small Pratt parser)
@@ -594,7 +624,7 @@
           const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || tl, 'A map\'s names are words, or text in quotes: {a: 1, "b c": 2}');
           if (BAD_KEYS.has(k.v)) throw spErr(k.line || tl, 'There is no name ' + k.v); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
         }
-        ++p; return postfix({ k: 'map', kv, line: tl });
+        mapSize(tl, kv.length); ++p; return postfix({ k: 'map', kv, line: tl });
       }
       if (t.t === 'id' && t.v === 'not') return { k: 'not', a: bin(PREC.and), line: tl }; // (looser than a comparison: not a == b is not (a == b))
       if (t.t === 'id') {
@@ -1424,9 +1454,11 @@
         const e = entries[i];
         if (e.sp) {
           if (!isMap(e.v)) throw spErr(L, 'What follows ... in a map is a map');
-          for (const k of Object.keys(e.v)) if (!BAD_KEYS.has(k)) o[k] = e.v[k];
+          const keys = Object.keys(e.v);
+          work(L, keys.length);
+          for (const k of keys) if (!BAD_KEYS.has(k)) o[H.place(L, o, k)] = e.v[k];
         } else {
-          o[e.k] = e.v;
+          o[H.place(L, o, e.k)] = e.v;
         }
       }
       return o;
@@ -1565,7 +1597,8 @@
     },
     items: (/** @type {number} */ L, /** @type {any} */ x) => {
       const it = isList(x) ? x.slice() : typeof x === 'string' ? x.split('') : isMap(x) ? Object.keys(x) : null;
-      if (!it) throw spErr(L, 'for goes through a list, a text or a map'); return it;
+      if (!it) throw spErr(L, 'for goes through a list, a text or a map');
+      work(L, it.length); return it;
     },
     // where a part is set: the list or map at the path's end (at), and the place in it (place)
     at: (/** @type {number} */ L, /** @type {any} */ x, /** @type {any[]} */ keys) => {
@@ -1573,10 +1606,12 @@
       return x;
     },
     place: (/** @type {number} */ L, /** @type {any} */ x, /** @type {any} */ k) => {
-      if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(L, 'There is no part called ' + k);
       if (isList(x)) { if (!isNum(k) || k !== Math.floor(k)) throw spErr(L, 'A list\'s places are whole numbers, from 0'); if (k < 0) k = x.length + k; if (k < 0 || k >= x.length) throw spErr(L, 'There is no place ' + k + ' in a list of ' + x.length); return k; }
       if (!isMap(x)) throw spErr(L, 'Only a list or a map has parts to set');
-      return String(k);
+      k = String(k);
+      if (BAD_KEYS.has(k)) throw spErr(L, 'There is no part called ' + k);
+      if (!hasOwn.call(x, k)) sizes.set(x, mapSize(L, 1 + (sizes.get(x) ?? Object.keys(x).length)));
+      return k;
     },
     bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f], dn = dispName(f); throw k === undefined ? spErr(L, 'There is no function ' + dn) : spErr(L, dn + ' takes ' + k + ', not ' + n + '. Try ' + dn + '(' + R.defs[f].ps.join(', ') + ')'); },
     deep: (/** @type {number} */ L) => spErr(L, 'Functions call each other ' + MAX_DEPTH + ' deep at most'),
@@ -1687,7 +1722,7 @@
           shadow.clear(); for (const [k, v] of savedShadow) shadow.set(k, v);
           localNames.clear(); for (const k of savedLocals) localNames.add(k);
           const meta = '{name:"<lambda>",ps:' + Q(ps) + ',minArity:' + minA + ',async:false}';
-          return 'mkFn(function (R, L' + paramVars.map(v => ', ' + v).join('') + ') { if (++R.d > ' + MAX_DEPTH + ') throw deep(L); R.stack.push({fn:"<lambda>",file:' + Q(fileLabel || '') + ',callLine:L}); try { ' + defCode + ' return ' + bCode + '; } catch (x) { throw capErr(R, x, "<lambda>", ' + Q(fileLabel || '') + ', ' + L + '); } finally { R.stack.pop(); --R.d; } }, ' + meta + ')';
+          return 'mkFn(function (R, L' + paramVars.map(v => ', ' + v).join('') + ') { if (++R.s > R.m) throw too(R, L); if (++R.d > ' + MAX_DEPTH + ') throw deep(L); R.stack.push({fn:"<lambda>",file:' + Q(fileLabel || '') + ',callLine:L}); try { ' + defCode + ' return ' + bCode + '; } catch (x) { throw capErr(R, x, "<lambda>", ' + Q(fileLabel || '') + ', ' + L + '); } finally { R.stack.pop(); --R.d; } }, ' + meta + ')';
         }
         case 'read': case 'get': {
           const base = e.k === 'get' ? ex(e.a, L) : 'read(R, ' + !!e.here + ')', fin = e.k === 'read' && !bare ? 'copy' : '';
@@ -1853,6 +1888,7 @@
               iterHead = 'for (;;) { if (!(' + E() + ')) break; if (++R.s > R.m) throw too(R, ' + L + ');';
             }
             for (const nm of lets) if (nm !== name && nm !== idx) initVars += ' let ' + shadow.get(nm) + ' = U;';
+            if (s.k !== 'while') iterHead += step;
             const bodySrc = sts(s.body);
             shadow.clear(); for (const [k, v] of savedShadow) shadow.set(k, v);
             return '{ ' + preC.join(' ') + '\n' + iterHead + initVars + '\n' + bodySrc + '\n} }';
@@ -1864,11 +1900,12 @@
           if (s.k === 'repeat') { pre.push('const $n' + id + ' = rep(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $n' + id + '; ++$i' + id + ') {'; if (name != null) set = V(name) + ' = $i' + id + ';'; }
           else if (s.k === 'for' && s.e.k === 'range' && !s.e.by) {
             pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") rng(' + L + ', $ra' + id + ', $rb' + id + ');');
-            head = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + '$i' + id + ' < $rb' + id + '; ++$i' + id + ', ++$c' + id + ') { if (++R.s > R.m) throw too(R, ' + L + ');';
+            head = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + '$i' + id + ' < $rb' + id + '; ++$i' + id + ', ++$c' + id + ') {';
             set = V(name) + ' = $i' + id + ';' + (idx != null ? ' ' + V(idx) + ' = $c' + id + ';' : '');
           }
           else if (s.k === 'for') { pre.push('const $x' + id + ' = items(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $x' + id + '.length; ++$i' + id + ') {'; set = V(name) + ' = $x' + id + '[$i' + id + '];' + (idx != null ? ' ' + V(idx) + ' = $i' + id + ';' : ''); }
           else head = 'for (;;) { if (!(' + E() + ')) break; if (++R.s > R.m) throw too(R, ' + L + ');';
+          if (s.k !== 'while') head += step;
           const loopSrc = head + ' ' + resets(lets, String(id)) + ' ' + set + '\n' + sts(s.body) + '\n}';
           // (at the top, a run that fails inside leaves no name of a time round behind it: the console keeps the rest)
           if (o.top && lets.length) return '{ ' + pre.join(' ') + '\ntry {\n' + loopSrc + '\n' + post.join(' ') + '\n} finally { ' + resets(lets, String(id)) + ' } }';
@@ -1999,6 +2036,7 @@
           const B = cx(e.body, L);
           const D = params.map((/** @type {any} */ p) => p.default ? cx(p.default, L) : null);
           return (/** @type {any} */ v) => mkFn((/** @type {any} */ _R, /** @type {number} */ cL, /** @type {any[]} */ ...args) => {
+            if (++R.s > R.m) throw H.too(R, cL);
             if (++R.d > MAX_DEPTH) throw H.deep(cL);
             R.stack.push({ fn: '<lambda>', file: R.file || '<script>', callLine: cL });
             try {

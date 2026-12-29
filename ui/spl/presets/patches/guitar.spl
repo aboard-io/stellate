@@ -58,7 +58,7 @@ push(presets, patch({
 push(presets, patch({
   name: "Ringing nylon guitar", cat: "Guitar", group: "Acoustic guitar",
   tags: ["finger"],
-  about: "The recorded pluck fading into a modelled string that rings on; harder is brighter.",
+  about: "The recorded pluck fading into a modeled string that rings on. A harder pluck sounds brighter.",
   patch: {
     filter: 1,
     cut: 84,
@@ -343,7 +343,7 @@ push(presets, entry({
   cat: "Guitar",
   group: "Electric guitar",
   tags: ["pick"],
-  about: "A small valve amplifier turned up: clean when soft, rough when hard.",
+  about: "A small tube amp stays clean on soft notes and growls on hard ones.",
   flat: {"env":"the string shapes its own decay, and the valves hold it up"},
   patch: model_voice("overdriven-guitar"),
 }))
@@ -353,7 +353,7 @@ push(presets, entry({
   cat: "Guitar",
   group: "Electric guitar",
   tags: ["pick"],
-  about: "Every valve flat out into four big speakers. It sings and sustains.",
+  about: "A tube amp at full drive through four large speakers.",
   flat: {"env":"the string shapes its own decay, and the valves hold it up"},
   patch: model_voice("distortion-guitar"),
 }))
@@ -570,7 +570,7 @@ push(presets, plucked("Tumbi, model", {
 
 push(presets, plucked("Resonator guitar, model", {
   cat: "Guitar", group: "Acoustic guitar", home: 55, tags: ["pick", "slide"], patch: {glide: 60, glideMode: 1},
-  about: "A steel bar on six strings over an aluminium cone; notes slide into one another.",
+  about: "A steel bar on six strings over an aluminum cone. Notes slide into one another.",
 }, 32, 60, "the model shapes its own decay: the bar lets each string ring and slide"))
 
 push(presets, plucked("Pedal steel, model", {

@@ -1,5 +1,5 @@
 # @title Clav
-# @about The key pins a string against a metal stop. Soften the rubber and compare short strokes.
+# @about Harden the tangent strike. Soften the rubber tip and compare the attack.
 
 let instrument_spec = {
   family: "model",
@@ -18,7 +18,7 @@ let instrument_spec = {
   ],
   controls: [
     {key: "hammer", min: 0, max: 127, def: 64, icon: "hammer", hue: "grit",
-     label: "fitted-lab-panel-hammer", low: "fitted-lab-panel-hammer-low",
+     label: "fitted-lab-panel-tangent", low: "fitted-lab-panel-hammer-low",
      high: "fitted-lab-panel-hammer-high"},
     {key: "tip", min: 0, max: 100, def: 50, icon: "touch", hue: "tone",
      label: "fitted-lab-panel-tip", low: "fitted-lab-panel-tip-low",

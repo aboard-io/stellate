@@ -391,6 +391,13 @@ A.destLabel = (id, t, short) => {
   const sm = /^BUS ([A-P]) (PAN|DEPTH)$/.exec(id || ''), sb = sm && M.song?.buses?.[LETTERS.indexOf(sm[1])]; if (sm && sb) return sb.name + ' · ' + sm[2]; // (where a bus stands on the stage)
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)
   if (pm && tr && tr.mode === 3) { const nm = A.padName(tr, +pm[1] - 1); return short ? nm + ' MUTE' : id + ' · ' + nm; }
+  const patch = tr && patchOfT(ti);
+  if (patch?.instrument) {
+    const ui = /** @type {any} */ (window);
+    const control = ui.S88InstrumentSpecs?.[patch.instrument.id]?.controls.find(
+      (/** @type {{key:string}} */ c) => routeName('patch.instrument.controls.' + c.key, patch, tr, ti) === id);
+    if (control) return ui.S88L10n.t(control.label);
+  }
   const om = /^OP ([ABCD]) (.+)$/.exec(id || ''); // (a modelled kind's field: HAMMER, BREATH, SLIDE, LID instead of TABLE X/Y/Z)
   if (om && M.song && M.KINDS && M.kindFields) {
     const p = patchOfT(ti), op = p && p.ops && p.ops[OPN.indexOf(om[1])], fk = KEY_OF_DEST[om[2]];

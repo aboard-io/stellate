@@ -32,13 +32,14 @@ const find = (el, cls) => el?.attrs?.class === cls ? [el] :
   (el?.children || []).flat(Infinity).flatMap(child => find(child, cls));
 let drag;
 window.S88Hold = { start(e, options) { return drag = options; } };
-window.S88Plain = { h: node, choice: () => node('nav'), icon() {} };
+window.S88Plain = { h: node, choice: (label, items, value, choose) =>
+  node('nav', { label, choose }, items.map(([key]) => node('button', { key }))), icon() {} };
 window.S88MusicLabels = { noteName: String };
 const bars = [];
 window.S88Controls = { HUES: {}, ICONS: {}, control(o) {
   let v = o.value;
   bars.push(o);
-  return Object.assign(node('slider'), { sees(n) { v = n; }, stands: () => v });
+  return Object.assign(node('slider', { class: 'rg' }), { sees(n) { v = n; }, stands: () => v });
 } };
 const hammer = 'data:image/svg+xml;base64,' + readFileSync('ui/art/instruments/hammer.svg', 'base64');
 function panel(spec, section, mode = 'edit') {
@@ -65,7 +66,10 @@ test('every section has two named, movable handles synchronized with its own sli
       assert.equal(+g.tabindex, 0);
       view.sync({ [k]: min });
       const before = g.transform;
+      const shapes = () => String(svg.children.slice(0, 2));
+      const initial = shapes();
       view.sync({ [k]: max });
+      assert.notEqual(shapes(), initial, spec.id + ' ' + k + ' must change the mechanism');
       assert.notEqual(g.transform, before, spec.id + ' ' + k);
       assert.equal(+g['aria-valuenow'], max);
       assert.equal(g['aria-valuetext'], format(max));
@@ -104,6 +108,8 @@ test('touch, cancel, both axes and keyboard use the same public controls', () =>
       const end = where();
       view.sync({ [k]: min });
       const start = where();
+      const horizontal = grip.attrs['aria-orientation'] === 'horizontal';
+      assert.ok(horizontal ? end[0] > start[0] : end[1] < start[1], spec.id + ' ' + k);
       grip.fire('keydown', { key: 'ArrowUp' });
       assert.equal(values[k], min + 1);
       grip.fire('keydown', { key: 'ArrowRight', shiftKey: true });
@@ -195,13 +201,40 @@ test('live bands follow the actual operator, patch, second voice or rack', async
   }
 });
 
-test('rack modulation stays centered on the edited drum, independent of its factory slot', async () => {
+test('a stopped bow has no wave and zero roll shows one stroke', () => {
+  for (const id of ['violin', 'cello']) {
+    const { view, svg } = panel(window.S88InstrumentSpecs[id], 0);
+    view.sync({ speed: 64 });
+    const wave = () => svg.children[1].children.at(-1).attrs.d;
+    assert.match(wave(), /q[\d.]+ 0 /);
+    view.sync({ speed: 96 });
+    assert.doesNotMatch(wave(), /q[\d.]+ 0 /);
+  }
+  for (const id of ['taiko', 'agogo', 'woodblock', 'melodic-tom']) {
+    const { view, svg } = panel(window.S88InstrumentSpecs[id], 1);
+    const strokes = () => svg.children[1].children.filter(n => n.attrs.d?.includes('q')).length;
+    view.sync({ roll: 0 });
+    assert.equal(strokes(), 1, id);
+    view.sync({ roll: 50 });
+    assert.ok(strokes() > 1, id);
+  }
+});
+
+test('rack modulation stays centered on the edited drum, independent of its factory slot', async t => {
   await init(1);
   load('gm-kit');
   const { view } = panel(window.S88InstrumentSpecs['gm-kit'], 0);
+  const live = window.S88ModLive;
+  t.after(() => { window.S88ModLive = live; });
+  window.S88ModLive = { still: true, moved: () => ({ far: () => [45, 55] }) };
+  const [bar] = find(view, 'rg');
+  const now = { style: {} };
+  bar.querySelector = cls => cls === '.mv-now' ? now : { style: { setProperty() {} } };
+  bar.shareOf = n => bars[0].ofSong(n) / 100;
   view.sync({ skinslevel: 62 });
   assert.equal(bars[0].ofSong(50), 62);
   assert.equal(bars[0].ofSong(55), 67);
+  assert.equal(now.style.transform, 'translateX(67.0%)');
 });
 
 test('SPL Apply validates in isolation and undo restores all eight values', async () => {
@@ -220,6 +253,12 @@ test('SPL Apply validates in isolation and undo restores all eight values', asyn
   editor.setSelectionRange = (a, b) => { editor.selection = editor.value.slice(a,b); };
   const apply = find(view, 'pl-b ml-apply')[0].attrs.onclick;
   const source = editor.value;
+  assert.equal(editor.attrs['aria-errormessage'], find(view, 'ml-error')[0].attrs.id);
+  assert.match(editor.attrs['aria-keyshortcuts'], /Meta\+Enter/);
+  editor.value = source + 'instrument_state.controls.pressure = 41';
+  await apply();
+  assert.match(editor.selection, /pressure = 41/);
+  assert.deepEqual(read(), start);
   for (const draft of ['let x = 1\nlet x = @', source.replace('"def":40', '"def":400')]) {
     editor.value = draft;
     await apply();
@@ -237,4 +276,138 @@ test('SPL Apply validates in isolation and undo restores all eight values', asyn
   assert.deepEqual(read().controls, { ...start.controls, pressure: 44, speed: 97 });
   Doc.undo();
   assert.deepEqual(read(), start);
+});
+
+test('typed display values retain direction, units and Fluent isolates', () => {
+  const bar = (id, key) => {
+    panel(window.S88InstrumentSpecs[id], 0, 'play');
+    return bars.find(b => b.k === key);
+  };
+  const { parse } = bar('melodic-tom', 'pan');
+  assert.equal(parse('20.5 R'), 20.5);
+  assert.equal(parse('+20 R'), 20);
+  assert.equal(parse('0 L'), 0);
+  assert.ok(Number.isNaN(parse('20 Right')));
+  const strike = bar('concert-grand', 'strike');
+  assert.equal(strike.parse('\u206810\u2069% of string'), strike.parse('10%'));
+  assert.ok(Number.isFinite(strike.parse('10%')));
+  const level = bar('celesta', 'level');
+  assert.equal(level.parse('-6 db'), 50);
+  assert.equal(level.parse('-inf dB'), 0);
+  const rotor = bar('rock-organ', 'rotor');
+  assert.equal(rotor.format(100), '6.72 Hz');
+  assert.ok(Number.isFinite(rotor.parse('2 hz')));
+  assert.ok(Number.isFinite(bar('trombone', 'slide').parse('50 MS')));
+  for (const id of ['distortion-guitar', 'overdriven-guitar'])
+    assert.equal(bar(id, 'coil').format(50), '4.16 cm');
+  assert.equal(bar('finger-bass', 'coil').format(7), '6.24 cm');
+});
+
+test('grips describe the section and leave clamped edits alone', () => {
+  const spec = window.S88InstrumentSpecs.violin;
+  const { svg, grips, values } = panel(spec, 0);
+  assert.equal(svg.attrs['aria-label'], spec.groups[0].label);
+  const g = grips[0];
+  assert.equal(g.attrs['data-song'], bars[0].song);
+  assert.ok(g.attrs['aria-description']);
+  g.fire('keydown', { key: 'End' });
+  assert.equal(values.pressure, bars[0].max);
+  delete values.pressure;
+  g.fire('keydown', { key: 'ArrowUp' });
+  assert.equal(values.pressure, undefined);
+  g.fire('keydown', { key: 'PageDown' });
+  assert.equal(values.pressure, bars[0].max - 10);
+});
+
+// Mount the DAW adapter with its normal document and a minimal dock.
+function dock(U) {
+  const src = readFileSync('ui/daw-devices.js', 'utf8');
+  return Function('W', 'M', 'S', 'U', 'TR', 'msg', 'paint', 'g',
+    src.slice(src.indexOf('const labViews'), src.indexOf('/** ID: a bus')) + 'return modelLab;')
+    (window, M, () => M.song, U, { midiInto: () => -1 }, k => k, () => {}, { edit: A.editBy });
+}
+
+test('two identical instruments retain their own section, labels and new song paths after removal', async () => {
+  const { C } = await import('./hosts-kit.mjs');
+  await init(1);
+  load('gm-kit');
+  await C.exec('track.duplicate', { t: 0 });
+  const U = { t: 0 }, box = node('dock');
+  const draw = dock(U);
+  const labels = t => {
+    U.t = t;
+    bars.length = 0;
+    draw(box);
+    return bars.map(b => [b.label, b.song, b.id]);
+  };
+  const first = labels(0);
+  find(box,'lab-btn')[2].attrs.onclick();
+  const next = labels(1);
+  assert.notEqual(first[0][2], next[0][2]);
+  bars.length = 0;
+  find(box,'lab-btn')[1].attrs.onclick();
+  const moved = bars.map(b => [b.label, b.song.replace('tracks.1.', 'tracks.0.'), b.id.replace('tracks.1.', 'tracks.0.')]);
+  assert.equal(moved.length, 2);
+  await C.exec('track.remove', { t: 0 }, { confirmed: true });
+  assert.deepEqual(labels(0), moved);
+  const key = window.S88InstrumentSpecs['gm-kit'].controls[0].label;
+  assert.equal(A.knobAt(first[0][1]).name, window.S88L10n.t(key));
+  assert.equal(A.destLabel('RACK 1', 0), window.S88L10n.t(key));
+});
+
+test('live values stay out of SPL and a standalone host receives only the changed key', async () => {
+  const spec = window.S88InstrumentSpecs.violin;
+  const saved = window.S88InstrumentKit.createInstrument(spec);
+  const edits = [];
+  const view = window.S88ModelLab.face({
+    spec, values: saved.controls, t: k => k, art: {},
+    source: controls => window.S88InstrumentKit.instrumentToSpl({ ...saved, controls }),
+    change: (k, v) => edits.push([k, v]),
+  });
+  view.isConnected = true;
+  find(view, 'rg')[0].sees(90);
+  const header = find(view, 'ff-head')[0];
+  header.children.at(-1).attrs.choose('spl');
+  const [code] = find(view, 'ml-source');
+  assert.equal(code.value, window.S88InstrumentKit.instrumentToSpl(saved));
+  code.value = code.value.replace('pressure: 40', 'pressure: 41');
+  view.sync(saved.controls);
+  assert.match(code.value, /pressure: 41/, 'ending a preview keeps the draft');
+  await find(view, 'pl-b ml-apply')[0].attrs.onclick();
+  assert.deepEqual(edits, [['pressure', 41]]);
+});
+
+test('key repeats merge until release and a paired drag undoes both axes together', async () => {
+  await init(1);
+  load('violin');
+  const box = node('dock');
+  dock({ t: 0 })(box);
+  const [grip] = find(box, 'ml-grip');
+  const read = () => M.song.tracks[0].patch.instrument.controls;
+  for (let i = 0; i < 2; i++) {
+    grip.fire('keydown', { key: 'ArrowUp' });
+    grip.fire('keydown', { key: 'ArrowUp' });
+    grip.fire('keyup', { key: 'ArrowUp' });
+  }
+  assert.equal(read().pressure, 44);
+  Doc.undo();
+  assert.equal(read().pressure, 42);
+  box.children[0].sync(read());
+  const prior = { ...read() };
+  grip.fire('pointerdown', { isPrimary: true, button: 0, timeStamp: 100, clientX: 0, clientY: 0 });
+  drag.move({ clientX: 18, clientY: -16 });
+  drag.end();
+  assert.notEqual(read().speed, prior.speed);
+  assert.notEqual(read().pressure, prior.pressure);
+  Doc.undo();
+  assert.deepEqual(read(), prior);
+});
+
+test('the pad picker leaves model instruments on playable tracks', async () => {
+  await init(1);
+  const picks = kind => A.presetPicker({ t: 0, for: kind }).items;
+  const pads = picks('pad');
+  assert.ok(pads.length);
+  assert.ok(pads.every(p => !p.rec.patch.instrument));
+  assert.ok(picks('patch').some(p => p.rec.patch.instrument?.id === 'gm-kit'));
 });
