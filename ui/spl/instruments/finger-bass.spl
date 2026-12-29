@@ -1,5 +1,5 @@
 # @title Finger bass
-# @about Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge.
+# @about Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound.
 
 let instrument_spec = {
   family: "model",
@@ -7,8 +7,8 @@ let instrument_spec = {
   title: "fitted-lab-name-finger-bass",
   preview: 43,
   groups: [
-    {label: "fitted-lab-pair-panel-pick",
-     about: "fitted-lab-pair-panel-pick-about"},
+    {label: "fitted-lab-pair-panel-fingers",
+     about: "fitted-lab-pair-panel-fingers-about"},
     {label: "fitted-lab-pair-panel-sustain",
      about: "fitted-lab-pair-panel-sustain-about"},
     {label: "fitted-lab-pair-panel-coil",
@@ -18,7 +18,7 @@ let instrument_spec = {
   ],
   controls: [
     {key: "pick", min: 0, max: 127, def: 64, icon: "touch", hue: "grit",
-     label: "fitted-lab-panel-pick", low: "fitted-lab-panel-pick-low",
+     label: "fitted-lab-panel-finger", low: "fitted-lab-panel-pick-low",
      high: "fitted-lab-panel-pick-high"},
     {key: "pluck", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
      label: "fitted-lab-panel-pluck", low: "fitted-lab-panel-pluck-low",

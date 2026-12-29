@@ -66,8 +66,8 @@ D.DAC_TIP = { LADDER: 'A 16-bit converter at 39 kHz: a little warm and grainy', 
 // nearest (slendro's five) or the white keys (pelog's seven).
 /** N equal steps up to TURN, in cents, as the tuning line writes them (ui/os/music/tuning-line.js, which reads what is typed and need not run for this list) @param {number} n @param {number} turn */
 const equal = (n, turn) => Array.from({ length: n }, (_, i) => Math.round(turn * (i + 1) / n * 1e5) / 1e5);
-/** @type {TuningPreset[]} */
-const BUILT = (() => {
+/** @returns {TuningPreset[]} */
+const builtTunings = () => {
   const OLD = 'HISTORICAL / JUST', XEN = 'EDO / XEN', MAQAM = 'MAQAM / DASTGAH', GAMELAN = 'GAMELAN';
   /** @param {string} name @param {number[]} c @param {string} tip @returns {TuningPreset} */
   const twelve = (name, c, tip) => ({ name, tip, group: /^(JUST|PYTH|MEAN)/.test(name) ? OLD : MAQAM, t: { name, scale: c.slice(1).concat(1200), keyed: 1 } });
@@ -93,11 +93,11 @@ const BUILT = (() => {
     { name: 'SLENDRO', group: GAMELAN, tip: 'Gamelan slendro: five near-equal steps, each key the nearest', t: { name: 'SLENDRO', scale: [240, 480, 720, 960, 1200], map: [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5], size: 12, octave: 5, keyed: 1 } },
     { name: 'PELOG', group: GAMELAN, tip: 'Gamelan pelog: seven uneven steps on the white keys', t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
   ];
-})();
+};
 // ...and the theory shelf's (ui/spl/theory: each a record with its place, its maker and its sources), after them: its tunings, and
 // its scales whose notes stand between the keys. The same steps are listed once, and found by either name
-D.TUNINGS = (() => {
-  const list = BUILT.map(b => ({ ...b, also: /** @type {string[]} */ ([]) })), W = window.S88World, shelf = W && /** @type {any} */ (window).S88TheoryShelf?.list || [];
+const tuningPresets = () => {
+  const list = builtTunings().map(b => ({ ...b, also: /** @type {string[]} */ ([]) })), W = window.S88World, shelf = W && /** @type {any} */ (window).S88TheoryShelf?.list || [];
   const PLACE = /** @type {Record<string, string>} */ ({ arab: 'MAQAM / DASTGAH', iran: 'MAQAM / DASTGAH', turkey: 'MAQAM / DASTGAH', java: 'GAMELAN', bali: 'GAMELAN', new: 'EDO / XEN', europe: 'HISTORICAL / JUST', greece: 'HISTORICAL / JUST' });
   const group = (/** @type {any} */ x, /** @type {any} */ t) => Math.abs(t.scale.at(-1) - 1200) > 5 ? 'EDO / XEN' : PLACE[x.id.split('/')[1]] || 'AROUND THE WORLD';
   const near = (/** @type {any} */ a, /** @type {any} */ b) => !!a && a.scale.length === b.scale.length && !a.map === !b.map && a.keyed === b.keyed && a.scale.every((/** @type {number} */ c, /** @type {number} */ i) => Math.abs(c - b.scale[i]) < 0.06);
@@ -109,7 +109,18 @@ D.TUNINGS = (() => {
     const taken = list.some(b => b.name === name), place = x.id.split('/')[1].toUpperCase().replace(/-/g, ' '); list.push({ name: taken ? (name + ', ' + place).slice(0, 24) : name, also: taken ? [name] : [], group: group(x, t), tip: '', t: { ...t, name: taken ? (x.name + ', ' + place[0] + place.slice(1).toLowerCase()).slice(0, 24) : t.name }, id: x.id });
   }
   return list;
-})();
+};
+// A song keeps its tuning. The catalog needs the theory shelf only on first use.
+/** @param {TuningPreset[]} value */
+const keepTunings = value => {
+  Object.defineProperty(D, 'TUNINGS', { value, writable: true });
+  return value;
+};
+Object.defineProperty(D, 'TUNINGS', {
+  configurable: true, enumerable: true,
+  get: () => keepTunings(tuningPresets()),
+  set: keepTunings
+});
 /** a tuning by its name, or as it is typed on the tuning line: undefined where it cannot be read, null for equal twelve */
 D.tuningNamed = name => { const r = window.S88TuningLine.read(String(name || '')); return r.error ? undefined : r.t; };
 // which built-in a tuning is, -1: an imported one, 0: none (equal). By its name; or by the notes, where the theory shelf

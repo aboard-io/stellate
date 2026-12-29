@@ -15,7 +15,10 @@ export function machine() {
     const quiet = async f => { const e = console.error; console.error = () => {}; try { return await f(); } finally { console.error = e; } };
     /** a script from an empty song: { ok, out, error, line, before, after }; `script`: run as a file is, not as lines at a console (its limits, and a name made twice) */
     const run = (src, o = {}) => quiet(async () => {
-      const U = w.S88State.U; w.S88Doc.load(w.S88App.clone(blank)); Object.assign(U, { track: 0, page: 'notes', pad: 0, op: 0 }); U.arrange.at = 0;
+      // Studio commands can leave their own command scope active across song loads.
+      const U = w.S88State.U;
+      if (U.room.id) await C.exec('studio.leave', {}, { confirmed: true });
+      w.S88Doc.load(w.S88App.clone(blank)); Object.assign(U, { track: 0, page: 'notes', pad: 0, op: 0 }); U.arrange.at = 0;
       for (const name of ['counterpoint', 'harmony', 'bass', 'drums']) await C.exec('course.forget', { name }, { confirmed: true }); // (a course keeps its drafts from one run to the next)
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
       const before = JSON.stringify(w.S88.song); let r, timer; Doc.begin();

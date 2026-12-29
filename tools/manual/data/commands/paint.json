@@ -828,8 +828,8 @@
   "paint.photo.set": {
    "about": "Changes one setting of how the photo is made into a picture.",
    "args": {
-    "key": "\"fit\", \"zoom\", \"x\", \"y\", \"bright\", \"contrast\", \"poster\", \"colours\", \"dither\" or \"own\".",
-    "value": "\"bright\", \"contrast\", \"x\" and \"y\" run from -100 to 100, \"zoom\" from 100 to 800 percent, \"colours\" from 2 to 255 and \"poster\" from 2 to 16. \"fit\" is 0 FILL, 1 FIT or 2 STRETCH. \"dither\" is 0 NONE, 1 a pattern of 4 by 4, 2 a pattern of 8 by 8 or 3 DIFFUSE. \"own\" is 0 for the colors of the picture or 1 for a palette made from the photo."
+    "key": "\"fit\", \"zoom\", \"x\", \"y\", \"bright\", \"contrast\", \"poster\", \"colors\", \"dither\" or \"own\".",
+    "value": "\"bright\", \"contrast\", \"x\" and \"y\" run from -100 to 100, \"zoom\" from 100 to 800 percent, \"colors\" from 2 to 255 and \"poster\" from 2 to 16. \"fit\" is 0 FILL, 1 FIT or 2 STRETCH. \"dither\" is 0 NONE, 1 a pattern of 4 by 4, 2 a pattern of 8 by 8 or 3 DIFFUSE. \"own\" is 0 for the colors of the picture or 1 for a palette made from the photo."
    },
    "needs": "a photo from `paint.photo.import` or `paint.photo.take`.",
    "example": "paint.slot value=0\npaint.stroke points=[[60, 60], [260, 140]] tool=\"SOLIDOVAL\" colour=2\npaint.photo.take\npaint.photo.set key=\"contrast\" value=40",

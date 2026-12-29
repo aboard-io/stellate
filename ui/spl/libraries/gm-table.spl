@@ -119,7 +119,7 @@ def _gm_rows()
     ["Bagpipe", "Bagpipe", "Woodwind", "Oboe and bassoon", "model", "Bagpipe, model", -4.7, 1],
     ["Fiddle", "Fiddle", "Strings", "Fiddles", "model", "Fiddle, model", -11, 1],
     ["Shanai", "Shehnai", "Woodwind", "Oboe and bassoon", "model", "Shehnai, model", 4.7, 0],
-    ["Tinkle Bell", "Tinkle bell", "Mallets", "Bells", "model", "Crotales, model", 13.5, 0],
+    ["Tinkle Bell", "Tinkle bell", "Mallets", "Bells", "model", "Crotales, model", 11.5, 0],
     ["Agogo", "Agogo", "Mallets", "Bells", "model", "Agogo, model", 8.5, 1],
     ["Steel Drums", "Steel drums", "Mallets", "Mallets", "model", "Steel pan, model", 6.8, 1],
     ["Woodblock", "Woodblock", "Mallets", "Mallets", "model", "Woodblock, model", 20, 1],

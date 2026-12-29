@@ -466,7 +466,7 @@ design.use
 
 Listen for the three pitches that ring after each drum. Read [Eight strings](#spl:effects/eight-strings/in).
 
-- A copy counts towards the limits. Three calls of a function with one line use three of the 8 lines, and their lengths add up.
+- A copy counts toward the limits. Three calls of a function with one line use three of the 8 lines, and their lengths add up.
 - A `state` starts at a fixed number, and a `line` has a fixed length.
 - A `state` or a `line` cannot be declared in an `if`.
 
@@ -865,7 +865,7 @@ Read [Second string](#spl:effects/string/in), [Key swell](#spl:effects/key-swell
 
 ## The front of the effect
 
-These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The song keeps them with the effect. The box of the effect in the tab [**Devices**](effects-rack.md#adding-an-effect) has a knob for each `knob` line, in the same order, from 0 to 100.
+These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The song keeps them with the effect. The box of the effect in the tab [**FX**](effects-rack.md#adding-an-effect) has a knob for each `knob` line, in the same order, from 0 to 100.
 
 Table: The lines that describe the front
 
@@ -954,8 +954,8 @@ Table: Controls
 | --- | --- | --- |
 | `scaled(KNOB)` | No | The value of the knob in the range of its `control` line. |
 | `slideKnob(KNOB)` | Yes | The knob, moved evenly across each block. |
-| `glide(target, amount)` | Yes | A value that moves towards its target. It is never below 0. |
-| `lag(signal, amount)` | Yes | A signal that moves towards its input, from 0. The amount is a fixed number from 0 to 1. |
+| `glide(target, amount)` | Yes | A value that moves toward its target. It is never below 0. |
+| `lag(signal, amount)` | Yes | A signal that moves toward its input, from 0. The amount is a fixed number from 0 to 1. |
 
 Table: Filters
 

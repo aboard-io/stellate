@@ -1,4 +1,4 @@
-# The score
+# Notation
 
 <!-- guide -->
 
@@ -8,16 +8,21 @@
 
 Read one part, compare players, write a melody, or exchange a score with another musician. Each line of music is a system. Scroll down to read on. During playback the page follows the system that is playing.
 
-## The Score room
+## Write on the staff
 
 Choose **Notation** in the view bar. Pick a player or press **All** for the full score. A keyboard part can show both hands. Drums have a percussion staff with crosses for cymbals and hi-hats.
 
+To write a quarter note:
+
 1. Choose **Note** and a length. For a quarter note, choose **1/4**.
+   The next note takes the selected length.
 2. Press the staff where the note starts. Drag higher or lower to change pitch.
 3. Choose **Select** and press a note to hear it. **Markings** adds a dynamic, fingering, or a word under the note.
 4. Choose **Rest** to write a rest in a gap. **Erase** removes a note or a written rest.
 
 Open **More** on a narrow screen to reach the other controls.
+
+Table: Notation controls
 
 | Control | What it does |
 | --- | --- |
@@ -42,11 +47,11 @@ Choose **File**, then **MusicXML** to see the song as text. Paste a complete sco
 
 Choose **File** and **Score as SVG** to save a drawing of the selected parts. Open the drawing in a browser to print it.
 
-To keep editing the song in a notation program, choose **Song as MusicXML** or **Song as Compressed MusicXML**. The compressed file ends in `.mxl`. The same menu imports [MusicXML and MIDI files](files.md).
+To keep editing the song in a notation program, choose **Song as MusicXML (.musicxml)** or **Song as Compressed MusicXML (.mxl)**. The compressed file ends in `.mxl`. The same menu imports [MusicXML and MIDI files](files.md).
 
 ## In SPL
 
-A cell on a page of this manual can show its notes on a staff. This one writes a tune of four bars with [`phrase.put`](ref/cmd-pattern.md#phrase-put), and its words. Notice the rest in the last bar.
+A cell on a page of this manual can show its notes on a staff. This one writes a tune of four bars with [`phrase.put`](ref/cmd-pattern.md#phrase-put). Notice the rest in the last bar.
 
 ```spl staff
 use "songs"
@@ -72,6 +77,8 @@ abc
 The page shows the patterns before [mangles](mangles.md) change how they play. Recordings have no staff. MusicXML uses the written pitch of a transposing part.
 
 ## Related topics
+
+- [Notation commands](ref/cmd-notation.md) edit a printed part from SPL.
 
 - [Notes and the note editor](notes.md)
 - [Taking scores apart](scores.md)

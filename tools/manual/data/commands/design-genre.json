@@ -307,7 +307,7 @@
     "low": "0 to 100",
     "high": "0 to 100"
    },
-   "example": "design.genre.blank\ndesign.genre.motion member=2 type=\"BBD\" low=8 high=24",
+   "example": "design.genre.blank\ndesign.genre.motion member=2 type=\"DELAYLAB\" low=8 high=24",
    "see": [
     "design.genre.colour",
     "design.genre.member"

@@ -1,0 +1,82 @@
+{
+ "about": "Choose chords, transitions and modulation shapes for the Canvas.",
+ "functions": {
+  "sticky_kinds": {
+   "about": "Lists the types of Canvas cards.",
+   "params": {},
+   "example": "use \"sticky\"\nsay sticky_kinds()"
+  },
+  "chord_moods": {
+   "about": "Lists chord colors for the chord picker.",
+   "params": {},
+   "example": "use \"sticky\"\nsay chord_moods()"
+  },
+  "chord_qual_groups": {
+   "about": "Groups the available chord qualities.",
+   "params": {},
+   "example": "use \"sticky\"\nsay chord_qual_groups()"
+  },
+  "chord_progressions": {
+   "about": "Lists progressions by scale degree.",
+   "params": {},
+   "example": "use \"sticky\"\nsay chord_progressions()"
+  },
+  "tx_groups": {
+   "about": "Groups the transition effects.",
+   "params": {},
+   "example": "use \"sticky\"\nsay tx_groups()"
+  },
+  "fx_stickies": {
+   "about": "Lists the effect curves available for a note.",
+   "params": {},
+   "example": "use \"sticky\"\nsay fx_stickies()"
+  },
+  "mod_stickies": {
+   "about": "Lists reusable modulation shapes.",
+   "params": {},
+   "example": "use \"sticky\"\nsay mod_stickies()"
+  },
+  "mood_of": {
+   "about": "Finds a chord color by key.",
+   "params": {
+    "key": "Mood identifier"
+   },
+   "example": "use \"sticky\"\nsay mood_of(\"bright\")"
+  },
+  "tx_feel": {
+   "about": "Finds the family of a transition.",
+   "params": {
+    "mode": "Transition name"
+   },
+   "example": "use \"sticky\"\nsay tx_feel(\"CUT\")"
+  },
+  "tx_modes_all": {
+   "about": "Lists every transition mode.",
+   "params": {},
+   "example": "use \"sticky\"\nsay tx_modes_all()"
+  },
+  "progressions_in": {
+   "about": "Selects progressions from one group.",
+   "params": {
+    "group": "Group name"
+   },
+   "example": "use \"sticky\"\nsay progressions_in(\"pop\")"
+  },
+  "stickies_of": {
+   "about": "Lists cards of one kind.",
+   "params": {
+    "kind": "Card type"
+   },
+   "example": "use \"sticky\"\nsay stickies_of(\"chord\")"
+  },
+  "apply_mood": {
+   "about": "Copies a chord and applies a mood.",
+   "params": {
+    "chord": "Source chord",
+    "mood_key": "Mood identifier",
+    "is_minor_key": "Whether the key is minor"
+   },
+   "example": "use \"sticky\"\nsay apply_mood({root:0}, \"bright\", false)"
+  }
+ }
+}

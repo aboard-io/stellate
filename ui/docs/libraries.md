@@ -31,7 +31,7 @@ The library in this chapter makes the patterns of English bell ringing. Each rou
 `swap` takes one round and changes neighbors over, in pairs, from the first or the second place. It returns a new list and leaves the old one as it was.
 
 ```spl
-# one round with neighbours swapped in pairs, from place FROM (0 or 1)
+# one round with neighbors swapped in pairs, from place FROM (0 or 1)
 def swap(round_, from)
   let out = copy(round_)
   for i in from..len(out) - 1 by 2

@@ -38,13 +38,50 @@ const by = new Map(LIST.map(x => [x.id, x]));
 const of = (/** @type {any} */ u) => by.get((u && u.type) || 'NOTES') || LIST[0];
 /** the SUB's fields for the schema @param {any} b its builders */
 const fields = b => Object.assign({ type: b.oneOf(LIST.map(x => x.id), 'NOTES') }, ...LIST.filter(x => x.field).map(x => ({ [x.field]: x.schema(b) })));
-/** a pattern with a SUB that makes its own notes, as section sec plays it: the notes of each time round, n of them at most;
- * null for any other pattern (for the timeline's clips and the MIDI as written) */
-function grown(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ pat, /** @type {number} */ sec, n = 64) {
-  const own = ((pat && pat.subs) || []).filter((/** @type {any} */ u) => of(u).own); if (!own.length) return null;
-  const drum = s.tracks[t].mode === 3, x = s.sections[sec], from = root.S88Edits.playsBefore(s, t, sec), len = Math.max(1, pat.len || 16), rounds = Math.min(n, Math.ceil((x.bars || 4) * (x.repeat || 1) * 16 / len));
-  return Array.from({ length: rounds }, (_, i) => pat.notes.concat(...own.map((/** @type {any} */ u) => of(u).notes(s, drum, u, from + i, s.tracks[t]))));
+// The worker needs just the initial pass and dice for each section.
+// Variants count from the local pass. LIFE counts earlier visits too,
+// then pictureAt and the automaton apply every, end and the run length.
+const generations=new WeakMap();
+function bySection(/** @type {Song} */ s) {
+  if (generations.has(s)) return generations.get(s);
+  const scenes=new Map((s.scenes||[]).map(sc=>[sc.id,sc]));
+  const rows=s.tracks.map((tr,t)=>{
+    if (!tr.patterns?.some(p=>p.subs?.length)) return null;
+    const div=root.S88._internal.DIV_STEPS[tr.div??1], before=new Map();
+    let start=0;
+    return s.sections.map(({scene,bars,repeat})=>{
+      const p=scenes.get(scene)?.pats[t]??-1, pat=tr.patterns[p];
+      const at=tr.clock==='FREE'?0:start, steps=Math.round(bars*(repeat||1)*16/div);
+      start+=steps;
+      if (!pat?.subs?.length) return null;
+      const plays=before.get(p)||0;
+      if (tr.clock!=='FREE') before.set(p,plays+Math.ceil(steps/pat.len));
+      return {plays,die:[s.seed??1,t,p,at]};
+    });
+  });
+  const result=rows.some(Boolean)?rows:null;
+  generations.set(s,result);
+  return result;
 }
-root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: (/** @type {string} */ id) => by.get(id), of, fields, grown };
+// Arrangement exporters ask for one pass at a time, including a partial FREE pass.
+function grown(/** @type {Song} */ s, /** @type {number} */ t, /** @type {any} */ pat, /** @type {number} */ sec) {
+  const when=bySection(s)?.[t]?.[sec];
+  if (!when) return null;
+  const tr=s.tracks[t], x=s.sections[sec], size=pat.len*root.S88._internal.DIV_STEPS[tr.div??1];
+  const start=tr.clock==='FREE'?s.sections.slice(0,sec).reduce((n,q)=>n+q.bars*(q.repeat||1),0)*16:0;
+  const music=/** @type {typeof S88CellMusic} */ (root.S88CellMusic || require('./cell-music.js'));
+  const read=music.reader(s,t,pat,when);
+  const at=(/** @type {number} */ pass)=>read(pass*pat.len,(pass+1)*pat.len)
+    .filter(h=>!h.quiet).map(h=>{
+      // A pad with a length of its own goes round inside the pattern.
+      const s=h.x-pass*pat.len;
+      return s===h.q.s?h.q:{...h.q,s};
+    });
+  return {...when,at,forEach(/** @type {(notes:Note[],i:number)=>void} */ visit) {
+    const first=Math.floor(start/size+1e-9), end=(start+x.bars*(x.repeat||1)*16)/size;
+    for (let pass=first;pass<end-1e-9;pass++) visit(at(pass),pass-first);
+  }};
+}
+root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: (/** @type {string} */ id) => by.get(id), of, fields, grown, bySection };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SubTypes;
 })(typeof window !== 'undefined' ? window : globalThis);

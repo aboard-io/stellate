@@ -1,0 +1,18 @@
+{
+ "about": "Choose a distortion curve and set up a gain stage.",
+ "functions": {
+  "bends": {
+   "about": "Lists the transfer curves for a drive stage.",
+   "params": {},
+   "example": "use \"lab-parts\"\nsay bends()"
+  },
+  "stage": {
+   "about": "Builds the controls for a drive stage.",
+   "params": {
+    "n": "Part number",
+    "start": "Curve index"
+   },
+   "example": "use \"lab-parts\"\nsay stage(1,2)"
+  }
+ }
+}

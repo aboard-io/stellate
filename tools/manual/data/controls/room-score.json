@@ -1,51 +1,53 @@
 {
- "title": "The Score room",
+ "title": "Notation",
  "about": "Shows the notes as sheet music, for one part or for the whole song.",
  "address": "#room:score/in",
  "in": ".nroom",
  "controls": [
   {
-   "name": "Sounds",
-   "range": "ON, OFF",
-   "about": "Chooses the tracks that have a staff.",
-   "on": "/^(drums|bass|keys|pad|texture|lead|singer|choir)$/"
+   "name": "Player",
+   "range": "One player or All",
+   "about": "Choose the staves to read."
   },
   {
-   "name": "Shows",
-   "range": "One part, Whole song",
-   "about": "Chooses how much the score shows."
+   "name": "Tool",
+   "range": "Select, Note, Rest, Erase",
+   "about": "Choose what a press on the staff does."
   },
   {
-   "name": "Part",
-   "range": "Each part of the song",
-   "about": "Chooses the part.",
-   "sometimes": true
+   "name": "Duration",
+   "range": "Note lengths",
+   "about": "Set the length for the next note or rest."
   },
   {
-   "name": "Beats in a bar",
-   "range": "32 choices",
-   "about": "Sets the top number of the time signature."
+   "name": "Note options",
+   "range": "Menu",
+   "about": "Choose a dot, tie, triplet or accidental."
   },
   {
-   "name": "What note a beat is",
-   "range": "1, 2, 4, 8, 16",
-   "about": "Sets the bottom number of the time signature."
+   "name": "Score setup",
+   "range": "Menu",
+   "about": "Set the meter, key, tempo or clef. Choose a section or insert a bar."
   },
   {
-   "name": "Text",
-   "range": "ON, OFF",
-   "about": "Shows the score as words that you can edit."
+   "name": "Markings",
+   "range": "Menu",
+   "about": "Add a dynamic, fingering or lyric to a note."
   },
   {
-   "name": "Save",
-   "range": "Button",
-   "about": "Saves what you see as a picture, in an SVG file."
+   "name": "Repeats",
+   "range": "Menu",
+   "about": "Mark a passage to repeat, choose an ending or set a jump."
   },
   {
-   "name": "The score",
-   "range": "Staves",
-   "about": "Shows the notes. Press one to choose it. The up and down arrows move it by a step of the scale.",
-   "on": "/^Score\\. /"
+   "name": "Smaller, Larger",
+   "range": "Buttons",
+   "about": "Fit more or fewer bars on each line."
+  },
+  {
+   "name": "File",
+   "range": "Menu",
+   "about": "Import a score, edit MusicXML or save the score as SVG, MusicXML or compressed MusicXML."
   }
  ]
 }

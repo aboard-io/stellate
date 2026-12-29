@@ -174,22 +174,25 @@ const items = (g, el) => {
     on: !!km && km.preset() === name,
     go: () => { if (km) { km.setPreset(name); if (g.say) g.say(keymaps[name]()); } },
   })), ...(km && Object.keys(km.overrides()).length ? ['-', { label: msg('song-menu-reset-shortcuts'), go: () => km.clearOverrides() }] : [])], { label: msg('song-menu-shortcuts-title') });
-  const C = window.S88C, A = window.S88App, small = innerWidth < 821, metro = !!M.transport?.metro, keys = id => km?.keysOf(id);
+  const C = window.S88C, A = window.S88App, bar = el?.closest('header.bar'), small = (bar?.clientWidth || innerWidth) < 821, metro = !!M.transport?.metro, keys = id => km?.keysOf(id);
   // (what the bar of a phone has no room for)
   const its = g.inHand?.();
-  const playing = small && its ? [
+  // Use the bar itself so a narrower pane and a resized window agree.
+  const absent = (key, width) => bar ? !bar.querySelector('[data-k=' + key + ']') : innerWidth <= width;
+  const playing = its ? (small ? [
     { label: msg('app-undo'), off: !its.canUndo(), go: () => g.undo() },
-    '-'] : small ? [
-    { label: msg('app-undo'), off: !window.S88Doc.canUndo(), go: () => C.exec('edit.undo') },
-    { label: msg('app-redo'), off: !window.S88Doc.canRedo(), go: () => C.exec('edit.redo') },
-    { label: msg('app-back-to-start'), go: () => g.goBar(0) },
-    { label: msg('bar-metronome'), check: true, on: metro, go: () => C.exec('transport.metro') },
-    A.capture.fresh() && { label: msg('keep-playing') + '…', go: () => window.S88Performance.keep(g, el) },
-    '-',
-    { label: msg('app-tempo') + '…', go: () => g.tempoMenu(el) },
-    { label: msg('song-menu-metre') + '…', go: () => g.meterMenu(el) },
-    { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
-    '-'] : [];
+    '-'] : []) : [
+    small && { label: msg('app-undo'), off: !window.S88Doc.canUndo(), go: () => C.exec('edit.undo') },
+    small && { label: msg('app-redo'), off: !window.S88Doc.canRedo(), go: () => C.exec('edit.redo') },
+    absent('start', 960) && { label: msg('app-back-to-start'), go: () => g.goBar(0) },
+    absent('metro', 960) && { label: msg('bar-metronome'), check: true, on: metro, go: () => C.exec('transport.metro') },
+    absent('capture', 1560) && A.capture.fresh() && { label: msg('keep-playing') + '…', go: () => window.S88Performance.keep(g, el) },
+    small && '-',
+    small && { label: msg('app-tempo') + '…', go: () => g.tempoMenu(el) },
+    small && { label: msg('song-menu-metre') + '…', go: () => g.meterMenu(el) },
+    absent('key-menu', 1090) && { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
+  ].filter(Boolean);
+  if (!its && playing.length) playing.push('-');
   const versions = async () => {
     const l = await window.S88KeptSong.getSnapshots();
     if (!l.length) return g.say(msg('song-menu-earlier-none'));
@@ -220,6 +223,7 @@ const items = (g, el) => {
     ...[['chords', msg('tabs-chords')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
     '-',
     { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
+    { label: msg('song-menu-open-source'), go: () => C.exec('help.credits') },
     { label: msg('song-menu-language'), go: langMenu },
     { label: msg('song-menu-note-naming'), go: noteMenu },
     { label: msg('song-menu-shortcuts'), go: keymapMenu },

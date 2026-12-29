@@ -274,9 +274,13 @@ static bool functionWord(const std::string& w0) {
         "would", "can", "could", "shall", "should", "may", "might", "must", "i", "me", "my", "you", "your", "he", "him",
         "his", "she", "her", "it", "its", "we", "us", "our", "they", "them", "their", "this", "that", "these", "those",
         "some", "all", "no", "not", "so", "if", "than", "then", "up", "out", "into", "over", "under" };
-    std::string w;
-    for (char ch : w0) if (std::isalpha(static_cast<unsigned char>(ch))) w += char(std::tolower(static_cast<unsigned char>(ch)));
-    for (const char* f : FW) if (w == f) return true;
+    char w[sizeof("should")]; // longest entry, plus terminator
+    size_t n = 0;
+    for (unsigned char ch : w0) if (std::isalpha(ch)) {
+        if (n == sizeof(w) - 1) return false;
+        w[n++] = char(std::tolower(ch));
+    }
+    for (const char* f : FW) if (std::string_view(w, n) == f) return true;
     return false;
 }
 
@@ -344,6 +348,18 @@ static void chooseStroke(Throw& hand, int key, int previous) {
     const int step = std::abs(key - previous);
     if (hand.length < .32f && (step == 0 || (step > 2 && hand.length > .075f)))
         hand.join = JOIN_STROKE;
+}
+
+static void reportWord(Status& status, int track, const char* word) {
+    auto& all = status.speechWord;
+    auto& one = status.speechWordT[track];
+    std::strncpy(all, word, sizeof all - 1);
+    all[sizeof all - 1] = 0;
+    std::strncpy(one, word, sizeof one - 1);
+    one[sizeof one - 1] = 0;
+    status.speechT = track;
+    ++status.speechN;
+    ++status.speechNt[track];
 }
 
 void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum, bool sayAll, int flags, double glideFrom, float neck) {
@@ -711,9 +727,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             sing(v, i, v.released, cs);
         }
         v.spOn = true;
-        std::snprintf(st.speechWord, sizeof st.speechWord, "%s", word);
-        st.speechT = t;
-        ++st.speechN; ++st.speechNt[t]; std::snprintf(st.speechWordT[t], sizeof st.speechWordT[t], "%s", word);
+        reportWord(st, t, word);
     }
 }
 
@@ -912,9 +926,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
                 sing(v, vo, false, cs);
             }
-            std::snprintf(st.speechWord, sizeof st.speechWord, "%s", wd != nullptr ? wd->word.c_str() : "-");
-            st.speechT = v.t;
-            ++st.speechN; ++st.speechNt[v.t]; std::snprintf(st.speechWordT[v.t], sizeof st.speechWordT[v.t], "%s", wd != nullptr ? wd->word.c_str() : "-");
+            reportWord(st, v.t, wd != nullptr ? wd->word.c_str() : "-");
         }
     }
 }

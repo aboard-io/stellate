@@ -4,16 +4,16 @@
   {"id": "intro", "title": "Introduction", "about": "What each of the seven products is for, and how to begin.", "chapters": ["products", "setting-up", "first-song", "grand-tour"]},
   {"id": "composer", "title": "Composer", "about": "Pick a genre, turn its dials, and get a song.", "chapters": ["genres", "chords", "counterpoint", "generative"]},
   {"id": "studio", "title": "Studio", "about": "Arrange, edit notes, record, mix, add pictures and export.", "groups": [
-   {"title": "The Window", "chapters": ["studio-window", "making-changes", "timeline", "tracks", "feedback"]},
+   {"title": "The Window", "chapters": ["studio-window", "making-changes", "timeline", "tracks", "room", "builder", "feedback"]},
    {"title": "Notes", "chapters": ["notes", "rhythm", "score", "scores", "mangles", "tunings", "theory"]},
-   {"title": "Recording and Playing", "chapters": ["recording", "sung-notes", "midi", "live"]},
-   {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "filterlab", "freqlab", "fuzzlab", "delaylab", "verblab", "modlab", "limitlab", "pitchlab", "beatlab", "aging"]},
+   {"title": "Recording and Playing", "chapters": ["recording", "looper", "sung-notes", "midi-setup", "midi", "live"]},
+   {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "filterlab", "freqlab", "fuzzlab", "delaylab", "verblab", "modlab", "limitlab", "pitchlab", "beatlab", "looplab", "aging"]},
    {"title": "Pictures", "chapters": ["pictures", "video", "video-synth", "scope"]},
    {"title": "Finishing", "chapters": ["reference", "exporting"]}
   ]},
-  {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "envelopes", "modulation", "models", "model-recording", "synth-book", "cubes", "samples", "drum-kits", "chips"]},
+  {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["instrument-panels", "sound", "filters", "envelopes", "modulation", "models", "model-recording", "synth-book", "cubes", "samples", "drum-kits", "chips"]},
   {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks", "walnut"]},
-  {"id": "voice", "title": "Voice", "about": "Type words, and get a singer or a speaker.", "chapters": ["voices"]},
+  {"id": "voice", "title": "Voice", "about": "Type words, and get a singer or a speaker.", "chapters": ["singers", "voices"]},
   {"id": "spl", "title": "SPL", "about": "Music as code: the language, the command line, documents, tutorials and lessons.", "groups": [
    {"title": "Learning SPL", "chapters": ["spl", "repl", "one-line", "commands", "documents", "spl-cookbook"]},
    {"title": "Tutorials", "chapters": ["acid", "clocks", "night-train", "tree", "river", "play-acid", "play-minuet", "play-mirror", "play-return", "play-rock", "lessons"]},
@@ -31,7 +31,7 @@
   {"id": "shared", "title": "Shared by All Products", "about": "The library, files and limits, the reference tables, the terms and the index.", "groups": [
    {"title": "The System", "chapters": ["library", "files", "memory", "limits", "phone", "access"]},
    {"title": "Reference Tables", "made": "ref-"},
-   {"title": "Formats and Terms", "chapters": ["song-format", "troubleshooting", "glossary", "engineering", "about-manual", "index-a-z", "index-spl"]}
+   {"title": "Formats and Terms", "chapters": ["song-format", "troubleshooting", "glossary", "engineering", "about-manual", "credits", "index-a-z", "index-spl"]}
   ]}
  ]
 }

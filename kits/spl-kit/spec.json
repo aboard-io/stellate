@@ -6850,6 +6850,8 @@
       "note",
       "notes",
       "bar",
+      "heard",
+      "unit",
       "pitch",
       "up",
       "step",
@@ -6872,6 +6874,7 @@
       "staff"
     ],
     "notation.note.put": [
+      "heard",
       "track",
       "bar",
       "step",
@@ -6904,6 +6907,7 @@
     ],
     "notation.vary": [
       "kind",
+      "heard",
       "track",
       "tracks",
       "fromBar",
@@ -8798,8 +8802,36 @@
     ],
     "sample.loopFind": [],
     "sample.loopNext": [],
+    "sample.map": [
+      "track",
+      "map",
+      "name"
+    ],
     "sample.play": [],
+    "sample.region": [
+      "track",
+      "i",
+      "values"
+    ],
+    "sample.regionFind": [
+      "track",
+      "i"
+    ],
+    "sample.regionLoop": [
+      "track",
+      "i",
+      "start",
+      "end",
+      "fade",
+      "mode"
+    ],
     "sample.resample": [],
+    "sample.sfz": [
+      "track",
+      "keys",
+      "velocities",
+      "render"
+    ],
     "sample.toKeys": [],
     "sample.toKit": [],
     "sample.use": [
@@ -9081,6 +9113,10 @@
     "section.select": [
       "section",
       "show"
+    ],
+    "section.split": [
+      "section",
+      "at"
     ],
     "section.transition": [
       "section",

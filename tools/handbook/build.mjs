@@ -87,6 +87,10 @@ for (const page of pages) {
 
 mkdirSync(path.join(out, 'pages'), { recursive: true });
 cpSync(path.join(import.meta.dirname, 'reader'), out, { recursive: true });
+for (const file of ['index.html', 'source.html']) {
+  const template = readFileSync(path.join(out, file), 'utf8');
+  write(file, template.replace('<html>', `<html lang="${locale.tag}" dir="${locale.dir}">`));
+}
 write('minisearch.mjs', read('node_modules/minisearch/dist/es/index.js'));
 write('minisearch-license.txt', read('node_modules/minisearch/LICENSE.txt'));
 write('locale.json', JSON.stringify(locale));
@@ -102,7 +106,7 @@ if (existsSync(localeDir)) {
 for (const page of pages) {
   const file = 'docs/handbook/locales/' + tag + '/' + page.id + '.json';
   const translations = existsSync(path.join(root, file)) ? JSON.parse(read(file)) : {};
-  const result = localize(page, translations);
+  const result = localize(page, translations, locale.labels);
   if (page.group === 'Manual') manualAnchors(page, result.sections);
   coverage[page.id] = {
     blocks: Object.keys(result.messages).length,
@@ -157,8 +161,9 @@ const index = [];
 const book = [];
 const links = [];
 const anchors = new Map();
-const ordered = readingOrder(localized, JSON.parse(read('ui/docs/index.json')));
-const chapters = [...guides, ...api, ...ordered, ...pages.filter(p => p.group === 'Libraries'), ...references];
+const ordered = readingOrder(localized, JSON.parse(read('ui/docs/index.json')), locale.labels);
+const chapters = [...guides, ...ordered.filter(p => p.group === 'Manual'), ...api,
+  ...ordered.filter(p => p.group === 'Engineering'), ...pages.filter(p => p.group === 'Libraries'), ...references];
 for (const chapter of chapters) {
   const page = chapter.part ? chapter : localized.get(chapter.id);
   const { id, group, source, title } = page;

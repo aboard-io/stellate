@@ -14,6 +14,7 @@ A small edit touches several parts of Stellate. Trace one command from the page 
 - [Build a part in isolation](../BUILDERS.md)
 - [Follow a command through undo and replay](../GRAPH.md)
 - [Choose how to present a studio](../SHELLS.md)
+- [Follow one edit across views](../ONE-SONG.md)
 - [Find the arrangement and mixer](../DAW.md)
 - [Navigate the workstation](../SURFACE.md)
 - [Use the engine from your own program](../STUDIO_HOSTS.md)
@@ -40,6 +41,7 @@ A song stores instructions for a performance. Follow the data from notes and pat
 Choose what should stay recognizable when a song changes. A different instrument can leave a phrase intact. A different meter can move every accent.
 
 - [Play a score in the workstation](../SCORE-PLAYER.md)
+- [Find the edition and license for a score](../SCORE-CREDITS.md)
 - [Choose the players and the form](../GENRES.md)
 - [Read a genre definition](../GENRE-READING.md)
 - [Decide what a genre describes](../GENRE-MODEL.md)
@@ -142,6 +144,7 @@ Place a player, a microphone and a listener. Moving any one of the three can cha
 
 A picture can follow a performance or become a control. Start with a static frame, change one parameter and then decide how to drive it over time.
 
+- [Follow a picture through the song](../VIDEO.md)
 - [Make pictures with the video synth](../VIDEO-SYNTH.md)
 - [Combine glitches and wipes](../GLITCH.md)
 - [Build a film from a study](../video-studies/WORKSHOP.md)
@@ -154,7 +157,7 @@ Start with the action a person needs to take. Give it a name and a keyboard path
 - [Review an instrument or effect](../PLUGIN-STANDARD.md)
 - [Use Stellate without sight](../ACCESSIBLE.md)
 - [Lay out a control](../GRID.md)
-- [Map controls to Ableton Move](../CONTROLS.md)
+- [Map a hardware controller](../CONTROLS.md)
 - [Choose a display](../DISPLAYS.md)
 - [Draw a view](../DRAWING.md)
 - [Choose an icon with a familiar meaning](../icons/METAPHORS.md)

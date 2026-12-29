@@ -1,5 +1,5 @@
 # @title Agogo
-# @about Hold the bell or block more tightly. Keep the key down to repeat the stroke.
+# @about Strike harder with the stick. Tighten the grip to shorten the ring.
 
 let instrument_spec = {
   family: "model",

@@ -1,5 +1,5 @@
 # @title Pipe organ
-# @about Open more ranks and raise the wind pressure. Listen for the change in the bass pipes.
+# @about Add more stops, then raise the wind pressure under the pipes.
 
 let instrument_spec = {
   family: "model",

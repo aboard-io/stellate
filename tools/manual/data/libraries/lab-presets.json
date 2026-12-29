@@ -1,0 +1,13 @@
+{
+ "about": "Turn named preset recipes into the values an effect reads.",
+ "functions": {
+  "expand": {
+   "about": "Turns recipes into preset rows.",
+   "params": {
+    "fields": "Ordered controls",
+    "recipes": "Preset recipes"
+   },
+   "example": "use \"lab-presets\"\nsay expand([], [])"
+  }
+ }
+}

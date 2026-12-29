@@ -3,7 +3,9 @@
 Offline-first, zero-dependency libraries shipped directly with Stellate 88 so the
 app works with no build step and no remote CDN requests. Every library defines its
 own natural global (never an `S88*` global) and works in browsers (and Node where
-supported by consumers and tests).
+supported by consumers and tests). For the full open source inventory and generated
+notices across the whole project, see [docs/handbook/credits.md](../../docs/handbook/credits.md)
+(generated from [credits.json](../../credits.json) by `node tools/credits.mjs`).
 
 | File | Package & Version | License | Global | Consumer(s) |
 | --- | --- | --- | --- | --- |
@@ -36,3 +38,13 @@ for `ui/stoats-stage.js`, and [Rapier](../lib/rapier/README.md) `0.21.0`, Apache
 5. For `abc2svg-1.js` and `abc2svg.ttf`, pull matching releases from
    `https://chiselapp.com/user/moinejf/repository/abc2svg` and verify
    `node tests/abc-notation.test.mjs`.
+
+## Rich text and document editing
+
+The map uses TinyLittleOffice 2.0.0 by Paul Ford. The [document bundler](../../tools/atlas/make_tlo_doc.mjs) writes `tlo/doc.js`. The [text bundler](../../tools/atlas/make_tlo_text.mjs) supplies `tlo/text.js` and `tlo/text.css`. Keep all three notices with the bundle.
+
+| Code or artwork | Notice |
+| --- | --- |
+| TinyLittleOffice | [MIT](tlo/LICENSE) |
+| Lit | [BSD-3-Clause](tlo/LICENSE-LIT) |
+| Lucide icons and the icons derived from Feather | [ISC and MIT respectively](tlo/LICENSE-LUCIDE) |

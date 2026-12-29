@@ -62,6 +62,7 @@ X.create = o => {
         if (d.type === 'ready') ready();
         else if (d.type === 'error') over();
         else if (d.type === 'result') waits.get(d.id)?.(d);
+        else if (d.type === 'turn') node.port.postMessage(d);
         else if (d.type === 'heard') { /* (the last meter is the master's) */ heard = d.tracks.filter((/** @type {number} */ t) => t < tracks.length); if ([...want].every(t => heard.includes(t))) all(); }
       };
       const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => by(new Promise(ok => { waits.set(++id, ok); node.port.postMessage({ type: 'call', id, cmd, args }); }));

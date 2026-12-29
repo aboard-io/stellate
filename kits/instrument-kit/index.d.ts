@@ -41,6 +41,8 @@ export interface InstrumentState<Spec extends InstrumentSpec = InstrumentSpec> {
 
 /** The small part of S88Spl used to evaluate a declaration in a fresh session. */
 export interface InstrumentInterpreter {
+  /** Required for interpreters that dispatch test blocks to a separate host. */
+  parse?(source: string): { tests?: readonly { line: number }[] };
   session(host: {
     song(): object;
     has(id: string): boolean;
