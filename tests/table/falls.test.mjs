@@ -84,7 +84,25 @@ test('the two grands break open and the undamped wires die away through the long
     same(a, other.render(2, [block]));
     assert.deepEqual(state(other).bodies, state(e).bodies);
   }
+  // Retuning is persisted for each pin. Within a course the offsets
+  // must part, including both raised tension and slack terminations.
+  const offsets = slot => {
+    const pins = new Map(), raw = e.call('tabletopWorn', 0, 0, slot);
+    for (let i = 0; i < raw.length; i += 3) {
+      const which = T.WORN[raw[i]];
+      if (/^tune[123]$/.test(which)) pins.set(raw[i + 1] * 3 + Number(which[4]) - 1, raw[i + 2]);
+    }
+    return pins;
+  };
+  const first = offsets(0);
+  for (const pins of [first, offsets(1)]) {
+    const cents = [...pins.values()];
+    assert(cents.filter(x => x < -480).length > 20);
+    assert(cents.filter(x => x > 50).length > 10);
+    assert([...pins].filter(([k, x]) => k % 3 && Math.abs(x - pins.get(k - 1)) > 120).length > 40);
+  }
   const initial = wear(e, 0, 'string').length;
+  assert(initial > 0 && wear(e, 1, 'string').length > 0, 'both rails release wires on failure');
   const b = e.render(12);
   const t = state(e);
   for (let i = 0; i < 2; i++) {
@@ -105,6 +123,9 @@ test('the two grands break open and the undamped wires die away through the long
   assert(t.bodies.filter(b => b[1] === 0 && b[2] === 0).length > 1, 'the bottom lid split');
   assert(display()(s, t).every(([, matrix]) => matrix.every(Number.isFinite)));
   assert(wear(e, 0, 'string').length > initial);
+  const last = offsets(0);
+  assert([...first].filter(([k, x]) => Math.abs(x - last.get(k)) > 80).length > 50,
+    'the later support failures move surviving wires again');
   assert(rms(b) > 0);
   const jump = await start(s, { ...options, from: 3 });
   jump.render(2.2);

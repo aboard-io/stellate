@@ -264,7 +264,7 @@ void Strings::shape(const String& q, float at, float wide, float* phi, float& ch
 void Strings::turns(String& q) {
     const int P = q.act, i = int(&q - k);
     // Light contact at half pedal brushes just the tips of the fibres.
-    const float pressure = q.damp * (1 - .08f * (1 - q.damp) * std::min(1.f, 12 * q.damp));
+    const float pressure = ruin.fractured ? 1.f : q.damp * (1 - .08f * (1 - q.damp) * std::min(1.f, 12 * q.damp));
     if (q.shared) {
         Response& v = reply[i];
         for (int n = 0; n < q.act; ++n) {

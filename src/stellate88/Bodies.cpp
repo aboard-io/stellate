@@ -1136,11 +1136,7 @@ void Bodies::meets(const World& w, const Moving* was) {
                 if (supported && tilt < .95f) {
                     const float surface = m.rim * std::fabs(dot(m.spin, along(m.is.turn, {0,0,1})));
                     const float speed = std::min(surface, std::hypot(m.v.x,m.v.y));
-                    m.travel += dt * speed;
-                    if (speed > 4 && m.travel > 6.283185f * m.rim) {
-                        m.travel = 0;
-                        if (w.rings && !w.silent) w.rings->rolling(m, middle, speed);
-                    }
+                    if (speed > 3 && w.rings && !w.silent) w.rings->rolling(i, m, middle, speed);
                 }
             } else {
                 b3Body_SetAngularDamping(id, rocking ? 38.f : supported ? (wreck ? 9.f : 6.f) : m.piece ? .6f : drag);
@@ -1184,6 +1180,13 @@ void Bodies::meets(const World& w, const Moving* was) {
                 // including the solver's gravity and penetration impulses.
                 const bool debris = loose || m.piece || m.whole || (with && (with->piece || with->whole)) ||
                     (m.scheduled && (heavy() || now->packed));
+                if (w.rings && !w.silent && m.grams > 1600 && m.rim == 0 &&
+                    (thrownFrame(m.slot) || (m.slot >= 0 && level(m.slot) == CRUSHED)) && speed < 20) {
+                    const Vec u = m.v + cross(m.spin, at-middle) -
+                        v(b3Body_GetWorldPointVelocity(b3Shape_GetBody(first ? list[c].shapeIdB : list[c].shapeIdA), b(at)));
+                    const float slip = length(u - s.normal * dot(u,s.normal));
+                    if (slip > 3) w.rings->scrape(i,at,slip,push_*1e-5f/dt);
+                }
                 if (debris && speed < 14) continue;
                 // A loaded contact can carry the entire stack. Only the
                 // momentum of the approaching body is a fresh blow.
@@ -1407,7 +1410,7 @@ void Bodies::tell(World& w, const Strike& s) {
         if (m.slot >= 0 && m.slot == s.slot) return;
         // A slow, loaded foot can move the floor without cracking
         // another board. Use even the returns below the damage gate.
-        if (w.rings && !w.unheard(int(s.when))) w.rings->bears(s, m);
+        if (w.rings && !w.unheard(int(s.when))) w.rings->bears(s, m, thrownFrame(m.slot));
         if (!s.rub && !w.unheard(int(s.when)) && s.push * 1e-5f > 18.f) w.heavy = true;
         if (s.rub || s.speed < 14) {
             if (!w.unheard(int(s.when))) w.sounds(s, m, m.launched, o.launched);
