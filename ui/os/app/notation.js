@@ -17,7 +17,6 @@ const Q = /** @type {any} */ (window).S88Piece;
 const Score = /** @type {any} */ (window).S88Score;
 const ScoreMarks = /** @type {any} */ (window).S88ScoreMarks;
 const PV = /** @type {any} */ (window).S88PhraseVary;
-const K = /** @type {any} */ (window).S88Chalk;
 
 const clamp = Host.clamp;
 const clone = O.clone;
@@ -120,7 +119,7 @@ function barStepsAt(/** @type {any} */ s, /** @type {number} */ w) {
   for (let i = 0; i < bars.length; ++i) {
     const b = bars[i], bi = b?.barIndex ?? i;
     if (bi > w) break;
-    if (b?.num && b?.den) cur = b.num * 16 / b.den;
+    if (b?.num >= 1 && b.num <= 32 && [1,2,4,8,16].includes(b.den)) cur = b.num * 16 / b.den;
   }
   return cur;
 }
@@ -139,7 +138,7 @@ function writtenBarStepStart(/** @type {any} */ s, /** @type {number} */ barIdx)
 function writtenBarStepSpan(/** @type {any} */ s, /** @type {number} */ b0, /** @type {number} */ b1) {
   let sum = 0;
   for (let w = b0; w <= b1; ++w) sum += barStepsAt(s, w);
-  return Math.max(barStepsOf(s), sum);
+  return sum;
 }
 
 function playedBarToSongStep(/** @type {any} */ s, /** @type {number} */ pb) {
@@ -175,7 +174,11 @@ function songStepToPlayedBar(/** @type {any} */ s, /** @type {number} */ songSte
 
 function writtenBarCount(/** @type {any} */ s) {
   if (s.score?.playMap?.writtenBars > 0) return s.score.playMap.writtenBars;
-  return Math.max(1, Math.ceil(E.songBars(s) * 16 / Math.max(1, barStepsOf(s))));
+  const end = E.songBars(s) * 16;
+  if (!s.score?.bars?.length) return Math.max(1, Math.ceil(end / barStepsOf(s)));
+  let bar = 0, at = 0;
+  while (at < end) at += barStepsAt(s, bar++);
+  return Math.max(1, bar);
 }
 
 /** Map a 0-based written bar index to the played step offset in the linear song timeline. */
@@ -200,9 +203,15 @@ function playedOccurrencesForWritten(/** @type {any} */ s, /** @type {number} */
     const a = writtenBarStepStart(s, fromBar);
     return [{ a, b: a + writtenBarStepSpan(s, fromBar, toBar), barOffset: fromBar }];
   }
-  const p0 = pm.barToPlayed[clamp(fromBar, 0, pm.barToPlayed.length - 1)]?.[0] ?? fromBar;
-  const a = playedBarToSongStep(s, p0);
-  return [{ a, b: a + writtenBarStepSpan(s, fromBar, toBar), barOffset: fromBar }];
+  const spans = [];
+  for (let bar = fromBar; bar <= toBar; ++bar) {
+    for (const pb of pm.barToPlayed[bar] || []) {
+      const a = playedBarToSongStep(s, pb);
+      spans.push({ a, b: a + barStepsAt(s, bar), barOffset: bar });
+    }
+  }
+  return spans;
+
 }
 
 /** Derive the written bar index and played songStep for a pattern-local step `stepInPat` on track `t`, pattern `p`. */
@@ -210,9 +219,14 @@ function resolvePatternNotePlace(/** @type {any} */ s, /** @type {number} */ t, 
   const bs = barStepsOf(s), f = rateOf(s.tracks[t]);
   const sEff = stepInPat / f;
   if (explicitBar != null) {
-    const wb = explicitBar + Math.floor((sEff - firstStep / f) / Math.max(1, bs) + 1e-6);
-    const barStart = writtenBarToSongStep(s, wb);
-    return { writtenBar: wb, songStep: barStart + (sEff % bs) };
+    const at = writtenBarToSongStep(s, explicitBar);
+    const loc = locateStep(s, t, at);
+    const offset = loc?.p === p ? loc.localStep / f : Math.floor(firstStep / f / bs) * bs;
+    const songStep = Math.max(0, at + sEff - offset);
+    let wb = explicitBar, start = at;
+    while (wb > 0 && songStep < start - .001) start -= barStepsAt(s, --wb);
+    while (songStep >= start + barStepsAt(s, wb) - .001) start += barStepsAt(s, wb++);
+    return { writtenBar: wb, songStep };
   }
   const selMatch = selection.notes.find(x => x.t === t && x.p === p && x.i === idx && x.bar != null);
   const wantStep = selMatch ? writtenBarToSongStep(s, selMatch.bar) : null;
@@ -302,6 +316,30 @@ function ensureRangeWritable(/** @type {any} */ d, /** @type {number} */ t, /** 
   return { ok: true };
 }
 
+// A pattern index alone identifies every turn. In the score a hit
+// also carries the written bar. Expand the loop before moving that turn.
+function localNotes(/** @type {any} */ d, /** @type {number} */ t,
+    /** @type {number} */ p, /** @type {number[]} */ idxs, /** @type {any} */ bar) {
+  if (bar == null || !idxs.length) return { p, idxs };
+  const at = writtenBarToSongStep(d.s, bar);
+  const first = locateStep(d.s, t, at);
+  if (!first?.pat || first.p !== p) return { p, idxs };
+  const shared = d.s.score?.playMap?.barToPlayed?.[bar]?.length > 1;
+  const wr = ensureRangeWritable(d, t, at, at + .01, shared);
+  if (!wr.ok) { Host.say(wr.why); return null; }
+  const loc = locateStep(d.s, t, at);
+  if (!loc?.pat) return null;
+  if (loc.pat.len === first.pat.len) return { p: loc.p, idxs };
+  const notes = idxs.map(i => {
+    const src = first.pat.notes[i];
+    const turn = Math.ceil((loc.localStep - noteStart(src) - .01) / first.pat.len);
+    const step = src.s + Math.max(0, turn) * first.pat.len;
+    return loc.pat.notes.findIndex((/** @type {any} */ n) =>
+      n.s === step && n.n === src.n && n.vc === src.vc && n.o === src.o);
+  });
+  return notes.includes(-1) ? null : { p: loc.p, idxs: notes };
+}
+
 /** Locate the section, pattern, and pattern-local step offset for a linear songStep on track `t`. */
 function locateStep(/** @type {any} */ s, /** @type {number} */ t, /** @type {number} */ songStep) {
   const tr = s.tracks[t], f = rateOf(tr);
@@ -317,6 +355,56 @@ function locateStep(/** @type {any} */ s, /** @type {number} */ t, /** @type {nu
     at += secSteps;
   }
   return null;
+}
+
+// Some repeats share one pattern. Others have separate attacks in
+// the linear song, especially when the repeat cuts through a section.
+function otherPasses(/** @type {any} */ s, /** @type {number} */ bar) {
+  const turns = s.score?.playMap?.barToPlayed?.[bar] || [];
+  return turns.slice(1).map((/** @type {number} */ pb) =>
+    playedBarToSongStep(s, pb) - playedBarToSongStep(s, turns[0]));
+}
+
+function copiesOf(/** @type {any} */ s, /** @type {number} */ t,
+    /** @type {number} */ p, /** @type {number} */ i, /** @type {any} */ bar) {
+  const src = s.tracks[t].patterns[p].notes[i];
+  const out = [{ p, i, delta: 0 }];
+  if (!s.score?.playMap) return out;
+  const at = resolvePatternNotePlace(s, t, p, noteStart(src), i, null);
+  for (const offset of otherPasses(s, bar ?? at.writtenBar)) {
+    const q = locateStep(s, t, at.songStep + offset);
+    if (!q?.pat) continue;
+    const idx = q.pat.notes.findIndex((/** @type {any} */ n) =>
+      Math.abs(noteStart(n) - q.localStep) < .005 && n.n === src.n &&
+      (n.vc || 1) === (src.vc || 1));
+    if (idx < 0 || out.some(x => x.p === q.p && x.i === idx)) continue;
+    out.push({ p: q.p, i: idx, delta: q.pat.notes[idx].s - src.s });
+  }
+  return out;
+}
+
+function removeWritten(/** @type {any} */ d, /** @type {number} */ t,
+    /** @type {number} */ p, /** @type {number[]} */ idxs, /** @type {any} */ bar) {
+  if (d.s.score?.marks?.length) {
+    const notes = d.s.tracks[t].patterns[p].notes;
+    const gone = idxs.map(i => ({
+      note: notes[i],
+      bar: resolvePatternNotePlace(d.s, t, p, noteStart(notes[i]), i, bar).writtenBar,
+    }));
+    setScoreMeta(d, sc => {
+      sc.marks = sc.marks.filter((/** @type {any} */ m) =>
+        m.t !== t || !gone.some(q => m.bar === q.bar && m.step === q.note.s &&
+          (m.n == null || m.n === q.note.n)));
+      if (!sc.marks.length) delete sc.marks;
+      return sc;
+    });
+  }
+  const byPattern = /** @type {Map<number, Set<number>>} */ (new Map());
+  for (const idx of idxs) for (const q of copiesOf(d.s, t, p, idx, bar)) {
+    if (!byPattern.has(q.p)) byPattern.set(q.p, new Set());
+    byPattern.get(q.p)?.add(q.i);
+  }
+  for (const [pat, ids] of byPattern) d.add(E.removeNotes(d.s, t, pat, [...ids]));
 }
 
 /** Pack a continuous step + fields into a valid S88Schema.note object. */
@@ -343,29 +431,6 @@ function buildNote(/** @type {number} */ stepAt, /** @type {number} */ pitch, /*
   return M.note(base);
 }
 
-/** Reconcile canvas chalk strokes, chalk.put, and ink flags in bar range [b0, b1) inside draft `d`. */
-function reconcileChalk(/** @type {any} */ d, /** @type {number} */ t, /** @type {number} */ b0, /** @type {number} */ b1, /** @type {boolean} */ skipNotes = false) {
-  const chalkApi = /** @type {any} */ (A.chalk);
-  if (!chalkApi?.clearBarsOps) return;
-  const bs = barStepsOf(d.s);
-  const pm = d.s.score?.playMap;
-  if (pm?.barToPlayed?.length) {
-    for (let wb = b0; wb < b1; ++wb) {
-      const occs = pm.barToPlayed[wb] || [wb];
-      for (const pb of occs) {
-        const fromStep = playedBarToSongStep(d.s, pb), toStep = fromStep + barStepsAt(d.s, wb);
-        const ops = chalkApi.clearBarsOps(d.s, t, wb, wb + 1, { skipNotes, barSteps: bs, fromStep, toStep });
-        if (ops.length) d.add(ops);
-      }
-    }
-    return;
-  }
-  const fromStep = writtenBarStepStart(d.s, b0), toStep = writtenBarStepStart(d.s, b1);
-  const ops = chalkApi.clearBarsOps(d.s, t, b0, b1, { skipNotes, barSteps: bs, fromStep, toStep });
-  if (ops.length) d.add(ops);
-}
-
-/** Update or create a score metadata object on `d.s.score`. */
 function setScoreMeta(/** @type {any} */ d, /** @type {(sc: any) => any} */ fn) {
   const cur = clone(d.s.score || {});
   const next = fn(cur);
@@ -472,6 +537,36 @@ function shiftScoreBars(/** @type {any} */ sc, /** @type {number} */ atBar, /** 
   }
   delete out.playMap;
   return out;
+}
+
+// Make a cut through the actual turns, leaving other scenes alone.
+function prepareCut(/** @type {any} */ d, /** @type {number} */ k, /** @type {number} */ start) {
+  for (let t = 0; t < d.s.tracks.length; ++t) {
+    if (d.s.tracks[t].mode === 4 || !(E.sceneOf(d.s, k)?.pats[t] >= 0)) continue;
+    const wr = ensureRangeWritable(d, t, start, start + .01);
+    if (!wr.ok) { Host.say(wr.why); return false; }
+  }
+  return true;
+}
+
+// At a fractional section boundary, rebuild from the old written
+// positions before shifting the repeat map. A blank bar has no source.
+function needsGridCut(/** @type {any} */ s) {
+  return barStepsOf(s) !== 16 || s.score?.bars?.some((/** @type {any} */ b) =>
+    b?.num && b.den && b.num !== b.den);
+}
+function cutMeasures(/** @type {any} */ s, /** @type {number} */ at,
+    /** @type {number} */ delta) {
+  const sources = Array.from({ length: writtenBarCount(s) }, (_, i) => i);
+  if (delta > 0) sources.splice(at, 0, ...Array(delta).fill(-1));
+  else sources.splice(at, -delta);
+  const nextScore = shiftScoreBars(s.score || {}, at, delta, barStepsAt(s, at) / 4);
+  const result = Score.syncRepeats(s, {
+    writtenBars: sources.length, sources, nextScore,
+    repeats: nextScore.repeats || [], jumps: nextScore.jumps || [],
+  });
+  if (!result.ok) { Host.say(result.why); return false; }
+  return result.ops;
 }
 
 /** Ensure distinct scene and pattern for every section matching an ending's played bars so 1st/2nd endings edit independently. */
@@ -606,22 +701,21 @@ C.defs('notation', [
     whyNot: () => 'Choose a non-audio track and valid pitch/bar position',
     gen: (c, r) => ({ t: c.drum ? 1 : c.t, bar: 0, step: rnd(r, 4) * 4, n: 60 + rnd(r, 12), l: 4 }),
     run: (c, a) => {
-      const t = a.t ?? c.t, bs = barStepsOf(c.s), bb = barBeatsOf(c.s);
-      const bar0 = Math.max(0, a.bar ?? 0);
+      const t = a.t ?? c.t, bar0 = Math.max(0, a.bar ?? 0);
+      const bs = barStepsAt(c.s, bar0), bb = bs / 4;
       const songBase = writtenBarToSongStep(c.s, bar0);
       const stepInSong = a.bar != null ? songBase + (a.step ?? a.s ?? 0) : (a.s != null ? a.s : songBase + (a.step ?? 0));
       const d = Q.draft(c.s);
 
       if (a.rest) {
         const atBeat = ((a.step ?? a.s ?? 0) / 4) % bb;
-        const durBeats = clamp((a.l ?? 4) / 4, 0.125, bb);
+        const durBeats = clamp((a.l ?? 4) / (4 * rateOf(c.s.tracks[t])), 0.125, bb);
         setScoreMeta(d, sc => {
           const rests = Array.isArray(sc.rests) ? sc.rests.slice() : [];
           rests.push({ bar: bar0, part: t, staff: 1, voice: clamp(a.vc || 1, 1, 4), at: r2(atBeat), d: r2(durBeats), ...(durBeats >= bb - 0.01 ? { measure: 1 } : {}) });
           sc.rests = rests;
           return sc;
         });
-        reconcileChalk(d, t, bar0, bar0 + 1, false);
         return recordSelection(d.ops, { track: t, tracks: [t], fromBar: bar0, toBar: bar0, fromStep: stepInSong, toStep: stepInSong + durBeats * 4, notes: [] }, d.s);
       }
 
@@ -629,7 +723,7 @@ C.defs('notation', [
       const f = rateOf(d.s.tracks[t]);
       const maxEnd = stepInSong + Math.max(...rawList.map((/** @type {any} */ x) => ((x.s ?? 0) + (x.l ?? a.l ?? 4)) / Math.max(0.25, f)));
       const keepShared = (d.s.score?.playMap?.barToPlayed?.[bar0]?.length || 0) > 1;
-      const wr = ensureRangeWritable(d, t, stepInSong, Math.max(stepInSong + bs, maxEnd), keepShared);
+      const wr = ensureRangeWritable(d, t, stepInSong, maxEnd, keepShared);
       if (!wr.ok) { Host.say(wr.why); return false; }
 
       const createdKeys = [];
@@ -650,6 +744,19 @@ C.defs('notation', [
         }));
         d.add(E.addNotes(d.s, t, loc.p, [noteObj]));
         const itemBar = bar0 + Math.max(0, Math.floor((itemSongStep - songBase) / Math.max(1, bs) + 1e-6));
+        const seen = new Set([loc.p + ':' + noteObj.s]);
+        for (const offset of otherPasses(d.s, itemBar)) {
+          const at = itemSongStep + offset;
+          const ready = ensureRangeWritable(d, t, at, at + .01, true);
+          if (!ready.ok) { Host.say(ready.why); return false; }
+          const peer = locateStep(d.s, t, at);
+          if (!peer?.pat) continue;
+          const step = Math.round(peer.localStep - (noteObj.o || 0) / 100);
+          const key = peer.p + ':' + step;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          d.add(E.addNotes(d.s, t, peer.p, [{ ...noteObj, s: step }]));
+        }
         createdKeys.push({ t, p: loc.p, s: noteObj.s, o: noteObj.o || 0, n: noteObj.n, vc: noteObj.vc || 1, bar: itemBar });
       }
       // Resolve post-E.oneAtATime indices in each modified pattern
@@ -680,7 +787,6 @@ C.defs('notation', [
         const nextPm = Score.resolveRepeats(b1, d.s.score.repeats || [], d.s.score.jumps || []);
         setScoreMeta(d, sc => ({ ...sc, playMap: nextPm }));
       }
-      reconcileChalk(d, t, bar0, b1, false);
       return recordSelection(d.ops, { track: t, tracks: [t], fromBar: bar0, toBar: b1 - 1, fromStep: stepInSong, toStep: maxEnd, notes: createdSel }, d.s);
     },
   },
@@ -713,12 +819,15 @@ C.defs('notation', [
     gen: (c, r) => c.pat.notes.length ? { t: c.t, p: c.p, i: rnd(r, c.pat.notes.length), dn: r() < 0.5 ? 1 : -1 } : null,
     run: (c, a) => {
       const t = a.t ?? (selection.notes[0]?.t ?? c.t);
-      const p = a.p ?? (selection.notes[0]?.p ?? (t === c.t ? c.p : c.s.tracks[t]?.cur || 0));
+      let p = a.p ?? (selection.notes[0]?.p ?? (t === c.t ? c.p : c.s.tracks[t]?.cur || 0));
       const rawIdxs = Array.isArray(a.idxs) ? a.idxs : a.i != null ? [a.i] : selection.notes.filter(x => x.t === t && x.p === p).map(x => x.i);
-      const idxs = [...new Set((rawIdxs.length ? rawIdxs : (U.roll.selKey === t + ':' + p ? U.roll.sel : [])))].filter(i => Number.isInteger(i) && c.s.tracks[t]?.patterns[p]?.notes[i]);
+      let idxs = [...new Set((rawIdxs.length ? rawIdxs : (U.roll.selKey === t + ':' + p ? U.roll.sel : [])))].filter(i => Number.isInteger(i) && c.s.tracks[t]?.patterns[p]?.notes[i]);
       if (!idxs.length) return false;
 
       const d = Q.draft(c.s);
+      const local = localNotes(d, t, p, idxs, a.bar);
+      if (!local) return false;
+      ({ p, idxs } = local);
       const bs = barStepsOf(d.s), bb = barBeatsOf(d.s), f = rateOf(d.s.tracks[t]);
       const pat = d.s.tracks[t].patterns[p];
       const firstStep = noteStart(pat.notes[idxs[0]]);
@@ -733,13 +842,12 @@ C.defs('notation', [
           const durBeats = r2(Math.max(0.125, (nt.l || 1) / (4 * f)));
           return { bar: place.writtenBar, part: t, staff: 1, voice: nt.vc || 1, at: atBeat, d: durBeats };
         });
-        d.add(E.removeNotes(d.s, t, p, idxs));
+        removeWritten(d, t, p, idxs, a.bar);
         setScoreMeta(d, sc => {
           sc.rests = (Array.isArray(sc.rests) ? sc.rests : []).concat(restsToAdd);
           return sc;
         });
         const minBar = Math.min(...restsToAdd.map(r => r.bar)), maxBar = Math.max(...restsToAdd.map(r => r.bar)) + 1;
-        reconcileChalk(d, t, minBar, maxBar, false);
         return recordSelection(d.ops, { track: t, tracks: [t], fromBar: minBar, toBar: maxBar - 1, fromStep: writtenBarToSongStep(d.s, minBar), toStep: writtenBarToSongStep(d.s, maxBar), notes: [] }, d.s);
       }
 
@@ -771,7 +879,7 @@ C.defs('notation', [
           if (vel) fields.v = clamp(vel, 1, 127);
         }
         if (a.tie === 'start' || a.tie === 'extend') {
-          fields.l = clamp(r2((fields.l ?? nt.l ?? 1) + 4 * f), 0.01, Math.max(0.01, pat.len - (fields.s ?? nt.s)));
+          fields.l = clamp(r2((fields.l ?? nt.l ?? 1) + 4 * f), 0.01, 256);
         } else if (a.tie === 'stop' || a.tie === 'none') {
           fields.l = clamp(r2(Math.min(fields.l ?? nt.l ?? 1, 4 * f)), 0.01, 256);
         }
@@ -788,10 +896,11 @@ C.defs('notation', [
           if (a.art === 'accent' || a.art === 'strong-accent' || a.art === 'marcato') fields.a = 1;
           else if (a.art === 'none') fields.a = undefined;
         }
-        if (nt.ink) fields.ink = undefined;
 
-        const ops = E.setNote(d.s, t, p, idx, fields);
-        if (ops.length) d.add(ops);
+        for (const q of copiesOf(d.s, t, p, idx, a.bar)) {
+          const change = fields.s == null ? fields : { ...fields, s: fields.s + q.delta };
+          d.add(E.setNote(d.s, t, q.p, q.i, change));
+        }
 
         const ntNow = d.s.tracks[t].patterns[p].notes[idx] || nt;
         const sNow = noteStart(ntNow);
@@ -801,6 +910,19 @@ C.defs('notation', [
         minBar = Math.min(minBar, place.writtenBar);
         maxBar = Math.max(maxBar, endBar);
         updatedSel.push({ t, p, i: idx, s: ntNow.s, n: ntNow.n, bar: place.writtenBar, vc: (/** @type {any} */ (ntNow)).vc ?? 1 });
+
+        if (d.s.score?.marks?.length && (ntNow.s !== nt.s || ntNow.n !== nt.n)) {
+          const old = resolvePatternNotePlace(c.s, t, p, noteStart(nt), idx, a.bar, firstStep);
+          setScoreMeta(d, sc => {
+            sc.marks = sc.marks.map((/** @type {any} */ m) => {
+              if (m.t !== t || m.bar !== old.writtenBar || m.step !== nt.s ||
+                  m.n != null && m.n !== nt.n) return m;
+              return { ...m, bar: place.writtenBar, step: ntNow.s,
+                ...(m.n != null ? { n: ntNow.n } : {}) };
+            });
+            return sc;
+          });
+        }
 
         // Persist notation-only marks (slur/articulation/ornament/dynamic/wedge) in song.score.marks
         if (a.art != null || a.orn != null || a.dy != null || a.wedge != null || a.slur != null) {
@@ -817,7 +939,6 @@ C.defs('notation', [
       }
       const b0 = isFinite(minBar) ? minBar : 0;
       const b1 = maxBar > b0 ? maxBar : b0 + 1;
-      reconcileChalk(d, t, b0, b1, true);
       return recordSelection(d.ops, { track: t, tracks: [t], fromBar: b0, toBar: b1 - 1, fromStep: writtenBarToSongStep(d.s, b0), toStep: writtenBarToSongStep(d.s, b1), notes: updatedSel }, d.s);
     },
   },
@@ -825,7 +946,7 @@ C.defs('notation', [
   // 4. Erase selected notes, rests, and/or markings
   {
     id: 'notation.erase',
-    args: { t: 'int?', p: 'int?', idxs: 'list?', fromBar: 'int?', toBar: 'int?', marks: 'bool?', rests: 'bool?' },
+    args: { t: 'int?', p: 'int?', idxs: 'list?', bar: 'int?', step: 'num?', vc: 'int?', fromBar: 'int?', toBar: 'int?', marks: 'bool?', rests: 'bool?' },
     label: 'ERASE IN SCORE',
     icon: 'eraser',
     tip: 'Erase selected notes, rests, or markings in the score',
@@ -849,9 +970,10 @@ C.defs('notation', [
       if (a.fromBar != null) {
         b0 = Math.max(0, a.fromBar);
         b1 = Math.max(b0, a.toBar ?? b0) + 1;
-        const occs = playedOccurrencesForWritten(d.s, b0, b1 - 1);
+        // A rest hit is a single event. Never clear the sounding bar.
+        const occs = a.step != null ? [] : playedOccurrencesForWritten(d.s, b0, b1 - 1);
         for (const occ of occs) {
-          const wr = ensureRangeWritable(d, t, occ.a, occ.b);
+          const wr = ensureRangeWritable(d, t, occ.a, occ.b, !!d.s.score?.playMap);
           if (!wr.ok) { Host.say(wr.why); return false; }
           let at = 0;
           for (let k = 0; k < d.s.sections.length; ++k) {
@@ -872,27 +994,27 @@ C.defs('notation', [
         const raw = Array.isArray(a.idxs) ? a.idxs : selection.notes.filter(x => x.t === t && x.p === p).map(x => x.i);
         const idxs = [...new Set(raw.length ? raw : (U.roll.selKey === t + ':' + p ? U.roll.sel : []))].filter(i => d.s.tracks[t]?.patterns[p]?.notes[i]);
         if (idxs.length) {
-          const pat = d.s.tracks[t].patterns[p], f = rateOf(d.s.tracks[t]);
-          const steps = idxs.map(i => pat.notes[i].s / f);
-          b0 = Math.floor(Math.min(...steps) / bs);
-          b1 = Math.max(b0 + 1, Math.ceil(Math.max(...steps) / bs) + 1);
-          d.add(E.removeNotes(d.s, t, p, idxs));
+          const local = localNotes(d, t, p, idxs, a.bar);
+          if (!local) return false;
+          removeWritten(d, t, local.p, local.idxs, a.bar);
         }
       }
       if (d.s.score && (a.rests !== false || a.marks !== false)) {
         setScoreMeta(d, sc => {
-          if (a.rests !== false && Array.isArray(sc.rests)) {
-            sc.rests = sc.rests.filter((/** @type {any} */ r) => !(r.bar >= b0 && r.bar < b1 && (r.part == null || r.part === t)));
+          if (a.fromBar != null && a.rests !== false && Array.isArray(sc.rests)) {
+            sc.rests = sc.rests.filter((/** @type {any} */ r) => !(r.bar >= b0 && r.bar < b1 &&
+              (r.part == null || r.part === t) && (a.step == null ||
+                ((r.voice || 1) === (a.vc || 1) && a.step >= r.at * 4 - .05 &&
+                  a.step < (r.at + r.d) * 4 - .05))));
             if (!sc.rests.length) delete sc.rests;
           }
-          if (a.marks !== false && Array.isArray(sc.marks)) {
+          if (a.fromBar != null && a.step == null && a.marks !== false && Array.isArray(sc.marks)) {
             sc.marks = sc.marks.filter((/** @type {any} */ m) => !(m.bar != null && m.bar >= b0 && m.bar < b1 && (m.t == null || m.t === t)));
             if (!sc.marks.length) delete sc.marks;
           }
           return sc;
         });
       }
-      reconcileChalk(d, t, b0, b1, false);
       return recordSelection(d.ops, emptySel(), d.s);
     },
   },
@@ -917,6 +1039,7 @@ C.defs('notation', [
     run: (c, a) => {
       const d = Q.draft(c.s), count = clamp(a.count ?? 1, 1, 16), W = writtenBarCount(d.s);
       const at = clamp(a.at ?? W, 0, W), bs = barStepsOf(d.s), bb = barBeatsOf(d.s);
+      if (needsGridCut(c.s)) return cutMeasures(c.s, at, count);
       const secBarsAdd = Math.max(1, Math.round(count * bs / 16));
       if (!E.sceneRoom(d.s) || d.s.sections.length >= 511) { Host.say(E.SCENES_FULL); return false; }
       const id = E.newSceneId(d.s);
@@ -938,6 +1061,7 @@ C.defs('notation', [
         // Split section `secAt` at `offsetInSec` into before + inserted + after
         const sec = d.s.sections[secAt], totalB = sec.bars;
         if (offsetInSec < totalB && E.sceneRoom(d.s) && d.s.sections.length + 2 <= 512) {
+          if (!prepareCut(d, secAt, cur * 16)) return false;
           d.add(E.sectionBars(d.s, secAt, offsetInSec));
           d.add(E.addSection(d.s, secAt + 1, id, secBarsAdd));
           const afterId = E.newSceneId(d.s), origSc = E.sceneOf(d.s, secAt);
@@ -988,6 +1112,7 @@ C.defs('notation', [
       const d = Q.draft(c.s), count = clamp(a.count ?? 1, 1, 16), W = writtenBarCount(d.s);
       const at = clamp(a.at, 0, W - 1), bs = barStepsOf(d.s), bb = barBeatsOf(d.s);
       const rmBars = Math.min(count, W - 1);
+      if (needsGridCut(c.s)) return cutMeasures(c.s, at, -rmBars);
       const pm = d.s.score?.playMap;
       const playA = pm?.barToPlayed?.[at]?.[0] ?? at;
       let rem = Math.max(1, Math.round(rmBars * bs / 16));
@@ -1001,7 +1126,7 @@ C.defs('notation', [
           d.add(E.removeSection(d.s, k));
           rem -= take;
         } else if (sec.bars - take >= 1) {
-          if (E.sceneSections(d.s, k).length > 1 && E.sceneRoom(d.s)) d.add(E.unlinkSection(d.s, k));
+          if (!prepareCut(d, k, cur * 16)) return false;
           const sc = E.sceneOf(d.s, k);
           for (let t = 0; t < d.s.tracks.length; ++t) {
             const pi = sc.pats[t];
@@ -1022,7 +1147,6 @@ C.defs('notation', [
           ++k;
         }
       }
-      for (let t = 0; t < d.s.tracks.length; ++t) reconcileChalk(d, t, at, at + rmBars, false);
       if (d.s.score) {
         const nextSc = shiftScoreBars(d.s.score, at, -rmBars, bb);
         d.add([O.set(['score'], nextSc)]);
@@ -1383,7 +1507,6 @@ C.defs('notation', [
             });
           }
         }
-        reconcileChalk(d, t, dstBar0, dstBar1, true);
       }
 
       if (mode === 'ending') {
@@ -1434,7 +1557,6 @@ const api = {
   },
   clearSelection: () => { selection = emptySel(); },
   varyCatalog: () => (PV ? PV.list() : []),
-  reconcileChalk,
   writtenBarCount,
 };
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);

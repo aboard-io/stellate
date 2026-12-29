@@ -273,3 +273,35 @@ test('Canvas isolates a repeated pass and moves across distinct cells in one ste
   assert.deepEqual(tr().patterns[0].notes,[]);
   assert.deepEqual(events()[0],[13000,62,1,80]);
 });
+
+test('Notation, Canvas, Arrange and Room share the same attacks before leaving', async () => {
+  fresh();
+  await go('stand.all');
+  A.selectTrack(1);
+  await draw();
+  await slice();
+  await go('session.switch', { t: 1, k: 0, p: 1 });
+  const written = () => w.S88Score.fromSong(M.song, { includeMuted: true })
+    .parts.find(p => p.trackIdx === 1).notes;
+  const agree = () => {
+    const notes = events();
+    assert.deepEqual(written().map(x => [Math.round(x.t * 400), x.n]),
+      notes.map(x => x.slice(0, 2)));
+    assert.deepEqual(events(A.audition.exportSong()), notes);
+    assert.equal(player().patterns[player().playingPat].notes, notes.length);
+    assert.equal(K.played(M.song), M.song);
+  };
+  agree();
+  const x = written()[1];
+  one(await go('notation.note.edit', {
+    t: 1, p: x.patternIdx, i: x.noteIdx, bar: 0, n: 81,
+  }));
+  assert.equal(events()[1][1], 81);
+  assert.equal(K.of(tr()).strokes.length, 3);
+  agree();
+  one(await go('note.edit', { i: 0, n: 75 }));
+  assert.equal(written()[0].n, 75);
+  agree();
+  await draw(10, 12);
+  agree();
+});

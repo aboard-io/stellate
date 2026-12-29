@@ -347,7 +347,6 @@ interface S88AppApi {
     name(id: string): string;
     howOf(tr: Track): string;
     inkOf(tr: Track): any;
-    clearBarsOps(s: Song, t: number, fromBar: number, toBar: number, opts?: { skipNotes?: boolean }): Op[];
     prunePut(put: number[] | undefined, fromBar: number, toBar: number): number[];
     clip: any;
     why(): string;

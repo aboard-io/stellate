@@ -302,77 +302,60 @@ function line(points, list, end) {
 function remapScore(before, score, list, from, whole, kept) {
   const out = { ...score };
   const m0 = before.meter || { num: 4, den: 4 }, barSix = Math.max(1, Math.round((m0.num || 4) * 16 / (m0.den || 4)));
-  const oldBars = Array.isArray(score.bars) ? score.bars : [];
-  const oldSecBars = Math.round((before.sections || []).reduce((/** @type {number} */ a, /** @type {any} */ x) => a + (x.bars || 4) * (x.repeat || 1) * 16, 0) / barSix);
-  const oldMap = score.playMap && Array.isArray(score.playMap.playedToBar) && score.playMap.playedToBar.length === oldSecBars ? score.playMap : null;
-  /** @type {{i: number, a: number, len: number, mid: number}[]} */
-  const oldBarPos = [];
-  let cur = 0;
-  for (let i = 0; i < oldBars.length; ++i) {
-    const lenSix = Math.max(1, Math.round((oldBars[i].lenBeats ?? (barSix / 4)) * 4));
-    oldBarPos.push({ i, a: cur, len: lenSix, mid: cur + lenSix / 2 });
-    cur += lenSix;
-  }
-  const newBars = /** @type {any[]} */ ([]);
-  /** @type {Map<number, number>} */
-  const oldToNewBar = new Map();
-  let totalNewSix = 0, nw = 0;
+  const moved = /** @type {Map<number, number>} */ (new Map());
+  const mapBar = (/** @type {number} */ i) => whole ? i : moved.get(i) ?? -1;
   if (!whole) {
-    each(list, (p, at) => {
-      if (p.blank) {
-        const blanks = Math.max(1, Math.round(p.len / barSix));
-        for (let k = 0; k < blanks; ++k) {
-          if (oldBars.length) newBars.push({ number: String(newBars.length + 1), lenBeats: barSix / 4 });
-          ++nw;
-        }
-      } else if (oldMap) {
-        const opA = Math.floor((p.a + 1e-6) / barSix), opB = Math.ceil((p.a + p.len - 1e-6) / barSix);
-        for (let op = opA; op < opB; ++op) {
-          const ow = oldMap.playedToBar[op];
-          if (ow != null) {
-            if (!oldToNewBar.has(ow)) {
-              const nbIdx = nw++;
-              oldToNewBar.set(ow, nbIdx);
-              if (oldBars.length && oldBars[ow]) newBars.push({ ...oldBars[ow], barIndex: nbIdx, number: String(nbIdx + 1) });
-            }
-          } else {
-            if (oldBars.length) newBars.push({ number: String(nw + 1), lenBeats: barSix / 4 });
-            ++nw;
-          }
-        }
-      } else if (oldBars.length) {
-        let hit = false;
-        for (const ob of oldBarPos) {
-          if (ob.mid >= p.a - 1e-6 && ob.mid < p.a + p.len + 1e-6) {
-            hit = true;
-            const nbIdx = newBars.length;
-            if (!oldToNewBar.has(ob.i)) oldToNewBar.set(ob.i, nbIdx);
-            newBars.push({ ...oldBars[ob.i], number: String(nbIdx + 1) });
-            ++nw;
-          }
-        }
-        if (!hit) {
-          const count = Math.max(1, Math.round(p.len / barSix));
-          for (let k = 0; k < count; ++k) { newBars.push({ number: String(newBars.length + 1), lenBeats: barSix / 4 }); ++nw; }
-        }
-      } else {
-        const aBar = Math.floor((p.a + 1e-6) / barSix), bBar = Math.ceil((p.a + p.len - 1e-6) / barSix);
-        for (let ob = aBar; ob < bBar; ++ob) {
-          const nbIdx = Math.round(at / barSix) + (ob - aBar);
-          if (!oldToNewBar.has(ob)) oldToNewBar.set(ob, nbIdx);
-          nw = Math.max(nw, nbIdx + 1);
-        }
-      }
-      totalNewSix = at + p.len;
+    // score.bars can contain just the changes. Lay out all the old
+    // measures first, then visit them in the new section order.
+    const changes = new Map();
+    (score.bars || []).forEach((/** @type {any} */ b, /** @type {number} */ i) => {
+      if (b) changes.set(b.barIndex ?? i, b);
     });
-  } else {
-    totalNewSix = list.reduce((s, p) => s + p.len, 0);
-    nw = oldMap?.writtenBars || oldBars.length || Math.round(totalNewSix / barSix);
-  }
-  const maxBars = Math.max(1, nw || (oldBars.length && !whole ? newBars.length : Math.round(totalNewSix / barSix)));
-  const mapBar = (/** @type {number} */ ob) => whole ? (ob >= 0 && ob < maxBars ? ob : -1) : (oldToNewBar.has(ob) ? /** @type {number} */ (oldToNewBar.get(ob)) : -1);
-  if (!whole) {
-    if (Array.isArray(score.bars)) out.bars = newBars;
+    const end = before.sections.reduce((/** @type {number} */ a, /** @type {any} */ q) =>
+      a + longOf(q), 0);
+    const lengths = /** @type {number[]} */ ([]);
+    let length = barSix;
+    const spanOf = (/** @type {number} */ i) => {
+      while (lengths.length <= i) {
+        const b = changes.get(lengths.length);
+        if (b?.num > 0 && b.den > 0) length = Math.max(1, b.num * 16 / b.den);
+        lengths.push(length);
+      }
+      return lengths[i] || barSix;
+    };
+    // A saved map may describe an earlier arrangement. Only use it
+    // when its played measures fit, allowing a partial final section.
+    let order = /** @type {number[] | undefined} */ (score.playMap?.playedToBar);
+    if (!Array.isArray(order) || order.some(i => !Number.isInteger(i) || i < 0 || i > 4095))
+      order = undefined;
+    if (order) {
+      const size = order.reduce((a, i) => a + spanOf(i), 0);
+      if (size > end || size <= end - 16) order = undefined;
+    }
+    const positions = [];
+    for (let i = 0, at = 0; order ? i < order.length : at < end; ++i) {
+      const old = order?.[i] ?? i, span = spanOf(old);
+      positions.push({ old, mid: at + span / 2 });
+      at += span;
+    }
+    const bars = /** @type {any[]} */ ([]);
+    let maxBars = 0;
+    each(list, p => {
+      if (p.blank) {
+        maxBars += Math.max(1, Math.round(p.len / barSix));
+        return;
+      }
+      for (const { old, mid } of positions) {
+        if (mid < p.a) continue;
+        if (mid >= p.a + p.len) break;
+        if (order && moved.has(old)) continue;
+        if (!moved.has(old)) moved.set(old, maxBars);
+        const b = changes.get(old);
+        if (b) bars.push({ ...b, barIndex: maxBars, number: String(maxBars + 1) });
+        ++maxBars;
+      }
+    });
+    if (score.bars) out.bars = bars;
     if (Array.isArray(score.repeats)) {
       out.repeats = score.repeats.map((/** @type {any} */ r) => {
         const fromBar = mapBar(r.fromBar), toBar = mapBar(r.toBar);
@@ -423,6 +406,23 @@ function remapScore(before, score, list, from, whole, kept) {
       }
       return { ...r, bar };
     }).filter(Boolean);
+  }
+  if (!kept) {
+    for (const field of ['clefs', 'transpose']) {
+      if (!score[field]) continue;
+      out[field] = {};
+      from.forEach((old, t) => {
+        const key = old < -1 ? -2 - old : old;
+        const value = score[field]['t' + key] ?? score[field][key];
+        if (value) out[field]['t' + t] = value;
+      });
+    }
+    // Direction times use t too. Only bar-relative marks name a player.
+    if (out.marks) out.marks = out.marks.flatMap((/** @type {any} */ m) => {
+      if (m.bar == null || m.t == null) return [m];
+      return from.flatMap((old, t) =>
+        (old < -1 ? -2 - old : old) === m.t ? [{ ...m, t }] : []);
+    });
   }
   if (!kept && Array.isArray(score.groups)) {
     out.groups = score.groups.map((/** @type {any} */ g) => {

@@ -289,12 +289,12 @@ function drawRest(/** @type {number} */ cx, /** @type {number} */ topY, /** @typ
 
 function drawBrace(/** @type {number} */ x, /** @type {number} */ topY, /** @type {number} */ botY, /** @type {number} */ sp, /** @type {string} */ col) {
   const mid = (topY + botY) / 2, w = sp * 1.25;
-  return `<path d="M${f1(x)} ${f1(topY)}C${f1(x - w * 1.2)} ${f1(topY + (mid - topY) * 0.3)} ${f1(x + w * 0.2)} ${f1(mid - sp * 0.8)} ${f1(x - w * 1.05)} ${f1(mid)}C${f1(x + w * 0.2)} ${f1(mid + sp * 0.8)} ${f1(x - w * 1.2)} ${f1(botY - (botY - mid) * 0.3)} ${f1(x)} ${f1(botY)}C${f1(x - w * 0.75)} ${f1(botY - (botY - mid) * 0.3)} ${f1(x + w * 0.5)} ${f1(mid + sp * 0.7)} ${f1(x - w * 0.75)} ${f1(mid)}C${f1(x + w * 0.5)} ${f1(mid - sp * 0.7)} ${f1(x - w * 0.75)} ${f1(topY + (mid - topY) * 0.3)} ${f1(x)} ${f1(topY)}Z" fill="${col}"/>`;
+  return `<path class="score-brace" d="M${f1(x)} ${f1(topY)}C${f1(x - w * 1.2)} ${f1(topY + (mid - topY) * 0.3)} ${f1(x + w * 0.2)} ${f1(mid - sp * 0.8)} ${f1(x - w * 1.05)} ${f1(mid)}C${f1(x + w * 0.2)} ${f1(mid + sp * 0.8)} ${f1(x - w * 1.2)} ${f1(botY - (botY - mid) * 0.3)} ${f1(x)} ${f1(botY)}C${f1(x - w * 0.75)} ${f1(botY - (botY - mid) * 0.3)} ${f1(x + w * 0.5)} ${f1(mid + sp * 0.7)} ${f1(x - w * 0.75)} ${f1(mid)}C${f1(x + w * 0.5)} ${f1(mid - sp * 0.7)} ${f1(x - w * 0.75)} ${f1(topY + (mid - topY) * 0.3)} ${f1(x)} ${f1(topY)}Z" fill="${col}"/>`;
 }
 
 function drawBracket(/** @type {number} */ x, /** @type {number} */ topY, /** @type {number} */ botY, /** @type {number} */ sp, /** @type {string} */ col) {
   const w = sp * 0.55;
-  return `<path d="M${f1(x + sp * 0.7)} ${f1(topY - sp * 0.9)}Q${f1(x + sp * 0.2)} ${f1(topY - sp * 0.3)} ${f1(x)} ${f1(topY - sp * 0.2)}V${f1(botY + sp * 0.2)}Q${f1(x + sp * 0.2)} ${f1(botY + sp * 0.3)} ${f1(x + sp * 0.7)} ${f1(botY + sp * 0.9)}L${f1(x - w * 0.4)} ${f1(botY + sp * 0.35)}V${f1(topY - sp * 0.35)}Z" fill="${col}"/>`;
+  return `<path class="score-bracket" d="M${f1(x + sp * 0.7)} ${f1(topY - sp * 0.9)}Q${f1(x + sp * 0.2)} ${f1(topY - sp * 0.3)} ${f1(x)} ${f1(topY - sp * 0.2)}V${f1(botY + sp * 0.2)}Q${f1(x + sp * 0.2)} ${f1(botY + sp * 0.3)} ${f1(x + sp * 0.7)} ${f1(botY + sp * 0.9)}L${f1(x - w * 0.4)} ${f1(botY + sp * 0.35)}V${f1(topY - sp * 0.35)}Z" fill="${col}"/>`;
 }
 
 function drawSegno(/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ sp, /** @type {string} */ col) {
@@ -323,26 +323,34 @@ function normalizeInput(/** @type {any} */ input, /** @type {any} */ opts = {}) 
   if (Array.isArray(input)) {
     // Windowed format from S88ScoreWindow.engrave(staves, bars)
     const o = opts || {};
-    const startStep = o.start || 0, barSteps = Math.max(1, o.barSteps || 16), totalSteps = Math.max(barSteps, o.steps || barSteps);
-    const numBars = Math.max(1, Math.round(totalSteps / barSteps));
-    const num = o.num || 4, den = o.den || 4, barLenBeats = num * 4 / den;
+    const startStep = o.start || 0, barSteps = Math.max(1, o.barSteps || 16), totalSteps = o.steps || barSteps;
+    const numBars = o.barMeta?.length || Math.max(1, Math.ceil(totalSteps / barSteps));
+    const num = o.num || 4, den = o.den || 4;
     const fifths = o.fifths || 0, minor = !!o.minor;
+    let beat = 0, priorNum = num, priorDen = den, priorKey = fifths;
     const bars = Array.from({ length: numBars }, (_, bi) => {
       const bm = Array.isArray(o.barMeta) ? o.barMeta[bi] : null;
-      const bNum = bm?.num || num, bDen = bm?.den || den, lenB = bm?.lenBeats ?? (bNum * 4 / bDen);
+      const bNum = bm?.num || priorNum, bDen = bm?.den || priorDen;
+      const lenB = bm?.lenBeats ?? (bNum * 4 / bDen);
+      const meterChanged = bi > 0 && (bNum !== priorNum || bDen !== priorDen);
+      const keyChanged = bi > 0 && bm?.fifths != null && bm.fifths !== priorKey;
+      priorNum = bNum;
+      priorDen = bDen;
+      priorKey = bm?.fifths ?? priorKey;
+      const beatOffset = beat;
+      beat += lenB;
       return {
         barIndex: (o.barOffset || 0) + bi,
         number: bm?.number || String(Math.round(startStep / barSteps) + bi + 1),
         lenBeats: lenB,
         lenSteps: lenB * 4,
-        beatOffset: bi * barLenBeats,
-        stepOffset: startStep + bi * barSteps,
+        beatOffset,
+        stepOffset: startStep + beatOffset * 4,
         num: bNum, den: bDen,
         symbol: bm?.symbol || o.symbol || 'normal',
-        fifths: bm?.fifths ?? fifths,
+        fifths: priorKey,
         minor: bm?.minor ?? minor,
-        meterChanged: bi > 0 && !!bm?.num && (bm.num !== num || bm.den !== den),
-        keyChanged: bi > 0 && bm?.fifths != null && bm.fifths !== fifths,
+        meterChanged, keyChanged,
         clefChanges: bm?.clefChanges || [],
         repeat: bm?.repeat || (bi === 0 && o.repeat?.forward ? { forward: true } : bi === numBars - 1 && o.repeat?.backward ? o.repeat : null),
         ending: bm?.ending || null,
@@ -359,11 +367,13 @@ function normalizeInput(/** @type {any} */ input, /** @type {any} */ opts = {}) 
       trackIdx: st.trackIdx ?? st.t,
       staffNum: st.staffNum || 1,
       name: st.name || '',
+      transpose: st.transpose,
       clef: normClef(st.drums ? 'percussion' : st.clef),
       drums: !!st.drums,
       below: !!st.below,
       brace: !!st.brace || (si > 0 && (st.below || st.hand === 'left') && input[si - 1]?.t === st.t),
       bracket: !!st.bracket,
+      explicitRests: st.explicitRests || [],
       notes: (st.notes || []).filter((/** @type {any} */ q) => q.s < startStep + totalSteps - 0.05 && q.s + q.l > startStep + 0.05).map((/** @type {any} */ q) => ({
         ...q,
         t: (Math.max(startStep, q.s) - startStep) / 4,
@@ -415,7 +425,9 @@ function normalizeInput(/** @type {any} */ input, /** @type {any} */ opts = {}) 
         keyChanged: bi > 0 && kChanged,
         clefChanges: b.clefChanges || [],
         repeat: b.repeat || null,
-        ending: b.ending || null,
+        ending: Array.isArray(b.ending)
+          ? { numbers: b.ending, type: b.endingStop || 'start' }
+          : b.ending || null,
         nav: b.nav || null,
         barlineRight: b.barlineRight || (bi === rawBars.length - 1 ? 'light-heavy' : null),
         rehearsal: b.rehearsal || '',
@@ -486,6 +498,7 @@ function normalizeInput(/** @type {any} */ input, /** @type {any} */ opts = {}) 
       const si = staves.length;
       staves.push({
         staffIdx: si, partId: p.id, trackIdx: p.trackIdx ?? p.t, staffNum: sn, name: sn === 1 ? (p.name || '') : '',
+        transpose: p.transpose,
         clef: normClef(p.drums ? 'percussion' : clefObj), drums: !!p.drums, below: sn > 1 || !!p.into || clefObj.sign === 'F',
         brace, bracket: false, notes: staffNotes, explicitRests: staffRests,
       });
@@ -644,7 +657,36 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
     }
     return segs;
   });
-  return { barStarts, totalTicks: acc, voicesData };
+  // Index once. Both column spacing and drawing use the same segments.
+  const byBar = bars.map(() => voicesData.map(() => /** @type {any[]} */ ([])));
+  for (const voice of voicesData) for (const seg of voice) byBar[seg.bi][seg.vi].push(seg);
+  const tr = staff.transpose;
+  const shift = staff.drums ? 0 : (tr?.chromatic || 0) + 12 * (tr?.octaveChange || 0);
+  let clef = staff.clef;
+  const clefs = bars.map(b => {
+    const change = b.clefChanges?.find((/** @type {any} */ c) =>
+      (!c.partId || c.partId === staff.partId) && (c.staff || 1) === staff.staffNum);
+    if (change && !staff.drums) clef = normClef(change);
+    return clef;
+  });
+  // Accidental state belongs to the staff, in time order across voices.
+  if (!staff.drums) byBar.forEach((voices, bi) => {
+    const B = bars[bi], key = keyAccMap(B.fifths || 0), active = new Map();
+    for (const seg of voices.flat().sort((a, b) => a.p - b.p)) {
+      if (seg.rest) continue;
+      for (const q of seg.c.notes) {
+        const w = spellPitch(q.n - shift, B.fifths || 0, !!B.minor,
+          q.sp, clefs[bi].octaveChange || 0);
+        q.written = w;
+        if (q.over || seg.p !== seg.c.a) continue;
+        const id = w.step + w.octave;
+        q.accidental = w.alter !== (active.get(id) ?? key[w.step]) ||
+          w.cautionary || w.courtesy;
+        active.set(id, w.alter);
+      }
+    }
+  });
+  return { barStarts, byBar, shift, clefs };
 }
 
 // ======================================================================= Main Engraver
@@ -674,15 +716,17 @@ function engrave(input, opts = {}) {
   for (let bi = 0; bi < bars.length; ++bi) {
     const B = bars[bi], s0 = barStarts[bi], barTicks = Math.round(B.lenBeats * DIV), s1 = s0 + barTicks;
     const ticks = new Set([s0, s1]);
-    const hasAccAt = new Map();
+    const hasAccAt = new Map(), words = new Map();
     for (const spItem of staffPrep) {
-      for (const vSegs of spItem.voicesData) {
+      for (const vSegs of spItem.byBar[bi]) {
         for (const sg of vSegs) {
-          if (sg.bi !== bi) continue;
           ticks.add(sg.p);
           if (!sg.rest && sg.c) {
             // Check if any note in chord needs an accidental estimate for spacing
             const nCnt = sg.c.notes.length;
+            if (showLyrics && sg.p === sg.c.a) for (const n of sg.c.notes) {
+              if (n.w) words.set(sg.p, Math.max(words.get(sg.p) || 0, sp * (.7 + n.w.length * .56)));
+            }
             if (nCnt > 1 || !spItem.st.drums) hasAccAt.set(sg.p, Math.max(hasAccAt.get(sg.p) || 0, nCnt > 1 ? 1.2 : 0.7));
           }
         }
@@ -695,7 +739,12 @@ function engrave(input, opts = {}) {
       headerW += sp * 5.2 + Math.abs(B.fifths || 0) * sp * 1.45 + sp * 4.5;
     } else {
       if (B.repeat?.forward) headerW += sp * 2.1;
-      if (B.keyChanged) headerW += Math.max(1, Math.abs(B.fifths || 0)) * sp * 1.45 + sp * 1.0;
+      if (B.keyChanged) {
+        const old = bars[bi - 1]?.fifths || 0;
+        const count = old * B.fifths < 0 ? Math.abs(old - B.fifths)
+          : Math.max(Math.abs(old), Math.abs(B.fifths));
+        headerW += count * sp * 1.45 + sp;
+      }
       if (B.meterChanged) headerW += sp * 3.4;
       if (B.clefChanges?.length) headerW += sp * 3.2;
     }
@@ -703,8 +752,8 @@ function engrave(input, opts = {}) {
     const rightPad = (B.repeat?.backward ? sp * 2.2 : B.barlineRight === 'light-heavy' ? sp * 1.5 : sp * 1.1);
 
     const cols = /** @type {{ tick: number, x: number }[]} */ ([]);
-    let lx = leftPad;
-    const onlyWholeRest = sortedTicks.length === 2;
+    let lx = Math.max(leftPad, headerW + (words.get(s0) || 0));
+    const onlyWholeRest = sortedTicks.length === 2 && !words.size;
     if (onlyWholeRest) {
       cols.push({ tick: s0, x: leftPad + sp * 4.2 });
       lx = leftPad + Math.max(sp * 9.5, B.lenBeats * sp * 2.4);
@@ -713,7 +762,8 @@ function engrave(input, opts = {}) {
         const tA = sortedTicks[ti], tB = sortedTicks[ti + 1], dtBeats = (tB - tA) / DIV;
         if (ti > 0 && hasAccAt.has(tA)) lx += sp * 1.25;
         cols.push({ tick: tA, x: lx });
-        lx += sp * (1.85 + 2.65 * Math.sqrt(Math.max(0.0625, dtBeats)));
+        lx += Math.max(sp * (1.85 + 2.65 * Math.sqrt(Math.max(.0625, dtBeats))),
+          (words.get(tA) || 0) + (words.get(tB) || 0));
       }
     }
     cols.push({ tick: s1, x: lx + rightPad });
@@ -724,23 +774,33 @@ function engrave(input, opts = {}) {
 
   // Optional multi-system wrapping (for standalone SVG / renderPattern)
   const systems = /** @type {{ bars: typeof barLayouts, xOffset: number, scaleX: number, headerW: number, totalW: number }[]} */ ([]);
-  if (opts.wrapWidth && opts.wrapWidth > 180) {
+  if (opts.wrapWidth) {
     const maxW = opts.wrapWidth - 20;
     const sysHdrW = sp * 5.2 + Math.abs(bars[0].fifths || 0) * sp * 1.45 + sp * 4.2;
     let curSys = /** @type {typeof barLayouts} */ ([]), curSysW = sysHdrW;
     for (const bl of barLayouts) {
-      if (curSys.length && curSysW + bl.w > maxW) {
+      if (!opts.systemWidth && curSys.length && curSysW + bl.w > maxW) {
         systems.push({ bars: curSys, xOffset: 10, scaleX: 1, headerW: sysHdrW, totalW: curSysW });
         curSys = []; curSysW = sysHdrW;
       }
       curSys.push(bl); curSysW += bl.w;
     }
     if (curSys.length) systems.push({ bars: curSys, xOffset: 10, scaleX: 1, headerW: sysHdrW, totalW: curSysW });
+    // Balance the last two lines before stretching their columns.
+    const prev = systems[systems.length - 2], last = systems[systems.length - 1];
+    while (prev && prev.bars.length > 1) {
+      const end = prev.bars[prev.bars.length - 1];
+      if (last.totalW + end.w > maxW || prev.totalW - last.totalW <= end.w) break;
+      prev.bars.pop();
+      prev.totalW -= end.w;
+      last.bars.unshift(end);
+      last.totalW += end.w;
+    }
     // Justify full systems
     systems.forEach((sys, si) => {
       const musicSum = sys.bars.reduce((a, b) => a + b.w, 0);
       const targetMusic = (maxW - sys.headerW);
-      const stretch = (si < systems.length - 1 || musicSum > targetMusic * 0.72) ? clamp(targetMusic / Math.max(1, musicSum), 0.75, 1.8) : 1;
+      const stretch = targetMusic / Math.max(1, musicSum);
       let sx = sys.xOffset + sys.headerW;
       for (const bl of sys.bars) {
         bl.x0 = sx;
@@ -757,15 +817,15 @@ function engrave(input, opts = {}) {
 
   // Vertical layout of staves per system
   const hasEndingsOrNav = bars.some(b => b.ending || b.nav || b.rehearsal || b.repeat?.backward || b.tempos?.length);
-  const topPad = (showChords ? sp * 4.0 : sp * 2.5) + (hasEndingsOrNav ? sp * 3.0 : 0);
+  const topPad = opts.topPad || sp * (6 + (hasEndingsOrNav ? 4 : 0) + (showChords ? 3 : 0));
   const hasLyrics = showLyrics && staves.some(st => st.notes.some((/** @type {any} */ n) => n.w && n.w.trim()));
-  const botPad = sp * 4.2 + (hasLyrics ? sp * 2.5 : 0);
+  const botPad = opts.botPad || sp * (hasLyrics ? 9 : 6);
   const staffHeight = 4 * sp; // 24 in base units when sp=6
-  const staffStepY = staffHeight + gap;
+  const staffStepY = staffHeight + Math.max(gap, sp * (hasLyrics ? 15 : 11));
   const sysHeight = topPad + (staves.length - 1) * staffStepY + staffHeight + botPad;
   const sysGap = opts.systemGap || sp * 4;
   const totalHeight = systems.length * sysHeight + Math.max(0, systems.length - 1) * sysGap;
-  const bodyWidth = opts.wrapWidth ? Math.max(opts.wrapWidth, ...systems.map(s => s.totalW + 20)) : Math.max(40, curX);
+  const bodyWidth = opts.wrapWidth ? opts.wrapWidth : Math.max(40, curX);
 
   const tickToX = (/** @type {number} */ tick, /** @type {number | undefined} */ barIdx = undefined) => {
     const picked = barIdx != null && barLayouts[barIdx] ? [barLayouts[barIdx]] : barLayouts;
@@ -825,23 +885,34 @@ function engrave(input, opts = {}) {
             bodySvg.push(g.symbol === 'brace' ? drawBrace(sys.xOffset - 2, gTop, gBot, sp, fg) : drawBracket(sys.xOffset - 3, gTop, gBot, sp, fg));
           }
         } else {
-          bodySvg.push(drawBrace(sys.xOffset - 2, sysTopStaffY, sysBotStaffY, sp, fg));
+          const hands = staves.length === 2 && staves[1].brace;
+          bodySvg.push(hands
+            ? drawBrace(sys.xOffset - 2, sysTopStaffY, sysBotStaffY, sp, fg)
+            : drawBracket(sys.xOffset - 3, sysTopStaffY, sysBotStaffY, sp, fg));
         }
       }
       bodySvg.push(`<line x1="${f1(sys.xOffset)}" y1="${f1(sysTopStaffY)}" x2="${f1(sys.xOffset)}" y2="${f1(sysBotStaffY)}" stroke="${fg}" stroke-width="1.2"/>`);
       for (let si = 0; si < staves.length; ++si) {
-        const st = staves[si], tY = staffTopY(sysIdx, si), { topD } = clefRange(st.clef);
-        if (sysIdx === 0 && staves.length > 1 && st.name) {
-          bodySvg.push(`<text class="score-part-name" x="${f1(sys.xOffset)}" y="${f1(tY - sp * 1.1)}" fill="${muted}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.55)}" font-weight="600">${esc(st.name)}</text>`);
+        const st = staves[si], tY = staffTopY(sysIdx, si);
+        const clef = staffPrep[si].clefs[sys.bars[0].bi], { topD } = clefRange(clef);
+        if (staves.length > 1 && st.name) {
+          bodySvg.push(`<text class="score-part-name" x="${f1(sys.xOffset)}" y="${f1(tY - sp * 2.6)}" fill="${muted}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.55)}" font-weight="600">${esc(st.name)}</text>`);
         }
         let hx = sys.xOffset + sp * 2.2;
-        bodySvg.push(drawClef(st.clef, hx, tY, sp, fg));
+        // The editor loads the bundled music font. Standalone SVG files
+        // keep vector clefs so they remain portable without a font install.
+        if (opts.musicFont && !st.drums && !clef.octaveChange) {
+          const glyph = clef.sign === 'F' ? '\ue062' : clef.sign === 'C' ? '\ue05c' : '\ue050';
+          const cy = tY + sp * (5 - clef.line);
+          bodySvg.push(`<text class="sc-clef" x="${f1(hx)}" y="${f1(cy)}" ` +
+            `text-anchor="middle" font-size="${sp * 4}">${glyph}</text>`);
+        } else bodySvg.push(drawClef(clef, hx, tY, sp, fg));
         hx += sp * 2.8;
-        for (const kp of keySigPositions(b0.fifths || 0, st.clef)) {
+        for (const kp of keySigPositions(st.drums ? 0 : b0.fifths || 0, clef)) {
           bodySvg.push(drawAccidental(hx, tY + (topD - kp.d) * sp * 0.5, kp.alter, sp, fg, false));
           hx += sp * 1.35;
         }
-        if (sysIdx === 0) {
+        if (sysIdx === 0 && (!opts.barOffset || opts.showMeter) || b0.meterChanged) {
           hx += sp * 0.8;
           if (b0.symbol === 'common' || b0.symbol === 'cut') {
             bodySvg.push(`<text x="${f1(hx)}" y="${f1(tY + 3.1 * sp)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(3.6 * sp)}" font-weight="700" text-anchor="middle">${b0.symbol === 'cut' ? '₵' : 'C'}</text>`);
@@ -870,7 +941,7 @@ function engrave(input, opts = {}) {
       const bl = sys.bars[li], B = bl.B, prevB = li > 0 ? sys.bars[li - 1].B : null;
       barBoxes.push({ barIndex: B.barIndex, number: B.number, x0: bl.x0 * k, x1: bl.x1 * k, beat0: B.beatOffset, lenBeats: B.lenBeats, num: B.num, den: B.den, fifths: B.fifths, minor: B.minor, repeat: B.repeat, ending: B.ending, nav: B.nav, rehearsal: B.rehearsal });
 
-      if (showBarNums && (!opts.wrapWidth || li === 0 || B.rehearsal)) {
+      if (showBarNums && (!opts.wrapWidth || li === 0)) {
         // Windowed mode expects bar numbers as `.bn` or embedded when standalone
         if (opts.embeddedBarNumbers) {
           bodySvg.push(`<text class="bn" x="${f1(bl.x0 + 2)}" y="${f1(sysTopStaffY - sp * 1.1)}" fill="${muted}" font-family="system-ui,sans-serif" font-size="${f1(sp * 1.6)}" font-weight="600">${esc(B.number)}</text>`);
@@ -904,12 +975,13 @@ function engrave(input, opts = {}) {
       }
 
       // Mid-bar key/meter/clef changes at start of bar
-      if (B.keyChanged || B.meterChanged || B.clefChanges?.length) {
+      if ((!opts.wrapWidth || li) && (B.keyChanged || B.meterChanged || B.clefChanges?.length)) {
         for (let si = 0; si < staves.length; ++si) {
-          const st = staves[si], tY = staffTopY(sysIdx, si), { topD } = clefRange(st.clef);
+          const st = staves[si], tY = staffTopY(sysIdx, si);
+          const clef = staffPrep[si].clefs[bl.bi], { topD } = clefRange(clef);
           let hx = bl.x0 + (B.repeat?.forward ? sp * 2.5 : sp * 1.2);
-          if (B.keyChanged) {
-            const oldPos = keySigPositions(prevB ? prevB.fifths : 0, st.clef), newPos = keySigPositions(B.fifths || 0, st.clef);
+          if (B.keyChanged && !st.drums) {
+            const oldPos = keySigPositions(prevB ? prevB.fifths : 0, clef), newPos = keySigPositions(B.fifths || 0, clef);
             const kept = new Set(newPos.map(x => x.step + ':' + x.alter));
             for (const op of oldPos) {
               if (!kept.has(op.step + ':' + op.alter)) {
@@ -932,7 +1004,6 @@ function engrave(input, opts = {}) {
           if (cc) {
             const nc = normClef(cc);
             bodySvg.push(drawClef(nc, hx + sp * 1.1, tY, sp, fg));
-            st.clef = nc;
           }
         }
       }
@@ -997,33 +1068,26 @@ function engrave(input, opts = {}) {
     }
 
     // Draw musical content per staff inside this system
-    const sysBarSet = new Set(sys.bars.map(b => b.bi));
     for (let si = 0; si < staves.length; ++si) {
       const prep = staffPrep[si], st = prep.st, tY = staffTopY(sysIdx, si), bY = tY + staffHeight;
-      const { topD, midD, botD } = clefRange(st.clef);
-      const multiVoice = prep.voicesData.filter(v => v.some(sg => sysBarSet.has(sg.bi) && !sg.rest)).length > 1;
+      const lines = prep.byBar[0].map((_, vi) =>
+        sys.bars.flatMap(b => prep.byBar[b.bi][vi]));
+      const multiVoice = lines.filter(v => v.some(sg => !sg.rest)).length > 1;
       /** @type {any[]} */
       const openSlurs = []; // track active slurs in this staff/system
       /** @type {any[]} */
       const openWedges = []; // track crescendo/diminuendo hairpins
-      /** @type {any[]} */
-      const prevSegByNote = []; // track tied note segments for drawing tie curves
+      const prevSegByNote = new Map(); // track tied note segments for drawing tie curves
       let lastChordX = -999;
 
-      prep.voicesData.forEach((segs, vi) => {
-        const sysSegs = segs.filter(sg => sysBarSet.has(sg.bi));
-        let lastBarIdx = -1, barAcc = /** @type {Record<string, number>} */ ({}), ksMap = keyAccMap(bars[0].fifths || 0);
+      lines.forEach((sysSegs, vi) => {
         const chordPlacements = /** @type {any[]} */ ([]);
         const fingerPiles = /** @type {{ x: number, y: number, f: number[] }[]} */ ([]);
-        let lastDyn = '', lastLyricX = -999;
+        let lastDyn = '';
 
         for (let siSeg = 0; siSeg < sysSegs.length; ++siSeg) {
           const sg = sysSegs[siSeg], B = bars[sg.bi];
-          if (sg.bi !== lastBarIdx) {
-            lastBarIdx = sg.bi;
-            barAcc = {};
-            ksMap = keyAccMap(B.fifths || 0);
-          }
+          const { topD, midD, botD } = clefRange(prep.clefs[sg.bi]);
           const x = tickToX(sg.p, sg.bi);
           if (sg.rest) {
             const expAttr = sg.explicit ? ' data-explicit="1"' : '';
@@ -1063,11 +1127,8 @@ function engrave(input, opts = {}) {
               const d = diatonicAbs(step, oct);
               return { q, d, y: tY + (topD - d) * sp * 0.5, alter: 0, accNeeded: false, caut: false, head, step, oct };
             }
-            const w = spellPitch(q.n, B.fifths || 0, !!B.minor, q.sp, st.clef.octaveChange || 0);
-            const d = diatonicAbs(w.step, w.octave), id = w.step + w.octave;
-            const active = barAcc[id] !== undefined ? barAcc[id] : ksMap[w.step];
-            const accNeeded = (!stopT && (w.alter !== active || w.cautionary || w.courtesy));
-            if (accNeeded) barAcc[id] = w.alter;
+            const w = q.written, d = diatonicAbs(w.step, w.octave);
+            const accNeeded = !stopT && q.accidental;
             return { q, d, y: tY + (topD - d) * sp * 0.5, alter: w.alter, accNeeded, caut: !!(w.cautionary || w.courtesy), head: '', step: w.step, oct: w.octave };
           });
 
@@ -1150,14 +1211,25 @@ function engrave(input, opts = {}) {
             }
             // Internal ties from previous segment of same note
             if (stopT) {
-              const prev = prevSegByNote.find(p => p.c === c && p.n === q.n && p.bi <= sg.bi);
+              const prev = prevSegByNote.get(q);
               if (prev) {
                 const tieDir = mapped.length > 1 ? (mi < mapped.length / 2 ? 1 : -1) : -dir;
                 const x1 = prev.x + rx * 0.5, x2 = nx - rx * 0.5, yMid = (prev.y + ny) / 2 + tieDir * sp * 1.1;
                 bodySvg.push(`<path class="score-tie" d="M${f1(x1)} ${f1(prev.y + tieDir * sp * 0.35)}Q${f1((x1 + x2) / 2)} ${f1(yMid)} ${f1(x2)} ${f1(ny + tieDir * sp * 0.35)}" fill="none" stroke="${fg}" stroke-width="1.35"/>`);
               }
             }
-            if (startT) prevSegByNote.push({ c, n: q.n, bi: sg.bi, x: nx, y: ny });
+            if (startT) prevSegByNote.set(q, { x: nx, y: ny });
+            // At a line break each half of a tie belongs to its own staff.
+            const first = sys.bars[0], last = sys.bars[sys.bars.length - 1];
+            const incoming = sg.p === first.s0 && (q.over || c.a < sg.p);
+            const outgoing = sg.p + sg.d === last.s1 && (q.on || c.b > last.s1);
+            for (const side of [-1, 1]) {
+              if (side < 0 ? !incoming : !outgoing) continue;
+              const x1 = nx + side * rx, x2 = side < 0 ? first.x0 : last.x1 - 2;
+              const y = ny - dir * sp * .6;
+              const arc = `M${f1(x1)} ${f1(y)} Q${f1((x1+x2)/2)} ${f1(y-dir*sp)} ${f1(x2)} ${f1(y)}`;
+              bodySvg.push(`<path class="score-tie" d="${arc}" fill="none" stroke="${fg}" stroke-width="1.2"/>`);
+            }
 
             bodySvg.push(`<g class="${cls}" ${dataAttrs} pointer-events="bounding-box">${gInner}</g>`);
             hits.push({ kind: 'note', x: (nx - rx - 3) * k, y: (ny - sp * 0.55) * k, w: (rx * 2 + 6) * k, h: sp * 1.1 * k, cx: nx * k, cy: ny * k, barIndex: B.barIndex, staffIdx: si, partId: st.partId, trackIdx: q.trackIdx, step: q.step, noteIdx: q.noteIdx, voice: vi + 1, staff: st.staffNum, beat: beatVal, dur: sg.d / DIV, pitch: q.n });
@@ -1170,7 +1242,7 @@ function engrave(input, opts = {}) {
             const cText = (hm.root || '') + (hm.kind === 'minor' ? 'm' : hm.kind === 'major' ? '' : hm.kind || '') + (hm.bass ? '/' + hm.bass : '');
             if (cText) {
               const cx = Math.max(x, lastChordX + sp * 1.5);
-              bodySvg.push(`<text class="chord" x="${f1(cx)}" y="${f1(sysTopStaffY - sp * 2.1)}" fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(sp * 2.1)}" font-weight="700">${esc(cText)}</text>`);
+              bodySvg.push(`<text class="chord" x="${f1(cx)}" y="${f1(sysTopStaffY - sp * 6.3)}" fill="${fg}" font-family="system-ui,sans-serif" font-size="${f1(sp * 2.1)}" font-weight="700">${esc(cText)}</text>`);
               lastChordX = cx + cText.length * sp * 1.25;
             }
           }
@@ -1183,7 +1255,7 @@ function engrave(input, opts = {}) {
               bodySvg.push(`<path d="M${f1(x - sp * 0.65)} ${f1(ay - sp * 0.35)}L${f1(x + sp * 0.65)} ${f1(ay)}L${f1(x - sp * 0.65)} ${f1(ay + sp * 0.35)}" fill="none" stroke="${fg}" stroke-width="1.3"/>`);
             } else if (dy && dy !== lastDyn) {
               lastDyn = dy;
-              bodySvg.push(`<text class="score-dyn" x="${f1(x)}" y="${f1(bY + sp * 2.8)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.95)}" font-style="italic" font-weight="700" text-anchor="middle">${esc(dy)}</text>`);
+              bodySvg.push(`<text class="score-dyn" x="${f1(x)}" y="${f1(bY + sp * 4.8)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.95)}" font-style="italic" font-weight="700" text-anchor="middle">${esc(dy)}</text>`);
             }
             const wg = chordNotes.find((/** @type {any} */ q) => q.wedge)?.wedge;
             if (wg) {
@@ -1192,7 +1264,7 @@ function engrave(input, opts = {}) {
               } else if (wg.type === 'stop') {
                 const idx = openWedges.findIndex(w => w.number === (wg.number || 1));
                 if (idx >= 0) {
-                  const w0 = openWedges.splice(idx, 1)[0], wy = bY + sp * 2.6, spread = sp * 0.75;
+                  const w0 = openWedges.splice(idx, 1)[0], wy = bY + sp * 3.2, spread = sp * 0.75;
                   if (w0.type === 'crescendo') {
                     bodySvg.push(`<path class="score-wedge" d="M${f1(x)} ${f1(wy - spread)}L${f1(w0.x)} ${f1(wy)}L${f1(x)} ${f1(wy + spread)}" fill="none" stroke="${fg}" stroke-width="1.2"/>`);
                   } else {
@@ -1251,7 +1323,9 @@ function engrave(input, opts = {}) {
             if (fis.length) {
               let p = fingerPiles.find(q => Math.abs(q.x - x) < sp * 1.1);
               if (!p) {
-                const baseY = st.below ? Math.max(bY + sp * 2.5, maxY + sp * 2.4) : Math.min(tY - sp * 1.5, minY - sp * 1.8);
+                const baseY = st.below
+                  ? Math.max(bY + sp * 2, maxY + sp * (dir > 0 ? 5 : 2))
+                  : Math.min(tY - sp * 1.5, minY - sp * (dir < 0 ? 4 : 1.8));
                 fingerPiles.push(p = { x, y: baseY, f: [] });
               }
               p.f.push(...fis);
@@ -1262,9 +1336,9 @@ function engrave(input, opts = {}) {
           if (showLyrics && !stopT && !st.drums) {
             const word = chordNotes.map((/** @type {any} */ q) => (q.w || '').trim()).find(Boolean);
             if (word && word !== '*' && word !== '_') {
-              const lx = Math.max(x, lastLyricX + sp * 1.5);
-              bodySvg.push(`<text class="score-lyric" x="${f1(lx)}" y="${f1(bY + sp * 4.1)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.85)}" text-anchor="middle">${esc(word)}</text>`);
-              lastLyricX = lx + word.length * sp * 0.7;
+              const lx = x;
+              bodySvg.push(`<text class="score-lyric" x="${f1(lx)}" y="${f1(bY + sp * 7.5)}" fill="${fg}" font-family="Georgia,serif" font-size="${f1(sp * 1.85)}" text-anchor="middle">${esc(word)}</text>`);
+
             }
           }
 
@@ -1289,7 +1363,7 @@ function engrave(input, opts = {}) {
             const stemX = dir < 0 ? x + rx - 0.6 : x - rx + 0.6;
             const stemStart = dir < 0 ? maxY : minY;
             const stemEnd = (dir < 0 ? minY - sp * 3.1 * gScale : maxY + sp * 3.1 * gScale);
-            chordPlacements.push({ sg, bi: sg.bi, p: sg.p, d: sg.d, beat: Math.floor((sg.p - barStarts[sg.bi]) / DIV), x, dir, stemX, stemStart, stemEnd, isBeamable, isGrace, gScale, type: sg.type, tuplet: sg.tuplet || (sg.trip ? { actual: 3, normal: 2, tup: sg.tup } : null) });
+            chordPlacements.push({ sg, bi: sg.bi, p: sg.p, d: sg.d, beat: Math.floor((sg.p - barStarts[sg.bi]) / DIV), x, dir, minY, maxY, stemX, stemStart, stemEnd, isBeamable, isGrace, gScale, type: sg.type, tuplet: sg.tuplet || (sg.trip ? { actual: 3, normal: 2, tup: sg.tup } : null) });
           } else {
             // Even whole notes can belong to a tuplet in rare cases
             if (sg.trip) chordPlacements.push({ sg, bi: sg.bi, p: sg.p, d: sg.d, beat: Math.floor((sg.p - barStarts[sg.bi]) / DIV), x, dir, stemX: x, stemStart: minY, stemEnd: minY - sp * 2, isBeamable: false, isGrace, gScale, type: sg.type, tuplet: { actual: 3, normal: 2, tup: sg.tup } });
@@ -1320,7 +1394,7 @@ function engrave(input, opts = {}) {
             continue;
           }
           // Group consecutive beamable notes in same bar & beat (or compound beat)
-          const B = bars[first.bi], beatTicks = B.compound ? DIV * 1.5 : DIV;
+          const B = bars[first.bi], beatTicks = B.compound ? DIV * 1.5 : DIV * 4 / B.den;
           const beatIdx = Math.floor((first.p - barStarts[first.bi]) / beatTicks + 1e-6);
           let cj = ci;
           while (cj + 1 < chordPlacements.length) {
@@ -1346,14 +1420,15 @@ function engrave(input, opts = {}) {
           for (const g of grp) {
             g.dir = avgStemDir;
             g.stemX = avgStemDir < 0 ? g.x + sp * 0.58 - 0.6 : g.x - sp * 0.58 + 0.6;
-            g.idealTip = avgStemDir < 0 ? g.stemStart - sp * 3.1 : g.stemStart + sp * 3.1;
+            g.stemStart = avgStemDir < 0 ? g.maxY : g.minY;
+            g.idealTip = avgStemDir < 0 ? g.minY - sp * 3.1 : g.maxY + sp * 3.1;
           }
           const gA = grp[0], gZ = grp[grp.length - 1];
           const slope = clamp((gZ.idealTip - gA.idealTip) / Math.max(1, gZ.stemX - gA.stemX), -0.32, 0.32);
           let yA = gA.idealTip;
           for (const g of grp) {
             const beamYAt = yA + slope * (g.stemX - gA.stemX);
-            const needed = avgStemDir < 0 ? Math.min(beamYAt, g.stemStart - sp * 2.75) : Math.max(beamYAt, g.stemStart + sp * 2.75);
+            const needed = avgStemDir < 0 ? Math.min(beamYAt, g.minY - sp * 2.75) : Math.max(beamYAt, g.maxY + sp * 2.75);
             if ((avgStemDir < 0 && needed < beamYAt) || (avgStemDir > 0 && needed > beamYAt)) yA += needed - beamYAt;
           }
           const beamAt = (/** @type {number} */ bx) => yA + slope * (bx - gA.stemX);
@@ -1447,7 +1522,7 @@ function engrave(input, opts = {}) {
       sigParts.push(`<path class="slW" d="${d}" fill="none" stroke="${muted}" stroke-width="0.8"/>`);
       sigParts.push(drawClef(st.clef, leftEdge + sp * 2.1, tY, sp, fg));
       let ax = leftEdge + sp * 4.5;
-      for (const kp of keySigPositions(b0.fifths || 0, st.clef)) {
+      for (const kp of keySigPositions(st.drums ? 0 : b0.fifths || 0, st.clef)) {
         sigParts.push(drawAccidental(ax, tY + (topD - kp.d) * sp * 0.5, kp.alter, sp, fg, false));
         ax += sp * 1.35;
       }
@@ -1465,19 +1540,27 @@ function engrave(input, opts = {}) {
       const sb = staffBoxes[clamp(staffIdx, 0, staffBoxes.length - 1)];
       if (!sb) return 0;
       const B = bars[clamp(barIdx, 0, bars.length - 1)] || bars[0];
-      const w = spellPitch(midi, B.fifths || 0, !!B.minor, spOv, sb.clef.octaveChange || 0);
-      const d = diatonicAbs(w.step, w.octave), { topD } = clefRange(sb.clef);
+      const clef = staffPrep[sb.staffIdx].clefs[barIdx] || sb.clef;
+      if (sb.drums) {
+        const [step, oct] = drumPos(midi);
+        const { topD } = clefRange(clef);
+        return sb.topY + (topD - diatonicAbs(step, oct)) * sb.space * .5;
+      }
+      const w = spellPitch(midi - staffPrep[sb.staffIdx].shift, B.fifths || 0, !!B.minor, spOv, clef.octaveChange || 0);
+      const d = diatonicAbs(w.step, w.octave), { topD } = clefRange(clef);
       return sb.topY + (topD - d) * sb.space * 0.5;
     },
     yToPitch(/** @type {number} */ staffIdx, /** @type {number} */ y, /** @type {number} */ barIdx = 0) {
       const sb = staffBoxes[clamp(staffIdx, 0, staffBoxes.length - 1)];
       if (!sb) return { midi: 60, step: 'C', alter: 0, octave: 4, diatonic: 0 };
-      const { topD } = clefRange(sb.clef);
+      const clef = staffPrep[sb.staffIdx].clefs[barIdx] || sb.clef;
+      const { topD } = clefRange(clef);
       const d = Math.round(topD - (y - sb.topY) / (sb.space * 0.5));
       const { step, octave } = diatonicToStepOct(d);
       const B = bars[clamp(barIdx, 0, bars.length - 1)] || bars[0];
       const alter = keyAccMap(B.fifths || 0)[step] || 0;
-      const midi = clamp((octave + 1) * 12 + STEP_SEMI[step] + alter + 12 * (sb.clef.octaveChange || 0), 0, 127);
+      const midi = clamp((octave + 1) * 12 + STEP_SEMI[step] + alter +
+        staffPrep[sb.staffIdx].shift + 12 * (clef.octaveChange || 0), 0, 127);
       return { midi, step, alter, octave, diatonic: d };
     },
     beatToX(/** @type {number} */ beat) {
@@ -1503,7 +1586,7 @@ function engrave(input, opts = {}) {
     },
     stepToX(/** @type {number} */ step) { return this.beatToX(step / 4); },
     xToStep(/** @type {number} */ x) { return this.xToBeat(x) * 4; },
-    barAtX(/** @type {number} */ x) { return barBoxes.find(b => x >= b.x0 && x <= b.x1) || barBoxes[barBoxes.length - 1] || null; },
+    barAtX(/** @type {number} */ x) { return barBoxes.find(b => x < b.x1) || barBoxes[barBoxes.length - 1] || null; },
     staffAtY(/** @type {number} */ y) {
       let best = staffBoxes[0] || null, bestDist = Infinity;
       for (const sb of staffBoxes) {
@@ -1543,6 +1626,10 @@ function barlineSpans(/** @type {number} */ sysIdx, /** @type {any[]} */ staves,
 
 /** Direct drop-in for S88ScoreWindow.engrave(staves, bars) */
 function engraveWindow(/** @type {any[]} */ staves, /** @type {any} */ bars) {
+  if (bars.systemWidth) return engrave(staves, {
+    ...bars, wrapWidth: bars.systemWidth / (bars.scale || 1),
+    includeSig: false, embeddedBarNumbers: true, markUnit: 'step',
+  });
   return engrave(staves, { ...bars, markUnit: 'step', includeSig: true, showInitialSigInBody: false, embeddedBarNumbers: false });
 }
 

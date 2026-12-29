@@ -1,4 +1,4 @@
-// The MusicXML-aligned Notation view & score room (ui/room-score.js):
+// The Notation view (ui/room-score.js):
 //   - Direct SVG engraving (zero ABC / abc2svg), click-select, arrow/octave nudge, undo/redo
 //   - Direct note/rest input, ghost preview, dynamics/markings, repeats, multi-staff toggle, meter edit
 //   - Right-click phrase variation menu (S88Plain.menu) + single-step undo
@@ -68,15 +68,24 @@ try {
   assert.equal(await p.locator('.r-score .sc-bars .score-note').count() > 0, true, 'still drawn after undo');
 
   // 2. Multi-staff toggle & meter change
-  const staves = () => p.locator('.r-score .sc-metre').count();
+  const systems = p.locator('.r-score .sc-bars');
+  const staves = () => systems.first().locator('.slW').count();
   const one = await staves();
-  const other = await p.evaluate(t => window.S88.song.tracks.findIndex((x, i) => i !== t && x.mode !== 4), a.t);
-  await p.locator(`[data-k=staff${other}]`).click();
-  assert.equal(await staves(), one + 1, 'a staff for each sound chosen');
-  await p.locator(`[data-k=staff${other}]`).click();
-  assert.equal(await staves(), one, 'staff toggles back off cleanly');
+  assert.equal(await p.locator('[data-place="room:score"] > .za-h:visible').count(), 0);
+  await p.locator('[data-k=staff-all]').click();
+  assert.ok(await staves() > one, 'All shows the full score');
+  await p.locator('[data-k=player]').selectOption(String(a.t));
+  assert.equal(await staves(), one);
+  const fits = () => p.locator('.r-score .paper').evaluate(e =>
+    e.scrollWidth <= e.clientWidth && [...e.querySelectorAll('.sc-bars')].every(sys =>
+      sys.querySelectorAll('.bn').length === 1 && sys.querySelector('.slW') &&
+      sys.querySelector('svg').getBoundingClientRect().width <= e.clientWidth + 1));
+  assert.ok(await fits(), 'numbered systems fit the page');
+  await p.locator('[data-k=attr-menu]').click();
   await p.locator('[data-k=beats]').selectOption({ index: 2 });
   assert.equal((await state()).meter.num, 3, 'the metre is the song\u2019s');
+
+  await p.keyboard.press('Escape');
 
   // 3. Direct Note & Rest input on staff + Markings + Repeat wrapping
   await p.locator('[data-k=tool-note]').click();
@@ -132,14 +141,14 @@ try {
     if (window.S88Edits.songBars(window.S88.song) < 6 && window.S88.song.sections.length) {
       await window.S88C.exec('section.add', { at: window.S88.song.sections.length, bars: 4 });
     }
-    for (let sx = 0; sx <= paper.scrollWidth; sx += Math.max(200, paper.clientWidth * 0.5)) {
-      paper.scrollLeft = sx;
+    for (let sx = 0; sx <= paper.scrollHeight; sx += Math.max(120, paper.clientHeight * 0.5)) {
+      paper.scrollTop = sx;
       await new Promise(r => setTimeout(r, 80));
       const pr = paper.getBoundingClientRect();
       const cand = [...document.querySelectorAll('.r-score .sc-bars .score-note')].find(e => {
         const b = Number(e.dataset.bar);
         const r = e.getBoundingClientRect();
-        if (b < 4 || r.left < pr.left + 60 || r.right > pr.right - 60) return false;
+        if (r.top < pr.top || r.bottom > pr.bottom || b < 4 || r.left < pr.left + 60 || r.right > pr.right - 60) return false;
         const ti = e.dataset.track != null ? Number(e.dataset.track) : window.S88Daw.ui.t;
         const ni = e.dataset.note != null ? Number(e.dataset.note) : -1;
         const rawNote = ni >= 0 ? window.S88.song.tracks[ti]?.patterns?.find(pt => pt.notes?.[ni])?.notes?.[ni] : null;
@@ -186,12 +195,10 @@ try {
   await p.waitForTimeout(200);
   assert.ok((await state()).score?.repeats?.length >= 1, 'repeat wrapped via repeats menu');
   await p.evaluate(() => {
-    const paper = document.querySelector('.r-score .paper');
-    const rep = window.S88.song.score?.repeats?.[0];
-    if (rep && paper) {
-      const bn = [...document.querySelectorAll('.r-score .bn')].find(e => +e.textContent === rep.fromBar + 1);
-      if (!bn) paper.scrollLeft = Math.max(0, rep.fromBar * 90 - 200);
-    }
+    const r = window.S88.song.score.repeats[0];
+    const pb = window.S88.song.score.playMap.barToPlayed[r.toBar][0];
+    const m = window.S88.song.meter;
+    window.S88C.exec('transport.locate', { bar: pb * m.num / m.den });
   });
   await p.waitForTimeout(200);
   assert.ok(await p.locator('.r-score .score-repeat').count() >= 1, 'repeat count rendered on staff');
@@ -210,7 +217,11 @@ try {
   assert.equal((await state()).bars, beforeVary.bars, 'undo reverts phrase variation');
 
   // 5. MusicXML inspector & direct XML apply (zero ABC!)
-  await p.locator('[data-k=text]').click();
+  const source = async () => {
+    await p.locator('[data-k=file]').click();
+    await p.getByRole('menuitemcheckbox', { name: 'MusicXML', exact: true }).click();
+  };
+  await source();
   const xmlText = await p.locator('[data-k=musicxml]').inputValue();
   assert.match(xmlText, /<score-partwise/, 'MusicXML view displays score-partwise XML');
   const fourBar = `<?xml version="1.0" encoding="UTF-8"?>
@@ -231,9 +242,11 @@ try {
   assert.equal(w, 4, 'MusicXML is imported into the song');
   assert.equal(await p.locator('.r-score .rbar').innerText().then(x => /false|undefined/.test(x)), false);
 
-  // 6. Save menu: .svg, .musicxml, .mxl downloads
+  await source();
+
+  // 6. File menu: .svg, .musicxml, .mxl downloads
   const saves = async name => {
-    await p.locator('[data-k=save]').click();
+    await p.locator('[data-k=file]').click();
     return (await Promise.all([
       p.waitForEvent('download'),
       p.getByRole('menuitem', { name }).click(),
@@ -248,6 +261,13 @@ try {
   await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits a phone');
 
+  assert.ok(await fits());
+  assert.ok(await p.locator('.r-score .rbar').evaluate(bar =>
+    bar.offsetHeight <= 100 && [...bar.querySelectorAll('button, select')].every(e =>
+      e.offsetHeight >= 44 && e.offsetWidth >= 44 &&
+      (e.tagName === 'SELECT' || e.scrollWidth <= e.clientWidth + 1))),
+    'two rows, complete tool labels, and 44 px targets');
+
   // 8. Long score virtualized windowing & playhead tracking
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.evaluate(async () => {
@@ -257,33 +277,34 @@ try {
     window.S88Daw.ui.k = 0;
     window.S88C.exec('song.load', { song: r.song, fresh: true });
   });
-  await p.waitForFunction(() => document.querySelectorAll('.r-score .sc-metre').length === 2 && document.querySelector('.r-score .score-finger') && document.querySelector('.r-score .chord'));
+  await p.waitForFunction(() => document.querySelector('.r-score .sc-bars')?.querySelectorAll('.slW').length === 2 && document.querySelector('.r-score .score-finger') && document.querySelector('.r-score .chord'));
   const seen = () => p.evaluate(() => {
     const e = document.querySelector('.r-score .paper');
     return {
-      x: e.scrollLeft,
-      wide: e.scrollWidth,
+      y: e.scrollTop,
+      height: e.scrollHeight,
       drawn: e.querySelectorAll('.sc-bars').length,
       bar: +e.querySelector('.sc-now').dataset.bar,
       at: Math.floor(window.S88Surface.page.g.barNow()) + 1,
     };
   });
   const still = await seen();
-  assert.ok(still.wide > 60000 && still.drawn < 9, `a window of the song is drawn (${still.drawn})`);
+  assert.ok(still.height > 5000 && still.drawn < 9, `a window of the song is drawn (${still.drawn})`);
   await p.evaluate(() => window.S88C.exec('transport.from', { bar: 60 }));
   await p.waitForTimeout(2500);
   const on = await seen();
-  assert.ok(on.x > still.x + 5000 && on.drawn < 12, 'the line has gone on, and what is far off is let go');
+  assert.ok(on.y > still.y + 1000 && on.drawn < 12, 'the line has gone on, and what is far off is let go');
   assert.ok(Math.abs(on.bar - on.at) <= 1, 'the bar that sounds is lit');
-  await p.waitForTimeout(1200);
-  assert.ok((await seen()).x > on.x, 'and it goes on');
+  assert.ok((await seen()).y >= on.y, 'follows the system');
   await p.evaluate(() => window.S88C.exec('transport.play', { on: false }));
   await p.evaluate(() => window.S88C.exec('transport.locate', { bar: 30 }));
   await p.waitForTimeout(1200);
   assert.ok(await p.evaluate(() => {
-    const a = document.querySelector('.r-score .sc-now').getBoundingClientRect();
-    const b = [...document.querySelectorAll('.r-score .bn')].find(e => e.textContent === document.querySelector('.r-score .sc-now').dataset.bar)?.getBoundingClientRect();
-    return b && Math.abs(a.left - b.left) < 45;
+    const e = document.querySelector('.r-score .sc-now');
+    const paper = e.closest('.paper').getBoundingClientRect();
+    const box = e.getBoundingClientRect();
+    return !e.hidden && +e.dataset.bar === 31 && box.top >= paper.top - 1 &&
+      box.bottom <= paper.bottom + 1;
   }), 'stopped, the light is on its own bar');
   await p.locator('[data-k=fingers]').click();
   assert.equal(await p.locator('.r-score .score-finger').count(), 0, 'fingers can be put away');
@@ -295,6 +316,12 @@ try {
     window.S88C.exec('song.load', { song: s, fresh: true });
   });
   await p.locator('.r-score .rnone').waitFor({ timeout: 10000 });
+  await p.locator('[data-k=tool-note]').click();
+  const line = await systems.first().locator('.slW').first().boundingBox();
+  await p.mouse.click(line.x + line.width / 2, line.y + line.height / 2);
+  await p.locator('.r-score .score-note').first().waitFor();
+  await p.keyboard.press('ControlOrMeta+z');
+  await p.locator('.r-score .rnone').waitFor();
   assert.deepEqual(errs, []);
   console.log('room-score: ok');
 } finally {

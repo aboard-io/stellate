@@ -75,10 +75,15 @@ body.canvas-inside #daw .za-f:not([data-place="lab:handwriting"]):not(:has(.bar)
 body.canvas-inside #daw .za-f[data-place="lab:handwriting"] { position: fixed !important; inset: var(--room-top, 0px) 0 0 !important; transform: none !important; width: 100% !important; height: auto !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #15110d !important }
 body.canvas-inside #daw .za-f[data-place="lab:handwriting"] > .za-h { display: none !important }
 body.canvas-inside #daw .za-f[data-place="lab:handwriting"] > .za-in { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important }
-/* inside the Notation score editor: full-bleed under the bar, keeping its header for room close parity */
+/* inside the Notation score editor: full-bleed under the bar */
 body.notation-inside { background: #f4f3ee }
 body.notation-inside #daw .za-f:not([data-place="room:score"]):not(:has(.bar)) { display: none !important }
 body.notation-inside #daw .za-f[data-place="room:score"] { position: fixed !important; inset: var(--room-top, 0px) 0 0 !important; transform: none !important; width: 100% !important; height: auto !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #f4f3ee !important }
+body.notation-inside #daw .za-f[data-place="room:score"] > .za-h { display: none !important }
+body.notation-inside #daw .za-f[data-place="room:score"] > .za-in {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important
+}
+body.notation-inside .pl-pop { z-index: 100 }
 .pl .bar.mid .pl-seg button { padding: 0 6px }
 .pc-mod { background: #f0f2f2; border-radius: 12px; padding: 12px 12px 12px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 6px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { justify-content: space-evenly }
 .note { margin: 6px 12px; color: var(--pl-soft); display: flex; gap: 6px } .fld { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 96px; max-width: 168px; min-height: 72px; font-size: 14px } .fld b { font-weight: 600 } .fld .pl-pick { max-width: 162px } .fld .pl-in { width: 150px }

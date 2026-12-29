@@ -1209,7 +1209,7 @@ interface S88ScoreApi {
   minorish(scale: string): boolean;
   findKey(parts: any[]): { key: number; scale: string };
   resolveRepeats(writtenBars: number, repeats?: any[], jumps?: any[]): { playOrder: number[]; writtenBars: number; barToPlayed: number[][]; playedToBar: number[] };
-  syncRepeats(song: any, o?: { writtenBars?: number; repeats?: any[]; jumps?: any[] }): { ok: boolean; why?: string; ops?: Op[]; playMap?: any };
+  syncRepeats(song: any, o?: { writtenBars?: number; repeats?: any[]; jumps?: any[]; sources?: number[]; nextScore?: SongScoreMeta }): { ok: boolean; why?: string; ops?: Op[]; playMap?: any };
   toSong(score: ScoreDoc, o: { patches: any[]; kits: any[]; into?: any }): { song: any; report: any };
   fromSong(song: any, o?: { from?: number; to?: number; grown?: any; preserveRepeats?: boolean }): ScoreDoc;
   [k: string]: any;
@@ -1269,7 +1269,6 @@ interface S88NotationApi {
   setSelection(s: any): any;
   clearSelection(): void;
   varyCatalog(): { id: string; label: string; group: string; tip: string }[];
-  reconcileChalk(d: any, t: number, b0: number, b1: number, skipNotes?: boolean): void;
   writtenBarCount(s: any): number;
 }
 declare var S88Notation: S88NotationApi;

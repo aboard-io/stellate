@@ -1,6 +1,6 @@
 // Seamless view continuity across Canvas (chalk) <-> Notation <-> Arrange (classic):
 //   - 5-tab top-bar responsive layout (View:classic, View:notation, View:canvas, View:room, View:map) with zero overlap/overflow
-//   - Draw chalk melody in Canvas -> flip via top bar to Notation: chalk.save auto-commits, playback keeps running, notes render
+//   - Draw chalk melody in Canvas -> flip via top bar to Notation: ink is already saved, playback keeps running, notes render
 //   - Edit score + right-click phrase variation in Notation -> flip to Arrange: bars/notes/repeats stay synced
 //   - Flip back to Canvas: overlapping chalk strokes were cleared via K.clearRange and do NOT clobber Notation edits
 import { chromium, home } from './site.mjs';
@@ -71,11 +71,13 @@ try {
 
   const canvasTrack = await canvas.evaluate(() => {
     const t = +document.querySelector('.hs').dataset.track;
-    return { t, strokes: window.S88.song.tracks[t]?.chalk?.strokes?.length || 0 };
+    return { t, notes: window.S88.song.tracks[t].patterns.reduce((n, pt) => n + pt.notes.length, 0),
+      saved: window.S88Chalk.saved(window.S88.song, t), strokes: window.S88.song.tracks[t]?.chalk?.strokes?.length || 0 };
   });
   assert.ok(canvasTrack.strokes >= 1, 'Canvas stroke recorded on track ' + canvasTrack.t);
 
-  // Start playback in Canvas and flip directly to Notation WITHOUT clicking Save
+  assert.ok(canvasTrack.notes && canvasTrack.saved, 'ink is saved before leaving Canvas');
+  // Start playback in Canvas and flip directly to Notation
   await p.locator('header.bar [data-k="play"]').click();
   await p.waitForFunction(() => window.S88Surface.page.g.playing(), null, { timeout: 5000 });
   await p.locator('header.bar [data-k="View:notation"]').click();
@@ -94,9 +96,9 @@ try {
   }, canvasTrack.t);
   assert.equal(afterFlipToNotation.bodyClass, true, 'Notation view active');
   assert.equal(afterFlipToNotation.playing, true, 'playback continues uninterrupted when flipping Canvas -> Notation');
-  assert.ok(afterFlipToNotation.notesInTrack > 0, 'Canvas dispose auto-saved chalk notes into track patterns');
-  assert.ok(afterFlipToNotation.renderedNotes > 0, 'auto-saved Canvas notes render on Notation staff');
-  assert.equal(afterFlipToNotation.chalkSaved, true, 'chalk marked saved on Canvas leave');
+  assert.equal(afterFlipToNotation.notesInTrack, canvasTrack.notes, 'leaving preserves the attacks');
+  assert.ok(afterFlipToNotation.renderedNotes > 0, 'Canvas notes render on Notation staff');
+  assert.equal(afterFlipToNotation.chalkSaved, true, 'ink stays saved');
 
   // 3. Direct edit + right-click phrase variation in Notation
   await p.evaluate(t => {

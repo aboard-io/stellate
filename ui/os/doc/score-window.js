@@ -10,7 +10,7 @@
 'use strict';
 /** @typedef {{ s: number, n: number, l: number, v?: number, fi?: number, w?: string, dy?: string }} Note s, l: in sixteenths of the song */
 /** @typedef {{ notes: Note[], clef: string, drums?: boolean, below?: boolean }} Staff below: its fingers go under it */
-/** @typedef {{ start: number, steps: number, barSteps: number, num: number, den: number, fifths: number, minor: boolean, scale?: number, gap?: number, fingers?: boolean, last?: boolean }} Bars */
+/** @typedef {{ start: number, steps: number, barSteps: number, num: number, den: number, fifths: number, minor: boolean, scale?: number, gap?: number, systemWidth?: number, fingers?: boolean, last?: boolean }} Bars */
 const X = () => root.S88MusicXml;
 const Engrave = () => root.S88ScoreEngrave || (typeof require === 'function' ? (() => { try { return require('./score-engrave.js'); } catch (e) { return null; } })() : null);
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
@@ -153,6 +153,8 @@ function engrave(staves, o) {
   ++made;
   const eng = Engrave();
   if (eng && eng.engraveWindow) {
+    // The editor needs exact attacks and releases for rest and tie hits.
+    if (o.systemWidth) return eng.engraveWindow(staves, o);
     const compound = o.den === 8 && o.num % 3 === 0 && o.num > 3, beatSteps = compound ? 6 : o.den === 8 ? 2 * o.num : 16 / Math.max(4, o.den);
     const cleaned = staves.map(s => ({ ...s, notes: full((s.notes || []).filter(q => q.s < o.start + o.steps - 0.05 && q.s + q.l > o.start + 0.05), beatSteps) }));
     return eng.engraveWindow(cleaned, o);

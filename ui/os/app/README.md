@@ -13,7 +13,7 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 - `notation.js` registers the `notation.*` commands (`notation.note.put`, `notation.note.edit`, `notation.erase`,
   `notation.bar.insert`, `notation.bar.remove`, `notation.attr.set`, `notation.repeat.set`, `notation.ending.set`,
   `notation.jump.set`, `notation.vary`, `notation.select`). `S88Notation` exposes score selection and variation
-  catalog helpers plus Canvas `chalk` reconciliation.
+  catalog helpers. Grid changes go through the same Canvas rule as Arrange.
 
 - `spl-editor.js` checks drafts, completes names and calculates text changes for Script, Design and Genre Code.
 - `song.js`: the song's own values (TEMPO, SWING, KEY, SCALE, NAME) and its history (`edit.undo`, `edit.redo`;

@@ -1,21 +1,18 @@
-// THE SCORE, as a room and full-screen Notation view: direct MusicXML-aligned SVG engraving (os/doc/score-engrave.js +
-// os/doc/score-window.js), direct note/rest/marking/repeat/ending editing (os/app/notation.js), right-click composer phrase
-// variations (os/music/phrase-vary.js), and .svg / .musicxml / .mxl export & import. Zero ABC / abc2svg.
+// Notation reads the song as written. Only the systems in and near the
+// viewport have SVGs. All changes pass through the song commands.
 // Fills S88Rooms.made.score.
 /* global window, document, Blob, URL, requestAnimationFrame, cancelAnimationFrame, setTimeout, performance, ResizeObserver */
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, D = window.S88Doc, { h, choice } = P;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P;
 const S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-let K = 0; // zoom scale; 0 = fit paper height
-const LEAST = 0.7, MOST = 3.4, STEP = 1.2, AHEAD = 0.75;
+let K = 0; // zoom scale; 0 = default size
+const LEAST = 0.7, MOST = 3.4, STEP = 1.2;
 const sees = { chords: true, fingers: true };
 const KEYS = /piano|grand|upright|keys?\b|clav|harpsi|celesta|organ|tine|reed|\bep\b|hand/i;
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3];
-const STEP_SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const DURS = [
   ['whole', 16, 'score-dur-whole'],
   ['half', 8, 'score-dur-half'],
@@ -77,7 +74,7 @@ window.S88Rooms.made.score = async (el, g) => {
     'os/app/notation.js'
   );
   const Win = window.S88ScoreWindow, Score = window.S88Score, MX = window.S88MusicXml, Engrave = window.S88ScoreEngrave, Not = window.S88Notation;
-  const { U, nice, color } = g;
+  const { U, nice } = g;
   const writes = t => S().tracks[t] && S().tracks[t].mode !== 4;
 
   const st = {
@@ -96,8 +93,9 @@ window.S88Rooms.made.score = async (el, g) => {
     phrase: null, // { tracks: number[], fromBar: number, toBar: number, notes: any[] }
   };
 
-  let raf = 0, lighted = -1, shown = '', doc = null, chunks = [], staves = [], total = 0, gap = 40;
-  let tall = { up: 0, down: 0, at: [] }, sigs = null;
+  let raf = 0, lighted = -1, doc = null, chunks = [], staves = [], total = 0;
+  const mounted = new Set();
+  let clock = [], systemAt = [];
   let barStartSteps = [], barLenSteps = [];
 
   // ---- Selection & Command Helpers
@@ -118,7 +116,15 @@ window.S88Rooms.made.score = async (el, g) => {
   const barOfNote = o => o?.bar ?? st.at?.bar ?? (o?.off != null ? barIndexAtStep(o.off) : (o?.s != null ? barIndexAtStep(o.s) : 0));
   const noteEdit = (o, patch, merge) => {
     const bar = barOfNote(o);
-    return run('notation.note.edit', { t: o.t, p: o.p, idxs: o.idxs, ...(bar != null ? { bar } : {}), ...patch }, merge);
+    const result = run('notation.note.edit',
+      { t: o.t, p: o.p, idxs: o.idxs, bar, ...patch }, merge);
+    const notes = Not.getSelection().notes;
+    if (result !== false && notes.length && st.at) {
+      st.at.p = o.p = notes[0].p;
+      o.idxs = notes.map(n => n.i);
+      aim(st.at);
+    }
+    return result;
   };
   const hear = (t, n, v = 100) => g.heard(t, n, v);
 
@@ -163,7 +169,7 @@ window.S88Rooms.made.score = async (el, g) => {
   function take(o, extend = false) {
     if (!extend || !st.phrase) {
       syncSelection([o], o.bar ?? 0, o.bar ?? 0, [o.t]);
-      hear(o.t, o.n, o.v);
+      hear(o.t, chosen()?.note.n ?? o.n, o.v);
       return;
     }
     const b0 = Math.min(st.phrase.fromBar, o.bar ?? 0), b1 = Math.max(st.phrase.toBar, o.bar ?? 0);
@@ -185,6 +191,7 @@ window.S88Rooms.made.score = async (el, g) => {
     let q = base;
     if (st.dot) q *= 1.5;
     if (st.tuplet) q *= 2 / 3;
+    if (st.tie) q += 4;
     return q;
   }
 
@@ -195,7 +202,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const tr = S().tracks[o.t], q = 16 / g.perBar(tr), bar = barOfNote(o);
     const args = { t: o.t, p: o.p, idxs: o.idxs, ...(bar != null ? { bar } : {}), ...(ds ? { ds } : {}), ...(dn ? { dn } : {}) };
     if (C.can('notation.note.edit', args)) {
-      run('notation.note.edit', args, 'score.move');
+      noteEdit(o, args);
       if (st.at) {
         st.at.off += ds * q;
         if (ds) st.at.bar = barIndexAtStep(st.at.off);
@@ -207,7 +214,7 @@ window.S88Rooms.made.score = async (el, g) => {
       return;
     }
     if (!C.can('sel.move', { ds, dn, exact: true })) return;
-    run('sel.move', { ds, dn, exact: true }, 'score.move');
+    run('sel.move', { ds, dn, exact: true });
     if (st.at) {
       st.at.off += ds * q;
       if (ds) st.at.bar = barIndexAtStep(st.at.off);
@@ -241,30 +248,31 @@ window.S88Rooms.made.score = async (el, g) => {
 
   // ---- Zoom & Viewport
   const larger = () => scale() < MOST - 0.01, smaller = () => scale() > LEAST + 0.01;
-  const fitted = () => clamp((paper.clientHeight - 42) / Math.max(90, staves.length * 78 + (staves.length ? 30 : 0)), 1, clamp(paper.clientWidth / 270, 1.2, 2.1));
-  const scale = () => K || fitted();
-  function resize(times, x) {
-    if (times === 1 || (times > 1 ? !larger() : !smaller())) return;
-    const midX = x == null ? paper.clientWidth / 2 : x - paper.getBoundingClientRect().left;
-    const at = timeAt(paper.scrollLeft + midX);
-    reanchor = null;
+  const scale = () => K || (paper.clientWidth < 600 ? 1.38 : 1.65);
+  function resize(times, x, y, x0 = x, y0 = y) {
+    const hit = x == null ? null : chunkAtClient(x0, y0);
+    const bar = hit?.c.got.geom.barAtX(hit.lx)?.barIndex;
     K = clamp(scale() * times, LEAST, MOST);
     draw();
-    reanchor = null;
-    paper.scrollLeft = xOf(at) - midX;
-    look();
+    const c = systemAt[bar];
+    if (hit && c) {
+      // Reflow may move a bar to a different line. Keep its staff
+      // under the hand even when the horizontal position changes.
+      const local = hit.ly * c.scale / hit.c.scale;
+      paper.scrollTop = c.y + local - (y - paper.getBoundingClientRect().top);
+      look();
+    }
   }
 
   // ---- DOM Skeleton
   const paper = h('div', { class: 'paper', tabindex: 0, role: 'application', 'aria-label': msg('score-score-press-a-note-to-choose'), 'data-scroll': 'score' });
-  const bar = h('div', { class: 'rbar pairs' });
+  const bar = h('div', { class: 'rbar' });
   const mid = h('div', { class: 'mid fill' }, paper);
   const status = h('span', { class: 'pl-sr', 'aria-live': 'polite', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' } });
   el.append(bar, mid, status);
 
   const now = h('div', { class: 'sc-now' });
   const roll = h('div', { class: 'sc-roll' });
-  const pin = h('div', { class: 'sc-pin' });
   const ghostEl = h('div', { class: 'sc-ghost' });
   const marqueeEl = h('div', { class: 'sc-marquee', hidden: true });
   const put = (box, svg) => { box.innerHTML = svg; return box.firstElementChild; };
@@ -276,42 +284,21 @@ window.S88Rooms.made.score = async (el, g) => {
     return Math.max(0, barStartSteps.length - 1);
   }
 
-  function enrichNoteMarks(q, t, barIdx, step) {
-    const tr = S().tracks[t], pat = q.patternIdx != null ? tr?.patterns?.[q.patternIdx] : null;
-    const rawNt = pat && q.noteIdx != null ? pat.notes?.[q.noteIdx] : null;
-    const arts = [], orns = [], slurs = [];
-    if (rawNt?.a) arts.push('accent');
-    if ((rawNt?.j & 3) === 3) arts.push('staccato');
-    if ((rawNt?.j & 3) === 1) slurs.push({ number: 1, type: 'start' });
-    const scMarks = S().score?.marks || [];
-    for (const mk of scMarks) {
-      if (mk.t != null && mk.t !== t) continue;
-      if (mk.bar != null && mk.bar !== barIdx) continue;
-      if (mk.step != null && step != null && Math.abs(mk.step - step) > 0.15) continue;
-      if (mk.n != null && mk.n !== q.n) continue;
-      if (mk.kind === 'art' && mk.value && mk.value !== 'none' && !arts.includes(mk.value)) arts.push(mk.value);
-      else if (mk.kind === 'orn' && mk.value && mk.value !== 'none' && !orns.includes(mk.value)) orns.push(mk.value);
-      else if (mk.kind === 'dy' && mk.value && mk.value !== 'none') q.dy = mk.value;
-      else if (mk.kind === 'wedge' && mk.value && mk.value !== 'none') q.wedge = { type: mk.value === 'cresc' ? 'crescendo' : mk.value === 'dim' ? 'diminuendo' : mk.value, number: 1 };
-      else if (mk.kind === 'slur' && mk.value && mk.value !== 'none') slurs.push({ number: 1, type: mk.value });
-    }
-    if (arts.length) q.articulations = arts;
-    if (orns.length) q.ornaments = orns;
-    if (slurs.length) q.slur = slurs;
-  }
-
   /** Build ScoreDoc via S88Score.fromSong(S(), { preserveRepeats: true }) and partition into virtualized bar chunks */
   function lay() {
     const m = meter(), s = S(), scaleName = s.scale || 'MAJOR';
-    chunks = []; sigs = null; gap = 40; tall = { up: 0, down: 0, at: [] };
+    chunks = []; systemAt = []; clock = []; mounted.clear();
     barStartSteps = []; barLenSteps = [];
 
-    if (!s.sections?.length || ![...st.on].some(writes)) {
+    if (![...st.on].some(writes)) {
       doc = null; staves = []; total = 0;
       return;
     }
 
-    doc = Score.fromSong(s, { preserveRepeats: true });
+    doc = Score.fromSong(s, { preserveRepeats: true, includeMuted: true });
+    if (!doc.bars.length) {
+      doc.bars = [{ beatOffset: 0, lenBeats: m.steps / 4, number: '1', sectionIdx: 0 }];
+    }
     const docBars = doc.bars || [];
     let curStep = 0;
     for (let bi = 0; bi < docBars.length; ++bi) {
@@ -332,10 +319,9 @@ window.S88Rooms.made.score = async (el, g) => {
         const bi = x.barIndex ?? Math.floor(x.t * 4 / m.steps);
         const s0 = barStartSteps[bi] != null ? barStartSteps[bi] + (x.t * 4 - (docBars[bi]?.beatOffset ?? bi * (m.num * 4 / m.den)) * 4) : x.t * 4;
         const pBar = pm?.barToPlayed?.[bi]?.[0] ?? bi;
-        let secK = docBars[bi]?.sectionIdx ?? 0;
-        if (secK == null) secK = 0;
+        const secK = x.sectionIdx ?? docBars[bi]?.sectionIdx ?? 0;
         const out = {
-          ...x,
+          ...x, t,
           s: Math.max(0, s0),
           l: Math.max(0.1, x.d * 4),
           patS: x.step,
@@ -345,7 +331,7 @@ window.S88Rooms.made.score = async (el, g) => {
           bar: bi,
           playedBar: pBar,
         };
-        enrichNoteMarks(out, t, bi, x.step);
+        out.dy = x.dynamics?.[0];
         return out;
       }).sort((a, b) => a.s - b.s || a.n - b.n);
       return {
@@ -383,10 +369,16 @@ window.S88Rooms.made.score = async (el, g) => {
       Win.loud(l, m.steps).forEach((q, i) => { if (q) said.set(l[i], q); });
     }
     if (pair) {
+      const lower = new Set(each[1].notes);
+      const upper = new Map();
+      for (const n of each[0].notes) {
+        if (!upper.has(n.bar)) upper.set(n.bar, []);
+        upper.get(n.bar).push(n);
+      }
       for (const [n, q] of [...said]) {
-        if (q !== '>' && each[1].notes.includes(n)) {
+        if (q !== '>' && lower.has(n)) {
           said.delete(n);
-          const top = each[0].notes.find(x => x.s >= n.s - 0.1 && x.s < (Math.floor(n.s / m.steps + 1e-6) + 1) * m.steps);
+          const top = upper.get(n.bar)?.find(x => x.s >= n.s - .1);
           said.set(top || n, q);
         }
       }
@@ -401,6 +393,7 @@ window.S88Rooms.made.score = async (el, g) => {
       return {
         t: p.t,
         trackIdx: p.t,
+        transpose: p.part?.transpose,
         partId: 't' + p.t,
         staffNum: p.staffNum || 1,
         clef: p.clef,
@@ -410,6 +403,7 @@ window.S88Rooms.made.score = async (el, g) => {
         guess,
         printed,
         first: p,
+        longest: p.notes.reduce((v, n) => Math.max(v, n.l), 0),
         notes: p.notes.map((n, j) => ({ ...n, fi: f ? f[j] : n.fi, dy: n.dy || said.get(n) || '' })),
       };
     });
@@ -419,249 +413,164 @@ window.S88Rooms.made.score = async (el, g) => {
       return;
     }
 
-    const baseOpts = {
-      barSteps: m.steps,
-      num: m.num,
-      den: m.den,
-      fifths: Score.fifthsOf(s.key || 0, scaleName),
-      minor: Score.minorish(scaleName),
-      scale: scale(),
-      fingers: sees.fingers,
-    };
-    const count = new Uint32Array(docBars.length + 1);
-    for (const sf of staves) for (const n of sf.notes) ++count[clamp(n.bar ?? barIndexAtStep(n.s), 0, docBars.length)];
-
-    let x = 0;
-    for (let b = 0; b < docBars.length;) {
-      let n = 0, sum = 0;
-      while (n < 4 && b + n < docBars.length && (!n || sum + count[b + n] <= 44)) sum += count[b + n++];
-      const chunkStart = barStartSteps[b];
-      let chunkSteps = 0;
-      const barMeta = [];
-      for (let j = 0; j < n; ++j) {
-        const bm = docBars[b + j];
-        chunkSteps += barLenSteps[b + j];
-        barMeta.push({
-          number: bm.number || String(b + j + 1),
-          lenBeats: bm.lenBeats ?? bm.len ?? (m.num * 4 / m.den),
-          num: bm.num,
-          den: bm.den,
-          symbol: bm.symbol,
-          fifths: bm.fifths,
-          minor: bm.minor,
-          clefChanges: bm.clefChanges,
-          repeat: bm.repeat,
-          ending: bm.ending ? { numbers: bm.ending, type: bm.endingStop || (bm.endingStart ? 'start' : 'continue') } : null,
-          nav: bm.nav,
-          barlineRight: bm.barlineRight,
-          rehearsal: bm.rehearsal,
-          tempos: bm.tempos,
+    // Estimate the space needed at each onset, shared across players.
+    // Only the systems in or near the viewport need the full engraving.
+    const columns = docBars.map(() => new Map());
+    for (const sf of staves) for (const n of sf.notes) {
+      const col = columns[n.bar];
+      if (!col) continue;
+      const tick = Math.round(n.s * 6);
+      col.set(tick, Math.max(col.get(tick) || 28, (n.w?.length || 0) * 7 + 10));
+    }
+    const widths = columns.map(col => Math.max(105,
+      38 + [...col.values()].reduce((a, b) => a + b, 0)));
+    let num = m.num, den = m.den, fifths = Score.fifthsOf(s.key || 0, scaleName);
+    const meta = docBars.map((b, i) => {
+      const showMeter = !i || b.num && (b.num !== num || b.den !== den);
+      num = b.num || num;
+      den = b.den || den;
+      fifths = b.fifths ?? fifths;
+      return { ...b, num, den, fifths, showMeter,
+        ending: Array.isArray(b.ending) ? {
+          numbers: b.ending, type: b.endingStop || (b.endingStart ? 'start' : 'continue'),
+        } : b.ending };
+    });
+    const w = width(), k = scale();
+    const clefs = staves.map(sf => sf.clef);
+    let y = 0;
+    for (let b = 0; b < meta.length;) {
+      const start = barStartSteps[b], first = meta[b];
+      let need = 84 + Math.abs(first.fifths) * 9, end = b;
+      do { need += widths[end++]; }
+      while (end < meta.length && (need + widths[end]) * k <= w);
+      if (end + 1 === meta.length && end - b > 2 &&
+          (widths[end - 1] + widths[end] + 84) * k <= w) {
+        need -= widths[--end];
+      }
+      const size = Math.min(k, Math.max(.85, w / need));
+      const gap = 90, topPad = 60, botPad = 54;
+      const height = (topPad + botPad + 24 + (staves.length - 1) * (gap + 24)) * size;
+      const c = {
+        start, steps: (barStartSteps[end] ?? total) - start,
+        barSteps: m.steps, barOffset: b, barCount: end - b,
+        barMeta: meta.slice(b, end), num: first.num, den: first.den,
+        fifths: first.fifths, minor: first.minor ?? Score.minorish(scaleName),
+        showMeter: first.showMeter, last: end === meta.length,
+        systemWidth: w, scale: size, gap, topPad, botPad, height, y,
+        musicFont: true, fingers: sees.fingers, chords: sees.chords,
+      };
+      c.clefs = clefs.slice();
+      for (const bar of c.barMeta) for (const cc of bar.clefChanges || []) {
+        staves.forEach((sf, i) => {
+          if (cc.partId === sf.partId && (cc.staff || 1) === sf.staffNum) clefs[i] = cc;
         });
       }
-      const c = {
-        ...baseOpts,
-        barOffset: b,
-        barCount: n,
-        barMeta,
-        start: chunkStart,
-        steps: chunkSteps,
-        last: b + n >= docBars.length,
-        x,
-        w: 0,
-        got: null,
-        el: null,
-        notes: null,
-      };
-      c.notes = near(c);
-      c.w = Win.weigh(c.notes, c);
-      x += c.w;
       chunks.push(c);
-      b += n;
+      for (let i = b; i < end; ++i) systemAt[i] = c;
+      y += height;
+      b = end;
     }
+    roll.style.height = Math.ceil(y) + 'px';
+
+    // The transport counts groups of sixteen steps even in other meters.
+    // Keep a cumulative clock so repeats, seeks and meter changes agree.
+    let step = 0;
+    const passes = new Map();
+    clock = (doc.playOrder?.length ? doc.playOrder : meta.map((_, i) => i)).map(b => {
+      const pass = (passes.get(b) || 0) + 1;
+      passes.set(b, pass);
+      const at = step;
+      step += barLenSteps[b];
+      return { b, pass, at };
+    });
+    for (const q of clock) if (passes.get(q.b) === 1) q.pass = 0;
   }
 
-  const near = c => staves.map(s => {
-    const l = s.notes, from = c.start - 64;
-    let lo = 0, hi = l.length;
-    while (lo < hi) { const q = (lo + hi) >> 1; if (l[q].s < from) lo = q + 1; else hi = q; }
-    const out = [];
-    for (let i = lo; i < l.length && l[i].s < c.start + c.steps + 16; ++i) {
-      if (l[i].s + l[i].l > c.start) out.push(l[i]);
+  const width = () => Math.max(200, paper.clientWidth);
+  function atOrBefore(list, value, key) {
+    let lo = 0, hi = list.length;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (list[mid][key] <= value) lo = mid;
+      else hi = mid;
     }
-    return { t: s.t, trackIdx: s.trackIdx, partId: s.partId, staffNum: s.staffNum, clef: s.clef, drums: s.drums, below: s.below, brace: s.brace, notes: out };
-  });
+    return list[lo];
+  }
 
-  const width = () => { const c = chunks.at(-1); return c ? c.x + c.w : 0; };
-  const chunkOf = s => {
-    let lo = 0, hi = chunks.length - 1;
-    while (lo < hi) { const q = (lo + hi + 1) >> 1; if (chunks[q].start <= s) lo = q; else hi = q - 1; }
-    return chunks[lo];
-  };
-  const marksOf = c => (c.got && c.got.marks.length ? [...c.got.marks, [c.start + c.steps, c.w + c.got.marks[0][1]]] : [[c.start, 14], [c.start + c.steps, c.w + 14]]);
-  const xOf = s => {
-    const c = chunkOf(s);
-    if (!c) return 0;
-    const m = marksOf(c);
-    if (s <= m[0][0]) return pinned() + c.x + m[0][1];
-    for (let i = 1; i < m.length; ++i) {
-      if (s <= m[i][0]) return pinned() + c.x + m[i - 1][1] + (s - m[i - 1][0]) / Math.max(1e-6, m[i][0] - m[i - 1][0]) * (m[i][1] - m[i - 1][1]);
+  function staffSlice(sf, c) {
+    const notes = sf.notes;
+    let lo = 0, hi = notes.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (notes[mid].s + sf.longest <= c.start) lo = mid + 1;
+      else hi = mid;
     }
-    return pinned() + c.x + c.w;
-  };
-  const timeAt = x => {
-    x -= pinned();
-    const c = chunks.find(q => x < q.x + q.w) || chunks.at(-1);
-    if (!c) return 0;
-    const m = marksOf(c);
-    x -= c.x;
-    if (x < m[0][1]) return c.start;
-    for (let i = 1; i < m.length; ++i) {
-      if (x < m[i][1]) return m[i - 1][0] + (x - m[i - 1][1]) / Math.max(1e-6, m[i][1] - m[i - 1][1]) * (m[i][0] - m[i - 1][0]);
+    const visible = [];
+    for (let i = lo; i < notes.length && notes[i].s < c.start + c.steps; ++i) {
+      if (notes[i].s + notes[i].l > c.start) visible.push(notes[i]);
     }
-    return c.start + c.steps - 0.01;
-  };
-  const pinned = () => (sigs ? sigs.w : 0);
-
-  let busy = 0, reanchor = null, anchoring = false;
-  function look(most = 1) {
-    if (!chunks.length) return false;
-    const a = paper.scrollLeft - pinned(), w = paper.clientWidth, lo = a - w * AHEAD, hi = a + w * (1 + AHEAD), midX = a + w * 0.4;
-    let todo = [];
-    for (const c of chunks) {
-      const on = c.x + c.w > lo && c.x < hi;
-      if (on && !c.el) todo.push(c);
-      else if (!on && c.el && (c.x + c.w < lo - w * 0.5 || c.x > hi + w * 0.5)) {
-        c.el.remove(); c.el = null; c.lit = null;
-        c.got = c.got && { marks: c.got.marks, staves: c.got.staves, bars: c.got.bars, staffBoxes: c.got.staffBoxes, geom: c.got.geom };
-      }
-    }
-    const far = c => (c.x + c.w > a && c.x < a + w ? 0 : c.x >= a ? 1e6 : 2e6) + Math.abs(c.x + c.w / 2 - midX);
-    todo.sort((p, q) => far(p) - far(q));
-    for (const c of todo.slice(0, most)) if (!show(c)) return look(most);
-    todo = todo.slice(most);
-    if (todo.length && !busy) busy = setTimeout(() => { busy = 0; look(); }, 0);
-    return todo.length > 0;
+    const explicitRests = (doc.rests || []).filter(r =>
+      (r.part == null || r.part === sf.t) && (r.staff || 1) === sf.staffNum &&
+      r.bar >= c.barOffset && r.bar < c.barOffset + c.barCount
+    ).map(r => ({ ...r, t: (barStartSteps[r.bar] - c.start) / 4 + r.at }));
+    return { ...sf, notes: visible, explicitRests, name: nice(S().tracks[sf.t].name) };
   }
 
   function show(c) {
-    const got = Win.engrave(c.notes, { ...c, gap });
-    if (!got) { c.el = h('div'); c.got = null; return true; }
-    const ys = got.staves, k = c.scale, apart = ys.slice(1).map((y, i) => y - ys[i]), up = ys[0], down = got.height - ys.at(-1);
-    const room = Math.max(gap, ...apart.map(q => q / k - 24));
-    if (room > gap + 0.6) {
-      gap = room;
-      for (const q of chunks) { q.el?.remove(); q.el = null; }
-      tall = { up: 0, down: 0, at: [] };
-      sigs = null;
-      return false;
-    }
-    if (!sigs) signs(c, got);
-    if (up > tall.up + 0.5 || down > tall.down + 0.5) {
-      tall.up = Math.max(tall.up, up);
-      tall.down = Math.max(tall.down, down);
-      tall.at = ys.map(y => y - ys[0]);
-      high();
-    }
-    const was = c.w, held = c.x + pinned() + c.w <= paper.scrollLeft + 1;
-    c.got = got; c.w = got.width;
-    c.el = h('div', { class: 'sc-bars', style: { width: c.w + 'px' } });
-    const e = h('div', { class: 'ink' });
-    put(e, got.svg);
-    c.el.append(e);
-    c.up = up;
-    place(c);
-
-    // Bar numbers (.bn)
-    for (let j = 0; j < c.barCount; ++j) {
-      const bi = c.barOffset + j, bx = got.bars?.[j]?.x0 ?? (j === 0 ? 2 : edgeInChunk(c, barStartSteps[bi]));
-      c.el.append(h('span', { class: 'bn', style: { left: (j === 0 ? 2 : bx - 14 * k) + 'px' } }, String(bi + 1)));
-    }
-
-    // Song chords (.chord)
+    const got = Win.engrave(staves.map((sf, i) =>
+      ({ ...staffSlice(sf, c), clef: c.clefs[i] })), c);
+    if (!got) return;
+    c.got = got;
+    const ink = h('div', { class: 'ink' });
+    put(ink, got.svg);
+    c.el = h('div', { class: 'sc-bars', 'data-bar': c.barOffset,
+      style: { top: c.y + 'px', height: got.height + 'px' } }, ink);
     if (sees.chords) {
-      let end = -99;
-      const xFn = s => {
-        const l = marksOf(c);
-        for (let i = 1; i < l.length; ++i) if (s < l[i][0] - 1e-6) return l[i - 1][1] + Math.max(0, s - l[i - 1][0]) / Math.max(1e-6, l[i][0] - l[i - 1][0]) * (l[i][1] - l[i - 1][1]);
-        return c.w;
-      };
+      let end = 0;
       for (const q of named(c.start, c.start + c.steps)) {
-        const at = Math.max(xFn(q.s) - 4, end);
-        if (at > c.w - 8) continue;
-        const t = h('span', { class: 'chord', style: { left: at + 'px', 'font-size': clamp(11 * k, 13, 24) + 'px' } }, q.name);
-        c.el.append(t);
-        end = at + (q.name.length + 0.8) * clamp(11 * k, 13, 24) * 0.62;
+        const size = clamp(11 * c.scale, 13, 22);
+        const x = got.geom.stepToX(q.s - c.start);
+        const len = size * (.7 * q.name.length + .8);
+        const left = Math.min(x - 4, c.systemWidth - len);
+        if (left < end) continue;
+        c.el.append(h('span', { class: 'chord',
+          style: { left: left + 'px', 'font-size': size + 'px' } }, q.name));
+        end = left + len;
       }
     }
-    for (const q of got.ties) tie(c, q);
-    c.el.classList.toggle('guess', staves.some(s => s.guess));
+    c.el.classList.toggle('guess', staves.some(sf => sf.guess));
     roll.append(c.el);
-    c.lit = [...e.querySelectorAll('.score-note')].map(n => ({ e: n, a: +n.dataset.s0, b: +n.dataset.s1 }));
+    c.lit = [...ink.querySelectorAll('.score-note')].map(e =>
+      ({ e, a: +e.dataset.s0, b: +e.dataset.s1 }));
+    mounted.add(c);
+  }
 
-    if (Math.abs(was - c.w) > 0.01) {
-      let at = c.x + c.w;
-      for (let i = chunks.indexOf(c) + 1; i < chunks.length; ++i) {
-        chunks[i].x = at; at += chunks[i].w;
-        if (chunks[i].el) chunks[i].el.style.left = chunks[i].x + 'px';
-      }
-      roll.style.width = width() + 'px';
-      if (reanchor) paper.scrollLeft = Math.max(0, xOf(reanchor.at) - pinned() - reanchor.lead);
-      else if (held) paper.scrollLeft += c.w - was;
-    } else if (reanchor && !anchoring) {
-      paper.scrollLeft = Math.max(0, xOf(reanchor.at) - pinned() - reanchor.lead);
+  function look() {
+    const top = paper.scrollTop, height = paper.clientHeight;
+    const lo = top - height * .45, hi = top + height * 1.45;
+    for (const c of mounted) if (c.y > hi || c.y + c.height < lo) {
+      c.el.remove();
+      c.el = c.got = c.lit = null;
+      mounted.delete(c);
+    }
+    const first = atOrBefore(chunks, lo, 'y');
+    if (!first) return;
+    for (let b = first.barOffset; b < systemAt.length;) {
+      const c = systemAt[b];
+      if (c.y > hi) break;
+      if (!c.el) show(c);
+      b += c.barCount;
     }
     lighted = -1;
     ring(true);
     drawSelBars();
-    return true;
   }
 
-  const edgeInChunk = (c, s) => {
-    const l = marksOf(c);
-    for (let i = 1; i < l.length; ++i) if (s <= l[i][0] + 1e-6) return l[i - 1][1] + Math.max(0, s - l[i - 1][0]) / Math.max(1e-6, l[i][0] - l[i - 1][0]) * (l[i][1] - l[i - 1][1]);
-    return c.w;
-  };
-  const TOP = () => (sees.chords ? clamp(17 * scale(), 26, 40) : 16);
-  const place = c => { c.el.style.left = c.x + 'px'; c.el.querySelector('.ink').style.top = TOP() + tall.up - c.up + 'px'; };
-  function high() {
-    const all = TOP() + tall.up + (tall.at.at(-1) || 0) + tall.down;
-    roll.style.height = pin.style.height = all + 'px';
-    for (const c of chunks) if (c.el && c.up != null) place(c);
-    if (sigs) { sigs.e.style.top = TOP() + tall.up - sigs.up + 'px'; sigs.down(); }
-  }
-  function signs(c, got) {
-    const e = h('div', { class: 'ink' }), m = meter(), k = c.scale;
-    put(e, got.sig);
-    const w = got.sigWidth + 22 * k;
-    sigs = { e, w, up: got.staves[0] };
-    pin.replaceChildren(
-      e,
-      ...got.staves.map((y) => h('span', { class: 'sc-metre', style: { left: got.sigWidth - 2 * k + 'px', top: 0, 'font-size': 18 * k + 'px', 'line-height': 12 * k + 'px', width: 20 * k + 'px' }, 'data-y': y }, String(m.num), h('br'), String(m.den))),
-      ...got.staves.map(y => h('i', { class: 'rule', style: { left: got.sigWidth + 'px', width: 22 * k + 'px', height: 24 * k + 'px' }, 'data-y': y })),
-      ...(staves.length > 1 ? staves.map((s, i) => s.first.hand === 'left' ? '' : h('b', { class: 'nm', style: { '--c': color(s.t) }, 'data-y': got.staves[i] - 40 * k }, nice(S().tracks[s.t].name))) : [])
-    );
-    pin.style.width = w + 'px';
-    roll.style.left = w + 'px';
-    const down = () => {
-      for (const q of pin.querySelectorAll('[data-y]')) {
-        q.style.top = TOP() + tall.up - sigs.up + +q.dataset.y - (q.classList.contains('nm') ? 0 : 24 * k) + 'px';
-      }
-    };
-    sigs.down = down;
-    down();
-  }
-
-  function tie(c, q) {
-    const sf = staves[q.staff];
-    if (!sf) return;
-    const ny = c.got?.geom ? c.got.geom.pitchToY(q.staff, q.n, null, 0) : (c.got.staves[q.staff] - 12 * c.scale);
-    const l = marksOf(c), at = l.find(z => Math.abs(z[0] - q.at) < 0.1)?.[1] ?? l[0][1];
-    const out = q.side === 'out', a = out ? at + 7 * c.scale : 0, b = out ? c.w : at - 7 * c.scale;
-    if (b - a < 3) return;
-    const e = h('div', { class: 'tie', style: { left: a + 'px', width: b - a + 'px', height: 7 * c.scale + 'px' } });
-    put(e, `<svg viewBox="0 0 100 10" preserveAspectRatio="none" width="100%" height="100%"><path d="${out ? 'M0 1Q40 10 100 10' : 'M0 10Q60 10 100 1'}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`);
-    e.style.top = ny + 4 * c.scale + 'px';
-    c.el.querySelector('.ink').append(e);
+  const visibleBar = () => atOrBefore(chunks, paper.scrollTop + 10, 'y')?.barOffset || 0;
+  function reveal(c) {
+    if (!c) return;
+    paper.scrollTop = c.y;
+    look();
   }
 
   let said = null;
@@ -669,63 +578,48 @@ window.S88Rooms.made.score = async (el, g) => {
     if (!said) {
       said = [];
       let at = 0, was = '';
-      const s = S(), mSteps = meter().steps;
+      const s = S(), spans = new Map();
+      doc.bars.forEach((b, i) => {
+        const start = spans.get(b.sectionIdx)?.start ?? barStartSteps[i];
+        spans.set(b.sectionIdx, { start, end: barStartSteps[i] + barLenSteps[i] });
+      });
       s.sections.forEach((q, k) => {
-        let secStart = at, secEnd = at + g.secBars(q) * mSteps;
-        if (doc?.bars?.length && barStartSteps.length === doc.bars.length) {
-          const i0 = doc.bars.findIndex(bm => bm.sectionIdx === k);
-          if (i0 >= 0) {
-            let i1 = i0;
-            while (i1 + 1 < doc.bars.length && doc.bars[i1 + 1].sectionIdx === k) ++i1;
-            secStart = barStartSteps[i0];
-            secEnd = barStartSteps[i1] + barLenSteps[i1];
-          }
-        }
-        const id = window.S88Edits.sceneOf(s, k)?.prog, l = (s.progs || []).find(p => p.id === id)?.chords || [];
+        const span = spans.get(k);
+        if (!span && doc.playOrder?.length) return;
+        const secStart = span?.start ?? at, secEnd = span?.end ?? at + g.secBars(q) * 16;
+        const id = window.S88Edits.sceneOf(s, k)?.prog;
+        const l = (s.progs || []).find(p => p.id === id)?.chords || [];
         let x = secStart;
         for (let i = 0; l.length && x < secEnd; ++i) {
           const c = l[i % l.length], name = window.S88ChordWhy.name(c, s);
-          if (name !== was) said.push({ s: x, name });
+          if (name !== was) said.push({ s: x, name, index: said.length });
           was = name;
           x += Math.max(0.25, c.beats * 4);
         }
         at = secEnd;
       });
     }
-    return said.filter(q => q.s >= a && q.s < b);
+    if (!said.length) return [];
+    const first = atOrBefore(said, a, 's');
+    const out = [];
+    for (let i = first.index; i < said.length && said[i].s < b; ++i) {
+      const chord = said[i];
+      if (chord.s >= a) out.push(chord);
+    }
+    return out;
   }
 
   function engrave() {
-    const prevScroll = paper.scrollLeft;
-    const at = chunks.length && prevScroll > 1 ? timeAt(prevScroll + pinned()) : null;
-    const lead = at != null ? xOf(at) - pinned() - prevScroll : 0;
-    reanchor = at != null ? { at, lead } : null;
+    const anchor = visibleBar();
+    const delta = paper.scrollTop - (systemAt[anchor]?.y || 0);
     said = null;
-    lay();
-    clearTimeout(busy);
-    busy = 0;
     roll.replaceChildren(now, ghostEl, marqueeEl);
-    pin.replaceChildren();
-    paper.classList.toggle('empty', !total);
-    if (!total) {
-      reanchor = null;
-      paper.replaceChildren(h('p', { class: 'rnone' }, msg('score-no-notes-in-this-part-write')));
-      return;
+    paper.replaceChildren(roll);
+    lay();
+    if (total && staves.every(sf => !sf.notes.length)) {
+      roll.append(h('p', { class: 'rnone' }, msg('score-no-notes-in-this-part-write')));
     }
-    paper.replaceChildren(roll, pin);
-    roll.style.width = width() + 'px';
-    if (reanchor) {
-      anchoring = true;
-      paper.scrollLeft = Math.max(0, xOf(reanchor.at) - pinned() - reanchor.lead);
-      look(6);
-      paper.scrollLeft = Math.max(0, xOf(reanchor.at) - pinned() - reanchor.lead);
-      look(6);
-      anchoring = false;
-      paper.scrollLeft = Math.max(0, xOf(reanchor.at) - pinned() - reanchor.lead);
-    } else {
-      paper.scrollLeft = 0;
-      look(3);
-    }
+    paper.scrollTop = (systemAt[anchor]?.y || 0) + delta;
     look();
   }
 
@@ -745,16 +639,16 @@ window.S88Rooms.made.score = async (el, g) => {
     const all = listOf(o.t).filter(n => n.i === o.i && n.p === o.p);
     if (!all.length) return;
     const n = all.reduce((a, b) => (Math.abs(b.s - o.off) < Math.abs(a.s - o.off) ? b : a));
-    const c = chunkOf(n.s), i = staves.findIndex(q => q.t === o.t && q.first.notes.includes(n));
+    const c = systemAt[n.bar], i = staves.findIndex(q => q.t === o.t && q.first.notes.includes(n));
     if (st.at) { st.at.off = n.s; st.at.k = n.k; st.at.bar = n.bar ?? barIndexAtStep(n.s); }
     if (!c || !c.got || !c.el || i < 0) {
-      if (!still && c) { reanchor = null; paper.scrollLeft = xOf(n.s) - paper.clientWidth * 0.4; look(); }
+      if (!still && c) reveal(c);
       return;
     }
     const inkEl = c.el.querySelector('.ink');
     const localBar = clamp((n.bar ?? barIndexAtStep(n.s)) - c.barOffset, 0, Math.max(0, c.barCount - 1));
     const ny = c.got.geom ? c.got.geom.pitchToY(i, n.n, n.sp, localBar) : c.got.staves[i] - 12 * c.scale;
-    const nx = xOf(n.s) - pinned() - c.x + 4 * c.scale;
+    const nx = c.got.geom.stepToX(n.s - c.start);
     inkEl.append(h('i', { class: 'ring', style: { left: nx + 'px', top: ny + 'px' } }));
     for (const idx of o.idxs || [o.i]) {
       inkEl.querySelectorAll(`.score-note[data-track="${o.t}"][data-note="${idx}"]`).forEach(elNote => elNote.classList.add('sel'));
@@ -766,22 +660,29 @@ window.S88Rooms.made.score = async (el, g) => {
     if (!st.phrase || !chunks.length || !total) return;
     const b0 = clamp(st.phrase.fromBar, 0, barStartSteps.length - 1);
     const b1 = clamp(st.phrase.toBar, b0, barStartSteps.length - 1);
-    const sA = barStartSteps[b0], sB = barStartSteps[b1] + barLenSteps[b1];
-    const xA = b0 === 0 ? 0 : edge(sA), xB = sB >= total ? width() : edge(sB);
-    if (xB > xA) roll.prepend(h('div', { class: 'sc-selbar', style: { left: xA + 'px', width: (xB - xA) + 'px' } }));
+    for (const c of mounted) {
+      const bars = c.got.bars.filter(b => b.barIndex >= b0 && b.barIndex <= b1);
+      if (!bars.length) continue;
+      const left = bars[0].x0, w = bars.at(-1).x1 - left;
+      c.el.prepend(h('div', { class: 'sc-selbar',
+        style: { left: left + 'px', width: w + 'px' } }));
+    }
   }
 
   const tell = () => {
     const o = chosen();
-    if (o) status.textContent = msg('score-step', { note: (S().tracks[o.t].mode === 3 ? g.padsOf(S().tracks[o.t])[o.note.n] : M.noteName(o.note.n)), step: (o.note.s + 1) });
+    if (o) status.textContent = msg('score-position', {
+      bar: o.bar + 1, step: Math.round((o.off - barStartSteps[o.bar]) * 100) / 100 + 1,
+      note: S().tracks[o.t].mode === 3 ? g.padsOf(S().tracks[o.t])[o.note.n] : M.noteName(o.note.n),
+    });
   };
 
   // ---- Direct Staff Hit-Testing & Geometry
   function chunkAtClient(clientX, clientY) {
-    for (const c of chunks) {
+    for (const c of mounted) {
       if (!c.el || !c.got) continue;
       const r = c.el.getBoundingClientRect();
-      if (clientX >= r.left - 2 && clientX <= r.right + 2) {
+      if (clientY >= r.top && clientY < r.bottom && clientX >= r.left && clientX <= r.right) {
         const ink = c.el.querySelector('.ink'), ir = ink.getBoundingClientRect();
         return { c, ink, lx: clientX - ir.left, ly: clientY - ir.top, inkRect: ir };
       }
@@ -798,23 +699,24 @@ window.S88Rooms.made.score = async (el, g) => {
     if (!barBox || !staffBox) return null;
     const sf = staves[staffBox.staffIdx] || staves[0];
     const localBi = clamp(barBox.barIndex - c.barOffset, 0, Math.max(0, c.barCount - 1));
-    const gridSteps = clamp(inputDurationSixteenths(), 0.5, 4);
+    const gridSteps = Math.min(inputDurationSixteenths(), 4);
     const gridBeats = gridSteps / 4;
     const rawBeat = geom.xToBeat(lx);
-    const beatInBar = clamp(Math.floor((rawBeat - barBox.beat0 + gridBeats * 0.25) / gridBeats) * gridBeats, 0, Math.max(0, barBox.lenBeats - gridBeats * 0.25));
+    const beatInBar = clamp(Math.floor((rawBeat - barBox.beat0 + gridBeats * 0.25) / gridBeats) * gridBeats, 0, Math.max(0, (Math.ceil(barBox.lenBeats / gridBeats) - 1) * gridBeats));
     const qBeat = barBox.beat0 + beatInBar;
     const pitch = geom.yToPitch(staffBox.staffIdx, ly, localBi);
     let midi = pitch.midi;
     if (!sf.drums && st.acc != null) {
-      midi = clamp((pitch.octave + 1) * 12 + STEP_SEMI[pitch.step] + st.acc, 0, 127);
+      midi = clamp(pitch.midi - pitch.alter + st.acc, 0, 127);
     }
     if (sf.drums) {
-      const pads = M.padsOf(S().tracks[sf.t]);
-      midi = clamp(Math.round((staffBox.botY - ly) / Math.max(1, staffBox.space * 0.5)), 0, Math.max(0, pads - 1));
+      const keys = sf.first.part?.keys || Score.drumKeys(S().tracks[sf.t]);
+      const dist = i => Math.abs(geom.pitchToY(staffBox.staffIdx, keys[i]) - ly);
+      midi = keys.reduce((best, _, i) => dist(i) < dist(best) ? i : best, 0);
     }
     const gx = geom.beatToX(qBeat);
     const gy = sf.drums
-      ? staffBox.topY + staffBox.space * 2
+      ? geom.pitchToY(staffBox.staffIdx, sf.first.part?.keys?.[midi] ?? midi)
       : geom.pitchToY(staffBox.staffIdx, midi, st.acc, localBi);
     return {
       c,
@@ -840,16 +742,16 @@ window.S88Rooms.made.score = async (el, g) => {
     }
     const tgt = staffTargetAt(ev.clientX, ev.clientY);
     if (!tgt) { ghostEl.replaceChildren(); return; }
-    const x = tgt.c.x + tgt.gx, y = TOP() + tall.up - tgt.c.up + tgt.gy, sp = tgt.staffBox.space;
+    const x = tgt.gx, y = tgt.c.y + tgt.gy, sp = tgt.staffBox.space;
     let extra = '';
     if (st.tool === 'note') {
       const topY = tgt.staffBox.topY, botY = tgt.staffBox.botY;
       for (let ly = topY - sp; ly >= tgt.gy - 1; ly -= sp) {
-        const wy = TOP() + tall.up - tgt.c.up + ly;
+        const wy = tgt.c.y + ly;
         extra += `<line x1="${x - sp}" y1="${wy}" x2="${x + sp}" y2="${wy}" stroke="#0b62d6" stroke-width="1"/>`;
       }
       for (let ly = botY + sp; ly <= tgt.gy + 1; ly += sp) {
-        const wy = TOP() + tall.up - tgt.c.up + ly;
+        const wy = tgt.c.y + ly;
         extra += `<line x1="${x - sp}" y1="${wy}" x2="${x + sp}" y2="${wy}" stroke="#0b62d6" stroke-width="1"/>`;
       }
       const rx = sp * 0.58, ry = sp * 0.41;
@@ -905,12 +807,12 @@ window.S88Rooms.made.score = async (el, g) => {
         noteEdit(dragOp, { n: nextMidi, ...(st.acc != null ? { sp: st.acc } : {}) }, dragOp.mergeId);
       }
       const dSteps = Math.round(dx / Math.max(12, 18 * scale())) * (st.tuplet ? 2 / 3 : 1);
-      if (Math.abs(dSteps - dragOp.curDs) >= 1) {
+      if (Math.abs(dSteps - dragOp.curDs) > .01) {
         const delta = dSteps - dragOp.curDs;
         dragOp.curDs = dSteps;
         noteEdit(dragOp, { ds: delta }, dragOp.mergeId);
         if (st.at) {
-          st.at.off += delta * rateOf(S().tracks[dragOp.t]);
+          st.at.off += delta / rateOf(S().tracks[dragOp.t]);
           dragOp.bar = st.at.bar = barIndexAtStep(st.at.off);
         }
       }
@@ -957,16 +859,16 @@ window.S88Rooms.made.score = async (el, g) => {
       if (noteHit?.o) {
         const o = noteHit.o;
         if (o.p >= 0 && o.i != null) {
-          run('notation.erase', { t: o.t, p: o.p, idxs: [o.i] });
+          run('notation.erase', { t: o.t, p: o.p, bar: o.bar, idxs: [o.i] });
           clearSel();
         }
-      } else if (restEl) {
+      } else if (restEl?.dataset.explicit && hit) {
         const b = +restEl.dataset.bar;
-        const sf = staves[+restEl.dataset.staff] || staves[0];
-        if (Number.isInteger(b) && sf) run('notation.erase', { t: sf.t, fromBar: b, toBar: b, rests: true, marks: false });
-      } else {
-        const tgt = staffTargetAt(ev.clientX, ev.clientY);
-        if (tgt) run('notation.erase', { t: tgt.t, fromBar: tgt.barIdx, toBar: tgt.barIdx, rests: true, marks: false });
+        const sf = staves[+restEl.dataset.staff];
+        const box = hit.c.got.bars[b - hit.c.barOffset];
+        if (sf && box) run('notation.erase', { t: sf.t, fromBar: b,
+          step: (+restEl.dataset.beat - box.beat0) * 4,
+          vc: +restEl.dataset.voice, rests: true, marks: false });
       }
       return;
     }
@@ -995,12 +897,13 @@ window.S88Rooms.made.score = async (el, g) => {
         ...(st.tuplet ? { tup: [3, 2] } : {}),
       };
       M.noteOn(tgt.t, tgt.midi, 100);
-      const res = run('notation.note.put', putArgs);
+      const mergeId = 'score.put.' + performance.now();
+      const res = run('notation.note.put', putArgs, mergeId);
       if (res !== false) {
         const curSel = Not?.getSelection?.();
         const first = curSel?.notes?.[0];
         if (first) {
-          syncSelection([{ ...first, k: 0, bar: tgt.barIdx }], tgt.barIdx, tgt.barIdx, [tgt.t]);
+          syncSelection([{ ...first, k: doc.bars[tgt.barIdx]?.sectionIdx ?? 0, s: barStartSteps[tgt.barIdx] + tgt.stepInBar, bar: tgt.barIdx }], tgt.barIdx, tgt.barIdx, [tgt.t]);
           dragOp = {
             kind: 'pitch',
             t: first.t,
@@ -1015,7 +918,7 @@ window.S88Rooms.made.score = async (el, g) => {
             startY: ev.clientY,
             moved: false,
             sounding: tgt.midi,
-            mergeId: 'score.put.' + performance.now(),
+            mergeId,
           };
         } else {
           setTimeout(() => M.noteOff(tgt.t, tgt.midi), 180);
@@ -1040,8 +943,8 @@ window.S88Rooms.made.score = async (el, g) => {
             bar: o.bar ?? st.at?.bar ?? tgt?.barIdx,
             idxs: chosen()?.idxs || [o.i],
             tgt,
-            baseMidi: o.n,
-            curMidi: o.n,
+            baseMidi: chosen()?.note.n ?? o.n,
+            curMidi: chosen()?.note.n ?? o.n,
             curDs: 0,
             startX: ev.clientX,
             startY: ev.clientY,
@@ -1080,9 +983,8 @@ window.S88Rooms.made.score = async (el, g) => {
             syncSelection(inRange, b0, b1, [...new Set(staves.map(sf => sf.t))]);
           } else {
             clearSel();
-            const pm = S().score?.playMap;
-            const pb = pm?.barToPlayed?.[tgt.barIdx]?.[0] ?? tgt.barIdx;
-            C.exec('transport.locate', { bar: pb * meter().steps / 16 });
+            const at = clock.find(q => q.b === tgt.barIdx)?.at ?? 0;
+            C.exec('transport.locate', { bar: at / 16 });
           }
         }
         return;
@@ -1090,15 +992,19 @@ window.S88Rooms.made.score = async (el, g) => {
       // Marquee select notes inside rectangle
       const lx0 = Math.min(op.x0, op.x1), lx1 = Math.max(op.x0, op.x1);
       const ly0 = Math.min(op.y0, op.y1), ly1 = Math.max(op.y0, op.y1);
-      const sA = timeAt(lx0 + pinned()), sB = timeAt(lx1 + pinned());
-      const b0 = barIndexAtStep(Math.min(sA, sB)), b1 = barIndexAtStep(Math.max(sA, sB));
+      const barAt = (x, y) => {
+        const c = atOrBefore(chunks, y, 'y');
+        return c.got?.geom.barAtX(x)?.barIndex ?? c.barOffset;
+      };
+      const a = barAt(op.x0, op.y0), z = barAt(op.x1, op.y1);
+      const b0 = Math.min(a, z), b1 = Math.max(a, z);
       const picked = [];
-      for (const c of chunks) {
+      for (const c of mounted) {
         if (!c.el || !c.got?.hits) continue;
-        const inkTop = TOP() + tall.up - c.up;
+        const inkTop = c.y;
         for (const ht of c.got.hits) {
           if (ht.kind !== 'note') continue;
-          const gx = c.x + ht.cx, gy = inkTop + ht.cy;
+          const gx = ht.cx, gy = inkTop + ht.cy;
           if (gx >= lx0 && gx <= lx1 && gy >= ly0 && gy <= ly1) {
             const found = staves.flatMap(sf => sf.first.notes).find(n => n.t === ht.trackIdx && n.i === ht.noteIdx && (n.bar ?? barIndexAtStep(n.s)) === ht.barIndex);
             if (found) picked.push({ ...found, t: ht.trackIdx });
@@ -1116,6 +1022,7 @@ window.S88Rooms.made.score = async (el, g) => {
     }
   };
   window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
 
   // ---- Right-Click Phrase Variation Menu (R3)
   function resolveContextPhrase(ev) {
@@ -1134,7 +1041,7 @@ window.S88Rooms.made.score = async (el, g) => {
       return { tracks: [o.t], fromBar: o.bar ?? barIndexAtStep(o.s), toBar: o.bar ?? barIndexAtStep(o.s) };
     }
     const tgt = staffTargetAt(ev.clientX, ev.clientY);
-    const barIdx = tgt ? tgt.barIdx : barIndexAtStep(timeAt(paper.scrollLeft + paper.clientWidth * 0.3));
+    const barIdx = tgt ? tgt.barIdx : visibleBar();
     const trk = tgt ? tgt.t : (writes(U.t) ? U.t : ([...st.on].find(writes) ?? 0));
     syncSelection([], barIdx, barIdx, [trk]);
     return { tracks: [trk], fromBar: barIdx, toBar: barIdx };
@@ -1219,7 +1126,7 @@ window.S88Rooms.made.score = async (el, g) => {
   });
 
   // ---- Menus for Attributes, Markings, Repeats, Note Options, Save, Import
-  const activeBarIndex = () => st.at?.bar ?? st.phrase?.fromBar ?? barIndexAtStep(timeAt(paper.scrollLeft + pinned() + 20));
+  const activeBarIndex = () => st.at?.bar ?? st.phrase?.fromBar ?? visibleBar();
   const activeTrackIndex = () => writes(U.t) ? U.t : ([...st.on].find(writes) ?? 0);
 
   function openNoteOptsMenu(at) {
@@ -1250,8 +1157,27 @@ window.S88Rooms.made.score = async (el, g) => {
     const t = activeTrackIndex(), b = activeBarIndex(), s = S(), tr = s.tracks[t];
     if (!tr) return;
     const fNow = Score.fifthsOf(s.key || 0, s.scale || 'MAJOR');
-    const paired = tr.playsInto >= 0, otherPitched = s.tracks.findIndex((x, i) => i !== t && x.mode !== 3 && x.mode !== 4 && x.playsInto < 0);
+    const paired = window.S88Edits.playsInto(s, t) >= 0;
+    const otherPitched = s.tracks.findIndex((x, i) =>
+      i !== t && x.mode !== 3 && x.mode !== 4 && window.S88Edits.playsInto(s, i) < 0);
     P.menu(at, [
+      { head: msg('score-metre') },
+      h('div', { class: 'sc-pop' }, [
+        ['beats', 'num', 'score-beats-in-a-bar', Array.from({ length: 32 }, (_, i) => i + 1)],
+        ['unit', 'den', 'score-what-note-a-beat-is', [1, 2, 4, 8, 16]],
+      ].map(([key, field, label, list]) => h('label', null, msg(label),
+        h('select', { class: 'pl-pick', 'data-k': key, onchange: e => {
+          run('song.meter', { [field]: +e.target.value });
+          g.paint();
+        } }, list.map(v => h('option', { selected: v === meter()[field] }, String(v))))))),
+      s.sections.length && h('label', { class: 'sc-pop' }, msg('score-part'),
+        h('select', { class: 'pl-pick', 'data-k': 'part',
+          onchange: e => { U.k = e.target.selectedIndex; go(U.k); P.closeMenu(); } },
+        s.sections.map((_, i) => h('option', { selected: i === U.k }, (i + 1) + ' ' + g.secName(i))))),
+      s.sections.length && { label: msg('score-fit-notes'),
+        off: !C.can('section.fitMeter', { k: U.k }),
+        go: () => run('section.fitMeter', { k: U.k }) },
+      '-',
       { head: msg('score-key-sig') },
       ...KEY_FIFTHS.map(([f, nm]) => ({ label: nm + ' (' + (f >= 0 ? '+' + f : f) + ')', on: f === fNow, go: () => run('notation.attr.set', { t, fifths: f }) })),
       '-',
@@ -1300,10 +1226,10 @@ window.S88Rooms.made.score = async (el, g) => {
       { label: msg('score-dim'), off: !o, go: () => editMark({ wedge: 'diminuendo' }) },
       '-',
       { head: msg('score-articulation') },
-      ...ARTS.map(art => ({ label: art === 'none' ? 'Clear articulation' : art, off: !o, go: () => editMark({ art }) })),
+      ...ARTS.map(art => ({ label: art === 'none' ? msg('score-clear-art') : art, off: !o, go: () => editMark({ art }) })),
       '-',
       { head: msg('score-ornament') },
-      ...ORNS.map(orn => ({ label: orn === 'none' ? 'Clear ornament' : orn, off: !o, go: () => editMark({ orn }) })),
+      ...ORNS.map(orn => ({ label: orn === 'none' ? msg('score-clear-orn') : orn, off: !o, go: () => editMark({ orn }) })),
       '-',
       { head: msg('score-finger') },
       ...[1, 2, 3, 4, 5].map(fi => ({ label: msg('score-finger') + ' ' + fi, off: !o, go: () => editMark({ fi }) })),
@@ -1346,10 +1272,13 @@ window.S88Rooms.made.score = async (el, g) => {
     ], { label: msg('score-repeats') });
   }
 
-  // ---- Save & Import & MusicXML Inspector (ZERO ABC!)
+  // ---- Files
   function saveSvg() {
     if (!doc || !doc.parts?.length) return;
-    const svg = Engrave.svgFile(doc, { width: 960 });
+    const parts = doc.parts.filter(p => st.on.has(p.trackIdx));
+    const svg = Engrave.svgFile({ ...doc, parts }, {
+      width: 960, chords: sees.chords, fingers: sees.fingers,
+    });
     if (!svg) return;
     const a = h('a', { href: URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), download: nice(S().name || 'Score') + ' score.svg' });
     a.click();
@@ -1403,130 +1332,101 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // ---- Toolbar Rendering
+  const players = () => S().tracks.map((_, t) => t).filter(writes);
+  const groupOf = t => {
+    const E = window.S88Edits;
+    const owner = E.playsInto(S(), t);
+    const head = owner >= 0 ? owner : t;
+    const hands = E.handsOf(S(), head).filter(writes);
+    if (hands.length && !S().tracks[head].patterns.some(p => p.notes.length)) return hands;
+    return [head, ...hands].filter(writes);
+  };
+
+  function choosePart(t) {
+    clearSel();
+    st.all = t === -1;
+    st.on = new Set(st.all ? players() : groupOf(t));
+    if (!st.all) U.t = A.U.track = t;
+    st.draft = null;
+    draw();
+    g.paint();
+  }
+
+  function button(key, label, go, more = {}) {
+    return h('button', { type: 'button', class: 'pl-b', 'data-k': key,
+      onclick: e => go(e.currentTarget), ...more }, label);
+  }
+
+  function fileMenu(at) {
+    P.menu(at, [
+      { label: msg('score-import'), go: importScoreFile },
+      { label: msg('score-musicxml-view'), on: st.text, check: true,
+        go: () => { st.text = !st.text; st.draft = null; draw(); } },
+      '-',
+      { label: msg('score-a-picture'), go: saveSvg },
+      { label: msg('score-musicxml'), go: () => exportXml('written') },
+      { label: msg('score-mxl'), go: () => exportXml('mxl') },
+    ], { label: msg('score-file') });
+  }
+
   function draw() {
-    const m = meter(), secs = S().sections, act = document.activeElement, was = act && bar.contains(act) ? act.dataset.k : null;
-    const setM = a => { g.act('song.meter', a); g.paint(); };
-    const k = clamp(U.k, 0, Math.max(0, secs.length - 1));
-    const odd = S().tracks.some((tr, t) => {
-      const p = g.patAt(k, t);
-      return p >= 0 && writes(t) && (tr.patterns[p].len * 16 / g.perBar(tr)) % m.steps;
-    });
+    const act = document.activeElement, was = act && bar.contains(act) ? act.dataset.k : null;
+    const menu = { 'aria-haspopup': 'menu' };
+    const all = button('staff-all', msg('notes-all'), () => choosePart(-1),
+      { 'aria-pressed': String(!!st.all) });
+    const player = h('select', { class: 'pl-pick', 'aria-label': msg('score-sounds'),
+      'data-k': 'player', onchange: e => choosePart(+e.target.value) },
+      st.all && h('option', { selected: true, disabled: true }, msg('score-sounds')),
+      players().map(t => h('option', { value: String(t), selected: !st.all && U.t === t },
+        nice(S().tracks[t].name))));
+    const who = h('div', { class: 'who' }, all, player);
+    const tools = ['select', 'note', 'rest', 'erase'];
+    const toolChoice = choice(msg('score-tool'),
+      tools.map(id => [id, msg('score-tool-' + id)]), st.tool,
+      v => { st.tool = v; ghostEl.replaceChildren(); draw(); });
+    toolChoice.classList.add('sc-tools');
+    [...toolChoice.children].forEach((btn, i) => { btn.dataset.k = 'tool-' + tools[i]; });
 
-    const toolChoice = h('div', { class: 'sc-tools' }, choice(msg('score-tool'), [
-      ['select', msg('score-tool-select')],
-      ['note', msg('score-tool-note')],
-      ['rest', msg('score-tool-rest')],
-      ['erase', msg('score-tool-erase')],
-    ], st.tool, v => { st.tool = v; ghostEl.replaceChildren(); draw(); }));
-    for (const btn of toolChoice.querySelectorAll('button')) {
-      const val = btn.dataset.k?.split(':')[1];
-      if (val) btn.dataset.k = 'tool-' + val;
+    const values = h('select', { class: 'pl-pick', 'data-k': 'duration',
+      'aria-label': msg('score-duration'), onchange: e => { st.dur = e.target.value; } },
+      DURS.map(([id, steps, key]) => h('option', { value: id, selected: st.dur === id,
+        'aria-label': msg(key) }, steps === 16 ? '1' : '1/' + 16 / steps)));
+    const detail = [st.dot && '·', st.tuplet && '3:2', st.tie && '⌒',
+      st.acc != null && ACCS.find(a => a[0] === st.acc)?.[1]].filter(Boolean).join(' ');
+    const options = button('note-opts', detail || msg('score-note-opts'),
+      openNoteOptsMenu, { ...menu, 'aria-label': msg('score-note-opts') });
+    const toggles = ['chords', 'fingers'].map(id => ({
+      id, label: msg(id === 'chords' ? 'score-chords' : 'score-fingering'),
+      check: true, on: sees[id], go: () => { sees[id] = !sees[id]; draw(); },
+    }));
+    const zoom = [
+      { id: 'smaller', label: msg('score-smaller'), sign: '−', off: !smaller(),
+        go: () => resize(1 / STEP) },
+      { id: 'larger', label: msg('score-larger'), sign: '+', off: !larger(),
+        go: () => resize(STEP) },
+    ];
+    const menus = [
+      ['attr-menu', msg('score-attrs'), openAttrMenu],
+      ['mark-menu', msg('score-marks'), openMarksMenu],
+      ['repeat-menu', msg('score-repeats'), openRepeatsMenu],
+      ['file', msg('score-file'), fileMenu],
+    ];
+    if (paper.clientWidth < 1120) {
+      const more = button('more', msg('app-more'), at => P.menu(at, [
+        { label: msg('score-note-opts') + (detail ? ' ' + detail : ''),
+          sub: true, go: () => openNoteOptsMenu(at) },
+        '-', ...toggles, ...zoom, '-',
+        ...menus.map(([, label, open]) => ({ label, sub: true, go: () => open(at) })),
+      ], { label: msg('app-more') }), menu);
+      bar.replaceChildren(who, values, more, toolChoice);
+    } else {
+      const page = h('div', { class: 'sc-grp' },
+        toggles.map(q => button(q.id, q.label, q.go, { 'aria-pressed': String(q.on) })),
+        zoom.map(q => button(q.id, q.sign, q.go, { title: q.label,
+          'aria-label': q.label, 'aria-disabled': String(q.off) })));
+      bar.replaceChildren(who, toolChoice, h('div', { class: 'sc-grp' }, values, options),
+        page, h('div', { class: 'sc-grp' }, menus.map(q => button(...q, menu))));
     }
-
-    const durShort = { whole: '1', half: '1/2', quarter: '1/4', eighth: '1/8', '16th': '1/16', '32nd': '1/32' };
-    const noteBar = (st.tool === 'note' || st.tool === 'rest') && h('div', { class: 'sc-note-bar' },
-      choice(msg('score-duration'), DURS.map(([id]) => [id, durShort[id]]), st.dur, v => { st.dur = v; draw(); }),
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'note-opts', 'aria-haspopup': 'menu', onclick: e => openNoteOptsMenu(e.currentTarget) },
-        (st.dot ? '.' : '') + (st.tuplet ? ' 3:2' : '') + (st.acc != null ? ' ' + ACCS.find(a => a[0] === st.acc)?.[1] : '') || msg('score-note-opts')
-      )
-    );
-
-    const trackChips = h('div', { class: 'who whole', role: 'group', 'aria-label': msg('score-sounds') },
-      S().tracks.map((tr, t) => writes(t) && h('button', {
-        type: 'button',
-        class: 'pl-b',
-        'data-k': 'staff' + t,
-        'aria-pressed': String(st.on.has(t)),
-        style: { '--c': color(t) },
-        onclick: () => {
-          if (st.on.has(t)) {
-            if (st.on.size < 2) return;
-            st.on.delete(t);
-            if (U.t === t) U.t = [...st.on][0];
-          } else {
-            st.on.add(t);
-            U.t = t;
-          }
-          st.draft = null;
-          g.paint();
-          draw();
-        },
-      }, nice(tr.name))).filter(Boolean)
-    );
-
-    const partPick = secs.length > 0 && h('select', {
-      class: 'pl-pick',
-      'aria-label': msg('score-part'),
-      'data-k': 'part',
-      onchange: e => { U.k = e.target.selectedIndex; st.draft = null; g.paint(); go(U.k); if (st.text) draw(); },
-    }, secs.map((_, i) => h('option', { selected: i === k }, (i + 1) + ' ' + g.secName(i))));
-
-    const meterGroup = h('label', null, msg('score-metre'),
-      h('select', { class: 'pl-pick sm', 'aria-label': msg('score-beats-in-a-bar'), 'data-k': 'beats', onchange: e => setM({ num: e.target.selectedIndex + 1 }) },
-        Array.from({ length: 32 }, (_, i) => h('option', { selected: i + 1 === m.num }, String(i + 1)))
-      ),
-      h('select', { class: 'pl-pick sm', 'aria-label': msg('score-what-note-a-beat-is'), 'data-k': 'unit', onchange: e => setM({ den: [1, 2, 4, 8, 16][e.target.selectedIndex] }) },
-        [1, 2, 4, 8, 16].map(d => h('option', { selected: d === m.den }, String(d)))
-      )
-    );
-
-    const viewGrp = h('span', { class: 'size' },
-      ...[['chords', msg('score-chords')], ['fingers', msg('score-fingering')]].map(([id, name]) =>
-        h('button', {
-          type: 'button',
-          class: 'pl-b',
-          'data-k': id,
-          'aria-pressed': String(sees[id]),
-          title: id === 'fingers' ? msg('score-fingering-tip') : msg('score-chords-tip'),
-          onclick: () => { sees[id] = !sees[id]; draw(); },
-        }, name)
-      )
-    );
-
-    const zoomGrp = h('span', { class: 'size', role: 'group', 'aria-label': msg('score-size') },
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'smaller', title: msg('score-smaller'), 'aria-label': msg('score-smaller'), 'aria-disabled': String(!smaller()), onclick: () => resize(1 / STEP) }, '\u2212'),
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'larger', title: msg('score-larger'), 'aria-label': msg('score-larger'), 'aria-disabled': String(!larger()), onclick: () => resize(STEP) }, '+')
-    );
-
-    const editMenus = h('div', { class: 'sc-grp', role: 'group', 'aria-label': msg('score-attrs') },
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'attr-menu', 'aria-haspopup': 'menu', onclick: e => openAttrMenu(e.currentTarget) }, msg('score-attrs')),
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'mark-menu', 'aria-haspopup': 'menu', onclick: e => openMarksMenu(e.currentTarget) }, msg('score-marks')),
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'repeat-menu', 'aria-haspopup': 'menu', onclick: e => openRepeatsMenu(e.currentTarget) }, msg('score-repeats'))
-    );
-
-    const fileGrp = h('div', { class: 'sc-grp', role: 'group', 'aria-label': msg('app-save') },
-      odd && h('button', { type: 'button', class: 'pl-b', 'data-k': 'fit', title: msg('score-every-sound-in-this-part-gets'), onclick: () => { g.act('section.fitMeter', { k }); g.paint(); } }, msg('score-fit-notes')),
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'text', 'aria-pressed': String(st.text), onclick: () => { st.text = !st.text; st.draft = null; draw(); } }, msg('score-musicxml-view')),
-      h('button', { type: 'button', class: 'pl-b', 'data-k': 'open', onclick: importScoreFile }, msg('app-open')),
-      h('button', {
-        type: 'button',
-        class: 'pl-b',
-        'data-k': 'save',
-        title: msg('score-save-the-score-as-a-file'),
-        'aria-haspopup': 'menu',
-        onclick: e => P.menu(e.currentTarget, [
-          { label: msg('score-a-picture'), go: saveSvg },
-          { label: msg('score-musicxml'), go: () => exportXml('written') },
-          { label: msg('score-mxl'), go: () => exportXml('mxl') },
-        ], { label: msg('app-save') }),
-      }, msg('app-save'))
-    );
-
-    bar.replaceChildren(...[
-      window.S88Rooms.title(msg('score-score')),
-      trackChips,
-      toolChoice,
-      noteBar,
-      h('span', { class: 'sp' }),
-      partPick,
-      meterGroup,
-      editMenus,
-      viewGrp,
-      zoomGrp,
-      fileGrp,
-    ].filter(Boolean));
-    window.S88Rooms.pairs(bar);
-
     if (was) {
       const e = bar.querySelector(`[data-k="${CSS.escape(was)}"]`);
       if (e) e.focus({ preventScroll: true });
@@ -1544,14 +1444,18 @@ window.S88Rooms.made.score = async (el, g) => {
     }
   }
 
-  const sig = () => JSON.stringify([
-    S().meter, S().key, S().scale, S().bpm, S().tempo, S().score,
-    paper.clientWidth, K ? 0 : paper.clientHeight,
-    S().progs,
-    S().scenes.map(q => [q.id, q.prog, q.pats]),
-    S().sections.map(q => [q.scene, q.bars, q.repeat]),
-    [...st.on].map(t => S().tracks[t] && [S().tracks[t].div, S().tracks[t].playsInto, S().tracks[t].patterns.map(p => [p.len, p.notes.map(n => [n.s, n.n, n.l, n.o, n.fi, n.vc, n.sp, n.tup, n.w, n.j, n.a])])]),
-  ]);
+  // Song edits replace the affected branches. Avoid walking every note
+  // on unrelated repaints, and include velocity, mute and patch changes.
+  let previous = [];
+  const changed = () => {
+    const s = S();
+    const next = [s.meter, s.key, s.scale, s.bpm, s.tempo, s.score, s.progs,
+      s.scenes, s.sections, s.tracks, paper.clientWidth, paper.clientHeight,
+      U.t, ...st.on];
+    const dirty = next.some((q, i) => q !== previous[i]);
+    previous = next;
+    return dirty;
+  };
 
   let whose = '';
   const paint = () => {
@@ -1563,7 +1467,7 @@ window.S88Rooms.made.score = async (el, g) => {
     if (song !== whose) {
       if (whose) {
         st.at = st.phrase = st.draft = null;
-        chunks = []; shown = '';
+        chunks = [];
         if (writes(U.t)) {
           const of = window.S88Edits.playsInto(S(), U.t), head = of >= 0 ? of : U.t;
           const l = [head, ...window.S88Edits.handsOf(S(), head)].filter(x => writes(x));
@@ -1584,14 +1488,15 @@ window.S88Rooms.made.score = async (el, g) => {
     if (st.at && !A.U.roll.editCell && A.U.roll.selKey === st.at.t + ':' + st.at.p && A.U.roll.sel?.length) {
       A.U.roll.editCell = { k: st.at.k ?? U.k, t: st.at.t, p: st.at.p, existing: true };
     }
-    const k = sig();
-    if (k === shown) return;
-    shown = k;
+    if (st.all && st.on.size !== players().length) st.on = new Set(players());
+    if (!changed()) return;
+    if (st.all) st.on = new Set(players());
+    else if (writes(U.t)) st.on = new Set(groupOf(U.t));
     draw();
   };
 
   const hands = [
-    window.S88Pinch.on(paper, { can: times => (times > 1 ? larger() : smaller()), by: (times, x) => resize(times, x) }),
+    window.S88Pinch.on(paper, { can: times => (times > 1 ? larger() : smaller()), by: resize }),
     window.S88Pinch.keys(el, { step: way => resize(STEP ** way), all: () => { K = 0; draw(); } }),
   ];
 
@@ -1609,75 +1514,45 @@ window.S88Rooms.made.score = async (el, g) => {
     } else st.on = new Set();
   }
 
-  const go = k => {
-    reanchor = null;
-    const bi = doc?.bars?.findIndex(bm => bm.sectionIdx === k);
-    const step = bi != null && bi >= 0 && barStartSteps[bi] != null ? barStartSteps[bi] : g.secStart(k) * meter().steps;
-    paper.scrollLeft = xOf(step) - pinned() - 14 * scale();
-    look(3);
-  };
+  const go = k => reveal(systemAt[doc?.bars.findIndex(b => b.sectionIdx === k)]);
+  let own = -Infinity, was = -1, playing = false;
+  for (const e of ['wheel', 'pointerdown', 'touchmove']) {
+    paper.addEventListener(e, () => { own = performance.now(); }, { passive: true });
+  }
+  paper.addEventListener('scroll', look, { passive: true });
 
-  // ---- Playback Cursor Tracking (mapping linear played bar -> written repeat bar via playMap.playedToBar)
-  let own = -1e9, last = 0, was = -1;
-  for (const e of ['wheel', 'pointerdown', 'touchmove']) paper.addEventListener(e, () => { own = performance.now(); reanchor = null; }, { passive: true });
-  paper.addEventListener('scroll', () => look(), { passive: true });
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const edge = s => { const c = chunkOf(s); return !c ? 0 : s === c.start ? c.x : xOf(s) - pinned() - 13 * c.scale; };
-
-  const tick = ts => {
+  function tick(ts) {
     raf = requestAnimationFrame(tick);
-    const dt = Math.min(100, ts - last);
-    last = ts;
-    if (!total || !paper.clientWidth || !barStartSteps.length) return;
-    const on = g.playing(), m = meter();
-    const rawBar = on ? g.barNow() : (A.U.arrange.stopBar ?? 0);
-    const linearBar = Math.max(0, Math.floor(rawBar));
-    const frac = Math.max(0, rawBar - linearBar);
-
-    const pm = S().score?.playMap;
-    let b = linearBar, pass = 0;
-    if (pm?.playedToBar?.length) {
-      const idx = clamp(linearBar, 0, pm.playedToBar.length - 1);
-      b = clamp(pm.playedToBar[idx] ?? 0, 0, barStartSteps.length - 1);
-      if (pm.barToPlayed?.[b]?.length > 1) {
-        for (let k = 0; k <= idx; ++k) if (pm.playedToBar[k] === b) ++pass;
-      }
-    } else if (doc?.playOrder?.length && doc.playOrder.length > barStartSteps.length) {
-      const idx = clamp(linearBar, 0, doc.playOrder.length - 1);
-      b = clamp(doc.playOrder[idx] ?? 0, 0, barStartSteps.length - 1);
-      for (let k = 0; k <= idx; ++k) if (doc.playOrder[k] === b) ++pass;
-    } else {
-      b = clamp(Math.floor((rawBar * 16) / m.steps), 0, barStartSteps.length - 1);
+    if (!total || !clock.length) return;
+    const on = g.playing();
+    const step = (on ? g.barNow() : A.U.arrange.stopBar ?? 0) * 16;
+    if (!on && !playing && step === was && lighted !== -1) return;
+    const { b, pass, at } = atOrBefore(clock, step, 'at');
+    const c = systemAt[b];
+    if (!c) return;
+    const seek = !on && was >= 0 && step !== was;
+    if ((seek || on && ts - own > 2500) &&
+        (c.y < paper.scrollTop - 1 || c.y + c.height > paper.scrollTop + paper.clientHeight) &&
+        Math.abs(c.y - paper.scrollTop) > 1) reveal(c);
+    const box = c.got?.bars[b - c.barOffset];
+    now.hidden = !box;
+    if (!box) lighted = -2;
+    if (box && b !== lighted) {
+      Object.assign(now.style, { left: box.x0 + 'px', top: c.y + 'px',
+        width: box.x1 - box.x0 + 'px', height: c.height + 'px' });
+      now.dataset.bar = String(b + 1);
+      lighted = b;
     }
-
-    const s = clamp((barStartSteps[b] ?? 0) + frac * (barLenSteps[b] ?? m.steps), 0, total - 0.01);
-    if (b !== lighted || on) {
-      const bStart = barStartSteps[b] ?? 0, bEnd = bStart + (barLenSteps[b] ?? m.steps);
-      const a = b ? edge(bStart) : 0, z = bEnd >= total ? width() : edge(bEnd);
-      now.style.left = a + 'px';
-      now.style.width = Math.max(8, z - a) + 'px';
-      if (pass > 0 && on) now.dataset.pass = String(pass);
-      else delete now.dataset.pass;
-      if (b !== lighted) { now.dataset.bar = String(b + 1); lighted = b; }
-    }
-    for (const c of chunks) if (c.lit) for (const q of c.lit) {
-      const is = on && s >= q.a && s < q.b;
+    if (pass && on) now.dataset.pass = String(pass);
+    else delete now.dataset.pass;
+    const s = barStartSteps[b] + step - at;
+    for (const sys of mounted) for (const q of sys.lit) {
+      const is = on && sys === c && s >= q.a && s < q.b;
       if (is !== !!q.is) { q.is = is; q.e.classList.toggle('lit', is); }
     }
-    if (on ? ts - own < 2500 : s === was) { was = s; return; }
-    reanchor = null;
-    const x = xOf(s), w = paper.clientWidth, seen = x - paper.scrollLeft, third = pinned() + (w - pinned()) * 0.3;
-    if (!on) { if (was >= 0 && (seen < pinned() || seen > w * 0.9)) { paper.scrollLeft = x - third; look(3); } was = s; return; }
-    was = s;
-    const far = x - third - at();
-    if (calm.matches) { if (seen < pinned() || seen > w * 0.88) { to(x - pinned() - 14 * scale()); look(3); } return; }
-    if (Math.abs(far) > w) { to(x - third); look(3); }
-    else to(at() + far * (1 - Math.exp(-dt / 240)));
-  };
-
-  let rest = 0;
-  const at = () => (Math.abs(rest - paper.scrollLeft) < 1.5 ? rest : paper.scrollLeft);
-  const to = v => { rest = clamp(v, 0, Math.max(0, paper.scrollWidth - paper.clientWidth)); paper.scrollLeft = rest; };
+    was = step;
+    playing = on;
+  }
 
   const watch = new ResizeObserver(() => paint());
   open();
@@ -1690,14 +1565,15 @@ window.S88Rooms.made.score = async (el, g) => {
     paint,
     close: () => {
       cancelAnimationFrame(raf);
-      clearTimeout(busy);
+      if (dragOp?.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
       watch.disconnect();
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       for (const stop of hands) stop();
       P.closeMenu();
     },
     keys: ev => {
-      if (ev.target.closest && ev.target.closest('textarea, select, input')) return false;
+      if (ev.target.closest?.('textarea, select, input, .pl-pop')) return false;
       const cmd = ev.metaKey || ev.ctrlKey;
       if (cmd && ev.key.toLowerCase() === 'z') {
         ev.preventDefault();
@@ -1716,6 +1592,19 @@ window.S88Rooms.made.score = async (el, g) => {
         return false; // let bare Escape close room:score for classic.mjs parity
       }
       if (cmd) return false;
+      if (document.activeElement === paper && ev.key === 'Enter') {
+        ev.preventDefault();
+        const b = visibleBar(), t = activeTrackIndex(), n = S().tracks[t]?.mode === 3 ? 0 : 60;
+        const first = listOf(t).find(q => q.bar >= b);
+        if (st.tool === 'select' && first) take(first);
+        else if (writes(t) && st.tool !== 'erase') {
+          run('notation.note.put', { t, bar: b, step: 0, n, vc: st.voice,
+            rest: st.tool === 'rest', l: inputDurationSixteenths() * rateOf(S().tracks[t]) });
+          const note = Not.getSelection()?.notes[0];
+          if (note) take({ ...note, s: barStartSteps[b], k: doc.bars[b].sectionIdx });
+        }
+        return true;
+      }
       const o = chosen();
       const inPaper = paper.contains(document.activeElement) || el.contains(document.activeElement);
       if (!inPaper) return false;
@@ -1756,7 +1645,7 @@ window.S88Rooms.made.score = async (el, g) => {
       if (ev.key === 'Delete' || ev.key === 'Backspace') {
         ev.preventDefault();
         aim(o);
-        if (C.can('notation.erase', { t: o.t, p: o.p, idxs: o.idxs })) run('notation.erase', { t: o.t, p: o.p, idxs: o.idxs });
+        if (C.can('notation.erase', { t: o.t, p: o.p, idxs: o.idxs })) run('notation.erase', { t: o.t, p: o.p, bar: o.bar, idxs: o.idxs });
         else run('sel.remove');
         clearSel();
         g.paint();

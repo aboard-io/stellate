@@ -194,5 +194,33 @@ ok('loaded S88ScoreEngrave + S88ScoreWindow without S88Abc or abc2svg');
   ok('virtualized windowing engraves only requested bar slice on 120-bar score');
 }
 
+// The view requests one justified system at a time. All its coordinates
+// are in screen pixels, including the repeated signature.
+{
+  const system = (start, width) => Win.engrave([{
+    clef: 'treble', notes: [
+      { s: 12, n: 66, l: 8, fi: 2, w: 'Morning', dy: 'mf' },
+      { s: 20, n: 66, l: 4, w: 'light' },
+    ],
+  }], { start, steps: 16, barSteps: 16, barOffset: start / 16,
+    num: 4, den: 4, fifths: 1, scale: 1.5, systemWidth: width });
+  for (const width of [354, 1404]) for (const start of [0, 16]) {
+    const g = system(start, width);
+    assert.equal(g.width, width);
+    assert.ok(Math.abs(g.bars[0].x1 - width + 15) < .1);
+    assert.equal((g.svg.match(/class="slW"/g) || []).length, 1);
+    assert.match(g.svg, /class="bn"/);
+    assert.match(g.svg, /score-tie/);
+    assert.equal(g.sig, '');
+    assert.equal(g.geom.barAtX(0).barIndex, start / 16);
+  }
+  const eighths = Array.from({ length: 6 }, (_, i) => ({ s: 2*i, n: 62+i, l: 2 }));
+  const g = Win.engrave([{ clef: 'treble', notes: eighths }], {
+    start: 0, steps: 12, barSteps: 12, num: 6, den: 8, systemWidth: 350,
+  });
+  assert.equal((g.svg.match(/<polygon /g) || []).length, 2, 'two dotted beats');
+  ok('one justified system with signature, number, split tie and compound beams');
+}
+
 console.log('score-engrave: all passed');
 process.exit(0);

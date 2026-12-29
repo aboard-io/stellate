@@ -45,6 +45,9 @@ function text(b) {
 X.is = (/** @type {Uint8Array} */ b) => (getZip()?.isZip(b) || (b[0] === 0x50 && b[1] === 0x4B)) || /<(score-partwise|score-timewise|!DOCTYPE score)/.test(text(b.subarray(0, 4000)));
 X.open = async (/** @type {Uint8Array} */ b, /** @type {string} */ name = '', /** @type {{ maxBytes?: number, structured?: boolean }} */ opt = {}) => {
   const isZ = getZip()?.isZip(b) || (b[0] === 0x50 && b[1] === 0x4B);
+  if (!isZ && b.length > clamp(opt.maxBytes || MOST, 1024, MOST)) {
+    throw new Error('That MusicXML file is too big');
+  }
   return X.read(text(isZ ? await openMxl(b, opt.maxBytes) : b), name, opt);
 };
 const MXL_CONTAINER = '<?xml version="1.0" encoding="UTF-8"?>\n<container>\n  <rootfiles>\n    <rootfile full-path="score.musicxml" media-type="application/vnd.recordare.musicxml+xml"/>\n  </rootfiles>\n</container>\n';
@@ -75,11 +78,32 @@ X.writeMxl = async (sc, opt = {}) => {
 function parse(src) {
   const top = { tag: '', at: /** @type {any} */ ({}), kids: /** @type {any[]} */ ([]), text: '' }, stack = [top], plain = (/** @type {string} */ s) => s.indexOf('&') < 0 ? s : s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (_, k) => /** @type {any} */ ({ lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" })[k] || String.fromCodePoint(Math.min(0x10FFFF, k[1] === 'x' ? parseInt(k.slice(2), 16) : +k.slice(1))));
   src = src.replace(/<!DOCTYPE[^>[]*(?:\[[\s\S]*?\]\s*)?>/gi, '').replace(/<!ENTITY[^>]*>/gi, '');
+  const damaged = () => new Error('This MusicXML file is incomplete or malformed');
+  let offset = 0;
   for (const m of src.matchAll(/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<[?!][^>]*>|<(\/?)([\w:.-]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>|([^<]+)/g)) {
+    if (m.index !== offset) throw damaged();
+    offset += m[0].length;
     const here = stack[stack.length - 1]; if (m[1] !== undefined) here.text += m[1]; else if (m[6] !== undefined) here.text += plain(m[6]);
-    else if (m[3] && m[2]) { if (stack.length > 1) stack.pop(); }
-    else if (m[3]) { const x = { tag: m[3], at: /** @type {any} */ ({}), kids: [], text: '' }; if (m[4]) for (const a of m[4].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) x.at[a[1]] = plain(a[2] ?? a[3]); here.kids.push(x); if (!m[5]) stack.push(x); }
+    else if (m[3] && m[2]) {
+      if (here.tag !== m[3] || m[4].trim() || m[5]) throw damaged();
+      stack.pop();
+    } else if (m[3]) {
+      const attrs = /** @type {Record<string, string>} */ (Object.create(null));
+      const attr = /\s+([\w:.-]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/gy;
+      let pos = 0;
+      for (const a of m[4].matchAll(attr)) {
+        if (a[1] in attrs) throw damaged();
+        attrs[a[1]] = plain(a[2] ?? a[3]);
+        pos += a[0].length;
+      }
+      if (m[4].slice(pos).trim()) throw damaged();
+      const x = { tag: m[3], at: attrs, kids: [], text: '' };
+      here.kids.push(x);
+      if (!m[5]) stack.push(x);
+    }
   }
+  if (offset !== src.length || stack.length !== 1 ||
+      top.kids.length !== 1 || top.text.trim()) throw damaged();
   return top;
 }
 const kid = (/** @type {any} */ x, /** @type {string} */ tag) => x && x.kids.find((/** @type {any} */ k) => k.tag === tag), kids = (/** @type {any} */ x, /** @type {string} */ tag) => x ? x.kids.filter((/** @type {any} */ k) => k.tag === tag) : [], words = (/** @type {any} */ x, /** @type {string} */ tag) => { const k = kid(x, tag); return k ? k.text.replace(/\s+/g, ' ').trim() : ''; };
@@ -225,6 +249,7 @@ X.read = (src, file = '', opt = {}) => {
     about.set(p.at.id, { abbr: words(p, 'part-abbreviation'), channel: ch, name: words(p, 'part-name').replace(/^MusicXML Part$/i, '') || (names[0] || {}).name || '', program: ch === 10 ? 0 : program >= 0 ? program : S ? names.concat([{ id: '', name: words(p, 'part-name').replace(/^bass$/i, ''), sound: '' }]).map((/** @type {any} */ q) => { const g = S.guess(q.name); return g >= 0 ? g : S.guess(q.sound.replace(/[.-]/g, ' ')); }).find((/** @type {number} */ g) => g >= 0) ?? -1 : -1, programs, drums, level, pan });
   }
   for (const g of openGroups.values()) if (g.partIds.length) groups.push(g);
+  let swing = 50, swingDiv = 16;
   const all = kids(score, 'part'), lists = all.map((/** @type {any} */ p) => kids(p, 'measure')), total = Math.max(0, ...lists.map((/** @type {any[]} */ l) => l.length)); if (!total) throw new Error('That score has no bars in it');
   // movements of one file: the bar numbers start again (an upbeat's number, 0 or X1, may come first)
   const begins = [0]; let high = 0;
@@ -282,6 +307,14 @@ X.read = (src, file = '', opt = {}) => {
               if (wd && wd.at.type !== 'continue') pendingWedge = { type: wd.at.type || 'crescendo', ...(wd.at.number ? { number: +wd.at.number } : {}) };
             }
           }
+          const feel = kid(s, 'swing');
+          if (feel && i === from) {
+            const a = +words(feel, 'first'), b = +words(feel, 'second');
+            if (a > 0 && b > 0) {
+              swing = clamp(100 * a / (a + b), 50, 75);
+              swingDiv = words(feel, 'swing-type') === '16th' ? 16 : 8;
+            }
+          }
           direct(x, s, i, at, marks, pi);
           handle(x, s, i, at, hands);
         } else if (x.tag === 'barline') {
@@ -315,7 +348,7 @@ X.read = (src, file = '', opt = {}) => {
           const fi = fingerOf(x), tm = kid(x, 'time-modification'), acc = kid(x, 'accidental'), pTag = kid(x, 'pitch');
           const spell = pTag ? { step: words(pTag, 'step'), alter: +words(pTag, 'alter') || 0, octave: +words(pTag, 'octave') || 4, ...(acc ? { accidental: acc.text.trim(), cautionary: acc.at.cautionary === 'yes', courtesy: acc.at.parentheses === 'yes' } : {}) } : undefined;
           const tuplet = tm ? { actual: +words(tm, 'actual-notes') || 3, normal: +words(tm, 'normal-notes') || 2 } : undefined;
-          const note = { ...hangs, voice, voiceNum: clamp(voiceNum, 1, 4), staffNum: snNum, staff, i: notes.length, m: i, at, d, n: +n, start: ties.includes('start'), stop: ties.includes('stop'), hidden: x.at['print-object'] === 'no', chord, ...(fi ? { fi } : {}), ...(spell ? { spell } : {}), ...(tuplet ? { tuplet } : {}), ...(pendingHarmony ? { harmony: pendingHarmony } : {}), ...(pendingDynamics?.length ? { dynamics: pendingDynamics } : {}), ...(pendingWedge ? { wedge: pendingWedge } : {}), own: +x.at.dynamics > 0 ? +x.at.dynamics * 0.9 : 0, verses: versesOf(x), under, slurs: under || hangs.begin.length > 0, type: words(x, 'type') || undefined, dots: kids(x, 'dot').length || undefined, grace: grace ? { slash: kid(x, 'grace')?.at.slash === 'yes' } : undefined };
+          const note = { ...hangs, barIndex: i - from, voice, voiceNum: clamp(voiceNum, 1, 4), staffNum: snNum, staff, i: notes.length, m: i, at, d, n: +n, start: ties.includes('start'), stop: ties.includes('stop'), hidden: x.at['print-object'] === 'no', chord, ...(fi ? { fi } : {}), ...(spell ? { spell } : {}), ...(tuplet ? { tuplet } : {}), ...(pendingHarmony ? { harmony: pendingHarmony } : {}), ...(pendingDynamics?.length ? { dynamics: pendingDynamics } : {}), ...(pendingWedge ? { wedge: pendingWedge } : {}), own: +x.at.dynamics > 0 ? +x.at.dynamics * 0.9 : 0, verses: versesOf(x), under, slurs: under || hangs.begin.length > 0, type: words(x, 'type') || undefined, dots: kids(x, 'dot').length || undefined, grace: grace ? { slash: kid(x, 'grace')?.at.slash === 'yes' } : undefined };
           pendingHarmony = null; pendingDynamics = null; pendingWedge = null;
           notes.push(note); staves.get(staff).notes.push(note); if (hangs.plain) ++seen.orn;
           if (i >= from && i < to) writtenEvents.push(note);
@@ -398,7 +431,9 @@ X.read = (src, file = '', opt = {}) => {
       // The upper staff may enter last. Keep separate registrations and an organ's pedal staff.
       const organ = s.program >= 16 && s.program <= 20, pedal = organ && s.number >= 3;
       const head = !s.drum && !pedal && p.staves.find((/** @type {any} */ q) => !q.drum && q.program === s.program && by.get(q.id)?.length);
-      return { id: s.id, name: s.who.name + (pedal ? ' Pedal' : k && !s.drum ? ' ' + s.number : '') || (s.drum ? 'Drums' : ''), program: s.drum ? 0 : s.program, drums: s.drum, level: s.who.level, pan: s.who.pan, notes: by.get(s.id) || [], swell, solo, marks, ...(head && head !== s ? { into: head.id } : {}) };
+      return { id: s.id, ...(p.transpose ? { transpose: p.transpose } : {}),
+        clefs: p.clefs.filter((/** @type {any} */ c) => c.staff === s.number),
+        name: s.who.name + (pedal ? ' Pedal' : k && !s.drum ? ' ' + s.number : '') || (s.drum ? 'Drums' : ''), program: s.drum ? 0 : s.program, drums: s.drum, level: s.who.level, pan: s.who.pan, notes: by.get(s.id) || [], swell, solo, marks, ...(head && head !== s ? { into: head.id } : {}) };
     });
   });
   const tempos = /** @type {any[]} */ ([]), mo = /** @type {any[]} */ ([]), ko = /** @type {any[]} */ ([]), marks = /** @type {any[]} */ ([]), doubles = /** @type {number[]} */ ([]);
@@ -493,16 +528,16 @@ X.read = (src, file = '', opt = {}) => {
       events: evs, notes: evs,
     };
   });
-  const playedParts = played.filter(p => p.notes.length).map((p, idx) => ({
-    ...p, staves: 1, clefs: [{ staff: 1, sign: p.drums ? 'percussion' : 'G', line: 2 }], events: p.notes,
+  const playedParts = played.filter(p => p.notes.length).map(p => ({
+    ...p, staves: 1, events: p.notes,
   }));
   const writtenMarks = /** @type {any[]} */ ([]);
   for (let i = from; i < to; ++i) if (named[i]) writtenMarks.push({ t: line[i] - line[from], bar: i - from, text: named[i] });
   const playOrderOut = order.map(i => i - from);
   if (opt.structured) {
-    return { version: '4.0', name: title || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), meta, printed, tempos, meters: mo, keys: ko, marks: writtenMarks, doubles, movements: begins.length, bars: writtenBars, playOrder: playOrderOut, groups, repeats, jumps, rests: writtenRests, parts: writtenParts, end: wBeat, left };
+    return { version: '4.0', name: title || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), meta, printed, swing, swingDiv, tempos, meters: mo, keys: ko, marks: writtenMarks, doubles, movements: begins.length, bars: writtenBars, playOrder: playOrderOut, groups, repeats, jumps, rests: writtenRests, parts: writtenParts, end: wBeat, left };
   }
-  return { version: '4.0', name: title || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), meta, printed, tempos, meters: mo, keys: ko, marks, doubles, movements: begins.length, bars: out.map(({ t: bt, len: blen, full: bfull, label, i }) => ({ t: bt, beatOffset: bt, len: blen, lenBeats: blen, full: bfull, label, number: label, barIndex: i - from })), playOrder: playOrderOut, groups, repeats, jumps, writtenBars, writtenParts, writtenRests, parts: playedParts, end: t, left };
+  return { version: '4.0', name: title || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), meta, printed, swing, swingDiv, tempos, meters: mo, keys: ko, marks, doubles, movements: begins.length, bars: out.map(({ t: bt, len: blen, full: bfull, label, i }) => ({ t: bt, beatOffset: bt, len: blen, lenBeats: blen, full: bfull, label, number: label, barIndex: i - from })), playOrder: playOrderOut, groups, repeats, jumps, writtenBars, writtenParts, writtenRests, parts: playedParts, end: t, left };
 
   /** a note's key, or a drum's; -1 for none (and .drum if it is one) @param {any} x @param {any} who @param {Record<string, number>} move @returns {any} */
   function keyOfNote(x, who, move) {
@@ -577,6 +612,14 @@ function unfold(notes, out, loud, hands) {
       const again = fresh && x.j === 1 && Math.abs(fresh.get(x.voice) - at) < 1e-6, w = (x.verses.find((/** @type {any} */ q) => q.n === String(turn)) || x.verses[0] || {}).w;
       const v = clamp(Math.round(x.own || loud.at(at + 1e-4) + loud.hit(at) + (x.accent ? 12 : 0) - (x.soft ? 8 : 0)), 1, 127);
       const y = { t: at, d: Math.max(0.01, sounds(x.d)), n: x.n, v, j: plucked ? 0 : again ? 2 : x.j, ...(how ? { how } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(w ? { w } : {}), ...(x.voiceNum > 1 ? { voice: clamp(x.voiceNum, 1, 4) } : {}), ...(x.tuplet ? { tuplet: x.tuplet } : {}), ...(x.spell ? { sp: clamp(Math.round(x.spell.alter || 0), -2, 2), spell: x.spell } : {}) };
+      if (turn === 1 && (x.dynamics || x.wedge?.type || x.articulations.length ||
+          x.ornamentsRaw.length || x.slursRaw.length)) {
+        Object.assign(y, {
+          barIndex: x.barIndex, dynamics: x.dynamics, articulations: x.articulations,
+          ornaments: x.ornamentsRaw, slur: x.slursRaw,
+          ...(x.wedge?.type ? { wedge: x.wedge } : {}),
+        });
+      }
       if (!staves.has(x.staff)) staves.set(x.staff, []); staves.get(x.staff).push(y);
       if (x.start) { for (let k = held.length; k--;) if (held[k].y.t + held[k].y.d < at - 0.02) held.splice(k, 1); held.push({ y, voice: x.voice }); }
     }
@@ -807,6 +850,13 @@ X.write = sc => {
       }
       prevMeter = m; prevKey = k;
       if (!gi) {
+        if (!b && sc.swing > 50) {
+          const first = Math.round(clamp(sc.swing, 50, 75) * 100);
+          const unit = sc.swingDiv === 8 ? 'eighth' : '16th';
+          out.push('<sound><swing>' +
+            `<first>${first}</first><second>${10000 - first}</second>` +
+            `<swing-type>${unit}</swing-type></swing></sound>`);
+        }
         if (wb?.rehearsal) out.push(`<direction placement="above"><direction-type><rehearsal>${esc(wb.rehearsal)}</rehearsal></direction-type></direction>`);
         if (wb?.nav) {
           if (wb.nav.segno) out.push(`<direction placement="above"><direction-type><segno/></direction-type><sound segno="${esc(typeof wb.nav.segno === 'string' ? wb.nav.segno : 'segno')}"/></direction>`);

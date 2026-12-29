@@ -1,4 +1,4 @@
-// REGRESSION TESTS FOR CHALLENGER-DISCOVERED BUGS (Gate 2)
+// Regressions in the written score, playback order and shared song
 // Covers:
 //   1. S88MusicXml.write(S88MusicXml.read(..., { structured: true })) preserving <ending> elements
 //   2. S88Score.resolveRepeats honoring afterRepeat: 0 on dacapo/dalsegno jumps
@@ -128,6 +128,336 @@ async function initBars(nBars, num = 4, den = 4) {
   assert.equal(sc.repeats[0].fromBar, 2, 'repeat bar range shifted to bar 2');
   console.log('ok   Reg 6: S88ScoreFollow keeps playMap/repeats intact after Arrange section.add');
 }
+
+// Exercise the whole conversion through the song, including the editor's
+// written bar addresses. Collect independent failures in one run.
+const faults = [];
+async function check(label, action) {
+  try { await action(); console.log('ok  ', label); }
+  catch (e) { faults.push(label); console.log(label, e.stack.slice(0, 500)); }
+}
+const put = args => C.exec('notation.note.put', { t: 1, n: 60, bar: 0, l: 4, ...args });
+const written = () => S.fromSong(M.song, { preserveRepeats: true });
+const part = () => written().parts.find(p => p.trackIdx === 1);
+await check('extra note leaves existing pen strokes alone', async () => {
+  await initBars(2);
+  await C.exec('chalk.draw', { t: 1, strokes: [{ k: 0, m: [0,6000,90,128,6500,90] }] });
+  const before = clone(M.song);
+  assert.equal(before.tracks[1].chalk.strokes.length, 1);
+  await put({ step: 8 });
+  assert.deepEqual(M.song.tracks[1].chalk, before.tracks[1].chalk);
+  Doc.undo();
+  assert.deepEqual(clone(M.song), before);
+});
+await check('late attack in final bar does not append a section', async () => {
+  await initBars(1);
+  await put({ step: 12 });
+  assert.equal(written().bars.length, 1);
+});
+await check('erase one explicit rest only', async () => {
+  await initBars(2);
+  await put({});
+  for (const step of [4, 8]) await put({ rest: true, step });
+  await C.exec('notation.erase', { t: 1, fromBar: 0, step: 4, vc: 1, rests: true, marks: false });
+  assert.equal(part().notes.length, 1);
+  assert.deepEqual(M.song.score.rests.map(r => r.at), [2]);
+});
+await check('written tie retains its tail inside repeat', async () => {
+  await initBars(2);
+  await put({ step: 12, l: 8 });
+  await C.exec('notation.repeat.set', { fromBar: 0, toBar: 1, times: 2 });
+  assert.equal(part().notes[0].d, 2);
+});
+await check('section repeat in 6/8 includes four written bars', async () => {
+  await initBars(3, 6, 8);
+  await put({ bar: 3 });
+  const s = clone(M.song);
+  s.sections[0].repeat = 2;
+  Doc.load(s);
+  assert.deepEqual(written().playOrder, [0,1,2,3,0,1,2,3]);
+});
+await check('one bar of a looping pattern can be edited', async () => {
+  await initBars(3);
+  await put({});
+  const s = clone(M.song);
+  const p = s.scenes[0].pats[1];
+  s.tracks[1].patterns[p].len = 16;
+  Doc.load(s);
+  await C.exec('notation.note.edit', { t: 1, p, i: 0, bar: 1, dn: 2 });
+  assert.deepEqual(part().notes.map(x => x.n), [60,62,60]);
+  Doc.undo();
+  assert.deepEqual(part().notes.map(x => x.n), [60,60,60]);
+});
+await check('transposition follows the part through compressed import', async () => {
+  await initBars(1);
+  await put({});
+  const transpose = { diatonic: -1, chromatic: -2 };
+  await C.exec('notation.attr.set', { t: 1, transpose });
+  assert.deepEqual(part().transpose, transpose);
+  const read = await MX.open(await MX.writeMxl(written()), 'song.mxl');
+  const lib = { patches: L.loadPresets('patches'), kits: L.loadPresets('kits') };
+  const back = S.fromSong(S.toSong(read, lib).song).parts.find(p => p.notes.length);
+  assert.equal(back.notes[0].n, 60);
+  assert.deepEqual(back.transpose, transpose);
+});
+await check('truncated and mismatched score files are refused', async () => {
+  await initBars(1);
+  await put({});
+  const xml = MX.write(written()).text;
+  assert.throws(() => MX.read(xml.slice(0, xml.lastIndexOf('</score-partwise>'))));
+  assert.throws(() => MX.read(xml.replace('</pitch>', '</wrong>')));
+  await assert.rejects(MX.open(MX.writeMxlSync(written()).slice(0, -80)));
+});
+await check('percussion hits map back to their line', () => {
+  const out = window.S88ScoreWindow.engrave([{ drums: true, notes: [{ s: 0, l: 2, n: 36 }] }],
+    { start: 0, steps: 16, barSteps: 16, num: 4, den: 4 });
+  const hit = out.hits.find(h => h.kind === 'note');
+  assert.equal(out.geom.pitchToY(0, 36), hit.cy);
+});
+await check('mixed meters keep the actual window length and rest', () => {
+  const out = window.S88ScoreEngrave.engrave([{
+    notes: [], explicitRests: [{ t: 1, d: 1, voice: 1 }]
+  }], { steps: 8, barSteps: 16, barMeta: [{ lenBeats: 1 }, { lenBeats: 1 }] });
+  assert.equal(out.bars.length, 2);
+  assert.equal(out.bars[1].beat0, 1);
+  assert.ok(out.hits.some(h => h.explicit));
+});
+await check('tempo swing, tuplets and words survive the song round trip', async () => {
+  await initBars(2);
+  const s = clone(M.song);
+  s.swing = 63;
+  s.swingDiv = 8;
+  Doc.load(s);
+  await put({ notes: [60,64,67].map((n,i) => ({
+    n, s: i * 4 / 3, l: 4 / 3, tup: [3,2], w: ['Sun','and','rain'][i],
+  })) });
+  const lib = { patches: L.loadPresets('patches'), kits: L.loadPresets('kits') };
+  const back = S.toSong(MX.read(MX.write(written()).text), lib).song;
+  assert.equal(back.swing, 63);
+  assert.equal(back.swingDiv, 8);
+  const notes = S.fromSong(back).parts.find(p => p.notes.length).notes;
+  assert.deepEqual(notes.map(n => n.w), ['Sun','and','rain']);
+  assert.ok(notes.every(n => n.tup?.[0] === 3));
+});
+await check('meter and key changes start at the named bar and persist', async () => {
+  await initBars(4);
+  await C.exec('notation.attr.set', { t: 1, bar: 1, num: 3, den: 4, fifths: 2 });
+  await put({bar: 3, step: 0});
+  assert.deepEqual(written().bars.slice(0,4).map(b => b.lenBeats), [4,3,3,3]);
+  assert.equal(part().notes[0].barIndex, 3);
+  assert.equal(part().notes[0].t, 10);
+});
+await check('marks are part of the exported notes', async () => {
+  await initBars(2);
+  await put({bar: 1});
+  await C.exec('notation.note.edit', { dy: 'sfz', art: 'tenuto', w: 'Light' });
+  const xml = MX.write(written()).text;
+  assert.ok(xml.includes('<sfz/>') && xml.includes('<tenuto/>') && xml.includes('Light'));
+});
+await check('editing a repeated note in 6/8 reaches both passes', async () => {
+  await initBars(3, 6, 8);
+  await put({});
+  await C.exec('notation.repeat.set', { fromBar: 0, toBar: 1, times: 2 });
+  const x = part().notes[0];
+  await C.exec('notation.note.edit', { t: 1, p: x.patternIdx, i: x.noteIdx, bar: 0, dn: 2 });
+  const heard = () => S.fromSong(M.song).parts.find(p => p.trackIdx === 1).notes.map(n => n.n);
+  assert.deepEqual(heard(), [62,62]);
+  Doc.undo();
+  assert.deepEqual(heard(), [60,60]);
+});
+await check('short pattern continues through a section split for a repeat', async () => {
+  await initBars(6);
+  await put({});
+  await put({bar: 1, n: 64});
+  const s = clone(M.song);
+  s.tracks[1].patterns[s.scenes[0].pats[1]].len = 32;
+  Doc.load(s);
+  await C.exec('notation.repeat.set', { fromBar: 2, toBar: 3, times: 2 });
+  assert.deepEqual(part().notes.map(n => n.n), [60,64,60,64,60,64]);
+});
+await check('a first note creates its section in the same undo step', async () => {
+  await initBars(1);
+  const s = clone(M.song);
+  s.sections = [];
+  Doc.load(s);
+  await put({});
+  assert.equal(part().notes.length, 1);
+  Doc.undo();
+  assert.equal(M.song.sections.length, 0);
+});
+await check('repeat passes take insert and erase together', async () => {
+  await initBars(3, 6, 8);
+  await put({});
+  await C.exec('notation.repeat.set', { fromBar: 0, toBar: 1, times: 2 });
+  await put({ bar: 1, n: 66 });
+  const pitches = () => S.fromSong(M.song).parts.find(p => p.trackIdx === 1).notes.map(n => n.n);
+  assert.deepEqual(pitches(), [60,66,60,66]);
+  await C.exec('notation.erase', { t: 1, fromBar: 1, toBar: 1 });
+  assert.deepEqual(pitches(), [60,60]);
+  const x = part().notes[0];
+  await C.exec('notation.erase', { t: 1, p: x.patternIdx, idxs: [x.noteIdx], bar: 0 });
+  assert.deepEqual(pitches(), []);
+});
+await check('moving a player carries written attributes and marks', async () => {
+  await initBars(4);
+  await put({bar: 1});
+  await C.exec('notation.note.edit', { dy: 'p' });
+  await C.exec('notation.attr.set', { t: 1, bar: 0, fifths: 1,
+    transpose: { chromatic: -2 } });
+  await put({bar: 3, rest: true});
+  await C.exec('track.move', { from: 1, to: 0 });
+  assert.equal(M.song.score.marks[0].t, 0);
+  assert.equal(M.song.score.transpose.t0.chromatic, -2);
+  assert.equal(M.song.score.rests[0].part, 0);
+});
+await check('written gap before the next beat stays a rest', () => {
+  const out = window.S88ScoreWindow.engrave([{ notes: [
+    { s: 0, l: 2, n: 60 }, { s: 4, l: 4, n: 64 }
+  ] }], { start: 0, steps: 16, barSteps: 16, num: 4, den: 4, systemWidth: 380 });
+  assert.equal(out.hits.find(h => h.kind === 'note').dur, .5);
+});
+await check('transposing part uses written pitch on paper and sounding pitch on input', () => {
+  const out = window.S88ScoreEngrave.engrave([
+    { clef: 'treble', transpose: { chromatic: -2 }, notes: [{ s: 0, l: 4, n: 60 }] },
+    { clef: 'treble', notes: [{ s: 0, l: 4, n: 62 }] }
+  ], { steps: 16, barSteps: 16, systemWidth: 390 });
+  const [a,b] = out.hits.filter(x => x.kind === 'note');
+  assert.equal(a.cy - out.staffBoxes[0].topY, b.cy - out.staffBoxes[1].topY);
+  assert.equal(out.geom.pitchToY(0, 60), a.cy);
+  assert.equal(out.geom.yToPitch(0, a.cy).midi, 60);
+});
+await check('two voices share an accidental until the barline', () => {
+  const out = window.S88ScoreEngrave.engrave([{ clef: 'treble', notes: [
+    { s: 0, n: 66, l: 4, vc: 1 }, { s: 8, n: 66, l: 4, vc: 2 },
+    { s: 16, n: 66, l: 4, vc: 1 },
+  ] }], { steps: 32, barSteps: 16, num: 4, den: 4 });
+  const heads = [...out.svg.matchAll(/<g class="score-note" data-s0="([\d.]+)"[^>]*>(.*?)<\/g>/g)];
+  heads.sort((a,b) => +a[1] - +b[1]);
+  assert.deepEqual(heads.map(m => m[2].includes('<line')), [true,false,true]);
+});
+await check('marking follows the edited attack', async () => {
+  await initBars(1);
+  await put({});
+  await C.exec('notation.note.edit', { dy: 'pp', art: 'tenuto' });
+  await C.exec('notation.note.edit', { ds: 2, dn: 2 });
+  const x = part().notes[0];
+  assert.deepEqual(x.dynamics, ['pp']);
+  assert.deepEqual(x.articulations, ['tenuto']);
+});
+await check('one inserted 6/8 bar moves the next note by twelve steps', async () => {
+  await initBars(3,6,8);
+  await put({ bar: 1 });
+  const snapshot = clone(M.song);
+  await C.exec('notation.bar.insert', { at: 1 });
+  assert.equal(part().notes[0].t, 6);
+  assert.equal(written().bars.length, 5);
+  await C.exec('notation.bar.remove', { at: 1 });
+  assert.equal(part().notes[0].t, 3);
+  Doc.undo();
+  Doc.undo();
+  assert.deepEqual(clone(M.song), snapshot);
+});
+await check('a mixed meter repeat uses each written length', async () => {
+  await initBars(4);
+  await C.exec('notation.attr.set', { t: 1, bar: 1, num: 3, den: 4 });
+  await put({ bar: 2 });
+  await C.exec('notation.repeat.set', { fromBar: 1, toBar: 2, times: 2 });
+  const heard = S.fromSong(M.song).parts.find(p => p.trackIdx === 1);
+  assert.deepEqual(heard.notes.map(n => n.t), [7,13]);
+});
+await check('invalid XML attributes and oversized text files are refused', async () => {
+  await initBars(1);
+  await put({});
+  const xml = MX.write(written()).text;
+  assert.throws(() => MX.read(xml.replace('<part id=', '<part broken id=')));
+  await assert.rejects(MX.open(new TextEncoder().encode(xml), 'piece.xml', { maxBytes: 1024 }));
+});
+await check('6/8 repeat keeps patterns and scenes outside the arrangement', async () => {
+  await initBars(3,6,8);
+  await put({});
+  const s = clone(M.song);
+  const spare = s.tracks[1].patterns.length;
+  s.tracks[1].patterns.push({ name: 'unused', len: 16, notes: [] });
+  s.scenes.push({ ...clone(s.scenes[0]), id: 'spare' });
+  Doc.load(s);
+  await C.exec('notation.repeat.set', { fromBar: 0, toBar: 1, times: 2 });
+  assert.equal(M.song.tracks[1].patterns[spare]?.name, 'unused');
+  assert.ok(M.song.scenes.some(sc => sc.id === 'spare'));
+});
+await check('bar insert and remove preserve every turn of a short loop', async () => {
+  await initBars(4);
+  await put({});
+  const s = clone(M.song);
+  s.tracks[1].patterns[s.scenes[0].pats[1]].len = 16;
+  Doc.load(s);
+  await C.exec('notation.bar.insert', { at: 1 });
+  assert.deepEqual(part().notes.map(n => n.barIndex), [0,2,3,4]);
+  Doc.undo();
+  await C.exec('notation.bar.remove', { at: 1 });
+  assert.deepEqual(part().notes.map(n => n.barIndex), [0,1,2]);
+});
+await check('erasing a note leaves no marking for its replacement', async () => {
+  await initBars(1);
+  await put({});
+  await C.exec('notation.note.edit', { dy: 'pp', art: 'tenuto' });
+  const x = part().notes[0];
+  await C.exec('notation.erase', { t: 1, p: x.patternIdx, idxs: [x.noteIdx], bar: 0 });
+  assert.equal(part().notes.length, 0);
+  await put({});
+  assert.equal(part().notes[0].dynamics, undefined);
+  assert.equal(part().notes[0].articulations, undefined);
+});
+await check('markings return to their player after a MusicXML song import', async () => {
+  await initBars(2);
+  await put({bar: 1});
+  await C.exec('notation.note.edit', { dy: 'sfz', art: 'tenuto', orn: 'turn', fi: 3 });
+  const xml = MX.write(written()).text;
+  const lib = { patches: L.loadPresets('patches'), kits: L.loadPresets('kits') };
+  const s = S.toSong(MX.read(xml), lib).song;
+  const back = S.fromSong(s, { preserveRepeats: true }).parts.find(p => p.notes.length);
+  assert.deepEqual(back.notes[0].dynamics, ['sfz']);
+  assert.ok(back.notes[0].articulations.includes('tenuto'));
+  assert.deepEqual(back.notes[0].ornaments, ['turn']);
+  assert.equal(back.notes[0].fi, 3);
+});
+await check('show a changed meter only once within the system', () => {
+  const out = window.S88ScoreWindow.engrave([{ clef: 'treble', notes: [] }], {
+    start: 0, steps: 40, barSteps: 16, num: 4, den: 4, systemWidth: 960,
+    barMeta: [4,3,3].map(num => ({ num, den: 4, lenBeats: num })),
+  });
+  assert.equal((out.svg.match(/>3<\/text>/g) || []).length, 1);
+});
+await check('a clef change moves only later notes and hit targets', () => {
+  const out = window.S88ScoreWindow.engrave([{ clef: 'treble', notes: [
+    { s: 0, n: 60, l: 4 }, { s: 16, n: 60, l: 4 }
+  ] }], {
+    start: 0, steps: 32, barSteps: 16, systemWidth: 960,
+    barMeta: [{}, { clefChanges: [{ staff: 1, sign: 'F', line: 4 }] }],
+  });
+  const [a,b] = out.hits.filter(q => q.kind === 'note');
+  assert.ok(a.cy > b.cy);
+  assert.equal(out.geom.pitchToY(0, 60, null, 0), a.cy);
+  assert.equal(out.geom.yToPitch(0, b.cy, 1).midi, 60);
+});
+await check('SVG uses written ending numbers and brackets independent parts', () => {
+  const score = {
+    bars: [{ lenBeats: 4, ending: [2], endingStop: 'discontinue' }],
+    parts: ['a','b','c','d'].map(id => ({ id, name: id, notes: [] })),
+  };
+  const svg = window.S88ScoreEngrave.svgFile(score);
+  assert.match(svg, /data-ending="2\."/);
+  assert.match(svg, /class="score-bracket"/);
+});
+await check('Arrange moves sparse changes and later rests with the music', async () => {
+  await initBars(6);
+  await put({});
+  await C.exec('notation.attr.set', { t: 1, bar: 3, fifths: 2 });
+  await put({ bar: 5, rest: true });
+  await C.exec('section.add', { at: 0, bars: 2 });
+  assert.equal(written().bars.findIndex(b => b.fifths === 2), 5);
+  assert.equal(M.song.score.rests[0].bar, 7);
+});
+assert.deepEqual(faults, []);
 
 console.log('notation-regressions: all passed');
 process.exit(0);

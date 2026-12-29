@@ -6,7 +6,7 @@
 //   - Right-click phrase variations (repeat, transpose, sequence, invert, retro, diminution, augmentation,
 //     embellish, harmonize, arpeggiate, alberti, simplify, shape, ending) + single-step undo/redo
 //   - Multi-staff (playsInto) synchronization & scene/section bounds protection (<= 64 scenes, <= 512 sections)
-//   - Canvas chalk reconciliation (notation edits clear overlapping chalk.strokes & chalk.put in same undo step)
+//   - Canvas chalk reconciliation (only the edited attack changes)
 // Run: MODS=notation node tests/commands/run.js
 'use strict';
 
@@ -21,7 +21,10 @@ module.exports = (H, assert) => {
   const T = {};
 
   const run = async (id, args) => {
+    const before = Doc.history.length;
     const r = await C.run(id, args);
+    if (id.startsWith('notation.') && r.changed)
+      assert.strictEqual(Doc.history.length, before + 1, id + ' takes one undo step');
     assert(r.ok, `${id} ${JSON.stringify(args)}: ${r.why}`);
     return r;
   };
@@ -210,32 +213,22 @@ module.exports = (H, assert) => {
     }
   };
 
-  T['notation: edits clear overlapping Canvas chalk strokes/put in same undo step (bidirectional sync)'] = async () => {
-    await setupScoreSong();
-    // Author Canvas chalk strokes spanning bar 0 (steps 0..16 -> x: 0..512) and bar 1 (steps 16..32 -> x: 512..1024)
-    Doc.dispatch([
-      window.S88Ops.set(['tracks', 1, 'chalk'], {
-        strokes: [
-          { k: 0, m: [64, 60, 100, 192, 62, 100] },   // inside bar 0
-          { k: 0, m: [600, 64, 100, 720, 67, 100] },  // inside bar 1
-        ],
-        put: [0, 2],
-      }),
-    ], { label: 'CHALK' });
-    assert.strictEqual(M.song.tracks[1].chalk.strokes.length, 2);
-
-    const hBefore = Doc.history.length;
-    await run('notation.note.put', { t: 1, bar: 0, step: 4, n: 65, l: 4, v: 90 });
-    assert.strictEqual(Doc.history.length, hBefore + 1, 'notation edit + chalk sync is one undo step');
-
-    const inkAfter = M.song.tracks[1].chalk;
-    // Bar 0 stroke must be cleared; bar 1 stroke must survive!
-    assert(!inkAfter.strokes.some(q => q.m.some((x, i) => i % 3 === 0 && x < 512)), 'bar 0 chalk stroke cleared by bar 0 notation edit');
-    assert(inkAfter.strokes.some(q => q.m.some((x, i) => i % 3 === 0 && x >= 512)), 'bar 1 chalk stroke preserved');
-    void K;
-
+  T['notation: edit one pen note in one undo step'] = async () => {
+    await run('song.init', {});
+    await run('track.select', { t: 1 });
+    await run('chalk.draw', { t: 1, strokes: [
+      { k: 0, m: [0, 6000, 90, 256, 7200, 90] },
+    ] });
+    await run('chalk.slice', { t: 1, list: [0], grid: 2, to: 'key' });
+    const before = JSON.stringify(M.song), h = Doc.history.length;
+    const p = E.sceneOf(M.song, 0).pats[1];
+    await run('notation.note.edit', { t: 1, p, i: 1, n: 81 });
+    assert.strictEqual(Doc.history.length, h + 1);
+    assert.strictEqual(K.of(M.song.tracks[1]).strokes.length, 3);
+    assert.strictEqual(M.song.tracks[1].patterns[p].notes[1].n, 81);
+    assert.strictEqual(K.played(M.song), M.song);
     Doc.undo();
-    assert.strictEqual(M.song.tracks[1].chalk.strokes.length, 2, 'undo restores cleared chalk strokes');
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(M.song)), JSON.parse(before));
   };
 
   T['notation: notes.svg uses S88ScoreEngrave without requiring S88Abc'] = async () => {

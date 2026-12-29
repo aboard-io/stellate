@@ -1,45 +1,55 @@
-/* The score, as a room (ui/room-score.js): direct MusicXML-aligned SVG notation on white paper */
-.r-score .who { display: flex; gap: 6px; flex-wrap: wrap }
-.pl .r-score .who .pl-b { min-height: 36px; padding: 0 12px }
-.pl .r-score .who .pl-b[aria-pressed=true] { background: var(--c); color: #fff }
-.r-score .size, .r-score .sc-grp { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap }
-.r-score .pl-pick.sm { width: 60px }
-.r-score .rbar > .pl-pick { width: 122px }
-.r-score label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 }
-.r-score .sc-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
-.r-score .sc-tools .pl-seg button { min-height: 30px; padding: 0 12px; font-size: 14px }
-.r-score .sc-note-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
-.r-score .sc-note-bar .pl-seg button { min-height: 30px; padding: 0 6px; font-size: 12px }
-.r-score .mid { display: flex; gap: 12px }
-.r-score .paper { position: relative; touch-action: pan-x pan-y; flex: 1; min-width: 0; overflow-x: auto; overflow-y: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(24, 30, 34, .16); box-sizing: border-box; color: #17191b; outline-offset: -3px; display: grid; align-content: safe center }
-.r-score .paper.empty { padding: 18px 24px }
-.r-score .sc-roll { grid-area: 1 / 1; position: relative }
-/* the clefs stay, over what goes by */
-.r-score .sc-pin { grid-area: 1 / 1; position: sticky; left: 0; z-index: 2; background: linear-gradient(90deg, #fff 88%, #fff0); pointer-events: none }
-.r-score .ink { position: absolute; left: 0 }
-.r-score .ink > svg { display: block }
-.r-score .sc-bars { position: absolute; top: 0; bottom: 0; content-visibility: visible }
-.r-score .sc-bars .ink > svg { overflow: visible; clip-path: inset(-200px -1px -200px 0) }
-.r-score .sc-metre { position: absolute; display: block; text-align: center; font-weight: 800; font-family: Georgia, serif }
-.r-score .rule { position: absolute; background: repeating-linear-gradient(#17191b 0 .8px, #0000 .8px 25%); border-bottom: .8px solid #17191b }
-.r-score .nm { position: absolute; left: 6px; font-size: 12px; color: var(--c); white-space: nowrap }
+/* The music glyphs are from abc2svg.ttf (LGPL-3.0-or-later).
+   See vendor/README.md and vendor/licenses/abc2svg.LICENSE. */
+@font-face {
+  font-family: ScoreMusic;
+  src: url("vendor/abc2svg.ttf") format("truetype");
+}
+.r-score .sc-clef { font-family: ScoreMusic }
+.nroom.r-score { overflow: hidden; gap: 10px }
+.nroom.r-score .rbar { gap: 10px; align-items: center }
+.r-score .who, .r-score .sc-grp { display: flex; gap: 4px; align-items: center }
+.r-score .who { flex: 1 1 160px; max-width: 265px; min-width: 0 }
+.r-score .who select { flex: 1; width: 0; min-width: 0 }
+.pl .r-score .rbar .pl-b { padding: 0 9px !important }
+.pl .r-score .who button[aria-pressed=true] { background: var(--pl-dark); color: white }
+.pl .r-score .sc-tools button { padding: 0 10px; text-overflow: clip }
+.r-score select[data-k=duration] { width: 74px }
+.r-score .mid { display: flex; gap: 12px; min-width: 0 }
+.r-score .paper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden auto;
+  touch-action: pan-y;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(24, 30, 34, .16);
+  color: #17191b;
+  outline-offset: -3px;
+}
+.r-score .sc-roll { position: relative; width: 100% }
+.r-score .paper .rnone {
+  position: absolute; top: 8px; width: 100%; max-width: none;
+  margin: 0; text-align: center; font-size: 14px; pointer-events: none
+}
+.r-score .ink > svg { display: block; width: 100% }
+.r-score .sc-bars { position: absolute; left: 0; right: 0 }
+.r-score .sc-bars > .chord {
+  position: absolute; top: 4px; font-weight: 700; line-height: 1.2;
+  white-space: nowrap; pointer-events: none
+}
 .r-score .sc-now { position: absolute; top: 0; bottom: 0; background: #ffd97a; opacity: .34; border-radius: 6px; pointer-events: none }
 .r-score .sc-now[data-pass]::after { content: "\00d7" attr(data-pass); position: absolute; top: 3px; right: 6px; font-size: 12px; font-weight: 700; color: #6e4e00 }
 .r-score .sc-selbar { position: absolute; top: 0; bottom: 0; background: rgba(11, 98, 214, .09); border-inline: 1.5px solid rgba(11, 98, 214, .45); border-radius: 6px; pointer-events: none }
 .r-score .sc-marquee { position: absolute; border: 1.5px dashed #0b62d6; background: rgba(11, 98, 214, .12); border-radius: 3px; pointer-events: none; z-index: 4 }
 .r-score .sc-ghost { position: absolute; inset: 0; pointer-events: none; z-index: 3 }
-.r-score .bn { position: absolute; bottom: 0; font-size: 12px; font-weight: 600; color: var(--pl-soft); pointer-events: none }
-.r-score .chord { position: absolute; top: 2px; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none }
 .r-score .score-note { pointer-events: bounding-box; cursor: pointer }
 .r-score .score-note:hover, .r-score .score-note.lit, .r-score .score-note.sel { color: #0b62d6 }
 .r-score .score-rest { cursor: pointer }
 .r-score .score-rest:hover { color: #0b62d6 }
 .r-score .score-finger { fill: #17191b; font-family: system-ui, sans-serif; font-weight: 600 }
 .r-score .guess .score-finger { fill: #6a7378; font-weight: 500 }
-.r-score .tie { position: absolute; pointer-events: none }
-.r-score .tie svg { display: block; overflow: visible }
 .r-score .ring { position: absolute; width: 24px; height: 18px; translate: -50% -50%; border: 2.5px solid #0b62d6; border-radius: 50%; box-sizing: border-box; pointer-events: none }
-.r-score .sc-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--pl-soft); padding: 0 6px }
 .r-score .text { flex: 0 0 360px; display: flex; flex-direction: column; gap: 12px }
 .r-score .text textarea { flex: 1; min-height: 120px; resize: none; border: 0; border-radius: 6px; padding: 12px; background: #eceeee; box-shadow: var(--pl-sunk); font: 14px/18px ui-monospace, Menlo, monospace }
 .r-score .text p { margin: 0; color: var(--pl-soft); font-size: 14px }
@@ -48,21 +58,19 @@
 .pl-pop .sc-pop { display: flex; flex-direction: column; gap: 6px; padding: 6px; min-width: 240px }
 .pl-pop .sc-pop label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600 }
 .pl-pop .sc-pop .pl-in { width: 120px }
-@media (max-width: 820px) {
-  .r-score { overflow: auto }
-  .r-score .mid { flex-direction: column }
-  .r-score > .mid.fill { flex: 1 0 auto }
-  .r-score .paper { flex: 1 0 300px }
-  .r-score .text { flex: none; height: 300px }
-  .r-score .size .pl-b { min-width: var(--tap); justify-content: center }
+@media (max-width: 1155px) {
+  .nroom.r-score .rbar { gap: 6px }
+  .pl .r-score .rbar :is(button, select),
+  .notation-inside .pl-pop :is(button, select) { min-height: 44px; min-width: 44px }
+  .r-score .who { max-width: none; flex: 1 1 0 }
 }
-@media (max-width: 560px) {
-  .r-score .nm { display: none }
-  .r-score .size .pl-b { padding-inline: 3px }
-  .r-score .rbar > .pl-pick { width: 100% }
-  .r-score .who .pl-b { flex: 1 1 auto; min-height: var(--tap) }
-  .r-score .size .pl-b, .r-score .rbar label .pl-pick { flex: 1 1 0; width: auto; min-width: 0 }
-  .r-score .sc-tools, .r-score .sc-note-bar { width: 100% }
-  .r-score .sc-tools .pl-seg, .r-score .sc-note-bar .pl-seg { flex: 1 1 100% }
-  .r-score .sc-tools .pl-seg button, .r-score .sc-note-bar .pl-seg button { flex: 1 1 0; min-height: var(--tap); padding: 0 3px }
+@media (max-width: 820px) {
+  .nroom.r-score { padding: 6px 10px 10px; gap: 6px }
+  .r-score .mid { flex-direction: column }
+  .r-score .text { flex: 0 1 48%; min-height: 0; overflow: auto }
+  .r-score .text textarea { min-height: 75px }
+}
+@media (max-width: 650px) {
+  .pl .r-score .sc-tools { flex: 1 0 100% }
+  .pl .r-score .sc-tools button { flex: 1 0 auto; padding: 0 4px }
 }
