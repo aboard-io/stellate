@@ -156,7 +156,7 @@ function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
 .txg-param-row { display: flex; align-items: center; gap: 6px; min-width: 0 }
 .txg-param-row.wide { grid-column: 1 / -1 }
 .txg-param-row label { font-size: 12px; font-weight: 600; color: var(--pl-soft, #555a60); white-space: nowrap }
-.txg-param-row .pl-seg { flex: 1 1 auto; min-width: 0 }
+.txg-param-row .pl-seg { flex: 0 1 auto; min-width: 0; flex-wrap: wrap }
 .txg.pl .txg-param-row .pl-seg button { min-height: 28px; padding: 0 8px; font-size: 12px }
 
 /* Tile tray by kind: Labs-style family pills that light up in the kind's color */
@@ -200,6 +200,7 @@ function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
   .txg.pl .txg-fams .txg-fam-btn, .txg.pl .txg-tiles .txg-tile-btn, .txg.pl .txg-insp .txg-icobtn, .txg.pl .txg-presets .pl-b { min-height: 44px }
   .txg.pl .txg-insp .txg-icobtn { min-width: 44px }
   .txg.pl .txg-grid-foot .txg-edge-btn { min-height: 44px }
+  .txg.pl .txg-param-row .pl-seg button { min-height: 44px; min-width: 44px; padding: 0 7px }
   .txg-params { grid-template-columns: 1fr }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -834,7 +835,7 @@ function mount(host, opts = {}) {
     const narrow = typeof window !== 'undefined' && window.innerWidth <= 540;
     const cols = prog.cols, rows = prog.rows;
     const hasVoices = rows > 1 && prog.cells.some(x => x.tile === 'voice');
-    const lblW = hasVoices ? (narrow ? 14 : 16) : 0;
+    const lblW = hasVoices ? 16 : 0;
     const colGap = narrow ? 7 : 11;
     const rowGap = narrow ? 7 : 10;
     const cellH = narrow ? 44 : 48;

@@ -131,7 +131,11 @@
 @media (pointer: coarse) { .pl .ly-row, .ly-rest { min-height: var(--tap) } .pl .lyr .g-acts > :is(.pl-pick, .pl-b) { height: var(--tap); min-height: var(--tap) } }
 @container (max-width: 640px) {
   .pl .ly-row { grid-template-columns: 12px minmax(0, 1fr) auto auto } .ly-row .ly-words { grid-column: 2 / -1; grid-row: 2 }
-  .ly-open { padding-inline-start: 12px }
+  .ly-open { padding-inline: 6px }
+  .ly-vlabel { flex-basis: 100% }
+  .pl .ly-vowel .pl-b { padding-inline: 7px }
+  .ly-secvowel { gap: 2px }
+  .pl .ly-open .ly-secvowel .pl-b { padding-inline: 5px; font-size: 13px }
 }
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }

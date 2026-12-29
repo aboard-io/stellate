@@ -380,7 +380,7 @@ function buildApplyOps(s, a = {}) {
   try {
     return applyOps(s, a);
   } catch (error) {
-    return { ops: [], error: String(error), result: null };
+    return { ops: [], error: error instanceof Error ? error.message : String(error), result: null };
   }
 }
 
@@ -437,7 +437,7 @@ function applyOps(s, a) {
     if (fromStep >= lkTo || toStep <= lkFrom) continue;
     if (!isTransformLink(lk) || !shared || !multiVoice || lk.program.id === prog.id ||
         lkFrom !== fromStep || lkTo !== toStep) {
-      throw new Error('Write out the overlapping program first');
+      throw new Error('Remove the current transform or Write notes first');
     }
   }
   if (s.tracks.length + outputs.length - 1 > A.maxTracks()) throw new Error('No room for more tracks');
@@ -955,7 +955,7 @@ function buildRemoveOps(s, a = {}) {
     }
     return { ops, error: '', edited };
   } catch (error) {
-    return { ops: [], error: String(error), edited: [] };
+    return { ops: [], error: error instanceof Error ? error.message : String(error), edited: [] };
   }
 }
 

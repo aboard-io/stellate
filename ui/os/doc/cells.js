@@ -140,6 +140,7 @@ function composed(s, t, list, began, long, drops) {
       const { transform: state, ...src } = bit.clip.src;
       if (!state?.live) return bit;
       src.notes = root.S88App.transforms.restoredNotes(src.notes, state);
+      if (state.origLen) src.len = state.origLen;
       return { ...bit, clip: { ...bit.clip, src } };
     });
     const input = composed(s, t, before, began, long, drops);
@@ -435,8 +436,7 @@ function write(s, tracks, keep) {
       const drops = tr.mode === 3 ? dropsFor(w, k, t, list) : 0;
       let p = one ? itself(g, k, t, one, began) : -1;
       const home = one?.home;
-      if (p >= 0 && home && one?.src.transform?.fragment &&
-          s.scenes.some(sc => sc.pats[home[0]] === home[1])) {
+      if (p >= 0 && home && one?.src.transform?.fragment) {
         g.run(root.S88App.transforms.moveBinding(g.w, home, t, p));
       }
       if (list.length && p < 0) {
@@ -602,7 +602,7 @@ function paste(s, t, where, q, other) {
   const why = takes(s, t, q);
   if (why) return { why };
   const from = Math.max(0, step(where * steps(s.tracks[t]))), was = clips(s, t), { home, of, ...c } = detached(q.notes), pat = home && s.tracks[home[0]]?.patterns[home[1]];
-  return write(s, [{ t, was, next: [...cleared(s, t, was, from, from + q.long), put(s, { ...c, ...!other && of ? { of } : {}, ...!other && pat && sameMusic(pat, c.src) ? { home } : {} }, from)] }]);
+  return write(s, [{ t, was, next: [...cleared(s, t, was, from, from + q.long), put(s, { ...c, ...!other && of ? { of } : {}, ...!other && pat && sameMusic(E.boundPattern(s, home[0], home[1]), c.src) ? { home } : {} }, from)] }]);
 }
 // Give one pass of a repeating clip its own notes. As with Split,
 // keep the music sounding across both boundaries.

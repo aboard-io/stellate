@@ -85,7 +85,7 @@ function sheet() {
     if (!e) return;
     // (all of the open one is seen, where the list is what scrolls)
     li.parentElement.scrollTop = li.offsetTop;
-    e.focus();
+    e.focus({ preventScroll: true });
     e.setSelectionRange(e.value.length, e.value.length);
   }); };
   const next = k => all.find(x => x.k > k && (x.notes || x.k === k + 1))?.k;
@@ -148,7 +148,7 @@ function editor(x, same, told, leave) {
         if (want !== secOwn) { P.typing = null; area.blur(); act('section.vowel', { k: x.k, t, value: want }); g.paint(); }
       } }, vowelWord(v))),
     secOwn && h('small', { class: 'ly-vnote' }, msg('voice-sing-own')));
-  const vowelNote = eff !== 'WORDS' ? line(msg('voice-vowel-kept', { vowel: vowelWord(eff) }), { class: 'ly-say ly-vkept' })
+  const vowelNote = secOwn && eff !== 'WORDS' && x.text ? line(msg('voice-vowel-kept', { vowel: vowelWord(eff) }), { class: 'ly-say ly-vkept' })
     : secOwn === 'WORDS' ? line(msg('voice-vowel-words-here'), { class: 'ly-say ly-vkept' }) : null;
   const tell = now => state.replaceChildren(...[
     now.notes > 0 && line(now.text ? msg('voice-notes-have-words', { count: now.notes, words: now.notes - now.over }) : msg('voice-notes-wait', { count: now.notes })),
@@ -199,7 +199,7 @@ function language() {
 }
 
 function vowelBar() {
-  const now = W.vowel(tr);
+  const now = W.vowel(tr), hasWords = W.sections(S(), t).some(x => x.text);
   return h('div', { class: 'ly-vwrap' },
     h('div', { class: 'ly-vowel', role: 'radiogroup', 'aria-label': msg('voice-sing-as') },
       h('span', { class: 'ly-vlabel' }, msg('voice-sing-as')),
@@ -207,7 +207,7 @@ function vowelBar() {
         'aria-checked': String(v === now), onclick: () => {
           if (v !== now) { act('track.vowel', { value: v }); g.paint(); }
         } }, vowelWord(v)))),
-    now !== 'WORDS' && line(msg('voice-vowel-kept', { vowel: vowelWord(now) }), { class: 'ly-say ly-vkept' }));
+    now !== 'WORDS' && hasWords && line(msg('voice-vowel-kept', { vowel: vowelWord(now) }), { class: 'ly-say ly-vkept' }));
 }
 
 const lyrics = () => ({
