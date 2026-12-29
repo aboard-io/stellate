@@ -548,6 +548,7 @@ C.defs('tabletop', [
       return goal;
     } },
   { id: 'room.transform', args: { slot: 'int', program: 'obj?', preset: 'str?' }, writes: ['tracks.*.host.state'], icon: 'tx:program',
+    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !read(c.s, trackOf(c.s)).things.length ? ['room.use', { preset: 'drums' }] : null),
     label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
     when: (/** @type {any} */ c, /** @type {any} */ a) => { const t = trackOf(c.s); return t >= 0 && !!T.at(read(c.s, t), a.slot); },
     whyNot: () => 'Open the Room and choose a machine slot first',
@@ -558,6 +559,7 @@ C.defs('tabletop', [
       const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
       if ((a.program || a.preset) && (!prog || !A.transforms.valid(M.song, prog))) return false;
       const next = T.setTransform(cur, a.slot, prog);
+      if (JSON.stringify(next) === JSON.stringify(cur)) return []; // nothing to undo
       return [O.set(['tracks', t, 'host', 'state'], next)];
     } },
 ]);
