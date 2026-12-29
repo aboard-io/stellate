@@ -76,6 +76,7 @@ if (process.env.S88_CRASH_WAV) test('the eight landings grow in order over the p
   const opening = wav.subarray(44, 44 + 121 * SR * 8);
   assert.equal(createHash('sha256').update(opening).digest('hex'),
     '44ce80bc46ed15abd5ebc8260a4d70079bd85254a1182e7581f72668bae5dc07');
+  const targets = [-21.47, -17.78, -17.23, -16.46, -15.18, -13.68, -13, -11.53];
   let last = 0;
   // First solved contact above 0.1 J, including the glance before
   // the main hit in the case of the marimba.
@@ -87,9 +88,31 @@ if (process.env.S88_CRASH_WAV) test('the eight landings grow in order over the p
       assert(Math.abs(value) < 1);
       sum += value * value;
     }
+    const delta = db(Math.sqrt(sum / (.6 * SR))) - targets.shift();
+    assert(Math.abs(delta) <= 2, 'landing at ' + t + ' s changed by ' + delta + ' dB');
     assert(sum > last, 'landing at ' + t + ' s');
     last = sum;
   }
+});
+
+// Repeated sharp edges over the local bed after the bodies have
+// settled. First differences suppress the residual slow string motion.
+if (process.env.S88_CRASH_WAV) test('a shower of small hits survives ten seconds past the grand', () => {
+  const wav = readFileSync(process.env.S88_CRASH_WAV);
+  const power = [];
+  for (let i = 160 * SR; i < 163 * SR; i += SR / 200) {
+    let energy = 0;
+    for (let j = i; j < i + SR / 200; ++j)
+      for (let at = 44 + 8 * j; at < 52 + 8 * j; at += 4)
+        energy += (wav.readFloatLE(at) - wav.readFloatLE(at - 8)) ** 2;
+    power.push(energy / (SR / 100));
+  }
+  let hits = 0;
+  for (let i = 60; i < power.length; ++i) {
+    const bed = power.slice(i - 6, i - 1).reduce((a, b) => a + b) / 5;
+    if (power[i] > 8 * bed && power[i] > 1e-6) { ++hits; i += 5; }
+  }
+  assert(hits > 8, hits + ' distinct attacks');
 });
 
 test('opening a room with bricks already at rest preserves the mechanical pickup', async () => {
