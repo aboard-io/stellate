@@ -333,15 +333,26 @@ def bands_of(eq, F, peaks=4):
     return best[1], best[2]
 
 
-def write_rad():
+def write_rad(winds_only=False):
     J = json.load(open(FITTED.parent / 'radiation.json'))
+    from wind_tables import merge
+    merge(J)
     n = lambda v: (lambda s: s if '.' in s or 'e' in s else s + '.')(f'{v:.5g}') + 'f'
-    o = ['// RadiationTables.h: written by tools/model_lab/tonefit.py from tools/fit/radiation.json. Not edited by hand.']
+    o = ['// RadiationTables.h: written by tools/model_lab/tonefit.py from tools/fit/radiation.json and tools/model_lab/wind_body.json. Not edited by hand.']
     for name, rows in J.items():
         o.append(f'constexpr Table {name}[{len(rows)}] = {{ // ' + ', '.join(r['name'] for r in rows))
         for r in rows: o.append(f"    {{ {len(r['bands'])}, {n(r['gain'])}, {{ " + ', '.join(f'{{ {int(t)}, {n(h)}, {n(d)}, {n(q)} }}' for t, h, d, q in r['bands']) + ' } },')
         o.append('};')
-    (w.ROOT / 'src/stellate88/RadiationTables.h').write_text('\n'.join(o) + '\n')
+    path = w.ROOT / 'src/stellate88/RadiationTables.h'
+    if winds_only:
+        # Non-wind JSON can be ahead of its shipped table. Leave those rows byte-identical.
+        old = path.read_text().splitlines()
+        for i,line in enumerate(o):
+            if line.startswith('constexpr Table '):
+                table = line.split('[')[0]
+            if i and table not in ('constexpr Table REED_RAD','constexpr Table BRASS_RAD','constexpr Table MUTE_RAD'):
+                o[i] = old[i]
+    path.write_text('\n'.join(o) + '\n')
 
 
 def main():
@@ -349,6 +360,8 @@ def main():
     ap.add_argument('--apply', action='store_true'); ap.add_argument('--procs', type=int, default=6); ap.add_argument('--fix', default='', help='name=value,... held there'); ap.add_argument('--start', default='')
     ap.add_argument('--bin'); ap.add_argument('--patches'); ap.add_argument('--tune', help='no fit: tunes each key of INST,INST.. and brings the middle to this level (dB) or keep')
     a = ap.parse_args()
+    if any(i in INST and INST[i]["table"] in ("WIND", "BRASS") and i not in ("clarinet", "bassclarinet", "bagpipe", "shehnai", "flugelhorn") for i in a.inst.split(",")):
+        ap.error("Use fit_winds.py with the locked wind split")
     global PATCHES
     if a.patches: PATCHES = a.patches
     elif not PATCHES.exists() or a.tune is not None: subprocess.run(['node', 'tools/fit/patches.mjs', str(PATCHES)], cwd=w.ROOT, check=True, capture_output=True)

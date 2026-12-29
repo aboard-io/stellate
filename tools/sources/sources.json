@@ -36,7 +36,8 @@
     ],
     "note": "Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed.",
     "bytes": 7507664185,
-    "files": 2538
+    "files": 2538,
+    "terms_read": true
   },
   {
     "id": "vcsl",
@@ -82,45 +83,50 @@
     ],
     "note": "Recording attribution according to the local family README. No external license verification.",
     "bytes": 4186255683,
-    "files": 3303
+    "files": 3303,
+    "terms_read": true
   },
   {
     "id": "vsco",
     "title": "VSCO 2 Community Edition",
-    "maker": "Versilian Studios",
-    "year": "unknown",
+    "maker": "Versilian Studios, Sam Gossner and Simon Dalzell",
+    "year": "2016",
     "page": "https://github.com/sgossner/VSCO-2-CE",
     "doi": "unknown",
     "license": "CC0 1.0",
-    "licenseAt": "keys/README.txt, strings/README.txt and flutes-reeds/README.txt",
+    "licenseAt": "keys/README.txt, strings/README.txt and flutes-reeds/README.txt, open-more/vsco2-more/files/LICENSE and Readme.txt",
     "verdict": "open",
     "folders": [
       "flutes-reeds/piccolo-vsco2",
       "keys/upright-vsco2-nr1",
       "keys/upright-vsco2-player",
-      "strings/doublebass-vsco2"
+      "strings/doublebass-vsco2",
+      "open-more/vsco2-more"
     ],
-    "note": "Recording attribution according to the local family README. No external license verification.",
-    "bytes": 577012136,
-    "files": 310
+    "note": "Readme.txt §2 “You are permitted to use these samples for ANY purpose.”",
+    "bytes": 595508856,
+    "files": 326,
+    "terms_read": true
   },
   {
     "id": "tiny",
     "title": "TinySOL",
-    "maker": "Ircam",
-    "year": "unknown",
+    "maker": "Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz",
+    "year": "2020",
     "page": "https://zenodo.org/records/3685367",
     "doi": "10.5281/zenodo.3685367",
     "license": "CC BY 4.0",
-    "licenseAt": "strings/README.txt and organs/README.txt, Zenodo record",
+    "licenseAt": "strings/README.txt and organs/README.txt, Zenodo record, open-more/tinysol-all/SOURCE.json",
     "verdict": "open",
     "folders": [
       "organs/accordion-tinysol",
-      "strings/tinysol"
+      "strings/tinysol",
+      "open-more/tinysol-all"
     ],
     "note": "See uses for the measured subset. Inventory covers local holdings.",
-    "bytes": 1177864008,
-    "files": 1882
+    "bytes": 1415765678,
+    "files": 2334,
+    "terms_read": true
   },
   {
     "id": "fluid",
@@ -2397,5 +2403,41 @@
     "note": "Reference named only as far as the measurement notes permit.",
     "bytes": null,
     "files": 0
+  },
+  {
+    "id": "bricks",
+    "title": "ChoraleBricks: A Modular Multitrack Dataset for Wind Music Research",
+    "maker": "Stefan Balke, Axel Berndt, Meinard Müller",
+    "year": "2026",
+    "page": "https://zenodo.org/records/20849469",
+    "doi": "10.5281/zenodo.20849469",
+    "license": "CC BY 4.0",
+    "licenseAt": "Zenodo record and SOURCE.json",
+    "verdict": "open",
+    "folders": [
+      "open-more/choralebricks"
+    ],
+    "files": 32,
+    "bytes": 149817,
+    "note": "Aligned timings and pitch deviations only.",
+    "terms_read": true
+  },
+  {
+    "id": "bear",
+    "title": "Bear Sax",
+    "maker": "Karoryfer Lecolds",
+    "year": "2017",
+    "page": "https://github.com/sfzinstruments/karoryfer.bear-sax",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.bear-sax"
+    ],
+    "files": 54,
+    "bytes": 49029982,
+    "note": "Solo sustain samples only. No duo mapping.",
+    "terms_read": true
   }
 ]

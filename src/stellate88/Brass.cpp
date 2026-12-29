@@ -29,6 +29,7 @@ extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, 
 #endif
 
 #include "CornettTune.h"
+#include "WindBody.h"
 
 namespace s88 {
 namespace kind {
@@ -51,11 +52,11 @@ struct HornDef {
     double fBell, fPop, qPop, fd, fd2, fdB, fd2B, kLoss, len, bpot, width, pm;
 };
 const HornDef HORNS[6] = {
-    { 116.54, 0, 0, 52, 84, 6, false, 1820, 1000, 2.5, 370, 1091, 0, 0, 0.0036, 1.48, 0.80, 1.0, 7.0 },         // trumpet (B-flat)
+    { 116.54, 0, 0, 52, 84, 6, false, 1520, 1000, 2.5, 370, 1091, 0, 0, 0.0034, 1.48, 0.71, 1.0, 7.0 },         // trumpet (B-flat)
     { 116.54, 0, 0, 52, 82, 6, false, 1100, 800, 2.0, 272, 9790, 0, 0, 0.0027, 1.48, 0.40, 1.0, 6.0 },          // flugelhorn
-    { 58.27, 0, 0, 40, 77, 6, true,  1080, 600, 2.5, 226, 2892, 0, 0, 0.0042, 2.74, 0.94, 1.2, 7.0 },             // tenor trombone
-    { 43.65, 58.27, 54, 35, 77, 6, false, 1180, 750, 2.4, 325, 2622, 301, 3576, 0.0056, 3.70, 0.54, 0.9, 6.0 }, // horn (F, B-flat)
-    { 29.14, 0, 0, 26, 65, 9, false, 720, 350, 2.5, 141, 1133, 0, 0, 0.0036, 5.50, 0.45, 1.6, 5.0 },            // tuba (BB-flat)
+    { 58.27, 0, 0, 40, 77, 6, true,  875, 600, 2.5, 226, 2892, 0, 0, 0.0051, 2.74, 0.76, 1.2, 7.0 },             // tenor trombone
+    { 43.65, 58.27, 54, 35, 77, 6, false, 780, 750, 2.5, 325, 2622, 301, 3576, 0.0062, 3.70, 0.51, 0.9, 6.0 }, // horn (F, B-flat)
+    { 29.14, 0, 0, 26, 65, 9, false, 540, 350, 2.5, 141, 1133, 0, 0, 0.0046, 5.50, 0.36, 1.6, 5.0 },            // tuba (BB-flat)
     // a cornett in A, of wood, with finger holes: the flugelhorn's numbers (nothing was fitted to one) in a thin cone that
     // hardly blares, its cutoff its holes', a mouthpiece like an acorn's cup, high and small, and half the breath
     { 116.54, 0, 0, 57, 86, 6, false, 1500, 1250, 1.6, 272, 9790, 0, 0, 0.0036, 1.48, 0.50, 0.7, 5.6 },
@@ -407,7 +408,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // the fitted constants (FitTables.h, docs/FIT.md): lines over the range, read at the key sounding
     const double fx = double(c.note - H.lo) / double(H.hi - H.lo);
     const auto fit = [&](const fitted::Line (&t)[5]) { return fitted::at(t[like(model)], fx); };
-    const double fPm = FITP("pm", fit(fitted::BRASS_PM)), fSteep = FITP("steep", fit(fitted::BRASS_STEEP));
+    const bool refit = model == 0 || (model >= 2 && model <= 4);
+    const double fPm = FITP("pm", fit(fitted::BRASS_PM)), fSteep = FITP("steep", refit ? 1. : fit(fitted::BRASS_STEEP));
     const double fPop = FITP("pop", fit(fitted::BRASS_POP)), fLipQ = FITP("lipq", fit(fitted::BRASS_LIPQ));
     const double fWidth = FITP("width", fit(fitted::BRASS_WIDTH)), fBeam = FITP("beam", fit(fitted::BRASS_BEAM));
     const double fHp = FITP("hp", fit(fitted::BRASS_HP)), fAir = FITP("air", fit(fitted::BRASS_AIR));
@@ -417,7 +419,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double fClose = FITP("close", fit(fitted::BRASS_CLOSE)), fLeak = FITP("leak", fit(fitted::BRASS_LEAK));
     const double fLipHold = FITP("liphold", fit(fitted::BRASS_LIPHOLD)), fRadS = FITP("rads", fit(fitted::BRASS_RADS));
     const double fPmV = FITP("pmv", fit(fitted::BRASS_PMV)), fLvlV = FITP("lvlv", fit(fitted::BRASS_LVLV)), fEdge = FITP("edge", fit(fitted::BRASS_EDGE));
-    S.airK = float(0.015 * fAir);
+    S.airK = float((refit ? .003 : .015) * fAir);
     // fs: the rate the horn is designed at (its filters, its bore); fsR the model's own (the player's times, the mute)
     const double fsR = S.fs, fs = fsR * size;
     S.fsV = fs;
@@ -510,8 +512,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // ---- the tables (BrassTune.h): the cents each note plays off its bore, and the lips' ratio that centres the slot
     // (read at the key, not at the pitch it is bent to: the slot stays the key's)
     const double dKey = 12 * s88m::log2(S.keyHz / (440 * s88m::pow(2.0, (H.lo - 69) / 12.0)));
-    // (and the cents THE FIT measured each key off after it moved the model: FitTables.h BRASS_TUNE, docs/FIT.md)
-    double tCents = tabAt(TUNE, like(S.model), dKey) + (S.model == CORNETT ? fitted::keyAt(CORNETT_TUNE, 0, dKey) : FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey)));
+    // WindBody.h rows 8..11 follow the reeds, in order of increasing tube length.
+    double tCents = tabAt(TUNE, like(S.model), dKey) + (S.model == CORNETT ? fitted::keyAt(CORNETT_TUNE, 0, dKey) : FITP("tune", refit ? fitted::keyAt(bodyTune, model == 0 ? 8 : model + 7, dKey) : fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey)));
     bool lipped = false;
     const bool lips = c.touch > 0 && S.model != CORNETT; // (a player's lips go with his breath through the note, not only as it starts, or every swell is sharp)
     if (first || slur || lips) {
@@ -610,7 +612,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // BREATH: the mouth pressure (none at none: under about BREATH 15 the lips do not speak), a player blows harder for
     // the higher slots
     S.closeK = float(fClose) * B; // (the embouchure holds the lips against this share of the mouth's push: more blown harder)
-    S.leakK = float(.008 * fLeak * (model == CORNETT || S.mute == 4 ? .5 : 1)); // (a small cup, lips well sealed; and a plunger softens the tone, not the hiss beside it: a soft low note was half hiss)
+    S.leakK = float((refit ? .0016 : .008) * fLeak * (model == CORNETT || S.mute == 4 ? .5 : 1)); // (a small cup, lips well sealed; and a plunger softens the tone, not the hiss beside it: a soft low note was half hiss)
     if (c.deeds) S.leakK *= c.deeds->hiss;
     const double up = s88m::pow(target / (fp * 4), 0.35);
     double upLo = 0.8; // (the low slots blown a little less: more, and the loudest breath tips them sharp off their slots)
@@ -641,7 +643,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // ---- the steepening: the push of a kPa over the horn's cylinder-equivalent length, in two sections (Hamilton and
     // Blackstock: dx/dt = c + beta u, beta = 1.2; u = p / (rho c), so a kPa moves the wave by L / c * 1.2 / 142 of its
     // travel), scaled by BRASS (50 the physics, 0 none, 100 twice). The share of the length that is cylinder-equivalent
-    // (Pyle's B, under 1) is fitted (FitTables.h BRASS_STEEP); the length is the open horn's and the tubing its valves or
+    // (Pyle's B, under 1) is in HORNS. The length is the open horn's and the tubing its valves or
     // its slide add, which is cylinder (docs/FIT.md: the steepening grows with the length)
     const float BR = clip(o.damp / 50, 0, 2);
     // (fLenV 1: the added tubing counts in full. fSteep scales the shipped strength, bpot times 1.5: at 1 and with no
@@ -724,6 +726,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         }
         else
         if (mu != S.mute) {
+            if (model == 0)
+                S.radi.set(mu == 3 ? radiation::MUTE_RAD[0] : radiation::BRASS_RAD[0], S.fs * beyond);
             S.mute = mu;
             // (a mute takes the low end and adds a resonance between 1 and 3 kHz, Wolfe UNSW; the frequencies and levels
             // here are set for the kinds, not fitted: a straight mute's high-pass and its peak, a cup's band, a harmon's
@@ -770,6 +774,10 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // loud as the rest here, and the tuba's wide bell as loud as the trumpet's
     { const double gc = ((H.fOpenB > 0 ? H.fOpenB : H.fOpen) * 4) / target;
       S.gainT = float((1 - 4 * under) * s88m::pow(past, 0.5) * (model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc) * s88m::pow(double(vel < 0.05f ? 0.05f : vel) / 0.79, fLvlV)); }
+    // The hand and flare attenuate the upper family especially strongly.
+    // Restore its level over the last octave and hold it on the smaller sizes.
+    if (model == 3) S.gainT *= float(s88m::exp2(1.84 * clip((c.note - 68.f) / 15, 0, 1)));
+    if ((model == 0 || model == 2) && o.sub > 0) S.gainT *= sectionGain;
     if (first) S.gain = S.gainT;
     S.deeds = c.deeds;
     if (S.deeds) handled(S, *S.deeds, first, boreHz, lr0, size, target, slur || light);
@@ -784,6 +792,15 @@ void start(Mem m, const Ctl& c, int model) {
     for (float& s : S.sway) s = 1;
     control(m, c, true, model);
     S.section.start(1 + int(clip(c.op->sub / 100, 0, 1) * Players::MOST + .5f), S.rng, S.fs, HALL.mask);
+    if (model == 0 || model == 2) {
+        // Four aligned parts spread by ~11 cents. Increase drift speed, keeping
+        // delay excursions inside the 19 ms line even at the ends of its range.
+        for (int i = 0; i < S.section.n; ++i) {
+            auto& w = S.section.who[i];
+            w.r1 *= 1.9f;
+            w.r2 *= 1.9f;
+        }
+    }
 }
 void startT(Mem m, const Ctl& c) { start(m, c, 0); }
 void startF(Mem m, const Ctl& c) { start(m, c, 1); }
@@ -1012,7 +1029,7 @@ float core(Brass& S, float* b, float pmod) {
         out = out * (1 - 0.12f * S.hall) + S.hallLp * 0.26f * S.hall;
         out = S.section.run(b, HALL, S.w, out); // (the rest of the section, read from the same line)
     }
-    if (!S.muted || S.model == 3) out = S.radi.run(out);
+    if (!S.muted || S.model == 3 || (S.model == 0 && S.mute == 3)) out = S.radi.run(out);
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);

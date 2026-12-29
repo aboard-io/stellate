@@ -2,20 +2,20 @@
 
 Calibrated quantitatively against **318 local solo instrument WAVs** from 1990s sample CDs (solo strings and orchestral winds). No copyrighted audio is copied or stored in the repository; only spectral statistics and compact radiation/physical parameters enter the engine.
 
-## Re-run Commands
+## Historical measurements
 
-```sh
-# 1. Probe any solo instrument through the shipping WASM engine (clean mix, slop=0)
-node tools/model_lab/acoustic_probe.mjs cello 36 76 /tmp/ac/cello.raw
+The reed and brass settings below were superseded by the [open wind study](open_winds.md).
+The old CD inputs are excluded. The historical evaluator requires inventoried open files.
 
-# 2. Evaluate against local reference WAV directory/directories (stdlib Python 3)
-python3 tools/model_lab/acoustic_eval.py cello 36 76 /tmp/ac/cello.raw \
-  "<STR_Vc Arco Solo>/STR_Vc Arc mf nv" "<STR_Vc Arco Solo>/STR_Vc Arco p nv"
+### Replacement workflow
 
-# 3. Optional: generate smooth neighbor-regularized cello radiation adjustment
-python3 tools/model_lab/acoustic_eval.py --fit-cello-rad /tmp/ac/cello.raw \
-  "<STR_Vc Arco Solo>/STR_Vc Arc mf nv" "<STR_Vc Arco Solo>/STR_Vc Arco p nv"
-```
+The private baseline is for comparisons and mix level only.
+Start the wind models with the dimensions and bounds in the linked study.
+The fit uses the inventory and three disjoint groups.
+Use the choice group to compare filter counts.
+The last group is for a single report after the engine is frozen.
+Keep the player and gesture fits separate.
+The following results belong to the old engine.
 
 ## Before → After Summary (`ui/s88engine.wasm`)
 

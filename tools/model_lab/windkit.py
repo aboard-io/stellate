@@ -248,25 +248,18 @@ def tasks():
     single('harmonium', O / 'harmonium-euterpea/euterpea harmonium/Samples', r'Harmonium_([A-G]#?\d)\.', up=12)  # (named an octave low: only their even harmonics sound)
     for d in ('pp', 'mf', 'ff'):
         single('accordion', O / 'accordion-tinysol/Keyboards/Accordion/ordinario', rf'Acc-ord-([A-G]#?\d)-{d}-(?:N|alt1)-N', d, 0)
-    # (recordings kept anywhere else, never in the repository: S88_REF_EXTRA/<instrument>/<key>_<pp|mf|ff>.wav)
-    X = os.environ.get('S88_REF_EXTRA')
-    for p in sorted(Path(X).glob('*/*.wav')) if X else ():
-        m = re.fullmatch(r'(\d+)_(pp|mf|ff)', p.stem)
-        if m: t.append((p, m[2], 'one', int(m[1]), p.parent.name))
-    # Philharmonia's archive, unpacked once: cor anglais, contrabassoon
-    P = Path.home() / 'Library/Caches/Stellate/Philharmonia'
-    for z, inst in (('cor anglais', 'englishhorn'), ('contrabassoon', 'contrabassoon')):
-        d = WORK / 'phil' / inst
-        if not d.exists() and (P / (z + '.zip')).exists():
-            d.mkdir(parents=True); subprocess.run(['unzip', '-qj', str(P / (z + '.zip')), '-d', str(d)], check=True)
-        for p in sorted(d.glob('*.mp3')):
-            m = re.fullmatch(r'[\w-]+?_([A-G]s?\d)_(1|15|long)_(pianissimo|piano|mezzo-forte|forte|fortissimo)_normal\.mp3', p.name)
-            if m: t.append((p, {'pianissimo': 'pp', 'piano': 'pp', 'mezzo-forte': 'mf', 'forte': 'ff', 'fortissimo': 'ff'}[m[3]], 'one', key_of(m[1].replace('s', '#')), inst))
+    # Closed and unlogged folders must never enter the legacy pool. In
+    # particular, do not unpack ZIPs for the two scale-derived instruments.
+    if os.environ.get('S88_REF_EXTRA'):
+        raise ValueError('Unregistered wind folder. Use the source ledger.')
     return t
 
 
 def refs(rebuild=False):
-    p = WORK / 'refs.pkl'
+    if os.environ.get('S88_REF_EXTRA'):
+        raise ValueError('Unregistered wind folder. Use the source ledger.')
+    WORK.mkdir(parents=True,exist_ok=True)
+    p = WORK / 'refs-open.pkl'
     if p.exists() and not rebuild: return pickle.load(open(p, 'rb'))
     with ProcessPoolExecutor(6) as ex: r = [n for l in ex.map(job, tasks()) for n in l]
     q = p.with_suffix('.tmp')
