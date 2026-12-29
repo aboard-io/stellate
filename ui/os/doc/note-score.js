@@ -765,13 +765,21 @@ const LANE_CC = ['LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DECAY', 'SEND A', 'SEND
  * barIndex still name the real attack. One line of the pen is one voice: each note lasts until the next begins, or stops
  * for a rest one can see. @param {any[]} notes @param {any} tr @param {any[]} bars @param {number} grid */
 function penned(notes, tr, bars, grid) {
-  const lines = new Map();
+  if (!tr.chalk) return;
+  const lines = new Map(), loose = [];
   for (const n of notes) {
     const raw = tr.patterns[n.patternIdx]?.notes[n.noteIdx];
-    if (!raw?.ink || raw.tup) continue;
+    if (!raw || raw.tup) continue;
+    if (!raw.ink) { if (raw.o || raw.l % 1) loose.push(n); continue; }
     const key = n.patternIdx + '/' + raw.ink;
     if (!lines.has(key)) lines.set(key, []);
     lines.get(key).push(n);
+  }
+  // A drawn note changed by hand is no longer the pen's, but it still stands in its line.
+  for (const n of loose) {
+    const home = [...lines].find(([key, line]) => key.startsWith(n.patternIdx + '/') &&
+      line.some((/** @type {any} */ x) => x.t < n.t) && line.some((/** @type {any} */ x) => x.t > n.t));
+    if (home) home[1].push(n); else lines.set(n.patternIdx + '/loose/' + n.noteIdx + '/' + n.t, [n]);
   }
   /** @type {any[][]} */ const strokes = []; // (each stroke as its attacks; an attack may be a chord)
   for (const line of lines.values()) {
@@ -797,7 +805,10 @@ function penned(notes, tr, bars, grid) {
   }));
 }
 
-/** @param {any} song @param {{from?:number, to?:number, grown?:any, includeMuted?:boolean, preserveRepeats?:boolean}} [o] from, to: sixteenths */
+/** The notes are the ones heard: a track that follows the chords is written where it sounds, and `key` keeps the key stored in
+ *  the pattern where that is another. @param {any} song
+ *  @param {{from?:number, to?:number, grown?:any, heard?:any, includeMuted?:boolean, preserveRepeats?:boolean}} [o] from, to:
+ *  sixteenths; heard: S88Heard.table of the song, where it cannot be made here (a worker) */
 X.fromSong = (song, o = {}) => {
   const preserveRepeats = !!o.preserveRepeats, scMeta = song.score || null;
   const barsIn = (/** @type {any} */ x) => (x.bars || 4) * (x.repeat || 1);
@@ -840,7 +851,7 @@ X.fromSong = (song, o = {}) => {
     };
   };
 
-  const secRanges=timeline.sections;
+  const secRanges=timeline.sections, heard=o.heard || (root.S88Lock && root.S88Heard?.table(song));
   const from = o.from || 0;
   let to = o.to || linearAll;
   const left = /** @type {string[]} */ ([]);
@@ -932,8 +943,10 @@ X.fromSong = (song, o = {}) => {
             if (anchor<sliceFrom-1e-6 || anchor>=sliceTo-1e-6) continue;
             const s1 = Math.max(sliceFrom, s), e = x.x || {}, rel = (/** @type {number[]} */ b) => b.map((v, i) => i % 2 ? v : v * D / 4);
             const tBeats = (s1 - sliceFrom + outOffset) / 4, dBeats = Math.max(0.01, Math.min(s + l, barIdx >= 0 ? linearAll : sliceTo) - s1) / 4;
+            const key = clamp(Math.round(x.n), 0, 127), n = keys || !heard ? key : root.S88Heard.sounds(heard[t], anchor, key);
             notes.push({
-              t: tBeats, d: dBeats, n: keys ? keys[((Math.round(x.n) % keys.length) + keys.length) % keys.length] : clamp(Math.round(x.n), 0, 127),
+              ...(n !== key ? { key } : {}),
+              t: tBeats, d: dBeats, n: keys ? keys[((Math.round(x.n) % keys.length) + keys.length) % keys.length] : n,
               v: clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127),
               voice: x.vc || 1, staff: 1, barIndex: barIdx >= 0 ? barIdx : barAt(tBeats),
               sectionIdx: k, trackIdx: t, patternIdx: pi, step: x.s, ...(useCompactScore ? {attack:anchor} : {}), ...(noteIdx >= 0 ? { noteIdx } : {}),

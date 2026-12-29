@@ -83,5 +83,25 @@ function view(s, tr, from, each = rate(tr)) {
   };
   return { on, from, step, heard, read, write, written, pattern, symbol, nearest };
 }
-root.S88Heard = { follows, pass, view };
+/** What every key of every track sounds as, all through the song, as plain data a worker can be given. A track that does not
+ *  follow the chords is null; another is a list of { from, to, keys } in sixteenths, keys by the written key. */
+function table(s) {
+  const L = root.S88Lock, spans = s.tracks.some(follows) && s.sections?.length ? L.chords(s) : null;
+  return s.tracks.map(tr => {
+    if (!spans || !follows(tr)) return null;
+    const by = new Map();
+    return spans.map(q => {
+      if (!by.has(q.id)) by.set(q.id, Array.from({ length: 128 }, (_, n) => Math.max(0, Math.min(127, L.follow(s, tr, q.from, n, q)))));
+      return { from: q.from, to: q.to, keys: by.get(q.id) };
+    });
+  });
+}
+/** the written key as it sounds at a place in the song @param {any[] | null | undefined} row a track's, of the table */
+function sounds(row, at, n) {
+  if (!row?.length) return n;
+  let lo = 0, hi = row.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (at < row[mid].to - 1e-6) hi = mid; else lo = mid + 1; }
+  return row[lo].keys[n] ?? n;
+}
+root.S88Heard = { follows, pass, view, table, sounds };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -178,7 +178,7 @@ const hands = (heard, list) => {
 /** The notes as files, [{name, bytes, type}], and what they leave out. evs: what the engine played, for "played"
  * @param {ExportJob} job @param {{t:number, frame:number, b:number[]}[]} [evs] @param {number} [rate] */
 function noteFiles(job, evs = [], rate = 48000) {
-  const S = need('S88Score'), MF = need('S88MidiFile'), MX = need('S88MusicXml'), name = safe(job.name || job.song.name), sc = S.fromSong(job.song, { from: job.from, to: job.to, grown: job.grown }), files = /** @type {{name:string, bytes:Uint8Array, type:string}[]} */ ([]), left = sc.left.slice(), end = sc.end * PPQ; sc.name = name; sc.tempos = temposOf(job.times, job.from, job.to);
+  const S = need('S88Score'), MF = need('S88MidiFile'), MX = need('S88MusicXml'), name = safe(job.name || job.song.name), sc = S.fromSong(job.song, { from: job.from, to: job.to, grown: job.grown, heard: job.heard }), files = /** @type {{name:string, bytes:Uint8Array, type:string}[]} */ ([]), left = sc.left.slice(), end = sc.end * PPQ; sc.name = name; sc.tempos = temposOf(job.times, job.from, job.to);
   const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(job.song, sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
   if (job.midi) { const list = job.midi === 'played' ? tracks : MF.tracks(sc); put(name + '.mid', MF.file([first, ...list], end)); if (job.split) list.forEach((/** @type {any} */ t, /** @type {number} */ i) => put('MIDI/' + String(sc.parts[i].t + 1).padStart(2, '0') + ' ' + safe(t.name, 'Track') + '.mid', MF.file([first, t], end))); }
   if (job.midi) { const wide = MF.wide(first.events.map((/** @type {any} */ e) => e.us || 0)); if (wide > 1) left.push('A MIDI file has no tempo under 3.6. In this one a beat is ' + wide + ' quarter notes, and lasts as long as in the song'); }
@@ -189,7 +189,7 @@ function noteFiles(job, evs = [], rate = 48000) {
       page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: hands(p.notes, w.notes) }; }) };
     } else if (job.musicxml === 'written' || job.musicxml === 'mxl' || job.mxl) {
       const srcSong = job.scoreMeta && !job.song.score ? { ...job.song, score: job.scoreMeta } : job.song;
-      page = S.fromSong(srcSong, { from: job.from, to: job.to, grown: job.grown, preserveRepeats: true });
+      page = S.fromSong(srcSong, { from: job.from, to: job.to, grown: job.grown, heard: job.heard, preserveRepeats: true });
       page.name = name;
       if (!page.repeats?.length && !page.jumps?.length) page.tempos = sc.tempos;
     }

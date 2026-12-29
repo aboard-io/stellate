@@ -339,6 +339,11 @@ function penPaper() {
   const line=score.fromSong(M.song,{preserveRepeats:true}).parts.find(p=>p.trackIdx===t).notes.slice().sort((a,b)=>a.t-b.t);
   assert(line.length>1,json(line.map(n=>[n.t*4,n.d*4,n.n])));
   line.forEach((n,i)=>{ assert(Number.isInteger(n.t*4)&&Number.isInteger(n.d*4)&&n.d>0); if (i) assert(line[i-1].t+line[i-1].d<=n.t); });
+  // A drawn note changed by hand keeps its place in the line on the paper.
+  const mid=line[1];
+  run('notation.note.edit',{t,p:mid.patternIdx,i:mid.noteIdx,bar:mid.barIndex,dn:2});
+  const again=score.fromSong(M.song,{preserveRepeats:true}).parts.find(p=>p.trackIdx===t).notes.slice().sort((a,b)=>a.t-b.t);
+  assert.deepEqual(again.map(n=>[n.t,n.d]),line.map(n=>[n.t,n.d]));
   D.load(JSON.parse(old));
   assert.equal(json(M.song),old);
   run('notation.note.edit',{t,p,i,bar:x.barIndex,dn:2});

@@ -32,6 +32,36 @@ async function initBars(nBars, num = 4, den = 4) {
   Doc.load(s);
 }
 
+// 0. A track that follows the chords is written, and sent to a file, as it sounds
+{
+  await initBars(2);
+  const s = clone(M.song), t = s.tracks.findIndex(x => x.mode === 0), sc = s.scenes[0];
+  s.key = 2; s.scale = 'DORIAN';
+  const prog = s.progs.find(q => q.id === sc.prog) || s.progs[0];
+  sc.prog = prog.id;
+  prog.chords = [{ root: 'D', q: 'MIN7', beats: 4 }, { root: 'A#', q: 'MAJ7', beats: 4 }];
+  delete prog.home;
+  // D F A C over D minor 7; the keys that sound as B flat, D, F and A over the next chord
+  Object.assign(s.tracks[t], { follow: 'DEGREE', div: 1, patterns: [{ name: 'A', len: 32,
+    notes: [0, 16].flatMap(at => (at ? [62, 66, 69, 73] : [62, 65, 69, 72]).map(n => ({ s: at, n, l: 16, v: 90 }))) }] });
+  sc.pats[t] = 0;
+  Doc.load(s);
+  const real = M.song.tracks[t].patterns[0].notes.map(n => window.S88Lock.follow(M.song, M.song.tracks[t], n.s, n.n)).sort((a, b) => a - b);
+  assert.deepEqual(real, [58, 62, 62, 65, 65, 69, 69, 72], 'the song itself: ' + real);
+  const heard = window.S88Heard.table(M.song);
+  for (const o of [{}, { preserveRepeats: true }, { heard: JSON.parse(JSON.stringify(heard)) }]) {
+    const doc = S.fromSong(M.song, o), part = doc.parts.find(p => p.trackIdx === t);
+    assert.deepEqual(part.notes.map(n => n.n).sort((a, b) => a - b), real);
+    assert.deepEqual(part.notes.filter(n => n.key != null).map(n => n.key).sort((a, b) => a - b), [62, 66, 69, 73]);
+    const back = MX.read(MX.write(doc).text).parts.flatMap(p => p.notes.map(n => n.n));
+    for (const n of real) assert(back.includes(n), 'in the file: ' + back);
+    assert(!back.includes(66) && !back.includes(73));
+  }
+  const paper = S.fromSong(M.song, { preserveRepeats: true }).parts.find(p => p.trackIdx === t).notes.find(n => n.n === 58);
+  await C.exec('notation.note.edit', { t, p: paper.patternIdx, i: paper.noteIdx, bar: paper.barIndex, dn: 12 });
+  assert(S.fromSong(M.song).parts.find(p => p.trackIdx === t).notes.some(n => n.n === 70), 'an octave up');
+}
+
 // 1. Structured MusicXML round-trip must preserve <ending> elements
 {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

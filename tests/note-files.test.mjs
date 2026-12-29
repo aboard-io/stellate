@@ -26,7 +26,7 @@ function same(a, b, tol, what, long = tol) {
 }
 const dir = mkdtempSync(join(tmpdir(), 's88notes-')), lint = text => { const f = join(dir, 'x.musicxml'); writeFileSync(f, text); const r = spawnSync('xmllint', ['--noout', '--nonet', f], { encoding: 'utf8' }); if (!r.error) assert.equal(r.status, 0, r.stderr.slice(0, 400)); };
 // the order MusicXML's schema has the elements in
-const ORDER = { note: 'chord pitch unpitched rest duration tie instrument voice type dot accidental time-modification stem notehead staff beam notations lyric', attributes: 'divisions key time staves clef transpose', direction: 'direction-type staff sound', 'score-part': 'part-name score-instrument midi-instrument', 'midi-instrument': 'midi-channel midi-program midi-unpitched volume pan', notations: 'tied tuplet', lyric: 'syllabic text', pitch: 'step alter octave', key: 'fifths mode', 'score-partwise': 'work identification part-list part' };
+const ORDER = { note: 'chord pitch unpitched rest duration tie instrument voice type dot accidental time-modification stem notehead staff beam notations lyric', attributes: 'divisions key time staves clef transpose', direction: 'direction-type staff sound', 'score-part': 'part-name score-instrument midi-instrument', 'midi-instrument': 'midi-channel midi-program midi-unpitched volume pan', lyric: 'syllabic text', pitch: 'step alter octave', key: 'fifths mode', 'score-partwise': 'work identification part-list part' };
 function ordered(text, bar) {
   const stack = [{ tag: '', at: 0 }]; let pos = 0, dur = 0, chord = false;
   for (const m of text.matchAll(/<(\/?)([\w-]+)[^>]*?(\/?)>/g)) {

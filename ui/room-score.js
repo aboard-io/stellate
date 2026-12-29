@@ -65,6 +65,8 @@ const clefOf = tr => {
 window.S88Rooms.made.score = async (el, g) => {
   await window.S88Rooms.need(
     'room-score.css',
+    'os/doc/lock.js',
+    'os/doc/heard.js',
     'os/doc/note-score.js',
     'os/doc/score-marks.js',
     'os/doc/zip.js',
@@ -118,6 +120,22 @@ window.S88Rooms.made.score = async (el, g) => {
     st.at=notes.length?{...notes[0],off:notes[0].s}:null;
     if (st.at) aim(st.at);
   };
+  // ---- What is written is what is heard: a track that follows the chords keeps other keys in its patterns
+  const songAt = (bar, step = 0) => { const b = Not.timeline(S()).bar(bar); return b.at + Math.min(step, Math.max(0, b.len - .01)); };
+  const soundOf = (t, bar, step, n) => {
+    const tr = S().tracks[t]; // (the step in the bar, in sixteenths)
+    return window.S88Heard.follows(tr) ? clamp(window.S88Lock.follow(S(), tr, songAt(bar, step), n), 0, 127) : n;
+  };
+  const keyFor = (t, bar, step, n) => {
+    const tr = S().tracks[t];
+    if (!window.S88Heard.follows(tr)) return n;
+    const L = window.S88Lock, cents = L.tuned(S(), tr, n);
+    return cents == null ? n : L.write(S(), tr, songAt(bar, step), cents)?.n ?? n;
+  };
+  const inBar = o => { // (on its step: a note played a little early still belongs to its own chord)
+    const each = rateOf(S().tracks[o.t]);
+    return Math.max(0, Math.round(((o.off ?? o.s ?? 0) - (barStartSteps[o.bar] ?? 0)) * each) / each);
+  };
   const run = (id, args, merge) => C.exec(id, args || {}, merge ? { merge } : {});
   const chosen = () => {
     const a = st.at, sel = A.U.roll.sel || [], p = a && S().tracks[a.t] && S().tracks[a.t].patterns[a.p];
@@ -167,7 +185,7 @@ window.S88Rooms.made.score = async (el, g) => {
         toBar: toBar ?? fromBar ?? 0,
         fromStep: barStartSteps[fromBar ?? 0] ?? (fromBar ?? 0) * meter().steps,
         toStep: barStartSteps[toBar ?? fromBar ?? 0] != null ? barStartSteps[toBar ?? fromBar ?? 0] + barLenSteps[toBar ?? fromBar ?? 0] : ((toBar ?? fromBar ?? 0) + 1) * meter().steps,
-        notes: selNotes.map(x => ({ t: x.t, p: x.p, i: x.i, step: x.attack, s: x.patS ?? x.s ?? 0, n: x.n, bar: x.bar ?? 0, vc: x.vc || 1 })),
+        notes: selNotes.map(x => ({ t: x.t, p: x.p, i: x.i, step: x.attack, s: x.patS ?? x.s ?? 0, n: x.key ?? x.n, bar: x.bar ?? 0, vc: x.vc || 1 })),
       });
     }
     ring();
@@ -187,7 +205,7 @@ window.S88Rooms.made.score = async (el, g) => {
   function take(o, extend = false) {
     if (!extend || !st.phrase) {
       syncSelection([o], o.bar ?? 0, o.bar ?? 0, [o.t]);
-      hear(o.t, chosen()?.note.n ?? o.n, o.v);
+      hear(o.t, chosen() ? heardNow() : o.n, o.v);
       return;
     }
     const b0 = Math.min(st.phrase.fromBar, o.bar ?? 0), b1 = Math.max(st.phrase.toBar, o.bar ?? 0);
@@ -216,30 +234,42 @@ window.S88Rooms.made.score = async (el, g) => {
   function moveSelection(ds, dn) {
     const o = chosen();
     if (!o) return;
+    dn = keyMove(dn);
     aim(o);
     const tr = S().tracks[o.t], q = 16 / g.perBar(tr), bar = barOfNote(o);
-    const args = { t: o.t, p: o.p, idxs: o.idxs, ...(bar != null ? { bar } : {}), ...(ds ? { ds } : {}), ...(dn ? { dn } : {}) };
+    const group = (st.phrase?.notes.length || 0) > 1;
+    const move = { ...(ds ? { ds } : {}), ...(dn ? { dn } : {}) };
+    const args = group ? move : { t: o.t, p: o.p, idxs: o.idxs, ...(bar != null ? { bar } : {}), ...move };
     if (C.can('notation.note.edit', args)) {
-      if (noteEdit(o, args)===false) return;
-      if (st.at) {
+      if (noteEdit({ ...o, group }, args)===false) return;
+      if (st.at && !group) { // (a group's place is read back from the song)
         st.at.off += ds * q;
         if (ds) st.at.bar = barIndexAtStep(st.at.off);
         aim(st.at);
       }
       const nowC = chosen();
-      if (nowC && dn) hear(nowC.t, nowC.note.n, nowC.note.v);
+      if (nowC && dn) hear(nowC.t, heardNow(), nowC.note.v);
       g.paint();
       return;
     }
   }
 
+  /** the pitch of the chosen note, as it sounds */
+  const heardNow = () => { const o = chosen(); return o && soundOf(o.t, o.bar, inBar(o), o.note.n); };
+  /** how far the stored key goes, for the chosen note to sound dn higher */
+  const keyMove = dn => {
+    const o = chosen();
+    if (!o || !dn || (st.phrase?.notes.length || 0) > 1) return dn;
+    return keyFor(o.t, o.bar, inBar(o), heardNow() + dn) - o.note.n;
+  };
+
   const diatonicStep = d => {
     const o = chosen();
     if (!o) return 0;
     if (S().tracks[o.t].mode === 3) return d;
-    const tr = S().tracks[o.t], per = M.perOctave(S(), tr);
+    const tr = S().tracks[o.t], per = M.perOctave(S(), tr), now = heardNow();
     for (let n = d; Math.abs(n) < per; n += d) {
-      if (M.inScale(o.note.n + n, { ...S(), key: S().key || 0 }, tr)) return n;
+      if (M.inScale(now + n, { ...S(), key: S().key || 0 }, tr)) return n;
     }
     return d;
   };
@@ -699,7 +729,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const o = chosen();
     if (o) status.textContent = msg('score-position', {
       bar: o.bar + 1, step: Math.round((o.off - barStartSteps[o.bar]) * 100) / 100 + 1,
-      note: S().tracks[o.t].mode === 3 ? g.padsOf(S().tracks[o.t])[o.note.n] : M.noteName(o.note.n),
+      note: S().tracks[o.t].mode === 3 ? g.padsOf(S().tracks[o.t])[o.note.n] : M.noteName(heardNow()),
     });
   };
 
@@ -834,7 +864,7 @@ window.S88Rooms.made.score = async (el, g) => {
       const nextMidi = dragOp.tgt.drums ? clamp(dragOp.baseMidi - Math.round(dy / 6), 0, M.padsOf(S().tracks[dragOp.t]) - 1) : np.midi;
       if (nextMidi !== dragOp.curMidi) {
         if (dragOp.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
-        const dn=nextMidi-dragOp.curMidi;
+        const dn=dragOp.group ? nextMidi-dragOp.curMidi : keyMove(nextMidi-heardNow());
         dragOp.sounding = nextMidi;
         M.noteOn(dragOp.t, nextMidi, 96);
         if (noteEdit(dragOp,{dn,...(st.acc!=null?{sp:st.acc}:{})},dragOp.mergeId)!==false)
@@ -922,7 +952,7 @@ window.S88Rooms.made.score = async (el, g) => {
         t: tgt.t, staff:tgt.staff,
         bar: tgt.barIdx,
         step: tgt.stepInBar,
-        n: tgt.midi,
+        n: keyFor(tgt.t, tgt.barIdx, tgt.stepInBar, tgt.midi),
         l,
         vc: st.voice,
         ...(st.acc ? { sp: st.acc } : {}),
@@ -1632,7 +1662,7 @@ window.S88Rooms.made.score = async (el, g) => {
         const first = listOf(t).find(q => q.bar >= b);
         if (st.tool === 'select' && first) take(first);
         else if (writes(t) && st.tool !== 'erase') {
-          run('notation.note.put', { t, bar: b, step: 0, n, vc: st.voice,
+          run('notation.note.put', { t, bar: b, step: 0, n: keyFor(t, b, 0, n), vc: st.voice,
             rest: st.tool === 'rest', l: inputDurationSixteenths() * rateOf(S().tracks[t]) });
           const note = Not.getSelection()?.notes[0];
           if (note) take({ ...note, s: barStartSteps[b], k: doc.bars[b].sectionIdx });

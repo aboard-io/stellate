@@ -207,6 +207,13 @@ function range(s,t,from,to) {
   for (let w=from;w<=to && w<map.count;++w) out.push(...map.hits(t,w));
   return out;
 }
+/** what the song would be with these bars repeated, or why it cannot be @param {any} song @param {any} a */
+function tryRepeat(song, a) {
+  const repeats = clone(timeline(song).repeats).filter((/** @type {any} */ r) => r.fromBar !== a.fromBar || r.toBar !== a.toBar);
+  if (!a.clear) repeats.push({ fromBar: a.fromBar, toBar: a.toBar, times: a.times ?? 2 });
+  return Score.syncRepeats(song, { writtenBars: writtenBarCount(song), repeats, jumps: song.score?.jumps || [] });
+}
+
 function selected(d,refs) {
   const map=timeline(d.s), groups=[];
   for (const {t,p,i,bar,step} of refs) {
@@ -955,13 +962,11 @@ C.defs('notation', [
       const W = writtenBarCount(c.s);
       if (a.fromBar < 0 || a.toBar < a.fromBar || a.toBar >= W) return false;
       if (!a.clear && a.times != null && (a.times < 2 || a.times > 64)) return false;
-      const scMeta = (/** @type {any} */ (c.s)).score;
-      const repeats = clone(timeline(c.s).repeats).filter((/** @type {any} */ r) => !(r.fromBar === a.fromBar && r.toBar === a.toBar));
-      if (!a.clear) repeats.push({ fromBar: a.fromBar, toBar: a.toBar, times: a.times ?? 2 });
-      const res = Score.syncRepeats(c.s, { writtenBars: W, repeats, jumps: scMeta?.jumps || [] });
-      return !!res.ok;
+      return !!tryRepeat(c.s, a).ok;
     },
-    whyNot: () => 'Check bar range and ensure repeat expansion fits within 64 scenes / 512 sections',
+    whyNot: (/** @type {any} */ c, /** @type {any} */ a) =>
+      a?.toBar < writtenBarCount(c.s) && tryRepeat(c.s, a).why === 'Different settings in one section'
+        ? 'These bars reach into a part with other chords or sounds. Choose whole parts.' : 'There is no room to repeat these bars',
     gen: (c) => ({ fromBar: 0, toBar: Math.max(0, Math.min(3, writtenBarCount(c.s) - 1)), times: 2 }),
     run: (c, a) => {
       const d = Q.draft(c.s), W = writtenBarCount(d.s);
