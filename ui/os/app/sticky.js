@@ -6,6 +6,8 @@
 const { S88: M, S88App: A, S88C: C, S88Ops: O, S88Automation: Auto, S88StickyData: data } = window;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const recipes = new Map([...data.fxStickies, ...data.modStickies].map(r => [r.id, r]));
+const isTxId = (/** @type {string} */ id) => typeof id === 'string' && id.startsWith('tx:');
+const recipeOf = (/** @type {string} */ id) => recipes.get(id) || (isTxId(id) ? { id, bg: '#eef3ff', ink: '#142a66', edge: '#1d5bff', beats: 4, depth: 100, transform: true } : null);
 const end = n => n.bar + n.beats / 4;
 const wave = r => ({ shape: M.LFO_SHAPES.indexOf(r.shape), pts: r.pts });
 const lines = new Map();
@@ -114,12 +116,32 @@ function plan(s) {
     if (!tr.stickies?.length) return tr;
     const { stickies, ...played } = tr;
     if (tr.freeze || (tr.host && tr.host.id !== 'stand') || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return played;
-    const inserts = A.inserts(tr).slice(), groups = new Map();
+    const inserts = A.inserts(tr).slice(), groups = new Map(), txStickies = [];
     for (const n of [...tr.stickies].sort((a, b) => a.bar - b.bar)) {
+      if (isTxId(n.id) && n.program && n.amount) { txStickies.push(n); continue; }
       const r = recipes.get(n.id);
       if (n.bar >= bars || !r || !n.amount || (r.pitched && tr.mode === 3)) continue;
       if (!groups.has(r.dst)) groups.set(r.dst, []);
       groups.get(r.dst).push({ n: end(n) > bars ? { ...n, beats: (bars - n.bar) * 4 } : n, r });
+    }
+    let patterns = played.patterns;
+    const Tx = (/** @type {any} */ (window)).S88Transforms;
+    if (txStickies.length && Tx && Array.isArray(patterns)) {
+      patterns = patterns.map(pat => {
+        if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) return pat;
+        let curNotes = pat.notes.map(x => ({ ...x }));
+        for (const st of txStickies) {
+          const from = Math.round(st.bar * 16), to = Math.round(end(st) * 16);
+          const inside = curNotes.filter(x => (x.s || 0) >= from && (x.s || 0) < to);
+          if (!inside.length) continue;
+          const outside = curNotes.filter(x => (x.s || 0) < from || (x.s || 0) >= to);
+          const rel = inside.map(x => ({ ...x, s: Math.max(0, (x.s || 0) - from) }));
+          const res = Tx.run(st.program, rel, { key: s.key || 0, scale: s.scale || 'MAJOR', barSteps: 16, beatSteps: 4, drums: tr.mode === 3 });
+          const moved = res.notes.map(x => ({ ...x, s: Math.max(0, Math.min(255, Math.round((x.s || 0) + from))) })).filter(x => x.s < to);
+          curNotes = outside.concat(moved).sort((a, b) => (a.s || 0) - (b.s || 0) || (a.n || 0) - (b.n || 0));
+        }
+        return { ...pat, notes: curNotes };
+      });
     }
     for (const [param, spans] of groups) {
       const r = spans[0].r;
@@ -144,7 +166,7 @@ function plan(s) {
         add(def.at, O.get(tr, def.at) ?? def.def, def.min, def.max);
       }
     }
-    return { ...played, inserts };
+    return { ...played, patterns, inserts };
   });
   return { tracks, lanes, places };
 }
@@ -165,16 +187,17 @@ function edit(c, a, action) {
   if (!put && (!Number.isInteger(i) || !old)) return { why: msg('sticky-gone') };
   const ops = () => [O.set(['tracks', t, 'stickies'], notes.length ? notes : undefined)];
   if (action === 'remove') { notes.splice(i, 1); return { ops: ops() }; }
-  const id = put || action === 'change' ? a.id : old.id, r = recipes.get(id);
+  const id = put || action === 'change' ? a.id : old.id, r = recipeOf(id);
   if (!r) return { why: msg('sticky-unknown') };
   if (tr.freeze || (tr.host && tr.host.id !== 'stand') || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return { why: msg('sticky-track') };
   if (tr.mode === 3 && r.pitched) return { why: msg('sticky-pitched') };
   const n = { id, bar: put || action === 'move' ? a.bar : old.bar,
     beats: put ? a.beats ?? r.beats : action === 'size' ? a.beats : old.beats,
-    amount: put ? a.amount ?? r.depth : action === 'amount' ? a.amount : old.amount };
+    amount: put ? a.amount ?? r.depth : action === 'amount' ? a.amount : old.amount,
+    ...(isTxId(id) ? { program: a.program || old?.program || (/** @type {any} */ (window)).S88Transforms?.preset('call-answer') } : {}) };
   if (!Number.isInteger(n.beats) || n.beats < 1 || n.beats > 128 || !Number.isInteger(n.bar * 4) || n.bar < 0 || end(n) > window.S88Edits.songBars(s)) return { why: msg('sticky-range') };
   if (!Number.isFinite(n.amount) || n.amount < 0 || n.amount > 100) return { why: msg('sticky-depth') };
-  if (notes.some((q, j) => j !== i && recipes.get(q.id)?.dst === r.dst && q.bar < end(n) && n.bar < end(q))) return { why: msg('sticky-overlap') };
+  if (!r.transform && notes.some((q, j) => j !== i && recipes.get(q.id)?.dst === r.dst && q.bar < end(n) && n.bar < end(q))) return { why: msg('sticky-overlap') };
   notes[i] = n;
   const next = O.applyAll(s, ops()), p = plan(next);
   if (notes.length > 256 || full(p, next)) return { why: msg('sticky-full') };
@@ -209,12 +232,12 @@ function command(action, args, example) {
     run: (c, a) => check(c, a).ops };
 }
 C.defs('chalk', [
-  command('put', { id: 'str', bar: 'num', beats: 'int?', amount: 'num?' }),
+  command('put', { id: 'str', bar: 'num', beats: 'int?', amount: 'num?', program: 'obj?' }),
   command('move', { i: 'int', bar: 'num' }, n => ({ bar: n.bar ? 0 : .25 })),
   command('size', { i: 'int', beats: 'int' }, n => ({ beats: n.beats === 1 ? 2 : 1 })),
-  command('change', { i: 'int', id: 'str' }, n => ({ id: [...recipes.keys()].find(id => id !== n.id) })),
+  command('change', { i: 'int', id: 'str', program: 'obj?' }, n => ({ id: [...recipes.keys()].find(id => id !== n.id) })),
   command('amount', { i: 'int', amount: 'num' }, n => ({ amount: n.amount === 50 ? 75 : 50 })),
   command('remove', { i: 'int' }, () => ({})),
 ]);
-A.sticky = { full, reason: (s, t, action, args) => edit({ s, t }, args, action).why, plan, picture, wave, recipe: id => recipes.get(id), end };
+A.sticky = { full, reason: (s, t, action, args) => edit({ s, t }, args, action).why, plan, picture, wave, recipe: id => recipeOf(id), end };
 })();

@@ -192,6 +192,18 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
   { id: 'builder.step', act: 'step', args: { part: 'int', step: 'int', v: 'int?', l: 'num?' }, ...words('step'), noIcon: 'a step', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => some(r, pick(r, ['hammer', 'bellows']), w => ({ part: w.id, step: n(r, w.len), v: n(r, 128) })) },
   { id: 'builder.bare', act: 'bare', args: { part: 'int?' }, ...words('bare'), icon: 'trash' },
   { id: 'builder.back', act: 'back', args: {}, ...words('back'), icon: 'undo' },
+  { id: 'builder.transform', args: { program: 'obj?', preset: 'str?', t: 'int?' }, icon: 'tx:program', label: () => msg('tx-title'), tip: () => 'Assign a transformation program to this machine',
+    writes: ['labs.builder', 'tracks.*.host.state'],
+    run: (/** @type {any} */ _c, /** @type {any} */ a) => {
+      const s = Store.clone(st(a.t));
+      const prog = a.program ? W.S88Transforms?.normalize(a.program) : a.preset ? W.S88Transforms?.preset(a.preset) : null;
+      if (prog) s.transform = prog; else delete s.transform;
+      return a.t != null && M.song.tracks[a.t]?.host?.id === 'builder'
+        ? [O.set(['tracks', a.t, 'host', 'state'], s)]
+        : (/** @type {any} */ (M.song)).labs
+          ? [O.set(['labs', 'builder'], s)]
+          : [O.set(['labs'], { builder: s })];
+    } },
   { id: 'builder.play', args: {}, ...words('play'), noIcon: 'a word', when: () => P.able(), whyNot: () => msg('builder-why-browser'), on: () => !!P.run, writes: [], gen: () => ({}), run: () => P.start() },
   { id: 'builder.stop', args: {}, ...words('stop'), noIcon: 'a word', when: () => !!(P.run || P.busy), whyNot: () => msg('builder-why-still'), writes: [], gen: () => ({}), run: () => { P.stop(); return null; } },
   { id: 'builder.keep', args: {}, ...words('keep'), icon: 'down', writes: ['tracks', 'scenes'], when: () => !F.keep(st(), M.song, O, E).error, whyNot: () => msg('builder-why-tracks'), gen: () => ({}), run: () => F.keep(st(), M.song, O, E).ops },
@@ -215,6 +227,11 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
           else for (const key of chord(p, stands)) put(key, lasts, 127 * (0.25 + 0.6 * e.how));
         }
         if (!lists.some(l => l.length)) throw new Error(msg('builder-why-silent'));
+        if (s.transform && W.S88Transforms) {
+          const txCtx = { key: song.key || 0, scale: song.scale || 'MAJOR', barSteps: 16, beatSteps: 4 };
+          if (lists[0].length) lists[0] = W.S88Transforms.run(s.transform, lists[0], txCtx).notes;
+          if (lists[1].length) lists[1] = W.S88Transforms.run(s.transform, lists[1], { ...txCtx, drums: true }).notes;
+        }
         /** @type {any[]} */ let ops = []; const patterns = (/** @type {any[]} */ notes) => [{ ...E.newPattern('A', len), notes }];
         const add = (/** @type {any} */ o) => { ops = ops.concat(E.addTrack(ops.length ? O.applyAll(song, ops) : song, o)); };
         if (lists[0].length) add({ name: msg('builder-track'), mode: 0, patterns: patterns(lists[0]) });

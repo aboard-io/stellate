@@ -109,6 +109,21 @@ function mount(el, host = {}) {
       button(titleLabel, 'down', at => P.menu(at, menuItems, { label: msg('builder-do-use') }), { menu: true, k: 'use', cls: 'fh-start', tip: msg('builder-do-use-tip') }),
       h('div', { class: 'fh-lock', title: F.SET.lock.about }, h('span', null, F.SET.lock.name), card.lock()),
       !plain && button(msg('builder-settings'), null, () => { const to = !open; choose(null); open = to; paintCard(); fresh(); }, { on: open, k: 'settings' }),
+      root.S88TransformGrid && button(msg('tx-title'), null, at => {
+        const host = h('div', { style: { minWidth: 'min(520px, 88vw)' } });
+        P.menu(at, [host], { label: msg('tx-title') });
+        const boxPart = state.parts.find(p => p.kind === 'box') || state.parts.find(p => p.notes?.length);
+        root.S88TransformGrid.mount(host, {
+          program: state.transform || root.S88Transforms?.preset('canon'),
+          live: true,
+          previewOnMount: false,
+          sourceNotes: () => boxPart?.notes || [],
+          context: () => ({ key: M.song?.key || 0, scale: M.song?.scale || 'MAJOR', barSteps: 16, beatSteps: 4 }),
+          onApply(prog) { P.closeMenu(); does('transform', { program: prog }); },
+          onWriteOut() { P.closeMenu(); does('transform', { program: null }); },
+          onClose: () => P.closeMenu(),
+        });
+      }, { on: !!state.transform, k: 'transform' }),
       own && button(msg('builder-do-save'), null, saveMachine, { k: 'save', tip: msg('builder-do-save-tip') }),
       own && button(place, null, () => { if (does('toRoom') !== false) say(msg('builder-in-room')); }, { k: 'toRoom', tip: msg('builder-do-to-room-tip') }),
       own && button(msg('builder-to-song'), 'down', at => P.menu(at, [

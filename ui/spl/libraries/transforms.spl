@@ -1,0 +1,70 @@
+# Transformation toolkit SPL helpers (docs/TRANSFORMS.md).
+# Programs written by S88Transforms.toSpl use these functions so every saved
+# program is valid, readable, editable SPL that round-trips to the exact grid.
+
+def tile(id, params={}, flags={})
+  let cell = {tile: id}
+  if len(keys(params)) > 0
+    cell.params = params
+  end
+  if flags.down == true
+    cell.down = true
+  end
+  if flags.up == true
+    cell.up = true
+  end
+  if flags.bypass == true
+    cell.bypass = true
+  end
+  if flags.mute == true
+    cell.mute = true
+  end
+  return cell
+end
+
+def wire(flags={})
+  let cell = {tile: ""}
+  if flags.down == true
+    cell.down = true
+  end
+  if flags.up == true
+    cell.up = true
+  end
+  if flags.mute == true
+    cell.mute = true
+  end
+  return cell
+end
+
+def transform_grid(name, grid_rows, opts={})
+  let cells = []
+  let max_c = 0
+  for row in grid_rows as r
+    if len(row) > max_c
+      max_c = len(row)
+    end
+    for item in row as c
+      if item != none
+        let cell = copy(item)
+        cell.r = r
+        cell.c = c
+        push(cells, cell)
+      end
+    end
+  end
+  let out = {
+    id: opts.id ?? "custom",
+    name: name,
+    rows: opts.rows ?? max(1, len(grid_rows)),
+    cols: opts.cols ?? max(4, max_c),
+    seed: opts.seed ?? 1,
+    cells: cells,
+  }
+  if opts.about != none
+    out.about = opts.about
+  end
+  if opts.live != none
+    out.live = opts.live
+  end
+  return out
+end

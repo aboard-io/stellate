@@ -2681,6 +2681,14 @@
         "transform_pattern_notes"
       ]
     },
+    "transforms": {
+      "uses": [],
+      "exports": [
+        "tile",
+        "transform_grid",
+        "wire"
+      ]
+    },
     "tune": {
       "uses": [],
       "exports": [
@@ -3181,6 +3189,11 @@
       "x",
       "y",
       "turn"
+    ],
+    "builder.transform": [
+      "program",
+      "preset",
+      "track"
     ],
     "builder.use": [
       "value",
@@ -6850,6 +6863,8 @@
       "note",
       "notes",
       "bar",
+      "heard",
+      "unit",
       "pitch",
       "up",
       "step",
@@ -6872,6 +6887,7 @@
       "staff"
     ],
     "notation.note.put": [
+      "heard",
       "track",
       "bar",
       "step",
@@ -6904,6 +6920,7 @@
     ],
     "notation.vary": [
       "kind",
+      "heard",
       "track",
       "tracks",
       "fromBar",
@@ -8745,6 +8762,11 @@
       "instead",
       "track"
     ],
+    "room.transform": [
+      "slot",
+      "program",
+      "preset"
+    ],
     "room.turn": [
       "slot",
       "value",
@@ -9081,6 +9103,10 @@
     "section.select": [
       "section",
       "show"
+    ],
+    "section.split": [
+      "section",
+      "at"
     ],
     "section.transition": [
       "section",
@@ -9641,7 +9667,8 @@
     "sticky.change": [
       "track",
       "i",
-      "id"
+      "id",
+      "program"
     ],
     "sticky.move": [
       "track",
@@ -9653,7 +9680,8 @@
       "id",
       "bar",
       "beats",
-      "amount"
+      "amount",
+      "program"
     ],
     "sticky.remove": [
       "track",
@@ -10334,6 +10362,95 @@
     ],
     "track.wordsFrom": [
       "value"
+    ],
+    "transform.apply": [
+      "id",
+      "preset",
+      "program",
+      "spl",
+      "track",
+      "progression",
+      "fromBar",
+      "toBar",
+      "notes",
+      "live",
+      "separateVoices",
+      "seed"
+    ],
+    "transform.branch": [
+      "id",
+      "r",
+      "c",
+      "on"
+    ],
+    "transform.check": [
+      "id",
+      "preset",
+      "program",
+      "track",
+      "progression",
+      "fromBar",
+      "toBar"
+    ],
+    "transform.join": [
+      "id",
+      "r",
+      "c",
+      "on"
+    ],
+    "transform.make": [
+      "name",
+      "preset",
+      "rows",
+      "cols"
+    ],
+    "transform.open": [
+      "id",
+      "preset",
+      "spl"
+    ],
+    "transform.save": [
+      "name",
+      "id",
+      "program"
+    ],
+    "transform.tile.add": [
+      "id",
+      "r",
+      "c",
+      "tile",
+      "params",
+      "down",
+      "up"
+    ],
+    "transform.tile.move": [
+      "id",
+      "r",
+      "c",
+      "toR",
+      "toC"
+    ],
+    "transform.tile.remove": [
+      "id",
+      "r",
+      "c"
+    ],
+    "transform.tile.set": [
+      "id",
+      "r",
+      "c",
+      "key",
+      "value",
+      "params",
+      "bypass",
+      "mute",
+      "down",
+      "up"
+    ],
+    "transform.writeOut": [
+      "track",
+      "progression",
+      "id"
     ],
     "transport.fill": [
       "on"
@@ -11585,7 +11702,7 @@
       "value"
     ]
   },
-  "iconsCount": 358,
+  "iconsCount": 404,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

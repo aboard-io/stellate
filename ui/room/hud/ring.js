@@ -37,6 +37,12 @@ function actionsFor(thing, T, C, A, stand) {
   const cabinet = k.id === 'desk' || k.id === 'machine';
   if (thing.seq) out.push({id:'patch',label:root.S88L10n.t('seq-plug'),icon:'hand',
     accent:'blue',command:'seq.plug',args:{from:thing.slot}});
+  if ((thing.seq || k.id === 'machine' || k.gear) && can('room.transform', { slot: thing.slot })) {
+    out.push({
+      id: 'transform', label: root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform', icon: 'wrench', accent: 'blue',
+      command: 'room.transform', args: { slot: thing.slot, preset: thing.transform ? undefined : 'canon' },
+    });
+  }
   if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
     out.push({
       id: 'play', label: isKeys ? 'Play' : 'Near', icon: 'hand', accent: 'orange',

@@ -55,6 +55,15 @@ Doc.rules.push((was, song) => {
 // ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces, their presets
 const racked = (/** @type {any} */ s) => !!s && ((s.micro || []).some((/** @type {any} */ e) => e && e.graph) || (s.tracks || []).some((/** @type {any} */ t) => t && t.units));
 for (let i = 0; i < 4; ++i) Doc.rules.push((was, song) => (racked(song) ? A.rackRules[i](was, song) : null));
+// ---- live transformation links (os/app/transforms.js): zero cost until a song uses one
+Doc.rules.push((was, song, ops) => {
+  if (!was || !ops || was.tracks === song.tracks) return null;
+  const links = (/** @type {any} */ (song)).transformLinks;
+  const hasLinks = !!(links && links.some((/** @type {any} */ l) => l && l.live));
+  const hasPatTx = !hasLinks && (song.tracks || []).some((/** @type {any} */ tr) => (tr?.patterns || []).some((/** @type {any} */ p) => p?.transform?.live));
+  if (!hasLinks && !hasPatTx) return null;
+  return A.transformSyncRule ? A.transformSyncRule(was, song, ops) : null;
+});
 // ---- the looper (os/app/looper.js): its loops are the song's, and its trim is this machine's
 M.onLoops = () => { if (M.song?.loops?.length || M.looper?.loops?.some((/** @type {any} */ l) => l.media > 0)) A.loopsHeard(); };
 if (M.ready && !M.plugin) M.ready.then(() => { try { if (typeof localStorage !== 'undefined' && localStorage.getItem('s88.looper')) A.loopTrim(); } catch (e) { /* none kept */ } }).catch(() => {});

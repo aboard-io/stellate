@@ -1098,47 +1098,104 @@ window.S88Rooms.made.score = async (el, g) => {
     return { tracks: [trk], fromBar: barIdx, toBar: barIdx };
   }
 
-  function varyPhrase(ctx, kind, extra = {}) {
-    const res = run('notation.vary', {
-      heard:true, kind,
-      tracks: ctx.tracks,
-      fromBar: ctx.fromBar,
-      toBar: ctx.toBar,
-      mode: extra.mode || 'after',
-      ...extra,
-    });
-    if (res !== false) {
-      const nextSel = Not?.getSelection?.();
-      if (nextSel) {
-        Not.restore(nextSel);
-      }
-      g.paint();
+  // ---- Transformation Toolkit Drawer (replaces legacy score-vary-* list; live engraved preview before accept)
+  let txCtx = null;
+  let txOpen = false;
+  const txHost = h('div', { class: 'rcard', 'data-k': 'score-tx-panel', hidden: true, style: { margin: '8px 12px', padding: '10px', maxWidth: '100%' } });
+
+  function resolveTransformCtx() {
+    if (st.phrase && st.phrase.fromBar <= st.phrase.toBar) {
+      return {
+        tracks: st.phrase.tracks.length ? st.phrase.tracks : [activeTrackIndex()],
+        fromBar: st.phrase.fromBar,
+        toBar: st.phrase.toBar,
+      };
     }
+    const trk = activeTrackIndex();
+    const tr = S().tracks[trk];
+    const pat = tr?.patterns?.[tr.cur || 0];
+    const bar = Math.max(4, Math.round((S().meter?.num || 4) * (16 / (S().meter?.den || 4))));
+    const notes = pat?.notes || [];
+    if (notes.length) {
+      const maxS = Math.max(...notes.map(x => (x.s || 0) + (x.l || 1)));
+      const toBar = Math.max(0, Math.min(3, Math.ceil(maxS / bar) - 1));
+      return { tracks: [trk], fromBar: 0, toBar };
+    }
+    return { tracks: [trk], fromBar: 0, toBar: 1 };
   }
 
-  const openTransposeMenu = (at, ctx) => P.menu(at, [
-    { head: msg('score-vary-transpose') },
-    ...[[2, '+2'], [3, '+3'], [4, '+4'], [5, '+5'], [7, '+7'], [12, '+12'], [-12, '-12']].map(([semi, lbl]) => ({
-      label: msg('score-vary-transpose') + ' ' + lbl,
-      go: () => varyPhrase(ctx, 'transpose', { semitones: semi }),
-    })),
-  ], { label: msg('score-vary-transpose') });
+  function closeTransform(restoreTrial = true) {
+    txOpen = false;
+    txHost.hidden = true;
+    txHost.replaceChildren();
+    if (restoreTrial && window.S88Doc?.tried) {
+      window.S88Doc.tried();
+      engrave();
+      g.paint();
+    }
+    draw();
+  }
 
-  const openSequenceMenu = (at, ctx) => P.menu(at, [
-    { head: msg('score-vary-sequence') },
-    ...[[1, '+1'], [2, '+2'], [-1, '-1'], [-2, '-2']].map(([by, lbl]) => ({
-      label: msg('score-vary-sequence') + ' ' + lbl,
-      go: () => varyPhrase(ctx, 'sequence', { steps: by }),
-    })),
-  ], { label: msg('score-vary-sequence') });
-
-  const openEndingVaryMenu = (at, ctx) => P.menu(at, [
-    { head: msg('score-vary-ending') },
-    { label: msg('score-vary-ending'), go: () => varyPhrase(ctx, 'ending', { mode: 'ending' }) },
-    { label: msg('score-vary-transpose') + ' +12', go: () => varyPhrase(ctx, 'ending', { mode: 'ending', subKind: 'transpose', semitones: 12 }) },
-    { label: msg('score-vary-embellish'), go: () => varyPhrase(ctx, 'ending', { mode: 'ending', subKind: 'embellish' }) },
-    { label: msg('score-vary-invert'), go: () => varyPhrase(ctx, 'ending', { mode: 'ending', subKind: 'invert' }) },
-  ], { label: msg('score-vary-ending') });
+  function openTransform(ctx) {
+    txCtx = ctx || resolveTransformCtx();
+    txOpen = true;
+    txHost.hidden = false;
+    if (!txHost.parentNode) mid.prepend(txHost);
+    const Grid = window.S88TransformGrid;
+    const Doc = window.S88Doc;
+    if (!Grid) return;
+    const t = txCtx.tracks[0] ?? activeTrackIndex();
+    const link = A.transforms?.activeLinkFor?.(S(), t);
+    const srcInfo = A.transforms.readSourceNotes(S(), t, S().tracks[t]?.cur || 0, { fromBar: txCtx.fromBar, toBar: txCtx.toBar });
+    const baseSnapshot = srcInfo.notes.slice();
+    Grid.mount(txHost, {
+      program: link?.program || A.transforms?.current,
+      live: link ? !!link.live : true,
+      canWriteOut: !!(link && link.live),
+      sourceNotes: () => baseSnapshot,
+      context: () => A.transforms.ctxOf(S(), t),
+      previewOnMount: true,
+      onPreview(result, prog, o) {
+        const built = A.transforms.preview({
+          program: prog,
+          t,
+          fromBar: txCtx.fromBar,
+          toBar: txCtx.toBar,
+          live: o.live,
+          separateVoices: true,
+        });
+        if (built.ops.length) {
+          if (built.multiVoice) { st.all = true; st.on = new Set(players()); }
+          engrave();
+        }
+      },
+      onApply(prog, o) {
+        if (Doc?.tried) Doc.tried();
+        const res = run('transform.apply', {
+          program: prog,
+          t,
+          fromBar: txCtx.fromBar,
+          toBar: txCtx.toBar,
+          live: o.live,
+          separateVoices: true,
+        });
+        if (res !== false) {
+          const voices = res?.check?.stats?.voices || 1;
+          if (voices > 1) { st.all = true; st.on = new Set(players()); }
+          closeTransform(false);
+          g.paint();
+        }
+      },
+      onWriteOut() {
+        if (Doc?.tried) Doc.tried();
+        run('transform.writeOut', { t });
+        closeTransform(false);
+        g.paint();
+      },
+      onClose() { closeTransform(true); },
+    });
+    draw();
+  }
 
   paper.addEventListener('contextmenu', ev => {
     if (!total) return;
@@ -1146,25 +1203,8 @@ window.S88Rooms.made.score = async (el, g) => {
     ev.stopPropagation();
     const ctx = resolveContextPhrase(ev);
     const items = [
-      { head: msg('score-vary-after') },
-      { label: msg('score-vary-repeat'), go: () => varyPhrase(ctx, 'repeat') },
-      { label: msg('score-vary-transpose'), sub: true, go: () => openTransposeMenu(paper, ctx) },
-      { label: msg('score-vary-sequence'), sub: true, go: () => openSequenceMenu(paper, ctx) },
-      { label: msg('score-vary-invert'), go: () => varyPhrase(ctx, 'invert', { invertMode: 'diatonic' }) },
-      { label: msg('score-vary-invert-chr'), go: () => varyPhrase(ctx, 'invert', { invertMode: 'chromatic' }) },
-      { label: msg('score-vary-retro'), go: () => varyPhrase(ctx, 'retro') },
-      { label: msg('score-vary-diminution'), go: () => varyPhrase(ctx, 'diminution', { tile: true }) },
-      { label: msg('score-vary-augmentation'), go: () => varyPhrase(ctx, 'augmentation') },
-      { label: msg('score-vary-embellish'), go: () => varyPhrase(ctx, 'embellish') },
-      '-',
-      { label: msg('score-vary-harmonize'), go: () => varyPhrase(ctx, 'harmonize', { by: 2 }) },
-      { label: msg('score-vary-arpeggiate'), go: () => varyPhrase(ctx, 'arpeggiate') },
-      { label: msg('score-vary-alberti'), go: () => varyPhrase(ctx, 'alberti') },
-      { label: msg('score-vary-simplify'), go: () => varyPhrase(ctx, 'simplify') },
-      { label: msg('score-vary-shape-cresc'), go: () => varyPhrase(ctx, 'shape', { contour: 'cresc' }) },
-      { label: msg('score-vary-shape-dim'), go: () => varyPhrase(ctx, 'shape', { contour: 'dim' }) },
-      { label: msg('score-vary-shape-stacc'), go: () => varyPhrase(ctx, 'shape', { contour: 'none', articulation: 'staccato' }) },
-      { label: msg('score-vary-ending'), sub: true, go: () => openEndingVaryMenu(paper, ctx) },
+      { head: msg('tx-title') },
+      { label: msg('tx-open'), go: () => openTransform(ctx) },
       '-',
       { head: msg('score-bars-actions') },
       { label: msg('score-repeat-wrap'), go: () => run('notation.repeat.set', { fromBar: ctx.fromBar, toBar: ctx.toBar, times: 2 }) },
@@ -1173,7 +1213,7 @@ window.S88Rooms.made.score = async (el, g) => {
       { label: msg('score-bar-insert'), go: () => run('notation.bar.insert', { at: ctx.toBar + 1, count: 1 }) },
       { label: msg('score-bar-remove'), bad: true, off: !C.when('notation.bar.remove', { at: ctx.fromBar, count: 1 }), go: () => run('notation.bar.remove', { at: ctx.fromBar, count: 1 }) },
     ];
-    P.menu(paper, items, { label: msg('score-vary-menu') });
+    P.menu(paper, items, { label: msg('tx-title') });
   });
 
   // ---- Menus for Attributes, Markings, Repeats, Note Options, Save, Import
@@ -1467,6 +1507,10 @@ window.S88Rooms.made.score = async (el, g) => {
       ['repeat-menu', msg('score-repeats'), openRepeatsMenu],
       ['file', msg('score-file'), fileMenu],
     ];
+    const txBtn = button('score-transform', msg('tx-open'), () => {
+      if (txOpen) closeTransform(true);
+      else openTransform();
+    }, { 'aria-pressed': String(txOpen) });
     if (paper.clientWidth < 1120) {
       const more = button('more', msg('app-more'), at => P.menu(at, [
         { label: msg('score-note-opts') + (detail ? ' ' + detail : ''),
@@ -1474,13 +1518,13 @@ window.S88Rooms.made.score = async (el, g) => {
         '-', ...toggles, ...zoom, '-',
         ...menus.map(([, label, open]) => ({ label, sub: true, go: () => open(at) })),
       ], { label: msg('app-more') }), menu);
-      bar.replaceChildren(who, values, more, toolChoice);
+      bar.replaceChildren(who, txBtn, values, more, toolChoice);
     } else {
       const page = h('div', { class: 'sc-grp' },
         toggles.map(q => button(q.id, q.label, q.go, { 'aria-pressed': String(q.on) })),
         zoom.map(q => button(q.id, q.sign, q.go, { title: q.label,
           'aria-label': q.label, 'aria-disabled': String(q.off) })));
-      bar.replaceChildren(who, toolChoice, h('div', { class: 'sc-grp' }, values, options),
+      bar.replaceChildren(who, toolChoice, txBtn, h('div', { class: 'sc-grp' }, values, options),
         page, h('div', { class: 'sc-grp' }, menus.map(q => button(...q, menu))));
     }
     if (was) {

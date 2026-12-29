@@ -609,7 +609,8 @@ function draw(cv, t, from, long, ppb, rh) {
   all.forEach((q, n) => {
     // (one clip after itself is one shape, with its name once)
     const plain = l => l && l.list.length === 1 && !l.list[0].phase, meets = (a, b) => plain(a) && plain(b) && a.to === b.from && a.list[0].p === b.list[0].p && a.list[0].k !== b.list[0].k;
-    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name);
+    const isLiveTx = !!(q.list[0].pat?.transform?.live || A.transforms?.activeLinkFor?.(s, t));
+    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name) + (isLiveTx ? ' [Live]' : '');
     if (more && names.length) names.at(-1).long += w; else names.push({ name, x: x + 6, y: top + bar / 2 + 0.5, long: w });
     if (x > end || x + w < from) return;
     c.save();
