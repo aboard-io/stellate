@@ -91,6 +91,15 @@ function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15) {
   let best = -1;
   for (let t = lo; t <= hi; ++t) if (c[t] < thresh) { while (t + 1 <= hi && c[t + 1] < c[t]) ++t; best = t; break; }
   if (best < 0) { best = lo; for (let t = lo; t <= hi; ++t) if (c[t] < c[best]) best = t; }
+  // Beating modes on a struck skin can lift c[T] slightly past thresh so the search locks onto 2T or 3T.
+  for (const div of [3, 2]) {
+    const t0 = Math.round(best / div);
+    if (t0 < lo + 2) continue;
+    let m = t0;
+    const r = Math.max(2, Math.round(t0 * 0.05));
+    for (let t = Math.max(lo, t0 - r); t <= Math.min(hi, t0 + r); ++t) if (c[t] < c[m]) m = t;
+    if (c[m] < Math.max(0.24, c[best] + 0.1) && c[m] <= c[m - 1] && c[m] <= c[m + 1]) { best = m; break; }
+  }
   const a = c[best - 1], b = c[best], g = c[best + 1], den = a - 2 * b + g;
   const off = den > 0 ? Math.max(-1, Math.min(1, 0.5 * (a - g) / den)) : 0;
   return { f0: sr / (best + off), ap: Math.max(0, b) };

@@ -21,7 +21,7 @@ constexpr int NEH = 12;
 constexpr int NATT = 63;
 constexpr int NBAND = 24;
 constexpr int NLONG = 60; // points of the whole note's loudness, 50 ms apart
-constexpr int FEAT_VERSION = 4;
+constexpr int FEAT_VERSION = 5;
 extern const double EARLY_T[NEARLY];
 
 struct Audio {

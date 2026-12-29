@@ -4,6 +4,8 @@
 //   node tools/fit/guess.mjs hear [part of parts]   measures every recording into the cache (S88_GUESS, by default build/guess)
 //   node tools/fit/guess.mjs cross                  learns with each library left out in turn, and says how that one is guessed
 //   node tools/fit/guess.mjs learn                  learns from all of LEARN and writes the weights
+//   node tools/fit/guess.mjs extend                 extends the frozen 65x48 base in ui/fit-guess-net.js with 12 model classes
+//                                                   (5 offered + 7 out-of-catalog guards) from ui/s88engine.wasm (no real recordings)
 //   node tools/fit/guess.mjs judge [--table]        the weights as they are, on JUDGE, which nothing is learned from
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -178,6 +180,207 @@ function sureness(list, net) {
 }
 const order = net => t => G.guess(t.notes.map(n => n.v[0]), null, net).map(q => q.name);
 
+// ---- repeatable extension from the frozen 65x48 base using only ui/s88engine.wasm (no real recordings)
+const BASE_CLASSES = 65, BASE_HIDDEN = 48, EXT_HIDDEN = 24;
+const EXT_NAMES = [
+  'Cornett', 'Melodic tom', 'Taiko', 'Muted guitar', 'Guitar harmonics', 'Shamisen',
+  'Fretless bass', 'Slap bass', 'Popped bass', 'Blown bottle', 'Whistle', 'Shehnai'
+];
+// Anchor base classes rendered through ui/s88engine.wasm so new rows never steal first place from existing models.
+const ANCHORS = [
+  'Trumpet', 'Flugelhorn', 'Muted trumpet', 'Trombone', 'French horn', 'Tuba',
+  'Oboe', 'English horn', 'Bassoon', 'Clarinet', 'Bass clarinet', 'Alto sax', 'Soprano sax', 'Tenor sax', 'Baritone sax',
+  'Flute', 'Piccolo', 'Recorder', 'Pan pipes', 'Shakuhachi', 'Ocarina',
+  'Finger bass', 'Picked bass', 'Upright bass', 'Nylon guitar', 'Steel guitar', 'Electric guitar',
+  'Banjo', 'Sitar', 'Koto', 'Harp', 'Dulcimer', 'Ukulele',
+  'Marimba', 'Vibraphone', 'Xylophone', 'Grand piano', 'Tine piano', 'Cello', 'Violin', 'Pipe organ', 'Accordion'
+];
+const EXT_RANGES = {
+  'Cornett': [58, 78], 'Melodic tom': [42, 62], 'Taiko': [38, 56], 'Muted guitar': [46, 70],
+  'Guitar harmonics': [46, 72], 'Shamisen': [50, 74], 'Fretless bass': [33, 52], 'Slap bass': [33, 52],
+  'Popped bass': [33, 52], 'Blown bottle': [58, 79], 'Whistle': [69, 88], 'Shehnai': [58, 78],
+  'Trumpet': [55, 79], 'Finger bass': [33, 52], 'Picked bass': [33, 52], 'Upright bass': [33, 52]
+};
+
+async function extend() {
+  const J = require('../../ui/fit-job.js');
+  const S88Engine = require('../../ui/s88engine.js');
+  const engineWasm = readFileSync(join(root, 'ui/s88engine.wasm'));
+  globalThis.window = globalThis;
+  require('../../ui/model.js'); require('../../ui/kit/keybed.js'); require('../../ui/kit/model-shapes.js');
+  const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
+  const patchOf = name => {
+    const p = patches.find(q => q.name === name + ', model');
+    if (!p?.patch) return null;
+    const out = p.patch.instrument ? J.resonator(p.patch) : structuredClone(p.patch);
+    out.player = 0;
+    return out;
+  };
+  // Extract the exact frozen 65x48 base from ui/fit-guess-net.js (idempotent across repeated runs).
+  const cur = require(NET);
+  const b64 = s => Int8Array.from(Buffer.from(s, 'base64'));
+  const oldW1 = b64(cur.one.w), oldW2 = b64(cur.two.w);
+  const F = cur.mean.length, H0 = BASE_HIDDEN, H1 = EXT_HIDDEN, H = H0 + H1, C0 = BASE_CLASSES, C1 = EXT_NAMES.length, C = C0 + C1;
+  const s1 = cur.one.scale, s2 = cur.two.scale;
+  const baseNames = cur.names.slice(0, C0);
+  const baseW1 = Float64Array.from(oldW1.subarray(0, H0 * F), v => v * s1);
+  const baseB1 = Float64Array.from(cur.one.b.slice(0, H0));
+  const baseW2 = new Float64Array(C0 * H0);
+  for (let c = 0; c < C0; ++c) for (let j = 0; j < H0; ++j) baseW2[c * H0 + j] = oldW2[c * cur.hidden + j] * s2;
+  const baseB2 = Float64Array.from(cur.two.b.slice(0, C0));
+  const allNames = [...baseNames, ...EXT_NAMES];
+
+  // One reusable shipped engine instance for clean, fast note rendering.
+  const eng = await S88Engine({ wasmBinary: engineWasm, print() {}, printErr() {} });
+  const block = 128;
+  const str = s => { const n = eng.lengthBytesUTF8(s) + 1, p = eng._malloc(n); eng.stringToUTF8(s, p, n); return p; };
+  eng._s88_init(SR, block);
+  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = eng.UTF8ToString(eng._s88_call(a, b)); eng._free(a); eng._free(b); return r; };
+
+  const renderNote = (patch, key, vel = 96, dur = 1.1) => {
+    call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+    for (let n = 0; n < Math.ceil(0.15 * SR / block) * block; n += block) eng._s88_process(block);
+    const pad = Math.round(0.2 * SR), total = Math.ceil((dur + 0.35) * SR / block) * block;
+    const out = new Float32Array(pad + total);
+    for (let n = 0; n < total; n += block) {
+      if (n === 0) eng._s88_midi(0, 0x90, key, vel);
+      if (n <= dur * SR && n + block > dur * SR) eng._s88_midi(0, 0x80, key, 0);
+      eng._s88_process(block);
+      const ptr = eng._s88_out_left() >> 2;
+      out.set(eng.HEAPF32.subarray(ptr, ptr + block), pad + n);
+    }
+    return out;
+  };
+
+  const roll = dice(2026);
+  const data = []; // [{ c, v }]
+  const targets = [...EXT_NAMES.map(n => [n, true]), ...ANCHORS.map(n => [n, false])];
+  console.log(`Rendering ${targets.length} instruments through shipped ui/s88engine.wasm...`);
+  for (const [name, isExt] of targets) {
+    const base = patchOf(name);
+    if (!base) continue;
+    const c = allNames.indexOf(name);
+    if (c < 0) continue;
+    const op = base.ops[0];
+    const [lo, hi] = EXT_RANGES[name] || globalThis.S88ModelShapes.of(op)?.k || [44, 76];
+    const nNotes = isExt ? 24 : (name === 'Trumpet' || name === 'Finger bass' ? 18 : 10);
+    const augs = isExt ? 2 : 1;
+    let added = 0;
+    for (let i = 0; i < nNotes; ++i) {
+      const p = structuredClone(base);
+      const key = Math.round(lo + (hi - lo) * ((i + 0.5) / nNotes));
+      const vel = [76, 96, 114][i % 3];
+      // Stock on every fourth note, broader parameter variations on the others so veiled/varied settings stay recognizable.
+      if (i % 4 !== 0) {
+        const o = p.ops[0];
+        if (name === 'Cornett') {
+          o.pos = Math.round(54 + roll() * 64);
+          o.posZ = Math.round(roll() * 80);
+          o.damp = Math.round(12 + roll() * 68);
+          o.posY = Math.round(54 + roll() * 18);
+        } else if (name === 'Melodic tom') {
+          o.pos = Math.round(32 + roll() * 86);
+          o.posZ = Math.round(roll() * 60);
+          o.fine = Math.round(-o.posZ * 1.5 + (roll() * 2 - 1) * 25);
+        } else {
+          if (Number.isFinite(o.pos)) o.pos = Math.round(Math.max(20, Math.min(122, o.pos + (roll() * 2 - 1) * 26)));
+          if (Number.isFinite(o.damp)) o.damp = Math.round(Math.max(10, Math.min(88, o.damp + (roll() * 2 - 1) * 24)));
+          if (Number.isFinite(o.posZ)) o.posZ = Math.round(Math.max(0, Math.min(80, o.posZ + (roll() * 2 - 1) * 35)));
+          if (Number.isFinite(o.breath) && (name === 'Blown bottle' || name === 'Whistle' || name === 'Shehnai')) o.breath = Math.round(5 + roll() * 65);
+        }
+      }
+      const y = renderNote(p, key, vel, name === 'Melodic tom' || name === 'Taiko' ? 1.2 : 1.0);
+      const found = N.find(y, SR).find(q => !q.why) || { start: 0.2, end: 1.2, key, cents: 0, sustained: name !== 'Melodic tom' && name !== 'Taiko' };
+      // Keep the true pitch when hearing drum/bass models whose modes can confuse raw YIN.
+      const note = { ...found, key: found.key ?? key };
+      for (const v of rows(y, note, roll, augs)) { data.push({ c, v }); ++added; }
+    }
+    if (isExt || name === 'Trumpet' || name === 'Finger bass') console.log(`  ${name.padEnd(18)} ${added} frames`);
+  }
+
+  const byClass = Array.from({ length: C }, () => []);
+  for (const d of data) byClass[d.c].push(d.v);
+  const extIdx = EXT_NAMES.map(n => allNames.indexOf(n)).filter(c => byClass[c].length);
+  const ancIdx = ANCHORS.map(n => allNames.indexOf(n)).filter(c => c >= 0 && byClass[c].length);
+  // Precompute frozen base features (h0 and o0) for every sample once.
+  const zOf = v => Float64Array.from(v, (q, i) => Math.max(-4, Math.min(4, (q - cur.mean[i]) / cur.sd[i])));
+  const pre = byClass.map(list => list.map(v => {
+    const z = zOf(v), h0 = new Float64Array(H0), o0 = new Float64Array(C0);
+    for (let j = 0; j < H0; ++j) { let s = baseB1[j]; for (let i = 0; i < F; ++i) s += baseW1[j * F + i] * z[i]; h0[j] = s > 0 ? s : 0; }
+    for (let c = 0; c < C0; ++c) { let s = baseB2[c]; for (let j = 0; j < H0; ++j) s += baseW2[c * H0 + j] * h0[j]; o0[c] = s; }
+    return { z, h0, o0 };
+  }));
+
+  // Trainable parameters: new hidden layer (H1 x F, H1) and new output rows (C1 x H, C1).
+  const some = (n, k) => Float64Array.from({ length: n }, () => (roll() + roll() + roll() - 1.5) * k);
+  const P = [some(H1 * F, 0.8 / Math.sqrt(F)), new Float64Array(H1), some(C1 * H, 0.4 / Math.sqrt(H)), new Float64Array(C1)];
+  const m = P.map(a => new Float64Array(a.length)), v = P.map(a => new Float64Array(a.length)), g = P.map(a => new Float64Array(a.length));
+  const steps = 4500, batch = 64, decay = 8e-4;
+  for (let t = 1; t <= steps; ++t) {
+    g.forEach(a => a.fill(0));
+    for (let b = 0; b < batch; ++b) {
+      // Half extended classes, half anchor negatives (with extra draws on Trumpet and Finger bass).
+      let c;
+      if (b % 2 === 0) c = extIdx[Math.floor(roll() * extIdx.length)];
+      else if (roll() < 0.14) c = allNames.indexOf(roll() < 0.5 ? 'Trumpet' : 'Finger bass');
+      else c = ancIdx[Math.floor(roll() * ancIdx.length)];
+      const list = pre[c], item = list[Math.floor(roll() * list.length)];
+      const z = new Float64Array(F), h = new Float64Array(H), o = new Float64Array(C), e1 = new Float64Array(H1);
+      for (let i = 0; i < F; ++i) z[i] = Math.max(-4, Math.min(4, item.z[i] + 0.15 * (roll() + roll() - 1)));
+      h.set(item.h0, 0);
+      for (let j = 0; j < H1; ++j) { let s = P[1][j]; for (let i = 0; i < F; ++i) s += P[0][j * F + i] * z[i]; h[H0 + j] = s > 0 && roll() > 0.1 ? s / 0.9 : 0; }
+      o.set(item.o0, 0);
+      for (let k = 0; k < C1; ++k) { let s = P[3][k]; for (let j = 0; j < H; ++j) s += P[2][k * H + j] * h[j]; o[C0 + k] = s; }
+      const prob = G.softmax(o);
+      for (let k = 0; k < C1; ++k) {
+        const target = (C0 + k === c) ? 0.98 : 0.0;
+        const d = prob[C0 + k] - target;
+        g[3][k] += d;
+        for (let j = 0; j < H; ++j) {
+          g[2][k * H + j] += d * h[j];
+          if (j >= H0) e1[j - H0] += d * P[2][k * H + j];
+        }
+      }
+      for (let j = 0; j < H1; ++j) if (h[H0 + j] > 0) {
+        g[1][j] += e1[j];
+        for (let i = 0; i < F; ++i) g[0][j * F + i] += e1[j] * z[i];
+      }
+    }
+    const rate = 0.005 * (1 - 0.92 * t / steps);
+    P.forEach((p, k) => {
+      const cap = k === 0 ? 127 * s1 : k === 2 ? 127 * s2 : 1e9;
+      for (let i = 0; i < p.length; ++i) {
+        const d = g[k][i] / batch;
+        m[k][i] = 0.9 * m[k][i] + 0.1 * d;
+        v[k][i] = 0.999 * v[k][i] + 0.001 * d * d;
+        p[i] -= rate * (m[k][i] / (1 - 0.9 ** t) / (Math.sqrt(v[k][i] / (1 - 0.999 ** t)) + 1e-8) + (k % 2 ? 0 : decay * 10 * p[i]));
+        if (p[i] > cap) p[i] = cap; else if (p[i] < -cap) p[i] = -cap;
+      }
+    });
+  }
+
+  // Reassemble bit-exact base int8 weights + newly trained rows under the exact base scales.
+  const q = (val, sc) => Math.max(-127, Math.min(127, Math.round(val / sc)));
+  const w1 = new Int8Array(H * F);
+  w1.set(oldW1.subarray(0, H0 * F), 0);
+  for (let i = 0; i < H1 * F; ++i) w1[H0 * F + i] = q(P[0][i], s1);
+  const w2 = new Int8Array(C * H);
+  for (let c = 0; c < C0; ++c) for (let j = 0; j < H0; ++j) w2[c * H + j] = oldW2[c * cur.hidden + j];
+  for (let k = 0; k < C1; ++k) for (let j = 0; j < H; ++j) w2[(C0 + k) * H + j] = q(P[2][k * H + j], s2);
+  const round = l => Array.from(l, x => +x.toFixed(3));
+  const net = {
+    names: allNames,
+    hidden: H,
+    trust: cur.trust,
+    mean: cur.mean,
+    sd: cur.sd,
+    one: { scale: s1, w: Buffer.from(w1.buffer).toString('base64'), b: [...cur.one.b.slice(0, H0), ...round(P[1])] },
+    two: { scale: s2, w: Buffer.from(w2.buffer).toString('base64'), b: [...cur.two.b.slice(0, C0), ...round(P[3])] }
+  };
+  writeFileSync(NET, `// Written by tools/fit/guess.mjs (base from LEARN, extended by \`node tools/fit/guess.mjs extend\`): the weights of ui/fit-guess.js.\n(function (root) { root.S88FitGuessNet = ${JSON.stringify(net)};\nif (typeof module !== 'undefined') module.exports = root.S88FitGuessNet; })(typeof window !== 'undefined' ? window : globalThis);\n`);
+  console.log(`Extended ${C0} -> ${C} classes (${H0} -> ${H} hidden): ${statSync(NET).size} bytes`);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [what, a, b] = process.argv.slice(2), show = process.argv.includes('--table');
   if (what === 'hear') await hear(+(a || 0), +(b || 1));
@@ -185,7 +388,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const net = learn([...kept('learn'), ...kept('models')]);
     writeFileSync(NET, `// Written by tools/fit/guess.mjs, from recordings that are not here: the weights of ui/fit-guess.js.\n(function (root) { root.S88FitGuessNet = ${JSON.stringify(net)};\nif (typeof module !== 'undefined') module.exports = root.S88FitGuessNet; })(typeof window !== 'undefined' ? window : globalThis);\n`);
     console.log(`${statSync(NET).size} bytes`);
-  } else if (what === 'judge') { const t = tally(trials(kept('judge')), order(G.unpack(require(NET)))); console.log(t.says); if (show) { console.log(table(t.by)); console.log(sureness(trials(kept('judge')), () => G.unpack(require(NET)))); } }
+  } else if (what === 'extend') await extend();
+  else if (what === 'judge') { const t = tally(trials(kept('judge')), order(G.unpack(require(NET)))); console.log(t.says); if (show) { console.log(table(t.by)); console.log(sureness(trials(kept('judge')), () => G.unpack(require(NET)))); } }
   else if (what === 'cross') {
     // (an instrument with one library only is judged when that one is left out: only the models have told of it)
     const all = kept('learn'), models = kept('models'), folds = 5, list = [], nets = new Map();
@@ -194,5 +398,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       for (const t of trials(all.filter(out))) { nets.set(t, net); list.push(t); }
     }
     const t = tally(list, q => order(nets.get(q))(q)); console.log(t.says); console.log(sureness(list, q => nets.get(q))); if (show) console.log(table(t.by));
-  } else console.log('hear | cross | learn | judge');
+  } else console.log('hear | cross | learn | extend | judge');
 }

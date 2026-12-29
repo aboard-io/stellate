@@ -481,7 +481,7 @@ settings an instrument has on the page. So what it finds is an ordinary preset.
 
 | File | What it does |
 | --- | --- |
-| `wasm/build_fit.sh` | builds `ui/s88fit.js` and `ui/s88fit.wasm` from `fit_core.cpp` and `fit_wasm.cpp`: 709 KB, 303 KB compressed. It is a file of its own, loaded when a search begins |
+| `wasm/build_fit.sh` | builds `ui/s88fit.js` + `ui/s88fit.wasm` (melodic models) and the lazy `ui/s88fit-drums.js` + `ui/s88fit-drums.wasm` (loaded only when fitting a drum) from `fit_core.cpp` and `fit_wasm.cpp` |
 | `ui/fit-notes.js` | cuts a recording into notes, finds each pitch, and says why a note cannot be used |
 | `ui/fit-guess.js`, `ui/fit-guess-net.js` | which instrument the notes are most like, and how likely; the weights, 13 KB, written by `tools/fit/guess.mjs` |
 | `ui/fit-job.js` | the job for one instrument: which settings move and how far, the weights, the preset at the end |
@@ -532,8 +532,11 @@ what it learns, and all there is for fourteen instruments with no recording ther
 
     STELLATE_REF=... node tools/fit/guess.mjs hear      # measure the recordings (ten minutes on three processes: hear 0 3, 1 3, 2 3)
     node tools/fit/guess.mjs cross --table              # each library guessed by a network that never heard it: choose by this
-    node tools/fit/guess.mjs learn                      # write the weights
+    node tools/fit/guess.mjs learn                      # write the 65-class, 48-hidden base weights
+    node tools/fit/guess.mjs extend                     # deterministically extend the frozen 65x48 base to 77 classes / 72 hidden using ui/s88engine.wasm
     node tools/fit/guess.mjs judge --table              # another maker's library, never learned from
+
+`extend` keeps all 65×48 base int8 weights and layer scales intact (zero change to the base logits) and trains 24 added hidden units and 12 output rows (the 5 offered additions — Cornett, Shehnai, Blown bottle, Whistle, Melodic tom — plus 7 out-of-catalog guard classes including Fretless bass and Taiko) against 42 anchor base models rendered only by `ui/s88engine.wasm` with a fixed seed (`dice(2026)`). Running `node tools/fit/guess.mjs extend` repeatedly is idempotent and reproduces `ui/fit-guess-net.js` byte-for-byte. When an out-of-catalog guard class wins probability mass in the full 77-class softmax, `ui/fit-guess.js` dilutes the allowed-catalog probabilities toward uniform so a wrong instrument never exceeds the 70 % confidence threshold.
 
 | Four notes a trial, means over the instruments | First | Among four | Right family |
 | --- | --- | --- | --- |

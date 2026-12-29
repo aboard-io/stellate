@@ -5,8 +5,8 @@
 'use strict';
 /** which instrument the notes sound like (ui/fit-guess.js): a second for a dozen notes, without the module */
 const guess = ({ samples, rate, notes, names }) => { const G = globalThis.S88FitGuess; return G.guess(notes.map(n => G.hear(samples, rate, n)), names); };
-/** what the module answers, as one function of a message. fit: the module, ready */
-function answers(fit) {
+/** what one wasm module answers, as one function of a message. fit: the module, ready */
+function single(fit) {
   const P = fit._s88fit_parts();
   let notes = 0, dims = 0, had = 0, held = 0;
   // one block of memory, grown as needed, for whatever goes in or out
@@ -75,15 +75,37 @@ function answers(fit) {
     }
   };
 }
+/** Route non-drum jobs to the main module and drum jobs to the lazy drum module when provided. */
+function answers(fit, getDrums = null) {
+  const base = single(fit);
+  let drums = null, active = base;
+  const loadDrums = () => (drums ||= Promise.resolve(getDrums()).then(single));
+  return {
+    find: base.find,
+    guess: base.guess,
+    async open(msg) {
+      active = msg?.job?.drum && getDrums ? await loadDrums() : base;
+      return active.open(msg);
+    },
+    features: msg => active.features(msg),
+    score: msg => active.score(msg),
+    hear: msg => active.hear(msg),
+    begin: msg => active.begin(msg),
+    ask: msg => active.ask(msg),
+    tellCheap: msg => active.tellCheap(msg),
+    tellFull: msg => active.tellFull(msg)
+  };
+}
 if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess-net.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
 try { w.importScripts('faults.js'); } catch { /* it works without it */ }
 w.importScripts('s88fit.js?5', 'fit-notes.js?3', 'fit-guess-net.js?1', 'fit-guess.js?1');
-let ready = null;
-const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?6' }).then(answers));
+let ready = null, drumsMod = null;
+const initDrums = () => (drumsMod ||= (w.importScripts('s88fit-drums.js'), w.S88FitDrums({ locateFile: () => 's88fit-drums.wasm' })));
+const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?6' }).then(m => answers(m, initDrums)));
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {
   try {
-    const value = ask === 'find' ? globalThis.S88FitNotes.find(rest.samples, rest.rate) : ask === 'guess' ? guess(rest) : (await init())[ask](rest);
+    const value = ask === 'find' ? globalThis.S88FitNotes.find(rest.samples, rest.rate) : ask === 'guess' ? guess(rest) : await (await init())[ask](rest);
     const xfer = [];
     if (value?.audio) xfer.push(value.audio.buffer);
     if (value?.parts) xfer.push(value.parts.buffer);

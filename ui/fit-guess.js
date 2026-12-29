@@ -116,7 +116,15 @@ function guess(heard, allowed = null, net = (ready ||= unpack(root.S88FitGuessNe
   for (const v of notes) softmax(logits(net, v)).forEach((p, c) => { sums[c] += Math.log(p + 1e-4); });
   const can = net.names.map((name, c) => ({ name, c })).filter(q => !allowed || allowed.includes(q.name));
   if (!can.length) return [];
-  const p = softmax(can.map(q => sums[q.c] / notes.length * net.trust * Math.sqrt(notes.length)));
+  const scale = net.trust * Math.sqrt(notes.length) / notes.length;
+  const raw = softmax(can.map(q => sums[q.c] * scale));
+  let p = raw;
+  if (allowed && can.length < net.names.length) {
+    // Out-of-catalog classes (e.g. Fretless bass) keep their mass in the full network so a rejected instrument never claims >70% certainty.
+    const full = softmax(Array.from(sums, s => s * scale));
+    const mass = can.reduce((s, q) => s + full[q.c], 0);
+    if (mass < 1) p = raw.map(v => mass * v + (1 - mass) / can.length);
+  }
   return can.map((q, i) => ({ name: q.name, p: p[i] })).sort((a, b) => b.p - a.p);
 }
 const api = { hear, guess, logits, softmax, unpack };

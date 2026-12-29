@@ -3,7 +3,7 @@
 //   node tests/browser/model.mjs            SHOTS=dir keeps pictures. SLOW=4 makes the page and every worker
 //   take four times as long over everything, and says how long it all took. BROWSER=webkit runs it there
 import { chromium, home, root, serve, webkit } from './site.mjs';
-import { record, named } from '../model-recording.mjs';
+import { record, recordEngine, named } from '../model-recording.mjs';
 import { writeWav } from '../../tools/wind_measure.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -187,10 +187,16 @@ try {
     await third.click();
     await state(`!s.busy && s.start && s.model.name === ${JSON.stringify(name3)}`);
     assert.doesNotMatch(await says.innerText(), /Hard to tell/);
-    // Cornett and Melodic tom: end-to-end guess, fit, keep, reopen after reload, play in song, undo, and wrong-instrument refusal
+    // Cornett and Melodic tom: shipped-engine fixtures, end-to-end guess, fit, keep, reopen after reload, play in song, undo, and wrong-instrument refusal
     if (width === 1366) {
-      const corRec = await record(named('Cornett'), [60, 64, 67, 72], { pos: 64, posY: 56, posZ: 50, damp: 20, cons: 18 });
-      const tomRec = await record(named('Melodic tom'), [45, 50, 55, 60], { pos: 108, posZ: 40, fine: -20, env: { a: 0, d: 380, s: 0, r: 900 } });
+      const patchWith = (m, set) => {
+        const p = structuredClone(m.patch), { env, ...rest } = set;
+        Object.assign(p.ops[0], rest);
+        if (env) p.ops[0].env = { ...p.ops[0].env, ...env };
+        return p;
+      };
+      const corRec = await recordEngine(patchWith(named('Cornett'), { pos: 68, posY: 58, posZ: 62, damp: 64, cons: 28, env: { a: 60 } }), [60, 64, 67, 72], { dur: 1.1, gap: 1.6 });
+      const tomRec = await recordEngine(patchWith(named('Melodic tom'), { pos: 102, posZ: 34, fine: -35, env: { a: 0, d: 1800, s: 0, r: 900 } }), [45, 50, 55, 60], { dur: 1.2, gap: 1.7 });
       const corFile = { name: 'cornett.wav', mimeType: 'audio/wav', buffer: Buffer.from(writeWav(48000, corRec.x)) };
       const tomFile = { name: 'tom.wav', mimeType: 'audio/wav', buffer: Buffer.from(writeWav(48000, tomRec.x)) };
       for (const [label, f, key, savedName] of [['Cornett', corFile, 64, 'Saved cornett'], ['Melodic tom', tomFile, 50, 'Saved tom']]) {
@@ -202,7 +208,7 @@ try {
         await state('s.made');
         const nr = await page.evaluate(() => window.S88App.modelFrom.nearness());
         console.log(`1366 ${label}: held ${nr.was.toFixed(1)} dB -> ${nr.now.toFixed(1)} dB`);
-        assert.ok(nr.now < nr.was * 0.5 && nr.now < 2.5, `${label}: ${nr.was} -> ${nr.now}`);
+        assert.ok(nr.now < nr.was * 0.5 && nr.now < 1.5, `${label}: ${nr.was} -> ${nr.now}`);
         await at('keep').click();
         const nm = page.locator('.pl-pop input');
         await nm.fill(savedName);

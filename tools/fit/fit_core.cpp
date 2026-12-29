@@ -411,13 +411,31 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
             if (k >= env.size()) break;
             F.fall.push_back(std::max(-45.0, env[k] - top));
         }
-        // Resting fundamental pitch after the head settles (0.14..0.45 s), searching -120..+240 cents around f0nom.
+        // Resting fundamental pitch after the head settles (140..360 ms, independent of note length), searching -180..+280 cents around f0nom.
         const double durS = double(len) / sr;
-        int NL = pow2(std::max(4096.0, 8.0 * sr / f0nom));
-        while (NL > 2048 && size_t(NL) > len) NL >>= 1;
-        const double tBody = std::min(std::max(ta + 0.16, ta + (durS - ta) * 0.35), std::max(ta + 0.08, durS - NL / (2.0 * sr)));
-        const long mid = std::clamp(long(tBody * sr) - NL / 2, 0L, std::max(0L, long(len) - NL));
-        spectrum(x, len, mid, NL, sr, sc);
+        const size_t pStart = std::min(len, size_t(std::lround((ta + 0.14) * sr)));
+        const size_t pEnd = std::min(len, size_t(std::lround((ta + 0.36) * sr)));
+        const size_t wStart = pEnd > pStart + size_t(0.06 * sr) ? pStart : std::min(len, size_t(std::lround((ta + 0.06) * sr)));
+        const size_t wLen = len > wStart ? std::min(len - wStart, size_t(std::lround(0.22 * sr))) : 0;
+        const int NL = cheap ? 16384 : 32768;
+        if (wLen < 256) return F;
+        {
+            Scratch::Plan& pl = getPlan(sc, NL, sr);
+            sc.fftBuf.assign(size_t(NL), 0.0);
+            for (size_t i = 0; i < wLen; ++i) {
+                const double win = 0.5 - 0.5 * s88m::cos(TWO_PI * double(i) / double(wLen));
+                sc.fftBuf[i] = double(x[wStart + i]) * win;
+            }
+            const int rc = rfft_forward(pl.rfft, sc.fftBuf.data(), 1.0);
+            (void)rc;
+            sc.power.resize(size_t(NL / 2 + 1));
+            sc.power[0] = sc.fftBuf[0] * sc.fftBuf[0];
+            for (int k = 1; k < NL / 2; ++k) {
+                const double re = sc.fftBuf[size_t(2 * k - 1)], im = sc.fftBuf[size_t(2 * k)];
+                sc.power[size_t(k)] = re * re + im * im;
+            }
+            sc.power[size_t(NL / 2)] = sc.fftBuf[size_t(NL - 1)] * sc.fftBuf[size_t(NL - 1)];
+        }
         const std::vector<double>& PL = sc.power;
         const auto peakHz = [&](const std::vector<double>& P, int N, double fLo, double fHi) {
             const int kLo = std::max(1, int(std::floor(fLo * N / sr)));
@@ -431,7 +449,7 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
             const double off = den < 0 ? std::clamp(0.5 * (l - r) / den, -0.5, 0.5) : 0.0;
             return (pk + off) * sr / N;
         };
-        const double fBody = peakHz(PL, NL, f0nom * s88m::pow(2.0, -120.0 / 1200.0), std::min(sr * 0.45, f0nom * s88m::pow(2.0, 240.0 / 1200.0)));
+        const double fBody = peakHz(PL, NL, f0nom * s88m::pow(2.0, -180.0 / 1200.0), std::min(sr * 0.45, f0nom * s88m::pow(2.0, 280.0 / 1200.0)));
         F.cents = 1200.0 * s88m::log2(std::max(20.0, fBody) / f0nom);
         F.f0 = f0nom * s88m::pow(2.0, F.cents / 1200.0);
         F.wideCents = F.cents;
@@ -448,14 +466,14 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
             gDen += p;
         }
         F.glide = gDen > 0 ? std::clamp(gNum / gDen, -50.0, 450.0) : 0.0;
-        // Full-hit third-octave bands (ta + 22 ms .. min(dur, ta + 450 ms)) so impact & body modes align identically with or without pre-roll.
-        const int N = 2048;
+        // Full-hit third-octave bands at 4096-point resolution aligned to strike onset.
+        const int N = 4096;
         Scratch::Plan& stPlan = getPlan(sc, N, sr);
         double bandP[NBAND] = {};
-        const double step = cheap ? 0.04 : 0.02;
-        const double tEnd = std::min(durS, ta + 0.45);
+        const double step = cheap ? 0.042667 : 0.021333;
+        const double tEnd = std::min(durS, ta + (cheap ? 0.50 : 1.15));
         int frames = 0;
-        for (double t = ta + 0.022; t < tEnd; t += step) {
+        for (double t = ta + 0.042667; t <= tEnd; t += step) {
             const long pos = std::clamp(long(t * sr) - N / 2, 0L, std::max(0L, long(len) - N));
             spectrum(x, len, pos, N, sr, sc);
             const int8_t* bi = stPlan.bandIdx.data();
@@ -475,8 +493,10 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
         // Harmonics on the body window (for completeness / diagnostics; weighted low for drums).
         double nh = -45.0;
         const int maxH = std::max(1, std::min(20, int(10500.0 / F.f0)));
-        spectrum(x, len, mid, NL, sr, sc);
-        harmonics(sc.power, NL, sr, F.f0, maxH, sc, nh, true);
+        const int NH = 4096;
+        const long mid = std::clamp(long(wStart + wLen / 2) - NH / 2, 0L, std::max(0L, long(len) - NH));
+        spectrum(x, len, mid, NH, sr, sc);
+        harmonics(sc.power, NH, sr, F.f0, maxH, sc, nh, true);
         double htot = 0;
         for (double v : sc.amp) htot += v;
         F.harm.resize(sc.amp.size());
@@ -691,6 +711,19 @@ constexpr Dial DIALS[] = { { "op.pos", &Op::pos }, { "op.posY", &Op::posY }, { "
 constexpr int CTL = 16; // (the engine's control rate, EngineImpl.h)
 double cutHz(double cut) { return 20 * s88m::pow(2.0, cut / 127 * 9.8); } // (Synth.cpp's CUTOFF)
 
+// Match Engine::start -> kindStart (Synth.cpp:623) first-note rnd(0) from seeds[0]=0x1234567u
+// (v.rnd + LFO1/2 lfoHold + op0 drift + op0 ph[0..7] + kindStart = 13 xorshift32 draws).
+inline uint32_t engineFirstVoiceSeed() {
+    uint32_t s = 0x1234567u;
+    for (int i = 0; i < 13; ++i) { s ^= s << 13; s ^= s >> 17; s ^= s << 5; }
+    return s;
+}
+inline bool usesEngineSeed(int type, int wave) {
+    return (type == OP_PHYS && wave == 45)
+        || (type == OP_BRASS && wave == 5)
+        || (type == OP_WIND && (wave == 17 || wave == 19 || wave == 20));
+}
+
 // Any model of Kinds.h as the engine plays it for a preset of one operator: its settings, its envelope and VEL (where the
 // model has no loudness of its own), then the patch's two filters, a TILT and a PEAK, which carry the recording's colour.
 void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std::vector<float>& y) {
@@ -727,7 +760,7 @@ void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std:
     c.key = c.hz = 440.0 * s88m::pow(2.0, (n.key - 69) / 12.0);
     if (o.ratio != 3) c.hz *= RATIOS[std::clamp(o.ratio, 0, int(std::size(RATIOS)) - 1)];
     if (o.coarse != 0 || o.fine != 0) c.hz *= s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
-    c.seed = 12345;
+    c.seed = usesEngineSeed(j.type, n.model) ? engineFirstVoiceSeed() : 12345u;
     c.pos = kind::clip(o.pos / 127, 0, 1);
     c.posY = kind::clip(o.posY / 127, 0, 1);
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
@@ -746,12 +779,14 @@ void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std:
     if (bumps) { bump.set(isd::FILTER_PEAK, std::min(cutHz(at), sr * .45), wide / 127, peak / 127, sr, 0); }
     // A bowed string's whole voice goes into its body (Engine::renderWood), which hangs on after it.
     const int box = j.type == OP_PHYS && n.model >= 9 && n.model <= 12 ? n.model - 9 : -1;
+#ifndef S88_FIT_DRUMS
     if (box >= 0) {
         if (sc.woodRate != sr) { for (auto& w : sc.woods) w.reset(); sc.woodRate = sr; }
         if (!sc.woods[box]) { sc.woods[box] = std::make_unique<wood::Voicing>(); wood::make(*sc.woods[box], box, sr); }
         sc.body.rest();
         sc.body.model = box;
     }
+#endif
     // The hand that holds the bow is never still (KindVoice.cpp, perform): it is part of what a violin sounds like.
     const double hz = c.hz;
     const auto hand = [&](int at) {
@@ -779,6 +814,7 @@ void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std:
         c.env = own ? 1.f : env;
         kind::control(sc.voiceSt, sc.voiceBuf, c);
         const float to = own ? gain : gain * env;
+        if (i == 0 && j.drum) was = to; // match Synth.cpp:1820 ("A note's first block is there at once")
         for (int k = 0; k < m; ++k) {
             float v = kind::tickCopy(sc.voiceSt, sc.voiceBuf, 0, 0);
             if (!std::isfinite(v)) v = 0;
@@ -788,12 +824,31 @@ void renderOp(const Job& j, const Note& n, const ParamList& P, Scratch& sc, std:
             y[size_t(i + k)] = v;
         }
         was = to;
+#ifndef S88_FIT_DRUMS
         if (box >= 0) {
             float l[CTL] = {}, r[CTL] = {}, x[CTL] = {};
             std::copy_n(&y[size_t(i)], m, x);
             const unsigned busy = c.held ? 1u << int((strings::Body::notch(box + 1, n.key) + 1) * 1.5f + .5f) : 0;
             sc.body.run(*sc.woods[box], x, l, r, m, o.dens / 50, o.breath * o.breath / 2500, busy, sr);
             for (int k = 0; k < m; ++k) y[size_t(i + k)] = .5f * (l[k] + r[k]);
+        }
+#endif
+    }
+    // Match Engine's track 5 Hz DC blocker (Engine.cpp) and master 120 Hz mono-bass allpass (Master.cpp) on drums.
+    if (j.drum) {
+        const float R = 1.f - float(2.0 * PI * 5.0 / sr);
+        float dx1 = 0, dy1 = 0;
+        const double w0 = 2.0 * PI * 120.0 / sr, al = s88m::sin(w0) / (2.0 * 0.70710678), a0 = 1.0 + al;
+        const double b0 = (1.0 - al) / a0, b1 = -2.0 * s88m::cos(w0) / a0, b2 = (1.0 + al) / a0;
+        double s1 = 0, s2 = 0;
+        for (int i = 0; i < N; ++i) {
+            const float x = y[size_t(i)];
+            dy1 = x - dx1 + R * dy1;
+            dx1 = x;
+            const double v = dy1, out = b0 * v + s1;
+            s1 = b1 * v - b1 * out + s2;
+            s2 = b2 * v - b0 * out;
+            y[size_t(i)] = float(out);
         }
     }
 }
@@ -855,7 +910,7 @@ void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, 
     c.op = &o; c.wave = wave; c.sr = sr; c.note = n.key;
     c.vel = float(gval(n, P, "vel", 100) / 127.0);
     c.hz = 440.0 * s88m::pow(2.0, (n.key - 69) / 12.0);
-    c.seed = 12345;
+    c.seed = usesEngineSeed(j.type, n.model) ? engineFirstVoiceSeed() : 12345u;
     const auto set = [&](double t) {
         c.pos = kind::clip(float(gval(n, P, "breath", o.pos, t)) / 127.0f, 0.f, 1.f);
         c.posY = kind::clip(float(gval(n, P, "lip", o.posY)) / 127.0f, 0.f, 1.f);
@@ -925,7 +980,7 @@ Parts compare(const Job& j, const Note& nt, const Feat& r, const Feat& m, bool c
     p.B = n ? s / n : 0;
     p.cents = m.cents; p.level = m.level; p.centroid = m.centroid; p.nhr = m.nhr;
     p.dCents = m.cents - (std::isfinite(r.cents) ? r.cents : 0);
-    if (j.drum) p.C = (std::max(0.0, std::fabs(p.dCents) - j.cDead) + std::max(0.0, std::fabs(m.glide - r.glide) - 8.0)) / 10.0;
+    if (j.drum) p.C = (std::max(0.0, std::fabs(p.dCents) - j.cDead) * 2.0 + std::max(0.0, std::fabs(m.glide - r.glide) - 6.0) * 0.5) / 10.0;
     if (nt.wD > 0) {
         s = 0;
         const size_t nd = std::min(r.fall.size(), m.fall.size());

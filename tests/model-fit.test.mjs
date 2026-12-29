@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { render, writeWav } from '../tools/wind_measure.mjs';
-import { catalog, named, port, record } from './model-recording.mjs';
+import { catalog, maxBandDiff, measureBands, named, port, record, recordEngine, renderEngineNote } from './model-recording.mjs';
 import { native, buildNative } from '../tools/fit/fit.mjs';
 
 const require = createRequire(import.meta.url), ui = new URL('../ui/', import.meta.url).pathname;
@@ -54,7 +54,9 @@ const ok = words => console.log('ok ' + words);
   }
   assert.deepEqual(unsupported.sort(), [
     'agogo', 'bagpipe', 'bandoneon', 'brass-section', 'distortion-guitar',
-    'gm-kit', 'kettle-drum', 'overdriven-guitar', 'rock-organ', 'woodblock'
+    'fretless-bass', 'gm-kit', 'guitar-harmonics', 'kettle-drum', 'muted-guitar',
+    'overdriven-guitar', 'popped-bass', 'rock-organ', 'shamisen', 'slap-bass',
+    'taiko', 'woodblock'
   ]);
   ok('all family voices expose a raw resonator and supported models reach the recording room');
 }
@@ -88,24 +90,40 @@ assert.ok(notes[kept[0]].key > 45 && notes[kept[0]].key < 64);
 assert.deepEqual(N.held(notes.slice(0, 2)), []);
 ok('five notes are found where they begin, at their pitch; hiss and clipping are named, one note is kept back');
 
-// which instrument it is: the models themselves, one of each kind, and the recording above with its settings moved
+// which instrument it is: the models themselves (rendered by the shipped engine), and wrong-instrument confidence guard
 {
   const p = port(), names = catalog.map(m => m.name), guess = async (samples, notes) => p.ask('guess', { samples, rate: R, notes, names });
   assert.equal((await guess(x, notes))[0].name, 'Nylon guitar');
+  const allPatches = JSON.parse(readFileSync(ui + 'presets/patches.json', 'utf8'));
+  const patchOf = name => {
+    const f = allPatches.find(q => q.name === name + ', model');
+    const out = f.patch.instrument ? J.resonator(f.patch) : structuredClone(f.patch);
+    out.player = 0;
+    return out;
+  };
   for (const [name, keys] of [
     ['Cello', [43, 50, 57]], ['Alto sax', [55, 62, 69]], ['Trumpet', [60, 67, 74]], ['Marimba', [48, 58, 67]],
     ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]],
-    ['Cornett', [60, 64, 67, 72]], ['Melodic tom', [45, 50, 55, 60]],
-    ['Taiko', [43, 48, 53]], ['Shehnai', [60, 65, 70]], ['Shamisen', [55, 62, 69]], ['Whistle', [72, 79, 86]]
+    ['Cornett', [60, 64, 67, 72]], ['Shehnai', [60, 65, 70, 74]], ['Blown bottle', [60, 65, 70, 75]],
+    ['Whistle', [72, 76, 80, 84]], ['Melodic tom', [45, 50, 55, 60]]
   ]) {
-    const rec = await record(named(name), keys, {}), said = await guess(rec.x, N.find(rec.x, R));
+    const rec = await recordEngine(named(name).patch, keys, { dur: 1.1, gap: 1.6 });
+    const said = await guess(rec.x, N.find(rec.x, R).filter(n => !n.why));
     assert.ok(said.slice(0, 4).some(q => q.name === name), name + ': ' + said.slice(0, 4).map(q => q.name));
-    if (name === 'Cornett' || name === 'Melodic tom') assert.equal(said[0].name, name, name + ' first guess');
+    if (['Trumpet', 'Cornett', 'Shehnai', 'Blown bottle', 'Whistle', 'Melodic tom'].includes(name))
+      assert.equal(said[0].name, name, name + ' first guess (got ' + said[0].name + ')');
+    assert.ok(Math.abs(said.reduce((s, q) => s + q.p, 0) - 1) < 1e-6);
+  }
+  // Wrong / removed instruments (including Fretless bass against Finger bass) must never exceed 70% confidence.
+  for (const [name, keys] of [['Fretless bass', [36, 41, 45]], ['Fretless bass', [36, 40, 43, 47]], ['Taiko', [41, 45, 48, 52]], ['Slap bass', [36, 41, 45]], ['Muted guitar', [50, 55, 60, 64]]]) {
+    const rec = await recordEngine(patchOf(name), keys, { dur: 1.1, gap: 1.6 });
+    const said = await guess(rec.x, N.find(rec.x, R).filter(n => !n.why));
+    assert.ok(said[0].p <= J.SURE, `${name} wrongly exceeded 70%: ${said[0].name} ${(said[0].p * 100).toFixed(1)}%`);
     assert.ok(Math.abs(said.reduce((s, q) => s + q.p, 0) - 1) < 1e-6);
   }
   assert.deepEqual((await p.ask('guess', { samples: x, rate: R, notes, names: ['Harp', 'Oboe'] })).map(q => q.name), ['Harp', 'Oboe']);
 }
-ok('the guess knows the models, as likelihoods that add up to one');
+ok('the guess knows the models (Trumpet first, 5 additions first, wrong instruments <= 70%), as likelihoods that add up to one');
 
 // 2. the search
 const recordings = notes.map(n => J.cut(x, n)), s1 = Search(1, port), heard = [];
@@ -149,59 +167,72 @@ assert.ok(part.best.away.fit < part.start.away.fit && part.evals < 100, 'Stop ke
 }
 ok('the search finds a known guitar again, guards held-out notes, and stops when told');
 
-// 2b. Cornett, Melodic tom (multi-hit, single hit, multi-strength), and wrong-instrument refusal
+// 2b. Shipped-engine parity (<= 0.5 dB) and truly unseen-note recovery (<= 1.5 dB per active third-octave band, <= 5 cents)
+// for all five newly qualified models, plus lazy drum module loading and wrong-instrument refusal
 {
-  const gp = port(), names = catalog.map(m => m.name);
+  let drumLoads = 0;
+  const gp = port(() => { ++drumLoads; }), names = catalog.map(m => m.name);
   globalThis.window = globalThis;
   require('../ui/model.js');
-  const synth = async (model, keys, set, { vels = null, dur = 1.0, gap = 1.5 } = {}) => {
-    const base = structuredClone(model.patch), { env, ...rest } = set;
+  const patchWith = (model, set) => {
+    const base = structuredClone(model.patch), { env, tone, ...rest } = set;
     Object.assign(base.ops[0], rest);
     if (env) base.ops[0].env = { ...base.ops[0].env, ...env };
-    const patch = globalThis.S88.patch(base), out = new Float32Array(Math.round((keys.length * gap + 1.2) * R));
-    for (let i = 0; i < keys.length; ++i) {
-      const start = Math.round((0.25 + i * gap) * R);
-      const { data } = await render({ patch, key: keys[i], vel: vels ? vels[i] : 96, dur, tail: 0.3, sr: R });
-      for (let j = 0; j < Math.min(data.length, out.length - start); ++j) out[start + j] += data[j];
-    }
-    return out;
+    if (tone) Object.assign(base, tone);
+    return globalThis.S88.patch(base);
   };
-  // Cornett recovery + held-out
-  const cor = named('Cornett'), corSet = { pos: 64, posY: 56, posZ: 50, damp: 20, cons: 18 };
-  const cx = await synth(cor, [60, 64, 67, 72], corSet, { dur: 1.3, gap: 1.8 });
-  const cn = N.find(cx, R).filter(n => !n.why), ck = N.held(cn), cr = cn.map(n => J.cut(cx, n));
-  assert.equal(cn.length, 4);
-  assert.equal((await gp.ask('guess', { samples: cx, rate: R, notes: cn, names }))[0].name, 'Cornett');
-  const cGot = await s1.fit(cor, cn, ck, cr, { evals: 700 });
-  const cFound = Object.fromEntries(J.dims(cor.op).map((d, i) => [d.param, cGot.best.values[i]]));
-  assert.ok(cGot.best.away.held < cGot.start.away.held * 0.25 && cGot.best.away.held < 1.5, 'Cornett held: ' + cGot.best.away.held);
-  assert.ok(Math.abs(cFound['op.pos'] - corSet.pos) < 18 && Math.abs(cFound['op.posY'] - corSet.posY) < 6 && Math.abs(cFound['op.posZ'] - corSet.posZ) < 12);
+  const synth = async (model, keys, set, { vels = null, dur = 1.1, gap = 1.6 } = {}) =>
+    (await recordEngine(patchWith(model, set), keys, { vels, dur, gap })).x;
 
-  // Melodic tom: multi-hit + held-out, single hit, and multi-strength
-  const tom = named('Melodic tom'), tomSet = { pos: 108, posZ: 40, fine: -20, env: { a: 0, d: 380, s: 0, r: 900 } };
-  const tx = await synth(tom, [45, 50, 55, 60], tomSet);
-  const tn = N.find(tx, R).filter(n => !n.why), tk = N.held(tn), tr = tn.map(n => J.cut(tx, n));
-  assert.equal(tn.length, 4);
-  assert.equal((await gp.ask('guess', { samples: tx, rate: R, notes: tn, names }))[0].name, 'Melodic tom');
-  const tGot = await s1.fit(tom, tn, tk, tr, { evals: 700 });
-  assert.ok(tGot.best.away.held < tGot.start.away.held * 0.3 && tGot.best.away.held < 1.8, 'Tom held: ' + tGot.best.away.held);
+  // Verify non-drum jobs never load s88fit-drums.wasm, and Melodic tom loads it on demand.
+  const cor = named('Cornett');
+  await gp.ask('open', { job: J.job(cor, [{ key: 64, level: -10, start: 0, end: 1.1 }], []), recordings: [new Float32Array(R)] });
+  assert.equal(drumLoads, 0, 'non-drum job must not load s88fit-drums.wasm');
 
-  // Melodic tom single soft hit
-  const tx1 = await synth(tom, [50], { pos: 34, posZ: 15, fine: 18, env: { a: 0, d: 1500, s: 0, r: 900 } }, { vels: [54] });
-  const tn1 = N.find(tx1, R).filter(n => !n.why);
-  assert.equal(tn1.length, 1);
-  assert.equal((await gp.ask('guess', { samples: tx1, rate: R, notes: tn1, names }))[0].name, 'Melodic tom');
-  const tGot1 = await s1.fit(tom, tn1, [], [J.cut(tx1, tn1[0])], { evals: 600 });
-  assert.ok(tGot1.best.away.fit < 1.6, 'Tom 1-hit fit: ' + tGot1.best.away.fit);
+  // Strict shipped-engine parity (<= 0.5 dB) and unseen-note recovery (<= 1.5 dB per band, <= 5 cents) on all 5 new models.
+  // The two unseen keys never enter the recording, guess, or search.
+  const NEW_CASES = [
+    ['Cornett', [60, 64, 67, 72], [62, 69], { pos: 68, posY: 58, posZ: 62, damp: 64, cons: 28, env: { a: 60 } }, 1.1],
+    ['Shehnai', [60, 65, 70, 74], [62, 68], { pos: 114, posY: 58, damp: 32, posZ: 24, cons: 60, breath: 14 }, 1.1],
+    ['Blown bottle', [60, 65, 70, 75], [63, 72], { pos: 82, posY: 56, damp: 38, cons: 24, breath: 62 }, 1.1],
+    ['Whistle', [72, 76, 80, 84], [74, 82], { pos: 114, posY: 72, damp: 66, cons: 52, breath: 12 }, 1.1],
+    ['Melodic tom', [45, 50, 55, 60], [48, 53], { pos: 102, posZ: 34, fine: -35, env: { a: 0, d: 1800, s: 0, r: 900 } }, 1.2],
+  ];
+  for (const [name, trainKeys, unseenKeys, set, dur] of NEW_CASES) {
+    const model = named(name), drum = name === 'Melodic tom', truthPatch = patchWith(model, set);
+    const rx = await synth(model, trainKeys, set, { dur, gap: dur + 0.5 });
+    const rn = N.find(rx, R).filter(n => !n.why), rk = N.held(rn), rr = rn.map(n => J.cut(rx, n));
+    assert.equal(rn.length, 4, `${name}: expected 4 usable notes`);
+    assert.equal((await gp.ask('guess', { samples: rx, rate: R, notes: rn, names }))[0].name, name, `${name} guessed first`);
+    const gotNew = await s1.fit(model, rn, rk, rr, { evals: 3000 });
+    const fittedPatch = globalThis.S88.patch(J.preset(model, gotNew.best.values));
+    // Parity check with tilt=76 and peak=53 plus recovery check on completely unseen notes in fresh shipped engine instances.
+    const parityTone = { filter: 11, cut: 68, res: 0, fshape: 76, fenv: 0, keytrack: 0, filter2: 10, cut2: 84, res2: 14, fshape2: 53, fenv2: 0 };
+    const parityPatch = patchWith(model, { ...set, tone: parityTone });
+    for (const k of unseenKeys) {
+      const yEngP = (await renderEngineNote(parityPatch, k, { vel: 96, dur: dur + 0.01, tail: 0 })).subarray(64, 64 + Math.round(dur * R));
+      const pJob = J.job({ ...model, op: truthPatch.ops[0], patch: truthPatch }, [{ key: k, level: -10, start: 0, end: dur }], []);
+      pJob.notes[0].gesture.vel = 96;
+      const pVals = Float64Array.from(pJob.dims, d => d.param === 'tone.tilt' ? 76 : d.param === 'tone.peak' ? 53 : d.x0);
+      await gp.ask('open', { job: pJob, recordings: [new Float32Array(R)] });
+      const yFitP = (await gp.ask('hear', { values: pVals, note: 0 })).audio;
+      const par = maxBandDiff(measureBands(yEngP, k, drum).band, measureBands(yFitP, k, drum).band);
+      assert.ok(par.maxDb <= 0.5, `${name} k=${k} parity ${par.maxDb.toFixed(3)} dB (b${par.band}) > 0.5 dB`);
 
-  // Melodic tom multi-strength across pitches
-  const txM = await synth(tom, [43, 48, 53, 58], { pos: 60, posZ: 50, fine: -30, vel: 25, env: { a: 0, d: 520, s: 0, r: 900 } }, { vels: [62, 114, 84, 122] });
-  const tnM = N.find(txM, R).filter(n => !n.why), tkM = N.held(tnM);
-  assert.equal(tnM.length, 4);
-  const tGotM = await s1.fit(tom, tnM, tkM, tnM.map(n => J.cut(txM, n)), { evals: 700 });
-  assert.ok(tGotM.best.away.held < tGotM.start.away.held * 0.3 && tGotM.best.away.held < 2.0, 'Tom multi-strength held: ' + tGotM.best.away.held);
+      const yTruth = await renderEngineNote(truthPatch, k, { vel: 96, dur, tail: 0.32 });
+      const yFit = await renderEngineNote(fittedPatch, k, { vel: 96, dur, tail: 0.32 });
+      const mt = measureBands(yTruth, k, drum), mf = measureBands(yFit, k, drum);
+      const rec = maxBandDiff(mt.band, mf.band), dc = Math.abs(mf.cents - mt.cents);
+      assert.ok(rec.maxDb <= 1.5, `${name} k=${k} unseen band diff ${rec.maxDb.toFixed(2)} dB (b${rec.band}) > 1.5 dB`);
+      assert.ok(dc <= 5.0, `${name} k=${k} unseen pitch diff ${dc.toFixed(2)} c > 5 c`);
+    }
+  }
+  assert.equal(drumLoads, 1, 'Melodic tom lazy-loaded s88fit-drums.wasm exactly once');
 
   // Wrong instrument: Marimba forced into Cornett, and Cornett forced into Melodic tom stay far (>= 9 dB)
+  const tom = named('Melodic tom');
+  const cx = await synth(cor, [60, 64, 67, 72], { pos: 64, posY: 56, posZ: 50, damp: 20, cons: 18 }, { dur: 1.2, gap: 1.7 });
+  const cn = N.find(cx, R).filter(n => !n.why), ck = N.held(cn), cr = cn.map(n => J.cut(cx, n));
   const mx = await synth(named('Marimba'), [48, 55, 62], {});
   const mn = N.find(mx, R).filter(n => !n.why), mk = N.held(mn);
   const mGuess = await gp.ask('guess', { samples: mx, rate: R, notes: mn, names });
@@ -215,7 +246,7 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
   assert.ok((badTom.best.away.held ?? badTom.best.away.fit) >= 9, 'Cornett forced into Melodic tom stays far');
   gp.close();
 }
-ok('Cornett and Melodic tom recover known settings (1 hit, multi-hit, multi-strength) and wrong instruments stay far');
+ok('all 5 new models pass shipped-engine parity (<= 0.5 dB) and unseen-note recovery (<= 1.5 dB, <= 5 c), lazy drum module works, and wrong instruments stay far');
 
 // 3. the browser's and the native fitter
 buildNative();
@@ -237,8 +268,29 @@ try {
     const off = Math.max(...there.vals.map((v, i) => Math.abs(v.value - best[i]) / Math.max(1, Math.abs(v.value))));
     assert.ok(off <= 1e-5, `${name}: the two differ by ${off}`); // (the native tool prints six figures)
   }
+  // Native CLI cache consistency (drum flag + glide) and score-wav symmetry on Melodic tom
+  {
+    const tom = named('Melodic tom'), y = await renderEngineNote(tom.patch, 50, { vel: 96, dur: 1.2, tail: 0.1 });
+    const wav = join(tmp, 'tom50.wav');
+    writeFileSync(wav, writeWav(R, y));
+    const cJob = J.job(tom, [{ key: 50, level: -10, start: 0, end: 1.2 }], []);
+    cJob.cache = join(tmp, 'cache');
+    cJob.notes[0].ref = { file: wav, start: 0, end: 1.2 };
+    cJob.notes[0].modelFile = wav;
+    const cold = native('eval-features', cJob, [], tmp);
+    const warm = native('eval-features', cJob, [], tmp);
+    assert.ok(Math.abs(cold.score.fit - warm.score.fit) < 1e-9, `drum cache mismatch: cold=${cold.score.fit} warm=${warm.score.fit}`);
+    assert.ok(Math.abs(cold.score.notes[0].C - warm.score.notes[0].C) < 1e-9, 'drum cache preserves pitch/glide');
+    const nonDrum = { ...cJob, drum: 0 };
+    const nd = native('eval-features', nonDrum, [], tmp);
+    const warm2 = native('eval-features', cJob, [], tmp);
+    assert.ok(Math.abs(cold.score.fit - warm2.score.fit) < 1e-9, 'drum and non-drum cache keys do not collide');
+    assert.notEqual(cold.features[0].ref.cents, nd.features[0].ref.cents, 'drum flag selects drum features');
+    const sw = native('score-wav', cJob, [], tmp);
+    assert.ok(sw.fit < 1e-9, `score-wav on identical tom WAVs should be 0, got ${sw.fit}`);
+  }
 } finally { rmSync(tmp, { recursive: true }); }
-ok('the browser and the native fitter agree to the six figures printed, for six kinds of instrument');
+ok('the browser and the native fitter agree to the six figures printed, and native drum cache + score-wav are exact');
 
 // 4. the preset, played by the engine as it ships
 globalThis.window = globalThis;
