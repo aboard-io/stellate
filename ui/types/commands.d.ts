@@ -253,6 +253,8 @@ interface S88MenuApi {
 declare var S88Menu: S88MenuApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
 interface S88HostApi {
+  pictures(): any;
+  picturePanel(slot?:number, focus?:number): void;
   lessonOrder?(): Record<string, string[]> | null;
   /** the page goes to a lesson of any kind, by its id on the shelf */ enterLesson?(uid: string): void;
   openStudio?(name:string,src?:string):void;

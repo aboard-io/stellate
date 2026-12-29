@@ -30,6 +30,8 @@ let frame = 0;
 const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'mods', mix: 'mix', fx: 'effects', vid: 'video', video: 'video' };
 // (what the commands ask of the page showing them: ui/os/host/host.js)
 window.S88Host.use({
+  pictures: () => /** @type {any} */ (window).S88Vision,
+  picturePanel: (slot,focus) => /** @type {any} */ (window).S88PictureBay.open(slot,focus),
   say: t => g().say(t), frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),
   download: (name, bytes, mime) => { const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true; },
   go: key => {

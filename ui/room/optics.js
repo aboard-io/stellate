@@ -405,6 +405,67 @@ void main(){
   colour=vec4(result,1.);
 }`;
 
+// Reconstruct the receiver from the observer's depth, then project it
+// through the lamp. The shadow map uses exactly that same frustum.
+const PROJECT = COMMON + `
+uniform mat4 throwVP;
+uniform sampler2D slide, blockers, surfaceColor;
+// Clip the sight line to the four sides of the cone and its near plane.
+// A little suspended dust catches the light up to the first obstacle.
+void cut(float a,float b,inout vec2 span){
+  if(a<0. && b<0.) span.y=-1.;
+  else if(a<0.) span.x=max(span.x,a/(a-b));
+  else if(b<0.) span.y=min(span.y,a/(a-b));
+}
+vec3 dust(vec4 b,float distanceToWall){
+  vec4 a=throwVP*vec4(eye,1.);
+  vec2 span=vec2(0.,1.);
+  cut(a.w-1.,b.w-1.,span);
+  cut(a.w+a.x,b.w+b.x,span);cut(a.w-a.x,b.w-b.x,span);
+  cut(a.w+a.y,b.w+b.y,span);cut(a.w-a.y,b.w-b.y,span);
+  if(span.x>=span.y) return vec3(0.);
+  vec3 sum=vec3(0.);
+  for(int i=0;i<4;i++){
+    vec4 pt=mix(a,b,mix(span.x,span.y,(float(i)+.5)/4.));
+    vec3 u=.5+.5*pt.xyz/pt.w;
+    if(u.z<=texture(blockers,u.xy).r)
+      sum+=texture(slide,vec2(u.x,1.-u.y)).rgb/(1.+.00003*pt.w*pt.w);
+  }
+  return sum*setting.z*min(.04,.00024*distanceToWall*(span.y-span.x));
+}
+void main(){
+  vec3 at=receiver(uv);
+  vec4 clip=throwVP*vec4(at,1.);
+  vec3 p=.5+.5*clip.xyz/clip.w;
+  float bias=min(.003,max(.000025,fwidth(p.z)*1.5));
+  vec3 shaft=dust(clip,length(at-eye));
+  if(clip.w<1. || any(lessThan(p,vec3(0.))) || any(greaterThanEqual(p,vec3(1.)))){
+    colour=vec4(shaft,0.);return;
+  }
+  vec2 pixel=1./vec2(textureSize(blockers,0));
+  float lit=0.;
+  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++)
+    lit+=step(p.z-bias,texture(blockers,p.xy+vec2(i,j)*pixel).r)/9.;
+  vec2 st=vec2(p.x,1.-p.y);
+  float blur=min(.05,.06*abs(1.-setting.y/clip.w));
+  vec3 lamp=texture(slide,st).rgb;
+  if(blur>pixel.x*.3){
+    for(int i=1;i<=12;i++){
+      float a=float(i)*2.4;
+      lamp+=texture(slide,st+vec2(cos(a),sin(a))*sqrt(float(i)/12.)*blur).rgb;
+    }
+    lamp/=13.;
+  }
+  vec3 bounce=.34+.66*texture(surfaceColor,uv).rgb;
+  float watts=1.8*setting.z/(1.+.000012*clip.w*clip.w);
+  colour=vec4(shaft+lamp*bounce*lit*watts,0.);
+}`;
+function projector(o){
+  const m=o.model,eye=axis(m,3),forward=axis(m,2);
+  // Looking toward local +z reverses horizontal handedness.
+  return windowView(eye,add(eye,forward),axis(m,0).map(x=>-x),axis(m,1),forward,o.w,o.h);
+}
+
 const kinds = ['pane','glasswheel','mirror','prism','lens','kaleidoscope','monitor'];
 const cache = new WeakMap(), depths = new WeakMap();
 // Depth can be copied only between buffers of one format, and the canvas's own is the browser's choice: some
@@ -464,7 +525,7 @@ function make(gl) {
     }};
   }
   const glass = program(GLASS), screens=new Map();
-  let copy, other, light;
+  let copy, other, light, project, shadow;
   const bind = (pr,name,index,texture) => {
     gl.activeTexture(gl.TEXTURE0+index); gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.uniform1i(pr.u(name),index);
@@ -482,6 +543,11 @@ function make(gl) {
     gl.uniform4fv(u('bounds'),bounds);
     gl.uniform1i(u('cells'),o.cells?.many || 0); if (o.cells) gl.uniform3fv(u('cell[0]'),o.cells.corners);
     bind(pr,'depths',5,copy?.depth || other.depth);
+    if (pr===project) {
+      gl.uniformMatrix4fv(u('throwVP'),false,reflected.vp);
+      bind(pr,'slide',4,reflected.tex); bind(pr,'blockers',6,shadow.depth);
+      bind(pr,'surfaceColor',7,copy.colour);
+    }
     if (pr===glass) {
       bind(pr,'room',6,copy?.colour || other.colour); bind(pr,'picture',7,reflected ? other.colour : copy.colour);
       gl.uniform1f(u('reflection'),reflected ? 1 : 0);
@@ -505,7 +571,8 @@ function make(gl) {
   }
   function render(f) {
     const [w,h] = f.size, fb = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
-    const all = f.lights.glass;
+    const lamps=f.lights.glass.filter(o=>o.kind==='projector');
+    const all = lamps.length?f.lights.glass.filter(o=>o.kind!=='projector'):f.lights.glass;
     const casting = all.filter(o => ['pane','glasswheel','prism'].includes(o.kind))
       .map(o => boundsOf(f,o,true)).filter(Boolean);
     const visible = all.map(o => boundsOf(f,o)).filter(Boolean).sort((a,b) => b.distance-a.distance);
@@ -513,10 +580,10 @@ function make(gl) {
       gl.deleteTexture(screen.tex); screens.delete(slot); root.S88VideoPlay.unseen(slot);
       if(!screens.size && !visible.some(({o})=>o.kind==='monitor')) root.S88VideoPlay.release();
     }
-    if (!visible.length && !casting.length) return;
+    if (!lamps.length && !visible.length && !casting.length) return;
     gl.activeTexture(gl.TEXTURE0);
     const through = visible.some(({o}) => o.kind!=='mirror' && o.kind!=='kaleidoscope' && o.kind!=='monitor');
-    if (through || casting.length) {
+    if (lamps.length || through || casting.length) {
       if (copy?.width!==w || copy.height!==h) { copy?.drop(); copy=target(w,h); }
     } else if (copy) { copy.drop(); copy=null; }
     const restore = () => { gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.viewport(0,0,w,h); };
@@ -526,6 +593,23 @@ function make(gl) {
       restore();
     };
     if (copy) grab(gl.DEPTH_BUFFER_BIT);
+    if(lamps.length){
+      project ||= program(PROJECT);
+      grab(gl.COLOR_BUFFER_BIT);
+      const extent=Math.max(...lamps.map(o=>2*o.w*o.settings[1]*o.settings[3]));
+      const V=root.S88Host.pictures(),n=V.width(Math.min(w,h*16/9,extent));
+      if(shadow?.width!==n){shadow?.drop();shadow=target(n,n*9/16);}
+      for(const o of lamps){
+        const slot=o.settings[0],q=projector(o);
+        const path=V.render(gl,'beam'+slot,n,shadow.height,V.channel(slot),V.time());
+        if(path.pending) o.wake?.();
+        f.scene(q.eye,q.to,q.lens,shadow);
+        restore();
+        gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
+        pass(project,f,o,[0,0,1,1],{vp:q.lens.vp,tex:path.last});
+        gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
+      }
+    }
     if (casting.length) {
       light ||= program(LIGHT);
       gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND);
@@ -571,6 +655,7 @@ function make(gl) {
   }
   return { render, drop(){
     for(const screen of screens.values()) gl.deleteTexture(screen.tex);
+    shadow?.drop(); if(project) gl.deleteProgram(project.p);
     copy?.drop(); other?.drop(); gl.deleteProgram(glass.p); if(light) gl.deleteProgram(light.p);
   }};
 }
@@ -617,5 +702,5 @@ function release(gl) {
   gl.canvas.removeEventListener('webglcontextlost',renderer.lost);
   renderer.drop(); cache.delete(gl);
 }
-root.S88RoomOptics={draw,release,depthOf,view,pieces,cells,LIES};
+root.S88RoomOptics={draw,release,depthOf,view,projector,pieces,cells,LIES};
 })(window);

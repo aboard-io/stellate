@@ -434,6 +434,7 @@
    "exports": [
     "S88Bench",
     "S88VideoPatch",
+    "S88PictureBus",
     "S88Scripts",
     "S88SynthbookForm",
     "S88SynthbookPlay",
@@ -534,6 +535,7 @@
     "weather.js",
     "tabletop.js",
     "video-synth.js",
+    "picture-bus.js",
     "scope.js",
     "stand.js",
    "room-seq.js",

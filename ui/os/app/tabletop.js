@@ -104,7 +104,14 @@ const act = (name, args, gen, more = {}) => ({
     const ops = name === 'take' ? T.stands.left(c.s, d.next) : [];
     if (d.first || !O.equal(d.next, c.s.tracks[d.t].host.state))
       ops.push(...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next));
-    if (name === 'take') T.seq?.take(c.s,d.next,ops);
+    if (name === 'take') {
+      T.seq?.take(c.s,d.next,ops);
+      const desk=c.s.optics?.raster;
+      for (const port of ['in','key']) {
+        const m=/^(camera|synth|scope):(\d+)$/.exec(desk?.[port]);
+        if (m && !T.at(d.next,+m[2])) ops.push(O.set(['optics','raster',port],''));
+      }
+    }
     if (name === 'add' && T.kind(a.kind).shelf === 'singers')
       ops.push(...T.stands.sing(O.applyAll(c.s, ops), T.at(d.next, d.next.chosen)));
     if (name === 'preset')
@@ -280,7 +287,7 @@ C.defs('tabletop', [
       run: (/** @type {any} */ c, /** @type {any} */ a) => (a.face != null ? T.stands.addFace(c, a) : base.run(c, a)),
     };
   })(),
-  act('take', { slot: 'int|str' }, chosen, { writes: ['tracks','buses','midiKnobs'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
+  act('take', { slot: 'int|str' }, chosen, { writes: ['tracks','buses','midiKnobs','optics'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
   act('move', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: r() * 80 - 40, y: r() * 80 - 40 })),
   act('place', { things: 'list?', mics: 'list?' }, () => null, { noGen: true }),
   act('turn', { slot: 'int|str', value: 'num' }, (c, r) => ({ ...chosen(c), value: Math.floor(r() * 360) })),

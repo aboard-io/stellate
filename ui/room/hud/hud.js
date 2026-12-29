@@ -1785,6 +1785,7 @@ function make(o) {
     if (item.id === 'act:print') { run('room.print', { slot }); return; }
     if (item.id === 'act:printAll') { run('room.printAll', {}); return; }
     if (item.id === 'act:clip') { run('room.clip', { slot }); return; }
+    if (item.id === 'act:channel') { root.S88Host.picturePanel(thing.kind==='glitch'?undefined:slot); return; }
     if (item.id === 'act:panel') {
       if (thing.kind === 'scope') run('scope.open', {});
       else root.S88VideoPanel?.open?.();

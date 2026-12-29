@@ -62,7 +62,12 @@ function make(o) {
     else if (p.names || p.step && p.step >= 1) v = Math.round(v);
     if (p.choices) v = p.choices.reduce((a,b) => Math.abs(b-v) < Math.abs(a-v) ? b : a);
     if (v === g.value || p.action && g.value && !p.after) return;
-    if (p.bank != null) {
+    if (p.open) { p.open(); return; }
+    if (p.command==='optics.set' && (A.auto.state.rec || M.transport?.rec) && A.playing()) {
+      const key=p.args.key;
+      A.auto.recordPoint({track:root.S88VideoPatch.table(M.song),param:'vid.glitch.'+key.toLowerCase(),
+        label:'Glitch '+key},v/p.max);
+    } else if (p.bank != null) {
       root.S88RoomSeq.banks.set(g.slot,p.bank);
       stand.goNear(g.slot,true);
     } else if (p.edit) {
