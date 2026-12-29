@@ -509,7 +509,7 @@ inline const Kind KIND[KINDS] = {
     { "reed-piano", dials::reed_piano::LIST, 1, 102.f, 49.f, 85.f, 28648.f, 0, 1,
       reed_piano_parts, 25, []() -> Thing* { return new Fitted<parts::ReedPianoParts>(); }, {}, {},
       reed_piano_of, forms::reed_piano::LIST, 1, false, true, 0, (sizeof(Fitted<parts::ReedPianoParts>) + 1023) / 1024 },
-    { "robot", dials::robot::LIST, 7, 60.f, 106.f, 138.f, 46000.f, 0, 1,
+    { "robot", dials::robot::LIST, 7, 60.f, 106.f, 112.f, 46000.f, 0, 1,
       robot_parts, 6, []() -> Thing* { return new Robot(); }, {}, {},
       robot_of, forms::robot::LIST, 1, true, true },
     { "room-kick", dials::room_kick::LIST, 2, 58.f, 66.f, 50.f, 6474.f, 0, 1,

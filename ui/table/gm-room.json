@@ -1,0 +1,20 @@
+{
+ "about": "What stands in the Room for each General MIDI program, 0 to 127, and what is still to build. tests/gm-room.test.mjs",
+ "things": ["piano","upright-piano","electric-grand","upright-piano","tine-piano","synth","harpsichord","clav",
+  "celesta","glockenspiel","music-box","concert-vibraphone","marimba","xylophone","tubular-bells","dulcimer",
+  "tonewheel-organ","tonewheel-organ","tonewheel-organ","pipe-organ","harmonium","accordion","harmonica","bandoneon",
+  "nylon-guitar","steel-guitar","electric-guitar","electric-guitar","electric-guitar","overdriven-guitar","overdriven-guitar","electric-guitar",
+  "upright-bass","finger-bass","finger-bass","fretless-bass","finger-bass","finger-bass","synth","synth",
+  "violin","viola","bowed-cello","double-bass","violin","violin","pedal-harp","kettle",
+  "violin","violin","synth","synth","choristers","choristers","synth","orchestra-box",
+  "trumpet","tenor-trombone","tuba","muted-trumpet","horn","trumpet","synth","synth",
+  "soprano-sax","alto-sax","tenor-sax","baritone-sax","oboe","english-horn","bassoon","clarinet",
+  "piccolo","flute","recorder","pan-pipes","blown-bottle","shakuhachi","whistle","ocarina",
+  "synth","synth","synth","synth","synth","synth","synth","synth",
+  "synth","synth","synth","synth","synth","synth","synth","synth",
+  "synth","synth","synth","synth","synth","synth","synth","synth",
+  "sitar","banjo","shamisen","koto","kalimba","bagpipe","fiddle","shehnai",
+  "crotales","agogo","steel-pan","woodblock","taiko","melodic-tom","synth","crash",
+  "fret-hand","breath-mouth","sea-tray","bird","telephone","helicopter","applause-hands","blast-barrel"],
+ "toBuild": ["electric-grand","harmonica","bandoneon","fretless-bass","orchestra-box","muted-trumpet","blown-bottle","whistle","ocarina","shamisen","bagpipe","shehnai","fret-hand","breath-mouth","sea-tray","bird","telephone","helicopter","applause-hands","blast-barrel"]
+}

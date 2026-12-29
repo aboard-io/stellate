@@ -1074,7 +1074,7 @@ inline const Solid lens_parts[] = {
 };
 inline const Of machine_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid machine_parts[] = {
-    { Solid::BOX, 0.f, 1.5f, 0.f, 66.f, 55.f, 155.f },
+    { Solid::BOX, 0.f, 1.4f, 0.f, 66.f, 55.f, 155.f },
 };
 inline const Of mainspring_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid mainspring_parts[] = {
@@ -1611,10 +1611,10 @@ inline const Solid reed_piano_parts[] = {
 };
 inline const Of robot_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid robot_parts[] = {
-    { Solid::BOX, 0.f, 0.f, 0.f, 35.f, 58.f, 48.f },
-    { Solid::BOX, 0.f, 0.f, 48.f, 23.f, 30.f, 58.f },
-    { Solid::BOX, 3.f, 0.f, 100.f, 14.f, 104.f, 10.f },
-    { Solid::BOX, 6.f, 0.f, 110.f, 22.f, 19.f, 28.f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 37.f, 60.f, 50.f },
+    { Solid::BOX, -7.f, -24.f, 50.f, 9.f, 9.f, 52.f },
+    { Solid::BOX, -7.f, 24.f, 50.f, 9.f, 9.f, 52.f },
+    { Solid::BOX, 0.f, 0.f, 100.f, 13.f, 104.f, 10.f },
     { Solid::BOX, 23.f, -20.f, 74.f, 30.f, 19.f, 24.f },
     { Solid::BOX, 23.f, 20.f, 74.f, 30.f, 19.f, 24.f },
 };
@@ -3970,11 +3970,11 @@ namespace lens {
 namespace machine {
     enum { FOOTING, WRECK0 };
     inline const Part footing[] = {
-        { { Solid::BOX, 0.f, 1.5f, 0.f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 1.4f, 0.f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
     };
     inline const Part wreck0[] = {
-        { { Solid::BOX, 0.f, 1.5f, 51.666666666666664f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
-        { { Solid::BOX, 0.f, 1.5f, 103.33333333333333f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 1.4f, 51.666666666666664f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 1.4f, 103.33333333333333f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
     };
     inline const Form LIST[] = {
         { "footing", footing, 1 },
@@ -4124,45 +4124,45 @@ namespace marimba {
         { { Solid::BOX, 50.f, -12.117f, 86.5f, 3.741f, 21.833f, 1.8f }, Of::ROSEWOOD },
     };
     inline const Part pipes0[] = {
-        { { Solid::CYLINDER, -57.006f, 16.8f, 19.6f, 2.f, 62.f }, Of::BRASS },
-        { { Solid::CYLINDER, -51.056f, 16.383f, 23.199f, 2.f, 58.401f }, Of::BRASS },
-        { { Solid::CYLINDER, -45.156f, 15.967f, 29.57f, 2.f, 52.03f }, Of::BRASS },
-        { { Solid::CYLINDER, -39.306f, 15.758f, 32.491f, 2.f, 49.109f }, Of::BRASS },
-        { { Solid::CYLINDER, -33.506f, 15.342f, 37.849f, 2.f, 43.751f }, Of::BRASS },
-        { { Solid::CYLINDER, -27.756f, 14.925f, 42.622f, 2.f, 38.978f }, Of::BRASS },
-        { { Solid::CYLINDER, -22.056f, 14.508f, 46.874f, 2.f, 34.726f }, Of::BRASS },
-        { { Solid::CYLINDER, -16.406f, 14.3f, 48.823f, 2.f, 32.777f }, Of::BRASS },
-        { { Solid::CYLINDER, -10.806f, 13.883f, 52.399f, 2.f, 29.201f }, Of::BRASS },
-        { { Solid::CYLINDER, -5.256f, 13.467f, 55.585f, 2.f, 26.015f }, Of::BRASS },
-        { { Solid::CYLINDER, 0.244f, 13.258f, 57.045f, 2.f, 24.555f }, Of::BRASS },
-        { { Solid::CYLINDER, 5.694f, 12.842f, 59.724f, 2.f, 21.876f }, Of::BRASS },
-        { { Solid::CYLINDER, 11.094f, 12.425f, 62.111f, 2.f, 19.489f }, Of::BRASS },
-        { { Solid::CYLINDER, 16.444f, 12.008f, 64.237f, 2.f, 17.363f }, Of::BRASS },
-        { { Solid::CYLINDER, 21.744f, 11.8f, 65.212f, 2.f, 16.388f }, Of::BRASS },
-        { { Solid::CYLINDER, 26.994f, 11.383f, 67.f, 2.f, 14.6f }, Of::BRASS },
-        { { Solid::CYLINDER, 32.194f, 10.967f, 68.593f, 2.f, 13.007f }, Of::BRASS },
-        { { Solid::CYLINDER, 37.344f, 10.758f, 69.323f, 2.f, 12.277f }, Of::BRASS },
-        { { Solid::CYLINDER, 42.444f, 10.342f, 70.662f, 2.f, 10.938f }, Of::BRASS },
-        { { Solid::CYLINDER, 47.494f, 9.925f, 71.855f, 2.f, 9.745f }, Of::BRASS },
-        { { Solid::CYLINDER, 52.494f, 9.508f, 72.919f, 2.f, 8.681f }, Of::BRASS },
-        { { Solid::CYLINDER, 57.444f, 9.3f, 73.406f, 2.f, 8.194f }, Of::BRASS },
+        { { Solid::CYLINDER, -57.006f, 16.8f, 19.6f, 2.f, 62.f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -51.056f, 16.383f, 23.199f, 2.f, 58.401f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -45.156f, 15.967f, 29.57f, 2.f, 52.03f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -39.306f, 15.758f, 32.491f, 2.f, 49.109f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -33.506f, 15.342f, 37.849f, 2.f, 43.751f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -27.756f, 14.925f, 42.622f, 2.f, 38.978f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -22.056f, 14.508f, 46.874f, 2.f, 34.726f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -16.406f, 14.3f, 48.823f, 2.f, 32.777f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -10.806f, 13.883f, 52.399f, 2.f, 29.201f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -5.256f, 13.467f, 55.585f, 2.f, 26.015f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 0.244f, 13.258f, 57.045f, 2.f, 24.555f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 5.694f, 12.842f, 59.724f, 2.f, 21.876f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 11.094f, 12.425f, 62.111f, 2.f, 19.489f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 16.444f, 12.008f, 64.237f, 2.f, 17.363f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 21.744f, 11.8f, 65.212f, 2.f, 16.388f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 26.994f, 11.383f, 67.f, 2.f, 14.6f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 32.194f, 10.967f, 68.593f, 2.f, 13.007f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 37.344f, 10.758f, 69.323f, 2.f, 12.277f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 42.444f, 10.342f, 70.662f, 2.f, 10.938f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 47.494f, 9.925f, 71.855f, 2.f, 9.745f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 52.494f, 9.508f, 72.919f, 2.f, 8.681f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 57.444f, 9.3f, 73.406f, 2.f, 8.194f }, Of::ALUMINIUM },
     };
     inline const Part pipes1[] = {
-        { { Solid::CYLINDER, -54.025f, -18.992f, 23.126f, 2.f, 61.874f }, Of::BRASS },
-        { { Solid::CYLINDER, -48.1f, -18.575f, 29.877f, 2.f, 55.123f }, Of::BRASS },
-        { { Solid::CYLINDER, -36.4f, -17.95f, 38.647f, 2.f, 46.353f }, Of::BRASS },
-        { { Solid::CYLINDER, -30.625f, -17.533f, 43.704f, 2.f, 41.296f }, Of::BRASS },
-        { { Solid::CYLINDER, -24.9f, -17.117f, 48.21f, 2.f, 36.79f }, Of::BRASS },
-        { { Solid::CYLINDER, -13.6f, -16.492f, 54.063f, 2.f, 30.937f }, Of::BRASS },
-        { { Solid::CYLINDER, -8.025f, -16.075f, 57.438f, 2.f, 27.562f }, Of::BRASS },
-        { { Solid::CYLINDER, 2.975f, -15.45f, 61.823f, 2.f, 23.177f }, Of::BRASS },
-        { { Solid::CYLINDER, 8.4f, -15.033f, 64.352f, 2.f, 20.648f }, Of::BRASS },
-        { { Solid::CYLINDER, 13.775f, -14.617f, 66.605f, 2.f, 18.395f }, Of::BRASS },
-        { { Solid::CYLINDER, 24.375f, -13.992f, 69.532f, 2.f, 15.468f }, Of::BRASS },
-        { { Solid::CYLINDER, 29.6f, -13.575f, 71.219f, 2.f, 13.781f }, Of::BRASS },
-        { { Solid::CYLINDER, 39.9f, -12.95f, 73.412f, 2.f, 11.588f }, Of::BRASS },
-        { { Solid::CYLINDER, 44.975f, -12.533f, 74.676f, 2.f, 10.324f }, Of::BRASS },
-        { { Solid::CYLINDER, 50.f, -12.117f, 75.802f, 2.f, 9.198f }, Of::BRASS },
+        { { Solid::CYLINDER, -54.025f, -18.992f, 23.126f, 2.f, 61.874f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -48.1f, -18.575f, 29.877f, 2.f, 55.123f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -36.4f, -17.95f, 38.647f, 2.f, 46.353f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -30.625f, -17.533f, 43.704f, 2.f, 41.296f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -24.9f, -17.117f, 48.21f, 2.f, 36.79f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -13.6f, -16.492f, 54.063f, 2.f, 30.937f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, -8.025f, -16.075f, 57.438f, 2.f, 27.562f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 2.975f, -15.45f, 61.823f, 2.f, 23.177f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 8.4f, -15.033f, 64.352f, 2.f, 20.648f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 13.775f, -14.617f, 66.605f, 2.f, 18.395f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 24.375f, -13.992f, 69.532f, 2.f, 15.468f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 29.6f, -13.575f, 71.219f, 2.f, 13.781f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 39.9f, -12.95f, 73.412f, 2.f, 11.588f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 44.975f, -12.533f, 74.676f, 2.f, 10.324f }, Of::ALUMINIUM },
+        { { Solid::CYLINDER, 50.f, -12.117f, 75.802f, 2.f, 9.198f }, Of::ALUMINIUM },
     };
     inline const Part wreck0[] = {
         { { Solid::BOX, -65.8f, 14.f, 78.4f, 8.6f, 3.4f, 3.4f }, Of::BEECH },
@@ -4914,9 +4914,9 @@ namespace robot {
     inline const Part wreck0[] = {
         { { Solid::BOX, 23.f, -20.f, 74.f, 30.f, 19.f, 24.f }, Of::BEECH },
         { { Solid::BOX, 23.f, 20.f, 74.f, 30.f, 19.f, 24.f }, Of::BEECH },
-        { { Solid::BOX, 0.f, 0.f, 48.f, 23.f, 30.f, 58.f }, Of::BEECH },
-        { { Solid::BOX, 3.f, 0.f, 100.f, 14.f, 104.f, 10.f }, Of::BEECH },
-        { { Solid::BOX, 6.f, 0.f, 110.f, 22.f, 19.f, 28.f }, Of::BEECH },
+        { { Solid::BOX, -7.f, -24.f, 50.f, 9.f, 9.f, 52.f }, Of::BEECH },
+        { { Solid::BOX, -7.f, 24.f, 50.f, 9.f, 9.f, 52.f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 100.f, 13.f, 104.f, 10.f }, Of::BEECH },
     };
     inline const Form LIST[] = {
         { "wreck0", wreck0, 5, 0, nullptr, 0, 0x3eull, false },
