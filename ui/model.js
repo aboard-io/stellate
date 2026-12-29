@@ -2000,10 +2000,10 @@ M.loadSong = json => {
   const next = typeof json === 'string' ? JSON.parse(json) : json;
   const problem = window.S88Schema?.inputError(next);
   if (problem) { window.S88Host?.say(problem); return false; }
+  M.migrateSong(next);
+  next.tracks = next.tracks.map(M.normalizeTrack);
+  if (!next.tables) next.tables = [];
   M.song = next;
-  M.migrateSong(M.song);
-  M.song.tracks = M.song.tracks.map(M.normalizeTrack);
-  if (!M.song.tables) M.song.tables = [];
   return true;
 };
 
