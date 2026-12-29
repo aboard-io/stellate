@@ -224,7 +224,7 @@ interface S88LibApi {
   songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
-  hasMappedSamples(song:Song):boolean;
+  hasMappedSamples(part:unknown):boolean;
   linkSong(song:Song):Song;
   songFromLink(song:any):Promise<any>;
   songPNG(name?: string): Promise<Uint8Array>;
@@ -428,7 +428,7 @@ interface InstPart {
   name: string; wav: Uint8Array; root: number; lo: number; hi: number; vel: number; dyn: number; rr: number; tune: number;
   loop: number[] | null; peak: number | null;
 }
-interface InstPlan { lazy?:boolean; total?:number; notes?:string; name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
+interface InstPlan { source?:string; failure?:string; lazy?:boolean; total?:number; notes?:string; name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
 declare var S88SFZ: {
   layers(parts:any[]):{label:string;keep:(part:any)=>boolean}[];
   selected(parts:any[],keep:(part:any)=>boolean):any[];
@@ -447,7 +447,7 @@ declare var S88SFZ: {
   write(name:string,map:SamplerMap):Promise<Uint8Array>;
   capture(track:Track,keys:number[],velocities:number[]):Promise<Uint8Array>;
 };
-/** what loading made: zones, layers, parts imported (got < of: the RAM is full), the first sample's index */
+/** what loading made: zones, layers, parts imported (got < of for an explicit layer selection), the first sample's index */
 interface InstLoaded { sampler:SamplerMap; warnings:string[]; name: string; zones: number; layers: number; got: number; first: number; of: number }
 interface S88InstApi {
   /** a note (MIDI) in a file name, null for none */
@@ -505,6 +505,7 @@ interface S88PNGApi {
   /** the song's JSON and samples, or null when the PNG carries no song */
   importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[] } | null>;
   /** a WAV file from 16-bit PCM */
+  sampleFits(bytes:number,largest:number,rows?:number):Promise<boolean>;
   wav(pcm: Int16Array, rate: number): Uint8Array;
 }
 declare var S88PNG: S88PNGApi;

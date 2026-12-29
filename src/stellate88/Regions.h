@@ -24,7 +24,7 @@ struct Head {
     float tail = 0, choke = 0, level = 0, velocity = 0, random = 0;
     float filter[2][2][4] {};
     float eq[3][2][2] {};
-    float last[2] {}, releaseLevel = 1, amp = 0;
+    float last[2] {}, releaseLevel = 1, amp = 0, strength = 1;
     double exitAt = -1;
     bool wrapped = false, exitBlend = false, choked = false;
     void end(float seconds, bool choke = false);

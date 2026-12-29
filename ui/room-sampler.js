@@ -110,23 +110,20 @@ window.S88Rooms.made.sampler=(el,g)=>{
     retry=f;
     if (!keep) options=[];
     const plan=await F.prepare(files,f,keep,options);
-    if (!plan?.parts.length) { messages=['No playable regions',...plan?.warnings||[]]; return; }
+    if (!plan?.parts.length) { messages=[f.name+' — No playable regions',...plan?.warnings||[]]; return; }
     F.collecting(true);
     try {
       const p=await I.load(plan,true);
-      if (t()!==target || track()!==tr) throw Error('Track changed during import');
+      if (t()!==target || track()!==tr) throw Error(f.name+' — Track changed during import');
+      const why=C.whyNot('sample.map',{t:target,map:p.sampler,name:p.name});
+      if (why || p.first<0) throw Error(f.name+' — '+(why||'No playable recordings'));
       messages=['Loaded '+p.got+' of '+p.of+' regions'+(keep?.label?' · '+keep.label:'')+
         (p.of>p.got?' · Omitted '+(p.of-p.got)+' regions.':'')+(keep?.warning?' '+keep.warning:''),...p.warnings];
-      if (p.first<0) return;
       chosen=0; filter=null; stack=[]; lastHit=''; zoom=false;
       origin=clamp((p.sampler.regions[0].pitch_keycenter??60)-3,0,121);
       act('sample.map',{map:p.sampler,name:p.name});
       options=[]; retry=null;
       if (choices.length===1) { files=[]; choices=[]; }
-    } catch (e) {
-      // A later recording can fail after earlier ones have been installed.
-      await M.refreshSamples();
-      throw e;
     } finally { F.collecting(false); }
   }
   const open=input=>read(async()=>{

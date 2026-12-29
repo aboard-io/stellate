@@ -116,18 +116,25 @@ function onMessage(msg) {
   }
 }
 
-function localRecordings() {
-  if (!window.S88L.hasMappedSamples(M.song)) return false;
+function recordingNotice() {
   Host.say('Jam cannot send sampler recordings. Share a disk PNG or SFZ zip.');
-  return true;
 }
 // Hook S88Doc once: broadcast every local song mutation as tiny JSON ops!
 // What a room has only taken to open is nobody else's, until it is kept. Then all of it goes, once.
 Doc.listeners.push((why, applied, _, more) => {
   if (!J.connected || applyingRemote || why === 'remote') return;
-  const ops = more?.others || applied || [];
+  const changes = more?.others || applied || [];
+  // The room has no local sample bank. Keep the affected map here,
+  // including edits to its rows, while sending independent tracks.
+  const ops=changes.filter(op=>{
+    const sampler=op.path.indexOf('sampler');
+    // A field change depends on its map even when the value is a number.
+    if (sampler>=0) return !window.S88L.hasMappedSamples(window.S88Ops.get(M.song,op.path.slice(0,sampler)));
+    if (op.path.length && op.path[0]!=='tracks') return true;
+    return op.op==='move' || !window.S88L.hasMappedSamples(op.op==='set'?op.value:op.items);
+  });
+  if (ops.length<changes.length) recordingNotice();
   if (!ops.length) return;
-  if (ops.some(op=>!op.path.length || op.path[0]==='tracks' && (op.path.length<3 || ['patch','kit','sounds','layers'].includes(String(op.path[2])))) && localRecordings()) return;
   J.seq++;
   J.opsSent += ops.length;
   sendRaw({ t: 'ops', seq: J.seq, ops });
@@ -226,8 +233,9 @@ function sendNote(track, n, v = 96, on = true) {
 /** Push full current song snapshot to all peers */
 function syncSong() {
   if (!J.connected) { Host.say('Join a Jam Room first'); return false; }
-  if (localRecordings()) return false;
-  sendRaw({ t: 'snapshot', song: JSON.parse(JSON.stringify(Doc.own())) });
+  const song=Doc.own();
+  if (window.S88L.hasMappedSamples(song)) { recordingNotice(); return false; }
+  sendRaw({ t: 'snapshot', song: JSON.parse(JSON.stringify(song)) });
   pushLog('Sent song snapshot to ' + J.peers.size + ' peer(s)');
   Host.say('JAM: Sent full song to room ' + J.room);
   return true;

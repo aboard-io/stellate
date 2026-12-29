@@ -1,4 +1,5 @@
 #include "Studio.h"
+#include "SampleImport.h"
 #include "NumText.h"
 #include "SingerNet.h"
 #include "Words.h"
@@ -683,6 +684,17 @@ bool Studio::editSong(const Json& edits) {
     if (maps && !makeRoom(songBytes+maps+copies, 256*heap::KB)) return lack("edit");
     const bool local=localRows(edits,last.get()) && heap::spare(512*heap::KB);
     if (any && !local && !editFits()) return false;
+    // Keep the original rows until the in-place replacement succeeds or
+    // we know the full publication fits. Multiple edits can touch one row.
+    std::vector<std::pair<Json*, Json>> rollback;
+    if (local) {
+        auto& track = doc.find("tracks")->at(size_t(edits[0][0][1].integer()));
+        auto& rows = track.find("patch")->find("sampler")->find("regions")->items();
+        for (const auto& e : edits.items()) {
+            auto& row = rows[size_t(e[0][5].integer())];
+            rollback.emplace_back(&row, row);
+        }
+    }
     std::vector<float> was;
     if (any && onParamFromSong) for (int i = 0; i < numParams; ++i) was.push_back(paramFromJson(doc, i));
     for (const Json& e : edits.items()) {
@@ -697,7 +709,10 @@ bool Studio::editSong(const Json& edits) {
     }
     if (!any) return true;
     if (local && replaceRows(edits,doc,*last,*eng)) return true;
-    if (local && !editFits()) return true;
+    if (local && !editFits()) {
+        for (auto& entry : rollback) *entry.first = std::move(entry.second);
+        return false;
+    }
     handsAt(edits);
     tries = 4;
     if (maps) {
@@ -1285,17 +1300,21 @@ bool Studio::slicesToKit(int t, int si) { // a chopped sample becomes a drum tra
     return true;
 }
 
-int Studio::importSample(const float* mono, size_t n, double rate, const std::string& name) {
-    // mono, at its own rate (Bank::addSample), as long as there is room for (sampleRoom), named after the file
+std::string sampleName(const std::string& name) {
     std::string nm;
     for (char c : name) nm += char(std::toupper((unsigned char)c));
     const size_t dot = nm.find_last_of('.');
     if (dot != std::string::npos && dot > 0) nm = nm.substr(0, dot);
     nm = nm.substr(0, 14);
     if (nm.empty()) nm = "SAMPLE";
+    return nm;
+}
+
+int Studio::importSample(const float* mono, size_t n, double rate, const std::string& name) {
+    // mono, at its own rate (Bank::addSample), as long as there is room for (sampleRoom), named after the file
     const size_t room = sampleRoom(Bank::storedRate(rate));
     if (room == 0 || n == 0) return -1; // (no room)
-    const int i = bnk.addSample(mono, n, rate, nm, room);
+    const int i = bnk.addSample(mono, n, rate, sampleName(name), room);
     samplesChanged();
     return i;
 }

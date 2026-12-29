@@ -66,6 +66,9 @@ assert(rms(render([{hivel:79}]))<unit*.001);
 assert(rms(render([{cutoff:80}]))<unit*.15);
 assert(rms(render([{ampeg_attack:.2}]))<unit*.25);
 assert(rms(render([{pan:100}]))<unit*.1);
+const strong=rms(render([{pan:-50}])), weak=rms(render([{pan:50}]));
+assert(Math.abs(20*Math.log10(strong/weak)-7.66)<.03);
+assert(Math.abs((strong**2+weak**2)/(2*unit**2)-1)<.01);
 assert(rms(render([{volume:-12}]))<unit*.4);
 assert(rms(render([{xfin_lovel:70,xfin_hivel:110,xf_velcurve:'gain'}]))<unit*.4);
 assert(rms(render([{trigger:'release'}]))<unit*.001);
@@ -132,6 +135,7 @@ const osc=M.patch({ops:[{type:'OSC',wave:0,env:{a:2,d:4,s:100,r:10}}],filter:0,s
 const captured=await S88SFZ.capture({name:'Pipe',mode:0,patch:osc},[60,72],[48,110],engine);
 const shots=I.plan(await S88SFZ.files([new File([captured],'Pipe.zip')]));
 assert.equal(shots.parts.length,4);
+assert.doesNotMatch(shots.notes||'',/Frank Wen/);
 assert(shots.parts.every(x=>x.loop && x.peak>.001));
 const kit=await S88SFZ.capture({name:'Kit',mode:3,kit:[{...osc,choke:1},{...osc,choke:1}]},[],[100],engine);
 const pads=I.plan(await S88SFZ.files([new File([kit],'Kit.zip')]));
@@ -289,9 +293,12 @@ const jump=x=>x.reduce((j,y,i)=>i?Math.max(j,Math.abs(y-x[i-1])):j,0);
 const midi=(cc,v)=>m._s88_midi(0,0xb0,cc,v);
 const scopes=await probe('scopes',[
   {...probes[0],path:'a folder/high.wav'},
-  {path:'sub/setup.inc',name:'setup.inc',bytes:Buffer.from('#include "../absent.inc"\n<region> key=62 sample=low.wav')}
+  {path:'sub/setup.inc',name:'setup.inc',bytes:Buffer.from('<region> key=62 sample=low.wav')}
 ]);
-assert.deepEqual(scopes.warnings,['Missing include absent.inc']);
+assert.deepEqual(scopes.warnings,[]);
+const incomplete=I.fromSFZ('#include "absent.inc"\n<region> sample=low.wav',probes);
+assert.deepEqual(incomplete.warnings,['Missing include absent.inc']);
+await assert.rejects(I.load(incomplete),/absent.inc/);
 assert.equal(scopes.got,3);
 near(rms(strike(60))/rms(strike(61)),10**(-18/20),.002);
 for (const [n,v] of Object.entries({C4:60,c4:60,'C-1':0,G9:127,'C#4':61,Db4:61,DB4:61,BB3:58,EB4:63}))
@@ -399,7 +406,15 @@ install({regions:Array.from({length:16},()=>[{...heldRow,lokey:48,hikey:48,volum
   {...heldRow,lokey:49,hikey:54,volume:-144}]).flat()});
 for (let k=48;k<54;k++) {on(k);play(k===48?3:1);}
 const pre=play(2);on(54);
-const slopes=[seam(pre,play(6))];
+// Static gain counts even when every envelope is at full sustain.
+assert(rms(play(6).slice(-128))>rms(pre)*.8);
+// With equal gains, force the oldest audible heads out to test the seam.
+const silent=await M.importSample(tone(0),'silent');
+install({regions:Array.from({length:16},()=>[{...heldRow,lokey:48,hikey:48,volume:-18},
+  {...heldRow,sample:silent,lokey:49,hikey:54,volume:-18}]).flat()});
+for (let k=48;k<54;k++) {on(k);play(k===48?3:1);}
+const equal=play(2);on(54);
+const slopes=[seam(equal,play(6))];
 for (const s of [0,100]) {
   call('allOff');play(80);
   const patch=M.patch({filter:0,slop:0,voices:1,ops:[{type:'SAMPLE',sample:si,env:{s}}],

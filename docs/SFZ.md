@@ -136,3 +136,19 @@ The unchanged review harness moved from 7 passes and 16 failures to 19 passes an
 | 7 | Pedal rows only. The four-row fixture plays 1,000 Hz on CC64 down and 250 Hz on up. Repeated values and normal key presses stayed below 0.001 RMS. |
 
 The review's first round-trip script interprets signed 16-bit PCM as floats and produces an impossible peak and NaN. Its corrected script measured PNG errors of 4.69 × 10⁻⁶ left and 1.08 × 10⁻⁷ right, then SFZ zip errors of 1.22 × 10⁻⁵ and 1.61 × 10⁻⁷. These are channel RMS differences.
+
+## Import memory and playback after the third review
+
+The [cold-heap test](../tests/sfz-import.test.mjs) measures the increase in `s88_heap(0)` from just before allocating the command through the end of `importWav`. It starts another engine for the bank test. Otherwise a prior memory check can raise the high-water mark and hide allocations.
+
+| Mono 16-bit WAV at 48 kHz | Peak increase | Bank on 128 MiB | Bank on 256 MiB |
+| --- | ---: | ---: | ---: |
+| 4 MiB | 9.367 MiB | 8 of 8 | 8 of 8 |
+| 6 MiB | 14.031 MiB | | 6 of 6 |
+| 8 MiB | 18.699 MiB | | 4 of 4 |
+
+The final 16-bit bank is counted once. The temporary allowance is the larger of the map preparation estimate (4 KiB per row) and one base64 argument (`4 × ceil(bytes / 3)` plus 4 KiB for JSON and 128 KiB for decoding). The engine borrows the argument, reads 8,192-frame blocks and preserves the sinc window across block boundaries. One pass finds the peak and a second writes normalized shorts directly. The page releases the argument before setting the zone. Waveform readback requests up to 65,536 frames per call. A folder's initial estimate uses file sizes until the headers are available. The importer checks the decoded lengths again before accepting the map.
+
+An explicit layer selection can omit rows. A missing include, unreadable recording, failed channel or memory refusal stops the import before the song edit. Jam can still send changes on other tracks. A local change to recording dependencies that cannot be published restores the previous rows and returns false.
+
+Each page intersects key, velocity and last-switch masks before visiting candidate rows. Switch ranges keep their own histories and each row retains its own default. The [native test](../tests/sfz-player.cpp) checks mixed ranges and edits without allocating during playback. At pan −50 the constant-power law measured 7.66 dB left over right in both engines. The comparison used the same stereo export and MIDI in Stellate and sfizz.

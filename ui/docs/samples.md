@@ -21,7 +21,7 @@ To put an instrument on a track:
    If there are several maps, press **Instrument** to see the list.
 3. Choose a map from the list.
    The map takes over the track's sound. A SoundFont opens at its first preset.
-4. Check the region count and open **Import notes** for missing recordings or settings the sampler could not use.
+4. Check the region count and open **Import notes** for settings the sampler could not use. If a recording is missing or fails to load, the sampler names the file and leaves your track unchanged.
 
 Undo restores the previous sound. WAV and AIFF files can carry their own loop points. The SFZ takes precedence. FLAC and Ogg depend on the audio formats your browser can read. An instrument can have up to 12,338 regions. Keep the zip and the selected recordings each within 256 MiB on a computer or 64 MiB on a phone. The song also needs enough sample memory. If the bank is too large, **Load one layer** lets you choose among available microphone folders, groups, velocities or takes. A single velocity layer plays across the full velocity range. Choosing a folder can leave out other drums or articulations.
 

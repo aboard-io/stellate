@@ -10,7 +10,7 @@ const sourceLimit=()=>root.S88Web?.memoryMiB<=128 || root.matchMedia?.('(pointer
 // Include temporary decode/transport space and the expanded document.
 async function fits(bytes,largest,rows) {
   return bytes<=sourceLimit() && largest<=sourceLimit()/2 &&
-    (!root.S88?.call || await root.S88.call('sampleFit',bytes,Math.max(7*largest,rows*4096),largest)!==false);
+    await root.S88PNG.sampleFits(bytes,largest,rows);
 }
 const tooLarge=bytes=>'This bank ('+Math.ceil(bytes/MiB)+' MiB of recordings) needs more memory. Leave out a microphone or a velocity layer, or choose a smaller folder.';
 function path(dir, name) {
@@ -79,7 +79,8 @@ function parse(text, lookup, entry='main.sfz', pending) {
   const notices=new Set();
   const regions=[], control={}, curves=[], effects=[], samples=[], midi=[];
   let global={}, master={}, group={}, current, total=0, count=0, fields=0, headers=0;
-  let base=rootDir;
+  let base=rootDir, failure;
+  const omit = message => { failure??=message; warn(message); };
   const warn = s => { if (warnings.size < 256) warnings.add(s.slice(0,256)); else warnings.add('Further diagnostics omitted'); };
   function find(p) {
     const exact=lookup(p);
@@ -159,7 +160,7 @@ function parse(text, lookup, entry='main.sfz', pending) {
           const parent=dirOf(rootDir), other=path(parent,inc[1]);
           if (lookup(other)) { base=parent; p=other; f=lookup(other); warn('Includes relative to '+parent); }
         }
-        if (!f) { warn('Missing include '+p); continue; }
+        if (!f) { omit('Missing include '+p); continue; }
         if (f.size>8*1024*1024) throw Error('SFZ include too large');
         const bytes=f.bytes;
         if (!bytes) { pending?.add(f); warn('Unavailable include '+p); continue; }
@@ -195,20 +196,20 @@ function parse(text, lookup, entry='main.sfz', pending) {
   for (const {region,folder} of regions) {
     const s=region.sample;
     if (region.lokey===-1 || region.hikey===-1) {
-      if (region.on_locc64==null && region.on_hicc64==null) { warn('Missing pedal trigger'); continue; }
+      if (region.on_locc64==null && region.on_hicc64==null) { omit('Missing pedal trigger'); continue; }
     }
-    if (!s) { warn('Region without a sample'); continue; }
-    if (s.startsWith('*')) { if (s!=='*silence') { warn('Unsupported generator '+s); continue; } parts.push({region}); continue; }
+    if (!s) { omit('Region without a sample'); continue; }
+    if (s.startsWith('*')) { if (s!=='*silence') { omit('Unsupported generator '+s); continue; } parts.push({region}); continue; }
     const dir=folder?path(base,folder):base;
     const p=path(dir,s), file=find(p);
-    if (!file) { warn('Missing sample '+p); continue; }
-    if ((region.lokey??0)>(region.hikey??127) || (region.lovel??0)>(region.hivel??127)) { warn('Reversed range '+p); continue; }
+    if (!file) { omit('Missing sample '+p); continue; }
+    if ((region.lokey??0)>(region.hikey??127) || (region.lovel??0)>(region.hivel??127)) { omit('Reversed range '+p); continue; }
     parts.push({region,file});
   }
   delete control.default_path;
   const notes=[...notices].join('\n');
   if (notes.length>262144) throw Error('The source notes are too long to save intact');
-  return {notes,control, curves, effects, midi, samples, parts, seen, includes, count:regions.length, warnings:[...warnings]};
+  return {failure,notes,control, curves, effects, midi, samples, parts, seen, includes, count:regions.length, warnings:[...warnings]};
 }
 // A stored archive is readable without an encoder. Keep stereo pairs together.
 function wave(left,right,rate,r) {
@@ -304,14 +305,15 @@ async function files(input,lazy=false) {
     const file={path:path('',p),name:p.split('/').pop(),size,async read() {
       if (file.bytes) return file.bytes;
       if (size>sourceLimit()/2 || (!lazy && (total+=size)>sourceLimit())) throw Error(tooLarge(Math.max(size,total)));
-      return file.bytes=await get();
+      try { return file.bytes=await get(); }
+      catch (e) { throw Error(file.path+' — '+(e.message||e)); }
     }};
     list.push(file);
   }
   for (const file of input) {
     if (/\.zip$/i.test(file.name) && input.length===1) {
       if (file.size>sourceLimit() || file.size>MiB && !await fits(file.size,0,0))
-        throw Error('This zip is too large for memory ('+Math.ceil(file.size/MiB)+' MiB). Unzip it and choose the folder to load one layer.');
+        throw Error(file.name+' — This zip is too large for memory ('+Math.ceil(file.size/MiB)+' MiB). Unzip it and choose the folder to load one layer.');
       const bytes=new Uint8Array(await file.arrayBuffer()),opts={maxEntries:16384};
       const zip=root.S88Zip.open(bytes,opts);
       for (const e of root.S88Zip.parseDirectory(bytes,opts))
@@ -360,6 +362,13 @@ function selected(parts,keep) {
   });
 }
 async function prepare(files,entry,keep,options) {
+  try {
+    const plan=await prepareMap(files,entry,keep,options);
+    if (plan) plan.source=entry.path||entry.name;
+    return plan;
+  } catch (e) { throw Error((entry.path||entry.name)+' — '+(e.message||e)); }
+}
+async function prepareMap(files,entry,keep,options) {
   if (/\.sf2$/i.test(entry.name)) {
     if (!await fits(entry.size,0,0)) throw Error(tooLarge(entry.size));
     try { return root.S88Inst.fromSF2(await entry.read()); }
@@ -374,12 +383,14 @@ async function prepare(files,entry,keep,options) {
     if (pass>16) throw Error('SFZ include depth limit');
     for (const f of pending) {
       if (f.size>8*1024*1024 || (textSize+=f.size)>32*1024*1024) throw Error('Too much SFZ text');
-      await f.read();
+      try { await f.read(); }
+      catch (e) { throw Error((f.path||f.name)+' — '+(e.message||e)); }
     }
     pending.clear();
     text=decoder.decode(entry.bytes);
     parsed=parse(text,lookup,entry.path,pending);
   }
+  if (parsed.failure) throw Error(parsed.failure);
   async function estimate(parts) {
     const files=new Set(parts.map(p=>p.file).filter(Boolean));
     let size=0, largest=0;
@@ -496,7 +507,13 @@ async function capture(tr,keys,velocities,engine) {
       regions.push(r);
       await new Promise(ok=>setTimeout(ok,0));
     }
-    const notes=[tr.patch?.sampler?.notes,libraryNotes].filter(Boolean).join('\n\n');
+    const factory=i=>i>=0 && !root.S88.samples[i]?.user;
+    const patches=drums?tr.kit:[tr.patch,...(tr.layers||[]).map(l=>l?.patch)];
+    const usesLibrary=patches.some(p=>p?.sampler?
+      p.sampler.regions.some(r=>factory(r.sample)||factory(r.right)):
+      p?.ops?.some(op=>['SAMPLE','ADD','SPECTRA','SPLICE','FORMANT'].includes(op.type) &&
+        (typeof op.sample==='number'?factory(op.sample):root.S88D?.groupOf(op)?.idx.some(factory))));
+    const notes=[...patches.map(p=>p?.sampler?.notes),usesLibrary && libraryNotes].filter(Boolean).join('\n\n');
     return write(tr.name,{regions,notes},bank);
   } finally { eng.free?.(); }
 }

@@ -270,16 +270,22 @@ L.songWithMedia = async json => {
 };
 // Map references are local bank indices. A link must bring the referenced
 // recordings, just like a disk, or decline before putting it on the clipboard.
-/** @param {any} song */
-function mappedUsers(song) {
+// A Jam edit may carry just a patch, a layer, or the inserted tracks.
+/** @param {any} part */
+function mappedUsers(part) {
   const ids=new Set();
-  for (const track of song.tracks) for (const t of [track,...track.sounds||[]]) if (t)
-    for (const p of [t.patch,...t.kit||[],...(t.layers||[]).map((/** @type {any} */ l)=>l?.patch)])
-      for (const row of p?.sampler?.regions||[]) for (const i of [row.sample,row.right])
-        if (i>=0 && (!M.samples[i] || M.samples[i].user)) ids.add(i);
+  /** @param {any} x */
+  function visit(x) {
+    if (!x || typeof x!=='object') return;
+    if (Array.isArray(x)) { x.forEach(visit); return; }
+    for (const row of x.sampler?.regions||[]) for (const i of [row.sample,row.right])
+      if (i>=0 && (!M.samples[i] || M.samples[i].user)) ids.add(i);
+    for (const key of ['tracks','sounds','patch','kit','layers']) if (x[key]) visit(x[key]);
+  }
+  visit(part);
   return [...ids];
 }
-L.hasMappedSamples = song => mappedUsers(song).length>0;
+L.hasMappedSamples = part => mappedUsers(part).length>0;
 L.linkSong = song => {
   let bytes=0;
   const recordings=mappedUsers(song).map(index=>{
@@ -316,23 +322,32 @@ L.songPNG = async (name) => {
 /** @param {any} o @param {any[]} samples */
 async function restoreSamples(o,samples) {
   if (samples.length && M.importSample) {
-    if (o.tracks.some((/** @type {any} */ t)=>t.patch?.sampler) && M.call) {
+    if (o.tracks.some((/** @type {any} */ t)=>t.patch?.sampler)) {
       let total=0,largest=0;
       for (const sample of samples) {
         total+=sample.pcm.byteLength;
         largest=Math.max(largest,sample.pcm.byteLength);
       }
-      if (await M.call('sampleFit',total,largest*7,largest)===false)
+      if (!await P.sampleFits(total,largest+44))
         throw Error('There is too little memory for the sampler recordings. Open a smaller bank.');
     }
     /** @type {Record<number, number>} */
     const map = {};
     for (let k = 0; k < samples.length; ++k) {
       const s = samples[k], wav = P.wav(s.pcm, s.rate);
-      const ni = await M.importSample(wav.slice().buffer, s.name,true);
-      if (typeof ni!=='number' || ni<0) throw Error('Not enough room for the recordings. The previous song is still open.');
-      const old = (o.userSamples || [])[k]; if (old && ni >= 0) map[old.index] = ni;
-      if (old && old.zone && ni >= 0 && M.sampleZone) { let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v)); await M.sampleZone(ni, Object.assign({}, old.zone, { peak: pk / 32767 }),true); } // (its level as saved)
+      try {
+        const ni = await M.importSample(/** @type {ArrayBuffer} */ (wav.buffer), s.name,true);
+        if (!Number.isInteger(ni) || ni<0) throw Error('Cannot load the recording. The previous song is still open.');
+        const old = (o.userSamples || [])[k];
+        if (old) map[old.index] = ni;
+        if (old?.zone && M.sampleZone) {
+          let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v));
+          if (!await M.sampleZone(ni, {...old.zone,peak:pk/32767},true)) throw Error('Cannot restore the sample zone');
+        }
+      } catch (e) {
+        if (M.call) await M.call('sampleGc',Object.values(map));
+        throw Error(s.name+' — '+String(e));
+      }
     }
     for (const track of o.tracks) for (const t of [track,...track.sounds||[]]) if (t)
       for (const p of [t.patch,...t.kit||[],...(t.layers||[]).map((/** @type {any} */ l)=>l?.patch)].filter(Boolean)) {

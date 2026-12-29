@@ -13,6 +13,13 @@ namespace s88::regions {
 namespace {
 using Curve = std::array<float,128>;
 float unit(float x) { return std::clamp(x, 0.f, 1.f); }
+// Equal power with unity gain at center, including modulated pan.
+std::pair<float,float> panGains(float pan) {
+    if (pan==0) return {1,1};
+    const float angle=std::clamp(pan,-100.f,100.f)*.007853981634f;
+    const float c=s88m::cos(angle), s=s88m::sin(angle);
+    return {c-s,c+s};
+}
 float ratio(float cents) { return s88m::pow(2.f, std::clamp(cents / 1200, -16.f, 16.f)); }
 float db(float d) { return s88m::pow(10.f, std::clamp(d / 20, -8.f, 3.f)); }
 float value(const Json& j, const std::string& k, float d = 0) {
@@ -78,8 +85,16 @@ struct Region {
 }
 // A page covers 64 consecutive regions. Intersect the key and velocity
 // masks before fetching any DSP data, in file order even for wide splits.
+struct SwitchRange {
+    int lo, hi;
+    uint64_t rows;
+};
 struct Page {
     std::shared_ptr<const Region> rows[64];
+    // Each explicit switch range remembers its own last press. Rows
+    // without an explicit range share the player's implicit switch.
+    std::vector<SwitchRange> ranges;
+    uint64_t selected[128] {}, defaults = 0;
     uint64_t attack[128] {}, release[128] {}, velocity[128] {}, pedals = 0;
 };
 struct Map {
@@ -241,6 +256,16 @@ static void indexRow(Map& m, Page& page, unsigned slot, const Region& r, bool ad
         }
     }
     const uint64_t bit=uint64_t(1)<<slot;
+    if (r.sw>=0) {
+        for (int k=r.sw;k<=std::min(127,r.swHi);++k) page.selected[k]^=bit;
+        if (r.first>=r.sw && r.first<=r.swHi) page.defaults^=bit;
+        auto& ranges=page.ranges;
+        const auto it=std::find_if(ranges.begin(),ranges.end(),[&](const SwitchRange& s){
+            return s.lo==r.swLoKey && s.hi==r.swHiKey;
+        });
+        if (it==ranges.end()) ranges.push_back({r.swLoKey,r.swHiKey,bit});
+        else if (!(it->rows^=bit)) ranges.erase(it);
+    }
     if (r.pedalOnly) page.pedals^=bit;
     else {
         auto& keys=(r.trigger==1 || r.trigger==2)?page.release:page.attack;
@@ -383,6 +408,16 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
                 const auto keys=action==4?page.pedals:action?page.release[key]:page.attack[key];
                 mapped|=keys!=0;
                 mask=keys & page.velocity[vel];
+                for (const auto& range:page.ranges) if (mask & range.rows) {
+                    int selected=implicit;
+                    if (range.lo>=0) {
+                        selected=-1;
+                        uint64_t latest=0;
+                        for (int j=range.lo;j<=range.hi;++j)
+                            if (switches[j]>latest) { latest=switches[j]; selected=j; }
+                    }
+                    mask&=~range.rows | (selected<0?page.defaults:page.selected[selected]);
+                }
                 if (!mask) continue;
             }
         }
@@ -398,14 +433,7 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
                 if (x<r.pedalLo || x>r.pedalHi) continue;
             } else if (action ? !(trigger==action || (action==2 && trigger==1 && !k.lifted)) :
                 !(trigger==0 || trigger==(k.legato?4:3))) continue;
-            int selected=r.first;
-            if (r.swLoKey<0) { if (implicit>=0) selected=implicit; }
-            else if (r.sw>=0) {
-                uint64_t latest=0;
-                for (int j=r.swLoKey;j<=r.swHiKey;++j)
-                    if (switches[j]>latest) { latest=switches[j]; selected=j; }
-            }
-            if ((r.sw>=0 && (selected<r.sw || selected>r.swHi)) || (r.prev>=0 && r.prev!=previous)
+            if ((r.prev>=0 && r.prev!=previous)
                 || (r.down>=0 && (r.down>127 || !down[r.down])) || (r.up>=0 && r.up<128 && down[r.up])) continue;
             gain=r.keys.get(key)*r.velocities.get(vel);
             for (auto& g:r.gates) {
@@ -448,7 +476,7 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
         if (!slot) slot=std::min_element(heads,heads+96,[](auto& a,auto& b){
             if ((a.lift>=0)!=(b.lift>=0)) return a.lift>=0;
             // A new head has not rendered its first amplitude yet.
-            const float x=a.time>0?a.amp:a.level, y=b.time>0?b.amp:b.level;
+            const float x=a.strength*(a.time>0?a.amp:1), y=b.strength*(b.time>0?b.amp:1);
             return x!=y?x<y:a.owner<b.owner;
         });
         if (slot->owner) {
@@ -458,6 +486,7 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
         *slot={};
         slot->owner=owner; slot->region=index; slot->key=action==4?r.root:key; slot->group=r.group; slot->offBy=r.offBy;
         slot->random=k.random; slot->level=gain; slot->velocity=v; slot->choke=r.choke<0?a[Amp+5]:r.choke;
+        slot->strength=std::fabs(gain*a[Gain]*.01f*db(a[Volume]));
         slot->pos=std::max(0.f,a[Offset]+k.random*r.offsetRandom);
         slot->time=-std::max(0.f,a[Delay]);
     }
@@ -577,6 +606,8 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
         const float tuning=(h.key-r.root)*r.track+v[Tune]+std::fabs(bend)*(bend<0?r.bendDown:r.bendUp);
         const double step=ratio(tuning)*a.rate/sr;
         const float baseGain=amp*db(v[Volume]);
+        h.strength=std::fabs(baseGain)/.3f;
+        const auto balance=panGains(v[Pan]);
         Band bands[3];
         for (int i=0;i<3;++i) if (v[Eq+3*i+2]) bands[i]=Band(&v[Eq+3*i],r.eqType[i],float(sr));
         for (int j=0;j<n;++j,h.time+=1/sr) {
@@ -624,8 +655,9 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
             const float mid=.5f*(x+y),side=.005f*(x-y)*v[Width];
             const float gain=(volume==v[Volume]?baseGain:amp*db(volume))*h.amp*std::max(0.f,fade-(j+1)*fadeStep);
             const float pos=v[Position]*.01f;
-            x=(mid*(1-pos)+side)*gain*std::sqrt(unit(1-pan*.01f));
-            y=(mid*(1+pos)-side)*gain*std::sqrt(unit(1+pan*.01f));
+            const auto gains=pan==v[Pan]?balance:panGains(pan);
+            x=(mid*(1-pos)+side)*gain*gains.first;
+            y=(mid*(1+pos)-side)*gain*gains.second;
             l[j]+=x; right[j]+=y;
             h.last[0]=x; h.last[1]=y;
             if (j==n-1) { output[0]+=x; output[1]+=y; }

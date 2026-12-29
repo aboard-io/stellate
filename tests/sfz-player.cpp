@@ -6,6 +6,7 @@
 //   for f in powf powf_data exp2f_data __math_{oflowf,uflowf,xflowf,invalidf,divzerof}; do
 //     cc -std=gnu99 -O2 -ffp-contract=off -fno-builtin -U__FP_FAST_FMA -U__FP_FAST_FMAF -I$m -include $m/s88m_prefix.h -w -c $m/$f.c -o build/player/$f.o
 //   done
+//   cc -std=c99 -O2 -c third_party/yyjson/yyjson.c -o build/player/yyjson.o
 //   c++ -std=c++17 -O2 -Wl,-dead_strip tests/sfz-player.cpp src/stellate88/{Regions,Json}.cpp build/player/*.o -o build/player-test
 //   build/player-test
 #include "../src/stellate88/Regions.h"
@@ -112,4 +113,42 @@ int main() {
     assert(player.heads[70].owner==110);
     player.event(*changed,key,111,0,0);
     assert(player.heads[87].owner==111);
+    player.heads[86].strength=.01f;
+    player.event(*changed,key,112,0,0);
+    assert(player.heads[86].owner==112);
+
+    // Mixed switch ranges, defaults and implicit history on the same page.
+    auto switches=Json::parse(R"({"regions":[
+        {"sample":0,"lokey":60,"hikey":60,"sw_lokey":20,"sw_hikey":23,"sw_last":21,"sw_default":21},
+        {"sample":0,"lokey":60,"hikey":60,"sw_lokey":24,"sw_hikey":27,"sw_lolast":25,"sw_hilast":26},
+        {"sample":0,"lokey":60,"hikey":60,"sw_last":28},
+        {"sample":0,"lokey":60,"hikey":60}
+    ]})");
+    auto mixed=read(switches);
+    Player bank;
+    const int initial=allocations;
+    int owner=0;
+    auto press=[&](int note) {
+        Key k;
+        k.note=note; k.velocity=90;
+        bank.event(*mixed,k,++owner,0,0);
+        unsigned mask=0;
+        for (auto& h:bank.heads) if (h.owner) mask|=1u<<h.region;
+        bank.stop(owner);
+        return mask;
+    };
+    assert(press(60)==9);
+    press(25);
+    assert(press(60)==11);
+    press(23); press(28);
+    assert(press(60)==14);
+    press(21); press(27);
+    assert(press(60)==13);
+    assert(initial==allocations);
+    changes.at(0).at(0).at(5)=0;
+    switches.find("regions")->at(0).set("sw_last",23);
+    mixed=edited(switches,mixed,changes,0);
+    assert(press(60)==12);
+    press(23);
+    assert(press(60)==13);
 }

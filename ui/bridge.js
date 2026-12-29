@@ -126,7 +126,7 @@
 //   importWav(base64 of a WAV or AIFF, name) -> index, kept at its own rate (-1: neither; the platform decodes it, importPcm)
 //   getSamples() -> [{index, name, group, cat, vel, rr, rate, root, loop, len, user, slices, lo, hi, tune, loopEnd}]
 //   sampleZone(i, {group, root, lo, hi, vel, rr, tune, loop, peak}) -> true: an imported sample made an instrument's zone
-//   getSample(i) -> {...that, pcm: base64 of signed 16-bit little-endian mono}
+//   getSample(i, startFrame?, frameCount?) -> {...that, pcm: base64 of signed 16-bit little-endian mono}
 // The AUDIO track (docs/STELLATE88.md section 44): takes and cubes kept by id in the engine's media store
 //   audioImport(base64 of a file, name) -> id (-1: not a WAV or AIFF; the platform decodes it: the browser's decoder,
 //                                     JUCE's readers)   audioImportPcm(base64 float32 interleaved, rate, channels, name) -> id
@@ -1222,8 +1222,21 @@ async function refreshSamples() { // the library comes from samples.json/wav; sa
   for (const m of list) {
     const have = M.samples[m.index], k = m.card ? (nth[m.card] = (nth[m.card] == null ? -1 : nth[m.card]) + 1) : -1;
     if (m.user && m.cat==='SFZ') {
-      if (!have || have.cat!==m.cat || have.name!==m.name || have.len!==m.len)
-        M.samples[m.index]=compactRecording(m,new Int16Array(fromBase64((await call('getSample',m.index)).pcm)));
+      if (!have || have.cat!==m.cat || have.name!==m.name || have.len!==m.len) {
+        // Keep JSON readback bounded too, including the final recording
+        // when the rest of the bank is already resident.
+        const pcm=new Int16Array(m.len);
+        for (let at=0;at<m.len;) {
+          const count=Math.min(65536,m.len-at);
+          const part=await call('getSample',m.index,at,count);
+          if (!part?.pcm) throw Error(m.name+' — Cannot read the recording');
+          const chunk=new Int16Array(fromBase64(part.pcm));
+          if (chunk.length!==count && !(at===0 && chunk.length===m.len)) throw Error(m.name+' — Incomplete recording');
+          pcm.set(chunk,at);
+          at+=chunk.length;
+        }
+        M.samples[m.index]=compactRecording(m,pcm);
+      }
       continue;
     }
     if (!have || ((m.card || have.cardIn) && (have.name !== m.name || have.cardIn !== m.card)) || (m.user && (!have.user || have.data?.length !== m.len))) {

@@ -80,6 +80,19 @@ assert.match(notices.at(-1),/PNG.*SFZ/);
 const sent=jam.state.opsSent;
 assert(C.exec('sample.region',{t:track,i:0,values:{volume:-6}}));
 assert.equal(jam.state.opsSent,sent);
+const other=M.song.tracks.findIndex((t,i)=>i!==track && t.patch);
+assert(other>=0);
+const n=notices.length;
+assert(D.dispatch([window.S88Ops.set(['tracks',other,'patch','cut'],64)]));
+assert.equal(jam.state.opsSent,sent+1);
+assert.equal(notices.length,n);
+assert(D.dispatch([window.S88Ops.set(['tracks',track,'patch','sampler','regions',0,'volume'],-5),
+  window.S88Ops.set(['tracks',other,'patch','cut'],63)]));
+assert.equal(jam.state.opsSent,sent+2);
+assert(D.dispatch([window.S88Ops.set(['tracks',track,'patch','cut'],66)]));
+assert.equal(jam.state.opsSent,sent+3);
+assert(D.dispatch([window.S88Ops.set(['tracks',other,'patch'],M.song.tracks[track].patch)]));
+assert.equal(jam.state.opsSent,sent+3);
 jam.state.connected=false;
 console.log('Jam refuses local recordings with a disk and zip hint');
 // A bank this large goes directly to the large store.

@@ -232,7 +232,7 @@ I.fromSFZ = (text,files,name,entry='main.sfz',ready) => {
   const F=window.S88SFZ, parsed=ready||F.parse(text,F.index(files),entry);
   const {warnings,control,curves}=parsed, cache=new Map(), parts=[];
   const title=(name||'Instrument').slice(0,14).toUpperCase();
-  const info={name:title,total:parsed.count,notes:parsed.notes,control,curves,warnings};
+  const info={name:title,source:entry,failure:parsed.failure,total:parsed.count,notes:parsed.notes,control,curves,warnings};
   if (parsed.lazy) {
     // Resolve frame bounds only once the recording's sample rate is known.
     // Files, not their buffers, identify shared recordings in the plan.
@@ -251,13 +251,19 @@ I.fromSFZ = (text,files,name,entry='main.sfz',ready) => {
         const meta=w || (wav && String.fromCharCode(...wav.subarray(0,4))==='FORM'?aiff(wav):wav?compressed(wav):null);
         if (meta?.rate && (meta.rate<1000 || meta.rate>768000)) throw Error('Invalid sample rate');
         if (wav && !meta && !/\.(flac|ogg|oga)$/i.test(file.name)) throw Error('Unrecognized audio');
-        asset={wav,meta,peak:meta?.peak??null};
-      } catch (e) { warnings.push(file.name+' — '+String(e)); asset={bad:true}; }
+        asset={wav,meta,peak:meta?.peak??null,path:file?.path||file?.name};
+      } catch (e) {
+        const message=(file.path||file.name)+' — '+String(e);
+        info.failure??=message;
+        warnings.push(message);
+        asset={bad:true};
+      }
       cache.set(file,asset);
     }
     if (asset.bad) continue;
     const {meta,wav,peak}=asset, sc=meta?.rate?kept(meta.rate):1;
     const {sample,...r}=region;
+    if (sample==='*silence') r.sample=sample;
     if (r.pitch_keycenter==='sample') r.pitch_keycenter=meta?.root??60;
     const root=r.pitch_keycenter??60, lo=r.lokey??0, hi=r.hikey??127;
     if (meta?.loop) { r.loop_start??=meta.loop[0]; r.loop_end??=meta.loop[1]-1; }
@@ -320,22 +326,23 @@ I.fromSF2 = (bytes, name) => {
   for (const pg of pz) {
     if (!pg[41]) continue;
     const ins = inst[pg[41].v & 0xffff], next = inst[(pg[41].v & 0xffff) + 1];
-    if (!ins || !next) continue;
+    if (!ins || !next) throw Error('Missing SoundFont instrument '+pg[41].v);
     if ((inspected+=next.bag-ins.bag)>65536) throw Error('Too many SoundFont zones');
     const iz = zones(ibag, igen, ins.bag, next.bag), iglob = /** @type {Zone} */ (iz.length && !iz[0][53] ? iz[0] : {});
     const [pkl, pkh] = range(Object.assign({}, pglob, pg), 43, 0, 127), [pvl, pvh] = range(Object.assign({}, pglob, pg), 44, 0, 127);
     for (const z of iz) {
       if (!z[53]) continue;
       const g = Object.assign({}, iglob, z), s = shdr[g[53].v & 0xffff];
-      if (!s || s.type & 0x8000 || s.rate<1000 || s.rate>768000 || s.end <= s.start) continue; // ROM samples and invalid recordings
       const [kl, kh] = range(g, 43, pkl, pkh), [vl, vh] = range(g, 44, pvl, pvh);
-      if (kl > kh || vl > vh) continue;
+      if (kl > kh || vl > vh) continue; // outside the selected preset
+      if (!s || s.type & 0x8000 || s.rate<1000 || s.rate>768000 || s.end <= s.start)
+        throw Error('Unavailable SoundFont recording '+(s?.name||g[53].v));
       const add = /** @param {number} op */ op => (g[op] ? g[op].v : 0);
       const st = s.start + add(0) + 32768 * add(4), en = s.end + add(1) + 32768 * add(12);
       const root = g[58] && g[58].v >= 0 ? g[58].v : s.pitch;
       const loops = (add(54) & 1) === 1, ls = s.ls + add(2) + 32768 * add(45) - st, le = s.le + add(3) + 32768 * add(50) - st;
       const tune = -(s.corr + 100 * add(51) + add(52) + 100 * ((pg[51] || pglob[51] || { v: 0 }).v) + ((pg[52] || pglob[52] || { v: 0 }).v));
-      if (st<0 || en<=st || en>chunks.smpl[1]/2) continue;
+      if (st<0 || en<=st || en>chunks.smpl[1]/2) throw Error('Invalid SoundFont bounds '+s.name);
       if (byKey.size>=window.S88SFZ.maxRegions) throw Error('SoundFont exceeds the region limit');
       const total=/** @param {number} op */ op=>add(op)+(pg[op]||pglob[op]||{v:0}).v;
       /** @type {Record<string,number|string>} */
@@ -386,11 +393,12 @@ I.plan = files => {
   if (sfz) return I.fromSFZ(new TextDecoder().decode(sfz.bytes), files, base(sfz.name).toUpperCase(), sfz.path||sfz.name);
   return I.fromNamed(files.filter(f => ['wav', 'wave', 'aif', 'aiff', 'flac'].includes(ext(f.name))));
 };
-// each part imported (in the RAM's room), then made its zone: {name, zones, layers, got, first} (got < parts: RAM full)
-// Each distinct recording enters RAM once. Regions hold only its bank indices.
+// Keep all indices private until every selected recording has been read,
+// zoned and checked, including the second channel of a stereo recording.
 I.load = async (plan,managed=false) => {
+  if (plan.failure) throw Error(plan.failure);
   const m=M(), loaded=new Map(), regions=/** @type {SampleRegion[]} */ ([]), warnings=[...(plan.warnings||[])];
-  let got=0, first=-1;
+  let first=-1;
   /** @type {Map<any,number[]>} */
   const groups=new Map();
   plan.parts.forEach((p,i)=>{
@@ -407,82 +415,91 @@ I.load = async (plan,managed=false) => {
     bytes+=size;
     largest=Math.max(largest,size,raw);
   }
-  const reserve=plan.parts.length*4096;
-  if (managed && m.call && await m.call('sampleFit',bytes,Math.max(largest*7,reserve),largest)===false)
-    throw Error(window.S88SFZ.tooLarge(bytes));
   /** @type {OfflineAudioContext|undefined} */
   let ctx;
-  /** @param {InstPart} p @param {Uint8Array} bytes @param {number|null} peak */
-  const put=async (p,bytes,peak) => {
-    const i=await m.importSample(new Uint8Array(bytes).buffer,p.name,true);
-    if (!(typeof i==='number' && i>=0)) throw Error('Cannot decode or out of sample RAM');
-    await m.sampleZone(i,{sfz:managed?1:0,group:plan.name,root:p.root,lo:p.lo,hi:p.hi,vel:p.vel,rr:p.rr||1,tune:p.tune||0,
+  let path=plan.source||plan.name;
+  /** @param {InstPart} p @param {Uint8Array} data @param {number|null} peak */
+  const put=async (p,data,peak) => {
+    const buffer=data.buffer instanceof ArrayBuffer && !data.byteOffset && data.length===data.buffer.byteLength?
+      data.buffer:new Uint8Array(data).buffer;
+    const i=await m.importSample(/** @type {ArrayBuffer} */ (buffer),p.name,true);
+    if (i===-2) throw Error('Not enough sample RAM');
+    if (!Number.isInteger(i) || i<0) throw Error('Cannot decode the recording');
+    loaded.set(i,{meta:p.asset?.meta,path});
+    const ok=await m.sampleZone(i,{sfz:managed?1:0,group:plan.name,root:p.root,lo:p.lo,hi:p.hi,vel:p.vel,rr:p.rr||1,tune:p.tune||0,
       loop:p.loop||null,peak:peak??undefined},true);
+    if (ok!==true) throw Error('Cannot set the sample zone');
     if (first<0) first=i;
     return i;
   };
-  for (const [file,indices] of groups) {
-    let parts=indices.map(i=>plan.parts[i]);
-    if (plan.lazy) {
-      try {
-        if (file) await file.read();
-        const parsed={parts:parts.map(p=>({file,region:p.region})),warnings};
-        const resolved=I.fromSFZ('',[],plan.name,undefined,parsed);
-        if (!resolved?.parts.length) continue;
-        parts=resolved.parts;
-        parts[0].vel=plan.parts[indices[0]].vel;
-      } finally { if (file) delete file.bytes; }
-    }
-    const p=parts[0], meta=p.asset?.meta;
-    /** @type {{sample:number,right?:number}} */
-    const ids={sample:-1};
-    if (p.wav) try {
-      if (managed && window.S88SFZ.sourceLimit()<=64*1048576 &&
-          (!(meta?.frames>0) || meta.frames>MAX_FRAMES || !(meta.count>=1 && meta.count<=2)))
-        throw Error('Cannot fit this recording safely in phone RAM');
-      if (managed && m.call && meta?.frames) {
-        const size=Math.ceil(meta.frames*kept(meta.rate))*Math.min(2,meta.count||1)*2;
-        if (await m.call('sampleFit',size,Math.max(7*size,reserve),size)===false)
-          throw Error('Not enough RAM');
+  try {
+    if (managed && !await P().sampleFits(bytes,largest,plan.parts.length)) throw Error('Not enough RAM');
+    for (const [file,indices] of groups) {
+      let parts=indices.map(i=>plan.parts[i]);
+      path=file?.path||file?.name||parts[0].asset?.path||plan.source||parts[0].name;
+      if (plan.lazy) {
+        try {
+          if (file) await file.read();
+          const parsed={parts:parts.map(p=>({file,region:p.region})),warnings};
+          const resolved=I.fromSFZ('',[],plan.name,undefined,parsed);
+          if (!resolved || resolved.failure || resolved.parts.length!==indices.length)
+            throw Error(resolved?.failure||'Cannot read all regions');
+          parts=resolved.parts;
+          parts[0].vel=plan.parts[indices[0]].vel;
+        } finally { if (file) delete file.bytes; }
       }
-      let channels=meta?.data && meta.count===2?I.readWav(p.wav)?.channels:null, rate=meta?.rate;
-      if (p.asset && !channels && !p.asset.meta?.data && typeof OfflineAudioContext!=='undefined') {
-        const hz=Math.min(48000,rate||48000);
-        if (!ctx || ctx.sampleRate!==hz) ctx=new OfflineAudioContext(2,1,hz);
-        const buf=await ctx.decodeAudioData(p.wav.slice().buffer);
-        if (buf.length>MAX_FRAMES) throw Error('Recording too long');
-        rate=buf.sampleRate;
-        channels=Array.from({length:Math.min(2,buf.numberOfChannels)},(_,c)=>buf.getChannelData(c));
-      }
-      if (channels) {
-        for (const [c,data] of channels.entries()) {
-          const pcm=Int16Array.from(data,v=>Math.round(Math.max(-1,Math.min(1,v))*32767));
-          ids[c?'right':'sample']=await put(p,P().wav(pcm,rate),peakOf(data));
+      const p=parts[0], meta=p.asset?.meta??(managed && p.wav?I.readWav(p.wav,true):null);
+      /** @type {{sample:number,right?:number}} */
+      const ids={sample:-1};
+      if (p.wav) {
+        if (managed && window.S88SFZ.sourceLimit()<=64*1048576 &&
+            (!(meta?.frames>0) || meta.frames>MAX_FRAMES || !(meta.count>=1 && meta.count<=2)))
+          throw Error('Cannot fit this recording safely in phone RAM');
+        if (managed && meta?.frames) {
+          const size=Math.ceil(meta.frames*kept(meta.rate))*Math.min(2,meta.count||1)*2;
+          if (!await P().sampleFits(size,Math.max(size+44,p.wav.length),plan.parts.length)) throw Error('Not enough RAM');
         }
-      } else ids.sample=await put(p,p.wav,p.peak);
-    } catch (e) {
-      if (managed && String(e).includes('RAM')) throw Error(window.S88SFZ.tooLarge(bytes));
-      warnings.push(p.name+' — '+String(e));
-      continue;
+        let channels=meta?.data && meta.count===2?I.readWav(p.wav)?.channels:null, rate=meta?.rate;
+        if (p.asset && !channels && !p.asset.meta?.data && typeof OfflineAudioContext!=='undefined') {
+          const hz=Math.min(48000,rate||48000);
+          if (!ctx || ctx.sampleRate!==hz) ctx=new OfflineAudioContext(2,1,hz);
+          const buf=await ctx.decodeAudioData(p.wav.slice().buffer);
+          if (buf.length>MAX_FRAMES) throw Error('Recording too long');
+          rate=buf.sampleRate;
+          channels=Array.from({length:Math.min(2,buf.numberOfChannels)},(_,c)=>buf.getChannelData(c));
+        }
+        if (channels) {
+          if (!channels.length || channels.length<(meta?.count??1)) throw Error('Missing channel');
+          for (const [c,data] of channels.entries()) {
+            const pcm=Int16Array.from(data,v=>Math.round(Math.max(-1,Math.min(1,v))*32767));
+            ids[c?'right':'sample']=await put(p,P().wav(pcm,rate),peakOf(data));
+          }
+        } else ids.sample=await put(p,p.wav,p.peak);
+      } else if (p.region?.sample!=='*silence') throw Error('Missing recording');
+      parts.forEach((part,j)=>{
+        if (part.region) regions[indices[j]]={...part.region,...ids};
+      });
     }
-    if (ids.sample>=0) loaded.set(ids.sample,{meta,name:p.name});
-    parts.forEach((part,j)=>{
-      ++got;
-      if (part.region) regions[indices[j]]={...part.region,...ids};
-    });
-  }
-  if (m.refreshSamples) await m.refreshSamples();
-  for (const [sample,p] of loaded) {
-    const s=m.samples?.[sample];
-    if (s?.len==null) continue;
-    const meta=p.meta;
-    if (meta?.frames && s.len<Math.floor(meta.frames*kept(meta.rate))) {
-      if (managed) throw Error(window.S88SFZ.tooLarge(bytes));
-      warnings.push(p.name+' shortened to fit RAM');
+    path=plan.source||plan.name;
+    await m.refreshSamples?.();
+    for (const [sample,item] of loaded) {
+      path=item.path;
+      const s=m.samples?.[sample], meta=item.meta;
+      if (typeof m.refreshSamples==='function' && !s) throw Error('Recording missing after import');
+      if (meta?.frames && s?.len!=null && s.len<Math.floor(meta.frames*kept(meta.rate)))
+        throw Error('Recording shortened to fit RAM');
     }
+  } catch (e) {
+    if (managed && loaded.size && m.call) {
+      try { await m.call('sampleGc',[...loaded.keys()]); await m.refreshSamples?.(); }
+      catch { /* Keep the original file diagnostic. The editor also schedules collection. */ }
+    }
+    const reason=e instanceof Error?e.message:String(e);
+    const detail=/\bRAM\b|memory|bad_alloc|WebAssembly\.Exception/i.test(reason)?window.S88SFZ.tooLarge(bytes):reason;
+    throw Error(detail.startsWith(path+' — ')?detail:path+' — '+detail);
   }
   const zones=new Set(plan.parts.map(p=>p.lo+':'+p.hi)).size,layers=Math.max(0,...plan.parts.map(p=>p.vel));
-  return {name:plan.name,zones,layers,got,first,of:plan.total??plan.parts.length,warnings,
-    sampler:{regions:regions.filter(Boolean),...(plan.notes?{notes:plan.notes}:{}),control:plan.control||{},curves:plan.curves||[]}};
+  return {name:plan.name,zones,layers,got:plan.parts.length,first,of:plan.total??plan.parts.length,warnings,
+    sampler:{regions,...(plan.notes?{notes:plan.notes}:{}),control:plan.control||{},curves:plan.curves||[]}};
 };
 })();
