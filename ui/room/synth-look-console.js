@@ -10,8 +10,12 @@ const clip = v => Math.min(1, Math.max(0, v));
 function shapes(K) {
   const tile = A.print();
   tile.rect(0,0,1,1,0);
+  const faceQuad = {
+    v: [-0.5, 0, -0.5, 0, 1, 0, 0, 0,  0.5, 0, -0.5, 0, 1, 0, 1, 0,  0.5, 0, 0.5, 0, 1, 0, 1, 1,  -0.5, 0, 0.5, 0, 1, 0, 0, 1],
+    i: [0, 2, 1, 0, 3, 2],
+  };
   return {
-    plate: K.box(1,1,1,.009), rim: K.box(1,1,1,.085), tile,
+    plate: K.box(1,1,1,.009), rim: K.box(1,1,1,.085), tile, faceQuad,
     grip: K.lathe([[1,0],[.91,1],[.8,1.1],[0,1.1]],16),
     top: K.lathe([[.75,1.09],[.7,1.19],[0,1.19]],16),
     index: K.join([K.box(.105,.028,.55),K.at(0,1.2,-.42)]),
@@ -22,6 +26,7 @@ function shapes(K) {
       [-.46,.55],[0,.49],[.46,.55],[.77,.72],[1.06,.74],[1.22,.62],[1.22,0]],.055),
     cheek: A.extrusion(2, [[-45,64],[-45,105],[-35,105],[-30,85],
       [34,75],[44,75],[44,64]],.31),
+    labCheek: A.extrusion(2, [[-37,64],[-37,106],[-29,106],[33,76],[38,76],[38,64]],.28),
     rail: A.extrusion(1, [[-5,-4],[-5,-.3],[-4,.6],[-2,1],[2,1],
       [4,.5],[5,-.7],[5,-3],[4,-4]],.08)
   };
@@ -76,49 +81,63 @@ function sequencer(P) {
     for (let j=0;j<4;j++) pad(P,nickel,16*j-24,.175,-15.3,14.8,.09);
   });
 }
-function tower(P) {
-  block(P,steel,0,63,-4,64,120,41);
-  block(P,ink,0,3,1.4,61,6,55,'rubber',true);
+function tower(P, w = 66, pose = { y: 89, z: 0, roll: 0.38 }, accent = steel) {
+  // Console-height sloped Lab desk stand (y = 74..106 cm, matching console height & walnut cheeks)
+  block(P,dark,0,67,-1,w-4,7,70);
+  P.in(pose, () => block(P,steel,0,-3.6,0,w-4,7,67));
+  // Compact console-height top crest / bridge (y = 100..105.5 cm)
+  block(P,dark,0,102.5,-33.5,w-3,6,6.5);
+  block(P,accent,0,105.6,-33.5,w-3,.7,6.5,'lacquer',false,.06);
   for (const s of [-1,1]) {
-    block(P,wood,31.5*s,63,-2,3,121,48,'walnut');
-    block(P,nickel,29.5*s,63,17,1,120,2,'aluminium');
-    for (const y of [23,105]) {
-      for (const d of [-6,6]) block(P,ink,s*31,y+d,21,2,2,6,'metal',true);
-      block(P,steel,s*31,y,24,1.7,13.7,1.7,'metal',true);
-    }
+    part(P,'labCheek','walnut',wood,s*(w/2-1),0,0,1);
+    const x = s*(w/2-9);
+    block(P,steel,x,34,0,6.8,61,18,'metal',true);
+    block(P,dark,x,34,9,5.4,58,.9);
+    block(P,dark,x,3,0,7.2,4,58,'rubber',true);
+    block(P,nickel,x,5,0,6.8,.45,56,'metal');
+    for (const t of [-1,1]) block(P,ink,x,.65,t*25,6.4,1.3,5.5);
   }
-  block(P,dark,0,63,16,60,120,2);
+  block(P,dark,0,65,-8,w-20,4.5,4.5);
+  part(P,'rail','rubber',dark,0,74,34.5,[w-4,1,1]);
+  block(P,nickel,0,73,30.2,w-4,1.6,.6,'aluminium');
 }
-// The apparatus and all four phase markers share one retained update.
+// Compact animated bridge indicator inside the console-height top crest (y ~ 105..107 cm)
 function head(P,p,moving,revision) {
   function emit(q) {
     const at = n => typeof n === 'function' ? n(p.turn,p.level) : n;
     const glow = typeof q.glow === 'function' ? q.glow(p.level,p.turn) : q.glow;
-    P.part(q.shape,q.mat,q.colour,{ x:at(q.x),z:at(q.z)-57,y:q.y,
+    P.part(q.shape,q.mat,q.colour,{ x:at(q.x),z:at(q.z)-36.5,y:q.y+1.8,
       size:q.size,turn:at(q.turn),glow,roll:q.shape==='bottle' ? -Math.PI/2 : 0 });
   }
   for (const q of p.head.fixed) emit(q);
-  for (const { cx } of p.chips) block(P,ink,cx,.25,64.5,13.2,.23,5,'rubber',true);
   moving(revision,() => {
     for (const q of p.head.live) emit(q);
     for (const chip of p.chips) {
-      const l = chip.wave, phase = (chip.phase+l.phase/360)%1;
-      part(P,'screw','lacquer',amber,chip.cx+12*(phase-.5),.42,
-        64.5-1.7*l.sample(phase),.39,.3+p.level*.7);
+      const l = chip.wave; if (!l) continue;
+      const phase = (chip.phase+l.phase/360)%1;
+      part(P,'screw','lacquer',amber,chip.cx+0.8+5.0*(phase-0.5),.36,
+        26.5-1.15*l.sample(phase),.28,.35+p.level*.65);
     }
   });
 }
-function knob(P,q,px) {
+function knob(P,q,px,flatLight = false) {
   const { x,z,r } = q, turn = (q.max === q.min ? 0 : fraction(q) - .5)*4.85;
+  if (flatLight) {
+    part(P,'screw','rubber',[.72,.74,.75],x,.16,z,[r*1.04,.07,r*1.04]);
+    part(P,'grip','lacquer',[.88,.89,.89],x,.18,z,r);
+    part(P,'top','lacquer',q.colour,x,.18,z,r);
+    part(P,'index','enamel',[.98,.98,.98],x,.18,z,r,0,turn);
+    return;
+  }
   part(P,'screw','rubber',dark,x,.16,z,[r*1.06,.08,r*1.06]);
   part(P,'grip','rubber',ink,x,.18,z,r);
   part(P,'top','lacquer',q.colour,x,.18,z,r);
   part(P,'index','enamel',ink,x,.18,z,r,0,turn);
 }
 const fraction = q => clip(q.up ? q.up(q.live ?? q.value)/100 : ((q.live ?? q.value)-q.min)/(q.max-q.min || 1));
-function control(P,q,px) {
+function control(P,q,px,flatLight = false,printedFace = false) {
   const { x,z,r,colour } = q;
-  if (q.kind === 'knob') return knob(P,q,px);
+  if (q.kind === 'knob') return knob(P,q,px,flatLight);
   if (q.kind === 'switch') {
     const on = q.read ? q.read() : q.live ?? q.value;
     if (q.round && !q.width) {
@@ -129,8 +148,13 @@ function control(P,q,px) {
       return;
     }
     if (q.icon) {
-      block(P,ink,x,.35,z,11.9,.5,4.5,'rubber',true);
-      block(P,on ? [.45,.15,.015] : steel,x,.63,z,11.4,.32,4.1,'lacquer',true,on ? .4 : 0);
+      if (printedFace) {
+        // Subtle tactile corner indicator dot on the flat Lab preset card so the printed miniature plot stays crisp.
+        part(P,'screw','lacquer',on ? colour : [.76,.79,.80],x+5.4,.22,z-1.25,[.48,.38,.48],on ? .55 : 0);
+        return;
+      }
+      block(P,ink,x,.35,z,12.2,.38,3.6,'rubber',true);
+      block(P,on ? colour : [.86,.88,.88],x,.56,z,11.6,.24,3.2,'lacquer',true,on ? .35 : 0);
       return;
     }
     if (q.cell) {
@@ -256,11 +280,35 @@ function make(p) {
   const names = p.controls.filter(q => q.strip);
   const type = 'type' + JSON.stringify([p.words,p.controls.map(q =>
     [q.x,q.z,q.r,q.legend || q.label,q.kind])]);
-  let cache, revision;
+  let cache, revision, facePic = null, faceStamp = '', faceTier = 0;
+  const accentCol = p.accentHex ? paint(p.accentHex, steel) : steel;
   if (p.head) for (const q of [...p.head.fixed,...p.head.live]) q.colour = paint(q.c);
+  function syncFacePic(P, px) {
+    if (!machine || !p.paintFace || !P.room?.picture || typeof W.document?.createElement !== 'function') return null;
+    const tier = px >= 7 ? 2 : 1;
+    const stamp = p.faceStamp ? p.faceStamp() : '';
+    if (facePic && facePic.tex && faceStamp === stamp && faceTier >= tier) return facePic.tex;
+    const cw = tier === 2 ? 1200 : 600, ch = tier === 2 ? 1320 : 660;
+    const cv = facePic?.canvas || W.document.createElement('canvas');
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    const c2d = cv.getContext('2d');
+    if (!c2d) return null;
+    p.paintFace(c2d, cw, ch);
+    if (!facePic || !facePic.tex) {
+      facePic = P.room.picture(cv);
+      facePic.canvas = cv;
+    } else {
+      facePic.again(cv);
+    }
+    faceStamp = stamp;
+    faceTier = tier;
+    return facePic.tex;
+  }
   function draw(P,{ px = 5, still = false, secs = 0 } = {}) {
     if (p.head) revision = p.tick(secs,still);
-    const detail = +(px > (machine ? 1 : 4)) + 2*(px > 3);
+    const faceTex = syncFacePic(P, px);
+    const printedFace = Boolean(faceTex);
+    const detail = +(px > (machine ? 1 : 4)) + 2*(px > 3) + (printedFace ? 4 * faceTier : 0);
     if (!seq && P.retain && cache && cache.meshes === P.meshes && detail === cache.detail &&
         cache.pose.every((v,i) => v === P.M[i]) && P.retain(p.kind || p.cabinet,cache.names)) {
       for (const update of cache.updates) update(still);
@@ -313,7 +361,7 @@ function make(p) {
       // Mark raised lettering for the same treatment as printed faces.
       P.part(face.id,opts ? 'lacquer' : 'enamel',colour,opts || {how:[0,0,-1]});
     }
-    if (seq) sequencer(P); else if (machine) tower(P); else frame(P,w);
+    if (seq) sequencer(P); else if (machine) tower(P,w,p.pose,accentCol); else frame(P,w);
     const pedal = p.controls.find(q=>q.pedal);
     if (pedal) {
       // The same switch is reachable on the lip when framed close.
@@ -343,14 +391,21 @@ function make(p) {
       }
       if (machine) {
         if (p.head) head(P,p,moving,() => revision);
-        for (const z of [-41,-20,-8,6,72]) for (const x of [-28,28]) bolt(P,x,z,.35);
-        block(P,ink,0,.245,-35,49,.18,14,'rubber',true);
-        pad(P,[.006,.032,.028],0,.35,-35,46,12);
-        if (p.trace) {
-          for (const face of [p.grid,p.trace]) {
-            const grid = face === p.grid;
-            print(face,grid ? [.014,.16,.095] : mint,{ y:grid ? -.02 : 0,glow:grid ? .14 : .93 });
-            face.attach(P.list?.at(-1)?.[0]);
+        if (printedFace && P.meshes?.faceQuad && P.list) {
+          const fm = W.S88TapeRoom.mul(P.M, W.S88TapeRoom.mul(
+            W.S88TableStand.K.at(0, .18, 0),
+            W.S88TableStand.K.size(W.S88RoomMachine?.FACE_W || 60, 1, W.S88RoomMachine?.FACE_H || 66)
+          ));
+          P.list.push([P.meshes.faceQuad, fm, 100, [.80, .80, .79], 0, faceTex, P.own]);
+        } else {
+          for (const z of [-31, 31]) for (const x of [-28, 28]) bolt(P,x,z,.32);
+          block(P,[.94,.95,.95],10.75,.19,-26.2,29,.08,10.4,'enamel');
+          if (p.trace) {
+            for (const face of [p.grid,p.trace]) {
+              const grid = face === p.grid;
+              print(face,grid ? [.78,.81,.82] : accentCol,{ y:grid ? -.01 : .01,glow:grid ? 0 : .35 });
+              face.attach(P.list?.at(-1)?.[0]);
+            }
           }
         }
       } else if (!seq) {
@@ -362,9 +417,9 @@ function make(p) {
             pad(P,ink,x*s,.195,z+i*.67,2.7,.29);
         }
       }
-      if (px > (machine ? 1 : 4)) {
+      if (!printedFace && px > (machine ? 1 : 4)) {
         current = { id:type, mesh:() => lettering(p) };
-        print(current,ivory);
+        print(current,machine ? ink : ivory);
         if (names.length) {
           current = { id:'names'+type, mesh:() => {
             const a = A.print();
@@ -382,7 +437,7 @@ function make(p) {
         // One copy of the spindle in the batch, instanced for every dial.
         if (owner && q.kind === 'knob')
           P.own = { kind:'console.knob', one:owner.id*10000+i, id:owner.id };
-        moving(() => q.read ? q.read() : q.live ?? q.value, () => control(P,q,px));
+        moving(() => q.read ? q.read() : q.live ?? q.value, () => control(P,q,px,machine,printedFace));
         P.own = owner;
       }
       for (const q of p.lamps) moving(() => clip(q.hot()), on =>
@@ -410,7 +465,7 @@ function make(p) {
     }
     current = null;
   }
-  return { lies, draw, size:seq ? [74,50,106] : [w,machine ? 52 : 90,machine ? 155 : 106] };
+  return { lies, draw, size:seq ? [74,50,106] : [w,machine ? 72 : 90,106] };
 }
 // At shelf size the strip colours, caps and bridge tell the whole story.
 function small(P) {

@@ -105,9 +105,19 @@ void main() { readPart(); mat = PART.mat; col = PART.col; sort = vec3(PART.glow,
   vec4 w = vec4(PART.turn * moved(p, n, mat == ${Made.NUMBER.skin} || int(m0.x) == ${Made.KIND.skin}, how) + PART.at, 1.); at = w.xyz; ls = lvp * w; gl_Position = vp * w; }`;
 const PLAIN_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out vec3 at, nn; out vec2 q; out vec4 ls;
 void main() { vec4 w = model * vec4(p, 1.); at = w.xyz; nn = mat3(model) * n; q = uv; ls = lvp * w; gl_Position = vp * w; }`;
-const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg; in vec4 own; in vec2 q; in vec4 ls; flat in int mat; flat in vec3 col, how, sort; uniform float flipY, fade; uniform sampler2D bark; out vec4 o;
+const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg; in vec4 own; in vec2 q; in vec4 ls; flat in int mat; flat in vec3 col, how, sort; uniform float flipY, fade; uniform int hideN; uniform vec2 hide[8]; uniform sampler2D bark; out vec4 o;
 void main() {
   if (flipY > .5 && at.y < 0.02) discard; float glow = sort.x;
+  if (hideN > 0) {
+    float fa = 1.;
+    for (int i = 0; i < 8; ++i) { if (i < hideN && abs(sort.z - hide[i].x) < .5) { fa = hide[i].y; break; } }
+    if (fa < .99) {
+      if (fa < .02) discard;
+      ivec2 bxy = ivec2(gl_FragCoord.xy) & 3;
+      const float B[16] = float[16](1.,9.,3.,11.,13.,5.,15.,7.,4.,12.,2.,10.,16.,8.,14.,6.);
+      if (B[bxy.y * 4 + bxy.x] / 17. > fa) discard;
+    }
+  }
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
   if (mat == ${PICTURE}) { // the glass of a television: its picture is light, and the room is seen in it a little
     vec3 c = texture(bark, vec2(q.x, 1. - q.y)).rgb * glow;
@@ -273,7 +283,7 @@ function make(canvas) {
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const BINS = 1024, whole = new Uint8Array(BINS * 8);
   /** @type {TapeRoomInternalState} */
-  const S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
+  const S = { focusId: '', locked: false, fades: new Map(), hideList: new Float32Array(16), hideN: 0, table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
   const barks = {}, logs = new Map(), pictures = new Set();
   /** a canvas as a picture that lies on a solid thing (material PRINT, solids[5]): { tex (null when the room was made anew: ask again), again(canvas), drop() } */
   const picture = c => {
@@ -492,44 +502,71 @@ function make(canvas) {
       return [q.x + st.eye[0], st.eye[1], q.y + st.eye[2]];
     };
     let E = eyeOf(v);
-    if (E[0] >= minX && E[0] <= maxX && E[2] >= minZ && E[2] <= maxZ && E[1] >= 18 && E[1] <= maxY) {
-      return v;
-    }
+    const inWalls = E[0] >= minX && E[0] <= maxX && E[2] >= minZ && E[2] <= maxZ && E[1] >= 18 && E[1] <= maxY;
 
-    if (motion === 'pan') {
-      v.x += clamp(E[0],minX,maxX) - E[0];
-      v.y += clamp(E[2],minZ,maxZ) - E[2];
-      v.h = Math.max(0, v.h + clamp(E[1],18,maxY) - E[1]);
-      return v;
-    }
-    // First, if the eye rises through the ceiling, ease pitch down and cap d so E[1] <= maxY
-    const effPitch = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
-    if (E[1] > maxY) {
-      const maxSin = clamp((maxY - EYE - v.h) / Math.max(1, v.d), 0.10, 0.99);
-      if (motion !== 'zoom' && Math.sin(effPitch) > maxSin) {
-        v.pitch = Math.max(0.10 - tallOff, Math.asin(maxSin) - tallOff);
+    if (!inWalls) {
+      if (motion === 'pan') {
+        v.x += clamp(E[0], minX, maxX) - E[0];
+        v.y += clamp(E[2], minZ, maxZ) - E[2];
+        v.h = Math.max(0, v.h + clamp(E[1], 18, maxY) - E[1]);
+        E = eyeOf(v);
+      } else {
+        // First, if the eye rises through the ceiling, ease pitch down and cap d so E[1] <= maxY
+        const effPitch = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
+        if (E[1] > maxY) {
+          const maxSin = clamp((maxY - EYE - v.h) / Math.max(1, v.d), 0.10, 0.99);
+          if (motion !== 'zoom' && Math.sin(effPitch) > maxSin) {
+            v.pitch = Math.max(0.10 - tallOff, Math.asin(maxSin) - tallOff);
+          }
+          const pAfter = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
+          const dCeil = (maxY - EYE - v.h) / Math.max(0.099, Math.sin(pAfter));
+          if (v.d > dCeil) v.d = Math.max(LEAST, dCeil);
+          E = eyeOf(v);
+        }
+
+        // If the look target lies inside the room, pull distance `d` in along the ray so E lands on the inner boundary
+        if (v.x >= minX && v.x <= maxX && v.y >= minZ && v.y <= maxZ) {
+          const f = frameOf(v);
+          let lim = v.d;
+          if (f.dir[0] > 1e-4) lim = Math.min(lim, (maxX - v.x) / f.dir[0]);
+          else if (f.dir[0] < -1e-4) lim = Math.min(lim, (minX - v.x) / f.dir[0]);
+          if (f.dir[2] > 1e-4) lim = Math.min(lim, (maxZ - v.y) / f.dir[2]);
+          else if (f.dir[2] < -1e-4) lim = Math.min(lim, (minZ - v.y) / f.dir[2]);
+          if (f.dir[1] > 1e-4) lim = Math.min(lim, (maxY - EYE - v.h) / f.dir[1]);
+          v.d = clamp(v.d, LEAST, Math.max(LEAST, lim));
+          E = eyeOf(v);
+        }
       }
-      const pAfter = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
-      const dCeil = (maxY - EYE - v.h) / Math.max(0.099, Math.sin(pAfter));
-      if (v.d > dCeil) v.d = Math.max(LEAST, dCeil);
-      E = eyeOf(v);
     }
 
-    // If the look target lies inside the room, pull distance `d` in along the ray so E lands on the inner boundary
-    if (v.x >= minX && v.x <= maxX && v.y >= minZ && v.y <= maxZ) {
-      const f = frameOf(v);
-      let lim = v.d;
-      if (f.dir[0] > 1e-4) lim = Math.min(lim, (maxX - v.x) / f.dir[0]);
-      else if (f.dir[0] < -1e-4) lim = Math.min(lim, (minX - v.x) / f.dir[0]);
-      if (f.dir[2] > 1e-4) lim = Math.min(lim, (maxZ - v.y) / f.dir[2]);
-      else if (f.dir[2] < -1e-4) lim = Math.min(lim, (minZ - v.y) / f.dir[2]);
-      if (f.dir[1] > 1e-4) lim = Math.min(lim, (maxY - EYE - v.h) / f.dir[1]);
-      v.d = clamp(v.d, LEAST, Math.max(LEAST, lim));
-      E = eyeOf(v);
-    }
-
-    // Final guarantee: clamp eye E directly inside [minX..maxX] x [18..maxY] x [minZ..maxZ] preserving look direction
-    if (E[0] < minX || E[0] > maxX || E[2] < minZ || E[2] > maxZ || E[1] < 18 || E[1] > maxY) {
+    // Final guarantee: clamp eye E directly inside [minX..maxX] x [18..maxY] x [minZ..maxZ] AND clear of all bodies/people/thrown objects
+    const Safe = root.S88RoomSafe;
+    const obstacles = S.guests?.obstacles ? S.guests.obstacles() : [];
+    const bounds = { minX, maxX, minZ, maxZ, floorY: 18, maxY };
+    if (Safe && obstacles.length) {
+      const prevE = S.shown && motion !== 'fly' ? eyeOf(S.view) : E;
+      const res = Safe.resolveEye(prevE, E, obstacles, bounds, {
+        motion, focusId: S.focusId || S.sel || '', locked: S.locked,
+      });
+      if (res.eye[0] !== E[0] || res.eye[1] !== E[1] || res.eye[2] !== E[2]) {
+        if (motion === 'zoom' && !res.slid) {
+          // Stopped along the zoom ray at understanding distance: keep look target steady by adjusting d.
+          const f = frameOf(v);
+          const lookPt = [v.x, EYE + (v.h || 0), v.y];
+          const dNew = Math.max(LEAST, dot([res.eye[0] - lookPt[0], res.eye[1] - lookPt[1], res.eye[2] - lookPt[2]], f.dir));
+          v.d = dNew;
+          const st2 = standing(v);
+          v.x = res.eye[0] - st2.eye[0];
+          v.y = res.eye[2] - st2.eye[2];
+          v.h = Math.max(0, (v.h || 0) + (res.eye[1] - st2.eye[1]));
+        } else {
+          const st = standing(v);
+          v.x = res.eye[0] - st.eye[0];
+          v.y = res.eye[2] - st.eye[2];
+          v.h = Math.max(0, (v.h || 0) + (res.eye[1] - E[1]));
+        }
+      }
+    } else if (E[0] < minX || E[0] > maxX || E[2] < minZ || E[2] > maxZ || E[1] < 18 || E[1] > maxY) {
       const st = standing(v);
       const ex = clamp(E[0], minX, maxX);
       const ey = clamp(E[1], 18, maxY);
@@ -540,6 +577,67 @@ function make(canvas) {
     }
     return v;
   };
+  /** Smoothly ease occluders standing between the camera eye and the chosen/locked thing out of sight. */
+  const updateFades = dt => {
+    const Safe = root.S88RoomSafe;
+    const targets = new Map();
+    const obstacles = S.guests?.obstacles ? S.guests.obstacles() : [];
+    const whoOf = id => {
+      if (id[0] === 'g') return +id.slice(1);
+      if (id[0] === 'm') return 100 + +id.slice(1);
+      return -1;
+    };
+    for (const id of S.hidden) {
+      const who = whoOf(id);
+      if (who >= 0) targets.set(id, { who, goal: 0 });
+    }
+    const chosenId = S.focusId || S.sel;
+    const closeEnough = S.locked || S.hidden.size > 0 || (S.view.d < 240);
+    if (Safe && closeEnough && chosenId && (chosenId[0] === 'g' || chosenId[0] === 'm') && obstacles.length) {
+      const pts = corners(chosenId);
+      if (pts.length) {
+        let cx = 0, cy = 0, ch = 0;
+        for (const p of pts) { cx += p[0]; cy += p[1]; ch += p[2]; }
+        cx /= pts.length; cy /= pts.length; ch /= pts.length;
+        // Sample center + representative corners in world [x, height, y]
+        const sample = [[cx, ch, cy]];
+        const step = Math.max(1, Math.floor(pts.length / 8));
+        for (let i = 0; i < pts.length && sample.length < 9; i += step) sample.push([pts[i][0], pts[i][2], pts[i][1]]);
+        const st = standing(S.view);
+        const eyeW = [S.view.x + st.eye[0], st.eye[1], S.view.y + st.eye[2]];
+        const occ = Safe.occludersBetween(eyeW, sample, chosenId, obstacles);
+        for (const o of occ) {
+          if (o.who < 0) continue;
+          const prev = targets.get(o.id);
+          const goal = S.locked ? 0.0 : (o.fraction >= 0.45 ? 0.06 : 0.16);
+          if (!prev || goal < prev.goal) targets.set(o.id, { who: o.who, goal });
+        }
+      }
+    }
+    const rate = S.still ? 1 : 1 - Math.exp(-Math.max(0.016, dt || 0.016) * 10);
+    for (const [id, { who, goal }] of targets) {
+      const cur = S.fades.get(id) || { who, alpha: 1 };
+      cur.who = who;
+      cur.alpha += (goal - cur.alpha) * rate;
+      if (Math.abs(cur.alpha - goal) < 0.015) cur.alpha = goal;
+      S.fades.set(id, cur);
+    }
+    for (const [id, cur] of S.fades) {
+      if (targets.has(id)) continue;
+      cur.alpha += (1 - cur.alpha) * rate;
+      if (cur.alpha > 0.985) S.fades.delete(id);
+    }
+    let n = 0;
+    for (const cur of S.fades.values()) {
+      if (n >= 8) break;
+      if (cur.alpha < 0.99 && cur.who >= 0) {
+        S.hideList[n * 2] = cur.who;
+        S.hideList[n * 2 + 1] = cur.alpha;
+        ++n;
+      }
+    }
+    S.hideN = n;
+  };
   /** the view that holds these points [x, y, height], turned as it is now */
   const holding = (pts, v, room = 0.94, padsOverride = null) => {
     // An empty Room still has a floor to frame.
@@ -549,7 +647,7 @@ function make(canvas) {
     const fit = (axis, lo, hi) => { let A = -Infinity, B = -Infinity; for (const p of pts) { const q = [p[0], p[2], p[1]], r = dot(q, axis), z = dot(q, f.dir); A = Math.max(A, r + hi * z); B = Math.max(B, -r + lo * z); } return { A, B, lo, hi, z: (A + B) / (lo + hi) }; };
     const X = fit(f.right, t * a * free(pl, S.w), t * a * free(pr, S.w)), Y = fit(f.up, t * free(pb, S.h), t * free(pt, S.h)), z = Math.max(X.z, Y.z), mid = q => (q.A - q.hi * z + q.lo * z - q.B) / 2, r = mid(X), u = mid(Y);
     const eye = [0, 1, 2].map(i => f.right[i] * r + f.up[i] * u + f.dir[i] * z), low = Math.min(...pts.map(p => p[2])), h = low > 6 ? low + 4 : 0, d = Math.max(LEAST, (eye[1] - EYE - h) / f.dir[1]); // (what is up in the air is looked at there)
-    return insideRoom({ ...v, lens: 1, pitch: Math.max(v.pitch, 0.2), h, x: eye[0] - f.dir[0] * d, y: eye[2] - f.dir[2] * d, d: clamp(d, LEAST, MOST) });
+    return insideRoom({ ...v, lens: 1, pitch: Math.max(v.pitch, 0.2), h, x: eye[0] - f.dir[0] * d, y: eye[2] - f.dir[2] * d, d: clamp(d, LEAST, MOST) }, null, 'fly');
   };
   const LEAST = 9, MOST = 400000;
   /** what is chosen or under the pointer, if it is up in the air: a line down from it to the floor */
@@ -767,7 +865,7 @@ function make(canvas) {
     if (S.follow && !S.held) { const key = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h, front = guests().some(g => g.front), turned = front !== !!S.front; /* (its picture, which says that it has one, comes a moment after it) */ if (key !== S.fitted || turned) { S.fitted = key; S.front = front; const g = uncut(turned && front || performance.now() < S.straight ? best() : allOf()); S.most = Math.max(400, g.d * 2.5); if (!S.shown) { S.view = uncut(best()); S.goal = null; S.shown = true; } else S.goal = g; } }
     else if (S.table && S.sized !== S.tapeKey) { S.sized = S.tapeKey; S.most = Math.max(400, allOf().d * 2.5); S.fitted = ''; }
     const v = S.view, rawG = S.goal; if (!rawG) return;
-    const g = S.guests ? insideRoom(rawG) : rawG;
+    const g = S.guests ? insideRoom(rawG, null, 'fly') : rawG;
     if (g !== rawG) S.goal = g;
     const k = S.still ? 1 : 1 - Math.exp(-dt * (S.quick ? 18 : 5.5)), d = v.d * Math.pow(g.d / v.d, k), f = Math.abs(g.d - v.d) > v.d * 1e-4 ? (d - v.d) / (g.d - v.d) : k; // (the middle goes with the distance, so what is under the pointer stays there)
     S.view = { lens: mix(v.lens || 1, g.lens || 1, k), x: mix(v.x, g.x, f), y: mix(v.y, g.y, f), h: mix(v.h || 0, g.h || 0, f), d, yaw: mix(v.yaw, g.yaw, k), pitch: mix(v.pitch, g.pitch, k) };
@@ -792,6 +890,8 @@ function make(canvas) {
   const isClear = m => CLEAR.includes(m) || m === PRINT_ALPHA;
   const drawBatch = (b, vp, flip, clear = false) => {
     const pr = P.solid; common(pr, vp, flip); gl.uniform1i(pr.u('bark'), 0);
+    gl.uniform1i(pr.u('hideN'), S.shot ? 0 : (S.hideN || 0));
+    if (!S.shot && S.hideN) gl.uniform2fv(pr.u('hide[0]'), S.hideList);
     const m = (S.feet || NO_FEET).near, n = flip ? 0 : m.length; gl.uniform1i(pr.u('nearN'), n); if (n) { const pick = (...k) => new Float32Array(m.flatMap(q => k.map(i => q[i]))); gl.uniform4fv(pr.u('nearAt[0]'), pick(0, 1, 2, 3)); gl.uniform4fv(pr.u('nearIs[0]'), pick(4, 5, 6, 9)); gl.uniform2fv(pr.u('nearUp[0]'), pick(7, 8)); }
     b.each(clear, pr, (go, tex) => {
       gl.bindTexture(gl.TEXTURE_2D, tex || none); if (!clear) { go(); return; }
@@ -803,7 +903,7 @@ function make(canvas) {
     });
   };
   const drawHudBatch = (b, vp, clear = false) => {
-    const pr = P.solid; common(pr, vp, false); gl.uniform1i(pr.u('bark'), 0); gl.uniform1i(pr.u('nearN'), 0);
+    const pr = P.solid; common(pr, vp, false); gl.uniform1i(pr.u('bark'), 0); gl.uniform1i(pr.u('nearN'), 0); gl.uniform1i(pr.u('hideN'), 0);
     // Dedicated warm studio key lamp from front-top-left of the camera, unclamped so
     // steep/elevated phone cameras still illuminate plates as warm champagne aluminium.
     const E = S.eye, R = S.right || [1, 0, 0], U = S.up || [0, 1, 0], D = S.dir || [0, 0, 1];
@@ -868,7 +968,10 @@ function make(canvas) {
   function draw(t) {
     if (!S.table || gl.isContextLost()) return; S.calls = gl.calls; gl.calls = 0; const dt = clamp(t - S.at, 0, 0.1); paced(t - S.at, t); S.fine = pace.level; S.at = t;
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const dpr = root.devicePixelRatio || 1, d = Math.min(dpr * (dpr < 1.5 ? 2 : 1.5), 3) * FINE[pace.level], W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } S.w = w; S.h = h;
-    string(); glide(dt); camera(); hang();
+    string(); glide(dt);
+    // Keep the eye strictly outside bodies even when something moves or is thrown at the camera.
+    if (S.guests && S.shown) S.view = insideRoom(S.view);
+    camera(); updateFades(dt); hang();
     // the engine says how it is some twenty times a second: between, it goes on as it was going
     const n = S.now, turns = n && (n.state === 'PLAY' || n.state === 'REC') ? n.speed / S.path.length : 0; S.run = turns * dt;
     if (n) { S.pos += turns * dt; let e = n.pos + turns * clamp((n.age || 0) / 1000, 0, 0.3) - S.pos; e -= Math.round(e); S.pos = fract(S.pos + (Math.abs(e) > 0.02 ? e : e * Math.min(1, dt * 6))); }
@@ -1050,7 +1153,7 @@ function make(canvas) {
   const zoomed = (v, by) => {
     if (!S.guests) return within({ ...v, d: v.d / by });
     const span = v.d * (v.lens || 1) / by;
-    const g = within({ ...v, d: Math.min(span, by > 1 || v.lens > 1 ? v.d : MOST) }, 'zoom');
+    const g = within({ ...v, d: Math.min(span, by > 1 || v.lens > 1 ? v.d : MOST) }, by > 1 ? 'zoom' : 'fly');
     g.lens = clamp(span/g.d, 1, widest());
     return g;
   };
@@ -1063,7 +1166,7 @@ function make(canvas) {
     const mid = i => (Math.min(...pts.map(p => p[i])) + Math.max(...pts.map(p => p[i]))) / 2;
     const v = best();
     const g = insideRoom({ ...v, x: mid(0), y: mid(1), h: Math.max(0,mid(2)-EYE),
-      pitch: .75 - (tall() ? .1 : 0), d: Math.max(240,v.d), lens: 1 }, null, 'zoom');
+      pitch: .75 - (tall() ? .1 : 0), d: Math.max(240,v.d), lens: 1 }, null, 'fly');
     const box = projectBox(pts,g);
     if (box) {
       const u = Math.max(1 - 2*box.minX/S.w, 2*box.maxX/S.w - 1);
@@ -1094,7 +1197,7 @@ function make(canvas) {
     const h = Math.max(0,(v.h||0)+delta(1));
     return insideRoom({ ...v, h, x:v.x+delta(0), y:v.y+delta(2) }, null, 'pan');
   };
-  const look = (g, quick) => { S.follow = false; S.quick = !!quick; S.goal = within(g); };
+  const look = (g, quick) => { S.follow = false; S.quick = !!quick; S.goal = within(g, 'fly'); };
   return {
     /** close to these places, [[x, y, how high], ...], seen from there: soon there, for a hand is waiting */
     near: (pts, yaw, pitch, slowly) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1), !slowly),
@@ -1153,7 +1256,9 @@ function make(canvas) {
     frameSlot,
     clearFraming: () => { S.hidden.clear(); },
     hidden: () => [...S.hidden],
-    isHidden: id => S.hidden.has(id),
+    isHidden: id => S.hidden.has(id) || (S.fades.get(id)?.alpha ?? 1) < 0.02,
+    fading: () => [...S.fades.entries()].map(([id, q]) => ({ id, alpha: q.alpha })),
+    setFocus: (id, locked = false) => { S.focusId = id || ''; S.locked = !!locked; },
     projectBox: (slot, v) => projectBox(corners(typeof slot === 'string' ? slot : 'g' + slot), v || S.goal || S.view),
     visibleOcclusion: (slot, v) => {
       const vv = v || S.goal || S.view;

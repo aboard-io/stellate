@@ -116,10 +116,17 @@ const consoleParts = k => {
     return box;
   });
 };
+/** console-height sloped Lab panel solids & size (matches desk height y=74..106, no Lab on the floor) */
+const MACHINE_SIZE = [66, 72, 106];
+const MACHINE_SOLIDS = [
+  ['box', -24, 0, 0, 7, 56, 66],
+  ['box', 24, 0, 0, 7, 56, 66],
+  ['box', 0, 0, 64, 66, 72, 42],
+];
 /** its solids: those that stand at its rim, and the wheel itself @param {any} t */
-const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'desk') return consoleParts(k); if (t.kind === 'robot') return k.solids.slice(0, 4); if (t.kind==='projector') return projected(t).solids; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
+const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'desk') return consoleParts(k); if (t.kind === 'machine') return MACHINE_SOLIDS; if (t.kind === 'robot') return k.solids.slice(0, 4); if (t.kind==='projector') return projected(t).solids; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
 /** how large it stands, about its middle @param {any} t */
-const sizeOf = t => { const k = kind(t.kind); if (t.kind === 'desk') return [deskWidth(), ...k.size.slice(1)]; if (t.kind==='projector') return projected(t).size; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).size; if (t.box) return [2 * Math.max(t.box[0] / 2, Math.abs(t.horn[0]) + HORN[0] / 2), Math.max(frame(t.box).foot, t.box[1], 2 * Math.abs(t.horn[1]) + HORN[1]), Math.max(lift(t.box) + t.box[2], TRAY + HORN[2])]; if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
+const sizeOf = t => { const k = kind(t.kind); if (t.kind === 'desk') return [deskWidth(), ...k.size.slice(1)]; if (t.kind === 'machine') return MACHINE_SIZE; if (t.kind==='projector') return projected(t).size; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).size; if (t.box) return [2 * Math.max(t.box[0] / 2, Math.abs(t.horn[0]) + HORN[0] / 2), Math.max(frame(t.box).foot, t.box[1], 2 * Math.abs(t.horn[1]) + HORN[1]), Math.max(lift(t.box) + t.box[2], TRAY + HORN[2])]; if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
 const MESH = 0.25, NEAR = 2.2; // cm: how far from just touching two rims still turn each other, and from where one put down falls into the other's teeth
 const geared = (/** @type {any} */ s) => s.things.filter((/** @type {any} */ t) => kind(t.kind).gear);
 /** its rims: { x, y (the middle, on the table), r, k (how far it goes for a step of the thing's own) }. A gear has one, a set of step gears

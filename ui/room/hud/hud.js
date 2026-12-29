@@ -979,7 +979,7 @@ function isHudMakeOptions(raw) {
 function make(rawOpts) {
   if (!isHudMakeOptions(rawOpts)) throw new TypeError('S88RoomHud.make requires options');
   const o = rawOpts;
-  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onModal, isPlaying, isRecording } = o;
+  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onLock, onModal, isPlaying, isRecording } = o;
   const Springs = root.S88HudSprings;
   const Sound = root.S88HudSound;
   const Label = root.S88HudLabel;
@@ -1298,6 +1298,8 @@ function make(rawOpts) {
         syncPlates(data.plates || []);
       } else if (kind === 'look') {
         onLook?.(data);
+      } else if (kind === 'lock') {
+        onLock?.(data);
       } else if (kind === 'transform') {
         const slotVal = data && typeof data === 'object' && 'slot' in data && typeof data.slot === 'number' ? data.slot : undefined;
         openTransformSheet(slotVal);

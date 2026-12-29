@@ -1,285 +1,554 @@
-// SPL labs share four front settings, Mix, five routing fields and banks
-// of permanent parts. Read the same sheet and plot as the Devices dock.
+// Flat Lab panels in the 3D Room, standing at the console's height and slope
+// (y = 74..106 cm, tilted toward a standing person, zero controls on the floor).
+// Renders the exact flat Labs' faces (alabaster surface, family --f accent,
+// S88Labs SVG icons, white live plot card, preset cards, section colors, LFO
+// chips) sharp when near, with physical 3D knobs/switches on top.
 (function (W) {
 'use strict';
 const D = W.S88RoomDesk, M = W.S88;
-const letter = i => String.fromCharCode(65+i);
+const letter = i => String.fromCharCode(65 + i);
 const fields = new Map();
-// The apparatus above the patch panel, in plate coordinates. The deck is
-// 14 cm below the origin. Parts can reach 18 cm above it and 8 cm forward.
-function apparatus(kind,values) {
+
+// Exact flat Lab family colors from ui/kit/fx-face.css (--f)
+const FAMILY_COLOR = {
+  drive: '#c02a45',
+  eq: '#3a63cc',
+  filter: '#3a63cc',
+  dynamics: '#a26c00',
+  delay: '#0f8193',
+  echo: '#0f8193',
+  space: '#7d4cc2',
+  modulation: '#22875a',
+  movement: '#22875a',
+  pitch: '#bd3783',
+  beat: '#22875a',
+  grains: '#22875a',
+};
+const WHOLE_COLOR = '#a26c00';
+const OUTPUT_COLOR = '#22875a';
+const MOTION_COLOR = '#0b7fc4';
+const SURFACE_HEX = '#f4f3ef';
+const CARD_HEX = '#ffffff';
+const INK_HEX = '#141619';
+const SOFT_HEX = '#484f56';
+const LINE_HEX = '#c4cbce';
+
+// Console-height sloped panel pose: top z=-33 sits at y=101.2 cm,
+// bottom z=+33 sits at y=76.8 cm (console front rail y=74, top y=105).
+const LAB_POSE = { y: 89, z: 0, roll: 0.38 };
+const FACE_W = 60, FACE_H = 66; // cm on sloped face (x: -30..30, z: -33..33)
+
+// Compact live bridge emblem along the console-height top crest (y ~ 102..107 cm,
+// never towering above the console) that responds to channel signal and stops in silence/bypass.
+function apparatus(kind, values, accent) {
   const fixed = [], live = [];
-  const steel = '#747e82', dark = '#262e31', black = '#121619', rim = '#ced2cb';
-  const copper = '#b77845', gold = D.gold, mint = D.green, red = D.red;
-  const level = k => values[k]/100;
-  const part = (shape,mat,c,x,z,y,size,turn = 0,glow = 0) => {
-    const q = { shape,mat,c,x,z,y,size,turn,glow };
+  const steel = '#6b7378', dark = '#252b2f', rim = '#d6d4cc';
+  const level = k => (values[k] || 0) / 100;
+  const part = (shape, mat, c, x, z, y, size, turn = 0, glow = 0) => {
+    const q = { shape, mat, c, x, z, y, size, turn, glow };
     (typeof x === 'function' || typeof z === 'function' ||
       typeof turn === 'function' || typeof glow === 'function' ? live : fixed).push(q);
   };
-  const box = (x,z,w,h,d,c,y = -d/2) =>
-    part('rim','metal',c,x,z,y,[w,d,h]);
-  const strip = (x,z,w,h,c,y = .3,angle = 0,glow = 0) =>
-    part('tile','enamel',c,x,z,y,[w,1,h],angle,glow);
-  const wheel = (x,z,r,c,y,depth = 1) =>
-    part('screw','metal',c,x,z,y,[r,depth/.55,r]);
-  const foot = (x,w,h,c) => box(x,14-h/2,w,h,30,c);
-  const glow = v => .08+v*(.45+.5*level(0));
-  const ring = (x,z,r,n,c,y,speed) => {
-    for (let j=0;j<n;j++) {
-      const a = j*2*Math.PI/n;
-      const angle = t => a+t*speed;
-      strip(t=>x+r*Math.sin(angle(t)),t=>z-r*Math.cos(angle(t)),
-        r*.13,r*.46,c,y,angle,glow);
-    }
-  };
-  let rate = () => .7+level(0)*4;
+  const strip = (x, z, w, h, c, y = 0.25, angle = 0, glow = 0) =>
+    part('tile', 'enamel', c, x, z, y, [w, 1, h], angle, glow);
+  const jewel = (x, z, r, c, y = 0.3, glow = 0) =>
+    part('screw', 'lacquer', c, x, z, y, [r, 0.7, r], 0, glow);
+  const glow = v => 0.08 + v * (0.55 + 0.37 * level(0));
+  let rate = () => 1.2 + level(0) * 4;
+
+  // Each lab family gets a distinct, low-profile animated bridge indicator (<= 4 cm tall on the crest).
   switch (kind) {
     case 'delay':
-      // Exposed tape packs, three-spoke flanges and a capstan either
-      // side of the record head. Time sets the tape speed.
-      foot(0,38,18,steel);
-      for (const s of [-1,1]) {
-        const x = 15*s;
-        wheel(x,-3,14,dark,-9,10);
-        wheel(x,-3,13.6,rim,1);
-        wheel(x,-3,12.7,copper,2);
-        wheel(x,-3,11.6,black,3);
-        ring(x,-3,7.8,3,rim,4.2,1);
-        wheel(x,-3,4.7,steel,4);
-        wheel(x,-3,1.6,rim,5);
-        strip(12*s,9,15,.55,copper,3.8,-s*.42);
-        wheel(6*s,11,2,black,1,3);
-        wheel(6*s,11,1,rim,4);
-      }
-      box(0,11,7,6,5,steel,2);
-      strip(0,11,4,.9,red,4.6,0,v=>v*level(1));
-      rate = () => 6-5.6*level(0);
-      break;
-    case 'space':
-      // A spring tank floats between two heavy end transducers.
-      for (const s of [-1,1]) {
-        foot(s*27,8,23,steel);
-        box(s*24,3,4,18,8,copper,0);
-      }
-      for (const row of [-1,0,1]) {
-        const z = 3+row*5;
-        strip(0,z,46,.42,dark);
-        for (let j=-15;j<=15;j++) {
-          const flex = v => v*Math.cos(j*.1)*(1+level(1));
-          strip(j*1.42,(t,v)=>z+flex(v)*Math.sin(t+j*.4+row),
-            .58,4.1,row ? rim : gold,1,.36,glow);
+      for (const s of [-1, 1]) {
+        part('screw', 'metal', steel, s * 10, 0, 0.2, [3.2, 1.1, 3.2]);
+        for (let j = 0; j < 3; ++j) {
+          const a = j * 2 * Math.PI / 3;
+          strip(t => s * 10 + 1.8 * Math.sin(a + t), t => -1.8 * Math.cos(a + t), 0.55, 1.5, accent, 0.75, t => a + t, glow);
         }
       }
-      rate = () => 11-8*level(0);
+      rate = () => 5.5 - 4.8 * level(0);
+      break;
+    case 'space':
+      for (let j = -7; j <= 7; ++j)
+        strip(j * 2.2, (t, v) => v * 1.1 * Math.sin(t + j * 0.55), 0.7, 2.4, accent, 0.4, 0.2, glow);
+      rate = () => 9 - 6.5 * level(0);
       break;
     case 'drive':
-      // Four sockets with glass envelopes, heater and anode collars.
-      for (let j=0;j<4;j++) {
-        const x = (j-1.5)*14, h = j===1 || j===2 ? 26 : 18;
-        foot(x,12,6,black);
-        part('bottle','glass','#ffdfae',x,9,-6,[5.6,h,5.6]);
-        for (const z of [7,12-h]) box(x,z,8,2,8,steel,-6);
-        for (const s of [-1,1])
-          strip(x+s*1.7,9-h/2,1.7,h-7,gold,-2,0,
-            v=>.08+v*(.3+level(0))*(values[9+j*7] ? 1 : .32));
+      for (let j = 0; j < 4; ++j) {
+        const x = (j - 1.5) * 9;
+        part('rim', 'metal', dark, x, 0, 0.1, [5.6, 1.4, 3.4]);
+        jewel(x, 0, 1.35, accent, 0.85, v => 0.08 + v * (0.4 + 0.5 * level(0)) * (values[9 + j * 7] ? 1 : 0.35));
       }
       break;
     case 'filter':
-      for (let j=0;j<11;j++) {
-        const x = (j-5)*5.4, h = 30-3*Math.abs(j-5);
-        foot(x,5,h,steel);
-        strip(x,15-h/2,3.7,h-4,black);
-        const sweep = t => 2+6*level(0)+2*Math.sin(t);
-        strip(x,(t,v)=>10-v*(h-6)/(1+Math.exp(j-sweep(t))),
-          3.5,1.8,mint,.45,0,glow);
+      for (let j = 0; j < 9; ++j) {
+        const x = (j - 4) * 3.6;
+        strip(x, 0, 2.4, 3.0, dark, 0.22);
+        strip(x, (t, v) => 1.0 - v * 2.0 / (1 + Math.exp(j - (1.5 + 5.5 * level(0) + 1.5 * Math.sin(t)))), 2.1, 0.85, accent, 0.36, 0, glow);
       }
       break;
     case 'dynamics':
-      foot(0,44,29,dark);
-      box(0,-.5,41,26,2,rim,1);
-      box(0,-.5,39,24,2,black,2);
-      strip(0,-.5,37,22,'#ffdc96',3.1,0,.23);
-      for (let i=-15;i<=15;i++) {
-        const a = i*.064;
-        strip(17*Math.sin(a),9-17*Math.cos(a),.31,i%5 ? 1.4 : 3,
-          i>9 ? red : black,3.25,a);
-      }
-      const needle = (t,v) => -1+Math.min(2,v*(2.8-level(0)));
-      strip((t,v)=>9*Math.sin(needle(t,v)),(t,v)=>9-9*Math.cos(needle(t,v)),
-        .53,18,black,3.4,needle);
-      wheel(0,9,3.2,black,3.5);
+      strip(0, 0, 18, 3.2, '#f5f2ea', 0.25, 0, 0.12);
+      strip((t, v) => -7 + Math.min(14, v * (14 - 4 * level(0))), 0, 0.65, 2.8, accent, 0.45, 0, glow);
       break;
     case 'eq':
-      // Two banks of analyzer bars, split at the center.
-      for (const s of [-1,1]) foot(15*s,29,22,steel);
-      for (let i=0;i<8;i++) {
-        const x = 7.2*(i-3.5), k = 9+10*i;
-        strip(x,3,6.4,19,black);
-        for (let j=0;j<8;j++)
-          strip(x,10-j*2,5.4,1.45,j>5 ? gold : mint,.5,0,
-            v=>j<v*(4+4*level(1))+(values[k] ? 3*level(k+3) : 0) ? .92 : .03);
+      for (let i = 0; i < 8; ++i) {
+        const x = (i - 3.5) * 4.2, k = 9 + 10 * i;
+        strip(x, 0, 3.2, 3.0, dark, 0.22);
+        strip(x, 0, 2.6, 2.2, accent, 0.36, 0, v => v * (0.4 + 0.6 * level(1)) + (values[k] ? 0.3 * level(k + 3) : 0));
       }
       break;
     case 'modulation':
-      // Twin phase dials, counter-rotating through the stereo spread.
-      for (const s of [-1,1]) {
-        const x = 12*s;
-        foot(x,21,13,steel);
-        wheel(x,1,11.9,black,-17,18);
-        wheel(x,1,10.5,steel,1);
-        wheel(x,1,9.6,dark,2);
-        ring(x,1,7,12,s<0 ? mint : gold,3.2,s);
-        wheel(x,1,3.7,rim,3);
+      for (const s of [-1, 1]) {
+        part('screw', 'metal', dark, s * 8, 0, 0.2, [2.6, 0.9, 2.6]);
+        strip(t => s * 8 + 1.5 * Math.sin(s * t), t => -1.5 * Math.cos(s * t), 0.6, 1.4, accent, 0.7, t => s * t, glow);
       }
-      rate = () => .13*50**level(0);
+      rate = () => 0.4 + 4.5 * level(0);
       break;
     case 'pitch':
-      foot(0,22,19,dark);
-      wheel(0,-1,16,steel,-19,20);
-      wheel(0,-1,14.5,black,1);
-      wheel(0,-1,13,copper,2);
-      ring(0,-1,9,6,D.milk,3.2,1);
-      wheel(0,-1,5,rim,3);
-      wheel(0,-1,2,dark,4);
-      rate = () => 3*4**(level(0)-.5);
+      part('screw', 'metal', steel, 0, 0, 0.2, [3.0, 1.0, 3.0]);
+      for (let j = 0; j < 5; ++j) {
+        const a = j * 2 * Math.PI / 5;
+        strip(t => 1.7 * Math.sin(a + t), t => -1.7 * Math.cos(a + t), 0.5, 1.3, accent, 0.75, t => a + t, glow);
+      }
+      rate = () => 2.8 * 3 ** (level(0) - 0.5);
       break;
     case 'beat':
-      // A cam bank on two ascending rails. Grid controls the chase.
-      for (let i=0;i<8;i++) {
-        const x = (i-3.5)*7.4, h = 14+4*(i%4);
-        foot(x,7.1,h,dark);
-        box(x,17-h,6,4,2,steel,1);
-        strip(x,17-h,4.6,2,i%4 ? gold : red,2.1,0,
-          (v,t)=>v && Math.floor(t)%8===i ? 1 : .04);
-        for (let j=0;j<3;j++) strip(x,6+2*j,4.5,.55,rim);
+      for (let i = 0; i < 8; ++i) {
+        const x = (i - 3.5) * 4.4;
+        part('rim', 'metal', rim, x, 0, 0.2, [3.2, 1.0, 2.6]);
+        jewel(x, 0, 0.95, accent, 0.72, (v, t) => v && Math.floor(t) % 8 === i ? 1 : 0.06);
       }
-      rate = bpm => bpm/60*2**Math.round(level(0)*4);
+      rate = bpm => (bpm || 120) / 60 * 2 ** Math.round(level(0) * 3);
+      break;
   }
-  return { fixed,live,rate };
+  return { fixed, live, rate };
 }
+
+// Draw an SVG snippet from S88Labs.shape(...).look(w, h).html onto a 2D canvas rect.
+function drawPlotSvg(ctx, html, rx, ry, rw, rh, accent, small) {
+  if (!html) return;
+  const sw = small ? 128 : 460, sh = small ? 48 : 230;
+  const X = v => rx + (v / sw) * rw;
+  const Y = v => ry + (v / sh) * rh;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rx, ry, rw, rh);
+  ctx.clip();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const [, tag, attrs, text] of html.matchAll(/<(path|circle|rect|text)\b([^>]*)>([^<]*)/g)) {
+    const q = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => m.slice(1)));
+    const cls = q.class || '';
+    const op = q.opacity != null ? Number(q.opacity) : 1;
+    if (tag === 'text') {
+      if (small) continue;
+      ctx.fillStyle = SOFT_HEX;
+      ctx.globalAlpha = Math.min(1, op);
+      ctx.font = `600 ${Math.max(9, Math.round(rh * 0.085))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      ctx.textAlign = q['text-anchor'] === 'end' ? 'right' : q['text-anchor'] === 'middle' ? 'center' : 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, X(+q.x), Y(+q.y));
+      continue;
+    }
+    ctx.globalAlpha = Math.min(1, op);
+    if (tag === 'rect') {
+      ctx.fillStyle = cls.includes('fs-does') ? accent : cls.includes('fs-came') ? '#cdd3d5' : '#e6e9e9';
+      if (cls.includes('fs-does')) ctx.globalAlpha = cls.includes('strong') ? 0.45 : 0.16;
+      ctx.fillRect(X(+q.x), Y(+q.y), (+q.width / sw) * rw, (+q.height / sh) * rh);
+      continue;
+    }
+    if (tag === 'circle') {
+      ctx.beginPath();
+      ctx.arc(X(+q.cx), Y(+q.cy), Math.max(1.5, (+q.r / sw) * rw), 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1, rw * 0.004);
+      ctx.stroke();
+      continue;
+    }
+    if (tag !== 'path' || !q.d) continue;
+    const isGrid = cls.includes('fs-grid') || cls.includes('fs-floor') || cls.includes('fs-note');
+    const isIn = cls.includes('fs-in');
+    const isDoes = cls.includes('fs-does') || cls.includes('fs-came') || cls.includes('fs-reach');
+    const isOut = cls.includes('fs-out') || cls.includes('fs-stem') || cls.includes('lab-live');
+    const isBeat = cls.includes('fs-beat') || cls.includes('fs-limit');
+    ctx.beginPath();
+    let x = 0, y = 0;
+    for (const [, cmd, a, b] of q.d.matchAll(/([MLHhVvZz])\s*(-?[\d.]+)?(?:[ ,]+(-?[\d.]+))?/g)) {
+      if (cmd === 'Z' || cmd === 'z') { ctx.closePath(); continue; }
+      const u = +a, v = b != null ? +b : 0;
+      const nx = cmd === 'h' ? x + u : cmd === 'H' ? u : (cmd === 'v' || cmd === 'V') ? x : u;
+      const ny = cmd === 'v' ? y + u : cmd === 'V' ? u : (cmd === 'h' || cmd === 'H') ? y : v;
+      if (cmd === 'M') ctx.moveTo(X(nx), Y(ny));
+      else ctx.lineTo(X(nx), Y(ny));
+      x = nx; y = ny;
+    }
+    if (isDoes) {
+      ctx.fillStyle = cls.includes('fs-came') ? '#cdd3d5' : cls.includes('fs-reach') ? INK_HEX : accent;
+      ctx.globalAlpha = cls.includes('strong') ? 0.42 : 0.16;
+      ctx.fill();
+    } else {
+      ctx.setLineDash(isGrid ? [3, 4] : isBeat ? [5, 5] : []);
+      ctx.strokeStyle = isOut ? accent : isIn ? '#a2a9ad' : isBeat ? INK_HEX : isGrid ? '#dfe3e3' : accent;
+      ctx.lineWidth = small ? Math.max(1.2, rh * 0.05)
+        : isOut ? Math.max(2, rh * (cls.includes('thin') ? 0.015 : 0.024))
+        : isGrid ? 1 : Math.max(1.2, rh * 0.012);
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// Draw a 16x16 SVG glyph path from S88Labs.glyphs cleanly onto a 2D canvas.
+function drawGlyph(ctx, d, cx, cy, size, color) {
+  if (!d || typeof W.Path2D !== 'function') return;
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.scale(size / 16, size / 16);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.65;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke(new W.Path2D(d));
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+}
+
 function panel(song, lab) {
-  const p = D.board('machine',66,{ y:80,z:17,roll:Math.PI/2 });
-  p.plate(0,-35,58,15.8,'#262c31');
-  p.plate(0,-23,58,7.8,'#343c40');
-  p.plate(0,-14,58,9.8,'#5b6468');
-  p.plate(0,-5,58,7.8,'#272e32');
-  p.plate(0,3,58,7.8,'#485257');
+  const p = D.board('machine', 66, { ...LAB_POSE });
+  p.surfaceHex = SURFACE_HEX;
+  p.accentHex = '#3a63cc';
+  p.plate(0, 0, FACE_W, FACE_H, SURFACE_HEX);
   if (!lab) return p;
+
   let { x } = lab;
-  const { args,name } = lab, F = W.S88FxFace;
-  if (!fields.has(x.type)) fields.set(x.type,F.sheetOf(x,song));
-  const sheet = fields.get(x.type), { count,stride,mix,sources,kind } = sheet.lab;
-  const values = sheet.params.map((q,k) => x.p[k] ?? q.def);
-  const ctx = { sheet, x:() => x, full:() => values, host:{ song:() => song } };
-  const field = k => W.S88Labs.field(ctx,k);
-  const value = (k,v) => F.valueOf(field(k),v ?? values[k],String);
-  const face = { sheet,p:ctx.full,value,selected:() => 0,rows:() => M.rowsOf(x),
-    bpm:() => song.bpm,bar:() => song.meter?.[0] || 4 };
-  const address = args.t == null ? args.g < 0 ? 'master' : 'bus'+args.g :
-    args.pad == null ? String(args.t) : 'pad'+args.t+'.'+args.pad;
+  const { args, name } = lab, F = W.S88FxFace;
+  if (!fields.has(x.type)) fields.set(x.type, F.sheetOf(x, song));
+  const sheet = fields.get(x.type), { count, stride, mix, sources, kind } = sheet.lab;
+  const accent = FAMILY_COLOR[sheet.family] || FAMILY_COLOR[kind] || '#3a63cc';
+  p.accentHex = accent;
+  p.family = sheet.family || kind;
+  const values = sheet.params.map((q, k) => x.p[k] ?? q.def);
+  const ctx = { sheet, x: () => x, full: () => values, host: { song: () => song } };
+  const field = k => W.S88Labs.field(ctx, k);
+  const value = (k, v) => F.valueOf(field(k), v ?? values[k], String);
+  const face = { sheet, p: ctx.full, value, selected: () => 0, rows: () => M.rowsOf(x),
+    bpm: () => song.bpm, bar: () => song.meter?.[0] || 4 };
+  const address = args.t == null ? (args.g < 0 ? 'master' : 'bus' + args.g)
+    : (args.pad == null ? String(args.t) : 'pad' + args.t + '.' + args.pad);
   const hot = () => D.level(address);
   const active = () => p.controls[0].live ?? p.controls[0].value;
-  p.word(sheet.name,0,-24,2.6,30);
-  p.word(name+'  /  '+(args.slot+1),0,-21,1.25,32);
-  p.button(-24,-24,1.74,D.green,W.S88L10n.t('desk-power'),'insert.bypass',args,x.on !== 0);
-  p.bars.push({ x:26,z:-35,w:1.45,h:12,hot });
+  const glyphFor = k => {
+    const g = W.S88Labs?.glyphs, fk = W.S88Labs?.fieldKey;
+    if (!g || !fk) return '';
+    const key = fk(ctx, field(k));
+    return g[key] || '';
+  };
+
+  // Words (also read by focus.js: p.words[0][0] = Lab name, p.words[1][0] = track/slot)
+  p.word(sheet.name, -18, -30.2, 2.0, 20);
+  p.word(name + ' · ' + (args.slot + 1), -18, -27.4, 1.0, 20);
+
+  // Power button (top-left, in flat Lab green)
+  p.button(-25.8, -24.0, 1.35, OUTPUT_COLOR, W.S88L10n.t('desk-power'), 'insert.bypass', args, x.on !== 0,
+    { hit: [2.2, 2.2], section: 'output' });
+  // Output level meter along right side of plot card
+  p.bars.push({ x: 27.2, z: -26.5, w: 1.2, h: 10.6, hot });
   const chosen = () => args.t != null ? +(args.t === W.S88C.ctx().t)
     : +(args.g === W.S88App.U.mix.sel?.g);
-  p.lamps.push({ x:24,z:-23,r:1.2,c:[1,.52,.08],hot:chosen });
-  function dial(k,cx,z,r,cap,part = '',span = 10) {
+  p.lamps.push({ x: -20.5, z: -24.0, r: 0.72, c: [0.18, 0.75, 0.44], hot: chosen });
+
+  function dial(k, cx, z, r, cap, part = '', span = 10, hit = null, section = 'main') {
     const f = field(k), legend = f.label || f.id;
-    p.knob(cx,z,r,cap,part+legend,'insert.param',{ ...args,k },values[k],f.def,
-      { legend,part,span,format:v => value(k,v),step:.0001 });
+    p.knob(cx, z, r, cap, part + legend, 'insert.param', { ...args, k }, values[k], f.def,
+      { legend, part, span, section, glyph: glyphFor(k), hit, format: v => value(k, v), step: 0.0001 });
   }
-  for (let i=0;i<4;i++) dial(i,(i-2)*11,-15,2.65,D.colours[i]);
-  p.knob(22,-15,2.65,D.milk,W.S88L10n.t('desk-mix'),'insert.mix',args,x.mix,mix,
-    { unit:'%',step:1 });
-  // The same four miniature plots as the editor's recall cards.
-  const matches = a => x.mix === a.mix && a.p.every((v,k) => v === (x.p[k] ?? sheet.params[k].def))
-    && a.labClock.every((v,i) => v === (x.labClock?.[i] || 0))
-    && (!a.rows || M.rowsOf(x).every((v,i) => v === (a.rows[i] || '')));
-  sheet.presets.slice(0,4).forEach((preset,j) => {
+
+  // Row 2: 4 front settings (family color --f) + Mix (emerald output color)
+  for (let i = 0; i < 4; ++i)
+    dial(i, -23.5 + i * 11.75, -16.8, 1.55, accent, '', 10.2, [2.4, 2.1], 'main');
+  p.knob(23.5, -16.8, 1.55, OUTPUT_COLOR, W.S88L10n.t('desk-mix'), 'insert.mix', args, x.mix, mix,
+    { unit: '%', step: 1, section: 'output', glyph: W.S88Labs?.glyphs?.blend || '', hit: [2.4, 2.1] });
+
+  // Row 3: 4 flat preset cards with miniature plots in family color --f
+  const matches = a => x.mix === a.mix && a.p.every((v, k) => v === (x.p[k] ?? sheet.params[k].def))
+    && a.labClock.every((v, i) => v === (x.labClock?.[i] || 0))
+    && (!a.rows || M.rowsOf(x).every((v, i) => v === (a.rows[i] || '')));
+  sheet.presets.slice(0, 4).forEach((preset, j) => {
     const next = sheet.params.map(q => preset.values[q.k] ?? q.def);
-    const recall = { ...args,type:x.type,p:next,mix:preset.mix,
-      labClock:preset.labClock || [0,0,0,0],...(kind==='beat' && { rows:preset.rows || [] }) };
-    const icon = W.S88Labs.shape({ ...face,small:true,p:()=>next,
-      mix:()=>preset.mix,rows:()=>M.rowsOf(recall) }).look(128,48).html;
-    p.button((j-1.5)*14,-6,2,D.gold,preset.name,'insert.lab',recall,matches(recall),
-      { span:13,action:true,icon });
+    const recall = { ...args, type: x.type, p: next, mix: preset.mix,
+      labClock: preset.labClock || [0, 0, 0, 0], ...(kind === 'beat' && { rows: preset.rows || [] }) };
+    const icon = W.S88Labs.shape({ ...face, small: true, p: () => next,
+      mix: () => preset.mix, rows: () => M.rowsOf(recall) }).look(128, 48).html;
+    p.button((j - 1.5) * 14.5, -11.0, 1.65, accent, preset.name, 'insert.lab', recall, matches(recall),
+      { span: 13.0, action: true, icon, hit: [6.4, 2.0], section: 'preset' });
   });
-  for (let i=0;i<5;i++) dial(i+4,(i-2)*11,2,1.8,D.gold);
-  const across = Math.min(count,8), groups = Math.ceil(count/across);
-  const gap = 52/groups, dy = (gap-3)/stride, width = 57/across;
-  for (let i=0;i<count;i++) {
-    const cx = ((i%across+.5)/across-.5)*57, k = 9+i*stride;
-    const z = gap*Math.floor(i/across)+8.65;
-    p.plate(cx,z+gap/2-1.5,width-.24,gap-.3,i%2 ? '#444e53' : '#394449');
-    p.word(letter(i),cx-1,z,1.25,2);
-    p.lamps.push({ x:cx+1,z,r:.66,c:[.11,1,.48],
-      hot:() => active() && values[k] ? .13+.87*hot() : 0 });
-    for (let j=0;j<stride;j++)
-      dial(k+j,cx,z+(j+.4)*dy,Math.min(dy*.268,2),
-        j ? D.colours[(j-1)%D.colours.length] : D.milk,letter(i)+' ',width-.6);
+
+  // Row 4: 5 routing / whole fields in flat Lab amber (#a26c00)
+  for (let i = 0; i < 5; ++i)
+    dial(i + 4, (i - 2) * 11.75, -5.6, 1.15, WHOLE_COLOR, '', 10.2, [2.2, 1.9], 'whole');
+
+  // Row 5: Parts bank (z = -1.6 .. +24.4, 26 cm tall, 58 cm wide)
+  const across = Math.min(count, 8), groups = Math.ceil(count / across);
+  const bankTop = -1.6, bankH = 26.0;
+  const gap = bankH / groups, headH = 1.65, dy = (gap - headH) / stride, width = 58 / across;
+  p.bankMeta = { across, groups, bankTop, gap, width, count };
+  for (let i = 0; i < count; ++i) {
+    const cx = ((i % across + 0.5) / across - 0.5) * 58, k = 9 + i * stride;
+    const z0 = bankTop + gap * Math.floor(i / across);
+    p.lamps.push({ x: cx + Math.min(1.6, width * 0.22), z: z0 + 0.72, r: 0.42, c: [0.13, 0.53, 0.35],
+      hot: () => active() && values[k] ? 0.18 + 0.82 * hot() : 0 });
+    const kr = Math.min(dy * 0.31, width * 0.16, 1.15);
+    const hw = Math.min(width * 0.48, Math.max(1.65, kr * 1.6));
+    const hh = Math.min(dy * 0.49, Math.max(1.05, kr * 1.45));
+    for (let j = 0; j < stride; ++j)
+      dial(k + j, cx, z0 + headH + (j + 0.5) * dy, kr,
+        j ? accent : '#4b5563', letter(i) + ' ', width - 0.6, [hw, hh], 'part');
   }
-  p.chips = Array.from({ length:4 },(_,i) => {
-    const cx = (i-1.5)*14.4, k = sources+i*3;
-    p.plate(cx,66.1,14.1,13.8,'#363e43');
-    p.word('LFO '+(i+1),cx,60.7,1.05,9);
-    for (let j=0;j<3;j++) dial(k+j,cx+4.6*(j-1),69.55,1.25,D.colours[j],'',4.3);
-    return { cx,k,phase:0 };
+
+  // Row 6: 4 LFO / motion chips in flat Lab sky-blue (#0b7fc4), z = +25.4..+32.2
+  p.chips = Array.from({ length: 4 }, (_, i) => {
+    const cx = (i - 1.5) * 14.5, k = sources + i * 3;
+    for (let j = 0; j < 3; ++j)
+      dial(k + j, cx + 4.35 * (j - 1), 30.2, 0.88, MOTION_COLOR, '', 4.1, [2.05, 1.65], 'motion');
+    return { cx, k, phase: 0 };
   });
-  // One channel reading drives the whole head. The retained parts keep
-  // their last position through silence. No frame timer of our own.
-  p.head = apparatus(kind,values);
+
+  // Compact live apparatus strip in top bridge
+  p.head = apparatus(kind, values, accent);
   let last, turn = 0, revision = 0;
-  p.tick = (secs,still) => {
+  p.tick = (secs, still) => {
     const v = still || !active() ? 0 : hot();
-    const dt = v && last != null ? Math.min(.08,Math.max(0,secs-last)) : 0;
+    const dt = v && last != null ? Math.min(0.08, Math.max(0, secs - last)) : 0;
     last = v ? secs : null;
     if (dt || p.level !== v) revision++;
     p.level = v;
-    turn += dt*p.head.rate(song.bpm);
+    turn += dt * p.head.rate(song.bpm);
     p.turn = turn;
     for (const chip of p.chips) {
       const l = chip.wave;
-      if (dt) chip.phase = l.mode===4 ? secs*song.bpm/60%1*60/song.bpm*l.hz%1
-        : (chip.phase+dt*l.hz)%1;
+      if (dt && l) chip.phase = l.mode === 4 ? (secs * song.bpm / 60 % 1) * 60 / song.bpm * l.hz % 1
+        : (chip.phase + dt * l.hz) % 1;
     }
     return revision;
   };
+
   for (const q of p.controls) {
-    const half = Math.max(2.23,q.r*1.24);
-    q.hit = q.icon ? [5.9,2.32] : [half,half];
+    if (!q.hit) {
+      const half = Math.max(1.8, q.r * 1.24);
+      q.hit = q.icon ? [6.4, 2.0] : [half, half];
+    }
   }
   D.paths(p);
-  let html, waves;
+
+  let html = '', waves = '', faceVersion = 0;
   function plot() {
-    for (const [i,chip] of p.chips.entries())
-      chip.wave = W.S88Labs.oscillator(values,chip.k,x.labClock?.[i] || 0,song.bpm);
-    const next = W.S88Labs.shape(face).look(460,230,'').html;
+    for (const [i, chip] of p.chips.entries())
+      chip.wave = W.S88Labs.oscillator(values, chip.k, x.labClock?.[i] || 0, song.bpm);
+    const next = W.S88Labs.shape(face).look(460, 230, '').html;
     const shapes = p.chips.map(q => q.wave.shape).join();
     if (html === next && waves === shapes) return;
     html = next; waves = shapes;
-    for (const side of [p.trace,p.grid]) side?.update();
+    faceVersion++;
+    for (const side of [p.trace, p.grid]) side?.update();
   }
   plot();
+
+  // Sharp flat Lab face renderer (2D canvas -> PRINT texture on the sloped face).
+  // Automatically renders higher resolution when near; zero repaints/uploads at rest.
+  p.faceStamp = () => faceVersion + ':' + (active() ? 1 : 0) + ':' + x.mix + ':' + values.map(v => Math.round(v * 10)).join(',');
+  p.paintFace = (c2d, Wpx, Hpx) => {
+    const X = cm => (cm / FACE_W + 0.5) * Wpx;
+    const Y = cm => (cm / FACE_H + 0.5) * Hpx;
+    const Sx = cm => (cm / FACE_W) * Wpx;
+    const Sy = cm => (cm / FACE_H) * Hpx;
+    const isOn = !!active();
+
+    // 1. Light alabaster surface (#fbfbfa) + family accent stripe along top
+    c2d.fillStyle = SURFACE_HEX;
+    c2d.fillRect(0, 0, Wpx, Hpx);
+    c2d.fillStyle = accent;
+    c2d.fillRect(0, 0, Wpx, Math.max(4, Sy(1.1)));
+
+    // 2. Header left: family glyph + Lab name + channel/slot subtitle + On pill
+    const famGlyph = W.S88Labs?.glyphs?.[kind + '-kind'] || W.S88Labs?.glyphs?.[kind] || W.S88Labs?.glyphs?.drive || '';
+    drawGlyph(c2d, famGlyph, X(-26.2), Y(-29.7), Sy(2.9), accent);
+    c2d.fillStyle = INK_HEX;
+    c2d.font = `700 ${Math.round(Sy(2.45))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+    c2d.textAlign = 'left';
+    c2d.textBaseline = 'middle';
+    c2d.fillText(sheet.name, X(-23.8), Y(-29.8), Sx(19.5));
+    c2d.fillStyle = SOFT_HEX;
+    c2d.font = `600 ${Math.round(Sy(1.32))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+    c2d.fillText(name + ' · ' + (args.slot + 1), X(-23.8), Y(-27.2), Sx(19.5));
+    c2d.fillStyle = isOn ? OUTPUT_COLOR : SOFT_HEX;
+    c2d.font = `700 ${Math.round(Sy(1.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+    c2d.fillText(isOn ? 'ON' : 'OFF', X(-23.2), Y(-24.0));
+
+    // 3. White live plot card (x: -4..+25.5, z: -31.6..-20.6) with soft shadow & family curve
+    const px0 = X(-4.0), py0 = Y(-31.5), pw = Sx(29.5), ph = Sy(10.6);
+    c2d.save();
+    c2d.shadowColor = 'rgba(24,30,34,0.12)';
+    c2d.shadowBlur = Math.max(4, Sy(0.55));
+    c2d.shadowOffsetY = Math.max(1, Sy(0.18));
+    roundRect(c2d, px0, py0, pw, ph, Math.max(4, Sy(0.7)));
+    c2d.fillStyle = CARD_HEX;
+    c2d.fill();
+    c2d.restore();
+    roundRect(c2d, px0, py0, pw, ph, Math.max(4, Sy(0.7)));
+    c2d.strokeStyle = LINE_HEX;
+    c2d.lineWidth = Math.max(1, Sy(0.12));
+    c2d.stroke();
+    c2d.save();
+    if (!isOn) c2d.globalAlpha = 0.35;
+    drawPlotSvg(c2d, html, px0 + Sx(0.8), py0 + Sy(0.5), pw - Sx(1.6), ph - Sy(1.0), accent, false);
+    c2d.restore();
+
+    // Soft section divider lines
+    c2d.strokeStyle = LINE_HEX;
+    c2d.lineWidth = Math.max(1, Sy(0.1));
+    for (const divZ of [-19.8, -13.6, -8.3, -2.3, 24.8]) {
+      c2d.beginPath();
+      c2d.moveTo(X(-28.8), Y(divZ));
+      c2d.lineTo(X(28.8), Y(divZ));
+      c2d.stroke();
+    }
+
+    // 4. Preset cards (4 crisp white cards with miniature family plots + titles)
+    for (const q of p.controls) {
+      if (!q.icon) continue;
+      const on = !!q.value;
+      const cx0 = X(q.x - 6.6), cy0 = Y(q.z - 2.0), cw = Sx(13.2), ch = Sy(4.0);
+      roundRect(c2d, cx0, cy0, cw, ch, Math.max(3, Sy(0.45)));
+      c2d.fillStyle = on ? '#f3f7fa' : CARD_HEX;
+      c2d.fill();
+      c2d.strokeStyle = on ? accent : LINE_HEX;
+      c2d.lineWidth = on ? Math.max(2, Sy(0.24)) : Math.max(1, Sy(0.1));
+      c2d.stroke();
+      drawPlotSvg(c2d, q.icon, cx0 + Sx(0.6), cy0 + Sy(0.25), cw - Sx(1.2), ch * 0.62, accent, true);
+      c2d.fillStyle = on ? accent : INK_HEX;
+      c2d.font = `700 ${Math.max(8, Math.round(Sy(0.95)))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      c2d.textAlign = 'center';
+      c2d.textBaseline = 'middle';
+      c2d.fillText(q.label, X(q.x), cy0 + ch * 0.84, cw - Sx(0.8));
+    }
+
+    // 5. Parts bank cards (subtle alternating light alabaster columns with A/B/C headers)
+    for (let i = 0; i < count; ++i) {
+      const cx = ((i % across + 0.5) / across - 0.5) * 58;
+      const z0 = bankTop + gap * Math.floor(i / across);
+      const bx = X(cx - width / 2 + 0.25), by = Y(z0 + 0.18), bw = Sx(width - 0.5), bh = Sy(gap - 0.36);
+      roundRect(c2d, bx, by, bw, bh, Math.max(2, Sy(0.35)));
+      c2d.fillStyle = i % 2 ? '#f4f6f6' : CARD_HEX;
+      c2d.fill();
+      c2d.strokeStyle = LINE_HEX;
+      c2d.lineWidth = Math.max(1, Sy(0.08));
+      c2d.stroke();
+      c2d.fillStyle = accent;
+      c2d.font = `700 ${Math.max(8, Math.round(Sy(1.05)))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      c2d.textAlign = 'left';
+      c2d.textBaseline = 'middle';
+      c2d.fillText(letter(i), bx + Sx(0.55), Y(z0 + 0.85));
+    }
+
+    // 6. LFO / motion chips (4 soft sky-blue cards along bottom with wave curves)
+    for (const [i, chip] of p.chips.entries()) {
+      const lx = X(chip.cx - 6.7), ly = Y(25.3), lw = Sx(13.4), lh = Sy(7.0);
+      roundRect(c2d, lx, ly, lw, lh, Math.max(3, Sy(0.45)));
+      c2d.fillStyle = '#f2f8fc';
+      c2d.fill();
+      c2d.strokeStyle = 'rgba(11,127,196,0.28)';
+      c2d.lineWidth = Math.max(1, Sy(0.11));
+      c2d.stroke();
+      c2d.fillStyle = MOTION_COLOR;
+      c2d.font = `700 ${Math.max(8, Math.round(Sy(0.95)))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      c2d.textAlign = 'left';
+      c2d.textBaseline = 'middle';
+      c2d.fillText('LFO ' + (i + 1), lx + Sx(0.65), Y(26.4));
+      if (chip.wave && W.S88ModBar?.wave) {
+        const d = W.S88ModBar.wave({ ...chip.wave, phase: 0 });
+        c2d.save();
+        c2d.strokeStyle = MOTION_COLOR;
+        c2d.lineWidth = Math.max(1.3, Sy(0.16));
+        c2d.lineCap = 'round';
+        c2d.lineJoin = 'round';
+        for (const pts of W.S88Display.strokes(d)) {
+          c2d.beginPath();
+          for (let j = 0; j < pts.length; j += 2) {
+            const wx = X(chip.cx + 0.8 + (pts[j] - 18) * 5.2 / 18);
+            const wy = Y(26.5 + (pts[j + 1] - 9) * 1.15 / 9);
+            if (!j) c2d.moveTo(wx, wy); else c2d.lineTo(wx, wy);
+          }
+          c2d.stroke();
+        }
+        c2d.restore();
+      }
+    }
+
+    // 7. Flat Lab control rings, icons, labels & values for every knob
+    for (const q of p.controls) {
+      if (q.kind !== 'knob') continue;
+      const u = Math.max(0, Math.min(1, ((q.live ?? q.value) - q.min) / (q.max - q.min || 1)));
+      const secCol = q.section === 'whole' ? WHOLE_COLOR : q.section === 'output' ? OUTPUT_COLOR
+        : q.section === 'motion' ? MOTION_COLOR : accent;
+      const cx = X(q.x), cy = Y(q.z), rr = Sx(q.r * 1.32);
+      // Flat arc track + active fill arc around the 3D knob
+      const a0 = Math.PI * 0.72, a1 = Math.PI * 2.28, aNow = a0 + (a1 - a0) * u;
+      c2d.lineCap = 'round';
+      c2d.beginPath();
+      c2d.arc(cx, cy, rr, a0, a1);
+      c2d.strokeStyle = '#dde2e4';
+      c2d.lineWidth = Math.max(1.5, Sx(Math.min(0.28, q.r * 0.24)));
+      c2d.stroke();
+      c2d.beginPath();
+      c2d.arc(cx, cy, rr, a0, aNow);
+      c2d.strokeStyle = secCol;
+      c2d.stroke();
+      // Exact flat Lab SVG icon beside/above knob when room permits
+      if (q.glyph && q.r >= 0.85) {
+        drawGlyph(c2d, q.glyph, X(q.x - q.r * 1.65), Y(q.z - q.r * 0.75), Sx(Math.min(1.85, q.r * 1.15)), secCol);
+      }
+      // Label below knob
+      const labelH = Math.max(7, Math.round(Sy(Math.min(0.92, Math.max(0.56, q.r * 0.68)))));
+      c2d.fillStyle = INK_HEX;
+      c2d.font = `600 ${labelH}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      c2d.textAlign = 'center';
+      c2d.textBaseline = 'top';
+      const maxW = Sx(Math.max(2.6, (q.span || q.r * 3) - 0.3));
+      c2d.fillText(q.legend || q.label, cx, Y(q.z + q.r * 1.18), maxW);
+      // Current value readout for spacious main/routing/output knobs
+      if (q.r >= 1.1) {
+        const valStr = q.format ? q.format(q.live ?? q.value) : (Math.round(q.live ?? q.value) + (q.unit || ''));
+        c2d.fillStyle = SOFT_HEX;
+        c2d.font = `500 ${Math.max(6, Math.round(labelH * 0.82))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+        c2d.fillText(valStr, cx, Y(q.z + q.r * 1.18) + labelH * 1.05, maxW);
+      }
+    }
+  };
+
+  // Vector trace & grid fallback (kept for Node tests and crisp miniature preview)
   function glass(grid) {
     const draw = () => {
       const a = W.S88SynthParts.print();
-      phosphor(a,html,grid,0,-35,46,12,.39);
-      if (!grid) for (const { cx,wave } of p.chips) {
-        // Use the editor chip's actual 36 by 18 path at panel scale.
-        const d = W.S88ModBar.wave({ ...wave,phase:0 });
-        const X = x => cx+(x-18)*6/17, Z = z => 64.5+(z-9)*1.7/7;
+      phosphor(a, html, grid, 10.75, -26.2, 27.5, 9.6, 0.28);
+      if (!grid) for (const { cx, wave } of p.chips) {
+        const d = W.S88ModBar.wave({ ...wave, phase: 0 });
+        const X = vx => cx + 0.8 + (vx - 18) * 5.0 / 18, Z = vz => 26.5 + (vz - 9) * 1.15 / 9;
         for (const pts of W.S88Display.strokes(d))
-          for (let j=2;j<pts.length;j+=2)
-            a.line(X(pts[j-2]),Z(pts[j-1]),X(pts[j]),Z(pts[j+1]),.18,.39);
+          for (let j = 2; j < pts.length; j += 2)
+            a.line(X(pts[j - 2]), Z(pts[j - 1]), X(pts[j]), Z(pts[j + 1]), 0.14, 0.28);
       }
       return a;
     };
     return {
-      id:(grid ? 'grid' : 'glass')+lab.insert,
+      id: (grid ? 'grid' : 'glass') + lab.insert,
       update() { if (this.buffer?.write) this.buffer.write(draw().v); },
       attach(buffer) {
         if (!buffer?.write) return;
@@ -288,15 +557,16 @@ function panel(song, lab) {
         buffer.face = this;
       },
       mesh() {
-        const a = draw(), used = a.v.length/8;
-        while (a.i.length < 1280*6) a.rect(0,0,0,0,.39);
-        return Object.assign(a,{ strokes:true,used });
-      }
+        const a = draw(), used = a.v.length / 8;
+        while (a.i.length < 1280 * 6) a.rect(0, 0, 0, 0, 0.28);
+        return Object.assign(a, { strokes: true, used });
+      },
     };
   }
   p.trace = glass(false);
   p.grid = glass(true);
-  p.refresh = (s,fx) => {
+
+  p.refresh = (s, fx) => {
     let redraw = fx !== x || song.bpm !== s.bpm || song.meter !== s.meter;
     song = s; x = fx;
     for (const q of p.controls) {
@@ -308,38 +578,39 @@ function panel(song, lab) {
       } else if (q.action) q.value = +matches(q.args);
       else q.value = q.command === 'insert.mix' ? fx.mix : +(fx.on !== 0);
     }
-    if (redraw) { revision++; plot(); }
+    if (redraw) { revision++; faceVersion++; plot(); }
   };
   return p;
 }
-// Straight strokes, lamps, text and cells of the lab's vector plot. The
-// graticule sits a little behind the glowing lines in the recessed window.
-function phosphor(a,html,grid,cx,cz,w,h,height,small = false) {
-  const X = v => cx+w*(v/(small ? 128 : 460)-.5);
-  const Z = v => cz+h*(v/(small ? 48 : 230)-.5);
-  for (const [,tag,attrs,text] of html.matchAll(/<(path|circle|rect|text)\b([^>]*)>([^<]*)/g)) {
+
+function phosphor(a, html, grid, cx, cz, w, h, height, small = false) {
+  const X = v => cx + w * (v / (small ? 128 : 460) - 0.5);
+  const Z = v => cz + h * (v / (small ? 48 : 230) - 0.5);
+  for (const [, tag, attrs, text] of html.matchAll(/<(path|circle|rect|text)\b([^>]*)>([^<]*)/g)) {
     const q = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => m.slice(1)));
-    if ((Number(q.opacity) < .5) !== grid) continue;
-    const weight = small ? .13 : grid ? .105 : q.class?.includes('fs-out') ? .27 : .16;
-    if (!small && tag === 'text') a.word(text,X(q.x),Z(q.y),.75,height,'guide',7);
-    if (tag === 'rect') a.rect(X(+q.x+q.width/2),Z(+q.y+q.height/2),
-      X(q.width)-X(0),Z(q.height)-Z(0),height);
+    if ((Number(q.opacity) < 0.5) !== grid) continue;
+    const weight = small ? 0.11 : grid ? 0.09 : q.class?.includes('fs-out') ? 0.22 : 0.14;
+    if (!small && tag === 'text') a.word(text, X(q.x), Z(q.y), 0.6, height, 'guide', 6);
+    if (tag === 'rect') a.rect(X(+q.x + q.width / 2), Z(+q.y + q.height / 2),
+      X(q.width) - X(0), Z(q.height) - Z(0), height);
     if (tag === 'circle') for (let i = 0; i < 24; ++i) {
-      const point = j => [X(+q.cx+q.r*Math.sin(j*Math.PI/12)),Z(+q.cy+q.r*Math.cos(j*Math.PI/12))];
-      a.line(...point(i),...point(i+1),.11,height);
+      const point = j => [X(+q.cx + q.r * Math.sin(j * Math.PI / 12)), Z(+q.cy + q.r * Math.cos(j * Math.PI / 12))];
+      a.line(...point(i), ...point(i + 1), 0.1, height);
     }
     if (tag !== 'path') continue;
     let x = 0, y = 0;
-    for (const [,op,u,v] of q.d.matchAll(/([MLHhVv])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g)) {
-      const nx = op === 'h' ? x+(+u) : /[vV]/.test(op) ? x : +u;
-      const ny = op === 'v' ? y+(+u) : op === 'V' ? +u : v == null ? y : +v;
-      if (op !== 'M') a.line(X(x),Z(y),X(nx),Z(ny),weight,height);
+    for (const [, op, u, v] of q.d.matchAll(/([MLHhVv])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g)) {
+      const nx = op === 'h' ? x + (+u) : /[vV]/.test(op) ? x : +u;
+      const ny = op === 'v' ? y + (+u) : op === 'V' ? +u : v == null ? y : +v;
+      if (op !== 'M') a.line(X(x), Z(y), X(nx), Z(ny), weight, height);
       x = nx; y = ny;
     }
   }
 }
-function icon(a,q) {
-  phosphor(a,q.icon,false,q.x,q.z,9.6,3.3,.81,true);
+
+function icon(a, q) {
+  phosphor(a, q.icon, false, q.x, q.z, 10.2, 2.2, 0.52, true);
 }
-W.S88RoomMachine = { panel,icon };
+
+W.S88RoomMachine = { panel, icon, LAB_POSE, FACE_W, FACE_H, FAMILY_COLOR };
 })(window);

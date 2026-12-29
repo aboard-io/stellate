@@ -900,6 +900,7 @@ type HudEmitMiniFn = (
   tilt?: number,
   crop?: StandMiniCrop | null,
   insert?: string | null,
+  singer?: number | null,
 ) => void;
 
 interface S88HudTrayApi {
