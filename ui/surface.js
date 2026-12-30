@@ -525,10 +525,12 @@ const ownOf = id => id.startsWith('manual.') ? { key: 'manual' } : W.S88Rooms.of
 
 /** a chapter of the manual, with its headings at the side */
 async function chapter(id, box, at) {
-  const entry = chapters.get(id.slice(7));
+  const entry = chapters.get(id.slice(7)) || (id.startsWith('manual.sources/') ? { name: id.slice(7), path: id.slice(7), title: id.slice(15) } : null);
+  if (!entry) return {};
   const [md] = await Promise.all([g.readChapter(entry), Chapter.ready()]);
   if (!box.isConnected) return {};
-  const c = { ...entry, md };
+  const title = entry.title === id.slice(15) ? (/^#\s+(.+)$/m.exec(md)?.[1]?.trim() || entry.title) : entry.title;
+  const c = { ...entry, title, md };
   const text = h('article', { class: 'words page', html: '<h1>' + Chapter.inline(c.title) + '</h1>' + Chapter.prose(c.md) });
   const heads = [...text.querySelectorAll('h2')].map(p =>
     h('button', { type: 'button', onclick: () => Chapter.show(box, p.dataset.at) }, p.textContent));
@@ -953,7 +955,8 @@ function seek(address) {
     enter({ ...(B.get(id) || { id }), view: at });
     return opened().includes(id);
   }
-  if (id.startsWith('manual.')) { if (!chapters.has(id.slice(7))) return false; enter(id); return true; }
+  if (id.startsWith('manual.')) { if (!chapters.has(id.slice(7)) && !/^manual\.sources\/[a-z0-9-]+$/.test(id)) return false; enter(id); return true; }
+  if (id.startsWith('docs:sources/')) { const slug = id.slice(13); if (!/^[a-z0-9-]+$/.test(slug)) return false; enter('manual.sources/' + slug); return true; }
   // (a room has no page of its own in the library: its name is the room)
   if (W.S88Rooms.of(id) && !mapped()) { look(); enter({ id, view: at }); return true; }
   // (only the map has a camera, so that is what an address with one is of)

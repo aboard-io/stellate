@@ -13089,6 +13089,78 @@
     "tools/model_lab/wind_constants.csv:1"
    ],
    "verdict": "own terms"
+  },
+  {
+   "id": "spl-family-analog",
+   "group": "SPL",
+   "name": "Analog family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/analog.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/analog.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/analog.spl"
+  },
+  {
+   "id": "spl-family-cubic",
+   "group": "SPL",
+   "name": "Cubic family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/cubic.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/cubic.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/cubic.spl"
+  },
+  {
+   "id": "spl-family-drums",
+   "group": "SPL",
+   "name": "Drums family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/drums.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/drums.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/drums.spl"
+  },
+  {
+   "id": "spl-family-fm",
+   "group": "SPL",
+   "name": "FM family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/fm.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/fm.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/fm.spl"
+  },
+  {
+   "id": "spl-family-rack",
+   "group": "SPL",
+   "name": "Rack family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/rack.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/rack.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/rack.spl"
+  },
+  {
+   "id": "spl-family-sampler",
+   "group": "SPL",
+   "name": "Sampler family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/sampler.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/sampler.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/sampler.spl"
   }
  ]
 }

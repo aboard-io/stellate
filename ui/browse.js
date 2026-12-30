@@ -211,6 +211,8 @@ async function songOf(e) {
   await need('kernel.js', 'song-runner.js');
   const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
   if (!r.ok) throw new Error(r.error);
+  const credit = e.src?.kind === 'repertoire' && root.S88Scores?.creditForBuiltIn?.(e.src.raw);
+  if (credit && r.song && !r.song.note) r.song.note = credit;
   return r;
 }
 /** the ops that put an effect, or what changes the notes, on the sound and the part of a song of one track, or null: it is not one */

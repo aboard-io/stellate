@@ -148,13 +148,18 @@ const MEMORY = phone ? 128 : 256; // (MB, the most an engine may take for a larg
 const playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
 /** @type {any} */
 let rehearsal = null, soon = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined), plays = 0;
-/** an engine of its own on an offline context @param {{ seconds: number, ms: number, strikes: [number, number][] }} o */
-async function stage({ seconds, ms, strikes }) {
+/** an engine of its own on an offline context @param {{ seconds: number, ms: number, strikes: [number, number][], memory?: number }} o */
+async function stage({ seconds, ms, strikes, memory }) {
   const rate = /** @type {AudioContext} */ (ctx).sampleRate, ac = new OfflineAudioContext(2, rate * seconds, rate);
   await programs(ac);
-  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: MEMORY, rehearsal: { ms, strikes } } });
+  const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { program, memory: memory ?? MEMORY, rehearsal: { ms, strikes } } });
   n.connect(ac.destination);
-  return { node: n, render: () => ac.startRendering() };
+  return {
+    node: n,
+    context: ac,
+    close: () => { try { n.disconnect(); } catch { /* ignore */ } try { if (/** @type {any} */ (ac).state !== 'closed') void /** @type {any} */ (ac).close?.(); } catch { /* ignore */ } },
+    render: () => ac.startRendering(),
+  };
 }
 const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehearsal.fresh(M.song).length) void rehearsal.want(M.songForEngine()); };
 

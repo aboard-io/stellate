@@ -200,6 +200,12 @@ The checker scans literal paths and known reader calls. It cannot identify arbit
 | wind-harp | Procedural graph. No separate recorded target found. | No recording identified | clean | [ui/spl/instruments/wind-harp.spl:1](../ui/spl/instruments/wind-harp.spl#L1) |
 | woodblock | Stroke modes, damping and noise.  | [vcsl](https://github.com/sgossner/VCSL) (CC0 1.0) | clean | [ui/spl/instruments/woodblock.spl:1](../ui/spl/instruments/woodblock.spl#L1), [tools/pluck/fitted/woodblock.json:1](../tools/pluck/fitted/woodblock.json#L1), [tools/pluck/skins.py:43](../tools/pluck/skins.py#L43) |
 | xylophone | Mode ratios, losses and excitation. Hard rubber. | [iowa](https://theremin.music.uiowa.edu/MIS.html) (“may be downloaded and used for any projects, without restrictions”) | clean | [ui/spl/instruments/xylophone.spl:1](../ui/spl/instruments/xylophone.spl#L1), [tools/fit/struck/instruments.py:96](../tools/fit/struck/instruments.py#L96), [tools/fit/struck/recordings.py:219](../tools/fit/struck/recordings.py#L219) |
+| Analog family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/analog.spl:1](../ui/spl/instruments/families/analog.spl#L1) |
+| Cubic family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/cubic.spl:1](../ui/spl/instruments/families/cubic.spl#L1) |
+| Drums family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/drums.spl:1](../ui/spl/instruments/families/drums.spl#L1) |
+| FM family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/fm.spl:1](../ui/spl/instruments/families/fm.spl#L1) |
+| Rack family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/rack.spl:1](../ui/spl/instruments/families/rack.spl#L1) |
+| Sampler family | Standardized eight-control SPL panel declaration. No recordings used. | No recording identified | clean | [ui/spl/instruments/families/sampler.spl:1](../ui/spl/instruments/families/sampler.spl#L1) |
 
 ## General MIDI
 

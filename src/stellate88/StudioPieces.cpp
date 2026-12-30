@@ -220,7 +220,8 @@ void Studio::letGo() {
 #endif
             continue;
         }
-        if (readAsset) continue; // native singer cards are decoded lazily and reused
+        // Release stale resident singer card refs so Shelf LRU eviction can actually free unused 2.1 MB cards.
+        // take() reloads lazily via singer::card() or readAsset if a song selects this singer again.
         pieces.cards[k].reset();
     }
 }

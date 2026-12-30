@@ -65,11 +65,16 @@ test('every control drawn on a page is wired to its sound, and every wire has a 
   }
 });
 
-test('All 15 new Synthbook sb-*.spl racks execute cleanly via tools/spl.js', () => {
+test('All Synthbook sb-*.spl racks (15 base + presets) execute cleanly via tools/spl.js', () => {
   const splTool = path.join(ROOT, 'tools', 'spl.js');
   const rackDir = path.join(ROOT, 'ui', 'spl', 'racks');
   const files = fs.readdirSync(rackDir).filter(f => f.startsWith('sb-') && f.endsWith('.spl')).sort();
-  assert.equal(files.length, 15);
+  assert.ok(files.length >= 15, `expected at least 15 sb-*.spl racks, got ${files.length}`);
+  for (const base of [
+    'sb-additive.spl', 'sb-cz101.spl', 'sb-dx7.spl', 'sb-ensemble.spl', 'sb-juno60.spl',
+    'sb-mellotron.spl', 'sb-ondes.spl', 'sb-ppg.spl', 'sb-radiophonic.spl', 'sb-sampler.spl',
+    'sb-system55.spl', 'sb-theremin.spl', 'sb-tonewheel.spl', 'sb-vcs3.spl', 'sb-vector.spl',
+  ]) assert.ok(files.includes(base), `missing base Synthbook rack ${base}`);
   for (const f of files) {
     const res = spawnSync(process.execPath, [splTool, path.join(rackDir, f)], { encoding: 'utf8' });
     assert.equal(res.status, 0, `${f} failed: ${res.stderr}`);
