@@ -50,7 +50,9 @@ function make(g) {
     const at = (/** @type {number} */ done) => {
       U.zoom = done < 1 ? from * (to / from) ** done : to;
       U.from = x === null ? first * (1 - done) : clamp(bar - px / g.barWide(box), 0, last(box));
-      draw(gliding ? undefined : null);
+      // The last frame uses the same zoom path. Arrange settles its own
+      // controls without rebuilding the surface and laying it out again.
+      draw(undefined);
     };
     const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (calm || Math.abs(to / from - 1) < 0.001) return at(1);
@@ -70,13 +72,7 @@ function make(g) {
   function show(q) {
     shown.add(q);
     const { S88C: C, S88Pinch: Pinch } = root;
-    // A drag uses the scale the hand landed on.
-    const press = (/** @type {PointerEvent} */ e) => {
-      if (e.target instanceof Element && e.target.closest('.lane')) still();
-    };
-    q.box.addEventListener('pointerdown', press, true);
     const stops = [
-      () => q.box.removeEventListener('pointerdown', press, true),
       Pinch.on(q.box, {
         // (no further than all of the song: then the same gesture leaves for the map)
         can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
@@ -94,7 +90,7 @@ function make(g) {
     return () => { for (const stop of stops) stop(); shown.delete(q); if (!shown.size) still(); };
   }
   return {
-    show, last, whole,
+    show, last, whole, still,
     /** nearer by so many times, about the middle of what is seen. 0: the whole song */
     zoom(by) {
       const q = [...shown].find(x => x.box.clientWidth);

@@ -26,6 +26,7 @@ const connect=()=>{},guest={call:e.call,settled:async()=>{},node:{connect},sampl
     e.takePart({id,data:chunk,meta});parts++;return id;
   }};
 const {win}=glass(['ui/audition.js'],{
+  S88L10n: Reflect.get(globalThis, 'S88L10n'),
   S88:M,S88Web:{engine:async()=>guest},S88Takes:{
     idsOf:()=>[id],info:()=>({id,name:'Voice',rate,frames:data.length/2}),
     read:async(/** @type {number} */ _id,/** @type {(d: Float32Array, at: number) => Promise<void>} */ put)=>{for(let at=0;at<data.length;at+=131072) await put(data.subarray(at,at+131072),at/2);}

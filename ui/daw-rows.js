@@ -170,6 +170,9 @@ function chordRow(W, ppb) {
       x.hue ??= hueOf(x.c);
       x.words = wordsOf(x.c);
     });
+    handles();
+  };
+  const handles = () => {
     // (a finger has the two lines of the chord that is chosen to take hold of, each as wide as a finger and out of the chord's own way)
     const on = coarse() && all.find(x => x.on);
     grips.forEach((e, end) => {
@@ -179,7 +182,7 @@ function chordRow(W, ppb) {
     });
     cross(all.find(x => x.on));
   };
-  const off = () => { over = null; lit?.remove(); lit = null; mark.hidden = true; cross(all.find(x => x.on)); };
+  const off = () => { row.style.cursor = ''; over = null; lit?.remove(); lit = null; mark.hidden = true; cross(all.find(x => x.on)); };
   const redraw = () => { off(); all = chordsAlong(); lay(); if (view) { label(); repaint(); } };
   row.redraw = redraw;
   // ---- the hand
@@ -256,11 +259,11 @@ function chordRow(W, ppb) {
   all = chordsAlong();
   lay();
   /** Resize the row now. The buttons follow when the zoom settles. */
-  const resize = (/** @type {number} */ wide, /** @type {number} */ perBar) => {
+  const resize = (/** @type {number} */ wide, /** @type {number} */ perBar, moving = false) => {
     [W, ppb] = [wide, perBar];
     row.style.width = W + 'px';
     off();
-    lay();
+    if (moving) handles(); else lay();
   };
   return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row, seat, resize, get chords() { return all; } };
 }
@@ -668,15 +671,25 @@ function stretch(ev, n0, ppb, done, most = 64) {
   if (ev.button) return;
   ev.preventDefault();
   ev.stopPropagation();
-  const e = ev.currentTarget, x0 = ev.clientX, left = parseFloat(e.style.left), tip = h('span', { class: 'tip' });
+  const e = ev.currentTarget, x0 = ev.clientX, left = e.style.left;
+  const tip = h('span', { class: 'tip' });
   let n = n0;
   const words = () => { tip.textContent = msg('count-bars', { count: n }); };
   const move = q => {
     n = clamp(n0 + Math.round((q.clientX - x0) / ppb), 1, most);
-    e.style.left = left + (n - n0) * ppb + 'px';
+    e.style.left = `calc(${left} + ${(n - n0) * ppb}px)`;
     words();
   };
-  if (!window.S88Hold.start(ev, { move, end() { if (n !== n0) done(n); paint(); }, cancel: paint })) return;
+  const reset = () => {
+    e.style.left = left;
+    e.classList.remove('hot');
+    tip.remove();
+  };
+  if (!window.S88Hold.start(ev, {
+    move,
+    end() { reset(); if (n !== n0) done(n); paint(); },
+    cancel() { reset(); paint(); }
+  })) return;
   e.append(tip);
   e.classList.add('hot');
   words();

@@ -1395,6 +1395,8 @@ const settle = () => {
 addEventListener('pointercancel', e => { if (e.pointerType === 'touch') { gliding = true; clearTimeout(resting); resting = 0; } }, true);
 // (a finger put down again: the last one was let go of, whatever became of what it was on)
 addEventListener('pointerdown', e => {
+  // A drag uses the scale the hand landed on.
+  if (e.target instanceof Element && e.target.closest('.arr .lane')) bars?.still();
   if (!e.isPrimary) return;
   touching = gliding = false;
   clearTimeout(resting);

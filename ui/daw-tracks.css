@@ -141,16 +141,14 @@
 .pl .rowend .pl-b { padding: 0 12px !important }
 /* Clip the old hit areas at the new song edge while zooming out. */
 .arr .lane { position: relative; overflow: clip }
-.song-picture { position: absolute; pointer-events: none }
-.song-picture canvas { display: block; width: 100%; height: 100% }
+.song-picture { position: absolute; pointer-events: none; overflow: clip }
+.song-picture canvas { display: block; width: var(--sheet-width); height: 100% }
 .song-scale { position: sticky; top: 0; z-index: 3; background: var(--ground); pointer-events: none }
-/* The controls stay in tab order. No stale selection, grips or focus ring. */
-.lane.zooming :is(.cell, .chd-names, .chd-grip, .chd-x, .chd-lit, .chd-mark, .parts .grip, .sec, .nums, .loops) {
-  opacity: 0; pointer-events: none
-}
+/* Only the keyboard labels wait for the end of a zoom. */
+.lane.zooming .chd-names { opacity: 0 }
 @media (forced-colors: active) {
   /* A system button face would cover the music underneath. */
-  .pl .lane :is(.cell, .chd, .sec, .nums, .lp) { forced-color-adjust: none }
+  .pl .lane :is(.cell, .chd, .sec, .nums, .lp) { forced-color-adjust: none; border: 0 }
   .pl .lane :is(.cell, .chd, .sec, .nums, .lp):focus-visible {
     outline: 3px solid Highlight; outline-offset: -3px
   }
@@ -247,6 +245,7 @@
 .sec.run { z-index: 1 } .sec.again { z-index: 0 }
 /* (the menu of the chosen part: beside its name, or on a phone under it, where a part is as high as a finger) */
 .pl .parts .secmore { position: absolute; z-index: 2; top: 2px; height: 18px; min-width: 0; min-height: 0; padding: 0; border-radius: 3px; display: grid; place-items: center }
+.pl .parts .secmore[hidden] { display: none }
 .arr.small .parts { height: 48px } .pl .arr.small .sec { height: var(--tap); display: flex; align-items: flex-start; padding-top: 6px }
 .pl .arr.small .parts .secmore { height: var(--tap); place-items: end; padding: 0 6px 6px; background: none }
 /* (a head's key has a plate of its own) */ .arr.small .parts .secmore::after { display: none }
