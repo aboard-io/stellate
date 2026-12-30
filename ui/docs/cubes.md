@@ -103,7 +103,7 @@ A sound has up to four voices in [NEURON](models.md#neuron). Each of them can ha
 
 ![NEURON with a wave cube: 1 the voices, 2 the balance between them, 3 the cube of the chosen voice, 4 chooses another cube, 5 the movements, 6 what moves what](img/cubes-neuron.png)
 
-A voice is chosen by a click on its name under **Blend**. A dashed box, such as **Voice 3**, adds one.
+A legacy voice is selected by clicking its name under **Blend**; Neural 9 editing is retired.
 
 ## Making the point move
 

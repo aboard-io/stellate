@@ -421,7 +421,7 @@ test('existing Model Lab instruments, Granular, and five modeled instruments rem
   assert.equal(existsSync(new URL('../ui/spl/instruments/hybrids/glass-choir-pluck.spl', import.meta.url)), false);
   assert.match(read('ui/spl/presets/programs/programs.spl'), /let presets = \[\]/);
   assert.match(read('ui/spl/presets/recipes/recipes.spl'), /let presets = \[\]/);
-  assert.match(read('ui/room-neuron.js'), /Neural 9 editor retired/);
+  assert.match(read('ui/room-neuron.js'), /neuron-retired-title/);
   /** @type {{ S88SoundKinds?: { IDS: string[] } }} */
   const kindsWin = {};
   runInNewContext(read('ui/sound-kinds.js'), { window: kindsWin, globalThis: kindsWin, require: (/** @type {string} */ id) => id === './lib/l10n/index.js' ? { t: (/** @type {string} */ k) => k } : {} });

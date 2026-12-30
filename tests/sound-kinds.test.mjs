@@ -20,7 +20,7 @@ const racks = new Set(read('spl/racks.json').racks.map(r => r.id)); for (const i
 C.hear = () => {}; window.S88Library.use(lib); M.samples = recs;
 K.connect({ ready: async () => {}, patches: () => patches, kits: () => kits, program: async i => ({ patch: M.patch({ name: i.name }) }), part() {}, act() {}, hear() {}, changed() {}, say: t => { throw new Error(t); } });
 const mel = M.song.tracks.findIndex(t => t.mode < 2), dr = M.song.tracks.findIndex(t => t.mode === 3); assert(mel >= 0 && dr >= 0);
-const menu = t => K.IDS.flatMap(k => K.items(t, k).map(i => i.id)), all = menu(mel).concat(K.items(dr, 'SAMPLE').map(i => i.id));
+const menu = t => K.IDS.flatMap(k => K.items(t, k).map(i => i.id)), all = menu(mel).concat(K.items(dr, 'MODEL').map((/** @type {{ id: string }} */ i) => i.id), K.items(dr, 'SAMPLE').map(i => i.id));
 assert.equal(new Set(all).size, all.length); assert.equal(all.length, sounds + K.VOICES.length);
 for (const k of K.KINDS) for (const id of [k.first, k.drums]) if (id) assert(all.includes(id), id + ', the first ' + k.id);
 

@@ -100,7 +100,7 @@ To open the filter at the start of each note:
 
 [Envelopes](envelopes.md) describes the other kinds.
 
-An LFO moves the cutoff in the same way, again and again. To connect one, press **Add** on the box **What moves what**: see [Modulation](modulation.md).
+An LFO moves the cutoff in the same way, again and again. To connect one, use modulation routing: see [Modulation](modulation.md).
 
 ## The cells of this chapter
 

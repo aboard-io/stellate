@@ -29,7 +29,7 @@ Table: The boxes of the tab Sound
 | **Shape** | Sets how a note starts and ends. |
 | **Color** | Adds drive, grit, age and width. |
 | **Envelope** | Draws the shape of a note as a line, for any layer. |
-| **What moves what** | Lists [the movements](modulation.md) of the sound. |
+| Modulation | Lists [the movements](modulation.md) of the sound. |
 | **Which keys play it** | Keeps the sound to [a part of the keyboard](tracks.md#splitting-the-keyboard-with-zones). |
 | **Limits on the song** | Holds the whole song to the memory and the speed that you choose. |
 | **EQ** and **Channel** | Set the tone, the level and the place of the track in [the mix](mixing.md). |
