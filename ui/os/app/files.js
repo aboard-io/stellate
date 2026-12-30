@@ -31,7 +31,7 @@ const demoFacts = new Map();
 /** @param {DiskItem} it @returns {DiskFacts} */
 function factsOf(it) {
   if (it.kind !== 'demo') return { bpm: 120 };
-  if (!demoFacts.has(it.file)) { demoFacts.set(it.file, { bpm: it.bpm }); L.fetchJSON('songs/' + it.file).then(v => { const j = /** @type {RawSong | null} */ (v); if (j) { const g = j.band && ((j.band.moreLike && j.band.moreLike.to) || j.band.genre) || ''; demoFacts.set(it.file, { bpm: j.bpm || it.bpm, genre: g, family: g ? P.familyOf(g, M) : '' }); } }, () => {}); }
+  if (!demoFacts.has(it.file)) { demoFacts.set(it.file, { bpm: it.bpm }); L.fetchJSON('songs/' + it.file).then(v => { const j = /** @type {RawSong | null} */ (v); if (j) { const g = j.band && ((j.band.moreLike && j.band.moreLike.to) || j.band.genre) || ''; demoFacts.set(it.file, { bpm: j.bpm || it.bpm || 120, genre: g, family: g ? P.familyOf(g, M) : '' }); } }, () => {}); }
   return /** @type {DiskFacts} */ (demoFacts.get(it.file));
 }
 // every preset of a kind, the factory's and yours
@@ -56,7 +56,7 @@ const needsOf = file => { const t = L.loadSongIndex().find(x => x.file === file)
 const INITS = () => {
   const s = M.song, t = U.track, tr = A.tr(), T = ['tracks', t];
   return [
-    ['SONG', 'newdoc', 'Everything: an empty song', () => { A.setSong(bare()); }],
+    ['SONG', 'newdoc', 'Everything: an empty song', () => { A.setSong(bare(), null, { label: 'NEW SONG' }); }],
     ['TRACK', 'mPOLY', 'This track: an INIT sound, one empty pattern, no mangles', () => { const n = A.INIT.track(t); n.name = tr.name; n.midiCh = tr.midiCh; return (s.sections || []).flatMap((x, k) => [Array.isArray(x.pc) && x.pc[t] > 0 ? O.set(['sections', k, 'pc', t], -1) : null, Array.isArray(x.vowel) && x.vowel[t] ? O.set(['sections', k, 'vowel', t], '') : null]).filter(Boolean) // (its programs and section vowels go)
       .concat(s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean), [O.set(T, n)]); }],
     ['PATTERN', 'pPattern', 'This pattern: no notes, the lane cleared', () => window.S88Edits.clearPattern(s, t, tr.cur || 0)],
@@ -81,12 +81,12 @@ C.defs('files', [
     whyNot: (c, a) => { try { window.S88SongSpl.build(a.value); return ''; } catch (e) { return /** @type {Error} */ (e).message; } },
     when: (c, a) => { if (!a.value) return true; try { window.S88SongSpl.build(a.value); return true; } catch (e) { return false; } },
     run: (c, a) => A.setSong(window.S88SongSpl.build(a.value)) },
-  { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(bare()); Host.say('New song: ' + M.song.name); } },
+  { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(bare(), null, { label: 'NEW SONG' }); Host.say('New song: ' + M.song.name); } },
   { id: 'disk.open', args: { file: 'str?', kind: 'str', name: 'str' }, label: 'OPEN A DISK', icon: 'open', tip: (c, a) => 'Open ' + a.name, when: (c, a) => !!a.name,
     confirm: { title: (c, a) => 'OPEN ' + a.name, text: (c, a) => (a.kind === 'demo' && needsOf(a.file) ? a.name + ' needs ' + needsOf(a.file) + ': opening it puts the card in, 9 MB fetched now. ' : '') + 'Replace ' + c.s.name + ' with ' + a.name + '? Save first if you want to keep it.', ok: 'OPEN' },
     gen: (c, r) => { const it = diskItems().filter(d => d.kind !== 'new'); const x = it[rnd(r, it.length)]; return x ? { kind: x.kind, name: x.name, file: x.file } : null; },
     run: async (c, a) => {
-      if (a.kind === 'demo') { const j = await L.fetchJSON('songs/' + a.file); if (!j) return Host.say("Couldn't load " + a.name); if (!A.setSong(j)) return false; }
+      if (a.kind === 'demo') { const j = await L.fetchJSON('songs/' + a.file); if (!j) return Host.say("Couldn't load " + a.name); if (!A.setSong(j, null, { label: 'OPEN' })) return false; }
       else { const b = await L.api('loadSong', a.name).catch(() => null); if (!b) return Host.say("Couldn't read " + a.name); const s = await L.songFromPNG(P.fromB64(b)); if (!s) return Host.say(a.name + ' has no song in it'); if (!A.setSong(s, null, { label: 'OPEN' })) return false; }
       Host.say('Opened ' + M.song.name);
     } },

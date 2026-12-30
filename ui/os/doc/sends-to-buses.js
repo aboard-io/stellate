@@ -30,7 +30,7 @@ function effect(f, type) {
 
 /** @template {BusSongLike} T @param {T} s @returns {T & { buses: BusLike[] }} */
 function toBuses(s) {
-  if (Array.isArray(s.buses)) return Object.assign(s, { buses: s.buses }); // (it has them already)
+  if (Array.isArray(s.buses)) return /** @type {T & { buses: BusLike[] }} */ (s); // (it has them already)
   /** @type {BusLike[]} */
   const groups = (Array.isArray(s.groups) ? s.groups : []).filter(isObj).slice(0, 4);
   const slots = (Array.isArray(s.fx) ? s.fx : []).slice(0, 8), G = groups.length;
@@ -216,16 +216,13 @@ function takeReturns(s, from) {
   }
   return map;
 }
-/** a song of version 4 or 5 as one of 5, the one given left as it was @template T @param {T} s @returns {T} */
+/** a song of version 4 or 5 as one of 5, the one given left as it was @template {BusSongLike} T @param {T} s @returns {T & { buses: BusLike[] }} */
 function asBuses(s) {
-  if (!isObj(s) || Reflect.get(s, 'buses')) return s;
+  if (Array.isArray(s.buses)) return /** @type {T & { buses: BusLike[] }} */ (s);
   /** @type {T} */
   const copy = JSON.parse(JSON.stringify(s));
-  if (isObj(copy)) {
-    toBuses(copy);
-    if (Reflect.get(copy, 'v') === 4) Reflect.set(copy, 'v', 5);
-  }
-  return copy;
+  if (copy.v === 4) copy.v = 5;
+  return toBuses(copy);
 }
 
 const api = { toBuses, asBuses, follow, effect, kindOf, returns, like, sent, takeReturns, NAMES };

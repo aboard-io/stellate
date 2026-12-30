@@ -1,3 +1,4 @@
+#include "MidiQueue.h"
 #include "EngineRt.h"
 #include "Vintage.h"
 #include "Glottis.h"
@@ -154,8 +155,7 @@ ExternalHostSlot* Engine::instrumentOf(int t) const {
 void Engine::extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2) {
     if (t < 0 || t >= numTracks || !extAny.load(std::memory_order_acquire) || !instrumentOf(t)) return;
     ExtBlockQueue& q = extEv[size_t(t)];
-    if (q.nMidi >= kMaxExtMidi) return;
-    q.midi[q.nMidi++] = { std::max(0, offset), status, d1, d2, 0 };
+    queueExternal(q.midi, q.nMidi, ExternalMidiMsg{ std::max(0, offset), status, d1, d2, 0 });
 }
 
 void Engine::extPushParam(int t, int slot, bool isInst, int offset, uint32_t paramId, float value) {

@@ -61,7 +61,7 @@ public:
     // and nothing of what the labs are set to, the film, or a track's other kinds. So the page gives the whole of its song
     // too, as a text that nothing here reads but for the takes in it. A host saves the two together
     bool pageSong(std::string text, int seen);    // SEEN: the songVersion the page has. An older one is refused: notes are missing in it
-    std::string pageSong() const;                 // {"song": the text, "sent": the engine's song when it came, if that has changed since}, or null
+    std::string pageSong() const;                 // {"song": the text, "sent": the engine's song when it came, if that has changed since}, {refused:true}, or null
     const std::string& pageText() const { return ownPage; }
     std::string pageSent() const;                 // the engine's song when the page's came, or nothing when it is the same still
     void restorePage(std::string text, std::string sent); // after restoreSong
@@ -285,6 +285,7 @@ private:
     void noteCardsUsed(const Song& resolved);
 
     Bank bnk;
+    Json refusedHost; // A readable host state that cannot be played. Keep its fields until a successful open.
     Json ownDoc; // (ownSong; null: the document is all there is)
     std::string ownPage, ownPageOf; // (pageSong: its text, and the song that was here when it came)
     Json playingNow(Json song) const;

@@ -257,7 +257,7 @@ C.defs('sound', [
       show: (/** @type {number} */ v) => v > 1 ? v : 1, unshow: (/** @type {number} */ v) => v > 1.0005 ? Math.round(v * 1000) / 1000 : 0,
       fmt: (/** @type {number} */ v) => v > 1 ? 'x' + (+v).toFixed(3) : 'OFF' },
     gen: (c, r) => ({ k: rnd(r, 4), value: [0, 1.005, 2.01, 3.17][rnd(r, 4)] }) },
-  { id: 'op.value', args: { k: 'int', key: 'str' }, label: 'AN OPERATOR SETTING', noIcon: 'a field', when: (c, a) => !!opOf(c, a.k) && !!OPF[a.key], tip: (c, a) => a.key === 'singer'
+  { id: 'op.value', args: { k: 'int', key: 'str' }, label: 'AN OPERATOR SETTING', noIcon: 'a field', when: (c, a) => !!opOf(c, a.k) && !!OPF[a.key] && !(a.key === 'wave' && opOf(c, a.k)?.type === 'OSC' && M.retiredWave(a.value)), tip: (c, a) => a.key === 'singer'
       ? /** @type {any} */ (window).S88L10n.t('vocal-help-singer') : f(OPF, a.key)[5],
     value: { path: (c, a) => PP(c).concat('ops', a.k, a.key), min: (c, a) => f(OPF, a.key)[1], max: (c, a) => f(OPF, a.key)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(OPF, a.key)[3],
       // ADD on RESYNTH (Paul, 2026-12-12: "doesn't sound different than the normal additive"): RESYNTH plays the drawn

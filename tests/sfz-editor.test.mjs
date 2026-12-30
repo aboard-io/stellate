@@ -79,6 +79,7 @@ const row={sample:0,lokey:36,hikey:72,loop_mode:'loop_sustain',loop_start:64,loo
 Reflect.set(window,'S88',{song:{tracks:[{mode:0,patch:{sampler:{regions:[row]}}}]},
   samples:[{rate:48000,data:new Float32Array(4000)}],
   call:(/** @type {string} */ name)=>calls.push(name),start(){},noteOn:()=>calls.push('on'),noteOff:()=>calls.push('off')});
+Reflect.set(window,'S88L10n',require('../ui/lib/l10n/index.js'));
 require('../ui/room-sampler.js');
 const makeSampler = rooms.made.sampler;
 assert.ok(makeSampler);

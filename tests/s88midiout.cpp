@@ -3,6 +3,7 @@
 // nothing; MIDI in's bend reaches the port; the clock: a start and 24 ticks a beat at their frames, a stop, the song
 // position and a continue where the host's clock jumps, the same ticks from a block too long for one piece.
 #include "../src/stellate88/Studio.h"
+#include "../src/stellate88/MidiQueue.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -60,7 +61,26 @@ std::string song(const std::string& leadOut, const std::string& drumOut) {
 constexpr long STEP = long(SR * 60 / 120 / 4); // a sixteenth at 120: 6000 frames
 } // namespace
 
+template<size_t N>
+static void overflow() {
+    ExternalMidiMsg events[N] {};
+    int n = 0;
+    for (int i = 0; i < int(N); ++i) queueExternal(events, n, ExternalMidiMsg{i, 0x93, 60, 100});
+    queueExternal(events, n, ExternalMidiMsg{1100, 0x83, 60, 20});
+    queueExternal(events, n, ExternalMidiMsg{1100, 0x93, 61, 0});
+    queueExternal(events, n, ExternalMidiMsg{1101, 0xb3, 64, 0});
+    queueExternal(events, n, ExternalMidiMsg{1102, 0x93, 60, 100});
+    check(n == int(N) && events[N-4].offset == int(N)-4 && events[N-3].status == 0x83 &&
+          events[N-2].d1 == 61 && events[N-2].d2 == 0 && events[N-1].d1 == 64,
+          "releases survive a full queue in order at " + std::to_string(N));
+    for (int i = 0; i < int(N); ++i) queueExternal(events, n, ExternalMidiMsg{1200, 0x81, 51, 0});
+    queueExternal(events, n, ExternalMidiMsg{1201, 0x89, 59, 0});
+    check(n == int(N) && events[N-1].status == 0x89, "a flood of offs cannot starve another channel");
+}
+
 int main() {
+    overflow<256>();
+    overflow<1024>();
     // ---- the notes: LEAD on port A channel 5, DRUMS on port B channel 10, both sounding
     {
         Rig r;

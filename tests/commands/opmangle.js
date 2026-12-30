@@ -20,7 +20,7 @@ module.exports = (H, assert) => {
       { name: 'S', mode: 0, patch: { ops: [o('OSC', { mangles: [roll] }), o('OSC'), o('MANGLE', { mangles: [] }), o('OFF')] }, patterns: [{ len: 16 }] }],
       scenes: [{ id: 's1', pats: [0, 0, 0] }], sections: [{ scene: 's1', bars: 1 }] };
     const s = S.migrateRaw(v3), P = s.tracks[0].patch.ops, Q = s.tracks[0].sounds[0].patch.ops;
-    assert.strictEqual(s.v, 4);
+    assert.strictEqual(s.v, 5);
     assert.deepStrictEqual(P.map(x => x.type), ['FM', 'OFF', 'OSC', 'OFF'], 'the sockets OFF');
     assert.deepStrictEqual(P[0].mangles, [arp], 'B\'s chain on A'); assert.deepStrictEqual(P[2].mangles, [roll], 'D\'s on C');
     assert(P[1].mangles === undefined && P[3].mangles === undefined, 'no chain left on the sockets');

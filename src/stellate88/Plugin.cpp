@@ -415,11 +415,12 @@ public:
 
         int nm = 0;
         for (const auto meta : midi) {
-            if (nm >= int(midiEvents.size()) || meta.numBytes < 2) continue;
+            if (meta.numBytes < 2) continue;
             const uint8_t s = meta.data[0];
             if (s < 0x80 || s >= 0xF0) continue;
             if (dawTuned && !songTuned && (s & 0xF0) == 0x90 && meta.numBytes > 2 && meta.data[2] > 0 && MTS_ShouldFilterNote(mts, char(meta.data[1]), -1)) continue; // (a key the DAW's map leaves out)
-            midiEvents[size_t(nm++)] = { std::clamp(meta.samplePosition, 0, n - 1), s, meta.data[1], meta.numBytes > 2 ? meta.data[2] : uint8_t(0) };
+            // (full: a release takes the place of a press, never the other way round)
+            s88::queueExternal(midiEvents, nm, s88::MidiEvent{ std::clamp(meta.samplePosition, 0, n - 1), s, meta.data[1], meta.numBytes > 2 ? meta.data[2] : uint8_t(0) });
         }
 
         bool tracks[s88::numTracks] {};

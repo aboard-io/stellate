@@ -15,6 +15,33 @@ M.BPM_MIN = 1; M.BPM_MAX = 1000;
 M.bpmIn = b => clamp(+b || 120, M.BPM_MIN, M.BPM_MAX);
 M.INSERT_CAPACITY = 224;
 
+// A request owns its place from the permission prompt until Off. The
+// requesting view alone can give it up, even if another view has opened.
+/** @type {{owner:object, stream?:MediaStream} | null} */
+let input = null;
+M.mic = /** @type {S88Model['mic']} */ ({
+  busy: () => !!input,
+  async acquire(owner, media, speech = false) {
+    if (input || this.inputBusy?.()) throw new DOMException('Microphone in use', 'NotReadableError');
+    const request = input = { owner };
+    try {
+      const stream = await media.getUserMedia({ audio: { echoCancellation: speech, noiseSuppression: speech, autoGainControl: speech } });
+      if (input !== request) { stream.getTracks().forEach(t => t.stop()); return null; }
+      input.stream = stream;
+      return stream;
+    } catch (error) {
+      if (input === request) input = null;
+      throw error;
+    }
+  },
+  release(owner) {
+    if (input?.owner !== owner) return;
+    const stream = input.stream;
+    input = null;
+    stream?.getTracks().forEach(t => { t.onended = null; t.stop(); });
+  },
+});
+
 // ======================================================================= the start-up log
 // Whatever loads or checks something while the machine starts writes a line here, when it happens, with what it found
 // (bytes, counts, a rate) and how long it took: the engine's backend, the bridge, the library, DMAOS. The start-up
@@ -2139,9 +2166,61 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { buses: [], name: 'NEW
   scenes: [{ id: 's1', name: 'A', color: 'GREEN', pats: Array(n).fill(0), prog: 'p1' }], sections: [{ scene: 's1', bars: 4 }],
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
   limits: {} }); // (limits: none, everything free: os/app/limits.js)
+M.retiredWave = wave => typeof wave === 'number' && wave >= 8 && wave <= 10;
+M.SONG_MIN_VERSION = 2;
+M.SONG_VERSION = 5;
+M.songInputError = s => {
+  const MIN_VERSION = M.SONG_MIN_VERSION, VERSION = M.SONG_VERSION, maxT = M.MAX_TRACKS;
+  /** @param {unknown} value @returns {value is Record<string, unknown>} */
+  const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  /** @param {unknown} value @returns {unknown[]} */
+  const list = value => Array.isArray(value) ? value : [];
+  /** @param {unknown} item */
+  const badNotes = item => isObj(item) && 'notes' in item && !Array.isArray(item.notes);
+  if (!isObj(s)) return 'Song must be an object';
+  const v = Reflect.get(s, 'v');
+  if (v !== undefined) {
+    if (typeof v !== 'number' || !Number.isInteger(v)) return 'Song version must be an integer between ' + MIN_VERSION + ' and ' + VERSION;
+    if (v < MIN_VERSION) return 'Song format version ' + v + ' is no longer supported (minimum is ' + MIN_VERSION + ')';
+    if (v > VERSION) return 'Song format version ' + v + ' is newer than supported version ' + VERSION;
+  }
+  const tracks = Reflect.get(s, 'tracks');
+  if (!Array.isArray(tracks)) return 'Song must have a tracks list';
+  if (!tracks.length) return 'Song must have at least one track';
+  if (tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
+  const labs = Reflect.get(s, 'labs');
+  if (isObj(labs) && Reflect.get(labs, 'fourth')) return 'Unknown instrument host fourth';
+  let room = false;
+  for (const tr of tracks) {
+    if (!isObj(tr)) return 'Each track must be an object';
+    for (const sound of [tr, ...list(tr.sounds)]) if (isObj(sound)) {
+      for (const patch of [sound.patch, ...list(sound.kit)]) if (isObj(patch)) {
+        for (const op of list(patch.ops)) if (isObj(op) && op.type === 'OSC' && M.retiredWave(op.wave))
+          return 'OSC wave ' + op.wave + ' is no longer supported';
+      }
+    }
+    for (const p of list(tr.patterns)) if (isObj(p)) {
+      if (badNotes(p)) return 'Pattern notes must be a list';
+      for (const sub of list(p.subs)) if (isObj(sub) && list(sub.vars).some(badNotes)) return 'SUB notes must be a list';
+    }
+    if (Reflect.get(tr, 'mode') === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
+    const host = Reflect.get(tr, 'host');
+    if (!isObj(host)) continue;
+    const hostId = Reflect.get(host, 'id');
+    if (M.hosts && (typeof hostId !== 'string' || !M.hosts.known(hostId))) return 'Unknown instrument host ' + String(hostId);
+    if (hostId !== 'tabletop') continue;
+    if (room) return 'A song has only one Room';
+    const st = Reflect.get(host, 'state'), things = isObj(st) ? Reflect.get(st, 'things') : null;
+    if (Array.isArray(things) && things.length > 64) return 'The Room holds 64 things at most';
+    room = true;
+  }
+  return '';
+};
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)
 M.migrateSong = song => {
+  const problem = M.songInputError(song);
+  if (problem) throw new Error(problem);
   if (!song || !song.tracks) return song;
   song.tracks.forEach(t => { if (t.perfDecay != null) { if (t.decay == null) t.decay = t.perfDecay; delete t.perfDecay; } }); // (the screen's old name)
   song.tracks.forEach(M.migrateInserts); // one insert, before there could be more
@@ -2155,14 +2234,14 @@ M.migrateSong = song => {
   }
   for (const bus of song.buses||[]) place(bus);
   place(song.mix);
-  if (song.v >= 2) return song; // version 2 is left as it is: what is missing, the engine reads as its default
+  if (song.v !== undefined && song.v >= 2) return song; // version 2 is left as it is: what is missing, the engine reads as its default
   song.tracks.forEach(t => {
     if (!t.mangles) t.mangles = []; if (t.decay == null) t.decay = 50;
     (t.patterns || []).forEach((/** @type {Pattern} */ p) => (p.notes || []).forEach(n => { if (n.g == null) n.g = 0; if (n.a == null) n.a = 0; }));
   });
   /** @type {Record<string, any>} */
   const d = { prog: { text: '', bars: 2 }, perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1 }; // (version 2's)
-  for (const k of Object.keys(d)) if (song[k] == null) song[k] = d[k];
+  for (const k of Object.keys(d)) if (Reflect.get(song, k) == null) Reflect.set(song, k, d[k]);
   if (!song.id) song.id = M.newId();
   song.v = 2;
   return song;
@@ -2281,7 +2360,16 @@ function demo() {
   };
 }
 M.newSong = () => { M.song = demo(); M.migrateSong(M.song); return M.song; };
-M.songJSON = () => JSON.stringify(M.song);
+M.songJSON = () => M.refusedSong ?? JSON.stringify(M.song);
+M.refuseSong = original => {
+  M.refusedSong = typeof original === 'string' ? original : JSON.stringify(original);
+  window.S88Host?.say("Couldn't open this song. Save the original from Songs.");
+};
+M.acceptSong = () => {
+  if (M.refusedSong === undefined) return;
+  delete M.refusedSong;
+  M.commit?.();
+};
 // a song in (JSON text or an object): M.migrateSong, then filled with defaults
 M.normalizeTrack = tr => {
   const sound = (/** @type {any} */ q) => ({
@@ -2291,8 +2379,10 @@ M.normalizeTrack = tr => {
   return { ...sound(tr), ...(Array.isArray(tr.sounds) && { sounds:tr.sounds.map(sound) }) };
 };
 M.loadSong = json => {
-  const next = typeof json === 'string' ? JSON.parse(json) : json;
-  const problem = window.S88Schema?.inputError(next);
+  let next;
+  try { next = typeof json === 'string' ? JSON.parse(json) : structuredClone(json); }
+  catch { window.S88Host?.say("Couldn't read this song."); return false; }
+  const problem = M.songInputError(next);
   if (problem) { window.S88Host?.say(problem); return false; }
   M.migrateSong(next);
   next.tracks = next.tracks.map(M.normalizeTrack);

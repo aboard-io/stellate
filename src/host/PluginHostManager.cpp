@@ -1,3 +1,4 @@
+#include "../stellate88/MidiQueue.h"
 #include "PluginHostManager.h"
 #include "ClapHost.h"
 #include <algorithm>
@@ -544,9 +545,9 @@ void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
     blk->transport = ctx.transport;
     blk->cmd = 1u;
 
-    const int mc = std::clamp(ctx.numMidi, 0, int(kShmMaxMidi));
+    int mc = 0;
+    if (ctx.midi) for (int i = 0; i < ctx.numMidi; ++i) queueExternal(blk->midi, mc, ctx.midi[i]);
     blk->midiCount = uint32_t(mc);
-    if (mc > 0 && ctx.midi) std::memcpy(blk->midi, ctx.midi, size_t(mc) * sizeof(ExternalMidiMsg));
 
     const int pc = std::clamp(ctx.numParams, 0, int(kShmMaxParams));
     blk->paramCount = uint32_t(pc);

@@ -3,6 +3,7 @@
 // returns the result as JSON text. No JUCE, no threads: calls and audio run on the worklet's thread in turn.
 #include "SingerNet.h"
 #include "Studio.h"
+#include "MidiQueue.h"
 #include "SampleImport.h"
 #include "PlayerNet.h"
 #include <cstdint>
@@ -30,7 +31,8 @@ namespace {
 std::unique_ptr<s88::Studio> studio;
 std::vector<float> outL, outR, inL, inR; // (in: the microphone's, for the AUDIO track's recorder; section 44)
 bool inOn = false;
-std::vector<s88::MidiEvent> midi;
+s88::MidiEvent midi[256];
+int midiCount = 0;
 std::string result;
 std::string tapErr;
 std::vector<uint8_t> tapBuf;
@@ -77,7 +79,7 @@ S88_API void s88_init(double sampleRate, int block) {
     inL.assign(size_t(maxBlock), 0.f);
     inR.assign(size_t(maxBlock), 0.f);
     tapErr.reserve(96);
-    midi.reserve(256);
+    midiCount = 0;
     moutData.reserve(size_t(s88::Engine::maxMidiOut) * 3 + 3); // (the audio thread never allocates)
 }
 
@@ -194,7 +196,7 @@ S88_API int s88_lacked() { return studio && std::exchange(studio->lacked, false)
 
 // A MIDI message for the next block, at a frame offset in it
 S88_API void s88_midi(int offset, int status, int d1, int d2) {
-    if (midi.size() < 256) midi.push_back({ offset, uint8_t(status), uint8_t(d1), uint8_t(d2) });
+    s88::queueExternal(midi, midiCount, s88::MidiEvent{ offset, uint8_t(status), uint8_t(d1), uint8_t(d2) });
 }
 
 // 1: what comes now is played as it is made (Engine::live)
@@ -206,8 +208,8 @@ S88_API void s88_process(int n) {
     if (!studio || n <= 0) return;
     n = n > maxBlock ? maxBlock : n;
     studio->engine().setInput(inOn ? inL.data() : nullptr, inOn ? inR.data() : nullptr);
-    studio->engine().process(outL.data(), outR.data(), nullptr, n, midi.data(), int(midi.size()));
-    midi.clear();
+    studio->engine().process(outL.data(), outR.data(), nullptr, n, midi, midiCount);
+    midiCount = 0;
 }
 // MIDI out (section 60): the last block's events, 3 ints each: the frame in the block, port << 8 | bytes, and the
 // bytes (b0 << 16 | b1 << 8 | b2). Returns how many; s88_midi_out_data() points at them

@@ -163,7 +163,7 @@ L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.pa
 // ======================================================================= the PNG round trip
 /** @param {RawSong | null | undefined} song */
 function* recordings(song) {
-  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas?.AUDIO, tr.bounce]) {
+  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas && Reflect.get(tr.kindWas, 'AUDIO'), tr.bounce]) {
     if (!t) continue;
     if (t.freeze) yield t.freeze;
     if (t.bounce) yield t.bounce;
@@ -329,6 +329,7 @@ function stereoOf(s) {
   return {right:P.toB64(new Uint8Array(pcm.buffer)),wrap:s.loop===0};
 }
 L.songPNG = async (name) => {
+  if (M.refusedSong !== undefined) throw new Error('Choose Save original in Songs.');
   const song = window.S88Doc.own(), us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data || [], v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
   const {song:file,media} = await L.songWithMedia(JSON.stringify(song));

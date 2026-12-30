@@ -8,9 +8,13 @@ const M = window.S88, L = window.S88L, U = window.S88State.U, X = window.S88Tran
 A.ready = () => going || (going = (async () => {
   await (M.ready || (M.loadLibrary && M.loadLibrary()));
   await L.songIndexReady();
-  if (!M.song) M.newSong();
   U.transport = X.initial({ armed: false, sync: false });
-  Doc.load(M.song);
+  if (!M.song && M.refusedSong === undefined) M.newSong();
+  if (!M.song || !Doc.load(M.song)) {
+    if (M.refusedSong === undefined) M.refuseSong(M.openingText ?? M.song);
+    Doc.load(M.initSong(1));
+  }
+  delete M.openingText;
   // (a song has its sounds in it. The page reads the library's once it can be played: ui/surface.js)
   const page = Boolean(Reflect.get(A, 'onPage')), sounds = page ? [] : ['patches', 'kits', 'ops'];
   await Promise.all([...sounds, 'inserts', 'fx', 'grooves', 'mangles', 'consoles', 'mics', 'masters', 'speakers', 'habits'].map(k => L.presetsReady(k)));

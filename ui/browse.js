@@ -115,7 +115,7 @@ const chainSends = (s, t, c, fx) => {
   if (n !== c.fx.filter(Boolean).length) throw new Error(msg('browse-did-not-load', { name: c.name }));
   if (all > M.MAX_BUSES) throw new Error(msg('browse-max-buses', { count: M.MAX_BUSES }));
   if (!n) return [];
-  c.fx.filter(Boolean).forEach((name, k) => { own.buses[k].name = name.slice(0, 24); });
+  c.fx.filter(Boolean).forEach((name, k) => { const bus = own.buses[k]; if (bus) bus.name = name.slice(0, 24); });
   const later = l => (l || []).length ? Array(at).fill(0).concat(l) : [];
   return [O.set(['buses'], list.concat(own.buses.map(b => ({ ...b, sends: later(b.sends), sendPre: later(b.sendPre) })))),
     O.set(['tracks', t, 'sends'], Array.from({ length: all }, (_, k) => k < at ? (s.tracks[t].sends || [])[k] || 0 : own.tracks[0].sends[k - at] || 0))];

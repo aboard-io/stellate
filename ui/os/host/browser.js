@@ -22,7 +22,13 @@ if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
 // each frame. Nothing is recorded or kept, and nothing of it reaches the speakers.
 /** @type {{ ctx: AudioContext, stream: MediaStream, an: AnalyserNode, buf: Float32Array<ArrayBuffer> } | null} */
 let mic = null;
-const micOff = () => { if (!mic) return; try { mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close(); } catch (e) { /* (already gone) */ } mic = null; };
+let karaoke = {};
+const micOff = () => {
+  window.S88.mic.release(karaoke);
+  karaoke = {};
+  void mic?.ctx.close();
+  mic = null;
+};
 /** @type {Map<string, Promise<boolean>>} */
 const scripts = new Map();
 const script = (/** @type {string} */ src) => new Promise(resolve => {
@@ -43,11 +49,15 @@ window.S88Host.use({
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
       const AudioCtor = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtor) return false;
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const ctx = new AudioCtor(), an = ctx.createAnalyser(); an.fftSize = 2048;
-      ctx.createMediaStreamSource(stream).connect(an);
-      mic = { ctx, stream, an, buf: new Float32Array(an.fftSize) }; return true;
-    } catch (e) { micOff(); return false; }
+      const owner = karaoke, stream = await window.S88.mic.acquire(owner, navigator.mediaDevices);
+      if (!stream || owner !== karaoke) return false;
+      try {
+        const ctx = new AudioCtor(), an = ctx.createAnalyser(); an.fftSize = 2048;
+        mic = { ctx, stream, an, buf: new Float32Array(an.fftSize) };
+        ctx.createMediaStreamSource(stream).connect(an);
+        return true;
+      } catch { micOff(); return false; }
+    } catch { return false; }
   },
   micRead: () => { if (!mic) return null; mic.an.getFloatTimeDomainData(mic.buf); return { buf: mic.buf, rate: mic.ctx.sampleRate }; },
   // a file the person picks: an <input type=file>, clicked; its bytes when they choose one

@@ -820,7 +820,10 @@ static void testOutside(Suite& t) {
         const PluginSlotSpec& spec() const override { return info; }
         void prepare(double, int) override {}
         void reset() override {}
-        void process(float* const*, int, float* const*, int, int, const ExternalMidiMsg*, int) override {
+        bool released = false;
+        void process(float* const*, int, float* const*, int, int, const ExternalMidiMsg* messages, int count) override {
+            for (int i = 0; i < count; ++i)
+                if (messages[i].status == 0x80 && messages[i].d1 == 71) released = true;
             entered = true;
             while (!resume.load()) std::this_thread::yield();
         }
@@ -844,8 +847,11 @@ static void testOutside(Suite& t) {
     std::atomic<bool> done {false};
     std::thread audio([&] {
         float l[256], r[256];
+        MidiEvent events[257];
+        std::fill_n(events, 256, MidiEvent{0, 0xb0, 1, 42});
+        events[256] = {1, 0x80, 71, 10};
         ScopedNoAlloc guard;
-        e.process(l, r, nullptr, 256, nullptr, 0);
+        e.process(l, r, nullptr, 256, events, 257);
         calls = guard.allocCount() + guard.freeCount();
         done = true;
     });
@@ -855,6 +861,7 @@ static void testOutside(Suite& t) {
     t.check(plugin->entered && !old.expired(), "outside instrument retained during processing");
     plugin->resume = true;
     audio.join();
+    t.check(plugin->released, "outside instrument receives the release after 256 controllers");
     t.check(!calls && !old.expired(), "audio thread did not release the instrument");
     e.collectGarbage();
     t.check(old.expired(), "control thread reclaimed the instrument");
@@ -1035,6 +1042,7 @@ static void testClapHostRt(Suite& t) {
         std::atomic<double> gain { 0.5 };
         std::atomic<int> paramEvents { 0 };
         std::atomic<int> midiEvents { 0 };
+        int released = 0;
         std::atomic<int64_t> frames { 0 };
         std::atomic<bool> orderOk { true };
         std::atomic<bool> chunkOk { true };
@@ -1097,6 +1105,8 @@ static void testClapHostRt(Suite& t) {
                     if (pv->param_id == 100u) s->gain.store(pv->value, std::memory_order_relaxed);
                     s->paramEvents.fetch_add(1, std::memory_order_relaxed);
                 } else if (h->type == CLAP_EVENT_MIDI) {
+                    const auto* data = reinterpret_cast<const clap_event_midi_t*>(h)->data;
+                    if (data[1] == 71 && (data[0] == 0x80 || (data[0] == 0x90 && !data[2]))) ++s->released;
                     s->midiEvents.fetch_add(1, std::memory_order_relaxed);
                 }
             }
@@ -1175,6 +1185,15 @@ static void testClapHostRt(Suite& t) {
     t.check(state.midiEvents.load() == 201 * 5, "CLAP host delivered every MIDI event across slices");
     t.check(state.paramEvents.load() > 0 && std::fabs(outL[0] - 1.0f) < 1e-5f,
             "CLAP host applied lock-free parameter updates on audio thread");
+    ExternalMidiMsg burst[1026];
+    std::fill_n(burst, 1024, ExternalMidiMsg{0, 0xb0, 1, 42});
+    burst[1024] = {1, 0x80, 71, 100};
+    burst[1025] = {2, 0x90, 71, 0};
+    checkRender(t, "CLAP host overflow", [&] {
+        inst->process(inPtrs, 2, outPtrs, 2, 64, burst, 1026);
+    });
+    t.check(state.released == 2 && state.orderOk && state.midiEvents == 201 * 5 + 1024,
+            "CLAP keeps both releases within the original block capacity");
 }
 
 static void testBrush(Suite& t) {
