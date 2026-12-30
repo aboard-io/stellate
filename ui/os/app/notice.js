@@ -138,6 +138,7 @@ function liveError(c, a) {
   const tr = c.s.tracks[a.t ?? c.t], list = slots(tr);
   if (!tr) return msg('notice-no-bar');
   if (!knows()) return msg('notice-no-engine');
+  if (!list.some(x => x?.type === TYPE) && A.insertFree(list) >= 15) return 'The grid holds 15 effects.';
   return '';
 }
 function live(c, a) {
@@ -177,7 +178,7 @@ C.defs('notice', [
   { id: 'notice.stop', args: {}, gen: () => null, ...say('stop'), run() { if (sounding()) Desk.stop(); } },
   { id: 'notice.print', args: { t: 'int?', from: 'int?', to: 'int?' }, ...say('print'),
     when: (c, a) => !printError(c, a), whyNot: printError, gen: () => null, run: print },
-  { id: 'notice.live', args: { t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert'], ...say('live'),
+  { id: 'notice.live', args: { t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.joins', 'tracks.*.insert'], ...say('live'),
     when: (c, a) => !liveError(c, a), whyNot: liveError, gen: () => ({}), run: live },
   { id: 'notice.set', args: { key: 'str', value: 'num' }, writes: ['labs'], ...say('set'),
     when: (c, a) => !setError(c, a), whyNot: setError, gen: () => ({ key: 'early', value: 1 }),

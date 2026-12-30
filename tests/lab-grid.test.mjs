@@ -1,5 +1,6 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
+import {performance as perf} from 'node:perf_hooks';
 import {held,song} from '../tools/turns.mjs';
 import offline from '../tools/spl-engine.js';
 /**
@@ -9,7 +10,7 @@ import offline from '../tools/spl-engine.js';
  * }} GridInsert
  * @typedef {{ from: number; to: number; kind: string; level?: number; split?: number; levels?: number[]; splitDepth?: number }} GridJoin
  * @typedef {{ inserts: GridInsert[]; joins: GridJoin[] }} GridState
- * @typedef {{ inserts: GridInsert[]; joins: GridJoin[]; kit?: { strip: GridState }[] }} GridTrack
+ * @typedef {{ inserts: GridInsert[]; joins: GridJoin[]; level?: number; kit?: { strip: GridState }[]; sounds?: { kit?: { strip: GridState }[] }[] }} GridTrack
  * @typedef {{ target: { param: string } }} AutomationLane
  * @typedef {{
  *   tracks: GridTrack[];
@@ -25,10 +26,14 @@ import offline from '../tools/spl-engine.js';
  *     insert(o: { type: string }): GridInsert;
  *     gridError(o: GridState): string;
  *     gridOf(o: GridState): GridState;
- *     newBus(i: number): GridState;
+ *     newBus(i: number, o?: object): GridState;
  *   };
- *   S88Doc: { load(s: object): boolean; undo(): void; dispatch(ops: object[], o?: object): boolean };
- *   S88Ops: { set(path: readonly (string | number)[], value: unknown): object };
+ *   S88Doc: { load(s: object): boolean; undo(): void; dispatch(ops: object[], o?: object): boolean; onRefused?: ((why: string) => void) | null | undefined };
+ *   S88Ops: {
+ *     set(path: readonly (string | number)[], value: unknown): object;
+ *     move(path: readonly (string | number)[], at: number, n: number, to: number): object;
+ *     splice(path: readonly (string | number)[], at: number, n: number, items?: unknown[]): object;
+ *   };
  *   S88C: {
  *     exec(id: string, args: object): unknown;
  *     whyNot(id: string, args: object): string;
@@ -396,3 +401,138 @@ D.load(song());
   }
 }
 console.log('ok   an effect with no place in the grid is given one');
+
+// Review checks for the grid-completion Doc rule:
+// 1) Undo in one step even when joins was previously absent; prepending keeps existing custom joins.
+{
+  const { set, move, splice } = win.S88Ops, fuzz = () => M.insert({ type: 'FUZZLAB' }), verb = () => M.insert({ type: 'VERBLAB' });
+  const padPatch = song().tracks[0]?.patch;
+  assert.ok(padPatch);
+  assert.ok(D.load(song({ mode: 3, kit: [padPatch] }, { buses: [M.newBus(0), M.newBus(1)] })));
+  // Fresh bus with no joins field: adding an effect by hand gives cell+joins and undoes in one step.
+  const bus0Before = JSON.stringify(M.song.buses[0]);
+  assert.equal(Object.getOwnPropertyDescriptor(M.song.buses[0] || {}, 'joins')?.value, undefined);
+  assert.ok(D.dispatch([set(['buses', 0, 'inserts'], [fuzz()])]));
+  assert.equal(M.song.buses[0]?.inserts[0]?.cell, 0);
+  assert.equal(M.song.buses[0]?.joins.length, 0);
+  D.undo();
+  assert.equal(JSON.stringify(M.song.buses[0]), bus0Before, 'fresh strip undoes in one step');
+
+  // Prepending an effect without cell preserves existing custom joins and undoes in one step.
+  command('grid.put', { t: 0, cell: 0, type: 'FILTERLAB' });
+  command('grid.put', { t: 0, cell: 1, type: 'DELAYLAB' });
+  command('grid.join', { t: 0, from: 0, to: 1, kind: 'highs', level: 75, split: 40 });
+  const beforePrepend = JSON.stringify(M.gridOf(track()));
+  assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], [verb(), ...track().inserts])]));
+  assert.ok(track().joins?.some(j => j.from === 0 && j.to === 1 && j.kind === 'highs' && j.level === 75), 'custom join preserved on prepend');
+  assert.equal(M.gridError(M.gridOf(track())), '');
+  D.undo();
+  assert.equal(JSON.stringify(M.gridOf(track())), beforePrepend, 'prepend undoes in one step');
+
+  // 2) Merged drags on hand-written inserts and on knobs collapse to one undo step.
+  const beforeDrag = JSON.stringify(M.gridOf(track()));
+  assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], [...track().inserts, fuzz()])], { merge: 'fx-drag' }));
+  assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], [...track().inserts, verb()])], { merge: 'fx-drag' }));
+  assert.equal(track().inserts.length, 4);
+  assert.equal(M.gridError(M.gridOf(track())), '');
+  D.undo();
+  assert.equal(JSON.stringify(M.gridOf(track())), beforeDrag, 'merged insert drag undoes in one step');
+
+  // 3) Remote edits (source: 'remote') are not rewritten by the local rule.
+  assert.equal(D.dispatch([set(['tracks', 0, 'inserts'], [fuzz()])], { source: 'remote' }), false,
+    'remote hand edit missing cells is rejected rather than silently rewritten locally');
+  const remoteValid = M.gridOf({ inserts: [fuzz()], joins: [] });
+  assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], remoteValid.inserts), set(['tracks', 0, 'joins'], remoteValid.joins)], { source: 'remote' }));
+  assert.equal(track().inserts.length, 1);
+
+  // 4) Moved, removed, and added tracks and buses keep grid completion aimed at the right strip.
+  assert.ok(D.load(song({}, { buses: [M.newBus(0), M.newBus(1)] })));
+  const extraTrack = structuredClone(M.song.tracks[0]);
+  assert.ok(extraTrack);
+  const freshTrack = { ...extraTrack, inserts: [fuzz(), verb()], joins: undefined };
+  assert.ok(D.dispatch([splice(['tracks'], 1, 0, [freshTrack])]));
+  assert.deepEqual(M.song.tracks[1]?.inserts.map(x => x.cell), [0, 1], 'spliced track gets grid places');
+  assert.deepEqual(M.song.tracks[1]?.joins?.map(j => [j.from, j.to]), [[0, 1]]);
+  // Edit track 0's inserts AND move track 0 -> 1 in the same dispatch.
+  assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], [fuzz()]), move(['tracks'], 0, 1, 1)]));
+  assert.equal(M.song.tracks[1]?.inserts[0]?.cell, 0, 'moved track gets its grid place at new index');
+  assert.deepEqual(M.song.tracks[1]?.joins, []);
+  // Edit bus 1's inserts AND remove bus 0 in the same dispatch.
+  assert.ok(D.dispatch([set(['buses', 1, 'inserts'], [fuzz(), verb()]), splice(['buses'], 0, 1)]));
+  assert.deepEqual(M.song.buses[0]?.inserts.map(x => x.cell), [0, 1], 'surviving bus gets its grid place after removal');
+  assert.deepEqual(M.song.buses[0]?.joins?.map(j => [j.from, j.to]), [[0, 1]]);
+  D.undo();
+  assert.equal(M.song.buses.length, 2, 'combined bus edit + removal undoes in one step');
+
+  // 5) Pads in regular kits AND in alternate sounds (tracks.t.sounds.s.kit.p.strip).
+  const padWithStrip = () => ({ ...structuredClone(padPatch), strip: { inserts: [] } });
+  assert.ok(D.load(song({ mode: 3, kit: [padWithStrip()], sounds: [{ mode: 3, kit: [padWithStrip()] }] })));
+  for (const base of [/** @type {const} */ (['tracks', 0, 'kit', 0, 'strip']), /** @type {const} */ (['tracks', 0, 'sounds', 0, 'kit', 0, 'strip'])]) {
+    const beforePad = JSON.stringify(stripAt(M.song, base));
+    assert.ok(D.dispatch([set([...base, 'inserts'], [fuzz(), verb()])]), base.join('.'));
+    assert.deepEqual(stripAt(M.song, base).inserts.map(x => x.cell), [0, 1], base.join('.') + ' cells');
+    assert.deepEqual(stripAt(M.song, base).joins.map(j => [j.from, j.to]), [[0, 1]], base.join('.') + ' joins');
+    D.undo();
+    assert.equal(JSON.stringify(stripAt(M.song, base)), beforePad, base.join('.') + ' undoes in one step');
+  }
+  // Creating a fresh alternate-sound pad strip object with inserts (no joins) also completes in one step.
+  assert.ok(D.dispatch([set(['tracks', 0, 'sounds', 0, 'kit', 0, 'strip'], { inserts: [fuzz(), verb()] })]));
+  assert.deepEqual(stripAt(M.song, ['tracks', 0, 'sounds', 0, 'kit', 0, 'strip']).joins.map(j => [j.from, j.to]), [[0, 1]]);
+  D.undo();
+
+  // 6) More than 15 effects: refused and explained in the user's words.
+  assert.ok(D.load(song()));
+  /** @type {string[]} */
+  const refused = [];
+  const prevRefused = D.onRefused ?? null;
+  D.onRefused = why => { refused.push(why); };
+  try {
+    const sixteen = Array.from({ length: 16 }, () => fuzz());
+    assert.equal(D.dispatch([set(['tracks', 0, 'inserts'], sixteen)]), false, '16 hand-written effects refused');
+    assert.equal(refused.at(-1), 'The grid holds 15 effects.');
+    const fifteen = Array.from({ length: 15 }, () => fuzz());
+    assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], fifteen)]), '15 hand-written effects accepted');
+    assert.equal(C.whyNot('insert.add', { t: 0, type: 'FUZZLAB' }), 'The grid holds 15 effects.');
+    assert.equal(C.exec('insert.add', { t: 0, type: 'FUZZLAB' }), false);
+    assert.equal(C.whyNot('mix.aging', { t: 0, id: 'tape' }), 'The grid holds 15 effects.');
+    assert.equal(D.dispatch([set(['tracks', 0, 'inserts'], [...track().inserts, fuzz()])]), false);
+    assert.equal(refused.at(-1), 'The grid holds 15 effects.');
+  } finally {
+    D.onRefused = prevRefused;
+  }
+
+  // 7) Mix A/B preserves custom track joins.
+  assert.ok(D.load(song()));
+  command('grid.put', { t: 0, cell: 0, type: 'FILTERLAB' });
+  command('grid.put', { t: 0, cell: 1, type: 'VERBLAB' });
+  command('grid.join', { t: 0, from: 0, to: 1, kind: 'lows', level: 60, split: 35 });
+  const joinsA = structuredClone(track().joins);
+  command('mix.ab', { v: 1 });
+  command('grid.join', { t: 0, from: 0, to: 1, kind: 'highs', level: 90, split: 70 });
+  command('mix.ab', { v: 0 });
+  assert.deepEqual(track().joins, joinsA, 'Mix A/B restores custom track joins');
+
+  // 8) Speed of a knob drag in a song with 60+ populated effect chains.
+  const chain = M.gridOf({ inserts: [fuzz(), verb(), M.insert({ type: 'DELAYLAB' })], joins: [] });
+  const mkPad = () => ({ ...structuredClone(padPatch), strip: structuredClone(chain) });
+  const baseTrack = song().tracks[0];
+  assert.ok(baseTrack);
+  const manyTracks = Array.from({ length: 16 }, () => ({
+    ...structuredClone(baseTrack),
+    mode: 3,
+    ...structuredClone(chain),
+    kit: [mkPad(), mkPad(), mkPad()],
+  }));
+  const manyBuses = Array.from({ length: 4 }, (_, i) => M.newBus(i, structuredClone(chain)));
+  const big = { ...song({}, { buses: manyBuses }), tracks: manyTracks, mix: { ...song().mix, ...structuredClone(chain) } };
+  assert.ok(D.load(big)); // 16 tracks + 48 kit pads + 4 buses + 1 mix = 69 populated chains
+  const t0 = perf.now();
+  for (let i = 0; i < 200; i++) {
+    assert.ok(D.dispatch([set(['tracks', 0, 'level'], 40 + (i % 50))], { merge: 'knob-speed' }));
+    assert.ok(D.dispatch([set(['tracks', 0, 'inserts', 0, 'p', 0], 10 + (i % 80))], { merge: 'fx-knob-speed' }));
+  }
+  const ms = perf.now() - t0;
+  console.log(`ok   400 knob ticks across 69 chains in ${ms.toFixed(1)} ms`);
+  assert.ok(ms < 1000, `knob drag across 69 chains too slow: ${ms.toFixed(1)} ms`);
+}
+console.log('ok   grid rule review checks passed');

@@ -220,14 +220,18 @@ module.exports = (H, assert) => {
     const original=V.clone(M.song), saved={...U.design};
     try {
       await C.exec('song.init',{}, {confirmed:true}); H.page('design');
-      const value=A.DESIGN_MACHINE.findIndex(m=>m.name==='ENSEMBLE');
+      // ENSEMBLE and other legacy ported effects were retired for Labs; A.DESIGN_MACHINE now holds native blocks (e.g. FUZZLAB) opened as editable graphs.
+      const value=A.DESIGN_MACHINE.findIndex(m=>m.name==='FUZZLAB');
+      assert(value>=0,'FUZZLAB is in A.DESIGN_MACHINE');
       C.exec('design.tool',{value:2});
       C.exec('design.open',{value}); const first=U.design.prog;
       C.exec('design.open',{value}); const second=U.design.prog;
       assert.notStrictEqual(first,second);
       const [x,y]=[first,second].map(i=>M.song.micro[i]);
-      assert(x.spl && x.cost>0 && x.about); assert.notStrictEqual(x,y);
-      for (const k of ['spl','about','cost','automation']) assert.strictEqual(x[k],y[k]);
+      assert.strictEqual(x.name,'FUZZLAB'); assert.strictEqual(y.name,'FUZZLAB 2');
+      assert(x.graph && x.cost>0 && x.about && A.designText(x)); assert.notStrictEqual(x,y); assert.notStrictEqual(x.graph,y.graph);
+      for (const k of ['about','cost','code','graph','automation']) assert.deepStrictEqual(x[k],y[k]);
+      assert.strictEqual(A.designText(x),A.designText(y).replace(/FUZZLAB 2/g,'FUZZLAB'));
     } finally { Doc.load(original); Object.assign(U.design,saved); H.frames(1); }
   };
   T['design: voice preview refuses unrelated commands and expires with its source'] = async () => {
@@ -252,13 +256,14 @@ module.exports = (H, assert) => {
     const start = V.clone(M.song), old = {...U.spl};
     try {
       await C.exec('song.init', {}, {confirmed:true});
-      const src = (await A.splOpen('effects/tremolo')).src;
+      // effects/tremolo was retired for Labs; use the shipped SPL effect effects/string ("SECOND STRING").
+      const src = (await A.splOpen('effects/string')).src;
       const name = 'ABCDEFGHIJKLMNOPQRSTUVWX';
-      const long = src.replace('effect TREMOLO', 'effect ' + name);
+      const long = src.replace('effect "SECOND STRING"', 'effect ' + name);
       for (const text of [long, long, src]) {
         const r = await A.splRun(text); assert(r.ok, r.error);
       }
-      assert.deepStrictEqual(M.song.micro.map(p => p.name), [name,name.slice(0,22)+' 2','TREMOLO']);
+      assert.deepStrictEqual(M.song.micro.map(p => p.name), [name,name.slice(0,22)+' 2','SECOND STRING']);
       C.exec('bus.add');
       const owners = [{t:1},{t:0,pad:0},{t:0,pad:1},{g:0},{g:0}];
       const addresses = [2,1,2,1,2];
@@ -274,7 +279,7 @@ module.exports = (H, assert) => {
       C.exec('design.prog',{value:1}); await C.exec('design.remove',{}, {confirmed:true});
       assert.strictEqual(Doc.history.length,h+1);
       assert.deepStrictEqual(slots(),before.map(x=>({...x,prog:x.prog===1?-1:1})));
-      assert.strictEqual(M.song.micro[slots()[2].prog].name,'TREMOLO');
+      assert.strictEqual(M.song.micro[slots()[2].prog].name,'SECOND STRING');
       assert.deepStrictEqual(S.validate(M.song),[]);
       Doc.undo(); assert.deepStrictEqual(slots(),before);
       assert.strictEqual(M.song.micro.length,3);

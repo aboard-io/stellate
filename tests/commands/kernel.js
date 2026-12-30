@@ -96,12 +96,23 @@ module.exports = (H, assert) => {
   T['fold: a song folded into eight tracks comes out as the engine folds it (tests/fixtures/fold); a song of eight is left'] = async () => {
     const F = path.join(__dirname, '../fixtures/fold/'), sortk = x => Array.isArray(x) ? x.map(sortk) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sortk(x[k])])) : x;
     const Fold = window.S88Fold;
+    // The fold fixtures are v3 songs shared with C++ tests/s88budget.cpp and still name retired pre-Lab effects.
+    // Map only those retired effect names to current Labs when validating S.migrate(input), keeping exact Fold.cpp parity intact.
+    /** @type {Record<string, string>} */
+    const toLab = { 'TRANCE GATE': 'BEATLAB', HALL: 'VERBLAB', ROOM: 'VERBLAB', 'PING-PONG': 'DELAYLAB', ENSEMBLE: 'MODLAB' };
+    const modernize = x => {
+      const s = JSON.parse(JSON.stringify(x));
+      for (const t of s.tracks || []) for (const ins of t.inserts || []) { const lab = toLab[ins.type]; if (lab) Object.assign(ins, M.insert({ type: lab, mix: ins.mix ?? 100 })); }
+      for (const fx of s.fx || []) { const lab = toLab[fx.type]; if (lab) Object.assign(fx, { ...M.insert({ type: lab }), ret: fx.ret }); }
+      return s;
+    };
     for (const f of ['river11', 'euclid10']) {
       const input = JSON.parse(fs.readFileSync(F + f + '.json', 'utf8')), engine = JSON.parse(fs.readFileSync(F + f + '.folded.json', 'utf8'));
       const out = Fold.fold(input, 8);
       assert.strictEqual(out.tracks.length, 8, f + ': eight tracks');
       assert.deepStrictEqual(sortk(out), sortk(engine), f + ': the screen folds it as the engine does (src/stellate88/Fold.cpp)');
-      const m = S.migrate(input); assert.strictEqual(m.tracks.length, input.tracks.length, f + ': migrate folds none of them, sixteen fit'); assert.deepStrictEqual(S.validate(m), [], f + ': and it is a valid song');
+      const m = S.migrate(modernize(input)); assert.strictEqual(m.tracks.length, input.tracks.length, f + ': migrate folds none of them, sixteen fit'); assert.deepStrictEqual(S.validate(m), [], f + ': and it is a valid song');
+      assert.deepStrictEqual(S.validate(S.migrate(Fold.fold(modernize(input), 8))), [], f + ': folded song is valid too');
       assert(Array.isArray(out.fold) && out.fold.length === input.tracks.length - 8, f + ': song.fold says what went where');
     }
     for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); const n = raw.tracks.filter(t => t.mode === 4).length + 8; assert(raw.tracks.length <= n, f + ': eight tracks at most, and its recordings'); assert.strictEqual(Fold.fold(raw, n), raw, f + ': not folded'); }
@@ -640,15 +651,19 @@ module.exports = (H, assert) => {
     assert.strictEqual(I().length, 12);
     assert.strictEqual(C.exec('insert.add', { t, slot: 40, type: 'FUZZLAB' }), false, 'too far after the last'); assert(C.whyNot('insert.add', { t, slot: 40, type: 'FUZZLAB' }));
   };
-  // as many effects as anybody wants, wherever a row of them stands: put in, saved and opened, moved, taken out, undone
+  // Up to 15 effects on a strip's 5x3 Lab grid (replaced the pre-grid unbounded 40-effect test), put in, saved and opened, moved, taken out, undone, and a 16th refused in plain words.
   for (const [where, at, path] of /** @type {[string, any, (s: any) => any][]} */ ([
     ['a track', { t: 1 }, s => s.tracks[1].inserts], ['a BUS', { g: 0 }, s => s.buses[0].inserts], ['the master', { g: -1 }, s => s.mix.inserts],
     ['a pad', { pad: 2 }, s => s.tracks[M.song.tracks.findIndex(x => x.mode === 3)].kit[2].strip.inserts]]))
-    for (const n of [1, 3, 12, 40]) T['inserts: ' + n + ' on ' + where + ', saved and opened, moved, taken out and undone'] = () => {
+    for (const n of [1, 3, 12, 15]) T['inserts: ' + n + ' on ' + where + ', saved and opened, moved, taken out and undone'] = () => {
       const d = M.song.tracks.findIndex(x => x.mode === 3), a = where === 'a pad' ? { t: d, ...at } : at;
       if (!M.song.buses?.length) C.exec('bus.add', {});
       Doc.dispatch([O.set(['tracks', 1, 'inserts'], []), O.set(['buses', 0, 'inserts'], []), O.set(['mix', 'inserts'], [])]);
       for (let i = 0; i < n; i++) assert(C.exec('insert.add', { ...a, type: i % 2 ? 'FUZZLAB' : 'LIMITLAB' }), 'the ' + (i + 1) + 'th');
+      if (n === 15) {
+        assert.strictEqual(C.exec('insert.add', { ...a, type: 'FUZZLAB' }), false, 'a 16th is refused');
+        assert.match(C.whyNot('insert.add', { ...a, type: 'FUZZLAB' }), /15 effects/);
+      }
       const row = () => path(M.song), last = n - 1; assert.strictEqual(row().length, n);
       assert(C.exec('insert.param', { ...a, slot: last, k: 1, value: 77 })); assert.strictEqual(row()[last].p[1], 77);
       assert.deepStrictEqual(S.validate(M.song), []);

@@ -426,7 +426,7 @@ type FullEq = ReturnType<S88Model['EQ_DEFAULTS']>;
 /** a strip of a mix kept by A/B */
 interface DeskMixTrack {
   level: number | undefined; pan: number | undefined; depth?: number | null; sends: number[]; sendPre: number[]; out: number; auxOut: number[]; phase: number; mute: number; solo: number;
-  eq: EqSettings | null; inserts: Insert[]; strips: (PadStrip | null)[];
+  eq: EqSettings | null; inserts: Insert[]; joins?: LabJoin[]; strips: (PadStrip | null)[];
 }
 /** a mix, as A/B keeps it: every strip, the buses, the master section and level */
 interface DeskMix { tracks: DeskMixTrack[]; buses: Bus[]; mix: Record<string, unknown>; stage?: any; master: number | undefined }

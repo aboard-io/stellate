@@ -234,9 +234,9 @@ A.presetOps = (cx, rec) => {
     const pad = cx.pad != null ? cx.pad : A.U.pad, own = rec.name.includes(' · ') && rec.patch && typeof rec.patch.note === 'number' ? rec.patch.note : 36 + pad;
     ops.push(O.set(P.concat('kit', pad), Object.assign(L.patchFrom(/** @type {PresetRec} */ (rec)), { note: own }))); }
   else if (want === 'patch') ops.push(O.set(P.concat('patch'), L.patchFrom(/** @type {PresetRec} */ (rec))));
-  else if (want === 'insert') ops.push(...A.insertOps(t, list => { const l = list.slice(); l[cx.slot || 0] = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert))); return l; }));
+  else if (want === 'insert') ops.push(...A.insertOps(t, list => { const l = list.slice(), slot = cx.slot || 0, x = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert))); if (l[slot]?.cell != null) x.cell = l[slot].cell; l[slot] = x; return l; }));
   else if (want === 'fx' && rec.slot) { const b = cx.slot != null ? (s.buses || [])[cx.slot] : null; // (onto a bus in place of its first effect, or on a bus of its own)
-    if (b) ops.push(O.set(['buses', /** @type {number} */ (cx.slot), 'inserts'], [M.insert(A.clone(rec.slot))].concat((b.inserts || []).slice(1))), ...(rec.slot.ret != null ? [O.set(['buses', /** @type {number} */ (cx.slot), 'level'], rec.slot.ret)] : []));
+    if (b) ops.push(...A.insOps(s, { g: /** @type {number} */ (cx.slot) }, l => { const x = M.insert(A.clone(rec.slot)); if (l[0]?.cell != null) x.cell = l[0].cell; l[0] = x; return l; }), ...(rec.slot.ret != null ? [O.set(['buses', /** @type {number} */ (cx.slot), 'level'], rec.slot.ret)] : []));
     else if ((s.buses || []).length < M.MAX_BUSES) { const bus = A.busWith(s, { preset: A.clone(rec.slot), name: rec.name }); if (rec.slot.ret != null) bus.level = rec.slot.ret; ops.push(O.set(['buses'], (s.buses || []).concat([bus]))); } }
   else if (want === 'mangles') { // onto the pattern, or an operator's MANGLE tab (cx.op: as many as it holds)
     if (cx.op != null && A.soundPath) ops.push(O.set(A.soundPath(window.S88C.ctx()).concat('ops', cx.op, 'mangles'), A.clone(rec.mangles || []).slice(0, M.MAX_OP_MANGLES || 2)));

@@ -17,18 +17,27 @@ window.S88Doc.rules.push((was, is, ops, o) => {
 // Synth Book) need not know the grid: it is given the next free place, and joined on as Arrange joins it. An edit that
 // writes the joins itself knows what it does: that one is checked, not mended.
 const M = window.S88;
-window.S88Doc.rules.push((was, is) => {
-  if (!was) return null;
-  /** @type {Op[]} */ const ops = [];
+window.S88Doc.rules.push((was, is, ops, o) => {
+  // (somebody else's edit comes with its own joins; a tile moved by hand is checked too)
+  if (!was || !ops || o?.source === 'remote' || ops.some(op => op.path.at(-1) === 'cell')) return null;
+  /** @type {Op[]} */ const out = [];
+  let no = '';
+  /** the lists and joins there were, wherever their strip is now @type {Set<unknown> | undefined} */ let old;
+  const before = () => {
+    const all = new Set();
+    window.S88Schema.forEachInsertChain(was, (path, list) => all.add(list).add(window.S88Schema.insertOwner(was, path)?.joins));
+    return all;
+  };
   window.S88Schema.forEachInsertChain(is, (path, list) => {
-    if (path[0] === 'loss') return;
-    const home = path.slice(0, -1), strip = window.S88Schema.insertOwner(is, path), before = window.S88Schema.insertOwner(was, path);
-    if (!strip?.joins || strip.inserts === before?.inserts || strip.joins !== before?.joins) return;
-    if (!M.gridError({ inserts: list, joins: strip.joins })) return;
+    if (path[0] === 'loss' || no) return;
+    const strip = window.S88Schema.insertOwner(is, path);
+    if (!strip || !list.length || strip.joins && !M.gridError({ inserts: list, joins: strip.joins })) return;
+    old ||= before();
+    if (strip.joins ? !old.has(strip.joins) : old.has(list)) return;
     const grid = M.gridOf(strip);
-    if (M.gridError(grid)) return;
-    ops.push(window.S88Ops.set(path, grid.inserts), window.S88Ops.set([...home, 'joins'], grid.joins));
+    no = M.gridError(grid);
+    if (!no) out.push(window.S88Ops.set(path, grid.inserts), window.S88Ops.set([...path.slice(0, -1), 'joins'], grid.joins));
   });
-  return ops.length ? ops : null;
+  return no ? { no } : out.length ? out : null;
 });
 })();

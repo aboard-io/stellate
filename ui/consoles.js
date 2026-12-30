@@ -237,7 +237,7 @@ function plan(now, song, K, amount, rep, heard, more) {
         const i = seats[k], was = were[i], x = M.insert(Q.effect(s.slot, s.slot.type)), had = was && (was.inserts || [])[0], same1 = had && had.type === x.type;
         if (same1) x.p = mixIn(had.p.slice(0, x.p.length), x.p, t);
         x.cell=0;
-        top0.buses[i] = M.newBus(i, { name: s.name.charAt(0).toUpperCase() + s.name.slice(1), level: same1 ? r1(was.level + (s.slot.ret - was.level) * t) : s.slot.ret, inserts: [x] });
+        top0.buses[i] = M.newBus(i, { name: s.name.charAt(0).toUpperCase() + s.name.slice(1), level: same1 ? r1(was.level + (s.slot.ret - was.level) * t) : s.slot.ret, inserts: [x], joins: [] });
       });
       // (the song's other rooms, which nothing is sent to now)
       if (t === 1) while (top0.buses.length && free.includes(top0.buses.length - 1) && !seats.includes(top0.buses.length - 1)) top0.buses.pop();

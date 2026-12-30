@@ -13,7 +13,7 @@ const presets = {
 const keys = ['wind', 'rain', 'fog', 'thunder', 'distance', 'step', 'mix'];
 const steps = [4, 8, 16];
 const sides = ['auto', 'left', 'right'];
-const writes = ['tracks.*.inserts', 'tracks.*.insert'];
+const writes = ['tracks.*.inserts', 'tracks.*.joins', 'tracks.*.insert'];
 
 function locate(c, a) {
   const t = a.t ?? c.t;
@@ -27,6 +27,7 @@ function locate(c, a) {
 function addError(c, a) {
   const { track, list, slot } = locate(c, a);
   if (!track || !Object.hasOwn(presets, a.preset ?? 'pier')) return msg('weather-invalid');
+  if (slot < 0 && A.insertFree(list) >= 15) return 'The grid holds 15 effects.';
   return '';
 }
 

@@ -889,16 +889,23 @@ M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) |
 // so even the turn between rows is a seam. Slot indices still name lanes.
 M.gridOf = (strip, list = strip?.inserts || []) => {
   const used = new Set(), fresh = new Set(), rawJoins = Array.isArray(strip?.joins) ? strip.joins : null, serial = !rawJoins;
+  // Reserve valid existing cells first so prepending a new effect keeps existing tiles and their joins intact.
+  const taken = new Set(), seen = new Set();
+  for (const x of list) {
+    if (!x || x.type === 'OFF') continue;
+    if (Number.isInteger(x.cell) && x.cell >= 0 && x.cell < 15 && !taken.has(x.cell)) taken.add(x.cell);
+  }
   const inserts = list.map(x => {
     if (!x || x.type === 'OFF') return x;
     let cell = x.cell;
-    if (cell == null || used.has(cell)) {
+    if (!Number.isInteger(cell) || cell < 0 || cell >= 15 || seen.has(cell)) {
       for (let i = 0; ; i++) {
         cell = i % 10 < 5 ? i : i + 4 - 2 * (i % 5);
-        if (!used.has(cell)) break;
+        if (!taken.has(cell)) break;
       }
       fresh.add(cell);
-    }
+      taken.add(cell);
+    } else seen.add(cell);
     used.add(cell);
     return { ...x, cell };
   });
