@@ -220,14 +220,26 @@ for(const ext of ['dawproject','als']) for(const format of ext==='als'?['vst3','
     if (format==='au') assert.equal(id,Buffer.from((part.kind==='effect'?'aufx':'aumu')+part.code+'Stlt').toString('hex').toUpperCase());
     const fx=part.kind==='effect';
     const strip=(files?[song.buses[0],song.tracks[rack],song.tracks[parallel]]:[song.tracks[rack],song.tracks[parallel],song.buses[0]])[grids];
+    const chunk=format==='au' ? Buffer.from(data.toString().match(/<key>data<\/key>\s*<data>([\s\S]*?)<\/data>/)?.[1] || '', 'base64') : data;
+    const state=JSON.parse(inflateSync(chunk.subarray(8)).toString());
     if (fx) {
       assert.equal(label,'Effects Grid');
       ++grids;
-      const chunk=format==='au' ? Buffer.from(data.toString().match(/<key>data<\/key>\s*<data>([\s\S]*?)<\/data>/)?.[1] || '', 'base64') : data;
-      const state=JSON.parse(inflateSync(chunk.subarray(8)).toString());
       const insert=JSON.parse(state.song).tracks[0];
       assert.deepEqual(insert.inserts,strip.inserts,name+' '+label);
       assert.deepEqual(insert.joins,strip.joins);
+    } else {
+      /** @type {PlugMapping} */
+      const mapping=JSON.parse(state.map);
+      for(const [key,targets] of Object.entries(mapping)) {
+        if(!key.startsWith('main.')) continue;
+        assert.equal(targets.length,1,name+' '+key);
+        const move=targets[0];
+        assert(move);
+        const field=String(move.path.at(-1));
+        assert(!['unison','filter','filter2','over'].includes(field));
+        if(['singFine','tuningCents','vowel','fine'].includes(field)) assert.equal(move.or,0);
+      }
     }
     const dest=path.join(out,manifest.length+'.bin');
     fs.writeFileSync(dest,data);

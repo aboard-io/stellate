@@ -52,14 +52,15 @@ void show(void *p,bool on) { [(__bridge NSView *)p setHidden:!on]; }
 }
 #define CHECK(x) do { if (!(x)) { std::cerr<<__LINE__<<": " #x "\n"; ++errors; } } while (0)
 #include "StripCheck.h"
+#include "TouchCheck.h"
 int main(int argc,char **argv) {
     @autoreleasepool {
         int errors=0;
         native::dir=std::string(argv[1])+"/";
+        if(argc==4) return touches(argv[2]);
         if(argc==3) return strips(argv[2]);
         clap_host_t host{CLAP_VERSION,nullptr,"Test","","","1",[](auto*,auto*)->const void*{return nullptr;}};
-        // Check real engine destinations, including side effects (filter
-        // enable, extra oscillators) of a single main control.
+        // Check that every main destination resolves in the real engine.
         auto dummy=std::make_unique<s88::Song>();
         dummy->nTracks=1;
         dummy->tracks[0].kit.resize(s88::maxPads);
@@ -108,6 +109,8 @@ int main(int argc,char **argv) {
             auto user=Json::parse(R"({"patch":{"ops":[{"type":"OSC"}]},"inserts":[{"type":"USER","on":1,"mix":100}]})");
             user.find("inserts")->at(0).set("net",R"({"v":2,"slots":[{"unit":"wavecube","config":{"set":"VOWELS"}}]})");
             CHECK(needs(user.dump()).tables);
+            CHECK(!needs(R"({"patch":{"ops":[{"type":"FORMANT","wave":0}]}})").samples);
+            CHECK(needs(R"({"patch":{"ops":[{"type":"FORMANT","wave":3,"sample":"PIANO"}]}})").samples);
             Entry entry("analog");
             native::fail="analog/bank.txt";
             CHECK(!entry.bank());
@@ -127,10 +130,28 @@ int main(int argc,char **argv) {
                 auto a=std::make_unique<Core>(voice), b=std::make_unique<Core>(voice);
                 auto cube=[](Core &c){return c.studio->bank().tables->find("SUNG VOWEL CUBE");};
                 CHECK(cube(*a) && cube(*b) && cube(*a)->mips && cube(*a)->mips==cube(*b)->mips);
+                b->pick(9);
+                CHECK(b->program.load()==9 && b->studio->bank().samples.empty());
                 native::fail="voice/cards__singer-soprano.bin";
                 CHECK(!a->setCurrentProgram(1) && a->getCurrentProgram()==0);
                 native::fail.clear();
                 CHECK(a->setCurrentProgram(1) && a->program.load()==1);
+            }
+            {
+                Product cubic("cubic/");
+                auto a=std::make_unique<Core>(cubic), b=std::make_unique<Core>(cubic);
+                a->pick(81);
+                b->pick(81);
+                const auto &x=a->studio->bank().tables, &y=b->studio->bank().tables;
+                CHECK(x!=y);
+                for (const auto &set:x->sets) if (!set.card.empty()) {
+                    const auto *other=y->find(set.name);
+                    CHECK(other);
+                    if (!other) continue;
+                    set.ensure();
+                    other->ensure();
+                    CHECK(set.mips && set.mips==other->mips && set.loff==other->loff);
+                }
             }
             {
                 Product sampler("sampler/");

@@ -272,6 +272,7 @@ void resolveImpulses(mc::Prog& p, const Bank& b) { programImpulses(p, b, nullptr
 
 static void samplePass(Song& s, const Bank& b, RomNeeds* need) {
     auto fix = [&](Op& o) {
+        if (o.type == OP_FORMANT && !borrowsSample(o)) return;
         if ((o.type != OP_SAMPLE && o.type < OP_PHYS) || o.sampleName.empty()) return; // (the kinds of section 57 that take a sample name it as a SAMPLE does)
         if (need) { need->samples = true; return; }
         const int i = b.findGroup(o.sampleName);

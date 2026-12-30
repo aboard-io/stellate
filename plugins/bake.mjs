@@ -4,6 +4,7 @@
 //                                          OUT/ID/bank.txt (one preset a line: {song, doc?, p: [where each parameter stands, 0..1]})
 //                                          OUT/ID/settings.txt (every setting it has, and what each parameter covers: the test's)
 // A parameter: { id, since (plugins/param-ids.json), name, short, group, unit, min, max, curve, names?, sets }: plugins/ui/moves.js says what each is.
+import {response} from './response.mjs';
 import {mainControls,family,destinations,specialize} from './families.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 import { idOf, meaning, table, proposed } from './param-ids.mjs';
@@ -26,6 +27,8 @@ const M = W.S88, A = W.S88App, C = W.S88C, HS = W.S88Hosts, O = W.S88Ops, clone 
 const library=JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8'));
 /** @type {{id:string,name:string,kind:string,ref?:string}[]} */
 const items=JSON.parse(fs.readFileSync(path.join(UI,'presets/library.json'),'utf8')).items;
+/** @type {Record<string,string[]>} */
+const panels=JSON.parse(fs.readFileSync(path.join(HERE,'rack-panels.json'),'utf8'));
 const racks=JSON.parse(fs.readFileSync(path.join(UI,'spl/racks.json'),'utf8')).racks;
 /** @param {string} title */
 function rackOf(title) {
@@ -81,7 +84,12 @@ function shorts(list) {
 // module together. (before a preset says where each stands: that is by their order)
 const order = (/** @type {PlugParam[]} */ params) => { for (const p of params) if (!p.group) p.group = first; const seen = [...new Set(params.map(p => p.group))]; if (seen.includes(first)) seen.sort((a, z) => Number(z === first) - Number(a === first)); params.sort((a, z) => seen.indexOf(a.group) - seen.indexOf(z.group)); return params; };
 /** @param {PlugParam[]} params @param {{name:string,song:object,doc?:object,map?:PlugMapping}[]} songs */
-const bank = (params, songs) => order(params) && songs.map(({ name, song, doc, map }) => { fill(song, params); return { name, line: { song, ...(doc ? { doc } : {}), ...(map ? { map } : {}), p: params.map(q => { const move = ((map && q.key && map[q.key]) || q.sets)[0]; if (!move) throw Error(q.name); const x = V.stands(q, song, move); return x < 0 ? V.norm(q, Number(q.sets[0]?.or ?? q.min)) : Math.round(x * 1e6) / 1e6; }) } }; });
+const bank = (params, songs) => order(params) && songs.map(({ name, song, doc, map }) => { fill(song, params); return { name, line: { song, ...(doc ? { doc } : {}), ...(map ? { map } : {}), p: params.map(q => { const move = ((map && q.key && map[q.key]) || q.sets)[0]; if (!move) throw Error(q.name); const x = V.stands(q, song, move);
+    if(q.key?.startsWith('main.')) {
+      if(x<0) throw Error(name+' has no standing value for '+q.key);
+      return x;
+    }
+    return x < 0 ? V.norm(q, Number(q.sets[0]?.or ?? q.min)) : Math.round(x * 1e6) / 1e6; }) } }; });
 
 /** @type {Record<PluginEntry['kind'],(entry:BakeEntry)=>BakeResult|Promise<BakeResult>>} */
 const KINDS = {
@@ -125,6 +133,14 @@ const KINDS = {
       const inst=Reflect.get(patch,'instrument');
       for(const [i,label] of row.entries()) row[i]=labelsEn.get(label)||label;
       specialize(e.id,tr,map,row,M,rack,ref);
+      response(e.id,ref,tr,map,row);
+      if(e.id==='rack') for(const [i,label] of row.entries()) row[i]=label
+        .replace(/^921b /,'').replace(/^Wave buffer s/,'Sine ').replace(/^Wave buffer c/,'Cosine ')
+        .replace(/^F Modulation (\d+) depth$/,'Pitch mod $1').replace(/^Res Modulation depth$/,'Resonance mod')
+        .replace(/^Freq\b/,'Frequency').replace(/^Gen ([ab])$/,(_,k)=>'Oscillator '+k.toUpperCase())
+        .replace(/^Of$/,'Steps').replace(/^T2$/,'Decay time').replace(/^L(\d)$/,'Stage $1 level')
+        .replace(/^Envelope dec$/,'Envelope decay').replace(/^Op(\d)/,'Op $1')
+        .replace(/^(Fold|Level|Voice|Decay|Root|Mix)(\d)$/, '$1 $2');
       if (inst) for (const [key,t] of Object.entries(M.INSTRUMENTS[inst.id]?.limits || {})) {
         const path=['tracks',0,'patch','instrument','controls',key];
         map['model:'+key]=[{path,t}];
@@ -153,7 +169,14 @@ const KINDS = {
         // Use the app's assignment command so the compiled graph hears them.
         const controls=HS.panelParams(doc,0);
         const assigned=new Set(controls.filter(p=>p.slot>=0).map(p=>p.slot));
-        const candidates=controls.filter(p=>p.slot<0 && !Reflect.get(p,'why'));
+        // Large cabinets list the modules in physical order. Start with
+        // the controls actually patched into this particular voice.
+        const keys=panels[id];
+        const candidates=keys?keys.map(key=>{
+          const p=controls.find(c=>c.key===key);
+          if(!p || p.slot>=0 || Reflect.get(p,'why')) throw Error(id+' '+key);
+          return p;
+        }):controls.filter(p=>p.slot<0 && !Reflect.get(p,'why'));
         for(const p of candidates) {
           if(assigned.size>=8) break;
           let slot=0;
@@ -189,7 +212,7 @@ const KINDS = {
       const head=rackOf('West Distributor');
       for(const {name,line} of old.presets) {
         const song=single({name:head.title},{distributor:line.song});
-        const order=[10,11,2,3,6,7,0,1,4,5,8,9,12,13];
+        const order=[10,11,2,3,4,5,0,1,6,7,8,9,12,13];
         /** @type {PlugMapping} */
         const map={};
         const row=[];

@@ -449,7 +449,7 @@ const clap_plugin_params_t params{
         int i = s.index(id);
         if (i < 0 || !n || !std::isfinite(v))
             return false;
-        std::string t = id == byps ? (v >= .5 ? "On" : "Off") : s.core.params[i]->is().text(v / s.scale(i));
+        std::string t = id == byps ? (v >= .5 ? "On" : "Off") : s.core.params[i]->getText(float(v / s.scale(i)),0);
         snprintf(b, n, "%s", t.c_str());
         return true;
     },

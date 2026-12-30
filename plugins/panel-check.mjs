@@ -75,7 +75,15 @@ for(const id of INSTRUMENT_FAMILIES) {
     assert(controls && controls.length===8);
     for(const [j,slider] of controls.entries()) {
       assert.equal(slider.getAttribute('aria-label'),labels[j],meta.presets[i]);
-      assert(!/NaN|undefined/.test(slider.getAttribute('aria-valuetext')||''));
+      const reading=slider.getAttribute('aria-valuetext')||'';
+      assert(!/NaN|undefined/.test(reading));
+      const choices=runInContext('S88Page.sets('+j+')[0]?.choices',scope);
+      if(choices) {
+        assert(Array.isArray(choices));
+        const at=Number(slider.getAttribute('aria-valuenow'));
+        assert(Number.isInteger(at) && reading===choices[at],meta.presets[i]+' '+labels[j]);
+        assert(slider.querySelectorAll('q').length>=choices.length);
+      }
     }
   }
   console.log(id,meta.presets.length,'compact panels and preset browser passed');

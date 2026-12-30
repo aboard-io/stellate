@@ -116,6 +116,10 @@ void cornersOf(const WaveSet& s, const float* p, Corners& out, int wrap) {
 
 struct WaveSet::Pending {
     std::mutex mutex; // (one at a time works it out)
+    // A resident card's copies share this Pending, but each keeps its
+    // own usage stamp. Streamed pieces can be replaced and never use it.
+    std::shared_ptr<const std::vector<float>> levels, framesRaw;
+    std::shared_ptr<const std::vector<uint32_t>> offsets;
     std::vector<int16_t> pcm; // frames * pts, as stored
     double (*make)(double x, double y, double z, double p) = nullptr; // or it is worked out: at X, Y, Z and the phase, 0..1 each
     std::shared_ptr<const std::vector<float>> made; // (what make gave, once it was asked)
@@ -300,6 +304,12 @@ void WaveSet::ensure() const {
     if (!pending || (mips && (mips != silence() || pending->pcm.empty()))) return; // (silent with its frames here: there was no memory for its waves)
     const std::lock_guard<std::mutex> hold(pending->mutex);
     if (mips && (mips != silence() || pending->pcm.empty())) return;
+    if (place < 0 && pending->levels) {
+        raw = pending->framesRaw;
+        loff = pending->offsets;
+        mips = pending->levels;
+        return;
+    }
     if (pending->pcm.empty() || !heap::fits(size_t(frames) * size_t(pts + 32) * sizeof(float))) return go();
     std::vector<std::vector<float>> fr(static_cast<size_t>(frames), std::vector<float>(static_cast<size_t>(pts)));
     for (int f = 0; f < frames; ++f)
@@ -307,6 +317,11 @@ void WaveSet::ensure() const {
     if (place >= 0) std::vector<int16_t>().swap(pending->pcm); // (they can be asked for again)
     loff = nullptr;
     buildMips(*this, fr);
+    if (place < 0) {
+        pending->framesRaw = raw;
+        pending->offsets = loff;
+        pending->levels = mips;
+    }
 }
 
 WaveSet cubeWaveSet(const std::string& name, const std::string& cat, int pts, const int* dims, const std::vector<int16_t>& pcm) {
