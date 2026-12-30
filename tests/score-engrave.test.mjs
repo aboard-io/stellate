@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
-const ok = t => console.log('ok   ' + t);
+const ok = (/** @type {string} */ t) => console.log('ok   ' + t);
 
 // Verify module files exist and contain zero DOM/screen calls or ABC references
 const engravePath = new URL('../ui/os/doc/score-engrave.js', import.meta.url);
@@ -298,10 +298,56 @@ ok('loaded S88ScoreEngrave + S88ScoreWindow without S88Abc or abc2svg');
   ok('two measures keep natural width on a desk and fill a phone');
 }
 
+// Fetching is shared, selecting is ordered. A late result may only warm the cache.
+{
+  /** @type {Map<string, (data:unknown)=>void>} */
+  const pending = new Map();
+  /** @type {string[]} */
+  const warnings = [];
+  let requests = 0;
+  Object.assign(ctx, {
+    console: { ...console, warn: (/** @type {string} */ reason) => warnings.push(reason) },
+    fetch(/** @type {string} */ url) {
+      ++requests;
+      return new Promise(resolve => pending.set(url, data => resolve({ ok: true, json: () => data })));
+    },
+  });
+  const pack = (/** @type {string} */ id) => JSON.parse(readFileSync(new URL('../ui/fonts/smufl/' + id + '.json', import.meta.url), 'utf8'));
+  const first = Eng.loadFont('leland'), again = Eng.loadFont('leland'), last = Eng.loadFont('petaluma');
+  assert.equal(requests, 2);
+  pending.get('fonts/smufl/petaluma.json')?.(pack('petaluma'));
+  assert.equal(await last, true);
+  pending.get('fonts/smufl/leland.json')?.(pack('leland'));
+  await Promise.all([first, again]);
+  assert.equal(Eng.getFont(), 'petaluma');
+  const slow = Eng.loadFont('leipzig');
+  await Eng.loadFont('bravura');
+  pending.get('fonts/smufl/leipzig.json')?.(pack('leipzig'));
+  await slow;
+  assert.equal(Eng.getFont(), 'bravura');
+  for (const bad of [{spUnits: 0}, {d: {stemThickness: 'wide'}}, {font: 'Leland'}, {g: {}}]) {
+    Eng.setFont('petaluma');
+    const result = Eng.loadFont('sebastian');
+    pending.get('fonts/smufl/sebastian.json')?.({ ...pack('sebastian'), ...bad });
+    assert.equal(await result, false);
+    assert.equal(Eng.getFont(), 'bravura');
+    assert.equal(Eng.hasFont('sebastian'), false);
+    assert.match(warnings.pop() || '', /Bravura.*sebastian.*invalid/i);
+  }
+  for (const bad of [{b:[0,1,2]}, {b:[0,0,1,Infinity]}, {u:[0]}, {n:[0,null]}, {o:[1,'2']}, {d:'M0 0Z" fill="red'}, {d:'M0 0LZ'}]) {
+    const data = pack('sebastian');
+    Object.assign(data.g.noteheadBlack, bad);
+    assert.equal(Eng.registerFont('sebastian', data), false);
+  }
+  assert.equal(Eng.registerFont('bravura', pack('leland')), false);
+  assert.equal(Eng.hasFont('constructor'), false);
+  ok('font requests keep the latest choice and reject malformed packs with a reason');
+}
+
 // Multi-font SMuFL support: load every alternate pack, verify distinct glyphs, and verify Bravura fallback.
 {
   const expectedIds = ['bravura', 'petaluma', 'leland', 'sebastian', 'leipzig'];
-  assert.deepEqual([...Eng.FONTS.map(f => f.id)], expectedIds);
+  assert.deepEqual([...Eng.FONTS.map((/** @type {{id:string}} */ f) => f.id)], expectedIds);
   assert.equal(Eng.getFont(), 'bravura');
   assert.equal(Eng.hasFont('bravura'), true);
 
@@ -342,6 +388,14 @@ ok('loaded S88ScoreEngrave + S88ScoreWindow without S88Abc or abc2svg');
     const m = out.svg.match(/id="[^"]*-gClef" d="([^"]+)"/);
     assert.ok(m, `${id} emits gClef path`);
     assert.ok(!clefPaths.has(m[1]), `${id} has distinct gClef outline from ${clefPaths.get(m[1])}`);
+    assert.ok(Eng.svgFile(sampleDoc, {font:id}).includes(m[1]), 'SVG embeds the selected clef');
+    const staff = [{clef:'treble', notes:[{s:0,n:60,l:4}]}];
+    const bars = {font:id, start:0, steps:16, barSteps:16, systemWidth:400};
+    const measured = Eng.measureWindow(staff, bars);
+    const line = Win.engrave(staff, bars);
+    assert.equal(line.height, measured.height);
+    assert.ok(line.svg.includes(m[1]), 'window embeds the selected clef');
+    assert.equal(Eng.getFont(), 'bravura');
     clefPaths.set(m[1], id);
   }
 
