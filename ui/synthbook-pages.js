@@ -390,7 +390,7 @@ const PAGES = [
         { id: 'pmFlt', x: 328, y: 318, on: true, color: '#c81d4e', get label() { return msg('synthbook-legend-filter'); } },
         { id: 'unison', x: 540, y: 318, on: false, color: '#d9381e', get label() { return msg('synthbook-legend-unison'); } },
       ],
-      plots: [{ kind: 'filter', x: 752, y: 290, w: 264, h: 100, color: '#1d6bff', get label() { return msg('synthbook-legend-24db-curtis-ssm'); } }],
+      plots: [{ kind: 'filter', x: 752, y: 290, w: 264, h: 100, color: '#1d6bff', get label() { return msg('synthbook-legend-24db-slope'); } }],
       whiteouts: [{ x: 138, y: 404, w: 222, h: 32, get text() { return msg('synthbook-polymod-note-40-patch-slots-saved'); }, stroke: '#1d6bff' }],
       crossouts: [{ x: 422, y: 428, get wrong() { return msg('synthbook-polymod-crossed-out'); }, get right() { return msg('synthbook-polymod-instead'); }, rx: 560, ry: 426 }],
       keys: kbStd(48, 72),
@@ -659,7 +659,7 @@ const PAGES = [
       seed: 404, badge: 'CH. IV · VECTOR DIAMOND',
       boxes: [
         { x: 92, y: 112, w: 486, h: 356, get title() { return msg('synthbook-vector-box-a-b-c-d-vector-joystick'); } },
-        { x: 598, y: 112, w: 478, h: 356, get title() { return msg('synthbook-vector-box-corner-mix-curtis-vcf'); } },
+        { x: 598, y: 112, w: 478, h: 356, get title() { return msg('synthbook-vector-box-corner-mix-24db-vcf'); } },
       ],
       xys: [{ id: 'vec', x: 184, y: 158, w: 300, h: 274, x0: 0.5, y0: 0.5, diamond: true, color: '#7b2cbf', get label() { return msg('synthbook-legend-morph-a-b-c-d'); } }],
       knobs: [

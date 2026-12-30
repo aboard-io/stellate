@@ -55,9 +55,15 @@ test('a cable in GATE takes the instrument over from the keys, and pulled out it
 });
 
 test('a chord held over a cable in GATE is one voice, at the last key', async () => {
-  await put('fm6'); const x = W.list(graph())[0]; edit(g => number(g, 1, jackOf(x, 'GATE').node)); const play = async keys => { const e = await engine(Hosts.expand(M.song)); for (const k of keys) { e.call('noteOn', 1, k, 100); e.play(.02); } e.play(.3); return e.play(.6); };
+  await put('fm6'); const x = W.list(graph())[0]; edit(g => number(g, 1, jackOf(x, 'GATE').node));
+  // The cable holds one decaying envelope open. Compare the dry voices at the same age.
+  const play = async keys => {
+    const e = await engine(Hosts.expand(M.song));
+    for (const k of keys) { if (k != null) e.call('noteOn', 1, k, 100); e.play(.02); }
+    e.play(.3); return e.play(.6);
+  };
   await C.exec('track.mode', { t: 1, v: 0 });
-  const one = await play([60]), three = await play([52, 55, 60]); assert(Math.abs(rms(three) / rms(one) - 1) < .1, 'as loud: ' + rms(three) / rms(one)); assert(Math.abs(pitchOf(three).hz / pitchOf(one).hz - 1) < .01);
+  const one = await play([60, null, null]), three = await play([52, 55, 60]); assert(Math.abs(rms(three) / rms(one) - 1) < .1, 'as loud: ' + rms(three) / rms(one)); assert(Math.abs(pitchOf(three).hz / pitchOf(one).hz - 1) < .01);
 });
 
 test('a jack moves what it says, and empty costs nothing', async () => {
@@ -100,7 +106,7 @@ test('the West Distributor: its face is what it sounds like, its leads are its o
   assert.deepEqual(s, window.S88LabStore.get('west').fresh()); const inner = id => x().node.inner.nodes.find(n => n.id === id).p;
   for (const [set, id, name, value] of [[{ level1: .2 }, 'distributor.level1', 'amt', .2], [{ 'compass1.x': 0, 'compass1.y': 1 }, 'dial1.from', 'v', .25], [{ 'pin3.c': .55 }, 'distributor.pin3C', 'b', .55]]) { assert.notEqual(turn(set), false, A.rackError); assert(Math.abs(inner(id)[name] - value) < 1e-6, id); assert(!same(a, await heard()), id + ' is heard'); await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), was); }
   assert.notEqual(turn({ 'lead2.c': 'mix4.1' }), false, A.rackError); assert.equal(L.toName(L.faceOf(x()).leads.find(l => L.fromName(l) === '2c')), 'mix4.1'); assert(x().node.inner.wires.some(w => w.from === 'dial2.vC' && w.to === 'mixer.open4')); assert.equal(turn({ 'lead2.c': '9z' }), false); assert.equal(turn({ nothing: 1 }), false);
-  assert.notEqual(turn({ spring: .9 }), false); assert.equal(x().node.fx[0].mix, 63); assert.equal(M.song.tracks[1].inserts.filter(q => q && q.type !== 'OFF').length, 0, 'its tank is its own');
+  assert.notEqual(turn({ spring: .9 }), false); assert.equal(x().node.fx[0].p[4], 55); assert.equal(x().node.fx[0].mix, 63); assert.equal(M.song.tracks[1].inserts.filter(q => q && q.type !== 'OFF').length, 0, 'its tank is its own');
   await C.exec('rack.param', { node: W.find(graph(), 'distributor.level2'), name: 'amt', value: .11, even: true }); assert.equal(L.faceOf(x()).distLevel[1], .11, 'turned at the part, the face shows it');
   assert.equal(L.track(), 1); await C.exec('west.set', { control: 'level3', value: .33 }); assert.equal(inner('distributor.level3').amt, .33); assert.equal(inner('distributor.level2').amt, .11, 'and nothing else moves');
   await put('west'); edit(g => number(g, .5, jackOf(x(), 'LEVEL').node)); const half = await heard(); assert(Math.abs(rms(half.l) / rms(a.l) - .5) < .03, 'LEVEL ' + rms(half.l) / rms(a.l));
@@ -153,9 +159,11 @@ test('each drawn one sounds as it did before it was one, to the sample, with ano
   for (const w of W.ALL.filter(q => q.page)) {
     await before(w.id);
     const s = clone(M.song), track = s.tracks[1];
-    if (track.inserts.some(x => M.modTypes.includes(x.type))) {
+    const motion = ['chorus6', 'ensemble', 'tonewheel'].includes(w.id);
+    assert.equal(track.inserts.some(x => x.type === 'MODLAB'), motion, w.id);
+    if (motion) {
       const original = await heard(.5);
-      track.inserts = track.inserts.map(M.modRecipe);
+      // The rack files now specify ModLab directly. Its settings must survive a song reload.
       Doc.load(s);
       assert(away(original, await heard(.5)) < -85, w.id + ' original');
     }
@@ -186,14 +194,14 @@ test('an output put beside it leaves it heard, until its own outputs are patched
 test('its own effects are in its way out: a second one beside, with effects, changes nothing on the track, and goes whole', async () => {
   await put('fm6'); const a = await heard(), ins = JSON.stringify(M.song.tracks[1].inserts), tr = clone(M.song.tracks[1]); const name = await put2({ whole: 'chorus6' });
   assert.equal(JSON.stringify(M.song.tracks[1].inserts), ins); for (const k of ['mode', 'level', 'sends']) assert.deepEqual(clone(M.song.tracks[1][k]), tr[k], k); for (const k of ['gain', 'glide', 'glideMode', 'voices', 'keep', 'again', 'priority']) assert.deepEqual(M.song.tracks[1].patch[k], tr.patch[k], k); assert(same(a, await heard()));
-  const two = await put2({ whole: 'chorus6' }), fx = n => W.at(graph(), n).node.fx; assert.equal(fx(name)[0].type, 'BBD'); C.exec('rack.face', { name: two, set: { chI: 1, chII: 1 } }); assert.notDeepEqual(fx(two), fx(name), 'each has its own chorus');
+  const two = await put2({ whole: 'chorus6' }), fx = n => W.at(graph(), n).node.fx; assert.equal(fx(name)[0].type, 'MODLAB'); C.exec('rack.face', { name: two, set: { chI: 1, chII: 1 } }); assert.notDeepEqual(fx(two), fx(name), 'each has its own chorus');
   const out = R.rackOf(graph()).modules.find(m => m.name === name).jacks.filter(j => j.dir === 'out'); edit(g => out.forEach((j, i) => R.wire(g, MC.NODES, { from: j.node, out: j.port, to: 'out', in: i, add: 1 }))); assert(!same(a, await heard())); assert.deepEqual(net().slots.filter(q => /^fx:/.test(q.unit)).map(q => q.name), ['u ' + name + ' fx1']);
   await C.exec('rack.remove', { name }); await C.exec('rack.remove', { name: two }); assert(same(a, await heard())); assert.equal(JSON.stringify(M.song.tracks[1].inserts), ins);
 });
 
 test('a module that would put its effect on the whole track is not put beside one: there is a module that hears only what it is given', async () => {
   await put('fm6'); const was = clone(M.song.tracks[1]), def = catalog.modules.find(m => m.title === 'EURO SPRINGS'); assert.equal(await C.exec('rack.module', { def }), false); assert.match(A.rackError, /EURO SPRING/); assert.deepEqual(clone(M.song.tracks[1]), was);
-  assert.notEqual(await C.exec('rack.module', { effect: 'SPRING' }), false, A.rackError);
+  assert.notEqual(await C.exec('rack.module', { effect: 'VERBLAB' }), false, A.rackError);
 });
 
 test('another program of one instrument leaves the one beside it, and the track, as they are', async () => {
@@ -217,7 +225,7 @@ test('one put beside another is played as it is alone: its hold, its loudness an
 });
 
 test('a cord from an effect that all share moves a pitch and opens a gate', async () => {
-  await put('walnut'); const x = W.list(graph())[0]; assert.notEqual(await C.exec('rack.module', { effect: 'ROOM' }), false, A.rackError); const fx = R.rackOf(graph()).modules.find(m => m.name === 'ROOM' || /ROOM/.test(m.name)); const inL = fx.jacks.find(j => j.name === 'IN L'), outL = fx.jacks.find(j => j.name === 'OUT L');
+  await put('walnut'); const x = W.list(graph())[0]; assert.notEqual(await C.exec('rack.module', { effect: 'VERBLAB' }), false, A.rackError); const fx = R.rackOf(graph()).modules.find(m => /VERBLAB/.test(m.name)); const inL = fx.jacks.find(j => j.name === 'IN L'), outL = fx.jacks.find(j => j.name === 'OUT L');
   edit(g => { g.nodes.push({ id: 'l', type: 'LFO', mod: 'L', x: 0, y: 0, p: { hz: 5 } }); R.wire(g, MC.NODES, { from: 'l', out: 0, to: inL.node, in: 0 }); }); const a = await heard(.8); cord(outL, jackOf(x, 'PITCH')); assert(!same(a, await heard(.8)), 'the pitch hears it');
 });
 
@@ -238,7 +246,7 @@ test('a rack the engine cannot hold is refused before anything changes, and says
   await put('ensemble'); const text = JSON.stringify(graph()), g = clone(graph()), next = () => { const l = W.list(g); return l[l.length - 1]; }; let r = { error: '' }, k = 1; const b = (await R.run(file('sb-ensemble'), { lib })).built[0];
   // (each heard through the one before it, and each with a chorus of its own)
   for (; k < 24 && !r.error; ++k) { const to = next(), was = to.name; Object.assign(g, W.join(g, b, null).graph); const mine = next(), o = R.rackOf(g).modules.find(m => m.name === mine.name).jacks.find(j => j.dir === 'out'), i = R.rackOf(g).modules.find(m => m.name === was).jacks.find(j => j.name === 'LEVEL'); R.wire(g, MC.NODES, { from: o.node, out: o.port, to: i.node, in: i.port }); r = R.editOps(M.song, R.rackAt(M.song, 1), clone(g)); }
-  assert(k > 4 && k < 24, 'some fit, and there is an end to it: ' + k); assert.match(r.error, /at once|cords/); assert(!r.ops || !r.ops.length); assert.equal(JSON.stringify(graph()), text);
+  assert.equal(k, 5, 'four ensembles fit and the fifth is refused'); assert.match(r.error, /^This rack has four heavy effects,/); assert(!r.ops || !r.ops.length); assert.equal(JSON.stringify(graph()), text);
 });
 
 test('an instrument nothing is patched to costs nothing, and the only one heard is a voice of the track and no more', async () => {

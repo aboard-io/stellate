@@ -79,7 +79,7 @@ let reading = {
     "Reach Out I'll Be There, the Four Tops, 1966",
     "You Can't Hurry Love, the Supremes, 1966",
   ],
-  articles: ["Motown", "The Funk Brothers", "James Jamerson", "Soul music"],
+  articles: ["Music of Detroit", "The Funk Brothers", "James Jamerson", "Soul music"],
   sure: "well",
   own: ["The two songs named"],
 }

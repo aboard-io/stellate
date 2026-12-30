@@ -340,7 +340,8 @@ function columns(parent, kids, pictures) {
   const c = { v: 1, id, aspect, ids: [], up: [], rects: [], names: [],
     kind: [], kinds: [], color: [], colors: [], more: [], size: [], notes: [] };
   const box = Atlas.ground({ x: 0, y: 0, w: aspect, h: 1 });
-  const boxes = Atlas.rows(kids.map(() => 1), box);
+  // A wide, shallow Sounds shelf on a phone needs room for the modeled instrument families.
+  const boxes = Atlas.rows(kids.map((/** @type {{id: string}} */ n) => aspect > 2 && n.id === 'lib/sounds/@models' ? 3 : 1), box);
   function add(n, r, up) {
     c.ids.push(n.id);
     c.up.push(up);

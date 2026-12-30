@@ -107,7 +107,7 @@ module.exports = (H, assert) => {
   };
   T['spl-editor: spelling hints keep the failing line and decline ambiguous guesses'] = async () => {
     const P = window.S88Spl;
-    const source = fs.readFileSync(path.join(root, 'spl', A.splPaths['effects/tremolo'] + '.spl'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'spl-effects', 'tremolo.spl'), 'utf8');
     const parsed = P.parse(source.replace('DEPTH *', 'DETPH *'));
     assert(!parsed.ok && parsed.line === source.split('\n').findIndex(line=>line.includes('DEPTH *'))+1 && parsed.error.includes('Did you mean DEPTH?'), JSON.stringify(parsed));
     const run = src => P.run(src, A.splHost);

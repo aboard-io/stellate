@@ -33,9 +33,10 @@ module.exports = (H,assert) => {
     const root = {
       ...Object.fromEntries(['S88TuningLine','S88Octave','S88Lock','S88Heard'].map(name=>[name,Reflect.get(window,name)])),
       S88:{ ...M },S88L10n:window.S88L10n,
-      S88Web:{ exportRoms:async () => ({}) },
+      S88Web:{ engineTag:'?v=test', exportRoms:async () => ({}) },
     };
     class Worker {
+      constructor(/** @type {string} */ url) { assert.equal(url,'export-worker.js?v=test'); }
       postMessage({ smart }) { this.onmessage({ data:{ done:smart.song } }); }
       terminate() {}
     }

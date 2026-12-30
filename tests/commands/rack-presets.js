@@ -13,7 +13,10 @@ module.exports = (H, assert) => {
     const key = K.params(M.song, 1).find(p => p.name === 'HPF CUTOFF' || /hpf/.test(p.key)).key, knob = t => K.knob(M.song, t, key).value;
     C.exec('track.knob', { t: 1, key, value: 40 }); assert(is(1).changed);
     assert(await C.exec('instrument.saveAs', { name: 'Test bells' })); assert.deepEqual([is(1).name, is(1).mine, is(1).changed], ['Test bells', true, false]);
-    assert.equal(P.list('sb-chorus6').length, 2); assert.equal(await C.exec('instrument.saveAs', { name: 'Test bells' }), false, 'a name is not taken by mistake');
+    assert.deepEqual(P.list('sb-chorus6').map((/** @type {{id:string}} */ p) => p.id).sort(), [
+      'mine:instruments/Test bells', 'rack:sb-chorus6', 'rack:sb-chorus6-brass', 'rack:sb-chorus6-pad',
+      'rack:sb-chorus6-pluck', 'rack:sb-chorus6-strings', 'rack:sb-chorus6-sub-bass'
+    ]); assert.equal(await C.exec('instrument.saveAs', { name: 'Test bells' }), false, 'a name is not taken by mistake');
     // on a track of its own, with settings of its own
     const n = M.song.tracks.length; assert(await C.exec('instrument.add', { id: 'mine:instruments/Test bells' })); assert.equal(M.song.tracks.length, n + 1); assert.equal(Math.round(knob(n)), 40);
     C.exec('track.knob', { t: n, key, value: 20 }); assert.deepEqual([Math.round(knob(1)), is(1).changed, is(n).changed], [40, false, true]);

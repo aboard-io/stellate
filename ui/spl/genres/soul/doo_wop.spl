@@ -69,7 +69,7 @@ let reading = {
   where: "New York, Philadelphia, Baltimore, Chicago, Los Angeles",
   when: "From the late 1940s; at its height 1954 to 1961",
   from: ["the Ink Spots and Mills Brothers", "gospel quartets", "barbershop"],
-  led_to: ["girl groups", "Motown", "soul", "the Beach Boys' harmony"],
+  led_to: ["girl groups", "Detroit soul", "soul", "the Beach Boys' harmony"],
   hear: ["In the Still of the Night, the Five Satins, 1956", "Earth Angel, the Penguins, 1954"],
   articles: ["Doo-wop"],
   sure: "well",

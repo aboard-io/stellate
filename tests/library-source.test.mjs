@@ -457,9 +457,9 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   }
   const sounds = await see('lib/sounds');
   if (size.w === 390) {
-    assert(sounds.some(o => o.op === 'text' && o.role === 'face' && o.text === 'Modeled instruments'));
+    assert(marks(sounds, 'lib/sounds/@models').some(o => o.role === 'face' && o.text === 'Modeled instruments'));
   } else {
-    for (const id of ['models', 'neuron', 'kits'])
+    for (const id of ['models', 'voices', 'wave-cubes', 'kits'])
       assert(marks(sounds, 'lib/sounds/@' + id).some(o => o.role === 'note'), id);
   }
   await see('lib/genres');

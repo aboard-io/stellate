@@ -173,7 +173,7 @@ synthbook-additive-box-drag-across-16-harmonic-partials-1f = DRAG ACROSS 16 HARM
 # Handwriting on the drawing of 16 HARMONIC ADDITIVE.
 synthbook-additive-note-every-timbre-sum-of-sines = every timbre = sum of sines!
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 5 VOICE POLY-MOD.
-synthbook-legend-24db-curtis-ssm = 24dB SLOPE
+synthbook-legend-24db-slope = 24dB SLOPE
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
 synthbook-legend-3-phase-bbd-shimmer = 3-phase BBD shimmer
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL ORGAN.
@@ -509,7 +509,7 @@ synthbook-vector-about = Drag the ink puck across the A/B/C/D diamond to morph s
 # Heading of a part of the drawing of 4 CORNER VECTOR.
 synthbook-vector-box-a-b-c-d-vector-joystick = A/B/C/D vector joystick
 # Heading of a part of the drawing of 4 CORNER VECTOR.
-synthbook-vector-box-corner-mix-curtis-vcf = Corner mix & 24dB VCF
+synthbook-vector-box-corner-mix-24db-vcf = Corner mix & 24dB VCF
 # Beside the drawing of RADIOPHONIC BENCH.
 synthbook-radiophonic-about = A sound workshop of 1958: ring-modulate twin sine generators and spin them through a spliced tape loop.
 # Heading of a part of the drawing of RADIOPHONIC BENCH.

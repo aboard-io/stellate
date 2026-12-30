@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript-api';
+import { engineFiles } from './engine-files.mjs';
 import { build as web } from './web.mjs';
 
 /** Collect the same files for --check and for the static site.
@@ -58,10 +59,14 @@ function appFiles(root) {
 /** @param {string} root @param {string} stage */
 export function copyApps(root, stage) {
   fs.mkdirSync(stage, { recursive: true });
+  const release = engineFiles(root);
   for (const [file, source] of appFiles(root)) {
-    const dest = path.join(stage, file);
+    const pinned = file === 'apps/render.mjs' || file.startsWith('ui/s88engine.');
+    const dest = path.join(stage, pinned ? release.name(file) : file);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(source, dest);
+    if (file === 'apps/audio.mjs' || file === 'apps/render.mjs')
+      fs.writeFileSync(dest, release.link(fs.readFileSync(source)));
+    else fs.copyFileSync(source, dest);
   }
 }
 

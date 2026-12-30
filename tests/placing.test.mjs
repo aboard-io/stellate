@@ -20,7 +20,7 @@ await use(by('Drum and bass', 'grooves'), 1);
 assert.deepEqual([...notes(), S().bpm], [12, 1, 0, 0, 122], 'a line and a tempo of one\'s own stay');
 
 const bass = S().tracks[1].patch.name;
-for (const t of [0, 1]) await use(by('Boom snare', 'recipes'), t);
+for (const t of [0, 1]) await use(by('Boom snare', 'recordings'), t);
 assert.equal(S().tracks[1].patch.name, bass, 'a snare does not take the place of the bass');
 assert.match(g.padsOf(S().tracks[0])[1], /boom snare/i);
 await use(by('Riser', 'patches'), 0);
@@ -36,7 +36,7 @@ const first = q => B.found(q)[0].items[0];
 await B.use(first('tempo 96'), 0);
 assert.equal(S().bpm, 96);
 assert.equal(first('swing 60').told, 60);
-for (const q of ['812', 'kick 914', 'tempo 5000']) assert.equal(first(q).told, undefined, q);
+for (const q of ['88', 'kick 914', 'tempo 5000']) assert.equal(first(q).told, undefined, q);
 const more = B.again();
 assert(B.found('piano').length, 'what is listed is found while the lists are made again');
 await more;

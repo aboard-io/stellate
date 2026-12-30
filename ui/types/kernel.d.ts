@@ -327,6 +327,7 @@ interface S88DocApi {
   load(song: SongData | RawSong | string, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
+  receive(ops: Op[], label: string): boolean;
   seal(): void;
   /** a gesture under one hand: the step it began after, and everything since made one step */
   settle(ops: Op[], step?: HistoryEntry): boolean;
@@ -535,6 +536,7 @@ interface S88SchemaApi {
   holds(s: SongData | RawSong): string[];
   validate(song: SongData | RawSong): string[];
   checkOp(doc: SongData, op: Op, start?: SongData): string[];
+  checkRemote(next: Song, prev: Song): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;

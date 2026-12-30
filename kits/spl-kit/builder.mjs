@@ -1387,9 +1387,9 @@ export function validateBlueprint(blueprint) {
 
 /** @param {string} s */
 function splStr(s) {
-  // SPL only interprets newline, tab and quoted characters.
+  // Keep carriage returns intact through textarea newline normalization.
   return '"' + String(s).replaceAll('\\', '\\\\').replaceAll('"', '\\"')
-    .replaceAll('\n', '\\n').replaceAll('\t', '\\t') + '"';
+    .replaceAll('\r', '\\r').replaceAll('\n', '\\n').replaceAll('\t', '\\t') + '"';
 }
 
 /**
@@ -2211,18 +2211,25 @@ export function parseSplApp(source, opts = {}) {
         const l = evalExpr(expr.left, scopes);
         const r = evalExpr(expr.right, scopes);
         switch (expr.op) {
-          case '+':
+          case '+': {
             if (typeof l === 'number' && typeof r === 'number') return l + r;
-            if (Array.isArray(l) && Array.isArray(r)) return [...l, ...r];
-            return `${l === null ? 'none' : String(l)}${r === null ? 'none' : String(r)}`;
+            if (Array.isArray(l) && Array.isArray(r)) {
+              if (l.length + r.length > 2048) throw new Error('List exceeds maximum builder size (2048).');
+              return l.concat(r);
+            }
+            const left = l === null ? 'none' : String(l);
+            const right = r === null ? 'none' : String(r);
+            if (left.length + right.length > 65536) throw new Error('Text exceeds maximum builder size (65536).');
+            return left + right;
+          }
           case '-': return Number(l) - Number(r);
           case '*': return Number(l) * Number(r);
-          case '/': {
+          case '/':
+          case '%': {
             const d = Number(r);
             if (d === 0) throw new Error('Division by zero in SPL app source.');
-            return Number(l) / d;
+            return expr.op === '/' ? Number(l) / d : Number(l) % d;
           }
-          case '%': return Number(l) % Number(r);
           case '==': return JSON.stringify(l) === JSON.stringify(r);
           case '!=': return JSON.stringify(l) !== JSON.stringify(r);
           case '<': return Number(l) < Number(r);
@@ -2379,7 +2386,7 @@ export function blueprintToAppBundle(blueprint) {
     `export const app = createApp({ manifest, initial: { blueprint, spl: splText } });`,
     `const rootEl = document.getElementById('app');`,
     `if (rootEl && globalThis.S88SplBuilder) {`,
-    `  const workshop = await loadWorkshop();`,
+    `  const workshop = await loadWorkshop().catch(() => null);`,
     `  const mounted = globalThis.S88SplBuilder.mount(rootEl, {`,
     `    splKit,`,
     `    palette,`,

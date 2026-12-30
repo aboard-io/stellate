@@ -79,25 +79,17 @@ function onMessage(msg) {
     sendRaw({ t: 'presence' });
     return;
   }
-  if (msg.t === 'ops' && Array.isArray(msg.ops) && msg.ops.length) {
+  // Explicit Sync is a root edit. It gets no special load privileges.
+  const ops = msg.t === 'snapshot' && msg.song ? [window.S88Ops.set([],msg.song)] : msg.t === 'ops' && msg.ops;
+  if (Array.isArray(ops) && ops.length) {
     applyingRemote = true;
     try {
-      Doc.dispatch(msg.ops, { source: /** @type {any} */ ('remote'), history: false, label: 'JAM ' + (msg.name || 'PEER') });
-      J.opsRecv += msg.ops.length;
-    } finally {
-      applyingRemote = false;
-    }
-    return;
-  }
-  if (msg.t === 'snapshot' && msg.song) {
-    applyingRemote = true;
-    try {
-      Doc.load(msg.song, { source: 'remote' });
-      pushLog('Synced full song from ' + (msg.name || 'PEER'));
-      Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
-    } finally {
-      applyingRemote = false;
-    }
+      if (Doc.receive(ops, 'JAM ' + (msg.name || 'PEER'))) {
+        J.opsRecv += ops.length;
+        if (msg.t === 'snapshot') Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
+      }
+    } catch { pushLog('Invalid Jam edit'); }
+    finally { applyingRemote = false; }
     return;
   }
   if (msg.t === 'note' && typeof msg.n === 'number') {

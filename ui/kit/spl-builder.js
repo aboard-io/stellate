@@ -433,7 +433,7 @@
 
     function startBeatClock() {
       stopBeatClock();
-      const bpm = Math.max(40, Math.min(240, Number(runtimeState['bpm'] ?? 112)));
+      const bpm = Math.max(40, Math.min(240, (Number(runtimeState['bpm']) || 112)));
       const stepMs = Math.max(90, Math.round(60000 / bpm / 4));
       beatTimer = window.setInterval(() => {
         if (!playing) { stopBeatClock(); return; }
@@ -557,7 +557,7 @@
         if (act.bpm !== undefined) runtimeState['bpm'] = act.bpm;
         startBeatClock();
         if (typeof opts.onPlay === 'function') opts.onPlay(cloneBlueprint(bp), clone(runtimeState));
-        logAction(t('spl-builder-play-bpm', { bpm: Number(runtimeState['bpm'] ?? 112) }));
+        logAction(t('spl-builder-play-bpm', { bpm: (Number(runtimeState['bpm']) || 112) }));
         render();
         return;
       }
@@ -1054,7 +1054,7 @@
         );
       }
       if (k === 'view_transport') {
-        const bpm = Number(runtimeState['bpm'] ?? node.bpm ?? 112);
+        const bpm = Number(runtimeState['bpm'] ?? node.bpm) || 112;
         return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
           el('button', {
             type: 'button',
@@ -1651,7 +1651,7 @@
         el('button', {
           type: 'button',
           class: `pl-b ${playing ? 'pl-danger' : 'pl-primary'}`,
-          onClick() { fireAction(playing ? { do: 'stop' } : { do: 'play', bpm: Number(runtimeState['bpm'] ?? 112) }); },
+          onClick() { fireAction(playing ? { do: 'stop' } : { do: 'play', bpm: (Number(runtimeState['bpm']) || 112) }); },
         }, playing ? t('spl-builder-stop') : t('spl-builder-play')),
         el('button', {
           type: 'button',

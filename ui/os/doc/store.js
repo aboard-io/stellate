@@ -246,7 +246,7 @@ function singLimit(s) {
 }
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
-  if (away && o.source === 'remote') { late.push(() => { Doc.load(song, o); }); return true; }
+  if (o.source === 'remote') return Doc.dispatch([O.set([],song)], { source:'remote', history:false });
   let s;
   try { s = S.migrate(song); }
   catch (e) {
@@ -313,16 +313,34 @@ function ownStep(was, ops, inv) {
 // ops in: checked, applied, remembered. o: {label, history (default true), source ('user' | 'engine'), merge (a key:
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
-Doc.dispatch = (ops, o = {}) => {
-  if (!ops || !ops.length) return false;
-  ops = o.source === 'remote' ? O.clone(ops) : O.ours(ops);
-  if (away && o.source === 'remote') { late.push(() => { Doc.dispatch(ops, o); }); return true; }
+Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
+
+// Jam can reconstruct a sound load only at the boundary of a complete
+// patch, pad or kit. Never accept a marker or a root load from the wire.
+/** @param {unknown} value */
+function patch(value) {
+  const ops = O.get(value,['ops']);
+  return typeof O.get(value,['name']) === 'string' && (typeof O.get(value,['instrument','id']) === 'string' ||
+    Array.isArray(ops) && ops.length === 4 && ops.every(op => typeof op?.type === 'string'));
+}
+Doc.receive = (ops,label) => dispatch(O.clone(ops).map(op => {
+  if (op?.op !== 'set' || !Array.isArray(op.path)) return op;
+  const {path:p, value:v} = op;
+  if (p[0] !== 'tracks' || !Number.isInteger(p[1])) return op;
+  const one = p.length === 3 && p[2] === 'patch' || p.length === 4 && p[2] === 'kit' && Number.isInteger(p[3]);
+  const kit = p.length === 3 && p[2] === 'kit';
+  return (one && patch(v) || kit && Array.isArray(v) && v.every(patch)) ? O.replaceSound(p,v) : op;
+}), {source:'remote', history:false, label});
+
+/** @param {Op[]} ops @param {DispatchOpts} o @returns {boolean} */
+function dispatch(ops, o) {
+  if (!ops?.length || (o.source === 'remote' && ops.some(op => !Array.isArray(op?.path)))) return false;
+  if (away && o.source === 'remote') { late.push(() => { dispatch(ops, o); }); return true; }
   if (o.source !== 'engine' && Doc.refuseEdit?.()) return false;
   Doc.ensure(); Doc.sync();
   // (another song comes: what was only looked at does not go with this one)
+  if (look && o.source === 'remote') return without(() => dispatch(ops, o));
   if (!taking && ops.some(whole)) { if (away) out(); else Doc.lookDone(); }
-  // (somebody else has not seen it: what they do is done to the song without it)
-  else if (look && o.source === 'remote') return without(() => Doc.dispatch(ops, o));
   let d = M.song;
   // (OPS are the ones given, which a rule may know. MINE are the store's own)
   /** @type {Op[]} */
@@ -339,6 +357,10 @@ Doc.dispatch = (ops, o = {}) => {
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op, M.song); if (errs.length) return refuse(o, op, errs); const own = O.clone(op); d = O.apply(d, own); mine.push(own); }
     ops = ops.concat(more);
+  }
+  if (o.source === 'remote' && ops[0]) {
+    const errs = S.checkRemote(d,M.song);
+    if (errs.length) return refuse(o,ops[0],errs);
   }
   if (d.sections !== M.song.sections || d.scenes !== M.song.scenes || d.tracks !== M.song.tracks) {
     const problem = singLimit(d);
@@ -381,7 +403,7 @@ Doc.dispatch = (ops, o = {}) => {
   if (Doc.log) Doc.log.push({ ...(o.label !== undefined ? { label: o.label } : {}), ops, source: o.source || 'user' });
   changed(o.source || 'user', ops, recorded, { played: !!o.played, look: taking, ...(others !== undefined ? { others } : {}) });
   return true;
-};
+}
 /** a gesture that goes on: RECORDED, and STEP which undoes it, are part of the step TOP. Where they write the very places that the
  * last ones wrote, they take their place, and what undoes the first ones undoes them all: a long turn of a knob is one operation
  * forward and one back @param {HistoryEntry} top @param {Op[]} recorded @param {Op[]} step */

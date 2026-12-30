@@ -6,6 +6,7 @@
 #include "Mangles.h"
 #include <algorithm>
 #include <chrono>
+#include <optional>
 #include <cmath>
 #include <cctype>
 #include <cstdio>
@@ -395,18 +396,54 @@ void Studio::handsAt(const Json& edits) {
     }
 }
 
-// Validate a complete row on the control thread. A rejected load or
-// multi-knob edit must leave the document and the sounding plan together.
-static bool admittedLab(const Json& slot) {
-    const int type=insertTypeIndex(slot["type"].str("OFF"));
+static bool editItem(const Json& in, const Json& key) {
+    return key.isNumber() && in.isArray() && key.num() >= 0 && key.num() < double(in.size());
+}
+
+// Borrow the slot and the edit values for the duration of admission. The
+// cost and routing checks need the final knobs together, never the insert's
+// other state (which can include a whole Drone Lab or Tape Table).
+struct LabEdit {
+    const Json* type;
+    const Json* params;
+    const Json* knobs[insertCapacity]{};
+
+    bool checkAll;
+    explicit LabEdit(const Json& slot, bool whole = true)
+        : type(&slot["type"]), params(&slot["p"]), checkAll(whole) {}
+    void apply(const Json& e, size_t field) {
+        const auto& path = e[0];
+        if (path.size() == field) {
+            *this = LabEdit(e[1]);
+        } else if (path.size() == field+1) {
+            checkAll = true;
+            if (path[field].str() == "type") type = &e[1];
+            else {
+                params = &e[1];
+                std::fill_n(knobs, insertCapacity, nullptr);
+            }
+        } else if (path.size() == field+2 && path[field].str() == "p" &&
+                   e.size() > 1 && editItem(*params, path[field+1]) && path[field+1].num() < insertCapacity)
+            knobs[size_t(path[field+1].num())] = &e[1];
+    }
+};
+static bool admittedLab(const LabEdit& slot) {
+    const int type=insertTypeIndex(slot.type->str());
     if(!isLab(type)) return true;
+    // The price depends on the full settings. The old values and routes
+    // were admitted already unless the type or parameter list changed.
     float p[insertCapacity]{};
+    const int offset=lab::matrixOf(type);
+    bool routing=slot.checkAll;
     for(int k=0;k<insertKnobs(type);k++) {
-        p[k]=float(slot["p"][size_t(k)].num(insertUnset(type,k)));
+        const auto& value = slot.knobs[k] ? *slot.knobs[k] : (*slot.params)[size_t(k)];
+        p[k]=float(value.num(insertUnset(type,k)));
+        if(!slot.checkAll && !slot.knobs[k]) continue;
         if(!(p[k]>=0 && p[k]<=100)) return false;
+        if(k>=offset && k<offset+96) routing=true;
     }
     if(lab::cost(type,p)>1536) return false;
-    const int offset=lab::matrixOf(type);
+    if(!routing) return true;
     for(int row=0;row<32;row++) {
         unsigned seen=0;
         for(int j=row;j>=0 && j<32;) {
@@ -421,7 +458,7 @@ static bool admittedLab(const Json& slot) {
     return true;
 }
 static bool admittedRow(const Json& row) {
-    for(const auto& slot:row.items()) if(!admittedLab(slot)) return false;
+    for(const auto& slot:row.items()) if(!admittedLab(LabEdit(slot))) return false;
     return true;
 }
 bool admittedInstrument(const Json& patch); // Model.cpp, beside the voice catalogue
@@ -451,7 +488,7 @@ static bool admittedSound(const Json& sound) {
 }
 
 static bool admittedTrack(const Json& tr) {
-    if (!tr.isObject() || tr["mode"].num() == 2 || !admittedSound(tr)) return false;
+    if (!tr.isObject() || tr["mode"].num() == 2 || !admittedSound(tr) || !admittedRow(tr["inserts"])) return false;
     for (const auto& p : tr["patterns"].items()) {
         if (p.has("notes") && !p["notes"].isArray()) return false;
         if (p.has("subs") && !p["subs"].isArray()) return false;
@@ -487,7 +524,7 @@ static bool admittedDocument(const Json& doc) {
     if (doc["labs"].has("fourth") || !admittedRow(doc["mix"]["inserts"])) return false;
     bool room = false;
     for (const auto& tr : tracks.items())
-        if (!admittedTrack(tr) || !admittedHost(tr["host"], room) || !admittedRow(tr["inserts"])) return false;
+        if (!admittedTrack(tr) || !admittedHost(tr["host"], room)) return false;
     for (auto name : {"buses", "loss"}) for (const auto& tr : doc[name].items())
         if (!admittedRow(tr["inserts"]) || !admittedSound(tr)) return false;
     return true;
@@ -522,9 +559,6 @@ static bool replaceRows(const Json& edits, const Json& doc, Song& last, Engine& 
     return true;
 }
 
-static bool editItem(const Json& in, const Json& key) {
-    return key.isNumber() && in.isArray() && key.num() >= 0 && key.num() < double(in.size());
-}
 // Walk again for each change: one may have replaced the parent of the next.
 static Json* editParent(Json& root, const Json& path, size_t start = 0) {
     Json* at = &root;
@@ -556,14 +590,21 @@ static bool soundField(const std::string& field) {
 // Stage only affected tracks, never a song for an ordinary slider move.
 static bool admittedEdits(const Json& doc, const Json& edits) {
     if (!edits.isArray()) return false;
-    // Whole bus rows and legacy lab metadata are rare, and can affect other edits in the batch.
-    bool whole = false;
+    // Whole mixer rows and legacy lab metadata can affect other edits in the batch.
+    bool whole = false, replacesTrack = false, replacesRow = false, changesType = false;
     for (const auto& e : edits.items()) {
         const auto& path = e[0];
         const auto& root = path[0].str();
+        const size_t at = root == "mix" ? 1 : 2;
+        if (path[at].str() == "inserts") {
+            replacesRow |= path.size() == at+1;
+            changesType |= path.size() == at+2 || path[at+2].str() == "type";
+        }
         if (root == "v") return false;
         if (root == "tracks" && (path.size() < 2 || !editItem(doc["tracks"], path[1]))) return false;
-        if ((root == "labs" && (path.size() == 1 || path[1].str() == "fourth")) ||
+        if (root == "tracks" && path.size() == 2) replacesTrack = true;
+        if ((root == "mix" && path.size() == 1) ||
+            (root == "labs" && (path.size() == 1 || path[1].str() == "fourth")) ||
             ((root == "buses" || root == "loss") && (path.size() <= 2 || soundField(path[2].str()))))
             whole = true;
     }
@@ -572,13 +613,42 @@ static bool admittedEdits(const Json& doc, const Json& edits) {
         for (const auto& e : edits.items()) applyEdit(staged, e);
         return admittedDocument(staged);
     }
+    // Only structural replacements need staged rows. For ordinary edits
+    // keep the first slot on the stack, even for a batch of knobs.
+    const Json* first = nullptr;
+    std::optional<LabEdit> single;
+    std::map<const Json*, LabEdit> others;
+    std::map<const Json*, Json> rows;
     std::map<size_t, Json> changed;
     bool hosts = false;
     for (const auto& e : edits.items()) {
         const auto& path = e[0];
-        if (path[0].str() != "tracks") continue;
+        const auto& root = path[0].str();
+        const size_t fieldAt = root == "mix" ? 1 : 2;
+        if (path[fieldAt].str() == "inserts" &&
+            (root == "mix" || root == "buses" || root == "loss" || (root == "tracks" && !replacesTrack))) {
+            if (root != "mix" && !editItem(doc[root], path[1])) return false;
+            const auto& parent = root == "mix" ? doc[root] : doc[root][size_t(path[1].num())];
+            const size_t field = fieldAt+2;
+            if (path.size() > field && path[field].str() != "type" && path[field].str() != "p") continue;
+            if (!replacesRow) {
+                const auto& row = parent["inserts"];
+                if (!editItem(row, path[field-1])) return false;
+                const auto& slot = row[size_t(path[field-1].num())];
+                if (!changesType && !isLab(insertTypeIndex(slot["type"].str()))) continue;
+                if (!first) { first = &slot; single.emplace(slot, false); }
+                auto& edit = first == &slot ? *single : others.try_emplace(&slot, slot, false).first->second;
+                edit.apply(e, field);
+                continue;
+            }
+            auto& row = rows.try_emplace(&parent, parent["inserts"]).first->second;
+            if (path.size() == fieldAt + 1) row = e[1];
+            else applyEdit(row, e, fieldAt + 1);
+            continue;
+        }
+        if (root != "tracks") continue;
         const auto& field = path[2].str();
-        if (path.size() > 2 && !soundField(field) && field != "host" && field != "mode" && field != "patterns") continue;
+        if (path.size() > 2 && !soundField(field) && field != "inserts" && field != "host" && field != "mode" && field != "patterns") continue;
         const auto t = size_t(path[1].num());
         if (field == "patch" && path.size() > 3) {
             const auto& key = path[3].str();
@@ -595,6 +665,9 @@ static bool admittedEdits(const Json& doc, const Json& edits) {
         if (path.size() == 2) track = e[1];
         else applyEdit(track, e, 2);
     }
+    if (single && !admittedLab(*single)) return false;
+    for (const auto& item : others) if (!admittedLab(item.second)) return false;
+    for (const auto& row : rows) if (!admittedRow(row.second)) return false;
     for (const auto& row : changed) if (!admittedTrack(row.second)) return false;
     if (hosts) {
         bool room = false;
@@ -652,18 +725,23 @@ bool Studio::setValues(const Json& edits) {
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
     // Replan latency and storage before the new choice or Return is audible.
+    bool replan = false, labOnly = true;
     if(mixOnly && last) for(const Command& m:mixCmds) {
         const InsertRow* row=nullptr;
         if(m.a==MIX_TRK_INS_P && m.b>=0 && m.b<last->nTracks) row=&last->tracks[m.b].inserts;
         if(m.a==MIX_BUS_INS_P && m.b>=0 && m.b<last->nBuses) row=&last->buses[m.b].inserts;
         if(m.a==MIX_MST_INS_P) row=&last->mix.inserts;
-        if(row && row->has(m.c)) {
-            const auto& x=(*row)[m.c];
-            if(isLab(x.type) && (lab::steps(x.type,m.d) || m.d==157 || m.d==3))
-                return editSong(edits);
-        }
+        if (!row || !row->has(m.c) || !isLab((*row)[m.c].type)) labOnly = false;
+        else if (lab::steps((*row)[m.c].type,m.d) || m.d==157 || m.d==3) replan = true;
     }
-    if (!mixOnly) handsAt(edits); // (a mix move says it to the engine itself)
+    if (replan) {
+        // Publish the changed knobs together. Re-reading a track here would
+        // parse even unchanged USER instruments beside the Lab.
+        if (!labOnly || onParamFromSong) return editAdmitted(edits);
+        if (doc["v"].integer(0) < songFormat || !editFits()) return false;
+        tries = 4;
+    }
+    if (!mixOnly || replan) handsAt(edits); // (a mix move says it to the engine itself)
     if (videoOnly) { // the document kept in step, the engine's song as it is (a VIDEO fader's drag read the song each step)
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         return true;
@@ -676,6 +754,7 @@ bool Studio::setValues(const Json& edits) {
         for (const Command& mc : mixCmds) {
             if ((mc.a == MIX_TRK_SEND || mc.a == MIX_BUS_SEND) && (open(mc) > 0) != (mc.x > 0)) routes = routes || mc.a == MIX_BUS_SEND || eng->pdcSong(*last);
             applyMixField(*last, mc.a, mc.b, mc.c, mc.d, mc.x);
+            if (replan) continue; // no command ahead of its prepared snapshot
             eng->turned(*last, mc);
             eng->command(mc);
             if (onParamFromSong) {
@@ -690,8 +769,8 @@ bool Studio::setValues(const Json& edits) {
                 if (pi >= 0) onParamFromSong(pi, paramFromSong(*last, pi));
             }
         }
-        if (routes) {
-            last->orderBuses();
+        if (routes || replan) {
+            if (routes) last->orderBuses();
             auto snap = std::make_unique<Snapshot>();
             snap->song = *last;
             snap->bank = bnk;
@@ -714,11 +793,11 @@ bool Studio::setValues(const Json& edits) {
         handOver(std::move(snap));
         return true;
     }
-    if (localRows(edits,last.get())) return editSong(edits);
+    if (localRows(edits,last.get())) return editAdmitted(edits);
     if (!editFits()) return false;
     if (!patchOnly || last == nullptr) { // the whole song again, as setSong
         if (last) for (int t=0;t<last->nTracks;++t) if (last->tracks[t].patch.sampler)
-            return editSong(edits);
+            return editAdmitted(edits);
         Json before = doc;
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         Json edited = std::move(doc);
@@ -776,32 +855,10 @@ static bool heard(const Json& path) {
 // changed where it is and read from there, so the song is neither written as text nor read back from it, which was half
 // the time a whole song took. False, and nothing changed: a place that is not there (the page sends the song whole)
 bool Studio::editSong(const Json& edits) {
-    if (refusedHost.isObject() || !admittedEdits(doc, edits)) return false;
+    return !refusedHost.isObject() && admittedEdits(doc, edits) && editAdmitted(edits);
+}
+bool Studio::editAdmitted(const Json& edits) {
     if (!doc.isObject() || !edits.isArray() || doc["v"].integer(0) < songFormat) return false;
-    // Check individual edits as a group without copying a song for a slider.
-    std::vector<std::pair<const Json*,Json>> changed;
-    for(const auto& e:edits.items()) {
-        const auto& path=e[size_t(0)];
-        const Json* at=&doc;
-        for(size_t j=0;j<path.size();++j) {
-            const auto& key=path[j];
-            at=key.isString()?&(*at)[key.str()]:&(*at)[size_t(key.integer(-1))];
-            if(key.str("")!="inserts") continue;
-            if(j+1==path.size()) {if(!admittedRow(e[size_t(1)])) return false;break;}
-            if(j+2==path.size()) {if(!admittedLab(e[size_t(1)])) return false;break;}
-            at=&(*at)[size_t(path[j+1].integer(-1))];
-            if(path[j+2].str("")!="p" || !isLab(insertTypeIndex((*at)["type"].str("")))) break;
-            auto it=std::find_if(changed.begin(),changed.end(),[&](const auto& v){return v.first==at;});
-            if(it==changed.end()) {changed.emplace_back(at,*at);it=changed.end()-1;}
-            if(j+3==path.size()) it->second.set("p",e[size_t(1)]);
-            else if(auto p=it->second.find("p")) {
-                const auto k=size_t(path[j+3].integer(-1));
-                if(k<p->size()) p->at(k)=e[size_t(1)];
-            }
-            break;
-        }
-    }
-    for(const auto& entry:changed) if(!admittedLab(entry.second)) return false;
     std::vector<int> tracks;
     bool any = false, buses = false, progs = false, whole = false, lanes = false; // (what is read again)
     for (const Json& e : edits.items()) {

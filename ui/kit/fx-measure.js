@@ -346,8 +346,9 @@ if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScop
   try { root.importScripts('../faults.js'); } catch { /* it works without it */ }
   let engine = null;
   const start = async () => {
-    root.importScripts('../s88engine.js');
-    const wasm = await fetch('../s88engine.wasm').then(r => { if (!r.ok) throw new Error('No engine: ' + r.status); return r.arrayBuffer(); });
+    if (!root.location.search) throw Error('Reload Studio');
+    root.importScripts('../s88engine.js' + root.location.search);
+    const wasm = await fetch('../s88engine.wasm' + root.location.search, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('No engine: ' + r.status); return r.arrayBuffer(); });
     const m = await root.S88Engine({ wasmBinary: wasm, print() {}, printErr() {} });
     m._s88_init(SR, BLOCK);
     const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };

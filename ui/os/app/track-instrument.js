@@ -248,8 +248,8 @@ async function studioSong(id) {
     const tr = s.tracks[1];
     if (tr?.patch) {
       Object.assign(tr.patch,{cut:56,res:71,drive:43});
-      const echo = M.insert({type:'TAPE',mix:58});
-      echo.p.splice(0,4,62,54,46,50);
+      const echo = M.insert({type:'DELAYLAB',mix:58});
+      echo.p.splice(0,6,62,54,46,50,100,33);
       Object.assign(tr,M.gridOf(tr,[echo]));
     }
   } else if (id === 'synth-drop-lab') {
@@ -257,6 +257,13 @@ async function studioSong(id) {
     part(1,'Reese bass',1,[M.note({s:8,n:36,l:8})]);
   } else return null;
   return s;
+}
+
+// A body another track still plays cannot make room for the new instrument.
+/** @param {Song} song @param {number} t */
+function exclusiveSlot(song,t) {
+  const seats = window.S88Tabletop.stands, slot = seats.slotAt(song,t);
+  return slot >= 0 && seats.at(song,slot).length === 1 ? slot : -1;
 }
 
 /** Build the op list that puts a catalog sound (`sound.for`) onto track `t`.
@@ -372,6 +379,12 @@ async function buildOps(song, t, sound) {
     // The existing track supplies the part, including the singer's words.
     const T = window.S88Tabletop, seats = T.stands;
     let here = seats.read(song);
+    const old = exclusiveSlot(song,t);
+    if (here && old >= 0) {
+      const less = T.acts.take(here,{slot:old});
+      if (typeof less === 'string') return null;
+      here = less;
+    }
     let placed;
     if (body === 'robot') {
       // The robot has hammers but no strings. Let room.add position it
@@ -400,7 +413,6 @@ async function buildOps(song, t, sound) {
       ops.push(...H.soundOps(song,t,{ host, mode:0 }));
       if (tr.stands != null) ops.push(O.set(['tracks',t,'stands'],-1));
     }
-    ops.push(...seats.connect(O.applyAll(song,ops),t));
   } else if (kind === 'mine') {
     const sub = body.indexOf(':');
     const mineKind = sub >= 0 ? body.slice(0, sub) : '';
@@ -446,7 +458,7 @@ async function buildOps(song, t, sound) {
   if (plugins && plugins.length !== tr.extPlugins?.length) ops.push(O.set(['tracks', t, 'extPlugins'], plugins));
   if (!ops.length) return null;
 
-  // Strictly preserve notes, effects, mixer, and sends on track `t`
+  // Only Room may reroute the strip, after removing the departing kit.
   ops = stripPreserved(ops, t);
 
   // soundOps is also used for temporary overlays. A picker choice replaces the voice.
@@ -456,7 +468,8 @@ async function buildOps(song, t, sound) {
   if (mounted.mode === 3 || mounted.host && mounted.host.id !== 'rack') {
     ops.push(O.replaceSound(['tracks', t, 'patch'], M.patch({})));
   }
-  if (kind !== 'room' && tr.stands != null) ops.push(O.set(['tracks', t, 'stands'], -1));
+  if (kind === 'room') ops.push(...window.S88Tabletop.stands.connect(O.applyAll(song,ops),t));
+  else if (tr.stands != null) ops.push(O.set(['tracks', t, 'stands'], -1));
 
   // Track names belong to the musician. Remember the exact variant separately,
   // including kits whose pads do not carry the kit name.
@@ -526,8 +539,10 @@ function whyNot(c, a) {
   if (sound?.for.startsWith('room:')) {
     const T = window.S88Tabletop, here = T.stands.read(c.s);
     if (!here && c.s.tracks.length >= A.maxTracks()) return msg('tabletop-why-tracks');
-    const needed = sound.for === 'room:robot' && !here?.things.some(x => x.kind === 'piano') ? 2 : 1;
-    if (here && here.things.length + needed > T.MOST) return window.S88L10n.t('tabletop-why-full',{most:T.MOST});
+    const old = exclusiveSlot(c.s,t);
+    const kept = here?.things.filter(x => x.slot !== old) || [];
+    const needed = sound.for === 'room:robot' && !kept.some(x => x.kind === 'piano') ? 2 : 1;
+    if (kept.length + needed > T.MOST) return window.S88L10n.t('tabletop-why-full',{most:T.MOST});
   }
   if (sound && (sound.for.startsWith('racks:') || sound.for === 'family:rack')) {
     const old = window.S88Racks.rackAt(c.s, t);

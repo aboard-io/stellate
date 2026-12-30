@@ -280,10 +280,17 @@ const octaves = (/** @type {number} */ f, /** @type {number} */ base) => Math.lo
 // ---- 277 delay and 207 mixer: their tails the track's inserts
 {
   const d = await build('let o = osc258(r, "258")\nlet d = delay277(r, "277 DELAY")\npatch(o.outa, d.input)\npatch(d.out, r.out)');
-  ok(M.song.tracks[1].inserts.some(i => i.type === 'BBD') && rms(await hear(d.song), 0.2, 1) > 0, '277: the BBD insert on the rack\'s track, heard');
+  ok(M.song.tracks[1].inserts.some(i => i.type === 'DELAYLAB') && rms(await hear(d.song), 0.2, 1) > 0, '277: the DELAYLAB insert on the rack\'s track, heard');
   const x = await build('let o = osc258(r, "258")\nlet x = mixer207(r, "207 MIXER")\npatch(o.outa, x.in1)\npatch(o.outb, x.in4)\npatch(x.out, r.out)');
   const y = await hear(x.song);
-  ok(M.song.tracks[1].inserts.some(i => i.type === 'SPRING') && level(y, 110, 0.2, 1) > 0.3 * level(y, 165, 0.2, 1) && level(y, 165, 0.2, 1) > 0.3 * level(y, 110, 0.2, 1), '207: IN 1 and IN 4 mixed, the SPRING insert on the track');
+  ok(M.song.tracks[1].inserts.some(i => i.type === 'VERBLAB') && level(y, 110, 0.2, 1) > 0.3 * level(y, 165, 0.2, 1) && level(y, 165, 0.2, 1) > 0.3 * level(y, 110, 0.2, 1), '207: IN 1 and IN 4 mixed, the VERBLAB insert on the track');
+}
+
+{
+  await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
+  const result = await A.splRun(readFileSync(new URL('ui/spl/racks/west-cabinet-bell.spl', root), 'utf8'));
+  ok(result.ok, 'West cabinet bell runs');
+  assert.deepEqual(M.song.tracks[2].inserts.map(i => i.type), ['VERBLAB'], 'norepeats leaves only the 207');
 }
 
 // ---- the racks, from an empty machine as their files say

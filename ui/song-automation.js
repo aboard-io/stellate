@@ -169,33 +169,32 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
     return i>=0 && (field==='level' || field==='split')
       ? {lo:0,hi:100,half:1,path:[...home,'joins',i,field]} : null;
   }
-  // External hosted plug-in lanes: plugin:<slot>:<paramId> or plugin:<slot>:macro:<0..7>.
+  // Track inserts: a mix or one parameter, indexed by slot as in the engine.
+  const fx = /^insert:(\d+):(mix|\d+)$/.exec(pid);
+  if (fx) {
+    const i = Number(fx[1]), x = tr?.inserts?.[i], knob = fx[2];
+    if (!x || x.type === 'OFF' || (knob !== 'mix' && x.p?.[Number(knob)] == null)) return null;
+    return { ...out, hi:g.hi ?? 100, path:['tracks',t,'inserts',i,...(knob === 'mix' ? ['mix'] : ['p',Number(knob)])] };
+  }
+  // Explicit inst and pN disambiguate the two slot spaces. Legacy N prefers the instrument.
   if (pid.startsWith('plugin:')) {
-    if (!tr) return null;
-    const parts = pid.split(':');
-    const slot = Number(parts[1]);
-    if (!Number.isInteger(slot) || slot < 0 || slot > 14) return null;
-    const instIdx = Array.isArray(tr.extPlugins) ? tr.extPlugins.findIndex((/** @type {{ slot?: number } | null | undefined} */ p) => p && p.slot === slot) : -1;
-    const isInst = instIdx >= 0;
-    const hasIns = !!(tr.inserts && tr.inserts[slot] && tr.inserts[slot].ext);
-    if (!isInst && !hasIns) return null;
-    if (parts[2] === 'macro') {
-      const mIdx = Number(parts[3]);
-      if (!Number.isInteger(mIdx) || mIdx < 0 || mIdx > 7) return null;
-      const base = isInst ? ['tracks', t, 'extPlugins', instIdx] : ['tracks', t, 'inserts', slot, 'ext'];
-      return {
-        lo: g.lo ?? 0, hi: g.hi ?? 1, half: 1,
-        path: [...base, 'macros', mIdx],
-        pluginTarget: { track: t, slot, isMacro: true, macroIndex: mIdx, paramId: mIdx },
-      };
-    }
-    const paramId = Number(parts[2]);
-    if (!Number.isInteger(paramId) || paramId < 0 || paramId > 0xFFFFFFFF) return null;
-    const base = isInst ? ['tracks', t, 'extPlugins', instIdx] : ['tracks', t, 'inserts', slot, 'ext'];
+    const match = /^plugin:(inst|p?\d+):(macro:)?(\d+)$/.exec(pid);
+    if (!tr || !match) return null;
+    const [,key = '',macro,id] = match;
+    const slot = key === 'inst' ? -1 : Number(key.replace(/^p/, ''));
+    const paramId = Number(id);
+    if (slot > 14 || paramId > (macro ? 7 : 0xFFFFFFFF)) return null;
+    // Model.cpp picks one instrument, including old descriptors without a role.
+    const plugins = tr.extPlugins || [];
+    const chosen = Math.max(0,plugins.findIndex((/** @type {ExtPlugin} */ p) => p?.isInstrument || p?.slot === 0));
+    const instrument = plugins[chosen];
+    const inst = !key.startsWith('p') && instrument && (slot === -1 || instrument.slot === slot) ? chosen : -1;
+    if (inst < 0 && (slot < 0 || !tr.inserts?.[slot]?.ext)) return null;
+    const base = inst >= 0 ? ['tracks',t,'extPlugins',inst] : ['tracks',t,'inserts',slot,'ext'];
     return {
-      lo: g.lo ?? 0, hi: g.hi ?? 1, half: 1,
-      path: [...base, 'params', String(paramId)],
-      pluginTarget: { track: t, slot, isMacro: false, paramId },
+      lo:g.lo ?? 0, hi:g.hi ?? 1, half:1,
+      path:macro ? [...base,'macros',paramId] : [...base,'params',String(paramId)],
+      pluginTarget:{track:t,slot,isMacro:!!macro,paramId,...(macro ? {macroIndex:paramId} : {})},
     };
   }
   if (!mod && WHOLE[pid]) { const [path, lo, hi] = WHOLE[pid]; return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path }; }

@@ -7358,7 +7358,7 @@ synthbook-chorus6-note-i-ii-instant-1982-magic = I + II = instant 1982 magic
 synthbook-additive-about = Drag your pointer right across the 16 harmonic bars to sculpt bells, organs, reeds & formants by hand.
 synthbook-additive-box-drag-across-16-harmonic-partials-1f = DRAG ACROSS 16 HARMONIC PARTIALS (1f – 16f)
 synthbook-additive-note-every-timbre-sum-of-sines = every timbre = sum of sines!
-synthbook-legend-24db-curtis-ssm = 24dB SLOPE
+synthbook-legend-24db-slope = 24dB SLOPE
 synthbook-legend-3-phase-bbd-shimmer = 3-phase BBD shimmer
 synthbook-legend-3rd = 3RD
 synthbook-legend-904a-24db-slope = LADDER 24dB SLOPE
@@ -7526,7 +7526,7 @@ synthbook-polymod-instead = push 1..8!
 synthbook-polymod-note-40-patch-slots-saved = 40 patch slots saved!
 synthbook-vector-about = Drag the ink puck across the A/B/C/D diamond to morph seamlessly between four digital wave corners.
 synthbook-vector-box-a-b-c-d-vector-joystick = A/B/C/D vector joystick
-synthbook-vector-box-corner-mix-curtis-vcf = Corner mix & 24dB VCF
+synthbook-vector-box-corner-mix-24db-vcf = Corner mix & 24dB VCF
 synthbook-radiophonic-about = A sound workshop of 1958: ring-modulate twin sine generators and spin them through a spliced tape loop.
 synthbook-radiophonic-box-ring-modulator = Ring modulator
 synthbook-radiophonic-box-tape-loop-tank = Tape loop & tank

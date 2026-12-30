@@ -2570,6 +2570,8 @@ function mount(el, host) {
   let tracks = root.S88Doc.whos();
   function listen(why, ops, recorded, news) {
     if (news?.played || why === 'played') return;
+    // A restored board can have a different mark at the same index.
+    if (why === 'undo' || why === 'redo') { sel = []; notePick = null; }
     if (!mentioned && ops?.some(K.localCopy)) {
       mentioned=true; say(msg('sheet-local-copy'));
     }

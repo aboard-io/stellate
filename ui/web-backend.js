@@ -168,8 +168,11 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 // Buffer setting says while a song only plays, and close by while a hand plays, something is recorded or a clock is followed.
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
-/** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=1213', 'clockin.js?3', 'status.js?1', 'worklet.js?32'];
+/** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) @type {[string, ...string[]]} */
+const ENGINE = ['s88engine.js?v=1214', 'clockin.js?3', 'status.js?1', 'worklet.js?32'];
+// Pass the same query to workers so their imports match the compiled module.
+const engineTag = ENGINE[0].slice(ENGINE[0].indexOf('?'));
+const engineWasm = 's88engine.wasm' + engineTag;
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -384,7 +387,7 @@ async function boot() {
   const loaded = programs(ctx);
   if (phone && !studio) await window.S88Loading?.scripts; // (on a narrow line the page's own scripts come first, and the song is seen sooner)
   let size = 0; // (compiled while it comes, where the browser can)
-  [program] = await Promise.all([fetch(W + '?v=1162', { cache: 'no-store' }).then(async r => {
+  [program] = await Promise.all([fetch(engineWasm, { cache: 'no-store' }).then(async r => {
     if (!r.ok) throw new Error(W + ': ' + r.status);
     if (r.body && WebAssembly.compileStreaming && typeof TransformStream === 'function')
       return WebAssembly.compileStreaming(new Response(r.body.pipeThrough(new TransformStream({ transform(b, c) { L?.at(W, size += b.length); c.enqueue(b); } })), { headers: { 'Content-Type': 'application/wasm' } }));
@@ -1183,7 +1186,7 @@ async function withCompute(work) {
 }
 const computeEngine = () => compute || (compute = Promise.resolve(window.S88Later?.sure()).then(() => new Promise((resolve, reject) => {
   if (typeof Worker === 'undefined') return reject(new Error('no Worker'));
-  const w = new Worker('compute.js');
+  const w = new Worker('compute.js' + engineTag);
   w.onmessage = e => {
     const d = e.data || {};
     if (d.type === 'sungProgress') {
@@ -1300,15 +1303,15 @@ async function call(cmd, ...args) {
 async function exportRoms(/** @type {RawSong} */ song = M.song) {
   await (booted || (booted = boot()));
   if (banked) await banked.catch(() => {});
-  const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
+  const need = async (/** @type {string} */ f) => { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   const had = await Promise.all([...cardFilesFor(song)].map(async file => ({
     name: file.slice(6, -4), blob: await net(file)
   })));
-  return { program: program || await need('s88engine.wasm?v=1162').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...had, ...ownCards()] };
+  return { program: program || await need(engineWasm).then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...had, ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate, /** @type {RawSong} */ song = M.song) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1213'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = ENGINE[0]; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(song), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
@@ -1370,6 +1373,7 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
+  engineTag,
   memoryMiB: MEMORY, statusOrder,
   // Count borrowers without handing a test a reference to their nodes.
   get guestCount() { return guests.size; },
