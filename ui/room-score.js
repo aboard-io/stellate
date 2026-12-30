@@ -311,7 +311,7 @@ window.S88Rooms.made.score = async (el, g) => {
   const larger = () => scale() < MOST - 0.01, smaller = () => scale() > LEAST + 0.01;
   const defaultSize = () => paper.clientWidth < 600 ? 1.38 : 1.65;
   const scale = () => K || defaultSize();
-  /** @typedef {{bar:number, staff:number, offset:number, x:number, y:number}} Anchor */
+  /** @typedef {{bar:number, staff:number, offset:number, y:number}} Anchor */
   /** @type {ReturnType<typeof beginZoom> | null} */
   let zoom = null;
   let timer = 0, frame = 0, touching = false;
@@ -342,9 +342,17 @@ window.S88Rooms.made.score = async (el, g) => {
     cancelReflow();
     const z = zoom ??= beginZoom();
     own = performance.now();
-    const next = times ? clamp(scale() * times, LEAST, MOST) : defaultSize();
+    const size = defaultSize();
+    const wanted = times ? clamp(scale() * times, LEAST, MOST) : size;
+    const next = Math.abs(wanted - size) < 1e-12 ? size : wanted;
     K = times ? next : 0;
     const by = next / (z.size * z.ratio);
+    // Turning the wheel or pressing a key mid-drag must not move the
+    // staff away from the held note.
+    if (dragOp?.kind === 'pitch') {
+      x = x0 = dragOp.clientX;
+      y = y0 = dragOp.clientY;
+    }
     z.x = x == null ? paper.clientWidth / 2 : x - z.left;
     z.y = y == null ? paper.clientHeight / 2 : y - z.top;
     const px = x0 == null ? z.x : x0 - z.left;
@@ -352,14 +360,19 @@ window.S88Rooms.made.score = async (el, g) => {
     z.dx = z.x - (px - z.dx) * by;
     z.dy = z.y + z.scroll - (py + z.scroll - z.dy) * by;
     z.ratio = next / z.size;
-    roll.style.transform = `translate(${z.dx}px,${z.dy}px) scale(${z.ratio})`;
+    transform(z);
+    updateZoomButtons();
     if (!touching) timer = window.setTimeout(settle, 160);
+  }
+
+  function transform(/** @type {ReturnType<typeof beginZoom>} */ z) {
+    roll.style.transform = `translate(${z.dx}px,${z.dy}px) scale(${z.ratio})`;
   }
 
   /** @param {ReturnType<typeof beginZoom>} z */
   function anchorAt(z) {
     const x = (z.x - z.dx) / z.ratio;
-    const y = (z.y + paper.scrollTop - z.dy) / z.ratio;
+    const y = scoreY(z.y);
     let best = Infinity;
     /** @type {Anchor|null} */
     let anchor = null;
@@ -369,11 +382,11 @@ window.S88Rooms.made.score = async (el, g) => {
       best = distance;
       const staff = c.got.geom.staffAtY(y - c.y);
       anchor = { bar: c.got.geom.barAtX(x).barIndex, staff: staff.staffIdx,
-        offset: (y - c.y - staff.topY) / c.scale, x: z.x, y: z.y };
+        offset: (y - c.y - staff.topY) / c.scale, y: z.y };
     }
     if (best > paper.clientHeight * .45) {
       const c = atOrBefore(chunks, y, 'y');
-      if (c) return { bar: c.barOffset, staff: 0, x: 0, y: z.y,
+      if (c) return { bar: c.barOffset, staff: 0, y: z.y,
         offset: (y - c.y - c.tops[0]) / c.scale };
     }
     return anchor;
@@ -381,25 +394,24 @@ window.S88Rooms.made.score = async (el, g) => {
 
   function settle() {
     cancelReflow();
-    if (!zoom || !wrap || touching) return;
+    if (!zoom || !wrap || touching || dragOp) return;
     if (zoom.size === scale() && !zoom.dx && !zoom.dy) {
       stopZoom();
       look();
-      updateZoomButtons();
       return;
     }
     const anchor = anchorAt(zoom);
     if (!anchor) { stopZoom(); return; }
     const plan = wrap(false, anchor);
     function slice() {
-      if (dragOp) { frame = requestAnimationFrame(slice); return; }
+      frame = 0;
+      if (dragOp) return;
       const until = performance.now() + 5;
       do {
         const step = plan.next();
         if (step.done) {
           if (!step.value) { stopZoom(); look(); }
           else refresh();
-          updateZoomButtons();
           return;
         }
       } while (performance.now() < until);
@@ -409,7 +421,7 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // ---- DOM Skeleton
-  const paper = h('div', { class: 'paper', tabindex: 0, role: 'application', 'aria-label': msg('score-score-press-a-note-to-choose'), 'data-scroll': 'score' });
+  const paper = h('div', { class: 'paper', tabindex: 0, role: 'application', 'data-scroll': 'score' });
   const bar = h('div', { class: 'rbar' });
   const mid = h('div', { class: 'mid fill' }, paper);
   const status = h('span', { class: 'pl-sr', 'aria-live': 'polite', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' } });
@@ -432,7 +444,7 @@ window.S88Rooms.made.score = async (el, g) => {
     return Math.max(0, barStartSteps.length - 1);
   }
 
-  /** @type {((all:boolean, anchor:Anchor|null) => Generator<void, boolean>) | null} */
+  /** @type {((all:boolean, anchor:Anchor|null, print?:System[]) => Generator<void, boolean>) | null} */
   let wrap = null;
 
   /** Build ScoreDoc via S88Score.fromSong(S(), { preserveRepeats: true }) and partition into virtualized bar chunks */
@@ -620,34 +632,35 @@ window.S88Rooms.made.score = async (el, g) => {
       ? h('p', { class: 'rnone' }, msg('score-no-notes-in-this-part-write')) : null;
     if (hint) roll.append(hint);
     const firstY = 16 + (hint ? hint.offsetHeight + 12 : 0);
-    wrap = function* (all, anchor) {
-      const w = width(), k = scale(), height = paper.clientHeight;
-      const lines = [], index = [];
+    wrap = function* (all, anchor, print) {
+      const w = width(), height = paper.clientHeight;
+      // A pitch edit may repaint under a held pointer. Keep the original
+      // layout scale beneath the transform until that drag is released.
+      const k = !anchor && !print && zoom ? zoom.size : scale();
+      const lines = print ?? [], index = [];
       const clefs = staves.map(sf => sf.clef);
       const header = (/** @type {number} */ fifths) => 84 + Math.abs(fifths) * 9;
       const compact = (/** @type {number} */ i) => 17 + Math.max(2, columns[i].size) * 16;
       let y = firstY;
-      let limit = meta.length, justifyLast = false;
       for (let b = 0; b < meta.length;) {
         const start = barStartSteps[b] ?? 0, first = meta[b];
         let need = header(first.fifths), end = b;
         do { need += widths[end++]; }
-        while (end < limit && (need + widths[end]) * k <= w);
+        while (end < meta.length && (need + widths[end]) * k <= w);
         // Two simple measures can share a line at phone size. Keep the
         // staff size and allow at least two spaces per onset after the key.
-        if (w < 600 && end === b + 1 && end < limit &&
+        if (w < 600 && end === b + 1 && end < meta.length &&
             plain[b] && plain[end] && !meta[end].showMeter &&
             first.fifths === meta[end].fifths &&
             columns[b].size <= 4 && columns[end].size <= 4) {
           const pair = header(first.fifths) + compact(b) + compact(end);
           if (pair * k <= w) { need = pair; ++end; }
         }
-        if (limit === meta.length && end + 1 === meta.length && end - b > 2 &&
+        if (end + 1 === meta.length && end - b > 2 &&
             (widths[end - 1] + widths[end] + 84) * k <= w) {
           need -= widths[--end];
         }
         const size = Math.min(k, Math.max(.85, w / need));
-        const pinned = anchor && anchor.bar >= b && anchor.bar < end;
         const opts = {
           start, steps: (barStartSteps[end] ?? total) - start,
           barSteps: m.steps, barOffset: b, barCount: end - b,
@@ -655,7 +668,6 @@ window.S88Rooms.made.score = async (el, g) => {
           fifths: first.fifths, minor: first.minor ?? Score.minorish(scaleName),
           showMeter: first.showMeter, last: end === meta.length,
           systemWidth: w, scale: size, y, font, clefs: clefs.slice(),
-          justifyLast,
           chordNames: sees.chords ? named(start, barStartSteps[end] ?? total) : [],
           musicFont: true, fingers: sees.fingers, chords: sees.chords,
         };
@@ -663,27 +675,13 @@ window.S88Rooms.made.score = async (el, g) => {
         const sameBars = old?.barOffset === b && old.barCount === end - b;
         // Only joined stems can change vertical spacing with justification.
         let measured;
-        if (old && matches(old, opts) && (!pinned || old.ends.length)) measured = old;
-        else if (sameBars && !old.beamed && !pinned) measured = scaled(old, size);
+        if (old && matches(old, opts)) measured = old;
+        else if (sameBars && !old.beamed) measured = scaled(old, size);
         else measured = Engrave.measureWindow(systemStaves(opts), opts);
         if (!measured) return false;
-        const { height: high, gapAfter, tops, ends, beamed } = measured;
-        const c = { ...opts, height: high, gapAfter, tops, ends, beamed };
+        const { height: high, gapAfter, tops, beamed } = measured;
+        const c = { ...opts, height: high, gapAfter, tops, beamed };
         yield;
-        // Move a break before or after the bar if it would leave the pointer.
-        if (pinned) {
-          const i = anchor.bar - b;
-          if (i && anchor.x < (ends[i - 1] ?? 0)) {
-            limit = anchor.bar;
-            continue;
-          }
-          if (anchor.x >= (ends[i] ?? w)) {
-            if (anchor.bar + 1 < end) { limit = anchor.bar + 1; continue; }
-            if (opts.last && !justifyLast) { justifyLast = true; continue; }
-          }
-        }
-        limit = meta.length;
-        justifyLast = false;
         for (const bar of c.barMeta) for (const cc of bar.clefChanges || []) {
           staves.forEach((sf, i) => {
             if (cc.partId === sf.partId && (cc.staff || 1) === sf.staffNum) clefs[i] = cc;
@@ -696,16 +694,14 @@ window.S88Rooms.made.score = async (el, g) => {
         y += c.height + c.gapAfter;
         b = end;
       }
+      if (print) return true;
       let scroll = 0;
       if (anchor) {
         const line = index[anchor.bar];
         if (!line) return false;
         const staffY = line.tops[anchor.staff] ?? 0;
         const top = line.y + staffY + anchor.offset * line.scale - anchor.y;
-        const pad = Math.max(0, -top);
-        if (pad) for (const c of lines) c.y += pad;
-        scroll = top + pad;
-        y = Math.max(y + pad, scroll + height);
+        scroll = clamp(top, 0, Math.max(0, Math.ceil(y) - height));
         yield* replaceWindow(lines, index, scroll, height, hint);
       }
       roll.style.height = Math.ceil(y) + 'px';
@@ -714,7 +710,10 @@ window.S88Rooms.made.score = async (el, g) => {
       systemAt = index;
       return true;
     };
-    const plan = wrap(tryAll, null);
+    return finish(wrap(tryAll, null));
+  }
+
+  function finish(/** @type {Generator<void, boolean>} */ plan) {
     let step = plan.next();
     while (!step.done) step = plan.next();
     return step.value;
@@ -746,15 +745,14 @@ window.S88Rooms.made.score = async (el, g) => {
   /** @param {System} old @param {ScoreRenderOptions} next */
   function matches(old, next) {
     return old.barOffset === next.barOffset && old.barCount === next.barCount &&
-      old.scale === next.scale && old.systemWidth === next.systemWidth &&
-      old.justifyLast === next.justifyLast;
+      old.scale === next.scale && old.systemWidth === next.systemWidth;
   }
 
   /** @param {System} old @param {number} size */
   function scaled(old, size) {
     const ratio = size / old.scale;
     return { height: old.height * ratio, gapAfter: old.gapAfter * ratio,
-      tops: old.tops.map(y => y * ratio), ends: [], beamed: false };
+      tops: old.tops.map(y => y * ratio), beamed: false };
   }
 
   const width = () => Math.max(200, paper.clientWidth);
@@ -825,8 +823,11 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   function look() {
-    if (zoom) return;
-    const wanted = new Set(nearby(chunks, systemAt, paper.scrollTop, paper.clientHeight));
+    if (!zoom) mountWindow(paper.scrollTop, paper.clientHeight);
+  }
+
+  function mountWindow(/** @type {number} */ top, /** @type {number} */ height) {
+    const wanted = new Set(nearby(chunks, systemAt, top, height));
     for (const c of mounted) if (!wanted.has(c)) {
       c.el.remove();
       c.el = c.got = c.lit = null;
@@ -845,7 +846,9 @@ window.S88Rooms.made.score = async (el, g) => {
     drawSelBars();
   }
 
-  const visibleBar = () => atOrBefore(chunks, paper.scrollTop + 12, 'y')?.barOffset || 0;
+  const scoreY = (/** @type {number} */ y) =>
+    (paper.scrollTop + y - (zoom?.dy ?? 0)) / factor();
+  const visibleBar = () => atOrBefore(chunks, scoreY(12), 'y')?.barOffset || 0;
   function reveal(c) {
     if (!c) return;
     const margin = clamp(paper.clientHeight - c.height, 0, 12);
@@ -889,8 +892,17 @@ window.S88Rooms.made.score = async (el, g) => {
     return out;
   }
 
+  function heldStaff() {
+    if (dragOp?.kind !== 'pitch' || !dragOp.tgt) return;
+    const c = systemAt[dragOp.bar];
+    const staff = c?.tops[dragOp.tgt.staffIdx];
+    return c && staff != null ? c.y + staff : undefined;
+  }
+
   function engrave() {
-    stopZoom();
+    const held = zoom ? heldStaff() : undefined;
+    if (zoom && held != null) cancelReflow();
+    else stopZoom();
     const anchor = visibleBar();
     const delta = paper.scrollTop - (systemAt[anchor]?.y || 0);
     const atTop = !paper.scrollTop || !systemAt[anchor];
@@ -899,7 +911,7 @@ window.S88Rooms.made.score = async (el, g) => {
     paper.replaceChildren(sheet);
     // Only try All once, after the toolbar has taken its share of the
     // page. Stop at the first system if the score is too tall.
-    const initial = opening && paper.clientHeight && paper.clientWidth;
+    const initial = opening && paper.clientHeight > 0 && paper.clientWidth > 0;
     if (initial) opening = false;
     if (lay(initial && st.all) === false) {
       st.all = false;
@@ -907,8 +919,18 @@ window.S88Rooms.made.score = async (el, g) => {
       draw();
       return;
     }
-    paper.scrollTop = atTop ? 0 : (systemAt[anchor]?.y || 0) + delta;
-    look();
+    if (zoom && wrap) {
+      // Ledger lines and new onsets can move even the original staff.
+      const staff = heldStaff();
+      if (held != null && staff != null) zoom.dy += (held - staff) * zoom.ratio;
+      transform(zoom);
+      paper.scrollTop = zoom.scroll;
+      mountWindow(scoreY(0), paper.clientHeight / factor());
+    } else {
+      if (zoom) stopZoom();
+      paper.scrollTop = atTop ? 0 : (systemAt[anchor]?.y || 0) + delta;
+      look();
+    }
   }
 
   const listOf = t => {
@@ -974,7 +996,7 @@ window.S88Rooms.made.score = async (el, g) => {
         const ink = c.el.querySelector('.ink'), ir = ink.getBoundingClientRect();
         const ratio = factor(), lx = (clientX - ir.left) / ratio;
         if (lx > c.got.bars.at(-1).x1) return null;
-        return { c, ink, lx, ly: (clientY - ir.top) / ratio, inkRect: ir, ratio };
+        return { c, lx, ly: (clientY - ir.top) / ratio, ratio };
       }
     }
     return null;
@@ -983,7 +1005,7 @@ window.S88Rooms.made.score = async (el, g) => {
   function staffTargetAt(clientX, clientY) {
     const hit = chunkAtClient(clientX, clientY);
     if (!hit || !hit.c.got?.geom) return null;
-    const { c, lx, ly, inkRect } = hit, geom = c.got.geom;
+    const { c, lx, ly } = hit, geom = c.got.geom;
     const barBox = geom.barAtX(lx) || c.got.bars?.[0];
     const staffBox = geom.staffAtY(ly) || c.got.staffBoxes?.[0];
     if (!barBox || !staffBox) return null;
@@ -1009,9 +1031,7 @@ window.S88Rooms.made.score = async (el, g) => {
       ? geom.pitchToY(staffBox.staffIdx, sf.first.part?.keys?.[midi] ?? midi)
       : geom.pitchToY(staffBox.staffIdx, midi, st.acc, localBi);
     return {
-      c,
-      geom,
-      inkRect, ratio: hit.ratio,
+      c, ratio: hit.ratio,
       barIdx: barBox.barIndex,
       localBi,
       staffIdx: staffBox.staffIdx,
@@ -1095,12 +1115,19 @@ window.S88Rooms.made.score = async (el, g) => {
       return;
     }
     if (dragOp.kind === 'pitch' && dragOp.tgt) {
+      dragOp.clientX = ev.clientX;
+      dragOp.clientY = ev.clientY;
       const dy = ev.clientY - dragOp.startY, dx = ev.clientX - dragOp.startX;
       if (!dragOp.moved && Math.hypot(dx, dy) < 5) return;
       dragOp.moved = true;
-      const geom = dragOp.tgt.geom, inkRect = dragOp.tgt.inkRect;
-      const ly = (ev.clientY - inkRect.top) / dragOp.tgt.ratio;
-      const np = geom.yToPitch(dragOp.tgt.staffIdx, ly, dragOp.tgt.localBi);
+      // A zoom or a note edit can move or replace the ink since pointerdown.
+      const c = systemAt[dragOp.bar];
+      const ink = c?.el?.querySelector('.ink');
+      const geom = c?.got?.geom;
+      if (!ink || !geom) return;
+      const ly = (ev.clientY - ink.getBoundingClientRect().top) / factor();
+      const np = geom.yToPitch(dragOp.tgt.staffIdx,
+        ly + (dragOp.grip ?? 0), dragOp.bar - c.barOffset);
       const nextMidi = dragOp.tgt.drums
         ? clamp(dragOp.baseMidi - Math.round(dy / (6 * dragOp.tgt.ratio)),
           0, M.padsOf(S().tracks[dragOp.t]) - 1)
@@ -1167,6 +1194,8 @@ window.S88Rooms.made.score = async (el, g) => {
 
   paper.addEventListener('pointerdown', ev => {
     if (ev.button !== 0 || !total || touching || ev.isPrimary === false) return;
+    // The paper survives edits that replace the touched SVG.
+    if (ev.pointerType === 'touch') paper.setPointerCapture?.(ev.pointerId);
     const hit = chunkAtClient(ev.clientX, ev.clientY);
     const noteHit = noteHitAt(ev, hit);
     const restEl = ev.target.closest?.('.score-rest');
@@ -1212,7 +1241,12 @@ window.S88Rooms.made.score = async (el, g) => {
         ...(st.tuplet ? { tup: [3, 2] } : {}),
       };
       const mergeId = 'score.put.' + ++gesture;
+      // The command can synchronously notify the room before it returns.
+      const held = { kind: 'pitch', tgt, bar: tgt.barIdx,
+        clientX: ev.clientX, clientY: ev.clientY };
+      dragOp = held;
       const res = run('notation.note.put', putArgs, mergeId);
+      dragOp = null;
       if (res !== false) {
         const curSel = Not?.getSelection?.();
         const first = curSel?.notes?.[0];
@@ -1221,12 +1255,10 @@ window.S88Rooms.made.score = async (el, g) => {
           M.noteOn(tgt.t,pitch,100);
           syncSelection([{ ...first, attack:first.step, patS:first.s, k: doc.bars[tgt.barIdx]?.sectionIdx ?? 0, s: barStartSteps[tgt.barIdx] + tgt.stepInBar, bar: tgt.barIdx }], tgt.barIdx, tgt.barIdx, [tgt.t]);
           dragOp = {
-            kind: 'pitch',
+            ...held,
             t: first.t,
             p: first.p,
-            bar: tgt.barIdx,
             idxs: [first.i],
-            tgt,
             baseMidi: tgt.midi,
             curMidi: pitch,
             curDs: 0,
@@ -1238,11 +1270,12 @@ window.S88Rooms.made.score = async (el, g) => {
           };
         }
       }
+      if (!dragOp) resumeZoom();
       return;
     }
 
     // Select tool
-    if (noteHit?.o) {
+    if (hit && noteHit?.o) {
       const o = noteHit.o;
       paper.focus({ preventScroll: true });
         const group=st.phrase?.notes;
@@ -1254,6 +1287,7 @@ window.S88Rooms.made.score = async (el, g) => {
           const tgt = staffTargetAt(ev.clientX, ev.clientY);
           dragOp = {
             kind: 'pitch',
+            clientX: ev.clientX, clientY: ev.clientY,
             t: o.t,
             p: o.p,
             bar: o.bar ?? st.at?.bar ?? tgt?.barIdx,
@@ -1261,6 +1295,9 @@ window.S88Rooms.made.score = async (el, g) => {
             click: held ? o : null,
             idxs: [o.i],
             tgt,
+            grip: tgt && !tgt.drums
+              ? hit.c.got.geom.pitchToY(tgt.staffIdx, o.n, o.sp, tgt.localBi) - hit.ly
+              : 0,
             baseMidi: o.n,
             curMidi: o.n,
             curDs: 0,
@@ -1279,12 +1316,18 @@ window.S88Rooms.made.score = async (el, g) => {
     dragOp = { kind: 'marquee', x0, y0, x1: x0, y1: y0, clientX: ev.clientX, clientY: ev.clientY, shift: ev.shiftKey };
   });
 
+  function resumeZoom() {
+    if (zoom && !frame && !timer) settle();
+  }
+
   const onPointerUp = ev => {
     if (!dragOp) return;
     const op = dragOp;
     dragOp = null;
+    resumeZoom();
     marqueeEl.hidden = true;
     if (op.sounding != null) M.noteOff(op.t, op.sounding);
+    if (ev.type === 'pointercancel') return;
     if (op.click && !op.moved && ev.type==='pointerup') take(op.click);
     if (op.kind === 'marquee') {
       const dist = Math.hypot(op.x1 - op.x0, op.y1 - op.y0);
@@ -1710,7 +1753,14 @@ window.S88Rooms.made.score = async (el, g) => {
   function beforePrint() {
     if (printed || !el.isConnected || !el.getClientRects().length) return;
     const pages = h('div', { class: 'sc-print' });
-    for (const c of chunks) {
+    // Print can arrive between glide frames. Lay out the requested size
+    // independently so the pending screen reflow keeps its scroll anchor.
+    let lines = chunks;
+    if (zoom && wrap) {
+      lines = [];
+      if (!finish(wrap(false, null, lines))) return;
+    }
+    for (const c of lines) {
       const got = Win.engrave(systemStaves(c), c);
       if (got) {
         const line = h('div');
@@ -1830,7 +1880,9 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   function draw() {
-    const act = document.activeElement, was = act && bar.contains(act) ? act.dataset.k : null;
+    paper.setAttribute('aria-label', msg('score-score-press-a-note-to-choose'));
+    const act = document.activeElement;
+    const was = act && bar.contains(act) ? act.getAttribute('data-k') : null;
     const menu = { 'aria-haspopup': 'menu' };
     const all = button('staff-all', msg('notes-all'), () => choosePart(-1),
       { 'aria-pressed': String(!!st.all) });
@@ -1860,7 +1912,7 @@ window.S88Rooms.made.score = async (el, g) => {
       id, label: msg(id === 'chords' ? 'score-chords' : 'score-fingering'),
       check: true, on: sees[id], go: () => { sees[id] = !sees[id]; draw(); },
     }));
-    const zoom = [
+    const zoomTools = () => [
       { id: 'smaller', label: msg('score-smaller'), sign: '−', off: !smaller(),
         go: () => resize(1 / STEP) },
       { id: 'larger', label: msg('score-larger'), sign: '+', off: !larger(),
@@ -1880,14 +1932,14 @@ window.S88Rooms.made.score = async (el, g) => {
       const more = button('more', msg('app-more'), at => P.menu(at, [
         { label: msg('score-note-opts') + (detail ? ' ' + detail : ''),
           sub: true, go: () => openNoteOptsMenu(at) },
-        '-', ...toggles, ...zoom, '-',
+        '-', ...toggles, ...zoomTools(), '-',
         ...menus.map(([, label, open]) => ({ label, sub: true, go: () => open(at) })),
       ], { label: msg('app-more') }), menu);
       bar.replaceChildren(who, txBtn, values, more, toolChoice);
     } else {
       const page = h('div', { class: 'sc-grp' },
         toggles.map(q => button(q.id, q.label, q.go, { 'aria-pressed': String(q.on) })),
-        zoom.map(q => button(q.id, q.sign, q.go, { title: q.label,
+        zoomTools().map(q => button(q.id, q.sign, q.go, { title: q.label,
           'aria-label': q.label, 'aria-disabled': String(q.off) })));
       bar.replaceChildren(who, toolChoice, txBtn, h('div', { class: 'sc-grp' }, values, options),
         page, h('div', { class: 'sc-grp' }, menus.map(q => button(...q, menu))));
@@ -1897,7 +1949,9 @@ window.S88Rooms.made.score = async (el, g) => {
       if (e) e.focus({ preventScroll: true });
     }
     const typing = act && act.matches && act.matches('.r-score textarea');
-    if (!typing || !st.text) {
+    if (typing && st.text) {
+      act.setAttribute('aria-label', msg('score-musicxml-source'));
+    } else {
       const old = mid.querySelector('.text');
       if (old) old.remove();
       if (st.text) mid.append(textBox());
@@ -1917,7 +1971,12 @@ window.S88Rooms.made.score = async (el, g) => {
   let previous = [];
   const changed = () => {
     const s = S();
-    const next = [window.S88Doc.loads, s.transformLinks, s.meter, s.key, s.scale,
+    const lang = window.S88L10n.lang();
+    if (lang !== previous[0]) {
+      if (chosen()) tell();
+      else status.textContent = '';
+    }
+    const next = [lang, window.S88Doc.loads, s.transformLinks, s.meter, s.key, s.scale,
       s.bpm, s.tempo, s.score, s.progs, s.scenes, s.sections, s.tracks,
       paper.clientWidth, paper.clientHeight,
       whose, st.all, U.t, font];
@@ -1981,34 +2040,71 @@ window.S88Rooms.made.score = async (el, g) => {
     zoom.scroll = paper.scrollTop;
     settle();
   }, { passive: true });
-  paper.addEventListener('touchstart', e => {
-    touching = e.touches.length >= 2;
+  // Touch events stay with the original targets, even after a selection,
+  // scroll or repaint removes them from the paper.
+  /** @type {Set<EventTarget>} */
+  const fingers = new Set();
+  function releaseTouches() {
+    touching = false;
+    for (const target of fingers) {
+      target.removeEventListener('touchend', lift);
+      target.removeEventListener('touchcancel', lift);
+    }
+    fingers.clear();
+  }
+  function lift(/** @type {{type:string, touches?:TouchList}} */ e) {
     if (!touching) return;
-    cancelReflow();
+    if (e?.type !== 'touchcancel' && (e?.touches?.length ?? 0) >= 2) return;
+    releaseTouches();
+    if (zoom) settle();
+  }
+  function cancelDrag() {
     if (dragOp?.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
     dragOp = null;
     marqueeEl.hidden = true;
-  }, { passive: true });
-  for (const event of ['touchend', 'touchcancel']) {
-    paper.addEventListener(event, () => {
-      touching = false;
-      if (zoom) settle();
-    }, { passive: true });
   }
+  function blur() {
+    cancelDrag();
+    releaseTouches();
+    resumeZoom();
+  }
+  paper.addEventListener('touchstart', e => {
+    releaseTouches();
+    if (e.touches.length < 2) { resumeZoom(); return; }
+    touching = true;
+    cancelReflow();
+    cancelDrag();
+    for (const touch of e.touches) {
+      const target = touch.target;
+      if (!target || target === paper || fingers.has(target)) continue;
+      fingers.add(target);
+      target.addEventListener('touchend', lift);
+      target.addEventListener('touchcancel', lift);
+    }
+  }, { passive: true });
+  paper.addEventListener('touchend', lift);
+  paper.addEventListener('touchcancel', lift);
+  window.addEventListener('blur', blur);
+  window.addEventListener('touchend', lift);
+  window.addEventListener('touchcancel', lift);
 
+  let pendingSeek = false;
   function tick(ts) {
     raf = requestAnimationFrame(tick);
     if (!total || !clock.length) return;
     const on = g.playing();
     const step = (on ? g.barNow() : A.U.arrange.stopBar ?? 0) * 16;
-    if (!on && !playing && step === was && lighted !== -1) return;
+    if (!on && !playing && step === was && lighted !== -1 && (zoom || !pendingSeek)) return;
     const { b, pass, at } = atOrBefore(clock, step, 'at');
     const c = systemAt[b];
     if (!c) return;
     const seek = !on && was >= 0 && step !== was;
-    if (!zoom && (seek || on && ts - own > 2500) &&
+    // During playback, ignore normal advances while the hand owns the view.
+    if (zoom && was >= 0 && (seek || step < was || step - was > 1)) pendingSeek = true;
+    if (!zoom && (pendingSeek || seek || on && ts - own > 2500) &&
         (c.y < paper.scrollTop - 1 || c.y + c.height > paper.scrollTop + paper.clientHeight) &&
         Math.abs(c.y - paper.scrollTop) > 1) reveal(c);
+    if (!zoom) pendingSeek = false;
     const box = c.got?.bars[b - c.barOffset];
     now.hidden = !box;
     if (!box) lighted = -2;
@@ -2049,7 +2145,11 @@ window.S88Rooms.made.score = async (el, g) => {
       window.removeEventListener('afterprint', afterPrint);
       afterPrint();
       cancelAnimationFrame(raf);
-      if (dragOp?.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
+      window.removeEventListener('blur', blur);
+      window.removeEventListener('touchend', lift);
+      window.removeEventListener('touchcancel', lift);
+      releaseTouches();
+      cancelDrag();
       watch.disconnect();
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);

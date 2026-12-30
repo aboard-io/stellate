@@ -1368,7 +1368,7 @@ interface ScoreRenderOptions {
   barNumbers?: boolean; includeSig?: boolean; sel?: string[] | Set<string>; playBeat?: number;
   barOffset?: number; showMeter?: boolean; embeddedBarNumbers?: boolean; showInitialSigInBody?: boolean;
   chords?: boolean; fingers?: boolean; chordNames?: {s:number; name:string}[];
-  systemWidth?: number; justifyLast?: boolean; markUnit?: string; last?: boolean; showChords?: boolean;
+  systemWidth?: number; markUnit?: string; last?: boolean; showChords?: boolean;
   fromBar?: number; toBar?: number; start?: number; steps?: number; barSteps?: number; barCount?: number;
   space?: number; gap?: number; systemGap?: number; topPad?: number; botPad?: number;
 }
@@ -1399,7 +1399,7 @@ interface S88ScoreEngraveApi {
   loadFont(id: ScoreFontId, baseUrl?: string): Promise<boolean>;
   ghostMark(kind: 'note' | 'rest', dur: string, x: number, y: number, sp: number, col?: string, font?: ScoreFontId): string;
   measureWindow(staves: unknown[], bars: ScoreRenderOptions): {
-    height: number; gapAfter: number; tops: number[]; ends: number[]; beamed: boolean;
+    height: number; gapAfter: number; tops: number[]; beamed: boolean;
   } | null;
   engrave(input: ScoreDoc | unknown[], opts?: ScoreRenderOptions): EngravedScore | null;
   engraveWindow(staves: unknown[], bars: ScoreRenderOptions): EngravedScore | null;

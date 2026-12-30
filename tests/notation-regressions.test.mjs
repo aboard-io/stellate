@@ -496,7 +496,8 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   /** @type {Record<string, (event?:object)=>void>} */
   const events = {};
   function h(/** @type {string} */ _tag, attrs = {}, ...children) {
-    const el = { ...attrs, children, style: attrs.style || {}, isConnected: true, getClientRects: () => [1],
+    const el = { dataset: {}, ...attrs, children, style: attrs.style || {},
+      isConnected: true, getClientRects: () => [1],
       clientWidth: 354, clientHeight: 560, offsetHeight: 34, scrollTop: 0,
       addEventListener(k, fn) { const prev=this[k]; this[k]=e=>{prev?.(e); fn(e);}; },
       append(child) { this.children.push(child); child.remove = () => {
@@ -504,13 +505,24 @@ await check('Notation opens the written parts and mounts only nearby systems', a
       }; },
       replaceChildren(...items) { this.children = items; },
       prepend: noop, focus: noop, contains: () => true, getBoundingClientRect: () => ({top:0,left:0,right:354,bottom:200}),
-      querySelector: sel => sel === '.ink' ? el.children[0] : null, querySelectorAll: () => [],
+      setAttribute(/** @type {string} */ k, /** @type {string} */ v) { Reflect.set(this, k, v); },
+      querySelector: (/** @type {string} */ sel) => sel === '.ink' ? el.children[0]
+        : controls.get(sel.match(/^\[data-k=(.+)\]$/)?.[1] ?? ''),
+      querySelectorAll: () => [],
       classList: { add: noop, toggle: noop },
     };
     controls.set(attrs['data-k'] || attrs.class, el);
     return el;
   }
   const body = h('body');
+  const document = { body, activeElement: null };
+  let lang = 'en';
+  const language = {
+    lang: () => lang,
+    t: (/** @type {string} */ key) => lang + '-' + key,
+  };
+  let tick = noop;
+  let tool = (/** @type {string} */ _id) => {};
   let savedFont = 'bravura';
   const localStorage = { getItem() {
     if (!savedFont) throw Error('Storage refused');
@@ -524,7 +536,7 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   const pending = new Map();
   let token = 0, ms = 0;
   const queue = (/** @type {()=>void} */ fn) => {
-    if (fn.name === 'tick') return 0;
+    if (fn.name === 'tick') { tick = fn; return 0; }
     pending.set(++token, fn);
     return token;
   };
@@ -540,7 +552,13 @@ await check('Notation opens the written parts and mounts only nearby systems', a
     assert.equal(pending.size, 0);
   }
   const host = Object.assign(Object.create(window), {
-    S88Rooms: room, S88Plain: { h, choice: () => h('div'), closeMenu: noop },
+    S88Rooms: room, S88L10n: language,
+    S88Plain: { h, closeMenu: noop,
+      choice(/** @type {[string,object,string,typeof tool]} */ ...args) {
+        tool = args[3];
+        return h('div');
+      },
+    },
     setTimeout: queue, clearTimeout: cancel,
     S88Pinch: {
       on(/** @type {object} */ _el, /** @type {{by:Zoom}} */ opts) {
@@ -553,11 +571,13 @@ await check('Notation opens the written parts and mounts only nearby systems', a
     removeEventListener(/** @type {string} */ k, /** @type {()=>void} */ fn) { if (events[k] === fn) delete events[k]; },
   });
   vm.runInNewContext(readFileSync(new URL('../ui/room-score.js', import.meta.url), 'utf8'), {
-    window: host, document: {body}, localStorage, performance: { now: () => ++ms },
+    window: host, document, localStorage, performance: { now: () => ++ms },
     requestAnimationFrame: queue, cancelAnimationFrame: cancel,
     ResizeObserver: class { observe() {} disconnect() {} },
   });
-  const g = { U: { t: 2, k: 0 }, nice: s => s, perBar: () => 16, heard: noop, paint: noop, secBars: q => q.bars,
+  let running = false, playBar = 0;
+  const g = { U: { t: 2, k: 0 }, playing: () => running, barNow: () => playBar,
+    nice: String, perBar: () => 16, heard: noop, paint: noop, secBars: q => q.bars,
     patAt: (k, t) => window.S88Edits.sceneOf(M.song, k)?.pats[t] ?? -1 };
   const open = () => room.made.score(h('div'), g);
   const systems = () => controls.get('sc-roll').children.filter(e => e.class === 'sc-bars');
@@ -780,18 +800,224 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   const wide = drawing();
   const pointed = wide.bars.at(-1);
   assert.ok(wide.bars.length >= 3);
-  const px = pointed.x1 - 30;
-  const py = parseFloat(systems()[0].style.top) + wide.staffBoxes[0].topY - page.scrollTop;
+  const marks = (/** @type {string} */ svg) => svg.replace(/\bs\d+-/g, 'sN-');
+  const printed = () => {
+    events.beforeprint?.();
+    const lines = controls.get('sc-print').children.map(
+      (/** @type {{innerHTML:string}} */ e) => marks(e.innerHTML));
+    events.afterprint?.();
+    return lines;
+  };
+  const firstPage = printed();
+  const startX = pointed.x1 - 30;
+  const startY = parseFloat(systems()[0].style.top) + wide.staffBoxes[0].topY - page.scrollTop;
   page.touchstart({touches:[{}, {}]});
-  by(.5, px, py);
+  by(.5, startX, startY);
   assert.equal(pending.size, 0, 'holding two fingers still keeps the picture');
   page.touchend();
+  rest();
+  const smaller = printed();
+  const at = drawing().bars[pointed.barIndex];
+  assert.equal(at.barIndex, pointed.barIndex);
+  assert.equal(systems()[0].style.top, '16px');
+  assert.equal(page.scrollTop, 0);
+  assert.ok(parseFloat(systems()[0].style.height) < page.clientHeight);
+  const px = (at.x0 + at.x1) / 2;
+  const py = 16 + drawing().staffBoxes[0].topY;
+  // Force a fresh engraving at this size, independent of zoom history.
+  page.clientWidth++;
+  zoomed.paint();
+  page.clientWidth--;
+  zoomed.paint();
+  assert.deepEqual(printed(), smaller);
+  by(2, px, py);
+  rest();
+  assert.deepEqual(printed(), firstPage);
+  // Pan with the pinch to the bar's natural position. Both coordinates
+  // should be exact where no scroll limit intervenes.
+  by(.5, px, py, startX, startY);
   rest();
   assert.equal(drawing().geom.barAtX(px).barIndex, pointed.barIndex);
   assert.ok(Math.abs(parseFloat(systems()[0].style.top) +
     drawing().staffBoxes[0].topY - page.scrollTop - py) < .01);
+  assert.deepEqual(printed(), smaller);
+
+  page.clientWidth = 1280;
+  zoomed.paint();
+  const disabled = (/** @type {string} */ key) => controls.get(key)['aria-disabled'];
+  const beforeZoom = printed();
+  const count = win.made;
+  by(4, 600, 400);
+  assert.equal(disabled('larger'), 'true');
+  assert.equal(disabled('smaller'), 'false');
+  assert.equal(win.made, count);
+  const midZoom = printed();
+  assert.notDeepEqual(midZoom, beforeZoom);
+  rest();
+  assert.deepEqual(printed(), midZoom);
+  by(.1, 600, 400);
+  assert.equal(disabled('larger'), 'false');
+  assert.equal(disabled('smaller'), 'true');
+  rest();
+  assert.equal(systems()[0].style.top, '16px');
+
+  lang = 'es';
+  zoomed.paint();
+  assert.equal(controls.get('staff-all').children[0], 'es-notes-all');
+  assert.equal(page['aria-label'], 'es-score-score-press-a-note-to-choose');
+  assert.equal(controls.get('larger').title, 'es-score-larger');
+
+  // Losing the touched child need not involve an engraving at all.
+  for (const kind of ['touchend', 'touchcancel', 'blur']) {
+    const target = Object.assign(new EventTarget(), { remove: noop });
+    roll.append(target);
+    const pair = [{target}, {target}];
+    page.touchstart({touches:[...pair, {target}]});
+    by(1.1, x, y);
+    page.touchend({type:'touchend', touches:pair});
+    assert.equal(pending.size, 0);
+    target.remove();
+    if (kind === 'blur') events.blur?.();
+    else target.dispatchEvent(new Event(kind));
+    rest();
+    assert.equal(roll.style.transform, '');
+    by(1 / 1.1, x, y);
+    rest();
+    assert.equal(roll.style.transform, '');
+  }
+
+  // The first line on the transformed page is no longer bar zero.
+  page.clientWidth = 354;
+  zoomed.paint();
+  page.scrollTop = 0;
+  page.scroll();
+  by(2, 100, 500);
+  const visible = systems().filter((/** @type {{style:{top:string}}} */ e) =>
+    2 * parseFloat(e.style.top) - 500 <= 12).at(-1)['data-bar'];
+  assert.ok(visible > 0);
+  document.activeElement = page;
+  zoomed.keys({key:'Enter', target:page, preventDefault:noop});
+  assert.equal(host.S88Notation.getSelection().notes[0]?.bar, visible);
+  document.activeElement = null;
+  rest();
+
+  const transport = host.S88App.U.arrange;
+  transport.stopBar = 0;
+  tick();
+  by(1.3, x, y);
+  transport.stopBar = 15;
+  tick();
+  rest();
+  tick();
+  const last = systems().findIndex((/** @type {{'data-bar':number}} */ e) =>
+    e['data-bar'] === 15);
+  assert.ok(last >= 0);
+  assert.ok(parseFloat(systems()[last].style.top) - page.scrollTop < page.clientHeight);
+  transport.stopBar = 0;
+  tick();
+  assert.equal(page.scrollTop, 4);
+  running = true;
+  tick();
+  by(.95, x, y);
+  playBar = 15;
+  tick();
+  rest();
+  tick();
+  assert.ok(page.scrollTop > page.clientHeight);
+  running = false;
+  tick();
+
+  // Follow the middle bar both ways as systems join and split.
+  page.scrollTop = parseFloat(roll.style.height) / 2 - 200;
+  page.scroll();
+  const middle = () => {
+    const i = systems().findIndex((/** @type {unknown} */ _, /** @type {number} */ i) =>
+      drawing(i).bars.some((/** @type {{barIndex:number}} */ b) => b.barIndex === 8));
+    assert.ok(i >= 0);
+    const line = drawing(i);
+    const bar = line.bars.find((/** @type {{barIndex:number}} */ b) => b.barIndex === 8);
+    const y = parseFloat(systems()[i].style.top) + line.staffBoxes[0].topY - page.scrollTop;
+    assert.ok(y >= 0 && y < page.clientHeight);
+    return { x: (bar.x0 + bar.x1) / 2, y };
+  };
+  const here = middle(), before = page.scrollTop;
+  by(.65, here.x, here.y);
+  rest();
+  const there = middle();
+  assert.ok(page.scrollTop < before);
+  assert.ok(Math.abs(there.y - here.y) < .01);
+  by(1 / .65, there.x, there.y);
+  rest();
+  assert.ok(Math.abs(middle().y - here.y) < .01);
+  assert.ok(Math.abs(page.scrollTop - before) < .01);
+
+  // Give each replacement system its live rectangle, including the glide.
+  function staffRect() {
+    const [left, shift, ratio] = roll.style.transform?.match(/[-+0-9.]+/g)?.map(Number) ?? [0, 0, 1];
+    const line = systems()[0];
+    const y = parseFloat(line.style.top) * ratio + shift - page.scrollTop;
+    const rect = () => ({ left, top:y, right:left + page.clientWidth * ratio,
+      bottom:y + parseFloat(line.style.height) * ratio });
+    line.getBoundingClientRect = line.children[0].getBoundingClientRect = rect;
+    return { left, y, ratio };
+  }
+  const repaint = () => zoomed.paint();
+  Doc.listeners.push(repaint);
+  try {
+    M.noteOn = M.noteOff = noop;
+    for (const mode of ['select', 'note']) {
+      assert.ok(Doc.load(clone(plain)));
+      zoomed.paint();
+      tool(mode);
+      page.scrollTop = 0;
+      page.scroll();
+      const got = drawing(), hit = got.hits[0];
+      const pitch = mode === 'note' ? hit.pitch + 7 : hit.pitch;
+      const y = got.geom.pitchToY(0, pitch, null, 0);
+      const x = hit.cx;
+      by(1.5, x, 110);
+      advance();
+      const r = staffRect();
+      const clientX = r.left + x * r.ratio, clientY = r.y + y * r.ratio;
+      page.pointerdown({button:0, clientX, clientY, target:{}});
+      const selectedPitch = () => {
+        const ref = host.S88Notation.getSelection().notes[0];
+        return M.song.tracks[ref.t].patterns[ref.p].notes[ref.i].n;
+      };
+      assert.equal(selectedPitch(), pitch);
+      const move = (/** @type {number} */ y) => {
+        staffRect();
+        page.pointermove({clientX, clientY:y});
+      };
+      const space = got.staffBoxes[0].space * r.ratio;
+      move(clientY - space);
+      const higher = selectedPitch();
+      assert.ok(higher > pitch && higher <= pitch + 4);
+      move(clientY - space - .1);
+      assert.equal(selectedPitch(), higher);
+      by(1.1, 150, 400);
+      rest();
+      move(clientY - space);
+      assert.equal(selectedPitch(), higher);
+      const live = staffRect();
+      move(live.y + drawing().geom.pitchToY(0, pitch, null, 0) * live.ratio);
+      assert.equal(selectedPitch(), pitch);
+      up();
+      rest();
+      assert.equal(roll.style.transform, '');
+      by(1 / 1.65, x, 110);
+      rest();
+    }
+  } finally {
+    M.noteOn = on;
+    M.noteOff = off;
+    Doc.listeners.splice(Doc.listeners.indexOf(repaint), 1);
+  }
   by(.9, x, y);
   zoomed.close();
+  assert.equal(events.blur, undefined);
+  assert.equal(events.touchend, undefined);
+  assert.equal(events.touchcancel, undefined);
   assert.equal(pending.size, 0);
 });
 assert.deepEqual(faults, []);

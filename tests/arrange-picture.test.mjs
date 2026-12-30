@@ -17,6 +17,8 @@ class Element extends Node {
   matches() { return false; }
   getBoundingClientRect() { return {}; }
   querySelectorAll(/** @type {string} */ q) {
+    const key = q.match(/^\[data-k="([^"]+)"\]$/);
+    if (key) return super.querySelectorAll('*').filter(e => e.dataset.k === key[1]);
     return super.querySelectorAll(q.replaceAll(', ', ','));
   }
 }
@@ -360,6 +362,28 @@ function controls() {
   assert.notEqual(frame.head, beforeColors.head);
   assert.notEqual(frame.main, beforeColors.main);
 }
+// Another paint can end a glide before the delayed toolbar update.
+function limits() {
+  U.zoom = 2;
+  const surface = draw(), cell = surface.querySelector('.cell');
+  const disabled = () => ['narrow', 'fit', 'wide'].map(key =>
+    surface.querySelector(`[data-k="${key}"]`)?.getAttribute('aria-disabled'));
+  const middle = ['false', 'false', 'false'];
+  assert.deepEqual(disabled(), middle);
+  for (const edge of [1, 12]) {
+    U.zoom = edge;
+    tr.zoom(box);
+    assert(cell);
+    Reflect.get(cell, 'getBoundingClientRect')();
+    assert.deepEqual(disabled(), edge === 1 ?
+      ['true', 'true', 'false'] : ['false', 'false', 'true']);
+    U.zoom = 2;
+    tr.zoom(box);
+    draw();
+    assert.deepEqual(disabled(), middle);
+  }
+}
+limits();
 controls();
 tr.close(box);
 
