@@ -1006,19 +1006,20 @@ function build(M) {
   }
 
   /** @param {SoundSlot} slot @param {SoundSlot|undefined} old
-   * @param {(p:Patch|null,prior?:Patch|null)=>void} visit */
-  function patches(slot,old,visit) {
+   * @param {(p:Patch|null,prior?:Patch|null)=>void} visit
+   * @param {boolean} [bare] a rack's own modules play the track's sound */
+  function patches(slot,old,visit,bare = false) {
     if (slot === old) return;
     const drums = slot.mode === 3 || slot.mode === undefined && slot.kit;
     if (slot.patch && slot.patch !== old?.patch) visit(slot.patch,old?.patch);
-    else if (!slot.patch && !drums) visit(null,old?.patch);
+    else if (!slot.patch && !drums && !bare) visit(null,old?.patch);
     if (slot.kit !== old?.kit) slot.kit?.forEach((p,i) => {
       if (p !== old?.kit?.[i]) visit(p,old?.kit?.[i]);
     });
     if (slot.sounds !== old?.sounds) slot.sounds?.forEach((s,i) => patches(s,old?.sounds?.[i],visit));
     if (slot.layers !== old?.layers) slot.layers?.forEach((s,i) => patches(s,old?.layers?.[i],visit));
     if (slot.units !== old?.units && slot.units)
-      for (const [id,u] of Object.entries(slot.units)) patches(u,old?.units?.[id],visit);
+      for (const [id,u] of Object.entries(slot.units)) patches(u,old?.units?.[id],visit,id === 'rack');
   }
 
   // A fresh file is the source of any private legacy voices. Keep just

@@ -276,17 +276,15 @@ function pane(box, name) {
 /** @param {HTMLElement} region */
 function song(region) {
   const page = g, box = pane(region, ''), surface = () => box.querySelector('.surface');
-  let left = -1; // where a drawing has just put it: the scroll that tells of it is no hand's
+  let seen = 0; // where it was last: a drawing's own scroll, and one up or down, are no move of the bars
   const draw = (moving = false) => {
-    // (narrower bars alone may move it, before it is put anywhere)
-    const was = surface()?.scrollLeft;
     page.U.from = Math.min(page.U.from, bars.last(box));
     if (moving && surface()) page.TR.zoom(box);
     else P.fill(box, page.arrange(box));
     const el = surface();
     if (!(el instanceof HTMLElement)) return;
     el.scrollLeft = page.U.from * page.U.ppb;
-    if (el.scrollLeft !== was) left = el.scrollLeft;
+    seen = el.scrollLeft;
     page.holdName(el, true);
     if (moving) return;
     wholeRows(el);
@@ -300,11 +298,11 @@ function song(region) {
   const stop = bars.show(mine);
   box.addEventListener('scroll', e => {
     if (!(e.target instanceof HTMLElement) || e.target !== surface()) return;
+    if (Math.abs(e.target.scrollLeft - seen) < 1) return;
+    seen = e.target.scrollLeft;
     // (what the browser rounds, or cuts off at the end, is not a move)
-    const wide = page.barWide(box), from = e.target.scrollLeft / wide;
-    const drawn = Math.abs(from * wide - left) < 1;
-    left = -1;
-    if (Math.abs(from - page.U.from) * wide > 1 && !drawn) bars.moved(mine, from);
+    const wide = page.barWide(box), from = seen / wide;
+    if (Math.abs(from - page.U.from) * wide > 1) bars.moved(mine, from);
   }, true);
   return body(box, mine.draw, { id: 'song', view: Where.song(page, box, mine.draw),
     atEdge: edgeOf(box), close() { stop(); page.TR.close(box); }

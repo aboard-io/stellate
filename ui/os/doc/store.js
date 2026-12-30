@@ -270,7 +270,7 @@ Doc.load = (song, o = {}) => {
   if (!away) open = null;
   S.openSounds(s);
   put(s);
-  if (!o.keepHistory) { history.length = 0; future.length = 0; aside = false; }
+  if (!o.keepHistory) { history.length = 0; future.length = 0; }
   blocked = null;
   ++Doc.loads; ++songs; shared = false;
   changed('load'); return true;
@@ -301,10 +301,7 @@ function ownStep(was, ops, inv) {
 // ops in: checked, applied, remembered. o: {label, history (default true), source ('user' | 'engine'), merge (a key:
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
-Doc.dispatch = (ops, o = {}) => {
-  if (!o.source || o.source === 'user') blocked = null;
-  return dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
-};
+Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
 
 // JSON carries no authority. Rebuild each set through the same boundary
 // check as local loaders. The schema checks the sound in its song.
@@ -383,6 +380,7 @@ function dispatch(ops, o) {
   // (what was tried is written now after all, and nobody was told of it)
   else if (base && !trial && was !== base) others = O.diff(base, was).concat(ops);
   if (recorded.length) {
+    blocked = null;
     const top = history[history.length - 1];
     if (o.merge && top && !look && top.merge === o.merge) goesOn(top, recorded, step);
     else others = record({ label: o.label || 'EDIT', ops: recorded, inv: step, merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
@@ -845,16 +843,21 @@ function clear(there, back) {
 }
 /** @type {HistoryEntry | null} the step that was refused last */
 let blocked = null;
-let aside = false; // (a step was put aside: what it used of the steps before it may still be there)
+/** @type {WeakSet<HistoryEntry>} the steps that made something which a step put aside may still use: they stay */
+const stays = new WeakSet();
 const parts = (/** @type {Op} */ op) => op.path[0] === 'micro' || op.path[0] === 'tables';
 /** The last step of LIST that can be taken, or null. One that somebody else has written over is refused, and stays. Asked again
  *  at once, it is put aside for the one before it: but not a step that moves the places of the others
  *  @param {HistoryEntry[]} list @param {(e: HistoryEntry) => boolean} can */
 function lastOf(list, can) {
-  const goes = (/** @type {HistoryEntry} */ e) => can(e) && !(aside && e.ops.some(parts));
+  const goes = (/** @type {HistoryEntry} */ e) => can(e) && !(list === history && stays.has(e));
   const passable = (/** @type {HistoryEntry} */ e) => e.ops.every(op => parts(op) || op.op === 'set' && op.path.length);
   let e = list.at(-1);
-  if (e && e === blocked && !goes(e) && passable(e)) { list.pop(); aside = true; e = list.at(-1); }
+  if (e && e === blocked && list.length > 1 && !goes(e) && passable(e)) {
+    list.pop();
+    if (list === history) for (const h of history) if (h.ops.some(parts)) stays.add(h);
+    e = list.at(-1);
+  }
   blocked = null;
   if (!e || goes(e)) return e || null;
   blocked = e;
@@ -895,7 +898,7 @@ Doc.redo = () => {
 };
 Doc.canUndo = () => history.length > 0;
 Doc.canRedo = () => future.length > 0;
-Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; blocked = null; aside = false; };
+Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; blocked = null; };
 // the engine's edits: host automation and the pattern playing (no undo step), recorded notes (one)
 Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', history: !!label, source: 'engine' });
 // the engine's song (after recording or slicing): the difference, as ops
