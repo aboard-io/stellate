@@ -63,6 +63,7 @@ interface TestOperator {
 }
 
 interface TestPatch {
+  chip?: object; strip?: { level: number };
   name?: string;
   cut?: number;
   res?: number;
@@ -72,12 +73,16 @@ interface TestPatch {
 }
 
 interface TestTrack {
+  stands?: number;
+  midiKnobs?: Record<string,string>;
+  clips?: object[];
+  comps?: object[];
   name?: string;
   mode?: number;
   preset?: { for: string; of: string; id: string; name: string; sum: string } | null;
   patch: TestPatch;
   kit?: TestPatch[];
-  host?: { id: string; state?: { drive?: number; space?: number } } | null;
+  host?: { id: string; cc?: Record<string,string>; state?: { drive?: number; space?: number } } | null;
   patterns: { notes: object[] }[];
   inserts: object[];
   joins: object[];
@@ -94,11 +99,14 @@ interface TestTrack {
 }
 
 interface TestSong {
+  micro?: object[]; tables?: object[];
   tracks: TestTrack[];
   automation?: { id: string; name: string; on: number; mode: string; target: { track: number; param: string }; points: { bar: number; val: number }[] }[];
 }
 
 interface TestWindowExtras {
+  S88Host: { say(text:string):void };
+  S88Hosts: { params(song: TestSong, t: number): {key:string}[]; saved(): object[] };
   S88Instruments: TestS88InstrumentsApi;
   S88C: {
     exec(id: string, args?: { t?: number; id?: string; sound?: number }): Promise<unknown>;

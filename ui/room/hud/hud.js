@@ -2715,8 +2715,6 @@ function make(rawOpts) {
       return true;
     }
     if (d.kind === 'plate') {
-      const plate = ui.plates.find(p => p.slot === d.slot);
-      if (!d.moved && plate && ev.type !== 'pointercancel') runPlateHead(plate, 'instrument');
       const speed = Math.hypot(d.vx, d.vy);
       const flickDown = isPhone() && d.vy > 480;
       const flickAway = !isPhone() && speed > 950;

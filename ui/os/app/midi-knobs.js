@@ -11,13 +11,13 @@ const M = window.S88, C = window.S88C, A = window.S88App, O = window.S88Ops, Sch
 const S = () => /** @type {Any} */ (M.song), clamp = (/** @type {number} */ v) => Math.max(0, Math.min(1, v));
 const parts = (/** @type {string} */ at) => String(at).split('.').map(k => /^\d+$/.test(k) ? +k : k);
 /** the track a place is on and the place on it; on none, the song's own */
-const split = (/** @type {string} */ at) => { const m = /^tracks\.(\d+)\.(.+)$/.exec(at); return m ? { t: +m[1], own: m[2] } : { t: -1, own: at }; };
+const split = (/** @type {string} */ at) => { const m = /^tracks\.(\d+)\.(.+)$/.exec(at); return m ? { t: Number(m[1]), own: m[2] || '' } : { t: -1, own: at }; };
 /** the most of each part of an envelope that one control of the page reaches: milliseconds, and for the hold how loud */
 const REACH = /** @type {Record<string, number>} */ ({ a: 5000, d: 8000, s: 100, r: 8000 });
 /** the envelopes of the layers of a sound that are heard, as one setting: attack, decay, hold or release. Each layer moves by as
  *  much as the first does. value: 0..1. own(): is it the instrument's own still? read(u): what a place on it is, and place(v) where a time or a level is. ops(u): all of them put there */
-A.layersShape = (/** @type {number} */ t, /** @type {string} */ f) => {
-  const patch = S().tracks[t]?.patch, loud = f === 's', most = REACH[f];
+A.layersShape = (/** @type {number} */ t, /** @type {string} */ f, song = S()) => {
+  const patch = song.tracks[t]?.patch, loud = f === 's', most = REACH[f];
   const layers = M.layers(patch);
   const heard = layers.flatMap((/** @type {Any} */ o, /** @type {number} */ k) => o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []);
   const was = (/** @type {number} */ k) => window.S88D.envShown(layers[k].env, layers[k])[f], first = heard.length ? was(heard[0]) : 0;
@@ -31,8 +31,8 @@ A.layersShape = (/** @type {number} */ t, /** @type {string} */ f) => {
     })) };
 };
 /** @param {string} at @returns {Any} */
-A.knobAt = at => {
-  const { t, own } = split(String(at)), s = S(); if (t >= 0 && !s.tracks[t]) return null;
+A.knobAt = (at, s = S()) => {
+  const { t, own } = split(String(at)); if (t >= 0 && !s.tracks[t]) return null;
   if (own.startsWith('patch.instrument.controls.')) {
     const key = own.slice('patch.instrument.controls.'.length);
     const inst = s.tracks[t]?.patch?.instrument, def = inst && M.INSTRUMENTS[inst.id];
@@ -44,7 +44,7 @@ A.knobAt = at => {
       ops: (/** @type {number} */ u) => [O.set(parts(at), Math.round(lo + clamp(u) * (hi - lo)))] };
   }
   if (own.startsWith('env:')) {
-    const f = own.slice(4), q = t >= 0 && REACH[f] && s.tracks[t].mode !== 3 && A.layersShape(t, f);
+    const f = own.slice(4), q = t >= 0 && REACH[f] && s.tracks[t]?.mode !== 3 && A.layersShape(t, f, s);
     return q && q.heard.length ? { name: T.word(f), value: clamp(q.value), ops: (/** @type {number} */ u) => q.ops(clamp(u)) } : null;
   }
   if (own.startsWith('host:')) {

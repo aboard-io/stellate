@@ -133,39 +133,73 @@ function stripPreserved(ops, t) {
   });
 }
 
-/** Patch/voice-only automation params that only exist on non-drum, non-clip, non-hosted patch tracks. */
-const PATCH_ONLY_PARAMS = new Set([
-  'cutoff', 'res', 'env', 'drive', 'age', 'fenv', 'glide', 'cut2', 'res2', 'fenv2', 'push',
-]);
+// Engine indices describe every track, even where the current voice has no such control.
+/** @param {Song} song @param {number} t @param {NonNullable<Song['automation']>[number]} lane */
+function laneStillValid(song, t, lane) {
+  const g = lane.target, tr = song.tracks[t];
+  if (!tr || !g || g.module === 'master' || g.module === 'bus' || g.track !== t) return true;
+  const id = g.param;
+  if (id.startsWith('host:')) {
+    const knob = H.knob(song, t, id.slice(5));
+    return !!knob && !knob.why;
+  }
+  if (g.pad != null && g.pad >= 0 && (tr.mode !== 3 || !tr.kit?.[g.pad])) return false;
+  const dest = window.S88Automation.goes(song, lane);
+  if (!dest) return false;
+  if (id.startsWith('model:') || g.pad != null && g.pad >= 0) return true;
+  const path = dest.path || (typeof dest.index === 'number' ? M.PARAMS[dest.index]?.at : null);
+  return !(path?.includes('patch') || ['grit', 'pitch', 'decay'].includes(id)) || plainVoice(tr);
+}
 
-/** Check whether an automation lane still points to a valid target in nextSong.
- * @param {Song} nextSong @param {number} t @param {NonNullable<Song['automation']>[number]} lane @returns {boolean} */
-function laneStillValid(nextSong, t, lane) {
-  const g = lane && lane.target;
-  if (!g) return true;
-  if (g.module === 'master' || g.module === 'bus' || g.track == null || (g.track | 0) !== t) return true;
-  const tr = nextSong.tracks[t];
-  if (!tr) return false;
-  const param = String(g.param || '');
-  // Host/rack/drum-machine knob lane
-  if (param.startsWith('host:')) {
-    return !!H.knob(nextSong, t, param.slice(5));
+/** @param {Track} tr */
+function plainVoice(tr) {
+  return tr.mode !== 3 && !tr.patch?.instrument && (!tr.host || tr.host.id === 'rack');
+}
+
+/** Resolve both kinds of MIDI Learn against the new track, never the live one.
+ * @param {Song} preview @param {number} t @param {Track} old @param {Op[]} ops */
+function followKnobs(preview, t, old, ops) {
+  const tr = preview.tracks[t];
+  if (!tr) return 0;
+  let lost = 0;
+  const knobs = Object.entries(old.midiKnobs || {}).filter(([, path]) => {
+    if (path.startsWith('kit.') && tr.mode !== 3) return false;
+    if (!plainVoice(tr) && /^(patch\.|env:|decay$)/.test(path) && !path.startsWith('patch.instrument.controls.')) return false;
+    return !!A.knobAt('tracks.' + t + '.' + path, preview);
+  });
+  lost += Object.keys(old.midiKnobs || {}).length - knobs.length;
+  if (lost) ops.push(O.set(['tracks', t, 'midiKnobs'], Object.fromEntries(knobs)));
+  /** @type {Record<string, string>} */
+  const cc = {};
+  for (const [n, key] of Object.entries(old.host?.cc || {})) {
+    const knob = H.knob(preview, t, key);
+    if (knob && !knob.why) cc[n] = knob.key;
+    else lost++;
   }
-  // InstrumentKit model control lane
-  if (param.startsWith('model:')) {
-    return !!window.S88Automation.goes(nextSong, lane);
+  if (Object.keys(cc).length) {
+    const host = tr.host || { id: 'rack', v: 1, name: '', notes: 'KEYS' };
+    ops.push(O.set(['tracks', t, 'host'], { ...host, cc }));
   }
-  // Drum pad lane
-  if (g.pad != null && g.pad >= 0) {
-    return tr.mode === 3;
+  return lost;
+}
+
+/** Only collect the departing rack. Other designs may be unfinished work.
+ * @param {Song} song @param {Song} preview @param {number} t @param {Op[]} ops */
+function releaseRack(song, preview, t, ops) {
+  const old = window.S88Racks.rackAt(song, t);
+  if (!old || preview.micro?.[old.design] !== song.micro?.[old.design]) return;
+  const table = preview.tables?.[old.table];
+  if (!table || preview.tables?.some((x, i) => i !== old.table && x.design === old.design)) return;
+  // Include saved sounds, layers, pad strips, effects and LFOs as well as the main patch.
+  const name = table.name;
+  /** @param {unknown} obj @returns {boolean} */
+  function uses(obj) {
+    if (!obj || typeof obj !== 'object') return false;
+    if ('table' in obj && obj.table === name) return true;
+    if ('type' in obj && obj.type === 'USER' && 'prog' in obj && obj.prog === old.design) return true;
+    return Object.values(obj).some(uses);
   }
-  // Operator / patch-only lane (invalid on drum kits, audio clip tracks, or hosted studios)
-  const pDef = window.S88Automation.params.find(x => x.id === param);
-  if ((pDef && pDef.opPath) || PATCH_ONLY_PARAMS.has(param)) {
-    return tr.mode !== 3 && tr.mode !== 4 && !tr.host;
-  }
-  // Track mixer, sends, EQ, inserts, joins remain valid across instrument changes
-  return true;
+  if (!uses(preview.tracks) && !uses(preview.buses) && !uses(preview.mix)) ops.push(...A.removeDesignOps(preview, old.design), O.remove(['tables'], old.table));
 }
 
 /** Decode a UserPreset's payload safely.
@@ -365,7 +399,8 @@ async function buildOps(song, t, sound) {
         ops = H.soundOps(song, t, { host: data.host });
       } else if (data.graph) {
         const res = H.presetOps(song, t, { id: 'rack', name: mineName, about: data.about || '', graph: data.graph });
-        ops = (res && res.ops) || [];
+        if (!res?.ops?.length) return null;
+        ops = res.ops;
       } else if (data.kit) {
         ops = H.soundOps(song, t, { kit: data.kit });
       } else if (data.patch) {
@@ -376,10 +411,21 @@ async function buildOps(song, t, sound) {
     return null;
   }
 
+  const plugins = tr.extPlugins?.filter(p => !p.isInstrument);
+  if (plugins && plugins.length !== tr.extPlugins?.length) ops.push(O.set(['tracks', t, 'extPlugins'], plugins));
   if (!ops.length) return null;
 
   // Strictly preserve notes, effects, mixer, and sends on track `t`
   ops = stripPreserved(ops, t);
+
+  // soundOps is also used for temporary overlays. A picker choice replaces the voice.
+  const mounted = O.applyAll(song, ops).tracks[t];
+  if (!mounted) return null;
+  if (mounted.mode !== 3 && mounted.kit) ops.push(O.set(['tracks', t, 'kit'], null));
+  if (mounted.mode === 3 || mounted.host && mounted.host.id !== 'rack') {
+    ops.push(O.set(['tracks', t, 'patch'], M.patch({})));
+  }
+  if (tr.stands != null) ops.push(O.set(['tracks', t, 'stands'], -1));
 
   // Track names belong to the musician. Remember the exact variant separately,
   // including kits whose pads do not carry the kit name.
@@ -395,15 +441,28 @@ async function buildOps(song, t, sound) {
   };
   ops.push(O.set(['tracks', t, 'preset'], mark));
 
-  // Filter automation lanes for track `t`, keeping every lane whose target still exists after the switch
-  if (Array.isArray(song.automation) && song.automation.length) {
-    const kept = song.automation.filter(lane => laneStillValid(preview, t, lane));
-    if (kept.length !== song.automation.length) {
-      ops.push(O.set(['automation'], kept));
-    }
-  }
-
   return ops;
+}
+
+/** @param {Song} song @param {number} t @param {Op[]} ops */
+function finish(song, t, ops) {
+  const tr = song.tracks[t], preview = O.applyAll(song, ops);
+  if (!tr) return '';
+  const lanes = song.automation || [];
+  const kept = lanes.filter(lane => laneStillValid(preview, t, lane));
+  const dropped = lanes.length - kept.length;
+  if (dropped) ops.push(O.set(['automation'], kept));
+  const knobs = followKnobs(preview, t, tr, ops);
+  releaseRack(song, preview, t, ops);
+  const items = [];
+  if (dropped) items.push(window.S88L10n.t('cmd-track-instrument-lanes', { n: dropped }));
+  if (knobs) items.push(window.S88L10n.t('cmd-track-instrument-knobs', { n: knobs }));
+  if (tr.mode === 3 && tr.kit?.length) items.push(msg('cmd-track-instrument-pads'));
+  if (tr.extPlugins?.some(p => p.isInstrument)) items.push(msg('cmd-track-instrument-plugins'));
+  if (tr.patch?.chip) items.push(msg('cmd-track-instrument-chip'));
+  return items.length ? window.S88L10n.t('cmd-track-instrument-unmatched', {
+    items: window.S88L10n.list?.(items) || items.join(', '),
+  }) : '';
 }
 
 /** Check why `track.instrument` cannot run for context `c` and args `a`, or `''` if valid.
@@ -413,6 +472,8 @@ function whyNot(c, a) {
   if (!c.s || !Array.isArray(c.s.tracks) || t < 0 || t >= c.s.tracks.length || !c.s.tracks[t]) {
     return msg('cmd-track-instrument-why-no-track');
   }
+  const tr = c.s.tracks[t];
+  if (tr.mode === 4 && (tr.clips?.length || tr.comps?.length)) return msg('cmd-track-instrument-clips');
   if (!a || typeof a.id !== 'string' || !a.id) return msg('cmd-track-instrument-why-no-id');
   if (a.sound != null) {
     const idx = Number(a.sound);
@@ -443,7 +504,7 @@ C.defs('sound', [
   {
     id: 'track.instrument',
     args: { t: 'int', id: 'str', sound: 'int?' },
-    writes: ['tracks', 'micro', 'tables', 'automation'],
+    writes: ['tracks', 'micro', 'tables', 'automation', 'buses', 'mix', 'video'],
     label: () => msg('cmd-track-instrument-label'),
     short: () => msg('cmd-track-instrument-short'),
     noIcon: 'picker',
@@ -457,7 +518,8 @@ C.defs('sound', [
       const e = list[Math.floor(r() * list.length)];
       return e ? { t: c.t, id: e.id, sound: 0 } : null;
     },
-    run: async (c, a) => {
+    run: async (c, a, options) => {
+      const live = c.s === M.song;
       const cat = window.S88Instruments;
       if (!cat) {
         Host.say(msg('cmd-track-instrument-why-not-ready'));
@@ -484,7 +546,12 @@ C.defs('sound', [
         Host.say(msg('cmd-track-instrument-why-failed'));
         return false;
       }
-      if (c.s === M.song) Host.say((tr.name || ('Track ' + (t + 1))) + ': ' + entry.name);
+      if (live && M.song !== c.s) return false;
+      const losses = finish(c.s, t, ops);
+      if (live) {
+        if (options?.instrumentNotice) options.instrumentNotice(losses);
+        else Host.say(losses || (tr.name || ('Track ' + (t + 1))) + ': ' + entry.name);
+      }
       return ops;
     },
   },

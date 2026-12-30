@@ -70,7 +70,13 @@ soprano-sax	Soprano saxophone	woodwinds	room-model	soprano-sax
 alto-sax	Alto saxophone	woodwinds	room-model	alto-sax,saxophone
 tenor-sax	Tenor saxophone	woodwinds	room-model	tenor-sax
 baritone-sax	Baritone saxophone	woodwinds	room-model	baritone-sax
-bagpipe-trumpet	Bagpipe trumpet	brass	room-model	bagpipe-trumpet
+reed-flute	Reed flute	woodwinds	none	-
+plucked-string	Plucked string	guitars	none	-
+bowed-bar	Bowed bar	mallets	none	-
+piano-resonances	Piano resonances	textures	none	-
+processed-hits	Processed hits	textures	none	-
+voice-effects	Voice effects	textures	none	-
+bagpipe-trumpet	Bagpipe trumpet	textures	room-model	bagpipe-trumpet
 brass-section	Brass section	brass	model-panel	brass-section
 synth-brass	Synth brass	brass	none	-
 sub-organ-brass	Sub organ brass	brass	none	-
@@ -88,7 +94,7 @@ xylophone	Xylophone	mallets	room-model	xylophone
 glockenspiel	Glockenspiel	mallets	room-model	glockenspiel
 steel-pan	Steel pan	mallets	room-model	steel-pan
 gamelan-bars	Gamelan saron and kenong	mallets	room-model	saron
-woodblock-and-log-drum	Woodblock, log drum, and tubes	mallets	room-model	woodblock
+woodblock-and-log-drum	Woodblock, log drum, and tubes	drums	room-model	woodblock
 tubular-bells	Tubular bells and chimes	mallets	room-model	chimes,tubular-bells
 church-and-hand-bells	Church bells, crotales, and agogo	mallets	room-model	agogo,crotales
 synth-bells	FM and hybrid bells	mallets	none	-
@@ -158,10 +164,15 @@ wave-cube-recordings	Recordings wave cube	synths	wave-cube-panel	waves:plucked
 sample-pianos	Piano samples	samples	none	-
 sample-electric-keys	Electric piano and clav samples	samples	none	-
 sample-organs-reeds	Organ and accordion samples	samples	none	-
-sample-mallets-bells	Mallet, harp, and bell samples	samples	none	-
+sample-mallets-bells	Mallet and bell samples	samples	none	-
+sample-harps	Harp and zither samples	samples	none	-
+sample-free-reeds	Harmonica samples	samples	none	-
+sample-didgeridoo	Didgeridoo samples	samples	none	-
+sample-timpani	Timpani samples	samples	none	-
+sample-orchestra-hits	Orchestra hits	samples	none	-
 sample-guitars	Guitar and plucked samples	samples	none	-
 sample-basses	Bass samples	samples	none	-
-sample-bowed-strings	Bowed string and orchestral samples	samples	none	-
+sample-bowed-strings	Bowed string samples	samples	none	-
 sample-woodwinds	Woodwind samples	samples	none	-
 sample-brass	Brass samples	samples	none	-
 sample-kicks	Kick drum samples	samples	none	-
@@ -175,3 +186,9 @@ sample-vocals	Vocal samples	samples	none	-
 sample-synths	Synth samples	samples	none	-
 sample-field-nature	Nature and acoustic field samples	samples	none	-
 sample-fx-objects	Mechanical and object samples	samples	none	-
+lab-analog	Analog synth	synths	none	-
+lab-fm	Six-operator FM	synths	none	-
+lab-cubic	Wave cube	synths	none	-
+lab-rack	Modular rack	synths	none	-
+lab-drums	Drum machine	drums	none	-
+lab-sampler	Sampler	samples	none	-

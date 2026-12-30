@@ -1131,6 +1131,8 @@ interface TableLookDescription {
 }
 
 interface TableLookSpec {
+  /** Parts of the support or player left out of an instrument portrait. */
+  accessories?: readonly string[];
   play?: TablePlayMapSpec | null | undefined;
   frames?: ReadonlyArray<readonly number[]> | undefined;
   shapes(K: StandShapeKit): Record<string, RoomMeshData>;
@@ -1236,7 +1238,7 @@ interface S88TableStandInstance {
   assemble(reduced?: boolean): void;
   assembling(): boolean;
   onLoad(fn: () => void): () => void;
-  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { crop?: StandMiniCrop | null; singer?: number | null | undefined }): void;
+  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { instrument?: boolean; crop?: StandMiniCrop | null; singer?: number | null | undefined }): void;
   miniatureBounds(kind: string, crop?: StandMiniCrop | null, singer?: number | null): TableVec3[] | null;
   readonly waits: boolean;
   grips(slot: number): StandGripItem[];

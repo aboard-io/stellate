@@ -11,6 +11,12 @@ Use the bar in `ui/index.html` to switch between **Arrange**, **Room**, **Canvas
 
 The bare web address opens Learn and Compose over an empty song. The button for a default song opens River. A direct link takes priority. The song menu reopens the choices. The next visit restores the address, selected track and part, editor and active tutorial for the saved song. The page saves this information in the current browser at the current site.
 
+## Changing an instrument
+
+Press its name to choose a sound for that track. In Room, use the name beside the camera lock or on the Adjust plate. A separate grip moves the plate. An object without a track has a plain label because Room has no command to replace it in place.
+
+Play previews a sound. Choosing it keeps the notes, mixer, sends and effects. The picker reports settings and controls that could not transfer. One Undo restores the whole change. Tracks with audio clips keep their recordings and refuse the change, including from scripts.
+
 ## The library on the Map
 
 Find library folders below Studios on the Map. Zoom in or press a folder to see its contents. Choose **Find** or press `/` to search across shelves.

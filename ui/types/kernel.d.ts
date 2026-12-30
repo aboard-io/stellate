@@ -134,6 +134,7 @@ interface ExtPlugin {
   state?: string;
 }
 interface Track {
+  midiKnobs?: Record<string, string>;
   layers?: { patch: Patch | null | undefined }[];
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;

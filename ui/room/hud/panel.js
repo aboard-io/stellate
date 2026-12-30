@@ -497,7 +497,7 @@ function layout(spec, viewport, pageIndex = 0) {
    * @param {string} command
    */
   const addHeadBtn = (id, label, command) => {
-    const bw = Math.max(MIN_TARGET, id === 'close' ? MIN_TARGET : Math.min(88, Math.max(MIN_TARGET, label.length * 9 + 18)));
+    const bw = Math.max(MIN_TARGET, id === 'close' || spec.chooseInstrument && plateW < 380 ? MIN_TARGET : Math.min(88, Math.max(MIN_TARGET, label.length * 9 + 18)));
     rx -= bw;
     headButtons.push({ id, label, command, x: rx, y: 0, w: bw, h: HEAD_H });
     rx -= 4;
@@ -505,7 +505,11 @@ function layout(spec, viewport, pageIndex = 0) {
   addHeadBtn('close', 'Close', 'room.adjust');
   if (spec.hurts) addHeadBtn('mend', 'Mend', 'room.mend');
   if (spec.presets.length) addHeadBtn('preset', 'Preset', spec.kind === 'scope' ? 'scope.preset' : 'room.preset');
-  const dragRect = { x: pad, y: 0, w: Math.max(MIN_TARGET, rx - pad), h: HEAD_H };
+  const dragRect = { x: pad, y: 0, w: spec.chooseInstrument ? MIN_TARGET : Math.max(MIN_TARGET, rx - pad), h: HEAD_H };
+  if (spec.chooseInstrument) {
+    const x = pad + MIN_TARGET + 4;
+    headButtons.unshift({ id: 'instrument', label: spec.chooseInstrument, command: 'track.instrument', x, y: 0, w: rx - x, h: HEAD_H });
+  }
 
   const cols = landscapePhone ? (spec.totalControls > 1 ? 2 : 1) : (!phone && spec.totalControls > 6 ? 2 : 1);
   const colW = Math.floor((plateW - pad * 2 - (cols - 1) * gap) / cols);
@@ -841,20 +845,28 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.plateInk;
   ctx.font = `700 16px ${L.FONT_FAMILY}`;
-  const title = lay.dragRect;
+  const drag = lay.dragRect;
   if (spec.chooseInstrument) {
-    const focused = uiState.focusId === 'head:instrument';
-    ctx.strokeStyle = focused ? pal.plateBlue : pal.plateInk;
-    ctx.lineWidth = focused ? 3 : 1;
-    ctx.strokeRect(title.x + 2, 5, title.w - 4, HEAD_H - 10);
-    ctx.textAlign = 'right';
-    ctx.fillText('\u2304', title.x + title.w - 8, HEAD_H / 2);
-    ctx.textAlign = 'left';
-  }
-  L.fitText(ctx, spec.title, title.x + 6, HEAD_H * 0.52, title.w - (spec.chooseInstrument ? 30 : 12));
+    for (const y of [16, 22, 28]) ctx.fillRect(drag.x + 12, y, 20, 2);
+  } else L.fitText(ctx, spec.title, drag.x + 6, HEAD_H * 0.52, drag.w - 12);
 
   // Header buttons
   for (const b of lay.headButtons) {
+    if (b.id === 'instrument') {
+      const focused = uiState.focusId === 'head:instrument';
+      ctx.strokeStyle = focused ? pal.plateBlue : pal.plateInk;
+      ctx.lineWidth = focused ? 3 : 1;
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      // Three ivory keys and two black keys, with a separate down mark.
+      ctx.strokeRect(b.x + 5, 13, 18, 18);
+      for (const x of [b.x + 11, b.x + 17]) {
+        ctx.fillRect(x - 2, 13, 4, 10);
+        ctx.fillRect(x, 23, 1, 8);
+      }
+      ctx.fillText('\u2304', b.x + b.w - 15, HEAD_H / 2);
+      L.fitText(ctx, spec.title, b.x + 28, HEAD_H * 0.52, b.w - 46);
+      continue;
+    }
     const bx = b.x, by = b.y + 6, bw = b.w, bh = b.h - 12;
     const focused = uiState.focusId === 'head:' + b.id;
     ctx.fillStyle = b.id === 'close' ? 'rgba(20,21,24,0.10)' : 'rgba(22,73,164,0.12)';

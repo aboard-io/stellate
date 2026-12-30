@@ -35,7 +35,7 @@ dialog.ip-picker {
 .ip-picker .pl-b:is(.pl-primary, [aria-pressed=true]):hover { background: var(--selected); color: var(--reverse) }
 .ip-picker .ip-status:not(:empty):not(.ip-spoken) { padding: 6px var(--space) }
 .ip-picker .ip-spoken { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
-.ip-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px var(--space) 36px }
+.ip-list { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 12px var(--space) 36px }
 .ip-list section + section { margin-top: 36px }
 .ip-grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 18px }
 .ip-item { position: relative; display: flex; min-width: 0 }
@@ -71,15 +71,18 @@ dialog.ip-picker {
 .ip-picker .ip-art::after { z-index: 1 }
 .ip-picker .ip-sounds {
   flex-wrap: wrap; padding-block: 12px; gap: 6px; border-top: 1px solid var(--edge);
-  max-height: 30%; overflow: auto; overscroll-behavior: contain;
+  grid-column: 1 / -1; min-width: 0; padding-inline: 0;
 }
+.ip-variants { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0 }
+.ip-variants .pl-b, .ip-sounds .pl-b { overflow-wrap: anywhere; height: auto }
+.ip-picker .ip-label { min-width: 0; box-sizing: border-box; overflow-wrap: anywhere }
 .ip-sounds strong { margin-inline-end: 6px }
 .ip-picker [hidden] { display: none }
 .ip-picker :is(button, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
 @media (min-width: 1440px) { dialog.ip-picker { --columns: 7 } }
 @media (max-width: 1100px) { dialog.ip-picker { --columns: 5; --space: 18px } }
 @media (max-width: 820px) {
-  dialog.ip-picker { --columns: 2; --space: 12px; width: 100%; height: 100dvh; border-radius: 0 }
+  dialog.ip-picker { --columns: 2; --space: 12px; width: 100%; height: 100dvh; margin: 0; inset: 0 0 auto; border-radius: 0; box-sizing: border-box }
   .ip-grid { gap: 12px }
   .ip-label { padding: 6px }
   .ip-item .ip-label { padding-inline-end: 60px }
@@ -95,4 +98,15 @@ dialog.ip-picker {
     --edge: var(--pl-well); --selected: var(--pl-up); --reverse: var(--pl-ink);
     color-scheme: dark;
   }
+}
+
+@media (forced-colors: active) {
+  dialog.ip-picker { border: 2px solid CanvasText }
+  .ip-picker .ip-tile.in-hand { border: 2px solid CanvasText; outline: 2px solid CanvasText; outline-offset: 2px }
+  .ip-picker .ip-tile:is([aria-pressed=true], [aria-current=true]),
+  .ip-picker .pl-b[aria-pressed=true] {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+  }
+  .ip-picker .ip-tile:is([aria-pressed=true], [aria-current=true]) .ip-art::before { background: Highlight; border: 1px solid HighlightText }
+  .ip-picker .ip-tile:is([aria-pressed=true], [aria-current=true]) .ip-art::after { border-color: HighlightText }
 }

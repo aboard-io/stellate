@@ -21,12 +21,13 @@ const kindArt = {
   'choirs': 'FORMANT', 'speech-mechanical': 'WILD', 'wave-cubes': 'TABLE',
   'leads-plucks': 'OSC', 'synth-pads': 'VECTOR', 'chip-synths': 'PD', 'song-studios': 'STUDIO',
   'drones': 'ADD', 'hits-sweeps': 'AUDIO', 'machines': 'WILD',
-  'sample-keys': 'PIANO', 'sample-strings': 'BOW', 'sample-winds-brass': 'WIND',
+  'synth-labs': 'OSC', 'samplers': 'SAMPLE', 'sample-keys': 'PIANO', 'sample-strings': 'BOW', 'sample-winds-brass': 'WIND',
   'sample-drums': 'DRUM', 'sample-percussion': 'HAND', 'sample-voices-synths': 'VOICE',
   'sample-found': 'AUDIO',
 };
 /** @type {Record<string, string>} */
 const entryArt = {
+  'lab-fm': 'FM', 'lab-rack': 'RACK', 'lab-cubic': 'TABLE', 'lab-drums': 'KIT',
   'sample-organs-reeds': 'ORGAN', 'sample-mallets-bells': 'BELL', 'sample-guitars': 'GUITAR',
   'sample-basses': 'PLUCK', 'sample-brass': 'BRASS', 'sample-synths': 'OSC',
   'sample-metal-wood-perc': 'STRUCK', 'sample-fx-objects': 'WILD', 'fm-and-digital-bass': 'FM',
@@ -79,25 +80,48 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   search.value = params.get('q') || '';
   const done = action(msg('instruments-done'), { onclick: () => close(true) }, { variant: 'primary' });
   const up = h('button', { type: 'button', class: 'pl-b ip-up', onclick: () => view('') }, icon('back1'), msg('instruments-all'));
-  const title = h('h2');
+  const title = h('h2', { tabindex: -1 });
+  const viewport = W.visualViewport;
+  function fit() {
+    if (!viewport) return;
+    const phone = W.innerWidth <= 820;
+    dialog.style.height = phone ? viewport.height + 'px' : '';
+    dialog.style.top = phone ? viewport.offsetTop + 'px' : '';
+  }
+  viewport?.addEventListener('resize', fit);
+  viewport?.addEventListener('scroll', fit);
+  fit();
   const back = first && action(msg('instruments-back', { name: first.entry.name }), {
     class: 'ip-back', onclick: () => { if (first) void choose(first, true); }
   });
   const status = h('div', { role: 'status', class: 'ip-status' });
   const list = h('div', { class: 'ip-list' });
   const sounds = h('div', { class: 'ip-sounds', role: 'group' });
+  let expanded = '';
   dialog.append(h('div', { class: 'ip-top' }, search, done),
-    h('div', { class: 'ip-line' }, up, title, back), status, list, sounds);
+    h('div', { class: 'ip-line' }, up, title, back), status, list);
   /** @type {HTMLElement[]} */ let buttons = [];
   /** @type {Map<HTMLElement, InstrumentHit>} */ const hits = new Map();
   /** @type {Map<HTMLElement, InstrumentHit>} */ const players = new Map();
+  /** @type {Set<Element>} */ const loaded = new Set();
+  /** @param {Element} img @param {string} src */
+  function load(img, src) {
+    loaded.add(img);
+    img.setAttribute('src', src);
+  }
   const eye = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(rows => {
-    for (const row of rows) if (row.isIntersecting && list.contains(row.target)) {
-      eye?.unobserve(row.target);
-      const src = row.target.getAttribute('data-src');
-      if (src) row.target.setAttribute('src', src);
+    for (const row of rows) if (!gone && list.contains(row.target)) {
+      const img = row.target, src = img.getAttribute('data-src');
+      if (row.isIntersecting && src) load(img, src);
+      else unload(img);
     }
-  }, { root: list });
+  }, { root: list, rootMargin: '480px 0px' });
+  /** @param {Element} img */
+  function unload(img) {
+    if (!loaded.delete(img)) return;
+    img.removeAttribute('src');
+    img.parentElement?.classList.remove('pictured');
+  }
 
   function locate() {
     const q = new URLSearchParams({ t: String(t + 1), family });
@@ -112,9 +136,9 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
       icon('synth:' + (symbol || familyArt[families.indexOf(f)]?.[0] || 'OSC'), 72));
     if (src) {
       const img = h('img', { 'data-src': src, alt: '', decoding: 'async', loading: 'lazy', width: 240, height: 180,
-        onload: () => image.classList.add('pictured'), onerror: () => img.remove() });
+        onload: () => image.classList.toggle('pictured', img.hasAttribute('src')), onerror: () => { if (img.hasAttribute('src')) { eye?.unobserve(img); unload(img); img.remove(); } } });
       image.append(img);
-      if (eye) eye.observe(img); else img.setAttribute('src', src);
+      if (eye) eye.observe(img); else load(img, src);
     }
     return image;
   }
@@ -170,11 +194,14 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
     B.stop();
     status.classList.remove('ip-spoken');
     status.textContent = '';
+    let notice = '';
     const a = args(hit);
     if (!chosen(hit) || current?.sound !== soundOf(hit)) {
       busy = true;
       try {
-        if (!C.when(command, a) || await C.exec(command, a) === false) {
+        if (!C.when(command, a) || await C.exec(command, a, {
+          instrumentNotice: text => { notice = text; }
+        }) === false) {
           status.textContent = C.whyNot(command, a) || msg('instruments-load');
           return;
         }
@@ -185,11 +212,11 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
         return;
       } finally { busy = false; }
     }
-    if (gone) return;
+    if (gone) { if (notice) g.say(notice); return; }
     if (restore) view(hit.entry.family, hit);
     else hold(hit);
-    status.textContent = msg('instruments-chosen', { name: hit.entry.sounds[soundOf(hit)]?.name || hit.entry.name });
-    status.classList.add('ip-spoken');
+    status.textContent = notice || msg('instruments-chosen', { name: hit.entry.sounds[soundOf(hit)]?.name || hit.entry.name });
+    status.classList.toggle('ip-spoken', !notice);
   }
 
   /** @param {InstrumentHit | null} hit */
@@ -202,15 +229,31 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
     }
     if (back && first) back.hidden = chosen(first) && current?.sound === first.sound;
     const focused = sounds.contains(document.activeElement);
-    sounds.hidden = !entry || entry.sounds.length < 2;
+    const tile = inHand()?.parentElement;
+    if (entry?.id !== expanded) expanded = '';
+    sounds.remove();
     sounds.replaceChildren();
-    if (entry && !sounds.hidden) {
-      sounds.setAttribute('aria-label', msg('instruments-sounds', { name: entry.name }));
-      sounds.append(h('strong', null, entry.name), ...entry.sounds.map((s, sound) =>
+    if (entry && tile && entry.sounds.length > 1) {
+      // A full grid row immediately follows the active item, including in Tab order.
+      tile.after(sounds);
+      const label = msg('instruments-sounds', { name: entry.name });
+      sounds.setAttribute('aria-label', label);
+      const variants = h('div', { class: 'ip-variants' }, ...entry.sounds.map((s, sound) =>
         h('button', { type: 'button', class: 'pl-b', 'data-sound': sound,
           'aria-pressed': String(current?.entry.id === entry.id && sound === current.sound),
           onclick: () => choose({ entry, sound }) }, s.name)));
-      if (focused && hit) sounds.querySelectorAll('button')[soundOf(hit)]?.focus();
+      if (entry.sounds.length > 6) {
+        variants.hidden = expanded !== entry.id;
+        const toggle = h('button', { type: 'button', class: 'pl-b', 'aria-expanded': String(!variants.hidden),
+          onclick: () => {
+            variants.hidden = !variants.hidden;
+            expanded = variants.hidden ? '' : entry.id;
+            toggle.setAttribute('aria-expanded', String(!variants.hidden));
+          } }, label, icon('down', 18));
+        sounds.append(toggle);
+      } else sounds.append(h('strong', null, entry.name));
+      sounds.append(variants);
+      if (focused && hit) variants.querySelectorAll('button')[soundOf(hit)]?.focus();
     }
     hearing();
     locate();
@@ -240,12 +283,17 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
     if (!items.length) return;
     list.append(h('section', null, name && h('h3', null, name), h('div', { class: 'ip-grid' }, items)));
   }
-  function draw() {
+  function clearList() {
     eye?.disconnect();
+    for (const img of loaded) unload(img);
     buttons = [];
     hits.clear();
     players.clear();
     list.replaceChildren();
+    sounds.replaceChildren();
+  }
+  function draw() {
+    clearList();
     list.scrollTop = 0;
     const q = search.value.trim(), f = families.find(item => item.id === family);
     up.hidden = !q && !f;
@@ -254,7 +302,8 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
     status.textContent = '';
     if (q) {
       const found = catalog.find(q);
-      if (!found.length) status.textContent = msg('instruments-none');
+      status.textContent = found.length ? msg('instruments-count', { n: found.length }) : msg('instruments-none');
+      status.classList.toggle('ip-spoken', !!found.length);
       /** @type {Map<string, InstrumentHit[]>} */ const groups = new Map();
       for (const hit of found.length ? found : nearest(q, catalog.all())) {
         const id = hit.entry.family;
@@ -324,18 +373,21 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   function close(leave) {
     if (gone) return;
     gone = true;
-    eye?.disconnect();
+    viewport?.removeEventListener('resize', fit);
+    viewport?.removeEventListener('scroll', fit);
+    clearList();
     M.statusTo.delete(transport);
     unwatch();
-    B.stop();
+    B.end();
     dialog.close?.();
     dialog.remove();
-    closed();
+    const goBack = leave && history.state?.instrumentPicker;
+    closed(goBack ? base.slice(1) : undefined);
     if (leave) {
       try {
-        if (history.state?.instrumentPicker) history.back();
-        else history.replaceState(history.state, '', '#song');
-      } catch { /* embedded host */ }
+        if (goBack) history.back();
+        else history.replaceState(history.state, '', base);
+      } catch { closed(); }
     }
     if (origin?.isConnected && origin.getClientRects().length) origin.focus({ preventScroll: true });
     else {
@@ -347,16 +399,17 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   }
   dialog.addEventListener('cancel', e => { e.preventDefault(); close(true); });
   dialog.addEventListener('click', e => { if (e.target === dialog) close(true); });
+  const base = history.state?.under ?? (address ? g.pickerBase?.() || '#song' : W.location?.hash ?? '#song');
   if (!address || !history.state?.instrumentPicker) {
     try {
-      if (address) history.replaceState(history.state, '', '#song');
-      history.pushState({ instrumentPicker: true }, '', '#instruments');
+      if (address) history.replaceState(history.state, '', base);
+      history.pushState({ instrumentPicker: true, under: base }, '', '#instruments');
     } catch { /* embedded host */ }
   }
   B.stop();
   document.body.append(dialog);
   draw();
-  const target = innerWidth <= 820 ? done : search;
+  const target = innerWidth <= 820 ? title : search;
   target.setAttribute('autofocus', '');
   dialog.showModal?.();
   target.focus({ preventScroll: true });

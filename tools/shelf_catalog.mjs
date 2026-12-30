@@ -64,12 +64,20 @@ export function photographs() {
   // An address holds exactly one model, even for an entry with several relatives.
   const sheet = join(UI, '../build/PICTURES.tsv');
   const rows = readFileSync(existsSync(sheet) ? sheet : join(UI, '../tools/instrument-pictures.tsv'), 'utf8');
+  vm.runInContext(read('table/things.js'), ctx);
+  const things = ctx.S88TableThings;
+  if (!Array.isArray(things)) throw Error('Missing Room things');
   const library = json('presets/library.json').items;
   for (const line of rows.trim().split(/\r?\n/).slice(1)) {
     const [id, , , method, models] = line.split('\t');
     if (method === 'none') continue;
     const names = (models || '').split(',');
     let model = names.find(n => n === id) || names[0];
+    // Prefer the instrument to a related player or contraption.
+    if (method === 'room-model' && id && !names.includes(id)) {
+      const native = things.find(t => t.native === id);
+      if (native) model = native.id;
+    }
     if (method === 'wave-cube-panel') model = library.find((/** @type {{id:string}} */ x) => x.id === model)?.ref;
     if (!id || !model || !['room-model', 'model-panel', 'wave-cube-panel'].includes(method || '')) throw Error(line);
     list.set('inst-' + id, 'room/' + method + '/' + encodeURIComponent(model));

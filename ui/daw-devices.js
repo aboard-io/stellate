@@ -53,12 +53,16 @@ function instrument(t) {
   // (a rack, a drawn synth or a drum machine is its own panel, as a plug-in is)
   const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && e.dataset.k !== 'all') });
   const own = { title: W.S88InstrumentName?.button(t, title, sound.id), acts, actsW: small ? 130 : 190, icon: sound.id, name: title };
-  const drum = tr.mode === 3, rack = all[0]?.most === 8, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
-  if (plug) return drum ? [plug, ...all.slice(0, 1), all.find(q => q.id === 'pad' + t)] : [...sings, plug];
-  // (a kit's first card is its pads, and a rack's its own controls)
-  if (drum || rack) {
-    const first = { ...all[0], ...own };
-    return wide ? [first, ...all.slice(1)] : [first, ...sings, ...drum ? [all.find(q => q.id === 'pad' + t)] : []];
+  const drum = tr.mode === 3, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
+  /** @param {{id: string}} q */
+  const isVoice = q => drum ? q.id === 'pads' : q.id === 'instrument' + t || q.id === 'roombody' + t;
+  const seq = all.filter((/** @type {{id: string}} */ q) => q.id.startsWith('roomseq.'));
+  const voice = all.find(isVoice);
+  const pad = all.find((/** @type {{id: string}} */ q) => q.id === 'pad' + t);
+  if (plug) return drum ? [plug, ...seq, voice && { ...voice, title: null }, pad] : [...sings, plug, ...seq];
+  if (voice) {
+    const first = { ...voice, ...own };
+    return wide ? all.map((/** @type {{id: string}} */ q) => isVoice(q) ? first : q) : [first, ...seq, ...sings, ...(drum ? [pad] : [])];
   }
   const face = model ? model.sections[0].body : cube ? cube.sections[0].body : () => h('div', { class: 'dvface', style: { '--c': color(t) } }, icon(sound.id, 44), h('span', null, sound.name));
   const card = { ...own, id: 'device' + t, most: 9, cls: 'inst', sections: [{ body: face, fits: !model && !cube, w: model ? [3, 4, 6] : cube ? [3, 3, 4] : [1, 1, 1], list: wide ? [] : main(all) }] };

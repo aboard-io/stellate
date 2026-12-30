@@ -192,9 +192,9 @@ function mount(el, host) {
     const choose = t == null ? null : (root.parent || root).S88InstrumentName?.button(t, title);
     key.setAttribute('aria-label', msg(unlock ? 'room-unlock-from' : 'room-lock-to', { name: title }));
     key.innerHTML = unlock ? unlockSvg : lockSvg;
-    if (!choose) key.append(h('span', null, unlock ? msg('room-unlock') + ' · ' + title : title));
-    chip.replaceChildren(key);
-    if (choose) chip.append(choose);
+    // Room has no command to replace a free object in place. Only the lock is a button.
+    if (unlock && !choose) key.append(h('span', null, msg('room-unlock')));
+    chip.replaceChildren(key, choose || h('span', { class: 'rh-object-name' }, title));
   }
   const scribbleBar = h('div', {
     class: 'rh-scribble',

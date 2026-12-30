@@ -77,6 +77,7 @@ const FAMILY_DEFS = [
     ['speech-mechanical', () => msg('inst-kind-speech-mechanical')],
   ]],
   ['synths', () => msg('inst-fam-synths'), '#6e78c7', 'kit/shelf/rack-cabinet-55.webp', [
+    ['synth-labs', () => msg('inst-kind-synth-labs')],
     ['whole-synths', () => msg('inst-kind-whole-synths')],
     ['character-racks', () => msg('inst-kind-character-racks')],
     ['modular-cabinets', () => msg('inst-kind-modular-cabinets')],
@@ -95,6 +96,7 @@ const FAMILY_DEFS = [
     ['room-curiosities', () => msg('inst-kind-room-curiosities')],
   ]],
   ['samples', () => msg('inst-fam-samples'), '#8c7d65', 'kit/shelf/room-sampler.webp', [
+    ['samplers', () => msg('inst-kind-samplers')],
     ['sample-keys', () => msg('inst-kind-sample-keys')],
     ['sample-strings', () => msg('inst-kind-sample-strings')],
     ['sample-winds-brass', () => msg('inst-kind-sample-winds-brass')],
@@ -296,7 +298,7 @@ const META_ROWS = [
     'Resonant squelching monophonic bass lines with sliding pitch, accented envelopes, and liquid bite.',
     'acid,squelch bass,rubber bass,resonant filter bass,diode filter,sliding bass,acid house',
     null, null],
-  ['acid-studio', 'basses', 'acid-basses', 'Acid studio',
+  ['acid-studio', 'synths', 'song-studios', 'Acid studio',
     'Self-contained acid bass and drum studio with two resonant lines and a beat played straight from the track.',
     'acid,bass studio,squelch,two bass lines,resonant bass,loop studio',
     'kit/shelf/studio-acid.webp', null],
@@ -446,7 +448,13 @@ const META_ROWS = [
     'Curved wooden Renaissance horn played with a cup mouthpiece and finger holes, blending like a voice.',
     'cornetto,zink,early brass,renaissance horn,wooden horn,cup mouthpiece',
     'kit/shelf/preset-cornett.webp', 'Italy'],
-  ['bagpipe-trumpet', 'brass', 'high-brass', 'Bagpipe trumpet',
+  ['reed-flute', 'woodwinds', 'flutes', 'Reed flute', 'A flute built from a reed and a pipe.', 'reed flute,wind', null, null],
+  ['plucked-string', 'guitars', 'harps-zithers', 'Plucked string', 'A single vibrating string built from parts.', 'pluck,string', null, null],
+  ['bowed-bar', 'mallets', 'barred-mallets', 'Bowed bar', 'A resonating bar played with a bow.', 'bowed bar', null, null],
+  ['piano-resonances', 'textures', 'atmospheres', 'Piano resonances', 'Piano strings excited by other sounds.', 'piano,shout,answer', null, null],
+  ['processed-hits', 'textures', 'hits-sweeps', 'Processed hits', 'Strikes and resonances shaped by filters and oscillators.', 'comb,impact,sine', null, null],
+  ['voice-effects', 'textures', 'hits-sweeps', 'Voice effects', 'Voices crossed with drums and bird calls.', 'bird,voice,kick', null, null],
+  ['bagpipe-trumpet', 'textures', 'room-curiosities', 'Bagpipe trumpet',
     'Hybrid Room instrument pairing two continuous reed drones with a lip-blown trumpet bell on one air bag.',
     'drone trumpet,hybrid brass,reed drone,room brass,air bag',
     null, null],
@@ -542,9 +550,9 @@ const META_ROWS = [
     'Indonesian bronze metallophone bars and kettle gongs with shimmering paired-octave resonance.',
     'gamelan,saron,kenong,metallophone,bronze bars,javanese,balinese,indonesian',
     null, 'Indonesia'],
-  ['woodblock-and-log-drum', 'mallets', 'barred-mallets', 'Woodblock, log drum, and tubes',
-    'Hollow slit wooden blocks, resonant log drums, slap tubes, and bowed bars for woody pitched hits.',
-    'woodblock,log drum,slit drum,slap tubes,bowed bar,wooden percussion,clack',
+  ['woodblock-and-log-drum', 'drums', 'hand-percussion', 'Woodblock, log drum, and tubes',
+    'Hollow slit wooden blocks, resonant log drums, and slap tubes for woody hits.',
+    'woodblock,log drum,slit drum,slap tubes,wooden percussion,clack',
     null, null],
   ['tubular-bells', 'mallets', 'bells-chimes', 'Tubular bells and chimes',
     'Hanging tuned brass tubes struck with rawhide hammers for resonant cathedral and orchestral chime tones.',
@@ -838,7 +846,7 @@ const RACK_HOME = {
   'sb-additive': ['rack-additive-16', 'synths', 'whole-synths', '16 Harmonic Additive', 'additive synth,sixteen harmonics,drawbar partials,harmonic spectrum'],
   'sb-vector': ['rack-vector-synth', 'synths', 'whole-synths', 'Vector Synth', 'vector synthesis,four corners,joystick morph,digital pad'],
   'sb-vcs3': ['rack-pin-matrix', 'synths', 'whole-synths', 'Pin Matrix Synth', 'matrix pin synth,ring modulator,joystick,experimental analog'],
-  'sb-sampler': ['rack-light-pen-sampler', 'synths', 'whole-synths', 'Light-Pen Sampler', 'early digital sampler,drawn wave,slow sample clock,lo fi sampler'],
+  'sb-sampler': ['rack-light-pen-sampler', 'samples', 'samplers', 'Light-Pen Sampler', 'early digital sampler,drawn wave,slow sample clock,lo fi sampler'],
   'sb-ondes': ['rack-ring-and-ribbon', 'synths', 'whole-synths', 'Ring and Ribbon', 'ribbon synth,expressive wire,diffuser strings,gong speaker,early electronic'],
   'sb-theremin': ['rack-theremin', 'synths', 'whole-synths', 'Theremin', 'aerial pitch,hands in air,heterodyne,gliding sine,early electronic'],
   'sb-radiophonic': ['rack-radiophonic-bench', 'synths', 'whole-synths', 'Radiophonic Bench', 'sine generators,ring modulator,frequency shifter,tape loop,spring reverb,experimental'],
@@ -867,16 +875,11 @@ if (westCab) westCab[4] = 'west coast modular cabinet,wavefolding,complex oscill
 // ======================================================================= SONG STUDIOS (from host-studios.js)
 /** @type {readonly [string, string, string, string, string, string, string | null][]} */
 const STUDIO_DEFS = [
-  ['acid', 'acid-studio', 'basses', 'acid-basses', 'Acid studio', 'acid,bass studio,squelch', 'kit/shelf/studio-acid.webp'],
+  ['acid', 'acid-studio', 'synths', 'song-studios', 'Acid studio', 'acid,bass studio,squelch', 'kit/shelf/studio-acid.webp'],
   ['pulse', 'studio-pulse', 'synths', 'song-studios', 'Pulse studio', 'drums,line,step studio,loop studio,tapped rhythm', 'kit/shelf/studio-pulse.webp'],
   ['drum-and-bass', 'studio-drum-and-bass', 'synths', 'song-studios', 'Drum and bass', 'dnb,breaks,reese bass,sub bass,172 bpm,jungle', 'kit/shelf/studio-drum-and-bass.webp'],
   ['dub-cartridge', 'studio-dub-cartridge', 'synths', 'song-studios', 'Dub cartridge', 'dub,loop desk,mute drops,delay,reggae desk', 'kit/shelf/studio-dub-cartridge.webp'],
-  ['perform-desk', 'studio-perform-desk', 'synths', 'song-studios', 'Perform desk', 'live scenes,performance filters,dj desk,stage controls', 'kit/shelf/studio-perform-desk.webp'],
   ['synth-drop-lab', 'studio-synth-drop-lab', 'synths', 'song-studios', 'Synth drop lab', 'build,drop,riser,club drop,electronic studio', 'kit/shelf/studio-synth-drop-lab.webp'],
-  ['tonnetz-lattice', 'studio-tonnetz-lattice', 'synths', 'song-studios', 'Tonnetz', 'chord lattice,neo riemannian,harmonic grid,triads', 'kit/shelf/studio-tonnetz-lattice.webp'],
-  ['harmony-lab', 'studio-harmony-lab', 'synths', 'song-studios', 'Harmony lab', 'chords,voice leading,chord progression,harmony studio', 'kit/shelf/studio-harmony-lab.webp'],
-  ['chords', 'studio-chords', 'synths', 'song-studios', 'Chords studio', 'chord part,handwritten chords,harmony accompaniment', 'kit/shelf/learn_studio-chords.webp'],
-  ['melody', 'studio-melody', 'synths', 'song-studios', 'Melody room', 'tune,melody over band,lead line studio', 'kit/shelf/studio-melody.webp'],
 ];
 
 // ======================================================================= SURREAL HYBRIDS (ui/os/app/gm.js)
@@ -904,7 +907,7 @@ const INST_ID_TO_PATCH = {
 const PATCH_EXACT = {
   // Keyboards
   'grand-piano-model': 'grand-piano', 'grand-piano-sampled': 'grand-piano', 'layered-grand-sampled': 'grand-piano',
-  'answered-piano': 'grand-piano', 'shout-into-a-piano': 'grand-piano',
+  'answered-piano': 'piano-resonances', 'shout-into-a-piano': 'piano-resonances',
   'upright-piano-model': 'upright-piano', 'upright-piano-sampled': 'upright-piano', 'felt-piano-sampled': 'upright-piano',
   'honky-tonk-piano': 'upright-piano', 'honky-tonk-piano-model': 'upright-piano',
   'prepared-piano-built': 'prepared-piano',
@@ -935,7 +938,7 @@ const PATCH_EXACT = {
   'harp-model': 'harp', 'harp-sampled': 'harp', 'koto-model': 'koto', 'koto-sampled': 'koto',
   'dulcimer-model': 'dulcimer', 'dulcimer-sampled': 'dulcimer',
   'guzheng-model': 'guzheng-and-guqin', 'guqin-model': 'guzheng-and-guqin',
-  'qanun-model': 'qanun', 'plucked-string-built': 'qanun',
+  'qanun-model': 'qanun', 'plucked-string-built': 'plucked-string',
   // Basses
   'finger-bass-model': 'finger-bass', 'finger-bass-sampled': 'finger-bass', 'pickup-bass-built': 'finger-bass',
   'picked-bass-model': 'picked-bass', 'picked-bass-sampled': 'picked-bass',
@@ -967,7 +970,7 @@ const PATCH_EXACT = {
   'soprano-sax-model': 'soprano-sax',
   'alto-sax-model': 'alto-sax', 'alto-sax-sampled': 'alto-sax', 'scooped-alto-sampled': 'alto-sax', 'funk-alto-sax-model': 'alto-sax',
   'tenor-sax-model': 'tenor-sax', 'tenor-sax-sampled': 'tenor-sax', 'scooped-tenor-sampled': 'tenor-sax',
-  'subtone-tenor-sax-model': 'tenor-sax', 'growl-tenor-sax-model': 'tenor-sax', 'reed-flute-built': 'tenor-sax',
+  'subtone-tenor-sax-model': 'tenor-sax', 'growl-tenor-sax-model': 'tenor-sax', 'reed-flute-built': 'reed-flute',
   'baritone-sax-model': 'baritone-sax', 'baritone-sax-sampled': 'baritone-sax',
   // Brass
   'flugelhorn-model': 'flugelhorn', 'cornett-model': 'cornett',
@@ -986,7 +989,7 @@ const PATCH_EXACT = {
   'glockenspiel-model': 'glockenspiel', 'steel-pan-model': 'steel-pan', 'steel-pans-sampled': 'steel-pan',
   'saron-model': 'gamelan-bars', 'kenong-model': 'gamelan-bars', 'gamelan-fm': 'gamelan-bars',
   'woodblock-model': 'woodblock-and-log-drum', 'log-drum-sampled': 'woodblock-and-log-drum',
-  'bowed-bar-built': 'woodblock-and-log-drum', 'slap-tubes-built': 'woodblock-and-log-drum', 'mallet-into-sine': 'woodblock-and-log-drum',
+  'bowed-bar-built': 'bowed-bar', 'slap-tubes-built': 'woodblock-and-log-drum', 'mallet-into-sine': 'processed-hits',
   'tubular-bells-model': 'tubular-bells', 'tubular-bells-sampled': 'tubular-bells', 'bell-tree-sampled': 'tubular-bells',
   'church-bell': 'church-and-hand-bells', 'church-bell-sampled': 'church-and-hand-bells', 'crotales-model': 'church-and-hand-bells',
   'agogo-model': 'church-and-hand-bells', 'bell-plate-model': 'church-and-hand-bells',
@@ -994,7 +997,7 @@ const PATCH_EXACT = {
   'glass-harmonica': 'glass-harmonica', 'glass-partials': 'glass-harmonica', 'crystal-sampled': 'glass-harmonica',
   'bowed-glass-sampled': 'glass-harmonica', 'bright-fm-decay': 'glass-harmonica',
   'steel-disc-model': 'struck-plates-and-tongues', 'bowed-plate-built': 'struck-plates-and-tongues',
-  'press-hit': 'struck-plates-and-tongues', 'string-into-plate': 'struck-plates-and-tongues', 'comb-over-anything': 'struck-plates-and-tongues',
+  'press-hit': 'processed-hits', 'string-into-plate': 'struck-plates-and-tongues', 'comb-over-anything': 'processed-hits',
   'celesta-model': 'celesta', 'celesta-sampled': 'celesta',
   'music-box-model': 'music-box', 'music-box-sampled': 'music-box',
   'kalimba-model': 'kalimba', 'kalimba-sampled': 'kalimba',
@@ -1010,7 +1013,7 @@ const PATCH_EXACT = {
   'handclaps-model': 'claps-snaps-and-taps', 'finger-snaps-model': 'claps-snaps-and-taps', 'tap-shoes-model': 'claps-snaps-and-taps',
   // Voices
   'short-yeah': 'vocal-shouts-and-character', 'high-woo': 'vocal-shouts-and-character', 'held-yell': 'vocal-shouts-and-character',
-  'old-growler': 'vocal-shouts-and-character', 'kick-shouts': 'vocal-shouts-and-character', 'person-into-bird': 'vocal-shouts-and-character',
+  'old-growler': 'vocal-shouts-and-character', 'kick-shouts': 'voice-effects', 'person-into-bird': 'voice-effects',
   'vowel-sweep': 'synth-vowel-voice', 'aah-soprano-synth': 'synth-vowel-voice', 'buzzing-vowel-synth': 'synth-vowel-voice', 'struck-vowel-built': 'synth-vowel-voice',
   'tenor-duet-sung': 'vocal-ensembles', 'alto-trio-sung': 'vocal-ensembles', 'soprano-quartet-sung': 'vocal-ensembles',
   'fifths-choir-sung': 'vocal-ensembles', 'chorus-of-men-sung': 'vocal-ensembles', 'chorus-of-women-sung': 'vocal-ensembles',
@@ -1264,11 +1267,16 @@ const SAMPLE_ENTRIES = [
   ['sample-pianos', 'sample-keys', 'Piano samples', 'Multi-sampled acoustic grand, upright, felt, and honky-tonk piano recordings.', 'sampled piano,piano recordings,grand,upright,felt,honky tonk'],
   ['sample-electric-keys', 'sample-keys', 'Electric piano and clav samples', 'Sampled tine, FM electric piano, harpsichord, and clav keyboard recordings.', 'sampled keys,ep recordings,harpsichord,clav'],
   ['sample-organs-reeds', 'sample-keys', 'Organ and accordion samples', 'Sampled drawbar, rock, church, reed organ, and accordion recordings.', 'sampled organ,accordion recordings,organ samples'],
-  ['sample-mallets-bells', 'sample-keys', 'Mallet, harp, and bell samples', 'Sampled celesta, marimba, vibraphone, xylophone, bells, dulcimer, steel drums, balafon, and harp recordings.', 'sampled mallets,bells,harp,kalimba,balafon,dulcimer,music box'],
+  ['sample-mallets-bells', 'sample-percussion', 'Mallet and bell samples', 'Sampled bars, bells, steel drums and music boxes.', 'mallet,bell,marimba,balafon,celesta'],
+  ['sample-harps', 'sample-strings', 'Harp and zither samples', 'Harp and dulcimer recordings.', 'harp,dulcimer,zither'],
+  ['sample-free-reeds', 'sample-winds-brass', 'Harmonica samples', 'Free reeds played by breath.', 'harmonica,free reed'],
+  ['sample-didgeridoo', 'sample-winds-brass', 'Didgeridoo samples', 'Lip-driven drone recordings.', 'didgeridoo,didge'],
+  ['sample-timpani', 'sample-drums', 'Timpani samples', 'Orchestral kettledrum recordings.', 'timpani,kettledrum'],
+  ['sample-orchestra-hits', 'sample-found', 'Orchestra hits', 'Short orchestral accents.', 'orchestra,hit'],
   ['sample-guitars', 'sample-strings', 'Guitar and plucked samples', 'Sampled nylon, steel, clean, jazz, distorted guitar, sitar, banjo, shamisen, koto, and mandolin recordings.', 'sampled guitar,plucked recordings,sitar,banjo,koto,mandolin'],
   ['sample-basses', 'sample-strings', 'Bass samples', 'Sampled upright, fingered, picked, fretless, slap, and synth bass recordings.', 'sampled bass,bass recordings,upright,slap,fretless'],
-  ['sample-bowed-strings', 'sample-strings', 'Bowed string and orchestral samples', 'Sampled string ensemble, solo violin, cello, fiddle, pizzicato, orchestra hit, and timpani recordings.', 'sampled strings,violin,cello,fiddle,pizzicato,timpani,orchestra hit'],
-  ['sample-woodwinds', 'sample-winds-brass', 'Woodwind samples', 'Sampled saxophones, flute, clarinet, oboe, recorder, pan flute, shakuhachi, harmonica, and didgeridoo recordings.', 'sampled woodwind,sax,flute,clarinet,oboe,didgeridoo,wine glass'],
+  ['sample-bowed-strings', 'sample-strings', 'Bowed string samples', 'Sampled string ensemble, solo violin, cello, fiddle, and pizzicato recordings.', 'sampled strings,violin,cello,fiddle,pizzicato'],
+  ['sample-woodwinds', 'sample-winds-brass', 'Woodwind samples', 'Sampled saxophones, flute, clarinet, oboe, recorder, pan flute, and shakuhachi recordings.', 'sampled woodwind,sax,flute,clarinet,oboe,shakuhachi'],
   ['sample-brass', 'sample-winds-brass', 'Brass samples', 'Sampled trumpet, muted trumpet, trombone, tuba, French horn, brass section, and synth brass recordings.', 'sampled brass,trumpet,trombone,tuba,french horn'],
   ['sample-kicks', 'sample-drums', 'Kick drum samples', 'One-shot sampled kick drums across standard, room, power, electronic, boom, jazz, brush, and orchestral kits.', 'kick sample,bass drum hit,one shot kick,drum sample'],
   ['sample-snares', 'sample-drums', 'Snare and rim samples', 'One-shot sampled snare drums and rimshots across acoustic, jazz, brush, room, and electronic kits.', 'snare sample,rimshot hit,one shot snare,drum sample'],
@@ -1279,7 +1287,7 @@ const SAMPLE_ENTRIES = [
   ['sample-metal-wood-perc', 'sample-percussion', 'Metal, wood, and shaker samples', 'Sampled claves, woodblock, agogo, triangle, guiro, shaker, cabasa, bell tree, vibraslap, and finger cymbals.', 'claves,shaker,cabasa,triangle,guiro,vibraslap,finger cymbals,percussion sample'],
   ['sample-vocals', 'sample-voices-synths', 'Vocal samples', 'Sampled choir aah and voice ooh vocal recordings.', 'vocal sample,choir recording,voice aah,voice ooh'],
   ['sample-synths', 'sample-voices-synths', 'Synth samples', 'Sampled saw and square leads, warm and halo pads, fantasia, bowed glass, space voice, and synth strings.', 'synth sample,pad recording,lead sample,fantasia,bowed glass'],
-  ['sample-field-nature', 'sample-found', 'Nature and acoustic field samples', 'Field and acoustic recordings of seashore, birds, ocean drum, wind chimes, bowed metal, and didge bark.', 'field recording,seashore,birds,wind chimes,bowed metal,nature sample,found sound'],
+  ['sample-field-nature', 'sample-found', 'Nature and acoustic field samples', 'Field and acoustic recordings of seashore, birds, ocean drum, wind chimes, and bowed metal.', 'field recording,seashore,birds,wind chimes,bowed metal,nature sample,found sound'],
   ['sample-fx-objects', 'sample-found', 'Mechanical and object samples', 'Found-sound recordings of fret noise, breath, telephone, helicopter, applause, siren, anvil, gong, and brake drum.', 'found sound,foley,anvil,brake drum,slapstick,flexatone,ratchet,siren,fx sample'],
 ];
 
@@ -1287,6 +1295,12 @@ const SAMPLE_ENTRIES = [
  * @param {string} cat @param {string} name */
 function sampleTarget(cat, name) {
   const n = name.toLowerCase();
+  if (/^(harp|dulcimer)$/.test(n)) return 'sample-harps';
+  if (n === 'harmonica') return 'sample-free-reeds';
+  if (/didg/.test(n)) return 'sample-didgeridoo';
+  if (n === 'wine glass') return 'sample-fx-objects';
+  if (n === 'timpani') return 'sample-timpani';
+  if (n === 'orch hit') return 'sample-orchestra-hits';
   if (cat === 'PIANO') return 'sample-pianos';
   if (cat === 'KEYS') {
     if (/ep|harpsichord|clav/.test(n)) return 'sample-electric-keys';
@@ -1553,7 +1567,7 @@ function buildBase(lib, racksDoc, sampleList) {
     }
   }
 
-  // 5. Register Sample recording entries (20 entries covering all 242 recordings)
+  // 5. Register Sample recording entries (all recordings)
   for (const [id, kind, name, aboutText, wordsCsv] of SAMPLE_ENTRIES) {
     reg(makeEntry(id, 'samples', kind, name, aboutText, splitWords(wordsCsv), null, null));
   }
@@ -1572,17 +1586,15 @@ function buildBase(lib, racksDoc, sampleList) {
     if (target) target.sounds.push(makeSound(it.name, it.id, it.about || target.about));
   }
 
-  // The six SPL control layouts are starting sounds in existing musical groups.
-  for (const [id, home] of Object.entries({
-    rack: 'rack-eurorack', analog: 'analog-lead', cubic: 'wave-cube-analog',
-    fm: 'fm-electric-piano', sampler: 'sample-pianos', drums: 'electronic-kit',
-  })) {
-    const target = byId.get(home);
-    if (target) {
-      const label = t('family-lab-name-' + id);
-      target.sounds.push(makeSound(label, 'family:' + id, target.about));
-      target.words.push(id, label);
-    }
+  // Each lab starts from its own controls, independent of the instrument used to demonstrate them.
+  for (const [id, family, kind] of /** @type {const} */ ([
+    ['analog', 'synths', 'synth-labs'], ['fm', 'synths', 'synth-labs'],
+    ['cubic', 'synths', 'wave-cubes'], ['rack', 'synths', 'modular-cabinets'],
+    ['drums', 'drums', 'drum-machines'], ['sampler', 'samples', 'samplers'],
+  ])) {
+    const label = t('family-lab-name-' + id);
+    const entry = reg(makeEntry('lab-' + id, family, kind, label, label, [id, label], null, null));
+    entry.sounds.push(makeSound(label, 'family:' + id, label));
   }
 
   // 9. Gather all 128 GM programs + GM Drum Kit (program 128)
@@ -2129,9 +2141,23 @@ function bestSoundByName(entry, rawName) {
  * @param {Track | null | undefined} track
  * @returns {InstrumentMatch | null} */
 function of(track) {
-  if (!loaded || !track) return null;
+  if (!loaded || !track || track.extPlugins?.some(p => p.isInstrument)) return null;
   syncUserAndIndex();
 
+  const old = identified.get(track);
+  if (old && old.index === activeEntries && old.patch === track.patch && old.kit === track.kit &&
+      old.host === track.host && old.preset === track.preset && old.mode === track.mode &&
+      old.name === track.name && old.clips === track.clips) return old.match;
+  const match = identify(track);
+  const { patch, kit, host, preset, mode, name, clips } = track;
+  identified.set(track, { index: activeEntries, patch, kit, host, preset, mode, name, clips, match });
+  return match;
+}
+
+/** @type {WeakMap<Track, { [K in 'patch'|'kit'|'host'|'preset'|'mode'|'name'|'clips']: Track[K] } & { index: InstrumentEntry[], match: InstrumentMatch | null }>} */
+const identified = new WeakMap();
+/** @param {Track} track @returns {InstrumentMatch | null} */
+function identify(track) {
   const presetObj = track.preset && typeof track.preset === 'object' ? track.preset : null;
   const trPresetId = presetObj && typeof presetObj.id === 'string' ? presetObj.id : '';
   const trPresetName = presetObj && typeof presetObj.name === 'string' ? presetObj.name : '';

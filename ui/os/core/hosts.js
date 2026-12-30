@@ -847,10 +847,17 @@ function replace(name, item) {
   return error;
 }
 const KEPT = 's88.instruments';
-/** @returns {{ name: string, id: string, src: string }[]} */
+/** @type {{ name: string, id: string, src: string }[] | undefined} */
+let savedList;
+const invalidateSaved = () => { savedList = undefined; };
+root.addEventListener?.('s88instruments', invalidateSaved);
+root.addEventListener?.('storage', (/** @type {StorageEvent} */ e) => { if (!e.key || e.key === KEPT) invalidateSaved(); });
 const saved = () => {
-  try { return JSON.parse(root.localStorage?.getItem(KEPT) ?? memory); }
-  catch (e) { return []; }
+  if (!savedList) {
+    try { savedList = JSON.parse(root.localStorage?.getItem(KEPT) ?? memory); }
+    catch { return []; }
+  }
+  return savedList || [];
 };
 /** track T's instrument kept as NAME; what went wrong, or '' @param {any} song @param {number} t @param {string} name */
 function save(song, t, name) {
@@ -882,6 +889,7 @@ function store(/** @type {any[]} */ list) {
   try {
     if (!root.localStorage && !root.document?.head) memory = JSON.stringify(list);
     else root.localStorage.setItem(KEPT, JSON.stringify(list));
+    invalidateSaved();
     return '';
   } catch (e) { return msg('rack-make-full'); }
 }

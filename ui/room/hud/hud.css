@@ -578,8 +578,15 @@
 .rh-root .pl-pop > button .wing-ico,
 .rh-root .pl-pop > button .wing-glyph { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; font-size: 16px; line-height: 1; }
 
-.pl :is(.rh-lock-chip, .rh-unlock) { padding: 0; gap: 0; border-radius: 12px }
+.pl :is(.rh-lock-chip, .rh-unlock) { padding: 0; gap: 0; border-radius: 12px; cursor: default }
 .pl :is(.rh-lock-chip, .rh-unlock) > button { min-height: 48px; min-width: 48px; background: none; box-shadow: none }
-.pl :is(.rh-lock-chip, .rh-unlock) .instrument-name { min-width: 0; border-inline-start: 1px solid var(--pl-soft) }
+.pl :is(.rh-lock-chip, .rh-unlock) .instrument-name {
+  min-width: 0; height: auto; max-width: 100%; padding: 3px 6px !important;
+  text-align: start; line-height: 18px; border-inline-start: 1px solid var(--pl-soft);
+}
+.instrument-name > :is(img, [aria-hidden]) { flex: none; object-fit: contain }
+.instrument-name > [aria-hidden] svg { width: 24px; height: 24px }
+.instrument-name > [aria-hidden]:last-child svg { width: 18px; height: 18px }
+.pl .rh-object-name { padding-inline: 6px 12px; white-space: normal; overflow-wrap: anywhere; cursor: default }
 .pl :is(.rh-lock-chip, .rh-unlock) .instrument-label { white-space: normal; overflow-wrap: anywhere }
 .pl :is(.rh-lock-chip, .rh-unlock) > button:focus-visible { outline-offset: -3px }

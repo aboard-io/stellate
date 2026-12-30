@@ -3,6 +3,7 @@
 'use strict';
 const G = S88OpticsKit;
 S88TableLook('glasswheel', {
+  accessories: ['socket', 'stem', 'gear', 'nut', 'upright'],
   front:true, optical:true, ends:{out:[[3,1,0]],wheel:[0,13,0,1.6]}, grips:G.grip(0,128,0,12,'TURN'),
   shapes(K) {
     const { join, lathe, box, at, mul, tip, roll } = K, side = roll(Math.PI/2);

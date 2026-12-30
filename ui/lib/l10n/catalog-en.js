@@ -3815,6 +3815,8 @@ inst-kind-nature = Nature and creatures
 inst-kind-machines = Machines and industrial
 inst-kind-hits-sweeps = Hits, sweeps, and foley
 inst-kind-room-curiosities = Room curiosities and optics
+inst-kind-samplers = Samplers
+inst-kind-synth-labs = Synth labs
 inst-kind-sample-keys = Piano and keyboard samples
 inst-kind-sample-strings = Guitar, bass, and string samples
 inst-kind-sample-winds-brass = Woodwind and brass samples
@@ -3836,6 +3838,21 @@ cmd-track-instrument-why-unknown = That instrument is not in the catalog.
 cmd-track-instrument-why-bad-sound = That sound index is out of range for this instrument.
 cmd-track-instrument-why-designs-full = The song already holds all 64 rack designs.
 cmd-track-instrument-why-failed = Could not load that instrument onto the track.
+cmd-track-instrument-clips = This track has audio clips. Choose an empty track to keep your recordings.
+cmd-track-instrument-lanes =
+    { $n ->
+        [one] 1 automation lane
+       *[other] { $n } automation lanes
+    }
+cmd-track-instrument-knobs =
+    { $n ->
+        [one] 1 MIDI knob
+       *[other] { $n } MIDI knobs
+    }
+cmd-track-instrument-pads = pad settings
+cmd-track-instrument-plugins = hosted instrument settings
+cmd-track-instrument-chip = chip macros
+cmd-track-instrument-unmatched = { $items } had no match
 `,
 `instruments-choose = Choose another instrument
 instruments-button = { $name }. Choose another instrument
@@ -3850,6 +3867,11 @@ instruments-stop = Stop { $name }
 instruments-sounds = Sounds of { $name }
 instruments-load = The instrument didn’t load. Try again.
 instruments-chosen = Chose { $name }
+instruments-count =
+    { $n ->
+        [one] 1 result
+       *[other] { $n } results
+    }
 `,
 `labs-folders = Preset folders
 labs-folder-all = All

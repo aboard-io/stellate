@@ -1,9 +1,11 @@
 interface PickerPage {
   U: { t: number };
+  pickerBase?(): string;
   playing(): boolean;
   paint(): void;
   say(words: string): void;
   browse: {
+    end(): void;
     stop(): void;
     readonly on: string;
     watchHearing(f: (id: string) => void): () => void;
@@ -22,5 +24,5 @@ interface Window {
     readonly active: boolean;
   };
   S88InstrumentPicker?: (page: PickerPage, catalog: S88InstrumentsApi, track: number, origin: HTMLElement | null,
-    address: string, closed: () => void) => () => void;
+    address: string, closed: (returnTo?: string) => void) => () => void;
 }

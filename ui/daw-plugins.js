@@ -10,7 +10,7 @@ const M = window.S88, P = window.S88Plain, { h, menu } = P;
 const S = () => M.song;
 const paramCache = new Map();
 /** @typedef {{ id: number; name?: string; unit?: string; value?: number; displayText?: string }} PluginParam */
-/** @typedef {{ slot: number; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; params?: Record<string, number> }} HostedPlugin */
+/** @typedef {{ slot: number; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; params?: Record<string, number> }} HostedPlugin */
 /** @typedef {{ U: { t: number }; act: (id: string, args?: object, merge?: string) => void; say: (text: string) => void; enter?: (where: string) => void }} PluginG */
 /** @type {{ t: number; slot: number; index: number } | null} */
 let learning = null; // { t, slot, index }
@@ -113,6 +113,8 @@ const renderParamList = (g, t, p, box, filterText) => {
 const renderCard = (g, t, p) => {
   const { act, say } = g;
   const slotId = 't' + t + '.p' + p.slot;
+  const name = p.name || p.pluginId || msg('plugins-external-plugin');
+  const pick = p.isInstrument && window.S88InstrumentName?.button(t, name);
   const macros = Array.isArray(p.macros) ? p.macros : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
   const names = Array.isArray(p.macroNames) ? p.macroNames : [];
   const stateCls = p.preferFreeze ? 'Frozen' : (p.state || 'Missing');
@@ -126,7 +128,7 @@ const renderCard = (g, t, p) => {
 
   return h('div', { class: 'hp-card', 'data-plugin-slot': slotId },
     h('div', { class: 'hp-head' },
-      h('span', { class: 'hp-name' }, p.name || p.pluginId || msg('plugins-external-plugin')),
+      pick || h('span', { class: 'hp-name' }, name),
       p.vendor ? h('span', { class: 'hp-vendor' }, p.vendor) : null,
       h('span', { class: 'hp-badge ' + (p.format || 'CLAP') }, p.format || msg('plugins-clap')),
       h('span', { class: 'hp-state ' + stateCls }, statusText(p))),

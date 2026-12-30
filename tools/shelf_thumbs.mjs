@@ -6,6 +6,7 @@
 // Run it when a room's look changes, or when one is added (tests/shelf.test.mjs says which is missing).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { subject } from './shelf_subject.mjs';
 import { portrait } from './shelf_portrait.mjs';
 import { UI, photographs, indexPhotos } from './shelf_catalog.mjs';
 
@@ -48,7 +49,7 @@ const one = async () => {
     if (x[0].startsWith('inst-')) {
       p = await room(ctx, 'room');
       await p.waitForFunction(() => Reflect.get(window, 'S88Table')?.page?.room?.state?.vp);
-      const url = await p.evaluate(portrait, x[1]);
+      const url = await p.evaluate(portrait, subject(x[1]));
       const data = Buffer.from(url.split(',')[1], 'base64');
       writeFileSync(out + x[0] + '.webp', data);
       bytes += data.length;

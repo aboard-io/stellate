@@ -82,10 +82,8 @@ function order(snapshot) {
 
   // 3. Active Adjust plates (in front-to-back order).
   for (const p of snapshot.plates || []) {
-    if (p.spec.chooseInstrument) list.push({ id: `plate:${p.slot}:head:instrument`, role: 'button',
-      label: p.spec.chooseInstrument, rect: absRect(p.frame, p.layout.dragRect) });
     for (const b of p.layout.headButtons) {
-      list.push({ id: `plate:${p.slot}:head:${b.id}`, role: 'button', label: `${p.spec.title} ${b.label}`, rect: absRect(p.frame, b) });
+      list.push({ id: `plate:${p.slot}:head:${b.id}`, role: 'button', label: b.id === 'instrument' ? b.label : `${p.spec.title} ${b.label}`, rect: absRect(p.frame, b) });
     }
     for (const tab of p.layout.tabs || []) {
       list.push({ id: `plate:${p.slot}:tab:${tab.index}`, role: 'tab', label: tab.label, pressed: tab.index === p.layout.page, rect: absRect(p.frame, tab) });

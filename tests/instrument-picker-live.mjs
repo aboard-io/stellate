@@ -84,7 +84,7 @@ export async function live() {
     /** @param {Element} el */ unobserve(el) { waiting.delete(el); }
     disconnect() { waiting.clear(); }
   }
-  const { win: surface, el, root } = glass(['ui/music-labels.js', 'ui/kit/plain.js', 'ui/sound-kinds.js', 'ui/kit/synth-icons.js',
+  const { win: surface, el, root, wait } = glass(['ui/music-labels.js', 'ui/kit/plain.js', 'ui/sound-kinds.js', 'ui/kit/synth-icons.js',
     'ui/kit/model-lab.js', 'ui/daw-voice.js', 'ui/daw-singer.js', 'ui/daw-racks.js', 'ui/daw-devices.js',
     'ui/audition.js', 'ui/browse-hear.js', 'ui/instrument-name.js', 'ui/instrument-picker.js'], {
     ...Object.fromEntries(['L10n','Instruments','InstrumentSpecs','InstrumentKit','Settings','Units','Racks',
@@ -96,7 +96,7 @@ export async function live() {
     S88Controls: { ICONS: {}, HUES: {}, control: () => el('div') },
   });
   /** @typedef {{S88DawDevices(g:object):{draw(el:HTMLElement):void},
-   * S88BrowseHear(g:object, how:object):{on:string, stop():void, hear(e:object):Promise<void>, watch(f:()=>void):()=>void},
+   * S88BrowseHear(g:object, how:object):{on:string, end():void, stop():void, hear(e:object):Promise<void>, watch(f:()=>void):()=>void},
    * S88Audition:{sample:Function, library:object}, S88InstrumentName:{connect(page:object):void, route(hash:string):boolean}, Event:typeof Event}} Workstation */
   /** @param {unknown} w @returns {w is Workstation} */
   const loaded = w => !!w && typeof w === 'object' && 'S88DawDevices' in w && 'S88InstrumentName' in w;
@@ -110,7 +110,7 @@ export async function live() {
     assert.ok(node, selector);
     return node;
   }
-  let playing = false, plays = 0, stops = 0;
+  let playing = false, plays = 0, stops = 0, ends = 0;
   const page = {
     U: { t: 0, k: 0, pad: 0 }, TR: { midiInto: () => -1 }, nice: String, color: String, tint: String,
     soundCards: () => [{ id: 'base', sections: [{ list: [] }] }], Z: { instrument: () => [] },
@@ -126,9 +126,9 @@ export async function live() {
     assert.deepEqual(preview.tracks[0]?.patterns[0]?.notes, M.song.tracks[0].patterns[0].notes);
     plays++;
     return true;
-  }, stop() { stops++; } } };
+  }, stop() { stops++; }, end() { ends++; } } };
   win.S88InstrumentName.connect({ ...page, browse: { get on() { return ear.on; },
-    stop: ear.stop, audition: ear.hear, watchHearing: ear.watch } });
+    stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
   page.paint();
   const name = get('.instrument-name');
   const started = performance.now();
@@ -148,15 +148,19 @@ export async function live() {
   assert.ok(allMs < 100, 'all tiles ' + allMs);
   const tiles = Array.from(root.querySelectorAll('[data-entry]'), (/** @type {HTMLElement} */ b) => b.dataset.entry);
   assert.deepEqual(tiles.sort(), catalog.all().map(e => e.id).sort());
-  assert.equal(tiles.length, 269);
+  assert.equal(tiles.length, 281);
   const images = [...waiting];
   assert.equal(images.length, catalog.all().filter(e => e.picture).length);
   assert.ok(images.length > 0 && images.every(img => !img.hasAttribute('src')));
   see(images.map((target, i) => ({ target, isIntersecting: i < 3 })));
   assert.deepEqual(images.filter(img => img.hasAttribute('src')), images.slice(0, 3));
+  assert.ok(images[0] && waiting.has(images[0]));
+  see(images.map((target, i) => ({ target, isIntersecting: i === 1 })));
+  assert.ok(!images[0]?.hasAttribute('src'));
   const elapsed = search('céllo');
+  assert.ok(images.every(img => !img.hasAttribute('src')));
   assert.ok(elapsed < 5, 'search ' + elapsed);
-  console.log('269 real tiles, first open ' + opened.toFixed(2) + ' ms, all tiles ' + allMs.toFixed(2) + ' ms, search ' + elapsed.toFixed(2) + ' ms');
+  console.log('281 real tiles, first open ' + opened.toFixed(2) + ' ms, all tiles ' + allMs.toFixed(2) + ' ms, search ' + elapsed.toFixed(2) + ' ms');
   assert.equal(plays, 0);
   get('.ip-play').click(); await settle();
   assert.equal(plays, 1);
@@ -212,7 +216,8 @@ export async function live() {
     selected.push(sound.for);
     assert.ok(win.S88InstrumentName.route('instruments@id=' + entry.id));
     await settle();
-    get('[data-sound="' + i + '"]').click();
+    assert.equal(entry.sounds.length, 1);
+    get('[data-entry="' + entry.id + '"]').click();
     await settle();
     assert.equal(catalog.of(M.song.tracks[0])?.entry.sounds[i]?.for, sound.for);
     assert.equal(catalog.of(M.song.tracks[0])?.sound, i);
@@ -225,4 +230,6 @@ export async function live() {
   }
   assert.deepEqual(selected.sort(), ['family:analog','family:cubic','family:drums','family:fm','family:rack','family:sampler']);
   assert.equal(plays, 3);
+  wait(130);
+  assert.ok(ends > 0);
 }

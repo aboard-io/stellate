@@ -146,8 +146,8 @@ interface S88AppApi {
   cubePatch(name: string): Patch; // (cube.js)
   budget(): BudgetNow; // (budget.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
-  knobAt(at: string): { name: string; value: number; ops(u: number): Op[] } | null; // (midi-knobs.js)
-  layersShape(t: number, f: string): { own(): boolean; heard: number[]; value: number; read(u: number): number; place(v: number): number; ops(u: number): Op[] };
+  knobAt(at: string, song?: Song): { name: string; value: number; ops(u: number): Op[] } | null; // (midi-knobs.js)
+  layersShape(t: number, f: string, song?: Song): { own(): boolean; heard: number[]; value: number; read(u: number): number; place(v: number): number; ops(u: number): Op[] };
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
   keptSong(name: string): Promise<SongData | null>; // (dj.js)

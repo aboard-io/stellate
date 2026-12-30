@@ -110,7 +110,9 @@ interface CommandHand {
   play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): import('../lib/command-graph/index.js').HandFriction;
 }
 /** how a command is run (C.exec) */
-interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
+interface ExecOpts {
+  instrumentNotice?: (message: string) => void;
+  confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
   /** the song playing itself (a lane of automation), not something done: no undo step, and not in C.ran */
   played?: boolean; expect?: (ops: Op[]) => boolean;
   /** it is only tried: heard, but no step, not saved and told to nobody, until S88Doc.tried takes it off */

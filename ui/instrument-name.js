@@ -4,6 +4,7 @@
 const { h, icon } = W.S88Plain;
 /** @type {PickerPage | undefined} */ let page;
 /** @type {(() => void) | undefined} */ let dismiss;
+/** @type {string | undefined} */ let returning;
 let turn = 0, active = false, ready = false;
 
 /** @param {number} t @param {HTMLElement | null} [origin] @param {string} [address] */
@@ -18,7 +19,8 @@ async function open(t, origin = null, address = '') {
     if (turn !== mine) return;
     ready = true;
     if (!W.S88InstrumentPicker) throw Error();
-    dismiss = W.S88InstrumentPicker(page, catalog, t, origin, address, () => {
+    dismiss = W.S88InstrumentPicker(page, catalog, t, origin, address, returnTo => {
+      returning = returnTo;
       active = false;
       dismiss = undefined;
     });
@@ -32,9 +34,12 @@ async function open(t, origin = null, address = '') {
 
 W.S88InstrumentName = {
   connect(g) { page = g; },
-  get active() { return active; },
+  get active() { return active || returning !== undefined; },
   open,
   route(hash) {
+    const back = returning;
+    returning = undefined;
+    if (back === hash) return true;
     if (/^instruments(@|$)/.test(hash) && page && W.S88Instruments) {
       void open(page.U.t, null, hash);
       return true;
