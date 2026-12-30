@@ -1,11 +1,38 @@
 import { wave } from '../kits/publish-kit/index.mjs';
 
 // All examples go through the same engine, at the same rate, for listening and export.
-export function audioSession(session) {
+export function audioSession(session, onLevel) {
   const worker = new Worker(new URL('./render.mjs', import.meta.url), { type: 'module' });
   let serial = 0,
     context,
-    playing;
+    playing,
+    output,
+    analyser,
+    frame,
+    level = 1;
+  const samples = new Float32Array(2048);
+  let sources = 0;
+  function meter() {
+    analyser.getFloatTimeDomainData(samples);
+    let peak = 0;
+    for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+    onLevel(Math.min(1, peak));
+    frame = requestAnimationFrame(meter);
+  }
+  function connect(source) {
+    source.connect(output);
+    if (++sources === 1) frame = requestAnimationFrame(meter);
+    source.onended = () => {
+      if (--sources === 0) {
+        cancelAnimationFrame(frame);
+        onLevel(0);
+      }
+    };
+  }
+  function volume(percent) {
+    level = percent / 100;
+    if (output) output.gain.setTargetAtTime(level, context.currentTime, 0.01);
+  }
   const pending = new Map();
   function abort(error) {
     for (const task of pending.values()) task.reject(error);
@@ -26,7 +53,14 @@ export function audioSession(session) {
     });
   }
   function unlock() {
-    context ??= new AudioContext();
+    if (!context) {
+      context = new AudioContext();
+      output = context.createGain();
+      output.gain.value = level;
+      analyser = context.createAnalyser();
+      analyser.fftSize = samples.length;
+      output.connect(analyser).connect(context.destination);
+    }
     return context.resume();
   }
   function stop() {
@@ -38,7 +72,7 @@ export function audioSession(session) {
     channels.forEach((channel, i) => buffer.copyToChannel(channel, i));
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.connect(context.destination);
+    connect(source);
     if (!preview) {
       stop();
       playing = source;
@@ -58,7 +92,7 @@ export function audioSession(session) {
       osc.frequency.value = i % 4 ? 800 : 1200;
       gain.gain.setValueAtTime(0.1, at);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
-      osc.connect(gain).connect(context.destination);
+      osc.connect(gain).connect(output);
       osc.start(at);
       osc.stop(at + 0.05);
       return osc;
@@ -71,9 +105,11 @@ export function audioSession(session) {
   session.onClose(() => {
     abort(new Error('Session closed'));
     worker.terminate();
+    cancelAnimationFrame(frame);
     context?.close();
   });
   return {
+    volume,
     play,
     render,
     unlock,

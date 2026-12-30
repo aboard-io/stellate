@@ -1,4 +1,5 @@
-import { createApp } from '../kits/app-kit/index.mjs';
+import { t } from '../kits/locale-kit/index.mjs';
+import { createApp, mountShell } from '../kits/app-kit/index.mjs';
 import { listenMidi } from '../kits/performance-kit/index.mjs';
 import { midi, studioLink } from '../kits/publish-kit/index.mjs';
 import { scorePage } from '../kits/notation-kit/index.mjs';
@@ -70,38 +71,9 @@ async function mount() {
   if (shared) session.load(decodeURIComponent(location.hash.slice(8)));
   const color = manifest.color;
   main.style.setProperty('--accent', color);
-  const audio = audioSession(session);
+
   const keys = 'awsedftgyhujk';
   const keyboard = app.source || app.initial.notes;
-  main.innerHTML = `
-    <header><a href="../" class="brand">✳ Stellate 88 / Apps</a>
-    <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
-    <button id="save">Save</button><button id="load">Load</button><input hidden type="file" accept=".json" id="file">
-    <button id="daw">Open in DAW ↗</button></header>
-    <h1>${manifest.title}</h1><p>${manifest.about}</p>
-    <div id="builder"></div>
-    <div class="desk"><section><canvas width="800" height="400" aria-label="Playback monitor"></canvas>
-    <div class="transport"><button id="play">▶ Play</button><label>Tempo <input id="tempo" type="number" min="60" max="180"> BPM</label><span role="status">Ready</span></div></section>
-    <section id="panel"></section></div>
-    ${
-      keyboard
-        ? `<div class="row"><b>Play keys</b><button id="midi">Connect MIDI</button></div>
-    <div id="keys">${[...keys].map((k, i) => `<button class="${[1, 3, 6, 8, 10].includes(i) ? 'black' : ''}" data-key="${i}">${k.toUpperCase()}</button>`).join('')}</div>`
-        : ''
-    }
-    ${app.source ? '<div class="row"><b>Sequence</b>Choose a key, then tap a step to place it or remove it.</div><div id="steps"></div>' : ''}
-    <footer><button id="wav">↓ WAV</button><button id="mid">↓ MIDI</button>${app.source ? '<button id="spl">↓ A · Instrument SPL</button>' : ''}
-    <button id="reset">Reset</button></footer><details id="sheet"><summary>Sheet music</summary><div id="score"></div></details>`;
-  if (app.builder) {
-    // Keep the playable keys next to the monitor even with two long control panels.
-    const left = $('canvas').parentElement;
-    left.classList.add('monitor');
-    for (const id of ['keys', 'steps']) {
-      const element = $('#' + id);
-      left.append(element.previousElementSibling, element);
-    }
-  }
-  const draw = display($('canvas'), app, color);
   let editing = false;
   let project,
     selected = 0,
@@ -110,8 +82,106 @@ async function mount() {
     capture,
     frame;
   const current = () => ({ ...app.defaults, ...session.state });
-  const change = (key, value) =>
-    session.edit(app.update ? app.update(current(), key, value) : { ...current(), [key]: value });
+  const change = (key, value, gesture) =>
+    session.edit(app.update ? app.update(current(), key, value) : { ...current(), [key]: value }, gesture);
+  const shell = await mountShell(main, {
+    title: manifest.title,
+    about: manifest.about,
+    home: '../',
+    change(key, value, id) {
+      editing = typeof value === 'number';
+      try {
+        change(key, value, id);
+      } catch (e) {
+        fail(e);
+      } finally {
+        editing = false;
+      }
+    },
+  });
+  session.onClose(() => shell.dispose());
+  await app.prepare?.();
+  const { h, action, sign } = shell.plain;
+  const button = (id, label, symbol, variant) => action(label, { id }, { symbol, variant });
+  shell.header.append(
+    h(
+      'div',
+      { class: 'ak-row' },
+      button('undo', t('tree-undo'), 'undo'),
+      button('redo', t('tree-redo'), 'redo'),
+    ),
+    h(
+      'div',
+      { class: 'ak-row' },
+      button('save', t('tree-save'), 'save'),
+      button('load', t('tree-load'), 'folder'),
+    ),
+    h('input', { hidden: true, type: 'file', accept: '.json', id: 'file' }),
+    button('daw', 'Open in DAW', 'right', 'primary'),
+  );
+  const canvas = h('canvas', { width: 800, height: 400, 'aria-label': 'Playback monitor' });
+  shell.monitor.prepend(canvas);
+  const tempo = shell.slider('bpm', {
+    label: t('tree-tempo'),
+    min: 60,
+    max: 180,
+    step: 1,
+    value: current().bpm,
+    def: app.initial.bpm,
+    format: (v) => v + ' BPM',
+    hue: 'time',
+  });
+  tempo.id = 'tempo';
+  // Monitor gain belongs to this listening session, outside the song and its undo history.
+  const audio = audioSession(session, (peak) => monitor.style.setProperty('--m', peak));
+  const monitor = shell.plain.control({
+    label: 'Monitor',
+    k: 'level',
+    id: 'monitor',
+    up: false,
+    meter: true,
+    hue: 'level',
+    about: 'Listening volume only. WAV export keeps the original mix.',
+    min: 0,
+    max: 100,
+    step: 1,
+    def: 100,
+    value: 100,
+    format: (v) => v + '%',
+    set: audio.volume,
+  });
+  shell.transport.append(
+    button('play', t('tree-play'), 'play', 'primary'),
+    tempo,
+    monitor,
+    h('span', { role: 'status' }, 'Ready'),
+  );
+  if (keyboard) {
+    const piano = shell.keyboard(keys);
+    piano.id = 'keys';
+    for (const el of piano.querySelectorAll('[data-pn]')) el.dataset.key = el.dataset.pn - 60;
+    shell.monitor.append(
+      h('div', { class: 'ak-row' }, h('b', null, 'Play keys'), button('midi', 'Connect MIDI', 'midi')),
+      piano,
+    );
+  }
+  if (app.source)
+    shell.monitor.append(
+      h(
+        'div',
+        { class: 'ak-row' },
+        h('b', null, 'Sequence'),
+        'Choose a key, then tap a step to place it or remove it.',
+      ),
+      h('div', { id: 'steps', dir: 'ltr' }),
+    );
+  shell.footer.append(button('wav', 'WAV', 'export'), button('mid', 'MIDI', 'export'));
+  if (app.source) shell.footer.append(button('spl', 'A · Instrument SPL', 'export'));
+  shell.footer.append(
+    button('reset', t('tree-reset'), 'back'),
+    h('details', { id: 'sheet' }, h('summary', null, 'Sheet music'), h('div', { id: 'score', dir: 'ltr' })),
+  );
+  const draw = display(canvas, app, color);
   function stop() {
     generation++;
     cancelAnimationFrame(frame);
@@ -120,9 +190,9 @@ async function mount() {
     if (capture) {
       capture.cancel();
       capture = null;
-      $('#record').textContent = '● Record four bars';
+      $('#record').replaceChildren(sign('record'), 'Record four bars');
     }
-    $('#play').textContent = '▶ Play';
+    $('#play').replaceChildren(sign('play'), t('tree-play'));
     status('Ready');
     if (project) draw(current(), project);
   }
@@ -131,7 +201,7 @@ async function mount() {
     playing = true;
     const id = generation,
       state = current();
-    $('#play').textContent = '■ Stop';
+    $('#play').replaceChildren(sign('stop'), t('tree-stop'));
     status('Rendering…');
     await audio.unlock();
     if (id !== generation) return;
@@ -151,29 +221,62 @@ async function mount() {
     const s = { ...app.defaults, ...state };
     stop();
     project = app.project(s);
-    if (app.builder && !editing) {
-      $('#builder').innerHTML = app.builder(s);
-      $('#spl').hidden = !app.source(s);
+    if (!editing) {
+      const ui = {
+        h,
+        action,
+        menu: shell.picker,
+        choices: (key, label, items) => shell.choice(key, label, items, s[key]),
+        slider: (key, label, options) =>
+          shell.slider(key, {
+            label,
+            min: 0,
+            max: 100,
+            step: 1,
+            value: s[key],
+            def: app.initial[key],
+            ...options,
+          }),
+        text: (key, label) =>
+          h(
+            'label',
+            { class: 'ak-field' },
+            h('b', null, label),
+            h('input', { type: 'text', maxlength: 64, 'data-edit': key, value: s[key] }),
+          ),
+      };
+      const focus = document.activeElement?.dataset.k;
+      const expanded = new Map(
+        [...shell.panel.querySelectorAll('details')].map((d) => [
+          d.querySelector('summary').textContent,
+          d.open,
+        ]),
+      );
+      if (app.builder) {
+        shell.tools.replaceChildren(...app.builder(s, ui));
+        $('#spl').hidden = !app.source(s);
+      }
+      shell.panel.replaceChildren(...app.panel(s, ui));
+      for (const d of shell.panel.querySelectorAll('details'))
+        d.open = expanded.get(d.querySelector('summary').textContent) ?? d.open;
+      if (s.sequence)
+        $('#steps').replaceChildren(
+          ...s.sequence.map((v, i) =>
+            action(
+              v < 0 ? '·' : keys[v].toUpperCase(),
+              {
+                'data-step': i,
+                'data-k': 'step' + i,
+                'aria-label': 'Step ' + (i + 1),
+                'aria-pressed': String(v >= 0),
+              },
+              { variant: 'toggle' },
+            ),
+          ),
+        );
+      if (focus) main.querySelector('[data-k="' + CSS.escape(focus) + '"]')?.focus({ preventScroll: true });
     }
-    const panel = $('#panel');
-    if (!editing)
-      panel.innerHTML = app.panel(s, {
-        choices: (field, label, options) =>
-          `<div><b>${label}</b><div class="options">${options.map(([v, name]) => `<button data-field="${field}" data-value="${v}" aria-pressed="${s[field] === v}">${name}</button>`).join('')}</div></div>`,
-        slider: (field, label) =>
-          `<label>${label}<output>${s[field]}</output><input data-edit="${field}" type="range" value="${s[field]}"></label>`,
-        text: (field, label) =>
-          `<label>${label}<input data-edit="${field}" type="text" maxlength="64"></label>`,
-      });
-    for (const input of panel.querySelectorAll('input')) input.value = s[input.dataset.edit];
-    $('#tempo').value = s.bpm;
-    if (s.sequence)
-      $('#steps').innerHTML = s.sequence
-        .map(
-          (v, i) =>
-            `<button data-step="${i}" aria-label="Step ${i + 1}" aria-pressed="${v >= 0}">${v < 0 ? '·' : keys[v].toUpperCase()}</button>`,
-        )
-        .join('');
+    tempo.sees(s.bpm);
     draw(s, project);
     if ($('#sheet').open) score();
   }
@@ -215,7 +318,7 @@ async function mount() {
     stop();
     await audio.unlock();
     const take = (capture = { ...audio.count(project.bpm), notes: [] });
-    $('#record').textContent = 'Cancel recording';
+    $('#record').replaceChildren(sign('stop'), 'Cancel recording');
     function tick() {
       const step = take.step();
       if (step >= 64) {
@@ -277,7 +380,7 @@ async function mount() {
           }),
         );
       $('#midi').disabled = true;
-      $('#midi').textContent = 'MIDI connected';
+      $('#midi').replaceChildren(sign('midi'), 'MIDI connected');
     },
   };
   function fail(error) {
@@ -287,10 +390,9 @@ async function mount() {
   main.onclick = async (e) => {
     const button = e.target.closest('button');
     if (!button) return;
-    const { field, value, key, step } = button.dataset;
+    const { key, step } = button.dataset;
     try {
-      if (field) change(field, value);
-      else if (key != null) await strike(60 + Number(key));
+      if (key != null) await strike(60 + Number(key));
       else if (step != null) {
         const { sequence } = session.state;
         sequence[step] = sequence[step] === selected ? -1 : selected;
@@ -300,20 +402,16 @@ async function mount() {
       fail(error);
     }
   };
-  main.oninput = ({ target: t }) => {
-    if (t.type === 'range') t.previousElementSibling.value = t.value;
-  };
   main.onchange = async ({ target: t }) => {
     try {
       if (t.id === 'file') {
         if (t.files[0]) session.load(await t.files[0].text());
         t.value = '';
       }
-      if (t.id === 'tempo') change('bpm', Math.min(180, Math.max(60, Math.round(+t.value))));
-      if (t.dataset.edit) {
-        editing = t.tagName !== 'SELECT';
+      if (t.type === 'text' && t.dataset.edit) {
+        editing = true;
         try {
-          change(t.dataset.edit, t.type === 'range' ? +t.value : t.value);
+          change(t.dataset.edit, t.value);
         } finally {
           editing = false;
         }
@@ -324,7 +422,15 @@ async function mount() {
   };
   if (keyboard) {
     const down = (e) => {
-      if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (
+        e.target.closest('input,[role=slider],[role=menu]') ||
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.repeat
+      )
+        return;
       const index = keys.indexOf(e.key.toLowerCase());
       if (index >= 0) strike(index + 60).catch(fail);
     };

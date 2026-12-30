@@ -370,6 +370,8 @@
       "uses": [
         "studio-kit",
         "command-kit",
+        "locale-kit",
+        "control-kit",
         "publish-kit"
       ],
       "about": "Mount a standalone app with history, persistence and resource cleanup.",

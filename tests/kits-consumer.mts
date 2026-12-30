@@ -259,7 +259,7 @@ MusicKit.Chords.spellChord('C');
 // @ts-expect-error This property does not exist in the loaded library.
 EffectKit.FxPictures.snapped;
 
-import {createApp} from 'stellate88/app-kit';
+import {createApp, mountShell} from 'stellate88/app-kit';
 import {pitch} from 'stellate88/analysis-kit';
 import {arrange} from 'stellate88/composition-kit';
 import {practice} from 'stellate88/performance-kit';
@@ -288,3 +288,11 @@ const pairing = workshop.combine(workshop.layer('FM bell'), workshop.layer('Sopr
 pairing.map(track => track.inserts);
 // @ts-expect-error the resonator must be an engine body
 workshop.combine(pairing[0]!, undefined, {resonator:'unknown'});
+
+async function exampleShell(host: HTMLElement) {
+  const shell = await mountShell(host, { title: 'Keys', change() {} });
+  shell.monitor.append(shell.keyboard('awsedftgyhujk'));
+  shell.header.append(shell.plain.action('Play', {}, { symbol: 'play' }));
+  shell.dispose();
+}
+void exampleShell;

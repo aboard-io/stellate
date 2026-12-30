@@ -14,7 +14,7 @@ document.head.append(h('style', null, `
 /** the keys from one up, as many as there is room for. letters: the computer's keys that play them, or none; isOn: the class of a key that is held
  * @param {{ track: any, from: number, W: number, colour: string, letters: string, isOn: (n: number) => string }} o */
 window.S88DawKeys = ({ track, from, W, colour, letters, isOn }) => {
-  const box = h('div', { class: 'py-keys', role: 'group', 'aria-label': msg('playing-keys'), style: { '--c': colour } }), named = n => window.S88MusicLabels.noteName(n, true, track), own = M.octave(M.song, track);
+  const box = h('div', { class: 'py-keys', role: 'group', 'aria-label': msg('playing-keys'), style: { '--c': colour } }), named = n => window.S88MusicLabels.noteName(n, true, track), own = M?.octave(M.song, track);
   const letter = n => { const c = letters[n - from]; return c && h('b', null, c.toUpperCase()); }, key = (n, cls, say, more) => ({ type: 'button', 'data-pn': n, tabindex: n === Math.max(0, from) ? 0 : -1, 'aria-label': say, class: cls + isOn(n), ...more });
   if (own) { // (side by side, all as wide; one with a sign to its name is short and dark)
     const many = clamp(Math.floor(W / 26), 10, 53);

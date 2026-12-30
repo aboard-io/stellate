@@ -28,8 +28,8 @@ export function project(s) {
   );
 }
 export function panel(s, ui) {
-  return (
-    roles.map((name, i) => ui.text('line' + (i + 1), name)).join('') +
-    '<p>One bar per singer. Up to eight words per line. Leave a line blank for silence.</p>'
-  );
+  return [
+    ...roles.map((name, i) => ui.text('line' + (i + 1), name)),
+    ui.h('p', null, 'One bar per singer. Up to eight words per line. Leave a line blank for silence.'),
+  ];
 }

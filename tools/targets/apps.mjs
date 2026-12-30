@@ -30,9 +30,14 @@ export function build({ root, out }) {
       if (/\.(css|html|mjs|json)$/.test(file)) copy(path.join('apps', file));
     }
     for (const file of [
+      'kits/app-kit/shell.css',
+      'ui/lib/plain/theme.css',
+      'ui/kit/plain.css',
+      'ui/kit/hint.css',
       'ui/presets/patches.json',
       'ui/presets/inserts.json',
       'ui/kit/instrument-specs.js',
+      'ui/kit/model-pictures.css',
       'ui/s88engine.wasm',
       'ui/genres.json',
     ])

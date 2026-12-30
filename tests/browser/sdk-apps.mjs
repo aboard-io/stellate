@@ -18,10 +18,25 @@ try {
   assert.equal(links.length, 5);
   for (const link of links) {
     await p.goto(link);
+    await p.locator('.ak-shell #play.pl-b svg').first().waitFor();
+    await p.press('#tempo', 'ArrowRight');
+    await p.click('#undo');
     await p.click('#play');
     await p.getByText('Playing', { exact: true }).waitFor();
+    if (link.includes('instrument-factory')) {
+      const level = p.getByRole('slider', { name: 'Monitor' });
+      await p.waitForFunction(
+        () => +document.querySelector('[aria-label=Monitor]').style.getPropertyValue('--m') > 0,
+      );
+      await level.press('Home');
+      await p.waitForFunction(
+        () => document.querySelector('[aria-label=Monitor]').style.getPropertyValue('--m') === '0',
+      );
+      assert.equal(await p.innerText('[role=status]'), 'Playing');
+      await level.press('End');
+    }
     await p.click('#play');
-    await p.click('summary');
+    await p.click('#sheet summary');
     await p.locator('#score svg').first().waitFor();
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), link);
     const [download] = await Promise.all([p.waitForEvent('download'), p.click('#wav')]);
@@ -32,6 +47,25 @@ try {
       link + ' silent',
     );
     if (link.includes('instrument-factory')) {
+      assert.equal(await p.locator('.py-keys [data-pn]').count(), 13);
+      const tempo = p.locator('#tempo');
+      const value = () => tempo.getAttribute('aria-valuenow');
+      const initial = await value();
+      await tempo.scrollIntoViewIfNeeded();
+      const rect = await tempo.boundingBox();
+      assert.ok(rect);
+      await p.mouse.move(rect.x + 14, rect.y + 15);
+      await p.mouse.down();
+      await p.mouse.move(rect.x + 72, rect.y + 15, { steps: 8 });
+      await p.mouse.up();
+      assert.notEqual(await value(), initial);
+      await p.click('#undo');
+      assert.equal(await value(), initial);
+      await tempo.press('Enter');
+      await p.fill('#tempo input', '127');
+      await p.press('#tempo input', 'Enter');
+      assert.equal(await value(), '127');
+      await p.click('#undo');
       await p.click('[data-value="plectrum"]');
       await p.click('#undo');
       assert.equal(await p.getAttribute('[data-value="mallet"]', 'aria-pressed'), 'true');
@@ -40,7 +74,12 @@ try {
       await p.click('[data-step="1"]');
       await p.reload();
       assert.equal(await p.innerText('[data-step="1"]'), 'D');
-      const select = (key, value) => p.selectOption('[data-edit="' + key + '"]', value);
+      const select = async (key, value) => {
+        await p.click('[data-edit="' + key + '"]');
+        await p.getByRole('menuitemradio', { name: value, exact: true }).click();
+      };
+      await select('familya', 'Strings');
+      await p.locator('.mpic svg').first().waitFor();
       await select('recipe', 'Glass orchestra');
       await p.click('#play');
       await p.getByText('Playing', { exact: true }).waitFor();
@@ -48,9 +87,9 @@ try {
       await select('recipe', 'Singing cello');
       await p.locator('[data-edit=dial0]').press('ArrowRight');
       await p.reload();
-      assert.equal(await p.inputValue('[data-edit=dial0]'), '51');
-      assert.equal(await p.inputValue('[data-edit=b]'), 'Soprano, sung');
-      assert.equal(await p.inputValue('[data-edit=resonator]'), 'String');
+      assert.equal(await p.getAttribute('[data-edit=dial0]', 'aria-valuenow'), '51');
+      assert.equal(await p.innerText('[data-edit=b]'), 'Soprano, sung');
+      assert.equal(await p.innerText('[data-edit=resonator]'), 'String');
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await p.click('#daw');
       await p.waitForURL('**/daw/**');
@@ -59,8 +98,7 @@ try {
       const body = await p.evaluate(() => window.S88.song.tracks[0].inserts[0].net);
       assert.equal(JSON.parse(body).slots[0].unit, 'body');
     } else if (link.includes('trading-fours')) {
-      await p.fill('#tempo', '180');
-      await p.press('#tempo', 'Enter');
+      await p.press('#tempo', 'End');
       await p.click('#record');
       await p.getByText('Recording bar 1').waitFor();
       await p.keyboard.press('a');

@@ -126,3 +126,20 @@ test('Closing an app during device permission releases a late resource exactly o
   await assert.rejects(resource, { code: 'DISPOSED' });
   assert.deepEqual(released, [42]);
 });
+
+test('AppKit keeps each continuous InfoSlider gesture in a single undo step', () => {
+  const manifest = { id: 'test', title: 'Test', kits: ['app-kit'], entry: './main.mjs', shell: 'instrument' };
+  const session = AppKit.createApp({ manifest, initial: { gain: 10 } });
+  session.edit({ gain: 15 }, 'drag1');
+  session.edit({ gain: 25 }, 'drag1');
+  session.edit({ gain: 30 }, 'drag2');
+  session.undo();
+  assert.equal(session.state.gain, 25);
+  session.undo();
+  assert.equal(session.state.gain, 10);
+  session.dispose();
+});
+
+test('AppKit can be imported without a DOM and reports a browser-only shell', async () => {
+  await assert.rejects(AppKit.mountShell(null, {}), { code: 'UNSUPPORTED_ENV' });
+});

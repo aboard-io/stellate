@@ -27,13 +27,18 @@ export function project(s) {
   );
 }
 export function panel(s, ui) {
-  return (
+  return [
     ui.choices('reply', 'Answer a fourth up', [
       ['echo', 'Echo'],
       ['mirror', 'Invert'],
       ['reverse', 'Reverse'],
-    ]) +
-    '<button id="record">● Record four bars</button><p>Wait for four clicks. Play the keys below, your computer keys or MIDI. The reply starts at bar five.</p>'
-  );
+    ]),
+    ui.action('Record four bars', { id: 'record' }, { symbol: 'record', variant: 'danger' }),
+    ui.h(
+      'p',
+      null,
+      'Wait for four clicks. Play the piano, your computer keys or MIDI. The reply starts at bar five.',
+    ),
+  ];
 }
 export const choices = { reply: ['echo', 'mirror', 'reverse'] };

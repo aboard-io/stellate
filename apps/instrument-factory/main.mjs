@@ -108,16 +108,16 @@ function physical(s, ui) {
       label,
       choices[key].map((value) => [value, names[value]]),
     );
-  return (
-    row('exciter', '01 · Play with') +
-    row('body', '02 · Vibrate') +
-    row('output', '03 · Radiate') +
+  return [
+    row('exciter', '01 · Play with'),
+    row('body', '02 · Vibrate'),
+    row('output', '03 · Radiate'),
     ui.slider(
       'touch',
       s.exciter === 'bow' ? 'Pressure' : s.exciter === 'plectrum' ? 'Stiffness' : 'Hardness',
-    ) +
-    ui.slider('ring', 'Resonance')
-  );
+    ),
+    ui.slider('ring', 'Resonance'),
+  ];
 }
 
 // The same compiled SPL control metadata powers the DAW's instrument editor.
@@ -244,45 +244,34 @@ export const recipes = {
   'Worn choir': ['Choir on reels', 'Chant in a piano', 'Native', 'Tape drive'],
   'Bowed circuit': [custom, 'FM bell', 'Tube', 'Slow rotary'],
 };
-const esc = (v) => v.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
-function menu(key, label, values, selected) {
-  return (
-    '<label>' +
-    label +
-    '<select data-edit="' +
-    key +
-    '">' +
-    values.map((v) => '<option ' + (v === selected ? 'selected' : '') + '>' + esc(v) + '</option>').join('') +
-    '</select></label>'
-  );
+// Use the same model drawings as the studio sound browser. Browser-only,
+// after AppKit has loaded Plain. Headless renders need no DOM.
+export async function prepare() {
+  await import('../../ui/kit/model-shapes.js');
+  await import('../../ui/kit/model-pictures.js');
+  await import('../../ui/surface-pictures.js');
 }
-export function builder(s) {
+export function builder(s, { h, menu }) {
   const slot = (id, title) => {
     const name = s[id],
       group = familyOf(name) ?? off;
-    return (
-      '<div class="slot">' +
-      menu(
-        'family' + id,
-        title,
-        id === 'b' ? [off, ...Object.keys(families)] : Object.keys(families),
-        group,
-      ) +
-      menu(id, 'Instrument', families[group] ?? [off], name) +
-      '</div>'
+    return h(
+      'div',
+      { class: 'slot' },
+      menu('family' + id, title, id === 'b' ? [off, ...Object.keys(families)] : Object.keys(families), group),
+      menu(id, 'Instrument', families[group] ?? [off], name),
     );
   };
-  return (
-    '<div class="layers">' +
-    slot('a', 'A · Family') +
-    slot('b', 'B · Family') +
-    '</div>' +
-    '<div class="routing">' +
-    menu('recipe', 'Starting points', ['Choose a pairing…', ...Object.keys(recipes)], 'Choose a pairing…') +
-    menu('resonator', 'Resonator', choices.resonator, s.resonator) +
-    menu('effect', 'Insert', choices.effect, s.effect) +
-    '</div>'
-  );
+  return [
+    h('div', { class: 'layers' }, slot('a', 'A · Family'), slot('b', 'B · Family')),
+    h(
+      'div',
+      { class: 'routing' },
+      menu('recipe', 'Starting points', ['Choose a pairing…', ...Object.keys(recipes)], 'Choose a pairing…'),
+      menu('resonator', 'Resonator', choices.resonator, s.resonator),
+      menu('effect', 'Insert', choices.effect, s.effect),
+    ),
+  ];
 }
 export function update(s, key, v) {
   if (key === 'recipe') {
@@ -309,52 +298,55 @@ export function update(s, key, v) {
 export function panel(s, ui) {
   const slots = s.b === off ? ['a'] : ['a', 'b'];
   const patches = slots.map((id) => layer(s, id).patch);
+  const { h, slider } = ui;
+  const knobs = (...items) => h('div', { class: 'knobs' }, ...items);
   const controls = patches
     .map((p, i) => {
       const spec = specs[p.instrument?.id];
       const labels = spec ? spec.controls.map((c) => c.key) : operatorControls(p).map((c) => c.label);
-      if (!labels.length) return '';
-      return (
-        '<details class="native" ' +
-        (i === 0 ? 'open' : '') +
-        '><summary>' +
-        slots[i].toUpperCase() +
-        ' · ' +
-        esc(s[slots[i]]) +
-        '</summary><div class="knobs">' +
-        labels.map((key, j) => ui.slider('dial' + (8 * i + j), key.replaceAll('_', ' '))).join('') +
-        '</div></details>'
+      const model = p.ops?.find((op) => globalThis.S88ModelShapes?.of(op));
+      const picture = model && globalThis.S88SurfacePictures.modelPic(model, p);
+      if (!labels.length && !picture) return null;
+      return h(
+        'details',
+        { class: 'native', open: i === 0 },
+        h('summary', null, slots[i].toUpperCase() + ' · ' + s[slots[i]]),
+        picture,
+        knobs(
+          ...labels.map((key, j) =>
+            slider('dial' + (8 * i + j), key.replaceAll('_', ' '), {
+              icon: spec?.controls[j]?.icon,
+              hue: spec?.controls[j]?.hue,
+            }),
+          ),
+        ),
       );
     })
-    .join('');
+    .filter(Boolean);
   const has = (type) => patches.some((p) => p.ops?.some((op) => op.type === type));
   const built = s.a === custom || s.b === custom;
-  return (
-    (s.b !== off ? ui.slider('blend', 'A   ←   Balance   →   B') : '') +
-    (built ? physical(s, ui) : '') +
-    controls +
-    (has('VOICE') ? ui.text('lyrics', 'Words · one per note') : '') +
-    (has('SAMPLE')
-      ? ui.choices(
-          'reverse',
-          'Playback',
-          choices.reverse.map((v) => [v, v]),
-        )
-      : '') +
-    (s.resonator !== 'Native'
-      ? '<div class="knobs">' +
-        ui.slider('coupling', 'Body mix') +
-        ui.slider('material', 'Skin → Metal') +
-        ui.slider('size', 'Body size') +
-        (!built ? ui.slider('ring', 'Decay') : '') +
-        '</div>'
-      : '') +
-    (s.effect !== 'Off' ? ui.slider('mix', 'Insert mix') : '') +
-    (!built && patches.some((p) => p.ops)
-      ? '<div class="knobs">' + ui.slider('attack', 'Attack') + ui.slider('release', 'Release') + '</div>'
-      : '') +
-    (controls ? '<p>Model controls are relative. 50 restores the original setting.</p>' : '')
-  );
+  return [
+    s.b !== off && slider('blend', 'A ← Balance → B'),
+    ...(built ? physical(s, ui) : []),
+    ...controls,
+    has('VOICE') && ui.text('lyrics', 'Words · one per note'),
+    has('SAMPLE') &&
+      ui.choices(
+        'reverse',
+        'Playback',
+        choices.reverse.map((v) => [v, v]),
+      ),
+    s.resonator !== 'Native' &&
+      knobs(
+        slider('coupling', 'Body mix'),
+        slider('material', 'Skin → Metal'),
+        slider('size', 'Body size'),
+        !built && slider('ring', 'Decay'),
+      ),
+    s.effect !== 'Off' && slider('mix', 'Insert mix'),
+    !built && patches.some((p) => p.ops) && knobs(slider('attack', 'Attack'), slider('release', 'Release')),
+    !!controls.length && h('p', null, 'Model controls are relative. 50 restores the original setting.'),
+  ].filter(Boolean);
 }
 
 // Signal path for preset layers. The lower trace uses the rendered stereo mix.

@@ -64,12 +64,12 @@ export const createApp = function (options) {
     if (closed) throw new KitError('DISPOSED', 'app', 'Session closed.');
   };
   const snapshot = () => /** @type {typeof initial} */ (unpack(id, engine.slices.project.value));
-  /** @param {string} command @param {{value?:string}} [args] */
-  function run(command, args = {}) {
+  /** @param {string} command @param {{value?:string}} [args] @param {string} [gesture] */
+  function run(command, args = {}, gesture) {
     live();
     const before = engine.slices.project.value;
     if (command === 'project:change' && args.value === before) return false;
-    const result = engine.run(command, args);
+    const result = engine.run(command, args, gesture ? {group:gesture} : {});
     if (!result.ok && command === 'project:change')
       throw new KitTypeError('INVALID_FORMAT', 'state', result.why);
     if (engine.slices.project.value === before) return false;
@@ -88,9 +88,9 @@ export const createApp = function (options) {
       live();
       return snapshot();
     },
-    edit(next) {
+    edit(next, gesture) {
       live();
-      return run('project:change', { value: pack(id, validate(next)) });
+      return run('project:change', { value: pack(id, validate(next)) }, gesture);
     },
     undo: () => run('undo'),
     redo: () => run('redo'),
@@ -148,3 +148,5 @@ export const createApp = function (options) {
     },
   };
 };
+
+export {mountShell} from './shell.mjs';

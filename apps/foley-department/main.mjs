@@ -20,15 +20,15 @@ export function project(s) {
   return song('Gravity study', [voice(names[s.surface], [...impacts.values()], 32)], s.bpm);
 }
 export function panel(s, ui) {
-  return (
+  return [
     ui.choices('surface', 'Landing surface', [
       ['wood', 'Wood'],
       ['metal', 'Metal'],
       ['skin', 'Drum'],
-    ]) +
-    ui.slider('height', 'Drop height') +
-    ui.slider('bounce', 'Rebound') +
-    '<p>Contacts are scored to the nearest sixteenth. Softer bounces make quieter notes.</p>'
-  );
+    ]),
+    ui.slider('height', 'Drop height'),
+    ui.slider('bounce', 'Rebound'),
+    ui.h('p', null, 'Contacts are scored to the nearest sixteenth. Softer bounces make quieter notes.'),
+  ];
 }
 export const choices = { surface: ['wood', 'metal', 'skin'] };

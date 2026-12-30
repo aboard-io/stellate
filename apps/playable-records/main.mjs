@@ -22,8 +22,8 @@ export function project(s) {
   );
 }
 export function panel(s, ui) {
-  return (
-    parts.map(([key, name]) => ui.slider(key, name)).join('') +
-    '<button id="share">Copy playable link ↗</button>'
-  );
+  return [
+    ...parts.map(([key, name]) => ui.slider(key, name)),
+    ui.action('Copy playable link', { id: 'share' }, { symbol: 'link' }),
+  ];
 }
