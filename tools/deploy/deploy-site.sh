@@ -20,6 +20,7 @@ rm -f "$OUT/.nojekyll" "$OUT/daw/.nojekyll"
 WORKER="$(sed -nE "s/^const VERSION = [\"']([^\"']+)[\"'].*/\1/p" "$OUT/daw/sw.js" | head -1)"
 [ -n "$WORKER" ] && [ -f "$OUT/index.html" ] && [ -f "$OUT/retire.js" ]
 printf 'STELLATE website\ncommit %s\nworker %s\nbuilt %s\n' "$SHA" "$WORKER" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUT/release.txt"
+chmod 755 "$OUT"
 du -sh "$OUT"
 
 NAME="site-${SHA:0:8}-$(date -u +%Y%m%d%H%M%S)"
@@ -30,6 +31,7 @@ rsync -a --checksum --no-times ${WAS:+--link-dest="$WAS/daw/"} --link-dest="$DAW
 rsync -a --checksum --no-times ${WAS:+--link-dest="$WAS/"} --exclude /daw/ "$OUT/" "$HOST:$BASE/$NAME/"
 # shellcheck disable=SC2029  # the variables are meant to expand here
 ssh "$HOST" "set -e; cd $BASE
+  if [ -e site ] && [ ! -L site ]; then echo 'refusing: site is not a link' >&2; exit 2; fi
   mv '$NAME.daw' '$NAME/daw'
   ln -s /srv/releases/2 '$NAME/musicbox'; ln -s /srv/stellate '$NAME/old'; ln -s /srv/media/found '$NAME/found'
   # (a studio that is open now asks for its own packs by their names)
@@ -37,6 +39,6 @@ ssh "$HOST" "set -e; cd $BASE
     grep -E '^(parts|pack-[a-z]+)-[0-9a-f]{10}[.](js|bin)\$' '$WAS/daw/build.txt' | while read -r f; do
       if [ -f '$WAS/daw/'\"\$f\" ] && [ ! -e '$NAME/daw/'\"\$f\" ]; then ln '$WAS/daw/'\"\$f\" '$NAME/daw/'\"\$f\"; fi; done
   fi
-  ln -sfn '$NAME' .site.next; mv -Tf .site.next site
-  ls -1dt site-*/ | sed 's:/\$::' | grep -vx '$NAME' | tail -n +$KEEP | xargs -r rm -rf --
+  ln -s '$NAME' '.$NAME.next'; mv -Tf '.$NAME.next' site
+  ls -1 | grep -E '^site-[0-9a-f]{8}-[0-9]{14}\$' | sort -t- -k3 -r | grep -vx '$NAME' | tail -n +$KEEP | while read -r d; do rm -rf -- \"./\$d\"; done
   echo \"now \$(readlink site)\"; df -h $BASE | tail -1"
