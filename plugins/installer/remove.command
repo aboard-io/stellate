@@ -14,7 +14,9 @@ why() {
   local base=$1 rel=$2 id=$3 b="./${2:t}" owner
   [[ -L $b ]] && { echo "it is a link to somewhere else"; return }
   [[ -e $b ]] || return 0 # stale receipt
-  if [[ ${rel:e} == dylib ]]; then
+  if [[ ${rel:e} == data ]]; then
+    [[ -f $b && $(/usr/bin/shasum -a 256 "$b" 2>/dev/null) == "${id##*.}  $b" ]] || { echo "the shared sounds have changed"; return }
+  elif [[ ${rel:e} == dylib ]]; then
     [[ -f $b && $(/usr/bin/otool -D "$b" 2>/dev/null | /usr/bin/tail -1) == "@loader_path/../../../${rel:t}" ]] || { echo "another library"; return }
   else
     [[ -d $b ]] || { echo "it is not a plug-in any more"; return }
@@ -22,6 +24,7 @@ why() {
   # (whoever has the disk's or the home's own Library has what is installed in it)
   owner=$(/usr/bin/stat -f %u "$base/Library") || { echo "its owner cannot be read"; return }
   [[ -n $(/usr/bin/find -P "$b" ! -user "$owner" -print -quit 2>&1) ]] && { echo "it belongs to someone else now"; return }
+  [[ ${rel:e} == data ]] && return 0
   local expected=${id%.*}
   [[ $id == com.stellate.vst.suite.app ]] && expected=$id
   if [[ -d $b ]]; then
@@ -33,6 +36,7 @@ why() {
 # directory listing. Keep these even when a product leaves the catalog.
 inventory() {
   local -a products=(
+    "stellate Stellate"
     "west-distributor West Distributor"
     "drone-lab Drone Lab"
     "stellate-piano Stellate Piano"
@@ -91,13 +95,23 @@ named() {
   local one id rel kind
   local -a receipts files
   receipts=(${(f)"$(/usr/sbin/pkgutil --volume "${1:-/}" --pkgs 2>/dev/null)"})
-  for one in ${(f)"$(inventory "$2")"}; do
+  local -a candidates
+  candidates=(${(f)"$(inventory "$2")"})
+  # The shared bank is content addressed. Only the remover can take it.
+  if [[ -z $2 ]]; then
+    for id in $receipts; do
+      [[ $id =~ '^com[.]stellate[.]vst[.]data[.][0-9a-f]{64}$' ]] || continue
+      candidates+=("$id Library/Application Support/Stellate/${id##*.}/Stellate.data")
+    done
+  fi
+  for one in $candidates; do
     id=${one%% *} rel=${one#* }
     (( ${receipts[(Ie)$id]} )) || continue
     kind=--only-dirs
-    [[ ${rel:e} == dylib ]] && kind=--only-files
+    [[ ${rel:e} == (dylib|data) ]] && kind=--only-files
     files=(${(f)"$(/usr/sbin/pkgutil --volume "${1:-/}" "$kind" --files "$id" 2>/dev/null)"})
-    (( ${files[(Ie)$rel]} )) && print -r -- "$one"
+    (( ${files[(Ie)$rel]} )) || continue
+    print -r -- "$one"
   done
   return 0
 }
@@ -113,7 +127,9 @@ take() {
     else
       no=$(why "$base" "$rel" "$id")
       if [[ -z $no && -e ./${rel:t} ]]; then
-        if [[ -n $bin ]]; then /bin/mv -n "./${rel:t}" "$bin/${rel:t}"
+        local dest=${rel:t}
+        [[ ${rel:e} == data ]] && dest="${id##*.}.data"
+        if [[ -n $bin ]]; then /bin/mv -n "./${rel:t}" "$bin/$dest"
         else /bin/rm -rf -- "./${rel:t}"
         fi
         [[ $? == 0 && ! -e ./${rel:t} && ! -L ./${rel:t} ]] || no="it could not be removed"

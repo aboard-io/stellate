@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { upgradeScript } from '../tools/package_mac_vsts.mjs';
@@ -61,12 +62,18 @@ test('the remover takes only what the installer put there', { skip }, () => {
     const currentApp=put(volume,'suite','app',APPS+'/Stellate.app','com.stellate.vst.suite.app');
     fs.writeFileSync(path.join(volume,CLAP,runtime),'sealed');
     record(volume,'com.stellate.vst.runtime.'+rev+'.clap',CLAP+'/'+runtime);
-    const upgrade = (/** @type {string} */ format) => {
-      const hook=upgradeScript(format).replaceAll('/usr/sbin/pkgutil ',`"${fake}" `)
+    const legacy=put(volume,'stellate','vst3',VST3+'/Stellate.vst3');
+    const upgrade = (/** @type {string} */ format,before=false) => {
+      const hook=upgradeScript(format,undefined,before).replaceAll('/usr/sbin/pkgutil ',`"${fake}" `)
         .replaceAll('/usr/bin/codesign ',`"${verify}" `).replaceAll('/usr/bin/otool ',`"${installName}" `);
       assert(!hook.includes('/usr/sbin/pkgutil'));
       return spawnSync('/bin/zsh',['-f','-c',hook,'postinstall','test.pkg',volume,'/'],{encoding:'utf8'});
     };
+    assert.equal(upgrade('vst3',true).status,0);
+    assert(!fs.existsSync(legacy) && fs.existsSync(otherFormat));
+    const manual=bundle(legacy,'com.stellate.vst.stellate');
+    assert.equal(upgrade('vst3',true).status,0);
+    assert(fs.existsSync(manual));
     const upgraded=upgrade('clap');
     assert.equal(upgraded.status,0,upgraded.stdout+upgraded.stderr);
     assert.match(upgraded.stdout,/Removed: .*Silverfish.clap .*silverfish.clap/);
@@ -76,11 +83,18 @@ test('the remover takes only what the installer put there', { skip }, () => {
     assert.equal(upgrade('app').status,0);
     assert(!fs.existsSync(oldApp));
     for (const b of [current,currentApp,otherFormat,wrong]) assert(fs.existsSync(b));
+    const digest = createHash('sha256').update('sounds').digest('hex');
+    const support = 'Library/Application Support/Stellate/'+digest;
+    fs.mkdirSync(path.join(root,support),{recursive:true});
+    const data = path.join(root,support,'Stellate.data');
+    fs.writeFileSync(data,'sounds');
+    record(root,'com.stellate.vst.data.'+digest,support+'/Stellate.data');
     const no = run('n'); assert.match(no.stdout, /Nothing was removed/); for (const b of [...ours, other, byHand, changed, stranger]) assert(fs.existsSync(b), b);
     assert(no.stdout.includes(runtime) && no.stdout.includes('com.stellate.vst.runtime.'+rev+'.clap'),no.stdout);
     const r = run('y'); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /Removed\./); assert.equal(r.stderr, '');
     for (const b of [fakeName,unknown,unlisted]) assert(fs.existsSync(b));
     assert(!fs.existsSync(library));
+    assert(!fs.existsSync(data));
     for (const key of ['runtime.'+rev+'.clap','mod-lab.au']) assert(!fs.existsSync(path.join(db,encodeURIComponent(root),'com.stellate.vst.'+key)));
     for (const b of ours) assert(!fs.existsSync(b), b + ' is gone'); for (const b of [other, byHand, changed, away, liar, stranger]) assert(fs.existsSync(path.join(b, 'Contents/MacOS/x')), b + ' is there'); assert(fs.lstatSync(link).isSymbolicLink());
     for (const [b, why] of /** @type {const} */ ([[other, "another maker's"], [byHand, 'no record'], [changed, 'has been changed'], [link, 'is a link to somewhere else']])) assert(r.stdout.split('\n').some(l => l.includes(b) && l.includes(why)), `${b}: ${why}\n${r.stdout}`);

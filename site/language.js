@@ -59,6 +59,9 @@ const siteReady = S88L10n.ready().then(() => {
     });
   }
   for (const link of all('a[href^="daw/"]')) if (link instanceof HTMLAnchorElement) link.href=siteApp(link.hash);
+  for (const el of all('[data-plugin-text]')) {
+    el.textContent=siteText('web-plugin-'+el.dataset.pluginText, JSON.parse(el.dataset.args || '{}'));
+  }
   words('[data-web]',el=>siteRequired(el.dataset.web));
   words('.examples p',el=>'app-copy-'+slug(siteRequired(siteRequired(el.parentElement).getAttribute('href'))));
   words('title',page+'-window');
@@ -95,7 +98,7 @@ const siteReady = S88L10n.ready().then(() => {
   words('.features li a',(_,i)=>'feature-copy-'+features[i]);
   words('.platforms > *',(_,i)=>'platform-'+['web','vst','mac','ios'][i]);
   words('.platforms div small','pending');
-  words('.platforms a small','browser');
+  words('.platforms a:first-child small','browser');
   words('.lead .eyebrow','explore');
   words('.lead p',page+'-intro');
   words('.lead p a','downloads');

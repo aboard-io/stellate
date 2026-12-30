@@ -8,4 +8,5 @@ node_modules/
 
 # what tools/build.mjs makes
 /dist/
+*.dmg
 .atlas/

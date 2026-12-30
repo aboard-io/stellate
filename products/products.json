@@ -160,7 +160,7 @@
    "name": "Website and apps",
    "does": "The pages at stellate.app, the Find directories, and the five small apps built with the kits",
    "uses": ["kits", "song", "engine", "presets", "design", "spl", "rack"],
-   "files": ["site/**", "apps/**", "tools/site-*", "tools/site-locales/**", "tests/app-scenarios.test.mjs", "tests/appkit.test.mjs", "tests/factory.test.mjs"]
+   "files": ["site/**", "tests/site-plugins.test.mjs", "apps/**", "tools/site-*", "tools/site-locales/**", "tests/app-scenarios.test.mjs", "tests/appkit.test.mjs", "tests/factory.test.mjs"]
   },
   "repo": {
    "kind": "shared",

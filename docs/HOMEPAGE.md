@@ -1,6 +1,6 @@
 # Managing stellate.app
 
-Use one checkout and publish the website and studio as a single release. The homepage at `/` and nine searchable directories are static files. SPL App Builder and five standalone SDK examples live at `/apps/`. The website and apps targets share the same browser module collector in `tools/targets/apps.mjs`. The studio at `/daw/` is the existing installable web target with its own manifest and service worker. Its cache, the Mac and iOS bundles, and the standalone `web` target stay independent of the homepage media.
+Use one checkout and publish the website and studio as a single release. The homepage at `/` and searchable directories are static files. SPL App Builder and five standalone SDK examples live at `/apps/`. The website and apps targets share the same browser module collector in `tools/targets/apps.mjs`. The studio at `/daw/` is the existing installable web target with its own manifest and service worker. Its cache, the Mac and iOS bundles, and the standalone `web` target stay independent of the homepage media.
 
 ## Build and preview
 
@@ -17,10 +17,32 @@ For a phone preview on the same Wi-Fi, bind the preview to the Mac’s Wi-Fi add
 
 ## Editing the content
 
-- Edit the homepage in `site/index.html`. The Find section and the fixed directory shortcuts are generated from the same page list. Change the page definitions, featured apps, synthesis examples, source links and category choices in `tools/site-find.mjs`. Regenerate the nine HTML files with `node tools/site-find.mjs`.
+- Edit the homepage in `site/index.html`. The Find section and the fixed directory shortcuts are generated from the same page list. Change the page definitions, featured apps, synthesis examples, source links and category choices in `tools/site-find.mjs`. Regenerate the HTML files with `node tools/site-find.mjs`.
 - Write a short English description in `ui/locales/en/library-cards.ftl` for each new item. The stable ID is the library address prefixed by `catalog-card-` with punctuation normalized to hyphens. For example, `rack:orrery` uses `catalog-card-rack-orrery`. Use a sound, musical use or distinctive control. Verify voice counts and circuit claims against the model. Personal items keep their own descriptions.
 - After copy edits run `node tools/l10n-build.mjs`, `node tools/site-racks.mjs` and `node tools/site-find.mjs`. Commit the source and generated outputs together. For a new release, build from that commit so the file inventory records its revision.
-- Keep the film and its credits together. Replace the Mac, iOS and VST3 availability labels only when release URLs exist.
+- Keep the film and its credits together. Replace the studio app availability labels only when release URLs exist.
+
+## Mac plug-ins
+
+The static page and the plug-in search take their names from `plugins/catalog.json`. The catalog describes the instruments. The bank compiler supplies the actual preset counts. After changing the banks or picker art, run these commands on a Mac with the WebP tools installed and keep the generated counts, pictures and pages together.
+
+```sh
+JOBS=4 tools/build-plugins.sh
+node plugins/installer/catalog.mjs build/native/plugin_data
+node plugins/installer/art.mjs
+node tools/site-languages.mjs
+node tools/site-find.mjs
+```
+
+The following commands rehearse the package and stage it locally. The dry run uses this checkout and ends before the release script contacts a remote.
+
+```sh
+node tools/package_mac_vsts.mjs --rehearse
+node tools/build.mjs website --plugins dist/plugins
+tools/deploy/deploy-release.sh 3 --dry-run --plugins dist/plugins
+```
+
+The website checks the packer's catalog, counts, date, sizes and SHA-256 hashes. It copies only the versioned disk image, checksum, sources and notices to `downloads/`. Keep the image out of Git. Omit `--plugins` for a website with no installer link. In the numbered release script, `--plugins DIR` implies `--website` for release 3. Without either option it keeps its standalone studio layout.
 
 ## Translation workflow
 

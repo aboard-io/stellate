@@ -12,12 +12,13 @@ const {plugins} = JSON.parse(read('plugins/catalog.json'));
 const wrapper = (/** @type {string} */ name) => read('third_party/clap-wrapper/src/' + name);
 
 test('one installer, three suite bundles and one self-contained app for the collection', () => {
-  assert.equal(plugins.length, 27);
+  assert.deepEqual(plugins.map(p=>p.id),['model','rack','analog','cubic','fm','sampler','voice','drums',
+    'clockwork','drone-lab','effects-grid','loop-lab']);
   const labs = plugins.filter(p => p.kind === 'effect');
-  assert.equal(labs.length,10);
+  assert.deepEqual(labs.map(p=>p.code),['StEg','StLp']);
   const retired = ['StBu','StWt','StSp','StGr','StSq'];
-  for (const k of /** @type {const} */ (['code','id','target','name'])) assert.equal(new Set(plugins.map(p=>p[k])).size,27);
-  for (const p of labs) assert(!retired.includes(p.code) && /^St[A-Za-z]{2}$/.test(p.code));
+  for (const k of /** @type {const} */ (['code','id','target','name'])) assert.equal(new Set(plugins.map(p=>p[k])).size,12);
+  for (const p of plugins) assert(!retired.includes(p.code) && /^St[A-Za-z]{2}$/.test(p.code));
   for (const list of [plugins, plugins.slice(0,1), labs]) {
     /** @type {Record<string,{id:string,kb:number,file:string}>} */
     const parts = {};
