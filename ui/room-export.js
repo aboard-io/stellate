@@ -21,10 +21,10 @@ function bands(x) { const n = Math.min(1024, x.length), out = new Uint8Array(24)
 let job = null; // (what is being made: kept past the room, so leaving it does not lose a long one)
 
 window.S88Rooms.made.export = async (el, g) => {
-  await window.S88Rooms.need('room-export.css'); const X = window.S88ExportPage, web = !!(window.S88Web && window.S88Web.exportRoms), S = () => M.song;
+  await window.S88Rooms.need('room-export.css'); const X = window.S88ExportPage, web = !!(window.S88Web && window.S88Web.exportRoms), nativeAudio = !!(M.host && M.host.canExportAudio), canAudio = web || nativeAudio, S = () => M.song;
 
   let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { /* (none) */ }
-  const o = { mix: true, stems: false, stemsThroughMaster: false, bext: false, midi: '', as: 'midi', split: false, video: false, videoFormat: 'auto', als: false, dawproject: false, move: false, format: '24', rate: 48000, tail: 10, ...kept, from: 1, to: g.bars() }; if (!web) Object.assign(o, { mix: false, stems: false, video: false, midi: 'written' });
+  const o = { mix: true, stems: false, stemsThroughMaster: false, bext: false, midi: '', as: 'midi', split: false, video: false, videoFormat: 'auto', als: false, dawproject: false, move: false, format: '24', rate: 48000, tail: 10, ...kept, from: 1, to: g.bars() }; if (!canAudio) Object.assign(o, { mix: false, stems: false, midi: 'written' }); if (!web) o.video = false;
   const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify({ mix: o.mix, stems: o.stems, stemsThroughMaster: o.stemsThroughMaster, bext: o.bext, midi: o.midi, as: o.as, split: o.split, video: o.video, videoFormat: o.videoFormat, als: o.als, dawproject: o.dawproject, move: o.move, tail: o.tail, format: o.format, rate: o.rate })); } catch (e) { /* (not kept) */ } }, put = q => { Object.assign(o, q); keep(); paint(); };
   const what = h('section', { class: 'rcard ex-what' }), where = h('section', { class: 'rcard ex-where' }), sound = h('section', { class: 'rcard ex-sound' }), go = h('section', { class: 'rcard ex-go', 'aria-label': msg('export-make-it') }), done = job && !job.busy ? job : null;
   el.append(h('div', { class: 'rbar' }, window.S88Rooms.title(msg('export-title'))), h('div', { class: 'ex-page' }, what, where, h('div', { class: 'ex-pair' }, sound, go))); if (done) job = null;
@@ -89,7 +89,13 @@ window.S88Rooms.made.export = async (el, g) => {
     if (job && job.busy) return stop(); const f = files(); if (!f.length) return; const mine = job = { busy: true, p: 0, words: msg('export-getting-ready'), out: [], stop: false, tell: null, off: new AbortController() }; paint();
     const tell = (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); }, r0 = { ...range(), format: o.format, rate: o.rate, tail: o.tail, bext: o.bext, stemsThroughMaster: o.stemsThroughMaster }, hasAudio = o.mix || o.stems || o.midi, other = async what => { const r = await X.ask({ ...r0, ...what }); if (r.error) throw new Error(r.error); mine.out.push(r); }, both = hasAudio && o.video ? 0.4 : 1;
     try {
-      if (hasAudio) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }, { progress: p => tell(p * both, msg('export-stage-making-the-sound')) }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
+      if (hasAudio && !web && nativeAudio && (o.mix || o.stems)) {
+        tell(0.2, msg('export-stage-making-the-sound'));
+        const nr = await M.host.exportAudio({ ...r0, mix: o.mix, stems: o.stems });
+        if (!nr || !nr.ok) throw new Error((nr && nr.error) || msg('export-the-export-stopped', { error: 'native export failed' }));
+        mine.out.push({ name: nr.name || (nr.files && nr.files[0]) || 'export.wav', blob: { size: (nr.frames || 0) * 2 * (BYTES[o.format] || 3) } });
+        if (o.midi) { const mr = await X.ask({ ...r0, mix: false, stems: false, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }); if (mr.error) throw new Error(mr.error); if (mr.name) mine.out.push(mr); }
+      } else if (hasAudio) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }, { progress: p => tell(p * both, msg('export-stage-making-the-sound')) }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
       if (o.video && !mine.stop) { const r = await film(mine, r0, (p, w) => tell(both === 1 ? p : 0.4 + p * 0.6, w)); if (r) mine.out.push(r); else mine.stop = true; }
       if (o.als && !mine.stop) { tell(0.85, msg('export-stage-building-ableton-live-set')); await other({ als: true }); }
       if (o.dawproject && !mine.stop) { tell(0.92, msg('export-stage-building-dawproject')); await other({ dawproject: true }); }
@@ -147,7 +153,7 @@ window.S88Rooms.made.export = async (el, g) => {
   function paint() {
     if (P.dragging) return; o.to = Math.min(o.to, all()); o.from = Math.min(o.from, o.to); const busy = !!(job && job.busy), noSound = !(o.mix || o.stems || o.video), eras = A.eras(), era = A.eraNow();
     g.keep(() => {
-      what.replaceChildren(h('h3', null, msg('export-what')), h('div', { class: 'ex-tiles' }, tile('mix', msg('export-the-song'), msg('export-the-song-about'), o.mix, () => put({ mix: !o.mix }), !web), tile('stems', msg('export-each-sound'), msg('export-each-sound-about'), o.stems, () => put({ stems: !o.stems }), !web), tile('midi', msg('export-the-notes'), msg('export-the-notes-about'), o.midi, () => put({ midi: o.midi ? '' : web ? 'played' : 'written' })), tile('video', msg('export-video'), msg('export-video-about'), o.video, () => put({ video: !o.video }), !web)),
+      what.replaceChildren(h('h3', null, msg('export-what')), h('div', { class: 'ex-tiles' }, tile('mix', msg('export-the-song'), msg('export-the-song-about'), o.mix, () => put({ mix: !o.mix }), !canAudio), tile('stems', msg('export-each-sound'), msg('export-each-sound-about'), o.stems, () => put({ stems: !o.stems }), !canAudio), tile('midi', msg('export-the-notes'), msg('export-the-notes-about'), o.midi, () => put({ midi: o.midi ? '' : web ? 'played' : 'written' })), tile('video', msg('export-video'), msg('export-video-about'), o.video, () => put({ video: !o.video }), !web)),
         h('p', { class: 'ex-sub' }, msg('export-daw')),
         h('div', { class: 'ex-tiles ex-tiles-daw' }, tile('als', 'Ableton Live', msg('export-live-about'), o.als, () => put({ als: !o.als }), false), tile('dawproject', 'DAWproject', msg('export-dawproject-about'), o.dawproject, () => put({ dawproject: !o.dawproject }), false), tile('move', 'Ableton Move', msg('export-move-about'), o.move, () => put({ move: !o.move }), false)),
         o.midi ? line(msg('export-written-as'), choice(msg('export-written-as'), [['midi', msg('export-midi')], ['xml', msg('export-musicxml')], ['both', msg('export-both')]], o.as, v => put({ as: v }))) : '', o.midi && o.as !== 'xml' ? line(msg('export-midi-files'), choice(msg('export-midi-files'), [[false, msg('export-one')], [true, msg('export-one-each')]], o.split, v => put({ split: v }))) : '',

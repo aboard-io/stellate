@@ -95,6 +95,27 @@ const morePatch = p => {
   return out;
 };
 
+const PLUGIN_DEFAULT_MACROS = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+/** concise SPL representation of a hosted plugin descriptor: keeps stateRef/macroMap/frozenHash, drops inline binary/base64 state blobs @param {unknown} p @returns {object} */
+const slimPlugin = p => {
+  if (!isObj(p)) return {};
+  /** @type {Record<string, unknown>} */
+  const out = {};
+  for (const k of Object.keys(p)) {
+    if (k === 'stateBlob' || k === 'stateData') continue;
+    const v = get(p, k);
+    if (v === undefined || v === '') continue;
+    if (k === 'macros' && Array.isArray(v) && same(v, PLUGIN_DEFAULT_MACROS)) continue;
+    if (k === 'macroNames' && Array.isArray(v) && v.every((x, i) => !x || x === 'Macro ' + (i + 1))) continue;
+    if (k === 'macroMap' && Array.isArray(v) && !v.some(Boolean)) continue;
+    if (k === 'frozenMediaId' && v === 0) continue;
+    if (k === 'preferFreeze' && v === 0) continue;
+    if (k === 'latencySamples' && v === 0) continue;
+    if (k === 'bypass' && v === 0) continue;
+    out[k] = v;
+  }
+  return out;
+};
 // ---- a clip or a comp's lane that plays a recording the program comes with: by its name in the text, by its number in the song
 const R = window.S88Recordings;
 /** @param {object} t @param {(c: unknown) => unknown} f @returns {object} */
@@ -348,6 +369,10 @@ function write(song, o = {}) {
       drums = mode === 3, id = name(called, 'track');
     vars.push(id); void kindWas; void mixWas; void mic; // (what it was before is no part of the song's text)
     const top = every(less(mix, trackBase(i, mode)), byName), kind = drums ? 'drums' : 'pitch';
+    const rawExt = get(top, 'extPlugins');
+    if (Array.isArray(rawExt)) set(top, 'extPlugins', rawExt.map(slimPlugin));
+    const rawIns = get(top, 'inserts');
+    if (Array.isArray(rawIns)) set(top, 'inserts', rawIns.map(x => (isObj(x) && isObj(get(x, 'ext')) ? { ...x, ext: slimPlugin(get(x, 'ext')) } : x)));
     if (get(top, 'vowel') === 'WORDS') Reflect.deleteProperty(top, 'vowel');
     if (its && tracks.filter(x => x.name === its.name).length === 1) set(top, 'playsInto', its.name);
     let line = '# ---- ' + (i + 1) + ' ' + called + '\nlet ' + id + ' = ' + text({ name: called, mode: modeName(mode), ...top }, '', 8 + id.length) + '\n' + id + '.patterns = [\n';

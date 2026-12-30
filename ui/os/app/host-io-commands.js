@@ -289,30 +289,49 @@ C.defs('global', [
     },
   },
   {
+    id: 'plugin.scan',
+    args: { dirs: 'list?' },
+    label: 'SCAN PLUGINS',
+    short: 'SCAN',
+    noIcon: 'a button',
+    tip: 'Trigger out-of-process VST3/AU/CLAP scan and refresh registry cache',
+    when: () => true,
+    gen: () => null,
+    run: (_c, a) => {
+      const M = window.S88;
+      if (M && M.host && typeof M.host.scanPlugins === 'function') {
+        void M.host.scanPlugins(Array.isArray(a.dirs) ? a.dirs : []);
+      }
+      return [];
+    },
+  },
+  {
     id: 'plugin.load',
-    args: { t: 'int', slot: 'int?', cell:'int?', plugin: 'obj' },
+    args: { t: 'int', slot: 'int?', cell: 'int?', role: 'str?', plugin: 'obj' },
     label: 'LOAD PLUGIN',
     short: 'PLUGIN',
     noIcon: 'a button',
     tip: 'Mount a CLAP, AU, or VST3 plugin descriptor on a track slot',
-    when: (c,a) => {
-      const tr=c.s.tracks[a.t];
-      if (!tr || !a.plugin || typeof a.plugin!=='object') return false;
-      const slot=pluginSlot(tr,a);
-      const x=tr.inserts?.[slot];
-      if (a.plugin.isInstrument)
-        return a.cell==null && slot>=0 && slot<4 && (!x || x.type==='OFF');
-      if (tr.extPlugins?.some((/** @type {ExtPlugin} */ p)=>p.slot===slot)) return false;
-      return slot>=0 && slot<15 && (!x || x.type==='OFF' || !!x.ext) &&
-        (a.cell==null || a.cell>=0 && a.cell<15 && !tr.inserts?.some((/** @type {Insert} */ y)=>y.cell===a.cell));
+    when: (c, a) => {
+      const tr = c.s.tracks[a.t];
+      if (!tr || !a.plugin || typeof a.plugin !== 'object') return false;
+      const isInst = a.role ? String(a.role).toLowerCase() === 'instrument' : !!a.plugin.isInstrument;
+      const slot = pluginSlot(tr, { ...a, plugin: { ...a.plugin, isInstrument: isInst } });
+      const x = tr.inserts?.[slot];
+      if (isInst)
+        return a.cell == null && slot >= 0 && slot < 4 && (!x || x.type === 'OFF');
+      if (tr.extPlugins?.some((/** @type {ExtPlugin} */ p) => p.slot === slot)) return false;
+      return slot >= 0 && slot < 15 && (!x || x.type === 'OFF' || !!x.ext) &&
+        (a.cell == null || a.cell >= 0 && a.cell < 15 && !tr.inserts?.some((/** @type {Insert} */ y) => y.cell === a.cell));
     },
-    whyNot: ()=>'Choose an empty place for the hosted effect.',
+    whyNot: () => 'Choose an empty place for the hosted effect.',
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), slot: rnd(r, 4), plugin: { id: 'walk.' + rnd(r, 9), name: 'WALK' } }),
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const slot=pluginSlot(tr,a);
       const p = a.plugin;
+      const isInst = a.role ? String(a.role).toLowerCase() === 'instrument' : !!p.isInstrument;
+      const slot = pluginSlot(tr, { ...a, plugin: { ...p, isInstrument: isInst } });
       const entry = {
         slot,
         pluginId: String(p.pluginId || p.id || '').slice(0, 128),
@@ -320,17 +339,41 @@ C.defs('global', [
         vendor: String(p.vendor || '').slice(0, 64),
         bundlePath: String(p.bundlePath || '').slice(0, 256),
         format: ['CLAP', 'AU', 'VST3', 'NONE'].includes(String(p.format || 'CLAP').toUpperCase()) ? String(p.format || 'CLAP').toUpperCase() : 'CLAP',
-        isInstrument: p.isInstrument ? 1 : 0,
+        isInstrument: isInst ? 1 : 0,
         bypass: 0,
         latencySamples: clamp(Math.round(p.latencySamples || 0), 0, 65535),
         macros: Array.isArray(p.macros) && p.macros.length ? p.macros.slice(0, 8).map(v => clamp(Number(v) || 0, 0, 1)) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
         macroNames: Array.isArray(p.macroNames) ? p.macroNames.slice(0, 8).map(String) : ['Macro 1', 'Macro 2', 'Macro 3', 'Macro 4', 'Macro 5', 'Macro 6', 'Macro 7', 'Macro 8'],
+        ...(Array.isArray(p.macroMap) ? { macroMap: clone(p.macroMap.slice(0, 8)) } : {}),
+        ...(typeof p.stateRef === 'string' && p.stateRef ? { stateRef: p.stateRef.slice(0, 96) } : {}),
         frozenMediaId: clamp(Math.round(p.frozenMediaId || 0), 0, 0x7FFFFFFF),
         frozenName: String(p.frozenName || '').slice(0, 64),
+        ...(typeof p.frozenHash === 'string' && p.frozenHash ? { frozenHash: p.frozenHash.slice(0, 96) } : {}),
         preferFreeze: p.preferFreeze ? 1 : 0,
         state: ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(p.state) ? p.state : 'Live',
       };
-      return savePlugin(tr,a.t,entry,a.cell);
+      return savePlugin(tr, a.t, entry, a.cell);
+    },
+  },
+  {
+    id: 'plugin.param',
+    args: { t: 'int', slot: 'int', paramId: 'int', value: 'num', name: 'str?' },
+    label: 'PLUGIN PARAM',
+    short: 'PARAM',
+    noIcon: 'a knob',
+    tip: 'Set a hosted plugin parameter (0..1) keyed by stable ParamID, coalesced per gesture',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && Number.isInteger(a.paramId) && a.paramId >= 0 && Number.isFinite(a.value),
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, paramId: rnd(r, 4), value: rnd(r, 11) / 10 }; },
+    run: (c, a) => {
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list = plugins(tr);
+      const item = list.find(x => x.slot === a.slot);
+      if (!item) return [];
+      const params = item.params && typeof item.params === 'object' ? { ...item.params } : {};
+      params[String(a.paramId)] = clamp(Number(a.value), 0, 1);
+      item.params = params;
+      return savePlugin(tr, a.t, item);
     },
   },
   {
@@ -345,7 +388,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
@@ -353,12 +396,44 @@ C.defs('global', [
       while (macros.length < 8) macros.push(0.5);
       macros[a.index] = clamp(Number(a.value), 0, 1);
       item.macros = macros;
-      return savePlugin(tr,a.t,item);
+      return savePlugin(tr, a.t, item);
+    },
+  },
+  {
+    id: 'plugin.macroMap',
+    args: { t: 'int', slot: 'int', index: 'int', paramId: 'int', name: 'str?', lo: 'num?', hi: 'num?' },
+    label: 'MAP PLUGIN MACRO',
+    short: 'MAP',
+    noIcon: 'a knob',
+    tip: 'Bind macro 0..7 to a stable plugin ParamID',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && a.index >= 0 && a.index < 8 && Number.isInteger(a.paramId) && a.paramId >= 0,
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, index: rnd(r, 8), paramId: rnd(r, 4), name: 'Cutoff' }; },
+    run: (c, a) => {
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list = plugins(tr);
+      const item = list.find(x => x.slot === a.slot);
+      if (!item) return [];
+      const map = Array.isArray(item.macroMap) ? item.macroMap.slice(0, 8) : Array(8).fill(null);
+      while (map.length < 8) map.push(null);
+      const names = Array.isArray(item.macroNames) ? item.macroNames.slice(0, 8) : Array.from({ length: 8 }, (_, i) => 'Macro ' + (i + 1));
+      while (names.length < 8) names.push('Macro ' + (names.length + 1));
+      const label = String(a.name || ('Param ' + a.paramId)).slice(0, 48);
+      map[a.index] = {
+        paramId: a.paramId,
+        name: label,
+        lo: a.lo == null ? 0 : clamp(Number(a.lo), 0, 1),
+        hi: a.hi == null ? 1 : clamp(Number(a.hi), 0, 1),
+      };
+      names[a.index] = label.slice(0, 32);
+      item.macroMap = map;
+      item.macroNames = names;
+      return savePlugin(tr, a.t, item);
     },
   },
   {
     id: 'plugin.freeze',
-    args: { t: 'int', slot: 'int', frozen: 'bool|int', frozenMediaId: 'int?' },
+    args: { t: 'int', slot: 'int', frozen: 'bool|int', frozenMediaId: 'int?', frozenHash: 'str?' },
     label: 'FREEZE PLUGIN FOR WEB',
     short: 'FREEZE',
     noIcon: 'a toggle',
@@ -368,20 +443,21 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
       const on = !!a.frozen;
       item.preferFreeze = on ? 1 : 0;
       if (a.frozenMediaId != null) item.frozenMediaId = clamp(Math.round(a.frozenMediaId), 0, 0x7FFFFFFF);
+      if (typeof a.frozenHash === 'string') item.frozenHash = a.frozenHash.slice(0, 96);
       item.state = on ? 'Frozen' : 'Live';
-      return savePlugin(tr,a.t,item);
+      return savePlugin(tr, a.t, item);
     },
   },
   {
     id: 'plugin.bypass',
-    args: { t: 'int', slot: 'int' },
+    args: { t: 'int', slot: 'int', value: 'bool|int?' },
     label: 'BYPASS PLUGIN',
     short: 'BYPASS',
     noIcon: 'a toggle',
@@ -391,32 +467,72 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
-      item.bypass = item.bypass ? 0 : 1;
-      return savePlugin(tr,a.t,item);
+      item.bypass = a.value == null ? (item.bypass ? 0 : 1) : (a.value ? 1 : 0);
+      return savePlugin(tr, a.t, item);
     },
   },
   {
     id: 'plugin.state',
-    args: { t: 'int', slot: 'int', state: 'str' },
+    args: { t: 'int', slot: 'int', state: 'str?', stateRef: 'str?', latencySamples: 'int?', frozenHash: 'str?' },
     label: 'PLUGIN STATUS',
     short: 'STATE',
     noIcon: 'status',
-    tip: 'Update hosted plugin health state (Live, Frozen, Crashed, Missing)',
-    when: (c, a) => trackOk(c.s, a.t) && ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state)),
+    tip: 'Update hosted plugin stateRef (undoable), latency, or runtime health (Live, Frozen, Crashed, Missing)',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && (a.state == null || ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state))),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, state: ['Live', 'Frozen', 'Missing'][rnd(r, 3)] ?? 'Live' }; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list=plugins(tr);
+      const list = plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
       const item = idx >= 0 ? list[idx] : undefined;
       if (!item) return [];
-      item.state = String(a.state);
-      return savePlugin(tr,a.t,item);
+      if (a.state != null) item.state = String(a.state);
+      if (typeof a.stateRef === 'string') item.stateRef = a.stateRef.slice(0, 96);
+      if (typeof a.frozenHash === 'string') item.frozenHash = a.frozenHash.slice(0, 96);
+      if (a.latencySamples != null) item.latencySamples = clamp(Math.round(a.latencySamples), 0, 65535);
+      return savePlugin(tr, a.t, item);
+    },
+  },
+  {
+    id: 'plugin.window',
+    args: { t: 'int', slot: 'int', open: 'bool|int?' },
+    label: 'PLUGIN WINDOW',
+    short: 'WINDOW',
+    noIcon: 'a button',
+    tip: 'Open, focus, or close the floating native plugin editor window',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    gen: () => null,
+    run: (_c, a) => {
+      const M = window.S88;
+      const slotId = 't' + a.t + '.p' + a.slot;
+      if (M && M.host) {
+        if (a.open === false || a.open === 0) void M.host.closeEditor?.(slotId);
+        else void M.host.openEditor?.(slotId);
+      }
+      return [];
+    },
+  },
+  {
+    id: 'plugin.reload',
+    args: { t: 'int', slot: 'int' },
+    label: 'RELOAD PLUGIN',
+    short: 'RELOAD',
+    noIcon: 'a button',
+    tip: 'Respawn a crashed plugin worker and restore its saved stateRef',
+    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    gen: () => null,
+    run: (_c, a) => {
+      const M = window.S88;
+      const slotId = 't' + a.t + '.p' + a.slot;
+      if (M && M.host && typeof M.host.reloadPlugin === 'function') {
+        void M.host.reloadPlugin(slotId);
+      }
+      return [];
     },
   },
   {
@@ -429,12 +545,12 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
-      const tr=c.s.tracks[a.t];
+      const tr = c.s.tracks[a.t];
       if (tr?.inserts?.[a.slot]?.ext) {
         const rm = C.get('insert.remove');
         return rm?.run ? rm.run(c, a) : [];
       }
-      const list=tr?.extPlugins||[];
+      const list = tr?.extPlugins || [];
       const next = list.filter((/** @type {ExtPlugin} */ x) => x.slot !== a.slot);
       return next.length === list.length ? [] : [O.set(['tracks', a.t, 'extPlugins'], next)];
     },

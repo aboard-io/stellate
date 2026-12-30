@@ -1,12 +1,15 @@
 // HOSTED PLUGIN CARD (CLAP / AU / VST3) on the Surface / Drawer:
 // Vendor/format badge, live health status (Live / Frozen / Crashed — Reload),
-// 8 learnable Macro knobs, Open Window (native floating editor), Freeze for Web,
-// and resilient fallback when running in Web/WASM without native host plugins.
+// 8 learnable Macro knobs with Learn mode, expandable searchable All Parameters list
+// with live display text, Automate, and Map to Macro, Open Window (native floating editor),
+// Freeze for Web, and resilient fallback when running in Web/WASM without native host plugins.
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
 const M = window.S88, P = window.S88Plain, { h, menu } = P;
 const S = () => M.song;
+const paramCache = new Map();
+let learning = null; // { t, slot, index }
 
 document.head.append(h('style', null, `
 .hp-list { display: flex; flex-direction: column; gap: 8px }
@@ -26,12 +29,33 @@ document.head.append(h('style', null, `
 .hp-macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px }
 .hp-mac { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 600; color: var(--pl-soft) }
 .hp-mac input[type=range] { width: 100%; accent-color: #1b7d90; margin: 0 }
-.hp-mac span { display: flex; justify-content: space-between }
+.hp-mac span { display: flex; justify-content: space-between; align-items: center; gap: 4px }
+.hp-learn { font-size: 9px; padding: 0 5px; border-radius: 4px; border: 1px solid #c5cfd2; background: #f4f7f8; color: #365059; cursor: pointer }
+.hp-learn.on { background: #1b7d90; border-color: #1b7d90; color: #fff }
+.hp-params { border-top: 1px solid #e6ecee; padding-top: 6px; display: flex; flex-direction: column; gap: 6px }
+.hp-search { width: 100%; box-sizing: border-box; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid #cfd7da }
+.hp-prow { display: grid; grid-template-columns: minmax(90px, 1.3fr) 1fr 64px auto auto; gap: 6px; align-items: center; font-size: 11px }
+.hp-prow input[type=range] { width: 100%; accent-color: #1b7d90; margin: 0 }
+.hp-pval { color: var(--pl-soft); text-align: right; font-variant-numeric: tabular-nums }
 .hp-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .pl .hp-actions .pl-b { min-height: 30px; font-size: 12px; padding: 0 10px !important }
 .pl .hp-reload { background: #c03a3a; color: #fff; box-shadow: none }
 .hp-empty { margin: 0; font-size: 12px; color: var(--pl-soft) }
 `));
+
+if (M.host && typeof M.host.onEvent === 'function') {
+  M.host.onEvent(ev => {
+    if (!ev) return;
+    if (learning && ev.type === 'paramTouched' && ev.slotId === ('t' + learning.t + '.p' + learning.slot)) {
+      const target = learning;
+      learning = null;
+      window.S88C?.exec('plugin.macroMap', {
+        t: target.t, slot: target.slot, index: target.index,
+        paramId: ev.paramId | 0, name: ev.name || ('Param ' + ev.paramId),
+      });
+    }
+  });
+}
 
 const statusText = p => {
   if (p.state === 'Crashed') return msg('plugins-state-crashed');
@@ -40,12 +64,58 @@ const statusText = p => {
   return !p.state || p.state === 'Missing' ? msg('plugins-state-missing') : p.state;
 };
 
+const renderParamList = (g, t, p, box, filterText) => {
+  const { act, say } = g;
+  const slotId = 't' + t + '.p' + p.slot;
+  const list = paramCache.get(slotId) || [];
+  const q = String(filterText || '').trim().toLowerCase();
+  const shown = q ? list.filter(x => String(x.name || '').toLowerCase().includes(q) || String(x.unit || '').toLowerCase().includes(q)) : list;
+  const rows = shown.map(pr => {
+    const val = (p.params && p.params[String(pr.id)] != null) ? p.params[String(pr.id)] : (pr.value ?? 0);
+    return h('div', { class: 'hp-prow', 'data-param-id': String(pr.id) },
+      h('span', null, pr.name || ('Param ' + pr.id)),
+      h('input', {
+        type: 'range', min: 0, max: 100, step: 1, value: Math.round(val * 100),
+        'aria-label': pr.name || ('Param ' + pr.id),
+        oninput: e => act('plugin.param', { t, slot: p.slot, paramId: pr.id | 0, value: (+e.target.value) / 100, name: pr.name }, 'pparam:' + slotId + ':' + pr.id),
+      }),
+      h('span', { class: 'hp-pval' }, pr.displayText || (Math.round(val * 100) + (pr.unit ? ' ' + pr.unit : '%'))),
+      h('button', {
+        type: 'button', class: 'hp-learn',
+        onclick: () => {
+          const targetParam = 'plugin:' + p.slot + ':' + pr.id;
+          if (window.S88C?.can?.('auto.add')) {
+            window.S88C.exec('auto.add', { target: { track: t, param: targetParam, lo: 0, hi: 1 } });
+          } else {
+            say('Automation lane: ' + targetParam);
+          }
+        },
+      }, 'Automate'),
+      h('button', {
+        type: 'button', class: 'hp-learn',
+        onclick: e => menu(e.currentTarget, Array.from({ length: 8 }, (_, idx) => ({
+          label: msg('plugins-macro', { index: idx + 1 }),
+          go: () => act('plugin.macroMap', { t, slot: p.slot, index: idx, paramId: pr.id | 0, name: pr.name || ('Param ' + pr.id) }),
+        })), { label: 'Map to Macro' }),
+      }, 'Map'));
+  });
+  box.replaceChildren(...(rows.length ? rows : [h('p', { class: 'hp-empty' }, list.length ? 'No matching parameters.' : 'No parameters reported.')]));
+};
+
 const renderCard = (g, t, p) => {
   const { act, say } = g;
   const slotId = 't' + t + '.p' + p.slot;
   const macros = Array.isArray(p.macros) ? p.macros : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
   const names = Array.isArray(p.macroNames) ? p.macroNames : [];
   const stateCls = p.preferFreeze ? 'Frozen' : (p.state || 'Missing');
+  const paramsPanel = h('div', { class: 'hp-params', hidden: true });
+  const rowsBox = h('div', { class: 'hp-list' });
+  const search = h('input', {
+    type: 'search', class: 'hp-search', placeholder: 'Search parameters...',
+    oninput: e => renderParamList(g, t, p, rowsBox, e.target.value),
+  });
+  paramsPanel.append(search, rowsBox);
+
   return h('div', { class: 'hp-card', 'data-plugin-slot': slotId },
     h('div', { class: 'hp-head' },
       h('span', { class: 'hp-name' }, p.name || p.pluginId || msg('plugins-external-plugin')),
@@ -55,8 +125,22 @@ const renderCard = (g, t, p) => {
     h('div', { class: 'hp-macros' },
       Array.from({ length: 8 }, (_, i) => {
         const val = macros[i] ?? 0.5;
+        const isLearning = !!(learning && learning.t === t && learning.slot === p.slot && learning.index === i);
         return h('label', { class: 'hp-mac' },
-          h('span', null, h('em', { style: { fontStyle: 'normal' } }, names[i] || msg('plugins-m', { index: (i + 1) })), h('b', null, Math.round(val * 100))),
+          h('span', null,
+            h('em', { style: { fontStyle: 'normal' } }, names[i] || msg('plugins-m', { index: (i + 1) })),
+            h('button', {
+              type: 'button',
+              class: 'hp-learn' + (isLearning ? ' on' : ''),
+              'aria-pressed': String(isLearning),
+              onclick: e => {
+                e.preventDefault();
+                learning = isLearning ? null : { t, slot: p.slot, index: i };
+                e.currentTarget.classList.toggle('on', !isLearning);
+                if (!isLearning) say('Touch a parameter in the plugin window to map Macro ' + (i + 1));
+              },
+            }, 'Learn'),
+            h('b', null, Math.round(val * 100))),
           h('input', {
             type: 'range',
             min: 0,
@@ -91,17 +175,37 @@ const renderCard = (g, t, p) => {
       }, msg('plugins-open-window')),
       h('button', {
         type: 'button',
+        class: 'pl-b',
+        'data-k': 'hp-params-' + p.slot,
+        onclick: async () => {
+          paramsPanel.hidden = !paramsPanel.hidden;
+          if (!paramsPanel.hidden && M.host && typeof M.host.getParams === 'function') {
+            const list = await M.host.getParams(slotId);
+            if (Array.isArray(list)) paramCache.set(slotId, list);
+            renderParamList(g, t, p, rowsBox, search.value);
+          }
+        },
+      }, 'All Parameters'),
+      h('button', {
+        type: 'button',
         class: 'pl-b' + (p.preferFreeze ? ' on' : ''),
         'data-k': 'hp-freeze-' + p.slot,
         onclick: async () => {
           const next = !p.preferFreeze;
-          if (next) { const r = await M.host.freezeTrack(t); if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen')); }
-          act('plugin.freeze', { t, slot: p.slot, frozen: next });
+          let frozenMediaId, frozenHash;
+          if (next) {
+            const r = M.host.freezeSlot ? await M.host.freezeSlot(t, p.slot) : await M.host.freezeTrack(t);
+            if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen'));
+            frozenMediaId = r.frozenMediaId;
+            frozenHash = r.frozenHash;
+          }
+          act('plugin.freeze', { t, slot: p.slot, frozen: next, ...(frozenMediaId != null ? { frozenMediaId } : {}), ...(frozenHash ? { frozenHash } : {}) });
           say(next ? msg('plugins-frozen-stem-active-for-web-playback') : msg('plugins-switched-back-to-live-plugin'));
         },
       }, p.preferFreeze ? msg('plugins-unfreeze') : msg('plugins-freeze-for-web')),
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', { t, slot: p.slot }) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
-      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', { t, slot: p.slot }) }, msg('app-remove'))));
+      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', { t, slot: p.slot }) }, msg('app-remove'))),
+    paramsPanel);
 };
 
 /**
@@ -115,12 +219,12 @@ const openPicker = async (el, g, t, cell) => {
   const items = Array.isArray(listed) && listed.length
     ? listed.filter(x => !x.blacklisted && !x.isInstrument).map(x => ({
         label: x.name + ' (' + (x.format || 'CLAP') + ')',
-        go: () => g.act('plugin.load', { t, ...(cell!=null && {cell}), plugin: x }),
+        go: () => g.act('plugin.load', { t, ...(cell != null && { cell }), plugin: x }),
       }))
     : [
         { head: M.plugin ? msg('plugins-no-scanned-plugins-yet') : msg('plugins-web-mode-plugins-play-frozen-stems') },
         ...(M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: async () => { await M.host.scanPlugins(); g.say(msg('plugins-plugin-scan-complete')); } }] : []),
-        { label: msg('plugins-add-frozen-placeholder-clap'), go: () => g.act('plugin.load', { t, ...(cell!=null && {cell}), plugin: { pluginId: 'placeholder://clap', name: msg('plugins-external-clap'), vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
+        { label: msg('plugins-add-frozen-placeholder-clap'), go: () => g.act('plugin.load', { t, ...(cell != null && { cell }), plugin: { pluginId: 'placeholder://clap', name: msg('plugins-external-clap'), vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
       ];
   menu(el, items, { label: msg('plugins-add-hosted-plugin') });
 };
@@ -129,8 +233,8 @@ const buildModule = g => {
   const t = g.U.t | 0;
   const tr = (S().tracks || [])[t];
   if (!tr) return [];
-  const plugins = [...(tr.extPlugins||[]),...(tr.inserts||[]).flatMap((x,slot)=>
-    x.ext?[{...x.ext,slot,bypass:!x.on}]:[])];
+  const plugins = [...(tr.extPlugins || []), ...(tr.inserts || []).flatMap((x, slot) =>
+    x.ext ? [{ ...x.ext, slot, bypass: !x.on }] : [])];
   return [{
     id: 'hosted-plugins-' + t,
     name: msg('plugins-hosted-plugins'),
