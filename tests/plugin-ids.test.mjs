@@ -18,7 +18,12 @@ test('every parameter of every plug-in has an id, and the id says what the param
       /** @type {(PlugParam & {id:string,since:number})[]} */
       const params = JSON.parse(fs.readFileSync(path.join(dir, which, 'plugin.json'), 'utf8')).params, ids = params.map(p => p.id);
       assert.equal(new Set(ids).size, ids.length, which + ': an id twice');
-      for (const p of params) { assert.equal(all[which]?.[p.id]?.is, meaning(p), which + ' ' + p.id); assert.equal(all[which]?.[p.id]?.since, p.since); }
+      for (const p of params) {
+        const entry=all[which]?.[p.id];
+        assert(entry && Number.isInteger(entry.since), which+' '+p.id);
+        assert.equal(entry.is,meaning(p),which+' '+p.id);
+        assert.equal(entry.since,p.since);
+      }
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

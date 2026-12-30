@@ -435,7 +435,7 @@ function exportProjectSync(song, opts = {}) {
  * @param {ReturnType<typeof import('./plugins.js').prepareSync>} prepared @param {NonNullable<ReturnType<typeof getZip>>} Z */
 function archiveParts(song,opts,prepared,Z) {
   if (prepared.mode==='native') prepared.left.push('This format leaves instrument and effect choices to the receiving program.');
-  const { metadataXml, projectXml, audioEntries, name } = toXml({...song,tempo:prepared.tempo,tracks:prepared.tracks}, {...opts,...prepared});
+  const { metadataXml, projectXml, audioEntries, name } = toXml({...song,tempo:prepared.tempo,tracks:prepared.tracks,buses:prepared.buses}, {...opts,...prepared});
   const entries = [
     { name: 'metadata.xml', data: metadataXml },
     { name: 'project.xml', data: projectXml },

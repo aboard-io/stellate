@@ -11,6 +11,7 @@
 //   manifest.json            every file's size and checksum
 // Signing is ad hoc, and nothing is sent anywhere, unless the environment asks for more (tools/mac-sign.mjs says how). --rehearse goes through
 // those steps signed ad hoc, and only says what Apple would be sent.
+import { pluginCredits } from './credits.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -39,22 +40,19 @@ const SOURCE = 'Stellate plug-ins source.zip', MARK = '.made-by-package-mac-vsts
 /** The notices of everything of other people's that is inside. */
 export function notices() {
   const mit = read(path.join(ROOT, 'LICENSE')); if (!/^\s*MIT License\n/.test(mit)) throw new Error('LICENSE is not the MIT license, which the installer says our code has: nothing is packed');
-  const parts = [['musl, for the mathematics', 'third_party/musl-math/COPYRIGHT'], ['PocketFFT', 'third_party/pocketfft/LICENSE.md'], ['dr_libs', 'third_party/dr_libs/LICENSE'], ['yyjson', 'third_party/yyjson/LICENSE'], ['Surge Tunings Library', 'third_party/surge-tunings/LICENSE.md']].map(([n, f]) => [n, read(path.join(ROOT, f))]);
-  const credits = read(path.join(ROOT, 'ui/CREDITS.txt')), at = credits.search(/^\d+\. .*(CMU|Pronouncing)/m); if (at < 0) throw new Error('ui/CREDITS.txt no longer has the CMU dictionary'); parts.push(['CMU Pronouncing Dictionary', credits.slice(at).split(/\n(?=\d+\. )/)[0]]);
-  const tabla = credits.split(/\n(?=\d+\. )/).find(s => /^\d+\. The tabla/.test(s)); if (!tabla) throw new Error('ui/CREDITS.txt no longer has the tabla\'s dataset'); parts.push(['Tabla strokes dataset', tabla]);
-  const bodies = credits.split(/\n(?=\d+\. )/).find(s => /^\d+\. .*Box3D/.test(s)); if (!bodies) throw new Error('ui/CREDITS.txt no longer has Box3D'); parts.push(['Box3D, with Verstable and a sort', bodies]);
-  parts.push(['Fluent for JavaScript, @fluent/bundle 0.19.1', read(path.join(ROOT, 'ui/lib/l10n/LICENSE'))]);
-  const third = f => read(path.join(ROOT, 'third_party', f));
-  for (const [name, file] of [
-    ['CLAP (MIT)', 'clap/LICENSE'], ['clap-wrapper (MIT)', 'clap-wrapper/LICENSE'],
-    ['VST3 SDK (MIT)', 'vst3sdk/LICENSE.txt'], ['AudioUnitSDK (Apache-2.0)', 'AudioUnitSDK/LICENSE.txt'],
-  ]) parts.push([name, third(file)]);
-  parts.push(['fmt', third('clap-wrapper/libs/fmt/fmt/format.h').split('*/')[0].slice(2)]);
-  parts.push(['psl', 'Public domain.']);
-  parts.push(['ARA declarations', 'Copyright (c) 2022-2024, Celemony Software GmbH, All Rights Reserved.\n'
-    + 'Copyright (c) 2012-2025, Celemony Software GmbH, All Rights Reserved.\n'
-    + third('AudioUnitSDK/LICENSE.txt')]);
-  return { mit, parts };
+  const parts = pluginCredits(ROOT).map(c=>[c.name+' ('+c.license+')',c.licenseText]);
+  const sections = read(path.join(ROOT,'ui/CREDITS.txt')).split(/\n(?=\d+\. )/);
+  for (const [number,name] of [[1,'FluidR3 GM'],[8,'VocalSet'],[14,'Tabla strokes dataset'],[15,'CMU ARCTIC'],[23,'Wind measurements']]) {
+    const body=sections.find(s=>s.startsWith(number+'. '));
+    if (!body || !body.includes(name)) throw Error('Missing credit for '+name);
+    // Only the grant is needed from the sample catalogue.
+    parts.push([name,number===1 ? body.slice(body.indexOf('The licence (FluidR3')) : body.trim()]);
+  }
+  return {mit,parts};
+}
+export function licenseText() {
+  const {mit,parts}=notices();
+  return [mit,...parts.map(([title,body])=>title+'\n\n'+body)].join('\n\n')+'\n';
 }
 const page = (title, body) => `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>\n${read(path.join(PARTS, 'page.css'))}</style></head><body>\n${body}\n</body></html>\n`;
 const picture = f => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`; // (inside the page: the installer shows a page without a folder to look in)
@@ -198,6 +196,8 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
       if (/@(?:loader_path|executable_path|rpath)/.test(run('otool', ['-L', bin])))
         throw Error('External dependency in ' + bin);
       const data = fs.readFileSync(path.join(from,'Contents/Resources/Stellate.data'));
+      if (read(path.join(from,'Contents/Resources/Licenses.txt'))!==licenseText())
+        throw Error('Rebuild with current notices before packing '+p.name);
       const {ids} = JSON.parse(data.subarray(0,data.indexOf(10)).toString());
       if (JSON.stringify(ids) !== JSON.stringify(list.map(x=>x.id)))
         throw Error('Wrong products in ' + bin);
@@ -222,6 +222,7 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
           entry.formats[f.id] = { bundle: `${p.name}.${f.ext}`, bytes, folder: '/' + f.to };
         fs.rmSync(root(p, f), { recursive: true });
       }
+    fs.writeFileSync(path.join(installer,'Licenses.txt'),licenseText());
     const res = path.join(work, 'res'); fs.mkdirSync(res); pages(res, list, version, lic);
     for (const s of ['light', 'dark']) { const two = path.join(PARTS, `art/steps-${s}.png`), a = path.join(work, 'one.png'), b = path.join(work, 'two.png'); run('sips', ['-Z', '206', two, '--out', a]); fs.copyFileSync(two, b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', path.join(res, `steps-${s}.tiff`)]); }
     const whole = path.join(installer, NAME + '.pkg'); product(whole, list, NAME, res); sig.notarize(whole); sig.assess(whole);
@@ -240,6 +241,7 @@ function disk(file, pkg, src, work, sig) {
   const rw = path.join(work, 'rw.dmg'), mount = '/Volumes/' + NAME, art = path.join(PARTS, 'art'), first = `Install ${NAME}.pkg`, second = `Remove ${NAME}.command`; if (fs.existsSync(mount)) throw new Error(mount + ' is there already: eject it first');
   run('hdiutil', ['create', '-size', Math.ceil((fs.statSync(pkg).size + (src ? fs.statSync(src).size : 0)) / 1e6 * 1.05 + 30) + 'm', '-fs', 'HFS+', '-volname', NAME, rw]); run('hdiutil', ['attach', rw, '-nobrowse', '-noautoopen']);
   try {
+    fs.copyFileSync(path.join(path.dirname(pkg),'Licenses.txt'),path.join(mount,'Licenses.txt'));
     fs.copyFileSync(pkg, path.join(mount, first)); if (src) fs.copyFileSync(src, path.join(mount, SOURCE)); fs.copyFileSync(path.join(PARTS, 'remove.command'), path.join(mount, second)); fs.chmodSync(path.join(mount, second), 0o755); if (sig.hard) sig.sign(path.join(mount, second));
     const back = path.join(mount, '.background'); fs.mkdirSync(back); const pic = path.join(back, 'disk.tiff'), a = path.join(work, 'd1.png'), b = path.join(work, 'd2.png'); fs.copyFileSync(path.join(art, 'disk.png'), a); fs.copyFileSync(path.join(art, 'disk@2x.png'), b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', pic]);
     setIcon(path.join(mount, first), path.join(art, 'package.png')); setIcon(mount, path.join(art, 'package.png'));

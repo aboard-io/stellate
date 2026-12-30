@@ -1,14 +1,14 @@
 // Set interchange. Keep the host clock, events, faders and sends outside the processor.
 (function (root) {
 'use strict';
-/** @typedef {[string,string,number,number,number]} Control */
+/** @typedef {[string,string,number,number[],number]} Control */
 /** @typedef {[string,string,string,Control[]]} Part */
 /** @typedef {{time:number,value:number,hold:boolean}} Point */
-/** @typedef {{key:string,id:number,value:number,points:Point[]}} Parameter */
+/** @typedef {{key:string,id:number,value:number,scale:number,table:number[],points:Point[]}} Parameter */
 /** @typedef {{id:string,name:string,code:string,type:string,deviceID:string,format:string,ext:string,fx:boolean,state:Uint8Array,preset:Uint8Array,params:Parameter[],slot:number}} Device */
 /** @typedef {{devices:Device[], lanes:Map<string,Point[]>}} Channel */
-/** @typedef {{track:number,name:string,bytes:Uint8Array,rate:number,frames:number,duration?:number}} Take */
-/** @typedef {{from?:number,to?:number,devices?:string,pluginFormat?:string,audio?:Take[],render?:(track:number,raw:boolean)=>Promise<Take>}} Options */
+/** @typedef {{track:number,name:string,bytes:Uint8Array,rate:number,frames:number,duration?:number,left?:string[]}} Take */
+/** @typedef {{from?:number,to?:number,devices?:string,pluginFormat?:string,audio?:Take[],render?:(track:number,raw:boolean,bus?:number)=>Promise<Take>}} Options */
 /** @typedef {{track?:number,k?:number,module?:string,param:string,pad?:number,slot?:number,lo?:number,hi?:number}} Target */
 /** @typedef {{target:Target,id?:string,mode?:string,on?:number|boolean,points?:{bar:number,val:number,curve?:string,mode?:string}[]}} Lane */
 if (!Reflect.has(root,'S88PartsMap') && typeof require === 'function') require('./parts'+'.js');
@@ -57,6 +57,52 @@ function wrap(d,raw) {
   v.setBigUint64(list+12,48n,true); v.setBigUint64(list+20,BigInt(raw.length),true);
   return out;
 }
+// Read only the top-level dictionary's data object. Never search arbitrary
+// blobs for a stream signature or follow links into unrelated objects.
+/** @param {Uint8Array} bytes @param {Error} invalid */
+function binaryState(bytes,invalid) {
+  const trailer=bytes.length-32;
+  /** @param {number} at @param {number} n */
+  function integer(at,n) {
+    if (at<0 || n<1 || n>8 || at+n>bytes.length) throw invalid;
+    let v=0;
+    for (let i=0;i<n;i++) v=v*256+Number(bytes[at+i]);
+    if (!Number.isSafeInteger(v)) throw invalid;
+    return v;
+  }
+  const width=integer(trailer+6,1), ref=integer(trailer+7,1);
+  const count=integer(trailer+8,8), root=integer(trailer+16,8), table=integer(trailer+24,8);
+  if (width<1 || ref<1 || table<8 || table+count*width>trailer) throw invalid;
+  /** @param {number} id */
+  function object(id) {
+    if (id>=count) throw invalid;
+    let at=integer(table+id*width,width);
+    if (at<8 || at>=table) throw invalid;
+    const tag=integer(at++,1), kind=tag>>4;
+    let n=tag&15;
+    if (n===15) {
+      const length=integer(at++,1);
+      if (length<16 || length>19) throw invalid;
+      n=integer(at,2**(length-16));
+      at+=2**(length-16);
+    }
+    const end=at+n*(kind===13?2*ref:kind===6?2:1);
+    if (end>table) throw invalid;
+    return {kind,at,end,n};
+  }
+  const dict=object(root);
+  if (dict.kind!==13 || dict.n>count) throw invalid;
+  for (let i=0;i<dict.n;i++) {
+    const key=object(integer(dict.at+i*ref,ref));
+    if (key.n!==4 || (key.kind!==5 && key.kind!==6)) continue;
+    const name=dec.decode(bytes.subarray(key.at,key.end));
+    if (name!==(key.kind===6?'\0d\0a\0t\0a':'data')) continue;
+    const value=object(integer(dict.at+(i+dict.n)*ref,ref));
+    if (value.kind!==4) throw invalid;
+    return bytes.subarray(value.at,value.end);
+  }
+  throw invalid;
+}
 /** @param {Uint8Array} data @param {string} deviceID */
 async function decode(data,deviceID) {
   const d = Object.values(parts).flatMap(p=>['vst3','clap','au'].map(f=>identity(p,f))).find(x=>x.deviceID===deviceID);
@@ -77,10 +123,12 @@ async function decode(data,deviceID) {
       data=data.subarray(a,b); found=true; break;
     }
     if (!found) throw invalid;
+  } else if (d.format==='au' && dec.decode(data.subarray(0,8))==='bplist00') {
+    data=binaryState(data,invalid);
   } else if (d.format==='au') {
     const b64 = /<key>data<\/key>\s*<data>([\s\S]*?)<\/data>/.exec(dec.decode(data))?.[1];
     if (!b64) throw invalid;
-    data=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    data=Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0));
   }
   if (data.length<8 || dec.decode(data.subarray(0,4))!=='S88\x01') throw invalid;
   const size = new DataView(data.buffer,data.byteOffset).getUint32(4,true);
@@ -120,13 +168,53 @@ function joined(strip) {
     xs.some((x,i)=>i && !joins.some(j=>j.from===xs[i-1]?.cell && j.to===x.cell)) ||
     joins.some(j=>j.kind!=='all' || j.level!==100 || j.levels?.length || j.levelDepth)));
 }
-/** @param {Track} tr */
-function external(tr) {
-  if (tr.freeze?.media || Reflect.get(tr,'card')) return true;
-  for (const patch of [tr.patch,...tr.kit || [],...tr.sounds?.map(s=>s.patch) || []]) {
-    for (const o of patch?.ops || []) {
-      if (o.card || o.media || (o.sample && model.samples?.some(s=>(s.name===o.sample || s.group===o.sample) && (s.card || s.user || s.cardIn))) ||
-          (o.table && model.TABLE_ROM?.some(s=>s.name===o.table && s.card))) return true;
+/** @param {number|undefined} i */
+function missingSample(i) {
+  if (i==null || i<0) return false;
+  const s=model.samples?.[i];
+  return !s || !!(s.user || s.card || s.cardIn);
+}
+/** Match StudioPieces::lookUp, including both exciters and nested drum zones.
+ * @param {unknown} inst @param {boolean} ml @returns {boolean} */
+function externalGraph(inst,ml) {
+  if (typeof inst==='string') {
+    try { inst=JSON.parse(inst); } catch { return true; }
+  }
+  if (!inst || typeof inst!=='object') return false;
+  if ('zones' in inst && Array.isArray(inst.zones))
+    for (const z of inst.zones) if (externalGraph(z?.inst ?? z,ml)) return true;
+  if ('parts' in inst && Array.isArray(inst.parts)) for (const part of inst.parts) {
+    if (part?.kind!=='ddsp') continue;
+    const {coreA=0,coreB=0,program=0,morphTarget=56,pcmA,pcmB,cubeIdx}=part.set || {};
+    if (missingSample(pcmA) || missingSample(pcmB) || model.TABLE_ROM?.[cubeIdx]?.card) return true;
+    for (const [core,prog] of [[coreA,program],[coreB,morphTarget]]) {
+      const c=Math.round(core), p=Math.round(prog);
+      if ((ml && c===7) || (c===0 && (p<128 || p>191))) return true;
+    }
+  }
+  return false;
+}
+/** @param {Bus|undefined} strip */
+const impulse=strip=>strip?.inserts?.some(x=>x?.type==='VERBLAB' && x.ir);
+/** @param {Track} tr @param {Song} song */
+function external(tr,song) {
+  if (tr.freeze?.media || 'card' in tr && tr.card || impulse(tr)) return true;
+  for (const sound of [tr,...tr.sounds || []]) {
+    for (const patch of [sound.patch,...sound.kit || [],...(sound.layers || []).map(l=>l.patch)]) {
+      if (impulse(patch?.strip)) return true;
+      if (patch?.sampler) {
+        for (const r of patch.sampler.regions || []) if (missingSample(r.sample) || missingSample(r.right)) return true;
+        continue;
+      }
+      for (const o of patch?.ops || []) {
+        if (!o) continue;
+        const ml=o.engine===4 || !!o.seng?.includes(4);
+        if (o.type==='VOICE' && ml || o.type==='BUILT' && externalGraph(o.inst,ml)) return true;
+        if (o.card || o.media || (typeof o.sample==='number' && ['SAMPLE','SPLICE','ADD','SPECTRA','FORMANT'].includes(o.type) && missingSample(o.sample)) ||
+            (o.sample && model.samples?.some(s=>(s.name===o.sample || s.group===o.sample) && (s.card || s.user || s.cardIn))) ||
+            (o.table && (model.TABLE_ROM?.some(s=>s.name===o.table && s.card) ||
+              song.cubes?.some(c=>c.name===o.table && c.media)))) return true;
+      }
     }
   }
   return false;
@@ -151,6 +239,19 @@ function curve(list,start,end,offset) {
   }
   return points;
 }
+// Tables list the song values at equally spaced knob positions, including gaps.
+/** @param {number[]} table @param {number} value */
+function position(table,value) {
+  let best=0, error=Infinity;
+  for (let i=1;i<table.length;i++) {
+    const a=Number(table[i-1]), span=Number(table[i])-a;
+    const f=span ? Math.max(0,Math.min(1,(value-a)/span)) : 0;
+    const distance=Math.abs(value-a-span*f);
+    if (distance<error) { best=(i-1+f)/(table.length-1); error=distance; }
+  }
+  return best;
+}
+const shared=['tables','micro','cubes','tuning','temperament','singers','limits','grooves'];
 /** @param {Song} source @param {Options} opts */
 function plan(source,opts) {
   /** @type {{device:Device,bytes:Uint8Array}[]} */
@@ -165,6 +266,13 @@ function plan(source,opts) {
   const audio=[...opts.audio || []], tracks=source.tracks.slice();
   /** @type {string[]} */
   const left=[];
+  /** @param {Take} take */
+  function report(take) {
+    for (const note of take.left || []) if (!left.includes(note)) left.push(note);
+  }
+  audio.forEach(report);
+  /** @param {Take} take */
+  function rendered(take) { audio.push(take); report(take); }
   /** @type {Channel[]} */
   const channels=[];
   const from=opts.from || 0, to=opts.to ?? Infinity;
@@ -189,7 +297,7 @@ function plan(source,opts) {
         midiCh:1,midiPort:0,midiLocal:1,out:0,vca:0,sends:[],cur:0,patterns:[{len:16,notes:[]}],
         inserts:x?[x]:internal?tr?.inserts:[],joins:internal&&!x?strip.joins:undefined,
         clips:[],free:undefined,freeClips:undefined,playsInto:-1});
-      if (!x) for (const key of ['tables','micro','cubes','tuning','temperament','singers','limits','grooves'])
+      if (!x) for (const key of shared)
         if (Reflect.get(played,key)!=null) Reflect.set(single,key,Reflect.get(played,key));
       /** @type {Record<string,{path:(string|number)[],t:number[]}[]>} */
       const map={};
@@ -201,7 +309,7 @@ function plan(source,opts) {
       });
       /** @type {Parameter[]} */
       const params=[];
-      for (const [key,id,k,min,max] of part[3]) {
+      for (const [key,id,k,table,scale] of part[3]) {
         let value;
         if (key.startsWith('model:')) {
           const control=key.slice(6), inst=track.patch?.instrument;
@@ -216,9 +324,11 @@ function plan(source,opts) {
               t:scope==='fine'?range.map(x=>x+(track.patch.tuningCents || 0)):range});
           }
           value=(inst.controls[control]-Number(range[0]))/(Number(range[1])-Number(range[0]));
-        } else if (x) value=(Number(k>=0 ? x.p?.[k]:x[key])-min)/(max-min);
-        else value=(Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key])-min)/(max-min);
-        if (Number.isFinite(value)) params.push({key,id:address(id),value,points:[]});
+        } else if (x) value=Number(k>=0 ? x.p?.[k]:x[key]);
+        else value=Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key]);
+        if (!Number.isFinite(value)) continue;
+        if (!key.startsWith('model:')) value=position(table,value);
+        params.push({key,id:address(id),value,scale,table,points:[]});
       }
       // Keep the editable operators alongside the playable state. The document
       // travels with the component even if the project source is removed.
@@ -237,11 +347,13 @@ function plan(source,opts) {
       return true;
     }
     let bounce=mode==='audio' && tr?.mode!==4 ? 'Audio selected' : '';
-    if (tr && tr.mode!==4 && mode==='plugins') {
+    if (tr && mode==='plugins' && original?.freeze?.media) bounce='frozen recording';
+    if (tr && mode==='plugins' && (impulse(tr) || impulse(original))) bounce='custom impulse response';
+    if (tr && !bounce && tr.mode!==4 && mode==='plugins') {
       const outputs=original?.host && model.hosts?.printOutputs(source,index);
       if (outputs?.bus!=null || (outputs?.parts?.length || 0)>1 || Object.keys(original?.units || {}).length)
         bounce='the rack plays several engine tracks';
-      else if (external(tr)) bounce='external samples or recording';
+      else if (external(tr,played) || original && external(original,source)) bounce='external sound file or recording';
       else if (!parts.track || !device(parts.track,-1)) bounce='state exceeds 16 MiB';
     }
     if (!bounce && mode==='plugins' && !internal) {
@@ -260,7 +372,7 @@ function plan(source,opts) {
       if (bounce) devices.length=0;
       if (!audio.some(a=>a.track===index)) {
         const render=opts.render;
-        if (render) renders.push(async ()=>{audio.push(await render(index,!bounce && mode==='plugins'));});
+        if (render) renders.push(async ()=>{rendered(await render(index,!bounce && mode==='plugins'));});
         else if (bounce) throw Error(name+': '+bounce+'. An audio render is required.');
         else left.push(name+': no recording supplied');
       }
@@ -311,14 +423,48 @@ function plan(source,opts) {
       if (!points.length) continue;
       if (mix) lanes.set(key,points);
       else {
-        if (p && !(Number(g.pad)>=0)) p.points=points;
+        if (p && !(Number(g.pad)>=0)) {
+          const {lo,hi}=g;
+          p.points=p.table.length>2 && lo!=null && hi!=null
+            ? points.map(q=>({...q,value:position(p.table,lo+q.value*(hi-lo))})) : points;
+        }
         else left.push(name+': no exposed parameter for '+key);
       }
     }
   }
   for (const [i,tr] of source.tracks.entries()) channel(tr,i,false);
-  for (const [i,b] of (source.buses || []).entries()) channel(b,i,true);
-  return {result:{channels,tracks,audio,left,mode,tempo},pending,renders};
+  const buses=(source.buses || []).slice();
+  // A Lab cannot load an impulse file. Print the processed return as a
+  // separate audio track and disconnect its inputs to avoid doubling it.
+  /** @type {Set<number>} */
+  const printed=new Set();
+  if (mode==='plugins') for (const [i,b] of buses.entries()) if (impulse(b)) {
+    const index=tracks.length, name=b.name || 'Bus '+(i+1);
+    const render=opts.render;
+    if (!audio.some(a=>a.track===index)) {
+      if (!render) throw Error(name+': a custom impulse response requires a bus render.');
+      renders.push(async()=>{rendered(await render(index,false,i));});
+    }
+    tracks.push({name,mode:4,patterns:[],level:100,pan:0,out:b.out || 0,sends:b.sends || []});
+    channels.push({devices:[],lanes:new Map()});
+    buses[i]={name,mute:1};
+    printed.add(i);
+    left.push(name+' bounced to audio (custom impulse response).');
+  }
+  for (const [i,b] of buses.entries()) channel(b,i,true);
+  if (printed.size) {
+    /** @template {Bus} T @param {T} strip @param {number} index */
+    function disconnect(strip,index) {
+      const ch=channels[index];
+      if (printed.has(index-tracks.length)) ch?.lanes.clear();
+      for (const bus of printed) ch?.lanes.delete('send'+String.fromCharCode(65+bus));
+      return {...strip,sends:(strip.sends || []).map((v,k)=>printed.has(k)?0:v),
+        ...(printed.has(strip.out-1)?{mute:1,out:0}:{})};
+    }
+    tracks.forEach((tr,i)=>{tracks[i]=disconnect(tr,i);});
+    buses.forEach((bus,i)=>{buses[i]=disconnect(bus,tracks.length+i);});
+  }
+  return {result:{channels,tracks,buses,audio,left,mode,tempo},pending,renders};
 }
 /** @param {Device} d @param {number} size @param {Uint8Array} zipped */
 function finish(d,size,zipped) {
@@ -367,14 +513,14 @@ function project(channel,track,xml,lanes,entries,busIds) {
       points.map(p=>`<RealPoint time="${p.time}" value="${p.value}" interpolation="${p.hold?'hold':'linear'}"/>`).join('')+'</Points>';
     return id;
   }
-  for (const [key,points] of channel.lanes) {
-    const tag=key==='level'?'Volume':key==='pan'?'Pan':'';
-    if (tag) xml=xml.replace('<'+tag+' ', '<'+tag+' id="'+target(points,key==='level'?'linear':'normalized')+'" ');
-    else if (key.startsWith('send')) {
-      const bus=key.charCodeAt(4)-65;
-      xml=xml.replace(new RegExp('(<Send [^>]*destination="'+busIds[bus]+'"[^>]*><Volume )'),'$1id="'+target(points,'linear')+'" ');
-    }
-  }
+  // Consume each Send with its nested volume so the channel controls
+  // can never capture a send, regardless of tag or attribute order.
+  xml=xml.replace(/<Send [^>]*destination="([^"]+)"[^>]*>\s*<Volume |<(Volume|Pan) /g,
+    (tag,destination,control)=>{
+      const key=control==='Volume'?'level':control==='Pan'?'pan':'send'+String.fromCharCode(65+busIds.indexOf(destination));
+      const points=channel.lanes.get(key);
+      return points ? tag+'id="'+target(points,key==='pan'?'normalized':'linear')+'" ' : tag;
+    });
   if (channel.devices.length) {
     const devices=channel.devices.map((d,i)=>{
       const tag=d.format==='clap'?'ClapPlugin':d.format==='au'?'AuPlugin':'Vst3Plugin';
@@ -431,7 +577,7 @@ async function restore(tree,song,get) {
       else if (!group) {
         const {patterns,name,level,pan,sends,sendPre,out,mute,solo,color}=strip;
         Object.assign(strip,d.track,{patterns,name,level,pan,sends,sendPre,out,mute,solo,color});
-        for (const k of ['tables','micro','cubes','tuning','temperament','seed','key','scale'])
+        for (const k of [...shared,'seed','key','scale'])
           if (k in d.song) Reflect.set(song,k,Reflect.get(d.song,k));
       }
     }
@@ -461,9 +607,11 @@ function pluginXml(d,i,next,automate,counts) {
   const data=hex(au?d.preset:d.state).match(/.{1,80}/g)?.join('\n');
   const params=d.params.map((p,k)=>{
     const id=next();
-    automate(id,p.points);
+    const max=au?p.scale:1;
+    const plain=(/** @type {number} */ v)=>max>1?Math.round(v*max):v;
+    automate(id,p.points.map(q=>({...q,value:plain(q.value)})));
     counts.params++;
-    return `<PluginFloatParameter Id="${k}"><ParameterName Value="${p.key}" /><ParameterId Value="${p.id}" /><VisualIndex Value="${k}" /><ParameterValue><Manual Value="${p.value}" /><MidiControllerRange><Min Value="0" /><Max Value="1" /></MidiControllerRange><AutomationTarget Id="${id}"><LockEnvelope Value="0" /></AutomationTarget><ModulationTarget Id="${next()}" /></ParameterValue></PluginFloatParameter>`;
+    return `<PluginFloatParameter Id="${k}"><ParameterName Value="${p.key}" /><ParameterId Value="${p.id}" /><VisualIndex Value="${k}" /><ParameterValue><Manual Value="${plain(p.value)}" /><MidiControllerRange><Min Value="0" /><Max Value="${max}" /></MidiControllerRange><AutomationTarget Id="${id}"><LockEnvelope Value="0" /></AutomationTarget><ModulationTarget Id="${next()}" /></ParameterValue></PluginFloatParameter>`;
   }).join('');
   counts.devices++;
   const kind=au?'Au':'Vst3', name=`<Name Value="${d.name}" />`;
@@ -529,9 +677,11 @@ function decorate(xml,channel,strip,buses,next,counts,host) {
     automate(Number(/<AutomationTarget Id="(\d+)"/.exec(target)?.[1]),(channel.lanes.get(key)||[]).map(p=>key==='pan'?{...p,value:p.value*2-1}:p));
   }
   let mixer=mix.replace(sends,'<Sends>'+list.join('')+'</Sends>');
-  if (strip.mute) mixer=mixer.replace(/<On>\s*<Manual Value="true"/,'<On><Manual Value="false"');
+  if (strip.mute) {
+    const speaker=host.elementAfter(mix,'Speaker').text;
+    mixer=mixer.replace(speaker,field(speaker,'Manual','false'));
+  }
   xml=xml.replace(mix,mixer);
-  if (strip.out) xml=xml.replace('AudioOut/Main','AudioOut/Track.'+(999+Number(strip.out))+'/TrackIn');
   return host.putEnvelopes(xml,envs);
 }
 // A portable grid can outlive its rack. Keep ownership only with the

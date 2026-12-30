@@ -179,3 +179,9 @@ test('a nested rack repaint during removal keeps the newer controls', () => {
   K.again(panel,bones,parts);
   assert.equal(mark._pieces,newer);
 });
+
+test('the track page uses the declared page and typed song editing API',()=>{
+  const track=read('plugins/ui/track.js');
+  assert(!/Reflect\.(get|set)/.test(track));
+  assert.match(track,/root\.S88Page/);
+});

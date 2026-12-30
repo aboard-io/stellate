@@ -7,6 +7,8 @@ import { minifySync } from 'rolldown/utils';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(path.dirname(HERE), 'ui');
 const [out, ...only] = process.argv.slice(2); if (!out) { console.error('node plugins/page.mjs OUT [ID ...]'); process.exit(2); }
+const legacy = only[0] === '--legacy';
+if (legacy) only.shift();
 const dependencies = new Set();
 /** @type {{plugins:PageEntry[]}} */
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8')), read = (/** @type {string} */ f) => {
@@ -22,7 +24,7 @@ for (const f of fs.readdirSync(folder).filter((/** @type {string} */ f) => f.end
 const said = (/** @type {string} */ text) => { const out = new Set(), take = (/** @type {string|undefined} */ id) => { if (!id || out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\b(?:t|msg)\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2] || '')) take(id); if (text.includes('M.labMessage')) for (const id of words.keys()) if (id.startsWith('labs-')) take(id); return [...out].map((/** @type {string|undefined} */ id) => words.get(id)).join('\n'); };
 const { files: _, ...english } = JSON.parse(read('locales/en/manifest.json'));
 
-const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/frames.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/controls.js', '@shell.js'] };
+const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/frames.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/controls.js', ...(legacy ? ['@legacy.js'] : []), '@shell.js'] };
 const PARTS = { css: ['room.css', 'hw-controls.css', 'kit/kit.css', 'kit/parts.css', 'kit/classic-panel.css'], js: ['kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/hold.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js'] };
 // The rack can change its controls at run time. Keep the common parts,
 // then only the extra sets its renderer can request.
@@ -112,7 +114,8 @@ for (const e of catalog.plugins) {
   for (const f of css) files.set(flat(f), read(f));
   // Inline the icon module at build time. The page never evaluates fetched text.
   const script = (/** @type {string} */ f) => f === 'kit/icons.js' ? read(f).replace("if (t) new Function('window', t)(box);",
-    () => '(function(window){\n' + read('kit/iconsvg.js') + '\n})(box);') : read(f);
+    () => '(function(window){\n' + read('kit/iconsvg.js') + '\n})(box);') : !legacy && (f === 'faults.js' || f === 'kit/fx-pictures.js')
+      ? read(f).replaceAll('root.__JUCE__','root.S88Plugin') : read(f);
   const scripts = js.map((/** @type {string} */ f) => '// ' + f + '\n' + script(f)).join('\n;\n'), talk = LANG.map(read);
   files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.kind === 'effect' ? [...words.keys()].filter(k => /^(fxface|labs|looplab|\w+lab-title|fx-time)/.test(k)).map(k => JSON.stringify(k)).join(' ') : '')))}]};\nwindow.S88Plugin=${e.kind==='effect' ? compactLab(out,e.id,about) : about.trim()};window.S88PluginFiles=${JSON.stringify({ 'faults.json': '{}', ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': '' } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n`);
   if (scripts.includes("new Function(")) throw Error(e.id + ': dynamic page code');

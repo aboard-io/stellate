@@ -5,7 +5,7 @@
 function ready(w) { return 'S88ModelPictures' in w; }
 if (!ready(win)) throw Error('Missing S88ModelPictures');
 const root = win;
-const pg = Reflect.get(root,'S88Page'), {h} = Reflect.get(root,'S88Plain'), pictures = Reflect.get(root,'S88ModelPictures');
+const pg = root.S88Page, {h} = root.S88Plain, pictures = root.S88ModelPictures;
 /** @type {HTMLElement} */
 let title;
 /** @type {HTMLElement} */
@@ -19,14 +19,14 @@ function opened() {
     view.append(h('div', {class:'kn'}, (tr.kit||[]).map((/** @type {{name:string}} */ pad, /** @type {number} */ i) => h('button', {type:'button',class:'pl-b',
       onpointerdown:()=>pg.note(36+i,100), onpointerup:()=>pg.note(36+i,0),
       onpointerleave:()=>pg.note(36+i,0)}, pad.name || String(i+1)))));
-  } else if (patch?.instrument?.family === 'model' || Reflect.get(root,'S88').layers(patch)[0]?.type === 'PHYS') {
+  } else if (patch?.instrument?.family === 'model' || root.S88.layers(patch)[0]?.type === 'PHYS') {
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('class','mp');
     svg.setAttribute('data-mp','0');
     view.append(svg);
   }
 }
-Object.assign(Reflect.get(root,'S88Face'),{
+Object.assign(root.S88Face,{
   mount(/** @type {HTMLElement} */ el) {
     title = h('h3');
     view = h('div',{class:'md-pics'});
@@ -38,12 +38,7 @@ Object.assign(Reflect.get(root,'S88Face'),{
       if (id !== 'patch.set') return;
       /** @type {[(string|number)[],number][]} */
       const edits = a.fields.map(([key,v])=>[['tracks',0,'patch',...[key].flat()],v]);
-      for (const [path,v] of edits) {
-        let o=pg.song;
-        for (const k of path.slice(0,-1)) o=Reflect.get(o,k);
-        const key=path.at(-1);
-        if (key!=null) Reflect.set(o,key,v);
-      }
+      for (const [path,v] of edits) pg.song=root.S88PluginMoves.put(pg.song,path,v);
       pg.edit(edits,null,pg.turned(pg.song));
     },render(){}});
     opened();

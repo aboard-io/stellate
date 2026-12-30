@@ -21,28 +21,11 @@ const NS = 'http://www.w3.org/2000/svg';
 function make(hand = null) {
 /** @returns {{native:boolean,ask:(cmd:string,...args:unknown[])=>Promise<unknown>}|undefined} */
 const pluginPage = () => Reflect.get(root,'S88Page');
-const isNative = () => !hand && !!(pluginPage()?.native || root.__JUCE__?.backend);
-const _wdJuceCalls = new Map();
-let _wdJuceNextId = 3e9;
-let _wdJuceBound = false;
+const isNative = () => !hand && !!pluginPage()?.native;
 /** @param {string} cmd @param {...unknown} args */
 function nativeCall(cmd, ...args) {
-  if (!isNative()) return Promise.resolve(null);
   const page = pluginPage();
-  if (page?.native) return page.ask(cmd, ...args);
-  const backend = root.__JUCE__.backend;
-  if (!_wdJuceBound) {
-    _wdJuceBound = true;
-    backend.addEventListener('__juce__complete', ({ promiseId, result }) => {
-      const done = _wdJuceCalls.get(promiseId);
-      if (done) { _wdJuceCalls.delete(promiseId); done(result); }
-    });
-  }
-  return new Promise((resolve) => {
-    const id = _wdJuceNextId++;
-    _wdJuceCalls.set(id, resolve);
-    backend.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id });
-  });
+  return !hand && page?.native ? page.ask(cmd, ...args) : Promise.resolve(null);
 }
 /** the state, whole, which of the shell's songs it belongs to (one that is gone does not take it), and the parameters a hand turned (plugins/ui/west.js) */
 const tellNative = () => { const page = root.S88Page; nativeCall('wdSetState', JSON.stringify(runtime.state), page ? page.changes : -1, page && page.turned ? page.turned(runtime.state).join(' ') : ''); };

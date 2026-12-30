@@ -771,6 +771,8 @@ interface PrintTakeIo {
   error?: (msg: string) => void;
 }
 interface PrintTakeOptions {
+  bytes?: boolean;
+  left?: string[];
   io?: PrintTakeIo | undefined;
   delay?: ((n: number) => void) | undefined;
   raw?: boolean | undefined;

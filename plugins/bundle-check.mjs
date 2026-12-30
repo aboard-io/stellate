@@ -1,4 +1,5 @@
 // Check what was shipped, including stale resources after incremental builds.
+import {licenseText} from '../tools/package_mac_vsts.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +30,9 @@ for (const file of binaries) {
   assert.equal(plist.CFBundleShortVersionString,catalog.version);
   assert.equal(!!plist.NSMicrophoneUsageDescription,app);
   assert.deepEqual(fs.readdirSync(resources).sort(),app ?
-    [plist.CFBundleIconFile,'MainMenu.nib','MainMenu.xib','Stellate.data'].sort() : ['Stellate.data']);
+    [plist.CFBundleIconFile,'MainMenu.nib','MainMenu.xib','Stellate.data','Licenses.txt'].sort() : ['Licenses.txt','Stellate.data']);
+  const notices=fs.readFileSync(path.join(resources,'Licenses.txt'),'utf8');
+  assert.equal(notices,licenseText());
   for (const line of run('otool','-L',file).split('\n').filter(s=>s.startsWith('\t')))
     assert.match(line,/^\t\/(usr\/lib|System\/Library)\//,file);
 
@@ -45,6 +48,11 @@ for (const file of binaries) {
       const key = p.id+'/'+name, [offset,size,n] = index[key];
       const data = inflateSync(packed.subarray(start+offset,start+offset+size));
       assert(data.length===n && data.equals(fs.readFileSync(src)),key);
+      if (/\.(js|html|css)$/.test(name)) assert(!/juce/i.test(data.toString()),key+' contains a legacy bridge');
+      if (name==='samples.wav') assert(notices.includes('Frank Wen'));
+      if (name==='tables.wav') assert(notices.includes('VocalSet 1.2'));
+      if (name.startsWith('cards__singer-')) assert(notices.includes('CMU ARCTIC') && notices.includes('VocalSet 1.2'));
+      if (name==='lib__l10n__fluent.js') assert(notices.includes('Fluent'));
       const hash = createHash('sha256').update(data).digest('hex');
       if (seen.has(hash)) assert.equal(seen.get(hash),offset,key);
       else { seen.set(hash,offset); length += size; }

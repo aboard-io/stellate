@@ -160,7 +160,7 @@ interface Window {
   S88PluginMoves:PlugMoves;S88Page:PlugOpenPage;S88Plugin:PlugMeta
   S88Cut:()=>string[];S88Ready:boolean
   webkit?:{messageHandlers:{s88:{postMessage(msg:PlugMessage):Promise<unknown>}}}
-  __JUCE__?:{backend:{addEventListener(key:string,fn:(o:{promiseId:number,result:unknown})=>void):void;emitEvent(key:string,o:object):void}}
+  S88LegacyBridge?:{postMessage(msg:PlugMessage):Promise<unknown>}
 }
 interface PlugState {song:string;map:string;doc:string;p:number[];changes:number;program:number}
 interface PlugBank {p:number[];song:object;map?:PlugMapping;doc?:object}

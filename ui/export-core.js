@@ -568,7 +568,7 @@ async function render(eng, job, io = {}) {
   const notes = job.midi || job.musicxml || job.mxl ? noteFiles(job, evs, rate) : { files: [], left: [] };
   if (io.progress) io.progress(1);
   // (without her card, or his, SUNG sings their notes: the file says what it is)
-  if (missed.length) notes.left.push('The Singer did not load, so another voice sings ' + missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
+  if (missed.length) notes.left.push('The Singer did not load, so SUNG sings ' + missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
   return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }
 
@@ -583,7 +583,7 @@ function folder(r, job) {
   for (let s = job.from; s < job.to; ++s) { const bpm = 15 / (job.times[s + 1] - job.times[s]); if (Math.abs(bpm - was) > 0.0005) lines.push((job.times[s] - job.times[job.from]).toFixed(6) + '\t' + ((s - job.from) / 4 + 1).toFixed(2) + '\t' + bpm.toFixed(3)); was = bpm; }
   const m = job.meter || { num: 4, den: 4 };
   add('Tempo.txt', text('Time signature ' + m.num + '/' + m.den + '\nSeconds\tQuarter note\tBPM\n' + lines.join('\n') + '\n'));
-  add('Read me.txt', text([r.name, '', 'Every file starts at bar ' + (job.from / 16 + 1) + ' of the song. Put them all at the same place.', r.rate + ' Hz, ' + (r.format === '32f' ? '32-bit floating point' : r.format + '-bit') + (job.bext ? ', Broadcast WAV (bext).' : '.'),
+  add('Read me.txt', text([r.name, '', ...r.left || [], 'Every file starts at bar ' + (job.from / 16 + 1) + ' of the song. Put them all at the same place.', r.rate + ' Hz, ' + (r.format === '32f' ? '32-bit floating point' : r.format + '-bit') + (job.bext ? ', Broadcast WAV (bext).' : '.'),
     ...(r.stems ? r.stems.throughMaster
       ? ['', 'Each stem was printed solo through its sends and the full master bus (EQ, glue, tape, limiter).']
       : ['', 'Each stem is taken after its own fader. These add up to "Mix before the master.wav":', ...r.stems.adds.map((/** @type {string} */ x) => '  ' + x), 'A track in "In buses" is already in its bus.', 'The song\'s own file is after the master: its fader, transitions, compressor and limiter.'] : []), ''].join('\n')));

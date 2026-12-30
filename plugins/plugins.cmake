@@ -3,8 +3,16 @@ string(REPLACE "," ";" products "${S88_PRODUCTS}")
 find_program(S88_NODE node REQUIRED)
 set(S88_PLUGIN_BAKED "${CMAKE_BINARY_DIR}/plugin_data")
 execute_process(COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/bake.mjs" "${S88_PLUGIN_BAKED}" ${products} COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
-execute_process(COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${S88_PLUGIN_BAKED}" ${products} COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
+if(NOT S88_NATIVE_PLUGINS)
+  set(page_mode --legacy)
+endif()
+execute_process(COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${S88_PLUGIN_BAKED}" ${page_mode} ${products} COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
 
+execute_process(COMMAND "${S88_NODE}" --input-type=module -e
+  "import {licenseText} from './tools/package_mac_vsts.mjs'; process.stdout.write(licenseText())"
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" OUTPUT_FILE "${S88_PLUGIN_BAKED}/suite/Licenses.txt" COMMAND_ERROR_IS_FATAL ANY)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/credits.json"
+  "${CMAKE_SOURCE_DIR}/ui/CREDITS.txt" "${CMAKE_SOURCE_DIR}/tools/package_mac_vsts.mjs" "${CMAKE_SOURCE_DIR}/tools/credits.mjs")
 file(STRINGS "${S88_PLUGIN_BAKED}/page-inputs.txt" page_inputs)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${page_inputs})
 file(READ "${CMAKE_SOURCE_DIR}/plugins/catalog.json" S88_CATALOG)
@@ -45,12 +53,12 @@ set_source_files_properties(plugins/Mac.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc
 target_compile_definitions(clap-wrapper-shared-detail PRIVATE STATICALLY_LINKED_CLAP_ENTRY=1)
 function(stellate_bundle t target format data)
   set(out "${CMAKE_BINARY_DIR}/${target}_artefacts/${CMAKE_BUILD_TYPE}/${format}")
-  set(asset "${S88_PLUGIN_BAKED}/${data}/Stellate.data")
-  set_source_files_properties("${asset}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+  set(asset "${S88_PLUGIN_BAKED}/${data}/Stellate.data" "${S88_PLUGIN_BAKED}/${data}/Licenses.txt")
+  set_source_files_properties(${asset} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   set_target_properties(${t} PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${out}" RUNTIME_OUTPUT_DIRECTORY "${out}"
     CXX_VISIBILITY_PRESET hidden OBJCXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
-  target_sources(${t} PRIVATE plugins/Mac.mm "${asset}")
+  target_sources(${t} PRIVATE plugins/Mac.mm ${asset})
   target_compile_definitions(${t} PRIVATE S88EmbeddedPage=S88Page_${t}_${revision} S88WebView=S88Web_${t}_${revision})
   target_link_libraries(${t} PRIVATE PlugCore PlugRuntime s88_clap_headers "-framework Cocoa" "-framework WebKit" z)
   target_link_options(${t} PRIVATE -Wl,-dead_strip -Wl,-x)

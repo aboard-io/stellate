@@ -92,6 +92,13 @@ export function pluginCredits(root = ROOT) {
         path: rel,
         text: fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n').trimEnd(),
       }));
+      if (e.noticeEnd) {
+        const header=texts[0];
+        if (!header) throw Error(e.id);
+        const end=header.text.indexOf(e.noticeEnd);
+        if (end<100) throw Error('Missing notice in '+header.path);
+        header.text=header.text.slice(0,end+e.noticeEnd.length).replace(/#ifndef$/, '').trimEnd();
+      }
       return {
         id: e.id,
         name: e.name,
@@ -102,7 +109,7 @@ export function pluginCredits(root = ROOT) {
         files: e.files || [],
         text: e.text,
         texts,
-        licenseText: texts.map(t => t.text).join('\n\n'),
+        licenseText: [e.notice,...texts.map(t => t.text)].filter(Boolean).join('\n\n'),
       };
     });
 }

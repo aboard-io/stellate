@@ -58,3 +58,16 @@ test('the file a build leaves beside its folder is written over nothing but its 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const code = fs.readFileSync(path.join(ROOT, 'tools/build.mjs'), 'utf8'); assert.match(code, /refusedFile\(root, beside/); assert(!/writeFileSync/.test(code), 'the build writes it by replace');
 });
+
+test('the native licence file includes shipped code, banks and learned sounds', async ()=>{
+  const {pluginCredits}=await import('../tools/credits.mjs');
+  /** @type {{id:string,licenseText:string}[]} */
+  const credits=pluginCredits(ROOT);
+  const {mit,parts}=notices();
+  const text=[mit,...parts.flat()].join('\n');
+  for(const term of ['Frank Wen','VocalSet 1.2','CMU ARCTIC','TinySOL','MTG','ChoraleBricks','This voice is free for use','creativecommons.org/licenses/by/4.0/'])
+    assert(text.includes(term),term);
+  for(const id of ['fmt','psl','ara','fluent']) assert(credits.some(e=>e.id===id),id);
+  assert(!credits.some(e=>e.id==='mts-esp'));
+  for(const c of credits) assert(text.includes(c.licenseText),c.id);
+});

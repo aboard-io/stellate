@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Lay or lift a private build in this user's plug-in folders. No privileges needed."""
+import ctypes
 import hashlib
 import json
 import os
@@ -7,6 +8,7 @@ from pathlib import Path
 import shutil
 import stat
 import sys
+import tempfile
 
 SOURCE = Path(__file__).resolve().parents[1] / 'build/native/Stellate_artefacts/Release'
 BASE = Path(os.environ['HOME']) / 'Library/Audio/Plug-Ins'
@@ -21,27 +23,46 @@ def receipt_id():
     return [info.st_dev, info.st_ino]
 
 
-def inventory(path):
-    """Record identities too. A new file with identical bytes is somebody else's."""
-    info = path.lstat()
+def publish(src, dest):
+    """macOS renamex_np with RENAME_EXCL: never replace even an empty folder."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.renamex_np(os.fsencode(src), os.fsencode(dest), 4):
+        raise OSError(ctypes.get_errno(), 'Cannot publish', dest)
+
+
+def tree(name, parent=None, saved=None, remove=False):
+    """Inventory or verify surviving entries. Never follow a replaced directory."""
+    info = os.stat(name, dir_fd=parent, follow_symlinks=False)
     identity = [info.st_dev, info.st_ino, info.st_mode]
-    if stat.S_ISDIR(info.st_mode):
-        return identity + [{child.name: inventory(child) for child in path.iterdir()}]
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-        raise ValueError(f'Unexpected link or special file at {path}')
-    return identity + [hashlib.sha256(path.read_bytes()).hexdigest()]
-
-
-def remove(path, record):
-    children = record[-1]
-    if isinstance(children, dict):
-        for name, child in children.items():
-            remove(path / name, child)
-        path.rmdir()
-    else:
-        if inventory(path) != record:
-            raise ValueError(f'File changed at {path}')
-        path.unlink()
+    directory = stat.S_ISDIR(info.st_mode)
+    if remove and not saved:
+        raise ValueError(f'Unowned entry: {name}')
+    if saved is not None and (not isinstance(saved, list) or len(saved) != 4 or identity != saved[:3]):
+        raise ValueError(f'Replaced entry: {name}')
+    if not directory and (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1):
+        raise ValueError(f'Unexpected link or special file: {name}')
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+    try:
+        if not os.path.samestat(info, os.fstat(fd)):
+            raise ValueError(f'Replaced entry: {name}')
+        if directory:
+            contents = {}
+            for child in os.listdir(fd):
+                if saved is not None and (not isinstance(saved[3], dict) or not saved[3].get(child)):
+                    raise ValueError(f'Unowned entry: {child}')
+                contents[child] = tree(child, fd, saved[3][child] if saved else None, remove)
+        else:
+            with os.fdopen(fd, 'rb', closefd=False) as stream:
+                contents = hashlib.sha256(stream.read()).hexdigest()
+            if saved is not None and contents != saved[3]:
+                raise ValueError(f'Changed file: {name}')
+        if remove:
+            if not os.path.samestat(info, os.stat(name, dir_fd=parent, follow_symlinks=False)):
+                raise ValueError(f'Replaced entry: {name}')
+            (os.rmdir if directory else os.unlink)(name, dir_fd=parent)
+        return identity + [contents]
+    finally:
+        os.close(fd)
 
 
 def run(action):
@@ -55,21 +76,27 @@ def run(action):
             raise ValueError(f'Refusing link at {dest}')
         pairs.append((SOURCE / build / name, dest))
 
-    if RECEIPT.is_symlink():
-        raise ValueError('Refusing linked receipt')
-    if RECEIPT.exists():
+    if RECEIPT.exists() or RECEIPT.is_symlink():
         identity = receipt_id()
         saved = json.loads(RECEIPT.read_text())
         if not isinstance(saved, dict) or saved.get('receipt') != identity:
             raise ValueError('Unrecognized local receipt')
-        current = {dest.name: inventory(dest) for _, dest in pairs}
-        if saved.get('bundles') != current:
-            raise ValueError('The installed files changed. Leaving all bundles in place.')
         if action == 'lay':
             raise ValueError('Already laid. Lift before replacing this build.')
-        # Only use paths enumerated from the verified trees, never paths from JSON.
-        for _, dest in pairs:
-            remove(dest, current[dest.name])
+        bundles = saved.get('bundles')
+        if not isinstance(bundles, dict) or not all(bundles.get(d.name) for _, d in pairs):
+            raise ValueError('Incomplete receipt')
+        for remove in (False, True):  # check everything before deleting anything
+            for _, dest in pairs:
+                try:
+                    dest.lstat()
+                except FileNotFoundError:
+                    continue
+                parent = os.open(dest.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                try:
+                    tree(dest.name, parent, bundles[dest.name], remove)
+                finally:
+                    os.close(parent)
         if receipt_id() == identity:
             RECEIPT.unlink()
         return
@@ -81,27 +108,28 @@ def run(action):
             raise ValueError(f'Unowned bundle at {dest}')
         if src.is_symlink() or not (src / 'Contents/MacOS/Stellate').is_file():
             raise ValueError(f'Expected a built bundle at {src}')
-        inventory(src)
+        tree(src)
 
-    BASE.mkdir(parents=True, exist_ok=True)
-    copied = {}
-    # Both the receipt and each destination are created exclusively.
-    with RECEIPT.open('x') as receipt:
-        identity = receipt_id()
-        try:
-            for src, dest in pairs:
-                shutil.copytree(src, dest, symlinks=True)
-                copied[dest] = inventory(dest)
-            bundles = {path.name: record for path, record in copied.items()}
-            json.dump({'receipt': identity, 'bundles': bundles}, receipt)
-            receipt.flush()
-        except BaseException:
-            for path, record in copied.items():
-                if inventory(path) == record:
-                    remove(path, record)
-            if receipt_id() == identity:
-                RECEIPT.unlink()
-            raise
+    # Stage in the build tree. Cross-volume publication fails before installing.
+    with tempfile.TemporaryDirectory(dir=SOURCE.parent) as scratch:
+        stage = Path(scratch)
+        bundles = {}
+        for src, dest in pairs:
+            shutil.copytree(src, stage / dest.name, symlinks=True)
+            bundles[dest.name] = tree(stage / dest.name)
+        pending = stage / RECEIPT.name
+        with pending.open('x') as out:
+            info = os.fstat(out.fileno())
+            json.dump({'receipt': [info.st_dev, info.st_ino], 'bundles': bundles}, out)
+            out.flush()
+            os.fsync(out.fileno())
+        BASE.mkdir(parents=True, exist_ok=True)
+        publish(pending, RECEIPT)
+        for _, dest in pairs:
+            dest.parent.mkdir(exist_ok=True)
+            if dest.parent.resolve() != dest.parent:
+                raise ValueError(f'Refusing link at {dest}')
+            publish(stage / dest.name, dest)
 
 
 if __name__ == '__main__':

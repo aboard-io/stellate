@@ -282,6 +282,10 @@ async function printTake(source,t,from,to,o = {}) {
   const data = await renderJob(job, {progress:(/** @type {number} */ p)=>progress(.94*p)}, {signal});
   if (!data || signal.aborted) return false;
   o.delay?.(job.printDelay || 0);
+  if (data.left?.length) {
+    if (o.left) o.left.push(...data.left);
+    else root.S88Host?.say(data.left.join('. '));
+  }
   if (o.bytes) return data.blob;
   if (o.file) return deliver(data);
   if (o.measure) {
@@ -409,7 +413,7 @@ async function run(o, io = {}) {
   } finally { busy = null; }
 }
 const size = b => b < 1e5 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';
+const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') + (r.left?.length ? '. '+r.left.join('. ') : '') : 'Export stopped.';
 
 // ======================================================================= the words
 const USAGE = 'export [mix] [stems] [midi | midi written] [musicxml | musicxml written] [split] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop';
@@ -506,13 +510,15 @@ const rangeBars = o => { const r = rangeOf(songOut(), Object.assign({}, DEFAULTS
 function setOptions(/** @type {{devices?:string,pluginFormat?:string,rate?:number}} */ o, /** @type {Song} */ song, /** @type {{from:number,to:number}} */ bars) {
   const rate=o.rate || 48000;
   return {...bars,devices:o.devices || 'plugins',pluginFormat:o.pluginFormat || 'vst3',
-    async render(/** @type {number} */ track, /** @type {boolean} */ raw) {
+    async render(/** @type {number} */ track, /** @type {boolean} */ raw, /** @type {number|undefined} */ bus=undefined) {
       const tracks=song.tracks.map((tr,i)=>i===track?{...tr,level:100,pan:0,mute:0,solo:0}:tr);
       const automation=song.automation?.filter(l=>l.target.track!==track || !['level','pan'].includes(l.target.param));
-      const blob=await printTake({...song,tracks,automation},track,bars.from+1,bars.to,{rate,raw,tail:0,file:true,bytes:true,format:'32f'});
+      /** @type {string[]} */
+      const left=[];
+      const blob=await printTake({...song,tracks,automation},track,bars.from+1,bars.to,{rate,raw,bus,tail:0,file:true,bytes:true,left,format:'32f'});
       if (!(blob instanceof Blob)) throw Error('Could not render track '+(track+1));
       const bytes=new Uint8Array(await blob.arrayBuffer());
-      return {track,bytes,name:'Track-'+(track+1)+'.wav',rate,frames:Math.round((bytes.length-44)/8),duration:(bars.to-bars.from)*4};
+      return {track,bytes,left,name:'Track-'+(track+1)+'.wav',rate,frames:Math.round((bytes.length-44)/8),duration:(bars.to-bars.from)*4};
     }};
 }
 async function exportAls(o = {}, /** @type {{keep?:boolean}} */ io = {}) {

@@ -34,7 +34,17 @@ The map command takes the baked data directory and writes JavaScript to standard
 
 Each instrument plays the notes read from the set. The reference is a separate Studio with the original instrument and any internal grid. The comparisons include the five newer models and a live rack with both serial and parallel inserts. Each Lab processes the same stereo test signal as the app's insert processor. The CLAP check applies the exported Filter Lab mix steps. At 48 kHz in 256-frame blocks the test requires identical samples over 48,128 stereo frames, which also establishes equal spectra. The project tests compare the restored song and WAV, remove the source document to test native state recovery and check a joined grid and a simulated audio fallback. These checks do not render a receiving program's mixer.
 
-## Hand trial
+## What to try in Live
+
+The offline checks read the XML and exercise the processors. Only an import and playback trial can establish what Live accepts. Record the version, plug-in format, scan or import warnings and the results after saving and reopening.
+
+1. Export the same arrangement as AU and VST3. Include a kit, a Singer, a fitted model, a rack with its own Lab, a joined grid, and an audio bounce. Extract each archive. Check that the expected instruments and effects load with their saved sounds. Compare to a reference print. If a device loads blank, compare the saved set's identifier, preset bytes and parameter list with an instance inserted by hand.
+2. Mute a MIDI track and an audio track. Verify their track activators, listen for silence and unmute each. On a third track, move the fader up and send A down. Confirm the controls follow separate lanes and solo the return to check its level, timing and tail.
+3. Set Loop Lab’s record mode to step 3 and automate steps 0 through 4. Try a modulation source on each side of a gap in the source menu. Verify the starting choice, middle and last positions in both formats. Move a control in the plug-in and record a gesture. Save, close and reopen the set to check playback and editing again.
+4. Check every submix listed in `Report.txt`. The writer uses Main for those outputs. Reconnect each to a receiving audio or group track and compare against the reference. Regular sends still feed returns. For a custom impulse on a return, solo the rendered WAV and verify the original sends do not double it.
+5. Check relative audio paths after moving the extracted folder. Compare bounced sounds against the original range. If the report names a SUNG substitution, listen for it on the named track.
+
+## Project round trip
 
 1. Open each example with its matching bundle. Check for missing devices, presets and media, especially the AU descriptors and the relative WAV path.
 2. Play and edit the kit, singer and model. Move the cutoff and Lab mix breakpoints and check which knobs follow.

@@ -236,16 +236,55 @@
       "group": "sound"
     },
     {
+      "id": "fmt",
+      "name": "fmt",
+      "does": "Formats text in the wrapper.",
+      "author": "Victor Zverovich",
+      "license": "MIT",
+      "home": "https://github.com/fmtlib/fmt",
+      "files": ["third_party/clap-wrapper/libs/fmt/fmt/format.h"],
+      "text": "third_party/clap-wrapper/libs/fmt/fmt/format.h",
+      "noticeEnd": "*/",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "psl",
+      "name": "PSL",
+      "does": "Declares the gain reduction interface.",
+      "author": "PreSonus Software Ltd.",
+      "license": "Public domain",
+      "home": "https://github.com/free-audio/clap-wrapper",
+      "files": ["third_party/clap-wrapper/libs/psl/presonus-plugin-extensions/ipslgainreduction.h"],
+      "text": "third_party/clap-wrapper/libs/psl/presonus-plugin-extensions/ipslgainreduction.h",
+      "noticeEnd": "#ifndef",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "ara",
+      "name": "ARA declarations",
+      "does": "Defines the wrapper’s extension interfaces.",
+      "author": "Celemony Software GmbH",
+      "license": "Apache-2.0",
+      "home": "https://github.com/Celemony/ARA_API",
+      "files": ["third_party/clap-wrapper/src/detail/ara/ara.h", "third_party/clap-wrapper/src/detail/ara/araaudiounit.h", "third_party/clap-wrapper/src/detail/vst3/aravst3.h"],
+      "text": "third_party/AudioUnitSDK/LICENSE.txt",
+      "notice": "Copyright (c) 2022-2024, Celemony Software GmbH, All Rights Reserved.\nCopyright (c) 2012-2025, Celemony Software GmbH, All Rights Reserved.",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
       "id": "mts-esp",
       "name": "MTS-ESP",
-      "does": "Connects native plug-ins to an installed dynamic tuning service.",
+      "does": "Provides optional dynamic tuning declarations.",
       "author": "ODDSound Ltd.",
       "license": "0BSD",
       "home": "https://github.com/ODDSound/MTS-ESP",
       "files": ["third_party/mts-esp"],
       "text": "third_party/mts-esp/LICENSE",
-      "in": ["plugins"],
-      "group": "sound"
+      "in": ["build"],
+      "group": "build"
     },
     {
       "id": "juce",
@@ -366,7 +405,7 @@
       "files": ["ui/lib/l10n"],
       "text": "ui/lib/l10n/LICENSE",
       "packages": ["@fluent/bundle", "@fluent/syntax"],
-      "in": ["app", "build", "docs"],
+      "in": ["app", "plugins", "build", "docs"],
       "group": "page"
     },
     {

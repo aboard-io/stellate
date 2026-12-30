@@ -23,13 +23,12 @@ const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } 
   const e = doc.getElementById(id);
   if (!e) throw Error(id);
   return e;
-}, bridge = root.webkit?.messageHandlers?.s88, backend = root.__JUCE__?.backend, native = bridge || backend;
+}, bridge = root.webkit?.messageHandlers?.s88, native = bridge || root.S88LegacyBridge;
 for (const f of Object.keys(root.S88PluginFiles || {})) { const was = root.fetch; root.fetch = (u, ...o) => (String(u).endsWith(f) ? Promise.resolve(new Response(root.S88PluginFiles[f])) : was.call(root, u, ...o)); }
 doc.documentElement.style.setProperty('--own', about.accent); Object.assign(P.ICONS, { play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z' }); root.S88Errors = []; root.addEventListener('error', ev => root.S88Errors.push(String(ev.message))); root.addEventListener('unhandledrejection', ev => root.S88Errors.push(String(ev.reason && ev.reason.message || ev.reason)));
 /** what runs over the edge of the window, for the check (plugins/check.mm) */
 root.S88Cut = () => { const out = []; for (const e of doc.querySelectorAll('#head *, #foot *, .sets *, .md-mics *, .fx-pic, .rk-case, .dm-frame, .wd-sheet')) { const r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).position !== 'fixed' && (r.right > innerWidth + 1.5 || r.bottom > innerHeight + 1.5 || r.left < -1.5 || r.top < -1.5)) { out.push((e instanceof SVGElement ? e.className.baseVal : e.className) || e.tagName); if (out.length > 5) break; } } return out; };
 
-let next = 0; const waiting = new Map(); if (backend && !bridge) backend.addEventListener('__juce__complete', ({ promiseId, result }) => { const f = waiting.get(promiseId); waiting.delete(promiseId); if (f) f(result); });
 /** with no shell under it (a browser, for a look at the page) the first preset answers, and nothing sounds */
 const alone = (() => {
   /** @type {PlugBank[]} */
@@ -45,7 +44,7 @@ const alone = (() => {
 /** @overload @param {'tapWatch'} cmd @param {number} place @param {number} index @param {number} slot @param {number} kind @returns {Promise<{id:number}>} */
 /** @overload @param {string} cmd @param {unknown} [a] @param {unknown} [b] @param {unknown} [c] @param {unknown} [d] @param {unknown} [e] @param {unknown} [f] @returns {Promise<unknown>} */
 /** @param {string} cmd @param {...unknown} args @returns {Promise<unknown>} */
-function ask(cmd, ...args) { return  (bridge ? bridge.postMessage([cmd, ...args]) : backend ? new Promise(ok => { const id = ++next; waiting.set(id, ok); backend.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id }); }) : alone(cmd, Number(args[0]), Number(args[1]))); }
+function ask(cmd, ...args) { return native ? native.postMessage([cmd, ...args]) : alone(cmd, Number(args[0]), Number(args[1])); }
 
 // A hand can move several parameters through a picture, the panel or
 // a plain control. Capture each on first change until release or cancel.

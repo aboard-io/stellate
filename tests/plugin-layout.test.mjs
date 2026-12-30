@@ -106,12 +106,17 @@ test('Orrery shields each destination from stars and rays at sparse and full rou
     const ends=Array.from({length:n},(_,i)=>({x:0,y:0,a:i*2*Math.PI/n,d:i%3}));
     /** @type {string[]} */
     const labels=root.S88Type.use('low',()=>render(root,ends,()=>({x:0,y:0}),['CUTOFF','WIDTH 1','LFO 5 DEPTH']));
+    assert.equal(labels.length,n);
     for (const svg of labels) {
       const rect=svg.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]*fill="#[\da-f]{6}"[^>]*\/>/);
       assert(rect && rect.index!=null && rect.index<svg.indexOf('<path'), 'label needs opaque backing');
       const [,x,y,w,h]=rect.map(Number);
       assert(x!=null && y!=null && w!=null && h!=null);
-      for (const [a,b] of points(svg.match(/ d="([^"]+)"/)?.[1]))
+      const path=svg.match(/<path\b[^>]* d="([^"]+)"/);
+      assert(path?.[1]);
+      const strokes=points(path[1]);
+      assert(strokes.length>0);
+      for (const [a,b] of strokes)
         assert(a>=x+1 && a<=x+w-1 && b>=y+1 && b<=y+h-1);
       assert(w<2*147*Math.tan(Math.PI/n));
     }

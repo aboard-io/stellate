@@ -540,10 +540,14 @@ async function exportAls(song, opts = {}) {
   const api=getMod('S88SetPlugins','./plugins.js');
   if (opts.pluginFormat==='clap') throw Error('Choose AU or VST3 for .als');
   const plan=await api.prepare(song,opts);
-  const channels={...plan,api,master:song.master,buses:song.buses||[],template:Reflect.get(globalThis,'S88AudioTemplate')};
+  const channels={...plan,api,master:song.master,template:Reflect.get(globalThis,'S88AudioTemplate')};
   const set=plan.mode==='native'?null:channels;
-  const score = toAlsScore({...song,tempo:plan.tempo,tracks:plan.tracks}, {...opts,devices:plan.mode});
+  const score = toAlsScore({...song,tempo:plan.tempo,tracks:plan.tracks,buses:plan.buses}, {...opts,devices:plan.mode});
   score.left.push(...plan.left);
+  if (set) for (const strip of [...plan.tracks,...set.buses]) if (strip.out) {
+    const bus=set.buses[strip.out-1];
+    score.left.push((strip.name || 'Track')+': submix to '+(bus?.name || 'Bus '+strip.out)+' uses Main instead. Reconnect it after import.');
+  }
   const res = Als.alsFromScore(donors.donorXml, score, {
     set, files:channels, all: opts.all !== false,
     drumRack: donors.drumRack,

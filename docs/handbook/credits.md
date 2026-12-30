@@ -55,7 +55,9 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 | [clap-wrapper](https://github.com/free-audio/clap-wrapper) | defiantnerd and contributors | [MIT](../../third_party/clap-wrapper/LICENSE) | Adapts the CLAP processor for VST3, Audio Unit and the standalone app. |
 | [VST3 SDK](https://github.com/steinbergmedia/vst3sdk) | Steinberg Media Technologies GmbH | [MIT](../../third_party/vst3sdk/LICENSE.txt) | Defines the VST3 interfaces and component format. |
 | [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) | Apple Inc. | [Apache-2.0](../../third_party/AudioUnitSDK/LICENSE.txt) | Provides the base classes for Audio Units. |
-| [MTS-ESP](https://github.com/ODDSound/MTS-ESP) | ODDSound Ltd. | [0BSD](../../third_party/mts-esp/LICENSE) | Connects native plug-ins to an installed dynamic tuning service. |
+| [fmt](https://github.com/fmtlib/fmt) | Victor Zverovich | [MIT](../../third_party/clap-wrapper/libs/fmt/fmt/format.h) | Formats text in the wrapper. |
+| [PSL](https://github.com/free-audio/clap-wrapper) | PreSonus Software Ltd. | [Public domain](../../third_party/clap-wrapper/libs/psl/presonus-plugin-extensions/ipslgainreduction.h) | Declares the gain reduction interface. |
+| [ARA declarations](https://github.com/Celemony/ARA_API) | Celemony Software GmbH | [Apache-2.0](../../third_party/AudioUnitSDK/LICENSE.txt) | Defines the wrapper’s extension interfaces. |
 
 The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The optional studio and legacy builds have separate dependencies.
 
@@ -74,6 +76,7 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 
 | Component | Author | License | What it does |
 | --- | --- | --- | --- |
+| [MTS-ESP](https://github.com/ODDSound/MTS-ESP) | ODDSound Ltd. | [0BSD](../../third_party/mts-esp/LICENSE) | Provides optional dynamic tuning declarations. |
 | [JUCE](https://github.com/juce-framework/JUCE) | Raw Material Software Ltd. | AGPL-3.0-only ([juce.LICENSE.md](../../cmake/juce.LICENSE.md), [agpl-3.0.txt](../../cmake/agpl-3.0.txt)) | Supports the optional studio apps and legacy comparison build. |
 | [Tonal (@tonaljs/interval)](https://github.com/tonaljs/tonal) | Dani Gómez | MIT | Generates musical interval tables for the scripting language. |
 | [TypeScript](https://www.typescriptlang.org/) | Microsoft Corporation | Apache-2.0 | Type-checks scripts and extracts API declarations for the handbook. |
