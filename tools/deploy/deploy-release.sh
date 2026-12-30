@@ -6,7 +6,7 @@
 #
 #   1.stellate.app   the star map    branch `legacy`, pinned at 63edebaf
 #   2.stellate.app   the music box   branch `musicbox`, pinned at 19bb23a9 (sw.js v342)
-#   3.stellate.app   the workstation branch `main`,   origin/main HEAD or --ref
+#   3.stellate.app   retired 30 December 2026: deploy-site.sh. Only --build-only works for it.
 #
 # EACH RELEASE IS BUILT FROM A COMMIT, NEVER FROM A WORKING TREE. 1 and 2 are
 # frozen: their commits are written below and cannot be overridden, so a run of
@@ -142,6 +142,11 @@ if [ -z "$BUILDONLY" ] && [ "$YES" != "1" ]; then
   echo "refusing: this writes to $VHOST_NAME ($HOST:$BASE/$N)." >&2
   echo "  Re-run with --yes-release-$N if that is what you mean," >&2
   echo "  or with --build-only DIR to build it locally and write nothing." >&2
+  exit 2
+fi
+
+if [ -z "$BUILDONLY" ] && [ "$N" = 3 ]; then
+  echo "refusing: 3.stellate.app is retired. deploy-site.sh publishes stellate.app (ops/exe/SITE.md)." >&2
   exit 2
 fi
 

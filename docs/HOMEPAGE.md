@@ -13,7 +13,7 @@ node_modules/.bin/vite preview dist --outDir website --host 127.0.0.1 --port 811
 
 Open [the homepage](http://127.0.0.1:8110/) and [the studio](http://127.0.0.1:8110/daw/). The test opens every directory, filters the results, follows an instrument into the studio, compares its tooltip, reloads the app offline and checks that the homepage has no studio worker. The website build fails on stale directory or language assets. Use the combined preview for the shared Plain stylesheet and video chapter seeking. The media host must support HTTP byte ranges.
 
-For a phone preview on the same Wi-Fi, bind the preview to the Mac’s Wi-Fi address and open that address on the phone. The marketing pages, sound clips, film and SDK gallery run locally. The DAW needs a secure context for AudioWorklet. Links from private, plain-HTTP previews open the hosted studio at `https://3.stellate.app/`. That studio can be an earlier release and uses its own storage. Test changes to the bundled DAW on localhost or serve the preview with trusted HTTPS.
+For a phone preview on the same Wi-Fi, bind the preview to the Mac’s Wi-Fi address and open that address on the phone. The marketing pages, sound clips, film and SDK gallery run locally. The DAW needs a secure context for AudioWorklet. Links from private, plain-HTTP previews open the hosted studio at `https://stellate.app/daw/`. That studio can be an earlier release and uses its own storage. Test changes to the bundled DAW on localhost or serve the preview with trusted HTTPS.
 
 ## Editing the content
 
@@ -53,14 +53,14 @@ The app and the site use Mozilla Fluent. Item translations go in `ui/locales/<ta
 3. Run `node tools/l10n-build.mjs` for the app, then `node tools/site-languages.mjs` for the small homepage bundles. The site uses browser preferences, the app's saved language and a `?lang=es` override. Partial translations fall back to English. Search uses translated descriptions. Check the layout with `?lang=en-XA` and right-to-left `?lang=ar-XB` before releasing.
 4. Check real text on phone and desktop. Verify that a translated instrument has exactly the same hover text when opened in the app, and that search, plural counts, playback controls and the language in deep links work. English is the only published homepage language at present.
 
-## Hosting and first cutover
+## Hosting
 
-Publish the contents of `dist/website/` to a new versioned directory. Keep `dist/website.json` outside the document root as the inventory. Switch the host to that directory atomically after staging checks. Keep the previous directory for rollback. Build subsequent releases with the prior output available to preserve the previous studio's named packs for open sessions.
+The site is published with `tools/deploy/deploy-site.sh`. [The runbook](../ops/exe/SITE.md) has the host's configuration, the way back to an earlier release, and where the older sites are now.
 
-- Redirect `/daw` to `/daw/` while preserving the query. Serve directory indexes and real files. Return 404 on missing assets. Keep the existing origin routes for feedback, scores, atlas, time and shared media. Serve WASM as `application/wasm` and MP4 as `video/mp4` with byte ranges. Revalidate HTML, scripts with stable names and service workers. Use immutable caching only for content-addressed files.
-- The current apex serves an older app with a worker at `/sw.js`. Before switching, preserve a route to that release and test a migration in a browser with the old worker installed. Plan an update at the old worker URL that passes navigations to the network and retires only its own registration. Preserve user data and unrelated caches. The new studio worker belongs at `/daw/sw.js` with scope `/daw/`. Test old links and installed shortcuts as well as a fresh visit.
-- Keep `3.stellate.app` accessible during migration. Its browser storage is separate from the apex. Give people an export and import path for local songs before considering redirects. Preserve query strings and fragments on studio links. Test bookmarked racks and shared songs. Check existing apex storage for conflicts before switching.
-- The numbered-release deploy script safeguards the existing live roots. Leave those safeguards in place. The existing Pages workflow still publishes the standalone web app. Neither one is an apex deploy command. DNS, host configuration, worker migration and publication are separate release work.
+- Build from a commit. The script writes a new directory and switches to it in one step.
+- `/daw` goes to `/daw/`, and a missing file is a 404. HTML, scripts and workers are checked with the server each time.
+- Links to a place and a year open the music box at `/musicbox/`. `site/retire.js` replaces its old worker and removes itself.
+- `3.stellate.app` is retired. It sends people here, and shows anyone with songs saved there how to bring them along.
 
 ## SPL and SDK
 

@@ -6,7 +6,8 @@ the site and then installs these files. Edit here and deploy.
 
 | file | installed at |
 |---|---|
-| `nginx-stellate.conf` | `/etc/nginx/sites-available/stellate` — root `/srv/stellate-nu`, archive at `/old/` (`/srv/stellate`), audio at `/found/` (`/srv/media/found`), stats proxied to goatcounter |
+| `nginx-stellate.conf` | `/etc/nginx/sites-available/stellate`: the website, the studio at `/daw/`, and what was here before (SITE.md) |
+| `nginx-musicbox.conf` | what that file was until 30 December 2026, to go back to |
 | `goatcounter.service` | `/etc/systemd/system/` |
 | `stellate-scores.service` | `/etc/systemd/system/` — the score library of `3.stellate.app`: `tools/scores/*.mjs` and `public.sqlite` (made by `tools/scores/public.sql`) in `/srv/scores` |
 | `nginx-releases.conf` | `/etc/nginx/sites-available/stellate-releases` — `1.`, `2.`, `3.stellate.app`, roots `/srv/releases/N` (symlinks), filled by `tools/deploy/deploy-release.sh N`; `RELEASES.md` is the runbook |
