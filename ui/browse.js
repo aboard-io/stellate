@@ -13,8 +13,9 @@
 // An entry can be heard, used or opened when it says so: hear, use and open are true or false.
 (function (root) {
 'use strict';
+/** @param {string} f */
 const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null); // (read once for the whole page)
-/** files needed by some entries only, loaded when one is first used */
+/** files needed by some entries only, loaded when one is first used @param {string[]} files */
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
@@ -38,9 +39,12 @@ const commandText = {
 root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
-const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
-  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
-const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
+/** @type {Record<string, string>} */
+const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' };
+/** @type {Record<string, string>} */
+const FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
+/** @param {number} _i @param {string} fam */
+const drawn = (_i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
 async function mine(add) {
   const own = async k => { await L.refreshUser(k).catch(() => {}); return (L.user[k] || []).map(u => { try { return { ...(typeof u.json === 'string' ? JSON.parse(u.json) : u.json), name: u.name }; } catch (e) { return null; } }).filter(Boolean); };
@@ -443,7 +447,7 @@ async function make() {
         id,
         name: p.name || p.pluginId || 'Plugin',
         says: [p.vendor, p.format].filter(Boolean).join(' · '),
-        about: [p.vendor, p.format, p.isInstrument ? 'Instrument' : 'Effect'].filter(Boolean).join(' '),
+        about: [p.vendor, p.format, p.isInstrument ? msg('browse-instrument') : msg('rows-effect')].filter(Boolean).join(' '),
         icon: p.isInstrument ? 'synth:RACK' : 'fx:EXT HW',
         plugin: p,
         hear: false,

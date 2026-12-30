@@ -6,13 +6,26 @@ const msg = window.S88L10n.t;
 const { h, icon } = window.S88Plain, Plain = window.S88Plain, Rooms = window.S88Rooms;
 const M = window.S88, C = window.S88C, A = window.S88App, Doc = window.S88Doc, K = window.S88Clips;
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), song = () => M.song;
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const song = () => M.song;
 const LANES = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60']; // (a take's colour, so its part can be found in the row above)
+/** @type {S88TakesApi | null} */
 let TK = null;
 const P={t:-1,cur:0,comp:'',lane:-1,solo:-1,input:'off',round:0,count:1};
-const T = { rate: id => { const t = TK.info(id); return t ? t.rate : 48000; }, len: id => { const t = TK.info(id); return t ? t.frames : 0; } };
-let clockOf = null, clockNow = null; const clock = () => { if (clockOf !== song()) { clockOf = song(); clockNow = K.clock(clockOf, M.tempoMap ? M.tempoMap(clockOf) : null); } return clockNow; };
-const here = c => !!TK.info(c.media), geo = c => (here(c) ? K.geo(c, T, clock()) : null);
+const T = {
+  rate: (/** @type {number} */ id) => { const t = TK?.info(id); return t ? t.rate : 48000; },
+  len: (/** @type {number} */ id) => { const t = TK?.info(id); return t ? t.frames : 0; },
+};
+/** @type {Song | null} */
+let clockOf = null;
+/** @type {ClipClock | null} */
+let clockNow = null;
+const clock = () => { if (clockOf !== song() || !clockNow) { clockOf = song(); clockNow = K.clock(clockOf, M.tempoMap ? M.tempoMap(clockOf) : null); } return clockNow; };
+/** @param {AudioClip} c */
+const here = c => !!TK?.info(c.media);
+/** @param {AudioClip} c */
+const geo = c => (here(c) ? K.geo(c, T, clock()) : null);
 
 const Pic = window.S88DawClips.picture, wave = (...a) => Pic.wave(...a); // (the picture of a sound: ui/daw-clips.js)
 /** the browser's input, by its own name for it */

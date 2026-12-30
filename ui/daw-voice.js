@@ -8,9 +8,9 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const musicLabels = window.S88MusicLabels;
-const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
-const noteText = n => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
-const fld = (b, label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
+const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
+const noteText = (/** @type {number} */ n) => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
+const fld = (/** @type {Node} */ b, /** @type {string | null | undefined} */ label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
 /** what can be done with an instrument, as the items of its menu: its page, its face, its preset and its tuning */
 const items = (g, t, el) => {
   const tr = S().tracks[t], host = window.S88Hosts?.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand, pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad];
