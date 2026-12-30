@@ -760,7 +760,8 @@ class Core {
                 }
             }
 
-            if (replay) {
+            // (no more edits than knobs were ever saved)
+            if (replay && s["edits"].size() <= is.knobs.size()) {
                 for (const auto &id:s["edits"].items()) {
                     auto it=std::find_if(is.knobs.begin(),is.knobs.end(),
                         [&](const Knob &q){return q.id==id.str();});
@@ -1016,10 +1017,10 @@ class Core {
             if (!std::isfinite(v))
                 return;
             const float x=std::clamp(v,0.f,1.f);
-            value=x;
             proc.said[k].to=x;
+            // (told first: a save that reads the new value also reads that it was moved)
             proc.moved[k].point.store({++proc.clock,x});
-
+            value=x;
         }
         const Knob &is() const { return proc.lab?proc.lab->display(k):proc.is.knobs[k]; }
         /** a small display asks for a short name */
