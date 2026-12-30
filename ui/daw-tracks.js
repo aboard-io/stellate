@@ -985,7 +985,7 @@ function arrange(box, moving = false) {
     const own = x.head.querySelector('.pl-b:not(.lane-x)');
     if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
   };
-  const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) => kept(rows, 'over:' + id, [rest, matchMedia('(pointer: coarse)').matches, W.S88L10n.lang()], make));
+  const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) => kept(rows, 'over:' + id, [rest, matchMedia('(pointer: coarse)').matches, W.S88L10n.lang(), document.fonts?.status], make));
   over.forEach(put);
   const chords = over.find(x => x.id === 'chords');
   s.tracks.forEach((tr, t) => {

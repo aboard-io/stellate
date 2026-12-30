@@ -85,10 +85,13 @@ body.notation-inside #daw .za-f[data-place="room:score"] > .za-in {
 }
 /* the library, asked for in one of these three: at the left, over the view */
 body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[data-place=library] {
-  display: block !important; position: fixed !important; inset: var(--room-top, 0px) auto 0 0 !important; transform: none !important;
+  display: block !important; visibility: visible !important; pointer-events: auto !important;
+  position: fixed !important; inset: var(--room-top, 0px) auto 0 0 !important; transform: none !important;
   width: min(300px, 100vw) !important; height: auto !important; z-index: 70 !important; background: var(--pl-face) !important;
   box-shadow: 0 0 30px rgba(24, 30, 34, .45) !important
 }
+/* (on a phone it has the view's place in the layout: the view is seen beside it all the same) */
+body.library-over #daw .za-f.rest:is([data-place=room], [data-place="lab:handwriting"], [data-place="room:score"]) { visibility: visible }
 body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[data-place=library] > .za-in {
   position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important
 }
