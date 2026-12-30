@@ -1014,7 +1014,7 @@ function arrange(box) {
     const own = x.head.querySelector('.pl-b:not(.lane-x)');
     if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
   };
-  const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) => kept(rows, 'over:' + id, [rest, matchMedia('(pointer: coarse)').matches, W.S88L10n.lang()], make));
+  const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) => kept(rows, 'over:' + id, [rest, matchMedia('(pointer: coarse)').matches, W.S88L10n.lang(), document.fonts?.status], make));
   over.forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
   const room = box.clientWidth - heading, more = beside(room), at = U.from * ppb;

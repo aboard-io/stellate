@@ -9,11 +9,14 @@ await catalog.ready();
 /** @param {string} id */
 const choose = (id, sound = 0) => C.exec('track.instrument', {t:0,id,sound});
 
+// The comp editor reads parts[0].lane even for a single take.
+const comp = (id = 'comp') => ({id,lanes:[{media:1}],parts:[{lane:0,q:0}]});
+
 test('recordings survive every mode including Audio to Poly', async () => {
   await init(1);
   const base = O.clone(M.song);
   const take = {media:1,at:0,frames:48000};
-  for (const recording of [{clips:[take]},{comps:[{id:'comp',lanes:[take]}]},{takes:[take]},{bounce:{media:1}}]) {
+  for (const recording of [{clips:[take]},{comps:[{...comp(),lanes:[take]}]},{takes:[take]},{bounce:{media:1}}]) {
     const field=Object.keys(recording)[0];
     const song = O.clone(base);
     Object.assign(song.tracks[0], {mode:4, ...recording});
@@ -229,10 +232,10 @@ test('sound.edit exchanges families and section programs in a single step, inclu
 test('refusing a recording refuses all sound.put metadata, even outside Audio', async () => {
   await init(1);
   const s=O.clone(M.song);
-  Object.assign(s.tracks[0],{mode:0,clips:[{media:1,at:0}],takes:[{media:1}],comps:[{id:'a',lanes:[]}]});
+  Object.assign(s.tracks[0],{mode:0,clips:[{media:1,at:0}],takes:[{media:1}],comps:[comp('a')]});
   assert.ok(Doc.load(s));
   const before=O.clone(M.song);
-  for (const sound of [{clips:[{media:2,at:0}]},{clips:s.tracks[0].clips,comps:[{id:'b',lanes:[]}]}]) {
+  for (const sound of [{clips:[{media:2,at:0}]},{clips:s.tracks[0].clips,comps:[comp('b')]}]) {
     assert.equal(await C.exec('sound.put',{sound,name:'Other',kept:{},lyric:'Other',card:true},{at:{track:0}}),false);
     assert.deepEqual(M.song,before);
     assert.equal(Doc.history.length,0);
@@ -245,7 +248,7 @@ test('refusing a recording refuses all sound.put metadata, even outside Audio', 
 test('a stale copy of a sound cannot take a newer recording away', async () => {
   await init(1);
   const base=O.clone(M.song), take={media:1,at:0,frames:48000};
-  for (const recording of [{clips:[take]}, {comps:[{id:'comp',lanes:[take]}]}, {takes:[take]}]) {
+  for (const recording of [{clips:[take]}, {comps:[{...comp(),lanes:[take]}]}, {takes:[take]}]) {
     const song=O.clone(base);
     Object.assign(song.tracks[0],recording);
     assert.ok(Doc.load(song));

@@ -4841,7 +4841,7 @@
    "id": "0fe7d82f25",
    "text": "Short",
    "at": [
-    "libraries/studios:162 map:labels"
+    "libraries/studios:161 map:labels"
    ],
    "max": 14
   },
@@ -5495,7 +5495,7 @@
    "id": "11eda67f9b",
    "text": "Long",
    "at": [
-    "libraries/studios:162 map:labels"
+    "libraries/studios:161 map:labels"
    ],
    "max": 14
   },
@@ -5767,7 +5767,7 @@
    "id": "12e24a7d8a",
    "text": "Loss",
    "at": [
-    "libraries/studios:172 map:title"
+    "libraries/studios:171 map:title"
    ],
    "max": 12
   },
@@ -8063,7 +8063,7 @@
    "id": "1aa377e3c1",
    "text": "The cloud replays four fragments at once. How small can they get before you lose the rhythm?",
    "at": [
-    "libraries/studios:170 map:hint"
+    "libraries/studios:169 map:hint"
    ],
    "max": 160
   },
@@ -8939,7 +8939,7 @@
    "id": "1d806de0e3",
    "text": "rule: \"mix\" or \"step\", not {how}",
    "at": [
-    "libraries/cube:372 fail"
+    "libraries/cube:394 fail"
    ],
    "vars": [
     "how"
@@ -11320,7 +11320,7 @@
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
-    "libraries/cube:459 fail"
+    "libraries/cube:481 fail"
    ]
   },
   {
@@ -12925,7 +12925,7 @@
    "id": "29d41904c4",
    "text": "Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine.",
    "at": [
-    "libraries/studios:176 map:hint"
+    "libraries/studios:175 map:hint"
    ],
    "max": 160
   },
@@ -16947,7 +16947,7 @@
    "id": "35b12f3c7b",
    "text": "Play once. Listen to what comes back.",
    "at": [
-    "libraries/studios:143 map:play"
+    "libraries/studios:142 map:play"
    ],
    "max": 80
   },
@@ -18005,7 +18005,7 @@
    "id": "38c86e1eb0",
    "text": "No wow",
    "at": [
-    "libraries/studios:149 map:labels"
+    "libraries/studios:148 map:labels"
    ],
    "max": 14
   },
@@ -19809,7 +19809,7 @@
    "id": "3dd1a4d18f",
    "text": "Tracks",
    "at": [
-    "libraries/studios:174 map:label"
+    "libraries/studios:173 map:label"
    ],
    "max": 10
   },
@@ -20983,7 +20983,7 @@
    "id": "41d0246daa",
    "text": "Choose Machine to change how the loop copies itself.",
    "at": [
-    "libraries/studios:175 map:hint"
+    "libraries/studios:174 map:hint"
    ],
    "max": 160
   },
@@ -22031,7 +22031,7 @@
    "id": "4500b64b3f",
    "text": "Imagine moving a microphone away from a speaker. Listen for the room between the sounds.",
    "at": [
-    "libraries/studios:160 map:hint"
+    "libraries/studios:159 map:hint"
    ],
    "max": 160
   },
@@ -23355,7 +23355,7 @@
    "id": "493f0992e8",
    "text": "Echo room",
    "at": [
-    "libraries/studios:155 map:title"
+    "libraries/studios:154 map:title"
    ],
    "max": 12
   },
@@ -23407,7 +23407,7 @@
    "id": "49a059668c",
    "text": "wrap: the axes are letters x, y and z, not {ch}",
    "at": [
-    "libraries/cube:359 fail"
+    "libraries/cube:381 fail"
    ],
    "vars": [
     "ch"
@@ -23440,7 +23440,7 @@
    "id": "49b2cf9ade",
    "text": "Far",
    "at": [
-    "libraries/studios:159 map:labels"
+    "libraries/studios:158 map:labels"
    ],
    "max": 14
   },
@@ -28453,7 +28453,7 @@
    "id": "59e26f0239",
    "text": "Scatter tiny fragments of a recording.",
    "at": [
-    "libraries/studios:165 map:about"
+    "libraries/studios:164 map:about"
    ]
   },
   {
@@ -32541,7 +32541,7 @@
    "id": "65bb1b78be",
    "text": "Machine",
    "at": [
-    "libraries/studios:175 map:label",
+    "libraries/studios:174 map:label",
     "loss/machines:7 map:label"
    ],
    "max": 10
@@ -32712,7 +32712,7 @@
    "id": "66449b1687",
    "text": "Dull",
    "at": [
-    "libraries/studios:152 map:labels"
+    "libraries/studios:151 map:labels"
    ],
    "max": 14
   },
@@ -33191,7 +33191,7 @@
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
-    "libraries/cube:213 fail"
+    "libraries/cube:235 fail"
    ]
   },
   {
@@ -34474,7 +34474,7 @@
    "id": "6c0797babb",
    "text": "Grains",
    "at": [
-    "libraries/studios:165 map:title"
+    "libraries/studios:164 map:title"
    ],
    "max": 12
   },
@@ -34869,7 +34869,7 @@
    "id": "6d6e171e91",
    "text": "mark {name}: each axis 0 to 127, not {v}",
    "at": [
-    "libraries/cube:218 fail"
+    "libraries/cube:240 fail"
    ],
    "vars": [
     "name",
@@ -37564,7 +37564,7 @@
    "id": "75cc7df967",
    "text": "Play a sound and listen for its fragments.",
    "at": [
-    "libraries/studios:166 map:play"
+    "libraries/studios:165 map:play"
    ],
    "max": 80
   },
@@ -37601,7 +37601,7 @@
    "id": "76065175ca",
    "text": "Long grains",
    "at": [
-    "libraries/studios:169 map:labels"
+    "libraries/studios:168 map:labels"
    ],
    "max": 14
   },
@@ -38891,7 +38891,7 @@
    "id": "79ddf41aab",
    "text": "A plate reverb imitates a vibrating metal sheet. How long does the last hit hang in the air?",
    "at": [
-    "libraries/studios:163 map:hint"
+    "libraries/studios:162 map:hint"
    ],
    "max": 160
   },
@@ -40176,7 +40176,7 @@
    "id": "7e2bc4b709",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not {slice(str(mover), 0, 30)}",
    "at": [
-    "libraries/cube:537 fail"
+    "libraries/cube:559 fail"
    ],
    "vars": [
     "slice(str(mover), 0, 30)"
@@ -40548,7 +40548,7 @@
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
-    "libraries/cube:480 fail"
+    "libraries/cube:502 fail"
    ]
   },
   {
@@ -44851,7 +44851,7 @@
    "id": "8d87070201",
    "text": "Bright",
    "at": [
-    "libraries/studios:152 map:labels",
+    "libraries/studios:151 map:labels",
     "studios/sound-scope:17 one_way(label)"
    ],
    "max": 14
@@ -46274,7 +46274,7 @@
    "id": "92127096cb",
    "text": "Tiny grains",
    "at": [
-    "libraries/studios:169 map:labels"
+    "libraries/studios:168 map:labels"
    ],
    "max": 14
   },
@@ -46499,7 +46499,7 @@
    "id": "92afdf9fa5",
    "text": "This tape passes through three copies. Listen for the edges of drum hits getting softer.",
    "at": [
-    "libraries/studios:153 map:hint"
+    "libraries/studios:152 map:hint"
    ],
    "max": 160
   },
@@ -50032,7 +50032,7 @@
    "id": "9d51fc3fc0",
    "text": "Four tape heads play the same sound. Can you hear the echoes alternate left and right?",
    "at": [
-    "libraries/studios:147 map:hint"
+    "libraries/studios:146 map:hint"
    ],
    "max": 160
   },
@@ -50126,7 +50126,7 @@
    "id": "9d87779216",
    "text": "Wow is the slow pitch drift of uneven tape speed. Listen for it on a long sound.",
    "at": [
-    "libraries/studios:150 map:hint"
+    "libraries/studios:149 map:hint"
    ],
    "max": 160
   },
@@ -51145,7 +51145,7 @@
    "id": "a0f4e014b2",
    "text": "play_on: LFO 1 to LFO 4",
    "at": [
-    "libraries/cube:189 fail"
+    "libraries/cube:211 fail"
    ]
   },
   {
@@ -51977,7 +51977,7 @@
    "id": "a3c564e1fd",
    "text": "by_lfo: LFO 1 to 4, not {n}",
    "at": [
-    "libraries/cube:450 fail"
+    "libraries/cube:472 fail"
    ],
    "vars": [
     "n"
@@ -52254,7 +52254,7 @@
    "id": "a4c4f30cff",
    "text": "Put a sound in a room, or on a sheet of metal.",
    "at": [
-    "libraries/studios:155 map:about"
+    "libraries/studios:154 map:about"
    ]
   },
   {
@@ -52656,7 +52656,7 @@
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
-    "libraries/cube:405 fail"
+    "libraries/cube:427 fail"
    ]
   },
   {
@@ -55335,7 +55335,7 @@
    "id": "ae50c6f2ce",
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
-    "libraries/cube:326 fail"
+    "libraries/cube:348 fail"
    ]
   },
   {
@@ -55824,7 +55824,7 @@
    "id": "afb25933d5",
    "text": "Send tracks to four loops and listen as each copy changes.",
    "at": [
-    "libraries/studios:172 map:about"
+    "libraries/studios:171 map:about"
    ]
   },
   {
@@ -56591,7 +56591,7 @@
    "id": "b278cda3e4",
    "text": "axis: \"x\", \"y\" or \"z\", not {which}",
    "at": [
-    "libraries/cube:442 fail"
+    "libraries/cube:464 fail"
    ],
    "vars": [
     "which"
@@ -56864,7 +56864,7 @@
    "id": "b3832040cc",
    "text": "Wandering",
    "at": [
-    "libraries/studios:149 map:labels"
+    "libraries/studios:148 map:labels"
    ],
    "max": 14
   },
@@ -59652,7 +59652,7 @@
    "id": "bbf03dbe16",
    "text": "drive: play the cube first: play_on({c.name}, \"A\")",
    "at": [
-    "libraries/cube:475 fail"
+    "libraries/cube:497 fail"
    ],
    "vars": [
     "c.name"
@@ -62130,7 +62130,7 @@
    "id": "c4235f1c03",
    "text": "Change playback speed, pitch and tape wear.",
    "at": [
-    "libraries/studios:142 map:about"
+    "libraries/studios:141 map:about"
    ]
   },
   {
@@ -62455,7 +62455,7 @@
    "id": "c51c55b719",
    "text": "Tape",
    "at": [
-    "libraries/studios:142 map:title",
+    "libraries/studios:141 map:title",
     "loss/tape:2 @title",
     "studios/tape:1 @title"
    ],
@@ -62962,7 +62962,7 @@
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
-    "libraries/cube:175 fail"
+    "libraries/cube:197 fail"
    ]
   },
   {
@@ -64870,7 +64870,7 @@
    "id": "cc44d2de50",
    "text": "drive: none stops a whole cube's path; take a route off on MOD",
    "at": [
-    "libraries/cube:492 fail"
+    "libraries/cube:514 fail"
    ]
   },
   {
@@ -65030,7 +65030,7 @@
    "text": "LFO",
    "at": [
     "libraries/east:213 @module",
-    "libraries/studios:176 map:label"
+    "libraries/studios:175 map:label"
    ],
    "max": 10
   },
@@ -66749,7 +66749,7 @@
    "id": "d21af3f2c6",
    "text": "Long gaps",
    "at": [
-    "libraries/studios:146 map:labels"
+    "libraries/studios:145 map:labels"
    ],
    "max": 14
   },
@@ -67009,7 +67009,7 @@
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
-    "libraries/cube:559 fail"
+    "libraries/cube:581 fail"
    ]
   },
   {
@@ -67573,7 +67573,7 @@
    "id": "d4c9e56a13",
    "text": "Play a short sound, then stop.",
    "at": [
-    "libraries/studios:156 map:play"
+    "libraries/studios:155 map:play"
    ],
    "max": 80
   },
@@ -68772,7 +68772,7 @@
    "id": "d8b29df8da",
    "text": "Short gaps",
    "at": [
-    "libraries/studios:146 map:labels"
+    "libraries/studios:145 map:labels"
    ],
    "max": 14
   },
@@ -71494,7 +71494,7 @@
    "id": "e17af7556d",
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
-    "libraries/cube:198 fail"
+    "libraries/cube:220 fail"
    ]
   },
   {
@@ -72738,7 +72738,7 @@
    "id": "e5730c4de7",
    "text": "Raise a track send to feed this loop.",
    "at": [
-    "libraries/studios:174 map:hint"
+    "libraries/studios:173 map:hint"
    ],
    "max": 160
   },
@@ -74874,7 +74874,7 @@
    "id": "eb170318a7",
    "text": "drive: the chip's registers move oscillators, not an LFO",
    "at": [
-    "libraries/cube:520 fail"
+    "libraries/cube:542 fail"
    ]
   },
   {
@@ -80236,7 +80236,7 @@
    "id": "fc3102b311",
    "text": "origin_at: each axis -127 to 127, not {v}",
    "at": [
-    "libraries/cube:390 fail"
+    "libraries/cube:412 fail"
    ],
    "vars": [
     "v"
@@ -80434,7 +80434,7 @@
    "id": "fcc4515673",
    "text": "Near",
    "at": [
-    "libraries/studios:159 map:labels"
+    "libraries/studios:158 map:labels"
    ],
    "max": 14
   },

@@ -2494,12 +2494,20 @@ M.acceptSong = () => {
   M.commit?.();
 };
 // a song in (JSON text or an object): M.migrateSong, then filled with defaults
+// Apply file defaults at every sound boundary, including saved rack units.
 M.normalizeTrack = tr => {
-  const sound = (/** @type {any} */ q) => ({
-    ...q, ...(q.patch && { patch:M.patch(q.patch) }),
-    ...(Array.isArray(q.kit) && { kit:q.kit.map(M.patch) })
-  });
-  return { ...sound(tr), ...(Array.isArray(tr.sounds) && { sounds:tr.sounds.map(sound) }) };
+  /** @template {SoundSlot} T @param {T} q @returns {T} */
+  function sound(q) {
+    const out = { ...q };
+    if (q.patch) out.patch = M.patch(q.patch);
+    if (Array.isArray(q.kit)) out.kit = q.kit.map(M.patch);
+    if (Array.isArray(q.sounds)) out.sounds = q.sounds.map(sound);
+    if (Array.isArray(q.layers)) out.layers = q.layers.map(sound);
+    if (q.units && isObj(q.units))
+      out.units = Object.fromEntries(Object.entries(q.units).map(([id,u]) => [id,sound(u)]));
+    return out;
+  }
+  return sound(tr);
 };
 M.loadSong = json => {
   let next;

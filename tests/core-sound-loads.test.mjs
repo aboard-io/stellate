@@ -337,3 +337,45 @@ test('jam: numeric samples are local only when missing or recorded here',async()
     assert.deepEqual(O.get(M.song,path),sound(0));
   } finally { M.samples.pop(); }
 });
+
+test('jam: a refused undo or redo, asked again, gives way to the step before it',async()=>{
+  await init(3);
+  assert(Doc.dispatch([O.set(['tracks',0,'pan'],10)]));
+  assert(Doc.dispatch([O.set(['tracks',1,'pan'],20)]));
+  A.jam.receive({from:'aside',t:'ops',seq:1,ops:[O.set(['tracks',1,'pan'],30)]});
+  assert.equal(Doc.undo(),null);
+  assert.equal(Doc.history.length,2);
+  assert(Doc.undo());
+  assert.notEqual(M.song.tracks[0].pan,10);
+  assert.equal(M.song.tracks[1].pan,30);
+});
+test('jam: a step that moves the places of others is not put aside',async()=>{
+  await init(3);
+  assert(Doc.dispatch([O.set(['tracks',2,'pan'],10)]));
+  assert(Doc.dispatch([O.insert(['tracks'],0,O.clone(M.song.tracks[1]))]));
+  A.jam.receive({from:'places',t:'ops',seq:1,ops:[O.set(['tracks',0,'pan'],30)]});
+  for(let n=0;n<3;++n) assert.equal(Doc.undo(),null);
+  assert.equal(Doc.history.length,2);
+  assert.equal(M.song.tracks[3].pan,10);
+});
+test('a song with a private retired voice opens with an undo step, and its copies are kept',async()=>{
+  await init(3);
+  const first=O.clone(M.song), song=O.clone(first), {patch}=song.tracks[1];
+  patch.name='My own four';
+  patch.ops[0]=M.op({type:'FM4',fm:M.op({type:'FM4'}).fm.map((/** @type {number} */ v,/** @type {number} */ i)=>v+i%3)});
+  assert(Doc.load(song,{undoable:true}),Doc.errors.at(-1));
+  assert(await C.exec('track.duplicate',{t:1})!==false);
+  assert(Doc.load(first,{undoable:true}));
+  assert(Doc.undo());
+  assert.equal(M.song.tracks[1].patch.name,'My own four');
+});
+test('jam: a track, a unit or a kept sound without its patch is refused',async()=>{
+  await init(3);
+  const before=M.song, bare=O.clone(before.tracks[1]);
+  delete bare.patch;
+  for(const op of [O.insert(['tracks'],2,bare),O.set(['tracks',1,'units'],{u1:{mode:0}}),O.set(['tracks',1,'sounds'],[{name:'Empty'}])]) {
+    A.jam.receive({from:'bare',t:'ops',seq:1,ops:[op]});
+    A.jam.receive({from:'bare',t:'snapshot',seq:2,song:O.apply(before,op)});
+    assert.equal(M.song===before,true);
+  }
+});
