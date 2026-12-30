@@ -85,7 +85,7 @@ def _gm_rows()
     ["Pan Flute", "Pan flute", "Woodwind", "Flute", "model", "Pan pipes, model", 0.2, 0],
     ["Blown Bottle", "Blown bottle", "Woodwind", "Flute", "model", "Blown bottle, model", 16, 1],
     ["Shakuhachi", "Shakuhachi", "Woodwind", "Flute", "model", "Shakuhachi, model", 14.6, 0],
-    ["Whistle", "Whistle", "Woodwind", "Flute", "model", "Whistle, model", 6.8, 0],
+    ["Whistle", "Whistle", "Woodwind", "Flute", "model", "Whistle, model", 5.6, 0],
     ["Ocarina", "Ocarina", "Woodwind", "Flute", "model", "Ocarina, model", 2.8, 0],
     ["Lead 1 (square)", "Square lead", "Synth", "Lead", "synth", "GM square lead", -8, 1],
     ["Lead 2 (sawtooth)", "Saw lead", "Synth", "Lead", "synth", "GM saw lead", -3.1, 1],
