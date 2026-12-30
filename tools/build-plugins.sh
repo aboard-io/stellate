@@ -26,7 +26,9 @@ for name in CLAP/Stellate.clap VST3/Stellate.vst3 AU/Stellate.component Standalo
   for arch in ${archs//;/ }; do
     lipo "$bundle/Contents/MacOS/Stellate" -verify_arch "$arch"
   done
-  codesign --force --sign - --timestamp=none "$bundle"
-  codesign --verify --strict "$bundle"
+  if [[ ${S88_UNSIGNED:-0} != 1 ]]; then
+    codesign --force --sign - --timestamp=none "$bundle"
+    codesign --verify --strict "$bundle"
+  fi
   du -sh "$bundle"
 done

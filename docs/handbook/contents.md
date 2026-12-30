@@ -164,6 +164,7 @@ Start with the action a person needs to take. Give it a name and a keyboard path
 - [Check the native bundles](../JUCE-FREE-CHECKS.md)
 - [Review the second round of native checks](../JUCE-FREE-ROUND2.md)
 - [Play a Lab in another program](../LAB-PLUGINS.md)
+- [Twelve plug-ins](../PLUGIN-TWELVE.md)
 - [Exchange sets with Stellate devices](../PLUGIN-SETS.md)
 - [Use Stellate without sight](../ACCESSIBLE.md)
 - [Lay out a control](../GRID.md)

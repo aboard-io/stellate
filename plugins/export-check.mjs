@@ -9,6 +9,7 @@ import {execFileSync} from 'node:child_process';
 const require=createRequire(import.meta.url);
 const dir=path.resolve(process.argv[2] || 'build/native'), out=path.join(dir,'sets');
 fs.mkdirSync(out,{recursive:true});
+Object.assign(globalThis,{S88InstrumentKit:await import('../kits/instrument-kit/spec.mjs')});
 const M=require('../ui/model.js'), D=require('../ui/os/export/dawproject.js'), A=require('../ui/os/export/s88-to-als.js');
 const zip=require('../ui/os/doc/zip.js');
 /** @type {{name:string,code:string,kind:string,insert?:string}[]} */
@@ -19,7 +20,7 @@ const samples=['Grand piano, model','Upright piano, model','Lead singer, sung','
 /** @type {{name:string,patch:object}[]} */
 const patches=JSON.parse(fs.readFileSync(require.resolve('../ui/presets/patches.json'),'utf8'));
 const rack=11, parallel=12, recording=13;
-const bank=JSON.parse(fs.readFileSync(path.join(dir,'plugin_data/silverfish/bank.txt'),'utf8').split('\n')[0] || '');
+const bank=JSON.parse(fs.readFileSync(path.join(dir,'plugin_data/rack/bank.txt'),'utf8').split('\n')[0] || '');
 const song=M.initSong(samples.length);
 song.bpm=120; song.sections[0].bars=1;
 const audio=Buffer.alloc(44+96000*8);
@@ -68,13 +69,23 @@ const grid=structuredClone(song);
 grid.tracks[rack].joins=[];
 grid.buses[0].inserts=labs.slice(1);
 grid.buses[0].joins=[];
+grid.tracks[parallel].inserts=labs.map((x,i)=>({...x,cell:[0,5,1][i]}));
+grid.tracks[parallel].joins=[0,5].map(from=>({from,to:1,level:100,kind:'all',split:50}));
+grid.automation.push({on:1,target:{module:'insert',track:parallel,slot:1,param:'drive'},points:[{bar:0,val:.4},{bar:.5,val:.7}]});
 const joined=await D.exportProject(grid,{audio:[take]});
-assert.equal(joined.projectXml.match(/<Vst3Plugin /g)?.length,15);
-assert.match(joined.left.join(' '),/Room: the joined grid/);
+assert.equal(joined.projectXml.match(/<Vst3Plugin /g)?.length,16);
+assert.doesNotMatch(joined.left.join(' '),/Room: the joined grid/);
 const gridFiles=await zip.readAsync(joined.bytes);
 const withoutSource=zip.write([...gridFiles].filter(([key])=>!key.startsWith('stellate/')).map(([name,data])=>({name,data})));
 const restored=await D.importProject(withoutSource);
 assert.deepEqual(restored.song.tracks[rack].joins,[]);
+assert.deepEqual(restored.song.tracks[parallel].joins,grid.tracks[parallel].joins);
+assert.deepEqual(restored.song.tracks[parallel].inserts,grid.tracks[parallel].inserts);
+assert(restored.song.automation.some((/** @type {{target:{slot:number,param:string}}} */ lane)=>
+  lane.target.slot===1 && lane.target.param==='drive'));
+assert.deepEqual(restored.song.buses[0].joins,[]);
+assert.deepEqual(restored.song.buses[0].inserts,grid.buses[0].inserts);
+assert.equal(joined.projectXml.match(/deviceName="Effects Grid"/g)?.length,3);
 assert.deepEqual(restored.song.tracks[rack].patch.ops,song.tracks[rack].patch.ops);
 assert.deepEqual(restored.song.tracks[rack].inserts,song.tracks[rack].inserts);
 assert.equal(restored.song.tracks[rack].inserts[0].rack,1);
@@ -175,37 +186,42 @@ for(const ext of ['dawproject','als']) for(const format of ext==='als'?['vst3','
       }
     }
   }
-  let t=0;
+  let t=0, grids=0;
   assert.equal(rows.length,16);
   for (const [label,id,data,events] of rows) {
     const part=catalog.find(x=>x.name===label);
     if (!part) throw Error(label);
     if (format==='au') assert.equal(id,Buffer.from((part.kind==='effect'?'aufx':'aumu')+part.code+'Stlt').toString('hex').toUpperCase());
     const fx=part.kind==='effect';
+    const strip=(files?[song.buses[0],song.tracks[rack],song.tracks[parallel]]:[song.tracks[rack],song.tracks[parallel],song.buses[0]])[grids];
     if (fx) {
+      assert.equal(label,'Effects Grid');
+      ++grids;
       const chunk=format==='au' ? Buffer.from(data.toString().match(/<key>data<\/key>\s*<data>([\s\S]*?)<\/data>/)?.[1] || '', 'base64') : data;
       const state=JSON.parse(inflateSync(chunk.subarray(8)).toString());
-      const insert=JSON.parse(state.song).tracks[0].inserts[0];
-      assert.deepEqual(insert,labs.find(x=>x.type===part.insert),name+' '+label);
+      const insert=JSON.parse(state.song).tracks[0];
+      assert.deepEqual(insert.inserts,strip.inserts,name+' '+label);
+      assert.deepEqual(insert.joins,strip.joins);
     }
     const dest=path.join(out,manifest.length+'.bin');
     fs.writeFileSync(dest,data);
-    let reference=labs.find(x=>x.type===part.insert);
+    /** @type {object|null} */
+    let reference=fx?{inserts:strip.inserts,joins:strip.joins}:null;
     if (!fx) {
       const tr=song.tracks[t++];
       assert.deepEqual(events,tr.patterns[0].notes.flatMap((/** @type {{s:number,n:number,l:number,v:number}} */ x)=>[[x.s*6000,x.n+(tr.mode===3?36:0),x.v],[(x.s+x.l)*6000,x.n+(tr.mode===3?36:0),0]]));
-      reference=M.initSong(1);
+      const dry=M.initSong(1);
+      reference=dry;
       // Independent dry track, at unity before the host's mixer.
-      reference.bpm=song.bpm;
-      reference.master=100/1.3;
-      Object.assign(reference.mix,{comp:0,consoleOn:0,monoBass:0,limiter:0,dither:0});
+      dry.bpm=song.bpm;
+      dry.master=100/1.3;
+      Object.assign(dry.mix,{comp:0,consoleOn:0,monoBass:0,limiter:0,dither:0});
       const patch=t-1===rack || t-1===parallel ? played : tr.patch;
-      const inserts=t-1===parallel ? tr.inserts : [];
-      reference.tracks=[{...tr,patch,level:100,pan:0,midiCh:1,sends:[],inserts,patterns:[]}];
+      dry.tracks=[{...tr,patch,level:100,pan:0,midiCh:1,sends:[],inserts:[],patterns:[]}];
     }
-    manifest.push({name:name+' '+(fx?label:samples[t-1]),format,code:part.code,id,path:path.relative(process.cwd(),dest),fx:+fx,singer:+(!fx && t===3),moves:format==="clap" && part.insert==="FILTERLAB"?automation:[],reference,events:fx?[]:events});
+    manifest.push({name:name+' '+(fx?label:samples[t-1]),format,code:part.code,id,path:path.relative(process.cwd(),dest),fx:+fx,singer:+(!fx && t===3),moves:format==="clap" && fx && strip===song.tracks[rack]?automation:[],reference,events:fx?[]:events});
   }
-  assert.equal(t,13);
+  assert.equal(t,13); assert.equal(grids,3);
   console.log(name,r.bytes.length,'bytes',rows.length,'states');
 }
 const list=path.join(out,'manifest.json');

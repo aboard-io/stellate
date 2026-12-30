@@ -4,6 +4,7 @@
 //                                          OUT/ID/bank.txt (one preset a line: {song, doc?, p: [where each parameter stands, 0..1]})
 //                                          OUT/ID/settings.txt (every setting it has, and what each parameter covers: the test's)
 // A parameter: { id, since (plugins/param-ids.json), name, short, group, unit, min, max, curve, names?, sets }: plugins/ui/moves.js says what each is.
+import {mainControls,family,destinations} from './families.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 import { idOf, meaning, table, proposed } from './param-ids.mjs';
 import { RACKS, PATCH, LFO, LOGS, DRONE_FIRST, FIRST, ON, west as WEST, leaves, covers } from './settings.mjs';
@@ -22,13 +23,18 @@ if (!isLoaded(scope)) throw Error('Missing bank compiler dependencies');
 /** @type {BakeWindow} */
 const W = scope;
 const M = W.S88, A = W.S88App, C = W.S88C, HS = W.S88Hosts, O = W.S88Ops, clone = /** @template T @param {T} x @returns {T} */ x => JSON.parse(JSON.stringify(x));
-const patches = new Map(JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8')).map((/** @type {{name:string,patch:object}} */ x) => [x.name, x.patch])), kits = new Map(JSON.parse(fs.readFileSync(path.join(UI, 'presets/kits.json'), 'utf8')).map((/** @type {{name:string}} */ x) => [x.name, x]));
+const library=JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8'));
+const patches = new Map(library.map((/** @type {{name:string,patch:object}} */ x) => [x.name, x.patch])), kits = new Map(JSON.parse(fs.readFileSync(path.join(UI, 'presets/kits.json'), 'utf8')).map((/** @type {{name:string}} */ x) => [x.name, x]));
 // Preserve the operators addressed by existing automation. The app now stores
 // these sounds as instrument controls, with a different set of parameters.
 // MIT, ui/presets/patches.json at 0f48fa405c140aa5173905d9ab3f17f79f0c0fa6.
 const models = JSON.parse(fs.readFileSync(path.join(HERE, 'model-patches.json'), 'utf8'));
 const nice = (/** @type {string} */ s) => { s = String(s).replace(/_/g, ' ').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s; };
 
+/** @param {object} song @returns {song is BakeSong} */
+function isTrackSong(song) {
+  return 'tracks' in song && Array.isArray(song.tracks) && song.tracks.length===1 && song.tracks[0]?.patch;
+}
 /** a song of one track, with nothing on the master but a limiter that catches what would clip */
 /** @param {object} track */
 function single(track, more = {}) {
@@ -63,20 +69,145 @@ const bank = (params, songs) => order(params) && songs.map(({ name, song, doc, m
 
 /** @type {Record<PluginEntry['kind'],(entry:BakeEntry)=>BakeResult|Promise<BakeResult>>} */
 const KINDS = {
-  track() {
-    /** @type {PlugParam[]} */
-    const params = M.TRACK_PARAMS.filter(p => p.at[0] === 'patch' || p.id === 'decay')
-      .map(({ id, name, min, max, at, def }) => ({ key:id, name:nice(name), min, max,
-        sets:[{ path:['tracks',0,...at], t:[min,max], or:def }] }));
-    // The state map supplies the model's limits. The same public control
-    // always has the same address, even on models with a different range.
-    for (const key of [...new Set(Object.values(M.INSTRUMENTS).flatMap(x=>Object.keys(x.limits || {})))].sort())
-      params.push({key:'model:'+key,name:'Model '+key,group:'Model',min:0,max:100,unit:'%',
-        sets:[{path:['tracks',0,'patch','instrument','controls',key],t:[0,100]}]});
-    const initial = single({patch:M.patch(clone(patches.get('Grand piano, model')))});
-    return { params, all:params.map(p=>p.key), presets:bank(params,[{name:'Grand piano',song:initial},{name:'Upright piano',song:single({patch:M.patch(clone(patches.get('Upright piano, model')))})}]) };
+  async track(e) {
+    const params=mainControls();
+    const deep=M.TRACK_PARAMS.filter(p=>p.at[0]==='patch'||p.id==='decay');
+    for (const {id,name,min,max,at,def} of deep)
+      params.push({key:id,name:'Track '+nice(name),group:'Track',min,max,
+        sets:[{path:['tracks',0,...at],t:[min,max],or:def}]});
+    if (e.id==='model'||e.id==='drums')
+      for (const key of [...new Set(Object.values(M.INSTRUMENTS).flatMap(x=>Object.keys(x.limits || {})))].sort())
+        params.push({key:'model:'+key,name:'Model '+key,group:'Model',min:0,max:100,unit:'%',
+          sets:[{path:['tracks',0,'patch','instrument','controls',key],t:[0,100]}]});
+    /** @type {{name:string,song:BakeSong,doc?:object,map:PlugMapping}[]} */
+    const songs=[];
+    const groups=[], labels=[];
+    const names=new Set();
+    /** @param {string} title @param {string} group @param {BakeSong} song @param {object} [doc] @param {import('./families.mjs').Sound} [native] */
+    function add(title,group,song,doc,native) {
+      const tr=song.tracks[0], pad=tr.mode===3;
+      const patch=native || (pad?tr.kit?.[0]:tr.patch);
+      if (!patch) throw Error(title);
+      const {map,labels:row}=destinations(patch,pad);
+      const inst=Reflect.get(patch,'instrument');
+      if(!row.length && e.id==='model') {
+        const fields=['pos','posZ','detune','snap','posY','damp','level','fine'];
+        row.push('Hardness','Stiffness','Spread','Body','Strike','Decay','Level','Tune');
+        fields.forEach((key,i)=>{
+          const q=params[i];
+          if(q?.key) map[q.key]=[{path:['tracks',0,'patch',...i===6?[]:['ops',0],key],
+            t:i===7?[-100,100]:[0,i<2||i===4?127:100]}];
+        });
+      }
+      if (inst) for (const [key,t] of Object.entries(M.INSTRUMENTS[inst.id]?.limits || {})) {
+        const path=['tracks',0,'patch','instrument','controls',key];
+        map['model:'+key]=[{path,t}];
+      }
+      let name=title;
+      for(let n=2;names.has(name);++n) name=title+' '+n;
+      names.add(name);
+      groups.push(group);
+      labels.push(row);
+      songs.push({name,song,map,...(doc?{doc}:{})});
+    }
+    if(e.id==='rack') {
+      const racks=JSON.parse(fs.readFileSync(path.join(UI,'spl/racks.json'),'utf8')).racks;
+      const first=['silverfish','walnut','quintet','field-case','orrery','hundred','west-distributor'];
+      /** @param {string} id */
+      const rank=id=>first.includes(id)?first.indexOf(id):first.length;
+      racks.sort((/** @type {{id:string}} */ a,/** @type {{id:string}} */ b)=>rank(a.id)-rank(b.id));
+      for(const {id,title,cabinet} of racks) {
+        await C.exec('song.init',{}, {confirmed:true}); H.frames(1);
+        const r=await A.splRun(fs.readFileSync(path.join(UI,'spl/racks',id+'.spl'),'utf8')); H.frames(1);
+        if(r?.ok===false) throw Error(id+': '+r.error);
+        const s=M.song, tr=s.tracks.find((_,i)=>HS.at(s,i));
+        if(!tr) throw Error(id+': no playable rack');
+        const doc=single({name:title,mode:tr.mode,patch:clone(tr.patch),inserts:clone(tr.inserts)},
+          {tables:clone(s.tables),micro:clone(s.micro)});
+        const song=V.played(HS,O,doc);
+        add(title,cabinet || 'Rack',song,doc,doc.tracks[0].patch);
+      }
+    } else if(e.id==='clockwork') {
+      const folder=path.join(UI,'spl/room/clockwork');
+      for(const file of fs.readdirSync(folder).filter(f=>f.endsWith('.spl')).sort()) {
+        const text=fs.readFileSync(path.join(folder,file),'utf8');
+        await C.exec('song.init',{}, {confirmed:true}); H.frames(1);
+        const r=await A.splRun(text); H.frames(1);
+        if(r?.ok===false) throw Error(file+': '+r.error);
+        const s=JSON.parse(M.songForEngine(M.song));
+        const tr=s.tracks.find((/** @type {BakeTrack} */ t)=>t.inserts.some(x=>x.tabletop));
+        if(!tr) throw Error(file);
+        const name=text.match(/@title (.*)/)?.[1]||file;
+        const song=single(tr,{bpm:s.bpm});
+        songs.push({name,song,map:{}});
+        groups.push('Clockwork'); labels.push([]);
+      }
+      // The app's geared movement lives in Machine Builder's fourthhand unit.
+      // Use the same serialized plate as a native insert, without the rack.
+      await C.exec('song.init',{}, {confirmed:true}); H.frames(1);
+      const run=await A.splRun(fs.readFileSync(path.join(UI,'spl/racks/machine-builder.spl'),'utf8')); H.frames(1);
+      if(run?.ok===false) throw Error(run.error);
+      const host=M.song.tracks.find((_,i)=>HS.at(M.song,i));
+      if(!host) throw Error('Missing Machine Builder');
+      const played=V.played(HS,O,single({mode:host.mode,patch:clone(host.patch),inserts:clone(host.inserts)},
+        {tables:clone(M.song.tables),micro:clone(M.song.micro)}));
+      const net=JSON.parse(Reflect.get(played.tracks[0].patch.ops[0],'net'));
+      const fourth=net.slots.find((/** @type {{unit:string}} */ x)=>x.unit==='fourthhand')?.config.fourth;
+      if(!fourth) throw Error('Missing movement');
+      const gear=['tracks',0,'inserts',0,'fourth'];
+      songs.push({name:'Fourth Hand · Lullaby',song:single({mode:0,inserts:[{type:'USER',on:1,mix:100,fourth}]}),
+        map:{level:[{path:gear,sub:['level'],t:[0,100]}],cloth:[{path:gear,sub:['felt'],t:[0,100]}]}});
+      groups.push('Clockwork'); labels.push(['Level','Felt']);
+      params.splice(0,params.length,...['level','cloth'].map(key=>({name:nice(key),key,min:0,max:100,
+        sets:[{path:['tracks',0,'inserts',0,'tabletop'],sub:[key],t:[0,100]}]})));
+    } else {
+      if(e.id==='drums') for(const {name,group,kit} of kits.values())
+        add(name,group,single({name,mode:3,kit:clone(kit)}));
+      for(const {name,group,patch} of [...library,...extra]) if(family(patch)===e.id)
+        add(name,group,single({name,mode:0,patch:M.patch(clone(patch))}));
+      if(e.id==='model') for(const section of JSON.parse(fs.readFileSync(path.join(HERE,'model-variations.json'),'utf8'))) {
+        const old=await KINDS.model({...e,...section});
+        for(const {name,line} of old.presets) {
+          const song=line.song;
+          if(!isTrackSong(song)) throw Error(name);
+          add(name,section.group,song);
+        }
+      }
+    }
+    if(!songs.length) throw Error(e.id);
+    return {params,groups,labels,all:params.map(p=>p.key),presets:bank(params,songs)};
   },
   effect(e) {
+    if(e.insert==='GRID') {
+      /** @type {PlugParam[]} */
+      const params=[];
+      for(let i=0;i<15;++i) {
+        const path=['tracks',0,'inserts',i], group='Slot '+(i+1);
+        for(const key of ['mix','on','p0','p1','p2','p3','p4','p5','p8']) {
+          const k=key.startsWith('p')?Number(key.slice(1)):-1;
+          const name=k<0?nice(key):'Control '+(k+1);
+          const max=key==='on'?1:100;
+          params.push({key:i?i+'.'+key:key,name:i?group+' '+name:name,group,min:0,max,
+            ...(max===1?{names:ON}:{unit:'%'}),slot:k,
+            sets:[{path:k<0?[...path,key]:[...path,'p',k],t:[0,max]}]});
+        }
+      }
+      const songs=[], groups=[], labels=[];
+      /** @type {Record<string,PlugParam[]>} */
+      const effects={};
+      for(const type of ['LIMIT','FILTER','FUZZ','FREQ','DELAY','VERB','MOD','PITCH','BEAT','LOOP']) {
+        const part=KINDS.effect({...e,insert:type+'LAB'});
+        if(part instanceof Promise) throw Error(type);
+        effects[type+'LAB']=part.params.filter(q=>q.slot!=null && q.slot>=0);
+        for(const {name,line} of part.presets) {
+          groups.push(nice(type)+' Lab');
+          labels.push(['Mix','On',...[0,1,2,3,4,5,8].map(k=>part.params.find(q=>q.slot===k)?.name || 'Control '+(k+1))]);
+          songs.push({name:nice(type)+' · '+name,song:line.song});
+        }
+      }
+      return {params,groups,labels,keyed:true,sheet:{effects},all:params.map(p=>p.key),presets:bank(params,songs)};
+    }
+
     // Use the same preset expander as the board, including the Loop palettes
     // and the additional Library folder. No user presets enter the bundle.
     const require = createRequire(import.meta.url);
@@ -209,7 +340,7 @@ const KINDS = {
     // Keep the previous order for hosts that remember a knob by index.
     params.push(turn('pulse.follower', 'Pulse'), turn('pulse.bar', 'Pulse'));
     const all = leaves({ ...whole, inserts: Object.fromEntries(whole.inserts.map(x => [x.id, { ...x, p: Array(7).fill(0) }])) });
-    return { params, all, presets: bank(params, e.drones.map(id => { const s = D.preset(id), song = D.song(s), p = D.PRESETS.find(x => x.id === id); if (!p) throw Error(id); song.id = 'plugin'; return { name: nice(p.name), song, doc: s }; })), root: D.root(D.preset(e.drones[0])) };
+    return { params, all, presets: bank(params, (e.drones || JSON.parse(fs.readFileSync(path.join(HERE,'drone-presets.json'),'utf8'))).map((/** @type {string} */ id) => { const s = D.preset(id), song = D.song(s), p = D.PRESETS.find(x => x.id === id); if (!p) throw Error(id); song.id = 'plugin'; return { name: nice(p.name), song, doc: s }; })), root: D.root(D.preset('cab55')) };
   },
   model(e) {
     const songs = e.presets.map(q => {
@@ -294,13 +425,41 @@ const NAMES = { ENV2_RELEA: 'Release', ENV1_DECAY: 'Filter decay', LFO1_RATE: 'S
 
 /** @param {number[]|string[]} values @returns {values is string[]} */
 function isWords(values) { return typeof values[0] === 'string'; }
+const labelsEn=new Map();
+for(const file of fs.readdirSync(path.join(UI,'locales/en')).filter(f=>f.endsWith('.ftl')))
+  for(const m of fs.readFileSync(path.join(UI,'locales/en',file),'utf8').matchAll(/^([\w-]+) = (.+)$/gm)) labelsEn.set(m[1],m[2]);
+// Read the picker once. Compile additional sources through the app command
+// so sample names, multi-samples, GM voices and hybrids resolve identically.
+createRequire(import.meta.url)('../ui/instrument-photos.js');
+const picker=W.S88Instruments;
+await picker.ready();
+const shelf=new Map();
+/** @type {{name:string,patch:BakePatch,group:string}[]} */
+const extra=[];
+for(const section of picker.families()) for(const kind of section.kinds) for(const entry of kind.entries) {
+  const group=section.name+' / '+kind.name;
+  const info={group,picture:entry.picture || section.picture,words:entry.words.join(' ')};
+  for(const [sound,item] of entry.sounds.entries()) {
+    const ref=item.for;
+    shelf.set(ref,info);
+    shelf.set(item.name,info);
+    if(!/^(waves|recordings|gm|voices|hybrid):/.test(ref)) continue;
+    const res=await C.exec('track.instrument',{t:0,id:entry.id,sound},{confirmed:true});
+    if(res===false) throw Error('Cannot compile '+ref);
+    const patch=clone(M.song.tracks[0].patch);
+    if(!family(patch)) throw Error('No instrument family for '+ref);
+    extra.push({name:item.name,patch,group});
+  }
+}
 const IDS = table();
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const b = await KINDS[e.kind](e), dir = path.join(out, e.id); fs.mkdirSync(dir, { recursive: true });
   const names = new Set(); for (const p of b.params) { if (names.has(p.name)) throw new Error(e.id + ': two knobs called ' + p.name); names.add(p.name); } const { presets: _p, racks: _r, rackPrefix: _x, kits: _k, drones: _d, assign: _a, names: _n, without: _o, ...about } = e;
   for (const p of b.params) delete p.field; shorts(b.params);
   if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p) || (e.kind==='effect' && proposed(IDS,e.id,p)); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
-  const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.sheet && { sheet: b.sheet, keyed:b.keyed }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
+  const info=b.presets.map(({name},i)=>shelf.get(name) || {group:b.groups?.[i]||e.name,
+    picture:'kit/shelf/'+(e.id==='clockwork'?'preset-clockwork':e.id==='drone-lab'?'lab-drone':e.id==='loop-lab'?'room-looplab':e.id==='effects-grid'?'room-face':'room-model')+'.webp'});
+  const meta = JSON.stringify({ ...about,info, version: catalog.version, groups:b.groups, labels:b.labels?.map(row=>row.map(k=>labelsEn.get(k)||k)), ...(b.sheet && { sheet: b.sheet, keyed:b.keyed }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
   const tell = JSON.stringify({ kind: e.kind, all: b.all, covers: Object.fromEntries(b.params.map(p => [p.name, covers(p)])), reads: b.params.map(p => [0, .25, .5, .8, 1].map(x => V.text(p, x))) }); // (for tests/plugin-settings.test.mjs and plugins/settings-check.cpp: not built in)
   for (const [f, t] of /** @type {const} */ ([['plugin.json', meta], ['bank.txt', lines], ['settings.txt', tell]])) { const to = path.join(dir, f); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== t) fs.writeFileSync(to, t); }
   console.log(e.id.padEnd(18), String(b.params.length).padStart(3), 'knobs', String(b.presets.length).padStart(3), 'presets', String(Math.round(lines.length / 1024)).padStart(5), 'KB');

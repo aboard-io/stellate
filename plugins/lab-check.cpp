@@ -58,7 +58,7 @@ int main(int argc,char **argv) {
     {
         auto src=std::make_unique<Core>();
         const auto edits=Json::parse(R"([[["tracks",0,"inserts",0,"rows"],["100_ . 20/ 80?60","","","7 . -12","","","","2 1 4 3"]]])");
-        if (src->lab->type==s88::INS_BEATLAB)
+        if (src->lab->grid() || src->lab->type==s88::INS_BEATLAB)
             CHECK(src->change(src->changes,edits,"",""));
         for(size_t i=0;i<src->params.size();++i)
             src->turn(src->changes,i,float(src->is.knobs[i].snap(.37)));
@@ -66,7 +66,7 @@ int main(int argc,char **argv) {
         CHECK(dst->restore(src->save()));
         for(size_t i=0;i<src->params.size();++i)
             CHECK(std::abs(dst->params[i]->get()-src->params[i]->get())<1e-6);
-        if (dst->lab->type==s88::INS_BEATLAB)
+        if (dst->lab->grid() || dst->lab->type==s88::INS_BEATLAB)
             CHECK(Lab::insert(Json::parse(dst->songText()))["rows"].dump()==edits[0][1].dump());
         dst->prepareToPlay(48000,128);
         std::string error;
@@ -98,12 +98,17 @@ int main(int argc,char **argv) {
     auto song=std::make_unique<s88::Song>();
     int least=100000, most=0, initial=0;
     bool transitioned=false;
+    auto program=[&](int i) {
+        char number[16];
+        snprintf(number,sizeof number,"/%08d",i);
+        return std::string(strrchr(d->id,'.')+1)+number;
+    };
     s88::InsertSlot first;
     while(std::getline(files,line)) {
         auto doc=s88::Json::parse(line);
         s88::InsertSlot slot;
         s88::insertSlotFromJson(doc["song"]["tracks"][0]["inserts"][0],slot);
-        const bool keyed=slot.type!=s88::INS_LOOPLAB;
+        const bool keyed=strstr(d->id,"effects-grid") || slot.type!=s88::INS_LOOPLAB;
         auto p=factory->create_plugin(factory,&host,d->id);
         CHECK(p && p->init(p));
         auto ports=(const clap_plugin_audio_ports_t*)p->get_extension(p,CLAP_EXT_AUDIO_PORTS);
@@ -114,7 +119,7 @@ int main(int argc,char **argv) {
         CHECK(ports->count(p,true)==(keyed?2:1));
         clap_audio_port_info_t info{};
         if (keyed) CHECK(ports->get(p,1,true,&info) && !strcmp(info.name,"Hears") && !info.flags);
-        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
+        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index).c_str()));
         auto state=(const clap_plugin_state_t*)p->get_extension(p,CLAP_EXT_STATE);
         std::string saved;
         clap_ostream_t write{&saved,[](auto*s,const void*b,uint64_t n)->int64_t {
@@ -122,7 +127,7 @@ int main(int argc,char **argv) {
             return n;
         }};
         CHECK(state->save(p,&write));
-        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,index?"0":"1"));
+        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index?0:1).c_str()));
         clap_istream_t read{&saved,[](auto*s,void*b,uint64_t n)->int64_t {
             auto &v=*static_cast<std::string*>(s->ctx);
             n=std::min<uint64_t>(n,v.size());
@@ -221,7 +226,7 @@ int main(int argc,char **argv) {
                         CHECK(state->save(p,&write) && saved==emptyDeck);
                     }
                     restarts=0;
-                    CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,"0"));
+                    CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(0).c_str()));
                     ref->provisionSteps(target);
                 }
                 if (j==401 && switchDelay) {
@@ -259,7 +264,7 @@ int main(int argc,char **argv) {
                 }
             }
             CHECK(keyed || !wet || played);
-            if (!mode && !index && slot.type==s88::INS_BEATLAB) {
+            if (!mode && slot.type==s88::INS_BEATLAB) {
                 CHECK(freeze.id);
                 for (int held : {0,1,0}) {
                     const auto before=tail->get(p);
@@ -279,7 +284,7 @@ int main(int argc,char **argv) {
                 for (int j=400;j<405;++j) {
                     block.steady_time=j*n;
                     for (int i=0;i<n;++i) a[i]=signal(j*n+i,0);
-                    if (j==402) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,"0"));
+                    if (j==402) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(0).c_str()));
                     CHECK(render([&]{return p->process(p,&block)!=CLAP_PROCESS_ERROR;}));
                     int behind=latency->get(p);
                     CHECK(behind==(j>402?initial:delay));
@@ -300,7 +305,7 @@ int main(int argc,char **argv) {
             p->stop_processing(p);
             p->deactivate(p);
             if (switchDelay || palette)
-                CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
+                CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index).c_str()));
         }
         p->destroy(p);
         // Compare a block-zero program event without a run loop against
@@ -312,7 +317,7 @@ int main(int argc,char **argv) {
                 auto renderer=(const clap_plugin_render_t*)p->get_extension(p,CLAP_EXT_RENDER);
                 CHECK(renderer->set(p,offline?CLAP_RENDER_OFFLINE:CLAP_RENDER_REALTIME));
                 bank=(const clap_plugin_preset_load_t*)p->get_extension(p,CLAP_EXT_PRESET_LOAD);
-                if (!offline) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
+                if (!offline) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index).c_str()));
                 CHECK(p->activate(p,rate,1,n) && p->start_processing(p));
                 auto ref=std::make_unique<s88::InsertProc>();
                 ref->prepare(rate,true,true,true);

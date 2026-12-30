@@ -18,11 +18,11 @@ int main(int argc,char **argv) {
         [](auto*,auto*)->const void*{return nullptr;},[](auto*){},[](auto*){},[](auto*){}};
     Suite suite(factory,&host);
     CHECK(suite.start(48000,512));
-    const char *id="com.stellate.vst.limit-lab";
+    const char *id="com.stellate.vst.effects-grid";
     auto a=suite.make(id),b=suite.make(id);
     CHECK(a && b && a->start(48000,512) && b->start(48000,512));
     auto bank=(const clap_plugin_preset_load_t*)a->p->get_extension(a->p,CLAP_EXT_PRESET_LOAD);
-    CHECK(bank->from_location(b->p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,"1"));
+    CHECK(bank->from_location(b->p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,"effects-grid/00000001"));
     suite.replace({a,b});
     std::string bytes;
     clap_ostream_t out{&bytes,[](auto*s,const void*d,uint64_t n)->int64_t {
@@ -70,7 +70,7 @@ int main(int argc,char **argv) {
     CHECK(left!=right && sum==left+right && run({})==0);
     // Both instrument windows receive the same MIDI stream. Their sum
     // must match two copies of a separate playback of that note.
-    const char *synth="com.stellate.vst.silverfish";
+    const char *synth="com.stellate.vst.rack";
     if (auto single=suite.make(synth)) {
         auto first=suite.make(synth),second=suite.make(synth);
         CHECK(first && second && single->start(48000,512) && first->start(48000,512) && second->start(48000,512));

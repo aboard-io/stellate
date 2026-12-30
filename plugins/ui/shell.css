@@ -78,3 +78,36 @@ body { display: flex; flex-direction: column; width: 100%; font: 500 14px/1.35 "
   .kind-effect .ff-lab .lab .rg .rg-pic { display:none }
 }
 .md-mics.off .pl-seg:last-child:not(:hover,:focus-within) { opacity:.56 }
+
+/* Factory bank and fixed instrument strip */
+.bank { width:min(1120px,92vw); height:84vh; padding:14px; border:0; border-radius:16px; color:inherit; background:#f5f6f4 }
+.bank[open] { display:flex; flex-direction:column }
+.bank::backdrop { background:#161b2377 }
+.bank .find,.family .route { display:flex; gap:12px; margin-bottom:10px }
+.bank input,.bank button,.family input,.family button,.family select,.family summary,#head button { min-height:44px; min-width:44px; font:inherit }
+.bank input { flex:1; padding:0 12px; border:1px solid #a8afb2; border-radius:9px }
+.bank .sounds { overflow:auto; flex:1 }
+.bank section { display:grid; grid-template-columns:repeat(auto-fill,minmax(224px,1fr)); gap:6px }
+.bank h3 { grid-column:1/-1; margin:12px 0 2px }
+.bank button,.family button,.family summary { display:flex; align-items:center; text-align:left; gap:10px; padding:4px 12px; background:white; border:1px solid #d6dbda; border-radius:9px; cursor:pointer }
+.bank button[aria-pressed=true] { border:2px solid var(--own); font-weight:bold }
+.bank img { width:48px; height:48px; object-fit:contain }
+.family { position:absolute; inset:0; display:grid; grid-template-columns:240px 1fr; align-items:center; gap:16px; padding:14px; overflow:auto }
+.family .sound-art { display:grid; grid-template-columns:repeat(2,1fr); max-height:100%; overflow:auto; text-align:center; gap:5px }
+.sound-art img,.sound-art strong { width:100%; grid-column:1/-1; object-fit:contain; max-height:220px }
+.family .strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+.family .fader { display:grid; grid-template-columns:minmax(0,1fr) 74px; gap:6px; align-items:center; background:#fafbf9; border-radius:12px; padding:10px }
+.family .fader b { grid-column:1/-1 }
+.family input { box-sizing:border-box; width:100%; accent-color:var(--own) }
+.family input[type=number] { text-align:center; background:#edf0ee; border:none; border-radius:6px }
+.family details { position:absolute; top:8px; right:14px; background:#fff; border-radius:9px; max-height:95%; overflow:auto }
+.family details[open] { width:360px; box-shadow:0 6px 30px #0003 }
+.family .route { grid-column:1/-1 }
+.family select { flex:1 }
+
+.family .slot-title { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between }
+.family .slot-title details { position:static }
+.family .slot-title details[open] { position:absolute; z-index:2; padding:10px }
+.family .links { display:flex; flex-wrap:wrap; gap:8px; grid-column:1/-1 }
+.family:has(.route) { align-items:start }
+.family:has(.route) .strip { grid-template-columns:repeat(3,minmax(0,1fr)) }

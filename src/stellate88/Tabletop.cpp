@@ -1248,6 +1248,11 @@ struct Unit::State {
         }
         if (limited && needStripMeasure) band.nearLimit(w, block, n, linkGain);
         if (into + n >= w.span && std::fabs(wood) + std::fabs(woodV) < 1e-9f) wood = woodV = 0; // (what is left of a knock would slow down all that comes after)
+        if (ctx.strikeOut) for (int i = 0; i < w.nHits; ++i) {
+            const auto& hit = w.hits[i];
+            const int after = w.inc16 > 0 ? int(std::lround((hit.pos16 - w.pos16) / w.inc16)) : 0;
+            ctx.strikeOut(ctx.strikeTarget, ctx.struckFrom + block + std::max(0, after - into), hit.note, hit.how);
+        }
         w.next += uint32_t(n);
         w.samples = 0;
         w.nHits = 0;
