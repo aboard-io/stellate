@@ -85,8 +85,7 @@ def play(r, hold)
   # (a rack has its own filters: the track's stays off until it is asked for)
   patch.value key="filter" value=0
   op.select operator=0
-  design.use
-  op.live operator=0
+  design.use live=true
   env.value operator=0 key="a" where="op" value=1
   env.value operator=0 key="s" where="op" value=100
   env.value operator=0 key="r" where="op" value=hold

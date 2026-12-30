@@ -200,7 +200,8 @@ test('both views use engine units and center the same controls', () => {
 const path = ['tracks', 0, 'patch'];
 function load(id) {
   const { patch } = bank.find(p => p.patch.instrument?.id === id);
-  Doc.dispatch([O.set(['tracks', 0, 'mode'], 0), O.set(path, M.patch(patch))], { label: id });
+  assert.ok(Doc.dispatch([O.set(['tracks', 0, 'mode'], 0), O.replaceSound(path, M.patch(patch))], { label: id }));
+  assert.equal(M.song.tracks[0].patch.instrument.id,id);
 }
 test('live bands follow the actual operator, patch, second voice or rack', async () => {
   await init(1);
@@ -242,9 +243,9 @@ test('rack modulation stays centered on the edited drum, independent of its fact
   await init(1);
   load('gm-kit');
   const { view } = panel(window.S88InstrumentSpecs['gm-kit'], 0);
-  const live = window.S88ModLive;
-  t.after(() => { window.S88ModLive = live; });
-  window.S88ModLive = { still: true, moved: () => ({ far: () => [45, 55] }) };
+  const frames = window.S88Frames;
+  t.after(() => { window.S88Frames = frames; });
+  window.S88Frames = { ...frames, modLive: { still: true, moved: () => ({ far: () => [45, 55] }) } };
   const [bar] = find(view, 'rg');
   const now = { style: {} };
   bar.querySelector = cls => cls === '.mv-now' ? now : { style: { setProperty() {} } };
@@ -353,7 +354,7 @@ test('two identical instruments retain their own section, labels and new song pa
   await init(1);
   load('gm-kit');
   await C.exec('track.duplicate', { t: 0 });
-  const U = { t: 0 }, box = node('dock');
+  const U = { t: 0, wide: true }, box = node('dock');
   const draw = dock(U);
   const labels = t => {
     U.t = t;
@@ -402,7 +403,7 @@ test('key repeats merge until release and a paired drag undoes both axes togethe
   await init(1);
   load('violin');
   const box = node('dock');
-  dock({ t: 0 })(box);
+  dock({ t: 0, wide: true })(box);
   const [grip] = find(box, 'ml-grip');
   const read = () => M.song.tracks[0].patch.instrument.controls;
   for (let i = 0; i < 2; i++) {

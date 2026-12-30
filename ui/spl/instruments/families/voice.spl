@@ -4,11 +4,11 @@
 let instrument_spec = {
   family: "voice",
   id: "voice",
-  title: "family-lab-pair-rack-voice",
+  title: "family-lab-name-voice",
   preview: 60,
   groups: [
     {label: "family-lab-pair-tone", about: "family-lab-pair-tone-about"},
-    {label: "family-lab-pair-rack-voice", about: "family-lab-pair-rack-voice-about"},
+    {label: "family-lab-pair-voice", about: "family-lab-pair-voice-about"},
     {label: "family-lab-pair-envelope", about: "family-lab-pair-envelope-about"},
     {label: "family-lab-pair-output", about: "family-lab-pair-output-about"}
   ],

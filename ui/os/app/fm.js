@@ -177,7 +177,7 @@ const needFm = c => fmK(c) >= 0 ? null : ['op.kind', { k: U.op | 0, type: 'FM6' 
 const kOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => isFm(opOf(c, a.k | 0));
 const genK = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const k = fmK(c); return { k: k >= 0 ? k : rnd(r, 4) }; };
 C.defs('fm', [
-  { id: 'fm.value', args: { k: 'int', i: 'int' }, label: (c, a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? A.fmLabel(o.type, a.i | 0) : 'AN FM NUMBER'; }, noIcon: 'a field',
+  { id: 'fm.value', whyNot: (c,a) => opOf(c,a.k)?.type === 'FM4' ? 'Four-operator FM is read-only. Load an FM6 sound to edit it.' : 'Choose a number on an FM6 voice.', args: { k: 'int', i: 'int' }, label: (c, a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? A.fmLabel(o.type, a.i | 0) : 'AN FM NUMBER'; }, noIcon: 'a field',
     when: (c, a) => { const o = opOf(c, a.k | 0); return !!o && isFm(o) && a.i >= 0 && a.i < F.LEN[o.type]; }, needs: needFm,
     tip: (c, a) => { const o = opOf(c, a.k | 0); if (!o || !isFm(o)) return 'A number of an FM voice'; const q = param(o.type, a.i | 0); return (q.op ? 'Operator ' + q.op + ': ' : '') + q.p[1]; },
     value: { path: (c, a) => PP(c).concat('ops', a.k, 'fm', a.i), min: () => 0, max: (c, a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? F.MAX[o.type][a.i | 0] : 127; },

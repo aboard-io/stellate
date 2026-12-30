@@ -42,8 +42,8 @@ export interface MainControlBinding {
 
 /** Compiled family declaration bundled for offline browser and workstation hosts. */
 export interface FamilyInstrumentEntry {
-  readonly family: SixInstrumentFamily;
-  readonly id: SixInstrumentFamily;
+  readonly family: SixInstrumentFamily | 'voice';
+  readonly id: SixInstrumentFamily | 'voice';
   readonly path: string;
   readonly preview: number;
   readonly spec: InstrumentSpec & { readonly source: string };
@@ -65,6 +65,7 @@ export interface MainControlLayoutReport {
 
 /** Envelope times (ms) and sustain (%) on a Stellate 88 operator. */
 export interface PatchEnvValues {
+  over?: number;
   a?: number;
   d?: number;
   s?: number;
@@ -77,6 +78,7 @@ export interface PatchOpValues {
   table?: string;
   wave?: number;
   live?: number;
+  level?:number;
   fm?: number[];
   sample?: string | number;
   unison?: number;
@@ -108,8 +110,12 @@ export interface PatchControlValues {
   instrument?: {family:string; id:string; controls:Record<string,number>};
   tuningCents?: number;
   filter?: number;
+  chip?:{rate?:number;voice?:number[]};
+  drv?:{filter?:{rows?:{t?:number;c?:number}[]}};
+  algo?:number;
+  filter2?:number;
   kit?: PatchControlValues[];
-  graph?: unknown;
+  graph?: NativeGraph;
   sampler?: unknown;
   cut?: number;
   res?: number;
@@ -227,18 +233,23 @@ export declare function extractFamilyControls<const Spec extends InstrumentSpec>
 
 /** A main panel and the original SPL declaration for its deep editor. */
 export interface InstrumentEntry {
+  /** Native controls on the complete model below the primary eight. */
+  readonly extra?: readonly InstrumentControl[];
   readonly spec: InstrumentSpec & {readonly source:string};
   readonly panel: InstrumentSpec;
   readonly bindings: readonly MainControlBinding[];
   readonly seed?: PatchOpValues;
   readonly built?: {
     entry:{
-      mc:number; name:string; knobs:string[]; tool:string; cost:number; lines:unknown[]; init:unknown[];
-      code:unknown[]; defaults:number[]; wave:unknown; juice:number; gain:number;
+      mc:number; name:string; knobs:string[]; tool:string; cost:number; lines:number[]; init:number[];
+      code:(number|string)[][]; defaults:number[];
+      wave:{mc:number;name:string;lines:number[];init:number[];code:(number|string)[][]}; juice:number; gain:number;
       graph:{moves:{node:string;param:string;slot:number;lo:number;hi:number;curve:number}[];
-        knobs:string[]; defaults:number[]; nodes:unknown[]; wires:unknown[]; instrument:unknown; juice:number};
+        knobs:string[]; defaults:number[]; nodes:{id:string;type:string;x:number;y:number;p?:Record<string,number>}[];
+        wires:{from:string;out:string|number;to:string;in:string|number}[];
+        instrument:{family:string;next:number;slots:{id:string;name:string;slot:number;start:number}[]}; juice:number};
     };
-    op:unknown; patch:unknown; inserts:string[]; mode:number; name:string;
+    op:PatchEnvValues & {live:number}; patch:PatchControlValues & {glide:number;glideMode:number;keep:number;gain:number}; inserts:string[]; mode:number; name:string;
   };
   readonly path: string;
   readonly preview: number;
@@ -254,13 +265,21 @@ export declare function controlEdit(binding: MainControlBinding, value: number):
 /** First invalid named setting in an incoming track, or the empty string. */
 export declare function soundIssue(track:unknown):string;
 /** Eight main dials with native paths and integer display values, or no dials for an unsupported sound. */
-export declare function instrumentPanel(patch:PatchControlValues): {binding:MainControlBinding;label:string;path:(string|number)[];value:number}[];
+export declare function instrumentPanel(patch:PatchControlValues): {binding:MainControlBinding;label:string;graphKey?:string;name?:string;reason?:string;path:(string|number)[];value:number}[];
 /** Internal input compiled from the approved SPL declarations. */
-export interface InstrumentDeclarations {
-  specs:Record<string,InstrumentEntry['spec']>;
+export interface NativeGraph {
+  nodes:{id:string;type?:string;p?:Record<string,number>;inner?:NativeGraph}[];
+  moves?:{node:string;param:string;slot:number}[];
+}
+export interface InstrumentSources {
+  racks?: {params:[string,string,string,number,number][];byTable:Record<string,number[]>};
+  sources:Record<string,string>;
   main:Record<string,string[]>;
   seeds:Record<string,PatchOpValues>;
   families:Record<string,Omit<InstrumentEntry,'spec'|'panel'>>;
 }
 /** Pass a native sound through its main panel. Legacy sounds with no panel are copied read-only. */
 export declare function projectNativeSound(sound:PatchControlValues,edits?:Readonly<Record<string,number>>):PatchControlValues;
+
+/** All edits for one dial, including activation of its signal path. Apply together. */
+export declare function controlEdits(patch:PatchControlValues, binding:MainControlBinding, value:number): {path:(number|string)[];value:number}[];

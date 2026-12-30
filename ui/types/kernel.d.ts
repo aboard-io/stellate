@@ -228,6 +228,8 @@ interface Song extends SongData { /** who stands on the stage hears this room (o
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
+  replaceSound(path:Path,value:unknown):Op;
+  isSoundLoad(op:Op):boolean;
   clone<T>(x: T): T;
   /** X made again as this page's own, where a room's page made it (a room that is held is never let go) */
   ours<T>(x: T): T;
@@ -257,7 +259,7 @@ interface RawSong {
   fold?: unknown[]; media?: unknown; recordings?: unknown; clips?: unknown; loop?: unknown;
   band?: { genre?: string; moreLike?: { to?: string }; members?: number[]; added?: { track: number }[] } | null | undefined;
   buses?: Bus[]; mix?: SongMix; loops?: SongLoop[] | undefined; cubes?: unknown[]; tapeTable?: Song['tapeTable'];
-  userSamples?: { index: number; right?: string | undefined; wrap?: boolean | undefined; zone?: Record<string, unknown> | undefined }[];
+  userSamples?: { index: number; right?: string | undefined; wrap?: boolean | undefined; zone?: {peak?:number; sfz?:number; group?:string; root?:number; lo?:number; hi?:number; vel?:number; rr?:number; tune?:number; loop?:number[] | null} | undefined }[];
 }
 
 /** a scene's music (names.js): tracks playing notes, how full, whether the drums play */

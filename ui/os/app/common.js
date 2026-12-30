@@ -243,11 +243,11 @@ A.presetOps = (cx, rec) => {
     const kit = rec.kit ? rec.kit.map((p, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(p)))) : A.INIT.kit();
     while (kit.length < M.MIN_PADS) kit.push(Object.assign(A.INIT.patch(), { name: 'PAD ' + (kit.length + 1), note: 36 + kit.length }));
     if (tr.mode !== 3) ops.push(O.set(P.concat('mode'), 3));
-    ops.push(O.set(P.concat('kit'), kit.slice(0, M.MAX_PADS)));
+    ops.push(O.replaceSound(P.concat('kit'), kit.slice(0, M.MAX_PADS)));
   } else if (want === 'pad') { // (a kit's pad keeps its own note, the pitch it plays at, as a whole kit loaded does: its sound as made)
     const pad = cx.pad != null ? cx.pad : A.U.pad, own = rec.name.includes(' · ') && rec.patch && typeof rec.patch.note === 'number' ? rec.patch.note : 36 + pad;
-    ops.push(O.set(P.concat('kit', pad), Object.assign(L.patchFrom(/** @type {PresetRec} */ (rec)), { note: own }))); }
-  else if (want === 'patch') ops.push(O.set(P.concat('patch'), L.patchFrom(/** @type {PresetRec} */ (rec))));
+    ops.push(O.replaceSound(P.concat('kit', pad), Object.assign(L.patchFrom(/** @type {PresetRec} */ (rec)), { note: own }))); }
+  else if (want === 'patch') ops.push(O.replaceSound(P.concat('patch'), L.patchFrom(/** @type {PresetRec} */ (rec))));
   else if (want === 'insert') ops.push(...A.insertOps(t, list => {
     const slot = cx.slot || 0, x = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert)));
     if (slot < 0 || slot >= 15) return list;
@@ -331,7 +331,7 @@ A.presetPicker = (cx = {}) => {
   else if (want === 'pad') { kind = 'patches'; list = pads().concat(rom('patches'), users('patches').map(shape)).filter(p => p.patch && !p.patch.instrument && (p.cat && (/DRUM|PERC|KIT/i.test(p.cat) || p.name.includes(' · ')))); }
   else if (want === 'patch') { kind = 'patches'; list = rom('patches').concat(users('patches')).filter(p => 'patch' in p &&
     // (a drum with a pitch is played on the keys as well as on a pad)
-    (p.group === 'Tuned drum' || !/^(DRUMS?|PERC)$/i.test(p.cat || ''))); }
+    (p.group === 'Tuned drum' || p.patch?.ops?.[0]?.type==='HAND' || !/^(DRUMS?|PERC)$/i.test(p.cat || ''))); }
   else if (want === 'insert') { kind = 'inserts'; list = rom('inserts').concat(users('inserts')).filter(p => p.insert); }
   else if (want === 'fx') { kind = 'fx'; list = rom('fx').concat(users('fx').map(shape)).filter(p => p.slot); }
   else if (want === 'mangles') { // (a set fits when this track can run every mangle in it; cx.all: the ones that do not too, marked)

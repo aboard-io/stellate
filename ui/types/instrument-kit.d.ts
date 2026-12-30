@@ -10,5 +10,5 @@ interface Window {
   S88InstrumentKit: S88InstrumentKitApi;
   S88DrumZones: S88DrumZoneRow[];
   S88InstrumentSpecs: Record<string, S88InstrumentSpecEntry>;
-  S88InstrumentFamilies: Record<S88SixInstrumentFamily, S88FamilyInstrumentEntry>;
+  S88InstrumentFamilies: Record<S88SixInstrumentFamily | 'voice', S88FamilyInstrumentEntry>;
 }

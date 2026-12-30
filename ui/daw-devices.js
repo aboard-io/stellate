@@ -47,23 +47,32 @@ function primary(t) {
   if (!tr) return [];
   const drum = tr.mode === 3;
   const patch = drum ? tr.kit?.[U.pad] : tr.patch;
-  if (!kit || !patch || tr.host && tr.host.id !== 'rack' || tr.mode === 4) return [];
-  const id = kit.instrumentId(patch);
+  if (!kit || !patch || !drum && tr.host && tr.host.id !== 'rack' || tr.mode === 4) return [];
+  const id = drum?'drums':kit.instrumentId(patch);
   if (!id) return [];
-  if (id === 'rack') {
-    const rack = W.S88Hosts.at(S(),t);
-    const moves = S().micro?.[rack?.design]?.graph?.moves;
-    if (!moves || !kit.instrumentRegistry.rack?.built?.entry.graph.moves.every(m =>
-      moves.some(q => q.slot === m.slot && q.node === m.node && q.param === m.param))) return [];
-  }
+  const rack = id==='rack' && W.S88Hosts.at(S(),t);
+  const graph = rack && S().micro?.[rack.design]?.graph;
+  const native = drum ? {kit:[patch]} : graph ? {...patch,graph} : patch;
   const base = ['tracks',t,...(drum ? ['kit',U.pad] : ['patch'])];
-  const list = kit.instrumentPanel(patch).map(({binding:b,label,path,value}) => {
-    const title = W.S88L10n.fromKey(label);
-    return K(title,base.concat(path),{min:b.min,max:b.max,def:b.def,value,step:1,color:color(t),
+  const list = kit.instrumentPanel(native).map(({binding:b,label,name,path,value,reason,graphKey}) => {
+    const title = name || W.S88L10n.fromKey(label);
+    if (reason) return h('span',{class:'pl-q','aria-disabled':'true',title},reason);
+    const address=graphKey ? ['micro',rack.design,...path] : base.concat(path);
+    return K(title,address,{min:b.min,max:b.max,def:b.def,value,step:1,color:color(t),
       format:(/** @type {number} */ v) => kit.formatControlValue(b,Math.round(v)),
       set:(/** @type {number} */ v,/** @type {string} */ drag) => {
-        const edit = kit.controlEdit(b,Math.round(v));
-        g.edit([W.S88Ops.set(base.concat(edit.path),edit.value)],title,drag);
+        if (graphKey) {
+          const knob=W.S88Hosts.knob(S(),t,graphKey);
+          if (!knob) return;
+          const edit=kit.controlEdit(b,Math.round(v));
+          const result=W.S88Hosts.setOps(S(),t,graphKey,edit.value*knob.scale);
+          if(result.error) W.S88Host.say(result.error);
+          else g.edit(result.ops,title,drag);
+          return;
+        }
+        const live=W.S88Ops.get(S(),base);
+        const edits=kit.controlEdits(live,b,Math.round(v));
+        g.edit(edits.map(edit=>W.S88Ops.set(base.concat(edit.path),edit.value)),title,drag);
       }});
   });
   return [{id:'primary'+t,name:nameOf(t),most:8,cls:'inst',sections:[{list}],acts:[
@@ -77,7 +86,18 @@ function instrument(t) {
   if (!tr) return [];
   if (!U.wide) {
     const panel = primary(t);
-    if (panel.length) return panel;
+    if (panel.length) {
+      if (tr.mode===3 && g.soundCards) {
+        const selector=g.soundCards(true).find(q=>q.id && !ELSEWHERE.test(q.id));
+        return selector?[selector,...panel]:panel;
+      }
+      if (W.S88DawVoice?.singing(t)) return [...panel,...W.S88DawSinger.panel(g,t)];
+      if (g.soundCards && tr.patch?.ops && !tr.patch.ops[0]?.live) {
+        const cards=g.soundCards(false).filter(q=>q.id && !ELSEWHERE.test(q.id));
+        return [...panel,...cards];
+      }
+      return panel;
+    }
   }
   if (W.S88DawVoice.singing(t)) {
     const cards = W.S88DawSinger.panel(g, t);

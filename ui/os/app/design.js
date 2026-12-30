@@ -379,6 +379,18 @@ A.installEffect=(c,p)=>{
   showInsert(c,entry);
   return true;
 };
+/** @param {CommandArgs} a @param {string} type */
+const kindIssue=(a,type)=>{
+  const target={k:a.k??U.op,type};
+  return C.when('op.kind',target) ? '' : C.whyNot('op.kind',target);
+};
+/** @param {CommandArgs} a */
+const printIssue=a=>{
+  const o=A.patch()?.ops?.[U.op];
+  if (!o || a.live && !U.op) return '';
+  const family=M.operatorFamily(o) || M.operatorFamily(A.patch()?.ops?.[0]);
+  return family && family!==(a.live?'rack':'cubic') ? 'Replace the sound to change instrument family.' : '';
+};
 A.voiceTargetError=(c,i)=>{
   if (!c.tr || c.tr.mode===4) return 'Choose a synth track';
   if (c.drum && !c.tr.kit?.[U.pad]) return 'Choose a drum pad';
@@ -388,7 +400,7 @@ A.voiceTargetError=(c,i)=>{
   return '';
 };
 /** @param {CommandCtx} c @param {MicroProg} p @param {number} i @param {string[]} frames */
-function printVoice(c,p,i,frames) {
+function printVoice(c,p,i,frames,live=false) {
   const sets=tabs(c.s), k=sets.findIndex(x=>x.design===i);
   let name=k>=0 ? sets[k].name : p.name.slice(0,24);
   if (k<0) {
@@ -400,10 +412,14 @@ function printVoice(c,p,i,frames) {
     }
   }
   const set={name,frames,design:i};
-  const op={...A.patch().ops[U.op],type:'TABLE',table:name};
+  const was=A.patch(), initial=live && !U.op ? D.initPatch() : was;
+  if (initial!==was) Object.assign(initial,{filter:0,name});
+  const op={...initial.ops[U.op],type:'TABLE',table:name,live:live?1:0};
   if (MC.readsShape(p.graph)) op.pos=Math.round((p.defaults?.[0] ?? 0)*127/100);
   if (!op.morph) op.morph=D.newMorph();
-  return [k>=0 ? O.set(['tables',k],set) : O.insert(['tables'],sets.length,set),O.set(A.tableOpPath(),op)];
+  const sound=A.soundPath(c);
+  const patch=O.apply(initial,O.set(['ops',U.op],op));
+  return [k>=0 ? O.set(['tables',k],set) : O.insert(['tables'],sets.length,set),(initial===was?O.set:O.replaceSound)(sound,patch)];
 }
 A.keepVoice=(p,frames)=>{
   const c=C.ctx(), i=progs(c.s).length;
@@ -474,8 +490,8 @@ C.defs('design', [
   { id: 'design.instrument', args: { inst: 'obj', k: 'int?' }, label: 'INSTRUMENT', icon: 'T_BUILT',
     tip: 'Give the selected operator the instrument a script built',
     gen: () => null,
-    when: (c, a) => !!c.tr && c.tr.mode !== 4 && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.builtIssue(a.inst),
-    whyNot: (c, a) => !c.tr || c.tr.mode === 4 ? 'Choose a synth track' : !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.builtIssue(a.inst),
+    when: (c, a) => !!c.tr && c.tr.mode !== 4 && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.builtIssue(a.inst) && !kindIssue(a,'BUILT'),
+    whyNot: (c, a) => !c.tr || c.tr.mode === 4 ? 'Choose a synth track' : !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.builtIssue(a.inst) || kindIssue(a,'BUILT'),
     run: async (c, a) => {
       const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, inst = JSON.parse(JSON.stringify(a.inst));
       delete inst.slots;
@@ -494,8 +510,8 @@ C.defs('design', [
   { id: 'design.net', args: { net: 'obj', k: 'int?' }, label: 'NET', icon: 'link',
     tip: 'Give the selected operator a patch of units, cables and joints',
     gen: () => null,
-    when: (c, a) => !!c.tr && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.netIssue(a.net),
-    whyNot: (c, a) => !c.tr || !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.netIssue(a.net),
+    when: (c, a) => !!c.tr && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.netIssue(a.net) && !kindIssue(a,'NET'),
+    whyNot: (c, a) => !c.tr || !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.netIssue(a.net) || kindIssue(a,'NET'),
     run: async (c, a) => { // (docs/MODELLER-GUIDE.md; the engine's word on it, net.check)
       const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, net = JSON.parse(JSON.stringify(a.net));
       if (net.v == null) net.v = 2;
@@ -696,18 +712,18 @@ C.defs('design', [
     get: (c, a) => ((A.designProg(c.s) || {}).defaults || [0, 50, 50, 50])[clamp(a.k | 0, 0, 3)] | 0,
     gen: (c, r) => ({ k: 1 + rnd(r, 3), value: rnd(r, 101) }),
     run: (c, a) => editGraph(c, g => { const d = (g.defaults || [0, 50, 50, 50]).slice(0, 4); while (d.length < 4) d.push(50); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(+a.value || 0), 0, 100); g.defaults = d; }) },
-  { id: 'design.use', args: {}, label: 'USE', icon: 'link',
-    when: c => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
-      if (t === 'VOICE') return !p.error && !!p.wave && !A.voiceTargetError(c,U.design.prog);
+  { id: 'design.use', args: {live:'bool?'}, label: 'USE', icon: 'link',
+    when: (c,a) => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
+      if (t === 'VOICE') return !p.error && !!p.wave && !printIssue(a) && !A.voiceTargetError(c,U.design.prog);
       return t === 'MUSIC EFFECT' ? !!c.tr : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : !!p.px && p.px.length > 0 && !p.error; },
-    whyNot: c => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'No track to put it on'; },
+    whyNot: (c,a) => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || printIssue(a) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'No track to put it on'; },
     tip: c => { const p = A.designProg(c.s), ch = (vidApi() ? vidApi().ui().sel : 0) + 1;
       if (p && toolOfProg(p) === 'VOICE') return 'Use on operator ' + 'ABCD'[U.op];
       if (p && toolOfProg(p) === 'MANGLER') return 'Use on ' + (c.pat ? 'pattern ' + c.pat.name : 'the pattern');
       if (!p || toolOfProg(p) === 'MUSIC EFFECT') return 'Use on ' + (c.tr ? c.tr.name : 'the track');
       return 'Use on channel ' + ch; },
     gen: () => ({}),
-    run: c => {
+    run: (c,a) => {
       const p = /** @type {MicroProg} */ (A.designProg(c.s)), i = U.design.prog;
       if (toolOfProg(p) === 'VOICE') {
         const frames=voiceFrames(p);
@@ -718,7 +734,7 @@ C.defs('design', [
         const full = p.graph && window.S88RackFx.crowded({ ...c.s, tracks }, i, p.graph, c.t);
         if (full) { Host.say(full + '.'); return false; }
         Host.say(p.name+' on '+c.tr.name+', operator '+'ABCD'[U.op]);
-        return printVoice(c,p,i,frames).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
+        return printVoice(c,p,i,frames,!!a.live).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
       }
       if (toolOfProg(p) === 'MANGLER') { // at the end of the pattern's chain, its settings where the design starts them
         const d = p.defaults || [64, 64, 64, 64], m = { type: 'USER', on: 1, prog: i, p: { k1: d[0], k2: d[1], k3: d[2], k4: d[3] } };

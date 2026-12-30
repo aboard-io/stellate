@@ -55,9 +55,16 @@ const brought = (/** @type {any} */ q) => !!q && q.rack === 1;
  * rack's design, for a patch whose own has gone from the song), vec? [on, x, y, orbit], brought? }. What it had of the others goes. None when
  * the song has no room for it @param {any} song @param {number} t @param {any} w @returns {any[]} */
 const soundOps = (song, t, w) => {
-  const tr = song.tracks[t], ops = /** @type {any[]} */ ([]), set = (/** @type {string} */ k, /** @type {any} */ v) => { if (!same(tr[k], v)) ops.push(O().set(['tracks', t, k], v)); };
+  const tr = song.tracks[t];
+  /** @type {Op[]} */
+  const ops=[];
+  /** @param {string} k @param {unknown} v */
+  const set=(k,v)=>{
+    if (!same(tr[k],v)) ops.push((k==='patch'||k==='kit'?O().replaceSound:O().set)(['tracks',t,k],v));
+  };
   const setting = w.patch?.instrument;
-  if (setting) {
+  if (setting && M().soundIssue(w)) return [];
+  if (setting && !Object.hasOwn(M().INSTRUMENTS,setting.id)) {
     const K = window.S88InstrumentKit, entry = K.instrumentRegistry[setting.id];
     if (!entry || entry.family !== setting.family || 'ops' in w.patch || 'algo' in w.patch) return [];
     if (entry.seed) {
@@ -76,7 +83,7 @@ const soundOps = (song, t, w) => {
       if (entry.family === 'drums') {
         const kit = Array.from({length:8}, (_,i) => ({...native, note:36+i, name:'DRUM '+(i+1),
           ops:[{...native.ops?.[0],wave:i}]}));
-        return soundOps(song,t,{kit}).concat(O().set(['tracks',t,'patch'],null));
+        return soundOps(song,t,{kit}).concat(O().replaceSound(['tracks',t,'patch'],null));
       }
       return soundOps(song,t,{patch:native});
     }
@@ -776,7 +783,7 @@ function checkFace(g, name) {
 }
 /** what puts a preset's data on track T: { ops } or { error } @param {any} song @param {number} t @param {any} d */
 const presetOps = (song, t, d) => {
-  if (d.id === 'drums') { const tr = song.tracks[t]; if (!Array.isArray(d.kit)) return { error: 'It has no kit', ops: [] }; return { ops: [O().set(['tracks', t, 'kit'], clone(d.kit).map(M().patch))].concat(tr.mode === 3 ? [] : [O().set(['tracks', t, 'mode'], 3)], tr.host ? [O().set(['tracks', t, 'host'], null)] : []) }; }
+  if (d.id === 'drums') { const tr = song.tracks[t]; if (!Array.isArray(d.kit)) return { error: 'It has no kit', ops: [] }; return { ops: [O().replaceSound(['tracks', t, 'kit'], clone(d.kit).map(M().patch))].concat(tr.mode === 3 ? [] : [O().set(['tracks', t, 'mode'], 3)], tr.host ? [O().set(['tracks', t, 'host'], null)] : []) }; }
   if (d.id !== 'rack') { const ops = mountOps(song, t, d.id, d); return ops.length ? { ops } : { error: 'It cannot go on this track', ops }; }
   if (!d.graph || !Array.isArray(d.graph.nodes) || !Array.isArray(d.graph.wires)) {
     return { error: msg('rack-make-no-rack'), ops: [] };

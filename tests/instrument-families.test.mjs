@@ -48,8 +48,7 @@ const { S88Spl } = language();
 /** @param {string} rel */
 const read = rel => readFileSync(new URL('../' + rel, import.meta.url), 'utf8');
 
-/** @type {Record<SixInstrumentFamily, { family: SixInstrumentFamily; id: SixInstrumentFamily; path: string; preview: number; bindings: MainControlBinding[] }>} */
-const manifest = JSON.parse(read('kits/instrument-kit/families.json'));
+const manifest = Object.fromEntries(SIX_INSTRUMENT_FAMILIES.map(id=>[id,InstrumentKit.instrumentRegistry[id]]));
 
 /** @type {{ S88InstrumentKit?: typeof import('../kits/instrument-kit/index.mjs'); S88InstrumentSpecs?: Record<string, InstrumentSpec & { readonly source: string }>; S88InstrumentFamilies?: Record<SixInstrumentFamily, FamilyInstrumentEntry> }} */
 const browserWindow = {};
@@ -84,7 +83,8 @@ test('all six families are declared in SPL, registered in InstrumentKit, and bun
   assert.equal(InstrumentKit.SIX_INSTRUMENT_FAMILIES, SIX_INSTRUMENT_FAMILIES);
   assert.equal(InstrumentKit.MAIN_CONTROL_SLOTS, MAIN_CONTROL_SLOTS);
   assert.deepEqual(Object.keys(manifest), [...SIX_INSTRUMENT_FAMILIES]);
-  assert.deepEqual(Object.keys(bundledFamilies), [...SIX_INSTRUMENT_FAMILIES]);
+  assert.deepEqual(Object.keys(bundledFamilies), [...SIX_INSTRUMENT_FAMILIES,'voice']);
+  assert.equal(existsSync(new URL('../kits/instrument-kit/families.json',import.meta.url)),false);
   assert.deepEqual([...browserKit.SIX_INSTRUMENT_FAMILIES], [...SIX_INSTRUMENT_FAMILIES]);
   assert.deepEqual(JSON.parse(JSON.stringify(browserKit.MAIN_CONTROL_SLOTS)), JSON.parse(JSON.stringify(MAIN_CONTROL_SLOTS)));
 
@@ -94,6 +94,7 @@ test('all six families are declared in SPL, registered in InstrumentKit, and bun
 
   for (const familyId of SIX_INSTRUMENT_FAMILIES) {
     const entry = manifest[familyId];
+    assert.ok(entry);
     const bundled = bundledFamilies[familyId];
     assert.equal(entry.family, familyId);
     assert.equal(entry.id, familyId);
@@ -304,6 +305,10 @@ test('every registered panel binds the actual eight destinations and refuses rel
   assert.deepEqual(new Set(starters.map(e => e.family)),new Set(InstrumentKit.INSTRUMENT_FAMILIES));
   for (const entry of Object.values(registry)) {
     const {panel,bindings} = entry;
+    if (!entry.seed) {
+      assert.deepEqual(new Set([...panel.controls,...entry.extra??[]].filter(c=>entry.spec.controls.includes(c))),new Set(entry.spec.controls));
+      assert.equal(panel.groups?.[3]?.label,'family-lab-pair-output');
+    }
     assert.ok(validateMainControlLayout(panel,bindings).ok,entry.id);
     assert.equal(bindings[6]?.key,'level');
     assert.match(bindings[7]?.key ?? '',/^tun(e|ing)$/);
@@ -501,6 +506,7 @@ test('invalid open, in-place retagging and nested legacy edits are refused witho
   const saved = JSON.stringify(M.song), audio = await hear(60);
   assert.ok(audio.some(x=>Math.abs(x)>.001));
   assert.equal(C.when('fm.value',{k:0,i:0,value:2}),false);
+  assert.match(C.whyNot('fm.value',{k:0,i:0,value:2}),/read-only/);
   for (const path of [['ops',0,'fm',0],['n9Mat',0,3],['algo']])
     assert.equal(Doc.dispatch([O.set(['tracks',0,'patch',...path],2)],{label:'retired'}),false);
   assert.ok(await C.exec('instrument.load',{id:'analog'}));
@@ -605,4 +611,79 @@ test('six edited settings coexist and each replacement undoes the entire change'
   }
   assert.deepEqual(schema.validate(M.song),[]);
   assert.equal(M.song.tracks[5].mode,3);
+});
+
+test('a family is fixed across fresh, silent, secondary and aggregate operator writes',async () => {
+  await init(1);
+  await C.exec('instrument.load',{id:'analog'});
+  const saved = JSON.stringify(M.song);
+  /** @type {[string,object][]} */
+  const cases=[
+    ['op.put',{k:0,op:{type:'SAMPLE'},fresh:true}],
+    ['patch.set',{fields:[[['ops',0,'type'],'SAMPLE']]}],
+    ['op.kind',{k:0,type:'OFF'}],['op.kind',{k:1,type:'SAMPLE'}],
+    ['sound.voice',{k:1,op:{type:'FM6'}}]
+  ];
+  for(const [id,args] of cases) {
+    assert.equal(C.when(id,args),false);
+    assert.match(C.whyNot(id,args),/replace|family/i);
+  }
+  const song=JSON.parse(saved);
+  song.tracks[0].patch.ops[0].type='SAMPLE';
+  for(const path of [[],['tracks'],['tracks',0],['tracks',0,'patch','ops'],['tracks',0,'patch','ops',0]]) {
+    assert.equal(Doc.dispatch([O.set(path,O.get(song,path))],{label:'swap'}),false);
+    assert.equal(JSON.stringify(M.song),saved);
+  }
+  song.tracks[0].layers=[{patch:{instrument:{id:'missing',family:'model',controls:{}}}}];
+  const e=await engine(M.song);
+  assert.equal(e.call('setSong',JSON.stringify(song)),false);
+  const analog=registry.analog;
+  assert.ok(analog);
+  await assert.rejects(readInstrumentState(analog.spec.source+'\nlet instrument_native = "{"',analog.panel,S88Spl),
+    e=>isTaggedError(e,'SYNTAX_ERROR','native'));
+});
+
+
+test('the original routing algorithms load, Neural settings stay in old songs',async () => {
+  await init(1);
+  C.exec('track.mode',{v:0});
+  const routed=patchesBank.filter(p=>p.patch.algo!=null && p.patch.algo!==11);
+  assert.equal(routed.length,29);
+  for (const {name} of [...routed,{name:'Bird on a cello'}]) {
+    const args={for:'patch',name};
+    assert.ok(C.exec('preset.load',args),name+' '+C.whyNot('preset.load',args));
+  }
+  assert.equal(C.exec('patch.set',{fields:[[['n9Mat',0,3],14]]}),false);
+  assert.match(C.whyNot('patch.set',{fields:[[['n9Mat',0,3],14]]}),/read-only/);
+  for (const name of ['Answered piano','Touch matrix','Touch coupled']) {
+    const args={for:'patch',name};
+    assert.equal(C.exec('preset.load',args),false);
+    assert.match(C.whyNot('preset.load',args),/no patch/i);
+  }
+});
+
+test('rack moves follow graph destinations after slot reordering',async () => {
+  await init(1);
+  await C.exec('instrument.load',{id:'rack'});
+  const tr=M.song.tracks[0], graph=structuredClone(M.song.micro[Hosts.at(M.song,0).design].graph);
+  const p={...tr.patch,graph};
+  const before=InstrumentKit.instrumentPanel(p);
+  const cutoff=graph.moves.find((/** @type {{slot:number}} */ m)=>m.slot===0);
+  const other=graph.moves.find((/** @type {{slot:number}} */ m)=>m.slot===5);
+  cutoff.slot=5;
+  other.slot=0;
+  assert.deepEqual(before[0]?.path,['rack',0]);
+  assert.deepEqual(InstrumentKit.instrumentPanel(p)[0]?.path,['rack',5]);
+  assert.equal(C.exec('op.live',{k:0}),false);
+  assert.ok(C.whyNot('op.live',{k:0}));
+});
+
+test('a model design cannot replace a sampler through an operator command',async () => {
+  await init(1);
+  assert.ok(await C.exec('instrument.load',{id:'sampler'}));
+  const before=JSON.stringify(M.song);
+  const args={k:0,net:{v:2,name:'Reed',slots:[{unit:'fold'}]}};
+  assert.equal(C.when('design.net',args),false);
+  assert.match(C.whyNot('design.net',args),/replace|family/i);
+  assert.equal(JSON.stringify(M.song),before);
 });

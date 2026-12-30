@@ -272,7 +272,7 @@ Doc.load = (song, o = {}) => {
   const problem = singLimit(s);
   if (problem) { Doc.onRefused?.(problem); return false; }
   if (unsupported.length) return refuse(o, O.set([], s), unsupported);
-  if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
+  if (o.undoable && M.song) return Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
   // A fresh load bypasses dispatch and its checks.
   if (s.theory?.own !== undefined) {
     const errors = S.validate(s).filter(e => e.startsWith('theory.'));

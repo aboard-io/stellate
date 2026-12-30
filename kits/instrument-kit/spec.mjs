@@ -59,10 +59,17 @@ const bindingFields = ['index', 'role', 'key', 'target', 'unit', 'min', 'max', '
 const VALID_UNITS = new Set(['Hz', '%', 'ms', 'dB', 'cents']);
 /** @typedef {import('./index.d.ts').InstrumentEntry} InstrumentEntry */
 const catalog = declarations;
+/** Read only generator-verified literal SPL. No script evaluation at panel open.
+ * @param {string} source @returns {InstrumentEntry['spec']} */
+function literalSpec(source) {
+  const literal = source.slice(source.indexOf('let instrument_spec = ')+22,source.indexOf('\n}')+2);
+  return {...JSON.parse(literal.replace(/#.*$/gm,'').replace(/(\w+):/g,'"$1":')),source};
+}
 
 /** Compile physical destinations separately from the original model editor. @param {string} id @returns {InstrumentEntry} */
 function entryFor(id) {
-  const spec = catalog.specs[id];
+  const source = catalog.sources[id];
+  const spec = source && literalSpec(source);
   if (!spec) throw badType('UNKNOWN_VALUE','id','Unknown instrument');
   const family = catalog.families[id];
   const seed = catalog.seeds[id];
@@ -70,7 +77,11 @@ function entryFor(id) {
   const targets = catalog.main[id];
   if (!targets) throw badType('UNKNOWN_VALUE','id','Missing panel');
   const controls = targets.map((target,i) => {
-    const control = target.startsWith('model.') ? spec.controls.find(c => c.key === target.slice(6)) : catalog.specs['analog']?.controls[i];
+    const control = target.startsWith('model.') ? spec.controls.find(c => c.key === target.slice(6)) :
+      target==='patch.drive'?instrumentRegistry['voice']?.spec.controls[2]:
+      target==='patch.age'?instrumentRegistry['voice']?.spec.controls[3]:
+      target==='patch.cut'?instrumentRegistry['analog']?.spec.controls[0]:
+      instrumentRegistry['analog']?.spec.controls[i];
     if (!control) throw badType('UNKNOWN_VALUE','target',target);
     return control;
   });
@@ -80,13 +91,24 @@ function entryFor(id) {
     if (!c || !slot) throw badType('INVALID_TYPE','bindings','Missing control');
     const {key,min,max,def} = c;
     return {index,role:slot.role,key,target,min,max,def,
-      unit:(index === 6 ? 'dB' : index === 7 ? 'cents' : '%')};
+      unit:(target==='patch.cut'?'Hz':index === 6 ? 'dB' : index === 7 ? 'cents' : '%')};
   });
-  return {id,family:spec.family,path:'ui/spl/instruments/'+id+'.spl',preview:spec.preview ?? 60,spec,panel:{...spec,controls},bindings};
+  const groups=['main-tone','main-source','main-time','pair-output'].map(key=>({
+    label:'family-lab-'+key,about:'family-lab-'+key+'-about'
+  }));
+  const extra=spec.controls.filter(c=>!controls.includes(c));
+  const {source:_source,...presentation}=spec;
+  return {id,extra,family:spec.family,path:'ui/spl/instruments/'+id+'.spl',preview:spec.preview ?? 60,spec,panel:{...presentation,controls,groups},bindings};
 }
 /** @type {Readonly<Record<string,InstrumentEntry>>} */
-export const instrumentRegistry = Object.freeze(Object.fromEntries(Object.keys(catalog.specs).map(id => [id,entryFor(id)])));
-const VALID_TARGETS = new Set(Object.values(instrumentRegistry).flatMap(e => e.bindings.map(b=>b.target)));
+export const instrumentRegistry = Object.freeze(Object.defineProperties({},Object.fromEntries(
+  Object.keys(catalog.sources).map(id => {
+    /** @type {InstrumentEntry | undefined} */
+    let cached;
+    return [id,{enumerable:true,get:()=>cached ??= entryFor(id)}];
+  }))));
+const VALID_TARGETS = new Set([...Object.values(catalog.main).flat(),...Object.values(catalog.families).flatMap(e=>e.bindings.map(b=>b.target)),
+  'op.effort','op.singRing','op.posY','op.breath','op.fm.79','patch.cut2','patch.crush','patch.res2','op.env.r']);
 /**
  * @param {unknown} value
  * @returns {value is MainControlUnit}
@@ -451,7 +473,9 @@ export async function readInstrumentState(source, spec, spl) {
   if (!vars.has('instrument_native')) return restored;
   const encoded = vars.get('instrument_native');
   if (typeof encoded !== 'string') throw badType('INVALID_TYPE','native','Expected a native snapshot.');
-  const native = JSON.parse(encoded);
+  let native;
+  try { native = JSON.parse(encoded); }
+  catch { throw badSyntax('SYNTAX_ERROR','native','The saved instrument data is not valid JSON.'); }
   if (!native || instrumentId(native) !== restored.id) throw badType('INVALID_TYPE','native','Wrong native instrument.');
   return {...restored,native};
 }
@@ -555,7 +579,7 @@ function parseBinding(raw, path) {
   }
   const key = checkKey(rec.get('key'), `${path}.key`);
   const target = rec.get('target');
-  if (typeof target !== 'string' || !VALID_TARGETS.has(target)) {
+  if (typeof target !== 'string' || !(VALID_TARGETS.has(target)||/^patch\.ops\.[1-3]\.(env\.[ad]|fine)$/.test(target))) {
     throw badType('UNKNOWN_VALUE', `${path}.target`, 'Expected a supported song patch or rack target.');
   }
   const unit = rec.get('unit');
@@ -752,7 +776,7 @@ export function validateMainControlLayout(spec, bindings) {
           issues.push({ path: `${bPath}.unit`, code: 'UNKNOWN_VALUE', message: 'Expected unit Hz, %, ms, dB, or cents.' });
         }
         const target = bRec.get('target');
-        if (typeof target !== 'string' || !VALID_TARGETS.has(target)) {
+        if (typeof target !== 'string' || !(VALID_TARGETS.has(target)||/^patch\.ops\.[1-3]\.(env\.[ad]|fine)$/.test(target))) {
           issues.push({ path: `${bPath}.target`, code: 'UNKNOWN_VALUE', message: 'Expected a supported song patch or rack target.' });
         } else if (seenTargets.has(target)) {
           issues.push({ path: `${bPath}.target`, code: 'DUPLICATE_VALUE', message: 'Duplicate binding target: ' + target + '.' });
@@ -785,7 +809,7 @@ export function validateMainControlLayout(spec, bindings) {
  * @returns {string}
  */
 export function formatControlValue(binding, value) {
-  const clean = parseBinding(binding, 'binding');
+  const clean = destinations.has(binding)?binding:parseBinding(binding, 'binding');
   const v = checkValue({ key: clean.key, min: clean.min, max: clean.max }, value, 'value');
   if (clean.unit === 'Hz') {
     const span = Math.max(1, clean.max - clean.min);
@@ -815,20 +839,183 @@ export function instrumentId(patch) {
   const op = patch.ops?.[0];
   if (patch.kit) return 'drums';
   if (patch.sampler) return 'sampler';
+  const family=operatorFamily(op);
+  return family && Object.hasOwn(catalog.seeds,family) ? family : null;
+}
+
+/** @param {{type?:string,table?:string,live?:number}|undefined} op */
+function operatorFamily(op) {
   switch (op?.type) {
     case 'OSC': case 'PD': return 'analog';
-    case 'TABLE': return op.live && patch.rack ? 'rack' :
+    case 'TABLE': return op.live ? 'rack' :
       ['BASICS','COMBINED','PD'].includes(op.table || '') ? 'analog' : 'cubic';
-    case 'FM6': return 'fm';
+    case 'FM': case 'FM6': return 'fm';
+    case 'GUITAR': case 'PHYS': case 'HAND': case 'WIND': case 'BRASS': case 'PLUCK':
+    case 'STRUCK': case 'BUILT': case 'WILD': case 'NET': case 'ADD': case 'CHAOS':
+    case 'SHAPER': return 'analog';
+    case 'SPLICE': return 'sampler';
+    case 'VECTOR': return 'cubic';
+    case 'FORMANT': return 'voice';
+    case 'FM4': return 'fm4';
     case 'SAMPLE': case 'SPECTRA': return 'sampler';
     case 'VOICE': return 'voice';
     case 'DRUM': return 'drums';
-    default: return null;
+    default: return op?.type && op.type!=='OFF' ? op.type : null;
   }
+}
+
+// The family keys are stable in saved SPL. The visible label and destination follow
+// the actual source, including a sampled or modelled drum on the selected pad.
+/** @param {PatchControlValues} p @param {MainControlBinding} b @returns {MainControlBinding} */
+function resolve(p,b) {
+  const o=p.ops?.[0], kind=o?.type, i=b.index;
+  if (!kind || p.instrument) return b;
+  const common=['patch.cut','patch.res','patch.drive','patch.age','op.env.a','op.env.d','patch.level','op.fine'];
+  let target;
+  if (kind==='TABLE' && o.live) return rackBinding(p,b);
+  const drumPanel=instrumentRegistry['drums']?.bindings[i]===b;
+  if (drumPanel && kind!=='DRUM') {
+    target=kind==='SAMPLE' && i===2?'op.start':common[i];
+  } else if (kind==='VOICE' && o.engine===6)
+    target=['patch.cut','patch.res','op.effort','op.singRing','patch.drive','op.breath','patch.level','op.singFine'][i];
+  else if (kind==='FM6') {
+    if(o.fm?.[121]===0) target=['op.pos','op.fb','op.fm.79','op.fm.139','op.env.a','op.posY'][i];
+  } else if (kind==='DRUM') {
+    if(i===4 && (o.wave??0)>0) target='op.env.a';
+    if(i===0 && (p.algo===2 || (o.wave??0)>=39)) target='patch.res';
+  } else if (kind==='SAMPLE') {
+    if(i===5 && o.env?.s===0) target='op.env.d';
+  } else if(kind==='VOICE') {
+    return b;
+  } else if(kind==='TABLE' && !['PD','BASICS','COMBINED'].includes(o.table||'')) {
+    if(i===3 && (!o.table?.includes('CUBE') || o.table==='VOICE OOH CUBE')) target='patch.age';
+  } else if(kind==='OSC' || kind==='TABLE' && o.table!=='PD') {
+    if(p.chip || o.level===0 || kind==='OSC' && (o.wave??0)>=6) target=common[i];
+    if(i===0 && p.drv?.filter?.rows?.length) target='patch.cut2';
+  } else target=common[i];
+  if (i===7 && kind==='WILD' && o.wave===6 && (o.pos??0)>64) target='op.posY';
+  if (kind==='TABLE' && o.table==='NOISE BANDS' && (o.env?.a??0)>=1500 && p.filter===1 && i===1 && b.target==='patch.res') target='patch.crush';
+  // A silent sync master and a modulator do not own the carrier's contour.
+  if ((o.level===0 || kind==='FM' && p.algo===11 && p.ops?.[1]?.type==='OFF') &&
+      (b.target.startsWith('op.env.') || b.target==='op.fine' || target?.startsWith('op.env.') || target==='op.fine')) {
+    const k=p.ops?.findIndex((v,j)=>j>0 && v.type!=='OFF' && v.level!==0)??-1;
+    if(k>0) {
+      const t=target??b.target;
+      return {...b,target:t.replace('op.','patch.ops.'+k+'.'),unit:i===7?'cents':'ms'};
+    }
+  }
+  if (!target || target===b.target) return b;
+  if (['op.effort','op.singRing','op.breath','op.start'].includes(target) && b.max>100)
+    return routed({...b,target,unit:'%'},{path:['ops',0,target.slice(3)],label:'',lo:0,hi:100});
+  if (target==='patch.crush') return routed({...b,target,unit:'%'},{path:['crush'],label:'',lo:0,hi:100});
+  if (target==='op.posY' && i===7) return routed({...b,target,unit:'%'},{path:['ops',0,'posY'],label:'',lo:0,hi:127});
+  return {...b,target,unit:i===7?'cents':i===6?'dB':target.startsWith('patch.cut')?'Hz':target.startsWith('op.env.')?'ms':'%'};
+}
+
+/**
+ * The measured order is a list of node and parameter names. A node can be
+ * on a live move or inside another module. Look it up again in this graph.
+ * @typedef {{path:(string|number)[],label:string,lo:number,hi:number,key?:string,reason?:string}} Destination
+ * @type {WeakMap<MainControlBinding,Destination>}
+ */
+const destinations=new WeakMap();
+/** @param {MainControlBinding} b @param {Destination} dest */
+function routed(b,dest) {
+  const dial={...b};
+  destinations.set(dial,dest);
+  return dial;
+}
+
+/** @param {PatchControlValues} p @param {MainControlBinding} b @returns {MainControlBinding} */
+function rackBinding(p,b) {
+  const name=p.ops?.[0]?.table??'', graph=p.graph;
+  if (!graph && name==='SILVERFISH') return b;
+  const index=b.index;
+  const orders=catalog.racks?.byTable;
+  // Installing another instance can add a number to a shortened table name.
+  const key=name.trim();
+  const copy=key.match(/^(.{1,20}) [0-9]+$/)?.[1];
+  const order=orders?.[key] ?? (copy && orders ? Object.entries(orders).find(([k])=>k.slice(0,20)===copy)?.[1]:undefined);
+  const nodeIndex=order?.[index];
+  const target=nodeIndex!=null ? catalog.racks?.params[nodeIndex] : undefined;
+  if(nodeIndex===-3) return {...b,target:'patch.cut2',unit:'Hz'};
+  if (order?.length===0 || nodeIndex===-2)
+    return routed(b,{path:[],lo:0,hi:100,label:b.key,reason:order?.length===0?'Needs track audio':'Fixed pitch'});
+  if (target && graph) {
+    const [node,param,label,lo,hi]=target;
+    const move=graph.moves?.find(q=>q.node===node && q.param===param);
+    const title=label.replaceAll('_',' ');
+    if (move) return routed({...b,target:'rack.'+move.slot},{
+      path:['rack',move.slot],label:title,lo:0,hi:100
+    });
+    /** @type {(string|number)[]} */
+    const path=['graph'];
+    const parts=node.split('>');
+    let g=graph;
+    for (const [i,part] of parts.entries()) {
+      const k=g.nodes.findIndex(n=>n.id===part || n.id===part+'.model');
+      const n=g.nodes[k];
+      if (!n) break;
+      path.push('nodes',k);
+      if (i===parts.length-1 && n.p && Object.hasOwn(n.p,param)) {
+        const field=[...path,'p',param];
+        return routed({...b,target:'graph.'+node+'.'+param,unit:'%'},{
+          path:field,label:title,lo,hi,key:node+'.'+param
+        });
+      }
+      if (!n.inner) break;
+      g=n.inner;
+      path.push('inner');
+    }
+  }
+  if (!order && graph?.moves) {
+    // For a user rack, take distinct live controls by their module names.
+    const roles=[/cutoff|tone|brightness|timbre|colour|damp/,/reson|edge|bite|feedback|emphasis/,
+      /wave|shape|width|blend|mix|osc/,/drive|mod|detune|depth|noise/,/attack|strike|snap|rise/,
+      /decay|release|tail|length|fall/,/volume|level|gain/,/tune|pitch|fine/];
+    const used=new Set();
+    for (const [i,re] of roles.entries()) {
+      const move=graph.moves.find(m=>!used.has(m.slot) && re.test((m.node+' '+m.param).toLowerCase()));
+      if (!move) continue;
+      used.add(move.slot);
+      if (i===index) return routed({...b,target:'rack.'+move.slot,unit:'%'},{
+        path:['rack',move.slot],label:move.node.split('.').pop()?.replace(/^i_/,'') || move.param,lo:0,hi:100
+      });
+    }
+  }
+  // Handmade racks without a named control still have the live operator's
+  // own filter, saturation, converter, amplitude contour and output.
+  const targetPath=['patch.cut','patch.res','patch.drive','patch.crush','op.env.a','op.env.d','patch.level','op.fine'][index];
+  if(!targetPath)return b;
+  return {...b,target:targetPath,unit:index===0?'Hz':index===6?'dB':index===7?'cents':index===4||index===5?'ms':'%'};
+}
+
+/** @type {Record<string,string>} */
+const labels={'patch.cut':'cutoff','patch.res':'resonance','patch.drive':'drive','patch.age':'age',
+  'op.env.a':'attack','op.env.d':'decay','op.start':'start','op.effort':'effort','op.singRing':'ring',
+  'op.breath':'breath','patch.cut2':'cutoff','patch.crush':'crush','op.fine':'tune','op.fm.79':'metal'};
+
+/** One gesture, including any prerequisites, in native units.
+ * @param {PatchControlValues} p @param {MainControlBinding} b @param {number} value */
+export function controlEdits(p,b,value) {
+  const edit=controlEdit(b,value), out=[edit], o=p.ops?.[0];
+  if ((b.target==='patch.cut'||b.target==='patch.res') && !p.filter) out.unshift({path:['filter'],value:1});
+  if (b.target==='patch.cut2' && !p.filter2) out.unshift({path:['filter2'],value:1});
+  if (b.target==='op.detune' && (o?.unison??1)<2) out.unshift({path:['ops',0,'unison'],value:2});
+  if (b.unit==='ms') {
+    if (o?.type && (o.live || ['DRUM','NET','HAND','BUILT','GUITAR','STRUCK','FM6','WIND','BRASS'].includes(o.type))
+        && !o.env?.over && !(o.type==='DRUM' && b.target==='op.env.d'))
+      out.unshift({path:['ops',0,'env','over'],value:1});
+    if (b.target.endsWith('.env.d') && (p.ops?.[Number(edit.path[1])]?.env?.s??0)>75)
+      out.unshift({path:['ops',Number(edit.path[1]),'env','s'],value:30});
+  }
+  return out;
 }
 
 /** @param {MainControlBinding} b @returns {(string|number)[]} */
 function pathOf(b) {
+  const d=destinations.get(b);
+  if (d) return d.path.slice();
   const [root,...rest] = b.target.split('.');
   const path = rest.map(k => /^\d+$/.test(k) ? Number(k) : k);
   if (root === 'model') return ['instrument','controls',...path];
@@ -839,6 +1026,12 @@ function pathOf(b) {
 
 /** @param {MainControlBinding} binding @param {number} value */
 export function controlEdit(binding,value) {
+  const d=destinations.get(binding);
+  if (d) {
+    checkValue(binding,value,'value');
+    if(d.reason)throw badType('INVALID_TYPE','binding',d.reason);
+    return {path:d.path.slice(),value:d.lo+(value-binding.min)*(d.hi-d.lo)/(binding.max-binding.min)};
+  }
   const b = parseBinding(binding,'binding');
   checkValue(b,value,'value');
   return {path:pathOf(b),value:b.unit === 'ms' ? envControlToMs(value,b.target) :
@@ -847,6 +1040,7 @@ export function controlEdit(binding,value) {
 
 /** @param {PatchControlValues} patch @param {MainControlBinding} b */
 function readControl(patch,b) {
+  if(destinations.get(b)?.reason)return b.def;
   const path = pathOf(b);
   /** @type {unknown} */
   let v = patch;
@@ -857,7 +1051,8 @@ function readControl(patch,b) {
   }
   if (v === undefined) return b.def;
   if (typeof v !== 'number' || !Number.isFinite(v)) throw badType('INVALID_TYPE','patch.'+path.join('.'),'Expected a finite number.');
-  const n = b.unit === 'ms' ? msToEnvControl(v,b.target) : b.target === 'op.fm.105' ? 99-v : v;
+  const d=destinations.get(b);
+  const n = d ? b.min+(v-d.lo)*(b.max-b.min)/(d.hi-d.lo) : b.unit === 'ms' ? msToEnvControl(v,b.target) : b.target === 'op.fm.105' ? 99-v : v;
   return Math.max(b.min,Math.min(b.max,Math.round(n))) || 0;
 }
 
@@ -894,10 +1089,11 @@ export function projectFamilyControls(state, bindings) {
   const patch = native ? copy(native) : starter(entry);
   if (instrumentId(patch) !== entry.id) throw badType('INVALID_TYPE','patch','Incompatible native instrument.');
   const pad = patch.kit?.[0] ?? patch;
-  for (const b of bindings) {
+  for (const original of bindings) {
+    const b = native ? resolve(pad,entry.bindings[original.index]??original) : original;
     const value = controls[b.key];
     if (value === undefined || (native && value === readControl(pad,b))) continue;
-    const edit = controlEdit(b,value);
+    for(const edit of native ? controlEdits(pad,b,value) : [controlEdit(b,value)]) {
     /** @type {object} */
     let dst = pad;
     edit.path.forEach((key,i) => {
@@ -907,6 +1103,7 @@ export function projectFamilyControls(state, bindings) {
         dst = Reflect.get(dst,key);
       }
     });
+    }
   }
   return patch;
 }
@@ -919,7 +1116,8 @@ export function extractFamilyControls(spec, bindings, patch) {
   const entry = registered(spec,bindings);
   if (!validateMainControlLayout(spec,bindings).ok) throw badType('INVALID_TYPE','spec','Wrong instrument layout.');
   readMap(patch,'Patch','patch');
-  const values = Object.fromEntries(bindings.map(b => [b.key,readControl(patch.kit?.[0] ?? patch,b)]));
+  const pad = patch.kit?.[0] ?? patch;
+  const values = Object.fromEntries(bindings.map(b => [b.key,readControl(pad,resolve(pad,entry.bindings[b.index]??b))]));
   if (instrumentId(patch) !== entry.id) throw badType('INVALID_TYPE','patch','Incompatible native instrument.');
   const {state} = validateSpecAndBuild(spec,values);
   if (!isStateForSpec(spec,state)) throw badType('INVALID_TYPE','state','Wrong control keys.');
@@ -955,7 +1153,7 @@ export function soundIssue(track) {
     }
   }
   try { inspect(track,true); return ''; }
-  catch (error) { return String(error); }
+  catch (error) { return error instanceof Error ? error.message : String(error); }
 }
 
 /** Read a panel without copying the native graph on each paint.
@@ -965,10 +1163,14 @@ export function instrumentPanel(patch) {
   const id = instrumentId(patch);
   const entry = id && instrumentRegistry[id];
   if (!entry) return [];
-  return entry.bindings.map((binding,i) => ({
-    binding, label:entry.panel.controls[i]?.label ?? binding.key,
-    path:pathOf(binding), value:readControl(patch,binding)
-  }));
+  const pad=patch.kit?.[0] ?? patch;
+  return entry.bindings.map((original,i) => {
+    const binding=resolve(pad,original);
+    const d=destinations.get(binding);
+    const label=binding===original?undefined:binding.target==='op.posY'?'speed':labels[binding.target];
+    return {binding,...(d?.key?{graphKey:d.key}:{}),...(d?.label?{name:d.label}:{}),...(d?.reason?{reason:d.reason}:{}), label:label ? 'family-lab-'+label : entry.panel.controls[i]?.label ?? binding.key,
+      path:pathOf(binding),value:readControl(pad,binding)};
+  });
 }
 
 /** Copy a native song sound through the panel, retaining unsupported legacy voices read-only.

@@ -4036,7 +4036,7 @@ window.S88App.splMetadata = {
   },
   "instruments/drums": {
     "title": "Drum machine",
-    "about": "Balance tone and snap on the drum voice, add drive and converter wear, then tighten the decay."
+    "about": "Set tone and cutoff, add drive and age, then shape snap and decay."
   },
   "instruments/fm": {
     "title": "Six-operator FM",

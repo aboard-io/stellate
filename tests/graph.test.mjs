@@ -42,7 +42,7 @@ const ok = s => console.log('ok   ' + s);
 { // the Studio's list of files is the packages', in their order
   const man = json('ui/os/packages.json'), page = json('ui/page.json');
   assert.match(readFileSync(at('ui/index.html'), 'utf8'), /S88Later\.list\(man, page\.files\)/);
-  const loader = /** @type {{list(m:object,files:string[]):string[]}} */ (createRequire(import.meta.url)('../ui/later.js'));
+  const {default:loader} = await import('../ui/later.js');
   const list = loader.list(man, page.files);
   const scripts = list.filter(f => f.startsWith('os/'));
   assert.ok(scripts.length && scripts.includes('os/doc/store.js'));

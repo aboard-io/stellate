@@ -1,3 +1,5 @@
+/** JSON song data after the host has attached its live snapshots. */
+type SavedSongValue = string | number | boolean | null | SavedSongValue[] | { [key:string]:SavedSongValue };
 // The core's shared modules (ui/os/core: defs.js S88D, lib.js S88L, state.js S88State, transport.js S88Transport,
 // instrument.js S88Inst, png.js S88PNG; ui/os/music/theory.js S88Chords), for TypeScript's checker. Not loaded by the page.
 
@@ -227,7 +229,7 @@ interface S88LibApi {
   /** the song saved in its own entry, or with `as` in a new one; the entry's name */
   songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
-  songWithMedia(json:string): Promise<{song:RawSong & Record<string, unknown>; media:TakeFile[]}>;
+  songWithMedia(json:string): Promise<{song:RawSong & Record<string,SavedSongValue>; media:TakeFile[]}>;
   hasMappedSamples(part:unknown):boolean;
   linkSong(song: Song): Song & { recordings?: { index: number; name: string; rate: number; pcm: string }[] };
   songFromLink(song: RawSong): Promise<RawSong>;

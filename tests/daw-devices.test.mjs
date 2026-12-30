@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parse, list } from 'postcss';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as instruments from '../kits/instrument-kit/spec.mjs';
 import { glass } from './gestures/glass.mjs';
 
 /**
@@ -40,22 +41,22 @@ test('the guides point to Looplab and the Room instead of the removed card', () 
   assert.equal(existsSync('ui/docs/img/live-looper.png'), false);
 });
 
-const locale = { t: String, number: String };
+const locale = { t: String, number: String, fromKey:String };
 
 /** @param {number} innerWidth */
-function arrange(innerWidth) {
+function arrange(innerWidth, primary=false) {
   const tracks = [
-    { mode: 3, name: 'Drums' },
+    { mode: 3, name: 'Drums', kit:[{ops:[{type:'DRUM'}]}] },
     { mode: 0, name: 'Keys', patch: { instrument: { id: 'piano', controls: {} } } },
     { mode: 0, name: 'Synth', patch: {} },
     { mode: 4, name: 'Audio', clips: [{media:'sample'}] },
     { mode: 4, name: 'Empty' },
-    { mode: 0, name: 'Singer', patch: {} },
+    { mode: 0, name: 'Singer', patch: {ops:[{type:'VOICE',engine:6}]} },
   ];
-  const U = { t: 0, open: new Set() };
+  const U = { t: 0, pad:0, open: new Set() };
   let into = -1, synced = 0;
   const page = glass(['ui/kit/plain.js', 'ui/daw-devices.js', 'ui/daw-playing.js'], {
-    innerWidth, S88: { song: { tracks }, whos: () => tracks.map((_, id) => ({ id })), octave: () => null,
+    innerWidth, S88InstrumentKit:primary ? instruments : undefined, S88: { song: { tracks }, whos: () => tracks.map((_, id) => ({ id })), octave: () => null,
       get looper() { throw new Error('The instrument read the looper'); } },
     S88App: {}, S88C: {}, S88L10n: locale, S88MusicLabels: { noteName: String },
     S88DawTracks: {}, S88DawMixing: () => ({}), S88DawVoice: { singing: () => U.t === 5 },
@@ -70,7 +71,7 @@ function arrange(innerWidth) {
   const g = {
     U, TR: { midiInto: () => into, midiTo: () => h('button', { class: 'midito' }) },
     Z: { instrument: () => [], lamp() {}, LIGHT: {} }, nice: String, tint() {}, color: () => 'red',
-    homeNote: () => 60, paint() {}, soundCards: () => U.t === 0 ? [{id:'pads'}, {id:'pad0'}] : [{id:'audio'}],
+    K:()=>h('div'), homeNote: () => 60, paint() {}, soundCards: () => U.t === 0 ? [{id:'pads'}, {id:'pad0'}] : [{id:'audio'}],
     D: {
       /** @param {HTMLElement} body @param {Card[]} list */
       lay(body, list) {
@@ -83,6 +84,17 @@ function arrange(innerWidth) {
 }
 
 for (const width of [390, 1360]) {
+  test('the primary panel keeps the pads and singer beside it at '+width,()=>{
+    const {root,U,draw}=arrange(width,true);
+    draw();
+    assert.ok(root.querySelector('[data-card=primary0]'));
+    assert.ok(root.querySelector('[data-card=pads]'));
+    U.t=5;
+    draw();
+    assert.ok(root.querySelector('[data-card=primary5]'));
+    assert.ok(root.querySelector('[data-card=singer]'));
+  });
+
   test('no instrument, kit, audio track or singer opens a looper at ' + width, () => {
     const { root, U, tracks, draw, playing } = arrange(width);
     const expected = ['[data-card=pads]', 'article', '[data-card=device2]', '[data-card=audio]', '[data-card=audio]', '[data-card=singer]'];

@@ -119,6 +119,21 @@ const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if
 const handAt = (c, hand) => { const h = window.S88Piece.hands(c.s, U.track); return h.left < 0 || h.right < 0 || hand && !/^(left|right)$/.test(hand) ? -1 : hand ? /** @type {any} */ (h)[hand] : h.left === U.track ? h.right : h.left; };
 /** @param {CommandCtx} c @param {CommandArgs} a */
 const presetRoom = (c, a) => {
+  if (['patch','kit','op','pad'].includes(a.for)) {
+    const t=a.t??U.track;
+    if (!c.s.tracks[t]) return 'Select a track first.';
+    const item=A.presetPicker(a).named(a.name);
+    if (item) {
+      const ops=A.presetOps(a,item.rec);
+      if (!ops.length) return 'Select a sound first.';
+      for (const op of ops) {
+        const issue=window.S88Schema.checkOp(c.s,op)[0];
+        if (issue) return issue;
+      }
+    }
+  }
+  if (a.for === 'voice' && !A.hasVoice?.(c)) return 'Select a singer first.';
+  if (a.for === 'pad' && M.song.tracks[a.t ?? U.track]?.mode !== 3) return 'Select a drum track first.';
   if (a.for === 'insert' && a.slot != null && (a.slot < 0 || a.slot >= 15)) return 'The grid holds 15 effects.';
   if (a.for === 'fx' && !c.s.buses?.[a.slot] && (c.s.buses || []).length >= M.MAX_BUSES) return 'A song has ' + M.MAX_BUSES + ' buses at most';
   return '';

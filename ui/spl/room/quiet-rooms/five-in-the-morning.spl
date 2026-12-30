@@ -12,7 +12,7 @@ room.add kind="airbed" x=0 y=0
 room.from value="KEYS"
 room.preset slot="Airbed" name="Five in the morning"
 room.set slot="Airbed" key="PUMP" value=25
-track.select track=0
+track.select track=2
 pattern.length value=64
 note.add notes=[[0, "C3", 28, 70], [0, "G3", 28, 66], [0, "E4", 28, 62], [32, "A2", 28, 70], [32, "G3", 28, 64], [32, "C4", 28, 64]]
 room.size width=460 by=400 height=250 walls="CURTAIN" mix=50

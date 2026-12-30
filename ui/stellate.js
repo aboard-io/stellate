@@ -4808,7 +4808,7 @@ B.moreLike = (song0, o) => {
       tr.level = toEnd(base.level * Math.pow(10, trimD / 20)); // (the new instrument at the target's level for it)
       tr.sound = rt.sound;
     } else if (sings && !voiceOp(rt.patch) && h01(seed, t, 11) < a && castable(tr.sound)) castVoice(tr.patch, B.vocalStyleFor(T.g, tr.sound), m === 3 ? 3 : 2, tr.sound); // (a singer the target has no singer for: its voice cast the target's way, section 27)
-    if (h01(seed, t, 12) < a) { tr.sends = buses88().sent(ends.tracks[T.byM[m] ?? -1]?.sends, into, (song.buses || []).length); delete tr.sendPre; Object.assign(tr, clone((packM() || require('./model.js')).gridOf(/** @type {Track} */ (rt)))); if (rt.eq) tr.eq = clone(rt.eq); else delete tr.eq; if (!extra) tr.pan = rt.pan; }
+    if (h01(seed, t, 12) < a) { tr.sends = buses88().sent(ends.tracks[T.byM[m] ?? -1]?.sends, into, (song.buses || []).length); delete tr.sendPre; Object.assign(tr, clone((packM() || require('./model.js')).gridOf({ ...rt, inserts: rt.inserts.map(x => ({ ...x, mode: x.mode ?? 0 })) }))); if (rt.eq) tr.eq = clone(rt.eq); else delete tr.eq; if (!extra) tr.pan = rt.pan; }
     if (h01(seed, t, 13) < a && !extra && tr.sound !== rt.sound) tr.level = Math.round(lerp(tr.level, toEnd(rt.level)) * 10) / 10; // (the member's other tracks keep their balance)
   });
   // ---- the song: tempo and swing between, the chords respelled, scale, effects, master

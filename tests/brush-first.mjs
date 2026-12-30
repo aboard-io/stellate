@@ -15,10 +15,20 @@ if (!rate) {
   const require = createRequire(import.meta.url);
   const dir = resolve(process.env.S88_ENGINE_DIR || 'build/engine');
   const wasmBinary = readFileSync(resolve(dir, 's88engine.wasm'));
-  const engine = await require(resolve(dir, 's88engine.js'))({ wasmBinary, print() {} });
-  const kit = require('../ui/presets/kits.json').find((/** @type {{name:string}} */ k) => k.name === 'Jazz kit, model');
+  const load = require(resolve(dir, 's88engine.js'));
+  assert.ok(typeof load === 'function');
+  const engine = await load({ wasmBinary, print() {} });
+  const kits = require('../ui/presets/kits.json');
+  assert.ok(Array.isArray(kits));
+  const kit = kits.find((/** @type {{name:string}} */ k) => k.name === 'Jazz kit, model');
+  assert.ok(kit);
   const patch = kit.kit.find((/** @type {{name:string}} */ p) => p.name === 'BRUSH SNARE');
-  assert.equal(patch.ops[0].inst.parts[1].set.program, 163);
+  assert.ok(patch);
+  const brush = patch.ops[0];
+  assert.ok(brush && 'inst' in brush && brush.inst);
+  const part = brush.inst.parts[1];
+  assert.ok(part && 'program' in part.set);
+  assert.equal(part.set.program, 163);
   const frames = 128;
   engine._s88_init(rate, frames);
   const put = (/** @type {string} */ text) => {
