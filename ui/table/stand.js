@@ -530,6 +530,7 @@ function playerMatrix(m, parent, o) {
 // constructing intermediate matrices for the moving keys.
 /** @param {TableMat4} m @param {TableMat4} parent @param {StandTransformOpts} o */
 function jointMatrix(m, parent, o) {
+  if ((o.tip && (o.turn || o.roll)) || (o.turn && o.roll)) throw new Error('A joint rotates about one axis');
   const f = Math.fround, x = f(o.x || 0), y = f(o.y || 0), z = f(o.z || 0);
   m.set(parent);
   for (let i = 0; i < 3; i++) m[i+12] = (parent[i] ?? 0)*x + (parent[i+4] ?? 0)*y +
@@ -750,7 +751,7 @@ function make(room, T, units = () => []) {
   const own = plain_();
   made['.'] = own;
   /** the picture's context was lost and has come back: all that was made in it is made again, as it is asked for */
-  const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; robotMeshes = null; cords.clear(); asked.clear(); transient.clear(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
+  const again = () => { releaseDrawing(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
   room.renewed?.(again);
   /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) @returns {TableState | null} */
   const posed = () => {
@@ -1014,10 +1015,13 @@ function make(room, T, units = () => []) {
   let miniSkip = null;
   /** @typedef {RoomDrawRow & { joint?: boolean, revision?: number }} JointRow */
   /** @typedef {{row: JointRow, spare: TableMat4, parent: TableMat4, x:number, y:number, z:number, roll:number, tip:number, turn:number, entry:{at:number} | undefined}} Joint */
-  /** @type {WeakMap<StandTransformOpts, Joint>[]} */
-  const joints = [];
+  // The display slot belongs to this table and graphics context. Pose
+  // descriptors can outlive both, and the song itself can live on in Undo.
+  /** @typedef {StandPartOwner & {joints?: WeakMap<StandTransformOpts, Joint>}} DrawSlot */
+  /** @type {DrawSlot[]} */
+  const slots = [];
   const pivot = at();
-  /** @type {StandDrawPen} */
+  /** @type {StandDrawPen & {own: DrawSlot}} */
   const P = { cut, list: [], room: null, spots: [], M: at(), meshes: {}, own: { kind: '', one: -1, id: -1 }, woke() { waits = true; notifyLoad(); }, // (what was on its way is there: one more picture)
     optic(kind, w, h, depth, ...settings) {
       const o = { kind, wake: P.woke, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics?.push(o); return o;
@@ -1039,7 +1043,7 @@ function make(room, T, units = () => []) {
         else P.part(name, material, colour, pose);
         return;
       }
-      const bank = joints[P.own.one] ||= new WeakMap();
+      const bank = P.own.joints ||= new WeakMap();
       const part = child || pose;
       let cached = bank.get(part);
       if (!cached || cached.row[0] !== P.meshes[name]) {
@@ -1061,16 +1065,16 @@ function make(room, T, units = () => []) {
         roll !== cached.roll || tip !== cached.tip || turn !== cached.turn;
       for (let j=0; !moved && j<16; j++) moved = cached.parent[j] !== P.M[j];
       if (moved) {
-        cached.parent.set(P.M);
-        cached.x = x; cached.y = y; cached.z = z;
-        cached.roll = roll; cached.tip = tip; cached.turn = turn;
-        row.revision = (row.revision || 0)+1;
         const matrix = cached.spare;
-        cached.spare = row[1]; row[1] = matrix;
         if (child) {
           jointMatrix(pivot, P.M, pose);
           jointMatrix(matrix, pivot, child);
         } else jointMatrix(matrix, P.M, pose);
+        cached.parent.set(P.M);
+        cached.x = x; cached.y = y; cached.z = z;
+        cached.roll = roll; cached.tip = tip; cached.turn = turn;
+        row.revision = (row.revision || 0)+1;
+        cached.spare = row[1]; row[1] = matrix;
       }
       row[2] = MATERIAL[material] ?? 21;
       row[3] = colour || REAL.COLOUR[material] || COLOUR.white || [1,1,1];
@@ -1202,12 +1206,36 @@ function make(room, T, units = () => []) {
       films.delete(key);
     }
   }
+  /** @param {TableThing[]} [next] */
+  function releaseDrawing(next) {
+    // Keep shared shapes while another seat still uses them.
+    for (const slot of slots) if (slot?.joints && !next?.some(t => t.kind === slot.kind)) {
+      for (const mesh of Object.values(made[slot.kind] || {})) mesh?.drop();
+      delete made[slot.kind];
+      for (const [key,q] of asked) if (q.kind === slot.kind) {
+        asked.delete(key);
+        transient.delete(key);
+      }
+    }
+    slots.length = 0;
+    P.list = [];
+    P.meshes = {};
+    P.own = { kind:'', one:-1, id:-1 };
+    if (next) return;
+    for (const k of Object.keys(made)) if (k !== '.') delete made[k];
+    robotMeshes = null;
+    cords.clear();
+    asked.clear();
+    transient.clear();
+  }
   /** @type {TapeRoomGuest} */
   const G = {
+    lost: releaseDrawing,
     end() {
       lookHooks.delete(onLookRegistered);
       loadListeners.clear();
       dropFilms();
+      releaseDrawing();
     },
     // Use standing dimensions so throws never pump the ceiling.
     headroom: () => Math.max(0, ...(state?.things || []).map(t => T.sizeOf(t)[2])),
@@ -1437,7 +1465,8 @@ function make(room, T, units = () => []) {
           asmDrop = -(1 - easeOut) * Math.min(28, Math.max(12, z[2] * 0.45));
           asmSc = 0.86 + 0.14 * easeOut;
         }
-        P.meshes = meshes(t.kind); if (!wasMade && made[t.kind]) ++builtThisFrame; P.own = { kind: t.kind, one: t.slot, id: t.slot };
+        P.meshes = meshes(t.kind); if (!wasMade && made[t.kind]) ++builtThisFrame;
+        P.own = slots[t.slot] ||= { kind: t.kind, one: t.slot, id: t.slot };
         if (row) {
           const [x, h, y] = location(row);
           P.M = mul(at(x - X, lift + h, y - Z), lies(row[6] ?? 0, row[7] ?? 0, row[8] ?? 0, row[9] ?? 1));
@@ -1566,7 +1595,10 @@ function make(room, T, units = () => []) {
   const api = {
     /** the table as it is; what the engine says of it (M.status.tabletop, or null) and when */
     table(s) {
-      if (kept !== s) dropFilms(s?.things || []);
+      if (kept !== s) {
+        dropFilms(s?.things || []);
+        releaseDrawing(s?.things || []);
+      }
       if (s?.things.some(t => lookOf(t.kind).optical)) G.optics ||= [];
       else if (G.optics) { G.optics = null; root.S88RoomOptics.release(room.gl); }
       if (G.video && kept && kept !== s) for (const t of kept.things) {

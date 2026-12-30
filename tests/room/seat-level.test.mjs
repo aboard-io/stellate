@@ -28,18 +28,34 @@ async function stems(song, options) {
 }
 
 test('stand.all keeps each patch and its level, including pizzicato on a violin seat',async()=>{
-  for (const id of [45,0,'six-in-a-room.json','band-bossa.json']) {
+  // Room return below the outside mix, rounded to the nearest LU. A second
+  // player on this strip can slip past both the dry stems and the limiter.
+  for (const [id,tracks,below] of /** @type {const} */ ([
+    [45,1,24],[0,1,22],['six-in-a-room.json',7,24],['band-bossa.json',6,25]
+  ])) {
     const q = await seat(m,id);
+    if (id === 'six-in-a-room.json') q.from = 50; // LAST plays all seven tracks.
     const a = await stems(q.arrange,q), b = await stems(q.seated,q);
+    const n = q.arrange.tracks.length, air = b[n];
+    assert.equal(q.seated.tracks.length,n+1);
+    assert.equal(q.seated.tracks[n]?.host?.id,'tabletop');
+    assert(air);
     let heard = 0;
     for (const [k,row] of a.entries()) {
-      const mix = k === q.arrange.tracks.length;
+      const mix = k === n;
       const other = mix ? b.at(-1) : b[k];
       assert(other);
       const label = id+' '+(mix ? 'mix' : 'track '+(k+1));
       const level = loudness(...row), delta = loudness(...other)-level;
       assert(Math.abs(delta)<=1,label+' '+delta+' LU');
-      if (mix || level < -70) continue;
+      if (mix) {
+        const gap = level-loudness(...air);
+        assert(Math.abs(gap-below)<=1,id+' Room return '+gap+' LU below mix');
+        continue;
+      }
+      // Only the synthetic GM solos have an intentionally empty drum strip.
+      if (typeof id === 'number' && k === 0) { assert.equal(level,-100); continue; }
+      assert(level > -70 && level+delta > -70,label+' silent');
       heard++;
       // A level-matched bowed note would still fail the waveform comparison.
       let signal=0, error=0;
@@ -54,6 +70,6 @@ test('stand.all keeps each patch and its level, including pizzicato on a violin 
       }
       assert(error < signal*.01,label+' residual '+10*Math.log10(error/signal)+' dB');
     }
-    assert(heard>0,String(id));
+    assert.equal(heard,tracks,String(id));
   }
 });

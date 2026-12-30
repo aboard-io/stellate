@@ -69,8 +69,14 @@ function make(gl) {
   const groups = new Map(), texIds = new WeakMap(); let numbers = 0, texSeq = 0, text = null, high = 0, data = new Float32Array(0), age = 0;
   const texKey = t => { if (!t) return ''; let id = texIds.get(t); if (!id) texIds.set(t, id = ++texSeq); return ' @' + id; };
 
+  /** @param {{version:number,slots:Map<string,{mesh:{in:Set<unknown>}}>}} g */
+  const clearSlots = g => {
+    g.version++;
+    for (const s of g.slots.values()) s.mesh.in.delete(g);
+    g.slots.clear();
+  };
   const mesh = shape => {
-    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) { g.slots.clear(); g.version++; } own.in.clear(); } };
+    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) clearSlots(g); } };
     // Fixed-capacity vector displays. The indices and stroke normals stay
     // put. Only the occupied part of the vertex buffer needs rewriting.
     if (shape.strokes) {
@@ -121,7 +127,7 @@ function make(gl) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.edges); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
     g.n = edges; g.built = g.slots.size;
   };
-  const drop = g => { g.version++; for (const s of g.slots.values()) s.mesh.in.delete(g); if (g.vao) { gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.corners); gl.deleteBuffer(g.edges); } };
+  const drop = g => { clearSlots(g); g.ones.clear(); if (g.vao) { gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.corners); gl.deleteBuffer(g.edges); } };
 
   const packed = new Float32Array(NUMBERS);
   let previous = [], dirty = new Uint8Array(0);
@@ -174,6 +180,8 @@ function make(gl) {
     let base = 0;
     for (const [key, g] of groups) {
       if (g.age !== age) { if (age - g.age > 600) { drop(g); groups.delete(key); } continue; } // (not seen for some ten seconds)
+      // Cached rows retain their instance index, but counts are frame-local.
+      for (const one of g.ones.values()) one.times.clear();
       // Retire replaced costumes and detail levels. Leaving zero-size
       // instances in this batch would still submit their triangles.
       if (g.compact) {
@@ -258,7 +266,7 @@ function make(gl) {
       draw(() => gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0, g.ones.size), g.tex);
     }
   };
-  return { mesh, set, each, end() { for (const g of groups.values()) drop(g); groups.clear(); if (text) gl.deleteTexture(text); text = null; high = 0; } };
+  return { mesh, set, each, end() { previous = []; for (const g of groups.values()) drop(g); groups.clear(); if (text) gl.deleteTexture(text); text = null; high = 0; } };
 }
 
 /** what is drawn is counted, for the tests and for whoever adds a thing */

@@ -5,9 +5,17 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { patches } from '../synth-look-data.mjs';
 import { init, M, Doc, O } from '../hosts-kit.mjs';
 
+/** @type {unknown} */
+const gc = Reflect.get(globalThis,'gc');
+if (typeof gc !== 'function') {
+  const child = spawnSync(process.execPath,['--expose-gc',fileURLToPath(import.meta.url)],{stdio:'inherit'});
+  process.exit(child.status ?? 1);
+}
 const need = createRequire(import.meta.url);
 await init(2);
 for (const file of ['table/piano-life','table/throw-hand','table/play-map','table/things/piano/look','room/synth','table/things/synth/look'])
@@ -25,8 +33,10 @@ Reflect.set(window,'S88RoomLive',{ tend:()=>null, behind(){} });
 S.sets.set('orrery',{look});
 Doc.dispatch([O.set(['tracks',0,'stands'],0)]);
 
-/** @typedef {[{i: {length:number}},Float32Array,number] & {joint?:boolean}} Row */
-/** @typedef {{solids(x:number,z:number,small:()=>boolean):Row[]}} Guests */
+/** @typedef {[{i: {length:number}},Float32Array,number,unknown?,number?,unknown?,{id:number}?] & {joint?:boolean}} Row */
+/** @typedef {{solids(x:number,z:number,small:()=>boolean):Row[],end():void,lost():void}} Guests */
+/** @param {string} kind */
+const keyboard = kind => T.state({things:[{kind,slot:0,x:0,y:0,turn:0,set:{},...(kind==='synth'?{box:look.size}:{})}],mics:[]});
 for (const kind of ['piano','synth']) test(kind+' keyboard has bounded draws and moves only the played action',()=>{
   let calls=0, triangles=0, bytes=0, store=0, uploads=0;
   const gl = new Proxy({
@@ -43,7 +53,7 @@ for (const kind of ['piano','synth']) test(kind+' keyboard has bounded draws and
   let guests;
   const stand = Stand.make({ guests(/** @type {Guests} */ g){ guests=g; },mesh:batch.mesh,
     state:{w:390,h:844,unit:1100,view:{d:235,yaw:0}},eye:()=>[0,145,215] },T);
-  stand.table(T.state({things:[{kind,slot:0,x:0,y:0,turn:0,set:{},...(kind==='synth'?{box:look.size}:{})}],mics:[]}));
+  stand.table(keyboard(kind));
   const more=Array(600).fill(0), now={things:[[0,0,0]],more}, chord=[60,64,67];
   /** @type {number[][]} */
   const held=[[]];
@@ -98,4 +108,57 @@ for (const kind of ['piano','synth']) test(kind+' keyboard has bounded draws and
     else assert(traffic>0 && traffic/times.length <= (kind==='piano'?24576:5120));
   }
   batch.end();
+});
+
+for (const kind of ['piano','synth']) test(kind+' releases the keyboard with its seat and context',async()=>{
+  const batch = Batch.make(new Proxy({},{get:()=>()=>({})}));
+  /** @type {Guests | undefined} */
+  let guests;
+  let restore = () => {};
+  const stand = Stand.make({ guests(/** @type {Guests} */ g){ guests=g; },mesh:batch.mesh,
+    renewed(/** @type {()=>void} */ fn){ restore=fn; },
+    state:{w:390,h:844,unit:1100,view:{d:235,yaw:0}},eye:()=>[0,145,215] },T);
+  const draw = () => {
+    assert(guests);
+    const rows = guests.solids(0,0,()=>false);
+    batch.set(rows,(/** @type {number} */ m)=>materials.CLEAR.includes(m)||m===101);
+    return rows;
+  };
+  const watch = () => {
+    const rows = draw().filter(r=>r[6]?.id===0);
+    const joints = rows.filter(r=>r.joint);
+    assert(joints.length>=85);
+    const meshes = new Set(rows.map(r=>r[0]));
+    return {joints:joints.map(r=>new WeakRef(r)),meshes:Array.from(meshes,m=>new WeakRef(m))};
+  };
+  assert(guests);
+  stand.table(keyboard(kind));
+  if (kind==='synth') {
+    const pose = look.lies.keys[0].pose;
+    pose.tip = pose.turn = .1;
+    try {
+      assert.throws(draw,/one axis/);
+      assert.throws(draw,/one axis/); // A refused pose must not become a cache hit.
+    } finally { delete pose.tip; delete pose.turn; }
+  }
+  for (const change of ['same slot in another song','remove','replace','lost','restore','end']) {
+    const refs = watch();
+    if (change==='lost' || change==='restore' || change==='end') {
+      batch.end();
+      if (change==='end') guests.end();
+      else if (change==='lost') guests.lost();
+      else restore();
+    } else {
+      stand.table(change==='remove' ? T.state({things:[],mics:[]}) :
+        keyboard(change==='replace' ? (kind==='piano'?'synth':'piano') : kind));
+      draw();
+    }
+    await new Promise(resolve=>setImmediate(resolve)); // WeakRefs survive the current turn.
+    gc();
+    assert.equal(refs.joints.filter(r=>r.deref()).length,0,change+' retained rows');
+    if (change!=='same slot in another song')
+      assert.equal(refs.meshes.filter(r=>r.deref()).length,0,change+' retained meshes');
+    if (change==='lost') restore();
+    if (change==='remove' || change==='replace') stand.table(keyboard(kind));
+  }
 });

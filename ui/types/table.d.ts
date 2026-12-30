@@ -1783,6 +1783,7 @@ interface TapeRoomGuest {
   key: string;
   video?: boolean;
   optics: StandOpticRecord[] | null;
+  lost?(): void;
   end?(): void;
   headroom(): number;
   enclosure(): TableRoomBox | null | undefined;
