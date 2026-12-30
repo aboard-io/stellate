@@ -2,20 +2,22 @@
 (function (/** @type {any} */ W) {
 'use strict';
 const { S88Tabletop:T, S88:M, S88C:C, S88Ops:O, S88Edits:E, S88App:A } = W;
-const H = T.stands, msg = id => W.S88L10n.t('seq-' + id);
-const slot = (q,x) => typeof x === 'string' ? T.slotFor(q,x) : x;
-const track = (s,k) => H.at(s,k)[0];
-const kit = o => o.kind === 'drumgrid';
-const has = (q,t) => q.things.some(o => o.seq?.track === t);
-const leads = q => q?.cables || [];
-const fits = (s,o,t) => s.tracks[t] && kit(o) === (s.tracks[t].mode === 3);
-const matches = (s,o,t) => fits(s,o,t) && !H.cannot(s,t);
+const H = T.stands, msg = (/** @type {string} */ id) => W.S88L10n.t('seq-' + id);
+const slot = (/** @type {TableState} */ q, /** @type {number | string} */ x) => typeof x === 'string' ? T.slotFor(q,x) : x;
+const track = (/** @type {Song} */ s, /** @type {number} */ k) => H.at(s,k)[0];
+const kit = (/** @type {{ kind?: string }} */ o) => o.kind === 'drumgrid';
+const has = (/** @type {TableState} */ q, /** @type {number} */ t) => q.things.some((/** @type {{ seq?: { track?: number } }} */ o) => o.seq?.track === t);
+const leads = (/** @type {{ cables?: unknown[][] } | null | undefined} */ q) => q?.cables || [];
+const fits = (/** @type {Song} */ s, /** @type {{ kind?: string }} */ o, /** @type {number} */ t) => !!s.tracks[t] && kit(o) === (s.tracks[t].mode === 3);
+const matches = (/** @type {Song} */ s, /** @type {{ kind?: string }} */ o, /** @type {number} */ t) => fits(s,o,t) && !H.cannot(s,t);
 
+/** @param {Song} s @param {TableState} q @param {number} from @param {number} to */
 function destination(s,q,from,to) {
   const o = T.at(q,from), t = track(s,to);
   return o?.seq && T.at(q,to) && fits(s,o,t) &&
-    (s.tracks[t].freeze || !H.cannot(s,t)) ? t : -1;
+    (s.tracks[t]?.freeze || !H.cannot(s,t)) ? t : -1;
 }
+/** @param {Song} s @param {TableState} q @param {number} slot */
 function outputsOf(s,q,slot) {
   let outputs = 0;
   for (const [from,,to,,kind] of leads(q)) if (from===slot && kind==='note') {
@@ -25,14 +27,16 @@ function outputsOf(s,q,slot) {
   return outputs;
 }
 
+/** @param {Song} s @param {TableState} q @param {unknown[]} row */
 function whyNotPlug(s,q,row) {
   const [from,,to,,kind] = row, o = T.at(q,from), t = track(s,to);
-  const error = T.cableError(k => T.at(q,k),leads(q),row);
+  const error = T.cableError((/** @type {number} */ k) => T.at(q,k),leads(q),row);
   if (error) return msg(error);
   if (kind === 'clock') return '';
   if (t == null) return msg('input');
   return H.cannot(s,t) || (!matches(s,o,t) ? msg('mode') : '');
 }
+/** @param {Song} s @param {TableState} q @param {unknown[]} row */
 function plug(s,q,row) {
   const [from,port,to,,kind] = row;
   const cables = leads(q).filter(c => kind !== 'clock' || c[4] !== kind || c[2] !== to ||
@@ -426,13 +430,18 @@ A.figureCycles = function* (sq,left,right) {
  * @param {TableState} q
  * @param {TableThing} o */
 function followsOwn(s, q, o) {
-  const seq = /** @type {{ follow?: boolean, track?: number, dir?: number, start?: number, end?: number } | undefined} */ (o.seq);
-  const t = seq?.track;
-  if (!seq?.follow || t == null || t < 0 || o.transform || !matches(s, o, t)) return false;
+  const raw = o.seq;
+  if (!raw || typeof raw !== 'object') return false;
+  const t = 'track' in raw && typeof raw.track === 'number' ? raw.track : undefined;
+  const follow = 'follow' in raw && Boolean(raw.follow);
+  const dir = 'dir' in raw && typeof raw.dir === 'number' ? raw.dir : 0;
+  const start = 'start' in raw && typeof raw.start === 'number' ? raw.start : 0;
+  const end = 'end' in raw && typeof raw.end === 'number' ? raw.end : 0;
+  if (!follow || t == null || t < 0 || o.transform || !matches(s, o, t)) return false;
   const tr = s.tracks[t];
   if (!tr) return false;
   const ck = clock(s, q, o);
-  return outputsOf(s, q, o.slot) === (1 << t) && !seq.dir && !seq.start && seq.end === 256 &&
+  return outputsOf(s, q, o.slot) === (1 << t) && !dir && !start && end === 256 &&
     !ck.stop && !ck.swing && ck.period === M._internal.DIV_STEPS[tr.div ?? 1] &&
     !leads(q).some((/** @type {readonly unknown[]} */ c) => c[4] !== 'note' && (c[0] === o.slot || c[2] === o.slot));
 }

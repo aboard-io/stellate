@@ -10,8 +10,8 @@ import { build, resources } from './l10n-build.mjs';
 const baseline = new URL('l10n-known.txt', import.meta.url);
 // text that looks like words and is not to be translated: names, marks kept in a song, keys
 const data = new URL('l10n-data.txt', import.meta.url);
-const lines = text => text.split('\n').filter(Boolean);
-const problem = reason => {
+const lines = (/** @type {string} */ text) => text.split('\n').filter(Boolean);
+const problem = (/** @type {unknown} */ reason) => {
   console.error(reason);
   process.exitCode = 1;
 };
@@ -61,7 +61,7 @@ export function translation(code, en, entries) {
   const errors = [];
   // (those that whole numbers under 200 ask for: French has one more, for millions)
   const rules = new Intl.PluralRules(code), needed = [...new Set(Array.from({ length: 200 }, (_, n) => rules.select(n)))];
-  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  const same = (/** @type {Iterable<string>} */ a, /** @type {Iterable<string>} */ b) => [...a].sort().join() === [...b].sort().join();
   for (const [id, entry] of entries) {
     const src = en.get(id);
     if (!src || !same(src.keys, entry.keys)) errors.push(code + ' unknown id or wrong arguments for ' + id);

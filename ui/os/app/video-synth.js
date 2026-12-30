@@ -3,22 +3,31 @@
 'use strict';
 const { S88Ops:O, S88C:C }=root;
 const score=()=>root.S88VideoScore;
-const desk=t=>t.kind==='videosynth';
-const rows=t=>desk(t)?score().modules.flatMap(q=>q[1]):score().tube;
-const table=s=>s.tracks.findIndex(t=>t.host?.id==='tabletop');
-const find=(s,slot)=>s.tracks[table(s)]?.host.state.things.find(t=>t.slot===slot);
+const desk=(/** @type {{ kind?: string }} */ t)=>t.kind==='videosynth';
+const rows=(/** @type {{ kind?: string }} */ t)=>desk(t)?score().modules.flatMap((/** @type {unknown[]} */ q)=>q[1]):score().tube;
+const table=(/** @type {Song} */ s)=>s.tracks.findIndex(t=>t.host?.id==='tabletop');
+const find=(/** @type {Song} */ s,/** @type {number} */ slot)=>s.tracks[table(s)]?.host.state.things.find((/** @type {{ slot: number }} */ t)=>t.slot===slot);
+/** @param {string} socket @param {string} from */
 function accepts(socket,from) {
   const {modules,sockets}=score();
   if (!Object.hasOwn(sockets,socket)) return false;
-  const index=name=>modules.findIndex(q=>q[0]===name);
-  const end=index(({Key:'Mix',Deflect:'Scan'})[socket] || socket);
+  const index=(/** @type {string} */ name)=>modules.findIndex((/** @type {unknown[]} */ q)=>q[0]===name);
+  /** @type {Record<string, string>} */
+  const alias={Key:'Mix',Deflect:'Scan'};
+  const end=index(alias[socket] || socket);
   return index(from)>=0 && index(from)<end;
 }
 // The host part of an imported song is open. Read only the controls and
 // forward connections this version knows, even before the first edit.
+/** @param {{ kind?: string; set?: Record<string, number>; video?: { preset?: string; set?: Record<string, number>; moves?: Record<string, object>; wire?: Record<string, string>; bank?: unknown[]; clip?: string; photo?: string; text?: string } }} t */
 function patch(t) {
-  const v=t.video||{}, picture=desk(t)&&score().pictures.find(q=>q[1]===v.preset);
-  const set={}, moves={}, wire={};
+  const v=t.video||{}, picture=desk(t)&&score().pictures.find((/** @type {unknown[]} */ q)=>q[1]===v.preset);
+  /** @type {Record<string, number>} */
+  const set={};
+  /** @type {Record<string, object>} */
+  const moves={};
+  /** @type {Record<string, string>} */
+  const wire={};
   for (const [k,,d] of rows(t)) {
     const x=t.set?.[k]??v.set?.[k];
     set[k]=Number.isFinite(x)?Math.min(100,Math.max(0,x)):picture?.[2]?.[k]??d;
@@ -26,6 +35,7 @@ function patch(t) {
     if(m) moves[k]=m;
   }
   for(const k in score().sockets) if(accepts(k,v.wire?.[k])) wire[k]=v.wire[k];
+  /** @type {{ set: Record<string, number>; moves: Record<string, object>; wire: Record<string, string>; bank?: unknown[]; clip?: string; photo?: string; text?: string }} */
   const result={set,moves,wire};
   if(Array.isArray(v.bank)) result.bank=v.bank.filter(b=>typeof b?.name==='string' && b.item).slice(-32);
   for (const k of ['clip','photo','text']) {
