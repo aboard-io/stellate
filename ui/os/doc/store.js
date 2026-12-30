@@ -260,6 +260,9 @@ Doc.load = (song, o = {}) => {
   const problem = singLimit(s);
   if (problem) { Doc.onRefused?.(problem); return false; }
   if (o.undoable && M.song) {
+    // (a song written by hand may leave a sound out: it is the plain one)
+    const plain = (/** @type {Track} */ t) => t.patch || t.kit || t.mode === 3 ? t : { ...t, patch: M.patch({}) };
+    s = { ...s, tracks: s.tracks.map(plain) };
     const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
     if (!opened) forget();
     return opened;
