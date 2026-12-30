@@ -315,10 +315,10 @@ function work(region, thing) {
     if (box.querySelector('.bounce-form')) box.replaceChildren();
     if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
-    if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
+    if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id, 'effects');
     if (tab === 'sound' && t != null && S().tracks[t]?.patch?.instrument)
       return g.DV.draw(box,null,tab);
-    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    if (!/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)
     const was = g.MX.says();
@@ -1384,7 +1384,6 @@ function newPlugin() {
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
-  for (const [name, [width, height]] of Object.entries(Places.PANELS)) Object.assign(editors[name].open, { width, height, panel: true });
   // (on the map a stage is only what is drawn on it)
   for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],

@@ -18,11 +18,11 @@ try {
     return [q.x + .15*q.w, q.y + q.h/2 + document.querySelector('.za-map').getBoundingClientRect().top];
   });
   await p.mouse.click(x,y);
-  const panel = p.locator('.za-f[data-in=panel]');
+  const panel = p.locator('.za-f[data-in=lock]');
   await panel.waitFor();
   await p.waitForFunction(() => S88Surface.app.state.front === 't0.strip' && !plane().moving);
-  assert((await panel.boundingBox()).width < 700);
-  assert.equal(await view(), before);
+  assert((await panel.boundingBox()).width >= 1200);
+  assert(await view() > before);
   await p.mouse.move(600,380);
   await p.keyboard.down('Meta');
   for (let i = 0; i < 4; i++) {
@@ -35,10 +35,14 @@ try {
   }
   await p.keyboard.up('Meta');
   await panel.waitFor({ state: 'detached' });
-  assert.equal(await view(), before);
+  await p.waitForFunction(z => !plane().moving && Math.abs(plane().view.z - z) < .01,before);
   await p.locator('[data-k="map.mix"]').click();
   await panel.waitFor();
-  await p.mouse.click(40,300);
+  await p.keyboard.press('Escape');
+  await panel.waitFor({ state: 'detached' });
+  await p.evaluate(() => S88Surface.app.run('place.open', {id:'t0.effects'}).ok);
+  await panel.locator('.lg-board').first().waitFor();
+  await p.keyboard.press('Escape');
   await panel.waitFor({ state: 'detached' });
   await p.evaluate(() => S88Surface.app.run('place.open', {id:'tempo'}).ok);
   await panel.locator('.map-lanes .curve.active').waitFor();
@@ -50,7 +54,7 @@ try {
   await p.evaluate(() => { window.plane = () => [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
   await p.keyboard.press('Escape');
   await panel.waitFor({ state: 'detached' });
-  assert.equal(await view(), before);
+  await p.waitForFunction(z => !plane().moving && Math.abs(plane().view.z - z) < .01,before);
   await p.waitForTimeout(550);
   assert.equal(await view(), before, 'no delayed flight to a closed panel');
   await p.setViewportSize({width: 390, height: 844});

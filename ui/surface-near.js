@@ -47,10 +47,10 @@ function knobs(at, x) {
   return l.length > 1 ? l : [...l, g.K(msg('daw-amount'), [...path, 'mix'], { ...o, def: mix ?? 100 })];
 }
 const row = (name, control, cls = '') => h('div', { class: 'near-row' + cls }, name && h('span', { 'aria-hidden': 'true' }, name), control);
-/** A channel: as many rows as there is room for, and all of the sends or none. narrow: the volume has a row of its own, as on a
+/** A channel: as many rows as there is room for, with unused sends too when they fit. narrow: the volume has a row of its own, as on a
  * phone, where a channel is higher than it is wide */
 function strip(t, n, narrow) {
-  const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = sendsOf(t);
+  const tr = S().tracks[t], name = nameOf(t), path = ['tracks', t], sends = n === S().buses.length + 2 ? S().buses.map((_, k) => k) : sendsOf(t);
   const keys = [mute(t, name, tr), solo(t, name, tr)];
   if (midiInto(t) >= 0) return [h('div', { class: 'near-row' + (narrow ? ' both' : '') }, keys, !narrow && midiTo(t, 'near' + t)), narrow && row('', midiTo(t, 'near' + t))];
   const loud = volume('near.lv' + t, name, [...path, 'level'], tr.level, g.color(t));
@@ -65,9 +65,13 @@ function strip(t, n, narrow) {
 const sendsOf = t => g.ways().sentTo({ t });
 const narrow = (w, high) => high > w && w < 2 * rowOf() + 76;
 function rowsIn(t, w, high) {
-  const R = rowOf(), n = Math.floor((high - 6) / R), all = 2 + sendsOf(t).length;
-  if (narrow(w, high)) return w < (coarse.matches ? 92 : 66) ? 0 : Math.max(0, Math.min(n - 1, 2));
-  return w < 2 * R + 76 || n < 1 ? 0 : n >= all ? all : Math.min(n, 2);
+  const R = rowOf(), slim = narrow(w, high);
+  if (w < (slim ? (coarse.matches ? 92 : 66) : 2 * R + 76)) return 0;
+  const n = Math.floor((high - 6) / R) - Number(slim);
+  if (n < 3 || w < 128) return Math.max(0, Math.min(n, 2));
+  // A track with no sends yet must still be able to reach its first bus.
+  const all = 2 + S().buses.length, active = 2 + sendsOf(t).length;
+  return n >= all ? all : n >= active ? active : 2;
 }
 const head = t => {
   const tr = S().tracks[t], name = nameOf(t);
@@ -99,14 +103,19 @@ function cards(at, edge) {
     const chain = at.of(`t${t}.effects`);
     // (one that plays another's instrument goes through that one's effects)
     if (!seen(chain) || midiInto(t) >= 0) return;
-    const used = (tr.inserts || []).filter(busy).length, { w, gap } = W.S88SurfacePlan.slots(chain.w, used), foot = footOf(w, chain.h);
-    if (w >= 60 && chain.h >= R) {
-      const q = { x: chain.x + used * (w + gap) + (w - R) / 2, y: chain.y + (chain.h - R) / 2, w: R, h: R };
-      if (seen(q)) out.push([`add${t}.${used}`, q, () => [add(t)]]);
+    const grid = M.gridOf(tr), boxes = W.S88SurfacePlan.slots(chain.w, chain.h);
+    const used = new Set(grid.inserts.filter(busy).map(x => x.cell));
+    const free = boxes.findIndex((/** @type {unknown} */ _, /** @type {number} */ i) => !used.has(i));
+    if (free >= 0) {
+      const b = boxes[free], size = Math.min(R, b.w, b.h);
+      const q = { x:chain.x + b.x + (b.w-size)/2, y:chain.y + b.y + (b.h-size)/2, w:size, h:size };
+      if (size >= 24 && seen(q)) out.push([`add${t}.${free}`, q, () => [add(t)]]);
     }
-    if (foot) (tr.inserts || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x)).forEach(({ x, slot }, i) => {
-      const q = { x: chain.x + i * (w + gap), y: chain.y + chain.h - foot, w, h: foot };
-      if (seen(q)) out.push([`fx${t}.${slot}`, q, () => knobs({ t, slot }, x)]);
+    grid.inserts.forEach((x,slot) => {
+      if (!busy(x) || !boxes[x.cell]) return;
+      const b = boxes[x.cell], foot = footOf(b.w,b.h);
+      const q = { x:chain.x+b.x, y:chain.y+b.y+b.h-foot, w:b.w, h:foot };
+      if (foot && seen(q)) out.push([`fx${t}.${slot}`, q, () => knobs({ t, slot }, x)]);
     });
   });
   S().buses.forEach((b, i) => {
