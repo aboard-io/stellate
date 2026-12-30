@@ -459,6 +459,7 @@
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
+    "S88JamWire",
     "S88Bench",
     "S88Scores",
     "S88VideoPatch",
@@ -626,6 +627,7 @@
     "sdk.js",
     "automation.js",
     "sdk-builder.js",
+    "jam-wire.js",
     "jam.js",
     "room-surfaces.js",
     "rhythm-room.js",

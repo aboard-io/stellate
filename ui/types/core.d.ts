@@ -230,7 +230,7 @@ interface S88LibApi {
   songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
-  hasMappedSamples(part:unknown):boolean;
+  hasMappedSamples(part:unknown,previous?:unknown):boolean;
   linkSong(song: Song): Song & { recordings?: { index: number; name: string; rate: number; pcm: string }[] };
   songFromLink(song: RawSong): Promise<RawSong>;
   songPNG(name?: string): Promise<Uint8Array>;

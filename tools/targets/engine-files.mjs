@@ -10,6 +10,13 @@ const files = ['s88engine.js','s88engine.wasm','compute.js','export-worker.js','
   'clockin.js','worklet.js',...pageScripts];
 const callers = ['web-backend.js','export-page.js','alike-page.js','kit/fx-pictures.js'];
 
+// Keep ordinary module imports working, but never serve a newer engine
+// to an old worker at the unversioned page URL.
+/** @param {Buffer} script */
+export function pageOnly(script) {
+  return Buffer.concat([Buffer.from("if (typeof document === 'undefined') throw Error('Reload Studio');\n"),script]);
+}
+
 /** @param {string} root */
 export function engineFiles(root) {
   const hash = createHash('sha256');

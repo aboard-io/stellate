@@ -680,6 +680,10 @@ function build(M) {
     if (n.t === 'any') return errs;
     if (n.t === 'obj') {
       if (typeof v !== 'object' || Array.isArray(v)) { errs.push(path.join('.') + ': not an object'); return errs; }
+      if (n === insert && n.fields.type && !typeOk(n.fields.type, Reflect.get(v,'type'))) {
+        errs.push(path.join('.') + ': unsupported effect ' + Reflect.get(v,'type'));
+        return errs;
+      }
       for (const k of n.req || []) if (Reflect.get(v, k) === undefined) errs.push(path.concat(k).join('.') + ': missing');
       for (const [k, f] of Object.entries(n.fields)) {
         const field = n === insert && k === 'p' && Reflect.get(v,'type') === 'LOOPLAB' ? loopParams : f;
@@ -978,6 +982,13 @@ function build(M) {
     }
     return cur;
   };
+  // Rack units are keyed by machine id, unlike the indexed sound banks.
+  /** @param {unknown} next @param {unknown} prev @param {(a:unknown,b:unknown)=>boolean} changed */
+  function unitsChanged(next,prev,changed) {
+    const units = getAt(next,['units']);
+    return !!units && typeof units==='object' && Object.keys(units).some(id =>
+      changed(getAt(units,[id]),getAt(prev,['units',id])));
+  }
   // Compare the containing patch even when the write replaces an operator,
   // a list, a track or the document. Only loading a sound can pick its family.
   /** @param {unknown} next @param {unknown} prev @returns {boolean} */
@@ -999,7 +1010,7 @@ function build(M) {
         return family && family!==(M.operatorFamily(before[k])||primary);
       });
     }
-    return ['tracks','sounds','layers','patch','kit'].some(key=>swapped(getAt(next,[key]),getAt(prev,[key])));
+    return unitsChanged(next,prev,swapped) || ['tracks','sounds','layers','patch','kit'].some(key=>swapped(getAt(next,[key]),getAt(prev,[key])));
   }
   /** @param {unknown} next @param {unknown} prev @returns {boolean} */
   function retired(next, prev) {
@@ -1018,7 +1029,7 @@ function build(M) {
         if (!factory || !factory.patch || !root.S88Ops.equal(next,M.patch(factory.patch))) return true;
       }
     }
-    return ['tracks','patch','kit','ops','sounds','layers'].some(key => retired(Reflect.get(next,key),getAt(prev,[key])));
+    return unitsChanged(next,prev,retired) || ['tracks','patch','kit','ops','sounds','layers'].some(key => retired(Reflect.get(next,key),getAt(prev,[key])));
   }
   // A move retains the track objects. A duplicate has a new name and MIDI
   // channel, but must carry the same instruments, including every alternate.
@@ -1026,7 +1037,7 @@ function build(M) {
   function retiredTracks(next,prev) {
     if (!Array.isArray(next) || !Array.isArray(prev)) return retired(next,prev);
     return next.some(track => !prev.includes(track) && retired(track,undefined) &&
-      !prev.some(old => ['patch','kit','sounds','layers'].every(k =>
+      !prev.some(old => ['patch','kit','sounds','layers','units'].every(k =>
         root.S88Ops.equal(getAt(track,[k]),getAt(old,[k])))));
   }
   /** A sound exchange can only bring back settings already on this track
@@ -1043,31 +1054,26 @@ function build(M) {
   /** @param {unknown} next @param {unknown} prev @returns {boolean} */
   function losesAudio(next,prev) {
     if (Array.isArray(prev)) return prev.some((tr,i) => losesAudio(getAt(next,[i]),tr));
+    // Only the media reference is local. MIDI clips and plugin knobs can change.
+    for (const [key,path] of Object.entries({freeClips:['media'],extPlugins:['frozenMediaId'],inserts:['ext','frozenMediaId']})) {
+      const rows = getAt(prev,[key]);
+      if (Array.isArray(rows) && rows.some((row,i) => {
+        const id = getAt(row,path);
+        return id && id !== getAt(next,[key,i,...path]);
+      })) return true;
+    }
     return ['clips','comps','takes','freeze','bounce'].some(k => {
       const value = getAt(prev,[k]);
       return (Array.isArray(value) ? value.length : getAt(value,['media'])) &&
         !root.S88Ops.equal(value,getAt(next,[k]));
     });
   }
-  // User sample indices have meaning only here. A knob on the same
-  // patch, or a change elsewhere in the song, leaves the map alone.
-  /** @param {unknown} a @param {unknown} b @returns {boolean} */
-  function changesMap(a,b) {
-    if (a===b) return false;
-    if (Array.isArray(a) || Array.isArray(b)) {
-      const left=Array.isArray(a)?a:[], right=Array.isArray(b)?b:[];
-      for (let i=0; i<Math.max(left.length,right.length); i++) if (changesMap(left[i],right[i])) return true;
-      return false;
-    }
-    if (!a && !b) return false;
-    const x=getAt(a,['sampler']), y=getAt(b,['sampler']);
-    if (!root.S88Ops.equal(x,y) && (root.S88L?.hasMappedSamples({sampler:x}) || root.S88L?.hasMappedSamples({sampler:y}))) return true;
-    return ['patch','kit','sounds','layers'].some(k=>changesMap(getAt(a,[k]),getAt(b,[k])));
-  }
   S.checkRemote = (next,prev) => {
     const errs=S.validate(next);
     // Check the result, including direct writes, splices and rule edits.
-    if (losesAudio(next.tracks,prev.tracks) || changesMap(next.tracks,prev.tracks) ||
+    if (retired(next.tracks,prev.tracks)) errs.push('Neural and four-operator FM settings are read-only.');
+    if (losesAudio(next.tracks,prev.tracks) ||
+        root.S88L?.hasMappedSamples(next,prev) || root.S88L?.hasMappedSamples(prev,next) ||
         ['loops','cubes','tapeTable'].some(k=>{
           const was=getAt(prev,[k]), now=getAt(next,[k]);
           return k==='tapeTable' ? getAt(was,['tape','media']) && !root.S88Ops.equal(getAt(was,['tape']),getAt(now,['tape']))
@@ -1418,6 +1424,8 @@ function build(M) {
     /** @type {Track[]} */
     const tracks = Array.isArray(s.tracks) ? s.tracks : (s.tracks = []);
     for (const t of tracks) {
+      if (Array.isArray(t.sounds)) for (const sound of t.sounds)
+        if (sound && sound.name === undefined) sound.name = 'SOUND';
       if (!Array.isArray(t.sends)) t.sends = [];
       if (t.follow == null || t.mode === 3) t.follow = t.mode === 3 ? 'OFF' : 'DEGREE'; // pitched tracks follow the chords; a drum track nothing (the engine: Model.cpp)
       if (!Array.isArray(t.inserts)) t.inserts = [];
