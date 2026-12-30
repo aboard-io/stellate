@@ -1,11 +1,11 @@
 // Stellate 88 AudioKit — Layer 1 (MIT)
 // Instantiable audio engine wrapper over the unified AudioHost contract.
 // Zero window.S88 singleton requirement.
-import { analyzeBuffer, createNodeHeadlessHost, createBrowserHost, createMockHost } from './hosts.mjs';
+import { analyzeBuffer, createOfflineHost, createNodeHeadlessHost, createBrowserHost, createMockHost } from './hosts.mjs';
 import { hostCall, KitError, KitTypeError } from '../shared/errors.mjs';
 import { assertAcyclic, assertSafeInteger, assertNonEmptyString, assertObject, deepFreeze } from '../shared/validate.mjs';
 
-export { analyzeBuffer, createNodeHeadlessHost, createBrowserHost, createMockHost };
+export { analyzeBuffer, createOfflineHost, createNodeHeadlessHost, createBrowserHost, createMockHost };
 
 /**
  * @typedef {import('./hosts.d.ts').AudioHost} AudioHost

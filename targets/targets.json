@@ -10,6 +10,15 @@
       "out": "dist/website",
       "checks": ["website.mjs"]
     },
+    "apps": {
+      "name": "SDK apps",
+      "does": "Standalone AppKit examples alongside the studio at /daw/",
+      "face": "full page",
+      "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/apps.mjs",
+      "out": "dist/apps",
+      "checks": ["sdk-apps.mjs"]
+    },
     "web": {
       "name": "Web",
       "does": "The whole of STELLATE as a site that installs and works offline",

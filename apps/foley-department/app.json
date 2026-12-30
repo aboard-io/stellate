@@ -1,0 +1,19 @@
+{
+  "id": "foley-department",
+  "title": "Foley Department",
+  "about": "Drop a prop into a silent scene and score each collision.",
+  "entry": "./main.mjs",
+  "shell": "instrument",
+  "color": "#f6bc46",
+  "kits": [
+    "app-kit",
+    "composition-kit",
+    "publish-kit",
+    "audio-kit",
+    "physics-kit",
+    "sampling-kit",
+    "performance-kit",
+    "analysis-kit",
+    "notation-kit"
+  ]
+}

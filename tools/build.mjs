@@ -44,7 +44,7 @@ if (missing.length) stop('missing ' + missing.join(', ') + (missing.some((/** @t
  * @param {string} at @param {number} time @returns {boolean} */
 const newer = (at, time) => { const is = fs.statSync(at); return is.mtimeMs > time || is.ctimeMs > time || is.isDirectory() && fs.readdirSync(at).some(f => !f.startsWith('.') && newer(path.join(at, f), time)); };
 const began = new Date();
-if (ifChanged && fs.existsSync(out) && fs.existsSync(beside) && !['ui', ...(id === 'website' ? ['site', 'tools/site-locales', 'tools/site-find.mjs', 'tools/site-racks.mjs', 'tools/site-languages.mjs', 'tools/site-copy.mjs'] : []), 'tools/build.mjs', 'tools/targets', 'tools/atlas', 'tools/os_files.mjs', 'targets'].some(f => newer(path.join(root, f), fs.statSync(beside).mtimeMs))) process.exit(0);
+if (ifChanged && fs.existsSync(out) && fs.existsSync(beside) && ![...(id === 'apps' ? ['apps', 'kits'] : []), 'ui', ...(id === 'website' ? ['site', 'tools/site-locales', 'tools/site-find.mjs', 'tools/site-racks.mjs', 'tools/site-languages.mjs', 'tools/site-copy.mjs'] : []), 'tools/build.mjs', 'tools/targets', 'tools/atlas', 'tools/os_files.mjs', 'targets'].some(f => newer(path.join(root, f), fs.statSync(beside).mtimeMs))) process.exit(0);
 
 const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 const { build } = await import(pathToFileURL(path.join(root, target.build)).href);
