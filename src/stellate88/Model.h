@@ -384,6 +384,8 @@ struct Op {
     // FM6 and FM4 (section 70): the voice, as a single-voice file's numbers (FmVoice.h; JSON "fm"), fmLen of them
     std::array<uint8_t, 160> fm {};
     int fmLen = 0;
+    std::array<uint8_t, 6> fmWave {}; // FM6 song extensions, operator 1 first, outside the dump
+    bool fmDb = false;               // two-decay dB envelope and linear velocity
     // BUILT (docs/INSTRUMENT.md 11): inst, the user's own description (JSON text; empty: the library's at wave); built,
     // its pool of voices, given by the engine when the song reaches it (Built.h, off the audio thread); builtSlots, a
     // voice's price in the pool (the description's estimate)

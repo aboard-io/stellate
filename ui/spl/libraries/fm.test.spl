@@ -43,3 +43,14 @@ test "a four-operator voice: its operators in the chip's order, then the voice, 
   expect moved is [3 * 13 + 10]
   expect one[52] is 4
 end
+
+test "FM6 song waves keep operator order and the dump stays 155 bytes"
+  let ops = [{wave: 9}, {}, {wave: 3}, {wave: 5}, {}, {wave: 8}]
+  let slot = fm_patch({name: "TEST"}, "FM6", fm6({ops: ops, db: 1})).patch.ops[0]
+  expect slot.fm is fm6({})
+  expect slot.fmWave is [8, 0, 2, 4, 0, 7]
+  expect slot.fmDb is 1
+  expect fm6({ops: [{wave: 1}]}) is fm6({})
+  expect fm6({ops: [{wave: 10}]}) fails "wave must be"
+  expect fm6({ops: [{wave: 1.5}]}) fails "wave must be"
+end

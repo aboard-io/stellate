@@ -445,3 +445,57 @@ test('existing Model Lab instruments, Granular, and five modeled instruments rem
   assert.ok(migratedBass, 'migrated Digital bass, 6-op preset must exist');
   assert.equal(migratedBass.patch.ops?.[0]?.type, 'FM6');
 });
+
+test('Digital bass converts the old serial stack to FM6 units', () => {
+  const bass = patchesBank.find(p => p.name === 'Digital bass, 6-op');
+  assert.ok(bass);
+  const p = bass.patch, slot = p.ops?.[0];
+  assert.deepEqual([p.algo, p.filter, p.level, p.gain, bass.level], [11, 0, 90, 3.59, 3.59]);
+  assert.deepEqual(p.ops?.map(o => o.type), ['FM6', 'OFF', 'OFF', 'OFF']);
+  assert.ok(slot && 'fm' in slot && 'posY' in slot);
+  assert.deepEqual([slot.level, slot.pos, slot.posY], [100, 64, 64]);
+  const fm = slot.fm;
+  assert.ok(fm && fm.length === 155);
+  assert.deepEqual(fm.slice(126, 145), [99, 99, 99, 99, 50, 50, 50, 50, 0, 5, 1, 35, 0, 0, 0, 1, 0, 3, 24]);
+  for (const at of [84, 105]) {
+    assert.deepEqual(fm.slice(at + 4, at + 8), [0, 0, 0, 0]);
+    assert.equal(fm[at + 16], 0);
+  }
+
+  // The dB mode maps 0..99 back to the old integer rate and level steps.
+  // Check every byte against the original controls, including both shaped modulators.
+  assert.ok('fmDb' in slot && 'fmWave' in slot);
+  assert.equal(slot.fmDb, 1);
+  assert.deepEqual(slot.fmWave, [0, 0, 0, 4, 0, 2]);
+  const scaled = (/** @type {number} */ v, top = 31) => Math.round(v * 99 / top);
+  for (const [op, level, vel, ratio, d1r, d1l, d2r] of /** @type {const} */ ([
+    [3, 99, 2, .5, 10, 10, 4], [4, 75, 5, .5, 14, 6, 6],
+    [5, 60, 0, 1, 12, 8, 5], [6, 55, 0, 1, 12, 8, 5],
+  ])) {
+    const at = (6 - op) * 21;
+    assert.deepEqual(fm.slice(at, at + 21), [
+      99, scaled(d1r), scaled(d2r), scaled(9, 15), 99, scaled(d1l, 15), 0, 0,
+      39, 0, 0, 0, 0, 0, 0, vel, level, 0, Math.floor(ratio), 0, 7,
+    ], `FM6 operator ${op}`);
+  }
+});
+
+test('FM6 song settings validate and survive local bank edits', async () => {
+  await init(1);
+  const bass = patchesBank.find(p => p.name === 'Digital bass, 6-op');
+  assert.ok(bass);
+  const path = ['tracks', 0, 'patch'];
+  Doc.dispatch([O.set(['tracks', 0, 'mode'], 0), O.set(path, structuredClone(bass.patch))], { label: 'FM6' });
+  assert.deepEqual(schema.validate(M.song), []);
+  for (const value of [[9, 0, 0, 0, 0, 0], [1, 2], [0, 0, 0, 0, 0, -1]]) {
+    assert.ok(schema.checkOp(M.song, { op: 'set', path: path.concat('ops', 0, 'fmWave'), value }).length);
+  }
+  assert.equal(C.exec('fm.slotStore', { i: 0 }), true);
+  const op = path.concat('ops', 0);
+  Doc.dispatch([O.set(op.concat('fmWave'), [8, 7, 6, 5, 4, 3]), O.set(op.concat('fmDb'), 0)], { label: 'WAVE' });
+  assert.deepEqual(O.get(M.song, op.concat('fmWave')), [8, 7, 6, 5, 4, 3]);
+  assert.equal(C.exec('fm.slotSend', { i: 0, t: 0 }), true);
+  assert.deepEqual(O.get(M.song, op.concat('fmWave')), [0, 0, 0, 4, 0, 2]);
+  assert.equal(O.get(M.song, op.concat('fmDb')), 1);
+  assert.deepEqual(schema.validate(M.song), []);
+});
