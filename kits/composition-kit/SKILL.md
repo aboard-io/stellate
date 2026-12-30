@@ -26,3 +26,25 @@ Stellate's theory records. Use the mode's rests and your ear to develop them.
 A rhythm hit's n selects a row in the cycle. Map row names to the pads of your kit.
 Incomplete cycles throw an error. The full editable example is in
 `tools/compose/silk-window.mjs`. Run with Node and add `--solo` to isolate the qanun.
+
+Add `--shuri` for a second arrangement. It pivots on G into
+[Bayati Shuri](https://www.maqamworld.com/en/maqam/bayati_shuri.php) and back.
+
+```js
+import { maqam, modulate } from 'stellate88/composition-kit';
+const home = maqam('bayati',62,'levant-folk');
+const away = maqam('bayati-shuri',62);
+const {key,scale,tuning} = modulate(home,away,home.key(home.pivot));
+console.log(key,scale,tuning,away.path('explore').map(away.key));
+```
+
+Set all three song fields together. Use home.key and away.key to write
+each passage. The combined tuning lets ringing notes cross the pivot.
+Conflicting tunings of one MIDI key require a separate retuning and throw.
+
+The default stays on the shelf. Optional profiles follow the direction of
+Sami Abu Shumays' descriptions of [Bayati 2](https://tuning.ableton.com/arabic-maqam/bayati-2/),
+[Egyptian Rast](https://tuning.ableton.com/arabic-maqam/rast-1-egypt-mid-20th/)
+and [Syrian Rast](https://tuning.ableton.com/arabic-maqam/rast-3-syrian-mid-20th/).
+The offsets are adjustable approximations. Pass a fourth argument from 0 to 1
+to interpolate from the shelf to the full adjustment, rounded to whole cents.

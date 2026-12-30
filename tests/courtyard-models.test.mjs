@@ -60,3 +60,39 @@ for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
   assert.deepEqual(a, await live(true));
   assert.notDeepEqual(a[1], (await live(false))[1]);
 }
+
+// Keep the played D fixed and move only the unplayed fifth. The change
+// must reach the bridge, and vanish with sympathetic coupling disabled.
+async function ring(fifth, coupling) {
+  const found = (bank.patches || bank).find(p => p.name === 'Qanun, model');
+  const patch = structuredClone(found.patch || found);
+  patch.ops[0].cons = coupling;
+  const e = await engine({ v:5, bpm:60, seed:7, key:2,
+    tuning:{name:'Probe', keyed:1, scale:[100,150,300,400,500,600,fifth,800,900,1000,1100,1200]},
+    tracks:[{name:'Probe',level:80,mode:0,patch,patterns:[{name:'A',len:16,notes:[]}]}] });
+  e.call('noteOn',0,62,88);
+  return e.render(.8).L.slice();
+}
+for (const coupling of [0,100]) {
+  const a = await ring(700,coupling), b = await ring(650,coupling);
+  assert(a.some(v => Math.abs(v) > .001));
+  const difference = a.reduce((d,x,i) => Math.max(d,Math.abs(x-b[i])),0);
+  assert(coupling ? difference > 1e-6 : difference === 0, 'sympathetic fifth, difference '+difference);
+}
+
+// An equal-force scale should not disappear across a bridge resonance.
+{
+  const patch = structuredClone((bank.patches || bank).find(p => p.name === 'Qanun, model').patch);
+  Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
+  const notes = [62,64,65,67,69,70,72,74].map((n,i)=>({s:i*4,n,v:88,l:3}));
+  const e = await engine({v:5,bpm:60,seed:7,key:2,
+    tuning:{name:'Bayati',keyed:1,scale:[100,150,300,400,500,600,700,800,900,1000,1100,1200]},
+    tracks:[{name:'Probe',mode:0,level:80,patch,patterns:[{name:'A',len:32,notes}]}],
+    scenes:[{id:'s',name:'S',pats:[0]}],sections:[{scene:'s',bars:2}]});
+  e.call('transport',{mode:'SONG'});
+  e.call('play');
+  const {L} = e.render(8);
+  const levels = notes.map((_,i)=>10*Math.log10(L.subarray(i*SR,(i+.2)*SR).reduce((sum,v)=>sum+v*v,0)));
+  const spread = Math.max(...levels)-Math.min(...levels);
+  assert(spread<7,'qanun attack spread in dB '+spread);
+}

@@ -576,7 +576,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     }
     const int registeredNote = v.pad >= 0 ? note : reg(v.t, note);
     lend(c, o, cur->bank, registeredNote);
-    const bool tuned = v.pad < 0 && v.t >= 0 && v.t < numTracks && cur->song.tracks[size_t(v.t)].oct;
+    const bool tuned = v.pad < 0 && v.t >= 0 && v.t < numTracks &&
+        (cur->song.tracks[size_t(v.t)].oct || (o.type == OP_GUITAR && keyTable(v.t)));
     c.key = noteHz(tuned ? keyPitch(v.t, note) : note);
     c.hz = o.fixed ? double(o.hz) : c.key * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;

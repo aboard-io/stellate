@@ -1,5 +1,5 @@
 // An original D Bayati miniature. Both takes use the very same lead pattern.
-import { maqam, form, ensemble } from 'stellate88/composition-kit';
+import { maqam, modulate, form, ensemble } from 'stellate88/composition-kit';
 import { qanun } from 'stellate88/performer-kit';
 import headless from '../../tests/headless.js';
 import { engine } from '../../tests/fourth-kit.mjs';
@@ -7,8 +7,11 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const solo = process.argv.includes('--solo');
-const name = solo ? 'Qanun' : 'Ensemble';
-const mode = maqam('bayati',62), bpm=88;
+const shuri = process.argv.includes('--shuri');
+const name = shuri ? (solo?'ShuriSolo':'Shuri') : solo ? 'Qanun' : 'Ensemble';
+const home = maqam('bayati',62,shuri?'levant-folk':'shelf'), bpm=88;
+const away = maqam('bayati-shuri',62);
+const route = modulate(home,away,home.key(home.pivot));
 const shape = form([
   {name:'The open window',bars:4},
   {name:'Courtyard',bars:4,cycle:'maqsum'},
@@ -35,7 +38,7 @@ await act('song.init');
 await act('song.name',{value:'Silk Window'});
 await act('song.bpm',{value:bpm});
 await act('scale.write',{text:'D Bayati'});
-assert.deepEqual(JSON.parse(JSON.stringify(song().tuning.scale)),mode.tuning.scale);
+assert.deepEqual(JSON.parse(JSON.stringify(song().tuning.scale)),maqam('bayati',62).tuning.scale);
 const old=song().tracks.length;
 for(const [preset,as] of seats.slice(0,solo?1:seats.length))
   await act('track.addPreset',{name:preset,kind:preset.includes('kit')?'kit':'patch',as});
@@ -55,6 +58,7 @@ for(const [at,sec] of shape.sections.entries())
 await act('section.remove',{k:shape.sections.length,own:true});
 
 for(const [k,sec] of shape.sections.entries()){
+  const mode = shuri && k===2 ? away : home;
   const written=[];
   // Sixteenth position, degree, duration, force, and optional hand gesture.
   function put(s,d,l,v,gesture='plain',neighbor=d+1){
@@ -82,7 +86,7 @@ for(const [k,sec] of shape.sections.entries()){
     line(48.7,[2,3,4,6,5,4],[1.4,1.1,1.75,1,.85,1.4],86);
     line(56.4,mode.path('resolve'),[1.1,.8,1.6,3],84);
   } else if(sec.source===1){
-    put(0,0,2.8,101,'octave');
+    put(0,shuri && k===3?3:0,2.8,101,'octave');
     put(3,2,2.6,88,'turn',1);
     line(6,mode.path('explore'),[2,3,1],90);
     line(12,[2,1,0],[1,1,1.8],83);
@@ -97,7 +101,8 @@ for(const [k,sec] of shape.sections.entries()){
     put(56,0,k===3?5:3.7,98,'octave');
     if(k!==3) line(61,[1,2],[1,1.5],77);
   } else {
-    put(0,7,4.4,95,'roll');
+    if(shuri) line(0,[3,4,5,6],[1,1,1,1.8],94);
+    else put(0,7,4.4,95,'roll');
     line(5,[6,5,4],[1,1,3],84);
     put(14,3,1.7,81);
     put(16,6,3.4,96,'octave');
@@ -107,7 +112,7 @@ for(const [k,sec] of shape.sections.entries()){
     line(36,[6,5,4,3],[1,1,1.5,2],86);
     put(44,2,3.5,76,'roll');
     line(48,mode.path('resolve',5),[1.4,1,2,1,2.1,4.5],86);
-    put(61,-1,2.3,75);
+    put(61,shuri?3:-1,2.3,75);
   }
   const lead=qanun(written,{bpm});
   const [oud,violin,ney,bass]=ensemble(written,sec.steps,[
@@ -129,11 +134,12 @@ for(const [k,sec] of shape.sections.entries()){
     assert.equal(song().tracks[t].patterns[window.S88Edits.sceneOf(song(),k).pats[t]].notes.length,notes.length);
   }
 }
-assert.deepEqual(window.S88Schema.validate(song()),[]);
+const score=shuri ? {...song(),scale:route.scale,tuning:route.tuning} : song();
+assert.deepEqual(window.S88Schema.validate(score),[]);
 mkdirSync('build/maqam',{recursive:true});
 const file='build/maqam/'+name;
-writeFileSync(file+'.json',JSON.stringify(song()));
-const e=await engine(song());
+writeFileSync(file+'.json',JSON.stringify(score));
+const e=await engine(score);
 e.call('transport',{mode:'SONG'});
 e.call('play');
 const {L,R}=e.render(shape.steps*15/bpm);

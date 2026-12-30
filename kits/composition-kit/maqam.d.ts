@@ -28,7 +28,18 @@ export interface Maqam {
 }
 
 /** Look up an Arabic maqam by short name or shelf id. Supply an integer MIDI tonic 0..127.
+ * Bayati accepts levant-folk (sixth -20 cents). Rast accepts egypt or syria
+ * (third -12 or +12 cents). Optional strength 0..1 defaults to 1. These are
+ * interpretive offsets. Omit the profile to retain shelf tuning.
+ * Use bayati-shuri for Hijaz on the fourth of Bayati.
  * Degrees are integers with octave wrapping and results must fit 0..127. Unknown modes
  * and invalid arguments throw typed SDK errors. All returned data belongs to the caller.
  */
-export declare function maqam(id: string, tonicMidi: number): Maqam;
+export declare function maqam(id: string, tonicMidi: number, profile?: "shelf" | "levant-folk" | "egypt" | "syria", amount?: number): Maqam;
+
+/** Combine two modes at a shared MIDI key. Use the returned key, scale and
+ * tuning on the song, then each mode's key() in its respective section.
+ * Throws if the pivot is absent or a single keyed tuning cannot play both. */
+export declare function modulate(home: Maqam, away: Maqam, pivotKey: number): {
+  key: number; scale: string; tuning: Maqam['tuning']; pivotKey: number;
+};

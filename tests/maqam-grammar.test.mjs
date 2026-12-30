@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { maqam } from 'stellate88/composition-kit';
+import { maqam, modulate } from 'stellate88/composition-kit';
 import { readFileSync } from 'node:fs';
 
 const d = maqam('Bayati', 62);
@@ -45,3 +45,19 @@ for (const record of modes) {
     assert.ok(path.length>1);
   }
 }
+
+const folk = maqam('bayati',62,'levant-folk');
+assert.equal(folk.pitch(5),69.8);
+assert.equal(maqam('rast',60,'egypt',.5).pitch(2),63.44);
+assert.equal(maqam('rast',60,'syria').pitch(2),63.62);
+assert.throws(()=>maqam('hijaz',62,'syria'));
+assert.throws(()=>maqam('bayati',62,'levant-folk',2));
+const shuri = maqam('bayati-shuri',62);
+assert.deepEqual(shuri.path('explore').map(shuri.pitch),[67,68,71,72,71,68,67]);
+const route = modulate(folk,shuri,67);
+assert.equal(route.key,2);
+assert.equal(route.scale,'0 2 3 5 6 7 8 9 10');
+assert.equal(route.tuning.scale[7],780);
+assert.deepEqual(modulate(folk,maqam('hijaz',67),67).tuning.scale,route.tuning.scale);
+assert.throws(()=>modulate(folk,shuri,69));
+assert.throws(()=>modulate(folk,d,67));
