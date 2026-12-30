@@ -1593,12 +1593,14 @@ function make(room, T, units = () => []) {
         if (panX >= totalW/2-74) {
           const field = totalW/2-56;
           viewH = 62.8;
-          down = lean*180/Math.PI - 6;
-          panY = 0;
+          down = lean*180/Math.PI - (phone ? 0 : 6);
           at = [0, pose.y - Math.sin(pose.roll) * 2.0, Math.cos(pose.roll) * 2.0];
           if (phone) {
             panX = panX < field+18 ? field : field+36;
             viewW = 36;
+            // Leave the lock strip and toolbar clear. At 8.6 px/cm even a
+            // 5.2 cm key clears 44 px. Short screens can pan vertically.
+            viewH = Math.min(viewH, (vh - 180) / 8.6);
           } else {
             // Wide windows frame Patch and the active module together, filling the width
             // right to the console cheek so studio floor does not take the right third.

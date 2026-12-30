@@ -131,7 +131,15 @@
 .rec-list { max-height: 220px }
 .pl .rec-row { box-sizing: border-box; width: 100%; min-height: 44px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; text-align: start }
 .pl .rec-row:hover { background: rgba(28,30,33,.05) } .pl .rec-row:focus-visible { outline-offset: -3px }
-.rec-row .ly-name { flex: 1; min-width: 0 }
+.rec-row .ly-name { flex: 1 1 96px; min-width: 0 }
+.pl .rec-row, .rec-card .g-acts { flex-wrap: wrap; max-width: 100% }
+.pl .rec-card .g-acts > .pl-b { height: auto }
+.rec-card .rg-pile { --unit: 45px; overflow-y: auto }
+.phone .rec-card .sw::before { inset: 0 }
+@media (max-width: 400px) { .rec-card .rg-pile.slim { grid-template-columns: minmax(0, 1fr) } }
+.pl .rec-card :is(.rec-row, .ly-vtag, .pl-b, .ly-say) { max-width: 100%; overflow-wrap: anywhere; white-space: normal }
+.phone .rec-card .ly { height: auto }
+.phone .rec-list { max-height: none; flex: none }
 .rec-acts { display: flex; flex-wrap: wrap; gap: 6px }
 .rec-empty { justify-content: center; gap: 10px }
 .phone .ly-list { overflow: visible } .phone .lyr header { flex-wrap: wrap }

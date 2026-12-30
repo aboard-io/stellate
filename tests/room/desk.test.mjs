@@ -317,10 +317,16 @@ test('Wing keeps all main, part, motion and preset controls on the same knobs',(
       assert.equal(wing.page,(i+1)%wing.pages.length);
       if (i===main.pages.length-1) {
         const seen=new Set();
+        let pw=wing;
         for (let b=0;b<wing.presetBanks;b++) {
-          const pw=desk.panel(dense,0,i,b).wing;
+          assert.equal(pw.presetPage,b);
+          assert.equal(pw.controls.filter((/** @type {{command:string}} */ q)=>q.command==='insert.lab').length,
+            Math.min(6,def.presets.length-6*b));
           for (const q of pw.controls) assert(q.hit.every(v=>v>=2.6));
           for (const q of pw.controls.filter(q=>q.command==='insert.lab')) seen.add(q.label);
+          pw.controls.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.next').perform();
+          assert.equal(pw.presetPage,(b+1)%wing.presetBanks);
+          pw=desk.panel(dense,0,i,pw.presetPage).wing;
         }
         assert.equal(seen.size,Math.min(100,def.presets.length),type+' presets across console banks');
         if (wing.presetBanks>1) {
@@ -380,7 +386,10 @@ test('River wing follows the strip, frames the plate and reuses the glass',()=>{
   console.log('River console',rows.length,'parts,',calls,'draws per pass');
   assert(calls>0 && calls<=2);
   assert(stand.canLock(t.slot));
-  for (const [width,height] of [[390,844],[360,800],[1366,800]]) {
+  const presets=desk.panel(M.song,0,wing.pages.length-1).wing.controls.filter(
+    (/** @type {{command:string,key:string}} */ q)=>q.command==='insert.lab'||q.key.startsWith('wing.presets.'));
+  assert.equal(presets.length,9);
+  for (const [width,height] of [[390,844],[360,800],[1366,800],[1440,900],[320,568],[375,667]]) {
     state.w=width;
     state.h=height-60;
     const phone=width<700;
@@ -405,6 +414,11 @@ test('River wing follows the strip, frames the plate and reuses the glass',()=>{
       // smaller of the two spans after the lock controls and toolbar.
       const padH=phone?180:132;
       const scale=Math.min((width-8)/view.viewW,(state.h-padH)/view.viewH);
+      if(pan===wing.module) for(const q of presets){
+        assert.ok(Math.min(...q.hit)*2*scale>=44,width+' '+q.label+' '+2*Math.min(...q.hit)*scale);
+        assert.ok(Math.abs(q.x-view.panX)+q.hit[0]<=view.viewW/2);
+        assert.ok(Math.abs(q.z-2+view.panY)+q.hit[1]<=view.viewH/2);
+      }
       const target=Math.min(...wing.controls.flatMap(q=>q.hit))*2*scale;
       assert(target>=44,width+'px target '+target);
       assert(1.72*scale>=14,width+'px legend '+1.72*scale);

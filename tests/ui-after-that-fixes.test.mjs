@@ -3,6 +3,7 @@
 // B. Canvas passive Room drum-grid badges & Gong line (ui/os/app/room-seq.js, ui/handwriting-sheet.js)
 // C. Labs presets up to 100 and Room console preset pagination/menu (ui/os/core/spl-effect.js, ui/kit/fx-face.js, ui/room/machine.js, ui/room/desk.js)
 // D. Phone MIDI setup touch targets >= 44px and CSS cascade specificity (ui/midi-setup.css, ui/kit/plain.css)
+import {boot} from './headless.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,19 +11,21 @@ import { createRequire } from 'node:module';
 
 const need = createRequire(import.meta.url);
 
-/** @typedef {{ tag: string, attrs: Record<string, string>, props: Record<string, unknown>, children: (StubNode | string)[], textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
+/** @typedef {{ tag: string, attrs: Record<string, string>, children: (StubNode | string)[], textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
 
-/** @param {string} tag @param {Record<string, unknown> | null | undefined} attrs @param {...unknown} kids @returns {StubNode} */
+/** @param {unknown} value @returns {value is StubNode} */
+function isNode(value){
+  return !!value && typeof value==='object' && 'tag' in value && 'all' in value && typeof value.all==='function';
+}
+
+/** @param {string} tag @param {object | null | undefined} attrs @param {...unknown} kids @returns {StubNode} */
 function makeNode(tag, attrs, ...kids) {
   /** @type {Record<string, string>} */
   const cleanAttrs = {};
-  /** @type {Record<string, unknown>} */
-  const props = {};
   if (attrs && typeof attrs === 'object') {
     for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
-      if (typeof v === 'function') props[k] = v;
-      else cleanAttrs[k] = String(v);
+      if (typeof v !== 'function') cleanAttrs[k] = String(v);
     }
   }
   /** @type {(StubNode | string)[]} */
@@ -31,7 +34,7 @@ function makeNode(tag, attrs, ...kids) {
   const push = item => {
     if (item == null || item === false || item === true) return;
     if (Array.isArray(item)) { item.forEach(push); return; }
-    if (typeof item === 'object' && 'tag' in item) children.push(/** @type {StubNode} */ (item));
+    if (isNode(item)) children.push(item);
     else children.push(String(item));
   };
   kids.forEach(push);
@@ -39,13 +42,12 @@ function makeNode(tag, attrs, ...kids) {
   const node = {
     tag,
     attrs: cleanAttrs,
-    props,
     children,
     get textContent() {
       return children.map(c => typeof c === 'string' ? c : c.textContent).join('');
     },
     click() {
-      const fn = props.onclick;
+      const fn = attrs && 'onclick' in attrs && attrs.onclick;
       if (typeof fn === 'function') fn();
     },
     all(fn) {
@@ -60,32 +62,40 @@ function makeNode(tag, attrs, ...kids) {
   return node;
 }
 
-const headless = /** @type {{ boot: () => { ready: Promise<void> } }} */ (need('./headless.js'));
-const H = headless.boot();
-await H.ready;
-
-/** @type {Record<string, unknown>} */
-const win = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis.window));
-/** @type {{ song: Record<string, unknown> & { tracks: Record<string, unknown>[] }, LABS: Record<string, { name: string, presets: unknown[], mixes?: number[], knobs?: Record<string, unknown> }>, insert: (o: { type: string }) => Record<string, unknown>, padOf: (tr: unknown, n: number) => number }} */
-const M = /** @type {typeof M} */ (win.S88);
-/** @type {{ U: Record<string, unknown> & { track: number, audio?: { clip?: number } }, roomSequencers: (song: unknown) => Array<{ slot: number, kind: string, title: string, summary: string, ownTrack?: number, hits: Array<{ at: number, n: number }> }>, tabletop: () => { things: Array<{ slot: number, kind: string, seq?: { follow?: boolean, track?: number } }> } }} */
-const A = /** @type {typeof A} */ (win.S88App);
-/** @type {{ exec: (id: string, args: Record<string, unknown>, opts?: Record<string, unknown>) => unknown, when: (id: string, args: Record<string, unknown>) => boolean }} */
-const C = /** @type {typeof C} */ (win.S88C);
-/** @type {{ load: (song: unknown) => void, undo: () => void, seal: () => void }} */
-const Doc = /** @type {typeof Doc} */ (win.S88Doc);
-/** @type {{ from: (src: string, opts?: Record<string, unknown>) => { prog: { spl?: string } }, sheet: (prog: { spl?: string } | null | undefined) => { native?: string, presets: Array<{ name: string, values: Record<number, number> }> } | null }} */
-const Effect = /** @type {typeof Effect} */ (win.S88Effect);
-
-/** @type {{ effectSheet: (x: unknown, s: unknown) => { params: Array<{ id: string, k: number, def?: number, label?: string, tip?: string, out?: boolean, group?: string, scale?: string, marks?: Record<string, string> }>, presets: Array<{ name: string, values: Record<number, number> }> } | null }} */
-const D = /** @type {typeof D} */ (win.S88D);
+await boot().ready;
+/**
+ * @typedef {{name?:string,rev?:number,mute?:number}} Clip
+ * @typedef {{mode:number,arm?:number,clips?:Clip[]}} Track
+ * @typedef {{
+ *   document?:object, S88Plain?:object, S88SynthLook?:object, S88Controls?:object, S88Daw?:object,
+ *   S88L10n:{setLang(code:string,save:boolean):void},
+ *   S88:{song:{tracks:Track[]},LABS:Record<string,{presets:object[]}>,insert(o:{type:string,cell?:number}):object},
+ *   S88App:{ U: { track: number, audio?: { clip?: number } }, roomFigures: (song: unknown) => Array<{ slot: number, kind: string, title: string, summary: string, ownTrack?: number, hits: Array<{ at: number, n: number }> }>, tabletop: () => { things: Array<{ slot: number, kind: string, seq?: { follow?: boolean, track?: number } }> } },
+ *   S88C:{ exec: (id: string, args: object, opts?: object) => unknown, when: (id: string, args: object) => boolean },
+ *   S88Doc:{ load: (song: unknown) => void, undo: () => void, seal: () => void, history: unknown[] },
+ *   S88Effect:{ from: (src: string, opts?: object) => { prog: { spl?: string } }, sheet: (prog: { spl?: string } | null | undefined) => { native?: string, presets: Array<{ name: string, values: Record<number, number> }> } | null },
+ *   S88D:{ effectSheet: (x: unknown, s: unknown) => { params: Array<{ id: string, k: number, def?: number, label?: string, tip?: string, out?: boolean, group?: string, scale?: string, marks?: Record<string, string> }>, presets: Array<{ name: string, values: Record<number, number> }> } | null },
+ *   S88DawVoice:{ recordings: (g: unknown, t: number) => Array<{ id: string, name: string, cls: string, acts: StubNode[], sections: Array<{ body: () => StubNode, list: StubNode[] }> }> },
+ *   S88RoomDesk:{ panel: (s: unknown, bank?: number, page?: number, presetPage?: number) => { wing: { pageName:string, page: number, pages: string[], presetPage: number, presetBanks: number, controls: Array<{ key: string, legend:string, label: string, kind: string, command?: string, args?: object, hit: [number, number], perform?: (run?: (cmd: string, args: object) => void, id?: string, ev?: unknown) => void }> } | null } },
+ *   S88FxFace:{ sheetOf: (x: unknown, s: unknown) => { presets: Array<{ name: string, values: Record<number, number> }> } },
+ * }} TestPage
+ */
+/** @param {unknown} page @returns {asserts page is TestPage} */
+function checkPage(page){
+  assert.ok(page && typeof page==='object');
+  for(const key of ['S88','S88C','S88Doc','S88Effect','S88D','S88App','S88L10n']) assert.ok(key in page,key);
+}
+/** @type {unknown} */
+const win=window;
+checkPage(win);
+const {S88:M,S88App:A,S88C:C,S88Doc:Doc,S88Effect:Effect,S88D:D}=win;
 /** @type {Array<{ head?: string, label?: string, on?: boolean, go?: () => void }>} */
 let lastMenu = [];
 
 // Minimal stubs to load daw-voice.js + Room desk/machine without a browser.
 if (!win.document) {
   win.document = {
-    createElement: (/** @type {string} */ tag) => ({ ...makeNode(tag, null), style: /** @type {Record<string, string>} */ ({}) })
+    createElement: (/** @type {string} */ tag) => ({ ...makeNode(tag, null), style: {} })
   };
 }
 if (!win.S88Plain) {
@@ -94,9 +104,9 @@ if (!win.S88Plain) {
     icon: (/** @type {string} */ name) => makeNode('svg', { 'data-icon': name }),
     menu: (/** @type {unknown} */ _at, /** @type {typeof lastMenu} */ list) => {
       lastMenu = list;
-      const btns = list.filter(it => it && !it.head).map(() => ({ style: /** @type {Record<string, string>} */ ({}) }));
+      const btns = list.filter(it => it && !it.head).map(() => ({ style: {} }));
       return {
-        style: /** @type {Record<string, string>} */ ({}),
+        style: {},
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 180, height: 240, right: 180, bottom: 240 }),
         querySelectorAll: () => btns
       };
@@ -120,12 +130,8 @@ for (const script of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 
   need('../ui/' + script + '.js');
 }
 
-/** @type {{ recordings: (g: unknown, t: number) => Array<{ id: string, name: string, cls: string, acts: StubNode[], sections: Array<{ body: () => StubNode, list: StubNode[] }> }> }} */
-const DawVoice = /** @type {typeof DawVoice} */ (win.S88DawVoice);
-/** @type {{ panel: (s: unknown, bank?: number, page?: number, presetPage?: number) => { wing: { page: number, pages: string[], presetPage: number, presetBanks: number, controls: Array<{ key: string, label: string, kind: string, command?: string, args?: Record<string, unknown>, hit: [number, number], perform?: (run?: (cmd: string, args: Record<string, unknown>) => void, id?: string, ev?: unknown) => void }> } | null } }} */
-const Desk = /** @type {typeof Desk} */ (win.S88RoomDesk);
-/** @type {{ sheetOf: (x: unknown, s: unknown) => { presets: Array<{ name: string, values: Record<number, number> }> } }} */
-const FxFace = /** @type {typeof FxFace} */ (win.S88FxFace);
+const {S88DawVoice:DawVoice,S88RoomDesk:Desk,S88FxFace:FxFace}=win;
+assert.ok(DawVoice && Desk && FxFace);
 
 /** @param {string} rel */
 function loadSong(rel) {
@@ -139,7 +145,8 @@ test('A. Voice panel renders rich recording card, clip list, and controls on rec
   const t = 8; // River Track 8: VOICE (mode === 4, 15 audio clips)
   const tr = M.song.tracks[t];
   assert.ok(tr && tr.mode === 4, 'River Track 8 is a recording-only track (mode === 4)');
-  const clips = /** @type {Array<{ name?: string, rev?: number, mute?: number }>} */ (tr.clips);
+  const clips = tr.clips;
+  assert.ok(clips);
   assert.equal(clips.length, 15, 'River Track 8 holds 15 clips');
 
   /** @type {string[]} */
@@ -156,11 +163,18 @@ test('A. Voice panel renders rich recording card, clip list, and controls on rec
     },
     nice: (/** @type {string} */ s) => s,
     color: () => '#e07a5f',
-    act: (/** @type {string} */ id, /** @type {Record<string, unknown>} */ args) => C.exec(id, args),
+    act: (/** @type {string} */ id, /** @type {object} */ args) => C.exec(id, args),
     paint: () => { paints++; },
     enter: (/** @type {string} */ where) => entered.push(where)
   };
 
+  Object.assign(g, { TR: {
+    hand: { clips: () => clips },
+    openClip(/** @type {typeof clips[number]} */ clip) {
+      A.U.audio = {clip:clips.indexOf(clip)};
+      g.U.tab='notes'; g.U.shut=false; g.paint();
+    }
+  } });
   A.U.audio = { clip: 0 };
   const cards = DawVoice.recordings(g, t);
   assert.equal(cards.length, 1, 'returns a Recordings card');
@@ -201,7 +215,7 @@ test('A. Voice panel renders rich recording card, clip list, and controls on rec
 
   // Exercise Backwards, Silent & Record arm commands with 1-step undo
   Doc.seal();
-  const clip0 = () => /** @type {Array<{ rev?: number, mute?: number }>} */ (M.song.tracks[t]?.clips)?.[0];
+  const clip0 = () => M.song.tracks[t]?.clips?.[0];
   const revBtn = sec.list.map(n => n.find(x => x.attrs['data-k'] === 'rec.rev')).find(Boolean);
   assert.ok(revBtn);
   const wasRev = Boolean(clip0()?.rev);
@@ -247,7 +261,7 @@ test('B. Visiting the Room does not pollute Canvas with passive Drum grid badges
       (th.kind === 'drumgrid' || th.kind === 'stepseq') && th.seq?.follow === true);
     assert.ok(seatedFollow.length > 0, `${songFile}: stand.all auto-seats passive room sequencers`);
 
-    const projected = A.roomSequencers(M.song);
+    const projected = A.roomFigures(M.song);
     const passiveProjected = projected.filter(sq => {
       const th = A.tabletop().things.find(x => x.slot === sq.slot);
       return (sq.kind === 'drumgrid' || sq.kind === 'stepseq') && th?.seq?.follow === true;
@@ -259,24 +273,26 @@ test('B. Visiting the Room does not pollute Canvas with passive Drum grid badges
   // Editing an auto-seated drumgrid on River DOES project it, and 1 undo hides it again
   loadSong('ui/songs/river.json');
   C.exec('stand.all', {});
-  assert.equal(A.roomSequencers(M.song).length, 0, 'River starts clean on Canvas after stand.all');
+  assert.equal(A.roomFigures(M.song).length, 0, 'River starts clean on Canvas after stand.all');
   const drumPanel = A.tabletop().things.find(th => th.kind === 'drumgrid');
   assert.ok(drumPanel, 'River Room has seated drumgrid');
 
   Doc.seal();
   C.exec('seq.set', { slot: drumPanel.slot, key: 'dir', value: 1 });
-  const afterEdit = A.roomSequencers(M.song);
+  const afterEdit = A.roomFigures(M.song);
   assert.equal(afterEdit.length, 1, 'edited drumgrid projects onto Canvas');
   assert.equal(afterEdit[0]?.kind, 'drumgrid');
   assert.match(afterEdit[0]?.summary || '', /Rev/);
 
   Doc.undo();
-  assert.equal(A.roomSequencers(M.song).length, 0, '1 undo returns Canvas projection to clean state');
+  assert.equal(A.roomFigures(M.song).length, 0, '1 undo returns Canvas projection to clean state');
 
   // Verify Canvas maps active own-track drumgrid hits onto their drum pad rows instead of flattening onto Gong
   const sheetSrc = fs.readFileSync('ui/handwriting-sheet.js', 'utf8');
-  assert.match(sheetSrc, /sq\.kind === 'drumgrid' && drums\(\) && sq\.ownTrack === T\(\)/);
-  assert.match(sheetSrc, /M\.padOf\(track\(\),\s*h\.n\)/);
+  assert.match(sheetSrc, /sq\.kind === 'drumgrid' && s\.tracks\[sq\.ownTrack\]/);
+  assert.match(sheetSrc, /M\.padOf\(kit,\s*h\.n\)/);
+  assert.match(sheetSrc, /drumPlace\(sq\.ownTrack\)/);
+  assert.match(fs.readFileSync('ui/daw-tracks.js','utf8'), /A\.roomFigures\?\.\(s, t\)/);
 });
 
 // ========================================================================= C. Labs presets up to 100 & Room console pagination
@@ -341,8 +357,9 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
       return { ...base, presets: sheet100.presets };
     };
 
+    const panel=presetWing(labKey);
     const fx = M.insert({ type: labKey });
-    const fakeSong = { ...M.song, tracks: [{ name: labKey, inserts: [fx] }], buses: [] };
+    const fakeSong = M.song;
     const face = FxFace.sheetOf(fx, fakeSong);
     assert.equal(face.presets.length, 100, 'FxFace.sheetOf handles 100 presets cleanly including fallback metadata');
 
@@ -365,15 +382,26 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
     const allBtn = firstWing.controls.find(c => c.label === 'All presets');
     assert.ok(allBtn && typeof allBtn.perform === 'function', 'console wing has All presets menu button');
     lastMenu = [];
-    /** @type {Array<{ cmd: string, args: Record<string, unknown> }>} */
+    /** @type {Array<{ cmd: string, args: object }>} */
     const ran = [];
-    allBtn.perform((cmd, args) => ran.push({ cmd, args }), 'presets.all', null);
+    const before=JSON.stringify(M.song), n=Doc.history.length;
+    allBtn.perform((cmd,args)=>{
+      ran.push({cmd,args});
+      assert.notEqual(C.exec(cmd,args),false);
+    }, 'presets.all', null);
     const items = lastMenu.filter(it => !it.head);
     assert.equal(items.length, 100, 'All presets menu lists all 100 presets');
     assert.equal(items[99]?.label, 'P100', '100th preset is listed in All presets menu');
     items[99]?.go?.();
     assert.equal(ran.length, 1, 'choosing 100th preset invokes insert.lab');
     assert.equal(ran[0]?.cmd, 'insert.lab');
+    assert.equal(Doc.history.length,n+1);
+    const reopen=panel().controls.find(q=>q.key==='wing.presets.all');
+    assert.ok(reopen?.perform);
+    reopen.perform();
+    assert.equal(lastMenu.find(q=>q.label==='P100')?.on,true);
+    Doc.undo();
+    assert.equal(JSON.stringify(M.song)===before,true);
   } finally {
     D.effectSheet = origEffectSheet;
   }
@@ -437,4 +465,72 @@ test('D. MIDI setup CSS outranks kit/plain.css cascade and keeps >=44px phone to
 
   assert.match(midiCss, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*dialog\.pl\.midi-setup\s+\.ms-row\s*>\s*:is\(\.pl-seg,\s*select\)/,
     'phone breakpoint gives segmented controls and selects full row width');
+  // Up to five choices use the segmented row. Longer lists get a select.
+  const box=/width: min\((\d+)px, calc\(100vw - (\d+)px\)\)/.exec(midiCss);
+  const body=Number(/\.ms-body \{[^}]*padding: (\d+)px/.exec(midiCss)?.[1]);
+  const section=Number(/section \{ padding: (\d+)px/.exec(midiCss)?.[1]);
+  const seg=/\.pl-seg \{ flex-wrap: wrap; gap: (\d+)px; padding: (\d+)px/.exec(midiCss);
+  assert.ok(box && seg);
+  const gap=Number(seg[1]), tap=Number(minW[1]);
+  for(const [width,height] of [[1440,900],[390,844],[320,568]]){
+    assert.ok(width && height);
+    const space=Math.min(Number(box[1]),width-Number(box[2]))-2*(body+section+Number(seg[2]));
+    const fit=Math.floor((space+gap)/(tap+gap));
+    assert.ok(fit>=1 && tap*fit+(fit-1)*gap<=space);
+    console.log(width,height,'MIDI available',space,'px, five minimum targets need',Math.ceil(5/fit),'rows');
+  }
+});
+
+/** @param {string} type */
+function presetWing(type){
+  loadSong('ui/songs/river.json');
+  C.exec('track.select',{t:0});
+  const track=M.song.tracks[0];
+  assert.ok(track);
+  Doc.load({...M.song,tracks:[{...track,inserts:[M.insert({type,cell:0})],joins:[]},...M.song.tracks.slice(1)]});
+  Doc.seal();
+  const page=Desk.panel(M.song).wing;
+  assert.ok(page);
+  return ()=>{
+    const wing=Desk.panel(M.song,0,page.pages.length-1).wing;
+    assert.ok(wing);
+    return wing;
+  };
+}
+
+for(const type of Object.keys(M.LABS)) test('6. All presets skips the current sound on '+type,()=>{
+  const panel=presetWing(type);
+  const menu=()=>{
+    const all=panel().controls.find(q=>q.key==='wing.presets.all');
+    assert.ok(all?.perform);
+    all.perform((cmd,args)=>{assert.equal(cmd,'insert.lab');assert.notEqual(C.exec(cmd,args),false);});
+    return lastMenu.filter(q=>!q.head);
+  };
+  const before=JSON.stringify(M.song), count=Doc.history.length;
+  const item=menu().find(q=>!q.on);
+  assert.ok(item?.go);
+  item.go();
+  assert.equal(Doc.history.length,count+1);
+  const current=menu().find(q=>q.label===item.label);
+  assert.ok(current?.on && current.go);
+  current.go();
+  assert.equal(Doc.history.length,count+1);
+  Doc.undo();
+  assert.equal(JSON.stringify(M.song)===before,true);
+});
+
+test('10. Preset labels, legends and bank heading follow the active catalog',()=>{
+  const L=win.S88L10n;
+  const panel=presetWing('FUZZLAB');
+  const labels=()=>{
+    const wing=panel();
+    const keys=wing.controls.filter(q=>q.key.startsWith('wing.presets.'));
+    assert.equal(keys.length,3);
+    return [wing.pageName,...keys.map(q=>q.label),...keys.filter(q=>q.key!=='wing.presets.all').map(q=>q.legend)];
+  };
+  const en=labels();
+  try {
+    L.setLang('en-XA',false);
+    labels().forEach((s,i)=>assert.notEqual(s,en[i]));
+  } finally {L.setLang('en',false);}
 });

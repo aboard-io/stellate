@@ -2,7 +2,7 @@
 // owns the selected strip and slot, and the song owns every setting and seam.
 (function (W) {
 'use strict';
-const M = W.S88, A = W.S88App, D = W.S88RoomDesk;
+const msg = W.S88L10n.t, M = W.S88, A = W.S88App, D = W.S88RoomDesk;
 /**
  * @typedef {{cell:number,slot:number,x:number,z:number,type:string}} Tile
  * @typedef {{from:Tile,to:Tile,edge?:LabJoin|undefined}} Pair
@@ -66,6 +66,7 @@ const menu = (e,items) => {
   const r=box.getBoundingClientRect();
   if (r.bottom>W.innerHeight-8) box.style.top=Math.max(8,W.innerHeight-r.height-8)+'px';
 };
+/** @param {number} page */
 function wing(p,s,page) {
   const sel = A.U.mix.sel;
   const at = sel?.g === -1 ? { g:-1 } : A.deskSel();
@@ -73,7 +74,7 @@ function wing(p,s,page) {
   const grid = M.gridOf(strip);
   const start = p.controls.length, field = p.wide/2-56, module = field+36;
   const track = at.t==null ? null : s.tracks[at.t];
-  const name = at.g===-1 ? 'Master' : strip.name || track?.name || 'Patch';
+  const name = at.g===-1 ? msg('daw-master') : strip.name || track?.name || msg('desk-patch');
   const cells = Array.from({ length:15 },(_,cell) => {
     const slot = grid.inserts.findIndex(v => v?.type !== 'OFF' && v?.cell === cell);
     const fx = grid.inserts[slot];
@@ -124,16 +125,16 @@ function wing(p,s,page) {
   wing.menu = (run,e,x) => {
     const room = W.S88Edits.roomBus(M.song);
     const options = [
-      {label:'Lock to patch field',go:()=>lock(run,field)},
-      ...(active ? [{label:'Lock to '+title(active.type),go:()=>lock(run,module)}] : []),
-      {label:'Master',go:()=>{ A.U.mix.sel={g:-1}; lock(run,field); }},
-      {label:room<0 ? 'Add a Room Lab' : 'Room bus',go:()=>{
+      {label:msg('desk-lock-field'),go:()=>lock(run,field)},
+      ...(active ? [{label:msg('desk-lock-lab',{name:title(active.type)}),go:()=>lock(run,module)}] : []),
+      {label:msg('daw-master'),go:()=>{ A.U.mix.sel={g:-1}; lock(run,field); }},
+      {label:room<0 ? msg('desk-add-room') : msg('desk-room-bus'),go:()=>{
         if (room<0) return add(run,e,0,true);
         run('bus.select',{g:room}); lock(run,field);
       }}
     ];
     if (active && x===module) {
-      options.push({label:'Remove '+title(active.type),
+      options.push({label:msg('fxface-remove',{name:title(active.type)}),
         go:()=>run('insert.remove',{...at,slot:active.slot})});
     }
     menu(e,options);
@@ -143,12 +144,12 @@ function wing(p,s,page) {
   p.plate(module,24.1,35.8,19.4,'#434b52');
   for (const q of cells) {
     const filled = q.slot>=0;
-    const label = filled ? q.type.replace(/LAB$/,'') : 'Add a Lab';
+    const label = filled ? q.type.replace(/LAB$/,'') : msg('desk-add-lab');
     action(q.x,q.z,label,(run,_id,e)=>{
       if (!filled) return add(run,e,q.cell);
       if (M.LABS[q.type]) wing.choose(run,q);
       else menu(e,['bypass','remove'].map(cmd=>({
-        label:cmd==='bypass'?'Bypass':'Remove',go:()=>run('insert.'+cmd,{...at,slot:q.slot})
+        label:cmd==='bypass'?msg('plugins-bypass'):msg('labs-remove'),go:()=>run('insert.'+cmd,{...at,slot:q.slot})
       })));
     },{ tile:q,filled,cap:colors[q.type] || D.milk,value:+(q===active),
       hit:filled ? [2.64,2.64] : [4.1,4.1] });
@@ -176,7 +177,7 @@ function wing(p,s,page) {
         /** @param {string} kind */
         const set = (kind,flip=false) => run('grid.join',{...at,kind,
           from:(flip?to:from).cell,to:(flip?from:to).cell});
-        const label = 'Reverse '+title(from.type)+' → '+title(to.type);
+        const label = msg('labgrid-flip',{path:title(from.type)+' → '+title(to.type)});
         menu(e,[{label,glyph:'⇄',go:()=>edge ? set(edge.kind,true) : join({from:to,to:from})},
           ...modes.map((kind,i)=>({label:gridName(kind),glyph:glyphs[i],on:kind===(edge?.kind||'none'),
             go:()=>set(kind)}))]);
@@ -189,15 +190,15 @@ function wing(p,s,page) {
   /** @param {number} x @param {string} label @param {Press} go */
   const stripButton = (x,label,go) => action(x,31.8,label,go,
     {strip:true,width:28,legend:label.slice(0,22),hit:[14,2.6]});
-  stripButton(field,name+' / Patch',(run,_id,e)=>wing.menu(run,e,field));
+  stripButton(field,name+' / '+msg('desk-patch'),(run,_id,e)=>wing.menu(run,e,field));
   if (active && W.S88FxFace && W.S88Labs) {
     moduleFace(p,wing,s,action);
     stripButton(module,title(active.type)+' / '+wing.pageName,
       (run,_id,e)=>wing.menu(run,e,module));
   } else {
-    action(module,0,'Add a Lab',(run,_id,e)=>add(run,e,cells.find(q=>q.slot<0)?.cell),
+    action(module,0,msg('desk-add-lab'),(run,_id,e)=>add(run,e,cells.find(q=>q.slot<0)?.cell),
       {span:14});
-    stripButton(module,'Labs',(run)=>lock(run,field));
+    stripButton(module,msg('folder-labs'),(run)=>lock(run,field));
   }
   wing.controls = p.controls.slice(start);
   for (const q of wing.controls) {
@@ -216,11 +217,11 @@ function moduleFace(p,w,s,action) {
   const ctx={sheet,x:()=>fx,full:()=>values,host:{song:()=>s}};
   const field=k=>W.S88Labs.field(ctx,k);
   const value=(k,v)=>F.valueOf(field(k),v??values[k],String);
-  const pages=[{name:'Main',k:0,n:9}];
-  for (let i=0;i<count;i++) pages.push({name:'Part '+(i+1),k:9+i*stride,n:stride});
-  for (let i=0;i<2;i++) pages.push({name:'LFO '+(1+i*2)+'-'+(2+i*2),k:sources+i*6,n:6});
-  pages.push({name:'Presets',k:0,n:0});
-  const page=pages[w.page] ?? {name:'Main',k:0,n:9};
+  const pages=[{name:msg('io-main'),k:0,n:9}];
+  for (let i=0;i<count;i++) pages.push({name:msg('labs-drive-kind-label',{n:i+1}),k:9+i*stride,n:stride});
+  for (let i=0;i<2;i++) pages.push({name:msg('desk-lfos',{first:1+i*2,last:2+i*2}),k:sources+i*6,n:6});
+  pages.push({name:msg('tabletop-presets'),k:0,n:0});
+  const page=pages[w.page] ?? pages[0];
   w.pageName=page.name;
   w.pages=pages;
   w.cap=W.S88SynthLook.paint(cap);
@@ -237,7 +238,8 @@ function moduleFace(p,w,s,action) {
     const curBank = ((p.presetPage || 0)%banks+banks)%banks;
     w.presetPage = curBank;
     w.presetBanks = banks;
-    if (banks>1) w.pageName = 'Presets '+(curBank+1)+'/'+banks;
+    const bank = msg('desk-bank-count',{current:curBank+1,total:banks});
+    if (banks>1) w.pageName = msg('desk-preset-bank',{bank});
     const recallOf = preset => ({...args,type,p:sheet.params.map(q=>preset.values[q.k]??q.def),
       mix:preset.mix,labClock:preset.labClock||[0,0,0,0],
       ...(kind==='beat' && {rows:preset.rows||[]})});
@@ -251,13 +253,13 @@ function moduleFace(p,w,s,action) {
         {span:9.1,legend:recallName(preset.name),read,action:true});
     });
     if (banks>1) {
-      action(x-10,1.0,'Prev presets',()=>{w.presetPage=(curBank+banks-1)%banks;w.dirty=true;},
-        {key:'presets.prev',legend:'Prev',span:9.1});
-      action(x+10,1.0,'Next presets',()=>{w.presetPage=(curBank+1)%banks;w.dirty=true;},
-        {key:'presets.next',legend:'Next',span:9.1});
+      action(x-10,1.0,msg('desk-prev-presets'),()=>{w.presetPage=(curBank+banks-1)%banks;w.dirty=true;},
+        {key:'presets.prev',legend:msg('desk-prev'),span:9.1});
+      action(x+10,1.0,msg('desk-next-presets'),()=>{w.presetPage=(curBank+1)%banks;w.dirty=true;},
+        {key:'presets.next',legend:msg('desk-next'),span:9.1});
     }
     if (allPresets.length) {
-      action(x,1.0,'All presets',(run,_id,e)=>{
+      action(x,1.0,msg('desk-all-presets'),(run,_id,e)=>{
         const list = [];
         let lastFolder = '';
         for (const preset of allPresets) {
@@ -268,16 +270,16 @@ function moduleFace(p,w,s,action) {
             list.push({head:W.S88L10n?.has?.(folderKey) ? W.S88L10n.t(folderKey) : folder});
           }
           const recall = recallOf(preset);
-          list.push({label:preset.name,on:isCurrent(recall),go:()=>run('insert.lab',recall)});
+          list.push({label:preset.name,on:isCurrent(recall),go:()=>{if (!isCurrent(recall)) run('insert.lab',recall);}});
         }
         menu(e,list);
-      },{key:'presets.all',legend:banks>1 ? (curBank+1)+'/'+banks : 'Presets',span:9.1});
+      },{key:'presets.all',legend:banks>1 ? bank : page.name,span:9.1});
     }
   }
-  p.button(x-10,8.5,1.7,cap,'On','insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
+  p.button(x-10,8.5,1.7,cap,msg('desk-power'),'insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
   const power=p.controls.at(-1);
-  p.knob(x,8.5,1.93,cap,'Mix','insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
-  action(x+10,8.5,'Page',()=>{w.page=(w.page+1)%pages.length;w.dirty=true;});
+  p.knob(x,8.5,1.93,cap,msg('desk-mix'),'insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
+  action(x+10,8.5,msg('seq-page'),()=>{w.page=(w.page+1)%pages.length;w.dirty=true;});
   const master=at.g===-1, prefix=at.g!=null?'bus':at.pad!=null?'pad':'track';
   p.fader(x-10,22.8,cap,master?'song.master':prefix+'.level',master?{}:at,
     master?s.master:channel(s,at)?.level,master?85:at.g!=null?100:80);
@@ -285,7 +287,7 @@ function moduleFace(p,w,s,action) {
   fader.hit=[2.63,7.7];
   if (prefix==='pad') fader.step=1;
   p.bars.push({x:x-5,z:22.8,w:.85,h:13,hot:w.hot});
-  action(x+2,19.8,'Patch',run=>w.choose(run,null),{icon:'grid',bare:true});
+  action(x+2,19.8,msg('desk-patch'),run=>w.choose(run,null),{icon:'grid',bare:true});
   const controls=p.controls.slice(start);
   const place=F.meterPlace({at:args});
   const face={sheet,p:ctx.full,value,place,selected:()=>w.page<=count?Math.max(0,w.page-1):0,
