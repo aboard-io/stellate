@@ -16,6 +16,7 @@ const TSC_BIN = path.join(ROOT, 'node_modules/.bin/tsc');
 
 const WORKER_FILES = new Set([
   'ui/sw.js',
+  'site/retire.js',
   'ui/alike-worker.js',
   'ui/doc-search-worker.js',
   'ui/export-worker.js',
@@ -47,7 +48,7 @@ function isExcludedUi(rel) {
 /** @param {string} rel @returns {'kits' | 'worklet' | 'workers' | 'ui' | 'tools' | 'tests' | 'kitJS' | 'web' | 'apps' | null} */
 export function scopeOf(rel) {
   if (rel.startsWith('apps/')) return 'apps';
-  if (rel.startsWith('site/')) return 'web';
+  if (rel.startsWith('site/') && !WORKER_FILES.has(rel)) return 'web';
   if (rel === 'tests/kits-consumer.mts' || rel.startsWith('types/')) return 'kits';
   if (rel === 'tests/kits-consumer-js.mjs') return 'kitJS';
   if (rel.startsWith('kits/')) return rel.endsWith('.mjs') ? 'kitJS' : 'kits';

@@ -10,6 +10,10 @@
 <meta property="og:image" content="https://stellate.app/media/cover.webp">
 <meta property="og:image:alt" content="A concert grand in Stellate’s 3D Room">
 <meta name="theme-color" content="#fbfbfa">
+<script>
+// Links to a place and a year open the music box, which was here before.
+if (/^#(.*&)?at=/.test(location.hash)) location.replace('musicbox/' + location.search + location.hash);
+</script>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="home.css">
 <script defer src="lang/fluent.js"></script>
