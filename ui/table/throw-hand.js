@@ -80,17 +80,18 @@ function make(o) {
   const T = root.S88Tabletop, C = root.S88C, P = root.S88Plain, { h } = P, msg = root.S88L10n.t, { room } = o;
   /** @type {{ what: TableThrowKind, one: number, q: TableQuat, trail: Array<[number, number, number]>, from: TableVec2, z: number, id: number, moved?: boolean } | null} */
   let g = null;
-  let let_go = -1;
+  /** @type {PointerEvent | null} */
+  let let_go = null;
   /** over what is under the finger, as high as a hand carries: [x, y, z] @param {TableVec2} xy @returns {TableVec3 | null} */
   const over = xy => { const s = o.table(); if (!s) return null; let z = 14, p = room.floor(xy[0], xy[1], z); for (let i = 0; p && i < 3; ++i) { const up = roofOf(T, s, p[0], p[1]) + 13; if (Math.abs(up - z) < 1) break; z = i < 2 ? up : Math.max(z, up); p = room.floor(xy[0], xy[1], z); } return p && [p[0], p[1], z]; };
   /** @param {TableVec2} xy */
   const carry = xy => { const p = over(xy); if (!p || !g) return; const now = secs(); if (!g.z) g.z = p[2]; g.z += (p[2] - g.z) * 0.4; const f = room.floor(xy[0], xy[1], g.z) || [p[0], p[1]]; g.trail.push([now, f[0], f[1]]); while (g.trail.length > 2 && g.trail[0] && now - g.trail[0][0] > 0.09) g.trail.shift(); held = { what: g.what, one: g.one, at: { x: f[0], y: g.z, z: f[1], q: g.q } }; };
-  const away = () => { if (g) let_go = g.id; g = null; held = null; box.classList.remove('takes'); room.held(false); P.dragging = false; o.hush(); o.paint(); };
+  const away = () => { g = null; held = null; box.classList.remove('takes'); room.held(false); P.dragging = false; o.hush(); o.paint(); };
   const inTray = (/** @type {PointerEvent} */ ev) => { const r = box.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
   const name = (/** @type {string} */ what) => msg('tabletop-throws-' + what);
   // (one finger has it: Escape, a second finger or a call that comes in puts it back, as if it had not been taken. ui/kit/hold.js)
   /** @param {PointerEvent} ev @param {TableThrowKind} what @param {number} one @param {Element} e @param {TableQuat | null | undefined} q */
-  const start = (ev, what, one, e, q) => { let_go = -1; if (!root.S88Hold.start(ev, { waits: true, end: end_, cancel: away })) return false; g = { what, one, q: q || poseOf(what), trail: [], from: [ev.clientX, ev.clientY], z: 0, id: ev.pointerId }; e.setPointerCapture(ev.pointerId); ev.preventDefault(); return true; };
+  const start = (ev, what, one, e, q) => { let_go = null; if (!root.S88Hold.start(ev, { waits: true, end: end_, cancel: away })) return false; g = { what, one, q: q || poseOf(what), trail: [], from: [ev.clientX, ev.clientY], z: 0, id: ev.pointerId }; e.setPointerCapture(ev.pointerId); ev.preventDefault(); return true; };
   /** @param {PointerEvent} ev */
   const move = ev => {
     if (!g || ev.pointerId !== g.id) return false; if (!g.moved && Math.hypot(ev.clientX - g.from[0], ev.clientY - g.from[1]) < 7) return true; if (!g.moved) { g.moved = true; P.dragging = true; room.held(true); if (g.one >= 0) box.classList.add('takes'); }
@@ -99,10 +100,10 @@ function make(o) {
     const xy = [ev.clientX - r.left, ev.clientY - r.top]; carry([xy[0], xy[1] - (ev.pointerType === 'touch' ? 34 : 0)]); if (held) o.says(xy, name(g.what)); return true; // (over the finger, not under it)
   };
   /** what the canvas asks when a finger goes up: was it ours? @param {PointerEvent} ev */
-  const end = ev => { if (let_go !== ev.pointerId) return false; let_go = -1; return true; };
+  const end = ev => { if (let_go !== ev) return false; let_go = null; return true; };
   /** @param {PointerEvent | undefined} ev */
   const end_ = ev => {
-    if (!g || !ev) return true; let_go = g.id; const was = g, back = inTray(ev), now = held; away(); if (ev.type !== 'pointerup') return true;
+    if (!g || !ev) return true; let_go = ev; const was = g, back = inTray(ev), now = held; away(); if (ev.type !== 'pointerup') return true;
     if (!was.moved) { if (was.one < 0) lob(was.what); return true; } if (back || !now) { if (was.one >= 0) o.run('room.gather', { one: was.one }); return true; }
     const a = was.trail[0], b = was.trail.at(-1); if (!a || !b) return true; const dt = Math.max(0.016, b[0] - a[0]), late = secs() - b[0] > 0.08; let vx = late ? 0 : (b[1] - a[1]) / dt, vy = late ? 0 : (b[2] - a[2]) / dt; const l = Math.hypot(vx, vy), f = Math.min(1, 900 / Math.max(1, l)); vx *= f; vy *= f;
     o.run('room.throw', { what: was.what, from: [now.at.x, now.at.z, now.at.y].map(r2), way: [vx, vy, l > 60 ? 40 + Math.min(l, 900) * 0.16 : 0].map(r2), ...(was.one >= 0 ? { one: was.one } : {}) }); return true;

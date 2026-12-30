@@ -22,6 +22,51 @@ module.exports = (H, assert) => {
     assert(await C.exec('instrument.rename', { name: 'Test bells', to: 'Test chimes' })); assert.deepEqual([is(1).name, is(n).name, !!K.kept('Test bells')], ['Test chimes', 'Test chimes', false]); Doc.undo(); assert(K.kept('Test bells') && !K.kept('Test chimes'));
     tidy();
   };
+  T['rack preset: a saved rack leaves another track’s effects and wiring intact'] = async () => {
+    await first(); tidy();
+    const name = 'Test echoes', id = 'mine:instruments/' + name;
+    const grid = (/** @type {number} */ t) => M.gridOf(M.song.tracks[t]);
+    try {
+      assert(await C.exec('instrument.load', { t: 1, id: 'rack:eurorack-undertones' }));
+      assert(C.exec('insert.mix', { t: 1, slot: 0, value: 41 }));
+      assert(C.exec('insert.add', { t: 1, type: 'FUZZLAB' }));
+      assert(await C.exec('instrument.saveAs', { t: 1, name }));
+      assert(C.exec('insert.add', { t: 2, type: 'DELAYLAB' }));
+      assert(C.exec('insert.mix', { t: 2, slot: 0, value: 33 }));
+      assert(C.exec('insert.add', { t: 2, type: 'VERBLAB' }));
+      assert(C.exec('grid.join', { t: 2, from: 0, to: 1, kind: 'highs', level: 75 }));
+      const before = grid(2);
+      const { data } = await K.read(K.write(M.song, 1));
+      assert(C.exec('instrument.put', { t: 2, data }));
+      assert.deepEqual(grid(2).inserts.slice(2), before.inserts);
+      Doc.undo(); assert.deepEqual(grid(2), before);
+      assert(await C.exec('instrument.load', { t: 2, id }));
+      const loaded = grid(2);
+      assert.equal(loaded.inserts[0].mix, 41);
+      assert.deepEqual(loaded.inserts.slice(2), before.inserts);
+      assert.deepEqual(loaded.joins[0], before.joins[0]);
+      assert(await C.exec('instrument.load', { t: 2, id }));
+      assert.deepEqual(grid(2), loaded);
+      assert(C.exec('track.duplicate', { t: 2 }));
+      assert.deepEqual(grid(3), loaded);
+      assert(C.exec('insert.move', { t: 3, slot: 0, to: 2 }));
+      assert(K.brought(grid(3).inserts[2]));
+      assert(C.exec('insert.type', { t: 3, slot: 2, value: 'FILTERLAB' }));
+      assert(!K.brought(grid(3).inserts[2]));
+      const changed = grid(3), text = H.W.S88SongSpl.write(M.song);
+      await C.exec('song.init', {}, { confirmed: true });
+      const read = await H.W.S88App.splRun(text);
+      assert(read.ok, read.error);
+      assert.deepEqual(grid(3), changed);
+      assert.deepEqual(grid(2), loaded);
+      assert(await C.exec('instrument.load', { t: 2, id: 'rack:sb-juno60' }));
+      assert.deepEqual(grid(2), before);
+      assert(C.exec('track.select', { t: 3 }));
+      assert(C.exec('sound.init', {}));
+      assert.deepEqual(grid(3).inserts, changed.inserts.slice(1));
+      Doc.undo(); assert.deepEqual(grid(3), changed);
+    } finally { K.forget(name); }
+  };
   T['rack preset: a copy of the track is its own'] = async () => {
     await first(); await C.exec('instrument.load', { id: 'rack:orrery' }); C.exec('track.duplicate', { t: 1 });
     const p = K.params(M.song, 2).find(q => !q.why && q.slot < 0 && q.max > q.min); C.exec('track.knob', { t: 2, key: p.key, value: p.value === p.max ? p.min : p.max });

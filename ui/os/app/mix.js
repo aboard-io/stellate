@@ -463,6 +463,7 @@ function gridEdit(c,a,action) {
     if (x.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
     if (x.ext && !trackOnly(a)) return fail('Hosted effects need a track.');
     const labDef = M.LABS[x.type];
+    if (action==='load') delete x.rack; // A grid loaded on its own has no rack.
     if (action==='load' && (!Array.isArray(x.p) || (labDef && x.p.length!==labDef.fields.length)))
       return fail('Check the settings for '+x.type+'.');
     if (labDef && M.labCost(x.type,x.p)>1536) return fail(labWhy());
