@@ -784,7 +784,7 @@ function renderSdkStudio(container, spec, host, roomPath) {
     }
     if (k === 'factory_view' || k === 'model_view' || k === 'score_view' || k === 'lab_view' || k === 'physics_view' || k === 'scope_view' || k === 'sampler_view' || k === 'transport_bar' || k === 'export_bar') {
       const title = interp(node.title || node.label || k.replace(/_/g, ' '));
-      const detail = node.lab || node.scene || node.mode || (node.clef ? `${node.clef} · ${node.bars || 4} bars` : '') || (node.bpm ? `${node.bpm} BPM` : '') || (Array.isArray(node.formats) ? node.formats.join(', ').toUpperCase() : '') || node.voiceId || '';
+      const detail = node.lab || node.scene || node.mode || (node.clef ? msg('spl-builder-score-bars', { clef: node.clef, bars: node.bars || 4 }) : '') || (node.bpm ? `${node.bpm} BPM` : '') || (Array.isArray(node.formats) ? node.formats.join(', ').toUpperCase() : '') || node.voiceId || '';
       return `<div class="raw-card sr-sdk-panel"><div class="raw-card-title">${esc(title)}</div><p class="sr-say">${esc(String(detail || k))}</p></div>`;
     }
     return '';

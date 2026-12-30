@@ -151,13 +151,18 @@ function consoleBox(g) {
   if (!repl) repl = root.S88Repl.create(consoleHost(g));
   const log = h('div', { class: 'log', role: 'log', 'aria-label': msg('script-console'), 'data-scroll': 'console' }), sug = h('div', { class: 'sug' }), at = h('label', { for: 'spl-line' }), inp = h('input', { class: 'pl-in', id: 'spl-line', 'data-k': 'console', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: msg('script-one-line-try-bpm-120') });
   const take = t => { inp.value = t; inp.focus(); look(); }, line = x => h('div', { class: 'l-' + x.kind }, x.line ? h('button', { type: 'button', class: 'link', onclick: () => take(x.line) }, x.text) : x.text, x.made ? root.S88ReplLine.picture(x.made, take) : null), push = (kind, text) => { const x = { kind, text: typeof text === 'string' ? text : String(text && text.text || text || ''), made: text && text.made, line: text && text.line }; lines.push(x); if (lines.length > 400) lines.shift(); log.append(line(x)); log.scrollTop = 1e6; };
-  A.consoleList = text => log.isConnected && (push('out', text), true); // (a command that lists something, such as faults.list)
+  const previousList = A.consoleList;
+  const list = A.consoleList = text => log.isConnected && (push('out', text), true); // (a command that lists something, such as faults.list)
   const look = () => { const v = inp.value, r = v.trim() ? repl.suggest(v) : null, items = r ? r.items.slice(0, 6) : root.S88ReplLine.starts().concat([['help', msg('script-try-help')], ['show', msg('script-try-show')], ['= c4 e g', msg('script-try-notes')], ['bpm 120', msg('script-try-tempo')]].map(([l, d]) => ({ label: l, insert: l, desc: d }))); sug.replaceChildren(...items.map(i => h('button', { type: 'button', class: 'pl-b pl-q', title: i.desc || null, onclick: () => { inp.value = i.insert; inp.focus(); look(); } }, i.label)), h('small', null, r && r.help ? plain(typeof r.help === 'string' ? r.help : [r.help.syntax, r.help.desc].filter(Boolean).join('. ')) : '')); };
   let busy = false; const go = async () => { const v = inp.value.trim(); if (!v || busy) return; busy = true; inp.value = ''; if (/^clear$/i.test(v)) { lines.length = 0; log.replaceChildren(); } else try { A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await repl.run(v, push); if (r && r.prefill) inp.value = r.prefill; } catch (e) { push('err', e.message); } busy = false; look(); where(); inp.focus(); };
   inp.addEventListener('input', look); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); inp.value = e.key === 'ArrowUp' ? repl.histUp() : repl.histDown(); inp.setSelectionRange(1e4, 1e4); look(); } else if (e.key === 'Tab' && !e.shiftKey && inp.value.trim()) { const i = repl.suggest(inp.value).items[0]; if (i && i.insert !== inp.value) { e.preventDefault(); inp.value = i.insert; look(); } } else if (e.key === 'Escape') { if (inp.value) { inp.value = ''; look(); } else inp.blur(); } });
   const where = () => { at.textContent = (M.song.tracks[g.U.t] ? g.nice(M.song.tracks[g.U.t].name) : '') + ', ' + g.secName(g.U.k); };
   for (const x of lines) log.append(line(x)); look(); root.S88ReplLine.library().then(() => { if (!inp.value) look(); }); where(); setTimeout(() => { log.scrollTop = 1e6; });
-  return { el: h('section', { class: 'con rcard', 'aria-label': msg('script-console') }, log, sug, h('div', { class: 'ask' }, at, inp, h('button', { type: 'button', class: 'pl-b', onclick: go }, msg('script-do-it')))), where };
+  return { el: h('section', { class: 'con rcard', 'aria-label': msg('script-console') }, log, sug, h('div', { class: 'ask' }, at, inp, h('button', { type: 'button', class: 'pl-b', onclick: go }, msg('script-do-it')))), where, close() {
+    if (A.consoleList !== list) return;
+    if (previousList) A.consoleList = previousList;
+    else delete A.consoleList;
+  } };
 }
 
 // ---- a script's own panel (use "panels"): what it would do to the notes of this part, before it is kept
@@ -174,7 +179,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const mine = rawMine ? (own.find ? own.find(rawMine) || rawMine : rawMine) : null;
   const e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
-  const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g);
+  const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' });
   const desk = document.createElement('div');
   desk.className = 'fill desk';
   const abHost = document.createElement('div');
@@ -187,13 +192,14 @@ root.S88Rooms.made.script = async (el, g, id) => {
   };
   /** @type {import('./types/spl-builder.js').S88SplBuilderInstance | null} */
   let abInst = null;
-  let keepIt = 0, abMode = /^spl:apps\//.test(id), abLoading = false;
+  let keepIt = 0, abMode = /^spl:apps\//.test(id), abLoading = false, startedHere = false;
   if (/^spl:apps\//.test(id) && !path) {
     const tplId = id.slice(9);
-    const mod = await import('../kits/spl-kit/builder.mjs').catch(() => null);
-    const tpl = mod && mod.APP_TEMPLATES.find(x => x.id === tplId);
-    if (tpl) { name = tpl.name; first = mod.blueprintToSpl(tpl.blueprint); }
+    const mod = await import('./kits/spl-kit/builder.mjs');
+    const tpl = mod.APP_TEMPLATES.find(x => x.id === tplId);
+    if (tpl) { name = e?.name || tpl.name; first = mod.blueprintToSpl(tpl.blueprint); }
   }
+  const con = consoleBox(g);
   const ed = editor({ src: draft ?? first, run: () => run(), changed(src) {
     clearTimeout(keepIt);
     keepIt = setTimeout(save, 400);
@@ -208,34 +214,35 @@ root.S88Rooms.made.script = async (el, g, id) => {
     const rooms = root.S88Rooms;
     if (!rooms) return;
     abLoading = true;
-    /** @param {string} method @param {...unknown} params */
-    const callG = (method, ...params) => {
-      if (typeof g !== 'object' || g === null) return undefined;
-      const fn = Reflect.get(g, method);
-      return typeof fn === 'function' ? Reflect.apply(fn, g, params) : undefined;
+    /** @param {string} method @param {...unknown} args @returns {unknown} */
+    const call = (method, ...args) => {
+      const fn = g[method];
+      return typeof fn === 'function' ? Reflect.apply(fn, g, args) : undefined;
     };
     try {
       await rooms.need('kit/spl-builder.css', 'kit/spl-builder.js');
-      const splKit = await import('../kits/spl-kit/builder.mjs');
-      const palette = await splKit.loadSdkPalette();
-      if (gone || !root.S88SplBuilder) return;
+      const splKit = await import('./kits/spl-kit/builder.mjs');
+      const { loadWorkshop } = await import('./kits/instrument-kit/workshop.mjs');
+      const [palette, workshop] = await Promise.all([splKit.loadSdkPalette(), loadWorkshop()]);
+      if (gone || !abMode) return;
+      if (!root.S88SplBuilder) throw new Error(msg('browse-did-not-load', { name: msg('spl-builder-title') }));
       abInst = root.S88SplBuilder.mount(abHost, {
         splKit,
-        palette,
+        palette, workshop,
         ...(isAppSrc() ? { initialSpl: ed.value } : {}),
         t: abMsg,
         onSplChange(spl) { if (ed.value !== spl) { ed.set(spl); save(); } },
-        onPlay() { if (!callG('playing')) callG('play'); },
-        onStop() { if (callG('playing')) callG('play'); },
-        onPlayNote(_vid, midi, vel) {
-          const u = typeof g === 'object' && g !== null ? Reflect.get(g, 'U') : null;
-          const track = typeof u === 'object' && u !== null ? Number(Reflect.get(u, 't') ?? 0) : 0;
-          callG('heard', track, midi, vel, 320);
-        },
+        onPlay() { if (!call('playing')) { startedHere = true; call('play'); } },
+        onStop() { if (startedHere && call('playing')) call('play'); startedHere = false; },
+        onPlayNote(_vid, midi, vel) { const state = g.U;
+          if (state && typeof state === 'object' && 't' in state) call('heard', state.t, midi, vel, 320); },
       });
     } catch (err) {
-      callG('say', String(err instanceof Error ? err.message : err));
+      if (gone) return;
+      call('say', err instanceof Error ? err.message : String(err));
       abMode = false;
+      desk.hidden = false;
+      abHost.hidden = true;
     } finally {
       abLoading = false;
       draw();
@@ -248,8 +255,8 @@ root.S88Rooms.made.script = async (el, g, id) => {
     abHost.hidden = !abMode;
     if (abMode) {
       if (!abInst) await ensureBuilder();
-      else if (isAppSrc()) abInst.setSpl(ed.value);
-    }
+      else if (isAppSrc() && abInst.getSpl() !== ed.value) abInst.setSpl(ed.value);
+    } else abInst?.stop();
     draw();
   }
   const panels = () => (P().parse(ed.value).uses || []).includes('panels');
@@ -323,7 +330,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
     beat:'https://learningmusic.ableton.com/make-beats/make-beats.html',bass:'https://learningmusic.ableton.com/make-basslines/make-basslines.html',
     chord:'https://learningmusic.ableton.com/advanced-topics/diatonic-triads.html',tune:'https://learningmusic.ableton.com/make-melodies/make-melodies.html'};
   const about = () => (result || (made && made.length) || !e ? null : h('section', { class: 'rcard' }, h('h3', null, name), h('p', null, e.about || msg('script-a-script-of-the-library-s'))));
-  const start = text => { ed.set(text); save(); values = {}; made = null; result = null; draw(); };
+  const start = text => { if (abMode) setBuilderMode(false); ed.set(text); save(); values = {}; made = null; result = null; draw(); };
   const file = () => { const i = h('input', { type: 'file', accept: '.spl,.txt,text/plain', onchange: async () => { const f = i.files[0]; if (f) { start(await f.text()); name = f.name.replace(/\.\w+$/, ''); draw(); } } }); i.click(); };
   const saveAs = at => g.ask(at, msg('script-name'), mine || name.slice(0, 16), n => {
     if (!C.exec('macro.edit', { name: n, text: ed.value })) return;
@@ -353,9 +360,9 @@ root.S88Rooms.made.script = async (el, g, id) => {
       if (!C.exec('macro.remove', { name: mine })) return;
       first = ed.value; g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
   function draw() { if (gone) return; const S = M.song; bar.replaceChildren(...[h('h2', null, name), h('label', { class: 'on' }, h('span', null, msg('script-on')), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': msg('script-the-sound-it-works-on'), onchange: x => { g.U.t = +x.target.value; A.U.track = g.U.t; con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || msg('script-sound-number', { index: i + 1 })))))),
-    h('div', { class: 'pl-seg', role: 'group', 'aria-label': abMsg('spl-builder-title') },
-      h('button', { type: 'button', 'data-k': 'script-mode-code', 'aria-pressed': String(!abMode), onclick: () => setBuilderMode(false) }, abMsg('spl-builder-mode-code-tab')),
-      h('button', { type: 'button', 'data-k': 'script-mode-builder', 'aria-pressed': String(abMode), onclick: () => setBuilderMode(true) }, abMsg('spl-builder-mode-builder-tab'))),
+    h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('spl-builder-title') },
+      h('button', { type: 'button', 'data-k': 'script-mode-code', 'aria-pressed': String(!abMode), onclick: () => setBuilderMode(false) }, msg('spl-builder-mode-code-tab')),
+      h('button', { type: 'button', 'data-k': 'script-mode-builder', 'aria-pressed': String(abMode), onclick: () => setBuilderMode(true) }, msg('spl-builder-mode-builder-tab'))),
     h('span', { class: 'sp' }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-hear', 'aria-pressed': String(hearing), disabled: busy === 'run' || panels() || null, title: msg('script-on-a-copy-the-song-is'), onclick: listen }, busy === 'hear' && !hearing ? msg('script-wait') : hearing ? msg('script-stop') : msg('script-listen')), h('button', { type: 'button', class: 'pl-b go', 'data-k': 'script-run', disabled: busy === 'run' || null, onclick: () => run() }, busy === 'run' ? msg('script-running') : panels() ? msg('script-show-it') : msg('script-run-on-the-song')), tested() ? h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-test', disabled: !!busy || null, title: msg('script-test-help'), onclick: test }, busy === 'test' ? msg('script-testing') : msg('script-test')) : null, h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-keep', onclick: x => saveAs(x.currentTarget) }, msg('script-keep-as-yours')), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'script-more', 'aria-haspopup': 'menu', onclick: x => more(x.currentTarget) }, msg('app-more'))].filter(Boolean)); window.S88Rooms.pairs(bar);
     side.replaceChildren(...[about(), study && h('section',{class:'rcard'},h('h3',null,msg('script-listening-exercise')),h('p',null,study[0]),
@@ -366,6 +373,6 @@ root.S88Rooms.made.script = async (el, g, id) => {
   desk.hidden = abMode; abHost.hidden = !abMode;
   el.append(bar, desk, abHost); draw();
   if (abMode) ensureBuilder();
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); ed.close(); abInst?.dispose(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) own.onChange = prevChange; if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { gone = true; save(); ed.close(); con.close(); abInst?.dispose(); abInst = null; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) { if (prevChange) own.onChange = prevChange; else delete own.onChange; } if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

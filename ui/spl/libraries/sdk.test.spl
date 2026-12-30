@@ -1,0 +1,13 @@
+use "sdk"
+
+test "studio panels preserve their references and units"
+  expect factory_view("Blend", "lead").voiceId is "lead"
+  expect model_view("Model", "body").voiceId is "body"
+  expect score_view("Score", "bass", 4).bars is 4
+  expect lab_view("Room", "VERBLAB").lab is "VERBLAB"
+  expect physics_view("Drop", "ball").scene is "ball"
+  expect scope_view("Scope", "wave").mode is "wave"
+  expect sampler_view("Record", 3).maxSeconds is 3
+  expect transport_bar("Play", 98).bpm is 98
+  expect export_bar("Save", ["midi", "wav"]).formats is ["midi", "wav"]
+end

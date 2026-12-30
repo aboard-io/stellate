@@ -26,3 +26,36 @@ test "sdk views and actions return structured specs"
   expect tabs_view([tab_item("Main", ui_text("Ready"))]) has {kind: "tabs"}
   expect grid_view(2, [ui_toggle("mute", "Mute", false)]) has {kind: "grid", cols: 2}
 end
+
+test "controls preserve text, numbers and state keys"
+  let text = "Line one\n\"声\" 🎵"
+  let fields = col([ui_text(text), ui_field("name", "Title", text, ""), ui_choice("mode", "Mode", ["A", "B"], "A"), ui_picker("tone", "Tone", ["Bell"], "Bell")])
+  expect fields.items[0].value is text
+  expect fields.items[1].value is text
+  expect fields.items[2].options is ["A", "B"]
+  expect fields.items[3].value is "Bell"
+  expect ui_steps("beat", "Beat", 2, [1, 0]).count is 2
+  expect ui_keyboard("key", "Keys", 48, 2).low is 48
+  expect ui_xy("a", "b", "Pad") has {x: "a", y: "b"}
+end
+
+test "views and bindings keep their arguments"
+  expect synth_voice("lead", "Lead", "FM bell", 68, 30, 12).preset is "FM bell"
+  expect fx_chain([fx_lab("space", "VERBLAB", 25, {})]).items[0].mix is 25
+  expect view_model("Model", "wood").voiceId is "wood"
+  expect view_rack("Rack", "synth").voiceId is "synth"
+  expect view_scope("Scope", "wave").mode is "wave"
+  expect view_sampler("Sampler", 3).maxSeconds is 3
+  expect view_fifths("Circle", "D").key is "D"
+  expect view_chords("Chords", "I - V").prog is "I - V"
+  expect view_mixer("Mixer").kind is "view_mixer"
+  expect view_stage("Stage").title is "Stage"
+  expect view_transport("Play", 105).bpm is 105
+  expect view_export("Save", ["midi"]).formats is ["midi"]
+  expect on_key("m", act_toggle("mute")).action.key is "mute"
+  expect on_change("mute", act_stop()).action.do is "stop"
+  expect act_chord("lead", [60, 64], 90).notes is [60, 64]
+  expect act_set("title", "Night").value is "Night"
+  expect act_cmd("song.bpm", {value: 98}).args.value is 98
+  expect act_open_daw("mix").room is "mix"
+end

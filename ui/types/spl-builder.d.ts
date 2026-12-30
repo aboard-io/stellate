@@ -40,7 +40,7 @@ export interface S88SplBuilderOptions {
     bp: AppBlueprint,
     state: Readonly<Record<string, Json>>
   ) => void;
-  readonly onExport?: (kind: string, bundle: AppBundle) => void;
+  readonly onExport?: (kind: string, bundle: AppBundle, bp: AppBlueprint, state: AppBlueprint["state"]) => void;
 }
 
 export interface S88SplBuilderInstance {
@@ -49,6 +49,7 @@ export interface S88SplBuilderInstance {
   readonly setSpl: (source: string) => boolean;
   readonly setBlueprint: (nextBp: AppBlueprint) => void;
   readonly setMode: (nextMode: 'design' | 'split' | 'code' | 'run') => void;
+  readonly stop: () => void;
   readonly dispose: () => void;
 }
 

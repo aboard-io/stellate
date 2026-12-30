@@ -27,4 +27,4 @@ In Node, call `await verifySplFile(path)` to run the [SPL verifier](../../tools/
 
 ## Visual App Builder
 
-Use the App Builder helpers (`loadSdkPalette`, `APP_TEMPLATES`, `blueprintToSpl`, `parseSplApp`, `validateBlueprint`, `blueprintToAppBundle`, and `buildLlmPrompt`) to turn declarative `use "app"` SPL programs into visual forms, standalone AppKit bundles, and LLM co-creation briefs across all 25 Stellate SDK kits.
+[Build an app in SPL](../../docs/SPL-APP-BUILDER.md) with a starter from `APP_TEMPLATES`. Call `parseSplApp(source)` and check `ok` and `errors` before exporting the blueprint with `blueprintToSpl` or `blueprintToAppBundle`. Use `loadSdkPalette()` for controls and `buildLlmPrompt` to copy a brief.

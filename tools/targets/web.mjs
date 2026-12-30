@@ -3,6 +3,7 @@
 // Copies ui/ (but the icon sheet, a tool) and writes the service worker's list of files and its version into the
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).
+import { builderFiles, builderAsset } from './builder.mjs';
 import { banks } from './banks.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,6 +48,10 @@ function write({ root: ROOT, out: OUT, was, target }) {
   if (missing.length) { throw new Error('ui/ is missing ' + missing.join(', ')); }
 
   const generated = new Map();
+  for (const file of builderFiles) {
+    files.push(file);
+    generated.set(file, builderAsset(file));
+  }
   const studioPage = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
   // The hidden page songs and loops play on (ui/script.html) has its list of scripts written in, one download sooner.
   const kernel = fs.readFileSync(path.join(UI, 'script.html'), 'utf8'), kernelPage = kernel.replace('null; /* @FILES */', JSON.stringify({ os: loadList }) + ';');

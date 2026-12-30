@@ -1,0 +1,496 @@
+{
+ "about": "Build an app from controls, voices and actions. Each function returns a map. Open the script in App Builder to try it.",
+ "intro": "Give each voice an ID. Use the same ID in its view and note actions. A control reads its starting value from the state map when its key is present.",
+ "functions": {
+  "app_meta": {
+   "about": "Declare metadata and SDK kit dependencies for an SPL app.",
+   "params": {
+    "id": "(string) Stable ID. Use lowercase words separated by hyphens for an app",
+    "title": "(string) Heading",
+    "about": "(string) Short description",
+    "shell": "(string) Workspace style, instrument, daw or minimal",
+    "color": "(string) Accent in six-digit hex with a leading #",
+    "kits": "(list) Kit IDs"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay app_meta(\"demo\", \"My app\", \"Play a note.\", \"instrument\", \"#326189\", [\"app-kit\", \"spl-kit\"])"
+  },
+  "app_def": {
+   "about": "Return a complete declarative SPL app blueprint.",
+   "params": {
+    "meta": "(map) Result of app_meta",
+    "state": "(map) Initial control values by key",
+    "voices": "(list) Voices with distinct IDs",
+    "fx": "(list or map) Effects in order or the result of fx_chain",
+    "layout": "(map) Root control, view or container",
+    "rules": "(list) Reactions to changes, beats or impacts",
+    "bindings": "(list) Keyboard shortcuts from on_key"
+   },
+   "returns": "(map) App definition",
+   "example": "use \"app\"\nsay app_def(app_meta(\"demo\", \"Demo\", \"Play a note.\", \"instrument\", \"#326189\", [\"app-kit\", \"spl-kit\"]), {level: 50}, [], [], ui_text(\"Ready\"), [], [])"
+  },
+  "row": {
+   "about": "Horizontal layout container arranging widgets side by side.",
+   "params": {
+    "items": "(list) Children in display order"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay row([ui_text(\"Hello\")])"
+  },
+  "col": {
+   "about": "Vertical layout container stacking widgets top to bottom.",
+   "params": {
+    "items": "(list) Children in display order"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay col([ui_text(\"Hello\")])"
+  },
+  "card": {
+   "about": "Titled section card framing controls or views.",
+   "params": {
+    "title": "(string) Heading",
+    "body": "(map) Contents"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay card(\"My app\", ui_text(\"Ready\"))"
+  },
+  "tab_item": {
+   "about": "Single page inside tabs_view().",
+   "params": {
+    "label": "(string) Text beside the control or on the tab",
+    "body": "(map) Contents"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay tab_item(\"Level\", ui_text(\"Ready\"))"
+  },
+  "tabs_view": {
+   "about": "Tabbed workspace switching between app pages.",
+   "params": {
+    "items": "(list) Pages from tab_item"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay tabs_view([tab_item(\"One\", ui_text(\"Hello\"))])"
+  },
+  "grid_view": {
+   "about": "Multi-column responsive grid layout.",
+   "params": {
+    "cols": "(number) Number of columns",
+    "items": "(list) Children in display order"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay grid_view(2, [ui_text(\"Hello\")])"
+  },
+  "ui_slider": {
+   "about": "Accessible Plain UI slider bound to a state key.",
+   "params": {
+    "key": "(string) State key",
+    "label": "(string) Text beside the control or on the tab",
+    "min_val": "(number) Lower limit",
+    "max_val": "(number) Upper limit",
+    "step": "(number) Change per increment",
+    "value": "(number) Starting value"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_slider(\"level\", \"Level\", 0, 100, 1, 50)"
+  },
+  "ui_choice": {
+   "about": "Segmented choice control bound to a state key.",
+   "params": {
+    "key": "(string) State key",
+    "label": "(string) Text beside the control or on the tab",
+    "options": "(list) Labels in display order",
+    "value": "(string) Text to show"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_choice(\"level\", \"Level\", [\"soft\", \"loud\"], \"soft\")"
+  },
+  "ui_picker": {
+   "about": "Dropdown picker menu bound to a state key.",
+   "params": {
+    "key": "(string) State key",
+    "label": "(string) Text beside the control or on the tab",
+    "options": "(list) Labels in display order",
+    "value": "(string) Text to show"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_picker(\"level\", \"Level\", [\"soft\", \"loud\"], \"soft\")"
+  },
+  "ui_toggle": {
+   "about": "Boolean on/off toggle switch.",
+   "params": {
+    "key": "(string) State key",
+    "label": "(string) Text beside the control or on the tab",
+    "value": "(boolean) Starting value"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_toggle(\"level\", \"Level\", true)"
+  },
+  "ui_field": {
+   "about": "Single-line text input field.",
+   "params": {
+    "key": "(string) State key",
+    "label": "(string) Text beside the control or on the tab",
+    "value": "(string) Text to show",
+    "placeholder": "(string) Hint for an empty field"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_field(\"level\", \"Level\", \"soft\", \"Name\")"
+  },
+  "ui_steps": {
+   "about": "Step sequencer button strip.",
+   "params": {
+    "key": "(string) State key",
+    "label": "(string) Text beside the control or on the tab",
+    "count": "(number) Number of steps",
+    "value": "(list) One value per step, 1 for on and 0 for off"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_steps(\"level\", \"Level\", 4, [1, 0, 1, 0])"
+  },
+  "ui_keyboard": {
+   "about": "Playable piano keyboard sending MIDI notes.",
+   "params": {
+    "key": "(string) State key",
+    "label": "(string) Text beside the control or on the tab",
+    "low": "(number) Lowest MIDI note",
+    "octaves": "(number) Octaves to show, 1 to 3"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_keyboard(\"level\", \"Level\", 48, 2)"
+  },
+  "ui_xy": {
+   "about": "Two-axis tactile XY pad.",
+   "params": {
+    "x_key": "(string) Horizontal state key",
+    "y_key": "(string) Vertical state key",
+    "label": "(string) Text beside the control or on the tab"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_xy(\"cutoff\", \"res\", \"Level\")"
+  },
+  "ui_button": {
+   "about": "Button firing an action on click.",
+   "params": {
+    "label": "(string) Text beside the control or on the tab",
+    "action": "(map) Action to take"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_button(\"Level\", act_stop())"
+  },
+  "ui_text": {
+   "about": "Inline caption text block.",
+   "params": {
+    "value": "(string) Text to show"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay ui_text(\"soft\")"
+  },
+  "factory_voice": {
+   "about": "Dual-voice Instrument Factory blend (12 families).",
+   "params": {
+    "id": "(string) Stable ID. Use lowercase words separated by hyphens for an app",
+    "name": "(string) Display name",
+    "voice_a": "(string) First workshop preset",
+    "voice_b": "(string) Second preset or None",
+    "blend": "(number) Share of the second voice in percent",
+    "resonator": "(string) Body name or Native"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay factory_voice(\"demo\", \"Lead\", \"Grand piano, model\", \"Bowed glass, sampled\", 40, \"Bell\")"
+  },
+  "model_voice": {
+   "about": "Physical model instrument built with ModelKit.",
+   "params": {
+    "id": "(string) Stable ID. Use lowercase words separated by hyphens for an app",
+    "name": "(string) Display name",
+    "exciter": "(string) Source of vibration",
+    "body": "(string) Resonating body",
+    "radiator": "(string) Sound output",
+    "touch": "(number) Playing force in percent",
+    "ring": "(number) Decay in percent"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay model_voice(\"demo\", \"Lead\", \"mallet\", \"bar\", \"air\", 50, 62)"
+  },
+  "rack_voice": {
+   "about": "Modular synth rack patch.",
+   "params": {
+    "id": "(string) Stable ID. Use lowercase words separated by hyphens for an app",
+    "name": "(string) Display name",
+    "modules": "(list) Module names",
+    "cables": "(list) Connections from source to destination"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay rack_voice(\"demo\", \"Lead\", [\"VCO\", \"VCA\"], [\"VCO>VCA\"])"
+  },
+  "synth_voice": {
+   "about": "Classic synth voice preset.",
+   "params": {
+    "id": "(string) Stable ID. Use lowercase words separated by hyphens for an app",
+    "name": "(string) Display name",
+    "preset": "(string) Workshop preset",
+    "cutoff": "(number) Filter cutoff in percent",
+    "res": "(number) Resonance in percent",
+    "drive": "(number) Drive in percent"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay synth_voice(\"demo\", \"Lead\", \"Tine piano, FM\", 72, 24, 12)"
+  },
+  "fx_lab": {
+   "about": "Insert one of the 10 scientific EffectKit Labs.",
+   "params": {
+    "id": "(string) Stable ID. Use lowercase words separated by hyphens for an app",
+    "lab": "(string) Effect Lab ID",
+    "mix": "(number) Wet signal in percent",
+    "params": "(map) Effect settings by name"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay fx_lab(\"demo\", \"VERBLAB\", 35, {decay: 60})"
+  },
+  "fx_chain": {
+   "about": "Series chain of Effect Lab inserts.",
+   "params": {
+    "items": "(list) Effects in signal order"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay fx_chain([fx_lab(\"space\", \"VERBLAB\", 35, {})])"
+  },
+  "view_factory": {
+   "about": "Embed the Instrument Factory dual-voice view.",
+   "params": {
+    "title": "(string) Heading",
+    "voice_id": "(string) ID of a declared voice"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_factory(\"My app\", \"lead\")"
+  },
+  "view_model": {
+   "about": "Embed the Physical Model workbench view.",
+   "params": {
+    "title": "(string) Heading",
+    "voice_id": "(string) ID of a declared voice"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_model(\"My app\", \"lead\")"
+  },
+  "view_rack": {
+   "about": "Embed the Modular Rack patch view.",
+   "params": {
+    "title": "(string) Heading",
+    "voice_id": "(string) ID of a declared voice"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_rack(\"My app\", \"lead\")"
+  },
+  "view_lab": {
+   "about": "Embed one of the 10 scientific Effect Lab displays.",
+   "params": {
+    "title": "(string) Heading",
+    "lab": "(string) Effect Lab ID"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_lab(\"My app\", \"VERBLAB\")"
+  },
+  "view_score": {
+   "about": "Embed a SMuFL engraved score view (NotationKit).",
+   "params": {
+    "title": "(string) Heading",
+    "clef": "(string) Clef name",
+    "bars": "(number) Length in bars"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_score(\"My app\", \"treble\", 4)"
+  },
+  "view_physics": {
+   "about": "Embed a PhysicsKit collision stage.",
+   "params": {
+    "title": "(string) Heading",
+    "scene": "(string) Scene name"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_physics(\"My app\", \"drop\")"
+  },
+  "view_scope": {
+   "about": "Embed an AnalysisKit oscilloscope/spectrum view.",
+   "params": {
+    "title": "(string) Heading",
+    "mode": "(string) Display mode, wave or spectrum"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_scope(\"My app\", \"wave\")"
+  },
+  "view_sampler": {
+   "about": "Embed a SamplingKit live capture view.",
+   "params": {
+    "title": "(string) Heading",
+    "max_seconds": "(number) Recording length in seconds"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_sampler(\"My app\", 4)"
+  },
+  "view_fifths": {
+   "about": "Embed an interactive Circle of Fifths ring.",
+   "params": {
+    "title": "(string) Heading",
+    "key_name": "(string) Tonic"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_fifths(\"My app\", \"C\")"
+  },
+  "view_chords": {
+   "about": "Embed an editable chord progression strip.",
+   "params": {
+    "title": "(string) Heading",
+    "prog": "(string) Chord symbols separated by hyphens"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_chords(\"My app\", \"I - IV - V\")"
+  },
+  "view_mixer": {
+   "about": "Embed a RoomKit mixer console.",
+   "params": {
+    "title": "(string) Heading"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_mixer(\"My app\")"
+  },
+  "view_stage": {
+   "about": "Embed a RoomKit acoustic room stage.",
+   "params": {
+    "title": "(string) Heading"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_stage(\"My app\")"
+  },
+  "view_transport": {
+   "about": "Embed play/stop/BPM transport controls.",
+   "params": {
+    "title": "(string) Heading",
+    "bpm": "(number) Tempo in beats per minute"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_transport(\"My app\", 112)"
+  },
+  "view_export": {
+   "about": "Embed PublishKit WAV/MIDI/SPL/Bundle export buttons.",
+   "params": {
+    "title": "(string) Heading",
+    "formats": "(list) File formats to offer"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay view_export(\"My app\", [\"wav\", \"midi\", \"spl\"])"
+  },
+  "act_play": {
+   "about": "Start transport playback at BPM.",
+   "params": {
+    "bpm": "(number) Tempo in beats per minute"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_play(112)"
+  },
+  "act_stop": {
+   "about": "Stop transport playback.",
+   "params": {},
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_stop()"
+  },
+  "act_note": {
+   "about": "Trigger a single note on a voice.",
+   "params": {
+    "voice_id": "(string) ID of a declared voice",
+    "midi": "(number) MIDI note from 0 to 127",
+    "vel": "(number) MIDI velocity from 1 to 127"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_note(\"lead\", 60, 96)"
+  },
+  "act_chord": {
+   "about": "Trigger a chord on a voice.",
+   "params": {
+    "voice_id": "(string) ID of a declared voice",
+    "notes": "(list) MIDI notes to play together",
+    "vel": "(number) MIDI velocity from 1 to 127"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_chord(\"lead\", [60, 64, 67], 96)"
+  },
+  "act_set": {
+   "about": "Set an app state value.",
+   "params": {
+    "key": "(string) State key",
+    "value": "(value) New state value"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_set(\"level\", 50)"
+  },
+  "act_toggle": {
+   "about": "Toggle a boolean state value.",
+   "params": {
+    "key": "(string) State key"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_toggle(\"level\")"
+  },
+  "act_cmd": {
+   "about": "Run a CommandKit command.",
+   "params": {
+    "cmd": "(string) Command name",
+    "args": "(map) Named command arguments"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_cmd(\"song.bpm\", {value: 112})"
+  },
+  "act_export": {
+   "about": "Export wav, midi, spl, json, or bundle.",
+   "params": {
+    "format": "(string) File format"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_export(\"midi\")"
+  },
+  "act_open_daw": {
+   "about": "Open a Stellate DAW room.",
+   "params": {
+    "room": "(string) Room ID"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay act_open_daw(\"arrange\")"
+  },
+  "on_change": {
+   "about": "Run action when a state key changes.",
+   "params": {
+    "key": "(string) State key",
+    "action": "(map) Action to take"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay on_change(\"level\", act_stop())"
+  },
+  "on_beat": {
+   "about": "Run action on a beat interval.",
+   "params": {
+    "every": "(number) Interval in beats",
+    "action": "(map) Action to take"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay on_beat(1, act_stop())"
+  },
+  "on_key": {
+   "about": "Bind a keyboard shortcut to an action.",
+   "params": {
+    "key": "(string) Key name",
+    "action": "(map) Action to take"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay on_key(\"space\", act_stop())"
+  },
+  "on_impact": {
+   "about": "Trigger action on a PhysicsKit collision.",
+   "params": {
+    "source": "(string) Object that strikes the surface",
+    "action": "(map) Action to take"
+   },
+   "returns": "(map) App component",
+   "example": "use \"app\"\nsay on_impact(\"ball\", act_stop())"
+  }
+ }
+}

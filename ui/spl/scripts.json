@@ -7209,5 +7209,43 @@
    "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
    "icon": "studioTape"
   }
+ ],
+ "apps": [
+  {
+   "id": "instrument-factory-mini",
+   "key": "spl-app-starter-instrument-factory-mini"
+  },
+  {
+   "id": "modular-rack-synth",
+   "key": "spl-app-starter-modular-rack-synth"
+  },
+  {
+   "id": "score-harmony-coach",
+   "key": "spl-app-starter-score-harmony-coach"
+  },
+  {
+   "id": "foley-physics-stage",
+   "key": "spl-app-starter-foley-physics-stage"
+  },
+  {
+   "id": "beat-fx-workbench",
+   "key": "spl-app-starter-beat-fx-workbench"
+  },
+  {
+   "id": "blank-app",
+   "key": "spl-app-starter-blank-app"
+  },
+  {
+   "id": "orbital-choir-cathedral",
+   "key": "spl-app-starter-orbital-choir-cathedral"
+  },
+  {
+   "id": "euclidean-acid-machine",
+   "key": "spl-app-starter-euclidean-acid-machine"
+  },
+  {
+   "id": "glass-physics-poly-opera",
+   "key": "spl-app-starter-glass-physics-poly-opera"
+  }
  ]
 }

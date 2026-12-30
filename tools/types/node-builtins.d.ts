@@ -271,6 +271,8 @@ declare module 'node:vm' {
 }
 
 declare module 'node:http' {
+  // Vite's Connect request subclasses the Node request.
+  export class IncomingMessage {}
   export interface IncomingMessage extends NodeJS.ReadableStream {
     readonly url?: string;
     readonly method?: string;

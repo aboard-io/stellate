@@ -19,6 +19,7 @@
     "skipLibCheck": false
   },
   "include": [
+    "vite.config.mjs",
     "tools/types/*.d.ts",
     "plugins/**/*.mjs",
     "plugins/ui/*.js",

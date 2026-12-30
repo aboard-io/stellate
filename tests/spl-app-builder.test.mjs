@@ -122,6 +122,19 @@ return app_def(meta, state, voices, fx, layout, rules, bindings)
   const vmRes = await splRuntime.run(wrapped, host);
   assert.equal(vmRes.ok, true, vmRes.error || 'S88Spl failed');
 
+  // Run the exported source directly, without the wrapper used by the fragment above.
+  for (const { blueprint, id } of SPLKit.APP_TEMPLATES) {
+    const program = SPLKit.blueprintToSpl(blueprint);
+    const run = await splRuntime.run(program, host);
+    assert.ok(run.ok, id + ' ' + run.error);
+  }
+  const title = ' "glass" \\ 🎵\nreturn nope()\r\n\t# {声} </title><b> & \u0001 ';
+  const awkward = SPLKit.normalizeBlueprint({ meta: { title }, state: { [title]: [title, 1e-8, null] } });
+  const printed = await splRuntime.run(SPLKit.blueprintToSpl(awkward) + '\nsay app.meta.title', host);
+  assert.ok(printed.ok, printed.error);
+  assert.equal(printed.out[0], title);
+  assert.equal(printed.out.length, 1);
+
   // Guard rails: division by zero and unknown call fail cleanly.
   assert.equal(SPLKit.parseSplApp('use "app"\nlet x = 1 / 0\nreturn x').ok, false);
   assert.equal(SPLKit.parseSplApp('use "app"\nreturn nope_fn()').ok, false);
@@ -236,4 +249,50 @@ test('ui/wb-ide.js exposes APP_DOCS and completes use "app" and factory_voice', 
   assert.ok(fnComp.items.some((i) => i.label === 'view_lab'));
   const doc = ide.inspectCaret('factory_voice("a")', 3, '', '', '', 'spl');
   assert.equal(doc.symbol?.name, 'factory_voice');
+});
+
+test('SPL metadata stays on comment lines and values survive both exports', () => {
+  const text = ' "glass" \\ 🎵\nreturn nope()\r\n\t# {声} </title><b> & \u0001 ';
+  const bp = SPLKit.normalizeBlueprint({
+    meta: { id: 'a--b', title: text, about: text, shell: 'minimal' },
+    state: { [text]: [text, 1e-8, null] },
+    layout: { kind: 'choice', key: 'n', label: text, options: [text], value: 2 },
+  });
+  assert.equal(bp.meta.title, text);
+  const bundle = SPLKit.blueprintToAppBundle(bp);
+  const src = bundle.files['app.spl'];
+  assert.doesNotMatch(src, /^return nope/m);
+  assert.deepEqual(SPLKit.parseSplApp(src).blueprint, bp);
+  assert.doesNotMatch(bundle.files['index.html'], /<b>/);
+  assert.ok(!bundle.files['main.mjs'].includes('nope'));
+  assert.ok(StudioKit.validateAppManifest(bundle.manifest).ok);
+});
+
+test('each palette helper has an SPL definition, a kit and a working round trip', async () => {
+  const lib = fs.readFileSync(path.join(ROOT, 'ui/spl/libraries/app.spl'), 'utf8');
+  const palette = await SPLKit.loadSdkPalette();
+  for (const c of palette.components) {
+    assert.ok(lib.includes('def ' + c.splFn + '('), c.id);
+    assert.ok(palette.kits.some(k => k.id === c.kit), c.kit);
+    const voices = c.defaultNode.voiceId ? [{ kind: 'synth', id: c.defaultNode.voiceId }] : [];
+    const bp = { ...SPLKit.normalizeBlueprint({ voices }), layout: c.defaultNode };
+    const result = SPLKit.parseSplApp(SPLKit.blueprintToSpl(bp));
+    assert.ok(result.ok, c.id + ' ' + result.errors.join(' '));
+    assert.deepEqual(result.blueprint, bp, c.id);
+  }
+});
+
+test('SPL maps keep optional fields, sparse actions and IDs', () => {
+  const bp = SPLKit.normalizeBlueprint({
+    layout: { kind: 'col', items: [
+      { kind: 'text', id: 'banner', value: 'Title' },
+      { kind: 'button', label: 'Play', action: { do: 'play' } },
+      { kind: 'slider', key: 'gain', min: 0, max: 1 },
+    ] },
+    rules: [{ on: 'beat', action: { do: 'custom', value: null } }],
+    keys: [{ key: 'a', action: { do: 'set', key: 'gain', value: null } }],
+  });
+  assert.deepEqual(SPLKit.parseSplApp(SPLKit.blueprintToSpl(bp)).blueprint, bp);
+  const broken = SPLKit.normalizeBlueprint({ keys: [{ key: 'a', action: { do: 'note', voiceId: 'missing' } }] });
+  assert.equal(SPLKit.validateBlueprint(broken).issues[0]?.path, 'keys[0].action.voiceId');
 });

@@ -238,7 +238,7 @@ export interface AppBundleManifest {
   readonly title: string;
   readonly about: string;
   readonly entry: string;
-  readonly shell: 'instrument' | 'daw' | 'minimal';
+  readonly shell: 'instrument' | 'daw' | 'pocket';
   readonly color: string;
   readonly kits: readonly string[];
 }

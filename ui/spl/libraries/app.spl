@@ -1,5 +1,5 @@
 # STELLATE APP BUILDER GLUE LIBRARY (use "app"):
-# Modern Visual Basic-style declarative builders for composing full Stellate apps
+# Describe controls, voices, effects and actions for an SPL app
 # over all 25 SDK kits, the 12-family Instrument Factory, 10 Effect Labs,
 # physical modeling, SMuFL notation, physics staging, racks, and synths.
 

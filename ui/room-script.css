@@ -3,6 +3,8 @@
 .r-script .desk { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) 208px; gap: 12px }
 .r-script .ab-host { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column }
 .r-script .ab-host[hidden], .r-script .desk[hidden] { display: none }
+.r-script .rbar .pl-seg { flex-wrap: wrap }
+.r-script .rbar .pl-seg button[data-k^="script-mode-"] { min-width: 44px; min-height: 44px; white-space: normal; overflow-wrap: anywhere }
 .r-script.quiet .desk { grid-template-columns: minmax(0, 1fr) } .r-script.quiet .beside { display: none }
 .r-script .con { grid-column: 1 / -1 } @media (min-width: 821px) { .r-script .desk:has(.lnp) { grid-template-rows: minmax(0, 1fr) 342px } }
 .r-script .on { display: flex; align-items: center; gap: 6px; color: var(--pl-soft) } .r-script .on select { max-width: 168px } @media (max-width: 560px) { .r-script .on select { flex: 1; min-width: 0; max-width: none } }

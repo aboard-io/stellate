@@ -325,7 +325,8 @@ void exampleShell;
 
 // SPLKit App Builder positive + refusal checks
 const sdkPalette = await SPLKit.loadSdkPalette();
-const starter = sdkPalette.templates[0]!;
+const starter = sdkPalette.templates[0];
+if (!starter) throw new Error('Missing SPL starter');
 const appSplSource: string = SPLKit.blueprintToSpl(starter.blueprint);
 const parsedApp = SPLKit.parseSplApp(appSplSource);
 const appBrief: string = SPLKit.buildLlmPrompt(starter.blueprint, sdkPalette, { goal: 'Add a reverb lab' });

@@ -1,4 +1,4 @@
-// Stellate 88 — Modern Visual Basic-style SPL App Builder (window.S88SplBuilder)
+// Stellate 88 — SPL App Builder (window.S88SplBuilder)
 // Drag-and-drop visual form designer, live interactive runner, property inspector,
 // synchronized SPL code editor, 25-kit palette, 10 EffectKit Labs, and LLM co-creation studio.
 (function (root) {
@@ -22,7 +22,7 @@
    * @typedef {Readonly<Record<string, string | number | undefined>>} SvgAttrs
    * @typedef {Array<string | number>} NodePath
    * @typedef {'design' | 'split' | 'code' | 'run'} BuilderMode
-   * @typedef {'controls' | 'instruments' | 'effects' | 'visuals' | 'kits' | 'starters'} PaletteTab
+   * @typedef {'controls' | 'layout' | 'instruments' | 'effects' | 'visuals' | 'kits' | 'starters'} PaletteTab
    * @typedef {'props' | 'sound' | 'rules' | 'llm'} InspectorTab
    * @typedef {{
    *   id: string,
@@ -170,6 +170,7 @@
         if (k === 'class') node.className = String(v);
         else if (k === 'style' && typeof v === 'string') node.style.cssText = v;
         else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+        else if (k === 'value' && node instanceof HTMLTextAreaElement) node.value = String(v);
         else if (v === true) node.setAttribute(k, '');
         else node.setAttribute(k, String(v));
       }
@@ -181,6 +182,14 @@
         node.append(typeof child === 'string' || typeof child === 'number' ? document.createTextNode(String(child)) : child);
       }
     }
+    if (node.classList.contains('s88-ab-field')) {
+      const label = node.querySelector('label');
+      const field = node.querySelector('input, select, textarea');
+      if (label && field && !field.hasAttribute('aria-label')) label.append(field);
+    }
+    if (tag === 'button' && node.title) node.setAttribute('aria-label', node.title);
+    if (tag === 'select') node.classList.add('pl-pick');
+    if (tag === 'textarea' || (tag === 'input' && !['range', 'color'].includes(String(attrs?.type)))) node.classList.add('pl-in');
     return node;
   }
 
@@ -205,13 +214,7 @@
 
   /** @param {string} lab @returns {SVGElement} */
   function makeLabGraphic(lab) {
-    /** @type {Readonly<Record<string, string>>} */
-    const colors = {
-      VERBLAB: '#22d3ee', DELAYLAB: '#38bdf8', FREQLAB: '#a78bfa', FILTERLAB: '#34d399',
-      FUZZLAB: '#fb7185', LIMITLAB: '#fbbf24', MODLAB: '#c084fc', PITCHLAB: '#60a5fa',
-      BEATLAB: '#f97316', LOOPLAB: '#4ade80',
-    };
-    const stroke = colors[lab] || '#38bdf8';
+    const stroke = 'var(--ab-accent)';
     const d = lab === 'VERBLAB'
       ? 'M8 52 Q24 14 48 22 T112 46 T192 54'
       : lab === 'FILTERLAB' || lab === 'FREQLAB'
@@ -222,43 +225,43 @@
             ? 'M18 56 L18 14 M54 56 L54 22 M90 56 L90 30 M126 56 L126 38 M162 56 L162 45'
             : 'M8 34 Q32 8 56 34 T104 34 T152 34 T192 34';
     return svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': lab },
-      svgEl('line', { x1: 0, y1: 32, x2: 200, y2: 32, stroke: '#25303d', 'stroke-width': 1 }),
+      svgEl('line', { x1: 0, y1: 32, x2: 200, y2: 32, stroke: 'var(--pl-line)', 'stroke-width': 1 }),
       svgEl('path', { d, fill: 'none', stroke, 'stroke-width': 2.5, 'stroke-linecap': 'round' }),
-      svgEl('text', { x: 8, y: 14, fill: '#b8c4d2', 'font-size': 9, 'font-family': 'ui-monospace, Menlo, monospace' }, lab),
+      svgEl('text', { x: 8, y: 14, fill: 'var(--pl-up)', 'font-size': 9, 'font-family': 'ui-monospace, Menlo, monospace' }, lab),
     );
   }
 
-  /** @param {string} clef @param {number} bars @returns {SVGElement} */
-  function makeScoreGraphic(clef, bars) {
-    const lines = [14, 22, 30, 38, 46].map(y => svgEl('line', { x1: 8, y1: y, x2: 192, y2: y, stroke: '#6c7a89', 'stroke-width': 1 }));
-    const notes = [42, 68, 96, 126, 156].map((x, i) => svgEl('ellipse', { cx: x, cy: 38 - (i % 3) * 8, rx: 4.5, ry: 3.3, fill: '#e6edf5' }));
-    return svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': clef + ' score' },
+  /** @param {string} clef @param {number} bars @param {Translator} t @returns {SVGElement} */
+  function makeScoreGraphic(t, clef, bars) {
+    const lines = [14, 22, 30, 38, 46].map(y => svgEl('line', { x1: 8, y1: y, x2: 192, y2: y, stroke: 'var(--pl-line)', 'stroke-width': 1 }));
+    const notes = [42, 68, 96, 126, 156].map((x, i) => svgEl('ellipse', { cx: x, cy: 38 - (i % 3) * 8, rx: 4.5, ry: 3.3, fill: 'var(--pl-up)' }));
+    return svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': t('spl-builder-score', { clef }) },
       ...lines,
       ...notes,
-      svgEl('text', { x: 10, y: 11, fill: '#b8c4d2', 'font-size': 8, 'font-family': 'ui-monospace, Menlo, monospace' }, `${String(clef).toUpperCase()} · ${bars} BARS`),
+      svgEl('text', { x: 10, y: 11, fill: 'var(--pl-up)', 'font-size': 8, 'font-family': 'ui-monospace, Menlo, monospace' }, t('spl-builder-score-bars', { clef, bars })),
     );
   }
 
-  /** @param {string} keyName @returns {SVGElement} */
-  function makeFifthsGraphic(keyName) {
-    const ring = svgEl('circle', { cx: 100, cy: 32, r: 23, fill: 'none', stroke: '#7c5cff', 'stroke-width': 2.5 });
+  /** @param {string} keyName @param {Translator} t @returns {SVGElement} */
+  function makeFifthsGraphic(t, keyName) {
+    const ring = svgEl('circle', { cx: 100, cy: 32, r: 23, fill: 'none', stroke: 'var(--pl-line)', 'stroke-width': 2.5 });
     const dots = Array.from({ length: 12 }, (_, i) => {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-      return svgEl('circle', { cx: 100 + Math.cos(a) * 23, cy: 32 + Math.sin(a) * 23, r: i === 0 ? 4.2 : 2.2, fill: i === 0 ? '#ffffff' : '#a78bfa' });
+      return svgEl('circle', { cx: 100 + Math.cos(a) * 23, cy: 32 + Math.sin(a) * 23, r: i === 0 ? 4.2 : 2.2, fill: i === 0 ? 'var(--pl-up)' : 'var(--pl-up)' });
     });
-    return svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': 'Circle of fifths' },
+    return svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': t('spl-builder-circle-of-fifths') },
       ring, ...dots,
-      svgEl('text', { x: 100, y: 36, 'text-anchor': 'middle', fill: '#f8fafc', 'font-size': 11, 'font-weight': 700, 'font-family': 'ui-monospace, Menlo, monospace' }, String(keyName || 'C')),
+      svgEl('text', { x: 100, y: 36, 'text-anchor': 'middle', fill: 'var(--pl-up)', 'font-size': 11, 'font-weight': 700, 'font-family': 'ui-monospace, Menlo, monospace' }, String(keyName || 'C')),
     );
   }
 
-  /** @param {string} scene @returns {SVGElement} */
-  function makePhysicsGraphic(scene) {
-    return svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': 'Physics stage' },
-      svgEl('line', { x1: 12, y1: 52, x2: 188, y2: 52, stroke: '#52606d', 'stroke-width': 2 }),
-      svgEl('path', { d: 'M32 14 Q62 52 86 24 Q112 52 138 34 Q158 52 174 44', fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.8, 'stroke-dasharray': '3 3' }),
-      svgEl('circle', { cx: 86, cy: 24, r: 6, fill: '#fbbf24' }),
-      svgEl('text', { x: 10, y: 12, fill: '#b8c4d2', 'font-size': 8, 'font-family': 'ui-monospace, Menlo, monospace' }, String(scene || 'drop').toUpperCase()),
+  /** @param {string} scene @param {Translator} t @returns {SVGElement} */
+  function makePhysicsGraphic(t, scene) {
+    return svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': t('spl-builder-physics-stage') },
+      svgEl('line', { x1: 12, y1: 52, x2: 188, y2: 52, stroke: 'var(--pl-line)', 'stroke-width': 2 }),
+      svgEl('path', { d: 'M32 14 Q62 52 86 24 Q112 52 138 34 Q158 52 174 44', fill: 'none', stroke: 'var(--pl-up)', 'stroke-width': 1.8, 'stroke-dasharray': '3 3' }),
+      svgEl('circle', { cx: 86, cy: 24, r: 6, fill: 'var(--pl-up)' }),
+      svgEl('text', { x: 10, y: 12, fill: 'var(--pl-up)', 'font-size': 8, 'font-family': 'ui-monospace, Menlo, monospace' }, String(scene || 'drop').toUpperCase()),
     );
   }
 
@@ -338,9 +341,27 @@
   function mount(container, options) {
     const opts = options;
     const kit = opts.splKit;
-    /** @type {SdkPalette} */
-    const palette = opts.palette || { kits: [], components: [], labs: [], templates: [] };
     const t = makeT(opts.t);
+    const source = opts.palette;
+    /** @param {string} value @param {string} fallback */
+    function translated(value, fallback) {
+      return value.startsWith('spl-') ? fallback : value;
+    }
+    /** @type {SdkPalette} */
+    const palette = {
+      labs: source?.labs ?? [],
+      kits: source?.kits.map(k => ({ ...k, about: translated(t('spl-builder-kit-' + k.id), k.about) })) ?? [],
+      components: source?.components.map(c => ({
+        ...c,
+        label: translated(t('spl-builder-component-' + c.id.replaceAll('_', '-')), c.label),
+        summary: translated(t('spl-app-doc-' + c.splFn.replaceAll('_', '-')), c.summary),
+      })) ?? [],
+      templates: source?.templates.map(item => ({
+        ...item,
+        name: translated(t('spl-app-starter-' + item.id + '-name'), item.name),
+        about: translated(t('spl-app-starter-' + item.id + '-about'), item.about),
+      })) ?? [],
+    };
 
     if (!kit || typeof kit.blueprintToSpl !== 'function' || typeof kit.parseSplApp !== 'function') {
       throw new Error('S88SplBuilder.mount requires options.splKit exports from kits/spl-kit/builder.mjs.');
@@ -348,9 +369,11 @@
 
     /** @type {MutableBlueprint | null} */
     let initialBp = null;
-    if (opts.initialSpl) {
+    let initialError = '';
+    if (opts.initialSpl !== undefined) {
       const parsed = kit.parseSplApp(opts.initialSpl);
       if (parsed.ok && parsed.blueprint) initialBp = cloneBlueprint(parsed.blueprint);
+      else initialError = parsed.errors.join(' · ');
     }
     if (!initialBp && opts.initialBlueprint) {
       initialBp = cloneBlueprint(kit.normalizeBlueprint(clone(opts.initialBlueprint)));
@@ -377,9 +400,10 @@
     let selectedPath = [];
     /** @type {Map<string, number>} */
     const activeTabs = new Map();
-    let codeDraft = kit.blueprintToSpl(bp);
-    let codeError = '';
-    let statusText = 'Ready';
+    let codeDraft = opts.initialSpl ?? kit.blueprintToSpl(bp);
+    let codeError = initialError;
+    if (initialError) mode = 'code';
+    let statusText = t('spl-builder-ready');
     let playing = false;
     let beatCount = 0;
     let beatTimer = 0;
@@ -396,8 +420,7 @@
     const actionLog = [];
 
     const wrapper = el('div', { class: 's88-ab pl', role: 'region', 'aria-label': t('spl-builder-title') });
-    container.innerHTML = '';
-    container.append(wrapper);
+    container.replaceChildren(wrapper);
 
     function stopBeatClock() {
       if (beatTimer) {
@@ -427,36 +450,43 @@
             if (beatCount % stepsPerHit === 0) fireAction(r.action);
           }
         }
-        if (beatCount % 4 === 0) logAction(`Beat ${Math.round(beatPos)}`);
+        if (beatCount % 4 === 0) logAction(t('spl-builder-beat', { n: Math.round(beatPos) }));
       }, stepMs);
     }
 
     /** @param {KeyboardEvent} ev */
     const onGlobalKey = (ev) => {
-      if (!wrapper.isConnected || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
+      if (!wrapper.isConnected || wrapper.closest('[hidden]') || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
       const target = ev.target;
-      if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable]')) return;
+      if (target instanceof HTMLElement && target !== document.body && !wrapper.contains(target)) return;
+      if (target instanceof HTMLElement && (target.closest('input, textarea, select, [contenteditable]') || (target.closest('button') && [' ', 'Enter'].includes(ev.key)))) return;
       const key = ev.key === ' ' ? 'space' : ev.key.toLowerCase();
-      const binding = bp.keys.find(k => k.key.toLowerCase() === key);
+      const binding = bp.keys.find(k => k.key.toLowerCase() === key)
+        ?? bp.rules.find(r => r.on === 'key' && r.key?.toLowerCase() === key);
       if (!binding) return;
       ev.preventDefault();
       if (binding.action.do === 'play' && playing) fireAction({ do: 'stop' });
       else fireAction(binding.action);
     };
-    window.addEventListener('keydown', onGlobalKey);
+    let disposed = false;
+    function stop() {
+      playing = false;
+      stopBeatClock();
+      opts.onStop?.();
+    }
 
     function syncAccent() {
-      wrapper.style.setProperty('--ab-accent', bp.meta.color || '#2a7fff');
+      wrapper.style.setProperty('--ab-accent', /^#[a-f0-9]{6}$/i.test(bp.meta.color) ? bp.meta.color : 'var(--pl-hot)');
     }
 
     /** @param {AppBlueprint} nextBp @param {boolean} [replaceState] */
-    function pushHistory(nextBp, replaceState) {
+    function pushHistory(nextBp, replaceState, sourceText = '') {
       undoStack.push(clone(bp));
       if (undoStack.length > 40) undoStack.shift();
       redoStack = [];
       bp = cloneBlueprint(kit.normalizeBlueprint(nextBp));
       runtimeState = replaceState ? clone(bp.state) : { ...runtimeState, ...clone(bp.state) };
-      codeDraft = kit.blueprintToSpl(bp);
+      codeDraft = sourceText || kit.blueprintToSpl(bp);
       codeError = '';
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
       render();
@@ -471,7 +501,7 @@
       codeDraft = kit.blueprintToSpl(bp);
       codeError = '';
       selectedPath = [];
-      statusText = 'Undid last change';
+      statusText = t('spl-builder-undid-last-change');
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
       render();
     }
@@ -485,13 +515,14 @@
       codeDraft = kit.blueprintToSpl(bp);
       codeError = '';
       selectedPath = [];
-      statusText = 'Redid change';
+      statusText = t('spl-builder-redid-change');
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
       render();
     }
 
     /** @param {string} key @param {Json} val */
     function setStateValue(key, val) {
+      if (key === '__proto__') return;
       runtimeState[key] = val;
       if (Object.prototype.hasOwnProperty.call(bp.state, key)) {
         bp.state = { ...bp.state, [key]: val };
@@ -520,21 +551,19 @@
 
     /** @param {AppAction | undefined} act */
     function fireAction(act) {
-      if (!act) return;
+      if (!act || disposed) return;
       if (act.do === 'play') {
         playing = true;
         if (act.bpm !== undefined) runtimeState['bpm'] = act.bpm;
         startBeatClock();
         if (typeof opts.onPlay === 'function') opts.onPlay(cloneBlueprint(bp), clone(runtimeState));
-        logAction(`Play (${act.bpm ?? Number(runtimeState['bpm'] ?? 112)} BPM)`);
+        logAction(t('spl-builder-play-bpm', { bpm: Number(runtimeState['bpm'] ?? 112) }));
         render();
         return;
       }
       if (act.do === 'stop') {
-        playing = false;
-        stopBeatClock();
-        if (typeof opts.onStop === 'function') opts.onStop();
-        logAction('Stopped');
+        stop();
+        logAction(t('spl-builder-stopped'));
         render();
         return;
       }
@@ -543,7 +572,7 @@
         const midi = Number(act.midi ?? 60);
         const vel = Number(act.vel ?? 96);
         if (typeof opts.onPlayNote === 'function') opts.onPlayNote(vid, midi, vel, cloneBlueprint(bp), clone(runtimeState));
-        logAction(`Note ${vid} · MIDI ${midi}`);
+        logAction(t('spl-builder-note', { vid, midi }));
         return;
       }
       if (act.do === 'chord') {
@@ -553,7 +582,7 @@
         if (typeof opts.onPlayNote === 'function') {
           notes.forEach(n => opts.onPlayNote?.(vid, Number(n), vel, cloneBlueprint(bp), clone(runtimeState)));
         }
-        logAction(`Chord ${vid} · [${notes.join(', ')}]`);
+        logAction(t('spl-builder-chord', { vid, notes: notes.join(', ') }));
         return;
       }
       if (act.do === 'export') {
@@ -561,7 +590,7 @@
         return;
       }
       if (act.do === 'set' && act.key) {
-        setStateValue(act.key, act.value ?? 0);
+        setStateValue(act.key, act.value === undefined ? 0 : act.value);
         render();
         return;
       }
@@ -570,22 +599,26 @@
         render();
         return;
       }
-      logAction(`Action: ${act.do}`);
+      logAction(t('spl-builder-action', { name: act.do }));
     }
 
     /** @param {string} kind */
     function handleExport(kind) {
       const bundle = kit.blueprintToAppBundle(bp);
-      if (typeof opts.onExport === 'function') opts.onExport(kind, bundle);
+      opts.onExport?.(kind, bundle, cloneBlueprint(bp), clone(runtimeState));
+      if (kind === 'wav' || kind === 'midi') {
+        if (!opts.onExport) logAction(t('spl-builder-no-audio-export'));
+        return;
+      }
       if (kind === 'spl') {
         downloadFile(`${bp.meta.id}.spl`, bundle.files['app.spl'], 'text/plain;charset=utf-8');
-        logAction(`Exported ${bp.meta.id}.spl`);
+        logAction(t('spl-builder-exported', { file: bp.meta.id + '.spl' }));
       } else if (kind === 'json') {
         downloadFile('app.json', bundle.files['app.json'], 'application/json;charset=utf-8');
-        logAction('Exported app.json');
+        logAction(t('spl-builder-exported', { file: 'app.json' }));
       } else {
         downloadFile(`${bp.meta.id}-bundle.json`, JSON.stringify(bundle.files, null, 2), 'application/json;charset=utf-8');
-        logAction(`Exported ${bp.meta.id} bundle (4 files)`);
+        logAction(t('spl-builder-bundle', { name: bp.meta.id }));
       }
     }
 
@@ -596,6 +629,21 @@
       if (!target) return;
       /** @type {MutableLayoutNode} */
       const nodeCopy = JSON.parse(JSON.stringify(newNode));
+      if (nodeCopy.voiceId && !next.voices.some(v => v.id === nodeCopy.voiceId)) {
+        const kind = nodeCopy.kind.slice('view_'.length);
+        const voice = next.voices.find(v => v.kind === kind);
+        if (voice) nodeCopy.voiceId = voice.id;
+        else {
+          const example = palette.templates.flatMap(tpl => tpl.blueprint.voices).find(v => v.kind === kind);
+          if (example) {
+            const copy = cloneBlueprint({ ...bp, voices: [example] }).voices[0];
+            if (copy) next.voices.push({ ...copy, id: nodeCopy.voiceId });
+          }
+        }
+      }
+      if (nodeCopy.kind === 'view_lab' && nodeCopy.lab && !next.fx.some(f => f.lab === nodeCopy.lab)) {
+        next.fx.push({ kind: 'lab', id: nodeCopy.lab.toLowerCase(), lab: nodeCopy.lab, mix: 35, params: {} });
+      }
       if (nodeCopy.key && next.state[nodeCopy.key] === undefined && nodeCopy.value !== undefined) {
         next.state[nodeCopy.key] = clone(nodeCopy.value);
       }
@@ -607,8 +655,8 @@
         if (Array.isArray(target.body.items)) target.body.items.push(nodeCopy);
         else target.body = { kind: 'col', items: [target.body, nodeCopy] };
       } else if (target.kind === 'tabs') {
-        target.tabs = Array.isArray(target.tabs) && target.tabs.length ? target.tabs : [{ label: 'Main', body: { kind: 'col', items: [] } }];
-        const first = target.tabs[0];
+        target.tabs = Array.isArray(target.tabs) && target.tabs.length ? target.tabs : [{ label: t('spl-builder-main'), body: { kind: 'col', items: [] } }];
+        const first = target.tabs[activeTabs.get(pathKey(targetPath) || 'root') ?? 0] ?? target.tabs[0];
         if (first) {
           first.body = first.body || { kind: 'col', items: [] };
           if (Array.isArray(first.body.items)) first.body.items.push(nodeCopy);
@@ -617,33 +665,14 @@
       } else {
         const items = Array.isArray(next.layout.items) ? next.layout.items : [next.layout];
         items.push(nodeCopy);
-        next.layout = { ...next.layout, kind: 'col', items };
+        next.layout = { kind: 'col', items };
       }
-      statusText = `Added ${nodeCopy.kind}`;
+      statusText = t('spl-builder-added-kind', { name: nodeCopy.kind });
       pushHistory(next);
     }
 
     /** @param {PaletteCardItem} item */
     function addPaletteItem(item) {
-      if (item.category === 'effects' && item.defaultNode.kind === 'view_lab') {
-        const lab = item.defaultNode.lab || 'VERBLAB';
-        const next = clone(bp);
-        if (!next.fx.some(f => f.lab === lab)) {
-          next.fx.push({ kind: 'lab', id: lab.toLowerCase(), lab, mix: 35, params: {} });
-        }
-        const target = selectedPath.length ? getNodeAt(next.layout, selectedPath) : null;
-        /** @type {MutableLayoutNode} */
-        const labNode = JSON.parse(JSON.stringify(item.defaultNode));
-        if (target && (target.kind === 'row' || target.kind === 'col' || target.kind === 'grid')) {
-          target.items = target.items || [];
-          target.items.push(labNode);
-        } else {
-          next.layout.items = next.layout.items || [];
-          next.layout.items.push(labNode);
-        }
-        pushHistory(next);
-        return;
-      }
       const target = selectedPath.length ? getNodeAt(bp.layout, selectedPath) : null;
       const canNest = Boolean(target && ['row', 'col', 'grid', 'card', 'tabs'].includes(target.kind));
       appendNodeToContainer(canNest ? selectedPath : [], item.defaultNode);
@@ -656,12 +685,16 @@
       const pl = getParentList(next.layout, path);
       if (pl) {
         pl.list.splice(pl.index, 1);
+      } else if (path.at(-3) === 'tabs' && path.at(-1) === 'body') {
+        const parent = getNodeAt(next.layout, path.slice(0, -3));
+        const index = path.at(-2);
+        if (parent?.tabs && typeof index === 'number') parent.tabs.splice(index, 1);
       } else if (path[path.length - 1] === 'body') {
         const parent = getNodeAt(next.layout, path.slice(0, -1));
         if (parent) parent.body = { kind: 'col', items: [] };
       }
       selectedPath = [];
-      statusText = 'Removed component';
+      statusText = t('spl-builder-removed-component');
       pushHistory(next);
     }
 
@@ -676,7 +709,7 @@
       if (!moved) return;
       pl.list.splice(dest, 0, moved);
       selectedPath = [...path.slice(0, -1), dest];
-      statusText = dir < 0 ? 'Moved up' : 'Moved down';
+      statusText = dir < 0 ? t('spl-builder-moved-up') : t('spl-builder-moved-down');
       pushHistory(next);
     }
 
@@ -689,7 +722,7 @@
       if (!item) return;
       pl.list.splice(pl.index + 1, 0, clone(item));
       selectedPath = [...path.slice(0, -1), pl.index + 1];
-      statusText = 'Duplicated component';
+      statusText = t('spl-builder-duplicated-component');
       pushHistory(next);
     }
 
@@ -698,14 +731,16 @@
       codeDraft = text;
       const parsed = kit.parseSplApp(text);
       if (!parsed.ok || !parsed.blueprint) {
-        codeError = parsed.errors.join(' · ') || 'Invalid SPL app code.';
-        statusText = 'SPL parse error';
+        mode = 'code';
+        codeError = parsed.errors.join(' · ') || t('spl-builder-invalid-spl-app-code');
+        statusText = t('spl-builder-spl-parse-error');
         render();
         return false;
       }
       codeError = '';
-      pushHistory(parsed.blueprint, true);
-      statusText = 'Applied SPL source to visual canvas';
+      statusText = t('spl-builder-applied-spl-source-to-visual-canvas');
+      selectedPath = [];
+      pushHistory(parsed.blueprint, true, text);
       return true;
     }
 
@@ -738,9 +773,9 @@
         const options = Array.isArray(node.options) && node.options.length ? node.options : ['A', 'B'];
         const cur = String(runtimeState[key] ?? node.value ?? options[0] ?? '');
         if (k === 'choice') {
-          return el('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' },
+          return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
             el('span', { style: 'font-weight:600;font-size:12px' }, node.label || key),
-            el('div', { class: 's88-ab-seg' },
+            el('div', { class: 'pl-seg' },
               options.map(opt => el('button', {
                 type: 'button',
                 'aria-pressed': String(cur === opt),
@@ -749,10 +784,10 @@
             ),
           );
         }
-        return el('label', { style: 'display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600' },
+        return el('label', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;font-weight:600' },
           node.label || key,
           el('select', {
-            class: 's88-ab-select',
+            class: 'pl-pick',
             onChange(e) {
               if (e.target instanceof HTMLSelectElement) setStateValue(key, e.target.value);
             },
@@ -764,10 +799,10 @@
         const on = Boolean(runtimeState[key] ?? node.value);
         return el('button', {
           type: 'button',
-          class: `s88-ab-btn ${on ? 'is-primary' : ''}`,
+          class: `pl-b ${on ? 'pl-primary' : ''}`,
           'aria-pressed': String(on),
           onClick(e) { e.stopPropagation(); setStateValue(key, !on); render(); },
-        }, `${node.label || key}: ${on ? 'On' : 'Off'}`);
+        }, `${node.label || key}: ${on ? t('spl-builder-on') : t('spl-builder-off')}`);
       }
       if (k === 'field') {
         const key = node.key || 'text';
@@ -785,16 +820,16 @@
       }
       if (k === 'steps') {
         const key = node.key || 'steps';
-        const count = Number(node.count || 16);
+        const count = Math.max(1, Math.min(256, Math.trunc(node.count || 16)));
         const stateSteps = runtimeState[key];
         const fallbackSteps = Array.isArray(node.value) ? node.value : Array.from({ length: count }, () => 0);
         const raw = Array.isArray(stateSteps) ? stateSteps : fallbackSteps;
         return el('div', null,
-          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, node.label || 'Steps'),
+          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, node.label || t('spl-builder-steps')),
           el('div', { class: 's88-ab-steps' },
             Array.from({ length: count }, (_, i) => el('button', {
               type: 'button',
-              'aria-label': `Step ${i + 1}`,
+              'aria-label': t('spl-builder-step', { n: i + 1 }),
               'aria-pressed': String(Boolean(raw[i])),
               onClick(e) {
                 e.stopPropagation();
@@ -810,14 +845,14 @@
         );
       }
       if (k === 'keyboard') {
-        const low = Number(node.low || 48);
+        const low = Math.max(0, Math.min(127, Math.trunc(node.low ?? 48)));
         const octs = Math.max(1, Math.min(3, Number(node.octaves || 2)));
         const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
         /** @type {HTMLElement[]} */
         const keys = [];
-        for (let i = 0; i < octs * 12; i++) {
+        for (let i = 0; i < octs * 12 && low + i <= 127; i++) {
           const midi = low + i;
-          const label = names[i % 12] || 'C';
+          const label = names[midi % 12] || 'C';
           keys.push(el('button', {
             type: 'button',
             class: label.includes('#') ? 'is-sharp' : '',
@@ -829,7 +864,7 @@
           }, label));
         }
         return el('div', null,
-          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, node.label || 'Keys'),
+          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, node.label || t('spl-builder-keys')),
           el('div', { class: 's88-ab-keys' }, keys),
         );
       }
@@ -840,7 +875,21 @@
         const yVal = Math.max(0, Math.min(100, Number(runtimeState[yKey] ?? 50)));
         const puck = el('div', { class: 's88-ab-xy-puck', style: `left:${xVal}%;top:${100 - yVal}%` });
         const pad = el('div', {
-          class: 's88-ab-xy',
+          class: 's88-ab-xy', tabIndex: 0, role: 'group',
+          'aria-label': t('spl-builder-pad-keys', { x: xKey, y: yKey }),
+          onKeydown(e) {
+            if (!(e instanceof KeyboardEvent)) return;
+            const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
+            const dy = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown');
+            if (!dx && !dy) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const key = dx ? xKey : yKey;
+            const value = Math.min(100, Math.max(0, Number(runtimeState[key] ?? 50) + dx + dy));
+            setStateValue(key, value);
+            if (dx) puck.style.left = value + '%';
+            else puck.style.top = (100 - value) + '%';
+          },
           onPointerdown(e) {
             if (!(e instanceof PointerEvent)) return;
             e.stopPropagation();
@@ -854,62 +903,62 @@
           },
         }, puck);
         return el('div', null,
-          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, `${node.label || 'XY Pad'} (${xKey} / ${yKey})`),
+          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, `${node.label || t('spl-builder-xy-pad')} (${xKey} / ${yKey})`),
           pad,
         );
       }
       if (k === 'button') {
         return el('button', {
           type: 'button',
-          class: 's88-ab-btn is-primary',
+          class: 'pl-b pl-primary',
           onClick(e) { e.stopPropagation(); fireAction(node.action); },
-        }, node.label || 'Action');
+        }, node.label || t('spl-builder-action-label'));
       }
       if (k === 'text') {
-        return el('p', { style: 'margin:0;color:var(--ab-soft);font-size:12px' }, String(node.value || node.label || ''));
+        return el('p', { style: 'margin:0;color:var(--pl-soft);font-size:12px' }, String(node.value || node.label || ''));
       }
       if (k === 'view_lab') {
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || node.lab || 'Effect Lab'),
+          el('div', { class: 's88-ab-preview-title' }, node.title || node.lab || t('spl-builder-effect-lab')),
           makeLabGraphic(node.lab || 'VERBLAB'),
         );
       }
       if (k === 'view_score') {
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'SMuFL Score'),
-          makeScoreGraphic(node.clef || 'treble', node.bars || 4),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-smufl-score')),
+          makeScoreGraphic(t, node.clef || 'treble', node.bars || 4),
         );
       }
       if (k === 'view_fifths') {
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Circle of Fifths'),
-          makeFifthsGraphic(String(node.key || runtimeState['key'] || 'C')),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-circle-of-fifths-label')),
+          makeFifthsGraphic(t, String(node.key || runtimeState['key'] || 'C')),
         );
       }
       if (k === 'view_physics') {
         const scene = node.scene || 'drop';
-        return el('div', {
-          style: 'cursor:pointer',
-          title: 'Click to trigger physics impact rules',
+        return el('button', {
+          type: 'button', class: 'pl-b s88-ab-impact',
+          title: t('spl-builder-click-to-trigger-physics-impact-rules'),
           onClick(e) {
             e.stopPropagation();
             const hits = bp.rules.filter(r => r.on === 'impact');
             if (hits.length) hits.forEach(r => fireAction(r.action));
             else fireAction({ do: 'note', voiceId: bp.voices[0]?.id || 'main', midi: 64, vel: 108 });
-            logAction(`Impact triggered (${scene})`);
+            logAction(t('spl-builder-impact', { scene }));
           },
         },
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Physics Stage'),
-          makePhysicsGraphic(scene),
+          el('span', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-physics-stage-label')),
+          makePhysicsGraphic(t, scene),
         );
       }
       if (k === 'view_factory') {
         const v = bp.voices.find(x => x.id === node.voiceId) || bp.voices[0];
         const detail = v && v.kind === 'factory'
           ? `${v.voiceA} + ${v.voiceB} · ${v.resonator}`
-          : (v ? v.name : 'Bind a factory voice');
+          : (v ? v.name : t('spl-builder-bind-a-factory-voice'));
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Instrument Factory'),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-instrument-factory')),
           el('div', { class: 's88-ab-preview-meta' }, detail),
         );
       }
@@ -917,9 +966,9 @@
         const v = bp.voices.find(x => x.id === node.voiceId) || bp.voices[0];
         const detail = v && v.kind === 'model'
           ? `${v.exciter} → ${v.body} → ${v.radiator}`
-          : 'Exciter → Body → Radiator';
+          : t('spl-builder-exciter-body-radiator');
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Physical Model'),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-physical-model')),
           el('div', { class: 's88-ab-preview-meta' }, detail),
         );
       }
@@ -927,35 +976,35 @@
         const v = bp.voices.find(x => x.id === node.voiceId) || bp.voices[0];
         const mods = v && v.kind === 'rack' ? v.modules.join(' → ') : 'VCO → SVF → VCA';
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Modular Rack'),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-modular-rack')),
           el('div', { class: 's88-ab-preview-meta' }, mods),
         );
       }
       if (k === 'view_scope') {
         const modeLabel = node.mode || 'wave';
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Scope'),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-scope')),
           modeLabel === 'spectrum' ? makeLabGraphic('FREQLAB') : makeLabGraphic('MODLAB'),
         );
       }
       if (k === 'view_sampler') {
         const maxSec = Number(node.maxSeconds ?? 4);
         return el('div', null,
-          el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px' },
-            el('div', { class: 's88-ab-preview-title', style: 'margin:0' }, node.title || 'Sampler'),
+          el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px' },
+            el('div', { class: 's88-ab-preview-title', style: 'margin:0' }, node.title || t('spl-builder-sampler')),
             el('button', {
               type: 'button',
-              class: 's88-ab-btn is-sm is-hot',
-              onClick(e) { e.stopPropagation(); logAction(`Armed ${maxSec}s sample capture`); },
-            }, `Rec (${maxSec}s)`),
+              class: 'pl-b pl-danger',
+              onClick(e) { e.stopPropagation(); logAction(t('spl-builder-sample', { seconds: maxSec })); },
+            }, t('spl-builder-rec', { seconds: maxSec })),
           ),
           makeLabGraphic('LOOPLAB'),
         );
       }
       if (k === 'view_mixer') {
-        const voices = bp.voices.length ? bp.voices : [{ kind: 'synth', id: 'main', name: 'Main', preset: 'Keys', cutoff: 70, res: 20, drive: 0 }];
+        const voices = bp.voices.length ? bp.voices : [{ kind: 'synth', id: 'main', name: t('spl-builder-main'), preset: 'Tine piano, FM', cutoff: 70, res: 20, drive: 0 }];
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Mixer'),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-mixer')),
           el('div', { class: 's88-ab-mixer' },
             voices.map(v => {
               const lk = `mix_${v.id}`;
@@ -967,7 +1016,7 @@
                   min: 0,
                   max: 100,
                   value: lv,
-                  'aria-label': `${v.name} level`,
+                  'aria-label': t('spl-builder-level', { name: v.name }),
                   onInput(e) {
                     if (e.target instanceof HTMLInputElement) setStateValue(lk, Number(e.target.value));
                   },
@@ -980,45 +1029,45 @@
       }
       if (k === 'view_stage') {
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Acoustic Stage'),
-          svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': 'Acoustic room stage' },
-            svgEl('rect', { x: 14, y: 8, width: 172, height: 48, rx: 6, fill: 'none', stroke: '#4b5563', 'stroke-width': 1.5 }),
-            svgEl('circle', { cx: 64, cy: 32, r: 9, fill: '#f59e0b', opacity: '0.85' }),
-            svgEl('circle', { cx: 136, cy: 32, r: 6, fill: '#38bdf8' }),
-            svgEl('line', { x1: 73, y1: 32, x2: 130, y2: 32, stroke: '#94a3b8', 'stroke-dasharray': '3 3', 'stroke-width': 1.2 }),
-            svgEl('text', { x: 64, y: 51, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 7, 'font-family': 'ui-monospace, Menlo, monospace' }, 'SRC'),
-            svgEl('text', { x: 136, y: 51, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 7, 'font-family': 'ui-monospace, Menlo, monospace' }, 'MIC'),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-acoustic-stage')),
+          svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': t('spl-builder-acoustic-room-stage') },
+            svgEl('rect', { x: 14, y: 8, width: 172, height: 48, rx: 6, fill: 'none', stroke: 'var(--pl-line)', 'stroke-width': 1.5 }),
+            svgEl('circle', { cx: 64, cy: 32, r: 9, fill: 'var(--pl-up)', opacity: '0.85' }),
+            svgEl('circle', { cx: 136, cy: 32, r: 6, fill: 'var(--pl-line)' }),
+            svgEl('line', { x1: 73, y1: 32, x2: 130, y2: 32, stroke: 'var(--pl-line)', 'stroke-dasharray': '3 3', 'stroke-width': 1.2 }),
+            svgEl('text', { x: 64, y: 51, 'text-anchor': 'middle', fill: 'var(--pl-up)', 'font-size': 7, 'font-family': 'ui-monospace, Menlo, monospace' }, t('spl-builder-src')),
+            svgEl('text', { x: 136, y: 51, 'text-anchor': 'middle', fill: 'var(--pl-up)', 'font-size': 7, 'font-family': 'ui-monospace, Menlo, monospace' }, t('spl-builder-mic')),
           ),
         );
       }
       if (k === 'view_chords') {
         const prog = String(runtimeState['prog'] || node.prog || 'I - vi - IV - V').split(/\s*-\s*/);
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || 'Progression'),
-          el('div', { style: 'display:flex;gap:5px;flex-wrap:wrap;margin-top:4px' },
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-progression')),
+          el('div', { style: 'display:flex;flex-wrap:wrap;gap:5px;flex-wrap:wrap;margin-top:4px' },
             prog.map(ch => el('button', {
               type: 'button',
-              class: 's88-ab-btn is-sm',
-              onClick(e) { e.stopPropagation(); logAction(`Audition chord ${ch}`); },
+              class: 'pl-b',
+              onClick(e) { e.stopPropagation(); logAction(t('spl-builder-audition', { name: ch })); },
             }, ch)),
           ),
         );
       }
       if (k === 'view_transport') {
         const bpm = Number(runtimeState['bpm'] ?? node.bpm ?? 112);
-        return el('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' },
+        return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
           el('button', {
             type: 'button',
-            class: `s88-ab-btn is-sm ${playing ? 'is-hot' : 'is-primary'}`,
+            class: `pl-b ${playing ? 'pl-danger' : 'pl-primary'}`,
             onClick(e) { e.stopPropagation(); fireAction(playing ? { do: 'stop' } : { do: 'play', bpm }); },
           }, playing ? t('spl-builder-stop') : t('spl-builder-play')),
           el('span', { class: 's88-ab-preview-meta' }, `${bpm} BPM`),
           interactive ? el('input', {
             type: 'number',
-            value: bpm,
+            'aria-label': t('spl-builder-tempo'), value: bpm,
             min: 40,
             max: 240,
-            style: 'width:62px;padding:2px 5px;border:1px solid var(--ab-line);border-radius:4px',
+            style: 'width:62px;padding:2px 5px;border:1px solid var(--pl-line);border-radius:4px',
             onChange(e) {
               if (e.target instanceof HTMLInputElement) setStateValue('bpm', Number(e.target.value));
             },
@@ -1027,11 +1076,11 @@
       }
       if (k === 'view_export') {
         const fmts = Array.isArray(node.formats) && node.formats.length ? node.formats : ['wav', 'midi', 'spl', 'app'];
-        return el('div', { style: 'display:flex;gap:5px;flex-wrap:wrap;align-items:center' },
-          el('span', { class: 's88-ab-preview-title', style: 'margin:0 6px 0 0' }, node.title || 'Export'),
+        return el('div', { style: 'display:flex;flex-wrap:wrap;gap:5px;flex-wrap:wrap;align-items:center' },
+          el('span', { class: 's88-ab-preview-title', style: 'margin:0 6px 0 0' }, node.title || t('spl-builder-button-export')),
           fmts.map(f => el('button', {
             type: 'button',
-            class: 's88-ab-btn is-sm',
+            class: 'pl-b',
             onClick(e) { e.stopPropagation(); handleExport(f); },
           }, f.toUpperCase())),
         );
@@ -1063,7 +1112,7 @@
       if (node.kind === 'row' || node.kind === 'col' || node.kind === 'grid') {
         const items = Array.isArray(node.items) ? node.items : [];
         const cls = node.kind === 'row' ? 's88-ab-container-row' : node.kind === 'grid' ? 's88-ab-container-grid' : 's88-ab-container-col';
-        const style = node.kind === 'grid' ? `grid-template-columns:repeat(${Math.max(1, Number(node.cols || 2))}, minmax(0, 1fr))` : '';
+        const style = node.kind === 'grid' ? `--columns:${Math.min(6, Math.max(1, Math.trunc(node.cols || 2)))}` : '';
         body = el('div', { class: cls, style },
           items.map((child, idx) => renderNode(child, [...path, 'items', idx], interactive)),
           !interactive ? el('div', {
@@ -1078,11 +1127,11 @@
               if (e.currentTarget instanceof HTMLElement) e.currentTarget.classList.remove('is-over');
             },
             onDrop: handleDrop,
-          }, items.length ? '+ Drop here' : t('spl-builder-drop-hint')) : null,
+          }, items.length ? t('spl-builder-button-drop-here') : t('spl-builder-drop-hint')) : null,
         );
       } else if (node.kind === 'card') {
         body = el('div', null,
-          el('div', { class: 's88-ab-preview-title', style: 'margin-bottom:6px' }, node.title || 'Section'),
+          el('div', { class: 's88-ab-preview-title', style: 'margin-bottom:6px' }, node.title || t('spl-builder-section')),
           node.body ? renderNode(node.body, [...path, 'body'], interactive) : null,
         );
       } else if (node.kind === 'tabs') {
@@ -1091,11 +1140,11 @@
         const curIdx = Math.max(0, Math.min(Math.max(0, tabs.length - 1), activeTabs.get(tk) ?? 0));
         const activeTab = tabs[curIdx];
         body = el('div', null,
-          el('div', { class: 's88-ab-tabs-bar', role: 'tablist' },
+          el('div', { class: 's88-ab-tabs-bar pl-seg', role: 'group' },
             tabs.map((tab, i) => el('button', {
               type: 'button',
-              role: 'tab',
-              'aria-selected': String(i === curIdx),
+
+              'aria-pressed': String(i === curIdx),
               onClick(e) {
                 e.stopPropagation();
                 activeTabs.set(tk, i);
@@ -1133,12 +1182,14 @@
         onDrop: handleDrop,
       },
         el('div', { class: 's88-ab-node-head' },
-          el('span', null, node.kind),
+          el('button', { type: 'button', class: 'pl-b', 'aria-pressed': String(isSelected),
+            onClick(e) { e.stopPropagation(); selectedPath = path; inspectorTab = 'props'; render(); },
+          }, node.kind),
           path.length > 0 ? el('div', { class: 's88-ab-node-tools' },
-            el('button', { type: 'button', title: 'Move up', onClick(e) { e.stopPropagation(); moveNode(path, -1); } }, '↑'),
-            el('button', { type: 'button', title: 'Move down', onClick(e) { e.stopPropagation(); moveNode(path, 1); } }, '↓'),
-            el('button', { type: 'button', title: 'Duplicate', onClick(e) { e.stopPropagation(); duplicateNode(path); } }, '⧉'),
-            el('button', { type: 'button', title: 'Delete', onClick(e) { e.stopPropagation(); removeNodeAt(path); } }, '×'),
+            el('button', { type: 'button', title: t('spl-builder-move-up'), onClick(e) { e.stopPropagation(); moveNode(path, -1); } }, '↑'),
+            el('button', { type: 'button', title: t('spl-builder-move-down'), onClick(e) { e.stopPropagation(); moveNode(path, 1); } }, '↓'),
+            el('button', { type: 'button', title: t('spl-builder-duplicate'), onClick(e) { e.stopPropagation(); duplicateNode(path); } }, '⧉'),
+            el('button', { type: 'button', title: t('spl-builder-delete'), onClick(e) { e.stopPropagation(); removeNodeAt(path); } }, '×'),
           ) : null,
         ),
         body,
@@ -1151,6 +1202,7 @@
       /** @type {Array<[PaletteTab, string]>} */
       const tabs = [
         ['controls', t('spl-builder-tab-controls')],
+        ['layout', t('spl-builder-tab-layout')],
         ['instruments', t('spl-builder-tab-instruments')],
         ['effects', t('spl-builder-tab-effects')],
         ['visuals', t('spl-builder-tab-visuals')],
@@ -1163,7 +1215,7 @@
         content = palette.kits
           .filter(k => !q || `${k.id} ${k.name} ${k.about}`.toLowerCase().includes(q))
           .map(k => el('div', { class: 's88-ab-item', style: 'cursor:default' },
-            el('div', { class: 's88-ab-swatch', style: `background:${['#2a7fff', '#00a37a', '#7c5cff', '#ff633c'][k.layer] || '#2a7fff'}` }),
+            el('div', { class: 's88-ab-swatch', style: 'background:var(--ab-accent)' }),
             el('div', null,
               el('strong', null, `${k.name} · L${k.layer}`),
               el('small', null, k.about),
@@ -1171,36 +1223,36 @@
             ),
             el('button', {
               type: 'button',
-              class: 's88-ab-btn is-sm',
+              class: 'pl-b',
               onClick() {
                 if (!bp.meta.kits.includes(k.id)) {
                   const next = clone(bp);
                   next.meta.kits.push(k.id);
                   pushHistory(next);
-                  logAction(`Included ${k.name} in app manifest`);
+                  logAction(t('spl-builder-kit-added', { name: k.name }));
                 }
               },
-            }, bp.meta.kits.includes(k.id) ? 'Added' : '+ Kit'),
+            }, bp.meta.kits.includes(k.id) ? t('spl-builder-added') : t('spl-builder-button-kit')),
           ));
       } else if (paletteTab === 'starters') {
         content = palette.templates
           .filter(tpl => !q || `${tpl.name} ${tpl.about}`.toLowerCase().includes(q))
           .map(tpl => el('div', { class: 's88-ab-item', style: 'cursor:default' },
-            el('div', { class: 's88-ab-swatch', style: `background:${tpl.color || '#2a7fff'}` }),
+            el('div', { class: 's88-ab-swatch', style: 'background:var(--ab-accent)' }),
             el('div', null,
               el('strong', null, tpl.name),
               el('small', null, tpl.about),
             ),
             el('button', {
               type: 'button',
-              class: 's88-ab-btn is-sm is-primary',
+              class: 'pl-b pl-primary',
               onClick() {
                 selectedPath = [];
                 runtimeState = clone(tpl.blueprint.state);
                 pushHistory(cloneBlueprint(tpl.blueprint));
-                logAction(`Loaded starter: ${tpl.name}`);
+                logAction(t('spl-builder-loaded', { name: tpl.name }));
               },
-            }, 'Load'),
+            }, t('spl-builder-load')),
           ));
       } else {
         /** @type {PaletteCardItem[]} */
@@ -1217,8 +1269,8 @@
             category: 'effects',
             kit: 'effect-kit',
             splFn: 'view_lab',
-            summary: `Scientific ${lab} display & FX insert`,
-            accent: '#00a37a',
+            summary: t('spl-builder-insert', { lab }),
+            accent: 'var(--pl-line)',
             defaultNode: { kind: 'view_lab', title: lab, lab },
           }));
         }
@@ -1236,7 +1288,7 @@
             },
             onDragend() { dragPayload = null; },
           },
-            el('div', { class: 's88-ab-swatch', style: `background:${item.accent || '#2a7fff'}` }),
+            el('div', { class: 's88-ab-swatch', style: 'background:var(--ab-accent)' }),
             el('div', null,
               el('strong', null, item.label),
               el('small', null, item.summary),
@@ -1244,26 +1296,26 @@
             ),
             el('button', {
               type: 'button',
-              class: 's88-ab-btn is-sm',
-              title: `Add ${item.label}`,
+              class: 'pl-b',
+              title: t('spl-builder-add', { name: item.label }),
               onClick() { addPaletteItem(item); },
             }, '+'),
           ));
       }
 
-      return el('aside', { class: 's88-ab-left', 'aria-label': 'SDK Component Palette' },
-        el('div', { class: 's88-ab-pane-tabs', role: 'tablist' },
+      return el('aside', { class: 's88-ab-left', 'aria-label': t('spl-builder-sdk-component-palette') },
+        el('div', { class: 's88-ab-pane-tabs pl-seg', role: 'group' },
           tabs.map(([id, label]) => el('button', {
             type: 'button',
-            role: 'tab',
-            'aria-selected': String(paletteTab === id),
+
+            'aria-pressed': String(paletteTab === id),
             onClick() { paletteTab = id; render(); },
           }, label)),
         ),
         el('input', {
           class: 's88-ab-search',
-          type: 'search',
-          placeholder: 'Filter palette…',
+          type: 'search', 'aria-label': t('spl-builder-filter-palette'),
+          placeholder: t('spl-builder-filter-palette'),
           value: searchQuery,
           onInput(e) {
             if (e.target instanceof HTMLInputElement) {
@@ -1291,27 +1343,27 @@
         const sel = selectedPath.length ? getNodeAt(bp.layout, selectedPath) : null;
         if (!sel) {
           body = [
-            el('div', { class: 's88-ab-preview-title' }, 'App Properties'),
+            el('div', { class: 's88-ab-preview-title' }, t('spl-builder-app-properties')),
             el('div', { class: 's88-ab-field' },
-              el('label', null, 'Title'),
+              el('label', null, t('spl-builder-field-title')),
               el('input', { value: bp.meta.title, onChange(e) { if (e.target instanceof HTMLInputElement) { const n = clone(bp); n.meta.title = e.target.value; pushHistory(n); } } }),
             ),
             el('div', { class: 's88-ab-field' },
-              el('label', null, 'App ID (kebab-case)'),
+              el('label', null, t('spl-builder-app-id-kebab-case')),
               el('input', { value: bp.meta.id, onChange(e) { if (e.target instanceof HTMLInputElement) { const n = clone(bp); n.meta.id = e.target.value; pushHistory(n); } } }),
             ),
             el('div', { class: 's88-ab-field' },
-              el('label', null, 'About'),
+              el('label', null, t('spl-builder-about')),
               el('textarea', { value: bp.meta.about, onChange(e) { if (e.target instanceof HTMLTextAreaElement) { const n = clone(bp); n.meta.about = e.target.value; pushHistory(n); } } }),
             ),
             el('div', { class: 's88-ab-field' },
-              el('label', null, 'Shell'),
+              el('label', null, t('spl-builder-shell')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) { const v = e.target.value; const n = clone(bp); n.meta.shell = v === 'daw' || v === 'minimal' ? v : 'instrument'; pushHistory(n); } } },
                 ['instrument', 'daw', 'minimal'].map(s => el('option', { value: s, selected: bp.meta.shell === s }, s)),
               ),
             ),
             el('div', { class: 's88-ab-field' },
-              el('label', null, 'Accent Color'),
+              el('label', null, t('spl-builder-accent-color')),
               el('input', { type: 'color', value: bp.meta.color, onChange(e) { if (e.target instanceof HTMLInputElement) { const n = clone(bp); n.meta.color = e.target.value; pushHistory(n); } } }),
             ),
           ];
@@ -1324,54 +1376,54 @@
             pushHistory(next);
           };
           body = [
-            el('div', { style: 'display:flex;align-items:center;justify-content:space-between' },
-              el('strong', null, `Node: ${sel.kind}`),
-              el('button', { type: 'button', class: 's88-ab-btn is-sm', onClick() { selectedPath = []; render(); } }, 'App Props'),
+            el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between' },
+              el('strong', null, t('spl-builder-node', { name: sel.kind })),
+              el('button', { type: 'button', class: 'pl-b', onClick() { selectedPath = []; render(); } }, t('spl-builder-app-props')),
             ),
             sel.title !== undefined ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Title'),
+              el('label', null, t('spl-builder-field-title')),
               el('input', { value: sel.title || '', onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ title: e.target.value }); } }),
             ) : null,
             sel.label !== undefined ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Label'),
+              el('label', null, t('spl-builder-label')),
               el('input', { value: sel.label || '', onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ label: e.target.value }); } }),
             ) : null,
             sel.key !== undefined ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'State Key'),
+              el('label', null, t('spl-builder-state-key')),
               el('input', { value: sel.key || '', onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ key: e.target.value }); } }),
             ) : null,
             sel.kind === 'slider' ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Range (min / max / value)'),
-              el('div', { style: 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px' },
-                el('input', { type: 'number', value: sel.min ?? 0, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ min: Number(e.target.value) }); } }),
-                el('input', { type: 'number', value: sel.max ?? 100, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ max: Number(e.target.value) }); } }),
-                el('input', { type: 'number', value: typeof sel.value === 'number' ? sel.value : 50, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ value: Number(e.target.value) }); } }),
+              el('label', null, t('spl-builder-range-min-max-value')),
+              el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,56px),1fr));gap:4px' },
+                el('input', { type: 'number', 'aria-label': t('spl-builder-minimum'), value: sel.min ?? 0, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ min: Number(e.target.value) }); } }),
+                el('input', { type: 'number', 'aria-label': t('spl-builder-maximum'), value: sel.max ?? 100, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ max: Number(e.target.value) }); } }),
+                el('input', { type: 'number', 'aria-label': t('spl-builder-value'), value: typeof sel.value === 'number' ? sel.value : 50, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ value: Number(e.target.value) }); } }),
               ),
             ) : null,
             sel.kind === 'view_lab' ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Effect Lab'),
+              el('label', null, t('spl-builder-effect-lab')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) updateSel({ lab: e.target.value, title: e.target.value }); } },
                 palette.labs.map(l => el('option', { value: l, selected: sel.lab === l }, l)),
               ),
             ) : null,
             sel.kind === 'grid' ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Columns'),
+              el('label', null, t('spl-builder-columns')),
               el('input', { type: 'number', min: 1, max: 6, value: sel.cols ?? 2, onChange(e) { if (e.target instanceof HTMLInputElement) updateSel({ cols: Number(e.target.value) }); } }),
             ) : null,
             sel.kind === 'view_score' ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Clef'),
+              el('label', null, t('spl-builder-clef')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) updateSel({ clef: e.target.value }); } },
                 ['treble', 'bass', 'grand'].map(c => el('option', { value: c, selected: sel.clef === c }, c)),
               ),
             ) : null,
             sel.voiceId !== undefined ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Voice Binding'),
+              el('label', null, t('spl-builder-voice-binding')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) updateSel({ voiceId: e.target.value }); } },
                 bp.voices.map(v => el('option', { value: v.id, selected: sel.voiceId === v.id }, `${v.name} (${v.id})`)),
               ),
             ) : null,
             sel.options !== undefined ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Options (comma separated)'),
+              el('label', null, t('spl-builder-options-comma-separated')),
               el('input', {
                 value: sel.options.join(', '),
                 onChange(e) {
@@ -1382,7 +1434,7 @@
               }),
             ) : null,
             sel.kind === 'text' ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Text'),
+              el('label', null, t('spl-builder-text')),
               el('textarea', { value: String(sel.value || ''), onChange(e) { if (e.target instanceof HTMLTextAreaElement) updateSel({ value: e.target.value }); } }),
             ) : null,
           ];
@@ -1390,61 +1442,66 @@
       } else if (inspectorTab === 'sound') {
         const workshopVoices = opts.workshop?.families
           ? Object.values(opts.workshop.families).flat()
-          : ['Grand piano, model', 'Bowed glass, sampled', 'Cello, model', 'Soprano, sung', 'Pipe organ, model', 'Tabla, model'];
+          : bp.voices.flatMap(v => v.kind === 'factory' ? [v.voiceA, v.voiceB] : []);
         body = [
-          el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' },
+          el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;flex-wrap:wrap' },
             el('button', {
               type: 'button',
-              class: 's88-ab-btn is-sm is-primary',
+              class: 'pl-b pl-primary',
               onClick() {
                 const next = clone(bp);
-                const id = `voice_${next.voices.length + 1}`;
-                next.voices.push({ kind: 'factory', id, name: `Factory ${next.voices.length + 1}`, voiceA: workshopVoices[0] || 'Grand piano, model', voiceB: 'None', blend: 40, resonator: 'Bell' });
+                let n = next.voices.length + 1;
+                while (next.voices.some(v => v.id === 'voice_' + n)) n++;
+                const id = 'voice_' + n;
+                next.voices.push({ kind: 'factory', id, name: t('spl-builder-factory', { n: next.voices.length + 1 }), voiceA: workshopVoices[0] || 'Grand piano, model', voiceB: 'None', blend: 40, resonator: 'Bell' });
                 pushHistory(next);
               },
-            }, '+ Factory Voice'),
+            }, t('spl-builder-button-factory-voice')),
             el('button', {
               type: 'button',
-              class: 's88-ab-btn is-sm',
+              class: 'pl-b',
               onClick() {
                 const next = clone(bp);
                 const labList = palette.labs.length ? palette.labs : ['VERBLAB'];
                 const lab = labList[next.fx.length % labList.length] || 'VERBLAB';
-                next.fx.push({ kind: 'lab', id: `fx_${next.fx.length + 1}`, lab, mix: 35, params: {} });
+                let n = next.fx.length + 1;
+                while (next.fx.some(v => v.id === 'fx_' + n)) n++;
+                next.fx.push({ kind: 'lab', id: 'fx_' + n, lab, mix: 35, params: {} });
                 pushHistory(next);
               },
-            }, '+ Effect Lab'),
+            }, t('spl-builder-button-effect-lab')),
           ),
           ...bp.voices.map((v, i) => el('div', { class: 's88-ab-card' },
-            el('div', { style: 'display:flex;justify-content:space-between;align-items:center' },
+            el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center' },
               el('strong', null, `${v.name} (${v.kind})`),
-              el('button', { type: 'button', class: 's88-ab-btn is-sm', onClick() { const n = clone(bp); n.voices.splice(i, 1); pushHistory(n); } }, '×'),
+              el('button', { type: 'button', title: t('spl-builder-delete'), class: 'pl-b', onClick() { const n = clone(bp); n.voices.splice(i, 1); pushHistory(n); } }, '×'),
             ),
-            v.kind === 'factory' ? el('div', { class: 's88-ab-field' },
-              el('label', null, 'Voice A'),
+            v.kind === 'factory' ? ['voiceA', 'voiceB'].map(slot => el('div', { class: 's88-ab-field' },
+              el('label', null, slot === 'voiceA' ? t('spl-builder-voice-a') : t('spl-builder-voice-b')),
               el('select', {
                 onChange(e) {
                   if (!(e.target instanceof HTMLSelectElement)) return;
                   const n = clone(bp);
                   const target = n.voices[i];
-                  if (target && target.kind === 'factory') target.voiceA = e.target.value;
+                  if (target?.kind === 'factory') target[slot === 'voiceA' ? 'voiceA' : 'voiceB'] = e.target.value;
                   pushHistory(n);
                 },
-              }, workshopVoices.slice(0, 60).map(name => el('option', { value: name, selected: name === v.voiceA }, name))),
-            ) : el('div', { class: 's88-ab-preview-meta' }, `ID: ${v.id}`),
+              }, [...new Set([...(slot === 'voiceB' ? ['None'] : []), ...workshopVoices])].map(name =>
+                el('option', { value: name, selected: name === (slot === 'voiceA' ? v.voiceA : v.voiceB) }, name))),
+            )) : el('div', { class: 's88-ab-preview-meta' }, `ID: ${v.id}`),
           )),
           ...bp.fx.map((fx, i) => el('div', { class: 's88-ab-card' },
-            el('div', { style: 'display:flex;justify-content:space-between;align-items:center' },
+            el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center' },
               el('strong', null, fx.lab),
-              el('button', { type: 'button', class: 's88-ab-btn is-sm', onClick() { const n = clone(bp); n.fx.splice(i, 1); pushHistory(n); } }, '×'),
+              el('button', { type: 'button', title: t('spl-builder-delete'), class: 'pl-b', onClick() { const n = clone(bp); n.fx.splice(i, 1); pushHistory(n); } }, '×'),
             ),
             el('div', { class: 's88-ab-slider-row' },
-              el('span', null, 'Mix'),
+              el('span', null, t('spl-builder-mix')),
               el('input', {
                 type: 'range',
                 min: 0,
                 max: 100,
-                value: fx.mix,
+                'aria-label': fx.lab + ' ' + t('spl-builder-mix'), value: fx.mix,
                 onChange(e) {
                   if (!(e.target instanceof HTMLInputElement)) return;
                   const n = clone(bp);
@@ -1461,24 +1518,24 @@
         body = [
           el('button', {
             type: 'button',
-            class: 's88-ab-btn is-sm is-primary',
+            class: 'pl-b pl-primary',
             onClick() {
               const next = clone(bp);
               next.rules.push({ on: 'beat', every: 1, action: { do: 'note', voiceId: next.voices[0]?.id || 'main', midi: 60, vel: 96 } });
               pushHistory(next);
             },
-          }, '+ Add Beat Rule'),
+          }, t('spl-builder-button-add-beat-rule')),
           ...bp.rules.map((r, i) => el('div', { class: 's88-ab-card' },
-            el('div', { style: 'display:flex;justify-content:space-between;align-items:center' },
+            el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center' },
               el('strong', null, `on_${r.on}`),
-              el('button', { type: 'button', class: 's88-ab-btn is-sm', onClick() { const n = clone(bp); n.rules.splice(i, 1); pushHistory(n); } }, '×'),
+              el('button', { type: 'button', title: t('spl-builder-delete'), class: 'pl-b', onClick() { const n = clone(bp); n.rules.splice(i, 1); pushHistory(n); } }, '×'),
             ),
             el('div', { class: 's88-ab-preview-meta' }, JSON.stringify(r.action)),
           )),
           el('div', { class: 's88-ab-field' },
-            el('label', null, 'Live Action Log'),
-            el('pre', { style: 'margin:0;padding:6px;background:var(--ab-well);border-radius:6px;font:10px/1.4 var(--ab-mono);max-height:140px;overflow:auto' },
-              actionLog.length ? actionLog.join('\n') : 'Interact with controls to see events.',
+            el('label', null, t('spl-builder-live-action-log')),
+            el('pre', { style: 'margin:0;padding:6px;background:var(--pl-well);border-radius:6px;font:10px/1.4 var(--ab-mono);max-height:140px;overflow:auto' },
+              actionLog.length ? actionLog.join('\n') : t('spl-builder-interact-with-controls-to-see-events'),
             ),
           ),
         ];
@@ -1493,40 +1550,44 @@
         if (pasteArea instanceof HTMLTextAreaElement) pasteArea.value = llmPaste;
         body = [
           el('div', { class: 's88-ab-field' },
-            el('label', null, 'What do you want to build or change?'),
+            el('label', null, t('spl-builder-what-do-you-want-to-build-or-change')),
             el('input', {
               type: 'text',
               value: llmGoal,
-              placeholder: 'e.g. Add a choir voice and a DELAYLAB strip',
-              onInput(e) { if (e.target instanceof HTMLInputElement) llmGoal = e.target.value; },
+              placeholder: t('spl-builder-e-g-add-a-choir-voice-and-a-delaylab-strip'),
+              onInput(e) {
+                if (!(e.target instanceof HTMLInputElement)) return;
+                llmGoal = e.target.value;
+                if (promptArea instanceof HTMLTextAreaElement) promptArea.value = kit.buildLlmPrompt(bp, palette, { goal: llmGoal });
+              },
             }),
           ),
           el('button', {
             type: 'button',
-            class: 's88-ab-btn is-primary',
+            class: 'pl-b pl-primary',
             onClick() {
               const txt = kit.buildLlmPrompt(bp, palette, { goal: llmGoal });
               if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                 navigator.clipboard.writeText(txt).then(
-                  () => logAction('Copied LLM co-creation brief to clipboard'),
-                  () => logAction('Generated LLM brief below (select & copy)'),
+                  () => logAction(t('spl-builder-copied-llm-co-creation-brief-to-clipboard')),
+                  () => logAction(t('spl-builder-generated-llm-brief-below-select-copy')),
                 );
               } else {
-                logAction('Generated LLM brief below (select & copy)');
+                logAction(t('spl-builder-generated-llm-brief-below-select-copy'));
               }
             },
           }, t('spl-builder-copy-llm')),
           el('div', { class: 's88-ab-field' },
-            el('label', null, 'Generated Brief'),
+            el('label', null, t('spl-builder-generated-brief')),
             promptArea,
           ),
           el('div', { class: 's88-ab-field' },
-            el('label', null, 'Paste SPL from LLM'),
+            el('label', null, t('spl-builder-paste-spl-from-llm')),
             pasteArea,
           ),
           el('button', {
             type: 'button',
-            class: 's88-ab-btn is-primary',
+            class: 'pl-b pl-primary',
             onClick() {
               const clean = llmPaste.replace(/^```(?:spl)?\s*/i, '').replace(/```\s*$/, '').trim();
               applyCode(clean);
@@ -1535,12 +1596,12 @@
         ];
       }
 
-      return el('aside', { class: 's88-ab-right', 'aria-label': 'Inspector' },
-        el('div', { class: 's88-ab-pane-tabs', role: 'tablist' },
+      return el('aside', { class: 's88-ab-right', 'aria-label': t('spl-builder-inspector') },
+        el('div', { class: 's88-ab-pane-tabs pl-seg', role: 'group' },
           tabs.map(([id, label]) => el('button', {
             type: 'button',
-            role: 'tab',
-            'aria-selected': String(inspectorTab === id),
+
+            'aria-pressed': String(inspectorTab === id),
             onClick() { inspectorTab = id; render(); },
           }, label)),
         ),
@@ -1549,6 +1610,7 @@
     }
 
     function render() {
+      if (disposed) return;
       syncAccent();
       const validation = kit.validateBlueprint(bp);
       /** @type {Array<[BuilderMode, string]>} */
@@ -1564,8 +1626,8 @@
           el('span', null, t('spl-builder-title')),
         ),
         el('select', {
-          class: 's88-ab-select',
-          'aria-label': 'Load app template',
+          class: 'pl-pick',
+          'aria-label': t('spl-builder-load-app-template'),
           onChange(e) {
             const target = e.target;
             if (!(target instanceof HTMLSelectElement)) return;
@@ -1576,29 +1638,29 @@
             pushHistory(cloneBlueprint(tpl.blueprint));
           },
         }, palette.templates.map(tpl => el('option', { value: tpl.id, selected: tpl.id === bp.meta.id }, tpl.name))),
-        el('div', { class: 's88-ab-seg', role: 'group', 'aria-label': 'Workspace mode' },
+        el('div', { class: 'pl-seg', role: 'group', 'aria-label': t('spl-builder-workspace-mode') },
           modeDefs.map(([id, label]) => el('button', {
             type: 'button',
             'aria-pressed': String(mode === id),
             onClick() { mode = id; render(); },
           }, label)),
         ),
-        el('button', { type: 'button', class: 's88-ab-btn is-sm', disabled: !undoStack.length, onClick: doUndo }, t('spl-builder-undo')),
-        el('button', { type: 'button', class: 's88-ab-btn is-sm', disabled: !redoStack.length, onClick: doRedo }, t('spl-builder-redo')),
+        el('button', { type: 'button', class: 'pl-b', disabled: !undoStack.length, onClick: doUndo }, t('spl-builder-undo')),
+        el('button', { type: 'button', class: 'pl-b', disabled: !redoStack.length, onClick: doRedo }, t('spl-builder-redo')),
         el('div', { class: 's88-ab-spacer' }),
         el('button', {
           type: 'button',
-          class: `s88-ab-btn ${playing ? 'is-hot' : 'is-primary'}`,
+          class: `pl-b ${playing ? 'pl-danger' : 'pl-primary'}`,
           onClick() { fireAction(playing ? { do: 'stop' } : { do: 'play', bpm: Number(runtimeState['bpm'] ?? 112) }); },
         }, playing ? t('spl-builder-stop') : t('spl-builder-play')),
         el('button', {
           type: 'button',
-          class: 's88-ab-btn',
+          class: 'pl-b',
           onClick() { inspectorTab = 'llm'; render(); },
-        }, t('spl-builder-copy-llm')),
+        }, t('spl-builder-ins-llm')),
         el('select', {
-          class: 's88-ab-select',
-          'aria-label': 'Export app',
+          class: 'pl-pick',
+          'aria-label': t('spl-builder-export-app'),
           onChange(e) {
             if (!(e.target instanceof HTMLSelectElement)) return;
             const v = e.target.value;
@@ -1607,7 +1669,7 @@
             handleExport(v);
           },
         },
-          el('option', { value: '' }, 'Export…'),
+          el('option', { value: '' }, t('spl-builder-export-menu')),
           el('option', { value: 'spl' }, t('spl-builder-export-spl')),
           el('option', { value: 'json' }, t('spl-builder-export-json')),
           el('option', { value: 'bundle' }, t('spl-builder-export-bundle')),
@@ -1615,18 +1677,18 @@
       );
 
       const rackStrip = el('div', { class: 's88-ab-rack' },
-        el('span', { class: 's88-ab-rack-label' }, 'Signal Rack'),
+        el('span', { class: 's88-ab-rack-label' }, t('spl-builder-signal-rack')),
         ...bp.voices.map(v => el('button', {
           type: 'button',
-          class: 's88-ab-chip is-voice',
+          class: 'pl-b',
           onClick() { inspectorTab = 'sound'; render(); },
         }, `${v.name} · ${v.kind}`)),
         ...bp.fx.map(fx => el('button', {
           type: 'button',
-          class: 's88-ab-chip is-fx',
+          class: 'pl-b',
           onClick() { inspectorTab = 'sound'; render(); },
         }, `${fx.lab} ${fx.mix}%`)),
-        el('button', { type: 'button', class: 's88-ab-btn is-sm', onClick() { inspectorTab = 'sound'; render(); } }, '+ Voice / Lab'),
+        el('button', { type: 'button', class: 'pl-b', onClick() { inspectorTab = 'sound'; render(); } }, t('spl-builder-button-voice-lab')),
       );
 
       const formCanvas = el('div', { class: 's88-ab-canvas-wrap' },
@@ -1636,7 +1698,7 @@
               el('h3', null, bp.meta.title),
               el('p', null, bp.meta.about),
             ),
-            el('span', { class: 's88-ab-tag' }, `${bp.meta.kits.length} kits · ${bp.meta.shell}`),
+            el('span', { class: 's88-ab-tag' }, t('spl-builder-kit-count', { n: bp.meta.kits.length, shell: bp.meta.shell })),
           ),
           renderNode(bp.layout, [], mode === 'run'),
         ),
@@ -1657,29 +1719,29 @@
       if (codeTextarea instanceof HTMLTextAreaElement) codeTextarea.value = codeDraft;
 
       const codePane = el('div', { class: 's88-ab-code-wrap' },
-        el('div', { style: 'display:flex;align-items:center;gap:8px' },
+        el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px' },
           el('strong', { style: 'font-size:12px' }, 'app.spl'),
           el('span', { class: 's88-ab-tag' }, 'use "app"'),
           el('div', { class: 's88-ab-spacer' }),
           el('button', {
             type: 'button',
-            class: 's88-ab-btn is-sm',
+            class: 'pl-b',
             onClick() {
               const p = kit.parseSplApp(codeDraft);
               if (p.ok && p.blueprint) {
                 codeDraft = kit.blueprintToSpl(p.blueprint);
                 codeError = '';
                 render();
-                logAction('Formatted app.spl');
+                logAction(t('spl-builder-formatted-app-spl'));
               } else {
-                codeError = p.errors.join(' · ') || 'Cannot format invalid SPL.';
+                codeError = p.errors.join(' · ') || t('spl-builder-cannot-format-invalid-spl');
                 render();
               }
             },
-          }, 'Format'),
-          el('button', { type: 'button', class: 's88-ab-btn is-sm is-primary', onClick() { applyCode(codeDraft); } }, t('spl-builder-apply-spl')),
+          }, t('spl-builder-format')),
+          el('button', { type: 'button', class: 'pl-b pl-primary', onClick() { applyCode(codeDraft); } }, t('spl-builder-apply-spl')),
         ),
-        codeError ? el('div', { class: 's88-ab-err', role: 'alert' }, codeError) : el('div', { class: 's88-ab-ok' }, validation.ok ? 'Valid SPL App blueprint · ⌘/Ctrl+Enter to apply' : validation.errors.join(' · ')),
+        codeError ? el('div', { class: 's88-ab-err', role: 'alert' }, codeError) : el('div', { class: 's88-ab-ok' }, validation.ok ? t('spl-builder-valid-spl-app-blueprint-ctrl-enter-to-apply') : validation.errors.join(' · ')),
         codeTextarea,
       );
 
@@ -1702,21 +1764,34 @@
 
       const status = el('footer', { class: 's88-ab-status' },
         el('span', { class: `s88-ab-pulse ${playing ? 'is-on' : ''}`, 'aria-hidden': 'true' }),
-        el('span', { class: 's88-ab-status-msg' }, statusText),
-        el('span', null, `· ${bp.voices.length} voices · ${bp.fx.length} FX labs · ${bp.rules.length} rules · ${palette.kits.length || 25} SDK kits`),
+        el('span', { class: 's88-ab-status-msg', role: 'status' }, statusText),
+        el('span', null, t('spl-builder-counts', { voices: bp.voices.length, labs: bp.fx.length, rules: bp.rules.length, kits: palette.kits.length })),
         el('div', { class: 's88-ab-spacer' }),
-        el('span', null, validation.ok ? 'OK' : `${validation.errors.length} issue(s)`),
+        el('span', null, validation.ok ? t('spl-builder-ok') : t('spl-builder-issues', { n: validation.errors.length })),
       );
 
-      wrapper.innerHTML = '';
-      wrapper.append(topBar, body, status);
+      // Restore the current control and scroll position across a redraw.
+      const active = document.activeElement;
+      const controls = 'button, input, textarea, select, [tabindex]';
+      const index = active && wrapper.contains(active) ? [...wrapper.querySelectorAll(controls)].indexOf(active) : -1;
+      const caret = active instanceof HTMLInputElement ? active.selectionStart : null;
+      const panes = '.s88-ab-scroll, .s88-ab-canvas-wrap, .s88-ab-code-wrap';
+      const offsets = [...wrapper.querySelectorAll(panes)].map(pane => pane.scrollTop);
+      wrapper.replaceChildren(topBar, body, status);
+      wrapper.querySelectorAll(panes).forEach((pane, i) => { pane.scrollTop = offsets[i] ?? 0; });
+      const next = wrapper.querySelectorAll(controls)[index];
+      if (next instanceof HTMLElement && next.tagName === active?.tagName) {
+        next.focus({ preventScroll: true });
+        if (caret !== null && next instanceof HTMLInputElement && next.type === 'search') next.setSelectionRange(caret, caret);
+      }
     }
 
     render();
+    window.addEventListener('keydown', onGlobalKey);
 
     return {
       getBlueprint: () => cloneBlueprint(bp),
-      getSpl: () => kit.blueprintToSpl(bp),
+      getSpl: () => codeDraft,
       setSpl: (src) => applyCode(src),
       setBlueprint: (nextBp) => {
         selectedPath = [];
@@ -1724,11 +1799,13 @@
         pushHistory(cloneBlueprint(nextBp), true);
       },
       setMode: (nextMode) => { mode = nextMode; render(); },
+      stop() { stop(); render(); },
       dispose: () => {
-        playing = false;
-        stopBeatClock();
+        if (disposed) return;
+        disposed = true;
         window.removeEventListener('keydown', onGlobalKey);
         wrapper.remove();
+        stop();
       },
     };
   }

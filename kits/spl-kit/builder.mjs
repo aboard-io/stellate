@@ -508,7 +508,7 @@ export const APP_TEMPLATES = Object.freeze([
       },
       state: { bpm: 92, key: 'C', prog: 'I - vi - IV - V', clef: 'treble' },
       voices: [
-        { kind: 'synth', id: 'piano', name: 'Study Piano', preset: 'Grand piano', cutoff: 82, res: 12, drive: 8 },
+        { kind: 'synth', id: 'piano', name: 'Study Piano', preset: 'Grand piano, model', cutoff: 82, res: 12, drive: 8 },
       ],
       fx: [{ kind: 'lab', id: 'hall', lab: 'VERBLAB', mix: 22, params: { decay: 44, size: 52 } }],
       layout: {
@@ -642,7 +642,7 @@ export const APP_TEMPLATES = Object.freeze([
       },
       state: { bpm: 110, amount: 50 },
       voices: [
-        { kind: 'synth', id: 'main', name: 'Main Voice', preset: 'Warm keys', cutoff: 72, res: 24, drive: 12 },
+        { kind: 'synth', id: 'main', name: 'Main Voice', preset: 'Tine piano, FM', cutoff: 72, res: 24, drive: 12 },
       ],
       fx: [],
       layout: {
@@ -766,7 +766,7 @@ export const APP_TEMPLATES = Object.freeze([
   {
     id: 'euclidean-acid-machine',
     name: 'Euclidean Acid Machine',
-    about: '303-inspired modular acid rig, mallet drumhead, and FM sub wired through four mastering/FX Labs.',
+    about: 'Combine an acid bass line, drums and four effects.',
     color: '#059669',
     tags: ['studio-kit', 'effect-kit', 'analysis-kit', 'model-kit'],
     blueprint: {
@@ -781,9 +781,9 @@ export const APP_TEMPLATES = Object.freeze([
       },
       state: { bpm: 138, cutoff: 58, res: 76, drive: 48, mode: 'Euclid 5/16', accent: true, steps: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0] },
       voices: [
-        { kind: 'rack', id: 'acid', name: 'Acid 303 Skiff', modules: ['VCO', 'LADDER', 'FOLD', 'ENV', 'VCA'], cables: ['VCO>LADDER', 'LADDER>FOLD', 'ENV>LADDER', 'FOLD>VCA'] },
+        { kind: 'rack', id: 'acid', name: 'Acid Skiff', modules: ['VCO', 'LADDER', 'FOLD', 'ENV', 'VCA'], cables: ['VCO>LADDER', 'LADDER>FOLD', 'ENV>LADDER', 'FOLD>VCA'] },
         { kind: 'model', id: 'kick', name: 'Punch Drum', exciter: 'mallet', body: 'drum', radiator: 'air', touch: 82, ring: 30 },
-        { kind: 'synth', id: 'sub', name: 'FM Sub', preset: 'Sub sine', cutoff: 38, res: 18, drive: 24 },
+        { kind: 'synth', id: 'sub', name: 'FM Sub', preset: 'Slow FM drone', cutoff: 38, res: 18, drive: 24 },
       ],
       fx: [
         { kind: 'lab', id: 'beat', lab: 'BEATLAB', mix: 62, params: { swing: 16, punch: 78 } },
@@ -1102,7 +1102,7 @@ function normalizeVoice(raw, index) {
     kind: 'synth',
     id,
     name,
-    preset: typeof f.get('preset') === 'string' ? String(f.get('preset')) : 'Warm keys',
+    preset: typeof f.get('preset') === 'string' ? String(f.get('preset')) : 'Tine piano, FM',
     cutoff: typeof f.get('cutoff') === 'number' && Number.isFinite(f.get('cutoff')) ? Number(f.get('cutoff')) : 72,
     res: typeof f.get('res') === 'number' && Number.isFinite(f.get('res')) ? Number(f.get('res')) : 24,
     drive: typeof f.get('drive') === 'number' && Number.isFinite(f.get('drive')) ? Number(f.get('drive')) : 12,
@@ -1253,7 +1253,7 @@ export function normalizeBlueprint(raw) {
   /** @type {AppBlueprintMeta['shell']} */
   const shell = shellRaw === 'daw' || shellRaw === 'minimal' ? shellRaw : 'instrument';
   const idRaw = typeof metaF.get('id') === 'string' ? String(metaF.get('id')).trim() : 'my-spl-app';
-  const safeId = idRaw.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'my-spl-app';
+  const safeId = idRaw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-spl-app';
   const kitsRaw = metaF.get('kits');
   const kits = Array.isArray(kitsRaw) && kitsRaw.length ? toStringArray(kitsRaw) : ['app-kit', 'spl-kit', 'control-kit'];
 
@@ -1286,7 +1286,7 @@ export function normalizeBlueprint(raw) {
     kind: 'app',
     meta: {
       id: safeId,
-      title: typeof metaF.get('title') === 'string' && String(metaF.get('title')).trim() ? String(metaF.get('title')).trim() : 'Untitled App',
+      title: typeof metaF.get('title') === 'string' && String(metaF.get('title')).trim() ? String(metaF.get('title')) : 'Untitled App',
       about: typeof metaF.get('about') === 'string' ? String(metaF.get('about')) : 'Built with Stellate SPL App Builder.',
       shell,
       color: typeof metaF.get('color') === 'string' && /^#[0-9a-fA-F]{6}$/.test(String(metaF.get('color'))) ? String(metaF.get('color')) : '#2a7fff',
@@ -1354,13 +1354,13 @@ export function validateBlueprint(blueprint) {
 
   /** @param {AppLayoutNode} node @param {string} path */
   const checkNode = (node, path) => {
-    if (node.voiceId && voiceIds.size && !voiceIds.has(node.voiceId)) {
+    if (node.voiceId && !voiceIds.has(node.voiceId)) {
       issues.push({ severity: 'error', path: `${path}.voiceId`, message: `Unknown voiceId "${node.voiceId}".` });
     }
     if (node.kind === 'view_lab' && node.lab && !labSet.has(node.lab)) {
       issues.push({ severity: 'error', path: `${path}.lab`, message: `Unknown Effect Lab "${node.lab}".` });
     }
-    if (node.action?.voiceId && voiceIds.size && !voiceIds.has(node.action.voiceId)) {
+    if (node.action?.voiceId && !voiceIds.has(node.action.voiceId)) {
       issues.push({ severity: 'error', path: `${path}.action.voiceId`, message: `Action references unknown voiceId "${node.action.voiceId}".` });
     }
     if (node.body) checkNode(node.body, `${path}.body`);
@@ -1370,8 +1370,13 @@ export function validateBlueprint(blueprint) {
   checkNode(blueprint.layout, 'layout');
 
   blueprint.rules.forEach((rule, i) => {
-    if (rule.action.voiceId && voiceIds.size && !voiceIds.has(rule.action.voiceId)) {
+    if (rule.action.voiceId && !voiceIds.has(rule.action.voiceId)) {
       issues.push({ severity: 'error', path: `rules[${i}].action.voiceId`, message: `Rule references unknown voiceId "${rule.action.voiceId}".` });
+    }
+  });
+  blueprint.keys.forEach(({ action }, i) => {
+    if (action.voiceId && !voiceIds.has(action.voiceId)) {
+      issues.push({ severity: 'error', path: `keys[${i}].action.voiceId`, message: `Key references unknown voiceId "${action.voiceId}".` });
     }
   });
 
@@ -1382,7 +1387,9 @@ export function validateBlueprint(blueprint) {
 
 /** @param {string} s */
 function splStr(s) {
-  return JSON.stringify(String(s));
+  // SPL only interprets newline, tab and quoted characters.
+  return '"' + String(s).replaceAll('\\', '\\\\').replaceAll('"', '\\"')
+    .replaceAll('\n', '\\n').replaceAll('\t', '\\t') + '"';
 }
 
 /**
@@ -1410,18 +1417,29 @@ function splVal(val, indent = 0) {
   return '{' + parts.join(', ') + '}';
 }
 
+// Helpers have fixed signatures. Use literal maps for sparse fields and
+// extensions so a trip through the editor neither adds nor drops properties.
+/** @param {object} value @param {unknown} shape */
+function sameFields(value, shape) {
+  if (typeof shape !== 'object' || shape === null || Array.isArray(shape)) return false;
+  const keys = Object.keys(value);
+  return keys.length === Object.keys(shape).length && keys.every(k => Object.hasOwn(shape, k));
+}
+
 /** @param {AppAction} act @returns {string} */
 function splAction(act) {
+  if (!['play', 'stop', 'note', 'chord', 'set', 'toggle', 'cmd', 'export', 'open_daw'].includes(act.do)
+      || !sameFields(act, callAppBuiltin('act_' + act.do, []))) return splVal(cloneJsonRecord(act));
   if (act.do === 'play') return `act_play(${act.bpm ?? 112})`;
   if (act.do === 'stop') return 'act_stop()';
   if (act.do === 'note') return `act_note(${splStr(act.voiceId ?? 'main')}, ${act.midi ?? 60}, ${act.vel ?? 96})`;
   if (act.do === 'chord') return `act_chord(${splStr(act.voiceId ?? 'main')}, ${splVal([...(act.notes ?? [60, 64, 67])])}, ${act.vel ?? 88})`;
-  if (act.do === 'set') return `act_set(${splStr(act.key ?? 'amount')}, ${splVal(act.value ?? 0)})`;
+  if (act.do === 'set') return `act_set(${splStr(act.key ?? 'amount')}, ${splVal(act.value === undefined ? 0 : act.value)})`;
   if (act.do === 'toggle') return `act_toggle(${splStr(act.key ?? 'active')})`;
   if (act.do === 'cmd') return `act_cmd(${splStr(act.cmd ?? 'song.play')}, ${splVal(act.args ?? {})})`;
   if (act.do === 'export') return `act_export(${splStr(act.format ?? 'wav')})`;
   if (act.do === 'open_daw') return `act_open_daw(${splStr(act.room ?? 'arrange')})`;
-  return `act_cmd(${splStr(act.do)}, {})`;
+  return splVal(cloneJsonRecord(act));
 }
 
 /** @param {AppVoice} v @returns {string} */
@@ -1445,6 +1463,7 @@ function splFx(fx) {
 
 /** @param {AppRule} r @returns {string} */
 function splRule(r) {
+  if (!sameFields(r, callAppBuiltin('on_' + r.on, []))) return splVal(cloneJsonRecord(r));
   if (r.on === 'beat') return `on_beat(${r.every ?? 1}, ${splAction(r.action)})`;
   if (r.on === 'key') return `on_key(${splStr(r.key ?? 'space')}, ${splAction(r.action)})`;
   if (r.on === 'impact') return `on_impact(${splStr(r.source ?? 'prop')}, ${splAction(r.action)})`;
@@ -1453,6 +1472,10 @@ function splRule(r) {
 
 /** @param {AppLayoutNode} node @param {number} depth @returns {string} */
 function splNode(node, depth) {
+  const sample = SDK_COMPONENTS.find(c => c.defaultNode.kind === node.kind)?.defaultNode;
+  if (!sample || !sameFields(node, sample)
+      || (node.kind !== 'choice' && node.kind !== 'picker' && typeof sample.value !== typeof node.value)
+      || (node.kind === 'steps' && !Array.isArray(node.value))) return splVal(cloneJsonRecord(node));
   const pad = '  '.repeat(depth);
   const childPad = '  '.repeat(depth + 1);
   if (node.kind === 'row' || node.kind === 'col') {
@@ -1479,10 +1502,10 @@ function splNode(node, depth) {
     return `ui_slider(${splStr(node.key ?? 'amount')}, ${splStr(node.label ?? 'Amount')}, ${node.min ?? 0}, ${node.max ?? 100}, ${node.step ?? 1}, ${typeof node.value === 'number' ? node.value : 50})`;
   }
   if (node.kind === 'choice') {
-    return `ui_choice(${splStr(node.key ?? 'mode')}, ${splStr(node.label ?? 'Mode')}, ${splVal([...(node.options ?? [])])}, ${splStr(String(node.value ?? node.options?.[0] ?? ''))})`;
+    return `ui_choice(${splStr(node.key ?? 'mode')}, ${splStr(node.label ?? 'Mode')}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
   }
   if (node.kind === 'picker') {
-    return `ui_picker(${splStr(node.key ?? 'pick')}, ${splStr(node.label ?? 'Choice')}, ${splVal([...(node.options ?? [])])}, ${splStr(String(node.value ?? node.options?.[0] ?? ''))})`;
+    return `ui_picker(${splStr(node.key ?? 'pick')}, ${splStr(node.label ?? 'Choice')}, ${splVal([...(node.options ?? [])])}, ${splVal(node.value === undefined ? node.options?.[0] ?? '' : node.value)})`;
   }
   if (node.kind === 'toggle') {
     return `ui_toggle(${splStr(node.key ?? 'active')}, ${splStr(node.label ?? 'Active')}, ${node.value === true ? 'true' : 'false'})`;
@@ -1519,7 +1542,7 @@ function splNode(node, depth) {
   if (node.kind === 'view_stage') return `view_stage(${splStr(node.title ?? 'Acoustic Stage')})`;
   if (node.kind === 'view_transport') return `view_transport(${splStr(node.title ?? 'Transport')}, ${node.bpm ?? 112})`;
   if (node.kind === 'view_export') return `view_export(${splStr(node.title ?? 'Export')}, ${splVal([...(node.formats ?? ['wav', 'midi', 'spl'])])})`;
-  return `ui_text(${splStr(node.label ?? node.title ?? node.kind)})`;
+  return splVal(cloneJsonRecord(node));
 }
 
 /**
@@ -1531,10 +1554,11 @@ export function blueprintToSpl(blueprint) {
   const bp = normalizeBlueprint(blueprint);
   const m = bp.meta;
   const lines = [
-    `# @title ${m.title}`,
-    `# @about ${m.about}`,
+    `# @title ${m.title.replace(/[\r\n\u2028\u2029]+/g, " ")}`,
+    `# @about ${m.about.replace(/[\r\n\u2028\u2029]+/g, " ")}`,
     `# @surface app`,
     `use "app"`,
+    'def build_app()',
     '',
     `let meta = app_meta(${splStr(m.id)}, ${splStr(m.title)}, ${splStr(m.about)}, ${splStr(m.shell)}, ${splStr(m.color)}, ${splVal([...m.kits])})`,
     '',
@@ -1559,6 +1583,8 @@ export function blueprintToSpl(blueprint) {
       : 'let keys = []',
     '',
     'return app_def(meta, state, voices, fx, layout, rules, keys)',
+    'end',
+    'let app = build_app()',
     '',
   ];
   return lines.join('\n');
@@ -1598,11 +1624,11 @@ function callAppBuiltin(name, args) {
     case 'col': return { kind: 'col', items: arr(0) };
     case 'card': return { kind: 'card', title: s(0, 'Section'), body: rec(1) };
     case 'tab_item': return { label: s(0, 'Tab'), body: rec(1) };
-    case 'tabs_view': return { kind: 'tabs', tabs: arr(0) };
+    case 'tabs_view': return { kind: 'tabs', items: arr(0) };
     case 'grid_view': return { kind: 'grid', cols: n(0, 2), items: arr(1) };
     case 'ui_slider': return { kind: 'slider', key: s(0, 'amount'), label: s(1, 'Amount'), min: n(2, 0), max: n(3, 100), step: n(4, 1), value: n(5, 50) };
-    case 'ui_choice': return { kind: 'choice', key: s(0, 'mode'), label: s(1, 'Mode'), options: arr(2), value: a(3) ?? '' };
-    case 'ui_picker': return { kind: 'picker', key: s(0, 'pick'), label: s(1, 'Choice'), options: arr(2), value: a(3) ?? '' };
+    case 'ui_choice': return { kind: 'choice', key: s(0, 'mode'), label: s(1, 'Mode'), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
+    case 'ui_picker': return { kind: 'picker', key: s(0, 'pick'), label: s(1, 'Choice'), options: arr(2), value: args.length > 3 ? args[3] ?? null : '' };
     case 'ui_toggle': return { kind: 'toggle', key: s(0, 'active'), label: s(1, 'Active'), value: Boolean(a(2)) };
     case 'ui_field': return { kind: 'field', key: s(0, 'text'), label: s(1, 'Text'), value: s(2, ''), placeholder: s(3, '') };
     case 'ui_steps': return { kind: 'steps', key: s(0, 'steps'), label: s(1, 'Steps'), count: n(2, 16), value: arr(3) };
@@ -1613,7 +1639,7 @@ function callAppBuiltin(name, args) {
     case 'factory_voice': return { kind: 'factory', id: s(0, 'lead'), name: s(1, 'Factory Voice'), voiceA: s(2, 'Grand piano, model'), voiceB: s(3, 'None'), blend: n(4, 40), resonator: s(5, 'Native') };
     case 'model_voice': return { kind: 'model', id: s(0, 'body'), name: s(1, 'Physical Voice'), exciter: s(2, 'mallet'), body: s(3, 'bar'), radiator: s(4, 'air'), touch: n(5, 50), ring: n(6, 55) };
     case 'rack_voice': return { kind: 'rack', id: s(0, 'rack'), name: s(1, 'Modular Rack'), modules: arr(2), cables: arr(3) };
-    case 'synth_voice': return { kind: 'synth', id: s(0, 'synth'), name: s(1, 'Synth'), preset: s(2, 'Warm keys'), cutoff: n(3, 72), res: n(4, 24), drive: n(5, 12) };
+    case 'synth_voice': return { kind: 'synth', id: s(0, 'synth'), name: s(1, 'Synth'), preset: s(2, 'Tine piano, FM'), cutoff: n(3, 72), res: n(4, 24), drive: n(5, 12) };
     case 'fx_lab': return { kind: 'lab', id: s(0, 'fx'), lab: s(1, 'VERBLAB'), mix: n(2, 35), params: rec(3) };
     case 'fx_chain': return { kind: 'fx_chain', items: arr(0) };
     case 'view_factory': return { kind: 'view_factory', title: s(0, 'Instrument Factory'), voiceId: s(1, 'lead') };
@@ -1634,7 +1660,7 @@ function callAppBuiltin(name, args) {
     case 'act_stop': return { do: 'stop' };
     case 'act_note': return { do: 'note', voiceId: s(0, 'main'), midi: n(1, 60), vel: n(2, 96) };
     case 'act_chord': return { do: 'chord', voiceId: s(0, 'main'), notes: arr(1), vel: n(2, 88) };
-    case 'act_set': return { do: 'set', key: s(0, 'amount'), value: a(1) ?? 0 };
+    case 'act_set': return { do: 'set', key: s(0, 'amount'), value: args.length > 1 ? args[1] ?? null : 0 };
     case 'act_toggle': return { do: 'toggle', key: s(0, 'active') };
     case 'act_cmd': return { do: 'cmd', cmd: s(0, ''), args: rec(1) };
     case 'act_export': return { do: 'export', format: s(0, 'wav') };
@@ -1691,6 +1717,8 @@ function tokenizeSpl(src) {
         j++;
         while (j < src.length && /[0-9]/.test(src[j] ?? '')) j++;
       }
+      const exponent = /^[eE][+-]?\d+/.exec(src.slice(j));
+      if (exponent) j += exponent[0].length;
       tokens.push({ t: 'num', v: src.slice(i, j) });
       i = j;
       continue;
@@ -2322,35 +2350,43 @@ export function parseSplApp(source, opts = {}) {
 export function blueprintToAppBundle(blueprint) {
   const bp = normalizeBlueprint(blueprint);
   const m = bp.meta;
+  /** @type {AppBundle['manifest']} */
   const manifest = {
     id: m.id,
     title: m.title,
     about: m.about,
     entry: './main.mjs',
-    shell: m.shell,
+    shell: m.shell === 'minimal' ? 'pocket' : m.shell,
     color: m.color,
-    kits: [...new Set(['app-kit', 'spl-kit', ...m.kits])],
+    kits: [...new Set(['app-kit', 'spl-kit', 'instrument-kit', 'composition-kit', 'audio-kit', 'publish-kit', ...m.kits])],
   };
   const splSource = blueprintToSpl(bp);
   const mainMjs = [
     `import { createApp } from '../../kits/app-kit/index.mjs';`,
     `import * as splKit from '../../kits/spl-kit/builder.mjs';`,
+    `import { loadWorkshop } from '../../kits/instrument-kit/index.mjs';`,
+    `import { preview } from '../spl-preview.mjs';`,
+    `import { audioSession } from '../audio.mjs';`,
     `import { readText } from '../../kits/shared/assets.mjs';`,
     '',
-    `const manifest = await (await fetch('./app.json')).json();`,
+    `const manifest = await (await fetch(new URL('./app.json', import.meta.url))).json();`,
     `const splText = await readText(new URL('./app.spl', import.meta.url));`,
     `const parsed = splKit.parseSplApp(splText);`,
     `const palette = await splKit.loadSdkPalette();`,
-    `const blueprint = parsed.blueprint ?? splKit.normalizeBlueprint({ kind: 'app', meta: manifest, state: ${JSON.stringify(bp.state)} });`,
+    `if (!parsed.ok || !parsed.blueprint) throw new Error(parsed.errors.join(' '));`,
+    `const blueprint = parsed.blueprint;`,
     '',
     `export const app = createApp({ manifest, initial: { blueprint, spl: splText } });`,
     `const rootEl = document.getElementById('app');`,
     `if (rootEl && globalThis.S88SplBuilder) {`,
+    `  const workshop = await loadWorkshop();`,
     `  const mounted = globalThis.S88SplBuilder.mount(rootEl, {`,
     `    splKit,`,
     `    palette,`,
     `    initialBlueprint: blueprint,`,
     `    initialMode: 'run',`,
+    `    workshop,`,
+    `    ...preview(typeof Worker === "function" ? audioSession(app, () => {}) : null, workshop),`,
     `    onSplChange(spl, nextBp) { app.edit({ blueprint: nextBp, spl }, 'spl-edit'); },`,
     `  });`,
     `  app.onClose(() => mounted.dispose());`,
@@ -2368,6 +2404,7 @@ export function blueprintToAppBundle(blueprint) {
     '  <link rel="stylesheet" href="../../ui/lib/plain/theme.css">',
     '  <link rel="stylesheet" href="../../ui/kit/plain.css">',
     '  <link rel="stylesheet" href="../../ui/kit/spl-builder.css">',
+    ...['fluent', 'catalog', 'catalog-en', 'index'].map(file => `  <script src="../../ui/lib/l10n/${file}.js"></script>`),
     '  <script src="../../ui/kit/spl-builder.js"></script>',
     '</head>',
     '<body>',
@@ -2413,7 +2450,7 @@ export function buildLlmPrompt(blueprint, palette, opts = {}) {
     goal,
     '',
     `## Rules`,
-    `- Return ONLY a complete, valid \`use "app"\` SPL program ending with \`return app_def(meta, state, voices, fx, layout, rules, bindings)\`.`,
+    `- Return ONLY a complete, valid \`use "app"\` SPL program with \`return app_def(meta, state, voices, fx, layout, rules, bindings)\` inside \`def build_app() ... end\`. Finish with \`let app = build_app()\`.`,
     `- You may use \`let\`, \`def ... end\` helpers, \`for x in 0..n ... end\`, \`if / elif / else / end\`, arithmetic, and string concatenation.`,
     `- Keep \`meta.id\` lowercase kebab-case (\`${bp.meta.id}\`).`,
     `- Only use these Effect Lab IDs: ${EFFECT_LAB_IDS.join(', ')}.`,
