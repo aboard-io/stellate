@@ -20,6 +20,26 @@ test('a drum key before Play draws from the opened song on every track', async (
   }
 });
 
+test('a second bare setSong while stopped uses the new seed before Play', async () => {
+  const song = (/** @type {number} */ seed) => JSON.stringify({ seed, mix: { dither: 0 },
+    tracks: [{ midiCh: 1, patch: { filter: 0, ops: [{ type: 'DRUM', wave: 2 }] } }] });
+  async function strike(previous = false) {
+    const e = await engine();
+    if (previous) {
+      assert(e.call('setSong', song(37)));
+      e.render(.01);
+    }
+    assert(e.call('setSong', song(88)));
+    // Strike at the same sample in both runs so the mix has settled equally.
+    e.render(previous ? .01 : .02);
+    e.midi(144, 48, 90);
+    return e.render(.25);
+  }
+  const fresh = await strike();
+  assert(peak(fresh) > .01);
+  same(fresh, await strike(true));
+});
+
 test('CC1 from 0 to 4 fades the tonewheel speaker in from the brake', async () => {
   // Drive the rotary control directly so a second cabinet effect cannot mask a click.
   const patch = { filter: 0, ops: [{ type: 'PHYS', wave: 33, pos: 72, posZ: 0, snap: 10,

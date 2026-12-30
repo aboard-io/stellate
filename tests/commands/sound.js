@@ -51,16 +51,39 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     assert(at > 20 && at < 45, 'two plain tones from 440 are roughest near a quarter of a critical band apart: ' + at); assert(R.rough(110, 137.5, false) > R.rough(440, 550, false) * 3, 'the same third is rougher low down'); assert(R.rough(220, 330, true) < R.rough(220, 320, true), 'full tones have a smooth place at the fifth');
   };
   T['theory: sound: a time in one ear is that time, on either side'] = async () => {
-    const A = window.S88App, C = window.S88C, start = JSON.stringify(M.song), play = (/** @type {number} */ secs) => { const x = { L: /** @type {number[]} */ ([]), R: /** @type {number[]} */ ([]) }; H.engAudio(secs, 0, 220, (/** @type {any} */ l, /** @type {any} */ r) => { x.L.push(...l); x.R.push(...r); }); return x; }, delay = async (/** @type {number} */ k, /** @type {any} */ a) => {
-      await C.exec('lesson.step', { k }); await C.exec('hear.set', a); assert(H.eng('setSong', [M.songForEngine(), 1]));
+    const A = window.S88App, C = window.S88C, start = JSON.stringify(M.song);
+    const play = (/** @type {number} */ secs) => {
+      const L = /** @type {number[]} */ ([]), R = /** @type {number[]} */ ([]);
+      H.engAudio(secs, 0, 220, (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => { L.push(...l); R.push(...r); });
+      return { L, R };
+    };
+    const delay = async (/** @type {number} */ k, /** @type {{k: string, value: number}} */ a) => {
+      await C.exec('lesson.step', { k }); await C.exec('hear.set', a);
+      const song = M.songForEngine();
+      assert(H.eng('setSong', [song, 1]));
       const times = [];
-      for (const wait of [0, 0, 0.4]) {
-        if (wait) play(wait);
+      for (const replay of ['open', 'panic', 'wait', 'edit', 'locate']) {
+        if (replay === 'panic' || replay === 'wait') H.eng('allOff');
+        if (replay === 'wait') play(.4);
+        if (replay === 'edit') {
+          const bare = JSON.parse(song);
+          bare.tracks[0].inserts = [];
+          assert(H.eng('setSong', [JSON.stringify(bare), 1]));
+          play(.05);
+          assert(H.eng('setSong', [song, 0]));
+        }
         H.eng('play');
-        const x = play(0.3), top = Math.max(...x.L.map(Math.abs));
-        const on = (/** @type {number[]} */ q) => q.findIndex(v => Math.abs(v) > top * 0.3);
-        times.push((on(x.L) - on(x.R)) / 48);
-        H.eng('stop'); H.eng('allOff');
+        if (replay === 'locate') {
+          // Stop 12 ms into the pluck. Its release and echo ring on through
+          // the jump. Listen for the new attack after the old tail.
+          play(.162); H.eng('stop'); H.eng('locate', [{ bar: 1 }]); H.eng('play');
+        }
+        const x = play(.3), top = Math.max(...x.L.map(Math.abs));
+        const on = (/** @type {number[]} */ q) => q.findIndex((v, i) => (replay !== 'locate' || i >= 4800) && Math.abs(v) > top * .3);
+        const l = on(x.L), r = on(x.R);
+        assert(top > .01 && l >= 0 && r >= 0, replay + ': both ears sound');
+        times.push((l - r) / 48);
+        H.eng('stop');
       }
       return times;
     };
@@ -72,7 +95,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     }
     finally { if (window.S88State.U.room.id) C.exec('studio.leave'); A.setSong(start); }
   };
-  T['inserts: a free oscillator stays silent on open, panic and reopen'] = async () => {
+  T['inserts: reopening a song leaves a silenced oscillator quiet until Play'] = async () => {
     const { prog } = H.W.S88Effect.from(`effect "Always"
   state phase = 0
   phase = phase + 440 / sr
@@ -102,26 +125,6 @@ end`);
         const quiet = peak(); assert(quiet < 1e-6, 'panic ' + [master, i, quiet]);
       }
     }
-    // A hand on a Room instrument before Play must reach that insert alone.
-    const table = H.W.S88Tabletop;
-    const room = table.state({ things: [{ kind: 'trumpet', slot: 0, x: 0, y: 0 }, { kind: 'out', slot: 1, x: 60, y: 20 }],
-      strings: [[0, 0, 1, 0, 100, 0]] });
-    const hit = (/** @type {boolean} */ withOscillator) => {
-      const s = M.initSong(1);
-      s.micro = [prog];
-      const row = s.tracks[0].inserts = [{ ...M.insert({ type: 'USER', prog: -1, mix: 100, on: 1 }), tabletop: table.spec(room, s) }];
-      if (withOscillator) row.push(M.insert({ type: 'USER', prog: 0, mix: 100, on: 1 }));
-      assert(H.eng('setSong', [JSON.stringify(s), 1]));
-      assert(peak() < 1e-6);
-      assert(H.eng('tabletopHand', [0, 0, 0, 'HIT', 0, .57, .9]));
-      const top = peak();
-      H.eng('allOff');
-      assert(peak() < 1e-6);
-      return top;
-    };
-    const alone = hit(false);
-    assert(alone > .01, 'the first tap sounds before Play');
-    assert.equal(hit(true), alone, 'the oscillator next to it stays silent');
   };
   return T;
 };

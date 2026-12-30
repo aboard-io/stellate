@@ -355,18 +355,9 @@ void Engine::runCommand(const Command& c) {
         break;
     case Command::FourthTouch:
         if (c.b < 0) { if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) { const float in[3] = { float(c.c), float(c.x), float(c.d) / 100 }; trk[size_t(c.a)].nets.hear(cur->song.tracks[size_t(c.a)].nets, c.a, c.u, in, 3); } break; }
-        if (InsertProc* p = insertOf(c.a, c.b)) if (fourth::Unit* f = p->fourthHand()) {
-            p->touched(true);
-            f->touch(c.c >= 0, c.c, c.x, float(c.d) / 100);
-        }
-        break;
+        if (InsertProc* p = insertOf(c.a, c.b)) if (fourth::Unit* f = p->fourthHand()) f->touch(c.c >= 0, c.c, c.x, float(c.d) / 100); break;
     case Command::TableHand: // (d: the key, and how far along in thousandths. x: how hard)
-        if (InsertProc* p = insertOf(c.a, c.b & 255)) if (tabletop::Unit* u = p->tabletopHand()) {
-            const auto& spec = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b & 255)].tabletop;
-            if (!spec) break;
-            p->touched(true);
-            u->hand(*spec, c.b >> 8, c.c, c.d >> 10, float(c.d & 1023) / 1000, c.x);
-        }
+        if (InsertProc* p = insertOf(c.a, c.b & 255)) if (tabletop::Unit* u = p->tabletopHand()) u->hand(c.b >> 8, c.c, c.d >> 10, float(c.d & 1023) / 1000, c.x);
         break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
@@ -575,7 +566,7 @@ void Engine::pdcPlan(const Song& S) {
         }
         int L = pdc.padLat[t] + tr.netLate;
         L+=tr.inserts.latency([&](const InsertSlot& is) {
-            int insLat = (trackInsertRuns(t, is) && is.fits) ? insertLatency(is, S, sr) : 0;
+            int insLat = (trackInsertRuns(is) && is.fits && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
             if (auto es = outsideOf(is); es && is.on) insLat += es->effectiveLatencySamples();
             const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, insLat, llLimit);
             is.at->passedBy.store(by, std::memory_order_relaxed);
@@ -1711,7 +1702,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, false);
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
         GridBlock routing(tr.inserts,aL[t],aR[t],n,clk,late,[&](const InsertSlot& s) {
-            if (!trackInsertRuns(t, s) || !s.fits || s.at->passedBy.load(std::memory_order_relaxed)) return 0;
+            if (!trackInsertRuns(s) || !s.fits || s.at->passedBy.load(std::memory_order_relaxed)
+                || (insHush[t] && s.type==INS_USER)) return 0;
             auto es=outsideOf(s);
             return insertLatency(s,S,sr)+(es ? es->effectiveLatencySamples() : 0);
         });
@@ -1731,7 +1723,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int16_t(k) };
             const bool insWatch = tWatch && tapBank.placeWatched(insPl);
             InsertProc* const ip = procOf(own); // (none for an empty slot)
-            if (trackInsertRuns(t, own) && own.fits && !passedBy) {
+            if (trackInsertRuns(own) && own.fits && !passedBy && !(insHush[t] && own.type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
                 Part<PdcLine>* kl = &own.at->key;
                 const int kd = pdc.comp ? late : 0;
@@ -3104,9 +3096,7 @@ uint32_t Engine::tabletopThrow(int track, int insert, int what, tabletop::Pose a
         const Need need = tabletop::bodiesNeed();
         if (!heap::more(need.most(), need.piece)) return 0;
     }
-    const uint32_t toss = u->toss(what, at, v, spin, one);
-    if (toss) p->touched(true);
-    return toss;
+    return u->toss(what, at, v, spin, one);
 }
 tabletop::Unit::Lain Engine::tabletopLies(int track, int insert, uint32_t toss) {
     if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->lain(toss);

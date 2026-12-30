@@ -96,7 +96,7 @@ public:
     std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
     // what of a thing on it is broken by now, twelves: which form of it, its parts, its broken bonds (two halves), whether it lies about, and how (x, y, z; x, y, z, w)
     std::vector<double> broken(int slot) const;
-    void hand(const Spec& s, int slot, int what, int key, float at, float how); // on the audio thread, between blocks
+    void hand(int slot, int what, int key, float at, float how); // on the audio thread, between blocks
     // What is thrown, off the audio thread: from where, how fast, and how it turns. one: it lay there already, as that one of the song's. Its number, 0 where
     // too much is in the air. And how it is by now: it flies, it lies (at, and on whom: a slot, -1 the table), or it is gone
     uint32_t toss(int what, Pose at, Vec v, Vec spin, int one);

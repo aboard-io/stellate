@@ -101,7 +101,7 @@ float tick(Mem m, float pm) {
         S.ph[i] += S.inc[i]; if (S.ph[i] >= 1) S.ph[i] -= 1;
         if (S.wait[i] > 0) { S.wait[i] -= 1; continue; }
         const float to = S.held ? S.gT[i] : 0;
-        S.g[i] += (to - S.g[i]) * (S.held ? S.kOn[i] : S.kill);
+        S.g[i] = snap0(S.g[i] + (to - S.g[i]) * (S.held ? S.kOn[i] : S.kill));
         if (S.g[i] < 1e-6f) continue;
         const float s = s88m::sin(2 * float(PI) * (S.ph[i] + pm * .05f));
         x += S.g[i] * (s + .012f * s * s);
@@ -142,7 +142,7 @@ float tick(Mem m, float pm) {
         const float near = lagrange(b, HORN, S.w, double(4 + R * (1 - ch)));               // (toward the listener: the nearest)
         const float wall = lagrange(b, HORN, S.w, double(4 + R * (3.6f + ch + .5f * sh)));  // (its back, off the cabinet)
         const float a = .5f + .5f * ch;
-        S.lpz += (near - S.lpz) * S.lpK;                                                    // (away: duller)
+        S.lpz = snap0(S.lpz + (near - S.lpz) * S.lpK);                                                    // (away: duller)
         const float front = S.lpz + (near - S.lpz) * (.25f + .75f * a);
         o = front * (.34f + .66f * a) + .30f * wall * (1 - .6f * a);
         o = 1.25f * o + lagrange(b, DRUM, S.w, double(4 + D * (1 - cd))) * (.72f + .28f * cd);

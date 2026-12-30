@@ -583,11 +583,8 @@ void Engine::readyParts() {
 }
 
 // (a plug-in outside the engine runs in a slot that has no effect of the engine's own)
-bool Engine::trackInsertRuns(int t, const InsertSlot& s) const {
-    if (InsertProc* p = procOf(s)) {
-        if (insHush[t] && s.type == INS_USER && !((s.tabletop || s.fourth) && p->touched())) return false;
-        return p->inPath(s, playing);
-    }
+bool Engine::trackInsertRuns(const InsertSlot& s) const {
+    if (InsertProc* p = procOf(s)) return p->inPath(s, playing);
     return s.on && outsideOf(s) != nullptr;
 }
 

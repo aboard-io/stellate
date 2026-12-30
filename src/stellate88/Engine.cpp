@@ -444,8 +444,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     cur = p;
     takeParts(); // (Parts.cpp)
     // The first snapshot has no previous performance to compare with.
-    if (!held || opening) seedStreams(cur->song.seed);
-    if (!held) hushInserts();
+    if (!held || opening || (!playing && another)) seedStreams(cur->song.seed);
     if (opening) {
         clearLive();
         allOff();
@@ -1407,8 +1406,8 @@ void Engine::hushInserts() {
     busHush = true;
     for (auto& r : busRuns) if (r) r->fresh = true;
     if (cur == nullptr) return;
-    eachInsert(cur->song, [](InsertRow& r, int) { resetRow(r, true); });
-    for (int t = 0; t < cur->song.nTracks; ++t) resetPads(t, true);
+    eachInsert(cur->song, [](InsertRow& r, int) { resetRow(r); });
+    for (int t = 0; t < cur->song.nTracks; ++t) resetPads(t);
 }
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops

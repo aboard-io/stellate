@@ -191,6 +191,18 @@ module.exports = (H, assert) => {
   }
   const fugue = { t: 1, p: 0, preset: 'fugue-4', live: true };
   Object.assign(T, {
+    'section.split and cell.moveAll: declare the drawings and score that follow the bars'() {
+      const s = M.initSong(1);
+      s.sections[0].bars = 4;
+      s.tracks[0].patterns[0].notes = [M.note({ s: 0, n: 60, l: 1, v: 90 })];
+      s.tracks[0].chalk = { strokes: [], put: [0, 4] };
+      s.tracks[0].stickies = [{ id: 'pump', amount: 31, bar: .5, beats: 5 }];
+      s.score = { bars: [{ barIndex: 0 }] };
+      Doc.load(s);
+      exercise('section.split', { k: 0, at: 1 });
+      Doc.undo();
+      exercise('cell.moveAll', { list: [[0, 0]], by: 6 });
+    },
     'stage: first size change declares the places it prepares'() {
       assert(!M.song.stage);
       exercise('stage.size', { value: 70 });
