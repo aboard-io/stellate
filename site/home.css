@@ -113,3 +113,20 @@ footer .brand { font-size:22px }
 .chapters button:hover,.chapters button:focus-visible { background:var(--ink); color:white }
 .cues label { font-size:15px; font-weight:600 }
 .cues select { background:white; font:inherit; font-weight:400; max-width:100% }
+
+.rack-tools { display:flex; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px }
+.rack-tools input { width:min(100%,440px); padding:14px 16px; font:inherit; border:1px solid #a8a79f; border-radius:8px }
+.rack-tools button,.rack-note a { text-decoration:underline; text-underline-offset:4px }
+.rack-tools button { margin-left:auto; min-height:44px }
+.rack-tools output,.rack-note { color:#58574f; font-size:15px }
+.rack-note { margin-top:24px; line-height:1.6 }
+#rack-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,306px),1fr)); column-gap:30px; align-items:start }
+#rack-list details { border-top:1px solid var(--rule); margin:0; max-width:none; min-width:0 }
+#rack-list summary { padding:14px 0; font-size:18px; font-weight:600; letter-spacing:-.03em; color:var(--ink) }
+#rack-list summary span { float:right; font:14px/28px monospace; color:#64645d }
+#rack-list summary::marker { color:var(--hot) }
+#rack-list a:not([hidden]) { display:block; padding:12px 12px 14px; margin-bottom:6px; line-height:1.4; border-radius:6px; background:#efeee7 }
+#rack-list strong { display:block; color:var(--ink); margin-bottom:4px }
+#rack-list strong::after { content:"↗"; float:right }
+#rack-list summary:hover,#rack-list a:hover strong { color:#b53214 }
+#rack-list a:hover { background:#f8e5d8 }

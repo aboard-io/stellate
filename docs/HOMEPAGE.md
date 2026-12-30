@@ -23,3 +23,7 @@ The Filter Lab and Delay Lab passages use the live output captured during the on
 The chapter buttons and instrument selector in [index.html](../site/index.html) seek in seconds. Update them and the poster duration if the film changes. The number beside each GM name is the program number, while the counter at the right shows how many programs have played.
 
 For this cut the melody starts at 1.72 seconds. Each successive sound advances 17 places through the 128-program bank, wrapping around. The two eight-bar breaks come after sounds 32 and 48. Program entrance times are rounded to the nearest video frame.
+
+## Rack directory
+
+After changing the library, run `node tools/site-racks.mjs` and commit the refreshed `site/racks.js`. Run `node tools/site-racks.mjs --check` to detect a stale directory. The generator uses `ui/library-index.json` for membership, including the drum machines, and `ui/spl/racks.json` for cabinet groups and patch descriptions. Handwriting is linked separately as a lab.

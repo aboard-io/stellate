@@ -7,6 +7,7 @@
 <title>Stellate 88 — A music studio in your browser</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="home.css">
+<script src="racks.js" defer></script>
 <script src="home.js" defer></script>
 </head>
 <body>
@@ -14,7 +15,7 @@
 <header id="top" class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" width="35" height="35" alt="">Stellate 88</a>
 <button hidden class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" stroke="currentColor" stroke-width="2"/></svg></button>
-<nav id="links" aria-label="Main"><a href="#film">Film</a><a href="#tour">Studio tour</a><a href="#features">Features</a><a href="#downloads">Downloads</a></nav>
+<nav id="links" aria-label="Main"><a href="#film">Film</a><a href="#tour">Studio tour</a><a href="#features">Features</a><a href="#racks">Racks</a><a href="#downloads">Downloads</a></nav>
 <a class="button small" href="https://3.stellate.app/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </header>
 <main>
@@ -244,6 +245,17 @@
 <li><h3>Make a video</h3>Trigger video feeds with notes, layer images in Film Lab and glitch from one clip to the next.</li>
 <li><h3>Learn by playing</h3>Try a composition lesson or connect a MIDI keyboard and practice reading a score at your own tempo.</li>
 </ul>
+</section>
+<section class="wrap section" id="racks">
+<div class="eyebrow">Rack library</div>
+<h2>Find a rack<span>.</span></h2>
+<div class="rack-tools">
+<input type="search" aria-label="Search racks and patches" placeholder="Search by rack, patch or sound" aria-controls="rack-list">
+<output aria-live="polite"></output>
+<button type="button" aria-controls="rack-list">Expand all</button>
+</div>
+<div id="rack-list"></div>
+<p class="rack-note">Choose a patch to open it in the web app. You can also <a href="https://3.stellate.app/#lab:handwriting/in">draw a melody in Handwriting ↗</a>.</p>
 </section>
 <section class="wrap section" id="downloads"><div class="eyebrow">Downloads</div><h2>Get Stellate 88<span>.</span></h2>
 <!-- Replace the three availability labels with release links when published. -->
