@@ -130,7 +130,7 @@ assert.equal(expected.size,270);
 const snapshots = {
   'Touch.h': '8182a07488d844b89b7ee2b59aaf49c924417febd43e7b81761eb92535dce0f8',
   'BowPlayer.h': '1ff45401669d6c2b7ebd8cafcf226179a863c4cd9ecf818065e910247bbbfaee',
-  'KindVoice.cpp': '66787d07ec589176129c9932ae32749809bbcb1ceb14c377ddcfb4cd4ca879c8',
+  'KindVoice.cpp': 'd3b222e8e12562e2230a0a32b222b255bf6b4be96e655352eacd023ed4593eb5',
   'Performer.h': 'fdb48b50ee7e0e4aa8535ea375f2b7af9ee2335c603f2826794e6c9aacc372f3',
   'BuiltKind.cpp': '65c429e14e67d000d127ef22cc7e43e04f012b22e7ce9990f173aeb5ae3cfd3f',
   'Brass.cpp': '122c274ec62c3f501dbb3f711f1fd068e47530226733204f5b4ecfa29ca34940',

@@ -324,9 +324,13 @@ const heard = (t, value) => Doc.dispatch([O.set(['tracks', t, 'pan'], value)], {
   back();
   Doc.listeners.splice(Doc.listeners.indexOf(f), 1);
   check(M.song.tracks[2].pan === 44 && M.song.tracks[0].level === 0.4 && told === 1, 'but to their own, which is back, and they are told of none of it');
-  const steps = Doc.history.length;
-  Doc.undo();
-  check(M.song.tracks[1].pan === 33 && Doc.history.length === steps - 1 && was.steps, 'and undo still does not take their work away');
+  // As in core-sound-loads, a refused undo stays available. A checkpoint
+  // must restore the shared flag as well as the song and history.
+  const steps = Doc.history.length, top = Doc.history.at(-1), before = all3();
+  check(Doc.undo() === null && was.steps && steps === was.steps + 1 &&
+    Doc.history.at(-1) === top && all3() === before &&
+    M.song.tracks[1].pan === 33 && M.song.tracks[2].pan === 44,
+    'undo keeps the conflicting step and both players’ edits');
 }
 
 // ---- a great many commands in no order. The model is a song without the look, and a stack of such songs on either side

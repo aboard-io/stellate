@@ -33,8 +33,14 @@ MEASURES = {
 
 def synth(jobs, directory='ui'):
     # The player study is pinned to the pre-refit engine.
-    curves = (values for _,_,values,_ in gestures()) if directory=='build/engine' else previous().values()
-    original = [v for values in curves for v in values]
+    original = [v for values in previous().values() for v in values]
+    wasm = (ROOT/directory/'s88engine.wasm').read_bytes()
+    if np.asarray(original, dtype='<f4').tobytes() not in wasm:
+        # The release engine already has the refit. Restore the study
+        # curves in memory for baseline jobs, keeping explicit trials.
+        if directory == 'ui':
+            jobs = [{'curve':original, **job} for job in jobs]
+        original = [v for _,_,values,_ in gestures() for v in values]
     raw = subprocess.check_output(['node', HERE/'render.mjs',directory], cwd=ROOT,
             input=json.dumps(dict(original=original,jobs=jobs)).encode())
     frames = [sum(a+b for _,_,a,b in job['notes']) for job in jobs]

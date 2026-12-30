@@ -118,7 +118,7 @@ const back = (song, t, id, ops) => {
 
 // ---- put in, taken out, and given the keys
 /** a unit that plays KIT and has no beat yet @param {any[]} kit */
-const fresh = kit => ({ ...clone(OWN), mode: 3, kit: clone(kit) });
+const fresh = kit => ({ ...clone(OWN), mode: 3, kit: clone(kit).map(M().patch) });
 /** the units of T that rack G has no module for, taken away, with their beats @param {any} song @param {number} t @param {any} g */
 const prune = (song, t, g, all = false) => {
   const tr = song.tracks[t], ids = new Set(g.nodes.filter(isTrack).map(idOf)), stale = Object.keys(tr.units || {}).filter(k => (all || k !== RACK) && !ids.has(k)); if (!stale.length) return [];

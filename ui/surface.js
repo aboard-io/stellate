@@ -276,6 +276,7 @@ function pane(box, name) {
 /** @param {HTMLElement} region */
 function song(region) {
   const page = g, box = pane(region, ''), surface = () => box.querySelector('.surface');
+  let left = 0; // where the last drawing put it
   const draw = (moving = false) => {
     page.U.from = Math.min(page.U.from, bars.last(box));
     if (moving && surface()) page.TR.zoom(box);
@@ -283,6 +284,7 @@ function song(region) {
     const el = surface();
     if (!(el instanceof HTMLElement)) return;
     el.scrollLeft = page.U.from * page.U.ppb;
+    left = el.scrollLeft;
     page.holdName(el, true);
     if (moving) return;
     wholeRows(el);
@@ -296,9 +298,9 @@ function song(region) {
   const stop = bars.show(mine);
   box.addEventListener('scroll', e => {
     if (!(e.target instanceof HTMLElement) || e.target !== surface()) return;
-    // (what the browser rounds is not a move)
+    // (what the browser rounds, or cuts off at the end, is not a move)
     const wide = page.barWide(box), from = e.target.scrollLeft / wide;
-    if (Math.abs(from - page.U.from) * wide > 1) bars.moved(mine, from);
+    if (Math.abs(from - page.U.from) * wide > 1 && Math.abs(from * wide - left) >= 1) bars.moved(mine, from);
   }, true);
   return body(box, mine.draw, { id: 'song', view: Where.song(page, box, mine.draw),
     atEdge: edgeOf(box), close() { stop(); page.TR.close(box); }
@@ -1679,6 +1681,7 @@ addEventListener('resize', () => {
   if (!app) return;
   clearTimeout(reshaping);
   reshaping = setTimeout(reshape, 120);
+  requestAnimationFrame(reachable);
   if (type() + ' ' + grown() === size) return;
   sized();
   app.update({ use: [plugin(true)], type: type() });

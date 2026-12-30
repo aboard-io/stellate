@@ -11,7 +11,7 @@ const LANE = 1000;
 function stage({bars = 64, calm = false} = {}) {
   /** @type {Array<(now: number) => void>} */
   let frames = [];
-  /** @type {Array<(why: string) => void>} */
+  /** @type {Array<(why: string, ops?: {path: string[]}[]) => void>} */
   const listeners = [];
   let now = 0;
   const U = {zoom: 1, from: 0}, song = {bars}, box = {clientWidth: LANE, isConnected: true, addEventListener() {}, removeEventListener() {}};
@@ -40,7 +40,7 @@ function stage({bars = 64, calm = false} = {}) {
       for (const f of due) f(now);
     }
   };
-  return {U, song, box, view, made, run, away, load: () => { for (const f of listeners) f('load'); }};
+  return {U, song, box, view, made, run, away, load: (why = 'load', /** @type {string[]} */ path = []) => { for (const f of listeners) f(why, [{path}]); }};
 }
 const near = (/** @type {number} */ a, /** @type {number} */ b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
 
@@ -93,4 +93,16 @@ test('another song is not moved by the glide of the last', () => {
   Object.assign(s.U, {zoom: 1, from: 0});
   s.run();
   assert.deepEqual({...s.U}, {zoom: 1, from: 0});
+});
+test('a song opened with an undo step ends the glide, and an edit in the song does not', () => {
+  const s = stage();
+  s.made.zoom(4);
+  s.run(60);
+  s.load('user', ['bpm']);
+  s.run(16);
+  assert.ok(s.U.zoom < 4);
+  s.load('user');
+  const {zoom} = s.U;
+  s.run();
+  assert.equal(s.U.zoom, zoom);
 });
