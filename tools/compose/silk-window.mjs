@@ -134,10 +134,42 @@ for(const [k,sec] of shape.sections.entries()){
     assert.equal(song().tracks[t].patterns[window.S88Edits.sceneOf(song(),k).pats[t]].notes.length,notes.length);
   }
 }
-const score=shuri ? {...song(),scale:route.scale,tuning:route.tuning} : song();
+let score=shuri ? {...song(),scale:route.scale,tuning:route.tuning} : song();
+// Pitch controls for listening tests. Change only synthesis and routing,
+// leaving the written ornaments, durations, velocities and tuning intact.
+const control = process.argv.includes('--sine') ? 'Sine' : process.argv.includes('--analog') ? 'Analog' : '';
+if (control) {
+  score=structuredClone(score);
+  score.name+=' '+control;
+  const patch=(name,wave,cut,a,d,s,r,note=60)=>{
+    const p=window.S88D.initPatch();
+    Object.assign(p,{name,slop:0,player:0,handling:0,filter:cut===127?0:1,cut,res:0,keytrack:0,note});
+    for(const op of p.ops) op.type='OFF';
+    Object.assign(p.ops[0],{type:'OSC',wave,ratio:3,unison:1,detune:0,fine:0,env:{a,d,s,r}});
+    return p;
+  };
+  // Single oscillators, no drift, glide, pitch envelopes or vibrato.
+  const voices=[
+    [1,105,4,510,40,135], [3,72,5,270,22,90],
+    [2,76,42,380,76,120], [1,94,25,350,70,100],
+    [1,81,14,430,60,95], null, [3,75,68,480,75,160]
+  ];
+  for(const [i,t] of score.tracks.entries()){
+    t.sends.fill(0);
+    if(t.mode===3){
+      t.kit=t.kit.map(({name,note},pad)=>pad===3
+        ? patch(name,6,106,1,55,0,35,note)
+        : patch(name,0,127,2,pad===0?180:90,0,70,pad===0?38:50));
+      continue;
+    }
+    const [wave,cut,...env]=voices[i];
+    t.patch=control==='Sine' ? patch(t.name,0,127,...env) : patch(t.name,wave,cut,...env);
+  }
+  Object.assign(score.mix,{comp:0,consoleOn:0,dither:0});
+}
 assert.deepEqual(window.S88Schema.validate(score),[]);
 mkdirSync('build/maqam',{recursive:true});
-const file='build/maqam/'+name;
+const file='build/maqam/'+control+name;
 writeFileSync(file+'.json',JSON.stringify(score));
 const e=await engine(score);
 e.call('transport',{mode:'SONG'});
