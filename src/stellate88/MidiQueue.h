@@ -24,12 +24,33 @@ void queueMidi(Event (&events)[N], int& count, Event next, Bytes bytes) {
         int i = count - 1;
         while (i >= 0 && bytes(events[i]).release()) --i;
         if (i < 0) {
-            // Only releases remain. Combine two on one port and channel.
+            // No retriggers remain. Keep the earliest release of each note,
+            // including note-on with velocity zero. Check the incoming event too.
+            uint64_t released[64][2] {};
+            uint64_t pedals = 0, allNotes = 0, allSound = 0;
+            for (int j = 0; j <= count; ++j) {
+                auto b = bytes(j == count ? next : events[j]);
+                if (b.route() >= 64 || b.key >= 128) continue;
+                const bool cc = (b.status & 0xf0) == 0xb0;
+                auto& word = !cc ? released[b.route()][b.key / 64] :
+                             b.pedal() ? pedals : b.key == 120 ? allSound : allNotes;
+                const uint64_t bit = uint64_t(1) << (cc ? b.route() : b.key % 64);
+                if (word & bit) {
+                    if (j == count) return;
+                    i = j;
+                    break;
+                }
+                word |= bit;
+            }
+        }
+        if (i < 0) {
+            // Only distinct note releases and controllers remain.
             // A pedal-up stays independent of All Notes Off. With four ports
             // and sixteen channels a pair always exists in these queues.
             int seen[128] {};
             for (int j = 0; j < count; ++j) {
                 auto b = bytes(events[j]);
+                if (b.route() >= 64) continue;
                 int& first = seen[2 * b.route() + b.pedal()];
                 if (!first) { first = j + 1; continue; }
                 i = first - 1;

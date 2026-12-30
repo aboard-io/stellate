@@ -231,7 +231,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   /** @param {string} tag @param {object | null} props @param {...unknown} kids @returns {MockEl} */
   const mkEl = (tag, props, ...kids) => {
     const flat = kids.flat(Infinity).filter(x => x != null && x !== false);
-    return { tag, props: props || {}, kids: flat, append(...a) { this.kids.push(...a); }, replaceChildren(...a) { this.kids = a; } };
+    return { tag, ...props, props: props || {}, kids: flat, append(...a) { this.kids.push(...a); }, replaceChildren(...a) { this.kids = a; } };
   };
   /** @param {unknown} node @param {(n: MockEl) => boolean} pred @param {MockEl[]} [out] @returns {MockEl[]} */
   const findAll = (node, pred, out = []) => {
@@ -243,6 +243,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
     return out;
   };
   const fakeM = {
+    pluginAddress: M.pluginAddress,
     hosting: false,
     plugin: true,
     song: { tracks: [{ extPlugins: [], inserts: [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }] }] },
@@ -289,7 +290,49 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   /** @type {(ev: { type: string; slotId: string; state: string }) => void} */
   const fire = hostListener;
   fire({ type: 'crashed', slotId: 't0.p0', state: 'Crashed' });
-  assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, state: 'Crashed' }]], 'crashed event transitions plugin slot to Crashed');
+  assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, isInstrument:false, state: 'Crashed' }]], 'crashed event transitions plugin slot to Crashed');
+  /** @type {unknown[]} */
+  const calls = [];
+  const host = {
+    openEditor: (/** @type {string} */ id) => calls.push(id),
+    closeEditor: (/** @type {string} */ id) => calls.push(id),
+    reloadPlugin: (/** @type {string} */ id) => calls.push(id),
+    getParams: (/** @type {string} */ id) => { calls.push(id); return []; },
+    freezeSlot: (/** @type {unknown[]} */ ...args) => { calls.push(args); return { ok:true }; },
+  };
+  Object.assign(fakeM.host,host);
+  const instrument = { slot:2, isInstrument:1, pluginId:'clap://keys', state:'Crashed' };
+  Object.assign(fakeM.song.tracks[0] ?? {}, { extPlugins:[instrument] });
+  const card = reg[1](g)[0]?.sections[0]?.body();
+  for (const label of ['plugins-open-window','plugins-all-parameters','plugins-reload','plugins-freeze-for-web','plugins-learn']) {
+    const button = findAll(card, n => n.tag === 'button' && n.kids.includes(label))[0];
+    assert.ok(button,label);
+    await Reflect.get(button.props,'onclick')({ preventDefault() {} });
+  }
+  const touch = { type:'paramTouched', slotId:'t0.inst', paramId:0xf1234567, name:'Gain', state:'Live' };
+  fire(touch);
+  fire({ type:'crashed', slotId:'t0.inst', state:'Crashed' });
+  Reflect.set(M,'host',host);
+  exec('plugin.load',{ t:0, slot:2, plugin:instrument });
+  for (const open of [1,0]) exec('plugin.window',{t:0,slot:2,open});
+  exec('plugin.reload',{t:0,slot:2});
+  assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],'t0.inst','t0.inst','t0.inst']);
+  assert.deepEqual(JSON.parse(JSON.stringify(execCalls.slice(1))),[
+    ['plugin.macroMap',{t:0,slot:2,isInstrument:true,index:0,paramId:touch.paramId,name:'Gain'}],
+    ['plugin.state',{t:0,slot:2,isInstrument:true,state:'Crashed'}],
+  ]);
+
+  // Imported sessions can contain both an instrument and insert zero.
+  const both = Schema.migrate(M.initSong(1));
+  both.tracks[0].extPlugins = [{...instrument,slot:0}];
+  both.tracks[0].inserts = [{...M.insert({type:'EXT HW'}),ext:{pluginId:'clap://echo'}}];
+  assert.ok(Doc.load(both));
+  exec('plugin.window',{t:0,slot:0,isInstrument:false});
+  exec('plugin.state',{t:0,slot:0,isInstrument:false,state:'Missing'});
+  assert.equal(calls.at(-1),'t0.p0');
+  assert.equal(M.song.tracks[0].inserts[0].ext.state,'Missing');
+  assert.equal(M.song.tracks[0].extPlugins[0].state,'Crashed');
+
 }
 
 console.log('io-matrix & hosted plugins UI commands: ALL PASSED');

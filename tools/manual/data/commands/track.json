@@ -1292,7 +1292,8 @@
       "about": "Sets one of the eight macro knobs of a plug-in. The song keeps this. It does not change the sound yet.",
       "args": {
         "t": "The track, counted from 0.",
-        "slot": "The place of the plug-in on its track, from 0 to 3.",
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
         "index": "The macro, from 0 to 7.",
         "value": "The position of the knob, from 0 to 1."
       },
@@ -1303,10 +1304,11 @@
       ]
     },
     "plugin.freeze": {
-      "about": "Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.",
+      "about": "Marks a plug-in to play from a frozen recording. Use Freeze on the hosted plug-in card to make the recording.",
       "args": {
         "t": "The track, counted from 0.",
-        "slot": "The place of the plug-in on its track, from 0 to 3.",
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
         "frozen": "`true` for the recording, `false` for the plug-in.",
         "frozenMediaId": "The recording, by its number.",
         "frozenHash": "Hash of the inputs used for the frozen take."
@@ -1321,7 +1323,8 @@
       "about": "Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.",
       "args": {
         "t": "The track, counted from 0.",
-        "slot": "The place of the plug-in on its track, from 0 to 3.",
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
         "value": "True to bypass, or false to turn it back on."
       },
       "needs": "a plug-in, from `plugin.load`",
@@ -1334,7 +1337,8 @@
       "about": "Notes how a plug-in is, such as live, missing or crashed.",
       "args": {
         "t": "The track, counted from 0.",
-        "slot": "The place of the plug-in on its track, from 0 to 3.",
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
         "state": "`\"Empty\"`, `\"Live\"`, `\"Frozen\"`, `\"Crashed\"`, `\"Loading\"` or `\"Missing\"`.",
         "stateRef": "Out-of-line saved state hash.",
         "latencySamples": "Reported plug-in latency in samples.",
@@ -1350,7 +1354,8 @@
       "about": "Takes a plug-in off a track.",
       "args": {
         "t": "The track, counted from 0.",
-        "slot": "The place of the plug-in on its track, from 0 to 3."
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert."
       },
       "needs": "a plug-in, from `plugin.load`",
       "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.remove track=1 slot=0",
@@ -1478,7 +1483,8 @@
     "plugin.param": {
       "args": {
         "t": "The track, from 0.",
-        "slot": "The place of the plug-in on the track, from 0.",
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
         "paramId": "The stable parameter id reported by the plug-in.",
         "value": "The normalized value, from 0 to 1.",
         "name": "Optional display name for the parameter."
@@ -1493,7 +1499,8 @@
     "plugin.macroMap": {
       "args": {
         "t": "The track, from 0.",
-        "slot": "The place of the plug-in on the track, from 0.",
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
         "index": "The macro knob, from 0 to 7.",
         "paramId": "The stable parameter id to control.",
         "name": "Optional display name for the macro binding.",
@@ -1510,7 +1517,8 @@
     "plugin.window": {
       "args": {
         "t": "The track, from 0.",
-        "slot": "The place of the plug-in on the track, from 0.",
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
         "open": "True to open or focus the window, or false to close it."
       },
       "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.window track=1 slot=0 open=true",
@@ -1523,7 +1531,8 @@
     "plugin.reload": {
       "args": {
         "t": "The track, from 0.",
-        "slot": "The place of the plug-in on the track, from 0."
+        "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
+        "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert."
       },
       "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.reload track=1 slot=0",
       "see": [

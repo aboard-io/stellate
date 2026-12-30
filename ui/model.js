@@ -410,10 +410,21 @@ M.operatorFamily = op => {
 let starters;
 // Check incoming settings before defaults and clamping can hide bad values.
 // The declarations, display text and SPL reader can wait for the editor.
+/** @param {unknown} value @returns {value is { v?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown }} */
+const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
+M.pluginAddress = (t,p) => 't'+t+(p.isInstrument?'.inst':'.p'+p.slot);
 M.soundIssue = track => {
   /** @param {unknown} patch @param {boolean} top */
   function check(patch,top) {
-    if (!patch || typeof patch!=='object' || !('instrument' in patch)) return '';
+    if (!isObj(patch)) return '';
+    if (Array.isArray(patch.ops)) for (const op of patch.ops) if (isObj(op)) {
+      if (op.type==='OSC' && M.retiredWave(op.wave)) return 'OSC wave '+op.wave+' is no longer supported';
+      const w=op.fmWave;
+      if ('fmWave' in op && (!Array.isArray(w) || w.length!==6 || !Array.from(w).every(n=>Number.isInteger(n)&&n>=0&&n<=8)))
+        return 'Expected six FM waves from 0 to 8';
+      if ('fmDb' in op && op.fmDb!==0 && op.fmDb!==1) return 'Expected fmDb 0 or 1';
+    }
+    if (!('instrument' in patch)) return '';
     const s=patch.instrument;
     if (!s || typeof s!=='object' || !('id' in s) || typeof s.id!=='string' || !('family' in s))
       return 'Choose an instrument and its family.';
@@ -432,8 +443,8 @@ M.soundIssue = track => {
   }
   /** @param {unknown} sound @param {boolean} top @returns {string} */
   function inspect(sound,top) {
-    if (!sound || typeof sound!=='object') return '';
-    const issue=check(Reflect.get(sound,'patch'),top);
+    if (!isObj(sound)) return '';
+    const issue=check(sound.patch,top);
     if (issue) return issue;
     for (const key of ['kit','sounds','layers']) {
       const list=Reflect.get(sound,key);
@@ -2254,49 +2265,44 @@ M.retiredWave = wave => typeof wave === 'number' && wave >= 8 && wave <= 10;
 M.SONG_MIN_VERSION = 2;
 M.SONG_VERSION = 5;
 M.songInputError = s => {
-  const MIN_VERSION = M.SONG_MIN_VERSION, VERSION = M.SONG_VERSION, maxT = M.MAX_TRACKS;
-  /** @param {unknown} value @returns {value is { notes?: unknown; sounds?: unknown; patch?: unknown; kit?: unknown; ops?: unknown; type?: unknown; wave?: unknown; patterns?: unknown; subs?: unknown; vars?: unknown }} */
-  const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  const min = M.SONG_MIN_VERSION, max = M.SONG_VERSION, maxT = M.MAX_TRACKS;
   /** @param {unknown} value @returns {unknown[]} */
   const list = value => Array.isArray(value) ? value : [];
   /** @param {unknown} item */
   const badNotes = item => isObj(item) && 'notes' in item && !Array.isArray(item.notes);
   if (!isObj(s)) return 'Song must be an object';
-  const v = Reflect.get(s, 'v');
+  const v = s.v;
   if (v !== undefined) {
-    if (typeof v !== 'number' || !Number.isInteger(v)) return 'Song version must be an integer between ' + MIN_VERSION + ' and ' + VERSION;
-    if (v < MIN_VERSION) return 'Song format version ' + v + ' is no longer supported (minimum is ' + MIN_VERSION + ')';
-    if (v > VERSION) return 'Song format version ' + v + ' is newer than supported version ' + VERSION;
+    if (typeof v !== 'number' || !Number.isInteger(v)) return 'Song version must be an integer between ' + min + ' and ' + max;
+    if (v < min) return 'Song format version ' + v + ' is no longer supported (minimum is ' + min + ')';
+    if (v > max) return 'Song format version ' + v + ' is newer than supported version ' + max;
   }
-  const tracks = Reflect.get(s, 'tracks');
+  const tracks = s.tracks;
   if (!Array.isArray(tracks)) return 'Song must have a tracks list';
   if (!tracks.length) return 'Song must have at least one track';
   if (tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
-  const labs = Reflect.get(s, 'labs');
-  if (isObj(labs) && Reflect.get(labs, 'fourth')) return 'Unknown instrument host fourth';
+  const labs = s.labs;
+  if (isObj(labs) && 'fourth' in labs) return 'Unknown instrument host fourth';
   let room = false;
   for (const tr of tracks) {
     if (!isObj(tr)) return 'Each track must be an object';
     const issue = M.soundIssue(tr);
     if (issue) return issue;
-    for (const sound of [tr, ...list(tr.sounds)]) if (isObj(sound)) {
-      for (const patch of [sound.patch, ...list(sound.kit)]) if (isObj(patch)) {
-        for (const op of list(patch.ops)) if (isObj(op) && op.type === 'OSC' && M.retiredWave(op.wave))
-          return 'OSC wave ' + op.wave + ' is no longer supported';
-      }
-    }
     for (const p of list(tr.patterns)) if (isObj(p)) {
       if (badNotes(p)) return 'Pattern notes must be a list';
+      if ('subs' in p && !Array.isArray(p.subs)) return 'Pattern subs must be a list';
       for (const sub of list(p.subs)) if (isObj(sub) && list(sub.vars).some(badNotes)) return 'SUB notes must be a list';
     }
-    if (Reflect.get(tr, 'mode') === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
-    const host = Reflect.get(tr, 'host');
+    if (tr.mode === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
+    const host = tr.host;
     if (!isObj(host)) continue;
-    const hostId = Reflect.get(host, 'id');
-    if (M.hosts && (typeof hostId !== 'string' || !M.hosts.known(hostId))) return 'Unknown instrument host ' + String(hostId);
+    const hostId = host.id;
+    // Before the host registry loads, use the same built-ins as Studio.
+    if (typeof hostId !== 'string' || !(M.hosts?.known(hostId) ??
+        'rack drums drone builder s85 acid pulse drum-and-bass dub-cartridge perform-desk synth-drop-lab tonnetz-lattice harmony-lab chords melody tabletop stand'.split(' ').includes(hostId))) return 'Unknown instrument host ' + String(hostId);
     if (hostId !== 'tabletop') continue;
     if (room) return 'A song has only one Room';
-    const st = Reflect.get(host, 'state'), things = isObj(st) ? Reflect.get(st, 'things') : null;
+    const st = host.state, things = isObj(st) ? st.things : null;
     if (Array.isArray(things) && things.length > 64) return 'The Room holds 64 things at most';
     room = true;
   }

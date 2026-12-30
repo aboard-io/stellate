@@ -76,8 +76,9 @@ void Studio::handOver(std::unique_ptr<Snapshot> s) {
     turns.clear();
     s->hands = std::move(hands);
     hands.clear();
-    auto attach = [&](int t, int k, const PluginSlotSpec& spec) {
-        const auto id = "t" + std::to_string(t) + (k < 0 ? ".inst" : ".p" + std::to_string(k));
+    auto attach = [&](int t, const PluginSlotSpec& spec, int insert = -1) {
+        // Instrument slots retain their document number, even alongside insert zero.
+        const auto id = "t" + std::to_string(t) + (insert < 0 ? ".inst" : ".p" + std::to_string(insert));
         auto slot = resolvePlugin ? resolvePlugin(id, spec) : nullptr;
         if (!slot) {
             slot = std::make_shared<ExternalHostSlot>();
@@ -89,10 +90,10 @@ void Studio::handOver(std::unique_ptr<Snapshot> s) {
     };
     for (int t = 0; t < s->song.nTracks; ++t) {
         auto& tr = s->song.tracks[size_t(t)];
-        if (tr.extInst) tr.hosted = attach(t, -1, *tr.extInst);
+        if (tr.extInst) tr.hosted = attach(t, *tr.extInst);
         for (int k = 0; k < tr.inserts.size(); ++k) {
             auto& ins = tr.inserts[size_t(k)];
-            if (ins.ext) ins.hosted = attach(t, k, *ins.ext);
+            if (ins.ext) ins.hosted = attach(t, *ins.ext, k);
         }
     }
     eng->setSnapshot(std::move(s));
@@ -422,53 +423,72 @@ static bool admittedRow(const Json& row) {
     for(const auto& slot:row.items()) if(!admittedLab(slot)) return false;
     return true;
 }
+bool admittedInstrument(const Json& patch); // Model.cpp, beside the voice catalogue
+static bool admittedPatch(const Json& patch) {
+    if (!admittedInstrument(patch)) return false;
+    for (const auto& op : patch["ops"].items()) {
+        const double wave = op["wave"].num();
+        if (op["type"].str() == "OSC" && wave >= 8 && wave <= 10) return false;
+        const auto& db = op["fmDb"];
+        if (op.has("fmDb") && (db.type() != Json::Type::Number || (db.num() != 0 && db.num() != 1))) return false;
+        if (!op.has("fmWave")) continue;
+        const auto& waves = op["fmWave"];
+        if (!waves.isArray() || waves.size() != 6) return false;
+        for (const auto& w : waves.items())
+            if (w.type() != Json::Type::Number || w.num() < 0 || w.num() > 8 || w.num() != std::floor(w.num())) return false;
+    }
+    return true;
+}
+
+static bool admittedSound(const Json& sound) {
+    if (!admittedPatch(sound["patch"])) return false;
+    for (const auto& pad : sound["kit"].items())
+        if (!admittedPatch(pad) || !admittedRow(pad["strip"]["inserts"])) return false;
+    for (auto key : {"sounds", "layers"}) for (const auto& nested : sound[key].items())
+        if (!admittedSound(nested)) return false;
+    return true;
+}
+
 static bool admittedTrack(const Json& tr) {
-    auto patch = [](const Json& p) {
-        for (const auto& op : p["ops"].items()) {
-            const int w = op["wave"].integer();
-            if (op["type"].str() == "OSC" && w >= 8 && w <= 10) return false;
-        }
-        return true;
-    };
-    auto sound = [&](const Json& s) {
-        if (!patch(s["patch"])) return false;
-        for (const auto& pad : s["kit"].items()) if (!patch(pad)) return false;
-        return true;
-    };
-    if (!tr.isObject() || tr["mode"].num() == 2 || !sound(tr)) return false;
-    for (const auto& alt : tr["sounds"].items()) if (!sound(alt)) return false;
+    if (!tr.isObject() || tr["mode"].num() == 2 || !admittedSound(tr)) return false;
     for (const auto& p : tr["patterns"].items()) {
         if (p.has("notes") && !p["notes"].isArray()) return false;
+        if (p.has("subs") && !p["subs"].isArray()) return false;
         for (const auto& sub : p["subs"].items()) for (const auto& var : sub["vars"].items())
             if (var.has("notes") && !var["notes"].isArray()) return false;
     }
     return true;
 }
-static bool admittedFormat(const Json& doc) {
+
+// Page hosts, including the studios registered lazily in ui/os/core/hosts.js.
+static bool admittedHost(const Json& host, bool& room) {
+    if (!host.isObject()) return true;
+    const auto& id = host["id"].str();
+    if (id == "tabletop") {
+        const auto& things = host["state"]["things"];
+        if (room || (things.isArray() && things.size() > 64)) return false;
+        room = true;
+        return true;
+    }
+    for (auto known : {"rack", "drums", "drone", "builder", "s85", "acid", "pulse", "drum-and-bass",
+                       "dub-cartridge", "perform-desk", "synth-drop-lab", "tonnetz-lattice", "harmony-lab",
+                       "chords", "melody", "stand"})
+        if (id == known) return true;
+    return false;
+}
+
+static bool admittedDocument(const Json& doc) {
     const auto& v = doc["v"];
     if (doc.has("v") && (v.type() != Json::Type::Number || v.num() < 2 ||
         v.num() > songFormat || v.num() != std::floor(v.num()))) return false;
     const auto& tracks = doc["tracks"];
     if (!tracks.isArray() || !tracks.size() || tracks.size() > numTracks) return false;
-    for (const auto& tr : tracks.items()) if (!admittedTrack(tr)) return false;
-    return true;
-}
-bool admittedInstrument(const Json& patch); // Model.cpp, beside the voice catalogue
-static bool admittedDocument(const Json& doc) {
-    if (!admittedFormat(doc)) return false;
-    if(!admittedRow(doc["mix"]["inserts"])) return false;
-    for(auto name:{"tracks","buses","loss"}) for(const auto& tr:doc[name].items()) {
-        if(!admittedRow(tr["inserts"])) return false;
-        auto kit=[](const auto& self, const Json& sound) -> bool {
-            if (!admittedInstrument(sound["patch"])) return false;
-            for (const auto& pad:sound["kit"].items())
-                if (!admittedInstrument(pad) || !admittedRow(pad["strip"]["inserts"])) return false;
-            for(auto key:{"sounds","layers"}) for(const auto& nested:sound[key].items())
-                if(!self(self,nested)) return false;
-            return true;
-        };
-        if(!kit(kit,tr)) return false;
-    }
+    if (doc["labs"].has("fourth") || !admittedRow(doc["mix"]["inserts"])) return false;
+    bool room = false;
+    for (const auto& tr : tracks.items())
+        if (!admittedTrack(tr) || !admittedHost(tr["host"], room) || !admittedRow(tr["inserts"])) return false;
+    for (auto name : {"buses", "loss"}) for (const auto& tr : doc[name].items())
+        if (!admittedRow(tr["inserts"]) || !admittedSound(tr)) return false;
     return true;
 }
 
@@ -528,30 +548,61 @@ static void applyEdit(Json& root, const Json& e, size_t start = 0) {
         }
     } else if (editItem(*in, key) && e.size() > 1) in->at(size_t(key.num())) = e[1];
 }
+static bool soundField(const std::string& field) {
+    return field == "patch" || field == "kit" || field == "sounds" || field == "layers";
+}
 // Check a batch as a whole: an operator can change kind and wave together.
 // Stage only affected tracks, never a song for an ordinary slider move.
 static bool admittedEdits(const Json& doc, const Json& edits) {
-    std::vector<std::pair<int, Json>> changed;
+    if (!edits.isArray()) return false;
+    // Whole bus rows and legacy lab metadata are rare, and can affect other edits in the batch.
+    bool whole = false;
     for (const auto& e : edits.items()) {
         const auto& path = e[0];
-        if (path[0].str() == "v") return false;
+        const auto& root = path[0].str();
+        if (root == "v") return false;
+        if (root == "tracks" && (path.size() < 2 || !editItem(doc["tracks"], path[1]))) return false;
+        if ((root == "labs" && (path.size() == 1 || path[1].str() == "fourth")) ||
+            ((root == "buses" || root == "loss") && (path.size() <= 2 || soundField(path[2].str()))))
+            whole = true;
+    }
+    if (whole) {
+        Json staged = doc;
+        for (const auto& e : edits.items()) applyEdit(staged, e);
+        return admittedDocument(staged);
+    }
+    std::map<size_t, Json> changed;
+    bool hosts = false;
+    for (const auto& e : edits.items()) {
+        const auto& path = e[0];
         if (path[0].str() != "tracks") continue;
-        if (path.size() < 2 || !editItem(doc["tracks"], path[1])) return false;
-        const auto& field = path[path.size()-1].str();
-        const int t = int(path[1].num());
-        auto it = std::find_if(changed.begin(), changed.end(), [t](const auto& row){ return row.first == t; });
-        if (it == changed.end()) {
-            if (path.size() > 2 && field != "mode" && field != "type" && field != "wave" &&
-                field != "notes" && field != "patch" && field != "kit" && field != "sounds" &&
-                field != "ops" && field != "patterns" && field != "vars" && field != "subs" &&
-                !(field.empty() && e[1].isObject())) continue;
-            changed.emplace_back(t, doc["tracks"][size_t(t)]);
-            it = changed.end()-1;
+        const auto& field = path[2].str();
+        if (path.size() > 2 && !soundField(field) && field != "host" && field != "mode" && field != "patterns") continue;
+        const auto t = size_t(path[1].num());
+        if (field == "patch" && path.size() > 3) {
+            const auto& key = path[3].str();
+            if (key != "instrument" && key != "ops" && key != "algo" && key != "n9Mat" && key != "n9Input") continue;
+            // A dial needs only its patch, even on a track with thousands of notes.
+            if (edits.size() == 1) {
+                Json patch = doc["tracks"][t]["patch"];
+                applyEdit(patch, e, 3);
+                return admittedPatch(patch);
+            }
         }
-        if (path.size() == 2) it->second = e[1];
-        else applyEdit(it->second, e, 2);
+        hosts |= path.size() == 2 || field == "host";
+        auto& track = changed.try_emplace(t, doc["tracks"][t]).first->second;
+        if (path.size() == 2) track = e[1];
+        else applyEdit(track, e, 2);
     }
     for (const auto& row : changed) if (!admittedTrack(row.second)) return false;
+    if (hosts) {
+        bool room = false;
+        for (size_t t = 0; t < doc["tracks"].size(); ++t) {
+            const auto it = changed.find(t);
+            const auto& tr = it == changed.end() ? doc["tracks"][t] : it->second;
+            if (!admittedHost(tr["host"], room)) return false;
+        }
+    }
     return true;
 }
 bool Studio::setValues(const Json& edits) {
@@ -934,12 +985,16 @@ bool Studio::restoreSong(const std::string& json) {
 
 // ---------------------------------------------------------------- the page's own song
 bool Studio::pageSong(std::string text, int seen) {
-    if (seen != songVer || !doc.isObject() || refusedHost.isObject() || !admittedFormat(Json::parse(text))) return false;
-    restorePage(std::move(text), {});
+    if (seen != songVer || !doc.isObject() || refusedHost.isObject() || !admittedDocument(Json::parse(text))) return false;
+    ownPage = std::move(text);
+    ownPageOf = (ownDoc.isObject() ? ownDoc : doc).dump();
     return true;
 }
 
 void Studio::restorePage(std::string text, std::string sent) {
+    // An unsupported page must survive a host save, just like a refused playback song.
+    if (!refusedHost.isObject() && !text.empty() && !admittedDocument(Json::parse(text)))
+        refusedHost = savedSong();
     ownPage = std::move(text);
     if (refusedHost.isObject()) { ownPageOf = std::move(sent); return; }
     ownPageOf = ownPage.empty() ? std::string() : !sent.empty() ? std::move(sent) : (ownDoc.isObject() ? ownDoc : doc).dump();

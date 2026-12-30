@@ -151,7 +151,7 @@ std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
 
 ExternalHostSlot* Engine::instrumentOf(int t) const {
     if (!extAny.load(std::memory_order_acquire)) return nullptr;
-    if (auto* custom = extInstSlots[size_t(t)].published.load()) return custom;
+    if (auto* custom = blockInstruments[size_t(t)]) return custom;
     return cur && t < cur->song.nTracks ? cur->song.tracks[size_t(t)].hosted.get() : nullptr;
 }
 

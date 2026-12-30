@@ -1212,6 +1212,7 @@ private:
     std::atomic<bool> parallelOn { false };
     std::array<std::vector<std::unique_ptr<VoiceBlock>>, kMaxDagWorkers + 1> workerVblocks;
     std::array<ExternalSlot, numTracks> extInstSlots {};
+    std::array<ExternalHostSlot*, numTracks> blockInstruments {}; // borrowed during renderEpoch
     std::atomic<bool> extAny { false };
     std::atomic<uint64_t> renderEpoch { 0 }; // odd while rendering
     struct RetiredSlot { uint64_t epoch; std::shared_ptr<ExternalHostSlot> slot; };

@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -285,6 +286,43 @@ static void testPageSong(Suite& t) {
 } // namespace
 
 int main(int argc, char** argv) {
+    // tests/s88-admission.test.mjs supplies exactly the same documents to both builds.
+    if (argc == 2 && std::string(argv[1]) == "--admission") {
+        Studio st;
+        st.prepare(48000, 512);
+        for (std::string line; std::getline(std::cin, line);) {
+            const Json row = Json::parse(line);
+            const auto& song = row["song"];
+            const auto& base = row["base"];
+            Json result = Json::object();
+            auto reset = [&] { if (!st.setSong(base, true)) std::abort(); };
+            reset();
+            result.set("setSong", st.setSong(song));
+            reset();
+            result.set("replaceSong", st.replaceSong(song));
+            reset();
+            result.set("ownSong", st.ownSong(song));
+            reset();
+            result.set("pageSong", st.pageSong(song.dump(), st.songVersion()));
+            reset();
+            for (bool values : {false, true}) {
+                const auto before = st.song().dump();
+                const bool ok = values ? st.setValues(row["edits"]) : st.editSong(row["edits"]);
+                result.set(values ? "setValues" : "editSong", ok);
+                if (!ok && st.song().dump() != before) std::abort();
+                reset();
+            }
+            // JUCE retains a refused session for lossless re-save, without publishing it.
+            if (!st.restoreSong(song.dump())) std::abort();
+            result.set("restoreSong", !Json::parse(st.pageSong())["refused"].integer());
+            reset();
+            st.restorePage(song.dump(), {});
+            if (st.pageText() != song.dump()) std::abort();
+            result.set("restorePage", Json::parse(st.pageSong()).has("song"));
+            std::cout << result.dump() << '\n';
+        }
+        return 0;
+    }
     Suite suite("s88stateroundtrip");
     suite.add("factory-songs-bit-identical", testFactorySongRoundTrip);
     suite.add("adversarial-json-resilience", testAdversarialJson);

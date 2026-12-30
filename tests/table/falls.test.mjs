@@ -14,9 +14,27 @@ function wear(e, slot, what) {
 /** @param {FallEngine} e */
 const state = e => e.status().tabletop;
 
+/** @param {number[] | undefined} before @param {number[] | undefined} after @param {boolean} piano */
+function compareFrame(before, after, piano) {
+  assert(before && after, 'missing frame');
+  assert.equal(after[2], before[2]);
+  for (const i of [2, 3, 4, 5, 6, 7, 8, 9, ...(piano ? [14] : [])]) {
+    const a = before[i], b = after[i];
+    assert(typeof a === 'number' && Number.isFinite(a) && typeof b === 'number' && Number.isFinite(b), 'frame field ' + i);
+    // At rest the piano frame energy measures its mass at this height.
+    assert(Math.abs(a - b) < (i === 14 ? 2 : i < 6 ? .1 : .001), [before, after].join(' / '));
+  }
+}
+
+test('a truncated frame cannot stand in for a resting body', () => {
+  const rest = [0, 1, -2, ...Array(12).fill(0)];
+  assert.throws(() => compareFrame(rest, rest.slice(0, 9), false));
+  assert.throws(() => compareFrame(rest.slice(0, 14), rest, true));
+});
+
 // Keep only the scars. Replaying the throws would hide a failed restoration.
 /** @param {{ things: { kind: string }[]; flings?: unknown[] }} s @param {FallEngine} e @param {number[]} slots */
-async function reopen(s, e, slots) {
+async function reopen(s, e, slots, mounted = false) {
   /** @type {{ WORN: string[]; state(x: object): object; shards(x: unknown): unknown; more(t: object, slot: number): number[]; acts: { scars(saved: object, o: object): object } }} */
   const TT = Object(T);
   let saved = TT.state({ ...s, flings: [] });
@@ -34,12 +52,11 @@ async function reopen(s, e, slots) {
     /** @param {{ bodies: number[][] }} q */
     const frame = q => q.bodies.find(b => b[1] === slot && (b[2] ?? 0) <= -2);
     const before = frame(state(e)), after = frame(t);
-    assert.equal(after?.[2], before?.[2]);
-    if (before && after) for (let i = 3; i < 10; i++)
-      assert(Math.abs((before[i] ?? 0) - (after[i] ?? 0)) < (i < 6 ? .1 : .001), [before, after].join(' / '));
+    if (mounted) {
+      assert.equal(before, undefined);
+      assert.equal(after, undefined);
+    } else compareFrame(before, after, s.things[slot]?.kind === 'piano');
     if (s.things[slot]?.kind === 'piano') {
-      // At rest the frame energy measures its mass at this height.
-      if (before && after) assert(Math.abs((after[14] ?? 0) - (before[14] ?? 0)) < 2, [after[14], before[14]].join(' / '));
       assert.deepEqual(t.damage[slot], state(e).damage[slot]);
       /** @param {{ bodies: number[][] }} q */
       const shapes = q => q.bodies.filter(b => b[1] === slot && (b[2] ?? 0) >= 0)
@@ -231,7 +248,7 @@ test('the long volley marks and weakens the piano without breaking a leg', async
   assert.equal(t.things[0][5], 0);
   assert(!t.bodies.some(b => b[2] === -3));
   assert(wear(there, 0, 'leg').some(loss => loss > 90));
-  await reopen(s, there, [0]);
+  await reopen(s, there, [0], true);
   assert(wear(there, 0, 'string').length > 0);
   assert(t.bodies.some(b => b[1] === 0 && [5, 6].includes(b[2])));
   const jump = await start(s, { ...options, from: 21 });

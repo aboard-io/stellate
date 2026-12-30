@@ -12,8 +12,8 @@ const paramCache = new Map();
 /** @typedef {{ id: number; name?: string; unit?: string; value?: number; displayText?: string }} PluginParam */
 /** @typedef {{ slot: number; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; params?: Record<string, number> }} HostedPlugin */
 /** @typedef {{ U: { t: number }; act: (id: string, args?: object, merge?: string) => void; say: (text: string) => void; enter?: (where: string) => void }} PluginG */
-/** @type {{ t: number; slot: number; index: number } | null} */
-let learning = null; // { t, slot, index }
+/** @type {{ t: number; slot: number; index: number; isInstrument: boolean; slotId: string } | null} */
+let learning = null;
 
 document.head.append(h('style', null, `
 .hp-list { display: flex; flex-direction: column; gap: 8px }
@@ -51,16 +51,19 @@ if (M.host && typeof M.host.onEvent === 'function') {
   M.host.onEvent((/** @type {{ type?: string; slotId?: string; paramId?: number; name?: string } | null | undefined} */ ev) => {
     if (!ev) return;
     if (ev.type === 'crashed' && typeof ev.slotId === 'string') {
-      const m = /^t(\d+)\.p(\d+)$/.exec(ev.slotId);
-      if (m && m[1] != null && m[2] != null) window.S88C?.exec('plugin.state', { t: +m[1], slot: +m[2], state: 'Crashed' });
+      const m = /^t(\d+)\.(?:inst|p(\d+))$/.exec(ev.slotId);
+      if (!m?.[1]) return;
+      const t = +m[1];
+      const slot = m[2] == null ? S().tracks[t]?.extPlugins?.find((/** @type {HostedPlugin} */ p) => p.isInstrument)?.slot : +m[2];
+      if (slot != null) window.S88C?.exec('plugin.state', { t, slot, isInstrument: m[2] == null, state: 'Crashed' });
       return;
     }
-    if (learning && ev.type === 'paramTouched' && ev.slotId === ('t' + learning.t + '.p' + learning.slot)) {
+    if (learning && ev.type === 'paramTouched' && ev.slotId === learning.slotId) {
       const target = learning;
       learning = null;
       window.S88C?.exec('plugin.macroMap', {
-        t: target.t, slot: target.slot, index: target.index,
-        paramId: (ev.paramId ?? 0) | 0, name: ev.name || msg('plugins-param-n', { id: ev.paramId ?? 0 }),
+        t: target.t, slot: target.slot, isInstrument: target.isInstrument, index: target.index,
+        paramId: ev.paramId ?? 0, name: ev.name || msg('plugins-param-n', { id: ev.paramId ?? 0 }),
       });
     }
   });
@@ -77,7 +80,7 @@ const statusText = p => {
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p @param {Element} box @param {string} filterText */
 const renderParamList = (g, t, p, box, filterText) => {
   const { act, say } = g;
-  const slotId = 't' + t + '.p' + p.slot;
+  const slotId = M.pluginAddress(t, p), target = { t, slot: p.slot, isInstrument: !!p.isInstrument };
   /** @type {PluginParam[]} */
   const list = paramCache.get(slotId) || [];
   const q = String(filterText || '').trim().toLowerCase();
@@ -89,7 +92,7 @@ const renderParamList = (g, t, p, box, filterText) => {
       h('input', {
         type: 'range', min: 0, max: 100, step: 1, value: Math.round(val * 100),
         'aria-label': pr.name || msg('plugins-param-n', { id: pr.id }),
-        oninput: (/** @type {Event} */ e) => { const v = e.target instanceof HTMLInputElement ? +e.target.value : 0; act('plugin.param', { t, slot: p.slot, paramId: pr.id | 0, value: v / 100, name: pr.name }, 'pparam:' + slotId + ':' + pr.id); },
+        oninput: (/** @type {Event} */ e) => { const v = e.target instanceof HTMLInputElement ? +e.target.value : 0; act('plugin.param', { ...target, paramId: pr.id, value: v / 100, name: pr.name }, 'pparam:' + slotId + ':' + pr.id); },
       }),
       h('span', { class: 'hp-pval' }, pr.displayText || (pr.unit ? Math.round(val * 100) + ' ' + pr.unit : msg('plugins-percent', { value: Math.round(val * 100) }))),
       h('button', {
@@ -107,7 +110,7 @@ const renderParamList = (g, t, p, box, filterText) => {
         type: 'button', class: 'hp-learn',
         onclick: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLElement) menu(e.currentTarget, Array.from({ length: 8 }, (_, idx) => ({
           label: msg('plugins-macro', { index: idx + 1 }),
-          go: () => act('plugin.macroMap', { t, slot: p.slot, index: idx, paramId: pr.id | 0, name: pr.name || msg('plugins-param-n', { id: pr.id }) }),
+          go: () => act('plugin.macroMap', { ...target, index: idx, paramId: pr.id, name: pr.name || msg('plugins-param-n', { id: pr.id }) }),
         })), { label: msg('plugins-map-to-macro') }); },
       }, msg('plugins-map')));
   });
@@ -117,7 +120,7 @@ const renderParamList = (g, t, p, box, filterText) => {
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p */
 const renderCard = (g, t, p) => {
   const { act, say } = g;
-  const slotId = 't' + t + '.p' + p.slot;
+  const slotId = M.pluginAddress(t, p), target = { t, slot: p.slot, isInstrument: !!p.isInstrument };
   const name = p.name || p.pluginId || msg('plugins-external-plugin');
   const pick = p.isInstrument && window.S88InstrumentName?.button(t, name);
   const macros = Array.isArray(p.macros) ? p.macros : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
@@ -140,7 +143,7 @@ const renderCard = (g, t, p) => {
     h('div', { class: 'hp-macros' },
       Array.from({ length: 8 }, (_, i) => {
         const val = macros[i] ?? 0.5;
-        const isLearning = !!(learning && learning.t === t && learning.slot === p.slot && learning.index === i);
+        const isLearning = !!(learning && learning.slotId === slotId && learning.index === i);
         return h('label', { class: 'hp-mac' },
           h('span', null,
             h('em', { style: { fontStyle: 'normal' } }, names[i] || msg('plugins-m', { index: (i + 1) })),
@@ -150,7 +153,7 @@ const renderCard = (g, t, p) => {
               'aria-pressed': String(isLearning),
               onclick: (/** @type {Event} */ e) => {
                 e.preventDefault();
-                learning = isLearning ? null : { t, slot: p.slot, index: i };
+                learning = isLearning ? null : { ...target, index: i, slotId };
                 if (e.currentTarget instanceof Element) e.currentTarget.classList.toggle('on', !isLearning);
                 if (!isLearning) say(msg('plugins-touch-to-map', { index: i + 1 }));
               },
@@ -163,7 +166,7 @@ const renderCard = (g, t, p) => {
             step: 1,
             value: Math.round(val * 100),
             'aria-label': msg('plugins-macro-of', { plugin: p.name || msg('plugins-plugin'), macro: names[i] || msg('plugins-macro', { index: i + 1 }) }),
-            oninput: (/** @type {Event} */ e) => { const v = e.target instanceof HTMLInputElement ? +e.target.value : 0; act('plugin.macro', { t, slot: p.slot, index: i, value: v / 100 }, 'pmac' + slotId + i); },
+            oninput: (/** @type {Event} */ e) => { const v = e.target instanceof HTMLInputElement ? +e.target.value : 0; act('plugin.macro', { ...target, index: i, value: v / 100 }, 'pmac' + slotId + i); },
           }));
       })),
     h('div', { class: 'hp-actions' },
@@ -174,7 +177,7 @@ const renderCard = (g, t, p) => {
             'data-k': 'hp-reload-' + p.slot,
             onclick: async () => {
               const r = M.host?.reloadPlugin ? await M.host.reloadPlugin(slotId) : { ok: true };
-              act('plugin.state', { t, slot: p.slot, state: r && r.ok !== false ? 'Live' : 'Crashed' });
+              act('plugin.state', { ...target, state: r && r.ok !== false ? 'Live' : 'Crashed' });
               say(r && r.ok !== false ? msg('plugins-plugin-reloaded') : (r && r.error) || msg('plugins-reload-failed'));
             },
           }, msg('plugins-reload'))
@@ -209,17 +212,17 @@ const renderCard = (g, t, p) => {
           const next = !p.preferFreeze;
           let frozenMediaId, frozenHash;
           if (next) {
-            const r = M.host?.freezeSlot ? await M.host.freezeSlot(t, p.slot) : await M.host?.freezeTrack?.(t);
+            const r = M.host?.freezeSlot ? await M.host.freezeSlot(t, p.slot, !!p.isInstrument) : await M.host?.freezeTrack?.(t);
             if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen'));
             frozenMediaId = r.frozenMediaId;
             frozenHash = r.frozenHash;
           }
-          act('plugin.freeze', { t, slot: p.slot, frozen: next, ...(frozenMediaId != null ? { frozenMediaId } : {}), ...(frozenHash ? { frozenHash } : {}) });
+          act('plugin.freeze', { ...target, frozen: next, ...(frozenMediaId != null ? { frozenMediaId } : {}), ...(frozenHash ? { frozenHash } : {}) });
           say(next ? msg('plugins-frozen-stem-active-for-web-playback') : msg('plugins-switched-back-to-live-plugin'));
         },
       }, p.preferFreeze ? msg('plugins-unfreeze') : msg('plugins-freeze-for-web')),
-      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', { t, slot: p.slot }) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
-      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', { t, slot: p.slot }) }, msg('app-remove'))),
+      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', target) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
+      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', target) }, msg('app-remove'))),
     paramsPanel);
 };
 
