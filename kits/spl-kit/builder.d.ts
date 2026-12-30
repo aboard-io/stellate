@@ -59,7 +59,7 @@ export interface AppBlueprintMeta {
   readonly kits: readonly string[];
 }
 
-/** Voice definitions inside an app blueprint. */
+/** A blend of two factory voices played through a resonator. */
 export interface AppVoiceFactory {
   readonly kind: 'factory';
   readonly id: string;
@@ -70,6 +70,7 @@ export interface AppVoiceFactory {
   readonly resonator: string;
 }
 
+/** A physical model assembled from an exciter, a body and a radiator. */
 export interface AppVoiceModel {
   readonly kind: 'model';
   readonly id: string;
@@ -81,6 +82,7 @@ export interface AppVoiceModel {
   readonly ring: number;
 }
 
+/** A modular voice defined by its modules and the cables between them. */
 export interface AppVoiceRack {
   readonly kind: 'rack';
   readonly id: string;
@@ -89,6 +91,7 @@ export interface AppVoiceRack {
   readonly cables: readonly string[];
 }
 
+/** A synth preset with filter and drive settings. */
 export interface AppVoiceSynth {
   readonly kind: 'synth';
   readonly id: string;
@@ -99,6 +102,7 @@ export interface AppVoiceSynth {
   readonly drive: number;
 }
 
+/** A voice in an app blueprint. Use `kind` to select its settings. */
 export type AppVoice = AppVoiceFactory | AppVoiceModel | AppVoiceRack | AppVoiceSynth;
 
 /** Effect Lab insert inside an app blueprint. */
