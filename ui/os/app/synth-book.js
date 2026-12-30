@@ -47,7 +47,13 @@ C.defs('synthbook', [
     tip: 'Play a note of the open page, until up lets it go', gen: () => ({ value: 60, up: true }), run: async (/** @type {any} */ _c, /** @type {any} */ a) => { if (a.up) Desk.lift(a.value); else await Desk.strike(a.value); return null; } },
   { id: 'synthbook.use', args: { t: 'int?' }, label: 'USE IN THE SONG', icon: 'star', writes: ['tracks', 'micro', 'racks', 'tables', 'buses', 'labs', 'machine', 'scenes', 'bpm', 'swing'], when: (/** @type {any} */ c, /** @type {any} */ a) => !!Desk.page && !!c.s.tracks[a.t ?? c.t], whyNot: () => (Desk.page ? 'There is no such track' : NOPAGE),
     tip: 'Put the open page on the track as its dials stand: a sound in the place of the one there, an effect after those there', gen: () => ({ t: 0 }),
-    run: async (/** @type {any} */ c, /** @type {any} */ a) => { const t = a.t ?? c.t, name = Desk.page.title; try { const ops = await W.S88SynthbookPlay.opsOf(Desk.page, Desk.turned, W.S88.song, t); Host.say(W.S88L10n.t('synthbook-is-on-track', { name, track: t + 1 })); return ops; } catch (e) { Host.say(String(/** @type {any} */ (e).message || e)); return false; } } },
+    run: async (/** @type {any} */ c, /** @type {any} */ a) => {
+      const t = a.t ?? c.t, name = Desk.page.title;
+      try {
+        const song = W.S88.song, ops = await W.S88SynthbookPlay.opsOf(Desk.page, Desk.turned, song, t);
+        if (!ops.length || song.tracks[t] !== W.S88.song.tracks[t] || song.micro !== W.S88.song.micro) return false;
+        return W.S88App.sayOnEdit(ops, W.S88L10n.t('synthbook-is-on-track', { name, track: t + 1 }));
+      } catch (e) { Host.say(String(/** @type {any} */ (e).message || e)); return false; } } },
   { id: 'synthbook.sketch', args: { value: 'bool?' }, label: 'HAND-SKETCHED', icon: 'pencil', writes: [], toggles: true, on: () => !plain.on, tip: 'Draw the Synth Book by hand, or in clean lines and plain type. It is remembered',
     gen: () => ({ value: true }), run: (/** @type {any} */ _c, /** @type {any} */ a) => { plain.on = !(a.value ?? plain.on); Desk.told('sketch'); return null; } },
   { id: 'synthbook.record', args: { value: 'str', stay: 'bool?' }, label: 'OPEN A RECORD', icon: 'jump', writes: [],

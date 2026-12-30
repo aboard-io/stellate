@@ -32,7 +32,12 @@ const made = async id => {
 const of = (/** @type {any} */ item, /** @type {any} */ data) => ({ name: item.name, of: item.of || '', machine: data.id === 'drums', ops: (/** @type {any} */ s, /** @type {number} */ t) => {
   const { inserts, beat, ...rest } = data, r = H().presetOps(s, t, rest); if (r.error) return r;
   // (a cabinet's own springs and repeats come with it, before the track's effects, which stay)
-  const own = (inserts || []).filter(H().brought), last = O.applyAll(s, r.ops).tracks[t]; if (own.length) r.ops.push(O.set(['tracks', t, 'inserts'], own.concat((last.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !H().brought(q)))));
+  const own = (inserts || []).filter(H().brought), last = O.applyAll(s, r.ops).tracks[t];
+  if (own.length) {
+    const next = own.concat((last.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !H().brought(q)));
+    if (next.length <= 15) { const grid = M.gridOf(last, next); r.ops.push(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins)); }
+    else r.ops.push(O.set(['tracks', t, 'inserts'], next));
+  }
   // (a drum machine's beat is part of what was kept, for a clip that has none yet)
   const k = last.cur || 0, p = last.patterns[k]; if (beat && p && !p.notes.length) r.ops.push(O.set(['tracks', t, 'patterns', k, 'len'], beat.len), O.set(['tracks', t, 'patterns', k, 'notes'], beat.notes));
   return r; } });
@@ -60,7 +65,7 @@ const nameOf = (/** @type {string} */ id) => kept(id)?.name || (P().entry(String
 const near = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const q = now(c, a), l = q ? P().list(q.of) : [], t = at(c, a), id = coming && coming.t === t ? coming.id : q?.id, i = l.findIndex((/** @type {any} */ x) => x.id === id); return l.length > 1 || l.length && i < 0 ? l[i < 0 ? (a.by < 0 ? l.length - 1 : 0) : (i + (a.by < 0 ? -1 : 1) + l.length) % l.length] : null; };
 /** what track T plays, as NAME of the library: { item } or { error } */
 const itemOf = (/** @type {any} */ s, /** @type {number} */ t, /** @type {string} */ name, /** @type {string} */ whose) => H().itemOf(s, t, name, { of: whose }, (/** @type {any} */ d) => {
-  d.of = whose; if (d.inserts) d.inserts = d.inserts.filter(H().brought);
+  d.of = whose; if (d.inserts) { d.inserts = d.inserts.filter(H().brought); delete d.joins; }
   const p = d.id === 'drums' && (s.tracks[t].patterns[s.tracks[t].cur || 0] || null); if (p && p.notes.length) d.beat = { len: p.len, notes: O.clone(p.notes) };
 });
 /** the track said to be ID now, as it stands */

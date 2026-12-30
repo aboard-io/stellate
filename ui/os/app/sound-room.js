@@ -175,7 +175,8 @@ const pattern = (/** @type {number} */ len, /** @type {any[]} */ notes) => Objec
 function track(q, len, prog, i) {
   const lib = q.sound ? L.presetNamed('patches', q.sound) : null, patch = M.patch(lib && L.patchFrom ? L.patchFrom(lib) : q.patch), own = lib ? patch.gain || 0 : 0, db = own + q.db;
   patch.gain = clamp(db, -24, 24); const tr = copy(empty); // (under the trim's reach the fader does the rest: its law is the square of its place)
-  Object.assign(tr, { name: q.name, patch, pan: q.pan || 0, level: db < -24 ? 80 * 10 ** ((db + 24) / 40) : 80, sends: tr.sends.map((/** @type {number} */ x, /** @type {number} */ k) => (q.sends || [])[k] || 0), inserts: q.prog ? [M.insert({ type: 'USER', prog, mix: 100, on: 1, p: (q.p || []).concat(Array(Math.max(0, 4 - (q.p || []).length)).fill(50)) })] : [], cur: 0, div: 1, color: M.COLORS[i % 8] });
+  const chain = q.prog ? M.gridOf(null, [M.insert({ type: 'USER', prog, mix: 100, on: 1, p: (q.p || []).concat(Array(Math.max(0, 4 - (q.p || []).length)).fill(50)) })]) : { inserts: [] };
+  Object.assign(tr, { name: q.name, patch, pan: q.pan || 0, level: db < -24 ? 80 * 10 ** ((db + 24) / 40) : 80, sends: tr.sends.map((/** @type {number} */ x, /** @type {number} */ k) => (q.sends || [])[k] || 0), ...chain, cur: 0, div: 1, color: M.COLORS[i % 8] });
   if (q.eq) tr.eq = q.eq; else delete tr.eq;
   tr.patterns = [pattern(len, q.notes)]; return tr;
 }

@@ -138,12 +138,14 @@ function liveError(c, a) {
   const tr = c.s.tracks[a.t ?? c.t], list = slots(tr);
   if (!tr) return msg('notice-no-bar');
   if (!knows()) return msg('notice-no-engine');
+  if (!list.some(x => x?.type === TYPE) && A.insertFree(list) >= 15) return 'The grid holds 15 effects.';
   return '';
 }
 function live(c, a) {
   const how = store.read(c.s), t = a.t ?? c.t;
   return A.insertOps(t, list => {
     const at = list.findIndex(x => x?.type === TYPE), x = M.insert({ type: TYPE });
+    if (at >= 0) x.cell = list[at]?.cell;
     x.p = [Math.round(how.early * 16), how.damage, how.water, how.tone, how.soft, how.level].map(Math.round);
     list[at < 0 ? A.insertFree(list) : at] = x;
     return list;
@@ -177,7 +179,7 @@ C.defs('notice', [
   { id: 'notice.stop', args: {}, gen: () => null, ...say('stop'), run() { if (sounding()) Desk.stop(); } },
   { id: 'notice.print', args: { t: 'int?', from: 'int?', to: 'int?' }, ...say('print'),
     when: (c, a) => !printError(c, a), whyNot: printError, gen: () => null, run: print },
-  { id: 'notice.live', args: { t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert'], ...say('live'),
+  { id: 'notice.live', args: { t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.joins', 'tracks.*.insert'], ...say('live'),
     when: (c, a) => !liveError(c, a), whyNot: liveError, gen: () => ({}), run: live },
   { id: 'notice.set', args: { key: 'str', value: 'num' }, writes: ['labs'], ...say('set'),
     when: (c, a) => !setError(c, a), whyNot: setError, gen: () => ({ key: 'early', value: 1 }),

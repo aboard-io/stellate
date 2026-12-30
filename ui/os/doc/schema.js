@@ -150,7 +150,7 @@ function build(M) {
       frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true });
-  const insert = obj({ ext:plugin, cell: int(0, 14, 0),
+  const insert = obj({ ext:plugin, cell: int(0, 14, 0), rack: bit(0), // (rack: it came with the track's rack, and goes with it)
     send: int(0, 3, 0), threshold: num(-60, 0, -24), hears: bit(),
     pattern: int(0, 65535, 4369), length: int(1, 16, 16), sendSteps: arr(int(0,3,0),0,16),
     type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
@@ -175,12 +175,12 @@ function build(M) {
       [track, ...(track.sounds || [])].forEach((sound, i) => {
         const path = i ? ['tracks', t, 'sounds', i - 1] : ['tracks', t];
         sound.kit?.forEach((/** @type {{ strip?: PadStrip | null } | null | undefined} */ pad, /** @type {number} */ p) => {
-          if (pad?.strip?.inserts) visit([...path, 'kit', p, 'strip', 'inserts'], pad.strip.inserts);
+          if (pad?.strip?.inserts || pad?.strip?.joins?.length) visit([...path, 'kit', p, 'strip', 'inserts'], pad.strip.inserts || []);
         });
       });
     });
     song.buses?.forEach((/** @type {Bus} */ bus, /** @type {number} */ b) => visit(['buses', b, 'inserts'], bus.inserts || []));
-    if (song.mix?.inserts) visit(['mix', 'inserts'], song.mix.inserts);
+    if (song.mix?.inserts || song.mix?.joins?.length) visit(['mix', 'inserts'], song.mix.inserts || []);
     song.loss?.forEach((/** @type {LossRoute} */ loop, /** @type {number} */ i) => {
       if (loop?.inserts) visit(['loss', i, 'inserts'], loop.inserts);
     });
@@ -784,20 +784,25 @@ function build(M) {
     if (path[0] === 'tracks' && typeof path[1] === 'number') {
       const tr = s.tracks?.[path[1]];
       if (path[2] === 'kit' && typeof path[3] === 'number') return tr?.kit?.[path[3]]?.strip;
-      if (path[2] === 'sounds' && typeof path[3] === 'number' && typeof path[5] === 'number') return tr?.sounds?.[path[3]]?.kit?.[path[5]]?.strip;
-      return tr;
+      if (path[2] === 'sounds' && typeof path[3] === 'number' && path[4] === 'kit' && typeof path[5] === 'number') return tr?.sounds?.[path[3]]?.kit?.[path[5]]?.strip;
+      if (path.length === 2 || path[2] === 'inserts' || path[2] === 'joins') return tr;
     }
     return undefined;
   }
   S.insertOwner = insertOwner;
+  /** @param {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} owner @param {Path} path @param {string[]} errs */
+  function checkGridOwner(owner, path, errs) {
+    const list = owner?.inserts || [];
+    if (list.length > 15) { errs.push(path.join('.') + ' The grid holds 15 effects.'); return; }
+    if (!owner?.joins) return;
+    const why = M.gridError({ inserts: list, joins: owner.joins });
+    if (why) errs.push(path.join('.') + ' ' + why);
+  }
   function gridsHold(/** @type {SongData | RawSong} */ s, /** @type {string[]} */ errs) {
     if (errs.length) return;
-    S.forEachInsertChain(s,(path,list)=>{
-      if (path[0]==='loss' || !list.length) return;
-      const owner=insertOwner(s, path);
-      if (!owner?.joins) return;
-      const why=M.gridError({ inserts: owner.inserts || [], joins: owner.joins });
-      if (why) errs.push(path.join('.')+' '+why);
+    S.forEachInsertChain(s, path => {
+      if (path[0] === 'loss') return;
+      checkGridOwner(insertOwner(s, path), path, errs);
     });
   }
   S.invariants = (s, errs = []) => {
@@ -814,6 +819,79 @@ function build(M) {
     return errs;
   };
   /** patterns, and lists of them, that were found right @type {WeakSet<object>} */ const right = new WeakSet();
+  /** containers whose insert grids were found right (immutable store documents only) @type {WeakSet<object>} */ const rightGrid = new WeakSet();
+  /** (inserts, joins) pairs already validated @type {WeakMap<object, WeakSet<object>>} */ const rightPair = new WeakMap();
+  /** @param {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} owner @param {Path} path @param {string[]} errs */
+  function stripGridHolds(owner, path, errs) {
+    if (!owner) return;
+    const list = owner.inserts;
+    if (!list?.length) {
+      if (owner.joins?.length) checkGridOwner(owner, path, errs);
+      return;
+    }
+    const joins = owner.joins;
+    if (joins && rightPair.get(list)?.has(joins)) return;
+    const from = errs.length;
+    checkGridOwner(owner, path, errs);
+    if (errs.length === from && joins) {
+      let seen = rightPair.get(list);
+      if (!seen) rightPair.set(list, seen = new WeakSet());
+      seen.add(joins);
+    }
+  }
+  /** @param {readonly ({ strip?: { inserts?: Insert[]; joins?: LabJoin[] } | null } | null | undefined)[] | undefined} kit @param {Path} base @param {string[]} errs */
+  function kitGridsHold(kit, base, errs) {
+    if (!Array.isArray(kit) || rightGrid.has(kit)) return;
+    const from = errs.length;
+    for (let p = 0; p < kit.length; ++p) {
+      const strip = kit[p]?.strip;
+      if (!strip || rightGrid.has(strip)) continue;
+      const before = errs.length;
+      stripGridHolds(strip, [...base, 'kit', p, 'strip', 'inserts'], errs);
+      if (errs.length === before) rightGrid.add(strip);
+    }
+    if (errs.length === from) rightGrid.add(kit);
+  }
+  /** @param {SongData | RawSong} s @param {string[]} errs */
+  function gridsHoldCached(s, errs) {
+    if (errs.length) return;
+    if (Array.isArray(s.tracks) && !rightGrid.has(s.tracks)) {
+      const fromTracks = errs.length;
+      for (let t = 0; t < s.tracks.length; ++t) {
+        const tr = s.tracks[t];
+        if (!tr || rightGrid.has(tr)) continue;
+        const fromTr = errs.length;
+        stripGridHolds(tr, ['tracks', t, 'inserts'], errs);
+        if (tr.kit) kitGridsHold(tr.kit, ['tracks', t], errs);
+        if (Array.isArray(tr.sounds) && !rightGrid.has(tr.sounds)) {
+          const fromSounds = errs.length;
+          for (let i = 0; i < tr.sounds.length; ++i) {
+            const sound = tr.sounds[i];
+            if (sound?.kit) kitGridsHold(sound.kit, ['tracks', t, 'sounds', i], errs);
+          }
+          if (errs.length === fromSounds) rightGrid.add(tr.sounds);
+        }
+        if (errs.length === fromTr) rightGrid.add(tr);
+      }
+      if (errs.length === fromTracks) rightGrid.add(s.tracks);
+    }
+    if (Array.isArray(s.buses) && !rightGrid.has(s.buses)) {
+      const fromBuses = errs.length;
+      for (let b = 0; b < s.buses.length; ++b) {
+        const bus = s.buses[b];
+        if (!bus || rightGrid.has(bus)) continue;
+        const before = errs.length;
+        stripGridHolds(bus, ['buses', b, 'inserts'], errs);
+        if (errs.length === before) rightGrid.add(bus);
+      }
+      if (errs.length === fromBuses) rightGrid.add(s.buses);
+    }
+    if (s.mix && !rightGrid.has(s.mix)) {
+      const before = errs.length;
+      stripGridHolds(s.mix, ['mix', 'inserts'], errs);
+      if (errs.length === before) rightGrid.add(s.mix);
+    }
+  }
   /** what the form was found right with: its lists themselves, and how many patterns and sounds each track has @type {any[] | null} */
   let form = null;
   /** @param {any} s @returns {any[]} */
@@ -830,7 +908,7 @@ function build(M) {
     const problem = S.inputError(s);
     if (problem) errs.push(problem);
     ownTheory(s, errs);
-    gridsHold(s,errs);
+    gridsHoldCached(s, errs);
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
       if (!t || !Array.isArray(t.patterns)) return;
       trackHolds(t, i, errs);
