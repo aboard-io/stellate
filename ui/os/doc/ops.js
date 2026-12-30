@@ -241,15 +241,25 @@ const move = (path, at, n, to) => ({ op: 'move', path, at, n, to });
 /** @type {S88OpsApi['describe']} */
 const describe = op => op.op + ' ' + op.path.join('.') + (op.op === 'splice' ? ` @${op.at} -${op.n} +${(op.items || []).length}` : op.op === 'move' ? ` @${op.at} x${op.n} ->${op.to}` : '');
 
+/** @param {Path} path */
+function soundBoundary(path) {
+  if (!path.length) return true;
+  if (path[0] !== 'tracks') return false;
+  if (path.length === 1) return true;
+  if (!Number.isInteger(path[1])) return false;
+  if (path.length === 2) return true;
+  const unit = path[2] === 'units';
+  if (unit && typeof path[3] !== 'string') return false;
+  const field = unit ? 4 : 2;
+  if (path.length === field + 1) return ['patch','kit','sounds'].includes(String(path[field]));
+  return path.length === field + 2 && path[field] === 'kit' && Number.isInteger(path[field+1]);
+}
 /** @type {S88OpsApi['replaceSound']} */
 const replaceSound = (path,value) => {
   // Only a document, track, sound bank, patch, kit or pad can be loaded.
   // Keep a caller's shared path from redirecting a marked op to a field.
   const op = set(path.slice(), value);
-  const field = path[2] === 'units' ? 4 : 2;
-  if (!path.length || path[0] === 'tracks' && (path.length <= 2 ||
-      path.length === field + 1 && ['patch','kit','sounds'].includes(String(path[field])) ||
-      path.length === field + 2 && path[field] === 'kit' && typeof path[field+1] === 'number')) {
+  if (soundBoundary(path)) {
     Object.freeze(op.path);
     loads.add(Object.freeze(op));
   }
