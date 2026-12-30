@@ -463,7 +463,7 @@ C.defs('notes', [
       const l = takesOf(c.t,c.p), before = notesOf(rec.was,c.t,c.p) || [];
       const view = a.heardAt != null && window.S88Heard.view(c.s, c.tr, a.heardAt);
       const played = a.i == null ? l.flat() : l[a.i];
-      const take = view ? view.written(played) : { notes: played };
+      const take = view ? view.written(played) : { notes: played, missed: false };
       if (take.missed) H.say(/** @type {any} */ (window).S88L10n.t('notes-nearest'));
       const notes = before.concat(take.notes).sort((x,y) => x.s - y.s).map(n => M.note(n));
       rec.by = a.i ?? -1;

@@ -403,7 +403,39 @@ static bool admittedRow(const Json& row) {
     for(const auto& slot:row.items()) if(!admittedLab(slot)) return false;
     return true;
 }
+static bool admittedTrack(const Json& tr) {
+    auto patch = [](const Json& p) {
+        for (const auto& op : p["ops"].items()) {
+            const int w = op["wave"].integer();
+            if (op["type"].str() == "OSC" && w >= 8 && w <= 10) return false;
+        }
+        return true;
+    };
+    auto sound = [&](const Json& s) {
+        if (!patch(s["patch"])) return false;
+        for (const auto& pad : s["kit"].items()) if (!patch(pad)) return false;
+        return true;
+    };
+    if (!tr.isObject() || tr["mode"].num() == 2 || !sound(tr)) return false;
+    for (const auto& alt : tr["sounds"].items()) if (!sound(alt)) return false;
+    for (const auto& p : tr["patterns"].items()) {
+        if (p.has("notes") && !p["notes"].isArray()) return false;
+        for (const auto& sub : p["subs"].items()) for (const auto& var : sub["vars"].items())
+            if (var.has("notes") && !var["notes"].isArray()) return false;
+    }
+    return true;
+}
+static bool admittedFormat(const Json& doc) {
+    const auto& v = doc["v"];
+    if (doc.has("v") && (v.type() != Json::Type::Number || v.num() < 2 ||
+        v.num() > songFormat || v.num() != std::floor(v.num()))) return false;
+    const auto& tracks = doc["tracks"];
+    if (!tracks.isArray() || !tracks.size() || tracks.size() > numTracks) return false;
+    for (const auto& tr : tracks.items()) if (!admittedTrack(tr)) return false;
+    return true;
+}
 static bool admittedDocument(const Json& doc) {
+    if (!admittedFormat(doc)) return false;
     if(!admittedRow(doc["mix"]["inserts"])) return false;
     for(auto name:{"tracks","buses","loss"}) for(const auto& tr:doc[name].items()) {
         if(!admittedRow(tr["inserts"])) return false;
@@ -446,7 +478,61 @@ static bool replaceRows(const Json& edits, const Json& doc, Song& last, Engine& 
     return true;
 }
 
+static bool editItem(const Json& in, const Json& key) {
+    return key.isNumber() && in.isArray() && key.num() >= 0 && key.num() < double(in.size());
+}
+// Walk again for each change: one may have replaced the parent of the next.
+static Json* editParent(Json& root, const Json& path, size_t start = 0) {
+    Json* at = &root;
+    for (size_t i = start; at && i+1 < path.size(); ++i) {
+        const auto& key = path[i];
+        if (key.isString() && at->isObject()) at = at->find(key.str());
+        else if (editItem(*at, key)) at = &at->at(size_t(key.num()));
+        else return nullptr;
+    }
+    return at;
+}
+static void applyEdit(Json& root, const Json& e, size_t start = 0) {
+    const auto& path = e[0];
+    Json* in = editParent(root, path, start);
+    if (!in) return;
+    const auto& key = path[path.size()-1];
+    if (key.isString() && in->isObject()) {
+        if (e.size() > 1) in->set(key.str(), e[1]);
+        else {
+            auto& m = in->members();
+            m.erase(std::remove_if(m.begin(), m.end(), [&](const auto& kv) { return kv.first == key.str(); }), m.end());
+        }
+    } else if (editItem(*in, key) && e.size() > 1) in->at(size_t(key.num())) = e[1];
+}
+// Check a batch as a whole: an operator can change kind and wave together.
+// Stage only affected tracks, never a song for an ordinary slider move.
+static bool admittedEdits(const Json& doc, const Json& edits) {
+    std::vector<std::pair<int, Json>> changed;
+    for (const auto& e : edits.items()) {
+        const auto& path = e[0];
+        if (path[0].str() == "v") return false;
+        if (path[0].str() != "tracks") continue;
+        if (path.size() < 2 || !editItem(doc["tracks"], path[1])) return false;
+        const auto& field = path[path.size()-1].str();
+        const int t = int(path[1].num());
+        auto it = std::find_if(changed.begin(), changed.end(), [t](const auto& row){ return row.first == t; });
+        if (it == changed.end()) {
+            if (path.size() > 2 && field != "mode" && field != "type" && field != "wave" &&
+                field != "notes" && field != "patch" && field != "kit" && field != "sounds" &&
+                field != "ops" && field != "patterns" && field != "vars" && field != "subs" &&
+                !(field.empty() && e[1].isObject())) continue;
+            changed.emplace_back(t, doc["tracks"][size_t(t)]);
+            it = changed.end()-1;
+        }
+        if (path.size() == 2) it->second = e[1];
+        else applyEdit(it->second, e, 2);
+    }
+    for (const auto& row : changed) if (!admittedTrack(row.second)) return false;
+    return true;
+}
 bool Studio::setValues(const Json& edits) {
+    if (refusedHost.isObject() || !admittedEdits(doc, edits)) return false;
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
     std::vector<Json*> at;
@@ -615,6 +701,7 @@ static bool heard(const Json& path) {
 // changed where it is and read from there, so the song is neither written as text nor read back from it, which was half
 // the time a whole song took. False, and nothing changed: a place that is not there (the page sends the song whole)
 bool Studio::editSong(const Json& edits) {
+    if (refusedHost.isObject() || !admittedEdits(doc, edits)) return false;
     if (!doc.isObject() || !edits.isArray() || doc["v"].integer(0) < songFormat) return false;
     // Check individual edits as a group without copying a song for a slider.
     std::vector<std::pair<const Json*,Json>> changed;
@@ -640,18 +727,6 @@ bool Studio::editSong(const Json& edits) {
         }
     }
     for(const auto& entry:changed) if(!admittedLab(entry.second)) return false;
-    // the last step's parent, or null: walked again for each change, as one may have moved or replaced what the next is in
-    auto parent = [this](const Json& path) -> Json* {
-        Json* j = &doc;
-        for (size_t k = 0; j != nullptr && k + 1 < path.size(); ++k) {
-            const Json& q = path[k];
-            if (q.isString() && j->isObject()) j = j->find(q.str());
-            else if (q.isNumber() && j->isArray() && q.num(-1) >= 0 && size_t(q.num(-1)) < j->size()) j = &j->at(size_t(q.num(0)));
-            else j = nullptr;
-        }
-        return j;
-    };
-    auto item = [](const Json& in, const Json& key) { return key.isNumber() && in.isArray() && key.num(-1) >= 0 && size_t(key.num(-1)) < in.size(); };
     std::vector<int> tracks;
     bool any = false, buses = false, progs = false, whole = false, lanes = false; // (what is read again)
     for (const Json& e : edits.items()) {
@@ -660,9 +735,9 @@ bool Studio::editSong(const Json& edits) {
         const std::string p0 = path[size_t(0)].str("");
         if (p0 == "loops" || p0 == "tapeTable" || p0 == "v") return false; // (recordings go with these: setSong looks for them)
         if (p0 == "tracks" && path.size() == 1) return false; // (nor every track at once)
-        const Json* in = parent(path);
+        const Json* in = editParent(doc, path);
         const Json& last_ = path[path.size() - 1];
-        if (in == nullptr || !(last_.isString() ? in->isObject() : item(*in, last_) && e.size() > 1)) return false;
+        if (in == nullptr || !(last_.isString() ? in->isObject() : editItem(*in, last_) && e.size() > 1)) return false;
         if (!heard(path)) continue;
         any = true;
         const int t = p0 == "tracks" ? path[size_t(1)].integer(-1) : -1;
@@ -702,16 +777,7 @@ bool Studio::editSong(const Json& edits) {
     }
     std::vector<float> was;
     if (any && onParamFromSong) for (int i = 0; i < numParams; ++i) was.push_back(paramFromJson(doc, i));
-    for (const Json& e : edits.items()) {
-        const Json& path = e[size_t(0)];
-        const Json& last_ = path[path.size() - 1];
-        Json* in = parent(path);
-        if (in == nullptr) continue;
-        if (last_.isString() && in->isObject()) {
-            if (e.size() > 1) in->set(last_.str(), e[size_t(1)]);
-            else { auto& m = in->members(); m.erase(std::remove_if(m.begin(), m.end(), [&](const auto& kv) { return kv.first == last_.str(); }), m.end()); }
-        } else if (item(*in, last_) && e.size() > 1) in->at(size_t(last_.num(0))) = e[size_t(1)];
-    }
+    for (const auto& e : edits.items()) applyEdit(doc, e);
     if (!any) return true;
     if (local && replaceRows(edits,doc,*last,*eng)) return true;
     if (local && !editFits()) {
@@ -781,11 +847,16 @@ bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fre
 
 bool Studio::openSong(Json j, bool fresh, bool atBar, bool reset) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
+    if (refusedHost.isObject() && !fresh) return false;
     if (!admittedDocument(j) || !opened(j)) return false;
-    // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
     const Json old = change(std::move(j));
     if (reset) ++performance;
     if (!publish(atBar, fresh)) { if (reset) --performance; return false; }
+    if (refusedHost.isObject()) {
+        refusedHost = Json();
+        ownPage.clear();
+        ownPageOf.clear();
+    }
     if (fresh) {
         loopMonitor = false;
         for (int k = 0; k < numLoops; ++k) {
@@ -809,12 +880,12 @@ bool Studio::paramFromHost(int i, float v) {
 // ---------------------------------------------------------------- what is only heard
 bool Studio::ownSong(Json song) {
     if (song.isNull()) { ownDoc = Json(); return true; }
-    if (!song.isObject() || !song["tracks"].isArray() || song["tracks"].size() < 1) return false;
+    if (refusedHost.isObject() || !admittedDocument(song)) return false;
     ownDoc = std::move(song);
     return true;
 }
 
-Json Studio::savedSong() const { return playingNow(ownDoc.isObject() ? ownDoc : doc); }
+Json Studio::savedSong() const { return refusedHost.isObject() ? refusedHost : playingNow(ownDoc.isObject() ? ownDoc : doc); }
 
 bool Studio::backToOwn() {
     if (!ownDoc.isObject()) return false;
@@ -824,7 +895,13 @@ bool Studio::backToOwn() {
 }
 
 bool Studio::restoreSong(const std::string& json) {
-    if (!setSong(json, true)) return false;
+    if (!setSong(json, true)) {
+        // restoreSong acknowledges receipt of the session (including its
+        // separate page). Do not publish an unsupported song to audio.
+        Json original = Json::parse(json);
+        if (!original.isObject() || !original.has("tracks")) return false;
+        refusedHost = std::move(original);
+    }
     ownDoc = Json();
     ownPage.clear();
     ownPageOf.clear();
@@ -834,21 +911,24 @@ bool Studio::restoreSong(const std::string& json) {
 
 // ---------------------------------------------------------------- the page's own song
 bool Studio::pageSong(std::string text, int seen) {
-    if (seen != songVer || !doc.isObject()) return false;
+    if (seen != songVer || !doc.isObject() || refusedHost.isObject() || !admittedFormat(Json::parse(text))) return false;
     restorePage(std::move(text), {});
     return true;
 }
 
 void Studio::restorePage(std::string text, std::string sent) {
     ownPage = std::move(text);
+    if (refusedHost.isObject()) { ownPageOf = std::move(sent); return; }
     ownPageOf = ownPage.empty() ? std::string() : !sent.empty() ? std::move(sent) : (ownDoc.isObject() ? ownDoc : doc).dump();
 }
 
 std::string Studio::pageSent() const {
+    if (refusedHost.isObject()) return ownPageOf;
     return ownPage.empty() || (ownDoc.isObject() ? ownDoc : doc).dump() == ownPageOf ? std::string() : ownPageOf;
 }
 
 std::string Studio::pageSong() const {
+    if (refusedHost.isObject()) return R"({"refused":true})";
     if (ownPage.empty()) return "null";
     const std::string sent = pageSent();
     return "{\"song\":" + ownPage + (sent.empty() ? "" : ",\"sent\":" + sent) + "}";
@@ -878,7 +958,7 @@ template <class Write> void Studio::inBoth(const std::vector<Json>& path, Write&
     if (alike) *saved = *heard;
 }
 
-std::string Studio::songJson(bool withRuntime) const { return withRuntime ? playingNow(doc).dump() : doc.dump(); }
+std::string Studio::songJson(bool withRuntime) const { return refusedHost.isObject() ? refusedHost.dump() : withRuntime ? playingNow(doc).dump() : doc.dump(); }
 
 Json Studio::playingNow(Json j) const {
     if (!j.isObject()) return j;

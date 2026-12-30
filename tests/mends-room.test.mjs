@@ -11,7 +11,7 @@ function stage() {
   const root = {S88Tabletop:{STYLES:['PHOTO','PRINT']},
     S88RoomOptics:{depthOf:()=>['packed','depth-stencil','24_8','both']}};
   const code = block(room,'let easel = null','function ink(') +
-    block(room,'const lost = e =>','canvas.addEventListener') +
+    block(room,'const back = () =>','canvas.addEventListener') +
     block(room,'function paint(dt','gather();')+'return easelOf; } return {paint,back}';
   const api = Function('S','gl','root','texture','build',code)(S,gl,root,(...a)=>a,()=>{});
   return {S,freed,...api};
@@ -72,7 +72,7 @@ test('style and choice names follow the current language',()=>{
   const w={S88Tabletop:{STYLES:['PHOTO','PEN']},S88L10n:{t:k=>lang+k}};
   Function('window',read('room/hud/tray.js'))(w);
   lang='b';
-  const it=w.S88HudTray.roomControls({style:'PEN'})[0];
+  const it=w.S88HudTray.roomControls({style:'PEN'}).find((/** @type {{id:string}} */ c)=>c.id==='style');
   assert.equal(it.shown,'broom-style-pen');
   assert.equal(it.name,'btabletop-style');
 });

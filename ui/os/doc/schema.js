@@ -31,7 +31,7 @@ function build(M) {
   const either = (...alts) => ({ t: 'or', alts, def: alts[0]?.def });
   /** @type {<N extends SchemaNode>(x: N) => N} */
   const nul = x => Object.assign({}, x, { nullable: true });
-  const MIN_VERSION = 2, VERSION = 5;
+  const MIN_VERSION = M.SONG_MIN_VERSION, VERSION = M.SONG_VERSION;
   const WIDE = 1e7, maxB = M.MAX_BUSES || 16;
   S.T = { int, num, bit, str, oneOf, obj, arr, any, either, nul };
 
@@ -783,7 +783,7 @@ function build(M) {
       if (!sc) return;
       if (ids.has(sc.id)) errs.push(`scenes.${k}: the id ${sc.id} twice`); ids.add(sc.id);
       if ((sc.pats || []).length > nT) errs.push(`scenes.${k}: longer than the tracks`);
-      (sc.pats || []).forEach((p, t) => { const tr = tracks[t]; if (p >= 0 && tr && p >= tr.patterns.length) errs.push(`scenes.${k}.pats.${t}: pattern ${p} of ${tr.patterns.length}`); });
+      (sc.pats || []).forEach((p, t) => { const tr = tracks[t]; if (p >= 0 && tr?.patterns && p >= tr.patterns.length) errs.push(`scenes.${k}.pats.${t}: pattern ${p} of ${tr.patterns.length}`); });
     });
     sections.forEach((x, k) => { if (x && !ids.has(x.scene)) errs.push(`sections.${k}: no scene ${x.scene}`); });
     sections.forEach((x, k) => (x && x.pc || []).forEach((v, t) => {
@@ -801,36 +801,7 @@ function build(M) {
     markers.forEach((mk, k) => { if (!mk) return; if (mids.has(mk.id)) errs.push(`markers.${k}: the id ${mk.id} twice`); mids.add(mk.id); });
   };
   // Check before fold or fill can shorten an incoming list. Reject retired pre-v2 and unsupported future song formats.
-  S.inputError = s => {
-    if (!isObj(s)) return 'Song must be an object';
-    const v = Reflect.get(s, 'v');
-    if (v !== undefined) {
-      if (typeof v !== 'number' || !Number.isInteger(v)) return 'Song version must be an integer between ' + MIN_VERSION + ' and ' + VERSION;
-      if (v < MIN_VERSION) return 'Song format version ' + v + ' is no longer supported (minimum is ' + MIN_VERSION + ')';
-      if (v > VERSION) return 'Song format version ' + v + ' is newer than supported version ' + VERSION;
-    }
-    const tracks = Reflect.get(s, 'tracks');
-    if (!Array.isArray(tracks)) return 'Song must have a tracks list';
-    if (!tracks.length) return 'Song must have at least one track';
-    if (tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
-    const labs = Reflect.get(s, 'labs');
-    if (isObj(labs) && Reflect.get(labs, 'fourth')) return 'Unknown instrument host fourth';
-    let room = false;
-    for (const tr of tracks) {
-      if (!isObj(tr)) continue;
-      if (Reflect.get(tr, 'mode') === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
-      const host = Reflect.get(tr, 'host');
-      if (!isObj(host)) continue;
-      const hostId = Reflect.get(host, 'id');
-      if (M.hosts && (typeof hostId !== 'string' || !M.hosts.known(hostId))) return 'Unknown instrument host ' + String(hostId);
-      if (hostId !== 'tabletop') continue;
-      if (room) return 'A song has only one Room';
-      const st = Reflect.get(host, 'state'), things = isObj(st) ? Reflect.get(st, 'things') : null;
-      if (Array.isArray(things) && things.length > 64) return 'The Room holds 64 things at most';
-      room = true;
-    }
-    return '';
-  };
+  S.inputError = M.songInputError;
   /** @param {SongData | RawSong} s @param {Path} path @returns {{ inserts?: Insert[]; joins?: LabJoin[] } | undefined} */
   function insertOwner(s, path) {
     if (path[0] === 'mix') return s.mix;
@@ -1326,7 +1297,7 @@ function build(M) {
     if (!s.perform) s.perform = { smooth: 'STEP' };
     if (!Array.isArray(s.tables)) s.tables = [];
     // MXA-88's master section: what is missing is the engine's default (the MIX page edits it in place)
-    if (M.MIX_DEFAULTS) s.mix = Object.assign(M.MIX_DEFAULTS(), isObj(s.mix) ? s.mix : {});
+    s.mix = Object.assign(M.MIX_DEFAULTS(), isObj(s.mix) ? s.mix : {});
     if (!s.name) s.name = 'UNTITLED';
     // (a song that does not say these plays by them in the engine: Model.cpp)
     for (const [k, v] of Object.entries({ bpm: 120, key: 0, scale: 'MAJOR', master: 85 })) if (Reflect.get(s, k) == null) Reflect.set(s, k, v);
@@ -1623,7 +1594,7 @@ function build(M) {
       bar += n;
     }
     s.clips = clips; s.loop = [0, Math.max(1, bar)];
-    s.scenes = scenes.map(sc => ({ name: sc.name, color: sc.color, pats: sc.pats.map(p => Math.max(0, p)), on: sc.pats.map(p => p >= 0 ? 1 : 0) }));
+    Reflect.set(s, 'scenes', scenes.map(sc => ({ name: sc.name, color: sc.color, pats: sc.pats.map(p => Math.max(0, p)), on: sc.pats.map(p => p >= 0 ? 1 : 0) })));
     for (const t of tracks) {
       const curPat = t.patterns[t.cur ?? 0] || t.patterns[0];
       Reflect.set(t, 'mangles', clone(curPat?.mangles || []));

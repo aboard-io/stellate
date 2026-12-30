@@ -108,5 +108,5 @@ function film(ref) {
 /** every film there can be in this song: [{ ref, name }] */
 const list = () => { const s = table(); return !s ? [] : s.things.filter(t => t.kind === 'camera').map(t => ({ ref: 'camera:' + t.slot, name: root.S88Tabletop.called(s, t) })); };
 root.S88RoomFilm = { film, list, slotOf, DEEP, waits: () => !!stage?.stand.waits, /** (the tests) */ stage: () => stage };
-root.S88Footage.cameraFilm = film;
+if (root.S88Footage) root.S88Footage.cameraFilm = film;
 })(window);

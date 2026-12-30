@@ -401,7 +401,7 @@ M.onEngineOps = (ops, label) => {
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
 M.onEngineSong = (song, label) => Doc.engineSong(song, label, !label || label === 'RECORDED' ? A.takes?.id() : 0);
-M.onHostSong = song => { C.exec('song.load', { song, fresh: true }); };
+M.onHostSong = song => C.exec('song.load', { song, fresh: true }) !== false;
 M.standing = Doc.standing;
 M.follow = window.S88Ops.follow;
 M.whos = Doc.whos;

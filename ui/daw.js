@@ -966,13 +966,24 @@ const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, selec
 
 async function openPage() {
   // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
-  const { get, bring } = window.S88KeptSong, hosted = !!window.__JUCE__, kept = hosted ? null : await get(), old = hosted ? null : await bring(), put = song => C.exec('song.load', { song, fresh: true });
+  const { get, bring } = window.S88KeptSong, hosted = !!window.__JUCE__, kept = hosted ? null : await get(), old = hosted || M.refusedSong !== undefined ? null : await bring(!!kept), put = song => C.exec('song.load', { song, fresh: true });
   // (the last song of the page this one replaced: opened if nothing was made here yet, else kept under Songs, Yours)
-  if (old) { try { if (put(old.song) !== false) { if (kept) await L.saveSongCopy(); else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video })); old.done(); } } catch (e) { window.S88Faults.warn('the last song of the old page was not kept', e); } }
-  // (one that can't be read any more is as good as none)
+  if (old) {
+    try {
+      if (put(old.song) !== false) {
+        if (kept) await L.saveSongCopy();
+        else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video }));
+        old.done();
+      } else if (!kept) M.refuseSong(old.song);
+    } catch (e) {
+      if (!kept) M.refuseSong(old.song);
+      window.S88Faults.warn('the last song of the old page was not kept', e);
+    }
+  }
   let opened = false; if (kept) try { opened = put(kept) !== false; } catch (e) { window.S88Faults.warn('the song kept here did not open', e); }
-  window.S88Daw.hasDraft = opened || !!old;
-  if (opened) { /* (as it was left) */ } else if (!old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') { await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready)); put(blank()); }
+  if (kept && !opened) M.refuseSong(kept);
+  window.S88Daw.hasDraft = opened || !!old || M.refusedSong !== undefined;
+  if (opened) { /* (as it was left) */ } else if (M.refusedSong === undefined && !old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') { await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready)); put(blank()); }
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ get TR() { return TR; }, U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon, ask, busName, busColor });
   N = window.S88DawNotes({ drumLevel: (t, pad) => TR.drumLevel(t, pad), U, nice, color, act, play, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
@@ -984,7 +995,8 @@ async function openPage() {
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(Doc.own, 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = () => paint();
-  LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); wake(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
+  LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); wake(); window.S88Daw.ready = true;
+  if (M.refusedSong !== undefined) say("Couldn't open this song. Choose Save original in Songs.");
 }
 /** this page's helpers for a box of a sound. One that waits (ui/later.js) gets them as it is run, before it is asked for anything */
 function lendTo(file, name) {

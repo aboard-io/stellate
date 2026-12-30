@@ -10,7 +10,8 @@ const LOUD = -20; // LUFS the notes are heard at, or less where a peak would cli
 window.S88Rooms.modelAudio = changed => {
   const J = window.S88FitJob, RATE = J.RATE, MOST = 180;
   /** @type {any} */ let own = null, bus = null, mic = null, now = null;
-  let model = false, ending = 0, alive = true, starting = false;
+  let model = false, ending = 0, alive = true, starting = false, turn = 0;
+  const owner = {};
   const context = () => web?.context?.() || (own ||= new AudioContext());
   const measured = new WeakMap();
   /** its loudness and its peak, dB, once for each sound */
@@ -115,17 +116,19 @@ window.S88Rooms.modelAudio = changed => {
     },
     /** the microphone, until finish(). level(peak, seconds) as it goes */
     async record(level) {
-      if (mic || starting) return;
+      if (mic || starting || !alive) return;
+      const request = ++turn;
       starting = true;
       let stream = null;
       try {
         const ac = context();
         M.start?.();
         ac.resume?.();
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-        if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+        stream = await M.mic.acquire(owner, navigator.mediaDevices);
+        if (!stream) return;
+        if (request !== turn) return;
         await ac.audioWorklet.addModule('fit-recorder.js?2');
-        if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+        if (request !== turn) return;
         const from = ac.createMediaStreamSource(stream), node = new AudioWorkletNode(ac, 's88-fit-recorder'), still = ac.createGain(), parts = [];
         const rate = ac.sampleRate, limit = MOST * rate + 1;
         let length = 0, top = 0, told = 0;
@@ -141,18 +144,19 @@ window.S88Rooms.modelAudio = changed => {
         };
         mic = { stream, from, node, still, rate, samples() { const x = new Float32Array(length); let at = 0; for (const p of parts) { x.set(p, at); at += p.length; } return x; } };
       } catch (e) {
-        stream?.getTracks().forEach(t => t.stop());
+        M.mic.release(owner);
         throw e;
       } finally {
         starting = false;
       }
     },
     async finish(discard = false) {
+      ++turn;
+      M.mic.release(owner);
       const was = mic;
       mic = null;
       if (!was) return null;
       was.node.port.onmessage = null;
-      was.stream.getTracks().forEach(t => t.stop());
       was.from.disconnect(); was.node.disconnect(); was.still.disconnect();
       if (discard) return null;
       return resample(was.samples(), was.rate);

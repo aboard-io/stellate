@@ -184,14 +184,17 @@ const noteOf = (r, drums, where) => {
 /** a song's data (what song.put is given) as a whole song; an Error in a person's words where it cannot be one @param {unknown} data @returns {Song} */
 function build(data) {
   if (!isObj(data)) throw new Error('song.put wants a song: {name: "MINE", bpm: 120, tracks: [...]}');
+  const problem = M.songInputError(data);
+  if (problem) throw new Error(problem);
   const rawTracks = get(data, 'tracks');
   if (!Array.isArray(rawTracks) || !rawTracks.length) throw new Error('A song needs a list of tracks');
   /** @type {RawSong} */
   const s = more(songBase(), { ...data, tracks: [] });
   const rawV = get(data, 'v');
-  s.v = rawV !== undefined ? rawV : (get(data, 'buses') ? 5 : 4);
-  s.name = get(data, 'name') || 'UNTITLED';
-  s.bpm = get(data, 'bpm') || 120;
+  s.v = typeof rawV === 'number' ? rawV : (get(data, 'buses') ? 5 : 4);
+  const name = get(data, 'name'), bpm = get(data, 'bpm');
+  s.name = typeof name === 'string' && name || 'UNTITLED';
+  s.bpm = typeof bpm === 'number' && bpm || 120;
   if (!s.id) s.id = M.newId();
   /** @type {Track[]} */
   const builtTracks = rawTracks.map((d, i) => {

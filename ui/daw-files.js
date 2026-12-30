@@ -166,14 +166,20 @@ function show(g, e) {
 }
 /** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
 const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
-const save = async g => { const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
+/** @param {{say:(words:string)=>void}} g */
+const original = async g => {
+  const result = await L.exportFile('Original song.json', new TextEncoder().encode(M.refusedSong), 'application/json', L.downloadsCapability());
+  g.say(result.ok ? 'Original saved' : 'Original not saved');
+};
+const save = async g => { if (M.refusedSong !== undefined) return original(g); const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
 /** saved under Songs, Yours, in the song's own entry, or with as in a new one */
 const keepIt = async (g, as = false) => {
+  if (M.refusedSong !== undefined) return original(g);
   try { g.say(msg('files-is-saved-under-songs-yours', { name: g.nice(await L.saveSong({ as })) })); }
   catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); }
 };
 /** saved under another name, which is the open song's from then on. What was saved before stays as it was */
-const saveAs = (g, el) => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => {
+const saveAs = (g, el) => M.refusedSong !== undefined ? original(g) : g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => {
   if (v !== g.nice(M.song.name)) g.edit([O.set(['name'], v)], 'RENAME SONG');
   return keepIt(g, true);
 }, 20);
@@ -241,9 +247,10 @@ const items = (g, el) => {
     { label: msg('song-menu-open'), go: () => g.find('songs') },
     { label: msg('song-menu-open-file'), go: () => choose(g) },
     '-',
+    ...(M.refusedSong !== undefined ? [{ label: 'Save original', go: () => original(g) }] : [
     { label: msg('song-menu-save'), keys: keys('song.keep'), go: () => keepIt(g) },
     { label: msg('song-menu-save-as'), keys: keys('song.saveAs'), go: () => saveAs(g, el) },
-    { label: msg('song-menu-save-disk'), go: () => save(g) },
+    { label: msg('song-menu-save-disk'), go: () => save(g) }]),
     { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG'), 20) },
     { label: msg('song-menu-earlier'), go: versions },
     '-',

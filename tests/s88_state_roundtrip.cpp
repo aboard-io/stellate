@@ -234,6 +234,26 @@ static void testLoadDuringLook(Suite& t) {
     t.check(restored(st) == before + 1, "and the page is told");
 }
 
+static void testRefusedState(Suite& t) {
+    Studio st;
+    st.prepare(48000, 128);
+    const auto good = small("GOOD", 1, 7);
+    t.check(st.setSong(good), "a playable song");
+    for (int v : {0, 1, 6}) {
+        auto original = small("MINE", 1, 8);
+        original.set("v", v);
+        t.check(!st.setSong(original) && !st.replaceSong(original) && !st.ownSong(original), "all playback paths refuse");
+        t.check(st.restoreSong(original.dump()), "the host state is retained for saving");
+        st.restorePage(original.dump(), {});
+        t.check(st.song().dump() == good.dump() && st.savedSong().dump() == original.dump() &&
+                st.songJson(true) == original.dump(), "the unsupported original survives without becoming playable");
+        t.check(Json::parse(st.pageSong())["refused"].integer() && !st.setSong(good, false) &&
+                !st.ownSong(good) && st.savedSong().dump() == original.dump(), "an ordinary edit cannot replace a refused session");
+        t.check(!st.pageSong(good.dump(), st.songVersion()) && st.pageText() == original.dump(), "a stale page cannot overwrite it");
+        t.check(st.setSong(good, true) && st.savedSong()["name"].str() == "GOOD" && st.pageText().empty(), "deliberate replacement resumes saving");
+    }
+}
+
 static void testPageSong(Suite& t) {
     Studio st;
     st.prepare(48000.0, 512);
@@ -270,6 +290,7 @@ int main(int argc, char** argv) {
     suite.add("adversarial-json-resilience", testAdversarialJson);
     suite.add("save-during-a-look", testSaveDuringLook);
     suite.add("load-during-a-look", testLoadDuringLook);
+    suite.add("refused-host-state", testRefusedState);
     suite.add("the-pages-own-song", testPageSong);
     return suite.run(argc, argv);
 }

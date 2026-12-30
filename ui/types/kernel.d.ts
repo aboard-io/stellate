@@ -192,6 +192,7 @@ interface LimitPreset { name: string; about: string; limits: SongLimits }
 interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTERS: string[]; of(s?: SongData | null): SongLimits; presetOf(s?: SongData | null): string; text(key: string, s?: SongData | null): string; set(s: SongData, key: string, v: unknown): Op[]; preset(s: SongData, name: string): Op[] }
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
+  joins?: LabJoin[];
   consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; width?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
   dither?: number; eq?: any; inserts?: Insert[]; [k: string]: unknown;
 }
@@ -247,8 +248,17 @@ interface S88OpsApi {
   describe(op: Op): string;
 }
 
-/** A song not yet checked (a file, an old version, the migration's input): its lists are lists of anything. */
-interface RawSong { tracks?: any[]; scenes?: any[]; sections?: any[]; band?: any; [k: string]: any }
+/** Parts of a file the migration reads after checking the input. */
+interface RawSong {
+  v?: number; id?: string; name?: string; bpm?: number; seed?: number; curScene?: number;
+  tracks?: (Track & { perfDecay?: number; mangles?: Mangle[] })[]; scenes?: Scene[]; sections?: Section[]; progs?: Prog[];
+  key?: number; scale?: string; prog?: Exclude<SongData['prog'], undefined>; tables?: SongTable[]; perform?: object;
+  master?: number; loss?: LossRoute[] | undefined; theory?: Exclude<SongData['theory'], undefined>; remix?: { target?: number } | null;
+  fold?: unknown[]; media?: unknown; recordings?: unknown; clips?: unknown; loop?: unknown;
+  band?: { genre?: string; moreLike?: { to?: string }; members?: number[]; added?: { track: number }[] } | null | undefined;
+  buses?: Bus[]; mix?: SongMix; loops?: SongLoop[] | undefined; cubes?: unknown[]; tapeTable?: Song['tapeTable'];
+  userSamples?: { index: number; right?: string | undefined; wrap?: boolean | undefined; zone?: Record<string, unknown> | undefined }[];
+}
 
 /** a scene's music (names.js): tracks playing notes, how full, whether the drums play */
 interface SceneMeasure { n: number; fill: number; drums: boolean }
@@ -273,10 +283,10 @@ interface BusSoundHolder { patch?: { strip?: BusSendHost | null | undefined; ops
 interface BusTrackLike extends BusSoundHolder { out?: number | undefined; roomOut?: number | undefined; vca?: number | undefined; auxOut?: number[] | undefined; sends?: number[] | undefined; sendPre?: number[] | undefined; sounds?: (BusSoundHolder | null | undefined)[] | null | undefined; mixWas?: { was?: object | null | undefined; set?: object | null | undefined } | null | undefined }
 interface BusSongLike { v?: number | undefined; buses?: BusLike[] | null | undefined; groups?: (BusLike | null | undefined)[] | null | undefined; fx?: (BusSendSlot | null | undefined)[] | null | undefined; fxOrder?: number[] | null | undefined; fxPin?: number | undefined; tracks?: (BusTrackLike | null | undefined)[] | undefined; scenes?: (object | null | undefined)[] | null | undefined; perform?: object | null | undefined; tapeTable?: BusSendHost | null | undefined; automation?: ({ target?: { module?: string | undefined; k?: number | undefined; param?: string | undefined; lo?: number | undefined; hi?: number | undefined } | null | undefined } | null | undefined)[] | null | undefined; stage?: { bus?: number | undefined } | null | undefined; mixWas?: { was?: object | null | undefined; set?: object | null | undefined } | null | undefined }
 interface S88SendsToBusesApi {
-  toBuses<T extends BusSongLike>(s: T): T & { buses: any[] };
-  asBuses(s: BusSongLike): any;
+  toBuses<T extends BusSongLike>(s: T): T & { buses: BusLike[] };
+  asBuses<T extends BusSongLike>(s: T): T & { buses: BusLike[] };
   follow(s: BusSongLike, next: readonly (BusLike | undefined)[], map: (g: number) => number): Op[];
-  effect(f: BusSendSlot, type: string): any;
+  effect<T extends BusSendSlot>(f: T, type: string): T & { mix: number; type: string };
   /** what a bus is for: 'space', 'echo', 'colour' or '' */
   kindOf(b: BusLike | null | undefined): string;
   /** the buses that are only sent to, by number */
@@ -636,7 +646,7 @@ interface S88SungApi {
   MOST: number;
   SETTINGS: Record<SungSettingKey, [number, number, number]>;
   tidy(n: SungNoteInput): SungNote;
-  notes(clip: { sung?: { notes?: SungNote[] } } | null | undefined): any;
+  notes(clip: { sung?: { notes?: SungNote[] } } | null | undefined): SungNote[];
   put<C extends { sung?: { v: number; notes: SungNote[] } }>(clip: C, list: readonly SungNoteInput[]): C;
   found<C extends { sung?: { v: number; notes: SungNote[] } }>(clip: C, list: readonly { a: number; b: number; was: number }[], from: number, len: number): C;
   start(n: SungNote): number;
@@ -712,7 +722,7 @@ interface HeardView {
   heard(i: number, n: number, o?: number): number;
   read(q: Note | undefined): Note;
   write(i: number, n: number, o?: number): { n: number; off: number };
-  written(notes: Note[] | undefined): any;
+  written(notes: Note[] | undefined): { notes: Note[]; missed: boolean };
   pattern(p: Pattern): Pattern;
   symbol(i: number): string;
   nearest(i: number, n: number): number;

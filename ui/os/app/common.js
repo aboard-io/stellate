@@ -98,8 +98,8 @@ A.setSong = (json, name, o = {}) => {
   const was = A.playing(); if (was && M.stop) M.stop();
   let s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
   if (name) s.name = name;
-  if (!s.tracks || !s.tracks.length) s.tracks = [M.newTrack(0)];
   if (!songIn(s, o.label || 'NEW SONG', o.quiet)) return false;
+  if (o.label === 'NEW SONG' || o.label === 'OPEN') M.acceptSong();
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; return true;
 };
 // replace the whole song without stopping (COMPOSE's MIX IN): playing, the engine takes it at the next bar, the

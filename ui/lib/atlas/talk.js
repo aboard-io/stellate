@@ -21,7 +21,7 @@ import * as Link from './peer-link.js';
 /** @typedef {import('./peer-link.js').LinkOpts} LinkOpts */
 /** @typedef {import('./peer-link.js').Said} Said */
 /** The page, or what stands for one in a test.
- * @typedef {{ navigator?: { mediaDevices?: Partial<MediaDevices>, locks?: LockManager }, isSecureContext?: boolean, crypto?: Crypto,
+ * @typedef {{ S88?: {mic: { acquire(owner: object, media: Partial<MediaDevices>, speech: boolean): Promise<MediaStream | null>, release(owner: object): void }}, navigator?: { mediaDevices?: Partial<MediaDevices>, locks?: LockManager }, isSecureContext?: boolean, crypto?: Crypto,
  *   RTCPeerConnection?: typeof RTCPeerConnection, location?: Location, MediaStream: typeof MediaStream, Audio: typeof Audio,
  *   AudioContext?: typeof AudioContext, webkitAudioContext?: typeof AudioContext, CropTarget?: unknown,
  *   addEventListener: typeof addEventListener, removeEventListener: typeof removeEventListener }} Root */
@@ -57,6 +57,7 @@ const nameOf = err => (typeof err === 'object' && err && 'name' in err ? err.nam
 /** @param {TalkOpts} opts */
 function create(opts) {
   /** @type {Root} */ const w = opts.root || globalThis;
+  const owner = {};
   const media = w.navigator && w.navigator.mediaDevices;
   const change = () => { if (opts.change) opts.change(); };
 
@@ -434,7 +435,7 @@ function create(opts) {
   function quiet() {
     ++turn;
     ++shareTurn;
-    stopTracks(voice);
+    if (w.S88) w.S88.mic.release(owner); else stopTracks(voice);
     stopTracks(shown);
     voice = shown = null;
     mic = 'off';
@@ -470,10 +471,11 @@ function create(opts) {
     change();
     /** @type {MediaStream} */ let stream;
     try {
-      stream = await media.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        video: false,
-      });
+      // The standalone Atlas also runs without the music application.
+      const granted = w.S88 ? await w.S88.mic.acquire(owner, media, true) :
+        await media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (!granted) return;
+      stream = granted;
     } catch (err) {
       if (mine === turn) {
         mic = 'off';
@@ -485,7 +487,7 @@ function create(opts) {
       return;
     }
     if (mine !== turn || closed) {
-      stopTracks(stream);
+      if (!w.S88) stopTracks(stream);
       return;
     }
     voice = stream;
@@ -512,7 +514,7 @@ function create(opts) {
 
   function quietMic() {
     ++turn;
-    stopTracks(voice);
+    if (w.S88) w.S88.mic.release(owner); else stopTracks(voice);
     voice = null;
     mic = 'off';
     speaking = false;

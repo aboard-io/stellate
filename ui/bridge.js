@@ -320,6 +320,8 @@ const onEvent = (name, fn) => (juce || /** @type {S88WebApi} */ (web)).addEventL
 // Tape Table). The note and video editors locally bake a missing render.
 const invoke = call;
 call = (cmd, ...args) => {
+  if ((M.refusedSong !== undefined || restoring) && ['setSong','replaceSong','ownSong','pageSong','setValues','editSong'].includes(cmd))
+    return Promise.resolve(false);
   if (privatePlayback()) {
     if (cmd === 'transport' && args[0]?.rec) {
       M.stopPreview?.();
@@ -605,7 +607,7 @@ function cleanTape(back, length) {
 /** @type {any} */ let ownOf = null;
 /** @param {any} source what is heard */
 function tellOwn(source) {
-  if (!juce) return;
+  if (M.refusedSong !== undefined || !juce) return;
   if (!M.ownSong || source === M.song && !M.heardOnly?.()) return;
   const song = M.ownSong();
   if (ownText !== null && song === ownOf) return;
@@ -629,7 +631,7 @@ let pageSince = 0;
 function tellPage() {
   if (pageTimer) clearTimeout(pageTimer);
   pageTimer = null;
-  if (!juce || !M.ownSong || !M.onHostSong) return;
+  if (restoring || M.refusedSong !== undefined || !juce || !M.ownSong || !M.onHostSong) return;
   if (commitTimer || unheard()) { pageSoon(); return; } // (the engine's song and this are to be the same one)
   const text = JSON.stringify(M.ownSong());
   if (text === pageText) return;
@@ -647,15 +649,22 @@ function pageSoon() {
 async function pagesOwn(got) {
   const text = juce && await invoke('getPageSong');
   if (!text || text === 'null') return null;
-  let kept = null;
-  try { kept = JSON.parse(text); } catch (e) { log.error('the page\'s own song could not be read', e); }
+  const original = M.openingText;
+  M.openingText = text;
+  const kept = JSON.parse(text);
+  if (kept?.refused) {
+    M.openingText = original ?? text;
+    throw new Error('The engine refused the session');
+  }
   const { song, sent: then } = kept || {}, H = /** @type {any} */ (M).hosts;
-  if (!song?.tracks) return null;
+  M.openingText = JSON.stringify(song) ?? text;
+  if (M.songInputError(song)) throw new Error('Unreadable page song');
+  if (!got) return song;
   let own = song;
   if (then) {
     // (the page may still be loading)
     if (!M.follow && typeof document !== 'undefined' && document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
-    if (!M.follow) return null;
+    if (!M.follow) throw new Error('Cannot reconcile the saved song');
     if (H) H.expand(song, true); // (which of the engine's tracks are parts of which studio)
     const strip = (/** @type {any} */ x) => H ? H.strip(x, song) : x;
     own = M.follow(strip(then), strip(got), song, (/** @type {any[]} */ path) => path);
@@ -668,8 +677,10 @@ async function pagesOwn(got) {
   return own;
 }
 /** was the open song what was sent last? (Not a preview of it, nor the one it is compared with) */ let songItself = true;
+let restoring = false;
 /** @param {boolean} [heard] the notes that the engine recorded are fetched already */
 const sendSong = heard => {
+  if (restoring || M.refusedSong !== undefined) { commitTimer = null; return; }
   if (!heard && overNotes()) { void notesFirst(); return; }
   sendPlayed();
   ownAgain();
@@ -777,11 +788,16 @@ M.commit = () => {
 const loadSong = M.loadSong, newSong = M.newSong;
 M.loadSong = json => {
   if (loadSong(json) === false) return false;
+  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.acceptSong();
   M.commit();
   return true;
 };
-M.newSong = () => { newSong(); M.commit(); return M.song; };
-M.songJSON = () => JSON.stringify(M.song);
+M.newSong = () => {
+  newSong();
+  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.acceptSong(); M.commit(); return M.song;
+};
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
 // there is now, as ops of the screen's kernel. So what the screen has changed meanwhile stays, and what the engine is never sent
 // is no difference. One after another: the next begins from what the last one found
@@ -804,17 +820,14 @@ async function fetchNow(why) {
   const json = await call('getSong');
   // (with no song here yet there is no other document it could be for: M.standing itself may have come only since it was asked)
   if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || (M.song && M.standing?.().song !== of)) return;
+  if (!why) { await receiveSong(json || 'null', false); return; }
   if (!json || json === 'null') return; // (it has none yet)
+  if (M.refusedSong !== undefined) return;
   const got = typeof json === 'string' ? JSON.parse(json) : json;
   delete got.autos; // (made of the song's lanes for the engine alone)
-  if (!M.onEngineSong || !M.song) {
-    const own = await pagesOwn(got);
-    loadSong(JSON.stringify(own || got));
-    if (M.onSongChanged) M.onSongChanged(M.song);
-    return;
-  }
+  if (!M.onEngineSong || !M.song) return;
   const { follow } = M;
-  if (!why || !base || !follow) { M.onEngineSong(await pagesOwn(got) || strip(got, M.song), why); return; } // (its own song, when the program starts)
+  if (!base || !follow) { M.onEngineSong(strip(got, M.song), why); return; } // (its own song, when the program starts)
   const before = JSON.parse(String(was));
   delete before.autos;
   // (which pattern plays is told by the status)
@@ -834,12 +847,34 @@ async function fetchNow(why) {
 async function hostOpened() {
   if (commitTimer) clearTimeout(commitTimer);
   commitTimer = null; sent = null; ownText = ownOf = pageText = null;
+  restoring = true;
   M.stopPreview?.();
-  const text = await invoke('getSong');
-  if (!text || text === 'null') return;
-  const got = JSON.parse(text);
-  delete got.autos;
-  M.onHostSong?.(await pagesOwn(got) || got);
+  try {
+    const text = await invoke('getSong');
+    await receiveSong(text || 'null', true);
+  } finally { restoring = false; }
+}
+/** Preserve the input before removing playback data or filling defaults.
+ * @param {string} text @param {boolean} session */
+async function receiveSong(text, session) {
+  M.openingText = typeof text === 'string' ? text : JSON.stringify(text);
+  try {
+    const got = JSON.parse(M.openingText);
+    if (got !== null && M.songInputError(got)) throw new Error('Unreadable song');
+    if (got) delete got.autos;
+    const song = await pagesOwn(got) || got;
+    if (!song) { delete M.openingText; return; }
+    if (session) {
+      if (!M.onHostSong?.(song)) throw new Error('Session refused');
+      delete M.openingText;
+    } else {
+      if (!loadSong(song)) throw new Error('Song refused');
+      M.onSongChanged?.(M.song);
+    }
+  } catch {
+    M.refuseSong(M.openingText);
+    delete M.openingText;
+  }
 }
 /** where a place in the song is now: its track and its pattern may have been moved since, or taken away (null). FROM, TO: who was
  * who then, and is now @param {any[]} [from] @param {any[]} [to] @returns {(path: any[]) => any[] | null} */
@@ -1127,6 +1162,7 @@ const songNumber = () => M.standing?.().song;
 let micSong = songNumber();
 /** @param {string} [device] */
 async function openMic(device) {
+  if (M.mic.busy()) return false;
   if (micOpen) return true;
   if (!asking) asking = Promise.resolve(M.audioInput(true, device)).then(Boolean, () => false).then(ok => {
     asking = null;
@@ -1142,6 +1178,8 @@ function micStatus(st) {
   if (micOpen || listener) M.mic.check();
 }
 M.mic = {
+  ...M.mic,
+  inputBusy: () => micOpen || !!asking,
   check(ops = []) {
     if (micSong !== songNumber()) {
       micSong = songNumber();
@@ -1932,7 +1970,7 @@ M.ready = (async () => {
   // (in a browser the song is seen before the engine has come: what the engine says of itself is taken when it does)
   if (lazy && lib && web.firstSong) {
     M.libraryLoaded = false;
-    M.loadSong(await web.firstSong());
+    await receiveSong(await web.firstSong(), false);
     call('settings').then(heard).then(() => Promise.all([lib, web.banks?.()])).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); })
       .then(() => window.S88Loading?.quiet()).then(() => M.loadTables()).then(() => M.onTables?.()).catch(e => log.error('the samples and wave tables', e));
     return M;

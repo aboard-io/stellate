@@ -4299,7 +4299,7 @@ function restoreSpace(out) {
   if (!sp || !list) return;
   sp.fx.forEach((f, i) => {
     if (!f || !Q.NAMES[f.type] || list.length >= 16 || list.some(b => Q.kindOf(b) === (i ? 'colour' : 'echo'))) return;
-    const k = list.push({ name: Q.NAMES[f.type], level: f.ret || 0, inserts: [Q.effect(f, f.type)] }) - 1;
+    const k = list.push({ name: Q.NAMES[f.type] || f.type, level: f.ret || 0, inserts: [{ mode: 0, on: 1, ...Q.effect(f, f.type) }] }) - 1;
     sp.was.forEach((w, t) => { const tr = out.tracks[t]; if (tr) { tr.sends = Array.from({ length: list.length }, (_, q) => (tr.sends || [])[q] || 0); tr.sends[k] = w[i] || 0; } });
   });
   delete out.band.space;
@@ -4792,7 +4792,7 @@ B.moreLike = (song0, o) => {
   // the sends' effects: its own in place of the ones that do the same work, or the tracks' sends to those there are
   const ends = buses88().asBuses(T.R), sendsFlip = h01(seed, 23) < a, into = sendsFlip ? buses88().takeReturns(song, ends) : buses88().like(ends, song);
   song.tracks.forEach((tr, t) => {
-    const m = mem[t]; if (m < 0) return;
+    const m = mem[t] ?? -1; if (m < 0) return;
     let rt = /** @type {BandTrack} */ (T.byM[m] >= 0 ? T.R.tracks[T.byM[m]] : null); if (!rt) return;   // (none: back)
     const extra = firstOf[m] !== t;
     if (extra && famSounds[m].length) { // another of the member's tracks: the family's other instruments, its own inserts kept
@@ -4808,7 +4808,7 @@ B.moreLike = (song0, o) => {
       tr.level = toEnd(base.level * Math.pow(10, trimD / 20)); // (the new instrument at the target's level for it)
       tr.sound = rt.sound;
     } else if (sings && !voiceOp(rt.patch) && h01(seed, t, 11) < a && castable(tr.sound)) castVoice(tr.patch, B.vocalStyleFor(T.g, tr.sound), m === 3 ? 3 : 2, tr.sound); // (a singer the target has no singer for: its voice cast the target's way, section 27)
-    if (h01(seed, t, 12) < a) { tr.sends = buses88().sent(ends.tracks[T.byM[m]].sends, into, (song.buses || []).length); delete tr.sendPre; tr.inserts = clone(rt.inserts || []); if (rt.eq) tr.eq = clone(rt.eq); else delete tr.eq; if (!extra) tr.pan = rt.pan; }
+    if (h01(seed, t, 12) < a) { tr.sends = buses88().sent(ends.tracks[T.byM[m] ?? -1]?.sends, into, (song.buses || []).length); delete tr.sendPre; Object.assign(tr, clone((packM() || require('./model.js')).gridOf(/** @type {Track} */ (rt)))); if (rt.eq) tr.eq = clone(rt.eq); else delete tr.eq; if (!extra) tr.pan = rt.pan; }
     if (h01(seed, t, 13) < a && !extra && tr.sound !== rt.sound) tr.level = Math.round(lerp(tr.level, toEnd(rt.level)) * 10) / 10; // (the member's other tracks keep their balance)
   });
   // ---- the song: tempo and swing between, the chords respelled, scale, effects, master

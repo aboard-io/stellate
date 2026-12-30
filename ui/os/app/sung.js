@@ -139,9 +139,12 @@ A.sung.spans = spans;
 /** the sung notes of a clip as notes of the keyboard, in quarters from the song's start */
 const asNotes = (/** @type {CommandCtx} */ c, /** @type {any} */ x, /** @type {number[]} */ idx) => {
   const g = geo(c, x), curve = of(x.media).curve, all = N.notes(x), tr = c.s.tracks[c.t], keys = Array.from({ length: 128 }, (_, n) => pitchOf(c.s, tr, n));
-  const loud = idx.map(i => (N.loudest(curve, all[i].a, all[i].b) ?? 0) + (all[i].gain || 0)), top = Math.max(...loud);
+  const selected = idx.flatMap(i => {
+    const note = all[i];
+    return note ? [{ note, loud: (N.loudest(curve, note.a, note.b) ?? 0) + (note.gain || 0) }] : [];
+  }), top = Math.max(...selected.map(x => x.loud));
   const key = (/** @type {number} */ p) => { let best = 60, d = 1e9; keys.forEach((q, n) => { if (q != null && Math.abs(q - p) < d) { d = Math.abs(q - p); best = n; } }); return best; };
-  return idx.flatMap((i, j) => spans(x, g, all[i]).map(([s, e]) => ({ t: s / 4, d: Math.max(0.02, (e - s) / 4), n: key(N.pitch(all[i])), v: Math.round(clamp(112 + (loud[j] - top) * 2.2, 20, 127)) }))).sort((p, q) => p.t - q.t);
+  return selected.flatMap(({ note, loud }) => spans(x, g, note).map(([s, e]) => ({ t: s / 4, d: Math.max(0.02, (e - s) / 4), n: key(N.pitch(note)), v: Math.round(clamp(112 + (loud - top) * 2.2, 20, 127)) }))).sort((p, q) => p.t - q.t);
 };
 /** the notes put on a track that is there: what it plays in those parts of the song gives way to them. fresh: the song with them on a track of their own, last */
 const into = (/** @type {any} */ fresh, /** @type {number} */ t) => {
@@ -219,7 +222,9 @@ C.defs('audio', [
     run: (c, a) => { const x = clipOf(c, a), g = geo(c, x), q = a.grid || 2, line = (/** @type {number} */ f) => frameAt(x, g, Math.round(g.place(clamp(f - g.from, 0, g.len)) / q) * q); return keep(c, a, N.quantise(N.notes(x), idxOf(c, a, 'all'), line, a.amount ?? 100, g.all, least(g))); } },
   { ...base, id: 'sung.split', args: { ...many, at: 'num?' }, label: 'SPLIT THE NOTE', icon: 'noteSplit', when: picked, tip: 'Cut a note in two at a place on the song, or in the middle. For when two notes were taken for one',
     run: (c, a) => {
-      const x = clipOf(c, a), g = geo(c, x), l = N.notes(x), i = idxOf(c, a)[0], n = l[i], f = a.at == null ? (n.a + n.b) / 2 : N.sungAt(n, frameAt(x, g, a.at)), out = N.split(l, i, f, (/** @type {number} */ p, /** @type {number} */ q) => N.middle(of(x.media).curve, p, q), least(g));
+      const x = clipOf(c, a), g = geo(c, x), l = N.notes(x), i = idxOf(c, a)[0], n = l[i];
+      if (!n) return [];
+      const f = a.at == null ? (n.a + n.b) / 2 : N.sungAt(n, frameAt(x, g, a.at)), out = N.split(l, i, f, (/** @type {number} */ p, /** @type {number} */ q) => N.middle(of(x.media).curve, p, q), least(g));
       if (out === l) { Host.say('Cut inside the note'); return []; } choose(c, a, [i, i + 1]); return keep(c, a, out);
     } },
   { ...base, id: 'sung.join', args: many, label: 'JOIN THE NOTES', icon: 'noteJoin', when: (c, a) => picked(c, a) && N.notes(clipOf(c, a)).length > 1, tip: 'Make neighbours one note. One note alone is joined to the next. For when one note was taken for two',

@@ -15,7 +15,8 @@ import test from 'node:test';
  * @typedef {{ v?: unknown; name?: string; bpm?: number; tracks: TrackLike[]; scenes?: { id: string; pats: number[]; name?: string }[]; sections?: { scene: string; bars: number }[]; buses?: { name?: string; inserts?: { type?: string }[] }[]; fx?: object[]; groups?: object[] }} SongLike
  * @typedef {{ ready: Promise<unknown> }} HeadlessHandle
  * @typedef {{
- *   S88: { song: SongLike; initSong(n?: number): SongLike; newId(): string; insert(o: { type: string }): object; patch(o?: object): PatchLike; op(o?: object): OpLike; bpmIn(b: number): number };
+ *   S88: { migrateSong(s: SongLike): SongLike; loadSong(s: SongLike): boolean; song: SongLike; initSong(n?: number): SongLike; newId(): string; insert(o: { type: string }): object; patch(o?: object): PatchLike; op(o?: object): OpLike; bpmIn(b: number): number };
+ *   S88C: { exec(id: string, args: object): unknown };
  *   S88D: object;
  *   S88Schema: {
  *     MIN_VERSION: number; VERSION: number;
@@ -166,6 +167,11 @@ test('current interchange formats (.spl, .mid, .musicxml, .mxl) remain intact', 
   assert.equal(fromSpl.name, base.name);
   assert.equal(fromSpl.tracks.length, base.tracks.length);
   assert.deepEqual(S.validate(fromSpl), []);
+  /** @param {SongLike} s */
+  const notes = s => s.tracks.map(tr => tr.patterns?.map(p => p.notes?.map(n => ({ a: 0, g: 0, ...n }))));
+  assert.deepEqual(notes(fromSpl), notes(base));
+  /** @param {SongLike} s */
+  const scoreNotes = s => s.tracks.flatMap(t => (t.patterns || []).flatMap(p => (p.notes || []).map(n => [n.s, n.n, n.l])));
 
   // Legacy v4 factory .spl with fx returns still builds cleanly to v5 buses
   const legacySpl = SongSpl.build({
@@ -188,6 +194,7 @@ test('current interchange formats (.spl, .mid, .musicxml, .mxl) remain intact', 
   const fromMid = Score.toSong(midParsed, lib).song;
   assert.equal(fromMid.v, S.VERSION);
   assert.deepEqual(S.validate(fromMid), []);
+  assert.deepEqual(scoreNotes(fromMid), scoreNotes(simple));
 
   // .musicxml round-trip
   const xmlText = MusicXml.write(sc).text;
@@ -196,6 +203,7 @@ test('current interchange formats (.spl, .mid, .musicxml, .mxl) remain intact', 
   const fromXml = Score.toSong(xmlParsed, lib).song;
   assert.equal(fromXml.v, S.VERSION);
   assert.deepEqual(S.validate(fromXml), []);
+  assert.deepEqual(scoreNotes(fromXml), scoreNotes(simple));
 
   // .mxl compressed MusicXML round-trip
   const mxlBytes = MusicXml.writeMxlSync(sc);
@@ -204,6 +212,7 @@ test('current interchange formats (.spl, .mid, .musicxml, .mxl) remain intact', 
   const fromMxl = Score.toSong(mxlParsed, lib).song;
   assert.equal(fromMxl.v, S.VERSION);
   assert.deepEqual(S.validate(fromMxl), []);
+  assert.deepEqual(scoreNotes(fromMxl), scoreNotes(simple));
 });
 
 test('supported v2, v3, and v4 migrations remain pure, valid, and idempotent', () => {
@@ -288,19 +297,39 @@ test('retired v1 LEGATO mode 2 and v1 OSC table waves 8..10 are no longer compat
   assert.throws(() => S.migrateRaw(legato), /mode 2.*no longer supported/i);
   assert.throws(() => S.migrate(legato), /mode 2.*no longer supported/i);
 
-  // Dead v1 OSC wave 8..10 -> TABLE rewrite was removed from fill()
-  const oscWave8 = minimalSong({
-    tracks: [{
-      name: 'OSC8',
-      mode: 0,
-      patch: { ops: [{ type: 'OSC', wave: 8 }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] },
-      patterns: [{ name: 'A', len: 16, notes: [] }],
-    }],
-  });
-  const filled = S.migrate(oscWave8);
-  const op0 = filled.tracks[0]?.patch?.ops?.[0];
-  assert.equal(op0?.type, 'OSC', 'fill() no longer silently rewrites v1 OSC wave 8 to TABLE');
-  assert.equal(op0?.wave, 8);
+  for (const wave of [8, 9, 10]) {
+    const patch = { ops: [{ type: 'OSC', wave }] };
+    for (const tr of [{ patch }, { kit: [patch] }, { sounds: [{ patch }] }, { sounds: [{ kit: [patch] }] }]) {
+      const song = minimalSong({ tracks: [tr] });
+      assert.throws(() => S.migrate(song), /OSC wave/);
+      assert.throws(() => M.migrateSong(song), /OSC wave/);
+      assert.equal(M.loadSong(song), false);
+      assert.ok(S.validate(song).length);
+      assert.equal(patch.ops[0]?.wave, wave);
+    }
+  }
+  const good = minimalSong();
+  const lead = good.tracks[0];
+  assert.ok(lead);
+  lead.patch = { ops: [{ type: 'OSC', wave: 7 }] };
+  assert.ok(Doc.load(good));
+  for (const value of [8, 9, 10]) {
+    assert.equal(rawWin.S88C.exec('op.value', { k: 0, key: 'wave', value }), false);
+    assert.equal(M.song.tracks[0]?.patch?.ops?.[0]?.wave, 7);
+  }
+});
+
+test('present malformed note lists never become empty patterns or SUBs', () => {
+  const before = M.song;
+  for (const notes of [null, false, 0, 'C4', { s: 0, n: 60 }]) {
+    for (const pattern of [{ notes }, { subs: [{ vars: [{ notes }] }] }]) {
+      const value = { tracks: [{ patterns: [pattern] }] };
+      assert.throws(() => SongSpl.build(value), /notes must be a list/);
+      assert.equal(rawWin.S88C.exec('song.put', { value }), false);
+      assert.equal(M.song, before);
+    }
+  }
+  assert.deepEqual(SongSpl.build({ tracks: [{ patterns: [{}] }] }).tracks[0]?.patterns?.[0]?.notes, []);
 });
 
 test('malformed inputs fail cleanly with preserved cause and Doc.load leaves state untouched', () => {
@@ -326,6 +355,11 @@ test('malformed inputs fail cleanly with preserved cause and Doc.load leaves sta
   // Establish a clean document in Doc, then verify every refused load is completely atomic
   const valid = S.migrate(minimalSong({ name: 'GOOD' }));
   assert.equal(Doc.load(valid), true);
+  assert.ok(Doc.load(minimalSong({ name: 'SECOND' }), { undoable: true }));
+  assert.ok(Doc.load(minimalSong({ name: 'THIRD' }), { undoable: true }));
+  rawWin.S88C.exec('edit.undo', {});
+  assert.ok(Doc.history.length && Doc.future.length);
+  const steps = [...Doc.history, ...Doc.future];
   const beforeSong = JSON.stringify(M.song);
   const beforeOwn = JSON.stringify(Doc.own());
   const beforeHistory = Doc.history.length;
@@ -353,6 +387,7 @@ test('malformed inputs fail cleanly with preserved cause and Doc.load leaves sta
     assert.equal(JSON.stringify(Doc.own()), beforeOwn, 'Doc.own() unchanged');
     assert.equal(Doc.history.length, beforeHistory, 'history unchanged');
     assert.equal(Doc.future.length, beforeFuture, 'future unchanged');
+    assert.deepEqual([...Doc.history, ...Doc.future], steps);
     Doc.errors.length = errCount0;
   } finally {
     Doc.onRefused = prevOnRefused ?? null;

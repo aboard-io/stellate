@@ -227,7 +227,7 @@ interface S88LibApi {
   /** the song saved in its own entry, or with `as` in a new one; the entry's name */
   songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
-  songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
+  songWithMedia(json:string): Promise<{song:RawSong & Record<string, unknown>; media:TakeFile[]}>;
   hasMappedSamples(part:unknown):boolean;
   linkSong(song: Song): Song & { recordings?: { index: number; name: string; rate: number; pcm: string }[] };
   songFromLink(song: RawSong): Promise<RawSong>;

@@ -123,7 +123,9 @@ function boot(opts = {}) {
       case 'getPageSong': return 'null'; // (the host kept no song of the page's)
       case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
       case 'getSamples': return eng && engCall(cmd,[]).some((/** @type {{ user?: boolean }} */ s)=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
-      case 'setSong': JSON.parse(args[0]); return true;
+      case 'setSong': case 'replaceSong': case 'pageSong': case 'ownSong':
+        if (cmd === 'ownSong' && args[0] === null) return true;
+        try { return !Reflect.get(window,'S88').songInputError(typeof args[0] === 'string' ? JSON.parse(args[0]) : args[0]); } catch { return false; }
       case 'transport': Object.assign(T, args[0] || {}); return true;
       case 'play': T.playing = true; return true;
       case 'stop': T.playing = false; return true;

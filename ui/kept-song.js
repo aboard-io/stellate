@@ -56,6 +56,7 @@ const textOf = s => read(s).text;
 const hashStr = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; ++i) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 /** what is kept already: the song, and its text */ let kept = { song: null, text: '' };
 function put(s) {
+  if (window.S88?.refusedSong !== undefined) return;
   if (s === kept.song) return;
   const text = textOf(s);
   if (text === kept.text) { kept.song = s; return; }
@@ -95,12 +96,19 @@ function flush() {
   const job = due, s = job?.get(); due = null;
   if (s) put(s);
 }
-const get = async () => song(small.get(KEY) || await large('stellate_song', 'song', 'readonly', q => q.get(KEY)), false);
+const get = async () => {
+  const raw = small.get(KEY) ?? await large('stellate_song', 'song', 'readonly', q => q.get(KEY));
+  if (raw == null) return null;
+  const s = song(raw, false);
+  if (!s || window.S88?.songInputError(s)) { window.S88?.refuseSong(raw); return null; }
+  return s;
+};
 let lastSnapHash = '';
 // (in the large store: eight whole songs would fill the small one. One write after another, so none loses another's)
 let snapping = Promise.resolve();
 async function readRawSnaps() { await snapping; const l = await large('stellate_song', 'song', 'readonly', q => q.get(SNAP_KEY)); return Array.isArray(l) ? l : []; }
 function putSnapshot(s, meta = {}) {
+  if (window.S88?.refusedSong !== undefined) return false;
   try {
     if (!s || !Array.isArray(s.tracks) || !s.tracks.length) return false;
     const { text: raw, hash: h } = read(s);
@@ -158,9 +166,11 @@ function startAutosave(getSong, intervalMs = 30000, getMeta) {
   };
   return stopAutosave;
 }
-async function bring() {
+async function bring(hasCurrent = false) {
   if (small.get(DONE)) return null;
-  const s = song(small.get(OLD) || await large('stellate88_home_v1', 'drafts', 'readonly', q => q.get('current_song'))); const done = () => small.set(DONE, '1'); if (!s) { done(); return null; }
+  const raw = small.get(OLD) ?? await large('stellate88_home_v1', 'drafts', 'readonly', q => q.get('current_song'));
+  const s = song(raw), done = () => small.set(DONE, '1');
+  if (!s) { if (raw == null) done(); else if (!hasCurrent) window.S88?.refuseSong(raw); return null; }
   let video = null; try { video = JSON.parse(small.get(OLD_VIDEO)); } catch { /* (none) */ } return { song: s, video, done };
 }
 window.S88KeptSong = { put, soon, flush, textOf, get, bring, putSnapshot, getSnapshots, clearSnapshots, startAutosave, stopAutosave };

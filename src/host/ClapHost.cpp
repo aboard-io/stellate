@@ -1,3 +1,4 @@
+#include "../stellate88/MidiQueue.h"
 #include "ClapHost.h"
 #include <algorithm>
 #include <array>
@@ -59,7 +60,7 @@ struct EventListCtx {
     std::array<clap_event_midi_t, kMaxMidiEvents> midi {};
     std::array<clap_event_param_value_t, kMaxParamEvents> params {};
     std::array<OrderItem, kMaxInEvents> order {};
-    uint32_t midiCount = 0;
+    ExternalMidiMsg selected[kMaxMidiEvents] {};
     uint32_t paramCount = 0;
     uint32_t orderCount = 0;
 };
@@ -217,7 +218,7 @@ public:
         const int limit = std::max(1, scratchCap);
         for (int base = 0; base < numSamples;) {
             const int chunk = std::min(numSamples - base, limit);
-            evCtx.midiCount = 0;
+            int count = 0;
             evCtx.paramCount = 0;
             evCtx.orderCount = 0;
             uint32_t seq = 0;
@@ -231,21 +232,25 @@ public:
                 }
             }
             if (midi && numMidi > 0) {
-                for (int i = 0; i < numMidi && evCtx.midiCount < kMaxMidiEvents; ++i) {
+                for (int i = 0; i < numMidi; ++i) {
                     const int off = std::clamp(midi[i].offset, 0, numSamples - 1);
                     if (off < base || off >= base + chunk) continue;
-                    clap_event_midi_t& em = evCtx.midi[evCtx.midiCount];
+                    queueExternal(evCtx.selected, count, midi[i]);
+                }
+                for (int i = 0; i < count; ++i) {
+                    const auto& m = evCtx.selected[i];
+                    const int off = std::clamp(m.offset, 0, numSamples - 1);
+                    clap_event_midi_t& em = evCtx.midi[i];
                     em = {};
                     em.header.size = sizeof(clap_event_midi_t);
                     em.header.time = uint32_t(off - base);
                     em.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
                     em.header.type = CLAP_EVENT_MIDI;
                     em.port_index = 0;
-                    em.data[0] = midi[i].status;
-                    em.data[1] = midi[i].d1;
-                    em.data[2] = midi[i].d2;
+                    em.data[0] = m.status;
+                    em.data[1] = m.d1;
+                    em.data[2] = m.d2;
                     evCtx.order[evCtx.orderCount++] = { &em.header, seq++ };
-                    ++evCtx.midiCount;
                 }
             }
             std::sort(evCtx.order.begin(), evCtx.order.begin() + evCtx.orderCount,

@@ -501,6 +501,13 @@ interface S88Model {
   /** the song in front (the bridge's load, M.newSong, M.loadSong) */
   song: Song;
   newSong(): Song;
+  SONG_MIN_VERSION: number; SONG_VERSION: number;
+  songInputError(song: unknown): string;
+  retiredWave(wave: unknown): boolean;
+  refusedSong?: string;
+  refuseSong(original: unknown): void;
+  acceptSong(): void;
+  openingText?: string;
   songJSON(): string;
   loadSong(json: string | RawSong): boolean;
 
