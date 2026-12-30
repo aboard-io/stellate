@@ -2420,7 +2420,8 @@ function shape(face) {
     const rowsVal=kind==='beat'?(face.rows?.()||[]):null;
     const cutVal=kind==='beat'?(face.cut?.()??1):0;
     const seedVal=kind==='beat'?(face.song?.()?.seed||0):0;
-    const pitchKey=kind==='pitch'?[face.track?.(),face.key?.(),pianoBase]:null;
+    const tuningSong=kind==='pitch'?(face.song?.()||W.S88.song):null;
+    const pitchKey=tuningSong?[face.track?.(),face.key?.(),pianoBase,tuningSong.ref,tuningSong.tuning,tuningSong.key,tuningSong.scale]:null;
     const staticKey=JSON.stringify([width,height,!!small,p,mixVal,bpm,bar,chosen,cutVal,rowsVal,seedVal,pitchKey,W.S88L10n?.lang?.()||'']);
     /** @param {number} k */
     const val=k=>W.S88FxShapes.real(sheet.params[k],p[k]);

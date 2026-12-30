@@ -253,7 +253,14 @@ const playedM = standSrc.match(/PLAYED\s*=\s*\[\.\.\.new Set\(\[([^\]]+)\]/s);
 assert.ok(playedM && playedM[1], 'PLAYED found in stand.js');
 const playedIds = new Set((playedM[1].match(/'([^']+)'/g) || []).map(s => s.slice(1, -1)));
 const playableThings = W.S88TableThings.filter(th => playedIds.has(th.id) || th.shelf === 'instruments' || th.shelf === 'singers' || !!th.keys);
-for (const th of playableThings) checkRef('room', 'room:' + th.id);
+assert.equal(playableThings.length,147);
+for (const th of playableThings) {
+  // These two props require another sound source and have no stand player.
+  if (th.id === 'the-drop' || th.id === 'tapper') {
+    assert.ok(!playedIds.has(th.id) && !th.keys);
+    assert.equal(forCounts.has('room:' + th.id),false);
+  } else checkRef('room', 'room:' + th.id);
+}
 
 assert.deepEqual(missing, [], `missing source items: ${missing.join(', ')}`);
 

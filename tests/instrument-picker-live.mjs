@@ -149,6 +149,15 @@ export async function live() {
   const tiles = Array.from(root.querySelectorAll('[data-entry]'), (/** @type {HTMLElement} */ b) => b.dataset.entry);
   assert.deepEqual(tiles.sort(), catalog.all().map(e => e.id).sort());
   assert.equal(tiles.length, 282);
+  const plain = Reflect.get(surface,'S88Plain');
+  const missing = catalog.all().filter(e=>!e.picture);
+  assert.equal(missing.length,90);
+  const harp=get('[data-entry="sample-harps"] .ip-art span').innerHTML;
+  for (const entry of missing) {
+    const art = get('[data-entry="'+entry.id+'"] .ip-art span').innerHTML;
+    assert.match(art,/<svg/);
+    assert.notEqual(art,plain.icon('keys',72).innerHTML,entry.id);
+  }
   const images = [...waiting];
   assert.equal(images.length, catalog.all().filter(e => e.picture).length);
   assert.ok(images.length > 0 && images.every(img => !img.hasAttribute('src')));
@@ -232,6 +241,26 @@ export async function live() {
   }
   assert.deepEqual(selected.sort(), ['family:analog','family:cubic','family:drums','family:fm','family:rack','family:sampler','family:voice']);
   assert.equal(plays, 3);
+  await C.exec('track.instrument',{t:0,id:'cello'});
+  const opening = O.clone(M.song);
+  opening.tracks[0].patch.instrument.controls.pressure=41;
+  opening.tracks[0].midiKnobs={1:'patch.instrument.controls.pressure'};
+  Doc.load(opening);
+  page.paint();
+  get('.instrument-name').click(); await settle();
+  const input=get('input');
+  Object.assign(input,{value:'East'});
+  input.dispatchEvent(new win.Event('input'));
+  get('[data-entry="rack-east-bass"]').click(); await settle();
+  assert.equal(catalog.of(M.song.tracks[0])?.entry.id,'rack-east-bass');
+  const east=O.clone(M.song);
+  get('button.ip-back').click(); await settle();
+  assert.equal(M.song.tracks[0].patch.instrument?.controls.pressure,41,get('.ip-status').textContent+' '+Doc.errors.at(-1));
+  assert.deepEqual(M.song,opening);
+  Doc.undo();
+  assert.deepEqual(M.song,east);
+  get('.ip-top button').click();
+  assert.equal(harp,plain.icon('synth:PLUCK',72).innerHTML);
   wait(130);
   assert.ok(ends > 0);
 }

@@ -508,15 +508,37 @@ const rackInserts = (tr, own) => {
     return x;
   }).concat(active.filter(q => q.rack !== 1));
 };
+// For reuse, exclude just the patch being replaced. For collection the
+// preview already contains the new patch. Room hosts can hold nested voices.
+/** @param {Song} song @param {{table:number, design:number}} old @param {number} [replacing] */
+function referenced(song, old, replacing) {
+  const table = song.tables?.[old.table];
+  if (!table || song.tables?.some((x,i) => i !== old.table && x.design === old.design)) return true;
+  const name = table.name, design = song.micro?.[old.design]?.name;
+  /** @param {unknown} value @returns {boolean} */
+  function uses(value) {
+    if (!value || typeof value !== 'object') return false;
+    if ('table' in value && value.table === name) return true;
+    if ('design' in value && (value.design === old.design ||
+        typeof value.design === 'string' && value.design.toUpperCase() === design)) return true;
+    if ('net' in value && typeof value.net === 'string' && value.net.includes('"design"')) {
+      try { if (uses(JSON.parse(value.net))) return true; }
+      catch { return true; }
+    }
+    if ('type' in value && value.type === 'USER' && 'prog' in value && value.prog === old.design) return true;
+    return Object.values(value).some(uses);
+  }
+  return song.tracks.some((tr,i) => uses(i === replacing ? { ...tr, patch:null } : tr)) ||
+    uses(song.buses) || uses(song.mix) || uses(song.video) || uses(song.tapeTable) ||
+    !!song.micro?.some((program,i) => i !== old.design && uses(program.graph));
+}
+
 /** what puts a built rack on track T of SONG: its design, its set, operator A playing it LIVE, its inserts, and its
  * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {Built} x @param {{ notes?: boolean, effects?: Insert[] }} [o] @returns {Op[]} */
 const mountOps = (song, t, x, o = {}) => {
   const O = window.S88Ops, S = /** @type {any} */ (song), tr = S.tracks[t];
-  const tables = S.tables || [], ops = /** @type {Op[]} */ ([]);
-  const old = rackAt(song, t), only = old && S.tracks.every((/** @type {any} */ q, /** @type {number} */ i) => i === t || !JSON.stringify(q.patch || {}).includes(JSON.stringify(tables[old.table].name)) && !JSON.stringify(q.kit || []).includes(JSON.stringify(tables[old.table].name)));
-  // (one that hangs on a track as an effect too stays as it is)
-  const hung = old && S.tracks.concat(S.buses || []).some((/** @type {any} */ q) => q && (q.inserts || []).some((/** @type {any} */ x) => x && x.type === 'USER' && x.prog === old.design));
-  const alone = only && !hung;
+  const ops = /** @type {Op[]} */ ([]);
+  const old = rackAt(song,t), alone = old && !referenced(song,old,t);
   // (an instrument that is one voice has it written on it: another program of it may be several, rack.program)
   if (x.mode === 1 && x.entry && x.entry.graph && W().list(x.entry.graph).length) { const e = clone(x.entry); for (const q of W().list(e.graph)) q.node.mono = 1; x = { ...x, entry: e, graph: e.graph }; }
   const name = install(song, x.entry, ops, alone ? old : null);
@@ -600,7 +622,7 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
+window.S88Racks = { referenced, install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
   lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param,
   wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
   mountOps, rackInserts, useOps, rackAt, editOps, setSpl,

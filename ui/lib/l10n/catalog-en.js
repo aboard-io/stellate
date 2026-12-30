@@ -3856,7 +3856,7 @@ cmd-track-instrument-why-unknown = That instrument is not in the catalog.
 cmd-track-instrument-why-bad-sound = That sound index is out of range for this instrument.
 cmd-track-instrument-why-designs-full = The song already holds all 64 rack designs.
 cmd-track-instrument-why-failed = Could not load that instrument onto the track.
-cmd-track-instrument-clips = This track has audio clips. Choose an empty track to keep your recordings.
+cmd-track-instrument-clips = This track has audio clips, comps or recorded takes. Choose an empty track to keep your recordings.
 cmd-track-instrument-lanes =
     { $n ->
         [one] 1 automation lane
@@ -3879,6 +3879,7 @@ instruments-all = All instruments
 instruments-results = Results
 instruments-none = No matches. Try one of these.
 instruments-back = Back to { $name }
+instruments-changed = The song changed while you were choosing. Use Undo to review the edits.
 instruments-done = Done
 instruments-play = Play { $name }
 instruments-stop = Stop { $name }

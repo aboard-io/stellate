@@ -27,6 +27,9 @@ const kindArt = {
 };
 /** @type {Record<string, string>} */
 const entryArt = {
+  'sample-harps': 'PLUCK', 'sample-free-reeds': 'SQUEEZE', 'pizzicato-strings': 'PLUCK',
+  'piano-resonances': 'PIANO', 'voice-effects': 'VOICE', 'speech-synth': 'VOICE',
+  'vocoder-and-robot-choir': 'FORMANT', 'percussion-kits': 'KIT', 'synth-keys': 'PIANO',
   'lab-fm': 'FM', 'lab-rack': 'RACK', 'lab-cubic': 'TABLE', 'lab-drums': 'KIT',
   'sample-organs-reeds': 'ORGAN', 'sample-mallets-bells': 'BELL', 'sample-guitars': 'GUITAR',
   'sample-basses': 'PLUCK', 'sample-brass': 'BRASS', 'sample-synths': 'OSC',
@@ -63,6 +66,10 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   const track = M.song.tracks[t];
   if (!track) throw Error();
   const first = catalog.of(track);
+  // Only restore across our own choices. A recording or another edit made
+  // while the dialog is open must never be rolled back with the sound.
+  const O = W.S88Ops, doc = W.S88Doc, opening = first && O.clone(M.song);
+  let expected = opening, changed = false;
   let current = first;
   const held = catalog.get(params.get('id') || '');
   let family = params.get('family') ?? held?.family ?? first?.entry.family ?? '';
@@ -196,15 +203,23 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
     status.textContent = '';
     let notice = '';
     const a = args(hit);
-    if (!chosen(hit) || current?.sound !== soundOf(hit)) {
+    if (restore || !chosen(hit) || current?.sound !== soundOf(hit)) {
       busy = true;
       try {
-        if (!C.when(command, a) || await C.exec(command, a, {
+        if (expected && !O.equal(expected,M.song)) expected = null;
+        if (restore) {
+          if (!expected || !opening || !doc.load(opening, { undoable:true, label: back?.textContent || command })) {
+            status.textContent = msg('instruments-changed');
+            return;
+          }
+        } else if (!C.when(command, a) || await C.exec(command, a, {
           instrumentNotice: text => { notice = text; }
         }) === false) {
           status.textContent = C.whyNot(command, a) || msg('instruments-load');
           return;
         }
+        if (expected) expected = O.clone(M.song);
+        changed = !restore;
         current = { entry: hit.entry, sound: soundOf(hit) };
         g.paint();
       } catch {
@@ -227,7 +242,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
       button.setAttribute('aria-pressed', String(chosen(item)));
       button.classList.toggle('in-hand', entry?.id === item.entry.id);
     }
-    if (back && first) back.hidden = chosen(first) && current?.sound === first.sound;
+    if (back && first) back.hidden = !changed;
     const focused = sounds.contains(document.activeElement);
     const tile = inHand()?.parentElement;
     if (entry?.id !== expanded) expanded = '';

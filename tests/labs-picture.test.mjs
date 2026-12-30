@@ -9,6 +9,19 @@ await H.ready;
 for (const f of ['fx-shapes','fx-face','fx-labs','fx-measure']) require('../ui/kit/'+f+'.js');
 const {S88:M,S88Labs:B,S88FxFace:F}=window;
 const X=require('../ui/kit/fx-measure.js');
+{
+  const x=M.insert({type:'PITCHLAB'}), s={...M.song,ref:{n:69,hz:440}};
+  const face={sheet:F.sheetOf(x,s),p:()=>x.p,song:()=>s};
+  const mounted=B.shape(face), draw=(shape=mounted)=>shape.look(310,180).html;
+  let before=draw();
+  for (const setting of [{ref:{n:69,hz:432}},{tuning:{scale:[240,480,720,960,1200]}}]) {
+    Object.assign(s,setting);
+    const fresh=draw(B.shape(face));
+    assert.ok(fresh!==before);
+    assert.ok(draw()===fresh,'Pitch plot stale after '+JSON.stringify(setting));
+    before=fresh;
+  }
+}
 for (const type of Object.keys(M.LABS)) {
   const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
   const face={sheet,p:()=>x.p,place:{t:0,slot:0},unit:o=>({...x,...o})};

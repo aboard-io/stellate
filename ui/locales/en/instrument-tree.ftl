@@ -148,7 +148,7 @@ cmd-track-instrument-why-bad-sound = That sound index is out of range for this i
 cmd-track-instrument-why-designs-full = The song already holds all 64 rack designs.
 cmd-track-instrument-why-failed = Could not load that instrument onto the track.
 
-cmd-track-instrument-clips = This track has audio clips. Choose an empty track to keep your recordings.
+cmd-track-instrument-clips = This track has audio clips, comps or recorded takes. Choose an empty track to keep your recordings.
 cmd-track-instrument-lanes =
     { $n ->
         [one] 1 automation lane

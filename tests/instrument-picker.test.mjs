@@ -94,7 +94,16 @@ function setup(innerWidth, loaded = true) {
         options?.instrumentNotice?.('2 automation lanes and 1 MIDI knob had no match');
         assert.equal(id, 'track.instrument'); edits.push(a); Object.assign(track, { id: a.id, sound: a.sound }); return true;
       } },
-    S88Ops: { clone: structuredClone, applyAll(/** @type {Song} */ s, /** @type {Choice[]} */ ops) {
+    S88Doc: { load(/** @type {Song} */ saved) {
+      const initial = saved.tracks[0];
+      assert.ok(initial);
+      edits.push({t:0,id:initial.id,sound:initial.sound});
+      Object.assign(track,initial);
+      return true;
+    } },
+    S88Ops: { clone: structuredClone,
+      equal: (/** @type {Song} */ a, /** @type {Song} */ b) => JSON.stringify(a)===JSON.stringify(b),
+      applyAll(/** @type {Song} */ s, /** @type {Choice[]} */ ops) {
       return { tracks: [{ ...s.tracks[0], ...ops[0] }] };
     } },
     S88Library: { ready: async () => {}, phrase: (/** @type {{phrase:string, home:number}} */ item) => {
@@ -260,6 +269,12 @@ for (const width of [320, 390, 820, 1360]) test('choosing and hearing at ' + wid
   get('button[data-sound="1"]').click(); await settle();
   assert.equal(p.track.sound, 1);
   assert.equal(p.edits.length, 3);
+  const clips = [{media:1,at:0,frames:48000}];
+  Object.assign(p.track,{clips});
+  get('button.ip-back').click(); await settle();
+  assert.equal(get('.ip-status').textContent,'instruments-changed');
+  assert.equal(p.edits.length,3);
+  assert.equal(Reflect.get(p.track,'clips'),clips);
   get('button[data-entry=group3-0-3]').click();
   assert.equal(get('.ip-status').textContent, 'Unavailable');
   get('button.ip-up').click();
