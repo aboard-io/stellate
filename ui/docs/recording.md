@@ -78,12 +78,12 @@ To choose the parts:
 
 1. Drag along a lane, over the beats that you want from that take.
    That part of the lane gets its color, and the clip above changes.
-2. Click another lane, and press **Hear it alone** to hear it from start to end.
-3. Press **Hear it alone** again to return to the parts.
+2. Click the name of another lane to hear it from start to end.
+3. Click the lane name again to return to the parts.
 4. Press **Make one clip** when the parts are right.
    The lanes disappear. **Undo** brings them back.
 
-**Use all of it** plays the chosen lane from start to end. **Blend** sets how long one part takes to become the next.
+Click a lane to use that take, or drag along it to pick a span. Blend sets how long one part takes to become the next.
 
 ## Editing a clip
 
@@ -120,7 +120,7 @@ To fit a file with a beat to the song:
 6. Press **Straighten** if single notes are early or late.
    Pins appear at the starts of the notes and move them to the grid.
 
-**To every** sets the grid of **Straighten**, and **How far** sets how near to it the notes go. **Clear the pins** takes the pins out again.
+The grid and strength settings control how far **Straighten** moves the notes. **Clear pins** takes the pins out again.
 
 To move one moment by hand:
 
@@ -136,11 +136,11 @@ Table: The kinds of sound
 
 | Kind | Use it for |
 | --- | --- |
-| **Any sound** | A whole song, or several instruments together. |
+| `FULL` | A whole song, or several instruments together. |
 | **Drums** | Drums. The sound is cut at its attacks. |
-| **One voice** | One voice or one instrument that plays single notes. |
-| **Soft** | Noise and long sounds. The sound is made of short grains. |
-| **Like tape** | Any sound. The pitch moves with the speed. |
+| `TONES` | One voice or one instrument that plays single notes. |
+| `TEXTURE` | Noise and long sounds. The sound is made of short grains. |
+| `REPITCH` | Any sound. The pitch moves with the speed. |
 
 To move single notes of a voice, or to put them in tune, see [Putting a voice in tune](sung-notes.md).
 

@@ -8,7 +8,7 @@ import {extname, join, normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 // (require, not import: it finds a Playwright installed globally through NODE_PATH)
-export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright');
+export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright-core');
 // No test opens the sound device: it is the one that somebody at this computer listens to, and a page that opens it makes it late.
 // What a page plays is still made and can be measured.
 /** in every page a write in a song throws (ui/os/doc/store.js) */

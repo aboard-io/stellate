@@ -1050,6 +1050,8 @@ folder-demo-songs = Demo songs
 # Songs that were made with their pictures.
 folder-films = Films
 folder-labs = Labs
+# Folder of hosted third-party audio plug-ins (CLAP, AU, VST3).
+folder-plug-ins = Plug-ins
 folder-drones = Drones
 folder-drum-kits = Drum kits
 folder-drums = Drums
@@ -2113,6 +2115,12 @@ parts-width-about = 0% is one point in the middle, 100% as it was made
 plugins-add-frozen-placeholder-clap = Add Frozen Placeholder (CLAP)
 plugins-add-hosted-plugin = Add Hosted Plugin
 plugins-add-plugin = + Add Plugin
+# Button to show every parameter exposed by a hosted plug-in.
+plugins-all-parameters = All Parameters
+# Button to create an automation lane for a hosted plug-in parameter.
+plugins-automate = Automate
+# Status message naming the automation lane target for a hosted plug-in parameter.
+plugins-automation-lane = Automation lane: { $targetParam }
 plugins-bypass = Bypass
 plugins-clap = CLAP
 plugins-enable = Enable
@@ -2126,18 +2134,32 @@ plugins-host-native-clap-au-or-vst3 = Host native CLAP, AU, or VST3 plugins in a
 plugins-hosted-plugins = Hosted Plugins
 plugins-i-o-patchbay = Inputs and outputs
 plugins-it-could-not-be-frozen = It could not be frozen
+# Button on a macro knob that listens for the next parameter touched in the plug-in window.
+plugins-learn = Learn
 plugins-m = M{ $index }
 # A macro is one knob that turns several settings of a plug-in.
 plugins-macro = Macro { $index }
 plugins-macro-of = { $plugin } { $macro }
+# Button to assign a hosted plug-in parameter to a macro knob.
+plugins-map = Map
+# Menu heading for picking which macro knob controls a plug-in parameter.
+plugins-map-to-macro = Map to Macro
+# Shown when a parameter search matches nothing.
+plugins-no-matching-parameters = No matching parameters.
+# Shown when a hosted plug-in exposes no parameters.
+plugins-no-parameters-reported = No parameters reported.
 plugins-no-scanned-plugins-yet = No scanned plugins yet
 plugins-open-window = Open Window
+# Fallback label for an unnamed plug-in parameter.
+plugins-param-n = Param { $id }
 plugins-plugin = Plugin
 plugins-plugin-reloaded = Plugin reloaded
 plugins-plugin-scan-complete = Plugin scan complete
 plugins-reload = Reload
 plugins-reload-failed = Reload failed
 plugins-scan-clap-au-vst3-folders = Scan CLAP / AU / VST3 folders…
+# Placeholder in the parameter search input of a hosted plug-in card.
+plugins-search-parameters = Search parameters…
 plugins-state-crashed = Crashed — Reload
 # The plug-in is not running. A recording of its sound plays instead.
 plugins-state-frozen = Frozen
@@ -2145,6 +2167,8 @@ plugins-state-frozen = Frozen
 plugins-state-live = Live
 plugins-state-missing = Missing
 plugins-switched-back-to-live-plugin = Switched back to Live plugin
+# Prompt shown while macro learn mode is active.
+plugins-touch-to-map = Touch a parameter in the plugin window to map Macro { $index }
 plugins-unfreeze = Unfreeze
 plugins-web-mode-plugins-play-frozen-stems = Web mode: plugins play frozen stems
 
@@ -2580,7 +2604,7 @@ start-example-did-not-open = River could not be opened. Try again from the song 
 start-first = Write my first song
 start-first-about = Choose a genre. Start with one note and write your own melody, chords and bass.
 start-hanon = Hanon exercises
-start-hanon-about = Exercises 21 to 60. Practice one hand at a time, then put them together.
+start-hanon-about = Exercises 1 to 60. Practice one hand at a time, then put them together.
 start-learn = Learn
 start-learn-or-compose = Learn or compose
 start-minuet = Write a minuet

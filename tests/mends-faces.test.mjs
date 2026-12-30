@@ -9,7 +9,8 @@ function h(tag, attrs, ...kids) {
   const el = { tag, ...attrs, dataset: {}, classList: { toggle() {} }, children: kids.flat(),
     append(...a) { this.children.push(...a); },
     replaceChildren(...a) { this.children = a; this.firstElementChild = a[0]; },
-    querySelector() {}, setAttribute(k,v) { this[k] = v; }, addEventListener() {} };
+    querySelector(sel) { return sel === '.ml-face' ? this.children.find(c => c.class === 'ml-face') : undefined; },
+    prepend(...a) { this.children.unshift(...a); }, setAttribute(k,v) { this[k] = v; }, addEventListener() {} };
   all.push(el);
   return el;
 }
@@ -56,16 +57,19 @@ test('repainting an instrument preserves its scroll container', () => {
   const box = h('dock');
   const source = read('daw-devices').split('function modelLab')[1].split('/** ID:')[0];
   let target = -1;
+  const u = { t: 0 };
   const tracks = { midiInto:()=>target, midiTo:()=>h('banner') };
-  const paint = Function('W','M','S','U','TR','msg','paint',
-    'const labViews = new Map();return function modelLab'+source)(window,M,()=>M.song,{t:0},tracks,msg,()=>{});
+  const paint = Function('W','M','S','U','TR','msg','paint','button','icon','h',
+    'const labViews = new Map();return function modelLab'+source)(window,M,()=>M.song,u,tracks,msg,()=>{},
+    (k,name,fn,more)=>h('button',{k,onclick:fn,...more},name),(name,size)=>h('icon',{name,size}),h);
   paint(box);
   const before = box.children[0];
   paint(box);
   assert.ok(before === box.children[0]);
-  target = 0;
+  u.t = 1; target = 0;
   paint(box);
-  assert.equal(box.children[0].tag,'banner');
+  assert.equal(box.children[0].class,'dvmidi');
+  assert.ok(box.children[0].children.some(c=>c.tag==='banner'));
   const forwarded = box.children[1];
   assert.ok(forwarded);
   paint(box);
@@ -158,7 +162,7 @@ test('a mixed choir warns about either card',()=>{
 });
 test('panel strings resolve through the current language',()=>{
   sing();
-  const w={...window,S88L10n:{t:k=>'translated '+k}};
+  const w={...window,S88L10n:{t:k=>'translated '+k,fromKey:k=>'translated '+k}};
   Function('window',read('daw-singer'))(w);
   bars.length=0;
   const cards=w.S88DawSinger.panel({nice:String},0);

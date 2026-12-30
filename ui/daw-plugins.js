@@ -51,7 +51,7 @@ if (M.host && typeof M.host.onEvent === 'function') {
       learning = null;
       window.S88C?.exec('plugin.macroMap', {
         t: target.t, slot: target.slot, index: target.index,
-        paramId: ev.paramId | 0, name: ev.name || ('Param ' + ev.paramId),
+        paramId: ev.paramId | 0, name: ev.name || msg('plugins-param-n', { id: ev.paramId }),
       });
     }
   });
@@ -73,10 +73,10 @@ const renderParamList = (g, t, p, box, filterText) => {
   const rows = shown.map(pr => {
     const val = (p.params && p.params[String(pr.id)] != null) ? p.params[String(pr.id)] : (pr.value ?? 0);
     return h('div', { class: 'hp-prow', 'data-param-id': String(pr.id) },
-      h('span', null, pr.name || ('Param ' + pr.id)),
+      h('span', null, pr.name || msg('plugins-param-n', { id: pr.id })),
       h('input', {
         type: 'range', min: 0, max: 100, step: 1, value: Math.round(val * 100),
-        'aria-label': pr.name || ('Param ' + pr.id),
+        'aria-label': pr.name || msg('plugins-param-n', { id: pr.id }),
         oninput: e => act('plugin.param', { t, slot: p.slot, paramId: pr.id | 0, value: (+e.target.value) / 100, name: pr.name }, 'pparam:' + slotId + ':' + pr.id),
       }),
       h('span', { class: 'hp-pval' }, pr.displayText || (Math.round(val * 100) + (pr.unit ? ' ' + pr.unit : '%'))),
@@ -87,19 +87,19 @@ const renderParamList = (g, t, p, box, filterText) => {
           if (window.S88C?.can?.('auto.add')) {
             window.S88C.exec('auto.add', { target: { track: t, param: targetParam, lo: 0, hi: 1 } });
           } else {
-            say('Automation lane: ' + targetParam);
+            say(msg('plugins-automation-lane', { targetParam }));
           }
         },
-      }, 'Automate'),
+      }, msg('plugins-automate')),
       h('button', {
         type: 'button', class: 'hp-learn',
         onclick: e => menu(e.currentTarget, Array.from({ length: 8 }, (_, idx) => ({
           label: msg('plugins-macro', { index: idx + 1 }),
-          go: () => act('plugin.macroMap', { t, slot: p.slot, index: idx, paramId: pr.id | 0, name: pr.name || ('Param ' + pr.id) }),
-        })), { label: 'Map to Macro' }),
-      }, 'Map'));
+          go: () => act('plugin.macroMap', { t, slot: p.slot, index: idx, paramId: pr.id | 0, name: pr.name || msg('plugins-param-n', { id: pr.id }) }),
+        })), { label: msg('plugins-map-to-macro') }),
+      }, msg('plugins-map')));
   });
-  box.replaceChildren(...(rows.length ? rows : [h('p', { class: 'hp-empty' }, list.length ? 'No matching parameters.' : 'No parameters reported.')]));
+  box.replaceChildren(...(rows.length ? rows : [h('p', { class: 'hp-empty' }, list.length ? msg('plugins-no-matching-parameters') : msg('plugins-no-parameters-reported'))]));
 };
 
 const renderCard = (g, t, p) => {
@@ -111,7 +111,7 @@ const renderCard = (g, t, p) => {
   const paramsPanel = h('div', { class: 'hp-params', hidden: true });
   const rowsBox = h('div', { class: 'hp-list' });
   const search = h('input', {
-    type: 'search', class: 'hp-search', placeholder: 'Search parameters...',
+    type: 'search', class: 'hp-search', placeholder: msg('plugins-search-parameters'),
     oninput: e => renderParamList(g, t, p, rowsBox, e.target.value),
   });
   paramsPanel.append(search, rowsBox);
@@ -137,9 +137,9 @@ const renderCard = (g, t, p) => {
                 e.preventDefault();
                 learning = isLearning ? null : { t, slot: p.slot, index: i };
                 e.currentTarget.classList.toggle('on', !isLearning);
-                if (!isLearning) say('Touch a parameter in the plugin window to map Macro ' + (i + 1));
+                if (!isLearning) say(msg('plugins-touch-to-map', { index: i + 1 }));
               },
-            }, 'Learn'),
+            }, msg('plugins-learn')),
             h('b', null, Math.round(val * 100))),
           h('input', {
             type: 'range',
@@ -185,7 +185,7 @@ const renderCard = (g, t, p) => {
             renderParamList(g, t, p, rowsBox, search.value);
           }
         },
-      }, 'All Parameters'),
+      }, msg('plugins-all-parameters')),
       h('button', {
         type: 'button',
         class: 'pl-b' + (p.preferFreeze ? ' on' : ''),

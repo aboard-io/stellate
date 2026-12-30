@@ -113,17 +113,9 @@ To raise one beat by an octave:
    The notes over it move up, and the written ones stay as outlines.
 7. Double-click the cell to put it back.
 
-**Cells a bar** sets how fine the lane is, and **Repeats every** lets a short lane go round. **Clear this lane** takes it off.
+Drag a cell up to shift notes over it while the written ones stay as outlines, and double-click the cell to put it back. Use the lane resolution, repeat length, and clear controls beside the lane to shape or remove it.
 
-To put a change on the whole pattern and keep the result:
-
-1. Click **Time** under **Put on whole**.
-2. Click **Legato**.
-   Each note lasts until the next one. **Legato** stands beside **On now**, and a click there takes it off.
-3. Click **Keep**.
-   The notes that play become the written notes, and the lanes are empty.
-
-**Take off** does the opposite: it removes the lanes and leaves the notes that you wrote. **Surprise me** fills some lanes by chance. A bar chosen beside **Leave alone** plays as you wrote it.
+To apply a rule across the pattern in **Rules**, choose a rule such as Legato, toggle it beside the active list, or keep or revert the written notes. Random fill and bar exclusion let some bars play as written.
 
 ## In SPL
 

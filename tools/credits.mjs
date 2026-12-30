@@ -148,7 +148,7 @@ export function renderManual(entries) {
     lines.push('## ' + title, '');
     for (const e of items) {
       const name = e.home ? `[${e.name}](${e.home})` : e.name;
-      const lic = e.license ? ` (${licenseLink(e.license)})` : '';
+      const lic = e.license ? ` (${licenseLink(e.license.replace(/\s*—\s*/g, ': '))})` : '';
       const does = e.does.endsWith('.') ? e.does : e.does + '.';
       lines.push(`- ${name} by ${e.author}${lic}. ${does}`);
     }
@@ -161,6 +161,7 @@ export function renderManual(entries) {
     'Recordings, sample banks, voice data, classical scores, photos, and archive film clips carry their own notices.',
     '',
     '- [Sound, score, and picture credits](../CREDITS.txt): sources and terms for samples, voices, scores, photos, and film clips.',
+    '- [Score credits](../../docs/SCORE-CREDITS.md): editions, transcribers, sources, and terms for each score.',
     '- [Full license texts](../licenses.txt): verbatim license text for every open source component shipped in the page.',
     '',
   );
