@@ -45,7 +45,7 @@ C.defs('synthbook', [
     tip: 'Leave the effect of the open page out, or put it back, to compare', gen: () => ({ value: true }), run: (/** @type {any} */ _c, /** @type {any} */ a) => { Desk.before(a.value ?? !Desk.past); return null; } },
   { id: 'synthbook.key', args: { value: 'int', up: 'bool?' }, label: 'PLAY A NOTE', noIcon: 'a key', writes: [], when: (/** @type {any} */ _c, /** @type {any} */ a) => !!Desk.page && !Desk.page.effect && a.value >= 0 && a.value < 128, whyNot: () => (Desk.page ? 'It is an effect: feed it a sound' : NOPAGE),
     tip: 'Play a note of the open page, until up lets it go', gen: () => ({ value: 60, up: true }), run: async (/** @type {any} */ _c, /** @type {any} */ a) => { if (a.up) Desk.lift(a.value); else await Desk.strike(a.value); return null; } },
-  { id: 'synthbook.use', args: { t: 'int?' }, label: 'USE IN THE SONG', icon: 'star', writes: ['tracks', 'micro', 'racks', 'tables', 'buses', 'labs', 'machine', 'scenes', 'bpm', 'swing'], when: (/** @type {any} */ c, /** @type {any} */ a) => !!Desk.page && !!c.s.tracks[a.t ?? c.t], whyNot: () => (Desk.page ? 'There is no such track' : NOPAGE),
+  { id: 'synthbook.use', args: { t: 'int?' }, label: 'USE IN THE SONG', icon: 'star', writes: ['tracks', 'micro', 'tables', 'buses', 'labs', 'machine', 'scenes', 'bpm', 'swing'], when: (/** @type {any} */ c, /** @type {any} */ a) => !!Desk.page && !!c.s.tracks[a.t ?? c.t], whyNot: () => (Desk.page ? 'There is no such track' : NOPAGE),
     tip: 'Put the open page on the track as its dials stand: a sound in the place of the one there, an effect after those there', gen: () => ({ t: 0 }),
     run: async (/** @type {any} */ c, /** @type {any} */ a) => {
       const t = a.t ?? c.t, name = Desk.page.title;

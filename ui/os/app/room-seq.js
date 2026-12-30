@@ -151,11 +151,28 @@ function change(s,id,a) {
   }
   return {next:T.state(q,T.loop(s)),ops};
 }
+function seqGen(id,c,r) {
+  const q = H.read(c.s);
+  if (!q) return null;
+  const seqs = q.things.filter(o => !!o.seq);
+  if (id === 'add') return {kind:'stepseq',track:Math.floor(r()*c.s.tracks.length)};
+  if (id === 'unplug') return leads(q).length ? {cable:Math.floor(r()*leads(q).length)} : null;
+  if (id === 'plug') {
+    const o = seqs[0], dest = q.things.find(x => x.slot !== o?.slot && destination(c.s,q,o?.slot,x.slot) >= 0);
+    return o && dest ? {from:o.slot,to:dest.slot,kind:'note'} : null;
+  }
+  if (!seqs.length) return null;
+  const o = seqs[Math.floor(r()*seqs.length)];
+  if (id === 'set') return {slot:o.slot,key:'dir',value:Math.floor(r()*4)};
+  if (id === 'track') return {slot:o.slot};
+  return null;
+}
 function command(id,args) {
   const check = (c,a) => change(c.s,id,a);
   return {id:'seq.'+id,args,writes:['tracks','scenes'],icon:'steps',
     label:()=>msg(id),tip:()=>msg(id+'-tip'),
     when:(c,a)=>!check(c,a).why,whyNot:(c,a)=>check(c,a).why || '',
+    gen:(c,r)=>seqGen(id,c,r),
     run(c,a) {
       const {next,ops=[]} = check(c,a);
       return next ? [...ops,...H.kept(c.s,next)] : ops;
@@ -333,6 +350,10 @@ C.def({
     return !!(o && k?.pins && Number.isInteger(a.step) && a.step >= 0);
   },
   whyNot: () => msg('ports'),
+  gen: (c, r) => {
+    const q = H.read(c.s), o = q?.things.find(x => T.kind(x.kind)?.pins);
+    return o ? { slot: o.slot, step: Math.floor(r() * 16) } : null;
+  },
   run(c, a) {
     const q = H.read(c.s), sl = slot(q, a.slot), o = T.at(q, sl);
     if (!o) return [];

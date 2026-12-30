@@ -1411,6 +1411,12 @@ void Engine::hushInserts() {
 // the PDC holds stay as they are, and so do the takes and loops
 void Engine::healAll(bool opening) {
     hushInserts();
+    // Opening a new performance matches a fresh engine: inserts were reset
+    // above, but USER programs must not stay hushed while stopped before Play.
+    if (opening) {
+        for (bool& h : insHush) h = false;
+        busHush = false;
+    }
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();

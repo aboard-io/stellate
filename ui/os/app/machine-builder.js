@@ -173,7 +173,7 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
       return next ? Store.opsTo('builder', next, undefined, 'put') : [];
     } },
   { id: 'builder.toRoom', args: { slot: 'int?', t: 'int?', x: 'num?', y: 'num?', turn: 'num?' }, ...words('to-room'), icon: 'plus',
-    writes: ['tracks', 'scenes', 'labs', 'sections', 'automation', 'zones', 'film', 'stage', 'micro', 'tables', 'midiKnobs', 'chords', 'progs'],
+    writes: ['tracks', 'scenes', 'labs', 'sections', 'automation', 'zones', 'film', 'stage', 'micro', 'tables', 'midiKnobs', 'progs'],
     when: (/** @type {any} */ c, /** @type {any} */ a) => !toRoomOps(c.s, a).error, whyNot: (/** @type {any} */ c, /** @type {any} */ a) => toRoomOps(c.s, a).error || '',
     gen: () => null,
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
@@ -193,7 +193,7 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
   { id: 'builder.bare', act: 'bare', args: { part: 'int?' }, ...words('bare'), icon: 'trash' },
   { id: 'builder.back', act: 'back', args: {}, ...words('back'), icon: 'undo' },
   { id: 'builder.transform', args: { program: 'obj?', preset: 'str?', t: 'int?' }, icon: 'tx:program', label: () => msg('tx-title'), tip: () => 'Assign a transformation program to this machine',
-    writes: ['labs.builder', 'tracks.*.host.state'],
+    writes: ['labs', 'tracks.*.host'], gen: () => ({}),
     run: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => {
       const s = Store.clone(st(a.t));
       const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;

@@ -41,8 +41,7 @@ A.cubePatch = (/** @type {string} */ name) => {
   Object.assign(p.ops[0], { type: 'TABLE', table: name, pos: 64, posY: 0, posZ: 127, vel: 75, level: 100, env: { a: 2, d: 3000, s: 70, r: 300 },
     morph: { on: 1, mode: 'ENV', from: 0, stages: [], loop: 0, env: { a: 0, d: 4000, s: 0, r: 300 }, depth: -100, axis: 'Z' } });
   for (let k = 1; k < p.ops.length; ++k) p.ops[k].type = 'OFF';
-  // (an older song's numbers for the destinations, which the schema takes)
-  p.mod[0] = /** @type {Route} */ (/** @type {unknown} */ ({ src: 6, dst: 5, amt: 29 })); p.mod[1] = /** @type {Route} */ (/** @type {unknown} */ ({ src: 5, dst: 21, amt: 100 }));
+  p.mod[0] = M.route({ src: 6, dst: 'TABLE X', amt: 29 }); p.mod[1] = M.route({ src: 5, dst: 'TABLE Y', amt: 100 });
   return p;
 };
 // one undo step: the cube into the song, and its sound on a new track (or, with every track taken, on the source's)
