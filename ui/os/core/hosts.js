@@ -49,8 +49,8 @@ const takeOffOps = (/** @type {any} */ song, /** @type {number} */ t) => (song.t
 const stateOps = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ state) => [O().set(['tracks', t, 'host', 'state'], clone(state))];
 
 // ======================================================================= a whole sound on a track
-// (the springs and the repeats a cabinet brings: they go with it, as in os/core/racks.js mountOps)
-const brought = (/** @type {any} */ q) => !!q && (q.type === 'SPRING' || q.type === 'BBD');
+// (the room and the repeats a cabinet brings: they go with it, as in os/core/racks.js mountOps)
+const brought = (/** @type {any} */ q) => !!q && q.rack === 1;
 /** the ops that give track T a sound W: { mode?, patch | kit | clips | host | built (a rack from S88Racks.run), comps?, host?, rack? (a
  * rack's design, for a patch whose own has gone from the song), vec? [on, x, y, orbit], brought? }. What it had of the others goes. None when
  * the song has no room for it @param {any} song @param {number} t @param {any} w @returns {any[]} */

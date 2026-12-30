@@ -322,7 +322,7 @@ function moveInsert(c, a, copy) {
     const order = src.map((_, i) => i); const [mv] = order.splice(a.slot, 1); if (mv != null) order.splice(a.to, 0, mv);
     U.mix.slot = a.to; return A.insertOps(from, l => order.map((i,k) => ({...(l[i] || M.insert()),cell:l[k]?.cell}))).concat(remapRefs(c.s, from, n => order.indexOf(n - 1) + 1).ops);
   }
-  delete x.cell;
+  delete x.cell; delete x.rack; // (on another track, or twice, it is the song's own)
   const at = clamp(a.to != null ? a.to : A.inserts(c.s.tracks[to]).length, 0, A.inserts(c.s.tracks[to]).length);
   // (first out of the one track, then a place made in the other, then what came with it put there: each on the song the last one left)
   let s = c.s, msg = '';

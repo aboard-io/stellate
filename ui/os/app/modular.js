@@ -231,7 +231,7 @@ C.defs('modular', [
       if (whole) { const why = WT().full(O.applyAll(M.song, e.ops)); if (why) return refuse(why); }
       const has = WT().holder(O.applyAll(M.song, e.ops), t); if (has) Host.say(msg('rack-tracks-keys', { name: has.mod }));
       // (springs or repeats the module brings: the machine's insert on the track, when it has none)
-      const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type }));
+      const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type, rack: 1 }));
       if (whole) { // (its knobs stand where they stood; how the track takes its keys is the track's, for all that is on it)
         const tr = O.applyAll(M.song, e.ops).tracks[t], had = new Set((h.g.moves || []).map((/** @type {any} */ m) => m.slot)), stood = window.S88RackPasses.stand(r.graph, tr.patch.rack, m => !had.has(m.slot));
         if (r.graph.moves && JSON.stringify(stood) !== JSON.stringify(tr.patch.rack || [])) e.ops.push(O.set(['tracks', t, 'patch', 'rack'], stood));

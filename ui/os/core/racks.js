@@ -365,7 +365,7 @@ const run = async (src, o) => {
   const compiled = (/** @type {Built} */ x) => x.entry || (x.entry = entry(x.graph, x.name, x.about));
   // the song the script reads back
   const song = () => ({ micro: built.map(compiled), bpm: 120, tracks: Array.from({ length: 16 }, (_, i) => { const n = track(i);
-    return { name: n.name, mode: n.mode, inserts: n.inserts.map((/** @type {string} */ type) => ({ type })), patch: n.patch, patterns: [{ len: n.len, notes: n.notes }] }; }) });
+    return { name: n.name, mode: n.mode, inserts: n.inserts.map((/** @type {string} */ type) => ({ type, rack: 1 })), patch: n.patch, patterns: [{ len: n.len, notes: n.notes }] }; }) });
   /** @type {Record<string, (a: any) => unknown>} */
   const on = {
     'track.select': a => { t = a.t | 0; track(t); },
@@ -500,8 +500,8 @@ const mountOps = (song, t, x, o = {}) => {
   // (a script that says MONO makes the track so; one with circuits of its own to keep says which, and a POLY one makes it that)
   const says = x.mode === 1 ? 1 : x.patch && x.patch.voices ? 0 : null;
   if (says != null ? tr.mode !== says : tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], says || 0));
-  // (the springs and the repeats a cabinet brings; the track's own other effects stay after them)
-  const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept);
+  // (the room and the repeats a cabinet brings, marked as its own; the track's other effects stay after them)
+  const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !q.rack), list = x.inserts.map(type => M().insert({ type, rack: 1 })).concat(kept);
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) {
     if (list.length <= 15) {
       const grid = M().gridOf(tr, list);
