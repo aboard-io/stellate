@@ -190,16 +190,38 @@ C.front = to => {
     if (to.op != null) U.op = fit(to.op, 3);
     if (to.section != null) U.arrange.at = fit(to.section, last(s.sections));
     if (to.notes) { const p = A.patternIndex(t), n = tr?.patterns[p]?.notes.length || 0; U.roll.sel = [...new Set(to.notes)].filter(i => i >= 0 && i < n).sort((a, b) => a - b); U.roll.selKey = t + ':' + p; }
+    const fTo = /** @type {any} */ (to);
+    if (fTo.clip !== undefined) {
+      U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
+      U.audio.clip = fTo.clip == null || !(tr?.clips || []).length ? -1 : fit(fTo.clip, last(tr?.clips));
+    }
+    if (fTo.comp !== undefined && tr?.mode === 4) {
+      U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
+      const ci = fTo.comp ? (tr.clips || []).findIndex(x => x.comp === fTo.comp) : -1;
+      if (ci >= 0) U.audio.clip = ci;
+    }
   }
-  const t = Math.min(U.track, last(s.tracks)), p = A.patternIndex(t);
-  return { track: t, pattern: p, pad: U.pad, op: U.op, section: U.arrange.at | 0, notes: U.roll.selKey === t + ':' + p ? U.roll.sel.filter(i => i < (s.tracks[t]?.patterns[p]?.notes.length || 0)) : [] };
+  const t = Math.min(U.track, last(s.tracks)), p = A.patternIndex(t), tr = s.tracks[t];
+  const clipIdx = tr?.mode === 4 && U.audio && U.audio.clip >= 0 && tr.clips?.[U.audio.clip] ? U.audio.clip | 0 : null;
+  const compId = tr?.mode === 4 ? (clipIdx != null && tr.clips?.[clipIdx]?.comp || (tr.comps?.length ? tr.comps[0].id : null)) : null;
+  return /** @type {any} */ ({
+    track: t, pattern: p, pad: U.pad, op: U.op, section: U.arrange.at | 0,
+    notes: U.roll.selKey === t + ':' + p ? U.roll.sel.filter(i => i < (s.tracks[t]?.patterns[p]?.notes.length || 0)) : [],
+    ...(clipIdx != null ? { clip: clipIdx } : {}),
+    ...(compId ? { comp: compId } : {}),
+  });
 };
 /** a thing done with something else in front, and the front put back @template T @param {FrontPlace | undefined | null} place @param {() => T} f @returns {T} */
 const withFront = (place, f) => {
   if (!place) return f();
-  const was = { track: U.track, pat: U.roll.pat, pad: U.pad, op: U.op, at: U.arrange.at, sel: U.roll.sel, key: U.roll.selKey };
+  const fp = /** @type {any} */ (place);
+  const was = { track: U.track, pat: U.roll.pat, pad: U.pad, op: U.op, at: U.arrange.at, sel: U.roll.sel, key: U.roll.selKey, clip: U.audio?.clip };
   C.front(place);
-  try { return f(); } finally { U.track = was.track; U.roll.pat = was.pat; U.pad = was.pad; U.op = was.op; U.arrange.at = was.at; if (place.notes) { U.roll.sel = was.sel; U.roll.selKey = was.key; } }
+  try { return f(); } finally {
+    U.track = was.track; U.roll.pat = was.pat; U.pad = was.pad; U.op = was.op; U.arrange.at = was.at;
+    if (place.notes) { U.roll.sel = was.sel; U.roll.selKey = was.key; }
+    if ((fp.clip !== undefined || fp.comp !== undefined) && U.audio && was.clip !== undefined) U.audio.clip = was.clip;
+  }
 };
 /** @type {(f: any, ctx: CommandCtx, args: CommandArgs | undefined, d?: any) => any} */
 const call = (f, ctx, args, d) => typeof f === 'function' ? f(ctx, args || {}) : f === undefined ? d : f;

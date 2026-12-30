@@ -74,17 +74,19 @@ module.exports = (H, assert) => {
       const snapshot=A.macroSource('snapshot');
       assert(snapshot && snapshot.includes('mirror=1') && snapshot.includes('alternate=1'),snapshot);
       assert(!snapshot.includes('here.clip') && !snapshot.includes('value='),snapshot);
-      A.consoleReset(); assert(!A.macroSource('turn'));
-    } finally { A.consoleReset(); A.setSong(song); U.vid=ui; U.paint=paint; U.spl=script; U.design.tool=tool; H.frames(1); }
+      A.consoleReset(); assert(A.macroSource('turn') === src);
+    } finally { A.consoleReset(); window.S88Scripts.drop('turn'); window.S88Scripts.drop('snapshot'); A.setSong(song); U.vid=ui; U.paint=paint; U.spl=script; U.design.tool=tool; H.frames(1); }
   };
   T['console: record Motion key times and loop settings, cancel and ignore unrelated commands'] = async () => {
     const song=V.clone(M.song), motion={...A.motion.ui()};
     A.consoleReset();
     try {
       await C.exec('song.init',{},{confirmed:true});
-      await run('macro start slide');
+      await run('macro start privname');
       C.exec('song.name',{value:'PRIVATE'});
-      await run('macro stop'); assert(!A.macroSource('slide'));
+      await run('macro stop'); assert(A.macroSource('privname')?.includes('song.name value="PRIVATE"'));
+      window.S88Scripts.drop('privname');
+      await run('macro start tmp'); assert(A.macroRecording());
       await run('macro cancel'); assert(!A.macroRecording());
       C.exec('motion.scene',{value:0}); C.exec('motion.new',{independent:1,bars:1});
       C.exec('motion.add',{kind:'BOX',x:40,y:100,w:12,h:12,col:2});
@@ -108,7 +110,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(M.song.loss[0].bits,8);
       assert.strictEqual(M.song.lossDry,25);
       assert(A.motion.shape(M.song).keys.some(k=>k.t===8 && k.x===58));
-    } finally { A.consoleReset(); A.setSong(song); Object.assign(A.motion.ui(),motion); H.frames(1); }
+    } finally { A.consoleReset(); window.S88Scripts.drop('slide'); A.setSong(song); Object.assign(A.motion.ui(),motion); H.frames(1); }
   };
   T['console: a line is one undo step named by it, the session keeps its names, a block runs at its end'] = async () => {
     const start = V.clone(M.song); A.consoleReset();

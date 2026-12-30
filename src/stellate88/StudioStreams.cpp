@@ -13,6 +13,38 @@ namespace {
 constexpr double AHEAD = 3.0;    // seconds of the song that are asked for before it is there
 constexpr int KEEP = 15;         // idle ticks (30 a second) that a part is kept after it was last wanted (half a megabyte each)
 constexpr int AGAIN = 30;        // and before one that could not come is asked for again
+constexpr long RAMP_FRAMES = 64; // fade-in/fade-out ramp when a streamed part arrives late or resumes after silence
+
+void rampPart(Piece& p, long partLen, bool fadeIn, bool fadeOut) {
+    const long ramp = std::min<long>(RAMP_FRAMES, partLen / 2);
+    if (ramp < 1) return;
+    const float inv = 1.f / float(ramp);
+    if (p.part) {
+        float* x = p.part.get();
+        if (fadeIn) for (long i = 0; i < ramp; ++i) {
+            const float g = float(i) * inv;
+            x[i * 2] *= g; x[i * 2 + 1] *= g;
+        }
+        if (fadeOut) for (long i = 0; i < ramp; ++i) {
+            const float g = float(i) * inv;
+            const long f = partLen - 1 - i;
+            x[f * 2] *= g; x[f * 2 + 1] *= g;
+        }
+    } else if (p.part16) {
+        int16_t* x = p.part16.get();
+        if (fadeIn) for (long i = 0; i < ramp; ++i) {
+            const float g = float(i) * inv;
+            x[i * 2] = int16_t(std::lround(float(x[i * 2]) * g));
+            x[i * 2 + 1] = int16_t(std::lround(float(x[i * 2 + 1]) * g));
+        }
+        if (fadeOut) for (long i = 0; i < ramp; ++i) {
+            const float g = float(i) * inv;
+            const long f = partLen - 1 - i;
+            x[f * 2] = int16_t(std::lround(float(x[f * 2]) * g));
+            x[f * 2 + 1] = int16_t(std::lround(float(x[f * 2 + 1]) * g));
+        }
+    }
+}
 } // namespace
 
 // The frames that clip c reads while the song goes from s0 to s1 (sixteenths): a little more than that, for the windows
@@ -185,8 +217,28 @@ bool Studio::partCame(Piece& p, bool lost) {
     Take& t = *it->second.take;
     const size_t k = p.at;
     if (k >= t.count()) return false;
+    const bool wasLost = it->second.lost[k] != 0;
     it->second.lost[k] = lost ? std::max(1, ticks) : 0;
     if (lost) return false;
+    if (!it->second.whole && ticks >= it->second.until) {
+        bool late = false;
+        const bool locating = goingAt >= 0 && ticks - goingAt < 30;
+        if (!locating && eng->status().playing) {
+            std::vector<TakeSpan> now;
+            eng->clipsAhead(0.05, -1, plan, now);
+            for (const TakeSpan& x : now)
+                if (x.take == it->second.take.get() && long(k) >= (x.a >> Take::partBits) && long(k) <= ((x.b - 1) >> Take::partBits)) {
+                    late = true;
+                    break;
+                }
+        }
+        if (wasLost || late) {
+            const long partLen = std::min(Take::partFrames, t.n - long(k) * Take::partFrames);
+            const bool fadeIn = wasLost || late || k == 0 || !t.has(k - 1);
+            const bool fadeOut = k + 1 < t.count() && !t.has(k + 1);
+            rampPart(p, partLen, fadeIn, fadeOut);
+        }
+    }
     if (p.part) t.parts[k] = std::move(p.part); else t.packed[k] = std::move(p.part16);
     return it->second.whole && t.here();
 }

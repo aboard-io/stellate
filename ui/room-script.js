@@ -169,7 +169,10 @@ function notesPicture(view) {
 
 root.S88Rooms.made.script = async (el, g, id) => {
   await root.S88Rooms.need(CSS, 'spl-bridge.js', 'spl-next.js', 'wb-ide.js', 'repl-line.js', 'repl-engine.js', 'kernel.js', 'song-runner.js', 'doc-cells.js'); await root.S88SplBridge.ensureReady().catch(() => {});
-  const player = root.S88Audition.player(), mine = /^spl:mine\//.test(id) ? id.slice(9) : null, e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
+  const player = root.S88Audition.player();
+  const rawMine = /^(?:spl:mine|macros)\//.test(id) ? id.replace(/^(?:spl:mine|macros)\//, '') : null;
+  const mine = rawMine ? (own.find ? own.find(rawMine) || rawMine : rawMine) : null;
+  const e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
   const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g); let keepIt = 0;
   const ed = editor({ src: draft ?? first, run: () => run(), changed(src) {
@@ -284,7 +287,9 @@ root.S88Rooms.made.script = async (el, g, id) => {
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-hear', 'aria-pressed': String(hearing), disabled: busy === 'run' || panels() || null, title: msg('script-on-a-copy-the-song-is'), onclick: listen }, busy === 'hear' && !hearing ? msg('script-wait') : hearing ? msg('script-stop') : msg('script-listen')), h('button', { type: 'button', class: 'pl-b go', 'data-k': 'script-run', disabled: busy === 'run' || null, onclick: () => run() }, busy === 'run' ? msg('script-running') : panels() ? msg('script-show-it') : msg('script-run-on-the-song')), tested() ? h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-test', disabled: !!busy || null, title: msg('script-test-help'), onclick: test }, busy === 'test' ? msg('script-testing') : msg('script-test')) : null, h('button', { type: 'button', class: 'pl-b', 'data-k': 'script-keep', onclick: x => saveAs(x.currentTarget) }, msg('script-keep-as-yours')), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'script-more', 'aria-haspopup': 'menu', onclick: x => more(x.currentTarget) }, msg('app-more'))].filter(Boolean)); window.S88Rooms.pairs(bar);
     side.replaceChildren(...[about(), study && h('section',{class:'rcard'},h('h3',null,msg('script-listening-exercise')),h('p',null,study[0]),
       h('a',{href:resource[study[1]],target:'_blank',rel:'noopener noreferrer'},msg('script-explore-the-idea'))), panels() ? panelCard() : made && made.length ? h('section', { class: 'rcard' }, h('h3', null, msg('script-its-controls')), made.map(c => control(c, turn)), !last && !hearing ? h('p', { class: 'soft' }, msg('script-run-it-or-listen-and-move')) : null) : null, resultCard()].filter(Boolean)); el.classList.toggle('quiet', !side.children.length); }
+  const prevChange = own.onChange;
+  const onOwnChange = own.onChange = () => { prevChange?.(); if (!gone && !root.S88Plain.dragging && !busy) draw(); };
   el.append(bar, h('div', { class: 'fill desk' }, h('section', { class: 'rcard sheet', 'aria-label': msg('script-the-script') }, ed.el, ed.says), side, con.el)); draw();
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); ed.close(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { save(); ed.close(); gone = true; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) own.onChange = prevChange; if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

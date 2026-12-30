@@ -135,7 +135,12 @@ const host = {
     get tools() {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));
     },
-    get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op }; },
+    get comp() { return /** @type {any} */ (C.front()).comp || ''; },
+    get clip() {
+      const f = /** @type {any} */ (C.front());
+      return U.page !== 'vid' && M.song.tracks[f.track]?.mode === 4 && f.clip != null ? f.clip : A.vid.clipValues(M.song);
+    },
+    section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op }; },
   libs: async () => Object.keys(JSON.parse(await window.S88L.fetchText('docs/libraries.json') || '{}')),
   lib: async name => {
     // Import a factory effect as a function, retaining the original block for editing.
@@ -1431,6 +1436,10 @@ A.wipePath = id => {
 };
 /** a name as a script's path in ui/spl, or '' (a genre's: genres/NAME, its being there seen when it is fetched)
  * @param {string} name */
+const macroKey = (/** @type {string} */ name) => {
+  const low = String(name || '').toLowerCase();
+  return A.macroNames().find(x => x.toLowerCase() === low) || '';
+};
 A.splFind = name => {
   const n = String(name || '').trim().toLowerCase().replace(/\.spl$/, ''); if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/.test(n)) return '';
   const [kind, b] = n.includes('/') ? n.split('/') : ['', n], a = kind === 'lib' ? 'libraries' : kind;
@@ -1438,7 +1447,7 @@ A.splFind = name => {
   if (installedPixel(n) || backdropAt(n)) return n;
   if (n === 'pictures/current' && A.motion.scene(M.song)?.panel?.src) return n;
   if (n === 'transitions/current' && M.song.sections[U.arrange.at]?.transition?.steps) return n;
-  if (a === 'macros' && A.macroSource(b)) return n;
+  if (a === 'macros' && macroKey(b)) return n;
   if (a === 'genres') return n;
   for (const k of SHIPPED) if ((!a || k.kind === a) && k.files.includes(b)) return pathOf(k.kind, b);
   return a ? '' : 'genres/' + b;
@@ -1478,7 +1487,7 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
   const id=p.startsWith('wipes/') ? parseInt(p.slice(6),10) : -1;
   const family=A.splWipes[id];
   const installed=installedPixel(p), backdrop=savedBackdrop(p), patch=installed || backdrop?.picture;
-  const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition section=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
+  const source = p.startsWith('macros/') ? A.macroSource(macroKey(p.slice(7))) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition section=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
     tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : family ? window.S88L.fetchText('wipes/'+family+'.json') : dataKind(p) ? window.S88L.fetchText(p + '.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe, a transition, a backdrop is data, ui/wipes and the rest: Script shows it as the script that does it)
   return Promise.resolve(source).then(src => {
     if (family && src!=null) src=window.S88Pix.wipeScripts(JSON.parse(src))[id-parseInt(family,10)];
@@ -1649,9 +1658,9 @@ A.splOpenItems = (browse, kind) => {
     return result;
   }
   return [
-    ...(A.macroNames().length ? [{sep:true,label:'RECORDED THIS SESSION'},
+    ...(A.macroNames().length ? [{sep:true,label:'SAVED MACROS'},
       ...A.macroNames().map(name=>({cmd:'spl.open',args:{name:'macros/'+name},label:name+'()',icon:'studyCode',
-        tip:'Read or edit the recorded steps in Script'}))] : []),
+        tip:'Read or edit the saved macro in Script'}))] : []),
     { sep: true, label: 'START HERE' },
     ...A.splPicks.map(p => ({ cmd: 'spl.open', args: { name: p.path }, label: p.title, tip: p.cue,
       icon: A.splMetadata[p.path]?.icon || (p.path.startsWith('lessons/') ? 'studyNotes' : 'studyCode'), hint: p.path.split('/')[0].toUpperCase() })),

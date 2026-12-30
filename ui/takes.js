@@ -31,14 +31,141 @@ async function part(id,k) {
   return new Float32Array(bytes(data).buffer);
 }
 async function whole(id) { let t = info(id); if (!t) { await first; await sync(); t = info(id); } const out = new Float32Array((t ? t.frames : 0) * 2); await read(id, (x, at) => { out.set(x, at * 2); }); return out; }
-// ---- what a take says of itself, its attacks and its tempo: found by a worker, once each
+// ---- what a take says of itself, its attacks and its tempo: found incrementally in parts for long takes, or by worker for short takes
 const listened = new Map();
+const HOP = 128, MAX_HEARD_SECS = 1200, MAX_TEMPO_SECS = 60;
+/** incremental chunked peak/onset/tempo scan: reads one 65,536-frame part at a time into a reusable buffer (never a monolithic Float32Array) */
+async function scanChunked(id, t, sensitivity = 50) {
+  const rate = t.rate, nMax = Math.min(t.frames, rate * MAX_HEARD_SECS), nHops = Math.floor(nMax / HOP);
+  if (nHops < 1) return { hits: [], tempo: null };
+  const kLow = 1 - Math.exp(-2 * Math.PI * 150 / rate), kMid = 1 - Math.exp(-2 * Math.PI * 2000 / rate);
+  const back = Math.max(2, Math.round(0.012 * rate / HOP)), rLen = back + 1;
+  const ring0 = new Float64Array(rLen), ring1 = new Float64Array(rLen), ring2 = new Float64Array(rLen);
+  const all = new Float32Array(nHops), low = new Float32Array(nHops);
+  const scratch = new Float32Array(PART);
+  let tail = new Float32Array(HOP * 5); // previous samples for attack-start refinement across part boundaries
+  const hopAt = new Int32Array(nHops); // best sample offset within each hop window
+  const hopQuiet = new Float32Array(nHops), hopLoud = new Float32Array(nHops);
+  let a = 0, a2 = 0, b = 0, peak = 1e-9, hop = 0, samplePos = 0, rem = 0, curLo = 0, curMi = 0, curHi = 0;
+  let blockIdx = 0;
+  const pushHop = (endLocal, buf, bufBase) => {
+    const pos = hop % rLen;
+    ring0[pos] = curLo; ring1[pos] = curMi; ring2[pos] = curHi;
+    peak = Math.max(peak, curLo + curMi + curHi);
+    const floor = peak * 1e-5;
+    let sum = 0;
+    const rings = [ring0, ring1, ring2], curs = [curLo, curMi, curHi];
+    for (let k = 0; k < 3; ++k) {
+      let was = 0;
+      for (let j = 1; j <= back && j <= hop; ++j) was = Math.max(was, rings[k][(hop - j + rLen) % rLen]);
+      sum += Math.max(0, Math.log10((curs[k] + floor) / (was + floor)));
+      if (!k) low[hop] = Math.sqrt(Math.max(0, curs[k] - was));
+    }
+    all[hop] = sum;
+    // Record sample-accurate attack start inside this hop using only the reusable chunk + 5-hop tail.
+    const hEnd = endLocal, hStart = hEnd - HOP;
+    let quiet = 0, loud = 0;
+    const sampleAt = idx => idx >= 0 ? buf[idx] : tail[tail.length + idx] ?? 0;
+    for (let i = hStart - HOP * 2; i < hStart; ++i) quiet = Math.max(quiet, Math.abs(sampleAt(i)));
+    for (let i = hStart; i < hEnd; ++i) loud = Math.max(loud, Math.abs(sampleAt(i)));
+    let at = hStart;
+    while (at < hEnd && Math.abs(sampleAt(at)) < quiet + (loud - quiet) * 0.1) ++at;
+    hopAt[hop] = Math.max(0, bufBase + at);
+    hopQuiet[hop] = quiet;
+    hopLoud[hop] = loud;
+    curLo = curMi = curHi = 0;
+    ++hop;
+  };
+  await read(id, async (d, at) => {
+    if (hop >= nHops) return;
+    const frames = Math.min(d.length >> 1, nMax - at);
+    if (frames <= 0) return;
+    for (let i = 0; i < frames; ++i) {
+      const m = (d[i * 2] + d[i * 2 + 1]) / 2;
+      scratch[i] = Math.abs(m) > 5e-8 ? m : d[i * 2];
+    }
+    for (let i = 0; i < frames && hop < nHops; ++i) {
+      const v = scratch[i];
+      a += kLow * (v - a); a2 += kLow * (a - a2); b += kMid * (v - b);
+      const mid = b - a2, hi = v - b;
+      curLo += a2 * a2; curMi += mid * mid; curHi += hi * hi;
+      ++rem;
+      if (rem === HOP) {
+        rem = 0;
+        pushHop(i + 1, scratch, at);
+      }
+      ++samplePos;
+    }
+    // Keep the last 5 hops for the next chunk boundary.
+    const keep = Math.min(tail.length, frames);
+    if (keep < tail.length) tail.copyWithin(0, keep);
+    tail.set(scratch.subarray(frames - keep, frames), tail.length - keep);
+    if ((++blockIdx & 7) === 0) await new Promise(ok => setTimeout(ok, 0));
+  });
+  tail = new Float32Array(0);
+  const w = Math.round(0.03 * rate / HOP), wide = Math.round(0.25 * rate / HOP);
+  const prefix = new Float64Array(nHops + 1);
+  for (let h = 0; h < nHops; ++h) prefix[h + 1] = prefix[h] + all[h];
+  const scale = 2 ** ((50 - sensitivity) / 25), hits = [];
+  for (let h = 0; h < nHops; ++h) {
+    const lo = Math.max(0, h - wide), hi = Math.min(nHops, h + wide), mean = (prefix[hi] - prefix[lo]) / (hi - lo);
+    if (all[h] < 0.35 * scale || all[h] < mean * 2.5 * Math.sqrt(scale)) continue;
+    let top = true;
+    for (let j = Math.max(0, h - w); j <= Math.min(nHops - 1, h + w) && top; ++j)
+      if (all[j] > all[h] || (all[j] === all[h] && j < h)) top = false;
+    if (!top || !(hopLoud[h] > hopQuiet[h])) continue;
+    const hitAt = hopAt[h];
+    if (!hits.length || hitAt - hits[hits.length - 1] > 0.03 * rate) hits.push(hitAt);
+  }
+  const tn = Math.min(nHops, Math.floor(MAX_TEMPO_SECS * rate / HOP)), hz = rate / HOP;
+  let tempo = null;
+  if (tn >= hz * 1.5 && hits.length >= 4) {
+    let meanAll = 0; for (let h = 0; h < tn; ++h) meanAll += all[h]; meanAll /= tn;
+    const s = new Float32Array(tn);
+    for (let h = 0; h < tn; ++h) {
+      const v = Math.max(0, all[h] - meanAll);
+      if (v > 0) for (let j = -4; j <= 4; ++j) if (h + j >= 0 && h + j < tn) s[h + j] = Math.max(s[h + j], v * (1 - Math.abs(j) / 5));
+    }
+    const ac = lag => { const l0 = Math.floor(lag), f = lag - l0; let acc = 0; for (let h = 0; h + l0 + 1 < tn; ++h) acc += s[h] * (s[h + l0] * (1 - f) + s[h + l0 + 1] * f); return acc / (tn - l0); };
+    const zero = ac(0) || 1;
+    const like = bpm0 => { const lag = 60 / bpm0 * hz; let v = 0, k = 0; for (const m of [1, 2, 4]) if (lag * m < tn * 0.6) { v += ac(lag * m); ++k; } return k ? v / k * Math.exp(-0.5 * (Math.log2(bpm0 / 118) / 0.7) ** 2) : 0; };
+    let first = 0, bpm = 120, sumLike = 0, count = 0;
+    for (let bpm0 = 70; bpm0 < 180; bpm0 *= 1.004) { const v = like(bpm0); sumLike += v; ++count; if (v > first) { first = v; bpm = bpm0; } }
+    const tempoLen = tn * HOP, tHits = hits.filter(q => q < tempoLen);
+    const settle = bpm0 => {
+      let per = 60 / bpm0 * rate, off = 0, top = -1;
+      for (let o = 0; o < per; o += HOP) { let v = 0; for (let pos = o; pos < tempoLen; pos += per) v += s[Math.min(tn - 1, Math.round(pos / HOP))]; if (v > top) { top = v; off = o; } }
+      for (const tight of [0.18, 0.1, 0.05]) {
+        let k0 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (const hit of tHits) { const k = Math.round((hit - off) / per * 2) / 2, d = hit - off - k * per; if (Math.abs(d) > per * tight) continue; ++k0; sx += k; sy += hit; sxx += k * k; sxy += k * hit; }
+        const det = k0 * sxx - sx * sx; if (k0 < 4 || det <= 0) break;
+        const p = (k0 * sxy - sx * sy) / det; if (Math.abs(p / per - 1) > 0.05) break; per = p; off = (sy - p * sx) / k0;
+      }
+      let on = 0; for (const hit of tHits) { const q = (hit - off) / per * 4; if (Math.abs(q - Math.round(q)) < 0.2) ++on; }
+      return { per, off, on: tHits.length ? on / tHits.length : 0 };
+    };
+    let pick = null, best = -1;
+    if (tHits.length >= 4) for (const m of [1, 1.5, 2 / 3, 4 / 3, 3 / 4, 2, 0.5]) { const bpm0 = bpm * m; if (bpm0 < 70 || bpm0 >= 180) continue; const g = settle(bpm0), v = like(bpm0) * Math.max(0.01, g.on - 0.35) ** 2; if (v > best) { best = v; pick = g; } }
+    if (pick) {
+      let { per, off } = pick;
+      off = ((off % per) + per) % per; if (off > per - 0.02 * rate) off -= per;
+      const bar = [0, 0, 0, 0]; let k = 0;
+      for (let pos = off; pos < tempoLen; pos += per, ++k) { const c = Math.round(pos / HOP); let v = 0; for (let j = -3; j <= 5; ++j) if (c + j >= 0 && c + j < tn) v = Math.max(v, low[c + j]); bar[k % 4] += v; }
+      let d = 0; for (let j = 1; j < 4; ++j) if (bar[j] > bar[d] * 1.05) d = j;
+      tempo = { bpm: 60 * rate / per, beat: Math.max(0, Math.round(off)), down: Math.max(0, Math.round(off + d * per)), sure: Math.max(0, Math.min(1, (pick.on - 0.4) / 0.6)) * Math.min(1, first / zero * 3 + first / (sumLike / count) / 6) };
+    }
+  }
+  return { hits, tempo };
+}
 /** @returns {Promise<{hits: number[], tempo?: {bpm: number, down: number, sure: number}}>} */
 function heard(id,sensitivity=50) {
   const key=id+":"+sensitivity;
   if (listened.has(key)) return listened.get(key);
   const p = (async () => {
-    const t = info(id), n = Math.min(t.frames, t.rate * 1200), x = new Float32Array(n);
+    let t = info(id); if (!t) { await first; await sync(); t = info(id); }
+    if (!t) throw new Error('This recording is not here.');
+    if (t.frames > LONG || typeof Worker === 'undefined') return scanChunked(id, t, sensitivity);
+    const n = t.frames, x = new Float32Array(n);
     await read(id, (d, at) => { for (let i = 0; i * 2 < d.length && at + i < n; ++i) { const m = (d[i * 2] + d[i * 2 + 1]) / 2; x[at + i] = Math.abs(m) > 5e-8 ? m : d[i * 2]; } }); // (left and right turned over against each other would be silence)
     await window.S88Later?.sure();
     const w = new Worker('clip-analysis.js'); try { return await new Promise((ok, no) => { w.onmessage = e => (e.data.error ? no(new Error(e.data.error)) : ok(e.data)); w.onerror = e => no(new Error(e.message || 'it stopped')); w.postMessage({ x, rate: t.rate, sensitivity }, [x.buffer]); }); } finally { w.terminate(); }
@@ -123,22 +250,43 @@ const away = async r => web() && r.frames > LONG ? await web().takePut(r.id, { n
 /** a part of a kept take as it is stored: Float32Array, or Int16Array for one in 16 bits */
 const stored = (id, k) => tx('readonly', (_, p) => p.get([id, k]));
 const shipped = id => root.S88Recordings && root.S88Recordings.of(id);
-/** any sound file's bytes as the browser decodes them, or null. part(k): a part of it, interleaved in stereo, made when it is asked for */
+/** any sound file's bytes as the browser decodes them, or null. part(k): a part of it, interleaved in stereo, made when it is asked for and released on the last part */
 async function decoded(buf, rate) {
-  const a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null); if (!a) return null;
-  const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l;
+  let a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null); if (!a) return null;
+  let l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l;
   // A decoder may duplicate a single channel. Keep any real stereo difference.
-  const mono = l === r || l.every((v, i) => v === r[i]);
-  return { rate: a.sampleRate, frames: a.length, mono, part(k) {
-    const from = k * PART, n = Math.max(0, Math.min(PART, a.length - from)), x = new Float32Array(n * 2);
-    for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
+  const frames = a.length, sampleRate = a.sampleRate, mono = l === r || l.every((v, i) => v === r[i]);
+  const release = () => { l = r = null; a = null; };
+  return { rate: sampleRate, frames, mono, release, part(k) {
+    const from = k * PART, n = Math.max(0, Math.min(PART, frames - from)), x = new Float32Array(n * 2);
+    if (l && r) for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
+    if (from + n >= frames) release();
     return x;
   } };
+}
+/** stream-chunk a decoded AudioBuffer directly into 65,536-frame parts and release channel references immediately */
+async function putDecoded(meta, audioBuf) {
+  await first;
+  if (!audioBuf || !audioBuf.length) return -1;
+  const frames = audioBuf.length, rate = audioBuf.sampleRate;
+  let l = audioBuf.getChannelData(0), r = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : l;
+  const release = () => { l = r = null; audioBuf = null; };
+  try {
+    return await put(0, { ...meta, rate }, frames, k => {
+      const from = k * PART, n = Math.max(0, Math.min(PART, frames - from)), x = new Float32Array(n * 2);
+      if (l && r) for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
+      if (from + n >= frames) release();
+      return x;
+    });
+  } finally {
+    release();
+  }
 }
 async function fromProgram(r) {
   const f = await fetch(r.file); if (!f.ok) throw new Error(r.title + ' did not load');
   const s = await decoded(await f.arrayBuffer(), r.rate); if (!s) throw new Error(r.title + ' could not be read');
-  return await put(r.id, { name: r.title, rate: s.rate, mono: +s.mono }, s.frames, s.part) === r.id;
+  try { return await put(r.id, { name: r.title, rate: s.rate, mono: +s.mono }, s.frames, s.part) === r.id; }
+  finally { s.release?.(); }
 }
 const coming = new Map(); // (asked for twice at once, it is read once)
 // Read a kept take for comparison without importing it into the engine.
@@ -252,9 +400,11 @@ async function fromFile(f) {
     s = await decoded(buf, M.sampleRate ? M.sampleRate() : 48000);
     if (!s) throw new Error('This browser cannot read ' + (f.name || 'that file') + '.');
   }
-  if (!s.frames) throw new Error((f.name || 'That file') + ' is empty.');
-  await first; const id = await put(0, { name, rate: s.rate }, s.frames, s.part); if (!(id > 0)) throw new Error('There is no room for ' + (f.name || 'that file') + '. A recording is an hour at most, and all of them 1 GB.');
-  return id;
+  try {
+    if (!s.frames) throw new Error((f.name || 'That file') + ' is empty.');
+    await first; const id = await put(0, { name, rate: s.rate }, s.frames, s.part); if (!(id > 0)) throw new Error('There is no room for ' + (f.name || 'that file') + '. A recording is an hour at most, and all of them 1 GB.');
+    return id;
+  } finally { s.release?.(); }
 }
 
 if (M) {
@@ -284,5 +434,5 @@ if (M) {
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, picture: id => pictures.get(id) || null, PEAK, outlined, read, part, localPart, stored, whole, heard, inside, put, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { pictures.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, picture: id => pictures.get(id) || null, PEAK, outlined, read, part, localPart, stored, whole, heard, inside, put, putDecoded, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { pictures.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 })(window);

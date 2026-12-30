@@ -73,13 +73,37 @@ function recordings(g, t) {
       return h('li', { class: i === sel ? 'on' : '' },
         h('button', { type: 'button', class: 'rec-row', 'data-k': 'rec.clip.' + i, 'aria-current': i === sel ? 'true' : null, onclick: () => openClip(i) },
           h('span', { class: 'ly-name' }, h('b', null, clipName(cl, i)), h('small', null, msg('voice-bar', { bar }))),
+          cl.comp && h('span', { class: 'ly-vtag' }, msg('recording-takes')),
           cl.rev && h('span', { class: 'ly-vtag' }, msg('clips-backwards')),
           cl.mute && h('span', { class: 'ly-vtag' }, msg('clips-silent')),
           icon('fwd', 12)));
     }));
+    const comp = cur?.comp ? (tr.comps || []).find(x => x.id === cur.comp) : null;
+    const compBox = comp && h('div', { class: 'rec-comp', 'data-comp': comp.id },
+      h('p', { class: 'ly-say' }, `${comp.name || msg('recording-takes')} · ${comp.lanes.length}`),
+      h('p', { class: 'ly-say' }, msg('sung-of-a-comp')),
+      h('div', { class: 'rec-comp-lanes' }, comp.lanes.map((lane, i) => h('button', {
+        type: 'button',
+        class: 'pl-b pl-q',
+        'data-k': `rec.comp.lane.${i}`,
+        'aria-pressed': String((comp.parts || []).some(p => p.lane === i)),
+        onclick: () => { act('comp.choose', { id: comp.id, lane: i }); g.paint(); },
+      }, lane.name))),
+      h('div', { class: 'rec-acts' },
+        btn(msg('recording-make-one-clip'), 'rec.comp.flatten', async () => {
+          A.U.track = t;
+          await window.S88C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
+          g.paint();
+        }),
+        btn(msg('recording-delete-the-takes'), 'rec.comp.remove', () => {
+          A.U.track = t;
+          window.S88C.exec('comp.remove', { id: comp.id }, { at: { track: t } });
+          g.paint();
+        }, { class: 'pl-b pl-q' })));
     return h('div', { class: 'ly' },
       h('p', { class: 'ly-say' }, msg('track-clips-of', { name }) + ' · ' + Units.number(clips.length)),
       list,
+      compBox,
       h('div', { class: 'rec-acts' },
         btn(msg('track-open-clip'), 'rec.open', () => openClip(sel)),
         g.U.toSounds && btn(msg('daw-change-the-sound'), 'rec.replace', () => g.U.toSounds?.(t), { class: 'pl-b pl-q' })));

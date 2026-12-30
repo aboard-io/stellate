@@ -99,6 +99,42 @@ async function playSlice(c,G,a,b) {
   voice.connect(pool.destination);
   voice.start();
 }
+const COMP_LANES = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60'];
+/** inline summary/controls for a comp clip so inspecting or flattening works without leaving the clip drawer */
+function compPanel(body, g, t, compId) {
+  const tr = M.song.tracks[t], comp = (tr?.comps || []).find(x => x.id === compId);
+  if (!comp) return false;
+  const root = h('div', { class: 'wave-editor comp-editor', 'data-comp': comp.id });
+  const flatten = async () => {
+    g.say(msg('recording-making-it-one-clip'));
+    try {
+      const ok = await C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
+      if (ok !== false) g.say(msg('recording-one-clip-now-undo-brings-the'));
+    } catch (e) { g.say(msg('recording-that-did-not-work', { error: String(e instanceof Error ? e.message : e) })); }
+    g.paint();
+  };
+  const remove = () => { C.exec('comp.remove', { id: comp.id }, { at: { track: t } }); g.paint(); };
+  const head = h('div', { class: 'wave-tools wave-top' },
+    h('strong', null, comp.name || msg('recording-takes')),
+    h('span', { class: 'comp-meta' }, `${comp.lanes.length} ${msg('recording-takes').toLowerCase()}`),
+    h('button', { type: 'button', class: 'pl-b', 'data-k': `comp.${comp.id}.flatten`, onclick: flatten }, msg('recording-make-one-clip')),
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.remove`, onclick: remove }, msg('recording-delete-the-takes')));
+  const note = h('p', { class: 'comp-note' }, msg('sung-of-a-comp'));
+  const list = h('div', { class: 'comp-lanes-summary' }, comp.lanes.map((lane, i) => {
+    const col = COMP_LANES[(lane.col || 0) % COMP_LANES.length];
+    const active = (comp.parts || []).some(p => p.lane === i);
+    return h('div', { class: 'comp-summary-row' + (active ? ' on' : ''), style: { '--lc': col } },
+      h('span', { class: 'comp-dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'comp-lane-label' }, lane.name),
+      h('button', { type: 'button', class: 'lamp comp-audition', 'data-k': `comp.${comp.id}.audition.${i}`, style: { '--l': col },
+        onclick: () => { C.exec('comp.audition', { id: comp.id, lane: i }, { at: { track: t }, history: false }); g.say(msg('recording-plays-alone', { name: lane.name })); } }, lane.name),
+      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.choose.${i}`, 'aria-pressed': String(active),
+        onclick: () => { C.exec('comp.choose', { id: comp.id, lane: i }, { at: { track: t } }); g.paint(); } }, msg('recording-takes')));
+  }));
+  root.append(head, note, list);
+  body.replaceChildren(root);
+  return true;
+}
 /** @param {HTMLElement} body @param {DawClipsG} g @param {number} t @param {boolean} [room] */
 async function editor(body,g,t,room=false) {
   const A=window.S88App;
@@ -107,7 +143,8 @@ async function editor(body,g,t,room=false) {
   const selClip=A.U.audio?.clip ?? 0;
   const k=list[selClip]?selClip:0;
   const initial=list[k];
-  const mounted=body.querySelector('.wave-editor');
+  if(initial?.comp && compPanel(body,g,t,initial.comp)) return;
+  const mounted=body.querySelector('.wave-editor:not(.comp-editor)');
   if(mounted && updaters.get(mounted)?.(t,k,list)) return;
   const root=h('div',{class:'wave-editor'});
   body.replaceChildren(root);
@@ -383,14 +420,26 @@ async function editor(body,g,t,room=false) {
     refresh();
   }
   function resize() {
-    if(!cv.isConnected) {stop();worker?.terminate();observer.disconnect();return;}
+    if(!cv.isConnected) {stop();stopPinch?.();worker?.terminate();observer.disconnect();return;}
     W=cv.clientWidth;H=cv.clientHeight;
     const d=Math.min(devicePixelRatio,2);
     cv.width=W*d;cv.height=H*d;ctx?.scale(d,d);refresh();
   }
   const observer=new ResizeObserver(resize);
   observer.observe(cv);
+  const stopPinch=window.S88Pinch?.on?.(cv,{
+    can:times=>times>1?u.span>16:u.span<G.len,
+    by:(times,x,_y,x0)=>{
+      if(!W) return;
+      const rect=cv.getBoundingClientRect(), w=rect.width||W||1;
+      const p=clamp((x-rect.left)/w,0,1), p0=clamp((x0-rect.left)/w,0,1);
+      const anchor=u.start+p0*u.span;
+      const nextSpan=times!==1?u.span/times:u.span;
+      zoom(nextSpan,anchor,p);
+    }
+  });
   cv.onwheel=e=>{
+    if(e.defaultPrevented||((e.ctrlKey||e.metaKey)&&window.S88Pinch?.on)) return;
     e.preventDefault();
     const x=e.clientX-cv.getBoundingClientRect().left;
     if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))
@@ -709,6 +758,6 @@ async function editor(body,g,t,room=false) {
   controls();resize();
   if(u.mode==='warp') attacks();
 }
-window.S88DawClips = { picture, draw, trimPreview, editor };
+window.S88DawClips = { picture, draw, trimPreview, editor, compPanel };
 
 })();

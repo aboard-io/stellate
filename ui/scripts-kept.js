@@ -25,6 +25,13 @@ root.S88Scripts = {
   recording: false,
   read, write,
   all: () => Object.keys(read(MINE)).sort(),
+  has(n) { return Object.hasOwn(read(MINE), n); },
+  find(n) {
+    const d = read(MINE);
+    if (Object.hasOwn(d, n)) return n;
+    const low = String(n || '').toLowerCase();
+    return Object.keys(d).find(k => k.toLowerCase() === low);
+  },
   get(n) { const d = read(MINE); return Object.hasOwn(d, n) ? d[n] : undefined; },
   keep(n, src) {
     if (!write(MINE, { ...read(MINE), [n]: src })) return false;
