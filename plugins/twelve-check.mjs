@@ -15,9 +15,19 @@ for(const [i,{id}] of catalog.plugins.entries()) {
   const meta=JSON.parse(fs.readFileSync(path.join(dir,'plugin.json'),'utf8'));
   const rows=fs.readFileSync(path.join(dir,'bank.txt'),'utf8').trim().split('\n');
   assert.equal(rows.length,meta.presets.length);
-  if(i<8) assert.deepEqual(meta.params.slice(0,8).map((/** @type {PlugParam} */ p)=>p.key),MAIN_CONTROL_SLOTS.map(s=>'main.'+s.role));
+  // The endpoint tests exercise the first eight parameters of each
+  // instrument. Catch an added or misplaced strip anywhere in the catalog.
+  const keys=meta.params.map((/** @type {PlugParam} */ p)=>p.key);
+  const strip=i<8?MAIN_CONTROL_SLOTS.map(s=>'main.'+s.role):[];
+  assert.deepEqual(keys.filter((/** @type {string | undefined} */ key)=>key?.startsWith('main.')),strip,id);
+  if(i<8) assert.deepEqual(keys.slice(0,8),strip,id);
   for(const [index,row] of rows.entries()) {
     const {p,song,doc,map}=JSON.parse(row);
+    if(i<8) {
+      const names=meta.labels[index].slice(0,8);
+      assert.equal(new Set(names).size,8,meta.presets[index]);
+      for(const name of names) assert(name.trim(),meta.presets[index]);
+    }
     if(i<8) for(const {role} of MAIN_CONTROL_SLOTS)
       assert(map['main.'+role]?.length,meta.presets[index]+' '+role);
     assert.equal(p.length,meta.params.length);

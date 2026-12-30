@@ -21,16 +21,27 @@ static const pthread_t audioThread=pthread_self();
 static int allocations=0;
 
 namespace native {
-std::string dir;
+std::string dir,fail;
 bool isMain() { return true; }
 void onMain(void *p,void(*f)(void*)) { f(p); }
 void *timer(void *,bool(*)(void*)) { return nullptr; }
 void stop(void*) {}
 std::string encode(const void*,size_t) { return {}; }
 std::string file(const char *name) {
+    if(name==fail) return {};
+    std::string path(name);
+    auto leaf=path.substr(path.find('/')+1);
+    if(leaf.starts_with("cards__")) path="ui/cards/"+leaf.substr(7);
+    else if(leaf.starts_with("tables.") || leaf.starts_with("samples.")) path="ui/"+leaf;
+    else path=dir+path;
     if (!strcmp(name,"products")) return "effects-grid";
-    std::ifstream f(dir+name);
-    return std::string(std::istreambuf_iterator<char>(f),{});
+    std::ifstream f(path,std::ios::binary);
+    if(!f) return {};
+    f.seekg(0,std::ios::end);
+    std::string bytes(size_t(f.tellg()),0);
+    f.seekg(0);
+    f.read(bytes.data(),bytes.size());
+    return bytes;
 }
 void *page(const std::string &,void *,std::string (*)(void *,const std::string &)) {
     NSView *v=[TestView new];
@@ -40,10 +51,12 @@ void close(void *p) { [(__bridge_transfer NSView *)p removeFromSuperview]; }
 void show(void *p,bool on) { [(__bridge NSView *)p setHidden:!on]; }
 }
 #define CHECK(x) do { if (!(x)) { std::cerr<<__LINE__<<": " #x "\n"; ++errors; } } while (0)
+#include "StripCheck.h"
 int main(int argc,char **argv) {
     @autoreleasepool {
         int errors=0;
         native::dir=std::string(argv[1])+"/";
+        if(argc==3) return strips(argv[2]);
         clap_host_t host{CLAP_VERSION,nullptr,"Test","","","1",[](auto*,auto*)->const void*{return nullptr;}};
         // Check real engine destinations, including side effects (filter
         // enable, extra oscillators) of a single main control.
@@ -81,7 +94,55 @@ int main(int argc,char **argv) {
             }
         }
         if (!native::file("analog/plugin.json").empty()) {
+            // Exercise the same lookup with no earlier instrument that
+            // could have brought the table ROM in as a side effect.
+            auto needs=[](const std::string &track) {
+                return s88::romNeeds(Json::parse("{\"v\":5,\"tracks\":["+track+"]}"));
+            };
+            CHECK(!needs(R"({"patch":{"ops":[{"type":"OSC"}]}})").tables);
+            CHECK(needs(R"({"patch":{"ops":[{"type":"SPECTRA","wave":5}]}})").tables);
+            CHECK(needs(R"({"patch":{"ops":[{"type":"SPECTRA","wave":7}]}})").tables);
+            CHECK(needs(R"({"patch":{"ops":[{"type":"VOICE","engine":3}]}})").tables);
+            CHECK(needs(R"({"patch":{"lfo":[{"shape":13,"table":"VOWELS"}]}})").tables);
+            CHECK(needs(R"({"patch":{"ops":[{"type":"SAMPLE","sample":"PIANO"}]}})").samples);
+            auto user=Json::parse(R"({"patch":{"ops":[{"type":"OSC"}]},"inserts":[{"type":"USER","on":1,"mix":100}]})");
+            user.find("inserts")->at(0).set("net",R"({"v":2,"slots":[{"unit":"wavecube","config":{"set":"VOWELS"}}]})");
+            CHECK(needs(user.dump()).tables);
+            Entry entry("analog");
+            native::fail="analog/bank.txt";
+            CHECK(!entry.bank());
+            native::fail.clear();
+            CHECK(entry.bank());
             Product analog("analog/");
+            {
+                native::fail="analog/tables.json";
+                auto a=std::make_unique<Core>(analog);
+                CHECK(!a->ready);
+                native::fail.clear();
+                auto b=std::make_unique<Core>(analog);
+                CHECK(b->ready && b->studio->bank().tables!=s88::builtinTableRom());
+            }
+            {
+                Product voice("voice/");
+                auto a=std::make_unique<Core>(voice), b=std::make_unique<Core>(voice);
+                auto cube=[](Core &c){return c.studio->bank().tables->find("SUNG VOWEL CUBE");};
+                CHECK(cube(*a) && cube(*b) && cube(*a)->mips && cube(*a)->mips==cube(*b)->mips);
+                native::fail="voice/cards__singer-soprano.bin";
+                CHECK(!a->setCurrentProgram(1) && a->getCurrentProgram()==0);
+                native::fail.clear();
+                CHECK(a->setCurrentProgram(1) && a->program.load()==1);
+            }
+            {
+                Product sampler("sampler/");
+                native::fail="sampler/samples.wav";
+                auto a=std::make_unique<Core>(sampler);
+                CHECK(!a->ready);
+                native::fail.clear();
+                auto b=std::make_unique<Core>(sampler);
+                CHECK(b->studio->bank().samples.size()>1);
+                a->pick(0);
+                CHECK(a->studio->bank().samples.size()>1);
+            }
             {
                 Product sampler("sampler/");
                 auto a=std::make_unique<Core>(sampler), b=std::make_unique<Core>(sampler);

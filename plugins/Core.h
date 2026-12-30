@@ -9,6 +9,7 @@
 #include <chrono>
 #include "Json.h"
 #include "Studio.h"
+#include "RomNeeds.h"
 #include "Insert.h"
 #include "Taps.h"
 #include "WestDistributor.h"
@@ -379,14 +380,23 @@ struct Product {
             const char *q = std::find(p, end, '\n');
             if (q > p)
                 bank.push_back({p, size_t(q - p)});
-            p = q + 1;
+            p = q == end ? q : q + 1;
         }
         for (const auto &b : bank) {
             const std::string_view line(b.first, b.second);
             if(insert=="GRID") loop.push_back(line.find("\"type\":\"LOOPLAB\"")!=line.npos);
-            const size_t from = line.rfind("\"p\":") + 4, to = line.rfind(']') + 1;
+            const size_t marker = line.rfind("\"p\":"), to = line.rfind(']') + 1;
+            if (marker == line.npos || marker+4 >= to || !line.ends_with("}")) {
+                bank.clear();
+                return;
+            }
+            const size_t from = marker+4;
             stands.emplace_back(knobs.size(), 0.f);
             const Json p = Json::parse(std::string(line.substr(from, to - from)));
+            if (!p.isArray() || p.size()!=knobs.size()) {
+                bank.clear();
+                return;
+            }
             for (size_t k = 0; k < knobs.size(); ++k)
                 stands.back()[k] = float(p[k].num());
         }
@@ -418,6 +428,7 @@ class Core {
     double getSampleRate() const { return rateHz.load(); }
     int getLatencySamples() const { return told.load(); }
     const auto &getParameters() const { return params; }
+    bool ready=false;
     explicit Core(const Product &selected = product()) : is(selected) {
         done.assign(is.knobs.size(), 0.f);
         held.assign(is.knobs.size(), 0);
@@ -442,7 +453,7 @@ class Core {
             for (size_t k=0;k<is.knobs.size();++k) westKeys.emplace_back(-1);
         }
         if (studio) studio->bindControls=[this](s88::Snapshot &snap,const Json &song){bind(snap,song);};
-        load(0, ++clock);
+        ready=load(0, ++clock);
         presetChanged = false;
     }
     double getTailLengthSeconds() const { return is.kind == "drone" ? 12 : 6; }
@@ -450,18 +461,18 @@ class Core {
     int getCurrentProgram() { return asked.load(); } // (the last one asked for, though it may not be in yet)
     /** A host asks for it from any thread, and again after a state is put back. The last one asked for is the
      * one it gets */
-    void setCurrentProgram(int i, bool defer = false) {
-        if (i < 0 || i >= getNumPrograms() || asked.exchange(i) == i)
-            return;
+    bool setCurrentProgram(int i, bool defer = false) {
+        if (i < 0 || i >= getNumPrograms()) return false;
+        if (asked.exchange(i) == i) return true;
         const uint32_t now = ++clock;
 
         const bool here = !defer && native::isMain();
         if (!here)
             wanted.store(uint64_t(now) << 32 | uint32_t(i + 1));
         aim(i, now);
-        if (here)
-            load(i, now);
-        else if (lab && offline && defer) lab->select(i);
+        if (here) return load(i, now);
+        if (lab && offline && defer) lab->select(i);
+        return true;
     }
     const std::string getProgramName(int i) { return is.presets[i]; }
     void prepareToPlay(double rate, int block) {
@@ -521,13 +532,19 @@ class Core {
     // ---------------------------------------------------------------- the song and its knobs
     /** A preset of the bank, whole, as it was asked for at WHEN. One asked for since is not overridden, and a
        parameter the host has moved since stays where the host put it */
-    void load(int i, uint32_t when) {
+    bool load(int i, uint32_t when) {
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
             if (int32_t(when - loadedAt) <= 0)
-                return;
-            loadedAt = when;
+                return false;
             const Json j = Json::parse(std::string(is.bank[size_t(i)].first, is.bank[size_t(i)].second));
+            if (!resourcesFor(j["song"])) {
+                int expected=i;
+                if (asked.compare_exchange_strong(expected,program.load()))
+                    for(size_t k=0;k<params.size();++k) if(!since(k,when)) set(k,done[k]);
+                return false;
+            }
+            loadedAt = when;
             bool palette = lab && !lab->song.isNull();
             take(j["song"], j["doc"], j["map"]);
             for (size_t k = 0; k < params.size(); ++k) {
@@ -545,6 +562,7 @@ class Core {
             ++changes;
         }
         presetChanged = true;
+        return true;
     }
     void pick(int i) {
         asked.store(i);
@@ -583,9 +601,9 @@ class Core {
         if (!studio || of != changes.load() || (!map.isNull() && !validMap(map)))
             return false;
         if (!song.empty()) {
-            if (map.isObject()) learn(map);
             auto replacement=filled(Json::parse(song));
-            resourcesFor(replacement);
+            if (!resourcesFor(replacement)) return false;
+            if (map.isObject()) learn(map);
             studio->setSong(replacement);
             Reader read{studio->song(), {}};
             for (size_t k = 0; k < params.size(); ++k)
@@ -678,9 +696,10 @@ class Core {
             (s.has("map") && !s["map"].isString()) || (!s["map"].str().empty() && !validMap(map)))
             return false;
         if (lab && !lab->valid(parsed)) return false;
-        bypass = s["bypass"].integer() != 0;
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
+            if (!resourcesFor(parsed)) return false;
+            bypass = s["bypass"].integer() != 0;
             loadedAt = ++clock; // (a preset asked for before this is not to come after it)
             const std::string song = s["song"].str();
             const Json now = west ? Json() : filled(parsed);
@@ -804,6 +823,11 @@ class Core {
     const Product &is;
     std::unique_ptr<s88::WestDistributor> west;
     int strikeOffset = 0;
+  private:
+    // Leases outlive every snapshot held by Studio.
+    std::shared_ptr<const s88::Bank> samples, tables;
+    bool singers=false;
+  public:
     std::unique_ptr<s88::Studio> studio;
     std::unique_ptr<Lab> lab;
     s88::TapBank *taps() { return lab ? &lab->taps : studio ? &studio->engine().taps() : nullptr; }
@@ -833,61 +857,66 @@ class Core {
     std::deque<std::atomic<int>> westKeys;
     // Only the producer opens resources. Bank copies have private loop edits
     // and usage stamps, but share const Frames, raw waves and mip levels.
-    std::shared_ptr<const s88::Bank> samples, tables;
-    bool singers=false;
+    static bool missing(const std::string &path) {
+        std::fprintf(stderr,"Stellate: missing or invalid %s\n",path.c_str());
+        return false;
+    }
     std::shared_ptr<const s88::Bank> library(bool waves) {
-        static std::mutex mutex;
+        static std::mutex mutex[2];
         static std::weak_ptr<const s88::Bank> cache[2];
-        std::lock_guard lock(mutex);
+        std::lock_guard lock(mutex[waves]);
         if (auto bank=cache[waves].lock()) return bank;
         auto bank=std::make_shared<s88::Bank>();
         const auto prefix=is.id+(waves?"/tables":"/samples");
         const auto wav=resource((prefix+".wav").c_str());
         const auto meta=resource((prefix+".json").c_str());
         auto data=reinterpret_cast<const uint8_t*>(wav.data());
-        if(waves) bank->loadTables(meta,data,wav.size());
-        else bank->loadLibrary(meta,data,wav.size());
+        if (meta.empty() || wav.empty() || !(waves ? bank->loadTables(meta,data,wav.size())
+                                                   : bank->loadLibrary(meta,data,wav.size()))) {
+            missing(prefix+(meta.empty()?".json":wav.empty()?".wav":".json or "+prefix+".wav"));
+            return {};
+        }
+        // Finish the card before publishing. Copies retain private usage
+        // stamps but share the FFT levels and their frame offsets.
+        if(waves) {
+            auto cube=bank->tables->find("SUNG VOWEL CUBE");
+            if(cube) cube->ensure();
+            if(!cube || !cube->mips) {
+                missing(prefix+".wav (SUNG VOWEL CUBE)");
+                return {};
+            }
+        }
         cache[waves]=bank;
         return bank;
     }
-    void resourcesFor(const Json &song) {
-        if(is.kind!="track") return;
-        bool pcm=false, waves=false, singer=false;
-        auto inspect=[&](const Json &patch) {
-            pcm |= patch["sampler"].isObject();
-            for(auto &op:patch["ops"].items()) {
-                const auto &type=op["type"].str();
-                singer |= type=="VOICE" && op["engine"].integer()==6;
-                pcm |= (type=="ADD" || type=="FORMANT") && !op["sample"].str().empty();
-                pcm |= type=="SAMPLE" || type=="SPLICE" || type=="SPECTRA";
-                waves |= type=="TABLE" || type=="VECTOR" || type=="NET";
-            }
-        };
-        for(auto &track:song["tracks"].items()) {
-            inspect(track["patch"]);
-            for(auto &pad:track["kit"].items()) inspect(pad);
-        }
-        if(singer && !singers) {
+    bool resourcesFor(const Json &song) {
+        if(is.kind!="track") return true;
+        const auto need=s88::romNeeds(song);
+        if(need.singers && !singers) {
             for(const auto voice:{"soprano","mezzo-soprano","contralto","tenor","baritone","bass"}) {
-                auto card=resource((is.id+"/cards__singer-"+voice+".bin").c_str());
-                studio->loadSinger(reinterpret_cast<const uint8_t*>(card.data()),card.size());
+                const auto path=is.id+"/cards__singer-"+voice+".bin";
+                auto card=resource(path.c_str());
+                if(!studio->loadSinger(reinterpret_cast<const uint8_t*>(card.data()),card.size()))
+                    return missing(path);
             }
             singers=true;
         }
         auto &bank=studio->bankForRestore();
-        if(pcm && !samples) {
+        if(need.samples && !samples) {
             samples=library(false);
+            if(!samples) return false;
             auto rom=bank.tables;
             bank=*samples;
             bank.tables=rom;
         }
-        if(waves && !tables && is.id!="clockwork") {
+        if(need.tables && !tables) {
             tables=library(true);
+            if(!tables) return false;
             bank.tables=std::make_shared<const s88::TableRom>(*tables->tables);
         }
+        return true;
     }
     void openTrack(const Json &song) {
-        resourcesFor(song);
         if (distributor) {
             const auto &state=song["distributor"];
             if (state.isObject()) {
