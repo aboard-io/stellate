@@ -152,7 +152,9 @@ int main(int argc, char **argv) {
         auto map = std::string(R"({\"silverfish.i_cutoff.v\":[{\"path\":[\"tracks\",0,\"level\"],\"t\":)") + t + "}]}";
         REQUIRE(damaged(R"({\"tracks\":[{\"level\":80}]})", map));
     }
-    REQUIRE(bank->from_location(p, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, "00000001"));
+    REQUIRE(bank->from_location(p, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, (std::string(argv[3])+"/00000001").c_str()));
+    const char *foreign = !strcmp(argv[3],"analog") ? "fm/00000001" : "analog/00000001";
+    REQUIRE(!bank->from_location(p, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, foreign));
     // A deferred host preset must rescan once on the main run loop,
     // even for a plugin created by a worker. No automation echo.
     rescans = 0;
@@ -167,7 +169,7 @@ int main(int argc, char **argv) {
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, .09, false);
     knobs->flush(p, nullptr, &capture);
     REQUIRE(rescans == 1 && !echoed);
-    REQUIRE(bank->from_location(p, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, "00000001"));
+    REQUIRE(bank->from_location(p, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, (std::string(argv[3])+"/00000001").c_str()));
     REQUIRE(p->activate(p, 48000, 1, 512) && p->start_processing(p));
     float l[512]{}, r[512]{}, feed[512]{};
     float *channels[] = {l, r};
@@ -185,9 +187,27 @@ int main(int argc, char **argv) {
         block.audio_inputs_count = 1;
         block.audio_inputs = &ins;
     }
+    const bool clock = strstr(d->id,"clockwork") != nullptr;
+    auto notePorts = static_cast<const clap_plugin_note_ports_t *>(p->get_extension(p, CLAP_EXT_NOTE_PORTS));
+    REQUIRE(ports->count(p,true) ? !notePorts : (notePorts && notePorts->count(p,false) == unsigned(clock)));
+    clap_event_transport_t position{};
+    int strikes = 0;
+    if (clock) {
+        block.transport = &position;
+        position.flags = CLAP_TRANSPORT_IS_PLAYING | CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE;
+        position.tempo = 120;
+        out.ctx = &strikes;
+        out.try_push = [](auto *dst, const clap_event_header_t *h) {
+            if (h->type == CLAP_EVENT_MIDI && h->time < 512 &&
+                reinterpret_cast<const clap_event_midi_t *>(h)->data[0] == 0x90)
+                ++*static_cast<int *>(dst->ctx);
+            return true;
+        };
+    }
     double energy = 0;
     for (int j = 0; j < 96; ++j) {
         block.steady_time = j * 512;
+        position.song_pos_beats = clap_beattime(double(j * 512) / 24000 * CLAP_BEATTIME_FACTOR);
         for (int i = 0; i < 512; ++i)
             feed[i] = float(.1 * std::sin(.013 * (i + j * 512)));
         REQUIRE(p->process(p, &block) != CLAP_PROCESS_ERROR);
@@ -195,11 +215,30 @@ int main(int argc, char **argv) {
             energy += l[i] * l[i] + r[i] * r[i];
         events.size = [](auto *) { return 0u; };
     }
+    REQUIRE(!clock || strikes > 0);
     REQUIRE(std::isfinite(energy) && energy > 1e-4);
     std::cout << d->name << " " << ids.size() << " parameters including bypass, " << bytes.size()
               << " state bytes, energy " << energy << std::endl;
     p->stop_processing(p);
     p->deactivate(p);
+    if (clock) {
+        // The geared movement must turn from transport alone, including a seek.
+        REQUIRE(bank->from_location(p, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, "clockwork/00000008"));
+        REQUIRE(p->activate(p, 44100, 1, 512) && p->start_processing(p));
+        position.tempo = 96;
+        energy = 0;
+        strikes = 0;
+        for (int j = 0; j < 384; ++j) {
+            block.steady_time = j * 512;
+            position.song_pos_beats = clap_beattime((8. + j*512.*96./(44100*60))*CLAP_BEATTIME_FACTOR);
+            REQUIRE(p->process(p, &block) != CLAP_PROCESS_ERROR);
+            for (int i = 0; i < 512; ++i) energy += l[i]*l[i] + r[i]*r[i];
+        }
+        std::cout << "Fourth Hand strikes " << strikes << " energy " << energy << std::endl;
+        REQUIRE(strikes > 0 && std::isfinite(energy) && energy > 1e-4);
+        p->stop_processing(p);
+        p->deactivate(p);
+    }
     std::atomic<bool> done{false};
     std::thread destroy([&] { p->destroy(p); done = true; });
     while (!done) CFRunLoopRunInMode(kCFRunLoopDefaultMode, .01, true);

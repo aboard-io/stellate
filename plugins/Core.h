@@ -307,6 +307,7 @@ struct Product {
     bool keyed = false;
     int width = 980, height = 640, root = 48;
     std::vector<Knob> knobs;
+    std::vector<std::vector<std::string>> labels;
     std::vector<std::string> presets;
     std::vector<std::pair<const char *, size_t>> bank; // (a line of the bank each)
     std::vector<std::vector<float>> stands; // (and where each parameter stands in it: the end of the line)
@@ -356,6 +357,10 @@ struct Product {
             k.steps = p.has("between") ? 0 : k.names.size() > 0 ? k.names.size() : p["steps"].integer(0);
             knobs.push_back(std::move(k));
         }
+        for (const auto &row : j["labels"].items()) {
+            auto &names=labels.emplace_back();
+            for (const auto &n:row.items()) names.emplace_back(n.str());
+        }
         for (const auto &n : j["presets"].items())
             presets.push_back(std::string(n.str().c_str()));
 
@@ -378,8 +383,7 @@ struct Product {
         }
     }
     bool poly() const {
-        return (kind == "model" && id != "stellate-winds") ||
-               (kind == "rack" && id != "silverfish" && id != "walnut");
+        return id == "model" || id == "voice";
     }
     bool west() const { return kind == "west"; }
     bool effect() const { return kind == "effect"; }
@@ -426,14 +430,14 @@ class Core {
             studio = std::make_unique<s88::Studio>();
         if (is.kind == "track") {
             for (const auto voice : {"soprano", "mezzo-soprano", "contralto", "tenor", "baritone", "bass"}) {
-                const auto card = resource((std::string("stellate/cards__singer-") + voice + ".bin").c_str());
+                const auto card = resource(((is.id + "/cards__singer-") + voice + ".bin").c_str());
                 studio->loadSinger(reinterpret_cast<const uint8_t *>(card.data()), card.size());
             }
             // Factory samples and wave tables belong to the bundle, never to a project.
-            const auto samples = resource("stellate/samples.wav");
-            studio->loadLibrary(resource("stellate/samples.json"), reinterpret_cast<const uint8_t *>(samples.data()), samples.size());
-            const auto tables = resource("stellate/tables.wav");
-            studio->loadTables(resource("stellate/tables.json"), reinterpret_cast<const uint8_t *>(tables.data()), tables.size());
+            const auto samples = resource((is.id + "/samples.wav").c_str());
+            studio->loadLibrary(resource((is.id + "/samples.json").c_str()), reinterpret_cast<const uint8_t *>(samples.data()), samples.size());
+            const auto tables = resource((is.id + "/tables.wav").c_str());
+            studio->loadTables(resource((is.id + "/tables.json").c_str()), reinterpret_cast<const uint8_t *>(tables.data()), tables.size());
         }
         load(0, ++clock);
         presetChanged = false;
@@ -559,6 +563,16 @@ class Core {
                 const Json &turned = Json::array(), const Json &map = {}) {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (lab && of == changes.load()) {
+            if (lab->grid() && !song.empty()) {
+                auto next=Json::parse(song);
+                if (!lab->valid(next)) return false;
+                lab->song=std::move(next);
+                Reader r{lab->song,{}};
+                for(size_t k=0;k<params.size();++k) stand(k,std::max(0.f,where(r,k)));
+                lab->publish(params);
+                ++changes;
+                return true;
+            }
             for (const auto &edit : edits.items()) {
                 const auto field = edit[0][4].str();
                 if (field != "rows" && field != "labRecall") return false;
@@ -793,6 +807,7 @@ class Core {
 
     const Product &is;
     std::unique_ptr<s88::WestDistributor> west;
+    int strikeOffset = 0;
     std::unique_ptr<s88::Studio> studio;
     std::unique_ptr<Lab> lab;
     s88::TapBank *taps() { return lab ? &lab->taps : studio ? &studio->engine().taps() : nullptr; }
@@ -1231,16 +1246,17 @@ class Core {
         if (lab) {
             if (nothing) return;
             if (clean.exchange(false)) {
-                lab->proc->reset();
-                lab->proc->atOnce();
+                if (lab->grid()) {
+                    for (auto &p:lab->active) if(p) {p->reset(); p->atOnce();}
+                } else {lab->proc->reset(); lab->proc->atOnce();}
                 lab->next=0;
                 wet=-1;
                 for (auto &d:dry) std::fill(d.begin(),d.end(),0.f);
             }
             auto &slot = lab->read(params);
-            const int delay = s88::insertLatency(slot,*lab->context,getSampleRate());
+            const int delay = lab->grid()?lab->slots[lab->front].graph->latency():s88::insertLatency(slot,*lab->context,getSampleRate());
             report(delay);
-            bool mute = bypassed || !slot.on || slot.mix==0;
+            bool mute = bypassed || ((!lab->grid() || lab->slots[lab->front].graph->row().size()==1) && (!slot.on || slot.mix==0));
             if (wet<0) wet = mute ? 0 : 1;
             s88::Clock clk;
             clk.sr=getSampleRate();
@@ -1358,6 +1374,7 @@ class Core {
                     e.setHostClock(rolls, bpm, sixteenth + double(at) / getSampleRate() * bpm / 15);
                 else
                     e.clearHostClock();
+                strikeOffset = at;
                 e.process(l + at, r + at, nullptr, len, events.data(), nm);
                 pass(l + at, r + at, len, bypassed);
                 dryAt += uint32_t(len);

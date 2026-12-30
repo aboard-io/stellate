@@ -35,7 +35,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const mine = all[which] || (all[which] = {}), next = Math.max(0, ...Object.values(mine).map(x => x.since)) + 1;
       for (const p of JSON.parse(fs.readFileSync(path.join(dir, which, 'plugin.json'), 'utf8')).params) {
         if (idOf(all, which, p)) continue; const word = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); let id = word; for (let n = 2; mine[id]; ++n) id = word + '-' + n;
-        if (p.slot != null) id = proposed(all,which,p).id;
+        if (p.slot != null || p.key && !['loop-lab','drone-lab'].includes(which)) id = proposed(all,which,p).id;
         mine[id] = { is: meaning(p), since: next }; console.log(which, id, '=', meaning(p));
       }
     }

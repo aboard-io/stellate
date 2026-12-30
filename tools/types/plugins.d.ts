@@ -18,6 +18,8 @@ interface PlugParam {
 type PlugMapping = Record<string,PlugMove[]>
 type PlugTable = Record<string,Record<string,{is:string;since:number}>>
 interface PlugMeta extends PluginEntry {
+  labels?:string[][];info:{group:string;picture?:string;words?:string}[]
+
   ids:string[]; params:PlugParam[]; presets:string[]; keyed:boolean
 }
 // Subset used by the optional screenshot and page checks.
@@ -56,11 +58,13 @@ interface PlugBrowserPage extends PlugEvaluator {
 }
 type PlugEdit = [PlugPath,unknown]
 interface PlugSong {
-  tracks:[{name:string,kit?:{name:string}[],patch:{name:string,instrument?:{family:string},ops:[{type:string;wave:number}],micPair:number,micPattern:number}; mode:number;inserts:[PlugInsert]}]
+  tracks:[{name:string,joins?:{from:number,to:number,level:number,kind:string,split:number}[],kit?:{name:string}[],patch:{name:string,instrument?:{family:string},ops:[{type:string;wave:number}],micPair:number,micPattern:number}; mode:number;inserts:[PlugInsert]}]
   micro?:{graph?:{nodes:{id:number}[],cables:object[]},wave?:{init:number[]}}[]
   tables?:object[]; timing:Record<string,number>; meter:{num:number,den:number}; bpm:number; scale:string
 }
 interface PlugInsert {
+  type:string;cell?:number
+
   mix:number;on:number;key:number;p:number[];labClock:number[];labRecall?:number
 }
 interface PlugHosts {
@@ -99,7 +103,7 @@ interface PlugPlain {
 }
 interface PlugMeta {
   keys?:boolean;ownKeys?:boolean;low?:number;insert?:string
-  sheet:{params:{id:string,label:string,group:string}[]}
+  sheet:{params:{id:string,label:string,group:string}[],effects?:Record<string,PlugParam[]>}
 }
 interface PlugParam {choices?:number}
 interface PlugLook {

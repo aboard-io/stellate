@@ -474,6 +474,9 @@ public:
     void setParam(int i, float v); // host parameter, applied over the song (and ends a ramp on it)
     // perform ramps and the stutter report the values they set: the message thread takes them for the song and the host
     bool takeParam(int i, float& v);
+    // Optional host output for mechanical strikes, in frames from process start.
+    void* strikeTarget = nullptr;
+    void (*strikeOut)(void*, int, int, float) = nullptr;
     void setHostClock(bool playing, double bpm, double pos16); // call before process() each block
     // ---- STEMS (docs/machine/export.md): while buf is set, each block of up to `stride` frames also leaves, as pairs of
     // planar channels: every track after its fader, every bus after its own, and last the mix before

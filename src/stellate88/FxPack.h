@@ -67,6 +67,9 @@ struct StruckNotes {
 };
 
 struct FxCtx {
+    // Optional host output for mechanical strikes, in frames from process start.
+    void* strikeTarget = nullptr;
+    void (*strikeOut)(void*, int, int, float) = nullptr;
     const InsertSlot* sendSlot=nullptr;
     bool labJoining=false;
     const int* labClock=nullptr;

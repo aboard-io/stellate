@@ -23,7 +23,7 @@ void *timer(void *,bool(*)(void*)) { return nullptr; }
 void stop(void*) {}
 std::string encode(const void*,size_t) { return {}; }
 std::string file(const char *name) {
-    if (!strcmp(name,"products")) return "freq-lab";
+    if (!strcmp(name,"products")) return "effects-grid";
     std::ifstream f(dir+name);
     return std::string(std::istreambuf_iterator<char>(f),{});
 }
@@ -40,7 +40,28 @@ int main(int argc,char **argv) {
         int errors=0;
         native::dir=std::string(argv[1])+"/";
         clap_host_t host{CLAP_VERSION,nullptr,"Test","","","1",[](auto*,auto*)->const void*{return nullptr;}};
-        P p=factory.create_plugin(&factory,&host,"com.stellate.vst.freq-lab");
+        if (!native::file("clockwork/plugin.json").empty()) {
+            Product clock("clockwork/");
+            auto test = std::make_unique<Plugin>(&host,clock);
+            auto &c=test->core;
+            c.setCurrentProgram(8);
+            c.prepareToPlay(44100,512);
+            CHECK(c.studio->song()["tracks"][0]["inserts"][0]["fourth"].isString());
+            float l[512]{},r[512]{};
+            for(int j=0;j<384;++j) {
+                Core::Block b{512,l,r};
+                b.rolls=b.located=true;
+                b.bpm=96;
+                b.sixteenth=32+j*512.*96/(15*44100);
+                c.play(b,Notes::Stream{test->voices,nullptr,nullptr,false},false);
+            }
+            auto report=std::unique_ptr<s88::Status>(new s88::Status(c.studio->engine().status()));
+            CHECK(report->hostClock && report->playing);
+            CHECK(report->fourth[0].on);
+            CHECK(report->fourth[0].turning);
+            CHECK(test->count>0);
+        }
+        P p=factory.create_plugin(&factory,&host,"com.stellate.vst.effects-grid");
         if (!p || !p->init(p) || !gui.create(p,CLAP_WINDOW_API_COCOA,false)) return 1;
         auto &s=self(p);
         auto &core=s.core;

@@ -275,7 +275,38 @@ hostWindow.S88Page = page;
 // ---- the head
 const which = h('button', { type: 'button', class: 'pl-b which', 'aria-haspopup': 'menu', title: msg('plugin-presets') }), loud = h('i'), step = (/** @type {number} */ d) => pick((page.program + d + about.presets.length) % about.presets.length);
 const pick = page.pick = async (/** @type {number} */ i) => { page.off(); await ask('preset', i); await open(); };
-which.onclick = () => { const box = P.menu(which, about.presets.map((n, i) => ({ label: n, on: i === page.program, go: () => pick(i) })), { label: msg('plugin-presets') }); const cols = Math.ceil(about.presets.length / 14); if (cols > 1) { box.classList.add('presets'); box.style.setProperty('--cols', String(cols)); } const r = which.getBoundingClientRect(), W = about.size[0]; box.style.left = Math.max(8, Math.min(r.left / z, W - box.offsetWidth - 8)) + 'px'; box.style.top = '60px'; };
+which.onclick = () => {
+  const dialog=doc.createElement('dialog'), search=doc.createElement('input');
+  dialog.className='pl bank';
+  dialog.setAttribute('aria-label',msg('plugin-presets'));
+  search.type='search';
+  search.placeholder='Search sounds';
+  search.setAttribute('aria-label',search.placeholder);
+  const list=h('div',{class:'sounds'});
+  const fold=(/** @type {string} */ s)=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  function show() {
+    const words=search.value.split(/\s+/).map(fold);
+    const groups=new Map();
+    about.presets.forEach((name,i)=>{
+      const {group,picture,words:tags}=about.info[i] || {group:about.name};
+      const match=fold(name+group+(tags||''));
+      if(!words.every(w=>match.includes(w))) return;
+      if(!groups.has(group)) groups.set(group,h('section',null,h('h3',null,group)));
+      groups.get(group).append(h('button',{type:'button','aria-pressed':String(i===page.program),
+        onclick:()=>{ dialog.close(); pick(i); }},picture?h('img',{alt:'',loading:'lazy',src:picture}):null,name));
+    });
+    list.replaceChildren(...groups.values());
+    list.scrollTop=0;
+  }
+  search.oninput=show;
+  search.onkeydown=e=>{if(e.key==='Enter') list.querySelector('button')?.click();};
+  dialog.append(h('div',{class:'find'},search,h('button',{type:'button',onclick:()=>dialog.close()},'Close')),list);
+  dialog.onclose=()=>{dialog.remove();which.focus();};
+  doc.body.append(dialog);
+  show();
+  dialog.showModal();
+  search.focus();
+};
 const arrow = (/** @type {number} */ d, /** @type {string} */ name, /** @type {string} */ icon) => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': name, title: name, onclick: () => step(d) }, P.icon(icon, 18));
 function head() { at('head').replaceChildren(h('h1', null, about.name), h('span', { class: 'gap' }), h('div', { class: 'set' }, arrow(-1, msg('plugin-preset-before'), 'back1'), which, arrow(1, msg('plugin-preset-next'), 'fwd')), h('div', { class: 'loud', title: msg('plugin-loud') }, loud)); }
 

@@ -6,7 +6,7 @@ interface BakeEntry extends PluginEntry {
 }
 interface BakeResult {
   params:PlugParam[];all:(string|undefined)[];presets:{name:string;line:PlugBank}[]
-  sheet?:object;keyed?:boolean;root?:number;ids?:string[]
+  groups?:string[];labels?:string[][];sheet?:object;keyed?:boolean;root?:number;ids?:string[]
 }
 interface BakeOperator {type:string;wave:number;env:object}
 interface BakePatch {
@@ -14,7 +14,7 @@ interface BakePatch {
   name:string;filter:number;cut:number;res:number
 }
 interface BakeTrack {
-  name:string;mode:number;patch:BakePatch;inserts:{type:string}[];patterns:[object]
+  name:string;mode:number;patch:BakePatch;kit?:BakePatch[];inserts:{type:string;tabletop?:string}[];patterns:[object]
   level:number;pan:number;color:string;midiCh:number;cur:number;mute?:number;solo?:number
 }
 interface BakeSong {
@@ -31,10 +31,12 @@ interface BakeDrone {
   INSERTS:number;LFOS:number;DELAY_DIVS:number;BANDS:number[];COLORS:string[];CUBES:string[];NOTES:string[];MODULE_KINDS:[string,...unknown[]][]
 }
 interface BakeWindow {
+  S88Instruments:{ready():Promise<void>;families():{name:string;picture:string;kinds:{name:string;entries:{id:string;picture:string;words:string[];sounds:{name:string;for:string}[]}[]}[]}[]}
+
   S88:{
-    song:BakeSong;initSong(n:number):BakeSong;patch(p:object):BakePatch;insert(o:{type:string}):{mix:number;p:number[]}
+    song:BakeSong;songForEngine(s:BakeSong):string;initSong(n:number):BakeSong;patch(p:object):BakePatch;insert(o:{type:string}):{mix:number;p:number[]}
     TRACK_PARAMS:{at:PlugPath;name:string;id:string;min:number;max:number;def:number}[]
-    INSTRUMENTS:Record<string,{limits:object}>;KINDS:Record<string,{fields:[string,string,unknown,number?][]}>
+    INSTRUMENTS:Record<string,{limits:Record<string,number[]>}>;KINDS:Record<string,{fields:[string,string,unknown,number?][]}>
     INSERT_TYPES:{name:string;params:{list?:string[]}[]}[];LFO_DIVS:string[];LFO_SHAPES:string[];MOD_SRCS:string[]
   }
   S88App:{splRun(s:string):Promise<{ok:boolean,error:string}>;splMetadata:Record<string,{title:string}>}

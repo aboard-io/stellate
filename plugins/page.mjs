@@ -39,7 +39,7 @@ const rack = (/** @type {PageEntry} */ e) => ({ css: [...PARTS.css, 'rack-studio
 /** @typedef {PluginEntry & {racks:string[],rackPrefix:string}} PageEntry */
 /** @type {Record<PluginEntry['kind'],(entry:PageEntry)=>{css:string[],js:string[],after?:string[],files?:string[],data?:()=>object}>} */
 const PAGES = {
-  effect: () => ({
+  effect: e => e.id==='effects-grid'?{css:[],js:['@track.js']}:({
     css: ['kit/hint.css','kit/fx-face.css','kit/fx-pictures.css','kit/lfo-shape.css','mod-bar.css'],
     js: [...SONG,'os/core/defs.js','os/core/micro-note.js','kit/icons.js','kit/hold.js','kit/hint.js',
       'kit/fx-shapes.js','kit/fx-pictures.js','kit/fx-labs.js','kit/fx-face.js','@lab.js'],
@@ -128,7 +128,8 @@ for (const e of catalog.plugins) {
   for (const f of modules) files.set(flat(f), compact(flat(f), script(f)));
   const tags = modules.map((/** @type {string} */ f) => `<script src="${flat(f)}"></script>`).join('');
   files.set('plugin.html', read('@plugin.html').replace('<script src="page.js">', '<script src="words.js"></script><script src="page.js">').replace('</body>', tags + '</body>').replace('<!--css-->', css.map((/** @type {string} */ f) => `<link rel="stylesheet" href="${f.replace('@', 'plug__')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
-  for (const f of p.files || []) {
+  const photos=new Set(JSON.parse(about).info.map((/** @type {{picture:string}} */ x)=>x.picture));
+  for (const f of [...(p.files || []),...photos]) {
     dependencies.add(path.join(UI, f));
     files.set(flat(f), fs.readFileSync(path.join(UI, f)));
   }

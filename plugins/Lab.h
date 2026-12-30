@@ -2,11 +2,19 @@
 // One native insert. Only the control thread builds slots (including Beat
 // rows) or provisions algorithms. Producer owns back, consumer owns front.
 // A dirty middle slot transfers ownership in either direction in one swap.
+#include "Grid.h"
 struct Lab {
+    bool grid() const { return product.insert=="GRID"; }
+    int room=0;
+    // The consumer keeps matched processors alive across a palette change.
+    // Retired ones go back in the newly acquired snapshot for reclamation.
+    std::array<std::unique_ptr<s88::InsertProc>,Grid::capacity> active;
+    int kinds[Grid::capacity]{};
     const Product &product;
     const int type, count;
     Json song;
     struct Snapshot {
+        std::unique_ptr<Grid> graph;
         s88::InsertSlot slot;
         float original[s88::insertCapacity]{};
     } slots[3];
@@ -29,6 +37,14 @@ struct Lab {
 
     static const Json &insert(const Json &s) { return s["tracks"][0]["inserts"][0]; }
     bool valid(const Json &s) const {
+        if(grid()) {
+            const auto &xs=s["tracks"][0]["inserts"];
+            if(!xs.isArray() || !xs.size() || xs.size()>Grid::capacity) return false;
+            for(const auto &slot:xs.items())
+                if(!slot.isObject() || !slot["type"].isString() || slot["p"].size()>s88::insertCapacity ||
+                   slot["rows"].size()>8) return false;
+            return true;
+        }
         auto &x = insert(s);
         return x["type"].str() == product.insert && x["p"].isArray() &&
                x["p"].size() <= s88::insertCapacity && x["rows"].size() <= 8;
@@ -71,6 +87,12 @@ struct Lab {
     }
     template<class Params> void publish(const Params &params) {
         auto &state = slots[back];
+        if(grid()) {
+            if (!room) return;
+            state.graph=std::make_unique<Grid>(song,previousRate,room);
+            back=middle.exchange(back | dirty) & ~dirty;
+            return;
+        }
         s88::insertSlotFromJson(insert(song), state.slot);
         std::copy_n(state.slot.p,count,state.original);
         apply(state,params);
@@ -78,11 +100,46 @@ struct Lab {
         back = middle.exchange(back | dirty) & ~dirty;
     }
     template<class Params> s88::InsertSlot &read(const Params &params) {
-        if (middle.load() & dirty) front = middle.exchange(front) & ~dirty;
+        if (middle.load() & dirty) {
+            front = middle.exchange(front) & ~dirty;
+            if(grid()) {
+                auto &g=*slots[front].graph;
+                for(int i=0;i<g.row().size();++i) {
+                    int kind=g.row()[i].type;
+                    if (!active[i] || kinds[i]!=kind || kind==s88::INS_USER)
+                        active[i].swap(g.procs[i]);
+                    kinds[i]=kind;
+                }
+                for(int i=g.row().size();i<Grid::capacity;++i) kinds[i]=-1;
+            }
+        }
+        if(grid()) {
+            auto &g=*slots[front].graph;
+            g.apply(params);
+            return g.row()[0];
+        }
         apply(slots[front],params);
         return slots[front].slot;
     }
     template<class Params> std::string saved(const Params &params) {
+        if(grid()) {
+            Json copy=song;
+            auto &xs=*copy.find("tracks")->at(0).find("inserts");
+            for(size_t i=0;i<xs.size();++i) {
+                auto &x=xs.at(i);
+                auto value=[&](int j,double raw) {
+                    double v=params[i*Grid::width+j]->get();
+                    return std::abs(v-std::clamp(raw/100.,0.,1.))<.0000006?raw:v*100;
+                };
+                x.set("mix",value(0,x["mix"].num(100)));
+                x.set("on",int(params[i*Grid::width+1]->get()>=.5f));
+                if(auto *p=x.find("p")) for(int j=2;j<Grid::width;++j) {
+                    const auto field=size_t(Grid::field(j));
+                    if(field<p->size()) p->at(field)=Json(value(j,p->at(field).num()));
+                }
+            }
+            return copy.dump();
+        }
         Snapshot state;
         s88::insertSlotFromJson(insert(song),state.slot);
         std::copy_n(state.slot.p,count,state.original);
@@ -102,6 +159,18 @@ struct Lab {
         return song.dump();
     }
     template<class Params> int prepare(double rate,int room,const Params &params) {
+        if(grid()) {
+            for(auto &p:active) p.reset();
+            this->room=room;
+            previousRate=rate;
+            scratch.resize(2*room);
+            taps.prepare(rate,room);
+            sink.prepare(room);
+            next=0;
+            publish(params);
+            read(params);
+            return slots[front].graph->latency();
+        }
         auto &s = read(params);
         infinite = held(s.p);
         if (type==s88::INS_LOOPLAB && proc && previousRate==rate) {
@@ -133,14 +202,17 @@ struct Lab {
             sink.reset(clock.pos16,clock.inc16,taps.placeNeedsKey(place),
                        taps.placeNeedsHits(place),taps.placeNeedsPitch(place));
         }
+        if(grid()) slots[front].graph->process(active,scratch.data(),l,r,key,n,clock);
+        else {
         proc->listen(listen.load());
         proc->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key,watch?&sink:nullptr);
+        }
         if (watch) taps.capturePost(place,l,r,n,key,&sink);
         taps.endBlock();
         ++blocks;
         float data[s88::insertCapacity+16]{};
         std::copy_n(s.p,count,data);
-        proc->bandMeters(data+count,count);
+        if (proc) proc->bandMeters(data+count,count);
         readings[0].store(s.mix,std::memory_order_relaxed);
         for (int i=0;i<count+16;++i) readings[i+1].store(data[i],std::memory_order_relaxed);
         next = clock.pos16 + n*clock.inc16;
@@ -149,9 +221,14 @@ struct Lab {
         tempo = clock.bpm;
         bar = clock.grid.bar;
         hears = key != nullptr;
-        infinite = held(data);
+        if (grid()) {
+            bool holds=false;
+            for(const auto &slot:slots[front].graph->row()) holds |= held(slot.p,slot.type);
+            infinite=holds;
+        } else infinite = held(data);
     }
-    bool held(const float *p) const {
+    bool held(const float *p,int type=-1) const {
+        if(type<0) type=this->type;
         if (type==s88::INS_LOOPLAB || (type==s88::INS_BEATLAB && p[8]>=50)) return true;
         if (type==s88::INS_VERBLAB)
             for (int i=9;i<49;i+=5)

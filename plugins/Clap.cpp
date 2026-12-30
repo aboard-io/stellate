@@ -84,6 +84,28 @@ struct Plugin {
     std::array<Change, 8192> queue{};
     std::atomic<unsigned> read{0}, write{0};
     bool reporting = false;
+    struct Strike { int at, key, velocity; };
+    std::array<Strike, 1024> strikes{};
+    int count = 0, slice = 0;
+    double nextSixteenth = 0;
+    std::array<bool, 128> held{};
+    void sendStrikes(const clap_process_t &b) {
+        if (!b.out_events || !b.frames_count) return;
+        auto emit = [&](int frame, int key, int velocity) {
+            clap_event_midi_t msg{{sizeof msg, uint32_t(frame), 0, CLAP_EVENT_MIDI, 0}, 0,
+                                  {uint8_t(velocity ? 0x90 : 0x80), uint8_t(key), uint8_t(velocity)}};
+            if (b.out_events->try_push(b.out_events, &msg.header)) held[key] = velocity != 0;
+        };
+        // Close last block's impulses, retrying if the host ran out of event space.
+        for (int k = 0; k < 128; ++k) if (held[k]) emit(0, k, 0);
+        std::sort(strikes.begin(), strikes.begin()+count, [](auto a, auto b) { return a.at < b.at; });
+        for (int i = 0; i < count; ++i) {
+            auto [at,key,v] = strikes[i];
+            at = std::clamp(at, 0, int(b.frames_count)-1);
+            if (held[key]) emit(at,key,0);
+            if (!held[key]) emit(at,key,v);
+        }
+    }
     Plugin(const clap_host_t *h, const Product &product)
         : core(product), host(h), device(core.lab && h->name && same(h->name,"CLAP-Wrapper-As-Standalone")) {
         for (auto &k : core.is.knobs) {
@@ -94,6 +116,15 @@ struct Plugin {
             ids.push_back(id & 0x7fffffff);
         }
         ids.push_back(byps);
+        if (core.is.id == "clockwork") {
+            auto &e = core.studio->engine();
+            e.strikeTarget = this;
+            e.strikeOut = [](void *context, int at, int key, float strength) {
+                auto &p = *static_cast<Plugin *>(context);
+                if (key >= 0 && key < 128 && strength > 0 && p.count < int(p.strikes.size()))
+                    p.strikes[p.count++] = {p.slice + p.core.strikeOffset + at, key, std::clamp(int(strength*127+.5f),1,127)};
+            };
+        }
     }
     int index(clap_id id) const {
         auto i = std::find(ids.begin(), ids.end(), id);
@@ -143,8 +174,10 @@ struct Plugin {
         });
     }
     void rescan() {
-        if (params)
+        if (params) {
             params->rescan(host, CLAP_PARAM_RESCAN_VALUES);
+            if (!destroyed && !core.is.labels.empty()) params->rescan(host, CLAP_PARAM_RESCAN_INFO | CLAP_PARAM_RESCAN_TEXT);
+        }
     }
     bool hidden = false;
     void suspendEditor() {
@@ -174,11 +207,14 @@ struct Plugin {
         return true;
     }
     void flush(const clap_input_events_t *in, const clap_output_events_t *out) {
-        const auto n = in ? in->size(in) : 0;
+        apply(in, 0, in ? in->size(in) : 0);
+        if (!inAU) drain(out);
+    }
+    void apply(const clap_input_events_t *in, uint32_t first, uint32_t n) {
         // A host may group points by parameter index. The bank defines
         // the starting positions for the other changes in this block.
         for (bool bank : {true, false})
-            for (uint32_t j = 0; j < n; ++j) {
+            for (uint32_t j = first; j < n; ++j) {
                 const auto *h = in->get(in, j);
                 if (!h || h->space_id || h->type != CLAP_EVENT_PARAM_VALUE ||
                     h->size < sizeof(clap_event_param_value_t))
@@ -192,7 +228,6 @@ struct Plugin {
                 }
                 set(e.param_id, e.value);
             }
-        if (!inAU) drain(out);
     }
     void drain(const clap_output_events_t *out) {
         unsigned at = read.load(), end = write.load();
@@ -220,7 +255,7 @@ struct Plugin {
         }
     }
     clap_process_status process(const clap_process_t &b) {
-        flush(b.in_events, b.out_events);
+        if (!inAU) drain(b.out_events);
         Core::Block audio{int(b.frames_count), nullptr, nullptr};
         if (b.audio_outputs_count && b.audio_outputs[0].channel_count == 2 && b.audio_outputs[0].data32) {
             audio.l = b.audio_outputs[0].data32[0];
@@ -251,11 +286,61 @@ struct Plugin {
             if (audio.located)
                 audio.sixteenth = 4. * t->song_pos_beats / CLAP_BEATTIME_FACTOR;
         }
+        if (core.is.id == "clockwork" && b.transport) {
+            if (!std::isfinite(audio.bpm) || audio.bpm <= 0) audio.bpm = 120;
+            if (!audio.located) audio.sixteenth = nextSixteenth;
+            nextSixteenth = audio.sixteenth;
+            if (audio.rolls) nextSixteenth += audio.n * audio.bpm / (15 * core.getSampleRate());
+        }
         // While a CLAP restart is pending, the dry path still owes the
         // exact latency currently visible through the host extension.
         if (core.lab && !inAU && !device) audio.reported = latency;
         const auto before = core.tailSamples();
-        core.play(audio, Notes::Stream{voices, b.in_events, b.out_events, core.is.poly()}, core.bypass.load());
+        count = 0;
+        // CLAP events are ordered by sample. Split only on parameter changes,
+        // preserving typed note IDs and their host-relative end timestamps.
+        const auto *events = b.in_events;
+        const uint32_t total = events ? events->size(events) : 0;
+        uint32_t first = 0;
+        slice = 0;
+        do {
+            uint32_t end = first, sameTime = first;
+            int stop = audio.n;
+            for (; end < total; ++end) {
+                const auto *h = events->get(events, end);
+                if (!h || h->space_id || h->type != CLAP_EVENT_PARAM_VALUE) continue;
+                if (h->time > uint32_t(slice) && h->time < b.frames_count) {
+                    stop = int(h->time);
+                    while (end > first) {
+                        const auto *prev = events->get(events, end - 1);
+                        if (!prev || prev->time != h->time) break;
+                        --end;
+                    }
+                    break;
+                }
+                sameTime = end + 1;
+            }
+            apply(events, first, sameTime);
+            auto part = audio;
+            part.n = stop - slice;
+            if (slice) {
+                part.l += slice;
+                part.r += slice;
+                if (part.left) part.left += slice;
+                if (part.right) part.right += slice;
+                if (part.key) part.key += slice;
+                if (part.keyR) part.keyR += slice;
+                if (part.rolls) part.sixteenth += slice * part.bpm / (15 * core.getSampleRate());
+            }
+            core.play(part, Notes::Stream{voices, events, b.out_events, core.is.poly(), end, first, slice},
+                      core.bypass.load());
+            first = end;
+            slice = stop;
+        } while (slice < audio.n);
+        if (core.is.id == "clockwork") {
+            if (core.bypass.load()) count = 0;
+            sendStrikes(b);
+        }
         if (core.tailSamples() != before) {
             if (vst) tailPending = true;
             else if (!inAU && hostTail) hostTail->changed(host);
@@ -284,7 +369,10 @@ const clap_plugin_params_t params{
             if (k.steps > 1)
                 q->flags |= CLAP_PARAM_IS_STEPPED;
             q->default_value = k.snap(s.core.is.stands[0][i]) * q->max_value;
-            snprintf(q->name, sizeof q->name, "%s", k.name.c_str());
+            const auto &labels=s.core.is.labels;
+            const size_t row=s.core.getCurrentProgram();
+            const auto &name=row<labels.size() && i<labels[row].size()?labels[row][i]:k.name;
+            snprintf(q->name, sizeof q->name, "%s", name.c_str());
             snprintf(q->module, sizeof q->module, "%s", k.group.c_str());
         }
         return true;
@@ -361,9 +449,9 @@ const clap_plugin_configurable_audio_ports_t routing{
         return true;
     },
 };
-const clap_plugin_note_ports_t notes{[](P, bool in) { return in ? 1u : 0u; },
+const clap_plugin_note_ports_t notes{[](P p, bool in) { return in || self(p).core.is.id == "clockwork" ? 1u : 0u; },
                                      [](P p, uint32_t i, bool in, clap_note_port_info_t *q) {
-                                         if (i || !in)
+                                         if (i || (!in && self(p).core.is.id != "clockwork"))
                                              return false;
                                          *q = {};
                                          q->supported_dialects = q->preferred_dialect =
@@ -460,8 +548,8 @@ const clap_plugin_gui_t gui{
                 if (s.destroyed || !s.view) return r.dump();
                 if (auto *ext = static_cast<const clap_host_preset_load_t *>(
                         s.host->get_extension(s.host, CLAP_EXT_PRESET_LOAD))) {
-                    char key[16];
-                    snprintf(key, sizeof key, "%08d", s.core.getCurrentProgram());
+                    char key[64];
+                    snprintf(key, sizeof key, "%s/%08d", s.core.is.id.c_str(), s.core.getCurrentProgram());
                     ext->loaded(s.host, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, key);
                 }
             }
@@ -523,10 +611,13 @@ constexpr auto internal = CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN;
 const clap_plugin_preset_load_t load{[](P p, uint32_t kind, const char *, const char *key) {
     if (kind != internal || !key)
         return false;
-    char *end = nullptr;
-    auto i = strtol(key, &end, 10);
     auto &s = self(p);
-    if (end == key || *end || i < 0 || i >= s.core.getNumPrograms())
+    const auto &id = s.core.is.id;
+    if (strncmp(key, id.c_str(), id.size()) || key[id.size()] != '/') return false;
+    const auto digits = key + id.size() + 1;
+    if (strlen(digits) != 8 || strspn(digits, "0123456789") != 8) return false;
+    const auto i = strtol(digits, nullptr, 10);
+    if (i >= s.core.getNumPrograms())
         return false;
     auto keep = s.lifetime;
     s.core.setCurrentProgram(int(i));
@@ -561,10 +652,11 @@ const clap_preset_discovery_factory_t presets{
                                     return false;
                                 clap_universal_plugin_id_t id{"clap", p->desc->id};
                                 unsigned i = 0;
-                                for (auto &name : lookup(p->desc->id)->product.presets) {
+                                const auto &product = lookup(p->desc->id)->product;
+                                for (auto &name : product.presets) {
                                     // The wrapper sorts keys as strings before numbering programs.
-                                    char key[16];
-                                    snprintf(key, sizeof key, "%08u", i++);
+                                    char key[64];
+                                    snprintf(key, sizeof key, "%s/%08u", product.id.c_str(), i++);
                                     if (!r->begin_preset(r, name.c_str(), key))
                                         break;
                                     r->add_plugin_id(r, &id);

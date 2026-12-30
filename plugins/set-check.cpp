@@ -81,15 +81,25 @@ int main(int argc,char **argv) {
         const auto bytes=file(row["path"].str());
         auto studio=std::make_unique<s88::Studio>();
         auto context=std::make_unique<s88::Song>();
-        auto ref=std::make_unique<s88::InsertProc>();
-        s88::InsertSlot slot;
+        std::vector<std::unique_ptr<s88::InsertProc>> refs;
+        std::vector<s88::InsertSlot> slots;
+        std::vector<s88::PdcLine> lines;
+        int longest=0;
+
         if (fx) {
-            s88::insertSlotFromJson(row["reference"],slot);
+            for (const auto &item:row["reference"]["inserts"].items()) {
+            auto &ref=refs.emplace_back(std::make_unique<s88::InsertProc>());
+            auto &slot=slots.emplace_back();
+            s88::insertSlotFromJson(item,slot);
+            longest=std::max(longest,s88::insertLatency(slot,*context,rate));
+            lines.emplace_back(2);
             ref->prepare(rate,true,true,true);
             ref->provisionPack(slot.type);
             ref->provisionMicro(slot,*context);
             ref->provisionSteps(slot);
             ref->atOnce();
+            }
+            CHECK(!slots.empty());
         } else {
             auto samples=file("ui/samples.wav"), tables=file("ui/tables.wav");
             CHECK(studio->loadLibrary(file("ui/samples.json"),(const uint8_t*)samples.data(),samples.size()));
@@ -203,12 +213,22 @@ int main(int argc,char **argv) {
                 knobs->flush(p,&input,nullptr);
                 double actual=0;
                 CHECK(knobs->get_value(p,knob.param_id,&actual) && std::abs(actual-knob.value)<1e-6);
-                slot.mix=100*float(knob.value);
+                slots.front().mix=100*float(knob.value);
             }
             if(fx) {
                 for(int i=0;i<N;i++) a[i]=u[i]=.14f*sin(.05*(t+i)),b[i]=v[i]=.15f*sin(.03*(t+i));
                 s88::Clock clock{t*8./rate,8./rate,120,rate,true};
-                ref->routed(scratch,s88::insertLatency(slot,*context,rate),slot,u,v,N,clock,1,nullptr,nullptr);
+                // Independent reference for these serial and two-root parallel examples.
+                const bool parallel=row["reference"]["joins"].isArray();
+                float x[N]{},y[N]{};
+                for(size_t k=0;k<slots.size();++k) {
+                    if(parallel) {std::copy_n(a,N,u); std::copy_n(b,N,v);}
+                    auto &slot=slots[k];
+                    refs[k]->routed(scratch,s88::insertLatency(slot,*context,rate),slot,u,v,N,clock,1,nullptr,nullptr);
+                    if(parallel) lines[k].hold(u,v,N,longest-s88::insertLatency(slot,*context,rate));
+                    if(parallel) for(int j=0;j<N;++j) {x[j]+=u[j];y[j]+=v[j];}
+                }
+                if(parallel) {std::copy_n(x,N,u);std::copy_n(y,N,v);}
             } else studio->engine().process(u,v,nullptr,N,midi.data(),int(midi.size()));
             if(p) {
                 using List=decltype(events);

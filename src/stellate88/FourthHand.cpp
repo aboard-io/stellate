@@ -856,7 +856,13 @@ void Unit::prepare(double sr) {
     if (t) t->rate(sr);
 }
 void Unit::process(const Spec& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
-    if (State* t = state.load(std::memory_order_acquire)) t->run(s, L, R, n, clk, c);
+    if (State* t = state.load(std::memory_order_acquire)) {
+        t->run(s, L, R, n, clk, c);
+        if (c.strikeOut) for (int i = 0; i < t->hits; ++i) {
+            const auto& h = t->hit[i];
+            c.strikeOut(c.strikeTarget, c.struckFrom + h.at, h.blow ? 36 : int(std::lround(h.note)), h.how);
+        }
+    }
 }
 int Unit::ahead(const Spec& s, int n, const Clock& clk, const FxCtx& c, Note* notes) {
     State* t = state.load(std::memory_order_acquire);
