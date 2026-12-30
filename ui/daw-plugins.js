@@ -98,9 +98,9 @@ const renderParamList = (g, t, p, box, filterText) => {
       h('button', {
         type: 'button', class: 'hp-learn',
         onclick: () => {
-          const targetParam = 'plugin:' + p.slot + ':' + pr.id;
+          const targetParam = 'plugin:' + (p.isInstrument ? 'inst' : 'p' + p.slot) + ':' + pr.id;
           if (window.S88C?.can?.('auto.add')) {
-            window.S88C.exec('auto.add', { target: { track: t, param: targetParam, lo: 0, hi: 1 } });
+            window.S88C.exec('auto.add', { track: t, param: targetParam, lo: 0, hi: 1 });
           } else {
             say(msg('plugins-automation-lane', { targetParam }));
           }

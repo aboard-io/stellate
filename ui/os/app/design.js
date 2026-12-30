@@ -421,9 +421,9 @@ const kindIssue=(a,type)=>{
 /** @param {CommandArgs} a */
 const printIssue=a=>{
   const o=A.patch()?.ops?.[U.op];
-  if (!o || a.live && !U.op) return '';
+  if (!o || a.live) return '';
   const family=M.operatorFamily(o) || M.operatorFamily(A.patch()?.ops?.[0]);
-  return family && family!==(a.live?'rack':'cubic') ? 'Replace the sound to change instrument family.' : '';
+  return family && family!=='cubic' ? 'Replace the sound to change instrument family.' : '';
 };
 A.voiceTargetError=(c,i)=>{
   if (!c.tr || c.tr.mode===4) return 'Choose a synth track';
@@ -453,7 +453,7 @@ function printVoice(c,p,i,frames,live=false) {
   if (!op.morph) op.morph=D.newMorph();
   const sound=A.soundPath(c);
   const patch=O.apply(initial,O.set(['ops',U.op],op));
-  return [k>=0 ? O.set(['tables',k],set) : O.insert(['tables'],sets.length,set),(initial===was?O.set:O.replaceSound)(sound,patch)];
+  return [k>=0 ? O.set(['tables',k],set) : O.insert(['tables'],sets.length,set),(live?O.replaceSound:O.set)(sound,patch)];
 }
 A.keepVoice=(p,frames)=>{
   const c=C.ctx(), i=progs(c.s).length;

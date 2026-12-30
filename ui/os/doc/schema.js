@@ -165,6 +165,9 @@ function build(M) {
     rows: arr(str(480, ''), 0, 8), // Beatlab lanes and slice order
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
+  // Looplab.h: each deck's playback gain is a percentage of the recorded signal.
+  const loopParams = arr(num(0,100,50),0,M.INSERT_CAPACITY), loopGain = num(0,150,75);
+  const gains = [5,17,29,41];
 
   // @handbook insert-chains
   // A track, each drum pad, each bus and the master mix can own an effects grid.
@@ -678,14 +681,17 @@ function build(M) {
     if (n.t === 'obj') {
       if (typeof v !== 'object' || Array.isArray(v)) { errs.push(path.join('.') + ': not an object'); return errs; }
       for (const k of n.req || []) if (Reflect.get(v, k) === undefined) errs.push(path.concat(k).join('.') + ': missing');
-      for (const [k, f] of Object.entries(n.fields)) S.check(f, Reflect.get(v, k), path.concat(k), errs);
+      for (const [k, f] of Object.entries(n.fields)) {
+        const field = n === insert && k === 'p' && Reflect.get(v,'type') === 'LOOPLAB' ? loopParams : f;
+        S.check(field, Reflect.get(v, k), path.concat(k), errs);
+      }
       if (n.each) for (const k in v) if (!n.fields[k]) S.check(n.each, Reflect.get(v, k), path.concat(k), errs);
       return errs;
     }
     if (n.t === 'arr') {
       if (!Array.isArray(v)) { errs.push(path.join('.') + ': not a list'); return errs; }
       if (v.length < n.min || v.length > n.max) errs.push(path.join('.') + `: ${v.length} items (${n.min} to ${n.max})`);
-      v.forEach((x, i) => S.check(n.item, x, path.concat(i), errs));
+      v.forEach((x, i) => S.check(n === loopParams && gains.includes(i) ? loopGain : n.item, x, path.concat(i), errs));
       return errs;
     }
     if (!typeOk(n, v)) errs.push(path.join('.') + ': ' + show(v) + (n.t === 'enum' ? ' is not one of ' + show(n.list) : n.t === 'kind' ? ' is no name and no notes written out, as in 0 4 7' : n.t === 'str' ? ` (text up to ${n.max})` : ` (${n.t} ${n.min} to ${n.max})`));
@@ -1030,7 +1036,7 @@ function build(M) {
     const bank = tr.sounds || [], equal = root.S88Ops.equal;
     if (path[2] === 'sounds' && Array.isArray(next)) return next.every(sound =>
       bank.some(s => equal(s,sound)) ||
-      equal(sound,{name:sound.name, patch:tr.patch, kit:tr.mode === 3 ? tr.kit : undefined}));
+      equal(sound,{name:sound.name, patch:tr.patch ?? undefined, kit:tr.mode === 3 ? tr.kit : undefined}));
     if (path[2] === 'patch') return bank.some(s => s.patch && equal(next,M.patch(root.S88Ops.clone(s.patch))));
     return path[2] === 'kit' && bank.some(s => s.kit && equal(next,s.kit.map(p => M.patch(root.S88Ops.clone(p)))));
   }
@@ -1050,6 +1056,15 @@ function build(M) {
     const n = S.at(op.path);
     if (!n) return [op.path.join('.') + ': no such place in a song'];
     const last = op.path[op.path.length - 1];
+    // A type change or a move within p can put a deck gain on a different control.
+    if (last === 'p' || last === 'type' || op.path.at(-2) === 'p') {
+      const base = op.path.slice(0,op.path.at(-2) === 'p' ? -2 : -1);
+      if (S.at(base) === insert && getAt(doc,[...base,'type']) === 'LOOPLAB' &&
+          (op.op === 'set' || (last === 'p' && (op.op === 'splice' || op.op === 'move')))) {
+        try { return S.check(insert,getAt(root.S88Ops.apply(doc,op),base),base,errs); }
+        catch { return ['Invalid Looplab edit']; }
+      }
+    }
     if (!op.path.length || op.path[0] === 'tracks') {
       const at = op.path.findIndex(k => k === 'patch' || k === 'kit');
       const base = at < 0 ? op.path : op.path.slice(0,at+1);

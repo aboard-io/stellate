@@ -135,6 +135,17 @@ Doc.listeners.push((why, applied, _, more) => {
   });
   if (ops.length<changes.length) recordingNotice();
   if (!ops.length) return;
+  // Load authority is local and cannot travel in a JSON op. Send the same
+  // sample-checked snapshot as Sync, leaving remote edit checks in force.
+  // History copies also lose the marker. A replay may restore the whole
+  // sound, while a normal edit to one of its fields still travels as an op.
+  const replay = why === 'undo' || why === 'redo';
+  if (ops.some(op => window.S88Ops.isSoundLoad(op) || replay && op.op === 'set' &&
+      (!op.path.length || op.path[0] === 'tracks' && (op.path.length <= 2 ||
+       ['patch','kit','sounds'].includes(String(op.path.at(-1))) || op.path.at(-2) === 'kit')))) {
+    syncSong();
+    return;
+  }
   J.seq++;
   J.opsSent += ops.length;
   sendRaw({ t: 'ops', seq: J.seq, ops });

@@ -404,7 +404,8 @@ interface S88TabletopApi {
   BREAKS: readonly string[];
   SINGER_BREAKS: readonly string[];
   START: TableStartPreset[];
-  acts: { add(state: TableState, args: {kind:string}, loop: TableSolidSpec[]): TableState | string };
+  acts: { take(state: TableState, args: {slot:number}): TableState | string;
+    add(state: TableState, args: {kind:string}, loop: TableSolidSpec[]): TableState | string };
   stands: TableStandsApi;
   clamp(v: number, lo: number, hi: number): number;
   at(s: TableState | null | undefined, slot: number): TableThing | undefined;
