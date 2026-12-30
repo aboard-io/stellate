@@ -21,7 +21,14 @@ C.hear = () => {}; window.S88Library.use(lib); M.samples = recs;
 K.connect({ ready: async () => {}, patches: () => patches, kits: () => kits, program: async i => ({ patch: M.patch({ name: i.name }) }), part() {}, act() {}, hear() {}, changed() {}, say: t => { throw new Error(t); } });
 const mel = M.song.tracks.findIndex(t => t.mode < 2), dr = M.song.tracks.findIndex(t => t.mode === 3); assert(mel >= 0 && dr >= 0);
 const menu = t => K.IDS.flatMap(k => K.items(t, k).map(i => i.id)), all = menu(mel).concat(K.items(dr, 'MODEL').map((/** @type {{ id: string }} */ i) => i.id), K.items(dr, 'SAMPLE').map(i => i.id));
-assert.equal(new Set(all).size, all.length); assert.equal(all.length, sounds + K.VOICES.length);
+assert.equal(new Set(all).size, all.length); const starters = K.starters();
+assert.equal(all.length, sounds + K.VOICES.length + starters.length);
+const expected = [...lib.items.filter((/** @type {{kind: string}} */ i) => !K.NOT_SOUNDS.includes(i.kind)), ...K.VOICES, ...starters];
+assert.deepEqual(new Set(all), new Set(expected.map(i => i.id)));
+for (const i of starters) {
+  const kind = K.kindOfItem(i, look);
+  assert(K.items(i.family === 'drums' ? dr : mel, kind).some((/** @type {{id: string}} */ x) => x.id === i.id), i.id);
+}
 for (const k of K.KINDS) for (const id of [k.first, k.drums]) if (id) assert(all.includes(id), id + ', the first ' + k.id);
 
 // ---- every preset, loaded, lights the kind it is filed under

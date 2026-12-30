@@ -7,6 +7,7 @@ export function playSample(
   input: Float32Array,
   options: { note: number; root: number; frames?: number; loop?: boolean },
 ): Float32Array;
+/** Map a sample to an inclusive range of MIDI keys and velocities. */
 export interface SampleZone {
   /** Root key, inclusive key limits and optional inclusive velocity limits. MIDI keys 0–127, velocities 1–127. */
   root: number;

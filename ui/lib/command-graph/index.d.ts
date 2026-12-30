@@ -1,5 +1,6 @@
 // command-graph: commands as data, for any program. README.md says how.
 export type Json = null | boolean | number | string | readonly Json[] | JsonObject;
+/** Read-only JSON properties indexed by name. Missing keys return undefined. */
 export type JsonObject = { readonly [key: string]: Json | undefined };
 
 /** JSON Schema, as much of it as is read here. One thing is stricter: a name that `properties` does not have is
@@ -32,7 +33,9 @@ export type Given<S, Filled extends boolean = true> =
   : S extends { readonly type: 'array' } ? readonly (S extends { readonly items: infer I } ? Given<I, Filled> : Json)[]
   : S extends { readonly properties: infer P } ? Flat<{ readonly [K in Sure<S, P, Filled>]: Given<P[K], Filled> } & { readonly [K in Exclude<keyof P, Sure<S, P, Filled>>]?: Given<P[K], Filled> }>
   : S extends { readonly type: 'object' } ? JsonObject : Json;
+/** Keys guaranteed by the schema, including defaulted properties when filling defaults. */
 type Sure<S, P, Filled> = { [K in keyof P]: K extends (S extends { readonly required: readonly (infer R)[] } ? R : never) ? K : Filled extends true ? P[K] extends { readonly default: Json } ? K : never : never }[keyof P];
+/** Expand a mapped object into its individual properties for display. */
 type Flat<T> = { [K in keyof T]: T[K] };
 
 /** A command and what it is given. In its own part `add` is enough; from outside it is `cart:add` */
@@ -187,6 +190,7 @@ export interface Part<S = unknown, N extends string = string> {
 export function part<S, const N extends string, const I extends Record<string, unknown>>(p: Omit<Part<S, N>, 'commands'> & {
   commands?: { [K in keyof I]: Command<S, Taken<I[K]>, Context<S>, Taken<I[K], false>, I[K]> & { input?: Schema } };
 }): Part<S, N>;
+/** Infer command inputs from a specific schema, with defaults filled unless disabled. */
 type Taken<S, Filled extends boolean = true> = Schema extends S ? {} : Given<S, Filled>;
 
 /** What a person can set: true or false, a number, text, or one of some */
@@ -216,11 +220,17 @@ export interface EngineOptions<P extends readonly Part[] = readonly Part[]> {
   log?: number;
 }
 // (in a JSDoc comment a type parameter that is left out, and would be `unknown`, is `any`: so what knows nothing of S, A and C has a name here)
+/** A registered command whose argument and result types are unknown to the caller. */
 export type AnyCommand = Command<unknown, unknown, Context<unknown, unknown>, unknown, Schema>;
+/** An effect whose input and output types are resolved by the command. */
 export type AnyEffect = Effect<unknown, unknown, unknown>;
+/** A named part whose state type is unknown to the caller. */
 export type AnyPart = Part<unknown, string>;
+/** Execution context shared by commands with different state and input types. */
 export type AnyContext = Context<unknown, unknown>;
+/** An example supplied by a command with an unknown argument type. */
 export type AnyExample = Example<unknown>;
+/** Completion record for a command with an unknown result type. */
 export type AnyDone = Done<unknown>;
 export interface Entry { id: string; owner: string; name: string; command: Command; keys: readonly string[] }
 export interface Engine<P extends readonly Part[] = readonly Part[]> {
@@ -548,6 +558,7 @@ export type Measure = Exclude<keyof TakeRow, keyof Pair | 'held' | 'done'>;
 export interface Rehearsal { takes: Take[]; table: TakeRow[] }
 /** Each task once with each player, in order */
 export function rehearse<S extends Stage>(o: RehearsalOptions<S>): Promise<Rehearsal>;
+/** A task and player whose measured effort changed between runs. */
 interface Moved extends Pair { measure: Measure; before: number; after: number }
 export interface Comparison {
   shorter: Moved[]; longer: Moved[];
@@ -566,11 +577,13 @@ export function residue(before: Json | undefined, after: Json | undefined): stri
 /** Replace one literal string. Throws if it occurs other than once or the replacement changes nothing. */
 export function planted(source: string, from: string, to: string): string;
 
+/** A predicate on items with an optional command for testing each item. */
 export interface Relation<T> {
   says(thing: T): boolean;
   /** No call for this thing leaves the pair in unasked. */
   ask?(thing: T): Call | null | undefined;
 }
+/** The truth value asserted for a named relation on one item. */
 export interface Claim<T> { thing: T; relation: string; says: boolean }
 /** Try each claim once. can is true for an unexpected yes, the reason for an unexpected no. */
 export function agree<T>(things: readonly T[], relations: Record<string, Relation<T>>,

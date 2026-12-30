@@ -15,6 +15,11 @@
 
 namespace s88::host {
 
+// Control-thread names for state capture and offline rendering.
+std::string trackKey(int track);
+std::string insertKey(const std::string& track, int slot);
+std::string freezeTakeName(int track, int slot);
+
 struct PluginRegistryEntry {
     PluginSlotSpec spec;
     bool blacklisted = false;

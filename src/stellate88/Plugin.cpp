@@ -704,7 +704,7 @@ public:
         if (!tracks || !tracks->isArray()) return;
         int t = 0;
         for (auto& tr : tracks->items()) {
-            const auto key = "t" + std::to_string(t++);
+            const auto key = s88::host::trackKey(t++);
             auto stamp = [&](s88::Json& desc, const std::string& id) {
                 const auto slot = hostManager.slot(id);
                 if (slot && slot->spec.pluginId == desc["pluginId"].str() && refs[id].isString())
@@ -719,7 +719,7 @@ public:
             if (auto* row = tr.find("inserts")) {
                 int k = 0;
                 for (auto& item : row->items()) {
-                    if (auto* desc = item.find("ext")) stamp(*desc, key + ".p" + std::to_string(k));
+                    if (auto* desc = item.find("ext")) stamp(*desc, s88::host::insertKey(key, k));
                     ++k;
                 }
             }
@@ -747,9 +747,9 @@ public:
         s88::host::PluginHostManager workers;
         auto bounce = std::make_unique<s88::OfflineRender>();
         if (!openBounce(*bounce, workers, sr)) { out.set("error", "Cannot prepare freeze"); return out; }
-        const auto key = "t" + std::to_string(track);
+        const auto key = s88::host::trackKey(track);
         const auto inst = workers.slot(key + ".inst");
-        const auto insert = workers.slot(key + ".p" + std::to_string(slotIdx));
+        const auto insert = workers.slot(s88::host::insertKey(key, slotIdx));
         auto slot = instrument || (!insert && inst && inst->spec.slot == slotIdx) ? inst : insert;
         if (!slot || !slot->live || slot->spec.bypass || slot->live->health() != s88::PluginState::Live) {
             out.set("error", "Freeze needs an active slot");
@@ -763,7 +763,7 @@ public:
         bounce->render(produced, 0, false, [](int, float, float, auto) {});
         slot->capture = nullptr;
         if (slot->live->health() != s88::PluginState::Live) { out.set("error", "Freeze worker failed"); return out; }
-        const std::string takeName = "FREEZE T" + std::to_string(track + 1) + " S" + std::to_string(slotIdx + 1);
+        const std::string takeName = s88::host::freezeTakeName(track, slotIdx);
         const int mediaId = studio.importAudioPcm(inter.data(), size_t(produced), 2, sr, takeName);
         if (mediaId <= 0) {
             out.set("ok", false);

@@ -25,6 +25,18 @@ namespace fs = std::filesystem;
 
 namespace s88::host {
 
+std::string trackKey(int track) {
+    return "t" + std::to_string(track);
+}
+
+std::string insertKey(const std::string& track, int slot) {
+    return track + ".p" + std::to_string(slot);
+}
+
+std::string freezeTakeName(int track, int slot) {
+    return "FREEZE T" + std::to_string(track + 1) + " S" + std::to_string(slot + 1);
+}
+
 namespace {
 
 std::string slurpFile(const std::string& path) {

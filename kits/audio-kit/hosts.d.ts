@@ -67,6 +67,7 @@ export interface NodeHeadlessHostOptions {
 
 /** Node headless AudioHost with guaranteed offline rendering and status inspection. */
 export type NodeHeadlessAudioHost = OfflineAudioHost<'node-headless'>;
+/** An audio host that renders offline through WebAssembly or headless Node. */
 export interface OfflineAudioHost<K extends 'wasm-offline'|'node-headless'> extends AudioHost {
   readonly kind: K;
   readonly banksLoaded: readonly AudioBankName[];

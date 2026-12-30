@@ -1,5 +1,6 @@
 import type { Section } from '../composition-kit/index.js';
 import type { PatternNote } from '../music-kit/index.js';
+/** Available notation fonts by stable identifier and display name. */
 export const scoreFonts: readonly { readonly id: string; readonly name: string }[];
 /** Load a bundled SMuFL pack before drawing. Bravura is embedded and always available. */
 export function prepareScoreFont(id: string): Promise<void>;

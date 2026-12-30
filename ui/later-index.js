@@ -431,7 +431,7 @@ files: [
 {"file":"os/core/lab-drone.js","lines":102,"hash":"1tfcmfecu8h","names":{},"keeps":{"labs":["drone"]}},
 {"file":"os/core/machine-player.js","lines":74,"hash":"3ayuj77ycm","names":{"S88MachinePlayer":"o"}},
 {"file":"os/core/lab-west.js","lines":131,"hash":"15xet70ysf1","names":{"S88WestLab":"o"},"keeps":{"labs":["west"]}},
-{"file":"os/core/lab-synthbook.js","lines":196,"hash":"2bfcjn35ok4","names":{"S88SynthbookLab":"o"},"keeps":{"labs":["synthbook"]}},
+{"file":"os/core/lab-synthbook.js","lines":203,"hash":"gov45xr8a7","names":{"S88SynthbookLab":"o"},"keeps":{"labs":["synthbook"]}},
 {"file":"os/core/rack-player.js","lines":87,"hash":"8fhhqg2y45","names":{"S88RackPlayer":"o"}},
 {"file":"os/core/lab-benches.js","lines":74,"hash":"2e4w58ajf86","names":{"S88LabBenches":"o"},"keeps":{"labs":["radiophonic","chordHarp"]}},
 {"file":"os/core/lab-life.js","lines":60,"hash":"v8q9qcncth","names":{"S88LifePlay":"o"},"keeps":{"labs":["life"]}},

@@ -271,6 +271,7 @@ export interface NativeGraph {
   nodes:{id:string;type?:string;p?:Record<string,number>;inner?:NativeGraph}[];
   moves?:{node:string;param:string;slot:number}[];
 }
+/** Instrument definitions, panel controls and seed operators indexed by instrument ID. */
 export interface InstrumentSources {
   racks?: {params:[string,string,string,number,number][];byTable:Record<string,number[]>};
   sources:Record<string,string>;

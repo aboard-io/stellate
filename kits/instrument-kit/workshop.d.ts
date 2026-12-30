@@ -5,6 +5,7 @@ export interface VoiceLayer {
   patch: JsonObject;
   inserts: JsonObject[];
 }
+/** Blend and resonator settings for constructing a workshop voice. */
 export interface WorkshopOptions {
   /** Relative contribution of B, 0–100. Endpoints return just the audible layer. */
   blend?: number;
@@ -21,6 +22,7 @@ export interface WorkshopOptions {
   effect?: string;
   mix?: number;
 }
+/** Stock voices, resonators and effects available for building layered instruments. */
 export interface Workshop {
   readonly families: Readonly<Record<string, readonly string[]>>;
   readonly effects: readonly string[];

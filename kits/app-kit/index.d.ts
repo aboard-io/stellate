@@ -1,4 +1,5 @@
 import type { AppManifest } from '../studio-kit/index.js';
+/** Manifest and initial state with optional persistence, validation and error handling. */
 export interface AppOptions<T extends object> {
   manifest: AppManifest;
   initial: T;
@@ -6,6 +7,7 @@ export interface AppOptions<T extends object> {
   accept?: (value: unknown) => boolean;
   onError?: (error: Error) => void;
 }
+/** Editable app state with history, subscriptions and resource cleanup. */
 export interface Session<T extends object> {
   readonly manifest: AppManifest;
   /** Every read returns a fresh snapshot. */
