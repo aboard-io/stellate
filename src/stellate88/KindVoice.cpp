@@ -1,5 +1,6 @@
 // The kinds of section 57 in a voice (Kinds.h): what the engine tells a kind's model at a note's start and once a
 // control block. The model's memory is the operator's string (OpState::pl.buf), its state OpState::kind.
+#include "StringTuning.h"
 #include "EngineImpl.h"
 #include "Tables.h"
 #include "Hand.h"
@@ -395,7 +396,9 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
         const auto h=bow::hold(bowed,kind::bowedLike(bowed),c.note,c.vel,g.arm,c.clock,time,amount,c.sings,g.travel>0 ? g.connection : 0);
         c.bowMotion=h.speed;
-        c.hz*=h.pitch;
+        // Keep expressive rocking on mapped scales, but give the
+        // written pitch more weight. Explicit bend lanes remain intact.
+        c.hz *= stringTuning::alteredIntervals(c.keys) ? 1. + .35*(h.pitch-1.) : h.pitch;
     }
     if (o.type==OP_PHYS && lanes[LD_BOW_SPEED]<0) {
         // Reverse over the last fraction of each stroke. A slur consumes

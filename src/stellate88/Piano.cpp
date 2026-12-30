@@ -13,6 +13,7 @@
 //   4. the damper: on key up the felt lands and every mode loses faster, the high ones most; none above F#6 (90).
 // It shapes its own loudness (Kinds.h done): the note lasts until the last mode has died away.
 // Deterministic: no dice but the key's own hash. Real-time: no allocation, a bounded loop a sample.
+#include "StringTuning.h"
 #include "Piano.h"
 #include "Kinds.h"
 #include "StringContact.h"
@@ -560,6 +561,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     const double grain=rise*rise*(3-2*rise)*(c.handling/(1+.4*c.handling))*
         (.42+.58*c.vel)*(1-.75*s.shift);
     n.kd = design(key, s);
+    // An explicit keyboard mapping already supplies the target pitch.
+    // Omit the concert tuning curve and narrow the unison around it.
+    if (!c.drum && !o.fixed && stringTuning::alteredIntervals(c.keys)) {
+        n.kd.cents = 0;
+        n.kd.detune *= .15;
+        n.kd.hdetune *= .15;
+        n.kd.unW *= .15;
+    }
     if(grain>0){
         n.kd.width*=1-.15*grain;
         n.kd.uneven+=.16*grain*(1-n.kd.uneven);

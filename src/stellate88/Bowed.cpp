@@ -6,6 +6,7 @@
 #include "Deeds.h"
 #include "Kinds.h"
 #include "StringContact.h"
+#include "StringTuning.h"
 #include "BridgeMute.h"
 #include "Model.h"
 #include "Radiation.h"
@@ -136,29 +137,39 @@ struct Rosin {
 
 // The player's ear for pitch. High up, a string of a few dozen samples settles a few cents off from key to key and touch to
 // touch, by how the slip falls in its period; no table holds that. So the note is followed by a wave of the pitch asked
-// for, and what the angle between them turns in a hundredth of a second is put right, a quarter at a time.
+// for. Compare phases in successive windows to correct the sustained pitch without flattening deliberate bends.
 struct Tuner {
     static constexpr double FROM = 1000; // (lower than this the table is within three cents)
     static constexpr int WINDOW = 512;
     float re, im, wasRe, wasIm, c, s, dc, ds, mend; // the sum and the last one, the wave and its step; cents put right
-    int n;
+    int n, span;
     bool on, known;
     void begin() { known = false; mend = 0; n = 0; re = im = 0; c = 1; s = 0; }
     void hear(float x) {
+        // Taper the longer bass windows to reject the upper partials.
+        if (span > WINDOW) {
+            const float u = std::min(1.f, float(n) / span);
+            x *= u*u*(1-u)*(1-u)*16;
+        }
         re += x * c; im -= x * s;
         const float t = c * dc - s * ds; s = c * ds + s * dc; c = t;
         ++n;
     }
     void set(double hz, double sr, bool bowed) {
-        on = bowed && hz > FROM;
+        on = bowed;
+        // Below 1 kHz the fitted table alone can leave a sustained
+        // note several cents out. Integrate over at least eight cycles.
+        if (!n) span = hz > FROM ? WINDOW : std::max(WINDOW+1, int(sr*std::max(.035,8./hz)));
         if (!on) { known = false; n = 0; re = im = 0; return; }
         const double w = 6.283185307179586 * hz / sr;
         if (n == 0 && c == 0 && s == 0) c = 1;
         dc = float(s88m::cos(w)); ds = float(s88m::sin(w));
-        if (n < WINDOW) return;
+        if (n < span) return;
         if (known) {
             const double turned = s88m::atan2(double(im * wasRe - re * wasIm), double(re * wasRe + im * wasIm));
-            mend = clip(mend + .25f * clip(float(1731.234 * turned / (w * n)), -40, 40), -45, 45);
+            const float error = float(1731.234 * turned / (w * n));
+            mend = span > WINDOW ? clip(mend + .32f * clip(error,-5,5), -8,8)
+                                 : clip(mend + .25f * clip(error,-40,40), -45,45);
         }
         wasRe = re; wasIm = im; known = true;
         const float k = 1 / std::sqrt(c * c + s * s);
@@ -298,7 +309,9 @@ void set(Mem m, const Ctl& c) {
     if (moved || c.vel != s.lastVel) study(s, c);
     if (moved) s.tuner.begin();
     const double pitch = safeHz(c.hz);
-    s.tuner.set(pitch, c.sr, c.held);
+    // Retain the recorded offsets of ordinary concert tuning. A mapped
+    // microtonal scale needs the same pitch tracking in the lower register.
+    s.tuner.set(pitch, c.sr, c.held && (pitch > Tuner::FROM || stringTuning::alteredIntervals(c.keys)));
     s.connected = clip(2 * c.connection, 0, 1);
     if (c.loose > 0 && c.dice != s.thrown && bowedOf(c.wave) < 3) grips(s, c);
     s.envT = c.held ? 1.f : 0.f;

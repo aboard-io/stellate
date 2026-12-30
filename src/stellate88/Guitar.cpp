@@ -13,6 +13,7 @@
 // It shapes its own loudness (Kinds.h done): the note lasts until the last mode has died away.
 // Deterministic: no dice but the note's seed (a repeated note varies a little, as a player's does). Real-time: no
 // allocation, a bounded loop a sample.
+#include "StringTuning.h"
 #include "Guitar.h"
 #include "Deeds.h"
 #include "Kinds.h"
@@ -570,6 +571,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         cents[0] = -1.25;
         cents[1] = 1.25 + .35 * dice.bi();
     }
+    // Hold the centre of unison courses on the mapped key. Octave pairs
+    // retain their octave below in the partial loop. Preserve the wider
+    // deliberate chorus of the twelve-string patch.
+    const bool precise = (oud || (!c.drum && !op.fixed && stringTuning::alteredIntervals(c.keys))) && !paired;
+    if (precise && !qanun && nC > 1) {
+        const double edge = std::min(.5 * P.courseCents, 115. / std::max(1., f1));
+        for (int q = 0; q < nC; ++q) cents[q] = edge * (2.*q/(nC-1)-1.);
+    }
     // ---- on the Table (Deeds.h): what lies on the string, and what was done to the box. Null: none of this is worked out
     const Deeds* const deeds = c.deeds;
     const double windy = deeds ? s88m::log2(std::clamp(double(deeds->vent) / std::sqrt(std::max(.04, double(deeds->air))), .25, 6.)) : 0, stuffed = deeds ? double(deeds->weight) / 1000 : 0;
@@ -577,7 +586,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const auto boxed = [&](double f) { const double low = 1 / (1 + s88m::pow(f / 165, 4)); return grid(P.H, f * s88m::exp2(-windy * low)) - grid(P.H, f) - stuffed * (2.2 * (1 - low) + 1.2); };
     // The qanun already has three detuned strings. Let the slower
     // polarisation sustain each pitch without adding another pitch drift.
-    const double polar = qanun ? 1. : s88m::pow(2.0, polC / 1200);
+    const double polar = qanun || precise ? 1. : s88m::pow(2.0, polC / 1200);
     for (int k = 1; k <= mostN; ++k) {
         double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B)), held = 0;
         if (f > fMax) break;
