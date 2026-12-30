@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..');
 /** @param {number} [bpm] */
 async function table(bpm = 100) {
   const b = await sit(), win = deskHost(), A = win.S88App, T = win.S88Tabletop;
-  const run = async (/** @type {string} */ id, /** @type {Record<string, unknown>} */ args = {}) => {
+  const run = async (/** @type {string} */ id, /** @type {DeskArgs} */ args = {}) => {
     const result = await b.run(id, args);
     if (process.env.LOG) process.stderr.write(id + ' ' + JSON.stringify(args) + '\n');
     if (!result.ok) throw Error(id + ': ' + result.why);
@@ -52,7 +52,6 @@ function make2dCtx() {
 
 function makeWebGL2() {
   let texSeq = 0;
-  /** @type {Record<string, unknown>} */
   const gl = {
     VERTEX_SHADER: 0x8B31, FRAGMENT_SHADER: 0x8B30, COMPILE_STATUS: 0x8B81,
     ARRAY_BUFFER: 0x8892, ELEMENT_ARRAY_BUFFER: 0x8893, STATIC_DRAW: 0x88E4, DYNAMIC_DRAW: 0x88E8,
@@ -88,9 +87,11 @@ function makeWebGL2() {
     uniform4f() {}, uniform4fv() {}, uniformMatrix4fv() {},
     drawArrays() {}, drawElements() {}, drawArraysInstanced() {}, drawElementsInstanced() {},
   };
+  /** @param {PropertyKey} key @returns {key is keyof typeof gl} */
+  const known = key => Object.hasOwn(gl, key);
   return new Proxy(gl, {
     get(target, prop) {
-      if (typeof prop === 'string' && prop in target) return target[prop];
+      if (known(prop)) return target[prop];
       if (typeof prop === 'string' && /^[A-Z0-9_]+$/.test(prop)) return 1;
       return () => {};
     },
@@ -175,9 +176,13 @@ class StubEl {
     };
   }
   get parentElement() { return this.parentNode; }
+  /** @returns {boolean} */
   get isConnected() { return Boolean(this.parentNode || this === this.ownerDocument.body); }
+  /** @returns {StubEl | null} */
   get firstChild() { return this.children[0] || null; }
+  /** @returns {StubEl | null} */
   get lastChild() { return this.children[this.children.length - 1] || null; }
+  /** @returns {StubEl | null} */
   get firstElementChild() { return this.children[0] || null; }
   get clientWidth() { return this._box ? this._box.width : this._w; }
   get clientHeight() { return this._box ? this._box.height : this._h; }
@@ -248,7 +253,12 @@ class StubEl {
   /** @param {string} sel */
   matches(sel) { return matchesSel(this, sel); }
   /** @param {string} sel @returns {StubEl | null} */
-  closest(sel) { /** @type {StubEl | null} */ let cur = this; while (cur) { if (cur.matches(sel)) return cur; cur = cur.parentNode; } return null; }
+  closest(sel) {
+    /** @type {StubEl | null} */
+    let cur = this;
+    while (cur) { if (cur.matches(sel)) return cur; cur = cur.parentNode; }
+    return null;
+  }
   /** @param {string} type @param {(ev: StubEvent) => void} fn */
   addEventListener(type, fn) {
     const list = this.listeners.get(type);
@@ -336,7 +346,7 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
     hidden: false,
     activeElement: null,
     listeners: new Map(),
-    body: /** @type {StubEl} */ (/** @type {unknown} */ (null)),
+    get body() { return body; },
     createElement(tag) { return new StubEl(tag, doc, vw, vh); },
     createDocumentFragment() { return new StubEl('fragment', doc, vw, vh); },
     createTextNode(t) { return String(t); },
@@ -351,7 +361,7 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
       if (list) doc.listeners.set(type, list.filter(f => f !== fn));
     },
   };
-  doc.body = new StubEl('body', doc, vw, vh);
+  const body = new StubEl('body', doc, vw, vh);
 
   /** @type {Array<(ms: number) => void>} */
   const rafQueue = [];
@@ -360,7 +370,9 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
   let nowMs = 1000;
 
   class StubImage {
-    constructor() { this._src = ''; /** @type {(() => void) | null} */ this.onload = null; }
+    _src = '';
+    /** @type {(() => void) | null} */
+    onload = null;
     /** @param {string} v */
     set src(v) { this._src = v; if (this.onload) this.onload(); }
     get src() { return this._src; }
@@ -679,15 +691,16 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
    * (right-drag on desk, two-finger pan/rotate on phone) until the thing is clear.
    * @param {number} slot
    * @param {boolean} [nearFoot]
-   * @returns {[number, number]}
+   * @returns {DeskRoomPoint}
    */
   const sightPoint = (slot, nearFoot = false) => {
     const pickR = phone ? 22 : 10;
+    /** @returns {DeskRoomPoint | null} */
     const findClear = () => {
       const t = T.at(A.tabletop(), slot);
       const m = page.room.middle('g' + slot);
       if (!t || !m) return null;
-      /** @type {Array<[number, number, number]>} */
+      /** @type {DeskRoomPosition[]} */
       const probes = nearFoot
         ? [[t.x, 1.5, t.y], [m[0], 2, m[2]], [m[0], m[1] * 0.4, m[2]], [m[0], m[1], m[2]]]
         : [[m[0], m[1], m[2]], [t.x, 4, t.y], [m[0], m[1] + 6, m[2]], [t.x, 1.5, t.y]];
@@ -695,7 +708,7 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
         const pt = page.room.at(p3);
         if (pt[2] <= 0.5 || pt[0] < 16 || pt[0] > vw - 16 || pt[1] < 56 || pt[1] > vh - 40) continue;
         const hit = page.room.pick(pt[0], pt[1], pickR);
-        if (hit?.id === 'g' + slot) return /** @type {[number, number]} */ ([pt[0], pt[1]]);
+        if (hit?.id === 'g' + slot) return [pt[0], pt[1]];
       }
       return null;
     };
@@ -710,7 +723,9 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
         const stepX = Math.max(-vw * 0.35, Math.min(vw * 0.35, cx - pt[0]));
         const stepY = Math.max(-vh * 0.25, Math.min(vh * 0.25, cy - pt[1]));
         let fx = cx, fy = vh - 72;
-        for (const [tx, ty] of [[cx, vh - 72], [28, vh - 72], [vw - 28, vh - 72], [cx, 72]]) {
+        /** @type {DeskRoomPoint[]} */
+        const corners = [[cx, vh - 72], [28, vh - 72], [vw - 28, vh - 72], [cx, 72]];
+        for (const [tx, ty] of corners) {
           if (!page.room.pick(tx, ty, pickR)) { fx = tx; fy = ty; break; }
         }
         if (measuring) ++metrics.scrolls;
@@ -923,7 +938,7 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
     }
   };
 
-  /** Quiet setup command (not counted in job hand metrics). @param {string} id @param {Record<string, unknown>} [args] */
+  /** Quiet setup command (not counted in job hand metrics). @param {string} id @param {DeskArgs} [args] */
   const quiet = (id, args = {}) => {
     const wasMeasuring = measuring;
     measuring = false;

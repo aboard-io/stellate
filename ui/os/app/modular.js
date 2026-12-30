@@ -383,6 +383,15 @@ C.hints('modular', c => {
 (/** @type {any} */ was, /** @type {any} */ song) => {
   if (was && was.tracks === song.tracks && was.micro === song.micro || !song.tracks || !RK()) return null;
   const stale = song.tracks.flatMap((tr, t) => { if (!(/** @type {any} */ (tr)).units || was && was.tracks[t] === tr && was.micro === song.micro) return []; const k = WT().kept(song, t); return WT().prune(song, t, k ? k.g : { nodes: [] }, !k); });
+  // Initialising the patch or changing its last rack operator can take
+  // the instrument off without going through sound.put.
+  if (was) song.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => {
+    const before = was.tracks[t];
+    if (!before || before.patch === tr.patch || before.inserts !== tr.inserts ||
+        !tr.inserts?.some(HS().brought) || !RK().rackAt(was, t) || RK().rackAt(song, t)) return;
+    const grid = M.gridOf(tr, tr.inserts.filter(x => !HS().brought(x)));
+    stale.push(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins));
+  });
   if (stale.length) return stale; const why = was ? WT().full(song) : ''; return why && !WT().full(was) ? { no: why } : null;
 },
 // Whole graph edits and song imports also pass through the same face checks.

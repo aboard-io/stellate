@@ -527,6 +527,7 @@ function mount(el, host) {
   };
   const unlockNow = (restoreView = true) => {
     if (!locked) return;
+    cancelNavigation();
     const prev = locked.savedView;
     locked = null;
     clearTimeout(lingers); long.hidden = true;
@@ -563,6 +564,7 @@ function mount(el, host) {
     }
     const res = stand.lockFrame(t.slot, initPan, 0, false);
     if (!res) return;
+    cancelNavigation();
     locked = { ...res, savedView };
     nearTo = t.slot; inner = [null]; nearAt = sized();
     nearD = room.state.goal?.d || room.state.view.d;
@@ -743,6 +745,15 @@ function mount(el, host) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let holdAdd;
   const clearHoldAdd = () => { clearTimeout(holdAdd); holdAdd = undefined; };
+  // A camera drag belongs to the view in which it began. A lost capture
+  // need not send a pointerup here, so discard its fingers as well.
+  const cancelNavigation = () => {
+    clearHoldAdd();
+    if (hand && !['pan', 'view', 'pinch', 'lock-pan', 'lock-scribble', 'lock-hold'].includes(hand.what)) return;
+    fingers.clear();
+    hand = null;
+    canvas.style.cursor = '';
+  };
   const says = (/** @type {TableVec2} */ xy, /** @type {string} */ text) => {
     long.hidden = false;
     if (long.textContent !== text) { long.textContent = text; hud?.announce(text); }
@@ -884,6 +895,7 @@ function mount(el, host) {
         ev.preventDefault();
         return;
       }
+      if (fingers.size > 2) return;
       const onDevice = stand.sees(locked.slot, ...xy) || Boolean(panels?.hitAt?.(xy, touch)?.t?.slot === locked.slot);
       // Allow dragging horizontally directly on the 3D console's scribble strip area to move across strips
       const hitDesk = table() && T.at(table(), locked.slot);
@@ -956,7 +968,7 @@ function mount(el, host) {
     const str = i >= 0 ? s.strings[i] : undefined;
     if (i >= 0 && str) { hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: str[4] }; return; }
     // A long hold on empty floor brings up Add at that spot (touch equivalent of right-click).
-    if (touch && ev.isPrimary !== false && fingers.size === 1) {
+    if (touch && ev.isPrimary !== false && fingers.size === 1 && room.floor(...xy)) {
       const holdId = ev.pointerId;
       holdAdd = setTimeout(() => {
         holdAdd = undefined;
@@ -1094,7 +1106,7 @@ function mount(el, host) {
       if (fingers.delete(ev.pointerId)) hand = null;
       return;
     }
-    fingers.delete(ev.pointerId);
+    if (!fingers.delete(ev.pointerId)) return;
     const g = hand; if (g && (g.what === 'pinch' || g.what === 'lock-pan') && fingers.size) return;
     hand = null; canvas.style.cursor = '';
     if (!g) return;
@@ -1150,8 +1162,10 @@ function mount(el, host) {
   canvas.feedbackAt = (x, y) => { const got = room && table() ? room.pick(x, y, 10) : null; return got ? called(parts.named(got.id)) : ''; };
   // A second finger may land outside the canvas, for example on the tray.
   root.addEventListener?.('pointerdown', clearHoldAdd, true);
-  root.addEventListener?.('blur', clearHoldAdd);
-  canvas.addEventListener('lostpointercapture', clearHoldAdd);
+  root.addEventListener?.('blur', cancelNavigation);
+  canvas.addEventListener('lostpointercapture', ev => {
+    if (fingers.has(ev.pointerId)) cancelNavigation();
+  });
   canvas.addEventListener('pointerdown', begin);
   canvas.addEventListener('pointermove', move);
   for (const n of /** @type {const} */ (['pointerup', 'pointercancel'])) canvas.addEventListener(n, end);
@@ -1433,7 +1447,7 @@ function mount(el, host) {
     box, room, stand, hud, choose, get sel() { return sel; }, get grip() { return grip; }, get locked() { return locked; },
     off() {
       root.removeEventListener?.('pointerdown', clearHoldAdd, true);
-      root.removeEventListener?.('blur', clearHoldAdd);
+      root.removeEventListener?.('blur', cancelNavigation);
       root.removeEventListener?.('keydown', onWindowKey);
       root.removeEventListener?.('keyup', onKeyUp);
       root.removeEventListener?.('blur', releaseKeys);

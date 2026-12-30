@@ -388,7 +388,7 @@ async function runRoomGestureChecks() {
   if (!w.S88RoomDesk || !w.S88TableStand.LOOKS?.piano || !w.S88TableStand.LOOKS?.desk) loadLooks();
 
   const { room, stand } = w.S88Table.page;
-  /** @param {string} type @param {number} pointerId @param {number} x @param {number} y @param {Record<string, unknown>} [extra] */
+  /** @param {string} type @param {number} pointerId @param {number} x @param {number} y @param {{pointerType?: 'mouse' | 'touch', isPrimary?: boolean, button?: number, altKey?: boolean}} [extra] */
   const sendPtr = (type, pointerId, x, y, extra = {}) => {
     const ev = {
       type, pointerId, button: 0, pointerType: 'touch', isPrimary: true,
@@ -399,12 +399,11 @@ async function runRoomGestureChecks() {
     canvas.dispatchEvent(ev);
     return ev;
   };
-  /** @param {string} key @param {Record<string, unknown>} [extra] */
-  const sendCanvasKey = (key, extra = {}) => {
+  /** @param {string} key */
+  const sendCanvasKey = key => {
     const ev = {
       type: 'keydown', key, target: canvas, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false,
       repeat: false, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() {},
-      ...extra,
     };
     canvas.dispatchEvent(ev);
     return ev;
@@ -486,7 +485,9 @@ async function runRoomGestureChecks() {
     let p1 = [240, 740];
     /** @type {[number, number]} */
     let p2 = [420, 740];
-    for (const [ax, bx, y] of [[240, 420, 740], [180, 360, 780], [960, 1140, 740], [500, 680, 760]]) {
+    /** @type {[number, number, number][]} */
+    const starts = [[240, 420, 740], [180, 360, 780], [960, 1140, 740], [500, 680, 760]];
+    for (const [ax, bx, y] of starts) {
       if (!room.pick(ax, y, 24) && !room.pick(bx, y, 24) && room.floor(ax, y) && room.floor(bx, y)) {
         p1 = [ax, y]; p2 = [bx, y]; break;
       }
@@ -528,6 +529,8 @@ async function runRoomGestureChecks() {
     stepFrames(6);
     const desk = A.tabletop().things.find((/** @type {{ kind: string }} */ t) => t.kind === 'desk');
     assert(desk, 'desk must stand in the room');
+    // A camera drag can still be down when a keyboard shortcut locks the console.
+    sendPtr('pointerdown', 119, 24, 760, { pointerType: 'mouse', button: 1 });
     C.exec('room.lock', { slot: desk.slot, on: true });
     stepFrames(45);
     assert.equal(w.S88Table.page.locked?.slot, desk.slot, 'console must lock');
@@ -538,6 +541,10 @@ async function runRoomGestureChecks() {
       assert(d <= 1e-5, `locked console view moved by ${d.toFixed(5)} after ${label}`);
       assert.equal(w.S88Table.page.locked?.slot, desk.slot, `console unlocked unexpectedly after ${label}`);
     };
+
+    sendPtr('pointermove', 119, 164, 640, { pointerType: 'mouse', button: 1 });
+    sendPtr('pointerup', 119, 164, 640, { pointerType: 'mouse', button: 1 });
+    assertStill('finishing a pan started before locking');
 
     // Find a real draggable slider/knob on the locked console and drag it
     const entry = w.S88RoomDesk.entryOf(desk, room);
@@ -608,6 +615,14 @@ async function runRoomGestureChecks() {
     sendPtr('pointerup', 127, 1140, 450, { pointerType: 'touch', isPrimary: false });
     assertStill('two-finger pinch while locked');
 
+    sendPtr('pointerdown', 141, besideX, besideY);
+    sendPtr('pointerdown', 142, besideX + 40, besideY, { isPrimary: false });
+    sendPtr('pointerdown', 143, besideX, besideY - 40, { isPrimary: false });
+    sendPtr('pointerup', 143, besideX, besideY - 40, { isPrimary: false });
+    sendPtr('pointerup', 142, besideX + 40, besideY, { isPrimary: false });
+    sendPtr('pointerup', 141, besideX, besideY);
+    assertStill('a third finger during a locked pan');
+
     canvas.dispatchEvent({ type: 'wheel', clientX: besideX, clientY: besideY, deltaX: 0, deltaY: -240, deltaMode: 0, ctrlKey: false, shiftKey: false, preventDefault() {}, stopPropagation() {} });
     assertStill('wheel off controls while locked');
 
@@ -637,11 +652,19 @@ async function runRoomGestureChecks() {
     const prevHold = w.S88Hold;
     const prevCall = M.call;
     const prevHosts = M.hosts;
-    /** @type {((ev: unknown) => void) | null} */
-    let activeHoldEnd = null;
+    /** @typedef {{ type: string, pointerId: number, button: number, pointerType: string, clientX: number, clientY: number }} ThrowPointer */
+    /** @type {{ end?: (ev: ThrowPointer) => void }} */
+    let activeHold = {};
+    /** @param {ThrowPointer} ev */
+    const release = ev => {
+      const { end } = activeHold;
+      activeHold = {};
+      assert(end, 'throw must have captured the pointer');
+      end(ev);
+    };
     let brickThrown = false;
     w.S88Hold = {
-      start: (/** @type {unknown} */ _ev, /** @type {{ end?: (ev: unknown) => void }} */ o) => { activeHoldEnd = o.end || null; return true; },
+      start: (/** @type {ThrowPointer} */ _ev, /** @type {typeof activeHold} */ o) => { activeHold = o; return true; },
     };
     M.hosts = { ...M.hosts, partOf: () => 0 };
     M.call = async (/** @type {string} */ fn) => {
@@ -670,7 +693,7 @@ async function runRoomGestureChecks() {
       brickBtn.dispatchEvent({ type: 'pointermove', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 300, clientY: 400, preventDefault() {}, stopPropagation() {} });
       brickBtn.dispatchEvent({ type: 'pointermove', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 520, clientY: 440, preventDefault() {}, stopPropagation() {} });
       const throwUpEv = { type: 'pointerup', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 520, clientY: 440, preventDefault() {}, stopPropagation() {} };
-      if (activeHoldEnd) { const fn = activeHoldEnd; activeHoldEnd = null; fn(throwUpEv); }
+      release(throwUpEv);
       trayBox.getBoundingClientRect = prevTrayRect;
       for (let i = 0; i < 8; ++i) await Promise.resolve();
       stepFrames(2);
@@ -697,7 +720,7 @@ async function runRoomGestureChecks() {
       brickThrown = false;
       brickBtn.dispatchEvent({ type: 'pointerdown', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 20, clientY: 200, preventDefault() {}, stopPropagation() {} });
       const lobUpEv = { type: 'pointerup', pointerId: 1, button: 0, pointerType: 'mouse', clientX: 20, clientY: 200, preventDefault() {}, stopPropagation() {} };
-      if (activeHoldEnd) { const fn = activeHoldEnd; activeHoldEnd = null; fn(lobUpEv); }
+      release(lobUpEv);
       for (let i = 0; i < 8; ++i) await Promise.resolve();
       assert(brickThrown, 'tap-throw must fire');
       sendPtr('pointerdown', 1, keyPt[0], keyPt[1], { pointerType: 'mouse' });
@@ -823,7 +846,12 @@ async function runRoomGestureChecks() {
     canvas.dispatchEvent({ type: 'lostpointercapture', pointerId: 90, preventDefault() {}, stopPropagation() {} });
     H.wait(701);
     assert(!added(), 'lostpointercapture cancels the hold');
-    floor('pointerup');
+    // Capture went elsewhere, so there may never be an up on this canvas.
+    floor('pointerdown', 93);
+    H.wait(700);
+    assert(added(), 'a lost pointer must not turn the next hold into a pinch');
+    floor('pointerup', 93);
+    close();
     floor('pointerdown');
     for (const fn of winListeners.get('pointerdown') || []) fn({ type: 'pointerdown', pointerId: 92 });
     H.wait(701);

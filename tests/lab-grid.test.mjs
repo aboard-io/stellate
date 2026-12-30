@@ -302,7 +302,12 @@ assert.equal(cmds['insert.send']?.args.find(a=>a.word==='bus')?.max,15);
 /** @type {unknown} */
 const zip=require('../ui/os/export/dawproject.js');
 assertDawProject(zip);
-const project=song(grid);
+// A portable grid travels without the original rack. Loading the next
+// instrument must leave all of the imported effects in place.
+const fromRack={...grid,inserts:grid.inserts.map((x,i)=>i ? x : {...x,rack:1})};
+command('grid.load',{t:0,data:JSON.stringify(fromRack)});
+assert.deepEqual(M.gridOf(track()),grid);
+const project=song(fromRack);
 const file=zip.exportProjectSync(project);
 const importedT0=(await zip.importProject(file.bytes)).song.tracks[0];
 assert.ok(importedT0);

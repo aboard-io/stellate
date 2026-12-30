@@ -104,6 +104,8 @@ interface DeskHost {
   S88DawNoteSpace: { (o:object): DrumSpace; rowsOf(o:object): {rows:number[]} };
   S88DawNoteHands(o:object): (options:object) => {down(e: DeskPointer & {touch:boolean},q:object,hit:unknown,phone:boolean):void};
 }
+type DeskRoomPoint = [number, number];
+type DeskRoomPosition = [number, number, number];
 interface DeskRoomRect { x: number; y: number; w: number; h: number }
 interface DeskRoomCell extends DeskRoomRect { id: string; command?: string; presetId?: string }
 interface DeskRoomTab extends DeskRoomRect { id: string; index?: number }
@@ -132,8 +134,8 @@ interface DeskRoomHud {
 interface DeskRoom3D {
   all(fast?: boolean): void;
   middle(id: string): [number, number, number, number] | null;
-  at(p: [number, number, number]): [number, number, number];
-  floor(x: number, y: number): [number, number] | null;
+  at(p: DeskRoomPosition): DeskRoomPosition;
+  floor(x: number, y: number): DeskRoomPoint | null;
   pick(x: number, y: number, r?: number): { id: string } | null;
   state: { goal?: object | null; view: { x: number; y: number; d: number; yaw: number; pitch: number } };
 }

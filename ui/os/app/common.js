@@ -252,6 +252,7 @@ A.presetOps = (cx, rec) => {
     const slot = cx.slot || 0, x = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert)));
     if (slot < 0 || slot >= 15) return list;
     while (list.length < slot) list.push(M.insert({ type: 'OFF' }));
+    delete x.rack; // An individual insert preset belongs to the track.
     if (list[slot]?.cell != null) x.cell = list[slot].cell;
     list[slot] = x;
     return list;
