@@ -37,7 +37,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Harpsichord](harpsichord.md) | vcsl | Mode ratios, losses and excitation. Only harpsi-unk sustains trained. |
 | [Honky Tonk Piano](honky-tonk-piano.md) | vcsl, vsco | Mode ratios, losses and excitation. Knight and Player. Honky-tonk detunes the three strings. |
 | [Kalimba](kalimba.md) | kalimba | Mode ratios, losses and excitation.  |
-| [Kettle Drum](kettle-drum.md) | vcsl | Stroke modes, damping and noise.  |
+| [Kettle Drum](kettle-drum.md) | none | BUILT kettle with mallet and membrane. Velocity and strike position vary by judgment. The head rings freely after key-up. |
 | [Marimba](marimba.md) | iowa | Mode ratios, losses and excitation. Yarn. |
 | [Melodic Tom](melodic-tom.md) | vcsl | VCSL TomH_HitS stick strokes, five fitted and one held back. Manual tuning at A2 sets modes 0, 2 and 8 to 110 Hz, silences 2, 8 and 17, and sets gain 0 to 0.88 and losses 0 and 8 to 6.2 and 5.5 to suppress beating. |
 | [Music Box](music-box.md) | fluid | Mode ratios, losses and excitation. MUSIC BOX zones, Logic is a comparison only. |
@@ -74,9 +74,9 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Bagpipe](bagpipe.md) | extra | Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source. |
 | [Bandoneon](bandoneon.md) | none | No direct recording, inherited free reed tuning uncertain. |
 | [Clarinet](clarinet.md) | cd, iowa | Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown. |
-| [Distortion Guitar](distortion-guitar.md) | fsbs, amp-loops | FSBS guitar plus AMP tone set to produced loops, 125 Hz to 8 kHz. Loop origin unknown. |
+| [Distortion Guitar](distortion-guitar.md) | fsbs | Direct electric guitar fit through the default tape stage. Pick, pickup and send (60, 79, 4) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect. |
 | [Flute](flute.md) | cd, iowa | Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown. |
-| [Overdriven Guitar](overdriven-guitar.md) | fsbs, amp-loops | FSBS guitar plus AMP tone set to produced loops, 125 Hz to 8 kHz. Loop origin unknown. |
+| [Overdriven Guitar](overdriven-guitar.md) | fsbs | Direct electric guitar fit through the default tape stage. Pick, pickup and send (30, 77, 2.5) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect. |
 | [Pan Pipes](pan-pipes.md) | extra | Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed. |
 | [Piccolo](piccolo.md) | cd, vsco | Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown. |
 | [Shakuhachi](shakuhachi.md) | extra | Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed. |

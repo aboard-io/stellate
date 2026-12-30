@@ -1237,7 +1237,7 @@ private:
     void extPushParam(int t, int slot, bool isInst, int offset, uint32_t paramId, float value);
     void extCollectAutomation(const Song& S, int n, double p0, double p1);
     ExternalTransport extTransport(int64_t samplePos, int n) const;
-    void extRunInstruments(int n);
+    void extRunInstruments(int start, int end);
     void workerBlocks();
     bool monitorMono = false;
     float* stemBuf = nullptr; // (STEMS: the caller's)

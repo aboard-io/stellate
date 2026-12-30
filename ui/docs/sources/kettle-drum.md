@@ -3,27 +3,27 @@
 [All instrument sources](index.md) · Instrument ID: `kettle-drum`
 
 - **Verdict:** `clean`
-- **What was learned:** Stroke modes, damping and noise. 
-- **Tool / pipeline:** `tools/pluck/drumfit.py, table.py`
-- **Inherited from:** `skin-timpani`
+- **What was learned:** BUILT kettle with mallet and membrane. Velocity and strike position vary by judgment. The head rings freely after key-up.
+- **Tool / pipeline:** `SPL, KindVoice.cpp`
+- **Inherited from:** `spl-kettle`
 - **Definition:** `ui/spl/instruments/kettle-drum.spl`
 
 ## Sources and licenses
 
-| ID | Source | Maker | License | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Recording attribution according to the local family README. No external license verification. |
+Synthesis / physical model alone — no external recording identified in this row.
 
 ## Outputs
 
-- `tools/pluck/fitted/timpani.json`
-- `src/stellate88/StruckTables.h`
+- `ui/spl/instruments/kettle.json`
+- `src/stellate88/BuiltLib.h`
 
 ## Evidence
 
 - `ui/spl/instruments/kettle-drum.spl:1`
-- `tools/pluck/fitted/timpani.json:1`
-- `tools/pluck/skins.py:39`
+- `src/stellate88/ModelVoices.inc:729`
+- `ui/spl/instruments/kettle.spl:6`
+- `src/stellate88/PortNet.h:610`
+- `src/stellate88/KindVoice.cpp:579`
 
 ## Shared layer note
 

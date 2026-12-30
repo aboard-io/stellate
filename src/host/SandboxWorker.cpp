@@ -364,10 +364,16 @@ struct ShmPlayHead final : public juce::AudioPlayHead {
     }
 };
 
-class JuceWorkerPlugin final : public ExternalPluginInstance {
+class JuceWorkerPlugin final : public ExternalPluginInstance, private juce::AudioProcessorParameter::Listener {
+    std::atomic<uint64_t>& touch;
+    void parameterValueChanged(int, float) override {}
+    void parameterGestureChanged(int index, bool starting) override {
+        if (starting && index >= 0 && size_t(index) < paramEntries.size())
+            touch.store((uint64_t(1) << 32) | paramEntries[size_t(index)].id);
+    }
 public:
-    JuceWorkerPlugin(std::unique_ptr<juce::AudioPluginInstance> p, PluginSlotSpec s)
-        : inst(std::move(p)), info(std::move(s)) {
+    JuceWorkerPlugin(std::unique_ptr<juce::AudioPluginInstance> p, PluginSlotSpec s, std::atomic<uint64_t>& event)
+        : touch(event), inst(std::move(p)), info(std::move(s)) {
         info.state = PluginState::Live;
         inst->setPlayHead(&playHead);
         const auto& ps = inst->getParameters();
@@ -381,11 +387,13 @@ public:
             }
             paramEntries.push_back({ id, ps[i] });
         }
+        for (auto& e : paramEntries) e.p->addListener(this);
         buf.setSize(std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels())), int(kShmMaxFrames));
     }
 
     ~JuceWorkerPlugin() override {
         closeEditor();
+        for (auto& e : paramEntries) e.p->removeListener(this);
         if (inst) inst->setPlayHead(nullptr);
     }
 
@@ -396,6 +404,7 @@ public:
         const int bs = std::clamp(maxBlock, 16, int(kShmMaxFrames));
         inst->enableAllBuses();
         inst->prepareToPlay(sr, bs);
+        midiBuf.ensureSize(kShmMaxMidi * 16);
         buf.setSize(std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels())), bs, false, false, true);
         info.reportedLatencySamples = inst->getLatencySamples();
     }
@@ -405,13 +414,6 @@ public:
     void setNonRealtime(bool offline) override {
         if (!inst) return;
         inst->setNonRealtime(offline);
-#if defined(__APPLE__)
-        if (auto* c = inst->getAudioUnitClient()) {
-            const UInt32 yes = offline ? 1u : 0u;
-            AudioUnitSetProperty(c->getAudioUnitHandle(), kAudioUnitProperty_OfflineRender,
-                                 kAudioUnitScope_Global, 0, &yes, sizeof(yes));
-        }
-#endif
     }
 
     void process(float* const* inCh, int numIn, float* const* outCh, int numOut, int n,
@@ -430,7 +432,8 @@ public:
         const int totalOut = inst->getTotalNumOutputChannels();
         const int chs = std::max(2, std::max(std::max(numIn, numOut), std::max(totalIn, totalOut)));
         if (buf.getNumChannels() < chs || buf.getNumSamples() < n) {
-            buf.setSize(chs, n, false, false, true);
+            for (int c = 0; c < numOut; ++c) if (outCh && outCh[c]) std::fill_n(outCh[c], n, 0.f);
+            return;
         }
         buf.clear(0, n);
         for (int c = 0; c < std::min(numIn, 2); ++c) {
@@ -452,7 +455,7 @@ public:
                     midiBuf.addEvent(d, 3, off - s0);
                 }
             }
-            if (s0 == 0 && len == n) {
+            if (s0 == 0 && len == n && n == buf.getNumSamples() && chs == buf.getNumChannels()) {
                 inst->processBlock(buf, midiBuf);
             } else {
                 juce::AudioBuffer<float> view(buf.getArrayOfWritePointers(), chs, s0, len);
@@ -667,27 +670,15 @@ void processShmBlock(ShmAudioBlock* shm, ExternalPluginInstance* plugin) {
     shm->latencySamples.store(uint32_t(std::max(0, plugin->latencySamples())), std::memory_order_release);
 }
 
-int runWorkerServer(const std::string& sockPath, int reqReadFd, int doneWriteFd) {
+int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
 #if !S88_HAS_POSIX_IPC
-    (void)sockPath; (void)reqReadFd; (void)doneWriteFd;
+    (void)fd; (void)reqReadFd; (void)doneWriteFd;
     std::fprintf(stderr, "s88-plugin-worker: POSIX IPC not available\n");
     return 1;
 #else
-    const int fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
-    if (fd < 0) return 2;
     disableSigPipe(fd);
-    sockaddr_un addr {};
-    addr.sun_family = AF_UNIX;
-    if (sockPath.size() >= sizeof(addr.sun_path)) { ::close(fd); return 3; }
-    std::strncpy(addr.sun_path, sockPath.c_str(), sizeof(addr.sun_path) - 1);
-    if (::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
-        ::close(fd);
-        return 4;
-    }
-
     ShmAudioBlock* shm = nullptr;
     int shmFd = -1;
-    std::string shmName;
     std::shared_ptr<ExternalPluginInstance> plugin;
     std::mutex audioMu;
     std::atomic<bool> audioRunning { false };
@@ -726,6 +717,8 @@ int runWorkerServer(const std::string& sockPath, int reqReadFd, int doneWriteFd)
                         if (plugin) plugin->reset();
                     } else if (plugin) {
                         processShmBlock(shm, plugin.get());
+                        uint32_t id;
+                        if (plugin->popTouch(id)) shm->touch.store((uint64_t(1) << 32) | id);
                     }
                 }
                 shm->state.store(2u, std::memory_order_release);
@@ -743,16 +736,26 @@ int runWorkerServer(const std::string& sockPath, int reqReadFd, int doneWriteFd)
     std::vector<uint8_t> payload;
     bool running = true;
 
-    while (running && recvMsg(fd, hdr, payload)) {
+    while (running) {
+#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
+        // recvMsg alone blocks the message thread between host commands,
+        // including while the editor should paint and deliver gestures.
+        pollfd control { fd, POLLIN, 0 };
+        if (::poll(&control, 1, 0) == 0) {
+            if (!juce::MessageManager::getInstance()->runDispatchLoopUntil(5)) break;
+            continue;
+        }
+#endif
+        if (!recvMsg(fd, hdr, payload)) break;
         const auto type = static_cast<SandboxMsgType>(hdr.type);
         const std::string body(payload.begin(), payload.end());
         switch (type) {
         case SandboxMsgType::Hello: {
             bool ok = false;
             const Json req = Json::parse(body, &ok);
-            if (ok && req["shm"].isString()) {
-                shmName = req["shm"].str("");
-                shm = openShm(shmName, shmFd);
+            if (ok && !shm) {
+                shmFd = req["shmFd"].integer(-1);
+                shm = openShm(shmFd);
             }
             if (shm) startAudioThread();
             Json ack = Json::object();
@@ -821,7 +824,7 @@ int runWorkerServer(const std::string& sockPath, int reqReadFd, int doneWriteFd)
                 pd.isInstrument = req["isInstrument"].num(0) != 0;
                 juce::String jerr;
                 auto inst = juceFormats().createPluginInstance(pd, 48000.0, 512, jerr);
-                if (inst) {
+                if (inst && shm) {
                     PluginSlotSpec spec;
                     spec.pluginId = id;
                     spec.name = inst->getName().toStdString();
@@ -829,7 +832,7 @@ int runWorkerServer(const std::string& sockPath, int reqReadFd, int doneWriteFd)
                     spec.bundlePath = path;
                     spec.format = pluginFormatFrom(fmt);
                     spec.isInstrument = pd.isInstrument;
-                    next = std::make_shared<JuceWorkerPlugin>(std::move(inst), std::move(spec));
+                    next = std::make_shared<JuceWorkerPlugin>(std::move(inst), std::move(spec), shm->touch);
                 } else {
                     err = jerr.toStdString();
                 }
@@ -988,7 +991,7 @@ int runWorkerServer(const std::string& sockPath, int reqReadFd, int doneWriteFd)
         std::lock_guard<std::mutex> lock(audioMu);
         plugin.reset();
     }
-    closeShm(shm, shmFd, shmName, false);
+    closeShm(shm, shmFd, false);
     if (reqReadFd >= 0) ::close(reqReadFd);
     if (doneWriteFd >= 0) ::close(doneWriteFd);
     ::close(fd);
@@ -1031,7 +1034,7 @@ int runSelfTest() {
 } // namespace
 
 int main(int argc, char** argv) {
-    std::string sockPath;
+    int control = -1;
     std::string scanPath;
     bool selfTest = false;
     int reqFd = -1;
@@ -1041,7 +1044,7 @@ int main(int argc, char** argv) {
         const std::string arg = argv[i];
         if (arg == "--self-test") selfTest = true;
         else if (arg == "--scan" && i + 1 < argc) scanPath = argv[++i];
-        else if (arg == "--socket" && i + 1 < argc) sockPath = argv[++i];
+        else if (arg == "--control-fd" && i + 1 < argc) control = std::atoi(argv[++i]);
         else if (arg == "--req-fd" && i + 1 < argc) reqFd = std::atoi(argv[++i]);
         else if (arg == "--done-fd" && i + 1 < argc) doneFd = std::atoi(argv[++i]);
     }
@@ -1072,10 +1075,10 @@ int main(int argc, char** argv) {
         return (!list.empty() || err.empty()) ? 0 : 1;
     }
 
-    if (!sockPath.empty()) {
-        return runWorkerServer(sockPath, reqFd, doneFd);
+    if (control >= 0) {
+        return runWorkerServer(control, reqFd, doneFd);
     }
 
-    std::fprintf(stderr, "Usage: s88-plugin-worker [--self-test | --scan <bundle> | --socket <unix-path> [--req-fd N --done-fd M]]\n");
+    std::fprintf(stderr, "Usage: s88-plugin-worker [--self-test | --scan <bundle> | --control-fd N [--req-fd N --done-fd M]]\n");
     return 1;
 }

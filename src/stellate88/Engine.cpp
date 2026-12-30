@@ -136,7 +136,8 @@ std::shared_ptr<ExternalHostSlot> Engine::externalInsertSlot(int t, int k) const
 
 ExternalHostSlot* Engine::outsideOf(const InsertSlot& s) const {
     if (!extAny.load(std::memory_order_acquire) || !s.at) return {};
-    return s.at->outside.published.load();
+    auto* custom = s.at->outside.published.load();
+    return custom ? custom : s.hosted.get();
 }
 
 std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
@@ -145,7 +146,9 @@ std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
 }
 
 ExternalHostSlot* Engine::instrumentOf(int t) const {
-    return extAny.load(std::memory_order_acquire) ? extInstSlots[size_t(t)].published.load() : nullptr;
+    if (!extAny.load(std::memory_order_acquire)) return nullptr;
+    if (auto* custom = extInstSlots[size_t(t)].published.load()) return custom;
+    return cur && t < cur->song.nTracks ? cur->song.tracks[size_t(t)].hosted.get() : nullptr;
 }
 
 void Engine::extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2) {
@@ -159,7 +162,9 @@ void Engine::extPushParam(int t, int slot, bool isInst, int offset, uint32_t par
     if (t < 0 || t >= numTracks || !extAny.load(std::memory_order_acquire)) return;
     ExtBlockQueue& q = extEv[size_t(t)];
     if (q.nParams >= kMaxExtParams) return;
-    q.params[q.nParams++] = { std::max(0, offset), slot, paramId, clampf(value, 0.f, 1.f), uint8_t(isInst ? 1 : 0) };
+    int i = q.nParams++;
+    while (i && q.params[i-1].offset > offset) { q.params[i] = q.params[i-1]; --i; }
+    q.params[i] = { std::max(0, offset), slot, paramId, clampf(value, 0.f, 1.f), uint8_t(isInst ? 1 : 0) };
 }
 
 ExternalTransport Engine::extTransport(int64_t samplePos, int n) const {
@@ -195,7 +200,7 @@ void Engine::extCollectAutomation(const Song& S, int n, double p0, double p1) {
         for (const auto& lane : tr.extAutos) {
             ExternalHostSlot* target = nullptr;
             bool isInst = false;
-            if (instSlot && lane.slot == 0) {
+            if (instSlot && !lane.insertOnly && (lane.slot == -1 || lane.slot == instSlot->spec.slot)) {
                 target = instSlot;
                 isInst = true;
             } else if (tr.inserts.has(lane.slot)) {
@@ -231,9 +236,11 @@ void Engine::extCollectAutomation(const Song& S, int n, double p0, double p1) {
     }
 }
 
-void Engine::extRunInstruments(int n) {
+void Engine::extRunInstruments(int start, int end) {
+    const int n = end - start;
     if (!extAny.load(std::memory_order_acquire) || n <= 0) return;
-    const ExternalTransport tr = extTransport(extPlayFrame, n);
+    auto tr = extTransport(extPlayFrame + start, n);
+    tr.ppqPosition += start * tr.bpm / (60 * sr);
     for (int t = 0; t < cur->song.nTracks; ++t) {
         ExternalHostSlot* extInst = instrumentOf(t);
         if (!extInst) continue;
@@ -242,23 +249,25 @@ void Engine::extRunInstruments(int n) {
             if (v.on) v.stop();
         }
         for (int g = 0; g < numGhosts; ++g) ghosts[size_t(t * numGhosts + g)].stop();
-        float* tL = &trackBuf[size_t(t * 2 * maxBlock)];
+        float* tL = &trackBuf[size_t(t * 2 * maxBlock + start)];
         float* tR = tL + maxBlock;
         std::fill_n(tL, n, 0.f);
         std::fill_n(tR, n, 0.f);
-        const ExtBlockQueue& q = extEv[size_t(t)];
+        auto& q = extEv[size_t(t)];
         ExternalParamChange instParams[kMaxExtParams] {};
         int np = 0;
         for (int i = 0; i < q.nParams && np < kMaxExtParams; ++i) {
-            if (q.params[i].isInst) instParams[np++] = { q.params[i].offset, q.params[i].paramId, q.params[i].value };
+            if (q.params[i].isInst && q.params[i].offset >= start && q.params[i].offset < end) instParams[np++] = { q.params[i].offset - start, q.params[i].paramId, q.params[i].value };
         }
         ExternalProcessContext ctx {};
+        for (int i = 0; i < q.nMidi; ++i) q.midi[i].offset -= start;
         ctx.midi = q.midi;
         ctx.numMidi = q.nMidi;
         ctx.params = instParams;
         ctx.numParams = np;
         ctx.transport = tr;
-        extInst->processBlock(tL, tR, n, extPlayFrame, ctx);
+        extInst->processBlock(tL, tR, n, playing ? extPlayFrame + start : -n, ctx);
+        q.nMidi = 0;
     }
 }
 
@@ -364,6 +373,10 @@ void Engine::readyPads(PadMore& m, int t) {
 }
 
 void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
+    if (s) for (const auto& tr : s->song.tracks) {
+        if (tr.hosted) extAny.store(true, std::memory_order_release);
+        for (const auto& ins : tr.inserts) if (ins.hosted) extAny.store(true, std::memory_order_release);
+    }
     if (s) graph::look(s->song, sr); // (Net.h)
     if (s && ONE_THREAD) tablesFor(std::max(s->song.nTracks, cur != nullptr ? cur->song.nTracks : 0)); // (what plays now may play on until its bar)
     if (s) {
@@ -439,7 +452,9 @@ bool Engine::pdcSong(const Song& S) const {
         const Track& tr = S.tracks[size_t(t)];
         if (tr.netLate > 0 || tr.printDelay > 0) return true; // (a rack whose effects are late)
         if (tr.extInst && !tr.extInst->bypass && tr.extInst->reportedLatencySamples > 0) return true;
-        if (auto es = instrumentOf(t); es && es->effectiveLatencySamples() > 0) return true;
+        // This also runs on the control thread for a pending song. Do not consult cur.
+        if (tr.hosted && tr.hosted->effectiveLatencySamples() > 0) return true;
+        if (auto* es = extInstSlots[size_t(t)].published.load(); es && es->effectiveLatencySamples() > 0) return true;
         for (const InsertSlot& s : tr.inserts) {
             if (insertCanLate(s, S, sr)) return true;
             if (s.ext && !s.ext->bypass && s.ext->reportedLatencySamples > 0) return true;

@@ -229,20 +229,25 @@ int Engine::screenNote(int t, int n) const {
 void Engine::runCommand(const Command& c) {
     switch (c.type) {
     case Command::Play: if (!playing) { play(); playUntil = c.a > 0 ? pos16 + c.a : 0; sungIn = false; if (c.b != 0 && playing) singOn(); } break;
-    case Command::Stop: stop(); break;
+    case Command::Stop:
+        if (playing && extAny.load(std::memory_order_acquire))
+            for (int t = 0; t < numTracks; ++t) extPushMidi(t, 0, 0xb0, 123, 0);
+        stop();
+        break;
     case Command::NoteOn:
         if (c.a>=0 && c.a<numTracks) {
             auto& player=trk[size_t(c.a)].sampler;
             player.preview=c.d-1;
+            extPushMidi(c.a, 0, 0x90, uint8_t(c.b), uint8_t(c.c));
             noteOn(c.a,c.b,c.c);
             player.preview=-1;
         }
         break;
-    case Command::NoteOff: noteOff(c.a, c.b, c.c); break;
+    case Command::NoteOff: extPushMidi(c.a, 0, 0x80, uint8_t(c.b), uint8_t(c.c)); noteOff(c.a, c.b, c.c); break;
     // a note played on the screen (its pads, its keys) as a keyboard's MIDI note: on a drum track the pads start at C1
     // (36), as handleMidi maps them, so a pad's note is 36 + pad (and records pad)
-    case Command::LiveNoteOn: liveNoteOn(c.a, screenNote(c.a, c.b), c.c); break;
-    case Command::LiveNoteOff: liveNoteOff(c.a, screenNote(c.a, c.b), c.c); break;
+    case Command::LiveNoteOn: extPushMidi(c.a, 0, 0x90, uint8_t(screenNote(c.a, c.b)), uint8_t(c.c)); liveNoteOn(c.a, screenNote(c.a, c.b), c.c); break;
+    case Command::LiveNoteOff: extPushMidi(c.a, 0, 0x80, uint8_t(screenNote(c.a, c.b)), uint8_t(c.c)); liveNoteOff(c.a, screenNote(c.a, c.b), c.c); break;
     // a key of the screen's keyboard (section 59): through the KEY ZONES, else on track a as before
     case Command::KeyIn: if (cur != nullptr) { if (c.c > 0) keyDown(0, c.b, std::clamp(c.c, 1, 127), c.a); else keyUp(0, c.b, c.d, c.a); } break;
     case Command::Queue: queuePattern(c.a, c.b); break;
@@ -827,6 +832,7 @@ void Engine::renderSpan(int i0, int i1) {
     g_subTapStride = maxBlock;
     g_blockSample = i0;
 #endif
+    extRunInstruments(i0, i1);
     // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
     // track's DC blocker and converter (without, each track whole in turn, as ever)
     bool bus = false;
@@ -845,8 +851,7 @@ void Engine::renderSpan(int i0, int i1) {
         // run its envelope and release its slots at the original sample.
         if (stemBuf && tr.skipStem && tr.mode == MODE_AUDIO) return;
         if (instrumentOf(t)) {
-            // Executed once per host block in extRunInstruments() with accumulated MIDI/automation/transport.
-            return;
+            trackAny[t] = true;
         } else if (tr.free && tr.freeKind == FREE_AUDIO) {
             if (playing) {
                 float* L = &trackBuf[size_t(t * 2 * maxBlock)];
@@ -1743,7 +1748,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     ctx.sideR = keyPtr;
                     ctx.transport = extTransport(extPlayFrame, n);
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                    es->processBlock(aL[t], aR[t], n, extPlayFrame, ctx);
+                    es->processBlock(aL[t], aR[t], n, playing ? extPlayFrame : -n, ctx);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr, nullptr);
                     late += es->effectiveLatencySamples();
                     continue;
@@ -2645,6 +2650,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     tidy(); // (Room.cpp)
     // (before the commands: a key struck by hand comes as one, and is of this block)
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
+    if (extAny.load(std::memory_order_acquire))
+        for (int t = 0; t < numTracks; ++t) { extEv[size_t(t)].nMidi = 0; extEv[size_t(t)].nParams = 0; }
     Command c;
     bool stoppedHere = false;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
@@ -2809,7 +2816,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     fourthAhead(due, nd, nFf, p0, n);
     if (extAny.load(std::memory_order_acquire)) {
-        for (int t = 0; t < numTracks; ++t) { extEv[size_t(t)].nMidi = 0; extEv[size_t(t)].nParams = 0; }
+        // Follow the transport, not the device clock. Preserve sample continuity
+        // over tempo changes and re-anchor on play, seeks and loop wraps.
+        const double position = mode == 1 && loopLen16 > 0 ? std::fmod(p0, loopLen16) : p0;
+        if (!playing || p0 == 0 || std::fabs(p0 - cameTo) > 1.e-6 || position < n / sps)
+            extPlayFrame = std::llround(FreeFormEngine::beatsToSeconds(S, position / 4, outsideBpm()) * sr);
         extCollectAutomation(S, n, p0, p1);
     }
 
@@ -2966,7 +2977,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     renderSpan(pos, n);
     blockPos = n;
-    if (extAny.load(std::memory_order_acquire) && !notesOnly) extRunInstruments(n);
     lossStart = p0;
     lossSps = sps;
     if (playing) {
@@ -2984,7 +2994,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         std::fill_n(mainR, n, 0.f);
         if (trackOuts != nullptr) for (int ch = 0; ch < 2 * numTracks; ++ch) if (trackOuts[ch] != nullptr) std::fill_n(trackOuts[ch], n, 0.f);
     }
-    if (extAny.load(std::memory_order_acquire)) extPlayFrame += n;
+
+    if (playing && extAny.load(std::memory_order_acquire)) extPlayFrame += n;
 
     // capture: the tape, and a resample of the master or one track
     if (!tape.empty()) {

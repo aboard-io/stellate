@@ -542,6 +542,7 @@ struct InsertSlot {
                     int extHwSend = -1, extHwRet = -1, extHwLat = 0;
                     // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
                     std::shared_ptr<PluginSlotSpec> ext;
+                    std::shared_ptr<ExternalHostSlot> hosted;
                     // In the engine's own song only: where it stands there, its processor with it. An effect that is moved in its row, or has
                     // others put before it, keeps the place it had (Engine::seat). fits: the DSP-88's budget has it this block (dspLoad)
                     std::shared_ptr<InsertPlace> at; mutable bool fits = true; };
@@ -1128,9 +1129,11 @@ struct Track {
     float cueSend[kMaxCueBuses] = { 0.f, 0.f };
     // Optional hosted external instrument descriptor (CLAP/AU/VST3 + Auto-Freeze fallback)
     std::shared_ptr<PluginSlotSpec> extInst;
+    std::shared_ptr<ExternalHostSlot> hosted;
     // Sample-accurate automation lanes targeting plugin:<slot>:<paramId> or plugin:<slot>:macro:<0..7>.
     struct ExtAutoPoint { double bar = 0.0; float val = 0.f; uint8_t curve = 0; };
     struct ExtAutoLane {
+        bool insertOnly = false;
         int slot = 0;
         bool isMacro = false;
         uint32_t paramId = 0; // or macro index 0..7 when isMacro is true

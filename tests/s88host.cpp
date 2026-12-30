@@ -395,6 +395,9 @@ int main() {
                   "Hung worker trips 3-miss deadline, fades over 64 samples to silence, zeroes latency, marks Crashed (m3=" +
                   std::to_string(missed3) + " f0=" + std::to_string(fL[0]) + " f100=" + std::to_string(fL[100]) + ")");
             mgr.reapHungWorkers();
+            const auto events = mgr.events();
+            check(events.size() == 1 && events.front()["type"].str() == "crashed" &&
+                  events.front()["slotId"].str() == "t3.p0" && mgr.events().empty(), "one crash event even after reaping");
             hangSlot->spec.stateBlob.clear();
             static_cast<SandboxClientInstance*>(hangSlot->live.get())->setState({});
             const bool rec = mgr.reloadSlot("t3.p0", &err);
@@ -431,6 +434,13 @@ int main() {
             struct ProbeInst final : public ExternalPluginInstance {
                 PluginSlotSpec s;
                 int lat = 0;
+                bool touched = true;
+                bool popTouch(uint32_t& id) override {
+                    id = 0xf1234567u;
+                    const bool pending = touched;
+                    touched = false;
+                    return pending;
+                }
                 int midiSeen = 0;
                 int playingSeen = 0;
                 double bpmSeen = 0.0;
@@ -458,9 +468,14 @@ int main() {
             extStudio.prepare(SR, BLOCK);
             extStudio.setSong(songJs);
             auto probe = std::make_shared<ProbeInst>(320);
-            auto pSlot = std::make_shared<ExternalHostSlot>();
+            host::PluginHostManager events;
+            auto pSlot = events.loadSlot("t0.inst", probe->s, SR, BLOCK);
             pSlot->spec = probe->s;
             pSlot->live = probe;
+            const auto learn = events.events();
+            check(learn.size() == 1 && learn[0]["type"].str() == "paramTouched" &&
+                  learn[0]["slotId"].str() == "t0.inst" && learn[0]["paramId"].num() == 0xf1234567u &&
+                  events.events().empty(), "one learn event with an unsigned native parameter id");
             extStudio.engine().setExternalInstrumentSlot(0, pSlot);
             std::vector<float> eL(BLOCK), eR(BLOCK);
             extStudio.engine().command({ Command::Play });
@@ -470,6 +485,67 @@ int main() {
                   "Engine passes MIDI + transport to extInst and counts instrument latency in pdcPlan");
         }
 
+        // The song snapshot, including simultaneous instrument and insert zero.
+        {
+            Studio st;
+            st.prepare(SR, BLOCK);
+            st.resolvePlugin = [&](const std::string& id, const PluginSlotSpec& spec) {
+                auto slot = mgr.resolve(id, spec, SR, BLOCK);
+                if (slot->live) slot->live->setNonRealtime(true);
+                return slot;
+            };
+            auto doc = Json::parse(makeSong({sineTrack("Both", 60, R"(,"extPlugins":[{"slot":0,"isInstrument":1,
+                "pluginId":"builtin://synth","params":{"1":0.27},"macros":[0.75],
+                "macroMap":[{"paramId":0,"lo":0.2,"hi":0.6}]}],
+                "inserts":[{"type":"EXT HW","ext":{"pluginId":"builtin://gain","params":{"0":0.25}}}])")}));
+            check(st.setSong(doc), "hosting document accepted");
+            auto instrument = mgr.slot("t0.inst"), insert = mgr.slot("t0.p0");
+            check(instrument && insert && instrument->live && insert->live && instrument->live != insert->live,
+                  "instrument and insert zero have distinct workers");
+            if (instrument && insert && instrument->live && insert->live) {
+                check(std::fabs(instrument->live->getParam(1) - .27f) < 1.e-6f &&
+                      std::fabs(instrument->live->getParam(0) - .5f) < 1.e-6f &&
+                      std::fabs(insert->live->getParam(0) - .25f) < 1.e-6f, "direct parameters and scaled macros delivered");
+                float l[BLOCK], r[BLOCK];
+                std::vector<float> dry(2*BLOCK), wet(2*BLOCK);
+                instrument->capture = dry.data();
+                insert->capture = wet.data();
+                instrument->captureFrames = insert->captureFrames = BLOCK;
+                st.command({Command::Play});
+                st.engine().process(l,r,nullptr,BLOCK);
+                check(rms(dry) > .001 && std::fabs(rms(wet) - .5*rms(dry)) < .0001,
+                      "raw freeze taps capture instrument then insert, once per slot");
+                instrument->capture = insert->capture = nullptr;
+                auto& desc = doc.find("tracks")->at(0).find("extPlugins")->at(0);
+                desc.find("macros")->at(0) = .25;
+                st.setSong(doc);
+                auto next = mgr.slot("t0.inst");
+                check(next != instrument && next->live == instrument->live && instrument->spec.macros[0] == .75f &&
+                      std::fabs(next->live->getParam(0) - .3f) < .0001f, "macro edit publishes a separate snapshot");
+                next->live->setParam(0,.61f);
+                auto saved = next->spec;
+                check(next->live->getState(saved.stateBlob) && !saved.stateBlob.empty(), "capture native edit");
+                mgr.removeSlot("t0.inst");
+                auto opened = mgr.resolve("t0.inst",saved,SR,BLOCK);
+                check(opened->live && std::fabs(opened->live->getParam(0)-.61f)<.0001f, "reopen preserves native edit over old macro");
+                const int id = st.importAudioPcm(dry.data(),BLOCK,2,SR,"dry");
+                desc.set("frozenMediaId",id);
+                desc.set("preferFreeze",1);
+                check(id > 0 && mediaOfSong(doc).count(id) && st.setSong(doc), "freeze media travels with the song");
+                auto frozen = mgr.slot("t0.inst");
+                check(frozen->usingFreeze() && !frozen->processBlock(l,r,BLOCK,0) && l[92] == dry[184],
+                      "preferFreeze reads the original take over a live instrument");
+                Studio web;
+                web.prepare(96000,BLOCK);
+                web.mediaForRestore() = st.media();
+                web.setSong(doc);
+                web.command({Command::Play});
+                web.engine().process(l,r,nullptr,BLOCK);
+                auto missing = web.engine().current()->song.tracks[0].hosted;
+                check(missing && missing->usingFreeze() && !missing->processBlock(l,r,BLOCK,0) && l[184] == dry[184],
+                      "worker-free song reopens frozen at a different sample rate");
+            }
+        }
         std::filesystem::remove(regFile);
     }
 

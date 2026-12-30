@@ -207,7 +207,10 @@ struck::Play kitPlay(const port::PhysParams& pp) {
 struct BesselDrumMeta {
     port::Drum* drum = nullptr;
     port::Mallet* mallet = nullptr;
-    double sr = 48000, age = 0, envGain = 1.0;
+    // Fixed simulation clock keeps contact, bend and the seeded brush identical across devices.
+    static constexpr double sr = 48000;
+    double age = 0, envGain = 1.0, step = 1, phase = 9;
+    double history[16] {};
     float vel = 0.8f;
     bool brush = false;
     bool done = false;
@@ -238,6 +241,8 @@ void besselDrumConfigure(BesselDrumMeta& meta, const port::PhysParams& pp, const
     port::Drum& d = *meta.drum;
     d.r0 = std::clamp(double(pp.p1), 0.0, 0.92);
     if (prof.snareGain > 0) d.snareGain = prof.snareGain * (0.25 + 1.25 * std::clamp(double(pp.p2), 0.0, 1.0));
+    // The soft brush excites more wires near the hoop as the head gets louder.
+    if (prof.brush) d.snareGain *= 0.6 + 0.9 * d.r0;
     const double ring = 0.45 + 1.35 * std::clamp(double(pp.p3), 0.0, 1.0);
     d.b1 = prof.b1 / ring;
     d.snareTau = prof.snareTau * ring;
@@ -248,21 +253,19 @@ void besselDrumConfigure(BesselDrumMeta& meta, const port::PhysParams& pp, const
 
 void besselDrumStart(port::PhysSlot& slot, const port::PhysParams& pp, const port::DrumHeadProfile& prof) {
     std::memset(slot.st, 0, sizeof slot.st);
-    BesselDrumMeta* meta = reinterpret_cast<BesselDrumMeta*>(slot.st);
-    *meta = BesselDrumMeta {};
+    auto* meta = new (slot.st) BesselDrumMeta {};
     besselDrumPlace(slot, *meta);
     new (meta->drum) port::Drum();
     new (meta->mallet) port::Mallet();
-    meta->sr = pp.sr > 1000.0 ? pp.sr : 48000.0;
+    meta->step = meta->sr / (pp.sr > 1000.0 ? pp.sr : 48000.0);
     meta->vel = std::clamp(pp.vel, 0.03f, 1.0f);
     meta->brush = prof.brush;
     port::Drum& d = *meta->drum;
     port::Mallet& m = *meta->mallet;
     d.applyProfile(prof);
-    const double p1 = (pp.p1 > 0.f || pp.id != 35) ? std::clamp(double(pp.p1), 0.0, 0.92) : prof.r0;
-    port::PhysParams adj = pp;
-    adj.p1 = float(p1);
-    besselDrumConfigure(*meta, adj, prof);
+    // The brush bed supplies the highs. Keep the nine lowest membrane modes.
+    if (prof.brush) d.maxRatio = 3.6;
+    besselDrumConfigure(*meta, pp, prof);
     const double hz = pp.hz > 15.0 ? std::clamp(pp.hz * (prof.f01 / 261.6255653), 24.0, 1200.0) : prof.f01;
     d.prepare(meta->sr);
     d.tune(hz, port::End::Open);
@@ -289,8 +292,7 @@ void besselDrumBlock(port::PhysSlot& slot, const port::PhysParams& pp, const por
     besselDrumConfigure(*meta, pp, prof);
 }
 
-float besselDrumTick(port::PhysSlot& slot) {
-    BesselDrumMeta* meta = reinterpret_cast<BesselDrumMeta*>(slot.st);
+inline float headStep(BesselDrumMeta* meta) {
     if (!meta->drum || !meta->mallet || meta->done) return 0.f;
     port::Drum& d = *meta->drum;
     port::Mallet& m = *meta->mallet;
@@ -308,7 +310,26 @@ float besselDrumTick(port::PhysSlot& slot) {
         meta->quietSec = 0;
     }
     const float out = float(s88m::tanh(y));
-    return std::isfinite(out) ? kind::clip(out, -4.f, 4.f) : 0.f;
+    return std::isfinite(out) && std::fabs(out) > 1e-30f ? out : 0.f;
+}
+
+float besselDrumTick(port::PhysSlot& slot) {
+    auto* meta = reinterpret_cast<BesselDrumMeta*>(slot.st);
+    if (meta->step == 1) return headStep(meta);
+    while (meta->phase >= 1) {
+        std::move(meta->history + 1, meta->history + 16, meta->history);
+        meta->history[15] = headStep(meta);
+        meta->phase -= 1;
+    }
+    const int phase = int(meta->phase * 128 + .5);
+    meta->phase += meta->step;
+    // Cardinal samples are exact. Avoid leaking rounding noise from sinc(k)
+    // into the attack at the original sample times.
+    if (phase == 0 || phase == 128) return float(meta->history[phase == 0 ? 7 : 8]);
+    const auto& coeff = port::headDelay[phase];
+    double y = 0;
+    for (int i = 0; i < 16; ++i) y += coeff[i] * meta->history[i];
+    return std::fabs(y) < 1e-30 ? 0.f : float(y);
 }
 
 bool besselDrumDone(const port::PhysSlot& slot) {

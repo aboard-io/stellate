@@ -28,6 +28,9 @@ public:
     bool loadTables(const std::string& json, const uint8_t* wav, size_t size);  // tables.json + tables.wav (optional)
     void prepare(double sampleRate, int maxBlock);
 
+    // Resolve on the control thread. The song snapshot owns each slot until retirement.
+    std::function<std::shared_ptr<ExternalHostSlot>(const std::string&, const PluginSlotSpec&)> resolvePlugin;
+
     // the song
     bool setSong(const std::string& json, bool fresh = false, bool reset = true); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)

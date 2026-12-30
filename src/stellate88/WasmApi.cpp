@@ -46,6 +46,25 @@ std::vector<float> stems;      // (an export's: s88_stems)
 S88_API void s88_init(double sampleRate, int block) {
     maxBlock = block > 0 ? block : 128;
     s88::heap::begin();
+#ifdef __EMSCRIPTEN__
+    // A lazy WebAssembly compiler can defer the MIDI, BUILT and membrane
+    // render paths until the first key. Compile them before signalling ready.
+    // Destroy this small session before constructing the user's studio so no
+    // samples, random state, buffers or transport commands pass between them.
+    if (!studio) {
+        auto primer = std::make_unique<s88::Studio>();
+        primer->prepare(sampleRate, 128);
+        primer->setSong(std::string(R"({"v":4,"tracks":[{"mode":0,"patch":{"algo":11,"ops":[
+            {"type":"BUILT","level":100,"inst":{"instrument":"head","parts":[
+                {"id":"b","kind":"bus"},{"id":"d","kind":"ddsp","set":{"program":163,"morphTarget":163}},
+                {"id":"f","kind":"filter.svf"}],"joins":[{"excite":"d","on":"b"}],
+                "radiate":[{"from":"b","to":"f"}],"play":{"exciters":["d"]}}}]}}]})"));
+        float left[128], right[128];
+        const s88::MidiEvent key {0, 0x90, 60, 96};
+        primer->engine().process(left, right, nullptr, 128, &key, 1);
+        s88::heap::keep(0);
+    }
+#endif
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
 #ifdef __EMSCRIPTEN__

@@ -73,7 +73,11 @@ function blocks(n, hash) {
     eng._s88_process(128);
     const l=eng._s88_out_left()>>2, r=eng._s88_out_right()>>2;
     if (hash) {
-      for (const at of [l,r]) hash.update(new Uint8Array(eng.HEAPF32.buffer, at * 4, 128 * 4));
+      for (const at of [l,r]) {
+        const bytes = new Uint8Array(eng.HEAPF32.buffer, at * 4, 128 * 4);
+        hash.update(bytes);
+        if (process.argv[3]==='pcm') process.stdout.write(Buffer.from(bytes));
+      }
     } else for(let j=0;j<128;++j) x[i*128+j]=((eng.HEAPF32[l+j] ?? 0)+(eng.HEAPF32[r+j] ?? 0))*.5;
   }
   assert.ok(x.every(Number.isFinite));
@@ -96,7 +100,8 @@ if(process.argv[2]==='audit') {
       call('noteOff',0,k);
       blocks(49,hash);
     }
-    console.log(hash.digest('hex'),name);
+    if (process.argv[3]!=='pcm') console.log(hash.digest('hex'),name);
+    else await new Promise(done=>setImmediate(done)); // let the pipe flush between patches
   }
 } else {
   await fresh();

@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `cd` | Solo strings, winds, brass, guitars and bass sample CDs | unknown | unknown, excluded commercial or bundled library | `not open` | 318 WAVs reported for pass one, plus pass two. STR_Vc Arco Solo is a folder label. Disc titles, maker, license and file list unknown. See 08a561187. |
 | `iowa` | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) | University of Iowa Electronic Music Studios | “may be downloaded and used for any projects, without restrictions” | `open` | Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed. |
-| `phil` | [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms — open to measure, not to redistribute | `own terms` | Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument. |
+| `phil` | [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms — open to measure, not to redistribute | `own terms` | Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument. Firm viola, both guitar profiles and both cello profiles retain this source in GestureFit.h. The open cello medians were measured and declined after blind listening. |
 
 ## Rebuild / replacement status
 

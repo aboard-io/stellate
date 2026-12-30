@@ -97,7 +97,14 @@ const clap_event_header_t* inEventsGet(const clap_input_events_t* list, uint32_t
     return idx < c->orderCount ? c->order[idx].header : nullptr;
 }
 
-bool outEventsTryPush(const clap_output_events_t*, const clap_event_header_t*) { return true; }
+bool outEventsTryPush(const clap_output_events_t* list, const clap_event_header_t* event) {
+    if (event && event->space_id == CLAP_CORE_EVENT_SPACE_ID && event->type == CLAP_EVENT_PARAM_VALUE &&
+        event->size >= sizeof(clap_event_param_value_t)) {
+        const auto* param = reinterpret_cast<const clap_event_param_value_t*>(event);
+        static_cast<std::atomic<uint64_t>*>(list->ctx)->store((uint64_t(1) << 32) | param->param_id);
+    }
+    return true;
+}
 
 struct VecOutStream {
     std::vector<uint8_t>* bytes;
@@ -206,6 +213,15 @@ public:
         if (plugin && plugin->reset) plugin->reset(plugin);
     }
 
+    void processWithContext(float* const* in, int ni, float* const* out, int no, int n,
+                            const ExternalProcessContext& ctx) override {
+        automation = ctx.params;
+        nAutomation = ctx.numParams;
+        process(in, ni, out, no, n, ctx.midi, ctx.numMidi);
+        nAutomation = 0;
+        automation = nullptr;
+    }
+
     void process(float* const* inCh, int numIn,
                  float* const* outCh, int numOut,
                  int numSamples,
@@ -228,6 +244,20 @@ public:
                     evCtx.params[evCtx.paramCount] = pev;
                     evCtx.order[evCtx.orderCount++] = { &evCtx.params[evCtx.paramCount].header, seq++ };
                     ++evCtx.paramCount;
+                }
+            }
+            for (int i = 0; i < nAutomation && evCtx.paramCount < kMaxParamEvents; ++i) {
+                const auto& a = automation[i];
+                if (a.offset < base || a.offset >= base + chunk) continue;
+                for (const auto& p : paramCache) if (p.id == a.paramId) {
+                    auto& e = evCtx.params[evCtx.paramCount++];
+                    e = {};
+                    e.header = { sizeof(e), uint32_t(a.offset-base), CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_VALUE, 0 };
+                    e.param_id = p.id;
+                    e.note_id = e.port_index = e.channel = e.key = -1;
+                    e.value = p.minVal + a.value * (p.maxVal - p.minVal);
+                    evCtx.order[evCtx.orderCount++] = { &e.header, seq++ };
+                    break;
                 }
             }
             if (midi && numMidi > 0) {
@@ -255,7 +285,7 @@ public:
                       });
 
             clap_input_events_t inEv { &evCtx, inEventsSize, inEventsGet };
-            clap_output_events_t outEv { nullptr, outEventsTryPush };
+            clap_output_events_t outEv { &touch, outEventsTryPush };
 
             float* inPtrs[2] = {
                 (numIn > 0 && inCh && inCh[0]) ? inCh[0] + base : inScratch[0].data(),
@@ -308,6 +338,7 @@ public:
         ev.header.time = 0;
         ev.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
         ev.header.type = CLAP_EVENT_PARAM_VALUE;
+        ev.note_id = ev.port_index = ev.channel = ev.key = -1;
         ev.param_id = id;
         ev.value = double(found->value);
         (void)paramQueue.push(ev);
@@ -368,6 +399,14 @@ private:
     const clap_plugin_audio_ports_t* audioPortsExt = nullptr;
     PluginSlotSpec info;
     std::vector<PluginParamDesc> paramCache;
+    std::atomic<uint64_t> touch { 0 };
+    bool popTouch(uint32_t& id) override {
+        const auto event = touch.exchange(0);
+        id = uint32_t(event);
+        return event != 0;
+    }
+    const ExternalParamChange* automation = nullptr;
+    int nAutomation = 0;
     ParamQueue paramQueue;
     mutable std::mutex paramMu; // control-thread only; never locked on audio thread
     EventListCtx evCtx;

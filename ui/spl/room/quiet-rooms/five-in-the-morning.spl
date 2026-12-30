@@ -9,8 +9,6 @@ track.rename track=0 value="Room"
 song.bpm value=58
 song.key value=0
 room.add kind="airbed" x=0 y=0
-room.take slot="Way in"
-room.take slot="Way out"
 room.from value="KEYS"
 room.preset slot="Airbed" name="Five in the morning"
 room.set slot="Airbed" key="PUMP" value=25

@@ -567,39 +567,20 @@ struct SlideTube : Resonator {
 
 // ---------------------------------------------------------------- Bessel, for the membrane
 
-// J_m(x) = (1 / pi) int_0^pi cos(m t - x sin t) dt, by the trapezoidal rule (exact to rounding for a periodic integrand
-// with enough points: 96 for x under 40)
-inline double besselJ(int mm, double xx) {
-    const int n = 96;
-    double s = 0;
-    for (int i = 0; i <= n; ++i) {
-        const double t = PI * i / n, w = (i == 0 || i == n) ? 0.5 : 1;
-        s += w * s88m::cos(mm * t - xx * s88m::sin(t));
-    }
-    return s / n;
-}
-// the k-th positive zero of J_m (k from 1), searched
-inline double besselZeroSearch(int mm, int k) {
-    double x = mm == 0 ? 0.5 : mm, prev = besselJ(mm, x);
-    int found = 0;
-    while (x < 80) {
-        const double xn = x + 0.05, cur = besselJ(mm, xn);
-        if ((prev < 0) != (cur < 0) && xn > 0.1) {
-            double lo = x, hi = xn;
-            for (int i = 0; i < 60; ++i) { const double mid = 0.5 * (lo + hi); if ((besselJ(mm, mid) < 0) == (besselJ(mm, lo) < 0)) lo = mid; else hi = mid; }
-            if (++found == k) return 0.5 * (lo + hi);
-        }
-        x = xn; prev = cur;
-    }
-    return 80;
+#include "DrumTables.h"
+
+constexpr double besselZero(int m, int k) {
+    return m >= 0 && m < 8 && k >= 1 && k <= 6 ? headModes[m * 6 + k - 1].zero : 0;
 }
 
-// the zeros for m 0..7, k 1..6, found once
-inline double besselZero(int mm, int k) {
-    static double tab[8][7];
-    static bool done = false;
-    if (!done) { for (int i = 0; i < 8; ++i) for (int j = 1; j <= 6; ++j) tab[i][j] = besselZeroSearch(i, j); done = true; }
-    return mm < 8 && k >= 1 && k <= 6 ? tab[mm][k] : besselZeroSearch(mm, k);
+inline double strikeShape(int m, double x) {
+    if (x == 0) return m == 0 ? 1 : 0;
+    const int cell = int(x * .25);
+    const auto& a = headShape[m * 8 + cell];
+    const double u = x - (4 * cell + 2);
+    double y = a[14];
+    for (int i = 13; i >= 0; --i) y = y * u + a[i];
+    return y;
 }
 
 // A reusable physical circular drum-head profile (membrane geometry, cavity, rim, snare/brush bed, and tension bend).
@@ -639,7 +620,7 @@ struct DrumHeadProfile {
 };
 
 inline const DrumHeadProfile* drumHeadProfiles(int& count) {
-    static const DrumHeadProfile PROFILES[] = {
+    static constexpr DrumHeadProfile PROFILES[] = {
         // name           id   f01   rad    sig    r0    vol     leak    b1    b3      rad0  prin  harm  kett   shHz  shQ  shG   rmHz  rmQ  rmG   snG   snHz  snQ  snTau bend  bTau   brush  mM      mK      mP   mV
         { "kick",         31,  58.0, 0.280, 0.34, 0.20, 0.085, 2.5e-6, 4.2,  6e-9,  12.0, 0.0, 0.00, true,   72.0, 2.6, 0.35,  620, 4.0, 0.08, 0.00, 1800, 0.8, 0.03, 48.0, 0.045, false, 0.035, 1.8e7, 2.1, 3.8 },
         { "snare",        33, 195.0, 0.178, 0.19, 0.42, 0.014, 1.2e-6, 5.2,  4e-9,   8.0, 0.0, 0.00, true,  340.0, 3.4, 0.28, 1850, 7.5, 0.26, 0.58, 3200, 0.9, 0.09, 26.0, 0.018, false, 0.012, 6.5e7, 2.6, 4.2 },
@@ -710,7 +691,7 @@ struct Drum : Resonator {
     double rmB0 = 0, rmA1 = 0, rmA2 = 0, rmZ1 = 0, rmZ2 = 0;
     double snB0 = 0, snA1 = 0, snA2 = 0, snZ1 = 0, snZ2 = 0, snEnv = 0, snDecay = 0;
     double bendState = 0, bendDecay = 0, bendBaseScale = 1, bendSeen = 0;
-    double lastStrike = 0, strokeVel = 0.8;
+    double noiseGain = 1, maxRatio = 12;
     int bendStep = 0;
     uint32_t rng = 0x9E3779B9u;
     void applyProfile(const DrumHeadProfile& p) {
@@ -728,20 +709,23 @@ struct Drum : Resonator {
         b0 = al / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
     }
     void triggerStrike(double vel, uint32_t seed = 0) {
-        strokeVel = std::clamp(vel, 0.02, 1.0);
+        const double strokeVel = std::clamp(vel, 0.02, 1.0);
         if (seed) rng = seed | 1u;
         snEnv = (snareGain > 0) ? (brush ? 0.65 + 0.55 * strokeVel : 0.45 + 0.75 * strokeVel) : 0;
         bendState = (bendCents > 0) ? bendCents * strokeVel * strokeVel : 0;
-        bendSeen = 0;
         bendStep = 0;
-        if (brush && snareGain > 0) {
-            // Soft distributed brush attack impulse across the head
-            lastStrike = 0.02 * strokeVel;
-        }
+        if (bendState > 0 || bendSeen != 1) applyBend();
+    }
+    void applyBend() {
+        if (bendState <= .01) bendState = 0;
+        bendSeen = s88m::exp2(bendState / 600.);
+        for (int i = 0; i < n; ++i) kk[i] = kkBase[i] * bendSeen;
+        build();
     }
     void clearCouplings() {
         shZ1 = shZ2 = rmZ1 = rmZ2 = snZ1 = snZ2 = 0;
-        snEnv = 0; bendState = 0; bendSeen = 0; bendStep = 0; lastStrike = 0;
+        snEnv = 0; bendState = 0; bendSeen = 1; bendStep = 0;
+        noiseGain = std::sqrt(sr / 48000.);
         setupBiquadBP(shellHz, shellQ, shB0, shA1, shA2);
         setupBiquadBP(rimHz, rimQ, rmB0, rmA1, rmA2);
         setupBiquadBP(snareHz, snareQ, snB0, snA1, snA2);
@@ -766,17 +750,21 @@ struct Drum : Resonator {
                 const double j = besselZero(mmo, k);
                 double f = f01 * j / j01;
                 if (harmonic > 0 && mmo >= 1 && k == 1) f *= s88m::pow(f11 * R[mmo] / f, harmonic);
-                if (f > 0.45 * sr || f > 12 * f01) continue;
+                if (f > 0.45 * sr || f > maxRatio * f01) continue;
                 const double w = 2 * PI * f;
-                const double jn1 = besselJ(mmo + 1, j);
+                const auto& mode = headModes[mmo * 6 + k - 1];
+                const double jn1 = mode.nextOrder;
                 const double M = sigma * radius * radius * (mmo == 0 ? 2 * PI : PI) * 0.5 * jn1 * jn1;
                 m[n] = M; fq[n] = f; mm_[n] = mmo;
                 const double wc = 2 / dt * s88m::tan(w * dt / 2);
                 kk[n] = kkBase[n] = M * wc * wc;
                 rr[n] = 2 * M * (b1 + b3 * w * w + (mmo == 0 ? rad0 : 0));
-                ph1[n] = besselJ(mmo, j * r0);
+                // Neutral controls of the two original BUILT drums use the exact original quadrature.
+                ph1[n] = r0 == .2 + (.85 - .2) * double(.85f) ? mode.kettle :
+                         r0 == .05 + (.85 - .05) * .5 ? mode.bass :
+                         strikeShape(mmo, j * std::clamp(r0, 0., 1.));
                 ph2[n] = mmo == 0 ? 2 * PI * radius * radius * jn1 / j : 0; // the volume a unit of the mode moves
-                wo[n] = besselJ(mmo, j * 0.45) * s88m::cos(mmo * 0.7) * w;
+                wo[n] = mode.pickup * w;
                 ++n;
             }
         Cc = volume / (RHO * C_AIR * C_AIR);
@@ -803,61 +791,52 @@ struct Drum : Resonator {
         den = Yc + Y22;
         return { f01_ - Y12 * (f02_ - f0c) / den, Y11 - Y12 * Y12 / den };
     }
+    static double clean(double x) { return std::fabs(x) < 1e-30 ? 0 : x; }
     void commit(double F1) override {
         double F2 = 0, pm = 0;
         if (kettle) { pm = (f02 + Y12 * F1 - f0c) / den; F2 = -pm; }
         double s = 0, axi = 0, asym = 0;
         for (int i = 0; i < n; ++i) {
             const double vm = vf[i] + c1[i] * F1 + c2[i] * F2;
-            x[i] += dt * vm;
-            v[i] = 2 * vm - v[i];
+            x[i] = clean(x[i] + dt * vm);
+            v[i] = clean(2 * vm - v[i]);
             const double contrib = wo[i] * x[i];
             s += contrib;
             if (mm_[i] == 0) axi += contrib;
             else asym += contrib;
         }
-        if (kettle) pc = 2 * pm - pc;
+        if (kettle) pc = clean(2 * pm - pc);
         double extra = 0;
         if (shellGain > 0 && shB0 > 0) {
             const double in = axi + 0.15 * pm * radius * radius;
             const double y = shB0 * in + shZ1;
-            shZ1 = -shA1 * y + shZ2;
-            shZ2 = -shB0 * in - shA2 * y;
+            shZ1 = clean(-shA1 * y + shZ2);
+            shZ2 = clean(-shB0 * in - shA2 * y);
             extra += shellGain * y;
         }
         if (rimGain > 0 && rmB0 > 0) {
             const double rimW = r0 * r0;
             const double in = asym * rimW + F1 * 0.004 * rimW;
             const double y = rmB0 * in + rmZ1;
-            rmZ1 = -rmA1 * y + rmZ2;
-            rmZ2 = -rmB0 * in - rmA2 * y;
+            rmZ1 = clean(-rmA1 * y + rmZ2);
+            rmZ2 = clean(-rmB0 * in - rmA2 * y);
             extra += rimGain * y;
         }
         if (snareGain > 0 && snB0 > 0 && snEnv > 1e-5) {
             const double headMod = brush ? (0.85 + 0.35 * std::min(2.0, std::fabs(s))) : (0.35 + 1.45 * std::min(2.5, std::fabs(s)));
             const double wireRim = 0.65 + 0.70 * r0;
-            const double in = nextNoise() * snEnv * headMod * wireRim;
+            const double in = noiseGain * nextNoise() * snEnv * headMod * wireRim;
             const double y = snB0 * in + snZ1;
-            snZ1 = -snA1 * y + snZ2;
-            snZ2 = -snB0 * in - snA2 * y;
+            snZ1 = clean(-snA1 * y + snZ2);
+            snZ2 = clean(-snB0 * in - snA2 * y);
             extra += snareGain * y * (brush ? 0.42 : 0.32);
             snEnv *= snDecay;
         }
         lastOut = s + extra;
-        lastStrike *= 0.5;
-        if (bendCents > 0 && bendState > 0.25 && (++bendStep & 15) == 0) {
-            const double scale = s88m::pow(2.0, (2.0 * bendState) / 1200.0);
-            if (std::fabs(scale - bendSeen) > 1e-4) {
-                for (int i = 0; i < n; ++i) kk[i] = kkBase[i] * scale;
-                build();
-                bendSeen = scale;
-            }
-        } else if (bendCents > 0 && bendSeen != 1.0 && bendState <= 0.25) {
-            for (int i = 0; i < n; ++i) kk[i] = kkBase[i];
-            build();
-            bendSeen = 1.0;
+        if (bendState > 0) {
+            bendState *= bendDecay;
+            if ((++bendStep & 15) == 0 || bendState == 0) applyBend();
         }
-        if (bendState > 0) bendState *= bendDecay;
     }
     double out() const override { return lastOut * 2.0; }
     double energy() const override {

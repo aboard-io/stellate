@@ -76,6 +76,25 @@ void Studio::handOver(std::unique_ptr<Snapshot> s) {
     turns.clear();
     s->hands = std::move(hands);
     hands.clear();
+    auto attach = [&](int t, int k, const PluginSlotSpec& spec) {
+        const auto id = "t" + std::to_string(t) + (k < 0 ? ".inst" : ".p" + std::to_string(k));
+        auto slot = resolvePlugin ? resolvePlugin(id, spec) : nullptr;
+        if (!slot) {
+            slot = std::make_shared<ExternalHostSlot>();
+            slot->spec = spec;
+        }
+        const auto* m = med.find(spec.frozenMediaId);
+        if (m && m->take) slot->frozen = {nullptr, nullptr, m->frames(), double(m->rate()), m->take, eng->sampleRate()};
+        return slot;
+    };
+    for (int t = 0; t < s->song.nTracks; ++t) {
+        auto& tr = s->song.tracks[size_t(t)];
+        if (tr.extInst) tr.hosted = attach(t, -1, *tr.extInst);
+        for (int k = 0; k < tr.inserts.size(); ++k) {
+            auto& ins = tr.inserts[size_t(k)];
+            if (ins.ext) ins.hosted = attach(t, k, *ins.ext);
+        }
+    }
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
     // Reserve the missing voices, effects and incoming ROMs before the first note, even on a reused engine.
