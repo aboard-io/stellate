@@ -367,7 +367,7 @@
     /** @type {Record<string, Json>} */
     let runtimeState = clone(bp.state);
     /** @type {BuilderMode} */
-    let mode = 'design';
+    let mode = opts.initialMode === 'split' || opts.initialMode === 'code' || opts.initialMode === 'run' ? opts.initialMode : 'design';
     /** @type {PaletteTab} */
     let paletteTab = 'controls';
     /** @type {InspectorTab} */
@@ -375,10 +375,15 @@
     let searchQuery = '';
     /** @type {NodePath} */
     let selectedPath = [];
+    /** @type {Map<string, number>} */
+    const activeTabs = new Map();
     let codeDraft = kit.blueprintToSpl(bp);
     let codeError = '';
     let statusText = 'Ready';
     let playing = false;
+    let beatCount = 0;
+    let beatTimer = 0;
+    let inRule = false;
     let llmGoal = '';
     let llmPaste = '';
     /** @type {MutableBlueprint[]} */
@@ -394,17 +399,63 @@
     container.innerHTML = '';
     container.append(wrapper);
 
+    function stopBeatClock() {
+      if (beatTimer) {
+        clearInterval(beatTimer);
+        beatTimer = 0;
+      }
+      const led = wrapper.querySelector('.s88-ab-pulse');
+      if (led) led.classList.remove('is-on');
+    }
+
+    function startBeatClock() {
+      stopBeatClock();
+      const bpm = Math.max(40, Math.min(240, Number(runtimeState['bpm'] ?? 112)));
+      const stepMs = Math.max(90, Math.round(60000 / bpm / 4));
+      beatTimer = window.setInterval(() => {
+        if (!playing) { stopBeatClock(); return; }
+        beatCount++;
+        const beatPos = beatCount * 0.25;
+        const led = wrapper.querySelector('.s88-ab-pulse');
+        if (led) {
+          led.classList.toggle('is-on', beatCount % 4 === 1);
+        }
+        for (const r of bp.rules) {
+          if (r.on === 'beat') {
+            const every = Math.max(0.25, Number(r.every ?? 1));
+            const stepsPerHit = Math.max(1, Math.round(every / 0.25));
+            if (beatCount % stepsPerHit === 0) fireAction(r.action);
+          }
+        }
+        if (beatCount % 4 === 0) logAction(`Beat ${Math.round(beatPos)}`);
+      }, stepMs);
+    }
+
+    /** @param {KeyboardEvent} ev */
+    const onGlobalKey = (ev) => {
+      if (!wrapper.isConnected || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
+      const target = ev.target;
+      if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable]')) return;
+      const key = ev.key === ' ' ? 'space' : ev.key.toLowerCase();
+      const binding = bp.keys.find(k => k.key.toLowerCase() === key);
+      if (!binding) return;
+      ev.preventDefault();
+      if (binding.action.do === 'play' && playing) fireAction({ do: 'stop' });
+      else fireAction(binding.action);
+    };
+    window.addEventListener('keydown', onGlobalKey);
+
     function syncAccent() {
       wrapper.style.setProperty('--ab-accent', bp.meta.color || '#2a7fff');
     }
 
-    /** @param {AppBlueprint} nextBp */
-    function pushHistory(nextBp) {
+    /** @param {AppBlueprint} nextBp @param {boolean} [replaceState] */
+    function pushHistory(nextBp, replaceState) {
       undoStack.push(clone(bp));
       if (undoStack.length > 40) undoStack.shift();
       redoStack = [];
       bp = cloneBlueprint(kit.normalizeBlueprint(nextBp));
-      runtimeState = { ...clone(bp.state), ...runtimeState };
+      runtimeState = replaceState ? clone(bp.state) : { ...runtimeState, ...clone(bp.state) };
       codeDraft = kit.blueprintToSpl(bp);
       codeError = '';
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
@@ -416,6 +467,7 @@
       if (!prev) return;
       redoStack.push(clone(bp));
       bp = prev;
+      runtimeState = clone(bp.state);
       codeDraft = kit.blueprintToSpl(bp);
       codeError = '';
       selectedPath = [];
@@ -429,6 +481,7 @@
       if (!next) return;
       undoStack.push(clone(bp));
       bp = next;
+      runtimeState = clone(bp.state);
       codeDraft = kit.blueprintToSpl(bp);
       codeError = '';
       selectedPath = [];
@@ -444,6 +497,16 @@
         bp.state = { ...bp.state, [key]: val };
       }
       logAction(`state.${key} = ${JSON.stringify(val)}`);
+      if (!inRule) {
+        inRule = true;
+        try {
+          for (const r of bp.rules) {
+            if (r.on === 'change' && r.key === key) fireAction(r.action);
+          }
+        } finally {
+          inRule = false;
+        }
+      }
     }
 
     /** @param {string} text */
@@ -460,6 +523,8 @@
       if (!act) return;
       if (act.do === 'play') {
         playing = true;
+        if (act.bpm !== undefined) runtimeState['bpm'] = act.bpm;
+        startBeatClock();
         if (typeof opts.onPlay === 'function') opts.onPlay(cloneBlueprint(bp), clone(runtimeState));
         logAction(`Play (${act.bpm ?? Number(runtimeState['bpm'] ?? 112)} BPM)`);
         render();
@@ -467,6 +532,7 @@
       }
       if (act.do === 'stop') {
         playing = false;
+        stopBeatClock();
         if (typeof opts.onStop === 'function') opts.onStop();
         logAction('Stopped');
         render();
@@ -478,6 +544,16 @@
         const vel = Number(act.vel ?? 96);
         if (typeof opts.onPlayNote === 'function') opts.onPlayNote(vid, midi, vel, cloneBlueprint(bp), clone(runtimeState));
         logAction(`Note ${vid} · MIDI ${midi}`);
+        return;
+      }
+      if (act.do === 'chord') {
+        const vid = act.voiceId || bp.voices[0]?.id || 'main';
+        const notes = Array.isArray(act.notes) ? act.notes : [60, 64, 67];
+        const vel = Number(act.vel ?? 88);
+        if (typeof opts.onPlayNote === 'function') {
+          notes.forEach(n => opts.onPlayNote?.(vid, Number(n), vel, cloneBlueprint(bp), clone(runtimeState)));
+        }
+        logAction(`Chord ${vid} · [${notes.join(', ')}]`);
         return;
       }
       if (act.do === 'export') {
@@ -628,7 +704,7 @@
         return false;
       }
       codeError = '';
-      pushHistory(parsed.blueprint);
+      pushHistory(parsed.blueprint, true);
       statusText = 'Applied SPL source to visual canvas';
       return true;
     }
@@ -811,9 +887,20 @@
         );
       }
       if (k === 'view_physics') {
-        return el('div', null,
+        const scene = node.scene || 'drop';
+        return el('div', {
+          style: 'cursor:pointer',
+          title: 'Click to trigger physics impact rules',
+          onClick(e) {
+            e.stopPropagation();
+            const hits = bp.rules.filter(r => r.on === 'impact');
+            if (hits.length) hits.forEach(r => fireAction(r.action));
+            else fireAction({ do: 'note', voiceId: bp.voices[0]?.id || 'main', midi: 64, vel: 108 });
+            logAction(`Impact triggered (${scene})`);
+          },
+        },
           el('div', { class: 's88-ab-preview-title' }, node.title || 'Physics Stage'),
-          makePhysicsGraphic(node.scene || 'drop'),
+          makePhysicsGraphic(scene),
         );
       }
       if (k === 'view_factory') {
@@ -845,9 +932,63 @@
         );
       }
       if (k === 'view_scope') {
+        const modeLabel = node.mode || 'wave';
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || 'Scope'),
-          makeLabGraphic('MODLAB'),
+          modeLabel === 'spectrum' ? makeLabGraphic('FREQLAB') : makeLabGraphic('MODLAB'),
+        );
+      }
+      if (k === 'view_sampler') {
+        const maxSec = Number(node.maxSeconds ?? 4);
+        return el('div', null,
+          el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px' },
+            el('div', { class: 's88-ab-preview-title', style: 'margin:0' }, node.title || 'Sampler'),
+            el('button', {
+              type: 'button',
+              class: 's88-ab-btn is-sm is-hot',
+              onClick(e) { e.stopPropagation(); logAction(`Armed ${maxSec}s sample capture`); },
+            }, `Rec (${maxSec}s)`),
+          ),
+          makeLabGraphic('LOOPLAB'),
+        );
+      }
+      if (k === 'view_mixer') {
+        const voices = bp.voices.length ? bp.voices : [{ kind: 'synth', id: 'main', name: 'Main', preset: 'Keys', cutoff: 70, res: 20, drive: 0 }];
+        return el('div', null,
+          el('div', { class: 's88-ab-preview-title' }, node.title || 'Mixer'),
+          el('div', { class: 's88-ab-mixer' },
+            voices.map(v => {
+              const lk = `mix_${v.id}`;
+              const lv = typeof runtimeState[lk] === 'number' ? runtimeState[lk] : 82;
+              return el('div', { class: 's88-ab-strip' },
+                el('strong', null, v.name.slice(0, 10)),
+                el('input', {
+                  type: 'range',
+                  min: 0,
+                  max: 100,
+                  value: lv,
+                  'aria-label': `${v.name} level`,
+                  onInput(e) {
+                    if (e.target instanceof HTMLInputElement) setStateValue(lk, Number(e.target.value));
+                  },
+                }),
+                el('span', { class: 's88-ab-preview-meta' }, `${Math.round(Number(lv))}%`),
+              );
+            }),
+          ),
+        );
+      }
+      if (k === 'view_stage') {
+        return el('div', null,
+          el('div', { class: 's88-ab-preview-title' }, node.title || 'Acoustic Stage'),
+          svgEl('svg', { class: 's88-ab-svg-box', viewBox: '0 0 200 64', role: 'img', 'aria-label': 'Acoustic room stage' },
+            svgEl('rect', { x: 14, y: 8, width: 172, height: 48, rx: 6, fill: 'none', stroke: '#4b5563', 'stroke-width': 1.5 }),
+            svgEl('circle', { cx: 64, cy: 32, r: 9, fill: '#f59e0b', opacity: '0.85' }),
+            svgEl('circle', { cx: 136, cy: 32, r: 6, fill: '#38bdf8' }),
+            svgEl('line', { x1: 73, y1: 32, x2: 130, y2: 32, stroke: '#94a3b8', 'stroke-dasharray': '3 3', 'stroke-width': 1.2 }),
+            svgEl('text', { x: 64, y: 51, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 7, 'font-family': 'ui-monospace, Menlo, monospace' }, 'SRC'),
+            svgEl('text', { x: 136, y: 51, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 7, 'font-family': 'ui-monospace, Menlo, monospace' }, 'MIC'),
+          ),
         );
       }
       if (k === 'view_chords') {
@@ -946,11 +1087,23 @@
         );
       } else if (node.kind === 'tabs') {
         const tabs = Array.isArray(node.tabs) ? node.tabs : [];
-        body = el('div', { class: 's88-ab-container-col' },
-          tabs.map((tab, i) => el('div', { class: 's88-ab-card' },
-            el('div', { class: 's88-ab-preview-meta' }, `Tab: ${tab.label}`),
-            renderNode(tab.body, [...path, 'tabs', i, 'body'], interactive),
-          )),
+        const tk = pathKey(path) || 'root';
+        const curIdx = Math.max(0, Math.min(Math.max(0, tabs.length - 1), activeTabs.get(tk) ?? 0));
+        const activeTab = tabs[curIdx];
+        body = el('div', null,
+          el('div', { class: 's88-ab-tabs-bar', role: 'tablist' },
+            tabs.map((tab, i) => el('button', {
+              type: 'button',
+              role: 'tab',
+              'aria-selected': String(i === curIdx),
+              onClick(e) {
+                e.stopPropagation();
+                activeTabs.set(tk, i);
+                render();
+              },
+            }, tab.label)),
+          ),
+          activeTab ? renderNode(activeTab.body, [...path, 'tabs', curIdx, 'body'], interactive) : null,
         );
       } else {
         body = renderNodePreview(node, interactive);
@@ -1494,6 +1647,12 @@
         'aria-label': 'Synchronized SPL App Code',
         spellcheck: 'false',
         onInput(e) { if (e.target instanceof HTMLTextAreaElement) codeDraft = e.target.value; },
+        onKeydown(e) {
+          if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            applyCode(codeDraft);
+          }
+        },
       });
       if (codeTextarea instanceof HTMLTextAreaElement) codeTextarea.value = codeDraft;
 
@@ -1502,9 +1661,25 @@
           el('strong', { style: 'font-size:12px' }, 'app.spl'),
           el('span', { class: 's88-ab-tag' }, 'use "app"'),
           el('div', { class: 's88-ab-spacer' }),
+          el('button', {
+            type: 'button',
+            class: 's88-ab-btn is-sm',
+            onClick() {
+              const p = kit.parseSplApp(codeDraft);
+              if (p.ok && p.blueprint) {
+                codeDraft = kit.blueprintToSpl(p.blueprint);
+                codeError = '';
+                render();
+                logAction('Formatted app.spl');
+              } else {
+                codeError = p.errors.join(' · ') || 'Cannot format invalid SPL.';
+                render();
+              }
+            },
+          }, 'Format'),
           el('button', { type: 'button', class: 's88-ab-btn is-sm is-primary', onClick() { applyCode(codeDraft); } }, t('spl-builder-apply-spl')),
         ),
-        codeError ? el('div', { class: 's88-ab-err', role: 'alert' }, codeError) : el('div', { class: 's88-ab-ok' }, validation.ok ? 'Valid SPL App blueprint' : validation.errors.join(' · ')),
+        codeError ? el('div', { class: 's88-ab-err', role: 'alert' }, codeError) : el('div', { class: 's88-ab-ok' }, validation.ok ? 'Valid SPL App blueprint · ⌘/Ctrl+Enter to apply' : validation.errors.join(' · ')),
         codeTextarea,
       );
 
@@ -1526,8 +1701,9 @@
       );
 
       const status = el('footer', { class: 's88-ab-status' },
+        el('span', { class: `s88-ab-pulse ${playing ? 'is-on' : ''}`, 'aria-hidden': 'true' }),
         el('span', { class: 's88-ab-status-msg' }, statusText),
-        el('span', null, `· ${bp.voices.length} voices · ${bp.fx.length} FX labs · ${palette.kits.length || 25} SDK kits`),
+        el('span', null, `· ${bp.voices.length} voices · ${bp.fx.length} FX labs · ${bp.rules.length} rules · ${palette.kits.length || 25} SDK kits`),
         el('div', { class: 's88-ab-spacer' }),
         el('span', null, validation.ok ? 'OK' : `${validation.errors.length} issue(s)`),
       );
@@ -1545,10 +1721,15 @@
       setBlueprint: (nextBp) => {
         selectedPath = [];
         runtimeState = clone(nextBp.state);
-        pushHistory(cloneBlueprint(nextBp));
+        pushHistory(cloneBlueprint(nextBp), true);
       },
       setMode: (nextMode) => { mode = nextMode; render(); },
-      dispose: () => { wrapper.remove(); },
+      dispose: () => {
+        playing = false;
+        stopBeatClock();
+        window.removeEventListener('keydown', onGlobalKey);
+        wrapper.remove();
+      },
     };
   }
 

@@ -8,14 +8,18 @@ import { SPLKit, StudioKit } from '../kits/index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('loadSdkPalette exposes all 25 kits, 10 Effect Labs, components, and 6 templates', async () => {
+test('loadSdkPalette exposes all 25 kits, 10 Effect Labs, components, and 9 templates', async () => {
   const palette = await SPLKit.loadSdkPalette();
   assert.equal(palette.kits.length, 25);
   assert.equal(palette.labs.length, 10);
   assert.ok(palette.labs.includes('VERBLAB'));
   assert.ok(palette.labs.includes('LOOPLAB'));
   assert.ok(palette.components.length >= 25);
-  assert.equal(palette.templates.length, 6);
+  assert.equal(palette.templates.length, 9);
+  const templateIds = new Set(palette.templates.map(t => t.id));
+  assert.ok(templateIds.has('orbital-choir-cathedral'));
+  assert.ok(templateIds.has('euclidean-acid-machine'));
+  assert.ok(templateIds.has('glass-physics-poly-opera'));
   const kitIds = new Set(palette.kits.map(k => k.id));
   assert.ok(kitIds.has('app-kit'));
   assert.ok(kitIds.has('spl-kit'));
@@ -24,7 +28,7 @@ test('loadSdkPalette exposes all 25 kits, 10 Effect Labs, components, and 6 temp
   assert.ok(kitIds.has('physics-kit'));
 });
 
-test('blueprintToSpl <-> parseSplApp round-trips all 6 starter templates cleanly', async () => {
+test('blueprintToSpl <-> parseSplApp round-trips all 9 starter templates cleanly', async () => {
   for (const tpl of SPLKit.APP_TEMPLATES) {
     const spl = SPLKit.blueprintToSpl(tpl.blueprint);
     assert.match(spl, /^use "app"/m);
@@ -35,6 +39,100 @@ test('blueprintToSpl <-> parseSplApp round-trips all 6 starter templates cleanly
     assert.ok(parsed.blueprint);
     assert.deepEqual(parsed.blueprint, tpl.blueprint, `Round-trip mismatch for ${tpl.id}`);
   }
+});
+
+test('parseSplApp evaluates procedural SPL (let, def, for, if, arithmetic, fx_chain) identically to S88Spl', async () => {
+  const procedural = `
+use "app"
+let base_bpm = 70 + 4
+let shimmer_mix = 30 + 18
+def lab_card(title, lab)
+  return card(title, view_lab(title + " Lab", lab))
+end
+let labs = ["VERBLAB", "PITCHLAB", "DELAYLAB", "MODLAB"]
+let lab_cards = []
+for lab in labs
+  lab_cards = push(lab_cards, lab_card(lower(lab), lab))
+end
+let steps = []
+for i in 0..16
+  if i % 3 == 0
+    steps = push(steps, 1)
+  else
+    steps = push(steps, 0)
+  end
+end
+let meta = app_meta("proc-cathedral", "Procedural Cathedral", "Built with loops and helpers.", "instrument", "#7c5cff", ["app-kit", "effect-kit", "spl-kit"])
+let state = {bpm: base_bpm, shimmer: shimmer_mix, steps: steps}
+let voices = [factory_voice("choir", "Glass Choir", "Soprano, sung", "Bowed glass, sampled", clamp(62, 0, 100), "Bell")]
+let fx = fx_chain([
+  fx_lab("verb", "VERBLAB", shimmer_mix, {decay: 88}),
+  fx_lab("pitch", "PITCHLAB", 24, {shift: 12})
+])
+let layout = tabs_view([
+  tab_item("Grid", grid_view(2, lab_cards)),
+  tab_item("Seq", col([ui_steps("steps", "Euclid 3", len(steps), steps)]))
+])
+let rules = [on_beat(1, act_note("choir", 60, 96))]
+let bindings = [on_key("space", act_play(base_bpm))]
+return app_def(meta, state, voices, fx, layout, rules, bindings)
+`;
+  const parsed = SPLKit.parseSplApp(procedural);
+  assert.equal(parsed.ok, true, parsed.errors.join(', '));
+  assert.ok(parsed.blueprint);
+  assert.equal(parsed.blueprint.state['bpm'], 74);
+  assert.equal(parsed.blueprint.state['shimmer'], 48);
+  assert.equal(parsed.blueprint.fx.length, 2);
+  assert.equal(parsed.blueprint.layout.kind, 'tabs');
+  assert.equal(parsed.blueprint.layout.tabs?.length, 2);
+  assert.equal(parsed.blueprint.layout.tabs?.[0]?.body.items?.length, 4);
+
+  // Run the same script inside the real S88Spl VM runtime!
+  const appLib = fs.readFileSync(path.join(ROOT, 'ui/spl/libraries/app.spl'), 'utf8');
+  /**
+   * @typedef {{
+   *   song: () => Readonly<Record<string, string>>,
+   *   has: () => boolean,
+   *   check: () => string[],
+   *   exec: () => boolean,
+   *   whyNot: () => string,
+   *   lib: (n: string) => string | null
+   * }} SplVmHost
+   * @typedef {{
+   *   window?: SplVmCtx,
+   *   S88Spl?: { run: (src: string, host: SplVmHost) => Promise<{ ok: boolean; error?: string; out: string[] }> },
+   *   console: Console
+   * }} SplVmCtx
+   */
+  /** @type {SplVmCtx} */
+  const vmCtx = { console };
+  vmCtx.window = vmCtx;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl.js'), 'utf8'), vmCtx);
+  const splRuntime = vmCtx.S88Spl;
+  assert.ok(splRuntime);
+  const host = {
+    song: () => ({}),
+    has: () => false,
+    check: () => [],
+    exec: () => true,
+    whyNot: () => '',
+    lib: (/** @type {string} */ n) => (n === 'app' ? appLib : null),
+  };
+  const wrapped = 'use "app"\ndef __build()\n' + procedural.split('\n').filter(l => !/^use "app"/.test(l)).map(l => '  ' + l).join('\n') + '\nend\nsay __build()';
+  const vmRes = await splRuntime.run(wrapped, host);
+  assert.equal(vmRes.ok, true, vmRes.error || 'S88Spl failed');
+
+  // Guard rails: division by zero and unknown call fail cleanly.
+  assert.equal(SPLKit.parseSplApp('use "app"\nlet x = 1 / 0\nreturn x').ok, false);
+  assert.equal(SPLKit.parseSplApp('use "app"\nreturn nope_fn()').ok, false);
+});
+
+test('apps/app-builder/main.mjs uses the real audioSession API', () => {
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'apps/app-builder/main.mjs'), 'utf8');
+  assert.ok(mainSrc.includes('audio.unlock()'));
+  assert.ok(mainSrc.includes('audio.render('));
+  assert.ok(mainSrc.includes('audio.exportWave('));
+  assert.ok(!mainSrc.includes('audio?.note('), 'audioSession does not expose .note()');
 });
 
 test('validateBlueprint catches invalid ids, unknown labs, duplicate voices, and dangling voiceId refs', () => {
@@ -66,7 +164,9 @@ test('blueprintToAppBundle produces a valid StudioKit manifest and standalone fi
   assert.ok(bundle.files['app.json'].includes(tpl.blueprint.meta.id));
   assert.ok(bundle.files['app.spl'].includes('use "app"'));
   assert.ok(bundle.files['main.mjs'].includes('createApp'));
+  assert.ok(bundle.files['main.mjs'].includes("initialMode: 'run'"));
   assert.ok(bundle.files['index.html'].includes('spl-builder.css'));
+  assert.ok(bundle.files['index.html'].includes('spl-builder.js'));
 });
 
 test('buildLlmPrompt includes app title, lab list, helper docs, and SPL source', async () => {
@@ -78,6 +178,7 @@ test('buildLlmPrompt includes app title, lab list, helper docs, and SPL source',
   assert.match(prompt, /Add DELAYLAB strip/);
   assert.match(prompt, /DELAYLAB/);
   assert.match(prompt, /factory_voice/);
+  assert.match(prompt, /bindings/);
   assert.match(prompt, /```spl/);
 });
 

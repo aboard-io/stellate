@@ -27,6 +27,7 @@ export interface S88SplBuilderOptions {
   readonly palette?: SdkPalette;
   readonly initialBlueprint?: AppBlueprint;
   readonly initialSpl?: string;
+  readonly initialMode?: 'design' | 'split' | 'code' | 'run';
   readonly workshop?: S88SplBuilderWorkshopApi | null;
   readonly t?: (key: string, vars?: Readonly<Record<string, string | number | boolean>>) => string;
   readonly onSplChange?: (spl: string, bp: AppBlueprint) => void;

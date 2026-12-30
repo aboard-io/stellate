@@ -460,6 +460,9 @@ async function make() {
     ['score-harmony-coach', msg('spl-app-starter-score-name'), msg('spl-app-starter-score-about')],
     ['foley-physics-stage', msg('spl-app-starter-foley-name'), msg('spl-app-starter-foley-about')],
     ['beat-fx-workbench', msg('spl-app-starter-beat-name'), msg('spl-app-starter-beat-about')],
+    ['orbital-choir-cathedral', msg('spl-app-starter-orbital-name'), msg('spl-app-starter-orbital-about')],
+    ['euclidean-acid-machine', msg('spl-app-starter-acid-name'), msg('spl-app-starter-acid-about')],
+    ['glass-physics-poly-opera', msg('spl-app-starter-opera-name'), msg('spl-app-starter-opera-about')],
     ['blank-app', msg('spl-app-starter-blank-name'), msg('spl-app-starter-blank-about')],
   ];
   for (const [sid, sname, sabout] of appStarters) {

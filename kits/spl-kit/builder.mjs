@@ -657,6 +657,269 @@ export const APP_TEMPLATES = Object.freeze([
       keys: [],
     },
   },
+  {
+    id: 'orbital-choir-cathedral',
+    name: 'Orbital Choir Cathedral',
+    about: '3-tab cathedral blending sung soprano, bowed glass, and a physical plate through four Effect Labs.',
+    color: '#7c5cff',
+    tags: ['instrument-kit', 'notation-kit', 'physics-kit', 'effect-kit'],
+    blueprint: {
+      kind: 'app',
+      meta: {
+        id: 'orbital-choir-cathedral',
+        title: 'Orbital Choir Cathedral',
+        about: 'Sung soprano, bowed glass, and resonant plate suspended in a four-lab cathedral.',
+        shell: 'instrument',
+        color: '#7c5cff',
+        kits: ['app-kit', 'instrument-kit', 'model-kit', 'notation-kit', 'physics-kit', 'effect-kit', 'room-kit', 'spl-kit', 'audio-kit'],
+      },
+      state: { bpm: 74, blend: 62, shimmer: 48, plateRing: 88, prog: 'i - VI - III - VII', key: 'A', lyrics: 'lux aeterna' },
+      voices: [
+        { kind: 'factory', id: 'choir', name: 'Glass Choir', voiceA: 'Soprano, sung', voiceB: 'Bowed glass, sampled', blend: 62, resonator: 'Bell' },
+        { kind: 'model', id: 'plate', name: 'Cathedral Plate', exciter: 'bow', body: 'plate.free', radiator: 'room', touch: 44, ring: 88 },
+        { kind: 'rack', id: 'drone', name: 'Sub Halo', modules: ['VCO', 'CHORUS', 'SVF', 'VCA'], cables: ['VCO>CHORUS', 'CHORUS>SVF', 'SVF>VCA'] },
+      ],
+      fx: [
+        { kind: 'lab', id: 'verb', lab: 'VERBLAB', mix: 48, params: { decay: 88, size: 94, damp: 22 } },
+        { kind: 'lab', id: 'pitch', lab: 'PITCHLAB', mix: 26, params: { shift: 12 } },
+        { kind: 'lab', id: 'echo', lab: 'DELAYLAB', mix: 32, params: { time: 68, feedback: 52 } },
+        { kind: 'lab', id: 'mod', lab: 'MODLAB', mix: 22, params: { rate: 18, depth: 36 } },
+      ],
+      layout: {
+        kind: 'tabs',
+        tabs: [
+          {
+            label: 'Stage',
+            body: {
+              kind: 'col',
+              items: [
+                { kind: 'view_transport', title: 'Cathedral Clock', bpm: 74 },
+                {
+                  kind: 'row',
+                  items: [
+                    { kind: 'view_physics', title: 'Orbital Pendulum', scene: 'orbit' },
+                    { kind: 'view_stage', title: 'Cathedral Mics' },
+                  ],
+                },
+                {
+                  kind: 'row',
+                  items: [
+                    { kind: 'view_factory', title: 'Glass Choir', voiceId: 'choir' },
+                    { kind: 'view_scope', title: 'Halo Scope', mode: 'spectrum' },
+                  ],
+                },
+              ],
+            },
+          },
+          {
+            label: 'Choir',
+            body: {
+              kind: 'col',
+              items: [
+                { kind: 'view_score', title: 'Cantus Firmus', clef: 'treble', bars: 8 },
+                {
+                  kind: 'row',
+                  items: [
+                    { kind: 'view_fifths', title: 'Modal Ring', key: 'A' },
+                    { kind: 'view_chords', title: 'Progression', prog: 'i - VI - III - VII' },
+                  ],
+                },
+                { kind: 'field', key: 'lyrics', label: 'Choir Lyrics', value: 'lux aeterna', placeholder: 'Latin syllables…' },
+                { kind: 'keyboard', key: 'notes', label: 'Choir Manuals', low: 48, octaves: 2 },
+              ],
+            },
+          },
+          {
+            label: 'Labs',
+            body: {
+              kind: 'col',
+              items: [
+                { kind: 'view_rack', title: 'Sub Halo Skiff', voiceId: 'drone' },
+                {
+                  kind: 'grid',
+                  cols: 2,
+                  items: [
+                    { kind: 'view_lab', title: 'Verb Lab', lab: 'VERBLAB' },
+                    { kind: 'view_lab', title: 'Pitch Lab', lab: 'PITCHLAB' },
+                    { kind: 'view_lab', title: 'Delay Lab', lab: 'DELAYLAB' },
+                    { kind: 'view_lab', title: 'Mod Lab', lab: 'MODLAB' },
+                  ],
+                },
+                { kind: 'view_mixer', title: 'Choir Bus' },
+                { kind: 'view_export', title: 'Bounce', formats: ['wav', 'midi', 'spl', 'app'] },
+              ],
+            },
+          },
+        ],
+      },
+      rules: [
+        { on: 'beat', every: 4, action: { do: 'chord', voiceId: 'choir', notes: [57, 60, 64, 69], vel: 88 } },
+        { on: 'impact', source: 'plate', action: { do: 'note', voiceId: 'plate', midi: 69, vel: 108 } },
+        { on: 'change', key: 'blend', action: { do: 'set', key: 'shimmer', value: 68 } },
+      ],
+      keys: [
+        { key: 'space', action: { do: 'play', bpm: 74 } },
+        { key: 'c', action: { do: 'chord', voiceId: 'choir', notes: [57, 60, 64, 69], vel: 90 } },
+      ],
+    },
+  },
+  {
+    id: 'euclidean-acid-machine',
+    name: 'Euclidean Acid Machine',
+    about: '303-inspired modular acid rig, mallet drumhead, and FM sub wired through four mastering/FX Labs.',
+    color: '#059669',
+    tags: ['studio-kit', 'effect-kit', 'analysis-kit', 'model-kit'],
+    blueprint: {
+      kind: 'app',
+      meta: {
+        id: 'euclidean-acid-machine',
+        title: 'Euclidean Acid Machine',
+        about: 'Acid rack, drumhead, and sub bass through BEATLAB, FILTERLAB, FUZZLAB, and LIMITLAB.',
+        shell: 'instrument',
+        color: '#059669',
+        kits: ['app-kit', 'studio-kit', 'model-kit', 'effect-kit', 'analysis-kit', 'room-kit', 'control-kit', 'spl-kit', 'audio-kit'],
+      },
+      state: { bpm: 138, cutoff: 58, res: 76, drive: 48, mode: 'Euclid 5/16', accent: true, steps: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0] },
+      voices: [
+        { kind: 'rack', id: 'acid', name: 'Acid 303 Skiff', modules: ['VCO', 'LADDER', 'FOLD', 'ENV', 'VCA'], cables: ['VCO>LADDER', 'LADDER>FOLD', 'ENV>LADDER', 'FOLD>VCA'] },
+        { kind: 'model', id: 'kick', name: 'Punch Drum', exciter: 'mallet', body: 'drum', radiator: 'air', touch: 82, ring: 30 },
+        { kind: 'synth', id: 'sub', name: 'FM Sub', preset: 'Sub sine', cutoff: 38, res: 18, drive: 24 },
+      ],
+      fx: [
+        { kind: 'lab', id: 'beat', lab: 'BEATLAB', mix: 62, params: { swing: 16, punch: 78 } },
+        { kind: 'lab', id: 'filt', lab: 'FILTERLAB', mix: 100, params: { cutoff: 58, res: 76 } },
+        { kind: 'lab', id: 'fuzz', lab: 'FUZZLAB', mix: 44, params: { drive: 48, tone: 62 } },
+        { kind: 'lab', id: 'lim', lab: 'LIMITLAB', mix: 100, params: { ceiling: 94, release: 28 } },
+      ],
+      layout: {
+        kind: 'col',
+        items: [
+          { kind: 'view_transport', title: 'Acid Clock', bpm: 138 },
+          {
+            kind: 'row',
+            items: [
+              { kind: 'choice', key: 'mode', label: 'Pattern', options: ['Euclid 5/16', 'Euclid 7/16', 'Acid Slide'], value: 'Euclid 5/16' },
+              { kind: 'toggle', key: 'accent', label: 'Accent Drive', value: true },
+            ],
+          },
+          { kind: 'steps', key: 'steps', label: 'Euclidean Acid Grid', count: 16, value: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0] },
+          {
+            kind: 'row',
+            items: [
+              { kind: 'xy', x: 'cutoff', y: 'res', label: 'Squeltch XY' },
+              { kind: 'view_scope', title: 'Acid Scope', mode: 'wave' },
+            ],
+          },
+          {
+            kind: 'grid',
+            cols: 2,
+            items: [
+              { kind: 'view_lab', title: 'Beat Lab', lab: 'BEATLAB' },
+              { kind: 'view_lab', title: 'Filter Lab', lab: 'FILTERLAB' },
+              { kind: 'view_lab', title: 'Fuzz Lab', lab: 'FUZZLAB' },
+              { kind: 'view_lab', title: 'Limit Lab', lab: 'LIMITLAB' },
+            ],
+          },
+          { kind: 'view_mixer', title: 'Acid Mixer' },
+        ],
+      },
+      rules: [
+        { on: 'beat', every: 0.25, action: { do: 'note', voiceId: 'acid', midi: 45, vel: 108 } },
+        { on: 'beat', every: 1, action: { do: 'note', voiceId: 'kick', midi: 36, vel: 118 } },
+        { on: 'change', key: 'accent', action: { do: 'set', key: 'drive', value: 72 } },
+      ],
+      keys: [
+        { key: 'space', action: { do: 'play', bpm: 138 } },
+        { key: 'a', action: { do: 'note', voiceId: 'acid', midi: 45, vel: 116 } },
+        { key: 'k', action: { do: 'note', voiceId: 'kick', midi: 36, vel: 120 } },
+      ],
+    },
+  },
+  {
+    id: 'glass-physics-poly-opera',
+    name: 'Glass Physics Poly-Opera',
+    about: 'Collision-driven acoustic opera combining physics impacts, live sampler capture, SMuFL score, and looper.',
+    color: '#e11d48',
+    tags: ['physics-kit', 'sampling-kit', 'notation-kit', 'effect-kit'],
+    blueprint: {
+      kind: 'app',
+      meta: {
+        id: 'glass-physics-poly-opera',
+        title: 'Glass Physics Poly-Opera',
+        about: 'Drop glass props into a resonant theater scored by cascading physics impacts and loops.',
+        shell: 'instrument',
+        color: '#e11d48',
+        kits: ['app-kit', 'physics-kit', 'sampling-kit', 'notation-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'publish-kit', 'spl-kit', 'audio-kit'],
+      },
+      state: { bpm: 98, gravity: 72, loopMix: 54, libretto: 'o glass heart' },
+      voices: [
+        { kind: 'factory', id: 'aria', name: 'Glass Aria', voiceA: 'Bowed glass, sampled', voiceB: 'Harp, model', blend: 50, resonator: 'Bell' },
+        { kind: 'model', id: 'chime', name: 'Marimba Bar', exciter: 'mallet', body: 'bar', radiator: 'body', touch: 66, ring: 74 },
+      ],
+      fx: [
+        { kind: 'lab', id: 'loop', lab: 'LOOPLAB', mix: 54, params: { length: 4, feedback: 70 } },
+        { kind: 'lab', id: 'freq', lab: 'FREQLAB', mix: 80, params: { tilt: 58 } },
+        { kind: 'lab', id: 'echo', lab: 'DELAYLAB', mix: 36, params: { time: 52, feedback: 46 } },
+        { kind: 'lab', id: 'hall', lab: 'VERBLAB', mix: 42, params: { decay: 66, size: 78 } },
+      ],
+      layout: {
+        kind: 'tabs',
+        tabs: [
+          {
+            label: 'Theater',
+            body: {
+              kind: 'col',
+              items: [
+                {
+                  kind: 'row',
+                  items: [
+                    { kind: 'view_physics', title: 'Drop Stage', scene: 'pendulum' },
+                    { kind: 'view_sampler', title: 'Voice Capture', maxSeconds: 4 },
+                  ],
+                },
+                {
+                  kind: 'grid',
+                  cols: 2,
+                  items: [
+                    { kind: 'slider', key: 'gravity', label: 'Gravity', min: 10, max: 100, step: 1, value: 72 },
+                    { kind: 'slider', key: 'loopMix', label: 'Loop Feedback', min: 0, max: 100, step: 1, value: 54 },
+                  ],
+                },
+                { kind: 'field', key: 'libretto', label: 'Libretto', value: 'o glass heart', placeholder: 'Enter sung words…' },
+                { kind: 'button', label: 'Trigger Glass Drop', action: { do: 'chord', voiceId: 'aria', notes: [60, 67, 72, 76], vel: 112 } },
+              ],
+            },
+          },
+          {
+            label: 'Score & Mix',
+            body: {
+              kind: 'col',
+              items: [
+                { kind: 'view_score', title: 'Opera Score', clef: 'grand', bars: 6 },
+                {
+                  kind: 'row',
+                  items: [
+                    { kind: 'view_lab', title: 'Loop Lab', lab: 'LOOPLAB' },
+                    { kind: 'view_lab', title: 'Freq Lab', lab: 'FREQLAB' },
+                  ],
+                },
+                { kind: 'view_mixer', title: 'Pit Orchestra' },
+                { kind: 'view_export', title: 'Archive', formats: ['wav', 'midi', 'spl', 'app'] },
+              ],
+            },
+          },
+        ],
+      },
+      rules: [
+        { on: 'impact', source: 'chime', action: { do: 'note', voiceId: 'chime', midi: 72, vel: 110 } },
+        { on: 'impact', source: 'aria', action: { do: 'chord', voiceId: 'aria', notes: [64, 67, 71], vel: 94 } },
+        { on: 'beat', every: 2, action: { do: 'note', voiceId: 'aria', midi: 60, vel: 88 } },
+      ],
+      keys: [
+        { key: 'd', action: { do: 'note', voiceId: 'chime', midi: 74, vel: 114 } },
+      ],
+    },
+  },
 ]);
 
 /**
@@ -1010,6 +1273,15 @@ export function normalizeBlueprint(raw) {
       })
     : [];
 
+  const fxChainItems = typeof fxRaw === 'object' && fxRaw !== null && !Array.isArray(fxRaw) && Reflect.get(fxRaw, 'kind') === 'fx_chain'
+    ? Reflect.get(fxRaw, 'items')
+    : null;
+  const fxSource = Array.isArray(fxChainItems)
+    ? fxChainItems
+    : Array.isArray(fxRaw)
+      ? fxRaw
+      : [];
+
   return {
     kind: 'app',
     meta: {
@@ -1022,7 +1294,7 @@ export function normalizeBlueprint(raw) {
     },
     state: cloneJsonRecord(f.get('state')),
     voices: Array.isArray(voicesRaw) ? voicesRaw.map(normalizeVoice) : [],
-    fx: Array.isArray(fxRaw) ? fxRaw.map(normalizeFx) : [],
+    fx: fxSource.map(normalizeFx),
     layout: normalizeLayout(f.get('layout')),
     rules: Array.isArray(rulesRaw) ? rulesRaw.map(normalizeRule).filter(r => r !== null) : [],
     keys,
@@ -1313,8 +1585,15 @@ function callAppBuiltin(name, args) {
   switch (name) {
     case 'app_meta':
       return { id: s(0, 'my-spl-app'), title: s(1, 'Untitled App'), about: s(2, ''), shell: s(3, 'instrument'), color: s(4, '#2a7fff'), kits: arr(5) };
-    case 'app_def':
-      return { kind: 'app', meta: rec(0), state: rec(1), voices: arr(2), fx: arr(3), layout: rec(4), rules: arr(5), keys: arr(6) };
+    case 'app_def': {
+      const fxArg = a(3);
+      const fxVal = Array.isArray(fxArg)
+        ? fxArg.filter(isJson)
+        : (typeof fxArg === 'object' && fxArg !== null && !Array.isArray(fxArg) && Reflect.get(fxArg, 'kind') === 'fx_chain'
+            ? cloneJsonRecord(fxArg)
+            : []);
+      return { kind: 'app', meta: rec(0), state: rec(1), voices: arr(2), fx: fxVal, layout: rec(4), rules: arr(5), keys: arr(6) };
+    }
     case 'row': return { kind: 'row', items: arr(0) };
     case 'col': return { kind: 'col', items: arr(0) };
     case 'card': return { kind: 'card', title: s(0, 'Section'), body: rec(1) };
@@ -1370,16 +1649,17 @@ function callAppBuiltin(name, args) {
 }
 
 /**
- * Tokenize a subset of SPL expressions for safe pure-JS parsing.
+ * Tokenize SPL app scripts for safe pure-JS evaluation (zero eval / zero Function).
  * @param {string} src
- * @returns {Array<{ t: 'str' | 'num' | 'id' | 'sym', v: string }>}
+ * @returns {Array<{ t: 'str' | 'num' | 'id' | 'sym' | 'op', v: string }>}
  */
 function tokenizeSpl(src) {
-  /** @type {Array<{ t: 'str' | 'num' | 'id' | 'sym', v: string }>} */
+  /** @type {Array<{ t: 'str' | 'num' | 'id' | 'sym' | 'op', v: string }>} */
   const tokens = [];
   let i = 0;
   while (i < src.length) {
     const ch = src[i] ?? '';
+    const nextCh = src[i + 1] ?? '';
     if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') { i++; continue; }
     if (ch === '#') { while (i < src.length && src[i] !== '\n') i++; continue; }
     if (ch === '"') {
@@ -1404,9 +1684,13 @@ function tokenizeSpl(src) {
       i = j + 1;
       continue;
     }
-    if ((ch >= '0' && ch <= '9') || (ch === '-' && (src[i + 1] ?? '') >= '0' && (src[i + 1] ?? '') <= '9')) {
+    if (ch >= '0' && ch <= '9') {
       let j = i + 1;
-      while (j < src.length && /[0-9.]/.test(src[j] ?? '')) j++;
+      while (j < src.length && /[0-9]/.test(src[j] ?? '')) j++;
+      if (src[j] === '.' && src[j + 1] !== '.' && /[0-9]/.test(src[j + 1] ?? '')) {
+        j++;
+        while (j < src.length && /[0-9]/.test(src[j] ?? '')) j++;
+      }
       tokens.push({ t: 'num', v: src.slice(i, j) });
       i = j;
       continue;
@@ -1418,7 +1702,18 @@ function tokenizeSpl(src) {
       i = j;
       continue;
     }
-    if ('()[]{},:='.includes(ch)) {
+    const two = ch + nextCh;
+    if (two === '==' || two === '!=' || two === '<=' || two === '>=' || two === '..') {
+      tokens.push({ t: 'op', v: two });
+      i += 2;
+      continue;
+    }
+    if ('+-*/%<>'.includes(ch)) {
+      tokens.push({ t: 'op', v: ch });
+      i++;
+      continue;
+    }
+    if ('()[]{},:=.'.includes(ch)) {
       tokens.push({ t: 'sym', v: ch });
       i++;
       continue;
@@ -1429,8 +1724,83 @@ function tokenizeSpl(src) {
 }
 
 /**
+ * Call a safe stdlib helper available inside pure-JS `parseSplApp`.
+ * @param {string} name
+ * @param {readonly Json[]} args
+ * @returns {{ matched: true, value: Json } | { matched: false }}
+ */
+function callSplStdlib(name, args) {
+  const num = (/** @type {number} */ i, /** @type {number} */ fb = 0) => (typeof args[i] === 'number' && Number.isFinite(args[i]) ? Number(args[i]) : fb);
+  const str = (/** @type {number} */ i) => (args[i] === null || args[i] === undefined ? '' : typeof args[i] === 'string' ? args[i] : JSON.stringify(args[i]));
+  switch (name) {
+    case 'len': {
+      const x = args[0];
+      if (typeof x === 'string' || Array.isArray(x)) return { matched: true, value: x.length };
+      if (typeof x === 'object' && x !== null) return { matched: true, value: Object.keys(x).length };
+      return { matched: true, value: 0 };
+    }
+    case 'str': return { matched: true, value: str(0) };
+    case 'num': { const n = Number(args[0]); return { matched: true, value: Number.isFinite(n) ? n : 0 }; }
+    case 'min': return { matched: true, value: Math.min(...args.filter(x => typeof x === 'number')) };
+    case 'max': return { matched: true, value: Math.max(...args.filter(x => typeof x === 'number')) };
+    case 'clamp': return { matched: true, value: Math.max(num(1, 0), Math.min(num(2, 100), num(0, 0))) };
+    case 'round': return { matched: true, value: Math.round(num(0, 0)) };
+    case 'floor': return { matched: true, value: Math.floor(num(0, 0)) };
+    case 'ceil': return { matched: true, value: Math.ceil(num(0, 0)) };
+    case 'abs': return { matched: true, value: Math.abs(num(0, 0)) };
+    case 'sin': return { matched: true, value: Math.sin(num(0, 0)) };
+    case 'cos': return { matched: true, value: Math.cos(num(0, 0)) };
+    case 'pow': return { matched: true, value: Math.pow(num(0, 0), num(1, 1)) };
+    case 'sqrt': return { matched: true, value: Math.sqrt(Math.max(0, num(0, 0))) };
+    case 'upper': return { matched: true, value: str(0).toUpperCase() };
+    case 'lower': return { matched: true, value: str(0).toLowerCase() };
+    case 'join': {
+      const xs = args[0];
+      const sep = args[1] !== undefined ? str(1) : ',';
+      return { matched: true, value: Array.isArray(xs) ? xs.map(v => (typeof v === 'string' ? v : JSON.stringify(v))).join(sep) : '' };
+    }
+    case 'slice': {
+      const xs = args[0];
+      const a = Math.trunc(num(1, 0));
+      const b = args[2] !== undefined ? Math.trunc(num(2, 0)) : undefined;
+      if (typeof xs === 'string') return { matched: true, value: xs.slice(a, b) };
+      if (Array.isArray(xs)) return { matched: true, value: xs.slice(a, b) };
+      return { matched: true, value: '' };
+    }
+    case 'list': {
+      const count = Math.max(0, Math.min(2048, Math.trunc(num(0, 0))));
+      const val = args[1] ?? 0;
+      return { matched: true, value: Array.from({ length: count }, () => structuredClone(val)) };
+    }
+    case 'keys': {
+      const x = args[0];
+      return { matched: true, value: typeof x === 'object' && x !== null && !Array.isArray(x) ? Object.keys(x) : [] };
+    }
+    case 'push': {
+      const xs = args[0];
+      const val = args[1] ?? null;
+      if (!Array.isArray(xs)) return { matched: true, value: [val] };
+      if (xs.length >= 2048) throw new Error('List exceeds maximum builder size (2048).');
+      const next = [...xs, structuredClone(val)];
+      // Mutate in place only if runtime created it as a mutable array inside evaluator.
+      Reflect.set(xs, xs.length, structuredClone(val));
+      return { matched: true, value: next };
+    }
+    default:
+      return { matched: false };
+  }
+}
+
+/** @param {Json} v @returns {boolean} */
+function isSplTruthy(v) {
+  return !(v === false || v === null || v === 0 || v === '');
+}
+
+/**
  * Parse `use "app"` SPL source code into an `AppBlueprint`.
- * Uses `opts.evaluate` when supplied, otherwise falls back to the built-in pure-JS parser.
+ * Supports `let`, reassignment, `def` helper functions, `if / elif / else / end`,
+ * `for x in seq ... end`, ranges `a..b`, arithmetic/comparison/logic operators,
+ * property/index access, and all `use "app"` constructors with strict step/depth limits.
  * @param {string} source
  * @param {ParseSplAppOptions} [opts={}]
  * @returns {ParsedSplApp}
@@ -1458,10 +1828,21 @@ export function parseSplApp(source, opts = {}) {
   try {
     const tokens = tokenizeSpl(source);
     let pos = 0;
-    /** @type {Map<string, Json>} */
-    const env = new Map();
-    const peek = () => tokens[pos];
+    let steps = 0;
+    let depth = 0;
+    const MAX_STEPS = 50000;
+    const MAX_DEPTH = 32;
+    const tick = () => {
+      if (++steps > MAX_STEPS) throw new Error('SPL app script exceeded maximum evaluation steps.');
+    };
+    const peek = (offset = 0) => tokens[pos + offset];
     const next = () => tokens[pos++];
+    /** @param {string} v */
+    const isSym = v => peek()?.t === 'sym' && peek()?.v === v;
+    /** @param {string} v */
+    const isOp = v => peek()?.t === 'op' && peek()?.v === v;
+    /** @param {string} v */
+    const isKw = v => peek()?.t === 'id' && peek()?.v === v;
     /** @param {string} v */
     const expectSym = v => {
       const tok = next();
@@ -1469,90 +1850,458 @@ export function parseSplApp(source, opts = {}) {
         throw new Error(`Expected "${v}" but found ${tok ? JSON.stringify(tok.v) : 'end of input'}.`);
       }
     };
+    /** @param {string} v */
+    const expectKw = v => {
+      const tok = next();
+      if (!tok || tok.t !== 'id' || tok.v !== v) {
+        throw new Error(`Expected "${v}" but found ${tok ? JSON.stringify(tok.v) : 'end of input'}.`);
+      }
+    };
 
-    /** @returns {Json} */
-    const parseExpr = () => {
+    /**
+     * @typedef {{ kind: 'use' }
+     * | { kind: 'let', name: string, expr: SplExpr }
+     * | { kind: 'assign', name: string, expr: SplExpr }
+     * | { kind: 'return', expr: SplExpr }
+     * | { kind: 'def', name: string, params: string[], body: SplStmt[] }
+     * | { kind: 'if', branches: Array<{ cond: SplExpr, body: SplStmt[] }>, elseBody: SplStmt[] }
+     * | { kind: 'for', name: string, iter: SplExpr, body: SplStmt[] }
+     * | { kind: 'expr', expr: SplExpr }} SplStmt
+     * @typedef {{ kind: 'lit', value: Json }
+     * | { kind: 'var', name: string }
+     * | { kind: 'list', items: SplExpr[] }
+     * | { kind: 'map', entries: Array<{ key: string, expr: SplExpr }> }
+     * | { kind: 'unary', op: string, expr: SplExpr }
+     * | { kind: 'bin', op: string, left: SplExpr, right: SplExpr }
+     * | { kind: 'call', name: string, args: SplExpr[] }
+     * | { kind: 'prop', target: SplExpr, prop: string }
+     * | { kind: 'index', target: SplExpr, index: SplExpr }} SplExpr
+     */
+
+    /** @returns {SplExpr} */
+    const parsePrimary = () => {
       const tok = peek();
       if (!tok) throw new Error('Unexpected end of input.');
-      if (tok.t === 'str') { next(); return tok.v; }
-      if (tok.t === 'num') { next(); return Number(tok.v); }
+      if (tok.t === 'str') { next(); return { kind: 'lit', value: tok.v }; }
+      if (tok.t === 'num') { next(); return { kind: 'lit', value: Number(tok.v) }; }
+      if (tok.t === 'sym' && tok.v === '(') {
+        next();
+        const inner = parseOr();
+        expectSym(')');
+        return inner;
+      }
       if (tok.t === 'sym' && tok.v === '[') {
         next();
-        /** @type {Json[]} */
-        const list = [];
-        while (peek() && !(peek()?.t === 'sym' && peek()?.v === ']')) {
-          list.push(parseExpr());
-          if (peek()?.t === 'sym' && peek()?.v === ',') next();
+        /** @type {SplExpr[]} */
+        const items = [];
+        while (peek() && !isSym(']')) {
+          items.push(parseOr());
+          if (isSym(',')) next();
           else break;
         }
         expectSym(']');
-        return list;
+        return { kind: 'list', items };
       }
       if (tok.t === 'sym' && tok.v === '{') {
         next();
-        /** @type {Record<string, Json>} */
-        const obj = {};
-        while (peek() && !(peek()?.t === 'sym' && peek()?.v === '}')) {
+        /** @type {Array<{ key: string, expr: SplExpr }>} */
+        const entries = [];
+        while (peek() && !isSym('}')) {
           const kt = next();
           if (!kt || (kt.t !== 'id' && kt.t !== 'str')) throw new Error('Expected map key.');
           expectSym(':');
-          if (kt.v !== '__proto__') obj[kt.v] = parseExpr();
-          else parseExpr();
-          if (peek()?.t === 'sym' && peek()?.v === ',') next();
+          entries.push({ key: kt.v, expr: parseOr() });
+          if (isSym(',')) next();
           else break;
         }
         expectSym('}');
-        return obj;
+        return { kind: 'map', entries };
       }
       if (tok.t === 'id') {
         next();
-        if (tok.v === 'true') return true;
-        if (tok.v === 'false') return false;
-        if (tok.v === 'none') return null;
-        if (peek()?.t === 'sym' && peek()?.v === '(') {
+        if (tok.v === 'true') return { kind: 'lit', value: true };
+        if (tok.v === 'false') return { kind: 'lit', value: false };
+        if (tok.v === 'none') return { kind: 'lit', value: null };
+        if (isSym('(')) {
           next();
-          /** @type {Json[]} */
+          /** @type {SplExpr[]} */
           const args = [];
-          while (peek() && !(peek()?.t === 'sym' && peek()?.v === ')')) {
-            args.push(parseExpr());
-            if (peek()?.t === 'sym' && peek()?.v === ',') next();
+          while (peek() && !isSym(')')) {
+            args.push(parseOr());
+            if (isSym(',')) next();
             else break;
           }
           expectSym(')');
-          return callAppBuiltin(tok.v, args);
+          return { kind: 'call', name: tok.v, args };
         }
-        if (env.has(tok.v)) return env.get(tok.v) ?? null;
-        throw new Error(`Unknown identifier "${tok.v}".`);
+        return { kind: 'var', name: tok.v };
       }
       throw new Error(`Unexpected token ${JSON.stringify(tok.v)}.`);
     };
 
-    /** @type {Json} */
-    let result = null;
-    while (pos < tokens.length) {
-      const tok = peek();
-      if (!tok) break;
-      if (tok.t === 'id' && tok.v === 'use') {
+    /** @returns {SplExpr} */
+    const parsePostfix = () => {
+      let expr = parsePrimary();
+      while (peek()) {
+        if (isSym('.')) {
+          next();
+          const prop = next();
+          if (!prop || prop.t !== 'id') throw new Error('Expected property name after ".".');
+          expr = { kind: 'prop', target: expr, prop: prop.v };
+        } else if (isSym('[')) {
+          next();
+          const index = parseOr();
+          expectSym(']');
+          expr = { kind: 'index', target: expr, index };
+        } else {
+          break;
+        }
+      }
+      return expr;
+    };
+
+    /** @returns {SplExpr} */
+    const parseUnary = () => {
+      if (isOp('-')) { next(); return { kind: 'unary', op: '-', expr: parseUnary() }; }
+      if (isKw('not')) { next(); return { kind: 'unary', op: 'not', expr: parseUnary() }; }
+      return parsePostfix();
+    };
+
+    /** @returns {SplExpr} */
+    const parseMul = () => {
+      let left = parseUnary();
+      while (isOp('*') || isOp('/') || isOp('%')) {
+        const op = next()?.v ?? '*';
+        left = { kind: 'bin', op, left, right: parseUnary() };
+      }
+      return left;
+    };
+
+    /** @returns {SplExpr} */
+    const parseAdd = () => {
+      let left = parseMul();
+      while (isOp('+') || isOp('-')) {
+        const op = next()?.v ?? '+';
+        left = { kind: 'bin', op, left, right: parseMul() };
+      }
+      return left;
+    };
+
+    /** @returns {SplExpr} */
+    const parseRange = () => {
+      let left = parseAdd();
+      if (isOp('..')) {
+        next();
+        left = { kind: 'bin', op: '..', left, right: parseAdd() };
+      }
+      return left;
+    };
+
+    /** @returns {SplExpr} */
+    const parseCmp = () => {
+      let left = parseRange();
+      while (isOp('==') || isOp('!=') || isOp('<') || isOp('<=') || isOp('>') || isOp('>=')) {
+        const op = next()?.v ?? '==';
+        left = { kind: 'bin', op, left, right: parseRange() };
+      }
+      return left;
+    };
+
+    /** @returns {SplExpr} */
+    const parseAnd = () => {
+      let left = parseCmp();
+      while (isKw('and')) { next(); left = { kind: 'bin', op: 'and', left, right: parseCmp() }; }
+      return left;
+    };
+
+    /** @returns {SplExpr} */
+    const parseOr = () => {
+      let left = parseAnd();
+      while (isKw('or')) { next(); left = { kind: 'bin', op: 'or', left, right: parseAnd() }; }
+      return left;
+    };
+
+    /** @param {ReadonlySet<string>} terminators @returns {SplStmt[]} */
+    const parseBlock = (terminators) => {
+      /** @type {SplStmt[]} */
+      const stmts = [];
+      while (peek()) {
+        const tok = peek();
+        if (tok && tok.t === 'id' && terminators.has(tok.v)) break;
+        stmts.push(parseStmt());
+      }
+      return stmts;
+    };
+
+    /** @returns {SplStmt} */
+    const parseStmt = () => {
+      if (isKw('use')) {
         next();
         const mod = next();
         if (!mod || mod.t !== 'str') throw new Error('Expected library name string after "use".');
-        continue;
+        return { kind: 'use' };
       }
-      if (tok.t === 'id' && tok.v === 'let') {
+      if (isKw('let')) {
         next();
         const nameTok = next();
         if (!nameTok || nameTok.t !== 'id') throw new Error('Expected variable name after "let".');
         expectSym('=');
-        env.set(nameTok.v, parseExpr());
-        continue;
+        return { kind: 'let', name: nameTok.v, expr: parseOr() };
       }
-      if (tok.t === 'id' && tok.v === 'return') {
+      if (isKw('return')) {
         next();
-        result = parseExpr();
-        break;
+        return { kind: 'return', expr: parseOr() };
       }
-      result = parseExpr();
-    }
+      if (isKw('def')) {
+        next();
+        const nameTok = next();
+        if (!nameTok || nameTok.t !== 'id') throw new Error('Expected function name after "def".');
+        expectSym('(');
+        /** @type {string[]} */
+        const params = [];
+        while (peek() && !isSym(')')) {
+          const p = next();
+          if (!p || p.t !== 'id') throw new Error('Expected parameter name.');
+          params.push(p.v);
+          if (isSym(',')) next();
+          else break;
+        }
+        expectSym(')');
+        const body = parseBlock(new Set(['end']));
+        expectKw('end');
+        return { kind: 'def', name: nameTok.v, params, body };
+      }
+      if (isKw('if')) {
+        next();
+        /** @type {Array<{ cond: SplExpr, body: SplStmt[] }>} */
+        const branches = [{ cond: parseOr(), body: parseBlock(new Set(['elif', 'else', 'end'])) }];
+        while (isKw('elif')) {
+          next();
+          branches.push({ cond: parseOr(), body: parseBlock(new Set(['elif', 'else', 'end'])) });
+        }
+        /** @type {SplStmt[]} */
+        let elseBody = [];
+        if (isKw('else')) {
+          next();
+          elseBody = parseBlock(new Set(['end']));
+        }
+        expectKw('end');
+        return { kind: 'if', branches, elseBody };
+      }
+      if (isKw('for')) {
+        next();
+        const nameTok = next();
+        if (!nameTok || nameTok.t !== 'id') throw new Error('Expected loop variable name after "for".');
+        expectKw('in');
+        const iter = parseOr();
+        const body = parseBlock(new Set(['end']));
+        expectKw('end');
+        return { kind: 'for', name: nameTok.v, iter, body };
+      }
+      if (peek()?.t === 'id' && peek(1)?.t === 'sym' && peek(1)?.v === '=') {
+        const nameTok = next();
+        expectSym('=');
+        return { kind: 'assign', name: nameTok?.v ?? '', expr: parseOr() };
+      }
+      return { kind: 'expr', expr: parseOr() };
+    };
+
+    const program = parseBlock(new Set());
+    /** @type {Map<string, { params: string[], body: SplStmt[] }>} */
+    const funcs = new Map();
+
+    /** @param {ReadonlyArray<Map<string, Json>>} scopes @param {string} name @returns {Json | undefined} */
+    const lookupVar = (scopes, name) => {
+      for (let i = scopes.length - 1; i >= 0; i--) {
+        const sc = scopes[i];
+        if (sc && sc.has(name)) return sc.get(name);
+      }
+      return undefined;
+    };
+
+    /** @param {ReadonlyArray<Map<string, Json>>} scopes @param {string} name @param {Json} value */
+    const assignVar = (scopes, name, value) => {
+      for (let i = scopes.length - 1; i >= 0; i--) {
+        const sc = scopes[i];
+        if (sc && sc.has(name)) { sc.set(name, value); return; }
+      }
+      const top = scopes[scopes.length - 1];
+      if (top) top.set(name, value);
+    };
+
+    /** @param {SplExpr} expr @param {Map<string, Json>[]} scopes @returns {Json} */
+    const evalExpr = (expr, scopes) => {
+      tick();
+      if (expr.kind === 'lit') return structuredClone(expr.value);
+      if (expr.kind === 'var') {
+        const v = lookupVar(scopes, expr.name);
+        if (v === undefined) throw new Error(`Unknown identifier "${expr.name}".`);
+        return v;
+      }
+      if (expr.kind === 'list') return expr.items.map(item => evalExpr(item, scopes));
+      if (expr.kind === 'map') {
+        /** @type {Record<string, Json>} */
+        const obj = {};
+        for (const entry of expr.entries) {
+          if (entry.key !== '__proto__') obj[entry.key] = evalExpr(entry.expr, scopes);
+          else evalExpr(entry.expr, scopes);
+        }
+        return obj;
+      }
+      if (expr.kind === 'unary') {
+        const v = evalExpr(expr.expr, scopes);
+        if (expr.op === '-') return typeof v === 'number' ? -v : 0;
+        return !isSplTruthy(v);
+      }
+      if (expr.kind === 'prop') {
+        const tgt = evalExpr(expr.target, scopes);
+        if (typeof tgt === 'object' && tgt !== null && !Array.isArray(tgt) && expr.prop !== '__proto__') {
+          const val = Reflect.get(tgt, expr.prop);
+          return isJson(val) ? val : null;
+        }
+        return null;
+      }
+      if (expr.kind === 'index') {
+        const tgt = evalExpr(expr.target, scopes);
+        const idx = evalExpr(expr.index, scopes);
+        if (Array.isArray(tgt) && typeof idx === 'number') return tgt[Math.trunc(idx)] ?? null;
+        if (typeof tgt === 'object' && tgt !== null && !Array.isArray(tgt) && typeof idx === 'string' && idx !== '__proto__') {
+          const val = Reflect.get(tgt, idx);
+          return isJson(val) ? val : null;
+        }
+        return null;
+      }
+      if (expr.kind === 'bin') {
+        if (expr.op === 'and') {
+          const l = evalExpr(expr.left, scopes);
+          return isSplTruthy(l) ? evalExpr(expr.right, scopes) : l;
+        }
+        if (expr.op === 'or') {
+          const l = evalExpr(expr.left, scopes);
+          return isSplTruthy(l) ? l : evalExpr(expr.right, scopes);
+        }
+        const l = evalExpr(expr.left, scopes);
+        const r = evalExpr(expr.right, scopes);
+        switch (expr.op) {
+          case '+':
+            if (typeof l === 'number' && typeof r === 'number') return l + r;
+            if (Array.isArray(l) && Array.isArray(r)) return [...l, ...r];
+            return `${l === null ? 'none' : String(l)}${r === null ? 'none' : String(r)}`;
+          case '-': return Number(l) - Number(r);
+          case '*': return Number(l) * Number(r);
+          case '/': {
+            const d = Number(r);
+            if (d === 0) throw new Error('Division by zero in SPL app source.');
+            return Number(l) / d;
+          }
+          case '%': return Number(l) % Number(r);
+          case '==': return JSON.stringify(l) === JSON.stringify(r);
+          case '!=': return JSON.stringify(l) !== JSON.stringify(r);
+          case '<': return Number(l) < Number(r);
+          case '<=': return Number(l) <= Number(r);
+          case '>': return Number(l) > Number(r);
+          case '>=': return Number(l) >= Number(r);
+          case '..': {
+            const lo = Math.trunc(Number(l));
+            const hi = Math.trunc(Number(r));
+            const size = Math.max(0, Math.min(2048, hi - lo));
+            return Array.from({ length: size }, (_, k) => lo + k);
+          }
+          default: return null;
+        }
+      }
+      // call
+      const args = expr.args.map(a => evalExpr(a, scopes));
+      const fn = funcs.get(expr.name);
+      if (fn) {
+        if (++depth > MAX_DEPTH) throw new Error('SPL app function recursion exceeded maximum depth.');
+        try {
+          /** @type {Map<string, Json>} */
+          const local = new Map();
+          fn.params.forEach((p, idx) => local.set(p, args[idx] ?? null));
+          const outcome = evalBlock(fn.body, [...scopes, local]);
+          return outcome.returned ? outcome.value : null;
+        } finally {
+          depth--;
+        }
+      }
+      const std = callSplStdlib(expr.name, args);
+      if (std.matched) return std.value;
+      return callAppBuiltin(expr.name, args);
+    };
+
+    /** @param {SplStmt[]} stmts @param {Map<string, Json>[]} scopes @returns {{ returned: boolean, value: Json }} */
+    const evalBlock = (stmts, scopes) => {
+      /** @type {Json} */
+      let last = null;
+      const top = scopes[scopes.length - 1];
+      for (const stmt of stmts) {
+        tick();
+        if (stmt.kind === 'use') continue;
+        if (stmt.kind === 'def') {
+          funcs.set(stmt.name, { params: stmt.params, body: stmt.body });
+          continue;
+        }
+        if (stmt.kind === 'let') {
+          const v = evalExpr(stmt.expr, scopes);
+          if (top) top.set(stmt.name, v);
+          last = v;
+          continue;
+        }
+        if (stmt.kind === 'assign') {
+          const v = evalExpr(stmt.expr, scopes);
+          assignVar(scopes, stmt.name, v);
+          last = v;
+          continue;
+        }
+        if (stmt.kind === 'return') {
+          return { returned: true, value: evalExpr(stmt.expr, scopes) };
+        }
+        if (stmt.kind === 'if') {
+          let ran = false;
+          for (const br of stmt.branches) {
+            if (isSplTruthy(evalExpr(br.cond, scopes))) {
+              const out = evalBlock(br.body, scopes);
+              if (out.returned) return out;
+              last = out.value;
+              ran = true;
+              break;
+            }
+          }
+          if (!ran && stmt.elseBody.length) {
+            const out = evalBlock(stmt.elseBody, scopes);
+            if (out.returned) return out;
+            last = out.value;
+          }
+          continue;
+        }
+        if (stmt.kind === 'for') {
+          const seq = evalExpr(stmt.iter, scopes);
+          /** @type {Json[]} */
+          const items = Array.isArray(seq)
+            ? seq
+            : typeof seq === 'string'
+              ? [...seq]
+              : typeof seq === 'object' && seq !== null
+                ? Object.keys(seq)
+                : [];
+          if (items.length > 2048) throw new Error('SPL app loop exceeded maximum iteration count (2048).');
+          for (const entry of items) {
+            if (top) top.set(stmt.name, entry);
+            const out = evalBlock(stmt.body, scopes);
+            if (out.returned) return out;
+            last = out.value;
+          }
+          continue;
+        }
+        last = evalExpr(stmt.expr, scopes);
+      }
+      return { returned: false, value: last };
+    };
+
+    /** @type {Map<string, Json>} */
+    const rootScope = new Map();
+    const result = evalBlock(program, [rootScope]).value;
 
     if (typeof result !== 'object' || result === null || Array.isArray(result) || Reflect.get(result, 'kind') !== 'app') {
       return { ok: false, blueprint: null, errors: ['SPL app source must return app_def(...).'], engine: 'parser' };
@@ -1584,25 +2333,28 @@ export function blueprintToAppBundle(blueprint) {
   };
   const splSource = blueprintToSpl(bp);
   const mainMjs = [
-    `import { createApp, mountShell } from '../../kits/app-kit/index.mjs';`,
-    `import { loadSdkPalette, parseSplApp } from '../../kits/spl-kit/index.mjs';`,
+    `import { createApp } from '../../kits/app-kit/index.mjs';`,
+    `import * as splKit from '../../kits/spl-kit/builder.mjs';`,
     `import { readText } from '../../kits/shared/assets.mjs';`,
     '',
     `const manifest = await (await fetch('./app.json')).json();`,
     `const splText = await readText(new URL('./app.spl', import.meta.url));`,
-    `const parsed = parseSplApp(splText);`,
-    `const palette = await loadSdkPalette();`,
-    `const initial = parsed.blueprint?.state ?? ${JSON.stringify(bp.state)};`,
+    `const parsed = splKit.parseSplApp(splText);`,
+    `const palette = await splKit.loadSdkPalette();`,
+    `const blueprint = parsed.blueprint ?? splKit.normalizeBlueprint({ kind: 'app', meta: manifest, state: ${JSON.stringify(bp.state)} });`,
     '',
-    `export const app = createApp({ manifest, initial });`,
-    `mountShell({`,
-    `  root: document.getElementById('app'),`,
-    `  app,`,
-    `  render(root) {`,
-    `    root.dataset.splApp = manifest.id;`,
-    `    root.dataset.kits = String(palette.kits.length);`,
-    `  },`,
-    `});`,
+    `export const app = createApp({ manifest, initial: { blueprint, spl: splText } });`,
+    `const rootEl = document.getElementById('app');`,
+    `if (rootEl && globalThis.S88SplBuilder) {`,
+    `  const mounted = globalThis.S88SplBuilder.mount(rootEl, {`,
+    `    splKit,`,
+    `    palette,`,
+    `    initialBlueprint: blueprint,`,
+    `    initialMode: 'run',`,
+    `    onSplChange(spl, nextBp) { app.edit({ blueprint: nextBp, spl }, 'spl-edit'); },`,
+    `  });`,
+    `  app.onClose(() => mounted.dispose());`,
+    `}`,
     '',
   ].join('\n');
   const indexHtml = [
@@ -1616,6 +2368,7 @@ export function blueprintToAppBundle(blueprint) {
     '  <link rel="stylesheet" href="../../ui/lib/plain/theme.css">',
     '  <link rel="stylesheet" href="../../ui/kit/plain.css">',
     '  <link rel="stylesheet" href="../../ui/kit/spl-builder.css">',
+    '  <script src="../../ui/kit/spl-builder.js"></script>',
     '</head>',
     '<body>',
     '  <main id="app"></main>',
@@ -1660,7 +2413,8 @@ export function buildLlmPrompt(blueprint, palette, opts = {}) {
     goal,
     '',
     `## Rules`,
-    `- Return ONLY a complete, valid \`use "app"\` SPL program ending with \`return app_def(meta, state, voices, fx, layout, rules, keys)\`.`,
+    `- Return ONLY a complete, valid \`use "app"\` SPL program ending with \`return app_def(meta, state, voices, fx, layout, rules, bindings)\`.`,
+    `- You may use \`let\`, \`def ... end\` helpers, \`for x in 0..n ... end\`, \`if / elif / else / end\`, arithmetic, and string concatenation.`,
     `- Keep \`meta.id\` lowercase kebab-case (\`${bp.meta.id}\`).`,
     `- Only use these Effect Lab IDs: ${EFFECT_LAB_IDS.join(', ')}.`,
     `- Reference only voice IDs declared inside \`voices\` (currently: ${bp.voices.map(v => v.id).join(', ') || 'none'}).`,

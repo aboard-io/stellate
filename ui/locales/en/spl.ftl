@@ -2336,6 +2336,12 @@ spl-app-starter-beat-name = Beat & FX Workbench
 spl-app-starter-beat-about = 16-step beat maker wired through BEATLAB, FUZZLAB, and LIMITLAB with live scope.
 spl-app-starter-blank-name = Blank App Canvas
 spl-app-starter-blank-about = Start clean and drag controls, instruments, labs, and SDK views onto your form.
+spl-app-starter-orbital-name = Orbital Choir Cathedral
+spl-app-starter-orbital-about = 3-tab cathedral blending sung soprano, bowed glass, and a physical plate through four Effect Labs.
+spl-app-starter-acid-name = Euclidean Acid Machine
+spl-app-starter-acid-about = 303-inspired modular acid rig, mallet drumhead, and FM sub wired through four mastering/FX Labs.
+spl-app-starter-opera-name = Glass Physics Poly-Opera
+spl-app-starter-opera-about = Collision-driven acoustic opera combining physics impacts, live sampler capture, SMuFL score, and looper.
 
 spl-app-doc-app-meta = Declare metadata and SDK kit dependencies for an SPL app.
 spl-app-doc-app-def = Return a complete declarative SPL app blueprint.
