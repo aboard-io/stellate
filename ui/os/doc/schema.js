@@ -175,12 +175,12 @@ function build(M) {
       [track, ...(track.sounds || [])].forEach((sound, i) => {
         const path = i ? ['tracks', t, 'sounds', i - 1] : ['tracks', t];
         sound.kit?.forEach((/** @type {{ strip?: PadStrip | null } | null | undefined} */ pad, /** @type {number} */ p) => {
-          if (pad?.strip?.inserts) visit([...path, 'kit', p, 'strip', 'inserts'], pad.strip.inserts);
+          if (pad?.strip?.inserts || pad?.strip?.joins?.length) visit([...path, 'kit', p, 'strip', 'inserts'], pad.strip.inserts || []);
         });
       });
     });
     song.buses?.forEach((/** @type {Bus} */ bus, /** @type {number} */ b) => visit(['buses', b, 'inserts'], bus.inserts || []));
-    if (song.mix?.inserts) visit(['mix', 'inserts'], song.mix.inserts);
+    if (song.mix?.inserts || song.mix?.joins?.length) visit(['mix', 'inserts'], song.mix.inserts || []);
     song.loss?.forEach((/** @type {LossRoute} */ loop, /** @type {number} */ i) => {
       if (loop?.inserts) visit(['loss', i, 'inserts'], loop.inserts);
     });
@@ -792,8 +792,7 @@ function build(M) {
   S.insertOwner = insertOwner;
   /** @param {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} owner @param {Path} path @param {string[]} errs */
   function checkGridOwner(owner, path, errs) {
-    const list = owner?.inserts;
-    if (!list?.length) return;
+    const list = owner?.inserts || [];
     if (list.length > 15) { errs.push(path.join('.') + ' The grid holds 15 effects.'); return; }
     if (!owner?.joins) return;
     const why = M.gridError({ inserts: list, joins: owner.joins });
@@ -801,8 +800,8 @@ function build(M) {
   }
   function gridsHold(/** @type {SongData | RawSong} */ s, /** @type {string[]} */ errs) {
     if (errs.length) return;
-    S.forEachInsertChain(s, (path, list) => {
-      if (path[0] === 'loss' || !list.length) return;
+    S.forEachInsertChain(s, path => {
+      if (path[0] === 'loss') return;
       checkGridOwner(insertOwner(s, path), path, errs);
     });
   }
@@ -826,7 +825,10 @@ function build(M) {
   function stripGridHolds(owner, path, errs) {
     if (!owner) return;
     const list = owner.inserts;
-    if (!list?.length) return;
+    if (!list?.length) {
+      if (owner.joins?.length) checkGridOwner(owner, path, errs);
+      return;
+    }
     const joins = owner.joins;
     if (joins && rightPair.get(list)?.has(joins)) return;
     const from = errs.length;

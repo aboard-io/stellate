@@ -145,6 +145,7 @@ function live(c, a) {
   const how = store.read(c.s), t = a.t ?? c.t;
   return A.insertOps(t, list => {
     const at = list.findIndex(x => x?.type === TYPE), x = M.insert({ type: TYPE });
+    if (at >= 0) x.cell = list[at]?.cell;
     x.p = [Math.round(how.early * 16), how.damage, how.water, how.tone, how.soft, how.level].map(Math.round);
     list[at < 0 ? A.insertFree(list) : at] = x;
     return list;

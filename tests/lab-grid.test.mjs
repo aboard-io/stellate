@@ -457,10 +457,19 @@ console.log('ok   an effect with no place in the grid is given one');
   assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], [fuzz()]), move(['tracks'], 0, 1, 1)]));
   assert.equal(M.song.tracks[1]?.inserts[0]?.cell, 0, 'moved track gets its grid place at new index');
   assert.deepEqual(M.song.tracks[1]?.joins, []);
+  // A tile move on one track must not suppress completion on its neighbour.
+  assert.ok(D.dispatch([set(['tracks', 1, 'inserts', 0, 'cell'], 7), set(['buses', 0, 'inserts'], [verb()])]));
+  assert.equal(M.song.buses[0]?.inserts[0]?.cell, 0);
+  D.undo();
   // Edit bus 1's inserts AND remove bus 0 in the same dispatch.
   assert.ok(D.dispatch([set(['buses', 1, 'inserts'], [fuzz(), verb()]), splice(['buses'], 0, 1)]));
   assert.deepEqual(M.song.buses[0]?.inserts.map(x => x.cell), [0, 1], 'surviving bus gets its grid place after removal');
   assert.deepEqual(M.song.buses[0]?.joins?.map(j => [j.from, j.to]), [[0, 1]]);
+  assert.ok(D.dispatch([set(['buses', 0, 'inserts'], [])]));
+  assert.deepEqual(M.song.buses[0]?.joins, []);
+  assert.equal(D.dispatch([set(['buses', 0, 'joins'], [{from:0,to:1,kind:'all',level:100,split:50}])]), false);
+  D.undo();
+  assert.equal(M.song.buses[0]?.joins.length, 1);
   D.undo();
   assert.equal(M.song.buses.length, 2, 'combined bus edit + removal undoes in one step');
 
@@ -493,6 +502,8 @@ console.log('ok   an effect with no place in the grid is given one');
     const fifteen = Array.from({ length: 15 }, () => fuzz());
     assert.ok(D.dispatch([set(['tracks', 0, 'inserts'], fifteen)]), '15 hand-written effects accepted');
     assert.equal(C.whyNot('insert.add', { t: 0, type: 'FUZZLAB' }), 'The grid holds 15 effects.');
+    assert.equal(C.whyNot('grid.put', { t: 0, cell: 0, type: 'FUZZLAB' }), 'The grid holds 15 effects.');
+    assert.equal(C.whyNot('insert.type', { t: 0, slot: 15, value: 'FUZZLAB' }), 'The grid holds 15 effects.');
     assert.equal(C.exec('insert.add', { t: 0, type: 'FUZZLAB' }), false);
     assert.equal(C.whyNot('mix.aging', { t: 0, id: 'tape' }), 'The grid holds 15 effects.');
     assert.equal(D.dispatch([set(['tracks', 0, 'inserts'], [...track().inserts, fuzz()])]), false);
@@ -536,3 +547,15 @@ console.log('ok   an effect with no place in the grid is given one');
   assert.ok(ms < 1000, `knob drag across 69 chains too slow: ${ms.toFixed(1)} ms`);
 }
 console.log('ok   grid rule review checks passed');
+
+// A chain names its effects: each of them is there.
+{
+  /** @param {string} n @returns {{ name: string; inserts?: string[]; fx?: (string | null)[] }[]} */
+  const presets=n=>{ /** @type {unknown} */ const v=require('../ui/presets/'+n+'.json'); assert.ok(Array.isArray(v)); return v; };
+  const has=(/** @type {string} */ n)=>new Set(presets(n).map(x=>x.name)), inserts=has('inserts'), fx=has('fx');
+  for (const c of presets('chains')) {
+    for (const n of c.inserts||[]) assert.ok(inserts.has(n),c.name+': '+n);
+    for (const n of c.fx||[]) assert.ok(n===null || fx.has(n),c.name+': '+n);
+  }
+}
+console.log('ok   every chain finds its effects');

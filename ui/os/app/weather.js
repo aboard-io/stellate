@@ -56,7 +56,7 @@ C.defs('weather', [
         else {
           const target = slot < 0 ? A.insertFree(list) : slot;
           const x = presets[a.preset ?? 'pier'];
-          list[target] = { ...x, p: x.p.slice() };
+          list[target] = { ...x, p: x.p.slice(), cell: list[target]?.cell };
         }
         return list;
       });

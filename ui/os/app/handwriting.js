@@ -215,11 +215,12 @@ function board(s, t) {
 const full = s => s.tracks.length >= A.maxTracks();
 /** why a board cannot be put there, or '' */
 function noRoom(c, a, fresh) {
-  const s = c.s, at = fresh ? { t: a.t ?? -1, slot: -1 } : find(c, a);
+  const s = c.s, at = fresh ? { t: -1, slot: -1 } : find(c, a);
   if (at.slot >= 0) return '';
   if (a.t != null && !s.tracks[a.t]) return msg('hand-no-track');
   if (progs(s).length >= 64) return msg('hand-no-design');
   if (at.t < 0) return full(s) ? msg('hand-no-tracks') : '';
+  if (A.insertFree(A.inserts(s.tracks[at.t])) >= 15) return 'The grid holds 15 effects.';
   return '';
 }
 const handMeta = (strokes, meta) => ({

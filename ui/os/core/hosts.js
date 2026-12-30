@@ -674,6 +674,8 @@ const dataOf = (song, t) => { // (PLAYS: how its keys are played, for a rack tha
       inserts: (tr.inserts || []).filter((/** @type {any} */ x) =>
         x && x.type !== 'OFF' && x.type !== 'USER'),
       level: tr.patch.level, gain: tr.patch.gain };
+    // USER effects stay in the song. Keep the routing between the cells that travel with the script.
+    if (tr.joins && data.inserts.length) Object.assign(data, { joins: M().gridOf(tr, data.inserts).joins });
     if (PLAYS.some(k => tr.patch[k])) {
       data.plays = Object.fromEntries(PLAYS.map(k => [k, tr.patch[k] || 0]));
       data.plays.mode = tr.mode === 1 ? 1 : 0;
@@ -809,7 +811,10 @@ const presetOps = (song, t, d) => {
   }
   if (d.inserts && d.inserts.length) {
     const next = clone(d.inserts);
-    if (next.length <= 15) { const grid = M().gridOf(song.tracks[t], next); ops.push(O().set(['tracks', t, 'inserts'], grid.inserts), O().set(['tracks', t, 'joins'], grid.joins)); }
+    if (next.length <= 15) {
+      const grid = d.joins ? { inserts: next, joins: clone(d.joins) } : M().gridOf(song.tracks[t], next);
+      ops.push(O().set(['tracks', t, 'inserts'], grid.inserts), O().set(['tracks', t, 'joins'], grid.joins));
+    }
     else ops.push(O().set(['tracks', t, 'inserts'], next));
   }
   return { ops };

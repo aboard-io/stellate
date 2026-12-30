@@ -32,7 +32,7 @@ const short = (/** @type {string} */ s) => { let a = 0xdeadbeef, b = 0x41c6ce57;
 const sumOf = (song, t) => {
   const x = on(song, t); if (!x) return ''; const tr = song.tracks[t], own = x.machine ? tr.kit : x.a.kind === 'studio' ? tr.host : tr.patch, from = x.a.kind === 'rack' ? song.micro[x.a.design] : own, had = sums.get(own);
   if (had && had.from === from) return had.sum;
-  const { name, about, inserts, plays, ...rest } = H().dataOf(song, t); void name; void about; void inserts;
+  const { name, about, inserts, joins, plays, ...rest } = H().dataOf(song, t); void name; void about; void inserts; void joins;
   // (a rack that does not say how it is played plays as its track does)
   const sum = short(JSON.stringify(x.a.kind === 'rack' ? { ...rest, plays: plays || 0 } : rest)); sums.set(own, { from, sum }); return sum;
 };

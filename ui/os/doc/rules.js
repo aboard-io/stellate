@@ -19,7 +19,15 @@ window.S88Doc.rules.push((was, is, ops, o) => {
 const M = window.S88;
 window.S88Doc.rules.push((was, is, ops, o) => {
   // (somebody else's edit comes with its own joins; a tile moved by hand is checked too)
-  if (!was || !ops || o?.source === 'remote' || ops.some(op => op.path.at(-1) === 'cell')) return null;
+  if (!was || !ops || o?.source === 'remote') return null;
+  // A hand-moved tile exempts only its own strip. Its joins follow it through track and bus moves.
+  const moved = new Set();
+  ops.forEach((op, i) => {
+    if (op.path.at(-1) !== 'cell' || op.path.at(-3) !== 'inserts') return;
+    const beforeMove = window.S88Ops.applyAll(was, ops.slice(0, i));
+    const joins = window.S88Schema.insertOwner(beforeMove, op.path)?.joins;
+    if (joins) moved.add(joins);
+  });
   /** @type {Op[]} */ const out = [];
   let no = '';
   /** the lists and joins there were, wherever their strip is now @type {Set<unknown> | undefined} */ let old;
@@ -31,9 +39,14 @@ window.S88Doc.rules.push((was, is, ops, o) => {
   window.S88Schema.forEachInsertChain(is, (path, list) => {
     if (path[0] === 'loss' || no) return;
     const strip = window.S88Schema.insertOwner(is, path);
-    if (!strip || !list.length || strip.joins && !M.gridError({ inserts: list, joins: strip.joins })) return;
+    if (!strip || moved.has(strip.joins) || (!list.length && !strip.joins?.length)) return;
+    if (strip.joins && !M.gridError({ inserts: list, joins: strip.joins })) return;
     old ||= before();
     if (strip.joins ? !old.has(strip.joins) : old.has(list)) return;
+    if (!list.length) {
+      out.push(window.S88Ops.set([...path.slice(0, -1), 'joins'], []));
+      return;
+    }
     const grid = M.gridOf(strip);
     no = M.gridError(grid);
     if (!no) out.push(window.S88Ops.set(path, grid.inserts), window.S88Ops.set([...path.slice(0, -1), 'joins'], grid.joins));

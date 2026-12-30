@@ -65,7 +65,7 @@ const nameOf = (/** @type {string} */ id) => kept(id)?.name || (P().entry(String
 const near = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const q = now(c, a), l = q ? P().list(q.of) : [], t = at(c, a), id = coming && coming.t === t ? coming.id : q?.id, i = l.findIndex((/** @type {any} */ x) => x.id === id); return l.length > 1 || l.length && i < 0 ? l[i < 0 ? (a.by < 0 ? l.length - 1 : 0) : (i + (a.by < 0 ? -1 : 1) + l.length) % l.length] : null; };
 /** what track T plays, as NAME of the library: { item } or { error } */
 const itemOf = (/** @type {any} */ s, /** @type {number} */ t, /** @type {string} */ name, /** @type {string} */ whose) => H().itemOf(s, t, name, { of: whose }, (/** @type {any} */ d) => {
-  d.of = whose; if (d.inserts) d.inserts = d.inserts.filter(H().brought);
+  d.of = whose; if (d.inserts) { d.inserts = d.inserts.filter(H().brought); delete d.joins; }
   const p = d.id === 'drums' && (s.tracks[t].patterns[s.tracks[t].cur || 0] || null); if (p && p.notes.length) d.beat = { len: p.len, notes: O.clone(p.notes) };
 });
 /** the track said to be ID now, as it stands */

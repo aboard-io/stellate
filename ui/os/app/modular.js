@@ -236,7 +236,8 @@ C.defs('modular', [
         const tr = O.applyAll(M.song, e.ops).tracks[t], had = new Set((h.g.moves || []).map((/** @type {any} */ m) => m.slot)), stood = window.S88RackPasses.stand(r.graph, tr.patch.rack, m => !had.has(m.slot));
         if (r.graph.moves && JSON.stringify(stood) !== JSON.stringify(tr.patch.rack || [])) e.ops.push(O.set(['tracks', t, 'patch', 'rack'], stood));
         asTrack(r.name, r.built, tr); }
-      return more.length && list.length + more.length <= 3 ? e.ops.concat(A.insertOps(t, () => more.concat(list), M.song)) : e.ops; } },
+      if (list.length + more.length > 15) return refuse('The grid holds 15 effects.');
+      return more.length ? e.ops.concat(A.insertOps(t, () => more.concat(list), M.song)) : e.ops; } },
   { id: 'rack.remove', ...RACK, args: { name: 'str', ...CORNER }, label: (c, a) => 'REMOVE ' + (a.name || 'A MODULE'), icon: 'trash', tip: 'Take a module out of the rack, and every cord of it', when: (c, a) => named(c, a.name), whyNot: c => rackHere(c) ? 'The rack has no such module' : 'The track plays no rack',
     gen: (c, r) => { const m = pick(r, mods(c).filter(x => x.face)); return m ? { name: m.name } : null; }, run: (c, a) => rackEdit(c, a, g => RK().removeModule(g, a.name)) },
   // the parts a whole instrument is built of, each a module in its place (os/core/rack-whole.js)

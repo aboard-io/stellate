@@ -699,7 +699,7 @@ interface S88AppApi {
   hasKey(it: { type: string } | null | undefined): boolean;
   insList(s: Song, a: InsWhere): Insert[];
   /** the first empty place in a list of inserts: an OFF, else past the last */
-  insertFree(list: (Insert | null)[] | null | undefined): number;
+  insertFree(list: (Insert | null | undefined)[] | null | undefined): number;
   /** old gear as inserts, by id */
   AGING: { id: string; units: { type: string; mix: number; gain?: number; p: number[] }[] }[];
   /** ops that set some of the master's settings */
@@ -810,6 +810,7 @@ interface S88AppApi {
   tempoCell(): number | null;
   playingScene(): number;
   presetOps(cx: PresetContext, rec: PickRec): Op[];
+  sayOnEdit(ops: Op[], message: string): Op[];
   /** THE LIBRARY: the factory's drum patterns and its genres' themes, the themes in the song's key and scale */
   patternLibrary(): PickRec[];
   /** a pattern played once on a track's sound at the song's tempo (preset.hear), the one before stopped */

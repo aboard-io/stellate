@@ -651,6 +651,44 @@ module.exports = (H, assert) => {
     assert.strictEqual(I().length, 12);
     assert.strictEqual(C.exec('insert.add', { t, slot: 40, type: 'FUZZLAB' }), false, 'too far after the last'); assert(C.whyNot('insert.add', { t, slot: 40, type: 'FUZZLAB' }));
   };
+  T['inserts: rack routing survives a script and a sixteenth effect never announces success'] = async () => {
+    /** @param {Window} w @returns {asserts w is Window & {
+     *   S88Host: { say(text: string): void }, S88SynthbookDesk: { close(): void },
+     *   S88Hosts: { write(song: object, t: number): string, read(src: string): Promise<{data: object}> }
+     * }} */
+    function checkHosts(w) { assert('S88Host' in w && 'S88SynthbookDesk' in w && 'S88Hosts' in w); }
+    const W = window;
+    checkHosts(W);
+    /** @type {string[]} */ const said = [];
+    const t = 1, host = W.S88Host, say = host.say, start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      C.exec('track.select', { t });
+      await C.exec('op.modular', { k: 0, name: 'eurorack-empty' });
+      const def = V.modularModules().find((/** @type {{lib:string, fn:string}} */ m) => m.lib === 'euro-shapers' && m.fn === 'echo');
+      const fill = (/** @type {number} */ n) => assert(Doc.dispatch([O.set(['tracks', t, 'inserts'], Array.from({length:n}, () => M.insert({type:'FUZZLAB'})))]));
+      fill(3);
+      assert(C.exec('grid.join', {t, from:0, to:1, kind:'highs', level:75}));
+      const before = json(M.song);
+      assert(await C.exec('rack.module', {def}));
+      assert.equal(M.song.tracks[t].inserts[0].type, 'DELAYLAB');
+      const hosts = W.S88Hosts, {data} = await hosts.read(hosts.write(M.song, t));
+      assert(C.exec('instrument.put', {t:2, data}));
+      assert.deepEqual(M.song.tracks[2].joins, M.song.tracks[t].joins);
+      assert.equal(M.song.tracks[2].joins[0].kind, 'highs');
+      Doc.undo(); Doc.undo(); assert.equal(json(M.song), before);
+      fill(15);
+      await C.exec('synthbook.page', {value:'rooms/plate', stay:true});
+      const full = M.song, steps = Doc.history.length;
+      host.say = s => said.push(s);
+      for (const [id, args] of [['hand.use',{t}], ['synthbook.use',{t}], ['preset.load',{t,for:'insert',slot:15,name:'Short spring'}], ['rack.module',{def}]]) {
+        assert.equal(await C.exec(id, args), false, id);
+        assert.deepEqual(said.splice(0), ['The grid holds 15 effects.'], id);
+        assert.strictEqual(M.song, full);
+        assert.equal(Doc.history.length, steps);
+      }
+    } finally { host.say = say; W.S88SynthbookDesk.close(); Doc.load(start); }
+  };
   // Up to 15 effects on a strip's 5x3 Lab grid (replaced the pre-grid unbounded 40-effect test), put in, saved and opened, moved, taken out, undone, and a 16th refused in plain words.
   for (const [where, at, path] of /** @type {[string, any, (s: any) => any][]} */ ([
     ['a track', { t: 1 }, s => s.tracks[1].inserts], ['a BUS', { g: 0 }, s => s.buses[0].inserts], ['the master', { g: -1 }, s => s.mix.inserts],

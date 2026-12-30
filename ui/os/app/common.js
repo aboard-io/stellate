@@ -217,6 +217,20 @@ A.dupTrack = i => {
 };
 A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say('Removed ' + name); } else Host.say('A song keeps at least one track'); };
 A.moveTrack = (from, to) => { if (Doc.dispatch(E.moveTrack(M.song, from, to), { label: 'MOVE TRACK' })) A.selectTrack(to); };
+// Report a command's result only once the store has accepted its ops.
+/** @type {WeakMap<Op, string>} */
+const messages = new WeakMap();
+A.sayOnEdit = (ops, message) => {
+  if (ops[0]) messages.set(ops[0], message);
+  return ops;
+};
+Doc.listeners.push((_why, ops) => {
+  for (const op of ops) {
+    const message = messages.get(op);
+    if (message) { messages.delete(op); Host.say(message); }
+  }
+});
+
 // ======================================================================= presets, by where you are (one rule)
 // presetPicker(context) -> {kind, title, items: [{name, cat, src, rec}]}: only what fits. context: {for: 'kit' | 'pad' |
 // 'patch' | 'insert' | 'fx' | 'mangles' | 'grooves' | 'library' | 'voice', t, slot, pad}; omitted, it is the selected track's sound (a kit
@@ -234,7 +248,14 @@ A.presetOps = (cx, rec) => {
     const pad = cx.pad != null ? cx.pad : A.U.pad, own = rec.name.includes(' · ') && rec.patch && typeof rec.patch.note === 'number' ? rec.patch.note : 36 + pad;
     ops.push(O.set(P.concat('kit', pad), Object.assign(L.patchFrom(/** @type {PresetRec} */ (rec)), { note: own }))); }
   else if (want === 'patch') ops.push(O.set(P.concat('patch'), L.patchFrom(/** @type {PresetRec} */ (rec))));
-  else if (want === 'insert') ops.push(...A.insertOps(t, list => { const l = list.slice(), slot = cx.slot || 0, x = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert))); if (l[slot]?.cell != null) x.cell = l[slot].cell; l[slot] = x; return l; }));
+  else if (want === 'insert') ops.push(...A.insertOps(t, list => {
+    const slot = cx.slot || 0, x = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert)));
+    if (slot < 0 || slot >= 15) return list;
+    while (list.length < slot) list.push(M.insert({ type: 'OFF' }));
+    if (list[slot]?.cell != null) x.cell = list[slot].cell;
+    list[slot] = x;
+    return list;
+  }));
   else if (want === 'fx' && rec.slot) { const b = cx.slot != null ? (s.buses || [])[cx.slot] : null; // (onto a bus in place of its first effect, or on a bus of its own)
     if (b) ops.push(...A.insOps(s, { g: /** @type {number} */ (cx.slot) }, l => { const x = M.insert(A.clone(rec.slot)); if (l[0]?.cell != null) x.cell = l[0].cell; l[0] = x; return l; }), ...(rec.slot.ret != null ? [O.set(['buses', /** @type {number} */ (cx.slot), 'level'], rec.slot.ret)] : []));
     else if ((s.buses || []).length < M.MAX_BUSES) { const bus = A.busWith(s, { preset: A.clone(rec.slot), name: rec.name }); if (rec.slot.ret != null) bus.level = rec.slot.ret; ops.push(O.set(['buses'], (s.buses || []).concat([bus]))); } }
