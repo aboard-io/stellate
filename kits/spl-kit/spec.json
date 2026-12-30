@@ -7860,18 +7860,21 @@
     ],
     "plugin.bypass": [
       "track",
-      "slot"
+      "slot",
+      "value"
     ],
     "plugin.freeze": [
       "track",
       "slot",
       "frozen",
-      "frozenMediaId"
+      "frozenMediaId",
+      "frozenHash"
     ],
     "plugin.load": [
       "track",
       "slot",
       "cell",
+      "role",
       "plugin"
     ],
     "plugin.macro": [
@@ -7880,14 +7883,45 @@
       "index",
       "value"
     ],
+    "plugin.macroMap": [
+      "track",
+      "slot",
+      "index",
+      "paramId",
+      "name",
+      "low",
+      "high"
+    ],
+    "plugin.param": [
+      "track",
+      "slot",
+      "paramId",
+      "value",
+      "name"
+    ],
+    "plugin.reload": [
+      "track",
+      "slot"
+    ],
     "plugin.remove": [
       "track",
       "slot"
     ],
+    "plugin.scan": [
+      "dirs"
+    ],
     "plugin.state": [
       "track",
       "slot",
-      "state"
+      "state",
+      "stateRef",
+      "latencySamples",
+      "frozenHash"
+    ],
+    "plugin.window": [
+      "track",
+      "slot",
+      "open"
     ],
     "pointer.drag": [
       "on",

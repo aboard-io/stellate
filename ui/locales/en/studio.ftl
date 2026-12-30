@@ -2148,6 +2148,8 @@ plugins-map-to-macro = Map to Macro
 plugins-no-matching-parameters = No matching parameters.
 # Shown when a hosted plug-in exposes no parameters.
 plugins-no-parameters-reported = No parameters reported.
+# Percentage formatted beside a hosted plug-in parameter slider when no custom unit is supplied.
+plugins-percent = { $value }%
 plugins-no-scanned-plugins-yet = No scanned plugins yet
 plugins-open-window = Open Window
 # Fallback label for an unnamed plug-in parameter.
@@ -4552,7 +4554,6 @@ midi-knobs-will-follow = Move a knob on your controller: { $knob } will follow i
 
 ## Kinds of sound
 
-sound-kinds-models-fm-grains-and-four-voices = Models, FM, grains, and four voices mixed
 # $kind is a way to make a sound, as CUBE.
 sound-kinds-no-drum-kits = { $kind } has no drum kits
 sound-kinds-racks-and-studios-each-with-a = Racks and studios, each with a page of its own

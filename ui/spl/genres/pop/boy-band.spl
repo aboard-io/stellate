@@ -22,7 +22,7 @@ let genre = {
     with_bass: true, level: 0, dark: 1, reverb: 16, effect: none,
   },
   beat: {style: "soul"},
-  bass: {sound: "Digital bass, 4-op", level: -5},
+  bass: {sound: "Digital bass, 6-op", level: -5},
   chords: {
     sound: "Nylon guitar, model", player: "GUITAR", level: 0, pan: -16, reverb: 24,
   },

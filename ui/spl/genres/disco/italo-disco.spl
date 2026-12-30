@@ -26,7 +26,7 @@ let genre = {
   },
   beat: {style: "machine", open: 0},
   bass: {
-    sound: {"Square bass": 3, "Digital bass, 4-op": 2}, player: "SYNTH BASS", effect: none,
+    sound: {"Square bass": 3, "Digital bass, 6-op": 2}, player: "SYNTH BASS", effect: none,
   },
   chords: {
     sound: {"Poly synth": 3, "String machine": 2}, player: "SYNTH", level: 2, pan: -12,

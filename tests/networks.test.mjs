@@ -288,7 +288,7 @@ for (const args of positive) {
 await cold();
 // A positive control also catches an engine with the card request path disabled.
 check('River',json('songs/river.json').tracks,['cards/singer-contralto.bin','cards/singer-soprano.bin']);
-const inst = await instrument(read('spl/instruments/neural-morph.spl'));
+const inst = await spl.neural9Instrument(0, 0, 89, 14);
 /** @param {string} name @param {unknown[]} tracks @param {string[]} expected */
 function play(name, tracks, expected) {
   check(name,tracks,expected);

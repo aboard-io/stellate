@@ -227,17 +227,7 @@ To build a sound of two voices:
    The new voice is the chosen one.
 3. Click **Change**.
    A page opens with ready voices, wave cubes, engines and layers.
-4. Click **Recipes**, or another tab.
-5. Click a voice in the list.
-6. Click **Done**.
-7. Click the square under **Blend**.
-   The square now sets the balance, and **On** is lit.
-8. Drag the point toward a voice to hear more of it.
-9. Click **Hear it**.
-
-**Goes round** moves the point by itself. **Start from a recipe** replaces the whole sound, and **Keep as my own** puts it in the Library.
-
-One voice can change another. Open **More** on the voice card to find these controls. **Ring with** multiplies two voices, which adds sums and differences of their partials. **Sync to** starts the wave again with that of another. [Operators and algorithms](sound.md#the-operators-and-the-algorithms) describes how one voice bends the wave of another.
+The former Neural 9 four-voice blend and recipe editor was retired in favor of the six standardized instrument families and Model Lab. Legacy saved songs that use it still play back unchanged.
 
 ## Shouts, birds and machines
 

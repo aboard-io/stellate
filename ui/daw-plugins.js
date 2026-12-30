@@ -79,7 +79,7 @@ const renderParamList = (g, t, p, box, filterText) => {
         'aria-label': pr.name || msg('plugins-param-n', { id: pr.id }),
         oninput: e => act('plugin.param', { t, slot: p.slot, paramId: pr.id | 0, value: (+e.target.value) / 100, name: pr.name }, 'pparam:' + slotId + ':' + pr.id),
       }),
-      h('span', { class: 'hp-pval' }, pr.displayText || (Math.round(val * 100) + (pr.unit ? ' ' + pr.unit : '%'))),
+      h('span', { class: 'hp-pval' }, pr.displayText || (pr.unit ? Math.round(val * 100) + ' ' + pr.unit : msg('plugins-percent', { value: Math.round(val * 100) }))),
       h('button', {
         type: 'button', class: 'hp-learn',
         onclick: () => {

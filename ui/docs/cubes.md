@@ -109,21 +109,9 @@ A voice is chosen by a click on its name under **Blend**. A dashed box, such as 
 
 An LFO moves the point round and round at its own speed. A path is a list of places with a time between them, and the point follows it on each note.
 
-To make the point follow a path:
+To make the point follow a path in legacy saved cube patches, use a script with [`cube.wander`](ref/cmd-table.md#cube-wander), which makes a slow path of eight places around the point. The interactive Neural 9 path editor was retired in favor of the six standardized instrument families and Model Lab.
 
-1. Click the three dots of the instrument in the instrument tab, and choose **Edit sound…**.
-2. Click the name of a voice that has a cube.
-3. Click **Path** under **Movement**.
-   A path of nine places appears, and the picture of the cube shows its way.
-4. Drag the point to another place.
-5. Click **Add this place**.
-   The path ends at the new place.
-6. Click **Hear it**.
-   The point goes along the path while the note sounds.
-
-**Another walk** makes a new path by chance. **Goes round** repeats it, and **Smooth** rounds its corners. **Take the last** removes the last place. **LFO** under **Movement** adds an LFO instead, and **What moves what** says what it moves and how far.
-
-[Modulation](modulation.md) describes the LFOs. In a script, [`cube.wander`](ref/cmd-table.md#cube-wander) makes a slow path of eight places around the point. This cell plays one chord while the point wanders.
+[Modulation](modulation.md) describes the LFOs. This cell plays one chord while the point wanders.
 
 ```spl
 let walk = slider("walk", "Number of the walk", 1, 50, 7)

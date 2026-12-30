@@ -43,7 +43,7 @@ const OWN = {
   'insert.program.prog': 'program', 'insert.program.p': 'knobs', 'track.auxOut.k': 'output', 'rack.aux.k': 'output', 'track.send.k': 'send', 'track.sendPre.k': 'send',
   'pad.send.k': 'send', 'pad.sendPre.k': 'send', 'bus.send.k': 'send', 'bus.sendPre.k': 'send', 'insert.toT': 'toTrack', 'cell.toT': 'toTrack',
   'mix.ab.v': 'mix', 'loss.k': 'loop',
-  'neuron.route.src': 'source', 'neuron.route.dst': 'target', 'track.mode.v': 'mode', 'remix.hold.v': 'hold',
+  'track.mode.v': 'mode', 'remix.hold.v': 'hold',
   // chords
   'chord.kind.q': 'kind', 'chord.add.i': 'after', 'chord.suggest.i': 'after', 'prog.lay.i': 'path', 'prog.library.lib': 'sequence', 'prog.set.i': 'sequence',
   // notes and patterns

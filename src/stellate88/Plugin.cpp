@@ -233,7 +233,7 @@ bool writeWavFile(const juce::File& file, const float* L, const float* R, int fr
     juce::AudioBuffer<float> buf(2, frames);
     std::memcpy(buf.getWritePointer(0), L, size_t(frames) * sizeof(float));
     std::memcpy(buf.getWritePointer(1), R, size_t(frames) * sizeof(float));
-    return writer->writeFromAudioBuffer(buf, 0, frames);
+    return writer->writeFromAudioSampleBuffer(buf, 0, frames);
 }
 } // namespace
 

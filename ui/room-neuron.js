@@ -2,7 +2,7 @@
 // Keeps #room:neuron routing intact by directing users to the standardized editors.
 (function () {
 'use strict';
-const M = window.S88, P = window.S88Plain, { h } = P;
+const M = window.S88, P = window.S88Plain, { h } = P, msg = window.S88L10n.t;
 const S = () => M.song;
 
 window.S88Rooms.made.neuron = async (el, g) => {
@@ -20,15 +20,15 @@ window.S88Rooms.made.neuron = async (el, g) => {
     }, label);
     const actions = [];
     if (tr?.mode === 4) {
-      actions.push(go('Open recording editor', 'recording', 'room:recording'));
+      actions.push(go(msg('neuron-open-recording'), 'recording', 'room:recording'));
     } else if (host && host.kind !== 'drums') {
-      actions.push(go('Open instrument face', 'face', 'room:face'));
+      actions.push(go(msg('neuron-open-face'), 'face', 'room:face'));
     } else {
-      actions.push(go('Open Model Lab', 'model', 'room:model'));
+      actions.push(go(msg('neuron-open-model'), 'model', 'room:model'));
     }
     body.replaceChildren(
-      h('h2', null, 'Neural 9 editor retired'),
-      h('p', null, 'Saved Neural 9 songs still play back, but new authoring uses the standardized six instrument families and Model Lab.'),
+      h('h2', null, msg('neuron-retired-title')),
+      h('p', null, msg('neuron-retired-body')),
       ...actions,
     );
   }

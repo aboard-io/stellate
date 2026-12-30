@@ -443,7 +443,7 @@ async function make() {
         id,
         name: p.name || p.pluginId || 'Plugin',
         says: [p.vendor, p.format].filter(Boolean).join(' · '),
-        about: [p.vendor, p.format, p.isInstrument ? 'Instrument' : 'Effect'].filter(Boolean).join(' '),
+        about: [p.vendor, p.format, p.isInstrument ? msg('browse-instrument') : msg('rows-effect')].filter(Boolean).join(' '),
         icon: p.isInstrument ? 'synth:RACK' : 'fx:EXT HW',
         plugin: p,
         hear: false,

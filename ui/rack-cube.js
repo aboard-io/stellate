@@ -80,8 +80,8 @@ const slotOp = (p, i, v, own) => { while (p.ops.length < 4) p.ops.push(M().op({}
 const HANDS = {
   cuAxis(i, v) { const at = [null, null, null]; at[i] = v / 100; point(at); show(); },
   cuLevel(i, v) { root.S88App.editBy([O().set(['tracks', P.state.track, 'patch', 'ops', i, 'level'], v)], 'SLOT LEVEL', 'slot level' + i); },
-  cuInto(i, v) { run('neuron.route', { src: i, dst: patchNow().k, mode: 1, amt: v / 100 * KEEP }, 'INTO THE RACK', 'slot into' + i); },
-  cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (r) run('neuron.route', { src: k, dst: i, mode: r[2], amt: v }, 'RACK DOES', 'slot amt' + i); },
+  cuInto(i, v) { const { patch, k } = patchNow(), mat = (patch.n9Mat || []).filter(r => !(r[0] === i && r[1] === k)); if (v > 0) mat.push([i, k, 1, v / 100 * KEEP]); write('INTO THE RACK', ['n9Mat', mat], 'slot into' + i); },
+  cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (!r) return; const mat = (patch.n9Mat || []).filter(q => !(q[0] === k && q[1] === i)); if (v > 0) mat.push([k, i, r[2], v]); write('RACK DOES', ['n9Mat', mat], 'slot amt' + i); },
 };
 function bind(el, page) {
   P = page;
@@ -115,7 +115,7 @@ function bind(el, page) {
     else if (d.cuTrack != null) { const { patch: p, k } = patchNow(), l = p.n9Input || [], r = l.find(q => q[1] === k); write('TRACK IN', ['n9Input', l.filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]])]); }
     else if (d.cuKind != null) { if (v !== 'own') { const { patch, k } = patchNow(), i = Number(d.cuKind), p = clone(patch), mat = p.n9Mat || []; slotOp(p, i, v, p.ops[k]); // (a slot turned on comes into the rack)
       write('SLOT ' + LETTER[i], ['ops', p.ops], ['n9Mat', v === '' ? mat.filter(r => r[0] !== i && r[1] !== i) : link(p, i, k) ? mat : mat.concat([[i, k, 1, KEEP]])]); } }
-    else if (d.cuMode != null) { const { patch, k } = patchNow(), r = link(patch, k, Number(d.cuMode)); run('neuron.route', { src: k, dst: Number(d.cuMode), mode: n, amt: r ? r[3] : 50 }, 'RACK DOES'); }
+    else if (d.cuMode != null) { const { patch, k } = patchNow(), dst = Number(d.cuMode), r = link(patch, k, dst), mat = (patch.n9Mat || []).filter(q => !(q[0] === k && q[1] === dst)); mat.push([k, dst, n, r ? r[3] : 50]); write('RACK DOES', ['n9Mat', mat]); }
     else return;
     P.draw();
   });

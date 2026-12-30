@@ -63,9 +63,7 @@ const BUILT_HYBRIDS = [
   { id: 'talking-acid', label: 'TALKING ACID' },
   { id: 'bowed-fm-bell', label: 'BOWED FM BELL' },
   { id: 'sub-organ-brass', label: 'SUB ORGAN BRASS' },
-  { id: 'glass-choir-pluck', label: 'NEURAL GLASS CHOIR PLUCK' },
   { id: 'magnetic-rain-plate', label: 'MAGNETIC RAIN PLATE' },
-  { id: 'neural-reed-synth', label: 'NEURAL REED SYNTH' },
 ];
 /** @type {Map<string, any>} */
 const builtCache = new Map();

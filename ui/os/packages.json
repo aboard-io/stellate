@@ -458,6 +458,7 @@
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
     "S88Bench",
+    "S88Scores",
     "S88VideoPatch",
     "S88PictureBus",
     "S88Scripts",
