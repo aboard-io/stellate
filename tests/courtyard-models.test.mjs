@@ -34,3 +34,29 @@ for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
   assert(strength(63.5)>Math.max(strength(63),strength(64)),name+' half-flat');
   console.log('ok',name);
 }
+
+// Live input has no written duration. The performer must respond immediately
+// and repeat deterministically, including after a player's lift.
+for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
+  const live = async enabled => {
+    const patch = structuredClone((bank.patches || bank).find(p => p.name === name).patch);
+    if (!enabled) {
+      patch.player = 0;
+      if (patch.instrument) patch.instrument.controls.expression = 0;
+    }
+    const e = await engine({ v:5, bpm:60, seed:7, tracks:[{name, mode:0, level:80, patch}] });
+    const run = [];
+    for (const key of [62,64,65,62]) {
+      e.call('noteOn',0,key,90);
+      const x = e.render(.14).L;
+      assert(x.every(Number.isFinite) && x.some(v => Math.abs(v)>.001), name);
+      run.push(x);
+      e.call('noteOff',0,key);
+      e.render(.045);
+    }
+    return run;
+  };
+  const a = await live(true);
+  assert.deepEqual(a, await live(true));
+  assert.notDeepEqual(a[1], (await live(false))[1]);
+}

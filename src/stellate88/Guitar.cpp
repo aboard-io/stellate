@@ -468,7 +468,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // highs gone in a few ms, the fundamental in about a second: palm muting), and the other strings muted with it
     const double palm = std::max(0.0, (0.5 - decay) / 0.5);
     // Calibrate free string loss without engaging the palm mute.
-    const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay - correction(3)) * 4) : s88m::pow(2.0, palm - correction(3)*4*(1-palm));
+    const double lossScale = (decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay - correction(3)) * 4) : s88m::pow(2.0, palm - correction(3)*4*(1-palm))) / ((oud || qanun) ? c.stringRing : 1.f);
     const auto palmLoss = [&](double f) { return palm * palm * (3 + 0.02 * f); };
     // A player lets a string ring (decay and body, above). It is given what it was given before and spends it slower: each partial
     // has the energy of the string alone over its first quarter second, which is what is heard as how loud a note is

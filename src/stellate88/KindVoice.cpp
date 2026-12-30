@@ -296,7 +296,18 @@ static void drawBow(kind::Ctl& c, const Gesture& g, const Op& o, float time) {
     const float u = g.length > 0 ? kind::clip(time / g.length, 0, 1) : 0;
     const float attack = kind::clip(1 - time * 26, 0, 1);
     const float bite = g.join == JOIN_STROKE ? kind::clip((c.vel - .62f) * 5, 0, 1) : 0;
-    const float spring = c.brisk;
+    float spring = c.brisk;
+    if (kind::bowedOf(o.wave)==0 && g.join==JOIN_ANY && g.travel==0) {
+        // Release pressure near the end of a longer violin stroke. Leave
+        // explicit joins and accents alone. For a held live key taper
+        // the grip only, never lift the bow ahead of the musician.
+        const float gap = g.interval>0 ? g.interval : .25f;
+        const float span = g.length>0 ? g.length : gap;
+        const float carry = .08f*float(s88m::log2(4*kind::clip(gap,.07f,2.f)))
+                          -1.30f*float(s88m::log2(4*kind::clip(span,.07f,2.f)));
+        const float taper = g.length>0 ? u*u : kind::clip(time*3,0,1);
+        c.bowMotion *= 1 + k*taper*kind::clip(.052f*carry,-.18f,.08f);
+    }
     const float arc = 4 * u * (1 - u);
     const float speed = .08f * phrase - .06f * along + spring * (.23f * arc - .12f * u);
     c.bowMotion *= 1 + k * (speed + bite * .22f * attack);
@@ -314,6 +325,30 @@ static void drawBow(kind::Ctl& c, const Gesture& g, const Op& o, float time) {
     if (spring > 0) {
         const float lift = kind::clip(1 - (leave - u) * g.length / .012f, 0, 1);
         c.grip *= 1 - .6f * lift;
+    }
+}
+// Causal version of tools/performer/fit_touch.py. Center at a quarter
+// second. A written duration estimates the next gap. Live notes follow
+// the last interval. No lookahead, change of pitch or scheduled note-off.
+static void pluckedTouch(kind::Ctl& c, const Gesture& g, bool oud) {
+    const float k = kind::clip(2*c.player,0,1);
+    const float before = g.interval > 0 ? g.interval : .25f;
+    const float after = g.length > 0 ? g.length : before;
+    if (oud) {
+        const auto oct = [](float seconds){ return float(s88m::log2(4*kind::clip(seconds,.07f,2.f))); };
+        const float a = oct(before), b = oct(after);
+        const float accent = kind::clip(3.5f*(-.23f*a-1.11f*b),-12,12);
+        c.vel = kind::clip(c.vel + k*accent/127,1.f/127,1);
+        c.stringRing = 1 + k*kind::clip(.052f*(.66f*a-4.13f*b),-.28f,.15f);
+    } else {
+        // Two index nails. Relax the returning finger during quick
+        // alternation and let isolated courses ring through a reply.
+        const float run = kind::clip((.32f-before)/.22f,0,1);
+        const float side = g.side*run;
+        c.pos = kind::clip(c.pos+k*(.033f*side-.052f*run),0,1);
+        c.posY = kind::clip(c.posY+k*.026f*side,0,1);
+        c.vel = kind::clip(c.vel*(1+k*(.043f*side-.028f*run)),0,1);
+        c.stringRing = 1 + k*(.12f-.24f*run);
     }
 }
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& wind,const Gesture& g,
@@ -354,6 +389,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         if (g.neck>=0) c.posZ=g.neck;
         c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);
         c.posY=kind::clip(c.posY+.044f*touch+.041f*amount,0,1);
+        if (c.n == 0 && (o.wave==11 || o.wave==24)) pluckedTouch(c,g,o.wave==11);
     } else if (const int bowed=o.type==OP_PHYS ? kind::bowedOf(o.wave) : -1; bowed>=0) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
