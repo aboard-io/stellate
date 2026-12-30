@@ -70,7 +70,7 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | [TinySOL](https://zenodo.org/records/3685367) | Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used these notes to fit the accordion and bowed strings. Offline checks of wind spectra and attacks left all 14 wind sounds unchanged. |
 | [ChoraleBricks](https://zenodo.org/records/20849469) | Stefan Balke, Axel Berndt, Meinard Müller | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used solo stems and alignments for offline checks of wind spectra and timing. No shipped settings came from these checks. |
 | [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) | Music Technology Group (UPF) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used recordings prepared by kinwie to fit the baritone saxophone. |
-| [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms — open to measure, not to redistribute | We measured instrument controls, tone, onsets and player variation. |
+| [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms. Measurement allowed. Redistribution prohibited. | We measured instrument controls, tone, onsets and player variation. |
 
 ## Build, documentation and training
 

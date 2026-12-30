@@ -203,7 +203,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`cabinet15`](lib-cabinet-systems.md#cabinet15), [`cabinet55`](lib-cabinet-systems.md#cabinet55), [`ladderalone`](lib-cabinet-systems.md#ladderalone).
@@ -245,7 +245,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`seqrow`](lib-cabinet-systems.md#seqrow), [`ladderalone`](lib-cabinet-systems.md#ladderalone), [`cabinet200`](lib-west200-cabinet.md#cabinet200).
@@ -281,7 +281,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+and 8 more changes
 ```
 
 See also: [`seqtune`](lib-cabinet-systems.md#seqtune), [`sequencer960`](lib-cabinet-sequence.md#sequencer960).
@@ -351,7 +351,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+and 8 more changes
 ```
 
 See also: [`unpatch`](lib-cabinet-systems.md#unpatch), [`coupler904c`](lib-cabinet-filters.md#coupler904c).

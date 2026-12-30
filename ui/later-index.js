@@ -616,7 +616,7 @@ files: [
 {"file":"genre-qualities.js","lines":509,"hash":"1lzqm1p3sbm","names":{"S88GenreQual":"o"}},
 {"file":"kit/model-shapes.js","lines":369,"hash":"7jlwenbv36","names":{"S88ModelShapes":"o"}},
 {"file":"kit/instrument-specs.js","lines":9506,"hash":"24ki1fidolj","names":{"S88InstrumentKit":"o","S88DrumZones":"a","S88InstrumentSpecs":"o"}},
-{"file":"kit/model-lab.js","lines":1250,"hash":"v3rrwk8bf7","names":{"S88ModelLab":"o"}},
+{"file":"kit/model-lab.js","lines":1253,"hash":"iz6zymb9kq","names":{"S88ModelLab":"o"}},
 {"file":"kit/model-pictures.js","lines":406,"hash":"28mtxykf3hs","names":{"S88ModelPictures":"o"}},
 {"file":"video-steps.js","lines":128,"hash":"cv67bt8n7i","names":{"S88VideoSteps":"o"}},
 {"file":"scope-engine.js","lines":980,"hash":"2988divn06y","names":{"S88Scope":"o"}},

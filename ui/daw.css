@@ -350,6 +350,7 @@ body.pl { background: var(--pl-ground) }
 .ml-face { position: relative; flex: 1; min-height: 0 }
 @media (max-width: 820px) {
   .ml-strip { display: block; overflow: auto }
+  .pl .ml-strip .dvmidi .midito { min-height: 45px }
   .ml-strip .ff.inside { position: relative; container-type: inline-size; overflow: visible }
   .ml-strip .model-lab .ml-frame { height: auto; grid-template-rows: auto auto }
   .ml-strip .ff-body { overflow: visible }

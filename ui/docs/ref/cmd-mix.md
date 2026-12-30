@@ -964,10 +964,10 @@ mix.voiceRoom
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 song.tracks[3].inserts length: was 0, now 1
-song.tracks[5].inserts length: was 0, now 1
-song.tracks[6].level: was 80, now 95
-and 2 more changes
+song.tracks[3].joins: added []
+and 6 more changes
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart), [`voice.phrasing`](cmd-voice.md#voice-phrasing), [Mixing](../mixing.md).

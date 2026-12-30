@@ -35,9 +35,14 @@ An effect without an incoming audio path hears the strip's input. An effect with
 
 ## Two paths to one room
 
-1. Put Filterlab in the first place and Verblab to its right.
-2. Put Delaylab below Verblab. Press the circle between them.
-3. The arrow points from Delaylab to Verblab. Choose **All of it**.
+To send a filtered sound and an echo to the same reverb:
+
+1. Put Filterlab in the first place.
+2. Put Verblab to its right.
+3. Put Delaylab below Verblab.
+4. Press the circle between Delaylab and Verblab.
+   The arrow points from Delaylab to Verblab.
+5. Choose **All of it**.
 
 The room hears the filtered notes and an echo of the original. To echo only the part the filter took out, press the diagonal between Filterlab and Delaylab and choose **What it removed**.
 

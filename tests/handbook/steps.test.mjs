@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
+import transforms from '../../ui/os/music/transforms.js';
 import MarkdownIt from 'markdown-it';
 import { labels, screenLabels } from '../../tools/manual/labels.mjs';
 
@@ -25,6 +26,7 @@ for (const [file, pattern] of [
 
 // Some panels store their English labels in the instrument or the drawing.
 const panels = {
+  'samples.md':['room-sampler.js'],
   'aging.md':['spl/film/loss.spl'], 'builder.md':['machine-builder.js'], 'walnut.md':['spl/faces/walnut.spl'],
   'video-synth.md':['os/core/video-score.js'], 'video.md':['os/app/film-cut.js','kit/video-pictures.js'],
   'pictures.md':['kit/video-pictures.js'], 'timeline.md':['genre-qualities.js'],
@@ -38,6 +40,11 @@ for (const [page, files] of Object.entries(panels)) {
   }
   panelLabels.set(page, names);
 }
+// The rhythm picker prints a percentage on the full-snap button.
+for (const [,label] of read('lock-pick.js').matchAll(/btn\('snap-full','([^']+)'/g))
+  panelLabels.get('studios.md').add(label);
+// Program names come straight from the preset list, punctuation included.
+panelLabels.set('transforms.md', new Set(transforms.PRESETS.map((/** @type {{name:string}} */ p) => p.name)));
 // The timeline draws these button symbols directly.
 for (const sign of ['+', '−', '×2']) if (labels.has(sign)) panelLabels.get('timeline.md').add(sign);
 // Whole panels share a prefix. For adjacent screens include only the controls the chapter visits.
@@ -81,7 +88,7 @@ const screens = {
   ),
   'midi-setup.md': /^msetup-|^voice-key-zones$|^dev-all$/,
   'builder.md': /^builder-|^app-(play|save|song)$/,
-  'effects-rack.md': /^labs-|^dock-|^districts-add-effect$/,
+  'effects-rack.md': /^labgrid-|^labs-|^dock-|^districts-add-effect$/,
   'live.md': /^controls-(title|pads-clips)$|^(app|daw|playing|folder|decks|remix|dock|track|tabs|bar|browse|live|shelves|keep)-/,
 };
 const action = /\b(?:[Cc]lick|[Tt]ap|[Pp]ress|[Cc]hoose|[Oo]pen|[Ss]elect|[Dd]rag|[Ss]et|[Tt]urn on|[Hh]old|[Rr]ight-click|[Ss]witch to|[Gg]o to|[Uu]se|[Mm]ove) (?:["“]([^"”]+)["”]|([A-Z][\w…-]*(?: [\w…-]+)*))/g;
@@ -156,6 +163,11 @@ test('all control names, including tables, continuations, links and bullets', ()
   assert.deepEqual(missing('Choose Use this tempo. Click In the Synth Book.'), ['1 Use this tempo', '1 In the Synth Book']);
   assert.deepEqual(missing('Tap **Controls**.', 'looper.md'), ['1 Controls']);
   assert.deepEqual(missing('Tap **Clips**.', 'midi-setup.md'), ['1 Clips']);
+  assert.deepEqual(missing('Press **Grids** and **Pencil**.', 'effects-rack.md'), ['1 Pencil']);
+  assert.deepEqual(missing('Press **Folder** or **Render SFZ**.', 'samples.md'), []);
+  assert.deepEqual(missing('Press **Render SFZ**.', 'effects-rack.md'), ['1 Render SFZ']);
+  assert.deepEqual(missing('Tap **100%** or **101%**.', 'studios.md'), ['1 101%']);
+  assert.deepEqual(missing('Choose **Fugue, five voices**.', 'transforms.md'), ['1 Fugue, five voices']);
 });
 
 test('Arrange chapters reject controls that exist only on other screens', () => {

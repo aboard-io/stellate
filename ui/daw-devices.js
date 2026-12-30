@@ -112,6 +112,7 @@ function shownOf(tab) {
   return into < 0 ? { list: cards(tab) } : { t: into, first: { id: 'midi' + U.t, name: msg('midi-to'), sections: [{ w: [1, 1, 1], fits: true, body: (t => () => h('div', { class: 'dvmidi' }, TR.midiTo(t, 'dv' + t)))(U.t) }] } };
 }
 
+// Track identities survive edits and undo. Loading a song assigns fresh identities.
 const labViews = new Map();
 function modelLab(box) {
   const into = TR.midiInto(U.t), t = into < 0 ? U.t : into;
@@ -125,7 +126,8 @@ function modelLab(box) {
   const views = labViews.get(identity);
   if (!views.has(id)) views.set(id, {});
   // A moved track keeps its page but needs fresh song paths and callbacks.
-  const key = [identity, U.t, t, id].join('/');
+  const key = JSON.stringify([identity, U.t, t, id, W.S88L10n.lang?.(),
+    into >= 0 && [S().tracks[U.t]?.name, track.name]]);
   // Reuse the mounted panel and its SPL draft on repaint.
   const mounted = box.querySelector('.ml-face')?.children[0];
   if (mounted?.labKey === key) {

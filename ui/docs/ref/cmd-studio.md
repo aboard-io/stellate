@@ -402,6 +402,7 @@ studio.put name="TAPE LOOP" track=2
 
 ```result
 song.tracks[2].inserts length: was 0, now 1
+song.tracks[2].joins: added []
 song.micro: added a list of 1
 ```
 

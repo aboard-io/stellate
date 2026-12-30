@@ -14,11 +14,15 @@ Keep a clean rhythm on A while the answer on B gradually turns to tape hiss. Eac
 
 To record a guitar part in 4/4:
 
-1. Open **FX** on the guitar track. Press an empty spot in the grid, choose **Looplab**, then press its picture.
-2. Select A and set **Length** to 16 steps.
-3. Start the song and press **Record**.
+1. Open **FX** on the guitar track.
+2. Press an empty spot in the grid.
+3. Choose **Looplab**.
+4. Press its picture.
+5. Set **Length** on deck A to 16 steps.
+6. Start the song.
+7. Press **Record**.
    Cued means the deck is waiting for the next bar. After 16 sixteenths the deck plays the take.
-4. Leave a gap in the guitar part.
+8. Leave a gap in the guitar part.
    You hear the recorded bar in the gap.
 
 Press Record empty loops to capture the same input at several lengths. Stop keeps a take. Press **Clear** twice to erase it. The song clock must run for the decks to advance.

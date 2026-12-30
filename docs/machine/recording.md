@@ -325,7 +325,7 @@ KEEP copies a loop to the AUDIO track in front, as a clip locked to the tempo.
 
 ### 61.4 The commands
 
-The commands are `loop.*`. In the Studio, Loss uses them, and **Devices** has a looper.
+The commands are `loop.*`. Loss and the **Room** Looper use them. To record a microphone or stop a saved loop, open **Room** and add **Looper** from **Machines**. Looplab in the FX grid has separate takes that last for the session.
 
 ```spl
 # Record exactly one bar into the first loop, and play it a little quieter.

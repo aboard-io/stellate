@@ -904,7 +904,7 @@ plugin.bypass track=1 slot=0
 ```
 
 ```result
-song.tracks[1].extPlugins[0].bypass: was 0, now 1
+song.tracks[1].inserts[0].on: was 1, now 0
 ```
 
 See also: [`plugin.remove`](cmd-track.md#plugin-remove).
@@ -934,8 +934,8 @@ plugin.freeze track=1 slot=0 frozen=true
 ```
 
 ```result
-song.tracks[1].extPlugins[0].preferFreeze: was 0, now 1
-song.tracks[1].extPlugins[0].state: was "Live", now "Frozen"
+song.tracks[1].inserts[0].ext.preferFreeze: was 0, now 1
+song.tracks[1].inserts[0].ext.state: was "Live", now "Frozen"
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -993,7 +993,7 @@ plugin.macro track=1 slot=0 index=0 value=0.8
 ```
 
 ```result
-song.tracks[1].extPlugins[0].macros[0]: was 0.5, now 0.8
+song.tracks[1].inserts[0].ext.macros[0]: was 0.5, now 0.8
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -1021,7 +1021,7 @@ plugin.remove track=1 slot=0
 ```
 
 ```result
-song.tracks[1].extPlugins length: was 1, now 0
+song.tracks[1].inserts length: was 1, now 0
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -1050,7 +1050,7 @@ plugin.state track=1 slot=0 state="Missing"
 ```
 
 ```result
-song.tracks[1].extPlugins[0].state: was "Live", now "Missing"
+song.tracks[1].inserts[0].ext.state: was "Live", now "Missing"
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).

@@ -123,7 +123,7 @@
 
 /* ---- a phone, or a page enlarged: laid out again, never shrunk */
 @media (max-width: 720px) {
-  .ff:not(.inline), .ff[data-more]:not(.inline) { left: 0; bottom: 0; transform: none; width: 100vw; max-height: 100dvh; border-radius: 12px 12px 0 0 }
+  .ff:not(.inline, .inside), .ff[data-more]:not(.inline, .inside) { left: 0; bottom: 0; transform: none; width: 100vw; max-height: 100dvh; border-radius: 12px 12px 0 0 }
   .ff-head { flex-wrap: wrap; padding: 6px 6px 3px 18px; gap: 0 2px } .ff-gap { flex: 1 1 0 }
   .ff-head h2 { font-size: 18px }
   .ff-preset { order: 8; flex: 0 1 auto; margin-inline-start: -12px; padding-inline-start: 12px !important } .ff-ab { order: 9 } .ff-listen { order: 10; margin-inline-start: auto } .ff-wider { order: 11 }

@@ -388,7 +388,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SPRINGS"
-and 5 more changes
+and 6 more changes
 ```
 
 See also: [`mixer207`](lib-west200-shapers.md#mixer207), [`insert.add`](cmd-insert.md#insert-add).

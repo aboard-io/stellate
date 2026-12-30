@@ -270,6 +270,7 @@ audio.edit what="REVERSE"
 
 ```result
 song.tracks[7].clips[0].media: changed
+song.tracks[7].clips[0].cuts: changed
 ```
 
 See also: [`audio.select`](cmd-audio.md#audio-select), [`audio.gain`](cmd-audio.md#audio-gain), [`audio.stretchBy`](cmd-audio.md#audio-stretchby), [`audio.effect`](cmd-audio.md#audio-effect).

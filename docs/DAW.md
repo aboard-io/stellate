@@ -8,7 +8,7 @@ Work from the top of the window down.
 
 1. **Bar.** Open the browser, choose a song action, control playback or undo an edit. The display shows position, time, tempo, time signature and key. Use the view selector to switch between Arrange, Room, Canvas and Map.
 2. **Tracks.** Drag the ruler to set a loop. Drag a clip to move it, hold Option to copy it or drag an edge to trim it. Double-click a clip to edit notes or a track header to open the instrument. Right-click for the same menu as the three dots. Use the magnifiers to adjust bar width or **Fit** to show the whole song.
-3. **Editor.** Open a track's notes, instrument, effects or movement. The mixer includes channel strips, the Console and [Stage](BANDSTAND.md). Use the song menu for Chords and Video. Find the keyboard, recorder and looper with the track controls. The editor can fill the window.
+3. **Editor.** Open a track's notes, instrument, effects or movement. The mixer includes channel strips, the Console and [Stage](BANDSTAND.md). Use the song menu for Chords and Video. Find the keyboard and recorder with the track controls. Add Looplab in the FX grid to loop a track. The editor can fill the window.
 
 To try another arrangement, open **Remix** in Studios. Press a part, or a sound from another part, to launch it on the next bar. **Record a remix** saves the performance as the arrangement. One Undo restores the previous arrangement.
 

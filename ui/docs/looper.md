@@ -10,13 +10,20 @@ Looplab has four decks per effect. The song saves the settings. The takes last f
 
 ## Loop a track
 
-1. Select a track and open **FX**.
-2. Press an empty spot in the grid and choose **Looplab**. Press its picture.
-3. Choose A and set **Length** to 16 steps for one bar in 4/4.
-4. Start the song. Press **Record** beside A and play a phrase at the next bar.
-5. When the phrase repeats, press **Overdub** to add a part. Press **Finish** to end the layer.
+To record one bar in 4/4:
 
-**Stop** keeps the take. Press **Play** to hear it again.
+1. Open **FX** on the track.
+2. Press an empty spot in the grid.
+3. Choose **Looplab**.
+4. Press its picture.
+   Four decks appear.
+5. Set **Length** on deck A to 16 steps.
+6. Start the song.
+7. Press **Record** beside A.
+8. Play a phrase at the next bar.
+   The phrase repeats after one bar.
+
+Press **Overdub** to add a part. Press **Finish** to end the layer. **Stop** keeps the take. Press **Play** to hear it again.
 
 ## Find a saved loop
 
@@ -24,9 +31,13 @@ Open **Room** from the view bar. If the Looper is missing, open **Add**, choose 
 
 ## Loop a microphone
 
-1. On an empty strip, press the input until it shows **Mic**. Wear headphones.
-2. Press **Record** and allow microphone access. Wait for recording to start.
-3. Sing a phrase. Press **Play** on the same strip to hear it repeat.
+Wear headphones. To record your voice with the Looper in the Room:
+
+1. On an empty strip, press the input until it shows **Mic**.
+2. Press **Record** and allow microphone access.
+3. Sing a phrase when recording starts.
+4. Press **Play** on the same strip.
+   The phrase repeats.
 
 Start the song first to keep its tempo. With the song stopped, the first free loop sets the tempo.
 
