@@ -46,19 +46,21 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
       assert.equal(actual, edited.instrument.controls[key], id + '.' + key);
     }
     const entry = catalog.find(m => m.full === name);
-    if (probe.ops.length === 1 && J.fits(op) && !patch.filter && name.endsWith(', model'))
+    assert.ok(entry, 'catalog missing ' + name);
+    assert.equal(J.fits(op), true, 'J.fits missing ' + name);
+    if (probe.ops.length === 1 && !['NET', 'BUILT'].includes(op.type) && !patch.filter && name.endsWith(', model'))
       assert.deepEqual(entry?.patch, { ...probe, player: 0 }, name);
-    else { unsupported.push(id); assert.equal(entry, undefined, name); }
+    const j = J.job(entry, [{ key: 60, level: -18, start: 0, end: 0.9 }], []);
+    assert.ok(j.dims.length >= 2 && j.notes.length === 1 && Number.isFinite(j.notes[0].model), 'valid job for ' + id);
+    if (!J.fits(op)) unsupported.push(id);
     op.pos = -1;
     assert.deepEqual(patch, before, name);
   }
-  assert.deepEqual(unsupported.sort(), [
-    'agogo', 'bagpipe', 'bandoneon', 'brass-section', 'distortion-guitar',
-    'fretless-bass', 'gm-kit', 'guitar-harmonics', 'kettle-drum', 'muted-guitar',
-    'overdriven-guitar', 'popped-bass', 'rock-organ', 'shamisen', 'slap-bass',
-    'taiko', 'woodblock'
-  ]);
-  ok('all family voices expose a raw resonator and supported models reach the recording room');
+  assert.deepEqual(unsupported, []);
+  assert.equal(family.length, 77);
+  assert.equal(new Set(family.map(p => p.name)).size, 77);
+  assert.ok(catalog.length >= 77);
+  ok(`all 77/77 family voices (${catalog.length} total catalog entries) expose a raw resonator and reach recording analysis/fitting`);
 }
 
 // 1. the notes
@@ -122,7 +124,7 @@ ok('five notes are found where they begin, at their pitch; hiss and clipping are
   /** @type {[string, number[]][]} */
   const examples = [
     ['Cello', [43, 50, 57]], ['Alto sax', [55, 62, 69]], ['Trumpet', [60, 67, 74]], ['Marimba', [48, 58, 67]],
-    ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]],
+    ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]], ['Taiko', [41, 45, 48, 52]],
     ['Cornett', [60, 64, 67, 72]], ['Shehnai', [60, 65, 70, 74]], ['Blown bottle', [60, 65, 70, 75]],
     ['Whistle', [72, 76, 80, 84]], ['Melodic tom', [45, 50, 55, 60]]
   ];
@@ -131,14 +133,14 @@ ok('five notes are found where they begin, at their pitch; hiss and clipping are
     const said = await guess(rec.x, N.find(rec.x, R).filter(n => !n.why));
     const top = ranked(said);
     assert.ok(said.slice(0, 4).some(q => q.name === name), name + ': ' + said.slice(0, 4).map(q => q.name));
-    if (['Trumpet', 'Cornett', 'Shehnai', 'Blown bottle', 'Whistle', 'Melodic tom'].includes(name))
+    if (['Trumpet', 'Taiko', 'Cornett', 'Shehnai', 'Blown bottle', 'Whistle', 'Melodic tom'].includes(name))
       assert.equal(top.name, name, name + ' first guess (got ' + top.name + ')');
   }
   const high = await recordEngine(named('Cornett').patch, [79, 83, 86], { dur: 1.1, gap: 1.6, vels: [76, 76, 76] });
   const first = ranked(await guess(high.x, N.find(high.x, R).filter(n => !n.why)));
   assert.ok(first.name === 'Cornett' || first.p < J.SURE, 'high cornett was confidently misidentified');
-  // Wrong / removed instruments (including Fretless bass against Finger bass) must never trigger automatic selection.
-  for (const [name, keys] of [['Fretless bass', [36, 41, 45]], ['Fretless bass', [36, 40, 43, 47]], ['Taiko', [41, 45, 48, 52]], ['Slap bass', [36, 41, 45]], ['Muted guitar', [50, 55, 60, 64]]]) {
+  // Voices without recorded references in fit-references.js (including Fretless bass against Finger bass) must never trigger automatic selection.
+  for (const [name, keys] of [['Fretless bass', [36, 41, 45]], ['Fretless bass', [36, 40, 43, 47]], ['Slap bass', [36, 41, 45]], ['Muted guitar', [50, 55, 60, 64]]]) {
     const rec = await recordEngine(patchOf(name), keys, { dur: 1.1, gap: 1.6 });
     const said = await guess(rec.x, N.find(rec.x, R).filter(n => !n.why));
     const top = ranked(said);
