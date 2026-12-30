@@ -37,4 +37,4 @@ Track channels and learned controls travel with the song. The clock settings sta
 ## Related topics
 
 - [Playing and recording MIDI](midi.md)
-- [Recording loops](looper.md)
+- [Loop a track in Looplab](looper.md#loop-a-track)

@@ -15,7 +15,7 @@ For a local copy, use Node 24. Run `npm ci` in the repository root. Run `npm run
 | Product | Try it |
 | --- | --- |
 | [Composer](../../ui/docs/products.md#composer) | [Choose a style](../../ui/docs/genres.md) and change the chords. |
-| [Studio](../../ui/docs/products.md#studio) | [Write on a staff](../../ui/docs/score.md), [record a loop](../../ui/docs/looper.md) or [build a rhythm with wheels](../../ui/docs/builder.md). |
+| [Studio](../../ui/docs/products.md#studio) | [Write on a staff](../../ui/docs/score.md), [loop a track in Looplab](../../ui/docs/looper.md#loop-a-track) or [build a rhythm with wheels](../../ui/docs/builder.md). |
 | [Modeler](../../ui/docs/products.md#modeler) | [Change the attack of a piano](../../ui/docs/instrument-panels.md). |
 | [Rack](../../ui/docs/products.md#rack) | [Connect modules](../../ui/docs/racks.md) to make a sound. |
 | [Voice](../../ui/docs/products.md#voice) | [Compare six singers](../../ui/docs/singers.md) on one melody. |

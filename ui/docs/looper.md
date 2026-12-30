@@ -1,40 +1,37 @@
-# The looper
+# Recording loops
 
 <!-- guide -->
 
-Play a bass line once, then sing over it while it repeats. The four round buttons in Loops each hold a recording. Each button changes its job as you play.
+Use [Looplab](looplab.md) to repeat a track. For a microphone or a loop saved with the song, use the Looper in the [Room](room.md).
 
 ## Purpose
 
-Use a separate loop for each part you want to stop on its own. Add a layer to an existing loop when you want both parts to stop together.
+Looplab has four decks per effect. The song saves the settings. The takes last for this session. The Room has four separate loops that the song can save with their audio.
 
-## Record a rhythm
+## Loop a track
 
-To build a two-bar rhythm:
+1. Select a track and open **FX**.
+2. Press an empty spot in the grid and choose **Looplab**. Press its picture.
+3. Choose A and set **Length** to 16 steps for one bar in 4/4.
+4. Start the song. Press **Record** beside A and play a phrase at the next bar.
+5. When the phrase repeats, press **Overdub** to add a part. Press **Finish** to end the layer.
 
-1. Select a drum track with a beat in **Arrange**.
-2. Open the instrument tab. On a phone, tapping the track name opens **Sound**.
-3. Scroll to **Loops**.
-4. Under **Record**, choose the track name. Under **For**, choose 2 for two bars.
-5. Press **Play**.
-6. Press an empty circle.
-   The loop waits for the bar line. Press again while it waits to cancel.
-7. Let the track play for two bars, or play the kick on a MIDI keyboard.
-   The circle shows your place as the kick repeats.
-8. Press the playing circle and add a snare.
-9. Press it again to finish the layer.
-   Both sounds repeat. Use **Undo** and **Redo** beside the circles to compare them.
+**Stop** keeps the take. Press **Play** to hear it again.
 
-Stop keeps the sound for later. Press Play to bring it back. Clear empties the selected loop.
+## Find a saved loop
 
-## Sing without a fixed length
+Open **Room** from the view bar. If the Looper is missing, open **Add**, choose **Machines**, and place **Looper** on the floor. Each strip shows the state of one loop. Press **Stop** on the strip you want to silence.
 
-Choose **Microphone**. Allow access when asked. Use headphones to keep the speakers out of the recording. **Free** appears for the microphone. Press the circle again at the end of the phrase to set its length. With a fixed length, choose one, two or four bars.
+## Loop a microphone
 
-The Looplab button opens a separate track effect. Use it to hear a copy change on each pass.
+1. On an empty strip, press the input until it shows **Mic**. Wear headphones.
+2. Press **Record** and allow microphone access. Wait for recording to start.
+3. Sing a phrase. Press **Play** on the same strip to hear it repeat.
+
+Start the song first to keep its tempo. With the song stopped, the first free loop sets the tempo.
 
 ## Related topics
 
 - [Looplab](looplab.md)
 - [Recording a take](recording.md)
-- [Playing live](live.md)
+- [Loop commands](ref/cmd-loop.md)

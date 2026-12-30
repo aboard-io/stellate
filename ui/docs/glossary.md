@@ -100,7 +100,8 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Limiter | An effect that holds a sound below a level. [Mixing](mixing.md#finishing-on-the-master) |
 | List | Values in order, in square brackets. [Types](spl-types.md) |
 | Loop | Music that repeats, or a part of a script that repeats. |
-| Looper | A recorder that repeats what you play and lets you add layers. [Playing live](live.md) |
+| Looplab | A [track effect](looplab.md) that repeats up to four recordings for this session. |
+| Looper | A [machine in the Room](looper.md#find-a-saved-loop) that records a track or microphone and plays loops saved with the song. |
 | Low-pass filter | A filter that removes the high sounds. [Filters](filters.md) |
 
 ## M to O

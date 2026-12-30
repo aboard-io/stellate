@@ -734,60 +734,6 @@
    "range": "0 to 100",
    "about": "Sets how far a recorded note moves to the nearest step.",
    "sometimes": true
-  },
-  {
-   "part": "Loops",
-   "name": "A loop",
-   "range": "Record, Play, Stop",
-   "about": "Records a loop, then plays it and stops it.",
-   "on": "/^Loop \\d/"
-  },
-  {
-   "part": "Loops",
-   "name": "What is recorded",
-   "range": "The track, Microphone",
-   "about": "Chooses what goes into a loop."
-  },
-  {
-   "part": "Loops",
-   "name": "Length of a new loop",
-   "range": "1, 2 or 4 bars",
-   "about": "Sets how long the next loop is."
-  },
-  {
-   "part": "Loops",
-   "name": "Level",
-   "range": "0 to 200",
-   "about": "Sets how loud the loop is.",
-   "sometimes": true
-  },
-  {
-   "part": "Loops",
-   "name": "Keeps",
-   "range": "0 to 100",
-   "about": "Sets how much of the loop stays when you play over it.",
-   "sometimes": true
-  },
-  {
-   "part": "Loops",
-   "name": "Half as long",
-   "range": "Button",
-   "about": "Halves the loop.",
-   "sometimes": true
-  },
-  {
-   "part": "Loops",
-   "name": "Twice as long",
-   "range": "Button",
-   "about": "Doubles the loop.",
-   "sometimes": true
-  },
-  {
-   "part": "Loops",
-   "name": "Backwards",
-   "range": "ON, OFF",
-   "about": "Plays the loop backwards.",
-   "sometimes": true
   }
  ],
  "skip": [

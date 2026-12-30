@@ -75,7 +75,10 @@ const screens = {
     'count-bars', 'daw-(rename|duplicate|make-this-one-different|repeat-it|move-earlier|move-later|chords|transition)',
     'districts-add-part', 'notes-add-notes-here', 'remix-filter-drop', 'tap-learn', 'tree-shift',
   ),
-  'looper.md': /^playing-|^app-arrange$|^dock-devices$|^looplab-title$/,
+  'looper.md': screen(
+    'dock-fx', 'looplab-(title|length|take|dub|close|stop-one|play)', 'app-(room|add)', 'room-kind-machines',
+    'deck-(title|stop|mic|rec|play)',
+  ),
   'midi-setup.md': /^msetup-|^voice-key-zones$|^dev-all$/,
   'builder.md': /^builder-|^app-(play|save|song)$/,
   'effects-rack.md': /^labs-|^dock-|^districts-add-effect$/,

@@ -4,7 +4,7 @@
 
 Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open **Studios** and look under **Experiments** · **Play and record** for **Remix** and **Decks**.
 
-Open **Clip** for **Keys**. Find **Loops** on the instrument tab, called **Sound** on a phone.
+Open **Clip** for **Keys**. Open **FX** to loop a track.
 
 ## Purpose
 
@@ -17,7 +17,8 @@ Table: The tools for playing live
 | Repeat | The bar | Repeating one part while you work or play. |
 | Moves | **Remix** | Bending the whole song, or one track, while you hold a button. |
 | Keys | **Clip**, **Keys** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
-| Looper | the instrument tab, **Loops** | Recording a voice or an instrument in layers. |
+| [Looplab](looplab.md) | A track’s **FX** grid | Layering a track during a session. |
+| [Looper](looper.md#find-a-saved-loop) | **Room** | Recording a microphone or playing saved loops. |
 | Remix | [The Remix room](#room:remix/in) | Starting the parts of the song in a new order. |
 | Decks | [The Decks room](#room:decks/in) | Mixing two songs. |
 | Picture | **Video** | Showing [the picture](video.md) to an audience. |
@@ -47,9 +48,9 @@ To play a move:
 
 [Controls](ref/ref-controls.md) says what each move does.
 
-## The looper
+## Recording loops
 
-[Record a loop](looper.md) from the chosen track or a microphone. Use the four circles in the instrument tab to stop and restart parts independently. To change the sound each time it comes around, open [Looplab](looplab.md).
+[Loop a track](looper.md#loop-a-track) in Looplab. Use a different deck for each part you want to stop on its own. To [loop a microphone](looper.md#loop-a-microphone), use the Looper in the Room.
 
 ## Making a remix
 
@@ -96,7 +97,7 @@ To mix a second song in:
 
 ### Layers, as a looper makes them
 
-These cells build a song in which each section adds a part, as each pass of a looper does. The first slider sets the number of passes. The second makes the older ones softer, as **Keeps** does. Listen for one new part every two bars.
+These cells build a song in which each section adds a part, as each pass of a looper does. The first slider sets the number of passes. The second makes the older ones softer. Listen for one new part every two bars.
 
 ```spl
 use "songs"
@@ -177,12 +178,6 @@ say f"A at {song.buses[0].level}, B at {song.buses[1].level}"
 ```
 
 The two levels follow a sine and a cosine. The loudness then stays about the same in the middle.
-
-## Notes
-
-- The loops go on when you open another tab, and they are lost when you load the page again.
-- A loop that you recorded is not in [an exported file](exporting.md). To keep what you play, [record it on a track](recording.md), or [record the notes](midi.md#recording-notes-from-the-keys).
-- When the song is stopped, the length of the first loop sets the tempo of the song. Start the song first to keep its tempo.
 
 ## Related topics
 

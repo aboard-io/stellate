@@ -1941,10 +1941,6 @@
       "errors": 36,
       "any": 0
     },
-    "tests/daw-loops.test.mjs": {
-      "errors": 86,
-      "any": 0
-    },
     "tests/daw/audio-engine.test.mjs": {
       "errors": 1,
       "any": 0
@@ -5637,14 +5633,6 @@
     "ui/daw-live.js": {
       "errors": 2,
       "any": 4
-    },
-    "ui/daw-loop-edit.js": {
-      "errors": 14,
-      "any": 0
-    },
-    "ui/daw-loops.js": {
-      "errors": 50,
-      "any": 0
     },
     "ui/daw-lyrics.js": {
       "errors": 97,

@@ -95,7 +95,7 @@ function cards(tab) {
         K(nice(p.name), ['room',body.slot,p.key], { value:p.value, def:p.def,
           format:v => W.S88Tabletop.shown(p.dial,v),
           set:(value,id) => act('room.set',{slot:body.slot,key:p.key,value},id) }));
-      return [...instrument(t), list?.length && { id:'roombody'+t, name:body.name, sections:[{ list }] }, tab === 'sound' && W.S88DawLoops(g)].filter(Boolean);
+      return [...instrument(t), list?.length && { id:'roombody'+t, name:body.name, sections:[{ list }] }].filter(Boolean);
     }
     return [grid({ t }), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
@@ -126,6 +126,7 @@ function modelLab(box) {
   if (!views.has(id)) views.set(id, {});
   // A moved track keeps its page but needs fresh song paths and callbacks.
   const key = [identity, U.t, t, id].join('/');
+  // Reuse the mounted panel and its SPL draft on repaint.
   const mounted = box.querySelector('.ml-face')?.children[0];
   if (mounted?.labKey === key) {
     mounted.sync(controls);
@@ -154,13 +155,8 @@ function modelLab(box) {
     source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
   view.labKey = key;
-  const next = button('to-loops', [msg('playing-loops'), icon('fwd', 14)], () => {
-    const loops = box.nextElementSibling;
-    loops.scrollIntoView({ block: 'nearest', inline: 'start' });
-    loops.querySelector('.py-ring')?.focus({ preventScroll: true });
-  }, { class: 'pl-b ml-next' });
-  box.replaceChildren(h('div', { class: 'ml-face' }, view), next);
-  if (into >= 0) box.prepend(h('div', { class: 'dvmidi' }, msg('midi-to'), TR.midiTo(U.t, 'dv'+U.t)));
+  const route = into >= 0 && h('div', { class: 'dvmidi' }, msg('midi-to'), TR.midiTo(U.t, 'dv'+U.t));
+  box.replaceChildren(h('div', { class: 'ml-strip', 'data-scroll': 'models' + U.t }, route, h('div', { class: 'ml-face' }, view)));
   return true;
 }
 
@@ -178,24 +174,7 @@ function effectsSame(a, b) {
 /** ID: a bus on the Map, which is not the one that is chosen in the song */
 function draw(box, id = null, tab = 'sound') {
   if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box, null, tab); } finally { U.bus = was; } }
-  if (!U.bus && tab === 'sound') {
-    // Keep the mounted panel (and its SPL draft) while the looper changes state.
-    const into = TR.midiInto(U.t), track = S().tracks[into < 0 ? U.t : into];
-    if (track?.patch?.instrument) {
-      const strip = box.querySelector('.ml-strip') || h('div', { class: 'ml-strip' }, h('div'), h('div'));
-      if (modelLab(strip.children[0])) {
-        if (!strip.parentElement) box.replaceChildren(strip);
-        strip.dataset.scroll = 'models' + U.t;
-        const slot = strip.children[1], loops = W.S88DawLoops(g, into < 0 ? U.t : into);
-        const key = [loops.key, strip.clientWidth, strip.clientHeight].join('/');
-        if (slot.loopKey !== key || U.seek) {
-          lay(slot, [loops], null, tab);
-          slot.loopKey = key;
-        }
-        return;
-      }
-    }
-  }
+  if (!U.bus && tab === 'sound' && modelLab(box)) return;
   const of = shownOf(tab), chosen = U.t;
   if (tab === 'effects' && of.t == null && !U.seek) {
     const s = S(), owner = !U.bus ? s.tracks[U.t] : U.bus === 'master' ? s.mix : s.buses?.[Number(U.bus.slice(3))];

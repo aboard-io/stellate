@@ -31,7 +31,7 @@ for (const id of ['finder-put-on', 'midi-knobs-stop-following', 'tuning-the-key'
 }
 for (const axis of ['Y', 'Z']) labels.add(en.formatPattern(en.getMessage('wave-add-row').value, { axis }));
 labels.add(en.formatPattern(en.getMessage('copier-percent').value, { value: 141 }));
-for (const id of ['playing-loop', 'mixing-bus', 'neuron-voice-number', 'io-out-number', 'notes-pattern-bars']) {
+for (const id of ['mixing-bus', 'neuron-voice-number', 'io-out-number', 'notes-pattern-bars']) {
   for (const n of [1, 2, 3, 4]) add(id, en.formatPattern(en.getMessage(id).value, { index: n, count: n }));
 }
 for (const count of [1, 16]) add('count-bars', en.formatPattern(en.getMessage('count-bars').value, { count }));
