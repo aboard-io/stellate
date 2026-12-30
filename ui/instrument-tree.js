@@ -7,11 +7,8 @@
 (function (root) {
 'use strict';
 
-/** @param {string} k */
-function t(k) {
-  return root.S88L10n ? root.S88L10n.t(k) : k;
-}
-const msg = t;
+const msg = root.S88L10n?.t || ((/** @type {string} */ key) => key);
+const fromKey = root.S88L10n?.fromKey || msg;
 
 // ======================================================================= FAMILIES & KINDS (canonical order)
 // Stored as tuples [id, labelFn, color, picture, kindTuples[]] so every message ID is statically analyzable.
@@ -451,7 +448,7 @@ const META_ROWS = [
   ['reed-flute', 'woodwinds', 'flutes', 'Reed flute', 'A flute built from a reed and a pipe.', 'reed flute,wind', null, null],
   ['plucked-string', 'guitars', 'harps-zithers', 'Plucked string', 'A single vibrating string built from parts.', 'pluck,string', null, null],
   ['bowed-bar', 'mallets', 'barred-mallets', 'Bowed bar', 'A resonating bar played with a bow.', 'bowed bar', null, null],
-  ['piano-resonances', 'textures', 'atmospheres', 'Piano resonances', 'Piano strings excited by other sounds.', 'piano,shout,answer', null, null],
+  ['piano-resonances', 'textures', 'atmospheres', 'Piano resonances', 'Piano strings excited by other sounds.', 'piano,shout,resonance', null, null],
   ['processed-hits', 'textures', 'hits-sweeps', 'Processed hits', 'Strikes and resonances shaped by filters and oscillators.', 'comb,impact,sine', null, null],
   ['voice-effects', 'textures', 'hits-sweeps', 'Voice effects', 'Voices crossed with drums and bird calls.', 'bird,voice,kick', null, null],
   ['bagpipe-trumpet', 'textures', 'room-curiosities', 'Bagpipe trumpet',
@@ -741,7 +738,7 @@ const META_ROWS = [
     'lead,saw lead,square lead,pulse lead,sync lead,init,plain saw,basic wave,analog synth,mono lead',
     null, null],
   ['digital-and-character-lead', 'synths', 'leads-plucks', 'Digital and character leads',
-    'Wavefolded, chaotic, touch-matrix, GM character leads, and surreal talking-acid hybrids.',
+    'Wavefolded, chaotic, GM character leads, and surreal talking-acid hybrids.',
     'lead,digital lead,wavefold lead,chaos lead,calliope,chiff,charang,fifths lead,talking acid',
     null, null],
   ['synth-pluck', 'synths', 'leads-plucks', 'Synth plucks and stabs',
@@ -753,7 +750,7 @@ const META_ROWS = [
     'pad,warm pad,analog pad,poly synth,polysynth,chorus pad,supersaw,sweep pad,soft saw',
     null, null],
   ['digital-and-shimmer-pad', 'synths', 'synth-pads', 'Digital, FM, and glass pads',
-    'Crystalline FM, vector, halo, glass-ping, spectral, and neural morphing synthesizer pads.',
+    'Crystalline FM, vector, halo, glass-ping, spectral, and morphing synthesizer pads.',
     'pad,digital pad,fm pad,glass pad,halo pad,vector pad,new age pad,hollow phase,ice pad,shimmer pad',
     null, null],
   ['chip-leads-and-chords', 'synths', 'chip-synths', 'Chip leads, chords, and arps',
@@ -907,7 +904,7 @@ const INST_ID_TO_PATCH = {
 const PATCH_EXACT = {
   // Keyboards
   'grand-piano-model': 'grand-piano', 'grand-piano-sampled': 'grand-piano', 'layered-grand-sampled': 'grand-piano',
-  'answered-piano': 'piano-resonances', 'shout-into-a-piano': 'piano-resonances',
+  'shout-into-a-piano': 'piano-resonances',
   'upright-piano-model': 'upright-piano', 'upright-piano-sampled': 'upright-piano', 'felt-piano-sampled': 'upright-piano',
   'honky-tonk-piano': 'upright-piano', 'honky-tonk-piano-model': 'upright-piano',
   'prepared-piano-built': 'prepared-piano',
@@ -946,7 +943,7 @@ const PATCH_EXACT = {
   'slap-bass-model': 'slap-bass', 'slap-bass-sampled': 'slap-bass', 'popped-bass-model': 'slap-bass',
   'boom-sub-bass': 'sub-bass', 'sub-bass': 'sub-bass', 'shaped-sine-bass': 'sub-bass',
   'fm-bass': 'fm-and-digital-bass', 'digital-wave-bass': 'fm-and-digital-bass', 'phase-distortion-bass': 'fm-and-digital-bass',
-  'ratchet-bass': 'fm-and-digital-bass', 'solid-bass-6-op': 'fm-and-digital-bass', 'digital-bass-4-op': 'fm-and-digital-bass', 'gear-train': 'fm-and-digital-bass',
+  'ratchet-bass': 'fm-and-digital-bass', 'solid-bass-6-op': 'fm-and-digital-bass', 'digital-bass-6-op': 'fm-and-digital-bass', 'gear-train': 'fm-and-digital-bass',
   'reese-bass': 'reese-and-talking-bass', 'talking-bass': 'reese-and-talking-bass', 'throat-bass': 'reese-and-talking-bass', 'muttering-bass': 'reese-and-talking-bass',
   // Strings
   'violin-section-model': 'chamber-strings', 'viola-section-model': 'chamber-strings', 'cello-section-model': 'chamber-strings',
@@ -1513,7 +1510,7 @@ function buildBase(lib, racksDoc, sampleList) {
     e.sounds.push(makeSound(name, 'studio:' + studioId, (h && h.about) || (name + ' song studio.')));
   }
 
-  // 3. Register all 58 rack heads from racks.json and gather all 483 racks inside their head
+  // 3. Register all 58 rack heads from racks.json and group all 568 racks by head
   /** @type {RackItemRec[]} */
   const racks = (racksDoc && Array.isArray(racksDoc.racks)) ? racksDoc.racks : [];
   /** @type {Map<string, RackItemRec[]>} */
@@ -1558,7 +1555,7 @@ function buildBase(lib, racksDoc, sampleList) {
   for (const [gName, items] of waveGroups) {
     const slug = gName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const id = 'wave-cube-' + slug;
-    const label = gName + ' wave cube';
+    const label = msg('inst-wave-cube', { group: gName });
     const aboutText = 'Three-dimensional morphing wavetable cubes in the ' + gName.toLowerCase() + ' collection.';
     const extraWords = splitWords(WAVE_GROUP_WORDS[gName] || 'wave cube,wavetable,morphing synth');
     const e = reg(makeEntry(id, 'synths', 'wave-cubes', label, aboutText, extraWords, null, null));
@@ -1572,7 +1569,7 @@ function buildBase(lib, racksDoc, sampleList) {
     reg(makeEntry(id, 'samples', kind, name, aboutText, splitWords(wordsCsv), null, null));
   }
 
-  // 6. Gather all 547 patches (includes all 77 InstrumentKit declared instruments)
+  // 6. Gather all 544 patches (includes all 77 InstrumentKit declared instruments)
   for (const it of libItems) {
     if (it.kind !== 'patches') continue;
     const target = byId.get(patchTarget(it)) || byId.get('analog-lead');
@@ -1591,10 +1588,15 @@ function buildBase(lib, racksDoc, sampleList) {
     ['analog', 'synths', 'synth-labs'], ['fm', 'synths', 'synth-labs'],
     ['cubic', 'synths', 'wave-cubes'], ['rack', 'synths', 'modular-cabinets'],
     ['drums', 'drums', 'drum-machines'], ['sampler', 'samples', 'samplers'],
+    ['voice', 'voices', 'solo-voices'],
   ])) {
-    const label = t('family-lab-name-' + id);
-    const entry = reg(makeEntry('lab-' + id, family, kind, label, label, [id, label], null, null));
-    entry.sounds.push(makeSound(label, 'family:' + id, label));
+    const label = fromKey('family-lab-name-' + id);
+    const voice = id === 'voice';
+    const about = voice ? msg('inst-lab-voice-about') : label;
+    const words = voice ? [id, label, ...splitWords(msg('inst-lab-voice-words'))] : [id, label];
+    const picture = voice ? 'kit/shelf/preset-night-watch.webp' : null;
+    const entry = reg(makeEntry('lab-' + id, family, kind, label, about, words, picture, null));
+    entry.sounds.push(makeSound(label, 'family:' + id, about));
   }
 
   // 9. Gather all 128 GM programs + GM Drum Kit (program 128)
@@ -1604,8 +1606,8 @@ function buildBase(lib, racksDoc, sampleList) {
     const targetId = GM_TARGETS[prog1 - 1] || 'analog-lead';
     const target = byId.get(targetId);
     if (target) {
-      const label = 'GM ' + prog1 + ': ' + it.name;
-      target.sounds.push(makeSound(label, it.id, it.about || ('General MIDI program ' + prog1 + '.')));
+      const label = msg('inst-gm-program', { number: prog1, name: it.name });
+      target.sounds.push({ ...makeSound(label, it.id, it.about || label), program: prog1 });
     }
   }
   const stdKit = byId.get('standard-drum-kit');
@@ -1672,9 +1674,9 @@ function buildBase(lib, racksDoc, sampleList) {
       }
       const titleKey = 'tablething-' + th.id + '-title';
       const aboutKey = 'tablething-' + th.id + '-about';
-      const rawTitle = t(titleKey);
+      const rawTitle = fromKey(titleKey);
       const title = rawTitle && rawTitle !== titleKey ? rawTitle : th.id.replace(/-/g, ' ');
-      const rawAbout = t(aboutKey);
+      const rawAbout = fromKey(aboutKey);
       const aboutText = rawAbout && rawAbout !== aboutKey ? rawAbout : ('Playable Room body: ' + title + '.');
       target.sounds.push(makeSound(title + ' (Room)', 'room:' + th.id, aboutText));
     }
@@ -1812,9 +1814,8 @@ function syncUserAndIndex() {
         }
       }
       if (s.for.startsWith('gm:')) {
-        const m = /^GM (\d+):/.exec(s.name);
-        if (m && m[1]) {
-          const p1 = +m[1];
+        const p1 = s.program;
+        if (p1) {
           if (!gm1.has(p1)) gm1.set(p1, si);
           if (!gm0.has(p1 - 1)) gm0.set(p1 - 1, si);
         } else if (s.for === 'gm:drums') {
@@ -2307,7 +2308,7 @@ function identify(track) {
       const gmEntryId = GM_TARGETS[p1 - 1];
       const e = gmEntryId ? activeById.get(gmEntryId) : null;
       if (e) {
-        const si = e.sounds.findIndex(s => s.for.startsWith('gm:') && s.name.startsWith('GM ' + p1 + ':'));
+        const si = e.sounds.findIndex(s => s.program === p1);
         return { entry: e, sound: si >= 0 ? si : 0 };
       }
     }
@@ -2342,7 +2343,7 @@ function identify(track) {
       const gmEntryId = GM_TARGETS[p1 - 1];
       const e = gmEntryId ? activeById.get(gmEntryId) : null;
       if (e) {
-        const si = e.sounds.findIndex(s => s.for.startsWith('gm:') && s.name.startsWith('GM ' + p1 + ':'));
+        const si = e.sounds.findIndex(s => s.program === p1);
         return { entry: e, sound: si >= 0 ? si : 0 };
       }
     }
@@ -2370,7 +2371,7 @@ function identify(track) {
         const gmEntryId = GM_TARGETS[prog];
         const e = gmEntryId ? activeById.get(gmEntryId) : null;
         if (e) {
-          const si = e.sounds.findIndex(s => s.for.startsWith('gm:') && s.name.startsWith('GM ' + (prog + 1) + ':'));
+          const si = e.sounds.findIndex(s => s.program === prog + 1);
           return { entry: e, sound: si >= 0 ? si : 0 };
         }
       } else if (prog === 128) {
@@ -2438,7 +2439,7 @@ function identify(track) {
       const gmEntryId = GM_TARGETS[prog];
       const e = gmEntryId ? activeById.get(gmEntryId) : null;
       if (e) {
-        const si = e.sounds.findIndex(s => s.for.startsWith('gm:') && s.name.startsWith('GM ' + (prog + 1) + ':'));
+        const si = e.sounds.findIndex(s => s.program === prog + 1);
         return { entry: e, sound: si >= 0 ? si : 0 };
       }
     }

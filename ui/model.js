@@ -2449,7 +2449,7 @@ M.newSong = () => { M.song = demo(); M.migrateSong(M.song); return M.song; };
 M.songJSON = () => M.refusedSong ?? JSON.stringify(M.song);
 M.refuseSong = original => {
   M.refusedSong = typeof original === 'string' ? original : JSON.stringify(original);
-  window.S88Host?.say("Couldn't open this song. Save the original from Songs.");
+  window.S88Host?.say(window.S88L10n.t('files-open-refused'));
 };
 M.acceptSong = () => {
   if (M.refusedSong === undefined) return;
@@ -2467,7 +2467,7 @@ M.normalizeTrack = tr => {
 M.loadSong = json => {
   let next;
   try { next = typeof json === 'string' ? JSON.parse(json) : structuredClone(json); }
-  catch { window.S88Host?.say("Couldn't read this song."); return false; }
+  catch { window.S88Host?.say(window.S88L10n.t('files-read-failed')); return false; }
   const problem = M.songInputError(next);
   if (problem) { window.S88Host?.say(problem); return false; }
   M.migrateSong(next);

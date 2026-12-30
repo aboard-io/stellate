@@ -295,7 +295,7 @@ const choiceIcon = (q, value) => {
   return null;
 };
 
-const panel = (g, t) => {
+const panel = (g, t, besidePrimary = false) => {
   const tr = S().tracks[t], p = tr.patch, ops = M.layers(p), k = ops.indexOf(M.singerOf(p) || ops.find(x => x?.type === 'VOICE'));
   const act = (id, a, merge) => { A.U.track = t; return g.act(id, a || {}, merge); };
   const was = A.U.track;
@@ -338,8 +338,8 @@ const panel = (g, t) => {
   const levelSec = msg('vocal-level');
   const cards = [...new Set(rows.map(q => q.section))].map((section, i) => {
     const id = 'vocal.' + t + '.' + i, first = !i;
-    const name = first ? g.nice(p.name || tr.name) : section;
-    return { id, title: first && window.S88InstrumentName?.button(t, name, 'voice'), name, cls: 'vp', icon: first ? 'voice' : section === levelSec ? 'volume' : 'curve',
+    const name = first && !besidePrimary ? g.nice(p.name || tr.name) : section;
+    return { id, title: first && !besidePrimary && window.S88InstrumentName?.button(t, name, 'voice'), name, cls: 'vp', icon: first ? 'voice' : section === levelSec ? 'volume' : 'curve',
       actsW: first ? 132 : 0, acts: first ? [
         button('vocal.hear', [icon('play', 16), msg('vocal-hear')], msg('vocal-hear-about'), () => listen(g, t), { onmousedown: e => e.preventDefault() }),
         button('instrument.menu', icon('more', 18), msg('daw-menu-for', { name: p.name }), e => P.menu(e.currentTarget, window.S88DawVoice.items(g, t, e.currentTarget)), { 'aria-label': msg('daw-menu-for', { name: p.name }) })

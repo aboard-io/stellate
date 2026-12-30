@@ -5,7 +5,7 @@
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu } = P;
 const S = () => M.song;
-const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
+const T = W.S88DawTracks;
 /** what of a sound is somewhere else here: its channel, its menu, and what moves it */
 const ELSEWHERE = /^(level|whole|lfos|routes|padfx)/;
 
@@ -75,7 +75,8 @@ function primary(t) {
         g.edit(edits.map(edit=>W.S88Ops.set(base.concat(edit.path),edit.value)),title,drag);
       }});
   });
-  return [{id:'primary'+t,name:nameOf(t),most:8,cls:'inst',sections:[{list}],acts:[
+  const name = nameOf(t);
+  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t, name, SI?.of(tr).id),most:8,cls:'inst',sections:[{list}],acts:[
     button('sound',msg('dev-replace'),()=>U.toSounds(t)),
     button('all',msg('dev-all'),()=>{ U.wide=true; paint(); })
   ]}];
@@ -88,10 +89,10 @@ function instrument(t) {
     const panel = primary(t);
     if (panel.length) {
       if (tr.mode===3 && g.soundCards) {
-        const selector=g.soundCards(true).find(q=>q.id && !ELSEWHERE.test(q.id));
-        return selector?[selector,...panel]:panel;
+        const cards = g.soundCards(true).filter((/** @type {{id?:string}} */ q) => q.id === 'pads' || q.id?.startsWith('roomseq.'));
+        return [...cards.map((/** @type {{id:string}} */ q) => q.id === 'pads' ? { ...q, title: null } : q), ...panel];
       }
-      if (W.S88DawVoice?.singing(t)) return [...panel,...W.S88DawSinger.panel(g,t)];
+      if (W.S88DawVoice?.singing(t)) return [...panel, ...W.S88DawSinger.panel(g, t, true)];
       if (g.soundCards && tr.patch?.ops && !tr.patch.ops[0]?.live) {
         const cards=g.soundCards(false).filter(q=>q.id && !ELSEWHERE.test(q.id));
         return [...panel,...cards];
@@ -99,7 +100,7 @@ function instrument(t) {
       return panel;
     }
   }
-  if (W.S88DawVoice.singing(t)) {
+  if (W.S88DawVoice?.singing(t)) {
     const cards = W.S88DawSinger.panel(g, t);
     if (U.wide && cards[0] && tr.patch && W.S88InstrumentKit?.instrumentId(tr.patch)) {
       cards[0].acts.push(button('all',msg('dev-all'),()=>{ U.wide=false; paint(); },{'aria-expanded':'true'}));
@@ -140,18 +141,6 @@ function instrument(t) {
 // ======================================================================= the effects
 const grid=at=>W.S88DawEffects.card(g,at);
 
-// ======================================================================= the channel
-/** how loud, where between left and right, how much goes to each bus, and where all of it goes. at: { t } or { g } */
-function channel(id, name, at, path, q, c) {
-  const level = K(msg('track-volume'), [...path, 'level'], { step: 0.1, value: toUp(q.level ?? 80), def: toUp(at.g != null ? 100 : 80), color: c, format: up => dbText(toLevel(up)), set: (up, drag) => g.set([...path, 'level'], 'VOLUME')(toLevel(up), drag) });
-  const says = R.goesTo(at), vca = at.g != null && (q.vca ?? 100) !== 100;
-  const sends = R.sentTo(at).map(k => R.sendKnob(at, k));
-  const more = button('send+' + id, [icon('plus', 14), msg('mixer-add-send')], e => R.sendMenu(e.currentTarget, at), { 'aria-haspopup': 'menu', class: 'pl-b pl-q dvsend' });
-  return { id: 'channel' + id, name: msg('surface-channel'), actsW: 90, most: 4, acts: [button('out', says, e => R.outMenu(e.currentTarget, at, name), { 'aria-haspopup': 'menu', 'aria-label': msg('mixer-out-of', { name, to: says }), title: msg('mixer-goes-to-short', { to: says }) })],
-    sections: [{ list: [level, K(msg('track-pan'), [...path, 'pan'], { min: -100, max: 100, def: 0, mid: true, shape: 'dial', color: c, format: g.panText }), ...sends,
-      vca && K(msg('mixing-vca'), [...path, 'vca'], { max: 200, def: 100, color: c }), more].filter(Boolean) }] };
-}
-
 /** the cards of what is chosen. TAB: sound, mods or effects; a bus and the master have effects only */
 function cards(tab) {
   const s = S(), id = U.bus;
@@ -166,14 +155,14 @@ function cards(tab) {
           set:(value,id) => act('room.set',{slot:body.slot,key:p.key,value},id) }));
       return [...instrument(t), list?.length && { id:'roombody'+t, name:body.name, sections:[{ list }] }].filter(Boolean);
     }
-    return [grid({ t }), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
+    return [grid({ t }), Z.eq(t), W.S88DawEffects.channel({ g, R, button, tracks: T }, 't' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
   if (id === 'master') {
     const { more, sections, ...card } = g.mixCards().find(q => q.id === 'song');
     return [grid({ g: -1 }), ...Z.songSet().map((q, i) => ({ id: 'master' + i, name: q.name, off: q.off, actsW: 60, acts: Z.songSwitch(i, q.off ? msg('mixer-off') : msg('mixer-on')), sections: [{ ...q, off: false }] })), { ...card, name: msg('surface-channel'), sections }];
   }
   const n = Number(id.slice(3)), q = s.buses[n], eq = R.busEq(n);
-  return [grid({ g: n }), { id: 'eq' + id, name: eq.name, off: eq.off, actsW: 60, acts: eq.acts, sections: [eq] }, channel(id, g.busName(id), { g: n }, ['buses', n], q, g.busColor(n))];
+  return [grid({ g: n }), { id: 'eq' + id, name: eq.name, off: eq.off, actsW: 60, acts: eq.acts, sections: [eq] }, W.S88DawEffects.channel({ g, R, button, tracks: T }, id, g.busName(id), { g: n }, ['buses', n], q, g.busColor(n))];
 }
 /** whose devices they are: those of a track of notes only are those of the track that it plays, and that is said before them */
 function shownOf(tab) {
@@ -188,7 +177,7 @@ function modelLab(box) {
   const track = S().tracks[t], instrument = track?.patch?.instrument;
   if (!instrument || track.mode >= 3 || track.host) return false;
   const { id, controls } = instrument, entry = W.S88InstrumentKit?.instrumentRegistry?.[id];
-  if (entry && !U.wide) return false;
+  if (entry && !U.wide && W.S88InstrumentKit.instrumentId(track.patch)) return false;
   const spec = entry?.spec || W.S88InstrumentSpecs[id];
   if (!spec) return false;
   const who = M.whos(), identity = who[t].id;
@@ -234,34 +223,20 @@ function modelLab(box) {
 }
 
 
-function effectsSame(a, b) {
-  if (!a || !b || a.fixed.some((v, i) => v !== b.fixed[i])) return false;
-  if (a.owner === b.owner) return true;
-  if (!a.owner || !b.owner) return false;
-  const keys = new Set([...Object.keys(a.owner), ...Object.keys(b.owner)]);
-  for (const k of keys) if (k !== 'joins' && k !== 'inserts' && a.owner[k] !== b.owner[k]) return false;
-  const shape = list => (list || []).map(j => [j.from, j.to, j.kind, j.level].join(':')).join('|');
-  if (shape(a.owner.joins) !== shape(b.owner.joins)) return false;
-  return a.owner.inserts === b.owner.inserts || JSON.stringify(a.owner.inserts) === JSON.stringify(b.owner.inserts);
-}
 /** ID: a bus on the Map, which is not the one that is chosen in the song */
 function draw(box, id = null, tab = 'sound') {
   if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box, null, tab); } finally { U.bus = was; } }
   if (!U.bus && tab === 'sound' && modelLab(box)) return;
   const of = shownOf(tab), chosen = U.t;
   if (tab === 'effects' && of.t == null && !U.seek) {
-    const s = S(), owner = !U.bus ? s.tracks[U.t] : U.bus === 'master' ? s.mix : s.buses?.[Number(U.bus.slice(3))];
-    const snap = { owner, fixed: [U.bus || '', U.t, owner?.mode === 3 ? U.pad : -1, s.master, s.buses, s.micro,
-      box.clientWidth, box.clientHeight, innerWidth <= 820, [...U.open].sort().join(), W.S88L10n.lang()] };
-    if (box.querySelector('.lg-board') && effectsSame(box._fxSnap, snap)) return;
-    box._fxSnap = snap;
+    if (W.S88DawEffects.reuse(box, U)) return;
   } else box._fxSnap = null;
   if (of.t == null) return lay(box, of.list, null, tab);
   // (everything here is made for the chosen track: that is the other one while it is made)
   try { U.t = of.t; lay(box, cards(tab), of.first, tab); } finally { U.t = chosen; }
 }
 function lay(box, made, first, tab) {
-  const c = !U.bus ? color(U.t) : U.bus === 'master' ? INK : g.busColor(Number(U.bus.slice(3))), body = h('div', { class: 'body dv is-' + tab, 'data-scroll': 'dev' + (U.bus || U.t) + tab, style: { '--c': c, '--tint': g.tint(c) } }), list = [first, ...made].filter(Boolean);
+  const c = !U.bus ? color(U.t) : U.bus === 'master' ? T.INK : g.busColor(Number(U.bus.slice(3))), body = h('div', { class: 'body dv is-' + tab, 'data-scroll': 'dev' + (U.bus || U.t) + tab, style: { '--c': c, '--tint': g.tint(c) } }), list = [first, ...made].filter(Boolean);
   box.replaceChildren(body);
   // (a control that is asked for: its card has all of its controls out)
   if (U.seek) for (const q of list) if ((q.sections || []).some(s => (s.list || []).some(e => e?.dataset?.k === U.seek))) U.open.add(q.id);

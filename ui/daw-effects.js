@@ -853,6 +853,55 @@ function card(g,at,label) {
   if (activeSeam?.boardId===boardId) queueMicrotask(()=>activeSeam?.position());
   return {id:'lab-grid'+(at.pad??''),w:[5,6,9],tall:true,el:root};
 }
-W.S88DawEffects = { open, heardOn, make, card, encode, decode, banks };
+
+/** Channel controls for the track or bus beside its effects grid.
+ * @param {{
+ *   g: {K(label:string,path:(string|number)[],opts:object):HTMLElement, panText:(n:number)=>string,
+ *       set(path:(string|number)[],name:string):(value:number,drag:string)=>void},
+ *   R: {goesTo(at:GridAt):string, sentTo(at:GridAt):number[], sendKnob(at:GridAt,k:number):HTMLElement,
+ *       sendMenu(el:EventTarget|null,at:GridAt):void, outMenu(el:EventTarget|null,at:GridAt,name:string):void},
+ *   button:(id:string,label:unknown,go:(e:MouseEvent)=>void,attrs:object)=>HTMLElement,
+ *   tracks:{toUp(level:number):number,toLevel(up:number):number,dbText(level:number):string}
+ * }} helpers
+ * @param {string} id @param {string} name @param {GridAt} at @param {(number|string)[]} path
+ * @param {{level?:number,vca?:number}} q @param {string} c
+ */
+function channel({ g, R, button: menuButton, tracks }, id, name, at, path, q, c) {
+  const { K } = g, { toUp, toLevel, dbText } = tracks;
+  const level = K(msg('track-volume'), [...path, 'level'], { step: 0.1, value: toUp(q.level ?? 80), def: toUp(at.g != null ? 100 : 80), color: c, format: (/** @type {number} */ up) => dbText(toLevel(up)), set: (/** @type {number} */ up, /** @type {string} */ drag) => g.set([...path, 'level'], 'VOLUME')(toLevel(up), drag) });
+  const says = R.goesTo(at), vca = at.g != null && (q.vca ?? 100) !== 100;
+  const sends = R.sentTo(at).map(k => R.sendKnob(at, k));
+  const more = menuButton('send+' + id, [icon('plus', 14), msg('mixer-add-send')], e => R.sendMenu(e.currentTarget, at), { 'aria-haspopup': 'menu', class: 'pl-b pl-q dvsend' });
+  return { id: 'channel' + id, name: msg('surface-channel'), actsW: 90, most: 4, acts: [menuButton('out', says, e => R.outMenu(e.currentTarget, at, name), { 'aria-haspopup': 'menu', 'aria-label': msg('mixer-out-of', { name, to: says }), title: msg('mixer-goes-to-short', { to: says }) })],
+    sections: [{ list: [level, K(msg('track-pan'), [...path, 'pan'], { min: -100, max: 100, def: 0, mid: true, shape: 'dial', color: c, format: g.panText }), ...sends,
+      vca && K(msg('mixing-vca'), [...path, 'vca'], { max: 200, def: 100, color: c }), more].filter(Boolean) }] };
+}
+
+/** @typedef {{ owner: Track | Bus | SongMix | undefined, fixed: unknown[] }} EffectsSnapshot */
+/** @param {EffectsSnapshot | null | undefined} a @param {EffectsSnapshot} b */
+function effectsSame(a, b) {
+  if (!a || !b || a.fixed.some((v, i) => v !== b.fixed[i])) return false;
+  if (a.owner === b.owner) return true;
+  if (!a.owner || !b.owner) return false;
+  const keys = new Set([...Object.keys(a.owner), ...Object.keys(b.owner)]);
+  for (const k of keys) if (k !== 'joins' && k !== 'inserts' && Reflect.get(a.owner, k) !== Reflect.get(b.owner, k)) return false;
+  const shape = (/** @type {LabJoin[] | undefined} */ list) => (list || []).map(j => [j.from, j.to, j.kind, j.level].join(':')).join('|');
+  if (shape(a.owner.joins) !== shape(b.owner.joins)) return false;
+  return a.owner.inserts === b.owner.inserts || JSON.stringify(a.owner.inserts) === JSON.stringify(b.owner.inserts);
+}
+
+/** Keep an open effects grid mounted through unrelated edits.
+ * @param {HTMLElement & {_fxSnap?:EffectsSnapshot|null}} box
+ * @param {{bus?:string|null,t:number,pad:number,open:Set<string>}} U */
+function reuse(box, U) {
+  const s = M.song, owner = !U.bus ? s.tracks[U.t] : U.bus === 'master' ? s.mix : s.buses?.[Number(U.bus.slice(3))];
+  const snap = { owner, fixed: [U.bus || '', U.t, owner?.mode === 3 ? U.pad : -1, s.master, s.buses, s.micro,
+    box.clientWidth, box.clientHeight, innerWidth <= 820, [...U.open].sort().join(), W.S88L10n.lang?.()] };
+  if (box.querySelector('.lg-board') && effectsSame(box._fxSnap, snap)) return true;
+  box._fxSnap = snap;
+  return false;
+}
+
+W.S88DawEffects = { channel, reuse, open, heardOn, make, card, encode, decode, banks };
 
 })();

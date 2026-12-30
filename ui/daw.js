@@ -625,7 +625,8 @@ function sound(brief) {
   const { pick, group, layer } = G;
   const layers = (brief ? i.slice(0, 1) : i).map((k, j) => { const q = PP.concat('ops', k), op = ops[k], si = SI.ofOp(op), F = M.KINDS[op.type] && M.kindFields(op) || [], own = F.filter(([key]) => key !== 'fm' || op.type !== 'FM6').map(([key, label, tip]) => K(nice(label), q.concat(key), { max: /^pos/.test(key) || key === 'dens' ? 127 : 100, def: 50, hear, about: tip })), models = M.KINDS[op.type]?.models;
     if (op.type === 'FM6') {
-      const waves = ['sine', 'signed', 'half', 'half-square', 'double', 'double-signed', 'double-abs', 'double-square', 'abs'].map(id => msg('daw-fm-' + id));
+      const waves = [msg('daw-fm-sine'), msg('daw-fm-signed'), msg('daw-fm-half'), msg('daw-fm-half-square'),
+        msg('daw-fm-double'), msg('daw-fm-double-signed'), msg('daw-fm-double-abs'), msg('daw-fm-double-square'), msg('daw-fm-abs')];
       const change = (/** @type {string} */ key, /** @type {number | number[]} */ v) => { edit([O.set(q.concat(key), v)], 'FM'); hear(); paint(); };
       for (let n = 0; n < 6; ++n) {
         own.push(pick(msg('daw-fm-wave', { index: n + 1 }), waves, op.fmWave?.[n] ?? 0, (/** @type {number} */ v) => {
@@ -1023,7 +1024,7 @@ async function openPage() {
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = () => paint();
   LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); wake(); window.S88Daw.ready = true;
-  if (M.refusedSong !== undefined) say("Couldn't open this song. Choose Save original in Songs.");
+  if (M.refusedSong !== undefined) say(msg('files-open-refused'));
 }
 /** this page's helpers for a box of a sound. One that waits (ui/later.js) gets them as it is run, before it is asked for anything */
 function lendTo(file, name) {

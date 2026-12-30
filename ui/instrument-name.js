@@ -5,7 +5,7 @@ const { h, icon } = W.S88Plain;
 /** @type {PickerPage | undefined} */ let page;
 /** @type {(() => void) | undefined} */ let dismiss;
 /** @type {string | undefined} */ let returning;
-let turn = 0, active = false, ready = false;
+let turn = 0, active = false;
 
 /** @param {number} t @param {HTMLElement | null} [origin] @param {string} [address] */
 async function open(t, origin = null, address = '') {
@@ -17,7 +17,6 @@ async function open(t, origin = null, address = '') {
   try {
     await Promise.all([catalog.ready(), W.S88Rooms.need('instrument-picker.css', 'instrument-picker.js')]);
     if (turn !== mine) return;
-    ready = true;
     if (!W.S88InstrumentPicker) throw Error();
     dismiss = W.S88InstrumentPicker(page, catalog, t, origin, address, returnTo => {
       returning = returnTo;
@@ -53,7 +52,8 @@ W.S88InstrumentName = {
   button(t, name, symbol = 'keys') {
     const catalog = W.S88Instruments, track = W.S88?.song?.tracks[t];
     if (!catalog || !track || track.mode === 4) return null;
-    const match = ready ? catalog.of(track) : null;
+    // A command can load the catalog before the picker opens. Leave a deferred script asleep.
+    const match = W.S88Later && !W.S88Later.ran('instrument-tree.js') ? null : catalog.of(track);
     if (match) {
       const sound = match.entry.sounds[match.sound];
       name = sound?.for.startsWith('family:') ? sound.name : match.entry.name;

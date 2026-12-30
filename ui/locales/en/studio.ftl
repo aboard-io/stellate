@@ -8123,3 +8123,13 @@ tuning-placeholder = 19 equal
 export-devices = Devices in the set
 export-native-devices = The other program’s own devices
 export-install-plugins = The Stellate plug-ins must be installed in the other program.
+
+## Keep a copy when a song cannot be opened
+
+# File name for a copy of the unopened song. Keep the .json extension.
+files-original-name = Original song.json
+files-original-saved = Original saved
+files-original-failed = Original not saved
+files-save-original = Save original
+files-open-refused = Couldn't open this song. Choose Save original in Songs.
+files-read-failed = Couldn't read this song.

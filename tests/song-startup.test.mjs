@@ -1,4 +1,5 @@
 // Start the real bridge with an unsupported session. Timers use the host's virtual clock.
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boot } from './headless.js';
 import { createRequire } from 'node:module';

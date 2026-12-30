@@ -26,9 +26,10 @@ export async function seat(m, id) {
   if (gm) {
     const { S88Ops: O, S88GmTable: G } = m.w;
     const key = (id >= 32 && id < 40) || id === 43 || id === 58 ? 40 : id >= 72 && id < 80 ? 76 : 60;
-    m.Doc.dispatch([O.set(['tracks',1,'patch'], G.patch(id,{ patches })), O.set(['tracks',1,'mode'],1),
+    const loaded = m.Doc.dispatch([O.replaceSound(['tracks',1,'patch'], G.patch(id,{ patches })), O.set(['tracks',1,'mode'],1),
       O.set(['tracks',0,'patterns',0,'notes'],[]),
       O.set(['tracks',1,'patterns',0,'notes'],[0,4,8,12].map(s => ({ s,n:key+s/4,l:4,v:100 })))]);
+    if (!loaded) throw Error('Could not load GM program ' + id);
   }
   /** @type {SongData} */
   const arrange = JSON.parse(m.song());

@@ -186,6 +186,28 @@ function elsewhere(entries) {
   ));
 }
 
+// The workstation reads these keys from SPL declarations and from the
+// bindings chosen for each native sound. Check them as calls with no variables.
+async function instrumentUses() {
+  const { instrumentRegistry, instrumentPanel } = await import('../kits/instrument-kit/index.mjs');
+  /** @type {Set<string>} */
+  const ids = new Set();
+  for (const { spec, panel } of Object.values(instrumentRegistry)) {
+    for (const page of [spec, panel]) {
+      if (page.title) ids.add(page.title);
+      for (const { label, about } of page.groups || []) ids.add(label).add(about);
+      for (const { label, low, high } of page.controls) {
+        for (const id of [label, low, high]) if (id) ids.add(id);
+      }
+    }
+  }
+  const bank = new URL('../ui/presets/patches.json', import.meta.url);
+  for (const { patch } of JSON.parse(fs.readFileSync(bank, 'utf8'))) {
+    for (const { label } of instrumentPanel(patch)) ids.add(label);
+  }
+  return [...ids].map(id => ({ file: 'kit/instrument-specs.js', line: 1, id, keys: [], fn: 'fromKey' }));
+}
+
 /** @param {string} command */
 async function run(command) {
   if (command === 'pseudo') {
@@ -212,7 +234,7 @@ async function run(command) {
   const catalogs = resources();
   const en = messages(catalogs.en.files);
   const apart = elsewhere(en);
-  for (const error of validate(en, uses)) if (!apart.has(error.replace('Unused ', ''))) problem(error);
+  for (const error of validate(en, [...uses, ...await instrumentUses()])) if (!apart.has(error.replace('Unused ', ''))) problem(error);
   for (const id of uncommented(en)) problem('Needs a comment for the translator: ' + id);
   // The theory room gets its English directly from SPL. Check translations
   // against the same ids without shipping another English copy to every page.

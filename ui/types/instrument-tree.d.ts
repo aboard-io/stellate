@@ -1,6 +1,8 @@
 // Types for the unified instrument catalog (ui/instrument-tree.js) and track.instrument command.
 
 interface InstrumentSound {
+  /** General MIDI number, independent of translated names and digits. */
+  program?: number;
   /** Human-readable preset or variant name within the instrument. */
   name: string;
   /** Source address used to load the sound (e.g. "patches:cello-model", "gm:cello", "racks:quintet"). */

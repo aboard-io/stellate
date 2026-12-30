@@ -113,7 +113,7 @@ export async function live() {
   let playing = false, plays = 0, stops = 0, ends = 0;
   const page = {
     U: { t: 0, k: 0, pad: 0 }, TR: { midiInto: () => -1 }, nice: String, color: String, tint: String,
-    soundCards: () => [{ id: 'base', sections: [{ list: [] }] }], Z: { instrument: () => [] },
+    K: () => el('div'), soundCards: () => [{ id: 'base', sections: [{ list: [] }] }], Z: { instrument: () => [] },
     D: { lay(/** @type {HTMLElement} */ body, /** @type {{title?:HTMLElement}[]} */ cards) {
       for (const card of cards) body.append(card.title || el('div'));
     } },
@@ -148,7 +148,7 @@ export async function live() {
   assert.ok(allMs < 100, 'all tiles ' + allMs);
   const tiles = Array.from(root.querySelectorAll('[data-entry]'), (/** @type {HTMLElement} */ b) => b.dataset.entry);
   assert.deepEqual(tiles.sort(), catalog.all().map(e => e.id).sort());
-  assert.equal(tiles.length, 281);
+  assert.equal(tiles.length, 282);
   const images = [...waiting];
   assert.equal(images.length, catalog.all().filter(e => e.picture).length);
   assert.ok(images.length > 0 && images.every(img => !img.hasAttribute('src')));
@@ -160,7 +160,7 @@ export async function live() {
   const elapsed = search('céllo');
   assert.ok(images.every(img => !img.hasAttribute('src')));
   assert.ok(elapsed < 5, 'search ' + elapsed);
-  console.log('281 real tiles, first open ' + opened.toFixed(2) + ' ms, all tiles ' + allMs.toFixed(2) + ' ms, search ' + elapsed.toFixed(2) + ' ms');
+  console.log(tiles.length + ' real tiles, first open ' + opened.toFixed(2) + ' ms, all tiles ' + allMs.toFixed(2) + ' ms, search ' + elapsed.toFixed(2) + ' ms');
   assert.equal(plays, 0);
   get('.ip-play').click(); await settle();
   assert.equal(plays, 1);
@@ -192,6 +192,7 @@ export async function live() {
     tile.click(); await settle();
     assert.equal(catalog.of(M.song.tracks[0])?.entry.id, entry.id);
     assert.equal(kept(), before, family.id);
+    assert.equal(panel.querySelectorAll('.instrument-name').length, 1);
     assert.equal(get('.instrument-label').textContent, entry.name);
     assert.equal(tile.getAttribute('aria-pressed'), 'true');
     finish();
@@ -222,13 +223,14 @@ export async function live() {
     assert.equal(catalog.of(M.song.tracks[0])?.entry.sounds[i]?.for, sound.for);
     assert.equal(catalog.of(M.song.tracks[0])?.sound, i);
     assert.equal(kept(), before, sound.for);
+    assert.equal(panel.querySelectorAll('.instrument-name').length, 1);
     assert.equal(get('.instrument-label').textContent, sound.name);
     get('.ip-top button').click();
     await C.exec('edit.undo', {});
     assert.equal(JSON.stringify(M.song), original, sound.for + ' one undo');
     page.paint();
   }
-  assert.deepEqual(selected.sort(), ['family:analog','family:cubic','family:drums','family:fm','family:rack','family:sampler']);
+  assert.deepEqual(selected.sort(), ['family:analog','family:cubic','family:drums','family:fm','family:rack','family:sampler','family:voice']);
   assert.equal(plays, 3);
   wait(130);
   assert.ok(ends > 0);

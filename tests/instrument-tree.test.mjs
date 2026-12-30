@@ -127,7 +127,7 @@ console.log(`PASS 2: taxonomy (${families.length} families, ${allEntries.length}
 // ======================================================================= 4. COMPLETE 1-TO-1 SOURCE COVERAGE
 /** @type {{ items: Array<{ id: string, kind: string, name: string, ref?: string | number }> }} */
 const libJson = JSON.parse(fs.readFileSync(path.join(UI, 'presets/library.json'), 'utf8'));
-/** @type {Array<{ name: string, patch?: { instrument?: { id?: string } } }>} */
+/** @type {Array<{ name: string, patch?: { algo?: number, instrument?: { id?: string } } }>} */
 const patchesJson = JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8'));
 /** @type {Array<{ name: string }>} */
 const kitsJson = JSON.parse(fs.readFileSync(path.join(UI, 'presets/kits.json'), 'utf8'));
@@ -189,9 +189,9 @@ for (const d of W.S88DroneVoices.PRESETS) {
 const libPrograms = libJson.items.filter(x => x.kind === 'programs');
 assert.deepEqual(libPrograms, [], 'NEURON authoring is retired');
 assert.match(fs.readFileSync(path.join(UI, 'spl/presets/programs/programs.spl'), 'utf8'), /let presets = \[\]/);
-assert.equal(allEntries.length, 281);
+assert.equal(allEntries.length, 282);
 const declared = fs.readdirSync(path.join(UI, 'spl/instruments/families')).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4)).sort();
-assert.deepEqual(declared, ['analog', 'cubic', 'drums', 'fm', 'rack', 'sampler']);
+assert.deepEqual(declared, ['analog', 'cubic', 'drums', 'fm', 'rack', 'sampler', 'voice']);
 for (const id of declared) checkRef('families', 'family:' + id);
 assert.deepEqual([...forCounts.keys()].filter(k => k.startsWith('programs:')), []);
 
@@ -228,14 +228,15 @@ for (const [id, reason] of Object.entries(tools)) {
 const homes = new Map(allEntries.flatMap(e => e.sounds.map(s => /** @type {const} */ ([s.for, e]))));
 for (const [ref, kind] of Object.entries({
   'family:fm': 'synth-labs', 'family:analog': 'synth-labs', 'family:cubic': 'wave-cubes',
-  'family:rack': 'modular-cabinets', 'family:drums': 'drum-machines', 'family:sampler': 'samplers',
+  'family:rack': 'modular-cabinets', 'family:drums': 'drum-machines', 'family:sampler': 'samplers', 'family:voice': 'solo-voices',
   'studio:acid': 'song-studios', 'racks:sb-sampler': 'samplers', 'room:bagpipe-trumpet': 'room-curiosities',
   'patches:woodblock-model': 'hand-percussion', 'patches:bowed-bar-built': 'barred-mallets',
   'recordings:harp': 'sample-strings', 'recordings:marimba': 'sample-percussion',
 })) assert.equal(homes.get(ref)?.kind, kind, ref);
-for (const id of ['answered-piano','shout-into-a-piano','mallet-into-sine','press-hit','comb-over-anything','kick-shouts','person-into-bird'])
+for (const id of ['shout-into-a-piano','mallet-into-sine','press-hit','comb-over-anything','kick-shouts','person-into-bird'])
   assert.equal(homes.get('patches:' + id)?.family, 'textures', id);
 for (const [ref, id] of Object.entries({
+  'patches:digital-bass-6-op': 'fm-and-digital-bass', 'patches:bird-on-a-cello': 'birds-and-creatures',
   'patches:reed-flute-built': 'reed-flute', 'patches:plucked-string-built': 'plucked-string',
   'recordings:harmonica': 'sample-free-reeds', 'recordings:didgeridoo': 'sample-didgeridoo',
   'recordings:wine-glass': 'sample-fx-objects', 'recordings:orch-hit': 'sample-orchestra-hits',
@@ -255,6 +256,16 @@ const playableThings = W.S88TableThings.filter(th => playedIds.has(th.id) || th.
 for (const th of playableThings) checkRef('room', 'room:' + th.id);
 
 assert.deepEqual(missing, [], `missing source items: ${missing.join(', ')}`);
+
+assert.equal(libPatches.length, 544);
+assert.deepEqual([...forCounts.keys()].filter(ref => ref.startsWith('patches:')).sort(), libPatches.map(p => p.id).sort());
+for (const id of ['answered-piano', 'touch-matrix', 'touch-coupled']) assert.ok(!homes.has('patches:' + id));
+const voice = Inst.get('lab-voice');
+assert.ok(voice?.picture);
+assert.equal(voice.family, 'voices');
+assert.equal(voice.name, 'Singing voice');
+assert.match(voice.about, /vowel/);
+assert.equal(Inst.find('voice lab')[0]?.entry.id, voice.id);
 
 const origUserPatches = W.S88L.user.patches.slice();
 const origUserKits = W.S88L.user.kits.slice();
@@ -365,6 +376,36 @@ for (const [q, expectedId, expectedFor] of QUERIES_60) {
   assert.ok(dt < 5, `find("${q}") took ${dt.toFixed(2)} ms (must be < 5 ms)`);
 }
 console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on "${slowestQuery}", limit < 5 ms)`);
+
+// A catalog reference must load the actual sound, including its original routing.
+{
+  H.reset();
+  assert.notEqual(await C.exec('track.instrument', { t: 0, id: 'lab-voice' }), false);
+  assert.equal(M.song.tracks[0]?.patch.ops?.[0]?.type, 'VOICE');
+  const before = JSON.stringify(M.song);
+  const byName = new Map(patchesJson.map(p => [p.name, p.patch]));
+  let routed = 0;
+  for (const item of libPatches) {
+    const entry = homes.get(item.id), patch = byName.get(item.name);
+    assert.ok(entry && patch, item.id);
+    const sound = entry.sounds.findIndex(s => s.for === item.id);
+    assert.notEqual(await C.exec('track.instrument', { t: 0, id: entry.id, sound }), false, item.id);
+    /** @type {TestTrack | undefined} */
+    const track = M.song.tracks[0];
+    assert.ok(track, item.id);
+    assert.equal(track.preset?.id, item.id);
+    assert.equal(Inst.of(track)?.sound, sound, item.id);
+    assert.equal(Inst.of(track)?.entry.id, entry.id, item.id);
+    if (patch.algo != null && patch.algo !== 11) {
+      assert.equal(Reflect.get(track.patch, 'algo'), patch.algo, item.id);
+      routed++;
+    }
+    assert.notEqual(await C.exec('edit.undo', {}), false, item.id);
+    assert.equal(JSON.stringify(M.song), before, item.id);
+  }
+  assert.equal(routed, 29);
+  console.log('Loaded and undid all ' + libPatches.length + ' patches including ' + routed + ' routed sounds');
+}
 
 // ======================================================================= 6. of(track) AFTER MOVED CONTROLS
 {
@@ -558,6 +599,7 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
     const ok = await C.exec('track.instrument', args);
     assert.ok(ok !== false, `track.instrument failed for ${label}`);
 
+    /** @type {TestTrack | undefined} */
     const t0After = M.song.tracks[0];
     assert.ok(t0After, 'track 0 after');
     assert.equal(keptSnapshot(t0After), beforeKept, `preserved fields changed after ${label}`);

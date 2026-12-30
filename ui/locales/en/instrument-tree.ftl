@@ -2,6 +2,11 @@
 
 # --- Families (13, in canonical order) ---
 
+# The group names a collection of three-dimensional wavetables.
+inst-wave-cube = { $group } wave cube
+# General MIDI program number (1–128) and program name.
+inst-gm-program = GM { $number }: { $name }
+
 inst-fam-keyboards = Keyboards
 inst-fam-guitars = Guitars and plucked strings
 inst-fam-basses = Basses
@@ -83,6 +88,9 @@ inst-kind-hand-percussion = Hand percussion
 
 # Instrument kind name for individual singing voices.
 inst-kind-solo-voices = Solo voices
+inst-lab-voice-about = Shape a sung vowel with the filter, drive and tuning, or give the singer lyrics.
+# Comma-separated search terms for the singing voice controls.
+inst-lab-voice-words = voice lab,singing voice,sung vowel,lyrics,vocal controls
 inst-kind-choirs = Choirs
 inst-kind-chant = Chant and early vocal
 inst-kind-speech-mechanical = Speech and mechanical voices
@@ -151,6 +159,7 @@ cmd-track-instrument-knobs =
         [one] 1 MIDI knob
        *[other] { $n } MIDI knobs
     }
+# Changes made to individual drum pads that cannot follow the new sound.
 cmd-track-instrument-pads = pad settings
 cmd-track-instrument-plugins = hosted instrument settings
 cmd-track-instrument-chip = chip macros

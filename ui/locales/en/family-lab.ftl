@@ -1,4 +1,4 @@
-## Names for the six standardized instrument families
+## Names for the seven standardized instrument families
 
 family-lab-name-rack = Modular rack
 family-lab-name-analog = Analog synth
@@ -6,6 +6,7 @@ family-lab-name-cubic = Wave cube
 family-lab-name-fm = Six-operator FM
 family-lab-name-sampler = Sampler
 family-lab-name-drums = Drum machine
+# The solo instrument that sings a vowel or the words on a track.
 family-lab-name-voice = Singing voice
 family-lab-pair-voice = Vocal colour
 family-lab-pair-voice-about = Raise drive for a rougher vowel and age for more drift.
@@ -37,9 +38,6 @@ family-lab-pair-analog-voice-about = Bring up the sub-oscillator for weight an o
 
 family-lab-pair-cubic-plane = Cube plane
 family-lab-pair-cubic-plane-about = Hold a note and move X across the wave row, then slide Y across the neighboring bank of frames.
-
-family-lab-pair-cubic-depth = Depth and decay
-family-lab-pair-cubic-depth-about = Move Z through the depth layers of the cube, then shorten decay to carve a tighter percussive tail.
 
 family-lab-pair-fm-tone = Tone
 family-lab-pair-fm-tone-about = Raise brightness to open the modulators, then increase feedback to push a sine carrier toward a sharper saw edge.
@@ -122,10 +120,6 @@ family-lab-cube-y = Cube Y
 family-lab-cube-y-low = Front row
 family-lab-cube-y-high = Back row
 
-family-lab-cube-z = Cube Z
-family-lab-cube-z-low = Bottom layer
-family-lab-cube-z-high = Top layer
-
 family-lab-bright = Brightness
 family-lab-bright-low = Soft sine
 family-lab-bright-high = Bright harmonics
@@ -162,9 +156,6 @@ family-lab-drive = Drive
 family-lab-drive-low = Clean
 family-lab-drive-high = Saturated
 
-family-lab-accent = Accent
-family-lab-accent-low = Even
-family-lab-accent-high = Hard punch
 family-lab-effort = Vocal effort
 family-lab-ring = Vocal ring
 family-lab-breath = Breath

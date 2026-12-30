@@ -231,35 +231,9 @@ async function buildOps(song, t, sound) {
   if (kind === 'family') {
     const family = Object.values(window.S88InstrumentFamilies).find(f => f.spec.id === body);
     if (!family) return null;
-    const K = window.S88InstrumentKit;
-    const { ops: layers, lfo, ...settings } = K.projectFamilyControls(K.createInstrument(family.spec), family.bindings);
-    // Start from working voices. Apply the declared defaults without replacing the
-    // oscillator's other settings, the FM algorithm, or the kit's pad assignments.
-    if (body === 'rack') {
-      const rack = await buildOps(song, t, { ...sound, for: 'racks:eurorack' });
-      if (!rack) return null;
-      ops = rack.concat(O.set(['tracks', t, 'patch', 'rack'], settings.rack));
-    } else {
-      /** @param {Patch} p */
-      const project = p => {
-        const op = p.ops?.[0], layer = layers?.[0];
-        if (op && layer) Object.assign(op, layer, { env: { ...op.env, ...layer.env } });
-        if (p.lfo[0] && lfo?.[0]) Object.assign(p.lfo[0], lfo[0]);
-        return Object.assign(p, settings);
-      };
-      if (body === 'drums') {
-        await window.S88L.presetsReady('kits');
-        const kit = window.S88L.loadPresets('kits')?.find(k => normName(k.name) === 'boom kit')?.kit;
-        if (!kit) return null;
-        ops = H.soundOps(song, t, { kit: kit.map(p => project(M.patch(O.clone(p)))) });
-      } else {
-        const patch = plainPatch(sound.name, body === 'cubic' ? { type: 'TABLE', table: 'SAW' }
-          : body === 'fm' ? { type: 'FM6' } : body === 'sampler' ? { type: 'SAMPLE', sample: 'GRAND PIANO' }
-          : { type: 'OSC', wave: 1 });
-        patch.filter = 1;
-        ops = H.soundOps(song, t, { patch: project(patch) });
-      }
-    }
+    // Use the same native starter, including its graph or kit, as the sound library.
+    const instrument = window.S88InstrumentKit.createInstrument(family.spec);
+    ops = H.soundOps(song, t, { patch: { instrument } });
   } else if (kind === 'patches') {
     await window.S88L.presetsReady('patches');
     const list = window.S88L.loadPresets('patches') || [];
@@ -296,13 +270,8 @@ async function buildOps(song, t, sound) {
     let prog0 = -1;
     if (body === 'drums') {
       prog0 = 128;
-    } else {
-      const it = await libItem(ref);
-      if (it && it.ref != null) prog0 = (Number(it.ref) | 0) - 1;
-      else {
-        const m = /^GM (\d+):/.exec(sound.name);
-        if (m && m[1]) prog0 = (+m[1]) - 1;
-      }
+    } else if (sound.program != null) {
+      prog0 = sound.program - 1;
     }
     if (prog0 < 0 || prog0 > 128) return null;
     const pa = window.S88GmTable.patch(prog0, { patches, name: sound.name.slice(0, 24) });
@@ -421,9 +390,9 @@ async function buildOps(song, t, sound) {
   // soundOps is also used for temporary overlays. A picker choice replaces the voice.
   const mounted = O.applyAll(song, ops).tracks[t];
   if (!mounted) return null;
-  if (mounted.mode !== 3 && mounted.kit) ops.push(O.set(['tracks', t, 'kit'], null));
+  if (mounted.mode !== 3 && mounted.kit) ops.push(O.replaceSound(['tracks', t, 'kit'], null));
   if (mounted.mode === 3 || mounted.host && mounted.host.id !== 'rack') {
-    ops.push(O.set(['tracks', t, 'patch'], M.patch({})));
+    ops.push(O.replaceSound(['tracks', t, 'patch'], M.patch({})));
   }
   if (tr.stands != null) ops.push(O.set(['tracks', t, 'stands'], -1));
 
@@ -435,7 +404,7 @@ async function buildOps(song, t, sound) {
   const presets = window.S88RackPresets;
   const owner = H.at(preview, t);
   const id = kind === 'racks' ? 'rack:' + body : kind === 'kits' && owner ? 'kit:' + sound.name : ref;
-  const group = kind === 'racks' ? presets.keyOf(body) : body === 'rack' ? 'eurorack' : '';
+  const group = kind === 'racks' ? presets.keyOf(body) : '';
   const mark = presets.mark(preview, t, group, id, sound.name) || {
     for: presets.voiceOf(next), of: '', id, name: sound.name.slice(0, 40), sum: '',
   };
