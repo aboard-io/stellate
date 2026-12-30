@@ -1093,6 +1093,7 @@ function mount(el, host) {
 
       // Draw figure marks across every visible cycle
       const isPitch = ['comb', 'marbles', 'quills', 'roll', 'builder'].includes(sq.kind);
+      const isDrumTrack = sq.kind === 'drumgrid' && drums() && sq.ownTrack === T();
       for (const {off,cyc,hits} of A.figureCycles(sq,startAt,endAt)) {
         const x0 = X(off), x1 = X(Math.min(total, off + cyc));
         // Cycle boundary tick
@@ -1108,7 +1109,11 @@ function mount(el, host) {
           if (h.at >= cyc) continue;
           const hx = X(off + h.at);
           if (hx < left - 4 || hx > width + 4) continue;
-          const hy = isPitch && !drums() && h.n != null ? clamp(Yp(h.n * 100), top + 8, height - 12) : bandY + bh + 6;
+          const hy = isDrumTrack && h.n != null
+            ? clamp(Yd(clamp(M.padOf(track(), h.n), 0, rows() - 1) * 100 + 50), top + 8, height - 12)
+            : isPitch && !drums() && h.n != null
+              ? clamp(Yp(h.n * 100), top + 8, height - 12)
+              : bandY + bh + 6;
           if (sq.kind === 'marbles' && prevPt && h.at - prevPt[2] <= 2) {
             g.strokeStyle = col; g.globalAlpha = 0.45; g.lineWidth = 1.2;
             g.beginPath(); g.moveTo(prevPt[0], prevPt[1]); g.quadraticCurveTo((prevPt[0] + hx) / 2, Math.min(prevPt[1], hy) - 8, hx, hy); g.stroke();
