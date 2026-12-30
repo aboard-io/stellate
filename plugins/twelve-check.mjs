@@ -16,8 +16,10 @@ for(const [i,{id}] of catalog.plugins.entries()) {
   const rows=fs.readFileSync(path.join(dir,'bank.txt'),'utf8').trim().split('\n');
   assert.equal(rows.length,meta.presets.length);
   if(i<8) assert.deepEqual(meta.params.slice(0,8).map((/** @type {PlugParam} */ p)=>p.key),MAIN_CONTROL_SLOTS.map(s=>'main.'+s.role));
-  for(const row of rows) {
-    const {p,song,doc}=JSON.parse(row);
+  for(const [index,row] of rows.entries()) {
+    const {p,song,doc,map}=JSON.parse(row);
+    if(i<8) for(const {role} of MAIN_CONTROL_SLOTS)
+      assert(map['main.'+role]?.length,meta.presets[index]+' '+role);
     assert.equal(p.length,meta.params.length);
     assert(p.every(Number.isFinite));
     // The single 85 rack expands to four dependent parts in the engine.
@@ -25,7 +27,10 @@ for(const [i,{id}] of catalog.plugins.entries()) {
     if(id==='rack' && doc.tracks[0].name==='STELLATE 85')
       assert.deepEqual(song.tracks.map((/** @type {{name:string}} */ t)=>t.name),
         ['STELLATE 85','CHIP 85','FM 85','SPEECH 85','DRUMS 85']);
-    else assert.equal(song.tracks.length,1);
+    else if(id==='clockwork' && meta.presets[index]==='Last revolution') {
+      assert.deepEqual(song.tracks.map((/** @type {{name:string}} */ t)=>t.name),['Room','Vibraphone']);
+      assert.equal(song.tracks[1].patterns[0].notes.length,12);
+    } else assert.equal(song.tracks.length,1);
   }
   execFileSync(probe,[binary,String(i),id],{stdio:'inherit'});
 }

@@ -23,6 +23,7 @@ export function splitPages(out, ids) {
       files.set(name, key);
     }
     add('plugin.json', path.join(dir, about.kind === 'effect' ? 'host' : '', 'plugin.json'));
+    add('index.json', path.join(dir,'index.json'));
     add('bank.txt', path.join(dir, 'bank.txt'));
     for (const name of fs.readdirSync(page).sort()) add(name,path.join(page,name));
     return {id, files};

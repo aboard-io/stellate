@@ -2,6 +2,7 @@
 // A real CLAP instance and an independent, cold engine insert for each
 // preset. Feed the two paths separately, including host time and Hears.
 #include "Core.h"
+#include "ChainCheck.h"
 #include "Json.h"
 #include <clap/clap.h>
 #include <clap/ext/audio-ports-activation.h>
@@ -157,7 +158,9 @@ int main(int argc,char **argv) {
         };
         constexpr int n=257;
         constexpr double rate=48000;
-        int delay=s88::insertLatency(slot,*song,rate);
+        const auto &inserts=doc["song"]["tracks"][0]["inserts"];
+        const bool chain=inserts.size()>1;
+        int delay=ChainCheck(inserts,*song,rate).delay;
         if (!index) { initial=delay; first=slot; }
         least=std::min(delay,least);
         most=std::max(delay,most);
@@ -182,12 +185,18 @@ int main(int argc,char **argv) {
             CHECK(config->apply_configuration(p,req,keyed?2:1));
             if(mode==1) set(0x62797073,1);
             if(mode==3) set(mix.id,slot.mix/100.);
+            if(chain && mode>=2) for(size_t i=1;i<inserts.size();++i) {
+                clap_param_info_t q{};
+                CHECK(knobs->get_info(p,i*9,&q));
+                set(q.id,mode==2?0:inserts[i]["mix"].num()/100);
+            }
             if(mode==2) { set(0x62797073,0); set(mix.id,0); }
             CHECK(p->activate(p,rate,1,n) && p->start_processing(p));
             CHECK(latency->get(p)==delay);
             auto tail=(const clap_plugin_tail_t*)p->get_extension(p,CLAP_EXT_TAIL);
             CHECK(tail && tail->get(p)>0);
             auto ref=std::make_unique<s88::InsertProc>();
+            ChainCheck serial(inserts,*song,rate);
             ref->prepare(rate,true,true,true);
             ref->provisionPack(slot.type);
             ref->provisionMicro(slot,*song);
@@ -250,7 +259,8 @@ int main(int argc,char **argv) {
                     c[i]=mono?k1[i]:.5f*(k1[i]+k2[i]);
                 }
                 CHECK(render([&]{return p->process(p,&block)!=CLAP_PROCESS_ERROR;}));
-                if(wet) ref->routed(scratch,j<400?delay:initial,j<400?slot:target,u,v,n,clock,1,nullptr,keyed && mode!=3?c:nullptr);
+                if(wet && chain && j<400) serial.process(scratch,u,v,n,clock,keyed && mode!=3?c:nullptr);
+                else if(wet) ref->routed(scratch,j<400?delay:initial,j<400?slot:target,u,v,n,clock,1,nullptr,keyed && mode!=3?c:nullptr);
                 else for(int i=0;i<n;++i) {
                     u[i]=signal(j*n+i-delay,0); v[i]=signal(j*n+i-delay,mono?0:1);
                 }
@@ -310,7 +320,7 @@ int main(int argc,char **argv) {
         p->destroy(p);
         // Compare a block-zero program event without a run loop against
         // the selected live preset and an independently provisioned insert.
-        if (slot.type==s88::INS_VERBLAB || slot.type==s88::INS_BEATLAB) {
+        if (chain || slot.type==s88::INS_VERBLAB || slot.type==s88::INS_BEATLAB) {
             for (int offline : {0,1}) {
                 p=factory->create_plugin(factory,&host,d->id);
                 CHECK(p && p->init(p));
@@ -320,6 +330,7 @@ int main(int argc,char **argv) {
                 if (!offline) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index).c_str()));
                 CHECK(p->activate(p,rate,1,n) && p->start_processing(p));
                 auto ref=std::make_unique<s88::InsertProc>();
+            ChainCheck serial(inserts,*song,rate);
                 ref->prepare(rate,true,true,true);
                 ref->provisionPack(slot.type);
                 ref->provisionMicro(slot,*song);
@@ -348,7 +359,8 @@ int main(int argc,char **argv) {
                         u[k]=v[k]=a[k]=b[k]=.4f*std::sin(.05f*(j*n+k))+((j*n+k)%1000?0:.5f);
                     CHECK(render([&]{return p->process(p,&block)!=CLAP_PROCESS_ERROR;}));
                     events.ctx=nullptr;
-                    ref->routed(scratch,delay,slot,u,v,n,clock,1,nullptr,nullptr);
+                    if(chain) serial.process(scratch,u,v,n,clock,nullptr);
+                    else ref->routed(scratch,delay,slot,u,v,n,clock,1,nullptr,nullptr);
                     if (memcmp(u,l,sizeof l)||memcmp(v,r,sizeof r)) std::cerr<<"offline "<<offline<<" block "<<j<<"\n";
                     CHECK(!memcmp(u,l,sizeof l) && !memcmp(v,r,sizeof r));
                 }

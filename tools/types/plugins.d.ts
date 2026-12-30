@@ -18,7 +18,7 @@ interface PlugParam {
 type PlugMapping = Record<string,PlugMove[]>
 type PlugTable = Record<string,Record<string,{is:string;since:number}>>
 interface PlugMeta extends PluginEntry {
-  labels?:string[][];info:{group:string;picture?:string;words?:string}[]
+  labels?:string[][];info:{group:string;picture?:string;words?:string;icon?:string;color?:string;ref?:string}[]
 
   ids:string[]; params:PlugParam[]; presets:string[]; keyed:boolean
 }
@@ -58,12 +58,12 @@ interface PlugBrowserPage extends PlugEvaluator {
 }
 type PlugEdit = [PlugPath,unknown]
 interface PlugSong {
-  tracks:[{name:string,joins?:{from:number,to:number,level:number,kind:string,split:number}[],kit?:{name:string}[],patch:{name:string,instrument?:{family:string},ops:[{type:string;wave:number}],micPair:number,micPattern:number}; mode:number;inserts:[PlugInsert]}]
+  tracks:[{name:string,joins?:{from:number,to:number,level:number,kind:string,split:number}[],kit?:({name:string} & import('../../kits/instrument-kit/spec.mjs').PatchControlValues)[],patch:{name:string,filter:number,fshape:number,instrument?:{family:string;id:string;controls:Record<string,number>},ops:[{type:string;wave:number}],micPair:number,micPattern:number}; mode:number;inserts:[PlugInsert]}]
   micro?:{graph?:{nodes:{id:number}[],cables:object[]},wave?:{init:number[]}}[]
   tables?:object[]; timing:Record<string,number>; meter:{num:number,den:number}; bpm:number; scale:string
 }
 interface PlugInsert {
-  type:string;cell?:number
+  type:string;cell?:number;slotId?:number
 
   mix:number;on:number;key:number;p:number[];labClock:number[];labRecall?:number
 }
@@ -136,9 +136,14 @@ type PlugWatch = (place:{master?:boolean,fx?:number,group?:number,t?:number,slot
 interface PlugOpenPage extends PlugPage {song:PlugSong;pick(i:number):Promise<void>}
 interface PlugWindow {
   S88Face:PlugFace;S88Plain:PlugPlain
-  S88L10n:{t:(key:string)=>string,missing:Map<string,string>};S88Errors:string[]
+  S88L10n:{t:(key:string,args?:Record<string,string>)=>string,missing:Map<string,string>};S88Errors:string[]
   S88PluginFiles:Record<string,string>
-  S88Controls:{control(o:{id:string,k:string,label:string,about:string,value:number,min:number,max:number,step:number,def:number|null,format:(v:number)=>string,set:(v:number)=>void}):PlugNode}
+  S88SurfacePictures:{modelPic(o:object,p:object):HTMLElement|null;wavePic(t:object,c:string):HTMLElement}
+  S88InstrumentKit:typeof import('../../kits/instrument-kit/spec.mjs')
+  S88Controls:{
+    response(parts:Record<string,HTMLElement>,opts:object,kind:()=>number[]):HTMLElement
+    cube(o:object):HTMLElement & {to(v:number[]):void}
+    control(o:{id:string,k:string,label:string,about:string,value:number,min:number,max:number,step:number,def:number|null,shape?:string,format:(v:number)=>string,set:(v:number)=>void}):PlugNode}
   S88Keybed:{black(k:number):boolean,lay(lo:number,hi:number):{keys:{n:number,black:boolean,x:number,w:number}[]}}
   S88Hosts:PlugHosts;S88Ops:PlugOps
   S88PluginSong:{open(p:PlugOpenPage):void;stand(p:PlugOpenPage,i:number,mine?:boolean):void;stood(s:PlugSong,p:PlugOpenPage,i:number):PlugSong}

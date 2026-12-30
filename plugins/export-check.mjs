@@ -15,6 +15,32 @@ const zip=require('../ui/os/doc/zip.js');
 /** @type {{name:string,code:string,kind:string,insert?:string}[]} */
 const catalog=JSON.parse(fs.readFileSync('plugins/catalog.json','utf8')).plugins;
 Object.assign(globalThis,{S88:M});
+// Check the set writer's normalized addresses directly. Every deck and
+// both switches must survive a host without the embedded source song.
+const writer=require('../ui/os/export/plugins.js');
+const decks=M.initSong(1);
+const loop=M.insert({type:'LOOPLAB'});
+decks.tracks[0].inserts=[M.insert({type:'FILTERLAB'}),loop];
+decks.automation=[];
+for(let i=0;i<4;++i) {
+  loop.p.splice(i*12,12,2,22,3,5,80,120,1,1,0,20,43,0);
+  for(const field of ['mode','reverse','freeze']) decks.automation.push({on:1,
+    target:{module:'insert',track:0,slot:1,param:field+(i+1)},points:[{bar:0,val:.5},{bar:1,val:1}]});
+}
+for(const pluginFormat of ['vst3','clap','au']) {
+  const result=writer.prepareSync(decks,{pluginFormat});
+  const params=result.channels[0]?.devices[1]?.params;
+  assert(params);
+  for(let i=0;i<4;++i) {
+    const want=[.5,1/3,.6,.05,.8,.8,1,1,0,.2,2/3,0];
+    for(const [k,x] of want.entries()) {
+      const key='1.p'+(i*12+k);
+      const p=params.find((/** @type {{key:string}} */ v)=>v.key===key);
+      assert(p && Math.abs(p.value-x)<1e-6,key);
+      if([0,6,7].includes(k)) assert(p.points.length,key);
+    }
+  }
+}
 const samples=['Grand piano, model','Upright piano, model','Lead singer, sung','Init kit','String section, cube','Grand piano, sampled',
   'Cornett, model','Blown bottle, model','Whistle, model','Shehnai, model','Melodic tom, model','Silverfish','Silverfish grid','Take'];
 /** @type {{name:string,patch:object}[]} */

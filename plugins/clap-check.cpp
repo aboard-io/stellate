@@ -44,7 +44,8 @@ int main(int argc, char **argv) {
     unsigned rescans = 0;
     static const clap_host_params_t params{
         [](const clap_host_t *h, clap_param_rescan_flags f) {
-            if (f == CLAP_PARAM_RESCAN_VALUES && pthread_main_np()) ++*static_cast<unsigned *>(h->host_data);
+            auto &calls=*static_cast<unsigned *>(h->host_data);
+            calls += (f & CLAP_PARAM_RESCAN_VALUES) && pthread_main_np() ? 1 : 100;
         }, [](auto *, clap_id, clap_param_clear_flags) {}, ignore};
     clap_host_t host{CLAP_VERSION,
                      &rescans,

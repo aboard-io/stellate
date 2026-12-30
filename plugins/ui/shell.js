@@ -280,7 +280,7 @@ which.onclick = () => {
   dialog.className='pl bank';
   dialog.setAttribute('aria-label',msg('plugin-presets'));
   search.type='search';
-  search.placeholder='Search sounds';
+  search.placeholder=msg('plugin-search');
   search.setAttribute('aria-label',search.placeholder);
   const list=h('div',{class:'sounds'});
   const fold=(/** @type {string} */ s)=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -288,19 +288,20 @@ which.onclick = () => {
     const words=search.value.split(/\s+/).map(fold);
     const groups=new Map();
     about.presets.forEach((name,i)=>{
-      const {group,picture,words:tags}=about.info[i] || {group:about.name};
+      const {group,picture,icon,color,words:tags}=about.info[i] || {group:about.name};
       const match=fold(name+group+(tags||''));
       if(!words.every(w=>match.includes(w))) return;
       if(!groups.has(group)) groups.set(group,h('section',null,h('h3',null,group)));
       groups.get(group).append(h('button',{type:'button','aria-pressed':String(i===page.program),
-        onclick:()=>{ dialog.close(); pick(i); }},picture?h('img',{alt:'',loading:'lazy',src:picture}):null,name));
+        onclick:()=>{ dialog.close(); pick(i); }},picture?h('img',{alt:'',loading:'lazy',src:picture}):
+          icon?h('span',{'aria-hidden':'true',style:{color}},P.icon('synth:'+icon,72)):null,name));
     });
     list.replaceChildren(...groups.values());
     list.scrollTop=0;
   }
   search.oninput=show;
   search.onkeydown=e=>{if(e.key==='Enter') list.querySelector('button')?.click();};
-  dialog.append(h('div',{class:'find'},search,h('button',{type:'button',onclick:()=>dialog.close()},'Close')),list);
+  dialog.append(h('div',{class:'find'},search,h('button',{type:'button',onclick:()=>dialog.close()},msg('plugin-close'))),list);
   dialog.onclose=()=>{dialog.remove();which.focus();};
   doc.body.append(dialog);
   show();

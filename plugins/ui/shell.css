@@ -111,3 +111,12 @@ body { display: flex; flex-direction: column; width: 100%; font: 500 14px/1.35 "
 .family .links { display:flex; flex-wrap:wrap; gap:8px; grid-column:1/-1 }
 .family:has(.route) { align-items:start }
 .family:has(.route) .strip { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.family .strip .rg { min-height:64px }
+.family .sound-art:not(.pads) > * { grid-column:1/-1; justify-self:center }
+.family .sound-art .rg-strip { height:150px }
+.family .sound-art .pc-cube { width:100%; height:244px }
+.family .sound-art .mpic,.family .sound-art .pic { width:100% }
+.family .sound-art .pic svg { width:100%; height:112px }
+.family .sound-art > svg { color:var(--own) }
+.family .pads { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.family .pads button { min-width:0; overflow-wrap:anywhere }

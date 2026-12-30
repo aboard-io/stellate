@@ -91,6 +91,21 @@ target_compile_options(set-check PRIVATE -ffp-contract=off)
 
 # The former universal processor's smoke test now opens every catalog class.
 if(NOT products)
+  add_test(NAME plugin_review COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/review-check.mjs" "${S88_PLUGIN_BAKED}")
   add_test(NAME clap_stellate COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/twelve-check.mjs"
     "${S88_PLUGIN_BAKED}" "$<TARGET_FILE:clap-check>" "$<TARGET_FILE:Stellate_CLAP>")
+endif()
+
+add_executable(bank-check plugins/bank-check.cpp)
+target_link_libraries(bank-check PRIVATE PlugRuntime s88_clap_headers "-framework CoreFoundation" z)
+target_compile_features(bank-check PRIVATE cxx_std_20)
+target_compile_options(bank-check PRIVATE -ffp-contract=off)
+if(NOT products)
+  foreach(check panel picker)
+    add_test(NAME plugin_${check} COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/${check}-check.mjs" "${S88_PLUGIN_BAKED}")
+    set_tests_properties(plugin_${check} PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+  endforeach()
+  add_test(NAME plugin_bank COMMAND "${S88_NODE}" "${CMAKE_SOURCE_DIR}/plugins/bank-check.mjs"
+    "${S88_PLUGIN_BAKED}" "$<TARGET_FILE:bank-check>" "$<TARGET_FILE:Stellate_CLAP>")
+  set_tests_properties(plugin_bank PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" PROCESSORS 4)
 endif()

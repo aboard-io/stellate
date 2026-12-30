@@ -22,11 +22,18 @@ bool same(const char *a, const char *b) {
 }
 struct Entry {
     Product product;
+    mutable std::once_flag once;
+    mutable std::unique_ptr<Product> loaded;
+    const Product *bank() const {
+        std::call_once(once,[this]{loaded=std::make_unique<Product>(product.id+"/");});
+        return loaded->id==product.id && loaded->bank.size()==product.presets.size() &&
+            !loaded->knobs.empty()?loaded.get():nullptr;
+    }
     const char *features[3];
     clap_plugin_descriptor_t desc;
     clap_preset_discovery_provider_descriptor_t provider;
     explicit Entry(const std::string &id)
-        : product(id + "/"),
+        : product(id + "/",true),
           features{product.effect() ? CLAP_PLUGIN_FEATURE_AUDIO_EFFECT : CLAP_PLUGIN_FEATURE_INSTRUMENT,
                    CLAP_PLUGIN_FEATURE_STEREO, nullptr},
           desc{CLAP_VERSION, product.uid.c_str(), product.name.c_str(), "Stellate", "", "", "",
@@ -39,7 +46,7 @@ const auto &entries() {
         std::istringstream names(native::file("products"));
         for (std::string id; names >> id;) {
             auto &p = items.emplace_back(id).product;
-            if (p.id != id || p.bank.empty() || p.knobs.empty()) return std::deque<Entry>{};
+            if (p.id != id || p.presets.empty()) return std::deque<Entry>{};
         }
         return items;
     }();
@@ -72,6 +79,7 @@ struct Plugin {
     const bool device;
     const clap_host_tail_t *hostTail = nullptr;
     std::atomic<bool> tailPending{false};
+    uint32_t reportedTail=0;
     // Keep storage alive across synchronous callbacks into the host.
     std::shared_ptr<Plugin> lifetime;
     std::array<uint32_t, 2> inputs{2, 2};
@@ -88,23 +96,45 @@ struct Plugin {
     std::array<Strike, 1024> strikes{};
     int count = 0, slice = 0;
     double nextSixteenth = 0;
-    std::array<bool, 128> held{};
+    // Absolute sample deadlines. stop_processing and reset have no event
+    // sink, so retain releases until the next output queue accepts them.
+    std::array<uint64_t,128> held{};
+    std::bitset<128> releases;
+    uint64_t frame=0;
+    void endNotes() {
+        for(int k=0;k<128;++k) if(std::exchange(held[k],0)) releases.set(k);
+        count=0;
+    }
     void sendStrikes(const clap_process_t &b) {
-        if (!b.out_events || !b.frames_count) return;
-        auto emit = [&](int frame, int key, int velocity) {
-            clap_event_midi_t msg{{sizeof msg, uint32_t(frame), 0, CLAP_EVENT_MIDI, 0}, 0,
-                                  {uint8_t(velocity ? 0x90 : 0x80), uint8_t(key), uint8_t(velocity)}};
-            if (b.out_events->try_push(b.out_events, &msg.header)) held[key] = velocity != 0;
+        if(!b.frames_count) return;
+        auto emit=[&](int at,int key,int velocity) {
+            clap_event_midi_t msg{{sizeof msg,uint32_t(at),0,CLAP_EVENT_MIDI,0},0,
+                                  {uint8_t(velocity?0x90:0x80),uint8_t(key),uint8_t(velocity)}};
+            return b.out_events && b.out_events->try_push(b.out_events,&msg.header);
         };
-        // Close last block's impulses, retrying if the host ran out of event space.
-        for (int k = 0; k < 128; ++k) if (held[k]) emit(0, k, 0);
-        std::sort(strikes.begin(), strikes.begin()+count, [](auto a, auto b) { return a.at < b.at; });
-        for (int i = 0; i < count; ++i) {
-            auto [at,key,v] = strikes[i];
-            at = std::clamp(at, 0, int(b.frames_count)-1);
-            if (held[key]) emit(at,key,0);
-            if (!held[key]) emit(at,key,v);
+        for(int k=0;k<128;++k) if(releases[k] && emit(0,k,0)) releases.reset(k);
+        auto until=[&](uint64_t last) {
+            for(;;) {
+                int next=-1;
+                for(int k=0;k<128;++k) if(held[k] && held[k]<=last &&
+                    (next<0 || held[k]<held[next])) next=k;
+                if(next<0) break;
+                if(!emit(int(held[next]-frame),next,0)) releases.set(next);
+                held[next]=0;
+            }
+        };
+        const auto length=uint64_t(std::max(1.,std::round(core.getSampleRate()*.010)));
+        std::sort(strikes.begin(),strikes.begin()+count,[](auto a,auto b){return a.at<b.at;});
+        for(int i=0;i<count;++i) {
+            auto [at,key,v]=strikes[i];
+            at=std::clamp(at,0,int(b.frames_count)-1);
+            until(frame+at);
+            if(releases[key]) continue;
+            if(held[key] && !emit(at,key,0)) continue;
+            held[key]=emit(at,key,v)?frame+at+length:0;
         }
+        until(frame+b.frames_count-1);
+        frame+=b.frames_count;
     }
     Plugin(const clap_host_t *h, const Product &product)
         : core(product), host(h), device(core.lab && h->name && same(h->name,"CLAP-Wrapper-As-Standalone")) {
@@ -175,8 +205,9 @@ struct Plugin {
     }
     void rescan() {
         if (params) {
-            params->rescan(host, CLAP_PARAM_RESCAN_VALUES);
-            if (!destroyed && !core.is.labels.empty()) params->rescan(host, CLAP_PARAM_RESCAN_INFO | CLAP_PARAM_RESCAN_TEXT);
+            unsigned flags=CLAP_PARAM_RESCAN_VALUES;
+            if(!core.is.labels.empty()) flags |= CLAP_PARAM_RESCAN_INFO | CLAP_PARAM_RESCAN_TEXT;
+            params->rescan(host,flags);
         }
     }
     bool hidden = false;
@@ -209,6 +240,13 @@ struct Plugin {
     void flush(const clap_input_events_t *in, const clap_output_events_t *out) {
         apply(in, 0, in ? in->size(in) : 0);
         if (!inAU) drain(out);
+        if(out && releases.any()) {
+            clap_process_t block{};
+            block.out_events=out;
+            block.frames_count=1;
+            count=0;
+            sendStrikes(block);
+        }
     }
     void apply(const clap_input_events_t *in, uint32_t first, uint32_t n) {
         // A host may group points by parameter index. The bank defines
@@ -295,7 +333,7 @@ struct Plugin {
         // While a CLAP restart is pending, the dry path still owes the
         // exact latency currently visible through the host extension.
         if (core.lab && !inAU && !device) audio.reported = latency;
-        const auto before = core.tailSamples();
+
         count = 0;
         // CLAP events are ordered by sample. Split only on parameter changes,
         // preserving typed note IDs and their host-relative end timestamps.
@@ -338,10 +376,11 @@ struct Plugin {
             slice = stop;
         } while (slice < audio.n);
         if (core.is.id == "clockwork") {
-            if (core.bypass.load()) count = 0;
+            if (core.bypass.load() || !audio.rolls) endNotes();
             sendStrikes(b);
         }
-        if (core.tailSamples() != before) {
+        if (auto tail=core.tailSamples(); tail!=reportedTail) {
+            reportedTail=tail;
             if (vst) tailPending = true;
             else if (!inAU && hostTail) hostTail->changed(host);
         }
@@ -371,7 +410,7 @@ const clap_plugin_params_t params{
             q->default_value = k.snap(s.core.is.stands[0][i]) * q->max_value;
             const auto &labels=s.core.is.labels;
             const size_t row=s.core.getCurrentProgram();
-            const auto &name=row<labels.size() && i<labels[row].size()?labels[row][i]:k.name;
+            const auto &name=s.core.lab?s.core.params[i]->is().name:row<labels.size() && i<labels[row].size()?labels[row][i]:k.name;
             snprintf(q->name, sizeof q->name, "%s", name.c_str());
             snprintf(q->module, sizeof q->module, "%s", k.group.c_str());
         }
@@ -391,7 +430,7 @@ const clap_plugin_params_t params{
         int i = s.index(id);
         if (i < 0 || !n || !std::isfinite(v))
             return false;
-        std::string t = id == byps ? (v >= .5 ? "On" : "Off") : s.core.is.knobs[i].text(v / s.scale(i));
+        std::string t = id == byps ? (v >= .5 ? "On" : "Off") : s.core.params[i]->is().text(v / s.scale(i));
         snprintf(b, n, "%s", t.c_str());
         return true;
     },
@@ -730,7 +769,9 @@ const clap_plugin_factory_t factory{
         auto *e = lookup(id);
         if (!e || !h || !clap_version_is_compatible(h->clap_version))
             return nullptr;
-        auto *s = new Plugin(h, e->product);
+        auto bank=e->bank();
+        if (!bank) return nullptr;
+        auto *s = new Plugin(h, *bank);
         s->lifetime.reset(s);
         s->api = {&e->desc,
                   s,
@@ -743,6 +784,7 @@ const clap_plugin_factory_t factory{
                       auto &s = self(p);
                       if (!s.restart || !s.core.lab || rate != s.core.getSampleRate())
                           s.core.prepareToPlay(rate, int(std::min(8192u, max)));
+                      s.reportedTail=s.core.tailSamples();
                       s.active = true;
                       s.restart = false;
                       auto samples = s.core.getLatencySamples();
@@ -752,8 +794,8 @@ const clap_plugin_factory_t factory{
                   },
                   [](P p) { self(p).active = false; if (!self(p).restart || !self(p).core.lab) self(p).core.releaseResources(); },
                   [](P) { return true; },
-                  [](P p) { self(p).voices = {}; if (!self(p).restart || !self(p).core.lab) self(p).core.reset(); },
-                  [](P p) { self(p).voices = {}; self(p).core.reset(); },
+                  [](P p) { self(p).endNotes(); self(p).voices = {}; if (!self(p).restart || !self(p).core.lab) self(p).core.reset(); },
+                  [](P p) { self(p).endNotes(); self(p).voices = {}; self(p).core.reset(); },
                   [](P p, const clap_process_t *b) { return self(p).process(*b); },
                   extension,
                   [](P) {}};
