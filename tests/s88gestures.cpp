@@ -445,7 +445,7 @@ int main() {
     // 19. Breath in a held pipe. Sample both shoulders of the modes, well clear of the
     // harmonics themselves (a .2 s Hann has its first null 10 Hz out). Compare equal
     // numbers of bins in the gaps. A stopped pipe has a gap at every even harmonic.
-    for (int wave : { 11, 12, 13, 14 }) {
+    for (int wave : { 11, 13, 14 }) { // (the recorder keeps its own breath)
         const auto& model = kind::defOf(OP_WIND)->models[wave];
         const bool stopped = wave == 13;
         const int key = wave == 11 ? 86 : 74;
@@ -456,7 +456,7 @@ int main() {
             kind::Mem mem { buf, state };
             Op o; o.type = OP_WIND; o.wave = wave; o.damp = o.cons = 50; o.breath = 30; o.snap = 0;
             kind::Ctl c; c.op = &o; c.wave = wave; c.note = key; c.hz = c.key = c.keyHz(key);
-            c.pos = (wave == 12 ? 82 : 102) / 127.f; c.posY = 64 / 127.f;
+            c.pos = 102 / 127.f; c.posY = 64 / 127.f;
             c.vel = velocity / 127.f; c.held = true; c.wide = true; c.seed = 7; c.n = 64;
             if (who) { c.who = who; c.wide = false; o.env = { 55, 300, 100, 120 }; }
             model.start(mem, c);

@@ -67,7 +67,7 @@ struct Blown { double gust; fitted::Line rise, air, bore, hush; double jet; floa
 constexpr Blown FLUTE_BREATH[] = {
     { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f }, 1 }, // flute
     { 17, { 1, 1 }, {}, { .011f, .0085f }, { 1.8f, 1.4f }, .21, .030f, 7 }, // piccolo
-    { 5, { 1, 1 }, {}, { .0055f, .0055f }, { 1.8f, 1.5f }, .19, .025f, 2 }, // recorder
+    {}, // recorder: not used, see start
     { 4, { 1, 1 }, {}, { .004f, .009f }, { 1.1f, 1.1f }, .15 }, // pan pipes
     { 8, { 1, 1 }, {}, { .020f, .012f }, { 1.f, .9f }, .22, .085f, 3 }, // shakuhachi
 };
@@ -148,7 +148,8 @@ void control(Mem m, const Ctl& c, bool first) {
     S.played = c.played;
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
-    const Blown* flute = S.model < 5 ? &FLUTE_BREATH[S.model] : nullptr;
+    // The recorder keeps its own breath: the pipe's lost to it by ear, twice.
+    const Blown* flute = S.model < 5 && S.model != 2 ? &FLUTE_BREATH[S.model] : nullptr;
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
     const double fFC = FITP("fc", own(&Kin::fc, fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
     S.jgT = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.kvT = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
