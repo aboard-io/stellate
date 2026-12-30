@@ -1,0 +1,49 @@
+// Run against the combined static artifact. The offline worker may own only /daw/.
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+import {chromium,root,serve} from './site.mjs';
+
+const origin = await serve(join(root,'dist/website'));
+const browser = await chromium.launch({args:['--mute-audio']});
+try {
+  const page = await browser.newPage({reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(origin);
+  const pages = await page.locator('#find a').evaluateAll(links=>links.map(a=>a.href));
+  assert.equal(pages.length,9);
+  const racks = await page.locator('#rack-list a').evaluateAll(links=>links.map(a=>a.href));
+  assert(racks.length && racks.every(h=>h.startsWith(locationOf('rack:'))));
+  function locationOf(id) {return origin+'daw/#'+id;}
+  const example = await page.locator('#rack-list summary .description').first().innerText();
+  assert(example.length>10);
+  for (const url of pages) {
+    await page.goto(url);
+    assert(await page.locator('.result').evaluateAll((rows,base)=>rows.length>0 && rows.every(row=>
+      row.querySelector('p')?.textContent.trim() && (row.href.startsWith(base+'daw/#') || row.href.startsWith('https://github.com/aboard-io/stellate'))),origin),url);
+    await page.locator('input').fill('zzzzzzzz');
+    assert.equal(await page.locator('.result:visible').count(),0);
+    await page.locator('.filters button').click();
+    assert(await page.locator('.result:visible').count());
+  }
+  await page.goto(origin+'find-instrument.html');
+  const piano = page.locator('[data-address="gm:acoustic-grand"]');
+  const copy = await piano.locator('p').innerText();
+  assert.equal(await piano.evaluate(a=>a.href),locationOf('gm:acoustic-grand'));
+  await piano.click();
+  await page.waitForFunction(()=>window.S88Surface?.whole,null,{timeout:60000});
+  const row = page.locator('.finder [data-item="gm:acoustic-grand"]').first();
+  await row.hover();
+  await page.waitForFunction(copy=>document.querySelector('.hint.on')?.textContent.includes(copy),copy);
+  assert.equal(await row.getAttribute('aria-description'),copy);
+  const scope = await page.evaluate(async()=> (await navigator.serviceWorker.ready).scope);
+  assert.equal(scope,origin+'daw/');
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForFunction(()=>window.S88Surface?.whole,null,{timeout:60000});
+  await page.context().setOffline(false);
+  await page.goto(origin);
+  assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller),null);
+  assert.deepEqual(errors,[]);
+  console.log('Website directories, descriptions, studio deep link and offline scope OK');
+} finally { await browser.close(); }

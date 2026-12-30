@@ -1,3 +1,4 @@
+import { cardCopy } from './site-copy.mjs';
 // Refresh the standalone homepage from the same library as the studio.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const read = file => JSON.parse(readFileSync(new URL('../ui/' + file, import.meta.url), 'utf8'));
@@ -10,7 +11,7 @@ if (!checking) mkdirSync(gallery, { recursive: true });
 const sizes = new Map();
 for (const { cabinet } of scripts.values()) sizes.set(cabinet, (sizes.get(cabinet) || 0) + 1);
 
-for (const { id, kit, name, about } of library) {
+for (const { id, kit, name } of library) {
   const rack = scripts.get(id);
   if (!rack && !kit) throw Error('Missing rack metadata for ' + id);
   const cabinet = rack?.cabinet;
@@ -23,7 +24,7 @@ for (const { id, kit, name, about } of library) {
   const key = cabinet || id;
   if (!groups.has(key)) groups.set(key, [group, []]);
   const title = rack?.title ?? name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-  const row = [id, title, rack?.about ?? about];
+  const row = [id, title, cardCopy('rack:'+id)];
   const source = new URL('../ui/kit/shelf/rack-' + id + '.webp', import.meta.url);
   if (existsSync(source)) {
     const picture = readFileSync(source), target = new URL(id + '.webp', gallery);

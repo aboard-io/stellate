@@ -1,5 +1,5 @@
 // An orthographic camera on the Room's own 128 GM program slots.
-(async () => {
+siteReady.then(async () => {
   const stage = document.querySelector('.machine');
   const canvas = stage.querySelector('canvas');
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
@@ -122,8 +122,9 @@
   function schedule() { if (!request) request=requestAnimationFrame(frame); }
   function controls() {
     last=0;
-    toggle.textContent=paused ? (time>=21?'Replay':'Play') : 'Pause';
-    toggle.setAttribute('aria-label',toggle.textContent + ' instrument tour');
+    const action = paused ? (time>=21?'site-replay':'site-play') : 'site-pause';
+    toggle.textContent=siteText(action);
+    toggle.setAttribute('aria-label',siteText(action+'-tour'));
     if (!paused && visible) schedule();
   }
   toggle.onclick=()=>{
@@ -140,4 +141,4 @@
   document.addEventListener('visibilitychange',controls);
   canvas.addEventListener('webglcontextlost',()=>{paused=true;stage.classList.remove('ready')});
   controls(); draw(); stage.classList.add('ready');
-})().catch(error=>console.warn('Using the piano still',error));
+}).catch(error=>console.warn('Using the piano still',error));

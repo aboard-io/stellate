@@ -1,6 +1,15 @@
 {
   "version": "0.1.0",
   "targets": {
+    "website": {
+      "name": "Stellate website",
+      "does": "The public homepage and directories at / with the offline studio at /daw/",
+      "face": "full page",
+      "needs": ["site/index.html", "ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/website.mjs",
+      "out": "dist/website",
+      "checks": ["website.mjs"]
+    },
     "web": {
       "name": "Web",
       "does": "The whole of STELLATE as a site that installs and works offline",

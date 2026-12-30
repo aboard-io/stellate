@@ -155,13 +155,14 @@ function pseudo(catalog, stretch) {
 
 /** The ids that are not said at a call the scan can read: those the commands and the older controls use (ui/os and most of
  * ui/kit are not scanned, since most of their text is the program's own), and the names of the menu tree, which are looked up as the page runs (tools/tree_words.mjs).
+ * Library card descriptions also use runtime IDs, checked by tools/site-find.mjs and tools/site-racks.mjs.
  * @param {Map} entries */
 function elsewhere(entries) {
   const ui = new URL('../ui/', import.meta.url);
   const files = fs.readdirSync(ui, { recursive: true }).map(String).filter(f => /^os\/.*\.js$/.test(f) || unread(f));
   const text = files.map(f => fs.readFileSync(new URL(f, ui), 'utf8')).join('\n');
   const said = new Set(Array.from(text.matchAll(/'([a-z][a-z0-9]*(?:-[a-z0-9]+)+)'/g), m => m[1]));
-  return new Set([...entries.keys()].filter(id => said.has(id) || id.startsWith('tree-')));
+  return new Set([...entries.keys()].filter(id => said.has(id) || id.startsWith('tree-') || id.startsWith('catalog-card-')));
 }
 
 /** @param {string} command */

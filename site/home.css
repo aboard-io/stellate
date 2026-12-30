@@ -147,3 +147,15 @@ footer .brand { font-size:22px }
 @media(max-width:1050px) { #rack-list { grid-template-columns:repeat(3,minmax(0,1fr)) } }
 @media(max-width:760px) { #rack-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px } #rack-list summary { font-size:16px } #rack-list details[open] { grid-column:1/-1 } }
 @media(max-width:400px) { #rack-list summary::after { display:none } }
+
+.directory { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 32px }
+.directory a { display:flex; align-items:center; padding:22px 0; gap:12px; font-weight:600; font-size:clamp(18px,1.55vw,24px); letter-spacing:-.04em; border-top:1px solid var(--rule) }
+.directory small,.directory a:hover,.directory [aria-current] { color:#af3213 }
+.directory a::after { content:"→"; margin-left:auto }
+@media(max-width:1020px) { .directory { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:680px) { .directory { grid-template-columns:1fr } .directory a { padding:16px 0 } }
+#rack-list summary .description { line-height:1.4; margin-block:6px; color:#42413c }
+#rack-list summary { position:relative }
+#rack-list summary::after { position:absolute; inset-inline-end:2px; bottom:4px; margin:0 }
+[dir=rtl] .rack-tools button { margin-inline-start:auto; margin-inline-end:0 }
+[dir=rtl] .directory a::after { margin-inline-start:auto; margin-inline-end:0; content:"←" }
