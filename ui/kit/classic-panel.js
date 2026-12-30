@@ -17,6 +17,8 @@ const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * 0
 const key = o => { const on = !!o.on, cap = on && o.lit || o.cap || '#ece3cc', ink = on ? o.onInk || (dark(cap) ? '#f6f1e6' : '#1b1c20') : o.ink || (dark(cap) ? '#f6f1e6' : '#1b1c20'), type = o.type || 9.4; return `<button type="button" class="cl-word${on ? ' is-in' : ''}${o.cls ? ' ' + o.cls : ''}" ${o.attr} aria-label="${esc(o.name || o.t)}" title="${esc(o.tip || o.name || o.t)}"${o.on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(o.x)}px;top:${f(o.y)}px;width:${f(o.w)}px;height:${f(o.h)}px;--off:${o.cap || '#ece3cc'};--lit:${o.lit || o.cap || '#ffb245'};--ink-off:${o.ink || (dark(o.cap || '#ece3cc') ? '#f6f1e6' : '#1b1c20')};--ink-lit:${o.onInk || (dark(o.lit || o.cap || '#ffb245') ? '#f6f1e6' : '#1b1c20')}"><svg class="pt-ink" aria-hidden="true">${o.glyph ? `<path class="cl-draw" transform="translate(${f(o.w / 2)} ${f(o.h / 2)}) scale(1.4)" d="${o.glyph}"/>` : o.d ? `<path class="cl-draw" d="${o.d}"/>` : word(o.t, o.w / 2, o.h / 2 + type / 2, { size: type, track: 0.08 })}</svg></button>`; };
 // Tracking and the pen do not scale with the horizontal glyph width.
 // Measure the actual face, including its kerning, to fit the available ink.
+/** @typedef {{size:number, track?:number, face?:string|undefined, pen?:number|undefined, wide?:number}} PanelText */
+/** @param {string} t @param {PanelText} o @param {number} width */
 function fit(t, o, width) {
   const pen = Number(o.pen || T().nib(o.size, o.face));
   let lo = 0, hi = o.wide || 1;
@@ -28,6 +30,7 @@ function fit(t, o, width) {
   }
   return lo;
 }
+/** @param {string} t @param {number} x @param {number} y @param {Partial<PanelText> & {width?:number,anchor?:string,turn?:number,slant?:number}} o */
 const word = (t, x, y, o = {}) => {
   const style = { x, y, size: o.size || 5.2, track: o.track ?? 0.24, wide: o.wide || 1, anchor: o.anchor || 'middle', turn: o.turn, face: o.face, slant: o.slant, pen: o.pen };
   if (o.width) style.wide = fit(t, style, o.width);

@@ -20,8 +20,8 @@
   },
   "include": [
     "tools/types/*.d.ts",
-    "plugins/export-*.mjs",
-    "plugins/ui/track.js",
+    "plugins/**/*.mjs",
+    "plugins/ui/*.js",
     "tools/**/*.js",
     "tools/compose/drum-desk.cjs",
     "tools/compose/drums.cjs",

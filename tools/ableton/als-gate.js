@@ -130,7 +130,7 @@ const val = (xml, tag) => { const m = new RegExp("<" + tag + ' Value="([^"]*)"')
 // gate's sample ceiling is raised by what we TAKE, not by everything Ableton2
 // happens to contain (its Cabasa rack has 60 sampler zones we never touch)
 function rackTrackOf(xml) {
-  for (const m of xml.matchAll(/<MidiTrack Id="\d+"/g)) {
+  for (const m of xml.matchAll(/<(?:Midi|Audio)Track Id="\d+"/g)) {
     const end = xml.indexOf("</MidiTrack>", m.index);
     const seg = xml.slice(m.index, end);
     if (seg.includes('<EffectiveName Value="1-DS Drum Rack"')) return seg;
@@ -1977,8 +1977,8 @@ export async function runStellateGates(fileOrBuf, { expectedNotes = null, expect
   // Optional note/track counts
   if (expectedTracks != null) {
     const te = xml.indexOf("<Tracks>"), tz = xml.indexOf("</Tracks>");
-    const nTr = [...xml.slice(te, tz).matchAll(/<MidiTrack Id="\d+"/g)].length;
-    rec("tracks", nTr === expectedTracks, nTr + " MidiTrack(s), expected " + expectedTracks);
+    const nTr = [...xml.slice(te, tz).matchAll(/<(?:Midi|Audio)Track Id="\d+"/g)].length;
+    rec("tracks", nTr === expectedTracks, nTr + " MIDI/audio track(s), expected " + expectedTracks);
   }
   if (expectedNotes != null) {
     const arrCount = (xml.match(/<MidiNoteEvent /g) || []).length;

@@ -36,6 +36,10 @@ for(const [t,name] of samples.entries()) {
   tr.patterns[0].notes=[{s:0,n:t===3?0:60,l:2,v:96},{s:4,n:t===3?1:64,l:2,v:110}];
 }
 const labs=['FILTERLAB','FUZZLAB','DELAYLAB'].map(type=>M.insert({type,mix:67}));
+labs[0].rack=1;
+song.tracks[0].patch.ops[3]={type:"TABLE",table:"Rack",level:0};
+song.tables=[{name:"Rack",design:0,frames:[]}];
+song.micro=[{tool:"VOICE",graph:{nodes:[{mod:"filter"}],cables:[]}}];
 song.tracks[0].inserts=labs.slice(0,2);
 song.buses=[{name:'Room',level:80,pan:0,inserts:labs.slice(2)}];
 song.automation=[{on:1,target:{track:0,param:'cutoff'},points:[{bar:0,val:.4},{bar:.5,val:.7}]}];
@@ -55,6 +59,7 @@ const gridFiles=await zip.readAsync(joined.bytes);
 const withoutSource=zip.write([...gridFiles].filter(([key])=>!key.startsWith('stellate/')).map(([name,data])=>({name,data})));
 const restored=await D.importProject(withoutSource);
 assert.deepEqual(restored.song.tracks[0].joins,[]);
+assert.equal(restored.song.tracks[0].inserts[0].rack,1);
 assert.deepEqual(restored.song.tracks[0].inserts.map((/** @type {{type:string}} */ x)=>x.type),['FILTERLAB','FUZZLAB']);
 const offline=structuredClone(song);
 offline.tracks[0].card='test';
@@ -107,6 +112,7 @@ for(const ext of ['dawproject','als']) for(const format of ext==='als'?['vst3','
     assert(file);
     assert.deepEqual(Buffer.from(file.bytes),audio);
     const changed=await D.importProject(zip.write([...files].filter(([key])=>!key.startsWith('stellate/')).map(([name,data])=>({name,data}))));
+    assert.equal(changed.song.tracks[0].inserts[0].rack,1);
     assert.deepEqual(changed.song.tracks[0].patch.instrument,song.tracks[0].patch.instrument);
     assert.deepEqual(changed.song.automation.find((/** @type {{target:{param:string}}} */ a)=>a.target.param==='mix').points.map((/** @type {{bar:number,val:number}} */ p)=>[p.bar,p.val]),[[0,.67],[.256,.32]]);
     assert.equal(changed.song.buses[0].inserts[0].type,labs[2]?.type);

@@ -516,7 +516,23 @@ function decorate(xml,channel,strip,buses,next,counts,host) {
   if (strip.out) xml=xml.replace('AudioOut/Main','AudioOut/Track.'+(999+Number(strip.out))+'/TrackIn');
   return host.putEnvelopes(xml,envs);
 }
-const api={prepare,prepareSync,decode,hex,four,project,restore,decorate,audioTrack};
+// A portable grid can outlive its rack. Keep ownership only with the
+// corresponding voice design, including in a source-only reimport.
+/** @param {Song} song */
+function restoreOwnership(song) {
+  for (const tr of song.tracks) {
+    if (!tr.inserts?.some(x=>x.rack===1)) continue;
+    const attached=tr.patch?.ops?.some(op=>{
+      if (op.type!=='TABLE') return false;
+      const design=song.tables?.find(t=>t.name===op.table)?.design;
+      const voice=design==null ? undefined : song.micro?.[design];
+      return voice?.tool==='VOICE' && voice.graph?.nodes.some(node=>node.mod);
+    });
+    if (!attached) for (const x of tr.inserts) delete x.rack;
+  }
+  return song;
+}
+const api={restoreOwnership,prepare,prepareSync,decode,hex,four,project,restore,decorate,audioTrack};
 root.S88SetPlugins=api;
 if (typeof module!=='undefined') module.exports=api;
 })(globalThis);

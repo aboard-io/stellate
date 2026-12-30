@@ -52,6 +52,9 @@ for (const file of songs) {
   assert.equal(res.bytes[0], 0x1f, file + ' gzip magic 0x1f');
   assert.equal(res.bytes[1], 0x8b, file + ' gzip magic 0x8b');
   const round = gunzipSync(res.bytes).toString('utf8');
+  const audioCount = song.tracks.filter((/** @type {{mode:number}} */ t) => t.mode === 4).length;
+  assert.equal((round.match(/<AudioTrack Id="/g) || []).length, audioCount, file + ' audio tracks');
+  assert.equal((round.match(/<MidiTrack Id="/g) || []).length, res.tracks - audioCount, file + ' MIDI tracks');
   assert.equal(round, res.xml, file + ' gzip round-trips XML exactly');
 
   const expectedNotes = res.score.boxes.reduce((sum, b) => sum + b.lanes.reduce((s, l) => s + l.notes.length, 0), 0);

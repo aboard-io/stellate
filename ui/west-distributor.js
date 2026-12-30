@@ -19,13 +19,16 @@ const NS = 'http://www.w3.org/2000/svg';
 /** the drawing and all it is doing. HAND (null: the page) is a panel's in a rack: { state, track, turn(set, grip, held), done(), note(n, velocity), off(), say(text) }
  * @param {any} [hand] */
 function make(hand = null) {
-const isNative = () => !hand && !!(root.S88Page?.native || root.__JUCE__?.backend);
+/** @type {{native:boolean,ask:(cmd:string,...args:unknown[])=>Promise<unknown>}|undefined} */
+const pluginPage = Reflect.get(root,'S88Page');
+const isNative = () => !hand && !!(pluginPage?.native || root.__JUCE__?.backend);
 const _wdJuceCalls = new Map();
 let _wdJuceNextId = 3e9;
 let _wdJuceBound = false;
+/** @param {string} cmd @param {...unknown} args */
 function nativeCall(cmd, ...args) {
   if (!isNative()) return Promise.resolve(null);
-  if (root.S88Page?.native) return root.S88Page.ask(cmd, ...args);
+  if (pluginPage?.native) return pluginPage.ask(cmd, ...args);
   const backend = root.__JUCE__.backend;
   if (!_wdJuceBound) {
     _wdJuceBound = true;

@@ -720,8 +720,9 @@ async function importProject(bytes) {
     const saved=JSON.parse(dec.decode(source));
     if (saved.xml===Z.crc32(pBytes) && Array.isArray(saved.song?.tracks) &&
         saved.states.every((/** @type {[string,number]} */ [key,crc])=>Z.crc32(files.get(key) || new Uint8Array())===crc && files.has(key)))
-      return {song:saved.song,report,audioFiles,files};
+      return {song:plugins().restoreOwnership(saved.song),report,audioFiles,files};
   }
+  plugins().restoreOwnership(song);
   const migrated = root.S88Schema && typeof root.S88Schema.migrate === 'function' ? root.S88Schema.migrate(song) : song;
   return { song: migrated, report, audioFiles, files };
 }
