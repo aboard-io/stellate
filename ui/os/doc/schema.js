@@ -982,74 +982,115 @@ function build(M) {
     }
     return cur;
   };
-  // Rack units are keyed by machine id, unlike the indexed sound banks.
-  /** @param {unknown} next @param {unknown} prev @param {(a:unknown,b:unknown)=>boolean} changed */
-  function unitsChanged(next,prev,changed) {
-    const units = getAt(next,['units']);
-    return !!units && typeof units==='object' && Object.keys(units).some(id =>
-      changed(getAt(units,[id]),getAt(prev,['units',id])));
-  }
-  // Compare the containing patch even when the write replaces an operator,
-  // a list, a track or the document. Only loading a sound can pick its family.
-  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
-  function swapped(next,prev) {
-    if (next===prev || !prev || typeof prev!=='object') return false;
-    if (Array.isArray(prev)) return Array.isArray(next) && next.some((x,i)=>swapped(x,prev[i]));
-    if ('ops' in prev || 'instrument' in prev || 'sampler' in prev) {
-      if (!next || typeof next!=='object') return true;
-      const before=getAt(prev,['ops']), after=getAt(next,['ops']);
-      // The unused synth behind a fresh drum track has no family yet.
-      if (Array.isArray(before) && before.every(o=>o.type==='OFF') && !getAt(prev,['sampler'])) return false;
-      if (Boolean(getAt(prev,['sampler']))!==Boolean(getAt(next,['sampler']))) return true;
-      if (!Array.isArray(before) || !Array.isArray(after))
-        return getAt(prev,['instrument','id'])!==getAt(next,['instrument','id']) || Array.isArray(before)!==Array.isArray(after);
-      const primary=M.operatorFamily(before[0]);
-      if (M.operatorFamily(after[0])!==primary) return true;
-      return after.some((o,k)=>{
-        const family=M.operatorFamily(o);
-        return family && family!==(M.operatorFamily(before[k])||primary);
-      });
-    }
-    return unitsChanged(next,prev,swapped) || ['tracks','sounds','layers','patch','kit'].some(key=>swapped(getAt(next,[key]),getAt(prev,[key])));
-  }
-  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
-  function retired(next, prev) {
-    if (next === prev || !next || typeof next !== 'object') return false;
-    if (Array.isArray(next)) return next.some((x,i) => retired(x,Array.isArray(prev) ? prev[i] : undefined));
-    if (Reflect.get(next,'type') === 'FM4' &&
-        (getAt(prev,['type'])!=='FM4' || !root.S88Ops.equal(Reflect.get(next,'fm'),getAt(prev,['fm'])))) return true;
-    const algo = Reflect.get(next,'algo'), ops=Reflect.get(next,'ops');
-    if (algo!=null && algo!==getAt(prev,['algo']) && Array.isArray(ops) && ops.some(o=>o?.type==='FM4')) return true;
+  const familyError = 'Replace the sound to change instrument family.';
+  const legacyError = 'Neural and four-operator FM settings are read-only.';
+  // Only the retired settings are immutable. A filter, level or name is
+  // still editable. Keep the fields together so two voices cannot be mixed.
+  /** @typedef {Record<string,number|number[]|number[][]|undefined>} LegacySettings */
+  /** @param {Patch} p */
+  function legacy(p) {
+    /** @type {LegacySettings} */
+    const fields = {};
     for (const key of ['n9Mat','n9Input','material','materialCorners','materialMix','materialOrigin','materialMode']) {
-      const v = Reflect.get(next,key);
+      const v = Reflect.get(p,key);
       if (v == null || (Array.isArray(v) && !v.length) || (key === 'materialMode' && !v)) continue;
-      if (!root.S88Ops.equal(v,getAt(prev,[key]))) {
-        const name=Reflect.get(next,'name');
-        const factory=typeof name==='string' && root.S88L?.presetNamed?.('patches',name);
-        if (!factory || !factory.patch || !root.S88Ops.equal(next,M.patch(factory.patch))) return true;
-      }
+      fields[key] = v;
     }
-    return unitsChanged(next,prev,retired) || ['tracks','patch','kit','ops','sounds','layers'].some(key => retired(Reflect.get(next,key),getAt(prev,[key])));
+    p.ops?.forEach((op,i) => {
+      if (op.type === 'FM4') {
+        fields.algo = p.algo;
+        fields[i] = op.fm;
+      }
+    });
+    return Object.keys(fields).length ? fields : null;
   }
-  // A move retains the track objects. A duplicate has a new name and MIDI
-  // channel, but must carry the same instruments, including every alternate.
-  /** @param {unknown} next @param {unknown} prev */
-  function retiredTracks(next,prev) {
-    if (!Array.isArray(next) || !Array.isArray(prev)) return retired(next,prev);
-    return next.some(track => !prev.includes(track) && retired(track,undefined) &&
-      !prev.some(old => ['patch','kit','sounds','layers','units'].every(k =>
-        root.S88Ops.equal(getAt(track,[k]),getAt(old,[k])))));
+
+  /** @param {SoundSlot} slot @param {SoundSlot|undefined} old
+   * @param {(p:Patch|null,prior?:Patch|null)=>void} visit */
+  function patches(slot,old,visit) {
+    if (slot === old) return;
+    const drums = slot.mode === 3 || slot.mode === undefined && slot.kit;
+    if (slot.patch && slot.patch !== old?.patch) visit(slot.patch,old?.patch);
+    else if (!slot.patch && !drums && (slot.patch === null || old?.patch)) visit(null,old?.patch);
+    if (slot.kit !== old?.kit) slot.kit?.forEach((p,i) => {
+      if (p !== old?.kit?.[i]) visit(p,old?.kit?.[i]);
+    });
+    if (slot.sounds !== old?.sounds) slot.sounds?.forEach((s,i) => patches(s,old?.sounds?.[i],visit));
+    if (slot.layers !== old?.layers) slot.layers?.forEach((s,i) => patches(s,old?.layers?.[i],visit));
+    if (slot.units !== old?.units && slot.units)
+      for (const [id,u] of Object.entries(slot.units)) patches(u,old?.units?.[id],visit);
   }
-  /** A sound exchange can only bring back settings already on this track
-   * before the first write of this step. @param {Track} tr @param {Path} path @param {unknown} next */
-  function savedSound(tr,path,next) {
-    if (path.length !== 3) return false;
-    const bank = tr.sounds || [], equal = root.S88Ops.equal;
-    if (path[2] === 'sounds' && Array.isArray(next)) return next.every(sound =>
-      bank.some(s => equal(s,sound)) ||
-      equal(sound,{name:sound.name, patch:tr.patch ?? undefined, kit:tr.mode === 3 ? tr.kit : undefined}));
-    if (path[2] === 'patch') return bank.some(s => s.patch && equal(next,M.patch(root.S88Ops.clone(s.patch))));
-    return path[2] === 'kit' && bank.some(s => s.kit && equal(next,s.kit.map(p => M.patch(root.S88Ops.clone(p)))));
+
+  // A fresh file is the source of any private legacy voices. Keep just
+  // their read-only settings for undo after a removal, until the next file.
+  /** @type {LegacySettings[]} */
+  const originals = [];
+  S.openSounds = song => {
+    originals.length = 0;
+    for (const tr of song.tracks) patches(tr,undefined,p => {
+      if (!p) return;
+      const settings = legacy(p);
+      if (settings) originals.push(root.S88Ops.clone(settings));
+    });
+  };
+
+  /** @param {Patch} p @param {Patch|null|undefined} old @param {boolean} load
+   * @param {()=>boolean} carried */
+  function patchIssue(p,old,load,carried) {
+    const equal = root.S88Ops.equal;
+    const settings = legacy(p);
+    if (settings && !(old && equal(settings,legacy(old)))) {
+      if (!load && !carried()) return legacyError;
+      const factory = root.S88L?.presetNamed?.('patches',p.name);
+      if (!(factory?.patch && equal(settings,legacy(M.patch(factory.patch)))) &&
+          !originals.some(x => equal(settings,x))) return legacyError;
+    }
+    // A command loads a complete instrument or four operator slots.
+    // Compact file patches are expanded by migration before coming here.
+    const ops = p.ops, before = old?.ops;
+    if (load || !old || old.ops || old.instrument) {
+      if (typeof p.name !== 'string' || (p.instrument ?
+          !Object.hasOwn(M.INSTRUMENTS,p.instrument.id) || ops !== undefined :
+          !Array.isArray(ops) || ops.length !== 4 || ops.some(o => typeof o?.type !== 'string')))
+        return familyError;
+    }
+    if (!old) return '';
+    if (!load && (p.instrument?.id !== old.instrument?.id || !!p.sampler !== !!old.sampler))
+      return familyError;
+    if (!ops || !before) return '';
+    const primary = M.operatorFamily(before[0]);
+    for (const [k,op] of ops.entries()) {
+      const was = before[k], family = M.operatorFamily(op);
+      if ((k && !family) || family === (M.operatorFamily(was) || primary)) continue;
+      if (!load && before.some(o => o.type !== 'OFF')) return familyError;
+      // Retagging the old operator is still a field edit, whatever else
+      // changed outside it. A bank exchange can bring that exact voice back.
+      if (family && was && equal(op,{...was,type:op.type}) && !carried()) return familyError;
+    }
+    return '';
+  }
+
+  /** @param {Track[]} next @param {Track[]} prev @param {Track[]} start
+   * @param {boolean} load @returns {string} */
+  function soundIssue(next,prev,start,load) {
+    for (const [i,tr] of next.entries()) {
+      const old = prev[i];
+      if (tr === old || prev.includes(tr)) continue;
+      let issue = '';
+      patches(tr,old,(p,prior) => {
+        if (issue) return;
+        if (!p) { issue = familyError; return; }
+        const carried = () => {
+          let found = false;
+          const source = start[i];
+          if (source) patches(source,undefined,q => { if (root.S88Ops.equal(q,p)) found = true; });
+          return found;
+        };
+        issue = patchIssue(p,prior,load,carried);
+      });
+      if (issue) return issue;
+    }
+    return '';
   }
   /** @param {unknown} next @param {unknown} prev @returns {boolean} */
   function losesAudio(next,prev) {
@@ -1071,28 +1112,12 @@ function build(M) {
         !root.S88Ops.equal(value,getAt(next,[k]));
     });
   }
-  // A snapshot has no individual patch ops to check. A fragment or
-  // a change to operator types alone is still a partial family edit.
-  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
-  function partialSound(next,prev) {
-    if (next === prev || !next || typeof next !== 'object') return false;
-    if (Array.isArray(next)) return next.some((v,i) => partialSound(v,getAt(prev,[i])));
-    if ('ops' in next && swapped(next,prev)) {
-      const name = getAt(next,['name']);
-      if (typeof name !== 'string' || !Array.isArray(next.ops) || next.ops.length !== 4 ||
-          next.ops.some(op => typeof op?.type !== 'string')) return true;
-      return name === getAt(prev,['name']) &&
-        root.S88Ops.diff(prev,next).every(op => op.path[0] === 'ops' && op.path[2] === 'type');
-    }
-    return unitsChanged(next,prev,partialSound) || ['patch','kit','sounds','layers'].some(k =>
-      partialSound(getAt(next,[k]),getAt(prev,[k])));
-  }
-  S.checkRemote = (next,prev,ops) => {
-    const errs=S.validate(next);
-    // Check the result, including direct writes, splices and rule edits.
-    if ((!ops || ops.some(op => !op.path.length)) && partialSound(next.tracks,prev.tracks))
-      errs.push('Replace the sound to change instrument family.');
-    if (retired(next.tracks,prev.tracks)) errs.push('Neural and four-operator FM settings are read-only.');
+  S.checkRemote = (next,prev) => {
+    if (!next || !Array.isArray(next.tracks)) return ['Expected a song'];
+    const errs = S.validate(next);
+    if (errs.length) return errs;
+    const issue = soundIssue(next.tracks,prev.tracks,prev.tracks,true);
+    if (issue) errs.push(issue);
     if (losesAudio(next.tracks,prev.tracks) ||
         root.S88L?.hasMappedSamples(next,prev) || root.S88L?.hasMappedSamples(prev,next) ||
         ['loops','cubes','tapeTable'].some(k=>{
@@ -1106,6 +1131,15 @@ function build(M) {
     /** @type {string[]} */
     const errs = [];
     if (!op || !Array.isArray(op.path)) return ['not an op'];
+    if (op.path.some(k => typeof k === 'string'
+        ? ['__proto__','prototype','constructor'].includes(k)
+        : !Number.isSafeInteger(k) || k < 0)) return ['Invalid path'];
+    if (op.op === 'set' && !op.path.length && !op.value) return ['Expected a song'];
+    if (op.op === 'move' || op.op === 'splice') {
+      if (!Number.isSafeInteger(op.at) || !Number.isSafeInteger(op.n) || op.n < 0 ||
+          (op.op === 'move' ? !Number.isSafeInteger(op.to) : !Array.isArray(op.items)))
+        return ['Invalid list edit'];
+    }
     const n = S.at(op.path);
     if (!n) return [op.path.join('.') + ': no such place in a song'];
     const last = op.path[op.path.length - 1];
@@ -1118,30 +1152,18 @@ function build(M) {
         catch { return ['Invalid Looplab edit']; }
       }
     }
-    if (!op.path.length || op.path[0] === 'tracks') {
-      const at = op.path.findIndex(k => k === 'patch' || k === 'kit');
-      const base = at < 0 ? op.path : op.path.slice(0,at+1);
-      if (at >= 0 || op.path.length<=2 || ['sounds','layers'].includes(String(last)) || ['sounds','layers'].includes(String(op.path.at(-2)))) {
-        try {
-          const prev=getAt(doc,base), next=getAt(root.S88Ops.apply(doc,op),base);
-          const load = root.S88Ops.isSoundLoad(op), track = start.tracks?.[Number(op.path[1])];
-          // A stale track replacement can arrive from a peer without a load
-          // marker. Removing a track or editing clips directly is separate.
-          if (op.op === 'set' && op.path.length && op.path.length <= 2 && losesAudio(next,prev))
-            errs.push(root.S88L10n.t('cmd-track-instrument-clips'));
-          const structural = op.op === 'move' || op.op === 'splice';
-          if (!load || op.path.length) {
-            const changed = structural && op.path.length === 1 ? retiredTracks(next,prev)
-              : structural && last === 'sounds' && Array.isArray(next) && Array.isArray(prev)
-                ? next.some(s => !prev.includes(s) && retired(s,undefined))
-                : retired(next,prev);
-            if (changed && !((load || last === 'sounds') && track && savedSound(track,op.path,next)))
-              errs.push('Neural and four-operator FM settings are read-only.');
-          }
-          if (!load && !(at<0 && (op.op==='move' || op.op==='splice' && (!op.n || !op.items?.length))) && swapped(next,prev))
-            errs.push('Replace the sound to change instrument family.');
-        } catch { errs.push('Choose a sound on this track first.'); }
-      }
+    const path = op.path;
+    if (!path.length || path[0] === 'tracks' && (path.length <= 2 ||
+        ['patch','kit','sounds','layers','units','mode'].includes(String(path[2])))) {
+      try {
+        const O = root.S88Ops, after = O.apply(doc,op);
+        if (op.op === 'set' && path.length && path.length <= 2 &&
+            losesAudio(getAt(after,path),getAt(doc,path)))
+          errs.push(root.S88L10n.t('cmd-track-instrument-clips'));
+        const structural = op.op !== 'set' && (path.length === 1 || last === 'sounds');
+        const issue = soundIssue(after.tracks,doc.tracks,start.tracks,structural || O.isSoundLoad(op));
+        if (issue) errs.push(issue);
+      } catch { errs.push('Choose a sound on this track first.'); }
     }
     if (op.op === 'set') {
       if (op.value === undefined) { const parent = S.at(op.path.slice(0, -1)); if (parent && parent.t === 'obj' && parent.req && parent.req.includes(String(last))) errs.push(op.path.join('.') + ': required'); }
@@ -1444,7 +1466,9 @@ function build(M) {
     if (!Array.isArray(s.buses)) s.buses = [];
     /** @type {Track[]} */
     const tracks = Array.isArray(s.tracks) ? s.tracks : (s.tracks = []);
-    for (const t of tracks) {
+    for (const [i,t] of tracks.entries()) {
+      if (t.name === undefined) t.name = 'TRACK ' + (i + 1);
+      if (t.mode === undefined) t.mode = 0;
       if (Array.isArray(t.sounds)) for (const sound of t.sounds)
         if (sound && sound.name === undefined) sound.name = 'SOUND';
       if (!Array.isArray(t.sends)) t.sends = [];

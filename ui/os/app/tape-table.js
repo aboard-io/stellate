@@ -118,14 +118,15 @@ const regap = (t, old) => {
   const x = Time.item(t, went[0]), o = Time.item(old, went[0]), by = x.after && Time.item(t, x.after); if (!by || o.after !== x.after || o.gap !== x.gap) return t; const n = stepsOf(t), g = Time.gap(by.at, x.at, n), list = went[0][0] === 'h' ? 'heads' : 'things', whole = (/** @type {number} */ v) => { const q = Time.near(v, t.grid ?? 4); return Math.abs(q - v) < 1e-3 ? q : Math.round(v * 1e6) / 1e6; };
   return { ...t, [list]: t[list].map((/** @type {any} */ q) => (q === x ? { ...x, gap: whole(x.gap < 0 ? g - n : g) } : q)) };
 };
-A.tapeRule = (/** @type {any} */ was, /** @type {any} */ is) => { // (asked by os/app/wakes.js)
+A.tapeRule = (/** @type {any} */ was, /** @type {any} */ is, placed = false) => { // (asked by os/app/wakes.js)
   const t = table(is), old = table(was); if (!t || !Array.isArray(t.things) || !Array.isArray(t.heads)) return null; const bars = t.lock !== 'FREE', /** @type {any[]} */ out = [];
   // (another tempo: the loop keeps its bars and its path, and the motor gives way. A tape already recorded has its own speed, and goes by the song's)
   if (old && bars && !t.tape && was.bpm !== is.bpm && t.cm && old.speed === t.speed) out.push(O.set(['tapeTable', 'speed'], Math.round(clamp(t.speed * is.bpm / was.bpm, 2, 80) * 1e4) / 1e4));
   const laid = !old || (t !== old && lies(t) !== lies(old)); if (!laid && (t === old || timed(t) === timed(old))) return out.length ? out : null;
-  let to = lies(t) === setOut ? t : regap(t, old), lasts = {}; const mine = to;
+  const settled = lies(t) === setOut || placed && !Path.clashes(t).length;
+  let to = settled ? t : regap(t, old), lasts = {}; const mine = to;
   if (laid) {
-    const other = !old || lies(t) === setOut || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1; to = solid(mine, other ? undefined : old); if (!to) { if (!other) return { no: lengthOf(t) < lengthOf(old) - 0.01 ? 'A loop that short does not reach round what stands there' : 'There is no room for it there' }; to = mine; }
+    const other = !old || settled || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1; to = solid(mine, other ? undefined : old); if (!to) { if (!other) return { no: lengthOf(t) < lengthOf(old) - 0.01 ? 'A loop that short does not reach round what stands there' : 'There is no room for it there' }; to = mine; }
     else if (lies(to) !== lies(t)) { const cm = Path.solve(to).length; if (!other && cm > most(t) - 2 && cm > lengthOf(old) + 0.01) tooLong(); if (Math.abs(cm - lengthOf(t)) > 0.01) lasts = lasting(t, cm); }
   }
   if (bars) to = Time.keep(to, stepsOf({ ...to, ...lasts }, is.bpm)).table; // (in time: every length that is kept)
