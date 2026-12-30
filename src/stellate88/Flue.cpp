@@ -60,16 +60,16 @@ const Kin KIN[4] = {
 // the tone, a soft note has the larger share, and a low one takes its time. (It was a hiss straight to the ear that grew as the
 // square of the breath: as much at a note's start as in its middle, and little of it heard as a player's.) By the recorded
 // flute's measure, docs/WIND.md 20; the names are Kin's
-// The next four keep their own attack. All their air goes through the column. The duct
-// aims the recorder straight at the edge (no gust), the wide notch lets more air through.
-// jet is the share of the fitted jet noise left at the lip, before the loud note's hush.
-struct Blown { double gust; fitted::Line rise, air, bore, hush; double jet; };
+// The next four keep their own attack. All their air goes through the column.
+// jet: share of the fitted jet noise before hush. Where the tongue releases a puff,
+// decay is its time in seconds and rough the extra swing of the jet as it escapes.
+struct Blown { double gust; fitted::Line rise, air, bore, hush; double jet; float decay = 0, rough = 0; };
 constexpr Blown FLUTE_BREATH[] = {
     { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f }, 1 }, // flute
-    { 2, { 1, 1 }, {}, { .006f, .009f }, { 1.2f, 1.2f }, .15 }, // piccolo
-    { 0, { 1, 1 }, {}, { .003f, .004f }, { 1.1f, 1.1f }, .12 }, // recorder
+    { 17, { 1, 1 }, {}, { .011f, .0085f }, { 1.8f, 1.4f }, .21, .030f, 7 }, // piccolo
+    { 5, { 1, 1 }, {}, { .0055f, .0055f }, { 1.8f, 1.5f }, .19, .025f, 2 }, // recorder
     { 4, { 1, 1 }, {}, { .004f, .009f }, { 1.1f, 1.1f }, .15 }, // pan pipes
-    { 3, { 1, 1 }, {}, { .018f, .015f }, { 1.2f, 1.2f }, .22 }, // shakuhachi
+    { 8, { 1, 1 }, {}, { .020f, .012f }, { 1.f, .9f }, .22, .085f, 3 }, // shakuhachi
 };
 constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.2f, { { 1, 420.f, .3f, .7f }, { 2, 5500.f, -1.8f, .7f }, { 0, 677.f, 7.8f, .9f }, { 0, 1623.f, 1.f, 1.1f } } },
@@ -98,6 +98,7 @@ struct Flue {
     float jgT = 1, kvT = .3f, mixT = .4f, gainT = 1, jkT = 1, normT = 1; FarEnd end; // (the key's own swing, eddies, far end, loudness and what the jet follows: with the pipe's length, as the fingers move)
     AirJet pipe;
     float mixE = 0.4f, nj = 0, nd = 0, bore = 0, gust = 0, swell = 0, swellK = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
+    float rough = 0, flow = 0, airShare = 1;
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
     float puff = 0; double puffHz = 0; // (a cavity's first push)
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
@@ -192,6 +193,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.small.lowpass(std::min(FITP("nlp", row == 2 ? 2500 : 6000), .4 * sr), 0.6, sr);
     S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.gainT = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", own(&Kin::even, fitted::FLUE_EVEN)) * s88m::log2(hz / 440)) * (size > 1 ? s88m::pow(size, H.wind) : 1));
+    wind::Touch touch;
     if (first) {
         S.pipe.d = S.dT; S.j = S.jT; S.pipe.jg = S.jgT; S.pipe.kv = S.kvT; S.mixE = S.mixT; S.gain = S.gainT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG; S.seed = c.gesture();
@@ -206,9 +208,8 @@ void control(Mem m, const Ctl& c, bool first) {
         S.vPh = 0.25f * S.rng.uni();
         if (flute && S.model != 0) {
             // One fresh breath, even for the same key. Keep its dice apart from the sample stream.
-            wind::Touch touch;
             touch.dice = S.seed;
-            S.swell *= 1 + .2f * touch.toss(1);
+            if (!flute->decay) S.swell *= 1 + .2f * touch.toss(1);
             S.chiff *= 1 + .1f * touch.toss(2);
         }
         S.puff = float(FITP("puff", 4)); S.puffHz = 2 * hz / size; // (half a cycle long)
@@ -216,14 +217,21 @@ void control(Mem m, const Ctl& c, bool first) {
     if (light) {
         // the tongue in the way of the jet, for a moment, on breath that stays up behind it: a small chiff as it leaves, less than
         // at a start. Where the finger says a note again, it drops on its hole and off
-        wind::Touch u = wind::touchOf(c, *how, S.tn, S.seed, ++S.notes);
-        const float fresh = std::max(1 - S.env, 1 - u.run);
-        u.shut += (.97f - u.shut) * .4f * fresh; u.off *= 1 + fresh;
+        touch = wind::touchOf(c, *how, S.tn, S.seed, ++S.notes);
+        const float fresh = std::max(1 - S.env, 1 - touch.run);
+        touch.shut += (.97f - touch.shut) * .4f * fresh; touch.off *= 1 + fresh;
         S.tongue = TG;
-        touchBreath(S, u, rt);
-        S.chiff = float(fCh) * TG * (.15f + .25f * u.weight) * vel;
+        touchBreath(S, touch, rt);
+        S.chiff = float(fCh) * TG * (.15f + .25f * touch.weight) * vel;
         S.chiffK = float(s88m::exp(-1 / (std::min(0.02, 8 * size / hz) * rt)));
-        if (how->finger && c.note == S.note) { S.tap = .05f + .01f * u.toss(4); S.tapK = rate(.012); }
+        if (how->finger && c.note == S.note) { S.tap = .05f + .01f * touch.toss(4); S.tapK = rate(.012); }
+    }
+    if ((first || light) && flute && flute->decay > 0) {
+        // Air behind the tongue. Less of it between notes of a run, even on the same key.
+        S.rough = flute->rough;
+        S.airShare = 1 + .11f * touch.toss(6);
+        S.swell = (1 + .32f * touch.toss(1)) * (.65f + .7f * TG) * (light ? .55f * touch.weight : 1);
+        S.swellK = float(s88m::exp(-1 / (rt * flute->decay * (1 + .18f * touch.toss(3)))));
     }
     if (c.note != S.note) S.move = 0;
     if (first || light || c.note != S.note) S.tn = 0;
@@ -270,14 +278,25 @@ float core(Flue& S, float* b, float pm) {
     S.puffed += (S.chiff - S.puffed) * S.kLid;
     const float burst = S.puffed * S.env;
     S.chiff *= S.chiffK;
-    float hiss, wash = 0;
+    float hiss, wash = 0, jet = S.nj;
     if (S.bore > 0) {
         // (the breath over the edge: in step with the tone, with a little ahead of it, and most of it goes into the pipe,
         // which sounds it as it does the note. White and straight to the ear, growing as the square, it was static)
-        const float t = S.nz * u * (ur + S.gust * S.swell) * S.hiss.run(S.rng.bi());
+        float gust = S.swell, air = S.nz;
+        if (S.rough > 0) {
+            // Air spills past the edge before the jet is fully formed. As the tongue
+            // lifts, that same rush disturbs the aim. The held jet follows the small
+            // changes of blowing pressure more strongly in turbulence than in pitch.
+            S.flow = snap0(S.flow + ((S.t > S.tHold ? S.swell : 0.f) - S.flow) * S.kLid);
+            gust = S.flow * (1 + 4 * (1 - S.env));
+            const float motion = S.airShare * clip(1 + .55f * pulse + 16 * S.wander, .4f, 1.8f);
+            air *= motion;
+            jet *= motion * (1 + S.rough * gust);
+        }
+        const float t = air * u * (ur + S.gust * gust) * S.hiss.run(S.rng.bi());
         S.swell = snap0(S.swell * S.swellK); wash = S.bore * t; hiss = S.nd * t;
     } else hiss = (S.nd * S.nz + 0.25f * burst * S.nd) * u * u * S.hiss.run(S.rng.bi());
-    const float dp = wash + S.pipe.push(b, S.w, u, jd, S.off + (S.nj * S.nz * (1 + 3 * burst) + 0.5f * burst) * eddy);
+    const float dp = wash + S.pipe.push(b, S.w, u, jd, S.off + (jet * S.nz * (1 + 3 * burst) + 0.5f * burst) * eddy);
     // ---- the air column answers
     float v, tx = 0;
     if (H.end == CAVITY) {

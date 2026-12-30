@@ -449,7 +449,8 @@ int main() {
         const auto& model = kind::defOf(OP_WIND)->models[wave];
         const bool stopped = wave == 13;
         const int key = wave == 11 ? 86 : 74;
-        const auto breath = [&](int velocity) {
+        const double hz = kind::Ctl{}.keyHz(key);
+        const auto play = [&](int velocity, uint32_t who = 0) {
             alignas(16) float buf[kind::memLen] {};
             alignas(16) unsigned char state[kind::stateBytes] {};
             kind::Mem mem { buf, state };
@@ -457,6 +458,7 @@ int main() {
             kind::Ctl c; c.op = &o; c.wave = wave; c.note = key; c.hz = c.key = c.keyHz(key);
             c.pos = (wave == 12 ? 82 : 102) / 127.f; c.posY = 64 / 127.f;
             c.vel = velocity / 127.f; c.held = true; c.wide = true; c.seed = 7; c.n = 64;
+            if (who) { c.who = who; c.wide = false; o.env = { 55, 300, 100, 120 }; }
             model.start(mem, c);
             Sound x;
             while (x.size() < 1.5 * SR) {
@@ -464,11 +466,15 @@ int main() {
                 for (int j = 0; j < c.n; ++j) x.push_back(model.tick(mem, 0));
                 c.now += 64;
             }
+            return x;
+        };
+        const auto breath = [&](int velocity) {
+            const Sound x = play(velocity);
             double near = 0, gap = 0;
             for (int frame = 0; frame < 5; ++frame) {
                 const auto power = [&](double h) {
                     double a, phase;
-                    tone(x, .5 + .2 * frame, .2, c.hz * h, a, phase);
+                    tone(x, .5 + .2 * frame, .2, hz * h, a, phase);
                     return a * a;
                 };
                 for (int h = 1; h <= 5; h += stopped ? 2 : 1)
@@ -483,6 +489,29 @@ int main() {
         };
         const double soft = breath(40), hard = breath(120);
         check(soft - hard > 1, (std::string(model.name) + " blown harder has less breath per tone, dB").c_str(), soft - hard);
+        if (stopped) continue;
+        // Same soft key and noise stream, two gestures. Use the factory attack here.
+        // Compare absolute off-harmonic power in equal 80 ms windows, far enough
+        // away from the rising tone that its widening alone cannot pass for a puff.
+        const auto puff = [&](uint32_t who) {
+            const Sound x = play(40, who);
+            const auto noise = [&](double at) {
+                double sum = 0;
+                for (int h = 1; h <= 5; ++h)
+                    for (double d : { -.32, -.26, -.20, .20, .26, .32 }) {
+                        double a, phase;
+                        tone(x, at, .08, hz * (h + d), a, phase);
+                        sum += a * a;
+                    }
+                return sum;
+            };
+            double held = 0;
+            for (int i = 0; i < 10; ++i) held += noise(.6 + .08 * i);
+            return 10 * std::log10(noise(0) / (held / 10));
+        };
+        const double a = puff(7), b = puff(8);
+        check(a > 1 && b > 1, (std::string(model.name) + " starts with a puff, dB over held air").c_str(), std::min(a, b));
+        check(std::fabs(a - b) > .5, (std::string(model.name) + " two puffs differ, dB").c_str(), std::fabs(a - b));
     }
     std::printf(failures ? "%d failed\n" : "gestures: all passed\n", failures);
     return failures != 0;
