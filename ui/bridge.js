@@ -695,6 +695,8 @@ const sendPlayed = () => {
   if (fresh) {
     sent = null;
     heldModels.clear();
+    // Clearing the display is not the engine's confirmation that a loop ended.
+    if (micOpen && capturingLoop()) awaitingLoop = true;
     Object.assign(M.looper, { inputMissing: false, monitor: false, learn: false, sel: 0,
       loops: Array.from({ length: 4 }, emptyLoop) });
   }
@@ -993,7 +995,6 @@ function onStatus(raw, again = false) {
   if (!T.playing) releaseModels();
   if (Object.keys(asked).length) lookAgain(260);
   // A host can arm recording without going through the transport setter.
-  const capture = (/** @type {string | null} */ x) => x === 'ARMED' || x === 'REC' || x === 'DUB';
   if (M.previewing?.() && (T.rec || st.resample || st.audioRec?.state
       || st.audioRec?.armed || st.tapeTable?.dub || capture(st.tapeTable?.state)
       || st.looper?.loops?.some(/** @param {LoopState} l */ l => capture(l.state) || capture(l.pend)))) {
@@ -1068,6 +1069,7 @@ function onStatus(raw, again = false) {
     if (settled && owed.delete('tape') && M.onTapeTable) M.onTapeTable();
   }
   if (st.audioRec) { Object.assign(M.audioRec, st.audioRec); if (st.audioRec.media !== mediaVersion) { mediaVersion = st.audioRec.media; refreshTakes(); } }
+  if (!again && fresh) micStatus(st);
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();
   syncCards();
   samplesVersion = st.samplesVersion;
@@ -1105,6 +1107,100 @@ M.audioRecord = async (t, inBar, outBar, count) => {
 };
 M.audioRecStop = () => call('audioRecStop');
 M.audioInput = (on, device) => web ? call('audioInput', !!on, device) : Promise.resolve(true);
+
+// One browser stream. A saved IN is a routing choice, never permission.
+// A view can leave while permission is pending. A recorder takes over from
+// its start command on the first fresh status that reports that recorder.
+const capture = (/** @type {string | null} */ x) => x === 'ARMED' || x === 'REC' || x === 'DUB';
+const capturingLoop = () => M.looper.loops.some((l,k) => !M.song?.loss?.[k]?.on && (capture(l.state) || capture(l.pend)));
+let micOpen = false, manual = false, starting = 0, awaitingTake = false, awaitingLoop = false;
+/** @type {Promise<boolean> | null} */
+let asking = null;
+/** @type {{t:number, visible:()=>boolean, monitor:string | undefined, id:number | undefined} | null} */
+let listener = null;
+const songNumber = () => M.standing?.().song;
+let micSong = songNumber();
+/** @param {string} [device] */
+async function openMic(device) {
+  if (micOpen) return true;
+  if (!asking) asking = Promise.resolve(M.audioInput(true, device)).then(Boolean, () => false).then(ok => {
+    asking = null;
+    micOpen = ok;
+    return ok;
+  });
+  return asking;
+}
+/** @param {EngineStatus} st */
+function micStatus(st) {
+  if (st.audioRec) awaitingTake = false;
+  if (st.looper && !opening) awaitingLoop = false;
+  if (micOpen || listener) M.mic.check();
+}
+M.mic = {
+  check(ops = []) {
+    if (micSong !== songNumber()) {
+      micSong = songNumber();
+      listener = null;
+      manual = false;
+    }
+    if (listener) {
+      const { t, id, visible, monitor } = listener, tr = M.song.tracks[t];
+      // A same-slot replacement can inherit the old document id, even its IN.
+      const replaced = ops.some(op => {
+        const p = op.path;
+        if (p[0] !== 'tracks') return false;
+        if (p.length === 2) return p[1] === t;
+        if (p.length !== 1) return false;
+        return op.op === 'set' || op.op === 'splice' && op.at <= t && t < op.at + op.n;
+      });
+      if (replaced || !visible() || tr?.mode !== 4 || tr.monitor !== monitor || M.whos?.()[t]?.id !== id) listener = null;
+    }
+    if (!micOpen || manual || listener || starting || awaitingTake || awaitingLoop) return;
+    if (M.audioRec.state || M.audioRec.armed || M.looper.monitor) return;
+    if (capturingLoop()) return;
+    micOpen = false;
+    void M.audioInput(false);
+  },
+  listening: t => micOpen && listener?.t === t,
+  leave() { listener = null; this.check(); },
+  async listen(t, visible, enable, device) {
+    this.check();
+    const view = listener = { t, visible, monitor: M.song.tracks[t]?.monitor, id: M.whos?.()[t]?.id };
+    const ok = await openMic(device);
+    this.check();
+    if (listener !== view) return null;
+    if (!ok) { this.leave(); return false; }
+    if (enable) {
+      view.monitor = 'IN';
+      enable();
+      this.check();
+    }
+    return listener === view || null;
+  },
+  async manual(on) {
+    this.check();
+    manual = on;
+    if (on && !await openMic()) manual = false;
+    this.check();
+    return manual;
+  },
+  async start(kind, start, t) {
+    const song = songNumber(), track = t == null ? null : M.song.tracks[t];
+    ++starting;
+    try {
+      const ok = await openMic();
+      if (song !== songNumber() || t != null && track !== M.song.tracks[t]) return 'cancelled';
+      if (!ok) return 'denied';
+      const accepted = !!await start();
+      if (accepted && kind === 'take') awaitingTake = true;
+      if (accepted && kind === 'loop') awaitingLoop = true;
+      return accepted;
+    } finally {
+      --starting;
+      this.check();
+    }
+  }
+};
 M.audioGc = ids => call('audioGc', ids || []);
 // THE LOOPER (section 60): M.looper as the status says it ({sel, cc, learn, loops: [{state, pend, frames, steps, pos,
 // level, fade, peak, track, rev, undo, redo, ready}]}); M.loop(k, act), M.loopSet(k, key, v), M.loopSelect(k),

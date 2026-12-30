@@ -501,13 +501,14 @@ function project(song) {
 // Song edits replace the root. All rows of a paint share one projection.
 const cards = new WeakMap();
 function figures(song) {
-  if (!cards.has(song)) {
+  const lang = W.S88L10n.lang?.(), cached = cards.get(song);
+  if (!cached || cached.lang !== lang) {
     const all = project(song), rows = new Map();
     for (const card of all) {
       if (!rows.has(card.track)) rows.set(card.track,[]);
       rows.get(card.track).push(card);
     }
-    cards.set(song,{all,rows});
+    cards.set(song,{lang,all,rows});
   }
   return cards.get(song);
 }

@@ -426,6 +426,22 @@ test('River wing follows the strip, frames the plate and reuses the glass',()=>{
     }
     if (!phone) assert.equal(views[0].panX,views[1].panX);
   }
+  // In landscape the bar takes 60px, and the lock strip and toolbar take another 180.
+  state.w=568;
+  state.h=320-60;
+  for(const q of [...wing.controls,...presets]){
+    const view=stand.lockFrame(t.slot,q.x<wing.field+18?wing.field:wing.module,2-q.z);
+    const scale=Math.min((state.w-8)/view.viewW,(state.h-180)/view.viewH);
+    assert.ok(2*Math.min(...q.hit)*scale>=44,q.label+' '+2*Math.min(...q.hit)*scale);
+    assert.ok(Math.abs(q.x-view.panX)+q.hit[0]<=view.viewW/2);
+    // A long fader spans more than the opening. Pan to either end and check
+    // that a full finger target fits there, as well as at the centre.
+    const radius=22/scale;
+    for(const z of [q.z-q.hit[1]+radius,q.z,q.z+q.hit[1]-radius]){
+      const at=stand.lockFrame(t.slot,view.panX,2-z);
+      assert.ok(Math.abs(z-2+at.panY)+radius<=at.viewH/2,q.label+' '+z);
+    }
+  }
   const keep=desk.laid.get(t.slot), face=keep.panel.wing;
   const buffer=face.screen.buffer;
   assert(buffer);

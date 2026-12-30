@@ -243,7 +243,7 @@ C.defs('global', [
   { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, label: 'PLAY A NOTE', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), tip: 'Play notes on the selected track', gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (U.zones.learn) A.zoneLearn(a.n); keyDown(c.t, a.n, 100); U.sample.last = a.n; } if (a.tap || a.on === false) keyUp(c.t, a.n); if (a.key && a.on) U.keys.typed[a.key] = a.n; } },
   { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], whyNot: 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => { hear(a.t == null ? c.t : a.t, a.notes, a.ms || 260, a.vel || 100); } },
-  { id: 'audio.input', args: { on: 'bool' }, label: 'MICROPHONE', icon: 'mic', tip: 'Let the microphone, or what is plugged in, into the machine', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return Promise.resolve(M.audioInput ? M.audioInput(!!a.on) : false).then(ok => { if (a.on && !ok) Host.say('No microphone. Allow it, then try again'); return !a.on || !!ok; }); } },
+  { id: 'audio.input', args: { on: 'bool' }, label: 'MICROPHONE', icon: 'mic', tip: 'Let the microphone, or what is plugged in, into the machine', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return M.mic.manual(!!a.on).then(ok => { if (a.on && !ok) Host.say('No microphone. Allow it, then try again'); return !a.on || !!ok; }); } },
   { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
   // presets, by where you are (A.presetPicker): only what fits
@@ -406,6 +406,7 @@ M.standing = Doc.standing;
 M.follow = window.S88Ops.follow;
 M.whos = Doc.whos;
 Doc.listeners.push((why,ops,_,news) => {
+  M.mic.check(ops);
   if (!news?.played && ['user', 'undo', 'redo'].includes(why)) M.modelEdits?.(ops, why === 'undo');
 });
 M.onSongChanged = () => {};

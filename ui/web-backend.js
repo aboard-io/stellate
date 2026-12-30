@@ -1032,12 +1032,17 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       if (!on) { if (mic) { mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; } return false; }
       if (mic) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      let stream;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, ...(device ? { deviceId: { exact: device } } : {}) } });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, ...(device ? { deviceId: { exact: device } } : {}) } });
         const src = /** @type {AudioContext} */ (ctx).createMediaStreamSource(stream); src.connect(/** @type {AudioWorkletNode} */ (node)); mic = { stream, src };
         keepReady(); roundTrip();
         return true; // (after boot)
-      } catch (e) { return false; }
+      } catch {
+        stream?.getTracks().forEach(t => t.stop());
+        mic = null;
+        return false;
+      }
     },
     async listSongs() {
       // (Safari's IndexedDB can fail to open and never say so: the start-up line waited for ever. After 4 s, none)

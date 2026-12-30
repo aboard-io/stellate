@@ -133,7 +133,6 @@
 .pl .rec-row:hover { background: rgba(28,30,33,.05) } .pl .rec-row:focus-visible { outline-offset: -3px }
 .rec-row .ly-name { flex: 1 1 96px; min-width: 0 }
 .pl .rec-row, .rec-card .g-acts { flex-wrap: wrap; max-width: 100% }
-.pl .rec-card .g-acts > .pl-b { height: auto }
 .rec-card .rg-pile { --unit: 45px; overflow-y: auto }
 .phone .rec-card .sw::before { inset: 0 }
 @media (max-width: 400px) { .rec-card .rg-pile.slim { grid-template-columns: minmax(0, 1fr) } }
@@ -144,6 +143,7 @@
 .rec-empty { justify-content: center; gap: 10px }
 .phone .ly-list { overflow: visible } .phone .lyr header { flex-wrap: wrap }
 @media (pointer: coarse) { .pl .ly-row, .ly-rest { min-height: var(--tap) } .pl .lyr .g-acts > :is(.pl-pick, .pl-b) { height: var(--tap); min-height: var(--tap) } }
+.pl .rec-card .g-acts > .pl-b { height: auto }
 @container (max-width: 640px) {
   .pl .ly-row { grid-template-columns: 12px minmax(0, 1fr) auto auto } .ly-row .ly-words { grid-column: 2 / -1; grid-row: 2 }
   .ly-open { padding-inline: 6px }

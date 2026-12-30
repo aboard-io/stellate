@@ -284,6 +284,14 @@ test('B. Visiting the Room does not pollute Canvas with passive Drum grid badges
   assert.equal(afterEdit[0]?.kind, 'drumgrid');
   assert.match(afterEdit[0]?.summary || '', /Rev/);
 
+  const en=afterEdit[0]?.summary;
+  try {
+    win.S88L10n.setLang('en-XA',false);
+    const translated=A.roomFigures(M.song)[0]?.summary;
+    assert.notEqual(translated,en);
+    assert.equal(translated,A.roomFigures({...M.song})[0]?.summary);
+  } finally { win.S88L10n.setLang('en',false); }
+  assert.equal(A.roomFigures(M.song)[0]?.summary,en);
   Doc.undo();
   assert.equal(A.roomFigures(M.song).length, 0, '1 undo returns Canvas projection to clean state');
 

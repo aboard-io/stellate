@@ -275,7 +275,6 @@ async function record() {
   const from = Math.floor(g.where());
   if (g.playing()) C.exec('transport.stop');
   M.start();
-  if (!await M.audioInput(true)) return g.say(msg('recording-there-is-no-microphone-here-or'));
   M.transport.mode = 'SONG';
   if (!await C.exec('audio.record', { from, count: 1 }, { at: { track: t } })) return g.say(msg('recording-it-can-t-record-here'));
   g.say(msg('recording-counting-in'));

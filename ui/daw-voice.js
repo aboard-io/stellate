@@ -32,8 +32,7 @@ const items = (g, t, el) => {
 /** a track whose sound sings: its panel is ui/daw-singer.js, which loads when one is looked at */
 const singing = (t) => S().tracks[t]?.mode < 3 && A.W.sings(S().tracks[t]) && !window.S88Hosts?.at(S(), t);
 const MONITORS = ['OFF', 'AUTO', 'IN'];
-let inputRequest = 0;
-/** @typedef {{ TR: { hand: { clips(t: number): object[] }, openClip(c: object): void }, say(s: string): void, U: { t: number, tuneClip?: number, tab: string, shut: boolean, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => Node }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: object, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
+/** @typedef {{ TR: { hand: { clips(t: number): object[] }, openClip(c: object): void }, say(s: string): void, U: { t: number, tuneClip?: number, tab: string, shut: boolean, docked?: boolean, bus?: string | null, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => HTMLElement }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: object, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
 /** the Devices / Voice cards of a track that holds only recordings (mode === 4)
  * @param {RecGlue} g
  * @param {number} t */
@@ -104,26 +103,30 @@ function recordings(g, t) {
   controls.push(fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!tr.arm), 'aria-label': msg('track-arm', { name }), 'data-k': 'rec.arm', onclick: () => { window.S88DawTracks.arm(t); g.paint(); } }, h('i')), msg('recording-record')));
   if (g.G?.pick) {
     const mon = MONITORS.indexOf(String(tr.monitor || 'AUTO').toUpperCase());
-    // A saved monitor setting never requests permission. Only this choice can start input.
+    const warning = msg('recording-input-plays-the-input-back-to-you-wear-headphones');
+    const visible = () => g.U.t === t && !g.U.shut && !g.U.bus && g.U.tab === 'sound' && g.U.docked !== false;
     const monitor = async (/** @type {number} */ v) => {
-      const value = MONITORS[v], request = ++inputRequest;
-      const release = () => {
-        if (!M.audioRec?.state && !M.looper?.monitor && !S().tracks.some(x => x.monitor === 'IN')) M.audioInput(false);
-      };
+      const value = MONITORS[v];
+      const set = () => { if (v !== mon) act('io.track.monitor', { t, value }); };
       if (value === 'IN') {
         M.start();
-        const ok = await M.audioInput(true).catch(() => false);
-        if (request !== inputRequest || g.U.t !== t || S().tracks[t] !== tr) {
-          if (ok) release();
-          return g.paint();
-        }
-        if (!ok) { g.say(msg('recording-there-is-no-microphone-here-or')); return g.paint(); }
-      }
-      if (v !== mon) act('io.track.monitor', { t, value });
-      if (mon === 2 && v !== mon) release();
+        const ok = await M.mic.listen(t, visible, set);
+        if (ok) g.say(warning);
+        if (ok === false) g.say(msg('recording-there-is-no-microphone-here-or'));
+      } else { M.mic.leave(); set(); }
       g.paint();
     };
-    controls.push(g.G.pick(msg('recording-hear-yourself'), [msg('parts-off'), msg('parts-auto'), msg('recording-input')], mon < 0 ? 1 : mon, monitor));
+    const choices = [msg('parts-off'), msg('parts-auto'), msg('recording-input')];
+    const closed = mon === 2 && !M.mic.listening(t);
+    if (closed) choices.push(choices[2] + ' · ' + choices[0]);
+    const field = g.G.pick(msg('recording-hear-yourself'), choices, closed ? 3 : mon < 0 ? 1 : mon, monitor);
+    field.title = warning;
+    const select = field.querySelector?.('select');
+    if (select) {
+      select.title = warning;
+      if (closed) select.querySelectorAll('option')[3]?.setAttribute('disabled', '');
+    }
+    controls.push(field);
   }
   const acts = !clips.length ? [] : [
     g.enter && btn(msg('daw-record-and-edit'), 'recs', () => g.enter?.('room:recording')),

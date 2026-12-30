@@ -1575,7 +1575,7 @@ function make(room, T, units = () => []) {
     lockFrame(slot, panX = 0, panY = 0, slowly = false) {
       const t = state && thing(slot);
       if (!t) return null;
-      const vw = Math.max(320, room.state.w || 1366), vh = Math.max(320, room.state.h || 800);
+      const vw = Math.max(320, room.state.w || 1366), vh = room.state.h || 800;
       const phone = vw < 700;
       const k = kindOf(t), l = lookOf(t.kind);
       /** @type {TableVec3} */
@@ -1600,7 +1600,7 @@ function make(room, T, units = () => []) {
             viewW = 36;
             // Leave the lock strip and toolbar clear. At 8.6 px/cm even a
             // 5.2 cm key clears 44 px. Short screens can pan vertically.
-            viewH = Math.min(viewH, (vh - 180) / 8.6);
+            viewH = Math.min(viewH, Math.max(44, vh - 180) / 8.6);
           } else {
             // Wide windows frame Patch and the active module together, filling the width
             // right to the console cheek so studio floor does not take the right third.

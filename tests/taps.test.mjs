@@ -226,6 +226,24 @@ async function testWorkletAndWebBackend(useSab) {
   const M = pageCtx.S88;
   assert.equal(typeof M.watch, 'function');
 
+  // Exercise the actual browser input method, down to stopping each track.
+  let stopped = 0, requests = 0;
+  const track = { stop() { ++stopped; } };
+  pageCtx.navigator.mediaDevices = { async getUserMedia() {
+    ++requests;
+    return { getTracks: () => [track], getAudioTracks: () => [track] };
+  } };
+  // No source constructor yet. Even a failed connection must give the stream back.
+  assert.equal(await M.mic.manual(true), false);
+  assert.equal(stopped, 1);
+  pageCtx.AudioContext.prototype.createMediaStreamSource = () => ({ connect() {}, disconnect() {} });
+  const permission = M.mic.manual(true);
+  await M.mic.manual(false);
+  assert.equal(await permission, false);
+  assert.equal(requests, 2);
+  await new Promise(setImmediate); // the backend receives the close asynchronously
+  assert.equal(stopped, 2);
+
   // Watch all 4 kinds!
   const seen = { gain: [], level: [], spectrum: [], hits: [] };
   const objs = { gain: null, level: null, spectrum: null, hits: null };
