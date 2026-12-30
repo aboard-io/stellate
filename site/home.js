@@ -38,6 +38,7 @@ listen.hidden = false;
 poster.hidden = false;
 film.controls = false;
 function watch() {
+  stopClip();
   poster.hidden = true;
   film.controls = true;
   film.play().catch(() => film.focus());
