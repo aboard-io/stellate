@@ -622,6 +622,7 @@ interface StandOpticRecord {
 }
 
 interface StandDrawPen {
+  joint?(name: string, material: string, colour: TableRgb | null, pose: StandTransformOpts, child?: StandTransformOpts): void;
   cut(form: string, mask: number, finish?: Partial<{ material: string; colour: TableRgb | null; how: number[] | null }>): void;
   list: RoomDrawRow[];
   room: TapeRoomInstance | null;

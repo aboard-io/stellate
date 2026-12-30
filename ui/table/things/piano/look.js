@@ -41,6 +41,36 @@ const lies = s => Math.atan2(s.z1 - s.z0, s.x1 - s.x0), struck = k => { const s 
 // ---------------------------------------------------------------- the keys
 const whites = k => Math.floor(k / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][k % 12], SKEW = { 1: -0.15, 3: 0.15, 6: -0.2, 8: 0, 10: 0.2 };
 const keyAt = k => (whites(k) - whites(LOW) - 25.5 + (isBlack(k) ? 0.5 : 0)) * WHITE + (SKEW[k % 12] || 0);
+// The action's dimensions never change. Only the pose of a key, its
+// hammer and damper varies. Keep separate descriptors for each mesh.
+const action = STRINGS.map(s => {
+  const k = s.k, i = k-LOW, a = struck(k), dark = isBlack(k);
+  const suffix = k === LOW ? 'Low' : k === LOW + KEYS - 1 ? 'Top' : String(k % 12);
+  const l = lin([[21,6.8],[40,5.6],[60,4.2],[90,2.2]],k);
+  const x = STRIKE + 1.6 + l/2, b = (x-s.x0)/(s.x1-s.x0);
+  const taper = Math.max(0,k-60)*.008;
+  const felt = [0.75,beside(k),strings(k)];
+  /** @type {StandTransformOpts} */
+  const head = {x:12.7*taper,size:[1-taper,1,1],how:felt};
+  return {
+    dark, name:dark ? 'black' : 'w'+suffix, under:'u'+suffix,
+    z:keyAt(k), key:{x:HINGE,y:LAP,z:0,tip:0}, wood:{},
+    hammerZ:place(k,a)[2], hammer:{x:STRIKE-12.7,y:high(k,a)-4.72,z:0,tip:0},
+    felt, head,
+    shank:{}, damperY:high(k,b)+thick(k)/2,
+    damper:{x,y:0,z:s.z0+(s.z1-s.z0)*b,turn:lies(s)},
+    block:{size:[l,1,1]}, pad:{size:[l,1,1]}, wire:{z:k<34 ? .45 : k<41 ? .18 : .135},
+    down:'k'+i, swing:'w'+i, hit:'b'+i, rise:'r'+i, lift:'d'+i
+  };
+});
+/** Other pens (model measurements and loose pieces) use the same local transforms.
+ * @param {StandDrawPen} P @param {string} name @param {string} material
+ * @param {TableRgb | null} colour @param {StandTransformOpts} pose @param {StandTransformOpts} [child] */
+function joint(P,name,material,colour,pose,child) {
+  if (P.joint) P.joint(name,material,colour,pose,child);
+  else if (child) P.in(pose,()=>P.part(name,material,colour,child));
+  else P.part(name,material,colour,pose);
+}
 const PEDALS = [['SOFT', -7], ['SOSTENUTO', 0], ['PEDAL', 7]], PEDAL_X = -103.4;
 
 // ---------------------------------------------------------------- the case
@@ -222,8 +252,11 @@ S88TableLook('piano', {
   parts: () => [36, 48, 60, 72, 84, 96].map(k => ({ part: 'HAMMERS', at: [STRIKE, high(k, struck(k)) - 4, place(k, struck(k))[2]], r: 46 })),
   draw(P, t) { window.S88PianoLife.stand(this, P, t); }, // (on the legs it has: ui/table/piano-life.js)
   body(P, t, life) {
-    const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
-    const WORN = 0.75 /* (how deep the strings have worn the hammers: a piano that has been played) */, px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
+    if (!('more' in t) || !('key' in life)) return;
+    const q = t.keep;
+    /** @param {string} k @param {number} to @param {number} rate */
+    const ease = (k, to, rate) => { const was = Number(q[k] ?? to); return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
+    const px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
     const split = t.detached?.(9);
     if (split) {
       P.cut('tail', 8);
@@ -241,14 +274,40 @@ S88TableLook('piano', {
     const ACTION = KEYS + 26 + 2 * KEYS; // (PreparedPiano.h: how far down each key is, and how high its damper stands)
     const cover = t.made('HAMMERS');
     for (let i = 0; i < KEYS; ++i) {
-      const k = LOW + i, bad = life.key(k), raw = t.more(i), act = t.more(ACTION + i) || 0, swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
-      const dip = bad.off ? 0 : ('action' in t && t.action?.down[k]) ? 1 : ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
-      if (!bad.off) P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'ebony' : 'ivorySubstitute', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
-      if (mid && !dark && !bad.off) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'spruce', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
-      if (q['b' + i] === undefined) q['b' + i] = hit; if (q['b' + i] !== hit) { q['b' + i] = hit; q['h' + i] = 1; } // (a hammer goes up when the engine says that it struck, and no other time)
-      const met = q['h' + i] === 1; q['h' + i] = 0; const rise = met ? 1 : 0.67 * (act & 15) / 15; // (it meets the string for a few thousandths of a second: one picture. Then it is caught 1.5 cm under it while the key is down. Put down slowly, a key takes it no farther than that)
-      if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'maple' : cover, bad.bare > 0.6 || !bad.bare || cover !== 'hammerFelt' ? null : [0.66 - 0.24 * bad.bare, 0.605 - 0.36 * bad.bare, 0.485 - 0.38 * bad.bare], { how: bad.bare > 0.6 || cover !== 'hammerFelt' ? null : [WORN, beside(k), strings(k)], x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'maple'); });
-      if (k <= LAST_DAMPER && bad.damper) { const l = lin([[21, 6.8], [40, 5.6], [60, 4.2], [90, 2.2]], k), x = STRIKE + 1.6 + l / 2, b = (x - s.x0) / (s.x1 - s.x0), off = ease('d' + i, (act >> 4) / 15, 40); P.in({ x, y: high(k, b) + thick(k) / 2 + off * 0.7, z: s.z0 + (s.z1 - s.z0) * b, turn: lies(s) }, () => { P.part('damper', 'blackLacquer', null, { size: [l, 1, 1] }); if (near) { P.part('pad', 'damperFelt', null, { size: [l, 1, 1] }); P.part('wire', 'springSteel', null, { z: k < 34 ? 0.45 : k < 41 ? 0.18 : 0.135 }); } }); }
+      const k = LOW+i, bad = life.key(k), swing = t.more(i)&63, s = STRINGS[i], part = action[i];
+      if (!part || !s) continue;
+      const act = t.more(ACTION+i) || 0;
+      const dip = bad.off ? 0 : t.action?.down[k] ? 1 : ease(part.down,(act&15)/15,40);
+      const wide_ = ease(part.swing,swing/63,swing/63 > (Number(q[part.swing]) || 0) ? 40 : 14);
+      if (!bad.off) {
+        part.key.z = part.z+over_;
+        part.key.tip = dip*.041;
+        joint(P,part.name,part.dark?'ebony':'ivorySubstitute',null,part.key);
+        if (mid && !part.dark) joint(P,part.under,'spruce',null,part.key,part.wood);
+      }
+      // The hammer meets the string for one frame, then is caught below it.
+      const hit = t.more(KEYS+15+(i>>3)) >> (i&7) & 1;
+      const met = q[part.hit] !== undefined && q[part.hit] !== hit;
+      q[part.hit] = hit;
+      if (mid && (near || !('shut' in t && t.shut)) && bad.hammer) {
+        const rise = met ? 1 : .67*(act&15)/15, was = Number(q[part.rise]) || 0;
+        const height = q[part.rise] = was+(rise-was)*(met?1:Math.min(1,t.dt*28));
+        part.hammer.z = part.hammerZ+over_;
+        part.hammer.tip = -.37*(1-height);
+        const felt = bad.bare<=.6 && cover==='hammerFelt';
+        part.head.how = felt ? part.felt : null;
+        const wear = felt && bad.bare;
+        joint(P,'head',bad.bare>.6?'maple':cover,wear ? [.66-.24*wear,.605-.36*wear,.485-.38*wear] : null,part.hammer,part.head);
+        joint(P,'shank','maple',null,part.hammer,part.shank);
+      }
+      if (k<=LAST_DAMPER && bad.damper) {
+        part.damper.y = part.damperY+ease(part.lift,(act>>4)/15,40)*.7;
+        joint(P,'damper','blackLacquer',null,part.damper,part.block);
+        if (near) {
+          joint(P,'pad','damperFelt',null,part.damper,part.pad);
+          joint(P,'wire','springSteel',null,part.damper,part.wire);
+        }
+      }
       if (wide_ < 0.012) continue; const w = Math.max(0.24 * Math.pow(wide_, 0.6), 1.7 / px * Math.min(1, wide_ * 6)), n = near ? strings(k) : 1, fine = thick(k);
       for (let j = 0; j < n; ++j) if (!(near && bad.went >> j & 1)) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: s.x0, y: high(k, 0.5) + 0.05 + j * 0.01, z: s.z0 + (j - (n - 1) / 2) * beside(k), turn: lies(s), size: [s.L, 1, w], glow: 0.2 + 0.8 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / w)] });
     }
