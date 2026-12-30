@@ -18,6 +18,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const UI = path.join(ROOT, 'ui');
 
 // Helper: build a valid binary tap packet matching TapBank::packOne layout (24-byte aligned header)
+/** @param {Array<{ id: number, kind: number, bands?: number, fresh?: boolean, hasKey?: boolean, count: number, at?: number, values: number[], hits?: Array<{ at: number, level: number }> }>} records */
 function buildPacket(records) {
   let total = 0;
   for (const r of records) {
@@ -68,26 +69,26 @@ function makeMockWasm() {
   let lastTapPtr = 0;
   let stepAt = 0;
 
-  const writeStr = (s, at = 0) => { // (a status has one place, so that however many there are they do not fill the memory)
+  const writeStr = (/** @type {string} */ s, at = 0) => { // (a status has one place, so that however many there are they do not fill the memory)
     const b = Buffer.from(s + '\0', 'utf8');
     const p = at || heapPtr; if (!at) heapPtr = (heapPtr + b.length + 7) & ~7;
     HEAPU8.set(b, p);
     return p;
   };
-  const readStr = p => {
+  const readStr = (/** @type {number} */ p) => {
     let e = p; while (HEAPU8[e] !== 0) ++e;
     return Buffer.from(HEAPU8.subarray(p, e)).toString('utf8');
   };
 
   return {
     HEAPU8, HEAP32, HEAPF32,
-    lengthBytesUTF8: s => Buffer.byteLength(s, 'utf8'),
-    stringToUTF8: (s, p, max) => { const b = Buffer.from(s, 'utf8'); const n = Math.min(b.length, max - 1); HEAPU8.set(b.subarray(0, n), p); HEAPU8[p + n] = 0; },
+    lengthBytesUTF8: (/** @type {string} */ s) => Buffer.byteLength(s, 'utf8'),
+    stringToUTF8: (/** @type {string} */ s, /** @type {number} */ p, /** @type {number} */ max) => { const b = Buffer.from(s, 'utf8'); const n = Math.min(b.length, max - 1); HEAPU8.set(b.subarray(0, n), p); HEAPU8[p + n] = 0; },
     UTF8ToString: readStr,
-    _malloc: n => { const p = heapPtr; heapPtr = (heapPtr + n + 7) & ~7; return p; },
+    _malloc: (/** @type {number} */ n) => { const p = heapPtr; heapPtr = (heapPtr + n + 7) & ~7; return p; },
     _free: () => {},
     _s88_init: () => {},
-    _s88_call: (a, b) => {
+    _s88_call: (/** @type {number} */ a, /** @type {number} */ _b) => {
       const cmd = readStr(a);
       if (cmd === 'settings') return writeStr(JSON.stringify({ mode: 'PATTERN', rec: false, metro: false, quant: 100, sampleRate: 48000, songVersion: 5, pdc: true }));
       if (cmd === 'getSong') return writeStr(JSON.stringify({ version: 4, bpm: 120, nTracks: 4, tracks: Array.from({ length: 4 }, (_, i) => ({ id: i, name: 'T' + i, cur: 0, patterns: [{}], inserts: [] })), fx: [] }));
@@ -98,13 +99,13 @@ function makeMockWasm() {
     _s88_out_left: () => 512,
     _s88_out_right: () => 1024,
     _s88_status: () => writeStr(JSON.stringify({ meters: [0, 0, 0, 0, 0], activity: [[0], [0], [0], [0]], pool: [0, 0, 0, 0], transport: { playing: true, posSteps: stepAt, bar: 0, bpm: 120 }, speechNow: { f1: 500, f2: 1500, k: '', word: '', t: -1 }, playStep: [0, 0, 0, 0], cur: [0, 0, 0, 0], queued: [-1, -1, -1, -1], songVersion: 1, samplesVersion: 1 }), (1 << 20) - 4096),
-    _s88_tap_watch: (pk, idx, slot, kd) => {
+    _s88_tap_watch: (/** @type {number} */ pk, /** @type {number} */ idx, /** @type {number} */ slot, /** @type {number} */ kd) => {
       if (slots.size >= 8) { lastErr = 'At most eight taps can be watched at once.'; return -1; }
       let id = 0; while (slots.has(id)) ++id;
       slots.set(id, { id, pk, idx, slot, kd });
       return id;
     },
-    _s88_tap_stop: id => (slots.delete(id) ? 1 : 0),
+    _s88_tap_stop: (/** @type {number} */ id) => (slots.delete(id) ? 1 : 0),
     _s88_tap_stop_all: () => { slots.clear(); },
     _s88_tap_active: () => slots.size,
     _s88_tap_error: () => writeStr(lastErr),
@@ -517,6 +518,159 @@ function testNoPretending() {
   assert.match(shellSrc, /Object\.assign\(root\.S88, \{watch\}\)/, 'plugins/ui/shell.js must expose S88.watch');
 }
 
+// Live plug-in meter lifecycle on plugins/ui/lab.js: subscribe, level, timeout, and cleanup.
+function testLabPluginMeterLifecycle() {
+  let nowMs = 1000;
+  /** @type {Map<string, Array<() => void>>} */
+  const docListeners = new Map();
+  const doc = {
+    hidden: false,
+    /** @param {string} k @param {() => void} fn */
+    addEventListener(k, fn) {
+      let l = docListeners.get(k);
+      if (!l) { l = []; docListeners.set(k, l); }
+      l.push(fn);
+    },
+    /** @param {string} k @param {() => void} fn */
+    removeEventListener(k, fn) { const l = docListeners.get(k); if (l) { const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); } },
+    querySelector: () => null,
+    createElement: (/** @type {string} */ tag) => makeEl(tag),
+  };
+  /** @typedef {{ tagName: string; className: string; innerHTML: string; textContent: string; dataset: { word?: string }; style: object; isConnected: boolean; clientWidth: number; clientHeight: number; children: unknown[]; classList: { add(): void; toggle(): void; contains(): boolean }; append(...nodes: unknown[]): void; replaceChildren(...nodes: unknown[]): void; setAttribute(): void; getAttribute(): string; removeAttribute(): void; addEventListener(): void; removeEventListener(): void; querySelector(): null; querySelectorAll(): unknown[]; closest(): null; readonly firstElementChild: unknown; show?: () => void; close?: () => void }} LabMockEl */
+  /** @param {string} [tag] @returns {LabMockEl} */
+  function makeEl(tag = 'div') {
+    /** @type {LabMockEl} */
+    const el = {
+      tagName: tag.toUpperCase(), className: '', innerHTML: '', textContent: '',
+      dataset: {}, style: {}, isConnected: true, clientWidth: 320, clientHeight: 200,
+      children: [],
+      classList: { add() {}, toggle() {}, contains: () => false },
+      append(...nodes) { this.children.push(...nodes); },
+      replaceChildren(...nodes) { this.children = [...nodes]; },
+      setAttribute() {}, getAttribute: () => '', removeAttribute() {},
+      addEventListener() {}, removeEventListener() {},
+      querySelector: () => null, querySelectorAll: () => [], closest: () => null,
+      get firstElementChild() { return this.children[0] || null; },
+    };
+    return el;
+  }
+  /** @type {Array<{ place: unknown; kind: string; cb: (pkt: object) => void; opts: unknown; active: boolean }>} */
+  const watches = [];
+  let unsubscribes = 0;
+  /** @type {{ resizeCb: (() => void) | null; view: LabMockEl | null }} */
+  const hook = { resizeCb: null, view: null };
+  const ctx = vm.createContext({
+    console,
+    document: doc,
+    performance: { now: () => nowMs },
+    ResizeObserver: class {
+      /** @param {() => void} cb */
+      constructor(cb) { hook.resizeCb = cb; }
+      observe() {}
+      disconnect() {}
+    },
+    S88L10n: { t: (/** @type {string} */ k) => k },
+    S88Plain: { h: (/** @type {string} */ t, /** @type {unknown} */ _a, /** @type {...unknown} */ ...kids) => { const e = makeEl(t); e.append(...kids); return e; }, valued() {}, dragging: false },
+    S88Frames: { stir() {}, on() {} },
+    S88ModDrag: () => () => {},
+    S88Plugin: { params: [] },
+    S88PluginMoves: { value: (/** @type {unknown} */ _q, /** @type {unknown} */ _m, /** @type {number} */ v) => v, where: (/** @type {unknown} */ _q, /** @type {unknown} */ _m, /** @type {number} */ v) => v },
+    S88Face: {},
+    S88: {
+      sampleRate: () => 48000,
+      scaleSteps: () => [0, 2, 4, 5, 7, 9, 11],
+      SCALES: { MAJOR: [0, 2, 4, 5, 7, 9, 11] },
+      transport: { playing: false },
+      /** @param {unknown} place @param {string} kind @param {(pkt: object) => void} cb @param {unknown} opts */
+      watch(place, kind, cb, opts) {
+        const entry = { place, kind, cb, opts, active: true };
+        watches.push(entry);
+        return () => { if (entry.active) { entry.active = false; unsubscribes++; } };
+      },
+    },
+    S88Labs: {
+      shape: () => ({
+        handles: [], kinds: ['level'], moving: () => true,
+        hear() {}, reset() {},
+        look: (/** @type {number} */ _w, /** @type {number} */ _h, /** @type {string} */ word) => ({ html: '<path/>', base: '<path/>', live: word === 'live' ? '<path class="lab-live"/>' : '', at: {}, word: word || 'settings', text: '' }),
+      }),
+    },
+    S88FxFace: {
+      /** @param {{ id: string; sheet: object; at: object; get: () => { p: number[]; mix: number }; measuring: () => boolean }} host */
+      face(host) {
+        /** @type {{ view(opts: object): LabMockEl }} */
+        const shapes = Object(Reflect.get(ctx, 'S88FxShapes'));
+        hook.view = shapes.view({
+          id: host.id, sheet: host.sheet, place: host.at, small: false,
+          p: () => host.get().p, mix: () => host.get().mix, bpm: () => 120,
+          key: () => ({ root: 0, tones: [] }), trigger: () => [],
+          measuring: host.measuring, put() {}, done() {}, value: () => '0',
+        });
+        const panel = makeEl('div');
+        panel.show = () => hook.view?.show?.();
+        panel.close = () => hook.view?.close?.();
+        return panel;
+      },
+    },
+  });
+  ctx.window = ctx;
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/kit/fx-shapes.js'), 'utf8'), ctx, { filename: 'fx-shapes.js' });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'plugins/ui/lab.js'), 'utf8'), ctx, { filename: 'lab.js' });
+
+  const sheet = { params: [], picture: { kind: 'lab' }, live: ['level'], lab: { kind: 'dynamics' } };
+  const page = {
+    about: { insert: 'LIMITLAB', accent: '#a26c00', sheet, params: [] },
+    song: { bpm: 120, meter: { num: 4, den: 4 }, timing: {}, tracks: [{ inserts: [{ p: [], mix: 100, on: 1 }] }] },
+    p: [], param: () => ({}), turn() {}, edit() {}, ask() {},
+  };
+  const rootEl = makeEl('div');
+  /** @type {{ mount(el: LabMockEl, pg: object): void; measured(pkt: object): void }} */
+  const faceApi = Object(Reflect.get(ctx, 'S88Face'));
+  faceApi.mount(rootEl, page);
+  assert.ok(hook.resizeCb);
+  hook.resizeCb(); // establish 320x200 size
+  const view = hook.view;
+  assert.ok(view);
+
+  // 1. Before audio blocks arrive: not measuring, zero subscriptions.
+  assert.equal(watches.length, 0, 'must not subscribe before audio blocks advance');
+
+  // 2. Audio blocks advance -> measuring() becomes true -> subscribes to S88.watch('level').
+  faceApi.measured({ blocks: 1, rate: 48000, playing: true, pos: 0, bpm: 120, row: [0, 0, 100] });
+  view.show?.();
+  assert.equal(watches.length, 1, 'must subscribe to S88.watch when audio blocks advance');
+  const w0 = watches[0];
+  assert.ok(w0);
+  assert.equal(w0.kind, 'level');
+  assert.equal(w0.active, true);
+
+  // 3. Real level tap packet transitions view to live.
+  w0.cb({ live: true, in: [-12, -12], out: [-18, -18] });
+  view.show?.();
+  assert.equal(view.dataset.word, 'live', 'live level packet must mark view live');
+
+  // 4. Timeout (> 300 ms without new audio blocks) releases subscription and leaves live.
+  nowMs += 350;
+  view.show?.();
+  assert.equal(w0.active, false, '300 ms block timeout must unsubscribe watch');
+  assert.equal(unsubscribes, 1);
+  assert.equal(view.dataset.word, 'settings');
+
+  // 5. Re-subscribe on new blocks, then visibilitychange / close cleans up completely.
+  faceApi.measured({ blocks: 2, rate: 48000, playing: true, pos: 1, bpm: 120, row: [0, 0, 100] });
+  view.show?.();
+  assert.equal(watches.length, 2);
+  const w1 = watches[1];
+  assert.ok(w1);
+  assert.equal(w1.active, true);
+  doc.hidden = true;
+  for (const fn of docListeners.get('visibilitychange') || []) fn();
+  assert.equal(w1.active, false, 'hidden visibilitychange must release active watch');
+  assert.equal(unsubscribes, 2);
+  view.close?.();
+  assert.equal((docListeners.get('visibilitychange') || []).length, 0, 'close must remove visibilitychange listener');
+}
+
 // Test Node headless backend (tests/headless.js) exposes M.watch
 async function testHeadlessNodeBackend() {
   const H = require('./headless').boot();
@@ -538,5 +692,6 @@ await testWorkletAndWebBackend(false);
 await testJuceBridgeAndNativePacket();
 testSplLiveBinding();
 testNoPretending();
+testLabPluginMeterLifecycle();
 await testHeadlessNodeBackend();
-console.log('taps.test.mjs: ALL PASS (SAB, transfer-reuse, JUCE/native, SPL live, plug-in shell, headless Node)');
+console.log('taps.test.mjs: ALL PASS (SAB, transfer-reuse, JUCE/native, SPL live, plug-in lab lifecycle, headless Node)');

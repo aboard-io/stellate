@@ -354,8 +354,21 @@ const why = g => {
 // Every command a rack file uses, on a song of its own: nothing the player has is touched until what it made is mounted.
 // A script that does more (another track's kit) runs whole in SCRIPT on the machine; here it is noted in `other`.
 /** @typedef {{ t: number, graph: MicroGraph, name: string, about?: string, entry?: MicroProg, op: any, patch: Record<string, number>, inserts: string[], len: number, notes: any[], mode?: number }} Built */
+/** @typedef {{ run: (src: string, host: Record<string, unknown>) => Promise<{ ok: boolean, error?: string, line?: number, out?: string[] }>, notesOf: (text: string, drum: unknown) => Array<{ n: number, s: number, l?: number, v?: number, g?: number, a?: number }>, MAX_STEPS_LIVE: number }} SplRunner */
+/** @type {SplRunner | null} */
+let splHost = null;
+/** @param {SplRunner | null} api */
+const setSpl = api => { splHost = api || null; };
+const getSpl = () => splHost || window.S88Ops?._spl || null;
+const needSpl = async () => {
+  if (!getSpl() && window.S88Later?.need) await window.S88Later.need('S88Spl');
+  const api = getSpl();
+  if (!api) throw Error('SPL runtime not registered');
+  return api;
+};
 /** @param {string} src @param {{ lib: (name: string) => any, graph?: MicroGraph }} o */
 const run = async (src, o) => {
+  const spl = await needSpl();
   const built = /** @type {Built[]} */ ([]), other = /** @type {string[]} */ ([]), notesOf = /** @type {Record<number, any>} */ ({});
   let t = 1, tool = 0, reason = ''; const whole = /** @type {Map<Built, { id: string, fx: string[] }>} */ (new Map());
   /** @type {Built | null} */ let b = null;
@@ -373,8 +386,13 @@ const run = async (src, o) => {
     'track.rename': a => { track(a.t != null ? a.t | 0 : t).name = String(a.value); },
     'design.tool': a => { tool = a.value | 0; return tool === 5; },
     'design.new': () => { if (tool !== 5) return false; open(blank()); },
-    'design.rename': a => { if (!b) return false; b.name = String(a.value).toUpperCase().slice(0, 24); if (a.about != null) b.about = String(a.about).toUpperCase().slice(0, 160); },
-    'design.use': () => { if (!b) return false; const e = compiled(b); if (e.error) { reason = e.error; return false; } b.t = t; b.op = { live: 0, a: 1, d: 400, s: 100, r: 300 }; },
+    'design.rename': a => { if (!b) return false; b.name = String(a.value).toUpperCase().slice(0, 24).trimEnd(); if (a.about != null) b.about = String(a.about).toUpperCase().slice(0, 160); },
+    'design.use': a => {
+      if (!b) return false;
+      const e = compiled(b);
+      if (e.error) { reason = e.error; return false; }
+      if (a.live && (!e.wave || e.wave.code.length > MC().MAXLIVE)) { reason = 'Longer than a voice runs'; return false; }
+      b.t = t; b.op = { live: a.live ? 1 : 0, a: 1, d: 400, s: 100, r: 300 }; },
     'op.select': () => {},
     'op.live': () => { if (!b || !b.op) return false; if (compiled(b).wave.code.length > MC().MAXLIVE) { reason = 'Longer than a voice runs'; return false; } b.op.live = 1; },
     'env.value': a => { if (!b || !b.op) return false; b.op[a.key] = +a.value; },
@@ -382,7 +400,7 @@ const run = async (src, o) => {
     'insert.add': a => { track(a.t != null ? a.t | 0 : t).inserts.push(String(a.type)); },
     'insert.remove': a => { track(a.t != null ? a.t | 0 : t).inserts.splice(a.slot | 0, 1); },
     'pattern.length': a => { track(t).len = clamp(a.value | 0, 1, 256); },
-    'note.add': a => { track(t).notes.push(...window.S88Spl.notesOf(a.notes, track(t).mode === 3 ? [] : null).map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
+    'note.add': a => { track(t).notes.push(...spl.notesOf(a.notes, track(t).mode === 3 ? [] : null).map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
     // the patch
     'design.add': (/** @type {any} */ a) => { const g = b && b.graph, NTs = MC().NODES; if (!g) return false;
       if (!NTs[a.type] || a.type === 'IN' || a.type === 'OUT') { reason = 'No such node'; return false; }
@@ -409,7 +427,7 @@ const run = async (src, o) => {
     'design.setting': a => { if (!b) return false; const d = (b.graph.defaults || [0, 50, 50, 50]).slice(0, 4); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(a.value), 0, 100); b.graph.defaults = d; },
     'design.control': a => { if (!b) return false; /** @type {any} */ const c = b.graph.controls = b.graph.controls || {}; c[a.k] = { label: a.label, group: a.group || '', scale: a.scale || 'linear', low: a.low ?? 0, high: a.high ?? 100, unit: a.unit || '', tip: a.tip || '', order: c[a.k]?.order ?? Object.keys(c).length }; },
   };
-  const result = await window.S88Spl.run(src, { song, here: () => ({ track: t }), steps: window.S88Spl.MAX_STEPS_LIVE, lib: o.lib,
+  const result = await spl.run(src, { song, here: () => ({ track: t }), steps: spl.MAX_STEPS_LIVE, lib: o.lib,
     has: () => true, check: () => [], whyNot: () => reason,
     exec: (/** @type {string} */ id, /** @type {any} */ a) => { reason = '';
       if (!on[id]) { other.push(id); return true; }
@@ -490,15 +508,37 @@ const rackInserts = (tr, own) => {
     return x;
   }).concat(active.filter(q => q.rack !== 1));
 };
+// For reuse, exclude just the patch being replaced. For collection the
+// preview already contains the new patch. Room hosts can hold nested voices.
+/** @param {Song} song @param {{table:number, design:number}} old @param {number} [replacing] */
+function referenced(song, old, replacing) {
+  const table = song.tables?.[old.table];
+  if (!table || song.tables?.some((x,i) => i !== old.table && x.design === old.design)) return true;
+  const name = table.name, design = song.micro?.[old.design]?.name;
+  /** @param {unknown} value @returns {boolean} */
+  function uses(value) {
+    if (!value || typeof value !== 'object') return false;
+    if ('table' in value && value.table === name) return true;
+    if ('design' in value && (value.design === old.design ||
+        typeof value.design === 'string' && value.design.toUpperCase() === design)) return true;
+    if ('net' in value && typeof value.net === 'string' && value.net.includes('"design"')) {
+      try { if (uses(JSON.parse(value.net))) return true; }
+      catch { return true; }
+    }
+    if ('type' in value && value.type === 'USER' && 'prog' in value && value.prog === old.design) return true;
+    return Object.values(value).some(uses);
+  }
+  return song.tracks.some((tr,i) => uses(i === replacing ? { ...tr, patch:null } : tr)) ||
+    uses(song.buses) || uses(song.mix) || uses(song.video) || uses(song.tapeTable) ||
+    !!song.micro?.some((program,i) => i !== old.design && uses(program.graph));
+}
+
 /** what puts a built rack on track T of SONG: its design, its set, operator A playing it LIVE, its inserts, and its
  * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {Built} x @param {{ notes?: boolean, effects?: Insert[] }} [o] @returns {Op[]} */
 const mountOps = (song, t, x, o = {}) => {
   const O = window.S88Ops, S = /** @type {any} */ (song), tr = S.tracks[t];
-  const tables = S.tables || [], ops = /** @type {Op[]} */ ([]);
-  const old = rackAt(song, t), only = old && S.tracks.every((/** @type {any} */ q, /** @type {number} */ i) => i === t || !JSON.stringify(q.patch || {}).includes(JSON.stringify(tables[old.table].name)) && !JSON.stringify(q.kit || []).includes(JSON.stringify(tables[old.table].name)));
-  // (one that hangs on a track as an effect too stays as it is)
-  const hung = old && S.tracks.concat(S.buses || []).some((/** @type {any} */ q) => q && (q.inserts || []).some((/** @type {any} */ x) => x && x.type === 'USER' && x.prog === old.design));
-  const alone = only && !hung;
+  const ops = /** @type {Op[]} */ ([]);
+  const old = rackAt(song,t), alone = old && !referenced(song,old,t);
   // (an instrument that is one voice has it written on it: another program of it may be several, rack.program)
   if (x.mode === 1 && x.entry && x.entry.graph && W().list(x.entry.graph).length) { const e = clone(x.entry); for (const q of W().list(e.graph)) q.node.mono = 1; x = { ...x, entry: e, graph: e.graph }; }
   const name = install(song, x.entry, ops, alone ? old : null);
@@ -510,7 +550,7 @@ const mountOps = (song, t, x, o = {}) => {
   op.env = Object.assign({}, op.env, x.op ? { a: x.op.a, d: x.op.d, s: x.op.s, r: x.op.r } : {});
   // (a rack has its own filters: the track's, which bends a wave as loud as a rack's, stays off until it is asked for)
   Object.assign(patch, { name, filter: 0 }, x.patch); follow(patch, op, null, x.graph);
-  ops.push(O.set(['tracks', t, 'patch'], patch));
+  ops.push(O.replaceSound(['tracks', t, 'patch'], patch));
   if (tr.host) ops.push(O.set(['tracks', t, 'host'], null)); // (a studio that was its instrument: os/core/hosts.js)
   // (a script that says MONO makes the track so; one with circuits of its own to keep says which, and a POLY one makes it that)
   const says = x.mode === 1 ? 1 : x.patch && x.patch.voices ? 0 : null;
@@ -582,9 +622,9 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
+window.S88Racks = { referenced, install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
   lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param,
   wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
-  mountOps, rackInserts, useOps, rackAt, editOps,
+  mountOps, rackInserts, useOps, rackAt, editOps, setSpl,
   named, moduleIn, wayOf, setIn, along, hear, why, cordOf, sameJack, clash, cablesAt, takes, grab, plug };
 })();

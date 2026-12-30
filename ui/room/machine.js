@@ -16,19 +16,30 @@ const colors = {
 };
 const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
 const glyphs = ['○','→','◣','◥','▰','▱','⊖','◉'];
+/** @type {Record<string, string>} */
+const GRID_KEY = {
+  join: 'labgrid-join', none: 'labgrid-none', all: 'labgrid-all', lows: 'labgrid-lows',
+  highs: 'labgrid-highs', loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed', listens: 'labgrid-listens',
+};
+/** @type {Record<string, string>} */
+const LAB_TITLE = {
+  fuzzlab: 'fuzzlab-title', filterlab: 'filterlab-title', freqlab: 'freqlab-title',
+  limitlab: 'limitlab-title', delaylab: 'delaylab-title', verblab: 'verblab-title',
+  modlab: 'modlab-title', pitchlab: 'pitchlab-title', beatlab: 'beatlab-title', looplab: 'looplab-title',
+};
 /** @param {string} id */
-const gridName = id => W.S88L10n.t('labgrid-'+id);
+const gridName = id => { const k = Object.hasOwn(GRID_KEY, id) ? GRID_KEY[id] : ''; return k ? W.S88L10n.t(k) : id; };
 /** @param {string} type */
-const title = type => W.S88L10n.t(type.toLowerCase()+'-title');
+const title = type => { const k = Object.hasOwn(LAB_TITLE, type.toLowerCase()) ? LAB_TITLE[type.toLowerCase()] : ''; return k ? W.S88L10n.t(k) : type; };
 const channel = (s,a) => a.g === -1 ? s.mix : a.g != null ? s.buses?.[a.g]
   : a.pad != null ? s.tracks[a.t]?.kit?.[a.pad]?.strip : s.tracks[a.t];
 // Keep the full name in the value readout. The plate has room for a
 // single short legend, with the part number already on the scribble strip.
 /** @type {Record<string,string>} */
 const legends = {
-  'Drive weight':'Weight', 'Threshold':'Thresh', 'Threshold offset':'Thr trim',
+  'Drive weight':'Weight', 'Threshold':'Thresh', 'Threshold offset':msg('desk-legend-thr-trim'),
   'Ratio factor':'Ratio x', 'Time factor':'Time x', 'Dynamic range':'Range',
-  'Res offset':'Res trim', 'Time change':'Time var', 'High decay':'Hi decay',
+  'Res offset':msg('desk-legend-res-trim'), 'Time change':msg('desk-legend-time-var'), 'High decay':msg('desk-legend-hi-decay'),
   'Keep slides':'Slides', 'Repeat now':'Repeat', 'Feedback':'Feed',
   'Resonance':'Res', 'Frequency':'Hz'
 };
@@ -215,13 +226,15 @@ function moduleFace(p,w,s,action) {
   const {count,stride,sources,mix,kind}=sheet.lab;
   const values=sheet.params.map((f,k)=>fx.p[k]??f.def);
   const ctx={sheet,x:()=>fx,full:()=>values,host:{song:()=>s}};
-  const field=k=>W.S88Labs.field(ctx,k);
+  const field=(/** @type {number} */ k)=>W.S88Labs.field(ctx,k);
+  /** @param {number} k @param {number} [v] */
   const value=(k,v)=>F.valueOf(field(k),v??values[k],String);
-  const pages=[{name:msg('io-main'),k:0,n:9}];
+  const main={name:msg('io-main'),k:0,n:9};
+  const pages=[main];
   for (let i=0;i<count;i++) pages.push({name:msg('labs-drive-kind-label',{n:i+1}),k:9+i*stride,n:stride});
   for (let i=0;i<2;i++) pages.push({name:msg('desk-lfos',{first:1+i*2,last:2+i*2}),k:sources+i*6,n:6});
   pages.push({name:msg('tabletop-presets'),k:0,n:0});
-  const page=pages[w.page] ?? pages[0];
+  const page=pages[w.page] ?? main;
   w.pageName=page.name;
   w.pages=pages;
   w.cap=W.S88SynthLook.paint(cap);
@@ -240,13 +253,15 @@ function moduleFace(p,w,s,action) {
     w.presetBanks = banks;
     const bank = msg('desk-bank-count',{current:curBank+1,total:banks});
     if (banks>1) w.pageName = msg('desk-preset-bank',{bank});
-    const recallOf = preset => ({...args,type,p:sheet.params.map(q=>preset.values[q.k]??q.def),
+    /** @param {{ values: number[], mix: number, labClock?: number[], rows?: string[] }} preset */
+    const recallOf = preset => ({...args,type,p:sheet.params.map((/** @type {{ k: number, def: number }} */ q)=>preset.values[q.k]??q.def),
       mix:preset.mix,labClock:preset.labClock||[0,0,0,0],
       ...(kind==='beat' && {rows:preset.rows||[]})});
+    /** @param {{ mix: number, p: number[], labClock: number[], rows?: string[] }} recall */
     const isCurrent = recall => fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
       recall.labClock.every((v,k)=>v===(fx.labClock?.[k]||0)) &&
-      (!recall.rows || M.rowsOf(fx).every((v,k)=>v===(recall.rows[k]||'')));
-    allPresets.slice(curBank*per,(curBank+1)*per).forEach((preset,i)=>{
+      (!recall.rows || M.rowsOf(fx).every((/** @type {string} */ v, /** @type {number} */ k)=>v===(recall.rows?.[k]||'')));
+    allPresets.slice(curBank*per,(curBank+1)*per).forEach((/** @type {{ name: string, values: number[], mix: number, labClock?: number[], rows?: string[] }} */ preset, /** @type {number} */ i)=>{
       const recall = recallOf(preset);
       const read = () => isCurrent(recall);
       p.button(x+10*(i%3-1),-13.6+7.3*(i/3|0),1.72,cap,preset.name,'insert.lab',recall,read(),
@@ -259,7 +274,8 @@ function moduleFace(p,w,s,action) {
         {key:'presets.next',legend:msg('desk-next'),span:9.1});
     }
     if (allPresets.length) {
-      action(x,1.0,msg('desk-all-presets'),(run,_id,e)=>{
+      action(x,1.0,msg('desk-all-presets'),(/** @type {TableRunFn} */ run, /** @type {string} */ _id, /** @type {PointerEvent} */ e)=>{
+        /** @type {PlainMenuItem[]} */
         const list = [];
         let lastFolder = '';
         for (const preset of allPresets) {
@@ -267,7 +283,7 @@ function moduleFace(p,w,s,action) {
           if (folder && folder!==lastFolder) {
             lastFolder = folder;
             const folderKey = 'labs-folder-'+folder;
-            list.push({head:W.S88L10n?.has?.(folderKey) ? W.S88L10n.t(folderKey) : folder});
+            list.push({head:W.S88L10n?.has?.(folderKey) ? W.S88L10n.fromKey(folderKey) : folder});
           }
           const recall = recallOf(preset);
           list.push({label:preset.name,on:isCurrent(recall),go:()=>{if (!isCurrent(recall)) run('insert.lab',recall);}});

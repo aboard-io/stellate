@@ -90,11 +90,20 @@ interface Pattern {
   transform?: (LiveTransform & { sourceNotes: Note[]; fragment?: number }) | null;
   /** Marks held with this pattern while another loop plays. */
   chalk?: Track['chalk'];
-  /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
+  /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** notes under page transforms */ shaped?: object | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
 /** the music of a clip, as a pattern keeps it beside its notes. hand: steps that were changed on one time round only (os/doc/cell-music.js) */
 interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare' | 'drawn' | 'chalk'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
 /** a clip in a pattern that was written for one part, and where it is in its own music (os/doc/cells.js) */
 interface Span { s: number; len: number; name?: string; on?: number; more?: number; at?: number; loop?: number; src?: number; plays?: number; stop?: number; nat?: number; rest?: number; of?: number; die?: number[]; mute?: number[] }
+/** Sound-bearing fields shared by tracks, bank entries and rack units. */
+interface SoundSlot {
+  mode?: number;
+  patch?: Patch | null | undefined;
+  kit?: Patch[] | null;
+  sounds?: SoundSlot[];
+  layers?: SoundSlot[];
+  units?: Record<string,SoundSlot>;
+}
 interface Sound { name: string; patch?: any; kit?: any[] | null; layers?: { patch: Patch | null | undefined }[] }
 interface LossRoute {
   slit?:number; contrast?:number; filmRate?:number; weave?:number; grain?:number; dust?:number;
@@ -104,22 +113,37 @@ interface LossRoute {
   medium?:number; stock?:number; playback?:number; speed?:number; bias?:number; wear?:number; drive?:number;
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
+interface ExtPluginMacroMapEntry {
+  paramId: number;
+  name: string;
+  lo: number;
+  hi: number;
+}
 interface ExtPlugin {
   slot: number;
   id?: string;
+  pluginId?: string;
   name?: string;
   format?: string;
   vendor?: string;
+  bundlePath?: string;
   isInstrument?: number | boolean;
   bypass?: number;
+  latencySamples?: number;
+  params?: Record<string, number>;
   macros?: number[];
   macroNames?: string[];
+  macroMap?: (ExtPluginMacroMapEntry | null)[];
   stateB64?: string;
+  stateRef?: string;
   preferFreeze?: number;
   frozenMediaId?: number;
+  frozenName?: string;
+  frozenHash?: string;
   state?: string;
 }
 interface Track {
+  midiKnobs?: Record<string, string>;
   layers?: { patch: Patch | null | undefined }[];
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;
@@ -141,8 +165,9 @@ interface Track {
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
   vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
   level?: number; pan?: number; /** where it stands on the stage, front to back (os/app/stage.js) */ depth?: number | null; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
-  patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
+  patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; dynamics?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
+  kindWas?: object | null; mixWas?: object | null; mic?: { name: string; near?: number } | null; autoMode?: string;
   /** the track whose instrument its notes play (-1 or none: its own) */
   playsInto?: number; still?: number;
   lang?: string; vowel?: string; wordsFrom?: number;
@@ -177,6 +202,7 @@ interface LimitPreset { name: string; about: string; limits: SongLimits }
 interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTERS: string[]; of(s?: SongData | null): SongLimits; presetOf(s?: SongData | null): string; text(key: string, s?: SongData | null): string; set(s: SongData, key: string, v: unknown): Op[]; preset(s: SongData, name: string): Op[] }
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
+  joins?: LabJoin[];
   consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; width?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
   dither?: number; eq?: any; inserts?: Insert[]; [k: string]: unknown;
 }
@@ -208,10 +234,12 @@ interface SongIo {
   midiPorts?: unknown[];
   hwInsert?: SongIoHwInsert;
 }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null | undefined; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; [k: string]: unknown } | null | undefined; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[] | undefined; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null | undefined; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; sends?: number[]; sendPre?: number[]; [k: string]: unknown } | null | undefined; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[] | undefined; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; name: string; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
+  replaceSound(path:Path,value:unknown):Op;
+  isSoundLoad(op:Op):boolean;
   clone<T>(x: T): T;
   /** X made again as this page's own, where a room's page made it (a room that is held is never let go) */
   ours<T>(x: T): T;
@@ -230,10 +258,24 @@ interface S88OpsApi {
   remove(path: Path, at: number, n?: number): Op;
   move(path: Path, at: number, n: number, to: number): Op;
   describe(op: Op): string;
+  _spl?: S88SplApi | null;
 }
 
-/** A song not yet checked (a file, an old version, the migration's input): its lists are lists of anything. */
-interface RawSong { tracks?: any[]; scenes?: any[]; sections?: any[]; band?: any; [k: string]: any }
+interface SampleZone {
+  sfz?: number; group?: string; root?: number; lo?: number; hi?: number;
+  vel?: number; rr?: number; tune?: number; loop?: number[] | null; peak?: number;
+}
+/** Parts of a file the migration reads after checking the input. */
+interface RawSong {
+  v?: number; id?: string; name?: string; bpm?: number; seed?: number; curScene?: number;
+  tracks?: (Track & { perfDecay?: number; mangles?: Mangle[] })[]; scenes?: Scene[]; sections?: Section[]; progs?: Prog[];
+  key?: number; scale?: string; prog?: Exclude<SongData['prog'], undefined>; tables?: SongTable[]; perform?: object;
+  master?: number; loss?: LossRoute[] | undefined; theory?: Exclude<SongData['theory'], undefined>; remix?: { target?: number } | null;
+  fold?: unknown[]; media?: unknown; recordings?: unknown; clips?: unknown; loop?: unknown;
+  band?: { genre?: string; moreLike?: { to?: string }; members?: number[]; added?: { track: number }[] } | null | undefined;
+  buses?: Bus[]; mix?: SongMix; loops?: SongLoop[] | undefined; cubes?: unknown[]; tapeTable?: Song['tapeTable'];
+  userSamples?: { index: number; right?: string | undefined; wrap?: boolean | undefined; zone?: SampleZone | undefined }[];
+}
 
 /** a scene's music (names.js): tracks playing notes, how full, whether the drums play */
 interface SceneMeasure { n: number; fill: number; drums: boolean }
@@ -251,13 +293,24 @@ interface S88NamesApi {
 /** ui/os/doc/fold.js: window.S88Fold */
 interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: number): T; MAX: number }
 /** ui/os/doc/sends-to-buses.js: window.S88SendsToBuses */
+interface BusSendSlot { type?: string | undefined; on?: number | undefined; name?: string | undefined; ret?: number | undefined; feed?: number | undefined; boost?: number | undefined; mix?: number | undefined; mode?: number | undefined; p?: number[] | undefined }
+interface BusSendHost { sends?: number[] | undefined; sendPre?: number[] | undefined }
+interface BusLike { name?: string | undefined; color?: string | undefined; level?: number | undefined; out?: number | undefined; sends?: number[] | undefined; sendPre?: number[] | undefined; inserts?: BusSendSlot[] | undefined }
+interface BusSoundHolder { patch?: { strip?: BusSendHost | null | undefined; ops?: { out?: number | undefined }[] | undefined } | null | undefined; kit?: ({ strip?: BusSendHost | null | undefined; ops?: { out?: number | undefined }[] | undefined } | null | undefined)[] | null | undefined }
+interface BusTrackLike extends BusSoundHolder { out?: number | undefined; roomOut?: number | undefined; vca?: number | undefined; auxOut?: number[] | undefined; sends?: number[] | undefined; sendPre?: number[] | undefined; sounds?: (BusSoundHolder | null | undefined)[] | null | undefined; mixWas?: { was?: object | null | undefined; set?: object | null | undefined } | null | undefined }
+interface BusSongLike { v?: number | undefined; buses?: BusLike[] | null | undefined; groups?: (BusLike | null | undefined)[] | null | undefined; fx?: (BusSendSlot | null | undefined)[] | null | undefined; fxOrder?: number[] | null | undefined; fxPin?: number | undefined; tracks?: (BusTrackLike | null | undefined)[] | undefined; scenes?: (object | null | undefined)[] | null | undefined; perform?: object | null | undefined; tapeTable?: BusSendHost | null | undefined; automation?: ({ target?: { module?: string | undefined; k?: number | undefined; param?: string | undefined; lo?: number | undefined; hi?: number | undefined } | null | undefined } | null | undefined)[] | null | undefined; stage?: { bus?: number | undefined } | null | undefined; mixWas?: { was?: object | null | undefined; set?: object | null | undefined } | null | undefined }
 interface S88SendsToBusesApi {
-  toBuses(s: any): any; asBuses<T>(s: T): T; follow(s: any, next: any[], map: (g: number) => number): Op[]; effect(f: any, type: string): any;
+  toBuses<T extends BusSongLike>(s: T): T & { buses: BusLike[] };
+  asBuses<T extends BusSongLike>(s: T): T & { buses: BusLike[] };
+  follow(s: BusSongLike, next: readonly (BusLike | undefined)[], map: (g: number) => number): Op[];
+  effect<T extends BusSendSlot>(f: T, type: string): T & { mix: number; type: string };
   /** what a bus is for: 'space', 'echo', 'colour' or '' */
-  kindOf(b: any): string;
+  kindOf(b: BusLike | null | undefined): string;
   /** the buses that are only sent to, by number */
-  returns(s: any): number[];
-  like(from: any, to: any): number[]; sent(sends: any, map: number[], n: number): number[]; takeReturns(s: any, from: any): number[];
+  returns(s: BusSongLike): number[];
+  like(from: BusSongLike, to: BusSongLike): number[];
+  sent(sends: readonly number[] | null | undefined, map: readonly number[], n: number): number[];
+  takeReturns(s: BusSongLike, from: BusSongLike): number[];
   NAMES: Record<string, string>;
 }
 /** what the fold-down did to a song (song.fold) */
@@ -283,6 +336,7 @@ interface S88DocApi {
   load(song: SongData | RawSong | string, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
+  receive(ops: Op[], label?: string): boolean;
   seal(): void;
   /** a gesture under one hand: the step it began after, and everything since made one step */
   settle(ops: Op[], step?: HistoryEntry): boolean;
@@ -360,7 +414,7 @@ interface S88EditsApi {
   /** PLAYS INTO: the track whose instrument t plays (-1 its own), the tracks that play into t, why t cannot play into to, and the change */
   tempoFactors(s: Pick<Song, 'bpm' | 'tempo'>): [number, number];
   tempoTo(s: Pick<Song, 'bpm' | 'tempo' | 'sections'>, bpm: number, cell?: number | null, current?: Pick<Song, 'bpm' | 'tempo'>): Op[];
-  playsInto(s: Song, t: number): number; handsOf(s: Song, t: number): number[]; whyNotInto(s: Song, t: number, to: number, set?: boolean): string; playInto(s: Song, t: number, to: number): Op[];
+  playsInto(s: Song, t: number): number; handsOf(s: Song, t: number): number[]; whyNotInto(s: { tracks: Track[]; limits?: Song['limits'] }, t: number, to: number, set?: boolean): string; playInto(s: Song, t: number, to: number): Op[];
   moveTrack(s: Song, from: number, to: number): Op[];
   // track sounds
   setPc(s: Song, k: number, t: number, v: number): Op[];
@@ -471,9 +525,9 @@ interface S88EditsApi {
 interface SchemaBase { def?: unknown; nullable?: boolean; bool?: boolean }
 interface NumNode extends SchemaBase { t: 'int' | 'num'; min: number; max: number }
 interface StrNode extends SchemaBase { t: 'str'; max: number }
-interface EnumNode extends SchemaBase { t: 'enum'; list: unknown[] }
+interface EnumNode extends SchemaBase { t: 'enum'; list: readonly unknown[]; also?: (v: unknown) => boolean }
 /** a name of a list, or anything else that ok() says is one: a chord's kind, a scale */
-interface KindNode extends SchemaBase { t: 'kind'; list: unknown[]; ok(v: unknown): boolean }
+interface KindNode extends SchemaBase { t: 'kind'; list: readonly unknown[]; ok(v: unknown): boolean }
 interface ObjNode extends SchemaBase { t: 'obj'; fields: Record<string, SchemaNode>; req?: string[]; open?: boolean; /** what each entry of an open one is, whatever its name */ each?: SchemaNode }
 interface ArrNode extends SchemaBase { t: 'arr'; item: SchemaNode; min: number; max: number }
 interface AnyNode extends SchemaBase { t: 'any' }
@@ -481,16 +535,19 @@ interface OrNode extends SchemaBase { t: 'or'; alts: SchemaNode[] }
 type SchemaNode = NumNode | StrNode | EnumNode | KindNode | ObjNode | ArrNode | AnyNode | OrNode;
 /** ui/os/doc/schema.js: window.S88Schema. The nodes by name (S.song, S.track, S.note ...) and what reads them. */
 interface S88SchemaApi {
-  inputError(s: RawSong | (SongData & { labs?: unknown }) | null | undefined): string;
-  song: SchemaNode; VERSION: number;
+  inputError(s: unknown): string;
+  song: ObjNode; MIN_VERSION: number; VERSION: number;
   at(path: Path, node?: SchemaNode): SchemaNode | null;
   def(n: SchemaNode): unknown;
-  check(n: SchemaNode, v: any, path?: Path, errs?: string[]): string[];
+  check(n: SchemaNode, v: unknown, path?: Path, errs?: string[]): string[];
   invariants(s: SongData | RawSong, errs?: string[]): string[];
   /** the same, of a song that nobody writes in: only what is new in it is looked at */
   holds(s: SongData | RawSong): string[];
   validate(song: SongData | RawSong): string[];
-  checkOp(doc: SongData, op: Op): string[];
+  /** The answer forgets the sounds that this song added. */
+  openSounds(song: Song, keep?: boolean): () => void;
+  checkOp(doc: SongData, op: Op, start?: SongData): string[];
+  checkRemote(next: Song, prev: Song): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;
@@ -552,8 +609,11 @@ declare var S88Cells: {
   steps(tr: Track): number;
   [key: string]: any;
 };
+/** ui/os/doc/recordings.js: built-in sound files shipped with the program */
+interface BuiltInRecording { id: number; name: string; title: string; file: string; rate: number; says: string; by: string; source: string; licence: string }
+interface S88RecordingsApi { list: BuiltInRecording[]; of(id: number): BuiltInRecording | null; named(name: string): BuiltInRecording | null }
+declare var S88Recordings: S88RecordingsApi;
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
-declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 interface ClipTakes { rate(id: number): number; len(id: number): number }
 interface ClipClock { secs(step: number): number; step(sec: number): number; even: number }
 interface ClipGeo {
@@ -598,9 +658,104 @@ interface S88ClipsApi {
   tidy(c: AudioClip): AudioClip;
 }
 declare var S88Clips: S88ClipsApi;
-declare var S88Sung: Record<string, any>;
+/** ui/os/doc/sung.js: pitch-edited notes in a vocal recording (clip.sung) */
+type SungSettingKey = 'drift' | 'vib' | 'bend' | 'gain' | 'throat';
+interface SungNote { a: number; b: number; was: number; to?: number; drift?: number; vib?: number; bend?: number; gain?: number; throat?: number; start?: number; end?: number }
+interface SungNoteInput { a: number; b: number; was: number; to?: number | null; drift?: number | null; vib?: number | null; bend?: number | null; gain?: number | null; throat?: number | null; start?: number | null; end?: number | null }
+interface SungCurve { hop: number; from: number; semis: (number | null)[]; loud: number[] }
+interface S88SungApi {
+  MOST: number;
+  SETTINGS: Record<SungSettingKey, [number, number, number]>;
+  tidy(n: SungNoteInput): SungNote;
+  notes(clip: { sung?: { notes?: SungNote[] } } | null | undefined): SungNote[];
+  put<C extends { sung?: { v: number; notes: SungNote[] } }>(clip: C, list: readonly SungNoteInput[]): C;
+  found<C extends { sung?: { v: number; notes: SungNote[] } }>(clip: C, list: readonly { a: number; b: number; was: number }[], from: number, len: number): C;
+  start(n: SungNote): number;
+  end(n: SungNote): number;
+  pitch(n: SungNote): number;
+  edited(n: SungNote): boolean;
+  played(clip: { sung?: { notes?: SungNote[] } } | null | undefined, from: number, len: number): number[];
+  change(list: readonly SungNote[], idx: Iterable<number>, fn: (n: SungNote, i: number) => SungNoteInput): SungNote[];
+  keyPitch(t: Tuning, key: number, n: number): number | null;
+  nearest(pitches: readonly number[], p: number): number;
+  stepped(pitches: readonly number[], p: number, by: number): number;
+  snap(list: readonly SungNote[], idx: Iterable<number>, pitches: readonly number[], amount?: number, drift?: number | null): SungNote[];
+  tuned(list: readonly SungNote[], pitches: readonly number[]): number;
+  set(list: readonly SungNote[], idx: Iterable<number>, to: Partial<SungNoteInput>): SungNote[];
+  reset(list: readonly SungNote[], idx: Iterable<number>): SungNote[];
+  time(list: readonly SungNote[], i: number, from: number | null | undefined, to: number | null | undefined, all: number, least?: number): SungNote[];
+  shift(list: readonly SungNote[], idx: Iterable<number>, by: number, all: number): SungNote[];
+  quantise(list: readonly SungNote[], idx: Iterable<number>, line: (frame: number) => number, amount: number, all: number, least?: number): SungNote[];
+  split(list: readonly SungNote[], i: number, at: number, middle?: ((a: number, b: number) => number | null) | null, least?: number): readonly SungNote[];
+  sungAt(n: SungNote, f: number): number;
+  join(list: readonly SungNote[], idx: Iterable<number>, middle?: ((a: number, b: number) => number | null) | null): SungNote[];
+  remove(list: readonly SungNote[], idx: Iterable<number>): SungNote[];
+  span(curve: SungCurve, a: number, b: number): [number, number];
+  middle(curve: SungCurve | null | undefined, a: number, b: number): number | null;
+  loudest(curve: SungCurve | null | undefined, a: number, b: number): number | null;
+}
+declare var S88Sung: S88SungApi;
+/** ui/os/doc/freeform.js: linear free-form track math */
+interface FreeFormSong { bpm?: number; tempo?: { bar: number; bpm: number; to?: string }[] }
+interface FreeClipNote { t: number; dur: number; pitch: number; vel: number; chan: number; bend: number }
+interface FreeClipCc { t: number; cc: number; val: number }
+interface FreeClip {
+  id: string; start: number; dur: number; offset: number; rate: number; pitchSemi: number; gainDb: number;
+  fadeIn: number; fadeOut: number; fadeCurve: string; warpPts: [number, number][]; loop: number; mute: number;
+  media: number; notes: FreeClipNote[]; cc: FreeClipCc[]; name: string; color: string;
+}
+interface FreeMarker { id: string; name: string; timeBase: string; at: number; color: string }
+interface S88FreeFormApi {
+  TIME_BASES: string[]; FREE_KINDS: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
+  beatsToSeconds(beats: number, song?: FreeFormSong | null): number;
+  secondsToBeats(sec: number, song?: FreeFormSong | null): number;
+  formatSmpte(sec: number, fps?: number): string;
+  formatSeconds(sec: number): string;
+  formatBeats(beats: number): string;
+  formatTime(val: number, timeBase: string, song?: FreeFormSong | null, fps?: number): string;
+  toSeconds(val: number, timeBase: string, song?: FreeFormSong | null): number;
+  fromSeconds(sec: number, timeBase: string, song?: FreeFormSong | null): number;
+  clipSongRange(clip: Pick<FreeClip, 'start' | 'dur'>, timeBase: string, song?: FreeFormSong | null): { startSec: number; endSec: number; durSec: number; startBeat: number; endBeat: number; durBeat: number };
+  normalizeWarpPts(pts: unknown): [number, number][];
+  warpSrcToDst(pts: readonly [number, number][] | null | undefined, src: number): number;
+  warpDstToSrc(pts: readonly [number, number][] | null | undefined, dst: number): number;
+  fadeGain(t: number, dur: number, fadeIn?: number, fadeOut?: number, curve?: string): number;
+  newId(prefix?: string): string;
+  tidyClip(raw?: Partial<FreeClip> | null): FreeClip;
+  moveClip(clip: FreeClip, start: number): FreeClip;
+  resizeClip(clip: FreeClip, start: number | null | undefined, dur: number | null | undefined, offset?: number | null): FreeClip;
+  splitClip(clip: FreeClip, at: number): FreeClip[];
+  convertClipTimeBase(clip: FreeClip, fromTB: string, toTB: string, song?: FreeFormSong | null): FreeClip;
+  makeMarker(raw?: Partial<FreeMarker>): FreeMarker;
+  markerToSeconds(marker: Pick<FreeMarker, 'at' | 'timeBase'>, song?: FreeFormSong | null): number;
+}
+declare var S88FreeForm: S88FreeFormApi;
 /** the lines a pitch is drawn to (ui/os/doc/lock.js), and what is drawn on the sheet as notes (chalk.js) */
-declare var S88Heard: Record<string, any>;
+interface HeardChordSpan { id: string; to: number; symbol: string }
+interface HeardPassPlace { from: number; first: number; last: number; symbol: string }
+interface HeardPass {
+  index: number; count: number; length: number; from: number; different: boolean;
+  first?: number; last?: number; symbol?: string; next?: HeardPassPlace; previous?: HeardPassPlace | null;
+}
+interface HeardView {
+  on: boolean; from: number;
+  step(i: number): number;
+  heard(i: number, n: number, o?: number): number;
+  read(q: Note | undefined): Note;
+  write(i: number, n: number, o?: number): { n: number; off: number };
+  written(notes: Note[] | undefined): { notes: Note[]; missed: boolean };
+  pattern(p: Pattern): Pattern;
+  symbol(i: number): string;
+  nearest(i: number, n: number): number;
+}
+interface S88HeardApi {
+  follows(tr: Track | null | undefined): boolean;
+  pass(s: Song, tr: Track, len: number, k: number, bar?: number): HeardPass;
+  view(s: Song, tr: Track, from: number, each?: number): HeardView;
+  table(s: Song): HeardChordSpan[] | null;
+  sounds(s: Song, tr: Track, spans: HeardChordSpan[] | null | undefined, anchor: number, at: number, n: number, made?: unknown): number;
+}
+declare var S88Heard: S88HeardApi;
 declare var S88Lock: Record<string, any>;
 declare var S88ChordMove: { after(was: Song, is: Song): Op[]; drawnAnew(was: Song, is: Song, ops: Op[]): Op[]; doubled(s: Song): number[]; goes(tr: Track): boolean };
 interface SectionCutSpan { sc: Scene | undefined; at: number; size?: number }
@@ -635,6 +790,7 @@ declare var S88Zip: S88ZipApi;
 declare var S88SectionCut: S88SectionCutApi;
 declare var S88Chalk: Record<string, any>;
 declare var S88Doc: S88DocApi;
+declare var S88_FROZEN: boolean | undefined;
 declare var S88Automata: S88AutomataApi;
 declare var S88SubLife: S88SubLifeApi;
 declare var S88SubTypes: S88SubTypesApi;

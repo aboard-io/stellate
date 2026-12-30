@@ -119,6 +119,21 @@ const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if
 const handAt = (c, hand) => { const h = window.S88Piece.hands(c.s, U.track); return h.left < 0 || h.right < 0 || hand && !/^(left|right)$/.test(hand) ? -1 : hand ? /** @type {any} */ (h)[hand] : h.left === U.track ? h.right : h.left; };
 /** @param {CommandCtx} c @param {CommandArgs} a */
 const presetRoom = (c, a) => {
+  if (['patch','kit','op','pad'].includes(a.for)) {
+    const t=a.t??U.track;
+    if (!c.s.tracks[t]) return 'Select a track first.';
+    const item=A.presetPicker(a).named(a.name);
+    if (item) {
+      const ops=A.presetOps(a,item.rec);
+      if (!ops.length) return 'Select a sound first.';
+      for (const op of ops) {
+        const issue=window.S88Schema.checkOp(c.s,op)[0];
+        if (issue) return issue;
+      }
+    }
+  }
+  if (a.for === 'voice' && !A.hasVoice?.(c)) return 'Select a singer first.';
+  if (a.for === 'pad' && M.song.tracks[a.t ?? U.track]?.mode !== 3) return 'Select a drum track first.';
   if (a.for === 'insert' && a.slot != null && (a.slot < 0 || a.slot >= 15)) return 'The grid holds 15 effects.';
   if (a.for === 'fx' && !c.s.buses?.[a.slot] && (c.s.buses || []).length >= M.MAX_BUSES) return 'A song has ' + M.MAX_BUSES + ' buses at most';
   return '';
@@ -229,9 +244,9 @@ C.defs('global', [
       else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name, mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },
   { id: 'track.duplicate', args: { t: 'int?' }, whyNot: 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'DUPLICATE TRACK', icon: 'dup', requires: ['tracks.room'], tip: 'Duplicate the selected track, or track t', gen: () => ({}), run: (c, a) => A.dupTrack(a.t ?? c.t) },
-  { id: 'track.remove', args: { t: 'int?' }, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track, or track t', gen: () => ({}), run: (c, a) => { A.removeTrack(a.t ?? c.t); } },
+  { id: 'track.remove', args: { t: 'int?' }, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track, or track t', gen: () => ({}), run: (c, a) => A.removeTrack(a.t ?? c.t) },
   { id: 'track.move', args: { from: 'int', to: 'int' }, label: 'MOVE TRACK', icon: 'hand', tip: 'Reorder the tracks', when: (c, a) => a.from !== a.to && !!c.s.tracks[a.from] && !!c.s.tracks[a.to],
-    gen: (c, r) => c.s.tracks.length > 1 ? { from: Math.floor(r() * c.s.tracks.length), to: Math.floor(r() * c.s.tracks.length) } : null, run: (c, a) => { A.moveTrack(a.from, a.to); } },
+    gen: (c, r) => c.s.tracks.length > 1 ? { from: Math.floor(r() * c.s.tracks.length), to: Math.floor(r() * c.s.tracks.length) } : null, run: (c, a) => A.moveTrack(a.from, a.to) },
   // any change to the song that has no command of its own: a list of changes, checked against the song's shape as every edit is
   { id: 'song.edit', args: { ops: 'list', label: 'str?' }, label: (c, a) => a.label || 'CHANGE THE SONG', noIcon: 'a change', tip: 'Make a list of changes to the song in one step',
     when: (c, a) => Array.isArray(a.ops) && a.ops.length > 0 && a.ops.every((/** @type {any} */ o) => !!o && Array.isArray(o.path) && (o.op === 'set' || o.op === 'splice')), whyNot: 'Give a list of changes', gen: (c, r) => ({ ops: [O.set(['bpm'], 60 + Math.floor(r() * 100))] }), run: (c, a) => a.ops },
@@ -401,12 +416,12 @@ M.onEngineOps = (ops, label) => {
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
 M.onEngineSong = (song, label) => Doc.engineSong(song, label, !label || label === 'RECORDED' ? A.takes?.id() : 0);
-M.onHostSong = song => { C.exec('song.load', { song, fresh: true }); };
+M.onHostSong = song => C.exec('song.load', { song, fresh: true }) !== false;
 M.standing = Doc.standing;
 M.follow = window.S88Ops.follow;
 M.whos = Doc.whos;
 Doc.listeners.push((why,ops,_,news) => {
-  M.mic.check(ops);
+  M.mic?.check?.(ops);
   if (!news?.played && ['user', 'undo', 'redo'].includes(why)) M.modelEdits?.(ops, why === 'undo');
 });
 M.onSongChanged = () => {};
@@ -417,7 +432,7 @@ M.onSongChanged = () => {};
 /** the smallest changes that do what some changes do: a list or a record put back with one thing in it different is that one thing @param {Op[]} ops @returns {Op[]} */
 const least = ops => {
   /** @type {Op[]} */ const out = []; let d = M.song;
-  for (const op of ops) { if (op.op === 'set') { const was = O.get(d, op.path), v = /** @type {any} */ (op).value; if (was !== undefined && was && v && typeof was === 'object' && typeof v === 'object') O.diff(was, v, op.path, out); else if (!O.equal(was, v)) out.push(op); } else out.push(op); if (ops.length > 1) d = O.applyAll(d, O.clone([op])); }
+  for (const op of ops) { if (op.op === 'set' && !O.isSoundLoad(op)) { const was = O.get(d, op.path), v = /** @type {any} */ (op).value; if (was !== undefined && was && v && typeof was === 'object' && typeof v === 'object') O.diff(was, v, op.path, out); else if (!O.equal(was, v)) out.push(op); } else out.push(op); if (ops.length > 1) d = O.applyAll(d, O.clone([op])); }
   return out;
 };
 let together = 0;
@@ -462,7 +477,7 @@ A.editBy = (ops, label, merge, more) => {
   const few = small.length > 1 && small.length <= 4 && small.every(o => o.op === 'set');
   /** @type {ExecOpts} */ const o = { label, merge: merge || (few ? 'together:' + ++together : null), ...(more || {}) };
   // (each found before any is run: a change is made by its commands whole, or by song.edit whole)
-  if ((small.length === 1 && small[0].op === 'set') || (few && small.every(p => C.settersOf(p.path, /** @type {any} */ (p).value).length))) {
+  if (!small.some(O.isSoundLoad) && ((small.length === 1 && small[0].op === 'set') || (few && small.every(p => C.settersOf(p.path, /** @type {any} */ (p).value).length)))) {
     let left = small;
     for (const p of small) {
       const { path, value } = /** @type {any} */ (p), same = (/** @type {Op[]} */ done) => { const all = least(done); return all.length === 1 && all[0].op === 'set' && O.equal(all[0].path, path) && O.equal(/** @type {any} */ (all[0]).value, value); };

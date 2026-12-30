@@ -44,11 +44,13 @@ export interface TheoryMark {
   readonly text: string;
 }
 
+/** Whether the music passed the selected rules and the marks they produced. */
 export interface CheckResult {
   readonly ok: boolean;
   readonly marks: readonly TheoryMark[];
 }
 
+/** Named theory rules and the sets that group them for checking. */
 interface Rules {
   readonly RULES: Readonly<Record<string, string>>;
   readonly RULESETS: Readonly<Record<string, {
@@ -57,9 +59,12 @@ interface Rules {
   }>>;
 }
 
+/** A sequence of pattern notes for one voice. */
 type Line = readonly PatternNote[];
+/** Four ordered note lines for part writing. */
 export type FourVoices = readonly [Line, Line, Line, Line];
 
+/** The fixed melody and counterpoint line with optional species, key and scale. */
 export interface CounterpointInput {
   readonly cf: Line;
   readonly cp: Line;
@@ -68,6 +73,7 @@ export interface CounterpointInput {
   readonly scale?: string;
 }
 
+/** A suggested pitch change at step s and the reason for it. */
 export interface CounterpointMend {
   readonly s: number;
   readonly from: number;
@@ -75,6 +81,7 @@ export interface CounterpointMend {
   readonly text: string;
 }
 
+/** A chord analysis returned by the harmony recognizer. */
 export interface IdentifiedChord {
   readonly root: number;
   readonly q: string;
@@ -154,6 +161,7 @@ export declare const Harmony: Rules & {
   }): CheckResult;
 };
 
+/** A chord spanning l steps from step s, with its root and chord tones. */
 export interface BassChord {
   readonly s: number;
   readonly l: number;
@@ -162,6 +170,7 @@ export interface BassChord {
   readonly name: string;
 }
 
+/** Check a bass line against timed chords and a selected rule set. */
 export declare const Bass: Rules & {
   check(input: {
     readonly bass: Line;
@@ -172,6 +181,7 @@ export declare const Bass: Rules & {
   }): CheckResult;
 };
 
+/** Check drum hits against rhythmic rules for a pattern of the given length and swing. */
 export declare const Drums: Rules & {
   check(input: {
     readonly hits: readonly { s: number; n: number; v?: number }[];

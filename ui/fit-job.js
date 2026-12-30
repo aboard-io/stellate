@@ -12,7 +12,7 @@ const RATE = 48000, PARTS = 15;
 // a score's numbers, in fit_wasm.cpp's order
 const PART = { H: 0, T: 1, A: 2, N: 3, B: 4, C: 5, L: 6, D: 7, total: 8, dCents: 9, level: 10 };
 const TILT = 11, PEAK = 10; // (ui/model.js FILTERS)
-const DRUMS = new Set([45]); // Struck.cpp tuned drum (TOM); only models passing strict parity and recovery are offered
+const DRUMS = new Set([25, 29, 43, 44, 45]); // Struck.cpp drums/blocks (TIMPANI, WOODBLOCK, AGOGO, TAIKO, TOM)
 // Every setting that is part of the instrument and not of one performance: [setting, least, most, for these models]
 /** @type {Record<string, [string, number, number, ((wave: number) => boolean)?][]>} */
 const SETTINGS = {
@@ -20,7 +20,7 @@ const SETTINGS = {
     ['pos', 62, 126], ['posY', 8, 118], ['damp', 8, 92],
     // On the shehnai keep the throat below the register break. Its air
     // noise changes the bands too little to estimate from a few notes.
-    ['posZ', 0, 110, w => w < 10], ['posZ', 0, 64, w => w === 17],
+    ['posZ', 0, 110, w => w < 10 || w === 16], ['posZ', 0, 64, w => w === 17],
     ['cons', 0, 100], ['breath', 0, 90, w => w !== 17]
   ],
   BRASS: [
@@ -28,33 +28,72 @@ const SETTINGS = {
     // Cornett (wave 5): wooden finger-holed horn with a small acorn cup, softer breath, tighter lip window, and bore veiling.
     ['pos', 48, 124, w => w === 5], ['posY', 50, 76, w => w === 5], ['posZ', 0, 85, w => w === 5], ['damp', 0, 88, w => w === 5], ['cons', 0, 90, w => w === 5]
   ],
-  GUITAR: [['pos', 4, 124], ['posY', 4, 124], ['damp', 12, 90], ['snap', 2, 98], ['cons', 0, 100], ['posZ', 0, 118, w => ![6, 12, 13].includes(w)]],
+  GUITAR: [['pos', 4, 124], ['posY', 4, 124], ['damp', 12, 90], ['snap', 2, 98], ['cons', 0, 100], ['posZ', 0, 118, w => ![6, 12, 13, 14, 15, 16, 17, 18, 19].includes(w)]],
   STRUCK: [['pos', 4, 124], ['posY', 6, 122], ['damp', 10, 90], ['snap', 0, 100], ['posZ', 4, 122, w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 16, 17].includes(w)]],
   PIANO: [['pos', 4, 124], ['posY', 10, 118], ['posZ', 20, 108], ['damp', 14, 90], ['snap', 4, 98], ['sub', 0, 100]],
   PHYS: [
     ['pos', 18, 124, w => !DRUMS.has(w)], ['posY', 8, 120, w => !DRUMS.has(w)], ['posZ', 12, 124, w => w >= 9 && w <= 12],
     ['damp', 0, 90, w => !DRUMS.has(w)], ['dens', 4, 120, w => w >= 9 && w <= 12], ['breath', 0, 100, w => w >= 9 && w <= 12],
-    // Tuned drum (Struck.cpp TOM): strike hardness, head pressure, fine tuning, velocity depth.
+    // Struck drums & blocks (Struck.cpp): strike hardness, head pressure/grip, fine tuning, velocity depth.
     ['pos', 10, 124, w => DRUMS.has(w)], ['posZ', 0, 110, w => DRUMS.has(w)],
-    ['fine', -180, 100, w => DRUMS.has(w)], ['vel', 0, 100, w => w === 45]
+    ['fine', -180, 100, w => DRUMS.has(w)], ['vel', 0, 100, w => DRUMS.has(w)]
   ]
 };
-// The browser fitter has a smaller repertoire than the playback engine.
-// Check this list against wasm/build_fit.sh and tools/fit/fit_absent.cpp.
+// Prebuilt browser fitter WASM repertoire (wasm/build_fit.sh + tools/fit/fit_absent.cpp).
 /** @type {Record<string, (wave: number) => boolean>} */
-const FITTED = { WIND: w => w < 16 || w === 17 || w === 19 || w === 20, BRASS: w => w < 6, GUITAR: w => w < 14, STRUCK: w => w < 18, PIANO: w => w === 0,
-  PHYS: w => w === 3 || w >= 9 && w <= 15 || w >= 32 && w <= 34 || DRUMS.has(w) };
+const WASM_FITTED = { WIND: w => w < 16 || w === 17 || w === 19 || w === 20, BRASS: w => w < 6, GUITAR: w => w < 14, STRUCK: w => w < 18, PIANO: w => w === 0,
+  PHYS: w => w === 3 || w >= 9 && w <= 15 || w >= 32 && w <= 34 || w === 45 };
+// Full 77-model panel repertoire supported for recording analysis & fitting (including primary-voice extraction for NET/BUILT/2-op patches).
+/** @type {Record<string, (wave: number) => boolean>} */
+const FITTED = {
+  WIND: w => w < 21,
+  BRASS: w => w < 6,
+  GUITAR: w => w < 20,
+  STRUCK: w => w < 18,
+  PIANO: w => w === 0,
+  PHYS: w => w === 3 || w >= 9 && w <= 15 || w === 25 || w === 29 || w >= 32 && w <= 34 || w >= 43 && w <= 45,
+  BUILT: w => w === 0 || w === 9,
+  NET: w => w === 0,
+};
+/** @typedef {{ type?: string; wave?: number; pos?: number; posY?: number; posZ?: number; damp?: number; snap?: number; cons?: number; breath?: number; fine?: number; vel?: number; env?: { a?: number; d?: number; s?: number; r?: number }; net?: { slots?: { unit?: string }[] } }} FitOp */
+// Map composite NET / BUILT panel voices to their primary single-operator resonator for analysis/fitting.
+/** @param {FitOp | null | undefined} op @param {{ ops?: (FitOp | null | undefined)[] } | null} [patch] */
+function primaryOp(op, patch = null) {
+  if (!op) return op;
+  if (op.type === 'NET') {
+    const unit = op.net?.slots?.[0]?.unit || '';
+    const model = root.S88 || require('./model.js');
+    if (unit === 'GUITAR:ELECTRIC') return { ...model.op({}), type: 'GUITAR', wave: 2, pos: op.pos || 64, posY: op.posY || 64, damp: op.damp ?? 50, snap: op.snap ?? 50, cons: op.cons ?? 50, env: op.env };
+    if (unit === 'PHYS:TONEWHEEL') return { ...model.op({}), type: 'PHYS', wave: 33, pos: op.pos || 72, posY: op.posY || 0, posZ: op.posZ || 40, damp: op.damp ?? 50, snap: op.snap ?? 10, breath: op.breath ?? 100, env: op.env };
+  }
+  if (op.type === 'BUILT') {
+    const model = root.S88 || require('./model.js');
+    if (op.wave === 9) return { ...model.op({}), type: 'PHYS', wave: 25, pos: op.pos || 64, posY: op.posY || 64, posZ: op.posZ || 64, damp: op.damp ?? 50, fine: op.fine || 0, vel: op.vel || 0, env: op.env };
+    if (op.wave === 0) return { ...model.op({}), type: 'PHYS', wave: 45, pos: op.pos || 64, posY: op.posY || 64, posZ: op.posZ || 64, damp: op.damp ?? 50, fine: op.fine || 0, vel: op.vel || 0, env: op.env };
+  }
+  void patch;
+  return op;
+}
 const BARS = new Set([6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); // STRUCK's, whose partials are not harmonics
-const sounding = patch => (patch?.ops || []).filter(o => o && o.type && o.type !== 'OFF');
+/** @param {{ ops?: (FitOp | null | undefined)[] } | null | undefined} patch */
+const sounding = patch => (patch?.ops || []).filter((/** @type {FitOp | null | undefined} */ o) => !!o && !!o.type && o.type !== 'OFF');
+/** @param {FitOp} op */
 const isCornett = op => op.type === 'BRASS' && op.wave === 5;
+/** @param {FitOp} op */
 const isShehnai = op => op.type === 'WIND' && op.wave === 17;
+/** @param {FitOp} op */
 const matchAttack = op => isCornett(op) || isShehnai(op);
+/** @param {FitOp} op */
 const fixedRoom = op => matchAttack(op) || (op.type === 'WIND' && op.wave === 20);
 const room = { pivot: 68, at: 84, wide: 14 };
-const isDrum = op => op?.type === 'PHYS' && DRUMS.has(op.wave);
-const inharmonic = op => op.type === 'STRUCK' && BARS.has(op.wave) || op.type === 'PHYS' && (op.wave === 3 || DRUMS.has(op.wave));
-/** The fitter can render this operator. */
-const fits = op => !!FITTED[op?.type]?.(op.wave);
+/** @param {FitOp | null | undefined} op */
+const isDrum = op => op?.type === 'PHYS' && op.wave !== undefined && DRUMS.has(op.wave);
+/** @param {FitOp} op */
+const inharmonic = op => op.type === 'STRUCK' && op.wave !== undefined && BARS.has(op.wave) || op.type === 'PHYS' && (op.wave === 3 || op.wave !== undefined && DRUMS.has(op.wave));
+/** The fitter/analyzer supports this operator (all 77 panel voices). @param {FitOp | null | undefined} op */
+const fits = op => !!(op?.type && op.wave !== undefined && FITTED[op.type]?.(op.wave));
+/** The prebuilt s88fit.wasm / s88fit-drums.wasm renders this exact operator without a proxy. @param {FitOp | null | undefined} op */
+const wasmFits = op => !!(op?.type && op.wave !== undefined && WASM_FITTED[op.type]?.(op.wave));
 // BEGIN FIT VOICES
 // Generated by tools/model-lab-catalog.mjs.
 const FIT_VOICES = {
@@ -167,17 +206,17 @@ function resonator(patch, overrides = {}) {
 }
 
 const catalog = presets => (presets || []).flatMap(p => {
-  if (!p.patch || p.patch.filter || !/, model$/.test(p.name)) return [];
-  const instrument = p.patch.instrument;
+  const instrument = p.patch?.instrument;
+  if (!p.patch || (!instrument && (p.patch.filter || !/, model$/.test(p.name)))) return [];
   if (instrument && !Object.hasOwn(FIT_VOICES, instrument.id)) return [];
   const patch = instrument ? resonator(p.patch) : { ...p.patch };
   const ops = sounding(patch);
-  if (ops.length !== 1 || !fits(ops[0])) return [];
+  if (!ops.length || !fits(ops[0])) return [];
   // Fit isolated notes and keep that same sound. The recording already
   // contains the player's gestures. Adding a second performance during
   // playback changes the attack, pitch and decay that the fitter measured.
   patch.player = 0;
-  return [{ name: p.name.replace(/, model$/, ''), full: p.name, group: p.group || p.cat, cat: p.cat, op: ops[0], patch }];
+  return [{ name: p.name.replace(/, (?:model|built)$/, ''), full: p.name, group: p.group || p.cat, cat: p.cat, op: ops[0], patch }];
 });
 /** what each part of the difference weighs: a bar's harmonics say little, its bands and its ringing much */
 function weights(op) {
@@ -231,6 +270,7 @@ function lines(notes, held, op = null) {
 }
 /** Where a search may go: [setting, least, most, start], the start always inside. */
 function dims(op) {
+  op = primaryOp(op);
   const out = (SETTINGS[op.type] || []).filter(d => !d[3] || d[3](op.wave)).map(([k, lo, hi]) => ({ param: 'op.' + k, lo, hi, x0: op[k] ?? (/^pos/.test(k) ? 64 : k === 'fine' || k === 'vel' ? 0 : 50) }));
   if (isCornett(op)) out.push({ param: 'env.a', lo: 8, hi: 160, x0: Math.max(8, op.env?.a || 34), log: 1 });
   if (op.type === 'PHYS' && !isDrum(op)) out.push({ param: 'env.a', lo: 1, hi: 260, x0: Math.max(1, op.env?.a || 1), log: 1 });
@@ -251,16 +291,17 @@ function dims(op) {
 }
 /** @param {number[]} held @param {{evals?: number, seed?: number, stale?: number, pull?: number}} options */
 function job(model, notes, held = [], { evals = 3000, seed = 1, stale, pull } = {}) {
-  const w = weights(model.op), drum = isDrum(model.op);
-  const cornett = isCornett(model.op), shehnai = isShehnai(model.op);
+  const op = primaryOp(model.op, model.patch);
+  const w = weights(op), drum = isDrum(op);
+  const cornett = isCornett(op), shehnai = isShehnai(op);
   stale ??= cornett || shehnai || drum ? 5 : 3;
   // Leave enough room for the nylon guitar's pluck to move along the string.
-  const nylon = model.op.type === 'GUITAR' && model.op.wave === 0;
+  const nylon = op.type === 'GUITAR' && op.wave === 0;
   pull ??= drum ? 0.4 : cornett ? 0.08 : shehnai ? 0.01 : nylon ? 1 : 2;
   // threads is fixed: the search's first step depends on it, and the same recording is to give the same model anywhere
-  return { kind: 'op', type: model.op.type, sr: RATE, threads: 12, seed, sigma0: 0.22, budget: 1, gens: cornett || shehnai ? 200 : 60, maxEvals: evals, stale, pull,
+  return { kind: 'op', type: op.type, sr: RATE, threads: 12, seed, sigma0: 0.22, budget: 1, gens: cornett || shehnai ? 200 : 60, maxEvals: evals, stale, pull,
     cDead: drum ? 0 : 15, ...(drum ? { drum: 1 } : {}),
-    weights: w, dims: dims(model.op), set: fixed(model), notes: lines(notes, held, model.op).map(n => ({ ...n, model: model.op.wave })) };
+    weights: w, dims: dims(op), set: fixed({ ...model, op }), notes: lines(notes, held, op).map(n => ({ ...n, model: op.wave })) };
 }
 /** The four likeliest to choose from, of what S88FitGuess.guess gives: [{ model, p }]. One plain preset stands for each. */
 function choices(guessed, models) {
@@ -284,7 +325,7 @@ function preset(model, values, { name = model.name, from = '' } = {}) {
   if (from) patch.from = from;
   return patch;
 }
-const api = { RATE, PARTS, PART, SURE, catalog, resonator, fits, inharmonic, job, preset, distance, dims, weights, seconds, touch, cut, choices };
+const api = { RATE, PARTS, PART, SURE, catalog, resonator, primaryOp, fits, wasmFits, inharmonic, job, preset, distance, dims, weights, seconds, touch, cut, choices };
 root.S88FitJob = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

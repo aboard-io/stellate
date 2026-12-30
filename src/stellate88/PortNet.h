@@ -567,39 +567,95 @@ struct SlideTube : Resonator {
 
 // ---------------------------------------------------------------- Bessel, for the membrane
 
-// J_m(x) = (1 / pi) int_0^pi cos(m t - x sin t) dt, by the trapezoidal rule (exact to rounding for a periodic integrand
-// with enough points: 96 for x under 40)
-inline double besselJ(int mm, double xx) {
-    const int n = 96;
-    double s = 0;
-    for (int i = 0; i <= n; ++i) {
-        const double t = PI * i / n, w = (i == 0 || i == n) ? 0.5 : 1;
-        s += w * s88m::cos(mm * t - xx * s88m::sin(t));
-    }
-    return s / n;
-}
-// the k-th positive zero of J_m (k from 1), searched
-inline double besselZeroSearch(int mm, int k) {
-    double x = mm == 0 ? 0.5 : mm, prev = besselJ(mm, x);
-    int found = 0;
-    while (x < 80) {
-        const double xn = x + 0.05, cur = besselJ(mm, xn);
-        if ((prev < 0) != (cur < 0) && xn > 0.1) {
-            double lo = x, hi = xn;
-            for (int i = 0; i < 60; ++i) { const double mid = 0.5 * (lo + hi); if ((besselJ(mm, mid) < 0) == (besselJ(mm, lo) < 0)) lo = mid; else hi = mid; }
-            if (++found == k) return 0.5 * (lo + hi);
-        }
-        x = xn; prev = cur;
-    }
-    return 80;
+#include "DrumTables.h"
+
+constexpr double besselZero(int m, int k) {
+    return m >= 0 && m < 8 && k >= 1 && k <= 6 ? headModes[m * 6 + k - 1].zero : 0;
 }
 
-// the zeros for m 0..7, k 1..6, found once
-inline double besselZero(int mm, int k) {
-    static double tab[8][7];
-    static bool done = false;
-    if (!done) { for (int i = 0; i < 8; ++i) for (int j = 1; j <= 6; ++j) tab[i][j] = besselZeroSearch(i, j); done = true; }
-    return mm < 8 && k >= 1 && k <= 6 ? tab[mm][k] : besselZeroSearch(mm, k);
+inline double strikeShape(int m, double x) {
+    if (x == 0) return m == 0 ? 1 : 0;
+    const int cell = int(x * .25);
+    const auto& a = headShape[m * 8 + cell];
+    const double u = x - (4 * cell + 2);
+    double y = a[14];
+    for (int i = 13; i >= 0; --i) y = y * u + a[i];
+    return y;
+}
+
+// A reusable physical circular drum-head profile (membrane geometry, cavity, rim, snare/brush bed, and tension bend).
+// Kept separate from StruckTables.h skin 29 (TOM / Melodic tom), which is never modified here.
+struct DrumHeadProfile {
+    const char* name;
+    int physId;        // 31..37 for kit mapping (id 35 Brush Snare uses it directly), -1 for standalone hand/world heads
+    double f01;        // base (0,1) Hz (or (1,1) when principal > 0.5)
+    double radius;     // m
+    double sigma;      // kg/m^2
+    double r0;         // default strike radius (0..0.95 of radius)
+    double volume;     // m^3 cavity volume
+    double leak;       // m^3/(Pa s) vent leak
+    double b1;         // 1/s frequency-independent damping
+    double b3;         // damping ~ omega^2
+    double rad0;       // 1/s axisymmetric radiation loss
+    double principal;  // 0: f01 tuned, 1: f11 tuned
+    double harmonic;   // 0..1 pull toward harmonic (m,1) ratios
+    bool kettle;       // sealed air spring enabled
+    double shellHz;    // shell cavity mode Hz (0: disabled)
+    double shellQ;     // shell cavity Q
+    double shellGain;  // shell coupling gain
+    double rimHz;      // hoop/rim mode Hz (0: disabled)
+    double rimQ;       // hoop/rim Q
+    double rimGain;    // rim coupling gain (scaled by strike radius r0^2)
+    double snareGain;  // snare wire / brush bed gain (0: disabled)
+    double snareHz;    // snare wire / brush bandpass Hz
+    double snareQ;     // snare wire / brush bandpass Q
+    double snareTau;   // snare wire / brush decay (s)
+    double bendCents;  // nonlinear tension pitch bend (cents) on hard strike
+    double bendTau;    // tension pitch bend decay (s)
+    bool brush;        // true: brush swish excitation + damped membrane
+    double malletM;    // kg
+    double malletK;    // N/m^p
+    double malletP;    // felt exponent
+    double malletVmax; // m/s
+};
+
+inline const DrumHeadProfile* drumHeadProfiles(int& count) {
+    static constexpr DrumHeadProfile PROFILES[] = {
+        // name           id   f01   rad    sig    r0    vol     leak    b1    b3      rad0  prin  harm  kett   shHz  shQ  shG   rmHz  rmQ  rmG   snG   snHz  snQ  snTau bend  bTau   brush  mM      mK      mP   mV
+        { "kick",         31,  58.0, 0.280, 0.34, 0.20, 0.085, 2.5e-6, 4.2,  6e-9,  12.0, 0.0, 0.00, true,   72.0, 2.6, 0.35,  620, 4.0, 0.08, 0.00, 1800, 0.8, 0.03, 48.0, 0.045, false, 0.035, 1.8e7, 2.1, 3.8 },
+        { "snare",        33, 195.0, 0.178, 0.19, 0.42, 0.014, 1.2e-6, 5.2,  4e-9,   8.0, 0.0, 0.00, true,  340.0, 3.4, 0.28, 1850, 7.5, 0.26, 0.58, 3200, 0.9, 0.09, 26.0, 0.018, false, 0.012, 6.5e7, 2.6, 4.2 },
+        { "brush-snare",  35, 192.0, 0.178, 0.19, 0.48, 0.014, 1.2e-6, 7.5,  6e-9,   9.0, 0.0, 0.00, true,  295.0, 2.8, 0.22, 1950, 5.5, 0.14, 0.92, 4100, 0.6, 0.24, 14.0, 0.022, true,  0.008, 1.4e7, 1.9, 2.6 },
+        { "rack-tom",     36, 142.0, 0.165, 0.24, 0.36, 0.022, 1.8e-6, 2.8,  3e-9,   7.5, 0.0, 0.00, true,  198.0, 3.1, 0.32, 1380, 6.0, 0.18, 0.00, 2200, 0.9, 0.04, 38.0, 0.036, false, 0.018, 3.5e7, 2.4, 3.6 },
+        { "floor-tom",    37,  88.0, 0.203, 0.27, 0.32, 0.048, 2.2e-6, 2.3,  3e-9,   8.5, 0.0, 0.00, true,  116.0, 2.9, 0.36, 1050, 5.5, 0.16, 0.00, 1900, 0.9, 0.04, 42.0, 0.048, false, 0.022, 2.8e7, 2.3, 3.8 },
+        { "conga",        -1, 185.0, 0.145, 0.29, 0.45, 0.028, 3.5e-6, 3.2,  4e-9,   7.0, 0.0, 0.00, true,  245.0, 3.2, 0.30, 1480, 4.8, 0.22, 0.00, 2400, 1.0, 0.03, 35.0, 0.030, false, 0.015, 2.2e7, 2.2, 3.2 },
+        { "bongo",        -1, 295.0, 0.095, 0.22, 0.52, 0.007, 2.5e-6, 4.6,  5e-9,   6.0, 0.0, 0.00, true,  420.0, 3.6, 0.28, 2100, 5.8, 0.26, 0.00, 2800, 1.0, 0.02, 28.0, 0.022, false, 0.010, 4.5e7, 2.5, 3.4 },
+        { "frame-drum",   -1,  92.0, 0.250, 0.21, 0.55, 0.030, 1.0e-5, 2.4,  3e-9,   6.5, 0.0, 0.00, false, 165.0, 2.5, 0.24,  980, 5.0, 0.20, 0.00, 2000, 0.8, 0.03, 18.0, 0.032, false, 0.014, 1.8e7, 2.1, 3.0 },
+        { "surdo",        -1,  66.0, 0.250, 0.31, 0.25, 0.072, 1.2e-6, 1.9,  2e-9,   9.0, 0.0, 0.00, true,   84.0, 2.8, 0.38,  760, 4.8, 0.14, 0.00, 1600, 0.9, 0.04, 52.0, 0.055, false, 0.032, 1.5e7, 2.0, 3.6 },
+        { "taiko",        -1,  68.0, 0.340, 0.48, 0.30, 0.160, 1.5e-6, 2.2,  2e-9,  10.0, 0.0, 0.00, true,   95.0, 2.7, 0.40,  780, 5.2, 0.22, 0.00, 1700, 0.9, 0.05, 44.0, 0.060, false, 0.040, 2.0e7, 2.2, 4.4 },
+        { "timbale",      -1, 240.0, 0.178, 0.20, 0.58, 0.015, 8.0e-6, 3.0,  3e-9,   5.5, 0.0, 0.00, false, 460.0, 4.8, 0.26, 2600, 9.0, 0.55, 0.00, 3600, 1.1, 0.04, 24.0, 0.025, false, 0.011, 8.0e7, 2.8, 4.0 },
+    };
+    count = int(sizeof(PROFILES) / sizeof(PROFILES[0]));
+    return PROFILES;
+}
+
+inline const DrumHeadProfile* drumHeadProfileById(int physId) {
+    int n = 0;
+    const DrumHeadProfile* p = drumHeadProfiles(n);
+    for (int i = 0; i < n; ++i) if (p[i].physId == physId) return &p[i];
+    return nullptr;
+}
+
+inline const DrumHeadProfile* drumHeadProfileByName(const char* name) {
+    if (!name) return nullptr;
+    int n = 0;
+    const DrumHeadProfile* p = drumHeadProfiles(n);
+    for (int i = 0; i < n; ++i) {
+        const char* a = p[i].name;
+        const char* b = name;
+        while (*a && *a == *b) { ++a; ++b; }
+        if (*a == *b) return &p[i];
+    }
+    return nullptr;
 }
 
 // A drum: a circular membrane's modes (m, n): f = f01 j_mn / j_01, shapes J_m(j_mn r / a) cos(m theta), struck at
@@ -607,6 +663,8 @@ inline double besselZero(int mm, int k) {
 // membrane's volume velocity (only the axisymmetric modes move volume). The kettle is joined inside the part (the
 // membrane's two ports, strike and volume, are coupled; the kettle's line is folded into the strike port's, a Schur
 // complement), so the part has one port and any exciter strikes it.
+// Optional passive shell cavity, rim/hoop mode, snare-wire/brush bed, and nonlinear tension bend leave the default
+// membrane/kettle energy balance untouched when disabled (gains/bend = 0).
 struct Drum : Resonator {
     static constexpr int MAXM = 64;
     int n = 0;
@@ -617,13 +675,70 @@ struct Drum : Resonator {
     // The Science of Sound), which the ideal membrane here does not: they then sound as one pitched note
     double principal = 0, harmonic = 0;
     bool kettle = true;
+    // Optional physical couplings (default 0 preserves exact legacy PortNet energy balance).
+    double shellHz = 0, shellQ = 3.0, shellGain = 0;
+    double rimHz = 0, rimQ = 6.0, rimGain = 0;
+    double snareGain = 0, snareHz = 3200, snareQ = 0.85, snareTau = 0.09;
+    double bendCents = 0, bendTau = 0.03;
+    bool brush = false;
     double m[MAXM], kk[MAXM], rr[MAXM], a[MAXM], b[MAXM], c1[MAXM], c2[MAXM], ph1[MAXM], ph2[MAXM], wo[MAXM], fq[MAXM];
+    double kkBase[MAXM];
     int mm_[MAXM];
     double x[MAXM], v[MAXM], vf[MAXM];
     double Y11 = 0, Y12 = 0, Y22 = 0, Cc = 1e-6, Yc = 0, pc = 0, f0c = 0, f02 = 0, den = 1, yeff = 0, lastOut = 0;
+    // Passive output resonators & snare/brush state (never inject energy back into the membrane).
+    double shB0 = 0, shA1 = 0, shA2 = 0, shZ1 = 0, shZ2 = 0;
+    double rmB0 = 0, rmA1 = 0, rmA2 = 0, rmZ1 = 0, rmZ2 = 0;
+    double snB0 = 0, snA1 = 0, snA2 = 0, snZ1 = 0, snZ2 = 0, snEnv = 0, snDecay = 0;
+    double bendState = 0, bendDecay = 0, bendBaseScale = 1, bendSeen = 0;
+    double noiseGain = 1, maxRatio = 12;
+    int bendStep = 0;
+    uint32_t rng = 0x9E3779B9u;
+    void applyProfile(const DrumHeadProfile& p) {
+        f01 = p.f01; radius = p.radius; sigma = p.sigma; r0 = p.r0;
+        volume = p.volume; leak = p.leak; b1 = p.b1; b3 = p.b3; rad0 = p.rad0;
+        principal = p.principal; harmonic = p.harmonic; kettle = p.kettle;
+        shellHz = p.shellHz; shellQ = p.shellQ; shellGain = p.shellGain;
+        rimHz = p.rimHz; rimQ = p.rimQ; rimGain = p.rimGain;
+        snareGain = p.snareGain; snareHz = p.snareHz; snareQ = p.snareQ; snareTau = p.snareTau;
+        bendCents = p.bendCents; bendTau = p.bendTau; brush = p.brush;
+    }
+    void setupBiquadBP(double fc, double q, double& b0, double& a1, double& a2) const {
+        if (fc <= 10 || fc >= 0.45 * sr) { b0 = a1 = a2 = 0; return; }
+        const double w = 2 * PI * fc / sr, al = s88m::sin(w) / (2 * std::max(0.25, q)), c = s88m::cos(w), a0 = 1 + al;
+        b0 = al / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+    }
+    void triggerStrike(double vel, uint32_t seed = 0) {
+        const double strokeVel = std::clamp(vel, 0.02, 1.0);
+        if (seed) rng = seed | 1u;
+        snEnv = (snareGain > 0) ? (brush ? 0.65 + 0.55 * strokeVel : 0.45 + 0.75 * strokeVel) : 0;
+        bendState = (bendCents > 0) ? bendCents * strokeVel * strokeVel : 0;
+        bendStep = 0;
+        if (bendState > 0 || bendSeen != 1) applyBend();
+    }
+    void applyBend() {
+        if (bendState <= .01) bendState = 0;
+        bendSeen = s88m::exp2(bendState / 600.);
+        for (int i = 0; i < n; ++i) kk[i] = kkBase[i] * bendSeen;
+        build();
+    }
+    void clearCouplings() {
+        shZ1 = shZ2 = rmZ1 = rmZ2 = snZ1 = snZ2 = 0;
+        snEnv = 0; bendState = 0; bendSeen = 1; bendStep = 0;
+        noiseGain = std::sqrt(sr / 48000.);
+        setupBiquadBP(shellHz, shellQ, shB0, shA1, shA2);
+        setupBiquadBP(rimHz, rimQ, rmB0, rmA1, rmA2);
+        setupBiquadBP(snareHz, snareQ, snB0, snA1, snA2);
+        snDecay = snareTau > 1e-4 ? s88m::exp(-dt / snareTau) : 0;
+        bendDecay = bendTau > 1e-4 ? s88m::exp(-dt / bendTau) : 0;
+    }
+    double nextNoise() {
+        rng = rng * 1664525u + 1013904223u;
+        return double(int32_t(rng)) / 2147483648.0;
+    }
     const char* name() const override { return "drum"; }
     Domain domain() const override { return Domain::Mech; }
-    void prepare(double s) override { sr = s; dt = 1 / s; for (int i = 0; i < MAXM; ++i) x[i] = v[i] = vf[i] = 0; pc = 0; }
+    void prepare(double s) override { sr = s; dt = 1 / s; for (int i = 0; i < MAXM; ++i) x[i] = v[i] = vf[i] = kkBase[i] = 0; pc = 0; clearCouplings(); }
     void tune(double hz, End) override {
         const double j01 = besselZero(0, 1), j11 = besselZero(1, 1);
         const double f11 = principal > 0.5 ? hz : hz * j11 / j01;
@@ -635,23 +750,28 @@ struct Drum : Resonator {
                 const double j = besselZero(mmo, k);
                 double f = f01 * j / j01;
                 if (harmonic > 0 && mmo >= 1 && k == 1) f *= s88m::pow(f11 * R[mmo] / f, harmonic);
-                if (f > 0.45 * sr || f > 12 * f01) continue;
+                if (f > 0.45 * sr || f > maxRatio * f01) continue;
                 const double w = 2 * PI * f;
-                const double jn1 = besselJ(mmo + 1, j);
+                const auto& mode = headModes[mmo * 6 + k - 1];
+                const double jn1 = mode.nextOrder;
                 const double M = sigma * radius * radius * (mmo == 0 ? 2 * PI : PI) * 0.5 * jn1 * jn1;
                 m[n] = M; fq[n] = f; mm_[n] = mmo;
                 const double wc = 2 / dt * s88m::tan(w * dt / 2);
-                kk[n] = M * wc * wc;
+                kk[n] = kkBase[n] = M * wc * wc;
                 rr[n] = 2 * M * (b1 + b3 * w * w + (mmo == 0 ? rad0 : 0));
-                ph1[n] = besselJ(mmo, j * r0);
+                // Neutral controls of the two original BUILT drums use the exact original quadrature.
+                ph1[n] = r0 == .2 + (.85 - .2) * double(.85f) ? mode.kettle :
+                         r0 == .05 + (.85 - .05) * .5 ? mode.bass :
+                         strikeShape(mmo, j * std::clamp(r0, 0., 1.));
                 ph2[n] = mmo == 0 ? 2 * PI * radius * radius * jn1 / j : 0; // the volume a unit of the mode moves
-                wo[n] = besselJ(mmo, j * 0.45) * s88m::cos(mmo * 0.7) * w;
+                wo[n] = mode.pickup * w;
                 ++n;
             }
         Cc = volume / (RHO * C_AIR * C_AIR);
         build();
         for (int i = 0; i < MAXM; ++i) x[i] = v[i] = vf[i] = 0;
         pc = 0;
+        clearCouplings();
     }
     void build() {
         Y11 = Y12 = Y22 = 0;
@@ -671,18 +791,52 @@ struct Drum : Resonator {
         den = Yc + Y22;
         return { f01_ - Y12 * (f02_ - f0c) / den, Y11 - Y12 * Y12 / den };
     }
+    static double clean(double x) { return std::fabs(x) < 1e-30 ? 0 : x; }
     void commit(double F1) override {
         double F2 = 0, pm = 0;
         if (kettle) { pm = (f02 + Y12 * F1 - f0c) / den; F2 = -pm; }
-        double s = 0;
+        double s = 0, axi = 0, asym = 0;
         for (int i = 0; i < n; ++i) {
             const double vm = vf[i] + c1[i] * F1 + c2[i] * F2;
-            x[i] += dt * vm;
-            v[i] = 2 * vm - v[i];
-            s += wo[i] * x[i];
+            x[i] = clean(x[i] + dt * vm);
+            v[i] = clean(2 * vm - v[i]);
+            const double contrib = wo[i] * x[i];
+            s += contrib;
+            if (mm_[i] == 0) axi += contrib;
+            else asym += contrib;
         }
-        if (kettle) pc = 2 * pm - pc;
-        lastOut = s;
+        if (kettle) pc = clean(2 * pm - pc);
+        double extra = 0;
+        if (shellGain > 0 && shB0 > 0) {
+            const double in = axi + 0.15 * pm * radius * radius;
+            const double y = shB0 * in + shZ1;
+            shZ1 = clean(-shA1 * y + shZ2);
+            shZ2 = clean(-shB0 * in - shA2 * y);
+            extra += shellGain * y;
+        }
+        if (rimGain > 0 && rmB0 > 0) {
+            const double rimW = r0 * r0;
+            const double in = asym * rimW + F1 * 0.004 * rimW;
+            const double y = rmB0 * in + rmZ1;
+            rmZ1 = clean(-rmA1 * y + rmZ2);
+            rmZ2 = clean(-rmB0 * in - rmA2 * y);
+            extra += rimGain * y;
+        }
+        if (snareGain > 0 && snB0 > 0 && snEnv > 1e-5) {
+            const double headMod = brush ? (0.85 + 0.35 * std::min(2.0, std::fabs(s))) : (0.35 + 1.45 * std::min(2.5, std::fabs(s)));
+            const double wireRim = 0.65 + 0.70 * r0;
+            const double in = noiseGain * nextNoise() * snEnv * headMod * wireRim;
+            const double y = snB0 * in + snZ1;
+            snZ1 = clean(-snA1 * y + snZ2);
+            snZ2 = clean(-snB0 * in - snA2 * y);
+            extra += snareGain * y * (brush ? 0.42 : 0.32);
+            snEnv *= snDecay;
+        }
+        lastOut = s + extra;
+        if (bendState > 0) {
+            bendState *= bendDecay;
+            if ((++bendStep & 15) == 0 || bendState == 0) applyBend();
+        }
     }
     double out() const override { return lastOut * 2.0; }
     double energy() const override {
@@ -860,11 +1014,18 @@ struct Tangent : Exciter {
     }
 };
 
-// A mallet: the hammer's felt with its own mass and stiffness (no register table)
+// A mallet: the hammer's felt with its own mass and stiffness (no register table).
+// Optional hardTilt (> 0) stiffens contact nonlinearly on hard strokes so timpani upper partials brighten with velocity.
 struct Mallet : Hammer {
+    double baseK = 2e7, hardTilt = 0;
     Mallet() { M = 0.02; K = 2e7; p = 2.3; mu = 3e-4; vmax = 3; }
     const char* name() const override { return "mallet"; }
     void tune(double) override {}
+    void on(double drive) override {
+        const double d = std::clamp(drive, 0.0, 1.0);
+        K = hardTilt > 0 ? baseK * (1.0 + hardTilt * d * d) : K;
+        Hammer::on(d);
+    }
     int params(Param* pp) override { // (its own numbers, no key's)
         pp[0] = { "mass", "kg", 1e-3, 0.03, &M }; pp[1] = { "K", "N/m^p", 1e7, 1e13, &K };
         pp[2] = { "p", "", 1.5, 4, &p }; pp[3] = { "mu", "s/m", 0, 1e-3, &mu }; pp[4] = { "speed", "m/s", 0.2, 7, &vmax };

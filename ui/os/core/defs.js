@@ -1,7 +1,6 @@
 // STELLATE 88 system software: the screen's own tables. Each prefers the engine's table on
 // window.S88 when model.js has it and falls back to the spec (docs/STELLATE88.md) when it does
-// not, so the screen runs against either. Also: normalize(song), which fills the version 2
-// fields the screen edits. Defines window.S88D.
+// not, so the screen runs against either. Defines window.S88D.
 (function () {
 'use strict';
 const M = window.S88, D = window.S88D = /** @type {S88DefsApi} */ ({});
@@ -133,7 +132,7 @@ D.trackDac = (s, tr) => (tr && tr.dac && tr.dac !== 'SONG') ? tr.dac : ((s && s.
 D.HARMONY = ['UNISON', 'OCTAVES', 'FIFTHS', 'TRIAD', 'SPREAD'];
 D.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR',
   'SCREAMER', 'YELLER', 'SCATTER', 'CROONER', 'HOT LADY', 'ENCHANTRESS', 'PERSIAN CAT', 'BELTER', 'FALSETTO', 'SOUL SHOUTER', 'YODELER',
-  'THROAT SINGER', 'DEATH GROWL', 'PUNK SNEER', 'CHANTEUSE', 'FLAMENCO', 'BLUES MOAN', 'LULLABY', 'AUTOTUNE'];
+  'THROAT SINGER', 'DEATH GROWL', 'PUNK SNEER', 'CHANTEUSE', 'FLAMENCO', 'BLUES MOAN', 'LULLABY', 'SNAP'];
 D.FILTERS = pref('FILTERS', ['OFF', 'LOW 12', 'LOW 24', 'BAND', 'HIGH', 'NOTCH', 'ACID 24']);
 // the filter library (section 50; model.js's M.FILTER_LIB): each type's group, what its SHAPE does, its tip; the pickers' options
 /** @type {[string, string, number, string, string][]} */
@@ -428,35 +427,6 @@ D.algoPlayed = (A, layers, pt) => {
   return Object.assign({}, A, { mods: A.mods.map((m, i) => lifted.includes(i) ? [] : (m || []).filter(j => !lifted.includes(j))), out: [0, 1, 2, 3].filter(i => lifted.includes(i) || A.out.includes(i)) });
 };
 D.initPatch = () => { const p = /** @type {OperatorPatch} */ (M.patch({})); p.ops[0].type = 'OSC'; p.ops[0].wave = 2; if (p.algo === 7 && !(M.ALGOS && M.ALGOS.length >= 12)) p.algo = 11; return p; };
-
-// ======================================================================= normalize: fill the version 2 fields the screen edits
-D.normalize = s => {
-  if (!s) return s;
-  if (!s.prog) s.prog = { text: 'i VI III VII', bars: 2 };
-  if (!s.perform) s.perform = { smooth: 'STEP' };
-  if (!Array.isArray(s.tables)) s.tables = [];
-  if (!Array.isArray(s.scenes)) s.scenes = [];
-  if (!Array.isArray(s.clips)) s.clips = [];
-  if (!s.loop) s.loop = [0, 16];
-  if (!s.name) s.name = 'UNTITLED';
-  const v1 = !s.v;
-  for (const t of s.tracks || []) {
-    if (!Array.isArray(t.mangles)) t.mangles = [];
-    if (!Array.isArray(t.inserts)) t.inserts = [];
-    if (t.mode === 2) { t.mode = 1; if (t.patch) t.patch.glideMode = 1; }
-    const pats = [t.patch].concat(t.kit || []).filter(Boolean);
-    for (const p of pats) {
-      if (p.glideMode == null) p.glideMode = 0;
-      if (p.accent == null) p.accent = 50;
-      if (p.rate == null) p.rate = 0;
-      if (v1 && p.algo === 7) p.algo = 11; // version 1 LAYER
-      for (const o of p.ops || []) if (o.type === 'OSC' && o.wave >= 8) { o.table = ['SAW', 'SQUARE', 'DRAWN'][o.wave - 8]; o.type = 'TABLE'; o.wave = 0; }
-    }
-    for (const q of t.patterns || []) { if (!q.lane) q.lane = { dst: 0, vals: Array(q.len).fill(-1) }; }
-  }
-  s.v = 2;
-  return s;
-};
 
 // ======================================================================= wave cube frames: 256 int8, stored as base64
 D.frameToB64 = f => { const u = new Uint8Array(256); for (let i = 0; i < 256; ++i) u[i] = (Math.max(-127, Math.min(127, Math.round(f[i] * 127))) + 256) & 255; let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };

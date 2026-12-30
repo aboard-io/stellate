@@ -24,18 +24,25 @@ engineCall('setSong', [readFileSync(ui('songs/river.json'), 'utf8')]);
 const statusFns = new Set();
 const pump = blocks => { for (let k = 0; k < blocks; ++k) m._s88_process(128); const j = m.UTF8ToString(m._s88_status(1)); for (const fn of statusFns) fn(j); };
 const fakeFetch = async f => new Response(readFileSync(ui(f)));
+/** @type {{track:number,slot:number,isInstrument:number}[]} */
+const freezeCalls = [];
 const window = {
   S88Web: {
-    call: async (cmd, ...args) => (cmd === 'settings' ? Object.assign(engineCall(cmd, args), { plugin: false, wrapper: 'Web' }) : engineCall(cmd, args)),
+    call: async (cmd, ...args) => cmd === 'host.freezeSlot' ? freezeCalls.push(args[0]) : (cmd === 'settings' ? Object.assign(engineCall(cmd, args), { plugin: false, wrapper: 'Web' }) : engineCall(cmd, args)),
     addEventListener: (n, fn) => statusFns.add(fn),
     start: () => true, context: () => null, enableMidi: async () => false,
   },
 };
-const ctx = vm.createContext({ window, fetch: fakeFetch, performance: { now: () => Date.now() }, setTimeout, clearTimeout, atob: s => Buffer.from(s, 'base64').toString('binary'),
+const ctx = vm.createContext({ window, structuredClone, fetch: fakeFetch, performance: { now: () => Date.now() }, setTimeout, clearTimeout, atob: s => Buffer.from(s, 'base64').toString('binary'),
   btoa: s => Buffer.from(s, 'binary').toString('base64'), console, Math, Date, JSON });
 for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
 const M = window.S88;
 await M.ready;
+M.plugin = true;
+await M.host.freezeSlot(0, 2, true);
+M.plugin = false;
+const frozen = freezeCalls[0];
+check(frozen?.track === 0 && frozen.slot === 2 && frozen.isInstrument === 1, 'freeze requests the instrument worker');
 check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.tracks.length === 9 && M.samples.length > 1, 'bridge on the web backend: ready with the song and the samples');
 // the song's commands (M.standing among them) can load while the engine's first song is on its way: it is not dropped for that
 {

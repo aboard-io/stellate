@@ -14,16 +14,25 @@ const S88Engine = require(base + '.js'), wasm = readFileSync(base + '.wasm');
 export const lib = name => { for (const d of ['modular/', '']) { const p = new URL('ui/spl/libraries/' + d + name + '.spl', root); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
 export const file = id => readFileSync(new URL('ui/spl/racks/' + id + '.spl', root), 'utf8');
 /** an engine playing SONG: play(seconds) its left side, stereo(seconds), a call to it */
-export const engine = async (song, prime = true, block = 128, live = false) => {
-  const m = await S88Engine({ wasmBinary: wasm, print() {}, printErr() {} }); m._s88_init(SR, block); if (live) m._s88_live(1);
+export const engine = async (song, prime = true, block = 128, live = false, rate = SR, rewind = false) => {
+  const m = await S88Engine({ wasmBinary: wasm, print() {}, printErr() {} }); m._s88_init(rate, block); if (live) m._s88_live(1);
   const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
   banks(m, S88Engine);
+  // Optional clean performance for null tests. Keep the exact same bank,
+  // random state, and initial buffers for each side of a comparison.
+  const clean = rewind ? m.HEAPU8.slice() : null;
+  /** @param {object} next */
+  const restart = next => {
+    if (!clean) throw Error('Start this comparison with rewind enabled');
+    m.HEAPU8.set(clean);
+    if (call('setSong', JSON.stringify(next)) !== true) throw Error('Song refused');
+  };
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); try { return JSON.parse(r); } catch { return r; } };
-  const stereo = (secs, size = block) => { const n = Math.round(secs * SR / block) * block / size, l = new Float32Array(n * size), r = new Float32Array(n * size);
+  const stereo = (secs, size = block) => { const n = Math.round(secs * rate / block) * block / size, l = new Float32Array(n * size), r = new Float32Array(n * size);
     for (let b = 0; b < n; ++b) { m._s88_process(size); const p = m._s88_out_left() >> 2, q = m._s88_out_right() >> 2; l.set(m.HEAPF32.subarray(p, p + size), b * size); r.set(m.HEAPF32.subarray(q, q + size), b * size); } return { l, r }; };
   const play = secs => stereo(secs).l, status = () => JSON.parse(m.UTF8ToString(m._s88_status(0)));
   if (call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine refused the song'); if (prime) play(0.02);
-  return { call, play, stereo, status, midi: (a, b, c) => m._s88_midi(0, a, b, c) };
+  return { restart, call, play, stereo, status, midi: (a, b, c) => m._s88_midi(0, a, b, c) };
 };
 export const rms = x => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length), peak = x => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 /** an empty song of N tracks */

@@ -172,7 +172,7 @@ const sounds = type => {
   const named = n => 'labs-sound-' + n.toLowerCase().replaceAll(' ', '-');
   return sheet.presets.map((q, i) => ({
     name: q.name,
-    label: root.S88L10n ? root.S88L10n.t(named(q.name)) : q.name,
+    label: root.S88L10n ? root.S88L10n.fromKey(named(q.name)) : q.name,
     mix: lab.mixes[i],
     p: t.params.map((k, j) => q.values[j] ?? k.def),
   }));

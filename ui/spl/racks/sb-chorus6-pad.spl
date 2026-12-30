@@ -1,0 +1,50 @@
+# SYNTHBOOK III.13 — 6 VOICE + CHORUS (1982)
+# One DCO, clocked so it never drifts: a saw, a pulse whose width the LFO moves, a square an octave down, and noise. Then a
+# high-pass, a four-pole low-pass, one ADSR for the filter and the VCA, and the chorus: a bucket-brigade chip, in stereo.
+# The page sets which of its two buttons are in.
+# @icon studioEast
+# @title 6 Voice + Chorus Pad
+# @about Deep pulse width shimmer with a slow enveloping chorus.
+use "east"
+
+track.select track=1
+let r = rack("6 VOICE + CHORUS PAD")
+style(r, "east")
+let lfo = lfo2(r, "LFO", 0.6, 1)
+let pwm = attenuator(r, "PWM")
+let dco = oscillator(r, "DCO", 1)
+let sub = oscillator(r, "SUB", 0.5)
+let nz = noisesource(r, "NOISE")
+row(r)
+let mix = mixer4(r, "MIX")
+let hpf = highpass(r, "HPF")
+let vcf = ladder(r, "VCF")
+let env = adsr(r, "ENV", 220, 800, 0.85)
+let vca = amp(r, "VCA")
+set("dco.drift", "depth", 0)
+set("sub.drift", "depth", 0)
+patch(lfo.tri, pwm.input)
+patch(pwm.out, dco.pwm)
+set("pwm.g", "amt", 0.65)
+patch(dco.saw, mix.in1)
+patch(dco.pulse, mix.in2)
+patch(sub.pulse, mix.in3)
+patch(nz.white, mix.in4)
+set("mix.g1", "amt", 0.6)
+set("mix.g2", "amt", 0.5)
+set("mix.g3", "amt", 0.4)
+set("mix.g4", "amt", 0.05)
+patch(mix.out, hpf.input)
+patch(hpf.out, vcf.input)
+patch(env.out, vcf.cv1)
+set("vcf.cut", "b", 5)
+set("vcf.a1", "b", 12)
+set("env.r", "v", 950)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+design.whole id="chorus6" fx=["MODLAB"]
+play(r, 3000)
+patch.value key="gain" value=-1.50
+pattern.length value=32
+note.add notes=[[0, "A3", 14, 90], [0, "C4", 14, 90], [0, "E4", 14, 90], [16, "G3", 14, 90], [16, "B3", 14, 90], [16, "D4", 14, 90]]

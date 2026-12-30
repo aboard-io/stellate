@@ -1,4 +1,4 @@
-import { cardCopy } from './site-copy.mjs';
+import { cardCopy, requireCards } from './site-copy.mjs';
 // Refresh the standalone homepage from the same library as the studio.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 /** @param {string} file */
@@ -12,6 +12,7 @@ const scripts = new Map(racks.map(r => [r.id, r]));
 const groups = new Map();
 const checking = process.argv.includes('--check');
 const gallery = new URL('../site/media/racks/', import.meta.url);
+requireCards(library.map(({id}) => 'rack:' + id));
 if (!checking) mkdirSync(gallery, { recursive: true });
 /** @type {Map<string|undefined,number>} */
 const sizes = new Map();
@@ -23,7 +24,7 @@ for (const { id, kit, name } of library) {
   const cabinet = rack?.cabinet;
   let group;
   if (kit) group = 'Drum machines';
-  else if (id.startsWith('sb-') || id === 'model-d') group = 'Classics';
+  else if (id.startsWith('sb-') || id === 'mono3') group = 'Classics';
   else if (!cabinet) group = 'Standalone racks';
   else if (sizes.get(cabinet) === 1) group = 'Experimental';
   else group = 'Cabinets';
@@ -44,7 +45,7 @@ for (const { id, kit, name } of library) {
   if (existing) existing[1].push(row);
   else groups.set(key, [group, [row]]);
 }
-const featured = ['orrery','eurorack','drone-lab','stellate-85','hundred','boom','sb-mellotron','west-suitcase','matrix-cabinet','model-d','field-case','quintet'];
+const featured = ['orrery','eurorack','drone-lab','stellate-85','hundred','boom','sb-tapekeys','west-suitcase','matrix-cabinet','mono3','field-case','quintet'];
 /** @param {string} id */
 const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
 /** @param {string} a @param {string} b */

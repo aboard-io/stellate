@@ -34,12 +34,8 @@ const WIPE_IN_MODES = ['NONE', 'LEFT', 'RIGHT', 'UP', 'DOWN', 'IRIS', 'BLINDS'];
 const FONT_MODES = ['SANS', 'WIDE', 'SERIF', 'MONO', 'TECH', 'STENCIL', 'ROUND'];
 const LOOK_MODES = ['CHROME', 'NEON', 'SOLID', 'SHADOW', 'OUTLINE'];
 const CLIP_LOOKS = ['RAW', 'TINT', 'VHS', 'KALEID', 'DUOTONE'];
-const LYRIC_STYLES = ['KARAOKE', 'MTV', 'SUBTITLE', 'BIG', 'CRAWL'];
+const LYRIC_STYLES = ['KARAOKE', 'TITLE_CARD', 'SUBTITLE', 'BIG', 'CRAWL'];
 
-// (two clips as older songs name them)
-// real-names: off
-const CLIP_WAS = { futurama: 'tomorrow', chevrolet: 'sedan' };
-// real-names: on
 const BUILTIN_CLIPS = [
   { id: 'cat', name: 'CAT', file: 'cat' },
   { id: 'bert', name: 'THE TURTLE', file: 'bert' },
@@ -485,7 +481,7 @@ function normalizeObject(o) {
   res.font = FONT_MODES.includes(res.font) ? res.font : 'WIDE';
   res.look = LOOK_MODES.includes(res.look) ? res.look : 'CHROME';
   res.gen = VSE_GENS.includes(res.gen) ? res.gen : 'GLOBE';
-  res.clip = typeof res.clip === 'string' && res.clip ? (CLIP_WAS[plainClip(res.clip)] || plainClip(res.clip)) : 'cat';
+  res.clip = typeof res.clip === 'string' && res.clip ? plainClip(res.clip) : 'cat';
   // (songs kept before the clips were films: 12 pictures a second was their own speed)
   if (o && o.rate == null && o.clipFps) res.rate = o.clipFps / 12;
   if (o && o.rev == null && o.clipRev) res.rev = true;
@@ -1418,7 +1414,7 @@ function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, time
     const x = W - (((timeSec || 0) * 68) % (tw + W));
     g.fillStyle = '#ffffff';
     g.fillText(crawlText, x, barY + 1);
-  } else if (stMode === 'MTV') {
+  } else if (stMode === 'TITLE_CARD') {
     g.fillStyle = 'rgba(5,9,20,0.72)';
     g.fillRect(14, yCenter - 20, W - 28, 38);
     g.fillStyle = accent;

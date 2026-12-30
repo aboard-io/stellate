@@ -54,7 +54,7 @@ C.defs('sound', [
     needs: c => (A.gmCard() || wanted(c) ? null : ['machine.gm', {}]),
     tip: c => { const p = A.gmProgramOf(c.tr.patch); return p >= 0 ? 'Plays ' + A.gmLabel(p) + ' from THE GM CARD' : 'Play one of THE GM CARD\'s sounds, by number'; },
     get: c => A.gmProgramOf(c.tr.patch), opts: choices, gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
-    run: (c, a) => { const pa = A.gmPatch(a.value, c.tr.patch); if (!pa) return []; Host.say(c.tr.name + ': ' + A.gmLabel(a.value)); return [O.set(['tracks', c.t, 'patch'], pa)]; } },
+    run: (c, a) => { const pa = A.gmPatch(a.value, c.tr.patch); if (!pa) return []; const ops = [O.replaceSound(['tracks', c.t, 'patch'], pa), ...(c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : [])]; return A.sayOnEdit(ops, c.tr.name + ': ' + A.gmLabel(a.value)); } },
 ]);
 
 // ---- Universal GM browser: routes all 128 GM programs through the single GM table (S88GmTable), plus 47-zone GM Drum Kit & 7 Surreal Hybrids
@@ -63,9 +63,7 @@ const BUILT_HYBRIDS = [
   { id: 'talking-acid', label: 'TALKING ACID' },
   { id: 'bowed-fm-bell', label: 'BOWED FM BELL' },
   { id: 'sub-organ-brass', label: 'SUB ORGAN BRASS' },
-  { id: 'glass-choir-pluck', label: 'NEURAL GLASS CHOIR PLUCK' },
   { id: 'magnetic-rain-plate', label: 'MAGNETIC RAIN PLATE' },
-  { id: 'neural-reed-synth', label: 'NEURAL REED SYNTH' },
 ];
 /** @type {Map<string, any>} */
 const builtCache = new Map();
@@ -87,16 +85,25 @@ async function compileBuiltSpl(key, getSrc) {
   if (got) builtCache.set(key, got);
   return got;
 }
-/** apply a BUILT v2 instrument to operator A of the selected track @param {CommandCtx} c @param {any} inst @param {string} title */
+/** apply a BUILT v2 instrument as a sound replacement on the selected track @param {CommandCtx} c @param {unknown} inst @param {string} title */
 async function applyBuiltToTrack(c, inst, title) {
   if (!inst) { Host.say('Could not build ' + title); return false; }
-  const ok = await C.exec('design.instrument', { inst, k: 0 });
-  if (ok === false) return false;
-  const tr = A.tr();
-  const base = tr.mode === 3 && tr.kit ? ['tracks', c.t, 'kit', Math.min(c.U.pad, tr.kit.length - 1)] : ['tracks', c.t, 'patch'];
-  const ops = [O.set(base.concat('name'), title.slice(0, 24))];
-  for (let k = 1; k < 4; ++k) ops.push(O.set(base.concat('ops', k, 'type'), 'OFF'));
-  return ops;
+  const issue = A.builtIssue && A.builtIssue(inst);
+  if (issue) { Host.say(issue); return false; }
+  const copy = JSON.parse(JSON.stringify(inst));
+  delete copy.slots;
+  /** @type {{ ok?: boolean, error?: string, slots?: number } | null} */ let r = null;
+  try { r = await window.S88L.api('builtCheck', copy); } catch (e) { r = null; }
+  if (r && r.ok === false) { Host.say(String(r.error || 'The instrument cannot be built')); return false; }
+  if (r && r.slots) copy.slots = r.slots | 0;
+  const tr = A.tr(), kit = tr.mode === 3 ? tr.kit : null;
+  const base = kit ? ['tracks', c.t, 'kit', Math.min(c.U.pad, kit.length - 1)] : ['tracks', c.t, 'patch'];
+  const op = M.op({ ...M.opTypeDefaults('BUILT'), type: 'BUILT', inst: copy });
+  const keys = M.BUILT_KEYS || [];
+  (copy.controls || []).slice(0, 7).forEach((/** @type {unknown} */ _ct, /** @type {number} */ i) => { const key = keys[i]; if (key) Reflect.set(op, key, i < 3 ? 64 : 50); });
+  const patch = M.patch({ name: title.slice(0, 24), ops: [op, M.op({}), M.op({}), M.op({})] });
+  const ops = [O.replaceSound(base, patch), ...(!kit && tr.host ? [O.set(['tracks', c.t, 'host'], null)] : [])];
+  return A.sayOnEdit(ops, title);
 }
 C.defs('sound', [
   { id: 'sound.builtGm', args: { value: 'int' }, label: 'UNIVERSAL GM', short: 'UGM', icon: 'T_BUILT', requires: ['track', '!drum'],
@@ -110,8 +117,8 @@ C.defs('sound', [
       await window.S88L.presetsReady('patches');
       const pa = T.patch(p, { patches: window.S88L.loadPresets('patches') });
       if (!pa) return [];
-      Host.say(c.tr.name + ': ' + T.nameOf(p));
-      return [O.set(['tracks', c.t, 'patch'], pa)];
+      const ops = [O.replaceSound(['tracks', c.t, 'patch'], pa), ...(c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : [])];
+      return A.sayOnEdit(ops, c.tr.name + ': ' + T.nameOf(p));
     } },
   { id: 'sound.builtHybrid', args: { name: 'str' }, label: 'SURREAL HYBRID', short: 'HYB', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (!a.name || BUILT_HYBRIDS.some(h => h.id === a.name)),

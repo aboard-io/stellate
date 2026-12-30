@@ -4,7 +4,7 @@
 //                                     Studio's editor offers now (ui/wb-ide.js getCompletions), at 0 to 3 letters typed
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
 const need = createRequire(import.meta.url), R = path.join(path.dirname(new URL(import.meta.url).pathname), '..'); globalThis.window = globalThis;
-const N = need('../ui/spl-next.js'), files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '*.spl'], { cwd: R, maxBuffer: 1e8 }).toString().trim().split('\n').sort(), read = f => fs.readFileSync(path.join(R, f), 'utf8');
+const N = need('../ui/spl-next.js'), files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '*.spl'], { cwd: R, maxBuffer: 1e8 }).toString().trim().split('\n').filter(f => fs.existsSync(path.join(R, f))).sort(), read = f => fs.readFileSync(path.join(R, f), 'utf8');
 // a run of words is kept when three files or more have it, twelve times or more in all: what one file does is not a habit
 function learn(list) {
   const all = new Map(), seen = new Map(); for (const f of list) { const one = new Map(); N.count(one, N.words(read(f))); for (const [k, m] of one) { seen.set(k, (seen.get(k) || 0) + 1); const to = all.get(k) || new Map(); for (const [x, v] of m) to.set(x, (to.get(x) || 0) + Math.min(v, 8)); all.set(k, to); } }

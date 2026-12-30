@@ -1,3 +1,5 @@
+/** @returns {number[]} */
+function emptyMore() { return []; }
 // A thing as its look draws it, in node, with no screen: where every corner of every part is. For the checks of its solids.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -5,7 +7,7 @@ import vm from 'node:vm';
 /** @param {string} f */
 const ui = f => readFileSync(new URL('../../ui/' + f, import.meta.url), 'utf8');
 const w = { console, performance, setTimeout: /** @param {() => void} f */ f => setImmediate(f), Math, Float32Array, Uint32Array, S88TapePath: {}, S88TapeHeads: {} };
-w.window = w; w.globalThis = w; vm.createContext(w);
+Object.assign(w, { window: w, globalThis: w }); vm.createContext(w);
 /** @param {string} f */
 const run = f => vm.runInContext(ui(f), w, { filename: f });
 for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/play-map.js', 'table/robot-kit.js', 'table/stand.js']) run(f);
@@ -30,7 +32,7 @@ for (const k of T.THINGS) run(`table/things/${k.id}/look.js`);
 
 const { K } = Stand, meshes = {};
 /** all the parts of a kind of thing: [{ name, material, points: [[x, height, y]] }]. set: its dials; told: what the engine says */
-export function drawn(kind, { set = {}, pins = [[0, 90], [4, 40]], told = [], loud = 0, more = [], lies = [], px = 10, stroke = 1, keep = {}, made: of = {}, bodies = [], flight = false, instrument, detached, include, singer, still = false, secs = 1 } = {}) {
+export function drawn(kind, { set = {}, pins = [[0, 90], [4, 40]], told = [], loud = 0, more = emptyMore(), lies = [], px = 10, stroke = 1, keep = {}, made: of = {}, bodies = [], flight = false, instrument, detached, include, singer, still = false, secs = 1 } = {}) {
   const look = Stand.LOOKS[kind], k = T.kind(kind), made = meshes[kind] ||= look.shapes(K), out = [];
   const at = id => set[id] ?? T.dial(k, id)?.rest ?? 0, move = (M, o) => { M = K.mul(M, K.at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = K.mul(M, K.turn(o.turn)); if (o.tip) M = K.mul(M, K.tip(o.tip)); return o.roll ? K.mul(M, K.roll(o.roll)) : M; };
   const P = { M: K.at(), light() {}, picture(name, _film, o = {}) { made[name] ||= look[name](K); P.part(name, 'glass', null, o); }, in(o, fn) { const was = P.M; P.M = move(was, o); fn(); P.M = was; },

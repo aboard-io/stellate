@@ -315,11 +315,11 @@ int main(int argc, char** argv) {
             const double early = rms(x, 0, size_t(0.03 * SR)), late = rms(x, size_t(1.4 * SR), size_t(1.6 * SR));
             const double c = centroid(x, 0, 4096);
             std::printf("     %-10s peak %.3f, early rms %.3f, late rms %.5f, centroid %5.0f Hz, %.2f%% of a core", names[m], peakOf(x), early, late, c, cpu * 100);
-            if (m == DR_KICK808 || m == DR_KICK909 || m == DR_TOM || m == DR_CONGA) std::printf(", body %.1f Hz", pitchOf(x, size_t(0.08 * SR), 4096, 30, 600));
+            if (m == DR_BOOM_KICK || m == DR_CLUB_KICK || m == DR_TOM || m == DR_CONGA) std::printf(", body %.1f Hz", pitchOf(x, size_t(0.08 * SR), 4096, 30, 600));
             std::printf("\n");
             check(late < early * 0.05, std::string("DRUM ") + names[m] + " decays");
             if (m == DR_CLOSEDHAT || m == DR_OPENHAT || m == DR_CYMBAL) check(c > 5000, std::string("DRUM ") + names[m] + " is bright (metal through the high-pass)");
-            if (m == DR_KICK808 || m == DR_KICK909) {
+            if (m == DR_BOOM_KICK || m == DR_CLUB_KICK) {
                 const double f = pitchOf(x, size_t(0.12 * SR), 4096, 30, 200);
                 check(f > 40 && f < 70, std::string("DRUM ") + names[m] + " settles low (40..70 Hz)");
             }

@@ -1,12 +1,18 @@
-// NEURON catalog and engine routing. No UI conversion, one held key or pad at a time.
+// Read-only legacy NEURON compatibility catalog and engine routing (authoring retired in SDK piece 10).
+// No UI conversion, one held key or pad at a time.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { banks } from './banks.mjs';
 
+for (const retired of ['spl/instruments/neural-morph.spl', 'spl/instruments/hybrids/neural-reed-synth.spl', 'spl/instruments/hybrids/glass-choir-pluck.spl']) {
+  assert.equal(existsSync(new URL('../ui/' + retired, import.meta.url)), false, retired + ' should be retired');
+}
 const read = path => readFileSync(new URL('../ui/' + path, import.meta.url));
+assert.match(read('spl/presets/programs/programs.spl').toString(), /let presets = \[\]/);
+assert.match(read('spl/presets/recipes/recipes.spl').toString(), /let presets = \[\]/);
 const window = {};
 const fetch = async path => ({ ok: true, text: async () => read(path).toString() });
 for (const file of ['os/core/spl.js', 'spl-bridge.js'])

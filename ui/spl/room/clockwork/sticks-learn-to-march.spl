@@ -8,8 +8,6 @@ end
 track.rename track=0 value="Room"
 song.bpm value=120
 room.add kind="snare" x=0 y=80
-room.take slot="Way in"
-room.take slot="Way out"
 room.from value="KEYS"
 room.move slot="Snare drum" x=60 y=0
 room.add kind="sticks" x=18 y=-6

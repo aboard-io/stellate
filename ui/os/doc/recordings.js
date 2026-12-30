@@ -5,11 +5,11 @@
 //                visit gives its own takes, above any an engine counts to. rate: what a file is decoded at, for a clip's
 //                frames are counted at it
 //   of(id)       one by its id           named(name)   one by its name
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
 const list = [
   { id: 900001, name: 'to-the-river', title: 'To the River', file: 'recordings/to-the-river.mp3', rate: 44100, says: 'The first four lines of “To the River”, by Edgar Allan Poe (1829)',
     by: 'Newgatenovelist, for LibriVox (2019)', source: 'https://archive.org/details/to_the_river_1901.poem_librivox', licence: 'Public domain' },
 ];
 root.S88Recordings = { list, of: (/** @type {number} */ id) => list.find(r => r.id === id) || null, named: (/** @type {string} */ name) => list.find(r => r.name === String(name).toLowerCase()) || null };
-})(/** @type {any} */ (window));
+})(window);

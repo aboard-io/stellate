@@ -307,7 +307,7 @@
 }
 .rh-status:empty { display: none; }
 
-/* Edge pin slider for off-screen grips (e.g. clavinet mute) */
+/* Edge pin slider for off-screen grips (e.g. clavkeys mute) */
 .rh-root .tb-pin {
   position: absolute;
   z-index: 19;
@@ -445,7 +445,7 @@
 }
 .pl .rh-lock-chip[hidden] { display: none; }
 .pl .rh-lock-chip:hover { background: #ffffff; color: #141619; }
-.pl .rh-lock-chip svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #22875a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pl .rh-lock-chip > [data-k=room-lock-chip] svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #22875a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .pl .rh-unlock {
   position: absolute;
@@ -473,8 +473,8 @@
 }
 .pl .rh-unlock[hidden] { display: none; }
 .pl .rh-unlock:hover { background: #ffffff; color: #141619; }
-.pl .rh-unlock svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #c02a45; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pl .rh-unlock span { color: #141619; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl .rh-unlock > [data-k=room-unlock] svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #c02a45; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pl .rh-unlock > [data-k=room-unlock] span { color: #141619; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 699px) {
   .pl .rh-unlock {
@@ -577,3 +577,16 @@
 .rh-root .pl-pop > button[aria-checked="true"] { background: #141619; color: #fbfbfa; }
 .rh-root .pl-pop > button .wing-ico,
 .rh-root .pl-pop > button .wing-glyph { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; font-size: 16px; line-height: 1; }
+
+.pl :is(.rh-lock-chip, .rh-unlock) { padding: 0; gap: 0; border-radius: 12px; cursor: default }
+.pl :is(.rh-lock-chip, .rh-unlock) > button { min-height: 48px; min-width: 48px; background: none; box-shadow: none }
+.pl :is(.rh-lock-chip, .rh-unlock) .instrument-name {
+  min-width: 0; height: auto; max-width: 100%; padding: 3px 6px !important;
+  text-align: start; line-height: 18px; border-inline-start: 1px solid var(--pl-soft);
+}
+.instrument-name > :is(img, [aria-hidden]) { flex: none; object-fit: contain }
+.instrument-name > [aria-hidden] svg { width: 24px; height: 24px }
+.instrument-name > [aria-hidden]:last-child svg { width: 18px; height: 18px }
+.pl .rh-object-name { padding-inline: 6px 12px; white-space: normal; overflow-wrap: anywhere; cursor: default }
+.pl :is(.rh-lock-chip, .rh-unlock) .instrument-label { white-space: normal; overflow-wrap: anywhere }
+.pl :is(.rh-lock-chip, .rh-unlock) > button:focus-visible { outline-offset: -3px }

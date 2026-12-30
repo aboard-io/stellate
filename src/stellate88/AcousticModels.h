@@ -404,7 +404,7 @@ static_assert(sizeof(AcousticEpVoice) <= 2048, "AcousticEpVoice fits in PhysSlot
 // ---------------------------------------------------------------- 3. Fitted Organs (physId 46..48: Cathedral Pipe, Tonewheel, Baroque Combo)
 struct AcousticOrganVoice {
     int id = 46;
-    double sr = 48000, dt = 1.0 / 48000.0, hz = 261.63, age = 0, lesliePh = 0;
+    double sr = 48000, dt = 1.0 / 48000.0, hz = 261.63, age = 0, rotorPhase = 0;
     float vel = 0.8f, p1 = 0.5f, p2 = 0.5f, p3 = 0.5f, p4 = 0.5f, p5 = 0.7f, p6 = 0.4f;
     double ph[12] = {};
     float gate = 0.f, relEnv = 1.f;
@@ -438,7 +438,7 @@ struct AcousticOrganVoice {
             contact = pp.variation;
             // The tonewheels and rotary speaker are already turning at key down.
             for (double& p : ph) p = .5 + .5 * nextNoise(rng);
-            lesliePh = .5 + .5 * nextNoise(rng);
+            rotorPhase = .5 + .5 * nextNoise(rng);
         }
         configureParams(pp);
         age = 0.0; gate = 0.f; relEnv = 1.f; done = false;
@@ -520,9 +520,9 @@ struct AcousticOrganVoice {
         }
 
         // Rotary horn and drum modulation (tonewheel, combo) or gentle cathedral air shimmer
-        lesliePh += ((id == 46 ? 0.85 : (1.1 + 5.6 * p6))) * dt;
-        if (lesliePh >= 1.0) lesliePh -= 1.0;
-        const float mod = 1.f + f.p[6] * p6 * (0.22f + .4f * contact) * s88m::sin(float(TAU_2PI * lesliePh));
+        rotorPhase += ((id == 46 ? 0.85 : (1.1 + 5.6 * p6))) * dt;
+        if (rotorPhase >= 1.0) rotorPhase -= 1.0;
+        const float mod = 1.f + f.p[6] * p6 * (0.22f + .4f * contact) * s88m::sin(float(TAU_2PI * rotorPhase));
 
         float lp, bp, hp;
         swellF.step(sum * gate * relEnv * mod, lp, bp, hp);

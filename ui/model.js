@@ -15,6 +15,36 @@ M.BPM_MIN = 1; M.BPM_MAX = 1000;
 M.bpmIn = b => clamp(+b || 120, M.BPM_MIN, M.BPM_MAX);
 M.INSERT_CAPACITY = 224;
 
+// A request owns its place from the permission prompt until Off. The
+// requesting view alone can give it up, even if another view has opened.
+/** @type {{owner:object, stream?:MediaStream} | null} */
+let input = null;
+/** The bridge adds monitoring and recording after the model loads.
+ * @type {{ mic: Pick<S88Model['mic'], 'busy' | 'inputBusy' | 'acquire' | 'release'> }} */
+const audio = M;
+audio.mic = {
+  busy: () => !!input,
+  async acquire(owner, media, speech = false) {
+    if (input || this.inputBusy?.()) throw new DOMException('Microphone in use', 'NotReadableError');
+    const request = input = { owner };
+    try {
+      const stream = await media.getUserMedia({ audio: { echoCancellation: speech, noiseSuppression: speech, autoGainControl: speech } });
+      if (input !== request) { stream.getTracks().forEach(t => t.stop()); return null; }
+      input.stream = stream;
+      return stream;
+    } catch (error) {
+      if (input === request) input = null;
+      throw error;
+    }
+  },
+  release(owner) {
+    if (input?.owner !== owner) return;
+    const stream = input.stream;
+    input = null;
+    stream?.getTracks().forEach(t => { t.onended = null; t.stop(); });
+  },
+};
+
 // ======================================================================= the start-up log
 // Whatever loads or checks something while the machine starts writes a line here, when it happens, with what it found
 // (bytes, counts, a rate) and how long it took: the engine's backend, the bridge, the library, DMAOS. The start-up
@@ -84,11 +114,11 @@ M.WAVE_NAMES = { OSC: M.WAVES, PD: M.PD_SHAPES, PLUCK: M.PLUCK_EXCITE, DRUM: M.D
 M.HARMONY = ['UNISON', 'OCTAVES', 'FIFTHS', 'TRIAD', 'SPREAD'];
 M.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR',
   'SCREAMER', 'YELLER', 'SCATTER', 'CROONER', 'HOT LADY', 'ENCHANTRESS', 'PERSIAN CAT', 'BELTER', 'FALSETTO', 'SOUL SHOUTER', 'YODELER',
-  'THROAT SINGER', 'DEATH GROWL', 'PUNK SNEER', 'CHANTEUSE', 'FLAMENCO', 'BLUES MOAN', 'LULLABY', 'AUTOTUNE']; // (the characters after WHISPER: roadmap 14.3)
+  'THROAT SINGER', 'DEATH GROWL', 'PUNK SNEER', 'CHANTEUSE', 'FLAMENCO', 'BLUES MOAN', 'LULLABY', 'SNAP']; // (the characters after WHISPER: roadmap 14.3)
 // each factory voice's values, as src/stellate88/Model.cpp has them (the engine's "voices"; written by
 // tests/s88voicedesign.cpp with S88_UPDATE_GOLDEN=1, and held to it): choosing a voice writes them into the operator's
 // own "voice", where THE VOICE edits them
-M.VOICES = [{"name":"BASS","len":19,"breath":0.03,"jitter":0.006,"shimmer":0.022,"vibDepth":1.5,"vibRate":0.84,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":40,"hi":64,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"TENOR","len":17.5,"breath":0.035,"jitter":0.0085,"shimmer":0.03,"vibDepth":1.62,"vibRate":0.885,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":48,"hi":72,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"ALTO","len":15.6,"breath":0.025,"jitter":0.0018,"shimmer":0.012,"vibDepth":1.82,"vibRate":0.865,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":53,"hi":77,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SOPRANO","len":14.6,"breath":0.022,"jitter":0.0016,"shimmer":0.012,"vibDepth":2.3,"vibRate":0.895,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":60,"hi":84,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"ROBOT","len":17.5,"breath":0,"jitter":0,"shimmer":0,"vibDepth":1,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":36,"hi":84,"keep":0,"buzz":1,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"WHISPER","len":17.5,"breath":0,"jitter":0,"shimmer":0,"vibDepth":1,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":36,"hi":84,"keep":0,"buzz":0,"unvoiced":1,"snap":0,"scat":0,"fewest":1},{"name":"CHILD","len":12,"breath":0.07,"jitter":0.01,"shimmer":0.06,"vibDepth":0.5,"vibRate":1.1,"wobble":0.2,"gain":0.75,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":60,"hi":84,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"OLD MAN","len":18,"breath":0.1,"jitter":0.025,"shimmer":0.14,"vibDepth":1.7,"vibRate":0.8,"wobble":1,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":43,"hi":64,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"OLD WOMAN","len":15.2,"breath":0.09,"jitter":0.022,"shimmer":0.12,"vibDepth":1.9,"vibRate":0.85,"wobble":0.9,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":77,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"GIANT","len":26,"breath":0.02,"jitter":0.004,"shimmer":0.03,"vibDepth":0.4,"vibRate":0.6,"wobble":0.15,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":26,"hi":48,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"CHIPMUNK","len":10.5,"breath":0.03,"jitter":0.005,"shimmer":0.04,"vibDepth":0.6,"vibRate":1.5,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":72,"hi":91,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"DIVA","len":14.2,"breath":0.04,"jitter":0.005,"shimmer":0.04,"vibDepth":2.2,"vibRate":1.05,"wobble":0.1,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":62,"hi":93,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"MONK","len":18.5,"breath":0.03,"jitter":0.005,"shimmer":0.04,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":38,"hi":57,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"GHOST CHOIR","len":15,"breath":0.14,"jitter":0.006,"shimmer":0.05,"vibDepth":0.8,"vibRate":0.7,"wobble":0.3,"gain":1,"sharp":0,"nasal":0,"round":0.25,"bounce":0,"swoop":0,"apart":22,"cackle":0,"speed":0.85,"tail":900,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":3},{"name":"BREATHER","len":21,"breath":0.4,"jitter":0.012,"shimmer":0.08,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":10,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":0.8,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":33,"hi":53,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"GOBLINS","len":10,"breath":0.05,"jitter":0.02,"shimmer":0.1,"vibDepth":0.6,"vibRate":1.8,"wobble":0.3,"gain":1,"sharp":0,"nasal":30,"round":0,"bounce":0,"swoop":1.5,"apart":8,"cackle":0.7,"speed":1.6,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":67,"hi":88,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":4},{"name":"COCAINE","len":16.5,"breath":0,"jitter":0.004,"shimmer":0.03,"vibDepth":0.5,"vibRate":1.6,"wobble":0,"gain":1,"sharp":30,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.5,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"LUTEFISK","len":17,"breath":0.04,"jitter":0.01,"shimmer":0.06,"vibDepth":1.2,"vibRate":1,"wobble":0.2,"gain":1,"sharp":0,"nasal":0,"round":0.5,"bounce":2,"swoop":0,"apart":0,"cackle":0,"speed":1.1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"PRIMA SOW","len":13.8,"breath":0.05,"jitter":0.008,"shimmer":0.05,"vibDepth":2.4,"vibRate":1,"wobble":0.2,"gain":1,"sharp":0,"nasal":60,"round":0,"bounce":0,"swoop":4,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":60,"hi":91,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"POND TENOR","len":16,"breath":0.03,"jitter":0.01,"shimmer":0.06,"vibDepth":0.8,"vibRate":1.2,"wobble":0.1,"gain":1,"sharp":0,"nasal":70,"round":0,"bounce":0,"swoop":1,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SCREAMER","len":16.5,"breath":0.08,"jitter":0.03,"shimmer":0.15,"vibDepth":0.3,"vibRate":1,"wobble":0,"gain":0.9,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":1,"growl":40,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"YELLER","len":17,"breath":0.05,"jitter":0.015,"shimmer":0.08,"vibDepth":0.4,"vibRate":1,"wobble":0,"gain":1,"sharp":10,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.1,"tail":0,"press":0.8,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SCATTER","len":16.5,"breath":0.04,"jitter":0.008,"shimmer":0.06,"vibDepth":0.6,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":2,"apart":0,"cackle":0,"speed":1.8,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0.8,"cubeReg":0,"lo":50,"hi":77,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":1,"fewest":1},{"name":"CROONER","len":18.2,"breath":0.08,"jitter":0.008,"shimmer":0.06,"vibDepth":0.8,"vibRate":0.75,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0.15,"bounce":0,"swoop":1.5,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":43,"hi":67,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"HOT LADY","len":15.4,"breath":0.15,"jitter":0.007,"shimmer":0.05,"vibDepth":1.1,"vibRate":0.9,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0.1,"bounce":0,"swoop":1,"apart":0,"cackle":0,"speed":0.9,"tail":300,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"ENCHANTRESS","len":14.8,"breath":0.1,"jitter":0.006,"shimmer":0.05,"vibDepth":1.3,"vibRate":0.8,"wobble":0.15,"gain":1,"sharp":0,"nasal":0,"round":0.2,"bounce":0,"swoop":0.5,"apart":6,"cackle":0,"speed":1,"tail":1200,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":57,"hi":81,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":2},{"name":"PERSIAN CAT","len":15.8,"breath":0.12,"jitter":0.01,"shimmer":0.05,"vibDepth":0.9,"vibRate":1.1,"wobble":0,"gain":1,"sharp":0,"nasal":15,"round":0,"bounce":0,"swoop":0.8,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":2.5,"cubeReg":0,"lo":50,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"BELTER","len":15.4,"breath":0.02,"jitter":0.007,"shimmer":0.05,"vibDepth":1.4,"vibRate":1.05,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.7,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"FALSETTO","len":17.5,"breath":0.18,"jitter":0.008,"shimmer":0.06,"vibDepth":1,"vibRate":1.1,"wobble":0,"gain":0.9,"sharp":0,"nasal":0,"round":0.1,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":64,"hi":86,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SOUL SHOUTER","len":17.8,"breath":0.03,"jitter":0.012,"shimmer":0.06,"vibDepth":1.3,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":2,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.6,"growl":25,"whistle":0,"flip":0,"cubeReg":0,"lo":48,"hi":72,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"YODELER","len":17,"breath":0.03,"jitter":0.008,"shimmer":0.06,"vibDepth":0.6,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":5,"cubeReg":0,"lo":50,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"THROAT SINGER","len":19,"breath":0.02,"jitter":0.008,"shimmer":0.06,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.4,"growl":0,"whistle":70,"flip":0,"cubeReg":0,"lo":36,"hi":55,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"DEATH GROWL","len":20,"breath":0.3,"jitter":0.04,"shimmer":0.25,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":1,"growl":100,"whistle":0,"flip":0,"cubeReg":0,"lo":33,"hi":57,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"PUNK SNEER","len":16.5,"breath":0.03,"jitter":0.008,"shimmer":0.06,"vibDepth":0.2,"vibRate":1,"wobble":0,"gain":1,"sharp":-15,"nasal":55,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.2,"tail":0,"press":0.6,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"CHANTEUSE","len":15.2,"breath":0.07,"jitter":0.007,"shimmer":0.05,"vibDepth":1.6,"vibRate":1.15,"wobble":0,"gain":1,"sharp":0,"nasal":20,"round":0.2,"bounce":0,"swoop":0.6,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"FLAMENCO","len":16.8,"breath":0.06,"jitter":0.014,"shimmer":0.06,"vibDepth":0.8,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.5,"growl":10,"whistle":0,"flip":1.5,"cubeReg":0,"lo":50,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"BLUES MOAN","len":18,"breath":0.1,"jitter":0.008,"shimmer":0.06,"vibDepth":1.2,"vibRate":0.8,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":3,"apart":0,"cackle":0,"speed":0.8,"tail":500,"press":0,"growl":15,"whistle":0,"flip":0,"cubeReg":0,"lo":43,"hi":67,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"LULLABY","len":15.2,"breath":0.12,"jitter":0.007,"shimmer":0.05,"vibDepth":0.5,"vibRate":0.8,"wobble":0,"gain":0.85,"sharp":0,"nasal":0,"round":0.3,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":0.75,"tail":600,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"AUTOTUNE","len":17,"breath":0.03,"jitter":0,"shimmer":0.02,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":36,"hi":84,"keep":0,"buzz":0,"unvoiced":0,"snap":1,"scat":0,"fewest":1}];
+M.VOICES = [{"name":"BASS","len":19,"breath":0.03,"jitter":0.006,"shimmer":0.022,"vibDepth":1.5,"vibRate":0.84,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":40,"hi":64,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"TENOR","len":17.5,"breath":0.035,"jitter":0.0085,"shimmer":0.03,"vibDepth":1.62,"vibRate":0.885,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":48,"hi":72,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"ALTO","len":15.6,"breath":0.025,"jitter":0.0018,"shimmer":0.012,"vibDepth":1.82,"vibRate":0.865,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":53,"hi":77,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SOPRANO","len":14.6,"breath":0.022,"jitter":0.0016,"shimmer":0.012,"vibDepth":2.3,"vibRate":0.895,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":60,"hi":84,"keep":0,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"ROBOT","len":17.5,"breath":0,"jitter":0,"shimmer":0,"vibDepth":1,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":36,"hi":84,"keep":0,"buzz":1,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"WHISPER","len":17.5,"breath":0,"jitter":0,"shimmer":0,"vibDepth":1,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":36,"hi":84,"keep":0,"buzz":0,"unvoiced":1,"snap":0,"scat":0,"fewest":1},{"name":"CHILD","len":12,"breath":0.07,"jitter":0.01,"shimmer":0.06,"vibDepth":0.5,"vibRate":1.1,"wobble":0.2,"gain":0.75,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":60,"hi":84,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"OLD MAN","len":18,"breath":0.1,"jitter":0.025,"shimmer":0.14,"vibDepth":1.7,"vibRate":0.8,"wobble":1,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":43,"hi":64,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"OLD WOMAN","len":15.2,"breath":0.09,"jitter":0.022,"shimmer":0.12,"vibDepth":1.9,"vibRate":0.85,"wobble":0.9,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":77,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"GIANT","len":26,"breath":0.02,"jitter":0.004,"shimmer":0.03,"vibDepth":0.4,"vibRate":0.6,"wobble":0.15,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":26,"hi":48,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"CHIPMUNK","len":10.5,"breath":0.03,"jitter":0.005,"shimmer":0.04,"vibDepth":0.6,"vibRate":1.5,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":72,"hi":91,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"DIVA","len":14.2,"breath":0.04,"jitter":0.005,"shimmer":0.04,"vibDepth":2.2,"vibRate":1.05,"wobble":0.1,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":62,"hi":93,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"MONK","len":18.5,"breath":0.03,"jitter":0.005,"shimmer":0.04,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":38,"hi":57,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"GHOST CHOIR","len":15,"breath":0.14,"jitter":0.006,"shimmer":0.05,"vibDepth":0.8,"vibRate":0.7,"wobble":0.3,"gain":1,"sharp":0,"nasal":0,"round":0.25,"bounce":0,"swoop":0,"apart":22,"cackle":0,"speed":0.85,"tail":900,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":3},{"name":"BREATHER","len":21,"breath":0.4,"jitter":0.012,"shimmer":0.08,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":10,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":0.8,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":33,"hi":53,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"GOBLINS","len":10,"breath":0.05,"jitter":0.02,"shimmer":0.1,"vibDepth":0.6,"vibRate":1.8,"wobble":0.3,"gain":1,"sharp":0,"nasal":30,"round":0,"bounce":0,"swoop":1.5,"apart":8,"cackle":0.7,"speed":1.6,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":67,"hi":88,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":4},{"name":"COCAINE","len":16.5,"breath":0,"jitter":0.004,"shimmer":0.03,"vibDepth":0.5,"vibRate":1.6,"wobble":0,"gain":1,"sharp":30,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.5,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"LUTEFISK","len":17,"breath":0.04,"jitter":0.01,"shimmer":0.06,"vibDepth":1.2,"vibRate":1,"wobble":0.2,"gain":1,"sharp":0,"nasal":0,"round":0.5,"bounce":2,"swoop":0,"apart":0,"cackle":0,"speed":1.1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"PRIMA SOW","len":13.8,"breath":0.05,"jitter":0.008,"shimmer":0.05,"vibDepth":2.4,"vibRate":1,"wobble":0.2,"gain":1,"sharp":0,"nasal":60,"round":0,"bounce":0,"swoop":4,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":60,"hi":91,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"POND TENOR","len":16,"breath":0.03,"jitter":0.01,"shimmer":0.06,"vibDepth":0.8,"vibRate":1.2,"wobble":0.1,"gain":1,"sharp":0,"nasal":70,"round":0,"bounce":0,"swoop":1,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SCREAMER","len":16.5,"breath":0.08,"jitter":0.03,"shimmer":0.15,"vibDepth":0.3,"vibRate":1,"wobble":0,"gain":0.9,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":1,"growl":40,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"YELLER","len":17,"breath":0.05,"jitter":0.015,"shimmer":0.08,"vibDepth":0.4,"vibRate":1,"wobble":0,"gain":1,"sharp":10,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.1,"tail":0,"press":0.8,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SCATTER","len":16.5,"breath":0.04,"jitter":0.008,"shimmer":0.06,"vibDepth":0.6,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":2,"apart":0,"cackle":0,"speed":1.8,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0.8,"cubeReg":0,"lo":50,"hi":77,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":1,"fewest":1},{"name":"CROONER","len":18.2,"breath":0.08,"jitter":0.008,"shimmer":0.06,"vibDepth":0.8,"vibRate":0.75,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0.15,"bounce":0,"swoop":1.5,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":43,"hi":67,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"HOT LADY","len":15.4,"breath":0.15,"jitter":0.007,"shimmer":0.05,"vibDepth":1.1,"vibRate":0.9,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0.1,"bounce":0,"swoop":1,"apart":0,"cackle":0,"speed":0.9,"tail":300,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"ENCHANTRESS","len":14.8,"breath":0.1,"jitter":0.006,"shimmer":0.05,"vibDepth":1.3,"vibRate":0.8,"wobble":0.15,"gain":1,"sharp":0,"nasal":0,"round":0.2,"bounce":0,"swoop":0.5,"apart":6,"cackle":0,"speed":1,"tail":1200,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":57,"hi":81,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":2},{"name":"PERSIAN CAT","len":15.8,"breath":0.12,"jitter":0.01,"shimmer":0.05,"vibDepth":0.9,"vibRate":1.1,"wobble":0,"gain":1,"sharp":0,"nasal":15,"round":0,"bounce":0,"swoop":0.8,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":2.5,"cubeReg":0,"lo":50,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"BELTER","len":15.4,"breath":0.02,"jitter":0.007,"shimmer":0.05,"vibDepth":1.4,"vibRate":1.05,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.7,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"FALSETTO","len":17.5,"breath":0.18,"jitter":0.008,"shimmer":0.06,"vibDepth":1,"vibRate":1.1,"wobble":0,"gain":0.9,"sharp":0,"nasal":0,"round":0.1,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":64,"hi":86,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SOUL SHOUTER","len":17.8,"breath":0.03,"jitter":0.012,"shimmer":0.06,"vibDepth":1.3,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":2,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.6,"growl":25,"whistle":0,"flip":0,"cubeReg":0,"lo":48,"hi":72,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"YODELER","len":17,"breath":0.03,"jitter":0.008,"shimmer":0.06,"vibDepth":0.6,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":5,"cubeReg":0,"lo":50,"hi":79,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"THROAT SINGER","len":19,"breath":0.02,"jitter":0.008,"shimmer":0.06,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.4,"growl":0,"whistle":70,"flip":0,"cubeReg":0,"lo":36,"hi":55,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"DEATH GROWL","len":20,"breath":0.3,"jitter":0.04,"shimmer":0.25,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":1,"growl":100,"whistle":0,"flip":0,"cubeReg":0,"lo":33,"hi":57,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"PUNK SNEER","len":16.5,"breath":0.03,"jitter":0.008,"shimmer":0.06,"vibDepth":0.2,"vibRate":1,"wobble":0,"gain":1,"sharp":-15,"nasal":55,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1.2,"tail":0,"press":0.6,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":50,"hi":74,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"CHANTEUSE","len":15.2,"breath":0.07,"jitter":0.007,"shimmer":0.05,"vibDepth":1.6,"vibRate":1.15,"wobble":0,"gain":1,"sharp":0,"nasal":20,"round":0.2,"bounce":0,"swoop":0.6,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":52,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"FLAMENCO","len":16.8,"breath":0.06,"jitter":0.014,"shimmer":0.06,"vibDepth":0.8,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0.5,"growl":10,"whistle":0,"flip":1.5,"cubeReg":0,"lo":50,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"BLUES MOAN","len":18,"breath":0.1,"jitter":0.008,"shimmer":0.06,"vibDepth":1.2,"vibRate":0.8,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":3,"apart":0,"cackle":0,"speed":0.8,"tail":500,"press":0,"growl":15,"whistle":0,"flip":0,"cubeReg":0,"lo":43,"hi":67,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"LULLABY","len":15.2,"breath":0.12,"jitter":0.007,"shimmer":0.05,"vibDepth":0.5,"vibRate":0.8,"wobble":0,"gain":0.85,"sharp":0,"nasal":0,"round":0.3,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":0.75,"tail":600,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":55,"hi":76,"keep":1,"buzz":0,"unvoiced":0,"snap":0,"scat":0,"fewest":1},{"name":"SNAP","len":17,"breath":0.03,"jitter":0,"shimmer":0.02,"vibDepth":0,"vibRate":1,"wobble":0,"gain":1,"sharp":0,"nasal":0,"round":0,"bounce":0,"swoop":0,"apart":0,"cackle":0,"speed":1,"tail":0,"press":0,"growl":0,"whistle":0,"flip":0,"cubeReg":0,"lo":36,"hi":84,"keep":0,"buzz":0,"unvoiced":0,"snap":1,"scat":0,"fewest":1}];
 // each one's tract (cm) (TRACT LENGTH 0 shows it)
 M.VOICE_LEN = M.VOICES.map(v => v.len);
 M.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
@@ -147,7 +177,7 @@ M.FILTER_LIB = [
   ['BAND', 'CLASSIC', 1, '', 'Band-pass'],
   ['HIGH', 'CLASSIC', 1, '', 'High-pass'],
   ['NOTCH', 'CLASSIC', 1, '', 'Notch'],
-  ['ACID 24', 'LADDERS', 6, '', 'A 24 dB ladder low-pass, 303 style'],
+  ['ACID 24', 'LADDERS', 6, '', 'A 24 dB ladder low-pass, acid style'],
   ['LOW 6', 'CLASSIC', 1, '', 'One pole, 6 dB, a soft tone control'],
   ['HIGH 24', 'CLASSIC', 3, '', 'A steep high-pass, 24 dB'],
   ['BAND 24', 'CLASSIC', 3, '', 'A narrow band-pass, 24 dB'],
@@ -222,7 +252,7 @@ M.KINDS = {
   STRUCK: { tip: 'Electric pianos, harpsichord, mallets and bells, modelled', cost: 4, models: ['TINE', 'REED', 'PLUCKED REED', 'CLAV', 'HARPSICHORD', 'STAGE GRAND', 'MARIMBA', 'VIBES', 'XYLOPHONE', 'GLOCK', 'CELESTA', 'CROTALES', 'CHIMES', 'MUSIC BOX', 'KALIMBA', 'STEEL PAN', 'UPRIGHT', 'GRAND'], uni: 0, fields: [['pos', 'HAMMER', 'What strikes: soft to hard. The middle is as it was measured', 196655], ['pos', 'PLECTRUM', 'The quill, soft to hard', 16], ['pos', 'MALLET', 'What strikes: soft yarn to hard plastic', 65472], ['posY', 'PLACE', 'Where it is struck or plucked', 0], ['posZ', 'PICKUP', 'The pickup: level with the tine or reed, mellow; to one side, barking', 7], ['posZ', 'STIFF', 'How stiff the strings are: their partials pulled sharp', 196664], ['posZ', 'TUBE', 'The resonators under the bars, shut to open', 1472], ['damp', 'DECAY', 'How long it rings. 50 as measured', 0], ['snap', 'NOISE', 'The knock of the blow and the thump of the frame', 262137], ['cons', 'MOTOR', 'The fans in the resonators: still at 0, then slow to fast', 128], ['cons', 'TREMOLO', 'The tremolo built into the piano, off at 0, then deeper', 3], ['cons', '4 FOOT', 'A second choir of strings an octave up', 16], ['cons', 'OUT OF TUNE', 'How far the strings of a key have slipped apart. Low: a tuned piano', 196608], ['cons', 'PICKUPS', 'Under the strings at 0, over them from 25, both from 50, one against the other from 75', 8], ['sub', 'ROCKERS', 'The four tone switches. All down at 0, then fewer, warm ones first, and none at 100: silence', 8], ['breath', 'MUTE', 'The slider at the end: free at 0, then shorter, then a dry knock', 8], ['dens', 'TIP', 'The rubber under the key. Low: new and hard. 50 as measured. High: soft, and it sticks', 8]] },
   NET: { tip: 'Units joined two-way: anything playing anything', cost: 8, models: ['BOWED STRING', 'REED CELLO', 'CROWD PIANO', 'GROWING DRUM', 'DOUBLE VOICE', 'GONG LION', 'EIGHT CORNERS', 'PLAIN', 'CELLO IN WOOD'], uni: 0, fields: [['pos', 'X', 'The first knob, wherever the cables of the patch take it', 0], ['posY', 'Y', 'The second knob', 0], ['posZ', 'Z', 'The third knob', 383]] },
   WILD: { tip: 'Shouts, birds, machines and strange bodies, all synthesis', cost: 6, models: ['SHOUT', 'CROWD', 'ANSWER', 'SYRINX', 'GEARS', 'PRESS', 'STEAM', 'BRAKE', 'SWARM', 'SCRAPE', 'ICE', 'WHISTLER', 'BODY', 'SEA', 'HELICOPTER', 'SHOT', 'CLAPS', 'TELEPHONE', 'FRET', 'BREATH', 'SWELL', 'TUTTI'], uni: 0, fields: [['pos', 'EFFORT', 'From a murmur to a yell: brighter, tighter, the jaw wider', 7], ['posY', 'SIZE', 'The throat: a giant, a man, a woman, a child', 7], ['posZ', 'ROUGH', 'The folds overblown: cycles in pairs, then fours, then none alike', 7], ['cons', 'WORD', 'AH YEAH HEY GO HO WOO OI YO HUH NO WHOA UP', 5], ['cons', 'WORD', 'Anything at 0, then AH YEAH HEY GO HO WOO OI YO HUH NO WHOA UP', 2], ['dens', 'PEOPLE', 'One person, up to twelve', 1], ['dens', 'PEOPLE', 'Three people, ten, then thousands behind them', 2], ['dens', 'EARS', 'How little of their own note they need to hear', 4], ['detune', 'APART', 'How far from each other in pitch and time', 5], ['snap', 'TOGETHER', 'Each when they like, or all on the beat', 2], ['damp', 'FAR', 'How far away they are', 3], ['damp', 'HOLD', 'How long they shout after the note has gone', 4], ['breath', 'AGE', 'Young and clear to old and shaking', 7], ['sub', 'TAPE', 'The throat and the word sped up with the key, as a sampler did', 1], ['pos', 'PRESSURE', 'The breath: short syllables, longer, then no gap between them', 8], ['posY', 'SHAPE', 'Each syllable: dips, rises, arches, falls, dips', 8], ['posZ', 'SWEEP', 'How far each syllable moves in pitch', 8], ['dens', 'SPEED', 'Syllables a second, 1.5 to 45', 8], ['cons', 'PHRASE', 'HOLD, TRILL, SPEEDING UP, TWO NOTES, WARBLE, BUZZ, FLOURISH, THREES', 8], ['sub', 'SECOND', 'The other half of the throat sings too: close, to a twelfth above', 8], ['snap', 'TONE', 'A pure whistle to a harsh string of pulses', 8], ['damp', 'SIZE', 'The windpipe: a wren to a crane', 8], ['breath', 'BREATH', 'Air in the tone', 8], ['pos', 'LOAD', 'How hard it works', 112], ['posY', 'SIZE', 'The casing or the chimney, small to large', 80], ['posY', 'METAL', 'What it strikes: a tuned rail, a bar, a plate', 32], ['posZ', 'WEAR', 'Good as new to nearly broken', 48], ['posZ', 'WHISTLE', 'The whistle, on the key', 64], ['dens', 'SPEED', 'Turns or strokes a beat: 1/4 1/2 1 1.5 2 3 4 6 8 12 16 24 32', 240], ['snap', 'BEARING', 'A flaw in the bearing, tapped as each ball passes', 16], ['cons', 'BELT', 'The belt: its hum, and the slap of its join', 16], ['cons', 'CHORD', 'The other two bells of the whistle', 64], ['damp', 'RING', 'How long the metal rings', 48], ['sub', 'SPIN UP', 'How long it takes to get to speed, and to stop', 16], ['breath', 'AIR', 'Valves and leaks', 96], ['pos', 'PRESS', 'How hard the shoe is pressed', 128], ['posY', 'MODE', 'Which note of the disc sings', 128], ['posZ', 'WARP', 'The disc out of true: in and out once a turn', 128], ['snap', 'GRIT', 'The rub under the squeal', 128], ['cons', 'GROAN', 'The shoe sticks and lets go', 128], ['sub', 'STOP', 'How soon the brake wins. The squeal grows as it slows', 128], ['pos', 'STIR', 'How restless they are', 256], ['posY', 'WIDE', 'How large the swarm is, and how near you stand', 256], ['posZ', 'WING', 'A soft hum to a hard buzz', 256], ['dens', 'COUNT', 'One to sixteen', 256], ['detune', 'APART', 'How unlike their notes are', 256], ['snap', 'TOGETHER', 'They listen, and fall into step', 256], ['cons', 'CHIRP', 'Flying at 0, then chirping, faster', 256], ['pos', 'PRESS', 'How hard the point is pressed', 512], ['posY', 'STUFF', 'Wood to steel', 512], ['posZ', 'ROUGH', 'Even ridges, on the key, to broken stone', 512], ['dens', 'SPEED', 'The hand. At the middle the ridges pass at the key', 512], ['snap', 'ROLL', 'A point that slides, or a ball that rolls', 512], ['damp', 'RING', 'How long it rings', 512], ['pos', 'BLOW', 'How hard the crack', 3072], ['posY', 'FAR', 'How far it has come: a click, a chirp, a long fall', 3072], ['posZ', 'HOPS', 'How many times it comes back', 3072], ['damp', 'RING', 'How long the ice holds its note', 1024], ['damp', 'LAST', 'How well each hop survives', 2048], ['breath', 'AIR', 'The hiss with it', 3072], ['pos', 'STRIKE', 'What strikes, soft to hard; or how much of what feeds it gets in', 4096], ['posY', 'SHAPE', 'A string, a bar, a drumhead, a plate, a bell', 4096], ['posZ', 'SIZE', 'Small to large. The middle is the key', 4096], ['cons', 'STUFF', 'Rubber, wood, metal, glass', 4096], ['damp', 'RING', 'How long it rings', 4096], ['snap', 'MELT', 'The shape goes on to a bell while it rings, sooner', 4096], ['pos', 'SWELL', 'From ripples to breakers', 8192], ['posY', 'SHORE', 'Flat sand to steep stones that knock', 8192], ['dens', 'OFTEN', 'A wave every eleven seconds, to one every two or three', 8192], ['damp', 'DRAG', 'The water running back, and the stones with it', 8192], ['breath', 'WIND', 'The wind over it', 8192], ['sub', 'GULLS', 'A gull, now and then', 8192], ['pos', 'SLAP', 'How hard each blade cuts the air the last one stirred', 16384], ['posZ', 'FLY', 'Hovering at 0, then round you, wider', 16384], ['dens', 'ENGINE', 'Pistons to a turbine that whines', 16384], ['snap', 'BLADES', 'Two, three, four, five', 16384], ['cons', 'TAIL', 'The small rotor at the back, on the key', 16384], ['breath', 'WASH', 'The air it throws down', 16384], ['sub', 'SPIN UP', 'How long it takes to get to speed, and to stop', 16384], ['pos', 'POWER', 'How large the charge', 32768], ['posY', 'PLACE', 'An open range, a room, a street, a valley', 32768], ['dens', 'AGAIN', 'One shot at 0, then so many a beat while the key is held', 32768], ['snap', 'CRACK', 'The bullet breaks the sound barrier, and is heard first', 32768], ['cons', 'GLANCE', 'How often the bullet strikes a stone and goes off whining', 32768], ['damp', 'ECHO', 'How much the place answers', 32768], ['sub', 'CASE', 'The empty case lands', 32768], ['posY', 'FAR', 'How far away it is', 16384], ['posZ', 'FAR', 'How far away it is', 40960], ['pos', 'KEEN', 'Polite to delighted: how fast, and how soon they all join in', 65536], ['posY', 'SOFT', 'Bare hands to gloves', 65536], ['dens', 'PEOPLE', 'One person to twelve hundred. Lower keys have more', 65536], ['snap', 'TOGETHER', 'Each at their own pace, or all on the beat', 65536], ['damp', 'HALL', 'The room they are in', 65536], ['sub', 'WHISTLES', 'Someone whistles through their fingers', 65536], ['cons', 'WHOOPS', 'Someone calls out, now and then', 65536], ['pos', 'HARD', 'How hard the clapper is thrown', 131072], ['posY', 'APART', 'The second bell over the first: nearly the same, to an octave', 131072], ['posZ', 'LOOSE', 'The receiver rattles on its hook', 131072], ['dens', 'SPEED', 'The current that drives it, 14 to 32 a second', 131072], ['cons', 'PATTERN', 'Without a stop, American, British, French, Japanese, each half beat, each beat', 131072], ['damp', 'RING', 'How long the bells ring', 131072], ['snap', 'BOX', 'The wood or the plastic round it', 131072], ['pos', 'SPEED', 'A slow hand to a quick one', 262144], ['posY', 'REACH', 'How far along the neck it goes', 262144], ['posZ', 'WOUND', 'New strings, bright, to old ones, dull. Right is new', 262144], ['dens', 'AGAIN', 'Once at 0, then on and on while the key is held', 262144], ['snap', 'LAND', 'The finger coming down', 262144], ['cons', 'STRING', 'The note it lands on', 262144], ['damp', 'RING', 'How long that note rings', 262144], ['breath', 'SKIN', 'Dry fingers: more rub, less squeak', 262144], ['pos', 'EFFORT', 'From asleep to out of breath', 524288], ['posY', 'MOUTH', 'The shape of the mouth, A E I O U', 524288], ['posZ', 'KEY', 'Lips drawn round until the air sings the key', 524288], ['dens', 'AGAIN', 'In as the key goes down and out as it comes up at 0, then breathing on the beat', 524288], ['cons', 'SHIVER', 'The cold, or fear', 524288], ['damp', 'LUNGS', 'How long a breath is', 524288], ['snap', 'LIPS', 'The small sound of lips parting', 524288], ['sub', 'OUT', 'How much is let go when the key comes up', 524288], ['pos', 'STEEP', 'Even all the way, or late and all at once', 1048576], ['posY', 'BRIGHT', 'Dark bronze to bright', 1048576], ['dens', 'LANDS', 'Beats until it arrives: 0 1/2 1 1.5 2 3 4 6 8', 1048576], ['damp', 'AFTER', 'It stops dead at 0, then rings on as a struck one', 1048576], ['breath', 'WASH', 'The hiss of the bronze against its notes', 1048576], ['pos', 'FORCE', 'Together, or thrown: the brass and drums come forward and it opens', 2097152], ['posY', 'SEATS', 'Strings and winds alone, everybody, brass alone', 2097152], ['posZ', 'GRIT', 'The converter: coarser steps, and slower', 2097152], ['cons', 'CHORD', 'Octaves, a fifth, major, minor, a fourth, diminished, two fourths, and the great minor stroke', 2097152], ['dens', 'WEIGHT', 'Basses, tuba, kettledrums and the big drum under it', 2097152], ['damp', 'LENGTH', 'A stab to the whole hall. Low keys are longer', 2097152], ['breath', 'AIR', 'The cymbal over it', 2097152], ['snap', 'AGE', 'A clean hall, to an old record in an old sampler: one ear, flat and loud', 2097152]] },
-  HAND: { tip: 'Drums, claps, gongs, scraped and shaken things, stroke by stroke', cost: 6, models: ['CLAPS', 'SNAPS', 'TAP SHOES', 'GUIRO', 'WASHBOARD', 'SLEIGH BELLS', 'SURDO', 'TIMBALES', 'DHOL', 'TABLA', 'PAKHAWAJ', 'MRIDANGAM', 'KENDANG', 'SARON', 'KENONG', 'GONG', 'CUICA', 'JAW HARP'], uni: 0, fields: [['pos', 'STRIKE', 'What lands: soft and round to hard and bright', 65535], ['pos', 'RUB', 'How hard the wet cloth holds the stick', 65536], ['pos', 'PLUCK', 'How hard the finger leaves the tongue: the clang as it goes', 131072], ['cons', 'STROKE', 'At 0 the twelve keys of an octave are the strokes. From 1, one stroke, and the key tunes it', 8191], ['cons', 'TONGUE', 'At 0 the tongue stands on the key of the song and a key is an overtone of it. Over 50 each key is a harp of its own', 131072], ['dens', 'PEOPLE', 'One pair of hands, up to six', 3], ['posZ', 'APART', 'How far apart they land', 3], ['posY', 'ROOM', 'The room they stand in: none, a small one, a large live one', 7], ['posY', 'SPEED', 'How fast the stick or the arm goes', 56], ['posY', 'PLACE', 'Each stroke as it is played in the middle, nearer the rim below, nearer the centre above', 8128], ['posY', 'PLACE', 'On the boss in the middle, off it to either side', 32768], ['posY', 'WET', 'A damp cloth, held and squealing, to a wet one that slides', 65536], ['posY', 'MOUTH', 'How far forward the tongue of the player is: the overtone that is heard', 131072], ['posZ', 'PRESS', 'A hand leaning on the skin: higher and shorter', 8128], ['posZ', 'BREATH', 'Breath drawn through the harp: louder, longer, with air in it', 131072], ['damp', 'DAMP', 'How soon it dies. 50 as it is', 196607], ['snap', 'ROLL', 'Blow after blow while the key is held', 65472], ['snap', 'TO AND FRO', 'One rub at 0, then back and forth, faster', 65536], ['sub', 'SONG KEY', 'Over 50 the drum is tuned to the key of the song, as its player would', 3584]] },
+  HAND: { tip: window.S88L10n ? window.S88L10n.t('model-kind-hand-tip') : '', cost: 6, models: ['CLAPS', 'SNAPS', 'TAP SHOES', 'GUIRO', 'WASHBOARD', 'SLEIGH BELLS', 'SURDO', 'TIMBALES', 'DHOL', 'TABLA', 'PAKHAWAJ', 'MRIDANGAM', 'KENDANG', 'SARON', 'KENONG', 'GONG', 'CUICA', 'JAW HARP'], uni: 0, fields: [['pos', 'STRIKE', 'What lands: soft and round to hard and bright', 65535], ['pos', 'RUB', 'How hard the wet cloth holds the stick', 65536], ['pos', 'PLUCK', 'How hard the finger leaves the tongue: the clang as it goes', 131072], ['cons', 'STROKE', 'At 0 the twelve keys of an octave are the strokes. From 1, one stroke, and the key tunes it', 8191], ['cons', 'TONGUE', 'At 0 the tongue stands on the key of the song and a key is an overtone of it. Over 50 each key is a harp of its own', 131072], ['dens', 'PEOPLE', 'One pair of hands, up to six', 3], ['posZ', 'APART', 'How far apart they land', 3], ['posY', 'ROOM', 'The room they stand in: none, a small one, a large live one', 7], ['posY', 'SPEED', 'How fast the stick or the arm goes', 56], ['posY', 'PLACE', 'Each stroke as it is played in the middle, nearer the rim below, nearer the centre above', 8128], ['posY', 'PLACE', 'On the boss in the middle, off it to either side', 32768], ['posY', 'WET', 'A damp cloth, held and squealing, to a wet one that slides', 65536], ['posY', 'MOUTH', 'How far forward the tongue of the player is: the overtone that is heard', 131072], ['posZ', 'PRESS', 'A hand leaning on the skin: higher and shorter', 8128], ['posZ', 'BREATH', 'Breath drawn through the harp: louder, longer, with air in it', 131072], ['damp', 'DAMP', 'How soon it dies. 50 as it is', 196607], ['snap', 'ROLL', 'Blow after blow while the key is held', 65472], ['snap', 'TO AND FRO', 'One rub at 0, then back and forth, faster', 65536], ['sub', 'SONG KEY', 'Over 50 the drum is tuned to the key of the song, as its player would', 3584]] },
 };
 // BUILT's fields are its instrument's controls, the n-th on the n-th of these keys (BuiltKind.cpp KEYS): a shipped one's
 // from the table above, the user's own from its description
@@ -279,25 +309,35 @@ M.builtSlots = o => Math.max(M.OP_COST.BUILT, o && o.inst ? (o.inst.slots | 0) :
 /** the instruments of the kit from their rows: [the controls: name, what it sets, its least and most (0 to 127 where nothing is
  *  said); who has them: id, defaults, family, kind, wave, a second kind or -, its slots] @param {string[][]} rows */
 const instruments = rows => {
-  const all = /** @type {any} */ ({});
+  /** @type {S88Model['INSTRUMENTS']} */
+  const all = {};
   for (const [controls, who] of rows) {
-    const limits = /** @type {any} */ ({}), bindings = /** @type {any} */ ({});
-    for (const c of controls.split(', ')) {
-      const [key, field, least = 0, most = 127] = c.split(' ');
-      limits[key] = [+least, +most];
-      bindings[key] = field;
-    }
+    if (!controls || !who) continue;
     for (const w of who.split(', ')) {
       const [id, values, family, type, wave, second, slots] = w.split(' ');
-      const defaults = values.split(':').map(Number);
-      all[id] = { defaults, family, type, wave: +wave, limits, bindings, ...(second && second !== '-' ? { second } : {}), ...(slots ? { slots: +slots } : {}) };
+      if (!id || !values || !family || !type || !wave) continue;
+      // Enumerating the schema needs only the ids, never a fitted model.
+      Object.defineProperty(all,id,{enumerable:true,configurable:true,get() {
+        /** @type {S88Model['INSTRUMENTS'][string]} */
+        const def={defaults:values.split(':').map(Number),family,type,wave:+wave,limits:{},bindings:{}};
+        if (second && second!=='-') def.second=second;
+        if (slots) def.slots=+slots;
+        for (const c of controls.split(', ')) {
+          const [key,field,least=0,most=127]=c.split(' ');
+          if (!key || !field) continue;
+          def.limits[key]=[+least,+most];
+          def.bindings[key]=field;
+        }
+        Object.defineProperty(all,id,{value:def,enumerable:true});
+        return def;
+      }});
     }
   }
   return all;
 };
 // BEGIN INSTRUMENTS
-// Generated by tools/model-lab-catalog.mjs.
-M.INSTRUMENTS = instruments([
+// Generated by tools/instrument-lab.mjs.
+const admissionRows = [
   ["hardness pos, strike posY, stiffness posZ, spread detune 0 100, decay damp 0 100, body snap 0 100, lid sub 0 100, stretch dens 0 100","concert-grand 64:64:64:12:50:50:0:50 model PIANO 0"],
   ["pick pos, pluck posY, position posZ, decay damp 0 100, body snap 0 100, sympathy cons 0 100, expression patch.player 0 100, handling patch.handling 0 100","steel-guitar 64:64:0:50:50:50:50:20 model GUITAR 1, nylon-guitar 64:64:0:50:50:50:50:20 model GUITAR 0"],
   ["pressure pos, speed posZ, place posY, damping damp 0 100, body dens 0 100, open breath 0 100, expression patch.player 0 100, handling patch.handling 0 100","violin 40:94:66:18:62:40:100:70 model PHYS 9, cello 114:88:18:18:50:40:58:50 model PHYS 11"],
@@ -336,8 +376,109 @@ M.INSTRUMENTS = instruments([
   ["air pos 65 120, aim posY 8 118, jet damp 15 85, attack cons 0 90, pulse posZ 0 92, flutter snap 0 50, level patch.level 45 110, tune fine -50 50","piccolo 102:64:50:50:20:0:90:0 model WIND 11, recorder 82:64:50:50:0:0:90:0 model WIND 12, pan-pipes 102:64:50:50:0:0:90:0 model WIND 13, blown-bottle 102:64:50:40:0:0:90:0 model WIND 19, shakuhachi 102:64:50:50:30:0:90:0 model WIND 14, whistle 102:64:50:30:18:0:90:0 model WIND 20, ocarina 102:64:50:50:10:0:90:0 model WIND 15"],
   ["stick pos 10 120, strike posY, press posZ, roll snap 0 85, touch patch.player 0 100, pan pan -55 55, level patch.level 45 110, tune fine -50 50","taiko 80:127:0:0:50:0:90:0 drums PHYS 44"],
   ["skinslevel rack.0 15 75, skinspitch rack.1 18 82, metallevel rack.2 15 75, metalpitch rack.3 18 82, handslevel rack.4 15 75, handspitch rack.5 18 82, smalllevel rack.6 15 75, smallpitch rack.7 18 82","gm-kit 50:50:50:50:50:50:50:50 drums BUILT 0 - 8"],
-]);
+];
+const starterRows = [
+  ["cutoff - 0 100, resonance - 0 100, shape - 0 100, drive - 0 100, envelope - 0 100, decay - 0 100, level - 0 100, tune - -50 50","rack 0 rack starter 0"],
+  ["cutoff - 0 127, resonance - 0 127, sub - 0 100, detune - 0 100, attack - 0 100, decay - 0 100, level - 0 100, tune - -50 50","analog 0 analog starter 0"],
+  ["cutoff - 0 127, resonance - 0 127, x - 0 127, y - 0 127, attack - 0 100, decay - 0 100, level - 0 100, tune - -50 50","cubic 0 cubic starter 0"],
+  ["bright - 0 127, feedback - 0 100, metal - 0 99, motion - 0 99, attack - 0 99, time - 0 127, level - 0 100, tune - -50 50","fm 0 fm starter 0"],
+  ["cutoff - 0 127, resonance - 0 127, start - 0 100, age - 0 127, attack - 0 100, release - 0 100, level - 0 100, tune - -50 50","sampler 0 sampler starter 0"],
+  ["tone - 0 127, cutoff - 0 127, drive - 0 127, age - 0 127, snap - 0 100, decay - 0 100, level - 0 100, tune - -50 50","drums 0 drums starter 0"],
+  ["cutoff - 0 127, resonance - 0 127, drive - 0 127, age - 0 127, attack - 0 100, decay - 0 100, level - 0 100, tune - -50 50","voice 0 voice starter 0"],
+];
+M.operatorFamily = op => {
+  switch (op?.type) {
+    case 'OSC': case 'PD': return 'analog';
+    case 'TABLE': return op.live ? 'rack' :
+      ['BASICS','COMBINED','PD'].includes(op.table || '') ? 'analog' : 'cubic';
+    case 'FM': case 'FM6': return 'fm';
+    case 'GUITAR': case 'PHYS': case 'HAND': case 'WIND': case 'BRASS': case 'PLUCK':
+    case 'STRUCK': case 'BUILT': case 'WILD': case 'NET': case 'ADD': case 'CHAOS':
+    case 'SHAPER': return 'analog';
+    case 'SPLICE': return 'sampler';
+    case 'VECTOR': return 'cubic';
+    case 'FORMANT': return 'voice';
+    case 'FM4': return 'fm4';
+    case 'SAMPLE': case 'SPECTRA': return 'sampler';
+    case 'VOICE': return 'voice';
+    case 'DRUM': return 'drums';
+    default: return op?.type && op.type!=='OFF' ? op.type : null;
+  }
+};
 // END INSTRUMENTS
+/** @type {S88Model['INSTRUMENTS'] | undefined} */
+let starters;
+// Check incoming settings before defaults and clamping can hide bad values.
+// The declarations, display text and SPL reader can wait for the editor.
+/** @param {unknown} value @returns {value is { v?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown; units?: unknown; inserts?: unknown; p?: unknown; mix?: unknown; buses?: unknown; loss?: unknown; sample?: unknown }} */
+const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
+M.pluginAddress = (t,p) => 't'+t+(p.isInstrument?'.inst':'.p'+p.slot);
+// Price the final settings, including depth routing, just as Studio does.
+/** @param {unknown} strip */
+function labIssue(strip) {
+  if (!isObj(strip) || !Array.isArray(strip.inserts)) return '';
+  for (const slot of strip.inserts) {
+    if (!isObj(slot) || typeof slot.type !== 'string' || !Object.hasOwn(M.LABS,slot.type)) continue;
+    const p = slot.p;
+    if (p !== undefined && (!Array.isArray(p) || p.some(v => !Number.isFinite(v) || v < 0 || v > 100)))
+      return 'Expected Lab settings from 0 to 100';
+    if (M.labCost(slot.type,p) > 1536) return 'Lab routing cycle or cost above 1536';
+  }
+  return '';
+}
+M.soundIssue = track => {
+  /** @param {unknown} patch @param {boolean} top */
+  function check(patch,top) {
+    if (!isObj(patch)) return '';
+    if (Array.isArray(patch.ops)) for (const op of patch.ops) if (isObj(op)) {
+      if (op.type==='OSC' && M.retiredWave(op.wave)) return 'OSC wave '+op.wave+' is no longer supported';
+      if (typeof op.sample==='number' && op.sample!==-1 && !M.samples[op.sample])
+        return 'Missing sample '+op.sample;
+      const w=op.fmWave;
+      if ('fmWave' in op && (!Array.isArray(w) || w.length!==6 || !Array.from(w).every(n=>Number.isInteger(n)&&n>=0&&n<=8)))
+        return 'Expected six FM waves from 0 to 8';
+      if ('fmDb' in op && op.fmDb!==0 && op.fmDb!==1) return 'Expected fmDb 0 or 1';
+    }
+    if (!('instrument' in patch)) return '';
+    const s=patch.instrument;
+    if (!s || typeof s!=='object' || !('id' in s) || typeof s.id!=='string' || !('family' in s))
+      return 'Choose an instrument and its family.';
+    const list=Object.hasOwn(M.INSTRUMENTS,s.id) ? M.INSTRUMENTS : top ? (starters??=instruments(starterRows)) : null;
+    const def=list && Object.hasOwn(list,s.id) && list[s.id];
+    if (!def || def.family!==s.family || ['ops','algo','n9Mat','n9Input'].some(k=>k in patch))
+      return 'Unknown or mixed instrument: '+s.id;
+    if (Object.keys(s).some(k=>!['family','id','controls'].includes(k)) || !('controls' in s) ||
+        !s.controls || typeof s.controls!=='object' || Array.isArray(s.controls)) return 'Check the controls for '+s.id+'.';
+    for (const key of Object.keys(s.controls)) if (!Object.hasOwn(def.limits,key)) return 'Unknown control '+key+'.';
+    for (const [key,[lo,hi]] of Object.entries(def.limits)) {
+      const v=Reflect.get(s.controls,key);
+      if (!Number.isInteger(v) || v<lo || v>hi) return 'Set '+key+' to a whole number between '+lo+' and '+hi+'.';
+    }
+    return '';
+  }
+  /** @param {unknown} sound @param {boolean} top @returns {string} */
+  function inspect(sound,top) {
+    if (!isObj(sound)) return '';
+    const issue=check(sound.patch,top) || labIssue(sound);
+    if (issue) return issue;
+    if (isObj(sound.units)) for (const unit of Object.values(sound.units)) {
+      const why=inspect(unit,true);
+      if (why) return why;
+    }
+    for (const key of ['kit','sounds','layers']) {
+      const list=Reflect.get(sound,key);
+      if (Array.isArray(list)) for (const item of list) {
+        const why=key==='kit'?check(item,false) || labIssue(item?.strip):inspect(item,false);
+        if (why) return why;
+      }
+    }
+    return '';
+  }
+  return inspect(track,true);
+};
+/** @type {S88Model['INSTRUMENTS'] | undefined} */
+let approvedModels;
+Object.defineProperty(M,'INSTRUMENTS',{get:()=> approvedModels ??= instruments(admissionRows)});
 /** what a patch plays, to be read and not written: its layers, or for an instrument that keeps its controls alone
  *  the one model behind it @param {any} patch @returns {any[]} */
 M.layers = patch => {
@@ -625,21 +766,21 @@ M.dspText = d => d.cap >= M.BUDGET.effects ? d.load + ' CYC' : Math.round(d.load
 // Match lab::cost. Modulation cannot change the choice of parts.
 M.pitchDelay = p => {
   for(let k=9;k<81;k+=9) {
-    const id=Math.round((p?.[k]??(k===9?11:0))*.09);
-    if(id===4 || (id>=1 && id<=3 && (p?.[k+4]??0)<(id===2?37.5:12.5))) return 55;
+    const id=Math.round(Math.fround(p?.[k]??(k===9?11:0))*.09);
+    if(id===4 || (id>=1 && id<=3 && Math.fround(p?.[k+4]??0)<(id===2?37.5:12.5))) return 55;
   }
   return 0;
 };
 M.labCost = (type, p) => {
   const { matrix, sources, fields } = M.LABS[type], filter = M.LABS[type].kind === 'filter', dynamics = M.LABS[type].kind === 'dynamics';
-  const at = (/** @type {number} */ k) => p?.[k] ?? fields[k][2];
+  const at = (/** @type {number} */ k) => Math.fround(p?.[k] ?? fields[k][2]);
   const eq=type==='FREQLAB', delay=type==='DELAYLAB';
   if(p && p.some((/** @type {number} */ v)=>!Number.isFinite(v))) return Infinity;
   // A depth may feed another depth. Walk each chain before admitting a wire.
   for (let row=0;row<32;row++) {
     let seen=0;
     for(let i=row;i>=0 && i<32;) {
-      const k=matrix+3*i, code=Math.round(at(k));
+      const k=matrix+3*i, code=Math.trunc(Math.fround(at(k)+.5));
       if(!(code%8) || code>=64) break;
       if(seen & (1<<i)) return Infinity;
       seen|=1<<i;
@@ -678,7 +819,7 @@ M.labCost = (type, p) => {
       for(let i=9;i<sources;i+=9) {
         const id=Math.round(at(i)*.09);
         total+=M.LABS.PITCHLAB.geometry.parts[id];
-        if(id===3 && Math.round(at(i)*.04)===3) total+=240;
+        if(id===3 && Math.round(at(i+4)*.04)===3) total+=240;
       }
     }
     if(motion) {
@@ -803,9 +944,9 @@ M.insertUses = () => true;
   M.INSERT_TYPES.push({
     name: 'ADVANCE NOTICE', kind: 'time', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('notice-about') || 'Advance Notice'; },
-    params: ['early', 'damage', 'water', 'tone', 'soft', 'level'].map((id, i) => ({
+    params: [['early', 'notice-early'], ['damage', 'notice-damage'], ['water', 'notice-water'], ['tone', 'notice-tone'], ['soft', 'notice-soft'], ['level', 'notice-level']].map(([id, key], i) => ({
       id, min: i ? 0 : 1, max: i ? 100 : 64, def: [8, 55, 35, 50, 40, 50][i],
-      get label() { return /** @type {any} */ (window).S88L10n?.t('notice-' + id) || id; },
+      get label() { return /** @type {any} */ (window).S88L10n?.t(key) || id; },
     })),
   });
 }
@@ -824,12 +965,12 @@ M.labMessage = (kind,id) => {
 for (const [name, lab] of Object.entries(M.LABS)) {
   M.INS_COST[name] = lab.cost;
   M.INSERT_TYPES.push({ name, keyed:true, kind: lab.kind==='beat'?'rhythm':lab.kind==='eq'?'filter':lab.kind==='delay'?'echo':lab.kind, mix: lab.mix,
-    get help() { return /** @type {any} */ (window).S88L10n?.t(lab.key); },
+    get help() { return /** @type {any} */ (window).S88L10n?.fromKey(lab.key); },
     params: lab.fields.map(([id,label,def]) => ({
       id: id.toLowerCase(), def, min: 0, max: 100,
       get label() {
         const n=Number(id.match(/\d+$/)?.[0] || 0);
-        return /** @type {any} */ (window).S88L10n?.t(M.labMessage(lab.kind,id)+'-label',{n}) || label;
+        return /** @type {any} */ (window).S88L10n?.fromKey(M.labMessage(lab.kind,id)+'-label',{n}) || label;
       }
     })) });
 }
@@ -2139,9 +2280,64 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { buses: [], name: 'NEW
   scenes: [{ id: 's1', name: 'A', color: 'GREEN', pats: Array(n).fill(0), prog: 'p1' }], sections: [{ scene: 's1', bars: 4 }],
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
   limits: {} }); // (limits: none, everything free: os/app/limits.js)
+M.retiredWave = wave => typeof wave === 'number' && wave >= 8 && wave <= 10;
+M.SONG_MIN_VERSION = 2;
+M.SONG_VERSION = 5;
+M.songInputError = s => {
+  const min = M.SONG_MIN_VERSION, max = M.SONG_VERSION, maxT = M.MAX_TRACKS;
+  /** @param {unknown} value @returns {unknown[]} */
+  const list = value => Array.isArray(value) ? value : [];
+  /** @param {unknown} item */
+  const badNotes = item => isObj(item) && 'notes' in item && !Array.isArray(item.notes);
+  if (!isObj(s)) return 'Song must be an object';
+  const v = s.v;
+  if (v !== undefined) {
+    if (typeof v !== 'number' || !Number.isInteger(v)) return 'Song version must be an integer between ' + min + ' and ' + max;
+    if (v < min) return 'Song format version ' + v + ' is no longer supported (minimum is ' + min + ')';
+    if (v > max) return 'Song format version ' + v + ' is newer than supported version ' + max;
+  }
+  const tracks = s.tracks;
+  if (!Array.isArray(tracks)) return 'Song must have a tracks list';
+  if (!tracks.length) return 'Song must have at least one track';
+  if (tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
+  const labs = s.labs;
+  if (isObj(labs) && 'fourth' in labs) return 'Unknown instrument host fourth';
+  const master = labIssue(s.mix);
+  if (master) return master;
+  for (const strip of [...list(s.buses), ...list(s.loss)]) {
+    const issue = M.soundIssue(strip);
+    if (issue) return issue;
+  }
+  let room = false;
+  for (const tr of tracks) {
+    if (!isObj(tr)) return 'Each track must be an object';
+    const issue = M.soundIssue(tr);
+    if (issue) return issue;
+    for (const p of list(tr.patterns)) if (isObj(p)) {
+      if (badNotes(p)) return 'Pattern notes must be a list';
+      if ('subs' in p && !Array.isArray(p.subs)) return 'Pattern subs must be a list';
+      for (const sub of list(p.subs)) if (isObj(sub) && list(sub.vars).some(badNotes)) return 'SUB notes must be a list';
+    }
+    if (tr.mode === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
+    const host = tr.host;
+    if (!isObj(host)) continue;
+    const hostId = host.id;
+    // Before the host registry loads, use the same built-ins as Studio.
+    if (typeof hostId !== 'string' || !(M.hosts?.known(hostId) ??
+        'rack drums drone builder s85 acid pulse drum-and-bass dub-cartridge perform-desk synth-drop-lab tonnetz-lattice harmony-lab chords melody tabletop stand'.split(' ').includes(hostId))) return 'Unknown instrument host ' + String(hostId);
+    if (hostId !== 'tabletop') continue;
+    if (room) return 'A song has only one Room';
+    const st = host.state, things = isObj(st) ? st.things : null;
+    if (Array.isArray(things) && things.length > 64) return 'The Room holds 64 things at most';
+    room = true;
+  }
+  return '';
+};
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)
 M.migrateSong = song => {
+  const problem = M.songInputError(song);
+  if (problem) throw new Error(problem);
   if (!song || !song.tracks) return song;
   song.tracks.forEach(t => { if (t.perfDecay != null) { if (t.decay == null) t.decay = t.perfDecay; delete t.perfDecay; } }); // (the screen's old name)
   song.tracks.forEach(M.migrateInserts); // one insert, before there could be more
@@ -2155,14 +2351,14 @@ M.migrateSong = song => {
   }
   for (const bus of song.buses||[]) place(bus);
   place(song.mix);
-  if (song.v >= 2) return song; // version 2 is left as it is: what is missing, the engine reads as its default
+  if (song.v !== undefined && song.v >= 2) return song; // version 2 is left as it is: what is missing, the engine reads as its default
   song.tracks.forEach(t => {
     if (!t.mangles) t.mangles = []; if (t.decay == null) t.decay = 50;
     (t.patterns || []).forEach((/** @type {Pattern} */ p) => (p.notes || []).forEach(n => { if (n.g == null) n.g = 0; if (n.a == null) n.a = 0; }));
   });
   /** @type {Record<string, any>} */
   const d = { prog: { text: '', bars: 2 }, perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1 }; // (version 2's)
-  for (const k of Object.keys(d)) if (song[k] == null) song[k] = d[k];
+  for (const k of Object.keys(d)) if (Reflect.get(song, k) == null) Reflect.set(song, k, d[k]);
   if (!song.id) song.id = M.newId();
   song.v = 2;
   return song;
@@ -2281,18 +2477,37 @@ function demo() {
   };
 }
 M.newSong = () => { M.song = demo(); M.migrateSong(M.song); return M.song; };
-M.songJSON = () => JSON.stringify(M.song);
+M.songJSON = () => M.refusedSong ?? JSON.stringify(M.song);
+M.refuseSong = original => {
+  M.refusedSong = typeof original === 'string' ? original : JSON.stringify(original);
+  window.S88Host?.say(window.S88L10n.t('files-open-refused'));
+};
+M.acceptSong = () => {
+  if (M.refusedSong === undefined) return;
+  delete M.refusedSong;
+  M.commit?.();
+};
 // a song in (JSON text or an object): M.migrateSong, then filled with defaults
+// Apply file defaults at every sound boundary, including saved rack units.
 M.normalizeTrack = tr => {
-  const sound = (/** @type {any} */ q) => ({
-    ...q, ...(q.patch && { patch:M.patch(q.patch) }),
-    ...(Array.isArray(q.kit) && { kit:q.kit.map(M.patch) })
-  });
-  return { ...sound(tr), ...(Array.isArray(tr.sounds) && { sounds:tr.sounds.map(sound) }) };
+  /** @template {SoundSlot} T @param {T} q @returns {T} */
+  function sound(q) {
+    const out = { ...q };
+    if (q.patch) out.patch = M.patch(q.patch);
+    if (Array.isArray(q.kit)) out.kit = q.kit.map(M.patch);
+    if (Array.isArray(q.sounds)) out.sounds = q.sounds.map(sound);
+    if (Array.isArray(q.layers)) out.layers = q.layers.map(sound);
+    if (q.units && isObj(q.units))
+      out.units = Object.fromEntries(Object.entries(q.units).map(([id,u]) => [id,sound(u)]));
+    return out;
+  }
+  return sound(tr);
 };
 M.loadSong = json => {
-  const next = typeof json === 'string' ? JSON.parse(json) : json;
-  const problem = window.S88Schema?.inputError(next);
+  let next;
+  try { next = typeof json === 'string' ? JSON.parse(json) : structuredClone(json); }
+  catch { window.S88Host?.say(window.S88L10n.t('files-read-failed')); return false; }
+  const problem = M.songInputError(next);
   if (problem) { window.S88Host?.say(problem); return false; }
   M.migrateSong(next);
   next.tracks = next.tracks.map(M.normalizeTrack);

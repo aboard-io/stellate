@@ -88,7 +88,9 @@ function make(o) {
   const carry = xy => { const p = over(xy); if (!p || !g) return; const now = secs(); if (!g.z) g.z = p[2]; g.z += (p[2] - g.z) * 0.4; const f = room.floor(xy[0], xy[1], g.z) || [p[0], p[1]]; g.trail.push([now, f[0], f[1]]); while (g.trail.length > 2 && g.trail[0] && now - g.trail[0][0] > 0.09) g.trail.shift(); held = { what: g.what, one: g.one, at: { x: f[0], y: g.z, z: f[1], q: g.q } }; };
   const away = () => { g = null; held = null; box.classList.remove('takes'); room.held(false); P.dragging = false; o.hush(); o.paint(); };
   const inTray = (/** @type {PointerEvent} */ ev) => { const r = box.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
-  const name = (/** @type {string} */ what) => msg('tabletop-throws-' + what);
+  /** @type {Record<string, string>} */
+  const THROW_KEY = { shot: 'tabletop-throws-shot', brick: 'tabletop-throws-brick', ball: 'tabletop-throws-ball', coin: 'tabletop-throws-coin', mallet: 'tabletop-throws-mallet', axe: 'tabletop-throws-axe' };
+  const name = (/** @type {string} */ what) => { const k = Object.hasOwn(THROW_KEY, what) ? THROW_KEY[what] : ''; return k ? msg(k) : what; };
   // (one finger has it: Escape, a second finger or a call that comes in puts it back, as if it had not been taken. ui/kit/hold.js)
   /** @param {PointerEvent} ev @param {TableThrowKind} what @param {number} one @param {Element} e @param {TableQuat | null | undefined} q */
   const start = (ev, what, one, e, q) => { let_go = null; if (!root.S88Hold.start(ev, { waits: true, end: end_, cancel: away })) return false; g = { what, one, q: q || poseOf(what), trail: [], from: [ev.clientX, ev.clientY], z: 0, id: ev.pointerId }; e.setPointerCapture(ev.pointerId); ev.preventDefault(); return true; };

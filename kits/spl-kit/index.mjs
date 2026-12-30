@@ -440,3 +440,16 @@ export async function verifySplFile(filePath, opts = {}) {
   const raw = await Reflect.apply(verifyFn, undefined, [pathLib.resolve(target), cleanOpts]);
   return parseVerifyResult(raw);
 }
+
+export {
+  EFFECT_LAB_IDS,
+  SDK_COMPONENTS,
+  APP_TEMPLATES,
+  loadSdkPalette,
+  normalizeBlueprint,
+  validateBlueprint,
+  blueprintToSpl,
+  parseSplApp,
+  blueprintToAppBundle,
+  buildLlmPrompt,
+} from './builder.mjs';

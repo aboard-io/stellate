@@ -199,7 +199,7 @@ def guitar_target(code,j):
     if (code.startswith(('cents[0] =','cents[1] =')) or
             'paired ?' in code and ('P.octave' in code or j==0)):
         return 'steel'
-    for name in ('PEDAL_STEEL','DOBRO','GUQIN'):
+    for name in ('PEDAL_STEEL','RESONATOR','GUQIN'):
         if f'model == {name}) return' in code:
             return name.lower().replace('_','')
     if 'footDice' in code or 'n.ped' in code:

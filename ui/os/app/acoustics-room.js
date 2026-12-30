@@ -97,7 +97,7 @@ function applyModel(/** @type {string} */ modelName, /** @type {Record<string, n
     st.vals[k] = target[key] = clamp(Math.round(v), lo, hi);
   }
   // (mode 0: a track that plays notes. The new song's first track is drums, which would play its pads)
-  A.roomDispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch),
+  A.roomDispatch([O.set(['tracks', 0, 'mode'], 0), O.replaceSound(['tracks', 0, 'patch'], patch),
     O.set(['tracks', 0, 'name'], modelName.replace(/, model$/, '').toUpperCase().slice(0, 12))], { label: 'ACOUSTICS ' + modelName });
 }
 

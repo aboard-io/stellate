@@ -37,7 +37,7 @@ let genre = {
     sound: {"Flute, model": 3, "Lead singer, sung": 5}, player: "LEAD", level: -3, pan: 12,
     echo: 30, reverb: 45, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "808"},
+  bassline: {style: "subkick"},
   comping: {style: "trap keys"},
   melody: {style: "trap hook"},
   flow: {style: "triplets"},

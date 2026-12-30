@@ -261,6 +261,46 @@ namespace {
 float num(const Json& j, const char* k, float d) { return float(j[k].num(d)); }
 float depthFrom(const Json& j) { return j["depth"].isNumber() ? clampf(num(j, "depth", 0), 0, 100) : -1.f; } // (Stage.h; missing: not on the stage)
 int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
+static std::shared_ptr<PluginSlotSpec> parsePluginSpec(const Json& ext, bool defaultBypass) {
+    auto spec = std::make_shared<PluginSlotSpec>();
+    auto& p = *spec;
+    p.slot = inum(ext, "slot", 0);
+    for (const auto& kv : ext["params"].members()) {
+        char* end = nullptr;
+        const unsigned long id = std::strtoul(kv.first.c_str(), &end, 10);
+        if (!kv.first.empty() && !*end && id <= UINT32_MAX && kv.second.isNumber())
+            p.params.emplace_back(uint32_t(id), clampf(float(kv.second.num()), 0.f, 1.f));
+    }
+    p.pluginId = ext["pluginId"].str();
+    p.name = ext["name"].str();
+    p.vendor = ext["vendor"].str();
+    p.bundlePath = ext["bundlePath"].str();
+    p.format = pluginFormatFrom(ext["format"].str());
+    p.isInstrument = inum(ext, "isInstrument", 0) != 0;
+    p.bypass = defaultBypass || inum(ext, "bypass", 0) != 0;
+    p.reportedLatencySamples = std::clamp(inum(ext, "latencySamples", 0), 0, PDC_CAP - 1);
+    p.stateRef = ext["stateRef"].str();
+    p.frozenMediaId = inum(ext, "frozenMediaId", 0);
+    p.frozenName = ext["frozenName"].str();
+    p.frozenHash = ext["frozenHash"].str();
+    p.preferFreeze = inum(ext, "preferFreeze", 0) != 0;
+    for (int i = 0; i < kMaxPluginMacros; ++i) {
+        p.macros[i] = clampf(float(ext["macros"][i].num(.5)), 0.f, 1.f);
+        p.macroNames[i] = ext["macroNames"][i].str();
+        const auto& mm = ext["macroMap"][i];
+        if (mm.isObject()) {
+            p.macroMap[i].paramId = uint32_t(std::clamp(mm["paramId"].num(), 0., double(UINT32_MAX)));
+            p.macroMap[i].name = mm["name"].str();
+            p.macroMap[i].lo = clampf(float(mm["lo"].num(0.0)), 0.f, 1.f);
+            p.macroMap[i].hi = clampf(float(mm["hi"].num(1.0)), 0.f, 1.f);
+            p.macroMap[i].bound = true;
+        }
+    }
+    for (int i = 0; i <= int(PluginState::Missing); ++i)
+        if (ext["state"].str() == pluginStateName(PluginState(i))) p.state = PluginState(i);
+    return spec;
+}
+
 // an insert slot (a track's, a group's, a pad's): its type by name, four parameters, the gate's steps, its mix, and the
 // key a COMPRESSOR or NOISE GATE listens to (section 35)
 void insertSlotFrom(const Json& ins, InsertSlot& is) {
@@ -304,26 +344,9 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
     if (is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
-    const auto& ext=ins["ext"];
-    if (is.type==INS_EXT_HW && ext.isObject()) {
-        is.ext=std::make_shared<PluginSlotSpec>();
-        auto& p=*is.ext;
-        p.pluginId=ext["pluginId"].str();
-        p.name=ext["name"].str();
-        p.vendor=ext["vendor"].str();
-        p.bundlePath=ext["bundlePath"].str();
-        p.format=pluginFormatFrom(ext["format"].str());
-        p.bypass=!is.on;
-        p.reportedLatencySamples=inum(ext,"latencySamples",0);
-        p.frozenMediaId=inum(ext,"frozenMediaId",0);
-        p.frozenName=ext["frozenName"].str();
-        p.preferFreeze=inum(ext,"preferFreeze",0)!=0;
-        for (int i=0;i<kMaxPluginMacros;++i) {
-            p.macros[i]=float(ext["macros"][i].num(.5));
-            p.macroNames[i]=ext["macroNames"][i].str();
-        }
-        for (int i=0;i<=int(PluginState::Missing);++i)
-            if (ext["state"].str()==pluginStateName(PluginState(i))) p.state=PluginState(i);
+    const auto& ext = ins["ext"];
+    if (is.type == INS_EXT_HW && ext.isObject()) {
+        is.ext = parsePluginSpec(ext, !is.on);
     }
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
@@ -672,6 +695,11 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
         const uint8_t* mx = o.type == OP_FM6 ? fmv::MAX6 : fmv::MAX4;
         for (size_t i = 0; i < size_t(o.fmLen) && i < j["fm"].size(); ++i) o.fm[i] = uint8_t(std::clamp(int(j["fm"][i].num(0)), 0, int(mx[i])));
     }
+    if (o.type == OP_FM6) {
+        o.fmDb = inum(j, "fmDb", 0) != 0;
+        if (j["fmWave"].isArray())
+            for (size_t i = 0; i < o.fmWave.size(); ++i) o.fmWave[i] = uint8_t(std::clamp(j["fmWave"][i].num(0), 0.0, 8.0));
+    }
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = builtDescription(j["inst"]); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
@@ -770,7 +798,7 @@ NoteEv noteFrom(const Json& j) {
     n.v = std::clamp(n.v, 1, 127);
     n.r = std::clamp(n.r, 1, 16);
     if (n.l <= 0) n.l = 1;
-    n.o = clampf(n.o, -50, 50);
+    n.o = clampf(n.o, -100, 100);
     return n;
 }
 
@@ -1279,7 +1307,7 @@ static const VoiceTypeInfo VOICE_TYPES[VT_COUNT] = {
     // the doomed workstation's (roadmap, "The doomed workstation"; spec 21.7): Paul's names in the comments, ours on the panel
     //  name, cm, lo, hi, keep, breath, jitter, shimmer, vibD, vibR, wobble, gain; sharp, nasal, round, bounce, swoop, apart, cackle, speed, tail, fewest
     { "GHOST CHOIR", 15.0f, 52, 79, true, 0.14f, 0.006f, 0.05f, 0.8f, 0.7f, 0.3f, 1, 0, 0, 0.25f, 0, 0, 22, 0, 0.85f, 900, 3 },   // breath, detune, a slow drift apart, a long tail
-    { "BREATHER", 21.0f, 33, 53, true, 0.40f, 0.012f, 0.08f, 0, 1, 0, 1, 0, 10, 0, 0, 0, 0, 0, 0.8f, 0, 1 },               // Paul's "darth": a masked breather, low
+    { "BREATHER", 21.0f, 33, 53, true, 0.40f, 0.012f, 0.08f, 0, 1, 0, 1, 0, 10, 0, 0, 0, 0, 0, 0.8f, 0, 1 },               // a masked breather, low
     { "GOBLINS", 10.0f, 67, 88, true, 0.05f, 0.020f, 0.10f, 0.6f, 1.8f, 0.3f, 1, 0, 30, 0, 0, 1.5f, 8, 0.7f, 1.6f, 0, 4 },   // small tracts, fast, many, cackling
     { "COCAINE", 16.5f, 55, 79, true, 0.0f, 0.004f, 0.03f, 0.5f, 1.6f, 0, 1, 30, 0, 0, 0, 0, 0, 0, 1.5f, 0, 1 },          // fast, tense, pushed sharp, no breath
     { "LUTEFISK", 17.0f, 50, 74, true, 0.04f, 0.010f, 0.06f, 1.2f, 1, 0.2f, 1, 0, 0, 0.5f, 2.0f, 0, 0, 0, 1.1f, 0, 1 },        // Paul's "Swedish cook": sing-song, rounded vowels, a bounce
@@ -1304,7 +1332,7 @@ static const VoiceTypeInfo VOICE_TYPES[VT_COUNT] = {
     V("FLAMENCO", VT_TENOR, [](VoiceTypeInfo& v) { v.len = 16.8f; v.lo = 50; v.hi = 76; v.keep = true; v.breath = 0.06f; v.jitter = 0.014f; v.vibDepth = 0.8f; v.press = 0.5f; v.flip = 1.5f; v.growl = 10; }),
     V("BLUES MOAN", VT_BASS, [](VoiceTypeInfo& v) { v.len = 18; v.lo = 43; v.hi = 67; v.keep = true; v.breath = 0.1f; v.vibDepth = 1.2f; v.vibRate = 0.8f; v.swoop = 3; v.growl = 15; v.speed = 0.8f; v.tail = 500; }),
     V("LULLABY", VT_ALTO, [](VoiceTypeInfo& v) { v.len = 15.2f; v.lo = 55; v.hi = 76; v.keep = true; v.breath = 0.12f; v.vibDepth = 0.5f; v.vibRate = 0.8f; v.round = 0.3f; v.speed = 0.75f; v.gain = 0.85f; v.tail = 600; }),
-    V("AUTOTUNE", VT_TENOR, [](VoiceTypeInfo& v) { v.len = 17; v.lo = 36; v.hi = 84; v.breath = 0.03f; v.jitter = 0; v.shimmer = 0.02f; v.vibDepth = 0; v.snap = true; }),
+    V("SNAP", VT_TENOR, [](VoiceTypeInfo& v) { v.len = 17; v.lo = 36; v.hi = 84; v.breath = 0.03f; v.jitter = 0; v.shimmer = 0.02f; v.vibDepth = 0; v.snap = true; }),
 };
 const VoiceTypeInfo& voiceTypeInfo(int vt) { return VOICE_TYPES[std::clamp(vt, 0, VT_COUNT - 1)]; }
 float voiceTypeLen(int vt) { return voiceTypeInfo(vt).len; }
@@ -1556,6 +1584,24 @@ bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
     return true;
 }
 } // namespace
+
+// The workstation expands family starters before sending a song. A remaining
+// named patch must resolve here, or it would become four silent operators.
+bool admittedInstrument(const Json& patch) {
+    if (!patch.has("instrument")) return true;
+    const auto& instrument = patch["instrument"];
+    const auto* def = modelOf(instrument);
+    const auto& controls = instrument["controls"];
+    if (!def || instrument.members().size() != 3 || patch.has("ops") || patch.has("algo") || patch.has("n9Mat") || patch.has("n9Input") ||
+        !controls.isObject() || controls.members().size() != def->count) return false;
+    for (size_t i = def->first; i < def->first + def->count; ++i) {
+        const auto& binding = voiceBindings[i];
+        const auto& value = controls[binding.control];
+        if (value.type() != Json::Type::Number || value.num() < binding.low || value.num() > binding.high ||
+            std::floor(value.num()) != value.num()) return false;
+    }
+    return true;
+}
 
 Json modelPath(const Json& doc, const Json& path, ModelRange* range) {
     if (path.size() != 6 || path[3].str() != "instrument" || path[4].str() != "controls" ||
@@ -2401,6 +2447,59 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     if (tj["monitor"].isString()) tr.monitor = int(monitorModeFrom(tj["monitor"].str("AUTO")));
     else tr.monitor = std::clamp(inum(tj, "monitor", 1), 0, 2);
     for (int c = 0; c < kMaxCueBuses; ++c) tr.cueSend[c] = clampf(float(tj["cueSend"][size_t(c)].num(0)), 0.f, 1.f);
+    // Hosted external instrument plugins (track.extPlugins[0..3])
+    tr.extInst.reset();
+    if (tj["extPlugins"].isArray()) {
+        const Json* chosen = nullptr;
+        for (const Json& ep : tj["extPlugins"].items()) {
+            if (!ep.isObject()) continue;
+            if (inum(ep, "isInstrument", 0) != 0 || inum(ep, "slot", -1) == 0) { chosen = &ep; break; }
+            if (!chosen) chosen = &ep;
+        }
+        if (chosen) {
+            auto spec = parsePluginSpec(*chosen, false);
+            spec->isInstrument = true;
+            tr.extInst = std::move(spec);
+        }
+    }
+    // Parse song.automation lanes targeting plugin:<slot>:<paramId> or plugin:<slot>:macro:<0..7> for track t.
+    tr.extAutos.clear();
+    if (j["automation"].isArray()) {
+        for (const Json& l : j["automation"].items()) {
+            if (!l.isObject() || inum(l, "on", 1) == 0) continue;
+            const Json& tgt = l["target"];
+            if (!tgt.isObject() || inum(tgt, "track", -1) != t) continue;
+            const std::string param = tgt["param"].str("");
+            if (param.rfind("plugin:", 0) != 0) continue;
+            const size_t s1 = 7;
+            const size_t s2 = param.find(':', s1);
+            if (s2 == std::string::npos || s1 == s2) continue;
+            const std::string key = param.substr(s1, s2 - s1);
+            const int slot = key == "inst" ? -1 : std::atoi(key.c_str() + (key.front() == 'p'));
+            const std::string rest = param.substr(s2 + 1);
+            Track::ExtAutoLane lane;
+            lane.insertOnly = key.front() == 'p';
+            lane.slot = slot;
+            if (rest.rfind("macro:", 0) == 0) {
+                lane.isMacro = true;
+                lane.paramId = uint32_t(std::clamp(std::atoi(rest.c_str() + 6), 0, kMaxPluginMacros - 1));
+            } else {
+                lane.paramId = uint32_t(std::strtoul(rest.c_str(), nullptr, 10));
+            }
+            lane.lo = float(tgt["lo"].num(0.0));
+            lane.hi = float(tgt["hi"].num(1.0));
+            if (l["points"].isArray()) {
+                for (const Json& pt : l["points"].items()) {
+                    if (!pt.isObject()) continue;
+                    const std::string cs = pt["curve"].str("linear");
+                    const uint8_t curve = cs == "exp" ? 1 : cs == "log" ? 2 : cs == "smooth" ? 3 : cs == "step" ? 4 : 0;
+                    lane.points.push_back({ pt["bar"].num(0.0), clampf(float(pt["val"].num(0.0)), 0.f, 1.f), curve });
+                }
+                std::sort(lane.points.begin(), lane.points.end(), [](const auto& a, const auto& b) { return a.bar < b.bar; });
+            }
+            if (!lane.points.empty()) tr.extAutos.push_back(std::move(lane));
+        }
+    }
     {
         const Json& f = tj["follow"];
         tr.follow = FOLLOW_DEGREE;

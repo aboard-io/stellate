@@ -33,9 +33,12 @@
     "iowa",
     "tiny",
     "vcsl",
-    "vsco"
+    "vsco",
+    "bricks",
+    "world",
+    "growlybass"
    ],
-   "needed": "Resolve the separate steel pan source or remeasure that spread. Philharmonia measurements are authorized. For wind cross-checks collect independent repeated strokes, long holds and slurred phrases."
+   "needed": "Obtain steel pan repeats with an audio grant, marked guitar dynamics and additional independent players, tongued repeats, holds and bowed slurs. Find a second firm viola session. The earlier outside-only saxophone, clarinet and soft horn trials drew 12 of 12 “same” answers in both orders. With the full refit blind in both orders twice, flute, oboe and trumpet drew 12 of 12 same, violin three new and one same, cello two old, two same and zero new. Keep the old cello onsets. Investigate the remaining tremble and partials differences. Keep original provenance separate from the open comparison."
   },
   {
    "id": "Spoken rules",
@@ -1083,31 +1086,50 @@
    "id": "gestures",
    "group": "Shared",
    "name": "Gesture onsets",
-   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out. Eight double-reed points through 65 ms have zero depth at runtime. TinySOL supplies a median comparison only.",
-   "tool": "tools/model_lab/fit_gestures.py",
+   "learned": "Eight levels per soft and firm onset through 350 ms. Open medians replace 120 Philharmonia values for violin, soft viola, double bass, alto sax, oboe, French horn, flute and clarinet. Of these, 112 are active and eight oboe points through 65 ms are unused at runtime. The remaining 40 retain Philharmonia values under its own terms. All 16 old cello points fall inside the open ranges. Both open cello curves were measured, tried and declined by ear. Bowed bass viol shares the cello points. Viola and double bass use their own. Firm viola has too little evidence (one TinySOL session, eight points). Guitar has no match (16 points from 27 soft and 29 firm training notes, seven and eight held out).",
+   "tool": "tools/listen/open/measure.py and report.py --fit, tools/model_lab/fit_gestures.py for retained values",
    "output": [
     "src/stellate88/GestureFit.h",
     "src/stellate88/Performer.h"
    ],
    "sources": [
-    "phil"
+    "phil",
+    "iowa",
+    "tiny",
+    "vsco"
    ],
    "evidence": [
     "src/stellate88/GestureFit.h:1",
     "tools/model_lab/fit_gestures.py:12",
     "docs/PLAYER.md:149",
     "6e1fc5b62",
-    "tools/model_lab/wind_onsets.py:1",
-    "src/stellate88/KindVoice.cpp:390"
+    "tools/listen/open/report.py:1",
+    "src/stellate88/KindVoice.cpp:390",
+    "tools/listen/open/README.md:1",
+    "tools/listen/open/comparison.tsv:1",
+    "tools/listen/open/sessions.tsv:1",
+    "tools/listen/open/inputs.tsv:1",
+    "tools/listen/open/previous.tsv:1",
+    "tools/listen/open/slope-limits.tsv:1",
+    "tools/listen/open/factory.tsv:1",
+    "tools/listen/open/final.tsv:1",
+    "tools/listen/open/listening.tsv:1",
+    "tools/listen/open/auditions.tsv:1"
    ],
-   "verdict": "own terms"
+   "verdict": "own terms",
+   "direct": [
+    "phil",
+    "iowa",
+    "tiny",
+    "vsco"
+   ]
   },
   {
    "id": "touch",
    "group": "Shared",
    "name": "Player variation",
-   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately.",
-   "tool": "tools/listen/spread.py, hand transfer",
+   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Fresh renders give 110 acoustic results. Against open observations, 60 are inside the middle 90%, 8 outside, 20 have too little evidence and 22 have no match. Only 12 of the 60 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
+   "tool": "tools/listen/spread.py, hand transfer, tools/listen/open/measure.py, engine.py and report.py (cross-check)",
    "output": [
     "src/stellate88/Touch.h",
     "src/stellate88/KindVoice.cpp",
@@ -1126,7 +1148,10 @@
     "upright",
     "vcsl",
     "vsco",
-    "iowa"
+    "iowa",
+    "bricks",
+    "world",
+    "growlybass"
    ],
    "evidence": [
     "docs/PLAYER.md:57",
@@ -1139,7 +1164,14 @@
     "2fed74e39",
     "tools/listen/spread.py:222",
     "tools/listen/spread.py:237",
-    "tools/listen/spread.py:290"
+    "tools/listen/spread.py:290",
+    "tools/listen/open/README.md:1",
+    "tools/listen/open/comparison.tsv:1",
+    "tools/listen/open/sessions.tsv:1",
+    "tools/listen/open/inputs.tsv:1",
+    "tools/listen/open/proposals.tsv:1",
+    "tools/listen/open/ways.tsv:1",
+    "tools/listen/open/engine.tsv:1"
    ],
    "verdict": "must be redone",
    "redo": [
@@ -1150,6 +1182,17 @@
     "tiny",
     "vcsl",
     "vsco"
+   ],
+   "direct": [
+    "emily",
+    "pan",
+    "phil",
+    "shiny",
+    "tiny",
+    "upright",
+    "vcsl",
+    "vsco",
+    "iowa"
    ]
   },
   {
@@ -1514,13 +1557,13 @@
    "verdict": "unknown"
   },
   {
-   "id": "key-pianet",
+   "id": "key-pluckreed",
    "group": "Keys and bars",
-   "name": "pianet",
+   "name": "Plucked reed piano",
    "learned": "Mode ratios, losses and excitation. ",
    "tool": "tools/fit/struck/fit.py and tables.py",
    "output": [
-    "tools/fit/struck/fitted/pianet.json",
+    "tools/fit/struck/fitted/pluckreed.json",
     "src/stellate88/StruckKeysTables.inc"
    ],
    "sources": [
@@ -2062,13 +2105,13 @@
    "verdict": "clean"
   },
   {
-   "id": "pluck-dobro",
+   "id": "pluck-resonator",
    "group": "Plucked strings",
-   "name": "Plucked dobro",
+   "name": "Resonator guitar",
    "learned": "Calculated string stiffness, a designed cone and steel guitar losses with other parameters from banjo.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
-    "tools/pluck/fitted/dobro.json",
+    "tools/pluck/fitted/resonator.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
@@ -2076,7 +2119,7 @@
     "martin"
    ],
    "evidence": [
-    "tools/pluck/fitted/dobro.json:1",
+    "tools/pluck/fitted/resonator.json:1",
     "tools/pluck/derive.py:84"
    ],
    "verdict": "clean"
@@ -6809,30 +6852,6 @@
    "instrument": "ui/spl/instruments/hybrids/bowed-fm-bell.spl"
   },
   {
-   "id": "spl-glass-choir-pluck",
-   "group": "SPL",
-   "name": "glass-choir-pluck",
-   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/neural9-morph.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vocal"
-   ],
-   "evidence": [
-    "ui/spl/instruments/hybrids/glass-choir-pluck.spl:1",
-    "src/stellate88/Pieces.h:50",
-    "tools/playernet_train/train_cards.mjs:405",
-    "tools/playernet_train/rom_extractor.mjs:257",
-    "tools/playernet_train/records/neural9-morph.card.json:1"
-   ],
-   "verdict": "clean",
-   "via": "neural9-morph",
-   "instrument": "ui/spl/instruments/hybrids/glass-choir-pluck.spl"
-  },
-  {
    "id": "spl-magnetic-rain-plate",
    "group": "SPL",
    "name": "magnetic-rain-plate",
@@ -6847,53 +6866,6 @@
    ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/hybrids/magnetic-rain-plate.spl"
-  },
-  {
-   "id": "spl-neural-reed-synth",
-   "group": "SPL",
-   "name": "neural-reed-synth",
-   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/neural9-morph.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vocal"
-   ],
-   "evidence": [
-    "ui/spl/instruments/hybrids/neural-reed-synth.spl:1",
-    "src/stellate88/Pieces.h:50",
-    "tools/playernet_train/train_cards.mjs:405",
-    "tools/playernet_train/rom_extractor.mjs:257",
-    "tools/playernet_train/records/neural9-morph.card.json:1"
-   ],
-   "verdict": "clean",
-   "via": "neural9-morph",
-   "instrument": "ui/spl/instruments/hybrids/neural-reed-synth.spl"
-  },
-  {
-   "id": "spl-neural-morph",
-   "group": "SPL",
-   "name": "neural-morph",
-   "learned": "Blends two Neural 9 core-0 learned tones (programs 89 and 14) from the Neural 9 morph card.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/neural9-morph.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vocal"
-   ],
-   "evidence": [
-    "ui/spl/instruments/neural-morph.spl:1",
-    "ui/spl/libraries/universal-gm.spl:413",
-    "tools/playernet_train/train_cards.mjs:405",
-    "tools/playernet_train/records/neural9-morph.card.json:1"
-   ],
-   "verdict": "clean",
-   "via": "neural9-morph",
-   "instrument": "ui/spl/instruments/neural-morph.spl"
   },
   {
    "id": "spl-sub-organ-brass",
@@ -13105,6 +13077,90 @@
     "tools/model_lab/wind_constants.csv:1"
    ],
    "verdict": "own terms"
+  },
+  {
+   "id": "spl-family-analog",
+   "group": "SPL",
+   "name": "Analog family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/analog.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/analog.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/analog.spl"
+  },
+  {
+   "id": "spl-family-cubic",
+   "group": "SPL",
+   "name": "Cubic family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/cubic.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/cubic.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/cubic.spl"
+  },
+  {
+   "id": "spl-family-drums",
+   "group": "SPL",
+   "name": "Drums family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/drums.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/drums.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/drums.spl"
+  },
+  {
+   "id": "spl-family-fm",
+   "group": "SPL",
+   "name": "FM family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/fm.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/fm.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/fm.spl"
+  },
+  {
+   "id": "spl-family-rack",
+   "group": "SPL",
+   "name": "Rack family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/rack.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/rack.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/rack.spl"
+  },
+  {
+   "id": "spl-family-sampler",
+   "group": "SPL",
+   "name": "Sampler family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/sampler.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/sampler.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/sampler.spl"
+  },
+  {
+   "id": "spl-family-voice",
+   "group": "SPL",
+   "name": "Voice family",
+   "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
+   "tool": "hand-written SPL declaration",
+   "output": ["ui/spl/instruments/families/voice.spl"],
+   "sources": [],
+   "evidence": ["ui/spl/instruments/families/voice.spl:1"],
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/families/voice.spl"
   }
  ]
 }

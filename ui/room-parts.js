@@ -28,15 +28,19 @@ const GROUPS = {
   tape: ['room/camera-safe.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js'],
   paper: ['kit/sketch-paper.js'],
   sketch: ['west-distributor.js', 'synthbook-sheet.js'],
-  modeld: ['model-d-dsp.js', 'model-d.js'],
+  mono3: ['mono3-dsp.js', 'mono3.js'],
   synthbook: ['kit/sketch-scene.js', 'synthbook/leaf.js', 'synthbook/page.js', 'synthbook.js'],
   light: ['kit/display.js', 'kit/display-boards.js'], // (light on displays: docs/DISPLAYS.md)
   rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
     'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
     ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
-      'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift', 'dronelab', 'machinebuilder', 'sextant', 'eightyfive'].map(n => `kit/classics/${n}.js`),
+      'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift'].map(n => `kit/classics/${n}.js`),
     'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
     'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'],
+  rackDrone: ['kit/classics/dronelab.js'],
+  rackBuilder: ['kit/classics/machinebuilder.js'],
+  rackSextant: ['kit/classics/sextant.js'],
+  rack85: ['kit/classics/eightyfive.js'],
   videoPanel: ['video-synth/panel.js'],
   labs: ['kit/life.js', 'life-lab.js', 'workshop.js', 'studio-labs.js'],
   benches: ['sound-workshops.js'],
@@ -57,7 +61,8 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { loop: ['steps'], builder: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], unruly: ['light'], sextant: ['light'], rack: ['light', 'drones', 'builder', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
+const NEEDS = { loop: ['steps'], builder: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], mono3: ['rack', 'sketch'], synthbook: ['mono3'], unruly: ['light'], sextant: ['light'], rack: ['light'],
+  rackDrone: ['rack','drones'], rackBuilder: ['rack','builder'], rackSextant: ['rack','sextant'], rack85: ['rack','eightyfive'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
   track: ['studio'], table: ['tape', 'print', 'previews', 'light'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
@@ -90,9 +95,22 @@ const of = id => {
 /** the groups NAMES use, and they themselves, what is used first @param {string[]} names @returns {string[]} */
 const whole = names => { const l = /** @type {string[]} */ ([]), add = (/** @type {string} */ n) => { if (l.includes(n)) return; for (const x of NEEDS[n] || []) add(x); l.push(n); }; for (const n of ['base', ...names]) add(n); return l; };
 const things = () => ['kit/wave-view.js', 'room/camera.js', 'table/hands.js', 'table/tape.js', 'table/play-map.js', 'table/robot-kit.js', 'table/stand.js', 'room/synth-look-panel.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-panel.js', 'room/synth-live.js', 'room/synth.js', 'room/synth-hand.js', 'room/synth-look-console.js', 'room/desk.js', 'room/seq.js', 'room/cables.js', 'room/machine.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/figures.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.filter((/** @type {{ id: string, native?: string }} */ t) => t.id !== 'automaton' && t.native !== 'fitted').map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'room/hud/springs.js', 'room/hud/sound.js', 'room/hud/label.js', 'room/hud/slide.js', 'room/hud/switch.js', 'room/hud/choice.js', 'room/hud/panel.js', 'room/hud/ring.js', 'room/hud/tray.js', 'room/hud/focus.js', 'room/hud/hud.js', 'room/session.js', 'table/page.js'];
+// A saved or edited rack can contain several instruments, regardless of
+// the address it opened at. Ask for their panels before drawing that graph.
+const panels = new Map([['drone','rackDrone'], ['builder','rackBuilder'], ['sextant','rackSextant'], ['s85','rack85']]);
+const loaded = new Set();
+/** @param {{whole:{page?:string,lab?:string}}[]} list */
+function rackFaces(list) {
+  const names = new Set();
+  for (const {whole} of list) {
+    const group = whole.page ? 'sketch' : panels.get(whole.lab || '');
+    if (group && !loaded.has(group)) names.add(group);
+  }
+  return names.size ? need(...names) : null;
+}
 const asked = /** @type {Map<string, Promise<void>>} */ (new Map());
 const style = (/** @type {string} */ href) => new Promise(ok => { const l = root.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; root.document.head.append(l); });
-const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => {})); return asked.get(n); };
+const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => { loaded.add(n); })); return asked.get(n); };
 const need = (/** @type {string[]} */ ...names) => Promise.all(whole(names).map(group)).then(() => {});
-root.S88RoomParts = { GROUPS, NEEDS, STYLES, VIDEO, of, whole, need, load: null };
+root.S88RoomParts = { GROUPS, NEEDS, STYLES, VIDEO, of, whole, need, rackFaces, load: null };
 })(typeof window !== 'undefined' ? window : globalThis);

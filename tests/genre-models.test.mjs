@@ -10,6 +10,7 @@ const PIANO = /^(Grand|Upright) piano, model$/; let pianos = 0;
 for (const g of genres) for (const seed of [1, 2]) {
   const s = B.build(null, { genre: g.name, seed }), T = s.tracks, what = g.name + ' ' + seed;
   T.forEach((t, i) => {
+    if (t.sound === 'Pipe organ, model' && (t.playsInto ?? -1) < 0) assert.equal(t.mode, 0, what + ' ' + t.name + ' needs independent pipe attacks');
     assert.ok(!old[t.sound], what + ': ' + t.sound); if ((t.playsInto ?? -1) >= 0) assert.equal(T[t.playsInto].sound, t.sound, what);
     for (const sc of s.scenes) assert.ok((sc.pats[i] ?? -1) < t.patterns.length, what + ': a pattern that is there');
     if (!PIANO.test(t.sound || '') || (t.playsInto ?? -1) >= 0 || (s.score || s.band.study)) return;

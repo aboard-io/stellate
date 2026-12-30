@@ -13,6 +13,7 @@ export function practice(
     | { reason: string; target?: never; delta?: never };
   result(): { hits: number; extra: number; total: number; median: number | null };
 };
+/** A MIDI note event with channel 0–15, velocity 0–127 and time in milliseconds. */
 export interface NoteInput {
   note: number;
   velocity: number;

@@ -1,6 +1,8 @@
 import type { Input, MidiNoteNumber, Step } from '../shared/units.js';
 
+/** A note with its MIDI pitch recalculated and all other fields retained. */
 export type Transposed<T extends MidiNote> = Omit<T, 'n'> & { n: number };
+/** A note with its start step recalculated and all other fields retained. */
 export type Quantized<T extends MidiNote> = Omit<T, 's'> & { s: number };
 
 export * from '../../ui/lib/music/index.js';

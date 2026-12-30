@@ -1409,9 +1409,6 @@
  "sound.add": {
   "src": "sound.add"
  },
- "sound.algo": {
-  "src": "sound.algo value=10"
- },
  "sound.audition": {
   "src": "sound.audition tap=true"
  },
@@ -2245,5 +2242,20 @@
  },
  "cell.pasteAll": {
   "src": "cell.copyAll list=[[5,0]]\ncell.pasteAll track=5 at=4"
+ },
+ "plugin.scan": {
+  "run": "plugin.scan"
+ },
+ "plugin.param": {
+  "run": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.param track=1 slot=0 paramId=42 value=0.6"
+ },
+ "plugin.macroMap": {
+  "run": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.macroMap track=1 slot=0 index=0 paramId=42"
+ },
+ "plugin.window": {
+  "run": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.window track=1 slot=0 open=true"
+ },
+ "plugin.reload": {
+  "run": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.reload track=1 slot=0"
  }
 }

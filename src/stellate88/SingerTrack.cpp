@@ -16,6 +16,7 @@
 #include <mutex>
 
 namespace s88 {
+namespace singer { int evictUnusedCards(uint32_t inUseMask, int keepUnused); }
 
 // One filter history per continuous line, never on the track sum (which also contains
 // already-filtered operators). Targets are sparse, at the first sample of each control
@@ -58,6 +59,7 @@ struct Engine::Singers {
     std::array<singer::TrackLine*, 2 * numTracks> line {};
     std::array<std::atomic<bool>, 2 * numTracks> held {};
     std::array<singer::Who, 2 * numTracks> voice {};
+    std::atomic<uint32_t> songCards { 0 }, liveCards { 0 };
     unsigned performance = 0;
     struct Level { float l = 0, r = 0; };
     std::array<Level, 2 * numTracks> level {};
@@ -288,11 +290,16 @@ void Engine::singersReset() {
 void Engine::singersLetGo() {
     for (size_t k = 0; k < singers->own.size(); ++k)
         if (singers->own[k] && singers->own[k].use_count() == 1 && !singers->held[k].load(std::memory_order_acquire)) singers->own[k].reset();
+    // Retain at most 2 LRU unused cards in Shelf::kept so opening many singing songs never pins all 6 cards
+    // and constructing a fresh idle Engine does not immediately drop the last active card.
+    const uint32_t inUse = singers->songCards.load(std::memory_order_acquire) | singers->liveCards.load(std::memory_order_acquire);
+    singer::evictUnusedCards(inUse, 2);
 }
 int Engine::singersKept() const { return int(std::count_if(singers->own.begin(), singers->own.end(), [](const auto& l) { return l != nullptr; })); }
 int Engine::singerReadings() const { return singers->readings.load(std::memory_order_relaxed); }
 void Engine::provisionSingers(Song& s) {
     s.singers = 0;
+    uint32_t cardMask = 0;
     for (int t = 0; t < std::min(numTracks, s.nTracks); ++t) {
         Track& tr = s.tracks[size_t(t)];
         tr.line = tr.men = nullptr;
@@ -309,6 +316,8 @@ void Engine::provisionSingers(Song& s) {
         if (singers->studio.load(std::memory_order_acquire) == nullptr) prepareSingers();
         if (singers->studio.load(std::memory_order_acquire) == nullptr) continue;
         s.singers += tr.mixed ? 2 : 1;
+        cardMask |= 1u << uint32_t(tr.singerCard->who);
+        if (tr.partner) cardMask |= 1u << uint32_t(tr.partner->who);
         auto& read = singers->read[size_t(t)];
         if (wanted->phrasing <= 0 || tr.words.empty()) read = {};
         else if (const uint64_t key = readFrom(s, tr, *wanted); key != read.key) {
@@ -344,6 +353,7 @@ void Engine::provisionSingers(Song& s) {
         for (const Section& x : s.sections) m.all(x.scene, x.bars, x.repeat);
         tr.herNotes = m.made();
     }
+    singers->songCards.store(cardMask, std::memory_order_release);
 }
 
 // The line made for track t, or null: she has no card, or the track has no notes for her
@@ -424,6 +434,7 @@ void Engine::singersHeed() {
     uint32_t muted = 0;
     for (int t = 0; t < cur->song.nTracks; ++t) if (shared(t) && handMuted(t)) muted |= 1u << t;
     const SongClock clock(*this);
+    uint32_t activeMask = 0;
     for (size_t k = 0; k < singers->line.size(); ++k) {
         singer::TrackLine*& line = singers->line[k];
         if (singer::TrackLine* needed = Singers::needed(cur->song, k)) {
@@ -441,8 +452,10 @@ void Engine::singersHeed() {
             if (!heard || !line->busy()) { line->reset(); line = nullptr; }
         }
         singers->held[k].store(line != nullptr, std::memory_order_release);
+        if (line != nullptr) activeMask |= 1u << uint32_t(singers->voice[k]);
         if (line != nullptr && playing) line->heed(clock, double(sampleClock - performanceOrigin), muted); // (idle too: she may wake in this block)
     }
+    singers->liveCards.store(activeMask, std::memory_order_release);
 }
 
 // ---- a song's note, as it is scheduled: track `from`'s, for `snd` of the track t it plays on

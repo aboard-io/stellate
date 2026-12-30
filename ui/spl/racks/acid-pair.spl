@@ -1,5 +1,5 @@
 # ACID PAIR: two of the little silver bass machines, a rack each, on tracks 1 and 2, both silent until a line is
-# written. The ACID LINE studio opens this beside the drum machine on track 0: 808, 303, 303.
+# written. The ACID LINE studio opens this beside the drum machine on track 0: drums and two bass lines.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/acid-pair.spl
 # @icon studioAcid
 # @title Acid pair
@@ -30,7 +30,7 @@ def box(t, name)
   pattern.length value=16
 end
 
-box(1, "303 A")
-box(2, "303 B")
+box(1, "ACID A")
+box(2, "ACID B")
 track.select track=1
 say f"ACID PAIR: {len(song.micro)} racks on {song.tracks[1].name} and {song.tracks[2].name}"

@@ -855,7 +855,7 @@ private:
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
-#ifdef S88_MOVE_SILVERFISH
+#ifdef S88_PORTABLE_SILVERFISH
     // One track with no split pads. Avoid dynamic TLS on the host's render thread.
     float* currentVoiceOut() const { return nullptr; }
     std::vector<std::unique_ptr<VoiceBlock>>& currentVblocks() { return vblocks; }
@@ -1212,11 +1212,33 @@ private:
     std::atomic<bool> parallelOn { false };
     std::array<std::vector<std::unique_ptr<VoiceBlock>>, kMaxDagWorkers + 1> workerVblocks;
     std::array<ExternalSlot, numTracks> extInstSlots {};
+    std::array<ExternalHostSlot*, numTracks> blockInstruments {}; // borrowed during renderEpoch
     std::atomic<bool> extAny { false };
     std::atomic<uint64_t> renderEpoch { 0 }; // odd while rendering
     struct RetiredSlot { uint64_t epoch; std::shared_ptr<ExternalHostSlot> slot; };
     std::vector<RetiredSlot> retiredSlots;
     int64_t extPlayFrame = 0;
+    static constexpr int kMaxExtMidi = 256;
+    static constexpr int kMaxExtParams = 64;
+    struct ExtParamEvent {
+        int32_t offset = 0;
+        int32_t slot = 0;
+        uint32_t paramId = 0;
+        float value = 0.f;
+        uint8_t isInst = 0;
+    };
+    struct ExtBlockQueue {
+        ExternalMidiMsg midi[kMaxExtMidi] {};
+        int nMidi = 0;
+        ExtParamEvent params[kMaxExtParams] {};
+        int nParams = 0;
+    };
+    std::array<ExtBlockQueue, numTracks> extEv {};
+    void extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2);
+    void extPushParam(int t, int slot, bool isInst, int offset, uint32_t paramId, float value);
+    void extCollectAutomation(const Song& S, int n, double p0, double p1);
+    ExternalTransport extTransport(int64_t samplePos, int n) const;
+    void extRunInstruments(int start, int end);
     void workerBlocks();
     bool monitorMono = false;
     float* stemBuf = nullptr; // (STEMS: the caller's)

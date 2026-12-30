@@ -136,7 +136,7 @@ api.mount = (el,p) => {
   el.replaceChildren(panel);
   if (p.about.insert === 'LOOPLAB') {
     const note = document.createElement('span');
-    note.textContent = 'Recordings last only for this session.';
+    note.textContent = W.S88L10n.t('plugin-recordings-session');
     document.querySelector('#head .gap')?.after(note);
   }
   panel.show();

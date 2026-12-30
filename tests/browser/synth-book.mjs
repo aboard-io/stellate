@@ -158,7 +158,7 @@ async function book({ name, width, height, ...more }) {
   // a relative, then a synthesizer: its chain, its drawing, and back
   await p.locator('.bk-kin [data-bk-open]').first().click();
   await p.waitForFunction(() => window.S88SynthbookDesk.record?.id !== 'model/bowed/violin');
-  await p.evaluate(() => window.S88C.exec('synthbook.record', { value: 'page:juno60', stay: true }));
+  await p.evaluate(() => window.S88C.exec('synthbook.record', { value: 'page:chorus6', stay: true }));
   await p.waitForSelector('.bk-chain.has-pins');
   await keep('synth');
   await p.locator('.bk-sketch').click();
@@ -166,7 +166,7 @@ async function book({ name, width, height, ...more }) {
   await p.locator('[data-sb-book]').click();
   await p.waitForSelector('.bk-chain.has-pins');
   assert.equal((await desk()).id, 'synth/analog/six-voice-chorus');
-  assert.equal(await p.evaluate(() => JSON.stringify(window.S88.song.labs?.synthbook?.page || 'juno60')), '"juno60"');
+  assert.equal(await p.evaluate(() => JSON.stringify(window.S88.song.labs?.synthbook?.page || 'chorus6')), '"chorus6"');
   await context.close();
 }
 try {

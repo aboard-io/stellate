@@ -3,12 +3,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { FluentBundle, FluentResource } from '@fluent/bundle';
 import ts from 'typescript-api';
-import { readInstrumentSpec } from '../kits/instrument-kit/index.mjs';
+import {
+  SIX_INSTRUMENT_FAMILIES, MAIN_CONTROL_SLOTS,
+  createInstrument, instrumentToSpl, readInstrumentSpec, readInstrumentState,
+} from '../kits/instrument-kit/index.mjs';
+import { declarations } from '../kits/instrument-kit/registry.mjs';
 import { language } from './spl_tests.mjs';
 import { modelVoices } from './model-zones.mjs';
 
+/** @param {string} name */
 const path = name => new URL('../' + name, import.meta.url);
+/** @param {string} name */
 const read = name => readFileSync(path(name), 'utf8');
 const output = 'ui/kit/instrument-specs.js';
 const ids = JSON.parse(read('kits/instrument-kit/instruments.json'));
@@ -19,8 +26,9 @@ if (!Array.isArray(ids) || ids.length === 0 || new Set(ids).size !== ids.length)
 // Only approved models reach the workstation. Match the actual sound bindings
 // in order so a display pair cannot quietly switch to another parameter.
 const voices = await modelVoices();
-assert.deepEqual(ids.toSorted(), Object.keys(voices).sort(), 'Instrument allowlist and model voices disagree');
+assert.deepEqual([...ids].sort(), Object.keys(voices).sort(), 'Instrument allowlist and model voices disagree');
 
+/** @param {string} id @param {import('../kits/instrument-kit/index.js').InstrumentSpec} spec */
 function checkBindings(id, spec) {
   const voice = voices[id];
   assert.equal(spec.id, id, id + ': wrong instrument ID');
@@ -37,22 +45,175 @@ function checkBindings(id, spec) {
 const context = { S88Plain: {} };
 runInNewContext(read('ui/kit/controls.js'), context, { filename: 'ui/kit/controls.js' });
 const { ICONS, HUES } = context.S88Controls;
+const { S88Spl } = language();
+/** @type {Record<string,import('../kits/instrument-kit/index.js').InstrumentSpec>} */
 const specs = {};
+const alike = new Map(), wide = '0 127';
 for (const id of ids) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) throw new Error('Invalid instrument ID: ' + id);
   const source = read('ui/spl/instruments/' + id + '.spl');
-  const spec = await readInstrumentSpec(source, language().S88Spl);
+  const spec = await readInstrumentSpec(source, S88Spl);
   checkBindings(id, spec);
+  const {type,wave,voice,second,bindings}=voices[id];
+  const instrument=createInstrument(spec);
+  const limits = Object.fromEntries(spec.controls.map(({key, min, max}) => [key, [min, max]]));
+  const definition = {
+    family: spec.family, type, wave, limits, bindings, second: second?.type,
+    slots: voice.inst?.zones ? voice.inst.slots ?? 8 : undefined,
+  };
+  const controls = Object.entries(limits).map(([key, l]) => [key, bindings[key], ...(l.join(' ') === wide ? [] : l)].join(' ')).join(', ');
+  const { family, slots } = definition;
+  if (!alike.has(controls)) alike.set(controls, []);
+  alike.get(controls).push([id, Object.values(instrument.controls).join(':'), family, type, wave, ...(second || slots ? [second?.type || '-'] : []), ...(slots ? [slots] : [])].join(' '));
+
   for (const control of spec.controls) {
-    if (!Object.hasOwn(ICONS, control.icon)) throw new Error(id + ' uses an unknown icon: ' + control.icon);
-    if (!Object.hasOwn(HUES, control.hue)) throw new Error(id + ' uses an unknown hue: ' + control.hue);
+    if (!Object.hasOwn(ICONS, control.icon ?? '')) throw new Error(id + ' uses an unknown icon: ' + control.icon);
+    if (!Object.hasOwn(HUES, control.hue ?? '')) throw new Error(id + ' uses an unknown hue: ' + control.hue);
     for (const field of ['label', 'low', 'high']) {
-      if (typeof control[field] !== 'string' || !control[field]) throw new Error(id + '.' + control.key + ' needs ' + field);
+      if (!Reflect.get(control,field)) throw new Error(id + '.' + control.key + ' needs ' + field);
     }
   }
   specs[id] = spec;
 }
 
+// The SPL is the sole source of ranges, default values and labels.
+// Destinations are in display order, including the actual Silverfish slots.
+const outputs = ['patch.level', 'op.fine'];
+const filter = ['patch.cut', 'patch.res'];
+const envelope = ['op.env.a', 'op.env.d'];
+/** @type {Record<string,string[]>} */
+const targets = {
+  rack: ['rack.0','rack.1','rack.6','rack.7','rack.2','rack.3','rack.10','op.fine'],
+  analog: [...filter,'op.sub','op.detune',...envelope,...outputs],
+  cubic: [...filter,'op.pos','op.posY',...envelope,...outputs],
+  fm: ['op.pos','op.fb','op.fm.103','op.fm.139','op.fm.105','op.posY',...outputs],
+  sampler: [...filter,'op.start','patch.age','op.env.a','op.env.r',...outputs],
+  drums: ['op.pos','patch.cut','patch.drive','patch.age','op.snap','op.env.d',...outputs],
+  voice: [...filter,'patch.drive','patch.age',...envelope,'patch.level','op.singFine'],
+};
+/** @type {Record<string,{family:string;id:string;preview:number|undefined;path:string;bindings:unknown[];built?:unknown}>} */
+const familyManifest = {};
+const familyBundle = new FluentBundle('en');
+assert.deepEqual(
+  familyBundle.addResource(new FluentResource(read('ui/locales/en/family-lab.ftl'))),
+  [],
+  'ui/locales/en/family-lab.ftl must parse cleanly',
+);
+for (const familyId of [...SIX_INSTRUMENT_FAMILIES,'voice']) {
+  const file = 'ui/spl/instruments/families/' + familyId + '.spl';
+  const source = read(file);
+  const spec = await readInstrumentSpec(source, S88Spl);
+  assert.equal(spec.family, familyId);
+  assert.equal(spec.id, familyId);
+  specs[familyId] = spec;
+  for (const control of spec.controls) {
+    if (!control.icon || !Object.hasOwn(ICONS, control.icon ?? '')) throw new Error(familyId + ' uses an unknown icon: ' + String(control.icon));
+    if (!control.hue || !Object.hasOwn(HUES, control.hue ?? '')) throw new Error(familyId + ' uses an unknown hue: ' + String(control.hue));
+  }
+  if (!spec.title || !spec.groups) throw new Error(familyId + ': missing title or groups');
+  /** @type {string[]} */
+  const msgIds = [
+    spec.title,
+    ...spec.groups.flatMap(g => [g.label, g.about]),
+    ...spec.controls.flatMap(c => [c.label ?? '', c.low ?? '', c.high ?? '']),
+  ];
+  for (const msgId of msgIds) {
+    assert.ok(msgId && familyBundle.getMessage(msgId)?.value, familyId + ': missing Fluent message ' + msgId);
+  }
+  const defaults = createInstrument(spec);
+  assert.deepEqual(await readInstrumentState(source, spec, S88Spl), defaults, familyId + ': SPL initial state mismatch');
+  const roundTripSpl = instrumentToSpl(defaults, spec);
+  assert.deepEqual(await readInstrumentState(roundTripSpl, spec, S88Spl), defaults, familyId + ': SPL round-trip mismatch');
+  const bindings = spec.controls.map(({key,min,max,def},index) => {
+    const target = targets[familyId]?.[index];
+    assert.ok(target && MAIN_CONTROL_SLOTS[index]);
+    const unit = index === 6 ? 'dB' : index === 7 ? 'cents' :
+      target.startsWith('op.env.') ? 'ms' : target === 'patch.cut' ? 'Hz' : '%';
+    return { index, role: MAIN_CONTROL_SLOTS[index].role, key, target, unit, min, max, def };
+  });
+  familyManifest[familyId] = { family:familyId, id:familyId, path:file, preview:spec.preview, bindings };
+}
+
+// Select the physical controls by name. Leave the entire fitted model in the deep editor.
+/** @type {Record<string,string[]>} */
+const main = {};
+for (const id of ids) {
+  const keys = Object.keys(voices[id].bindings);
+  const used = new Set(['level','tune','tuning']);
+  const take = (/** @type {string} */ choices) => {
+    const key = choices.split(' ').find(k => keys.includes(k) && !used.has(k));
+    if (key) used.add(key);
+    return key;
+  };
+  const front = take('attack tongue knock click chiff strike fret touch valve handslevel');
+  const tail = take('decay damping ring roll palm flutter scanner shake handspitch');
+  const rest = keys.filter(k => !used.has(k));
+  const six = [rest.shift(),rest.shift(),rest.shift(),rest.shift(),front || rest.shift(),tail || rest.shift()];
+  assert.ok(six.every(Boolean),id);
+  // Some touch and sympathetic controls are intentionally subtle or depend on
+  // a second key. Keep them on the model, with a direct timbre control up front.
+  const alt = new Map([['strings','patch.drive'],['sympathy','patch.drive'],['pulse','patch.age'],['knock','patch.drive']]);
+  if(id==='nylon-guitar')alt.set('pick','patch.cut');
+  main[id] = six.concat('level',keys.includes('tuning') ? 'tuning' : 'tune').map(k =>
+    k && keys.includes(k) ? alt.get(k) ?? 'model.' + k : k === 'level' ? 'patch.level' : 'patch.tuningCents');
+}
+const patches = JSON.parse(read('ui/presets/patches.json'));
+const fm = patches.find((/** @type {{name:string}} */ p) => p.name === 'FM piano, 6-op').patch.ops[0].fm;
+const seeds = {
+  rack: {type:"TABLE",live:1,table:"SILVERFISH"},
+  analog: {type:'OSC',wave:2,unison:2},
+  cubic: {type:'TABLE',table:'ANALOG CUBE',posZ:64},
+  sampler: {type:'SAMPLE',sample:'GRAND PIANO'},
+  voice: {type:'VOICE',engine:5,voiceType:1,style:1},
+  fm: {type:'FM6',fm},
+  drums: {type:'DRUM',wave:0,keytrack:0},
+};
+// Compile the approved graph with the same rack compiler the workstation uses.
+const { boot } = await import('../tests/headless.js');
+const host = boot();
+await host.ready;
+const rack = await Reflect.get(window,"S88Racks").run(read('ui/spl/racks/silverfish.spl'), {
+  lib: (/** @type {string} */ name) => {
+    try { return read('ui/spl/libraries/modular/'+name+'.spl'); }
+    catch { return read('ui/spl/libraries/'+name+'.spl'); }
+  }
+});
+assert.ok(rack.ok,rack.error);
+const {entry,op,patch,inserts,mode,name} = rack.built[0];
+assert.deepEqual(entry.graph.moves.map((/** @type {{node:string}} */ m) => m.node.split('_').pop()).slice(0,11),
+  ['cutoff','resonance','env','decay','accent','tune','wave','drive','wild','sweep','volume']);
+assert.ok(familyManifest.rack);
+familyManifest.rack.built = {entry,op,patch,inserts,mode,name};
+// Keep each verbatim declaration once. The data-only subset is checked against
+// the SPL interpreter above, including comments, field names and defaults.
+const sources=Object.fromEntries(Object.entries(specs).map(([id,s])=>[id,s.source]));
+// Rack voicings are measured separately, since they require the private engine.
+// These are hand-selected bindings, stored once in the declaration block.
+const racks = declarations.racks;
+assert.ok(racks);
+for (const [name,order] of Object.entries(racks.byTable)) {
+  assert.ok((order.length===8 || name==="SYMPATHY" && !order.length) && order.every(k=>Number.isInteger(k) && k>=-3 && k<racks.params.length),name);
+}
+const compiled = {sources,main,seeds,families:familyManifest,racks};
+const annotation = "/** @type {import('./spec.d.ts').InstrumentSources} */";
+const data = 'const declarations = ' + JSON.stringify(compiled) + ';';
+/** @param {string} file @param {string} text */
+function emit(file, text) {
+  if (process.argv.includes('--check')) assert.ok(read(file) === text, file + ' is stale');
+  else writeFileSync(path(file), text);
+}
+const types = ['// BEGIN INSTRUMENTS', '// Generated by tools/instrument-lab.mjs.', 'const admissionRows = ['];
+for (const [controls, who] of alike) types.push('  ' + JSON.stringify([controls, who.join(', ')]) + ',');
+const operator=read('kits/instrument-kit/spec.mjs').split('function operatorFamily(op) {')[1]?.split('\n}')[0];
+assert.ok(operator);
+types.push('];', 'const starterRows = [');
+for (const [id,entry] of Object.entries(familyManifest)) {
+  const controls=specs[id]?.controls.map(c=>[c.key,'-',c.min,c.max].join(' ')).join(', ');
+  types.push('  '+JSON.stringify([controls,id+' 0 '+entry.family+' starter 0'])+',');
+}
+types.push('];','M.operatorFamily = op => {'+operator+'\n};','// END INSTRUMENTS');
+const model='ui/model.js';
+emit(model,read(model).replace(/\/\/ BEGIN INSTRUMENTS[\s\S]*?\/\/ END INSTRUMENTS/,types.join('\n')));
 const sdk = ts.transpileModule(read('kits/instrument-kit/spec.mjs'), {
   compilerOptions: {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
@@ -60,21 +221,21 @@ const sdk = ts.transpileModule(read('kits/instrument-kit/spec.mjs'), {
   },
 }).outputText
   .replace(/import\(['"]\.\/index\.d\.ts['"]\)/g, "import('../../kits/instrument-kit/index.js')")
-  .replace(/^export /gm, '');
+  .replace(/^import .*$/gm, '').replace(/^export /gm, '');
 const code = [
   '// Generated by node tools/instrument-lab.mjs. Edit the SPL declaration or InstrumentKit.',
   'window.S88InstrumentKit = (function () {',
   "'use strict';",
-  sdk.trimEnd(),
-  'return { INSTRUMENT_FAMILIES, createInstrument, readInstrumentSpec, readInstrumentState, instrumentToSpl };',
+  annotation.replace('./spec.d.ts','../../kits/instrument-kit/spec.js'), data, sdk.trimEnd(),
+  'return { projectNativeSound, controlEdits, instrumentPanel, soundIssue, instrumentRegistry, instrumentId, controlEdit, INSTRUMENT_FAMILIES, SIX_INSTRUMENT_FAMILIES, MAIN_CONTROL_SLOTS, createInstrument, readInstrumentSpec, readInstrumentState, instrumentToSpl, validateMainControlLayout, formatControlValue, projectFamilyControls, extractFamilyControls };',
   '})();',
   'window.S88DrumZones = ' + JSON.stringify(voices['gm-kit'].voice.inst.zones.map(
     ({ lo, inst, rackPair }) => [lo, inst.instrument, rackPair]), null, 2) + ';',
-  'window.S88InstrumentSpecs = ' + JSON.stringify(specs, null, 2) + ';', '',
+  'window.S88InstrumentSpecs = Object.fromEntries(Object.values(window.S88InstrumentKit.instrumentRegistry).filter(e => !e.seed).map(e => [e.spec.id,e.spec]));',
+  'window.S88InstrumentFamilies = Object.fromEntries(Object.values(window.S88InstrumentKit.instrumentRegistry).filter(e => e.seed).map(e=>[e.id,e]));', '',
 ].join('\n');
-
-if (process.argv.includes('--check')) {
-  if (read(output) !== code) throw new Error(output + ' is stale. Run node tools/instrument-lab.mjs');
-} else {
-  writeFileSync(path(output), code);
-}
+const browser = {window:{S88InstrumentKit:{instrumentRegistry:{}}}};
+runInNewContext(code,browser);
+for (const [id,entry] of Object.entries(browser.window.S88InstrumentKit.instrumentRegistry))
+  assert.deepEqual(JSON.parse(JSON.stringify(Reflect.get(entry,'spec'))),JSON.parse(JSON.stringify(specs[id])),id);
+emit(output,code);

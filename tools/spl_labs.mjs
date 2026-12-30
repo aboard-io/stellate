@@ -60,7 +60,12 @@ function presetMessages(labs) {
       if (seen.has(key)) throw Error('Duplicate preset ' + key);
       seen.add(key);
       // The original sounds already have translations in face.ftl.
-      if (folder !== 'basics') lines.push(key + ' = ' + name);
+      if (folder !== 'basics') {
+        if (/\b(?:notes?|keys?|bars?|voices?|tracks?|scales?|parts?|rests?|takes?|heads?|pads?)\b/i.test(name) && name.trim().split(/\s+/).length <= 2) {
+          lines.push('# Effect preset: ' + about);
+        }
+        lines.push(key + ' = ' + name);
+      }
       lines.push(key + '-about = ' + about);
     }
   }

@@ -1,6 +1,6 @@
 # SIX IN A ROOM: A minor at 122, the six classics and nothing else. Two drum machines share the time: the BOOM MACHINE opens
 # and then plays round the edges, the CLUB MACHINE drives. SILVERFISH has the acid line, its filter opened by a lane; WALNUT
-# the bass; QUINTET the chords; and FIELD CASE two sounds of its own, a droid that chirps between things and the tune.
+# the bass; QUINTET the chords; and FIELD CASE two sounds of its own, a robot that chirps between things and the tune.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/six-in-a-room.spl ui/songs/six-in-a-room.json
 use "songs"
 use "classics"
@@ -82,8 +82,8 @@ for ch in [am, f, c, g] as b
 end
 pattern("STRUCK", 64, chords(57, struck))
 
-# ---- FIELD CASE twice: the droid, three cords in it, and the tune, with none
-fieldcase(machine(5, 1, "FIELD DROID", 60, [30, 22]), {freq1: 700, freq2: 2400, low2: 1, fine1: 0, fm1_sh: 0.5, fm1_sine: 0.32, vcf_square: 0, vcf_saw: 0, vcf_ring: 0, vcf_pulse: 0, resonance: 1, cutoff: 1500, vcf_env: 0.22, vcf_sine: 0.05, rate: 11, sample: 0.8, colour: 0.3, lag: 0.03, attack: 0.02, decay: 0.3, sustain: 0.5, rise: 0.004, fall: 0.08, vca_vcf: 0.8, spring_l: 0.12, spring_r: 0.12}, [["held", "lag"], ["lagged", "vcf_env"]])
+# ---- FIELD CASE twice: the robot, three cords in it, and the tune, with none
+fieldcase(machine(5, 1, "FIELD ROBOT", 60, [30, 22]), {freq1: 700, freq2: 2400, low2: 1, fine1: 0, fm1_sh: 0.5, fm1_sine: 0.32, vcf_square: 0, vcf_saw: 0, vcf_ring: 0, vcf_pulse: 0, resonance: 1, cutoff: 1500, vcf_env: 0.22, vcf_sine: 0.05, rate: 11, sample: 0.8, colour: 0.3, lag: 0.03, attack: 0.02, decay: 0.3, sustain: 0.5, rise: 0.004, fall: 0.08, vca_vcf: 0.8, spring_l: 0.12, spring_r: 0.12}, [["held", "lag"], ["lagged", "vcf_env"]])
 patch.value key="gain" value=-11.6
 track.pan track=5 value=-24
 pattern("CHIRPS", 64, over([69, 69, 69, 69], [". . . . . . . . . . 0 - 5 . . .", ". . . . . . . . . . . . . . . .", ". . . . . . 7 . 12 - . . . . . .", ". . . . . . . . . . . . 0 - 3 -"]))
@@ -92,7 +92,7 @@ fieldcase(machine(6, 1, "FIELD CASE", 64, [22, 20]), {freq1: 261.63, freq3: 261.
 patch.value key="gain" value=6.5
 pattern("TUNE", 64, over([69, 69, 69, 69], ["0 - - - - - 3 - 2 - - - - - -2 -", "0 - - - - - -4 - - - - - . . . .", "3 - - - - - 7 - 5 - - - 3 - - -", "2 - - - - - -2 - - - 2 - 5 - 3 -"]))
 
-#                          BOOM CLUB SILVERFISH WALNUT QUINTET DROID TUNE
+#                          BOOM CLUB SILVERFISH WALNUT QUINTET ROBOT TUNE
 part(0, "BOOM", 4, [0, -1, -1, -1, -1, 0, -1])
 part(1, "CHORDS", 8, [0, -1, -1, -1, 0, -1, -1])
 part(2, "KICK", 4, [1, 0, 0, -1, -1, 0, -1])

@@ -20,7 +20,7 @@ let genre = {
   },
   beat: {style: "electro"},
   bass: {
-    sound: {"FM bass": 3, "Digital bass, 4-op": 1}, player: "STACKED BASS", slides: true,
+    sound: {"FM bass": 3, "Digital bass, 6-op": 1}, player: "STACKED BASS", slides: true,
     octave: 0, level: 3, dark: 0, effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {sound: "Synth strings, sampled", level: 9, pan: -12, chorus: 18},

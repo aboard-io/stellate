@@ -44,7 +44,7 @@ const same = (was, now, what) => {
 
 try {
   // ---- one of each kind, by its address, from the map and from the song
-  const KINDS = ['rack:west-208', 'rack:model-d', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'rack:boom', 'rack:wave-cube', 'rack:drone-lab', 'rack:fourth-hand', 'rack:sextant', 'rack:stellate-85', 'lab:weather'];
+  const KINDS = ['rack:west-208', 'rack:mono3', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'rack:boom', 'rack:wave-cube', 'rack:drone-lab', 'rack:fourth-hand', 'rack:sextant', 'rack:stellate-85', 'lab:weather'];
   for (const from of ['#map', '#song']) {
     const p = await open(from);
     for (const id of KINDS) {
@@ -62,7 +62,7 @@ try {
   }
 
   // ---- by a press on the map, by the key that finds, and by a command
-  const p = await open('#map'), id = 'rack:model-d', was = await seen(p);
+  const p = await open('#map'), id = 'rack:mono3', was = await seen(p);
   await p.evaluate(id => { [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map.go(id, { share: 0.4 }); }, id);
   await p.waitForTimeout(1500);
   await p.mouse.click(720, 470);
@@ -70,7 +70,7 @@ try {
   same(was, await seen(p), 'by a press');
 
   await p.keyboard.press('/');
-  await p.keyboard.type('model d');
+  await p.keyboard.type('3 oscillator mono');
   await p.locator(`.finder [data-id="${id}"]`).first().click();
   await p.waitForTimeout(600);
   if (!await p.locator('.room').count()) await p.locator('.finder').getByRole('button', { name: /^Open/ }).first().click();

@@ -1,0 +1,45 @@
+# @title Six-operator FM
+# @about Raise brightness and feedback for metallic overtones, then stretch the operator envelopes with time.
+
+let instrument_spec = {
+  family: "fm",
+  id: "fm",
+  title: "family-lab-name-fm",
+  preview: 60,
+  groups: [
+    {label: "family-lab-pair-fm-tone", about: "family-lab-pair-fm-tone-about"},
+    {label: "family-lab-pair-fm-voice", about: "family-lab-pair-fm-voice-about"},
+    {label: "family-lab-pair-fm-time", about: "family-lab-pair-fm-time-about"},
+    {label: "family-lab-pair-output", about: "family-lab-pair-output-about"}
+  ],
+  controls: [
+    # Tone
+    {key: "bright", min: 0, max: 127, def: 64, icon: "bright", hue: "tone",
+     label: "family-lab-bright", low: "family-lab-bright-low", high: "family-lab-bright-high"},
+    {key: "feedback", min: 0, max: 100, def: 30, icon: "loop", hue: "tone",
+     label: "family-lab-feedback", low: "family-lab-feedback-low", high: "family-lab-feedback-high"},
+
+    # Operators
+    {key: "metal", min: 0, max: 99, def: 24, icon: "apart", hue: "pitch",
+     label: "family-lab-metal", low: "family-lab-metal-low", high: "family-lab-metal-high"},
+    {key: "motion", min: 0, max: 99, def: 20, icon: "wave", hue: "move",
+     label: "family-lab-motion", low: "family-lab-motion-low", high: "family-lab-motion-high"},
+
+    # Time
+    {key: "attack", min: 0, max: 99, def: 8, icon: "attack", hue: "time",
+     label: "family-lab-attack", low: "family-lab-attack-low", high: "family-lab-attack-high"},
+    {key: "time", min: 0, max: 127, def: 64, icon: "clock", hue: "time",
+     label: "family-lab-time", low: "family-lab-time-low", high: "family-lab-time-high"},
+
+    # Output
+    {key: "level", min: 0, max: 100, def: 90, icon: "level", hue: "level",
+     label: "family-lab-level", low: "family-lab-level-low", high: "family-lab-level-high"},
+    {key: "tune", min: -50, max: 50, def: 0, icon: "fork", hue: "pitch",
+     label: "family-lab-tune", low: "family-lab-tune-low", high: "family-lab-tune-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

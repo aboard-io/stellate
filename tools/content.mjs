@@ -80,8 +80,8 @@ const ROOMS = {
   west: { js: 'ui/west-distributor-dsp.js', keys: 'name scale rootMidi master spring mixer distLevel vsKnobs rates matrixBias', write: all => map('PRESETS', all, (o, id) => js({ id, ...o })) },
   visuals: { js: 'ui/os/core/lab-visuals.js', keys: 'name picture steps', say: 'visual-look-', note: 'A look of the Visual Lab',
     write: all => '/** @type {any[]} */\n' + lines('const PRESETS = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('visual-look-' + id)}); }, ${js(but(o, 'name')).slice(2)}`), ']') },
-  'model-d': { js: 'ui/model-d-dsp.js', keys: 'name about tune glide glideOn decayOn modMix oscMod filterMod modWheel osc osc3Ctrl mix cutoff emphasis contourAmt kbd1 kbd2 fAtk fDec fSus aAtk aDec aSus volume a440 riff', about: ['model-d-about-', 'What a patch of the MODEL D room is'], say: 'model-d-patch-', note: 'A patch of the MODEL D room',
-    write: all => map('DEMO_RIFFS', all, o => js(rows(o.riff, 'midi', 'len'))) + map('PRESETS', all, (o, id) => `{ id: ${quoted(id)}, get label() { return msg(${quoted('model-d-patch-' + id)}); }, get about() { return msg(${quoted('model-d-about-' + id)}); }, patch: ${js(but(o, 'name', 'about', 'riff'))} }`) },
+  'mono3': { js: 'ui/mono3-dsp.js', keys: 'name about tune glide glideOn decayOn modMix oscMod filterMod modWheel osc osc3Ctrl mix cutoff emphasis contourAmt kbd1 kbd2 fAtk fDec fSus aAtk aDec aSus volume a440 riff', about: ['mono3-about-', 'What a patch of the three-oscillator mono room is'], say: 'mono3-patch-', note: 'A patch of the three-oscillator mono room',
+    write: all => map('DEMO_RIFFS', all, o => js(rows(o.riff, 'midi', 'len'))) + map('PRESETS', all, (o, id) => `{ id: ${quoted(id)}, get label() { return msg(${quoted('mono3-patch-' + id)}); }, get about() { return msg(${quoted('mono3-about-' + id)}); }, patch: ${js(but(o, 'name', 'about', 'riff'))} }`) },
 };
 
 // ---------------------------------------------------------------- the band

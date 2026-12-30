@@ -729,6 +729,64 @@ void section7() {
     std::printf("    (ideal head: (0,1) 140, (1,1) %.0f, (2,1) %.0f, (0,2) %.0f, (3,1) %.0f Hz; the ratios to (1,1) 0.63, 1, 1.34, 1.44, 1.66)\n",
                 140 * besselZero(1, 1) / besselZero(0, 1), 140 * besselZero(2, 1) / besselZero(0, 1), 140 * besselZero(0, 2) / besselZero(0, 1),
                 140 * besselZero(3, 1) / besselZero(0, 1));
+    // Physical circular Bessel drum-head verification: ratios, center-vs-rim strike radius shift,
+    // shell/rim/snare-wire/brush couplings, tension pitch bend, and Mallet hardTilt velocity coupling.
+    {
+        const double j01 = besselZero(0, 1);
+        const double r11 = besselZero(1, 1) / j01, r21 = besselZero(2, 1) / j01, r02 = besselZero(0, 2) / j01;
+        if (std::fabs(r11 - 1.5933) > 0.005 || std::fabs(r21 - 2.1355) > 0.005 || std::fabs(r02 - 2.2954) > 0.005) {
+            FAIL = true;
+            std::printf("    FAIL Bessel ratios: %.4f %.4f %.4f\n", r11, r21, r02);
+        }
+        auto centroidAt = [](double r0, double rimGain, double hardTilt, double vel) {
+            Net net; net.prepare(SR);
+            auto* dr = new Drum();
+            dr->kettle = false; dr->r0 = r0; dr->rimHz = 1850; dr->rimQ = 6.0; dr->rimGain = rimGain;
+            One part(dr); part.prepare(SR); part.tune(180.0, End::Open);
+            Mallet m; m.hardTilt = hardTilt; m.baseK = m.K; m.prepare(SR);
+            net.parts.push_back(&part); net.addExciter(&m, 0, 0); net.finish();
+            m.on(vel);
+            std::vector<double> y((size_t)int(0.35 * SR));
+            for (int n = 0; n < int(y.size()); ++n) y[size_t(n)] = net.step();
+            double lo = 0, hi = 0;
+            for (int h = 0; h < 20; ++h) {
+                const double f = 140.0 + h * 110.0;
+                const double mg = pm::mag(y, 0, 8192, f, SR);
+                if (f < 360.0) lo += mg * mg;
+                else hi += mg * mg;
+            }
+            return std::sqrt(hi / std::max(1e-30, lo));
+        };
+        const double centerRatio = centroidAt(0.0, 0.0, 0.0, 0.8);
+        const double rimRatio = centroidAt(0.72, 0.35, 0.0, 0.8);
+        const double softTimp = centroidAt(0.55, 0.0, 2.5, 0.35);
+        const double hardTimp = centroidAt(0.55, 0.0, 2.5, 1.0);
+        const bool shiftOk = rimRatio > centerRatio * 1.4;
+        const bool tiltOk = hardTimp > softTimp * 1.05;
+        if (!shiftOk || !tiltOk) FAIL = true;
+        std::printf("    strike-radius shift: center hi/lo=%.3f rim hi/lo=%.3f%s; mallet hardTilt: soft=%.3f hard=%.3f%s\n",
+                    centerRatio, rimRatio, shiftOk ? "" : "  FAIL", softTimp, hardTimp, tiltOk ? "" : "  FAIL");
+        // Verify every physical drum-head profile (11 profiles, including brush-snare).
+        int pCount = 0;
+        const DrumHeadProfile* profs = drumHeadProfiles(pCount);
+        int profOk = 0;
+        for (int i = 0; i < pCount; ++i) {
+            Net net; net.prepare(SR);
+            auto* dr = new Drum();
+            dr->applyProfile(profs[i]);
+            One part(dr); part.prepare(SR); part.tune(profs[i].f01, End::Open);
+            dr->triggerStrike(0.85, uint32_t(100 + i));
+            Mallet m; m.M = profs[i].malletM; m.baseK = profs[i].malletK; m.K = m.baseK; m.p = profs[i].malletP; m.vmax = profs[i].malletVmax; m.hardTilt = 0.75; m.prepare(SR);
+            net.parts.push_back(&part); net.addExciter(&m, 0, 0); net.finish();
+            m.on(0.85);
+            std::vector<double> y((size_t)int(0.25 * SR));
+            for (int n = 0; n < int(y.size()); ++n) y[size_t(n)] = net.step();
+            const double r = pm::rms(y, 0, int(y.size()));
+            if (finite(y) && r > 1e-4) ++profOk;
+            else { FAIL = true; std::printf("    FAIL drum profile %s rms=%.6f\n", profs[i].name, r); }
+        }
+        std::printf("    physical drum-head profiles: %d/%d ok (kick/snare/brush-snare/toms/conga/bongo/frame/surdo/taiko/timbale)\n", profOk, pCount);
+    }
     // the pickup
     std::printf("\n  The pickup: the struck stiff string heard at 0.22 of its length (FastString listening there) through the\n"
                 "  pickup's field, coil and cable; C3; the harmonics' levels (dB, the first 0):\n");

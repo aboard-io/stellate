@@ -7,7 +7,7 @@ await page.getByText('Key and chords').tap(); await list('Key').selectOption('9'
 await list('Add a chord').selectOption({index:1}); await list('Add a chord').selectOption({index:4}); assert.equal((await chords()).length,2); await fits(page); await named(page);
 await list('Quality').selectOption({index:1}); await lp.getByRole('button',{name:'More Beats'}).dispatchEvent('click'); let c=await chords(); assert.equal(c[1][2],5,'five beats');
 await page.locator('.lp-chordkeys .lab-key').nth(6).tap(); assert.notEqual((await chords())[1][0],c[1][0],'another root');
-await list('303 A follows the chords').selectOption({index:1}); assert.notEqual(await ask(page,({song})=>song.tracks[1].follow),'OFF');
+await list('ACID A follows the chords').selectOption({index:1}); assert.notEqual(await ask(page,({song})=>song.tracks[1].follow),'OFF');
 // a copied section shares its chords until it is given its own
 await button('Section').tap(); await button('Copy section').tap(); await button('Give this section its own chords').tap(); await button('Remove chord').tap();
 assert.equal((await chords()).length,1); await page.locator('.lp-chips .lp-chip').first().tap(); assert.equal((await chords()).length,2);

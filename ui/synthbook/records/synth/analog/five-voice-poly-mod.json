@@ -2,7 +2,7 @@
   "id": "synth/analog/five-voice-poly-mod",
   "title": "Five voice, poly-mod",
   "sentence": "Five voices, and the first knobs that remembered where they had been.",
-  "sound": "page:prophet5",
+  "sound": "page:polymod",
   "chain": {
     "makes": "Two oscillators to a voice, and five voices.",
     "shapes": "A filter with an envelope. The second oscillator and the envelope can also push the first, or the filter.",

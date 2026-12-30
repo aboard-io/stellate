@@ -19,7 +19,7 @@ using kind::Ctl;
 using kind::Mem;
 constexpr int MAXM = 192, LANES = 8, OS = 4;
 
-// The clavinet's own parts (docs/STRUCK.md, "The clavinet's parts", says which numbers have a source and which are chosen).
+// The clavkeys's own parts (docs/STRUCK.md, "The clavkeys's parts", says which numbers have a source and which are chosen).
 // The pickup it was fitted with (EAR) is the one under the strings
 namespace clav {
 constexpr double OVER_CM = 4;     // the pickup over the strings, from the bridge: measured on one (docs/TABLE-MODELS.md)
@@ -66,7 +66,7 @@ struct Voice {
     bool plain; // struck, or heard by a pickup: no turning by the board
     kind::Rng rng;
     bool held, over;
-    // the clavinet: each mode at its two pickups, where its share is going, and what the switches, the mute and the tip are at
+    // the clavkeys: each mode at its two pickups, where its share is going, and what the switches, the mute and the tip are at
     float under[MAXM], above[MAXM], outBy[MAXM];
     int pick, tone, glide, stuck; // (stuck: samples the tip still holds the string after the key has gone up)
     float mute, sag, letgo, taps, sharp, fresh, even, thin;
@@ -109,7 +109,7 @@ float boardTurn(int model, double hz) {
 }
 double db(double d) { return s88m::pow(10., d / 20); }
 
-// the clavinet's switches as the song has them
+// the clavkeys's switches as the song has them
 int pickOf(const Op& o) { return std::clamp(int(o.cons / 25), 0, 3); }
 int toneOf(const Op& o) { return 15 - std::clamp(int(o.sub * 0.16f), 0, 15); } // (the rockers that are down: 1 brilliant, 2 treble, 4 medium, 8 soft)
 float muteOf(const Op& o) { // (the slider: from nothing to a string that is gone in a fiftieth of a second)
@@ -194,9 +194,9 @@ void start(Mem m, const Ctl& c, int model) {
     const float touch = std::clamp(c.vel, 0.02f, 1.f);
     const double lo = std::max(1e-3f, L(VLO));
     double speed = s88m::pow(lo, double(1 - touch));
-    // Limit the travel of the clavinet tip and the hard disk mallet
+    // Limit the travel of the clavkeys tip and the hard disk mallet
     // above the measured middle touch. Keep the slope continuous there.
-    if ((o.tinkleBell || model == CLAVINET) && touch > .62f) {
+    if ((o.tinkleBell || model == CLAV) && touch > .62f) {
         const double x = (touch - .62) / .38;
         const double travel = model == CROTALES ? 1.2 : .55;
         speed /= 1 + travel * x * x;
@@ -217,13 +217,13 @@ void start(Mem m, const Ctl& c, int model) {
     v.y = 0;
     v.light = std::max(0.f, L(LIGHT));
     v.n = 0;
-    // the clavinet: a tip that is new or has gone soft and sticky (AGE, its middle as measured), and a hand that bites: past the
+    // the clavkeys: a tip that is new or has gone soft and sticky (AGE, its middle as measured), and a hand that bites: past the
     // touch it was measured at the string is driven onto the anvil and its upper partials grow, under it they shrink
-    const bool clavinet = model == CLAVINET;
-    const float age = clavinet ? std::clamp(o.dens / 50 - 1, -1.f, 1.f) : 0, 
+    const bool clavkeys = model == CLAV;
+    const float age = clavkeys ? std::clamp(o.dens / 50 - 1, -1.f, 1.f) : 0,
                 sticky = std::clamp(std::max(0.f, age) * (1 + 0.45f * scatter(model, nk, 800)), 0.f, 1.5f); // (no two tips age alike)
     const float more = std::abs(touch - clav::USUAL) < 0.002f ? 0.f : touch - clav::USUAL;
-    const double lean = clavinet ? (more > 0 ? 20 * more : 5 * more) - (age > 0 ? 2.5 * age : 1.5 * age) : 0; // (dB an octave)
+    const double lean = clavkeys ? (more > 0 ? 20 * more : 5 * more) - (age > 0 ? 2.5 * age : 1.5 * age) : 0; // (dB an octave)
     double leant = 0, straight = 0;
     v.pick = v.tone = v.glide = v.stuck = 0; v.again = 0; v.mute = v.letgo = v.fresh = 0; v.sag = v.taps = v.sharp = 1; v.gone = false;
     // the touch (Touch.h): each partial a little its own at every blow, more so if the thing still moved when it was struck
@@ -293,7 +293,7 @@ void start(Mem m, const Ctl& c, int model) {
         const double two = L(TWOG), cents = L(TWOC), ratio = std::max(0.01f, L(TWOR));
         const double L0 = std::max(0.f, L(LOSS0)), L1 = std::max(0.f, L(LOSS1)), L2 = std::max(0.f, L(LOSS2));
         const float oct = std::max(0.f, L(OCTAVE)) + (model == HARPSICHORD ? std::clamp(float(o.cons) / 100, 0.f, 1.f) * 0.7f : 0);
-        const double ear = L(EAR), over = clavinet ? std::min(clav::OVER_CM / clavharp::length(float(key)), ear * clav::OVER_MOST) : 0;
+        const double ear = L(EAR), over = clavkeys ? std::min(clav::OVER_CM / clavharp::length(float(key)), ear * clav::OVER_MOST) : 0;
         // OUT OF TUNE (the pianos): the key's strings have slipped apart, each key by its own amount and the whole key a
         // little off, as in a bar where nobody calls the tuner. The low keys have one string each and only drift.
         const bool piano = model == UPRIGHT || model == GRAND;
@@ -317,7 +317,7 @@ void start(Mem m, const Ctl& c, int model) {
                     g *= by;
                     straight += was * was; leant += was * was * by * by;
                 }
-                const double above = clavinet ? g * clav::OVER_GAIN * s88m::sin(k * PI * over) : 0;
+                const double above = clavkeys ? g * clav::OVER_GAIN * s88m::sin(k * PI * over) : 0;
                 const int first = v.n;
                 if (ear > 0) g *= s88m::sin(k * PI * ear);
                 const double t = 6.9078 / sig * longer;
@@ -329,11 +329,11 @@ void start(Mem m, const Ctl& c, int model) {
                 } else add(v, f, t, g * (1 - two), comb * blunt);
                 // (the string swinging along the board: it loses less there, and is heard less)
                 if (two > 0.01 && k <= (slack > 0 ? 24 : 40)) add(v, f * s88m::pow(2., cents * (1 + 0.5 * scatter(model, nk, 900 + k)) / 1200), t / ratio, g * two, comb * blunt);
-                if (clavinet) for (int i = first; i < v.n; ++i) { v.under[i] = v.out[i]; v.above[i] = float(above * (i > first ? two : 1 - two)); }
+                if (clavkeys) for (int i = first; i < v.n; ++i) { v.under[i] = v.out[i]; v.above[i] = float(above * (i > first ? two : 1 - two)); }
             }
         }
     }
-    if (clavinet) {
+    if (clavkeys) {
         v.thin = 0.5f * float(std::clamp(c.hz / 185, 1., 3.6));
         v.even = v.n && v.under[0] != 0 ? std::clamp(v.above[0] / v.under[0], 0.f, 2.f) : 1;
         if (more != 0) v.sharp = float(s88m::pow(2., 9 * (touch * touch - clav::USUAL * clav::USUAL) / 1200)); // (cents: pressed onto the anvil, it is stretched)
@@ -359,7 +359,7 @@ void start(Mem m, const Ctl& c, int model) {
         v.fan = float(phase - std::floor(phase));
     }
     v.mouth = c.mouth; v.mouthBy = 0; v.mouthFor = 0;
-    if (clavinet) {
+    if (clavkeys) {
         v.pick = pickOf(o); v.tone = toneOf(o); v.mute = muteOf(o);
         if (v.pick != clav::UNDER || v.tone != 15) for (int i = 0; i < v.n; ++i) v.out[i] = heard(v, i);
         v.taps = float(rockers(v.tone, L(NHZ)));
@@ -419,10 +419,10 @@ void start(Mem m, const Ctl& c, int model) {
         }
         v.touching = 0;
         v.freed = float(speed);
-        if (clavinet) v.fresh = float(holds(v));
+        if (clavkeys) v.fresh = float(holds(v));
     }
     double rise = L(RISE);
-    if (clavinet) rise = std::max(rise, .7 * std::clamp((touch - .62) / .28, 0., 1.));
+    if (clavkeys) rise = std::max(rise, .7 * std::clamp((touch - .62) / .28, 0., 1.));
     // Below the fitted bars, a full-force blow can put a single-sample
     // impulse into the limiter. Leave the measured register untouched.
     if (model == XYLOPHONE && key < s.lo) {
@@ -440,7 +440,7 @@ void block(Mem m, const Ctl& c) {
     bool again = false, down = c.held;
     for (int i = 0; i < v.n; ++i)
         if (std::abs(v.zr[i]) + std::abs(v.zi[i]) < 1e-18f) v.zr[i] = v.zi[i] = 0;
-    if (v.model == CLAVINET) {
+    if (v.model == CLAV) {
         const int pick = pickOf(*c.op), tone = toneOf(*c.op);
         if (pick != v.pick || tone != v.tone) { // a switch thrown while it rings
             v.pick = pick; v.tone = tone; v.taps = float(rockers(tone, at(specOf(v.model).line[NHZ], knot(specOf(v.model), 69 + 12 * s88m::log2(v.hz0 / 440))))); v.glide = clav::GLIDE;
@@ -465,7 +465,7 @@ void block(Mem m, const Ctl& c) {
         v.freed += v.off0;
     }
     if (!down && v.damp < v.dampGoal) { // the damper lands over some ten milliseconds
-        v.damp = std::min(v.dampGoal, v.damp + v.dampGoal * float(std::max(1, c.n) / ((v.model == CLAVINET ? 0.002 : 0.012) * v.sr)));
+        v.damp = std::min(v.dampGoal, v.damp + v.dampGoal * float(std::max(1, c.n) / ((v.model == CLAV ? 0.002 : 0.012) * v.sr)));
         again = true;
     } else if (down && v.damp > 0) { v.damp = 0; again = true; }
     const float bend = float(c.hz / v.hz0);
@@ -479,7 +479,7 @@ void block(Mem m, const Ctl& c) {
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
     if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
     float e = 0;
-    if (v.model == CLAVINET && v.tone == 0) for (int i = 0; i < v.n; ++i) e += std::abs(v.zi[i]) * std::abs(v.under[i]); // (no rocker down: silent, and still ringing)
+    if (v.model == CLAV && v.tone == 0) for (int i = 0; i < v.n; ++i) e += std::abs(v.zi[i]) * std::abs(v.under[i]); // (no rocker down: silent, and still ringing)
     for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * (std::abs(v.out[i]) + (v.shape == STRING ? std::abs(v.swing[i]) : 0)) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
     v.quiet = v.contact || v.touching ? 1.f : e;
 }
@@ -605,12 +605,12 @@ float tick(Mem m, float pm) {
         v.was *= v.absorption;
         v.level += v.levelBy;
         v.rise += v.riseByContact;
-        if (v.model == CLAVINET && v.glide > 0) {
+        if (v.model == CLAV && v.glide > 0) {
             --v.glide;
             for (int i = 0; i < v.n; ++i) v.out[i] += v.outBy[i];
         }
         if (--v.contact == 0) {
-            if (v.model == CLAVINET) turn(v, 1 + v.bent);
+            if (v.model == CLAV) turn(v, 1 + v.bent);
             for (int i = 0; i < v.n; ++i) {
                 if (v.touching) v.y += v.phi[i] * v.zi[i]; // no spring preload
                 else v.zi[i] += v.hi[i];
@@ -636,7 +636,7 @@ const Spec& specOf(int model) { return SPECS[std::clamp(model, 0, NSPEC - 1)]; }
 #endif
 
 bool carries(const Op& o) {
-    return o.type == OP_STRUCK && (o.wave == VIBRAPHONE || o.wave == CLAVINET || (o.wave == CROTALES && o.tinkleBell));
+    return o.type == OP_STRUCK && (o.wave == VIBRAPHONE || o.wave == CLAV || (o.wave == CROTALES && o.tinkleBell));
 }
 
 // start() supplies the new player and contact. The key keeps its motion,
@@ -661,7 +661,7 @@ bool inherit(float* next, const float* ringing) {
         v.zr[i] = i < was.n ? kind::snap0(was.zr[i]) : 0;
         v.zi[i] = i < was.n ? kind::snap0(was.zi[i]) : 0;
     }
-    if (v.model == CLAVINET) {
+    if (v.model == CLAV) {
         // The previous tip sets the string length and pickup colour until
         // the new one has seated. Change the pickup during compression.
         v.glide = v.contact;
@@ -699,8 +699,8 @@ void freeModes(kind::Mem m, int n, float* cr, float* ci, float* gain) {
 namespace kind {
 extern const Model STRUCK_TINE { "TINE", struckkeys::begin<struckkeys::TINES>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
 extern const Model STRUCK_REED { "REED", struckkeys::begin<struckkeys::REEDS>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
-extern const Model STRUCK_PIANET { "PIANET", struckkeys::begin<struckkeys::PIANET>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
-extern const Model STRUCK_CLAVINET { "CLAVINET", struckkeys::begin<struckkeys::CLAVINET>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_PLUCKREED { "PLUCKREED", struckkeys::begin<struckkeys::PLUCKREED>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_CLAV { "CLAV", struckkeys::begin<struckkeys::CLAV>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
 extern const Model STRUCK_HARPSICHORD { "HARPSICHORD", struckkeys::begin<struckkeys::HARPSICHORD>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
 extern const Model STRUCK_STAGE_GRAND { "STAGE GRAND", struckkeys::begin<struckkeys::STAGE_GRAND>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
 extern const Model STRUCK_MARIMBA { "MARIMBA", struckkeys::begin<struckkeys::MARIMBA>, struckkeys::block, struckkeys::tick, false, struckkeys::done };

@@ -31,7 +31,7 @@ Lamp colors follow cable colors. On the 100, the red START and stage caps light 
 | Promenade | the walkers | where each copy is now, in ms, as the unit says it. They stand still when nothing sounds |
 | Turnstile | the four numbers, the keys and the gate | the key each oscillator has, how loud it is, and how open the filter is now |
 | Vespers | the slats, the light behind them, MIC | how open each shutter is now, how loud it is, and what comes in at MIC |
-| Orrery, Quintet, Walnut, Silverfish, Field Case, Model D | their own | unchanged (`ui/kit/classic-panel.js`) |
+| Orrery, Quintet, Walnut, Silverfish, Field Case, 3 Oscillator Mono | their own | unchanged (`ui/kit/classic-panel.js`) |
 
 ## How it is measured
 

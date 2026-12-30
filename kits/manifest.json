@@ -96,7 +96,7 @@
       "entry": "./kits/instrument-kit/index.mjs",
       "types": "./kits/instrument-kit/index.d.ts",
       "skill": "./kits/instrument-kit/SKILL.md",
-      "sources": ["kits/instrument-kit/instruments.json", "ui/spl/instruments/", "tools/model-lab-voices.json", "tools/instrument-lab.mjs", "ui/kit/instrument-specs.js", "ui/locales/en/fitted-lab.ftl"]
+      "sources": ["kits/instrument-kit/instruments.json", "kits/instrument-kit/workshop.mjs", "ui/spl/instruments/", "tools/model-lab-voices.json", "tools/instrument-lab.mjs", "ui/kit/instrument-specs.js", "ui/locales/en/fitted-lab.ftl", "ui/locales/en/family-lab.ftl"]
     },
     {
       "id": "model-kit",
@@ -200,7 +200,7 @@
       "entry": "./kits/studio-kit/index.mjs",
       "types": "./kits/studio-kit/index.d.ts",
       "skill": "./kits/studio-kit/SKILL.md",
-      "sources": ["ui/daw.js", "ui/rooms.js", "ui/finder.js", "ui/kit/sdk-canvas.js", "plugins/PluginShell.cpp", "move/"]
+      "sources": ["ui/daw.js", "ui/rooms.js", "ui/finder.js", "ui/kit/sdk-canvas.js", "plugins/PluginShell.cpp", "tools/portable/"]
     },
     {
       "id": "doc-kit",
@@ -395,6 +395,7 @@
     { "id": "docs", "path": "ui/docs", "about": "Playable Markdown + SPL manual chapters." }
   ],
   "apps": [
+    {"id": "app-builder", "name": "SPL App Builder", "group": "sample", "shell": "instrument", "about": "Build Stellate apps visually with drag and drop over all 25 SDK kits, Instrument Factory, Effect Labs, and SPL."},
     {"id": "trading-fours", "name": "Trading Fours", "group": "sample", "shell": "instrument", "about": "Play four bars on the keys. Hear the band answer your phrase."},
     {"id": "tiny-opera", "name": "A Very Small Opera", "group": "sample", "shell": "instrument", "about": "Write three lines and stage a miniature opera for three singing voices."},
     {"id": "playable-records", "name": "Playable Records", "group": "sample", "shell": "instrument", "about": "Remix the players and share a record that opens right on the mixing desk."},

@@ -127,7 +127,7 @@ The file declares `let studio = {...}` with the functions of the [studio library
 | --- | --- |
 | `title` | Up to seven capitals and digits |
 | `voice`, `kit` | The names of sounds. Leave out `voice` for drums only |
-| `parts` | `part(0, "808")` for the kit, and tracks 1 and 2 for bass lines. `looppart(track, label, steps)` starts at another length, up to 256 |
+| `parts` | `part(0, "BOOM")` for the kit, and tracks 1 and 2 for bass lines. `looppart(track, label, steps)` starts at another length, up to 256 |
 | `pads` | One to eight `padbutton(pad, label)`, or `looppad(pad, label, steps)` for a drum with a loop of its own |
 | `tools` | `stepbutton("hit", "Hit")`, and any of `accent` `velocity` `mute` `solo` `length` |
 | `switches` | For bass lines, `stepbutton` with `slide`, `accent` or `tie` |

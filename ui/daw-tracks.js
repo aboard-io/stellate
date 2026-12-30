@@ -5,35 +5,45 @@
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, K = W.S88Cells, A = W.S88App, O = W.S88Ops, E = W.S88Edits, C = W.S88C, P = W.S88Plain, Units = W.S88Units, SI = W.S88SynthIcons;
 const { h, icon, slider, menu } = P;
-const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const S = () => M.song;
+/** @param {number} v @param {number} lo @param {number} hi */
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // ======================================================================= how loud a fader is, and what it says
 /** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
 const LAW = 2.2;
-const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
-/** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too */
+/** @param {number} up */
+const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100;
+/** @param {number} level */
+const toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
+/** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too @param {string} at */
 const isLevel = at => /^((tracks|buses)\.\d+(\.kit\.\d+\.strip)?\.level|master)$/.test(at);
+/** @param {number} level */
 const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');
-/** what a meter shows of a peak, 0 to 1 */
+/** what a meter shows of a peak, 0 to 1 @param {number} v */
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
 const MORE = 24, SMALL = 640, HEAD = { big: 300, small: 138 }, RULER = { big: 66, small: 90 }, AFTER = 54;
-const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big, rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
+/** @param {Element} box */
+const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
+/** @param {Element} box */
+const rulerHigh = box => box.clientWidth < SMALL ? RULER.small : RULER.big;
 /** the master has no colour of its own */
 const INK = '#555a60';
 
+/** @param {string} at */
 function peak(at) {
   if (at === 'master') return M.masterMeter || 0;
   if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
-  if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
-  return (at.startsWith('bus') ? M.status?.mix?.buses?.[at.slice(3)]?.peak : M.meters[at]) || 0;
+  if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.mix?.pads?.[Number(t)]?.[Number(pad)] || 0; }
+  return (at.startsWith('bus') ? M.status?.mix?.buses?.[Number(at.slice(3))]?.peak : M.meters[Number(at)]) || 0;
 }
 
-/** what can be recorded on: the notes that are played, or a microphone */
+/** what can be recorded on: the notes that are played, or a microphone @param {Track} tr */
 const records = tr => !tr.free && !tr.freeze;
-/** one track is recorded on at a time */
-function arm(t, on = !S().tracks[t].arm, run = C.exec) {
+/** one track is recorded on at a time @param {number} t @param {boolean} [on] @param {(id: string, args: { t: number; value: boolean }, o?: { merge?: string }) => unknown} [run] */
+function arm(t, on = !S().tracks[t]?.arm, run = C.exec) {
   const one = { merge:'arm+'+performance.now() };
   S().tracks.forEach((tr, i) => { if (!!tr.arm !== (i === t && on)) run('io.track.arm', { t: i, value: i === t && on }, one); });
 }
@@ -75,8 +85,9 @@ function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('t
 /** a small button of a head: M, S, a dot for recording, or a sign. on: whether it is lit, null when it does not light */
 const key = (cls, k, inside, label, on, go, more) => h('button', { type: 'button', class: 'hb ' + cls, 'data-k': k, 'aria-label': label, title: label,
   'aria-pressed': on == null ? null : String(!!on), onclick: go, ...more }, inside);
-/** left, right or the middle. It goes out from its middle, so it is not taken for the volume */
+/** left, right or the middle. It goes out from its middle, so it is not taken for the volume @param {number} v */
 const short = v => { const n = Math.round(v); return !n ? msg('mixer-centre') : msg(n < 0 ? 'mixer-left' : 'mixer-right', { value: Math.abs(n) }); };
+/** @param {string} id @param {string} name @param {(string | number)[]} path @param {number} value */
 function place(id, name, path, value) {
   const e = slider({ id, song: path.join('.'), label: msg('track-pan-of', { name }), min: -100, max: 100, def: 0, mid: true, value: value || 0, color: INK, about: msg('track-pan'),
     format: g.panText, short, set: g.set(path, 'PAN'), done: paint });
@@ -84,11 +95,13 @@ function place(id, name, path, value) {
   e.title = msg('track-pan');
   return e;
 }
+/** @param {string} id @param {string} name @param {(string | number)[]} path @param {number | undefined} value @param {string} c @param {number} [def] */
 const volume = (id, name, path, value, c, def = 80) => slider({ id, song: path.join('.'), label: msg('track-volume-of', { name }), max: 100, def: toUp(def), value: toUp(value ?? def), color: c, about: msg('track-volume'),
-  step: 0.1, format: up => dbText(toLevel(up)), set: (up, drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
+  step: 0.1, format: (/** @type {number} */ up) => dbText(toLevel(up)), set: (/** @type {number} */ up, /** @type {string | undefined} */ drag) => g.set(path, 'VOLUME')(toLevel(up), drag), done: paint });
+/** @param {string} at */
 const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' });
 // ---- a track of notes only, which plays another track's instrument: that track has the sound, its effects, its level and its pan
-/** the track whose instrument track t plays, -1 when it has one of its own */
+/** the track whose instrument track t plays, -1 when it has one of its own @param {number} t */
 const midiInto = t => E.playsInto(S(), t);
 /** where its notes go: an instrument of its own, or the one of another track */
 function midiMenu(el, t) {
@@ -135,15 +148,26 @@ function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, o
 /** the tracks whose automation is shown under them, and the drums of a kit (X.laneKey). One that has none is asked what is to move */
 const shown = U.lanes ||= new Set();
 /** the kits that are open: a row for each of their drums under them here, and a strip for each beside theirs in the mixer */
-const kits = U.kits ||= new Set(), everyDrum = U.everyDrum ||= new Set();
-/** (a track that plays another's drums has none of its own to show) */
+const kits = U.kits ||= new Set(), everyDrum = U.everyDrum ||= new Set(), openComps = U.comps ||= new Set();
+const compSolo = new Map();
+const COMP_COLORS = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60'];
+/** (a track that plays another's drums has none of its own to show) @param {number} t */
 const isKit = t => S().tracks[t]?.mode === 3 && midiInto(t) < 0;
-/** the drums of a kit that the song plays, or that were mixed or are moved by a line, and with every, all that it has */
+/** @param {number} t */
+const hasComps = t => { const tr = S().tracks[t]; return tr?.mode === 4 && (tr.comps || []).length > 0; };
+/** @param {number} t */
+const toggleComps = t => { if (openComps.has(t)) openComps.delete(t); else openComps.add(t); paint(); };
+/** @param {number} t @param {string} name */
+const compKey = (t, name) => key('kit comps-toggle', `tr${t}.comps`, icon(openComps.has(t) ? 'down' : 'fwd', 16), `${msg('recording-takes')} · ${name}`, openComps.has(t), () => toggleComps(t), { 'aria-expanded': String(openComps.has(t)) });
+/** the drums of a kit that the song plays, or that were mixed or are moved by a line, and with every, all that it has @param {number} t @param {boolean} [every] */
 function drumsOf(t, every = everyDrum.has(t)) {
-  const tr = S().tracks[t], n = tr.kit.length, played = new Set(tr.patterns.flatMap(p => p.notes.map(q => ((q.n % n) + n) % n)));
-  const all = tr.kit.map((_, k) => k), used = all.filter(k => played.has(k) || g.X.own(t, k).length || !M.padStripPass(tr.kit[k].strip) || A.padBit(tr, 'padMute', k) || A.padBit(tr, 'padSolo', k));
+  const tr = S().tracks[t];
+  if (!tr) return [];
+  const n = tr.kit.length, played = new Set(tr.patterns.flatMap(p => p.notes.map(q => ((q.n % n) + n) % n)));
+  const all = tr.kit.map((_, k) => k), used = all.filter(k => played.has(k) || g.X.own(t, k).length || !M.padStripPass(tr.kit[k]?.strip) || A.padBit(tr, 'padMute', k) || A.padBit(tr, 'padSolo', k));
   return every || !used.length ? all : used;
 }
+/** @param {number} t */
 const openKit = t => C.exec('track.drums', { t });
 /** the kits that are open here and in the mixer, for the command that opens one (ui/os/app/shell.js) */
 A.kitsSeen = {
@@ -194,9 +218,13 @@ function lanesFoot(t, small, pad = -1) {
 
 // ======================================================================= the drums of a kit
 const DRUM = { big: 42, small: 48 };
+/** @param {number} t @param {number} pad @param {string} cmd @param {string} cls @param {string} words @param {string} said @param {boolean} on */
 const padKey = (t, pad, cmd, cls, words, said, on) => key(cls, `tr${t}.${pad}.${cmd}`, words, said, on, () => act('pad.' + cmd, { t, pad }));
-const padMute = (t, pad, name) => padKey(t, pad, 'mute', 'm', msg('daw-mute-short'), msg('daw-mute-button', { name }), A.padBit(S().tracks[t], 'padMute', pad));
-const padSolo = (t, pad, name) => padKey(t, pad, 'solo', 's', msg('daw-solo-short'), msg('daw-solo-button', { name }), A.padBit(S().tracks[t], 'padSolo', pad));
+/** @param {number} t @param {number} pad @param {string} name */
+const padMute = (t, pad, name) => { const tr = S().tracks[t]; return padKey(t, pad, 'mute', 'm', msg('daw-mute-short'), msg('daw-mute-button', { name }), tr ? A.padBit(tr, 'padMute', pad) : false); };
+/** @param {number} t @param {number} pad @param {string} name */
+const padSolo = (t, pad, name) => { const tr = S().tracks[t]; return padKey(t, pad, 'solo', 's', msg('daw-solo-short'), msg('daw-solo-button', { name }), tr ? A.padBit(tr, 'padSolo', pad) : false); };
+/** @param {number} t @param {number} pad */
 const chooseDrum = (t, pad) => { U.pad = pad; g.heard(t, pad, 110); choose(t); };
 /** the place in the song where a drum's level is, and what puts it there: the drum gets its strip with its first change */
 const padLevel = (t, pad) => ({ path: ['tracks', t, 'kit', pad, 'strip', 'level'], value: A.padStrip(S().tracks[t], pad).level, def: 100,
@@ -260,6 +288,158 @@ function drumRows(t, wide, ppb, small, put, papers) {
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${t}.moredrums`, 'aria-expanded': String(everyDrum.has(t)), onclick: () => { if (!everyDrum.delete(t)) everyDrum.add(t); paint(); } },
       icon(everyDrum.has(t) ? 'up' : 'down', 14), everyDrum.has(t) ? msg('track-played-drums') : msg('track-more-drums', { count: more }))) });
 }
+/** inline expandable comp take lanes directly beneath an audio track in Arrange */
+function compRows(t, wide, ppb, small, put, papers) {
+  const tr = S().tracks[t], comps = tr?.comps || [];
+  if (!comps.length) return;
+  const TK = W.S88Takes, K = W.S88Clips, Pic = W.S88DawClips?.picture;
+  const T = { rate: id => TK?.info(id)?.rate || 48000, len: id => TK?.info(id)?.frames || 0 };
+  const ck = K?.clock ? K.clock(S(), M.tempoMap ? M.tempoMap(S()) : null) : null;
+  const aud = W.S88DawClips?.compAudition;
+  const quietComp = comp => {
+    if (aud) { aud.clear(t, comp.id); return; }
+    if (!compSolo.has(comp.id)) return;
+    compSolo.delete(comp.id);
+    C.exec('comp.audition', { id: comp.id }, { at: { track: t }, history: false });
+  };
+  for (const comp of comps) {
+    const headH = small ? 48 : 34, laneH = small ? 48 : 42;
+    const compLeft = (comp.at || 0) / 16 * ppb, compW = Math.max(24, (comp.len || 16) / 16 * ppb);
+    const flatten = async () => {
+      quietComp(comp);
+      g.say(msg('recording-making-it-one-clip'));
+      try {
+        const ok = await C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
+        if (ok !== false) g.say(msg('recording-one-clip-now-undo-brings-the'));
+      } catch (e) { g.say(msg('recording-that-did-not-work', { error: String(e?.message || e) })); }
+      paint();
+    };
+    const remove = () => {
+      quietComp(comp);
+      C.exec('comp.remove', { id: comp.id }, { at: { track: t } });
+      paint();
+    };
+    put({
+      h: headH,
+      head: h('div', { class: 'rh sub comphead', 'data-comp': comp.id, style: { '--c': color(t), '--tint': tint(color(t)) } },
+        h('span', { class: 'comp-name', title: comp.name || msg('recording-takes') }, comp.name || msg('recording-takes')),
+        h('span', { class: 'comp-actions' },
+          h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.flatten`, onclick: flatten }, msg('recording-make-one-clip')),
+          h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.remove`, onclick: remove }, msg('recording-delete-the-takes')))),
+      row: h('div', { class: 'xrow compbar', 'data-comp': comp.id, style: { height: headH + 'px', width: wide + 'px' } },
+        h('span', { class: 'comp-span', style: { left: compLeft + 'px', width: compW + 'px', '--c': color(t) } },
+          `${comp.name || msg('recording-takes')} · ${comp.lanes.length}`)),
+    });
+    const solo = aud ? aud.lane(comp.id) : (compSolo.has(comp.id) ? compSolo.get(comp.id) : -1);
+    comp.lanes.forEach((lane, i) => {
+      const lc = COMP_COLORS[(lane.col || 0) % COMP_COLORS.length], isSolo = solo === i;
+      const cv = h('canvas', { 'aria-hidden': 'true' }), swipeEl = h('i', { class: 'comp-swipe', hidden: true });
+      const drawLane = () => {
+        if (!cv.isConnected || !Pic || !TK || !K || !ck) return;
+        const w = Math.max(1, Math.min(2048, Math.round(compW))), ht = Math.max(12, laneH - 6);
+        cv.width = w; cv.height = ht;
+        const ctx = cv.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, w, ht);
+        ctx.fillStyle = 'rgba(255,255,255,.72)';
+        ctx.fillRect(0, 0, w, ht);
+        const xOf = q => q * w / Math.max(1e-6, comp.len);
+        ctx.fillStyle = lc;
+        ctx.globalAlpha = 0.24;
+        (comp.parts || []).forEach((part, j) => {
+          if (part.lane === i) {
+            const q0 = part.q, q1 = comp.parts[j + 1]?.q ?? comp.len;
+            ctx.fillRect(xOf(q0), 0, Math.max(1, xOf(q1) - xOf(q0)), ht);
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (TK.info(lane.media)) {
+          const fake = { media: lane.media, at: comp.at, from: lane.from, lock: comp.lock, bpm: comp.bpm };
+          const G = K.geo(fake, T, ck);
+          Pic.wave(ctx, fake, G, 0, w, 0, ht, v => comp.at + v * comp.len / w, w, lc);
+        }
+      };
+      papers.push(drawLane);
+      const audition = (/** @type {Event} */ e) => {
+        let next;
+        if (aud) { next = aud.toggle(t, comp, i, g); }
+        else {
+          next = compSolo.get(comp.id) === i ? -1 : i;
+          if (next < 0) compSolo.delete(comp.id); else compSolo.set(comp.id, next);
+          C.exec('comp.audition', { id: comp.id, ...(next < 0 ? {} : { lane: next }) }, { at: { track: t }, history: false });
+          g.say(next < 0 ? msg('recording-the-parts-you-chose-play') : msg('recording-plays-alone', { name: lane.name }));
+        }
+        if (e?.currentTarget instanceof Element) {
+          e.currentTarget.setAttribute('aria-pressed', String(next === i));
+          e.currentTarget.classList.toggle('on', next === i);
+        }
+        paint();
+      };
+      const chooseLane = (from, to) => {
+        quietComp(comp);
+        const args = from == null ? { id: comp.id, lane: i } : { id: comp.id, lane: i, from, to };
+        C.exec('comp.choose', args, { at: { track: t } });
+        paint();
+      };
+      let swipe = null;
+      const frac = e => {
+        const r = seg.getBoundingClientRect();
+        return clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1);
+      };
+      const seg = h('div', {
+        class: 'comp-seg',
+        tabindex: 0,
+        role: 'button',
+        'aria-label': `${comp.name || msg('recording-takes')} ${lane.name}`,
+        'data-k': `comp.${comp.id}.lane.${i}`,
+        'data-comp': comp.id,
+        'data-lane': i,
+        style: { left: compLeft + 'px', width: compW + 'px', '--lc': lc },
+        onpointerdown: e => {
+          if (!e.isPrimary || e.button || W.S88Hold?.several) return;
+          swipe = { id: e.pointerId, start: frac(e) };
+          seg.setPointerCapture?.(e.pointerId);
+          swipeEl.hidden = false;
+          swipeEl.style.left = (swipe.start * 100) + '%';
+          swipeEl.style.width = '0%';
+        },
+        onpointermove: e => {
+          if (!swipe || e.pointerId !== swipe.id) return;
+          const now = frac(e), lo = Math.min(swipe.start, now), hi = Math.max(swipe.start, now);
+          swipeEl.style.left = (lo * 100) + '%';
+          swipeEl.style.width = ((hi - lo) * 100) + '%';
+        },
+        onpointerup: e => {
+          if (!swipe || e.pointerId !== swipe.id) return;
+          const startQ = swipe.start * comp.len, endQ = frac(e) * comp.len;
+          swipe = null; swipeEl.hidden = true;
+          if (Math.abs(endQ - startQ) > 0.02) chooseLane(Math.min(startQ, endQ), Math.max(startQ, endQ));
+          else chooseLane();
+        },
+        onpointercancel: e => {
+          if (swipe?.id === e.pointerId) { swipe = null; swipeEl.hidden = true; }
+        },
+        onkeydown: e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chooseLane(); }
+        },
+      }, cv, swipeEl);
+      put({
+        h: laneH,
+        head: h('div', { class: 'rh sub comp-lane-head', 'data-comp': comp.id, 'data-lane': i, style: { '--c': color(t), '--lc': lc } },
+          h('button', {
+            type: 'button',
+            class: 'lamp comp-audition' + (isSolo ? ' on' : ''),
+            'data-k': `comp.${comp.id}.lane.${i}.audition`,
+            'aria-pressed': String(isSolo),
+            title: lane.name,
+            style: { '--l': lc },
+            onclick: audition,
+          }, lane.name)),
+        row: h('div', { class: 'xrow comprow', 'data-comp': comp.id, 'data-lane': i, style: { height: laneH + 'px', width: wide + 'px' } }, seg),
+      });
+    });
+  }
+}
 /** whether what is played, or what a microphone hears, is written down now */
 const recording = () => !!M.transport?.rec || M.audioRec?.state > 0;
 /** Record, in the bar: on the track that is ready for it, or the chosen one. A sound's notes go into the part that goes round, a recording along the song */
@@ -291,28 +471,57 @@ function head(t, small) {
     midi: midi && midiTo(t, 'tr' + t, small), from: !small && midiFrom(t, name), said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => soundOf(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
     // (what moves a sound does nothing here, unless a line was there before)
     moves: (!midi || !!moving(t)) && key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), midi ? msg('midi-lane-idle', { to: nice(S().tracks[midiInto(t)].name) }) : moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
-    kit: isKit(t) && kitKey(t, name),
+    kit: isKit(t) ? kitKey(t, name) : hasComps(t) ? compKey(t, name) : false,
     takes: (e, el, by) => by ? moveTrack(t, t + by, true) : pull(e, t, el),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
 }
 // ======================================================================= the order of the tracks
 /** What is open or chosen goes with its track, whoever moved it: the hand, a key, Undo or a script */
-W.S88Doc.listeners.push((_why, ops) => {
+W.S88Doc.listeners.push((why, ops) => {
+  if (why === 'load' || (ops || []).some(o => o.op === 'set' && (!o.path || o.path.length === 0))) {
+    for (const set of [kits, everyDrum, shown, openComps]) set.clear();
+    W.S88DawClips?.compAudition?.clearAll?.();
+    compSolo.clear();
+    return;
+  }
   for (const o of ops || []) {
-    if (o.op !== 'move' || o.path.length !== 1 || o.path[0] !== 'tracks') continue;
-    const from = o.at, to = o.to;
-    const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
-    const renamed = k => String(k).replace(/^\d+/, n => String(goes(+n)));
-    A.U.track = U.t = goes(U.t);
-    if (U.mark) U.mark.t = goes(U.mark.t);
-    hand.follows(goes);
-    W.S88Moving?.follows(goes);
-    if (A.U.roll?.selKey) A.U.roll.selKey = renamed(A.U.roll.selKey);
-    for (const set of [kits, everyDrum, shown]) {
-      const all = [...set];
-      set.clear();
-      for (const k of all) set.add(typeof k === 'number' ? goes(k) : renamed(k));
+    if (!o.path || o.path.length !== 1 || o.path[0] !== 'tracks') continue;
+    if (o.op === 'move') {
+      const from = o.at, to = o.to;
+      const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
+      const renamed = k => String(k).replace(/^\d+/, n => String(goes(+n)));
+      A.U.track = U.t = goes(U.t);
+      if (U.mark) U.mark.t = goes(U.mark.t);
+      hand.follows(goes);
+      W.S88Moving?.follows(goes);
+      if (A.U.roll?.selKey) A.U.roll.selKey = renamed(A.U.roll.selKey);
+      for (const set of [kits, everyDrum, shown, openComps]) {
+        const all = [...set];
+        set.clear();
+        for (const k of all) set.add(typeof k === 'number' ? goes(k) : renamed(k));
+      }
+    } else if (o.op === 'splice') {
+      const at = o.at, del = o.n || 0, add = (o.items || []).length, delta = add - del;
+      /** @param {number} t */
+      const mapIdx = t => t < at ? t : t < at + del ? -1 : t + delta;
+      for (const set of [kits, everyDrum, shown, openComps]) {
+        const all = [...set];
+        set.clear();
+        for (const k of all) {
+          if (typeof k === 'number') {
+            const next = mapIdx(k);
+            if (next >= 0) set.add(next);
+          } else {
+            const m = /^(\d+)(.*)$/.exec(String(k));
+            if (!m || m[1] == null) set.add(k);
+            else {
+              const next = mapIdx(+m[1]);
+              if (next >= 0) set.add(next + (m[2] ?? ''));
+            }
+          }
+        }
+      }
     }
   }
 });
@@ -463,22 +672,32 @@ function cellMenu(el, k, t) {
 
 // ======================================================================= the ruler
 const barAt = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / el.offsetWidth || 1) / U.ppb; };
-/** the loop over the bars, the bars and their beats, and the parts of the song */
-function ruler(wide, ppb, began, box) {
+/** so many bars as a place on the page, and so many px beside it. A zoom changes --bar alone, and all that is placed by it goes along */
+const inBars = (/** @type {number} */ bars, px = 0) => px ? `calc(var(--bar) * ${bars} + ${px}px)` : `calc(var(--bar) * ${bars})`;
+/** what the ruler has room for: the bars from one number to the next, and from one line to the next */
+/** @param {number} ppb */
+function marksAt(ppb) {
   // (counted in the song's own bars, as the display counts them: three quarters of a 4/4 bar in 3/4)
-  const s = S(), bars = g.bars(), one = own(), step = ([1, 2, 4, 8, 16, 32, 64].find(n => n * one * ppb >= 38) || 128) * one;
+  const one = own(), step = ([1, 2, 4, 8, 16, 32, 64].find(n => n * one * ppb >= 38) || 128) * one;
   // (a line for each beat where there is room, or for each bar, or for each four of them)
-  const beat = window.S88Piece.metre(s).beat / 16, fine = ppb >= 36 ? ppb * beat : ppb * one >= 9 ? ppb * one : ppb * one * 4, lines = (c, w) => `repeating-linear-gradient(90deg, ${c} 0 1px, transparent 1px ${w}px)`;
+  return { step, fine: ppb >= 36 ? window.S88Piece.metre(S()).beat / 16 : ppb * one >= 9 ? one : one * 4 };
+}
+/** The loop over the bars, the bars and their beats, and the parts of the song. It is made again only when it has room for more or
+ * less, not for each step of a zoom. flags: what the parts have room for */
+/** @param {{ step: number, fine: number }} marks @param {Flag[]} flags @param {HTMLElement} box */
+function ruler({ step, fine }, flags, box) {
+  const s = S(), bars = g.bars(), one = own();
+  const lines = (/** @type {string} */ c, /** @type {number} */ n) => `repeating-linear-gradient(90deg, ${c} 0 1px, transparent 1px ${inBars(n)})`;
   const numbers = h('div', { class: 'nums', 'data-k': 'bars', title: msg('track-press-to-go-there'), onpointerdown: scrub,
     role: 'slider', tabindex: 0, 'aria-label': msg('track-where-it-plays'), 'aria-valuemin': 1, 'aria-valuemax': Math.ceil(bars / one), ...atBar(), onkeydown: stepBars,
     onfocus: e => { for (const [k, v] of Object.entries(atBar())) e.currentTarget.setAttribute(k, v); },
-    style: { width: wide + 'px', 'background-image': lines('#8d9596', ppb * step) + ',' + lines('#b9bfbf', fine) } });
-  for (let b = 0; b < bars; b += step) numbers.append(h('span', { style: { left: b * ppb + 5 + 'px' } }, String(Math.round(b / one) + 1)));
-  const el = h('div', { class: 'ruler', style: { height: rulerHigh(box) + 'px' } }, loopBar(wide, ppb), numbers, parts(ppb, began, box.clientWidth < SMALL),
+    style: { width: inBars(bars), 'background-image': lines('#8d9596', step) + ',' + lines('#b9bfbf', fine) } });
+  for (let b = 0; b < bars; b += step) numbers.append(h('span', { style: { left: inBars(b, 5) } }, String(Math.round(b / one) + 1)));
+  const el = h('div', { class: 'ruler', style: { height: rulerHigh(box) + 'px' } }, loopBar(), numbers, parts(flags, box.clientWidth < SMALL),
     h('span', { class: 'secheld', 'aria-hidden': 'true', hidden: true, style: { left: headWide(box) + 'px' } }),
-    h('button', { type: 'button', class: 'pl-b pl-q addsec', 'data-k': 'addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: wide + 6 + 'px' },
+    h('button', { type: 'button', class: 'pl-b pl-q addsec', 'data-k': 'addsec', 'aria-label': msg('districts-add-part'), title: msg('districts-add-part'), style: { left: inBars(bars, 6) },
       onclick: () => { const k = s.sections.length - 1; if (act('section.copy', { k })) { U.k = k + 1; paint(); } } }, icon('plus', 16)));
-  g.marks.ruler(el, ppb);
+  g.marks.ruler(el, inBars);
   return el;
 }
 /** how long the song's own bar is, where 1 is sixteen steps */
@@ -503,10 +722,10 @@ function scrub(ev) {
   if (W.S88Hold.start(ev, { move: to, end: paint, cancel: paint })) to(ev);
 }
 /** the loop: drawn by dragging, moved by its middle, made longer or shorter at its ends, and pressed to turn it on or off */
-function loopBar(wide, ppb) {
+function loopBar() {
   const r = range(), bar = h('div', { class: 'lp' + (loop.on ? ' on' : ''), 'data-k': 'loop.bar', role: 'button', tabindex: 0, 'aria-pressed': String(loop.on),
     'aria-label': msg('track-loop-said', { from: Math.round(r.from / own()) + 1, to: Math.round(r.to / own()) }), title: msg('track-loop-about') }, h('i', { 'data-end': 'from' }), h('i', { 'data-end': 'to' }));
-  const lay = q => { bar.style.left = q.from * ppb + 'px'; bar.style.width = Math.max(6, (q.to - q.from) * ppb) + 'px'; };
+  const lay = (/** @type {{ from: number, to: number }} */ q) => { bar.style.left = inBars(q.from); bar.style.width = `max(6px, ${inBars(q.to - q.from)})`; };
   lay(r);
   bar.onkeydown = e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], press = e.key === 'Enter' || e.key === ' ';
@@ -518,13 +737,13 @@ function loopBar(wide, ppb) {
     Object.assign(loop, e.shiftKey ? { from: q.from, to: clamp(q.to + d * u, q.from + u, g.bars()) } : { from, to: from + long });
     paint();
   };
-  const strip = h('div', { class: 'loops', 'data-k': 'loops', style: { width: wide + 'px' }, onpointerdown: ev => {
+  const strip = h('div', { class: 'loops', 'data-k': 'loops', style: { width: inBars(g.bars()) }, onpointerdown: ev => {
     if (ev.button) return;
     const { end } = ev.target.dataset, mine = ev.target === bar || !!end, x0 = barAt(ev, strip), r0 = range(), long = r0.to - r0.from, bars = g.bars(), u = own(), near = v => Math.round(v / u) * u;
     let now = r0, moved = false;
     const move = e => {
       const x = clamp(barAt(e, strip), 0, bars), least = Math.floor(Math.min(x0, x) / u) * u;
-      if (!moved && Math.abs(x - x0) * ppb < 4) return;
+      if (!moved && Math.abs(x - x0) * U.ppb < 4) return;
       moved = true;
       // (an end goes as far as the hand does, wherever on it the hand is)
       if (end === 'from') now = { from: clamp(near(r0.from + x - x0), 0, r0.to - u), to: r0.to };
@@ -549,27 +768,50 @@ function goPart(k, from, again, key) {
   g.goBar(from); paint();
   return false;
 }
-/** the parts as flags along the bars. Those of one name in a row have it once. Pressed twice, a part is the loop. The chosen one has
- * its menu at its end; with a finger, or at the keyboard, pressing what is chosen opens it, as it does a clip */
-function parts(ppb, began, small) {
-  const s = S(), n = s.sections.length, name = k => g.secName(k), end = k => began[k] + g.secBars(s.sections[k]);
-  return h('div', { class: 'parts', style: { width: g.bars() * ppb + 'px' } }, s.sections.map((x, k) => {
-    const more = k > 0 && name(k) === name(k - 1), from = began[k], long = g.secBars(x);
+/** what each part has room for at so many px a bar: its name or some of it, and its menu, beside the name or, on a phone, under it */
+/** @typedef {{ more: boolean, less: number, from: number, to: number, run: boolean, menu: boolean, whole: boolean, word: string }} Flag */
+/** @param {number} ppb @param {number[]} began @param {boolean} small @returns {Flag[]} */
+function flagsAt(ppb, began, small) {
+  const s = S(), n = s.sections.length, name = (/** @type {number} */ k) => g.secName(k), end = (/** @type {number} */ k) => (began[k] ?? 0) + g.secBars(s.sections[k]);
+  return s.sections.map((/** @type {{ bars: number }} */ x, /** @type {number} */ k) => {
+    const more = k > 0 && name(k) === name(k - 1), from = began[k] ?? 0, on = U.k === k;
     let last = k;
     while (last + 1 < n && name(last + 1) === name(k)) ++last;
-    const wide = long * ppb - (last > k ? 0 : 1), on = U.k === k, menuOf = () => { if (U.k !== k) { U.k = k; paint(); } const el = document.querySelector(`.parts [data-k="sec${k}.menu"]`) || document.querySelector(`.parts [data-k="sec${k}"]`); if (el) { el.focus({ preventScroll: true }); g.secMenu(el, k); } };
+    const less = last > k ? 0 : 1, wide = g.secBars(x) * ppb - less, whole = g.fitted(name(k), (end(last) - from) * ppb);
     // (on a phone it is under the name, and else beside it: then the name may have to be shorter)
     // (it gives way where the name would be one letter: the right button and a second press still open the menu)
-    const whole = (end(last) - from) * ppb, fits = on && !small && g.fitted(name(k), wide - MORE), beside = fits && (fits.length > 1 || fits === g.fitted(name(k), whole)) ? fits : '', more1 = on && (small ? wide >= (stands(from) ? 24 : 88) : more ? wide >= MORE : !!beside);
-    const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : '') + (U.next === k ? ' next' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
-      'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: wide + 'px' },
-      onpointerdown: e => hand.pressPart(e, k, began),
-      onclick: e => { if (hand.wasDragged()) return; if (goPart(k, from, U.k === k && touch(), U.k === k && !e.detail)) menuOf(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
+    const fits = on && !small && g.fitted(name(k), wide - MORE), beside = fits && (fits.length > 1 || fits === whole) ? fits : '';
+    const menu = on && (small ? wide >= (stands(from) ? 24 : 88) : more ? wide >= MORE : !!beside);
+    return { more, less, from, to: end(k), run: last > k, menu, whole: wide < 88, word: more ? '' : menu && !small ? beside : whole };
+  });
+}
+/** the parts as flags along the bars. Those of one name in a row have it once. Pressed twice, a part is the loop. The chosen one has
+ * its menu at its end; with a finger, or at the keyboard, pressing what is chosen opens it, as it does a clip */
+/** @param {Flag[]} flags @param {boolean} small */
+function parts(flags, small) {
+  const s = S(), name = (/** @type {number} */ k) => g.secName(k), began = flags.map(f => f.from);
+  return h('div', { class: 'parts', style: { width: inBars(g.bars()) } }, flags.map((flagged, k) => {
+    const x = s.sections[k], { more, less, from, to, run, menu: more1, whole, word } = flagged, long = to - from, on = U.k === k;
+    const menuOf = () => {
+      if (U.k !== k) { U.k = k; paint(); }
+      const el = document.querySelector(`.parts [data-k="sec${k}.menu"]`) || document.querySelector(`.parts [data-k="sec${k}"]`);
+      if (el instanceof HTMLElement) { el.focus({ preventScroll: true }); g.secMenu(el, k); }
+    };
+    const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (run ? ' run' : '') + (U.next === k ? ' next' : ''),
+      'data-k': 'sec' + k, 'aria-pressed': String(on), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
+      'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }),
+      style: { left: inBars(from), width: inBars(long, -less) },
+      onpointerdown: (/** @type {PointerEvent} */ e) => hand.pressPart(e, k, began),
+      onclick: (/** @type {MouseEvent} */ e) => { if (hand.wasDragged()) return; if (goPart(k, from, U.k === k && touch(), U.k === k && !e.detail)) menuOf(); },
+      ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to }); } }, more ? '' : h('span', null, word));
     W.S88Hold.rests(flag, menuOf);
-    return [flag, more1 && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }),
-      style: small ? { left: end(k) * ppb - Math.min(wide, wide < 88 ? 88 : 44) + 'px', width: Math.min(wide, wide < 88 ? 88 : 44) + 'px' } : { left: from * ppb + wide - MORE + 'px', width: MORE + 'px' }, onpointerdown: e => hand.pressPart(e, k, began, flag), onclick: () => { if (!hand.wasDragged()) menuOf(); } }, icon('more', 16)),
-    h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: end(k) * ppb - 7 + 'px' },
-      onpointerdown: ev => g.X.stretch(ev, x.bars, ppb * (x.repeat || 1), b => act('section.bars', { k, bars: b })) })];
+    const place = !small ? { left: inBars(to, -less - MORE), width: MORE + 'px' }
+      : whole ? { left: inBars(from, less), width: inBars(long, -less) } : { left: inBars(to, -44), width: '44px' };
+    return [flag, more1 && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu',
+      'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }), style: place,
+      onpointerdown: (/** @type {PointerEvent} */ e) => hand.pressPart(e, k, began, flag), onclick: () => { if (!hand.wasDragged()) menuOf(); } }, icon('more', 16)),
+    h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: inBars(to, -7) },
+      onpointerdown: (/** @type {PointerEvent} */ ev) => g.X.stretch(ev, x.bars, U.ppb * (x.repeat || 1), (/** @type {number} */ b) => act('section.bars', { k, bars: b })) })];
   }));
 }
 
@@ -722,7 +964,7 @@ function kept(rows, id, from, make) {
   const had = rows.get(id);
   if (had && had.from.length === from.length && had.from.every((x, i) => x === from[i])) return had.it;
   // (a button that is held down stays the one that it is until it is let go of: made again under the finger, it would press nothing)
-  if (had && W.S88Pressed && [had.it].flat().some(e => e?.contains?.(W.S88Pressed))) return had.it;
+  if (had && W.S88Pressed && [had.it].flat().some(e => (e?.row || e)?.contains?.(W.S88Pressed))) return had.it;
   const it = make(had?.it);
   rows.set(id, { from, it });
   return it;
@@ -736,7 +978,7 @@ function newView() {
 /** what a track's head shows that its track does not say. (While it plays, a line moves the values in the track itself) */
 const headFrom = (t, small, all) => {
   const s = S(), tr = s.tracks[t], tied = midiInto(t) >= 0 || E.handsOf(s, t).length > 0;
-  return [all, carried, tr, tr.level, tr.pan, tr.mute, tr.solo, tr.arm, tied && s.tracks, small, U.t === t && !U.bus, shown.has(t), kits.has(t), moving(t), g.trackSaid(t)];
+  return [all, carried, tr, tr.level, tr.pan, tr.mute, tr.solo, tr.arm, tied && s.tracks, small, U.t === t && !U.bus, shown.has(t), kits.has(t), openComps.has(t), (tr.comps || []).length, moving(t), g.trackSaid(t)];
 };
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
@@ -755,8 +997,9 @@ function arrange(box) {
     h('span', { class: 'sp' }),
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
     !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit')))));
-  const { from, to } = range(), bars = kept(rows, 'ruler', [rest, wide, ppb, small, heading, U.k, U.next, stands(began[U.k]), loop.on, from, to, document.fonts?.status], () => {
-    const el = ruler(wide, ppb, began, box);
+  const { from, to } = range(), ticks = marksAt(ppb), flags = flagsAt(ppb, began, small);
+  const bars = kept(rows, 'ruler', [rest, ticks.step, ticks.fine, JSON.stringify(flags), small, heading, U.k, U.next, stands(began[U.k]), loop.on, from, to, document.fonts?.status], () => {
+    const el = ruler(ticks, flags, box);
     // (a hand moves its things about as it goes: what it leaves is not what the song says, so it is made again after that)
     el.addEventListener('pointerdown', () => rows.delete('ruler'), true);
     return el;
@@ -771,7 +1014,7 @@ function arrange(box) {
     const own = x.head.querySelector('.pl-b:not(.lane-x)');
     if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
   };
-  const over = g.X.top(wide, ppb);
+  const over = g.X.top(wide, ppb, false, (/** @type {string} */ id, /** @type {() => object} */ make) => kept(rows, 'over:' + id, [rest, matchMedia('(pointer: coarse)').matches, W.S88L10n.lang(), document.fonts?.status], make));
   over.forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
   const room = box.clientWidth - heading, more = beside(room), at = U.from * ppb;
@@ -822,6 +1065,7 @@ function arrange(box) {
     lanes.push(row);
     pictures.set('picture' + t, { cv, plain: marked, of: [rest, tr, pats, tr.mute], draw: (from, long) => draw(cv, t, from, long, ppb, rh) });
     if (isKit(t) && kits.has(t)) drumRows(t, wide, ppb, small, put, hits);
+    if (hasComps(t) && openComps.has(t)) compRows(t, wide, ppb, small, put, hits);
     if (!shown.has(t)) return;
     g.X.under(t, wide).forEach(put);
     put(lanesFoot(t, small));
@@ -912,7 +1156,7 @@ function follow() {
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { moveTrack, afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
+return { moveTrack, afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, openComps, toggleComps, isKit, hasComps, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
 };
 Object.assign(W.S88DawTracks, { arm, records, isLevel, toLevel, toUp, dbText, meterOf, peak, headWide, INK });
 })();

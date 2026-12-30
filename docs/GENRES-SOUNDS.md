@@ -12,7 +12,7 @@ Many of these now exist as models, and the genres play them (docs/GENRES-SOUNDS-
 table stays as the readings left it. What the seats took:
 
 - Lutes and zithers: oud, saz, bouzouki, tres, cavaquinho, charango, tumbi, theorbo, biwa, pipa, guqin, guzheng, qanun.
-- Bows: erhu, jinghu, sarangi, bass viol. Slides: dobro, pedal steel. Plucked cello: kroncong.
+- Bows: erhu, jinghu, sarangi, bass viol. Slides: resonator, pedal steel. Plucked cello: kroncong.
 - Winds: ney, kaval, quena, tin whistle, uilleann pipes, cornett, khaen, sho (which also plays the sheng); the last two sound two or three pipes at once.
 - Bronze: saron, kenong, and a gong kit. Strokes: tabla, pakhawaj, mridangam, dhol, kendang.
 - Hands and scrapers: claps, snaps, feet and taps; a samba kit, a salsa kit with a guiro, a washboard kit.
@@ -43,7 +43,7 @@ Still played by a neighbour: the veena, tar, santur, sanxian, gender, Portuguese
 | A turntable | 10 | nothing | a record under a hand: a stored sound played forwards and backwards at the speed the hand moves |
 | Percussion that is scraped | 10 | a shaker, a riq | a stick over ridges: speed, pressure and size give all of them |
 | Viols, lyres and other old strings | 10 | a cello, a viola, a harp | a bowed string with frets and no pressure (viol); a lyre with a buzzing bridge |
-| A slide, a lap steel, a pedal steel, a dobro | 9 | an electric guitar that glides, a note at a time | a bar on a string: no frets, a whole chord that moves, and for the pedal steel some strings that move and some that stay |
+| A slide, a lap steel, a pedal steel, a resonator | 9 | an electric guitar that glides, a note at a time | a bar on a string: no frets, a whole chord that moves, and for the pedal steel some strings that move and some that stay |
 | Drums with two heads and a stick | 9 | a cajon, a conga, a frame drum | a large shell with a deep head and a high one, beaten with a mallet, a stick and a hand |
 | Drums that change their note | 8 | melodic toms, an FM bell | a head whose tension the player moves: talking drum, cuica; a tuned sub drum with its slide |
 | Hand claps, slaps and snaps close to the microphone | 8 | a wood block, a slapped drum | one pair of hands, and six, in the hand drum kit: flat, cupped, fingers on palm; a body slapped |
@@ -61,7 +61,7 @@ Still played by a neighbour: the veena, tar, santur, sanxian, gender, Portuguese
 | Bronze and iron of Java and Bali | 4 | an FM gamelan, a vibraphone, one sampled gong, a thumb piano | keys over tubes, in pairs a few beats apart, with a hand that stops them; kettles; gongs in five sizes; a gong that bends |
 | Reed organs and theatre organs | 4 | an accordion with an effect | reeds tuned a few beats apart; pipes with drums, birds and a slow shake |
 | Drums of South India and the dhrupad | 3 | a tabla, a frame drum, bongos | a barrel drum with a loaded head at one end and a wet one at the other; a clay pot |
-| The Mellotron and the tape choir | 3 | a string machine, a held choir | a key that runs a strip of tape: eight seconds, a flutter, an end |
+| The tape keyboard and the tape choir | 3 | a string machine, a held choir | a key that runs a strip of tape: eight seconds, a flutter, an end |
 | The mountain dulcimer and hammered shades | 3 | a hammered dulcimer, a thumb piano | a fretted zither plucked on the lap; a veena; a bass thumb piano in a box |
 | Berimbau, jew’s harp, musical bow | 2 | nothing | a wire on a bow with a gourd; a tongue of steel in the mouth |
 | A harmonica with its own small amplifier | 1 | a clean harmonica | the harmonica model cupped against a cheap microphone and a valve amplifier |
@@ -92,7 +92,7 @@ Still played by a neighbour: the veena, tar, santur, sanxian, gender, Portuguese
 
 **Viols, lyres and other old strings.** BENGA, CARMEN, DELPHIC, GALLIARD, HIGHLIFE, HURRIAN CULT, PAVANE, SECONDA PRAT, SKOLION, URLYRE.
 
-**A slide, a lap steel, a pedal steel, a dobro.** BOOGIE ROCK, COUNTRY ROCK, DELTA BLUES, HONKY-TONK, MTN CTRY, NEOTRAD CTRY, STADIUM PROG, STHN ROCK, WEST SWING.
+**A slide, a lap steel, a pedal steel, a resonator.** BOOGIE ROCK, COUNTRY ROCK, DELTA BLUES, HONKY-TONK, MTN CTRY, NEOTRAD CTRY, STADIUM PROG, STHN ROCK, WEST SWING.
 
 **Drums with two heads and a stick.** BACHATA, BANDA, BHANGRA, CANDOMBE, CUMBIA, FORRO, MERENGUE, SAMBA, VALLENATO.
 
@@ -128,7 +128,7 @@ Still played by a neighbour: the veena, tar, santur, sanxian, gender, Portuguese
 
 **Drums of South India and the dhrupad.** CARNATIC, DHRUPAD, KRITI.
 
-**The Mellotron and the tape choir.** ART ROCK, PROG ROCK, PSYCH POP.
+**The tape keyboard and the tape choir.** ART ROCK, PROG ROCK, PSYCH POP.
 
 **The mountain dulcimer and hammered shades.** APPALACHIAN, MENTO, VARNAM.
 

@@ -10,18 +10,22 @@ import { find, options } from '../../tools/handbook/reader/search.mjs';
 import { readJson, optionalAsset } from '../../kits/shared/assets.mjs';
 
 const root = join(import.meta.dirname, '../..');
+/** @param {string} path */
 const read = path => readFileSync(join(root, path), 'utf8');
+/** @param {string} path */
 const built = path => read('build/handbook/' + path);
 const manifest = JSON.parse(read('kits/manifest.json'));
+/** @param {string[]} args */
 const run = args => execFileSync(process.execPath, args, { cwd: root, encoding: 'utf8', timeout: 30000 });
-const snippet = name => parser.parse(read(name), {}).filter(t => t.type === 'fence' && t.info === 'js')
-  .map(t => t.content).join('\n');
+const fences = name => parser.parse(read(name), {}).filter(t => t.type === 'fence' && t.info === 'js')
+  .map(t => t.content);
+const snippet = name => fences(name).join('\n');
 
 test('each guide has an executable example, and the getting started examples give the documented result', () => {
   for (const kit of manifest.kits) {
-    const js = snippet(kit.skill);
-    assert.ok(js, kit.id);
-    run(['--input-type=module', '-e', js]);
+    const blocks = fences(kit.skill);
+    assert.ok(blocks.length, kit.id);
+    for (const js of blocks) run(['--input-type=module', '-e', js]);
   }
   const example = id => run(['--input-type=module', '-e', snippet('docs/handbook/' + id + '.md')]);
   assert.match(example('start'), /'D4', 'F#4', 'A4'/);
@@ -58,6 +62,7 @@ test('translations preserve anchors, code, links and fallback text', () => {
   assert.ok(markdown.includes('## Change the key'));
   assert.ok(markdown.includes(snippet('docs/handbook/start.md').split('\n')[0]));
   for (const [key, word] of [['import-a-kit.1', 'node'], ['where-next.1', '#/studio']]) {
+    if (!key || !word) continue;
     const source = messages[key].source;
     assert.throws(() => localize(page, { [key]: { source, translation: source.replace(word, 'changed') } }), /changed Markdown/);
   }

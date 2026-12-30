@@ -33,6 +33,7 @@ labs-fuzzlab-four-band-console = Four band console
 labs-fuzzlab-four-band-console-about = Tape warms the low band. Diodes and a tube color the middle while air rides the top.
 labs-fuzzlab-turn-the-fold = Turn the fold
 labs-fuzzlab-turn-the-fold-about = A triangle changes the symmetry of a fold. A low-pass stage and glue tame its sharpest turns.
+# Effect preset: A square wave switches step depth. Filter out the lowest edge before the worn tape stage.
 labs-fuzzlab-staircase-keys = Staircase keys
 labs-fuzzlab-staircase-keys-about = A square wave switches step depth. Filter out the lowest edge before the worn tape stage.
 labs-fuzzlab-half-and-whole = Half and whole
@@ -207,6 +208,7 @@ labs-delaylab-reverse-staircase = Reverse staircase
 labs-delaylab-reverse-staircase-about = Two backwards taps rise between clean echoes. A slow wave swaps their balance.
 labs-delaylab-glass-and-dust = Glass and dust
 labs-delaylab-glass-and-dust-about = The clean tap marks the pulse. Grains change size and fan out to either side before the low reversed answer.
+# Effect preset: Tape glide turns the slow time sweep into a pitch bend. The second wave leans the taps left and right.
 labs-delaylab-rolling-heads = Rolling heads
 labs-delaylab-rolling-heads-about = Tape glide turns the slow time sweep into a pitch bend. The second wave leans the taps left and right.
 labs-delaylab-gears-in-the-echo = Gears in the echo

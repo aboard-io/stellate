@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from './site.mjs';
 import { room } from './room.mjs';
-const TEN = 'snapper basement cricket tandem taproot triphammer chandelier promenade turnstile vespers'.split(' '), older = 'field-case model-d quintet orrery silverfish wave-cube bellwether roundelay brigade spindrift drone-lab fourth-hand stellate-85 sextant'.split(' '), all = !!process.env.OLDER, asked = process.argv.slice(2);
+const TEN = 'snapper basement cricket tandem taproot triphammer chandelier promenade turnstile vespers'.split(' '), older = 'field-case mono3 quintet orrery silverfish wave-cube bellwether roundelay brigade spindrift drone-lab fourth-hand stellate-85 sextant'.split(' '), all = !!process.env.OLDER, asked = process.argv.slice(2);
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 
 /** in the page: what is wrong with the face that is open. LEAST the smallest target, WIDE the screen */

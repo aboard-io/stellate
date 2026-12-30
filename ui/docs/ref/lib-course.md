@@ -120,7 +120,7 @@ card("Each note of the melody gets one note above it.")
 Each note of the melody gets one note above it.
 ```
 
-See also: [`course`](lib-course.md#course), [`card`](lib-course.md#card).
+See also: [`course`](lib-course.md#course), [`card`](lib-app.md#card).
 
 ## card
 
@@ -174,7 +174,7 @@ cue("The two lines move apart here.")
 The two lines move apart here.
 ```
 
-See also: [`card`](lib-course.md#card), [`example`](lib-course.md#example).
+See also: [`card`](lib-app.md#card), [`example`](lib-course.md#example).
 
 ## guide
 

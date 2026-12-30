@@ -4,13 +4,16 @@
 'use strict';
 const {S88C:C,S88Ops:O}=root;
 const kind=()=>root.S88Tabletop.kind('scope');
-const find=(s,k)=>root.S88VideoPatch.find(s,k);
-const room=s=>root.S88VideoPatch.table(s);
-const state=s=>s.tracks[room(s)]?.host.state;
+const find=(/** @type {Song} */ s,/** @type {number} */ k)=>root.S88VideoPatch.find(s,k);
+const room=(/** @type {Song} */ s)=>root.S88VideoPatch.table(s);
+const state=(/** @type {Song} */ s)=>s.tracks[room(s)]?.host.state;
 const whole={bus:-1};
-let panel=null, generation=0;
+/** @type {{ kind: string; set: Record<string, number>; video: { arm?: number; hold?: number; A?: object; B?: object } } | null} */
+let panel=null;
 /** @type {number | null} */
 let liveSlot=null;
+let generation=0;
+/** @param {Song} s @param {{ thing?: number; end?: number; t?: number; bus?: number; slot?: number } | null | undefined} p */
 function place(s,p) {
   if (!p || typeof p!=='object') return null;
   if (p.thing!=null) {
@@ -22,6 +25,7 @@ function place(s,p) {
   if(!track && !Number.isInteger(bus)) return null;
   const strip=track?s.tracks[p.t]:bus===-1?s.mix:s.buses?.[bus];
   if(!strip && (track || bus!==-1)) return null;
+  /** @type {{ t?: number; bus?: number; slot?: number }} */
   const q=track?{t:p.t}:{bus};
   if(p.slot!=null) {
     if(!Number.isInteger(p.slot) || !strip?.inserts?.[p.slot]) return null;
@@ -55,7 +59,9 @@ function enginePlace(s,at) {
   }
   return at;
 }
+/** @param {{ set?: Record<string, number> }} t */
 function settings(t) {
+  /** @type {Record<string, number>} */
   const values={};
   for(const d of kind().dials) {
     const v=t.set?.[d.id];
@@ -152,7 +158,7 @@ C.defs('scope',[
       const at=place(c.s,a);
       if(a.scope==null) generation++;
       panel=a.scope==null?{kind:'scope',set:{MODE:at.slot==null?0:25},video:{A:at}}:null;
-      if(root.document) root.S88BenchPanel?.open(a.scope);
+      if(root.document) root.S88Bench.openPanel?.(a.scope);
       return true;
     }},
   {id:'scope.live',args:{scope:'int',on:'bool'},writes:[],goes:true,icon:'pVid',
@@ -160,12 +166,12 @@ C.defs('scope',[
     when:(c,a)=>find(c.s,a.scope)?.kind==='scope',whyNot:invalid,needs:needsScope,gen:scopeGen('live'),
     run:(_c,a)=>{
       liveSlot=a.on?a.scope:null;
-      if(root.document) root.S88VideoPlay?.release();
+      if(root.document) root.S88Bench.releaseVideo?.();
       generation++;
       return true;
     }},
   {id:'scope.close',args:{},writes:[],goes:true,icon:'pVid',label:()=>root.S88L10n.t('scope-close'),tip:()=>kind().about,gen:()=>({}),
-    run:()=>{if(root.document) root.S88BenchPanel?.close();panel=null;return true;}},
+    run:()=>{if(root.document) root.S88Bench.closePanel?.();panel=null;return true;}},
   ...Object.entries(edits).map(([id,args])=>({
     id:'scope.'+id,args:{scope:'int?',frame:'int?',...args},writes:['tracks'],icon:'pVid',
     label:()=>root.S88L10n.t('scope-'+id),tip:()=>kind().about,

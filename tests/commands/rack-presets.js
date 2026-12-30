@@ -7,13 +7,16 @@ module.exports = (H, assert) => {
   const tidy = () => K.saved().filter(q => /^Test /.test(q.name)).forEach(q => K.forget(q.name));
   T['rack preset: load, change, keep, use again'] = async () => {
     await first(); tidy(); const start = Doc.history.length;
-    assert(await C.exec('instrument.load', { id: 'rack:sb-juno60' })); assert.equal(Doc.history.length, start + 1, 'one step');
-    assert.deepEqual([is(1).id, is(1).changed, is(1).mine, M.song.tracks[1].name], ['rack:sb-juno60', false, false, '6 VOICE + CHORUS']);
+    assert(await C.exec('instrument.load', { id: 'rack:sb-chorus6' })); assert.equal(Doc.history.length, start + 1, 'one step');
+    assert.deepEqual([is(1).id, is(1).changed, is(1).mine, M.song.tracks[1].name], ['rack:sb-chorus6', false, false, '6 VOICE + CHORUS']);
     assert(!C.when('instrument.save', {}), 'what came with the app is not written over');
     const key = K.params(M.song, 1).find(p => p.name === 'HPF CUTOFF' || /hpf/.test(p.key)).key, knob = t => K.knob(M.song, t, key).value;
     C.exec('track.knob', { t: 1, key, value: 40 }); assert(is(1).changed);
     assert(await C.exec('instrument.saveAs', { name: 'Test bells' })); assert.deepEqual([is(1).name, is(1).mine, is(1).changed], ['Test bells', true, false]);
-    assert.equal(P.list('sb-juno60').length, 2); assert.equal(await C.exec('instrument.saveAs', { name: 'Test bells' }), false, 'a name is not taken by mistake');
+    assert.deepEqual(P.list('sb-chorus6').map((/** @type {{id:string}} */ p) => p.id).sort(), [
+      'mine:instruments/Test bells', 'rack:sb-chorus6', 'rack:sb-chorus6-brass', 'rack:sb-chorus6-pad',
+      'rack:sb-chorus6-pluck', 'rack:sb-chorus6-strings', 'rack:sb-chorus6-sub-bass'
+    ]); assert.equal(await C.exec('instrument.saveAs', { name: 'Test bells' }), false, 'a name is not taken by mistake');
     // on a track of its own, with settings of its own
     const n = M.song.tracks.length; assert(await C.exec('instrument.add', { id: 'mine:instruments/Test bells' })); assert.equal(M.song.tracks.length, n + 1); assert.equal(Math.round(knob(n)), 40);
     C.exec('track.knob', { t: n, key, value: 20 }); assert.deepEqual([Math.round(knob(1)), is(1).changed, is(n).changed], [40, false, true]);
@@ -59,7 +62,7 @@ module.exports = (H, assert) => {
       assert(read.ok, read.error);
       assert.deepEqual(grid(3), changed);
       assert.deepEqual(grid(2), loaded);
-      assert(await C.exec('instrument.load', { t: 2, id: 'rack:sb-juno60' }));
+      assert(await C.exec('instrument.load', { t: 2, id: 'rack:sb-chorus6' }));
       assert.deepEqual(grid(2), before);
       assert(C.exec('track.select', { t: 3 }));
       assert(C.exec('sound.init', {}));
@@ -74,17 +77,17 @@ module.exports = (H, assert) => {
     C.exec('track.select', { t: 2 }); assert(await C.exec('instrument.step', { by: 1 })); assert.equal(is(2).id, 'rack:orrery-abacus'); assert.equal(is(1).id, 'rack:orrery'); assert(await C.exec('instrument.step', { by: -1 })); assert.equal(is(2).changed, false);
   };
   T['rack preset: the case opened, a module put in, and kept'] = async () => {
-    await first(); tidy(); await C.exec('instrument.load', { id: 'rack:sb-juno60' }); const before = JSON.stringify(M.song), played = JSON.stringify(M.songForEngine(M.song));
+    await first(); tidy(); await C.exec('instrument.load', { id: 'rack:sb-chorus6' }); const before = JSON.stringify(M.song), played = JSON.stringify(M.songForEngine(M.song));
     assert(C.exec('rack.open', {})); const g = graph(1); assert(g.case && g.case.hp > W.size(W.list(g)[0].whole).hp, 'there is room beside it');
     assert(!C.when('rack.open', {}));
     const m = window.S88App.splModules.find(q => q.lib === 'east' && q.fn === 'oscillator'); await C.exec('rack.module', { def: { lib: 'east', fn: 'oscillator', title: m.title, args: m.args } });
-    assert(await C.exec('instrument.saveAs', { name: 'Test open' })); assert.equal(is(1).of, 'sb-juno60', 'it is kept with the synth it began as');
+    assert(await C.exec('instrument.saveAs', { name: 'Test open' })); assert.equal(is(1).of, 'sb-chorus6', 'it is kept with the synth it began as');
     let file = ''; const was = window.S88Host.download; window.S88Host.download = (_, b) => { file = new TextDecoder().decode(b); return true; }; try { await C.exec('instrument.export', {}); } finally { window.S88Host.download = was; }
     Doc.undo(); Doc.undo(); Doc.undo(); assert.equal(JSON.stringify(M.song), before, 'closed again'); assert.equal(JSON.stringify(M.songForEngine(M.song)), played); assert(!K.kept('Test open'));
-    assert(await C.exec('instrument.import', { src: file })); assert.deepEqual([is(1).name, is(1).of, graph(1).nodes.length > g.nodes.length], ['Test open', 'sb-juno60', true]); tidy();
+    assert(await C.exec('instrument.import', { src: file })); assert.deepEqual([is(1).name, is(1).of, graph(1).nodes.length > g.nodes.length], ['Test open', 'sb-chorus6', true]); tidy();
   };
   T['rack preset: any knob takes an LFO or a line, in one step'] = async () => {
-    await first(); await C.exec('instrument.load', { id: 'rack:sb-juno60' }); const A = window.S88App, at = key => 'tracks.1.host:' + key, free = K.params(M.song, 1).filter(p => p.slot < 0 && !p.why), before = JSON.stringify(M.song), steps = Doc.history.length;
+    await first(); await C.exec('instrument.load', { id: 'rack:sb-chorus6' }); const A = window.S88App, at = key => 'tracks.1.host:' + key, free = K.params(M.song, 1).filter(p => p.slot < 0 && !p.why), before = JSON.stringify(M.song), steps = Doc.history.length;
     const to = A.destAt(at(free[0].key)); assert.deepEqual([to.id, to.key], ['RACK 1', free[0].key]);
     assert.notEqual(C.exec('mod.wire', { src: 2, dst: to.id, amt: 25, key: to.key }), false); assert.equal(Doc.history.length, steps + 1, 'one step'); assert.equal(K.knob(M.song, 1, free[0].key).slot, 0); assert.equal(Math.round(K.knob(M.song, 1, free[0].key).value * 100), Math.round(free[0].value * 100), 'the knob stays where it is');
     assert(M.song.tracks[1].patch.mod.some(m => m.dst === 'RACK 1' && m.amt === 25)); Doc.undo(); assert.equal(JSON.stringify(M.song), before);

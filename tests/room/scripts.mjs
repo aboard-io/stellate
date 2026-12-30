@@ -29,6 +29,12 @@ export async function play(m, p, bars = 8) {
   const r = await m.did('room.use', { preset: p.id.split('/')[1] }), t0 = Date.now();
   if (!r.ok || r.steps !== 1) return { id: p.id, wrong: [...wrong, { rule: 'script', says: r.threw || r.why || `opened in ${r.steps} steps` }] };
   wrong.push(...stands(m)); const s = m.table(); if (!s) return { id: p.id, wrong: [...wrong, { rule: 'one', says: 'there is no room in it' }] };
+  for (const [ti, tr] of m.M.song.tracks.entries()) {
+    let notes = 0;
+    for (const q of tr.patterns || []) notes += q.notes?.length || 0;
+    if (notes && tr.host?.id !== 'tabletop' && !(tr.stands >= 0) && tr.host?.id !== 'stand')
+      no('chosen', `track ${ti} (${tr.name}) has ${notes} notes but is not a Room instrument`);
+  }
   const bar = 240 / m.M.song.bpm, e = await playing(m), L = [], R = [], each = []; let first = -1, peak = 0, ms = 0;
   for (let b = 0; b < bars; ++b) { const q = e.render(bar, true); if (first < 0 && q.first >= 0) first = b * bar + q.first; peak = Math.max(peak, q.peak); ms += q.ms; each.push(db(q.rms)); L.push(q.L); R.push(q.R); }
   const flat = l => { const out = new Float32Array(l.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of l) { out.set(x, i); i += x.length; } return out; }, l = flat(L), rr = flat(R);

@@ -4,65 +4,95 @@ import { readFileSync } from 'node:fs';
 import { M, A, C, Doc, O, init } from './hosts-kit.mjs';
 import { glass } from './gestures/glass.mjs';
 import bank from '../ui/presets/patches.json' with { type: 'json' };
+/** @param {string} f */
 const read = f => readFileSync(new URL('../ui/' + f + '.js', import.meta.url), 'utf8');
+/** @typedef {{ tag: string; class?: string; transform?: string; k?: string; min?: number; max?: number; song?: string; stands?(): number; sees?(n: number): void; dataset: Record<string, string>; classList: { toggle(): void }; children: FakeNode[]; firstElementChild?: FakeNode | undefined; append(...a: FakeNode[]): void; replaceChildren(...a: FakeNode[]): void; querySelector(sel: string): FakeNode | undefined; prepend(...a: FakeNode[]): void; setAttribute(k: string, v: string): void; addEventListener(): void }} FakeNode */
+/** @type {FakeNode[]} */
 const all = [];
+/** @param {string} tag @param {object} [attrs] @param {...(FakeNode | FakeNode[] | string)} kids @returns {FakeNode} */
 function h(tag, attrs, ...kids) {
-  const el = { tag, ...attrs, dataset: {}, classList: { toggle() {} }, children: kids.flat(),
-    append(...a) { this.children.push(...a); },
-    replaceChildren(...a) { this.children = a; this.firstElementChild = a[0]; },
-    querySelector() {}, setAttribute(k,v) { this[k] = v; }, addEventListener() {} };
+  /** @type {FakeNode[]} */
+  const flatKids = [];
+  for (const k of kids) {
+    if (Array.isArray(k)) { for (const x of k) if (typeof x !== 'string') flatKids.push(x); }
+    else if (typeof k !== 'string') flatKids.push(k);
+  }
+  /** @type {FakeNode} */
+  const el = Object.assign({
+    tag,
+    dataset: {},
+    classList: { toggle() {} },
+    children: flatKids,
+    /** @type {FakeNode | undefined} */
+    firstElementChild: undefined,
+    /** @param {...FakeNode} a */ append(...a) { this.children.push(...a); },
+    /** @param {...FakeNode} a */ replaceChildren(...a) { this.children = a; this.firstElementChild = a[0]; },
+    /** @param {string} sel */ querySelector(sel) { return sel === '.ml-face' ? this.children.find(c => c.class === 'ml-face') : undefined; },
+    /** @param {...FakeNode} a */ prepend(...a) { this.children.unshift(...a); },
+    /** @param {string} k @param {string} v */ setAttribute(k, v) { Reflect.set(this, k, v); },
+    addEventListener() {},
+  }, attrs);
   all.push(el);
   return el;
 }
 await import('../ui/music-labels.js');
+/** @type {FakeNode[]} */
 const bars = [];
-window.S88Plain = { h, icon() {}, choice: () => h('div') };
-window.S88Controls = { ICONS: {}, HUES: {}, control(q) {
+const winObj = globalThis.window;
+Reflect.set(winObj, 'S88Plain', { h, icon() {}, choice: () => h('div') });
+Reflect.set(winObj, 'S88Controls', { ICONS: {}, HUES: {}, control(/** @type {{ value: number }} */ q) {
   let v = q.value;
-  const bar = h('bar', { ...q, stands: () => v, sees: n => { v = n; } });
+  const bar = h('bar', { ...q, stands: () => v, sees: (/** @type {number} */ n) => { v = n; } });
   bars.push(bar);
   return bar;
-} };
-window.S88MusicLabels = { noteName: String };
+} });
+Reflect.set(winObj, 'S88MusicLabels', { noteName: String });
 Function('window',read('kit/instrument-specs'))(window);
-Function('window','document',read('kit/model-lab'))(window, { createElementNS: (_,tag) => h(tag) });
-const msg = k => k;
-function lab(id) {
+Function('window','document',read('kit/model-lab'))(window, { createElementNS: (/** @type {unknown} */ _, /** @type {string} */ tag) => h(tag) });
+const msg = (/** @type {string} */ k) => k;
+function lab(/** @type {string} */ id) {
   all.length = bars.length = 0;
-  const spec = window.S88InstrumentSpecs[id];
-  const view = window.S88ModelLab.face({ spec, t: msg, art: {}, path: 'tracks.0.patch.instrument.controls' });
+  const specs = Object(Reflect.get(winObj, 'S88InstrumentSpecs'));
+  /** @type {{ face(opts: object): { sync(vals: Record<string, number>): void } }} */
+  const modelLab = Object(Reflect.get(winObj, 'S88ModelLab'));
+  const spec = Reflect.get(specs, id);
+  const view = modelLab.face({ spec, t: msg, art: {}, path: 'tracks.0.patch.instrument.controls' });
   return { view, grips: all.filter(e => e.class === 'ml-grip') };
 }
 for (const id of ['upright-piano','electric-grand','honky-tonk-piano','tine-piano','harpsichord','music-box','kalimba'])
   test(id + ' handles track their own value', () => {
     const { view, grips } = lab(id);
     bars.forEach((bar,i) => {
-      view.sync({ [bar.k]: bar.min });
-      const before = grips[i].transform;
-      view.sync({ [bar.k]: bar.max });
-      assert.notEqual(grips[i].transform, before, bar.k);
+      const k = bar.k ?? '';
+      view.sync({ [k]: bar.min ?? 0 });
+      const before = grips[i]?.transform;
+      view.sync({ [k]: bar.max ?? 0 });
+      assert.notEqual(grips[i]?.transform, before, k);
     });
   });
 test('a playing slider moves the drawing too', () => {
   const { grips } = lab('upright-piano'), bar = bars[1];
+  assert.ok(bar && grips[1]);
   const before = grips[1].transform;
+  assert.ok(bar.sees && bar.max != null);
   bar.sees(bar.max);
   assert.notEqual(grips[1].transform, before);
   assert.equal(bar.song, 'tracks.0.patch.instrument.controls.' + bar.k);
 });
 await init();
-const use = p => Doc.dispatch([O.set(['tracks',0,'mode'],0), O.set(['tracks',0,'patch'],M.patch(p))],{label:'TEST'});
+const use = p => assert.ok(Doc.dispatch([O.set(['tracks',0,'mode'],0), O.replaceSound(['tracks',0,'patch'],M.patch(p))],{label:'TEST'}));
 function modelDock() {
   use(bank.find(q => q.patch?.instrument?.id === 'flute').patch);
-  Doc.dispatch([O.set(['tracks',1,'mode'],0), O.set(['tracks',1,'patch'],M.song.tracks[0].patch),
-    O.set(['tracks',0,'name'],'Flute')], {label:'TEST'});
-  const U = { t: 0 };
+  assert.ok(Doc.dispatch([O.set(['tracks',1,'mode'],0), O.replaceSound(['tracks',1,'patch'],M.song.tracks[0].patch),
+    O.set(['tracks',0,'name'],'Flute')], {label:'TEST'}));
+  const U = { t: 0, wide: true }; // The model editor opens in the full instrument view.
   let target = -1, lang = 'en';
   assert.ok('S88Spl' in window && 'S88MusicLabels' in window);
+  const translate = (/** @type {string} */ key) => lang+' '+key;
   const { win, root, el } = glass(['ui/kit/plain.js','ui/kit/instrument-specs.js','ui/kit/model-lab.js','ui/daw-devices.js'], {
     S88:M, S88Doc:Doc, S88Ops:O, S88App:A, S88Spl:window.S88Spl, S88DawTracks:{}, S88DawMixing:()=>({}),
     S88MusicLabels:window.S88MusicLabels,
-    S88L10n:{ lang:()=>lang, number:String, t:(/** @type {string} */ key)=>lang+' '+key },
+    S88L10n:{ lang:()=>lang, number:String, t:translate, fromKey:translate },
     S88Controls:{ ICONS:{}, HUES:{}, control:()=>el('div') },
   });
   assert.ok('S88DawDevices' in win && typeof win.S88DawDevices === 'function');
@@ -263,7 +293,7 @@ test('a mixed choir warns about either card',()=>{
 });
 test('panel strings resolve through the current language',()=>{
   sing();
-  const w={...window,S88L10n:{t:k=>'translated '+k}};
+  const w={...window,S88L10n:{t:k=>'translated '+k,fromKey:k=>'translated '+k}};
   Function('window',read('daw-singer'))(w);
   bars.length=0;
   const cards=w.S88DawSinger.panel({nice:String},0);

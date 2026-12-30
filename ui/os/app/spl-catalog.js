@@ -803,10 +803,10 @@ window.S88App.splFiles = {
     "field-case",
     "field-case-bells",
     "field-case-clang",
-    "field-case-droid",
     "field-case-growl",
     "field-case-lead",
     "field-case-reed",
+    "field-case-robot",
     "field-case-signals",
     "field-case-steps",
     "field-case-thud",
@@ -837,7 +837,12 @@ window.S88App.splFiles = {
     "matrix-cabinet-strings",
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
-    "model-d",
+    "mono3",
+    "mono3-brass-stab",
+    "mono3-funk-bass",
+    "mono3-hollow-flute",
+    "mono3-screaming-lead",
+    "mono3-sub-bass",
     "orrery",
     "orrery-abacus",
     "orrery-antler",
@@ -959,20 +964,95 @@ window.S88App.splFiles = {
     "roundelay-trio",
     "roundelay-whisper-round",
     "sb-additive",
-    "sb-cz101",
-    "sb-dx7",
+    "sb-additive-bell",
+    "sb-additive-bright-saw",
+    "sb-additive-clarinet",
+    "sb-additive-flute",
+    "sb-additive-organ",
+    "sb-chorus6",
+    "sb-chorus6-brass",
+    "sb-chorus6-pad",
+    "sb-chorus6-pluck",
+    "sb-chorus6-strings",
+    "sb-chorus6-sub-bass",
     "sb-ensemble",
-    "sb-juno60",
-    "sb-mellotron",
+    "sb-ensemble-brass",
+    "sb-ensemble-cello",
+    "sb-ensemble-full",
+    "sb-ensemble-horn-pad",
+    "sb-ensemble-shimmer",
+    "sb-fm6",
+    "sb-fm6-bass",
+    "sb-fm6-bell",
+    "sb-fm6-brass",
+    "sb-fm6-ep",
+    "sb-fm6-marimba",
+    "sb-modular3",
+    "sb-modular3-bass",
+    "sb-modular3-brass",
+    "sb-modular3-drone",
+    "sb-modular3-lead",
+    "sb-modular3-pluck",
     "sb-ondes",
-    "sb-ppg",
+    "sb-ondes-cathedral",
+    "sb-ondes-cello",
+    "sb-ondes-flute",
+    "sb-ondes-gong",
+    "sb-ondes-palme",
+    "sb-phase",
+    "sb-phase-bass",
+    "sb-phase-bell",
+    "sb-phase-brass",
+    "sb-phase-glass",
+    "sb-phase-organ",
+    "sb-pinmatrix",
+    "sb-pinmatrix-bells",
+    "sb-pinmatrix-drone",
+    "sb-pinmatrix-perc",
+    "sb-pinmatrix-sci-fi",
+    "sb-pinmatrix-siren",
     "sb-radiophonic",
+    "sb-radiophonic-beacon",
+    "sb-radiophonic-bell",
+    "sb-radiophonic-ghost-reel",
+    "sb-radiophonic-glass-echo",
+    "sb-radiophonic-ring-voice",
     "sb-sampler",
-    "sb-system55",
+    "sb-sampler-bass",
+    "sb-sampler-chime",
+    "sb-sampler-choir-wave",
+    "sb-sampler-lofi-clock",
+    "sb-sampler-metallic",
+    "sb-tapekeys",
+    "sb-tapekeys-choir",
+    "sb-tapekeys-flute-strings",
+    "sb-tapekeys-full-tape",
+    "sb-tapekeys-slow-ghost",
+    "sb-tapekeys-strings",
     "sb-theremin",
+    "sb-theremin-brass-glow",
+    "sb-theremin-cantabile",
+    "sb-theremin-cello",
+    "sb-theremin-glass-air",
+    "sb-theremin-spooky",
     "sb-tonewheel",
-    "sb-vcs3",
+    "sb-tonewheel-flute",
+    "sb-tonewheel-full",
+    "sb-tonewheel-gospel",
+    "sb-tonewheel-jazz",
+    "sb-tonewheel-sub-ballad",
     "sb-vector",
+    "sb-vector-bell",
+    "sb-vector-brass",
+    "sb-vector-choir",
+    "sb-vector-crystal",
+    "sb-vector-hollow",
+    "sb-wavetable",
+    "sb-wavetable-choir",
+    "sb-wavetable-glass-bell",
+    "sb-wavetable-metal-pad",
+    "sb-wavetable-reed-keys",
+    "sb-wavetable-sweep-bass",
     "sextant",
     "sextant-bottle-row",
     "sextant-broken-fridge",
@@ -1166,6 +1246,11 @@ window.S88App.splFiles = {
     "west-cabinet-vocoder",
     "west-coast",
     "west-distributor",
+    "west-distributor-chime",
+    "west-distributor-orbit",
+    "west-distributor-spark",
+    "west-distributor-tide",
+    "west-distributor-wind",
     "west-suitcase",
     "west-suitcase-bongos",
     "west-suitcase-tides"
@@ -1330,6 +1415,7 @@ window.S88App.splFiles = {
   ],
   "libraries": [
     "acoustics",
+    "app",
     "beat",
     "beatlab",
     "birdsong",
@@ -1518,6 +1604,7 @@ window.S88App.splFiles = {
     "accordion",
     "agogo",
     "alto-sax",
+    "analog",
     "bagpipe",
     "bandoneon",
     "banjo",
@@ -1536,8 +1623,10 @@ window.S88App.splFiles = {
     "concert-grand",
     "cornett",
     "crotales",
+    "cubic",
     "distortion-guitar",
     "drawbar-organ",
+    "drums",
     "dulcimer",
     "electric-grand",
     "electric-guitar",
@@ -1546,10 +1635,10 @@ window.S88App.splFiles = {
     "flugelhorn",
     "flute",
     "flutepiano",
+    "fm",
     "folds",
     "french-horn",
     "fretless-bass",
-    "glass-choir-pluck",
     "glockenspiel",
     "gm-128",
     "gm-drums",
@@ -1570,8 +1659,6 @@ window.S88App.splFiles = {
     "music-box",
     "muted-guitar",
     "muted-trumpet",
-    "neural-morph",
-    "neural-reed-synth",
     "nylon-guitar",
     "oboe",
     "ocarina",
@@ -1585,10 +1672,12 @@ window.S88App.splFiles = {
     "plucked-string",
     "popped-bass",
     "prepared-string",
+    "rack",
     "recorder",
     "reed-pipe",
     "reed-tract",
     "rock-organ",
+    "sampler",
     "sax-tract",
     "saxoflute",
     "shakuhachi",
@@ -1617,6 +1706,7 @@ window.S88App.splFiles = {
     "upright-piano",
     "vibraphone",
     "violin",
+    "voice",
     "whistle",
     "wind-harp",
     "woodblock",
@@ -3214,10 +3304,15 @@ window.S88App.splPaths = {
   "effects/pitchlab": "effects/pitch/pitchlab",
   "effects/verblab": "effects/space/verblab",
   "effects/string": "effects/string/string",
+  "instruments/analog": "instruments/families/analog",
+  "instruments/cubic": "instruments/families/cubic",
+  "instruments/drums": "instruments/families/drums",
+  "instruments/fm": "instruments/families/fm",
+  "instruments/rack": "instruments/families/rack",
+  "instruments/sampler": "instruments/families/sampler",
+  "instruments/voice": "instruments/families/voice",
   "instruments/bowed-fm-bell": "instruments/hybrids/bowed-fm-bell",
-  "instruments/glass-choir-pluck": "instruments/hybrids/glass-choir-pluck",
   "instruments/magnetic-rain-plate": "instruments/hybrids/magnetic-rain-plate",
-  "instruments/neural-reed-synth": "instruments/hybrids/neural-reed-synth",
   "instruments/sub-organ-brass": "instruments/hybrids/sub-organ-brass",
   "instruments/supersaw-board": "instruments/hybrids/supersaw-board",
   "instruments/talking-acid": "instruments/hybrids/talking-acid",
@@ -3435,17 +3530,18 @@ window.S88App.splPaths = {
 if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;
 window.S88App.splLibraries = {
   "acoustics": {"funcs":{"ac_range":["goal","ask","model","k","lo","hi","to","recap","note"],"ac_compare":["goal","ask","model","models","recap","note"],"ac_explore":["goal","ask","model","ks","n","recap","note"],"ac_keep":["ask","model","recap"],"ac_at":["s","vals"],"ac_tune":["s","name"]},"fields":{"ac_range":["goal","ask","model","move","to","show","check","recap","note"],"ac_compare":["goal","ask","model","models","move","show","check","recap","note"],"ac_explore":["goal","ask","model","move","show","check","recap","note"],"ac_keep":["goal","ask","model","keep","move","show","check","recap"]},"uses":[]},
+  "app": {"funcs":{"app_meta":["id","title","about","shell","color","kits"],"app_def":["meta","state","voices","fx","layout","rules","bindings"],"row":["items"],"col":["items"],"card":["title","body"],"tab_item":["label","body"],"tabs_view":["items"],"grid_view":["cols","items"],"ui_slider":["key","label","min_val","max_val","step","value"],"ui_choice":["key","label","options","value"],"ui_picker":["key","label","options","value"],"ui_toggle":["key","label","value"],"ui_field":["key","label","value","placeholder"],"ui_steps":["key","label","count","value"],"ui_keyboard":["key","label","low","octaves"],"ui_xy":["x_key","y_key","label"],"ui_button":["label","action"],"ui_text":["value"],"factory_voice":["id","name","voice_a","voice_b","blend","resonator"],"model_voice":["id","name","exciter","body","radiator","touch","ring"],"rack_voice":["id","name","modules","cables"],"synth_voice":["id","name","preset","cutoff","res","drive"],"fx_lab":["id","lab","mix","params"],"fx_chain":["items"],"view_factory":["title","voice_id"],"view_model":["title","voice_id"],"view_rack":["title","voice_id"],"view_lab":["title","lab"],"view_score":["title","clef","bars"],"view_physics":["title","scene"],"view_scope":["title","mode"],"view_sampler":["title","max_seconds"],"view_fifths":["title","key_name"],"view_chords":["title","prog"],"view_mixer":["title"],"view_stage":["title"],"view_transport":["title","bpm"],"view_export":["title","formats"],"act_play":["bpm"],"act_stop":[],"act_note":["voice_id","midi","vel"],"act_chord":["voice_id","notes","vel"],"act_set":["key","value"],"act_toggle":["key"],"act_cmd":["cmd","args"],"act_export":["format"],"act_open_daw":["room"],"on_change":["key","action"],"on_beat":["every","action"],"on_key":["key","action"],"on_impact":["source","action"]},"fields":{"app_meta":["id","title","about","shell","color","kits"],"app_def":["kind","meta","state","voices","fx","layout","rules","keys"],"row":["kind","items"],"col":["kind","items"],"card":["kind","title","body"],"tab_item":["label","body"],"tabs_view":["kind","items"],"grid_view":["kind","cols","items"],"ui_slider":["kind","key","label","min","max","step","value"],"ui_choice":["kind","key","label","options","value"],"ui_picker":["kind","key","label","options","value"],"ui_toggle":["kind","key","label","value"],"ui_field":["kind","key","label","value","placeholder"],"ui_steps":["kind","key","label","count","value"],"ui_keyboard":["kind","key","label","low","octaves"],"ui_xy":["kind","x","y","label"],"ui_button":["kind","label","action"],"ui_text":["kind","value"],"factory_voice":["kind","id","name","voiceA","voiceB","blend","resonator"],"model_voice":["kind","id","name","exciter","body","radiator","touch","ring"],"rack_voice":["kind","id","name","modules","cables"],"synth_voice":["kind","id","name","preset","cutoff","res","drive"],"fx_lab":["kind","id","lab","mix","params"],"fx_chain":["kind","items"],"view_factory":["kind","title","voiceId"],"view_model":["kind","title","voiceId"],"view_rack":["kind","title","voiceId"],"view_lab":["kind","title","lab"],"view_score":["kind","title","clef","bars"],"view_physics":["kind","title","scene"],"view_scope":["kind","title","mode"],"view_sampler":["kind","title","maxSeconds"],"view_fifths":["kind","title","key"],"view_chords":["kind","title","prog"],"view_mixer":["kind","title"],"view_stage":["kind","title"],"view_transport":["kind","title","bpm"],"view_export":["kind","title","formats"],"act_play":["do","bpm"],"act_stop":["do"],"act_note":["do","voiceId","midi","vel"],"act_chord":["do","voiceId","notes","vel"],"act_set":["do","key","value"],"act_toggle":["do","key"],"act_cmd":["do","cmd","args"],"act_export":["do","format"],"act_open_daw":["do","room"],"on_change":["on","key","action"],"on_beat":["on","every","action"],"on_key":["on","key","action"],"on_impact":["on","source","action"]},"uses":[]},
   "beat": {"funcs":{"tapping":["goal","ask","on","n","recap"],"twohands":["goal","ask","right","left","n","recap"],"placing":["goal","ask","row","at","recap"],"hearing":["goal","ask","secs","recap"],"leaving":["goal","ask","rows","recap"],"changing":["goal","ask","among","to","recap"],"turning":["goal","ask","k","recap"],"lagging":["goal","ask","row","lo","hi","recap"],"swinging":["goal","ask","way","percent","to","recap"],"speeding":["goal","ask","way","bpm","to","recap"],"making":["goal","ask","rows","n","recap"],"keeping":["ask","recap"],"begins":["s","id"],"with_only":["s","rows"],"emptied":["s","row"],"at_tempo":["s","bpm"],"with_words":["s"]},"fields":{"tapping":["set","goal","ask","show","check","recap"],"twohands":["set","goal","ask","show","check","recap"],"placing":["set","goal","ask","edit","show","check","recap"],"hearing":["set","goal","ask","show","check","recap"],"leaving":["set","goal","ask","show","check","recap"],"changing":["set","goal","ask","pick","show","check","recap"],"turning":["set","goal","ask","turn","show","check","recap"],"lagging":["set","goal","ask","late","show","check","recap"],"swinging":["set","goal","ask","swing","show","check","recap"],"speeding":["set","goal","ask","speed","show","check","recap"],"making":["set","goal","ask","edit","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "birdsong": {"funcs":{"syllable":["s","key","l","v","r"],"bird_shape":["mark"],"bird_sweep":["mark"],"birdsong":["tune","line","steps"],"answered":["tune","keys_up","later"]},"fields":{"syllable":["s","n","l","v","r"]},"uses":["pitch"]},
   "broadcast": {"funcs":{"lettering":["words","face","x","y","size","ink"],"headline":["words","x","y","size","ink"],"settle":["x","y","travel","delay","length"],"bands":["x","y","size","speed","first"],"ribbons":["x","y","size","speed"],"strap":["x","y","width","height","colour"],"fittedline":["words","face","x","y","size","width","ink"],"fittedheadline":["words","x","y","size","width","ink"]},"fields":{},"uses":["neon"]},
   "changes": {"funcs":{"finding":["goal","ask","chords","at","recap"],"arriving":["goal","ask","chords","at","n","recap"],"keeping_time":["goal","ask","chords","every","n","recap"],"filling":["goal","ask","chords","choices","want","recap"],"sliding":["goal","ask","chords","by","want","recap"],"bending":["goal","ask","chords","at","want","recap"],"growing":["goal","ask","chords","at","want","recap"],"playing":["goal","ask","chords","row","n","kinds","recap"],"of_these":["s","names"],"landing":["goal","ask","chords","row","pairs","n","recap"],"choosing":["goal","ask","ways","answer","recap"],"way":["name","chords"],"way_in":["name","key","chords"],"way_of_partials":["name","partials","exact"],"moving":["goal","ask","chords","homes","to","recap"],"fingers":["goal","ask","chords","from","at","recap"],"stacking":["goal","ask","from","want","recap"],"making":["goal","ask","choices","n","ends","recap"],"keeping":["ask","recap"],"in_key":["s","key"],"in_manner":["s","manner"],"at_tempo":["s","bpm"],"from_chords":["s","chords"],"lasting":["s","steps"],"with_tune":["s","text"],"with_keys":["s"],"named":["s"],"unnamed":["s"]},"fields":{"finding":["set","goal","ask","show","check","recap"],"arriving":["set","goal","ask","show","check","recap"],"keeping_time":["set","goal","ask","show","check","recap"],"filling":["set","goal","ask","choose","show","check","recap"],"sliding":["set","goal","ask","slide","show","check","recap"],"bending":["set","goal","ask","keys","show","check","recap"],"playing":["set","goal","ask","pads","show","check","recap"],"landing":["set","goal","ask","pads","show","check","recap"],"choosing":["set","goal","ask","versions","show","check","recap"],"way":["name","chords"],"way_in":["name","chords","key"],"way_of_partials":["name","partials","exact"],"moving":["set","goal","ask","homes","show","check","recap"],"stacking":["set","goal","ask","partials","show","check","recap"],"making":["set","goal","ask","choose","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
-  "controls": {"funcs":{"setting":["key","initial"],"slider":["key","label","low","high","initial"],"steps":["key","label","initial"],"choice":["key","label","options","initial"],"field":["key","label","limit","initial"]},"fields":{"slider":["kind","key","label","low","high","value"],"steps":["kind","key","label","value"],"choice":["kind","key","label","low","high","value","options","selected"],"field":["kind","key","label","limit","value"]},"uses":[]},
+  "controls": {"funcs":{"setting":["key","initial"],"slider":["key","label","low","high","initial"],"steps":["key","label","initial"],"choice":["key","label","options","initial"],"toggle":["key","label","initial"],"field":["key","label","limit","initial"]},"fields":{"slider":["kind","key","label","low","high","value"],"steps":["kind","key","label","value"],"choice":["kind","key","label","low","high","value","options","selected"],"toggle":["kind","key","label","value"],"field":["kind","key","label","limit","value"]},"uses":[]},
   "course": {"funcs":{"course":["title"],"voices":["cantus","line","excantus","exline"],"phase":["title"],"card":["text"],"cue":["text"],"guide":["prompt","segments","duration"],"example":["species"],"mistake":["species"],"task":["text"],"cantus":["given","model","mend"],"answer":[],"check":["species"],"voice":["t","text","unit"],"silence":["t"]},"fields":{},"uses":["pitch","notes"]},
   "cube-frames": {"funcs":{"sine":[],"saw":[],"triangle":[],"square":[],"pulse_wave":["width"],"noise_wave":["amount","dice"],"blend":["a","b","t"],"fold":["w","amount"],"harmonics":["levels"],"curve":["spec"],"layer":["a","b"],"gain":["w","k"],"cube_frame":["v","where"],"cube_scaled":["f"]},"fields":{},"uses":[]},
   "cube-harmony": {"funcs":{"harmony_mod":["a","n"],"harmony_scale":[],"harmony_name_pc":["name"],"harmony_root":["ch"],"harmony_on":[],"harmony_off":[],"place_of":["ch"],"chord_at":["place"],"progression_path":["p"],"set_progression":["p","path"],"harmony_move":["place","mv"],"walk_chord":["p","i","mv"],"modulate":["mv"],"lattice_point":["place"]},"fields":{"harmony_on":["MAJ","MIN","MAJ7","M7","M6","MIN9","ADD9"],"harmony_off":["DIM","M7B5","AUG","SUS2","SUS4"]},"uses":["theory-tables"]},
   "cube-paths": {"funcs":{"cube_is":["c","where"],"cube_place":["c","p","where"],"cube_xyz":["p","where"],"cube_move":["at","mv"],"path":["items"],"cube_item":["x"],"cube_time":["x","where"],"cube_divs":[],"cube_leg":["t","where"],"slide_path":["p","by"],"mirror_path":["p","axes"],"cube_moved":["p","mv"],"stretch_path":["p","k"],"euclid_walk":["places","steps","hits","rot"],"steps_path":["places","each"],"cube_same":["a","b"],"cube_path":["c","p"],"cube_point":["v","names","what"],"delay_path":["p","t"],"then":["a","b"],"along":["c","p"],"record":["g"],"wander":["place","n"],"cube_bounce":["v"],"follow_path":["p","offset"],"answer_path":["p"],"save_path":["name","p"],"path_named":["name"],"cube_list":["w"]},"fields":{"cube_divs":[]},"uses":["euclid"]},
   "cube-rhythm": {"funcs":{"rank_mod":["a","n"],"rank_digits":["n"],"rank_take":["rank","dist","i","k"],"rank_far":["n","first","prefer"],"rank_metric":["n"],"rank_sync":["n"],"rank_hits":["hits","n"],"rank_euclid":["n","k","t"],"rhythm_corner":["spec","n"],"rank_mix":["a","b","f"],"rank_turn":["rank","t"],"rank_play":["rank","d"],"rhythm_read":["n","place","a","b"],"rhythm_place":["hits","n","a","b"],"bar_place":["t","k","row"],"rhythm_make":["row","place"],"rhythm_make_from":["row","place","a","b"],"sweep_density":["row","d"],"feel_mix":["a","b","f"],"part_clock":["mode"]},"fields":{},"uses":["euclid"]},
-  "cube": {"funcs":{"cube":["kind","dims","corners"],"cube_as":["name","kind","dims","corners"],"cube_dims":["dims"],"cube_corner":["corners","d","i","j","k","at"],"cube_axis":["i","n"],"cube_key":["m","i","j","k","d"],"play_on":["c","where"],"mark":["c","name","place"],"read":["c","place"],"cube_corners":["c","p"],"nearest":["c","place"],"near":["c"],"point":["c"],"wrap":["c","axes"],"rule":["c","how"],"origin_at":["c","place"],"cube_settings":["c"],"cube_plain":["c"],"cube_track":["c"],"axis":["c","which"],"by_lfo":["n"],"chip_ticks":["ticks"],"drive":["target","mover"],"cube_slot":["c","a"],"cube_base":["c","a"]},"fields":{},"uses":["cube-frames","cube-paths","cube-harmony","cube-rhythm"]},
+  "cube": {"funcs":{"cube":["kind","dims","corners"],"cube_as":["name","kind","dims","corners"],"cube_dims":["dims"],"cube_corner":["corners","d","i","j","k","at"],"cube_axis":["i","n"],"cube_key":["m","i","j","k","d"],"cube_shape":["c","k"],"play_on":["c","where"],"mark":["c","name","place"],"read":["c","place"],"cube_corners":["c","p"],"nearest":["c","place"],"near":["c"],"point":["c"],"wrap":["c","axes"],"rule":["c","how"],"origin_at":["c","place"],"cube_settings":["c"],"cube_plain":["c"],"cube_track":["c"],"axis":["c","which"],"by_lfo":["n"],"chip_ticks":["ticks"],"drive":["target","mover"],"cube_slot":["c","a"],"cube_base":["c","a"]},"fields":{},"uses":["cube-frames","cube-paths","cube-harmony","cube-rhythm"]},
   "dsp": {"funcs":{},"fields":{},"uses":[]},
   "effects": {"funcs":{"effect_build":["p"],"turn_on":["t","slot","name","amount"],"turn":["name","amount"]},"fields":{},"uses":[]},
   "euclid": {"funcs":{"euclid":["steps","n","rot"],"onsets":["steps","n","rot"],"picture":["steps","n","rot"]},"fields":{},"uses":[]},
@@ -3538,7 +3634,7 @@ window.S88App.splLibraries = {
   "rules": {"funcs":{"reaching":["goal","ask","play","fact","value","recap"],"counting":["goal","ask","play","fact","n","word","recap"],"doing":["goal","ask","play","move","n","recap"],"trying":["goal","ask","play","name","n","word","recap"],"listening":["goal","ask","secs","recap"],"taking":["ask","recap"],"starts":["s","machine","give"],"given":["s","give"],"by_hand":["s"],"also":["s","check"],"shown":["s","moves","secs"],"choose":["name","value"],"move":["name","at","onto"]},"fields":{"reaching":["set","goal","ask","play","show","check","recap"],"counting":["set","goal","ask","play","show","check","recap"],"doing":["set","goal","ask","play","show","check","recap"],"trying":["set","goal","ask","play","show","check","recap"],"listening":["set","goal","ask","play","show","check","recap"],"taking":["set","goal","ask","play","keep","show","check","recap"],"choose":["do","name","value"]},"uses":[]},
   "s85": {"funcs":{"key85":["word"],"notes85":["unit","text"],"hits85":["steps","text"],"said85":["notes","words"],"sound85":["name","level"],"pattern85":["steps","chip","fm","speech","drums"],"piece85":["name","bpm","sounds","patterns","chain"]},"fields":{"sound85":["code","level"],"pattern85":["len","notes"],"piece85":["v","name","bpm","tracks","pats","chain"]},"uses":["notes"]},
   "scoring": {"funcs":{"tapping_starts":["goal","ask","on","n","recap"],"lettering":["goal","ask","letters","recap"],"ordering":["goal","ask","names","recap"],"layering":["goal","ask","plan","recap"],"leaving_only":["goal","ask","parts","recap"],"giving_sound":["goal","ask","part","among","right","recap"],"telling":["goal","ask","part","among","n","recap"],"placing_octave":["goal","ask","part","lo","hi","recap"],"weighing":["goal","ask","part","lo","hi","recap"],"tuning_apart":["goal","ask","part","lo","hi","recap"],"handing":["goal","ask","changes","using","recap"],"hearing_out":["goal","ask","secs","recap"],"making_own":["goal","ask","n","recap"],"keeping_piece":["ask","recap"],"may_order":["s"],"may_layer":["s","parts"],"may_sound":["s","part","among"],"may_give":["s"],"may_octave":["s","part"],"may_weigh":["s","part"],"may_tune":["s","part"],"by_ear":["s"],"by_number":["s"],"start_with":["s","what","value"],"opens_with":["s","id"],"parts_heard":["s","parts"],"measured":[],"tones":["names"]},"fields":{"tapping_starts":["set","goal","ask","show","check","recap"],"lettering":["set","goal","ask","letter","show","check","recap"],"ordering":["set","goal","ask","order","show","check","recap"],"layering":["set","goal","ask","layer","show","check","recap"],"leaving_only":["set","goal","ask","parts","show","check","recap"],"giving_sound":["set","goal","ask","sounds","show","check","recap"],"telling":["set","goal","ask","sounds","guess","show","check","recap"],"placing_octave":["set","goal","ask","octave","show","check","recap"],"weighing":["set","goal","ask","dial","show","check","recap"],"tuning_apart":["set","goal","ask","dial","show","check","recap"],"handing":["set","goal","ask","give","show","check","recap"],"hearing_out":["set","goal","ask","show","check","recap"],"making_own":["set","goal","ask","show","check","recap"],"keeping_piece":["set","goal","ask","keep","show","check","recap"],"measured":[]},"uses":[]},
-  "sdk": {"funcs":{"split_h":["items"],"split_hw":["items","weights"],"split_v":["items"],"split_vw":["items","weights"],"panel":["title","body"],"panel_col":["title","color","body"],"tab":["label","body"],"tabs":["items"],"note_editor":["track"],"fifths":["prog"],"chord_editor":["prog"],"chord_lane":["prog"],"chord_voices":["prog"],"song_form":[],"synth_face":["track"],"chip_macros":["track"],"rack_view":["track"],"track_knob":["track","param","label"],"knob_strip":["items"],"xy_pad":["x_target","y_target"],"play_keys":["track","oct"],"mixer_strip":["tracks"],"sound_stage":[],"jam_bar":[],"video_view":[],"action_btn":["cmd","label"],"action_btn_args":["cmd","args","label"],"action_bar":["items"],"text_block":["lines"],"song_knob":["param","label"],"pt":["bar","val","curve"],"auto_curve":["target","points"],"auto_lane":["target"],"auto_lanes":["targets"],"solar_orbits":[],"subway_map":[],"call_response":[],"rhythm_garden":[],"storyboard":[],"pocket_play":[],"on_chord":["match","target","value"],"on_section":["match","target","value"],"on_beat":["every","target","value"],"on_beat_cycle":["every","target","values"],"on_note":["track","target","value"],"sdk_step":["goal","hint","check"],"canvas_view":["title","shapes"],"draw_line":["x1","y1","x2","y2","color"],"draw_ring":["cx","cy","r","color"],"draw_text":["x","y","text","color"],"pad_circle":["cx","cy","r","label","color","on_tap"],"pad_rect":["x","y","w","h","label","color","on_tap"],"pad_tri":["x1","y1","x2","y2","x3","y3","label","color","on_tap"],"drag_dot":["x_target","y_target","label","color"],"orbit_dot":["cx","cy","r","period","label","color","on_hit"],"pendulum_arm":["cx","cy","arm","period","label","color","on_hit"],"act_note":["track","midi","vel"],"act_scale":["track","degree","oct","vel"],"act_chord":["track","notes","vel"],"act_param":["target","value"],"act_cmd":["cmd","args"],"on_beat_note":["every","track","degrees","oct"],"on_beat_euclid":["hits","steps","track","midi","vel"],"on_beat_chord":["every","track","chords"],"pad_toggle":["x","y","w","h","label","color","key","on_tap"],"step_grid":["x","y","w","h","rows","cols","track","notes","color","key"],"act_set":["key","value"],"act_toggle":["key"],"act_cycle":["key","values"],"act_all":["actions"],"act_write_note":["track","step","midi","dur","vel"],"act_write_chord":["prog","degree","quality"],"act_write_auto":["target","bar","value","curve"],"act_clear_pat":["track"],"act_commit_grid":["key","track","notes"],"act_evolve_grid":["key","rows","cols"],"on_beat_action":["every","action"],"voice_patch":["track","preset","cutoff","res","drive","space"],"voice_spl":["track","title","code"],"effect_insert":["track","kind","mix","params"],"effect_spl":["track","title","code"],"audio_scope":["x","y","w","h","color","label"],"euclid_poly":["cx","cy","r","steps","hits","track","midi","color","label"],"bounce_ball":["x","y","r","vx","vy","label","color","on_hit"],"on_key":["key","action"],"on_cc":["cc","target"],"act_chord_move":["track","move","vel"],"act_chord_set":["track","notes","vel"],"act_transpose":["track","semis","vel"]},"fields":{"split_h":["kind","items"],"split_hw":["kind","items","weights"],"split_v":["kind","items"],"split_vw":["kind","items","weights"],"panel":["kind","title","body"],"panel_col":["kind","title","color","body"],"tab":["label","body"],"tabs":["kind","items"],"note_editor":["kind","track"],"fifths":["kind","prog"],"chord_editor":["kind","prog"],"chord_lane":["kind","prog"],"chord_voices":["kind","prog"],"song_form":["kind"],"synth_face":["kind","track"],"chip_macros":["kind","track"],"rack_view":["kind","track"],"track_knob":["track","param","label"],"knob_strip":["kind","items"],"xy_pad":["kind","x","y"],"play_keys":["kind","track","oct"],"mixer_strip":["kind","tracks"],"sound_stage":["kind"],"jam_bar":["kind"],"video_view":["kind"],"action_btn":["cmd","label"],"action_btn_args":["cmd","args","label"],"action_bar":["kind","items"],"text_block":["kind","lines"],"song_knob":["param","label"],"pt":["bar","val","curve"],"auto_curve":["target","points"],"auto_lane":["kind","target"],"auto_lanes":["kind","targets"],"solar_orbits":["kind"],"subway_map":["kind"],"call_response":["kind"],"rhythm_garden":["kind"],"storyboard":["kind"],"pocket_play":["kind"],"on_chord":["on","match","target","value"],"on_section":["on","match","target","value"],"on_beat":["on","every","target","value"],"on_beat_cycle":["on","every","target","values"],"on_note":["on","track","target","value"],"sdk_step":["goal","say","check"],"canvas_view":["kind","title","shapes"],"draw_line":["shape","x1","y1","x2","y2","color"],"draw_ring":["shape","x","y","r","color"],"draw_text":["shape","x","y","text","color"],"pad_circle":["shape","x","y","r","label","color","on_tap"],"pad_rect":["shape","x","y","w","h","label","color","on_tap"],"pad_tri":["shape","x1","y1","x2","y2","x3","y3","label","color","on_tap"],"drag_dot":["shape","x_target","y_target","label","color"],"orbit_dot":["shape","x","y","r","period","label","color","on_hit"],"pendulum_arm":["shape","x","y","r","period","label","color","on_hit"],"act_note":["do","track","midi","vel"],"act_scale":["do","track","degree","oct","vel"],"act_chord":["do","track","notes","vel"],"act_param":["do","target","value"],"act_cmd":["do","cmd","args"],"on_beat_note":["on","every","do","track","degrees","oct"],"on_beat_euclid":["on","every","do","hits","steps","track","midi","vel"],"on_beat_chord":["on","every","do","track","chords"],"pad_toggle":["shape","x","y","w","h","label","color","key","on_tap"],"step_grid":["shape","x","y","w","h","rows","cols","track","notes","color","key"],"act_set":["do","key","value"],"act_toggle":["do","key"],"act_cycle":["do","key","values"],"act_all":["do","actions"],"act_write_note":["do","track","step","midi","len","vel"],"act_write_chord":["do","prog","degree","quality"],"act_write_auto":["do","target","bar","value","curve"],"act_clear_pat":["do","track"],"act_commit_grid":["do","key","track","notes"],"act_evolve_grid":["do","key","rows","cols"],"on_beat_action":["on","every","action"],"voice_patch":["track","preset","cutoff","res","drive","space"],"voice_spl":["track","title","spl"],"effect_insert":["track","type","mix","params"],"effect_spl":["track","title","spl"],"audio_scope":["shape","x","y","w","h","color","label"],"euclid_poly":["shape","x","y","r","steps","hits","track","midi","color","label"],"bounce_ball":["shape","x","y","r","vx","vy","label","color","on_hit"],"on_key":["key","action"],"on_cc":["cc","target"],"act_chord_move":["do","track","move","vel"],"act_chord_set":["do","track","notes","vel"],"act_transpose":["do","track","semis","vel"]},"uses":[]},
+  "sdk": {"funcs":{"split_h":["items"],"split_hw":["items","weights"],"split_v":["items"],"split_vw":["items","weights"],"panel":["title","body"],"panel_col":["title","color","body"],"tab":["label","body"],"tabs":["items"],"note_editor":["track"],"fifths":["prog"],"chord_editor":["prog"],"chord_lane":["prog"],"chord_voices":["prog"],"song_form":[],"synth_face":["track"],"chip_macros":["track"],"rack_view":["track"],"track_knob":["track","param","label"],"knob_strip":["items"],"xy_pad":["x_target","y_target"],"play_keys":["track","oct"],"mixer_strip":["tracks"],"sound_stage":[],"jam_bar":[],"video_view":[],"action_btn":["cmd","label"],"action_btn_args":["cmd","args","label"],"action_bar":["items"],"text_block":["lines"],"song_knob":["param","label"],"pt":["bar","val","curve"],"auto_curve":["target","points"],"auto_lane":["target"],"auto_lanes":["targets"],"solar_orbits":[],"subway_map":[],"call_response":[],"rhythm_garden":[],"storyboard":[],"pocket_play":[],"on_chord":["match","target","value"],"on_section":["match","target","value"],"on_beat":["every","target","value"],"on_beat_cycle":["every","target","values"],"on_note":["track","target","value"],"sdk_step":["goal","hint","check"],"canvas_view":["title","shapes"],"draw_line":["x1","y1","x2","y2","color"],"draw_ring":["cx","cy","r","color"],"draw_text":["x","y","text","color"],"pad_circle":["cx","cy","r","label","color","on_tap"],"pad_rect":["x","y","w","h","label","color","on_tap"],"pad_tri":["x1","y1","x2","y2","x3","y3","label","color","on_tap"],"drag_dot":["x_target","y_target","label","color"],"orbit_dot":["cx","cy","r","period","label","color","on_hit"],"pendulum_arm":["cx","cy","arm","period","label","color","on_hit"],"act_note":["track","midi","vel"],"act_scale":["track","degree","oct","vel"],"act_chord":["track","notes","vel"],"act_param":["target","value"],"act_cmd":["cmd","args"],"on_beat_note":["every","track","degrees","oct"],"on_beat_euclid":["hits","steps","track","midi","vel"],"on_beat_chord":["every","track","chords"],"pad_toggle":["x","y","w","h","label","color","key","on_tap"],"step_grid":["x","y","w","h","rows","cols","track","notes","color","key"],"act_set":["key","value"],"act_toggle":["key"],"act_cycle":["key","values"],"act_all":["actions"],"act_write_note":["track","step","midi","dur","vel"],"act_write_chord":["prog","degree","quality"],"act_write_auto":["target","bar","value","curve"],"act_clear_pat":["track"],"act_commit_grid":["key","track","notes"],"act_evolve_grid":["key","rows","cols"],"on_beat_action":["every","action"],"voice_patch":["track","preset","cutoff","res","drive","space"],"voice_spl":["track","title","code"],"effect_insert":["track","kind","mix","params"],"effect_spl":["track","title","code"],"audio_scope":["x","y","w","h","color","label"],"euclid_poly":["cx","cy","r","steps","hits","track","midi","color","label"],"bounce_ball":["x","y","r","vx","vy","label","color","on_hit"],"on_key":["key","action"],"on_cc":["cc","target"],"act_chord_move":["track","move","vel"],"act_chord_set":["track","notes","vel"],"act_transpose":["track","semis","vel"],"factory_view":["title","voice_id"],"model_view":["title","voice_id"],"score_view":["title","clef","bars"],"lab_view":["title","lab"],"physics_view":["title","scene"],"scope_view":["title","mode"],"sampler_view":["title","max_seconds"],"transport_bar":["title","bpm"],"export_bar":["title","formats"]},"fields":{"split_h":["kind","items"],"split_hw":["kind","items","weights"],"split_v":["kind","items"],"split_vw":["kind","items","weights"],"panel":["kind","title","body"],"panel_col":["kind","title","color","body"],"tab":["label","body"],"tabs":["kind","items"],"note_editor":["kind","track"],"fifths":["kind","prog"],"chord_editor":["kind","prog"],"chord_lane":["kind","prog"],"chord_voices":["kind","prog"],"song_form":["kind"],"synth_face":["kind","track"],"chip_macros":["kind","track"],"rack_view":["kind","track"],"track_knob":["track","param","label"],"knob_strip":["kind","items"],"xy_pad":["kind","x","y"],"play_keys":["kind","track","oct"],"mixer_strip":["kind","tracks"],"sound_stage":["kind"],"jam_bar":["kind"],"video_view":["kind"],"action_btn":["cmd","label"],"action_btn_args":["cmd","args","label"],"action_bar":["kind","items"],"text_block":["kind","lines"],"song_knob":["param","label"],"pt":["bar","val","curve"],"auto_curve":["target","points"],"auto_lane":["kind","target"],"auto_lanes":["kind","targets"],"solar_orbits":["kind"],"subway_map":["kind"],"call_response":["kind"],"rhythm_garden":["kind"],"storyboard":["kind"],"pocket_play":["kind"],"on_chord":["on","match","target","value"],"on_section":["on","match","target","value"],"on_beat":["on","every","target","value"],"on_beat_cycle":["on","every","target","values"],"on_note":["on","track","target","value"],"sdk_step":["goal","say","check"],"canvas_view":["kind","title","shapes"],"draw_line":["shape","x1","y1","x2","y2","color"],"draw_ring":["shape","x","y","r","color"],"draw_text":["shape","x","y","text","color"],"pad_circle":["shape","x","y","r","label","color","on_tap"],"pad_rect":["shape","x","y","w","h","label","color","on_tap"],"pad_tri":["shape","x1","y1","x2","y2","x3","y3","label","color","on_tap"],"drag_dot":["shape","x_target","y_target","label","color"],"orbit_dot":["shape","x","y","r","period","label","color","on_hit"],"pendulum_arm":["shape","x","y","r","period","label","color","on_hit"],"act_note":["do","track","midi","vel"],"act_scale":["do","track","degree","oct","vel"],"act_chord":["do","track","notes","vel"],"act_param":["do","target","value"],"act_cmd":["do","cmd","args"],"on_beat_note":["on","every","do","track","degrees","oct"],"on_beat_euclid":["on","every","do","hits","steps","track","midi","vel"],"on_beat_chord":["on","every","do","track","chords"],"pad_toggle":["shape","x","y","w","h","label","color","key","on_tap"],"step_grid":["shape","x","y","w","h","rows","cols","track","notes","color","key"],"act_set":["do","key","value"],"act_toggle":["do","key"],"act_cycle":["do","key","values"],"act_all":["do","actions"],"act_write_note":["do","track","step","midi","len","vel"],"act_write_chord":["do","prog","degree","quality"],"act_write_auto":["do","target","bar","value","curve"],"act_clear_pat":["do","track"],"act_commit_grid":["do","key","track","notes"],"act_evolve_grid":["do","key","rows","cols"],"on_beat_action":["on","every","action"],"voice_patch":["track","preset","cutoff","res","drive","space"],"voice_spl":["track","title","spl"],"effect_insert":["track","type","mix","params"],"effect_spl":["track","title","spl"],"audio_scope":["shape","x","y","w","h","color","label"],"euclid_poly":["shape","x","y","r","steps","hits","track","midi","color","label"],"bounce_ball":["shape","x","y","r","vx","vy","label","color","on_hit"],"on_key":["key","action"],"on_cc":["cc","target"],"act_chord_move":["do","track","move","vel"],"act_chord_set":["do","track","notes","vel"],"act_transpose":["do","track","semis","vel"],"factory_view":["kind","title","voiceId"],"model_view":["kind","title","voiceId"],"score_view":["kind","title","clef","bars"],"lab_view":["kind","title","lab"],"physics_view":["kind","title","scene"],"scope_view":["kind","title","mode"],"sampler_view":["kind","title","maxSeconds"],"transport_bar":["kind","title","bpm"],"export_bar":["kind","title","formats"]},"uses":[]},
   "signs": {"funcs":{"tapped":["goal","ask","on","n","recap"],"filling":["goal","ask","pens","at","answers","recap"],"changed":["goal","ask","can","check","moves","recap"],"chosen":["goal","ask","among","want","recap"],"compared":["goal","ask","among","recap"],"moved":["goal","ask","d","lo","hi","recap"],"ownpage":["goal","ask","can","pens","n","recap"],"carrying":["ask","recap"],"pen":["ink","label"],"pens":["signs"],"withpens":["s","l"],"seen":["s"]},"fields":{"tapped":["set","goal","ask","show","check","recap"],"changed":["set","goal","ask","can","moves","show","check","recap"],"moved":["set","goal","ask","dials","moves","show","check","recap"],"ownpage":["set","goal","ask","can","pens","show","check","recap"],"carrying":["set","goal","ask","keep","show","check","recap"],"pen":["sign","label"]},"uses":[]},
   "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"usual":[],"buses":["names"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"],"n":["s","p","l","v"],"slide":["s","p","l","v"],"line":["notes","v"],"kit":["bar","lines"],"drumbars":["bars"],"bassline":["roots","figure"],"comp":["chords","hits","up"],"four":["notes","from"],"pattern":["name","steps","notes"],"sing":["notes","words"],"arp":[],"drums":["t","name","kit","level","sends"],"singer":["t","name","who","level","pan","sends"],"changes":["k","p"],"cue":["bar","ch","what","wipe","beats"],"lane_levels":["vals","level"],"progression":["name","chords"],"progression_named":["name"],"changes_named":["k","name"],"keep_progression":["name","set"]},"fields":{"slide":["s","n","l","v","g"]},"uses":["notes"]},
   "step-compose": {"funcs":{"guide_steps":[],"quick_genres":[],"_sort_by_bpm":["items","target_bpm"],"find_sibling_genres":["genre","all_genres","count"],"section_start_bar":["sections","sec_idx"],"featured_section_index":["sections","scenes"],"role_track_index":["tracks","band_members","role_idx"],"chord_at_bar_index":["chords","bar_idx"],"compact_sections":["sections","max_bars"],"rising_lift_curve":["num_bars"],"step_variation_plan":["step_id","genre_name","siblings","base_seed","roll","has_alt_prog","alt_prog_name","alt_prog_text"]},"fields":{},"uses":["transform-lanes"]},
@@ -3932,6 +4028,34 @@ window.S88App.splMetadata = {
     "title": "English horn",
     "about": "Blow between the two blades. Bring your lips together until the slot narrows."
   },
+  "instruments/analog": {
+    "title": "Analog synth",
+    "about": "Open the filter cutoff while holding a chord, then blend in the sub-oscillator and detune spread."
+  },
+  "instruments/cubic": {
+    "title": "Wave cube",
+    "about": "Move across X, Y and Z through the wave cube while shaping the filter and decay."
+  },
+  "instruments/drums": {
+    "title": "Drum machine",
+    "about": "Set tone and cutoff, add drive and age, then shape snap and decay."
+  },
+  "instruments/fm": {
+    "title": "Six-operator FM",
+    "about": "Raise brightness and feedback for metallic overtones, then stretch the operator envelopes with time."
+  },
+  "instruments/rack": {
+    "title": "Modular rack",
+    "about": "Sweep cutoff and resonance first, then shape the modular voice and its envelope across the eight main controls."
+  },
+  "instruments/sampler": {
+    "title": "Sampler",
+    "about": "Trim the start into the recording, dial in converter wear, and shape the filter and release tail."
+  },
+  "instruments/voice": {
+    "title": "Voice",
+    "about": "Shape a sung vowel with filtering, drive and converter wear."
+  },
   "instruments/finger-bass": {
     "title": "Finger bass",
     "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
@@ -3992,17 +4116,9 @@ window.S88App.splMetadata = {
     "title": "Bowed FM Bell",
     "about": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer."
   },
-  "instruments/glass-choir-pluck": {
-    "title": "Neural Glass Choir Pluck",
-    "about": "A neural choir over plucked strings."
-  },
   "instruments/magnetic-rain-plate": {
     "title": "Magnetic Rain Plate",
     "about": "Surreal hybrid: metallic FM droplets and colored noise exciting a resonant modal steel plate through a bandpass SVF."
-  },
-  "instruments/neural-reed-synth": {
-    "title": "Neural Reed Synth",
-    "about": "Breath shapes a neural tone through a wavefolder."
   },
   "instruments/sub-organ-brass": {
     "title": "Sub Organ Brass",
@@ -4047,10 +4163,6 @@ window.S88App.splMetadata = {
   "instruments/muted-trumpet": {
     "title": "Muted trumpet",
     "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
-  },
-  "instruments/neural-morph": {
-    "title": "Neural 9 Morph",
-    "about": "Turn Morph to blend two learned tones."
   },
   "instruments/nylon-guitar": {
     "title": "Nylon-string guitar",
@@ -5096,11 +5208,6 @@ window.S88App.splMetadata = {
     "title": "Field Case Clang",
     "about": "One oscillator bends another at the speed of sound, and the filter as well."
   },
-  "racks/field-case-droid": {
-    "icon": "T_OSC",
-    "title": "Field Case Droid",
-    "about": "It has something to say: chirps slid from one to the next, with a whistle over them."
-  },
   "racks/field-case-growl": {
     "icon": "T_OSC",
     "title": "Field Case Growl",
@@ -5115,6 +5222,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Field Case Reed",
     "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag."
+  },
+  "racks/field-case-robot": {
+    "icon": "T_OSC",
+    "title": "Field Case Robot",
+    "about": "It has something to say: chirps slid from one to the next, with a whistle over them."
   },
   "racks/field-case-signals": {
     "icon": "T_OSC",
@@ -5271,7 +5383,32 @@ window.S88App.splMetadata = {
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
-  "racks/model-d": {
+  "racks/mono3-brass-stab": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Mono Brass Stab",
+    "about": "Fifth-tuned twin saws biting open through a bright contour."
+  },
+  "racks/mono3-funk-bass": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Mono Funk Bass",
+    "about": "Punchy resonant saw line with a crisp noise transient."
+  },
+  "racks/mono3-hollow-flute": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Mono Flute",
+    "about": "Single pure triangle with soft pink breath noise."
+  },
+  "racks/mono3-screaming-lead": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Mono Lead",
+    "about": "Three detuned saws with feedback overload and smooth glide."
+  },
+  "racks/mono3-sub-bass": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Mono Sub Bass",
+    "about": "Deep 16-foot triangles and square through a tight ladder."
+  },
+  "racks/mono3": {
     "icon": "studioEast",
     "title": "3 Oscillator Mono",
     "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop."
@@ -5876,80 +6013,455 @@ window.S88App.splMetadata = {
     "title": "Roundelay",
     "about": "A minor chord of three: each bends the next, and the bending goes round once in eight beats."
   },
+  "racks/sb-additive-bell": {
+    "icon": "studioEast",
+    "title": "16 Harmonic Additive Bell",
+    "about": "Spaced high partials ringing over a long gentle decay."
+  },
+  "racks/sb-additive-bright-saw": {
+    "icon": "studioEast",
+    "title": "16 Harmonic Additive Bright",
+    "about": "Gentle spectral roll-off leaving the top harmonics crisp."
+  },
+  "racks/sb-additive-clarinet": {
+    "icon": "studioEast",
+    "title": "16 Harmonic Additive Clarinet",
+    "about": "Only odd harmonics lit for a hollow wooden tube tone."
+  },
+  "racks/sb-additive-flute": {
+    "icon": "studioEast",
+    "title": "16 Harmonic Additive Flute",
+    "about": "Pure fundamental with only a touch of the second and third partials."
+  },
+  "racks/sb-additive-organ": {
+    "icon": "studioEast",
+    "title": "16 Harmonic Additive Organ",
+    "about": "Octave harmonics stacked strongly for a clear pipe chorus."
+  },
   "racks/sb-additive": {
     "icon": "studioEast",
     "title": "16 Harmonic Additive",
     "about": "Sixteen harmonics, each with a level of its own."
   },
-  "racks/sb-cz101": {
+  "racks/sb-chorus6-brass": {
     "icon": "studioEast",
-    "title": "Phase Distortion",
-    "about": "A cosine read by a bent clock, two lines of it."
+    "title": "6 Voice + Chorus Brass",
+    "about": "Saw-forward brass swell riding a fast filter contour."
   },
-  "racks/sb-dx7": {
+  "racks/sb-chorus6-pad": {
     "icon": "studioEast",
-    "title": "6 Operator FM",
-    "about": "Six sines in three pairs, one of each pair bending the other."
+    "title": "6 Voice + Chorus Pad",
+    "about": "Deep pulse width shimmer with a slow enveloping chorus."
+  },
+  "racks/sb-chorus6-pluck": {
+    "icon": "studioEast",
+    "title": "6 Voice + Chorus Pluck",
+    "about": "Crisp short chorus arpeggio with zero sustain."
+  },
+  "racks/sb-chorus6-strings": {
+    "icon": "studioEast",
+    "title": "6 Voice + Chorus Strings",
+    "about": "Airy slow chorus swell opening across wide fifths."
+  },
+  "racks/sb-chorus6-sub-bass": {
+    "icon": "studioEast",
+    "title": "6 Voice + Chorus Sub Bass",
+    "about": "Sub-octave square driving a short tight analog pluck."
+  },
+  "racks/sb-chorus6": {
+    "icon": "studioEast",
+    "title": "6 Voice + Chorus",
+    "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus."
+  },
+  "racks/sb-ensemble-brass": {
+    "icon": "studioEast",
+    "title": "String Ensemble Brass",
+    "about": "Resonant brass stop forward with a quicker ensemble attack."
+  },
+  "racks/sb-ensemble-cello": {
+    "icon": "studioEast",
+    "title": "String Ensemble Cello",
+    "about": "Low cello and dark horn stops for warm sustaining beds."
+  },
+  "racks/sb-ensemble-full": {
+    "icon": "studioEast",
+    "title": "String Ensemble Full",
+    "about": "Every stop lit at once for wide orchestral chorus chords."
+  },
+  "racks/sb-ensemble-horn-pad": {
+    "icon": "studioEast",
+    "title": "String Ensemble Horn Pad",
+    "about": "Rounded horn stop anchored by cello with a long tail."
+  },
+  "racks/sb-ensemble-shimmer": {
+    "icon": "studioEast",
+    "title": "String Ensemble Shimmer",
+    "about": "Upper violin and viola stops swelling softly into the chorus."
   },
   "racks/sb-ensemble": {
     "icon": "studioEast",
     "title": "String Ensemble",
     "about": "Five stops over one divided clock, into three moving delay lines."
   },
-  "racks/sb-juno60": {
+  "racks/sb-fm6-bass": {
     "icon": "studioEast",
-    "title": "6 Voice + Chorus",
-    "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus."
+    "title": "6 Operator FM Bass",
+    "about": "Punchy low fundamental with snappy feedback bite."
   },
-  "racks/sb-mellotron": {
+  "racks/sb-fm6-bell": {
     "icon": "studioEast",
-    "title": "Tape Keyboard",
-    "about": "Eight seconds of tape a key: flute, strings and choir."
+    "title": "6 Operator FM Bell",
+    "about": "Inharmonic ratios ringing hard and long with crisp FM sparkle."
+  },
+  "racks/sb-fm6-brass": {
+    "icon": "studioEast",
+    "title": "6 Operator FM Brass",
+    "about": "Rich feedback-heavy index driving bright brassy chords."
+  },
+  "racks/sb-fm6-ep": {
+    "icon": "studioEast",
+    "title": "6 Operator FM Tine Keys",
+    "about": "High modulator ratio for bright glassy electric piano tines."
+  },
+  "racks/sb-fm6-marimba": {
+    "icon": "studioEast",
+    "title": "6 Operator FM Marimba",
+    "about": "Woody fourth-harmonic ping with very short operator decay."
+  },
+  "racks/sb-fm6": {
+    "icon": "studioEast",
+    "title": "6 Operator FM",
+    "about": "Six sines in three pairs, one of each pair bending the other."
+  },
+  "racks/sb-modular3-bass": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Modular Bass",
+    "about": "Tight detuned saws driving a punchy low ladder filter."
+  },
+  "racks/sb-modular3-brass": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Modular Brass",
+    "about": "Three-oscillator bloom swelling open through the ladder."
+  },
+  "racks/sb-modular3-drone": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Modular Drone",
+    "about": "Slow heavy sub cluster rolling through a dark ladder."
+  },
+  "racks/sb-modular3-lead": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Modular Lead",
+    "about": "Resonant three-oscillator stack tuned wide for bold lines."
+  },
+  "racks/sb-modular3-pluck": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Modular Pluck",
+    "about": "Fast snapping contour over a tight resonant low-pass."
+  },
+  "racks/sb-modular3": {
+    "icon": "studioEast",
+    "title": "3 Oscillator Modular",
+    "about": "Three oscillators, the ladder filter and a contour, stepped by the 960."
+  },
+  "racks/sb-ondes-cathedral": {
+    "icon": "studioEast",
+    "title": "Ring and Ribbon Cathedral",
+    "about": "All three speaker colours ringing together in a slow hymn."
+  },
+  "racks/sb-ondes-cello": {
+    "icon": "studioEast",
+    "title": "Ring and Ribbon Cello",
+    "about": "Dark singing timbre with wide ribbon vibrato in the low register."
+  },
+  "racks/sb-ondes-flute": {
+    "icon": "studioEast",
+    "title": "Ring and Ribbon Flute",
+    "about": "Plain cone alone with pure triangle register."
+  },
+  "racks/sb-ondes-gong": {
+    "icon": "studioEast",
+    "title": "Ring and Ribbon Gong",
+    "about": "Metallic speaker driven wide for eerie resonant arcs."
+  },
+  "racks/sb-ondes-palme": {
+    "icon": "studioEast",
+    "title": "Ring and Ribbon Palme",
+    "about": "Singing string speaker forward with gentle ribbon glide."
   },
   "racks/sb-ondes": {
     "icon": "studioEast",
     "title": "Ring and Ribbon",
     "about": "A ring on a wire, a key for loudness, and speakers with strings and a gong in them."
   },
-  "racks/sb-ppg": {
+  "racks/sb-phase-bass": {
     "icon": "studioEast",
-    "title": "Wavetable + Filter",
-    "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter."
+    "title": "Phase Distortion Bass",
+    "about": "Snappy phase-bent pluck collapsing fast to a warm sine."
+  },
+  "racks/sb-phase-bell": {
+    "icon": "studioEast",
+    "title": "Phase Distortion Bell",
+    "about": "Two lines tuned a fifth apart and ring-multiplied together."
+  },
+  "racks/sb-phase-brass": {
+    "icon": "studioEast",
+    "title": "Phase Distortion Brass",
+    "about": "Full phase bend opening with a smooth horn-like attack."
+  },
+  "racks/sb-phase-glass": {
+    "icon": "studioEast",
+    "title": "Phase Distortion Glass",
+    "about": "Gentle phase bend with ring shimmer and a slow release."
+  },
+  "racks/sb-phase-organ": {
+    "icon": "studioEast",
+    "title": "Phase Distortion Organ",
+    "about": "Steady bent sawtooth wave held flat from attack to release."
+  },
+  "racks/sb-phase": {
+    "icon": "studioEast",
+    "title": "Phase Distortion",
+    "about": "A cosine read by a bent clock, two lines of it."
+  },
+  "racks/sb-pinmatrix-bells": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Bells",
+    "about": "Ring modulation routed straight out beside a dark filtered voice."
+  },
+  "racks/sb-pinmatrix-drone": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Drone",
+    "about": "Three oscillators stacked through a slow heavy trapezoid bed."
+  },
+  "racks/sb-pinmatrix-perc": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Perc",
+    "about": "Noise and pulse pinned into a snapping trapezoid hit."
+  },
+  "racks/sb-pinmatrix-sci-fi": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Sci-Fi",
+    "about": "Ring modulator pinned straight to the filter while osc 3 bends pitch."
+  },
+  "racks/sb-pinmatrix-siren": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth Siren",
+    "about": "Low oscillator pinned into both audio pitches for sweeping alarms."
+  },
+  "racks/sb-pinmatrix": {
+    "icon": "studioEast",
+    "title": "Pin Matrix Synth",
+    "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins."
+  },
+  "racks/sb-radiophonic-beacon": {
+    "icon": "studioEast",
+    "title": "Radiophonic Bench Beacon",
+    "about": "Close beating sine waves with delicate upward frequency drift."
+  },
+  "racks/sb-radiophonic-bell": {
+    "icon": "studioEast",
+    "title": "Radiophonic Bench Bell",
+    "about": "Inharmonic test-tone ratio ringing through a long tape splice."
+  },
+  "racks/sb-radiophonic-ghost-reel": {
+    "icon": "studioEast",
+    "title": "Radiophonic Bench Ghost Reel",
+    "about": "Low sub-harmonic ratio drifting through a slow splice envelope."
+  },
+  "racks/sb-radiophonic-glass-echo": {
+    "icon": "studioEast",
+    "title": "Radiophonic Bench Glass Echo",
+    "about": "High metallic sidebands shifted sharply down into the spring."
+  },
+  "racks/sb-radiophonic-ring-voice": {
+    "icon": "studioEast",
+    "title": "Radiophonic Bench Ring Voice",
+    "about": "Full ring multiplication with low modulator and bright frequency shift."
   },
   "racks/sb-radiophonic": {
     "icon": "studioEast",
     "title": "Radiophonic Bench",
     "about": "Two sine generators, a ring modulator, a frequency shifter, a tape loop and a spring."
   },
+  "racks/sb-sampler-bass": {
+    "icon": "studioEast",
+    "title": "Light-Pen Sampler Bass",
+    "about": "Tight fundamental wave plucked hard through a low filter."
+  },
+  "racks/sb-sampler-chime": {
+    "icon": "studioEast",
+    "title": "Light-Pen Sampler Chime",
+    "about": "High sample clock with crisp octave and harmonic partials."
+  },
+  "racks/sb-sampler-choir-wave": {
+    "icon": "studioEast",
+    "title": "Light-Pen Sampler Choir",
+    "about": "Hollow odd-harmonic drawn wave behind a gentle low-pass."
+  },
+  "racks/sb-sampler-lofi-clock": {
+    "icon": "studioEast",
+    "title": "Light-Pen Sampler Lo-Fi",
+    "about": "Slow whistling sample clock with coarse four-bit crunch."
+  },
+  "racks/sb-sampler-metallic": {
+    "icon": "studioEast",
+    "title": "Light-Pen Sampler Metallic",
+    "about": "High sine and cosine partials for ringing early-digital hits."
+  },
   "racks/sb-sampler": {
     "icon": "studioEast",
     "title": "Light-Pen Sampler",
     "about": "A drawn wave, a slow sample clock and a filter."
   },
-  "racks/sb-system55": {
+  "racks/sb-tapekeys-choir": {
     "icon": "studioEast",
-    "title": "3 Oscillator Modular",
-    "about": "Three oscillators, the ladder filter and a contour, stepped by the 960."
+    "title": "Tape Keyboard Choir",
+    "about": "Track C choir tape solo through a softened tape head."
+  },
+  "racks/sb-tapekeys-flute-strings": {
+    "icon": "studioEast",
+    "title": "Tape Keyboard Flute Strings",
+    "about": "Flute and string tracks running together across the head."
+  },
+  "racks/sb-tapekeys-full-tape": {
+    "icon": "studioEast",
+    "title": "Tape Keyboard Full Tape",
+    "about": "All three tape tracks stacked with extra capstan flutter."
+  },
+  "racks/sb-tapekeys-slow-ghost": {
+    "icon": "studioEast",
+    "title": "Tape Keyboard Slow Ghost",
+    "about": "Worn capstan running slow under a dark muffled tape head."
+  },
+  "racks/sb-tapekeys-strings": {
+    "icon": "studioEast",
+    "title": "Tape Keyboard Strings",
+    "about": "Track B string tape solo with gentle capstan wander."
+  },
+  "racks/sb-tapekeys": {
+    "icon": "studioEast",
+    "title": "Tape Keyboard",
+    "about": "Eight seconds of tape a key: flute, strings and choir."
+  },
+  "racks/sb-theremin-brass-glow": {
+    "icon": "studioEast",
+    "title": "Theremin Brass Glow",
+    "about": "Hard-driven valve harmonics with tight singing vibrato."
+  },
+  "racks/sb-theremin-cantabile": {
+    "icon": "studioEast",
+    "title": "Theremin Cantabile",
+    "about": "Slow singing vibrato and warm valve tone on a gliding melody."
+  },
+  "racks/sb-theremin-cello": {
+    "icon": "studioEast",
+    "title": "Theremin Cello",
+    "about": "Round low sine voice with slow aerial glide."
+  },
+  "racks/sb-theremin-glass-air": {
+    "icon": "studioEast",
+    "title": "Theremin Glass Air",
+    "about": "Bright open valve shimmer for high crystalline leads."
+  },
+  "racks/sb-theremin-spooky": {
+    "icon": "studioEast",
+    "title": "Theremin Spooky",
+    "about": "Wide, fast hand tremor with soft valve warmth and tense leaps."
   },
   "racks/sb-theremin": {
     "icon": "studioEast",
     "title": "Theremin",
     "about": "One tone played with two hands in the air."
   },
+  "racks/sb-tonewheel-flute": {
+    "icon": "studioEast",
+    "title": "Tonewheel Organ Flute",
+    "about": "Gentle 8-foot and 4-foot stops with soft second-harmonic chime."
+  },
+  "racks/sb-tonewheel-full": {
+    "icon": "studioEast",
+    "title": "Tonewheel Organ Full",
+    "about": "All nine drawbars pulled wide with pronounced key click."
+  },
+  "racks/sb-tonewheel-gospel": {
+    "icon": "studioEast",
+    "title": "Tonewheel Organ Gospel",
+    "about": "Low foundation topped by the sparkling 1-foot wheel and warm grit."
+  },
+  "racks/sb-tonewheel-jazz": {
+    "icon": "studioEast",
+    "title": "Tonewheel Organ Jazz",
+    "about": "Classic lower three drawbars with crisp third-harmonic percussion."
+  },
+  "racks/sb-tonewheel-sub-ballad": {
+    "icon": "studioEast",
+    "title": "Tonewheel Organ Sub Ballad",
+    "about": "Deep 16-foot and 8-foot hollow drawbars with lingering percussion."
+  },
   "racks/sb-tonewheel": {
     "icon": "studioEast",
     "title": "Tonewheel Organ",
     "about": "Nine drawbars, percussion, key click, and a speaker that turns."
   },
-  "racks/sb-vcs3": {
+  "racks/sb-vector-bell": {
     "icon": "studioEast",
-    "title": "Pin Matrix Synth",
-    "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins."
+    "title": "4 Corner Vector Bell",
+    "about": "Corner B metallic chime lifted through an open filter."
+  },
+  "racks/sb-vector-brass": {
+    "icon": "studioEast",
+    "title": "4 Corner Vector Brass",
+    "about": "Sawtooth corner A pushed hard into a sweeping four-pole filter."
+  },
+  "racks/sb-vector-choir": {
+    "icon": "studioEast",
+    "title": "4 Corner Vector Choir",
+    "about": "Voice corner D swelling softly with a slow envelope."
+  },
+  "racks/sb-vector-crystal": {
+    "icon": "studioEast",
+    "title": "4 Corner Vector Crystal",
+    "about": "Balanced bell and voice corners shimmering over long release."
+  },
+  "racks/sb-vector-hollow": {
+    "icon": "studioEast",
+    "title": "4 Corner Vector Hollow",
+    "about": "Narrow pulse corner C glowing inside a warm resonant filter."
   },
   "racks/sb-vector": {
     "icon": "studioEast",
     "title": "4 Corner Vector",
     "about": "Four waves at the corners of a diamond, mixed by a stick."
+  },
+  "racks/sb-wavetable-choir": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Choir",
+    "about": "Warm middle wavetable with slow LFO breath sweep."
+  },
+  "racks/sb-wavetable-glass-bell": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Glass Bell",
+    "about": "Upper harmonic slice chiming through an open analog filter."
+  },
+  "racks/sb-wavetable-metal-pad": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Metal Pad",
+    "about": "Bright icy top wave drifting slowly with a long release."
+  },
+  "racks/sb-wavetable-reed-keys": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Reed Keys",
+    "about": "Crisp woody table slice suited to rhythmic chords."
+  },
+  "racks/sb-wavetable-sweep-bass": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter Sweep Bass",
+    "about": "Envelope throwing the table sharply across a tight bass pluck."
+  },
+  "racks/sb-wavetable": {
+    "icon": "studioEast",
+    "title": "Wavetable + Filter",
+    "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter."
   },
   "racks/sextant-bottle-row": {
     "icon": "T_OSC",
@@ -6905,6 +7417,31 @@ window.S88App.splMetadata = {
     "icon": "studioWest",
     "title": "West Coast cabinet",
     "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
+  },
+  "racks/west-distributor-chime": {
+    "icon": "studioWest",
+    "title": "West Distributor Chime",
+    "about": "Mallet voice pushed to the front for bright ringing polyrhythms."
+  },
+  "racks/west-distributor-orbit": {
+    "icon": "studioWest",
+    "title": "West Distributor Orbit",
+    "about": "Faster rotating dials sweeping four voices briskly around the room."
+  },
+  "racks/west-distributor-spark": {
+    "icon": "studioWest",
+    "title": "West Distributor Spark",
+    "about": "High FM depth and sharp percussive strikes with little floor."
+  },
+  "racks/west-distributor-tide": {
+    "icon": "studioWest",
+    "title": "West Distributor Tide",
+    "about": "Slow hypnotic rotation with a soft steady floor under every voice."
+  },
+  "racks/west-distributor-wind": {
+    "icon": "studioWest",
+    "title": "West Distributor Wind",
+    "about": "Breathy filtered noise and wandering overtones leading the room."
   },
   "racks/west-distributor": {
     "icon": "studioWest",

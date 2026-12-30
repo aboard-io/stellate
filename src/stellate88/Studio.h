@@ -28,6 +28,9 @@ public:
     bool loadTables(const std::string& json, const uint8_t* wav, size_t size);  // tables.json + tables.wav (optional)
     void prepare(double sampleRate, int maxBlock);
 
+    // Resolve on the control thread. The song snapshot owns each slot until retirement.
+    std::function<std::shared_ptr<ExternalHostSlot>(const std::string&, const PluginSlotSpec&)> resolvePlugin;
+
     // the song
     bool setSong(const std::string& json, bool fresh = false, bool reset = true); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)
@@ -58,7 +61,7 @@ public:
     // and nothing of what the labs are set to, the film, or a track's other kinds. So the page gives the whole of its song
     // too, as a text that nothing here reads but for the takes in it. A host saves the two together
     bool pageSong(std::string text, int seen);    // SEEN: the songVersion the page has. An older one is refused: notes are missing in it
-    std::string pageSong() const;                 // {"song": the text, "sent": the engine's song when it came, if that has changed since}, or null
+    std::string pageSong() const;                 // {"song": the text, "sent": the engine's song when it came, if that has changed since}, {refused:true}, or null
     const std::string& pageText() const { return ownPage; }
     std::string pageSent() const;                 // the engine's song when the page's came, or nothing when it is the same still
     void restorePage(std::string text, std::string sent); // after restoreSong
@@ -230,6 +233,7 @@ public:
     bool away(int id) const { return streams.count(id) > 0; }
 
 private:
+    bool editAdmitted(const Json& edits);
     Pieces pieces;
     // the long takes whose parts come and go: when each was last wanted, and which could not come
     struct Stream { std::shared_ptr<Take> take; std::vector<int> seen, lost; bool whole = false; int until = 0; };
@@ -282,6 +286,7 @@ private:
     void noteCardsUsed(const Song& resolved);
 
     Bank bnk;
+    Json refusedHost; // A readable host state that cannot be played. Keep its fields until a successful open.
     Json ownDoc; // (ownSong; null: the document is all there is)
     std::string ownPage, ownPageOf; // (pageSong: its text, and the song that was here when it came)
     Json playingNow(Json song) const;

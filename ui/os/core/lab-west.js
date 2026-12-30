@@ -82,9 +82,17 @@ const cables = (/** @type {any} */ g, /** @type {any} */ s) => {
 const parts = (/** @type {any} */ g, /** @type {any} */ s, /** @type {any} */ was) => { const old = was && params(was), led = !was || !Store.same(was.leads, s.leads); let n = led ? 1 : 0; if (led) cables(g, s); params(s).forEach(([id, name, value], i) => { if (old && old[i][2] === value) return; ++n; R().param(g, root.S88Micro.NODES, { id, name, value }); }); return n; };
 /** the whole instrument of graph G that is this one ({ node, name }: os/core/rack-whole.js), or null: its parts and its tank are inside it */
 const unit = (/** @type {any} */ g) => (root.S88Wholes ? root.S88Wholes.list(g) : []).find((/** @type {any} */ x) => x.whole.lab === 'west') || null;
+const SPRING = 55; // VerbLab SPACE
 const wet = (/** @type {any} */ s) => Math.round(s.spring * 70);
-/** the whole instrument N, a MODEL, set to the state: its parts, its tank, and what its face says */
-const set = (/** @type {any} */ n, /** @type {any} */ s, /** @type {any} */ was) => { parts(n.inner, s, was); for (const x of n.fx || []) if (x.type === 'VERBLAB') { x.p[4] = 55; x.mix = wet(s); } n.sheet = read(s); };
+/** Set the parts, tank and face of a whole instrument.
+ * @param {{inner: unknown, fx?: Insert[], sheet?: unknown}} n
+ * @param {{spring: number}} s
+ * @param {unknown} was */
+const set = (n, s, was) => {
+  parts(n.inner, s, was);
+  for (const x of n.fx || []) if (x.type === 'VERBLAB') { x.p[4] = SPRING; x.mix = wet(s); }
+  n.sheet = read(s);
+};
 /** a graph of the rack set to the state, whole or taken apart */
 const dial = (/** @type {any} */ g, /** @type {any} */ s, /** @type {any} */ was) => { const x = unit(g); if (!x) return parts(g, s, was); set(x.node, s, was); return 1; };
 /** the state of the face of X ({ node }): as it was last left, and what has been turned at the parts since read off them */
@@ -114,8 +122,17 @@ const turned = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any
 const menu = x => { const s = faceOf(x); return [
   { key: 'patch', say: 'rack-whole-patch', value: s.preset, choices: Object.values(D.PRESETS).map((/** @type {any} */ p) => [p.id, p.name]) },
   { key: 'scale', say: 'rack-whole-scale', value: s.scale, choices: SCALES.map(n => [n, n]) }, { key: 'leads', say: 'rack-whole-leads', set: 'own' }]; };
-/** its tank on the track, where it is not whole: how much of it is heard */
-const tank = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ s) => { const at = R().rackAt(song, t); if (at && unit(song.micro[at.design].graph)) return []; const i = ((song.tracks[t] || {}).inserts || []).findIndex((/** @type {any} */ x) => x && x.type === 'VERBLAB'); return i < 0 ? [] : [root.S88Ops.set(['tracks', t, 'inserts', i, 'mix'], wet(s))]; };
+/** A rack of parts uses the same spring tank on the track as the whole instrument.
+ * @param {Song} song @param {number} t @param {{spring: number}} s */
+const tank = (song, t, s) => {
+  const at = R().rackAt(song, t), graph = at && song.micro?.[at.design]?.graph;
+  if (graph && unit(graph)) return [];
+  const i = (song.tracks[t]?.inserts || []).findIndex(x => x?.type === 'VERBLAB');
+  return i < 0 ? [] : [
+    root.S88Ops.set(['tracks', t, 'inserts', i, 'p', 4], SPRING),
+    root.S88Ops.set(['tracks', t, 'inserts', i, 'mix'], wet(s))
+  ];
+};
 /** what the lab changed from WAS to IS, on a face that stands at NOW: its own hand turned the rest */
 const moved = (/** @type {any} */ was, /** @type {any} */ is, /** @type {any} */ now) => {
   const to = Store.clone(now); to.preset = is.preset; if (!Store.same(was.leads, is.leads)) to.leads = Store.clone(is.leads);

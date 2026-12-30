@@ -35,7 +35,7 @@ let genre = {
     sound: "Lead singer, sung", player: "MC", sings: "RAP", level: 2, pan: 0, echo: 16, reverb: 10,
     effect: {type: "warm", amount: 40, mix: 60},
   },
-  bassline: {style: "808", rhythms: [[0, 8, 10], [0, 10]], figures: [[0, 0, 0], [0, 0, -1]]},
+  bassline: {style: "subkick", rhythms: [[0, 8, 10], [0, 10]], figures: [[0, 0, 0], [0, 0, -1]]},
   melody: {
     style: "deejay", rhythms: [[0, 3, 6, 8, 10, 12], [0, 2, 3, 6, 8, 10, 12], [3, 4, 6, 8, 10, 12]],
     offbeat: 60, triplets: 0, range: [-3, 5], repeats: 45, leaps: 25,

@@ -1,5 +1,5 @@
 // @handbook export-timing
-// Live and DAWproject represent each section as a clip. Apply swing, shuffle
+// the DAW and DAWproject represent each section as a clip. Apply swing, shuffle
 // and groove before choosing the clip for a note. An early attack can move a
 // note into the previous clip. Keep a ringing note whole when its release falls
 // after the section ends.

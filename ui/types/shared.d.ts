@@ -133,6 +133,7 @@ interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number
 /** the page's buffer (ui/sound-buffer.js) */
 interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; ready(hand: boolean): number; look(q: { wall: number; behind: number; dry?: number; heard: boolean; rest: boolean }): void }
 interface S88WebApi {
+  readonly engineTag: string;
   memoryMiB?:number;
   /** whether the status that is read was made after the engine's last answer */
   statusOrder?: { answered(): void; fresh(): boolean; runs(): boolean };

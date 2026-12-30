@@ -73,7 +73,7 @@ bool kitHasKick(const Track& tr) {
     for (const Patch& P : tr.kit) {
         if (hasWord(P.name, { "KICK", "BD ", "BASS DRUM", "BOOM SUB" }) || P.name == "BD") return true;
         for (const Op& o : P.ops) {
-            if (o.type == OP_DRUM && (o.wave == DR_KICK808 || o.wave == DR_KICK909)) return true;
+            if (o.type == OP_DRUM && (o.wave == DR_BOOM_KICK || o.wave == DR_CLUB_KICK)) return true;
             if (o.type == OP_SAMPLE && hasWord(o.sampleName, { "KICK", "BD" })) return true;
             if (o.type == OP_BUILT && o.inst.text) {
                 bool ok = false;

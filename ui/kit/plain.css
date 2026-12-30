@@ -47,7 +47,8 @@
 .pl .pl-seg button[aria-pressed=true] { background: #fff; box-shadow: var(--pl-button-edge); color: var(--pl-active-ink) }
 .pl-seg .pl-sign { margin-inline-end: 3px; vertical-align: -3px }
 @media (pointer: coarse) { :root { --unit: 45px; --said: 15px; --tap: var(--unit); --pl-button: var(--unit); --pl-compact: var(--unit) } .pl .pl-b, .pl .pl-seg button { min-width: 45px } }
-.pl-pop { position: fixed; z-index: 50; background: #fff; color: var(--pl-ink); border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 18px); overflow: auto }
+/* a menu lies over every view, full window ones, windows and dialogs too (tests/menu-layer.test.mjs); only a hint lies over it */
+.pl-pop { position: fixed; z-index: 9000; background: #fff; color: var(--pl-ink); border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 18px); overflow: auto }
 .pl-pop hr { border: 0; border-top: 1px solid var(--pl-line); margin: 6px 6px }
 .tempos { display: flex; flex-wrap: wrap; gap: var(--mod); box-sizing: border-box; width: min(calc(var(--six) * 1.5), 94vw - 12px); padding: 6px }
 .tempos > .pl-b { flex: none; width: var(--unit); height: var(--unit); min-height: 0; padding: 0 } .tempos > .rg { flex: 1 1 0 } .tempos > .rg:last-child { flex-basis: 100% }

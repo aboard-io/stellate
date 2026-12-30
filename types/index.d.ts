@@ -5,18 +5,25 @@ import type { Plugin, PluginName, Written } from './plugin.js';
 import type { Shell } from './shell.js';
 import type { Theme } from './theme.js';
 
+/** Mount a zoomable atlas in the specified element or selector. */
 export function createAtlas(el: string | HTMLElement, o: AtlasOptions): Atlas;
 /** Each of these three checks what it is given, freezes it and gives it back */
 export function definePlugin<S extends object = object, const N extends PluginName = PluginName, const C extends Record<string, unknown> = Record<string, unknown>,
   const E extends Record<string, unknown> = Record<string, unknown>>(plugin: Written<S, N, C, E>): Plugin<S, N>;
+/** Validate and freeze a visual theme for an atlas. */
 export function defineTheme(theme: Theme): Theme;
+/** Validate and freeze the controls and layout for an atlas. */
 export function defineShell(shell: Shell): Shell;
 /** (these can be asked for all that a source may be asked for but contents and links) */
 type Full<T> = EditableSource<T> & Required<Pick<Source, 'get' | 'locate' | 'search' | 'watch'>>;
+/** Map a list of records into an atlas data source. */
 export function fromRows<T>(rows: readonly T[], how?: RowMap<T>): Full<readonly T[]>;
+/** Create an atlas source from a root item and its descendants. */
 export function fromTree(root: Item): Full<Item>;
 export function fromTree<T>(root: T, how: TreeMap<T>): Full<T>;
+/** Create a source that loads child items on demand. */
 export function fromPages(children: Source['children'], more?: Partial<Source>): Source;
+/** Connect to a remote atlas source with optional authentication and a custom fetch function. */
 export function fromServer(url: string, o?: { token?: string; fetch?: typeof fetch }): Source;
 /** what is used when nothing is said */
 export const defaults: readonly Plugin[];

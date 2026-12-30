@@ -1,0 +1,66 @@
+# SYNTHBOOK IV.16 — WAVETABLE + FILTER (1981)
+# A table of single waves, each unlike the last, read at a place between two of them: WAVE POS is the place, the LFO scans over
+# it and the envelope throws it forward (TIMBRE). Eight-bit, so the steps are heard; then an analog four-pole filter.
+# @icon studioEast
+# @title Wavetable + Filter Choir
+# @about Warm middle wavetable with slow LFO breath sweep.
+use "east"
+
+track.select track=1
+let r = rack("WAVETABLE + FILTER CHOIR")
+style(r, "east")
+let lfo = lfo2(r, "SCAN LFO", 0.45, 1)
+let env = adsr(r, "ENVELOPE", 180, 900, 0.75)
+let p = module(r, "WAVE POSITION")
+let at = node(p, "at", "NUMBER", {}, {}, {v: "WAVE POS"})
+let scan = node(p, "scan", "GAIN", {in: "LFO"}, {}, {amt: "SCAN"})
+let throw = node(p, "throw", "GAIN", {in: "ENV"}, {}, {amt: "TIMBRE"})
+let s1 = node(p, "s1", "ADD", {}, {}, {})
+let s2 = node(p, "s2", "ADD", {}, {}, {})
+let pos = formula(p, "pos", "min(max(A, 0), 5)", {out: "OUT"})
+set(at, "v", 2.3)
+set(scan, "amt", 0.9)
+set(throw, "amt", 1.5)
+wire(at, s1, 0)
+wire(scan, s1, 1)
+wire(s1, s2, 0)
+wire(throw, s2, 1)
+wire(s2, pos, 0)
+patch(lfo.tri, jack(scan, 0))
+patch(env.out, jack(throw, 0))
+row(r)
+let t = module(r, "WAVETABLE")
+let waves = ["sine(A)", "sine(A) * 0.6 + sine(A * 3) * 0.5", "sine(A + 0.35 * sine(A * 2))", "sine(A * 5 + 0.2 * sine(A)) * (1 - A)", "sine(A + 0.6 * sine(A * 7))", "1 - 2 * A"]
+let sum = ""
+for w in waves as k
+  let f = formula(t, f"wave{k}", w, {})
+  patch(r.keys, jack(f, 0))
+  let g = formula(t, f"near{k}", f"A * max(0, 1 - abs(B - {k}))", {})
+  wire(f, g, 0)
+  wire(pos, g, 1)
+  if k == 0
+    sum = g
+  else
+    let a = node(t, f"sum{k}", "ADD", {}, {}, {})
+    wire(sum, a, 0)
+    wire(g, a, 1)
+    sum = a
+  end
+end
+let bits = formula(t, "bits", "floor(A * 24 + 0.5) / 24", {out: "OUT"})
+wire(sum, bits, 0)
+let vcf = ladder(r, "VCF")
+let vca = amp(r, "VCA")
+set("vcf.cut", "b", 8)
+set("vcf.a1", "b", 10)
+set("envelope.r", "v", 350)
+patch(jack(bits, 0), vcf.input)
+patch(env.out, vcf.cv1)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+design.whole id="wavetable"
+play(r, 2500)
+patch.value key="gain" value=0.00
+pattern.length value=16
+note.add notes=[[0, "A3", 6], [0, "E4", 6], [8, "F3", 6], [8, "C4", 6]]

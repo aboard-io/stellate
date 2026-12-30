@@ -49,6 +49,18 @@ const put = (/** @type {any} */ song, /** @type {number} */ t, /** @type {string
 let turn = 0; /** (the one being made, so that a second press goes on from it) @type {{ t: number, id: string } | null} */ let coming = null;
 /** instrument ID put on the track that WHERE says of the song as it is by then @param {string} id @param {(song: any) => { t: number, ops: any[] } | null} where @param {string} label @param {number} t */
 const load = async (id, where, label, t) => {
+  const kit = window.S88InstrumentKit;
+  if (Object.hasOwn(kit.instrumentRegistry,id)) {
+    ++turn;
+    const w = where(M.song);
+    if (!w) return refuse(msg('rack-preset-no-track'));
+    const base = O.applyAll(M.song,w.ops);
+    const entry = kit.instrumentRegistry[id];
+    if (!entry) return false;
+    const instrument = kit.createInstrument(entry.spec);
+    const ops = window.S88Hosts.soundOps(base,w.t,{patch:{instrument}});
+    return ops.length ? window.S88Doc.dispatch([...w.ops,...ops],{label}) : refuse(msg('rack-preset-room'));
+  }
   const my = ++turn, song = M.song.id; coming = { t, id }; A.rackError = '';
   try {
     const x = await made(id); if (my !== turn || M.song.id !== song) return false; if (typeof x === 'string') return refuse(x);

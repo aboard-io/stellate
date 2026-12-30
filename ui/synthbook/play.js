@@ -294,13 +294,13 @@ async function opsOf(record, set, song, t) {
     return root.S88SynthbookLab.mount(song, t, rack, page, sheet);
   }
   let first;
-  if (layer(name)) first = [O().set(['tracks', t, 'mode'], 0), O().set(['tracks', t, 'patch'], (await bare(name)).tracks[0].patch)];
+  if (layer(name)) first = [O().set(['tracks', t, 'mode'], 0), O().replaceSound(['tracks', t, 'patch'], (await bare(name)).tracks[0].patch)];
   else if (name.startsWith('thing:')) first = root.S88Hosts.mountOps(song, t, 'tabletop', { state: tableOf(name) });
   else first = await root.S88SoundKinds.itemOps(t, root.S88Library.get(name));
   if (typeof first === 'function') first = first(song);
   const there = O().applyAll(song, first), done = machine(name) ? turn(there, all, t) : put(there, all, t);
-  // (a dial is a value inside what was just put there: only the track is written once more)
-  return done === there ? first : [...first, O().set(['tracks', t], done.tracks[t])];
+  // Dials edit only their own settings on the newly loaded track.
+  return first.concat(O().diff(there.tracks[t], done.tracks[t], ['tracks', t]));
 }
 /** the settings a source declares */
 async function settings(name, set = {}) {

@@ -3,11 +3,11 @@
 // defaults). validate(song) lists what is wrong; checkOp(doc, op) checks one op before the store applies it; migrate(song)
 // brings any version up to the current one, purely (the input is never touched), and is idempotent. Defines
 // window.S88Schema (and module.exports in node: build(M) from model.js).
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
 const NM = () => root.S88Names || require('./names.js'); // (what a new scene is called: names.js)
 const TYPES = root.S88SubTypes || require('./sub-types.js'); // (the types of SUB)
-/** @param {any} M the model (model.js): its lists and limits */
+/** @param {S88Model} M the model (model.js): its lists and limits */
 function build(M) {
   const S = /** @type {S88SchemaApi} */ ({});
   // ===================================================================== the builders
@@ -19,18 +19,19 @@ function build(M) {
   const bit = (def = 0) => ({ t: 'int', min: 0, max: 1, def, bool: true });
   /** @type {(max: number, def?: string) => StrNode} */
   const str = (max, def = '') => ({ t: 'str', max, def });
-  /** @type {(list: any[], def?: any) => EnumNode} */
+  /** @type {(list: readonly unknown[], def?: unknown) => EnumNode} */
   const oneOf = (list, def) => ({ t: 'enum', list, def: def === undefined ? list[0] : def });
   /** @type {(fields: Record<string, SchemaNode>, o?: { req?: string[]; open?: boolean; each?: SchemaNode }) => ObjNode} */
   const obj = (fields, o = {}) => Object.assign({ t: /** @type {const} */ ('obj'), fields }, o);
-  /** @type {(item: SchemaNode, min: number, max: number, o?: Record<string, any>) => ArrNode} */
+  /** @type {(item: SchemaNode, min: number, max: number, o?: Partial<SchemaBase>) => ArrNode} */
   const arr = (item, min, max, o = {}) => Object.assign({ t: /** @type {const} */ ('arr'), item, min, max }, o);
-  /** @type {(def?: any) => AnyNode} */
+  /** @type {(def?: unknown) => AnyNode} */
   const any = (def) => ({ t: 'any', def });
   /** @type {(...alts: SchemaNode[]) => OrNode} */
-  const either = (...alts) => ({ t: 'or', alts, def: alts[0].def });
+  const either = (...alts) => ({ t: 'or', alts, def: alts[0]?.def });
   /** @type {<N extends SchemaNode>(x: N) => N} */
   const nul = x => Object.assign({}, x, { nullable: true });
+  const MIN_VERSION = M.SONG_MIN_VERSION, VERSION = M.SONG_VERSION;
   const WIDE = 1e7, maxB = M.MAX_BUSES || 16;
   S.T = { int, num, bit, str, oneOf, obj, arr, any, either, nul };
 
@@ -63,7 +64,7 @@ function build(M) {
       round: num(0, 1, 0), bounce: num(0, 12, 0), swoop: num(0, 12, 0), apart: num(0, 100, 0), cackle: num(0, 1, 0), speed: num(0.25, 4, 1), tail: num(0, 4000, 0),
       fewest: int(1, 4, 1), buzz: bit(0), unvoiced: bit(0),
       press: num(0, 1, 0), growl: num(0, 100, 0), whistle: num(0, 100, 0), flip: num(0, 7, 0), cubeReg: num(-24, 24, 0), snap: bit(0), scat: bit(0) })),
-    engine: int(0, 6, M.SING_DEFAULTS.engine), seng: arr(int(-1, 5, -1), 0, 4),
+    engine: int(0, 6, M.SING_DEFAULTS.engine ?? 6), seng: arr(int(-1, 5, -1), 0, 4),
     glottis: int(0, 1, 0), len: num(0, 19, 0), rd: num(0.3, 2.7, 0.8), effort: num(0, 100, 50), singRing: num(0, 100, 15),
     open: num(-100, 100, 0), tongue: num(-100, 100, 0), nasal: num(0, 100, 0), growl: num(0, 100, 0), fry: num(0, 100, 0), vibRate: num(3, 9, 5.5), vibDelay: num(0, 2000, 250), style: num(0, 9, 0),
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
@@ -79,6 +80,7 @@ function build(M) {
     drive: int(0, 4, 0), rule: int(0, 1, 0), wrapX: bit(0), wrapY: bit(0), wrapZ: bit(0), originX: num(-127, 127, 0), originY: num(-127, 127, 0), originZ: num(-127, 127, 0),
     // FM6 and FM4 (section 70): the voice as its single-voice file's numbers (ui/os/core/fm.js)
     fm: arr(int(0, 127, 0), 0, 160),
+    fmWave: arr(int(0, 8, 0), 6, 6), fmDb: bit(), // FM6 only, outside the SysEx voice
     // SAMPLE (section 31): COARSE semitones; ROOT the key it plays at its own pitch (-1 the sample's own); a chop it carries (frames; slice -2: BY KEY)
     coarse: int(-48, 48, 0), root: int(-1, 127, -1), slices: nul(arr(int(0, 1e8, 0), 0, 33)),
     // the vintage sample path (section 62): INTERP 0 NONE, 1 LINEAR, 2 CUBIC (missing), 3 GAUSS, 4 SINC; CODEC 0 NONE, 1 BLOCK 4,
@@ -119,7 +121,7 @@ function build(M) {
     pts: arr(arr(int(-100, 1000, 0), 3, 3), 0, 16), skew: num(-100, 100, 0), wait: num(0, 10000, 0), once: bit(0), share: bit(0) });
   // a route: a source (M.MOD_SRCS: 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE), a destination by name (M.DESTS; an older song's number reads as
   // the name it always was: M.destId), an amount
-  const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(Object.assign(oneOf(M.DESTS ? M.DESTS.map((/** @type {any} */ x) => x.id) : ['OFF'], 'OFF'), { also: (/** @type {any} */ v) => typeof v === 'string' && !!M.destOf?.(v) }), int(0, 24, 0)), amt: num(-100, 100, 0),
+  const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(Object.assign(oneOf(M.DESTS ? M.DESTS.map(x => x.id) : ['OFF'], 'OFF'), { also: (/** @type {unknown} */ v) => typeof v === 'string' && !!M.destOf?.(v) }), int(0, 24, 0)), amt: num(-100, 100, 0),
     via: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0) }); // (via: a second source the amount is scaled by, section 31)
   // an insert slot (a track's, a bus's, a pad strip's). key, keyPad, keyHp (section 35): what a COMPRESSOR or NOISE
   // GATE listens to: -1 the track itself, or another track (by index; keyPad -1 the whole track, 0..15 one pad of a kit);
@@ -143,23 +145,29 @@ function build(M) {
     levels: motion, splits: motion, rate: num(0, 20, 1),
     levelDepth: num(-100, 100, 0), splitDepth: num(-100, 100, 0)
   }), 0, 54);
+  const pluginMacroBind = obj({ paramId: int(0, 0xFFFFFFFF, 0), name: str(48, ''), lo: num(0, 1, 0), hi: num(0, 1, 1) });
   const plugin = obj({
-      slot: int(0, 3, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
+      slot: int(0, 14, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
       format: oneOf(['CLAP', 'AU', 'VST3', 'NONE'], 'CLAP'), isInstrument: bit(0), bypass: bit(0),
       latencySamples: int(0, 65535, 0), macros: arr(num(0, 1, 0.5), 0, 8), macroNames: arr(str(32, ''), 0, 8),
-      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
+      macroMap: arr(nul(pluginMacroBind), 0, 8),
+      stateRef: str(96, ''),
+      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), frozenHash: str(96, ''), preferFreeze: bit(0),
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true });
   const insert = obj({ ext:plugin, cell: int(0, 14, 0), rack: bit(0), // (rack: it came with the track's rack, and goes with it)
     send: int(0, 3, 0), threshold: num(-60, 0, -24), hears: bit(),
     pattern: int(0, 65535, 4369), length: int(1, 16, 16), sendSteps: arr(int(0,3,0),0,16),
-    type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
+    type: oneOf(M.INSERT_TYPES.map(t => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
     gain: num(-40, 40, 0), sync: int(-1, 1, -1), div: int(0, 12, 0), // (gain: dB on what it adds, a preset's trim or a send's; sync, div: an echo's TIME free at 0, a chorus's RATE a division at 1; -1 as the effect has it)
     key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
     rows: arr(str(480, ''), 0, 8), // Beatlab lanes and slice order
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
+  // Looplab.h: each deck's playback gain is a percentage of the recorded signal.
+  const loopParams = arr(num(0,100,50),0,M.INSERT_CAPACITY), loopGain = num(0,150,75);
+  const gains = [5,17,29,41];
 
   // @handbook insert-chains
   // A track, each drum pad, each bus and the master mix can own an effects grid.
@@ -275,7 +283,8 @@ function build(M) {
   const far = int(-1e9, 1e9, 0);
   S.span = obj({ s: int(0, 255, 0), len: int(1, 256, 1), name: str(16, ''), on: bit(0), more: bit(0), at: far, loop: int(1, 1e6, 16), src: int(0, 255, 0), plays: int(0, 1e9, 0), stop: far, nat: far, rest: far, of: int(1, 1e9, 1), die: arr(far, 4, 4), mute: arr(far, 0, 512) }, { req: ['s', 'len'] });
   // the music of a clip whole, as a pattern has it. (Where every time round was edited by hand it is as long as all of them)
-  const long = (/** @type {any} */ node, /** @type {any} */ more) => obj({ ...node.fields, ...more }, { req: node.req });
+  /** @param {ObjNode} node @param {Record<string, SchemaNode>} more @returns {ObjNode} */
+  const long = (node, more) => obj({ ...node.fields, ...more }, node.req ? { req: node.req } : {});
   S.source = obj({ len: int(1, 1e6, 16), notes: arr(long(S.note, { s: int(0, 1e6, 0) }), 0, 65536), mangles: arr(S.mangle, 0, 16), lanes: arr(long(S.lane, { vals: arr(int(-1, 127, -1), 0, 1e6) }), 0, 32),
     subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
   const flagBool = either(bit(0), oneOf([true, false], false));
@@ -315,9 +324,15 @@ function build(M) {
     }, { open: true })),
   }, { req: ['name', 'len', 'notes'] });
   S.source.fields.transform = S.pattern.fields.transform;
-  { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
+  {
+    const f = S.pattern.fields;
+    /** @type {Record<string, SchemaNode>} */
+    const own = {};
+    for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) { const fk = f[k]; if (fk) own[k] = fk; }
+    f.units = obj({}, { open: true, each: obj(own) });
+  } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
-  S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
+  S.subsOverlap = (/** @type {SubRect} */ a, /** @type {SubRect} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the
   // kernel refused the band's build and BUILD did nothing: the flake 'built: undefined')
   // an alternate tuning (2b.4): a Scala scale laid on the keys (Model.h's tuningTable); null or missing: equal temperament
@@ -396,7 +411,7 @@ function build(M) {
     cueSend: arr(num(0, 1, 0), 0, 2),
     extPlugins: arr(plugin, 0, 4),
   }, { req: ['name', 'mode', 'patterns'] });
-  { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
+  { const f = S.track.fields, uNode = f.units; if (uNode && uNode.t === 'obj' && uNode.each && uNode.each.t === 'obj') { const u = uNode.each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) { const fk = f[k]; if (fk) u[k] = fk; } } }
   // ---- a bus (docs/machine/mixer.md): what tracks play into and send to, a strip of its own: effects, EQ, level, pan, sends, mute, solo
   S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
     mute: bit(0), solo: bit(0), joins, inserts: arr(insert, 0, WIDE), eq: eqS }, { req: ['name'] });
@@ -410,7 +425,7 @@ function build(M) {
   // voicing: the composer's notes, semitones from the root at C4 (decimals: between two); addBass: the root doubled below; pedal: a held bass
   // note under this chord and span - 1 after it (theory.js, "the chord as the composer voices it")
   /** a chord's kind: a short name, or its notes over the root, "0 4 7 10 13" (ui/os/music/chord-kinds.js) */
-  S.kind = { t: 'kind', list: S.QUALS, def: 'MAJ', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.chordTones(v) };
+  S.kind = { t: 'kind', list: S.QUALS, def: 'MAJ', ok: (/** @type {unknown} */ v) => typeof v === 'string' && !!M.chordTones(v) };
   S.chord = obj({ deg: str(6, 'I'), root: str(8, ''), q: S.kind, inv: int(0, 11, 0), bass: str(8, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
     voicing: arr(num(-48, 48, 0), 0, 12), addBass: bit(0), pedal: nul(obj({ note: str(8, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
@@ -501,8 +516,8 @@ function build(M) {
   }));
   S.song = obj({
     rhythms:arr(beatGrid,0,64),
-    v: int(1, 5, 5), name: str(24, 'UNTITLED'), note: str(2000, ''), id: str(64, ''), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
-    scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), ref: nul(obj({ n: int(0, 127, 69), hz: num(8, 12600, 440) })), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    v: int(MIN_VERSION, VERSION, VERSION), name: str(24, 'UNTITLED'), note: str(2000, ''), id: str(64, ''), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
+    scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {unknown} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), ref: nul(obj({ n: int(0, 127, 69), hz: num(8, 12600, 440) })), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells
     play: nul(obj({ amount: num(0, 100, 50), phrases: arr(num(0, 160000, 0), 0, 1024), tune: arr(arr(num(0, 160000, 0), 2, 2), 0, 1024), loud: arr(arr(num(0, 160000, 0), 0, 4096), 0, maxT) })),
     score: nul(obj({
@@ -529,7 +544,7 @@ function build(M) {
       copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
-      modelD: any(null), drone: any(null), builder: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
+      mono3: any(null), drone: any(null), builder: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
@@ -612,13 +627,18 @@ function build(M) {
     transformLinks: arr(S.transformLink, 0, 64),
   }, { req: ['tracks'] });
 
+  /** @param {unknown} x @returns {x is object} */
+  const isObj = x => x != null && typeof x === 'object' && !Array.isArray(x);
+
   // ===================================================================== the schema at a path
   S.at = (path, node = S.song) => {
+    /** @type {SchemaNode | null} */
     let n = node;
     for (const k of path) {
       if (!n) return null;
-      if (n.t === 'or') n = n.alts.find(a => a.t === 'obj' || a.t === 'arr') || n.alts[0];
-      if (n.t === 'obj') n = n.fields[k] || n.each || any(); // (a field the schema does not name: what each is, or anything)
+      if (n.t === 'or') n = n.alts.find(a => a.t === 'obj' || a.t === 'arr') || n.alts[0] || null;
+      if (!n) return null;
+      if (n.t === 'obj') n = n.fields[String(k)] || n.each || any(); // (a field the schema does not name: what each is, or anything)
       else if (n.t === 'arr') n = n.item;
       else if (n.t === 'any') return any();
       else return null;
@@ -629,13 +649,18 @@ function build(M) {
   S.def = n => {
     if (!n) return undefined;
     if (n.nullable) return n.def === undefined ? undefined : JSON.parse(JSON.stringify(n.def));
-    if (n.t === 'obj') { const o = /** @type {Record<string, any>} */ ({}); for (const [k, f] of Object.entries(n.fields)) { const d = S.def(f); if (d !== undefined && d !== null) o[k] = d; } return o; }
+    if (n.t === 'obj') {
+      const o = {};
+      for (const [k, f] of Object.entries(n.fields)) { const d = S.def(f); if (d !== undefined && d !== null) Reflect.set(o, k, d); }
+      return o;
+    }
     if (n.t === 'arr') return n.min ? Array.from({ length: n.min }, () => S.def(n.item)) : [];
     return n.def === undefined ? undefined : JSON.parse(JSON.stringify(n.def));
   };
 
   // ===================================================================== validation
-  const typeOk = (/** @type {any} */ n, /** @type {any} */ v) => {
+  /** @param {SchemaNode} n @param {unknown} v @returns {boolean} */
+  const typeOk = (n, v) => {
     switch (n.t) {
       case 'int': return typeof v === 'number' && Number.isInteger(v) && v >= n.min && v <= n.max;
       case 'num': return typeof v === 'number' && isFinite(v) && v >= n.min && v <= n.max;
@@ -645,7 +670,8 @@ function build(M) {
       default: return true;
     }
   };
-  const show = (/** @type {any} */ v) => { const s = JSON.stringify(v); return s && s.length > 40 ? s.slice(0, 40) + '…' : s; };
+  /** @param {unknown} v */
+  const show = v => { const s = JSON.stringify(v); return s && s.length > 40 ? s.slice(0, 40) + '…' : s; };
   S.check = (n, v, path = [], errs = []) => {
     if (errs.length > 40) return errs;
     if (v === undefined) return errs;
@@ -654,52 +680,61 @@ function build(M) {
     if (n.t === 'any') return errs;
     if (n.t === 'obj') {
       if (typeof v !== 'object' || Array.isArray(v)) { errs.push(path.join('.') + ': not an object'); return errs; }
-      for (const k of n.req || []) if (v[k] === undefined) errs.push(path.concat(k).join('.') + ': missing');
-      for (const [k, f] of Object.entries(n.fields)) S.check(f, v[k], path.concat(k), errs);
-      if (n.each) for (const k in v) if (!n.fields[k]) S.check(n.each, v[k], path.concat(k), errs);
+      if (n === insert && n.fields.type && !typeOk(n.fields.type, Reflect.get(v,'type'))) {
+        errs.push(path.join('.') + ': unsupported effect ' + Reflect.get(v,'type'));
+        return errs;
+      }
+      for (const k of n.req || []) if (Reflect.get(v, k) === undefined) errs.push(path.concat(k).join('.') + ': missing');
+      for (const [k, f] of Object.entries(n.fields)) {
+        const field = n === insert && k === 'p' && Reflect.get(v,'type') === 'LOOPLAB' ? loopParams : f;
+        S.check(field, Reflect.get(v, k), path.concat(k), errs);
+      }
+      if (n.each) for (const k in v) if (!n.fields[k]) S.check(n.each, Reflect.get(v, k), path.concat(k), errs);
       return errs;
     }
     if (n.t === 'arr') {
       if (!Array.isArray(v)) { errs.push(path.join('.') + ': not a list'); return errs; }
       if (v.length < n.min || v.length > n.max) errs.push(path.join('.') + `: ${v.length} items (${n.min} to ${n.max})`);
-      v.forEach((x, i) => S.check(n.item, x, path.concat(i), errs));
+      v.forEach((x, i) => S.check(n === loopParams && gains.includes(i) ? loopGain : n.item, x, path.concat(i), errs));
       return errs;
     }
     if (!typeOk(n, v)) errs.push(path.join('.') + ': ' + show(v) + (n.t === 'enum' ? ' is not one of ' + show(n.list) : n.t === 'kind' ? ' is no name and no notes written out, as in 0 4 7' : n.t === 'str' ? ` (text up to ${n.max})` : ` (${n.t} ${n.min} to ${n.max})`));
     return errs;
   };
   // what must hold across fields: references point at things that are there. In four parts, each with its own kind of thing
-  /** @param {any} s @param {string[]} errs */
+  /** @param {SongData | RawSong} s @param {string[]} errs */
   const ownTheory = (s, errs) => {
     const th = s.theory;
-    if (th?.own !== undefined) {
+    if (th && isObj(th) && Reflect.get(th, 'own') !== undefined) {
+      const own = Reflect.get(th, 'own');
       const W = root.S88World || require('../music/world.js');
       const seen = new Set();
-      if (!Array.isArray(th.own) || th.own.length > 5) errs.push('theory.own: expected up to five records');
-      else for (const x of th.own) {
+      if (!Array.isArray(own) || own.length > 5) errs.push('theory.own: expected up to five records');
+      else for (const x of own) {
         if (!W.valid(x) || seen.has(x.id)) { errs.push('theory.own: invalid or repeated record'); break; }
         seen.add(x.id);
         const kind = W.sort(x);
-        const slots = ['rhythm', 'guide', 'scale', 'tuning', 'example'].filter(k => th[k] === x.id);
+        const slots = ['rhythm', 'guide', 'scale', 'tuning', 'example'].filter(k => Reflect.get(th, k) === x.id);
         if (!slots.length || slots.some(k => (k === 'guide' ? 'rhythm' : k) !== kind)) {
           errs.push('theory.own: wrong id for ' + kind);
         }
       }
     }
   };
-  /** @param {any} t @param {number} i @param {string[]} errs */
+  /** @param {Track} t @param {number} i @param {string[]} errs */
   const trackHolds = (t, i, errs) => {
     // A scalar edit has to satisfy the selected instrument, even if a different
     // instrument uses the same name with a wider range.
-    const checkPatch = (/** @type {any} */ p, /** @type {string} */ path) => {
+    /** @param {Patch | null | undefined} p @param {string} path */
+    const checkPatch = (p, path) => {
       // FORMANT shares cons and can use 127. A Singer stops at 100.
       if (Array.isArray(p?.ops)) for (const o of p.ops) {
-        if (o?.type === 'VOICE' && o.engine === 6 && o.cons > 100)
+        if (o?.type === 'VOICE' && o.engine === 6 && (o.cons ?? 0) > 100)
           errs.push(path + '.cons: expected 0 to 100');
       }
       if (!p?.instrument) return;
       const { id, family, controls } = p.instrument;
-      const def = Object.hasOwn(M.INSTRUMENTS, id) && M.INSTRUMENTS[id];
+      const def = Object.hasOwn(M.INSTRUMENTS, id) ? M.INSTRUMENTS[id] : undefined;
       if (!def || family !== def.family || !controls) {
         errs.push(path + ': unknown or incomplete instrument');
         return;
@@ -707,25 +742,32 @@ function build(M) {
       if (['ops','algo','n9Mat','n9Input'].some(k => k in p)) errs.push(path + ': an instrument cannot also have an operator graph');
       for (const key of Object.keys(controls)) if (!Object.hasOwn(def.limits, key)) errs.push(path + ': unknown control ' + key);
       for (const key of Object.keys(def.limits)) {
-        const [lo, hi] = def.limits[key], value = controls[key];
-        if (!Number.isInteger(value) || value < lo || value > hi) errs.push(path + '.instrument.controls.' + key + ': expected ' + lo + ' to ' + hi);
+        const bounds = def.limits[key];
+        if (!bounds) continue;
+        const [lo, hi] = bounds, value = controls[key];
+        if (value === undefined || !Number.isInteger(value) || value < lo || value > hi) errs.push(path + '.instrument.controls.' + key + ': expected ' + lo + ' to ' + hi);
       }
     };
-    const sound = (/** @type {any} */ s, /** @type {string} */ prefix) => {
+    /** @param {{ patch?: Patch | null; kit?: (Patch | null)[] | null } | null | undefined} s @param {string} prefix */
+    const sound = (s, prefix) => {
       checkPatch(s?.patch, prefix + '.patch');
-      if (Array.isArray(s?.kit)) s.kit.forEach((/** @type {any} */ p, /** @type {number} */ k) => checkPatch(p, prefix + '.kit.' + k));
+      if (Array.isArray(s?.kit)) s.kit.forEach((p, k) => checkPatch(p, prefix + '.kit.' + k));
     };
     sound(t, 'tracks.' + i);
-    if (Array.isArray(t.sounds)) t.sounds.forEach((/** @type {any} */ s, /** @type {number} */ k) => sound(s, 'tracks.' + i + '.sounds.' + k));
+    if (Array.isArray(t.layers)) t.layers.forEach((s,k)=>sound({patch:s.patch??null},'tracks.'+i+'.layers.'+k));
+    if (Array.isArray(t.sounds)) t.sounds.forEach((s, k) => sound(s, 'tracks.' + i + '.sounds.' + k));
     if (t.cur != null && t.cur >= t.patterns.length) errs.push(`tracks.${i}.cur: ${t.cur} of ${t.patterns.length} patterns`);
-    if (t.host?.id === 'tabletop' && t.host.state?.things?.length > 64) errs.push(`tracks.${i}.host.state.things: ${t.host.state.things.length} things, and a table holds 64`);
+    if (t.host?.id === 'tabletop') {
+      const things = isObj(t.host.state) ? Reflect.get(t.host.state, 'things') : null;
+      if (Array.isArray(things) && things.length > 64) errs.push(`tracks.${i}.host.state.things: ${things.length} things, and a table holds 64`);
+    }
     if (t.mode === 3 && !Array.isArray(t.kit)) errs.push(`tracks.${i}.kit: a drum track without a kit`);
   };
-  /** @param {any[]} patterns @param {number} i @param {string[]} errs */
+  /** @param {readonly Pattern[]} patterns @param {number} i @param {string[]} errs */
   const patternsHold = (patterns, i, errs) => {
-    patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && p.lanes || []).forEach((/** @type {any} */ l, /** @type {any} */ j) => { if (l && Array.isArray(l.vals) && l.vals.length !== (l.steps||p.len)) errs.push(`tracks.${i}.patterns.${k}.lanes.${j}: ${l.vals.length} values for ${l.steps||p.len} steps`); }));
+    patterns.forEach((p, k) => (p && p.lanes || []).forEach((l, j) => { if (l && Array.isArray(l.vals) && l.vals.length !== (l.steps||p.len)) errs.push(`tracks.${i}.patterns.${k}.lanes.${j}: ${l.vals.length} values for ${l.steps||p.len} steps`); }));
     // SUBs: inside the pattern, rows in order, the shown variant there, none over another
-    patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && Array.isArray(p.subs) ? p.subs : []).forEach((/** @type {any} */ u, /** @type {any} */ j) => {
+    patterns.forEach((p, k) => (p && Array.isArray(p.subs) ? p.subs : []).forEach((u, j) => {
       if (!u || !Array.isArray(u.vars)) return;
       const at = `tracks.${i}.patterns.${k}.subs.${j}`;
       // Shortening a pad hides its tail until it is lengthened again.
@@ -733,50 +775,45 @@ function build(M) {
       if (u.s + u.len > limit) errs.push(`${at}: steps ${u.s} to ${u.s + u.len - 1} past the pattern's ${limit}`);
       if (u.lo > u.hi) errs.push(`${at}: rows ${u.lo} to ${u.hi}`);
       if ((u.sel || 0) >= u.vars.length) errs.push(`${at}.sel: ${u.sel} of ${u.vars.length} variants`);
-      p.subs.forEach((/** @type {any} */ o, /** @type {any} */ m) => { if (m > j && o && S.subsOverlap(u, o)) errs.push(`${at}: over SUB ${m}`); });
+      (p.subs || []).forEach((o, m) => { if (m > j && o && S.subsOverlap(u, o)) errs.push(`${at}: over SUB ${m}`); });
     }));
   };
-  /** @param {any} s @param {string[]} errs */
+  /** @param {SongData | RawSong} s @param {string[]} errs */
   const formHolds = (s, errs) => {
-    const nT = s.tracks.length, ids = new Set();
-    (s.scenes || []).forEach((/** @type {any} */ sc, /** @type {any} */ k) => {
+    /** @type {Track[]} */
+    const tracks = Array.isArray(s.tracks) ? s.tracks : [];
+    /** @type {Scene[]} */
+    const scenes = Array.isArray(s.scenes) ? s.scenes : [];
+    /** @type {Section[]} */
+    const sections = Array.isArray(s.sections) ? s.sections : [];
+    /** @type {Prog[]} */
+    const progs = Array.isArray(s.progs) ? s.progs : [];
+    /** @type {{ id: string }[]} */
+    const markers = Array.isArray(Reflect.get(s, 'markers')) ? Reflect.get(s, 'markers') : [];
+    const nT = tracks.length, ids = new Set();
+    scenes.forEach((sc, k) => {
       if (!sc) return;
       if (ids.has(sc.id)) errs.push(`scenes.${k}: the id ${sc.id} twice`); ids.add(sc.id);
       if ((sc.pats || []).length > nT) errs.push(`scenes.${k}: longer than the tracks`);
-      (sc.pats || []).forEach((/** @type {any} */ p, /** @type {any} */ t) => { if (p >= 0 && s.tracks[t] && p >= s.tracks[t].patterns.length) errs.push(`scenes.${k}.pats.${t}: pattern ${p} of ${s.tracks[t].patterns.length}`); });
+      (sc.pats || []).forEach((p, t) => { const tr = tracks[t]; if (p >= 0 && tr?.patterns && p >= tr.patterns.length) errs.push(`scenes.${k}.pats.${t}: pattern ${p} of ${tr.patterns.length}`); });
     });
-    (s.sections || []).forEach((/** @type {any} */ x, /** @type {any} */ k) => { if (x && !ids.has(x.scene)) errs.push(`sections.${k}: no scene ${x.scene}`); });
-    (s.sections || []).forEach((/** @type {any} */ x, /** @type {any} */ k) => (x && x.pc || []).forEach((/** @type {any} */ v, /** @type {any} */ t) => {
+    sections.forEach((x, k) => { if (x && !ids.has(x.scene)) errs.push(`sections.${k}: no scene ${x.scene}`); });
+    sections.forEach((x, k) => (x && x.pc || []).forEach((v, t) => {
       if (t >= nT) errs.push(`sections.${k}.pc: longer than the tracks`);
-      else if (v > ((s.tracks[t] && s.tracks[t].sounds) || []).length) errs.push(`sections.${k}.pc.${t}: sound ${v} of ${((s.tracks[t] && s.tracks[t].sounds) || []).length}`);
+      else if (v > ((tracks[t] && tracks[t].sounds) || []).length) errs.push(`sections.${k}.pc.${t}: sound ${v} of ${((tracks[t] && tracks[t].sounds) || []).length}`);
     }));
-    (s.sections || []).forEach((/** @type {Section} */ x, /** @type {number} */ k) => {
+    sections.forEach((x, k) => {
       if (Array.isArray(x?.vowel) && x.vowel.length > nT) errs.push(`sections.${k}.vowel: longer than the tracks`);
     });
-    if (s.curScene != null && s.curScene >= (s.scenes || []).length) errs.push(`curScene: ${s.curScene} of ${(s.scenes || []).length}`);
-    const pids = new Set((s.progs || []).map((/** @type {any} */ x) => x.id));
-    if (pids.size !== (s.progs || []).length) errs.push('progs: an id twice');
-    (s.scenes || []).forEach((/** @type {any} */ sc, /** @type {any} */ k) => { if (sc && sc.prog && !pids.has(sc.prog)) errs.push(`scenes.${k}.prog: no sequence ${sc.prog}`); });
+    if (s.curScene != null && s.curScene >= scenes.length) errs.push(`curScene: ${s.curScene} of ${scenes.length}`);
+    const pids = new Set(progs.map(x => x.id));
+    if (pids.size !== progs.length) errs.push('progs: an id twice');
+    scenes.forEach((sc, k) => { if (sc && sc.prog && !pids.has(sc.prog)) errs.push(`scenes.${k}.prog: no sequence ${sc.prog}`); });
     const mids = new Set();
-    (s.markers || []).forEach((/** @type {any} */ mk, /** @type {any} */ k) => { if (!mk) return; if (mids.has(mk.id)) errs.push(`markers.${k}: the id ${mk.id} twice`); mids.add(mk.id); });
+    markers.forEach((mk, k) => { if (!mk) return; if (mids.has(mk.id)) errs.push(`markers.${k}: the id ${mk.id} twice`); mids.add(mk.id); });
   };
-  // Check before fold or fill can shorten an incoming list.
-  S.inputError = s => {
-    if (!Array.isArray(s?.tracks)) return '';
-    if (s.tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
-    if (s.labs?.fourth) return 'Unknown instrument host fourth';
-    let room = false;
-    for (const tr of s.tracks) {
-      const host = tr?.host;
-      if (!host) continue;
-      if (M.hosts && !M.hosts.known(host.id)) return 'Unknown instrument host ' + host.id;
-      if (host.id !== 'tabletop') continue;
-      if (room) return 'A song has only one Room';
-      if (host.state?.things?.length > 64) return 'The Room holds 64 things at most';
-      room = true;
-    }
-    return '';
-  };
+  // Check before fold or fill can shorten an incoming list. Reject retired pre-v2 and unsupported future song formats.
+  S.inputError = M.songInputError;
   /** @param {SongData | RawSong} s @param {Path} path @returns {{ inserts?: Insert[]; joins?: LabJoin[] } | undefined} */
   function insertOwner(s, path) {
     if (path[0] === 'mix') return s.mix;
@@ -811,7 +848,9 @@ function build(M) {
     if (problem) errs.push(problem);
     ownTheory(s, errs);
     gridsHold(s,errs);
-    s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
+    /** @type {Track[]} */
+    const tracks = s.tracks;
+    tracks.forEach((t, i) => {
       if (!t || !Array.isArray(t.patterns)) return;
       trackHolds(t, i, errs); patternsHold(t.patterns, i, errs);
     });
@@ -892,28 +931,34 @@ function build(M) {
       if (errs.length === before) rightGrid.add(s.mix);
     }
   }
-  /** what the form was found right with: its lists themselves, and how many patterns and sounds each track has @type {any[] | null} */
+  /** what the form was found right with: its lists themselves, and how many patterns and sounds each track has @type {unknown[] | null} */
   let form = null;
-  /** @param {any} s @returns {any[]} */
+  /** @param {SongData | RawSong} s @returns {unknown[]} */
   const formOf = s => {
-    const of = [s.scenes, s.sections, s.progs, s.markers, s.curScene];
-    for (const t of s.tracks) of.push(t?.patterns?.length, t?.sounds?.length);
+    /** @type {unknown[]} */
+    const of = [s.scenes, s.sections, s.progs, Reflect.get(s, 'markers'), s.curScene];
+    /** @type {Track[]} */
+    const tracks = Array.isArray(s.tracks) ? s.tracks : [];
+    for (const t of tracks) of.push(t?.patterns?.length, t?.sounds?.length);
     return of;
   };
   // The same, of a song that nobody writes in (the store's). What was right and is the same object is right still, so
   // one value costs what it touched, and not the song
   S.holds = s => {
-    const errs = /** @type {string[]} */ ([]);
+    /** @type {string[]} */
+    const errs = [];
     if (!s || !Array.isArray(s.tracks)) return errs;
     const problem = S.inputError(s);
     if (problem) errs.push(problem);
     ownTheory(s, errs);
     gridsHoldCached(s, errs);
-    s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
+    /** @type {Track[]} */
+    const tracks = s.tracks;
+    tracks.forEach((t, i) => {
       if (!t || !Array.isArray(t.patterns)) return;
       trackHolds(t, i, errs);
       if (right.has(t.patterns)) return;
-      const from = errs.length, fresh = t.patterns.filter((/** @type {any} */ p) => p && !right.has(p));
+      const from = errs.length, fresh = t.patterns.filter(p => p && !right.has(p));
       patternsHold(fresh, i, errs);
       if (errs.length === from) { for (const p of fresh) right.add(p); right.add(t.patterns); return; }
       // (said with the numbers they have in the song)
@@ -928,44 +973,266 @@ function build(M) {
   };
   S.validate = song => S.invariants(song, S.check(S.song, song, []));
   // an op is checked where it lands: its value against the schema there (the whole song's invariants are checked after)
-  S.checkOp = (doc, op) => {
-    const errs = /** @type {string[]} */ ([]);
+  /** @param {unknown} rootObj @param {Path} path @returns {unknown} */
+  const getAt = (rootObj, path) => {
+    let cur = rootObj;
+    for (const k of path) {
+      if (cur == null || typeof cur !== 'object') return undefined;
+      cur = Reflect.get(cur, k);
+    }
+    return cur;
+  };
+  const familyError = 'Replace the sound to change instrument family.';
+  const legacyError = 'Neural and four-operator FM settings are read-only.';
+  // Only the retired settings are immutable. A filter, level or name is
+  // still editable. Keep the fields together so two voices cannot be mixed.
+  /** @typedef {Record<string,number|number[]|number[][]|undefined>} LegacySettings */
+  /** @param {Patch} p */
+  function legacy(p) {
+    /** @type {LegacySettings} */
+    const fields = {};
+    for (const key of ['n9Mat','n9Input','material','materialCorners','materialMix','materialOrigin','materialMode']) {
+      const v = Reflect.get(p,key);
+      if (v == null || (Array.isArray(v) && !v.length) || (key === 'materialMode' && !v)) continue;
+      fields[key] = v;
+    }
+    p.ops?.forEach((op,i) => {
+      if (op.type === 'FM4') {
+        fields.algo = p.algo;
+        fields[i] = op.fm;
+      }
+    });
+    return Object.keys(fields).length ? fields : null;
+  }
+
+  /** @param {SoundSlot} slot @param {SoundSlot|undefined} old
+   * @param {(p:Patch|null,prior?:Patch|null)=>void} visit
+   * @param {boolean} [bare] a rack's own modules play the track's sound */
+  function patches(slot,old,visit,bare = false) {
+    if (slot === old) return;
+    const drums = slot.mode === 3 || slot.mode === undefined && slot.kit;
+    if (slot.patch && slot.patch !== old?.patch) visit(slot.patch,old?.patch);
+    else if (!slot.patch && !drums && !bare) visit(null,old?.patch);
+    if (slot.kit !== old?.kit) slot.kit?.forEach((p,i) => {
+      if (p !== old?.kit?.[i]) visit(p,old?.kit?.[i]);
+    });
+    if (slot.sounds !== old?.sounds) slot.sounds?.forEach((s,i) => patches(s,old?.sounds?.[i],visit));
+    if (slot.layers !== old?.layers) slot.layers?.forEach((s,i) => patches(s,old?.layers?.[i],visit));
+    if (slot.units !== old?.units && slot.units)
+      for (const [id,u] of Object.entries(slot.units)) patches(u,old?.units?.[id],visit,id === 'rack');
+  }
+
+  // A fresh file is the source of any private legacy voices. Keep just
+  // their read-only settings for undo after a removal, until the next file.
+  /** @typedef {{ settings: LegacySettings, family: string }} Retired */
+  /** @param {Patch} p @returns {Retired | null} */
+  const retired = p => {
+    const settings = legacy(p);
+    // (each kind that sounds in it: no other can be put beside them)
+    const kinds = new Set((p.ops || []).map(op => M.operatorFamily(op)).filter(Boolean));
+    return settings && { settings, family: [...kinds].sort().join() };
+  };
+  /** @param {Retired[]} list @param {Retired} q */
+  const among = (list,q) => list.some(x => x.family === q.family && root.S88Ops.equal(x.settings,q.settings));
+  /** @type {Retired[]} */
+  const originals = [];
+  // KEEP: undo can bring back the song before it
+  S.openSounds = (song,keep = false) => {
+    if (!keep) originals.length = 0;
+    const n = originals.length;
+    for (const tr of song.tracks) patches(tr,undefined,p => {
+      const q = p && retired(p);
+      if (q && !among(originals,q)) originals.push(root.S88Ops.clone(q));
+    });
+    return () => { originals.length = n; };
+  };
+  // The factory's own, whatever a copy of one is called now
+  /** @type {{ of: unknown, n: number, list: Retired[] }} */
+  let factory = { of: null, n: 0, list: [] };
+  function factorySounds() {
+    const of = root.S88L?.presets?.patches || [];
+    if (factory.of === of && factory.n === of.length) return factory.list;
+    /** @type {Retired[]} */
+    const list = [];
+    for (const rec of of) {
+      const q = rec.patch && retired(M.patch(rec.patch));
+      if (q) list.push(q);
+    }
+    factory = { of, n: of.length, list };
+    return list;
+  }
+
+  /** @param {Patch} p @param {Patch|null|undefined} old @param {boolean} load
+   * @param {()=>boolean} carried */
+  function patchIssue(p,old,load,carried) {
+    const equal = root.S88Ops.equal;
+    const mine = retired(p);
+    if (mine && !(old && equal(mine,retired(old))) && !carried() &&
+        !(load && (among(originals,mine) || among(factorySounds(),mine)))) return legacyError;
+    // A command loads a complete instrument or four operator slots.
+    // Compact file patches are expanded by migration before coming here.
+    const ops = p.ops, before = old?.ops;
+    if (load || !old || old.ops || old.instrument) {
+      if (typeof p.name !== 'string' || (p.instrument ?
+          !Object.hasOwn(M.INSTRUMENTS,p.instrument.id) || ops !== undefined :
+          !Array.isArray(ops) || ops.length !== 4 || ops.some(o => typeof o?.type !== 'string')))
+        return familyError;
+    }
+    if (!old) return '';
+    if (!load && (p.instrument?.id !== old.instrument?.id || !!p.sampler !== !!old.sampler))
+      return familyError;
+    if (!ops || !before) return '';
+    const primary = M.operatorFamily(before[0]);
+    for (const [k,op] of ops.entries()) {
+      const was = before[k], family = M.operatorFamily(op);
+      if ((k && !family) || family === (M.operatorFamily(was) || primary)) continue;
+      if (!load && before.some(o => o.type !== 'OFF')) return familyError;
+      // Retagging the old operator is still a field edit, whatever else
+      // changed outside it. A bank exchange can bring that exact voice back.
+      // (Two voices that nobody has touched are alike but for the type.)
+      if (family && was && equal(op,{...was,type:op.type}) && !carried() &&
+          !(load && equal(op,M.op({type:op.type})))) return familyError;
+    }
+    return '';
+  }
+
+  /** @param {Track[]} next @param {Track[]} prev @param {Track[]} start
+   * @param {boolean} load @returns {string} */
+  function soundIssue(next,prev,start,load) {
+    for (const [i,tr] of next.entries()) {
+      const old = prev[i];
+      if (tr === old || prev.includes(tr)) continue;
+      let issue = '';
+      patches(tr,old,(p,prior) => {
+        if (issue) return;
+        if (!p) { issue = familyError; return; }
+        const carried = () => {
+          let found = false;
+          for (const source of load ? start : start.slice(i,i + 1))
+            patches(source,undefined,q => { if (root.S88Ops.equal(q,p)) found = true; });
+          return found;
+        };
+        issue = patchIssue(p,prior,load,carried);
+      });
+      if (issue) return issue;
+    }
+    return '';
+  }
+  /** @param {unknown} next @param {unknown} prev @returns {boolean} */
+  function losesAudio(next,prev) {
+    if (Array.isArray(prev)) return prev.some((tr,i) => losesAudio(getAt(next,[i]),tr));
+    // Only the media reference is local. MIDI clips and plugin knobs can change.
+    for (const [key,path] of Object.entries({freeClips:['media'],extPlugins:['frozenMediaId'],inserts:['ext','frozenMediaId']})) {
+      const rows = getAt(prev,[key]);
+      if (Array.isArray(rows) && rows.some((row,i) => {
+        const id = getAt(row,path);
+        return id && id !== getAt(next,[key,i,...path]);
+      })) return true;
+    }
+    return ['clips','comps','takes','freeze','bounce'].some(k => {
+      const value = getAt(prev,[k]);
+      // Shipped recordings are available on both pages. A single local
+      // take in the list still protects the entire edit.
+      if (k === 'clips' && Array.isArray(value) && value.every(c => root.S88Recordings?.of(c?.media))) return false;
+      return (Array.isArray(value) ? value.length : getAt(value,['media'])) &&
+        !root.S88Ops.equal(value,getAt(next,[k]));
+    });
+  }
+  S.checkRemote = (next,prev) => {
+    if (!next || !Array.isArray(next.tracks)) return ['Expected a song'];
+    const errs = S.validate(next);
+    if (errs.length) return errs;
+    const issue = soundIssue(next.tracks,prev.tracks,prev.tracks,true);
+    if (issue) errs.push(issue);
+    if (losesAudio(next.tracks,prev.tracks) ||
+        root.S88L?.hasMappedSamples(next,prev) || root.S88L?.hasMappedSamples(prev,next) ||
+        ['loops','cubes','tapeTable'].some(k=>{
+          const was=getAt(prev,[k]), now=getAt(next,[k]);
+          return k==='tapeTable' ? getAt(was,['tape','media']) && !root.S88Ops.equal(getAt(was,['tape']),getAt(now,['tape']))
+            : Array.isArray(was) && was.length && !root.S88Ops.equal(was,now);
+        })) errs.push(root.S88L10n.t('cmd-track-instrument-clips'));
+    return errs;
+  };
+  S.checkOp = (doc, op, start = doc) => {
+    /** @type {string[]} */
+    const errs = [];
     if (!op || !Array.isArray(op.path)) return ['not an op'];
+    if (op.path.some(k => typeof k === 'string'
+        ? ['__proto__','prototype','constructor'].includes(k)
+        : !Number.isSafeInteger(k) || k < 0)) return ['Invalid path'];
+    if (op.op === 'set' && !op.path.length && !op.value) return ['Expected a song'];
+    if (op.op === 'move' || op.op === 'splice') {
+      if (!Number.isSafeInteger(op.at) || !Number.isSafeInteger(op.n) || op.n < 0 ||
+          (op.op === 'move' ? !Number.isSafeInteger(op.to) : !Array.isArray(op.items)))
+        return ['Invalid list edit'];
+    }
     const n = S.at(op.path);
     if (!n) return [op.path.join('.') + ': no such place in a song'];
-    if (op.op === 'set') { if (op.value === undefined) { const parent = S.at(op.path.slice(0, -1)); if (parent && parent.t === 'obj' && parent.req && parent.req.includes(String(op.path[op.path.length - 1]))) errs.push(op.path.join('.') + ': required'); } else S.check(n, op.value, op.path, errs); }
-    else if (op.op === 'splice') {
+    const last = op.path[op.path.length - 1];
+    // A type change or a move within p can put a deck gain on a different control.
+    if (last === 'p' || last === 'type' || op.path.at(-2) === 'p') {
+      const base = op.path.slice(0,op.path.at(-2) === 'p' ? -2 : -1);
+      if (S.at(base) === insert && getAt(doc,[...base,'type']) === 'LOOPLAB' &&
+          (op.op === 'set' || (last === 'p' && (op.op === 'splice' || op.op === 'move')))) {
+        try { return S.check(insert,getAt(root.S88Ops.apply(doc,op),base),base,errs); }
+        catch { return ['Invalid Looplab edit']; }
+      }
+    }
+    const path = op.path;
+    if (!path.length || path[0] === 'tracks' && (path.length <= 2 ||
+        ['patch','kit','sounds','layers','units','mode'].includes(String(path[2])))) {
+      try {
+        const O = root.S88Ops, after = O.apply(doc,op);
+        if (op.op === 'set' && path.length && path.length <= 2 &&
+            losesAudio(getAt(after,path),getAt(doc,path)))
+          errs.push(root.S88L10n.t('cmd-track-instrument-clips'));
+        const structural = op.op !== 'set' && (path.length === 1 || last === 'sounds');
+        const issue = soundIssue(after.tracks,doc.tracks,start.tracks,structural || O.isSoundLoad(op));
+        if (issue) errs.push(issue);
+      } catch { errs.push('Choose a sound on this track first.'); }
+    }
+    if (op.op === 'set') {
+      if (op.value === undefined) { const parent = S.at(op.path.slice(0, -1)); if (parent && parent.t === 'obj' && parent.req && parent.req.includes(String(last))) errs.push(op.path.join('.') + ': required'); }
+      else S.check(n, op.value, op.path, errs);
+    } else if (op.op === 'splice') {
       if (n.t !== 'arr') return [op.path.join('.') + ': not a list'];
       (op.items || []).forEach((x, i) => S.check(n.item, x, op.path.concat(op.at + i), errs));
     } else if (op.op === 'move') { if (n.t !== 'arr') return [op.path.join('.') + ': not a list']; }
-    else errs.push('unknown op ' + /** @type {any} */ (op).op);
+    else errs.push('unknown op ' + String(Reflect.get(op, 'op')));
     return errs;
   };
 
   // ===================================================================== migrations: pure, in order, idempotent
-  const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+  /** @template T @param {T} x @returns {T} */
+  const clone = x => JSON.parse(JSON.stringify(x));
   const OLD_LANE = ['OFF', 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'BEND', 'VOWEL', 'AGE', 'PAN', 'SEND A', 'SEND B', 'SEND C', 'TABLE Y', 'TABLE Z'];
   S.LANE = { DSTS: ['VELOCITY', 'LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DRIVE', 'ENV', 'DECAY', 'AGE', 'SEND A', 'SEND B', 'SEND C', 'TABLE X', 'TABLE Y', 'TABLE Z', 'FM AMOUNT', 'BEND', 'VOWEL', 'EQ LOW', 'EQ MID', 'EQ MID FREQ', 'EQ HIGH'] };
   for (const l of M.LANES || []) if (l && l.id && !S.LANE.DSTS.includes(l.id)) S.LANE.DSTS.push(l.id); // (the engine's, whatever it adds)
   for (const d of M.DESTS || []) if (d.id !== 'OFF' && !S.LANE.DSTS.includes(d.id)) S.LANE.DSTS.push(d.id); // (and everything modulatable: section 15)
-  const sceneId = (/** @type {any} */ s, /** @type {any} */ k) => { const used = new Set((s.scenes || []).map((/** @type {any} */ x) => x.id)); let n = k + 1; while (used.has('s' + n)) n++; return 's' + n; };
-  S.newSceneId = (/** @type {any} */ s) => sceneId(s, (s.scenes || []).length);
+  /** @param {{ scenes?: { id?: string }[] }} s @param {number} k */
+  const sceneId = (s, k) => { const used = new Set((s.scenes || []).map(x => x.id)); let n = k + 1; while (used.has('s' + n)) n++; return 's' + n; };
+  S.newSceneId = (/** @type {{ scenes?: { id?: string }[] }} */ s) => sceneId(s, (s.scenes || []).length);
   // The clip grid becomes sections of
   // scenes; mangles move into the patterns; the one lane becomes a list of lanes; the one-line chord track becomes
   // chord sequences. The grid is cut at every bar where a clip starts or ends; each run of bars between two cuts is a
   // section; runs that play the same patterns (and chords) share one scene. The old scenes are kept, first (a muted
   // track rests: -1). With no clips at all, the song is one section of the patterns the tracks play, as long as the old
   // loop. A track's notes were written as they sound: follow is OFF (FOLLOW on NOTES, or ADOPT, turns it on).
-  const jint = (/** @type {any} */ x, /** @type {any} */ f) => typeof x === 'number' && isFinite(x) ? (x < 0 ? -Math.round(-x) : Math.round(x)) : f; // (Json::integer)
-  const jstr = (/** @type {any} */ x, /** @type {any} */ f) => typeof x === 'string' ? x : f;
-  const isObj = (/** @type {any} */ x) => x != null && typeof x === 'object' && !Array.isArray(x);
-  const clampI = (/** @type {any} */ x, /** @type {any} */ a, /** @type {any} */ b) => Math.max(a, Math.min(b, x));
+  /** @param {unknown} x @param {number} f */
+  const jint = (x, f) => typeof x === 'number' && isFinite(x) ? (x < 0 ? -Math.round(-x) : Math.round(x)) : f; // (Json::integer)
+  /** @param {unknown} x @param {string} f */
+  const jstr = (x, f) => typeof x === 'string' ? x : f;
+  /** @param {number} x @param {number} a @param {number} b */
+  const clampI = (x, a, b) => Math.max(a, Math.min(b, x));
   // the old chord track's language (src/stellate88/Harmony.cpp parseChord): is a token a chord
   const NAME_SUFFIXES = ['m7b5', 'maj9', 'maj7', 'min7', 'dim7', 'add9', 'sus2', 'sus4', '7sus4', 'mmaj7', 'M7', 'm9', 'm7', 'm6', 'min', 'maj', 'dim', 'aug', 'sus',
     '13', '11', '9', '7', '6', '5', 'm', '-', 'o', '+', ''];
-  const LETTER = (/** @type {any} */ c) => { const i = 'ABCDEFG'.indexOf(String(c).toUpperCase()); return c && i >= 0 ? [9, 11, 0, 2, 4, 5, 7][i] : -1; };
-  const isUpper = (/** @type {any} */ c) => c >= 'A' && c <= 'Z';
-  const nameChordOk = (/** @type {any} */ tok) => {
+  /** @param {string | undefined} c @returns {number} */
+  const LETTER = c => { if (!c) return -1; const i = 'ABCDEFG'.indexOf(c.toUpperCase()); return i >= 0 ? ([9, 11, 0, 2, 4, 5, 7][i] ?? -1) : -1; };
+  /** @param {string | undefined} c */
+  const isUpper = c => !!c && c >= 'A' && c <= 'Z';
+  /** @param {string} tok */
+  const nameChordOk = tok => {
     if (LETTER(tok[0]) < 0) return false;
     let i = 1; while (i < tok.length && (tok[i] === '#' || tok[i] === 'b')) ++i;
     let rest = tok.slice(i), bass = '';
@@ -974,9 +1241,12 @@ function build(M) {
     if (!NAME_SUFFIXES.includes(rest)) return false;
     return !bass || LETTER(bass[0]) >= 0;
   };
-  const romanAt = (/** @type {any} */ s) => { for (const r of ['VII', 'III', 'VI', 'IV', 'II', 'V', 'I']) if (s.slice(0, r.length).toUpperCase() === r) return r.length; return 0; };
-  const figured = (/** @type {any} */ suf) => { // [suffix without the figures, inversion, a seventh]
-    const ends = (/** @type {any} */ e) => suf.length >= e.length && suf.endsWith(e);
+  /** @param {string} s */
+  const romanAt = s => { for (const r of ['VII', 'III', 'VI', 'IV', 'II', 'V', 'I']) if (s.slice(0, r.length).toUpperCase() === r) return r.length; return 0; };
+  /** @param {string} suf @returns {[string, number, boolean]} */
+  const figured = suf => { // [suffix without the figures, inversion, a seventh]
+    /** @param {string} e */
+    const ends = e => suf.length >= e.length && suf.endsWith(e);
     if (ends('64')) return [suf.slice(0, -2), 2, false];
     if (ends('65')) return [suf.slice(0, -2), 1, true];
     if (ends('43')) return [suf.slice(0, -2), 2, true];
@@ -984,7 +1254,8 @@ function build(M) {
     if (ends('6') && !ends('add6')) return [suf.slice(0, -1), 1, false];
     return [suf, 0, false];
   };
-  const romanChordOk = (/** @type {any} */ tok) => {
+  /** @param {string} tok */
+  const romanChordOk = tok => {
     let i = 0; while (i < tok.length && (tok[i] === 'b' || tok[i] === '#')) ++i;
     const body = tok.slice(i), len = romanAt(body);
     if (!len) return false;
@@ -993,26 +1264,39 @@ function build(M) {
     if (seventh && !suf) suf = '7';
     return ['', 'o', '°', 'dim', 'o7', '°7', 'dim7', 'ø', 'ø7', 'm7b5', '+', 'aug', '7', 'maj7', 'M7', '9', 'sus4', 'sus', 'sus2', '6', '5'].includes(suf);
   };
-  const chordOk = (/** @type {any} */ tok) => !!tok && ((LETTER(tok[0]) >= 0 && isUpper(tok[0]) && nameChordOk(tok)) || romanChordOk(tok) || (LETTER(tok[0]) >= 0 && nameChordOk(tok[0].toUpperCase() + tok.slice(1))));
+  /** @param {string} tok */
+  const chordOk = tok => {
+    const c0 = tok[0];
+    return !!c0 && ((LETTER(c0) >= 0 && isUpper(c0) && nameChordOk(tok)) || romanChordOk(tok) || (LETTER(c0) >= 0 && nameChordOk(c0.toUpperCase() + tok.slice(1))));
+  };
   // a token as a chord of a sequence (src/stellate88/Chords.cpp chordToJson)
+  /** @type {Record<string, string>} */
   const NAME_Q = { '': 'MAJ', maj: 'MAJ', m: 'MIN', min: 'MIN', '-': 'MIN', 7: '7', maj7: 'MAJ7', M7: 'MAJ7', m7: 'M7', min7: 'M7', dim: 'DIM', o: 'DIM', dim7: '0 3 6 9', m7b5: 'M7B5',
     'ø': 'M7B5', 'ø7': 'M7B5', aug: 'AUG', '+': 'AUG', sus2: 'SUS2', sus4: 'SUS4', sus: 'SUS4', '7sus4': '0 5 7 10', 6: '6', m6: 'M6', 9: '9', maj9: '0 4 7 11 14', add9: 'ADD9', m9: 'MIN9',
     mmaj7: '0 3 7 11', 11: '11', 13: '13', 5: '5' };
-  const notePc = (/** @type {any} */ n) => { if (!n) return -1; let r = LETTER(n[0]); if (r < 0) return -1; for (const c of n.slice(1)) r += c === '#' ? 1 : c === 'b' ? -1 : 0; return ((r % 12) + 12) % 12; };
-  const chordToJson = (/** @type {any} */ tok, /** @type {any} */ beats) => {
+  /** @param {string} n */
+  const notePc = n => { if (!n) return -1; let r = LETTER(n[0]); if (r < 0) return -1; for (const c of n.slice(1)) r += c === '#' ? 1 : c === 'b' ? -1 : 0; return ((r % 12) + 12) % 12; };
+  /** @param {string} tok @param {number} beats @returns {Partial<Chord>} */
+  const chordToJson = (tok, beats) => {
     if (!tok) return {};
     if (LETTER(tok[0]) >= 0 && isUpper(tok[0])) {
       let i = 1; while (i < tok.length && (tok[i] === '#' || tok[i] === 'b')) ++i;
       let rest = tok.slice(i), bass = '';
       const sl = rest.indexOf('/'); if (sl >= 0) { bass = rest.slice(sl + 1); rest = rest.slice(0, sl); }
-      if (Object.prototype.hasOwnProperty.call(NAME_Q, rest) && (!bass || notePc(bass) >= 0)) {
-        const o = /** @type {Record<string, any>} */ ({ root: tok.slice(0, i), q: /** @type {Record<string, string>} */ (NAME_Q)[rest], inv: 0 }); if (bass) o.bass = bass; o.beats = beats; return o;
+      const q = Object.prototype.hasOwnProperty.call(NAME_Q, rest) ? NAME_Q[rest] : undefined;
+      if (q !== undefined && (!bass || notePc(bass) >= 0)) {
+        /** @type {Partial<Chord>} */
+        const o = { root: tok.slice(0, i), q, inv: 0 };
+        if (bass) o.bass = bass;
+        o.beats = beats;
+        return o;
       }
     }
     let i = 0; while (i < tok.length && (tok[i] === 'b' || tok[i] === '#')) ++i;
     const len = romanAt(tok.slice(i));
     if (!len) return {};
-    const minor = tok[i] >= 'a' && tok[i] <= 'z';
+    const ci = tok[i] || '';
+    const minor = ci >= 'a' && ci <= 'z';
     let [suf, inv, seventh] = figured(tok.slice(i + len));
     if (suf === 'add6') suf = '6';
     if (seventh && !suf) suf = '7';
@@ -1032,88 +1316,142 @@ function build(M) {
     return { deg: tok.slice(0, i + len), q, inv, beats };
   };
   S.chordFromToken = chordToJson;
-  const v2to3 = (/** @type {any} */ s) => {
+  /** @param {RawSong} s @returns {RawSong} */
+  const v2to3 = s => {
     const nTracks = 16;
     if (!Array.isArray(s.tracks)) s.tracks = [];
-    const tracks = s.tracks, nt = Math.min(tracks.length, nTracks);
-    for (const t of tracks) if (isObj(t) && t.perfDecay != null) { if (t.decay == null) t.decay = t.perfDecay; delete t.perfDecay; } // (the screen's old name)
+    /** @type {Track[]} */
+    const tracks = s.tracks;
+    const nt = Math.min(tracks.length, nTracks);
+    for (const t of tracks) if (isObj(t) && Reflect.get(t, 'perfDecay') != null) { if (t.decay == null) t.decay = Reflect.get(t, 'perfDecay'); Reflect.deleteProperty(t, 'perfDecay'); } // (the screen's old name)
     // ---- the tracks: inserts, mangles onto patterns, lanes
     for (const t of tracks) {
       if (!isObj(t)) continue;
       if (!Array.isArray(t.inserts)) {
-        const one = t.insert, ins = [];
-        if (isObj(one) && (M.INSERT_TYPES ? M.INSERT_TYPES.findIndex((/** @type {any} */ x) => x.name === jstr(one.type, 'OFF')) > 0 : jstr(one.type, 'OFF') !== 'OFF')) { const x = clone(one); if (typeof x.on !== 'number') x.on = 1; ins.push(x); }
+        const one = t.insert;
+        /** @type {object[]} */
+        const ins = [];
+        if (isObj(one)) {
+          const oneType = jstr(Reflect.get(one, 'type'), 'OFF');
+          if (M.INSERT_TYPES ? M.INSERT_TYPES.findIndex(x => x.name === oneType) > 0 : oneType !== 'OFF') {
+            const x = clone(one);
+            if (typeof Reflect.get(x, 'on') !== 'number') Reflect.set(x, 'on', 1);
+            ins.push(x);
+          }
+        }
         t.inserts = ins;
       }
       delete t.insert;
       M.padInserts?.(t);
       if (typeof t.follow !== 'string') t.follow = 'OFF'; // written as they sound: an older song's notes do not move with the chords
-      const mangles = Array.isArray(t.mangles) ? t.mangles : [];
-      if (!Array.isArray(t.patterns) || !t.patterns.length) t.patterns = [{ name: 'A', len: 16, notes: [] }];
+      const rawMangles = Reflect.get(t, 'mangles');
+      const mangles = Array.isArray(rawMangles) ? rawMangles : [];
+      if (!Array.isArray(t.patterns) || !t.patterns.length) t.patterns = [{ name: 'A', len: 16, notes: [], mangles: [], lanes: [] }];
       for (const p of t.patterns) {
         if (!isObj(p)) continue;
         p.mangles = clone(mangles); // (version 2's chain is the track's: every pattern gets it)
         if (!Array.isArray(p.lanes)) {
-          const l = p.lane, lanes = [], d = isObj(l) ? jint(l.dst, 0) : 0;
-          if (isObj(l) && d > 0 && d < 15) {
-            const len = clampI(jint(p.len, 16), 1, 1024), vals = Array.isArray(l.vals) ? l.vals : [];
-            lanes.push({ dst: OLD_LANE[d], vals: Array.from({ length: len }, (_, i) => jint(vals[i], -1)), play: 'LOOP', on: 1 });
+          const l = Reflect.get(p, 'lane');
+          /** @type {Lane[]} */
+          const lanes = [];
+          const d = isObj(l) ? jint(Reflect.get(l, 'dst'), 0) : 0;
+          const oldDst = OLD_LANE[d];
+          if (isObj(l) && d > 0 && d < 15 && oldDst) {
+            const len = clampI(jint(p.len, 16), 1, 1024), rawVals = Reflect.get(l, 'vals'), vals = Array.isArray(rawVals) ? rawVals : [];
+            lanes.push({ dst: oldDst, vals: Array.from({ length: len }, (_, i) => jint(vals[i], -1)), play: 'LOOP', on: 1 });
           }
           p.lanes = lanes;
         }
-        delete p.lane;
+        Reflect.deleteProperty(p, 'lane');
       }
-      delete t.mangles;
+      Reflect.deleteProperty(t, 'mangles');
     }
     // ---- the chord track: prog {text, bars, lift} to progs, rotated to where each section starts
-    const prog = s.prog, toks = /** @type {any[]} */ ([]);
-    const progBars = clampI(jint(isObj(prog) ? prog.bars : undefined, 2), 1, 16);
-    if (isObj(prog)) for (const tok of jstr(prog.text, '').split(/[ \t\n,|]+/)) if (tok && chordOk(tok)) toks.push(tok);
-    const lift = (isObj(prog) && Array.isArray(prog.lift) ? prog.lift : []).filter(isObj).map((/** @type {any} */ l) => [Math.max(0, jint(l.bar, 0)), clampI(jint(l.semis, 0), -12, 12)])
-      .sort((/** @type {any} */ a, /** @type {any} */ b) => a[0] - b[0] || a[1] - b[1]);
-    const seqBars = toks.length * progBars, progs = /** @type {any[]} */ ([]), progIds = new Map();
-    const progFor = (/** @type {any} */ startBar) => {
+    const prog = Reflect.get(s, 'prog');
+    /** @type {string[]} */
+    const toks = [];
+    const progBars = clampI(jint(isObj(prog) ? Reflect.get(prog, 'bars') : undefined, 2), 1, 16);
+    if (isObj(prog)) for (const tok of jstr(Reflect.get(prog, 'text'), '').split(/[ \t\n,|]+/)) if (tok && chordOk(tok)) toks.push(tok);
+    const rawLift = isObj(prog) ? Reflect.get(prog, 'lift') : null;
+    /** @type {[number, number][]} */
+    const lift = (Array.isArray(rawLift) ? rawLift : []).filter(isObj).map(l => {
+      /** @type {[number, number]} */
+      const pair = [Math.max(0, jint(Reflect.get(l, 'bar'), 0)), clampI(jint(Reflect.get(l, 'semis'), 0), -12, 12)];
+      return pair;
+    }).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const seqBars = toks.length * progBars;
+    /** @type {Prog[]} */
+    const progs = [];
+    /** @type {Map<string, string>} */
+    const progIds = new Map();
+    /** @param {number} startBar @returns {string} */
+    const progFor = startBar => {
       if (!toks.length) return '';
       let semis = 0; for (const l of lift) if (l[0] <= startBar) semis = l[1];
       const rot = ((startBar % seqBars) + seqBars) % seqBars, k = rot + ',' + semis;
-      if (progIds.has(k)) return progIds.get(k);
+      const hit = progIds.get(k);
+      if (hit !== undefined) return hit;
       const id = 'p' + (progIds.size + 1);
       let name = 'CHORDS'; if (rot) name += ' @' + (rot + 1); if (semis) name += (semis > 0 ? ' +' : ' ') + semis;
+      /** @type {Chord[]} */
       const chords = [];
       for (let b = rot, done = 0; done < seqBars;) {
         const i = Math.floor(b / progBars) % toks.length, left = progBars - b % progBars, len = Math.min(left, seqBars - done);
-        const c = /** @type {Record<string, any>} */ (chordToJson(toks[i], len * 4)); if (semis) c.tr = semis;
+        const rawC = chordToJson(toks[i] || '', len * 4);
+        /** @type {Chord} */
+        const c = { q: rawC.q || 'MAJ', beats: rawC.beats ?? len * 4, ...rawC };
+        if (semis) c.tr = semis;
         chords.push(c); done += len; b = (b + len) % seqBars;
       }
       progs.push({ id, name, chords }); progIds.set(k, id);
       return id;
     };
     // ---- scenes: the old ones kept (a track left unchanged plays its current pattern; off is silent)
-    const scenes = /** @type {any[]} */ ([]), scenePats = /** @type {any[]} */ ([]), sceneProg = /** @type {any[]} */ ([]);
-    const nPats = (/** @type {any} */ t) => tracks[t].patterns.length;
+    /** @type {Scene[]} */
+    const scenes = [];
+    /** @type {number[][]} */
+    const scenePats = [];
+    /** @type {string[]} */
+    const sceneProg = [];
+    /** @param {number} t */
+    const nPats = t => tracks[t]?.patterns.length ?? 0;
     for (const sc of Array.isArray(s.scenes) ? s.scenes : []) {
       if (!isObj(sc)) continue;
+      const scPats = Reflect.get(sc, 'pats'), scOn = Reflect.get(sc, 'on');
       const pats = Array.from({ length: nt }, (_, t) => {
-        const pj = Array.isArray(sc.pats) ? sc.pats[t] : tracks[t].cur;
-        const off = Array.isArray(sc.on) && typeof sc.on[t] === 'number' && jint(sc.on[t], 1) === 0;
+        const pj = Array.isArray(scPats) ? scPats[t] : tracks[t]?.cur;
+        const off = Array.isArray(scOn) && typeof scOn[t] === 'number' && jint(scOn[t], 1) === 0;
         const p = jint(pj, -1);
         return off ? -1 : p < 0 || p >= nPats(t) ? 0 : p;
       });
-      const x = /** @type {Record<string, any>} */ ({ id: 's' + (scenes.length + 1), name: jstr(sc.name, '').slice(0, 24), color: jstr(sc.color, 't' + (scenes.length % 8)), pats });
+      /** @type {Scene} */
+      const x = { id: 's' + (scenes.length + 1), name: jstr(Reflect.get(sc, 'name'), '').slice(0, 24), color: jstr(Reflect.get(sc, 'color'), 't' + (scenes.length % 8)), pats };
       const pid = progFor(0); if (pid) x.prog = pid;
       scenes.push(x); scenePats.push(pats); sceneProg.push(pid);
     }
     // ---- sections: the clip grid cut at every bar where a clip starts or ends; each run a section, the same runs one scene
-    const clips = (Array.isArray(s.clips) ? s.clips : []).map((/** @type {any} */ c) => ({ t: jint(c && c.t, 0), bar: Math.max(0, jint(c && c.bar, 0)), p: jint(c && c.p, 0), len: Math.max(1, jint(c && c.len, 1)) }))
-      .filter((/** @type {any} */ x) => x.t >= 0 && x.t < nt && x.bar < 100000 && x.len < 100000);
-    const cuts = [...new Set([0].concat(...clips.map((/** @type {any} */ c) => [c.bar, c.bar + c.len])))].sort((a, b) => a - b);
-    const sections = /** @type {any[]} */ ([]), nOld = scenes.length;
+    const rawClips = Reflect.get(s, 'clips');
+    const clips = (Array.isArray(rawClips) ? rawClips : []).map(c => ({
+      t: jint(isObj(c) ? Reflect.get(c, 't') : undefined, 0),
+      bar: Math.max(0, jint(isObj(c) ? Reflect.get(c, 'bar') : undefined, 0)),
+      p: jint(isObj(c) ? Reflect.get(c, 'p') : undefined, 0),
+      len: Math.max(1, jint(isObj(c) ? Reflect.get(c, 'len') : undefined, 1)),
+    })).filter(x => x.t >= 0 && x.t < nt && x.bar < 100000 && x.len < 100000);
+    const cuts = [...new Set([0].concat(...clips.map(c => [c.bar, c.bar + c.len])))].sort((a, b) => a - b);
+    /** @type {Section[]} */
+    const sections = [];
+    const nOld = scenes.length;
     // the same run is one scene: an old scene that plays exactly these patterns over the same chords, else a new one
     // (named below, for what it does in the song: docs/STELLATE88.md section 11, "Scene names")
-    const sceneFor = (/** @type {any} */ pats, /** @type {any} */ pid) => {
-      for (let i = 0; i < scenePats.length; ++i) if (scenePats[i].every((/** @type {any} */ p, /** @type {any} */ k) => p === pats[k]) && sceneProg[i] === pid) return scenes[i].id;
+    /** @param {number[]} pats @param {string} pid @returns {string} */
+    const sceneFor = (pats, pid) => {
+      for (let i = 0; i < scenePats.length; ++i) {
+        const sp = scenePats[i], sc = scenes[i];
+        if (sp && sc && sp.every((p, k) => p === pats[k]) && sceneProg[i] === pid) return sc.id;
+      }
       const id = 's' + (scenes.length + 1);
-      const x = /** @type {Record<string, any>} */ ({ id, name: '', color: 't' + (scenes.length % 8), pats });
+      /** @type {Scene} */
+      const x = { id, name: '', color: 't' + (scenes.length % 8), pats };
       if (pid) x.prog = pid;
       scenes.push(x); scenePats.push(pats); sceneProg.push(pid);
       return id;
@@ -1121,78 +1459,97 @@ function build(M) {
     if (clips.length) {
       for (let k = 0; k + 1 < cuts.length; ++k) {
         const b0 = cuts[k], b1 = cuts[k + 1];
-        const pats = Array.from({ length: nt }, (_, t) => { const c = clips.find((/** @type {any} */ q) => q.t === t && b0 >= q.bar && b0 < q.bar + q.len); return c ? Math.max(0, c.p) : -1; });
+        if (b0 === undefined || b1 === undefined) continue;
+        const pats = Array.from({ length: nt }, (_, t) => { const c = clips.find(q => q.t === t && b0 >= q.bar && b0 < q.bar + q.len); return c ? Math.max(0, c.p) : -1; });
         sections.push({ scene: sceneFor(pats, progFor(b0)), bars: b1 - b0 });
       }
     } else { // no arrangement: the patterns playing, one section as long as the old loop
-      const pats = Array.from({ length: nt }, (_, t) => Math.max(0, jint(tracks[t].cur, 0)));
-      const bars = Array.isArray(s.loop) ? jint(s.loop[1], 8) - jint(s.loop[0], 0) : 8;
+      const pats = Array.from({ length: nt }, (_, t) => Math.max(0, jint(tracks[t]?.cur, 0)));
+      const rawLoop = Reflect.get(s, 'loop');
+      const bars = Array.isArray(rawLoop) ? jint(rawLoop[1], 8) - jint(rawLoop[0], 0) : 8;
       sections.push({ scene: sceneFor(pats, progFor(0)), bars: clampI(bars, 1, 1024) });
     }
     const fresh = scenes.filter((x, i) => i >= nOld || !x.name), named = NM().sceneNames({ tracks, scenes, sections, band: s.band }, fresh.map(x => x.id));
-    fresh.forEach((x, i) => { x.name = named[i]; });
-    const cs = jint(s.curScene, -1), first = sections.length ? scenes.findIndex(x => x.id === sections[0].scene) : 0;
+    fresh.forEach((x, i) => { const nm = named[i]; if (nm !== undefined) x.name = nm; });
+    const cs = jint(Reflect.get(s, 'curScene'), -1), firstSec = sections[0], first = firstSec ? scenes.findIndex(x => x.id === firstSec.scene) : 0;
     s.curScene = cs >= 0 && cs < nOld ? cs : Math.max(0, first);
     s.scenes = scenes; s.sections = sections; s.progs = progs;
-    delete s.clips; delete s.loop;
+    Reflect.deleteProperty(s, 'clips'); Reflect.deleteProperty(s, 'loop');
     return s;
   };
-  // the v3 song's fields the screen and the engine edit, filled where missing (what normalize did)
-  const fill = (/** @type {any} */ s) => {
+  // the current song's fields the screen and the engine edit, filled where missing
+  /** @param {RawSong} s @returns {Song} */
+  const fill = s => {
     if (!s.prog) s.prog = { text: 'i VI III VII', bars: 2 };
     if (s.prog.bars == null) s.prog.bars = 2;
     if (!s.perform) s.perform = { smooth: 'STEP' };
     if (!Array.isArray(s.tables)) s.tables = [];
     // MXA-88's master section: what is missing is the engine's default (the MIX page edits it in place)
-    if (M.MIX_DEFAULTS) s.mix = Object.assign(M.MIX_DEFAULTS(), isObj(s.mix) ? s.mix : {});
+    s.mix = Object.assign(M.MIX_DEFAULTS(), isObj(s.mix) ? s.mix : {});
     if (!s.name) s.name = 'UNTITLED';
     // (a song that does not say these plays by them in the engine: Model.cpp)
-    for (const [k, v] of Object.entries({ bpm: 120, key: 0, scale: 'MAJOR', master: 85 })) if (s[k] == null) s[k] = v;
+    for (const [k, v] of Object.entries({ bpm: 120, key: 0, scale: 'MAJOR', master: 85 })) if (Reflect.get(s, k) == null) Reflect.set(s, k, v);
     if (!Array.isArray(s.buses)) s.buses = [];
-    for (const t of s.tracks || []) {
+    /** @type {Track[]} */
+    const tracks = Array.isArray(s.tracks) ? s.tracks : (s.tracks = []);
+    for (const [i,t] of tracks.entries()) {
+      if (t.name === undefined) t.name = 'TRACK ' + (i + 1);
+      if (t.mode === undefined) t.mode = 0;
+      if (Array.isArray(t.sounds)) for (const sound of t.sounds)
+        if (sound && sound.name === undefined) sound.name = 'SOUND';
       if (!Array.isArray(t.sends)) t.sends = [];
       if (t.follow == null || t.mode === 3) t.follow = t.mode === 3 ? 'OFF' : 'DEGREE'; // pitched tracks follow the chords; a drum track nothing (the engine: Model.cpp)
-      if (!Array.isArray(t.inserts) && !t.insert) t.inserts = [];
-      if (t.mode === 2) { t.mode = 1; if (t.patch) t.patch.glideMode = 1; }
+      if (!Array.isArray(t.inserts)) t.inserts = [];
       if (t.mode === 4 && !Array.isArray(t.clips)) t.clips = []; // (an AUDIO track: section 44)
       if (t.mode === 3 && !Array.isArray(t.kit)) t.kit = Array.from({ length: 8 }, (_, k) => M.patch({ name: 'PAD ' + (k + 1), note: 36 + k }));
       if (!Array.isArray(t.patterns) || !t.patterns.length) t.patterns = [M.newPattern('A')];
       if (t.cur == null || t.cur >= t.patterns.length) t.cur = 0;
-      delete t.playStep;
-      for (const p of [t.patch].concat(t.kit || []).filter(Boolean)) {
+      Reflect.deleteProperty(t, 'playStep');
+      /** @type {Patch[]} */
+      const patches = [t.patch].concat(t.kit || []).filter(Boolean);
+      for (const p of patches) {
         if (p.glideMode == null) p.glideMode = 0;
         if (p.accent == null) p.accent = 50;
         if (p.rate == null) p.rate = 0;
-        for (const o of p.ops || []) if (o.type === 'OSC' && o.wave >= 8 && o.wave <= 10) { o.table = ['SAW', 'SQUARE', 'DRAWN'][o.wave - 8]; o.type = 'TABLE'; o.wave = 0; }
       }
       for (const q of t.patterns) {
-        delete q.lane;
+        Reflect.deleteProperty(q, 'lane');
         if (!Array.isArray(q.mangles)) q.mangles = [];
         if (!Array.isArray(q.lanes)) q.lanes = [];
-        for (const l of q.lanes) { if (!Array.isArray(l.vals)) l.vals = []; const len=clampI(jint(l.steps,0),0,256)||q.len; if (l.vals.length !== len) l.vals = Array.from({ length: len }, (_, i) => l.vals[i] != null ? l.vals[i] : -1); if (!l.play) l.play = 'LOOP'; if (l.on == null) l.on = 1; }
+        for (const l of q.lanes) { if (!Array.isArray(l.vals)) l.vals = []; const len = clampI(jint(l.steps, 0), 0, 256) || q.len; if (l.vals.length !== len) l.vals = Array.from({ length: len }, (_, i) => l.vals[i] != null ? l.vals[i] : -1); if (!l.play) l.play = 'LOOP'; if (l.on == null) l.on = 1; }
       }
     }
-    const nT = (s.tracks || []).length;
-    if (!Array.isArray(s.scenes) || !s.scenes.length) s.scenes = [{ id: 's1', name: 'LOOP', color: 't0', pats: (s.tracks || []).map((/** @type {any} */ t) => t.cur || 0) }]; // (one scene, looped: names.js)
-    s.scenes.forEach((/** @type {any} */ sc, /** @type {any} */ k) => {
+    const nT = tracks.length;
+    if (!Array.isArray(s.scenes) || !s.scenes.length) s.scenes = [{ id: 's1', name: 'LOOP', color: 't0', pats: tracks.map(t => t.cur || 0) }]; // (one scene, looped: names.js)
+    /** @type {Scene[]} */
+    const scenes = s.scenes;
+    scenes.forEach((sc, k) => {
       if (!sc.id) sc.id = sceneId(s, k);
       if (!Array.isArray(sc.pats)) sc.pats = [];
-      sc.pats = sc.pats.slice(0, nT).map((/** @type {any} */ p, /** @type {any} */ t) => p == null ? 0 : p >= s.tracks[t].patterns.length ? 0 : p);
-      delete sc.on;
+      sc.pats = sc.pats.slice(0, nT).map((p, t) => p == null ? 0 : p >= (tracks[t]?.patterns.length ?? 0) ? 0 : p);
+      Reflect.deleteProperty(sc, 'on');
     });
-    const ids = new Set(s.scenes.map((/** @type {any} */ x) => x.id));
+    const ids = new Set(scenes.map(x => x.id));
     if (!Array.isArray(s.sections)) s.sections = [];
-    s.sections = s.sections.filter((/** @type {any} */ x) => x && ids.has(x.scene));
-    if (s.curScene == null || s.curScene < 0 || s.curScene >= s.scenes.length) s.curScene = 0;
+    /** @type {Section[]} */
+    const sections = s.sections;
+    s.sections = sections.filter(x => x && ids.has(x.scene));
+    if (s.curScene == null || s.curScene < 0 || s.curScene >= scenes.length) s.curScene = 0;
     // the chord sequences: the old one-line chord track becomes the first, used by every scene
-    if (!Array.isArray(s.progs) || !s.progs.length) { const Ch = (typeof window !== 'undefined' && window.S88Chords) || null; s.progs = [{ id: 'p1', name: 'CHORDS', chords: Ch ? Ch.fromText(s.prog.text, s.prog.bars || 2, s) : [] }]; }
-    const pids = new Set(s.progs.map((/** @type {any} */ x) => x.id));
-    s.scenes.forEach((/** @type {any} */ sc) => { if (sc.prog && !pids.has(sc.prog)) delete sc.prog; });
-    for (const tr of s.tracks) if (tr.extPlugins?.length) {
-      tr.extPlugins=tr.extPlugins.filter((/** @type {ExtPlugin} */ p)=>{
-        if (p.isInstrument || (tr.inserts?.length||0)>=15) return true;
-        const {slot,bypass,...ext}=p; void slot;
-        (tr.inserts ||= []).push({...M.insert({type:'EXT HW'}),ext,on:bypass?0:1});
+    if (!Array.isArray(s.progs) || !s.progs.length) {
+      const Ch = (typeof window !== 'undefined' && window.S88Chords) || null;
+      const ks = { key: typeof s.key === 'number' ? s.key : 0, scale: typeof s.scale === 'string' ? s.scale : 'MAJOR' };
+      s.progs = [{ id: 'p1', name: 'CHORDS', chords: Ch ? Ch.fromText(s.prog.text, s.prog.bars || 2, ks) : [] }];
+    }
+    /** @type {Prog[]} */
+    const progs = s.progs;
+    const pids = new Set(progs.map(x => x.id));
+    scenes.forEach(sc => { if (sc.prog && !pids.has(sc.prog)) delete sc.prog; });
+    for (const tr of tracks) if (tr.extPlugins?.length) {
+      tr.extPlugins = tr.extPlugins.filter(p => {
+        if (p.isInstrument || (tr.inserts?.length || 0) >= 15) return true;
+        const { slot, bypass, ...ext } = p; void slot;
+        (tr.inserts ||= []).push({ ...M.insert({ type: 'EXT HW' }), ext, on: bypass ? 0 : 1 });
         return false;
       });
     }
@@ -1201,36 +1558,66 @@ function build(M) {
       const owner = insertOwner(s, path);
       if (owner) Object.assign(owner, M.gridOf(owner));
     });
-    return s;
+    /** @type {Song} */
+    const out = Object.assign(s, {
+      name: typeof s.name === 'string' && s.name ? s.name : 'UNTITLED',
+      bpm: typeof s.bpm === 'number' ? s.bpm : 120,
+      buses: Array.isArray(s.buses) ? s.buses : [],
+      mix: s.mix,
+      progs,
+      tracks,
+      scenes,
+      sections: s.sections,
+    });
+    return out;
   };
-  const Sends = (typeof window !== 'undefined' && window.S88SendsToBuses) || (typeof require === 'function' ? require('./sends-to-buses.js') : /** @type {any} */ (null));
+  /** @type {S88SendsToBusesApi | null} */
+  const Sends = (typeof window !== 'undefined' && window.S88SendsToBuses) || (typeof require === 'function' ? require('./sends-to-buses.js') : null);
   S.MIGRATIONS = [
     // a song that does not say its version: taken as version 2, its missing fields filled (model.js M.migrateSong; version 1
     // is no longer read)
-    { to: 2, run: (/** @type {any} */ s) => M.migrateSong(s) },
+    { to: 2, run: (/** @type {RawSong} */ s) => M.migrateSong(s) },
     { to: 3, run: v2to3 },
     // version 3 to 4 (section 30), as the engine does it (Song3.cpp migrateV4): a MANGLE operator's chain onto the operator
     // to its left, the socket OFF (M.opChainsV4), in every patch: the track's, its other sounds', a kit's pads (drums: none moves)
-    { to: 4, run: (/** @type {any} */ s) => {
+    { to: 4, run: (/** @type {RawSong} */ s) => {
       for (const t of Array.isArray(s.tracks) ? s.tracks : []) {
         if (!isObj(t)) continue;
-        const drums = jint(t.mode, 0) === 3, kit = (/** @type {any} */ k) => { if (Array.isArray(k)) k.forEach((/** @type {any} */ p) => { if (isObj(p)) M.opChainsV4(p, true); }); };
-        if (isObj(t.patch)) M.opChainsV4(t.patch, drums);
-        kit(t.kit);
-        for (const g of Array.isArray(t.sounds) ? t.sounds : []) { if (!isObj(g)) continue; if (isObj(g.patch)) M.opChainsV4(g.patch, drums); kit(g.kit); }
+        const drums = jint(Reflect.get(t, 'mode'), 0) === 3;
+        /** @param {unknown} k */
+        const kit = k => { if (Array.isArray(k)) k.forEach(p => { if (isObj(p)) M.opChainsV4(p, true); }); };
+        const tPatch = Reflect.get(t, 'patch');
+        if (isObj(tPatch)) M.opChainsV4(tPatch, drums);
+        kit(Reflect.get(t, 'kit'));
+        const tSounds = Reflect.get(t, 'sounds');
+        for (const g of Array.isArray(tSounds) ? tSounds : []) {
+          if (!isObj(g)) continue;
+          const gPatch = Reflect.get(g, 'patch');
+          if (isObj(gPatch)) M.opChainsV4(gPatch, drums);
+          kit(Reflect.get(g, 'kit'));
+        }
       }
       return s;
     } },
     // version 4 to 5: the fixed sends and the groups are buses (./sends-to-buses.js; the engine's: src/stellate88/Song5.cpp)
-    { to: 5, run: (/** @type {any} */ s) => Sends.toBuses(s) },
+    { to: 5, run: (/** @type {RawSong} */ s) => Sends ? Sends.toBuses(s) : s },
   ];
-  S.VERSION = 5;
+  S.MIN_VERSION = MIN_VERSION;
+  S.VERSION = VERSION;
   // Convert incoming clip arrangements before filling document defaults.
   S.migrateRaw = input => {
-    let s = clone(typeof input === 'string' ? JSON.parse(input) : input);
-    const problem = S.inputError(s);
+    /** @type {unknown} */
+    let parsed = input;
+    if (typeof input === 'string') {
+      try { parsed = JSON.parse(input); }
+      catch (e) { throw new Error('Invalid song JSON: ' + (e instanceof Error ? e.message : String(e)), { cause: e }); }
+    }
+    if (!isObj(parsed)) throw new Error('Song must be an object');
+    const problem = S.inputError(parsed);
     if (problem) throw new Error(problem);
-    for (const m of S.MIGRATIONS) if (!(s.v >= m.to)) { s = m.run(s); s.v = m.to; }
+    /** @type {RawSong} */
+    let s = clone(parsed);
+    for (const m of S.MIGRATIONS) if (!(typeof s.v === 'number' && s.v >= m.to)) { s = m.run(s); s.v = m.to; }
     return s;
   };
   // the words (spec 21.x): an older song's lyric (track.lyric, a word a note in the order they play) put onto its notes,
@@ -1239,30 +1626,55 @@ function build(M) {
   // track.word. A track whose notes carry words already keeps them. A lyric with the Mass's words in it is Latin.
   const LATIN = ['kyrie', 'eleison', 'christe', 'gloria', 'agnus', 'dei', 'deo', 'sanctus', 'dominus', 'domine', 'alleluia', 'ave', 'maria', 'gratia', 'requiem', 'pater', 'noster',
     'salve', 'regina', 'benedictus', 'hosanna', 'miserere', 'nobis', 'dona', 'pacem', 'excelsis', 'laudamus', 'credo', 'spiritu'];
-  S.lyricIsLatin = (/** @type {any} */ lyric) => String(lyric || '').split(/\s+/).some(w => LATIN.includes(w.toLowerCase().replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '')));
-  S.onsets = (/** @type {any} */ notes) => { // indexes of notes as onsets in time order, a chord's notes together, the highest first
-    const at = (/** @type {any} */ i) => notes[i].s + (+notes[i].o || 0) / 100;
-    const idx = notes.map((/** @type {any} */ _, /** @type {any} */ i) => i).sort((/** @type {any} */ a, /** @type {any} */ b) => at(a) < at(b) - 1e-6 ? -1 : at(b) < at(a) - 1e-6 ? 1 : (notes[b].n - notes[a].n) || (a - b));
-    const g = []; for (const i of idx) { if (g.length && Math.abs(at(g[g.length - 1][0]) - at(i)) <= 1e-6) g[g.length - 1].push(i); else g.push([i]); }
+  S.lyricIsLatin = (/** @type {unknown} */ lyric) => String(lyric || '').split(/\s+/).some(w => LATIN.includes(w.toLowerCase().replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '')));
+  S.onsets = (/** @type {readonly Note[]} */ notes) => { // indexes of notes as onsets in time order, a chord's notes together, the highest first
+    /** @param {number} i */
+    const at = i => { const x = notes[i]; return x ? x.s + (+(x.o || 0) || 0) / 100 : 0; };
+    const idx = notes.map((_, i) => i).sort((a, b) => at(a) < at(b) - 1e-6 ? -1 : at(b) < at(a) - 1e-6 ? 1 : ((notes[b]?.n ?? 0) - (notes[a]?.n ?? 0)) || (a - b));
+    /** @type {number[][]} */
+    const g = [];
+    for (const i of idx) {
+      const last = g[g.length - 1];
+      if (last && last[0] !== undefined && Math.abs(at(last[0]) - at(i)) <= 1e-6) last.push(i);
+      else g.push([i]);
+    }
     return g;
   };
-  S.flowLyrics = (/** @type {any} */ s) => {
-    (s.tracks || []).forEach((/** @type {any} */ tr, /** @type {any} */ t) => {
+  S.flowLyrics = (/** @type {RawSong} */ s) => {
+    /** @type {Track[]} */
+    const tracks = Array.isArray(s.tracks) ? s.tracks : [];
+    /** @type {Scene[]} */
+    const scenes = Array.isArray(s.scenes) ? s.scenes : [];
+    /** @type {Section[]} */
+    const secs = Array.isArray(s.sections) ? s.sections : [];
+    tracks.forEach((tr, t) => {
       if (!isObj(tr) || typeof tr.lyric !== 'string') return;
       const toks = tr.lyric.split(/\s+/).filter(Boolean); if (!toks.length) return;
       const pats = Array.isArray(tr.patterns) ? tr.patterns : [];
-      const has = pats.some((/** @type {any} */ p) => (p.notes || []).some((/** @type {any} */ n) => n.w || n.ph) || (p.subs || []).some((/** @type {any} */ u) => (u.vars || []).some((/** @type {any} */ v) => (v.notes || []).some((/** @type {any} */ n) => n.w))));
+      const has = pats.some(p => (p.notes || []).some(n => n.w || n.ph) || (p.subs || []).some(u => (u.vars || []).some(v => (v.notes || []).some(n => n.w))));
       if (has) return;
       if (tr.lang == null && S.lyricIsLatin(tr.lyric)) tr.lang = 'LA';
-      const order = /** @type {any[]} */ ([]), add = (/** @type {any} */ p) => { if (Number.isInteger(p) && p >= 0 && p < pats.length && !order.includes(p)) order.push(p); };
-      const secs = Array.isArray(s.sections) ? s.sections : [];
-      for (const x of secs) { const sc = (s.scenes || []).find((/** @type {any} */ q) => q.id === x.scene) || (typeof x.scene === 'number' ? (s.scenes || [])[x.scene] : null); if (sc && Array.isArray(sc.pats)) add(sc.pats[t]); }
-      if (!secs.length) add(tr.cur | 0);
-      pats.forEach((/** @type {any} */ _, /** @type {any} */ p) => add(p));
-      let k = Math.max(0, tr.word | 0) % toks.length;
+      /** @type {number[]} */
+      const order = [];
+      /** @param {unknown} p */
+      const add = p => { if (typeof p === 'number' && Number.isInteger(p) && p >= 0 && p < pats.length && !order.includes(p)) order.push(p); };
+      for (const x of secs) {
+        const sc = scenes.find(q => q.id === x.scene) || (typeof x.scene === 'number' ? scenes[x.scene] : null);
+        if (sc && Array.isArray(sc.pats)) add(sc.pats[t]);
+      }
+      if (!secs.length) add((tr.cur ?? 0) | 0);
+      pats.forEach((_, p) => add(p));
+      let k = Math.max(0, (tr.word ?? 0) | 0) % toks.length;
       for (const p of order) {
-        const q = pats[p], len = q.len == null ? 16 : Math.max(1, Math.min(1024, q.len | 0)), notes = (q.notes || []).filter((/** @type {any} */ n) => n.s >= 0 && n.s < len);
-        for (const g of S.onsets(notes)) { notes[g[0]].w = toks[k % toks.length].slice(0, 24); k++; } // (on the top note: its chord shares it)
+        const q = pats[p];
+        if (!q) continue;
+        const len = q.len == null ? 16 : Math.max(1, Math.min(1024, q.len | 0)), notes = (q.notes || []).filter(n => n.s >= 0 && n.s < len);
+        for (const g of S.onsets(notes)) {
+          const top = g[0] !== undefined ? notes[g[0]] : undefined;
+          const tok = toks[k % toks.length];
+          if (top && tok !== undefined) top.w = tok.slice(0, 24);
+          k++;
+        } // (on the top note: its chord shares it)
       }
       tr.lyric = ''; tr.word = 0;
     });
@@ -1273,37 +1685,67 @@ function build(M) {
   S.fold = s => Fold ? Fold.fold(s) : s;
   // a chord whose notes all carry the same word (as an earlier screen wrote them): on its top note alone, the chord
   // sharing it (a note sings its own word, else its chord's: the same sound)
-  S.chordWords = (/** @type {any} */ s) => {
-    const fix = (/** @type {any} */ notes) => { if (!Array.isArray(notes)) return; for (const g of S.onsets(notes.filter(isObj))) { if (g.length < 2) continue; const ns = notes.filter(isObj), w0 = ns[g[0]].w; if (!w0 || ns[g[0]].ph) continue; if (g.every((/** @type {any} */ i) => ns[i].w === w0 && !ns[i].ph)) g.slice(1).forEach((/** @type {any} */ i) => { delete ns[i].w; }); } };
+  S.chordWords = (/** @type {RawSong} */ s) => {
+    /** @param {Note[] | undefined} notes */
+    const fix = notes => {
+      if (!Array.isArray(notes)) return;
+      const ns = notes.filter(isObj);
+      for (const g of S.onsets(ns)) {
+        if (g.length < 2) continue;
+        const first = g[0] !== undefined ? ns[g[0]] : undefined;
+        const w0 = first?.w;
+        if (!w0 || first?.ph) continue;
+        if (g.every((/** @type {number} */ i) => ns[i]?.w === w0 && !ns[i]?.ph)) {
+          g.slice(1).forEach((/** @type {number} */ i) => { const n = ns[i]; if (n) delete n.w; });
+        }
+      }
+    };
     // Generated notes and their saved outputs form one binding. Do not
     // migrate one side of it as though it were an old handwritten chord.
+    /** @type {Set<unknown>} */
     const linked = new Set();
-    for (const l of Array.isArray(s.transformLinks) ? s.transformLinks : []) {
-      if (l?.live && Array.isArray(l.targetTracks)) for (const t of l.targetTracks)
-        linked.add(s.tracks?.[t]?.patterns?.[t === l.sourceTrack ? l.sourcePattern || 0 : 0]);
+    /** @type {Track[]} */
+    const tracks = Array.isArray(s.tracks) ? s.tracks : [];
+    const links = Reflect.get(s, 'transformLinks');
+    for (const l of Array.isArray(links) ? links : []) {
+      if (!isObj(l) || !Reflect.get(l, 'live')) continue;
+      const targets = Reflect.get(l, 'targetTracks'), srcT = Reflect.get(l, 'sourceTrack'), srcP = Reflect.get(l, 'sourcePattern');
+      if (Array.isArray(targets)) for (const t of targets) {
+        if (typeof t === 'number') linked.add(tracks[t]?.patterns?.[t === srcT ? (typeof srcP === 'number' ? srcP : 0) : 0]);
+      }
     }
-    (s.tracks || []).forEach((/** @type {any} */ t) => isObj(t) && (t.patterns || []).forEach((/** @type {any} */ q) => { if (!isObj(q)) return; if (!q.transform?.live && !linked.has(q)) fix(q.notes); (q.subs || []).forEach((/** @type {any} */ u) => (u.vars || []).forEach((/** @type {any} */ v) => fix(v.notes))); }));
+    tracks.forEach(t => isObj(t) && (t.patterns || []).forEach(q => {
+      if (!isObj(q)) return;
+      if (!q.transform?.live && !linked.has(q)) fix(q.notes);
+      (q.subs || []).forEach(u => (u.vars || []).forEach(v => fix(v.notes)));
+    }));
     return s;
   };
   S.migrate = input => {
+    /** @type {RawSong} */
     const s = S.chordWords(S.flowLyrics(S.fold(S.migrateRaw(input))));
-    s.tracks = (s.tracks || []).map(M.normalizeTrack);
+    const rawTracks = Array.isArray(s.tracks) ? s.tracks : [];
+    /** @type {Track[]} */
+    const tracks = rawTracks.map(M.normalizeTrack);
+    s.tracks = tracks;
     // Old seats hid a real patch behind a stand. Players written for
     // a Room piece have only keys and an empty patch. Keep those hosts.
-    const table = s.tracks.find((/** @type {Track} */ tr) => tr.host?.id === 'tabletop')?.host?.state;
-    if (table?.things) for (const tr of s.tracks) {
-      const seat = tr.host?.id === 'stand' && tr.host.state;
+    /** @type {{ things?: { slot: number; kind: string; set?: Record<string, number>; seq?: { track?: number; auto?: unknown; follow?: boolean }; transform?: unknown }[]; strings?: readonly (readonly number[])[]; cables?: readonly unknown[][] } | undefined} */
+    const table = tracks.find(tr => tr.host?.id === 'tabletop')?.host?.state;
+    if (table?.things) for (const tr of tracks) {
+      /** @type {{ slot: number; body?: unknown; start?: unknown } | undefined} */
+      const seat = tr.host?.id === 'stand' ? tr.host.state : undefined;
       if (!seat || seat.body || seat.start || !(tr.mode === 3 || tr.patch?.instrument ||
           tr.patch?.ops?.some((/** @type {Operator} */ op) => op.type && op.type !== 'OFF'))) continue;
-      const thing = table.things.find((/** @type {{ slot: number; kind: string; set?: Record<string, number> }} */ x) => x.slot === seat.slot);
+      const thing = table.things.find(x => x.slot === seat.slot);
       if (!thing || ['robot','automaton','pane','prism','lens','mirror','glasswheel','kaleidoscope'].includes(thing.kind) ||
-          table.strings?.some((/** @type {readonly number[]} */ cord) => cord[0] === seat.slot || cord[2] === seat.slot)) continue;
+          table.strings?.some(cord => cord[0] === seat.slot || cord[2] === seat.slot)) continue;
       tr.stands = seat.slot;
       delete tr.host;
     }
-    if (table?.things) for (const tr of s.tracks) {
-      if (!(tr.stands >= 0)) continue;
-      const thing = table.things.find((/** @type {{ slot: number; kind: string; set?: Record<string, number> }} */ x) => x.slot === tr.stands);
+    if (table?.things) for (const tr of tracks) {
+      if (tr.stands == null || !(tr.stands >= 0)) continue;
+      const thing = table.things.find(x => x.slot === tr.stands);
       if (!thing) continue;
       // A missing trim used to pick up the body's concert preset. Keep
       // explicit edits and use the same unity point as a new seat.
@@ -1315,32 +1757,51 @@ function build(M) {
     // Keep edited clocks, destinations and machines on the cable scheduler.
     if (table?.things) for (const panel of table.things) {
       const t = panel.seq?.track;
-      if (!(t >= 0) || panel.seq.auto || panel.transform) continue;
-      const wires = table.cables?.filter((/** @type {unknown[]} */ c) => c[0] === panel.slot || c[2] === panel.slot);
-      if (wires?.length === 1 && wires[0][0] === panel.slot && wires[0][4] === 'note' && wires[0][2] === s.tracks[t]?.stands)
+      if (t == null || !(t >= 0) || panel.seq?.auto || panel.transform) continue;
+      const wires = table.cables?.filter(c => c[0] === panel.slot || c[2] === panel.slot);
+      const w0 = wires?.[0];
+      if (wires?.length === 1 && w0 && w0[0] === panel.slot && w0[4] === 'note' && w0[2] === tracks[t]?.stands && panel.seq)
         panel.seq.follow = true;
     }
-    return fill(s);
+    let song = fill(s);
+    for (const [t,tr] of tracks.entries()) {
+      const inst = tr.patch?.instrument;
+      if (!inst || Object.hasOwn(M.INSTRUMENTS,inst.id)) continue;
+      const ops = M.hosts?.soundOps(song,t,{patch:{instrument:inst}});
+      if (!ops?.length) throw Error('Cannot mount '+inst.id);
+      song = root.S88Ops.applyAll(song,ops);
+    }
+    return song;
   };
   S.fillInPlace = s => fill(s);
   // a v3 song as the version 2 engine reads it (until the engine reads v3): the sections laid out as clips, the
   // pattern playing's mangles as the track's, its first synth lane as the lane, the scenes with mutes for rests
-  S.toV2 = (/** @type {any} */ s3) => {
-    const s = clone(s3), clips = /** @type {any[]} */ ([]);
+  S.toV2 = (/** @type {Song | RawSong} */ s3) => {
+    /** @type {RawSong} */
+    const s = clone(s3);
+    /** @type {Track[]} */
+    const tracks = Array.isArray(s.tracks) ? s.tracks : [];
+    /** @type {Scene[]} */
+    const scenes = Array.isArray(s.scenes) ? s.scenes : [];
+    /** @type {Section[]} */
+    const sections = Array.isArray(s.sections) ? s.sections : [];
+    /** @type {{ t: number; bar: number; p: number; len: number }[]} */
+    const clips = [];
     let bar = 0;
-    for (const x of s.sections || []) {
-      const sc = (s.scenes || []).find((/** @type {any} */ q) => q.id === x.scene); const n = (x.bars || 1) * (x.repeat || 1);
-      if (sc) sc.pats.forEach((/** @type {any} */ p, /** @type {any} */ t) => { if (p >= 0 && s.tracks[t]) clips.push({ t, bar, p, len: n }); });
+    for (const x of sections) {
+      const sc = scenes.find(q => q.id === x.scene); const n = (x.bars || 1) * (x.repeat || 1);
+      if (sc) sc.pats.forEach((p, t) => { if (p >= 0 && tracks[t]) clips.push({ t, bar, p, len: n }); });
       bar += n;
     }
     s.clips = clips; s.loop = [0, Math.max(1, bar)];
-    s.scenes = (s.scenes || []).map((/** @type {any} */ sc) => ({ name: sc.name, color: sc.color, pats: sc.pats.map((/** @type {any} */ p) => Math.max(0, p)), on: sc.pats.map((/** @type {any} */ p) => p >= 0 ? 1 : 0) }));
-    for (const t of s.tracks) {
-      t.mangles = clone((t.patterns[t.cur] || t.patterns[0]).mangles || []);
+    Reflect.set(s, 'scenes', scenes.map(sc => ({ name: sc.name, color: sc.color, pats: sc.pats.map(p => Math.max(0, p)), on: sc.pats.map(p => p >= 0 ? 1 : 0) })));
+    for (const t of tracks) {
+      const curPat = t.patterns[t.cur ?? 0] || t.patterns[0];
+      Reflect.set(t, 'mangles', clone(curPat?.mangles || []));
       for (const q of t.patterns) {
-        const l = (q.lanes || []).find((/** @type {any} */ x) => x.on !== 0 && OLD_LANE.indexOf(x.dst) > 0);
-        q.lane = l ? { dst: OLD_LANE.indexOf(l.dst), vals: l.vals.slice() } : { dst: 0, vals: Array(q.len).fill(-1) };
-        delete q.lanes; delete q.mangles;
+        const l = (q.lanes || []).find(x => x.on !== 0 && OLD_LANE.indexOf(x.dst) > 0);
+        Reflect.set(q, 'lane', l ? { dst: OLD_LANE.indexOf(l.dst), vals: l.vals.slice() } : { dst: 0, vals: Array(q.len).fill(-1) });
+        Reflect.deleteProperty(q, 'lanes'); Reflect.deleteProperty(q, 'mangles');
       }
     }
     s.v = 2;

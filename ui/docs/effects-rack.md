@@ -37,14 +37,10 @@ An effect without an incoming audio path hears the strip's input. An effect with
 
 To send a filtered sound and an echo to the same reverb:
 
-1. Put Filterlab in the first place.
-2. Put Verblab to its right.
-3. Put Delaylab below Verblab.
-4. Press the circle between Delaylab and Verblab.
-   The arrow points from Delaylab to Verblab.
-5. Choose **All of it**.
-
-The room hears the filtered notes and an echo of the original. To echo only the part the filter took out, press the diagonal between Filterlab and Delaylab and choose **What it removed**.
+1. Put Filterlab in the first place and Verblab to its right.
+2. Put Delaylab below Verblab, and press the circle between them.
+3. Choose **All of it** while the arrow points from Delaylab to Verblab.
+   The room hears the filtered notes and an echo of the original. To echo only the part the filter took out, press the diagonal between Filterlab and Delaylab and choose **What it removed**.
 
 Open **Grids** to try either version. **Save this grid** keeps a copy on this device. Choose another track and open **Grids** to use it there. **Save as .spl** writes a file you can share. **Open a grid** reads the file and replaces the effects on the selected strip.
 

@@ -19,6 +19,9 @@
       "docs/INSTRUMENT-COVERAGE.md",
       "docs/SCORE-CREDITS.md"
     ],
+    "tools/sound-sources.mjs": [
+      "docs/SOUND-SOURCES.md"
+    ],
     "tools/manual/format.mjs": [
       "ui/docs/song-format.md"
     ],
@@ -36,6 +39,6 @@
       "build/handbook/"
     ]
   },
-  "inputHash": "91c1c8aaebcceb11ad05f5e61f9d50b4c804dc1c48a17e8a737f41a4eca58d53",
+  "inputHash": "717cbf207d3588ef573db668640cb9e5ac666f720f8d6649bde4ef670ca9ee32",
   "outputHash": "1a1b17b0b24cd369ab89fe2cdc39582bcc79eb39b85b1a1ac05051ba9ce1ac45"
 }

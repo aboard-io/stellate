@@ -47,6 +47,7 @@ let requests = 0;
 M.enableMidi = async()=>++requests>1;
 const devices = {inputs:[{name:'Keyboard',id:'a'}],outputs:[{name:'Output',id:'b'}]};
 M.midiPorts = ()=>devices;
+/** @type {(() => void) | undefined} */
 let poll;
 const interval = global.setInterval;
 global.setInterval = fn=>{poll=fn;};
@@ -126,6 +127,18 @@ try {
   assert.equal(M.song.tracks[0].midiKnobs[21],'level');
   await press('Forget CC 21');
   assert.deepEqual(A.knobsLearned(),[]);
+  // Removing the selected track clamps the Controllers target instead of rendering "undefined · Level"
+  const last = M.song.tracks.length - 1;
+  const lastTrack = M.song.tracks[last];
+  assert(lastTrack);
+  await press((last + 1) + ' · ' + lastTrack.name);
+  assert(C.exec('track.remove', { t: last }));
+  poll?.();
+  assert(!(sheet?.textContent || '').includes('undefined'), 'track removal must clamp midi-setup track index: ' + (sheet?.textContent || ''));
+  /** @type {{ readFileSync(u: URL, enc: string): string }} */
+  const fsMod = Object(need('node:fs'));
+  const midiCss = fsMod.readFileSync(new URL('../ui/midi-setup.css', import.meta.url), 'utf8');
+  assert.match(midiCss, /dialog\.pl\.midi-setup\s+\.pl-b\s*\{[^}]*padding:\s*6px\s+12px/, 'midi-setup.css gives wrapped buttons vertical padding');
   await press('Learn a controller');
   await press('Done');
   assert(!sheet.open && !S88MidiKnobs.waiting);

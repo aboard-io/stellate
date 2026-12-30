@@ -25,7 +25,7 @@ const SAMPLE_SOURCES = {
   ],
   libIndex: {
     studios: [
-      { id: 'acid', name: 'Acid', path: 'spl/studios/acid.spl', about: '303 + 808 loop' },
+      { id: 'acid', name: 'Acid', path: 'spl/studios/acid.spl', about: 'Acid + boom loop' },
       { id: 'tool-echo-chamber', name: 'Echo Chamber', path: 'spl/studios/tool-echo-chamber.spl', about: 'DSP room' },
     ],
     songs: [{ file: 'demo.json', name: 'Demo Song', bpm: 120, bars: 16, about: 'Starter track' }],
@@ -61,7 +61,7 @@ test('buildCatalog supports full 516-genre genresCatalog when supplied', () => {
   assert.ok(cat.byCat.genres.length >= 516);
   const house = cat.byCat.genres.find(g => g.title === 'HOUSE');
   assert.ok(house);
-  assert.equal(house.raw.bpm, 122);
+  assert.equal(house.raw.bpm, 123);
   assert.ok(Array.isArray(house.raw.kin) && house.raw.kin.length > 0);
 });
 
@@ -92,7 +92,7 @@ test('S88SysPreviews parses real studio, picture, course, and genre assets ', ()
   const genresRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui', 'genres.json'), 'utf8')).genres;
   const house = genresRaw.find(g => g.name === 'HOUSE');
   const gp = P.parseGenreRecord(house);
-  assert.equal(gp.bpm, 122);
+  assert.equal(gp.bpm, 123);
   assert.equal(gp.meter, '4/4');
   assert.ok(gp.drums.K);
 });

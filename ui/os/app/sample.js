@@ -94,20 +94,35 @@ L.playBuffer = (chs, rate) => {
   } catch (e) { return false; }
 };
 const audition = (/** @type {SampleGroup} */ g) => { const note = U.sample.last || 60, z = zoneFor(g, note); L.preview(z, note); };
-/** @param {SampleGroup | null | undefined} g @param {CommandArgs} [a] t, pad and op, where not the ones in hand @returns {Op[]} */
+/** @param {SampleGroup | null | undefined} g @param {CommandArgs} [a] t, pad and op, where not the ones in hand @returns {Op[] | false} */
 function use(g, a = {}) {
   if (!g) return [];
-  const at = place(a), { t, tr, drum } = at, pad = Math.min(at.pad, (tr.kit || []).length - 1);
-  const base = drum ? ['tracks', t, 'kit', pad] : ['tracks', t, 'patch'], k = drum ? a.op || 0 : at.op, pt = O.get(M.song, base);
-  if (!pt?.ops?.[k]) return [];
-  const ops = [O.set(base.concat('ops', k, 'type'), 'SAMPLE'), O.set(base.concat('ops', k, 'sample'), D.sampleValue(g))];
-  if (pt.sampler) ops.push(O.set(base.concat('sampler'), undefined));
-  if (drum) ops.push(O.set(base.concat('ops', k, 'keytrack'), 0), O.set(base.concat('name'), g.group.slice(0, 10)));
+  const at = place(a), { t, tr, drum } = at;
+  if (!tr || tr.mode === 4) return [];
+  const pad = Math.min(at.pad, (tr.kit || []).length - 1);
+  const base = drum ? ['tracks', t, 'kit', pad] : ['tracks', t, 'patch'], k = a.op ?? (drum || a.t != null ? 0 : at.op);
+  const pt = drum ? tr.kit?.[pad] : tr.patch;
+  // Dropping onto a particular operator edits that layer. Only the
+  // whole sound or pad can replace the track's instrument.
+  const layer = k !== 0 || a.op != null;
+  if (layer && (!pt?.ops?.[k] || pt.sampler)) return false;
+  const same = layer || !!pt?.ops?.[k] && !pt.sampler && M.operatorFamily(pt.ops[0]) === 'sampler';
+  const next = same && pt ? O.clone(pt) : M.patch({ name: g.group.slice(0, 24), filter: 0 });
+  const list = next.ops || (next.ops = []);
+  const op = list[k] || (list[k] = M.op({}));
+  Object.assign(op, { type: 'SAMPLE', sample: D.sampleValue(g) });
+  if (drum) { op.keytrack = 0; next.name = g.group.slice(0, 10); }
+  else if (!same) for (let i = 0; i < list.length; ++i) if (i !== k) list[i] = M.op({});
   // (62.5) an imported sample takes the song's IMPORT ERA as it goes on
   const ie = clamp((M.song.importEra || 0) | 0, 0, ERAS.length), sm = M.samples[g.best];
-  if (ie > 0 && sm && sm.user) ops.push(...eraOps(base, k, ERAS[ie - 1]));
-  Host.say(g.group + ' is on ' + placeName(a));
-  return ops;
+  const era = ie > 0 ? ERAS[ie - 1] : null;
+  if (era && sm && sm.user) {
+    Object.assign(op, { interp: era.interp, codec: era.codec });
+    Object.assign(next, { bits: era.bits, rate: era.rate, law: era.law });
+  }
+  const ops = [(same ? O.set : O.replaceSound)(base, next)];
+  if (!drum && tr.host) ops.push(O.set(['tracks', t, 'host'], null));
+  return A.sayOnEdit(ops, g.group + ' is on ' + placeName(a));
 }
 const pickGroup = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = listNow(); return l.length ? { group: l[rnd(r, l.length)].group } : null; };
 // CHOP (section 31): the zone the waveform shows is the one chopped; by its transients, by the song's grid (a slice every
@@ -131,7 +146,7 @@ C.defs('sample', [
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
   { id: 'sample.use', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
   { id: 'sample.play', args: {}, label: 'PLAY ON THE TRACK', short: 'PLAY', icon: 'play', when: () => !!groupNamed(U.sample.sel), tip: () => 'Put it on ' + target() + ' and play it', gen: () => ({}),
-    run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
+    run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); if (!ops) return false; setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
   { id: 'sample.chopBy', args: { value: 'int' }, label: 'CHOP BY', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),
     gen: (c, r) => ({ value: rnd(r, CHOP_BY.length) }), run: (c, a) => { U.sample.chopBy = clamp(a.value | 0, 0, CHOP_BY.length - 1); } },
   { id: 'sample.chop', args: { how: 'str?' }, label: 'CHOP', short: 'CHOP', icon: 'fx:BEATLAB', when: (c, a) => !!selGroup() && !!chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id),
@@ -141,13 +156,19 @@ C.defs('sample', [
       const p = by.n ? M.chop(si, 'GRID', c.s.bpm || 120, by.n) : M.chop(si, by.parts || 'TRANSIENTS');
       return Promise.resolve(p).then(sl => { const n = sl ? sl.length : 0; Host.say(n > 1 ? n + ' slices. TO KEYS or TO PADS plays them' : 'No slices found here'); return null; });
     } },
-  { id: 'sample.toKeys', args: {}, label: 'TO KEYS', short: 'TO KEYS', icon: 'piano', when: c => !c.drum && !!slicesNow() && !!(c.tr.patch || {}).ops, needs: () => ['sample.chop', { how: '8 PARTS' }],
+  { id: 'sample.toKeys', args: {}, label: 'TO KEYS', short: 'TO KEYS', icon: 'piano', when: c => !c.drum && c.tr.mode !== 4 && !!slicesNow(), needs: () => ['sample.chop', { how: '8 PARTS' }],
     tip: () => 'Play the slices on ' + target() + ', one a key from C4 up', gen: () => ({}),
     run: c => {
-      const g = selGroup(), si = shownZone(), sl = slicesNow(), k = U.op, base = ['tracks', c.t, 'patch', 'ops', k], op = (c.tr.patch.ops || [])[k];
-      if (!g || !sl || !op) return [];
-      Host.say(sl.length + ' slices on ' + target() + ', from C4 up');
-      return [O.set(base, Object.assign(A.clone(op), { type: 'SAMPLE', sample: zoneValue(g, si), slices: sl.slice(0, 33), slice: -2, keytrack: 0, rrMode: 0, root: 60, start: 0, rev: 0 }))];
+      const g = selGroup(), si = shownZone(), sl = slicesNow(), k = U.op, pt = c.tr.patch;
+      if (!g || !sl) return [];
+      const same = !!pt?.ops?.[k] && !pt.sampler && M.operatorFamily(pt.ops[0]) === 'sampler';
+      if (!same && k !== 0) return false;
+      const next = same && pt ? O.clone(pt) : M.patch({ name: g.group.slice(0, 24), filter: 0 });
+      const list = next.ops || (next.ops = []);
+      list[k] = Object.assign(A.clone(list[k] || M.op({})), { type: 'SAMPLE', sample: zoneValue(g, si), slices: sl.slice(0, 33), slice: -2, keytrack: 0, rrMode: 0, root: 60, start: 0, rev: 0 });
+      if (!same) for (let i = 0; i < list.length; ++i) if (i !== k) list[i] = M.op({});
+      const ops = [(same ? O.set : O.replaceSound)(['tracks', c.t, 'patch'], next), ...(c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : [])];
+      return A.sayOnEdit(ops, sl.length + ' slices on ' + target() + ', from C4 up');
     } },
   { id: 'sample.toKit', args: {}, label: 'TO PADS', short: 'TO PADS', icon: 'mDRUMS', when: () => !!slicesNow(), needs: () => ['sample.chop', { how: '8 PARTS' }], tip: "Make the slices this track's kit, a slice a pad", gen: () => ({}),
     writes:['tracks.*.mode','tracks.*.kit','tracks.*.patterns'],
@@ -161,8 +182,9 @@ C.defs('sample', [
           env:{a:0,d:4000,s:100,r:60}})]}));
       const step=Math.max(1,Math.floor(16/count));
       const notes=Array.from({length:count},(_,n)=>M.note({s:n*step,n,l:step,v:110}));
-      return [O.set(['tracks',c.t,'mode'],3),O.set(['tracks',c.t,'kit'],kit),
-        O.set(['tracks',c.t,'patterns',c.p],{...c.pat,len:16,notes})];
+      return [O.set(['tracks',c.t,'mode'],3),O.replaceSound(['tracks',c.t,'kit'],kit),
+        O.set(['tracks',c.t,'patterns',c.p],{...c.pat,len:16,notes}),
+        ...(c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : [])];
     } },
   { id: 'tape.grab', args: { back: 'num', len: 'num' }, label: 'KEEP A PIECE OF THE TAPE', icon: 'rec', tip: 'The last 30 seconds of the mix. Drag across to keep a piece as a sample', when: (c, a) => a.len > 0.05 && a.back > 0, gen: (c, r) => ({ back: 2 + rnd(r, 20), len: 1 + rnd(r, 2) }),
     run: (c, a) => Promise.resolve(M.grabTape ? M.grabTape(a.back, a.len) : -1).then(i => { if (i >= 0 && M.samples[i]) { U.sample.cat = 'USER'; U.sample.sel = M.samples[i].name; Host.say('Kept ' + a.len.toFixed(1) + ' s as ' + M.samples[i].name); } return null; }) },

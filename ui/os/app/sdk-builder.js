@@ -1159,7 +1159,7 @@ function composeStudioFromIdea(rawIdea) {
   } else if (has(/lofi|lo-fi|vinyl|tape|warm|vhs/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.52, res: 0.22, drive: 0.30, space: 0.46 });
     effects.push({ track: 1, type: 'FUZZLAB', mix: 58, params: studioPart('FUZZLAB', has(/tape/) ? 'tape' : 'vinyl') });
-  } else if (has(/acid|squelch|303|bass/)) {
+  } else if (has(/acid|squelch|bass/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.38, res: 0.82, drive: 0.64, space: 0.22 });
     effects.push({ track: 1, type: 'FUZZLAB', mix: 50, params: studioPart('FUZZLAB', 'drive') });
   } else if (has(/ambient|dream|pad|space|ethereal/)) {

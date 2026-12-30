@@ -124,7 +124,7 @@ def _gm_rows()
     ["Steel Drums", "Steel drums", "Mallets", "Mallets", "model", "Steel pan, model", 6.8, 1],
     ["Woodblock", "Woodblock", "Mallets", "Mallets", "model", "Woodblock, model", 20, 1],
     ["Taiko Drum", "Taiko drum", "Drums", "Tuned drum", "model", "Taiko, model", 8.3, 1],
-    ["Melodic Tom", "Melodic tom", "Drums", "Tuned drum", "model", "Melodic tom, model", 3.6, 1],
+    ["Melodic Tom", "Melodic tom", "Drums", "Tuned drum", "model", "Melodic tom, model", 4.2, 1],
     ["Synth Drum", "Synth drum", "Drums", "Tuned drum", "synth", "GM synth drum", -1, 1],
     ["Reverse Cymbal", "Reverse cymbal", "Texture", "Hits and sweeps", "model", "Reverse cymbal, model", 10.2, 1],
     ["Guitar Fret Noise", "Guitar fret noise", "Texture", "Hits and sweeps", "model", "Fret noise, model", 3.4, 1],

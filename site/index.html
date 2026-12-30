@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Compose, record and mix in Stellate. Play modeled instruments, build musical machines in 3D, and turn your music into video in the browser.">
 <title>Stellate — A music studio in your browser</title>
+<meta property="og:title" content="Stellate — Play a round.">
+<meta property="og:description" content="Compose a song, patch a synth or build a mechanical band. A free, open-source music studio in your browser.">
+<meta property="og:image" content="https://stellate.app/media/cover.webp">
+<meta property="og:image:alt" content="A concert grand in Stellate’s 3D Room">
+<meta name="theme-color" content="#fbfbfa">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="home.css">
 <script defer src="lang/fluent.js"></script>
@@ -16,16 +21,16 @@
 <script src="home.js" defer></script>
 </head>
 <body>
-<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol><symbol id="play" viewBox="0 0 24 24"><path d="M5 3v18l16-9Z" fill="currentColor"/></symbol></svg>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol><symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol><symbol id="play" viewBox="0 0 24 24"><path d="M5 3v18l16-9Z" fill="currentColor"/></symbol></svg>
 <div id="top"></div>
 <div class="mast pl">
 <header class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" width="35" height="35" alt="">Stellate</a>
 <button hidden class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" stroke="currentColor" stroke-width="2"/></svg></button>
-<nav id="links" aria-label="Main"><a href="#film">Film</a><a href="#tour">Studio tour</a><a href="#features">Features</a><a href="#find">Find</a><a href="#racks">Racks</a><a href="#downloads">Downloads</a></nav>
+<nav id="links" aria-label="Main"><a href="#film">Film</a><a href="#tour">Tour</a><a href="#features">Features</a><a href="#code">SPL</a><a href="#sdk">SDK</a><a href="#find">Find</a><a href="#racks">Racks</a><a href="#downloads">Downloads</a></nav>
 <a class="button small pl-b pl-primary" href="daw/">Open web app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </header>
-<!-- shortcuts:start --><div class="shortcuts wrap" role="group" aria-label="Find"><a class="pl-b" data-kind="effect" href="find-effect.html" title="Find an effect"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4"/></svg>Effects</a><a class="pl-b" data-kind="beat" href="find-beat.html" title="Find a beat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9"/></svg>Beats</a><a class="pl-b" data-kind="synthesis" href="find-synthesis.html" title="Find a synthesis method"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10s4 6 8 6"/></svg>Synthesis</a><a class="pl-b" data-kind="voice" href="find-voice.html" title="Find a voice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voices</a><a class="pl-b" data-kind="instrument" href="find-instrument.html" title="Find an instrument"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 19v-7M15 19v-7"/></svg>Instruments</a><a class="pl-b" data-kind="composition" href="find-composition.html" title="Find a composition tool"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>Composition</a><a class="pl-b" data-kind="genre" href="find-genre.html" title="Find a genre"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>Genres</a><a class="pl-b" data-kind="app" href="find-app.html" title="Find an app"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apps</a><a class="pl-b" data-kind="source" href="find-source.html" title="Find the source code"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14a4.500 4.500 0 0 0 6.500.300l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.500-.300l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/></svg>Source</a></div><!-- shortcuts:end -->
+<!-- shortcuts:start --><button class="pl-b find-toggle" hidden aria-expanded="false" aria-controls="shortcuts" data-web="find-toggle">Find</button><div id="shortcuts" class="shortcuts wrap" role="group" aria-label="Find"><a class="pl-b" data-kind="effect" href="find-effect.html" title="Find an effect"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4"/></svg>Effects</a><a class="pl-b" data-kind="beat" href="find-beat.html" title="Find a beat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9"/></svg>Beats</a><a class="pl-b" data-kind="synthesis" href="find-synthesis.html" title="Find a synthesis method"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10s4 6 8 6"/></svg>Synthesis</a><a class="pl-b" data-kind="voice" href="find-voice.html" title="Find a voice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voices</a><a class="pl-b" data-kind="instrument" href="find-instrument.html" title="Find an instrument"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 19v-7M15 19v-7"/></svg>Instruments</a><a class="pl-b" data-kind="composition" href="find-composition.html" title="Find a composition tool"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>Composition</a><a class="pl-b" data-kind="genre" href="find-genre.html" title="Find a genre"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>Genres</a><a class="pl-b" data-kind="app" href="find-app.html" title="Find an app"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apps</a><a class="pl-b" data-kind="source" href="find-source.html" title="Find the source code"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14a4.500 4.500 0 0 0 6.500.300l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.500-.300l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/></svg>Source</a></div><!-- shortcuts:end -->
 </div>
 <main>
 <section class="hero wrap">
@@ -42,60 +47,116 @@
 <canvas aria-label="Stellate instruments and racks" role="img"></canvas>
 <div class="rack-tour" aria-hidden="true"></div>
 </div>
+<div class="listen pl" hidden>
+<div class="eyebrow" data-web="listen">Hear the remixes</div>
+<div class="sounds" role="group" aria-label="Sound previews">
+<button type="button" class="pl-b" aria-pressed="false" data-audio="piano" data-web="clip-piano"><svg aria-hidden="true"><use href="#play"/></svg>Piano</button>
+<button type="button" class="pl-b" aria-pressed="false" data-audio="guitars" data-web="clip-guitars"><svg aria-hidden="true"><use href="#play"/></svg>Guitars</button>
+<button type="button" class="pl-b" aria-pressed="false" data-audio="break" data-web="clip-break"><svg aria-hidden="true"><use href="#play"/></svg>The drop</button>
+<button type="button" class="pl-b" aria-pressed="false" data-audio="choir" data-web="clip-choir"><svg aria-hidden="true"><use href="#play"/></svg>Choir</button>
+</div>
+<audio preload="none"></audio><span role="status"></span>
+</div>
 </div>
 </section>
 <section class="wrap" id="film" aria-label="Stellate film">
 <div class="screen">
-<video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate set to Mozart’s Rondo alla turca" src="media/stellate.mp4"></video>
-<button class="poster" hidden aria-label="Play the Stellate film"><span class="eyebrow">Stellate &nbsp; / &nbsp; In motion &nbsp; / &nbsp; 1:22</span><strong>Introducing<br>Stellate<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
+<video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate set to Mozart’s Rondo alla turca" src="media/stellate.mp4?cut=7"></video>
+<button class="poster" hidden aria-label="Play the Stellate film"><span class="eyebrow">The film &nbsp; / &nbsp; 1:47</span><strong>Mozart, meet <br>the machines<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
 </div>
 <div class="cues" hidden>
+<label class="chapter-select"><span data-web="jump">Jump to</span><select aria-label="Film chapter"></select></label>
 <div class="chapters pl" role="group" aria-label="Film chapters">
-<button class="pl-b" data-time="0">Piano</button>
-<button class="pl-b" data-time="10.14">Jazz trio</button>
-<button class="pl-b" data-time="17.76">Drum & bass</button>
-<button class="pl-b" data-time="29.19">Modular</button>
-<button class="pl-b" data-time="36.81">Handwriting</button>
-<button class="pl-b" data-time="44.42">A cappella</button>
-<button class="pl-b" data-time="52.04">Drones</button>
-<button class="pl-b" data-time="59.66">Music box</button>
-<button class="pl-b" data-time="71.09">Finale</button>
+<button class="pl-b" data-time="0" data-try="daw/#room/fingers-piano/in" data-action="Play the piano">Piano</button>
+<button class="pl-b" data-time="7.62" data-try="daw/#lab:synthbook/in@model/struck/grand-piano" data-action="Shape a piano">Hammers</button>
+<button class="pl-b" data-time="11.42" data-try="daw/#room/trio-room/in" data-action="Visit the Room">Room</button>
+<button class="pl-b" data-time="26.66" data-try="daw/#tut:drop" data-action="Make a drop">Drop</button>
+<button class="pl-b" data-time="30.48" data-try="daw/#room:looplab" data-action="Open LoopLab">Loops</button>
+<button class="pl-b" data-time="41.9" data-try="daw/#mix" data-action="Open the mixer">Guitars</button>
+<button class="pl-b" data-time="49.52" data-try="#racks" data-action="Explore the racks">Racks</button>
+<button class="pl-b" data-time="57.14" data-try="daw/#lab:handwriting/in" data-action="Draw a tune">Handwriting</button>
+<button class="pl-b" data-time="64.76" data-try="find-instrument.html" data-action="Find an instrument">Instruments</button>
+<button class="pl-b" data-time="72.38" data-try="#code" data-action="Try the script">SPL</button>
+<button class="pl-b" data-time="76.2" data-try="daw/#room/last-bell/in" data-action="Meet the singers">Choir</button>
+<button class="pl-b" data-time="87.62" data-try="daw/#room:score" data-action="Open notation">Notation</button>
+<button class="pl-b" data-time="101.42" data-try="daw/#room/fingers-piano/in" data-action="Play the piano">Finale</button>
 </div>
+<a class="try" hidden></a>
 </div>
 <details><summary>About the film and soundtrack</summary>
-<p>Eight bars of Mozart’s Rondo alla turca on a concert grand. Then the arrangement changes every four bars, from a jazz trio to a drum and bass drop, patch cables, singing voices and a wind-up music box.</p>
-<p>Recorded inside Stellate, with a new tune drawn in Handwriting. The finale brings two of the Room’s concert grands together.</p>
-<p>Music from the public-domain <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">Mutopia score</a>, encoded by Rune Zedeler and Chris Sawer.</p></details>
+<p>Listen as the filter opens over eight bars. The kick lands and stays for sixteen. Four bars into the drop, LoopLab sends the snare skipping across the beat.</p>
+<p>We arranged Mozart’s Rondo alla turca as one 32-track song in Stellate and timed the film to the stereo export. Watch the robot hands strike the keys, follow the melody through eight synth racks and meet the mechanical choir in the Room. For the finale we sent two grand pianos into Blender.</p>
+<p><a data-web="song-download" href="media/mozart-machines.json" download>Download the Stellate song</a> <span data-web="song-first-pass">and play it from the start so LoopLab can record its first pass.</span></p>
+<p><span data-web="music-credit">Rune Zedeler and Chris Sawer encoded the public-domain score.</span> <a data-web="score-source" href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">View the score at the Mutopia Project ↗</a></p></details>
 </section>
 <section class="wrap section" id="tour">
-<div class="eyebrow">Studio tour</div><h2>Inside Stellate<span>.</span></h2>
+<div class="eyebrow">Studio tour</div><h2>What would you like to try<span>?</span></h2>
 <div class="gallery">
+<div class="switcher pl">
+<button type="button" class="pl-b" aria-label="Previous view">‹</button>
+<select aria-label="Studio view"></select>
+<button type="button" class="pl-b" aria-label="Next view">›</button>
+</div>
 <div class="picker pl">
-<button class="pl-b" data-shot="arrange" aria-pressed="true">Arrange<span>Record a take, move clips and mix tracks while the song plays.</span></button>
-<button class="pl-b" data-shot="genres" aria-pressed="false">Genres<span>Pick from 540 genres. Move the slider to hear two styles meet.</span></button>
-<button class="pl-b" data-shot="drop" aria-pressed="false">Tutorials<span>Build a club track step by step, from the first kick to the drop.</span></button>
-<button class="pl-b" data-shot="score" aria-pressed="false">Notation<span>Follow both hands through a score. Edit the notes on the staff.</span></button>
-<button class="pl-b" data-shot="room" aria-pressed="false">The Room<span>Put instruments in a 3D space. Move the microphone and hear the room change.</span></button>
-<button class="pl-b" data-shot="model" aria-pressed="false">Model Lab<span>Adjust the hammer on a tine piano and listen to the attack change.</span></button>
-<button class="pl-b" data-shot="effects" aria-pressed="false">Effects<span>Set the space between echoes and feed them back into Delay Lab.</span></button>
-<button class="pl-b" data-shot="vox" aria-pressed="false">Singer<span>Put words on notes and choose a singing voice for the part.</span></button>
-<button class="pl-b" data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape a sound that keeps evolving.</span></button>
-<button class="pl-b" data-shot="stoats" aria-pressed="false">Stoats<span>Learn rhythm by guiding a band of stoats through a drum pattern.</span></button>
+<button class="pl-b" data-open="daw/#song" data-shot="arrange" aria-pressed="true">Arrange<span>Record a take, move clips and mix tracks while the song plays.</span></button>
+<button class="pl-b" data-open="daw/#room:compose/in" data-shot="genres" aria-pressed="false">Genres<span>Pick from 540 genres. Move the slider to hear two styles meet.</span></button>
+<button class="pl-b" data-open="daw/#tut:drop" data-shot="drop" aria-pressed="false">Tutorials<span>Write the kick. Pull it away for a bar. Bring it back with the bass.</span></button>
+<button class="pl-b" data-open="daw/#room:score/in" data-shot="score" aria-pressed="false">Notation<span>Follow both hands through a score. Edit the notes on the staff.</span></button>
+<button class="pl-b" data-open="daw/#room/trio-room/in" data-shot="room" aria-pressed="false">The Room<span>Put instruments in a 3D space. Move the microphone and hear the room change.</span></button>
+<button class="pl-b" data-open="daw/#lab:synthbook/in@model/struck/grand-piano" data-shot="model" aria-pressed="false">Model Lab<span>Try different hammer settings and listen for the first instant of each note.</span></button>
+<button class="pl-b" data-open="find-effect.html" data-shot="effects" aria-pressed="false">Effects<span>Set the space between echoes and feed them back into Delaylab.</span></button>
+<button class="pl-b" data-open="find-voice.html" data-shot="vox" aria-pressed="false">Singer<span>Put words on notes and choose a singing voice for the part.</span></button>
+<button class="pl-b" data-open="daw/#rack:drone-lab/in" data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape a sound that keeps evolving.</span></button>
+<button class="pl-b" data-open="daw/#lab:stoats/in" data-shot="stoats" aria-pressed="false">Stoats<span>Learn rhythm by guiding a band of stoats through a drum pattern.</span></button>
 </div>
-<button class="shot" aria-label="Enlarge screenshot"><img loading="lazy" src="media/arrange.webp" alt="Stellate arranger and mixer" width="1280" height="720"><span aria-hidden="true">+</span></button>
+<div class="tour-preview"><button class="shot" aria-label="Enlarge screenshot"><img loading="lazy" src="media/arrange.webp" alt="Stellate arranger and mixer" width="1280" height="720"><span aria-hidden="true">+</span></button>
+<div class="tour-detail"><p aria-live="polite"></p><a class="tour-open" href="daw/#song" data-web="arrange">Try Arrange ↗</a></div></div>
 </div>
-<dialog aria-label="Full screenshot"><form method="dialog"><button aria-label="Close screenshot">×</button></form><img alt=""></dialog>
+<dialog aria-label="Full screenshot"><form method="dialog"><button aria-label="Close screenshot">×</button></form><div id="screenshot" class="zoom-pane" tabindex="0" role="region" aria-label="Screenshot"><img alt=""></div>
+<button class="magnify" aria-controls="screenshot" type="button" aria-pressed="false" data-web="zoom">Zoom</button></dialog>
 </section>
 <section class="wrap section" id="features">
-<div class="eyebrow">Features</div><h2>From one note to a whole show<span>.</span></h2>
+<div class="eyebrow">Features</div><h2>Follow a sound wherever it goes<span>.</span></h2>
 <ul class="features">
-<li><h3>Write a song</h3>Start with a blank track or explore 540 genres. Build patterns, add chords and arrange sections.</li>
-<li><h3>Design a sound</h3>Patch a modular rack, shape an oscillator or change how a modeled string responds to a bow.</li>
-<li><h3>Build a machine</h3>Let a turning gear drive a drumstick. Roll marbles into instruments and turn collisions into rhythms.</li>
-<li><h3>Record and mix</h3>Bring in audio and MIDI. Automate effects, balance buses and export a stereo mix or separate stems.</li>
-<li><h3>Make a video</h3>Trigger video feeds with notes, layer images in Film Lab and glitch from one clip to the next.</li>
-<li><h3>Learn by playing</h3>Try a composition lesson or connect a MIDI keyboard and practice reading a score at your own tempo.</li>
+<li><a href="daw/#room:compose/in"><img src="media/genres.webp" loading="lazy" alt=""><h3>Cross two genres</h3>Start with a waltz and pull the slider toward dub. Listen for the moment the bass changes its mind.</a></li>
+<li><a href="daw/#room/fingers-piano/in"><img src="media/piano.webp" loading="lazy" alt=""><h3>Get inside a piano</h3>Soften the hammer, lift the lid and move the microphone across the room. Play the same chord again.</a></li>
+<li><a href="daw/#lab:machine-builder/in"><img src="media/apps/lab-machine-builder.webp" loading="lazy" alt=""><h3>Build a drummer</h3>Let a gear lift a drumstick. Add a second wheel with fewer teeth and wait for the beats to meet.</a></li>
+<li><a href="daw/#room:looplab"><img src="media/apps/room-looplab.webp" loading="lazy" alt=""><h3>Loop a happy accident</h3>Catch a take in Looplab. Let each pass wear away a little more of the original.</a></li>
+<li><a href="daw/#lab:visuals/in"><img src="media/apps/lab-visuals.webp" loading="lazy" alt=""><h3>Play a film</h3>Trigger video clips with notes. Cut between shots with a melody and layer images with a chord.</a></li>
+<li><a href="daw/#tut:drop"><img src="media/drop.webp" loading="lazy" alt=""><h3>Make your first drop</h3>Write a kick pattern. Pull the bass out for a bar. Bring it back and feel the floor move.</a></li>
 </ul>
+</section>
+<section class="wrap section" id="code">
+<div class="eyebrow">SPL · Stellate’s scripting language</div>
+<h2>Three lines make a slider<span>.</span></h2>
+<div class="coding">
+<div class="story">
+<p data-web="spl-story">Songs, effects and whole studios in Stellate are written in SPL. Open one, change a line and hear what happens. You can even give your script its own controls.</p>
+<p data-web="spl-try">Try the slider from the film. Pick a starting tempo here, copy the three lines into Script and choose Run on the song. Your new slider will control the music.</p>
+<div class="actions pl"><button class="pl-b" id="copy-code" data-web="copy">Copy SPL</button><a class="pl-b pl-primary" href="daw/#room:script/in" data-web="script">Open Script ↗</a></div>
+<small id="copied" role="status"></small>
+</div>
+<div class="snippet">
+<pre><code id="spl"><b>use</b> <i>"controls"</i>
+<b>let</b> speed = slider(<i>"speed"</i>, <i>"Speed"</i>, 60, 180, <strong>96</strong>)
+<b>song.bpm</b> value=speed.value</code></pre>
+<label for="speed"><span data-web="speed">Starting tempo</span><output for="speed">96 BPM</output></label>
+<input type="range" min="60" max="180" value="96" id="speed">
+</div></div>
+</section>
+<section class="wrap section" id="sdk">
+<div class="eyebrow">Stellate SDK</div>
+<h2>What would you build<span>?</span></h2>
+<div class="story">
+<p data-web="sdk-story">Give a friend a record they can remix. Make a piano teacher that plays back an answer. The SDK lets you put Stellate’s instruments, notation and audio engine behind your own interface. Build your own app or try one of the six examples.</p>
+<div class="actions pl"><a href="apps/" class="pl-b pl-primary" data-web="apps">Play the apps ↗</a><a class="pl-b" href="https://github.com/aboard-io/stellate/blob/next/docs/handbook/start.md" data-web="guide">SDK guide ↗</a><a class="pl-b" href="https://github.com/aboard-io/stellate/tree/next/apps" data-web="examples">Example code ↗</a></div>
+</div>
+<div class="examples"><!-- demos:start --><a href="apps/app-builder/"><img src="media/apps/app-builder.webp" width="870" height="600" loading="lazy" alt=""><h3>SPL App Builder</h3><p>Build Stellate apps visually with drag and drop over all 25 SDK kits, Instrument Factory, Effect Labs, and SPL.</p></a>
+<a href="apps/instrument-factory/"><img src="media/apps/instrument-factory.webp" width="870" height="600" loading="lazy" alt=""><h3>Instrument Factory</h3><p>Pick two instruments, blend their voices and play them through a shared resonator and effects.</p></a>
+<a href="apps/trading-fours/"><img src="media/apps/trading-fours.webp" width="870" height="600" loading="lazy" alt=""><h3>Trading Fours</h3><p>Play four bars on the keys. Hear the band answer your phrase.</p></a>
+<a href="apps/foley-department/"><img src="media/apps/foley-department.webp" width="870" height="600" loading="lazy" alt=""><h3>Foley Department</h3><p>Drop a prop into a silent scene and score each collision.</p></a>
+<a href="apps/tiny-opera/"><img src="media/apps/tiny-opera.webp" width="870" height="600" loading="lazy" alt=""><h3>A Very Small Opera</h3><p>Write three lines and stage a miniature opera for three singing voices.</p></a>
+<a href="apps/playable-records/"><img src="media/apps/playable-records.webp" width="870" height="600" loading="lazy" alt=""><h3>Playable Records</h3><p>Remix the players and share a record that opens right on the mixing desk.</p></a><!-- demos:end --></div>
 </section>
 <!-- find:start -->
 <section class="wrap section" id="find"><div class="eyebrow">Explore Stellate</div>
@@ -122,7 +183,8 @@
 <button type="button" class="button outline more-racks" aria-controls="rack-list"></button>
 <p class="rack-note">Choose a patch to open it in the web app. <a href="daw/#lab:handwriting/in">Draw a melody in Handwriting ↗</a></p>
 </section>
-<section class="wrap section" id="downloads"><div class="eyebrow">Downloads</div><h2>Get Stellate<span>.</span></h2>
+<section class="wrap section" id="downloads"><div class="eyebrow">Downloads</div><h2>Play in your browser<span>.</span></h2>
+<p class="availability" data-web="browser-free">The web studio is free and open source. No account or installation required.</p>
 <!-- Replace the three availability labels with release links when published. -->
 <div class="platforms">
 <a href="daw/">Web app <small>Open in browser <svg aria-hidden="true"><use href="#arrow"/></svg></small></a>
@@ -132,7 +194,6 @@
 </div>
 </section>
 </main>
-<footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="28" height="28" alt="">Stellate</a><a href="#top">Back to top ↑</a></footer>
-<script defer src="models.js"></script>
+<footer class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="28" height="28" alt="">Stellate</a><a href="find-source.html" data-web="footer-source">Source code ↗</a><a href="apps/" data-web="footer-apps">SDK apps ↗</a><a href="#top">Back to top ↑</a></footer>
 <script defer src="instruments.js"></script>
 </body></html>

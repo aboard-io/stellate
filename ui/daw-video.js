@@ -90,7 +90,7 @@ const NAMES = window.S88L10n.table(() => ({
   wipeIn: { NONE: msg('video-names-at-once'), LEFT: msg('video-names-from-the-left'), RIGHT: msg('video-names-from-the-right'), UP: msg('video-names-from-below'), DOWN: msg('video-names-from-above'), IRIS: msg('video-names-as-an-iris'), BLINDS: msg('video-names-as-blinds') },
   ease: { LINEAR: msg('video-names-steadily'), 'EASE IN': msg('video-names-slow-then-fast'), 'EASE OUT': msg('video-names-fast-then-slow'), SMOOTH: msg('video-names-smoothly'), BOUNCE: msg('video-names-bounces'), STEP: msg('video-names-jumps-halfway') },
   clipLook: { RAW: msg('video-names-as-filmed'), TINT: msg('video-names-tinted'), VHS: msg('video-names-tape'), KALEID: msg('video-names-kaleidoscope'), DUOTONE: msg('video-names-two-colours') },
-  lyricStyle: { KARAOKE: msg('video-names-karaoke'), MTV: msg('video-names-title-card'), SUBTITLE: msg('video-names-subtitles'), BIG: msg('video-names-big'), CRAWL: msg('video-names-crawl') },
+  lyricStyle: { KARAOKE: msg('video-names-karaoke'), TITLE_CARD: msg('video-names-title-card'), SUBTITLE: msg('video-names-subtitles'), BIG: msg('video-names-big'), CRAWL: msg('video-names-crawl') },
   look: { SOLID: msg('video-names-plain') }
 }));
 /** which end of the scene is in hand, as low as the heading it stands in */

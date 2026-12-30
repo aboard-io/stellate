@@ -15,7 +15,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url), ui = new URL('ui/', root), require = createRequire(import.meta.url);
-const FILE = new URL('presets/alike.json', ui), read = f => readFileSync(new URL(f, ui));
+const FILE = new URL('presets/alike.json', ui), read = (/** @type {string} */ f) => readFileSync(new URL(f, ui));
 // (S88_ENGINE_DIR: an engine built apart, as tests/headless.js takes it)
 const built = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(ui), 's88engine');
 const hash = (...of) => of.reduce((h, x) => h.update(x), createHash('sha256')).digest('base64url');
@@ -24,7 +24,7 @@ const bytes = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 // ---- a process that plays: { id, song, note } in, { id, heard } out
 if (process.argv[2] === '--player') {
   for (const f of ['export-core.js', 'alike-ear.js', 'alike-worker.js']) await import(new URL(f, ui));
-  const card = name => ({ name, json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}', buf: bytes(read('cards/' + name + '.bin')) });
+  const card = (/** @type {string} */ name) => ({ name, json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}', buf: bytes(read('cards/' + name + '.bin')) });
   const roms = { wasm: readFileSync(built + '.wasm'), lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
     cards: ['vox-ml', 'singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'neural9-morph'].map(card) };

@@ -302,7 +302,7 @@ first-count-one-two-three-choose-a = Count ONE, two, three. Choose a note to lea
     first step without any drums?
 first-decide-how-to-end = Decide how to end
 first-end-on-b = End on B
-first-explore-this-idea-on-ableton = Explore this idea on Ableton
+first-explore-this-idea = Explore this idea
 first-find-the-beat = Find the beat
 first-give-it-a-groove = Give it a groove
 first-hear = Hear
@@ -364,8 +364,6 @@ first-the-draft-is-not-kept = This draft can only stay open for this session.
 first-the-editor-opens-a-new-song = The editor opens a new song. Undo brings your previous song back.
 first-try-humming-your-line-without-pressing = Try humming your line without pressing Hear. Which note
     do you remember best?
-first-try-the-numbered-beats-for-a = Try the numbered beats for a regular kick. Put a hat between two
-    kicks and notice the lift.
 first-try-the-snare-on-beats-two = Try the snare on beats two and four. Let the kick answer a gap in the
     bass.
 first-tune = Tune

@@ -19,6 +19,7 @@
     "skipLibCheck": false
   },
   "include": [
+    "vite.config.mjs",
     "tools/types/*.d.ts",
     "plugins/**/*.mjs",
     "plugins/ui/*.js",
@@ -28,6 +29,7 @@
     "tools/compose/host.cjs",
     "tools/compose/mixing.cjs",
     "tools/compose/page.cjs",
+    "tools/compose/racks.cjs",
     "tools/compose/record.cjs",
     "tools/compose/song-desk.cjs",
     "tools/compose/sounding.cjs",

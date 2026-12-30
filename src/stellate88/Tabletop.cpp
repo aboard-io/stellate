@@ -1278,9 +1278,10 @@ struct Unit::State {
             }
         }
         a.mic = a.open;
-        // An open case no longer couples the whole panel to the air.
-        // The loose panels themselves radiate at their contacts.
-        const float panel = bodies.thrownFrame(i) && bodies.level(i) > 0 ?
+        // An open case no longer couples the whole cabinet panel to the air.
+        // A grand piano's exposed strings and soundboard still radiate directly.
+        const bool openGrand = k.id && std::strcmp(k.id, "piano") == 0;
+        const float panel = !openGrand && bodies.thrownFrame(i) && bodies.level(i) > 0 ?
             1 / std::sqrt(1 + 2400 * bodies.panelLoad(i) / std::max(1.f,k.grams)) : 1.f;
         for (int x = 0; x < n; ++x) {
             float v = 0;
@@ -1323,7 +1324,9 @@ struct Unit::State {
         take(s, clk.running);
         fly();
         sit(s, c);
-        if (air < 0) air = s.direct || (clk.running && clk.pos16 > 0) ? 0 : 1;
+        // Only seated tracks have a direct sound to crossfade on joining mid-song.
+        // Backing up the block clock can put sample zero a fraction above zero.
+        if (air < 0) air = s.direct || (w.standing && clk.running && clk.pos16 > .5 * clk.inc16) ? 0 : 1;
         woodAt = 6.2831853f * 96 / float(sr);
         const double all = 16. * double(s.bars);
         w.reel = s.tape >= 0 ? c.reel : nullptr;

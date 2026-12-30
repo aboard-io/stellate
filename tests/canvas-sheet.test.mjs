@@ -20,7 +20,9 @@ const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%8
 run('chalk.layer',{t:0,mono:false});
 run('chalk.draw',{t:0,strokes});
 assert(K.saved(M.song,0),'drawing already wrote the pattern');
-let frame, playing=false, step=0, menu;
+/** @type {FrameRequestCallback} */
+let frame;
+let playing=false, step=0, menu;
 /** @type {Record<string, number>} */
 let counts={};
 let resize=()=>{};
@@ -73,7 +75,7 @@ class El extends EventTarget {
   find(/** @type {(el:El)=>boolean} */ f){if(f(this))return this; for(const c of this.children){const q=c.find?.(f);if(q)return q;}}
 }
 const h=(...args)=>new El(...args), el=h('div'), win=new EventTarget();
-Object.assign(globalThis,{document:new EventTarget(),requestAnimationFrame:f=>{frame=f;},cancelAnimationFrame:noop,
+Object.assign(globalThis,{document:new EventTarget(),requestAnimationFrame:(/** @type {FrameRequestCallback} */ f)=>{frame=f;},cancelAnimationFrame:noop,
   ResizeObserver:class{constructor(f){resize=()=>f([{contentRect:{width:390,height:480}}]);} observe(){} disconnect(){}},
   addEventListener:win.addEventListener.bind(win),removeEventListener:win.removeEventListener.bind(win)});
 await import('../ui/handwriting-art.js');
@@ -81,6 +83,8 @@ await import('../ui/handwriting.js');
 Object.assign(window,{document,matchMedia:()=>({matches:true}),S88LockPick:{row:()=>({show:noop})},
   S88Plain:{h,fill:(el,list)=>el.replaceChildren(...list),icon:noop,defs:noop,choice:()=>h('div'),range:()=>Object.assign(h('div'),{sees:noop}),closeMenu:()=>menu=null,menu:(...args)=>{menu=args;return h('div');}},
   S88HandArt:{...window.S88HandArt,ground:noop,pen:()=>new Proxy({},{get:()=>noop}),canvas:()=>h('canvas'),color:()=>'red',crayon:()=>new Proxy({},{get:()=>noop}),sheet:noop,txSticky:noop,chordSticky:noop}});
+Object.assign(document, {createElementNS: (/** @type {string} */ _ns, /** @type {string} */ tag) => h(tag)});
+await import('../ui/kit/lfo-shape.js');
 await import('../ui/handwriting-sticky.js');
 window.S88Moving={tile:noop};window.S88HandSticky.trace=noop;
 await import('../ui/handwriting-sheet.js');

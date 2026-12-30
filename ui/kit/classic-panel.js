@@ -221,4 +221,5 @@ function one(box, face, track, hand) {
 /** every wheel under a finger let go: the page is being left */
 const letGo = () => { if (inHand) root.S88Hold.finish(); };
 root.S88Classics = { ownName, letGo, read, define, lazy, html, bind, defs, kit };
+if (root.S88Wholes) root.S88Wholes.classicDefs = defs;
 })(typeof window !== 'undefined' ? window : globalThis);

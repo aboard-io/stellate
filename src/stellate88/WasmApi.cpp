@@ -3,6 +3,7 @@
 // returns the result as JSON text. No JUCE, no threads: calls and audio run on the worklet's thread in turn.
 #include "SingerNet.h"
 #include "Studio.h"
+#include "MidiQueue.h"
 #include "SampleImport.h"
 #include "PlayerNet.h"
 #include <cstdint>
@@ -30,7 +31,8 @@ namespace {
 std::unique_ptr<s88::Studio> studio;
 std::vector<float> outL, outR, inL, inR; // (in: the microphone's, for the AUDIO track's recorder; section 44)
 bool inOn = false;
-std::vector<s88::MidiEvent> midi;
+s88::MidiEvent midi[256];
+int midiCount = 0;
 std::string result;
 std::string tapErr;
 std::vector<uint8_t> tapBuf;
@@ -46,6 +48,25 @@ std::vector<float> stems;      // (an export's: s88_stems)
 S88_API void s88_init(double sampleRate, int block) {
     maxBlock = block > 0 ? block : 128;
     s88::heap::begin();
+#ifdef __EMSCRIPTEN__
+    // A lazy WebAssembly compiler can defer the MIDI, BUILT and membrane
+    // render paths until the first key. Compile them before signalling ready.
+    // Destroy this small session before constructing the user's studio so no
+    // samples, random state, buffers or transport commands pass between them.
+    if (!studio) {
+        auto primer = std::make_unique<s88::Studio>();
+        primer->prepare(sampleRate, 128);
+        primer->setSong(std::string(R"({"v":4,"tracks":[{"mode":0,"patch":{"algo":11,"ops":[
+            {"type":"BUILT","level":100,"inst":{"instrument":"head","parts":[
+                {"id":"b","kind":"bus"},{"id":"d","kind":"ddsp","set":{"program":163,"morphTarget":163}},
+                {"id":"f","kind":"filter.svf"}],"joins":[{"excite":"d","on":"b"}],
+                "radiate":[{"from":"b","to":"f"}],"play":{"exciters":["d"]}}}]}}]})"));
+        float left[128], right[128];
+        const s88::MidiEvent key {0, 0x90, 60, 96};
+        primer->engine().process(left, right, nullptr, 128, &key, 1);
+        s88::heap::keep(0);
+    }
+#endif
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
 #ifdef __EMSCRIPTEN__
@@ -58,7 +79,7 @@ S88_API void s88_init(double sampleRate, int block) {
     inL.assign(size_t(maxBlock), 0.f);
     inR.assign(size_t(maxBlock), 0.f);
     tapErr.reserve(96);
-    midi.reserve(256);
+    midiCount = 0;
     moutData.reserve(size_t(s88::Engine::maxMidiOut) * 3 + 3); // (the audio thread never allocates)
 }
 
@@ -175,7 +196,7 @@ S88_API int s88_lacked() { return studio && std::exchange(studio->lacked, false)
 
 // A MIDI message for the next block, at a frame offset in it
 S88_API void s88_midi(int offset, int status, int d1, int d2) {
-    if (midi.size() < 256) midi.push_back({ offset, uint8_t(status), uint8_t(d1), uint8_t(d2) });
+    s88::queueExternal(midi, midiCount, s88::MidiEvent{ offset, uint8_t(status), uint8_t(d1), uint8_t(d2) });
 }
 
 // 1: what comes now is played as it is made (Engine::live)
@@ -187,8 +208,8 @@ S88_API void s88_process(int n) {
     if (!studio || n <= 0) return;
     n = n > maxBlock ? maxBlock : n;
     studio->engine().setInput(inOn ? inL.data() : nullptr, inOn ? inR.data() : nullptr);
-    studio->engine().process(outL.data(), outR.data(), nullptr, n, midi.data(), int(midi.size()));
-    midi.clear();
+    studio->engine().process(outL.data(), outR.data(), nullptr, n, midi, midiCount);
+    midiCount = 0;
 }
 // MIDI out (section 60): the last block's events, 3 ints each: the frame in the block, port << 8 | bytes, and the
 // bytes (b0 << 16 | b1 << 8 | b2). Returns how many; s88_midi_out_data() points at them

@@ -1,6 +1,6 @@
 // Where clips appear on a track. A clip may span several parts of the song.
 // cells.js adds the edits to S88Cells when a clip changes.
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
 const E = root.S88Edits || require('./edits.js');
 const { lives, spbOf: steps, mod } = root.S88CellMusic || require('./cell-music.js');
@@ -9,9 +9,9 @@ const bars = x => x.bars * (x.repeat || 1);
 /** @param {Song} s @param {number} k @param {number} t */
 const patOf = (s, k, t) => {
   const p = E.sceneOf(s, k)?.pats[t] ?? -1;
-  return p >= 0 && s.tracks[t].patterns[p] ? p : -1;
+  return p >= 0 && s.tracks[t]?.patterns[p] ? p : -1;
 };
-const freely = (/** @type {Song} */ s, /** @type {number} */ t) => s.tracks[t].clock === 'FREE';
+const freely = (/** @type {Song} */ s, /** @type {number} */ t) => s.tracks[t]?.clock === 'FREE';
 
 // ======================================================================= the clips there are
 /** Show the entire pattern if a new note falls outside every span.
@@ -39,16 +39,17 @@ const startsOf = s => {
 function inPart(s, t, k, start = E.sectionStart(s, k)) {
   const p = patOf(s, k, t);
   if (p < 0) return [];
-  const tr = s.tracks[t],
-    spb = steps(tr),
+  const tr = s.tracks[t], sec = s.sections[k], pat = tr?.patterns[p];
+  if (!tr || !sec || !pat) return [];
+  const spb = steps(tr),
     began = start * spb,
-    long = bars(s.sections[k]) * spb,
-    pat = tr.patterns[p],
+    long = bars(sec) * spb,
     l = spans(pat);
   // (a track that runs FREE counts its patterns from the start of the song)
-  const go = freely(s, t) ? began : 0,
-    all = [],
-    base = { pat, p, k, free: go !== 0 };
+  const go = freely(s, t) ? began : 0;
+  /** @type {CellPiece[]} */
+  const all = [];
+  const base = { pat, p, k, free: go !== 0 };
   if (!l)
     return [
       {
@@ -87,7 +88,7 @@ function inPart(s, t, k, start = E.sectionStart(s, k)) {
         ...(q.more && b === end ? { more: 1 } : {}),
         ...(q.src != null ? { src: q.src } : {}),
         ...(q.stop != null ? { stop: q.stop } : {}),
-        ...(q.nat != null ? { nat: q.nat, rest: q.rest } : {}),
+        ...(q.nat != null ? { nat: q.nat, ...(q.rest !== undefined ? { rest: q.rest } : {}) } : {}),
         ...(q.of ? { of: q.of } : {}),
         ...(q.die ? { die: q.die } : {}),
         ...(q.mute ? { mute: q.mute } : {})
@@ -108,7 +109,7 @@ const joins = (s, a, b) =>
   a.to === b.from &&
   (a.more && b.on
     ? a.loop === b.loop && a.at + a.to - a.from === b.at
-    : !!s.sections[b.k].on &&
+    : !!s.sections[b.k]?.on &&
       a.k === b.k - 1 &&
       a.p === b.p &&
       !spans(b.pat) &&
@@ -117,8 +118,8 @@ const joins = (s, a, b) =>
  * @param {Song} s @param {number} t @returns {CellView[]} */
 const clips = (s, t) =>
   of(s, t).reduce((/** @type {CellView[]} */ l, c) => {
-    const q = l.at(-1);
-    if (q && joins(s, /** @type {CellPiece} */ (q.list.at(-1)), c)) {
+    const q = l.at(-1), prev = q?.list.at(-1);
+    if (q && prev && joins(s, prev, c)) {
       q.to = c.to;
       q.list.push(c);
     } else l.push({ from: c.from, to: c.to, list: [c] });
@@ -127,8 +128,9 @@ const clips = (s, t) =>
 /** Find a clip by bar and return its pieces.
  * @param {Song} s @param {number} t @param {number} where in bars @returns {CellView | null} */
 function at(s, t, where) {
-  if (!s.tracks[t]) return null;
-  const q = (where + 1e-6) * steps(s.tracks[t]);
+  const tr = s.tracks[t];
+  if (!tr) return null;
+  const q = (where + 1e-6) * steps(tr);
   return clips(s, t).find(c => q >= c.from && q < c.to) || null;
 }
 

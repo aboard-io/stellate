@@ -2,10 +2,13 @@
 
 unruly-seed = Seed
 unruly-seed-tip = The same number is the same music.
+# Starting musical measure (bar) for an unruly sequencer.
 unruly-from = From bar
 unruly-from-tip = Where in the machine's own time it starts. It goes on for ever.
+# Loop length in musical measures (bars) for an unruly sequencer.
 unruly-bars = Bars
 unruly-bars-tip = How much of it goes round, and how much is kept.
+# Lowest MIDI piano key pitch in the sequencer range.
 unruly-low = Lowest key
 unruly-low-tip = The tonic at or over this key is its first note.
 unruly-loud = Loudness
@@ -20,6 +23,7 @@ unruly-many = The track holds 64 patterns, and no more.
 unruly-silent = It plays nothing here.
 unruly-do-use = Start from
 unruly-do-use-tip = Another one to start from. Its bars, height and loudness stay.
+# Advance to the next musical measures (bars).
 unruly-do-next = Next bars
 unruly-do-next-tip = What it does after these bars.
 unruly-do-roll = Another
@@ -37,6 +41,7 @@ unruly-moves-tip = Something of the track that follows the machine too.
 unruly-moves-none = Nothing
 unruly-settings = Settings
 unruly-kept = It is a pattern of { $track } now.
+# Current musical measure (bar) number.
 unruly-bar = Bar { $n }
 unruly-less = Lower
 unruly-more = Higher
@@ -72,7 +77,6 @@ frogs-do-calm-tip = Take back every heron.
 frogs-frog = Frog { $n }, { $note }
 frogs-picture = The pond
 frogs-help = Drag a frog. Drag the ring with arrows out to where it should be quiet: that is the heron.
-frogs-said = { $a } and { $b } take turns now.
 frogs-hears-none = Frog { $n } hears nobody.
 frogs-hears = Frog { $n } waits for { $list }.
 frogs-heron-came = The heron comes at bar { $bar }. Tap it to send it away.
@@ -83,6 +87,7 @@ tide-title = Tide
 tide-about = Waves run up a beach and strike the rocks. The tide decides which rocks they reach.
 tide-waves = Waves a bar
 tide-waves-tip = How many waves come in a bar. Every seventh is big.
+# Tidal cycle period measured in musical measures (bars).
 tide-day = Tide, bars
 tide-day-tip = The bars from one low water to the next.
 tide-moon = Second moon
@@ -173,8 +178,6 @@ purl-help = Tap a stitch to work it another way. Drag a stitch down to drop it.
 purl-row = Row { $row }, stitch { $stitch }: { $kind }. { $tip }
 purl-dropped = Stitch { $stitch } is dropped at row { $row }. Drag it again further down to pick it up.
 purl-picked = Stitch { $stitch } is picked up at row { $row }.
-purl-cast-on = Cast on
-
 ## Proof
 
 proof-title = Proof

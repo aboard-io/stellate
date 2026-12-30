@@ -2,12 +2,12 @@
 // kind to kind and back with its notes, one undo step a time.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { M, Doc, C, Hosts, clone } from './hosts-kit.mjs';
+import { M, Doc, C, Hosts, O, clone } from './hosts-kit.mjs';
 const read = f => JSON.parse(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'));
 await import('../ui/sound-kinds.js');
 const K = window.S88SoundKinds, lib = read('presets/library.json'), patches = read('presets/patches.json'), kits = read('presets/kits.json'), samples = read('samples.json');
 const recs = samples.samples || samples, cats = new Map(recs.map(x => [x.group || x.name, x.cat]));
-assert.deepEqual(K.IDS, ['MODEL', 'NEURON', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE']);
+assert.deepEqual(K.IDS, ['MODEL', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE']);
 
 // ---- no sound without a kind, none with two, no list that nobody has decided on
 const named = (list, n) => list.find(p => p.name === n), look = { preset: i => { const p = named(i.kind === 'kits' ? kits : patches, i.name); assert(p, i.id + ' is not in its file'); return i.kind === 'kits' ? p : p.patch || p; }, cat: r => { assert(cats.has(r), r + ' is no recording'); return cats.get(r); } };
@@ -20,8 +20,15 @@ const racks = new Set(read('spl/racks.json').racks.map(r => r.id)); for (const i
 C.hear = () => {}; window.S88Library.use(lib); M.samples = recs;
 K.connect({ ready: async () => {}, patches: () => patches, kits: () => kits, program: async i => ({ patch: M.patch({ name: i.name }) }), part() {}, act() {}, hear() {}, changed() {}, say: t => { throw new Error(t); } });
 const mel = M.song.tracks.findIndex(t => t.mode < 2), dr = M.song.tracks.findIndex(t => t.mode === 3); assert(mel >= 0 && dr >= 0);
-const menu = t => K.IDS.flatMap(k => K.items(t, k).map(i => i.id)), all = menu(mel).concat(K.items(dr, 'NEURON').map(i => i.id), K.items(dr, 'SAMPLE').map(i => i.id));
-assert.equal(new Set(all).size, all.length); assert.equal(all.length, sounds + K.VOICES.length);
+const menu = t => K.IDS.flatMap(k => K.items(t, k).map(i => i.id)), all = menu(mel).concat(K.items(dr, 'MODEL').map((/** @type {{ id: string }} */ i) => i.id), K.items(dr, 'SAMPLE').map(i => i.id));
+assert.equal(new Set(all).size, all.length); const starters = K.starters();
+assert.equal(all.length, sounds + K.VOICES.length + starters.length);
+const expected = [...lib.items.filter((/** @type {{kind: string}} */ i) => !K.NOT_SOUNDS.includes(i.kind)), ...K.VOICES, ...starters];
+assert.deepEqual(new Set(all), new Set(expected.map(i => i.id)));
+for (const i of starters) {
+  const kind = K.kindOfItem(i, look);
+  assert(K.items(i.family === 'drums' ? dr : mel, kind).some((/** @type {{id: string}} */ x) => x.id === i.id), i.id);
+}
 for (const k of K.KINDS) for (const id of [k.first, k.drums]) if (id) assert(all.includes(id), id + ', the first ' + k.id);
 
 // ---- every preset, loaded, lights the kind it is filed under
@@ -43,4 +50,27 @@ for (const k of ['CUBE', 'STUDIO', 'VOICE']) assert(!K.can(M.song.tracks[dr], k)
 // what the engine gives back has no word of the other kinds: the song keeps them
 const back = clone(M.song); back.tracks.forEach(t => delete t.kindWas); assert.deepEqual(Hosts.strip(back, M.song).tracks[mel].kindWas, M.song.tracks[mel].kindWas);
 console.log('sound kinds: ' + sounds + ' sounds, each of one kind: ' + K.IDS.map(k => k + ' ' + count[k]).join(', '));
+
+
+{ // A track can still own recordings when the player changed its mode.
+  const was = Reflect.get(window,'S88Takes'), data = M.sampleData;
+  try {
+    Reflect.set(window,'S88Takes',{info:()=>({rate:48000,frames:48000}),add:async()=>9});
+    Reflect.set(M,'sampleData',async()=>new Float32Array(48000));
+    const item=lib.items.find((/** @type {{kind:string}} */ i)=>i.kind==='recordings' && K.kindOfItem(i,look)==='AUDIO');
+    const put=await K.itemOps(mel,item);
+    for (const mode of [0,1,2,3,4]) {
+      const s=clone(M.song), clips=[{media:1,at:0}];
+      Object.assign(s.tracks[mel],{mode,clips});
+      const next=O.applyAll(s,put(s)).tracks[mel];
+      assert.equal(next.clips.length,2,'append in mode '+mode);
+      assert.deepEqual(next.clips[0],clips[0]);
+      assert.equal(next.clips[1].media,9);
+      assert.equal(next.clips[1].at,16);
+    }
+  } finally {
+    Reflect.set(window,'S88Takes',was);
+    Reflect.set(M,'sampleData',data);
+  }
+}
 process.exit(0);

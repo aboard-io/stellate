@@ -66,12 +66,12 @@ def suitcase208(r, period)
 end
 
 # The 277's repeats taken off the rack's track, for a patch that leaves the 277 without cables: the cabinet put its
-# BBD insert there when it made the 277, and an insert sounds whether a cable reaches it or not
+# DELAYLAB insert there when it made the 277, and an insert sounds whether a cable reaches it or not
 def norepeats()
   let t = here.track
   let at = -1
   for x in song.tracks[t].inserts as k
-    if x.type == "BBD" and at < 0
+    if x.type == "DELAYLAB" and at < 0
       at = k
     end
   end

@@ -6,10 +6,14 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 
 ## What is here
 
+- `jam-wire.js` shares `S88JamWire` with the relay. Messages are limited to 1 MiB of UTF-8 JSON and 1,024 ops.
+  Edits and Sync use increasing positive sequence numbers per peer session.
+
 - `video-synth.js` registers the `videosynth.*` commands.
   `S88VideoPatch` reads the patch on a Table thing and checks connections.
 - `picture-bus.js` defines `S88PictureBus` and the `optics.*` commands for display cables and the video insert.
 - `scope.js` registers the `scope.*` commands. `S88Bench` says where a probe is, what the scope is set to, and holds the temporary one of the mixer.
+- `scores.js` adds score credits and exposes `S88Scores` (`creditForBuiltIn`).
 - `notation.js` registers the `notation.*` commands (`notation.note.put`, `notation.note.edit`, `notation.erase`,
   `notation.bar.insert`, `notation.bar.remove`, `notation.attr.set`, `notation.repeat.set`, `notation.ending.set`,
   `notation.jump.set`, `notation.vary`, `notation.select`). `S88Notation` exposes score selection and variation
@@ -110,6 +114,9 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
 | `vid.js`, `film.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
 | `gm.js`, `archive.js` | Cards of samples |
+| `../../kit/instrument-specs.js` | SPL declarations and control projection for models and six families (`S88InstrumentKit`, `S88InstrumentSpecs`, `S88InstrumentFamilies`, `S88DrumZones`) |
+| `../../instrument-photos.js` | `S88InstrumentPhotos` lists available shelf portraits. |
+| `../../instrument-tree.js`, `track-instrument.js` | Unified instrument catalog (`S88Instruments`) and `track.instrument` command |
 | `../../synthbook/*.js`, `synth-book.js` | The Synth Book (docs/SYNTH-BOOK.md): `S88SynthbookForm` checks a record, `S88SynthbookPlay` makes its sounds, `S88SynthbookDesk` holds the one that is open |
 
 Uses: engine, host, music, doc, core.

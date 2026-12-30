@@ -21,6 +21,7 @@ declare namespace NodeJS {
     on(event: 'error', listener: (err: Error) => void): this;
   }
   interface Process {
+    on(event: 'exit', listener: (code: number) => void): this;
     readonly pid: number;
     readonly argv: string[];
     readonly execPath: string;
@@ -180,7 +181,8 @@ declare module 'node:os' {
   export function availableParallelism(): number;
   export function tmpdir(): string;
   export function cpus(): readonly { model: string; speed: number }[];
-  const osDefault: { tmpdir: typeof tmpdir; cpus: typeof cpus };
+  export function userInfo(): { uid: number; gid: number };
+  const osDefault: { userInfo: typeof userInfo; tmpdir: typeof tmpdir; cpus: typeof cpus };
   export default osDefault;
 }
 
@@ -249,6 +251,7 @@ declare module 'node:child_process' {
 }
 
 declare module 'node:zlib' {
+  export function crc32(data: Uint8Array, value?: number): number;
   export function deflateRawSync(buf: Uint8Array | string): Buffer;
   export function inflateRawSync(buf: Uint8Array): Buffer;
   export function gzipSync(buf: Uint8Array | string, options?: {level?:number}): Buffer;
@@ -271,6 +274,8 @@ declare module 'node:vm' {
 }
 
 declare module 'node:http' {
+  // Vite's Connect request subclasses the Node request.
+  export class IncomingMessage {}
   export interface IncomingMessage extends NodeJS.ReadableStream {
     readonly url?: string;
     readonly method?: string;

@@ -27,16 +27,18 @@ const session = createApp({
   manifest: {id:'tone',title:'Tone',shell:'instrument',entry:'./main.mjs',kits:['app-kit']},
   initial: {level: 50}
 });
-const shell = await mountShell(document.body, {
-  title: 'Tone',
-  change(key, value, gesture) {
-    if (key === 'level' && typeof value === 'number') session.edit({level:value}, gesture);
-  }
-});
-session.onClose(() => shell.dispose());
-shell.panel.append(shell.slider('level', {
-  label:'Level', value:session.state.level, min:0, max:100, step:1, def:50
-}));
+if (typeof document !== 'undefined') {
+  const shell = await mountShell(document.body, {
+    title: 'Tone',
+    change(key, value, gesture) {
+      if (key === 'level' && typeof value === 'number') session.edit({level:value}, gesture);
+    }
+  });
+  session.onClose(() => shell.dispose());
+  shell.panel.append(shell.slider('level', {
+    label:'Level', value:session.state.level, min:0, max:100, step:1, def:50
+  }));
+} else session.dispose();
 ```
 
 Use `shell.keyboard('awsedftgyhujk')` for the workstation piano. Its buttons expose MIDI pitches in `data-pn`. Keep the same controls mounted during drags. Call `session.dispose()` when leaving the app.

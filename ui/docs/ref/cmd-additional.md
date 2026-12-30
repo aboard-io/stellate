@@ -461,22 +461,6 @@ model.use note=WHOLE [on=TRUE]
 
 Use a recorded note, or leave it out.
 
-## neuron.clear
-
-```text
-neuron.clear
-```
-
-Take every route out of the matrix.
-
-## neuron.route
-
-```text
-neuron.route source=WHOLE target=WHOLE mode=WHOLE amount=NUMBER
-```
-
-Send one voice of a NEURON sound into another.
-
 ## optics.aim
 
 ```text

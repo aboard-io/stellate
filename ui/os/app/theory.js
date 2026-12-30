@@ -31,7 +31,7 @@ A.worldRhythmOps = (s, r, keepTempo, made) => {
   if (t < 0) { if (s.tracks.length >= A.maxTracks()) return null; t = s.tracks.length; go(E.addTrack(s, { name: W.trackName(r), mode: 3 })); }
   const kit = A.worldKit(r); while (kit.length < M.MIN_PADS) kit.push(M.patch({ name: 'PAD ' + (kit.length + 1), note: 36 + kit.length }));
   const P = ['tracks', t], p = d.tracks[t].cur || 0;
-  go([O.set(P.concat('name'), W.trackName(r)), O.set(P.concat('kit'), kit), O.set(P.concat('div'), r.triple ? 3 : 1)]);
+  go([O.set(P.concat('name'), W.trackName(r)), O.replaceSound(P.concat('kit'), kit), O.set(P.concat('div'), r.triple ? 3 : 1)]);
   go(E.replacePattern(d, t, p, Object.assign(A.worldPattern(r), made ? { notes: made.filter(n => n.n < kit.length && n.s < W.steps(r)) } : {})));
   go([O.set(['meter'], W.meter(r)), remember({ scale: '', tuning: '', ...d.theory, rhythm: r.id }, r)]);
   if (alone) {
@@ -160,7 +160,7 @@ A.worldExampleOps = (s, x) => {
       const fine = (part.tune || 0) + (raw.set && raw.set.fine || 0);
       if (fine && patch.instrument) patch.tuningCents = (patch.tuningCents || 0) + fine;
       else if (fine) for (const op of patch.ops) if (op.type !== 'OFF') op.fine = (op.fine || 0) + fine;
-      go([O.set(['tracks', t, 'patch'], patch)]);
+      go([O.replaceSound(['tracks', t, 'patch'], patch)]);
     }
     /** @type {Note[]} */
     let notes = hasWords ? wordNotes(raw, part.notes) : part.notes;
@@ -203,7 +203,7 @@ const phraseOps = (s, x) => {
   let d = s; const /** @type {Op[]} */ ops = [], go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); };
   if (t < 0) { if (s.tracks.length >= A.maxTracks()) return []; t = s.tracks.length; go(E.addTrack(s, { name: W.trackName(x), mode: 0 })); }
   const preset = L.presetNamed('patches', A.worldSound(x));
-  if (preset) go([O.set(['tracks', t, 'patch'], L.patchFrom(preset))]);
+  if (preset) go([O.replaceSound(['tracks', t, 'patch'], L.patchFrom(preset))]);
   const notes = W.phrase(x, 60 + (W.fits(x) ? s.key || 0 : 0));
   const end = Math.max(16, ...notes.map(n => n.s + n.l)), len = Math.min(256, Math.ceil(end / 16) * 16);
   go([O.set(['tracks', t, 'name'], W.trackName(x)), O.set(['tracks', t, 'mode'], 0), O.set(['tracks', t, 'div'], 1)]);

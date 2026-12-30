@@ -1,3 +1,4 @@
+#include "MidiQueue.h"
 // MIDI out (docs/STELLATE88.md 60): a track's notes as it plays them (after its mangles, its chords and its follow:
 // what reaches noteOn), to a port and a channel, with or without its own voice (LOCAL); its bend, its mod wheel and
 // its lanes as controllers; and the MIDI clock (24 a beat) with start, stop, continue and the song position, following
@@ -19,14 +20,14 @@ constexpr int CC_MOD = numLaneCc, CC_BEND = numLaneCc + 1, CC_PRESS = numLaneCc 
 } // namespace
 
 void Engine::outEmit(int port, int off, uint8_t a, uint8_t b, uint8_t c, int n) {
-    if (port < 1 || port > 4 || (!midiSink && nMout >= maxMidiOut)) return;
+    if (port < 1 || port > 4) return;
     MidiOut e;
     e.offset = outBase + std::max(0, off) + outLate; // (section 69: as late as what is heard)
     e.port = uint8_t(port);
     e.n = uint8_t(n);
     e.b[0] = a; e.b[1] = b; e.b[2] = c;
     if (midiSink) midiSink->event(e);
-    else mout[nMout++] = e;
+    else queueMidi(mout, nMout, e, [](MidiOut& m) { return MidiBytes{m.b[0], m.b[1], m.b[2], unsigned(m.port - 1)}; });
 }
 
 bool Engine::outNoteOn(int t, int note, int vel) {

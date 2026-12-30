@@ -754,12 +754,12 @@ vid.override = null;
 vid.titleNow = null;
 // SING ALONG (43.21): the microphone on (the host's: Host.mic), the score begun; off, the microphone closed. The
 // machine's, not the song's. Each tick of the chip while the song plays takes a moment of it (vid.singTake).
-let singOn = false;
+let singOn = false, singRequest = 0;
 vid.singing = () => singOn;
 vid.sing = on => {
-  const KA = A.kara;
+  const KA = A.kara, request = ++singRequest;
   if (!on) { singOn = false; return Promise.resolve(window.S88Host.mic(false)).then(() => false); }
-  return Promise.resolve(window.S88Host.mic(true)).then((/** @type {boolean} */ ok) => { singOn = !!ok; if (ok) KA.begin(); else window.S88Host.say('No microphone to sing into'); return singOn; });
+  return Promise.resolve(window.S88Host.mic(true)).then((/** @type {boolean} */ ok) => { if (request !== singRequest) return false; singOn = !!ok; if (ok) KA.begin(); else window.S88Host.say('No microphone to sing into'); return singOn; });
 };
 // a moment of singing: what the microphone hears now against the note under now of the bars (vid.pitchBars)
 vid.singBars = [];

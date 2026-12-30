@@ -77,7 +77,7 @@ const start = (song, t, g) => {
   const tr = song.tracks[t], e = R().entry(g, DM().of(tr).name), ops = /** @type {any[]} */ ([]); if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
   const name = R().install(song, e, ops, null); if (!name) return { error: 'The song holds 64 designs, and has them all', ops: [] };
   const was = tr.patch || M().patch({}), patch = { ...clone(was), ops: clone(was.ops) }, op = D().initPatch().ops[0]; Object.assign(op, { type: 'TABLE', table: name, live: 1, morph: D().newMorph() }); patch.ops[0] = op;
-  R().follow(patch, op, null, g); ops.push(O().set(['tracks', t, 'patch'], patch)); return { error: '', ops, entry: e };
+  R().follow(patch, op, null, g); ops.push(O().replaceSound(['tracks', t, 'patch'], patch)); return { error: '', ops, entry: e };
 };
 
 // ---- the song from inside a unit
@@ -102,7 +102,7 @@ const back = (song, t, id, ops) => {
   const whole = (/** @type {any} */ q, /** @type {any} */ had) => ({ ...less(q), ...pick(had || EMPTY), ...((had && had.units) || q.units ? { units: { ...((had && had.units) || q.units), [id]: pick(q) } } : { units: { [id]: pick(q) } }) });
   for (const o of ops) {
     const p = o.path; if (p[0] !== 'tracks' || p[1] !== t || p.length < 3) { if (p[0] === 'tracks' && p.length < 3 && (p[1] === t || p.length < 2)) throw new Error('A machine in a rack is not a track by itself'); out.push(o); continue; }
-    if (p[2] in OWN || p[2] === 'patch') { if ((p.length > 3 || o.op !== 'set') && ((tr.units || {})[id] || {})[p[2]] === undefined && !made.has(p[2])) { made.add(p[2]); out.push(O().set(['tracks', t, 'units', id, p[2]], clone(inside(tr, id)[p[2]]))); } out.push({ ...o, path: ['tracks', t, 'units', id, ...p.slice(2)] }); continue; }
+    if (p[2] in OWN || p[2] === 'patch') { if ((p.length > 3 || o.op !== 'set') && ((tr.units || {})[id] || {})[p[2]] === undefined && !made.has(p[2])) { made.add(p[2]); out.push(O().set(['tracks', t, 'units', id, p[2]], clone(inside(tr, id)[p[2]]))); } const path = ['tracks', t, 'units', id, ...p.slice(2)]; out.push(O().isSoundLoad(o) ? O().replaceSound(path, o.value) : { ...o, path }); continue; }
     if (p[2] !== 'patterns') { out.push(o); continue; }
     if (p.length > 4 && PLAYED.includes(p[4])) {
       const i = p[3], q = tr.patterns[i], units = q && q.units; if (q && !made.has(i)) { made.add(i); const now = long((units || {})[id] || EMPTY, q.len); if (!units || !same(now, units[id])) out.push(O().set(['tracks', t, 'patterns', i, 'units'], { ...(units || {}), [id]: clone(now) })); }
@@ -118,7 +118,7 @@ const back = (song, t, id, ops) => {
 
 // ---- put in, taken out, and given the keys
 /** a unit that plays KIT and has no beat yet @param {any[]} kit */
-const fresh = kit => ({ ...clone(OWN), mode: 3, kit: clone(kit) });
+const fresh = kit => ({ ...clone(OWN), mode: 3, kit: clone(kit).map(M().patch) });
 /** the units of T that rack G has no module for, taken away, with their beats @param {any} song @param {number} t @param {any} g */
 const prune = (song, t, g, all = false) => {
   const tr = song.tracks[t], ids = new Set(g.nodes.filter(isTrack).map(idOf)), stale = Object.keys(tr.units || {}).filter(k => (all || k !== RACK) && !ids.has(k)); if (!stale.length) return [];

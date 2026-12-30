@@ -34,47 +34,84 @@ for (const rate of [-48, 0, 20, 127]) {
   near(valueAt(axis(12, 88).take(x), -48, 127, 'lin'), rate);
 }
 
-// Drive the plug-in bindings with their own canvas dimensions. Take a
-// grip from where one setting placed it to where another placed it.
+// Drive the shared plot grips at plug-in zoom through the shell's native bridge.
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-const source = readFileSync('plugins/ui/effect.js', 'utf8');
-for (const [id, name] of [['bucket', 'Time'], ['worn-tape', 'Wow']]) {
-  const hands = [], gestures = [], face = {};
-  const context = new Proxy({}, { get: () => () => {} });
-  const pic = { clientWidth: 840, clientHeight: 300, append: e => hands.push(e),
-    getBoundingClientRect: () => ({ width: 630 }) };
-  const canvas = { style: {}, parentElement: pic, getContext: () => context };
-  const h = tag => tag === 'canvas' ? canvas : {
-    style: {}, classList: { add() {}, remove() {} }, focus() {}, setPointerCapture() {},
-    setAttribute() {}, addEventListener(type, fn) { this[type] = fn; },
-  };
-  const page = {
-    about: { id, params: [{ name }] }, p: [0], z: .75,
-    control() {}, choice() {}, real: () => 0, text: (_, v) => String(v),
-    ask: (...args) => gestures.push(args), move: (_, v) => { page.p[0] = v; },
+for (const [name, directions] of Object.entries({ Time: ['right'], Wow: ['up', 'down'] })) {
+  /** @type {unknown[][]} */
+  const gestures = [];
+  class Target {
+    /** @type {Map<string, (event: object) => void>} */
+    events = new Map();
+    addEventListener(/** @type {string} */ key, /** @type {(event: object) => void} */ handler) {
+      this.events.set(key, handler);
+    }
+    fire(/** @type {string} */ key, /** @type {object} */ event) {
+      const handler = this.events.get(key);
+      assert(handler, key);
+      handler(event);
+    }
+  }
+  class Grip extends Target {
+    transform = '';
+    classList = { add() {}, remove() {} };
+    append() {}
+    focus() {}
+    setPointerCapture() {}
+    setAttribute(/** @type {string} */ k, /** @type {string} */ v) {
+      if (k === 'transform') this.transform = v;
+    }
+  }
+  const listeners = new Target();
+  const document = {
+    body: { style: {} }, documentElement: { style: { setProperty() {} } }, addEventListener() {},
+    createElementNS: () => new Grip(),
   };
   const window = {
-    document: { hidden: true, addEventListener() {} }, addEventListener() {},
-    S88L10n: { t: k => k }, S88Plain: { h }, S88Page: page, S88Face: face,
+    document, requestAnimationFrame() {}, matchMedia: () => ({ addEventListener() {} }),
+    addEventListener: listeners.addEventListener.bind(listeners),
+    S88L10n: { t: (/** @type {string} */ k) => k }, S88Plain: { ICONS: {}, h: () => ({}) },
+    S88Plugin: { params: [{ name }], size: [840, 300] },
+    S88LegacyBridge: { postMessage(/** @type {unknown[]} */ message) { gestures.push([...message]); } },
   };
-  runInNewContext(source, { window, clearTimeout() {}, setTimeout() {} });
-  face.mount({ append() {} });
-  assert.equal(hands.length, id === 'bucket' ? 1 : 2);
-  for (const e of hands) {
-    const at = v => {
+  const context = { window, document, performance, innerWidth: 630, innerHeight: 225,
+    ResizeObserver: class { observe() {} }, clearTimeout() {}, setTimeout(/** @type {() => void} */ f, /** @type {number} */ ms) { if (!ms) f(); } };
+  for (const file of ['plugins/ui/shell.js', 'ui/hw-controls.js']) runInNewContext(readFileSync(file, 'utf8'), context);
+  const page = window.S88Page;
+  assert.equal(page.z, .75);
+  for (const direction of directions) {
+    /** @type {Grip[]} */
+    const grips = [];
+    const svg = {
+      append() {}, insertBefore(/** @type {Grip} */ g) { grips.push(g); }, querySelector() {}, querySelectorAll: () => [],
+      viewBox: { baseVal: { x: 0, width: 840 } }, getScreenCTM: () => ({ a: page.z, d: page.z }),
+    };
+    const point = direction === 'right' ? [axis(12, 828), 150]
+      : [420, direction === 'up' ? axis(288, 12) : axis(12, 288)];
+    const place = window.S88HwControls.plotGrip(svg, {
+      id: direction, name, point: () => point, read: () => page.p,
+      write: (/** @type {number} */ v) => page.move(0, v), text: () => String(page.p[0]),
+    });
+    assert.equal(grips.length, 1);
+    const [grip] = grips;
+    assert(grip);
+    const at = (/** @type {number} */ v) => {
       page.p[0] = v;
-      e.place();
-      const [, x, y] = /translate\(([-.\d]+)px, ([-.\d]+)px/.exec(e.style.transform);
-      return { clientX: x * .75, clientY: y * .75, pointerId: 2, preventDefault() {} };
+      place();
+      const match = /translate\(([-.\d]+) ([-.\d]+)/.exec(grip.transform);
+      assert(match);
+      return { clientX: Number(match[1]) * page.z, clientY: Number(match[2]) * page.z, pointerId: 2, preventDefault() {}, stopPropagation() {} };
     };
     for (const v of values) {
       const to = at(v), from = at(.4);
-      e.pointerdown(from);
-      e.pointermove(to);
-      e.pointerup(to);
+      listeners.fire('pointerdown', from);
+      grip.fire('pointerdown', from);
+      listeners.fire('pointermove', to);
+      grip.fire('pointermove', to);
+      grip.fire('pointerup', to);
+      listeners.fire('pointerup', to);
       assert(Math.abs(page.p[0] - v) < .0011, name + ' ' + v);
-      assert.deepEqual(gestures.splice(0), [['grip', 0, true], ['grip', 0, false]]);
+      assert.deepEqual(gestures.splice(0), [['grip', 0, 1], ['turn', 0, page.p[0], page.changes], ['grip', 0, 0]]);
     }
   }
 }
@@ -87,11 +124,12 @@ for (const [id, name] of [['bucket', 'Time'], ['worn-tape', 'Wow']]) {
     getScreenCTM: () => null, classList: { add() {} },
     addEventListener(type, fn) { events[type] = fn; },
   });
-  const window = { S88L10n: { t: k => k }, S88Doc: {
-    mark: () => history.length, gather: mark => history.splice(mark, history.length - mark, v),
-  } };
+  const window = { S88L10n: { t: (/** @type {string} */ k) => k } };
   runInNewContext(readFileSync('ui/hw-controls.js', 'utf8'), {
     window, document: { createElementNS: node }, ResizeObserver: class { observe() {} }, clearTimeout() {}, setTimeout() {},
+  });
+  window.S88HwControls.setUndo({
+    mark: () => history.length, gather: (/** @type {number} */ mark) => history.splice(mark, history.length - mark, v),
   });
   window.S88HwControls.plotGrip(node(), {
     id: 'lfo1', name: 'Rate', point: () => [axis(0, 1), 0], read: () => [v],

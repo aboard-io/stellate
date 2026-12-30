@@ -246,6 +246,7 @@ foreach(k RANGE 11) # (the scenes test's twelve combinations, side by side: they
 endforeach()
 # the same engine as WebAssembly (wasm/build.sh makes ui/s88engine.*), and the bridge on it, in node
 if(NODE_EXECUTABLE AND EXISTS ${CMAKE_SOURCE_DIR}/ui/s88engine.wasm)
+  add_test(NAME s88admission COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/s88-admission.test.mjs $<TARGET_FILE:s88stateroundtrip> WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   add_test(NAME s88wasm COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/wasm.test.mjs)
   add_test(NAME s88bridge COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/bridge.test.mjs)
   add_test(NAME s88microcompile COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/micro.test.mjs) # (the microcode's compiler in the core, section 49)
@@ -358,6 +359,9 @@ add_test(NAME s88tape COMMAND s88tape WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (
 add_executable(s88tapeheads tests/s88tapeheads.cpp)
 target_link_libraries(s88tapeheads PRIVATE s88_engine)
 add_test(NAME s88tapeheads COMMAND s88tapeheads WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (its broken heads, and bias)
+add_executable(s88labadmission tests/lab-admission.cpp)
+target_link_libraries(s88labadmission PRIVATE s88_engine)
+add_test(NAME s88labadmission COMMAND s88labadmission)
 add_executable(s88drone tests/s88drone.cpp)
 target_link_libraries(s88drone PRIVATE s88_engine)
 add_test(NAME s88drone COMMAND s88drone WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (the Drone Lab's instrument)
@@ -519,12 +523,17 @@ juce_add_plugin(STELLATE88
   MICROPHONE_PERMISSION_TEXT "STELLATE 88 records audio from the input onto its AUDIO tracks."
   PRODUCT_NAME "STELLATE 88")
 target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
-target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 S88_HAS_JUCE=1)
+target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_PLUGINHOST_VST3=1 $<$<PLATFORM_ID:Darwin>:JUCE_PLUGINHOST_AU=1> S88_HAS_JUCE=1)
 target_link_libraries(STELLATE88 PRIVATE s88_engine juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
   PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
 if(TARGET STELLATE88_Standalone)
   target_sources(STELLATE88_Standalone PRIVATE src/stellate88/AppInput.cpp)
+  add_dependencies(STELLATE88_Standalone s88-plugin-worker)
+  add_custom_command(TARGET STELLATE88_Standalone POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:s88-plugin-worker>" "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-worker"
+    VERBATIM)
 endif()
 set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w") # (ODDSound's code as it comes: its warnings are not ours)
 
@@ -1019,10 +1028,21 @@ add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
 
 # Out-of-process plugin sandbox worker (built even with -DS88_PLUGINS=OFF) & native host test
 add_executable(s88-plugin-worker src/host/SandboxWorker.cpp src/host/ClapHost.cpp src/stellate88/Json.cpp)
-target_link_libraries(s88-plugin-worker PRIVATE s88_yyjson)
+target_link_libraries(s88-plugin-worker PRIVATE s88_yyjson ${CMAKE_DL_LIBS} Threads::Threads)
 target_compile_features(s88-plugin-worker PRIVATE cxx_std_17)
-target_link_libraries(s88-plugin-worker PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
 target_include_directories(s88-plugin-worker PRIVATE ${CMAKE_SOURCE_DIR}/src)
+if(S88_PLUGINS)
+  target_compile_definitions(s88-plugin-worker PRIVATE
+    S88_HAS_JUCE=1
+    JUCE_PLUGINHOST_VST3=1
+    $<$<PLATFORM_ID:Darwin>:JUCE_PLUGINHOST_AU=1>
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_MODAL_LOOPS_PERMITTED=1
+    JUCE_STANDALONE_APPLICATION=1)
+  target_link_libraries(s88-plugin-worker PRIVATE juce::juce_audio_processors juce::juce_audio_utils juce::juce_gui_extra)
+endif()
 
 add_library(s88_host STATIC src/host/ClapHost.cpp src/host/PluginHostManager.cpp)
 target_compile_features(s88_host PUBLIC cxx_std_17)
@@ -1050,8 +1070,8 @@ if(S88_MAC_VSTS)
   include(plugins/plugins.cmake)
 endif()
 
-# The instrument for the Ableton Move (move/), with no JUCE
-option(S88_MOVE "Build the Ableton Move module and its stand-in host" OFF)
-if(S88_MOVE)
-  include(move/move.cmake)
+# The instrument for the portable controller (tools/portable/), with no JUCE
+option(S88_PORTABLE "Build the portable controller module and its stand-in host" OFF)
+if(S88_PORTABLE)
+  include(tools/portable/portable.cmake)
 endif()

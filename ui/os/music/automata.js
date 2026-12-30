@@ -253,7 +253,7 @@ const RULES = [
   ['LIFE', 'WALLS', 'B45678/S2345', 'Closed rooms, busy inside', 'random', 50],
   ['LIFE', 'BUGS', 'LTL 2 S6-9 B4-5', 'Looks two cells away: big soft shapes', 'random', 40],
   ['FADES', "BRIAN'S BRAIN", 'B2/S/C3', 'Sparks that never stop', 'random', 25],
-  ['FADES', 'STAR WARS', 'B2/S345/C4', 'Walls that shoot', 'random', 35],
+  ['FADES', 'PULSE WALLS', 'B2/S345/C4', 'Walls that shoot', 'random', 35],
   ['FADES', 'FROGS', 'B34/S12/C3', 'Hops and answers', 'random', 35],
   ['FADES', 'BURSTS', 'B2/S23/C8', 'A burst, a long rest', 'random', 25],
   ['FADES', 'SWIRL', 'B34/S23/C8', 'Fronts that curl back', 'random', 40],

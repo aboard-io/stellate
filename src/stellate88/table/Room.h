@@ -2,6 +2,7 @@
 #pragma once
 #include <algorithm>
 #include <cstdint>
+#include "../Maths.h"
 
 namespace s88 {
 struct StruckNotes;
@@ -53,6 +54,14 @@ struct RoomIs {
     float mix = 50;                  // song strips add ambience from 0 to 100. Physical-only players crossfade to the pair
     float near() const { return std::min(1.f, (100 - mix) * 0.02f); }
     float pair() const { return std::min(1.f, mix * 0.02f); }
+    // Subtle, physically grounded distance attenuation by seat depth behind the front/mic plane (cm).
+    // Capped at 0.85 dB so back-row seats sit measurably quieter while staying inside room-steady bounds.
+    float seatGain(float cm) const {
+        if (!on) return 1.f;
+        const float excess = std::max(0.f, cm - 200.f);
+        const float db = std::min(0.85f, excess * 0.0012f);
+        return float(s88m::pow(10.0, -double(db) / 20.0));
+    }
 };
 
 } // namespace tabletop

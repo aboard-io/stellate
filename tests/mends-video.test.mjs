@@ -85,7 +85,9 @@ for(const id of ['room.take','room.use','room.off']) test(id+' disconnects a rem
 });
 test('a shelf screen never waits and deleted films release both resources',()=>{
   const code=read('table/stand');
-  const picture=code.slice(code.indexOf('picture(name, film, o ='),code.indexOf('    in(o, fn)'));
+  const start=code.indexOf('picture(name, film, o =');
+  assert.ok(start>=0);
+  const picture=code.slice(start,code.indexOf('    in(o, fn)',start));
   const dropped=[];
   const P={list:[],own:{kind:'screen',id:-1}},films=new Map();
   const room={mesh:()=>({drop:()=>dropped.push('mesh')}),film:()=>({end:()=>dropped.push('film')})};

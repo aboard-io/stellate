@@ -392,6 +392,9 @@
    ]
   },
   "design.use": {
+   "args": {
+    "live": "Use true on operator A to load the design as a new live rack. Otherwise a voice design prints a wave cube."
+   },
    "about": "Puts the open design to work in the song. A music effect goes on the selected track, a voice on the selected operator, a mangler on the shown pattern, and a picture on the selected video layer.",
    "needs": "an open design without an error, and room for it: a pattern holds 16 mangles.",
    "example": "design.open tool=2 value=16\ntrack.select track=1\ndesign.use",
@@ -779,7 +782,7 @@
     "design.use",
     "design.edit"
    ],
-   "example": "design.open tool=5 value=0\ndesign.whole id=\"k5\""
+   "example": "design.open tool=5 value=0\ndesign.whole id=\"additive\""
   }
  },
  "about": "The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",

@@ -65,6 +65,8 @@ const inst = InstrumentKit.createInstrument({
   controls: [{ key: 'tone', min: 0, max: 100, def: 40 }],
 }, { tone: 70 });
 if (inst.controls['tone'] !== 70) throw new Error('Expected tone 70');
+if (InstrumentKit.SIX_INSTRUMENT_FAMILIES.length !== 6) throw new Error('Expected 6 standardized families');
+if (InstrumentKit.MAIN_CONTROL_SLOTS.length !== 8) throw new Error('Expected 8 main control slots');
 
 const rt60 = RoomKit.estimateRt60({ width: 8, depth: 6, height: 3, material: 'WOOD' });
 if (!(rt60 > 0)) throw new Error('Expected positive RT60');
@@ -97,4 +99,11 @@ const frames = SamplingKit.slice(new Float32Array(1024),0,512);
 AnalysisKit.pitch(frames,44100);
 PublishKit.wave(frames,44100);
 PhysicsKit.drop({height:1,velocity:0},1);
+const starterTpl = SPLKit.APP_TEMPLATES[0];
+if (!starterTpl) throw new Error('Expected at least one SPL App Builder template');
+const appSpl = SPLKit.blueprintToSpl(starterTpl.blueprint);
+const parsedApp = SPLKit.parseSplApp(appSpl);
+if (!parsedApp.ok || !parsedApp.blueprint) throw new Error('Expected SPL App Builder round-trip ok');
+const appBundle = SPLKit.blueprintToAppBundle(parsedApp.blueprint);
+if (!StudioKit.validateAppManifest(appBundle.manifest).ok) throw new Error('Expected valid AppBuilder bundle manifest');
 solo.dispose();

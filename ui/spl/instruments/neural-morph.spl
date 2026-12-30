@@ -1,6 +1,0 @@
-# @title Neural 9 Morph
-# @about Turn Morph to blend two learned tones.
-use "universal-gm"
-
-let i = neural9_instrument(0, 0, 89, 14)
-design.instrument instrument=i

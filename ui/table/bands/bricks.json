@@ -2,6 +2,7 @@
  "id": "bricks",
  "name": "Air, with bricks",
  "folder": "disasters",
+ "note": "Air from the Orchestral Suite No. 3, BWV 1068 — Johann Sebastian Bach. Jeff Covey, Mutopia-2008/10/28-242. https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242 (CC BY-SA 4.0 (Mutopia Project) https://creativecommons.org/licenses/by-sa/4.0/).",
  "from": "KEYS",
  "bars": 32,
  "brings": {

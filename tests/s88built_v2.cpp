@@ -4,8 +4,10 @@
 #endif
 #include "../src/stellate88/Built.h"
 #include "../src/stellate88/Instrument.h"
+#include "../src/stellate88/Model.h"
 #include "../src/stellate88/PlayerNet.h"
 #include "../src/stellate88/SynthParts.h"
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -151,6 +153,52 @@ int main(int argc, char** argv) {
         assert(stBright.zcr > stDark.zcr && "raising ladder filter cutoff must brighten spectrum");
         std::printf("ok  BUILT v2 multi-osc+DDSP+chain+controls (slots=%d, darkZCR=%.4f, brightZCR=%.4f)\n",
             chk.slots, stDark.zcr, stBright.zcr);
+    }
+
+    // 1b. Physical Bessel drum heads in BuiltKind physBridge (Brush Snare id 35 + profiles 64..74)
+    {
+        built::Registry reg;
+        Song empty;
+        reg.provision(empty, 48000.0, 0);
+        auto& br = port::physBridge();
+        assert(br.start && br.block && br.tick && br.done);
+
+        auto renderPhys = [&](int id, float p1, float p2, float p3 = 0.5f, float p4 = 0.55f, float vel = 0.85f, int n = 9600) {
+            port::PhysSlot slot {};
+            port::PhysParams pp {};
+            pp.id = id;
+            pp.hz = 261.6255653;
+            pp.sr = 48000.0;
+            pp.vel = vel;
+            pp.p1 = p1; pp.p2 = p2; pp.p3 = p3; pp.p4 = p4; pp.p5 = 0.55f; pp.p6 = 0.5f;
+            br.start(slot, pp);
+            double sq = 0, hiSq = 0, loSq = 0, prev = 0;
+            int zc = 0;
+            for (int i = 0; i < n; ++i) {
+                const float y = br.tick(slot);
+                assert(std::isfinite(y));
+                sq += double(y) * y;
+                const double dy = double(y) - prev;
+                hiSq += dy * dy;
+                loSq += double(y) * y;
+                if ((prev <= 0 && y > 0) || (prev >= 0 && y < 0)) ++zc;
+                prev = y;
+            }
+            return std::array<double, 3>{ std::sqrt(sq / n), double(zc) / n, std::sqrt(hiSq / std::max(1e-24, loSq)) };
+        };
+        const auto brushCenter = renderPhys(35, 0.02f, 0.0f);
+        const auto brushRim = renderPhys(35, 0.72f, 0.0f);
+        const auto brushWire = renderPhys(35, 0.48f, 1.0f);
+        assert(brushCenter[0] > 0.005 && brushRim[0] > 0.005 && brushWire[0] > 0.005);
+        assert(brushRim[2] > brushCenter[2] && "Bessel brush snare rim hit must be brighter than center hit");
+        assert(brushWire[1] > brushCenter[1] && "brush/snare wire bed must raise zero-crossing rate");
+        for (int id = 64; id < 75; ++id) {
+            const auto center = renderPhys(id, 0.02f, 0.3f, 0.5f, 0.6f, 0.85f, 4800);
+            const auto rim = renderPhys(id, 0.75f, 0.3f, 0.5f, 0.6f, 0.85f, 4800);
+            assert(center[0] > 0.003 && rim[0] > 0.003);
+            assert(rim[2] > center[2] && "every physical Bessel drum head shifts brighter from center to rim");
+        }
+        std::printf("ok  BuiltKind physical Bessel drum heads (brush snare id=35 + 11 head profiles 64..74)\n");
     }
 
     // 2. If manifest JSONL passed on CLI: audit every instrument (all 128 GM + 47 drum zones + 7 hybrids)

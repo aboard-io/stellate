@@ -13,8 +13,8 @@ export async function rooms(root) {
   for (const p of W.S88DroneTunings.LIST) put('tunings', p.id, p);
   for (const p of W.S88DroneKinds) put('drones', p.id, p);
   for (const [k, p] of Object.entries(W.S88WestDistributorDsp.PRESETS)) put('west', k, p);
-  W.S88ModelDDsp ?? require('./ui/model-d-dsp.js'); const D = W.S88ModelDDsp;
-  for (const [k, p] of Object.entries(D.PRESETS)) put('model-d', k, { ...p, riff: D.DEMO_RIFFS[k] });
+  W.S88Mono3Dsp ?? require('./ui/mono3-dsp.js'); const D = W.S88Mono3Dsp;
+  for (const [k, p] of Object.entries(D.PRESETS)) put('mono3', k, { ...p, riff: D.DEMO_RIFFS[k] });
   for (const [k, p] of Object.entries(W.S88App.stage.PRESETS)) put('stages', k, { name: msg('stage-preset-' + k), ...p });
   return out;
 }

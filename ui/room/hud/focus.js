@@ -7,6 +7,7 @@
 'use strict';
 
 const MIN_PX = 44;
+const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
 
 /**
  * Pure focus-order builder (runs in Node without DOM).
@@ -18,18 +19,18 @@ function order(snapshot) {
   /** @type {HudFocusItem[]} */
   const list = [];
   // 1. Heads-up top line: Menu, Play/Stop, Undo, Out.
-  list.push({ id: 'hud:menu', role: 'button', label: 'Menu', action: 'menu' });
+  list.push({ id: 'hud:menu', role: 'button', label: msg('hud-menu'), action: 'menu' });
   if (!snapshot.barred) list.push(
-    { id: 'hud:play', role: 'button', label: snapshot.playing ? 'Stop' : 'Play', action: 'play' },
-    { id: 'hud:undo', role: 'button', label: 'Undo', action: 'undo', disabled: !snapshot.canUndo },
-    { id: 'hud:out', role: 'button', label: 'Out', action: 'out' },
+    { id: 'hud:play', role: 'button', label: msg(snapshot.playing ? 'app-stop' : 'app-play'), action: 'play' },
+    { id: 'hud:undo', role: 'button', label: msg('app-undo'), action: 'undo', disabled: !snapshot.canUndo },
+    { id: 'hud:out', role: 'button', label: msg('hud-out'), action: 'out' },
   );
 
   // 2. Active flight-case tray (when open, takes primary focus order).
   if (snapshot.tray) {
     const t = snapshot.tray;
-    if (t.backBtn) list.push({ id: 'tray:back', role: 'button', label: 'Back', rect: absRect(t, t.backBtn) });
-    list.push({ id: 'tray:close', role: 'button', label: 'Close menu', rect: absRect(t, t.closeBtn) });
+    if (t.backBtn) list.push({ id: 'tray:back', role: 'button', label: msg('hud-back'), rect: absRect(t, t.backBtn) });
+    list.push({ id: 'tray:close', role: 'button', label: msg('hud-close-menu'), rect: absRect(t, t.closeBtn) });
     for (const tab of t.tabs || []) {
       const tabPrefix = t.kind === 'rooms' ? 'tray:folder:' : t.kind === 'mix' ? 'tray:mixTab:' : 'tray:shelf:';
       list.push({ id: tabPrefix + tab.id, role: 'tab', label: tab.label, pressed: tab.active, rect: absRect(t, tab) });
@@ -55,13 +56,13 @@ function order(snapshot) {
       }
     }
     for (const st of t.strips || []) {
-      list.push({ id: `tray:mix:slide:${st.id}`, role: 'slider', label: `${st.label} level`, value: st.level, valueText: st.shown, min: 0, max: st.slide.max, rect: absRect(t, st.slide) });
-      if (st.muteBtn) list.push({ id: `tray:mix:mute:${st.track}`, role: 'button', label: `${st.label} mute`, pressed: st.mute, rect: absRect(t, st.muteBtn) });
-      if (st.soloBtn) list.push({ id: `tray:mix:solo:${st.track}`, role: 'button', label: `${st.label} solo`, pressed: st.solo, rect: absRect(t, st.soloBtn) });
+      list.push({ id: `tray:mix:slide:${st.id}`, role: 'slider', label: msg('hud-focus-level', { name: st.label }), value: st.level, valueText: st.shown, min: 0, max: st.slide.max, rect: absRect(t, st.slide) });
+      if (st.muteBtn) list.push({ id: `tray:mix:mute:${st.track}`, role: 'button', label: msg('hud-focus-mute', { name: st.label }), pressed: st.mute, rect: absRect(t, st.muteBtn) });
+      if (st.soloBtn) list.push({ id: `tray:mix:solo:${st.track}`, role: 'button', label: msg('hud-focus-solo', { name: st.label }), pressed: st.solo, rect: absRect(t, st.soloBtn) });
     }
     for (const th of t.roomThings || []) {
-      if (th.adjustBtn) list.push({ id: `tray:mix:adj:${th.slot}`, role: 'button', label: `${th.label} adjust`, rect: absRect(t, th.adjustBtn) });
-      if (th.takeBtn) list.push({ id: `tray:mix:take:${th.slot}`, role: 'button', label: `${th.label} take away`, rect: absRect(t, th.takeBtn) });
+      if (th.adjustBtn) list.push({ id: `tray:mix:adj:${th.slot}`, role: 'button', label: msg('hud-focus-adjust', { name: th.label }), rect: absRect(t, th.adjustBtn) });
+      if (th.takeBtn) list.push({ id: `tray:mix:take:${th.slot}`, role: 'button', label: msg('hud-focus-take-away', { name: th.label }), rect: absRect(t, th.takeBtn) });
     }
     for (const p of t.parts || []) {
       list.push({ id: 'tray:part:' + p.index, role: 'button', label: p.label, pressed: p.active, rect: absRect(t, p) });
@@ -70,19 +71,19 @@ function order(snapshot) {
       list.push({ id: 'tray:act:' + b.id, role: 'button', label: b.label, rect: absRect(t, b) });
     }
     for (const c of t.cameras || []) {
-      list.push({ id: 'tray:cam:look:' + c.slot, role: 'button', label: `${c.label} look`, rect: absRect(t, c.lookBtn) });
-      list.push({ id: 'tray:cam:adj:' + c.slot, role: 'button', label: `${c.label} adjust`, rect: absRect(t, c.adjustBtn) });
+      list.push({ id: 'tray:cam:look:' + c.slot, role: 'button', label: msg('hud-focus-look', { name: c.label }), rect: absRect(t, c.lookBtn) });
+      list.push({ id: 'tray:cam:adj:' + c.slot, role: 'button', label: msg('hud-focus-adjust', { name: c.label }), rect: absRect(t, c.adjustBtn) });
     }
     if (t.pager) {
-      if (!t.pager.prev.disabled) list.push({ id: 'tray:prev', role: 'button', label: 'Previous page', rect: absRect(t, t.pager.prev) });
-      if (!t.pager.next.disabled) list.push({ id: 'tray:next', role: 'button', label: 'Next page', rect: absRect(t, t.pager.next) });
+      if (!t.pager.prev.disabled) list.push({ id: 'tray:prev', role: 'button', label: msg('hud-prev-page'), rect: absRect(t, t.pager.prev) });
+      if (!t.pager.next.disabled) list.push({ id: 'tray:next', role: 'button', label: msg('hud-next-page'), rect: absRect(t, t.pager.next) });
     }
   }
 
   // 3. Active Adjust plates (in front-to-back order).
   for (const p of snapshot.plates || []) {
     for (const b of p.layout.headButtons) {
-      list.push({ id: `plate:${p.slot}:head:${b.id}`, role: 'button', label: `${p.spec.title} ${b.label}`, rect: absRect(p.frame, b) });
+      list.push({ id: `plate:${p.slot}:head:${b.id}`, role: 'button', label: b.id === 'instrument' ? b.label : `${p.spec.title} ${b.label}`, rect: absRect(p.frame, b) });
     }
     for (const tab of p.layout.tabs || []) {
       list.push({ id: `plate:${p.slot}:tab:${tab.index}`, role: 'tab', label: tab.label, pressed: tab.index === p.layout.page, rect: absRect(p.frame, tab) });
@@ -169,7 +170,7 @@ function cabinets(things,active,rect,room) {
     if (p.strips) groups.push(p.controls.filter(q => q.wing));
     groups.forEach((list,i) => {
       const group = id+':'+i, title = list.find(q => q.strip)?.legend ||
-        (p.strips ? root.S88L10n.t('daw-master') : name);
+        (p.strips ? msg('daw-master') : name);
       if (p.strips) out.push({ id:group,label:title,role:'button',rect:rect(t,list[0]),q:list[0] });
       if (active !== group) return;
       for (const [j,q] of list.entries()) {
@@ -177,7 +178,7 @@ function cabinets(things,active,rect,room) {
         let detail = band || (slot != null ? slot+1 : k != null ? k+1 : '');
         const loop = t.kind==='looper';
         if (loop) detail = q.loop!=null && q.command!=='loop.pick'
-          ? root.S88L10n.t('deck-pick',{n:q.loop+1}) : '';
+          ? msg('deck-pick',{n:q.loop+1}) : '';
         const value = hand.reading(q);
         out.push({ id:group+':'+j,label:[loop?name:title,q.label,detail].join(' ').trim(),q,
           role:q.round ? 'button' : q.kind === 'switch' ? 'switch' : 'slider',checked:!!value,
@@ -248,7 +249,7 @@ function mount(container, actions) {
     return n;
   };
 
-  const layer = el('div', { class: 'rh-a11y', 'aria-label': 'Room controls' });
+  const layer = el('div', { class: 'rh-a11y', 'aria-label': msg('hud-room-controls') });
   const live = el('p', { class: 'rh-live', role: 'status', 'aria-live': 'polite' });
   container.append(layer, live);
 

@@ -10,8 +10,8 @@ import { build, resources } from './l10n-build.mjs';
 const baseline = new URL('l10n-known.txt', import.meta.url);
 // text that looks like words and is not to be translated: names, marks kept in a song, keys
 const data = new URL('l10n-data.txt', import.meta.url);
-const lines = text => text.split('\n').filter(Boolean);
-const problem = reason => {
+const lines = (/** @type {string} */ text) => text.split('\n').filter(Boolean);
+const problem = (/** @type {unknown} */ reason) => {
   console.error(reason);
   process.exitCode = 1;
 };
@@ -30,16 +30,25 @@ export function compare(old, now) {
   return [...delta].filter(([, count]) => count !== 0);
 }
 
-/** In a checkout, prevent adding raw text to the exception file along with the source.
+// Hard caps on both exception lists so neither can grow.
+const MAX_KNOWN = 259;
+const MAX_DATA = 408;
+
+/** In a checkout, prevent adding raw text to either exception list along with the source.
  * A source archive or a first checkout may have no committed list.
- * @param {string[]} current */
-function checkGrowth(current) {
-  const previous = spawnSync('git', ['show', 'HEAD:tools/l10n-known.txt'], {
+ * @param {string[]} current @param {'l10n-known.txt' | 'l10n-data.txt'} file @param {number} cap */
+function checkGrowth(current, file, cap) {
+  if (current.length > cap) problem(file + ' exceeds cap (' + current.length + ' > ' + cap + ')');
+  const previous = spawnSync('git', ['show', 'HEAD:tools/' + file], {
     cwd: new URL('../', import.meta.url), encoding: 'utf8'
   });
   if (previous.status !== 0) return;
-  for (const [key, n] of compare(lines(previous.stdout), current)) {
-    if (n > 0) problem('Cannot add to known list ' + key);
+  /** @param {string[]} list */
+  const norm = list => list.filter(l => !l.startsWith('#')).map(l => l.replace(/\bSTELLATE 88\b|\bStellate 88\b/g, 'Stellate'));
+  const prev = norm(lines(previous.stdout)), cur = norm(current);
+  if (cur.length > prev.length) problem('Cannot grow ' + file + ' (' + cur.length + ' > ' + prev.length + ')');
+  for (const [key, n] of compare(prev, cur)) {
+    if (n > 0) problem('Cannot add to ' + file + ' ' + key);
   }
 }
 
@@ -61,7 +70,7 @@ export function translation(code, en, entries) {
   const errors = [];
   // (those that whole numbers under 200 ask for: French has one more, for millions)
   const rules = new Intl.PluralRules(code), needed = [...new Set(Array.from({ length: 200 }, (_, n) => rules.select(n)))];
-  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  const same = (/** @type {Iterable<string>} */ a, /** @type {Iterable<string>} */ b) => [...a].sort().join() === [...b].sort().join();
   for (const [id, entry] of entries) {
     const src = en.get(id);
     if (!src || !same(src.keys, entry.keys)) errors.push(code + ' unknown id or wrong arguments for ' + id);
@@ -161,8 +170,42 @@ function elsewhere(entries) {
   const ui = new URL('../ui/', import.meta.url);
   const files = fs.readdirSync(ui, { recursive: true }).map(String).filter(f => /^os\/.*\.js$/.test(f) || unread(f));
   const text = files.map(f => fs.readFileSync(new URL(f, ui), 'utf8')).join('\n');
-  const said = new Set(Array.from(text.matchAll(/'([a-z][a-z0-9]*(?:-[a-z0-9]+)+)'/g), m => m[1]));
-  return new Set([...entries.keys()].filter(id => said.has(id) || id.startsWith('tree-') || id.startsWith('catalog-card-')));
+  const said = new Set(Array.from(text.matchAll(/['"]([a-z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)+)['"]/g), m => m[1]));
+  // Generated M.LABS catalog keys in ui/model.js ("key":"fuzzlab-about", ...).
+  const model = fs.readFileSync(new URL('model.js', ui), 'utf8');
+  for (const m of model.matchAll(/"key":"([a-z][a-z0-9-]+-about)"/g)) said.add(m[1]);
+  // Generated FTL catalogs (tree_words.mjs, table-things.mjs, spl_catalog.mjs, spl_labs.mjs) and dynamic lookups inside ui/os & unread ui/kit.
+  const prefixes = new Set(['tree-', 'tablething-', 'labs-', 'catalog-card-']);
+  for (const m of text.matchAll(/(?:\b(?:msg|t|fromSource|el|of|chosen)\s*\([^()]*?)['"]([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)['"]\s*\+/g)) prefixes.add(m[1]);
+  for (const m of text.matchAll(/(?:\b(?:msg|t|fromSource|el|of|chosen)\s*\([^()]*?)`([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)\$\{/g)) prefixes.add(m[1]);
+  for (const p of ['chord-why-', 'chord-turn-', 'chord-help-']) if (text.includes("'" + p + "'") || text.includes('"' + p + '"')) prefixes.add(p);
+  return new Set([...entries.keys()].filter(id =>
+    said.has(id)
+    || (id.endsWith('-about') && said.has(id.slice(0, -6)))
+    || [...prefixes].some(p => id.startsWith(p))
+  ));
+}
+
+// The workstation reads these keys from SPL declarations and from the
+// bindings chosen for each native sound. Check them as calls with no variables.
+async function instrumentUses() {
+  const { instrumentRegistry, instrumentPanel } = await import('../kits/instrument-kit/index.mjs');
+  /** @type {Set<string>} */
+  const ids = new Set();
+  for (const { spec, panel } of Object.values(instrumentRegistry)) {
+    for (const page of [spec, panel]) {
+      if (page.title) ids.add(page.title);
+      for (const { label, about } of page.groups || []) ids.add(label).add(about);
+      for (const { label, low, high } of page.controls) {
+        for (const id of [label, low, high]) if (id) ids.add(id);
+      }
+    }
+  }
+  const bank = new URL('../ui/presets/patches.json', import.meta.url);
+  for (const { patch } of JSON.parse(fs.readFileSync(bank, 'utf8'))) {
+    for (const { label } of instrumentPanel(patch)) ids.add(label);
+  }
+  return [...ids].map(id => ({ file: 'kit/instrument-specs.js', line: 1, id, keys: [], fn: 'fromKey' }));
 }
 
 /** @param {string} command */
@@ -191,7 +234,7 @@ async function run(command) {
   const catalogs = resources();
   const en = messages(catalogs.en.files);
   const apart = elsewhere(en);
-  for (const error of validate(en, uses)) if (!apart.has(error.replace('Unused ', ''))) problem(error);
+  for (const error of validate(en, [...uses, ...await instrumentUses()])) if (!apart.has(error.replace('Unused ', ''))) problem(error);
   for (const id of uncommented(en)) problem('Needs a comment for the translator: ' + id);
   // The theory room gets its English directly from SPL. Check translations
   // against the same ids without shipping another English copy to every page.
@@ -201,8 +244,10 @@ async function run(command) {
     if (code !== 'en') translation(code, originals, messages(lang.files)).forEach(problem);
   }
   const old = lines(fs.readFileSync(baseline, 'utf8'));
-  checkGrowth(old);
-  const kept = new Set(lines(fs.readFileSync(data, 'utf8')).filter(l => !l.startsWith('#')));
+  checkGrowth(old, 'l10n-known.txt', MAX_KNOWN);
+  const keptLines = lines(fs.readFileSync(data, 'utf8')).filter(l => !l.startsWith('#'));
+  checkGrowth(keptLines, 'l10n-data.txt', MAX_DATA);
+  const kept = new Set(keptLines);
   const now = known(found);
   for (const key of kept) if (!now.includes(key)) problem('Remove from data list ' + key);
   for (const [key, n] of compare(old, now.filter(key => !kept.has(key)))) {

@@ -437,9 +437,9 @@ E.editSound = (s, t, p) => {
   /** @type {Sound} */ const own = { name: String((tr.patch && tr.patch.name) || tr.name || 'SOUND').slice(0, 24) };
   if (tr.mode === 3) { own.kit = clone(tr.kit || []); if (tr.patch) own.patch = clone(tr.patch); } else own.patch = clone(tr.patch);
   const next = snds.slice(); next[p - 1] = own;
-  const ops = [O.set(T(t, 'sounds'), next)];
-  if (g.patch) ops.push(O.set(T(t, 'patch'), whole(g.patch)));
-  if (tr.mode === 3 && g.kit) ops.push(O.set(T(t, 'kit'), g.kit.map(whole)));
+  const ops = [O.replaceSound(T(t, 'sounds'), next)];
+  if (g.patch) ops.push(O.replaceSound(T(t, 'patch'), whole(g.patch)));
+  if (tr.mode === 3 && g.kit) ops.push(O.replaceSound(T(t, 'kit'), g.kit.map(whole)));
   const first = (s.sections || []).findIndex(x => Array.isArray(x.pc) && x.pc[t] >= 0);
   return ops.concat(pcOps(s, t, (now, k) => now === p ? 0 : now === 0 ? p : (k === 0 && first !== 0 ? p : now)));
 };
@@ -447,8 +447,8 @@ E.editSound = (s, t, p) => {
 E.removeSound = (s, t, p) => {
   const tr = s.tracks[t], snds = (tr && tr.sounds) || [];
   if (!snds[p - 1]) return [];
-  const next = snds.slice(); next.splice(p - 1, 1);
-  return [O.set(T(t, 'sounds'), next.length ? next : undefined)].concat(pcOps(s, t, now => now === p ? -1 : now > p ? now - 1 : now));
+  const path = T(t, 'sounds');
+  return [snds.length === 1 ? O.set(path, undefined) : O.remove(path, p - 1)].concat(pcOps(s, t, now => now === p ? -1 : now > p ? now - 1 : now));
 };
 
 // ======================================================================= patterns

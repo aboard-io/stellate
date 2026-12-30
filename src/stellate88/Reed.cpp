@@ -382,7 +382,11 @@ void control(Mem m, const Ctl& c, bool first) {
         // pressing the reed shut, with the fingers already moving: 8 ms of the bore's scatter came out at the note's full
         // level and was cut off, a tick on every note, docs/WIND.md 20)
         S.tauK = 1 - float(s88m::exp(-1 / (LAND * rt)));
-        if (moved) ask(S, std::min(WAIT, std::max(room, CATCH * S.late))); // (the same key again leaves the change it asked for as it stands)
+        // In a fast oboe or bassoon run, change under the tongue before it
+        // lifts. Waiting the full 12 ms cuts the oboe and leaves the old
+        // bassoon pitch sounding into the attack.
+        const double wait = (o.wave == 4 || o.wave == 6) ? WAIT - .003 * u.run : WAIT;
+        if (moved) ask(S, std::min(wait, std::max(room, CATCH * S.late))); // (the same key again leaves the change it asked for as it stands)
         S.accent = (.12f + .2f * u.weight) * vel;
         if (mode < fromMode) S.tc = -float(FITP("tcd", S.paired ? .018 : .012));
         if (S.lead < 1e-3f) S.leadP = 0;

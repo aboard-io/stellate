@@ -1,6 +1,7 @@
-// THE KINDS OF SOUND a track can have: MODEL, NEURON, CUBE, SAMPLE, AUDIO, STUDIO, VOICE. The buttons at the start of a
+// THE KINDS OF SOUND a track can have: MODEL, CUBE, SAMPLE, AUDIO, STUDIO, VOICE. The buttons at the start of a
 // track's sound row, the menu beside them, and the console's `kind`. A track has one kind at a time, read from what it
 // plays. The rule is RULE and the lines under it, here and nowhere else (docs/ARCHITECTURE.md).
+// NEURON authoring is retired (SDK piece 10); legacy Neural 9 / ddsp patches fall back under MODEL for read-only playback.
 //   kindOf(song, t)          the kind of track T
 //   items(t, kind)           the library's sounds of that kind, for track T
 //   await pick(t, kind)      T made that kind: the sound it last had of it, or the kind's first. One undo step; notes stay
@@ -10,42 +11,50 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const KINDS = [
-  { id: 'MODEL', icon: 'T_PHYS', get tip() { return msg('model-lab-title'); }, first: 'patches:grand-piano-model' },
-  { id: 'NEURON', icon: 'T_PHYS', get tip() { return msg('sound-kinds-models-fm-grains-and-four-voices'); }, first: 'programs:bright-tine-keys', drums: 'kits:boom-kit' },
+  { id: 'MODEL', icon: 'T_PHYS', get tip() { return msg('model-lab-title'); }, first: 'patches:grand-piano-model', drums: 'kits:boom-kit' },
   { id: 'CUBE', icon: 'T_TABLE', get tip() { return msg('sound-kinds-waves-and-cubes-of-waves-to'); }, first: 'waves:analog-cube' },
   { id: 'SAMPLE', icon: 'T_SAMPLE', get tip() { return msg('sound-kinds-recordings-played-by-the-notes'); }, first: 'patches:grand-piano-sampled', drums: 'kits:standard-kit-sampled' },
   { id: 'AUDIO', icon: 'T_AUDIO', get tip() { return msg('sound-kinds-recordings-and-sound-files-on-the'); }, first: 'recordings:seashore', drums: 'recordings:seashore' },
   { id: 'STUDIO', icon: 'T_RACK', get tip() { return msg('sound-kinds-racks-and-studios-each-with-a'); }, first: 'racks:cabinet-15' },
   { id: 'VOICE', icon: 'T_VOICE', get tip() { return msg('sound-kinds-singers-and-speakers-for-the-words'); }, first: 'voices:vox-ml-tenor' },
 ];
-const IDS = KINDS.map(k => k.id), get = id => KINDS.find(k => k.id === id) || null;
+const PLUGIN_KIND = { id: 'PLUGIN', icon: 'T_RACK', get tip() { return msg('plugins-host-native-clap-au-or-vst3'); }, first: '' };
+const IDS = KINDS.map(k => k.id);
+const allKinds = () => (root.S88?.hosting ? [...KINDS, PLUGIN_KIND] : KINDS);
+/** @param {string} id */
+const get = id => (id === 'PLUGIN' && root.S88?.hosting ? PLUGIN_KIND : KINDS.find(k => k.id === id) || null);
 
 // ======================================================================= THE RULE
-// A sound is filed by its loudest source. What has none of these types is worked out by a model or a formula: NEURON.
+// A sound is filed by its loudest source. What has none of these types is worked out by a model or a formula: MODEL.
 const RULE = { VOICE: 'VOICE', SAMPLE: 'SAMPLE', TABLE: 'CUBE', OSC: 'CUBE', PD: 'CUBE', VECTOR: 'CUBE' };
-// Four mixed voices are NEURON whatever is in them: a cube or a sample inside one does not move it.
+// Legacy four-voice ddsp patches fall back under MODEL for read-only playback.
 const layers = p => root.S88?.layers?.(p) || p?.ops || [];
 const layered = p => layers(p).some(o => o && o.type === 'BUILT' && o.inst && (o.inst.parts || []).some(q => q && q.kind === 'ddsp'));
 /** the source heard most: its place among the operators (the first of equals), -1 when all are off */
 const mainOp = p => { let k = -1; const ops = layers(p); ops.forEach((o, i) => { if (o && o.type && o.type !== 'OFF' && (k < 0 || (o.level ?? 100) > (ops[k].level ?? 100))) k = i; }); return k; };
-const kindOfPatch = p => { if (p?.instrument) return 'MODEL'; const k = mainOp(p); return layered(p) || k < 0 ? 'NEURON' : RULE[layers(p)[k].type] || 'NEURON'; };
-// A kit is SAMPLE when most of its pads are recordings, else NEURON.
-const kindOfKit = kit => ((kit || []).filter(p => kindOfPatch(p) === 'SAMPLE').length * 2 > (kit || []).length ? 'SAMPLE' : 'NEURON');
-/** a track's kind. A clip track is AUDIO, and one that plays a rack or a studio is STUDIO, before its patch is looked at */
+const kindOfPatch = p => { if (p?.instrument) return 'MODEL'; const k = mainOp(p); return layered(p) || k < 0 ? 'MODEL' : RULE[layers(p)[k].type] || 'MODEL'; };
+// A kit is SAMPLE when most of its pads are recordings, else MODEL.
+const kindOfKit = kit => ((kit || []).filter(p => kindOfPatch(p) === 'SAMPLE').length * 2 > (kit || []).length ? 'SAMPLE' : 'MODEL');
+/** a track's kind. A clip track is AUDIO, a hosted instrument track (when hosting is enabled) is PLUGIN, and one that plays a rack or a studio is STUDIO, before its patch is looked at */
 const kindOf = (song, t) => {
-  const tr = song && song.tracks && song.tracks[t]; if (!tr) return 'NEURON';
+  const tr = song && song.tracks && song.tracks[t]; if (!tr) return 'MODEL';
+  if (root.S88?.hosting && Array.isArray(tr.extPlugins) && tr.extPlugins.some((/** @type {{ isInstrument?: boolean } | null | undefined} */ p) => p && p.isInstrument)) return 'PLUGIN';
   if (tr.mode === 4) return 'AUDIO'; if (tr.mode === 3) return kindOfKit(tr.kit);
   return root.S88Hosts && root.S88Hosts.at(song, t) ? 'STUDIO' : kindOfPatch(tr.patch);
 };
 // The library's lists. A recording with a pitch is an instrument for the keys; a hit or a found sound goes on the timeline.
 const HITS = ['DRUM', 'PERC', 'FOUND'];
+const kinds = {rack:'STUDIO',analog:'CUBE',cubic:'CUBE',fm:'MODEL',sampler:'SAMPLE',voice:'VOICE',drums:'MODEL',model:'MODEL'};
+const starters = () => Object.values(window.S88InstrumentKit?.instrumentRegistry || {}).filter(e=>e.seed || e.id === 'concert-grand')
+  .map(e => ({id:'instruments:'+e.id,kind:'instruments',ref:e.id,home:e.preview,family:e.family,name:root.S88L10n.fromKey(e.spec.title || e.id)}));
 const LISTS = {
+  instruments: (/** @type {{family:keyof kinds}} */ i) => kinds[i.family],
   patches: (i, o) => kindOfPatch(o.preset(i)), kits: (i, o) => kindOfKit(o.preset(i).kit),
-  programs: () => 'NEURON', recipes: () => 'NEURON', voices: () => 'VOICE', racks: () => 'STUDIO', drones: () => 'STUDIO', gm: () => 'NEURON', waves: () => 'CUBE',
+  voices: () => 'VOICE', racks: () => 'STUDIO', drones: () => 'STUDIO', gm: () => 'MODEL', waves: () => 'CUBE',
   recordings: (i, o) => (HITS.includes(o.cat(i.ref)) ? 'AUDIO' : 'SAMPLE'),
 };
-// The lists that are not sounds for a track: effects, phrases, and parts of a sound.
-const NOT_SOUNDS = ['fx', 'inserts', 'chains', 'effects', 'wear', 'mangles', 'grooves', 'ops'];
+// The lists that are not sounds for a track: effects, phrases, parts of a sound, and retired Neural 9 catalogs.
+const NOT_SOUNDS = ['fx', 'inserts', 'chains', 'effects', 'wear', 'mangles', 'grooves', 'ops', 'programs', 'recipes'];
 /** a library item's kind; '' for one that is not a track's sound. O: { preset(item), cat(recording's name) } */
 const kindOfItem = (item, o) => (LISTS[item.kind] ? LISTS[item.kind](item, o) : '');
 
@@ -64,7 +73,10 @@ const clone = x => JSON.parse(JSON.stringify(x));
 const isDrums = tr => !!tr && (tr.mode === 3 || (tr.mode === 4 && Object.values(tr.kindWas || {}).some(k => k && k.mode === 3)));
 /** what track T plays now, to be put back */
 const had = (s, t) => {
-  const tr = s.tracks[t], out = { mode: tr.mode };
+  const tr = s.tracks[t];
+  /** @type {{ mode: number, extPlugins?: unknown, patch?: unknown, host?: unknown, vec?: unknown[], rack?: { op: number, name: string, about: string, graph: unknown }, brought?: unknown[] }} */
+  const out = { mode: tr.mode };
+  if (Array.isArray(tr.extPlugins) && tr.extPlugins.length) out.extPlugins = clone(tr.extPlugins);
   if (tr.mode === 4) return { ...out, clips: tr.clips || [], comps: tr.comps || [] }; if (tr.mode === 3) return { ...out, kit: tr.kit, name: tr.name };
   out.patch = tr.patch; if (tr.host) out.host = tr.host; if (tr.vecOn) out.vec = [tr.vecOn, tr.vecX, tr.vecY, tr.vecOrbit];
   const a = H() && H().at(s, t); if (a && a.kind === 'rack') { const e = s.micro[a.design]; out.rack = { op: a.op || 0, name: e.name, about: e.about, graph: e.graph }; const own = (tr.inserts || []).filter(H().brought); if (own.length) out.brought = own; } // (its design: another rack may take its place in the song)
@@ -80,18 +92,25 @@ const lib = () => root.S88Library, lists = o => (o.kind === 'kits' ? studio.kits
 const look = { preset: i => { const p = lib().named(lists(i), i.name) || {}; return i.kind === 'kits' ? p : p.patch || p; }, cat: ref => { const x = (M().samples || []).find(q => q && (q.group || q.name) === ref); return x ? x.cat : ''; } };
 const loaded = () => !!(studio && lib().items().length && studio.patches() && studio.kits());
 /** the library's sounds of KIND for track T: kits for a drum track, the rest for the others */
+/** @param {number} t @param {string} kind */
 function items(t, kind) {
   if (!loaded()) return []; const drums = isDrums(song().tracks[t]) && kind !== 'AUDIO';
-  return (kind === 'VOICE' ? VOICES : []).concat(lib().items().filter(i => (i.kind === 'kits') === drums && kindOfItem(i, look) === kind));
+  const picks = starters().filter(i => kinds[i.family] === kind && (i.family === 'drums') === drums);
+  return [...picks, ...(kind === 'VOICE' ? VOICES : []), ...lib().items().filter(i => (i.kind === 'kits') === drums && kindOfItem(i, look) === kind)];
 }
-const find = id => VOICES.find(v => v.id === id) || lib().get(id);
+const find = (/** @type {string} */ id) => starters().find(v => v.id === id) || VOICES.find(v => v.id === id) || lib().get(id);
 const sung = i => M().op({ type: 'VOICE', ...i.op, level: 100, diction: 78, effort: 60, singRing: 24, env: { a: 10, d: 400, s: 88, r: 280 } });
 const plain = (name, op) => M().patch({ name: name.slice(0, 24), algo: 11, filter: 0, cut: 127, ops: [op] });
 /** each list's items as what `sound.put` takes */
 const make = {
+  instruments: (/** @type {{ref:string}} */ i) => {
+    const entry = window.S88InstrumentKit.instrumentRegistry[i.ref];
+    if (!entry) throw Error('Unknown instrument');
+    return {patch:{instrument:window.S88InstrumentKit.createInstrument(entry.spec)}};
+  },
   patches: i => { const p = lib().named(studio.patches(), i.name); return { patch: { ...clone(p.patch || p), name: i.name } }; },
   kits: i => ({ kit: clone(lib().named(studio.kits(), i.name).kit) }),
-  programs: i => studio.program(i), voices: i => ({ patch: { ...plain(i.name, sung(i)), width: i.op.choir > 1 ? 70 : 40 } }),
+  voices: i => ({ patch: { ...plain(i.name, sung(i)), width: i.op.choir > 1 ? 70 : 40 } }),
   waves: i => ({ patch: plain(i.name, M().op({ type: 'TABLE', table: i.ref, pos: 64, posY: 64, posZ: 64, env: { a: 4, d: 500, s: 90, r: 300 } })) }),
   gm: i => ({ patch: root.S88GmTable.patch(i.ref - 1, { patches: studio.patches(), name: i.name }) }),
   recordings: async i => (kindOfItem(i, look) === 'AUDIO' ? { clips: [await clip(i)], add: true }
@@ -100,7 +119,7 @@ const make = {
 };
 let cardIs = null; const card = () => cardIs || (cardIs = root.fetch('cards/gm.json').then(r => r.json()).catch(e => { cardIs = null; throw e; }));
 /** a recording of the library played whole by a key, at its own pitch at its own key: the patch, as edits of a song */
-const whole = (name, ref) => () => [O().set(['tracks', 0, 'patch'], hit(name, ref))];
+const whole = (name, ref) => () => [O().replaceSound(['tracks', 0, 'patch'], hit(name, ref))];
 const hit = (name, ref) => plain(name, M().op({ type: 'SAMPLE', sample: ref, env: { a: 0, d: 3000, s: 100, r: 250 } }));
 const takes = new Map();
 /** a recording of the library as a clip at the start: its sound is put with the song's own recordings the first time */
@@ -115,14 +134,14 @@ const endOf = (s, clips) => { const K = root.S88Clips, T = root.S88Takes, clock 
 const PLAIN = { ready: async () => {}, fetchText: path => root.S88L.fetchText(path), lib: async n => await root.S88L.fetchText('spl/libraries/' + n + '.spl') || root.S88L.fetchText('spl/libraries/modular/' + n + '.spl') };
 /** a rack built from its script; the notes it brings are left out */
 async function rackOf(i) {
-  const RS = root.S88RackStudio || PLAIN; await RS.ready(); const b = await root.S88Racks.run(await RS.fetchText('spl/racks/' + i.ref + '.spl'), { lib: RS.lib }); if (!b.ok) throw new Error(i.name + ': ' + b.error);
+  const RS = S.rackLoader || PLAIN; await RS.ready(); const b = await root.S88Racks.run(await RS.fetchText('spl/racks/' + i.ref + '.spl'), { lib: RS.lib }); if (!b.ok) throw new Error(i.name + ': ' + b.error);
   return { built: b.built[0] };
 }
 /** library item I for track T, as what `sound.put` takes: a function of the song as it is when it is put there */
 async function itemPut(t, i) {
   const { add, card: gm, ...w } = i.kind === 'racks' ? await rackOf(i) : await make[i.kind](i);
   return s => {
-    const tr = s.tracks[t], sound = w.host ? { patch: tr.patch, host: w.host } : add && tr.mode === 4 && (tr.clips || []).length ? { clips: tr.clips.concat([{ ...w.clips[0], at: endOf(s, tr.clips) }]) } : w;
+    const tr = s.tracks[t], sound = w.host ? { patch: tr.patch, host: w.host } : add && (tr.clips || []).length ? { clips: tr.clips.concat([{ ...w.clips[0], at: endOf(s, tr.clips) }]) } : w;
     if (!sound.patch) delete sound.patch;
     return { sound, ...(gm ? { card: true } : {}) };
   };
@@ -176,7 +195,7 @@ function nameOf(s, t) {
   return (root.S88Hosts && root.S88Hosts.at(root.S88.song, t) || {}).name || (tr.patch && tr.patch.name) || '';
 }
 
-const S = { KINDS, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, hit, whole, clip, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
+const S = { starters, KINDS, PLUGIN_KIND, allKinds, IDS, LISTS, NOT_SOUNDS, VOICES, layered, mainOp, hit, whole, clip, kindOfPatch, kindOfKit, kindOf, kindOfItem, isDrums, had, itemOps, items, can, pick, load, nameOf, connect: o => { studio = o; } };
 /** the library's kits of one drum machine (os/core/drum-machines.js) */
 S.machineKits = m => ((studio && studio.kits()) || []).filter(p => p.kit && (root.S88DrumMachines.of({ mode: 3, kit: p.kit }) || {}).id === m.id);
 root.S88SoundKinds = S;

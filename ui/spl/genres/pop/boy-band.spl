@@ -22,7 +22,7 @@ let genre = {
     with_bass: true, level: 0, dark: 1, reverb: 16, effect: none,
   },
   beat: {style: "soul"},
-  bass: {sound: "Digital bass, 4-op", level: -5},
+  bass: {sound: "Digital bass, 6-op", level: -5},
   chords: {
     sound: "Nylon guitar, model", player: "GUITAR", level: 0, pan: -16, reverb: 24,
   },
@@ -65,7 +65,7 @@ let reading = {
   who: "Backstreet Boys, NSYNC, Boyzone, Take That; and in Korea groups with a sound of their own",
   where: "Orlando, London, Dublin, Seoul",
   when: "The late 1980s to now; this sound from about 1996",
-  from: ["doo-wop and vocal groups", "Motown", "new jack swing"],
+  from: ["doo-wop and vocal groups", "Detroit soul", "new jack swing"],
   led_to: ["Korean idol pop", "pop groups of the 2010s"],
   hear: ["I Want It That Way, Backstreet Boys, 1999", "Back for Good, Take That, 1995"],
   articles: ["Boy band", "Teen pop"],

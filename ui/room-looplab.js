@@ -1,8 +1,7 @@
 // Looplab edits one track insert. Only its processor owns and advances the takes.
 (function (W) {
 'use strict';
-const { h } = W.S88Plain, M = W.S88, A = W.S88App, C = W.S88C;
-const text = (key, args) => W.S88L10n.t('looplab-' + key, args);
+const { h } = W.S88Plain, M = W.S88, A = W.S88App, C = W.S88C, msg = W.S88L10n.t;
 const options = list => list.map(([v, name]) => h('option', { value:String(v) }, name));
 const select = (list, change) => h('select', { class:"pl-pick", onchange:e => change(e.target.value) }, ...options(list));
 W.S88Rooms.made.looplab = (el, g) => {
@@ -18,9 +17,9 @@ W.S88Rooms.made.looplab = (el, g) => {
     C.exec('insert.add', {t,type:'LOOPLAB'});
     paint();
   }},W.S88Plain.icon('plus',18));
-  W.S88Labs.help(add,text('add'),'loop-add');
-  W.S88Labs.help(track,text('track'),'loop-track');
-  const panel = h('div',{class:'ll-panel'}), intro = h('p',null,text('intro'));
+  W.S88Labs.help(add,msg('looplab-add'),'loop-add');
+  W.S88Labs.help(track,msg('looplab-track'),'loop-track');
+  const panel = h('div',{class:'ll-panel'}), intro = h('p',null,msg('looplab-intro'));
   let face, showing;
   el.replaceChildren(h('div',{class:'rbar ll-bar'},track,add),intro,panel);
   function paint() {

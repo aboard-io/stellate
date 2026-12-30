@@ -125,6 +125,41 @@ The track's vector pad (`vecOn`, `vecX`, `vecY`, 0 to 100) mixes operators A to 
 
 A voice runs alone when its track is paraphonic, or when its patch uses the patch bay, a material body, a driver, a chip, sync or ring, a submix `out`, a filter other than LOW 12, LOW 24, BAND, HIGH and NOTCH, or a kind other than OSC, FM, PD, TABLE and SAMPLE.
 
+### Eight controls on a sound
+
+The main panel is a view of the native sound. Load another sound to change families. A running rack is installed with `design.use live=true`. A printed cube cannot turn into a rack with an operator edit. A drum track keeps the pad selector beside the controls, and a sung part keeps the singer and words. The other sound cards or **All** expose the original settings. In particular, the full Model panel keeps the native declaration in order, including any controls that did not fit on top.
+
+Read each pair left to right. An envelope belongs to the sounding operator. For a silent sync master or modulator, use the audible carrier for contour and tuning. Fine means the operator's fine pitch. Wear is the converter's Age setting.
+
+| Kind or condition | Tone / Edge | Source A / B | Front / Tail | Level / Tune |
+| --- | --- | --- | --- | --- |
+| Model, including fitted percussion | First two remaining model controls | Next two | Native strike or onset / damping or ring, then remaining controls in order | Native level / tuning where declared, otherwise patch level / cents |
+| Rack, live TABLE | Graph cutoff, tone or colour / resonance, feedback or bite | Wave, shape, width or ratio / mix, modulation or drive | Rise, strike or sweep / decay, damping or space | Graph volume or patch level / fine or source frequency |
+| OSC, BASICS and COMBINED tables | Cutoff / resonance | Sub / unison detune | Attack / decay | Level / fine |
+| Chip, noise OSC or muted oscillator | Cutoff (second filter if driver controls first) / resonance | Drive / wear | Attack / decay | Level / fine |
+| Other TABLE | Cutoff / resonance (bit reduction for slow Noise Bands) | X / Y, or wear for one axis and Voice Ooh | Attack / decay | Level / fine |
+| FM6 | Brightness / feedback | Metal (program 103) / motion (139) | Inverted attack rate (105) / time | Level / fine |
+| FM6 where program byte 121 is zero | Brightness / feedback | Metal (79) / motion (139) | Amplitude attack / time | Level / fine |
+| SAMPLE | Cutoff / resonance | Start / wear | Attack / release, or decay with zero sustain | Level / fine |
+| VOICE, sung engine 6 | Cutoff / resonance | Effort / vocal ring | Drive / breath | Level / singer fine |
+| Other VOICE | Cutoff / resonance | Drive / wear | Attack / decay | Level / singer fine |
+| DRUM | Tone (resonance for routing 2 or wave 39 and above) / cutoff | Drive / wear | Snap for wave zero, otherwise attack / decay | Level / fine |
+| SAMPLE on a pad | Cutoff / resonance | Start / wear | Attack / decay | Level / fine |
+| PD, PD table, SPECTRA, FM, PHYS, BUILT, GUITAR, HAND, WIND, PLUCK, NET, STRUCK, FORMANT, SPLICE, ADD, CHAOS, SHAPER, BRASS, VECTOR and other native pads | Cutoff / resonance | Drive / wear | Attack / decay | Level / fine |
+| WILD | Cutoff / resonance | Drive / wear | Attack / decay | Level / fine, or steam speed on wave 6 above position 64 |
+
+On Models, the native Strings, Sympathy and Knock controls can depend on other notes or have a subtle effect. Their main slots use drive. Pulse uses wear and Nylon guitar's Pick uses cutoff. The declaration keeps those native controls for detailed editing. On racks the stored choices are node and parameter names. Resolve a move's current slot from the graph, or edit and recompile the module. If that role lacks a usable graph control, the rack voice supplies cutoff, resonance, drive, bit reduction, attack, decay, level and fine. Machine Builder and Stellate 85 use the second filter for Source B. Buttons and Buttons Apart use kick frequency for Tune.
+
+A move enables the required filter, second unison voice or amplitude envelope in the same undo step. Decay brings high sustain down so a held key can decay. Reading, saving or reopening a sound never activates these paths. Four-operator FM programs and Neural connections in old songs play read-only. The FM and ring or sync routing numbers also occur on ordinary sounds. Those sounds still load. *First Light* needs *Bird on a cello*, so the bank retains that Neural patch. *Answered piano*, *Touch matrix* and *Touch coupled* open from older songs.
+
+#### Listening check
+
+Run `S88_ENGINE_DIR=build/engine node tests/family-proof.mjs`. The test loads each bank sound, projects it without edits and checks saved native data and reopened audio. For each live dial it uses the device setter, compares the stored value to an endpoint, tries the other end if needed, and checks that one Undo restores the song. The engine restarts from the same memory image so random phase and noise cannot count as a change. It plays at 32 kHz and velocity 110, holds through the attack and includes 144 ms after release. The GM kit probe strikes three zones. Slow Satellite and Suspended use a 2.48 s hold.
+
+The stereo difference must exceed **0.005 peak and 0.0005 RMS** (about −46 and −66 dBFS). The peak floor rejects tiny numeric differences. The energy floor rejects isolated low-energy clicks. These are repeatable listening proxies for this dry comparison. Playback level and masking in a mix affect what a listener can hear.
+
+The bank has 544 patches and 107 kits. Check pad zero and then select pad one in each kit. To include all 547 original patches, run the same program with `legacy path/to/previous/patches.json`. Of 569 rack graphs, the Sympathy effect needs incoming audio, so all eight slots say **Needs track audio**. The Tune slot says **Fixed pitch** on Machine Builder, Sextant Cellar Door, Snapper Kick and Stellate 85. None of these slots takes a gesture.
+
 ### Where to edit a sound
 
 On the page, the **Sound** tab in the drawer is drawn by `ui/daw.js`, `ui/daw-parts.js` and `ui/daw-settings.js`. The commands are in `ui/os/app/sound.js`: `op.kind`, `op.value`, `patch.value`, `env.value`. The [voices page](../../ui/docs/voices.md) in the manual teaches it.
@@ -559,10 +594,22 @@ Each is a whole FM synthesiser voice in one operator.
 
 | Kind | Operators | Algorithms | Slots |
 |---|---|---|---|
-| FM6 | Six sines | 32 | 4 |
+| FM6 | Six, with nine waves | 32 | 4 |
 | FM4 | Four, with eight waves | 8 | 3 |
 
 The models are CLEAN and VINTAGE. The voice is a list of numbers, `op.fm`, in the order of the original single-voice files: 155 for FM6, 116 for FM4. Missing numbers take the plain voice's.
+
+FM6 defaults to six sines. The sound panel offers a wave for each operator. In SPL, set `wave` in each of the six `fm6` operator maps. The song stores `op.fmWave` in operator order 1 to 6, counting waves from zero. For a sine sample *s*, the signed square is *s* × |*s*|.
+
+| SPL wave | Song | Shape |
+|---|---|---|
+| 1, 2 | 0, 1 | Sine, signed square |
+| 3, 4 | 2, 3 | Positive half sine, positive half squared |
+| 5, 6 | 4, 5 | Double speed for half a cycle then silence, sine or signed square |
+| 7, 8 | 6, 7 | Same gate and speed, absolute sine or squared sine |
+| 9 | 8 | Absolute sine over the whole cycle |
+
+FM6 normally uses four levels. The optional two-decay setting (`db: 1` on the SPL voice, `op.fmDb` in the song) uses linear velocity attenuation and a 0.75 dB level step. R1 attacks to full level, R2 falls to L2, R3 keeps falling (zero holds), and R4 releases to silence. L1, L3 and L4 are fixed in this mode. The 0–99 controls round to 0–31 for R1–R3 and 0–15 for R4 and L2. Each pair of rate scaling values shares one step. The song and local slots keep both extensions. A hardware SysEx file carries only the original numbers and loads with sine waves and four levels.
 
 The voice has its own envelopes and velocity response, so the operator's ENV and VEL do nothing. BRIGHT and TIME (64 is as written) change the modulation and the envelopes' speed, and can be modulated. All the notes of a track's operator share one LFO.
 

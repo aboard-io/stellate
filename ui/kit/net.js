@@ -26,8 +26,8 @@ const said = (v, i) => num(v) + (i.unit === 'times' ? '×' : i.unit === 'semiton
 // ---- the patch in hand
 const st = el => el._n;
 const patchOf = el => { const n = st(el).net; return n.cube ? n.cube[Math.min(st(el).corner, n.cube.length - 1)] : n; };
-/** a unit the engine calls by a maker's name, as it is shown @type {Record<string, string>} */
-const SHOWN = { 'GUITAR:DOBRO': 'RESONATOR', 'STRUCK:PIANET': 'PLUCKED REED', 'STRUCK:CLAVINET': 'CLAV' };
+/** short labels for whole instruments @type {Record<string, string>} */
+const SHOWN = { 'GUITAR:RESONATOR': 'RESONATOR', 'STRUCK:PLUCKREED': 'PLUCKED REED', 'STRUCK:CLAV': 'CLAV' };
 const nameOf = s => s.name || SHOWN[s.unit] || s.unit;
 const unitOf = (el, s) => st(el).units.get(s.unit) || { name: s.unit, tip: 'This unit is not in the engine', in: [], out: [], port: [] };
 const inputs = (el, s) => [...(unitOf(el, s).in || []), LEVEL, PAN];

@@ -258,6 +258,9 @@ function setLang(code, save = true) {
 
 const api = {
   t, el, table,
+  /** Look up a Fluent id supplied by another file's data or generated catalog (e.g. ui/os/, instrument-specs.js).
+   * @param {string} id @param {Args} [args] */
+  fromKey: (id, args) => format(id, args),
   /** Library addresses are data. Personal presets keep their own descriptions.
    * @param {string} id @param {string} fallback */
   card(id, fallback) {

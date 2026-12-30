@@ -327,7 +327,7 @@ without the tenor's own recordings.
 
 ### 5.6 What a listener must decide
 
-Nothing here was judged by ear. `/private/tmp/claude-501/s/661371705600/scratchpad/winds-fit/before.wav` and
+Nothing here was judged by ear. `winds-fit/before.wav` and
 `after.wav` play the same material (alto saxophone, soprano saxophone, trumpet, trombone, horn, tuba: a five-note
 phrase soft then loud, then one long note swelling, each at the presets' settings). Only the trumpet and the horn
 differ. A listener must decide whether the fitted trumpet and horn sound more like the instruments, whether the loud

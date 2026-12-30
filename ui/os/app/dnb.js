@@ -221,7 +221,7 @@ A.roomKinds.dnb = {
     const pads = sl.map(x => padOf(kit, x)).concat(kit.slice(sl.length)).slice(0, 8);
     const brk = Object.assign(M.newPattern('THE BREAK', 16), { notes: sl.map((x, k) => M.note({ s: x.at, n: k, l: 1, v: 110 })) });
     const pats = [brk, M.newPattern('ROLLING', 16), M.newPattern('HALF-TIME', 16), M.newPattern('SWITCH RRRRRRRR', BLOCKS * 32)];
-    edit([O.set(['tracks', 0, 'kit'], pads), O.set(['tracks', 0, 'patterns'], pats), O.set(['tracks', 0, 'cur'], P_BREAK)], 'THE BREAK');
+    edit([O.replaceSound(['tracks', 0, 'kit'], pads), O.set(['tracks', 0, 'patterns'], pats), O.set(['tracks', 0, 'cur'], P_BREAK)], 'THE BREAK');
     D.reese = (M.song.micro || []).length - 1; D.sel = 0; D.heard = new Set();
     D.peaks = new Float32Array(PEAKS); D.tried = 0; peaks();
     U.room.track = 0;

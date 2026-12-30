@@ -31,10 +31,12 @@ module.exports = (H,assert) => {
   // Run the real job builders in a private window. Stop before encoding.
   function exporter() {
     const root = {
+      ...Object.fromEntries(['S88TuningLine','S88Octave','S88Lock','S88Heard'].map(name=>[name,Reflect.get(window,name)])),
       S88:{ ...M },S88L10n:window.S88L10n,
-      S88Web:{ exportRoms:async () => ({}) },
+      S88Web:{ engineTag:'?v=test', exportRoms:async () => ({}) },
     };
     class Worker {
+      constructor(/** @type {string} */ url) { assert.equal(url,'export-worker.js?v=test'); }
       postMessage({ smart }) { this.onmessage({ data:{ done:smart.song } }); }
       terminate() {}
     }
@@ -50,11 +52,11 @@ module.exports = (H,assert) => {
     WAV:{ mix:true }, MIDI:{ mix:false,midi:'played' },
     MusicXML:{ mix:false,musicxml:'written' },
   })) {
-    tests[room+': '+kind+' job has the written song'] = () => {
+    tests[room+': '+kind+' job has the written song'] = async () => {
       const original = H.clone(M.song);
       try {
         start();
-        const job = exporter().plan(M.song,opts);
+        const job = await exporter().plan(M.song,opts);
         clean(job.song,original);
       } finally { listen(); }
     };

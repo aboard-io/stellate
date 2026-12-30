@@ -412,7 +412,7 @@ const units = {
 
 // What stays in capitals in a label, and units as they are written.
 const CAPS = new Set(('LFO EQ MIDI CV SPL FM AM PM PD DAC ADSR AR VCF VCO VCA DCO DCW LPF HPF BPF PWM BBD FX DSP SDK WAV MP4 PNG '
-  + 'GIF SVG DJ TV VHS CD LP XY AC DC RAM KB MB GB BBC PPG VCS TR TB CZ ARP EMS SSM OK USB MPE VST AU CPU DNB UK US BC FM RMS '
+  + 'GIF SVG DJ TV VHS CD LP XY AC DC RAM KB MB GB ARP SSM OK USB MPE VST AU CPU DNB UK US BC FM RMS '
   + 'SMPTE CLAP IPA ST CC ID OST RGB').split(' '));
 const UNITS = { BPM: 'bpm', HZ: 'Hz', KHZ: 'kHz', DB: 'dB', MS: 'ms' };
 /**

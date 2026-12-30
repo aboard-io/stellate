@@ -26,9 +26,44 @@ The [Concert grand source](../../ui/spl/instruments/concert-grand.spl) declares 
 
 Use `instrumentToSpl(piano, spec)` to share a full declaration with the edited defaults. To save just the setting, omit the second argument. Both forms produce runnable SPL. Only run trusted scripts. Loading a setting starts a fresh session without song commands.
 
+## Eight instrument families
+
+Model, Rack, Analog, Cubic, FM, Sampler, Voice and Drums have SPL declarations in `ui/spl/instruments/`. Use `instrumentRegistry` for their panels, bindings and preview notes. Every family places eight main controls in the same four pairs (`MAIN_CONTROL_SLOTS`): Tone & Edge (`0–1`), Source A & Source B (`2–3`), Front & Tail (`4–5`), and Level & Tune (`6–7`).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { language } from './tools/spl_tests.mjs';
+import {
+  createInstrument,
+  extractFamilyControls,
+  instrumentRegistry,
+  formatControlValue,
+  projectFamilyControls,
+  readInstrumentSpec,
+  validateMainControlLayout,
+} from './kits/instrument-kit/index.mjs';
+
+const { S88Spl } = language();
+const analog = instrumentRegistry['analog'];
+if (!analog?.bindings[0]) throw new Error('Missing Analog panel');
+const source = await readFile(analog.path, 'utf8');
+const spec = await readInstrumentSpec(source, S88Spl);
+const layout = validateMainControlLayout(spec, analog.bindings);
+if (!layout.ok) throw new Error(layout.issues.map(i => i.message).join('; '));
+
+const state = createInstrument(spec, { cutoff: 92, tune: -8 });
+const patch = projectFamilyControls(state, analog.bindings);
+const restored = extractFamilyControls(spec, analog.bindings, patch);
+console.log(formatControlValue(analog.bindings[0], restored.controls['cutoff'] ?? 0));
+```
+
+Keep the full native song when saving work. A fresh SPL setting contains the declared controls. A setting extracted from a song also carries its native snapshot. Include the graph with a rack patch. For an existing sound, `projectNativeSound(patch, { level: 37 })` copies the patch and changes only the level. Pass `{ kit }` for a whole kit. The panel uses pad zero by default. Use the original graph, FM program, sample regions or grains for detailed editing.
+
+Use `instrumentPanel(native)` for the [eight controls on an existing sound](../../docs/machine/voices.md#eight-controls-on-a-sound). The display name and destination can vary within one family. A slot with a `reason` is quiet. Apply all the edits from `controlEdits(native, binding, value)` in one undo step. For a selected pad pass `{kit:[pad]}` to the panel and apply its paths to that pad. Resolve a rack's moves against its own graph. A model's `panel` orders its main controls, `extra` lists displaced native controls and `spec` keeps the full declaration.
+
 ## Connect the workstation
 
-Load `ui/kit/instrument-specs.js` to get `window.S88InstrumentKit` and `window.S88InstrumentSpecs['concert-grand']`. The generated specification includes the original source and the translation IDs for each control. Pass `window.S88Spl` when reading edited SPL.
+Load `ui/kit/instrument-specs.js` to get `window.S88InstrumentKit`, `window.S88InstrumentSpecs['concert-grand']` and `window.S88InstrumentFamilies['analog']`. The generated specification includes the original source and the translation IDs for each control. Pass `window.S88Spl` when reading edited SPL.
 
 InstrumentKit prepares control data. The host renders the instrument and routes its output. Apply a [DSP-88 effect](../../docs/machine/microcode.md) on the output track to process the sound. Use [ModelKit](../model-kit/SKILL.md) to design a physical model from parts.
 

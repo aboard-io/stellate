@@ -1,5 +1,6 @@
 import type * as Plain from '../../ui/lib/plain/index.js';
 
+/** Title, navigation and change handler for a standalone app shell. */
 export interface ShellOptions {
   title: string;
   about?: string;
@@ -8,6 +9,7 @@ export interface ShellOptions {
   /** Called with the field name, new value and optional continuous gesture ID. */
   change: (key: string, value: string | number, gesture?: string) => void;
 }
+/** Mounted app controls and panel elements. Dispose the shell when the session closes. */
 export interface AppShell {
   readonly plain: Omit<typeof Plain, 'default'>;
   readonly header: HTMLElement;

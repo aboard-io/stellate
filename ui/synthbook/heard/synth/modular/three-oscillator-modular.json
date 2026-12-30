@@ -1,5 +1,5 @@
 {
-"mark": "397f0e044859",
+"mark": "662d596d52e9",
 "faults": [],
 "three": [{"was":-12.24,"is":-42.52,"least":27.41,"far":7.8,"over":1},{"was":-43.21,"is":-17.52,"least":11.21,"far":15.9,"over":1},{"was":-43.21,"is":-22.49,"least":14.17,"far":14.2,"over":1}],
 "sweep": [{"name":"atk","to":1,"by":19.3},{"name":"sus","to":0,"by":16},{"name":"cutoff","to":1,"by":15.7},{"name":"dec","to":1,"by":9.8},{"name":"osc3","to":1,"by":8.2},{"name":"regen","to":0,"by":6},{"name":"osc2","to":1,"by":5.8},{"name":"osc1","to":1,"by":3.3},{"name":"mix","to":1,"by":2.5},{"name":"rate","to":0,"by":1.4},{"name":"s960.1","to":0,"by":1.4},{"name":"s960.3","to":0,"by":1.4},{"name":"s960.5","to":0,"by":1.4},{"name":"s960.6","to":0,"by":1.4},{"name":"s960.8","to":0,"by":1.4}],

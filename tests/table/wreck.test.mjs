@@ -85,7 +85,12 @@ for (const WEAR of [0,100]) test('unloaded legs survive a crushing tumble at WEA
 
 test('floor impacts grow louder with mass and fall height', async () => {
   const floor = async (kind, h) => {
-    const e = await start(table([[kind, 300]], [], { flings: [[0, 100, 0, 0, h]] }));
+    // Listen to the floor alone. The grand's exposed strings ring even after the case breaks
+    // (falls.test.mjs). A silent cord takes the instrument itself out of the microphones.
+    const drop = { flings: [[0, 100, 0, 0, h]] };
+    const e = await start(kind === 'piano'
+      ? table([[kind, 300], ['out', -300]], [[0, 0, 1, 0, 0]], drop)
+      : table([[kind, 300]], [], drop));
     const a = e.render(Math.sqrt(2 * h / 981) + .3);
     return db(rms(a, a.L.length - .3 * SR));
   };

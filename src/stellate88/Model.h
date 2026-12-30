@@ -85,8 +85,8 @@ constexpr int numPartials = 16; // ADDITIVE: the drawn partials' amplitudes, 0..
 
 enum PdShape { PD_SAW, PD_SQUARE, PD_PULSE, PD_DOUBLESINE, PD_SAWPULSE, PD_RESO1, PD_RESO2, PD_RESO3, PD_COUNT };
 enum PluckExcite { PL_NOISE, PL_SOFT, PL_PICK, PL_BOWED, PL_COUNT };
-enum DrumModel { DR_KICK808, DR_KICK909, DR_SNARE808, DR_SNARE909, DR_TOM, DR_CONGA, DR_RIM, DR_CLAP, DR_CLOSEDHAT, DR_OPENHAT, DR_CYMBAL, DR_COWBELL,
-    DR_CLAVES, DR_MARACAS, DR_TOM909, DR_RIM909, DR_CLAP909, DR_HAT909, DR_OPEN909, DR_CRASH, DR_RIDE,
+enum DrumModel { DR_BOOM_KICK, DR_CLUB_KICK, DR_BOOM_SNARE, DR_CLUB_SNARE, DR_TOM, DR_CONGA, DR_RIM, DR_CLAP, DR_CLOSEDHAT, DR_OPENHAT, DR_CYMBAL, DR_COWBELL,
+    DR_CLAVES, DR_MARACAS, DR_CLUB_TOM, DR_CLUB_RIM, DR_CLUB_CLAP, DR_CLUB_HAT, DR_CLUB_OPEN, DR_CRASH, DR_RIDE,
     // the machines of docs/CLONES.md (DrumsMore.cpp), in their order there
     DR_FLY_KICK, DR_FLY_SNARE, DR_FLY_TOM, DR_FLY_CLOSED, DR_FLY_OPEN, DR_FLY_CYMBAL,
     DR_SB_KICK, DR_SB_SNARE, DR_SB_RIM, DR_SB_HAT, DR_SB_CYMBAL, DR_SB_MARACAS, DR_SB_CLAVES, DR_SB_COWBELL, DR_SB_BONGO, DR_SB_TAMB, DR_SB_GUIRO, DR_SB_METAL,
@@ -100,7 +100,7 @@ enum VoiceType { VT_BASS, VT_TENOR, VT_ALTO, VT_SOPRANO, VT_ROBOT, VT_WHISPER, V
                  // Paul's new voices (roadmap, Voices you design 2) and the others to try
                  VT_SCREAMER, VT_YELLER, VT_SCATTER, VT_CROONER, VT_HOTLADY, VT_ENCHANTRESS, VT_PERSIANCAT, VT_BELTER,
                  VT_FALSETTO, VT_SOULSHOUTER, VT_YODELER, VT_THROATSINGER, VT_DEATHGROWL, VT_PUNKSNEER, VT_CHANTEUSE,
-                 VT_FLAMENCO, VT_BLUESMOAN, VT_LULLABY, VT_AUTOTUNE, VT_COUNT };
+                 VT_FLAMENCO, VT_BLUESMOAN, VT_LULLABY, VT_SNAP, VT_COUNT };
 enum Harmony { HM_UNISON, HM_OCTAVES, HM_FIFTHS, HM_TRIAD, HM_SPREAD, HM_COUNT };
 enum GlideMode { GM_ALWAYS, GM_LEGATO, GM_SLIDE };
 enum KeyPriority { KP_LAST, KP_LOW, KP_HIGH };
@@ -384,6 +384,8 @@ struct Op {
     // FM6 and FM4 (section 70): the voice, as a single-voice file's numbers (FmVoice.h; JSON "fm"), fmLen of them
     std::array<uint8_t, 160> fm {};
     int fmLen = 0;
+    std::array<uint8_t, 6> fmWave {}; // FM6 song extensions, operator 1 first, outside the dump
+    bool fmDb = false;               // two-decay dB envelope and linear velocity
     // BUILT (docs/INSTRUMENT.md 11): inst, the user's own description (JSON text; empty: the library's at wave); built,
     // its pool of voices, given by the engine when the song reaches it (Built.h, off the audio thread); builtSlots, a
     // voice's price in the pool (the description's estimate)
@@ -542,6 +544,7 @@ struct InsertSlot {
                     int extHwSend = -1, extHwRet = -1, extHwLat = 0;
                     // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
                     std::shared_ptr<PluginSlotSpec> ext;
+                    std::shared_ptr<ExternalHostSlot> hosted;
                     // In the engine's own song only: where it stands there, its processor with it. An effect that is moved in its row, or has
                     // others put before it, keeps the place it had (Engine::seat). fits: the DSP-88's budget has it this block (dspLoad)
                     std::shared_ptr<InsertPlace> at; mutable bool fits = true; };
@@ -1128,6 +1131,41 @@ struct Track {
     float cueSend[kMaxCueBuses] = { 0.f, 0.f };
     // Optional hosted external instrument descriptor (CLAP/AU/VST3 + Auto-Freeze fallback)
     std::shared_ptr<PluginSlotSpec> extInst;
+    std::shared_ptr<ExternalHostSlot> hosted;
+    // Sample-accurate automation lanes targeting plugin:<slot>:<paramId> or plugin:<slot>:macro:<0..7>.
+    struct ExtAutoPoint { double bar = 0.0; float val = 0.f; uint8_t curve = 0; };
+    struct ExtAutoLane {
+        bool insertOnly = false;
+        int slot = 0;
+        bool isMacro = false;
+        uint32_t paramId = 0; // or macro index 0..7 when isMacro is true
+        float lo = 0.f, hi = 1.f;
+        std::vector<ExtAutoPoint> points;
+        float eval(double bar) const {
+            if (points.empty()) return lo;
+            if (bar <= points.front().bar) return lo + (hi - lo) * points.front().val;
+            for (size_t i = 1; i < points.size(); ++i) {
+                if (bar <= points[i].bar) {
+                    const auto& a = points[i - 1];
+                    const auto& b = points[i];
+                    const double span = std::max(1e-6, b.bar - a.bar);
+                    const float t = float(std::clamp((bar - a.bar) / span, 0.0, 1.0));
+                    float k = t;
+                    switch (a.curve) {
+                    case 1: k = t * t * t; break;
+                    case 2: { const float u = 1.f - t; k = 1.f - u * u * u; break; }
+                    case 3: k = t * t * (3.f - 2.f * t); break;
+                    case 4: k = 0.f; break;
+                    default: break;
+                    }
+                    const float h = std::clamp(a.val + (b.val - a.val) * k, 0.f, 1.f);
+                    return lo + (hi - lo) * h;
+                }
+            }
+            return lo + (hi - lo) * points.back().val;
+        }
+    };
+    std::vector<ExtAutoLane> extAutos;
 };
 // a POLY track played PARAPHONIC (section 65): its keys through one filter, one amp envelope, one VCA
 inline bool paraOn(const Track& tr) { return tr.mode == MODE_POLY && tr.para != PARA_OFF; }

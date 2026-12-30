@@ -13,6 +13,7 @@ import { ROOT, checkCredits, loadCredits, pluginCredits } from '../tools/credits
  */
 function makeSandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 's88-credits-test-'));
+  /** @param {string} srcDir @param {string} dstDir @param {Set<string>} [skip] */
   const linkChildren = (srcDir, dstDir, skip = new Set()) => {
     fs.mkdirSync(dstDir, { recursive: true });
     for (const ent of fs.readdirSync(srcDir)) {
@@ -154,7 +155,7 @@ test('a missing license text for a shipped entry makes --check fail', () => {
     // 2. Shipped entry with empty text field in credits.json
     const jsonPath = path.join(dir, 'credits.json');
     const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-    data.entries.find(e => e.id === 'pocketfft').text = '';
+    data.entries.find((/** @type {{id:string}} */ e) => e.id === 'pocketfft').text = '';
     fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
     res = checkCredits(dir);
     assert.equal(res.ok, false);

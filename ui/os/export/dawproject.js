@@ -392,7 +392,7 @@ function gridEntries(song) {
   });
   return grids.length ? [{name:gridFile,data:JSON.stringify(grids)}] : [];
 }
-/** @param {Song | SongData | RawSong} song @param {unknown} grids */
+/** @param {{ tracks?: { name:string, kit?: Track["kit"] }[], mix?: object, buses?: object[] }} song @param {unknown} grids */
 function restoreGrids(song,grids) {
   const M=root.S88 || require('../../model.js');
   if (!Array.isArray(grids)) return;

@@ -79,12 +79,14 @@ interface CommandSpec {
   [k: string]: unknown;
 }
 /** what is in front, for the commands that act on it (C.front) */
-interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[] }
+interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[]; clip?: number | null | undefined; comp?: string | null | undefined }
+/** what C.front() returns: the six always-present fields plus optional audio clip/comp when on an audio track */
+interface FrontState { track: number; pattern: number | null; pad: number; op: number; section: number; notes: number[]; clip?: number | null | undefined; comp?: string | null | undefined }
 /** something to do now, and why; ask: the arguments that only a person can give */
 interface CommandHint { command: string; args?: CommandArgs; ask?: string[]; why: string }
 /** what was asked for from outside, refused or done (C.heard) */
 interface CommandTrack { id: number; name: string; slots: number }
-interface CommandAsked { tracks?: CommandTrack[]; front?: Required<FrontPlace>; step?: Op; command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string; said?: string; back?: boolean }
+interface CommandAsked { tracks?: CommandTrack[] | undefined; front?: FrontState | undefined; step?: Op | undefined; command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string | undefined; said?: string | undefined; back?: boolean | undefined }
 /** how a command ended (C.run): no is never without why; try: what would make it possible, or the names nearest to it */
 interface CommandAnswer { ok: boolean; changed: boolean; said?: string; why?: string; try?: [string, CommandArgs][]; gave?: unknown }
 /** the help of the command-graph package (ui/lib/command-graph/index.d.ts has it whole) */
@@ -108,7 +110,9 @@ interface CommandHand {
   play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): import('../lib/command-graph/index.js').HandFriction;
 }
 /** how a command is run (C.exec) */
-interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
+interface ExecOpts {
+  instrumentNotice?: (message: string) => void;
+  confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
   /** the song playing itself (a lane of automation), not something done: no undo step, and not in C.ran */
   played?: boolean; expect?: (ops: Op[]) => boolean;
   /** it is only tried: heard, but no step, not saved and told to nobody, until S88Doc.tried takes it off */
@@ -154,7 +158,7 @@ interface S88CApi {
   /** what a pointer does, as commands (ui/lib/command-graph/hand.js) */
   hand: CommandHand;
   /** what is in front; with a place, that put in front first */
-  front(to?: FrontPlace): Required<FrontPlace>;
+  front(to?: FrontPlace): FrontState;
   /** where in the song a command that sets one place writes: 'tracks.$t.level' (several where its arguments choose; none for the others) */
   placeOf(id: string): string[];
   /** the commands that put a value at a place, best first: [id, args, what must be in front] */
@@ -330,3 +334,14 @@ interface S88AppApi {
   padShort(tr: Track | null | undefined, k: number): string;
 }
 declare var S88App: S88AppApi;
+
+interface JamSequence { session:number; seq:number }
+interface JamMessage {
+  t:string; from:string; room?:string; name?:string; color?:Colour; track?:number;
+  session?:number; seq?:number; ops?:Op[]; song?:Song;
+  n?:number; v?:number; on?:boolean; playing?:boolean;
+}
+declare var S88JamWire: {
+  bytes:number; ops:number;
+  admit(msg:JamMessage,seen:Map<string,JamSequence>):boolean;
+};

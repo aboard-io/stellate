@@ -36,8 +36,11 @@ struct Key {
     bool legato = false, lifted = false;
 };
 struct Player {
-    Head heads[96];
-    uint16_t turns[maxRegions] {};
+    // Track players defer the two large arrays until Engine::tablesFor.
+    explicit Player(bool ready = true) { if (ready) prepare(); }
+    void prepare() { heads.resize(96); turns.resize(maxRegions); }
+    std::vector<Head> heads;
+    std::vector<uint16_t> turns;
     uint64_t switches[128] {};
     int implicit = -1, previous = -1, preview = -1;
     float bend = 0;

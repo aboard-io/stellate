@@ -349,8 +349,8 @@ void obstacles(Note& n, const Prof& P, const Place& pl, double L, double f1) {
 
 // nothing under the strings to stop a slide at a semitone: no frets, or a bar on the strings
 bool smooth(int model) {
-    enum { UPRIGHT = 5, OUD = 11, FRETLESS = 16, SHAMISEN = 19, GUQIN = 22, CELLO = 31, DOBRO = 32, PEDAL_STEEL = 33, TUMBI = 34 };
-    for (int m : { UPRIGHT, OUD, FRETLESS, SHAMISEN, GUQIN, CELLO, DOBRO, PEDAL_STEEL, TUMBI }) if (m == model) return true;
+    enum { UPRIGHT = 5, OUD = 11, FRETLESS = 16, SHAMISEN = 19, GUQIN = 22, CELLO = 31, RESONATOR = 32, PEDAL_STEEL = 33, TUMBI = 34 };
+    for (int m : { UPRIGHT, OUD, FRETLESS, SHAMISEN, GUQIN, CELLO, RESONATOR, PEDAL_STEEL, TUMBI }) if (m == model) return true;
     return false;
 }
 
@@ -359,9 +359,9 @@ bool smooth(int model) {
 // silk or a flat-wound string whispers, a finger on round-wound steel is heard. No recording of a long slide was to be had.
 struct Rub { float loud, takes; };
 Rub rubOf(int model) {
-    enum { ELECTRIC = 2, BASS = 3, PICKED = 4, GUQIN = 22, DOBRO = 32, PEDAL_STEEL = 33 };
+    enum { ELECTRIC = 2, BASS = 3, PICKED = 4, GUQIN = 22, RESONATOR = 32, PEDAL_STEEL = 33 };
     if (model == PEDAL_STEEL) return { .0010f, .3f };
-    if (model == DOBRO) return { .0022f, .5f };
+    if (model == RESONATOR) return { .0022f, .5f };
     if (model == GUQIN) return { .0040f, 1.6f };
     if (smooth(model)) return { .0050f, 3.f };
     if (model >= ELECTRIC && model <= PICKED) return { .0060f, 3.f }; // (a pickup hears the string, not the finger)
@@ -781,7 +781,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     }
     if (!n.nz) n.nz = (c.seed ? c.seed : 1u) * 747796405u | 1u;
     // the finger's noise, measured against the note as it is heard. (It was measured against the pluck's force, before the
-    // body: where a body answers a dozen dB under that, a dobro's or a guqin's, a slide's rub came out louder than its tone)
+    // body: where a body answers a dozen dB under that, a resonator's or a guqin's, a slide's rub came out louder than its tone)
     const Rub rub = rubOf(model);
     n.rubs = rub.loud; n.drags = rub.takes; n.len0 = float(L); n.to = 1; n.rub = n.rubTo = 0;
     n.rubK = float(1 - s88m::exp(-1 / (.012 * c.sr)));
@@ -1018,7 +1018,7 @@ void startCharango(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 28); }
 void startSaz(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 29); }
 void startTheorbo(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 30); }
 void startCello(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 31); }
-void startDobro(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 32); }
+void startResonator(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 32); }
 void startPedalSteel(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 33); }
 void startTumbi(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 34); }
 // a control block: the key, and the pitch bend (every mode turned faster or slower, its loss kept)
@@ -1277,7 +1277,7 @@ const Model GUITAR_CHARANGO { "CHARANGO", guitar::startCharango, guitar::block, 
 const Model GUITAR_SAZ { "SAZ", guitar::startSaz, guitar::block, guitar::tick, false, guitar::done };
 const Model GUITAR_THEORBO { "THEORBO", guitar::startTheorbo, guitar::block, guitar::tick, false, guitar::done };
 const Model GUITAR_CELLO { "CELLO", guitar::startCello, guitar::block, guitar::tick, false, guitar::done };
-const Model GUITAR_DOBRO { "DOBRO", guitar::startDobro, guitar::block, guitar::tick, false, guitar::done };
+const Model GUITAR_RESONATOR { "RESONATOR", guitar::startResonator, guitar::block, guitar::tick, false, guitar::done };
 const Model GUITAR_PEDAL_STEEL { "PEDAL STEEL", guitar::startPedalSteel, guitar::block, guitar::tick, false, guitar::done };
 const Model GUITAR_TUMBI { "TUMBI", guitar::startTumbi, guitar::block, guitar::tick, false, guitar::done };
 } // namespace kind

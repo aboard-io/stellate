@@ -1219,6 +1219,88 @@
     "sdk:act_chord_move",
     "sdk:act_chord_set"
    ]
+  },
+  "factory_view": {
+   "about": "SDK view for Instrument Factory.",
+   "params": {
+    "title": "(string) Heading",
+    "voice_id": "(string) ID of a declared voice"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay factory_view(\"My app\", \"lead\")"
+  },
+  "model_view": {
+   "about": "SDK view for Physical Model.",
+   "params": {
+    "title": "(string) Heading",
+    "voice_id": "(string) ID of a declared voice"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay model_view(\"My app\", \"lead\")"
+  },
+  "score_view": {
+   "about": "SDK view for SMuFL notation.",
+   "params": {
+    "title": "(string) Heading",
+    "clef": "(string) Clef name",
+    "bars": "(number) Length in bars"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay score_view(\"My app\", \"treble\", 4)"
+  },
+  "lab_view": {
+   "about": "SDK view for an Effect Lab display.",
+   "params": {
+    "title": "(string) Heading",
+    "lab": "(string) Effect Lab ID"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay lab_view(\"My app\", \"VERBLAB\")"
+  },
+  "physics_view": {
+   "about": "SDK view for a PhysicsKit stage.",
+   "params": {
+    "title": "(string) Heading",
+    "scene": "(string) Scene name"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay physics_view(\"My app\", \"drop\")"
+  },
+  "scope_view": {
+   "about": "SDK view for an oscilloscope.",
+   "params": {
+    "title": "(string) Heading",
+    "mode": "(string) Display mode, wave or spectrum"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay scope_view(\"My app\", \"wave\")"
+  },
+  "sampler_view": {
+   "about": "SDK view for live sampling.",
+   "params": {
+    "title": "(string) Heading",
+    "max_seconds": "(number) Recording length in seconds"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay sampler_view(\"My app\", 4)"
+  },
+  "transport_bar": {
+   "about": "SDK transport control strip.",
+   "params": {
+    "title": "(string) Heading",
+    "bpm": "(number) Tempo in beats per minute"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay transport_bar(\"My app\", 112)"
+  },
+  "export_bar": {
+   "about": "SDK export action bar.",
+   "params": {
+    "title": "(string) Heading",
+    "formats": "(list) File formats to offer"
+   },
+   "returns": "(map) Studio panel",
+   "example": "use \"sdk\"\nsay export_bar(\"My app\", [\"wav\", \"midi\", \"spl\"])"
   }
  }
 }

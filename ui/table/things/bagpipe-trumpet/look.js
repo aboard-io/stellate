@@ -1234,6 +1234,22 @@ function shape(K, q, fine, damaged = false, tiny = false) {
   }
   if (q.rings) {
     const n = q.rings.length;
+    if (!fine && !damaged) {
+      // Spend detail around the rim. Sample both walls of a flare symmetrically,
+      // keeping the throat, rolled lip and return even at the smallest scale.
+      if (n >= 20) {
+        const steps = tiny ? 6 : 10;
+        let next = 0;
+        const profile = q.rings.filter((_, i) => {
+          if (i !== Math.round(next * (n - 1) / steps)) return false;
+          ++next;
+          return true;
+        });
+        return K.lathe(profile, tiny ? 16 : 24);
+      }
+      if (q.holder) return K.lathe(q.rings.filter((_, i) => i < 3 || i === n - 1), tiny ? 20 : 28);
+      return K.lathe(q.rings.filter((_, i) => !tiny || i === 0 || i === n - 1 || i % 3 === 2), 8);
+    }
     const rings = q.rings.filter((_, i) => {
       if (fine || i === 0 || i === n - 1) return true;
       if (n < 20) return !tiny || i % 3 === 2;
@@ -1265,6 +1281,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     const wall = [[r, 0], [r, h]];
     if (q.colour || r > 1) wall.push([.001, h]);
     if (r > 2) wall.unshift([.001, 0]);
+    if (r > 2 && r <= 2.5) return K.lathe(wall, tiny ? 8 : 12);
     return K.lathe(wall, round(r, tiny ? 5 : 6));
   }
   return K.lathe([[.001, 0], [r - e, 0], [r, e],
@@ -1315,6 +1332,7 @@ function pieces(P, t, bits, holder) {
     if (!!q.holder !== holder) return;
     // Below 150 pixels, omit the narrow collars, stops and washers.
     if (holder && !fine && q.rod?.[1] === 2) return;
+    if (!fine && q.rod && !q.colour && q.rod[1] < .5 && q.rod[0] <= 2.5) return;
     if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3 && q.rod[0] < 2) return;
     if (bits === 0 ? q.piece >= 0 : bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
     /** @type {TableLookMotion[] | null} */

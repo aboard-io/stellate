@@ -80,6 +80,7 @@ export interface Match {
   /** ends of its name: '.csv' */
   ends?: readonly string[];
 }
+/** Describe how a plug-in identifies, labels and presents a kind of item. */
 export interface Kind<S extends object = object> {
   name: string | readonly [one: string, many: string];
   color?: string;

@@ -129,7 +129,7 @@ builders.radiophonic=(el,host)=>{
       build();info.textContent=msg('sound-workshops-ready',{name:Takes.list.at(-1).name});
     }),
       h('span',{},msg('sound-workshops-choose-kept-loops-on-any-deck'))),
-    h('span',{},msg('sound-workshops-bbc-radiophonic-workshop-study-a-lift')),
+    h('span',{},msg('sound-workshops-radiophonic-workshop-study-a-lift')),
     mixScope,three);
   build();return ()=>{closed=true;B.player.stop();lab.stop();};
 };

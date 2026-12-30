@@ -1357,7 +1357,8 @@ C.defs('notes', [
     whyNot: () => 'No live transform is attached here',
     gen: (c, r) => {
       const t = c.s.tracks.findIndex((tr, i) => attachedFor(c.s, i, tr.cur || 0).length > 0);
-      return t >= 0 ? { t, p: c.s.tracks[t]?.cur || 0, original: r() < 0.5 } : null;
+      const tr = t >= 0 ? c.s.tracks[t] : undefined;
+      return tr ? { t, p: tr.cur || 0, original: r() < 0.5 } : null;
     },
     run: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;

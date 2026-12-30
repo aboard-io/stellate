@@ -9,6 +9,13 @@ if (errors.length) throw errors[0];
 export function cardKey(id) {
   return 'catalog-card-'+id.replace(/\/in$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 }
+/** Check the whole directory before writing any files.
+ * @param {string[]} ids */
+export function requireCards(ids) {
+  const missing = [...new Set(ids.map(id => id.replace(/\/in$/, '')))]
+    .filter(id => !en.getMessage(cardKey(id))?.value);
+  if (missing.length) throw Error('Add descriptions to library-cards.ftl for:\n' + missing.join('\n'));
+}
 /** @param {string} id */
 export function cardCopy(id) {
   const pattern = en.getMessage(cardKey(id))?.value;

@@ -79,15 +79,15 @@ function render(again) {
   const lineLen = Math.max(16, Math.ceil((t.len || st.line.reduce((a, q) => a + q.l, 0)) / 16) * 16); len = Math.min(256, lineLen * Math.max(1, Math.ceil(64 / lineLen)));
   const pat = (/** @type {number} */ k, /** @type {any[]} */ notes) => put('pat' + k, [len, notes], () => E.replacePattern(M.song, T[k], M.song.tracks[T[k]].cur || 0, /** @type {any} */ ({ len, notes })));
   put('table', [r.steps, r.period], () => [O.set(['tuning'], { name: 'THE LESSON', scale: r.steps.slice(1).concat(r.period), root: 60 })]);
-  put('sound0', st.sound, () => { const p = preset(st.sound); return p ? [O.set(['tracks', T[0], 'patch'], p)] : []; });
-  const held = st.string != null ? 'string' : st.held; put('sound1', held, () => [O.set(['tracks', T[1], 'patch'], tone(held))]);
+  put('sound0', st.sound, () => { const p = preset(st.sound); return p ? [O.replaceSound(['tracks', T[0], 'patch'], p)] : []; });
+  const held = st.string != null ? 'string' : st.held; put('sound1', held, () => [O.replaceSound(['tracks', T[1], 'patch'], tone(held))]);
   const notes = []; for (let at = 0; at < len && t.notes.length; at += lineLen) for (const q of t.notes) notes.push(M.note({ s: at + q.s, n: Math.max(0, Math.min(127, 60 + q.d)), l: q.l, v: 92 })); pat(0, notes);
   // (the held notes have a tuning of their own: just the notes they are, so any chord can be held whatever the row)
   const h = heldLine(), cents = [...new Set(h.map(q => Math.round(q.c * 1000) / 1000).concat(0))].sort((a, b) => a - b), off = -Math.min(0, cents[0]);
   put('hold', cents, () => [O.set(['tracks', T[1], 'tuning'], { name: 'HELD', scale: cents.slice(1).map(c => c + off).concat(cents[cents.length - 1] + off + 1200), root: 60 })]); pat(1, h.map(q => M.note({ s: q.s, n: 60 + cents.indexOf(Math.round(q.c * 1000) / 1000), l: q.l, v: struck() ? 122 : 90 })));
   // the note that is slid: one key, and how far from it
   const c = st.string != null ? stringCents() : st.move, hi = c != null && c > 2400 ? 2400 : 0;
-  put('sound2', held, () => [O.set(['tracks', T[2], 'patch'], Object.assign(tone(held), {}))]); if (ops.length) flush(ops.splice(0));
+  put('sound2', held, () => [O.replaceSound(['tracks', T[2], 'patch'], Object.assign(tone(held), {}))]); if (ops.length) flush(ops.splice(0));
   if (c != null) put('fine', [held, c - hi], () => M.song.tracks[T[2]].patch.ops.map((/** @type {any} */ o, /** @type {number} */ i) => o.type === 'OFF' ? null : O.set(['tracks', T[2], 'patch', 'ops', i, 'fine'], Math.max(-2400, Math.min(2400, c - hi)))).filter(Boolean));
   pat(2, c == null ? [] : st.string != null ? (st.touch ? [] : [8, 24, 40, 56].map(s => M.note({ s, n: 60, l: 7, v: 96 }))) : again16().map(s => M.note({ s, n: 60, l: struck() ? 16 : len, v: struck() ? 122 : 90 })));
   put('bars', len, () => M.song.sections.map((_, k) => O.set(['sections', k, 'bars'], len / 16)));

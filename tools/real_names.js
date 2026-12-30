@@ -2,10 +2,7 @@
 // instruments, makers, studios, people and products the machine was drawn from are described by technique, never
 // named, on the screen, in a saved value, in the spec or in the code. NAMES is the one list of the ones taken out;
 // a name back in any file of SCOPE fails, with its file and line, unless ABOUT says why it stands there.
-// A program that this one writes files for, or that people hold beside it, is not one it was drawn from, and has to
-// be called by its name (Ableton Live, whose sets, racks and controllers it makes and reads): that is not in NAMES. The bare model numbers players use as words for a
-// sound (303, 808, 909) may stay in prose as a genre's shorthand, but never in a name the screen shows (SHOWN: a
-// preset's, a kit's or its pads', a sample's, a set's, a card's, a song's or its tracks', a band's chair).
+// SHOWN also checks for bare model numbers in display names.
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -25,7 +22,7 @@ const NAMES = [
   // labels, companies, characters
   'Motown', 'Galactus', 'Dalek', 'Chevrolet', 'Futurama', 'Motorama', 'Corvair',
 ];
-// in capitals only: cz is a cosine's name in the turning code, and dobro an id that songs hold
+// in capitals only: cz is a cosine's name in the turning code
 const CASED = ['CZ', 'CZ-?101', ...['Mellotron', 'Martenot', 'Vcs3', 'Dobro', 'Minimoog', 'Behringer', 'Sequential Circuits', 'Model D', 'System 55', 'Matrix-12', 'Memorymoog',
   'Polysix', 'Subharmonicon', 'MS-20', 'SH-101', 'TR-606', 'VP-330'].flatMap(n => [n, n.toUpperCase()])];
 const word = (/** @type {string[]} */ l, f) => new RegExp('(?<![A-Za-z0-9])(' + l.join('|') + ')(?![A-Za-z0-9])', f);
@@ -39,28 +36,17 @@ const SCOPE = ['ui', 'src/stellate88', 'src/vse88', 'src/machine', 'docs/STELLAT
 const SKIP = /^(ui\/vendor\/|ui\/cards\/[^/]*\.bin$|tools\/cmudict\/|tests\/fixtures\/|ui\/CREDITS\.txt$|tools\/\w*_library\.py$|tools\/make_cube\.py$|tools\/clips\.json$|ui\/clips\/index\.json$|tools\/real_names\.js$|tests\/renamed\.test\.mjs$)/;
 
 // Where one of them does stand, and why. Only these names, and only in these files: anywhere else they are faults still.
-// LISTS are made from the pages and racks that hold the names, or hold their words for a translator.
-const LISTS = 'ui/locales/en/(play|studio|tree)\\.ftl|ui/lib/l10n/catalog-en\\.js|ui/spl/(commands|racks|scripts|strings)\\.json|ui/os/app/spl-catalog\\.js|' +
-  'ui/presets/(library|alike)\\.json|ui/library-index\\.json|ui/docs/|tools/manual/data/|tools/l10n-data\\.txt|ui/music-labels\\.js';
 const ABOUT = [
-  // An instrument of the Synth Book keeps the id it was first given, which old songs hold and no screen shows. Its titles, its
-  // racks and its records say what it is, and never whose: 6 VOICE + CHORUS. (low: in small letters only, as an id is written)
-  { low: true, names: ['Prophet', 'Juno', 'DX7', 'PPG', 'Solina', 'Clavinet', 'Buchla'], files: '' },
   // What a kind of music is: who played it, on what, the records to hear and the articles read (docs/GENRE-READING.md). Not
   // what plays it here: a sound, a player or a kit with one of these names is a fault still.
   { names: NAMES, files: 'ui/spl/(genres|theory)/', but: /\b(name|sound|kit|player|style):/ },
-  // A lab's id, which its address and old songs hold.
-  { names: ['Buchla'], files: 'tools/grid-off\\.json|ui/model-d\\.|tests/sketch-spl\\.test\\.mjs|' + LISTS },
-  // The engine's struck model has this name, and songs keep it. Taking it out takes a new name in the engine, and
-  // the factory songs in the same change.
-  { names: ['Clavinet'], files: 'src/stellate88/(BuiltKind|Kinds|StruckKeys|SynthParts)\\.|ui/model\\.js|ui/kit/synth-icons\\.js|ui/os/core/net-units\\.js|tools/(fit|model_lab)/|ui/genres\\.json|ui/spl/genres/|' + LISTS },
   // What people call their tracks, and what the export's own library calls its sounds: read, to choose a sound.
   { names: ['Rhodes', 'Leslie', 'Clavinet', 'Motown'], files: 'ui/os/export/|ui/os/doc/note-score\\.js|tools/ableton/donor/' },
   // The folders of the recordings that models are measured against, as whoever made them named them.
   { names: ['Rhodes', 'Wurlitzer', 'Yamaha', 'Kawai', 'Steinway'], files: 'tools/fit/' },
   // Prophets, of religions.
   { names: ['Prophet'], files: 'tools/atlas/spaces/' },
-].map(q => ({ names: new RegExp('^(' + q.names.join('|') + ')$', 'i'), files: new RegExp('^(' + q.files + ')'), but: q.but, low: q.low }));
+].map(q => ({ names: new RegExp('^(' + q.names.join('|') + ')$', 'i'), files: new RegExp('^(' + q.files + ')'), but: q.but }));
 
 function scan() {
   const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...SCOPE], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(f => f && !SKIP.test(f) && fs.existsSync(path.join(ROOT, f)));
@@ -74,7 +60,7 @@ function scan() {
       if (/^ui\/(spl\/)?presets\//.test(f)) l = l.replace(/"?was"?: ?\[[^\]]*\]/g, ''); // (the names a preset had: kept so that old songs find it)
       l = l.replace(/Roland Goretzki/g, ''); // (a person: who encoded two of the scores)
       if (/real-names: off/.test(l)) off = true;
-      if (!off) { const m = [...l.matchAll(RE), ...l.matchAll(RE_CASED)].find(q => !here.some(x => x.names.test(q[1]) && !x.but?.test(l) && (!x.low || q[1] === q[1].toLowerCase()))); if (m) bad.push(f + ':' + (i + 1) + ' "' + m[1] + '": ' + l.trim().slice(0, 100)); }
+      if (!off) { const m = [...l.matchAll(RE), ...l.matchAll(RE_CASED)].find(q => !here.some(x => x.names.test(q[1]) && !x.but?.test(l))); if (m) bad.push(f + ':' + (i + 1) + ' "' + m[1] + '": ' + l.trim().slice(0, 100)); }
       if (/real-names: on/.test(l)) off = false;
     });
   }

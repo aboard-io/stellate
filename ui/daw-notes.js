@@ -79,8 +79,9 @@ const leaving = new Set();
 /** what a piece for two hands stands on, and writing in words: each is made when a piece has two hands, or Write is pressed (ui/daw-note-base.js, ui/daw-note-write.js) */
 let base0 = null, write0 = null; const baseOf = window.S88DawNoteBase && (() => base0 ||= window.S88DawNoteBase(g)), writeOf = window.S88DawNoteWrite && (() => write0 ||= window.S88DawNoteWrite(g));
 P.ICONS.writeline = { lines: 'M4 6h9M4 12h6M4 18h4M20 6.500l-7.500 7.500-1 4 4-1L23 9.500z' };
-const recordOf = window.S88DawNoteRecord?.(g), menuOf = (...a) => window.S88DawNoteMenu(g)(...a); // (ui/daw-note-record.js, ui/daw-note-menu.js)
-const handsOf = window.S88DawNoteHands(g); // (ui/daw-note-hands.js: what a press does)
+// Install step input and pointer gestures once, when a note grid first needs them.
+let recordOf, handsOf;
+const menuOf = (...a) => window.S88DawNoteMenu(g)(...a); // (ui/daw-note-record.js, ui/daw-note-menu.js)
 let under = null; const wordsUnder = () => under || (window.S88DawWords && (under = window.S88DawWords(g)));
 let voice = null; const sungs = () => voice || (window.S88DawSung && (voice = window.S88DawSung(g))); // (ui/daw-sung.js: the notes of a track of recordings)
 /** the commands work on the pattern in front: this says which that is */
@@ -120,7 +121,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label, trial) => { front(); return run0(id, args, merge, label, trial, heardAt); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, argsAt(id, args, heardAt)); if (host) { [U.k, U.t] = was; aim(); } return r; };
   if(tr?.mode===4 && !tr.free && tr.clips?.length) {
     if(g.U.tuneClip!==t) { window.S88DawClips.editor(body,g,t); return; }
-    body.append(h('button',{class:'pl-b',onclick:()=>{delete g.U.tuneClip;g.paint();}},'Wave'));
+    body.append(h('button',{class:'pl-b',onclick:()=>{delete g.U.tuneClip;g.paint();}},msg('notes-wave')));
   }
   const sung = tr.mode === 4 && sungs() ? sungs().part(body, t) : null; // (what is different about the notes of a recording; null, and there is something to read there)
   if (tr.mode === 4 && !sung) return;
@@ -172,7 +173,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** what the scale of the shelf calls a key, and which way it goes there: an arrow where it is only on the way up, or down */
   const inScale = n => { if (!sc) return null; const q = window.S88World.say(sc, n - (S().key || 0)); if (!q.in) return null; return { name: q.name, way: q.up && !q.down ? '\u2191' : q.down && !q.up ? '\u2193' : '', rest: q.rest || q.king, off: q.off }; };
   // what More has to know of the editor, and the lane it puts under the notes
-  const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, raw, pitch, heardAt, lock: lockAt, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw(), beat: cyc ? cyc.one : beatSteps, words: !!(!drum && window.S88DawWords), alive: () => cv.isConnected, focus: () => cv.focus({ preventScroll: true }), see: (q, n) => reach(q, n), preview: l => { hands.preview(l); draw(); } }, step = sung || !recordOf ? null : recordOf, low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : step?.open() ? 0 : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 88 : low ? 76 : 54;
+  const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, raw, pitch, heardAt, lock: lockAt, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw(), beat: cyc ? cyc.one : beatSteps, words: !!(!drum && window.S88DawWords), alive: () => cv.isConnected, focus: () => cv.focus({ preventScroll: true }), see: (q, n) => reach(q, n), preview: l => { hands.preview(l); draw(); } }, step = sung ? null : (recordOf ??= window.S88DawNoteRecord?.(g)), low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : step?.open() ? 0 : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 88 : low ? 76 : 54;
   // the words that are sung stand under the notes, on a line of their own (ui/daw-words.js)
   const sings = drum || sung ? null : wordsUnder()?.({ k, t, pi, tr, pat, col, sel, run, KW, x: s => x(s), sw: () => sw(), redraw: () => draw(), get roll() { return roll; },
     row: n => { const y = rows.indexOf(n) * RH, room = roll.clientHeight - TOP - FOOT; if (y >= 0 && (y < roll.scrollTop || y + RH > roll.scrollTop + room)) roll.scrollTop = y + RH / 2 - room / 2; } }), FOOT = LOUD + (sings ? sings.H : 0);
@@ -378,8 +379,17 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** how loud the drum is, and the same drum from another kit: they leave the menu open, to try the next (Kit.over) */
   const rowTop = n => h('div', { class: 'drumset' }, ...Kit.over(n).map(q => q.slide ? g.drumLevel(t, n) : h('div', { class: 'nesound' }, [-1, 1].map(by => h('button', { type: 'button', class: 'pl-b', 'data-k': 'drumsound' + by, 'aria-label': msg(by < 0 ? 'notes-drum-sound-before' : 'notes-drum-sound-next'),
     onclick: e => { run(q.command, { ...q.args, by }); e.currentTarget.parentNode.querySelector('b').textContent = g.padsOf(S().tracks[t])[n]; if (!playing()) { M.start(); M.flush(); run('drum.pad', { pad: n, tap: true }); } } }, icon(by < 0 ? 'left' : 'right', 16))).toSpliced(1, 0, h('b', { 'aria-live': 'polite' }, names[n])))));
+  /** @type {Record<string, string>} */
+  const ROW_WORD = {
+    'notes-fill-every-step': 'notes-fill-every-step', 'notes-fill-every-2-steps': 'notes-fill-every-2-steps',
+    'notes-fill-every-beat': 'notes-fill-every-beat', 'notes-fill-every-2-beats': 'notes-fill-every-2-beats',
+    'notes-fill-beats-2-and-4': 'notes-fill-beats-2-and-4', 'notes-fill-last-beat': 'notes-fill-last-beat',
+    'notes-fill-last-2-beats': 'notes-fill-last-2-beats', 'notes-shift-a-step-earlier': 'notes-shift-a-step-earlier',
+    'notes-shift-a-step-later': 'notes-shift-a-step-later', 'notes-loud-on-the-beat': 'notes-loud-on-the-beat',
+    'notes-select-the-row': 'notes-select-the-row', 'notes-clear-the-row': 'notes-clear-the-row',
+  };
   const rowMenu = (el, n) => menu(el, [rowTop(n), '-', ...Kit.row(n, { beat: cyc ? cyc.one : beatSteps, bar: spb, cycle: !!cyc, notes: pat().notes })
-    .map(q => q === '-' ? q : { label: msg(q.word), bad: q.bad, off: !can(q.command, q.args), go: () => { run(q.command, q.args); paint(); } })], { label: names[n] });
+    .map(q => q === '-' ? q : { label: msg(ROW_WORD[q.word] || 'notes-clear-the-row'), bad: q.bad, off: !can(q.command, q.args), go: () => { run(q.command, q.args); paint(); } })], { label: names[n] });
   heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: msg('notes-hear-it-and-choose-its-row'), onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, icon(window.S88DrumIcons.of(tr.kit[n]), 18), h('span', null, names[n])), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': msg('notes-fill-shift-or-clear', { value: names[n] }), onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
     : (() => { const ws = inScale(n), ml = ws ? { label: ws.name.replace(/ half-flat$|^half-flat /, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ ?flat ?/, '\u266d').replace(/ sharp$/, '\u266f') + (ws.off ? ' ' + (ws.off > 0 ? '+' : '\u2212') + Math.abs(ws.off) : '') + ws.way, offset: ws.off, title: msg('notes-scale-key', { name: ws.name, note: noteTxt(n), way: ws.way === '\u2191' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }) } : sc ? null : microOf(n), lbl = ml ? tuned?.fifth && ml.label === 'C' ? noteTxt(n, tr) : ml.label : noteTxt(n, tr), isBlack = tuned ? !!tuned.fifth && !tuned.plain(n) : !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : '') + (ws && ws.rest ? ' rest' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n, tr), onpointerdown: () => sung ? sung.hear(n) : heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
 
@@ -428,7 +438,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the other hand comes to the front, and the grid stays where it is */
   const toOther = () => { if (t2 < 0) return false; note(); if (other().length) seen[[k, t2, pi2].join('.')] = { ...seen[keyNow] }; /* (where nothing is written yet, it opens where that hand plays) */ front(); run0('track.hand', {}); U.t = t2; place = { k, t: t2, mark: U.mark, bar: pass.from / 16 }; paint(); return true; };
   g.toOther = toOther; // (the choice of a hand stands with whose the clip is: ui/daw-dock.js)
-  const hands = sung ? null : handsOf({ cv, attackGrid, drum, tr, pat, pitch, sel, grid, rows, rowOf, x, sw: () => sw(), RH: () => RH, len, snap, tool, run, hear: (n, v) => hear(n, v), bar: () => window.S88Piece.metre(S()).bar * perBar(tr) / 16, where: e => where(e), hit: w => hit(w), under: space.under, other: w => other().some(n => n.n === w.n && w.s >= at(n) && w.s < at(n) + n.l) && !!toOther(), lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
+  const hands = sung ? null : (handsOf ??= window.S88DawNoteHands(g))({ cv, attackGrid, drum, tr, pat, pitch, sel, grid, rows, rowOf, x, sw: () => sw(), RH: () => RH, len, snap, tool, run, hear: (n, v) => hear(n, v), bar: () => window.S88Piece.metre(S()).bar * perBar(tr) / 16, where: e => where(e), hit: w => hit(w), under: space.under, other: w => other().some(n => n.n === w.n && w.s >= at(n) && w.s < at(n) + n.l) && !!toOther(), lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
   const onNotes = ev => { if (ev.button || ev.ctrlKey && MAC) return; // (that is the right button)
     ev.preventDefault(); pressed(ev, stroke); };
   const stroke = ev => {

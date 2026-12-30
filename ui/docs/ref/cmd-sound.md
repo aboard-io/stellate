@@ -42,17 +42,14 @@ Table: Commands on this page
 | [`solid.light`](#solid-light) | Sets one value of one of the two lights on the solids. |
 | [`solid.spin`](#solid-spin) | Turns the selected solid around over the whole scene. |
 | [`sound.add`](#sound-add) | Adds a copy of the track's sound to the track's list of sounds. |
-| [`sound.algo`](#sound-algo) | Chooses how the four operators connect: which ones are heard, and which ones bend another. |
 | [`sound.audition`](#sound-audition) | Plays one note of the selected sound: the pad on a drum track, or C in the keyboard's octave on the others. |
 | [`sound.blend`](#sound-blend) | Sets where the sound is between its four voices, as a point on a square. |
 | [`sound.blended`](#sound-blended) | Blends the four voices by one point, or leaves each at its own level. |
 | [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program, or the General MIDI drum kit of 47 pieces. |
 | [`sound.builtHybrid`](#sound-builthybrid) | Loads one of seven instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. |
 | [`sound.edit`](#sound-edit) | Brings another sound of the track to the front, so that the sound commands and pages change it. |
-| [`sound.feed`](#sound-feed) | Lets another track work on a voice of the sound. |
 | [`sound.gm`](#sound-gm) | Loads one of the sounds of THE GM CARD, a set of recorded instruments, into the selected track. |
 | [`sound.init`](#sound-init) | Resets the selected sound to a plain saw wave: operator A plays the saw, and operators B, C and D are off. |
-| [`sound.join`](#sound-join) | Makes one voice of the sound work on another. |
 | [`sound.keep`](#sound-keep) | Saves the selected sound in the library as a preset of your own. |
 | [`sound.name`](#sound-name) | Names the selected sound. |
 | [`sound.pad`](#sound-pad) | Selects a pad of the drum track and plays it for a moment, so that the sound commands act on it. |
@@ -840,31 +837,6 @@ song.tracks[2].sounds: added a list of 1
 
 See also: [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [`sound`](lib-matrix.md#sound).
 
-## sound.algo
-
-```text
-sound.algo value=WHOLE
-```
-
-Chooses how the four operators connect: which ones are heard, and which ones bend another. [Algorithms](ref-algorithms.md) lists them.
-
-Table: Arguments of sound.algo
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes | 0 to 11 |  | The algorithm, counted from 0: 0 is STACK, where D bends C, C bends B and B bends A. 11 is LAYER, where nothing bends anything. |
-
-```spl alone
-track.select track=2
-sound.algo value=0
-```
-
-```result
-song.tracks[2].patch.algo: was 11, now 0
-```
-
-See also: [`op.kind`](cmd-op.md#op-kind), [The sound of a track](../sound.md), [`op.value`](cmd-op.md#op-value).
-
 ## sound.audition
 
 ```text
@@ -1034,36 +1006,6 @@ song.tracks[2].sounds[0].patch.name: was "INIT", now "KEYS SOFT"
 
 See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.remove`](cmd-sound.md#sound-remove).
 
-## sound.feed
-
-```text
-sound.feed from=WHOLE to=WHOLE mode=WHOLE amount=NUMBER
-```
-
-Lets another track work on a voice of the sound. A voice hears one track, so a second one takes the place of the first.
-
-Table: Arguments of sound.feed
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `from` | whole number | Yes |  |  | The track that does the work, from 0. |
-| `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
-| `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
-| `amount` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
-
-Needs: two tracks.
-
-```spl alone
-track.select track=2
-sound.feed from=1 to=0 mode=2 amount=40
-```
-
-```result
-song.tracks[2].patch.n9Input: added [[1,0,2,40]]
-```
-
-See also: [`sound.join`](cmd-sound.md#sound-join).
-
 ## sound.gm
 
 ```text
@@ -1109,36 +1051,6 @@ and 39 more changes
 ```
 
 See also: [`op.init`](cmd-op.md#op-init), [`preset.load`](cmd-sound.md#preset-load), [`sound.name`](cmd-sound.md#sound-name).
-
-## sound.join
-
-```text
-sound.join from=WHOLE to=WHOLE mode=WHOLE amount=NUMBER
-```
-
-Makes one voice of the sound work on another. It takes the place of what the first did to the second before.
-
-Table: Arguments of sound.join
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `from` | whole number | Yes | 0 to 3 |  | The voice that does the work, from 0. |
-| `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
-| `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
-| `amount` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
-
-Needs: two voices in the sound.
-
-```spl alone
-track.select track=2
-sound.join from=0 to=1 mode=1 amount=40
-```
-
-```result
-song.tracks[2].patch.n9Mat: added [[0,1,1,40]]
-```
-
-See also: [`sound.feed`](cmd-sound.md#sound-feed).
 
 ## sound.keep
 
@@ -1331,8 +1243,6 @@ sound.voice voice=3
 ```result
 song.tracks[2].patch.ops[3].level: was 100, now 0
 ```
-
-See also: [`sound.join`](cmd-sound.md#sound-join).
 
 ## Related topics
 

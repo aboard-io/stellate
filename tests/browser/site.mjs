@@ -8,7 +8,7 @@ import {extname, join, normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 // (require, not import: it finds a Playwright installed globally through NODE_PATH)
-export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright');
+export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright-core');
 // No test opens the sound device: it is the one that somebody at this computer listens to, and a page that opens it makes it late.
 // What a page plays is still made and can be measured.
 /** in every page a write in a song throws (ui/os/doc/store.js) */
@@ -31,7 +31,7 @@ for (const how of ['launch', 'launchPersistentContext']) {
 }
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 
-const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.mp4':'video/mp4', '.jpg':'image/jpeg', '.json':'application/json',
+const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.mp4':'video/mp4', '.m4a':'audio/mp4', '.jpg':'image/jpeg', '.json':'application/json',
   '.wasm':'application/wasm', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png'};
 
 /** serve a folder on a free port; its address. The server never holds the script open. `change` may rewrite a file on
@@ -42,6 +42,18 @@ export async function serve(dir, change = (/** @type {string} */ path, /** @type
     let file = join(dir,path);
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file,'index.html');
     if (!existsSync(file)) { res.writeHead(404).end(); return; }
+    // A chapter jump needs the same byte-range support as the media host.
+    if (['.mp4','.m4a'].includes(extname(file))) {
+      const data = change(path,readFileSync(file));
+      const range = /^bytes=(\d+)-(\d*)$/.exec(typeof req.headers.range === 'string' ? req.headers.range : '');
+      const start = range ? Number(range[1]) : 0;
+      const end = range?.[2] ? Math.min(Number(range[2]),data.length-1) : data.length-1;
+      if (start>end) { res.writeHead(416,{'Content-Range':'bytes */'+data.length}).end(); return; }
+      if (range) res.setHeader('Content-Range',`bytes ${start}-${end}/${data.length}`);
+      res.writeHead(range ? 206 : 200,{'Content-Type':extname(file)==='.m4a' ? 'audio/mp4' : 'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1,'Cache-Control':'no-cache'});
+      res.end(data.subarray(start,end+1));
+      return;
+    }
     res.writeHead(200,{'Content-Type':TYPES[extname(file)]||'application/octet-stream','Cache-Control':'no-cache',
       'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'});
     res.end(change(path, readFileSync(file)));

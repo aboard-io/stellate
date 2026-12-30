@@ -45,9 +45,11 @@ const ctx = {
   URLSearchParams,
   performance: { now: () => Date.now() },
 };
-ctx.window = ctx;
-ctx.globalThis = ctx;
-ctx.self = ctx;
+/** @type {object} */
+const ctxObj = ctx;
+Reflect.set(ctxObj, 'window', ctx);
+Reflect.set(ctxObj, 'globalThis', ctx);
+Reflect.set(ctxObj, 'self', ctx);
 vm.createContext(ctx);
 
 /** @param {string} full */
@@ -64,15 +66,17 @@ for (const p of pkg.packages) {
   }
 }
 
-const M = ctx.S88;
-const C = ctx.S88C;
-const Doc = ctx.S88Doc;
-const Schema = ctx.S88Schema;
+/** @type {S88Model} */ const M = Object(Reflect.get(ctxObj, 'S88'));
+/** @type {S88CApi} */ const C = Object(Reflect.get(ctxObj, 'S88C'));
+/** @type {S88DocApi} */ const Doc = Object(Reflect.get(ctxObj, 'S88Doc'));
+/** @type {S88SchemaApi} */ const Schema = Object(Reflect.get(ctxObj, 'S88Schema'));
+/** @type {S88AutomationApi} */ const Auto = Object(Reflect.get(ctxObj, 'S88Automation'));
+/** @type {{ NATIVES: [string, number][] }} */ const Micro = Object(Reflect.get(ctxObj, 'S88Micro'));
 
 // 1. EXT HW insert registered consistently in model.js & micro.js
 assert.ok(M.INSERT_TYPES.some(t => t.name === 'EXT HW'), 'model.js defines EXT HW insert type');
 assert.equal(M.INS_COST['EXT HW'], 0, 'EXT HW insert cost is 0');
-assert.ok(ctx.S88Micro.NATIVES.some(([nm, cost]) => nm === 'EXT HW' && cost === 0), 'micro.js NATIVES includes EXT HW');
+assert.ok(Micro.NATIVES.some(([nm, cost]) => nm === 'EXT HW' && cost === 0), 'micro.js NATIVES includes EXT HW');
 
 // 2. Load a blank song into Doc and exercise every I/O & Plugin command (with undo/redo)
 const song = Schema.migrate(M.initSong(4));
@@ -133,32 +137,63 @@ assert.equal(M.song.io.midiPorts.length, 1);
 assert.equal(M.song.io.midiPorts[0].mpe, 1);
 assert.equal(M.song.io.midiPorts[0].offsetMs, -3);
 
-// Hosted plugin lifecycle: load -> macro -> crash -> reload -> freeze for Web -> bypass -> remove
+// Hosted plugin lifecycle: scan -> load -> param -> macro -> macroMap -> stateRef -> crash -> reload -> window -> freeze for Web -> bypass -> remove
+exec('plugin.scan', { dirs: [] });
 exec('plugin.load', {
   t: 0,
   slot: 0,
+  role: 'effect',
   plugin: {
     pluginId: 'com.example.tape',
     name: 'Studio Tape',
     vendor: 'Example Audio',
-    format: 'CLAP',
+    format: 'VST3',
     latencySamples: 128,
+    stateRef: 'sha256:' + 'a'.repeat(64),
     state: 'Live',
   },
 });
-assert.equal(M.song.tracks[0].inserts[0].ext.pluginId, "com.example.tape");
+assert.equal(M.song.tracks[0].inserts[0].ext.pluginId, 'com.example.tape');
+assert.equal(M.song.tracks[0].inserts[0].ext.stateRef, 'sha256:' + 'a'.repeat(64));
+exec('plugin.param', { t: 0, slot: 0, paramId: 42, value: 0.37, name: 'Cutoff' });
+assert.equal(M.song.tracks[0].inserts[0].ext.params['42'], 0.37);
+C.exec('edit.undo');
+assert.equal(M.song.tracks[0].inserts[0].ext.params, undefined);
+C.exec('edit.redo');
+assert.equal(M.song.tracks[0].inserts[0].ext.params['42'], 0.37);
 exec('plugin.macro', { t: 0, slot: 0, index: 3, value: 0.84 });
 assert.equal(M.song.tracks[0].inserts[0].ext.macros[3], 0.84);
+exec('plugin.macroMap', { t: 0, slot: 0, index: 3, paramId: 42, name: 'Cutoff', lo: 0.1, hi: 0.9 });
+assert.equal(M.song.tracks[0].inserts[0].ext.macroMap[3].paramId, 42);
+assert.equal(M.song.tracks[0].inserts[0].ext.macroMap[3].name, 'Cutoff');
+exec('plugin.state', { t: 0, slot: 0, stateRef: 'sha256:' + 'b'.repeat(64), latencySamples: 256 });
+assert.equal(M.song.tracks[0].inserts[0].ext.stateRef, 'sha256:' + 'b'.repeat(64));
+assert.equal(M.song.tracks[0].inserts[0].ext.latencySamples, 256);
+C.exec('edit.undo');
+assert.equal(M.song.tracks[0].inserts[0].ext.stateRef, 'sha256:' + 'a'.repeat(64));
 exec('plugin.state', { t: 0, slot: 0, state: 'Crashed' });
 assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Crashed');
+exec('plugin.reload', { t: 0, slot: 0 });
 exec('plugin.state', { t: 0, slot: 0, state: 'Live' });
 assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Live');
-exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 99 });
+exec('plugin.window', { t: 0, slot: 0, open: 1 });
+exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 99, frozenHash: 'sha256:' + 'c'.repeat(64) });
 assert.equal(M.song.tracks[0].inserts[0].ext.preferFreeze, 1);
 assert.equal(M.song.tracks[0].inserts[0].ext.frozenMediaId, 99);
+assert.equal(M.song.tracks[0].inserts[0].ext.frozenHash, 'sha256:' + 'c'.repeat(64));
 assert.equal(M.song.tracks[0].inserts[0].ext.state, 'Frozen');
+exec('plugin.bypass', { t: 0, slot: 0, value: 1 });
+assert.equal(M.song.tracks[0].inserts[0].on, 0);
+exec('plugin.bypass', { t: 0, slot: 0, value: 0 });
+assert.equal(M.song.tracks[0].inserts[0].on, 1);
 exec('plugin.bypass', { t: 0, slot: 0 });
 assert.equal(M.song.tracks[0].inserts[0].on, 0);
+
+// Automation target resolution for plugin:<slot>:<paramId> and plugin:<slot>:macro:<0..7>
+const autoParam = Auto.goes(M.song, { target: { track: 0, param: 'plugin:0:42' } });
+assert.ok(autoParam && autoParam.pluginTarget.paramId === 42 && !autoParam.pluginTarget.isMacro, 'plugin:<slot>:<paramId> automation target resolves');
+const autoMacro = Auto.goes(M.song, { target: { track: 0, param: 'plugin:0:macro:3' } });
+assert.ok(autoMacro && autoMacro.pluginTarget.isMacro && autoMacro.pluginTarget.macroIndex === 3, 'plugin:<slot>:macro:<0..7> automation target resolves');
 
 // Schema validates full song with zero errors
 const issues = Schema.validate(M.song);
@@ -176,10 +211,128 @@ assert.deepEqual(M.song.io.cues.map(q => q.outBus), [0, 1], 'and the headphone c
 exec('plugin.remove', { t: 0, slot: 0 });
 assert.equal(M.song.tracks[0].inserts.filter(x=>x.ext).length, 0);
 
-// 3. Registration checks
+// 3. Registration checks & daw-plugins.js lifecycle (lazy M.hosting, crashed event, hidden Learn)
 const roomsJs = read('ui/rooms.js');
 assert.match(roomsJs, /\bio:\s*\{\s*get name\(\) \{ return msg\('rooms-io'\); \},\s*files:\s*\['room-io\.js'\]\s*\}/, 'room-io.js registered in ui/rooms.js');
 assert.ok(JSON.parse(read('ui/page.json')).files.includes('daw-plugins.js'), 'daw-plugins.js registered in ui/page.json');
 assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(UI, 'room-io.css')) && fs.existsSync(path.join(UI, 'daw-plugins.js')));
+
+{
+  // Load daw-plugins.js while M.hosting is false (before M.ready); verify lazy registration, crashed event, and hidden Learn
+  const vm = await import('node:vm');
+  /** @type {((ev: { type: string; slotId: string; state: string }) => void) | null} */
+  let hostListener = null;
+  /** @typedef {{ tag: string; props: object; kids: unknown[]; append(...a: unknown[]): void; replaceChildren(...a: unknown[]): void }} MockEl */
+  /** @typedef {{ sections: Array<{ body(): MockEl }> }} MockPluginMod */
+  /** @type {[string, (g: object) => MockPluginMod[]] | null} */
+  let plugged = null;
+  /** @type {[string, object][]} */
+  const execCalls = [];
+  /** @param {string} tag @param {object | null} props @param {...unknown} kids @returns {MockEl} */
+  const mkEl = (tag, props, ...kids) => {
+    const flat = kids.flat(Infinity).filter(x => x != null && x !== false);
+    return { tag, ...props, props: props || {}, kids: flat, append(...a) { this.kids.push(...a); }, replaceChildren(...a) { this.kids = a; } };
+  };
+  /** @param {unknown} node @param {(n: MockEl) => boolean} pred @param {MockEl[]} [out] @returns {MockEl[]} */
+  const findAll = (node, pred, out = []) => {
+    if (!node || typeof node !== 'object' || !('tag' in node)) return out;
+    /** @type {MockEl} */
+    const el = Object(node);
+    if (pred(el)) out.push(el);
+    for (const k of el.kids || []) findAll(k, pred, out);
+    return out;
+  };
+  const fakeM = {
+    pluginAddress: M.pluginAddress,
+    hosting: false,
+    plugin: true,
+    song: { tracks: [{ extPlugins: [], inserts: [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }] }] },
+    host: {
+      /** @param {(ev: { type: string; slotId: string; state: string }) => void} fn */
+      onEvent(fn) { hostListener = fn; },
+      supportsParamTouch: false,
+    },
+  };
+  const sandbox = {
+    document: { head: { append() {} } },
+    HTMLElement: class {},
+    HTMLInputElement: class {},
+    Element: class {},
+    S88: fakeM,
+    S88L10n: { t: (/** @type {string} */ id) => id },
+    S88Plain: { h: mkEl, menu() {} },
+    S88C: { exec: (/** @type {string} */ id, /** @type {object} */ args) => execCalls.push([id, args]), can: () => false },
+    S88Daw: { plug: (/** @type {string} */ where, /** @type {(g: object) => MockPluginMod[]} */ fn) => { plugged = [where, fn]; } },
+    /** @type {object | null} */ window: null,
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(read('ui/daw-plugins.js'), sandbox, { filename: 'ui/daw-plugins.js' });
+  assert.ok(plugged, 'daw-plugins registers S88Daw.plug even when M.hosting is false at boot');
+  /** @type {[string, (g: object) => MockPluginMod[]]} */
+  const reg = plugged;
+  assert.equal(reg[0], 'effects');
+  const g = { U: { t: 0 }, act() {}, say() {} };
+  assert.equal(reg[1](g).length, 0, 'buildModule returns empty list while M.hosting is false');
+  fakeM.hosting = true;
+  const mods = reg[1](g);
+  assert.equal(mods.length, 1, 'buildModule renders Hosted Plugins once M.hosting flips true after M.ready');
+  const sec0 = mods[0]?.sections[0];
+  assert.ok(sec0);
+  const tree = sec0.body();
+  const learnButtons = findAll(tree, n => n.tag === 'button' && n.kids.includes('plugins-learn'));
+  assert.equal(learnButtons.length, 0, 'Learn button is hidden while host does not emit paramTouched');
+  fakeM.host.supportsParamTouch = true;
+  const secWithTouch = reg[1](g)[0]?.sections[0];
+  assert.ok(secWithTouch);
+  const treeWithTouch = secWithTouch.body();
+  assert.equal(findAll(treeWithTouch, n => n.tag === 'button' && n.kids.includes('plugins-learn')).length, 8, 'Learn appears when host supports paramTouched');
+  assert.ok(typeof hostListener === 'function', 'daw-plugins subscribes to M.host.onEvent');
+  /** @type {(ev: { type: string; slotId: string; state: string }) => void} */
+  const fire = hostListener;
+  fire({ type: 'crashed', slotId: 't0.p0', state: 'Crashed' });
+  assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, isInstrument:false, state: 'Crashed' }]], 'crashed event transitions plugin slot to Crashed');
+  /** @type {unknown[]} */
+  const calls = [];
+  const host = {
+    openEditor: (/** @type {string} */ id) => calls.push(id),
+    closeEditor: (/** @type {string} */ id) => calls.push(id),
+    reloadPlugin: (/** @type {string} */ id) => calls.push(id),
+    getParams: (/** @type {string} */ id) => { calls.push(id); return []; },
+    freezeSlot: (/** @type {unknown[]} */ ...args) => { calls.push(args); return { ok:true }; },
+  };
+  Object.assign(fakeM.host,host);
+  const instrument = { slot:2, isInstrument:1, pluginId:'clap://keys', state:'Crashed' };
+  Object.assign(fakeM.song.tracks[0] ?? {}, { extPlugins:[instrument] });
+  const card = reg[1](g)[0]?.sections[0]?.body();
+  for (const label of ['plugins-open-window','plugins-all-parameters','plugins-reload','plugins-freeze-for-web','plugins-learn']) {
+    const button = findAll(card, n => n.tag === 'button' && n.kids.includes(label))[0];
+    assert.ok(button,label);
+    await Reflect.get(button.props,'onclick')({ preventDefault() {} });
+  }
+  const touch = { type:'paramTouched', slotId:'t0.inst', paramId:0xf1234567, name:'Gain', state:'Live' };
+  fire(touch);
+  fire({ type:'crashed', slotId:'t0.inst', state:'Crashed' });
+  Reflect.set(M,'host',host);
+  exec('plugin.load',{ t:0, slot:2, plugin:instrument });
+  for (const open of [1,0]) exec('plugin.window',{t:0,slot:2,open});
+  exec('plugin.reload',{t:0,slot:2});
+  assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],'t0.inst','t0.inst','t0.inst']);
+  assert.deepEqual(JSON.parse(JSON.stringify(execCalls.slice(1))),[
+    ['plugin.macroMap',{t:0,slot:2,isInstrument:true,index:0,paramId:touch.paramId,name:'Gain'}],
+    ['plugin.state',{t:0,slot:2,isInstrument:true,state:'Crashed'}],
+  ]);
+
+  // Imported sessions can contain both an instrument and insert zero.
+  const both = Schema.migrate(M.initSong(1));
+  both.tracks[0].extPlugins = [{...instrument,slot:0}];
+  both.tracks[0].inserts = [{...M.insert({type:'EXT HW'}),ext:{pluginId:'clap://echo'}}];
+  assert.ok(Doc.load(both));
+  exec('plugin.window',{t:0,slot:0,isInstrument:false});
+  exec('plugin.state',{t:0,slot:0,isInstrument:false,state:'Missing'});
+  assert.equal(calls.at(-1),'t0.p0');
+  assert.equal(M.song.tracks[0].inserts[0].ext.state,'Missing');
+  assert.equal(M.song.tracks[0].extPlugins[0].state,'Crashed');
+
+}
 
 console.log('io-matrix & hosted plugins UI commands: ALL PASSED');

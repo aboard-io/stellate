@@ -63,6 +63,7 @@ yard-do-strum = Touch
 yard-do-strum-tip = Sound one thing, as a finger does.
 yard-do-lock = Lock
 yard-do-lock-tip = Which notes the yard's own voice can play.
+# Write the musical notes generated in Yard onto a track.
 yard-do-keep = Write notes
 yard-do-keep-tip = Write the bars it has just played as a new pattern of a track.
 
@@ -88,8 +89,10 @@ yard-air = Air
 yard-air-tip = How much the air slows things.
 yard-wind = Wind
 yard-wind-tip = To the left or to the right.
+# Duration/length of each triggered musical note.
 yard-len = Note length
 yard-len-tip = How long each note is held.
+# Lowest MIDI piano key pitch mapped to the yard.
 yard-low = Lowest key
 yard-low-tip = The tonic at or over this key is note 0.
 yard-loud = Loudness
@@ -98,6 +101,7 @@ yard-most = At once
 yard-most-tip = How many notes are held at once. One more is left out.
 yard-near = Flams
 yard-near-tip = Of two notes closer than this, the second is soft.
+# Pattern length in musical measures (bars).
 yard-bars = Bars
 yard-bars-tip = How many bars are written, and go round on a track.
 yard-seed = Seed
@@ -119,6 +123,7 @@ yard-tight-free = Free
 yard-tight-16 = 1/16
 yard-tight-8 = 1/8
 yard-tight-3 = Triplets
+# Instrument sound/voice played by colliding objects in Yard.
 yard-voice = Voice
 yard-voice-tip = The sound of the yard's own voice.
 yard-v-kalimba = Kalimba
@@ -128,10 +133,12 @@ yard-v-bells = Bells
 yard-v-harp = Harp
 yard-v-piano = Piano
 yard-v-pluck = Pluck
+# Sustained synthesizer pad sound preset (not a drum pad).
 yard-v-pad = Pad
 
 ## A thing
 
+# Musical note pitch assigned to a yard object.
 yard-f-note = Note
 yard-f-note-tip = A step of the scale. 0 is the lowest key.
 yard-f-loud = Loud
@@ -154,6 +161,7 @@ yard-f-wide = Ring
 yard-f-wide-tip = How far from its middle it goes round.
 yard-f-turn = Turn
 yard-f-turn-tip = How long once round takes.
+# Musical notes triggered when a yard object is hit.
 yard-f-hits = Notes
 yard-f-hits-tip = How many notes in one turn.
 yard-f-steps = Of steps

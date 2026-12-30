@@ -362,13 +362,13 @@ function basics() {
 }
 
 const study = {
-  drop: ['A break thins the texture. Listen for what disappears first, then notice what the return adds.', 'Beat lab', 'make-beats/make-beats'],
-  bigger: ['Compare the same passage at the same speaker volume. A wider contrast can feel louder even when the peak stays the same.', 'Song structure', 'song-structure/song-structure'],
+  drop: ['A break thins the texture. Listen for what disappears first, then notice what the return adds.', 'Beat lab', 'beatlab'],
+  bigger: ['Compare the same passage at the same speaker volume. A wider contrast can feel louder even when the peak stays the same.', 'Song structure', 'first-song'],
   minuet: ['A dance bar has a strong first beat and two lighter ones. Tap that pattern while listening to the long string note.', 'Meter', 'https://www.musictheory.net/lessons/12'],
-  acid: ['The filter changes brightness. A slide joins two pitches. An accent makes one stand out. Change just one control per listen.', 'Learning Synths', 'https://learningsynths.ableton.com/'],
-  rock: ['The kick and bass can agree on the pulse while the snare answers. Listen to what happens between those anchors.', 'Bass and rhythm', 'make-basslines/make-basslines'],
-  return: ['A motif is a short, recognisable idea. Change only the ending so the listener can spot both the return and the surprise.', 'Melody lab', 'make-melodies/make-melodies'],
-  mirror: ['A cut on a strong beat reinforces the pulse. A cut just before it can make the next beat feel inevitable.', 'Video transitions', 'https://www.adobe.com/creativecloud/video/post-production/transitions.html']
+  acid: ['The filter changes brightness. A slide joins two pitches. An accent makes one stand out. Change just one control per listen.', 'Synth book', 'synth-book'],
+  rock: ['The kick and bass can agree on the pulse while the snare answers. Listen to what happens between those anchors.', 'Bass and rhythm', 'rhythm'],
+  return: ['A motif is a short, recognisable idea. Change only the ending so the listener can spot both the return and the surprise.', 'Melody lab', 'notes'],
+  mirror: ['A cut on a strong beat reinforces the pulse. A cut just before it can make the next beat feel inevitable.', 'Video transitions', 'video']
 };
 function draw() {
   if (!T) return; if (!C) build(); const { t, p, phase } = T, name = phase === 'basics' ? 'Stellate basics' : t ? t.title : 'Tutorial', shut = C.el.classList.contains('shut'), focused = doc.activeElement && C.el.contains(doc.activeElement) ? doc.activeElement.dataset.k : ''; T.said = '';
@@ -391,7 +391,7 @@ function draw() {
   if (study[T.id] && (phase === 'step' || phase === 'end')) {
     const [tip,label,path] = study[T.id];
     C.body.append(H('details',null,H('summary',null,'Listening tip and further reading'), H('p',null,tip),
-      H('a',{href:path.startsWith('https:') ? path : 'https://learningmusic.ableton.com/'+path+'.html',target:'_blank',rel:'noopener noreferrer'},label+' ↗')));
+      H('a',{href:path.startsWith('https:') ? path : 'index.html#manual.'+path,target:'_blank',rel:'noopener noreferrer'},label+' ↗')));
   }
   if (focused) { const e = C.el.querySelector(key(focused)); if (e) e.focus({ preventScroll: true }); } mark();
 }

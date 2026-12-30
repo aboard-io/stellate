@@ -391,4 +391,5 @@ function frame(slot,n,missing,s,names) {
 
 root.S88VideoPlay = {panelClosed,invalidate,now,frame,paint,settings,release,get revision(){return revision;},
   monitor,unseen,shot:(slot,sec,missing,s)=>frame(slot,Signal.clock(sec),missing,s)};
+root.S88Bench.releaseVideo = release;
 })(window);
