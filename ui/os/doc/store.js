@@ -260,8 +260,9 @@ Doc.load = (song, o = {}) => {
   const problem = singLimit(s);
   if (problem) { Doc.onRefused?.(problem); return false; }
   if (o.undoable && M.song) {
-    S.openSounds(s, true);
-    return Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+    const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+    if (!opened) forget();
+    return opened;
   }
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   trial = null;
@@ -269,7 +270,8 @@ Doc.load = (song, o = {}) => {
   if (!away) open = null;
   S.openSounds(s);
   put(s);
-  if (!o.keepHistory) { history.length = 0; future.length = 0; }
+  if (!o.keepHistory) { history.length = 0; future.length = 0; aside = false; }
+  blocked = null;
   ++Doc.loads; ++songs; shared = false;
   changed('load'); return true;
 };
@@ -299,7 +301,10 @@ function ownStep(was, ops, inv) {
 // ops in: checked, applied, remembered. o: {label, history (default true), source ('user' | 'engine'), merge (a key:
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
-Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
+Doc.dispatch = (ops, o = {}) => {
+  if (!o.source || o.source === 'user') blocked = null;
+  return dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
+};
 
 // JSON carries no authority. Rebuild each set through the same boundary
 // check as local loaders. The schema checks the sound in its song.
@@ -768,6 +773,7 @@ const replay = ops => { if (ops.some(whole)) ++songs; put(O.applyAll(M.song, ops
 // but keep the redo branch that existed before the first command.
 Doc.cancelRun = (from, redo) => {
   if (from<0 || from>=history.length) return;
+  blocked=null;
   // (a step of the run may have kept what a room took. That goes too, and the room takes it again)
   without(() => {
     const {ops,inv}=takeRun(from);
@@ -837,20 +843,25 @@ function clear(there, back) {
   try { if (O.equal(O.applyAll(O.applyAll(M.song, there), back), M.song)) return true; } catch { /* its place is not there any more */ }
   return false;
 }
+/** @type {HistoryEntry | null} the step that was refused last */
+let blocked = null;
+let aside = false; // (a step was put aside: what it used of the steps before it may still be there)
+const parts = (/** @type {Op} */ op) => op.path[0] === 'micro' || op.path[0] === 'tables';
 /** The last step of LIST that can be taken, or null. One that somebody else has written over is refused, and stays. Asked again
  *  at once, it is put aside for the one before it: but not a step that moves the places of the others
  *  @param {HistoryEntry[]} list @param {(e: HistoryEntry) => boolean} can */
 function lastOf(list, can) {
+  const goes = (/** @type {HistoryEntry} */ e) => can(e) && !(aside && e.ops.some(parts));
+  const passable = (/** @type {HistoryEntry} */ e) => e.ops.every(op => parts(op) || op.op === 'set' && op.path.length);
   let e = list.at(-1);
-  if (e && e === blocked && !can(e) && e.ops.every(op => op.op === 'set' && op.path.length)) { list.pop(); e = list.at(-1); }
+  if (e && e === blocked && !goes(e) && passable(e)) { list.pop(); aside = true; e = list.at(-1); }
   blocked = null;
-  if (!e || can(e)) return e || null;
+  if (!e || goes(e)) return e || null;
   blocked = e;
-  Doc.onRefused?.('Somebody else has changed this since. It stays as it is. Again: the step before it');
+  const more = passable(e) && list.length > 1 ? '. Again: the step before it' : '';
+  Doc.onRefused?.('Somebody else has changed this since. It stays as it is' + more);
   return null;
 }
-/** @type {HistoryEntry | null} */
-let blocked = null;
 Doc.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
@@ -884,7 +895,7 @@ Doc.redo = () => {
 };
 Doc.canUndo = () => history.length > 0;
 Doc.canRedo = () => future.length > 0;
-Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; };
+Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; blocked = null; aside = false; };
 // the engine's edits: host automation and the pattern playing (no undo step), recorded notes (one)
 Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', history: !!label, source: 'engine' });
 // the engine's song (after recording or slicing): the difference, as ops

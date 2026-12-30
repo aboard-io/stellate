@@ -276,15 +276,17 @@ function pane(box, name) {
 /** @param {HTMLElement} region */
 function song(region) {
   const page = g, box = pane(region, ''), surface = () => box.querySelector('.surface');
-  let left = 0; // where the last drawing put it
+  let left = -1; // where a drawing has just put it: the scroll that tells of it is no hand's
   const draw = (moving = false) => {
+    // (narrower bars alone may move it, before it is put anywhere)
+    const was = surface()?.scrollLeft;
     page.U.from = Math.min(page.U.from, bars.last(box));
     if (moving && surface()) page.TR.zoom(box);
     else P.fill(box, page.arrange(box));
     const el = surface();
     if (!(el instanceof HTMLElement)) return;
     el.scrollLeft = page.U.from * page.U.ppb;
-    left = el.scrollLeft;
+    if (el.scrollLeft !== was) left = el.scrollLeft;
     page.holdName(el, true);
     if (moving) return;
     wholeRows(el);
@@ -300,7 +302,9 @@ function song(region) {
     if (!(e.target instanceof HTMLElement) || e.target !== surface()) return;
     // (what the browser rounds, or cuts off at the end, is not a move)
     const wide = page.barWide(box), from = e.target.scrollLeft / wide;
-    if (Math.abs(from - page.U.from) * wide > 1 && Math.abs(from * wide - left) >= 1) bars.moved(mine, from);
+    const drawn = Math.abs(from * wide - left) < 1;
+    left = -1;
+    if (Math.abs(from - page.U.from) * wide > 1 && !drawn) bars.moved(mine, from);
   }, true);
   return body(box, mine.draw, { id: 'song', view: Where.song(page, box, mine.draw),
     atEdge: edgeOf(box), close() { stop(); page.TR.close(box); }
@@ -739,9 +743,11 @@ const sideOpen = () => !!finder && !finder.shut && (fills() ? document.body.clas
 const browse = (/** @type {boolean} */ on) => on ? finder.open(null) : finder.close();
 /** A narrow window has no place for the library beside a view, so the layout has it out of reach. It lies over the view here */
 const reachable = () => {
-  const el = document.body.classList.contains('library-over') && fills() && document.querySelector('#daw .za-f[data-place=library]');
-  if (el instanceof HTMLElement) el.inert = false;
+  const over = document.body.classList.contains('library-over') && fills();
+  const el = over && document.querySelector('#daw .za-f[data-place=library]');
+  if (el instanceof HTMLElement && el.inert) el.inert = false;
 };
+new MutationObserver(reachable).observe(document.body, { attributeFilter: ['inert'], subtree: true });
 function sideTurn(on) {
   if (sideOpen() === on) return;
   if (fills()) {
@@ -1681,7 +1687,6 @@ addEventListener('resize', () => {
   if (!app) return;
   clearTimeout(reshaping);
   reshaping = setTimeout(reshape, 120);
-  requestAnimationFrame(reachable);
   if (type() + ' ' + grown() === size) return;
   sized();
   app.update({ use: [plugin(true)], type: type() });

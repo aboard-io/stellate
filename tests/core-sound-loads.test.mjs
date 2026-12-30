@@ -379,3 +379,31 @@ test('jam: a track, a unit or a kept sound without its patch is refused',async()
     assert.equal(M.song===before,true);
   }
 });
+
+test('jam: a step put aside does not lose what it used, and a new edit starts anew',async()=>{
+  await init(3);
+  const design=O.set(['micro'],[{name:'MINE'}]);
+  assert(Doc.dispatch([design]),Doc.errors.at(-1));
+  assert(Doc.dispatch([O.set(['tracks',1,'pan'],20)]));
+  A.jam.receive({from:'used',t:'ops',seq:1,ops:[O.set(['tracks',1,'pan'],30)]});
+  assert.equal(Doc.undo(),null);
+  assert.equal(Doc.undo(),null);
+  assert.equal(M.song.micro?.length,1);
+  assert(Doc.dispatch([O.set(['tracks',1,'pan'],40)]));
+  A.jam.receive({from:'used',t:'ops',seq:2,ops:[O.set(['tracks',1,'pan'],50)]});
+  const n=Doc.history.length;
+  assert.equal(Doc.undo(),null);
+  assert.equal(Doc.history.length,n);
+});
+test('jam: drums without a patch do not become a track without a sound',async()=>{
+  await init(3);
+  const drums=O.clone(M.song.tracks[0]);
+  drums.mode=3;
+  delete drums.patch;
+  const n=M.song.tracks.length;
+  A.jam.receive({from:'drums',t:'ops',seq:1,ops:[O.insert(['tracks'],n,drums)]});
+  if(M.song.tracks.length===n) return;
+  const before=M.song;
+  A.jam.receive({from:'drums',t:'ops',seq:2,ops:[O.set(['tracks',n,'mode'],0)]});
+  assert.equal(M.song===before,true);
+});

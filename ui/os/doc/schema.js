@@ -1011,7 +1011,7 @@ function build(M) {
     if (slot === old) return;
     const drums = slot.mode === 3 || slot.mode === undefined && slot.kit;
     if (slot.patch && slot.patch !== old?.patch) visit(slot.patch,old?.patch);
-    else if (!slot.patch && !drums && (!old || slot.patch === null || old.patch)) visit(null,old?.patch);
+    else if (!slot.patch && !drums) visit(null,old?.patch);
     if (slot.kit !== old?.kit) slot.kit?.forEach((p,i) => {
       if (p !== old?.kit?.[i]) visit(p,old?.kit?.[i]);
     });
@@ -1023,11 +1023,13 @@ function build(M) {
 
   // A fresh file is the source of any private legacy voices. Keep just
   // their read-only settings for undo after a removal, until the next file.
-  /** @typedef {{ settings: LegacySettings, family: string | null }} Retired */
+  /** @typedef {{ settings: LegacySettings, family: string }} Retired */
   /** @param {Patch} p @returns {Retired | null} */
   const retired = p => {
     const settings = legacy(p);
-    return settings && { settings, family: M.operatorFamily(p.ops?.[0]) };
+    // (each kind that sounds in it: no other can be put beside them)
+    const kinds = new Set((p.ops || []).map(op => M.operatorFamily(op)).filter(Boolean));
+    return settings && { settings, family: [...kinds].sort().join() };
   };
   /** @param {Retired[]} list @param {Retired} q */
   const among = (list,q) => list.some(x => x.family === q.family && root.S88Ops.equal(x.settings,q.settings));
@@ -1036,10 +1038,12 @@ function build(M) {
   // KEEP: undo can bring back the song before it
   S.openSounds = (song,keep = false) => {
     if (!keep) originals.length = 0;
+    const n = originals.length;
     for (const tr of song.tracks) patches(tr,undefined,p => {
       const q = p && retired(p);
       if (q && !among(originals,q)) originals.push(root.S88Ops.clone(q));
     });
+    return () => { originals.length = n; };
   };
   // The factory's own, whatever a copy of one is called now
   /** @type {{ of: unknown, n: number, list: Retired[] }} */
@@ -1062,7 +1066,7 @@ function build(M) {
   function patchIssue(p,old,load,carried) {
     const equal = root.S88Ops.equal;
     const mine = retired(p);
-    if (mine && !(old && equal(mine.settings,legacy(old))) && !carried() &&
+    if (mine && !(old && equal(mine,retired(old))) && !carried() &&
         !(load && (among(originals,mine) || among(factorySounds(),mine)))) return legacyError;
     // A command loads a complete instrument or four operator slots.
     // Compact file patches are expanded by migration before coming here.
