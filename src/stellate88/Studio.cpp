@@ -1348,6 +1348,13 @@ void Studio::idle() {
 }
 
 // ---------------------------------------------------------------- THE GM CARD (section 58)
+bool Studio::cardRoom(const std::string& name, size_t bytes, size_t piece) {
+    const LeftOut card{"sound", name, ""};
+    lacks.erase(std::remove(lacks.begin(), lacks.end(), card), lacks.end());
+    // The caller still owns the input buffer when we publish the new bank.
+    return makeRoom(bytes + bytes / 16 + songBytes, piece) || lack("sound", name);
+}
+
 int Studio::loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size) {
     if (name.empty()) return 0;
     // Retired songs can still own the previous card. Free them before reading its list.
@@ -1362,27 +1369,40 @@ int Studio::loadCard(const std::string& name, const std::string& json, const uin
         const size_t length = std::max(0, sample["len"].integer(0));
         if (offset <= size && length <= size - offset) longest = std::max(longest, length);
     }
-    if (!longest || (data && !makeRoom(size + size / 16, longest))) return 0;
+    if (!longest || !cardRoom(name, data ? size : 0, longest)) return 0;
     const int n = bnk.loadCard(name, meta, data, size);
+    if (doc.isObject() && !publish()) {
+        bnk.dropCard(name);
+        cardMeta.erase(name);
+        lack("sound", name);
+        return 0;
+    }
+    ++samplesVer;
     if (n > 0) {
         Json keep = Json::object(); // (what the card says of itself, less its list of samples)
         for (const auto& kv : meta.members()) if (kv.first != "samples") keep.set(kv.first, kv.second);
         cardMeta[name] = std::move(keep);
     }
-    samplesChanged();
     return n;
 }
 
 bool Studio::loadSinger(const uint8_t* data, size_t size) {
     auto c = singer::loadCard(data, size);
     if (!c) return false;
-    pieces.cards[c->who] = c; // explicitly supplied by a host, kept for that host
+    auto& slot = pieces.cards[c->who];
+    slot.swap(c);
     eng->prepareSingers();
-    samplesChanged();
+    if (doc.isObject() && !publish()) {
+        slot.swap(c);
+        return false;
+    }
+    ++samplesVer;
     return true;
 }
 
 bool Studio::dropCard(const std::string& name) {
+    const LeftOut card{"sound", name, ""};
+    lacks.erase(std::remove(lacks.begin(), lacks.end(), card), lacks.end());
     cardMeta.erase(name);
     const bool any = bnk.dropCard(name) > 0;
     samplesChanged();
@@ -1401,6 +1421,12 @@ Json Studio::cardsJson() const {
         c.set("samples", n);
         c.set("bytes", bytes);
         r.set(kv.first, std::move(c));
+    }
+    for (const auto& l : lacks) if (l.kind == "sound") {
+        Json refused = Json::object();
+        refused.set("in", false);
+        refused.set("error", "memory");
+        r.set(l.what, std::move(refused));
     }
     return r;
 }

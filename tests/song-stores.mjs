@@ -1,7 +1,7 @@
 // An IDB transaction owns a private copy until commit. Open, read, commit
 // and delivery of the completion event can each be stopped independently.
 /** @typedef {{onsuccess?: () => void, result: unknown}} Request */
-/** @typedef {{oncomplete?: () => void, onabort?: () => void, objectStore(): object}} Transaction */
+/** @typedef {{oncomplete?: () => void, onabort?: () => void, abort(): void, objectStore(): object}} Transaction */
 export function stores(manual = false) {
   /** @type {Map<string, string>} */
   const local = new Map();
@@ -15,7 +15,7 @@ export function stores(manual = false) {
   const events = [];
   /** @type {((abort: boolean) => void)[]} */
   const commits = [];
-  const stats = { writes: 0, full: false };
+  const stats = { writes: 0, full: false, closed: 0, aborted: 0 };
   const localStorage = {
     get length() { return local.size; },
     /** @param {number} i */
@@ -33,12 +33,13 @@ export function stores(manual = false) {
   };
   const indexedDB = { open() {
     /** @type {Request} */
-    const r = { result: { close() {}, transaction() {
+    const r = { result: { close() { ++stats.closed; }, transaction() {
+      let cancelled = false;
       const next = new Map(disk);
       /** @type {Request[]} */
       const gets = [];
       /** @type {Transaction} */
-      const tx = { objectStore: () => ({
+      const tx = { abort() { cancelled = true; ++stats.aborted; }, objectStore: () => ({
         /** @param {string} k */
         get(k) {
           const request = { result: next.get(k) };
@@ -53,6 +54,7 @@ export function stores(manual = false) {
       const read = () => { for (const q of gets) q.onsuccess?.(); };
       /** @param {boolean} abort */
       const commit = abort => {
+        abort ||= cancelled;
         if (!abort) {
           disk.clear();
           for (const [k, v] of next) disk.set(k, v);
