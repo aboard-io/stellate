@@ -99,7 +99,7 @@ function write({ root: ROOT, out: OUT, was, target }) {
   // (and which engine and which commit it is, for who reads of a fault: ui/faults.js)
   const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
   const own = fs.existsSync(path.join(ROOT, '.git')), commit = process.env.S88_COMMIT || (own ? git('rev-parse', 'HEAD') : '');
-  const engine = /s88engine\.wasm\?v=(\w+)/.exec(read('web-backend.js').toString('utf8'))?.[1] || '';
+  const engine = /s88engine\.js\?v=(\w+)/.exec(read('web-backend.js').toString('utf8'))?.[1] || '';
   const made = `${engine} ${(commit || version).slice(0, 9)}${own && !process.env.S88_COMMIT && git('status', '--porcelain', '--untracked-files=no') ? '+' : ''}`.trim();
   for (const rel of files.filter(f => f.endsWith('.html'))) {
     const page = read(rel).toString('utf8'), stamped = page.replaceAll('@BUILD@', version).replace('data-build="dev"', 'data-build="' + version + '" data-made="' + made + '"');

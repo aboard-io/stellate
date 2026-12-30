@@ -134,6 +134,11 @@ return app_def(meta, state, voices, fx, layout, rules, bindings)
   assert.ok(printed.ok, printed.error);
   assert.equal(printed.out[0], title);
   assert.equal(printed.out.length, 1);
+  const edited = SPLKit.blueprintToSpl(awkward).replace(/\r\n?/g, '\n');
+  const again = await splRuntime.run(edited + '\nsay app.meta.title', host);
+  assert.ok(again.ok, again.error);
+  assert.equal(again.out[0], title);
+  assert.deepEqual(SPLKit.parseSplApp(edited).blueprint, awkward);
 
   // Guard rails: division by zero and unknown call fail cleanly.
   assert.equal(SPLKit.parseSplApp('use "app"\nlet x = 1 / 0\nreturn x').ok, false);
@@ -296,3 +301,67 @@ test('SPL maps keep optional fields, sparse actions and IDs', () => {
   const broken = SPLKit.normalizeBlueprint({ keys: [{ key: 'a', action: { do: 'note', voiceId: 'missing' } }] });
   assert.equal(SPLKit.validateBlueprint(broken).issues[0]?.path, 'keys[0].action.voiceId');
 });
+
+const starter = SPLKit.APP_TEMPLATES[0]?.blueprint;
+assert.ok(starter);
+const source = SPLKit.blueprintToSpl(starter);
+for (const [seed, rounds, limit] of [['"x"',16,65536], ['[1]',11,2048]]) {
+  test('builder addition stops at '+limit, () => {
+    const prefix = 'let x = '+seed+'\nfor i in 0..'+rounds+'\n  x = x + x\nend\n';
+    assert.ok(SPLKit.parseSplApp(source.replace('let meta',prefix+'let meta')).ok);
+    const result = SPLKit.parseSplApp(source.replace('let meta',prefix+'x = x + '+seed+'\nlet meta'));
+    assert.equal(result.ok,false);
+    assert.match(result.errors.join(' '),new RegExp(String(limit)));
+  });
+}
+
+test('builder reports modulo by zero before normalizing state', () => {
+  const result = SPLKit.parseSplApp(source.replace('bpm: 108','bpm: 1 % 0'));
+  assert.equal(result.ok,false);
+  assert.match(result.errors.join(' '),/zero/);
+});
+
+test('an exported app mounts even when workshop data is unavailable', async () => {
+  const main = SPLKit.blueprintToAppBundle(starter).files['main.mjs'];
+  const mount = main.slice(main.indexOf('const rootEl'));
+  let mounted = false;
+  await vm.runInNewContext('(async () => { '+mount+' })()', {
+    document:{ getElementById:()=>({}) }, loadWorkshop:async()=>{throw Error('offline');},
+    app:{onClose(){}}, splKit:SPLKit, palette:{}, blueprint:starter, preview:()=>({}),
+    S88SplBuilder:{ mount(/** @type {unknown} */ _root, /** @type {{workshop:unknown}} */ options) { assert.equal(options.workshop,null); mounted=true; return {}; } },
+  });
+  assert.ok(mounted);
+});
+
+test('a nonnumeric BPM schedules sixteenths at the default tempo', () => {
+  const code = fs.readFileSync(path.join(ROOT,'ui/kit/spl-builder.js'),'utf8');
+  const clock = code.slice(code.indexOf('function startBeatClock()'),code.indexOf('const onGlobalKey'));
+  let delay = 0;
+  vm.runInNewContext(clock+';startBeatClock()', {
+    runtimeState:{bpm:'slow'}, stopBeatClock(){}, beatTimer:0,
+    window:{ setInterval(/** @type {unknown} */ _callback, /** @type {number} */ ms) { delay=ms; } },
+  });
+  assert.equal(delay,Math.round(60000 / 112 / 4));
+});
+
+{
+  const { loadWorkshop } = await import('../kits/instrument-kit/index.mjs');
+  const { buildPreviewSong, preview } = await import('../apps/spl-preview.mjs');
+  const workshop = await loadWorkshop();
+  const voice = starter.voices[0];
+  assert.ok(voice?.kind === 'factory');
+  for (const key of ['voiceA','voiceB']) test('factory preview keeps the valid layer when missing '+key, () => {
+    const bp = { ...starter, voices:[{...voice,[key]:'missing'}] };
+    const project = buildPreviewSong(bp,starter.state,workshop);
+    assert.equal(project.tracks.length,1);
+    assert.equal(project.tracks[0]?.name,key==='voiceA'?voice.voiceB:voice.voiceA);
+  });
+  for (const blend of [-1,101,'slow']) test('factory preview clamps blend '+blend, () => {
+    const project = buildPreviewSong(starter,{blend},workshop);
+    assert.equal(project.tracks.length,blend==='slow'?2:1);
+  });
+  for (const kind of ['wav','midi']) test(kind+' export errors stay handled', async () => {
+    const broken = {...workshop, layer(){ throw Error('missing asset'); }};
+    await preview(null,broken).onExport?.(kind,SPLKit.blueprintToAppBundle(starter),starter,starter.state);
+  });
+}

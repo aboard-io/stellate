@@ -24,6 +24,11 @@
     "hash": "5759433430116922",
     "references": "05f643a992c52a76"
   },
+  "s88engine.js": {
+    "tag": "v=1214",
+    "hash": "9a4bd40372a6f939",
+    "references": "2bf2ef6dc627a160"
+  },
   "s88fit.js": {
     "tag": "6",
     "hash": "644f6ddbe33becee"

@@ -23,7 +23,7 @@ const files = [];
 
 // every 'file.ext?tag' a script or page names: the file is ui/'s (the page's own folder)
 const found = new Map(); // file -> { tag, where: [] }
-const RE = /['"`]([A-Za-z0-9_./-]+\.(?:js|mjs|wasm|json|css))\?([A-Za-z0-9._-]+)['"`]/g;
+const RE = /['"`]([A-Za-z0-9_./-]+\.(?:js|mjs|wasm|json|css))\?((?:v=)?[A-Za-z0-9._-]+)['"`]/g;
 for (const f of files) {
   const text = readFileSync(f, 'utf8');
   for (const m of text.matchAll(RE)) {
@@ -38,6 +38,7 @@ const hashOf = (/** @type {string} */ file) => createHash('sha256').update(readF
 // independently so regenerating profiles alone advances the worker tag.
 const snapshot = (/** @type {string} */ file, /** @type {string} */ tag) => ({
   tag, hash: hashOf(file),
+  ...(file === 's88engine.js' ? { references: hashOf('s88engine.wasm') } : {}),
   ...(file === 'fit-worker.js' ? { references: hashOf('fit-references.js') } : {})
 });
 /** @param {{ hash?: string; references?: string }} a @param {{ hash?: string; references?: string }} b */

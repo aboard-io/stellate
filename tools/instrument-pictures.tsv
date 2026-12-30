@@ -4,10 +4,10 @@ prepared-piano	Prepared piano	keyboards	room-model	robot,the-drop
 electric-grand	Electric grand	keyboards	room-model	electric-grand
 tine-piano	Tine electric piano	keyboards	room-model	tine-piano
 reed-piano	Reed electric piano	keyboards	room-model	reed-piano
-fm-electric-piano	FM electric piano	keyboards	rack-body	sb-dx7-ep
+fm-electric-piano	FM electric piano	keyboards	rack-body	sb-fm6-ep
 harpsichord	Harpsichord	keyboards	room-model	harpsichord
 toy-piano	Toy piano	keyboards	parts	toy
-synth-keys	Synth keys	keyboards	rack-body	sb-cz101
+synth-keys	Synth keys	keyboards	rack-body	sb-phase
 steel-guitar	Steel-string guitar	guitars	room-model	steel-guitar
 twelve-string-guitar	Twelve-string guitar	guitars	room-model	twelve-string
 resonator-guitar	Resonator guitar	guitars	parts	resonator
@@ -183,11 +183,11 @@ sample-claps-aux	Clap, cowbell, and tambourine hits	samples	recording	applause-h
 sample-hand-drums	Hand drum samples	samples	recording	conga
 sample-metal-wood-perc	Metal, wood, and shaker samples	samples	recording	cowbell
 sample-vocals	Vocal samples	samples	recording	choristers
-sample-synths	Synth samples	samples	recording	sb-juno60
+sample-synths	Synth samples	samples	recording	sb-chorus6
 sample-field-nature	Nature and acoustic field samples	samples	recording	scope
 sample-fx-objects	Mechanical and object samples	samples	recording	fret-hand
-lab-analog	Analog synth	synths	rack-body	model-d
-lab-fm	Six-operator FM	synths	rack-body	sb-dx7
+lab-analog	Analog synth	synths	rack-body	mono3
+lab-fm	Six-operator FM	synths	rack-body	sb-fm6
 lab-cubic	Wave cube	synths	rack-body	wave-cube
 lab-rack	Modular rack	synths	rack-body	cabinet-35
 lab-drums	Drum machine	drums	rack-body	club
