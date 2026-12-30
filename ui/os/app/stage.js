@@ -134,7 +134,7 @@ C.defs('mix', [
     opts: (/** @type {any} */ c) => [msg('stage-whole'), ...(c.s.buses || []).map((/** @type {any} */ b) => b.name)].map((label, value) => ({ label, value })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !a.value || a.value > 0 && !!c.s.buses?.[a.value - 1], whyNot: () => msg('stage-no-bus'), gen: () => ({ value: 0 }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => on(c.s, { bus: a.value }) },
-  ...KEYS.map(k => ({ id: 'stage.' + k, args: {}, writes, noIcon: 'a bar', label: () => msg('stage-' + k), tip: () => msg(`stage-${k}-tip`),
+  ...KEYS.map(k => ({ id: 'stage.' + k, args: {}, noIcon: 'a bar', label: () => msg('stage-' + k), tip: () => msg(`stage-${k}-tip`),
     value: { path: () => ['stage', k], def: DEFAULTS[/** @type {'size'} */ (k)], prep: (/** @type {any} */ c) => c.s.stage ? [] : on(c.s) }, gen: (/** @type {any} */ c, /** @type {() => number} */ r) => ({ value: Math.floor(r() * 101) }) })),
   { id: 'stage.place', args: { ...strip, x: 'num?', depth: 'num?' }, writes, icon: 'hand', label: () => msg('stage-place'), tip: () => msg('stage-place-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => !free(c, a), whyNot: free,
     gen: (/** @type {any} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, x: Math.floor(r() * 201) - 100, depth: Math.floor(r() * 101) }; },

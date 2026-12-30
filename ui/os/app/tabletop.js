@@ -319,7 +319,7 @@ C.defs('tabletop', [
       run: (/** @type {any} */ c, /** @type {any} */ a) => (a.face != null ? T.stands.addFace(c, a) : base.run(c, a)),
     };
   })(),
-  act('take', { slot: 'int|str' }, chosen, { writes: ['tracks','scenes','buses','automation','zones','film','stage','micro','tables','midiKnobs','optics','chords','progs','sections'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
+  act('take', { slot: 'int|str' }, chosen, { writes: ['tracks','scenes','buses','automation','zones','film','stage','micro','tables','midiKnobs','optics','progs','sections'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
   act('move', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: r() * 80 - 40, y: r() * 80 - 40 })),
   act('place', { things: 'list?', mics: 'list?' }, () => null, { noGen: true }),
   act('turn', { slot: 'int|str', value: 'num' }, (c, r) => ({ ...chosen(c), value: Math.floor(r() * 360) })),
@@ -618,7 +618,7 @@ C.defs('tabletop', [
       ui.emit?.('lock', ui.lock);
       return ui.lock;
     } },
-  { id: 'room.transform', args: { slot: 'int', program: 'obj?', preset: 'str?' }, writes: ['tracks.*.host.state'], icon: 'tx:program',
+  { id: 'room.transform', args: { slot: 'int', program: 'obj?', preset: 'str?' }, writes: ['tracks.*.host'], icon: 'tx:program',
     needs: (/** @type {CommandCtx} */ c) => (trackOf(c.s) < 0 || !read(c.s, trackOf(c.s)).things.length ? ['room.use', { preset: 'drums' }] : null),
     label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = trackOf(c.s); return t >= 0 && !!T.at(read(c.s, t), a.slot); },

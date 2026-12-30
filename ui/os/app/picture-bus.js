@@ -94,10 +94,18 @@ const actions={
  preset:['Glitch preset',{name:'str'}],
  move:['Move glitch control',{key:'str',by:'str?',track:'int?',deep:'num?',lfo:'int?'}]
 };
+const keys=Object.keys(defaults);
+const genFor=(id,c,r)=>{
+ if(id==='cable') return {port:r()<.5?'in':'key',from:r()<.5?'film':'dry'};
+ if(id==='power'||id==='flashes') return {on:r()<.5};
+ if(id==='set') return {key:keys[Math.floor(r()*keys.length)],value:Math.floor(r()*101)};
+ if(id==='preset') return {name:presets[Math.floor(r()*presets.length)][0]};
+ return {key:keys[Math.floor(r()*keys.length)],by:'METER',track:Math.floor(r()*c.s.tracks.length),deep:Math.floor(r()*101)};
+};
 C.defs('optics',Object.entries(actions).map(([id,[label,args]])=>({
  id:'optics.'+id,args,writes:id==='cable'?['optics','tracks']:['optics'],icon:'pVid',
  label:()=>label,tip:()=>label,when:(c,a)=>!!change(c.s,id,a),
- whyNot:()=> 'Check the source and control.',run:(c,a)=>change(c.s,id,a)
+ whyNot:()=> 'Check the source and control.',gen:(c,r)=>genFor(id,c,r),run:(c,a)=>change(c.s,id,a)
 })));
 // A preset can reuse a camera slot. Its cables and motion belong to the old camera.
 /** @param {any} old @param {any} s @param {any[]} edits */

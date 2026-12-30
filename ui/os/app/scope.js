@@ -129,10 +129,19 @@ function change(s,id,a) {
 const invalid=()=>root.S88L10n.t('scope-invalid');
 const address={t:'int?',bus:'int?',slot:'int?',thing:'int?',end:'int?'};
 const edits={set:{key:'str',value:'num'},preset:{name:'str'},source:{key:'str',auto:'bool?',...address},hold:{on:'bool'},arm:{}};
+const scopeGen=(id,c,r)=>{
+  const t=state(c.s)?.things?.find(q=>q.kind==='scope');
+  if(!t) return null;
+  if(id==='set') { const ds=kind().dials; return {scope:t.slot,key:ds[Math.floor(r()*ds.length)].id,value:Math.floor(r()*101)}; }
+  if(id==='preset') return {scope:t.slot,name:'Steady wave'};
+  if(id==='source') return {scope:t.slot,key:r()<.5?'A':'B',t:Math.floor(r()*c.s.tracks.length)};
+  if(id==='hold') return {scope:t.slot,on:r()<.5};
+  return {scope:t.slot};
+};
 C.defs('scope',[
   {id:'scope.open',args:{scope:'int?',...address},writes:[],goes:true,icon:'pVid',
     label:()=>kind().title,tip:()=>kind().about,
-    when:(c,a)=>a.scope!=null?find(c.s,a.scope)?.kind==='scope':!!place(c.s,a),whyNot:invalid,
+    when:(c,a)=>a.scope!=null?find(c.s,a.scope)?.kind==='scope':!!place(c.s,a),whyNot:invalid,gen:()=>null,
     run:(c,a)=>{
       const at=place(c.s,a);
       if(a.scope==null) generation++;
@@ -142,19 +151,19 @@ C.defs('scope',[
     }},
   {id:'scope.live',args:{scope:'int',on:'bool'},writes:[],goes:true,icon:'pVid',
     label:()=>root.S88L10n.t('scope-live'),tip:()=>kind().about,
-    when:(c,a)=>find(c.s,a.scope)?.kind==='scope',whyNot:invalid,
+    when:(c,a)=>find(c.s,a.scope)?.kind==='scope',whyNot:invalid,gen:()=>null,
     run:(c,a)=>{
       liveSlot=a.on?a.scope:null;
       if(root.document) root.S88VideoPlay.release();
       generation++;
       return true;
     }},
-  {id:'scope.close',args:{},writes:[],goes:true,icon:'pVid',label:()=>root.S88L10n.t('scope-close'),tip:()=>kind().about,
+  {id:'scope.close',args:{},writes:[],goes:true,icon:'pVid',label:()=>root.S88L10n.t('scope-close'),tip:()=>kind().about,gen:()=>null,
     run:()=>{if(root.document) root.S88BenchPanel.close();panel=null;return true;}},
   ...Object.entries(edits).map(([id,args])=>({
     id:'scope.'+id,args:{scope:'int?',frame:'int?',...args},writes:['tracks'],icon:'pVid',
     label:()=>root.S88L10n.t('scope-'+id),tip:()=>kind().about,
-    when:(c,a)=>!!change(c.s,id,a),whyNot:invalid,
+    when:(c,a)=>!!change(c.s,id,a),whyNot:invalid,gen:(c,r)=>scopeGen(id,c,r),
     run:(c,a)=>{
       const value=change(c.s,id,a);
       if(id==='arm'||id==='preset'||a.key==='SINGLE'||id==='source') generation++;

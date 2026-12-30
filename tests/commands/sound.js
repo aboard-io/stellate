@@ -20,11 +20,12 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     const A = window.S88App, C = window.S88C, U = window.S88State.U, R = A.soundRoom, start = JSON.stringify(M.song), names = (A.splRooms || []).filter((/** @type {string} */ n) => /^sound-/.test(n)), only = process.env.LESSON; assert(names.length, 'there are lessons');
     try {
       for (const name of only ? names.filter((/** @type {string} */ n) => n.includes(only)) : names) {
-        await C.exec('studio.open', { name }); assert.strictEqual(U.room.id, name); const l = A.room().lesson; assert(l.length >= 7 && l.length <= 9, name + ' has 7 to 9 steps');
-        assert(l[l.length - 1].check.carried && l[l.length - 2].check.yours, name + ' ends with yours, and keeping it');
+        await C.exec('studio.open', { name }); assert.strictEqual(U.room.id, name); const l = A.room().lesson, scope = l.every((/** @type {any} */ q) => q.see === 'scope');
+        if (scope) assert.strictEqual(l.length, 4, name + ' has 4 scope steps');
+        else { assert(l.length >= 7 && l.length <= 9, name + ' has 7 to 9 steps'); assert(l[l.length - 1].check.carried && l[l.length - 2].check.yours, name + ' ends with yours, and keeping it'); }
         for (let k = 0; k < l.length; ++k) {
           if (U.room.step !== k) await C.exec('lesson.step', { k }); const s = A.roomStep(), where = name + ' step ' + (k + 1) + ', ' + s.goal; assert(s.recap && s.recap.length > 20 && s.ask, where + ' says something');
-          assert((s.ask.match(/[.?!](\s|$)/g) || []).length <= 2, where + ' asks in two sentences at most'); assert(s.set && s.set.scene, where + ' says what it starts from');
+          assert((s.ask.match(/[.?!](\s|$)/g) || []).length <= (scope ? 3 : 2), where + ' asks in ' + (scope ? 'three' : 'two') + ' sentences at most'); assert(s.set && s.set.scene, where + ' says what it starts from');
           for (const key of Object.keys(s.set.v || {})) assert(key in A.soundRoom.defaults(s.set.scene), where + ': the scene has no ' + key); assert(!A.roomMet(), where + ' is not done before it is begun: ' + JSON.stringify(A.roomScore()));
           const sc = s.set.scene, own = { mask: 'NOISE BAND', ears: 'TWO EARS', endless: 'ENDLESS GLIDE' }[/** @type {'mask'} */ (sc)]; assert.strictEqual(R.now().scene, sc, where + ' is laid'); assert.strictEqual(((M.song.micro || [])[0] || {}).name, own, where + ' has its program'); assert(M.song.tracks.some((/** @type {any} */ t) => t.patterns[0].notes.length), where + ' sounds');
           const bad = S.validate ? S.validate(JSON.parse(JSON.stringify(M.song))) : []; assert(!bad || bad === true || !bad.length, where + ': ' + JSON.stringify(bad).slice(0, 200));
