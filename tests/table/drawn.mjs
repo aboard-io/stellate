@@ -17,6 +17,10 @@ w.TextDecoder = TextDecoder; w.DataView = DataView; w.Uint8Array = Uint8Array;
 w.S88 = { song: { tracks: [] } }; vm.runInContext(ui('model.js'), w, { filename: 'model.js' }); w.S88.song = { tracks: [] };
 const loop = { state: 'EMPTY', pend: '', frames: 0, steps: 0, pos: 0, level: 100, fade: 100, track: -1 }; // (four empty loops, for the looper's face)
 w.S88L10n ||= { t: (/** @type {string} */ key) => key }; w.S88C ||= { can: () => true, whyNot: () => '', find: () => null };
+// Give Glitch its real control layout, with the video transport stopped.
+Object.assign(w.S88C, { defs() {} });
+run('os/app/picture-bus.js');
+Object.assign(w, { S88Host: { pictures: () => ({ time: () => 0, settings: () => Reflect.get(w, 'S88PictureBus').defaults }) } });
 w.S88.looper = { sel: 0, loops: [loop, loop, loop, loop] }; w.S88App.loopOf = () => loop;
 w.S88Tabletop.stands ||= { at: () => [], deskWidth: () => 192 }; // (an empty song: nobody stands at anything)
 for (const f of ['camera', 'synth-look-panel', 'synth-look-parts', 'synth-look', 'synth-look-console', 'synth-panel', 'synth-live', 'synth', 'desk', 'machine', 'seq']) run(`room/${f}.js`);

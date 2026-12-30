@@ -47,6 +47,7 @@ function shapes(K) {
       link:lathe([[1,0],[1,.13],[.72,.17],[.72,.83],[1,.87],[1,1]],far?5:10),
       pin:lathe([[0,-.6],[.84,-.6],[1,-.43],[1,.43],[.84,.6],[0,.6]],far?6:14),
       bend:tube(bent,1,far?6:14),
+      guard:tube([[-5,0,0],[0,0,-8],[25,0,-8],[27.5,0,-6],[27.5,0,6],[25,0,8],[0,0,8],[-5,0,0]],1,far?5:10),
       flare:lathe([[.22,0],[.32,.41],[.58,.75],[.98,.89],[1,.96],[.96,1],[.77,.89],[0,.85]],n),
       lip:lathe([[.92,-1],[1,-.65],[1,.1],[.94,.58],[.87,.58],[.77,-.83],[0,-.87]],n),
       mouth:lathe([[1,0],[.88,-.7],[.65,-1],[0,-1]],n),
@@ -61,7 +62,8 @@ function shapes(K) {
 function bellows(part,top,width,foot,air,broken) {
   // Fixed-length links open out at the elbows as the leather compresses.
   const span=40+air*(broken&1?3:10), low=top-span;
-  const elbow=Math.sqrt(26**2-(span/2)**2), pivot=width-7.5;
+  // The hinges stay on the same frame across changes of vocal range.
+  const elbow=Math.sqrt(26**2-(span/2)**2), pivot=foot===19?18:73;
   for (const s of sides) {
     const z=s*foot;
     part('foot','walnut',{y:3,z});
@@ -80,8 +82,8 @@ function bellows(part,top,width,foot,air,broken) {
   part('folds','leather',pleats,hide);
   part('welts','leather',pleats,[.33,.108,.045]);
   for (const y of [top,low]) {
-    part('plate','walnut',{y,size:[22,6,width]});
-    part('plate',brass,{y:y+(y===top?2:-2),size:[22.2,.85,width+.2]});
+    part('plate','walnut',{y,size:[22,6,Math.max(width,pivot)]});
+    part('plate',brass,{y:y+(y===top?2:-2),size:[22.2,.85,Math.max(width,pivot)+.2]});
   }
 }
 
@@ -101,6 +103,8 @@ function pipe(P,part,id,y,top,colour,t) {
     part('rod',steel,{x:-5,y:y-31,size:[r+.2,30,r+.2]});
     if (sampled) for (const dy of [12,18,24]) part('plate',brass,{x:-5,y:y-dy,size:[r+2,2,r+2]});
   } else part('bend',brass,{x:-5,y:y-31,size:[r,1,r]});
+  // A fixed brass guard under the moving jaw.
+  part('guard',brass,{y:y-20});
   part('pin',aged,{x:-5,y:y-3,tip:-half,size:r+1.5});
 
   // A sample or vocoder without timed phones opens on its own envelope.
