@@ -120,7 +120,7 @@ const NARROW = 14, REACH = 4.5, FONT = 12; // (px: the narrowest chord that is a
  *  screen reader. The row itself hears the hand: near a line that line is taken, and else the chord. What it does: ui/chord-flow.js */
 function chordRow(W, ppb) {
   const high = coarse() ? 45 : 36, row = h('div', { class: 'xrow chords', 'data-k': 'chords', role: 'group', 'aria-label': msg('rows-chords'), style: { width: W + 'px', height: high + 'px' } });
-  const cv = h('canvas', { 'aria-hidden': 'true' }), names = h('div', { class: 'chd-names' }), mark = h('i', { class: 'chd-mark', hidden: true }), grips = [0, 1].map(e => h('i', { class: 'chd-grip', 'data-end': String(e), hidden: true }));
+  const names = h('div', { class: 'chd-names' }), mark = h('i', { class: 'chd-mark', hidden: true }), grips = [0, 1].map(e => h('i', { class: 'chd-grip', 'data-end': String(e), hidden: true }));
   // (takes a chord out: it is on the one under the pointer, or on the one that is chosen, wherever there is room for it beside the name)
   const gone = h('button', { type: 'button', class: 'chd-x', 'data-k': 'chd-x', tabindex: -1, hidden: true, onclick: e => { e.stopPropagation(); const x = all[+gone.dataset.n]; if (!x) return; const { k, i } = x; if (F.of(k).list.length > 1) hold(x); F.remove(k, i); F.tell(F.of(k)); paint(); } }, icon('close', 14));
   for (const kind of ['pointerdown', 'dblclick']) gone.addEventListener(kind, e => e.stopPropagation());
@@ -129,32 +129,18 @@ function chordRow(W, ppb) {
     const label = msg('fxface-remove', { name: wordsOf(x.c)[0][0] }); gone.dataset.n = String(x.no); gone.title = label; gone.setAttribute('aria-label', label); gone.classList.toggle('on', x.on);
     gone.style.left = x.at * ppb + w - edge - wide + 'px'; gone.style.setProperty('--c', hueOf(x.c));
   };
-  row.append(cv, names, mark, ...grips, gone);
+  row.append(names, mark, ...grips, gone);
   let all = [], view = null, over = null, lit = null, took = { far: false }, pressed = null;
   const words = new Map(); // (one of a progression that goes round has its names once)
   const wordsOf = c => { let l = words.get(c); if (!l) words.set(c, l = chordNames(c).map(q => [q, wideOf(q, FONT)])); return l; };
   const lap = x => Math.floor(x.n / F.of(x.k).list.length), hold = x => { held = { k: x.k, lap: lap(x), mark: U.mark }; };
   const editing = () => U.tab === 'chords' && !U.shut; let first = F.of(U.k), chosen = F.at(first);
   const isOn = x => x.k === U.k && x.i === chosen && (held && held.mark === U.mark && held.k === x.k ? lap(x) === held.lap : editing() && x.n < first.list.length);
-  const paint1 = c => {
-    for (const x of all) {
-      const a = x.at * ppb, w = x.long * ppb, end = a + w;
-      if (end < view.from || a > view.from + view.long) continue;
-      const wide = w >= 6 ? w - 1 : w, hue = hueOf(x.c), r = w >= NARROW ? 3 : 0;
-      c.beginPath(); c.roundRect(a, 2, wide, high - 5, r); c.save(); c.clip();
-      c.fillStyle = '#fff'; c.fillRect(a, 0, wide, high);
-      c.fillStyle = hue; c.globalAlpha = x.on ? 1 : 0.24; c.fillRect(a, 0, wide, high);
-      // (its edge. Of many narrow ones, side by side, the edges would be all that is seen)
-      c.globalAlpha = w < NARROW ? 0.3 : 1; c.fillRect(a, 0, Math.min(w < NARROW ? 1 : 3, wide), high);
-      if (x.cut && w >= 6) { c.fillStyle = '#b3260a'; c.fillRect(end - 4, 0, 3, high); }
-      c.restore();
-    }
-  };
-  const draw = (from = view?.from ?? 0, long = view?.long ?? W) => {
+  // The picture reads these too. Keep names and their measured widths with the chord.
+  let repaint = () => {};
+  const seat = (from, long, wake) => {
     view = { from, long };
-    const c = g.TR.paper(cv, from, long, ppb, high, false, paint1);
-    c.fillStyle = 'rgba(28,30,33,.55)';
-    for (let k = 1; k < S().sections.length; ++k) c.fillRect(Math.round(secStart(k) * ppb) - 1, 0, 1, high - 1);
+    repaint = wake;
     label();
   };
   /** those in sight with a name on them, and the one that the keyboard is at */
@@ -163,12 +149,12 @@ function chordRow(W, ppb) {
     const stop = all.find(x => x.on) || all.find(x => x.k === U.k && x.i === chosen) || all[0], seen = x => (x.at + x.long) * ppb > view.from && x.at * ppb < view.from + view.long;
     const at = names.contains(document.activeElement) ? document.activeElement.dataset.k : ''; // (the page goes along under the keyboard: it stays where it was)
     const now = all.filter(x => x === stop || x.long * ppb >= NARROW && seen(x)).map(x => {
-      const w = x.long * ppb, name = wordsOf(x.c).find(([, wide]) => wide + 6 <= w)?.[0] || '', full = wordsOf(x.c)[0][0];
-      const id = 'ch' + x.k + '.' + x.n, says = [name, full, secName(x.k), x.on, x === stop, x.no, x.at, x.long, hueOf(x.c)].join('|');
+      const name = window.S88DawPicture.chordWord(x, x.long * ppb), full = x.words[0][0];
+      const id = 'ch' + x.k + '.' + x.n, says = [name, full, secName(x.k), x.on, x === stop, x.no, x.at, x.long].join('|');
       if (told.get(id)?.says === says) return told.get(id).el;
       const el = h('button', { type: 'button', class: 'chd' + (x.on ? ' on' : ''), 'data-k': id, 'data-n': String(x.no),
         'aria-label': msg('rows-in', { name: full, part: secName(x.k) }), 'aria-pressed': String(x.on), tabindex: x === stop ? 0 : -1,
-        style: { left: `calc(var(--bar) * ${x.at})`, width: `calc(var(--bar) * ${x.long})`, '--c': hueOf(x.c) } }, name);
+        style: { left: `calc(var(--bar) * ${x.at})`, width: `calc(var(--bar) * ${x.long})` } }, name);
       told.set(id, { says, el });
       return el;
     });
@@ -176,7 +162,14 @@ function chordRow(W, ppb) {
     if (at) names.querySelector(`[data-k="${at}"]`)?.focus({ preventScroll: true });
   };
   const lay = () => {
-    all = chordsAlong(); first = F.of(U.k); chosen = F.at(first); all.forEach((x, no) => { x.no = no; x.on = isOn(x); });
+    first = F.of(U.k);
+    chosen = F.at(first);
+    all.forEach((x, no) => {
+      x.no = no;
+      x.on = isOn(x);
+      x.hue ??= hueOf(x.c);
+      x.words = wordsOf(x.c);
+    });
     // (a finger has the two lines of the chord that is chosen to take hold of, each as wide as a finger and out of the chord's own way)
     const on = coarse() && all.find(x => x.on);
     grips.forEach((e, end) => {
@@ -187,7 +180,7 @@ function chordRow(W, ppb) {
     cross(all.find(x => x.on));
   };
   const off = () => { over = null; lit?.remove(); lit = null; mark.hidden = true; cross(all.find(x => x.on)); };
-  const redraw = () => { off(); lay(); if (view) draw(); };
+  const redraw = () => { off(); all = chordsAlong(); lay(); if (view) { label(); repaint(); } };
   row.redraw = redraw;
   // ---- the hand
   const xOf = e => { const r = row.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / W || 1); };
@@ -260,15 +253,16 @@ function chordRow(W, ppb) {
     row.style.cursor = line ? 'ew-resize' : '';
   });
   row.addEventListener('pointerleave', () => { if (!P.dragging) off(); });
+  all = chordsAlong();
   lay();
-  /** as wide as the song is now. What is drawn on it is drawn next, by draw */
+  /** Resize the row now. The buttons follow when the zoom settles. */
   const resize = (/** @type {number} */ wide, /** @type {number} */ perBar) => {
     [W, ppb] = [wide, perBar];
     row.style.width = W + 'px';
     off();
     lay();
   };
-  return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row, draw, resize };
+  return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row, seat, resize, get chords() { return all; } };
 }
 /** @typedef {{ row: HTMLElement, resize(wide: number, perBar: number): void }} Chords */
 /** @param {number} W @param {number} ppb @param {(id: string, make: () => Chords) => Chords} keep */

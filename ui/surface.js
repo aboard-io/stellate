@@ -236,7 +236,7 @@ function seen() {
   queueMicrotask(() => { unseen = false; g.seen(); });
 }
 /** a body that is drawn again after each change to the song, but not while it is covered */
-function body(box, draw, more = {}) {
+function body(box, draw, more = {}, release = () => false) {
   let rests = false, late = false, drawn = '';
   const size = () => box.clientWidth + ' ' + box.clientHeight;
   const self = {
@@ -250,7 +250,7 @@ function body(box, draw, more = {}) {
     },
     // (the first word of its size comes when it has been drawn at that)
     resize() { if (late || size() !== drawn) g.keep(self.paint); },
-    rest() { rests = true; },
+    rest() { rests = true; if (release()) late = true; },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
     close() {
@@ -273,24 +273,36 @@ function pane(box, name) {
   box.append(el);
   return el;
 }
+/** @param {HTMLElement} region */
 function song(region) {
-  const box = pane(region, ''), surface = () => box.querySelector('.surface');
-  const draw = () => {
-    g.U.from = Math.min(g.U.from, bars.last(box));
-    P.fill(box, g.arrange(box));
-    surface().scrollLeft = g.U.from * g.barWide(box);
-    g.holdName(surface(), true);
-    wholeRows(surface());
-    chosenInView(surface());
+  const page = g, box = pane(region, ''), surface = () => box.querySelector('.surface');
+  const draw = (moving = false) => {
+    page.U.from = Math.min(page.U.from, bars.last(box));
+    if (moving && surface()) page.TR.zoom(box);
+    else P.fill(box, page.arrange(box));
+    const el = surface();
+    if (!(el instanceof HTMLElement)) return;
+    el.scrollLeft = page.U.from * page.U.ppb;
+    page.holdName(el, true);
+    if (moving) return;
+    wholeRows(el);
+    chosenInView(el);
   };
-  const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
+  // Movement can still change the scale while the shell covers the song.
+  const visible = () => !box.closest('.za-f.rest');
+  const mine = { box, draw: () => visible() && draw(), zoom: () => visible() && draw(true),
+    view: () => box.querySelector('.arr'),
+    down: (/** @type {number} */ y) => { const el = surface(); if (el) el.scrollTop += y; } };
+  const stop = bars.show(mine);
   box.addEventListener('scroll', e => {
-    if (e.target !== surface()) return;
+    if (!(e.target instanceof HTMLElement) || e.target !== surface()) return;
     // (what the browser rounds is not a move)
-    const wide = g.barWide(box), from = e.target.scrollLeft / wide;
-    if (Math.abs(from - g.U.from) * wide > 1) bars.moved(mine, from);
+    const wide = page.barWide(box), from = e.target.scrollLeft / wide;
+    if (Math.abs(from - page.U.from) * wide > 1) bars.moved(mine, from);
   }, true);
-  return body(box, draw, { id: 'song', view: Where.song(g, box, draw), atEdge: edgeOf(box), close: stop });
+  return body(box, mine.draw, { id: 'song', view: Where.song(page, box, mine.draw),
+    atEdge: edgeOf(box), close() { stop(); page.TR.close(box); }
+  }, () => { page.TR.rest(box); return true; });
 }
 /** two fingers that come together make the bars narrower, and leave the place only when they are at their narrowest */
 const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box) + 1e-6 && !W.S88Pinch.over ? 'middle' : 'start';

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { glass } from './gestures/glass.mjs';
+import * as S88DawPicture from '../ui/daw-picture.js';
 import headless from './headless.js';
 
 /** @typedef {{ id: string; lanes: { from: number }[]; parts: { lane: number; q: number }[] }} CompRec */
@@ -100,7 +101,7 @@ const dawPage = glass([
   'ui/daw-voice.js',
   'ui/room-recording.js',
 ], {
-  S88: M, S88App: A, S88Doc: D, S88C: C, S88Clips: K, S88Ops: O, S88Edits: winGet('S88Edits'),
+  S88DawPicture, S88: M, S88App: A, S88Doc: D, S88C: C, S88Clips: K, S88Ops: O, S88Edits: winGet('S88Edits'),
   S88Cells: winGet('S88Cells'), S88L10n: L10n, S88Takes: TK, S88Pinch: pinchStub,
   S88Units: unitsMaybe || {
     /** @param {number} v */ db: v => `${v} dB`,
@@ -132,7 +133,11 @@ const proto = Object.getPrototypeOf(dawPage.root);
 Object.assign(proto, {
   clientWidth: 960,
   clientHeight: 400,
-  getContext: () => makeCtx(drawLog),
+  getContext: (/** @type {string} */ kind) => kind === '2d' ? makeCtx(drawLog) : null,
+});
+// The Atlas module shares the same canvases as the page scripts in glass.
+Object.assign(globalThis, {
+  document: dawPage.doc, getComputedStyle: () => ({ getPropertyValue: String }),
 });
 
 H.write(s => {
@@ -227,6 +232,7 @@ const arranged = trApi.arrange(box);
 assert.ok(arranged.length === 1);
 const surf = arranged[0];
 assert.ok(surf);
+assert.equal(surf.querySelectorAll('.song-picture').length, 2);
 assert.ok(surf.querySelector(`[data-k="comp.${comp.id}.flatten"]`), 'inline comp header has Flatten');
 assert.ok(surf.querySelector(`[data-k="comp.${comp.id}.remove"]`), 'inline comp header has Delete takes');
 const laneSegs = surf.querySelectorAll('.comp-seg');
