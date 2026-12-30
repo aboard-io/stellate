@@ -77,6 +77,7 @@ Table: Commands on this page
 | [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
 | [`track.hand`](#track-hand) | Write in the other hand of the same instrument: right or left, or whichever is not in front |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
+| [`track.instrument`](#track-instrument) | Puts any instrument from the catalog on track `t` in one Undo step while keeping the track's notes, effects, mixer settings, sends, and automation lanes whose targets still exist. |
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
 | [`track.knobs`](#track-knobs) | Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
@@ -1712,7 +1713,7 @@ Table: Arguments of track.hand
 
 This command has no example here. Select one hand of a two-handed part in an imported score.
 
-See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.groove`](cmd-track.md#track-groove), [`track.human`](cmd-track.md#track-human), [`track.knob`](cmd-track.md#track-knob).
+See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.groove`](cmd-track.md#track-groove), [`track.human`](cmd-track.md#track-human), [`track.instrument`](cmd-track.md#track-instrument).
 
 ## track.human
 
@@ -1738,6 +1739,35 @@ song.tracks[2].human: was 0, now 25
 ```
 
 See also: [`track.groove`](cmd-track.md#track-groove), [`rhythm.feel`](cmd-pattern.md#rhythm-feel).
+
+## track.instrument
+
+```text
+track.instrument track=WHOLE id=TEXT [sound=WHOLE]
+```
+
+Puts any instrument from the catalog on track `t` in one Undo step while keeping the track's notes, effects, mixer settings, sends, and automation lanes whose targets still exist.
+
+Table: Arguments of track.instrument
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
+| `id` | string | Yes |  |  | The catalog identifier of the instrument, such as `"cello"` or `"grand-piano"`. |
+| `sound` | whole number | No |  |  | The 0-based index of a specific sound or variant inside that instrument. Defaults to 0. |
+
+Needs: an existing track `t`, the instrument catalog loaded, and a valid instrument `id` (and `sound` index if given). Changes: the sound of track `t` (its patch, kit, host, or rack) and drops automation lanes on that track whose target no longer exists.
+
+```spl alone
+track.instrument track=2 id="cello"
+track.instrument track=0 id="boom-machine" sound=0
+```
+
+```result
+song.tracks[0].kit length: was 8, now 16
+```
+
+See also: [`sound.put`](cmd-sound.md#sound-put), [`preset.load`](cmd-sound.md#preset-load).
 
 ## track.knob
 

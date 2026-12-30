@@ -3556,6 +3556,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.groove](cmd-track.md#track-groove), Track, bus and zone commands
 - [track.hand](cmd-track.md#track-hand), Track, bus and zone commands
 - [track.human](cmd-track.md#track-human), Track, bus and zone commands
+- [track.instrument](cmd-track.md#track-instrument), Track, bus and zone commands
 - [track.knob](cmd-track.md#track-knob), Track, bus and zone commands
 - [track.knobs](cmd-track.md#track-knobs), Track, bus and zone commands
 - [track.lang](cmd-track.md#track-lang), Track, bus and zone commands

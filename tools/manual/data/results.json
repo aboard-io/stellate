@@ -3082,6 +3082,7 @@
  "e58f69b60a2d": "",
  "e5945a73ea6a": "{kind: \"split_v\", items: [{kind: \"chord_lane\", prog: 0}, {kind: \"keyboard\", track: 0, oct: 4}]}",
  "e597c5e4bb96": "Quarter 1, three quarters -1",
+ "e5ab54ae248d": "song.tracks[0].kit length: was 8, now 16",
  "e5c989a66a6e": "song.tracks[6].patch.ops[0].voice: added a map",
  "e5e4cf0c0f17": "A fifth",
  "e5ef1d324037": "Quarter 2",
