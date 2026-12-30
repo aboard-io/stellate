@@ -208,7 +208,7 @@ function chordRow(W, ppb) {
   const guide = h('div', { class: 'guide chd-guide', 'aria-hidden': 'true', style: { '--under': high + 3 + 'px' } });
   const stands = bar => {
     if (bar == null) return guide.remove();
-    guide.style.left = bar * ppb + 'px'; guide.dataset.said = placeSaid(bar); guide.style.top = row.offsetTop + 'px';
+    guide.style.left = `calc(var(--bar) * ${bar})`; guide.dataset.said = placeSaid(bar); guide.style.top = row.offsetTop + 'px';
     if (!guide.parentNode) row.closest('.lane').append(guide);
   };
   const press = e => {

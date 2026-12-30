@@ -127,6 +127,13 @@ async function open(id, el, up) {
   // (the keys are the room's from the start, not after the first click in it, unless something is being typed on the page)
   if (!document.hasFocus() && !up.document.activeElement?.matches('input, textarea, select, [contenteditable]')) root.focus();
   // (a key pressed in here is not heard by the page: undo, Space and Escape are handed on when nothing in the room has used them)
+  // (the library lies over the Room and Canvas: Escape puts it away before it is anything else's)
+  root.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !up.document.body.classList.contains('library-over')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    up.S88C?.exec('go.side', { on: false });
+  }, true);
   let over = false; root.addEventListener('keydown', () => { over = !!document.querySelector('dialog[open], .pl-pop, .raw-modal, .raw-deep-menu, .popover-backdrop'); }, true);
   root.addEventListener('keydown', e => {
     const on = e.target.closest ? e.target : document.body; if (e.defaultPrevented || on.closest('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio])')) return;

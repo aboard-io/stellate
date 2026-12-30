@@ -427,7 +427,13 @@ function first(box, thing) {
 
 /** What cannot be seen is not heard: a room, or a thing of the library, is closed when something else is opened in its place. What
  *  stands beside it, as the browser does, takes nothing of its place */
-function notSeen(box, id) { setTimeout(() => { if (box.closest('.za-f.rest')) close(id); }); }
+function notSeen(box, id) {
+  setTimeout(() => {
+    // (the library only lies over a view that fills the window: the view stays)
+    if (VIEW_OF[id] && document.body.classList.contains('library-over')) return;
+    if (box.closest('.za-f.rest')) close(id);
+  });
+}
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
@@ -676,7 +682,10 @@ function bar() {
   if (!app || !top) return;
   top.draw();
   // (the Room, Canvas and Notation begin under the bar)
-  if (VIEW_OF[room?.id]) document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
+  if (VIEW_OF[room?.id]) {
+    document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
+    requestAnimationFrame(reachable);
+  }
   seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
@@ -714,6 +723,11 @@ const keepView = o => { Object.assign(keptView, o); try { localStorage.setItem(K
 const fills = () => ['room', 'canvas', 'notation'].includes(viewNow());
 const sideOpen = () => !!finder && !finder.shut && (fills() ? document.body.classList.contains('library-over') : mapped() || small() || !!$('#daw [data-in=side]:not(.rest)'));
 const browse = (/** @type {boolean} */ on) => on ? finder.open(null) : finder.close();
+/** A narrow window has no place for the library beside a view, so the layout has it out of reach. It lies over the view here */
+const reachable = () => {
+  const el = document.body.classList.contains('library-over') && fills() && document.querySelector('#daw .za-f[data-place=library]');
+  if (el instanceof HTMLElement) el.inert = false;
+};
 function sideTurn(on) {
   if (sideOpen() === on) return;
   if (fills()) {
@@ -1199,6 +1213,14 @@ function mixer(whole) {
   if (!(on && !all) || !all) shell(on && all ? 'classic' : 'tall');
 }
 const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [role=treeitem], [role=option], [role=switch], [role=checkbox], [role=radio]';
+// (over a view that fills the window Escape is the library's first: the view has a use of its own for it)
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !ready || !fills() || !sideOpen()) return;
+  if (e.target instanceof Element && e.target.closest('.pl-pop, .finder')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  sideTurn(false);
+}, true);
 document.addEventListener('keydown', e => {
   if (!ready || e.defaultPrevented || e.target.closest('.pl-pop')) return;
   const stop = f => { e.preventDefault(); f?.(); };
@@ -1221,7 +1243,11 @@ document.addEventListener('keydown', e => {
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
   const views = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
   if (act === 'view.toggleMap' && (!room || VIEW_OF[room.id])) return stop(() => exec('go.shell', { name: views[viewNow()] }));
-  if (room) { if (act === 'view.back' && !VIEW_OF[room.id]) stop(leave); return; }
+  if (room) {
+    if (VIEW_OF[room.id]) { if (act === 'view.browser') stop(browser); }
+    else if (act === 'view.back') stop(leave);
+    return;
+  }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
