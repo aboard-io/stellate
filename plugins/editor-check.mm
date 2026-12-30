@@ -15,6 +15,11 @@
 }
 @end
 
+extern "C" void (*malloc_logger)(uint32_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uint32_t);
+static std::atomic<bool> measuring{false};
+static const pthread_t audioThread=pthread_self();
+static int allocations=0;
+
 namespace native {
 std::string dir;
 bool isMain() { return true; }
@@ -40,6 +45,93 @@ int main(int argc,char **argv) {
         int errors=0;
         native::dir=std::string(argv[1])+"/";
         clap_host_t host{CLAP_VERSION,nullptr,"Test","","","1",[](auto*,auto*)->const void*{return nullptr;}};
+        // Check real engine destinations, including side effects (filter
+        // enable, extra oscillators) of a single main control.
+        auto dummy=std::make_unique<s88::Song>();
+        dummy->nTracks=1;
+        dummy->tracks[0].kit.resize(1);
+        for(auto id:{"model","rack","analog","cubic","fm","sampler","voice","drums"}) {
+            std::ifstream rows(native::dir+id+"/bank.txt");
+            for(std::string line;std::getline(rows,line);) {
+                auto row=Json::parse(line);
+                if(row["song"].has("distributor")) continue; // verified by bank-check
+                for(auto &[key,set]:row["map"].members()) for(auto &m:set.items()) {
+                    if(!key.starts_with("main.")) continue;
+                    auto target=patchControl(*dummy,row["song"],m["path"]);
+                    if(!target) std::cerr<<id<<" "<<key<<" "<<m["path"].dump()<<"\n";
+                    CHECK(target);
+                }
+            }
+        }
+        if (!native::file("drone-lab/plugin.json").empty()) {
+            Product drone("drone-lab/");
+            auto [data,size]=drone.bank.front();
+            auto row=Json::parse(std::string_view(data,size));
+            const auto &x=row["song"]["tracks"][0]["inserts"][0];
+            s88::InsertSlot slot;
+            s88::insertSlotFromJson(x,slot);
+            InsertControls controls(slot);
+            auto spec=Json::parse(x["drone"].str());
+            for(const auto &knob:drone.knobs) {
+                bool bound=false;
+                for(const auto &move:knob.moves) if(controls.bind(move,spec)) bound=true;
+                if(!bound) std::cerr<<knob.name<<" missing destination\n";
+                CHECK(bound);
+            }
+        }
+        if (!native::file("analog/plugin.json").empty()) {
+            Product analog("analog/");
+            const auto savedLogger=malloc_logger;
+            malloc_logger=[](uint32_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uint32_t) {
+                if(measuring && pthread_equal(pthread_self(),audioThread)) ++allocations;
+            };
+            measuring=true;
+            void *volatile probe=malloc(53);
+            free(probe);
+            measuring=false;
+            CHECK(allocations>0);
+            allocations=0;
+            // One timed event must equal two calls split by the host. No
+            // timer, editor poll or producer call between the samples.
+            for(bool offline:{false,true}) {
+                auto render=[&](int at,bool split) {
+                    auto test=std::make_unique<Plugin>(&host,analog);
+                    test->core.setOffline(offline);
+                    test->core.prepareToPlay(44100,512);
+                    std::array<float,1024> samples{};
+                    clap_event_midi_t note{{sizeof note,0,0,CLAP_EVENT_MIDI,0},0,{0x90,60,100}};
+                    clap_event_param_value_t point{};
+                    point.header={sizeof point,uint32_t(split?0:at),0,CLAP_EVENT_PARAM_VALUE,0};
+                    point.param_id=test->ids[6];
+                    point.value=.25;
+                    auto play=[&](int offset,int frames,clap_event_header_t *event) {
+                        float *channels[]={samples.data()+offset,samples.data()+512+offset};
+                        clap_audio_buffer_t audio{channels,nullptr,2};
+                        clap_input_events_t inputs{event,[](auto*s){return s->ctx?1u:0u;},
+                            [](auto*s,uint32_t){return static_cast<const clap_event_header_t*>(s->ctx);}};
+                        clap_process_t block{};
+                        block.audio_outputs_count=1;
+                        block.audio_outputs=&audio;
+                        block.frames_count=frames;
+                        block.in_events=&inputs;
+                        CHECK(test->process(block)!=CLAP_PROCESS_ERROR);
+                    };
+                    play(0,512,&note.header);
+                    measuring=true;
+                    if(split) play(0,at,nullptr);
+                    play(split?at:0,split?512-at:512,&point.header);
+                    measuring=false;
+                    CHECK(allocations==0);
+                    CHECK(test->core.inSong(6)==.25f);
+                    CHECK(test->core.studio->engine().current()->song.tracks[0].patch.level==25);
+                    return samples;
+                };
+                auto timed=render(37,false);
+                CHECK(timed==render(37,true));
+                CHECK(timed!=render(0,false));
+            }
+            malloc_logger=savedLogger;
+        }
         if (!native::file("clockwork/plugin.json").empty()) {
             Product clock("clockwork/");
             auto test = std::make_unique<Plugin>(&host,clock);

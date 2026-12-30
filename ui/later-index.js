@@ -11,7 +11,7 @@ late: [
 ["drone-tubes.js","tuubzl8okf"],
 ["export-worker.js","29unutpzsfw"],
 ["hw-controls.js","izbyb8p2ih"],
-["instrument-picker.js","py22uyxokr"],
+["instrument-picker.js","pad34eoudd"],
 ["kernel.js","2a66rcnnuvt"],
 ["kit/classic-drums.js","3xkhylpchl"],
 ["kit/classic-hands.js","vvc07q2x12"],

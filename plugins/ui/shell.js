@@ -288,12 +288,13 @@ which.onclick = () => {
     const words=search.value.split(/\s+/).map(fold);
     const groups=new Map();
     about.presets.forEach((name,i)=>{
-      const {group,picture,words:tags}=about.info[i] || {group:about.name};
+      const {group,picture,icon,color,words:tags}=about.info[i] || {group:about.name};
       const match=fold(name+group+(tags||''));
       if(!words.every(w=>match.includes(w))) return;
       if(!groups.has(group)) groups.set(group,h('section',null,h('h3',null,group)));
       groups.get(group).append(h('button',{type:'button','aria-pressed':String(i===page.program),
-        onclick:()=>{ dialog.close(); pick(i); }},picture?h('img',{alt:'',loading:'lazy',src:picture}):null,name));
+        onclick:()=>{ dialog.close(); pick(i); }},picture?h('img',{alt:'',loading:'lazy',src:picture}):
+          icon?h('span',{'aria-hidden':'true',style:{color}},P.icon('synth:'+icon,72)):null,name));
     });
     list.replaceChildren(...groups.values());
     list.scrollTop=0;

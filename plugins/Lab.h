@@ -99,9 +99,52 @@ struct Lab {
         if (proc) proc->provisionSteps(state.slot);
         back = middle.exchange(back | dirty) & ~dirty;
     }
+    // A program event may be the first sample of an offline bounce,
+    // before the UI can deliver the new graph. All factory graphs are
+    // single inserts. Share one prepared processor per algorithm.
+    std::vector<s88::InsertSlot> bank;
+    std::vector<std::unique_ptr<s88::InsertProc>> pool;
+    std::vector<s88::InsertProc*> prepared;
+    int selected=-1;
+    std::vector<std::array<float,Grid::width>> originals;
+    int latency() {
+        auto &g=*slots[front].graph;
+        return selected<0?g.latency():g.delay(bank[selected]);
+    }
+    void prepareBank() {
+        bank.clear();
+        originals.clear();
+        pool.clear();
+        prepared.clear();
+        std::array<std::vector<s88::InsertProc*>,s88::INS_COUNT> variants;
+        for(auto [data,size]:product.bank) {
+            auto &s=bank.emplace_back();
+            s88::insertSlotFromJson(insert(Json::parse(std::string_view(data,size))["song"]),s);
+            auto &raw=originals.emplace_back();
+            raw[0]=s.mix;
+            for(int j=2;j<Grid::width;++j) raw[j]=s.p[Grid::field(j)];
+            auto &list=variants[s.type];
+            auto found=std::find_if(list.begin(),list.end(),[&](auto *p){return p->madeFor(s,*context);});
+            if(found!=list.end()) prepared.push_back(*found);
+            else {
+                auto &p=pool.emplace_back(std::make_unique<s88::InsertProc>());
+                p->prepare(previousRate,true,true,true);
+                p->provisionPack(s.type);
+                p->provisionMicro(s,*context);
+                p->provisionSteps(s);
+                p->atOnce();
+                list.push_back(p.get());
+                prepared.push_back(p.get());
+            }
+        }
+    }
+    void select(int i) {
+        if(i>=0 && size_t(i)<bank.size()) selected=i;
+    }
     template<class Params> s88::InsertSlot &read(const Params &params) {
         if (middle.load() & dirty) {
             front = middle.exchange(front) & ~dirty;
+            selected=-1;
             if(grid()) {
                 auto &g=*slots[front].graph;
                 for(int i=0;i<g.row().size();++i) {
@@ -115,6 +158,11 @@ struct Lab {
         }
         if(grid()) {
             auto &g=*slots[front].graph;
+            if(selected>=0) {
+                auto &s=bank[selected];
+                Grid::applySlot(s,originals[selected].data(),params,0);
+                return s;
+            }
             g.apply(params);
             return g.row()[0];
         }
@@ -160,6 +208,7 @@ struct Lab {
     }
     template<class Params> int prepare(double rate,int room,const Params &params) {
         if(grid()) {
+            bank.clear();
             for(auto &p:active) p.reset();
             this->room=room;
             previousRate=rate;
@@ -202,7 +251,9 @@ struct Lab {
             sink.reset(clock.pos16,clock.inc16,taps.placeNeedsKey(place),
                        taps.placeNeedsHits(place),taps.placeNeedsPitch(place));
         }
-        if(grid()) slots[front].graph->process(active,scratch.data(),l,r,key,n,clock);
+        if(selected>=0)
+            prepared[selected]->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key);
+        else if(grid()) slots[front].graph->process(active,scratch.data(),l,r,key,n,clock);
         else {
         proc->listen(listen.load());
         proc->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key,watch?&sink:nullptr);

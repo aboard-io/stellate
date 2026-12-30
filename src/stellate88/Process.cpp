@@ -2550,6 +2550,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // Plan even the first block from the incoming song. Track routes
     // can also move the first insert on a bus (FX A P1, etc.).
     swapIn();
+    if (cur && cur->applyControls) cur->applyControls();
     bool movingLab=cur && cur->song.labLane;
     if(cur && n>16 && !movingLab) {
         const auto& song=cur->song;

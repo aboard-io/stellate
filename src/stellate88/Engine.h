@@ -61,6 +61,9 @@ class Choir;
 struct LiveRt;
 
 struct Snapshot {
+    // Optional host bindings, built and retired with this exact song. The
+    // callback may only write prepared scalar destinations on the audio thread.
+    std::function<void()> applyControls;
     Song song;
     Bank bank;
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over

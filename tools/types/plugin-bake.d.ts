@@ -6,7 +6,7 @@ interface BakeEntry extends PluginEntry {
 }
 interface BakeResult {
   params:PlugParam[];all:(string|undefined)[];presets:{name:string;line:PlugBank}[]
-  groups?:string[];labels?:string[][];sheet?:object;keyed?:boolean;root?:number;ids?:string[]
+  refs?:string[];groups?:string[];labels?:string[][];sheet?:object;keyed?:boolean;root?:number;ids?:string[]
 }
 interface BakeOperator {type:string;wave:number;env:object}
 interface BakePatch {
@@ -31,7 +31,7 @@ interface BakeDrone {
   INSERTS:number;LFOS:number;DELAY_DIVS:number;BANDS:number[];COLORS:string[];CUBES:string[];NOTES:string[];MODULE_KINDS:[string,...unknown[]][]
 }
 interface BakeWindow {
-  S88Instruments:{ready():Promise<void>;families():{name:string;picture:string;kinds:{name:string;entries:{id:string;picture:string;words:string[];sounds:{name:string;for:string}[]}[]}[]}[]}
+  S88Instruments:{ready():Promise<void>;families():{name:string;color:string;picture:string;kinds:{name:string;entries:{id:string;picture:string;words:string[];sounds:{name:string;for:string}[]}[]}[]}[]}
 
   S88:{
     song:BakeSong;songForEngine(s:BakeSong):string;initSong(n:number):BakeSong;patch(p:object):BakePatch;insert(o:{type:string}):{mix:number;p:number[]}

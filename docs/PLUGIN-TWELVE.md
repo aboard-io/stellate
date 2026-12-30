@@ -34,8 +34,13 @@ source A, source B, front, tail, level and tune. Bind those roles to the
 current sound and keep their host IDs fixed. The next six addresses are cutoff, resonance, drive, filter envelope,
 decay and age. Model and Drums reserve another 101 addresses, one for each
 model destination. The editor shows only destinations mapped by the patch.
-For a kit the fixed strip edits the first pad. A rack can leave positions
-unbound when a control is fixed or needs an input. Host values for the
+For a kit the fixed strip edits the first pad. Four fixed-pitch racks
+use Pan in the last position. Sympathy takes the played initial oscillator
+at its audio inlet. The five autonomous West Distributor programs keep
+the original paper instrument alongside the SPL racks. Their strip has
+Fold, FM, two channel levels, two dial rates, Master and Spring. The next
+six addresses cover the other two levels and rates, sine and mute.
+Host values for the
 eight roles are percentages. The destination tables in each bank row
 translate these into the current sound's range, including envelope curves.
 The [parameter ledger](../plugins/param-ids.json) records ranges and IDs. Keep the existing Drone and Loop lists.
@@ -60,16 +65,34 @@ come from ten Lab banks, each a starting point for a new graph.
 A slot keeps its addresses when its effect changes. Use the engine's own
 routing and delay compensation. See [set exchange](PLUGIN-SETS.md) for the offline checks.
 
-## Verification still needed
+## Rendering and verification
 
-The family window shares a slider strip and uses the current patch's
-labels, controls and artwork. The specialized app editors and all their
-gestures have yet to be checked or reproduced. Check sizing, accessibility,
-picture matches and the active parameter readouts in a host.
+The producer resolves destinations against each engine snapshot before
+publication. At each host event the adapter splits the block. The engine
+applies changed controls in timestamp order after accepting the snapshot.
+Save and editor reads reconstruct the document off the audio thread.
+Offline Grid activation prepares processors for factory program events
+that arrive before the first editor tick.
 
-The adapter splits audio at incoming parameter timestamps. The insert
-path reads atomics for those slices. Instrument changes still go through
-the Studio worker and offline processing waits for that worker. Verify
-sample placement for instruments and remove that wait before release.
-The native comparisons cover fixture tracks and grids. They do not
-establish bit identity for every preset across rates and transport seeks.
+Run the native plug-in checks after the unsigned build. Use
+`ctest --test-dir build/native -V -R '^plugin_bank$'` for the full table.
+Four parallel jobs compare both channels of every program and its reopened
+state with the app engine at 44.1 and 96 kHz with blocks of 64 and 512.
+They check bypass after the fade, including the delay on a dry effect.
+The legacy distributor comparison feeds its original normalized controls
+into a separate instance of the paper instrument.
+
+The audition uses MIDI 60 at velocity 100, or 36 on kits, a rolling clock
+for mechanical scores and a stereo test signal for effects. The loudness
+column uses the engine's integrated meter over one second at 44.1 kHz
+in 512-frame blocks, three seconds for Clockwork. A silent attack gets
+up to two seconds. Quiet means below −48 dBFS RMS or below the meter gate.
+Gated-out sounds have no LU reading. Clipping means an absolute sample
+peak of at least one in any run. These readings describe the test notes.
+
+`plugin_panel` runs the compact instrument panels, keyboard gestures and
+picture browser in the Node DOM. `plugin_picker` checks the reference,
+category, image bytes and fallback artwork against the app picker.
+Clockwork scores and insert palettes use their own groups because the
+instrument picker does not list them. The native editor test checks frame
+resizing, real-time and offline parameter placement and allocation counts.

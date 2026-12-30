@@ -37,6 +37,12 @@ const entryArt = {
   'sub-organ-brass': 'ORGAN', 'synth-pluck': 'PLUCK', 'synth-vowel-voice': 'FORMANT',
 };
 
+/** @param {number} index @param {InstrumentEntry} [entry] */
+function symbolFor(index, entry) {
+  return entry && (entryArt[entry.id] || kindArt[entry.kind]) || familyArt[index]?.[0] || 'OSC';
+}
+if (typeof module !== 'undefined') module.exports = symbolFor;
+
 /** Only used for suggestions after the catalog's own search has found nothing.
  * @param {string} query @param {InstrumentEntry[]} entries */
 function nearest(query, entries) {
@@ -138,9 +144,8 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   }
   /** @param {InstrumentFamily} f @param {string | null} src @param {InstrumentEntry} [entry] */
   function art(f, src, entry) {
-    const symbol = entry && (entryArt[entry.id] || kindArt[entry.kind]);
     const image = h('span', { class: 'ip-art', 'aria-hidden': 'true', style: { '--c': f.color } },
-      icon('synth:' + (symbol || familyArt[families.indexOf(f)]?.[0] || 'OSC'), 72));
+      icon('synth:' + symbolFor(families.indexOf(f), entry), 72));
     if (src) {
       const img = h('img', { 'data-src': src, alt: '', decoding: 'async', loading: 'lazy', width: 240, height: 180,
         onload: () => image.classList.toggle('pictured', img.hasAttribute('src')), onerror: () => { if (img.hasAttribute('src')) { eye?.unobserve(img); unload(img); img.remove(); } } });

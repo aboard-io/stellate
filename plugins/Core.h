@@ -292,6 +292,7 @@ struct Knob {
         std::snprintf(b, sizeof b, "%.*f", d, v < 0 && n > 0 ? -n : n);
         return b;
     }
+  public:
     static double reach(const Move &m, const Json &from) {
         if (!m.by.isObject())
             return 0;
@@ -394,6 +395,7 @@ const Product &product() {
 }
 
 #include "Lab.h"
+#include "Controls.h"
 
 class Core {
   public:
@@ -407,7 +409,6 @@ class Core {
     std::atomic<double> rateHz{48000};
     double getSampleRate() const { return rateHz.load(); }
     int getLatencySamples() const { return told.load(); }
-    bool isNonRealtime() const { return offline; }
     const auto &getParameters() const { return params; }
     explicit Core(const Product &selected = product()) : is(selected) {
         done.assign(is.knobs.size(), 0.f);
@@ -439,16 +440,13 @@ class Core {
             const auto tables = resource((is.id + "/tables.wav").c_str());
             studio->loadTables(resource((is.id + "/tables.json").c_str()), reinterpret_cast<const uint8_t *>(tables.data()), tables.size());
         }
+        if (is.id=="rack") {
+            distributor=std::make_unique<s88::WestDistributor>();
+            for (size_t k=0;k<is.knobs.size();++k) westKeys.emplace_back(-1);
+        }
+        if (studio) studio->bindControls=[this](s88::Snapshot &snap,const Json &song){bind(snap,song);};
         load(0, ++clock);
         presetChanged = false;
-        mover = std::thread([this] { run(); });
-    }
-
-    ~Core() {
-        ending = true;
-        wake();
-        if (mover.joinable())
-            mover.join();
     }
     double getTailLengthSeconds() const { return is.kind == "drone" ? 12 : 6; }
     int getNumPrograms() { return int(is.bank.size()); }
@@ -466,7 +464,7 @@ class Core {
         aim(i, now);
         if (here)
             load(i, now);
-        else if (lab) stirred.store(true);
+        else if (lab && offline && defer) lab->select(i);
     }
     const std::string getProgramName(int i) { return is.presets[i]; }
     void prepareToPlay(double rate, int block) {
@@ -489,8 +487,10 @@ class Core {
         }
         if (lab) {
             report(lab->prepare(rate,room,params));
+            if (offline && lab->grid()) lab->prepareBank();
             return;
         }
+        if (distributor) distributor->prepare(rate);
         studio->prepare(rate, room);
         if (is.poly())
             studio->command({s88::Command::Mpe, 15, 0, 48, 2});
@@ -506,7 +506,6 @@ class Core {
     void acknowledgePreset() { presetChanged = false; }
     void setOffline(bool on) {
         offline = on;
-        if (!on) wake();
     }
     /** silent from the next block on, and nothing left of what came before (any thread) */
     void reset() {
@@ -514,6 +513,7 @@ class Core {
             west->reset();
         else if (studio)
             studio->engine().hush();
+        if (distributor) distributor->reset();
         clean.store(true);
         if (holding.load())
             again.store(true); // (the drone's own note is not a key: it comes back)
@@ -538,14 +538,13 @@ class Core {
                 // goes back to the host, never an automation write per knob.
                 done[k] = v;
                 if (!since(k, when)) set(k, v);
-                if (since(k, when)) set(k, moved[k].to.load());
+                if (since(k, when)) set(k, moved[k].point.load().value);
                 said[k].to = params[k]->get();
             }
             if (lab) lab->publish(params);
             program.store(i);
             ++changes;
         }
-        nudge();
         presetChanged = true;
     }
     void pick(int i) {
@@ -584,9 +583,8 @@ class Core {
         if (!studio || of != changes.load() || (!map.isNull() && !validMap(map)))
             return false;
         if (!song.empty()) {
+            if (map.isObject()) learn(map);
             studio->setSong(filled(Json::parse(song)));
-            if (map.isObject())
-                learn(map);
             Reader read{studio->song(), {}};
             for (size_t k = 0; k < params.size(); ++k)
                 check(read, k);
@@ -608,7 +606,6 @@ class Core {
                 hand(size_t(k), float(t[1].num()));
         if (!copy.empty())
             doc = copy;
-        nudge();
         return true;
     }
     /** its state from its page (whether it plays is asked for by itself), and the knobs a hand turned there:
@@ -621,7 +618,6 @@ class Core {
         for (const auto &t : turned)
             if (const int k = std::atoi(t.c_str()); k >= 0 && size_t(k) < params.size())
                 hand(size_t(k), westAt(size_t(k)));
-        follow();
         return true;
     }
     /** a knob turned on the page: the host is told a hand is on it, until it has been still for a moment */
@@ -656,14 +652,12 @@ class Core {
     std::string save() {
         settle(); // (a preset asked for a moment ago is the one to save)
         const std::lock_guard<std::recursive_mutex> lock(mu);
-        follow();
-
         auto s = Json::object();
         s.set("version", 1);
         s.set("id", is.id);
         s.set("program", program.load());
         s.set("preset", is.presets[program.load()]);
-        s.set("song", lab ? lab->saved(params) : west ? west->stateJson() : studio->songJson(false));
+        s.set("song", lab ? lab->saved(params) : west ? west->stateJson() : editedSong());
         s.set("doc", doc);
         s.set("map", mapped);
         s.set("hold", holding.load());
@@ -688,14 +682,14 @@ class Core {
             loadedAt = ++clock; // (a preset asked for before this is not to come after it)
             const std::string song = s["song"].str();
             const Json now = west ? Json() : filled(parsed);
+            learn(map);
             if (west) {
                 west->loadStateJson(s88::WestDistributor().stateJson(), false);
                 west->loadStateJson(song);
             } else if (lab) lab->song = now;
             else
-                studio->setSong(now); // (what it does not say is as in a new one)
+                openTrack(now); // (what it does not say is as in a new one)
             doc = s["doc"].str();
-            learn(map);
             Reader read{now, {}};
             for (size_t k = 0; k < params.size();
                  ++k) { // (one that a state does not have yet stands where the song has it)
@@ -722,7 +716,6 @@ class Core {
             width = s["width"].integer();
             ++changes;
         }
-        nudge();
         hold(s["hold"].integer() != 0);
 
         return true;
@@ -789,7 +782,7 @@ class Core {
     }
     std::string songText() {
         const std::lock_guard<std::recursive_mutex> lock(mu);
-        return lab ? lab->saved(params) : west ? west->stateJson() : studio->songJson(false);
+        return lab ? lab->saved(params) : west ? west->stateJson() : editedSong();
     }
     /** where the song has parameter K, 0 to 1, or -1: it has no such place (the check's:
      * plugins/settings-check.cpp) */
@@ -797,7 +790,8 @@ class Core {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (west)
             return westAt(k);
-        Reader r{lab ? Json::parse(lab->saved(params)) : studio->song(), {}};
+        const Json now=Json::parse(lab ? lab->saved(params) : editedSong());
+        Reader r{now, {}};
         return where(r, k);
     }
     std::string status() {
@@ -831,19 +825,47 @@ class Core {
     std::atomic<uint32_t> heardAt{0};
 
   private:
+    std::unique_ptr<s88::WestDistributor> distributor;
+    std::atomic<bool> onPaper{false};
+    std::deque<std::atomic<int>> westKeys;
+    void openTrack(const Json &song) {
+        if (distributor) {
+            const auto &state=song["distributor"];
+            if (state.isObject()) {
+                distributor->reset();
+                distributor->loadStateJson(state.dump());
+                // The original host normalized the bipolar compass to a
+                // float before handing it back to the paper instrument.
+                for(int k=s88::WestDistributor::ACROSS;k<s88::WestDistributor::ALWAYS;++k) {
+                    const int i=(k-s88::WestDistributor::ACROSS)%4;
+                    const double v=state["compass"][i][k<s88::WestDistributor::ALONG?"x":"y"].num();
+                    distributor->setParam(k,2.f*float((v+1)*.5)-1.f);
+                }
+                for (size_t k=0;k<params.size();++k) {
+                    Json path=Json::array();
+                    const auto &full=moves(k)[0].path;
+                    for(size_t i=1;i<full.size();++i) path.push(full[i]);
+                    westKeys[k]=s88::WestDistributor::paramAt(path);
+                }
+            }
+            onPaper.store(state.isObject());
+        }
+        studio->setSong(song);
+    }
     void take(const Json &song, const Json &d, const Json &map) {
         learn(map);
         if (lab) lab->song = song;
         else if (west)
             west->loadStateJson(song.dump(), false);
         else
-            studio->setSong(song);
+            openTrack(song);
         doc = d.isNull() ? std::string() : d.dump();
     }
     /** what the host was told last, or a page's hand: a knob moved by us alone is not in it */
     struct Moved {
-        std::atomic<uint32_t> at{0};
-        std::atomic<float> to{0};
+        struct Point { uint32_t at; float value; };
+        static_assert(std::atomic<Point>::is_always_lock_free);
+        std::atomic<Point> point{Point{0,0}};
         Moved() = default;
         Moved(const Moved &) {}
     };
@@ -865,11 +887,11 @@ class Core {
         void setValue(float v) {
             if (!std::isfinite(v))
                 return;
-            value = std::clamp(v, 0.f, 1.f);
-            proc.moved[k].to = value.load();
-            proc.said[k].to = value.load();
-            proc.moved[k].at = ++proc.clock;
-            proc.stirred.store(true);
+            const float x=std::clamp(v,0.f,1.f);
+            value=x;
+            proc.said[k].to=x;
+            proc.moved[k].point.store({++proc.clock,x});
+
         }
         const Knob &is() const { return proc.is.knobs[k]; }
         /** a small display asks for a short name */
@@ -897,7 +919,7 @@ class Core {
             emit('=', int(k), v);
     }
     bool since(size_t k, uint32_t when) const {
-        const uint32_t at = moved[k].at.load();
+        const uint32_t at = moved[k].point.load().at;
         return at != 0 && int32_t(at - when) > 0;
     }
     /** a knob moved by us: the host hears of it if that is not where it has it */
@@ -916,7 +938,7 @@ class Core {
             if (!since(k, when))
                 set(k, is.stands[size_t(i)][k]);
             if (since(k, when))
-                set(k, moved[k].to.load());
+                set(k, moved[k].point.load().value);
         }
     }
     bool isDrumTrack() const {
@@ -1042,115 +1064,92 @@ class Core {
         stand(k, v);
     }
 
-    std::atomic<uint32_t> awake{0};
-    void wake() {
-        if (!awake.exchange(true)) awake.notify_one();
+    // A point is a single atomic publication. Order simultaneous changes,
+    // including a main and a deep control which address the same field.
+    struct Change { uint32_t at; float value; size_t index; };
+    void changesSince(uint32_t when, std::vector<Change> &list) const {
+        list.clear();
+        for (size_t k=0;k<moved.size();++k) {
+            const auto p=moved[k].point.load();
+            if (p.at && int32_t(p.at-when)>0) list.push_back({p.at,p.value,k});
+        }
+        std::sort(list.begin(),list.end(),[](auto a,auto b){return int32_t(a.at-b.at)<0;});
     }
-    void nudge() {
-        stirred.store(true);
-        if (lab || !offline) wake();
-    }
-    // A bounce must hear pending changes even if the main loop is stopped.
-    // The worker owns parsing and allocation. Only an offline bounce waits.
-    std::atomic<bool> bounce{false};
-    void run() {
-        for (;;) {
-            awake.wait(false);
-            awake = false;
-            if (ending) return;
-            if (bounce.load()) {
-                std::lock_guard<std::recursive_mutex> lock(mu);
-                settle();
-                follow();
-                if (studio) {
-                    studio->idle();
-                    lift();
-                    if (again.exchange(false) && holding.load())
-                        note(ground, 100);
-                }
-                bounce.store(false);
-            } else if ((lab || !offline) && stirred.exchange(false)) {
-                std::lock_guard<std::recursive_mutex> lock(mu);
-                if (lab) settle();
-                follow();
-            }
 
-        }
-    }
-    /** the knobs a host has moved, put in the song (with the lock held) */
-    void follow() {
-        if (lab) {
-            if (lab->type == s88::INS_VERBLAB || lab->type == s88::INS_FUZZLAB) lab->publish(params);
-            return;
-        }
-        if (west) {
-            for (size_t k = 0; k < params.size(); ++k)
-                toWest(k);
-            return;
-        }
-        Json edits = Json::array();
-        std::vector<Text *> written;
-        for (size_t k = 0; k < params.size(); ++k)
-            if (std::fabs(params[k]->get() - done[k]) >= 2e-6f && moves(k)[0].sub.isArray() &&
-                !moves(k)[0].words.empty())
-                for (size_t q = 0; q < params.size(); ++q)
-                    if (const Json &by = moves(q)[0].by;
-                        by.isObject() && by["of"].dump() == moves(k)[0].sub.dump())
-                        done[q] = -1; // (another tuning: each pitch as high in it as it was)
-        for (size_t k = 0; k < params.size(); ++k) {
-            const float v = params[k]->get();
-            if (std::fabs(v - done[k]) < 2e-6f)
-                continue;
-            done[k] = v;
-            for (const Move &m : moves(k)) {
-                const Json *at = find(studio->song(), m.path);
-                if (at == nullptr)
-                    continue; // (this song has no such place)
-                if (!m.sub.isArray()) {
-                    Json e = Json::array();
-                    e.push(m.path);
-                    e.push(is.knobs[k].value(m, v, Json()));
-                    edits.push(std::move(e));
-                    continue;
-                }
-                Text *text = nullptr;
-                for (auto &t : texts)
-                    if (t.path.size() == m.path.size() && restOf(t.path, m.path) == 0)
-                        text = &t;
-                if (text == nullptr) {
-                    texts.push_back({m.path, {}, {}});
-                    text = &texts.back();
-                }
-                if (text->was != at->str()) {
-                    text->was = at->str();
-                    text->tree = Json::parse(text->was);
-                } // (read once, for as long as nobody else writes it)
-                put(text->tree, m.sub, is.knobs[k].value(m, v, text->tree));
-                if (std::find(written.begin(), written.end(), text) == written.end())
-                    written.push_back(text);
+    void bind(s88::Snapshot &snap,const Json &song) {
+        std::shared_ptr<InsertControls> insert;
+        auto &row=snap.song.tracks[0].inserts;
+        if ((is.kind=="drone" || is.id=="clockwork") && row.has(0))
+            insert=std::make_shared<InsertControls>(row[0]);
+        std::vector<std::vector<Destination>> writes(params.size());
+        Reader reader{song,{}};
+        for (size_t k=0;k<params.size();++k) {
+            const auto &q=is.knobs[k];
+            for (const auto &m:moves(k)) {
+                auto target=insert?insert->bind(m,reader.in(m)):patchControl(snap.song,song,m.path);
+                if (!target) continue;
+                auto table=m.t;
+                const size_t words=m.words.size();
+                const bool ratio=m.sub[2].str()=="ratio";
+                const double most=q.reach(m,reader.in(m));
+                writes[k].push_back([&q,table=std::move(table),target=std::move(target),words,ratio,most,scale=m.as](float v){
+                    const double x=q.snap(v);
+                    if (words) return target(float(std::round(x*(words-1))));
+                    if (ratio) return target(float(x));
+                    if (most>0) return target(float(std::round(x*most)));
+                    if (table.size()<2) return;
+                    const double pos=(scale?std::clamp((q.real(x)-q.lo)/(q.hi-q.lo),0.,1.):x)*(table.size()-1);
+                    const size_t i=std::min(size_t(pos),table.size()-2);
+                    target(float(whole(table[i]+(pos-i)*(table[i+1]-table[i]))));
+                });
             }
         }
-        for (Text *t : written) {
-            t->was = t->tree.dump();
-            Json e = Json::array();
-            e.push(t->path);
-            e.push(t->was);
-            edits.push(std::move(e));
+        snap.applyControls=[this,insert,writes=std::move(writes),when=loadedAt.load(),
+                            list=std::vector<Change>(params.size())]() mutable {
+            if (clock.load()==when || int32_t(loadedAt.load()-when)>0) return;
+            changesSince(when,list);
+            for (auto change:list) {
+                for (auto &write:writes[change.index]) write(change.value);
+                when=change.at;
+            }
+            if (!list.empty() && insert) {
+                // Parser serials count up. Count live revisions down so a
+                // new preset cannot reuse the preceding turn's revision.
+                const auto serial=--revision;
+                if(insert->drone) insert->drone->serial=serial;
+                if(insert->table) insert->table->serial=serial;
+                if(insert->gear) insert->gear->serial=serial;
+            }
+        };
+    }
+
+    // Materialize a copy only when the editor or host requests the document.
+    // Saving must never publish a second, late version of an automation point.
+    std::string editedSong() const {
+        Json song=studio->song();
+        std::vector<Change> list;
+        changesSince(loadedAt.load(),list);
+        for (auto change:list) {
+            const auto &q=is.knobs[change.index];
+            for (const auto &m:moves(change.index)) {
+                const auto *at=find(song,m.path);
+                if (m.sub.isArray()) {
+                    if (!at) continue;
+                    auto tree=Json::parse(at->str());
+                    put(tree,m.sub,q.value(m,change.value,tree));
+                    put(song,m.path,tree.dump());
+                } else {
+                    auto value=q.value(m,change.value,song);
+                    if (m.path[3].str()=="instrument") value=Json(std::round(value.num()));
+                    put(song,m.path,value);
+                }
+            }
         }
-        if (edits.size() > 0)
-            studio->setValues(edits);
-        if (holding.load())
-            if (const int to = root(); to != ground) {
-                const int from = ground;
-                ground = to;
-                note(to, 100);
-                note(from, 0);
-            } // (another key for the drone that is held)
+        return song.dump();
     }
     /** the preset last asked for from another thread, if it is not in yet */
     void settle() {
-        // Keep claiming a request and publishing its rows in the same
-        // critical section, including when idle races an offline block.
+        // Serialize claims with state restores and editor refreshes.
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (const uint64_t w = wanted.exchange(0); w != 0)
             load(int(uint32_t(w)) - 1, uint32_t(w >> 32));
@@ -1160,8 +1159,6 @@ class Core {
 
   public:
     void timerCallback() {
-        // Automation publishes only atomics. Wake the worker off the render thread.
-        if (stirred.load() && (lab || !offline)) wake();
         settle();
         if (presetChanged.exchange(false)) emit('p', program.load());
         for (size_t k = 0; k < held.size(); ++k)
@@ -1170,7 +1167,6 @@ class Core {
         if (!studio)
             return;
         const std::lock_guard<std::recursive_mutex> lock(mu);
-        follow();
         studio->idle();
         lift();
         if (again.exchange(false) && holding.load())
@@ -1237,12 +1233,6 @@ class Core {
         const bool drone = is.kind == "drone", nothing = !n || !l || !r;
         if (!room)
             return;
-        if (!nothing && isNonRealtime()) {
-            bounce.store(true);
-            wake();
-            while (bounce.load())
-                std::this_thread::yield();
-        }
         if (lab) {
             if (nothing) return;
             if (clean.exchange(false)) {
@@ -1254,9 +1244,9 @@ class Core {
                 for (auto &d:dry) std::fill(d.begin(),d.end(),0.f);
             }
             auto &slot = lab->read(params);
-            const int delay = lab->grid()?lab->slots[lab->front].graph->latency():s88::insertLatency(slot,*lab->context,getSampleRate());
+            const int delay = lab->grid()?lab->latency():s88::insertLatency(slot,*lab->context,getSampleRate());
             report(delay);
-            bool mute = bypassed || ((!lab->grid() || lab->slots[lab->front].graph->row().size()==1) && (!slot.on || slot.mix==0));
+            bool mute = bypassed || ((!lab->grid() || lab->selected>=0 || lab->slots[lab->front].graph->row().size()==1) && (!slot.on || slot.mix==0));
             if (wet<0) wet = mute ? 0 : 1;
             s88::Clock clk;
             clk.sr=getSampleRate();
@@ -1326,8 +1316,9 @@ class Core {
                       : 1.f; // (it begins as it is; after that a bypass takes a moment, and does not click)
         const bool stopped = rolling && !rolls;
         rolling = rolls;
-        if (west)
-            paper(l, r, n, midi, stopped);
+        auto *machine=onPaper.load()?distributor.get():west.get();
+        if (machine)
+            paper(machine,l, r, n, midi, stopped);
         else {
             auto &e = studio->engine();
             auto next = midi.begin();
@@ -1381,17 +1372,18 @@ class Core {
                 at += len;
             }
         }
-        if (west)
+        if (machine)
             pass(l, r, n, bypassed);
         meter(l, r, n);
     }
     /** The West Distributor, which plays on by itself from a first note: it stops when the host does, or says
      * all notes off */
-    template <class Midi> void paper(float *l, float *r, int n, const Midi &midi, bool stopped) {
+    template <class Midi> void paper(s88::WestDistributor *machine,float *l, float *r, int n, const Midi &midi, bool stopped) {
         for (size_t k = 0; k < params.size(); ++k)
-            toWest(k);
+            if (west) toWest(k);
+            else machine->setParam(westKeys[k].load(),params[k]->get());
         if (stopped)
-            west->stopNow();
+            machine->stopNow();
         int at = 0;
         const auto take = [&](const s88::MidiEvent &e) {
             const bool on = e.status == 0x90 && e.d2 > 0,
@@ -1399,17 +1391,17 @@ class Core {
             if (!on && !off)
                 return;
             if (const int to = std::clamp(e.offset, at, n); to > at) {
-                west->process(l + at, r + at, to - at);
+                machine->process(l + at, r + at, to - at);
                 at = to;
             }
             if (on) {
-                west->setPower(true);
-                west->noteNow(e.d1, float(e.d2) / 127.f);
+                machine->setPower(true);
+                machine->noteNow(e.d1, float(e.d2) / 127.f);
             } else
-                west->stopNow();
+                machine->stopNow();
         };
         if (late.all)
-            west->stopNow();
+            machine->stopNow();
         late.clear();
         for (int i = 0; i < early; ++i)
             take(first[size_t(i)]);
@@ -1418,7 +1410,7 @@ class Core {
             if (s88::MidiEvent e; read(m, e))
                 take(e);
         if (at < n)
-            west->process(l + at, r + at, n - at);
+            machine->process(l + at, r + at, n - at);
     }
     /** what comes out, or while it is bypassed what came in, as late (an instrument: nothing) */
     void pass(float *l, float *r, int n, bool bypassed, int reported=-1) {
@@ -1450,12 +1442,6 @@ class Core {
     std::string doc; // (the page's own copy of the song, where the page needs more than the engine does: a
                      // rack's panel, the drone's desk)
     std::vector<float> done; // where the song has each knob (with mu)
-    struct Text {
-        Json path;
-        std::string was;
-        Json tree;
-    };
-    std::deque<Text> texts;              // the song's own texts that have knobs in them, read (with mu)
     std::vector<std::vector<Move>> mine; // where the knobs of a patch bay are in this song, if not where the
                                          // plug-in's first has them (with mu)
     std::string mapped;                  // (and as text)
@@ -1469,8 +1455,6 @@ class Core {
     };
     std::vector<Said> said; // where the host has each, by the last that either of us said
 
-    std::thread mover;
-    std::atomic<bool> stirred{false}, ending{false};
     std::atomic<uint32_t> clock{0};    // (counts what was asked for and moved, to tell which came later)
     std::atomic<uint32_t> loadedAt{0}; // when the song that is in was asked for (written with mu)
     std::atomic<uint64_t> wanted{0};   // a preset asked for on another thread: when, and which + 1
@@ -1479,6 +1463,7 @@ class Core {
     std::atomic<bool> again{false}, clean{false};
     std::atomic<int> told{0}; // the latency the host was told
     // the audio thread's own
+    uint32_t revision=0;
     static constexpr int EVENTS = 4096;
     std::array<s88::MidiEvent, EVENTS> events{};
     Late late;

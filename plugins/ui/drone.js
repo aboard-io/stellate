@@ -25,7 +25,24 @@ const FFT = 16384, ear = (/** @type {number} */ n) => { const data = new Float32
   } }; };
 P.start = async () => { if (P.run) return true; const left = ear(4096), right = ear(4096), whole = ear(FFT); P.run = { status: null, pending: 0, preset: page.doc && Reflect.get(page.doc,'preset'), note: D.root(page.doc), bpm: 120, left, right, whole, ac: { sampleRate: 48000, currentTime: 0 }, gain: { gain: { value: 1 } }, db: new Float32Array(whole.frequencyBinCount), bins: new Uint8Array(whole.frequencyBinCount), l: new Float32Array(4096), r: new Float32Array(4096), mono: new Float32Array(4096) }; page.ask('hold', 1); if (P.changed) P.changed(); return true; };
 P.stop = () => { P.run = null; page.ask('hold', 0); if (P.changed) P.changed(); }; P.push = () => {};
-const V = root.S88PluginMoves, send = (/** @type {object} */ s) => { const edits = D.told(s), text = JSON.stringify(edits); if (text === sent) { page.edit(null, s); return; } sent = text; const [path, own] = edits[0]; page.edit(edits, s, page.turned(V.put(page.song, path, own), 0.5)); };
+const V = root.S88PluginMoves;
+/** A hand on a host control takes the same path as automation. Rebuild the
+ * instrument only for a structural change such as a new cord or insert.
+ * @param {object} s */
+function send(s) {
+  const edits=D.told(s), [path,own]=edits[0], text=String(own);
+  if(text===sent) {page.edit(null,s); return;}
+  const turns=page.turned(V.put(page.song,path,own),.5).filter(x=>typeof x!=='number');
+  const next=JSON.parse(text);
+  let changed=JSON.parse(sent || String(V.at(page.song,path)));
+  for(const [i] of turns) for(const m of page.sets(i))
+    if(m.sub) changed=V.put(changed,m.sub,V.at(next,m.sub));
+  sent=text;
+  if(JSON.stringify(changed)===text) {
+    for(const [i,value] of turns) page.turn(i,value);
+    page.edit(null,s);
+  } else page.edit(edits,s,turns);
+}
 /** the document with parameter I where it stands. What the document says closer than whole numbers can stays */
 const stand = (/** @type {number} */ i) => { const q = page.param(i), m = q.sets[0]; if (!m?.sub) throw Error(q.name); const o = V.at(page.doc, m.sub.slice(0, -1)), k = String(m.sub.at(-1));
   if (!o || typeof o !== 'object') return;

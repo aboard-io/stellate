@@ -29,16 +29,16 @@ struct Grid {
         }
     }
     template<class Params> void apply(const Params &params) {
-        for(int i=0;i<row().size();++i) {
-            auto &s=row()[i];
+        for(int i=0;i<row().size();++i) applySlot(row()[i],original[i],params,i);
+    }
+    template<class Params> static void applySlot(s88::InsertSlot &s,const float *source,const Params &params,int i) {
             auto read=[&](int j) {
-                const float x=params[i*width+j]->get(), raw=original[i][j];
+                const float x=params[i*width+j]->get(), raw=source[j];
                 return std::abs(std::clamp(raw/100.f,0.f,1.f)-x)<.0000006f?raw:100*x;
             };
             s.mix=read(0);
             s.on=params[i*width+1]->get()>=.5f;
             for(int j=2;j<width;++j) s.p[field(j)]=read(j);
-        }
     }
     template<class Bank> void process(Bank &active,float *scratch,float *l,float *r,const float *key,int n,s88::Clock clk) {
         int late=0;

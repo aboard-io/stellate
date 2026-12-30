@@ -96,6 +96,7 @@ void Studio::handOver(std::unique_ptr<Snapshot> s) {
             if (ins.ext) ins.hosted = attach(t, *ins.ext, k);
         }
     }
+    if (bindControls) bindControls(*s, doc);
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
     // Reserve the missing voices, effects and incoming ROMs before the first note, even on a reused engine.
