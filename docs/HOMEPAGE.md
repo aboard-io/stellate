@@ -1,6 +1,6 @@
 # Managing stellate.app
 
-Use one checkout and publish the website and studio as a single release. The homepage at `/` and nine searchable directories are static files. The studio at `/daw/` is the existing installable web target with its own manifest and service worker. Its cache, the Mac and iOS bundles, and the standalone `web` target stay independent of the homepage media.
+Use one checkout and publish the website and studio as a single release. The homepage at `/` and nine searchable directories are static files. SPL App Builder and five standalone SDK examples live at `/apps/`. The website and apps targets share the same browser module collector in `tools/targets/apps.mjs`. The studio at `/daw/` is the existing installable web target with its own manifest and service worker. Its cache, the Mac and iOS bundles, and the standalone `web` target stay independent of the homepage media.
 
 ## Build and preview
 
@@ -12,6 +12,8 @@ node_modules/.bin/vite preview dist --outDir website --host 127.0.0.1 --port 811
 ```
 
 Open [the homepage](http://127.0.0.1:8110/) and [the studio](http://127.0.0.1:8110/daw/). The test opens every directory, filters the results, follows an instrument into the studio, compares its tooltip, reloads the app offline and checks that the homepage has no studio worker. The website build fails on stale directory or language assets. Use the combined preview for the shared Plain stylesheet and video chapter seeking. The media host must support HTTP byte ranges.
+
+For a phone preview on the same Wi-Fi, bind the preview to the Mac’s Wi-Fi address and open that address on the phone. The marketing pages, sound clips, film and SDK gallery run locally. The DAW needs a secure context for AudioWorklet. Links from private, plain-HTTP previews open the hosted studio at `https://3.stellate.app/`. That studio can be an earlier release and uses its own storage. Test changes to the bundled DAW on localhost or serve the preview with trusted HTTPS.
 
 ## Editing the content
 
@@ -38,15 +40,25 @@ Publish the contents of `dist/website/` to a new versioned directory. Keep `dist
 - Keep `3.stellate.app` accessible during migration. Its browser storage is separate from the apex. Give people an export and import path for local songs before considering redirects. Preserve query strings and fragments on studio links. Test bookmarked racks and shared songs. Check existing apex storage for conflicts before switching.
 - The numbered-release deploy script safeguards the existing live roots. Leave those safeguards in place. The existing Pages workflow still publishes the standalone web app. Neither one is an apex deploy command. DNS, host configuration, worker migration and publication are separate release work.
 
+## SPL and SDK
+
+The tempo control on the homepage edits the starting value in the displayed SPL. Copy it into Script and run it on a song to create a working control. The website browser test runs this exact example at a different speed, then checks the tempo and the control.
+
+`apps/gallery.mjs` supplies the app order. Each app’s manifest supplies the name and description for the homepage, app directory and standalone gallery. Put a matching screenshot in `site/media/apps/<id>.webp` at 870 × 600. If the screenshot is missing, the generator warns and shows the title and description alone. Regenerate the cards with `node tools/site-find.mjs`. The examples use relative URLs under `/kits/` and `/ui/`, so publish the entire output.
+
 ## Media
+
+The four buttons under the hero play short, independent excerpts from the film mix. The files in `site/media/listen/` are stereo AAC in M4A containers. Serve them as `audio/mp4`. Take the piano, guitars, drop and choir from bars 4, 40, 24 and 68 of the film respectively, counting from zero. The guitars last four bars. The drop lasts sixteen bars and the piano and choir each last eight. Fade the edges. The page requests each excerpt on first play.
 
 The hero loops from the concert grand to a selection of distinct Room instruments and then the rack gallery. Regenerate the geometry with `node tools/site-instruments.mjs` and commit `site/models.js` when the instruments change. The animation reuses the rack directory previews and stops for reduced motion. The rainbow badge in `site/mark.svg` uses the eight bars of the original [app icon](../tools/icons/app.mjs).
 
-The film opens the [included Mozart score](../ui/spl/scores/mozart-alla-turca.spl) in Stellate. The first eight bars are piano. After that the arrangement changes every four bars. It includes two modular renders, the tune drawn in Handwriting, the singing voices, four bars of silence and the music box. The final collision uses two copies of the Room piano in Blender.
+The film uses Stellate’s [included Mozart score](../ui/spl/scores/mozart-alla-turca.spl). A held chord precedes the arranger. Both robot hands use the second piano pattern. The synth sequence uses Hundred, Acid Box, Taproot, Eurorack, Vespers, West, Walnut and Spindrift. The display in A Very Small Opera follows the vocal score after a short harpsichord phrase. The final collision uses two copies of the Room piano in Blender.
 
 ## Keeping the player in sync
 
-The chapter buttons in [index.html](../site/index.html) seek in seconds. The 82-second cut starts the music at 2.52 seconds. Four bars at 126 BPM in 2/4 take 480/126 seconds. Update the cue times, duration, credits and cover together if the edit changes.
+The 50 fps cut runs for 88 bars of 2/4 at 126 BPM. The opening chord is bar zero. Compute each cut from its absolute bar with `Math.round(bar * 120 / 126 * 50) / 50` seconds to avoid accumulating rounding errors. The first notes start at bar 4. The kick and bass enter on bar 24 and continue through bar 39. The racks and the eight Room models switch every measure beginning at bars 44 and 56. Cut from notation to the approaching pianos at bar 82.5. The final chord starts at bar 83 and the collision lands on its release at 83.5.
+
+Keep the chapter buttons in [index.html](../site/index.html) aligned to the cuts. Force a keyframe at each chapter. Update the film URL version, timestamps, audio previews, credits and test together when recutting.
 
 ## Rack directory
 

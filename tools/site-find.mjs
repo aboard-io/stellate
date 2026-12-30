@@ -1,7 +1,8 @@
 import '../ui/kit/plain.js';
 import { cardCopy, cardKey, requireCards } from './site-copy.mjs';
+import {ids} from '../apps/gallery.mjs';
 // Static directories for the public site. Keep the app's library IDs intact.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 /** @param {string} path */
 const file = path => new URL('../' + path, import.meta.url);
 /** @param {string} path */
@@ -57,7 +58,7 @@ const apps = /** @type {const} */ ([
   ['Writing','lab:chord-harp','Chord Harp'],
   ['Writing','studio:chord-compass','Chord Compass'],
   ['Writing','studio:tonnetz-lattice','Tonnetz'],
-  ['Writing','lab:life','Life Lab'],
+  ['Writing','lab:life','LifeLab'],
   ['Writing','room:score','Notation'],
   ['Instruments','lab:machine-builder','Machine Builder'],
   ['Instruments','lab:drone','Drone Lab'],
@@ -66,7 +67,7 @@ const apps = /** @type {const} */ ([
   ['Tape','lab:radiophonic','Radiophonic Workshop'],
   ['Tape','lab:racks','Tape Racks'],
   ['Tape','lab:third-copy','Third Copy'],
-  ['Recording','room:looplab','LoopLab'],
+  ['Recording','room:looplab','Looplab'],
   ['Recording','room:sampler','Sampler'],
   ['Video','lab:visuals','Visual Lab'],
   ['Video','room:video','Video'],
@@ -79,14 +80,26 @@ const apps = /** @type {const} */ ([
 });
 const labs = ['filter','delay','verb','loop','beat','mod','pitch','fuzz','freq','limit'].map(key=>{
   const id = key+'lab';
-  return card('Lab guides',key.charAt(0).toUpperCase()+key.slice(1)+' Lab','','manual.'+id);
+  return card('Lab guides',key.charAt(0).toUpperCase()+key.slice(1)+'lab','','manual.'+id);
 });
 const singers = library(['patches'],i=>i.group,i=>i.family==='Voice');
 const allGenres = genres.map(g=>{
   const id = g.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   return card(g.folder.replaceAll('-',' '),g.name,[g.bpm+' BPM',g.tradition,g.place,g.year].filter(Boolean).join(' · '),'genre:'+id,'',[g.family,...g.who,g.voice].join(' '));
 });
+const demos = ids.map(id=>{
+  const image = 'media/apps/'+id+'.webp';
+  const pictured = existsSync(file('site/'+image));
+  if (!pictured) console.warn('Missing screenshot: site/'+image);
+  /** @type {import('../apps/contracts.js').Manifest} */
+  const {title,about,kits}=JSON.parse(read('apps/'+id+'/app.json'));
+  if (!about.trim()) throw Error('Missing description for '+id);
+  return {group:'SDK apps',name:title,about,href:'apps/'+id+'/',image:pictured ? image : '',tags:kits.join(' ')};
+});
 const sources = /** @type {const} */ ([
+  ['Build','Stellate SDK','Start with a kit and run your first example.','blob/next/docs/handbook/start.md'],
+  ['Build','AppKit examples','See how the standalone apps connect their controls to the engine.','tree/next/apps'],
+  ['Build','SPL','Learn to write songs and build tools inside the studio.','blob/next/ui/docs/spl.md'],
   ['Project','Stellate','Browse the public repository, including its README and build instructions.',''],
   ['Project','License','Read the MIT license for Stellate.','blob/next/LICENSE'],
   ['Project','Architecture','Follow the connections between the interface and the engine.','blob/next/docs/ARCHITECTURE.md'],
@@ -109,7 +122,7 @@ const pages = [
     ...library(['patches','gm'],i=>i.kind==='gm'?'General MIDI':i.family)]],
   ['composition','a composition tool','score','Start with a line, a chord or a pattern. Open a writing tool or try a transformation on your notes.',[...apps.filter(x=>x.group==='Writing'),...library(['mangles'],()=> 'Transformations')]],
   ['genre','a genre','genres','Search by style, place, instrument or tempo. Choose a genre to see its library card, then write a song in the studio.',allGenres],
-  ['app','an app','room','Open a studio in the browser. For the Mac, iOS and VST3 editions, see downloads.',apps],
+  ['app','an app','room','Play a standalone app built with the SDK, or step into a studio inside Stellate.',[...demos,...apps]],
   ['source','the source code','arrange','Explore Stellate on GitHub. The code links below follow the next branch.',sources],
 ];
 /** @param {string} key @param {string} group @param {string} href */
@@ -123,7 +136,7 @@ requireCards([
 if (!check) mkdirSync(file('site/media/apps'), {recursive:true});
 for (const {image} of apps) emit(image,readFileSync(file('ui/kit/shelf/'+image.slice('media/apps/'.length))));
 /** @param {string} href */
-const pathKey = href => href.slice(repo.length).replace(/^\//,'') || 'repository';
+const pathKey = href => href.startsWith('apps/') ? href : href.slice(repo.length).replace(/^\//,'') || 'repository';
 /** @param {string} name */
 function grid(name) {
   const groove = required(grooves.find(g=>g.name.toLowerCase()===name.toLowerCase()));
@@ -142,13 +155,15 @@ const directory = pages.map(([key,title],i)=>`<a href="find-${key}.html"><small>
 const labels = ['Effects','Beats','Synthesis','Voices','Instruments','Composition','Genres','Apps','Source'];
 const symbols = ['mixer','drum','curve','voice','keys','rows','audio','whole','link'];
 /** @param {string} current */
-const shortcuts = current => '<div class="shortcuts wrap" role="group" aria-label="Find">'+pages.map(([key,title],i)=>{
+const shortcuts = current => '<button class="pl-b find-toggle" hidden aria-expanded="false" aria-controls="shortcuts" data-web="find-toggle">Find</button><div id="shortcuts" class="shortcuts wrap" role="group" aria-label="Find">'+pages.map(([key,title],i)=>{
   const icon = Reflect.get(globalThis,'S88Plain').ICONS[required(symbols[i])];
   return `<a class="pl-b" data-kind="${key}" href="find-${key}.html" title="Find ${title}"${key===current?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${labels[i]}</a>`;
 }).join('')+'</div>';
 const home=read('site/index.html').replace(/<!-- shortcuts:start -->[\s\S]*?<!-- shortcuts:end -->/,'<!-- shortcuts:start -->'+shortcuts('')+'<!-- shortcuts:end -->');
 if (!home.includes('<!-- find:start -->')) throw Error('Missing homepage directory');
-emit('index.html',home.replace(/<!-- find:start -->[\s\S]*?<!-- find:end -->/,`<!-- find:start -->
+const previews = demos.map(({name,about,href,image})=>
+  `<a href="${href}">${image ? `<img src="${image}" width="870" height="600" loading="lazy" alt="">` : ''}<h3>${esc(name)}</h3><p>${esc(about)}</p></a>`).join('\n');
+emit('index.html',home.replace(/<!-- demos:start -->[\s\S]*?<!-- demos:end -->/, '<!-- demos:start -->'+previews+'<!-- demos:end -->').replace(/<!-- find:start -->[\s\S]*?<!-- find:end -->/,`<!-- find:start -->
 <section class="wrap section" id="find"><div class="eyebrow">Explore Stellate</div>
 <h2>What do you need<span>?</span></h2>
 <div class="directory">${directory}</div></section>
@@ -197,7 +212,7 @@ ${shortcuts(key)}
 <img src="media/${hero}.webp" alt="">
 </section>
 <div class="filters pl" hidden>
-<input type="search" placeholder="Search by name or keyword" aria-label="Search results">
+<input type="search" placeholder="Search" aria-label="Search results">
 <select aria-label="Category"><option value="">All categories</option>${groups.map(g=>'<option>'+esc(g)+'</option>').join('')}</select>
 <output aria-live="polite"></output><button class="pl-b" type="button">Reset</button>
 </div>

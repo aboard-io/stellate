@@ -6,12 +6,16 @@ import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
 
 const PHONE = !!process.env.PHONE, asked = process.argv.slice(2).filter(x => !/^https?:/.test(x));
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errors = [];
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+/** @type {string[]} */
+const errors = [];
 
 /** someone with a page of their own, who does lessons one after another */
 function beginner() {
   let page, glass, says = '', told = false;
+  /** @param {string} id */
   const k = id => page.locator(`[data-k="${id}"]:visible`).first();
+  /** @param {number} ms */
   const rest = ms => page.waitForTimeout(ms);
 
   // ---- the hand. What it presses must be in sight, with nothing over it
@@ -157,7 +161,7 @@ function beginner() {
   // ---- what several lessons ask for
   const tempo = n => async () => { await bar('tempo-menu', 'Tempo…'); await go(page.locator('.tempos .rg output').first()); assert.ok(says.includes(String(n))); await page.keyboard.type(String(n)); await page.keyboard.press('Enter'); await page.keyboard.press('Escape'); };
   const sound = (name, on, find = name) => async () => {
-    if (PHONE) { await go(k('instrument.menu')); assert.match(says, /Replace/); await go(page.locator('.pl-pop').getByText('Replace instrument…', { exact: true })); await go(page.locator('.finder input:visible').first()); }
+    if (PHONE && !await page.locator('.draw [data-k=sound]').count()) { await go(k('instrument.menu')); assert.match(says, /Replace/); await go(page.locator('.pl-pop').getByText('Replace instrument…', { exact: true })); await go(page.locator('.finder input:visible').first()); }
     else await press('Replace', page.locator('.draw [data-k=sound]'));
     await page.keyboard.type(find);
     await rest(700); // (the list is drawn again as it finds)
@@ -198,14 +202,14 @@ function beginner() {
 
   // ---- the lessons. Each step: its goal, what is pressed, and what the ring is round once Show me is pressed (hear looks for itself)
   const beats = [1, 5, 9, 13], eight = [...beats, 17, 21, 25, 29], notes = '[data-k=roll]';
-  const only = PHONE ? '[data-k=length]' : '[data-k=different]', bpm = PHONE ? '[data-k=song]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
+  const only = PHONE ? '[data-k=length]' : '[data-k=different]', bpm = PHONE ? '[data-k=song]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"], .draw [data-k=sound]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
   const drop = [
     ['Find the pulse', () => row('kick', 'Fill every beat'), '[data-k=rowmenu0]'],
     ['Hold a low A', () => hold(1, 4, low), notes],
     ['Hear the full beat', hear()],
     ['Shorten the opening', shorter, '[data-k=grip0]'],
     ['Make three parts', parts(2), add],
-    ['Take out the bass', async () => { await different(); await tap([2], low); await press('Remove'); }, only],
+    ['Take out the bass', async () => { await different(); await tap([2], low); if (PHONE) await press('Remove'); else await page.keyboard.press('Backspace'); }, only],
     ['Clear the kick row', async () => { await different(); await row('kick', 'Clear the row'); }, only],
     ['Build a snare roll', () => tap([...beats, 17, 19, 21, 23, 25, 26, 27, 28], 2), '[data-k=row1]'],
     ['Add open hats', async () => { await different(); assert.match(await k('row4').innerText(), /Club open/); await tap([3, 7, 11, 15, 19, 23, 27, 31], 5); }, only],

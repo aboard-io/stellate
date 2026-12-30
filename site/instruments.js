@@ -1,10 +1,29 @@
 // An orthographic camera on the Room's own instruments.
 siteReady.then(async () => {
   const stage = siteElement('.machine',HTMLElement);
+  // Leave the still in place on constrained connections and for reduced motion.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (('connection' in navigator && navigator.connection && typeof navigator.connection === 'object' &&
+      'saveData' in navigator.connection && navigator.connection.saveData) || !window.DecompressionStream) return;
+  if (reduced.matches) await new Promise(resolve=>reduced.addEventListener('change', resolve, {once:true}));
+  await new Promise(resolve=>{
+    const observer = new IntersectionObserver(([entry])=>{
+      if (entry?.isIntersecting) { observer.disconnect(); resolve(undefined); }
+    });
+    observer.observe(stage);
+  });
   const canvas = siteElement('canvas',HTMLCanvasElement, stage);
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!context || !window.DecompressionStream) return;
+  if (!context) return;
   const gl = context;
+  await new Promise((resolve,reject)=>{
+    const models = document.createElement('script');
+    models.src = 'models.js';
+    models.fetchPriority = 'low';
+    models.onload = resolve;
+    models.onerror = reject;
+    document.head.append(models);
+  });
   const zipped = Uint8Array.from(atob(roomModels.data), c => c.charCodeAt(0));
   const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
   const vertices = await new Response(stream).arrayBuffer();
@@ -86,7 +105,6 @@ siteReady.then(async () => {
       racks.append(img);
       return {img,x,y};
     });
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, time = 0, last = 0, request = 0;
   /** @param {number} x */
   function ease(x) {const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)}
@@ -97,11 +115,10 @@ siteReady.then(async () => {
     racks.style.opacity=String(rackMix);
     if(rackMix>0) {
       const zoom=ease((t-14.5)/7);
-      const size=.83*Math.pow(.217,zoom);
+      const size=Math.pow(.217,zoom);
       tiles.forEach(({img,x,y},i)=>{
         const scale=i===0?1:ease((zoom-.71*Math.sqrt(i/24))/.27);
-        img.style.width=(size*100)+'%';
-        img.style.transform='translate(-50%,-50%) translate('+x*109+'%,'+y*109+'%) scale('+scale+') rotateY('+15*Math.sin(t*.98+i)+'deg)';
+        img.style.transform='translate(-50%,-50%) scale('+size+') translate('+x*109+'%,'+y*109+'%) scale('+scale+') rotateY('+15*Math.sin(t*.98+i)+'deg)';
       });
     }
     if(rackMix===1) return;
@@ -126,11 +143,13 @@ siteReady.then(async () => {
       gl.drawArrays(gl.TRIANGLES,start,end-start);
     });
   }
+  const film = siteElement('video',HTMLVideoElement);
+  film.addEventListener('pause',resume);
   /** @param {number} now */
   function frame(now) {
     request=0;
-    if (!visible || document.hidden || reduced.matches) return;
-    if (last && now-last<32) return schedule();
+    if (!visible || !film.paused || document.hidden || reduced.matches) return;
+    if (last && now-last<15) return schedule();
     if (last) time+=Math.min(.1,(now-last)/1000);
     last=now;draw();schedule();
   }
