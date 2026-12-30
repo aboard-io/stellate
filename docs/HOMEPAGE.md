@@ -48,15 +48,15 @@ The tempo control on the homepage edits the starting value in the displayed SPL.
 
 ## Media
 
-The four buttons under the hero play short, independent excerpts from the film mix. The files in `site/media/listen/` are stereo AAC in M4A containers. Serve them as `audio/mp4`. Take the piano, guitars, drop and choir from bars 4, 32, 24 and 64 of the film respectively, counting from zero. The guitars last four bars. The others last eight. Fade the edges. The page requests each excerpt on first play.
+The four buttons under the hero play short, independent excerpts from the film mix. The files in `site/media/listen/` are stereo AAC in M4A containers. Serve them as `audio/mp4`. Take the piano, guitars, drop and choir from bars 4, 40, 24 and 68 of the film respectively, counting from zero. The guitars last four bars. The drop lasts sixteen bars and the piano and choir each last eight. Fade the edges. The page requests each excerpt on first play.
 
 The hero loops from the concert grand to a selection of distinct Room instruments and then the rack gallery. Regenerate the geometry with `node tools/site-instruments.mjs` and commit `site/models.js` when the instruments change. The animation reuses the rack directory previews and stops for reduced motion. The rainbow badge in `site/mark.svg` uses the eight bars of the original [app icon](../tools/icons/app.mjs).
 
-The film uses Stellate’s [included Mozart score](../ui/spl/scores/mozart-alla-turca.spl). A held chord precedes the arranger. Both robot hands use the second piano pattern. The synth sequence uses Hundred, Acid Box, Taproot, Eurorack, Vespers, West, Walnut and Spindrift. Tiny Opera’s display follows the vocal score over a continuous drone. The final collision uses two copies of the Room piano in Blender.
+The film uses Stellate’s [included Mozart score](../ui/spl/scores/mozart-alla-turca.spl). A held chord precedes the arranger. Both robot hands use the second piano pattern. The synth sequence uses Hundred, Acid Box, Taproot, Eurorack, Vespers, West, Walnut and Spindrift. Tiny Opera’s display follows the vocal score after a short harpsichord phrase. The final collision uses two copies of the Room piano in Blender.
 
 ## Keeping the player in sync
 
-The 50 fps cut runs for 86 bars of 2/4 at 126 BPM. The opening chord is bar zero. Compute each cut from its absolute bar with `Math.round(bar * 120 / 126 * 50) / 50` seconds to avoid accumulating rounding errors. The first notes start at bar 4. The kick and bass enter on bar 24. The racks and the eight Room models switch every measure beginning at bars 36 and 48. The collision lands at bar 82.
+The 50 fps cut runs for 88 bars of 2/4 at 126 BPM. The opening chord is bar zero. Compute each cut from its absolute bar with `Math.round(bar * 120 / 126 * 50) / 50` seconds to avoid accumulating rounding errors. The first notes start at bar 4. The kick and bass enter on bar 24 and continue through bar 39. The racks and the eight Room models switch every measure beginning at bars 44 and 56. Cut from notation to the approaching pianos at bar 82.5. The final chord starts at bar 83 and the collision lands on its release at 83.5.
 
 Keep the chapter buttons in [index.html](../site/index.html) aligned to the cuts. Force a keyframe at each chapter. Update the film URL version, timestamps, audio previews, credits and test together when recutting.
 

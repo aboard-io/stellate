@@ -19,11 +19,11 @@ try {
   const cues = await page.locator('.chapters button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.time)));
   // Match each marker to the first rendered frame of the measure in the 2/4 cut.
   const seconds = bar => Math.round(bar * 120 / 126 * 50) / 50;
-  assert.deepEqual(cues,[0,8,12,24,28,32,36,44,48,56,60,64,72,80].map(seconds));
+  assert.deepEqual(cues,[0,8,12,24,28,40,44,52,56,64,68,76,82.5].map(seconds));
   if (await page.locator('video').evaluate(v=>v.canPlayType('video/mp4; codecs="avc1.640028"'))) {
     await page.locator('video').evaluate(v=>{v.preload='metadata';v.load();});
     await page.waitForFunction(()=>document.querySelector('video').duration>0);
-    assert(Math.abs(await page.locator('video').evaluate(v=>v.duration)-seconds(86)) < .04);
+    assert(Math.abs(await page.locator('video').evaluate(v=>v.duration)-seconds(88)) < .04);
   }
   const sounds = page.locator('[data-audio]');
   assert.equal(await sounds.count(),4);
