@@ -30,7 +30,94 @@ const items = (g, t, el) => {
 };
 /** a track whose sound sings: its panel is ui/daw-singer.js, which loads when one is looked at */
 const singing = (t) => S().tracks[t]?.mode < 3 && A.W.sings(S().tracks[t]) && !window.S88Hosts?.at(S(), t);
-window.S88DawVoice = { ...window.S88DawVoice, items, singing };
+const MONITORS = ['OFF', 'AUTO', 'IN'];
+/** @typedef {{ U: { t: number, tab: string, shut: boolean, toSounds?: (t: number) => void }, G?: { pick?: (label: string, choices: string[], value: number, on: (v: number) => void) => Node }, nice: (s: string) => string, color: (t: number) => string, act: (id: string, args: Record<string, unknown>, merge?: string) => unknown, paint: () => void, enter?: (where: string) => void }} RecGlue */
+/** the Devices / Voice cards of a track that holds only recordings (mode === 4)
+ * @param {RecGlue} g
+ * @param {number} t */
+function recordings(g, t) {
+  const tr = S().tracks[t];
+  if (!tr || tr.mode !== 4) return [];
+  const clips = Array.isArray(tr.clips) ? tr.clips : [];
+  const sel = clamp(A.U.audio?.clip ?? 0, 0, Math.max(0, clips.length - 1));
+  const cur = clips[sel] || null;
+  const name = g.nice(tr.name);
+  /** @param {string} id @param {Record<string, unknown>} [args] @param {string} [merge] */
+  const act = (id, args, merge) => { A.U.track = t; return g.act(id, args || {}, merge); };
+  /** @param {string} words @param {string} k @param {() => void} go @param {Record<string, unknown>} [o] */
+  const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words);
+  /** @param {number} i */
+  const openClip = i => {
+    const prev = A.U.audio;
+    A.U.audio = prev ? { ...prev, clip: i } : { sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1, clip: i };
+    g.U.t = A.U.track = t;
+    g.U.tab = 'notes';
+    g.U.shut = false;
+    g.paint();
+  };
+  /** @param {{ name?: string, at?: number, rev?: number, mute?: number, gain?: number, pitch?: number, comp?: string }} cl @param {number} i */
+  const clipName = (cl, i) => cl.name || msg('recording-clip') + ' ' + Units.number(i + 1);
+  const body = () => {
+    if (!clips.length) {
+      return h('div', { class: 'ly rec-empty' },
+        h('p', { class: 'ly-say' }, msg('daw-this-row-plays-recordings')),
+        h('p', { class: 'ly-say' }, msg('recording-press-record-or-drop-a-sound')),
+        h('div', { class: 'rec-acts' },
+          g.enter && btn(msg('daw-record-and-edit'), 'rec.room', () => g.enter?.('room:recording')),
+          g.U.toSounds && btn(msg('daw-change-the-sound'), 'rec.replace', () => g.U.toSounds?.(t), { class: 'pl-b pl-q' })));
+    }
+    const list = h('ol', { class: 'ly-list rec-list', 'data-scroll': 'recs' + t }, clips.map((cl, i) => {
+      const bar = Math.floor((cl.at || 0) / 16) + 1;
+      return h('li', { class: i === sel ? 'on' : '' },
+        h('button', { type: 'button', class: 'rec-row', 'data-k': 'rec.clip.' + i, 'aria-current': i === sel ? 'true' : null, onclick: () => openClip(i) },
+          h('span', { class: 'ly-name' }, h('b', null, clipName(cl, i)), h('small', null, msg('voice-bar', { bar }))),
+          cl.rev && h('span', { class: 'ly-vtag' }, msg('clips-backwards')),
+          cl.mute && h('span', { class: 'ly-vtag' }, msg('clips-silent')),
+          icon('fwd', 12)));
+    }));
+    return h('div', { class: 'ly' },
+      h('p', { class: 'ly-say' }, msg('track-clips-of', { name }) + ' · ' + Units.number(clips.length)),
+      list,
+      h('div', { class: 'rec-acts' },
+        btn(msg('track-open-clip'), 'rec.open', () => openClip(sel)),
+        g.U.toSounds && btn(msg('daw-change-the-sound'), 'rec.replace', () => g.U.toSounds?.(t), { class: 'pl-b pl-q' })));
+  };
+  const controls = [];
+  if (cur && !cur.comp && window.S88Controls?.control) {
+    const c = g.color(t);
+    controls.push(
+      window.S88Controls.control({ id: 'rec.gain.' + t + '.' + sel, k: 'rec.gain', label: msg('recording-level'),
+        value: cur.gain || 0, min: -24, max: 12, def: 0, mid: 0, step: 0.1, color: c,
+        format: (/** @type {number} */ v) => Units.db(v, { upTo: 1, sign: true }),
+        set: (/** @type {number} */ v, /** @type {string} */ id) => act('clip.set', { k: sel, set: { gain: Math.round(v * 10) / 10 } }, id), done: g.paint }),
+      window.S88Controls.control({ id: 'rec.pitch.' + t + '.' + sel, k: 'rec.pitch', label: msg('recording-pitch'),
+        value: cur.pitch || 0, min: -24, max: 24, def: 0, mid: true, step: 1, color: c,
+        format: (/** @type {number} */ v) => Units.semitones(Math.round(v), { sign: true }),
+        set: (/** @type {number} */ v, /** @type {string} */ id) => act('clip.set', { k: sel, set: { pitch: Math.round(v) } }, id), done: g.paint }),
+      fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!cur.rev), 'aria-label': msg('clips-backwards'), 'data-k': 'rec.rev', onclick: () => { act('clip.reverse', { k: sel }); g.paint(); } }, h('i')), msg('clips-backwards')),
+      fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!cur.mute), 'aria-label': msg('clips-silent'), 'data-k': 'rec.mute', onclick: () => { act('clip.mute', { k: sel }); g.paint(); } }, h('i')), msg('clips-silent'))
+    );
+  }
+  controls.push(fld(h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!tr.arm), 'aria-label': msg('track-arm', { name }), 'data-k': 'rec.arm', onclick: () => { act('io.track.arm', { t, value: !tr.arm }); g.paint(); } }, h('i')), msg('recording-record')));
+  if (g.G?.pick) {
+    const mon = MONITORS.indexOf(String(tr.monitor || 'AUTO').toUpperCase());
+    controls.push(g.G.pick(msg('recording-hear-yourself'), [msg('parts-off'), msg('parts-auto'), msg('recording-input')], mon < 0 ? 1 : mon, (/** @type {number} */ v) => { act('io.track.monitor', { t, value: MONITORS[v] || 'AUTO' }); g.paint(); }));
+  }
+  const acts = [
+    g.enter && btn(msg('daw-record-and-edit'), 'recs', () => g.enter?.('room:recording')),
+    g.U.toSounds && btn(msg('dev-replace'), 'sound', () => g.U.toSounds?.(t), { class: 'pl-b pl-q', title: msg('dev-replace-instrument') })
+  ].filter(Boolean);
+  return [{
+    id: 'recordings' + t,
+    name,
+    icon: window.S88SynthIcons?.of(tr).id || 'audio',
+    cls: 'inst lyr rec-card',
+    actsW: 210,
+    acts,
+    sections: [{ w: [4, 5, 6], fits: true, body, list: controls }]
+  }];
+}
+window.S88DawVoice = { ...window.S88DawVoice, items, singing, recordings };
 
 window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = S().tracks[t]; if (!tr || singing(t)) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand;
