@@ -434,7 +434,7 @@ test('jam: the only step, refused twice, is still there',async()=>{
 });
 test('the modules of a rack can be changed without a sound of their own',async()=>{
   await init(3);
-  const song=O.clone(M.song), check=(id)=>{
+  const song=O.clone(M.song), check=(/** @type {string} */ id)=>{
     song.tracks[1].units={[id]:{mode:0,shuffle:0}};
     return S.checkOp(song,O.set(['tracks',1,'units',id,'shuffle'],12));
   };
