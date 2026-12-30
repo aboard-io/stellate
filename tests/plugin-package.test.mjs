@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { refused, refusedFile, replace } from '../tools/out-folder.mjs';
-import { notices, settle, taken } from '../tools/package_mac_vsts.mjs';
+import { downloadPage } from '../plugins/installer/page.mjs';
+import { FORMATS, notices, settle, taken } from '../tools/package_mac_vsts.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -26,12 +27,45 @@ test('a new package takes the place of an old one, and of nothing else', () => {
 test('the licences of the bodies\' engine travel with the page and with the plug-ins', () => {
   const plain = (/** @type {string} */ t) => t.replace(/^ \* ?/gm, '').replace(/\s+/g, ' ').trim(), read = (/** @type {string} */ f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), box = 'third_party/box3d/';
   const own = [read(box + 'LICENSE'), /Copyright \(c\) 2023-2025[^]*?(?=\*\/)/.exec(read(box + 'src/verstable.h'))?.[0], /Copyright[^]*?(?= \*\/)/.exec(read(box + 'src/qsort.h'))?.[0]];
-  const juce = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-juce-')), was = fs.readFileSync;
-  try { // (JUCE itself is not here: any file of its own reads as one word)
-    fs.readFileSync = /** @type {any} */ ((/** @type {any} */ f, /** @type {any} */ o) => String(f).startsWith(juce) ? 'theirs' : was(f, o));
-    const packed = plain(notices(juce).parts.map((/** @type {string[]} */ q) => q[1]).join('\n')), page = plain(read('ui/CREDITS.txt'));
-    for (const t of own) { assert(t && t.length > 900); assert(page.includes(plain(t)), 'ui/CREDITS.txt: ' + t.slice(0, 60)); assert(packed.includes(plain(t)), 'the plug-ins: ' + t.slice(0, 60)); }
-  } finally { fs.readFileSync = was; fs.rmSync(juce, { recursive: true, force: true }); }
+  const packed = plain(notices().parts.map((/** @type {string[]} */ q) => q[1]).join('\n')), page = plain(read('ui/CREDITS.txt'));
+  for (const t of own) { assert(t && t.length > 900); assert(page.includes(plain(t)), 'ui/CREDITS.txt: ' + t.slice(0, 60)); assert(packed.includes(plain(t)), 'the plug-ins: ' + t.slice(0, 60)); }
+  for (const f of ['clap/LICENSE', 'clap-wrapper/LICENSE', 'AudioUnitSDK/LICENSE.txt', 'vst3sdk/LICENSE.txt'])
+    assert(packed.includes(plain(read('third_party/' + f).replace(
+      'Copyright [yyyy] [name of copyright owner]', 'Copyright (c) 2000-2025 Apple Inc. All rights reserved.'))));
+});
+
+test('the Apache notices identify the right holders and contain no template', async () => {
+  const {pluginCredits}=await import('../tools/credits.mjs');
+  /** @type {{id:string,text:string,licenseText:string}[]} */
+  const entries=pluginCredits(ROOT);
+  const ara=entries.find(e=>e.id==='ara'), au=entries.find(e=>e.id==='AudioUnitSDK');
+  assert(ara && au);
+  assert(!String(ara.text).includes('AudioUnitSDK'));
+  assert.match(ara.licenseText,/Celemony Software GmbH/);
+  assert.match(au.licenseText,/2000-2025 Apple Inc\. All rights reserved\./);
+  for (const entry of [ara,au]) assert.match(entry.licenseText,/Apache License[^]*END OF TERMS AND CONDITIONS/);
+  const {licenseText}=await import('../tools/package_mac_vsts.mjs');
+  assert(!/\[yyyy\]|\[name of copyright owner\]/i.test(licenseText()));
+});
+
+test('the disk gives the notices a separate icon with or without source',async()=>{
+  const {diskPositions}=await import('../tools/package_mac_vsts.mjs');
+  for (const source of [true,false]) {
+    const positions=diskPositions(source);
+    assert('Licenses.txt' in positions);
+    const xs=Object.values(positions).map(([x])=>x).sort((a,b)=>a-b);
+    assert.equal(xs.length,source?4:3);
+    assert(xs.every((x,i)=>x>=48 && x<=632 && (!i || x-Number(xs[i-1])>=96)));
+  }
+});
+
+test('one disk image, with or without bundled source', () => {
+  assert.deepEqual(FORMATS.map(f => f.ext), ['clap', 'vst3', 'component', 'app']);
+  const disk = { file: 'plug.dmg', bytes: 1000 }, page = { disk, version: '1', plugins: [] };
+  assert.doesNotMatch(downloadPage({ ...page, source: null }), /Source code|AGPL|JUCE/);
+  const html = downloadPage({ ...page, source: { file: 'source.zip', bytes: 123 } });
+  assert.match(html,/Source code is included/);
+  assert.equal(html.match(/ download>/g)?.length,1);
 });
 
 test('nothing is built over the source, even where a build says a folder is its own', () => {
@@ -49,4 +83,17 @@ test('the file a build leaves beside its folder is written over nothing but its 
     fs.rmSync(at); fs.mkdirSync(at); assert.notEqual(refusedFile(ROOT, at, ours), '');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const code = fs.readFileSync(path.join(ROOT, 'tools/build.mjs'), 'utf8'); assert.match(code, /refusedFile\(root, beside/); assert(!/writeFileSync/.test(code), 'the build writes it by replace');
+});
+
+test('the native licence file includes shipped code, banks and learned sounds', async ()=>{
+  const {pluginCredits}=await import('../tools/credits.mjs');
+  /** @type {{id:string,licenseText:string}[]} */
+  const credits=pluginCredits(ROOT);
+  const {mit,parts}=notices();
+  const text=[mit,...parts.flat()].join('\n');
+  for(const term of ['Frank Wen','VocalSet 1.2','CMU ARCTIC','TinySOL','MTG','ChoraleBricks','This voice is free for use','creativecommons.org/licenses/by/4.0/'])
+    assert(text.includes(term),term);
+  for(const id of ['fmt','psl','ara','fluent']) assert(credits.some(e=>e.id===id),id);
+  assert(!credits.some(e=>e.id==='mts-esp'));
+  for(const c of credits) assert(text.includes(c.licenseText),c.id);
 });

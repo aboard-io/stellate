@@ -69,8 +69,14 @@ function make(gl) {
   const groups = new Map(), texIds = new WeakMap(); let numbers = 0, texSeq = 0, text = null, high = 0, data = new Float32Array(0), age = 0;
   const texKey = t => { if (!t) return ''; let id = texIds.get(t); if (!id) texIds.set(t, id = ++texSeq); return ' @' + id; };
 
+  /** @param {{version:number,slots:Map<string,{mesh:{in:Set<unknown>}}>}} g */
+  const clearSlots = g => {
+    g.version++;
+    for (const s of g.slots.values()) s.mesh.in.delete(g);
+    g.slots.clear();
+  };
   const mesh = shape => {
-    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) { g.slots.clear(); g.version++; } own.in.clear(); } };
+    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) clearSlots(g); } };
     // Fixed-capacity vector displays. The indices and stroke normals stay
     // put. Only the occupied part of the vertex buffer needs rewriting.
     if (shape.strokes) {
@@ -103,7 +109,7 @@ function make(gl) {
 
   /** all the parts of a group as one mesh, each corner marked with its part's number */
   const build = g => {
-    const list = [...g.slots.values()], corners = list.reduce((n, s) => n + s.mesh.v.length / 8, 0), edges = list.reduce((n, s) => n + s.mesh.i.length, 0);
+    const list = [...g.slots.values()].filter(s => !s.spare), corners = list.reduce((n, s) => n + s.mesh.v.length / 8, 0), edges = list.reduce((n, s) => n + s.mesh.i.length, 0);
     const v = new Float32Array(corners * CORNER), idx = new Uint32Array(edges); let at = 0, to = 0;
     for (const entry of list) {
       const { mesh:m, slot } = entry;
@@ -121,15 +127,16 @@ function make(gl) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.edges); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
     g.n = edges; g.built = g.slots.size;
   };
-  const drop = g => { g.version++; for (const s of g.slots.values()) s.mesh.in.delete(g); if (g.vao) { gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.corners); gl.deleteBuffer(g.edges); } };
+  const drop = g => { clearSlots(g); g.ones.clear(); if (g.vao) { gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.corners); gl.deleteBuffer(g.edges); } };
 
+  const packed = new Float32Array(NUMBERS);
   let previous = [], dirty = new Uint8Array(0);
   const set = (solids, clear) => {
     ++age; const put = [];
     for (const g of groups.values()) { g.ones.clear(); if (!g.slots.size) g.built = -1; }
     for (const s of solids) {
       const saved = s.batch;
-      if (saved && saved.version === saved.group.version && saved.groups === groups) {
+      if (s.fixed && saved && saved.version === saved.group.version && saved.groups === groups) {
         const g = saved.group;
         g.age = age;
         if (!g.ones.has(saved.who)) {
@@ -144,21 +151,37 @@ function make(gl) {
       // A cast shares one draw but each singer has different meshes. Put
       // them side by side in the batch, keeping own.id for hit testing.
       const who = own && !own.batch ? own.one : 0; let one = g.ones.get(who); if (!one) g.ones.set(who, one = { at: g.ones.size, times: new Map() });
-      const nth = one.times.get(m) || 0, name = m.number + '.' + nth; one.times.set(m, nth + 1);
+      // A keyboard shares its group with other moving parts. Count mesh
+      // occurrences even on a hit (a missing key renumbers its neighbours).
+      const nth = one.times.get(m) || 0;
+      one.times.set(m, nth + 1);
+      if (s.joint && saved && saved.group === g && saved.version === g.version &&
+          saved.nth === nth && saved.who === who) {
+        saved.one = one;
+        g.age = age;
+        put.push(saved);
+        continue;
+      }
+      const name = m.number + '.' + nth;
       let part = g.slots.get(name);
       if (!part) { // (of what comes one after another, scratches or drops, room is kept for as many again, so that it is not all built anew for each)
-        m.in.add(g); for (let k = nth; k < (own?.batch || nth < 8 ? nth + 1 : nth * 2); ++k) g.slots.set(m.number + '.' + k, { mesh: m, slot: g.slots.size });
+        // Preserve the slot numbers used for grain and colour, but never
+        // submit spare triangles for a keyboard of known size.
+        m.in.add(g); for (let k = nth; k < (own?.batch || nth < 8 ? nth + 1 : nth * 2); ++k) g.slots.set(m.number + '.' + k, { mesh: m, slot: g.slots.size, spare: (s.joint || own?.exact) && k !== nth });
         part = g.slots.get(name);
       }
+      if (part.spare) { part.spare = false; g.built = -1; }
       if (own?.batch) { g.compact = true; part.age = age; }
       g.tex = tex; g.age = age;
-      const item = { group:g, one, slot:part.slot, s, who, groups, version:g.version };
-      if (s.fixed && !own?.batch) s.batch = item;
+      const item = { group:g, one, slot:part.slot, s, who, groups, version:g.version, nth };
+      if ((s.joint || s.fixed) && !own?.batch) s.batch = item;
       put.push(item);
     }
     let base = 0;
     for (const [key, g] of groups) {
       if (g.age !== age) { if (age - g.age > 600) { drop(g); groups.delete(key); } continue; } // (not seen for some ten seconds)
+      // Cached rows retain their instance index, but counts are frame-local.
+      for (const one of g.ones.values()) one.times.clear();
       // Retire replaced costumes and detail levels. Leaving zero-size
       // instances in this batch would still submit their triangles.
       if (g.compact) {
@@ -184,7 +207,7 @@ function make(gl) {
     for (let i = 0; i < put.length; i++) {
       const item = put[i], g = item.group;
       const offset = (g.base + item.one.at * g.stride + item.slot) * NUMBERS;
-      if (stable && (previous[i].offset !== offset || item.s.fixed && previous[i] !== item)) stable = false;
+      if (stable && (previous[i].offset !== offset || (item.s.fixed || item.s.joint) && previous[i] !== item)) stable = false;
       item.offset = offset;
     }
     previous = put;
@@ -194,17 +217,28 @@ function make(gl) {
     for (const item of put) {
       const one = item.one.at, slot = item.slot, s = item.s, o = item.offset;
       if (stable) {
-        if (item.matrix === s[1] && item.colour === s[3] && item.glow === s[4]) continue;
-        dirty[Math.floor(o/pitch)] = dirty[Math.floor((o+NUMBERS-1)/pitch)] = 1;
-        data[o+17] = data[o+18] = data[o+19] = 0;
+        if (item.revision === s.revision && item.matrix === s[1] && item.colour === s[3] && item.glow === s[4] &&
+            item.material === s[2] && item.how === s[7]) continue;
       }
       const [m,M,mat,col,glow,,own,how] = s;
-      for (let r = 0; r < 3; ++r) for (let c = 0; c < 4; ++c) data[o + r * 4 + c] = M[c * 4 + r];
-      data[o + 12] = col[0]; data[o + 13] = col[1]; data[o + 14] = col[2]; data[o + 15] = mat; data[o + 16] = glow;
-      if (how) { data[o + 17] = how[0] || 0; data[o + 18] = how[1] || 0; data[o + 19] = how[2] || 0; }
-      const long = [0, 1, 2].map(k => m.size[k] * Math.hypot(M[k * 4], M[k * 4 + 1], M[k * 4 + 2]));
-      const a = long[0] >= long[1] && long[0] >= long[2] ? 0 : long[1] >= long[2] ? 1 : 2, b = (a + 1) % 3, c = (a + 2) % 3; data[o + 20] = a; data[o + 23] = long[b] >= long[c] ? b : c; data[o + 21] = (slot * 7 + one * 3) % 61; data[o + 22] = own?.id ?? -1;
-      if (s.fixed) {
+      for (let r = 0; r < 3; ++r) for (let c = 0; c < 4; ++c) packed[r * 4 + c] = M[c * 4 + r];
+      packed[12] = col[0]; packed[13] = col[1]; packed[14] = col[2]; packed[15] = mat; packed[16] = glow;
+      packed[17] = how?.[0] || 0; packed[18] = how?.[1] || 0; packed[19] = how?.[2] || 0;
+      const x = m.size[0]*Math.hypot(M[0],M[1],M[2]), y = m.size[1]*Math.hypot(M[4],M[5],M[6]), z = m.size[2]*Math.hypot(M[8],M[9],M[10]);
+      const a = x >= y && x >= z ? 0 : y >= z ? 1 : 2;
+      packed[20] = a;
+      packed[23] = a === 0 ? (y >= z ? 1 : 2) : a === 1 ? (z >= x ? 2 : 0) : (x >= y ? 0 : 1);
+      packed[21] = (slot * 7 + one * 3) % 61; packed[22] = own?.id ?? -1;
+      // Ordinary parts may share a texture line with the keys. Compare
+      // at texture precision before dirtying their neighbours.
+      let j = 0;
+      if (stable) while (j < NUMBERS && packed[j] === data[o+j]) j++;
+      if (j < NUMBERS) {
+        data.set(packed, o);
+        dirty[Math.floor(o/pitch)] = dirty[Math.floor((o+NUMBERS-1)/pitch)] = 1;
+      }
+      if (s.fixed || s.joint) {
+        item.revision = s.revision; item.material = mat; item.how = how;
         item.matrix = M; item.colour = col; item.glow = glow;
       }
     }
@@ -232,7 +266,7 @@ function make(gl) {
       draw(() => gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0, g.ones.size), g.tex);
     }
   };
-  return { mesh, set, each, end() { for (const g of groups.values()) drop(g); groups.clear(); if (text) gl.deleteTexture(text); text = null; high = 0; } };
+  return { mesh, set, each, end() { previous = []; for (const g of groups.values()) drop(g); groups.clear(); if (text) gl.deleteTexture(text); text = null; high = 0; } };
 }
 
 /** what is drawn is counted, for the tests and for whoever adds a thing */

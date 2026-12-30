@@ -15,7 +15,6 @@ const U = window.S88State.U;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const N = 4;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-const songId = () => window.S88Doc.standing().song;
 /** loop k as the engine says it @param {number} k @returns {LoopState} */
 A.loopOf = k => M.looper.loops[k] || M.looper.loops[0];
 /** the loop a command acts on: its k, else the selected one @param {CommandArgs} a */
@@ -27,20 +26,16 @@ const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k:
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */
 const withInput = async (k, act) => {
-  const song = songId(), internal = M.song.loss?.[k]?.on;
-  let ok = true;
-  if (!internal && M.audioInput) {
-    try { ok = !!(await M.audioInput(true)); }
-    catch { ok = false; }
-  }
-  if (song !== songId()) return null;
-  if (!ok) {
+  const internal = M.song.loss?.[k]?.on, play = () => M.loop(k, act);
+  const ok = internal ? await play() : await M.mic.start('loop', play);
+  if (ok === 'cancelled') return null;
+  if (ok === 'denied') {
     if (!M.looper.inputMissing) Host.say(msg('deck-missing'));
     M.looper.inputMissing = true;
     return null;
   }
   if (!internal) M.looper.inputMissing = false;
-  if (!await M.loop(k, act)) Host.say(msg('deck-empty'));
+  if (!ok) Host.say(msg('deck-empty'));
   return null;
 };
 /** @param {number} k @param {string} act */
@@ -345,7 +340,20 @@ C.defs('looper', [
     gen: (c, r) => ({ value: rnd(r, 120) }), run: (c, a) => { const v = Math.max(-1, Math.min(119, a.value | 0)); M.looper.cc = v; M.loopCc(v); } },
   { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, whyNot:'Use Monitor in Loss Studio', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
     tip: () => (M.looper.monitor ? 'The input plays at its own level' : 'Hear the input at its own level'), gen: () => ({}),
-    run: () => Promise.resolve(!M.looper.monitor && M.audioInput ? M.audioInput(true) : true).then(() => { M.looper.monitor = !M.looper.monitor; M.loopIo({ monitor: M.looper.monitor ? 1 : 0 }); return null; }) },
+    run: async () => {
+      if (M.looper.monitor) {
+        M.looper.monitor = false;
+        M.loopIo({ monitor: 0 });
+        M.mic.check();
+      } else {
+        const ok = await M.mic.start('monitor', () => {
+          M.looper.monitor = true;
+          return M.loopIo({ monitor: 1 });
+        });
+        if (ok === 'denied') Host.say(msg('deck-missing'));
+      }
+      return null;
+    } },
   { id: 'loop.trim', writes: [], args: { value: 'num' }, label: 'TRIM', noIcon: 'a number', tip: () => 'Loops earlier (+) or later, in ms. Now ' + ((M.looper.late || 0) | 0) + ' ms early',
     get: () => (M.looper.trim || 0) | 0, range: { min: -100, max: 100, step: 1, def: 0 }, gen: (c, r) => ({ value: rnd(r, 41) - 20 }),
     run: (c, a) => { const v = Math.max(-100, Math.min(100, Math.round(+a.value || 0))); M.looper.trim = v; M.loopIo({ trim: v });

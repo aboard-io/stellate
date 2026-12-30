@@ -47,11 +47,14 @@ assert(donors.masterRack.includes('GlueCompressor'), 'master rack donor loaded')
 
 for (const file of songs) {
   const song = JSON.parse(readFileSync(new URL('../ui/songs/' + file, import.meta.url), 'utf8'));
-  const res = await S88ToAls.exportAls(song, { donors });
+  const res = await S88ToAls.exportAls(song, { donors, devices: 'native' });
   assert(res.bytes.length > 1000, file + ' gzip bytes non-empty');
   assert.equal(res.bytes[0], 0x1f, file + ' gzip magic 0x1f');
   assert.equal(res.bytes[1], 0x8b, file + ' gzip magic 0x8b');
   const round = gunzipSync(res.bytes).toString('utf8');
+  const audioCount = song.tracks.filter((/** @type {{mode:number}} */ t) => t.mode === 4).length;
+  assert.equal((round.match(/<AudioTrack Id="/g) || []).length, audioCount, file + ' audio tracks');
+  assert.equal((round.match(/<MidiTrack Id="/g) || []).length, res.tracks - audioCount, file + ' MIDI tracks');
   assert.equal(round, res.xml, file + ' gzip round-trips XML exactly');
 
   const expectedNotes = res.score.boxes.reduce((sum, b) => sum + b.lanes.reduce((s, l) => s + l.notes.length, 0), 0);
@@ -97,7 +100,7 @@ for (const file of songs) {
   assert.equal(new Set(dmap.slice(0, 16)).size, 16, '16 distinct Drum Rack pitches');
   assert(dmap.slice(0, 16).every(p => p >= 36 && p <= 51), 'all 16 pads inside C1..D#2 (36..51)');
 
-  const res = await S88ToAls.exportAls(synthSong, { donors });
+  const res = await S88ToAls.exportAls(synthSong, { donors, devices: 'native' });
   const expectedNotes = res.score.boxes.reduce((sum, b) => sum + b.lanes.reduce((s, l) => s + l.notes.length, 0), 0);
   const g = await runStellateGates(res.bytes, { expectedTracks: res.tracks, expectedNotes });
   assert(g.ok, 'synthetic Free-Form .als gates failed: ' + JSON.stringify(g.results.filter(r => !r.ok)));
@@ -115,7 +118,7 @@ for (const file of songs) {
   const waltz = { name: 'WALTZ', bpm: 100, meter: { num: 3, den: 4 }, tempo: [{ bar: 0, bpm: 100, to: 'HOLD' }, { bar: 3, bpm: 150, to: 'HOLD' }],
     tracks: [{ name: 'GTR', mode: 0, level: 80, pan: 0, patch: { ops: [{ type: 'GUITAR' }] }, patterns: [{ name: 'A', len: 48, notes: [{ s: 0, n: 52, l: 4, v: 90 }, { s: 44, n: 40, l: 8, v: 90 }] }] }],
     scenes: [{ id: 's1', name: 'ONE', pats: [0] }, { id: 's2', name: 'REST', pats: [-1] }], sections: [{ scene: 's1', bars: 3 }, { scene: 's1', bars: 3 }, { scene: 's2', bars: 3 }, { scene: 's1', bars: 3 }] };
-  const res = await S88ToAls.exportAls(waltz, { donors }), views = S88Als.paceView(res.score.boxes);
+  const res = await S88ToAls.exportAls(waltz, { donors, devices: 'native' }), views = S88Als.paceView(res.score.boxes);
   assert.deepEqual(res.score.tempoSegs, [{ at: 0, bpm: 100 }, { at: 12, bpm: 150 }]);
   assert.deepEqual(views.map(v => [v.beat0, v.beats].map(x => Math.round(x * 1e3) / 1e3)), [[0, 12], [12, 12], [36, 12]], 'a section begins where its tempo does, after a silent one too');
   const arrangement = [...res.xml.matchAll(/<ArrangerAutomation>\s*<Events>([\s\S]*?)<\/Events>/g)].map(m => m[1]).find(x => x.includes('<MidiClip '));
@@ -124,7 +127,7 @@ for (const file of songs) {
   assert.deepEqual([...arrangement.matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(m => [m[1], m[2]].map(x => Math.round(x * 1e3) / 1e3)), [[11, 2], [23, 2], [0, 1], [12, 1], [11, 1], [0, 1]]);
   console.log('ok   three-four keeps one clock, and a string rings over a section\'s end');
   // a silent section ends the song: the string rings into it. And an early first note sounds before its section, swung ones late
-  const arranged = async song => { const { xml } = await S88ToAls.exportAls(song, { donors }), a = [...xml.matchAll(/<ArrangerAutomation>\s*<Events>([\s\S]*?)<\/Events>/g)].map(m => m[1]).find(x => x.includes('<MidiClip ')), round = x => Math.round(x * 1e3) / 1e3;
+  const arranged = async song => { const { xml } = await S88ToAls.exportAls(song, { donors, devices: 'native' }), a = [...xml.matchAll(/<ArrangerAutomation>\s*<Events>([\s\S]*?)<\/Events>/g)].map(m => m[1]).find(x => x.includes('<MidiClip ')), round = x => Math.round(x * 1e3) / 1e3;
     return { clips: [...a.matchAll(/<CurrentStart Value="([^"]*)" \/>\s*<CurrentEnd Value="([^"]*)"/g)].map(m => [+m[1], +m[2]]), notes: [...a.matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(m => [m[1], m[2]].map(round)) }; };
   const short = { ...waltz, meter: { num: 4, den: 4 }, tempo: [], tracks: [{ ...waltz.tracks[0], patterns: [{ name: 'A', len: 16, notes: [{ s: 15, n: 52, l: 4, v: 90 }] }, { name: 'B', len: 16, notes: [{ s: 0, n: 40, l: 2, v: 90, o: -20 }, { s: 2, n: 45, l: 2, v: 90 }] }] }], scenes: [...waltz.scenes, { id: 's3', name: 'TWO', pats: [1] }] };
   assert.deepEqual(await arranged({ ...short, sections: [{ scene: 's1', bars: 1 }, { scene: 's2', bars: 1 }] }), { clips: [[0, 5]], notes: [[3.75, 1]] });
@@ -133,7 +136,7 @@ for (const file of songs) {
   console.log('ok   a string rings into a silent end, an early note is kept, and swing is heard');
   // a scene's own clip has what sounds within it: an early note what is left of it, a roll no stroke past the end. The arrangement has all of it
   const edges = { ...short, tracks: [{ ...waltz.tracks[0], patterns: [{ name: 'A', len: 16, notes: [{ s: 0, n: 52, l: 1, v: 90, o: -20 }, { s: 15, n: 45, l: 1, r: 4, v: 90, o: 40 }] }] }], sections: [{ scene: 's1', bars: 1 }, { scene: 's1', bars: 1 }, { scene: 's2', bars: 1 }] };
-  const box = (await S88ToAls.exportAls(edges, { donors })), own = [...box.xml.matchAll(/<ClipSlot>[\s\S]*?<\/ClipSlot>/g)].map(m => [...m[0].matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(x => [x[1] * 4, x[2] * 4].map(v => +v.toFixed(2)))).filter(l => l.length);
+  const box = (await S88ToAls.exportAls(edges, { donors, devices: 'native' })), own = [...box.xml.matchAll(/<ClipSlot>[\s\S]*?<\/ClipSlot>/g)].map(m => [...m[0].matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(x => [x[1] * 4, x[2] * 4].map(v => +v.toFixed(2)))).filter(l => l.length);
   const near = (l, want) => assert.ok(l.length === want.length && l.every((x, i) => x.every((v, k) => Math.abs(v - want[i][k]) < 0.011)), JSON.stringify([l, want]));
   assert.equal(own.length, 2); for (const l of own) near(l.sort((a, b) => a[0] - b[0]), [[0, 0.8], [15.4, 0.225], [15.65, 0.225], [15.9, 0.1]]);
   const all = await arranged(edges); assert.deepEqual(all.notes.map(x => [x[0] * 4, x[1] * 4].map(v => +v.toFixed(2))).sort((a, b) => a[0] - b[0]).map(x => x[0]), [0, 15.4, 15.65, 15.8, 15.9, 16.15, 31.4, 31.65, 31.9, 32.15]);

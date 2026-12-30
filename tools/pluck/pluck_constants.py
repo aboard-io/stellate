@@ -9,7 +9,7 @@ from pluck_origin import HERE, ROOT, check_trunk, profile, evidence, table
 
 from pluck_writers import (PHYSICS, SELF, PAPER, EAR, OPEN, TERMS, CLOSED, INSTALLED,
                            source, assignments, stroke_inputs, ledger, unresolved_gain)
-from pluck_sound import SITES
+from pluck_sound import SITES, guitar_code
 from writer_evidence import conversion, numbers, unique_bounds
 
 UNITS = dict(open='MIDI', scale='m', len='m', la='1/s', lb='1/s/Hz', lc='1/s/Hz²',
@@ -78,7 +78,14 @@ def factory(add,sound):
         if key.endswith('.patch.gain'):
             src = SELF, 'tools/levels.json level_presets.cpp render trim'
         elif drive:
-            src = EAR, 'amp-loops untraced, GUITAR.md §10'
+            if key.endswith('.cable[1]'):
+                src = EAR, 'X to tape drive, GUITAR.md §10'
+            elif key.endswith(('.pick', '.coil', '.cable[0]')):
+                src = EAR, 'original voicing b0020ba65, individual source unknown'
+            elif '.cable[' in key and not key.endswith('.cable[2]'):
+                src = EAR, 'panel wiring c85d50587'
+            else:
+                src = EAR, 'factory voicing b0020ba65'
         add(n,key,x,site,*src)
     sound.factory(setting)
 
@@ -214,7 +221,7 @@ def coefficients(add,sound):
                 continue
             loc = f'{file}:{line}'
             guitar = file=='Guitar.cpp'
-            for j,x in enumerate(numbers(expression(code))):
+            for j,x in enumerate(numbers(expression(guitar_code(code)))):
                 v = abs(float(x))
                 if v in (0,1) and not (guitar and 'float WOUND[' in code):
                     continue

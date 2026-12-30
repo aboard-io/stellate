@@ -1183,581 +1183,193 @@
       ]
     },
     {
-      "id": "bucket",
-      "target": "Bucket",
-      "name": "Bucket",
-      "code": "StBu",
+      "id": "fuzz-lab",
+      "target": "FuzzLab",
+      "name": "Fuzz Lab",
+      "code": "StFz",
       "kind": "effect",
-      "category": "Effect",
-      "accent": "#2E7DD1",
+      "insert": "FUZZLAB",
+      "category": "Effects",
+      "accent": "#B94722",
       "size": [
-        860,
-        520
+        1320,
+        600
       ],
-      "tagline": "Chorus, flanger and dark echo",
-      "about": "A chain of up to 4,096 stages passes the sound along in time with a clock. A slower clock gives a longer, darker echo.",
-      "effect": [
-        "BBD"
-      ],
-      "presets": [
-        {
-          "name": "Warm chorus",
-          "chain": [
-            {
-              "p": [
-                50,
-                50,
-                50,
-                0
-              ],
-              "mix": 50,
-              "mode": 0
-            }
-          ]
-        },
-        {
-          "name": "Slow chorus",
-          "chain": [
-            {
-              "p": [
-                62,
-                72,
-                14,
-                0
-              ],
-              "mix": 50,
-              "mode": 1
-            }
-          ]
-        },
-        {
-          "name": "Both chips",
-          "chain": [
-            {
-              "p": [
-                50,
-                60,
-                58,
-                0
-              ],
-              "mix": 55,
-              "mode": 2
-            }
-          ]
-        },
-        {
-          "name": "Seasick",
-          "chain": [
-            {
-              "p": [
-                70,
-                100,
-                62,
-                10
-              ],
-              "mix": 70,
-              "mode": 1
-            }
-          ]
-        },
-        {
-          "name": "Gritty slap",
-          "chain": [
-            {
-              "p": [
-                20,
-                5,
-                50,
-                10
-              ],
-              "mix": 40,
-              "mode": 3
-            }
-          ]
-        },
-        {
-          "name": "Dark repeats",
-          "chain": [
-            {
-              "p": [
-                55,
-                10,
-                50,
-                45
-              ],
-              "mix": 35,
-              "mode": 3
-            }
-          ]
-        },
-        {
-          "name": "Long and murky",
-          "chain": [
-            {
-              "p": [
-                92,
-                24,
-                30,
-                72
-              ],
-              "mix": 42,
-              "mode": 3
-            }
-          ]
-        },
-        {
-          "name": "Metal flange",
-          "chain": [
-            {
-              "p": [
-                40,
-                80,
-                30,
-                70
-              ],
-              "mix": 60,
-              "mode": 4
-            }
-          ]
-        },
-        {
-          "name": "Jet",
-          "chain": [
-            {
-              "p": [
-                28,
-                95,
-                10,
-                86
-              ],
-              "mix": 50,
-              "mode": 4
-            }
-          ]
-        }
-      ]
+      "tail": 4,
+      "tagline": "Add grit without losing the bass",
+      "about": "Leave the low notes clean and push the upper band through four stages of drive."
     },
     {
-      "id": "worn-tape",
-      "target": "WornTape",
-      "name": "Worn Tape",
-      "code": "StWt",
+      "id": "filter-lab",
+      "target": "FilterLab",
+      "name": "Filter Lab",
+      "code": "StFl",
       "kind": "effect",
-      "category": "Effect",
-      "accent": "#B5532A",
+      "insert": "FILTERLAB",
+      "category": "Effects",
+      "accent": "#197467",
       "size": [
-        960,
-        560
+        1320,
+        600
       ],
-      "tagline": "A tape machine and its faults",
-      "about": "Drive the tape, make its speed wander, and copy it to video a few times. Stop slows the reels until they are still.",
-      "effect": [
-        "TAPE",
-        "VHS"
-      ],
-      "presets": [
-        {
-          "name": "Warm",
-          "chain": [
-            {
-              "p": [
-                45,
-                15,
-                0,
-                0
-              ],
-              "mix": 100
-            },
-            {
-              "p": [
-                10,
-                0,
-                0,
-                70
-              ],
-              "mix": 0
-            }
-          ]
-        },
-        {
-          "name": "Hot",
-          "chain": [
-            {
-              "p": [
-                88,
-                8,
-                4,
-                0
-              ],
-              "mix": 100
-            },
-            {
-              "p": [
-                10,
-                0,
-                0,
-                70
-              ],
-              "mix": 0
-            }
-          ]
-        },
-        {
-          "name": "Cassette",
-          "chain": [
-            {
-              "p": [
-                60,
-                70,
-                40,
-                0
-              ],
-              "mix": 100
-            },
-            {
-              "p": [
-                10,
-                0,
-                0,
-                60
-              ],
-              "mix": 0
-            }
-          ]
-        },
-        {
-          "name": "Left in the car",
-          "chain": [
-            {
-              "p": [
-                70,
-                100,
-                55,
-                0
-              ],
-              "mix": 100
-            },
-            {
-              "p": [
-                55,
-                0,
-                45,
-                25
-              ],
-              "mix": 60
-            }
-          ]
-        },
-        {
-          "name": "Video tape",
-          "chain": [
-            {
-              "p": [
-                30,
-                10,
-                6,
-                0
-              ],
-              "mix": 100
-            },
-            {
-              "p": [
-                40,
-                30,
-                20,
-                40
-              ],
-              "mix": 100
-            }
-          ]
-        },
-        {
-          "name": "Fifth copy",
-          "chain": [
-            {
-              "p": [
-                62,
-                40,
-                30,
-                0
-              ],
-              "mix": 100
-            },
-            {
-              "p": [
-                90,
-                60,
-                70,
-                12
-              ],
-              "mix": 100
-            }
-          ]
-        },
-        {
-          "name": "Only the wobble",
-          "chain": [
-            {
-              "p": [
-                0,
-                82,
-                0,
-                0
-              ],
-              "mix": 100
-            },
-            {
-              "p": [
-                10,
-                0,
-                0,
-                70
-              ],
-              "mix": 0
-            }
-          ]
-        }
-      ]
+      "tail": 6,
+      "tagline": "Shape a sweep with the attack of each note",
+      "about": "Combine two filters and move their cutoffs with a wave or the level of another track."
     },
     {
-      "id": "spring-tank",
-      "target": "SpringTank",
-      "name": "Spring Tank",
-      "code": "StSp",
+      "id": "limit-lab",
+      "target": "LimitLab",
+      "name": "Limit Lab",
+      "code": "StLm",
       "kind": "effect",
-      "category": "Effect",
-      "accent": "#3F9C8F",
+      "insert": "LIMITLAB",
+      "category": "Effects",
+      "accent": "#BA3829",
       "size": [
-        860,
-        520
+        1320,
+        600
       ],
-      "tagline": "Reverb from three springs",
-      "about": "Drip is the splash at the start of the sound. Boing is the spring heard on its own.",
-      "effect": [
-        "SPRING"
-      ],
-      "presets": [
-        {
-          "name": "Surf",
-          "chain": [
-            {
-              "p": [
-                1,
-                55,
-                85,
-                45
-              ],
-              "mix": 40
-            }
-          ]
-        },
-        {
-          "name": "Dub",
-          "chain": [
-            {
-              "p": [
-                2,
-                70,
-                70,
-                60
-              ],
-              "mix": 45
-            }
-          ]
-        },
-        {
-          "name": "Small amplifier",
-          "chain": [
-            {
-              "p": [
-                0,
-                25,
-                50,
-                15
-              ],
-              "mix": 30
-            }
-          ]
-        },
-        {
-          "name": "Long corridor",
-          "chain": [
-            {
-              "p": [
-                2,
-                100,
-                30,
-                20
-              ],
-              "mix": 50
-            }
-          ]
-        },
-        {
-          "name": "One loose spring",
-          "chain": [
-            {
-              "p": [
-                0,
-                80,
-                100,
-                100
-              ],
-              "mix": 60
-            }
-          ]
-        },
-        {
-          "name": "All spring",
-          "chain": [
-            {
-              "p": [
-                2,
-                60,
-                60,
-                50
-              ],
-              "mix": 100
-            }
-          ]
-        }
-      ]
+      "tail": 4,
+      "tagline": "Make room for a kick or even out a vocal",
+      "about": "Set the attack and release by ear. Watch the gain drop with each hit."
     },
     {
-      "id": "grains",
-      "target": "Grains",
-      "name": "Grains",
-      "code": "StGr",
+      "id": "freq-lab",
+      "target": "FreqLab",
+      "name": "Freq Lab",
+      "code": "StFq",
       "kind": "effect",
-      "category": "Effect",
-      "accent": "#9A4FB8",
+      "insert": "FREQLAB",
+      "category": "Effects",
+      "accent": "#385CB7",
       "size": [
-        860,
-        520
+        1320,
+        600
       ],
-      "tagline": "Your last few seconds, in small pieces",
-      "about": "It records what you play and plays it back in pieces. Change their pitch and spread, or freeze them.",
-      "effect": [
-        "GRANULAR"
-      ],
-      "presets": [
-        {
-          "name": "Shimmer",
-          "chain": [
-            {
-              "p": [
-                25,
-                60,
-                65,
-                75,
-                70,
-                40,
-                0
-              ],
-              "mix": 40
-            }
-          ]
-        },
-        {
-          "name": "Scatter",
-          "chain": [
-            {
-              "p": [
-                70,
-                25,
-                55,
-                50,
-                100,
-                20,
-                0
-              ],
-              "mix": 50
-            }
-          ]
-        },
-        {
-          "name": "Cloud",
-          "chain": [
-            {
-              "p": [
-                40,
-                85,
-                95,
-                50,
-                90,
-                55,
-                0
-              ],
-              "mix": 55
-            }
-          ]
-        },
-        {
-          "name": "An octave down",
-          "chain": [
-            {
-              "p": [
-                20,
-                70,
-                70,
-                25,
-                50,
-                20,
-                0
-              ],
-              "mix": 50
-            }
-          ]
-        },
-        {
-          "name": "Popcorn",
-          "chain": [
-            {
-              "p": [
-                55,
-                4,
-                30,
-                62,
-                100,
-                0,
-                0
-              ],
-              "mix": 70
-            }
-          ]
-        },
-        {
-          "name": "Long memory",
-          "chain": [
-            {
-              "p": [
-                95,
-                60,
-                50,
-                50,
-                60,
-                75,
-                0
-              ],
-              "mix": 45
-            }
-          ]
-        }
-      ]
+      "tail": 6,
+      "tagline": "Cut a ringing note when it gets loud",
+      "about": "Shape eight bands and listen to the sound you take out."
     },
     {
-      "id": "surgical-eq",
-      "target": "SurgicalEQ",
-      "name": "Surgical EQ",
-      "code": "StSq",
+      "id": "delay-lab",
+      "target": "DelayLab",
+      "name": "Delay Lab",
+      "code": "StDl",
       "kind": "effect",
-      "category": "Effect",
-      "accent": "#3a63cc",
-      "size": [960, 700],
-      "tagline": "Eight bands that move with the sound",
-      "about": "Shape the middle, sides or either channel. Hold a point to hear its band.",
-      "effect": ["SURGICAL EQ"],
-      "face": "SURGICAL EQ"
+      "insert": "DELAYLAB",
+      "category": "Effects",
+      "accent": "#116C83",
+      "size": [
+        1320,
+        600
+      ],
+      "tail": 60,
+      "tagline": "Place sixteen echoes across the beat",
+      "about": "Pan the taps, reverse a reply or scatter it into grains."
+    },
+    {
+      "id": "verb-lab",
+      "target": "VerbLab",
+      "name": "Verb Lab",
+      "code": "StVb",
+      "kind": "effect",
+      "insert": "VERBLAB",
+      "category": "Effects",
+      "accent": "#6347AB",
+      "size": [
+        1320,
+        600
+      ],
+      "tail": 60,
+      "tagline": "Build a room around the dry sound",
+      "about": "Shape the early reflections and the tail separately. Freeze a chord and play over it."
+    },
+    {
+      "id": "mod-lab",
+      "target": "ModLab",
+      "name": "Mod Lab",
+      "code": "StMd",
+      "kind": "effect",
+      "insert": "MODLAB",
+      "category": "Effects",
+      "accent": "#8E3772",
+      "size": [
+        1320,
+        600
+      ],
+      "tail": 16,
+      "tagline": "Set a chorus or a phaser in motion",
+      "about": "Stack moving voices, shift their timing and spread them across the stereo field."
+    },
+    {
+      "id": "pitch-lab",
+      "target": "PitchLab",
+      "name": "Pitch Lab",
+      "code": "StPt",
+      "kind": "effect",
+      "insert": "PITCHLAB",
+      "category": "Effects",
+      "accent": "#375EB4",
+      "size": [
+        1320,
+        600
+      ],
+      "tail": 20,
+      "tagline": "Tune a line or add a harmony",
+      "about": "Choose the allowed notes and blend the lead with shifted voices or ringing strings."
+    },
+    {
+      "id": "beat-lab",
+      "target": "BeatLab",
+      "name": "Beat Lab",
+      "code": "StBt",
+      "kind": "effect",
+      "insert": "BEATLAB",
+      "category": "Effects",
+      "accent": "#AC4C16",
+      "size": [
+        1320,
+        600
+      ],
+      "tail": 30,
+      "tagline": "Repeat and rearrange slices of a beat",
+      "about": "Draw steps to gate, reverse and pitch the last phrase. Set the chance of a repeat."
+    },
+    {
+      "id": "loop-lab",
+      "target": "LoopLab",
+      "name": "Loop Lab",
+      "code": "StLp",
+      "kind": "effect",
+      "insert": "LOOPLAB",
+      "category": "Effects",
+      "accent": "#167564",
+      "size": [
+        1320,
+        600
+      ],
+      "tail": 0,
+      "tagline": "Layer four loops of different lengths",
+      "about": "Record, reverse and overdub four decks. Recordings last only for this session."
+    },
+    {
+      "id": "stellate",
+      "target": "StellateTrack",
+      "name": "Stellate",
+      "code": "St88",
+      "kind": "track",
+      "category": "Instruments",
+      "accent": "#2862BF",
+      "size": [850, 540],
+      "tagline": "Play the sound of a track",
+      "about": "Open an exported track to play its instrument or drum kit."
     }
+  ],
+  "retiredCodes": [
+    "StBu",
+    "StWt",
+    "StSp",
+    "StGr",
+    "StSq"
   ]
 }

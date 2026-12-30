@@ -3,7 +3,7 @@
 //   2. Browser worklet + web-backend + bridge in transferable-buffer reuse mode (tapReturn pool reuse).
 //   3. Reused payload object identity, 200 ms `live` timeout, 8-watcher cap with sentence refusal, immediate drop.
 //   4. Mac app / JUCE bridge (`s88tap` binary packet, including real native C++ packet from s88taps --dump-packet).
-//   5. Plug-in window shell (`plugins/ui/shell.js` `S88.watch`) and `plugins/ui/effect.js` / `orrery.js` anti-pretend checks.
+//   5. Plug-in window shell (`plugins/ui/shell.js` `S88.watch`), and no plug-in page or `orrery.js` pretends.
 //   6. SPL `live` and `meter <var>` compiler bindings + regression check for `let live = ...` in the tape fixture.
 'use strict';
 import assert from 'node:assert/strict';
@@ -226,6 +226,24 @@ async function testWorkletAndWebBackend(useSab) {
   const M = pageCtx.S88;
   assert.equal(typeof M.watch, 'function');
 
+  // Exercise the actual browser input method, down to stopping each track.
+  let stopped = 0, requests = 0;
+  const track = { stop() { ++stopped; } };
+  pageCtx.navigator.mediaDevices = { async getUserMedia() {
+    ++requests;
+    return { getTracks: () => [track], getAudioTracks: () => [track] };
+  } };
+  // No source constructor yet. Even a failed connection must give the stream back.
+  assert.equal(await M.mic.manual(true), false);
+  assert.equal(stopped, 1);
+  pageCtx.AudioContext.prototype.createMediaStreamSource = () => ({ connect() {}, disconnect() {} });
+  const permission = M.mic.manual(true);
+  await M.mic.manual(false);
+  assert.equal(await permission, false);
+  assert.equal(requests, 2);
+  await new Promise(setImmediate); // the backend receives the close asynchronously
+  assert.equal(stopped, 2);
+
   // Watch all 4 kinds!
   const seen = { gain: [], level: [], spectrum: [], hits: [] };
   const objs = { gain: null, level: null, spectrum: null, hits: null };
@@ -252,11 +270,17 @@ async function testWorkletAndWebBackend(useSab) {
   // Let tapWatch promises settle
   for (let i = 0; i < 40; ++i) await Promise.resolve();
 
-  // Render enough 128-frame audio blocks to trigger 3 tap ticks (48000 / 30 = 1600 frames => 13 blocks each)
+  // Render enough 128-frame audio blocks to trigger 3 tap ticks (48000 / 30 = 1600 frames => 13 blocks each).
+  // In a real AudioWorklet, awaitBell runs tidy() between blocks; drive that turn in this synchronous VM harness.
   const out = [[new Float32Array(128), new Float32Array(128)]];
+  /** @param {Float32Array[][]} input */
+  const runBlock = input => {
+    workletProc.process(input, out);
+    if (workletProc.bell && workletProc.owed) { workletProc.owed = false; workletProc.tidy(); }
+  };
   for (let tick = 0; tick < 3; ++tick) {
     nowMs += 40;
-    for (let b = 0; b < 14; ++b) workletProc.process([], out);
+    for (let b = 0; b < 14; ++b) runBlock([]);
     for (let i = 0; i < 10; ++i) await Promise.resolve();
     for (const iv of intervals.values()) iv.fn();
     for (let i = 0; i < 10; ++i) await Promise.resolve();
@@ -310,11 +334,13 @@ async function testWorkletAndWebBackend(useSab) {
   const input = [];
   for (let b = 1; b <= 225000; ++b) {
     nowMs += 128 / 48;
-    workletProc.process(input, out);
+    runBlock(input);
     if (b % 5) continue;
     await Promise.resolve();
     for (const iv of intervals.values()) iv.fn();
   }
+  for (let i = 0; i < 4; ++i) await Promise.resolve();
+  for (const iv of intervals.values()) iv.fn();
   assert.equal(seen.hits.length - first, 18000, '30 Hz for ten minutes');
   assert.equal(seen.gain.length - g0, 18000, 'no skipped gain packets');
   assert.equal(paused, 0, 'hidden watchers stopped');
@@ -470,65 +496,17 @@ end`, true);
   assert.equal(prog.live, undefined);
 }
 
-// Verify anti-pretending in plugins/ui/effect.js and ui/kit/classics/orrery.js
-function testEffectFace() {
-  const source = fs.readFileSync(path.join(ROOT, 'plugins/ui/effect.js'), 'utf8');
-  const labels = [], bars = [];
-  const context = new Proxy({
-    fillText: text => labels.push(text),
-    fillRect: (x, y, width, h) => { if (h === 10 && y === 7) bars.push(width); },
-  }, { get: (o, k) => o[k] ?? (() => {}) });
-  const canvas = {
-    style: {}, parentElement: { clientWidth: 840, clientHeight: 300 },
-    isConnected: true, getContext: () => context,
-  };
-  const events = {}, face = {};
-  let active = 0, deliver;
-  const window = {
-    document: { hidden: false, addEventListener: (name, fn) => { events[name] = fn; } },
-    addEventListener: () => {},
-    S88L10n: { t: key => key },
-    S88Plain: { h: tag => tag === 'canvas' ? canvas : {} },
-    S88Page: {
-      about: { id: 'worn-tape', params: [] }, p: [],
-      real: () => 0, choice: () => {}, control: () => {},
-    },
-    S88Face: face,
-    S88: { watch(place, kind, fn) {
-      // Tape and VHS are in series. Both belong inside the meter.
-      assert.equal(place.slot, undefined);
-      assert.equal(kind, 'level');
-      deliver = fn;
-      ++active;
-      return () => --active;
-    } },
-  };
-  vm.runInNewContext(source, { window });
-  face.mount({ append() {} });
-  face.tick();
-  assert.equal(active, 1);
-  assert.ok(labels.splice(0).includes('plugin-live-none'));
-  deliver({ live: true, in: [-30, -60], out: [-45, -60] });
-  face.tick();
-  assert.deepEqual(bars, [104, 52]);
-  assert.ok(labels.splice(0).includes('plugin-live-peak'));
-  deliver({ live: false });
-  face.tick();
-  assert.ok(labels.includes('plugin-live-none') && !labels.includes('plugin-live-peak'));
-  window.document.hidden = true;
-  events.visibilitychange();
-  assert.equal(active, 0);
-  window.document.hidden = false;
-  events.visibilitychange();
-  assert.equal(active, 1);
-}
-
+// No plug-in page or display may invent movement
 function testNoPretending() {
-  const effSrc = fs.readFileSync(path.join(ROOT, 'plugins/ui/effect.js'), 'utf8');
-  assert.ok(!effSrc.includes('Math.random'), 'plugins/ui/effect.js must not use Math.random');
-  assert.ok(!effSrc.includes('page.pretend'), 'plugins/ui/effect.js must not use page.pretend');
-  assert.doesNotMatch(effSrc, /mix\(tapIn, tapOut|plugin-seconds-ago/);
-  assert.ok(effSrc.includes('S88.watch'), 'plugins/ui/effect.js must subscribe to real S88.watch tap');
+  const dir = path.join(ROOT, 'plugins/ui');
+  const pages = fs.readdirSync(dir).filter(name => name.endsWith('.js'));
+  assert.ok(pages.includes('lab.js') && pages.includes('shell.js'));
+  for (const name of pages) {
+    const source = fs.readFileSync(path.join(dir, name), 'utf8');
+    assert.ok(!source.includes('Math.random'), name + ' must not use Math.random');
+    assert.ok(!source.includes('page.pretend'), name + ' must not use page.pretend');
+    assert.doesNotMatch(source, /mix\(tapIn, tapOut|plugin-seconds-ago/, name);
+  }
 
   const orrSrc = fs.readFileSync(path.join(ROOT, 'ui/kit/classics/orrery.js'), 'utf8');
   assert.ok(!orrSrc.includes('Math.random'), 'ui/kit/classics/orrery.js must not use Math.random');
@@ -536,7 +514,7 @@ function testNoPretending() {
   assert.ok(orrSrc.includes('S88.watch'), 'ui/kit/classics/orrery.js should subscribe to real S88.watch hits');
 
   const shellSrc = fs.readFileSync(path.join(ROOT, 'plugins/ui/shell.js'), 'utf8');
-  assert.ok(shellSrc.includes('root.S88.watch'), 'plugins/ui/shell.js must expose S88.watch');
+  assert.match(shellSrc, /Object\.assign\(root\.S88, \{watch\}\)/, 'plugins/ui/shell.js must expose S88.watch');
 }
 
 // Test Node headless backend (tests/headless.js) exposes M.watch
@@ -560,6 +538,5 @@ await testWorkletAndWebBackend(false);
 await testJuceBridgeAndNativePacket();
 testSplLiveBinding();
 testNoPretending();
-testEffectFace();
 await testHeadlessNodeBackend();
 console.log('taps.test.mjs: ALL PASS (SAB, transfer-reuse, JUCE/native, SPL live, plug-in shell, headless Node)');

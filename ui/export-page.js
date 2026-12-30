@@ -282,6 +282,11 @@ async function printTake(source,t,from,to,o = {}) {
   const data = await renderJob(job, {progress:(/** @type {number} */ p)=>progress(.94*p)}, {signal});
   if (!data || signal.aborted) return false;
   o.delay?.(job.printDelay || 0);
+  if (data.left?.length) {
+    if (o.left) o.left.push(...data.left);
+    else root.S88Host?.say(data.left.join('. '));
+  }
+  if (o.bytes) return data.blob;
   if (o.file) return deliver(data);
   if (o.measure) {
     const meter=root.S88App.referenceMath.meter(job.rate);
@@ -408,7 +413,7 @@ async function run(o, io = {}) {
   } finally { busy = null; }
 }
 const size = b => b < 1e5 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';
+const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') + (r.left?.length ? '. '+r.left.join('. ') : '') : 'Export stopped.';
 
 // ======================================================================= the words
 const USAGE = 'export [mix] [stems] [midi | midi written] [musicxml | musicxml written] [split] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop';
@@ -500,23 +505,44 @@ async function loadExportFiles(...files) {
   await root.S88Later?.sure();
   for (const f of files) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => no(new Error(f + ' did not load')); document.head.append(s); });
 }
-const rangeBars = o => { const r = rangeOf(songOut(), Object.assign({}, DEFAULTS, o || {})); if (r.error) throw new Error(r.error); return { from: r.from, to: r.to }; };
-async function exportAls(o = {}, io = {}) {
-  const rb = rangeBars(o);
-  await loadExportFiles('os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/live-devices.js', 'os/export/ring.js', 'os/export/als.js', 'os/export/s88-to-als.js');
-  const res = await root.S88ToAls.exportAls(songOut(), { from: rb.from, to: rb.to, all: true });
-  const blob = new Blob([res.bytes], { type: 'application/octet-stream' });
-  if (!io.keep) save(blob, res.name);
-  return { name: res.name, blob, left: res.left || [], tracks: res.tracks, clips: res.clips, sound: res.sound };
+const rangeBars = o => { const r = rangeOf(songOut(), Object.assign({}, DEFAULTS, o || {})); if (r.error || r.from==null) throw new Error(r.error); return { from: r.from, to: r.to }; };
+// Render only tracks that need a file. Leave fader moves in the project.
+function setOptions(/** @type {{devices?:string,pluginFormat?:string,rate?:number}} */ o, /** @type {Song} */ song, /** @type {{from:number,to:number}} */ bars) {
+  const rate=o.rate || 48000;
+  return {...bars,devices:o.devices || 'plugins',pluginFormat:o.pluginFormat || 'vst3',
+    async render(/** @type {number} */ track, /** @type {boolean} */ raw, /** @type {number|undefined} */ bus=undefined) {
+      const tracks=song.tracks.map((tr,i)=>i===track?{...tr,level:100,pan:0,mute:0,solo:0}:tr);
+      const automation=song.automation?.filter(l=>l.target.track!==track || !['level','pan'].includes(l.target.param));
+      /** @type {string[]} */
+      const left=[];
+      const blob=await printTake({...song,tracks,automation},track,bars.from+1,bars.to,{rate,raw,bus,tail:0,file:true,bytes:true,left,format:'32f'});
+      if (!(blob instanceof Blob)) throw Error('Could not render track '+(track+1));
+      const bytes=new Uint8Array(await blob.arrayBuffer());
+      return {track,bytes,left,name:'Track-'+(track+1)+'.wav',rate,frames:Math.round((bytes.length-44)/8),duration:(bars.to-bars.from)*4};
+    }};
 }
-async function exportDawProject(o = {}, io = {}) {
+async function exportAls(o = {}, /** @type {{keep?:boolean}} */ io = {}) {
   const rb = rangeBars(o);
-  await loadExportFiles('os/doc/zip.js', 'os/export/ring.js', 'os/export/dawproject.js');
-  const res = await root.S88DawProject.exportProject(songOut(), { from: rb.from, to: rb.to });
+  await loadExportFiles('os/doc/zip.js','os/export/parts.js','os/export/plugins.js','os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/live-devices.js', 'os/export/ring.js', 'os/export/als.js', 'os/export/s88-to-als.js');
+  const song=songOut(), res=await root.S88ToAls.exportAls(song,{...setOptions(o,song,rb),all:true});
+  let name=res.name, blob=new Blob([res.bytes],{type:'application/octet-stream'});
+  if (res.audio.length || res.left.length) {
+    const entries=[{name,data:res.bytes},...res.audio.map((/** @type {{name:string,bytes:Uint8Array}} */ a)=>({name:'audio/'+a.name,data:a.bytes}))];
+    if (res.left.length) entries.push({name:'Report.txt',data:res.left.join('\n')});
+    blob=new Blob([new Uint8Array(await Reflect.get(root,'S88Zip').writeAsync(entries))],{type:'application/zip'});
+    name+='.zip';
+  }
+  if (!io.keep) save(blob,name);
+  return {name,blob,left:res.left,tracks:res.tracks,clips:res.clips,sound:res.sound};
+}
+async function exportDawProject(o = {}, /** @type {{keep?:boolean}} */ io = {}) {
+  const rb = rangeBars(o);
+  await loadExportFiles('os/doc/zip.js','os/export/parts.js','os/export/plugins.js', 'os/export/ring.js', 'os/export/dawproject.js');
+  const song=songOut(), res = await root.S88DawProject.exportProject(song,setOptions(o,song,rb));
   const blob = new Blob([res.bytes], { type: 'application/vnd.bitwig.dawproject' });
   if (!io.keep) save(blob, res.name);
-  const left = (songOut().tracks || []).filter(t => t.mode === 4).map(t => (t.name || 'Audio') + ' audio track metadata exported');
-  return { name: res.name, blob, left, entries: res.entries };
+  return { name:res.name, blob, left:res.left, entries:res.entries };
+
 }
 async function exportMove(o = {}, io = {}) {
   const rb = rangeBars(o);

@@ -133,8 +133,14 @@ for (const wait of [401, 1024]) {
     scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: 2 }] };
   const stemOf = async cards => {
     const e = await X.openEngine(factory, { ...roms, cards }, 48000);
-    const q = await X.render(e, job({ song: her, times: table(120, 32), to: 32, stems: true }), {});
+    const q = await X.render(e, job({ song: her, times: table(120, 32), to: 32, stems: true }), {sum:true});
     const f = q.stems.files.find(x => /HER/.test(x.name)); // (her track's own file)
+    if (q.left.length) {
+      const zip = require('../ui/os/doc/zip.js');
+      const files = await zip.readAsync(new Uint8Array(await new Blob(X.folder(q, job({stems:true}))).arrayBuffer()));
+      const info = new TextDecoder().decode(files.get(q.name+'/Read me.txt'));
+      check(/Singer did not load.*SUNG.*HER/.test(info), 'the ZIP identifies the replacement voice and track');
+    }
     return { left: q.left, x: wav(await joined(f)).x[0] };
   };
   const level = (x, a, b) => { let s = 0; for (let i = a; i < b; ++i) s += x[i] ** 2; return 10 * Math.log10(s / (b - a) + 1e-20); };

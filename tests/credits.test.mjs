@@ -75,7 +75,10 @@ test('pluginCredits exports the plug-ins list with verbatim license texts', () =
   const list = pluginCredits(ROOT);
   assert.ok(list.length >= 10);
   const ids = new Set(list.map(e => e.id));
-  assert.ok(ids.has('juce'));
+  assert.ok(!ids.has('juce'));
+  for (const [id, license] of Object.entries({
+    clap: 'MIT', 'clap-wrapper': 'MIT', vst3sdk: 'MIT', AudioUnitSDK: 'Apache-2.0',
+  })) assert.equal(list.find(e => e.id === id)?.license, license, id);
   assert.ok(ids.has('musl'));
   assert.ok(ids.has('pocketfft'));
   assert.ok(ids.has('yyjson'));

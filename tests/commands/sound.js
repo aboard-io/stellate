@@ -51,10 +51,80 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     assert(at > 20 && at < 45, 'two plain tones from 440 are roughest near a quarter of a critical band apart: ' + at); assert(R.rough(110, 137.5, false) > R.rough(440, 550, false) * 3, 'the same third is rougher low down'); assert(R.rough(220, 330, true) < R.rough(220, 320, true), 'full tones have a smooth place at the fifth');
   };
   T['theory: sound: a time in one ear is that time, on either side'] = async () => {
-    const A = window.S88App, C = window.S88C, start = JSON.stringify(M.song), play = (/** @type {number} */ secs) => { const x = { L: /** @type {number[]} */ ([]), R: /** @type {number[]} */ ([]) }; H.engAudio(secs, 0, 220, (/** @type {any} */ l, /** @type {any} */ r) => { x.L.push(...l); x.R.push(...r); }); return x; }, delay = async (/** @type {number} */ k, /** @type {any} */ a) => {
-      await C.exec('lesson.step', { k }); await C.exec('hear.set', a); assert(H.eng('setSong', [M.songForEngine()])); play(0.4); H.eng('play'); const x = play(0.3), top = Math.max(...x.L.map(Math.abs)), on = (/** @type {number[]} */ q) => q.findIndex(v => Math.abs(v) > top * 0.3); H.eng('stop'); play(0.3); return (on(x.L) - on(x.R)) / 48; };
-    try { await C.exec('studio.open', { name: 'sound-sides' }); const right = await delay(1, { k: 'time', value: 500 }), left = await delay(3, { k: 'echo', value: 18 }); assert(Math.abs(right - 0.5) < 0.05, 'the left ear later by 0.5 ms: ' + right); assert(Math.abs(left + 18) < 0.2, 'the right ear later by 18 ms: ' + left); }
+    const A = window.S88App, C = window.S88C, start = JSON.stringify(M.song);
+    const play = (/** @type {number} */ secs) => {
+      const L = /** @type {number[]} */ ([]), R = /** @type {number[]} */ ([]);
+      H.engAudio(secs, 0, 220, (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => { L.push(...l); R.push(...r); });
+      return { L, R };
+    };
+    const delay = async (/** @type {number} */ k, /** @type {{k: string, value: number}} */ a) => {
+      await C.exec('lesson.step', { k }); await C.exec('hear.set', a);
+      const song = M.songForEngine();
+      assert(H.eng('setSong', [song, 1]));
+      const times = [];
+      for (const replay of ['open', 'panic', 'wait', 'edit', 'locate']) {
+        if (replay === 'panic' || replay === 'wait') H.eng('allOff');
+        if (replay === 'wait') play(.4);
+        if (replay === 'edit') {
+          const bare = JSON.parse(song);
+          bare.tracks[0].inserts = [];
+          assert(H.eng('setSong', [JSON.stringify(bare), 1]));
+          play(.05);
+          assert(H.eng('setSong', [song, 0]));
+        }
+        H.eng('play');
+        if (replay === 'locate') {
+          // Stop 12 ms into the pluck. Its release and echo ring on through
+          // the jump. Listen for the new attack after the old tail.
+          play(.162); H.eng('stop'); H.eng('locate', [{ bar: 1 }]); H.eng('play');
+        }
+        const x = play(.3), top = Math.max(...x.L.map(Math.abs));
+        const on = (/** @type {number[]} */ q) => q.findIndex((v, i) => (replay !== 'locate' || i >= 4800) && Math.abs(v) > top * .3);
+        const l = on(x.L), r = on(x.R);
+        assert(top > .01 && l >= 0 && r >= 0, replay + ': both ears sound');
+        times.push((l - r) / 48);
+        H.eng('stop');
+      }
+      return times;
+    };
+    try {
+      await C.exec('studio.open', { name: 'sound-sides' });
+      const right = await delay(1, { k: 'time', value: 500 }), left = await delay(3, { k: 'echo', value: 18 });
+      assert(right.every(v => Math.abs(v - 0.5) < 0.05), 'the left ear later by 0.5 ms: ' + right);
+      assert(left.every(v => Math.abs(v + 18) < 0.2), 'the right ear later by 18 ms: ' + left);
+    }
     finally { if (window.S88State.U.room.id) C.exec('studio.leave'); A.setSong(start); }
+  };
+  T['inserts: reopening a song leaves a silenced oscillator quiet until Play'] = async () => {
+    const { prog } = H.W.S88Effect.from(`effect "Always"
+  state phase = 0
+  phase = phase + 440 / sr
+  phase = phase - floor(phase)
+  left = sinTurns(phase) * 0.25
+  right = left
+end`);
+    assert(prog);
+    const peak = () => {
+      let top = 0;
+      H.engAudio(.2, 0, 220, (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => {
+        for (const ch of [l, r]) for (const v of ch) top = Math.max(top, Math.abs(v));
+      });
+      return top;
+    };
+    for (const master of [false, true]) {
+      const s = M.initSong(1);
+      s.micro = [prog];
+      (master ? s.mix : s.tracks[0]).inserts = [M.insert({ type: 'USER', prog: 0, mix: 100, on: 1 })];
+      H.eng('stop');
+      for (let i = 0; i < 2; i++) {
+        assert(H.eng('setSong', [JSON.stringify(s), 1]));
+        const stopped = peak(); assert(stopped < 1e-6, 'silent until Play ' + [master, i, stopped]);
+        H.eng('play');
+        assert(peak() > .01, 'oscillator runs');
+        H.eng('stop'); H.eng('allOff');
+        const quiet = peak(); assert(quiet < 1e-6, 'panic ' + [master, i, quiet]);
+      }
+    }
   };
   return T;
 };

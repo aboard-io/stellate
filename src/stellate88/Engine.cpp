@@ -33,6 +33,7 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
 #ifndef S88_MOVE_SILVERFISH
     // The fixed Move bank has its own oscillator and no sample playback.
     sincTab(); // (its table made here, never on the audio thread)
+    installAudioBridges(); // (global audio bridge pointers initialized once, off the audio thread)
 #endif
     for (int t = 0; t < numTracks; ++t)
         for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; v.t = t; v.ghost = true; }
@@ -442,6 +443,8 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
     takeParts(); // (Parts.cpp)
+    // The first snapshot has no previous performance to compare with.
+    if (!held || opening || (!playing && another)) seedStreams(cur->song.seed);
     if (opening) {
         clearLive();
         allOff();
@@ -677,7 +680,7 @@ void Engine::show() {
     table.status(st.table);
 }
 
-// each track's random stream from the song's seed (song.seed): set when the engine is made and again at every PLAY, so
+// each track's random stream from the song's seed (song.seed): set on construction, song open and every PLAY, so
 // a song replays the same each time, whatever played before it (its singers' drift, RANDOM, a DRUM's noise). Seed 1:
 // the first track's stream where the engine's one stream started, 0x1234567, the others hashed from it
 void Engine::seedStreams(uint32_t songSeed) {

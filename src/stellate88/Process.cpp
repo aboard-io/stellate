@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <mutex>
 #include "Maths.h"
 
 namespace s88 {
@@ -201,15 +202,19 @@ float cubeBridgeSample(int cubeIdx, double phase, double x01, double y01, double
     }
     return acc;
 }
-[[maybe_unused]] void ensureAudioBridges() {
-    auto& pb = port::pcmBridge();
-    if (!pb.get) pb.get = pcmBridgeGet;
-    auto& bb = port::busTapBridge();
-    if (!bb.busPtr) { bb.busPtr = busTapPtr; bb.samplePos = busTapPos; }
-    auto& cb = port::cubeBridge();
-    if (!cb.sample) { cb.sample = cubeBridgeSample; cb.count = cubeBridgeCount; }
-}
 } // namespace
+
+void installAudioBridges() {
+    static std::once_flag once;
+    std::call_once(once, [] {
+        auto& pb = port::pcmBridge();
+        if (!pb.get) pb.get = pcmBridgeGet;
+        auto& bb = port::busTapBridge();
+        if (!bb.busPtr) { bb.busPtr = busTapPtr; bb.samplePos = busTapPos; }
+        auto& cb = port::cubeBridge();
+        if (!cb.sample) { cb.sample = cubeBridgeSample; cb.count = cubeBridgeCount; }
+    });
+}
 #ifdef S88_MOVE_SILVERFISH
 void s88SetBlockSampleIdx(int) {}
 #else
@@ -812,7 +817,6 @@ void Engine::renderSpan(int i0, int i1) {
     if (i0 == 0) turnKnobs();
     if (i1 <= i0 || notesOnly) return;
 #ifndef S88_MOVE_SILVERFISH
-    ensureAudioBridges();
     g_pcmBank = cur ? &cur->bank : nullptr;
     g_subTap = subTapBuf.empty() ? nullptr : subTapBuf.data();
     g_subTapStride = maxBlock;

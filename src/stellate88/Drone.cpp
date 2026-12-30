@@ -1073,6 +1073,14 @@ void Unit::provision(const Spec& s, double sr) {
     }
 }
 
+void Unit::forget() {
+    State* t = state.load(std::memory_order_acquire);
+    if (!t) return;
+    if (InsertProc* h = t->hall.load(std::memory_order_acquire)) h->forget();
+    for (auto& p : t->made) if (Side* d = p.load(std::memory_order_acquire))
+        for (auto& ins : d->ins) if (InsertProc* fx = ins.load(std::memory_order_acquire)) fx->forget();
+}
+
 Need Unit::insertsNeed(const Spec& s, const Unit* unit, double sr) {
     const State* t = unit ? unit->state.load(std::memory_order_acquire) : nullptr;
     const Side* sides[2] = { t ? t->made[0].load() : nullptr, t ? t->made[1].load() : nullptr };

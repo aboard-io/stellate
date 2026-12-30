@@ -224,10 +224,14 @@ C.defs('audio', [
   { id: 'audio.recCount', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'COUNT IN', noIcon: 'a field', tip: 'Bars of click before the punch in', get: () => st().count, gen: (c, r) => ({ value: rnd(r, 5) }), run: (c, a) => { st().count = clamp(a.value | 0, 0, 4); } },
   { id: 'audio.record', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { from: 'num?', to: 'num?', count: 'int?' }, label: 'RECORD', short: 'RECORD', icon: 'rec', when: c => isAudio(c) && !(M.audioRec && M.audioRec.state > 0), whyNot: 'Make this an AUDIO track first',
     tip: () => 'Count in ' + st().count + ' bar' + (st().count === 1 ? '' : 's') + ', then record from bar ' + st().in + (st().out ? ' to bar ' + st().out : ' until STOP'), gen: () => ({}),
-    run: (c, a) => Promise.resolve(M.audioInput ? M.audioInput(true) : true).then(ok => {
-      if (!ok) { Host.say('No audio input here. Allow the microphone, then record again'); return false; }
-      return Promise.resolve(M.audioRecord(c.t, a.from ?? st().in - 1, a.from != null ? a.to ?? -1 : st().out ? st().out - 1 : -1, a.count ?? st().count)).then(r => { if (a.from == null || !r) Host.say(r ? (st().count ? 'Counting in' : 'Recording') : 'No room to record'); return !!r; });
-    }) },
+    run: async (c, a) => {
+      const record = () => M.audioRecord(c.t, a.from ?? st().in - 1, a.from != null ? a.to ?? -1 : st().out ? st().out - 1 : -1, a.count ?? st().count);
+      const ok = await M.mic.start('take', record, c.t);
+      if (ok === 'cancelled') return false;
+      if (ok === 'denied') { Host.say(window.S88L10n.t('recording-there-is-no-microphone-here-or')); return false; }
+      if (a.from == null || !ok) Host.say(ok ? (st().count ? 'Counting in' : 'Recording') : 'No room to record');
+      return ok;
+    } },
   { id: 'audio.recStop', needs: () => ['audio.record', {}], args: {}, label: 'STOP RECORDING', short: 'STOP', icon: 'stop', when: () => !!(M.audioRec && M.audioRec.state > 0), tip: 'Stop: the take goes on the track from the punch in', gen: () => ({}), run: () => { M.audioRecStop(); M.stop(); } },
 ]);
 // ---------------------------------------------------------------- the waveforms, from the engine, kept by take and width

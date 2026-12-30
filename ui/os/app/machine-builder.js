@@ -173,9 +173,9 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
       return next ? Store.opsTo('builder', next, undefined, 'put') : [];
     } },
   { id: 'builder.toRoom', args: { slot: 'int?', t: 'int?', x: 'num?', y: 'num?', turn: 'num?' }, ...words('to-room'), icon: 'plus',
-    writes: ['tracks', 'scenes', 'labs', 'sections', 'automation', 'zones', 'film', 'stage', 'micro', 'tables', 'midiKnobs', 'chords', 'progs'],
+    writes: ['tracks', 'scenes', 'labs', 'sections', 'automation', 'zones', 'film', 'stage', 'micro', 'tables', 'midiKnobs', 'progs'],
     when: (/** @type {any} */ c, /** @type {any} */ a) => !toRoomOps(c.s, a).error, whyNot: (/** @type {any} */ c, /** @type {any} */ a) => toRoomOps(c.s, a).error || '',
-    gen: () => null,
+    gen: () => ({}),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const r = toRoomOps(c.s, a);
       if (r.error) { Host.say(r.error); return []; }
@@ -193,7 +193,7 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
   { id: 'builder.bare', act: 'bare', args: { part: 'int?' }, ...words('bare'), icon: 'trash' },
   { id: 'builder.back', act: 'back', args: {}, ...words('back'), icon: 'undo' },
   { id: 'builder.transform', args: { program: 'obj?', preset: 'str?', t: 'int?' }, icon: 'tx:program', label: () => msg('tx-title'), tip: () => 'Assign a transformation program to this machine',
-    writes: ['labs.builder', 'tracks.*.host.state'],
+    writes: ['labs', 'tracks.*.host'], gen: () => ({ preset: 'canon' }),
     run: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => {
       const s = Store.clone(st(a.t));
       const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
@@ -208,7 +208,7 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
   { id: 'builder.play', args: {}, ...words('play'), noIcon: 'a word', when: () => P.able(), whyNot: () => msg('builder-why-browser'), on: () => !!P.run, writes: [], gen: () => ({}), run: () => P.start() },
   { id: 'builder.stop', args: {}, ...words('stop'), noIcon: 'a word', when: () => !!(P.run || P.busy), whyNot: () => msg('builder-why-still'), writes: [], gen: () => ({}), run: () => { P.stop(); return null; } },
   { id: 'builder.keep', args: {}, ...words('keep'), icon: 'down', writes: ['tracks', 'scenes'], when: () => !F.keep(st(), M.song, O, E).error, whyNot: () => msg('builder-why-tracks'), gen: () => ({}), run: () => F.keep(st(), M.song, O, E).ops },
-  { id: 'builder.print', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], gen: () => null, when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
+  { id: 'builder.print', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], gen: () => ({}), when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ _c, /** @type {any} */ a) => {
       const song = M.song, s = st(a.t), whole = F.bars(s), len = Math.min(LONGEST, Math.ceil(whole)) * 16, low = (F.boxOf(s) || { low: 48 }).low;
       const comb = s.comb;

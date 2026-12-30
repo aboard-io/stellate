@@ -4,20 +4,20 @@
 
 ## Origins before and after
 
-The [scalar inventory](pluck_constants.csv) gives the same corrected count for trunk and final. The first numeric column records the superseded audit at `885dbf11d`. The rejected refits are outside both columns.
+The [scalar inventory](pluck_constants.csv) follows the current factory bank. After release 1154 the two driven guitars lost twelve unused amplifier settings and their X cables changed from 25 to 0.25. See [the render comparison](../../docs/GUITAR.md#the-two-driven-guitars). The original comparison below predates those changes. The first numeric column records the superseded audit at `885dbf11d`. The rejected refits are outside both columns.
 
-| Origin | Round three | Corrected, trunk and final |
+| Origin | Round three | Current inventory |
 |---|---:|---:|
 | Open recording, including transfers | 10,105 | 9,884 |
 | Closed material, including mixed fits | 3,443 | 3,408 |
-| Ear, design or untraced | 2,100 | 2,160 |
+| Ear, design or untraced | 2,100 | 2,148 |
 | Engine self-calibration | 258 | 268 |
 | Physics and math | 167 | 268 |
 | Open to measure only | 16 | 16 |
 | Paper with a page | 0 | 0 |
-| **In scope** | **16,089** | **16,004** |
+| **In scope** | **16,089** | **15,992** |
 
-[Extraction](pluck_constants.py) counts 14,705 profile settings across 35 models, 632 nonzero factory amounts in 38 patches and 667 shared or inline values. Each stored bin and anchor counts once per consumer. A shared expression counts once per source occurrence. The two electric drive graphs and doubled steel are included. An open transfer says which donor contributed. It gives no independent evidence for the receiving instrument.
+[Extraction](pluck_constants.py) counts 14,705 profile settings across 35 models, 620 nonzero factory amounts in 38 patches and 667 shared or inline values. Each stored bin and anchor counts once per consumer. A shared expression counts once per source occurrence. The two electric drive graphs and doubled steel are included. An open transfer says which donor contributed. It gives no independent evidence for the receiving instrument.
 
 The merged steel option in [startNote](../../src/stellate88/Guitar.cpp) adds six design values. Two strings form a pair. Their offsets are −1.25 and +1.25 cents, with 0.35 cents of random variation on the second. The lower four courses get a 12-semitone offset. The cutoff of four controls tuning, just as the wound-string cutoff controls scrape tone. The maximum of three for ordinary courses was already counted. Model IDs and array subscripts remain excluded.
 
@@ -29,7 +29,7 @@ The [reconciliation test](test_evidence.py) compares every old key and value, in
 
 The CSV keeps **5,755 inactive values** outside these totals, up from 5,611. The original exclusions remain. Modal bodies bypass 25 grids of 217 points each. Nylon and cello retain theirs for Table air changes at the [boxed(fs) call in Guitar.cpp](../../src/stellate88/Guitar.cpp). There are also 147 bypassed nylon corrections, 35 discarded rise factors, two unused hand fields, pop's unused fret reach and tumbi's sympathy with no second string.
 
-[Derivation](derive.py) cuts modes at 15 kHz without reducing the inherited count. Padding inside that count accounts for 41 empty triples in mandolin, shamisen, pipa, biwa, qanun, bouzouki, tres, saz and tumbi. Six old inline values are also inactive, four in the bypassed nylon correction, one fallback with no zero-blur profile and one bowed lift control. Fifteen newly indexed occurrences are inactive, ten held-pressure controls in Stroke::own, three discarded rise limits and two conversions for an electric octave course absent from the bank. This leaves 21,759 CSV rows in all.
+[Derivation](derive.py) cuts modes at 15 kHz without reducing the inherited count. Padding inside that count accounts for 41 empty triples in mandolin, shamisen, pipa, biwa, qanun, bouzouki, tres, saz and tumbi. Six old inline values are also inactive, four in the bypassed nylon correction, one fallback with no zero-blur profile and one bowed lift control. Fifteen newly indexed occurrences are inactive, ten held-pressure controls in Stroke::own, three discarded rise limits and two conversions for an electric octave course absent from the bank. This leaves 21,747 CSV rows in all.
 
 Scope excludes padding outside declared dimensions, seeds, model IDs, storage and indexing, pure interpolation, ordinary zero and unity syntax, duplicate bindings, other operators and general downstream DSP. The [reader](pluck_sound.py) finds named definitions, statements and spans on each run. Line numbers in the CSV are output only. Counts measure stored settings and occurrences. They cannot establish individual audibility or identifiability.
 
@@ -40,10 +40,10 @@ Scope excludes padding outside declared dimensions, seeds, model IDs, storage an
 1. Follow each saved profile and evenness coordinate back through Git, ignoring formatting. Read the corresponding `fit.py` assignments and probe the actual parameter names, scales and apply function at two settings. Check against the response pass, priors, masks, floors, neutral cells and later writers. A free parameter alone is insufficient. A matching default can also result from rounding or a bound.
 2. Cross-check the saved sets against the historical instrument definitions. Replay open selectors against the [file ledger](../sources/files.tsv). An indexed item can be a run, a choice among takes or a file subsequently rejected. An index count is not a count of fitted notes. Inspect the installed selectors and catalog as source text only. No installed audio, evaluation cache or optimizer is needed.
 3. Replay the 17 derived profiles from their donors, including separate string losses, interpolation, caps and floors. Compare before and after the ROM pass and check changed fields against its writer. Mandolin uses two FluidR3 zones and shamisen three. Mandolin corners have a later dynamic adjustment at `123d876e3`. Gauge-derived stiffness is physics with assumed material inputs. Dobro's cone is a design. The nine open direct fits are nylon, steel, electric, finger bass, picked bass, upright, harp, ukulele and banjo. The VCSL dan tranh also supplies derived voices.
-4. [Evenness correction](even.py) uses recorded middle-dynamic trends for nylon, steel, bass, upright and harp. Elsewhere a fitted intercept keeps its ancestry under a synthetic correction. Synthetic slopes, level matching, fixed dynamic offsets, minimum dynamic separations and factory render trims are self-calibration. Recheck these after any underlying change. The drive graphs' loop targets remain untraced.
+4. [Evenness correction](even.py) uses recorded middle-dynamic trends for nylon, steel, bass, upright and harp. Elsewhere a fitted intercept keeps its ancestry under a synthetic correction. Synthetic slopes, level matching, fixed dynamic offsets, minimum dynamic separations and factory render trims are self-calibration. Recheck these after any underlying change. The original pick, pickup and send settings have no individual source record.
 5. [Repeated strokes](../listen/spread.py) supply comparisons from Emily, Shiny and plucked upright bass. The folk-harp selector produced no repeat groups. Four [PICKS](../../src/stellate88/KindVoice.cpp#L104) settings transfer that spread by hand. The three alternate-stroke offsets lack an individual measurement. The loudness compensation is self-calibration. Guqin bypasses PICKS.
 
-Read `origin` and `source` for attribution. The separate `status` reports evidence. **3,441 open items** comprise 3,408 active values classified as closed, 16 onset points, 16 other inconclusive diagnostics and one hand-set noise cap. The −20 dB cap for derived instruments cites the mixed sitar alongside Martin and dan tranh. Its origin remains design and it needs independent verification. The positive 20 divisor is a dB conversion. The 81 sweeps overlap 65 closed values, nine open transfers or fits and seven design values. The other 12,563 active rows carry no new claim. Source names refer to the [register](../../docs/SOUND-SOURCES.md#source-register).
+Read `origin` and `source` for attribution. The separate `status` reports evidence. **3,441 open items** comprise 3,408 active values classified as closed, 16 onset points, 16 other inconclusive diagnostics and one hand-set noise cap. The −20 dB cap for derived instruments cites the mixed sitar alongside Martin and dan tranh. Its origin remains design and it needs independent verification. The positive 20 divisor is a dB conversion. The 81 sweeps overlap 65 closed values, nine open transfers or fits and seven design values. The other 12,551 active rows carry no new claim. Source names refer to the [register](../../docs/SOUND-SOURCES.md#source-register).
 
 ## Why the 16 onset values are separate
 
@@ -137,7 +137,7 @@ python3.11 tools/pluck/pluck_writers.py "$STELLATE_PHIL/guitar.zip"
 python3.11 tools/pluck/drumfit.py shaker --budget 2
 ```
 
-The historical writer reference remains `d58028439`. [check_trunk](pluck_origin.py) compares the shipping initializer with the generated table and merged trunk, then checks the selected inline numbers, player arrays, factory settings and fit coordinates against `9248ba3a5`. Unrelated edits and line shifts do not change those comparisons.
+The historical writer reference remains `d58028439`. [check_trunk](pluck_origin.py) compares the shipping initializer with the generated table and merged trunk, then checks the selected inline numbers, player arrays, factory settings and fit coordinates against `9248ba3a5` with the exact factory changes listed above. Unrelated edits and line shifts do not change those comparisons.
 
 The [invariance comparison](check_invariance.mjs) used existing builds. Both the shipped engine and the historical pinned build matched the local build byte for byte across 105 strikes of 35 models. Each comparison covers the left channel at 48 kHz for 320 ms including note-off, at three key and velocity pairs. These ordinary strikes do not engage the new paired-course switch. Its constants are covered by the source comparison.
 

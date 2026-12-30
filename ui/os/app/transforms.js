@@ -1043,6 +1043,7 @@ C.defs('notes', [
     args: { name: 'str?', preset: 'str?', rows: 'int?', cols: 'int?' },
     writes: ['transforms'],
     example: { name: 'My fugue', preset: 'fugue-4' },
+    gen: (_c, r) => ({ name: 'Walk ' + Math.floor(r() * 100), preset: T.PRESETS[Math.floor(r() * T.PRESETS.length)]?.id }),
     run: (c, a) => {
       const base = a.preset ? (T.preset(a.preset) || T.empty(a.name || a.preset, a.rows || 2, a.cols || 4)) : T.empty(a.name || 'New transform', a.rows || 2, a.cols || 4);
       const prog = T.normalize({
@@ -1068,6 +1069,7 @@ C.defs('notes', [
     example: { preset: 'fugue-4' },
     when: (_c, a) => !!(a.id || a.preset || a.spl || T.PRESETS.length),
     whyNot: () => 'Name a preset, saved program id, or SPL text to open',
+    gen: (_c, r) => ({ preset: T.PRESETS[Math.floor(r() * T.PRESETS.length)]?.id }),
     run: (c, a) => {
       const prog = resolveProgram(c.s, a);
       if (!prog || !valid(c.s, prog)) return false;
@@ -1083,6 +1085,7 @@ C.defs('notes', [
     args: { name: 'str?', id: 'str?', program: 'obj?' },
     writes: ['transforms'],
     example: { name: 'My canon' },
+    gen: c => (A.transforms.current || c.s.transforms?.length ? { name: 'Saved walk' } : null),
     run: (c, a) => {
       const cur = resolveProgram(c.s, a.program ? a : {});
       if (!cur) return false;
@@ -1112,6 +1115,10 @@ C.defs('notes', [
     example: { r: 0, c: 0, tile: 'invert' },
     when: (_c, a) => !!TT.get(a.tile),
     whyNot: (_c, a) => 'Unknown transform tile "' + a.tile + '"',
+    gen: (c, r) => {
+      const p = c.s.transforms?.[0];
+      return p ? { id: p.id, r: Math.floor(r() * (p.rows || 2)), c: Math.floor(r() * (p.cols || 4)), tile: 'invert' } : null;
+    },
     run: (c, a) => editProgram(c.s, a, p => T.addTile(p, a.r, a.c, a.tile, a.params || {}, { down: !!a.down, up: !!a.up }), 'Add ' + a.tile + ' tile'),
   },
   {
@@ -1124,6 +1131,13 @@ C.defs('notes', [
     example: { r: 0, c: 0, toR: 0, toC: 1 },
     when: (c, a) => !!T.cellAt(resolveProgram(c.s, a) || {}, a.r, a.c),
     whyNot: () => 'No tile at the source cell to move',
+    gen: (c, r) => {
+      const p = c.s.transforms?.find(x => x.cells?.length);
+      if (!p) return null;
+      const cell = p.cells[Math.floor(r() * p.cells.length)];
+      if (!cell) return null;
+      return { id: p.id, r: cell.r, c: cell.c, toR: Math.floor(r() * (p.rows || 2)), toC: Math.floor(r() * (p.cols || 4)) };
+    },
     run: (c, a) => editProgram(c.s, a, p => T.moveTile(p, a.r, a.c, a.toR, a.toC), 'Move transform tile'),
   },
   {
@@ -1136,6 +1150,13 @@ C.defs('notes', [
     example: { r: 0, c: 0 },
     when: (c, a) => !!T.cellAt(resolveProgram(c.s, a) || {}, a.r, a.c),
     whyNot: () => 'No tile at that grid cell',
+    gen: (c, r) => {
+      const p = c.s.transforms?.find(x => x.cells?.length);
+      if (!p) return null;
+      const cell = p.cells[Math.floor(r() * p.cells.length)];
+      if (!cell) return null;
+      return { id: p.id, r: cell.r, c: cell.c };
+    },
     run: (c, a) => editProgram(c.s, a, p => T.removeTile(p, a.r, a.c), 'Remove transform tile'),
   },
   {
@@ -1148,6 +1169,13 @@ C.defs('notes', [
     example: { r: 0, c: 0, bypass: true },
     when: (c, a) => !!T.cellAt(resolveProgram(c.s, a) || {}, a.r, a.c),
     whyNot: () => 'No tile at that grid cell',
+    gen: (c, r) => {
+      const p = c.s.transforms?.find(x => x.cells?.length);
+      if (!p) return null;
+      const cell = p.cells[Math.floor(r() * p.cells.length)];
+      if (!cell) return null;
+      return { id: p.id, r: cell.r, c: cell.c, bypass: r() < 0.5 };
+    },
     run: (c, a) => editProgram(c.s, a, p => T.setTile(p, a.r, a.c, a), 'Edit transform tile'),
   },
   {
@@ -1158,6 +1186,10 @@ C.defs('notes', [
     args: { id: 'str?', r: 'int', c: 'int', on: 'bool?' },
     writes: ['transforms'],
     example: { r: 0, c: 0, on: true },
+    gen: (c, r) => {
+      const p = c.s.transforms?.[0];
+      return p ? { id: p.id, r: 0, c: Math.floor(r() * (p.cols || 4)), on: r() < 0.5 } : null;
+    },
     run: (c, a) => editProgram(c.s, a, p => T.toggleBranch(p, a.r, a.c, a.on), 'Branch transform'),
   },
   {
@@ -1170,6 +1202,10 @@ C.defs('notes', [
     example: { r: 1, c: 2, on: true },
     when: (_c, a) => Number(a.r) >= 1,
     whyNot: () => 'Choose a row below row 0 to join upward',
+    gen: (c, r) => {
+      const p = c.s.transforms?.find(x => (x.rows || 2) >= 2);
+      return p ? { id: p.id, r: 1, c: Math.floor(r() * (p.cols || 4)), on: r() < 0.5 } : null;
+    },
     run: (c, a) => editProgram(c.s, a, p => T.toggleJoin(p, a.r, a.c, a.on), 'Join transform branch'),
   },
   {
@@ -1178,10 +1214,21 @@ C.defs('notes', [
     tip: 'Run a transformation program on notes, bars, or a clip and keep the original',
     icon: 'tx:program',
     args: { id: 'str?', preset: 'str?', program: 'obj?', spl: 'str?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?', notes: 'list?', live: 'bool?', separateVoices: 'bool?', seed: 'int?' },
-    writes: ['tracks.*.patterns.*.notes', 'transformLinks'],
+    writes: ['tracks', 'scenes.*.pats', 'sections.*.bars', 'score', 'transformLinks'],
     example: { preset: 'fugue-4', live: true },
     when: (c, a) => !!(c.s.tracks && c.s.tracks[a.t != null ? a.t : c.t]),
     whyNot: () => 'Choose a track with notes first',
+    needs: c => c.pat?.notes.length ? null : ['note.add', { notes: [{ s: 0, n: 60, l: 1 }] }],
+    gen: c => {
+      for (const [t, tr] of c.s.tracks.entries()) {
+        if (tr.mode >= 3 || tr.freeze) continue;
+        const p = tr.patterns.findIndex(pat => pat.notes.length && !pat.transform);
+        if (p < 0) continue;
+        const args = { t, p, preset: 'canon', live: true };
+        if (buildApplyOps(c.s, args).ops.length) return args;
+      }
+      return null;
+    },
     run: (c, a) => {
       const built = buildApplyOps(c.s, { ...a, t: a.t ?? c.t });
       if (built.error || !built.ops.length || !built.program || !built.result) {
@@ -1199,7 +1246,7 @@ C.defs('notes', [
     tip: 'Make the transformed result ordinary editable notes (one undo)',
     icon: 'bake',
     args: { t: 'int?', p: 'int?', id: 'str?' },
-    writes: ['tracks.*.patterns.*.transform', 'transformLinks'],
+    writes: ['tracks.*.patterns.*.transform', 'tracks.*.patterns.*.srcs', 'transformLinks'],
     example: {},
     when: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
@@ -1212,6 +1259,13 @@ C.defs('notes', [
       return hasPat || hasLink;
     },
     whyNot: () => 'No live transform is attached here',
+    gen: c => {
+      const t = c.s.tracks.findIndex(tr => tr.patterns.some(p => p?.transform?.live));
+      const tr = c.s.tracks[t];
+      if (tr) return { t, p: tr.patterns.findIndex(p => p?.transform?.live) };
+      const lk = (c.s.transformLinks || []).find(x => x.live);
+      return lk ? { id: lk.id } : null;
+    },
     run: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
       const tr = c.s.tracks[t];
@@ -1240,7 +1294,7 @@ C.defs('notes', [
     tip: 'Take the transform off and restore the original notes and tracks (one undo)',
     icon: 'trash',
     args: { t: 'int?', p: 'int?', id: 'str?', keepTracks: 'bool?', force: 'bool?' },
-    writes: ['tracks.*.patterns.*.notes', 'tracks.*.patterns.*.transform', 'transformLinks'],
+    writes: E.removeTrackWrites,
     example: {},
     when: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
@@ -1253,6 +1307,13 @@ C.defs('notes', [
       return hasPat || hasLink;
     },
     whyNot: () => 'No live transform is attached here',
+    gen: c => {
+      const t = c.s.tracks.findIndex(tr => tr.patterns.some(p => p?.transform?.live));
+      const tr = c.s.tracks[t];
+      if (tr) return { t, p: tr.patterns.findIndex(p => p?.transform?.live), force: true };
+      const lk = (c.s.transformLinks || []).find(x => x.live);
+      return lk ? { id: lk.id, force: true } : null;
+    },
     run: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
       const tr = c.s.tracks[t];
@@ -1294,6 +1355,10 @@ C.defs('notes', [
       return attachedFor(c.s, t, p).length > 0;
     },
     whyNot: () => 'No live transform is attached here',
+    gen: (c, r) => {
+      const t = c.s.tracks.findIndex((tr, i) => attachedFor(c.s, i, tr.cur || 0).length > 0);
+      return t >= 0 ? { t, p: c.s.tracks[t]?.cur || 0, original: r() < 0.5 } : null;
+    },
     run: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
       const tr = c.s.tracks[t];
@@ -1310,6 +1375,7 @@ C.defs('notes', [
     icon: 'check',
     args: { id: 'str?', preset: 'str?', program: 'obj?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?' },
     example: { preset: 'fugue-4' },
+    gen: (_c, r) => ({ preset: T.PRESETS[Math.floor(r() * T.PRESETS.length)]?.id }),
     run: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
       const p = a.p != null ? Number(a.p) : (c.s.tracks[t]?.cur || 0);

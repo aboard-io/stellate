@@ -191,6 +191,14 @@ interface S88Model {
   audioRecord(t: number, inBar: number, outBar?: number | null, count?: number | null): Promise<unknown>;
   audioRecStop(): Promise<unknown>;
   audioInput(on: boolean, device?: string): Promise<unknown>;
+  mic: {
+    check(ops?: Op[]): void;
+    listening(t: number): boolean;
+    listen(t: number, visible: () => boolean, enable?: () => void, device?: string): Promise<boolean | null>;
+    leave(): void;
+    manual(on: boolean): Promise<boolean>;
+    start(kind: 'take' | 'loop' | 'monitor', start: () => Promise<unknown>, t?: number): Promise<boolean | 'cancelled' | 'denied'>;
+  };
   audioGc(ids?: number[]): Promise<unknown>;
   // THE LOOPER (section 60)
   looper: LooperState;

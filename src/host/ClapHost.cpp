@@ -1,5 +1,7 @@
 #include "ClapHost.h"
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <cstring>
 #include <mutex>
@@ -44,20 +46,55 @@ void hostRequestRestart(const clap_host_t*) {}
 void hostRequestProcess(const clap_host_t*) {}
 void hostRequestCallback(const clap_host_t*) {}
 
+constexpr size_t kMaxMidiEvents = 1024;
+constexpr size_t kMaxParamEvents = 1024;
+constexpr size_t kMaxInEvents = kMaxMidiEvents + kMaxParamEvents;
+
+struct OrderItem {
+    const clap_event_header_t* header = nullptr;
+    uint32_t seq = 0;
+};
+
 struct EventListCtx {
-    std::vector<clap_event_midi_t> midi;
-    std::vector<clap_event_param_value_t> params;
-    std::vector<const clap_event_header_t*> order;
+    std::array<clap_event_midi_t, kMaxMidiEvents> midi {};
+    std::array<clap_event_param_value_t, kMaxParamEvents> params {};
+    std::array<OrderItem, kMaxInEvents> order {};
+    uint32_t midiCount = 0;
+    uint32_t paramCount = 0;
+    uint32_t orderCount = 0;
+};
+
+struct ParamQueue {
+    static constexpr size_t kCap = 1024;
+    static constexpr size_t kMask = kCap - 1;
+    std::array<clap_event_param_value_t, kCap> buf {};
+    std::atomic<size_t> wr { 0 }, rd { 0 };
+
+    bool push(const clap_event_param_value_t& ev) {
+        const size_t w = wr.load(std::memory_order_relaxed);
+        const size_t next = (w + 1) & kMask;
+        if (next == rd.load(std::memory_order_acquire)) return false;
+        buf[w] = ev;
+        wr.store(next, std::memory_order_release);
+        return true;
+    }
+    bool pop(clap_event_param_value_t& ev) {
+        const size_t r = rd.load(std::memory_order_relaxed);
+        if (r == wr.load(std::memory_order_acquire)) return false;
+        ev = buf[r];
+        rd.store((r + 1) & kMask, std::memory_order_release);
+        return true;
+    }
 };
 
 uint32_t inEventsSize(const clap_input_events_t* list) {
     auto* c = static_cast<const EventListCtx*>(list->ctx);
-    return uint32_t(c->order.size());
+    return c->orderCount;
 }
 
 const clap_event_header_t* inEventsGet(const clap_input_events_t* list, uint32_t idx) {
     auto* c = static_cast<const EventListCtx*>(list->ctx);
-    return idx < c->order.size() ? c->order[idx] : nullptr;
+    return idx < c->orderCount ? c->order[idx].header : nullptr;
 }
 
 bool outEventsTryPush(const clap_output_events_t*, const clap_event_header_t*) { return true; }
@@ -94,8 +131,12 @@ int64_t istreamRead(const clap_istream_t* s, void* buf, uint64_t size) {
 class ClapPluginInstance final : public ExternalPluginInstance {
 public:
     ClapPluginInstance(void* handle, const clap_plugin_entry_t* entry,
-                       const clap_plugin_t* plugin, PluginSlotSpec spec)
-        : dlHandle(handle), entry(entry), plugin(plugin), info(std::move(spec)) {
+                       const clap_plugin_t* plugin, PluginSlotSpec spec, bool ownPlugin = true)
+        : dlHandle(handle), entry(entry), plugin(plugin), ownPlugin(ownPlugin), info(std::move(spec)) {
+        inScratch[0].assign(size_t(scratchCap), 0.f);
+        inScratch[1].assign(size_t(scratchCap), 0.f);
+        outScratch[0].assign(size_t(scratchCap), 0.f);
+        outScratch[1].assign(size_t(scratchCap), 0.f);
         if (plugin && plugin->get_extension) {
             paramsExt = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, "clap.params"));
             latencyExt = static_cast<const clap_plugin_latency_t*>(plugin->get_extension(plugin, "clap.latency"));
@@ -129,7 +170,7 @@ public:
         if (plugin) {
             if (processing && plugin->stop_processing) plugin->stop_processing(plugin);
             if (activated && plugin->deactivate) plugin->deactivate(plugin);
-            if (plugin->destroy) plugin->destroy(plugin);
+            if (ownPlugin && plugin->destroy) plugin->destroy(plugin);
             plugin = nullptr;
         }
         if (entry && entry->deinit) entry->deinit();
@@ -154,6 +195,7 @@ public:
         const int outPorts = audioPortsExt && audioPortsExt->count ? int(audioPortsExt->count(plugin, false)) : 1;
         hasAudioIn = inPorts > 0;
         hasAudioOut = outPorts > 0;
+        scratchCap = int(bs);
         inScratch[0].assign(bs, 0.f);
         inScratch[1].assign(bs, 0.f);
         outScratch[0].assign(bs, 0.f);
@@ -169,60 +211,79 @@ public:
                  int numSamples,
                  const ExternalMidiMsg* midi, int numMidi) override {
         if (!plugin || !plugin->process || !activated || numSamples <= 0) {
-            for (int c = 0; c < numOut; ++c) if (outCh[c]) std::fill_n(outCh[c], numSamples, 0.f);
+            for (int c = 0; c < numOut; ++c) if (outCh && outCh[c]) std::fill_n(outCh[c], std::max(0, numSamples), 0.f);
             return;
         }
-        EventListCtx evCtx;
-        evCtx.midi.reserve(size_t(std::max(0, numMidi)));
-        for (int i = 0; i < numMidi; ++i) {
-            clap_event_midi_t em {};
-            em.header.size = sizeof(clap_event_midi_t);
-            em.header.time = uint32_t(std::max(0, midi[i].offset));
-            em.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
-            em.header.type = CLAP_EVENT_MIDI;
-            em.port_index = 0;
-            em.data[0] = midi[i].status;
-            em.data[1] = midi[i].d1;
-            em.data[2] = midi[i].d2;
-            evCtx.midi.push_back(em);
+        const int limit = std::max(1, scratchCap);
+        for (int base = 0; base < numSamples;) {
+            const int chunk = std::min(numSamples - base, limit);
+            evCtx.midiCount = 0;
+            evCtx.paramCount = 0;
+            evCtx.orderCount = 0;
+            uint32_t seq = 0;
+
+            if (base == 0) {
+                clap_event_param_value_t pev {};
+                while (evCtx.paramCount < kMaxParamEvents && paramQueue.pop(pev)) {
+                    evCtx.params[evCtx.paramCount] = pev;
+                    evCtx.order[evCtx.orderCount++] = { &evCtx.params[evCtx.paramCount].header, seq++ };
+                    ++evCtx.paramCount;
+                }
+            }
+            if (midi && numMidi > 0) {
+                for (int i = 0; i < numMidi && evCtx.midiCount < kMaxMidiEvents; ++i) {
+                    const int off = std::clamp(midi[i].offset, 0, numSamples - 1);
+                    if (off < base || off >= base + chunk) continue;
+                    clap_event_midi_t& em = evCtx.midi[evCtx.midiCount];
+                    em = {};
+                    em.header.size = sizeof(clap_event_midi_t);
+                    em.header.time = uint32_t(off - base);
+                    em.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+                    em.header.type = CLAP_EVENT_MIDI;
+                    em.port_index = 0;
+                    em.data[0] = midi[i].status;
+                    em.data[1] = midi[i].d1;
+                    em.data[2] = midi[i].d2;
+                    evCtx.order[evCtx.orderCount++] = { &em.header, seq++ };
+                    ++evCtx.midiCount;
+                }
+            }
+            std::sort(evCtx.order.begin(), evCtx.order.begin() + evCtx.orderCount,
+                      [](const OrderItem& a, const OrderItem& b) {
+                          if (a.header->time != b.header->time) return a.header->time < b.header->time;
+                          return a.seq < b.seq;
+                      });
+
+            clap_input_events_t inEv { &evCtx, inEventsSize, inEventsGet };
+            clap_output_events_t outEv { nullptr, outEventsTryPush };
+
+            float* inPtrs[2] = {
+                (numIn > 0 && inCh && inCh[0]) ? inCh[0] + base : inScratch[0].data(),
+                (numIn > 1 && inCh && inCh[1]) ? inCh[1] + base : inScratch[1].data()
+            };
+            float* outPtrs[2] = {
+                (numOut > 0 && outCh && outCh[0]) ? outCh[0] + base : outScratch[0].data(),
+                (numOut > 1 && outCh && outCh[1]) ? outCh[1] + base : outScratch[1].data()
+            };
+            if (inPtrs[0] == inScratch[0].data()) std::fill_n(inPtrs[0], chunk, 0.f);
+            if (inPtrs[1] == inScratch[1].data()) std::fill_n(inPtrs[1], chunk, 0.f);
+
+            clap_audio_buffer_t inBuf { inPtrs, nullptr, 2, 0, 0 };
+            clap_audio_buffer_t outBuf { outPtrs, nullptr, 2, 0, 0 };
+            clap_process_t proc {};
+            proc.steady_time = steadyTime;
+            proc.frames_count = uint32_t(chunk);
+            proc.audio_inputs = hasAudioIn ? &inBuf : nullptr;
+            proc.audio_inputs_count = hasAudioIn ? 1u : 0u;
+            proc.audio_outputs = hasAudioOut ? &outBuf : nullptr;
+            proc.audio_outputs_count = hasAudioOut ? 1u : 0u;
+            proc.in_events = &inEv;
+            proc.out_events = &outEv;
+
+            plugin->process(plugin, &proc);
+            steadyTime += chunk;
+            base += chunk;
         }
-        {
-            std::lock_guard<std::mutex> lock(paramMu);
-            evCtx.params.swap(pendingParams);
-        }
-        for (const auto& p : evCtx.params) evCtx.order.push_back(&p.header);
-        for (const auto& m : evCtx.midi) evCtx.order.push_back(&m.header);
-        std::sort(evCtx.order.begin(), evCtx.order.end(),
-                  [](const clap_event_header_t* a, const clap_event_header_t* b) { return a->time < b->time; });
-
-        clap_input_events_t inEv { &evCtx, inEventsSize, inEventsGet };
-        clap_output_events_t outEv { nullptr, outEventsTryPush };
-
-        float* inPtrs[2] = {
-            (numIn > 0 && inCh && inCh[0]) ? inCh[0] : inScratch[0].data(),
-            (numIn > 1 && inCh && inCh[1]) ? inCh[1] : inScratch[1].data()
-        };
-        float* outPtrs[2] = {
-            (numOut > 0 && outCh && outCh[0]) ? outCh[0] : outScratch[0].data(),
-            (numOut > 1 && outCh && outCh[1]) ? outCh[1] : outScratch[1].data()
-        };
-        if (inPtrs[0] == inScratch[0].data()) std::fill_n(inPtrs[0], numSamples, 0.f);
-        if (inPtrs[1] == inScratch[1].data()) std::fill_n(inPtrs[1], numSamples, 0.f);
-
-        clap_audio_buffer_t inBuf { inPtrs, nullptr, 2, 0, 0 };
-        clap_audio_buffer_t outBuf { outPtrs, nullptr, 2, 0, 0 };
-        clap_process_t proc {};
-        proc.steady_time = steadyTime;
-        proc.frames_count = uint32_t(numSamples);
-        proc.audio_inputs = hasAudioIn ? &inBuf : nullptr;
-        proc.audio_inputs_count = hasAudioIn ? 1u : 0u;
-        proc.audio_outputs = hasAudioOut ? &outBuf : nullptr;
-        proc.audio_outputs_count = hasAudioOut ? 1u : 0u;
-        proc.in_events = &inEv;
-        proc.out_events = &outEv;
-
-        plugin->process(plugin, &proc);
-        steadyTime += numSamples;
     }
 
     int latencySamples() const override {
@@ -231,6 +292,7 @@ public:
     }
 
     bool setParam(uint32_t id, float normalized01) override {
+        std::lock_guard<std::mutex> lock(paramMu);
         const PluginParamDesc* found = nullptr;
         for (auto& p : paramCache) {
             if (p.id == id) {
@@ -248,8 +310,7 @@ public:
         ev.header.type = CLAP_EVENT_PARAM_VALUE;
         ev.param_id = id;
         ev.value = double(found->value);
-        std::lock_guard<std::mutex> lock(paramMu);
-        pendingParams.push_back(ev);
+        (void)paramQueue.push(ev);
         return true;
     }
 
@@ -257,6 +318,7 @@ public:
         if (plugin && paramsExt && paramsExt->get_value) {
             double v = 0.0;
             if (paramsExt->get_value(plugin, id, &v)) {
+                std::lock_guard<std::mutex> lock(paramMu);
                 for (const auto& p : paramCache) {
                     if (p.id == id) {
                         const double span = std::max(1e-9, double(p.maxVal - p.minVal));
@@ -265,6 +327,7 @@ public:
                 }
             }
         }
+        std::lock_guard<std::mutex> lock(paramMu);
         for (const auto& p : paramCache) {
             if (p.id == id) {
                 const float span = std::max(1e-6f, p.maxVal - p.minVal);
@@ -289,20 +352,26 @@ public:
         return stateExt->load(plugin, &is);
     }
 
-    std::vector<PluginParamDesc> parameters() const override { return paramCache; }
+    std::vector<PluginParamDesc> parameters() const override {
+        std::lock_guard<std::mutex> lock(paramMu);
+        return paramCache;
+    }
 
 private:
     void* dlHandle = nullptr;
     const clap_plugin_entry_t* entry = nullptr;
     const clap_plugin_t* plugin = nullptr;
+    bool ownPlugin = true;
     const clap_plugin_params_t* paramsExt = nullptr;
     const clap_plugin_latency_t* latencyExt = nullptr;
     const clap_plugin_state_t* stateExt = nullptr;
     const clap_plugin_audio_ports_t* audioPortsExt = nullptr;
     PluginSlotSpec info;
     std::vector<PluginParamDesc> paramCache;
-    std::vector<clap_event_param_value_t> pendingParams;
-    mutable std::mutex paramMu;
+    ParamQueue paramQueue;
+    mutable std::mutex paramMu; // control-thread only; never locked on audio thread
+    EventListCtx evCtx;
+    int scratchCap = 512;
     std::vector<float> inScratch[2], outScratch[2];
     bool activated = false;
     bool processing = false;
@@ -418,6 +487,13 @@ std::shared_ptr<ExternalPluginInstance> loadClapPlugin(const std::string& bundle
     spec.state = PluginState::Live;
     return std::make_shared<ClapPluginInstance>(handle, entry, plug, std::move(spec));
 #endif
+}
+
+std::shared_ptr<ExternalPluginInstance> wrapClapPlugin(const clap_plugin_t* plugin,
+                                                       PluginSlotSpec spec,
+                                                       bool ownPlugin) {
+    if (!plugin) return nullptr;
+    return std::make_shared<ClapPluginInstance>(nullptr, nullptr, plugin, std::move(spec), ownPlugin);
 }
 
 } // namespace s88::host::clap

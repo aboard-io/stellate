@@ -149,3 +149,23 @@ On 25 December its partials were fitted again, key by key (`tools/fit/struck/pan
 20 dB too high after the swell, because `recordings.py` had missed half the recordings: those of the second session, which has all the low octave's softer strokes.
 On keys held out the partials' error went from 9.3 to 5.9 dB. The strike came nearer at the middle strengths (4.8 to 3.3 dB by band) and a little further at
 the hardest (5.2 to 5.7: it is duller there than the recording above 1.8 kHz).
+
+## Kettle drum
+
+**Kettle drum, built** and GM 47 play the [BUILT kettle](../ui/spl/instruments/kettle.spl).
+The [mallet](../src/stellate88/PortNet.h#L864) drives a [membrane over an air spring](../src/stellate88/PortNet.h#L610).
+Velocity sets mallet speed. Where the mallet lands changes how strongly each mode
+sounds through the Bessel function evaluated at that radius.
+
+For the direct preset, [kindStart](../src/stellate88/KindVoice.cpp#L579) varies
+just those two inputs. These amounts are **judgments**. Add a uniform offset
+up to ±0.08 to normalized velocity and a triangular offset with standard
+deviation 0.012 to the normalized rim control. Above 220 Hz reduce both
+in proportion to the period to keep high notes even. Clamp both to 0–1.
+The written stroke takes its dice from the song seed, track, position, key
+and operator. A live stroke uses its count in place of song position.
+
+A bend or slur that retunes the head draws no new stroke. Tuning, contact,
+decay and key-up retain their release 1154 behavior. Short and long notes
+both ring freely. The standalone KETTLE operator and custom graphs are unchanged.
+See [the stroke tests](../tests/struck-variety.test.mjs).

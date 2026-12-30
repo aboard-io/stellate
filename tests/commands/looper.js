@@ -38,6 +38,9 @@ module.exports = (H, assert) => {
     try {
       H.eng('stop'); H.engAudio(.04,0);
       M.audioInput=()=>{throw Error('A track capture requested the microphone');};
+      // Loss taps the post-fader track (Process.cpp), not the simulated microphone.
+      // Give both returns the same reference level independent of RIVER's mix trim.
+      await run('track.level',{t:0,value:44});
       for (const k of [0,1]) { await run('loss.send',{t:0,k,value:100}); await run('loss.grid',{k}); await run('loss.length',{k,value:4}); }
       H.engAudio(.03,0);
       for (const k of [0,1]) await run('loop.rec',{k});
@@ -50,7 +53,8 @@ module.exports = (H, assert) => {
       await run('loop.stop',{k:1}); H.engAudio(.6,0); await H.tick(3);
       assert(A.loopOf(1).state==='STOP' && A.loopOf(0).state==='PLAY',JSON.stringify(M.looper.loops));
       const alone=heard(.5);
-      assert(alone>.1,'loop 1 still sounds with loop 2 stopped: '+alone);
+      assert(alone>.35 && alone<.55,'loop 1 still sounds with loop 2 stopped: '+alone);
+      assert(both>alone*1.5, 'both vs one: '+both+' vs '+alone);
       assert(M.song.loss[0].solo && M.song.loss[1].solo,'aging loop 2 keeps loop 1 in the solo');
     } finally {
       M.audioInput=input;

@@ -133,7 +133,13 @@ endif()
 
 # S88_PLUGINS=OFF: the engine, the VSE-88 and their tests alone, with no JUCE and nothing fetched (a Linux box or a
 # cloud session without the plugins' GUI libraries): cmake -B build -G Ninja -DS88_PLUGINS=OFF
-option(S88_PLUGINS "Build the plugins (JUCE); OFF: the engine, the VSE-88 and their tests alone" ON)
+option(S88_MAC_VSTS "Build individual Mac plug-ins" OFF)
+option(S88_NATIVE_PLUGINS "Use the native plug-in shell" ON)
+set(studio_default ON)
+if(S88_MAC_VSTS AND S88_NATIVE_PLUGINS)
+  set(studio_default OFF)
+endif()
+option(S88_PLUGINS "Build the JUCE studio targets" ${studio_default})
 if(S88_PLUGINS)
 FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 9.0.6 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(juce)
@@ -975,7 +981,7 @@ add_test(NAME s88dspmatrix COMMAND s88dspmatrix WORKING_DIRECTORY ${CMAKE_BINARY
 
 # Real-time contract: zero audio-thread allocations (ScopedNoAlloc), lock-free stress, block-size invariance
 add_executable(s88rtcontract tests/s88_rt_contract.cpp)
-target_link_libraries(s88rtcontract PRIVATE s88_engine Threads::Threads)
+target_link_libraries(s88rtcontract PRIVATE s88_engine s88_host Threads::Threads)
 target_compile_definitions(s88rtcontract PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_compile_definitions(s88rtcontract PRIVATE S88_WRAP_MALLOC)
@@ -1040,8 +1046,7 @@ target_link_libraries(s88_hw_silicon PRIVATE s88_engine Threads::Threads)
 add_test(NAME s88_hw_silicon COMMAND s88_hw_silicon WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # Self-contained individual Mac VST3/AU instrument plugins (plugins/)
-option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plugins" OFF)
-if(S88_PLUGINS AND S88_MAC_VSTS)
+if(S88_MAC_VSTS)
   include(plugins/plugins.cmake)
 endif()
 

@@ -3,6 +3,7 @@
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 const FILE = new URL('../ui/worklet.js', import.meta.url);
+/** @param {{engine: object, pieces?: object, options?: {turns?: boolean, over?: ArrayBufferLike}, rate?: number}} parts */
 export async function worklet({ engine, pieces, options = {}, rate = 48000 }) {
   const said = [], waits = new Map(); let id = 0, Made;
   class AudioWorkletProcessor { constructor() { this.port = { onmessage: null, close() { this.closed = true; }, postMessage: (m, t) => { m = structuredClone(m, { transfer: t || [] }); if (m.text) m.json = new TextDecoder().decode(m.text); said.push(m); if (m.type === 'result') waits.get(m.id)?.(m.data || JSON.parse(m.json)); } }; } }

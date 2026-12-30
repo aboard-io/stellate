@@ -946,7 +946,7 @@ private:
     // each track's own random stream (2026-12-09): one track's notes or sound never move another's draws
     uint32_t rnd(int t);
     uint32_t throwOf(Voice& v); // a sounding voice's own: the track's dice, unless its take is over (they are the new one's now)
-    void seedStreams(uint32_t songSeed); // the streams from the song seed (made, and at PLAY)
+    void seedStreams(uint32_t songSeed); // the streams from the song seed (made, opened and at PLAY)
     float frand(int t) { return float(rnd(t) >> 8) / float(1 << 24); }      // 0..1
     float srand(int t) { return frand(t) * 2 - 1; }                         // -1..1
 

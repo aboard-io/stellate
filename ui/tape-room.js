@@ -291,8 +291,9 @@ function make(canvas) {
     q.again(c); const fine = gl.getExtension('EXT_texture_filter_anisotropic'); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     if (fine) gl.texParameteri(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8); pictures.add(q); return q;
   };
+  const endBatches = () => { batch?.end(); hudBatch?.end(); };
   const build = () => {
-    root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); batch = Batch.make(gl); hudBatch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
+    root.S88RoomOptics?.release(gl); endBatches(); batch = Batch.make(gl); hudBatch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
     P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(RING_V, RING_F), foot: program(FOOT_V, FOOT_F), dim: program(DIM_V, DIM_F), ink: program(DIM_V, INK_F) };
     dimVao = gl.createVertexArray();
     const arc = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]; });
@@ -317,7 +318,13 @@ function make(canvas) {
     for (const k of Object.keys(barks)) barks[k].tex = null; for (const q of pictures) q.tex = null; S.tapeKey = '';
   };
   build();
-  const lost = e => e.preventDefault(), back = () => { easel = null; build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
+  const lost = (/** @type {Event} */ e) => {
+    e.preventDefault();
+    solids.length = 0;
+    endBatches();
+    S.guests?.lost?.();
+  };
+  const back = () => { easel = null; build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
   const barkOf = kind => { const b = barks[kind] || (barks[kind] = { bands: [Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length, 14)), Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length + 5, 14))], gen: 0 }); if (!b.relief) b.relief = relief(kind, b.bands); if (!b.tex) { const R = b.relief; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); b.tex = texture(R.W, R.H, gl.RED, gl.UNSIGNED_BYTE, gl.R8, Uint8Array.from(R.out, v => v * 255), gl.REPEAT); } return b; };
   const logOf = t => { const b = barkOf(t.kind), r = Path.radius(t), key = t.kind + r.toFixed(1) + '.' + b.gen; let m = logs.get(key); if (!m) { if (logs.size > 14) { for (const x of logs.values()) x.drop(); logs.clear(); } m = mesh(log(r, t.kind, b.relief)); logs.set(key, m); } return m; };
 
@@ -1355,9 +1362,10 @@ function make(canvas) {
     renewed: fn => { const prev = S.renewed; S.renewed = prev ? () => { prev(); fn(); } : fn; },
     end: () => {
       dropEasel();
+      solids.length = 0;
       S.guests?.end?.();
       if (S.guests?.video) root.S88Host?.pictures()?.release(gl);
-      canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+      canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); endBatches(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }

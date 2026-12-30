@@ -286,9 +286,12 @@ function keyReason(a) {
   const key = a.key?.toUpperCase(), taken = own.bound(key);
   return /^[A-Z0-9]?$/.test(key) && (!taken || taken === a.name) ? '' : msg('macro-invalid');
 }
+// A walk restores the song only. Macro recording listens across commands,
+// and the library and key bindings persist independently of song undo.
+const noGen = 'Requires an isolated recording and macro library (tested in commands/console.js)';
 C.defs('global', [
   { id: 'macro.start', label: msg('macro-start'), tip: msg('macro-start-tip'),
-    icon: 'rec', args: { name: 'str?' },
+    icon: 'rec', args: { name: 'str?' }, noGen,
     when: () => !start && !running, whyNot: () => msg(running ? 'macro-running' : 'macro-busy'),
     run(c, a) {
       D.seal();
@@ -300,13 +303,13 @@ C.defs('global', [
       own.recording = true;
     } },
   { id: 'macro.stop', label: msg('macro-stop'), tip: msg('macro-stop-tip'),
-    icon: 'stop', args: { name: 'str?' },
+    icon: 'stop', args: { name: 'str?' }, noGen,
     when: (c, a) => !stopReason(a), whyNot: (c, a) => stopReason(a),
     run: (c, a) => finish(a.name || name) },
   { id: 'macro.cancel', label: msg('macro-cancel'), tip: msg('macro-cancel-tip'),
-    icon: 'del', args: {}, when: () => !!start, whyNot: msg('macro-idle'), run: clear },
+    icon: 'del', args: {}, noGen, when: () => !!start, whyNot: msg('macro-idle'), run: clear },
   { id: 'macro.run', label: msg('macro-run'), tip: msg('macro-run-tip'),
-    icon: 'play', args: { name: 'str', values: 'obj?' },
+    icon: 'play', args: { name: 'str', values: 'obj?' }, noGen,
     when: (c, a) => !running && !!own.get(a.name),
     whyNot: () => msg(running ? 'macro-running' : 'macro-missing'),
     async run(c, a) {
@@ -328,16 +331,16 @@ C.defs('global', [
       }
     } },
   { id: 'macro.edit', label: msg('macro-edit'), tip: msg('macro-edit-tip'),
-    icon: 'pencil', args: { name: 'str', text: 'str' },
+    icon: 'pencil', args: { name: 'str', text: 'str' }, noGen,
     when: (c, a) => a.name?.trim() && a.text?.trim(),
     whyNot: (c, a) => msg(a.name?.trim() ? 'macro-bad-text' : 'macro-name'),
     run: (c, a) => own.keep(a.name, a.text) || fail(msg('script-this-browser-would-not-keep-it')) },
   { id: 'macro.key', label: msg('macro-key'), tip: msg('macro-key-tip'),
-    icon: 'keys', args: { name: 'str', key: 'str' },
+    icon: 'keys', args: { name: 'str', key: 'str' }, noGen,
     when: (c, a) => !keyReason(a), whyNot: (c, a) => keyReason(a),
     run: (c, a) => own.bind(a.name, a.key.toUpperCase()) || fail(msg('script-this-browser-would-not-keep-it')) },
   { id: 'macro.remove', label: msg('macro-delete'), tip: msg('macro-delete-tip'),
-    icon: 'trash', args: { name: 'str' }, when: (c, a) => !!own.get(a.name),
+    icon: 'trash', args: { name: 'str' }, noGen, when: (c, a) => !!own.get(a.name),
     whyNot: msg('macro-missing'),
     run: (c, a) => own.drop(a.name) || fail(msg('script-this-browser-would-not-keep-it')) },
 ]);

@@ -127,8 +127,23 @@
 .pl .ly-hows .pl-b { justify-content: flex-start; background: #fff; box-shadow: inset 0 0 0 1px #d8dddd } .pl .ly-hows .pl-b[aria-checked=true] { background: var(--c); color: #fff; box-shadow: none }
 .ly-about { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0 } .ly-about p { margin: 0 } .ly-about label { display: flex; align-items: center; gap: 6px; font-weight: 600 }
 .ly-two { margin-top: auto; padding-top: 12px; border-top: 1px solid #e6eaea; align-self: stretch; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
+/* recordings card on a track that holds only recordings (ui/daw-voice.js) */
+.rec-list { max-height: 220px }
+.pl .rec-row { box-sizing: border-box; width: 100%; min-height: 44px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; text-align: start }
+.pl .rec-row:hover { background: rgba(28,30,33,.05) } .pl .rec-row:focus-visible { outline-offset: -3px }
+.rec-row .ly-name { flex: 1 1 96px; min-width: 0 }
+.pl .rec-row, .rec-card .g-acts { flex-wrap: wrap; max-width: 100% }
+.rec-card .rg-pile { --unit: 45px; overflow-y: auto }
+.phone .rec-card .sw::before { inset: 0 }
+@media (max-width: 400px) { .rec-card .rg-pile.slim { grid-template-columns: minmax(0, 1fr) } }
+.pl .rec-card :is(.rec-row, .ly-vtag, .pl-b, .ly-say) { max-width: 100%; overflow-wrap: anywhere; white-space: normal }
+.phone .rec-card .ly { height: auto }
+.phone .rec-list { max-height: none; flex: none }
+.rec-acts { display: flex; flex-wrap: wrap; gap: 6px }
+.rec-empty { justify-content: center; gap: 10px }
 .phone .ly-list { overflow: visible } .phone .lyr header { flex-wrap: wrap }
 @media (pointer: coarse) { .pl .ly-row, .ly-rest { min-height: var(--tap) } .pl .lyr .g-acts > :is(.pl-pick, .pl-b) { height: var(--tap); min-height: var(--tap) } }
+.pl .rec-card .g-acts > .pl-b { height: auto }
 @container (max-width: 640px) {
   .pl .ly-row { grid-template-columns: 12px minmax(0, 1fr) auto auto } .ly-row .ly-words { grid-column: 2 / -1; grid-row: 2 }
   .ly-open { padding-inline: 6px }

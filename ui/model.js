@@ -1316,25 +1316,43 @@ M.SINGERS = [
 ];
 M.singerCards = {};
 M.singerFile = id => 'cards/singer-' + M.SINGERS[id].name.toLowerCase() + '.bin';
+// docs/SINGER.md, Choosing a voice. Resolve the saved identity before M.op fills defaults.
+const oldSolo = new Map([['Alto, sung', 2], ['Man, sung', 4]]);
+/** @param {{ singer?: number, voiceType?: number }} o @param {string} [name] */
+const singerId = (o, name = '') => o.singer != null && M.SINGERS[o.singer] ? o.singer : oldSolo.get(name) ?? (M.singsLow(o) ? 4 : 0);
 M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
 M.singerRest = (singer = 0) => {
   const { voiceType, breath, singRing } = M.SINGERS[singer];
   return { ...M.SINGER_DEFAULTS, singer, voiceType, breath, singRing };
 };
 /** the operator THE SINGERs sing, of a patch's (Model.h, singerOf): one of them, or a group @returns {any} */
-M.singerOf = patch => M.layers(patch).find((/** @type {any} */ o) => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && !((o.seng?.[0] ?? -1) >= 0));
+M.singerOf = patch => M.layers(patch).find((/** @type {Operator} */ o) => o?.type === 'VOICE' && (o.engine ?? M.SUNG) === M.SINGER_DEFAULTS.engine && !((o.seng?.[0] ?? -1) >= 0));
 M.trackSingers = tr => {
   if (tr?.mode === 3 || tr?.mode === 4) return [];
   const ids = new Set();
   for (const s of [tr, ...(tr?.sounds || [])]) {
     const o = M.singerOf(s?.patch);
     if (!o) continue;
-    ids.add(o.singer);
-    if (o.mixed && o.choir > 1) ids.add(M.SINGERS[o.singer].partner);
+    const id = singerId(o, s?.patch?.name);
+    ids.add(id);
+    const card = M.SINGERS[id];
+    if (card && o.mixed && o.choir > 1) ids.add(card.partner);
   }
   return [...ids].sort((a,b) => a-b);
 };
-M.singerOn = tr => M.SINGERS[M.trackSingers(tr)[0]]?.name || '';
+// Model.h trackSinger/upperSinger: the first singing sound owns the line.
+M.singerOn = tr => {
+  if (!tr || tr.mode === 3 || tr.mode === 4) return '';
+  for (const { patch } of [tr, ...(tr.sounds || [])]) {
+    const o = M.singerOf(patch);
+    if (!o) continue;
+    const id = singerId(o, patch?.name);
+    const card = M.SINGERS[id];
+    if (!card) continue;
+    return o.mixed && o.choir > 1 && card.partner < id ? M.SINGERS[card.partner]?.name || card.name : card.name;
+  }
+  return '';
+};
 /** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside D2 to E4, where
  * his tunes lie: then it is hers @param {number | undefined} voiceType @param {number[]} notes */
 M.isHis = (voiceType, notes) => M.singsLow({ voiceType }) && notes.filter(n => n >= 38 && n <= 64).length * 2 >= notes.length;
@@ -1396,7 +1414,15 @@ M.patch = o => {
       })) };
     if (o?.algo == null) Reflect.deleteProperty(p, 'algo');
   } else {
-    p.ops = (o && o.ops || []).map(M.op); while (p.ops.length < 4) p.ops.push(M.op({}));
+    const name = p.name;
+    p.ops = (o?.ops || []).map((/** @type {Operator} */ op) => {
+      if (op?.type !== 'VOICE' || (op.engine ?? M.SUNG) !== M.SINGER_DEFAULTS.engine || op.singer != null) return M.op(op);
+      const singer = singerId(op, name);
+      const card = M.SINGERS[singer];
+      if (card && oldSolo.has(name)) p.name = card.name + ', sung';
+      return M.op({ ...op, singer });
+    });
+    while (p.ops.length < 4) p.ops.push(M.op({}));
     M.cubeOps(p); // (docs/CUBE.md: an OSC's plain and combined waves, and a PD operator, are shapes of the one oscillator)
     M.opChainsV4(p, false); // (a sound kept before version 4 with a MANGLE operator: its chain on the operator it acted on)
   }

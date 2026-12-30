@@ -46,7 +46,7 @@ module.exports = (H, assert) => {
     const C = window.S88C, sung = async genre => {
       await C.exec('band.seed', { value: 88 });
       await C.exec('band.newSong', { genre });
-      return Object.fromEntries(M.song.tracks.filter(t => t.patch.ops.some(o => o.type === 'VOICE')).map(t => [t.name, M.singerOn(t)]));
+      return Object.fromEntries(M.song.tracks.filter(t => M.layers(t.patch).some(o => o.type === 'VOICE')).map(t => [t.name, M.singerOn(t)]));
     };
     assert.deepStrictEqual(await sung('SOUL'), { SINGER: 'Baritone', BACKING: 'Contralto' });
     assert.strictEqual((await sung('FILMI'))['SHE SINGS'], 'Soprano');
@@ -73,5 +73,46 @@ module.exports = (H, assert) => {
       assert.deepEqual(M.trackSingers(restored), [id]);
     }
   };
+  const voice = (/** @type {number | undefined} */ singer, extra = {}) => ({ type: 'VOICE', engine: 6, singer, ...extra });
+
+  Object.assign(T, {
+    'phrasing: first singer and mixed partner agree with the engine, independent of card order'() {
+      const s = M.initSong(1), tr = s.tracks[0];
+      tr.mode = 0;
+      tr.sounds = [{ patch: { ops: [voice(0)] } }];
+      /** @type {Array<[ReturnType<typeof voice>, number]>} */
+      const cases = [[voice(5), 5], [voice(5, { mixed: 1, choir: 2 }), 2], [voice(5, { mixed: 1, choir: 1 }), 5], [voice(4, { seng: [1] }), 0]];
+      for (const [first, id] of cases) {
+        tr.patch = { ops: [first] };
+        assert(H.eng('setSong', [JSON.stringify(s), 1]));
+        assert.equal(H.eng('singer').singers[0][0], id);
+        assert.equal(M.singerOn(tr), M.SINGERS[id].name);
+        if (id === 2) assert.deepEqual(M.trackSingers(tr), [0, 2, 5]);
+      }
+    },
+    'phrasing: old voices load identically in main and alternate patches'() {
+      const s = M.initSong(1), tr = s.tracks[0], start = M.song;
+      tr.mode = 0;
+      try {
+        /** @type {Array<[string, number, number]>} */
+        const cases = [['Alto, sung', 3, 2], ['Man, sung', 3, 4], ['Other', 0, 4], ['Other', 3, 0]];
+        for (const [name, voiceType, id] of cases) {
+          tr.patch = { name, ops: [voice(undefined, { voiceType })] };
+          tr.sounds = [{ patch: tr.patch }];
+          const raw = JSON.stringify(s);
+          assert(M.loadSong(raw));
+          for (const song of [M.song, H.W.S88Schema.migrate(JSON.parse(raw))]) {
+            const t = song.tracks[0];
+            for (const { patch: p } of [t, ...t.sounds]) {
+              assert.equal(p.ops[0].singer, id, name);
+              assert.equal(p.name, name === 'Other' ? name : M.SINGERS[id].name + ', sung');
+            }
+          }
+          assert(H.eng('setSong', [raw]));
+          assert.equal(H.eng('singer').singers[0][0], id);
+        }
+      } finally { M.song = start; }
+    },
+  });
   return T;
 };

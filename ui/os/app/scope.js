@@ -8,7 +8,9 @@ const find=(s,k)=>root.S88VideoPatch.find(s,k);
 const room=s=>root.S88VideoPatch.table(s);
 const state=s=>s.tracks[room(s)]?.host.state;
 const whole={bus:-1};
-let panel=null, liveSlot=null, generation=0;
+let panel=null, generation=0;
+/** @type {number | null} */
+let liveSlot=null;
 function place(s,p) {
   if (!p || typeof p!=='object') return null;
   if (p.thing!=null) {
@@ -129,32 +131,45 @@ function change(s,id,a) {
 const invalid=()=>root.S88L10n.t('scope-invalid');
 const address={t:'int?',bus:'int?',slot:'int?',thing:'int?',end:'int?'};
 const edits={set:{key:'str',value:'num'},preset:{name:'str'},source:{key:'str',auto:'bool?',...address},hold:{on:'bool'},arm:{}};
+const savedScope=(/** @type {Song} */ s)=>state(s)?.things?.find((/** @type {TableThing} */ q)=>q.kind==='scope');
+const needsScope=(/** @type {CommandCtx} */ c)=>savedScope(c.s)?null:['room.add',{kind:'scope'}];
+/** @param {string} id @returns {NonNullable<CommandSpec['gen']>} */
+const scopeGen=id=>(c,r)=>{
+  const t=savedScope(c.s);
+  if(!t) return null;
+  if(id==='live') return {scope:t.slot,on:liveSlot!==t.slot};
+  if(id==='set') { const ds=kind().dials; return {scope:t.slot,key:ds[Math.floor(r()*ds.length)].id,value:Math.floor(r()*101)}; }
+  if(id==='preset') return {scope:t.slot,name:'Steady wave'};
+  if(id==='source') return {scope:t.slot,key:r()<.5?'A':'B',t:Math.floor(r()*c.s.tracks.length)};
+  if(id==='hold') return {scope:t.slot,on:r()<.5};
+  return {scope:t.slot};
+};
 C.defs('scope',[
   {id:'scope.open',args:{scope:'int?',...address},writes:[],goes:true,icon:'pVid',
     label:()=>kind().title,tip:()=>kind().about,
-    when:(c,a)=>a.scope!=null?find(c.s,a.scope)?.kind==='scope':!!place(c.s,a),whyNot:invalid,
+    when:(c,a)=>a.scope!=null?find(c.s,a.scope)?.kind==='scope':!!place(c.s,a),whyNot:invalid,gen:(/** @type {CommandCtx} */ c)=>({t:c.t}),
     run:(c,a)=>{
       const at=place(c.s,a);
       if(a.scope==null) generation++;
       panel=a.scope==null?{kind:'scope',set:{MODE:at.slot==null?0:25},video:{A:at}}:null;
-      if(root.document) root.S88BenchPanel.open(a.scope);
+      if(root.document) root.S88BenchPanel?.open(a.scope);
       return true;
     }},
   {id:'scope.live',args:{scope:'int',on:'bool'},writes:[],goes:true,icon:'pVid',
     label:()=>root.S88L10n.t('scope-live'),tip:()=>kind().about,
-    when:(c,a)=>find(c.s,a.scope)?.kind==='scope',whyNot:invalid,
-    run:(c,a)=>{
+    when:(c,a)=>find(c.s,a.scope)?.kind==='scope',whyNot:invalid,needs:needsScope,gen:scopeGen('live'),
+    run:(_c,a)=>{
       liveSlot=a.on?a.scope:null;
-      if(root.document) root.S88VideoPlay.release();
+      if(root.document) root.S88VideoPlay?.release();
       generation++;
       return true;
     }},
-  {id:'scope.close',args:{},writes:[],goes:true,icon:'pVid',label:()=>root.S88L10n.t('scope-close'),tip:()=>kind().about,
-    run:()=>{if(root.document) root.S88BenchPanel.close();panel=null;return true;}},
+  {id:'scope.close',args:{},writes:[],goes:true,icon:'pVid',label:()=>root.S88L10n.t('scope-close'),tip:()=>kind().about,gen:()=>({}),
+    run:()=>{if(root.document) root.S88BenchPanel?.close();panel=null;return true;}},
   ...Object.entries(edits).map(([id,args])=>({
     id:'scope.'+id,args:{scope:'int?',frame:'int?',...args},writes:['tracks'],icon:'pVid',
     label:()=>root.S88L10n.t('scope-'+id),tip:()=>kind().about,
-    when:(c,a)=>!!change(c.s,id,a),whyNot:invalid,
+    when:(c,a)=>!!change(c.s,id,a),whyNot:invalid,needs:needsScope,gen:scopeGen(id),
     run:(c,a)=>{
       const value=change(c.s,id,a);
       if(id==='arm'||id==='preset'||a.key==='SINGLE'||id==='source') generation++;

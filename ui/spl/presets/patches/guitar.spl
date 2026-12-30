@@ -336,15 +336,15 @@ push(presets, entry({
   patch: model_voice("guitar-harmonics"),
 }))
 
-# Each string drives the same amplifier, so the notes of a chord interact.
-# (each tone stack set so that a riff's long spectrum lies on that of produced guitars of its kind: docs/GUITAR.md 10)
+# The two patches share the electric guitar model. Each track has one tape stage.
+# The pick, pickup and amount sent to tape differ. See docs/GUITAR.md section 10.
 push(presets, entry({
   name: "Overdriven guitar, model",
   cat: "Guitar",
   group: "Electric guitar",
   tags: ["pick"],
-  about: "A small tube amp stays clean on soft notes and growls on hard ones.",
-  flat: {"env":"the string shapes its own decay, and the valves hold it up"},
+  about: "A light pick and a little tape saturation. Play harder for more bite.",
+  flat: {"env":"the string shapes its own decay as the tape softens the peaks"},
   patch: model_voice("overdriven-guitar"),
 }))
 
@@ -353,8 +353,8 @@ push(presets, entry({
   cat: "Guitar",
   group: "Electric guitar",
   tags: ["pick"],
-  about: "A tube amp at full drive through four large speakers.",
-  flat: {"env":"the string shapes its own decay, and the valves hold it up"},
+  about: "A harder pick drives the tape stage further into distortion.",
+  flat: {"env":"the string shapes its own decay as the tape softens the peaks"},
   patch: model_voice("distortion-guitar"),
 }))
 

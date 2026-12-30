@@ -199,3 +199,49 @@ test('restore and GM changes reject the old performance even with the same pendi
     w.tell({type:'dispose'});
   }
 });
+
+test('watched engine taps pack only between blocks, never inside process()', async () => {
+  for (const useSab of [false, true]) {
+    let packs = 0, statuses = 0;
+    const engine = {
+      ...silent(),
+      HEAPU8: new Uint8Array(64),
+      _s88_status() { ++statuses; return 0; },
+      _s88_tap_watch: () => 0,
+      _s88_tap_stop: () => 1,
+      _s88_tap_active: () => 1,
+      _s88_tap_pack() { ++packs; this.HEAPU8[0] = 42; return 8; },
+      _s88_tap_data: () => 0,
+    };
+    const w = await worklet({ engine });
+    const sab = useSab ? new SharedArrayBuffer(64 + 128) : null;
+    if (sab) w.tell({ type: 'tapSab', sab });
+    else w.tell({ type: 'tapPool', bufs: [new ArrayBuffer(64), new ArrayBuffer(64)] });
+    await w.ask({ type: 'tapWatch', placeKind: 0, index: 0, slot: 0, kind: 2 });
+
+    // 13 blocks at 48 kHz crosses the 30 Hz tap cadence without running pack inside process().
+    for (let i = 0; i < 13; ++i) w.p.process([], w.out);
+    assert.equal(packs, 0, 'process() must never invoke _s88_tap_pack');
+    assert.equal(w.said.filter(m => m.type === 'tap').length, 0, 'process() must never post tap packets');
+
+    // Echoing the between-block turn packs taps once.
+    w.tell({ type: 'turn' });
+    assert.equal(packs, 1, 'between-block chore packs taps once');
+    assert.equal(statuses, 1, 'shared turn delivers status once');
+    if (sab) {
+      const hdr = new Int32Array(sab, 0, 16);
+      assert.equal(Atomics.load(hdr, 0), 1, 'SAB sequence advanced between blocks');
+      Atomics.store(hdr, 4, 1);
+    } else {
+      assert.equal(w.said.filter(m => m.type === 'tap').length, 1, 'transfer tap posted between blocks');
+    }
+
+    // Next tap tick lands on block 12 (25 total) before status on block 13 (26 total): no extra status.
+    for (let i = 0; i < 12; ++i) w.p.process([], w.out);
+    assert.equal(packs, 1, 'still zero tap packs inside process()');
+    w.tell({ type: 'turn' });
+    assert.equal(packs, 2, 'tap-only turn packs taps');
+    assert.equal(statuses, 1, 'tap-only turn does not emit an extra status');
+    w.tell({ type: 'dispose' });
+  }
+});

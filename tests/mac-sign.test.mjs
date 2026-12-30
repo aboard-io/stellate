@@ -13,11 +13,11 @@ const has = (/** @type {string[][]} */ ...l) => l.map(([h, n], i) => `  ${i + 1}
 const made = (env, list = has([one, APP]), answer = () => undefined, more = {}) => { const ran = /** @type {string[][]} */ ([]), said = /** @type {string[]} */ ([]); const s = signer({ env, say: l => said.push(l), run: (c, a) => { ran.push([c, ...a]); const x = answer(c, a); return x ?? (c === 'security' ? list : a[0] === 'notarytool' ? 'status: Accepted' : ''); }, ...more }); return { s, ran, said }; };
 
 test('with nothing asked for it is ad hoc, and asks nobody', () => {
-  const { s, ran, said } = made({}); assert(!s.real && !s.hard && !s.notary && s.installer); s.notarize('/x/a.dmg'); s.assess('/x/a.dmg'); s.sign('/x/a'); assert.deepEqual(ran, [['codesign', '--force', '--sign', '-', '/x/a']]); assert.deepEqual(said, []);
+  const { s, ran, said } = made({}); assert(!s.real && !s.hard && !s.notary); s.notarize('/x/a.dmg'); s.assess('/x/a.dmg'); s.sign('/x/a'); assert.deepEqual(ran, [['codesign', '--force', '--sign', '-', '/x/a']]); assert.deepEqual(said, []);
 });
 test('what is missing is said before anything is made', () => {
-  const { s, said } = made({ APPLE_SIGN_IDENTITY: APP, NOTARY_PROFILE: 'p' }); assert.equal(s.installer, false); assert.match(said.join('\n'), /“Developer ID Installer” certificate is missing from this Mac/); assert.match(said.join('\n'), /cannot be made for other people: the installer/);
-  assert.match(made({ APPLE_SIGN_IDENTITY: APP }, has([one, APP], [two, PKG])).said.join('\n'), /APPLE_INSTALLER_IDENTITY is not set/);
+  assert.throws(() => made({ APPLE_SIGN_IDENTITY: APP, NOTARY_PROFILE: 'p' }), /“Developer ID Installer” certificate is missing from this Mac/);
+  assert.throws(() => made({ APPLE_SIGN_IDENTITY: APP }, has([one, APP], [two, PKG])), /APPLE_INSTALLER_IDENTITY is not set/);
   for (const [env, why, list] of /** @type {[Record<string, string>, RegExp, string?][]} */ ([[{ NOTARY_PROFILE: 'p' }, /APPLE_SIGN_IDENTITY is not set/], [{ APPLE_INSTALLER_IDENTITY: PKG }, /APPLE_SIGN_IDENTITY is not set/], [{ APPLE_SIGN_IDENTITY: 'Developer ID Application: Other' }, /not on this Mac/], [{ APPLE_SIGN_IDENTITY: PKG }, /not a “Developer ID Application” one/, has([two, PKG])], [{ APPLE_SIGN_IDENTITY: APP }, /More than one/, has([one, APP], [three, APP])], [{ APPLE_SIGN_IDENTITY: APP, APPLE_API_KEY_ID: 'k' }, /APPLE_API_KEY_PATH and APPLE_API_ISSUER_ID/], [{ APPLE_SIGN_IDENTITY: APP, APPLE_API_KEY_ID: 'k', APPLE_API_ISSUER_ID: 'i', APPLE_API_KEY_PATH: '/no/such.p8' }, /no file at APPLE_API_KEY_PATH/]])) assert.throws(() => made(env, list), e => why.test(e.message) && !Object.values(env).some(v => v.length > 1 && e.message.includes(v)), String(why));
 });
 test('each step, in order, with the runtime, the time and the credentials', () => {

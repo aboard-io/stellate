@@ -23,7 +23,7 @@ export function signer({ env = process.env, run: call = run, rehearse = false, s
   const has = Object.fromEntries(NAMES.map(n => [n, (env[n] || '').trim()])), secrets = NAMES.map(n => [has[n], n]).filter(([v]) => v && v !== '-').sort((a, b) => b[0].length - a[0].length);
   const clean = (/** @type {string} */ text) => secrets.reduce((t, [v, n]) => t.replaceAll(v, `(${n})`), text), go = /** @type {Run} */ ((c, a) => { try { return call(c, a); } catch (e) { throw new Error(clean(String(e && e.message || e))); } });
   const app = rehearse ? '-' : has.APPLE_SIGN_IDENTITY || '-', real = app !== '-', key = ['APPLE_API_KEY_PATH', 'APPLE_API_KEY_ID', 'APPLE_API_ISSUER_ID'], some = key.filter(n => has[n]);
-  let pkg = rehearse ? '' : has.APPLE_INSTALLER_IDENTITY, installer = true, notary = /** @type {string[]|null} */ (null);
+  let pkg = rehearse ? '' : has.APPLE_INSTALLER_IDENTITY, notary = /** @type {string[]|null} */ (null);
   if (has.NOTARY_PROFILE) notary = ['--keychain-profile', has.NOTARY_PROFILE];
   else if (some.length) { const no = key.filter(n => !has[n]); if (no.length) throw new Error(`To have Apple check it, ${no.join(' and ')} must be set too`); if (!fs.existsSync(has.APPLE_API_KEY_PATH)) throw new Error('There is no file at APPLE_API_KEY_PATH'); notary = ['--key', has.APPLE_API_KEY_PATH, '--key-id', has.APPLE_API_KEY_ID, '--issuer', has.APPLE_API_ISSUER_ID]; }
   if (rehearse) { notary = ['(credentials)']; say('A rehearsal: signed ad hoc, and nothing is sent to Apple.'); }
@@ -34,17 +34,15 @@ export function signer({ env = process.env, run: call = run, rehearse = false, s
     if (mine.length > 1) throw new Error('More than one certificate on this Mac has the name in APPLE_SIGN_IDENTITY. Give the SHA-1 of the one to use instead (security find-identity -v)');
     const pk = pkg ? find(pkg) : []; if (pkg && pk.length === 1 && !pk[0][2].startsWith('Developer ID Installer:')) throw new Error('APPLE_INSTALLER_IDENTITY is not a “Developer ID Installer” certificate'); if (pk.length > 1) throw new Error('More than one certificate on this Mac has the name in APPLE_INSTALLER_IDENTITY. Give its SHA-1 instead');
     if (!pk.length) {
-      const there = list.some(m => m[2].startsWith('Developer ID Installer:')); pkg = ''; installer = false;
-      say(there && !has.APPLE_INSTALLER_IDENTITY ? 'APPLE_INSTALLER_IDENTITY is not set. This Mac has a “Developer ID Installer” certificate: name it there to have the installer.' : 'The “Developer ID Installer” certificate is missing from this Mac.');
-      say('Without it these cannot be made for other people: the installer, the package for each plug-in, and the disk image that holds them.');
-      say('What will be made: the plug-ins signed, in one zip, to be put in their folders by hand.');
+      const there = list.some(m => m[2].startsWith('Developer ID Installer:'));
+      throw new Error(there && !has.APPLE_INSTALLER_IDENTITY ? 'APPLE_INSTALLER_IDENTITY is not set.' : 'The “Developer ID Installer” certificate is missing from this Mac.');
     }
     if (!notary) say('Nothing will be sent to Apple: neither NOTARY_PROFILE nor APPLE_API_KEY_PATH is set. Other Macs will refuse to open what Apple has not checked.');
   }
   const hard = real || rehearse, stamp = real ? ['--timestamp'] : [], apple = (/** @type {string[]} */ a) => { if (rehearse) { say('  would run: xcrun ' + a.map(x => (path.isAbsolute(x) ? path.basename(x) : x)).join(' ')); return 'status: Accepted'; } return go('xcrun', a); };
   const sign = (/** @type {string} */ at, /** @type {string[]} */ more = []) => go('codesign', ['--force', '--sign', app, ...stamp, ...more, at]);
   return {
-    real, hard, installer, notary: !!notary, sign,
+    real, hard, notary: !!notary, sign,
     /** an installer, signed if there is a certificate for one: productbuild with ARGS, into FILE @param {string[]} args @param {string} file */
     product(args, file) { go('productbuild', [...args, ...(pkg ? ['--sign', pkg, '--timestamp'] : []), file]); },
     word: real ? notary ? 'Developer ID, checked by Apple' : 'Developer ID' : 'ad hoc',

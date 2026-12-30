@@ -1977,8 +1977,8 @@ export async function runStellateGates(fileOrBuf, { expectedNotes = null, expect
   // Optional note/track counts
   if (expectedTracks != null) {
     const te = xml.indexOf("<Tracks>"), tz = xml.indexOf("</Tracks>");
-    const nTr = [...xml.slice(te, tz).matchAll(/<MidiTrack Id="\d+"/g)].length;
-    rec("tracks", nTr === expectedTracks, nTr + " MidiTrack(s), expected " + expectedTracks);
+    const nTr = [...xml.slice(te, tz).matchAll(/<(?:Midi|Audio)Track Id="\d+"/g)].length;
+    rec("tracks", nTr === expectedTracks, nTr + " MIDI/audio track(s), expected " + expectedTracks);
   }
   if (expectedNotes != null) {
     const arrCount = (xml.match(/<MidiNoteEvent /g) || []).length;

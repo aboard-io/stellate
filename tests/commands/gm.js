@@ -45,7 +45,9 @@ module.exports = (H, assert) => {
     // nothing of the card at boot or in the installed app
     const river = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'ui', 'songs', 'river.json'), 'utf8')), demo = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'DEMO.md'), 'utf8');
     assert(!(river.machine && river.machine.gm) && !/GENERAL MIDI|GM CARD/.test(demo), 'the boot song asks for no card; the demo script does not use it');
-    assert(/f => !\/\^cards\\\/\(gm\|archive\)/.test(fs.readFileSync(path.join(__dirname, '..', '..', 'tools', 'targets', 'web.mjs'), 'utf8')), 'the PWA installs without ui/cards/');
+    const { installAsset } = await import('../../tools/targets/web-bundle.mjs');
+    for (const card of ['gm', 'archive']) assert(!installAsset('cards/' + card + '.bin'), 'the installed app fetches ' + card + ' only when a song needs it');
+    assert(installAsset('surface.js'), 'the installed app keeps the page');
   };
   return T;
 };

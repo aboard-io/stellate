@@ -2410,21 +2410,6 @@
     "bytes": null
   },
   {
-    "id": "amp-loops",
-    "title": "Produced electric guitar loops (8 and 11)",
-    "maker": "unknown",
-    "year": "unknown",
-    "page": "unknown",
-    "doi": "unknown",
-    "license": "unknown",
-    "licenseAt": "docs/GUITAR.md:495–500",
-    "verdict": "unknown",
-    "folders": [],
-    "note": "Reference named only as far as the measurement notes permit.",
-    "bytes": null,
-    "files": 0
-  },
-  {
     "id": "bricks",
     "title": "ChoraleBricks: A Modular Multitrack Dataset for Wind Music Research",
     "maker": "Stefan Balke, Axel Berndt, Meinard Müller",

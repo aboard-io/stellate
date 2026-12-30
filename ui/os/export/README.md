@@ -8,6 +8,23 @@ Use [SongKit](../../../kits/song-kit/SKILL.md) to edit a Stellate document. The 
 | Desktop set (`.als`) | Write a set | `S88ToAls` |
 | Portable set (`.abl`) | Write a set | `S88Move` |
 
+## Export devices
+
+For `song.export`, select `als` or `dawproject`. The optional `devices` argument accepts
+`plugins` (default), `native` (the receiving program’s own devices) or `audio`.
+Set `pluginFormat` to `vst3` (default), `au` or, for .dawproject only, `clap`.
+A set with plug-ins requires the matching Stellate bundle in the receiving program.
+Unzip a .als package before opening it and keep the audio folder beside the set.
+
+`S88SetPlugins` prepares device chains, renders exceptions through the supplied
+`render(track, raw, bus?)` callback and decodes embedded state. Track numbers start at zero.
+The callback returns a stereo WAV with its name, bytes, track, sample rate in Hz and
+frame count. Include render notices in `left` for the set report. When `bus` is
+present, print that zero-based bus output to the new audio track numbered by
+`track`. A true `raw` requests audio before inserts. The app supplies this callback.
+`S88PartsMap` lists the fixed IDs and scales used at export. `S88PluginBank` lists the bundled sample and table names and sample count for offline export. `S88AudioTemplate`
+holds the audio channel from the repository example with file names removed.
+
 ## Start with a round trip
 
 ```include

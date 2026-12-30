@@ -47,6 +47,8 @@ interface Buffer extends Uint8Array {
   toString(encoding?: string, start?: number, end?: number): string;
   write(str: string, offset?: number, encoding?: string): number;
   writeUInt32LE(value: number, offset?: number): number;
+  swap16(): this;
+  writeBigUInt64BE(value: bigint, offset?: number): number;
   writeUInt32BE(value: number, offset?: number): number;
   writeUInt16LE(value: number, offset?: number): number;
   writeUInt16BE(value: number, offset?: number): number;
@@ -86,6 +88,8 @@ declare module 'node:fs' {
   }
   export interface Stats {
     readonly size: number;
+    readonly ino: number;
+    readonly birthtimeMs: number;
     readonly mtimeMs: number;
     isDirectory(): boolean;
     isFile(): boolean;
@@ -98,10 +102,14 @@ declare module 'node:fs' {
   export function lstatSync(p: PathLike): Stats;
   export function readFileSync(p: PathLike | number, encoding: 'utf8' | 'utf-8'): string;
   export function readFileSync(p: PathLike | number): Buffer;
-  export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string): void;
+  export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string | {mode:number}): void;
   export function mkdirSync(p: PathLike, opts?: { recursive?: boolean }): string | undefined;
   export function mkdtempSync(prefix: string): string;
   export function rmSync(p: PathLike, opts?: { recursive?: boolean; force?: boolean }): void;
+  export function appendFileSync(p: PathLike, data: string | Uint8Array): void;
+  export function cpSync(src: PathLike, dest: PathLike, options: {recursive:boolean}): void;
+  export function renameSync(src: PathLike, dest: PathLike): void;
+  export function unlinkSync(p: PathLike): void;
   export function copyFileSync(src: PathLike, dest: PathLike): void;
   export function symlinkSync(target: PathLike, path: PathLike, type?: string): void;
   export function readdirSync(p: PathLike, opts: { withFileTypes: true; recursive?: boolean }): Dirent[];
@@ -117,6 +125,10 @@ declare module 'node:fs' {
     mkdirSync: typeof mkdirSync;
     mkdtempSync: typeof mkdtempSync;
     rmSync: typeof rmSync;
+    appendFileSync: typeof appendFileSync;
+    cpSync: typeof cpSync;
+    renameSync: typeof renameSync;
+    unlinkSync: typeof unlinkSync;
     copyFileSync: typeof copyFileSync;
     symlinkSync: typeof symlinkSync;
     readdirSync: typeof readdirSync;
@@ -184,6 +196,7 @@ declare module 'node:module' {
 
 declare module 'node:child_process' {
   export interface SpawnSyncOptions {
+    input?: string | Uint8Array;
     env?: NodeJS.Process["env"];
     timeout?: number;
     cwd?: string;
@@ -227,7 +240,7 @@ declare module 'node:zlib' {
   export function inflateRawSync(buf: Uint8Array): Buffer;
   export function gzipSync(buf: Uint8Array | string): Buffer;
   export function gunzipSync(buf: Uint8Array): Buffer;
-  export function deflateSync(buf: Uint8Array | string): Buffer;
+  export function deflateSync(buf: Uint8Array | string, options?: {level:number}): Buffer;
   export function inflateSync(buf: Uint8Array): Buffer;
 }
 
@@ -358,6 +371,7 @@ declare module 'node:assert/strict' {
 }
 
 declare module 'node:test' {
+  export function after(fn: () => void | Promise<unknown>): void;
   export interface TestContext {
     after(fn: () => void | Promise<unknown>): void;
     diagnostic(message: string): void;
@@ -367,6 +381,7 @@ declare module 'node:test' {
       method(obj: object, name: string, fn: (...args: unknown[]) => unknown): void;
     };
   }
+  export function test(name: string, options:{skip:boolean|string}, fn: (t: TestContext) => void | Promise<void>): void;
   export function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
   export default test;
 }

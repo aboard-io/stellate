@@ -8890,16 +8890,16 @@
           },
           {
             "name": "amp",
-            "unit": "fx:FUZZLAB",
+            "unit": "fx:lab",
             "level": 0.5,
             "set": {
-              "p1": 64,
-              "p2": 42,
-              "p3": 40,
-              "p4": 11,
-              "p5": 36,
-              "p6": 1,
               "mix": 100
+            },
+            "config": {
+              "lab": "FUZZLAB",
+              "cv": [
+                0
+              ]
             }
           }
         ],
@@ -8912,7 +8912,7 @@
           [
             "knob.x",
             "amp.p1",
-            25
+            0.25
           ],
           [
             "note.vel",
@@ -9167,16 +9167,16 @@
           },
           {
             "name": "amp",
-            "unit": "fx:FUZZLAB",
+            "unit": "fx:lab",
             "level": 0.25,
             "set": {
-              "p1": 83,
-              "p2": 74,
-              "p3": 21,
-              "p4": 10,
-              "p5": 38,
-              "p6": 2,
               "mix": 100
+            },
+            "config": {
+              "lab": "FUZZLAB",
+              "cv": [
+                0
+              ]
             }
           }
         ],
@@ -9189,7 +9189,7 @@
           [
             "knob.x",
             "amp.p1",
-            25
+            0.25
           ],
           [
             "note.vel",

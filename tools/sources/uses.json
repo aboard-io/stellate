@@ -6241,16 +6241,17 @@
    "id": "spl-distortion-guitar",
    "group": "SPL",
    "name": "distortion-guitar",
-   "learned": "FSBS guitar plus AMP tone set to produced loops, 125 Hz to 8 kHz. Loop origin unknown.",
-   "tool": "tools/pluck/fit.py and manual AMP matching, loop script unknown",
+   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (60, 79, 4) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
     "src/stellate88/GuitarTables.h",
-    "ui/spl/presets/patches/guitar.spl"
+    "ui/spl/presets/patches/guitar.spl",
+    "tools/model-lab-voices.json",
+    "src/stellate88/ModelVoices.inc"
    ],
    "sources": [
-    "fsbs",
-    "amp-loops"
+    "fsbs"
    ],
    "evidence": [
     "ui/spl/instruments/distortion-guitar.spl:1",
@@ -6258,7 +6259,10 @@
     "tools/pluck/fit.py:461",
     "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
-    "ui/spl/presets/patches/guitar.spl:342"
+    "tools/model-lab-voices.json:9169",
+    "ui/spl/libraries/labs/fuzzlab.spl:71",
+    "tools/pluck/check_drive.mjs:1",
+    "b0020ba65"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -6965,22 +6969,22 @@
    "id": "spl-kettle-drum",
    "group": "SPL",
    "name": "kettle-drum",
-   "learned": "Stroke modes, damping and noise. ",
-   "tool": "tools/pluck/drumfit.py, table.py",
+   "learned": "BUILT kettle with mallet and membrane. Velocity and strike position vary by judgment. The head rings freely after key-up.",
+   "tool": "SPL, KindVoice.cpp",
    "output": [
-    "tools/pluck/fitted/timpani.json",
-    "src/stellate88/StruckTables.h"
+    "ui/spl/instruments/kettle.json",
+    "src/stellate88/BuiltLib.h"
    ],
-   "sources": [
-    "vcsl"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/kettle-drum.spl:1",
-    "tools/pluck/fitted/timpani.json:1",
-    "tools/pluck/skins.py:39"
+    "src/stellate88/ModelVoices.inc:729",
+    "ui/spl/instruments/kettle.spl:6",
+    "src/stellate88/PortNet.h:610",
+    "src/stellate88/KindVoice.cpp:579"
    ],
    "verdict": "clean",
-   "via": "skin-timpani",
+   "via": "spl-kettle",
    "instrument": "ui/spl/instruments/kettle-drum.spl"
   },
   {
@@ -7269,16 +7273,17 @@
    "id": "spl-overdriven-guitar",
    "group": "SPL",
    "name": "overdriven-guitar",
-   "learned": "FSBS guitar plus AMP tone set to produced loops, 125 Hz to 8 kHz. Loop origin unknown.",
-   "tool": "tools/pluck/fit.py and manual AMP matching, loop script unknown",
+   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (30, 77, 2.5) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
     "src/stellate88/GuitarTables.h",
-    "ui/spl/presets/patches/guitar.spl"
+    "ui/spl/presets/patches/guitar.spl",
+    "tools/model-lab-voices.json",
+    "src/stellate88/ModelVoices.inc"
    ],
    "sources": [
-    "fsbs",
-    "amp-loops"
+    "fsbs"
    ],
    "evidence": [
     "ui/spl/instruments/overdriven-guitar.spl:1",
@@ -7286,7 +7291,10 @@
     "tools/pluck/fit.py:461",
     "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
-    "ui/spl/presets/patches/guitar.spl:342"
+    "tools/model-lab-voices.json:8892",
+    "ui/spl/libraries/labs/fuzzlab.spl:71",
+    "tools/pluck/check_drive.mjs:1",
+    "b0020ba65"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -10584,16 +10592,17 @@
    "id": "gm-29",
    "group": "General MIDI",
    "name": "29 Overdriven Guitar",
-   "learned": "FSBS guitar plus AMP tone set to produced loops, 125 Hz to 8 kHz. Loop origin unknown.",
-   "tool": "tools/pluck/fit.py and manual AMP matching, loop script unknown",
+   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (30, 77, 2.5) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
     "src/stellate88/GuitarTables.h",
-    "ui/spl/presets/patches/guitar.spl"
+    "ui/spl/presets/patches/guitar.spl",
+    "tools/model-lab-voices.json",
+    "src/stellate88/ModelVoices.inc"
    ],
    "sources": [
-    "fsbs",
-    "amp-loops"
+    "fsbs"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:45",
@@ -10601,7 +10610,10 @@
     "tools/pluck/fit.py:461",
     "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
-    "ui/spl/presets/patches/guitar.spl:342"
+    "tools/model-lab-voices.json:8892",
+    "ui/spl/libraries/labs/fuzzlab.spl:71",
+    "tools/pluck/check_drive.mjs:1",
+    "b0020ba65"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -10611,16 +10623,17 @@
    "id": "gm-30",
    "group": "General MIDI",
    "name": "30 Distortion Guitar",
-   "learned": "FSBS guitar plus AMP tone set to produced loops, 125 Hz to 8 kHz. Loop origin unknown.",
-   "tool": "tools/pluck/fit.py and manual AMP matching, loop script unknown",
+   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (60, 79, 4) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
     "src/stellate88/GuitarTables.h",
-    "ui/spl/presets/patches/guitar.spl"
+    "ui/spl/presets/patches/guitar.spl",
+    "tools/model-lab-voices.json",
+    "src/stellate88/ModelVoices.inc"
    ],
    "sources": [
-    "fsbs",
-    "amp-loops"
+    "fsbs"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:46",
@@ -10628,7 +10641,10 @@
     "tools/pluck/fit.py:461",
     "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
-    "ui/spl/presets/patches/guitar.spl:342"
+    "tools/model-lab-voices.json:9169",
+    "ui/spl/libraries/labs/fuzzlab.spl:71",
+    "tools/pluck/check_drive.mjs:1",
+    "b0020ba65"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -11073,22 +11089,22 @@
    "id": "gm-47",
    "group": "General MIDI",
    "name": "47 Timpani",
-   "learned": "Stroke modes, damping and noise. ",
-   "tool": "tools/pluck/drumfit.py, table.py",
+   "learned": "BUILT kettle with mallet and membrane. Velocity and strike position vary by judgment. The head rings freely after key-up.",
+   "tool": "SPL, KindVoice.cpp",
    "output": [
-    "tools/pluck/fitted/timpani.json",
-    "src/stellate88/StruckTables.h"
+    "ui/spl/instruments/kettle.json",
+    "src/stellate88/BuiltLib.h"
    ],
-   "sources": [
-    "vcsl"
-   ],
+   "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:63",
-    "tools/pluck/fitted/timpani.json:1",
-    "tools/pluck/skins.py:39"
+    "src/stellate88/ModelVoices.inc:729",
+    "ui/spl/instruments/kettle.spl:6",
+    "src/stellate88/PortNet.h:610",
+    "src/stellate88/KindVoice.cpp:579"
    ],
    "verdict": "clean",
-   "via": "skin-timpani",
+   "via": "spl-kettle",
    "preset": "Kettle drum, built"
   },
   {

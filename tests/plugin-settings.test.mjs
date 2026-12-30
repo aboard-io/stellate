@@ -1,6 +1,6 @@
 // Every setting that a Mac plug-in has is a parameter its host can move, or is on the short list of the ones that are not, with why
 // (plugins/settings.mjs: LEFT). What there is comes from the app's own descriptions (plugins/bake.mjs: settings.txt), not from a list kept here.
-import test from 'node:test';
+import test, {after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,12 +11,17 @@ import { LEFT } from '../plugins/settings.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-settings-'));
 execFileSync(process.execPath, [path.join(ROOT, 'plugins/bake.mjs'), dir], { stdio: ['ignore', 'ignore', 'inherit'] });
-const read = (/** @type {string} */ id, /** @type {string} */ f) => JSON.parse(fs.readFileSync(path.join(dir, id, f), 'utf8')), plugs = fs.readdirSync(dir).map(id => ({ id, about: read(id, 'plugin.json'), has: read(id, 'settings.txt') }));
-test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+const read = (/** @type {string} */ id, /** @type {string} */ f) => JSON.parse(fs.readFileSync(path.join(dir, id, f), 'utf8'));
+/** @typedef {{kind:string,all:string[],covers:Record<string,string[]>,reads:string[][]}} Settings */
+/** @typedef {{presets:string[],params:(PlugParam & {group:string,short:string})[]}} Published */
+/** @type {{id:string,about:Published,has:Settings}[]} */
+const plugs = fs.readdirSync(dir).map(id => ({ id, about: read(id, 'plugin.json'), has: read(id, 'settings.txt') }));
+after(() => fs.rmSync(dir, { recursive: true, force: true }));
 /** a model's settings are named by their place in the patch, and what is beside the patch by its own name */
 const plain = (/** @type {string} */ k) => k.replace(/^tracks\.0\.patch\./, '').replace('tracks.0.mode', 'mode');
 
 test('every setting is published, or is left out for a reason that is written down', () => {
+  /** @type {{plugins:PluginEntry[]}} */
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/catalog.json'), 'utf8'));
   assert.deepEqual(plugs.map(p => p.id).sort(), catalog.plugins.map(p => p.id).sort());
   const used = new Set();
@@ -36,13 +41,13 @@ test('each has a name, a short name and a place among the others', () => {
     const groups = all.map(p => p.group).filter((g, i, l) => g !== l[i - 1]); assert.deepEqual(twice(groups), [], id + ': a group in two pieces'); assert.equal(groups[0], 'Main', id);
     assert(all.filter(p => p.group === 'Main').length <= 20, id + ': the first group is for what matters most');
     for (const p of all) { if (p.names && !p.between) assert.equal(p.names.length, Math.round(p.max - p.min) + 1, `${id} ${p.name}: its names`); assert(p.max > p.min, `${id} ${p.name}: its range`); }
-    for (const [i, five] of has.reads.entries()) for (const t of five) assert(typeof t === 'string' && t && !/NaN|undefined|Infinity/.test(t), `${id} ${all[i].name} reads “${t}”`);
+    for (const [i, five] of has.reads.entries()) for (const t of five) assert(typeof t === 'string' && t && !/NaN|undefined|Infinity/.test(t), `${id} ${all[i]?.name} reads “${t}”`);
   }
 });
 
 test('a preset says of every parameter where its song has it', () => {
   for (const { id, about } of plugs) for (const [n, line] of fs.readFileSync(path.join(dir, id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)).entries()) {
-    const seen = new Map(), off = about.params.filter((/** @type {any} */ q, /** @type {number} */ i) => { const x = V.stands(q, line.song, ((line.map && line.map[q.key]) || q.sets)[0], seen); return x >= 0 && Math.abs(x - line.p[i]) > 2e-6; });
+    const seen = new Map(), off = about.params.filter((q,i) => { const x = V.stands(q, line.song, ((line.map && q.key && line.map[q.key]) || q.sets)[0], seen); return x >= 0 && Math.abs(x - line.p[i]) > 2e-6; });
     assert.deepEqual(off.map(q => q.name), [], `${id}, ${about.presets[n]}`);
   }
 });

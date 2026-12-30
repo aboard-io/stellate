@@ -43,7 +43,30 @@ async function open(g, file) {
   try {
     if (isFilm(file)) return toFilm(g, [file]);
     if (isSound(file)) return await land(g, [file], null);
-    if (/\.dawproject$/i.test(file.name)) { await need('os/doc/zip.js', 'os/export/dawproject.js'); const r = await window.S88DawProject.importProject(new Uint8Array(await file.arrayBuffer())); if (!r || !r.song) throw new Error(msg('files-that-dawproject-could-not-be-read')); put(g, window.S88Schema.migrate(r.song)); g.say(msg('files-opened-tracks-notes-undo-brings-the', { name: g.nice(M.song.name), count: r.report.parts.length, count2: r.report.notes })); return; }
+    if (/\.dawproject$/i.test(file.name)) {
+      await need('os/doc/zip.js','os/export/parts.js','os/export/plugins.js','os/export/dawproject.js');
+      const r=await Reflect.get(window,'S88DawProject').importProject(new Uint8Array(await file.arrayBuffer()));
+      if (!r?.song) throw new Error(msg('files-that-dawproject-could-not-be-read'));
+      if (r.audioFiles.length) {
+        await need('takes.js');
+        const takes=Reflect.get(window,'S88Takes'), attached=new Set();
+        for (const ref of r.audioFiles) {
+          /** @type {Track} */
+          const tr=r.song.tracks[ref.track];
+          if (!tr || tr.mode!==4) continue;
+          if (!attached.has(tr)) {
+            if (tr.clips?.length && tr.clips.every(c=>takes.info(c.media))) continue;
+            tr.clips=[];
+            attached.add(tr);
+          }
+          const media=await takes.fromFile(new File([ref.bytes],ref.name,{type:'audio/wav'}));
+          (tr.clips ||= []).push({media,at:ref.time*4,lock:0,bpm:r.song.bpm,name:ref.name});
+        }
+      }
+      put(g,window.S88Schema.migrate(r.song),r.song.name);
+      g.say(msg('files-opened-tracks-notes-undo-brings-the',{name:g.nice(M.song.name),count:r.report.parts.length,count2:r.report.notes}));
+      return;
+    }
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
     if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error(msg('files-that-picture-has-no-song-in')); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }

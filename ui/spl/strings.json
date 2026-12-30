@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10640,
+ "count": 10648,
  "strings": [
   {
    "id": "001698d357",
@@ -1409,6 +1409,13 @@
    "text": "Gm Gm F# D7 Gm Cm Bb Gm Ab D7 Gm A",
    "at": [
     "scores/beethoven-op49-1-1:13 map:text"
+   ]
+  },
+  {
+   "id": "051b03d42d",
+   "text": "Each square spans 2 ms. How many crests fit across the screen for each note?",
+   "at": [
+    "studios/sound-scope:15 comparing(ask)"
    ]
   },
   {
@@ -5477,6 +5484,13 @@
    "text": "octaves. GATE is held while the key is; VELOCITY how hard it was struck.",
    "at": [
     "libraries/matrix-control:313 @module about"
+   ]
+  },
+  {
+   "id": "12242f118b",
+   "text": "Set the right tone one hertz above the left. Watch the loop open and close.",
+   "at": [
+    "studios/sound-scope:19 setting(ask)"
    ]
   },
   {
@@ -9558,6 +9572,13 @@
    ]
   },
   {
+   "id": "1fe48ac899",
+   "text": "A light pick and a little tape saturation. Play harder for more bite.",
+   "at": [
+    "presets/guitar:346 map:about"
+   ]
+  },
+  {
    "id": "1fecb95bca",
    "text": "fitted-lab-panel-pressure",
    "at": [
@@ -10119,6 +10140,13 @@
     "racks/triphammer-nails:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "219fbf6af9",
+   "text": "One turn a second",
+   "at": [
+    "studios/sound-scope:19 setting(goal)"
+   ]
   },
   {
    "id": "21a6d569cc",
@@ -12243,6 +12271,13 @@
    "text": "Mathematicians call this a random walk. Iannis Xenakis drew lines for solo violin from such walks in the 1970s.",
    "at": [
     "studios/chance-walk:18 taking(recap)"
+   ]
+  },
+  {
+   "id": "286b3b7b39",
+   "text": "Left moves across and right moves up. Start together, then raise the right tone by half a hertz.",
+   "at": [
+    "studios/sound-scope:18 comparing(ask)"
    ]
   },
   {
@@ -16235,6 +16270,13 @@
    "max": 40
   },
   {
+   "id": "3481170f6c",
+   "text": "Tune both notes to make a loop that opens slowly. Try bringing them within half a hertz.",
+   "at": [
+    "studios/sound-scope:20 shaping(ask)"
+   ]
+  },
+  {
    "id": "34824676a1",
    "text": "A recorded tenor saxophone, full and reedy.",
    "at": [
@@ -19526,6 +19568,13 @@
    ]
   },
   {
+   "id": "3e3a448ab1",
+   "text": "Your own moving loop",
+   "at": [
+    "studios/sound-scope:20 shaping(goal)"
+   ]
+  },
+  {
    "id": "3e41a1d9f5",
    "text": "Try a softer double reed on a low note and compare the attack.",
    "at": [
@@ -19619,13 +19668,6 @@
     "theory/gongan:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "3e9ee1900f",
-   "text": "A small tube amp stays clean on soft notes and growls on hard ones.",
-   "at": [
-    "presets/guitar:346 map:about"
-   ]
   },
   {
    "id": "3eaa9c2cae",
@@ -20252,6 +20294,13 @@
    "text": "Make a short loop",
    "at": [
     "studios/tape:48 tapestep(goal)"
+   ]
+  },
+  {
+   "id": "40cc191251",
+   "text": "Keep your two tones in the song.",
+   "at": [
+    "studios/sound-scope:21 carrying(ask)"
    ]
   },
   {
@@ -25331,6 +25380,13 @@
    "text": "D Em7 A7 D E/D A Bm7 E7 A B/A Em F# D",
    "at": [
     "scores/bach-wtc1-prelude-5:14 map:text"
+   ]
+  },
+  {
+   "id": "515e556e66",
+   "text": "The two notes stay in separate channels so you can watch their phases drift on the scope again.",
+   "at": [
+    "studios/sound-scope:21 carrying(recap)"
    ]
   },
   {
@@ -49510,13 +49566,6 @@
    "max": 180
   },
   {
-   "id": "9e7c8538ab",
-   "text": "A square across takes 2 ms. Compare the two notes. How many crests fit across the screen?",
-   "at": [
-    "studios/sound-scope:15 comparing(ask)"
-   ]
-  },
-  {
    "id": "9e864cef87",
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
@@ -58548,6 +58597,13 @@
    ]
   },
   {
+   "id": "bbc0b61c99",
+   "text": "The pitch difference sets the turning speed. A difference of half a hertz gives you one full turn in two seconds.",
+   "at": [
+    "studios/sound-scope:20 shaping(recap)"
+   ]
+  },
+  {
    "id": "bbc0e3df02",
    "text": "A bass from two pipes",
    "at": [
@@ -59756,6 +59812,13 @@
     "racks/sextant-felt-upright:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bfb762602c",
+   "text": "A harder pick drives the tape stage further into distortion.",
+   "at": [
+    "presets/guitar:356 map:about"
+   ]
   },
   {
    "id": "bfbb2533f1",
@@ -74203,13 +74266,6 @@
    ]
   },
   {
-   "id": "ed35de0960",
-   "text": "Left moves across and right moves up. Try the same tone in both ears. Then raise the right tone by half a hertz.",
-   "at": [
-    "studios/sound-scope:18 comparing(ask)"
-   ]
-  },
-  {
    "id": "ed36cbf2c9",
    "text": "way",
    "at": [
@@ -76570,13 +76626,6 @@
     "studios/words-break:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "f4cda7678a",
-   "text": "A tube amp at full drive through four large speakers.",
-   "at": [
-    "presets/guitar:356 map:about"
-   ]
   },
   {
    "id": "f4ce47aef6",
@@ -79395,6 +79444,13 @@
    "text": "Four steel strings under false nails: hard, bright and quick, with a dry wooden body.",
    "at": [
     "presets/guitar:526 map:about"
+   ]
+  },
+  {
+   "id": "fd9ace4238",
+   "text": "The right tone gains one full cycle each second. The line returns to its original slope once per second.",
+   "at": [
+    "studios/sound-scope:19 setting(recap)"
    ]
   },
   {

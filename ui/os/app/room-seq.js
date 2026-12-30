@@ -151,11 +151,78 @@ function change(s,id,a) {
   }
   return {next:T.state(q,T.loop(s)),ops};
 }
+/** @typedef {TableThing & {seq: {track:number, dir:number}}} Sequencer */
+/** @param {string} id @param {CommandCtx} c @param {() => number} r */
+function seqGen(id,c,r) {
+  const s = c.s, q = H.read(s);
+  /** @template T @param {T[]} xs */
+  const pick = xs => xs[Math.floor(r()*xs.length)];
+  const free = (/** @type {Sequencer} */ o) => s.tracks.map((_,t)=>t).filter(t=>matches(s,o,t) && !has(q,t));
+  if (id === 'add') {
+    const track = pick(s.tracks.map((_,t)=>t).filter(t=>!H.cannot(s,t) && !(q && has(q,t))));
+    const kind = track != null && s.tracks[track]?.mode === 3 ? 'drumgrid' : 'stepseq';
+    return track == null ? {kind} : {kind,track};
+  }
+  if (!q) return null;
+  /** @type {Sequencer[]} */
+  const seqs = q.things.filter((/** @type {TableThing} */ o) => !!o.seq);
+  if (id === 'unplug') return leads(q).length ? {cable:Math.floor(r()*leads(q).length)} : null;
+  if (id === 'plug') {
+    for (const o of seqs) for (const dest of q.things) {
+      if (dest.slot === o.slot || destination(s,q,o.slot,dest.slot)<0) continue;
+      const a = {from:o.slot,to:dest.slot,kind:'note'};
+      if (!change(s,id,a).why) return a;
+    }
+    return null;
+  }
+  if (id === 'print') {
+    for (const o of seqs) {
+      if (!s.tracks[o.seq.track]) continue;
+      for (const t of [o.seq.track,...free(o)])
+        if (!print(s,q,o,t).why) return {slot:o.slot,t};
+    }
+    return null;
+  }
+  const o = pick(seqs);
+  if (!o) return null;
+  if (id === 'set') return {slot:o.slot,key:'dir',value:(o.seq.dir+1+Math.floor(r()*3))%4};
+  if (id === 'track') {
+    const track = pick(free(o));
+    if (track != null) return {slot:o.slot,track};
+    if (s.tracks.length < A.maxTracks()) return {slot:o.slot,fresh:true};
+  }
+  return null;
+}
+/** @param {string} id @param {CommandCtx} c */
+function seqNeeds(id,c) {
+  const q = H.read(c.s);
+  if (id === 'add' || seqGen(id,c,()=>0)) return null;
+  const source = q?.things.find((/** @type {TableThing} */ o)=>o.seq);
+  if (!source) {
+    const args = seqGen('add',c,()=>0);
+    return args ? ['seq.add',args] : null;
+  }
+  if (id === 'unplug' && !leads(q).length) {
+    const args = seqGen('plug',c,()=>0);
+    if (args) return ['seq.plug',args];
+  }
+  if (id === 'plug' || id === 'unplug') {
+    const t = c.s.tracks.findIndex((_,i)=>matches(c.s,source,i) && C.can('stand.put',{t:i,kind:'speaker'}));
+    return t < 0 ? null : ['stand.put',{t,kind:'speaker'}];
+  }
+  if (id === 'print') {
+    const args = seqGen('track',c,()=>0);
+    if (args) return ['seq.track',args];
+  }
+  return null;
+}
+/** @param {string} id @param {Record<string,string>} args @returns {CommandSpec} */
 function command(id,args) {
-  const check = (c,a) => change(c.s,id,a);
+  const check = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => change(c.s,id,a);
   return {id:'seq.'+id,args,writes:['tracks','scenes'],icon:'steps',
     label:()=>msg(id),tip:()=>msg(id+'-tip'),
     when:(c,a)=>!check(c,a).why,whyNot:(c,a)=>check(c,a).why || '',
+    gen:(c,r)=>seqGen(id,c,r), needs:c=>seqNeeds(id,c),
     run(c,a) {
       const {next,ops=[]} = check(c,a);
       return next ? [...ops,...H.kept(c.s,next)] : ops;
@@ -245,13 +312,8 @@ function expand(s,out) {
   // An unedited panel driving only its own track follows the song.
   // Enabling the cable scheduler would split every track into shorter
   // audio blocks, changing the sound of unrelated voices and effects.
-  tracks.forEach((/** @type {Track & { roomSeq?: { slot: number; outputs: number; dir?: number; start?: number; end?: number; stop?: number; swing?: number; period?: number } }} */ tr, /** @type {number} */ t) => {
-    const r = tr.roomSeq;
-    if (r && T.at(q,r.slot)?.seq?.follow && r.outputs === (1 << t) && !r.dir && !r.start && r.end === 256 &&
-        !r.stop && !r.swing && r.period === M._internal.DIV_STEPS[tr.div ?? 1] &&
-        !leads(q).some((/** @type {readonly unknown[]} */ c) => c[4] !== 'note' && (c[0] === r.slot || c[2] === r.slot))) {
-      delete tr.roomSeq;
-    }
+  tracks.forEach((/** @type {Track & { roomSeq?: Run }} */ tr, /** @type {number} */ t) => {
+    if (tr.roomSeq && followsOwn(q,t,tr,tr.roomSeq)) delete tr.roomSeq;
   });
   return {...out,tracks};
 }
@@ -318,7 +380,7 @@ function unplugged(s,t) {
 const CLOCKWORK_SEQ = new Set(['pegwheel', 'comb', 'geneva', 'marbles', 'mallets', 'cam', 'singwheel', 'pendulum', 'quills', 'needleplate', 'mainspring', 'flywheel', 'stepgears', 'tuner']);
 const PIN_WHEELS = new Set(['pegwheel', 'comb', 'geneva', 'marbles', 'mallets']);
 const MELODIC_MACHINES = new Set(['comb', 'marbles', 'mallets', 'geneva', 'quills', 'singwheel', 'needleplate']);
-const DIR_NAMES = ['Fwd', 'Rev', 'Pend', 'Rand'];
+const DIR_NAMES = ['dir-fwd', 'dir-rev', 'dir-pend', 'dir-rand'];
 
 /** toggle a peg on any pinned Room wheel in one undo step */
 C.def({
@@ -333,6 +395,10 @@ C.def({
     return !!(o && k?.pins && Number.isInteger(a.step) && a.step >= 0);
   },
   whyNot: () => msg('ports'),
+  gen: (c, r) => {
+    const q = H.read(c.s), o = q?.things.find(x => T.kind(x.kind)?.pins);
+    return o ? { slot: o.slot, step: Math.floor(r() * 16) } : null;
+  },
   run(c, a) {
     const q = H.read(c.s), sl = slot(q, a.slot), o = T.at(q, sl);
     if (!o) return [];
@@ -400,6 +466,15 @@ A.figureCycles = function* (sq,left,right) {
   }
 };
 
+/** A panel that needs neither a separate playback clock nor a duplicate figure.
+ * @typedef {{ slot: number; outputs: number; dir?: number; start?: number; end?: number; stop?: number; swing?: number; period?: number }} Run
+ * @param {TableState} q @param {number} t @param {Track} tr @param {Run} r */
+function followsOwn(q,t,tr,r) {
+  return !!T.at(q,r.slot)?.seq?.follow && r.outputs === (1 << t) && !r.dir && !r.start && r.end === 256 &&
+    !r.stop && !r.swing && r.period === M._internal.DIV_STEPS[tr.div ?? 1] &&
+    !leads(q).some((/** @type {readonly unknown[]} */ c) => c[4] !== 'note' && (c[0] === r.slot || c[2] === r.slot));
+}
+
 /** all Room sequencers, clockwork machines, tape loops, piano rolls, and Machine Builder tracks in SONG */
 function project(song) {
   if (!song || !Array.isArray(song.tracks)) return [];
@@ -429,7 +504,7 @@ function project(song) {
       const openIn = F && F.CLOCKWORK.includes(o.kind) ? 'lab:machine-builder' : 'room';
       const title = T.namesOf(q).get(o.slot) + (isRoll ? ' roll' : '');
       const summary = isSeq
-        ? `${cycleSteps} steps · ${DIR_NAMES[o.seq?.dir || 0]}`
+        ? W.S88L10n.t('seq-pass',{steps:cycleSteps,direction:msg(DIR_NAMES[o.seq?.dir || 0])})
         : isTape
           ? `${song.tapeTable?.bars || 4} bars · ${song.tapeTable?.lock === 'FREE' ? 'Free' : 'Synced'}`
           : isPin
@@ -444,6 +519,8 @@ function project(song) {
         slot: o.slot,
         track: boundTrack >= 0 ? boundTrack : rt,
         ownTrack: boundTrack,
+        passive: isSeq && !o.transform && matches(song,o,boundTrack) && followsOwn(q,boundTrack,song.tracks[boundTrack],
+          {...o.seq,slot:o.slot,outputs:outputsOf(song,q,o.slot),...clock(song,q,o)}),
         cycleSteps,
         editable,
         canPrint,
@@ -495,18 +572,23 @@ function project(song) {
 // Song edits replace the root. All rows of a paint share one projection.
 const cards = new WeakMap();
 function figures(song) {
-  if (!cards.has(song)) {
+  const lang = W.S88L10n.lang?.(), cached = cards.get(song);
+  if (!cached || cached.lang !== lang) {
     const all = project(song), rows = new Map();
     for (const card of all) {
       if (!rows.has(card.track)) rows.set(card.track,[]);
       rows.get(card.track).push(card);
     }
-    cards.set(song,{all,rows});
+    cards.set(song,{lang,all,rows});
   }
   return cards.get(song);
 }
 A.roomSequencers = (song = M.song) => figures(song).all;
 A.roomSequencerForTrack = (song,t) => figures(song).rows.get(t) || [];
+
+// Only the two drawing surfaces omit mirrors. Print and the track editor use every card.
+A.roomFigures = (/** @type {Song} */ song, /** @type {number} */ t = -1) =>
+  (t < 0 ? A.roomSequencers(song) : A.roomSequencerForTrack(song,t)).filter((/** @type {{passive?:boolean}} */ sq) => !sq.passive);
 
 T.seq = {take,whyNotPlug,seat,expand,unplugged,clock};
 })(window);

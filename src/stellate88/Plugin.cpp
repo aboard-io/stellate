@@ -156,6 +156,8 @@ public:
     ~Processor() override {
         stopTimer();
         sungPool.removeAllJobs(true, -1);
+        preparing.store(true);
+        while (rendering.load()) std::this_thread::yield();
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setParallelTracks(false);
         studio.engine().setAudioWorkgroupSync(nullptr, nullptr);
@@ -222,6 +224,9 @@ public:
     }
     void releaseResources() override {
         const std::lock_guard<std::mutex> lock(studioLock);
+        preparing.store(true);
+        const juce::ScopeGuard resume { [this] { preparing.store(false); } };
+        while (rendering.load()) std::this_thread::yield();
         midiOutput.release();
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setParallelTracks(false);

@@ -20,7 +20,7 @@ for (const [k, name, wide, own] of COLS) {
   const voice = def.voices[k];
   if (!voice) throw new Error('Boom panel needs drum voice ' + k);
   const w = wide * COL, mid = x + w / 2, list = voice[3].split(' '); at.push([x, w, name, mid]); knob(voice[0], 'LEVEL', mid, 108, { r: 13, cap: LEVEL });
-  (own || list.map(q => [q])).forEach((line, r) => line.forEach((q, i) => knob(voice[0], q, x + (i + 0.5) * COL, 165 + r * 57, q === 'SNAP' ? { label: 'SNAPPY' } : {})));
+  (own || list.map(q => [q])).forEach((line, r) => line.forEach((q, i) => knob(voice[0], q, x + (i + 0.5) * COL, 163 + r * 54, q === 'SNAP' ? { label: 'SNAPPY' } : {})));
   x += w;
 }
 controls.push({ k: 'LEVEL', voice: 'ACCENT', x: X0 + COL / 2, y: 108, r: 13, model: 'ribs', cap: LEVEL, label: 'LEVEL', w: 58 });
@@ -31,8 +31,8 @@ root.S88Classics.define('boom', { face: 'square',
     + at.concat([[X0, COL, 'ACCENT', X0+COL/2]]).map(([x, w, name, mid]) => {
       const lines = w > COL ? [name] : name.split(' ');
       return P.line(x, 55, x, 250) + lines.map((t, i) =>
-        P.word(t, mid, 81-(lines.length-1-i)*14, { size: 13, width: w-6,
-          track: .04, wide: Math.min(1, (w-6)/(t.length*10)), pen: 1.6 })).join('');
+        P.word(t, mid, 82-(lines.length-1-i)*16,
+          { size: 11, width: w-12, track: .05, pen: 1.35 })).join('');
     }).join(''),
   drums: { y: H-476, order: COLS.map(c => c[0]),
     colours: ['#df644b', '#ef9044', '#e9c53c', '#ebe7dc'] },

@@ -76,7 +76,7 @@ const beadHtml = (k, c) => { if (!c) return ''; const r = c.r || 16, x = c.x + r
 /** @param {Array<OrreryMover | string | null>} list @param {string} [blank] */
 const option = (list, blank) => list.map((t, i) => (i || blank ? `<option value="${i}">${i ? (typeof t === 'string' ? t : t ? t.name : '') : blank}</option>` : '')).join('');
 // the glass's measures: a body from NEAR the sun to FAR takes QUICK to SLOW seconds, and its depth takes it along ARC (radians)
-const NEAR = 28, FAR = 124, QUICK = 0.01, SLOW = 100, ARC = 2, RIM = 163, STILL = 134, REACH = 23;
+const NEAR = 28, FAR = 124, QUICK = 0.01, SLOW = 100, ARC = 2, RIM = 141, STILL = 134, REACH = 23;
 /** @param {number} v @param {number} a @param {number} b */
 const within = (v, a, b) => Math.max(a, Math.min(b, v));
 /** @param {number} v */
@@ -105,7 +105,7 @@ function glass(face) {
   for (let i = 0; i < 110; ++i) { const a = next() * 6.283, d = Math.sqrt(next()) * 168; stars += `<circle class="or-star" cx="${(d * Math.cos(a)).toFixed(1)}" cy="${(d * Math.sin(a)).toFixed(1)}" r="${(0.25 + 0.65 * next() ** 3).toFixed(2)}"/>`; }
   const rings = [0.01, 0.1, 1, 10, 100].map(t => `<circle class="or-orbit" r="${outAt(t).toFixed(1)}"/>`).join('');
   const times = [0.1, 1, 10].map(t => `<text x="0" y="${(2 - outAt(t)).toFixed(1)}" text-anchor="middle">${msg('orrery-seconds', { n: t })}</text>`).join('');
-  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="group" aria-label="${msg('orrery-glass')}"><svg viewBox="-172 -172 344 344"><defs><radialGradient id="${sun}"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs><g aria-hidden="true">${stars}${rings}<g class="or-times">${times}</g><text data-or="caption" x="0" y="16" text-anchor="middle" font-size="6" fill="#fff">Settings · Live —</text><circle data-or="sun" r="0" fill="url(#${sun})"/><g data-or="orbits"></g><g data-or="rays"></g><g data-or="words" class="or-word"></g></g><g data-or="planets"></g><g data-or="grips"></g></svg></div><output class="or-tag" data-or="tag" aria-hidden="true" hidden></output>`;
+  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="group" aria-label="${msg('orrery-glass')}"><svg viewBox="-172 -172 344 344"><defs><radialGradient id="${sun}"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs><g aria-hidden="true">${stars}${rings}<g class="or-times">${times}</g><circle data-or="sun" r="0" fill="url(#${sun})"/><g data-or="orbits"></g><g data-or="rays"></g><rect x="-30" y="9" width="60" height="10" rx="3" fill="#0b1736"/><text data-or="caption" x="0" y="16" text-anchor="middle" font-size="6" fill="#fff">Settings · Live —</text><g data-or="words" class="or-word"></g></g><g data-or="planets"></g><g data-or="grips"></g></svg></div><output class="or-tag" data-or="tag" aria-hidden="true" hidden></output>`;
 }
 root.S88Classics.define('orrery', { face: 'low', w: W, h: H, ink: INK, controls,
   body: P => P.plate(0, 0, W, H, BLACK, 'satin', 1, 'cl-body') + P.plate(12, 12, W - 24, 62, '#101730', 'satin', 4, 'cl-inset') + P.plate(12, 82, W - 24, 396, NIGHT, 'satin', 5, 'cl-raised') + P.plate(12, 486, W - 24, 72, BRASS, 'brushed', 6, 'cl-raised') + P.plate(12, 566, 492, 178, NIGHT, 'satin', 2, 'cl-raised') + P.plate(512, 566, W - 524, 178, '#080c1a', 'satin', 7, 'cl-inset') + P.plate(12, 752, W - 24, 128, BLACK, 'satin', 9, 'cl-inset'),
@@ -311,7 +311,19 @@ function alive(box, track, face) {
     const live = [{ i: 'env_cut', from: 1, to: 10, amount: val.env_cut ?? 0 }, ...routes.filter(used)], there = new Set([1, 2, hand, ...live.map(q => q.from), ...(val.vib ? [11] : [])]);
     const goals = [...new Set(live.map(q => q.to))].sort((a, b) => a - b); if (goals.join() !== goalsAre) {
       goalsAre = goals.join(); goalsAt = new Map(goals.map((d, i) => { const a = (i + 0.5) / goals.length * 6.2832 - 1.5708; return /** @type {[number, OrreryGoal]} */ ([d, { d, a, ...spot(RIM, a) }]); })); const ends = [...goalsAt.values()];
-      root.S88Type.at(box, () => { const words = part('words'); if (words) words.innerHTML = ends.map(e => { const c = Math.cos(e.a), s = Math.sin(e.a), side = Math.abs(c) > 0.35, x = side ? e.x - 7 * Math.sign(c) : e.x, y = e.y + (side ? 1.8 : s > 0 ? -7 : 11); return `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.6" fill="#f3dca4"/>` + root.S88Classics.kit.word(TO[e.d] ?? '', x, y, { size: 4.6, track: 0.12, anchor: side ? (c > 0 ? 'end' : 'start') : 'middle' }); }).join(''); });
+      // Tangential names in the annulus beyond the ray endpoints.
+      // Even all 21 simultaneous destinations have a sector apiece.
+      root.S88Type.at(box, () => {
+        const words = part('words'); if (words) words.innerHTML = ends.map(e => {
+          const rear = Math.sin(e.a)>0, turn = e.a*180/Math.PI + (rear ? -90 : 90);
+          const p = spot(153,e.a), width = Math.min(58, 900 / ends.length - 6);
+          const word = root.S88Classics.kit.word(TO[e.d] ?? '',0,2,{size:5.4,track:.1,width});
+          // Keep a clear margin even where a curved ray or star passes behind the name.
+          const backing = `<rect x="${-width/2-2}" y="-6.5" width="${width+4}" height="13" rx="2" fill="#040819"/>`;
+          return `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.6" fill="#f3dca4"/>` +
+            `<g class="or-label" transform="translate(${p.x} ${p.y}) rotate(${turn})">${backing}${word}</g>`;
+        }).join('');
+      });
     }
     drop(bodies, there); for (const i of [...there].sort((a, b) => a - b)) {
       const ends = live.filter(q => q.from === i).flatMap(q => { const g = goalsAt.get(q.to); return g ? [g] : []; });
