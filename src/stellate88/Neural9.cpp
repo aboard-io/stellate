@@ -501,7 +501,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
             auto worn = [&](float x) {
                 const float y = convert(x, bits);
                 if (blk.wearMix == 1) return y;
-                const float dry = blk.cleanBits ? convert(x, blk.cleanBits) : x;
+                const float dry = blk.cleanBits > 0 ? convert(x, blk.cleanBits) : x;
                 return dry + blk.wearMix * (y - dry);
             };
             L = worn(L);

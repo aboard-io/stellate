@@ -323,6 +323,7 @@ files: [
 {"file":"os/doc/sub-life.js","lines":176,"hash":"1qoyi9m4wm7","names":{"S88SubLife":"o"}},
 {"file":"os/doc/section-cut.js","lines":231,"hash":"25eor21ndx3","names":{"S88SectionCut":"o"}},
 {"file":"os/doc/cells.js","lines":633,"hash":"imqjt2zj3b","names":{"S88Cells.local":"f","S88Cells.move":"f","S88Cells.trim":"f","S88Cells.split":"f","S88Cells.clear":"f","S88Cells.kept":"f","S88Cells.paste":"f","S88Cells.around":"f","S88Cells.fitted":"f","S88Cells.notes":"f","S88Cells.fits":"f","S88Cells.reaches":"f","S88Cells.cuts":"f","S88Cells.takes":"f"}},
+{"file":"os/doc/piece-chords.js","lines":57,"hash":"10cphyruhit","names":{"S88PieceChords":"o"}},
 {"file":"os/doc/clips.js","lines":222,"hash":"langhmvijk","names":{"S88Clips":"o"}},
 {"file":"os/doc/sung.js","lines":216,"hash":"24fuida2oap","names":{"S88Sung":"o"}},
 {"file":"os/doc/lock.js","lines":465,"hash":"ggnxrlg1qt","names":{"S88Lock":"o"}},
