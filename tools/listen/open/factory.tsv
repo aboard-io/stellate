@@ -1,11 +1,9 @@
 preset	level dB	attack 49 ms	attack 67 ms	spectrum dB	level 49 dB	level 67 dB
 Violin, model	0.00010	0	0	0.00308	-0.00075	0.00014
 Viola, model	-0.00332	0	0	0.25918	-0.05096	-0.00035
-Cello, model	-0.00376	-15	0	0.28709	-0.08479	0.00098
 Double bass, model	0.00209	0	0	0.17503	-0.00653	0.02431
-String quartet, model	0.00005	0	0	0.24814	0.00794	-0.00038
+String quartet, model	0.00111	0	0	0.24796	0.02932	-0.00046
 Fiddle, model	-0.01658	0	0	0.08103	-0.02771	-0.01629
-Bass viol, model	0.10596	0	-10	0.57710	-0.00006	0.12345
 Jinghu, model	0.12294	0	-5	0.23165	-0.02964	0.14242
 Erhu, model	0.31356	-30	-15	0.61551	0.54489	0.12018
 Trumpet, model	0.01163	0	0	0.02694	0.06115	0.00348

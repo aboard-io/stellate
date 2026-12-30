@@ -1,0 +1,6 @@
+pair	old	same	new	decision
+flute	0	4	0	use open
+oboe	0	4	0	use open
+trumpet	0	4	0	use open
+violin	0	1	3	use open
+cello	2	2	0	open declined by ear

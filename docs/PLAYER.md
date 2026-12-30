@@ -146,7 +146,7 @@ The double bass was tried and left as it was: a listener who did not know which 
 
 ## The measurements
 
-The [open fit](../tools/listen/open/README.md) takes every point of 17 soft or firm profiles from the median of matched Iowa, TinySOL and VSCO takes. Firm viola has only one qualifying session and guitar has no matching takes. Those three profiles keep the Philharmonia values. The eight time points are design choices.
+The [open fit](../tools/listen/open/README.md) takes every point of 15 soft or firm profiles from the median of matched Iowa, TinySOL and VSCO takes. Firm viola has only one qualifying session and guitar has no matching takes. Those three profiles and both cello profiles keep the Philharmonia values. The old cello points all fall inside the open ranges. The [blind trial](../tools/listen/open/listening.tsv) of the measured replacements yielded two old, two same and zero new for cello, so both replacements were declined. [Bowed bass viol](../src/stellate88/BowedModels.h) shares the cello points. Viola and double bass use their own. The eight time points are design choices.
 
 The original Philharmonia fit used 2,399 notes on 19 December 2026 and tested on 610 others. These errors describe that earlier fit only.
 

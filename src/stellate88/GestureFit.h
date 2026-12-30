@@ -1,4 +1,4 @@
-// tools/listen/open/report.py --fit. Philharmonia retained for firm viola and both guitar profiles.
+// tools/listen/open/report.py --fit. Philharmonia retained for firm viola, guitar and cello (open cello declined by ear).
 #pragma once
 namespace s88 {
 inline constexpr float gestureMs[] = {0, 15, 35, 65, 110, 170, 250, 350};
@@ -12,8 +12,8 @@ inline constexpr float gestureFit[][2][8] = {
         {0.1433f, 0.2117f, 0.3534f, 0.5049f, 0.6437f, 0.7324f, 0.7785f, 0.8062f},
     },
     { // cello
-        {0.1598263f, 0.1997040f, 0.2529159f, 0.3392249f, 0.4806748f, 0.5746569f, 0.6875393f, 0.7774924f},
-        {0.2015598f, 0.2984304f, 0.3943413f, 0.5014078f, 0.6175279f, 0.6697413f, 0.7232198f, 0.8326203f},
+        {0.1554f, 0.2062f, 0.2871f, 0.4039f, 0.5432f, 0.6461f, 0.7745f, 0.9248f},
+        {0.1789f, 0.2658f, 0.3656f, 0.5098f, 0.6192f, 0.6758f, 0.7536f, 0.8691f},
     },
     { // double bass
         {0.1870158f, 0.2388091f, 0.2959131f, 0.4086918f, 0.5175028f, 0.6359730f, 0.7178471f, 0.8224732f},

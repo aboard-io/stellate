@@ -61,7 +61,19 @@ def audition(family, preset, trial):
         before,after,repeat = synth(jobs),synth([dict(j,curve=curve) for j in jobs]),synth(jobs)
     else:
         before = synth(jobs,'build/before')
-        after = synth(jobs,'build/engine')
+        if family=='cello':
+            # Replay the rejected candidate in memory. The released points must null.
+            current = synth(jobs,'build/engine')
+            assert all(a.tobytes()==b.tobytes() for a,b in zip(before,current,strict=True))
+            curve = [v for values in previous().values() for v in values]
+            with (HERE/'comparison.tsv').open() as f:
+                for i,row in enumerate(csv.DictReader(f,delimiter='\t')):
+                    if row['decision']=='open declined by ear':
+                        assert row['family']==family
+                        curve[i] = float(row['open'])
+            after = synth([dict(j,curve=curve) for j in jobs],'build/engine')
+        else:
+            after = synth(jobs,'build/engine')
         repeat = synth(jobs,'build/before')
     pairs = []
     for a,b,check in zip(before,after,repeat,strict=True):

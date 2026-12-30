@@ -74,13 +74,19 @@ def enough(rows):
     return len(rows)>=5 and len({r[0] for r in rows})>=2
 
 
+def decision(family, rows):
+    if not enough(rows):
+        return 'retain previous'
+    return 'open declined by ear' if family=='cello' else 'use open'
+
+
 def fit(groups):
     # All eight ordinates come from the same takes. Check each change in
     # slope against those takes, accounting for the uneven spacing in ms.
     def bends(x):
         return np.abs(np.diff(np.diff(x)/np.diff(TIMES)))
 
-    lines = ['// tools/listen/open/report.py --fit. Philharmonia retained for firm viola and both guitar profiles.',
+    lines = ['// tools/listen/open/report.py --fit. Philharmonia retained for firm viola, guitar and cello (open cello declined by ear).',
              '#pragma once', 'namespace s88 {',
              'inline constexpr float gestureMs[] = {'+', '.join(map(str,TIMES))+'};',
              'inline constexpr float gestureFit[][2][8] = {']
@@ -96,7 +102,8 @@ def fit(groups):
             assert np.all(bends(values)<=maxima), (family,dyn)
             limits.append([family,dyn,*maxima])
             cells = [f'{v:.7f}f' for v in values]
-        else:
+        # Both open cello profiles were auditioned and declined together.
+        if decision(family,rows)!='use open':
             cells = [f'{v:.4f}f' for v in old]
         lines.append('        {'+', '.join(cells)+'},')
         if dyn=='firm':
@@ -146,12 +153,13 @@ def summary(refit):
                 status = 'too little evidence'
             else:
                 status = 'inside' if stats[1]<=value<=stats[2] else 'outside'
-            results.append([family,metric,point,value,*stats,status,len(rows),','.join(sources),location])
-    header = ['family','measure','point','shipped','open',*bounds,'status','n','sessions','location']
+            choice = decision(family,rows) if location=='GestureFit.h' else 'unchanged'
+            results.append([family,metric,point,value,*stats,status,len(rows),','.join(sources),location,choice])
+    header = ['family','measure','point','shipped','open',*bounds,'status','n','sessions','location','decision']
     write('comparison.tsv',header,results)
     write('proposals.tsv',header,[r for r in results if r[9]=='outside'])
     for location in ('GestureFit.h','engine.tsv'):
-        print(location, Counter(r[9] for r in results if r[-1].startswith(location)))
+        print(location, Counter(r[9] for r in results if r[-2].startswith(location)))
 
 
 if __name__ == '__main__':

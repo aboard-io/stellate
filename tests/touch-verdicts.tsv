@@ -1,271 +1,271 @@
-id	verdict
-violin/soft/0 ms	inside
-violin/soft/15 ms	inside
-violin/soft/35 ms	inside
-violin/soft/65 ms	inside
-violin/soft/110 ms	inside
-violin/soft/170 ms	inside
-violin/soft/250 ms	inside
-violin/soft/350 ms	inside
-violin/firm/0 ms	inside
-violin/firm/15 ms	inside
-violin/firm/35 ms	inside
-violin/firm/65 ms	inside
-violin/firm/110 ms	inside
-violin/firm/170 ms	inside
-violin/firm/250 ms	inside
-violin/firm/350 ms	inside
-viola/soft/0 ms	inside
-viola/soft/15 ms	inside
-viola/soft/35 ms	inside
-viola/soft/65 ms	inside
-viola/soft/110 ms	inside
-viola/soft/170 ms	inside
-viola/soft/250 ms	inside
-viola/soft/350 ms	inside
-viola/firm/0 ms	too little evidence
-viola/firm/15 ms	too little evidence
-viola/firm/35 ms	too little evidence
-viola/firm/65 ms	too little evidence
-viola/firm/110 ms	too little evidence
-viola/firm/170 ms	too little evidence
-viola/firm/250 ms	too little evidence
-viola/firm/350 ms	too little evidence
-cello/soft/0 ms	inside
-cello/soft/15 ms	inside
-cello/soft/35 ms	inside
-cello/soft/65 ms	inside
-cello/soft/110 ms	inside
-cello/soft/170 ms	inside
-cello/soft/250 ms	inside
-cello/soft/350 ms	inside
-cello/firm/0 ms	inside
-cello/firm/15 ms	inside
-cello/firm/35 ms	inside
-cello/firm/65 ms	inside
-cello/firm/110 ms	inside
-cello/firm/170 ms	inside
-cello/firm/250 ms	inside
-cello/firm/350 ms	inside
-double bass/soft/0 ms	inside
-double bass/soft/15 ms	inside
-double bass/soft/35 ms	inside
-double bass/soft/65 ms	inside
-double bass/soft/110 ms	inside
-double bass/soft/170 ms	inside
-double bass/soft/250 ms	inside
-double bass/soft/350 ms	inside
-double bass/firm/0 ms	inside
-double bass/firm/15 ms	inside
-double bass/firm/35 ms	inside
-double bass/firm/65 ms	inside
-double bass/firm/110 ms	inside
-double bass/firm/170 ms	inside
-double bass/firm/250 ms	inside
-double bass/firm/350 ms	inside
-saxophone/soft/0 ms	inside
-saxophone/soft/15 ms	inside
-saxophone/soft/35 ms	inside
-saxophone/soft/65 ms	inside
-saxophone/soft/110 ms	inside
-saxophone/soft/170 ms	inside
-saxophone/soft/250 ms	inside
-saxophone/soft/350 ms	inside
-saxophone/firm/0 ms	inside
-saxophone/firm/15 ms	inside
-saxophone/firm/35 ms	inside
-saxophone/firm/65 ms	inside
-saxophone/firm/110 ms	inside
-saxophone/firm/170 ms	inside
-saxophone/firm/250 ms	inside
-saxophone/firm/350 ms	inside
-oboe/soft/0 ms	unused at runtime
-oboe/soft/15 ms	unused at runtime
-oboe/soft/35 ms	unused at runtime
-oboe/soft/65 ms	unused at runtime
-oboe/soft/110 ms	inside
-oboe/soft/170 ms	inside
-oboe/soft/250 ms	inside
-oboe/soft/350 ms	inside
-oboe/firm/0 ms	unused at runtime
-oboe/firm/15 ms	unused at runtime
-oboe/firm/35 ms	unused at runtime
-oboe/firm/65 ms	unused at runtime
-oboe/firm/110 ms	inside
-oboe/firm/170 ms	inside
-oboe/firm/250 ms	inside
-oboe/firm/350 ms	inside
-french horn/soft/0 ms	inside
-french horn/soft/15 ms	inside
-french horn/soft/35 ms	inside
-french horn/soft/65 ms	inside
-french horn/soft/110 ms	inside
-french horn/soft/170 ms	inside
-french horn/soft/250 ms	inside
-french horn/soft/350 ms	inside
-french horn/firm/0 ms	inside
-french horn/firm/15 ms	inside
-french horn/firm/35 ms	inside
-french horn/firm/65 ms	inside
-french horn/firm/110 ms	inside
-french horn/firm/170 ms	inside
-french horn/firm/250 ms	inside
-french horn/firm/350 ms	inside
-flute/soft/0 ms	inside
-flute/soft/15 ms	inside
-flute/soft/35 ms	inside
-flute/soft/65 ms	inside
-flute/soft/110 ms	inside
-flute/soft/170 ms	inside
-flute/soft/250 ms	inside
-flute/soft/350 ms	inside
-flute/firm/0 ms	inside
-flute/firm/15 ms	inside
-flute/firm/35 ms	inside
-flute/firm/65 ms	inside
-flute/firm/110 ms	inside
-flute/firm/170 ms	inside
-flute/firm/250 ms	inside
-flute/firm/350 ms	inside
-clarinet/soft/0 ms	inside
-clarinet/soft/15 ms	inside
-clarinet/soft/35 ms	inside
-clarinet/soft/65 ms	inside
-clarinet/soft/110 ms	inside
-clarinet/soft/170 ms	inside
-clarinet/soft/250 ms	inside
-clarinet/soft/350 ms	inside
-clarinet/firm/0 ms	inside
-clarinet/firm/15 ms	inside
-clarinet/firm/35 ms	inside
-clarinet/firm/65 ms	inside
-clarinet/firm/110 ms	inside
-clarinet/firm/170 ms	inside
-clarinet/firm/250 ms	inside
-clarinet/firm/350 ms	inside
-guitar/soft/0 ms	no match
-guitar/soft/15 ms	no match
-guitar/soft/35 ms	no match
-guitar/soft/65 ms	no match
-guitar/soft/110 ms	no match
-guitar/soft/170 ms	no match
-guitar/soft/250 ms	no match
-guitar/soft/350 ms	no match
-guitar/firm/0 ms	no match
-guitar/firm/15 ms	no match
-guitar/firm/35 ms	no match
-guitar/firm/65 ms	no match
-guitar/firm/110 ms	no match
-guitar/firm/170 ms	no match
-guitar/firm/250 ms	no match
-guitar/firm/350 ms	no match
-upright piano/stroke/level dB	too little evidence
-upright piano/stroke/0–40 ms dB	too little evidence
-upright piano/stroke/40–300 ms dB	too little evidence
-grand piano/stroke/level dB	no match
-grand piano/stroke/0–40 ms dB	no match
-grand piano/stroke/40–300 ms dB	no match
-electric guitar/stroke/level dB	no match
-electric guitar/stroke/0–40 ms dB	no match
-electric guitar/stroke/40–300 ms dB	no match
-finger bass/stroke/level dB	too little evidence
-finger bass/stroke/0–40 ms dB	too little evidence
-finger bass/stroke/40–300 ms dB	too little evidence
-steel pan/stroke/level dB	no match
-steel pan/stroke/0–40 ms dB	no match
-steel pan/stroke/40–300 ms dB	no match
-hand drums/stroke/level dB	too little evidence
-hand drums/stroke/0–40 ms dB	too little evidence
-hand drums/stroke/40–300 ms dB	too little evidence
-trumpet/held/level dB	inside
-trumpet/held/colour dB	inside
-trombone/held/level dB	inside
-trombone/held/colour dB	inside
-french horn/held/level dB	inside
-french horn/held/colour dB	inside
-tuba/held/level dB	too little evidence
-tuba/held/colour dB	too little evidence
-flute/held/level dB	inside
-flute/held/colour dB	inside
-clarinet/held/level dB	inside
-clarinet/held/colour dB	inside
-saxophone/held/level dB	inside
-saxophone/held/colour dB	inside
-bassoon/held/level dB	inside
-bassoon/held/colour dB	inside
-accordion/held/level dB	too little evidence
-accordion/held/colour dB	too little evidence
-bandoneon/held/level dB	no match
-bandoneon/held/colour dB	no match
-harmonica/held/level dB	no match
-harmonica/held/colour dB	no match
-trumpet/tremble/brightness dB 0.7–3 Hz	inside
-trumpet/tremble/brightness dB 3–8 Hz	inside
-trumpet/tremble/brightness dB 8–18 Hz	inside
-trumpet/tremble/brightness dB 18–40 Hz	inside
-trumpet/tremble/pitch cents 0.7–3 Hz	inside
-trumpet/tremble/pitch cents 3–8 Hz	inside
-trumpet/tremble/pitch cents 8–18 Hz	inside
-trumpet/tremble/pitch cents 18–40 Hz	inside
-french horn/tremble/brightness dB 0.7–3 Hz	inside
-french horn/tremble/brightness dB 3–8 Hz	inside
-french horn/tremble/brightness dB 8–18 Hz	inside
-french horn/tremble/brightness dB 18–40 Hz	inside
-french horn/tremble/pitch cents 0.7–3 Hz	inside
-french horn/tremble/pitch cents 3–8 Hz	outside
-french horn/tremble/pitch cents 8–18 Hz	outside
-french horn/tremble/pitch cents 18–40 Hz	inside
-trombone/tremble/brightness dB 0.7–3 Hz	inside
-trombone/tremble/brightness dB 3–8 Hz	outside
-trombone/tremble/brightness dB 8–18 Hz	outside
-trombone/tremble/brightness dB 18–40 Hz	outside
-trombone/tremble/pitch cents 0.7–3 Hz	inside
-trombone/tremble/pitch cents 3–8 Hz	outside
-trombone/tremble/pitch cents 8–18 Hz	outside
-trombone/tremble/pitch cents 18–40 Hz	inside
-tuba/tremble/brightness dB 0.7–3 Hz	inside
-tuba/tremble/brightness dB 3–8 Hz	inside
-tuba/tremble/brightness dB 8–18 Hz	inside
-tuba/tremble/brightness dB 18–40 Hz	inside
-tuba/tremble/pitch cents 0.7–3 Hz	inside
-tuba/tremble/pitch cents 3–8 Hz	inside
-tuba/tremble/pitch cents 8–18 Hz	inside
-tuba/tremble/pitch cents 18–40 Hz	inside
-trumpet/repeat/brightness dB	too little evidence
-trumpet/repeat/pitch cents	too little evidence
-french horn/phrase/brightness dB	no match
-french horn/phrase/pitch cents	no match
-trombone/phrase/brightness dB	no match
-trombone/phrase/pitch cents	no match
-tuba/repeat/brightness dB	no match
-tuba/repeat/pitch cents	no match
-flute/repeat/brightness dB	no match
-clarinet/repeat/brightness dB	too little evidence
-bassoon/repeat/brightness dB	no match
-oboe/repeat/brightness dB	no match
-saxophone/repeat/brightness dB	too little evidence
-violin/bow/45 ms deficit dB	inside
-violin/bow/60 ms deficit dB	inside
-violin/bow/100 ms deficit dB	inside
-violin/bow/160 ms deficit dB	inside
-viola/bow/45 ms deficit dB	inside
-viola/bow/60 ms deficit dB	inside
-viola/bow/100 ms deficit dB	inside
-viola/bow/160 ms deficit dB	inside
-cello/bow/45 ms deficit dB	inside
-cello/bow/60 ms deficit dB	inside
-cello/bow/100 ms deficit dB	inside
-cello/bow/160 ms deficit dB	inside
-double bass/bow/45 ms deficit dB	inside
-double bass/bow/60 ms deficit dB	inside
-double bass/bow/100 ms deficit dB	inside
-double bass/bow/160 ms deficit dB	inside
-violin/partials/H1–3 dB	inside
-violin/partials/H4–7 dB	inside
-violin/partials/H8–12 dB	inside
-viola/partials/H1–3 dB	too little evidence
-viola/partials/H4–7 dB	too little evidence
-viola/partials/H8–12 dB	too little evidence
-cello/partials/H1–3 dB	inside
-cello/partials/H4–7 dB	outside
-cello/partials/H8–12 dB	inside
+id	verdict	decision
+violin/soft/0 ms	inside	use open
+violin/soft/15 ms	inside	use open
+violin/soft/35 ms	inside	use open
+violin/soft/65 ms	inside	use open
+violin/soft/110 ms	inside	use open
+violin/soft/170 ms	inside	use open
+violin/soft/250 ms	inside	use open
+violin/soft/350 ms	inside	use open
+violin/firm/0 ms	inside	use open
+violin/firm/15 ms	inside	use open
+violin/firm/35 ms	inside	use open
+violin/firm/65 ms	inside	use open
+violin/firm/110 ms	inside	use open
+violin/firm/170 ms	inside	use open
+violin/firm/250 ms	inside	use open
+violin/firm/350 ms	inside	use open
+viola/soft/0 ms	inside	use open
+viola/soft/15 ms	inside	use open
+viola/soft/35 ms	inside	use open
+viola/soft/65 ms	inside	use open
+viola/soft/110 ms	inside	use open
+viola/soft/170 ms	inside	use open
+viola/soft/250 ms	inside	use open
+viola/soft/350 ms	inside	use open
+viola/firm/0 ms	too little evidence	retain previous
+viola/firm/15 ms	too little evidence	retain previous
+viola/firm/35 ms	too little evidence	retain previous
+viola/firm/65 ms	too little evidence	retain previous
+viola/firm/110 ms	too little evidence	retain previous
+viola/firm/170 ms	too little evidence	retain previous
+viola/firm/250 ms	too little evidence	retain previous
+viola/firm/350 ms	too little evidence	retain previous
+cello/soft/0 ms	inside	open declined by ear
+cello/soft/15 ms	inside	open declined by ear
+cello/soft/35 ms	inside	open declined by ear
+cello/soft/65 ms	inside	open declined by ear
+cello/soft/110 ms	inside	open declined by ear
+cello/soft/170 ms	inside	open declined by ear
+cello/soft/250 ms	inside	open declined by ear
+cello/soft/350 ms	inside	open declined by ear
+cello/firm/0 ms	inside	open declined by ear
+cello/firm/15 ms	inside	open declined by ear
+cello/firm/35 ms	inside	open declined by ear
+cello/firm/65 ms	inside	open declined by ear
+cello/firm/110 ms	inside	open declined by ear
+cello/firm/170 ms	inside	open declined by ear
+cello/firm/250 ms	inside	open declined by ear
+cello/firm/350 ms	inside	open declined by ear
+double bass/soft/0 ms	inside	use open
+double bass/soft/15 ms	inside	use open
+double bass/soft/35 ms	inside	use open
+double bass/soft/65 ms	inside	use open
+double bass/soft/110 ms	inside	use open
+double bass/soft/170 ms	inside	use open
+double bass/soft/250 ms	inside	use open
+double bass/soft/350 ms	inside	use open
+double bass/firm/0 ms	inside	use open
+double bass/firm/15 ms	inside	use open
+double bass/firm/35 ms	inside	use open
+double bass/firm/65 ms	inside	use open
+double bass/firm/110 ms	inside	use open
+double bass/firm/170 ms	inside	use open
+double bass/firm/250 ms	inside	use open
+double bass/firm/350 ms	inside	use open
+saxophone/soft/0 ms	inside	use open
+saxophone/soft/15 ms	inside	use open
+saxophone/soft/35 ms	inside	use open
+saxophone/soft/65 ms	inside	use open
+saxophone/soft/110 ms	inside	use open
+saxophone/soft/170 ms	inside	use open
+saxophone/soft/250 ms	inside	use open
+saxophone/soft/350 ms	inside	use open
+saxophone/firm/0 ms	inside	use open
+saxophone/firm/15 ms	inside	use open
+saxophone/firm/35 ms	inside	use open
+saxophone/firm/65 ms	inside	use open
+saxophone/firm/110 ms	inside	use open
+saxophone/firm/170 ms	inside	use open
+saxophone/firm/250 ms	inside	use open
+saxophone/firm/350 ms	inside	use open
+oboe/soft/0 ms	unused at runtime	use open
+oboe/soft/15 ms	unused at runtime	use open
+oboe/soft/35 ms	unused at runtime	use open
+oboe/soft/65 ms	unused at runtime	use open
+oboe/soft/110 ms	inside	use open
+oboe/soft/170 ms	inside	use open
+oboe/soft/250 ms	inside	use open
+oboe/soft/350 ms	inside	use open
+oboe/firm/0 ms	unused at runtime	use open
+oboe/firm/15 ms	unused at runtime	use open
+oboe/firm/35 ms	unused at runtime	use open
+oboe/firm/65 ms	unused at runtime	use open
+oboe/firm/110 ms	inside	use open
+oboe/firm/170 ms	inside	use open
+oboe/firm/250 ms	inside	use open
+oboe/firm/350 ms	inside	use open
+french horn/soft/0 ms	inside	use open
+french horn/soft/15 ms	inside	use open
+french horn/soft/35 ms	inside	use open
+french horn/soft/65 ms	inside	use open
+french horn/soft/110 ms	inside	use open
+french horn/soft/170 ms	inside	use open
+french horn/soft/250 ms	inside	use open
+french horn/soft/350 ms	inside	use open
+french horn/firm/0 ms	inside	use open
+french horn/firm/15 ms	inside	use open
+french horn/firm/35 ms	inside	use open
+french horn/firm/65 ms	inside	use open
+french horn/firm/110 ms	inside	use open
+french horn/firm/170 ms	inside	use open
+french horn/firm/250 ms	inside	use open
+french horn/firm/350 ms	inside	use open
+flute/soft/0 ms	inside	use open
+flute/soft/15 ms	inside	use open
+flute/soft/35 ms	inside	use open
+flute/soft/65 ms	inside	use open
+flute/soft/110 ms	inside	use open
+flute/soft/170 ms	inside	use open
+flute/soft/250 ms	inside	use open
+flute/soft/350 ms	inside	use open
+flute/firm/0 ms	inside	use open
+flute/firm/15 ms	inside	use open
+flute/firm/35 ms	inside	use open
+flute/firm/65 ms	inside	use open
+flute/firm/110 ms	inside	use open
+flute/firm/170 ms	inside	use open
+flute/firm/250 ms	inside	use open
+flute/firm/350 ms	inside	use open
+clarinet/soft/0 ms	inside	use open
+clarinet/soft/15 ms	inside	use open
+clarinet/soft/35 ms	inside	use open
+clarinet/soft/65 ms	inside	use open
+clarinet/soft/110 ms	inside	use open
+clarinet/soft/170 ms	inside	use open
+clarinet/soft/250 ms	inside	use open
+clarinet/soft/350 ms	inside	use open
+clarinet/firm/0 ms	inside	use open
+clarinet/firm/15 ms	inside	use open
+clarinet/firm/35 ms	inside	use open
+clarinet/firm/65 ms	inside	use open
+clarinet/firm/110 ms	inside	use open
+clarinet/firm/170 ms	inside	use open
+clarinet/firm/250 ms	inside	use open
+clarinet/firm/350 ms	inside	use open
+guitar/soft/0 ms	no match	retain previous
+guitar/soft/15 ms	no match	retain previous
+guitar/soft/35 ms	no match	retain previous
+guitar/soft/65 ms	no match	retain previous
+guitar/soft/110 ms	no match	retain previous
+guitar/soft/170 ms	no match	retain previous
+guitar/soft/250 ms	no match	retain previous
+guitar/soft/350 ms	no match	retain previous
+guitar/firm/0 ms	no match	retain previous
+guitar/firm/15 ms	no match	retain previous
+guitar/firm/35 ms	no match	retain previous
+guitar/firm/65 ms	no match	retain previous
+guitar/firm/110 ms	no match	retain previous
+guitar/firm/170 ms	no match	retain previous
+guitar/firm/250 ms	no match	retain previous
+guitar/firm/350 ms	no match	retain previous
+upright piano/stroke/level dB	too little evidence	unchanged
+upright piano/stroke/0–40 ms dB	too little evidence	unchanged
+upright piano/stroke/40–300 ms dB	too little evidence	unchanged
+grand piano/stroke/level dB	no match	unchanged
+grand piano/stroke/0–40 ms dB	no match	unchanged
+grand piano/stroke/40–300 ms dB	no match	unchanged
+electric guitar/stroke/level dB	no match	unchanged
+electric guitar/stroke/0–40 ms dB	no match	unchanged
+electric guitar/stroke/40–300 ms dB	no match	unchanged
+finger bass/stroke/level dB	too little evidence	unchanged
+finger bass/stroke/0–40 ms dB	too little evidence	unchanged
+finger bass/stroke/40–300 ms dB	too little evidence	unchanged
+steel pan/stroke/level dB	no match	unchanged
+steel pan/stroke/0–40 ms dB	no match	unchanged
+steel pan/stroke/40–300 ms dB	no match	unchanged
+hand drums/stroke/level dB	too little evidence	unchanged
+hand drums/stroke/0–40 ms dB	too little evidence	unchanged
+hand drums/stroke/40–300 ms dB	too little evidence	unchanged
+trumpet/held/level dB	inside	unchanged
+trumpet/held/colour dB	inside	unchanged
+trombone/held/level dB	inside	unchanged
+trombone/held/colour dB	inside	unchanged
+french horn/held/level dB	inside	unchanged
+french horn/held/colour dB	inside	unchanged
+tuba/held/level dB	too little evidence	unchanged
+tuba/held/colour dB	too little evidence	unchanged
+flute/held/level dB	inside	unchanged
+flute/held/colour dB	inside	unchanged
+clarinet/held/level dB	inside	unchanged
+clarinet/held/colour dB	inside	unchanged
+saxophone/held/level dB	inside	unchanged
+saxophone/held/colour dB	inside	unchanged
+bassoon/held/level dB	inside	unchanged
+bassoon/held/colour dB	inside	unchanged
+accordion/held/level dB	too little evidence	unchanged
+accordion/held/colour dB	too little evidence	unchanged
+bandoneon/held/level dB	no match	unchanged
+bandoneon/held/colour dB	no match	unchanged
+harmonica/held/level dB	no match	unchanged
+harmonica/held/colour dB	no match	unchanged
+trumpet/tremble/brightness dB 0.7–3 Hz	inside	unchanged
+trumpet/tremble/brightness dB 3–8 Hz	inside	unchanged
+trumpet/tremble/brightness dB 8–18 Hz	inside	unchanged
+trumpet/tremble/brightness dB 18–40 Hz	inside	unchanged
+trumpet/tremble/pitch cents 0.7–3 Hz	inside	unchanged
+trumpet/tremble/pitch cents 3–8 Hz	inside	unchanged
+trumpet/tremble/pitch cents 8–18 Hz	inside	unchanged
+trumpet/tremble/pitch cents 18–40 Hz	inside	unchanged
+french horn/tremble/brightness dB 0.7–3 Hz	inside	unchanged
+french horn/tremble/brightness dB 3–8 Hz	inside	unchanged
+french horn/tremble/brightness dB 8–18 Hz	inside	unchanged
+french horn/tremble/brightness dB 18–40 Hz	inside	unchanged
+french horn/tremble/pitch cents 0.7–3 Hz	inside	unchanged
+french horn/tremble/pitch cents 3–8 Hz	outside	unchanged
+french horn/tremble/pitch cents 8–18 Hz	outside	unchanged
+french horn/tremble/pitch cents 18–40 Hz	inside	unchanged
+trombone/tremble/brightness dB 0.7–3 Hz	inside	unchanged
+trombone/tremble/brightness dB 3–8 Hz	outside	unchanged
+trombone/tremble/brightness dB 8–18 Hz	outside	unchanged
+trombone/tremble/brightness dB 18–40 Hz	outside	unchanged
+trombone/tremble/pitch cents 0.7–3 Hz	inside	unchanged
+trombone/tremble/pitch cents 3–8 Hz	outside	unchanged
+trombone/tremble/pitch cents 8–18 Hz	outside	unchanged
+trombone/tremble/pitch cents 18–40 Hz	inside	unchanged
+tuba/tremble/brightness dB 0.7–3 Hz	inside	unchanged
+tuba/tremble/brightness dB 3–8 Hz	inside	unchanged
+tuba/tremble/brightness dB 8–18 Hz	inside	unchanged
+tuba/tremble/brightness dB 18–40 Hz	inside	unchanged
+tuba/tremble/pitch cents 0.7–3 Hz	inside	unchanged
+tuba/tremble/pitch cents 3–8 Hz	inside	unchanged
+tuba/tremble/pitch cents 8–18 Hz	inside	unchanged
+tuba/tremble/pitch cents 18–40 Hz	inside	unchanged
+trumpet/repeat/brightness dB	too little evidence	unchanged
+trumpet/repeat/pitch cents	too little evidence	unchanged
+french horn/phrase/brightness dB	no match	unchanged
+french horn/phrase/pitch cents	no match	unchanged
+trombone/phrase/brightness dB	no match	unchanged
+trombone/phrase/pitch cents	no match	unchanged
+tuba/repeat/brightness dB	no match	unchanged
+tuba/repeat/pitch cents	no match	unchanged
+flute/repeat/brightness dB	no match	unchanged
+clarinet/repeat/brightness dB	too little evidence	unchanged
+bassoon/repeat/brightness dB	no match	unchanged
+oboe/repeat/brightness dB	no match	unchanged
+saxophone/repeat/brightness dB	too little evidence	unchanged
+violin/bow/45 ms deficit dB	inside	unchanged
+violin/bow/60 ms deficit dB	inside	unchanged
+violin/bow/100 ms deficit dB	inside	unchanged
+violin/bow/160 ms deficit dB	inside	unchanged
+viola/bow/45 ms deficit dB	inside	unchanged
+viola/bow/60 ms deficit dB	inside	unchanged
+viola/bow/100 ms deficit dB	inside	unchanged
+viola/bow/160 ms deficit dB	inside	unchanged
+cello/bow/45 ms deficit dB	inside	unchanged
+cello/bow/60 ms deficit dB	inside	unchanged
+cello/bow/100 ms deficit dB	inside	unchanged
+cello/bow/160 ms deficit dB	inside	unchanged
+double bass/bow/45 ms deficit dB	inside	unchanged
+double bass/bow/60 ms deficit dB	inside	unchanged
+double bass/bow/100 ms deficit dB	inside	unchanged
+double bass/bow/160 ms deficit dB	inside	unchanged
+violin/partials/H1–3 dB	inside	unchanged
+violin/partials/H4–7 dB	inside	unchanged
+violin/partials/H8–12 dB	inside	unchanged
+viola/partials/H1–3 dB	too little evidence	unchanged
+viola/partials/H4–7 dB	too little evidence	unchanged
+viola/partials/H8–12 dB	too little evidence	unchanged
+cello/partials/H1–3 dB	inside	unchanged
+cello/partials/H4–7 dB	outside	unchanged
+cello/partials/H8–12 dB	inside	unchanged

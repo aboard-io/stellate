@@ -90,15 +90,25 @@ assert.equal(createHash('sha256').update(read('tools/listen/open/previous.tsv'))
   '4dcec117a4fafefb2dcaa80b49fd220219759a6e4cee884e2eba35d9faa57cbd');
 const limits = table('slope-limits');
 assert.equal(limits.length,17);
-let fitted = 0;
+let measured = 0;
+let adopted = 0;
+const celloTrial = [
+  0.1598263, 0.1997040, 0.2529159, 0.3392249, 0.4806748, 0.5746569, 0.6875393, 0.7774924,
+  0.2015598, 0.2984304, 0.3943413, 0.5014078, 0.6175279, 0.6697413, 0.7232198, 0.8326203
+];
+assert.deepEqual(table('listening'), [
+  ...['flute','oboe','trumpet'].map(name=>name+'\t0\t4\t0\tuse open'),
+  'violin\t0\t1\t3\tuse open',
+  'cello\t2\t2\t0\topen declined by ear'
+]);
 // The comparison generator never writes this fixture. Recheck each ID even if
 // an inside/outside swap would leave the totals untouched.
 /** @type {Map<string, string>} */
 const expected = new Map();
 for (const line of read('tests/touch-verdicts.tsv').trimEnd().split('\n').slice(1)) {
-  const [id,verdict] = line.split('\t');
-  assert.ok(id && verdict && !expected.has(id));
-  expected.set(id,verdict);
+  const [id,verdict,decision] = line.split('\t');
+  assert.ok(id && verdict && decision && !expected.has(id));
+  expected.set(id,verdict+'\t'+decision);
 }
 assert.equal(expected.size,270);
 
@@ -132,12 +142,12 @@ const now = read('docs/PLAYER.md').split('\n\n').filter(block=>block.startsWith(
 assert.deepEqual(now,engine.map(row=>row.value.toFixed(3)));
 const seen = new Set();
 for (const [index, line] of comparison.entries()) {
-  const [family, measure, point, value, median, low, high, ciLow, ciHigh, status, count, sources, location] = line.split('\t');
+  const [family, measure, point, value, median, low, high, ciLow, ciHigh, status, count, sources, location, decision] = line.split('\t');
   assert.ok(family && measure && point && value && location && status);
   const key = [family,measure,point].join('/');
   assert.ok(!seen.has(key), key);
   seen.add(key);
-  assert.equal(status,expected.get(key),key);
+  assert.equal(status+'\t'+decision,expected.get(key),key);
   let current;
   if (index < 160) {
     const curve = curves[Math.floor(index/16)];
@@ -152,13 +162,21 @@ for (const [index, line] of comparison.entries()) {
     const prior = previous[Math.floor(index/8)]?.split('\t');
     assert.deepEqual(prior?.slice(0,2),[family,measure]);
     if (Number(count)>=5 && new Set(sources?.split(',')).size>=2) {
-      assert.equal(current,Number(median),key);
+      if (family==='cello') {
+        assert.equal(decision,'open declined by ear',key);
+        assert.equal(Number(median),celloTrial[index%16],key);
+        assert.equal(current,Number(prior?.[2+index%8]),key);
+      } else {
+        assert.equal(decision,'use open',key);
+        assert.equal(current,Number(median),key);
+        adopted++;
+      }
       if (index%8===0) {
         for (const id of sources?.split(',') ?? []) {
           assert.ok(fit.direct.includes(id),key);
           assert.equal(data.sources.find(s=>s.id===id)?.gestureEvidence,'tools/listen/open/sessions.tsv',key);
         }
-        const bound = limits[fitted++]?.split('\t');
+        const bound = limits[measured++]?.split('\t');
         assert.deepEqual(bound?.slice(0,2),[family,measure]);
         const y = cells.map(c=>Number(c.replace(/f$/,'')));
         const slopes = times.slice(1).map((t,i)=>
@@ -199,10 +217,14 @@ for (const [index, line] of comparison.entries()) {
     if(!inside) proposals.push(line);
   }
 }
-assert.equal(fitted,17);
+assert.equal(measured,17);
+assert.equal(adopted,120);
 assert.deepEqual(proposals,table('proposals'));
 const factory = table('factory');
-assert.equal(factory.length,47);
+assert.equal(factory.length,45);
+const changed = new Set(factory.map(line=>line.split('\t')[0]));
+for (const name of ['Cello','Bass viol']) assert.ok(!changed.has(name+', model'));
+for (const name of ['Viola','Double bass']) assert.ok(changed.has(name+', model'));
 for (const line of factory) {
   const [name,level,lowAttack,highAttack,spectrum,lowLevel,highLevel] = line.split('\t');
   assert.ok(name && [level,lowLevel,highLevel].every(d=>d && Math.abs(Number(d))<=1),line);
