@@ -41,7 +41,7 @@ int first(const std::vector<float>& x) { for (size_t i = 0; i < x.size(); ++i) i
 } // namespace
 
 int main() {
-    const struct { const char* name; int model; } drums[] = { { "boom kick", DR_KICK808 }, { "boom snare", DR_SNARE808 }, { "club kick", DR_KICK909 }, { "club snare", DR_SNARE909 }, { "clap", DR_CLAP }, { "closed hat", DR_CLOSEDHAT } };
+    const struct { const char* name; int model; } drums[] = { { "boom kick", DR_BOOM_KICK }, { "boom snare", DR_BOOM_SNARE }, { "club kick", DR_CLUB_KICK }, { "club snare", DR_CLUB_SNARE }, { "clap", DR_CLAP }, { "closed hat", DR_CLOSEDHAT } };
     for (const auto& d : drums) for (How how : { MIDI, PAGE }) {
         std::vector<float> whole;
         for (int block : { 1, 64, 517 }) {

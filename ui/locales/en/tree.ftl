@@ -597,9 +597,6 @@ tree-air = Air
 # Choice for video.channels.#.look
 tree-airbrush = Airbrush
 
-# Track > Sound
-tree-algorithm = Algorithm
-
 # Room
 tree-all = All
 
@@ -803,9 +800,6 @@ tree-automation-mode = Automation mode
 
 # Track > Sound > Layer
 tree-automorph-on = Automorph on
-
-# Choice for Voice type
-tree-autotune = Autotune
 
 # Track > Sound > Rack
 tree-aux = Aux
@@ -1520,9 +1514,6 @@ tree-clear = Clear
 
 # Loop
 tree-clear-loop = Clear loop
-
-# Track > Sound > Layer > NEURON
-tree-clear-neuron-matrix = Clear neuron matrix
 
 # Studios > Play
 tree-clear-route = Clear route
@@ -2706,9 +2697,6 @@ tree-far = Far
 # Mix > Bus
 tree-fb-loop = Fb loop
 
-# Track > Sound
-tree-feed-a-track-to-a-voice = Feed a track to a voice
-
 # Page
 tree-feedback = Feedback
 
@@ -2939,6 +2927,9 @@ tree-fm-amount = FM amount
 
 # Choice for Filter
 tree-fm-cut = FM cut
+
+# Track > Sound > Layer
+tree-fm-db = FM db
 
 # Choice for tracks.#.patch.ops.#.type
 tree-fm4 = FM4
@@ -6046,9 +6037,6 @@ tree-join-to-the-next = Join to the next
 tree-join-two-effects = Join two effects
 
 # Track > Sound
-tree-join-two-voices = Join two voices
-
-# Track > Sound
 tree-joined-as = Joined as
 
 # Track > Sound > Layer
@@ -6819,6 +6807,9 @@ tree-machine = Machine
 # Labs
 tree-machine-builder = Machine Builder
 
+# Track > Sound > Pad strip > Insert > Ext
+tree-macro-map = Macro map
+
 # Track > Sound > Chip
 tree-macro-mode = Macro mode
 
@@ -6896,6 +6887,9 @@ tree-many-voices = Many voices
 
 # Page > Go
 tree-map = Map
+
+# Track > Plug-in
+tree-map-plugin-macro = Map plugin macro
 
 # Choice for tapeTable.things.#.kind
 tree-marble = Marble
@@ -7361,9 +7355,6 @@ tree-neon = Neon
 
 # Track > Sound > Layer
 tree-net = Net
-
-# Track > Sound > Layer
-tree-neuron = NEURON
 
 # Track > Handwriting > Sketch
 tree-new = New
@@ -8793,6 +8784,9 @@ tree-para-trig = Para trig
 # Choice for oscillator waveform
 tree-parabolic = Parabolic
 
+# Track > Sound > Pad strip > Insert > Ext > Macro map
+tree-param-id = Param id
+
 # Track > Sticky > Program > Cell
 tree-params = Params
 
@@ -9229,7 +9223,13 @@ tree-plug-in = Plug-in
 tree-plugin-macro = Plugin macro
 
 # Track > Plug-in
+tree-plugin-param = Plugin param
+
+# Track > Plug-in
 tree-plugin-status = Plugin status
+
+# Track > Plug-in
+tree-plugin-window = Plugin window
 
 # Studios > Play
 tree-pocket-mode = Pocket mode
@@ -9683,6 +9683,9 @@ tree-release-key = release_key
 
 # Choice for From
 tree-release-vel = Release vel
+
+# Track > Plug-in
+tree-reload-plugin = Reload plugin
 
 # Arrange
 tree-remix = Remix
@@ -10196,6 +10199,9 @@ tree-scaled-by = Scaled by
 
 # Picture > Master
 tree-scan = Scan
+
+# Track > Plug-in
+tree-scan-plugins = Scan plugins
 
 # Picture
 tree-scanlines = Scanlines
@@ -11504,9 +11510,6 @@ tree-the-low-note = The low note
 
 # Band
 tree-the-lyric = The lyric
-
-# Track > Sound > Layer
-tree-the-model = The model
 
 # Picture > Solid
 tree-the-numbers = The numbers

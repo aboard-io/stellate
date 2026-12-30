@@ -194,7 +194,7 @@ A field that is missing takes the default in 21.1. A song that has a `lyric` on 
 
 `just`, called PURE, moves each singer from equal temperament toward the whole-number ratio of its note over the root of the chord. The third of a major chord comes down 13.7 cents and the seventh of a dominant chord 31.2 cents. The root is the chord track's where there is a chord, else the singer's own note. Each singer takes about 200 ms to settle.
 
-The voice types are the table `VOICE_TYPES` in `src/stellate88/Model.cpp`. The first six sing any note. AUTOTUNE does too. The other characters keep to a range, and a note outside it is sung in the nearest octave that fits.
+The voice types are the table `VOICE_TYPES` in `src/stellate88/Model.cpp`. The first six sing any note. SNAP does too. The other characters keep to a range, and a note outside it is sung in the nearest octave that fits.
 
 | Value | Voice | What sets it apart |
 |---|---|---|
@@ -203,7 +203,7 @@ The voice types are the table `VOICE_TYPES` in `src/stellate88/Model.cpp`. The f
 | 5 | WHISPER | no pitch, only breath |
 | 6 to 12 | CHILD, OLD MAN, OLD WOMAN, GIANT, CHIPMUNK, DIVA, MONK | throats from 10.5 to 26 cm |
 | 13 to 19 | GHOST CHOIR, BREATHER, GOBLINS, COCAINE, LUTEFISK, PRIMA SOW, POND TENOR | drifting, cackling, sharp, bouncing, nasal |
-| 20 and up | SCREAMER, YELLER, SCATTER, CROONER, HOT LADY, ENCHANTRESS, PERSIAN CAT, BELTER, FALSETTO, SOUL SHOUTER, YODELER, THROAT SINGER, DEATH GROWL, PUNK SNEER, CHANTEUSE, FLAMENCO, BLUES MOAN, LULLABY, AUTOTUNE | in this order |
+| 20 and up | SCREAMER, YELLER, SCATTER, CROONER, HOT LADY, ENCHANTRESS, PERSIAN CAT, BELTER, FALSETTO, SOUL SHOUTER, YODELER, THROAT SINGER, DEATH GROWL, PUNK SNEER, CHANTEUSE, FLAMENCO, BLUES MOAN, LULLABY, SNAP | in this order |
 
 The menus take their list from `M.VOICE_TYPES` in `ui/model.js`.
 

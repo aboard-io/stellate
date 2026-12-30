@@ -1,5 +1,5 @@
 // Dimensions used by the drawing. These reference values came from product listings and need physical verification.
-// Guitar string, nut to saddle — 65 cm — [65 cm](https://usa.yamaha.com/musical-instruments/guitars-basses-amps/products/classical-nylon-guitars/c-cx/specs.html)
+// Guitar string, nut to saddle — 65 cm (measurements in docs/TABLE-MODELS.md)
 // Guitar strings, low E to high E — 1.09, 0.89, 0.74, 1.02, 0.82, 0.71 mm — [.043, .035, .029, .0403, .0322, .028 inch](https://reverb.com/item/32869110-d-addario-classical-guitar-strings-pro-arte-normal-tension), which is the same
 // The guitar as it is drawn, from curves: on a stand, six rubber fingertips on a rail over its strings, and two rails along its neck with a finger
 // for each string. Where they are is the engine's (src/stellate88/table/Guitar.h). What a hand can move is blue.

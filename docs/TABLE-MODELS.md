@@ -23,9 +23,9 @@ The room batches the cast in one opaque draw. Below 0.89 pixels per centimetre i
 
 Check each asset and its license on the original site before using it. The table lists candidates for investigation.
 
-## The clavinet's measures
+## Struck-string electric keyboard measurements
 
-The original review found no suitable open clavinet model. It used specifications visible in search results on 27 December 2026. The linked pages were inaccessible from the build machine. Verify the figures against those sources before relying on them.
+The original review found no suitable open model of this keyboard. It used specifications visible in search results on 27 December 2026. The linked pages were inaccessible from the build machine. Verify the figures against those sources before relying on them.
 
 | What | Taken as | Said by |
 | --- | --- | --- |

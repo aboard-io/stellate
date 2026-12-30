@@ -15,7 +15,7 @@ export const ALL = {
   cello: { notes: every([38, 45, 50, 57], 8), parts: { strings: [[0, 12, 60], front], bridge: [[0, 12, 42], front], belly: [[14, 8, 26], front], head: [[0, 6, 112], front] } },
   guitar: { notes: every([40, 47, 52, 55, 59, 64], 2), parts: { strings: [[0, 7, 40], front], bridge: [[0, 7, 23], front], belly: [[11, 5, 14], front], head: [[0, 4, 97], front] } },
   harp: { notes: [], set: {}, parts: { strings: [[0, 0, 13], down] } },
-  clavinet: { notes: every([48, 55, 60, 64], 2), parts: { keys: [[-14, 0, 74], down], case: [[8, 0, 71], down] } },
+  clavkeys: { notes: every([48, 55, 60, 64], 2), parts: { keys: [[-14, 0, 74], down], case: [[8, 0, 71], down] } },
   snare: { notes: every([60], 4), parts: { head: [[0, 0, 75], down], shell: [[0, 19, 66], front] } },
   kick: { notes: every([60], 4), parts: { head: [[0, 24, 30], front], shell: [[0, 0, 57], down] } },
   marimba: { notes: every([60, 64, 67, 72], 2), parts: { bars: [[0, 10, 86], down], tubes: [[0, -21, 50], [0, 1, 0]] } },

@@ -7,7 +7,7 @@
 // that `Generic.als` does not carry: Shifter, Delay, Chorus2, AutoShift, AutoPan2, FilterDelay, FilterEQ3.
 // EXACTLY as committed, concatenated in the donor's own chain order and
 // gzipped as one member. Split them apart again with `fxDevices()` in
-// nukernel/export/live-devices.js — the boundaries are the balanced elements,
+// nukernel/export/als-devices.js — the boundaries are the balanced elements,
 // so nothing here has to remember a byte offset.
 //
 // Re-derive with `node nukernel/export/fxrack-extract.js`; `--check` fails if

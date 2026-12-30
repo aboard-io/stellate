@@ -9,7 +9,7 @@ test('without throws both attacks repeat at the played pitch and level', async (
   // Rounded dBFS for the two-note phrase. Tight enough to catch a halved
   // level (-6 dB), 30-cent detune, dropped second attack or abrupt click.
   const levels = { piano: -23, snare: -24, saxophone: -19, trombone: -22, guitar: -20,
-    cello: -20, kick: -22, marimba: -12, harp: -23, vibraphone: -20, clarinet: -17, clavinet: -37.5 };
+    cello: -20, kick: -22, marimba: -12, harp: -23, vibraphone: -20, clarinet: -17, clavkeys: -37.5 };
   for (const [kind, level] of Object.entries(levels)) {
     const play = async () => (await start(table([[kind], ['out', 180]], [[0, 0, 1, 0]], { chosen: 0, room }),
       { notes: [[0, 48, 1, 80], [4, 60, 2, 120]] })).render(1.5);

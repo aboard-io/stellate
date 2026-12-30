@@ -73,7 +73,7 @@ let reading = {
   instruments: "FM synthesis and samples from the arcade board, in the part of brass, piano, bass, congas, timbales and steel pan.",
   form: "Six or seven minutes, so that a race never ends before the song.",
   production: "Dry and bright, made to be heard across a noisy hall from speakers in the car.",
-  who: "Hiroshi Kawaguchi, for Sega",
+  who: "Hiroshi Kawaguchi, for arcade games",
   where: "Tokyo",
   when: "1986",
   from: ["Japanese fusion, Naoya Matsuoka above all", "Latin jazz", "game music"],

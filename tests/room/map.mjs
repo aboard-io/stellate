@@ -14,7 +14,7 @@ const body = (src, head) => { const i = src.search(head); if (i < 0) return ''; 
 
 /** what sort of thing it is. Everything that joins two is tried between every two sorts */
 const CLASS = {
-  struck: 'piano marimba vibraphone gong tongues snare kick springdrum chimes', blown: 'automaton trumpet flugelhorn cornett horn tuba bagpipe-trumpet trombone clarinet saxophone airbed pipes', bowed: 'cello harp guitar', electric: 'clavinet', tape: 'tape',
+  struck: 'piano marimba vibraphone gong tongues snare kick springdrum chimes', blown: 'automaton trumpet flugelhorn cornett horn tuba bagpipe-trumpet trombone clarinet saxophone airbed pipes', bowed: 'cello harp guitar', electric: 'clavkeys', tape: 'tape',
   machine: 'anvil axe boot bow cam cog comb fan fingers flywheel foot geneva mainspring mallets marbles needleplate pegwheel pendulum picks quills robot singwheel slide stepgears sticks tuner', loose: 'ball paper the-drop', optical: 'pane prism lens mirror glasswheel kaleidoscope', end: 'in out',
 };
 /** (an instrument made of parts, by its family) */

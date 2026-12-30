@@ -2,7 +2,7 @@
   "id": "synth/digital/four-corner-vector",
   "title": "Four corner vector",
   "sentence": "Four waves at the corners of a square, and a stick to lean toward any of them.",
-  "sound": "page:prophetvs",
+  "sound": "page:vector",
   "chain": {
     "makes": "Four digital waves at once. Where the stick stands is how much there is of each.",
     "shapes": "An analog filter.",

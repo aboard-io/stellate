@@ -1,9 +1,9 @@
-// Stellate 88 song -> Ableton Live 12 (.als) adapter over the restored donor-splicing engine
-// (ui/os/export/als.js + live-devices.js + donor embeds). Runs identically in browsers (CompressionStream gzip)
+// Stellate 88 song -> ALS 12 (.als) adapter over the restored donor-splicing engine
+// (ui/os/export/als.js + als-devices.js + donor embeds). Runs identically in browsers (CompressionStream gzip)
 // and Node (zlib gzip). Supports:
 //   - all tracks, sections, scenes, patterns (unrolled/expanded SUBs via S88SubTypes.grown)
-//   - 16-pad drum kits mapped onto Ableton2's Drum Rack (MIDI 36..51, C1..D#2)
-//   - synth/filter/envelope parameters mapped to Live devices (Drift, Operator, Meld, StringStudio)
+//   - 16-pad drum kits mapped onto the drum donor's Drum Rack (MIDI 36..51, C1..D#2)
+//   - synth/filter/envelope parameters mapped to the DAW devices (Drift, Operator, Meld, StringStudio)
 //   - inserts, sends, and master chain (Saturator, GlueCompressor, Limiter, Utility, Eq8)
 //   - tempo curves (spliceTempoMap + scene launch tempos)
 //   - pattern lanes & song.automation envelopes
@@ -13,7 +13,7 @@
 'use strict';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const live = bpm => clamp(bpm, 20, 999); // (the tempos of a Live set)
+const live = bpm => clamp(bpm, 20, 999); // (the tempos of a DAW set)
 const r4 = x => Math.round(x * 1e4) / 1e4;
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3];
 
@@ -38,7 +38,7 @@ async function gzipBytes(u8) {
 async function gunzipBytes(u8) {
   const z = nodeZlib();
   if (z && z.gunzipSync) return new Uint8Array(z.gunzipSync(u8));
-  if (typeof DecompressionStream !== 'function') throw new Error('This browser lacks DecompressionStream("gzip"), which is required to read embedded Live donors.');
+  if (typeof DecompressionStream !== 'function') throw new Error('This browser lacks DecompressionStream("gzip"), which is required to read embedded ALS donors.');
   const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
@@ -74,12 +74,12 @@ function chairAndInstrOf(tr) {
   const nm = String(tr.name || '').toLowerCase();
   const pn = String((tr.patch && tr.patch.name) || '').toLowerCase();
   const text = nm + ' ' + pn;
-  if (/\b(bass|sub|808|acid|303|contrabass|upright)\b/.test(text) || tr.role === 'BASS') return { chair: 'bass', instr: /upright|contrabass/.test(text) ? 'contrabass' : 'synth_bass' };
+  if (/\b(bass|sub|subkick|acid|contrabass|upright)\b/.test(text) || tr.role === 'BASS') return { chair: 'bass', instr: /upright|contrabass/.test(text) ? 'contrabass' : 'synth_bass' };
   if (/\b(guitar|banjo|mandolin|sitar|koto|shamisen|oud|dulcimer|harp|violin|viola|cello|fiddle|erhu|strings|harpsi|clav)\b/.test(text)) {
-    const m = text.match(/guitar|banjo|mandolin|sitar|koto|shamisen|oud|dulcimer|harp|violin|viola|cello|fiddle|erhu|strings|harpsichord|clavinet/);
+    const m = text.match(/guitar|banjo|mandolin|sitar|koto|shamisen|oud|dulcimer|harp|violin|viola|cello|fiddle|erhu|strings|harpsichord|clav/);
     return { chair: 'comp', instr: m ? m[0] : 'strings' };
   }
-  if (/\b(piano|rhodes|wurli|tine|ep\b|organ|vibe|vibraphone|marimba|glock|kalimba|bell|celesta|trumpet|trombone|tuba|horn|brass|sax|clarinet|oboe|flute|recorder|whistle|harmonica|accordion)\b/.test(text)) {
+  if (/\b(piano|tine|ep\b|organ|vibe|vibraphone|marimba|glock|kalimba|bell|celesta|trumpet|trombone|tuba|horn|brass|sax|clarinet|oboe|flute|recorder|whistle|harmonica|accordion)\b/.test(text)) {
     const m = text.match(/piano|organ|vibraphone|marimba|glockenspiel|kalimba|trumpet|trombone|tuba|horn|brass|sax|clarinet|oboe|flute|recorder|whistle|harmonica|accordion/);
     return { chair: 'keys', instr: m ? m[0] : 'piano' };
   }
@@ -107,7 +107,7 @@ function toneAndSynOf(tr) {
   };
 }
 
-// Map Stellate drum kit pads strictly to Live's 16-pad Drum Rack C1..D#2 (MIDI 36..51)
+// Map Stellate drum kit pads strictly to the DAW's 16-pad Drum Rack C1..D#2 (MIDI 36..51)
 function drumRackMapOf(tr) {
   const kit = tr.kit || [];
   const used = new Set();
@@ -147,13 +147,13 @@ function drumRackMapOf(tr) {
   return out;
 }
 
-// Map Stellate insert/send effect names to live-devices.js chip vocabulary
+// Map Stellate insert/send effect names to als-devices.js chip vocabulary
 const FX_CHIP_MAP = [
   [/chorus|ensemble|bbd/i, 'chorus'],
   [/phaser/i, 'phaser'],
   [/flang/i, 'flanger'],
   [/trem/i, 'tremolo'],
-  [/rotary|leslie/i, 'leslie'],
+  [/rotary|rotor/i, 'rotary'],
   [/wah/i, 'wah'],
   [/ring/i, 'ringmod'],
   [/sweep|multimode|filter/i, 'sweep'],
@@ -166,7 +166,7 @@ function returnsOf(song) {
   return { rev: at(/HALL|PLATE|ROOM|GATED|SHIMMER|SPRING|VERB|CHAMBER|CATHEDRAL/i), del: at(/ECHO|PING-PONG|DELAY/i) };
 }
 // The parts of a Mod Lab in the order of its Part control (ui/spl/libraries/labs/modlab.spl), as the chips nearest to them
-const MOD_CHIPS = ['', 'chorus', 'chorus', 'flanger', 'phaser', 'tremolo', 'tremolo', 'leslie', 'ringmod', '', '', 'leslie', 'sweep'];
+const MOD_CHIPS = ['', 'chorus', 'chorus', 'flanger', 'phaser', 'tremolo', 'tremolo', 'rotary', 'ringmod', '', '', 'rotary', 'sweep'];
 /** the chips of a Mod Lab: eight parts of ten values each, from the tenth on @param {{ p?: number[] }} ins */
 const modChips = ins => Array.from({ length: 8 }, (_, i) => MOD_CHIPS[Math.round((ins.p?.[9 + i * 10] ?? (i ? 0 : 8)) * 12 / 100)]).filter(Boolean);
 function chipsFromInsertsAndSends(song) {
@@ -530,7 +530,7 @@ function toAlsScore(song, opts = {}) {
   return score;
 }
 
-/** Build a complete Live 12 .als (gzipped XML bytes + raw XML + receipt) from a Stellate 88 song.
+/** Build a complete DAW version 12 .als (gzipped XML bytes + raw XML + receipt) from a Stellate 88 song.
  * @param {any} song @param {Parameters<typeof import('./plugins.js').prepare>[1] & {all?:boolean, donors?:any}} [opts] */
 async function exportAls(song, opts = {}) {
   const Als = getMod('S88Als', './als.js');

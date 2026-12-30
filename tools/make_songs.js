@@ -41,7 +41,7 @@ const ABOUT = {
   'acid-line': 'An acid track a part at a time: a line written by hand with slides and accents, its filter on a lane; a second line the ACID mangle writes from a seed; DEVELOP and HUMANIZE on the rest.',
   'matrix-room': 'Four matrix cabinets and nothing else, slow, in D minor: strings of two wandering pulses, a filter knocked like wood, a bell of two sines multiplied, a bass. Every sound is patched in its SPL.',
   'matrix-motor': 'A night road in A minor: a ten-step sequencer\'s line, chords cut up by the mix-sequencer, a brass tune, all from matrix cabinets, and a drum machine.',
-  'six-in-a-room': 'Two minutes in A minor on the six classics: two drum machines, an acid line that opens, a bass, a five-voice synthesizer\'s chords, and a semi-modular one twice, as a droid and with the tune.',
+  'six-in-a-room': 'Two minutes in A minor on the six classics: two drum machines, an acid line that opens, a bass, a five-voice synthesizer\'s chords, and a semi-modular one twice, as a robot and with the tune.',
   'quarterly-results': 'The 1988 sales conference song, with its film: a folding SHAPER bass, a resynthesised choir, a transition into every section, a 3D business chart that builds itself, the words on cues, the plasma pulsed by the bass.',
   'fugue-stellate': 'A fugue in D minor for harpsichord, violin, organ and cello: the subject written by hand, the rest by the machine from it (the answer, the countersubject, an episode, a stretto). Its film names each part as it comes in.',
   'turnstile': 'A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the off-beat, a stadium in the break, a stamping press for a clap. No recordings: all of it is the WILD kind.',

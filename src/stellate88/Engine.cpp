@@ -31,15 +31,15 @@ template <class V> static void weigh(V& vs, int n, int vi) {
 
 Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
     scratch(std::make_unique<NoteList>()), scratch2(std::make_unique<NoteList>()), liveList(std::make_unique<NoteList>()) {
-#ifndef S88_MOVE_SILVERFISH
-    // The fixed Move bank has its own oscillator and no sample playback.
+#ifndef S88_PORTABLE_SILVERFISH
+    // The fixed controller bank has its own oscillator and no sample playback.
     sincTab(); // (its table made here, never on the audio thread)
     installAudioBridges(); // (global audio bridge pointers initialized once, off the audio thread)
 #endif
     for (int t = 0; t < numTracks; ++t)
         for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; v.t = t; v.ghost = true; }
     for (int t = 0; t < numTracks; ++t) { ladders[t] = isd::Ladder::make(t); ladders8[t] = isd::Ladder::make8(t); }
-#ifndef S88_MOVE_SILVERFISH
+#ifndef S88_PORTABLE_SILVERFISH
     (void)oscLib();
 #endif
     for (int i = 0; i < numPerformTargets; ++i) { paramOut[i] = 0; paramDirty[i] = false; }
@@ -310,7 +310,7 @@ void Engine::prepare(double rate, int block) {
     outLimit.prepare(sr);
     led.prepare(sr);                       // (the LED low-pass, section 68)
     for (int t = 0; t < numTracks; ++t) { convs[t].prepare(sr, &ladders[t], t); convMode[t] = -1; }
-#ifndef S88_MOVE_SILVERFISH
+#ifndef S88_PORTABLE_SILVERFISH
     remixer.prepare(sr);
 #endif
     // ---- the MXA-88 desk (section 35)
@@ -346,7 +346,7 @@ void Engine::prepare(double rate, int block) {
     trim.prepare(sr); // ---- MXA-88
     master.prepare(sr);
     tapBank.prepare(sr, maxBlock);
-#ifndef S88_MOVE_SILVERFISH
+#ifndef S88_PORTABLE_SILVERFISH
     constexpr double TAPE_SECS = 30;
     tape.assign(size_t(sr * TAPE_SECS), int16_t(0));
 #endif
@@ -603,7 +603,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         loopSceneIdx = scenePending = -1;
         modWheelUi = singer = 0;
         for (auto& r : ramps) r.on = false;
-#ifndef S88_MOVE_SILVERFISH
+#ifndef S88_PORTABLE_SILVERFISH
         remixer.prepare(sr);
 #endif
         glfo = 0; glfoPh = free16 = 0;

@@ -30,7 +30,7 @@ test('what rolls is stopped by what stands in its way, and is the same twice', a
   const a = await go(), b = await go(); assert.deepEqual(a, b); assert.equal(a.length, 1); const [, x, y] = a[0]; assert(Math.hypot(x - 70, y) > 11, 'not inside it: ' + [x, y]); assert(Math.abs(x) < 1000);
 });
 test('every instrument tells its picture the many small things it has, however many stand there', async () => {
-  const e = await start(table([['marimba', 0, 0], ['clavinet', 200, 0], ['snare', -200, 0], ['out', 0, 200]], [[0, 0, 3, 0]], { chosen: 1 }), { note: 64 }); e.render(0.3);
+  const e = await start(table([['marimba', 0, 0], ['clavkeys', 200, 0], ['snare', -200, 0], ['out', 0, 200]], [[0, 0, 3, 0]], { chosen: 1 }), { note: 64 }); e.render(0.3);
   const s = e.status().tabletop, down = Array.from(T.more(s, 1) || []).flatMap((v, i) => (v & 64 ? [29 + i] : []));
   assert.deepEqual(down, [64]); assert.equal(T.more(s, 0).length >= 37, true); assert.equal(T.more(s, 2)?.length >= 20, true); assert.equal(T.more(s, 3), null);
 });

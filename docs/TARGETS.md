@@ -30,7 +30,7 @@ There are four faces to choose from:
 | **Plug-ins** | One instrument or effect | Its own page | The music program | Native CLAP, VST3, Audio Unit and standalone builds in testing. See [the plug-in builds](#plug-ins). |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
-| **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs move`), tried in a stand-in host on a Mac. Not yet compiled for a Move, or run on one ([CONTROLS.md](CONTROLS.md)) |
+| **Portable controller** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs portable`), tried in a stand-in host on a Mac. Not yet compiled for a the controller, or run on one ([CONTROLS.md](CONTROLS.md)) |
 
 ### Plug-ins
 
@@ -171,7 +171,7 @@ One list, `targets/targets.json`, says for each target its face, host, formats, 
     node tools/build.mjs web
     node tools/build.mjs pages
     node tools/build.mjs plugins
-    node tools/build.mjs move
+    node tools/build.mjs portable
     node tools/build.mjs --list
 
 The `pages` target is the web one without what only a browser needs to work offline. CMake runs it, and puts the folder into the Mac app, the iOS app and the whole-studio plug-in.
@@ -192,10 +192,10 @@ Signing and publishing are separate commands, never part of a build.
 1. **The list and the command.** Wrap what works: web and the plug-ins. Done.
 2. **The host contract.** Write down what the graph and the engine ask of a device, then move the web and the test host onto it. Everything after depends on this.
 3. **Text.** A `stellate` command: a prompt, run a script, render a song to a file, play it. It is the smallest whole target, so it proves the contract.
-4. **Memory.** A song takes 420 to 690 MB now, mostly before a note is played. Load only the sounds a song uses. iOS and Move both need it.
+4. **Memory.** A song takes 420 to 690 MB now, mostly before a note is played. Load only the sounds a song uses. iOS and the controller both need it.
 5. **Mac plug-ins.** Finish Audio Unit, editor and standalone validation before distribution.
 6. **Mac app.**
-7. **The controls face, on the screen.** Set the number of knobs and pads and play it. Then a MIDI controller, then Move.
+7. **The controls face, on the screen.** Set the number of knobs and pads and play it. Then a MIDI controller, then the controller.
 8. **iOS app, then its AUv3.**
 9. **Windows plug-ins.**
 
@@ -222,5 +222,5 @@ The web app has none of these limits.
 ## Risks
 
 - **A web view in a plug-in** costs memory for every copy opened, and differs by system. The sound never depends on it: with the window shut, the engine plays on.
-- **JavaScript on Move.** The command layer is 6 MB of source and has only run in node and browsers. Measure a small engine on the device before building on it.
-- **Schwung is unofficial.** An update from Ableton could stop it.
+- **JavaScript on the controller.** The command layer is 6 MB of source and has only run in node and browsers. Measure a small engine on the device before building on it.
+- **Schwung is unofficial.** A firmware update could stop it.

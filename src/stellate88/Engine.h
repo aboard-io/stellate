@@ -855,7 +855,7 @@ private:
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
-#ifdef S88_MOVE_SILVERFISH
+#ifdef S88_PORTABLE_SILVERFISH
     // One track with no split pads. Avoid dynamic TLS on the host's render thread.
     float* currentVoiceOut() const { return nullptr; }
     std::vector<std::unique_ptr<VoiceBlock>>& currentVblocks() { return vblocks; }

@@ -1,8 +1,8 @@
 {
  "tine": "New voice: a hammer, a steel tine and its tone bar, a coil beside the tip. The bark now comes from how far the tine swings past the magnet.",
  "reed": "New voice: a steel reed swinging through a charged plate, hollow when soft and growling when hard.",
- "pianet": "New voice: a sticky pad lifts each reed and lets it go, so it starts without a hammer's knock.",
- "clav": "New voice: a string pinned to its anvil by a rubber tip under two pickups. No recording of a clavinet was at hand, so it is set from three of the engine's own samples and is the least proved of these.",
+ "pluckreed": "New voice: a sticky pad lifts each reed and lets it go, so it starts without a hammer's knock.",
+ "clav": "New voice: a string pinned to its anvil by a rubber tip under two pickups. No recording of a clavkeys was at hand, so it is set from three of the engine's own samples and is the least proved of these.",
  "harpsi": "New voice: a quill draws the string aside and slips off. Each string's two ways of swinging decay at their own rates, and the jack is heard to fall back.",
  "egrand": "New voice: short strings under leather hammers with a pickup at the bridge and no soundboard.",
  "upright": "New voice: hammer, strings and a board, with pitches, stiffness and losses measured from a recorded upright.",

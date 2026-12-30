@@ -83,10 +83,10 @@ def string(rec, struck, **k):
 INSTRUMENTS = dict(
     tine=reeded('TINE', 'tine', expect=[1, (1.75, 1.55, 1.36), (7.5, 7.3, 7.3), 20.5], near=.07, only=True, unheard=-30, blows=['5', '4', '3', '2'], levels='each'),
     reed=reeded('REED', 'reed', expect=[1, 6.4, 17.6], near=.03, only=True, unheard=-30, blows=['pp', 'mp', 'f'], levels='each'),
-    pianet=reeded('REED', 'pianet', expect=[1, 6.3, 17.6], near=.03, only=True, unheard=-30, blows=['P'], levels='each'),
+    pluckreed=reeded('REED', 'pluckreed', expect=[1, 6.3, 17.6], near=.03, only=True, unheard=-30, blows=['P'], levels='each'),
     harpsi=string(['harpsi-unk'], False),
     flemish=string(['harpsi-flemish'], False),
-    # (no recording of a clavinet was found: the shipped sample's three zones, and the instrument's build)
+    # (no recording of an electric clavichord was found: the shipped sample's three zones, and the instrument's build)
     clav=string('ui:CLAV', False, given=True, levels='each', hear=.35, begin=dict(EAR=[.12, .3], PLACE=.03, TAU=.15, LOSS0=[1.2, 4], LOSS1=[.6, 2], LOSS2=.02, STIFF=[1.5e-4, 1.2e-3], VLO=.05, RISE=.05), gainpull=6),
     egrand=string('egrand', True, levels='each', blows=['PP', 'MP', 'F']),
     upright=string('upright', True, blows=['v0', 'v1', 'v2'], hear=4.9),
@@ -104,9 +104,9 @@ INSTRUMENTS = dict(
     kalimba=plucked(bar('kalimba', expect=[1, 6.1, 1.24, 1.97, 3.0, 4.8, 1.76, .81], near=.05, only=True, unheard=-60, blows=[], levels='each', starts=[])),
 )
 
-# The damper once the key is up: the 60 dB decay at the bottom and the top of the keyboard, in seconds. The pianet's from its
+# The damper once the key is up: the 60 dB decay at the bottom and the top of the keyboard, in seconds. The plucked reed piano's from its
 # recorded releases, the harpsichord's and the vibraphone's from theirs; the tine piano's from its sampler's notes. What has no damper rings on.
 RINGS = [40, 40]
-RELEASE = dict(tine=[.5, .22], reed=[.3, .15], pianet=[.2, .2], clav=[.12, .07], harpsi=[.6, .3], egrand=[.35, .2], upright=[.45, .22], grand=[.4, .2], vibes=[.9, .7], celesta=[.5, .25],
+RELEASE = dict(tine=[.5, .22], reed=[.3, .15], pluckreed=[.2, .2], clav=[.12, .07], harpsi=[.6, .3], egrand=[.35, .2], upright=[.45, .22], grand=[.4, .2], vibes=[.9, .7], celesta=[.5, .25],
                marimba=RINGS, xylo=RINGS, glock=RINGS, crotale=RINGS, chimes=[6, 6], musicbox=RINGS, kalimba=RINGS, pan=RINGS)
 LETGO = dict(harpsi=-33)  # (measured: the jack's fall against its note, 59 keys)

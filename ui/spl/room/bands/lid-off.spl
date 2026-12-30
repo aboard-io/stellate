@@ -8,7 +8,7 @@ end
 song.bpm value=100
 song.key value=7
 song.scale value="MINOR"
-stand.add kind="clavinet" x=-60 y=-30
+stand.add kind="clavkeys" x=-60 y=-30
 stand.add kind="kick" x=100 y=-60
 stand.add kind="snare" x=170 y=50
 room.size width=600 by=480 height=280 walls="WOOD" mix=30

@@ -28,7 +28,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'acid-house', name: 'ACID HOUSE', bpm: 128, swing: 54, key: 0, scale: 'MINOR',
-    get feel() { return msg('studio-runner-resonant-303-bassline-twisting-over-punchy'); },
+    get feel() { return msg('studio-runner-resonant-acid-bassline-twisting-over-punchy'); },
     pulse: '4/4 driving machine pulse',
     rules: {
       drums: 'Heavy kick every beat · crisp clap on 2 & 4 · tight 16th hats',
@@ -84,7 +84,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'electro', name: 'ELECTRO', bpm: 126, swing: 50, key: 4, scale: 'MINOR',
-    get feel() { return msg('studio-runner-syncopated-808-rhythms-with-icy-machine'); },
+    get feel() { return msg('studio-runner-syncopated-boom-rhythms-with-icy-machine'); },
     pulse: '4/4 broken syncopated grid',
     rules: {
       drums: 'Classic broken kick (1, 2-and, 4-e) · snappy clap on 2 & 4',

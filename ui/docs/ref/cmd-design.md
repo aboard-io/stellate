@@ -1585,7 +1585,7 @@ Needs: an open sound design with those parts.
 
 ```spl alone
 design.open tool=5 value=0
-design.whole id="k5"
+design.whole id="additive"
 ```
 
 ```result

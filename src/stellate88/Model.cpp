@@ -1307,7 +1307,7 @@ static const VoiceTypeInfo VOICE_TYPES[VT_COUNT] = {
     // the doomed workstation's (roadmap, "The doomed workstation"; spec 21.7): Paul's names in the comments, ours on the panel
     //  name, cm, lo, hi, keep, breath, jitter, shimmer, vibD, vibR, wobble, gain; sharp, nasal, round, bounce, swoop, apart, cackle, speed, tail, fewest
     { "GHOST CHOIR", 15.0f, 52, 79, true, 0.14f, 0.006f, 0.05f, 0.8f, 0.7f, 0.3f, 1, 0, 0, 0.25f, 0, 0, 22, 0, 0.85f, 900, 3 },   // breath, detune, a slow drift apart, a long tail
-    { "BREATHER", 21.0f, 33, 53, true, 0.40f, 0.012f, 0.08f, 0, 1, 0, 1, 0, 10, 0, 0, 0, 0, 0, 0.8f, 0, 1 },               // Paul's "darth": a masked breather, low
+    { "BREATHER", 21.0f, 33, 53, true, 0.40f, 0.012f, 0.08f, 0, 1, 0, 1, 0, 10, 0, 0, 0, 0, 0, 0.8f, 0, 1 },               // a masked breather, low
     { "GOBLINS", 10.0f, 67, 88, true, 0.05f, 0.020f, 0.10f, 0.6f, 1.8f, 0.3f, 1, 0, 30, 0, 0, 1.5f, 8, 0.7f, 1.6f, 0, 4 },   // small tracts, fast, many, cackling
     { "COCAINE", 16.5f, 55, 79, true, 0.0f, 0.004f, 0.03f, 0.5f, 1.6f, 0, 1, 30, 0, 0, 0, 0, 0, 0, 1.5f, 0, 1 },          // fast, tense, pushed sharp, no breath
     { "LUTEFISK", 17.0f, 50, 74, true, 0.04f, 0.010f, 0.06f, 1.2f, 1, 0.2f, 1, 0, 0, 0.5f, 2.0f, 0, 0, 0, 1.1f, 0, 1 },        // Paul's "Swedish cook": sing-song, rounded vowels, a bounce
@@ -1332,7 +1332,7 @@ static const VoiceTypeInfo VOICE_TYPES[VT_COUNT] = {
     V("FLAMENCO", VT_TENOR, [](VoiceTypeInfo& v) { v.len = 16.8f; v.lo = 50; v.hi = 76; v.keep = true; v.breath = 0.06f; v.jitter = 0.014f; v.vibDepth = 0.8f; v.press = 0.5f; v.flip = 1.5f; v.growl = 10; }),
     V("BLUES MOAN", VT_BASS, [](VoiceTypeInfo& v) { v.len = 18; v.lo = 43; v.hi = 67; v.keep = true; v.breath = 0.1f; v.vibDepth = 1.2f; v.vibRate = 0.8f; v.swoop = 3; v.growl = 15; v.speed = 0.8f; v.tail = 500; }),
     V("LULLABY", VT_ALTO, [](VoiceTypeInfo& v) { v.len = 15.2f; v.lo = 55; v.hi = 76; v.keep = true; v.breath = 0.12f; v.vibDepth = 0.5f; v.vibRate = 0.8f; v.round = 0.3f; v.speed = 0.75f; v.gain = 0.85f; v.tail = 600; }),
-    V("AUTOTUNE", VT_TENOR, [](VoiceTypeInfo& v) { v.len = 17; v.lo = 36; v.hi = 84; v.breath = 0.03f; v.jitter = 0; v.shimmer = 0.02f; v.vibDepth = 0; v.snap = true; }),
+    V("SNAP", VT_TENOR, [](VoiceTypeInfo& v) { v.len = 17; v.lo = 36; v.hi = 84; v.breath = 0.03f; v.jitter = 0; v.shimmer = 0.02f; v.vibDepth = 0; v.snap = true; }),
 };
 const VoiceTypeInfo& voiceTypeInfo(int vt) { return VOICE_TYPES[std::clamp(vt, 0, VT_COUNT - 1)]; }
 float voiceTypeLen(int vt) { return voiceTypeInfo(vt).len; }

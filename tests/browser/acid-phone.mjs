@@ -36,10 +36,10 @@ const work=({song})=>JSON.stringify([song.sections,song.scenes,song.bpm,song.tra
 const again=await open(context,'acid'); assert.equal(await ask(again,work),before,'the draft came back');
 assert.deepEqual(await ask(again,({at})=>[at.t,at.pad,at.section]),[0,2,1]);
 // and in the open song when asked, with nothing of it there before
-const main=()=>again.page.evaluate(()=>S88.song.tracks.map(t=>t.name).join()); assert.ok(!/303 A/.test(await main()));
-await again.locator('.lp').getByRole('button',{name:'Keep as my song'}).tap(); await again.page.waitForFunction(()=>S88.song.tracks.some(t=>t.name==='303 A'));
+const main=()=>again.page.evaluate(()=>S88.song.tracks.map(t=>t.name).join()); assert.ok(!/ACID A/.test(await main()));
+await again.locator('.lp').getByRole('button',{name:'Keep as my song'}).tap(); await again.page.waitForFunction(()=>S88.song.tracks.some(t=>t.name==='ACID A'));
 assert.equal(await again.page.evaluate(()=>S88.song.sections.length),2); await again.page.waitForFunction(()=>!document.querySelector('.room'),null,{timeout:5000}); // (the room closed behind it)
-await again.page.evaluate(()=>S88Doc.undo()); assert.ok(!/303 A/.test(await main()),'undo brings the old song back');
+await again.page.evaluate(()=>S88Doc.undo()); assert.ok(!/ACID A/.test(await main()),'undo brings the old song back');
 // start over asks twice
 const third=await open(context,'acid'); await third.getByRole('button',{name:'Start over'}).tap(); assert.equal(await ask(third,({song})=>song.sections.length),2);
 await third.getByRole('button',{name:'Tap again to start over'}).tap(); await third.waitForFunction(()=>S88LoopStudio.kernel.S88.song.sections.length===1);

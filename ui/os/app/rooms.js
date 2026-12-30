@@ -1086,7 +1086,7 @@ async function goStep(k) {
   }
   save();
 }
-/** the room's part shown and played on its surface: a track of spec.parts, the 808 or a voice with its own rack @param {number} t */
+/** the room's part shown and played on its surface: a track of spec.parts, the drum machine or a voice with its own rack @param {number} t */
 function setPart(t) {
   if (!spec || !M.song.tracks[t]) return;
   if (U.room.track !== t) U.room.sel = -1;

@@ -327,7 +327,7 @@ Record host version, format, CPU architecture, block size and sample rate.
    lanes, selected presets, knob values, window size and sound after save,
    quit and reopen.
 2. **Write automation.** In each format, especially AU in Logic and
-   REAPER, arm touch recording. Drag a Silverfish knob, pause a full
+   the host, arm touch recording. Drag a Silverfish knob, pause a full
    second without releasing, move again and release. Repeat on a modeled
    control, a rack, West Distributor and Drone Lab. Hold an arrow key,
    cancel a drag and switch focus. Expect one begin and end per touched

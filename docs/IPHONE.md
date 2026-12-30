@@ -1,6 +1,6 @@
 # Stellate 88 on a phone
 
-On an iPhone or iPad you can use it as a web page kept on the home screen, or build it as an app with Xcode. The app also gives GarageBand and AUM an instrument to play. For a first loop, open [Acid](https://3.stellate.app/?studio=acid) in Safari.
+On an iPhone or iPad you can use it as a web page kept on the home screen, or build it as an app with Xcode. The app also gives audio hosts an instrument to play. For a first loop, open [Acid](https://3.stellate.app/?studio=acid) in Safari.
 
 ## 1. The home-screen way (a web app)
 
@@ -23,17 +23,17 @@ The three studios are also in the Library, under **Studios**. They are the same 
 
 ### Make a loop in Acid
 
-Acid opens with a short loop: two bass lines, **303 A** and **303 B**, and drums, **808**.
+Acid opens with a short loop: two bass lines, **ACID A** and **ACID B**, and drums, **BOOM**.
 
 1. Tap **Play**. The step that sounds is lit.
-2. Choose **303 A** and tap an empty step. It gets a note.
+2. Choose **ACID A** and tap an empty step. It gets a note.
 3. Tap a key of the piano to change the note, or drag the step up or down. **Octave** moves it by twelve keys.
-4. Choose **808**. Tap a pad to choose a drum, then tap its steps.
-5. Back in **303 A**, drag the dot in the filter pad while it plays.
+4. Choose **BOOM**. Tap a pad to choose a drum, then tap its steps.
+5. Back in **ACID A**, drag the dot in the filter pad while it plays.
 
 Tap the chosen step again to make it a rest. **Add note** brings it back. **Slide** glides into a note, **Accent** hits it harder and **Tie** holds it. **Mute** silences the part and **Solo** plays it alone.
 
-**Give each part its own length.** Set **Steps** to 15 for 303 A. Its line now comes round a step early each time, against drums of 16. A part can be 1 to 256 steps. Each drum can have a length of its own too, or stay **As the kit**. If a longer section would let the parts finish together, a button there makes it so.
+**Give each part its own length.** Set **Steps** to 15 for ACID A. Its line now comes round a step early each time, against drums of 16. A part can be 1 to 256 steps. Each drum can have a length of its own too, or stay **As the kit**. If a longer section would let the parts finish together, a button there makes it so.
 
 **Shape a sound.** Raise **Env amount**, then open **Envelopes** and move **Decay**.
 
@@ -98,7 +98,7 @@ You need a Mac with Xcode and an Apple ID. These steps were not repeated for thi
 ### What you get
 
 - **STELLATE 88.app.** The Studio, on its side or upright, on an iPhone or an iPad. It plays in the background and beside other apps. A MIDI keyboard plays it. Its songs are in **Files**, **On My iPhone**, **STELLATE 88**.
-- **An Audio Unit** inside it, for GarageBand, AUM and other hosts, once the app has been opened.
+- **An Audio Unit** inside it, for instrument hosts, once the app has been opened.
 
 ### What a first-timer does, step by step
 
@@ -196,22 +196,22 @@ and a privacy form (STELLATE 88 collects nothing).
 AGPLv3 (your app's source must then be open under the AGPLv3 too) or under a paid JUCE licence. Putting it on
 your own phone is fine either way; giving it to other people is where the choice matters. See juce.com/get-juce.
 
-### Using the Audio Unit in GarageBand
+### Using the Audio Unit in a recording app
 
 1. Open the STELLATE 88 app once (this registers the Audio Unit with iOS). You can close it again.
-2. Open **GarageBand**, start a new song, swipe through the instruments to **External** (or **Audio Units
+2. Open **the recording app**, start a new song, swipe through the instruments to **External** (or **Audio Units
    Extensions**; the name changes between versions), tap **Audio Unit Extensions**.
-3. Pick **STELLATE 88**. Its screen appears in GarageBand (tap the plugin's icon or name at the top left to open
-   it full size). GarageBand's keyboard plays it; record as for any GarageBand instrument.
-4. GarageBand's tempo drives STELLATE 88's sync. The song you build in it is saved inside the GarageBand project.
+3. Pick **STELLATE 88**. Its screen appears in the recording app (tap the plugin's icon or name at the top left to open
+   it full size). The recording app’s keyboard plays it; record as for any host instrument.
+4. The recording app’s tempo drives STELLATE 88's sync. The song you build in it is saved inside the host project.
 
-### Using the Audio Unit in AUM
+### Using the Audio Unit in a mixer
 
-1. Open the STELLATE 88 app once. Open **AUM**.
+1. Open the STELLATE 88 app once. Open **the mixer**.
 2. Tap **+** on a new channel > **Audio Unit Extension** > **Instruments** > **STELLATE 88**.
-3. Tap the plugin's slot to open its window. Add a MIDI source with the channel's MIDI button (AUM's keyboard,
+3. Tap the plugin's slot to open its window. Add a MIDI source with the channel's MIDI button (the mixer’s keyboard,
    a hardware keyboard, or another app).
-4. AUM's transport and tempo drive the sync. Save AUM's session to keep the song.
+4. The mixer’s transport and tempo drive the sync. Save the mixer’s session to keep the song.
 
 Inside a host the Audio Unit keeps its song with the host's project. Its files are in its own private folder
 (an Audio Unit cannot see the app's). Use the **SONG** menu to save a song as a file or a picture, and to open one.
@@ -261,7 +261,7 @@ Devices and Simulators shows it).
 **No sound.** Check the volume and that nothing else holds the audio (a call). Put the phone's silent switch to
 ring if the web app is silent. In the app, leave and come back.
 
-**The Audio Unit is not in GarageBand's list.** Open the STELLATE 88 app once, then quit and reopen GarageBand.
+**The Audio Unit is not in a recording app's list.** Open the STELLATE 88 app once, then quit and reopen the recording app.
 If it still is not there, restart the phone.
 
 ---
@@ -289,6 +289,6 @@ covers installation and offline use. The
 - The audio session (JUCE): Playback category, mixing with other apps (`-DS88_IOS_MIX_WITH_OTHERS=OFF` to take
   the sound for itself), interruptions (a call, Siri) stop and restart the audio. CoreMIDI inputs are opened
   automatically in the app; in a host, the host routes MIDI.
-- Not done: Bluetooth MIDI pairing from inside the app (pair in another app or in AUM), and sharing songs between
+- Not done: Bluetooth MIDI pairing from inside the app (pair in another app or in a mixer), and sharing songs between
   the app and the Audio Unit (that needs an App Group, a paid-account capability; `APP_GROUPS_ENABLED` in
   `cmake/ios.cmake`).

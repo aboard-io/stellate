@@ -200,7 +200,7 @@
       "entry": "./kits/studio-kit/index.mjs",
       "types": "./kits/studio-kit/index.d.ts",
       "skill": "./kits/studio-kit/SKILL.md",
-      "sources": ["ui/daw.js", "ui/rooms.js", "ui/finder.js", "ui/kit/sdk-canvas.js", "plugins/PluginShell.cpp", "move/"]
+      "sources": ["ui/daw.js", "ui/rooms.js", "ui/finder.js", "ui/kit/sdk-canvas.js", "plugins/PluginShell.cpp", "tools/portable/"]
     },
     {
       "id": "doc-kit",

@@ -7,7 +7,7 @@
 // that no earlier donor carries and a chip can reach: PhaserNew, Cabinet, Amp.
 // EXACTLY as committed, concatenated in the donor's own chain order and
 // gzipped as one member. Split them apart again with `deviceLibrary()` in
-// nukernel/export/live-devices.js — the boundaries are the balanced elements,
+// nukernel/export/als-devices.js — the boundaries are the balanced elements,
 // so nothing here has to remember a byte offset.
 //
 // Re-derive with `node nukernel/export/fxrack2-extract.js`; `--check` fails if

@@ -1,6 +1,6 @@
 // A hand at a piano on THE TABLE (ui/table/things/piano): its keys and pedals played, its strings touched, its lid opened, and things
 // carried onto the strings. What is under a finger is the look's to say (stand.touch). Several fingers play at once, so this has its
-// own list of them, and ui/table/page.js asks here first. Any other thing with keys, strings or bars (its look has `touch`: the clavinet,
+// own list of them, and ui/table/page.js asks here first. Any other thing with keys, strings or bars (its look has `touch`: the electric clavichord,
 // the marimba) is played by the same fingers, each by its own measures. What has no close view of its own (`close`, `spot`) is always near enough.
 //   from far off  a touch on the keys, the strings or the pedals sounds, and brings that part close: there a key is as wide as a finger.
 //                 The way back is the page's own. The keyboard under the picture goes there too, and along it
@@ -51,7 +51,7 @@ function make(o) {
   const open = new Map();
   let silent = false; // (the keys that were put down without a sound, and whose they are)
   const pianos = () => (o.table()?.things || []).filter(t => stand.look(t.kind)?.touch);
-  const look = (slot = winSlot) => stand.look(T.at(o.table(), slot)?.kind || 'piano'); // (the thing's own: a clavinet's keys are not where a grand's are)
+  const look = (slot = winSlot) => stand.look(T.at(o.table(), slot)?.kind || 'piano'); // (the thing's own: the electric clavichord and grand have different key positions)
   /** the piano under a point, and what of it: { t, q } @param {TableVec2} xy */
   const under = xy => { for (const t of pianos()) { const q = stand.touch(t.slot, xy[0], xy[1]); if (q) return { t, q }; } return null; };
   /** @type {Record<string, string>} */

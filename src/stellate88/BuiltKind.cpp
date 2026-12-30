@@ -56,7 +56,7 @@ const kind::Model* physModelOf(int id) {
     switch (id) { // (the struck keyboards and bars: StruckKeys.h)
     case 43: return &kind::STRUCK_TINE;
     case 44: return &kind::STRUCK_REED;
-    case 45: return &kind::STRUCK_CLAVINET;
+    case 45: return &kind::STRUCK_CLAV;
     case 53: return &kind::STRUCK_MARIMBA;
     case 54: return &kind::STRUCK_VIBES;
     case 55: return &kind::STRUCK_HARPSICHORD;

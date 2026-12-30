@@ -2,7 +2,7 @@
   "id": "synth/digital/phase-distortion",
   "title": "Phase distortion",
   "sentence": "A sine wave read out at a crooked pace, until it is no longer a sine.",
-  "sound": "page:cz101",
+  "sound": "page:phase",
   "chain": {
     "makes": "A cosine is read from memory. The reader hurries through one half and dawdles through the other, and the wave comes out bent.",
     "shapes": "An envelope with several stages says how crooked the reading is at each moment.",

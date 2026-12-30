@@ -32,7 +32,7 @@ function loadStudioLabs() {
   // (what the page loads before it, ui/room.html: the labs drawn on one bench)
   ctx.stopped = [];
   ctx.S88Workshop = { stop: () => ctx.stopped.push('workshop'), mount: () => false };
-  for (const s of ['DroneLab', 'LifeLab', 'Synthbook', 'ModelD', 'FourthHand', 'Table', 'Handwriting', 'Stoats', 'YardRoom']) ctx['S88' + s] = { stop: () => ctx.stopped.push(s) };
+  for (const s of ['DroneLab', 'LifeLab', 'Synthbook', 'Mono3', 'FourthHand', 'Table', 'Handwriting', 'Stoats', 'YardRoom']) ctx['S88' + s] = { stop: () => ctx.stopped.push(s) };
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);

@@ -2,7 +2,7 @@
   "id": "synth/sampling/tape-keyboard",
   "title": "Tape keyboard",
   "sentence": "Under every key a strip of tape, with eight seconds of somebody playing.",
-  "sound": "page:mellotron",
+  "sound": "page:tapekeys",
   "chain": {
     "makes": "A strip of tape for each key, with three recordings side by side: a flute, strings and a choir.",
     "shapes": "The head reads the tape and loses the top. A motor that is never quite even pulls it.",

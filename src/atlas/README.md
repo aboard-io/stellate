@@ -129,7 +129,7 @@ Mirrors [ui/lib/atlas/term.js](../../ui/lib/atlas/term.js).
     - If a character is present: emit `ESC[38;2;inkR;inkG;inkB;48;2;aR;aG;aBm` + that character.
 - **Controls:** Arrow keys call `nextTo(chosen, siblings, n, dx, dy)` with unit cardinal vectors `(±1, 0)` / `(0, ±1)`; `+`/`-` zoom with `notch(±1)`; `Enter` sends `LockEvent::press(chosenId)`; `Escape` sends `LockEvent::keyEvent(LockKey::Escape)`.
 
-### 4. Ableton Move (8 pads and 8 endless encoders, plus 128×64 OLED)
+### 4. portable controller (8 pads and 8 endless encoders, plus 128×64 OLED)
 
 The Move has no pointer; it combines illuminated RGB pads, 8 touch-capacitive endless encoders, and a small 1-bit monochrome OLED.
 

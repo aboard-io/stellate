@@ -185,7 +185,7 @@ function spot(play, what, k, manual) {
     const up = play.up || [0, 1, 0];
     const b1 = best[1] ?? 0, b2 = best[2] ?? 0, b3 = best[3] ?? 0, b4 = best[4] ?? 0, b5 = best[5] ?? 0, b6 = best[6] ?? 0, b7 = best[7] ?? 0;
     const isSharp = (b7 & 1) !== 0;
-    // For piano/clavinet white keys (axis === 'z'), place the touch spot on the front pad clear of adjacent sharps
+    // For piano/clavkeys white keys (axis === 'z'), place the touch spot on the front pad clear of adjacent sharps
     const white = play.kind === 'keys' && !isSharp;
     const shift = white && play.axis === 'z' ? -b4 * .28 : 0;
     const front = white && play.player === 'keys' && !play.axis ? b6 * .29 : 0;

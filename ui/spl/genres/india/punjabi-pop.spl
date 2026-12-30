@@ -38,7 +38,7 @@ let genre = {
     phrases: "hold", sings: "RAGA", level: -3, pan: 0, echo: 20, reverb: 26,
     effect: {type: "chorus", amount: 30, mix: 40},
   },
-  bassline: {style: "808"},
+  bassline: {style: "subkick"},
   comping: {style: "bhangra", by: "riff"},
   melody: {
     by: "song", notes: [5, 9], held: 66, range: [-3, 8], shape: {falls: 2, wave: 2}, leaps: 20,

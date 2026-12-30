@@ -310,7 +310,16 @@ interface TrueVoiceSlot {
   pan?: number;
 }
 
+declare var S88Keybed: {
+  lay(low: number, high: number): { whites: number; keys: { n: number; x: number; w: number; black: boolean }[] };
+  LONG: number;
+  WIDE: number;
+  lean(note: number): number;
+};
 interface S88TrueApi {
+  loud(level: number): number;
+  rms(signal: Float32Array | null): number;
+  needle(): { at(level: number): number; to(level: number, seconds: number): number };
   sounds(track: number, voice?: number | null): boolean | null;
   clock(): number;
   still(): boolean;
@@ -736,6 +745,8 @@ interface HwKnobSpec {
 }
 
 interface S88HwControlsApi {
+  formatValue(v: number, o: { unit: string }): string;
+  bindControl(el: Element, onChange: (key: string, value: number) => string): void;
   plotLayer(box: HTMLElement, w: number, h: number): SVGSVGElement;
   updateKnobElement(el: Element, value: number, text: string): void;
   specOf(el: Element): HwKnobSpec;
@@ -810,6 +821,7 @@ interface S88MusicLabelsApi {
 }
 
 interface S88LabStoreApi {
+  opsTo(id: 'mono3', controls: Record<string, number>): Op[];
   get(name: string): {
     keys(s: object): string[];
     [key: string]: unknown;

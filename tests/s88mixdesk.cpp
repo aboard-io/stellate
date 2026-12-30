@@ -72,7 +72,7 @@ std::string drum(const char* name, int model, int decay) {
 }
 // a kit: kick, snare, hats; strips: each pad's "strip" (or "")
 std::string kit(const std::vector<std::string>& strips = {}) {
-    const std::string pads[8] = { drum("KICK", DR_KICK909, 350), drum("SNARE", DR_SNARE909, 250), drum("CLAP", DR_CLAP, 250), drum("HAT", DR_CLOSEDHAT, 60),
+    const std::string pads[8] = { drum("KICK", DR_CLUB_KICK, 350), drum("SNARE", DR_CLUB_SNARE, 250), drum("CLAP", DR_CLAP, 250), drum("HAT", DR_CLOSEDHAT, 60),
                                   drum("OPEN", DR_OPENHAT, 500), drum("TOM", DR_TOM, 300), drum("RIM", DR_RIM, 100), drum("RIDE", DR_CYMBAL, 600) };
     std::string k = "[";
     for (int p = 0; p < 8; ++p) {

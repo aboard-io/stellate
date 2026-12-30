@@ -341,7 +341,7 @@ interface ScoreClefSpec {
 }
 
 interface Song {
-  labs?: { builder?: { transform?: TransformProgram } };
+  labs?: { builder?: { transform?: TransformProgram }; mono3?: Record<string, number> };
 }
 
 interface S88AppApi {

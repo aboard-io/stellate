@@ -5,7 +5,7 @@ let section = {
   about: "A rich wave, a filter that takes some of it away, and a curve that says when.",
   pages: {
     "acid-bass": {
-      title: "Acid bass", sound: "page:tb303", record: "synth/analog/acid-bass-line",
+      title: "Acid bass", sound: "page:acid", record: "synth/analog/acid-bass-line",
       say: "One oscillator, one filter that is about to whistle, and a line of steps that slides. It was made in the early eighties to stand in for a bass player. Lift the cutoff while it runs: that one hand is the whole style.",
       dials: {cutoff: "Cutoff", res: "Resonance", envMod: "Envelope to filter", decay: "Decay", accent: "Accent"},
     },

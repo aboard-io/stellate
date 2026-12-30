@@ -25,7 +25,7 @@ const SAMPLE_SOURCES = {
   ],
   libIndex: {
     studios: [
-      { id: 'acid', name: 'Acid', path: 'spl/studios/acid.spl', about: '303 + 808 loop' },
+      { id: 'acid', name: 'Acid', path: 'spl/studios/acid.spl', about: 'Acid + boom loop' },
       { id: 'tool-echo-chamber', name: 'Echo Chamber', path: 'spl/studios/tool-echo-chamber.spl', about: 'DSP room' },
     ],
     songs: [{ file: 'demo.json', name: 'Demo Song', bpm: 120, bars: 16, about: 'Starter track' }],

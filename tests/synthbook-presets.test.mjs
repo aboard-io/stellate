@@ -48,7 +48,7 @@ const racksJson = racksManifest.racks;
 // Map each drawn synth page to its S88RackPresets `of` key.
 /** @param {SynthbookPage} p */
 const ofKey = p => {
-  if (p.kit) return p.id === 'tr808' ? 'boom' : p.id;
+  if (p.kit) return p.id;
   const rid = p.rackPath.replace(/^spl\/racks\//, '').replace(/\.spl$/, '');
   return S88RackPresets.keyOf(rid);
 };
@@ -65,9 +65,9 @@ console.log(`ok   all ${Pages.length} drawn synths have >= 6 distinct presets vi
 
 // Execute all 85 new preset SPL files for the 17 expanded drawn synths.
 const EXPANDED = [
-  'sb-theremin', 'sb-ondes', 'sb-tonewheel', 'sb-radiophonic', 'sb-system55',
-  'west-distributor', 'sb-vcs3', 'model-d', 'sb-ensemble', 'sb-juno60',
-  'sb-ppg', 'sb-dx7', 'sb-cz101', 'sb-vector', 'sb-additive', 'sb-mellotron', 'sb-sampler',
+  'sb-theremin', 'sb-ondes', 'sb-tonewheel', 'sb-radiophonic', 'sb-modular3',
+  'west-distributor', 'sb-pinmatrix', 'mono3', 'sb-ensemble', 'sb-chorus6',
+  'sb-wavetable', 'sb-fm6', 'sb-phase', 'sb-vector', 'sb-additive', 'sb-tapekeys', 'sb-sampler',
 ];
 /** @param {string} name */
 const lib = async name => {

@@ -10,7 +10,7 @@
   {
    "id": "acid-pair",
    "title": "Acid pair",
-   "design": "303 A",
+   "design": "ACID A",
    "about": "Two saws through two diode filters, each with its own knobs: a line and its answer.",
    "cabinet": ""
   },
@@ -820,13 +820,6 @@
    "cabinet": "field-case"
   },
   {
-   "id": "field-case-droid",
-   "title": "Field Case Droid",
-   "design": "FIELD CASE DROID",
-   "about": "It has something to say: chirps slid from one to the next, with a whistle over them.",
-   "cabinet": "field-case"
-  },
-  {
    "id": "field-case-growl",
    "title": "Field Case Growl",
    "design": "FIELD CASE GROWL",
@@ -845,6 +838,13 @@
    "title": "Field Case Reed",
    "design": "FIELD CASE REED",
    "about": "A nasal reed: narrow pulses, the filter high and still, and a slow shake that comes from the lag.",
+   "cabinet": "field-case"
+  },
+  {
+   "id": "field-case-robot",
+   "title": "Field Case Robot",
+   "design": "FIELD CASE ROBOT",
+   "about": "It has something to say: chirps slid from one to the next, with a whistle over them.",
    "cabinet": "field-case"
   },
   {
@@ -1058,46 +1058,46 @@
    "cabinet": "matrix-cabinet"
   },
   {
-   "id": "model-d",
+   "id": "mono3",
    "title": "3 Oscillator Mono",
    "design": "3 OSCILLATOR MONO",
    "about": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
-   "cabinet": "model-d"
+   "cabinet": "mono3"
   },
   {
-   "id": "model-d-brass-stab",
+   "id": "mono3-brass-stab",
    "title": "3 Oscillator Mono Brass Stab",
    "design": "3 OSCILLATOR MONO BRASS STAB",
    "about": "Fifth-tuned twin saws biting open through a bright contour.",
-   "cabinet": "model-d"
+   "cabinet": "mono3"
   },
   {
-   "id": "model-d-funk-bass",
+   "id": "mono3-funk-bass",
    "title": "3 Oscillator Mono Funk Bass",
    "design": "3 OSCILLATOR MONO FUNK BASS",
    "about": "Punchy resonant saw line with a crisp noise transient.",
-   "cabinet": "model-d"
+   "cabinet": "mono3"
   },
   {
-   "id": "model-d-hollow-flute",
+   "id": "mono3-hollow-flute",
    "title": "3 Oscillator Mono Flute",
    "design": "3 OSCILLATOR MONO FLUTE",
    "about": "Single pure triangle with soft pink breath noise.",
-   "cabinet": "model-d"
+   "cabinet": "mono3"
   },
   {
-   "id": "model-d-screaming-lead",
+   "id": "mono3-screaming-lead",
    "title": "3 Oscillator Mono Lead",
    "design": "3 OSCILLATOR MONO LEAD",
    "about": "Three detuned saws with feedback overload and smooth glide.",
-   "cabinet": "model-d"
+   "cabinet": "mono3"
   },
   {
-   "id": "model-d-sub-bass",
+   "id": "mono3-sub-bass",
    "title": "3 Oscillator Mono Sub Bass",
    "design": "3 OSCILLATOR MONO SUB BASS",
    "about": "Deep 16-foot triangles and square through a tight ladder.",
-   "cabinet": "model-d"
+   "cabinet": "mono3"
   },
   {
    "id": "orrery",
@@ -1982,88 +1982,46 @@
    "cabinet": "sb-additive"
   },
   {
-   "id": "sb-cz101",
-   "title": "Phase Distortion",
-   "design": "PHASE DISTORTION",
-   "about": "A cosine read by a bent clock, two lines of it.",
-   "cabinet": "sb-cz101"
+   "id": "sb-chorus6",
+   "title": "6 Voice + Chorus",
+   "design": "6 VOICE + CHORUS",
+   "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
+   "cabinet": "sb-chorus6"
   },
   {
-   "id": "sb-cz101-bass",
-   "title": "Phase Distortion Bass",
-   "design": "PHASE DISTORTION BASS",
-   "about": "Snappy phase-bent pluck collapsing fast to a warm sine.",
-   "cabinet": "sb-cz101"
+   "id": "sb-chorus6-brass",
+   "title": "6 Voice + Chorus Brass",
+   "design": "6 VOICE + CHORUS BRASS",
+   "about": "Saw-forward brass swell riding a fast filter contour.",
+   "cabinet": "sb-chorus6"
   },
   {
-   "id": "sb-cz101-bell",
-   "title": "Phase Distortion Bell",
-   "design": "PHASE DISTORTION BELL",
-   "about": "Two lines tuned a fifth apart and ring-multiplied together.",
-   "cabinet": "sb-cz101"
+   "id": "sb-chorus6-pad",
+   "title": "6 Voice + Chorus Pad",
+   "design": "6 VOICE + CHORUS PAD",
+   "about": "Deep pulse width shimmer with a slow enveloping chorus.",
+   "cabinet": "sb-chorus6"
   },
   {
-   "id": "sb-cz101-brass",
-   "title": "Phase Distortion Brass",
-   "design": "PHASE DISTORTION BRASS",
-   "about": "Full phase bend opening with a smooth horn-like attack.",
-   "cabinet": "sb-cz101"
+   "id": "sb-chorus6-pluck",
+   "title": "6 Voice + Chorus Pluck",
+   "design": "6 VOICE + CHORUS PLUCK",
+   "about": "Crisp short chorus arpeggio with zero sustain.",
+   "cabinet": "sb-chorus6"
   },
   {
-   "id": "sb-cz101-glass",
-   "title": "Phase Distortion Glass",
-   "design": "PHASE DISTORTION GLASS",
-   "about": "Gentle phase bend with ring shimmer and a slow release.",
-   "cabinet": "sb-cz101"
+   "id": "sb-chorus6-strings",
+   "title": "6 Voice + Chorus Strings",
+   "design": "6 VOICE + CHORUS STRINGS",
+   "about": "Airy slow chorus swell opening across wide fifths.",
+   "cabinet": "sb-chorus6"
   },
   {
-   "id": "sb-cz101-organ",
-   "title": "Phase Distortion Organ",
-   "design": "PHASE DISTORTION ORGAN",
-   "about": "Steady bent sawtooth wave held flat from attack to release.",
-   "cabinet": "sb-cz101"
-  },
-  {
-   "id": "sb-dx7",
-   "title": "6 Operator FM",
-   "design": "6 OPERATOR FM",
-   "about": "Six sines in three pairs, one of each pair bending the other.",
-   "cabinet": "sb-dx7"
-  },
-  {
-   "id": "sb-dx7-bass",
-   "title": "6 Operator FM Bass",
-   "design": "6 OPERATOR FM BASS",
-   "about": "Punchy low fundamental with snappy feedback bite.",
-   "cabinet": "sb-dx7"
-  },
-  {
-   "id": "sb-dx7-bell",
-   "title": "6 Operator FM Bell",
-   "design": "6 OPERATOR FM BELL",
-   "about": "Inharmonic ratios ringing hard and long with crisp FM sparkle.",
-   "cabinet": "sb-dx7"
-  },
-  {
-   "id": "sb-dx7-brass",
-   "title": "6 Operator FM Brass",
-   "design": "6 OPERATOR FM BRASS",
-   "about": "Rich feedback-heavy index driving bright brassy chords.",
-   "cabinet": "sb-dx7"
-  },
-  {
-   "id": "sb-dx7-ep",
-   "title": "6 Operator FM Tine Keys",
-   "design": "6 OPERATOR FM TINE KEYS",
-   "about": "High modulator ratio for bright glassy electric piano tines.",
-   "cabinet": "sb-dx7"
-  },
-  {
-   "id": "sb-dx7-marimba",
-   "title": "6 Operator FM Marimba",
-   "design": "6 OPERATOR FM MARIMBA",
-   "about": "Woody fourth-harmonic ping with very short operator decay.",
-   "cabinet": "sb-dx7"
+   "id": "sb-chorus6-sub-bass",
+   "title": "6 Voice + Chorus Sub Bass",
+   "design": "6 VOICE + CHORUS SUB BASS",
+   "about": "Sub-octave square driving a short tight analog pluck.",
+   "cabinet": "sb-chorus6"
   },
   {
    "id": "sb-ensemble",
@@ -2108,88 +2066,88 @@
    "cabinet": "sb-ensemble"
   },
   {
-   "id": "sb-juno60",
-   "title": "6 Voice + Chorus",
-   "design": "6 VOICE + CHORUS",
-   "about": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
-   "cabinet": "sb-juno60"
+   "id": "sb-fm6",
+   "title": "6 Operator FM",
+   "design": "6 OPERATOR FM",
+   "about": "Six sines in three pairs, one of each pair bending the other.",
+   "cabinet": "sb-fm6"
   },
   {
-   "id": "sb-juno60-brass",
-   "title": "6 Voice + Chorus Brass",
-   "design": "6 VOICE + CHORUS BRASS",
-   "about": "Saw-forward brass swell riding a fast filter contour.",
-   "cabinet": "sb-juno60"
+   "id": "sb-fm6-bass",
+   "title": "6 Operator FM Bass",
+   "design": "6 OPERATOR FM BASS",
+   "about": "Punchy low fundamental with snappy feedback bite.",
+   "cabinet": "sb-fm6"
   },
   {
-   "id": "sb-juno60-pad",
-   "title": "6 Voice + Chorus Pad",
-   "design": "6 VOICE + CHORUS PAD",
-   "about": "Deep pulse width shimmer with a slow enveloping chorus.",
-   "cabinet": "sb-juno60"
+   "id": "sb-fm6-bell",
+   "title": "6 Operator FM Bell",
+   "design": "6 OPERATOR FM BELL",
+   "about": "Inharmonic ratios ringing hard and long with crisp FM sparkle.",
+   "cabinet": "sb-fm6"
   },
   {
-   "id": "sb-juno60-pluck",
-   "title": "6 Voice + Chorus Pluck",
-   "design": "6 VOICE + CHORUS PLUCK",
-   "about": "Crisp short chorus arpeggio with zero sustain.",
-   "cabinet": "sb-juno60"
+   "id": "sb-fm6-brass",
+   "title": "6 Operator FM Brass",
+   "design": "6 OPERATOR FM BRASS",
+   "about": "Rich feedback-heavy index driving bright brassy chords.",
+   "cabinet": "sb-fm6"
   },
   {
-   "id": "sb-juno60-strings",
-   "title": "6 Voice + Chorus Strings",
-   "design": "6 VOICE + CHORUS STRINGS",
-   "about": "Airy slow chorus swell opening across wide fifths.",
-   "cabinet": "sb-juno60"
+   "id": "sb-fm6-ep",
+   "title": "6 Operator FM Tine Keys",
+   "design": "6 OPERATOR FM TINE KEYS",
+   "about": "High modulator ratio for bright glassy electric piano tines.",
+   "cabinet": "sb-fm6"
   },
   {
-   "id": "sb-juno60-sub-bass",
-   "title": "6 Voice + Chorus Sub Bass",
-   "design": "6 VOICE + CHORUS SUB BASS",
-   "about": "Sub-octave square driving a short tight analog pluck.",
-   "cabinet": "sb-juno60"
+   "id": "sb-fm6-marimba",
+   "title": "6 Operator FM Marimba",
+   "design": "6 OPERATOR FM MARIMBA",
+   "about": "Woody fourth-harmonic ping with very short operator decay.",
+   "cabinet": "sb-fm6"
   },
   {
-   "id": "sb-mellotron",
-   "title": "Tape Keyboard",
-   "design": "TAPE KEYBOARD",
-   "about": "Eight seconds of tape a key: flute, strings and choir.",
-   "cabinet": "sb-mellotron"
+   "id": "sb-modular3",
+   "title": "3 Oscillator Modular",
+   "design": "3 OSCILLATOR MODULAR",
+   "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
+   "cabinet": "sb-modular3"
   },
   {
-   "id": "sb-mellotron-choir",
-   "title": "Tape Keyboard Choir",
-   "design": "TAPE KEYBOARD CHOIR",
-   "about": "Track C choir tape solo through a softened tape head.",
-   "cabinet": "sb-mellotron"
+   "id": "sb-modular3-bass",
+   "title": "3 Oscillator Modular Bass",
+   "design": "3 OSCILLATOR MODULAR BASS",
+   "about": "Tight detuned saws driving a punchy low ladder filter.",
+   "cabinet": "sb-modular3"
   },
   {
-   "id": "sb-mellotron-flute-strings",
-   "title": "Tape Keyboard Flute Strings",
-   "design": "TAPE KEYBOARD FLUTE STRINGS",
-   "about": "Flute and string tracks running together across the head.",
-   "cabinet": "sb-mellotron"
+   "id": "sb-modular3-brass",
+   "title": "3 Oscillator Modular Brass",
+   "design": "3 OSCILLATOR MODULAR BRASS",
+   "about": "Three-oscillator bloom swelling open through the ladder.",
+   "cabinet": "sb-modular3"
   },
   {
-   "id": "sb-mellotron-full-tape",
-   "title": "Tape Keyboard Full Tape",
-   "design": "TAPE KEYBOARD FULL TAPE",
-   "about": "All three tape tracks stacked with extra capstan flutter.",
-   "cabinet": "sb-mellotron"
+   "id": "sb-modular3-drone",
+   "title": "3 Oscillator Modular Drone",
+   "design": "3 OSCILLATOR MODULAR DRONE",
+   "about": "Slow heavy sub cluster rolling through a dark ladder.",
+   "cabinet": "sb-modular3"
   },
   {
-   "id": "sb-mellotron-slow-ghost",
-   "title": "Tape Keyboard Slow Ghost",
-   "design": "TAPE KEYBOARD SLOW GHOST",
-   "about": "Worn capstan running slow under a dark muffled tape head.",
-   "cabinet": "sb-mellotron"
+   "id": "sb-modular3-lead",
+   "title": "3 Oscillator Modular Lead",
+   "design": "3 OSCILLATOR MODULAR LEAD",
+   "about": "Resonant three-oscillator stack tuned wide for bold lines.",
+   "cabinet": "sb-modular3"
   },
   {
-   "id": "sb-mellotron-strings",
-   "title": "Tape Keyboard Strings",
-   "design": "TAPE KEYBOARD STRINGS",
-   "about": "Track B string tape solo with gentle capstan wander.",
-   "cabinet": "sb-mellotron"
+   "id": "sb-modular3-pluck",
+   "title": "3 Oscillator Modular Pluck",
+   "design": "3 OSCILLATOR MODULAR PLUCK",
+   "about": "Fast snapping contour over a tight resonant low-pass.",
+   "cabinet": "sb-modular3"
   },
   {
    "id": "sb-ondes",
@@ -2234,46 +2192,88 @@
    "cabinet": "sb-ondes"
   },
   {
-   "id": "sb-ppg",
-   "title": "Wavetable + Filter",
-   "design": "WAVETABLE + FILTER",
-   "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
-   "cabinet": "sb-ppg"
+   "id": "sb-phase",
+   "title": "Phase Distortion",
+   "design": "PHASE DISTORTION",
+   "about": "A cosine read by a bent clock, two lines of it.",
+   "cabinet": "sb-phase"
   },
   {
-   "id": "sb-ppg-choir",
-   "title": "Wavetable + Filter Choir",
-   "design": "WAVETABLE + FILTER CHOIR",
-   "about": "Warm middle wavetable with slow LFO breath sweep.",
-   "cabinet": "sb-ppg"
+   "id": "sb-phase-bass",
+   "title": "Phase Distortion Bass",
+   "design": "PHASE DISTORTION BASS",
+   "about": "Snappy phase-bent pluck collapsing fast to a warm sine.",
+   "cabinet": "sb-phase"
   },
   {
-   "id": "sb-ppg-glass-bell",
-   "title": "Wavetable + Filter Glass Bell",
-   "design": "WAVETABLE + FILTER GLASS BELL",
-   "about": "Upper harmonic slice chiming through an open analog filter.",
-   "cabinet": "sb-ppg"
+   "id": "sb-phase-bell",
+   "title": "Phase Distortion Bell",
+   "design": "PHASE DISTORTION BELL",
+   "about": "Two lines tuned a fifth apart and ring-multiplied together.",
+   "cabinet": "sb-phase"
   },
   {
-   "id": "sb-ppg-metal-pad",
-   "title": "Wavetable + Filter Metal Pad",
-   "design": "WAVETABLE + FILTER METAL PAD",
-   "about": "Bright icy top wave drifting slowly with a long release.",
-   "cabinet": "sb-ppg"
+   "id": "sb-phase-brass",
+   "title": "Phase Distortion Brass",
+   "design": "PHASE DISTORTION BRASS",
+   "about": "Full phase bend opening with a smooth horn-like attack.",
+   "cabinet": "sb-phase"
   },
   {
-   "id": "sb-ppg-reed-keys",
-   "title": "Wavetable + Filter Reed Keys",
-   "design": "WAVETABLE + FILTER REED KEYS",
-   "about": "Crisp woody table slice suited to rhythmic chords.",
-   "cabinet": "sb-ppg"
+   "id": "sb-phase-glass",
+   "title": "Phase Distortion Glass",
+   "design": "PHASE DISTORTION GLASS",
+   "about": "Gentle phase bend with ring shimmer and a slow release.",
+   "cabinet": "sb-phase"
   },
   {
-   "id": "sb-ppg-sweep-bass",
-   "title": "Wavetable + Filter Sweep Bass",
-   "design": "WAVETABLE + FILTER SWEEP BASS",
-   "about": "Envelope throwing the table sharply across a tight bass pluck.",
-   "cabinet": "sb-ppg"
+   "id": "sb-phase-organ",
+   "title": "Phase Distortion Organ",
+   "design": "PHASE DISTORTION ORGAN",
+   "about": "Steady bent sawtooth wave held flat from attack to release.",
+   "cabinet": "sb-phase"
+  },
+  {
+   "id": "sb-pinmatrix",
+   "title": "Pin Matrix Synth",
+   "design": "PIN MATRIX SYNTH",
+   "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
+   "cabinet": "sb-pinmatrix"
+  },
+  {
+   "id": "sb-pinmatrix-bells",
+   "title": "Pin Matrix Synth Bells",
+   "design": "PIN MATRIX SYNTH BELLS",
+   "about": "Ring modulation routed straight out beside a dark filtered voice.",
+   "cabinet": "sb-pinmatrix"
+  },
+  {
+   "id": "sb-pinmatrix-drone",
+   "title": "Pin Matrix Synth Drone",
+   "design": "PIN MATRIX SYNTH DRONE",
+   "about": "Three oscillators stacked through a slow heavy trapezoid bed.",
+   "cabinet": "sb-pinmatrix"
+  },
+  {
+   "id": "sb-pinmatrix-perc",
+   "title": "Pin Matrix Synth Perc",
+   "design": "PIN MATRIX SYNTH PERC",
+   "about": "Noise and pulse pinned into a snapping trapezoid hit.",
+   "cabinet": "sb-pinmatrix"
+  },
+  {
+   "id": "sb-pinmatrix-sci-fi",
+   "title": "Pin Matrix Synth Sci-Fi",
+   "design": "PIN MATRIX SYNTH SCI-FI",
+   "about": "Ring modulator pinned straight to the filter while osc 3 bends pitch.",
+   "cabinet": "sb-pinmatrix"
+  },
+  {
+   "id": "sb-pinmatrix-siren",
+   "title": "Pin Matrix Synth Siren",
+   "design": "PIN MATRIX SYNTH SIREN",
+   "about": "Low oscillator pinned into both audio pitches for sweeping alarms.",
+   "cabinet": "sb-pinmatrix"
   },
   {
    "id": "sb-radiophonic",
@@ -2297,13 +2297,6 @@
    "cabinet": "sb-radiophonic"
   },
   {
-   "id": "sb-radiophonic-dalek",
-   "title": "Radiophonic Bench Ring Voice",
-   "design": "RADIOPHONIC BENCH RING VOICE",
-   "about": "Full ring multiplication with low modulator and bright frequency shift.",
-   "cabinet": "sb-radiophonic"
-  },
-  {
    "id": "sb-radiophonic-ghost-reel",
    "title": "Radiophonic Bench Ghost Reel",
    "design": "RADIOPHONIC BENCH GHOST REEL",
@@ -2315,6 +2308,13 @@
    "title": "Radiophonic Bench Glass Echo",
    "design": "RADIOPHONIC BENCH GLASS ECHO",
    "about": "High metallic sidebands shifted sharply down into the spring.",
+   "cabinet": "sb-radiophonic"
+  },
+  {
+   "id": "sb-radiophonic-ring-voice",
+   "title": "Radiophonic Bench Ring Voice",
+   "design": "RADIOPHONIC BENCH RING VOICE",
+   "about": "Full ring multiplication with low modulator and bright frequency shift.",
    "cabinet": "sb-radiophonic"
   },
   {
@@ -2360,46 +2360,46 @@
    "cabinet": "sb-sampler"
   },
   {
-   "id": "sb-system55",
-   "title": "3 Oscillator Modular",
-   "design": "3 OSCILLATOR MODULAR",
-   "about": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
-   "cabinet": "sb-system55"
+   "id": "sb-tapekeys",
+   "title": "Tape Keyboard",
+   "design": "TAPE KEYBOARD",
+   "about": "Eight seconds of tape a key: flute, strings and choir.",
+   "cabinet": "sb-tapekeys"
   },
   {
-   "id": "sb-system55-bass",
-   "title": "3 Oscillator Modular Bass",
-   "design": "3 OSCILLATOR MODULAR BASS",
-   "about": "Tight detuned saws driving a punchy low ladder filter.",
-   "cabinet": "sb-system55"
+   "id": "sb-tapekeys-choir",
+   "title": "Tape Keyboard Choir",
+   "design": "TAPE KEYBOARD CHOIR",
+   "about": "Track C choir tape solo through a softened tape head.",
+   "cabinet": "sb-tapekeys"
   },
   {
-   "id": "sb-system55-brass",
-   "title": "3 Oscillator Modular Brass",
-   "design": "3 OSCILLATOR MODULAR BRASS",
-   "about": "Three-oscillator bloom swelling open through the ladder.",
-   "cabinet": "sb-system55"
+   "id": "sb-tapekeys-flute-strings",
+   "title": "Tape Keyboard Flute Strings",
+   "design": "TAPE KEYBOARD FLUTE STRINGS",
+   "about": "Flute and string tracks running together across the head.",
+   "cabinet": "sb-tapekeys"
   },
   {
-   "id": "sb-system55-drone",
-   "title": "3 Oscillator Modular Drone",
-   "design": "3 OSCILLATOR MODULAR DRONE",
-   "about": "Slow heavy sub cluster rolling through a dark ladder.",
-   "cabinet": "sb-system55"
+   "id": "sb-tapekeys-full-tape",
+   "title": "Tape Keyboard Full Tape",
+   "design": "TAPE KEYBOARD FULL TAPE",
+   "about": "All three tape tracks stacked with extra capstan flutter.",
+   "cabinet": "sb-tapekeys"
   },
   {
-   "id": "sb-system55-lead",
-   "title": "3 Oscillator Modular Lead",
-   "design": "3 OSCILLATOR MODULAR LEAD",
-   "about": "Resonant three-oscillator stack tuned wide for bold lines.",
-   "cabinet": "sb-system55"
+   "id": "sb-tapekeys-slow-ghost",
+   "title": "Tape Keyboard Slow Ghost",
+   "design": "TAPE KEYBOARD SLOW GHOST",
+   "about": "Worn capstan running slow under a dark muffled tape head.",
+   "cabinet": "sb-tapekeys"
   },
   {
-   "id": "sb-system55-pluck",
-   "title": "3 Oscillator Modular Pluck",
-   "design": "3 OSCILLATOR MODULAR PLUCK",
-   "about": "Fast snapping contour over a tight resonant low-pass.",
-   "cabinet": "sb-system55"
+   "id": "sb-tapekeys-strings",
+   "title": "Tape Keyboard Strings",
+   "design": "TAPE KEYBOARD STRINGS",
+   "about": "Track B string tape solo with gentle capstan wander.",
+   "cabinet": "sb-tapekeys"
   },
   {
    "id": "sb-theremin",
@@ -2486,48 +2486,6 @@
    "cabinet": "sb-tonewheel"
   },
   {
-   "id": "sb-vcs3",
-   "title": "Pin Matrix Synth",
-   "design": "PIN MATRIX SYNTH",
-   "about": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
-   "cabinet": "sb-vcs3"
-  },
-  {
-   "id": "sb-vcs3-bells",
-   "title": "Pin Matrix Synth Bells",
-   "design": "PIN MATRIX SYNTH BELLS",
-   "about": "Ring modulation routed straight out beside a dark filtered voice.",
-   "cabinet": "sb-vcs3"
-  },
-  {
-   "id": "sb-vcs3-drone",
-   "title": "Pin Matrix Synth Drone",
-   "design": "PIN MATRIX SYNTH DRONE",
-   "about": "Three oscillators stacked through a slow heavy trapezoid bed.",
-   "cabinet": "sb-vcs3"
-  },
-  {
-   "id": "sb-vcs3-perc",
-   "title": "Pin Matrix Synth Perc",
-   "design": "PIN MATRIX SYNTH PERC",
-   "about": "Noise and pulse pinned into a snapping trapezoid hit.",
-   "cabinet": "sb-vcs3"
-  },
-  {
-   "id": "sb-vcs3-sci-fi",
-   "title": "Pin Matrix Synth Sci-Fi",
-   "design": "PIN MATRIX SYNTH SCI-FI",
-   "about": "Ring modulator pinned straight to the filter while osc 3 bends pitch.",
-   "cabinet": "sb-vcs3"
-  },
-  {
-   "id": "sb-vcs3-siren",
-   "title": "Pin Matrix Synth Siren",
-   "design": "PIN MATRIX SYNTH SIREN",
-   "about": "Low oscillator pinned into both audio pitches for sweeping alarms.",
-   "cabinet": "sb-vcs3"
-  },
-  {
    "id": "sb-vector",
    "title": "4 Corner Vector",
    "design": "4 CORNER VECTOR",
@@ -2568,6 +2526,48 @@
    "design": "4 CORNER VECTOR HOLLOW",
    "about": "Narrow pulse corner C glowing inside a warm resonant filter.",
    "cabinet": "sb-vector"
+  },
+  {
+   "id": "sb-wavetable",
+   "title": "Wavetable + Filter",
+   "design": "WAVETABLE + FILTER",
+   "about": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
+   "cabinet": "sb-wavetable"
+  },
+  {
+   "id": "sb-wavetable-choir",
+   "title": "Wavetable + Filter Choir",
+   "design": "WAVETABLE + FILTER CHOIR",
+   "about": "Warm middle wavetable with slow LFO breath sweep.",
+   "cabinet": "sb-wavetable"
+  },
+  {
+   "id": "sb-wavetable-glass-bell",
+   "title": "Wavetable + Filter Glass Bell",
+   "design": "WAVETABLE + FILTER GLASS BELL",
+   "about": "Upper harmonic slice chiming through an open analog filter.",
+   "cabinet": "sb-wavetable"
+  },
+  {
+   "id": "sb-wavetable-metal-pad",
+   "title": "Wavetable + Filter Metal Pad",
+   "design": "WAVETABLE + FILTER METAL PAD",
+   "about": "Bright icy top wave drifting slowly with a long release.",
+   "cabinet": "sb-wavetable"
+  },
+  {
+   "id": "sb-wavetable-reed-keys",
+   "title": "Wavetable + Filter Reed Keys",
+   "design": "WAVETABLE + FILTER REED KEYS",
+   "about": "Crisp woody table slice suited to rhythmic chords.",
+   "cabinet": "sb-wavetable"
+  },
+  {
+   "id": "sb-wavetable-sweep-bass",
+   "title": "Wavetable + Filter Sweep Bass",
+   "design": "WAVETABLE + FILTER SWEEP BASS",
+   "about": "Envelope throwing the table sharply across a tight bass pluck.",
+   "cabinet": "sb-wavetable"
   },
   {
    "id": "sextant",

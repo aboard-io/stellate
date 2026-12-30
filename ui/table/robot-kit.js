@@ -278,13 +278,13 @@ function prepare(t, g, look, state, status, ctx) {
 // FAMILY-SPECIFIC ROBOT RIGS
 // ============================================================================
 
-/** 1. KEYBOARD ROBOT (1 or 2 manuals: harpsichord, tonewheel-organ, upright-piano, clavinet, piano, celesta, etc.)
+/** 1. KEYBOARD ROBOT (1 or 2 manuals: harpsichord, tonewheel-organ, upright-piano, clavkeys, piano, celesta, etc.)
  * @param {RobotPen} P @param {TableThing} t @param {StandThingArg} g @param {TablePlayMapSpec} play @param {readonly number[]} notes @param {number} retreat */
 function drawKeyboardRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const b = PM.bounds(play);
   const alongZ = play.axis === 'z';
-  // Direction FROM keys TOWARD player: +z for generated keyboards, -x for piano/clavinet
+  // Direction FROM keys TOWARD player: +z for generated keyboards, -x for piano/clavkeys
   /** @type {TableVec3} */
   const playerDir = alongZ ? [-1, 0, 0] : [0, 0, 1];
   /** @type {TableVec3} */
@@ -351,9 +351,9 @@ function drawKeyboardRobot(P, t, g, play, notes, retreat) {
       const rootPt = add3(W, mul3(palmFwd, 3.4));
       link(P, rootPt, kn, .52, AGED, 'rod');
       joint(P, kn, .63);
-      const dip = alongZ ? (t.kind === 'clavinet' ? 4 : -108) - (active?.at[0] || 0) : 0;
+      const dip = alongZ ? (t.kind === 'clavkeys' ? 4 : -108) - (active?.at[0] || 0) : 0;
       const activeCap = active ? caps.get(active) : undefined;
-      const travel = alongZ ? dip * Math.sin(t.kind === 'clavinet' ? .0386 : .041) :
+      const travel = alongZ ? dip * Math.sin(t.kind === 'clavkeys' ? .0386 : .041) :
         active && activeCap ? (active.at[2] - (activeCap[3] ?? 0) + (activeCap[6] ?? 0) / 2) * Math.sin(.06) : 0;
       const tipTarget = active ? add3(active.at, [0, .45 - travel, 0]) : restTip;
 

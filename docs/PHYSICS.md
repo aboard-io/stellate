@@ -279,7 +279,7 @@ Every blow is heard twice: as the blow, and in how the thing plays from then on.
 | Piano, keys | presses all that it covers, by its weight and speed; key bottoms and tops knock | they stay down, dampers up, until it is taken away. A hard one takes keys off |
 | Piano, strings | all that it covers sound, dampers down or not | it buzzes on them and mutes them. Some snap |
 | Cello, guitar | all strings crash; the bow is thrown off, bites as it comes back, and the pitch jumps | what leans on them mutes them. A snapped string is gone and the rest go a little sharp. A bridge that is knocked off leaves slack strings and hardly any box |
-| Clavinet | its keys sound, its case jolts | tips come off their keys; pins slip, so it is out of tune |
+| Clavkeys | its keys sound, its case jolts | tips come off their keys; pins slip, so it is out of tune |
 | Snare, bass drum | the skin, or the shell | rods let go, skins tear, a bent hoop holds the skin no more |
 | Marimba, vibraphone | every bar it covers | cords give and bars come off; dented tubes answer less; the vibraphone's shaft jams |
 | Trombone, saxophone, clarinet | the bell clangs, and the lips lose the note for a moment | dents bend some notes more than others; a crack; and a joint that comes open |

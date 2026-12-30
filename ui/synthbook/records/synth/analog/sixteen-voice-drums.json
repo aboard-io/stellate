@@ -2,7 +2,7 @@
   "id": "synth/analog/sixteen-voice-drums",
   "title": "Sixteen voice drum machine",
   "sentence": "A drum machine that failed to sound like drums, and so became one.",
-  "sound": "page:tr808",
+  "sound": "page:boom",
   "chain": {
     "makes": "A ringing circuit for each drum: hit it and it hums, as a glass does. Noise makes the rest.",
     "shapes": "A decay for each, and for some of them a tone.",

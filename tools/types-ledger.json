@@ -5,10 +5,6 @@
       "errors": 28,
       "any": 0
     },
-    "tests/ableton-export.test.mjs": {
-      "errors": 42,
-      "any": 0
-    },
     "tests/advance-notice.test.mjs": {
       "errors": 8,
       "any": 0
@@ -1213,10 +1209,6 @@
       "errors": 50,
       "any": 0
     },
-    "tests/browser/table-clavinet.mjs": {
-      "errors": 45,
-      "any": 0
-    },
     "tests/browser/table-made.mjs": {
       "errors": 23,
       "any": 0
@@ -1317,10 +1309,6 @@
       "errors": 95,
       "any": 0
     },
-    "tests/buchla-modules.test.mjs": {
-      "errors": 109,
-      "any": 0
-    },
     "tests/budget-zones.test.mjs": {
       "errors": 7,
       "any": 0
@@ -1415,10 +1403,6 @@
     },
     "tests/classics.test.mjs": {
       "errors": 28,
-      "any": 0
-    },
-    "tests/clavinet-parts.test.mjs": {
-      "errors": 49,
       "any": 0
     },
     "tests/clicks.test.mjs": {
@@ -2585,10 +2569,6 @@
       "errors": 35,
       "any": 0
     },
-    "tests/model-d.test.mjs": {
-      "errors": 4,
-      "any": 0
-    },
     "tests/model-fit.test.mjs": {
       "errors": 45,
       "any": 0
@@ -2625,20 +2605,8 @@
       "errors": 7,
       "any": 0
     },
-    "tests/moog-modules.test.mjs": {
-      "errors": 75,
-      "any": 0
-    },
     "tests/motion.test.mjs": {
       "errors": 115,
-      "any": 0
-    },
-    "tests/move/parity.mjs": {
-      "errors": 14,
-      "any": 0
-    },
-    "tests/move/screen.test.mjs": {
-      "errors": 151,
       "any": 0
     },
     "tests/neural9.test.mjs": {
@@ -3361,10 +3329,6 @@
       "errors": 45,
       "any": 0
     },
-    "tests/table/clavinet.test.mjs": {
-      "errors": 103,
-      "any": 0
-    },
     "tests/table/cog.test.mjs": {
       "errors": 12,
       "any": 0
@@ -3923,14 +3887,6 @@
     },
     "tests/yard-level.test.mjs": {
       "errors": 20,
-      "any": 0
-    },
-    "tools/ableton/als-gate.js": {
-      "errors": 357,
-      "any": 0
-    },
-    "tools/ableton/export-als.js": {
-      "errors": 7,
       "any": 0
     },
     "tools/atlas-vendor.mjs": {
@@ -4499,10 +4455,6 @@
     },
     "tools/listen/answers.mjs": {
       "errors": 23,
-      "any": 0
-    },
-    "tools/listen/clavinet.mjs": {
-      "errors": 34,
       "any": 0
     },
     "tools/listen/ears.mjs": {
@@ -5199,10 +5151,6 @@
     },
     "tools/targets/engine-now.mjs": {
       "errors": 2,
-      "any": 0
-    },
-    "tools/targets/move.mjs": {
-      "errors": 6,
       "any": 0
     },
     "tools/targets/plugins.mjs": {
@@ -6344,14 +6292,6 @@
       "errors": 36,
       "any": 0
     },
-    "ui/model-d-dsp.js": {
-      "errors": 66,
-      "any": 0
-    },
-    "ui/model-d.js": {
-      "errors": 297,
-      "any": 0
-    },
     "ui/model-kit.js": {
       "errors": 121,
       "any": 0
@@ -7388,21 +7328,9 @@
       "errors": 1,
       "any": 0
     },
-    "ui/os/export/live-devices.js": {
-      "errors": 115,
-      "any": 3
-    },
     "ui/os/export/masterrack.js": {
       "errors": 1,
       "any": 0
-    },
-    "ui/os/export/move-donor.js": {
-      "errors": 1,
-      "any": 0
-    },
-    "ui/os/export/move.js": {
-      "errors": 114,
-      "any": 4
     },
     "ui/os/export/ring.js": {
       "errors": 34,
@@ -8074,10 +8002,6 @@
     },
     "ui/table/things/clarinet/look.js": {
       "errors": 174,
-      "any": 0
-    },
-    "ui/table/things/clavinet/look.js": {
-      "errors": 161,
       "any": 0
     },
     "ui/table/things/cog/look.js": {

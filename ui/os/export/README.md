@@ -6,7 +6,7 @@ Use [SongKit](../../../kits/song-kit/SKILL.md) to edit a Stellate document. The 
 | --- | --- | --- |
 | DAWproject | Read and write | `S88DawProject` |
 | Desktop set (`.als`) | Write a set | `S88ToAls` |
-| Portable set (`.abl`) | Write a set | `S88Move` |
+| Portable set (`.abl`) | Write a set | `S88Abl` |
 
 ## Export devices
 
@@ -42,7 +42,7 @@ source:export-timing
 ## Prepare a portable set
 
 ```include
-source:move-notes
+source:abl-notes
 ```
 
 ## Package files
@@ -54,10 +54,10 @@ source:move-notes
 | `S88AlsFxRack` | `fxrack.js` | Embedded audio effect donor chains (`Ableton2.als`, gzip + base64). |
 | `S88AlsFxRack2` | `fxrack2.js` | Embedded Phaser/Amp/Cabinet donor chains (`Answers2.als`, gzip + base64). |
 | `S88AlsMasterRack` | `masterrack.js` | Embedded Saturator/GlueCompressor/Limiter master chain (`Answers.als`, gzip + base64). |
-| `S88LiveDevices` | `live-devices.js` | Parameter grammar and device mapping for .als instruments, effects, master chain, and automation envelopes. |
+| `S88AlsDevices` | `als-devices.js` | Parameter grammar and device mapping for .als instruments, effects, master chain, and automation envelopes. |
 | `S88Ring` | `ring.js` | A string that rings over the end of its section, kept whole in the exported arrangement. |
 | `S88Als` | `als.js` | Pure XML donor-splicing engine that builds `.als` sets. |
 | `S88ToAls` | `s88-to-als.js` | Adapter from Stellate 88's `M.song` (including Free-Form clips, 16-pad kits, tempo curves, automation, inserts, sends, and master mix) to `S88Als`. |
-| `S88MoveDonor` | `move-donor.js` | Embedded `Song.abl` donor (schema 1.8.2, gzip + base64). |
-| `S88Move` | `move.js` | Portable set (`.abl`) exporter enforcing non-overlapping integer-pitch clips and 4×8 Song Mode planning. |
+| `S88AblDonor` | `abl-donor.js` | Embedded `Song.abl` donor (schema 1.8.2, gzip + base64). |
+| `S88Abl` | `abl.js` | Portable set (`.abl`) exporter enforcing non-overlapping integer-pitch clips and 4×8 Song Mode planning. |
 | `S88DawProject` | `dawproject.js` | Bidirectional DAWproject v1.0 XML/ZIP exporter and importer (`metadata.xml`, `project.xml`, tracks, clips, notes, audio references, tempo/meter automation, mixer levels/pans/sends, markers). |

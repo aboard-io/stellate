@@ -40,7 +40,7 @@ A large scaffold is already checked in, but the live path is disconnected and ga
 
 - **Readable SPL:** Keep `track.extPlugins` concise and human-editable in `song-spl.js`:
   ```text
-  extPlugins: [{slot: 0, role: "instrument", format: "VST3", pluginId: "...", name: "Serum", vendor: "Xfer",
+  extPlugins: [{slot: 0, role: "instrument", format: "VST3", pluginId: "...", name: "Wavetable synth", vendor: "Example",
     bypass: 0, stateRef: "sha256:9f2a...", macros: [0.5, ...], macroMap: [{paramId: 42, name: "Cutoff"}],
     frozenMediaId: 12, frozenHash: "sha256:3c1b...", preferFreeze: 0}]
   ```

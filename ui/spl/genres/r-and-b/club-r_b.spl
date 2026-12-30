@@ -34,7 +34,7 @@ let genre = {
     plays: "line", level: 0, pan: 0, reverb: 10, effect: none, moves: none,
   },
   lead: {sings: "POP", pan: 0, reverb: 20},
-  bassline: {style: "808"},
+  bassline: {style: "subkick"},
   melody: {
     style: "dance pop", notes: [6, 11], triplets: 20, leaps: 16,
     figures: [[-1, -1, -1], [1, -1, -1]],

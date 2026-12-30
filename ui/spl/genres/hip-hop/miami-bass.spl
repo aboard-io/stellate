@@ -29,7 +29,7 @@ let genre = {
   },
   chords: {sound: "Poly synth", player: "STAB", level: -2, pan: -14, reverb: 14},
   lead: {player: "MC", level: 0, echo: 14, reverb: 10},
-  bassline: {style: "808"},
+  bassline: {style: "subkick"},
   comping: {style: "horn stabs"},
   melody: {style: "deejay", rests: 36, repeats: 70},
   percussion: {

@@ -379,7 +379,7 @@ assert.equal(src.place('manual.first-song'), 'lib/manual/first-song');
 assert.equal(src.place('patches:flute-model'), 'lib/sounds/patches:flute-model');
 assert.equal(src.place('sounds.drum-kits'), 'lib/sounds/@kits');
 // What has moved to a shelf of its own is still found by its old address.
-assert.equal(src.place('lib/studios/rack:model-d'), 'lib/racks/rack:model-d');
+assert.equal(src.place('lib/studios/rack:mono3'), 'lib/racks/rack:mono3');
 assert.equal(src.place('lib/sounds/waves:saw'), 'lib/sounds/waves:saw');
 assert.equal(src.place('lib/effects/wear:tape'), 'lib/effects/aging:tape');
 const tracks = [{ mode: 3 }, { mode: 0 }, { mode: 0 }];

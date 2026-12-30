@@ -131,7 +131,7 @@
 #include "Chimes.h"
 #include "Choristers.h"
 #include "Clarinet.h"
-#include "Clavinet.h"
+#include "Clavkeys.h"
 #include "Comb.h"
 #include "Fan.h"
 #include "Fingers.h"
@@ -286,9 +286,9 @@ inline const Kind KIND[KINDS] = {
     { "clav", dials::clav::LIST, 1, 122.f, 44.f, 78.f, 33196.f, 0, 1,
       clav_parts, 21, []() -> Thing* { return new Fitted<parts::ClavParts>(); }, {}, {},
       clav_of, forms::clav::LIST, 1, false, true, 0, (sizeof(Fitted<parts::ClavParts>) + 1023) / 1024 },
-    { "clavinet", dials::clavinet::LIST, 12, 39.f, 120.f, 76.f, 31000.f, 1, 1,
-      clavinet_parts, 12, []() -> Thing* { return new Clavinet(); }, {}, {},
-      clavinet_of, forms::clavinet::LIST, 1, true, false },
+    { "clavkeys", dials::clavkeys::LIST, 12, 39.f, 120.f, 76.f, 31000.f, 1, 1,
+      clavkeys_parts, 12, []() -> Thing* { return new Clavkeys(); }, {}, {},
+      clavkeys_of, forms::clavkeys::LIST, 1, true, false },
     { "closed-hat", dials::closed_hat::LIST, 2, 36.f, 51.f, 113.f, 3761.f, 0, 1,
       closed_hat_parts, 8, []() -> Thing* { return new Fitted<parts::ClosedHatParts>(); }, {}, { true, { 0.f, -7.45f, 104.f }, { 1.f, 0.f, 0.f }, 3.f, 0.f },
       closed_hat_of, forms::closed_hat::LIST, 2, false, true, 0, 4200 },

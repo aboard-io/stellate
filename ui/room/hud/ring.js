@@ -51,7 +51,7 @@ function actionsFor(thing, T, C, A, stand) {
     });
   }
 
-  const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavinet';
+  const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavkeys';
   const cabinet = k.id === 'desk';
   if (thing.seq) out.push({id:'patch',label:msg('seq-plug'),icon:'hand',
     accent:'blue',command:'seq.plug',args:{from:thing.slot}});

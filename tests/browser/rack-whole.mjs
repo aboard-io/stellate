@@ -20,24 +20,24 @@ const mid = async (p, sel) => { const b = await p.locator(sel).first().boundingB
 const drag = async (p, from, to) => { await p.mouse.move(...from); await p.mouse.down(); for (let i = 1; i <= 5; ++i) await p.mouse.move(from[0] + (to[0] - from[0]) * i / 5, from[1] + (to[1] - from[1]) * i / 5); await p.mouse.up(); await p.waitForTimeout(150); };
 const jack = name => `[data-rk-jack][aria-label^="${name},"]`;
 try {
-  const errors = [], p = await room(browser, 'rack:sb-dx7', { errors, viewport: { width: 1440, height: 900 } });
-  for (const [id, name] of [['rack:sb-dx7', '6 OPERATOR FM'], ['rack:model-d', 'WALNUT'], ['rack:field-case', 'FIELD CASE']]) {
+  const errors = [], p = await room(browser, 'rack:sb-fm6', { errors, viewport: { width: 1440, height: 900 } });
+  for (const [id, name] of [['rack:sb-fm6', '6 OPERATOR FM'], ['rack:mono3', 'WALNUT'], ['rack:field-case', 'FIELD CASE']]) {
     await p.enter(id); await p.waitForSelector('.cl-face, .wh-sheet'); await p.waitForTimeout(300); const was = await panel(p); assert(was.length > 10); await shot(p, id.slice(5) + '-alone');
     await add(p, 'CABINET 901 LFO'); await p.waitForSelector('.wh-unit'); await p.waitForTimeout(300); same(was, await panel(p), name); assert.equal(await p.locator('.rk-mod').count(), 1, 'and one module beside it'); await shot(p, id.slice(5) + '-beside');
     await p.evaluate(() => window.S88C.exec('edit.undo', {})); await p.waitForSelector('.wh-unit', { state: 'detached' }); same(was, await panel(p), name + ', undone');
   }
 
   // ---- the FM synth in its case: a knob, a key, a cord
-  await p.enter('rack:sb-dx7'); await p.waitForSelector('.wh-sheet'); await add(p, 'CABINET 901 LFO'); await p.waitForSelector('.wh-unit');
+  await p.enter('rack:sb-fm6'); await p.waitForSelector('.wh-sheet'); await add(p, 'CABINET 901 LFO'); await p.waitForSelector('.wh-unit');
   const bright = g => g.nodes.find(n => n.whole).inner.nodes.find(n => n.id === 'panel.index').p.v, before = bright(await song(p));
   const k = await mid(p, '[data-sb-knob="index"]'); await drag(p, k, [k[0], k[1] - 40]); await p.waitForTimeout(700);
   assert(bright(await song(p)) > before, 'its knob turns what it turns alone');
   await p.evaluate(() => window.S88C.exec('edit.undo', {})); await p.waitForTimeout(200); assert.equal(bright(await song(p)), before, 'and one Undo puts it back');
   const key = await mid(p, '[data-sb-midi="60"]'); await p.mouse.move(...key); await p.mouse.down(); await p.waitForTimeout(100); assert.deepEqual(await p.evaluate(([x, y]) => { const f = document; return [window.S88RackStudio.state.key, f.querySelector('.is-down')?.dataset.sbMidi]; }, key), [60, '60'], 'its keys play'); await p.mouse.up(); await p.waitForTimeout(100); assert.equal(await p.evaluate(() => window.S88RackStudio.state.key), 0);
-  await drag(p, await mid(p, '.rk-mod ' + jack('901 LFO SINE')), await mid(p, jack('6 OPERATOR FM BRIGHT'))); assert.equal(await p.locator('.rk-cable').count(), 1, 'a cord from the module into its jack'); await shot(p, 'dx7-patched');
+  await drag(p, await mid(p, '.rk-mod ' + jack('901 LFO SINE')), await mid(p, jack('6 OPERATOR FM BRIGHT'))); assert.equal(await p.locator('.rk-cable').count(), 1, 'a cord from the module into its jack'); await shot(p, 'fm6-patched');
 
   // ---- picked by its plate, taken apart by its own button, and back
-  await p.locator('.wh-name').click(); await p.waitForSelector('.wh-unit.is-sel'); await p.locator('[data-rk-act=apart]').click(); await p.waitForSelector('.wh-unit', { state: 'detached' }); assert(await p.locator('.rk-mod').count() > 5, 'taken apart, it is modules'); await shot(p, 'dx7-apart');
+  await p.locator('.wh-name').click(); await p.waitForSelector('.wh-unit.is-sel'); await p.locator('[data-rk-act=apart]').click(); await p.waitForSelector('.wh-unit', { state: 'detached' }); assert(await p.locator('.rk-mod').count() > 5, 'taken apart, it is modules'); await shot(p, 'fm6-apart');
   await p.evaluate(() => window.S88C.exec('edit.undo', {})); await p.waitForSelector('.wh-unit');
 
   // ---- the drawer: whole instruments, together, with their pictures; and two in one rack

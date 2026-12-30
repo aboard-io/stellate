@@ -307,7 +307,7 @@
 }
 .rh-status:empty { display: none; }
 
-/* Edge pin slider for off-screen grips (e.g. clavinet mute) */
+/* Edge pin slider for off-screen grips (e.g. clavkeys mute) */
 .rh-root .tb-pin {
   position: absolute;
   z-index: 19;
