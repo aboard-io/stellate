@@ -5,7 +5,7 @@
 //   a scroll within one part of the song asks the page for no layout
 //   modulation has one timer, and draws a mark once a frame
 import assert from 'node:assert/strict';
-import { chromium, home } from './site.mjs';
+import { chromium, home, readableArrange } from './site.mjs';
 import { silent } from './silent.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errors = [], bad = [];
@@ -15,6 +15,7 @@ const wait = ms => page.waitForTimeout(ms);
 const check = async (what, go) => { try { await go(); console.log('ok  ', what); } catch (e) { bad.push(what); console.log('FAIL', what + ':', e.message.replace(/\s+/g, ' ').slice(0, 300)); } };
 try {
   await silent(page);
+  await page.addInitScript(readableArrange);
   // (the page's timers, frames and reads of a size are counted; and each frame can be made late)
   await page.addInitScript(() => {
     const T = window.TOLD = { timers: new Set(), late: 0, reads: 0, draws: 0 }, { setTimeout: set, clearTimeout: clear, requestAnimationFrame: raf } = window;
@@ -88,20 +89,21 @@ try {
     assert.deepEqual(got.wrong, []); assert.ok(got.within <= 1, got.within + ' reads in 20 steps');
   });
 
-  await check('the pictures of the tracks go along with a scroll a few each frame, and are what they would be made anew', async () => {
+  await check('one picture follows a scroll and matches every row drawn anew', async () => {
     const got = await page.evaluate(async () => {
-      const { g } = S88Surface.page, v = document.querySelector('.surface'), next = () => new Promise(requestAnimationFrame), all = () => [...v.querySelectorAll('.track > canvas')], wrong = [];
+      const { g } = S88Surface.page, v = document.querySelector('.surface'), next = () => new Promise(requestAnimationFrame), all = () => [...v.querySelectorAll('.lane > .song-picture canvas')], wrong = [];
       // (what is seen of each, wherever its picture begins: an edge between two dots can be rounded the other way)
-      const seen = () => all().map(c => { const from = Math.round(v.scrollLeft - parseFloat(c.style.left)); return [...c.getContext('2d').getImageData(from, 0, 700, c.height).data].join(); });
-      g.U.shut = true; g.U.zoom = 6; g.paint(); await next(); await next(); v.scrollLeft = 0; await next(); await next(); let most = 0, was = all().map(c => c.style.left);
-      const step = async x => { v.scrollLeft = x; await next(); const now = all().map(c => c.style.left); most = Math.max(most, now.filter((l, i) => l !== was[i]).length); was = now; };
-      const right = async at => { const is = seen(); g.U.from = v.scrollLeft / g.barWide(v.parentElement); g.U.zoom = 5; g.paint(); await next(); await next(); g.U.zoom = 6; g.paint(); await next(); await next(); const fresh = seen(); is.forEach((x, i) => { const a = x.split(','), b = fresh[i].split(','), off = a.map((q, k) => Math.abs(q - b[k])).filter(Boolean); if (off.length > 40 || Math.max(0, ...off) > 40) wrong.push(`${at}, the track ${i}: ${off.length} are others, by ${Math.max(...off.slice(0, 999))}`); }); was = all().map(c => c.style.left); };
+      const seen = () => all().map(c => { const from = Math.round(v.scrollLeft - parseFloat(c.parentElement.style.left)); return [...c.getContext('2d').getImageData(from, 0, 700, c.height).data].join(); });
+      g.U.shut = true; g.U.zoom = 6; g.paint(); await next(); await next(); v.scrollLeft = 0; await next(); await next(); let most = 0, was = all().map(c => c.parentElement.style.left);
+      const step = async x => { v.scrollLeft = x; await next(); const now = all().map(c => c.parentElement.style.left); most = Math.max(most, now.filter((l, i) => l !== was[i]).length); was = now; };
+      const right = async at => { const is = seen(); g.U.from = v.scrollLeft / g.barWide(v.parentElement); g.U.zoom = 5; g.paint(); await next(); await next(); g.U.zoom = 6; g.paint(); await next(); await next(); const fresh = seen(); is.forEach((x, i) => { const a = x.split(','), b = fresh[i].split(','), off = a.map((q, k) => Math.abs(q - b[k])).filter(Boolean); if (off.length > 40 || Math.max(0, ...off) > 40) wrong.push(`${at}, the track ${i}: ${off.length} are others, by ${Math.max(...off.slice(0, 999))}`); }); was = all().map(c => c.parentElement.style.left); };
       // (a zoom is no scroll: the pictures stay as they were made)
-      let zoomed = 0; v.scrollLeft = 1500; await next(); await next(); for (const z of [5.5, 5, 5.5, 6]) { g.U.zoom = z; g.paint(); await next(); await next(); const l = all().map(c => c.style.left).join(); for (let i = 0; i < 12; ++i) await next(); if (l !== all().map(c => c.style.left).join()) ++zoomed; }
-      v.scrollLeft = 0; await next(); await next(); was = all().map(c => c.style.left);
+      let zoomed = 0; v.scrollLeft = 1500; await next(); await next(); for (const z of [5.5, 5, 5.5, 6]) { g.U.zoom = z; g.paint(); await next(); await next(); const l = all().map(c => c.parentElement.style.left).join(); for (let i = 0; i < 12; ++i) await next(); if (l !== all().map(c => c.parentElement.style.left).join()) ++zoomed; }
+      v.scrollLeft = 0; await next(); await next(); was = all().map(c => c.parentElement.style.left);
       let x = 0; for (const [n, by] of [[70, 40], [30, -40], [9, 40], [40, -25], [60, 40]]) { for (let i = 0; i < 12; ++i) await step(x = Math.max(0, x + Math.sign(by))); for (let i = 0; i < n; ++i) await step(x = Math.max(0, x + by)); await right(x); x = v.scrollLeft; }
       g.U.zoom = 1; g.paint(); return { most, wrong, zoomed, of: all().length };
     });
+    assert.equal(got.of, 1, 'one scrolling picture');
     assert.deepEqual(got.wrong, []); assert.equal(got.zoomed, 0, 'drawn again after a zoom'); assert.ok(got.most > 0 && got.most <= Math.ceil(got.of / 4), got.most + ' of ' + got.of + ' in one frame');
   });
 

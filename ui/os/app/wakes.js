@@ -23,13 +23,12 @@ Doc.rules.push((was, s) => {
 Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 Doc.rules.push((was, is, ops, o) => {
   if (!is.tapeTable) return null;
-  const changes = A.tapeRule(was, is);
-  // Restringing already carried the heads on the sending page. Keep the
-  // physical checks, but don't move those heads along the tape twice.
-  if (o?.source === 'remote' && Array.isArray(changes) &&
-      ops?.some(op => op.op === 'set' && op.path.length === 2 && op.path[0] === 'tapeTable' && op.path[1] === 'heads'))
-    return changes.filter(op => op.path[1] !== 'heads');
-  return changes;
+  // A complete layout already carries the heads to their new positions.
+  // Check it like a newly opened table, including collisions.
+  const placed = o?.source === 'remote' && ops?.some(op => op.op === 'set' &&
+    (!op.path.length || op.path[0] === 'tapeTable' &&
+      (op.path.length === 1 || op.path.length === 2 && op.path[1] === 'heads')));
+  return A.tapeRule(was, is, placed);
 });
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable && A.tabletopRule ? A.tabletopRule(was, is) : null)); // (and the tape in the room stays where it is)
 M.onTapeTable = () => { if (M.song?.tapeTable) A.tapeHeard(); };

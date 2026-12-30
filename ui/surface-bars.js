@@ -14,10 +14,13 @@ function make(g) {
   /** the first of the bars that can be at the left of BOX: the last are then at its right */
   const last = box => Math.max(0, g.bars() - (g.laneRoom(box) - 6) / g.barWide(box));
   /** the bars redrawn wherever they are shown, but not where they were moved by hand */
-  const draw = but => g.keep(() => { for (const q of shown) if (q !== but && q.box.clientWidth) q.draw(); });
-  /** the same in the next frame, once: a hand may move more often than the page is seen */
-  let due = 0;
-  const soon = () => { due ||= requestAnimationFrame(() => { due = 0; draw(); }); };
+  const draw = but => {
+    for (const q of shown) {
+      if (q === but || !q.box.clientWidth) continue;
+      if (but === undefined && q.zoom) q.zoom();
+      else g.keep(q.draw);
+    }
+  };
   /** the zoom at which all of the song is seen in BOX: nothing goes further out */
   const whole = box => Math.min(1, g.zoomFor(box, g.bars()));
   /** X of the window as px of the box, which is drawn larger whole for larger type (ui/surface.js) */
@@ -26,29 +29,44 @@ function make(g) {
     return (x - r.left) * (box.clientWidth / r.width || 1);
   };
   /** the zoom K, with the bar that was at X0 px of the box at X now */
-  function about(q, k, x, x0 = x, show = draw) {
+  function about(q, k, x, x0 = x, moving = true) {
     const head = g.headWide(q.box), bar = U.from + (x0 - head) / g.barWide(q.box);
     U.zoom = clamp(k, whole(q.box), MOST);
     U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
-    show();
+    draw(moving ? undefined : null);
   }
-  /** A step that nobody's fingers make glides there. Another step meanwhile goes on from where this one was going. */
+  /** A step that nobody's fingers make glides there. Another step meanwhile goes on from where this one was going, and a hand
+   * that moves the bars, or another song, ends it where it is */
   /** @type {{ to: number, frame: number } | null} */
   let gliding = null;
   const still = () => { if (gliding) cancelAnimationFrame(gliding.frame); gliding = null; };
-  /** @param {{ box: HTMLElement }} q @param {number} k @param {number} x */
+  root.S88Doc?.listeners.push((/** @type {string} */ why, /** @type {{ path: unknown[] }[]} */ ops = []) => {
+    if (why === 'load' || ops.some(op => !op.path.length)) still();
+  });
+  /** To the zoom K. X: the px of the box whose bar stays there, or null for the whole song, from its first bar
+   * @param {{ box: HTMLElement }} q @param {number} k @param {number | null} x */
   function glide(q, k, x) {
-    const to = clamp(k, whole(q.box), MOST), from = U.zoom, head = g.headWide(q.box);
+    const { box } = q, to = clamp(k, whole(box), MOST), from = U.zoom, first = U.from, long = g.bars();
+    const px = x === null ? 0 : x - g.headWide(box), bar = first + px / g.barWide(box);
     still();
-    if (root.matchMedia?.('(prefers-reduced-motion: reduce)').matches || Math.abs(to / from - 1) < 0.001) return about(q, to, x);
-    const bar = U.from + (x - head) / g.barWide(q.box), began = performance.now(), mine = gliding = { to, frame: 0 };
+    const at = (/** @type {number} */ done) => {
+      U.zoom = done < 1 ? from * (to / from) ** done : to;
+      U.from = x === null ? first * (1 - done) : clamp(bar - px / g.barWide(box), 0, last(box));
+      // The last frame uses the same zoom path. Arrange settles its own
+      // controls without rebuilding the surface and laying it out again.
+      draw(undefined);
+    };
+    const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (calm || Math.abs(to / from - 1) < 0.001) return at(1);
+    const began = performance.now(), mine = gliding = { to, frame: 0 };
     const step = (/** @type {number} */ now) => {
-      if (gliding !== mine || !q.box.isConnected) return;
-      const done = clamp((now - began) / GLIDE, 0, 1), eased = 1 - (1 - done) ** 3;
-      U.zoom = done < 1 ? from * (to / from) ** eased : to;
-      U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
+      if (gliding !== mine) return;
+      if (g.bars() !== long) return still();
+      // (the bars are out of sight: they are there when they are seen again)
+      if (!box.isConnected || !box.clientWidth) { still(); U.zoom = to; if (x === null) U.from = 0; return; }
+      const done = clamp((now - began) / GLIDE, 0, 1);
       if (done < 1) mine.frame = requestAnimationFrame(step); else gliding = null;
-      draw();
+      at(1 - (1 - done) ** 3);
     };
     mine.frame = requestAnimationFrame(step);
   }
@@ -62,7 +80,7 @@ function make(g) {
         can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
         by(times, x, y, x0, y0) {
           still();
-          if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0), soon);
+          if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0));
           if (y !== y0) q.down?.((y0 - y) * (q.box.clientWidth / q.box.getBoundingClientRect().width || 1));
         },
       }),
@@ -71,21 +89,21 @@ function make(g) {
         all: () => C.exec('song.zoom', { by: 0 }),
       }),
     ];
-    return () => { for (const stop of stops) stop(); shown.delete(q); };
+    return () => { for (const stop of stops) stop(); shown.delete(q); if (!shown.size) still(); };
   }
   return {
-    show, last, whole,
+    show, last, whole, still,
     /** nearer by so many times, about the middle of what is seen. 0: the whole song */
     zoom(by) {
       const q = [...shown].find(x => x.box.clientWidth);
       if (!q) return false;
       const head = g.headWide(q.box);
-      if (!by) glide(q, whole(q.box), head);
+      if (!by) glide(q, whole(q.box), null);
       else glide(q, (gliding?.to ?? U.zoom) * by, head + (q.box.clientWidth - head) / 2);
       return true;
     },
     /** the bar at the left is another, moved by hand in Q */
-    moved(/** @type {object | null} */ q, /** @type {number} */ from) { if (gliding) return; U.from = from; draw(q); },
+    moved(/** @type {object | null} */ q, /** @type {number} */ from) { still(); U.from = from; draw(q); },
   };
 }
 root.S88SurfaceBars = { make };

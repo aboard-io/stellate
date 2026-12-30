@@ -236,7 +236,7 @@ function seen() {
   queueMicrotask(() => { unseen = false; g.seen(); });
 }
 /** a body that is drawn again after each change to the song, but not while it is covered */
-function body(box, draw, more = {}) {
+function body(box, draw, more = {}, release = () => false) {
   let rests = false, late = false, drawn = '';
   const size = () => box.clientWidth + ' ' + box.clientHeight;
   const self = {
@@ -250,7 +250,7 @@ function body(box, draw, more = {}) {
     },
     // (the first word of its size comes when it has been drawn at that)
     resize() { if (late || size() !== drawn) g.keep(self.paint); },
-    rest() { rests = true; },
+    rest() { rests = true; if (release()) late = true; },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
     close() {
@@ -273,24 +273,40 @@ function pane(box, name) {
   box.append(el);
   return el;
 }
+/** @param {HTMLElement} region */
 function song(region) {
-  const box = pane(region, ''), surface = () => box.querySelector('.surface');
-  const draw = () => {
-    g.U.from = Math.min(g.U.from, bars.last(box));
-    P.fill(box, g.arrange(box));
-    surface().scrollLeft = g.U.from * g.barWide(box);
-    g.holdName(surface(), true);
-    wholeRows(surface());
-    chosenInView(surface());
+  const page = g, box = pane(region, ''), surface = () => box.querySelector('.surface');
+  let seen = 0; // where it was last: a drawing's own scroll, and one up or down, are no move of the bars
+  const draw = (moving = false) => {
+    page.U.from = Math.min(page.U.from, bars.last(box));
+    if (moving && surface()) page.TR.zoom(box);
+    else P.fill(box, page.arrange(box));
+    const el = surface();
+    if (!(el instanceof HTMLElement)) return;
+    el.scrollLeft = page.U.from * page.U.ppb;
+    seen = el.scrollLeft;
+    page.holdName(el, true);
+    if (moving) return;
+    wholeRows(el);
+    chosenInView(el);
   };
-  const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
+  // Movement can still change the scale while the shell covers the song.
+  const visible = () => !box.closest('.za-f.rest');
+  const mine = { box, draw: () => visible() && draw(), zoom: () => visible() && draw(true),
+    view: () => box.querySelector('.arr'),
+    down: (/** @type {number} */ y) => { const el = surface(); if (el) el.scrollTop += y; } };
+  const stop = bars.show(mine);
   box.addEventListener('scroll', e => {
-    if (e.target !== surface()) return;
-    // (what the browser rounds is not a move)
-    const wide = g.barWide(box), from = e.target.scrollLeft / wide;
-    if (Math.abs(from - g.U.from) * wide > 1) bars.moved(mine, from);
+    if (!(e.target instanceof HTMLElement) || e.target !== surface()) return;
+    if (Math.abs(e.target.scrollLeft - seen) < 1) return;
+    seen = e.target.scrollLeft;
+    // (what the browser rounds, or cuts off at the end, is not a move)
+    const wide = page.barWide(box), from = seen / wide;
+    if (Math.abs(from - page.U.from) * wide > 1) bars.moved(mine, from);
   }, true);
-  return body(box, draw, { id: 'song', view: Where.song(g, box, draw), atEdge: edgeOf(box), close: stop });
+  return body(box, mine.draw, { id: 'song', view: Where.song(page, box, mine.draw),
+    atEdge: edgeOf(box), close() { stop(); page.TR.close(box); }
+  }, () => { page.TR.rest(box); return true; });
 }
 /** two fingers that come together make the bars narrower, and leave the place only when they are at their narrowest */
 const edgeOf = box => way => way !== 'zoom' ? 'both' : g.U.zoom > bars.whole(box) + 1e-6 && !W.S88Pinch.over ? 'middle' : 'start';
@@ -427,7 +443,13 @@ function first(box, thing) {
 
 /** What cannot be seen is not heard: a room, or a thing of the library, is closed when something else is opened in its place. What
  *  stands beside it, as the browser does, takes nothing of its place */
-function notSeen(box, id) { setTimeout(() => { if (box.closest('.za-f.rest')) close(id); }); }
+function notSeen(box, id) {
+  setTimeout(() => {
+    // (the library only lies over a view that fills the window: the view stays)
+    if (VIEW_OF[id] && document.body.classList.contains('library-over')) return;
+    if (box.closest('.za-f.rest')) close(id);
+  });
+}
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
@@ -676,7 +698,10 @@ function bar() {
   if (!app || !top) return;
   top.draw();
   // (the Room, Canvas and Notation begin under the bar)
-  if (VIEW_OF[room?.id]) document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
+  if (VIEW_OF[room?.id]) {
+    document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
+    requestAnimationFrame(reachable);
+  }
   seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
@@ -714,6 +739,13 @@ const keepView = o => { Object.assign(keptView, o); try { localStorage.setItem(K
 const fills = () => ['room', 'canvas', 'notation'].includes(viewNow());
 const sideOpen = () => !!finder && !finder.shut && (fills() ? document.body.classList.contains('library-over') : mapped() || small() || !!$('#daw [data-in=side]:not(.rest)'));
 const browse = (/** @type {boolean} */ on) => on ? finder.open(null) : finder.close();
+/** A narrow window has no place for the library beside a view, so the layout has it out of reach. It lies over the view here */
+const reachable = () => {
+  const over = document.body.classList.contains('library-over') && fills();
+  const el = over && document.querySelector('#daw .za-f[data-place=library]');
+  if (el instanceof HTMLElement && el.inert) el.inert = false;
+};
+new MutationObserver(reachable).observe(document.body, { attributeFilter: ['inert'], subtree: true });
 function sideTurn(on) {
   if (sideOpen() === on) return;
   if (fills()) {
@@ -1199,6 +1231,14 @@ function mixer(whole) {
   if (!(on && !all) || !all) shell(on && all ? 'classic' : 'tall');
 }
 const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [role=treeitem], [role=option], [role=switch], [role=checkbox], [role=radio]';
+// (over a view that fills the window Escape is the library's first: the view has a use of its own for it)
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !ready || !fills() || !sideOpen()) return;
+  if (e.target instanceof Element && e.target.closest('.pl-pop, .finder')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  sideTurn(false);
+}, true);
 document.addEventListener('keydown', e => {
   if (!ready || e.defaultPrevented || e.target.closest('.pl-pop')) return;
   const stop = f => { e.preventDefault(); f?.(); };
@@ -1221,7 +1261,11 @@ document.addEventListener('keydown', e => {
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
   const views = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
   if (act === 'view.toggleMap' && (!room || VIEW_OF[room.id])) return stop(() => exec('go.shell', { name: views[viewNow()] }));
-  if (room) { if (act === 'view.back' && !VIEW_OF[room.id]) stop(leave); return; }
+  if (room) {
+    if (VIEW_OF[room.id]) { if (act === 'view.browser') stop(browser); }
+    else if (act === 'view.back') stop(leave);
+    return;
+  }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
@@ -1357,6 +1401,8 @@ const settle = () => {
 addEventListener('pointercancel', e => { if (e.pointerType === 'touch') { gliding = true; clearTimeout(resting); resting = 0; } }, true);
 // (a finger put down again: the last one was let go of, whatever became of what it was on)
 addEventListener('pointerdown', e => {
+  // A drag uses the scale the hand landed on.
+  if (e.target instanceof Element && e.target.closest('.arr .lane')) bars?.still();
   if (!e.isPrimary) return;
   touching = gliding = false;
   clearTimeout(resting);

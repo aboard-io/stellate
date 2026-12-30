@@ -23,6 +23,7 @@ Table: Functions of cube
 | --- | --- |
 | [`cube`](#cube) | Makes a cube and writes its waves into the song as a wave cube. |
 | [`cube_as`](#cube-as) | Makes a cube with a name of your own. |
+| [`cube_shape`](#cube-shape) | Makes one oscillator of the selected track read the cube. |
 | [`play_on`](#play-on) | Makes an oscillator or an LFO of the selected track play the cube. |
 | [`mark`](#mark) | Gives a place in the cube a name. |
 | [`read`](#read) | Returns the wave that the cube gives at a place. |
@@ -106,6 +107,37 @@ GLINT: 4 frames
 ```
 
 See also: [`cube`](lib-cube.md#cube), [`play_on`](lib-cube.md#play-on).
+
+## cube_shape
+
+```text
+cube_shape(c, k)
+```
+
+Makes one oscillator of the selected track read the cube. A single plain oscillator becomes a sound of cubes and keeps its filter and envelopes. `play_on` uses it and also remembers where the cube plays.
+
+Table: Parameters of cube_shape
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `c` | map | The cube, made with `cube` or `cube_as`. |
+| `k` | number | The operator, 0 to 3. |
+
+Errors: A message to replace the sound when the track's sound is of another kind. The sound stays as it is.
+
+```spl alone
+use "cube"
+track.select track=2
+let c = cube_as("GLINT", "wave", [2], ["sine", "saw"])
+cube_shape(c, 0)
+say song.tracks[2].patch.ops[0].type
+```
+
+```result
+TABLE
+```
+
+See also: [`play_on`](lib-cube.md#play-on), [`op.shape`](cmd-op.md#op-shape).
 
 ## play_on
 

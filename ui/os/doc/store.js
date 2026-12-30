@@ -246,7 +246,7 @@ function singLimit(s) {
 }
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
-  if (o.source === 'remote') return Doc.dispatch([O.set([],song)], { source:'remote', history:false });
+  if (o.source === 'remote') return Doc.receive([O.set([],song)]);
   let s;
   try { s = S.migrate(song); }
   catch (e) {
@@ -259,13 +259,19 @@ Doc.load = (song, o = {}) => {
   if (errors.length) return refuse(o, O.set([], s), errors);
   const problem = singLimit(s);
   if (problem) { Doc.onRefused?.(problem); return false; }
-  if (o.undoable && M.song) return Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+  if (o.undoable && M.song) {
+    const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
+    if (!opened) forget();
+    return opened;
+  }
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   trial = null;
   if (look && !taking) drop();
   if (!away) open = null;
+  S.openSounds(s);
   put(s);
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
+  blocked = null;
   ++Doc.loads; ++songs; shared = false;
   changed('load'); return true;
 };
@@ -297,31 +303,16 @@ function ownStep(was, ops, inv) {
 // when applied.
 Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
 
-// Reconstruct loads at whole sound boundaries after the wire copy. A
-// snapshot and a song.load both replace the song. Neither skips checkRemote.
-/** @param {unknown} value */
-function patch(value) {
-  const ops = O.get(value,['ops']);
-  return typeof O.get(value,['name']) === 'string' && (typeof O.get(value,['instrument','id']) === 'string' ||
-    Array.isArray(ops) && ops.length === 4 && ops.every(op => typeof op?.type === 'string'));
-}
-Doc.receive = (ops,label) => dispatch(O.clone(ops).map(op => {
-  if (op?.op !== 'set' || !Array.isArray(op.path)) return op;
-  const {path:p, value:v} = op;
-  if (!p.length) return O.replaceSound(p,v);
-  if (p[0] !== 'tracks' || !Number.isInteger(p[1])) return op;
-  if (p.length === 3 && p[2] === 'sounds' && Array.isArray(v)) {
-    // A saved bank can contain older, compact patches. Only the slot
-    // exchanged with the front needs to carry a complete sound.
-    const before = O.get(M.song,p);
-    if (v.every((s,i) => O.equal(s,before?.[i]) ||
-        (s?.patch || s?.kit) && (!s.patch || patch(s.patch)) && (!s.kit || Array.isArray(s.kit) && s.kit.every(patch))))
-      return O.replaceSound(p,v);
-  }
-  const one = p.length === 3 && p[2] === 'patch' || p.length === 4 && p[2] === 'kit' && Number.isInteger(p[3]);
-  const kit = p.length === 3 && p[2] === 'kit';
-  return (one && patch(v) || kit && Array.isArray(v) && v.every(patch)) ? O.replaceSound(p,v) : op;
-}), {source:'remote', history:false, label});
+// JSON carries no authority. Rebuild each set through the same boundary
+// check as local loaders. The schema checks the sound in its song.
+Doc.receive = (ops,label = 'EDIT') => {
+  if (!Array.isArray(ops)) return false;
+  try {
+    const edits = O.clone(ops).map(op => op?.op === 'set' && Array.isArray(op.path)
+      ? O.replaceSound(op.path,op.value) : op);
+    return dispatch(edits,{source:'remote', history:false, label});
+  } catch { return false; }
+};
 
 /** @param {Op[]} ops @param {DispatchOpts} o @returns {boolean} */
 function dispatch(ops, o) {
@@ -347,7 +338,7 @@ function dispatch(ops, o) {
   // rack unit. Check again only if the rules produced another song.
   const received = d;
   if (o.source === 'remote' && ops[0]) {
-    const errs = S.checkRemote(d,M.song,ops);
+    const errs = S.checkRemote(d,M.song);
     if (errs.length) return refuse(o,ops[0],errs);
   }
   if (o.source !== 'engine') for (const f of Doc.rules) {
@@ -357,7 +348,7 @@ function dispatch(ops, o) {
     ops = ops.concat(more);
   }
   if (d !== received && o.source === 'remote' && ops[0]) {
-    const errs = S.checkRemote(d,M.song,ops);
+    const errs = S.checkRemote(d,M.song);
     if (errs.length) return refuse(o,ops[0],errs);
   }
   if (d.sections !== M.song.sections || d.scenes !== M.song.scenes || d.tracks !== M.song.tracks) {
@@ -389,6 +380,7 @@ function dispatch(ops, o) {
   // (what was tried is written now after all, and nobody was told of it)
   else if (base && !trial && was !== base) others = O.diff(base, was).concat(ops);
   if (recorded.length) {
+    blocked = null;
     const top = history[history.length - 1];
     if (o.merge && top && !look && top.merge === o.merge) goesOn(top, recorded, step);
     else others = record({ label: o.label || 'EDIT', ops: recorded, inv: step, merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
@@ -779,6 +771,7 @@ const replay = ops => { if (ops.some(whole)) ++songs; put(O.applyAll(M.song, ops
 // but keep the redo branch that existed before the first command.
 Doc.cancelRun = (from, redo) => {
   if (from<0 || from>=history.length) return;
+  blocked=null;
   // (a step of the run may have kept what a room took. That goes too, and the room takes it again)
   without(() => {
     const {ops,inv}=takeRun(from);
@@ -846,16 +839,39 @@ Doc.provisional = () => {
 function clear(there, back) {
   if (!shared) return true;
   try { if (O.equal(O.applyAll(O.applyAll(M.song, there), back), M.song)) return true; } catch { /* its place is not there any more */ }
-  Doc.onRefused?.('Somebody else has changed this since. It stays as it is');
   return false;
+}
+/** @type {HistoryEntry | null} the step that was refused last */
+let blocked = null;
+/** @type {WeakSet<HistoryEntry>} the steps that made something which a step put aside may still use: they stay */
+const stays = new WeakSet();
+const parts = (/** @type {Op} */ op) => op.path[0] === 'micro' || op.path[0] === 'tables';
+/** The last step of LIST that can be taken, or null. One that somebody else has written over is refused, and stays. Asked again
+ *  at once, it is put aside for the one before it: but not a step that moves the places of the others
+ *  @param {HistoryEntry[]} list @param {(e: HistoryEntry) => boolean} can */
+function lastOf(list, can) {
+  const goes = (/** @type {HistoryEntry} */ e) => can(e) && !(list === history && stays.has(e));
+  const passable = (/** @type {HistoryEntry} */ e) => e.ops.every(op => parts(op) || op.op === 'set' && op.path.length);
+  let e = list.at(-1);
+  if (e && e === blocked && list.length > 1 && !goes(e) && passable(e)) {
+    list.pop();
+    if (list === history) for (const h of history) if (h.ops.some(parts)) stays.add(h);
+    e = list.at(-1);
+  }
+  blocked = null;
+  if (!e || goes(e)) return e || null;
+  blocked = e;
+  const more = passable(e) && list.length > 1 ? '. Again: the step before it' : '';
+  Doc.onRefused?.('Somebody else has changed this since. It stays as it is' + more);
+  return null;
 }
 Doc.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
   if (!history.length) return null;
   return without(() => {
-    const e = history.at(-1);
-    if (!e || !clear(e.inv, e.ops)) return null;
+    const e = lastOf(history, x => clear(x.inv, x.ops));
+    if (!e) return null;
     history.pop();
     replay(e.inv);
     future.push(e);
@@ -869,8 +885,8 @@ Doc.redo = () => {
   Doc.sync();
   if (!future.length) return null;
   return without(() => {
-    const e = future.at(-1);
-    if (!e || !clear(e.ops, e.inv)) return null;
+    const e = lastOf(future, x => clear(x.ops, x.inv));
+    if (!e) return null;
     future.pop();
     replay(e.ops);
     history.push(e);
@@ -882,7 +898,7 @@ Doc.redo = () => {
 };
 Doc.canUndo = () => history.length > 0;
 Doc.canRedo = () => future.length > 0;
-Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; };
+Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; blocked = null; };
 // the engine's edits: host automation and the pattern playing (no undo step), recorded notes (one)
 Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', history: !!label, source: 'engine' });
 // the engine's song (after recording or slicing): the difference, as ops

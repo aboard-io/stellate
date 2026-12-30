@@ -420,7 +420,11 @@ function bring(c, k) {
 /** what a clip's button hears of the hand @param {Clip} c @param {() => void} open @param {boolean} on it is the one that is chosen */
 const hears = (c, open, on) => ({
   onpointerdown: e => { down = c.t + '.' + c.from; press(e, c, e.currentTarget); },
-  onpointermove: e => { if (!P.dragging && e.pointerType !== 'touch') e.currentTarget.style.cursor = endAt(e, e.currentTarget) ? 'ew-resize' : ''; },
+  onpointermove: e => {
+    const el = e.currentTarget;
+    if (!P.dragging && e.pointerType !== 'touch' && !el.closest('.zooming'))
+      el.style.cursor = endAt(e, el) ? 'ew-resize' : '';
+  },
   // (where there is no double click, and at the keyboard, what is chosen already is opened)
   onclick: e => {
     if (wasDragged()) return;

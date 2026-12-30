@@ -6,7 +6,7 @@ import { glass } from './glass.mjs';
 for (const mod of [6, 7.5]) {
   const g = glass(['ui/kit/plain.js', 'ui/daw-grid.js'], {
     S88Controls: { gather: list => list }, S88L10n: { t: k => k }, innerHeight: 800,
-    getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', paddingTop: '0', paddingBottom: '0', getPropertyValue: () => mod + 'px' })
+    getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', paddingTop: '0', paddingBottom: '0', getPropertyValue: (/** @type {string} */ key) => key === '--mod' ? mod + 'px' : '' })
   });
   const { h } = g.win.S88Plain, grid = g.win.S88DawGrid({ U: { open: new Set() } });
   const strip = units => {

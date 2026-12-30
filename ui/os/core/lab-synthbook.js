@@ -167,7 +167,7 @@ const mount = (song, t, built, p = page(), v = sheet(st(), p)) => {
     const kit = root.S88L.loadPresets('kits').find((/** @type {{name: string}} */ k) => k.name === p.kit);
     if (!kit) throw new Error('The drum machine could not be read');
     ops = [O.set(['tracks', t, 'mode'], 3),
-      O.replaceSound(['tracks', t, 'kit'], Store.clone(kit.kit)),
+      O.replaceSound(['tracks', t, 'kit'], Store.clone(kit.kit).map(M.patch)),
       O.replaceSound(['tracks', t, 'patch'], M.patch({ name: nameOf(p) }))];
     if (tr.host) ops.push(O.set(['tracks', t, 'host'], null));
   }

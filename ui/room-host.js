@@ -127,6 +127,14 @@ async function open(id, el, up) {
   // (the keys are the room's from the start, not after the first click in it, unless something is being typed on the page)
   if (!document.hasFocus() && !up.document.activeElement?.matches('input, textarea, select, [contenteditable]')) root.focus();
   // (a key pressed in here is not heard by the page: undo, Space and Escape are handed on when nothing in the room has used them)
+  // (the library lies over the Room and Canvas: Escape puts it away before it is anything else's)
+  const under = id === 'room' || id === 'lab:handwriting';
+  root.addEventListener('keydown', e => {
+    if (!under || e.key !== 'Escape' || !up.document.body.classList.contains('library-over')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    up.S88C?.exec('go.side', { on: false });
+  }, true);
   let over = false; root.addEventListener('keydown', () => { over = !!document.querySelector('dialog[open], .pl-pop, .raw-modal, .raw-deep-menu, .popover-backdrop'); }, true);
   root.addEventListener('keydown', e => {
     const on = e.target.closest ? e.target : document.body; if (e.defaultPrevented || on.closest('textarea, select, [contenteditable], input:not([type=range]):not([type=checkbox]):not([type=radio])')) return;
@@ -137,6 +145,7 @@ async function open(id, el, up) {
       g.paint();
     }
     else if (id === 'room' && up.S88Keymaps?.match(e) === 'view.toggleMap') { e.preventDefault(); page.go('map'); }
+    else if (under && up.S88Keymaps?.match(e) === 'view.browser') { e.preventDefault(); up.S88C?.exec('go.side'); }
     else if (e.key === 'Escape' && !over && id !== 'room') { e.preventDefault(); page.leave(); }
     else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) {
       e.preventDefault();

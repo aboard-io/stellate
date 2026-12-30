@@ -703,8 +703,9 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
   const original = O.clone(M.song);
   const track = original.tracks[0];
   assert.ok(track);
-  Object.assign(track, { mode: 4, clips: [{ media: 1 }], comps: [{ take: 1 }] });
-  W.S88Doc.load(original);
+  const comp = { id:'comp', lanes:[{media:1}], parts:[{lane:0,q:0}] };
+  Object.assign(track, { mode: 4, clips: [{ media: 1 }], comps: [comp] });
+  assert.ok(W.S88Doc.load(original));
   const audio = JSON.stringify(M.song);
   /** @type {string[]} */ const notices = [];
   const say = W.S88Host.say;

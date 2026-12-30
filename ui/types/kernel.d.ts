@@ -95,6 +95,15 @@ interface Pattern {
 interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare' | 'drawn' | 'chalk'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
 /** a clip in a pattern that was written for one part, and where it is in its own music (os/doc/cells.js) */
 interface Span { s: number; len: number; name?: string; on?: number; more?: number; at?: number; loop?: number; src?: number; plays?: number; stop?: number; nat?: number; rest?: number; of?: number; die?: number[]; mute?: number[] }
+/** Sound-bearing fields shared by tracks, bank entries and rack units. */
+interface SoundSlot {
+  mode?: number;
+  patch?: Patch | null | undefined;
+  kit?: Patch[] | null;
+  sounds?: SoundSlot[];
+  layers?: SoundSlot[];
+  units?: Record<string,SoundSlot>;
+}
 interface Sound { name: string; patch?: any; kit?: any[] | null; layers?: { patch: Patch | null | undefined }[] }
 interface LossRoute {
   slit?:number; contrast?:number; filmRate?:number; weave?:number; grain?:number; dust?:number;
@@ -327,7 +336,7 @@ interface S88DocApi {
   load(song: SongData | RawSong | string, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
-  receive(ops: Op[], label: string): boolean;
+  receive(ops: Op[], label?: string): boolean;
   seal(): void;
   /** a gesture under one hand: the step it began after, and everything since made one step */
   settle(ops: Op[], step?: HistoryEntry): boolean;
@@ -535,8 +544,10 @@ interface S88SchemaApi {
   /** the same, of a song that nobody writes in: only what is new in it is looked at */
   holds(s: SongData | RawSong): string[];
   validate(song: SongData | RawSong): string[];
+  /** The answer forgets the sounds that this song added. */
+  openSounds(song: Song, keep?: boolean): () => void;
   checkOp(doc: SongData, op: Op, start?: SongData): string[];
-  checkRemote(next: Song, prev: Song, ops?: readonly Op[]): string[];
+  checkRemote(next: Song, prev: Song): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;

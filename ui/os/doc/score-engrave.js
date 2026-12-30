@@ -2050,6 +2050,8 @@ function measureWindow(/** @type {unknown[]} */ staves, /** @type {ScoreRenderOp
     const plan = layout(staves, systemOptions(bars));
     if (!plan?.vertical[0]) return null;
     return { height: plan.totalHeight * plan.k, gapAfter: plan.sp * plan.k * 3.2,
+      beamed: plan.vertical[0].rows.some(row =>
+        row.stems.some(line => line.some(stem => stem.joined))),
       tops: plan.vertical[0].rows.map(r => r.y * plan.k) };
   });
 }
