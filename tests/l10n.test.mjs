@@ -36,7 +36,7 @@ for (const page of ['index.html']) {
   }
 }
 
-function view(setting, without = []) {
+function view(setting, without = [], extraEn = '') {
   const html = {};
   const storage = {
     getItem: k => k === 's88.lang' ? setting : null,
@@ -52,6 +52,11 @@ function view(setting, without = []) {
     // This fixture has only the English script, even when translations are installed.
     if (file.endsWith('/catalog.js')) for (const code of codes) {
       if (code !== 'en') context.S88Catalog[code].words = false;
+    }
+    if (extraEn && file.endsWith('/catalog-en.js')) {
+      /** @type {{ en?: string[] } | undefined} */
+      const words = Object(Reflect.get(context, 'S88Words'));
+      if (words?.en) words.en.push(extraEn);
     }
   }
   return { html, storage, api: context.S88L10n, labels: context.S88MusicLabels };
@@ -77,6 +82,24 @@ const input = api.el(element(), 'video-room-find');
 assert.equal(input.placeholder, 'Find');
 assert.equal(input['aria-label'], 'Find footage');
 assert.equal(input.textContent, 'icon');
+
+// Dedicated combined value + .title + .aria-label fixture, including partial locale fallback.
+{
+  /** @type {{ languages: { es: { files: string[] } }; el(e: object, id: string): { textContent: string; title: string; 'aria-label': string }; setLang(c: string): void; missing: Map<string, number> }} */
+  const combined = Object(view('en', [], 'test-fit = Fit\n    .title = Fit the song in view\n    .aria-label = Fit view\n').api);
+  combined.languages.es.files = [
+    'test-fit = Ajustar\n    .title = Ajustar la canción\n',
+  ];
+  const fit = combined.el(element(), 'test-fit');
+  assert.equal(fit.textContent, 'Fit');
+  assert.equal(fit.title, 'Fit the song in view');
+  assert.equal(fit['aria-label'], 'Fit view');
+  combined.setLang('es');
+  assert.equal(fit.textContent, 'Ajustar');
+  assert.equal(fit.title, 'Ajustar la canción');
+  assert.equal(fit['aria-label'], 'Fit view');
+  assert.equal(combined.missing.get('es/test-fit.aria-label'), 1);
+}
 const table = api.table(() => [api.t('app-play')]);
 const changes = [];
 const off = api.onChange(code => changes.push(code));
@@ -232,6 +255,42 @@ console.log('l10n: English patterns, web view, language changes, Intl and source
   const button = "const button = (id, label) => h('button', { 'data-k': id }, label); button('keep', 'Keep it now')";
   assert.ok(!scan('weather.js', button).found.some(x => x.text === 'keep'));
   assert.ok(scan('weather.js', "const button = label => h('button', {}, label); button('Keep')").found.some(x => x.text === 'Keep'));
+  // L3: if the first parameter is used in BOTH data-k and a display child, do NOT exempt it.
+  assert.ok(scan('weather.js', "const button = label => h('button', { 'data-k': label }, label); button('Keep')").found.some(x => x.text === 'Keep'));
+  // L3: fromKey with literal IDs is validated; concat follows all concatenated arrays.
+  const fk = scan('daw-x.js', "window.S88L10n.fromKey('missing-id');");
+  assert.deepEqual(fk.uses.map(x => x.id), ['missing-id']);
+  assert.match(validate(messages(['other = Other']), fk.uses).join(), /Missing missing-id/);
+  assert.deepEqual(ids("['one-a'].concat(['one-b']).map(k => msg(k))"), ['one-a', 'one-b']);
+}
+
+// L4 & L6: no exempted visible font errors or Steps, standalone tray resolves Fluent labels, demo.html loads Fluent first.
+{
+  const dataTxt = fs.readFileSync(new URL('../tools/l10n-data.txt', import.meta.url), 'utf8');
+  assert.ok(!dataTxt.includes('"Using Bravura for "'), 'font fallback error must not be exempted in l10n-data.txt');
+  assert.ok(!dataTxt.includes('synthbook-pages.js\t"Steps"'), 'Steps must not be exempted in l10n-data.txt');
+  const demoHtml = read('room/hud/demo.html');
+  assert.ok(demoHtml.indexOf('lib/l10n/fluent.js') > 0 && demoHtml.indexOf('lib/l10n/index.js') < demoHtml.indexOf('tray.js'),
+    'room/hud/demo.html must load Fluent and its catalog before tray.js');
+  const trayCtx = vm.createContext({ console, require: createRequire(new URL('../ui/room/hud/tray.js', import.meta.url)) });
+  trayCtx.window = trayCtx;
+  vm.runInContext(read('room/hud/tray.js'), trayCtx, { filename: 'room/hud/tray.js' });
+  /** @type {{ SECTIONS: Array<{ label: string }> }} */
+  const trayApi = Object(Reflect.get(trayCtx, 'S88HudTray'));
+  const labelsOut = trayApi.SECTIONS.map(s => s.label);
+  assert.ok(labelsOut.includes('Add') && labelsOut.includes('Rooms') && labelsOut.includes('Mix'),
+    'standalone Node tray must localize labels, got: ' + JSON.stringify(labelsOut));
+  assert.ok(!labelsOut.some(s => /^(hud-|room-kind-|desk-)/.test(s)), 'no raw Fluent keys in tray SECTIONS');
+}
+
+// L2: design does not depend on presets/engine, hw-controls does not touch S88Doc, racks does not touch S88Spl.
+{
+  /** @type {{ products: { design: { uses: string[] } } }} */
+  const prod = JSON.parse(fs.readFileSync(new URL('../products/products.json', import.meta.url), 'utf8'));
+  assert.ok(!prod.products.design.uses.includes('presets') && !prod.products.design.uses.includes('engine'),
+    'design.uses must not include presets or engine');
+  assert.doesNotMatch(read('hw-controls.js'), /\bS88Doc\b/, 'hw-controls.js must use shared undo interface, not S88Doc');
+  assert.doesNotMatch(read('os/core/racks.js'), /window\.S88Spl\b/, 'os/core/racks.js must use shared SPL interface, not window.S88Spl');
 }
 
 // A name in less and less room: whole, then shorter, then none, and never with dots.

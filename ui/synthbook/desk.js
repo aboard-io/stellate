@@ -16,7 +16,7 @@
 // If the engine cannot play a thing, nothing sounds. No oscillator, sample or other sound ever stands in for it.
 (function (root) {
 'use strict';
-const msg = root.S88L10n.t;
+const msg = (/** @type {string} */ id, /** @type {Record<string, string | number>} */ vars = {}) => (root.S88L10n ? root.S88L10n.t(id, vars) : id);
 const L = () => root.S88L, Play = () => root.S88SynthbookPlay;
 /** @param {string} path */
 const read = async path => {

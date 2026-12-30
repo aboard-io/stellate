@@ -30,16 +30,25 @@ export function compare(old, now) {
   return [...delta].filter(([, count]) => count !== 0);
 }
 
-/** In a checkout, prevent adding raw text to the exception file along with the source.
+// Hard caps on both exception lists so neither can grow.
+const MAX_KNOWN = 259;
+const MAX_DATA = 408;
+
+/** In a checkout, prevent adding raw text to either exception list along with the source.
  * A source archive or a first checkout may have no committed list.
- * @param {string[]} current */
-function checkGrowth(current) {
-  const previous = spawnSync('git', ['show', 'HEAD:tools/l10n-known.txt'], {
+ * @param {string[]} current @param {'l10n-known.txt' | 'l10n-data.txt'} file @param {number} cap */
+function checkGrowth(current, file, cap) {
+  if (current.length > cap) problem(file + ' exceeds cap (' + current.length + ' > ' + cap + ')');
+  const previous = spawnSync('git', ['show', 'HEAD:tools/' + file], {
     cwd: new URL('../', import.meta.url), encoding: 'utf8'
   });
   if (previous.status !== 0) return;
-  for (const [key, n] of compare(lines(previous.stdout), current)) {
-    if (n > 0) problem('Cannot add to known list ' + key);
+  /** @param {string[]} list */
+  const norm = list => list.filter(l => !l.startsWith('#')).map(l => l.replace(/\bSTELLATE 88\b|\bStellate 88\b/g, 'Stellate'));
+  const prev = norm(lines(previous.stdout)), cur = norm(current);
+  if (cur.length > prev.length) problem('Cannot grow ' + file + ' (' + cur.length + ' > ' + prev.length + ')');
+  for (const [key, n] of compare(prev, cur)) {
+    if (n > 0) problem('Cannot add to ' + file + ' ' + key);
   }
 }
 
@@ -213,8 +222,10 @@ async function run(command) {
     if (code !== 'en') translation(code, originals, messages(lang.files)).forEach(problem);
   }
   const old = lines(fs.readFileSync(baseline, 'utf8'));
-  checkGrowth(old);
-  const kept = new Set(lines(fs.readFileSync(data, 'utf8')).filter(l => !l.startsWith('#')));
+  checkGrowth(old, 'l10n-known.txt', MAX_KNOWN);
+  const keptLines = lines(fs.readFileSync(data, 'utf8')).filter(l => !l.startsWith('#'));
+  checkGrowth(keptLines, 'l10n-data.txt', MAX_DATA);
+  const kept = new Set(keptLines);
   const now = known(found);
   for (const key of kept) if (!now.includes(key)) problem('Remove from data list ' + key);
   for (const [key, n] of compare(old, now.filter(key => !kept.has(key)))) {

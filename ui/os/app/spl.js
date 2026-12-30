@@ -1461,13 +1461,17 @@ const macroKey = (/** @type {string} */ name) => {
   return A.macroNames().find(x => x.toLowerCase() === low) || '';
 };
 A.splFind = name => {
-  const n = String(name || '').trim().toLowerCase().replace(/\.spl$/, ''); if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/.test(n)) return '';
+  const raw = String(name || '').trim().replace(/\.spl$/i, ''), n = raw.toLowerCase();
+  if (n.startsWith('macros/')) {
+    const found = macroKey(raw.slice(7));
+    return found ? 'macros/' + found : '';
+  }
+  if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/.test(n)) return '';
   const [kind, b] = n.includes('/') ? n.split('/') : ['', n], a = kind === 'lib' ? 'libraries' : kind;
   if (a==='wipes' && A.wipePath(parseInt(b,10))===n) return n;
   if (installedPixel(n) || backdropAt(n)) return n;
   if (n === 'pictures/current' && A.motion.scene(M.song)?.panel?.src) return n;
   if (n === 'transitions/current' && M.song.sections[U.arrange.at]?.transition?.steps) return n;
-  if (a === 'macros' && macroKey(b)) return n;
   if (a === 'genres') return n;
   for (const k of SHIPPED) if ((!a || k.kind === a) && k.files.includes(b)) return pathOf(k.kind, b);
   return a ? '' : 'genres/' + b;

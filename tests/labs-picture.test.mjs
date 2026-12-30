@@ -219,4 +219,134 @@ for(const type of Object.keys(loaded)) {
     assert.ok(/fs-(grid|floor|note)/.test(q.class||'') || Number(q.opacity)<.35,type+' unsafe rect for 3D desk: '+attrs);
   }
 }
-console.log('ok   scientific framing, small thumbnails, and 3D desk rect safety for all 10 Labs');
+
+// 1. Delay FB prints real units (0..95%), not normalized 0..100%.
+{
+  const x=M.insert({type:'DELAYLAB'}), sheet=F.sheetOf(x,M.song);
+  const shape=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100});
+  assert.match(shape.look(366,224,'').html,/>[^<]*FB 24%/,'default Delay FB should format val(1)=24%');
+  x.p[1]=100;
+  assert.match(shape.look(366,224,'').html,/>[^<]*FB 95%/,'max Delay FB should format val(1)=95%');
+}
+
+// 2. Badges key to actual parameter IDs: EVEN lights EVEN on Fuzz/Filter (never 2×), not on Limit.
+for(const type of ['FUZZLAB','FILTERLAB','LIMITLAB']) {
+  const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
+  const m=sheet.lab.matrix;
+  x.p[m-3]=100; x.p[m-2]=100;
+  const html=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100}).look(366,224,'').html;
+  assert.doesNotMatch(html,/>2×</,type+' must never light 2× for EVEN');
+  assert.match(html,/>SAFE</,type+' SAFE badge');
+  if(type==='LIMITLAB') assert.doesNotMatch(html,/>EVEN</,'LIMITLAB must not show EVEN badge');
+  else assert.match(html,/>EVEN</,type+' EVEN badge');
+}
+
+// 3. Filter Notch readout reflects the notch's own response at cutoff, not resonance-only gain;
+//    Limit identifies its synthetic input curve as a reference curve.
+{
+  const x=M.insert({type:'FILTERLAB'}), sheet=F.sheetOf(x,M.song);
+  x.p[9]=Math.round(4*100/57); // KIND1 = Notch (id=4)
+  x.p[14]=100; // 100% wet
+  const notchFull=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100}).look(366,224,'').html;
+  assert.match(notchFull,/lab-read[^>]*>[^<]*−∞ dB/,'100% wet notch readout should show −∞ dB');
+  x.p[14]=50; // 50% wet -> 0.5 gain -> -6.0 dB
+  const notchHalf=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100}).look(366,224,'').html;
+  assert.match(notchHalf,/lab-read[^>]*>[^<]*−6\.0 dB/,'50% wet notch readout should show −6.0 dB');
+
+  const lx=M.insert({type:'LIMITLAB'}), lsheet=F.sheetOf(lx,M.song);
+  const lhtml=B.shape({sheet:lsheet,p:()=>lx.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100}).look(366,224,'').html;
+  assert.match(lhtml,/class="fs-in lab-ref"/,'Limit reference pulse must carry lab-ref class');
+  assert.match(lhtml,/>REF</,'Limit reference pulse must be visibly tagged REF');
+}
+
+// 4. All 10 Labs fit their header titles, readouts, and badges at 320×210 with zero measured overlap.
+for(const type of Object.keys(loaded)) {
+  const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
+  if(type!=='LOOPLAB') {
+    const m=sheet.lab.matrix;
+    x.p[m-3]=100; x.p[m-2]=100;
+    if(type==='LIMITLAB') { x.p[m+97]=100; x.p[m+98]=90; }
+  }
+  /** @type {string} */
+  const html=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100}).look(320,210,'').html;
+  /** @type {Array<{ text: string; y: number; x0: number; x1: number }>} */
+  const boxes=[];
+  /** @type {Array<[number, number]>} */
+  const stack=[[0,0]];
+  for(const m of html.matchAll(/<g\b([^>]*)>|<\/g>|<text\b([^>]*)>([^<]*)<\/text>/g)) {
+    if(m[0]==='</g>') { if(stack.length>1) stack.pop(); continue; }
+    const top=stack[stack.length-1]||[0,0];
+    if(m[1]!=null) {
+      const tr=/transform="translate\(([\d.-]+)\s+([\d.-]+)\)"/.exec(m[1]);
+      stack.push(tr?[top[0]+Number(tr[1]),top[1]+Number(tr[2])]:[top[0],top[1]]);
+      continue;
+    }
+    const attrStr=m[2]||'';
+    const attrs=Object.fromEntries([...attrStr.matchAll(/([\w-]+)="([^"]*)"/g)].map(a=>[a[1]||'',a[2]||'']));
+    const [ox,oy]=top;
+    const y=Number(attrs.y)+oy;
+    if(y>30 && oy===0) continue;
+    const cls=attrs.class||'', text=m[3]||'';
+    const size=cls.includes('lab-tag')?8.5:9.5;
+    const tracking=cls.includes('lab-hdr')?.08:cls.includes('lab-tag')?.05:.01;
+    const w=B.measureText(text,size,tracking);
+    const ax=Number(attrs.x)+ox, anchor=attrs['text-anchor']||'start';
+    const x0=anchor==='end'?ax-w:anchor==='middle'?ax-w/2:ax;
+    const x1=x0+w;
+    assert.ok(x0>=0 && x1<=320.5,`${type} header "${text}" overflows 320px: [${x0.toFixed(1)}, ${x1.toFixed(1)}]`);
+    boxes.push({text,y,x0,x1});
+  }
+  for(let i=0;i<boxes.length;i++) for(let j=i+1;j<boxes.length;j++) {
+    const a=boxes[i], b=boxes[j];
+    if(!a || !b || Math.abs(a.y-b.y)>=10) continue;
+    assert.ok(a.x1<=b.x0+1 || b.x1<=a.x0+1,
+      `${type} header overlap at 320px: "${a.text}" [${a.x0.toFixed(1)},${a.x1.toFixed(1)}] vs "${b.text}" [${b.x0.toFixed(1)},${b.x1.toFixed(1)}]`);
+  }
+}
+
+// 5. EQ spectrum maps Taps.cpp center frequencies (20 Hz..20 kHz, i/95) onto 20 Hz..18 kHz and clips >18 kHz.
+{
+  const x=M.insert({type:'FREQLAB'}), sheet=F.sheetOf(x,M.song);
+  const shape=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100});
+  const bins=new Array(96).fill(-90);
+  const bin1k=Math.round(95*Math.log(1000/20)/Math.log(1000));
+  bins[bin1k]=0; // 1 kHz peak
+  bins[95]=0; // 20 kHz peak (outside 18 kHz EQ axis)
+  const row=[0,0,100,...x.p,...Array(15).fill(0),sheet.lab.count];
+  M.status={mix:{insertNow:[row]}};
+  shape.look(320,210,'');
+  shape.hear('spectrum',{in:bins,out:bins});
+  /** @type {{ live: string }} */
+  const d=shape.look(320,210,'live');
+  const strokeMatch=d.live.match(/class="lab-live"[^>]*d="([^"]+)"/);
+  assert.ok(strokeMatch && strokeMatch[1],'EQ live spectrum stroke must exist');
+  /** @type {Array<[number, number]>} */
+  const pts=[...strokeMatch[1].matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map(m=>[Number(m[1]),Number(m[2])]);
+  const X0=42, w=320-42-28;
+  const maxX=Math.max(...pts.map(q=>q[0]));
+  assert.ok(maxX<=X0+w+0.02,'EQ spectrum must clip at 18 kHz edge X(1)='+(X0+w)+', got '+maxX);
+  assert.ok(Math.abs(maxX-(X0+w))<0.1,'EQ spectrum must reach 18 kHz edge cleanly');
+  const firstPt=pts[0]||[0,0];
+  const peak=pts.reduce((best,q)=>q[1]<best[1]?q:best,firstPt);
+  const expected1k=X0+w*Math.log(1000/20)/Math.log(900);
+  assert.ok(Math.abs(peak[0]-expected1k)<3,`1 kHz peak at x=${peak[0]}, expected ~${expected1k.toFixed(1)}`);
+}
+
+// 6. Playback reuses cached static base and only updates compact live overlay; no .lab-cue sentences in CSS/JS.
+{
+  const x=M.insert({type:'FREQLAB'}), sheet=F.sheetOf(x,M.song);
+  const shape=B.shape({sheet,p:()=>x.p,place:{t:0,slot:0},selected:()=>0,mix:()=>100});
+  const row=[0,0,100,...x.p,...Array(15).fill(0),sheet.lab.count];
+  M.status={mix:{insertNow:[row]}};
+  shape.hear('level',{in:[-18],out:[-12]});
+  const first=shape.look(320,210,'live');
+  shape.hear('level',{in:[-10],out:[-6]});
+  const second=shape.look(320,210,'live');
+  assert.equal(second.base,first.base,'static base SVG must be reused across live frames');
+  assert.notEqual(second.live,first.live,'live overlay must update with new levels');
+  assert.ok(second.live.length<first.base.length/4,'live overlay must stay small compared to full base');
+  const {readFileSync}=await import('node:fs');
+  assert.doesNotMatch(readFileSync('ui/kit/fx-face.css','utf8'),/\.lab-cue\b/,'no .lab-cue sentence banner in CSS');
+  assert.doesNotMatch(readFileSync('ui/kit/fx-labs.js','utf8'),/lab-cue/,'no .lab-cue sentence banner in JS');
+}
+console.log('ok   scientific framing, small thumbnails, 3D desk rect safety, real units, badges, notch, 320px fit, EQ axis, and live reuse for all 10 Labs');

@@ -7,16 +7,90 @@
 // is what was typed. Words found side by side, as they were typed, count for more. Defines S88DocSearch.
 (function (root) {
 'use strict';
-const fold = s => { const t = String(s).toLowerCase(); return /[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t; };
-/** the words of a text, each with where it starts. note.add gives note.add, note and add */
+const fold = s => {
+  const t = String(s).normalize('NFKC').toLowerCase();
+  return /[^\0-\x7f]/.test(t)
+    ? t.normalize('NFD').replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g, '').normalize('NFC')
+    : t;
+};
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const cjkSeg = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter('zh', { granularity: 'word' })
+  : null;
+const WORD_RE = /[\p{L}\p{N}\p{M}#]+(?:[._-][\p{L}\p{N}\p{M}#]+)*/gu;
+/** the words of a text, each with where it starts. note.add gives note.add, note and add. Supports Unicode and CJK scripts. */
+/** @param {string} text */
 function words(text) {
-  const out = [], t = fold(text), re = /[a-z0-9#]+(?:[._-][a-z0-9#]+)*/g; let m;
-  while ((m = re.exec(t))) { out.push([m[0], m.index, m[0].length]); if (/[._-]/.test(m[0])) { let at = m.index; for (const p of m[0].split(/[._-]/)) { out.push([p, at, p.length]); at += p.length + 1; } } }
+  const raw = String(text);
+  /** @type {[string, number, number][]} */ const out = [];
+  let m;
+  WORD_RE.lastIndex = 0;
+  while ((m = WORD_RE.exec(raw))) {
+    const chunk = m[0], base = m.index;
+    if (CJK.test(chunk)) {
+      const fWhole = fold(chunk);
+      if (fWhole) out.push([fWhole, base, chunk.length]);
+      const segs = cjkSeg ? [...cjkSeg.segment(chunk)].filter(s => s.isWordLike) : [];
+      if (segs.length) {
+        for (const s of segs) {
+          const fs = fold(s.segment);
+          if (fs && fs !== fWhole) out.push([fs, base + s.index, s.segment.length]);
+          if (s.segment.length > 2 && CJK.test(s.segment)) {
+            for (let i = 0; i < s.segment.length - 1; ++i) {
+              const bi = fold(s.segment.slice(i, i + 2));
+              if (bi) out.push([bi, base + s.index + i, 2]);
+            }
+          }
+        }
+      } else if (chunk.length > 1) {
+        for (let i = 0; i < chunk.length - 1; ++i) {
+          const bi = fold(chunk.slice(i, i + 2));
+          if (bi) out.push([bi, base + i, 2]);
+        }
+      }
+      continue;
+    }
+    const f = fold(chunk);
+    if (!f) continue;
+    out.push([f, base, chunk.length]);
+    if (/[._-]/.test(chunk)) {
+      let at = base;
+      for (const p of chunk.split(/[._-]/)) {
+        const fp = fold(p);
+        if (fp) out.push([fp, at, p.length]);
+        at += p.length + 1;
+      }
+    }
+  }
   return out;
 }
 const COMMON = new Set('a an and are as at be by for from how i in is it its my of on or that the this to what when where with do does can'.split(' '));
 /** the words asked for: small words count only in a short question: "for loop" */
-function asked(q) { const all = [...new Set((fold(q).match(/[a-z0-9#]+(?:[._-][a-z0-9#]+)*/g) || []))], big = all.filter(w => !COMMON.has(w)); return big.length && all.length > 2 ? big : all; }
+/** @param {string} q */
+function asked(q) {
+  const raw = String(q);
+  /** @type {string[]} */ const all = [];
+  /** @type {Set<string>} */ const seen = new Set();
+  WORD_RE.lastIndex = 0;
+  let m;
+  while ((m = WORD_RE.exec(raw))) {
+    const chunk = m[0];
+    if (CJK.test(chunk)) {
+      const segs = cjkSeg ? [...cjkSeg.segment(chunk)].filter(s => s.isWordLike) : [];
+      if (segs.length > 1) {
+        for (const s of segs) {
+          const fs = fold(s.segment);
+          if (fs && !seen.has(fs)) { seen.add(fs); all.push(fs); }
+        }
+        continue;
+      }
+    }
+    const f = fold(chunk);
+    if (f && !seen.has(f)) { seen.add(f); all.push(f); }
+  }
+  const big = all.filter(w => !COMMON.has(w));
+  return big.length && all.length > 2 ? big : all;
+}
 /** one letter added, dropped, changed or swapped? */
 function near(a, b) {
   if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
@@ -25,7 +99,7 @@ function near(a, b) {
 }
 /** a task is looked for more often than a word of SPL or a line of the reference */
 const FOR = { intro: 1.9, studio: 1.9, composer: 1.6, play: 1.6, modeler: 1.4, shared: 1.4 };
-const stem = w => (w.length > 4 ? w.replace(/(ies|es|s|ing|ed|e)$/, '') : w);
+const stem = w => (w.length > 4 && /^[a-z]+$/.test(w) ? w.replace(/(ies|es|s|ing|ed|e)$/, '') : w);
 
 /** index: ui/docs/index.json; sections: [chapter's place, heading's id, heading, text] */
 function make(index, sections) {
@@ -52,7 +126,7 @@ function make(index, sections) {
       let k = 1; if (heads[n] === whole) k = sections[n][1] ? 3 : 4; else if (heads[n].startsWith(whole + ' ')) k = 1.6; else if (!sections[n][1] && titles[at].includes(whole)) k = 1.8; if (/^index-/.test(d.name)) k *= 0.15; else k *= FOR[d.part] || 1; if (/^lib-/.test(d.name)) k *= 0.75; list.push([n, s * k]); }
     list.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
     // (several words: more, among the best, for a section that has them side by side)
-    if (ask.length > 1) { for (const x of list.slice(0, 80)) { const t = ' ' + fold(sections[x[0]][3]).replace(/[^a-z0-9#._]+/g, ' ') + ' ', i = t.indexOf(' ' + whole); if (i >= 0) x[1] *= 1.7; } list.sort((a, b) => b[1] - a[1] || a[0] - b[0]); }
+    if (ask.length > 1) { for (const x of list.slice(0, 80)) { const t = ' ' + fold(sections[x[0]][3]).replace(/[^\p{L}\p{N}#._]+/gu, ' ') + ' ', i = t.indexOf(' ' + whole); if (i >= 0) x[1] *= 1.7; } list.sort((a, b) => b[1] - a[1] || a[0] - b[0]); }
     const count = list.length;
     return { count, all: most === ask.length, words: [...used], list: list.slice(0, limit).map(([n, s]) => ({ n, at: sections[n][0], id: sections[n][1], head: sections[n][2], title: index[sections[n][0]].title, score: s })) };
   }
@@ -60,8 +134,8 @@ function make(index, sections) {
   function passage(n, q, long = 190) {
     const text = sections[n][3], want = new Set(asked(q).flatMap(w => [...meant(w).keys()])), at = words(text).filter(w => want.has(w[0])).sort((a, b) => a[1] - b[1] || b[2] - a[2]).filter((w, i, l) => !i || w[1] >= l[i - 1][1] + l[i - 1][2] || w[1] > l[i - 1][1] && w[2] > l[i - 1][2]);
     let best = 0, top = 0; for (let i = 0; i < at.length; ++i) { const kinds = new Set(); for (let j = i; j < at.length && at[j][1] < at[i][1] + long - 30; ++j) kinds.add(at[j][0]); if (kinds.size > top) { top = kinds.size; best = i; } }
-    let a = at.length ? Math.max(0, at[best][1] - 40) : 0; if (a) { const stop = text.lastIndexOf('. ', at[best][1]); a = stop >= a - 30 && stop > 0 ? stop + 2 : text.indexOf(' ', a) + 1; }
-    let b = Math.min(text.length, a + long); if (b < text.length) b = Math.max(a + 20, text.lastIndexOf(' ', b)); const out = a ? [['… ', false]] : []; let p = a;
+    let a = at.length ? Math.max(0, at[best][1] - 40) : 0; if (a) { const stop = text.lastIndexOf('. ', at[best][1]); const sp = text.indexOf(' ', a); a = stop >= a - 30 && stop > 0 ? stop + 2 : sp >= 0 && sp < at[best][1] ? sp + 1 : a; }
+    let b = Math.min(text.length, a + long); if (b < text.length) { const sp = text.lastIndexOf(' ', b); if (sp > a + 20) b = sp; } const out = a ? [['… ', false]] : []; let p = a;
     for (const [, i, len] of at) { if (i < p || i + len > b) continue; if (i > p) out.push([text.slice(p, i), false]); out.push([text.slice(i, i + len), true]); p = i + len; }
     out.push([text.slice(p, b) + (b < text.length ? ' …' : ''), false]); return out;
   }

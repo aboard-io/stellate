@@ -246,6 +246,7 @@ interface S88OpsApi {
   remove(path: Path, at: number, n?: number): Op;
   move(path: Path, at: number, n: number, to: number): Op;
   describe(op: Op): string;
+  _spl?: S88SplApi | null;
 }
 
 interface SampleZone {

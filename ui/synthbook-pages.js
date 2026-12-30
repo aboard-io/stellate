@@ -221,7 +221,7 @@ const PAGES = [
         { kind: 'envelope', x: 766, y: 270, w: 288, h: 60, color: '#7b2cbf' },
         { kind: 'filter', x: 446, y: 162, w: 240, h: 102, color: '#c81d4e', get label() { return msg('synthbook-legend-904a-24db-slope'); } },
       ],
-      steps: [{ id: 's960', x: 766, y: 344, w: 288, h: 36, count: 8, color: '#e07a00', label: 'Steps', def: [1, 0, 1, 0, 1, 1, 0, 1] }],
+      steps: [{ id: 's960', x: 766, y: 344, w: 288, h: 36, count: 8, color: '#e07a00', get label() { return msg('synthbook-legend-steps'); }, def: [1, 0, 1, 0, 1, 1, 0, 1] }],
       wires: [
         { x1: 392, y1: 318, x2: 416, y2: 214, bus: 'osc1', color: '#1d6bff' },
         { x1: 716, y1: 214, x2: 740, y2: 224, bus: 'filter', color: '#c81d4e' },

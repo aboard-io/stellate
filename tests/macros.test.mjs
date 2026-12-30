@@ -361,7 +361,7 @@ const compMacro = stop('PickLane0');
 assert.match(compMacro, /let chosen_comp = here\.comp/);
 assert.match(compMacro, /id=chosen_comp/);
 
-// song.name, pattern.clear, and song.edit (setter resolution + raw fallback)
+// song.name, pattern.clear, and song.edit (setter resolution + raw fallback with track substitution)
 C.front({ track: other });
 press('macro.start');
 press('song.name', { value: 'MACRO SONG' });
@@ -373,12 +373,24 @@ assert.match(miscMacro, /song\.name value="MACRO SONG"/);
 assert.match(miscMacro, /pattern\.clear/);
 assert.match(miscMacro, /track\.level .*value=44|value=level1\.value/);
 assert.match(miscMacro, /song\.edit ops=/);
+assert.match(miscMacro, /"tracks",\s*chosen,\s*"customNote"/, 'song.edit raw fallback substitutes chosen track instead of hardcoded 0');
+C.front({ track: t });
+delete M.song.tracks[0].customNote;
+delete M.song.tracks[t].customNote;
+await replay('MiscEdits', () => {
+  assert.equal(M.song.tracks[t].customNote, 'keep', 'song.edit writes chosen track');
+  assert.equal(M.song.tracks[0].customNote, undefined, 'song.edit does not clobber track 0');
+});
 
-// Choice & boolean parameterization in A.macroQuestions()
+// Choice & boolean parameterization in A.macroQuestions() AND live toggle() execution via controls.spl
 const choiceSrc = 'use "controls"\nlet m = choice("m", "Mode", ["Off", "On"], 1)\nlet k = choice("k", "Kind", ["A", "B", "C"], 2)\nlet b = toggle("b", "Bypass", false)\n';
 const qs = A.macroQuestions(choiceSrc);
 assert.deepEqual(qs.map(q => [q.kind, q.key, q.value]), [['choice', 'm', 1], ['choice', 'k', 2], ['toggle', 'b', false]]);
 assert.deepEqual(qs[0].options, ['Off', 'On']);
+press('macro.edit', { name: 'Toggle Arm', text: 'use "controls"\nlet b = toggle("b", "Arm", true)\nio.track.arm track=here.track value=b.value\n' });
+C.front({ track: other });
+await replay('Toggle Arm', () => assert.equal(M.song.tracks[other].arm, 1));
+await replay('Toggle Arm', () => assert.equal(M.song.tracks[other].arm, 0), { b: false });
 
 // Boolean recording produces a choice question and parses cleanly
 C.front({ track: other });
@@ -387,13 +399,17 @@ press('io.track.arm', { t: other, value: true });
 const armMacro = stop('ArmIt');
 assert.ok(A.macroQuestions(armMacro).some(q => q.kind === 'choice'));
 
-// Saved macros remain visible across console resets (reloads) and A.splOpen('macros/...')
+// Saved macros remain visible across console resets (reloads) and A.splOpen('macros/...') — including names with spaces
 A.consoleReset();
 assert.ok(A.macroNames().includes('FlipClip'));
 assert.equal(A.macroSource('FlipClip'), clipMacro);
 const opened = await A.splOpen('macros/flipclip');
 assert.equal(opened.ok, true);
 assert.equal(opened.src, clipMacro);
+assert.equal(A.splFind('macros/Toggle Arm'), 'macros/Toggle Arm', 'splFind accepts macro names with spaces');
+const openedSpaced = await A.splOpen('macros/Toggle Arm');
+assert.equal(openedSpaced.ok, true);
+assert.match(openedSpaced.src, /toggle\("b"/);
 
 assert.deepEqual(C.argErrors, []);
 console.log('ok   macros');

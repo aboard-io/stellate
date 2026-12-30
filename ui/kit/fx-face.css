@@ -195,17 +195,6 @@
 .ff-lab:not(.inside) .lab { flex:none; height:clamp(300px,48vh,558px) }
 .lab-view { position:relative; min-width:0; background:#f7f9fa; border-radius:6px; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px #ccd5da }
 .ff-lab .lab-view > *, .ff-lab .ff-pic > .fs { position:absolute; inset:0; min-width:0; height:auto }
-.ff-lab .ff-pic:has(.lab-cue) { container:lab-picture / size }
-.ff-lab .lab-cue { display:none }
-@container lab-picture ((min-width:260px) and (min-height:320px)) or ((min-width:350px) and (min-height:260px)) {
-  .ff-lab .ff-pic > .fs { bottom:86px }
-  .ff-lab .lab-cue {
-    display:block; position:absolute; inset:auto 10px 4px; height:84px;
-    box-sizing:border-box; padding:6px 2px; border-top:1px solid var(--pl-line);
-    overflow:auto; font-size:14px; line-height:1.35; color:var(--pl-soft);
-  }
-  .ff-lab .lab-cue strong { display:block; margin-bottom:2px; color:var(--pl-ink) }
-}
 .ff-lab .fs-grip { --tap:45px }
 .lab-motion,.lab-shelf { overflow:auto; padding:6px; display:grid; gap:6px; align-content:start; grid-template-columns:minmax(0,1fr) }
 .lab-motion { --ink:var(--move); --c:var(--move) }

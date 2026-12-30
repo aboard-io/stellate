@@ -320,6 +320,7 @@ interface S88TrueApi {
   units(target: () => { t: number } | null): { said(name: string): Float32Array | null; live?(): boolean; stop(): void };
   wave(target: () => { t: number } | null): { samples(): Float32Array | null; readonly rate: number; stop(): void };
   level(target: () => { t: number } | null): { rms(): number; peak?(): number; stop(): void };
+  setAudio?(a: { context?(): AudioContext | null; masterScope?(): Float32Array | null } | null): void;
   [key: string]: unknown;
 }
 
@@ -452,6 +453,7 @@ interface S88TypeApi {
 
 interface S88TypedApi {
   read(spec: Record<string, unknown>, text: string, fmt: (v: number) => string): number;
+  measure(text: string): { n: number | null; kind?: string; scale: number };
 }
 
 interface S88KeepApi {
@@ -747,6 +749,7 @@ interface S88HwControlsApi {
     put: (values: Record<string, number>, key?: boolean) => void,
     text: (k: string) => string | null,
   ): () => void;
+  setUndo?(u: { mark?(): unknown; gather?(m: unknown): void } | null): void;
   [key: string]: unknown;
 }
 

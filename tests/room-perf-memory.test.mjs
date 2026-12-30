@@ -271,10 +271,36 @@ test('piano look and piano-hand cull off-screen keys with a 2-key margin on narr
   assert(targetCalls.includes(0));
   assert(winCalls.length > 0);
 
-  // On desktop wide viewport: culling clears and all 88 keys submit again.
+  // On desktop wide viewport: culling clears, all 88 keys submit again, and projection breaks early (does not project all 88 keys).
   room.state.w = 1440; room.state.h = 900;
+  let projCalls = 0;
+  const origAt = room.at;
+  room.at = p => { projCalls++; return origAt(p); };
   hand.follow();
   assert.equal(renderSubmitted().keys.length, 88);
+  assert(projCalls < 50, `desktop close follow() should break early instead of projecting all 88 keys (got ${projCalls})`);
+  // On far views (not close to keys): skips the 88-key loop completely (only near() check).
+  projCalls = 0;
+  room.at = (/** @type {number[]} */ p) => { projCalls++; return [720 + (p[2] ?? 0) * 0.5, 450, 0.9]; };
+  hand.follow();
+  room.at = origAt;
+  assert(projCalls <= 4, `far view follow() should skip 88-key projection loop (got ${projCalls})`);
+
+  // Replacing a zoomed piano slot with a non-piano clears look.visibleKeys so the next piano isn't clipped.
+  room.state.w = 390; room.state.h = 844;
+  let currentKind = 'piano';
+  const stand2 = { ...stand, look: (/** @type {string} */ k) => (k === 'piano' ? look : {}) };
+  const hand2 = tablePiano.make({
+    run() {}, says() {}, hush() {}, stand: stand2, room,
+    table: () => ({ chosen: 0, things: [{ slot: 0, kind: currentKind, lies: [], set: { LID: 66.7 } }] }),
+    choose() {}, press() {}, paint() {}, kept() {},
+  });
+  hand2.follow();
+  assert(renderSubmitted().keys.length < 40, 'zoomed piano culls off-screen keys');
+  currentKind = 'drums';
+  hand2.follow();
+  assert.equal(renderSubmitted().keys.length, 88, 'replacing zoomed piano slot clears visibleKeys so next piano renders all 88 keys');
+  hand2.off();
   hand.off();
 });
 
@@ -432,4 +458,67 @@ test('camera-gl and tape-room release transient FBOs and shadow textures on hidd
   assert(env.gl._deleted.textures > texBefore, 'tape-room shadow texture deleted on hidden');
   room.end();
   assert.equal(env.doc.count('visibilitychange'), 0, 'tape-room listener removed on teardown');
+});
+
+test('cutawayBatch slices r.joint rows, renewed does not double-fire, camera-film loads without S88Footage, and hud.off calls labels.end', () => {
+  // C1: cutawayBatch in tape-room.js must slice r.joint rows so cutawayBatch.set never clobbers main batch r.batch
+  const tapeRoomSrc = read('ui/tape-room.js');
+  assert.match(tapeRoomSrc, /cutawayBatch\.set\(only\.map\(r\s*=>\s*\(r\.fixed\s*\|\|\s*r\.joint\s*\?\s*r\.slice\(\)\s*:\s*r\)\)/,
+    'cutawayBatch must slice r.joint rows before set()');
+  // Exercise real tape-batch.js to verify slicing r.joint preserves main batch's r.batch pointer
+  const gl = makeFakeGl();
+  const bCtx = vm.createContext({ console, Math, Float32Array, Uint8Array, Uint16Array, Uint32Array, Map, Set, WeakMap, Object, Array, Number, String });
+  bCtx.window = bCtx;
+  vm.runInContext(read('ui/tape-batch.js'), bCtx, { filename: 'ui/tape-batch.js' });
+  /** @type {{ make(g: unknown): { mesh(m: object): object; set(rows: unknown[], clear: (m: number) => boolean): void } }} */
+  const Batch = Object(Reflect.get(bCtx, 'S88TapeBatch'));
+  const mainB = Batch.make(gl), cutB = Batch.make(gl);
+  const m = mainB.mesh({ v: new Float32Array(24), i: new Uint16Array([0, 1, 2]) });
+  /** @type {unknown[] & { joint?: number; batch?: unknown }} */
+  const jointRow = [m, new Float32Array(16), 20, [1, 1, 1], 1, null, { kind: 'piano', one: 0, id: 1 }];
+  jointRow.joint = 1;
+  mainB.set([jointRow], () => false);
+  const mainTag = jointRow.batch;
+  assert.ok(mainTag, 'main batch tags r.batch');
+  cutB.set([jointRow.slice()], () => false);
+  assert.equal(jointRow.batch, mainTag, 'slicing r.joint keeps main batch tag intact');
+
+  // C5: tape-room renewed fires multiple subscribers once each and supports unsubscribe
+  const env = loadTapeRoom({ coarse: false });
+  /** @type {Map<string, Set<() => void>>} */
+  const cEv = new Map();
+  const canvas = {
+    ...env.canvas,
+    /** @param {string} k @param {() => void} fn */
+    addEventListener(k, fn) { (cEv.get(k) || cEv.set(k, new Set()).get(k))?.add(fn); },
+    /** @param {string} k @param {() => void} fn */
+    removeEventListener(k, fn) { cEv.get(k)?.delete(fn); },
+  };
+  /** @type {{ renewed(fn: () => void): () => void; end(): void }} */
+  const room = Object(env.api.make(canvas));
+  let c1 = 0, c2 = 0;
+  const off1 = room.renewed(() => { c1++; });
+  const off2 = room.renewed(() => { c2++; });
+  for (const fn of cEv.get('webglcontextrestored') || []) fn();
+  assert.deepEqual([c1, c2], [1, 1], 'each renewed callback runs once on webglcontextrestored');
+  off2();
+  for (const fn of cEv.get('webglcontextrestored') || []) fn();
+  assert.deepEqual([c1, c2], [2, 1], 'unsubscribed renewed callback does not fire again');
+  off1();
+  room.end();
+
+  // C2: hud.js off() calls labels.end() and unsubscribes renewed (no manual prev?.() chaining)
+  const hudSrc = read('ui/room/hud/hud.js');
+  assert.match(hudSrc, /const offRenewed\s*=\s*room\?\.renewed\s*\?\s*room\.renewed\(/, 'hud stores renewed unsubscribe handle');
+  assert.doesNotMatch(hudSrc, /const prev = room\.state\.renewed/, 'hud does not manually double-chain room.state.renewed');
+  assert.match(hudSrc, /function off\(\)[\s\S]*offRenewed\?\.\(\);[\s\S]*labels\.end\(\);/, 'hud.off() unsubscribes renewed and calls labels.end()');
+
+  // C4: camera-film.js loads cleanly without S88Footage
+  const cfCtx = vm.createContext({
+    console, setTimeout, clearTimeout, Math, Map, Set, Object, Array, Number, String,
+    document: makeEventTarget(),
+  });
+  cfCtx.window = cfCtx;
+  vm.runInContext(read('ui/room/camera-film.js'), cfCtx, { filename: 'ui/room/camera-film.js' });
+  assert.equal(typeof Object(Reflect.get(cfCtx, 'S88RoomFilm')).film, 'function', 'camera-film loads without S88Footage');
 });

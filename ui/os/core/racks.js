@@ -354,8 +354,21 @@ const why = g => {
 // Every command a rack file uses, on a song of its own: nothing the player has is touched until what it made is mounted.
 // A script that does more (another track's kit) runs whole in SCRIPT on the machine; here it is noted in `other`.
 /** @typedef {{ t: number, graph: MicroGraph, name: string, about?: string, entry?: MicroProg, op: any, patch: Record<string, number>, inserts: string[], len: number, notes: any[], mode?: number }} Built */
+/** @typedef {{ run: (src: string, host: Record<string, unknown>) => Promise<{ ok: boolean, error?: string, line?: number, out?: string[] }>, notesOf: (text: string, drum: unknown) => Array<{ n: number, s: number, l?: number, v?: number, g?: number, a?: number }>, MAX_STEPS_LIVE: number }} SplRunner */
+/** @type {SplRunner | null} */
+let splHost = null;
+/** @param {SplRunner | null} api */
+const setSpl = api => { splHost = api || null; };
+const getSpl = () => splHost || window.S88Ops?._spl || null;
+const needSpl = async () => {
+  if (!getSpl() && window.S88Later?.need) await window.S88Later.need('S88Spl');
+  const api = getSpl();
+  if (!api) throw Error('SPL runtime not registered');
+  return api;
+};
 /** @param {string} src @param {{ lib: (name: string) => any, graph?: MicroGraph }} o */
 const run = async (src, o) => {
+  const spl = await needSpl();
   const built = /** @type {Built[]} */ ([]), other = /** @type {string[]} */ ([]), notesOf = /** @type {Record<number, any>} */ ({});
   let t = 1, tool = 0, reason = ''; const whole = /** @type {Map<Built, { id: string, fx: string[] }>} */ (new Map());
   /** @type {Built | null} */ let b = null;
@@ -382,7 +395,7 @@ const run = async (src, o) => {
     'insert.add': a => { track(a.t != null ? a.t | 0 : t).inserts.push(String(a.type)); },
     'insert.remove': a => { track(a.t != null ? a.t | 0 : t).inserts.splice(a.slot | 0, 1); },
     'pattern.length': a => { track(t).len = clamp(a.value | 0, 1, 256); },
-    'note.add': a => { track(t).notes.push(...window.S88Spl.notesOf(a.notes, track(t).mode === 3 ? [] : null).map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
+    'note.add': a => { track(t).notes.push(...spl.notesOf(a.notes, track(t).mode === 3 ? [] : null).map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
     // the patch
     'design.add': (/** @type {any} */ a) => { const g = b && b.graph, NTs = MC().NODES; if (!g) return false;
       if (!NTs[a.type] || a.type === 'IN' || a.type === 'OUT') { reason = 'No such node'; return false; }
@@ -409,7 +422,7 @@ const run = async (src, o) => {
     'design.setting': a => { if (!b) return false; const d = (b.graph.defaults || [0, 50, 50, 50]).slice(0, 4); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(a.value), 0, 100); b.graph.defaults = d; },
     'design.control': a => { if (!b) return false; /** @type {any} */ const c = b.graph.controls = b.graph.controls || {}; c[a.k] = { label: a.label, group: a.group || '', scale: a.scale || 'linear', low: a.low ?? 0, high: a.high ?? 100, unit: a.unit || '', tip: a.tip || '', order: c[a.k]?.order ?? Object.keys(c).length }; },
   };
-  const result = await window.S88Spl.run(src, { song, here: () => ({ track: t }), steps: window.S88Spl.MAX_STEPS_LIVE, lib: o.lib,
+  const result = await spl.run(src, { song, here: () => ({ track: t }), steps: spl.MAX_STEPS_LIVE, lib: o.lib,
     has: () => true, check: () => [], whyNot: () => reason,
     exec: (/** @type {string} */ id, /** @type {any} */ a) => { reason = '';
       if (!on[id]) { other.push(id); return true; }
@@ -585,6 +598,6 @@ const editOps = (song, at, g, o = {}) => {
 window.S88Racks = { install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
   lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param,
   wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
-  mountOps, rackInserts, useOps, rackAt, editOps,
+  mountOps, rackInserts, useOps, rackAt, editOps, setSpl,
   named, moduleIn, wayOf, setIn, along, hear, why, cordOf, sameJack, clash, cablesAt, takes, grab, plug };
 })();

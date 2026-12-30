@@ -22,9 +22,18 @@
  */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const MIN_TARGET = 44;
-const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
+const fallbackL10n = !root.S88L10n && typeof require === 'function' ? (() => {
+  try { return require('../../lib/l10n/index.js'); } catch { return null; }
+})() : null;
+const msg = (/** @type {string} */ id, /** @type {Record<string, string | number> | undefined} */ args = undefined) => {
+  const api = root.S88L10n || fallbackL10n;
+  return api ? api.t(id, args) : id;
+};
 /** @template {object} T @param {() => T} make @returns {T} */
-const tbl = make => root.S88L10n?.table ? root.S88L10n.table(make) : make();
+const tbl = make => {
+  const api = root.S88L10n || fallbackL10n;
+  return api?.table ? api.table(make) : make();
+};
 
 /** @type {readonly HudTraySection[]} */
 const SECTIONS = tbl(() => [
@@ -82,9 +91,10 @@ const KIND_SHELF = {
 };
 
 /** @type {readonly HudMark[]} */
-const WALL_MARKS = [
-  [0, 'Wood'], [20, 'Plaster'], [40, 'Stone'], [60, 'Felt'], [80, 'Curtain'], [100, 'Glass'],
-];
+const WALL_MARKS = tbl(() => [
+  [0, msg('room-walls-wood')], [20, msg('room-walls-plaster')], [40, msg('room-walls-stone')],
+  [60, msg('room-walls-felt')], [80, msg('room-walls-curtain')], [100, msg('room-walls-glass')],
+]);
 /** @type {readonly string[]} */
 const STYLE_IDS = root.S88Tabletop?.STYLES || ['PHOTO'];
 /** @type {Record<string, string>} */
@@ -121,7 +131,7 @@ const BARS_VALUES = [1, 2, 4, 8, 16, 32, 64];
 /** @type {readonly HudMark[]} */
 const BARS_MARKS = BARS_VALUES.map((n, i) => [Math.round((i / (BARS_VALUES.length - 1)) * 100), String(n)]);
 /** @type {readonly HudMark[]} */
-const FROM_MARKS = [[0, 'Track'], [100, 'Keys']];
+const FROM_MARKS = tbl(() => [[0, msg('hud-from-track')], [100, msg('hud-from-keys')]]);
 
 /** @type {ReadonlyArray<{ id: string; label: string; items: readonly unknown[] }>} */
 const MIX_TABS = tbl(() => [
@@ -437,7 +447,7 @@ function addShelves(T) {
         if ((singer < 3) !== (k.id === 'singer')) return;
         by.get('singers')?.push({
           id:'singer:' + singer, repKind:k.id,
-          title:root.S88L10n.t(singer === 2 ? 'vocal-character-2' : (SINGER_KEY[name.toLowerCase()] || 'vocal-soprano')),
+          title:msg(singer === 2 ? 'vocal-character-2' : (SINGER_KEY[name.toLowerCase()] || 'vocal-soprano')),
           about:k.about || '', size:k.size, faces:k.faces, playable:true,
           command:'room.add', args:{kind:k.id,singer}
         });
@@ -623,7 +633,7 @@ function roomControls(tableState, extras = {}) {
     {
       id: 'from', name: msg('hud-plays-from'), type: 'choice', marks: FROM_MARKS,
       value: fromKeys ? 100 : 0, def: 0, min: 0, max: 100,
-      shown: fromKeys ? 'Keys' : 'Track', command: 'room.from',
+      shown: fromKeys ? (FROM_MARKS[1]?.[1] ?? '') : (FROM_MARKS[0]?.[1] ?? ''), command: 'room.from',
     },
     {
       id: 'bars', name: msg('hud-loop-bars'), type: 'choice', marks: BARS_MARKS,
@@ -962,7 +972,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
   if (section === 'rooms') {
     const folders = roomFolders(T, starts);
     // (the song that is open, first of all, if any of it has no place in the room yet)
-    if (C?.when?.('stand.all', {})) folders[0]?.items.unshift({ id: '@song', name: root.S88L10n.t('stand-all'), wall: 'WOOD', things: [], command: 'stand.all', args: {} });
+    if (C?.when?.('stand.all', {})) folders[0]?.items.unshift({ id: '@song', name: msg('stand-all'), wall: 'WOOD', things: [], command: 'stand.all', args: {} });
     const activeFolder = state.folder && folders.some(f => f.id === state.folder)
       ? state.folder : (folders[0]?.id || 'first');
     const { tabs, bottomY } = buildIndexTabs(folders, activeFolder, w, headH, pad, phone, landscapePhone);
@@ -1416,7 +1426,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
   // ---- Header (NO title on front-door case)
   if (lay.kind !== 'lid') {
     /** @type {Record<string, string>} */
-    const titles = { add: msg('hud-sample-drawer'), rooms: msg('hud-proof-book'), room: msg('hud-walls-air'), mix: msg('hud-mixing-desk'), film: msg('hud-editing-table'), songs: 'Score' };
+    const titles = { add: msg('hud-sample-drawer'), rooms: msg('hud-proof-book'), room: msg('hud-walls-air'), mix: msg('hud-mixing-desk'), film: msg('hud-editing-table'), songs: msg('hud-score') };
     ctx.fillStyle = isBook ? pal.plateInk : pal.ink;
     ctx.font = `700 14px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
@@ -1425,7 +1435,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
   }
 
   // Shared small satin-brass return catch & put-away catch
-  if (lay.backBtn) paintReturnCatch(ctx, lay.backBtn, '‹ Case', pal, fId === 'tray:back');
+  if (lay.backBtn) paintReturnCatch(ctx, lay.backBtn, '‹ ' + msg('hud-case'), pal, fId === 'tray:back');
   paintReturnCatch(ctx, lay.closeBtn, '×', pal, fId === 'tray:close');
 
   // ---- Thumbable staggered index tabs (>= 7:1 text contrast on active & inactive!)

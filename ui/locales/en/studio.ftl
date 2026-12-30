@@ -8067,6 +8067,12 @@ hud-sample-drawer = Sample drawer
 hud-proof-book = Proof book
 hud-mixing-desk = Mixing desk
 hud-editing-table = Editing table
+hud-score = Score
+# Choice option: Room instrument plays notes written on its song track.
+hud-from-track = Track
+# Choice option: Room instrument plays live from the keyboard.
+hud-from-keys = Keys
+score-font-fallback = Using Bravura for { $font }: { $error }
 hud-session-bpm-bar = { $bpm } BPM · { $bar }
 hud-session-bars = { $count }b
 hud-glitch-key = Glitch { $key }

@@ -27,8 +27,8 @@ let section = {
       title: "Beatlab", sound: "effect:BEATLAB", input: "drums",
       set: {when: 25},
       say: "Cuts a bar into slices and repeats, rearranges or freezes pieces on the grid. Change Length and Grid to tighten the stutter, or turn Chance down to let the dry groove through.",
-      dials: {grid: "Grid", length: "Length", chance: "Chance", slices: "Slices", amount1: "Amount"},
-      draw: [["steps", "grid", "slices"], ["curve", "fade", "length"]],
+      dials: {grid: "Grid", length: "Length", chance: "Chance", fade: "Fade", mix: "Mix"},
+      draw: [["steps", "grid", "chance"], ["curve", "fade", "length"]],
     },
   },
 }

@@ -99,7 +99,7 @@ window.S88Rooms.made.score = async (el, g) => {
       if (!Engrave.hasFont(id)) await Engrave.prepareFont(id);
     } catch (error) {
       if (ticket !== request) return;
-      const reason = 'Using Bravura for ' + id + ': ' + String(error);
+      const reason = msg('score-font-fallback', { font: id, error: String(error) });
       if (typeof g.say === 'function') g.say(reason);
       else console.warn(reason);
       id = 'bravura';

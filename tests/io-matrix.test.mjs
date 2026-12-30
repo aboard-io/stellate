@@ -211,10 +211,85 @@ assert.deepEqual(M.song.io.cues.map(q => q.outBus), [0, 1], 'and the headphone c
 exec('plugin.remove', { t: 0, slot: 0 });
 assert.equal(M.song.tracks[0].inserts.filter(x=>x.ext).length, 0);
 
-// 3. Registration checks
+// 3. Registration checks & daw-plugins.js lifecycle (lazy M.hosting, crashed event, hidden Learn)
 const roomsJs = read('ui/rooms.js');
 assert.match(roomsJs, /\bio:\s*\{\s*get name\(\) \{ return msg\('rooms-io'\); \},\s*files:\s*\['room-io\.js'\]\s*\}/, 'room-io.js registered in ui/rooms.js');
 assert.ok(JSON.parse(read('ui/page.json')).files.includes('daw-plugins.js'), 'daw-plugins.js registered in ui/page.json');
 assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(UI, 'room-io.css')) && fs.existsSync(path.join(UI, 'daw-plugins.js')));
+
+{
+  // Load daw-plugins.js while M.hosting is false (before M.ready); verify lazy registration, crashed event, and hidden Learn
+  const vm = await import('node:vm');
+  /** @type {((ev: { type: string; slotId: string; state: string }) => void) | null} */
+  let hostListener = null;
+  /** @typedef {{ tag: string; props: object; kids: unknown[]; append(...a: unknown[]): void; replaceChildren(...a: unknown[]): void }} MockEl */
+  /** @typedef {{ sections: Array<{ body(): MockEl }> }} MockPluginMod */
+  /** @type {[string, (g: object) => MockPluginMod[]] | null} */
+  let plugged = null;
+  /** @type {[string, object][]} */
+  const execCalls = [];
+  /** @param {string} tag @param {object | null} props @param {...unknown} kids @returns {MockEl} */
+  const mkEl = (tag, props, ...kids) => {
+    const flat = kids.flat(Infinity).filter(x => x != null && x !== false);
+    return { tag, props: props || {}, kids: flat, append(...a) { this.kids.push(...a); }, replaceChildren(...a) { this.kids = a; } };
+  };
+  /** @param {unknown} node @param {(n: MockEl) => boolean} pred @param {MockEl[]} [out] @returns {MockEl[]} */
+  const findAll = (node, pred, out = []) => {
+    if (!node || typeof node !== 'object' || !('tag' in node)) return out;
+    /** @type {MockEl} */
+    const el = Object(node);
+    if (pred(el)) out.push(el);
+    for (const k of el.kids || []) findAll(k, pred, out);
+    return out;
+  };
+  const fakeM = {
+    hosting: false,
+    plugin: true,
+    song: { tracks: [{ extPlugins: [], inserts: [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }] }] },
+    host: {
+      /** @param {(ev: { type: string; slotId: string; state: string }) => void} fn */
+      onEvent(fn) { hostListener = fn; },
+      supportsParamTouch: false,
+    },
+  };
+  const sandbox = {
+    document: { head: { append() {} } },
+    HTMLElement: class {},
+    HTMLInputElement: class {},
+    Element: class {},
+    S88: fakeM,
+    S88L10n: { t: (/** @type {string} */ id) => id },
+    S88Plain: { h: mkEl, menu() {} },
+    S88C: { exec: (/** @type {string} */ id, /** @type {object} */ args) => execCalls.push([id, args]), can: () => false },
+    S88Daw: { plug: (/** @type {string} */ where, /** @type {(g: object) => MockPluginMod[]} */ fn) => { plugged = [where, fn]; } },
+    /** @type {object | null} */ window: null,
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(read('ui/daw-plugins.js'), sandbox, { filename: 'ui/daw-plugins.js' });
+  assert.ok(plugged, 'daw-plugins registers S88Daw.plug even when M.hosting is false at boot');
+  /** @type {[string, (g: object) => MockPluginMod[]]} */
+  const reg = plugged;
+  assert.equal(reg[0], 'effects');
+  const g = { U: { t: 0 }, act() {}, say() {} };
+  assert.equal(reg[1](g).length, 0, 'buildModule returns empty list while M.hosting is false');
+  fakeM.hosting = true;
+  const mods = reg[1](g);
+  assert.equal(mods.length, 1, 'buildModule renders Hosted Plugins once M.hosting flips true after M.ready');
+  const sec0 = mods[0]?.sections[0];
+  assert.ok(sec0);
+  const tree = sec0.body();
+  const learnButtons = findAll(tree, n => n.tag === 'button' && n.kids.includes('plugins-learn'));
+  assert.equal(learnButtons.length, 0, 'Learn button is hidden while host does not emit paramTouched');
+  fakeM.host.supportsParamTouch = true;
+  const secWithTouch = reg[1](g)[0]?.sections[0];
+  assert.ok(secWithTouch);
+  const treeWithTouch = secWithTouch.body();
+  assert.equal(findAll(treeWithTouch, n => n.tag === 'button' && n.kids.includes('plugins-learn')).length, 8, 'Learn appears when host supports paramTouched');
+  assert.ok(typeof hostListener === 'function', 'daw-plugins subscribes to M.host.onEvent');
+  /** @type {(ev: { type: string; slotId: string; state: string }) => void} */
+  const fire = hostListener;
+  fire({ type: 'crashed', slotId: 't0.p0', state: 'Crashed' });
+  assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, state: 'Crashed' }]], 'crashed event transitions plugin slot to Crashed');
+}
 
 console.log('io-matrix & hosted plugins UI commands: ALL PASSED');

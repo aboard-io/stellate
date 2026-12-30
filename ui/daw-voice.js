@@ -87,16 +87,18 @@ function recordings(g, t) {
         class: 'pl-b pl-q',
         'data-k': `rec.comp.lane.${i}`,
         'aria-pressed': String((comp.parts || []).some(p => p.lane === i)),
-        onclick: () => { act('comp.choose', { id: comp.id, lane: i }); g.paint(); },
+        onclick: () => { window.S88DawClips?.compAudition?.clear?.(t, comp.id); act('comp.choose', { id: comp.id, lane: i }); g.paint(); },
       }, lane.name))),
       h('div', { class: 'rec-acts' },
         btn(msg('recording-make-one-clip'), 'rec.comp.flatten', async () => {
           A.U.track = t;
+          window.S88DawClips?.compAudition?.clear?.(t, comp.id);
           await window.S88C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
           g.paint();
         }),
         btn(msg('recording-delete-the-takes'), 'rec.comp.remove', () => {
           A.U.track = t;
+          window.S88DawClips?.compAudition?.clear?.(t, comp.id);
           window.S88C.exec('comp.remove', { id: comp.id }, { at: { track: t } });
           g.paint();
         }, { class: 'pl-b pl-q' })));

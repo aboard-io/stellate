@@ -3165,12 +3165,10 @@ function make(rawOpts) {
       },
     });
   }
-  if (room?.renewed) {
-    const prev = room.state?.renewed;
-    room.renewed(() => { prev?.(); hudMeshes = null; labels.clear(); });
-  }
+  const offRenewed = room?.renewed ? room.renewed(() => { hudMeshes = null; labels.clear(); }) : null;
 
   function off() {
+    offRenewed?.();
     offLoad?.();
     for (const media of [highC, forced, calm]) media?.removeEventListener?.('change', wake);
     stage.removeEventListener('pointermove', onMoveParallax);
@@ -3188,7 +3186,7 @@ function make(rawOpts) {
     }
     topBar.remove();
     focusTree.off();
-    labels.clear();
+    labels.end();
     sound?.off();
     closeTransformSheet();
     if (roomUi) {

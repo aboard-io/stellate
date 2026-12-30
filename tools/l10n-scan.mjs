@@ -167,7 +167,8 @@ function reader(program) {
     if (n.type === 'LogicalExpression') return all(n.operator === '&&' ? [n.right] : [n.left, n.right], seen);
     if (n.type === 'CallExpression') {
       if (n.callee.object?.name === 'Object' && name(n.callee) === 'freeze') return values(n.arguments[0], seen);
-      if (n.callee.type === 'MemberExpression' && /^(?:filter|slice|concat)$/.test(name(n.callee))) return values(n.callee.object, seen);
+      if (n.callee.type === 'MemberExpression' && /^(?:filter|slice)$/.test(name(n.callee))) return values(n.callee.object, seen);
+      if (n.callee.type === 'MemberExpression' && name(n.callee) === 'concat') return all([n.callee.object, ...n.arguments], seen);
       if (n.callee.type === 'MemberExpression' && name(n.callee) === 'find') return elem(n.callee.object, undefined, undefined, seen);
       if (n.callee.type === 'Identifier') {
         const b = find(n.callee.name, n.callee), fn = b && (b.fn || (isFn(b.init) && b.init));
@@ -217,23 +218,58 @@ function reader(program) {
       const got = values(n);
       return got?.length && got.every(literal) ? [...new Set(got.map(x => x.value))] : null;
     },
-    /** literal AST nodes used as message ids, so lookup tables of ids are not reported as raw display text */
+    /** literal AST nodes used as message ids, so lookup tables of ids are not reported as raw display text
+     * @param {object} n */
     idNodes(n) {
       const got = values(n);
       return got?.length && got.every(literal) ? got : [];
     },
-    /** Is the first thing this call gives its function the key of a control (data-k), and so not to be read?
+    /** Is the first thing this call gives its function used as an internal key (data-k) and NOT also in a display position?
      * @param {object} call */
     keyed(call) {
       const b = call.callee.type === 'Identifier' && find(call.callee.name, call.callee);
       const fn = b && (b.fn || isFn(b.init) && b.init);
-      let key = false;
-      if (fn && b.param === undefined && fn.params[0]?.type === 'Identifier') walk(fn.body, n => {
-        if (n.type === 'Property' && prop(n.key) === 'data-k') walk(n.value, x => {
-          if (x.type === 'Identifier' && x.name === fn.params[0].name) key = true;
+      if (!fn || b.param !== undefined || fn.params[0]?.type !== 'Identifier') return false;
+      const pname = fn.params[0].name;
+      const paramBinding = find(pname, fn.params[0]);
+      /** @param {object} node */
+      const refsParam = node => {
+        let hit = false;
+        walk(node, (x, parent) => {
+          if (hit || Reflect.get(x, 'type') !== 'Identifier' || Reflect.get(x, 'name') !== pname) return;
+          const pType = parent ? Reflect.get(parent, 'type') : null;
+          if (pType === 'MemberExpression' && Reflect.get(parent, 'property') === x && !Reflect.get(parent, 'computed')) return;
+          if (pType === 'Property' && Reflect.get(parent, 'key') === x && !Reflect.get(parent, 'computed') && Reflect.get(parent, 'value') !== x) return;
+          if (find(pname, x) === paramBinding) hit = true;
         });
+        return hit;
+      };
+      let inKey = false, inDisplay = false;
+      walk(fn.body, n => {
+        const nType = Reflect.get(n, 'type');
+        if (nType === 'Property' && !Reflect.get(n, 'computed')) {
+          const k = prop(Reflect.get(n, 'key'));
+          const val = Reflect.get(n, 'value');
+          if (k === 'data-k' && val && refsParam(val)) inKey = true;
+          if ((attr.test(k) || copy.test(k)) && val && refsParam(val)) inDisplay = true;
+        }
+        if (nType === 'AssignmentExpression' && attr.test(name(Reflect.get(n, 'left'))) && Reflect.get(n, 'right') && refsParam(Reflect.get(n, 'right'))) inDisplay = true;
+        if (nType === 'CallExpression') {
+          const cfn = name(Reflect.get(n, 'callee'));
+          /** @type {object[]} */
+          const args = Reflect.get(n, 'arguments') || [];
+          if (/^(h|el|element|makeElement|node)$/.test(cfn) && literal(args[0])) {
+            for (const ch of args.slice(2)) {
+              const cType = ch ? Reflect.get(ch, 'type') : null;
+              if (cType === 'Identifier' && Reflect.get(ch, 'name') === pname && find(pname, ch) === paramBinding) inDisplay = true;
+              else if ((plus(ch) || cType === 'TemplateLiteral' || cType === 'ConditionalExpression' || cType === 'LogicalExpression') && ch && refsParam(ch)) inDisplay = true;
+            }
+          }
+          if (cfn === 'setAttribute' && attr.test(String(args[0] ? Reflect.get(args[0], 'value') ?? '' : '')) && args[1] && refsParam(args[1])) inDisplay = true;
+          if (/^(append|prepend|replaceChildren)$/.test(cfn) && args.some(ch => ch && Reflect.get(ch, 'type') === 'Identifier' && Reflect.get(ch, 'name') === pname && find(pname, ch) === paramBinding)) inDisplay = true;
+        }
       });
-      return key;
+      return inKey && !inDisplay;
     },
   };
 }
@@ -266,20 +302,46 @@ export function scan(file, src) {
     /** @type {object[]} */
     const prose = [];
     const read = reader(program);
+    const l10nMethods = ['t', 'el', 'fromKey', 'fromSource'];
+    /** @param {object | null | undefined} x @returns {object | null | undefined} */
+    const unwrapInit = x => {
+      let cur = x;
+      while (cur && typeof cur === 'object') {
+        const t = Reflect.get(cur, 'type');
+        if (t === 'ChainExpression' || t === 'ParenthesizedExpression') cur = Reflect.get(cur, 'expression');
+        else if (t === 'LogicalExpression' && (Reflect.get(cur, 'operator') === '||' || Reflect.get(cur, 'operator') === '??')) cur = Reflect.get(cur, 'left');
+        else break;
+      }
+      return cur;
+    };
+    /** @type {Set<{ start: number; end: number }>} */
+    const wrapperBodies = new Set();
+    /** @param {object} n */
     function alias(n) {
-      if (!n.init) return;
-      if (owners.has(name(n.init))) {
-        if (n.id.name) owners.add(n.id.name);
-        for (const pair of n.id.properties || []) {
-          if (['t', 'el'].includes(prop(pair.key))) aliases.set(pair.value.name, prop(pair.key));
+      const rawInit = Reflect.get(n, 'init');
+      if (!rawInit) return;
+      const init = unwrapInit(rawInit);
+      if (!init) return;
+      const id = Reflect.get(n, 'id');
+      const idName = id ? Reflect.get(id, 'name') : null;
+      const initType = String(Reflect.get(init, 'type') || '');
+      if (idName && aliases.has(idName) && /Function/.test(initType)) {
+        wrapperBodies.add({ start: Number(Reflect.get(init, 'start')), end: Number(Reflect.get(init, 'end')) });
+      }
+      if (owners.has(name(init))) {
+        if (idName) owners.add(idName);
+        /** @type {Array<{ key: object; value: { name: string } }>} */
+        const props = (id && Reflect.get(id, 'properties')) || [];
+        for (const pair of props) {
+          if (l10nMethods.includes(prop(pair.key))) aliases.set(pair.value.name, prop(pair.key));
         }
       }
-      if (owners.has(name(n.init.object)) && ['t', 'el'].includes(name(n.init))) {
-        aliases.set(n.id.name, name(n.init));
+      if (owners.has(name(Reflect.get(init, 'object'))) && l10nMethods.includes(name(init))) {
+        if (idName) aliases.set(idName, name(init));
       }
-      if (n.init.type === 'Identifier' && aliases.has(n.init.name) && n.id.name) {
-        const mapped = aliases.get(n.init.name);
-        if (mapped) aliases.set(n.id.name, mapped);
+      if (initType === 'Identifier' && aliases.has(String(Reflect.get(init, 'name'))) && idName) {
+        const mapped = aliases.get(String(Reflect.get(init, 'name')));
+        if (mapped) aliases.set(idName, mapped);
       }
     }
     function display(n, kind) {
@@ -350,13 +412,21 @@ export function scan(file, src) {
       const fn = name(n.callee);
       const a = n.arguments;
       const method = n.callee.type === 'Identifier' ? aliases.get(fn)
-        : owners.has(name(n.callee.object)) && ['t', 'el'].includes(fn) ? fn : null;
+        : owners.has(name(n.callee.object)) && l10nMethods.includes(fn) ? fn : null;
       if (method) {
+        const nStart = Number(Reflect.get(n, 'start')), nEnd = Number(Reflect.get(n, 'end'));
+        const inWrapper = [...wrapperBodies].some(w => nStart >= w.start && nEnd <= w.end);
+        const callee = Reflect.get(n, 'callee');
+        if (inWrapper && callee && Reflect.get(callee, 'type') !== 'Identifier') return;
         const i = method === 'el' ? 1 : 0;
-        const args = a[i + 1];
-        const keys = args?.properties?.map(p => prop(p.key) || '?') ?? (args ? ['?'] : []);
-        if (a[i]) for (const node of read.idNodes(a[i])) msgIdStarts.add(offset + node.start);
-        for (const id of a[i] && read.texts(a[i]) || [null]) uses.push({ file, line: line(offset + n.start), id, keys, fn: method });
+        const args = method === 'fromSource' ? null : a[i + 1];
+        const props = args ? Reflect.get(args, 'properties') : null;
+        /** @type {string[]} */
+        const keys = Array.isArray(props) ? props.map((/** @type {{ key: object }} */ p) => prop(p.key) || '?') : (args ? ['?'] : []);
+        if (a[i]) for (const node of read.idNodes(a[i])) msgIdStarts.add(offset + Number(Reflect.get(node, 'start')));
+        const ids = a[i] && read.texts(a[i]);
+        if (ids) for (const id of ids) uses.push({ file, line: line(offset + nStart), id, keys, fn: method });
+        else if (method === 't' || method === 'el') uses.push({ file, line: line(offset + nStart), id: null, keys, fn: method });
         return;
       }
       if (fn === 'setAttribute' && attr.test(a[0]?.value)) display(a[1], a[0].value);
@@ -443,8 +513,8 @@ export function inventory() {
   // the Mac plug-ins' own pages
   const own = new URL('../plugins/ui/', import.meta.url);
   for (const f of fs.readdirSync(own).sort().filter(f => /\.(?:js|html)$/.test(f))) result.push(scan('plugins/' + f, fs.readFileSync(new URL(f, own), 'utf8')));
-  // Rack commands and presets also run headless. Check their message references.
-  for (const f of ['os/core/hosts.js', 'os/app/modular.js', 'os/app/args.js']) {
+  // Rack commands, presets, and generated Room things also run headless. Check their message references.
+  for (const f of ['os/core/hosts.js', 'os/app/modular.js', 'os/app/args.js', 'table/things.js']) {
     result.push({ found: [], uses: scan(f, fs.readFileSync(new URL(f, ui), 'utf8')).uses });
   }
   // (the film engine and videotape are not in the pass, but they say messages)

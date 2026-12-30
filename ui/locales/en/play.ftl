@@ -308,6 +308,8 @@ synthbook-legend-multimode-curve = Multimode curve
 synthbook-legend-noiz = Noiz
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 6 OPERATOR FM.
 synthbook-legend-op2-ratio = OP2 ratio
+# Lettering beside the step sequencer row on 3 OSCILLATOR MODULAR.
+synthbook-legend-steps = Steps
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 6 OPERATOR FM.
 synthbook-legend-op6-fb = OP6 FB
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 3 OSCILLATOR MODULAR.

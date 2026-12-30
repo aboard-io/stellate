@@ -405,7 +405,7 @@ function controlOf(d, value, fmt, filmList) {
   /** @type {readonly HudMark[] | null} */
   let marks = /** @type {readonly HudMark[] | null} */ (/** @type {unknown} */ (d.marks || null));
   if (d.id === 'AIM' && filmList) {
-    marks = [[0,root.S88L10n.t('optics-straight')], ...filmList.map(q =>
+    marks = [[0, root.S88L10n?.t('optics-straight') || ''], ...filmList.map(q =>
       /** @type {HudMark} */ ([((q.slot ?? 0)+1)*100/64,q.name || '']))];
   }
   if (d.id === 'SHOWS' && Array.isArray(filmList) && filmList.length) {

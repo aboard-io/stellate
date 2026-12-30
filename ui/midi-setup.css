@@ -49,7 +49,9 @@ dialog.pl.midi-setup :is(.pl-b, select, .rg) {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+dialog.pl.midi-setup .pl-b { padding: 6px 12px !important }
 dialog.pl.midi-setup .rg { height: auto }
+dialog.pl.midi-setup .rg b { white-space: normal; overflow: visible }
 dialog.pl.midi-setup select {
   background: var(--pl-face);
   border: 1px solid var(--pl-line);

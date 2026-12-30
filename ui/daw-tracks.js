@@ -294,7 +294,9 @@ function compRows(t, wide, ppb, small, put, papers) {
   if (!comps.length) return;
   const T = { rate: id => TK?.info(id)?.rate || 48000, len: id => TK?.info(id)?.frames || 0 };
   const ck = K?.clock ? K.clock(S(), M.tempoMap ? M.tempoMap(S()) : null) : null;
+  const aud = W.S88DawClips?.compAudition;
   const quietComp = comp => {
+    if (aud) { aud.clear(t, comp.id); return; }
     if (!compSolo.has(comp.id)) return;
     compSolo.delete(comp.id);
     C.exec('comp.audition', { id: comp.id }, { at: { track: t }, history: false });
@@ -327,7 +329,7 @@ function compRows(t, wide, ppb, small, put, papers) {
         h('span', { class: 'comp-span', style: { left: compLeft + 'px', width: compW + 'px', '--c': color(t) } },
           `${comp.name || msg('recording-takes')} · ${comp.lanes.length}`)),
     });
-    const solo = compSolo.has(comp.id) ? compSolo.get(comp.id) : -1;
+    const solo = aud ? aud.lane(comp.id) : (compSolo.has(comp.id) ? compSolo.get(comp.id) : -1);
     comp.lanes.forEach((lane, i) => {
       const lc = COMP_COLORS[(lane.col || 0) % COMP_COLORS.length], isSolo = solo === i;
       const cv = h('canvas', { 'aria-hidden': 'true' }), swipeEl = h('i', { class: 'comp-swipe', hidden: true });
@@ -357,11 +359,19 @@ function compRows(t, wide, ppb, small, put, papers) {
         }
       };
       papers.push(drawLane);
-      const audition = () => {
-        const next = compSolo.get(comp.id) === i ? -1 : i;
-        if (next < 0) compSolo.delete(comp.id); else compSolo.set(comp.id, next);
-        C.exec('comp.audition', { id: comp.id, ...(next < 0 ? {} : { lane: next }) }, { at: { track: t }, history: false });
-        g.say(next < 0 ? msg('recording-the-parts-you-chose-play') : msg('recording-plays-alone', { name: lane.name }));
+      const audition = (/** @type {Event} */ e) => {
+        let next;
+        if (aud) { next = aud.toggle(t, comp, i, g); }
+        else {
+          next = compSolo.get(comp.id) === i ? -1 : i;
+          if (next < 0) compSolo.delete(comp.id); else compSolo.set(comp.id, next);
+          C.exec('comp.audition', { id: comp.id, ...(next < 0 ? {} : { lane: next }) }, { at: { track: t }, history: false });
+          g.say(next < 0 ? msg('recording-the-parts-you-chose-play') : msg('recording-plays-alone', { name: lane.name }));
+        }
+        if (e?.currentTarget instanceof Element) {
+          e.currentTarget.setAttribute('aria-pressed', String(next === i));
+          e.currentTarget.classList.toggle('on', next === i);
+        }
         paint();
       };
       const chooseLane = (from, to) => {
@@ -417,7 +427,7 @@ function compRows(t, wide, ppb, small, put, papers) {
         head: h('div', { class: 'rh sub comp-lane-head', 'data-comp': comp.id, 'data-lane': i, style: { '--c': color(t), '--lc': lc } },
           h('button', {
             type: 'button',
-            class: 'lamp comp-audition',
+            class: 'lamp comp-audition' + (isSolo ? ' on' : ''),
             'data-k': `comp.${comp.id}.lane.${i}.audition`,
             'aria-pressed': String(isSolo),
             title: lane.name,
@@ -467,21 +477,50 @@ function head(t, small) {
 }
 // ======================================================================= the order of the tracks
 /** What is open or chosen goes with its track, whoever moved it: the hand, a key, Undo or a script */
-W.S88Doc.listeners.push((_why, ops) => {
+W.S88Doc.listeners.push((why, ops) => {
+  if (why === 'load' || (ops || []).some(o => o.op === 'set' && (!o.path || o.path.length === 0))) {
+    for (const set of [kits, everyDrum, shown, openComps]) set.clear();
+    W.S88DawClips?.compAudition?.clearAll?.();
+    compSolo.clear();
+    return;
+  }
   for (const o of ops || []) {
-    if (o.op !== 'move' || o.path.length !== 1 || o.path[0] !== 'tracks') continue;
-    const from = o.at, to = o.to;
-    const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
-    const renamed = k => String(k).replace(/^\d+/, n => String(goes(+n)));
-    A.U.track = U.t = goes(U.t);
-    if (U.mark) U.mark.t = goes(U.mark.t);
-    hand.follows(goes);
-    W.S88Moving?.follows(goes);
-    if (A.U.roll?.selKey) A.U.roll.selKey = renamed(A.U.roll.selKey);
-    for (const set of [kits, everyDrum, shown, openComps]) {
-      const all = [...set];
-      set.clear();
-      for (const k of all) set.add(typeof k === 'number' ? goes(k) : renamed(k));
+    if (!o.path || o.path.length !== 1 || o.path[0] !== 'tracks') continue;
+    if (o.op === 'move') {
+      const from = o.at, to = o.to;
+      const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
+      const renamed = k => String(k).replace(/^\d+/, n => String(goes(+n)));
+      A.U.track = U.t = goes(U.t);
+      if (U.mark) U.mark.t = goes(U.mark.t);
+      hand.follows(goes);
+      W.S88Moving?.follows(goes);
+      if (A.U.roll?.selKey) A.U.roll.selKey = renamed(A.U.roll.selKey);
+      for (const set of [kits, everyDrum, shown, openComps]) {
+        const all = [...set];
+        set.clear();
+        for (const k of all) set.add(typeof k === 'number' ? goes(k) : renamed(k));
+      }
+    } else if (o.op === 'splice') {
+      const at = o.at, del = o.n || 0, add = (o.items || []).length, delta = add - del;
+      /** @param {number} t */
+      const mapIdx = t => t < at ? t : t < at + del ? -1 : t + delta;
+      for (const set of [kits, everyDrum, shown, openComps]) {
+        const all = [...set];
+        set.clear();
+        for (const k of all) {
+          if (typeof k === 'number') {
+            const next = mapIdx(k);
+            if (next >= 0) set.add(next);
+          } else {
+            const m = /^(\d+)(.*)$/.exec(String(k));
+            if (!m || m[1] == null) set.add(k);
+            else {
+              const next = mapIdx(+m[1]);
+              if (next >= 0) set.add(next + (m[2] ?? ''));
+            }
+          }
+        }
+      }
     }
   }
 });

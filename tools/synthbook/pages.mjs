@@ -70,6 +70,7 @@ export async function pages(all) {
       const has = new Set((await Play.settings(p.sound, p.set || {})).map(q => q.name));
       const song = Play.works(p.sound) || Play.machine(p.sound) || Play.pageOf(p.sound) ? null : await Play.bare(p.sound); // (a dial patch.x is a place in the sound: ui/synthbook/desk.js)
       for (const k of Object.keys(p.dials)) if (!has.has(k) && !(song && Play.placesOf(song, k).length)) faults.push('has a dial ' + k + ', which ' + p.sound + ' has not. It has ' + [...has].join(', '));
+      for (const row of p.draw || []) for (const k of row.slice(1)) if (typeof k === 'string' && !(k in (p.dials || {}))) faults.push('draw names ' + k + ', which is not in dials');
       for (const n of [p.sound, ...p.of || []]) for (const k of await madeOf(n, all)) { if (!all.has(k)) faults.push('speaks for ' + k + ', which is not in the list'); keys.add(k); }
     } catch (e) { faults.push(e.message); }
     out.push({ id: s.id + '/' + id, section: s.id, title: p.title, keys: [...keys], faults, lacksDials: Object.keys(p.dials).length < 3 });

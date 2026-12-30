@@ -66,6 +66,15 @@ const WAVE_FAMILIES = {
   song: 'wave-family-song',
 };
 const cubes = new Set(), CB = () => root.S88Cube, lit = new Map();
+/** @type {((name: string, cat?: string) => string) | null} */
+let waveGroupHost = null;
+/** @param {((name: string, cat?: string) => string) | null} fn */
+function setWaveGroup(fn) { waveGroupHost = fn || null; }
+/** @param {string} name @param {string} [cat] */
+const groupOfWave = (name, cat) => {
+  const fn = waveGroupHost || root.S88Plain?._waveGroup;
+  return typeof fn === 'function' ? fn(name, cat) : (cat || '');
+};
 // Use the bank index for op.table, the name for the row copied into the song.
 function cubeChoices(k, name, nice, act, change = true) {
   const all = root.S88D.tableSets(root.S88.song), now = all.find(s => s.name === name);
@@ -74,7 +83,7 @@ function cubeChoices(k, name, nice, act, change = true) {
     const groups = new Map();
     all.forEach((s, i) => {
       if (axis && (s.dims?.[1] > 1 || s.dims?.[2] > 1)) return;
-      const group = root.S88Library.waveGroup(s.name, s.cat);
+      const group = groupOfWave(s.name, s.cat);
       if (!groups.has(group)) groups.set(group, []);
       groups.get(group).push(h('option', { value: String(i), selected: !axis && s.name === name }, nice(s.name)));
     });
@@ -241,5 +250,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { cubeChoices, instrument, modules, gather, response, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { cubeChoices, setWaveGroup, instrument, modules, gather, response, waved, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
