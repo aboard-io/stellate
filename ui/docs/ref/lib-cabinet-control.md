@@ -59,11 +59,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "EIGHT STEPS"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "EIGHT STEPS"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`sequencer960`](lib-cabinet-sequence.md#sequencer960), [`switch962`](lib-cabinet-control.md#switch962).
@@ -102,11 +102,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "24 STEPS"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "24 STEPS"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`seq960`](lib-cabinet-control.md#seq960), [`shift962`](lib-cabinet-sequence.md#shift962).
@@ -148,11 +148,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "REPEATER"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "REPEATER"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`follower912`](lib-cabinet.md#follower912), [`envelope911`](lib-cabinet.md#envelope911).
@@ -188,11 +188,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "STACK"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "STACK"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`mixer4`](lib-east.md#mixer4), [`matrix984`](lib-cabinet-control.md#matrix984).
@@ -228,11 +228,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "GENTLE VIBRATO"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "GENTLE VIBRATO"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`attenuator`](lib-east.md#attenuator), [`multiple`](lib-cabinet-control.md#multiple).
@@ -275,11 +275,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "ONE ENVELOPE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "ONE ENVELOPE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`multiples994`](lib-cabinet-sequence.md#multiples994), [`patch`](lib-racks.md#patch).
@@ -317,11 +317,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "MATRIX"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "MATRIX"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`mixercp3`](lib-cabinet-control.md#mixercp3), [`cvmixer256`](lib-west200-control.md#cvmixer256).

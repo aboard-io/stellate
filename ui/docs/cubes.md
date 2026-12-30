@@ -65,6 +65,7 @@ You can add Z first. Each step makes a new wave cube in the song. Undo takes bac
 
 ```spl
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
 op.shape operator=0 table="SAW"
 cube.addRow operator=0 axis="Y" row="SQUARE"
 cube.addRow operator=0 axis="Z" row="VOWELS"
@@ -85,7 +86,7 @@ song.init
 song.name value="INSIDE THE CUBE"
 song.bpm value=90
 setup(2, 0, "CUBE", 76, [20, 20, 35])
-preset.load for="patch" name="Soft saw pad" track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
 preset.load for="fx" slot=2 name="Big hall"
 op.table operator=0 value=35
 op.value operator=0 key="pos" value=here_now.x
@@ -122,7 +123,7 @@ song.init
 song.name value="WANDER"
 song.bpm value=70
 track.select track=2
-sound.init
+sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
 op.shape operator=0 table="ANALOG CUBE"
 for key in ["pos", "posY", "posZ"]
   op.value operator=0 key=key value=64
@@ -181,7 +182,7 @@ song.init
 song.name value="GROWL"
 song.bpm value=110
 track.select track=2
-sound.init
+sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
 let c = cube_as("GROWL", "wave", [4, 4, 2], growl)
 play_on(c, "A")
 mark(c, "low", [0, 0, 0])

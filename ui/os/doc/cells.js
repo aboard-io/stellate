@@ -355,7 +355,9 @@ function lay(g, k, t, pat, name) {
   if (over < 0 && tr.patterns.length >= E.PATTERNS_MAX) return -1;
   const p = over < 0 ? tr.patterns.length : over, called = pat.spans && over === now && over >= 0 ? tr.patterns[now].name : fresh({ patterns: tr.patterns.filter((_, i) => i !== over) }, name);
   const put = O.clone({ mangles: [], lanes: [], ...pat, name: called });
-  g.run([over < 0 ? O.insert(at, p, put) : O.set([...at, p], put)]);
+  // Replace a clip as a unit. Setting its notes as new piano roll edits
+  // would trim overlaps in music the user only moved.
+  g.run([over < 0 ? O.insert(at, p, put) : O.splice(at, p, 1, [put])]);
   return p;
 }
 /** the pattern that a clip was cut from is given an id, for the clip to name @param {Pen} g @param {Clip} c */

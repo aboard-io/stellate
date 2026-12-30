@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { resolve } from 'node:path';
-import { splRead } from '../tools/spl_files.mjs';
+import { program } from './dsp-fixtures.mjs';
 import { take } from './banks.mjs';
 const require = createRequire(import.meta.url), at = f => new URL('../ui/' + f, import.meta.url), ok = t => console.log('ok   ' + t);
 const page = vm.createContext({ console }); page.window = page;
@@ -17,7 +17,7 @@ const engine = resolve(process.env.S88_ENGINE_DIR || 'ui', 's88engine');
 const X = globalThis.S88Export, wasm = readFileSync(engine + '.wasm'), RATE = 48000;
 const eng = await X.openEngine(require(engine + '.js'), { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, RATE);
 eng.openStems();
-const prog = JSON.parse(JSON.stringify(page.S88Effect.from(splRead('effects', 'pump')).prog)), sheet = page.S88Effect.sheet(prog);
+const prog = JSON.parse(JSON.stringify(page.S88Effect.from(program('pump').spl).prog)), sheet = page.S88Effect.sheet(prog);
 const id = Object.fromEntries(sheet.params.map(q => [q.id, q]));
 /** settings by name, in their own units, as the insert's 0..100 */
 const P = more => sheet.params.map(q => { const v = more[q.id]; if (v == null) return q.def; if (typeof v === 'string') return +Object.keys(q.marks).find(k => q.marks[k] === v); return q.scale === 'exp' ? 100 * Math.log(v / q.low) / Math.log(q.high / q.low) : 100 * (v - q.low) / (q.high - q.low); });

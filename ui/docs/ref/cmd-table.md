@@ -89,13 +89,13 @@ Needs: a wave cube with a free direction and room for a new cube.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 op.shape operator=0 table="SAW"
 cube.addRow operator=0 axis="Y" row="SQUARE"
 ```
 
 ```result
 song.tracks[2].patch.ops[0].table: was "SAW", now "USER 1"
-song.tracks[2].patch.ops[0].posY: was 64, now 0
 song.tables length: was 0, now 1
 ```
 
@@ -141,6 +141,7 @@ Table: Arguments of cube.aimAt
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.set value=30
 cube.use
 cube.aimAt field=7
@@ -412,7 +413,6 @@ cube.make script="examples/cube-glass"
 ```
 
 ```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "GLASS"
 song.tables length: was 0, now 1
 ```
 
@@ -434,6 +434,7 @@ Table: Arguments of cube.morphTo
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.set value=30
 cube.use
 cube.morphTo field=7
@@ -441,7 +442,6 @@ cube.morphTo field=7
 
 ```result
 song.tracks[2].patch.ops[0].morph.on: was 0, now 1
-song.tracks[2].patch.ops[0].morph.from: was 0, now 5
 song.tracks[2].patch.ops[0].morph.stages length: was 2, now 1
 song.tracks[2].patch.ops[0].morph.mode: added "AUTO"
 ```
@@ -530,6 +530,7 @@ Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song'
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 op.shape operator=0 table="ANALOG CUBE"
 cube.path operator=0
 ```
@@ -559,14 +560,14 @@ Table: Arguments of cube.place
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.set value=36
 cube.place x=64 y=20
 ```
 
 ```result
-song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].table: was "BASICS", now "ANALOG CUBE"
-song.tracks[2].patch.ops[0].posY: was 64, now 20
+song.tracks[2].patch.ops[0].pos: was 0, now 64
+song.tracks[2].patch.ops[0].posY: was 0, now 20
 ```
 
 See also: [`cube.playFrom`](cmd-table.md#cube-playfrom), [`op.value`](cmd-op.md#op-value), [`cube.use`](cmd-table.md#cube-use).
@@ -587,14 +588,14 @@ Table: Arguments of cube.playFrom
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.set value=30
 cube.playFrom field=3
 ```
 
 ```result
-song.tracks[2].patch.ops[0].pos: was 85, now 54
-song.tracks[2].patch.ops[0].table: was "BASICS", now "RESO SWEEP"
-song.tracks[2].patch.ops[0].posY: was 64, now 0
+song.tracks[2].patch.ops[0].pos: was 0, now 54
+song.tracks[2].patch.ops[0].table: was "ANALOG CUBE", now "RESO SWEEP"
 ```
 
 See also: [`cube.place`](cmd-table.md#cube-place), [`cube.morphTo`](cmd-table.md#cube-morphto).
@@ -699,12 +700,13 @@ Needs: fewer than 64 sets in the song.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.set value=30
 cube.reshape size=2
 ```
 
 ```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CUBE 1"
+song.tracks[2].patch.ops[0].table: was "ANALOG CUBE", now "CUBE 1"
 song.tables length: was 0, now 1
 ```
 
@@ -777,11 +779,12 @@ Needs: a track that is not in AUDIO.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.try name="HORN CUBE"
 ```
 
 ```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "HORN CUBE"
+song.tracks[2].patch.ops[0].table: was "ANALOG CUBE", now "HORN CUBE"
 ```
 
 See also: [`op.shape`](cmd-op.md#op-shape), [`cube.make`](cmd-table.md#cube-make), [Wave cubes](../cubes.md).
@@ -796,13 +799,12 @@ Puts the set shown on the selected operator. An operator of another kind becomes
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.set value=36
 cube.use
 ```
 
-```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "ANALOG CUBE"
-```
+The song does not change.
 
 See also: [`op.table`](cmd-op.md#op-table), [`op.shape`](cmd-op.md#op-shape), [`cube.place`](cmd-table.md#cube-place).
 
@@ -825,6 +827,7 @@ Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song'
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 op.shape operator=0 table="ANALOG CUBE"
 cube.wander operator=0 seed=7
 ```

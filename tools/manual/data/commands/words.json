@@ -109,7 +109,7 @@
    "needs": "a singer on the track",
    "changes": "the field `manyVoices` of the track, the number of its singers, the chance of its lower notes, and the track of the echo or hum",
    "errors": "`words.voices REFUSED` on a track that follows another, and when an echo or a hum needs a track and the song is full.",
-   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nnote.add notes=[[0, \"C4\", 2], [4, \"D4\", 2]] words=\"oh ri-\"\nwords.voices how=\"ECHO\" beats=2\nsay song.tracks[7].name",
+   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nnote.add notes=[[0, \"C4\", 2], [4, \"D4\", 2]] words=\"oh ri-\"\nwords.voices how=\"ECHO\" beats=2\nsay song.tracks[7].name",
    "see": [
     "words.track",
     "voice.singers"

@@ -182,6 +182,7 @@ Returns: a map with `x`, `y` and `z`, the place now, and `value`, a list of the 
 use "widgets"
 let place = wavecube("place", "VOWELS", 40, 90, 0)
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 op.shape operator=0 table=place.table
 op.value operator=0 key="pos" value=place.x
 op.value operator=0 key="posY" value=place.y

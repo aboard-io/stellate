@@ -7379,7 +7379,7 @@
   "group": "Libraries",
   "number": "7.18",
   "path": "ref/lib-cube",
-  "cells": 17,
+  "cells": 16,
   "heads": [
    {
     "id": "cube",
@@ -7388,10 +7388,6 @@
    {
     "id": "cube-as",
     "text": "cube_as"
-   },
-   {
-    "id": "cube-shape",
-    "text": "cube_shape"
    },
    {
     "id": "play-on",

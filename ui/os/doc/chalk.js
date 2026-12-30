@@ -345,7 +345,10 @@ const LOUD = 'VOICE VOLUME', SLIDE = () => M().MOD_SRCS.indexOf('SLIDE');
 const divOf = tr => M()._internal.DIV_STEPS[tr.div ?? 1];
 /** the step a note is written on, of all the song's: the nearest, for the engine moves a note no more than half a step from its own.
  *  So a hit a moment before a bar is the bar's first, and early */
-const due = (s, tr, z) => clamp(Math.round(z.at / divOf(tr)), 0, Math.round(root.S88Edits.songBars(s) * 16 / divOf(tr)) - 1);
+const due = (s, tr, z) => {
+  const last = Math.round(root.S88Edits.songBars(s) * 16 / divOf(tr)) - 1;
+  return clamp(Math.round(z.at / divOf(tr)), 0, Math.min(last, z.lastStep ?? last));
+};
 /** a note as a pattern keeps it: from the pattern's first step, in the track's own steps. Its curves are what was drawn */
 function kept(s, tr, z, start) {
   const div = divOf(tr), step = due(s, tr, z) - Math.round(start / div), o = clamp(Math.round(((z.at - start) / div - step) * 100), -50, 50);
@@ -644,12 +647,25 @@ function cutStroke(q, a, b, by, out) {
 // A pattern owns its strokes. Notes name a stroke within that pattern.
 // The track sheet is just the visible windows, in song coordinates.
 const E = () => root.S88Edits;
+/** @param {number} x @param {number} n */
 const mod = (x,n) => (x % n + n) % n;
 const move = (q,by) => ({ ...q, m:q.m.map((v,i) =>
   i%3 ? v : clamp(Math.round(v+by*FINE),0,FAR)) });
 const plain = ({ink,...n}) => n;
 const bank = () => ({ strokes:[], lines:[], put:[] });
+// A pinned rhythm moves with its stroke. The pattern boundary need
+// not be a multiple of the rhythm period.
+/** @param {BeatGrid} g @param {number} by */
+function shiftedGrid(g,by) {
+  if (!mod(by,g.period)) return g;
+  const hits = g.hits.map((at,i) => ({
+    at: mod(at+by,g.period), weight: g.weights[i] ?? 1
+  })).sort((a,b) => a.at-b.at);
+  return { ...g, hits:hits.map(h=>h.at), weights:hits.map(h=>h.weight) };
+}
 function stamp(sheet,q,line,by,ids) {
+  const g = q.lock?.rhythm;
+  if (g && by) q.lock = { ...q.lock, rhythm:shiftedGrid(g,by) };
   if (q.sid && line) {
     if (!ids.has(q.sid)) {
       let id = q.sid;
@@ -960,6 +976,7 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
   for (const q of grid.removed) points.push(q.source.step*div);
   for (const q of grid.added) {
     const z=read(paperNow,q).notes[0];
+    if (q.source.lastStep!=null) z.lastStep=q.source.lastStep;
     if (z.at>=endStep) continue;
     points.push(due(s,tr,z)*div);
     incoming.push({q,hits:[z]});
@@ -1060,7 +1077,7 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
         const sustain=single && !q.k && tr.mode!==3 && !q.len;
         cutStroke(q,Math.round(a*FINE),sustain || b===endStep?Infinity:Math.round(b*FINE),
           -Math.round(origin*FINE),out);
-        const mark={...(out[0]||move(q,-origin)),id,lock:q.lock||tr.lock||null};
+        const mark={...(out[0]||move(q,-origin)),id,lock:'lock' in q ? q.lock : tr.lock||null};
         if (!single && (q.m[0]<a*FINE || q.m.at(-3)>b*FINE)) mark.fragment=1;
         stamp(sheet,mark,ink.lines.find(l=>l.id===q.sid),-origin,lines);
       }
@@ -1150,7 +1167,10 @@ function gridEdit(before,s,ops) {
     }
     let changed=false;
     const patterns=tr.patterns.map((p,i)=>{
-      if (p===base[i] || !p.chalk && !p.notes.some(n=>n.ink)) return p;
+      // Naming a clip source should not rewrite its parked drawing.
+      const priorPattern=base[i];
+      if (p.notes===priorPattern?.notes && p.chalk===priorPattern?.chalk) return p;
+      if (!p.chalk && !p.notes.some(n=>n.ink)) return p;
       // A cell splice writes a new slot for a window on the old cell.
       // Only unchanged attacks in the original positions keep their ink.
       const k=s.sections.findIndex((_,k)=>E().sceneOf(s,k)?.pats[t]===i);

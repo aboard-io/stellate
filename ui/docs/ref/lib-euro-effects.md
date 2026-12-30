@@ -58,11 +58,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`turned`](lib-euro-effects.md#turned), [`cv`](lib-euro-effects.md#cv), [`rack.module`](cmd-sound.md#rack-module).
@@ -97,11 +97,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`effect`](lib-euro-effects.md#effect), [`mode`](lib-euro-effects.md#mode).
@@ -137,11 +137,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 See also: [`turned`](lib-euro-effects.md#turned), [`patch`](lib-racks.md#patch).
@@ -174,11 +174,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 See also: [`effect`](lib-euro-effects.md#effect), [`turned`](lib-euro-effects.md#turned).
@@ -201,7 +201,6 @@ Table: Echo effects
 | Name | Settings | Heavy |
 | --- | --- | --- |
 | `DELAYLAB` | Time, Feedback, Tone, Duck, Time change, Color 1, Color 2, Color 3, Color 4, Tap 1, Pan, Position, Level, Pitch, Tap 2, Pan, Position, Level, Pitch, Tap 3, Pan, Position, Level, Pitch, Tap 4, Pan, Position, Level, Pitch, Tap 5, Pan, Position, Level, Pitch, Tap 6, Pan, Position, Level, Pitch, Tap 7, Pan, Position, Level, Pitch, Tap 8, Pan, Position, Level, Pitch, Tap 9, Pan, Position, Level, Pitch, Tap 10, Pan, Position, Level, Pitch, Tap 11, Pan, Position, Level, Pitch, Tap 12, Pan, Position, Level, Pitch, Tap 13, Pan, Position, Level, Pitch, Tap 14, Pan, Position, Level, Pitch, Tap 15, Pan, Position, Level, Pitch, Tap 16, Pan, Position, Level, Pitch, Rate 1, Wave 1, Phase 1, Rate 2, Wave 2, Phase 2, Rate 3, Wave 3, Phase 3, Rate 4, Wave 4, Phase 4, Rise 1, Fall 1, Rise 2, Fall 2, Rise, Fall, Input, Output, Safe clip, Even, Order, Source 1, Target 1, Depth 1, Source 2, Target 2, Depth 2, Source 3, Target 3, Depth 3, Source 4, Target 4, Depth 4, Source 5, Target 5, Depth 5, Source 6, Target 6, Depth 6, Source 7, Target 7, Depth 7, Source 8, Target 8, Depth 8, Source 9, Target 9, Depth 9, Source 10, Target 10, Depth 10, Source 11, Target 11, Depth 11, Source 12, Target 12, Depth 12, Source 13, Target 13, Depth 13, Source 14, Target 14, Depth 14, Source 15, Target 15, Depth 15, Source 16, Target 16, Depth 16, Source 17, Target 17, Depth 17, Source 18, Target 18, Depth 18, Source 19, Target 19, Depth 19, Source 20, Target 20, Depth 20, Source 21, Target 21, Depth 21, Source 22, Target 22, Depth 22, Source 23, Target 23, Depth 23, Source 24, Target 24, Depth 24, Source 25, Target 25, Depth 25, Source 26, Target 26, Depth 26, Source 27, Target 27, Depth 27, Source 28, Target 28, Depth 28, Source 29, Target 29, Depth 29, Source 30, Target 30, Depth 30, Source 31, Target 31, Depth 31, Source 32, Target 32, Depth 32, Channel, Feedback tap, Grain size, Density, Scatter, MIX | Yes |
-| `LOOPLAB` | 1 mode, 1 steps, 1 medium, 1 wear, 1 feedback, 1 level, 1 reverse, 1 freeze, 1 restore, 1 dip, 1 period, 1 undo, 2 mode, 2 steps, 2 medium, 2 wear, 2 feedback, 2 level, 2 reverse, 2 freeze, 2 restore, 2 dip, 2 period, 2 undo, 3 mode, 3 steps, 3 medium, 3 wear, 3 feedback, 3 level, 3 reverse, 3 freeze, 3 restore, 3 dip, 3 period, 3 undo, 4 mode, 4 steps, 4 medium, 4 wear, 4 feedback, 4 level, 4 reverse, 4 freeze, 4 restore, 4 dip, 4 period, 4 undo, MIX | Yes |
 
 ### Modulation
 

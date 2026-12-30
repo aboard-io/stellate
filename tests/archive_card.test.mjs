@@ -3,18 +3,21 @@
 // again and compared byte for byte); every sample names its source and every source its licence; and the WebAssembly
 // engine takes it: in, a spoken word on a SAMPLE operator, a break, a hit on a drum pad, a break chopped; out, silent.
 //   node tests/archive_card.test.mjs            ARCHIVE_SRC=.../sources node tests/archive_card.test.mjs
+import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** @param {string} f */
 const ui = f => join(root, 'ui', f);
 const require = createRequire(import.meta.url);
 let failures = 0;
+/** @param {unknown} ok @param {string} what */
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const sha = b => createHash('sha256').update(b).digest('hex');
 
@@ -55,8 +58,9 @@ if (process.env.ARCHIVE_SRC) { // built again from the sources: the same bytes
 } else console.log('     (ARCHIVE_SRC not set: the pack is not built again)');
 
 // ---------------------------------------------------------------- the WebAssembly engine takes it
-const S88Engine = require(ui('s88engine.js'));
-const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
+const engine = process.env.S88_ENGINE_DIR || ui('');
+const S88Engine = require(resolve(engine, 's88engine.js'));
+const m = await S88Engine({ wasmBinary: readFileSync(resolve(engine, 's88engine.wasm')), print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 const SR = 48000, BLOCK = 128;
 m._s88_init(SR, BLOCK);
@@ -105,9 +109,42 @@ check(card(false) === 0 && !call('cards').ARCHIVE?.in && call('getSamples').leng
 m._s88_status(0);
 const gone = note(ch, 60, 0.6);
 check(gone < -60 && songOf().tracks[keys].patch.ops[0].sample === 'ANN LADIES AND GENTLEMEN', 'out, the sound is silent (' + gone.toFixed(1) + ' dB) and the song keeps its name');
-card(true); m._s88_status(0);
+const initial = m._s88_heap(3);
+check(card(true) === S.length, 'all samples reloaded');
+check(initial === 64 * 1024 ** 2 && m._s88_heap(3) === initial,
+  'reload reuses the retired card within 64 MiB, got ' + (m._s88_heap(3) >> 20));
+m._s88_status(0);
 const back = note(ch, 60, 1.0);
 check(back > -40, 'in again, it plays again: ' + back.toFixed(1) + ' dB');
+
+// Drive the page's card message against a real, nearly full engine.
+const tight = await S88Engine({ wasmBinary: readFileSync(resolve(engine, 's88engine.wasm')) });
+tight._s88_init(SR, BLOCK);
+const held = [];
+while (true) {
+  const p = tight._malloc(1024 ** 2);
+  if (!p) break;
+  held.push(p);
+}
+check(tight._s88_heap(3) === initial && !tight._malloc(bin.length), 'staging needs more room');
+let loaded = false;
+const scope = {
+  AudioWorkletProcessor: class {},
+  /** @param {string} name @param {{prototype: object}} Processor */
+  registerProcessor(name, Processor) {
+    check(name === 's88', 'registered the page processor');
+    const worker = Object.create(Processor.prototype);
+    worker.m = tight;
+    worker.port = { postMessage(/** @type {{type:string, json:string}} */ msg) {
+      if (msg.type === 'result') loaded = JSON.parse(msg.json).in === true;
+    } };
+    worker.handle({ type: 'card', name: 'ARCHIVE', json: jsonText.toString(),
+      bytes: bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length) });
+  }
+};
+runInNewContext(readFileSync(ui('worklet.js'), 'utf8'), scope);
+check(loaded, 'the worklet loaded ARCHIVE');
+for (const p of held) tight._free(p);
 
 if (failures) { console.log(failures + ' FAILED'); process.exit(1); }
 console.log('ARCHIVE CARD TEST PASSED');

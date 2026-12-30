@@ -988,7 +988,7 @@ See also: [`design.genre.sound`](cmd-design-genre.md#design-genre-sound), [`desi
 ## design.genre.motion
 
 ```text
-design.genre.motion member=WHOLE type=TEXT low=WHOLE high=WHOLE
+design.genre.motion member=WHOLE type=TEXT low=WHOLE high=WHOLE [part=TEXT]
 ```
 
 Puts an effect on a player whose strength moves with the part, as its filter opens or its level rises.
@@ -998,9 +998,10 @@ Table: Arguments of design.genre.motion
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
-| `type` | string | Yes |  |  | The effect by name, such as "BBD". "OFF" removes it. |
+| `type` | string | Yes |  |  | The Lab by name, such as "MODLAB". "OFF" removes it. |
 | `low` | whole number | Yes | 0 to 100 |  | How much of the effect is mixed in when the part is at its lowest. |
 | `high` | whole number | Yes | 0 to 100 |  | How much of the effect is mixed in when the part is at its highest. |
+| `part` | string | No |  |  | An optional setting for this Lab, such as bbd for MODLAB. |
 
 ```spl alone
 design.genre.blank

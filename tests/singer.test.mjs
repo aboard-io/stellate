@@ -1,7 +1,7 @@
 // THE SINGER on a track (src/stellate88/SingerTrack.cpp, docs/SINGER.md "In the engine"), through the engine as the
 // browser runs it: a song sung the same at any block size and twice over, her vowels on their beats, a tune brought to
 // her by octaves, keys that take the words in turn and stop when they are let go, a pattern changed on its bar, and
-// silence without her card.
+// SUNG without her card.
 //   node tests/singer.test.mjs          (ENGINE=folder: a test build of the engine)
 import assert from 'node:assert/strict';
 import { SINGER, patchOf, songOf, start } from '../tools/sing/engine/hear.mjs';
@@ -116,12 +116,19 @@ const tune = (notes, more = {}) => ({ v: 2, name: 'T', bpm: 120, mix: { gain: 1,
 }
 { // without the card another singer has the tune, and nothing breaks
   const line = patch => tune([{ s: 4, n: 60, l: 12, v: 100, w: 'la' }], { patch });
-  const x = await sing(line(patchOf()), 2, { cards: [] }), sung = await sing(line(patchOf({ engine: SUNG })), 2, { cards: [] });
+  // With a piece provider the engine can fetch a singer even if none
+  // was preloaded. Without one the same patch must fall back to SUNG.
+  const offline = { cards: [], automatic: false };
+  const x = await sing(line(patchOf()), 2, offline);
+  const sung = await sing(line(patchOf({ engine: SUNG })), 2, offline);
+  const loaded = await start({ cards: [] });
+  loaded.call('setSong', JSON.stringify(line(patchOf())));
+  assert.deepEqual(loaded.call('singer').cards, [0]);
   assert.ok(x.every(Number.isFinite) && db(x, 1, 1.5) > -60, 'somebody sings');
   assert.deepEqual(x, sung, 'and it is SUNG');
   assert.notDeepEqual(await sing(line(patchOf()), 2), sung, 'who is not she');
   for (const cards of [[], undefined]) {
-    const e = await start(cards && { cards });
+    const e = await start(cards && offline);
     e.call('setSong', JSON.stringify(line(patchOf())));
     const { cards: loaded, tracks } = e.call('singer'), card = loaded.includes(0);
     assert.deepEqual({ card, tracks }, { card: !cards, tracks: [0] }, 'and the engine says which');
@@ -132,8 +139,8 @@ const tune = (notes, more = {}) => ({ v: 2, name: 'T', bpm: 120, mix: { gain: 1,
   near(pitch(await sing(song(50, 1), 2.2, his), 1, 1.7), 50, 'a low note is his where it is written');
   near(pitch(await sing(song(67, 1), 2.2, his), 1, 1.7), 55, 'a high one comes down');
   near(pitch(await sing(song(50, 2), 2.2, his), 1, 1.7), 62, 'and the same low one goes up to her');
-  assert.deepEqual(await sing(song(50, 1), 2), await sing(tune([{ s: 4, n: 50, l: 12, v: 100, w: 'la' }], { patch: patchOf({ voiceType: 1, engine: SUNG }) }), 2), 'without his card SUNG has his notes');
-  const e = await start({ cards: ['singer-baritone'] }), duet = song(50, 1);
+  assert.deepEqual(await sing(song(50, 1), 2, { automatic: false }), await sing(tune([{ s: 4, n: 50, l: 12, v: 100, w: 'la' }], { patch: patchOf({ voiceType: 1, engine: SUNG }) }), 2), 'without his card SUNG has his notes');
+  const e = await start({ cards: ['singer-baritone'], automatic: false }), duet = song(50, 1);
   duet.tracks.push(...song(64, 2).tracks);
   e.call('setSong', JSON.stringify(duet));
   const { cards, tracks, singers } = e.call('singer');

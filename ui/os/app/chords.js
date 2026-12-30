@@ -460,7 +460,7 @@ C.defs('global', [
     gen: (c, r) => { const x = chordArgs(c, r); if (!x) return null; const { from, line, to } = H.around(PS(c.s)[x.p].chords, x.i), end = Number.isFinite(to) ? to : line + 4; return Object.assign(x, { at: from + H.beat(1 + r() * Math.max(0, end - from - 1)) }); },
     run: (c, a) => { const was = PS(c.s)[a.p].chords, now = /** @type {Chord[]} */ (lineTo(c.s, a)); if (now.length < was.length) return setProg(c, a.p, now);
       return sync(c.s, now.flatMap((ch, j) => ch.beats === was[j].beats ? [] : [O.set(CP(a.p, j).concat('beats'), ch.beats)])); } },
-  { id: 'chord.split', args: { at: 'num?', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'SPLIT THE CHORD', icon: 'split', requires: ['chords.chord'], words: ['cut a chord', 'two chords in a bar', 'divide'],
+  { id: 'chord.split', args: { at: 'num?', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'SPLIT THE CHORD', icon: 'noteSplit', requires: ['chords.chord'], words: ['cut a chord', 'two chords in a bar', 'divide'],
     tip: 'Make two of the same chord out of this one, at a beat of the sequence or in its middle. Then change one of them',
     examples: [{ say: 'in its middle', args: { i: 0, p: 0 } }, { say: 'at its last beat', args: { i: 0, p: 0, at: 3 } }],
     when: (c, a) => okChord(c, a) && PS(c.s)[a.p].chords.length < 512 && !!splitOf(c.s, a), whyNot: (c, a) => { if (!okChord(c, a)) return 'No such chord'; if (PS(c.s)[a.p].chords.length >= 512) return 'A sequence holds 512 chords at most';

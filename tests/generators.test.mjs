@@ -24,9 +24,9 @@ for (const g of genres) {
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const x = B.build(null, { genre: g.name, seed });
     if (g.name === 'HOUSE' && seed === 1) {
-      // Serialized song from trunk 1d7d4716e, before the typing changes.
+      // HOUSE uses the Lab inserts since fbf13f76d. Snapshot at f2717020b.
       assert.equal(createHash('sha256').update(JSON.stringify(x)).digest('hex'),
-        'c510e5969dbae961497409466420bf4a1832633d90fa597eff7bb26e4477444c');
+        '8991ad1f29374d26eee76d2466850579d03ae69db69a65173f57041af228539a');
     }
     for (const m of [0, 1, 2]) {
       const t = part(x, m);

@@ -1,0 +1,31 @@
+# @title Auto-Wah patch
+# @patch 2
+# @icon link
+# @about Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider.
+
+design.tool value=2
+design.dsp name="AUTO-WAH" about="A LOW-PASS OPENED BY HOW LOUD THE TRACK IS" knobs=["FROM", "RANGE", "SPEED", "PEAK"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["env", "FOLLOW", 130, 40, {"ms": 30}],
+  ["ctl", "CONTROL", 240, 40],
+  ["from", "KNOB", 30, 300, {"knob": 0, "lo": 200, "hi": 2000, "curve": 1}],
+  ["rng", "KNOB", 130, 300, {"knob": 1, "lo": 0, "hi": 12000}],
+  ["amt", "Cx", 340, 60],
+  ["hz", "C+", 340, 160],
+  ["l", "LOWPASS", 470, 120, {"q": 4}],
+  ["r", "LOWPASS", 470, 220, {"q": 4}]
+] wires=[
+  ["in", "L", "env", "in"],
+  ["env", 0, "ctl", "in"],
+  ["ctl", 0, "amt", "a"],
+  ["rng", 0, "amt", "b"],
+  ["amt", 0, "hz", "a"],
+  ["from", 0, "hz", "b"],
+  ["in", "L", "l", "in"],
+  ["in", "R", "r", "in"],
+  ["hz", 0, "l", "hz"],
+  ["hz", 0, "r", "hz"],
+  ["l", 0, "out", "L"],
+  ["r", 0, "out", "R"]
+]

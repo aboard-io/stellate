@@ -1,6 +1,6 @@
 build*/
 __pycache__/
-node_modules/
+node_modules
 
 # Local engine renders and object files
 /s88_*.wav

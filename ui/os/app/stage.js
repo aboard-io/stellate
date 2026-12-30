@@ -143,7 +143,7 @@ C.defs('mix', [
     when: (/** @type {any} */ c, /** @type {any} */ a) => !free(c, a), whyNot: free, get: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth ?? FRONT,
     gen: (/** @type {any} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, value: Math.floor(r() * 101) }; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => [...set(c.s, { on: 1 }), ...put(c.s, mine(c, a), { depth: a.value })] },
-  { id: 'stage.leave', args: strip, writes, icon: 'cross', label: () => msg('stage-leave'), tip: () => msg('stage-leave-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth != null, whyNot: () => msg('stage-not-on'),
+  { id: 'stage.leave', args: strip, writes, icon: 'del', label: () => msg('stage-leave'), tip: () => msg('stage-leave-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth != null, whyNot: () => msg('stage-not-on'),
     needs: () => ['stage.place', { t: 0, x: 0, depth: FRONT }], gen: (/** @type {any} */ c) => standing(c.s)[0] || null, run: (/** @type {any} */ c, /** @type {any} */ a) => put(c.s, mine(c, a), null) },
   { id: 'stage.preset', args: { id: 'str' }, writes, icon, label: () => msg('stage-preset'), tip: () => msg('stage-preset-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => Object.hasOwn(PRESETS, a.id ?? ids[0]), whyNot: () => msg('stage-no-preset', { list: ids.join(', ') }),
     gen: (/** @type {any} */ c, /** @type {() => number} */ r) => ({ id: ids[Math.floor(r() * ids.length)] }),
