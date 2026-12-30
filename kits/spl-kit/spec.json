@@ -515,7 +515,8 @@
         "field",
         "setting",
         "slider",
-        "steps"
+        "steps",
+        "toggle"
       ]
     },
     "course": {

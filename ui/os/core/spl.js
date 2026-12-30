@@ -2921,4 +2921,5 @@
   }
 
   window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  if (window.S88Ops) window.S88Ops._spl = window.S88Spl;
 })();

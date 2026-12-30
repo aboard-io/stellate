@@ -1815,7 +1815,7 @@ interface TapeRoomInstance {
   state: TapeRoomState;
   mesh(data: RoomMeshData): RoomMeshHandle;
   film(): RoomFilmHandle;
-  renewed?(fn: () => void): void;
+  renewed?(fn: () => void): (() => void) | void;
   guests(g: TapeRoomGuest): void;
   table(t: Record<string, unknown>): void;
   now(n: TapeNowState | null): void;
@@ -2061,6 +2061,9 @@ interface S88PlainApi {
   defs(): HTMLElement;
   dragging?: boolean;
   typing?: boolean;
+  _undo?: { mark?(): unknown; gather?(m: unknown): void } | null;
+  _waveGroup?: ((name: string) => string) | null;
+  _audio?: { context?(): AudioContext | null; masterScope?(): Float32Array | null } | null;
 }
 
 interface S88L10nApi {

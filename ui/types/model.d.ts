@@ -215,6 +215,7 @@ interface S88PluginHostResult {
 }
 interface S88PluginHostApi {
   canExportAudio: boolean;
+  supportsParamTouch?: boolean;
   onEvent(fn: (ev: S88PluginHostEvent) => void): () => boolean;
   scanPlugins(dirs?: string[]): Promise<unknown>;
   listPlugins(): Promise<S88PluginDescriptor[]>;

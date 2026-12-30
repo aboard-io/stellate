@@ -2,7 +2,9 @@
 // locally and commit a single document step on pointer-up.
 (function () {
 'use strict';
-const {S88:M,S88Plain:{h,range,choice,menu},S88SFZ:F,S88Inst:I,S88C:C}=window, msg=window.S88L10n.t;
+const {S88:M,S88Plain:{h,range,choice,menu},S88SFZ:F,S88Inst:I,S88C:C}=window;
+/** @param {string} id @param {Record<string, string | number>} [args] */
+const msg=(id,args)=>window.S88L10n?window.S88L10n.t(id,args):id;
 /** @typedef {{ isFile?: boolean; isDirectory?: boolean; fullPath: string; file(ok: (f: File) => void, no: (err: unknown) => void): void; createReader(): { readEntries(ok: (list: DropEntry[]) => void, no: (err: unknown) => void): void } }} DropEntry */
 /** @typedef {Record<string, string | number | number[] | SamplerMap | Record<string, string | number | undefined> | undefined>} SamplerActArgs */
 /** @typedef {{ U: { t: number }; samplerFiles?: (SfzFile | DropEntry | SfzInputFile)[] | null; act(id: string, args: SamplerActArgs, merge?: string): void; undo(): void }} SamplerPage */
@@ -19,10 +21,27 @@ const note=n=>window.S88MusicLabels?.noteName?.(n,true) ?? String(n);
 const readNote=s=>F.note(s.trim().replace('\u266f','#').replace('\u266d','b'));
 /** @param {number} v */
 const time=v=>v>0 && v<1
-  ?(window.S88Units?window.S88Units.ms(Number((v*1000).toPrecision(4))):msg('unit-ms',{value:Number((v*1000).toPrecision(4))}))
-  :(window.S88Units?window.S88Units.seconds(Number(v.toFixed(4))):msg('unit-seconds',{value:Number(v.toFixed(4))}));
+  ?(window.S88Units?window.S88Units.ms(Number((v*1000).toPrecision(4)),{upTo:3}):msg('unit-ms',{value:Number((v*1000).toPrecision(4))}))
+  :(window.S88Units?window.S88Units.seconds(Number(v.toFixed(4)),{upTo:4}):msg('unit-seconds',{value:Number(v.toFixed(4))}));
 /** @param {string} s */
-const seconds=s=>parseFloat(s)*(/ms$/i.test(s.trim())?.001:1);
+const readNumber=s=>{
+  if (window.S88Typed?.measure) {
+    const m=window.S88Typed.measure(s);
+    return m.n==null?NaN:m.n;
+  }
+  const clean=String(s).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g,'').replace(/\u066c/g,'').replace(/\u066b/g,'.').replace(/[\u2212\u2013]/g,'-').replace(',','.');
+  return parseFloat(clean);
+};
+/** @param {string} s */
+const seconds=s=>{
+  if (window.S88Typed?.measure) {
+    const m=window.S88Typed.measure(s);
+    if (m.n==null) return NaN;
+    return m.kind==='s'?m.n*m.scale:m.n;
+  }
+  const clean=String(s).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g,'').trim();
+  return readNumber(clean)*(/ms$/i.test(clean)?.001:1);
+};
 /** @param {Element | null} at @param {ReadonlyArray<PlainMenuItem>} items @param {string} label */
 function pickMenu(at,items,label) {
   const box=menu(at,items,{label});
@@ -537,8 +556,8 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
             if (key && (r.lokey===-1 || r.hikey===-1)) continue;
             const curVal = r[id];
             const bar=range({id,label,arrow:step,
-              format:key?note:duration?time:id==='volume'?(/** @param {number} v */ v=>window.S88Units?window.S88Units.db(Number(v.toFixed(1))):msg('unit-db',{value:v.toFixed(1)})):String,
-              parse:key?readNote:duration?seconds:parseFloat,min,max:Math.max(min,max),step,value:typeof curVal === 'number' ? curVal : def,def,disabled:min>=max,
+              format:key?note:duration?time:id==='volume'?(/** @param {number} v */ v=>window.S88Units?window.S88Units.db(Number(v.toFixed(1)),{upTo:1,sign:true}):msg('unit-db',{value:v.toFixed(1)})):(/** @param {number} v */ v=>window.S88Units?window.S88Units.number(v,{upTo:step<1?Math.max(1,Math.ceil(-Math.log10(step))):0}):String(v)),
+              parse:key?readNote:duration?seconds:readNumber,min,max:Math.max(min,max),step,value:typeof curVal === 'number' ? curVal : def,def,disabled:min>=max,
               set:(/** @param {number} v @param {string} k */ (v,k)=>{slider=true;edit({[id]:v},'region'+id+k);}),done:()=>{slider=false;paint(true);}});
             bar.style.minHeight='44px';
             bar.addEventListener('keyup',()=>{slider=false;});

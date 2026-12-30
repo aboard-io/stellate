@@ -224,7 +224,7 @@ async function room(el, g) {
         list(msg('recording-input'), ways(), P.input, input, msg('recording-input-what-is-recorded-a-microphone-or-what-is-plugged-i')), list(msg('recording-takes'), [[0, msg('recording-one')], [1, msg('recording-round-1-bar')], [2, msg('recording-round-2-bars')], [4, msg('recording-round-4-bars')], [8, msg('recording-round-8-bars')]], P.round, v => { P.round = v; draw(); }, msg('recording-input-go-round-some-bars-a-new-take-each-time')), list(msg('recording-count-in'), [[0, msg('recording-none')], [1, msg('recording-1-bar')], [2, msg('recording-2-bars')], [4, msg('recording-4-bars')]], P.count, v => { P.count = v; }));
     }
     choices(k);
-    detail.hidden=!clip;
+    detail.hidden=!clip || !!clip.comp;
     if(detail.hidden) detail.replaceChildren();
     else window.S88DawClips.editor(detail,g,P.t,true);
   }

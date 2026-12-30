@@ -38,6 +38,15 @@ function make(o) {
   /** @type {[PianoGesture, PianoGesture] | null} */
   let pinch = null;
   let winSlot = -1, win = 0, lastCulledSlot = -1;
+  /** @type {TableLookSpec | null | undefined} */
+  let lastCulledLook = null;
+  const clearCulled = () => {
+    if (lastCulledSlot >= 0) {
+      setVisibleKeys(lastCulledLook || look(lastCulledSlot), lastCulledSlot, null);
+      lastCulledSlot = -1;
+      lastCulledLook = null;
+    }
+  };
   /** @type {Map<number, number>} */
   const open = new Map();
   let silent = false; // (the keys that were put down without a sound, and whose they are)
@@ -213,34 +222,41 @@ function make(o) {
     follow() {
       const t = pianos().find(x => stand.look(x.kind)?.works);
       if (!t || another()) {
-        if (lastCulledSlot >= 0) { setVisibleKeys(look(lastCulledSlot), lastCulledSlot, null); lastCulledSlot = -1; }
+        clearCulled();
         if (win) { win = 0; winSlot = -1; setWindowTarget(-1); room.window(null); }
         return;
       }
       const k = look(t.slot);
-      if (lastCulledSlot >= 0 && lastCulledSlot !== t.slot) { setVisibleKeys(look(lastCulledSlot), lastCulledSlot, null); lastCulledSlot = -1; }
+      if (lastCulledSlot >= 0 && (lastCulledSlot !== t.slot || lastCulledLook !== k)) clearCulled();
       if (!T.kind(t.kind).lays || !k || k.LOW == null || k.KEYS == null || !k.isBlack || !k.keyAt) {
-        if (lastCulledSlot >= 0) { setVisibleKeys(look(lastCulledSlot), lastCulledSlot, null); lastCulledSlot = -1; }
+        clearCulled();
         win = 0; winSlot = -1; setWindowTarget(-1); room.window(null); return;
       }
       const W = room.state.w, H = room.state.h;
       const narrow = W < 700 || W / Math.max(1, H) < 0.95;
       const closeKeys = near(t.slot, 'key');
+      if (!closeKeys) {
+        clearCulled();
+        if (win) { win = 0; winSlot = -1; setWindowTarget(-1); room.window(null); }
+        return;
+      }
+      const cull = narrow && closeKeys;
       let lo = 0, minK = k.LOW + k.KEYS, maxK = k.LOW - 1;
       for (let n = k.LOW; n < k.LOW + k.KEYS; ++n) {
+        if (!cull && lo) break;
         const p = seen(t.slot, 'key', n);
         if (!lo && !k.isBlack(n) && p[2] > 0.5 && p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H) lo = n;
-        if (narrow && closeKeys && p[2] > 0.5 && p[0] >= -40 && p[0] <= W + 40 && p[1] >= -40 && p[1] <= H + 40) {
+        if (cull && p[2] > 0.5 && p[0] >= -40 && p[0] <= W + 40 && p[1] >= -40 && p[1] <= H + 40) {
           if (n < minK) minK = n;
           if (n > maxK) maxK = n;
         }
       }
-      if (narrow && closeKeys && minK <= maxK) {
+      if (cull && minK <= maxK) {
         setVisibleKeys(k, t.slot, [Math.max(k.LOW, minK - 2), Math.min(k.LOW + k.KEYS - 1, maxK + 2)]);
         lastCulledSlot = t.slot;
+        lastCulledLook = k;
       } else {
-        setVisibleKeys(k, t.slot, null);
-        lastCulledSlot = -1;
+        clearCulled();
       }
       const c = k.keyAt(62), a = seen(t.slot, 'key', 62), b = seen(t.slot, 'key', 64), px = (b[0] - a[0]) / (k.keyAt(64) - c), boardPt = stand.spot(t.slot, [-117, 78, k.keyAt(62)]), hammersPt = stand.spot(t.slot, [-81, 88, k.keyAt(62)]);
       /** @type {TableVec3} */
@@ -254,7 +270,7 @@ function make(o) {
       if (!win) { setWindowTarget(-1); room.window(null); }
     },
     /** all fingers off */ off() {
-      if (lastCulledSlot >= 0) { setVisibleKeys(look(lastCulledSlot), lastCulledSlot, null); lastCulledSlot = -1; }
+      clearCulled();
       shut(); silent = false; for (const g of hands.values()) drop(g); hands.clear(); pinch = null;
     },
     /** what lies on the strings of a piano, for its panel: each by name, and the one in hand with where it is */

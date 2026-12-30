@@ -87,11 +87,12 @@ for (const [id, name] of [['bucket', 'Time'], ['worn-tape', 'Wow']]) {
     getScreenCTM: () => null, classList: { add() {} },
     addEventListener(type, fn) { events[type] = fn; },
   });
-  const window = { S88L10n: { t: k => k }, S88Doc: {
-    mark: () => history.length, gather: mark => history.splice(mark, history.length - mark, v),
-  } };
+  const window = { S88L10n: { t: k => k } };
   runInNewContext(readFileSync('ui/hw-controls.js', 'utf8'), {
     window, document: { createElementNS: node }, ResizeObserver: class { observe() {} }, clearTimeout() {}, setTimeout() {},
+  });
+  window.S88HwControls.setUndo({
+    mark: () => history.length, gather: (/** @type {number} */ mark) => history.splice(mark, history.length - mark, v),
   });
   window.S88HwControls.plotGrip(node(), {
     id: 'lfo1', name: 'Rate', point: () => [axis(0, 1), 0], read: () => [v],

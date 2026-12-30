@@ -1119,6 +1119,16 @@ for (const k of T.THINGS) {
     assert.equal(A.tabletop().things.length, count0, 'one undo must remove synth + horn');
     assert.equal(w.S88.song.tracks.length, tracks0, 'one undo must also remove the synth track');
   }
+
+  // Band starts carrying CC BY-SA attribution (e.g. bricks.json) copy their note into song.note
+  {
+    const prevNote = w.S88.song.note;
+    assert(C.exec('room.use', { preset: 'bricks' }), 'room.use bricks succeeds');
+    assert.match(w.S88.song.note || '', /BWV 1068/, 'bricks band copies attribution note to song.note');
+    assert.match(w.S88.song.note || '', /CC BY-SA 4\.0/, 'bricks band copies CC BY-SA licence to song.note');
+    C.exec('edit.undo', {});
+    assert.equal(w.S88.song.note, prevNote, 'undo restores prior song.note');
+  }
 }
 
 // -----------------------------------------------------------------------------

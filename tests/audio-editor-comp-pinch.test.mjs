@@ -154,7 +154,7 @@ const said = [];
 /** @typedef {{ clips(t: number, w: number, h: number): FakeEl[] }} DawMarksApi */
 /** @typedef {{ openComps: Set<number>; arrange(box: unknown): FakeEl[] }} DawTracksApi */
 /** @typedef {{ recordings(g: object, t: number): { sections: { body(): FakeEl }[] }[] }} DawVoiceApi */
-/** @typedef {{ editor(body: unknown, g: object, t: number, compact: boolean): Promise<void> }} DawClipsApi */
+/** @typedef {{ editor(body: unknown, g: object, t: number, compact: boolean): Promise<void>; compAudition?: { lane(id: string): number } }} DawClipsApi */
 /** @typedef {{ made: { recording(body: unknown, g: object): Promise<{ close(): void }> } }} RoomsApi */
 /** @type {DawMarksApi | null} */
 let marksApi = null;
@@ -232,12 +232,15 @@ assert.ok(surf.querySelector(`[data-k="comp.${comp.id}.remove"]`), 'inline comp 
 const laneSegs = surf.querySelectorAll('.comp-seg');
 assert.equal(laneSegs.length, comp.lanes.length, 'each take lane renders inline');
 
-// Per-lane audition lamp toggles comp.audition
+// Per-lane audition lamp toggles comp.audition on AND back off on second click
 const audBtn = surf.querySelector(`[data-k="comp.${comp.id}.lane.0.audition"]`);
 assert.ok(audBtn);
 audBtn.click();
 assert.equal(M.song.tracks[0]?.clips?.length, 1, 'auditioning lane 0 solos it');
 assert.equal(M.song.tracks[0]?.clips?.[0]?.from, comp.lanes[0]?.from);
+assert.equal(audBtn.getAttribute('aria-pressed'), 'true', 'audition lamp marks pressed while soloed');
+audBtn.click();
+assert.equal(audBtn.getAttribute('aria-pressed'), 'false', 'second click toggles audition back off');
 
 // Swipe range selection on inline lane 0 calls comp.choose(from, to)
 const seg0 = surf.querySelector(`[data-k="comp.${comp.id}.lane.0"]`);
@@ -257,18 +260,66 @@ assert.ok(cardBody.querySelector('.rec-comp'), 'recordings card shows inline com
 assert.ok(cardBody.querySelector('[data-k="rec.comp.flatten"]'), 'recordings card exposes Flatten');
 assert.ok(cardBody.querySelector('[data-k="rec.comp.remove"]'), 'recordings card exposes Delete takes');
 
-// Comp inspector in daw-clips.js editor (replaces hidden detail panel)
+// Comp inspector in daw-clips.js editor for the Clip drawer (room=false): audition toggles off & flatten exits audition first
 const detail = dawPage.el('div');
 dawPage.root.append(detail);
-await dawClips.editor(detail, g, 0, true);
-assert.ok(detail.querySelector('.comp-editor'), 'daw-clips editor renders inline comp summary for comp clips');
+await dawClips.editor(detail, g, 0, false);
+assert.ok(detail.querySelector('.comp-editor'), 'daw-clips editor renders inline comp summary in Clip drawer');
 assert.ok(detail.querySelector(`[data-k="comp.${comp.id}.flatten"]`), 'comp editor exposes Flatten');
+const edAud0 = detail.querySelector(`[data-k="comp.${comp.id}.audition.0"]`);
+assert.ok(edAud0);
+edAud0.click();
+assert.equal(edAud0.getAttribute('aria-pressed'), 'true', 'clip drawer audition solos lane 0');
+assert.equal(M.song.tracks[0]?.clips?.length, 1);
+edAud0.click();
+assert.equal(edAud0.getAttribute('aria-pressed'), 'false', 'clip drawer audition second click exits audition');
+assert.ok((M.song.tracks[0]?.clips?.length || 0) > 1, 'exiting audition restores multi-part comp clips');
+// Audition lane 0 then click Make one clip: flatten must exit audition BEFORE comp.flatten so it flattens comp parts, not the soloed lane
+edAud0.click();
+assert.equal(M.song.tracks[0]?.clips?.length, 1);
+/** @type {[string, { lane?: number }, number | undefined][]} */
+const execOrder = [];
+const origExec = C.exec;
+C.exec = (id, args, opts) => {
+  execOrder.push([id, args, M.song.tracks[0]?.clips?.length]);
+  if (id === 'comp.flatten') return true;
+  return origExec.call(C, id, args, opts);
+};
+const edFlat = detail.querySelector(`[data-k="comp.${comp.id}.flatten"]`);
+assert.ok(edFlat);
+edFlat.click();
+await new Promise(setImmediate);
+C.exec = origExec;
+assert.equal(execOrder[0]?.[0], 'comp.audition', 'flatten clears audition first');
+assert.equal(execOrder[0]?.[1]?.lane, undefined, 'comp.audition is called without lane to exit solo');
+assert.equal(execOrder[1]?.[0], 'comp.flatten', 'comp.flatten runs after exiting audition');
+assert.ok((execOrder[1]?.[2] || 0) > 1, 'comp clips are restored before comp.flatten executes');
+assert.equal(dawClips.compAudition?.lane(comp.id), -1, 'flatten clears audition state');
 
 // Delete takes inline in Arrange removes the comp
 const rmBtn = surf.querySelector(`[data-k="comp.${comp.id}.remove"]`);
 assert.ok(rmBtn);
 rmBtn.click();
 assert.equal(M.song.tracks[0]?.comps?.length, 0, 'inline Delete takes removes comp');
+
+// openComps reindexes on track.remove and clears on song load
+H.write(s => {
+  s.tracks = [
+    M.newTrack(0, { mode: 0, name: 'Lead' }),
+    M.newTrack(1, { mode: 4, name: 'Vox', clips: [{ media, at: 0, lock: 0, passes: [24000] }] }),
+  ];
+  s.scenes.forEach(x => { x.pats = [0, 0]; });
+});
+assert.ok(C.exec('comp.make', { t: 1, k: 0, len: 4 }));
+trApi.openComps.clear();
+trApi.openComps.add(1);
+assert.ok(C.exec('track.remove', { t: 0 }));
+assert.equal(trApi.openComps.has(0), true, 'openComps shifts track index on track.remove');
+assert.equal(trApi.openComps.has(1), false, 'openComps drops stale pre-remove track index');
+/** @type {{ listeners: Array<(why: string, ops: unknown[], rec: unknown[], more: object) => void> }} */
+const docObj = Object(winGet('S88Doc'));
+for (const fn of docObj.listeners) fn('load', [], [], {});
+assert.equal(trApi.openComps.size, 0, 'openComps clears on song load');
 
 // Pinch-to-zoom on .wave-editor canvas (daw-clips.js)
 H.write(s => {
@@ -305,8 +356,8 @@ await new Promise(setImmediate);
 const recLanes = roomBody.querySelector('.rec-lanes');
 const recDetail = roomBody.querySelector('.rec-editor');
 assert.ok(recLanes && recDetail);
-assert.equal(recDetail.hidden, false, 'detail panel remains visible for comp clips in recording room');
-assert.ok(recDetail.querySelector('.comp-editor'), 'recording room detail shows inline comp editor');
+assert.equal(recDetail.hidden, true, 'recording room hides detail panel for comp clips so two comp editors do not stack');
+assert.equal(recDetail.querySelector('.comp-editor'), null, 'recording room does not stack a second comp editor inside detail');
 const lanesPinch = pinchHooks.find(h => h.el === recLanes);
 assert.ok(lanesPinch, 'S88Pinch.on wired to .rec-lanes');
 assert.equal(lanesPinch.opts.can(2), true);

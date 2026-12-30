@@ -62,7 +62,22 @@
    "example": "use \"controls\"\nlet wave = choice(\"wave\", \"Wave\", [\"SINE\", \"SAW\", \"SQUARE\"], 1)\nsay f\"{wave.selected} is number {wave.value}\"",
    "see": [
     "controls:slider",
+    "controls:toggle",
     "controls:field"
+   ]
+  },
+  "toggle": {
+   "about": "Makes an on or off switch.",
+   "params": {
+    "initial": "(true or false) The starting state of the switch",
+    "key": "(string) The name the value is kept under. It starts with a letter, holds letters, digits and underscores, and differs from the key of every other control",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, true when on and false when off",
+   "example": "use \"controls\"\nlet mute = toggle(\"mute\", \"Mute\", false)\nsay mute.value",
+   "see": [
+    "controls:choice",
+    "controls:slider"
    ]
   },
   "field": {

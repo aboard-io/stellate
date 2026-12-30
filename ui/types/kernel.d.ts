@@ -245,6 +245,7 @@ interface S88OpsApi {
   remove(path: Path, at: number, n?: number): Op;
   move(path: Path, at: number, n: number, to: number): Op;
   describe(op: Op): string;
+  _spl?: S88SplApi | null;
 }
 
 /** A song not yet checked (a file, an old version, the migration's input): its lists are lists of anything. */

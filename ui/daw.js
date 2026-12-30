@@ -11,6 +11,12 @@ const musicLabels = window.S88MusicLabels;
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, C = window.S88C, L = window.S88L, Lib = window.S88Library;
 const SI = window.S88SynthIcons;
 const { h, icon, slider, fader, choice, menu, closeMenu, defs } = window.S88Plain, P = window.S88Plain, knob = window.S88Controls.control;
+if (P) {
+  P._undo = Doc;
+  P._waveGroup = Lib?.waveGroup || null;
+  P._audio = window.S88Web || null;
+}
+if (Lib?.waveGroup) window.S88Controls?.setWaveGroup?.(Lib.waveGroup);
 const KM = () => window.S88Keymaps;
 const pcName = pc => musicLabels ? musicLabels.noteName(pc) : M.NOTE_NAMES[pc];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, $ = q => document.querySelector(q);

@@ -3524,6 +3524,7 @@ This index lists every function, library function, command and block word of SPL
 - [TIMES](words-dsp.md#times), Sound program nodes
 - [tine](lib-euro-units.md#tine), The euro-units library
 - [together](lib-room.md#together), The room library
+- [toggle](lib-controls.md#toggle), The controls library
 - [toggle](lib-widgets.md#toggle), The widgets library
 - [tonalquality](lib-intervals.md#tonalquality), The intervals library
 - [tone](lib-studio.md#tone), The studio library

@@ -99,13 +99,16 @@ function open(g,anchor) {
   }
   function controllers(connected) {
     const names = trackNames(), learned = A.knobsLearned();
+    t = Math.max(0, Math.min(t, Math.max(0, names.length - 1)));
     const at = 'tracks.'+t+'.'+(field?'pan':'level');
+    if (waiting && waiting !== at) cancel();
     const forget = ({cc,at}) => {
       const m = /^tracks\.(\d+)\./.exec(at);
       const field = at.slice(m?.[0].length || 0);
       const name = m && field==='pan' ? msg('msetup-pan') : m && field==='level' ? msg('msetup-level') :
         /\.(level|pan)$/.test(field) ? field : A.knobAt(at)?.name;
-      const setting = (m ? names[+m[1]]+' · ' : '') + (name || at);
+      const trackLabel = m ? names[+m[1]] : '';
+      const setting = (trackLabel ? trackLabel+' · ' : '') + (name || at);
       return row(msg('msetup-cc',{cc,setting}),button(msg('msetup-forget'),()=>{
         C.exec('midi.learn',{at,cc:-1});
         paint();

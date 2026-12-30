@@ -124,7 +124,7 @@
    "kind": "shared",
    "name": "Design system",
    "does": "The parts every screen is made of: controls, colours, type, icons, windows",
-   "uses": ["song", "commands", "presets", "engine"],
+   "uses": ["song", "commands"],
    "files": ["ui/lib/**", "tests/lib-modules*", "tests/keybed*", "ui/kit/**", "ui/rooms.js", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js"]
   },
   "presets": {
@@ -160,7 +160,7 @@
    "name": "Website and apps",
    "does": "The pages at stellate.app, the Find directories, and the five small apps built with the kits",
    "uses": ["kits", "song", "engine", "presets", "design", "spl", "rack"],
-   "files": ["site/**", "apps/**", "tools/site-*", "tests/app-scenarios.test.mjs", "tests/appkit.test.mjs", "tests/factory.test.mjs"]
+   "files": ["site/**", "apps/**", "tools/site-*", "tools/site-locales/**", "tests/app-scenarios.test.mjs", "tests/appkit.test.mjs", "tests/factory.test.mjs"]
   },
   "repo": {
    "kind": "shared",

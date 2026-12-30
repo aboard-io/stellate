@@ -84,6 +84,12 @@ function units(/** @type {() => any} */ place) {
   /** @type {any} */ let x = null; const w = one(place, 'units', d => { x = d; });
   return { ...w, said: (/** @type {string} */ name) => (w.live() && x ? win.S88RackLabs.said(x.frame, x.count, name) : null) };
 }
+/** @type {{ context?: () => AudioContext | null, masterScope?: () => Float32Array | null } | null} */
+let audioHost = null;
+/** @param {{ context?: () => AudioContext | null, masterScope?: () => Float32Array | null } | null} host */
+function setAudio(host) { audioHost = host || null; }
+/** @param {{ S88Plain?: S88PlainApi }} w */
+const audioApi = w => audioHost || w.S88Plain?._audio || null;
 function wave(/** @type {() => any} */ place) {
   /** @type {any} */ let x = null; const w = one(place, 'wave', d => { x = d.wave.subarray(-512); });
   let rate = 12000;
@@ -93,21 +99,21 @@ function wave(/** @type {() => any} */ place) {
       rate = sr / Math.max(1, Math.round(sr / 12000));
       return x;
     }
-    const at = place(), W = win.S88Web;
+    const at = place(), W = audioApi(win);
     if (!at || !alone(at.t) || !W?.masterScope) return null;
     rate = audio()?.sampleRate || M().sampleRate?.() || 48000;
     return W.masterScope();
   } };
 }
 
-const audio = () => (win.S88Web && win.S88Web.context ? win.S88Web.context() : null);
+const audio = () => { const W = audioApi(win); return W && W.context ? W.context() : null; };
 const clock = () => { const a = audio(); return a ? a.currentTime : root.performance.now() / 1000; };
 const runs = () => { const a = audio(); return !a || a.state === 'running'; };
 // (the engine reports a voice that is on at 0.15 or more; under that it has ended, and its meter is falling)
 const ON = 0.14, any = (/** @type {ArrayLike<number> | undefined} */ list, least = ON) => { if (list) for (let i = 0; i < list.length; ++i) if (list[i] >= least) return true; return false; };
 const sounds = (/** @type {number} */ t, /** @type {number | null} */ i = null) => { const E = M(); if (!E || !E.activity || !E.activity[t]) return null; return runs() && (i == null ? any(E.activity[t]) : E.activity[t][i] >= ON); };
 const alone = (/** @type {number} */ t) => { const E = M(); if (!E || !E.activity) return false; return E.activity.every((/** @type {any} */ list, /** @type {number} */ i) => i === t || !any(list, 0.0005)); };
-return { level, voices, drone, rack, units, wave, clock, runs, sounds, alone };
+return { level, voices, drone, rack, units, wave, clock, runs, sounds, alone, setAudio };
 };
 
 /** @type {WeakMap<Element, { on: boolean }>} */ const watched = new WeakMap(); /** @type {any} */ let eye = null;

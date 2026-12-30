@@ -21,6 +21,12 @@ def choice(key, label, options, initial)
   return {kind: "choice", key: key, label: label, low: 0, high: last, value: index, options: options, selected: options[index]}
 end
 
+# A boolean switch: returns true or false in value.
+def toggle(key, label, initial)
+  let on = setting(key, initial)
+  return {kind: "toggle", key: key, label: label, value: on == true or on == 1}
+end
+
 # One line of editable text. The value is data, never a line of SPL.
 def field(key, label, limit, initial)
   return {kind: "field", key: key, label: label, limit: limit, value: setting(key, initial)}

@@ -214,6 +214,13 @@ if (typeof document !== 'undefined' && document.addEventListener) {
  * over (let go, the key up, the wheel at rest): make that one the undo step. It may return the readout's text.
  * read(text, shown, el), when given: the value a typed text means, null for none (a readout that is not the value: 3/2, 90 s).
  * A control made with `fine` goes by that step under Shift: a pixel, a key or a click of the wheel each. */
+/** @type {{ mark?(): unknown; gather?(m: unknown): void } | null} */
+let undoHost = null;
+/** @param {{ mark?(): unknown; gather?(m: unknown): void } | null} host */
+function setUndo(host) { undoHost = host || null; }
+const undoMark = () => (undoHost || root.S88Plain?._undo)?.mark?.();
+/** @param {unknown} m */
+const undoGather = m => (undoHost || root.S88Plain?._undo)?.gather?.(m);
 function bindControl(el, onChange, read) {
   if (el._hwBound) return;
   el._hwBound = true;
@@ -224,11 +231,11 @@ function bindControl(el, onChange, read) {
   const move = (raw, step) => {
     const s = specOf(el), v = snap(raw, s.min, s.max, step || s.step);
     if (v === s.val) return;
-    if (!changed) mark = root.S88Doc?.mark?.();
+    if (!changed) mark = undoMark();
     changed = true;
     put(v, false);
   };
-  const finish = () => { clearTimeout(rest); if (changed) { changed = false; put(specOf(el).val, true); root.S88Doc?.gather?.(mark); } };
+  const finish = () => { clearTimeout(rest); if (changed) { changed = false; put(specOf(el).val, true); undoGather(mark); } };
   // a move by part of the travel, never less than a step
   const nudge = (dir, part, fine) => {
     const s = specOf(el), u = normFor(s.val, s.min, s.max, s.curve);
@@ -525,7 +532,7 @@ function plotGrip(svg, { id, name, point, read, write, text, sweep = false, boun
   // Keep its undo boundary through repeats, even if focus leaves the grip.
   let keys = null;
   const finishKeys = () => {
-    if (keys) root.S88Doc?.gather?.(keys.mark);
+    if (keys) undoGather(keys.mark);
     keys = null;
   };
   g.addEventListener('keyup', e => { if (keys?.key === e.key) finishKeys(); });
@@ -541,7 +548,7 @@ function plotGrip(svg, { id, name, point, read, write, text, sweep = false, boun
     v[i] = by ? clamp(v[i] + by * unit * (e.shiftKey ? .1 : 1), 0, 1) : +(e.key === 'End');
     if (!e.repeat || keys?.key !== e.key) {
       finishKeys();
-      keys = { key: e.key, mark: root.S88Doc?.mark?.() };
+      keys = { key: e.key, mark: undoMark() };
     }
     change(v, true);
   });
@@ -564,7 +571,7 @@ function plotGrip(svg, { id, name, point, read, write, text, sweep = false, boun
     g.setPointerCapture(e.pointerId);
     const [x, y] = point(), [a, b] = read();
     held = { id: e.pointerId, x, y, px: x.at?.(a), py: y.at?.(x.at ? b : a),
-      last: e, m: svg.getScreenCTM(), mark: root.S88Doc?.mark?.() };
+      last: e, m: svg.getScreenCTM(), mark: undoMark() };
     g.classList.add('is-held');
     show();
   };
@@ -580,7 +587,7 @@ function plotGrip(svg, { id, name, point, read, write, text, sweep = false, boun
     g.addEventListener(type, e => {
       if (!held || e.pointerId !== held.id) return;
       if (e.type === 'lostpointercapture' && e.target !== g) return;
-      root.S88Doc?.gather?.(held.mark);
+      undoGather(held.mark);
       held = null;
       g.classList.remove('is-held');
       show();
@@ -678,5 +685,6 @@ root.S88HwControls = {
   attachControl,
   bindControl, bindControls,
   bindKnobs: bindControls,
+  setUndo,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

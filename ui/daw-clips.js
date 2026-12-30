@@ -7,12 +7,12 @@ const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Cl
 /** @param {number} v @param {number} lo @param {number} hi */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const U = {
-  db: (/** @type {number} */ v) => window.S88Units ? window.S88Units.db(v) : msg('unit-db', { value: v }),
-  st: (/** @type {number} */ v) => window.S88Units ? window.S88Units.semitones(v) : msg('unit-semitones', { value: v }),
-  ms: (/** @type {number} */ v) => window.S88Units ? window.S88Units.ms(v) : msg('unit-ms', { value: v }),
+  db: (/** @type {number} */ v) => window.S88Units ? window.S88Units.db(v, { upTo: 1, sign: true }) : msg('unit-db', { value: v }),
+  st: (/** @type {number} */ v) => window.S88Units ? window.S88Units.semitones(v, { upTo: 1, sign: true }) : msg('unit-semitones', { value: v }),
+  ms: (/** @type {number} */ v) => window.S88Units ? window.S88Units.ms(v, { upTo: 1 }) : msg('unit-ms', { value: v }),
   sec: (/** @type {number} */ v) => window.S88Units ? window.S88Units.seconds(v, { places: 3 }) : msg('unit-seconds', { value: v.toFixed(3) }),
-  pct: (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v) : (window.S88L10n.percent ? window.S88L10n.percent(v) : String(v)),
-  num: (/** @type {number} */ v) => window.S88Units ? window.S88Units.number(v) : (window.S88L10n.number ? window.S88L10n.number(v) : String(v)),
+  pct: (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v, { upTo: 1 }) : (window.S88L10n.percent ? window.S88L10n.percent(v) : String(v)),
+  num: (/** @type {number} */ v) => window.S88Units ? window.S88Units.number(v, { upTo: 1 }) : (window.S88L10n.number ? window.S88L10n.number(v) : String(v)),
 };
 const T = { rate: (/** @type {number} */ id) => (TK.info(id) || {}).rate || 48000, len: (/** @type {number} */ id) => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
@@ -114,6 +114,28 @@ async function playSlice(c,G,a,b) {
   voice.start();
 }
 const COMP_LANES = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60'];
+/** Shared comp lane audition state across Arrange, Clip Drawer, and Voice tab. @type {Map<string, number>} */
+const compSolo = new Map();
+const compAudition = {
+  /** @param {string} id */
+  lane: id => compSolo.get(id) ?? -1,
+  clearAll() { compSolo.clear(); },
+  /** @param {number} t @param {string} id */
+  clear(t, id) {
+    if (!compSolo.has(id)) return false;
+    compSolo.delete(id);
+    C.exec('comp.audition', { id }, { at: { track: t }, history: false });
+    return true;
+  },
+  /** @param {number} t @param {{ id: string; lanes: { name?: string }[] }} comp @param {number} i @param {{ say?: (s: string) => void }} [g] */
+  toggle(t, comp, i, g) {
+    const next = compSolo.get(comp.id) === i ? -1 : i;
+    if (next < 0) compSolo.delete(comp.id); else compSolo.set(comp.id, next);
+    C.exec('comp.audition', { id: comp.id, ...(next < 0 ? {} : { lane: next }) }, { at: { track: t }, history: false });
+    g?.say?.(next < 0 ? msg('recording-the-parts-you-chose-play') : msg('recording-plays-alone', { name: comp.lanes[i]?.name || '' }));
+    return next;
+  },
+};
 /** inline summary/controls for a comp clip so inspecting or flattening works without leaving the clip drawer
  * @param {HTMLElement} body @param {DawClipsG} g @param {number} t @param {string} compId */
 function compPanel(body, g, t, compId) {
@@ -121,6 +143,7 @@ function compPanel(body, g, t, compId) {
   if (!comp) return false;
   const root = h('div', { class: 'wave-editor comp-editor', 'data-comp': comp.id });
   const flatten = async () => {
+    compAudition.clear(t, comp.id);
     g.say(msg('recording-making-it-one-clip'));
     try {
       const ok = await C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
@@ -128,23 +151,32 @@ function compPanel(body, g, t, compId) {
     } catch (e) { g.say(msg('recording-that-did-not-work', { error: String(e instanceof Error ? e.message : e) })); }
     g.paint();
   };
-  const remove = () => { C.exec('comp.remove', { id: comp.id }, { at: { track: t } }); g.paint(); };
+  const remove = () => { compAudition.clear(t, comp.id); C.exec('comp.remove', { id: comp.id }, { at: { track: t } }); g.paint(); };
   const head = h('div', { class: 'wave-tools wave-top' },
     h('strong', null, comp.name || msg('recording-takes')),
     h('span', { class: 'comp-meta' }, `${comp.lanes.length} ${msg('recording-takes').toLowerCase()}`),
     h('button', { type: 'button', class: 'pl-b', 'data-k': `comp.${comp.id}.flatten`, onclick: flatten }, msg('recording-make-one-clip')),
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.remove`, onclick: remove }, msg('recording-delete-the-takes')));
   const note = h('p', { class: 'comp-note' }, msg('sung-of-a-comp'));
+  const solo = compAudition.lane(comp.id);
   const list = h('div', { class: 'comp-lanes-summary' }, comp.lanes.map((lane, i) => {
     const col = COMP_LANES[(lane.col || 0) % COMP_LANES.length] || COMP_LANES[0] || '#555a60';
     const active = (comp.parts || []).some(p => p.lane === i);
+    const isSolo = solo === i;
     return h('div', { class: 'comp-summary-row' + (active ? ' on' : ''), style: { '--lc': col } },
       h('span', { class: 'comp-dot', 'aria-hidden': 'true' }),
       h('span', { class: 'comp-lane-label' }, lane.name),
-      h('button', { type: 'button', class: 'lamp comp-audition', 'data-k': `comp.${comp.id}.audition.${i}`, style: { '--l': col },
-        onclick: () => { C.exec('comp.audition', { id: comp.id, lane: i }, { at: { track: t }, history: false }); g.say(msg('recording-plays-alone', { name: lane.name || '' })); } }, lane.name),
+      h('button', { type: 'button', class: 'lamp comp-audition' + (isSolo ? ' on' : ''), 'data-k': `comp.${comp.id}.audition.${i}`, 'aria-pressed': String(isSolo), style: { '--l': col },
+        onclick: (/** @type {Event} */ e) => {
+          const next = compAudition.toggle(t, comp, i, g);
+          if (e.currentTarget instanceof Element) {
+            e.currentTarget.setAttribute('aria-pressed', String(next === i));
+            e.currentTarget.classList.toggle('on', next === i);
+          }
+          g.paint();
+        } }, lane.name),
       h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.choose.${i}`, 'aria-pressed': String(active),
-        onclick: () => { C.exec('comp.choose', { id: comp.id, lane: i }, { at: { track: t } }); g.paint(); } }, msg('recording-takes')));
+        onclick: () => { compAudition.clear(t, comp.id); C.exec('comp.choose', { id: comp.id, lane: i }, { at: { track: t } }); g.paint(); } }, msg('recording-takes')));
   }));
   root.append(head, note, list);
   body.replaceChildren(root);
@@ -158,7 +190,7 @@ async function editor(body,g,t,room=false) {
   const selClip=A.U.audio?.clip ?? 0;
   const k=list[selClip]?selClip:0;
   const initial=list[k];
-  if(initial?.comp && compPanel(body,g,t,initial.comp)) return;
+  if(!room && initial?.comp && compPanel(body,g,t,initial.comp)) return;
   const mounted=body.querySelector('.wave-editor:not(.comp-editor)');
   if(mounted && updaters.get(mounted)?.(t,k,list)) return;
   const root=h('div',{class:'wave-editor'});
@@ -773,6 +805,6 @@ async function editor(body,g,t,room=false) {
   controls();resize();
   if(u.mode==='warp') attacks();
 }
-window.S88DawClips = { picture, draw, trimPreview, editor, compPanel };
+window.S88DawClips = { picture, draw, trimPreview, editor, compPanel, compAudition };
 
 })();

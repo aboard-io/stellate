@@ -50,6 +50,11 @@ document.head.append(h('style', null, `
 if (M.host && typeof M.host.onEvent === 'function') {
   M.host.onEvent((/** @type {{ type?: string; slotId?: string; paramId?: number; name?: string } | null | undefined} */ ev) => {
     if (!ev) return;
+    if (ev.type === 'crashed' && typeof ev.slotId === 'string') {
+      const m = /^t(\d+)\.p(\d+)$/.exec(ev.slotId);
+      if (m && m[1] != null && m[2] != null) window.S88C?.exec('plugin.state', { t: +m[1], slot: +m[2], state: 'Crashed' });
+      return;
+    }
     if (learning && ev.type === 'paramTouched' && ev.slotId === ('t' + learning.t + '.p' + learning.slot)) {
       const target = learning;
       learning = null;
@@ -137,7 +142,7 @@ const renderCard = (g, t, p) => {
         return h('label', { class: 'hp-mac' },
           h('span', null,
             h('em', { style: { fontStyle: 'normal' } }, names[i] || msg('plugins-m', { index: (i + 1) })),
-            h('button', {
+            M.host?.supportsParamTouch ? h('button', {
               type: 'button',
               class: 'hp-learn' + (isLearning ? ' on' : ''),
               'aria-pressed': String(isLearning),
@@ -147,7 +152,7 @@ const renderCard = (g, t, p) => {
                 if (e.currentTarget instanceof Element) e.currentTarget.classList.toggle('on', !isLearning);
                 if (!isLearning) say(msg('plugins-touch-to-map', { index: i + 1 }));
               },
-            }, msg('plugins-learn')),
+            }, msg('plugins-learn')) : null,
             h('b', null, Math.round(val * 100))),
           h('input', {
             type: 'range',
@@ -239,6 +244,7 @@ const openPicker = async (el, g, t, cell) => {
 
 /** @param {PluginG} g */
 const buildModule = g => {
+  if (!M.hosting) return [];
   const t = g.U.t | 0;
   const tr = (S().tracks || [])[t];
   if (!tr) return [];
@@ -258,7 +264,7 @@ const buildModule = g => {
   }];
 };
 
-if (M.hosting && window.S88Daw && window.S88Daw.plug) {
+if (window.S88Daw && window.S88Daw.plug) {
   window.S88Daw.plug('effects', buildModule);
 }
 

@@ -1458,6 +1458,7 @@
  "7039126409fa": "song.tracks[2].patch.ops[0].fine: was 0, now 23\nsong.tracks[2].patch.ops[1].fine: was 0, now 23\nsong.tracks[2].patch.ops[2].fine: was 0, now 23\nsong.tracks[2].patch.ops[3].fine: was 0, now 23",
  "703a276c7a15": "",
  "7041943f7a19": "song.video.motion[0].camKeys[0].ease: was \"LINEAR\", now \"BOTH\"",
+ "7059df365b65": "false",
  "705b8aa31503": "HALVES",
  "7088fe4f7e13": "1",
  "708e80bfba15": "song.paths[0].places length: was 2, now 3",

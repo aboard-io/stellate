@@ -265,7 +265,7 @@ const roomSong = (/** @type {any} */ c, /** @type {any} */ a, /** @type {string}
   return { ops, s: O.applyAll(c.s, ops), t: to };
 };
 C.defs('tabletop', [
-  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: [...E.removeTrackWrites, 'name', 'tapeTable', 'bpm', 'key', 'scale', 'mix'], icon,
+  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: [...E.removeTrackWrites, 'name', 'note', 'tapeTable', 'bpm', 'key', 'scale', 'mix'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })).concat(A.splFiles.room.map((/** @type {string} */ id) => ({ label: '♪ ' + msg('tablething-start-' + id), value: id }))),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)) && !crowded(c, a) || !!piece(a.preset),
@@ -294,7 +294,8 @@ C.defs('tabletop', [
       const bare = !c.s.tracks[t].patterns?.some((/** @type {any} */ q) => q.notes?.length), riff = p.riff && bare ? [O.set(['tracks', t, 'patterns'], [{ ...E.newPattern('A', p.riff.steps), notes: p.riff.notes.map((/** @type {number[]} */ q) => M.note({ s: q[0], n: q[1], l: q[2], v: q[3], o: q[4] || 0 })) }])] : [];
       // (and the time and the key it is made for, to a song in which nothing plays yet)
       const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => (k === 'patch' ? O.set(['tracks', t, 'patch'], M.patch(v)) : O.set(k === 'bars' ? ['sections', 0, 'bars'] : [k], v))) : []; // (bars: how long its first section is; patch: what the track plays into it)
-      const crowd = p.players?.length || 0, ops = [...laid_out, ...strung({ ...c, s: S }, state), ...riff, ...brings, hosted(t, state)];
+      const note = p.note ? [O.set(['note'], String(p.note).slice(0, 2000))] : [];
+      const crowd = p.players?.length || 0, ops = [...laid_out, ...strung({ ...c, s: S }, state), ...riff, ...brings, ...note, hosted(t, state)];
       // (one table in a song: it is moved here, not made twice)
       c.s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (k !== t && x.host?.id === ID) ops.unshift(O.set(['tracks', k, 'host'], null)); });
       ops.unshift(...T.stands.left(c.s, null)); // (who stood at the old one plays its own sound again)

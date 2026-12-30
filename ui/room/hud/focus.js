@@ -170,7 +170,7 @@ function cabinets(things,active,rect,room) {
     if (p.strips) groups.push(p.controls.filter(q => q.wing));
     groups.forEach((list,i) => {
       const group = id+':'+i, title = list.find(q => q.strip)?.legend ||
-        (p.strips ? root.S88L10n.t('daw-master') : name);
+        (p.strips ? msg('daw-master') : name);
       if (p.strips) out.push({ id:group,label:title,role:'button',rect:rect(t,list[0]),q:list[0] });
       if (active !== group) return;
       for (const [j,q] of list.entries()) {
@@ -178,7 +178,7 @@ function cabinets(things,active,rect,room) {
         let detail = band || (slot != null ? slot+1 : k != null ? k+1 : '');
         const loop = t.kind==='looper';
         if (loop) detail = q.loop!=null && q.command!=='loop.pick'
-          ? root.S88L10n.t('deck-pick',{n:q.loop+1}) : '';
+          ? msg('deck-pick',{n:q.loop+1}) : '';
         const value = hand.reading(q);
         out.push({ id:group+':'+j,label:[loop?name:title,q.label,detail].join(' ').trim(),q,
           role:q.round ? 'button' : q.kind === 'switch' ? 'switch' : 'slider',checked:!!value,

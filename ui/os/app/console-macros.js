@@ -56,7 +56,7 @@ function record(q) {
           const setter = C.settersOf(op.path, op.value).find(([sid]) => sid !== 'song.edit' && !skip.test(sid) && !C.get(sid)?.goes && !C.get(sid)?.confirm);
           if (setter) {
             const [sid, sargs, sfront] = setter;
-            record({ ...q, command: sid, args: sargs, front: { ...front, ...sfront }, step: q.step });
+            record({ ...q, command: sid, args: sargs, front: { ...front, ...sfront }, step: { ...op } });
             continue;
           }
         }
@@ -253,6 +253,14 @@ function chosenFirst(from, edits) {
   for (const s of edits) {
     if (s.added != null || /^track\.(move|remove)$/.test(s.id)) return from;
     if (implicit(s)) on.add(s.tracks[s.front.track].id);
+    if (s.id === 'song.edit' && Array.isArray(s.args.ops)) {
+      for (const op of s.args.ops) {
+        if (op && Array.isArray(op.path) && op.path[0] === 'tracks' && typeof op.path[1] === 'number') {
+          const tr = s.tracks[op.path[1]];
+          if (tr) on.add(tr.id);
+        }
+      }
+    }
     for (const x of s.types) if (x.of === 'tracks' && s.tracks[s.args[x.name]])
       on.add(s.tracks[s.args[x.name]].id);
   }
@@ -325,8 +333,18 @@ function source(from) {
       const isCompRef = isClip && id.startsWith('comp.') && k === 'id' && !!first.comp && v === first.comp;
       if (isClipRef) { needsClip = true; wroteClip = true; }
       if (isCompRef) needsComp = true;
+      const opExpr = (/** @type {unknown} */ op) => {
+        if (op && typeof op === 'object' && 'path' in op && Array.isArray(op.path) &&
+            op.path[0] === 'tracks' && typeof op.path[1] === 'number' && tracks[op.path[1]]) {
+          const rest = op.path.slice(2).map(x => P.literalText(x));
+          const pathExpr = '["tracks", ' + track(op.path[1]) + (rest.length ? ', ' + rest.join(', ') : '') + ']';
+          return '{' + Object.entries(op).map(([ok, ov]) => ok + ': ' + (ok === 'path' ? pathExpr : P.literalText(ov))).join(', ') + '}';
+        }
+        return P.literalText(op);
+      };
       const expr = isClipRef ? 'chosen_clip' :
         isCompRef ? 'chosen_comp' :
+        id === 'song.edit' && k === 'ops' && Array.isArray(v) ? '[' + v.map(opExpr).join(', ') + ']' :
         slot && owner && base != null && v >= base ?
         'len(song.tracks[' + track(args.t) + '].inserts)' + (v < owner.slots ? '-' + (owner.slots - v) : '') :
         of === 'notes' ? note(v) :

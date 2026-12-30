@@ -51,13 +51,17 @@ X.create = o => {
   /** @type {Stage | null} */ let idleStage = null;
   /** @type {StageCtx | null} */ let idleCtx = null;
   /** @type {ReturnType<typeof setTimeout> | undefined} */ let idleTimer;
-  const closeIdle = () => {
+  const dropIdle = () => {
     clearTimeout(idleTimer); idleTimer = undefined;
-    if (running) return;
     const s = idleStage, c = idleCtx;
     idleStage = null; idleCtx = null;
     try { s?.close?.(); } catch { /* ignore */ }
     try { if (c && c.state !== 'closed') void c.close?.(); } catch { /* ignore */ }
+  };
+  const closeIdle = () => {
+    clearTimeout(idleTimer); idleTimer = undefined;
+    if (running) return;
+    dropIdle();
   };
   const armIdle = () => {
     clearTimeout(idleTimer);
@@ -70,7 +74,7 @@ X.create = o => {
 
   /** one song, from the start to its engine let go @param {string} text @param {any} s @param {() => void} all */
   async function run(text, s, all) {
-    clearTimeout(idleTimer); idleTimer = undefined;
+    dropIdle();
     const { tracks, fx } = X.soundsOf(s), strikes = X.strikes(s), want = new Set(strikes.map((/** @type {number[]} */ x) => x[0]));
     const from = Date.now(), waits = new Map(); let id = 0, heard = /** @type {number[]} */ ([]), over = () => {}, node = /** @type {any} */ (null);
     /** @type {ReturnType<typeof setTimeout> | undefined} */ let timer;

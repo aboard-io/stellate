@@ -7028,7 +7028,7 @@
   "group": "Libraries",
   "number": "7.15",
   "path": "ref/lib-controls",
-  "cells": 5,
+  "cells": 6,
   "heads": [
    {
     "id": "setting",
@@ -7045,6 +7045,10 @@
    {
     "id": "choice",
     "text": "choice"
+   },
+   {
+    "id": "toggle",
+    "text": "toggle"
    },
    {
     "id": "field",

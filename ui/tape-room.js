@@ -393,6 +393,8 @@ function make(canvas) {
   };
   build();
   const dropTransient = () => { dropEasel(); dropShadow(); dropCutaway(); root.S88RoomOptics?.release(gl); };
+  /** @type {Set<() => void>} */
+  const renewedFns = new Set();
   const onVisibility = () => { if (typeof document !== 'undefined' && document.hidden) dropTransient(); };
   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisibility);
   const lost = (/** @type {Event} */ e) => {
@@ -1238,7 +1240,7 @@ function make(canvas) {
     const only = cutawaySolids(solids, q, S.windowTarget);
     if (!only.length) return;
     if (!cutawayBatch) cutawayBatch = Batch.make(gl);
-    cutawayBatch.set(only.map(r => (r.fixed ? r.slice() : r)), isClear);
+    cutawayBatch.set(only.map(r => (r.fixed || r.joint ? r.slice() : r)), isClear);
     const [l, t, w, h] = q.rect, k = canvas.width / S.w, F = 0.3, far = q.wide / 2 / (Math.tan(F / 2) * w / h), to = [q.at[0] - S.view.x, q.at[2], q.at[1] - S.view.y];
     const from = [to[0] + Math.sin(q.yaw) * Math.cos(q.pitch) * far, to[1] + Math.sin(q.pitch) * far, to[2] + Math.cos(q.yaw) * Math.cos(q.pitch) * far], vp = mul(persp(F, w / h, far * 0.3, far * 4), lookAt(from, to, [0, 1, 0]));
     const box = [Math.round(l * k), Math.round(canvas.height - (t + h) * k), Math.round(w * k), Math.round(h * k)]; gl.viewport(...box); gl.scissor(...box); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1448,7 +1450,11 @@ function make(canvas) {
     film: () => { const p = { tex: texture(1, 1, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, new Uint8Array([4, 4, 6, 255]), gl.CLAMP_TO_EDGE), put: canvas => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); }, end: () => gl.deleteTexture(p.tex) }; return p; },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
     /** what is to be made again by others when the picture's context has come back */
-    renewed: fn => { const prev = S.renewed; S.renewed = prev ? () => { prev(); fn(); } : fn; },
+    renewed: (/** @type {() => void} */ fn) => {
+      renewedFns.add(fn);
+      S.renewed = () => { for (const f of [...renewedFns]) f(); };
+      return () => { renewedFns.delete(fn); };
+    },
     end: () => {
       if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', onVisibility);
       dropTransient();
