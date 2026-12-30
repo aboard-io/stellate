@@ -6,10 +6,11 @@
 'use strict';
 const msg = window.S88L10n.t;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P;
-const S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const S = () => M.song, clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 
 let K = 0; // zoom scale; 0 = default size
 const LEAST = 0.7, MOST = 3.4, STEP = 1.2;
+/** @type {{song:string,t:number}|null} */
 let partChoice = null;
 const sees = { chords: true, fingers: true };
 const KEYS = /piano|grand|upright|keys?\b|clav|harpsi|celesta|organ|tine|reed|\bep\b|hand/i;
@@ -33,10 +34,15 @@ const ACCS = [
 const DYNS = ['pp', 'p', 'mp', 'mf', 'f', 'ff', 'sfz'];
 const ARTS = ['staccato', 'accent', 'tenuto', 'marcato', 'fermata', 'pizz', 'arco', 'none'];
 const ORNS = ['trill-mark', 'turn', 'mordent', 'none'];
+/** @type {[number,string][]} */
 const KEY_FIFTHS = [
   [-7, 'Cb'], [-6, 'Gb'], [-5, 'Db'], [-4, 'Ab'], [-3, 'Eb'], [-2, 'Bb'], [-1, 'F'],
   [0, 'C'], [1, 'G'], [2, 'D'], [3, 'A'], [4, 'E'], [5, 'B'], [6, 'F#'], [7, 'C#'],
 ];
+const FONT_KEY = 's88.score.font';
+const savedFont = () => { try { return (typeof localStorage !== 'undefined' && localStorage.getItem(FONT_KEY)) || 'bravura'; } catch (e) { return 'bravura'; } };
+let preference = 0;
+const saveFont = (/** @type {ScoreFontId} */ id) => { try { if (typeof localStorage !== 'undefined') localStorage.setItem(FONT_KEY, id); } catch (e) { /* private mode */ } };
 
 const meter = () => {
   const m = S().meter || {}, num = m.num || 4, den = m.den || 4;
@@ -79,6 +85,34 @@ window.S88Rooms.made.score = async (el, g) => {
   const Win = window.S88ScoreWindow, Score = window.S88Score, MX = window.S88MusicXml, Engrave = window.S88ScoreEngrave, Not = window.S88Notation;
   const { U, nice } = g;
   const writes = t => S().tracks[t] && S().tracks[t].mode !== 4;
+  // Share the downloaded outlines, but keep the rendered font and pending choice per room.
+  const saved = savedFont();
+  const initial = Engrave.FONTS.find(f => f.id === saved)?.id ?? 'bravura';
+  /** @type {ScoreFontId} */
+  let font = Engrave.hasFont(initial) ? initial : 'bravura';
+  let request = 0;
+  if (el.dataset) el.dataset.font = font;
+  const pickFont = async (/** @type {ScoreFontId} */ id, restore = false) => {
+    const ticket = ++request, choice = restore ? preference : ++preference;
+    if (!restore) saveFont(id);
+    try {
+      if (!Engrave.hasFont(id)) await Engrave.prepareFont(id);
+    } catch (error) {
+      if (ticket !== request) return;
+      const reason = 'Using Bravura for ' + id + ': ' + String(error);
+      if (typeof g.say === 'function') g.say(reason);
+      else console.warn(reason);
+      id = 'bravura';
+      if (choice === preference) saveFont(id);
+    }
+    if (ticket !== request) return;
+    if (choice === preference) Engrave.setFont(id);
+    if (font === id) return;
+    font = id;
+    if (el.dataset) el.dataset.font = font;
+    ghostEl.replaceChildren();
+    paint();
+  };
 
   const st = {
     all: false,
@@ -97,7 +131,9 @@ window.S88Rooms.made.score = async (el, g) => {
     phrase: null, // { tracks: number[], fromBar: number, toBar: number, notes: any[] }
   };
 
-  let raf = 0, lighted = -1, doc = null, chunks = [], staves = [], total = 0;
+  let raf = 0, lighted = -1, doc = null, staves = [], total = 0;
+  /** @type {(ScoreRenderOptions & {font: ScoreFontId, y: number, barOffset: number, barCount: number})[]} */
+  let chunks = [];
   const mounted = new Set();
   let clock = [], systemAt = [];
   let barStartSteps = [], barLenSteps = [];
@@ -508,7 +544,7 @@ window.S88Rooms.made.score = async (el, g) => {
         barMeta: meta.slice(b, end), num: first.num, den: first.den,
         fifths: first.fifths, minor: first.minor ?? Score.minorish(scaleName),
         showMeter: first.showMeter, last: end === meta.length,
-        systemWidth: w, scale: size, y,
+        systemWidth: w, scale: size, y, font,
         chordNames: sees.chords ? named(start, barStartSteps[end] ?? total) : [],
         musicFont: true, fingers: sees.fingers, chords: sees.chords,
       };
@@ -805,10 +841,9 @@ window.S88Rooms.made.score = async (el, g) => {
         const wy = tgt.c.y + ly;
         extra += `<line x1="${x - sp}" y1="${wy}" x2="${x + sp}" y2="${wy}" stroke="#0b62d6" stroke-width="1"/>`;
       }
-      const rx = sp * 0.58, ry = sp * 0.41;
-      extra += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-22 ${x} ${y})" fill="${st.dur === 'whole' || st.dur === 'half' ? 'none' : '#0b62d6'}" stroke="#0b62d6" stroke-width="1.5"/>`;
+      extra += Engrave.ghostMark('note', st.dur, x, y, sp, '#0b62d6', font);
     } else {
-      extra += `<rect x="${x - sp * 0.5}" y="${y - sp * 0.3}" width="${sp}" height="${sp * 0.6}" fill="#0b62d6"/>`;
+      extra += Engrave.ghostMark('rest', st.dur, x, y, sp, '#0b62d6', font);
     }
     const w = Math.max(40, width()), ht = Math.max(80, parseFloat(roll.style.height) || 160);
     ghostEl.innerHTML = `<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" style="opacity:.45">${extra}</svg>`;
@@ -1349,6 +1384,13 @@ window.S88Rooms.made.score = async (el, g) => {
         off: !C.can('section.fitMeter', { k: U.k }),
         go: () => run('section.fitMeter', { k: U.k }) },
       '-',
+      { head: msg('score-font') },
+      ...Engrave.FONTS.map(f => ({
+        label: msg('score-font-' + f.id),
+        on: font === f.id,
+        go: () => pickFont(f.id),
+      })),
+      '-',
       { head: msg('score-key-sig') },
       ...KEY_FIFTHS.map(([f, nm]) => ({ label: nm + ' (' + (f >= 0 ? '+' + f : f) + ')', on: f === fNow, go: () => run('notation.attr.set', { t, fifths: f }) })),
       '-',
@@ -1444,11 +1486,38 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // ---- Files
+  // The scrolling view holds only nearby systems. Print every system, with its own
+  // SVG definitions, and release the extra nodes as soon as the dialog closes.
+  /** @type {HTMLElement|null} */
+  let printed = null;
+  function beforePrint() {
+    if (printed || !el.isConnected || !el.getClientRects().length) return;
+    const pages = h('div', { class: 'sc-print' });
+    for (const c of chunks) {
+      const got = Win.engrave(systemStaves(c), c);
+      if (got) {
+        const line = h('div');
+        put(line, got.svg);
+        pages.append(line);
+      }
+    }
+    if (pages.children.length) {
+      printed = pages;
+      document.body.append(pages);
+    }
+  }
+  function afterPrint() {
+    printed?.remove();
+    printed = null;
+  }
+  window.addEventListener('beforeprint', beforePrint);
+  window.addEventListener('afterprint', afterPrint);
+
   function saveSvg() {
     if (!doc || !doc.parts?.length) return;
     const parts = doc.parts.filter(p => staves.some(sf => sf.t === p.trackIdx));
     const svg = Engrave.svgFile({ ...doc, parts }, {
-      width: 960, chords: sees.chords, fingers: sees.fingers,
+      font, width: 960, chords: sees.chords, fingers: sees.fingers,
       chordNames: sees.chords ? named(0, total) : [],
     });
     if (!svg) return;
@@ -1629,7 +1698,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const s = S();
     const next = [s.meter, s.key, s.scale, s.bpm, s.tempo, s.score, s.progs,
       s.scenes, s.sections, s.tracks, paper.clientWidth, paper.clientHeight,
-      whose, st.all, U.t];
+      whose, st.all, U.t, font];
     const dirty = next.some((q, i) => q !== previous[i]);
     previous = next;
     return dirty;
@@ -1722,6 +1791,7 @@ window.S88Rooms.made.score = async (el, g) => {
   const watch = new ResizeObserver(() => paint());
   // One part opens where it begins to play, a full score where one was.
   const stood = U.k;
+  void pickFont(initial, true);
   open();
   paint();
   if (st.all) U.k = stood;
@@ -1732,6 +1802,10 @@ window.S88Rooms.made.score = async (el, g) => {
   return {
     paint,
     close: () => {
+      ++request;
+      window.removeEventListener('beforeprint', beforePrint);
+      window.removeEventListener('afterprint', afterPrint);
+      afterPrint();
       cancelAnimationFrame(raf);
       if (dragOp?.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
       watch.disconnect();

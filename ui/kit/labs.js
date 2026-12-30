@@ -18,7 +18,7 @@ function icon(name, size = 14) { const el = h('span.k-ico', { 'aria-hidden': 'tr
 function button(label, act, o = {}) {
   const b = h('button.p-btn' + (o.main ? '.lab-main' : '') + (o.tone ? '.t-' + o.tone : ''), { title: o.title, 'aria-label': o.name, onclick: act });
   b.set = (text, art, pressed) => {
-    b.replaceChildren(...(art ? [icon(art, o.main ? 16 : 14)] : []), ...(text ? [h('span', null, said(text))] : []));
+    b.replaceChildren(...(art ? [icon(art, 16)] : []), ...(text ? [h('span', null, said(text))] : []));
     if (pressed != null) { if (!o.main) b.setAttribute('aria-pressed', String(!!pressed)); b.classList.toggle('active', !!pressed); } // (the main one says what it does next)
   };
   b.set(label, o.icon, o.pressed);

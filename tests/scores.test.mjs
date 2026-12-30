@@ -54,6 +54,20 @@ for (const e of [...list, ...editions]) {
   }
   // The hand-entered editions have no imported source event counts.
   if (e.edition) { assert.equal(song.tracks.length, e.tracks); ++printed; continue; }
+  for (const [i, part] of e.parts.entries()) {
+    const track = song.tracks[i];
+    if (part.level != null) assert.equal(track.level, part.level, e.id + ' ' + part.name);
+    if (part.wordsFrom != null) {
+      assert.equal(track.wordsFrom, part.wordsFrom, e.id);
+      /** @type {{notes: {w?: string}[]}[]} */
+      const patterns = song.tracks[part.wordsFrom].patterns;
+      assert.ok(patterns.some(p => p.notes.some(n => n.w)), e.id);
+    }
+    if (part.vowel) {
+      assert.equal(track.vowel, part.vowel, e.id);
+      assert.ok(index.find(/** @param {{id: string}} x */ x => x.id === e.id).credit.includes(e.vocalCredit), e.id);
+    }
+  }
   assert.equal(song.name, e.name); assert.equal(song.tracks.length, e.parts.length, e.id + ': tracks'); assert(song.tracks.length <= 8);
   for (const t of song.tracks) { assert(t.patterns.length >= 1 && t.patterns.length <= 64, e.id + ': patterns');
     for (const p of t.patterns) { assert(p.len <= 256, e.id + ': a pattern of ' + p.len); for (const x of p.notes) assert(x.s >= 0 && x.s < p.len && x.l > 0 && x.n >= 0 && x.n < 128 && x.v > 0 && x.v < 128, e.id + ': a note ' + JSON.stringify(x)); } }

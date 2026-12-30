@@ -54,6 +54,24 @@ function panel(spec, section, mode = 'edit') {
   return { view, values, svg, grips: find(svg, 'ml-grip') };
 }
 
+test('whole-instrument image is always first in .ml-view across all modes', () => {
+  for (const spec of specs) {
+    for (const mode of ['edit', 'play', 'spl']) {
+      const { view } = panel(spec, 0, mode);
+      const [mlView] = find(view, 'ml-view');
+      assert.equal(mlView.children[0]?.attrs?.class, 'ml-picture', spec.id + ' ' + mode);
+    }
+    const { view } = panel(spec, 0, 'play');
+    const [mlView] = find(view, 'ml-view');
+    const [head] = find(view, 'ff-head');
+    const modeSelector = head.children.at(-1);
+    for (const mode of ['edit', 'spl', 'play', 'edit']) {
+      modeSelector.attrs.choose(mode);
+      assert.equal(mlView.children[0]?.attrs?.class, 'ml-picture', spec.id + ' switch->' + mode);
+    }
+  }
+});
+
 test('every section has two named, movable handles synchronized with its own sliders', () => {
   assert.equal(specs.length, 77);
   for (const spec of specs) for (let section = 0; section < 4; section++) {
@@ -322,9 +340,12 @@ test('grips describe the section and leave clamped edits alone', () => {
 // Mount the DAW adapter with its normal document and a minimal dock.
 function dock(U) {
   const src = readFileSync('ui/daw-devices.js', 'utf8');
-  return Function('W', 'M', 'S', 'U', 'TR', 'msg', 'paint', 'g',
+  const { h, icon } = window.S88Plain;
+  /** @param {string} k @param {string} name @param {() => void} go @param {Record<string, string>} [more] */
+  const button = (k, name, go, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, onclick: go, ...more }, name);
+  return Function('W', 'M', 'S', 'U', 'TR', 'msg', 'paint', 'g', 'h', 'icon', 'button',
     src.slice(src.indexOf('const labViews'), src.indexOf('/** ID: a bus')) + 'return modelLab;')
-    (window, M, () => M.song, U, { midiInto: () => -1 }, k => k, () => {}, { edit: A.editBy });
+    (window, M, () => M.song, U, { midiInto: () => -1 }, k => k, () => {}, { edit: A.editBy }, h, icon, button);
 }
 
 test('two identical instruments retain their own section, labels and new song paths after removal', async () => {
@@ -392,7 +413,7 @@ test('key repeats merge until release and a paired drag undoes both axes togethe
   assert.equal(read().pressure, 44);
   Doc.undo();
   assert.equal(read().pressure, 42);
-  box.children[0].sync(read());
+  box.children[0].children[0].sync(read());
   const prior = { ...read() };
   grip.fire('pointerdown', { isPrimary: true, button: 0, timeStamp: 100, clientX: 0, clientY: 0 });
   drag.move({ clientX: 18, clientY: -16 });

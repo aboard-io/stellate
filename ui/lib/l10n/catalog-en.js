@@ -4482,7 +4482,7 @@ mfr-record-stop = Stop · { $s } s
 mfr-recording-now = Recording. Play one note at a time.
 mfr-how = Drop a recording of single notes here, or record some.
 mfr-how-more = Three to ten notes from low to high work best. Let each one ring for a second or more, and leave a short gap before the next.
-mfr-cannot = Drums, voices and chords can’t be modeled from a recording yet. Put those on a track as a recording.
+mfr-cannot = Drum kits, voices and chords can’t be modeled from a recording yet. Put those on a track as a recording.
 mfr-winds = Winds
 mfr-brass = Brass
 mfr-bowed = Bowed strings
@@ -4520,7 +4520,7 @@ mfr-note-used = Used
 mfr-note-held = Held back
 mfr-note-out = Left out
 mfr-note-bad = Not usable
-mfr-why-short = Too short. A note needs at least 0.4 seconds.
+mfr-why-short = Too short to measure. Let each note ring a little longer.
 mfr-why-quiet = Too quiet to hear its tone. Record it closer or louder.
 mfr-why-clipped = Clipped. Record it again at a lower level.
 mfr-why-unpitched = No clear pitch. If you can hear one, set it here.
@@ -4559,7 +4559,12 @@ mfr-result = { $better ->
         [like] Closer, and you can still tell them apart. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
        *[far] Closer, but still a different sound: { $now } dB from the recording. The library’s { $name } was { $was }. Try another instrument.
       }
-    [same] No closer than the library’s { $name }: { $now } dB from the recording.
+    [same] { $near ->
+       *[far] Still a different sound: { $now } dB from the recording. Try another instrument.
+        [very] No closer than the library’s { $name }: { $now } dB from the recording.
+        [close] No closer than the library’s { $name }: { $now } dB from the recording.
+        [like] No closer than the library’s { $name }: { $now } dB from the recording.
+      }
    *[no] Worse than the library’s { $name }: { $now } dB from the recording, and it was { $was }. Use the library’s, or try another instrument.
   }
 mfr-judged = { $count ->
@@ -5615,49 +5620,23 @@ scope-no-tap = No trace. Check the engine and the number of open meters.
 scope-live = Live
 scope-song = Song
 `,
-`scores-find-label = FIND SCORES
-scores-find-short = SCORES
-scores-find-tip = Search the server’s score library by words, composer, key, parts, instruments or tune
-scores-open-label = OPEN SCORE
+`scores-open-label = OPEN SCORE
 scores-open-short = OPEN SCORE
 scores-open-tip = Open a score from the server as a song, with its credit in the song’s note
 scores-none = This server has no score library
 scores-need-id = Give the id of a score to open
 scores-not-found = That score is not on this server
 scores-bad-file = That score could not be opened safely
-scores-found = { $count ->
-    [one] 1 score: { $names }
-   *[other] { $count } scores: { $names }
-}
-scores-empty = No scores found
 scores-looking = Looking…
 scores-opened = Opened { $name }
 scores-failed = Could not reach the score library
-rooms-scores = Find a score
-scores-words = Title, composer or instrument
-scores-tune = Or play the first notes of a tune
-scores-tune-more = { $count ->
-    [one] One more note to search
-   *[other] { $count } more notes to search
-}
-scores-last = Undo
-scores-clear = Clear
-scores-more = More
+rooms-scores = Scores
 scores-again = Try again
-scores-everybody = Only { $name }. Show everybody
+scores-back = Back to { $name }
 scores-count = { $count ->
-    [one] 1 score to search
-   *[other] { $count } scores to search
+    [one] 1 score
+   *[other] { $count } scores
 }
-scores-versions = { $count ->
-    [one] One version of { $name }
-   *[other] { $count } versions of { $name }
-}
-scores-bars = { $count ->
-    [one] 1 bar
-   *[other] { $count } bars
-}
-scores-movement = Movement { $number }
 scores-unknown = Unknown composer
 `,
 `sextant-title = Sextant
@@ -10009,6 +9988,12 @@ score-acc-dbl-sharp = Double sharp
 score-acc-dbl-flat = Double flat
 score-note-opts = Note options
 score-attrs = Score setup
+score-font = Music font
+score-font-bravura = Bravura (Classical)
+score-font-petaluma = Petaluma (Jazz)
+score-font-leland = Leland (Modern)
+score-font-sebastian = Sebastian (Traditional)
+score-font-leipzig = Leipzig (Historic)
 score-marks = Markings
 score-repeats = Repeats
 score-key-sig = Key signature

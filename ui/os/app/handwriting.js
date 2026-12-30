@@ -215,11 +215,12 @@ function board(s, t) {
 const full = s => s.tracks.length >= A.maxTracks();
 /** why a board cannot be put there, or '' */
 function noRoom(c, a, fresh) {
-  const s = c.s, at = fresh ? { t: a.t ?? -1, slot: -1 } : find(c, a);
+  const s = c.s, at = fresh ? { t: -1, slot: -1 } : find(c, a);
   if (at.slot >= 0) return '';
   if (a.t != null && !s.tracks[a.t]) return msg('hand-no-track');
   if (progs(s).length >= 64) return msg('hand-no-design');
   if (at.t < 0) return full(s) ? msg('hand-no-tracks') : '';
+  if (A.insertFree(A.inserts(s.tracks[at.t])) >= 15) return 'The grid holds 15 effects.';
   return '';
 }
 const handMeta = (strokes, meta) => ({
@@ -264,7 +265,7 @@ function put(s, was, next) {
   }
   // its own track, that plays nothing but the board
   const add = E.addTrack(s, { name: nextName(s, next.name || 'BOARD'), mode: 1, level: 90 });
-  /** @type {any} */ (add[0]).items[0].inserts = [x];
+  Object.assign(/** @type {any} */ (add[0]).items[0], M.gridOf(null, [x]));
   return ops.concat(add);
 }
 /** erase any stroke coming within RADIUS (in board units 0..1000/1600) of any segment in PATH */
@@ -450,9 +451,9 @@ C.defs('hand', [
       const meta = { at: a.at ?? (oldAt + was.set.beats * 4), y: a.y ?? Math.min(.72, oldY + .12) };
       const value = programOf(strokes, was.set.beats, meta);
       const ops = [c.s.micro ? O.insert(['micro'], prog, value) : O.set(['micro'], [value])];
-      const x = { ...O.clone(was.x), prog, p, mix: was.x.mix ?? 100, on: strokes.length ? (was.x.on ?? 1) : 0 };
+      const x = { ...M.insert({ type: 'USER' }), ...O.clone(was.x), prog, p, mix: was.x.mix ?? 100, on: strokes.length ? (was.x.on ?? 1) : 0 };
       const add = E.addTrack(c.s, { name: nextName(c.s, a.name || srcTrack.name), mode: 1, level: srcTrack.level ?? 90 });
-      /** @type {any} */ (add[0]).items[0].inserts = [x];
+      Object.assign(/** @type {any} */ (add[0]).items[0], M.gridOf(null, [x]));
       return ops.concat(add);
     } },
   { id: 'hand.place', args: { at: 'num', y: 'num', t: 'int?' }, writes: ['micro'], icon: 'hand',

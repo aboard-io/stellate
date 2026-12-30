@@ -12,13 +12,13 @@ for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-
 export const Robot = w.S88TableRobot, Play = w.S88TablePlayMap;
 export const Batch = Reflect.get(w, 'S88TapeBatch'), clearMaterials = Reflect.get(w, 'S88TapeMaterials').CLEAR;
 export const T = w.S88Tabletop, Solid = w.S88TableSolid, Stand = w.S88TableStand, Throw = w.S88TableThrow;
-w.S88DawTracks ||= { toUp: (/** @type {number} */ v) => v, toLevel: (/** @type {number} */ v) => v, dbText: (/** @type {number} */ v) => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, playing: () => false }; // (the desk's faders ask the mixer)
+w.S88DawTracks ||= { toUp: (/** @type {number} */ v) => v, toLevel: (/** @type {number} */ v) => v, dbText: (/** @type {number} */ v) => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, deskSel: () => ({t:0}), playing: () => false }; // (the desk's faders ask the mixer)
 w.TextDecoder = TextDecoder; w.DataView = DataView; w.Uint8Array = Uint8Array;
 w.S88 = { song: { tracks: [] } }; vm.runInContext(ui('model.js'), w, { filename: 'model.js' }); w.S88.song = { tracks: [] };
 const loop = { state: 'EMPTY', pend: '', frames: 0, steps: 0, pos: 0, level: 100, fade: 100, track: -1 }; // (four empty loops, for the looper's face)
 w.S88L10n ||= { t: (/** @type {string} */ key) => key }; w.S88C ||= { can: () => true, whyNot: () => '', find: () => null };
 w.S88.looper = { sel: 0, loops: [loop, loop, loop, loop] }; w.S88App.loopOf = () => loop;
-w.S88Tabletop.stands ||= { at: () => [], labs: () => [], deskWidth: () => 120 }; // (an empty song: nobody stands at anything)
+w.S88Tabletop.stands ||= { at: () => [], deskWidth: () => 192 }; // (an empty song: nobody stands at anything)
 for (const f of ['camera', 'synth-look-panel', 'synth-look-parts', 'synth-look', 'synth-look-console', 'synth-panel', 'synth-live', 'synth', 'desk', 'machine', 'seq']) run(`room/${f}.js`);
 run('room/optics-kit.js'); run('table/works.js'); run('table/figures.js'); run('table/piano-life.js'); run('table/throw-hand.js');
 for (const k of T.THINGS) run(`table/things/${k.id}/look.js`);

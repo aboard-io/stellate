@@ -1,16 +1,16 @@
-# Wiegenlied, Op. 49 No. 4
+# Lullaby (Wiegenlied), Op. 49 No. 4
 # Johannes Brahms (1833-1897), 1868
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037
-# Licence: Public Domain (Mutopia Project). Encoded by 森 章吾, Mutopia-2007/11/04-1037.
+# Licence: Public Domain (Mutopia Project). Encoded by Shogo Mori, Mutopia-2007/11/04-1037.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# WIEGENLIED: 72 BPM, Eb MAJOR, 3 tracks, 14 bars
+# LULLABY: 72 BPM, Eb MAJOR, 3 tracks, 14 bars
 # The cradle song. The piano right hand plays a second tune, a little behind the beat.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "WIEGENLIED", bpm: 72, key: 3, scale: "MAJOR", id: "score-brahms-wiegenlied", meter: {"num": 3, den: 4},
+  name: "LULLABY", bpm: 72, key: 3, scale: "MAJOR", id: "score-brahms-wiegenlied", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

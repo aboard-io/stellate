@@ -1,16 +1,16 @@
-# Les Sauvages
+# The Savages (Les Sauvages)
 # Jean-Philippe Rameau (1683-1764), 1728
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=407
 # Licence: Public Domain (Mutopia Project). Encoded by Ludovic Sardain, Mutopia-2013/02/21-407.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# LES SAUVAGES: 152 BPM, G MINOR, 2 tracks, 81 bars
+# THE SAVAGES: 152 BPM, G MINOR, 2 tracks, 81 bars
 # A rondeau: the opening tune returns after each new section. Its big leaps shape every bar.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LES SAUVAGES", bpm: 152, key: 7, id: "score-rameau-sauvages", meter: {"num": 2, den: 2},
+  name: "THE SAVAGES", bpm: 152, key: 7, id: "score-rameau-sauvages", meter: {"num": 2, den: 2},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
@@ -328,15 +328,10 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "Harpsichord, model", "filter": 0, gain: 5.37, slop: 0,
-  ops: [
-    {
-      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  name: "Harpsichord, model", "filter": 0, gain: 5.37, slop: 0, player: 50, handling: 20,
+  instrument: {family: "model", id: "harpsichord", controls: {
+    quill: 64, pluck: 64, stiffness: 64, ring: 50, octave: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

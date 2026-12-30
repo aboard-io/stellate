@@ -1,16 +1,16 @@
-# Rumores de la Caleta, Op. 71 No. 6
+# Murmurs of the Cove (Rumores de la Caleta), Op. 71 No. 6
 # Isaac Albéniz (1860-1909), 1887
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=898
 # Licence: Public Domain (Mutopia Project). Encoded by David Surtees, Mutopia-2006/12/29-898.
 # Dynamics: as printed in the score.
 #
-# RUMORES DE LA CALETA: 84 BPM, D MINOR, 2 tracks, 66 bars
+# MURMURS OF THE COVE: 84 BPM, D MINOR, 2 tracks, 66 bars
 # A malaguena for piano. Hear guitar strumming, then a free, sung passage in the middle.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "RUMORES DE LA CALETA", bpm: 84, key: 2, id: "score-albeniz-malaguena", meter: {"num": 3, den: 4},
+  name: "MURMURS OF THE COVE", bpm: 84, key: 2, id: "score-albeniz-malaguena", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

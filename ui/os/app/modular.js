@@ -231,19 +231,21 @@ C.defs('modular', [
       if (whole) { const why = WT().full(O.applyAll(M.song, e.ops)); if (why) return refuse(why); }
       const has = WT().holder(O.applyAll(M.song, e.ops), t); if (has) Host.say(msg('rack-tracks-keys', { name: has.mod }));
       // (springs or repeats the module brings: the machine's insert on the track, when it has none)
-      const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type }));
+      const list = (M.song.tracks[t].inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), more = r.inserts.filter((/** @type {string} */ x) => !list.some((/** @type {any} */ q) => q.type === x)).map((/** @type {string} */ type) => M.insert({ type, rack: 1 }));
       if (whole) { // (its knobs stand where they stood; how the track takes its keys is the track's, for all that is on it)
         const tr = O.applyAll(M.song, e.ops).tracks[t], had = new Set((h.g.moves || []).map((/** @type {any} */ m) => m.slot)), stood = window.S88RackPasses.stand(r.graph, tr.patch.rack, m => !had.has(m.slot));
         if (r.graph.moves && JSON.stringify(stood) !== JSON.stringify(tr.patch.rack || [])) e.ops.push(O.set(['tracks', t, 'patch', 'rack'], stood));
         asTrack(r.name, r.built, tr); }
-      return more.length && list.length + more.length <= 3 ? e.ops.concat([O.set(['tracks', t, 'inserts'], more.concat(list))]) : e.ops; } },
+      if (list.length + more.length > 15) return refuse('The grid holds 15 effects.');
+      return more.length ? e.ops.concat(A.insertOps(t, () => more.concat(list), M.song)) : e.ops; } },
   { id: 'rack.remove', ...RACK, args: { name: 'str', ...CORNER }, label: (c, a) => 'REMOVE ' + (a.name || 'A MODULE'), icon: 'trash', tip: 'Take a module out of the rack, and every cord of it', when: (c, a) => named(c, a.name), whyNot: c => rackHere(c) ? 'The rack has no such module' : 'The track plays no rack',
     gen: (c, r) => { const m = pick(r, mods(c).filter(x => x.face)); return m ? { name: m.name } : null; }, run: (c, a) => rackEdit(c, a, g => RK().removeModule(g, a.name)) },
   // the parts a whole instrument is built of, each a module in its place (os/core/rack-whole.js)
   { id: 'rack.apart', ...RACK, args: { name: 'str', ...CORNER }, label: 'TAKE IT APART', noIcon: 'its label', tip: 'Put the modules this instrument is built of in its place', when: (c, a) => { const h = rackHere(c), x = h && WH().at(h.g, a.name); return !!x && !!x.node.inner; }, whyNot: c => rackHere(c) ? 'It is one circuit, with no modules to take apart' : 'The track plays no rack', needs: () => null,
     gen: c => { const h = rackHere(c), x = h && WH().list(h.g).find((/** @type {any} */ q) => q.node.inner); return x ? { name: x.name } : null; }, run: (c, a) => { let why = '', fx = /** @type {any[]} */ ([]); const r = rackEdit(c, a, g => { const x = WH().at(g, a.name); fx = O.clone((x && x.node.fx) || []); why = WH().apart(g, a.name); if (why) return false; KS().fix(g); }); if (why) return refuse(why);
       // (its own effects have no module to be in: they are the track's)
-      const had = (c.tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'); return r && fx.length ? r.concat([O.set(['tracks', c.t, 'inserts'], fx.concat(had))]) : r; } },
+      const had = (c.tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF'), next = fx.concat(had);
+      return r && fx.length ? r.concat(next.length <= 15 ? A.insertOps(c.t, () => next, c.s) : [O.set(['tracks', c.t, 'inserts'], next)]) : r; } },
   // the controls of a drawn face, by the names the drawing gives them (os/core/lab-synthbook.js): { bright: 0.5 }. What each sets is beside the drawing
   { id: 'rack.face', ...RACK, args: { name: 'str', set: 'obj', quick: 'bool?' }, label: (c, a) => String(a.name || 'ITS CONTROLS'), noIcon: 'drawn', tip: 'Turn the controls of an instrument\'s own face', when: (c, a) => { const h = rackHere(c), x = h && WH().at(h.g, a.name); return !!x && WH().faced(x.whole) && !!WH().lab(x.whole); }, whyNot: 'The rack has no such instrument', needs: () => null,
     gen: () => null, run: (c, a) => { const h = /** @type {RackHere} */ (rackHere(c)); A.rackError = ''; const x = WH().at(h.g, a.name), r = WH().lab(x.whole).turned(c.s, c.t, h.at, x, a.set, !!a.quick); return r.error ? refuse(r.error, !!a.quick) : r.ops; } },
@@ -295,12 +297,12 @@ C.defs('modular', [
   { id: 'rack.aux', ...RACK, writes: ['buses', 'tracks'], args: { k: 'int', to: 'int' }, label: (c, a) => 'AUX OUTPUT ' + ((a.k | 0) + 1), noIcon: 'a choice', tip: 'Where an AUX OUT of the rack goes: 0 its main output, or a bus', when: (c, a) => !!rackHere(c) && a.k >= 0 && a.k < 4 && a.to >= 0 && a.to <= Math.min((c.s.buses || []).length + 1, M.MAX_BUSES), whyNot: c => rackHere(c) ? 'No such output, or no such bus' : 'The track plays no rack',
     gen: (c, r) => rackHere(c) ? { k: Math.floor(r() * 4), to: Math.floor(r() * ((c.s.buses || []).length + 1)) } : null, run: (c, a) => RK().auxOps(c.s, c.t, a.k, a.to) },
   { id: 'rack.effect', ...RACK, args: { t: 'int' }, label: 'RACK AS EFFECT', noIcon: 'a choice', tip: 'Hang the rack on a track as an effect. Its TRACK IN hears that track',
-    when: (c, a) => { const h = rackHere(c), x = c.s.tracks[a.t]; return !!h && !!x && h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY'); },
-    whyNot: (c, a) => { const h = rackHere(c); return !h ? 'The track plays no rack' : !h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY') ? 'A rack with a TRACK IN module can hang on a track as an effect' : 'No such track'; }, needs: () => null,
+    when: (c, a) => { const h = rackHere(c), x = c.s.tracks[a.t]; return !!h && !!x && h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY') && A.insertFree(x.inserts || []) < 15; },
+    whyNot: (c, a) => { const h = rackHere(c), x = c.s.tracks[a.t]; return !h ? 'The track plays no rack' : !h.g.nodes.some((/** @type {any} */ n) => n.type === 'KEY') ? 'A rack with a TRACK IN module can hang on a track as an effect' : !x ? 'No such track' : 'The grid holds 15 effects.'; }, needs: () => null,
     gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }),
     run: (c, a) => {
       const h = /** @type {RackHere} */ (rackHere(c)), full = FX().crowded(c.s, h.at.design, h.g, a.t); if (full) return refuse(full + '.');
-      const list = O.clone(c.s.tracks[a.t].inserts || []); let at = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF'); if (at < 0) at = list.length; list[at] = HS().effectOf(c.s, h.at.design); return [O.set(['tracks', a.t, 'inserts'], list)]; } },
+      return A.insertOps(a.t, list => { list[A.insertFree(list)] = HS().effectOf(c.s, h.at.design); return list; }, c.s); } },
   // eight patches of the rack, one a corner of a cube, mixed by where the point stands (docs/RACK-CUBE.md)
   { id: 'rack.cube', ...RACK, args: {}, label: 'CUBE', noIcon: 'its label', tip: 'Eight patches of this rack, one on each corner of a cube', when: c => { const h = rackHere(c); return !!h && !h.g.cube && !WT().has(h.g); }, whyNot: c => rackHere(c) ? (WT().has(/** @type {RackHere} */ (rackHere(c)).g) ? 'A drum machine has one patch, not eight' : 'The rack is a cube already') : 'The track plays no rack', gen: () => ({}), run: c => rackEdit(c, {}, g => { C8().start(g); }, { whole: true }) },
   { id: 'rack.flat', ...RACK, args: CORNER, label: 'ONE PATCH', noIcon: 'its label', tip: 'Keep only one corner of the cube', when: c => !!(rackHere(c) || { g: {} }).g.cube, whyNot: 'Only a rack that is a cube', needs: c => rackHere(c) ? ['rack.cube', {}] : null, gen: (c, r) => ({ corner: Math.floor(r() * 8) }),
@@ -381,6 +383,15 @@ C.hints('modular', c => {
 (/** @type {any} */ was, /** @type {any} */ song) => {
   if (was && was.tracks === song.tracks && was.micro === song.micro || !song.tracks || !RK()) return null;
   const stale = song.tracks.flatMap((tr, t) => { if (!(/** @type {any} */ (tr)).units || was && was.tracks[t] === tr && was.micro === song.micro) return []; const k = WT().kept(song, t); return WT().prune(song, t, k ? k.g : { nodes: [] }, !k); });
+  // Initialising the patch or changing its last rack operator can take
+  // the instrument off without going through sound.put.
+  if (was) song.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => {
+    const before = was.tracks[t];
+    if (!before || before.patch === tr.patch || before.inserts !== tr.inserts ||
+        !tr.inserts?.some(HS().brought) || !RK().rackAt(was, t) || RK().rackAt(song, t)) return;
+    const grid = M.gridOf(tr, tr.inserts.filter(x => !HS().brought(x)));
+    stale.push(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins));
+  });
   if (stale.length) return stale; const why = was ? WT().full(song) : ''; return why && !WT().full(was) ? { no: why } : null;
 },
 // Whole graph edits and song imports also pass through the same face checks.

@@ -298,7 +298,7 @@ function shown() {
   return box?.clientWidth ? (seen = measure(box).show) : (seen || { ins: rows.ins ?? true, snd: rows.snd ?? true });
 }
 function tools() {
-  const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, name);
+  const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, P.sign({ ins: 'fx', snd: 'mixRoute', console: 'mixer' }[k]), name);
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
   const now = shown();
   return [toStage(), button('ins', msg('mixer-effects'), now.ins, msg('mixer-show-effects'), () => turn('ins', shown().ins)), button('snd', msg('mixing-sends'), now.snd, msg('mixer-show-sends'), () => turn('snd', shown().snd)), compare(), more()];

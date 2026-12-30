@@ -452,7 +452,11 @@ void control(Mem m, const Ctl& c, bool first) {
         S.holdC = clip(S.holdK * S.earErr, -100, 100);
         hold = double(S.holdC);
     }
-    double Dtot = sr / fFing * (S.cyl ? 0.5 : 1.) * s88m::pow(2.0, (cents + hold - 14 * double(caneSetting)) / 1200) * (1 + double(S.scoop));
+    // On the shehnai's two shortest fingerings the pitch falls as breath rises.
+    // Compensate in bore length around the tuning take (velocity 96). Use the
+    // fingering, so a pitch bend doesn't itself change the compensation.
+    const double pressureTune = o.wave == 17 ? std::clamp(32. * S.fx - 27., 0., 1.) * 31. * (96.f / 127 - vel) : 0.;
+    double Dtot = sr / fFing * (S.cyl ? 0.5 : 1.) * s88m::pow(2.0, (cents + pressureTune + hold - 14 * double(caneSetting)) / 1200) * (1 + double(S.scoop));
     S.deeds = c.deeds;
     double all = 1, sounds = 1;                            // the whole of it, there and back, and how much of that this note uses
     if (S.deeds) { // (with a joint taken off no note is lower than what is left; and one whose open hole is under water has a wall there)

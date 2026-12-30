@@ -12,7 +12,7 @@
 (function (/** @type {Window & typeof globalThis} */ root) {
 'use strict';
 const FIRST = 420, RESTS = 190, POINT = 15, FINGER = 44, NEAR = 24, AWAY = 64, FULL = 650; // px a fingertip covers; px that are on it; px off its way that take it out; ms until a blow is as hard as it gets
-/** @typedef {{ q: Partial<StandGripItem>, slot: number, mine?: boolean, from: TableVec2, at: TableVec2, touch?: boolean, t0: number, id?: string, value?: number, chooses?: boolean, rest?: ReturnType<typeof setTimeout>, named?: boolean, seen?: boolean, still?: TableVec2, wire?: StandWireItem | null, along?: number, when?: number, moved?: boolean, done?: boolean, pinch?: boolean, off?: boolean }} GripGesture */
+/** @typedef {{ q: Partial<StandGripItem>, slot: number, mine?: boolean, from: TableVec2, at: TableVec2, touch?: boolean, t0: number, id?: string, value?: number, first?: boolean, chooses?: boolean, rest?: ReturnType<typeof setTimeout>, named?: boolean, seen?: boolean, still?: TableVec2, wire?: StandWireItem | null, along?: number, when?: number, moved?: boolean, done?: boolean, pinch?: boolean, off?: boolean }} GripGesture */
 /** @param {TableHandsContext} o @returns {TableGripController} */
 function make(o) {
   const { S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P;
@@ -73,21 +73,28 @@ function make(o) {
     begin(ev, xy, others) {
       if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', on = under(xy), line = on && far(on.q.xy, xy) < (on.q.part == null ? NEAR : 12) ? null : wire(xy, touch ? 26 : 14), hit = line ? null : on, one = hands.size === 1 ? [...hands.values()][0] : undefined;
       // (a second finger beside the first, that has done nothing yet: the two of them pinch, and what the first was on is left alone)
-      if (line && !pinch) { /** @type {GripGesture} */ const g = { wire: line.w, along: line.along, slot: line.t.slot, mine: !o.mine || o.mine(line.t.slot), q: {}, from: xy, at: xy, when: performance.now(), t0: performance.now(), id: 'gr' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); o.takes?.(g.slot); if (o.table()?.chosen !== g.slot) run('room.choose', { slot: g.slot }); o.says(xy, line.w.name); return true; }
-      if (!hit && one && !one.moved && !one.pinch && !one.done) { room.held(false); one.wire = null; /* (a string that has not been plucked is let be) */ /** @type {GripGesture} */ const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
-      // (crowded pegs/dials on an unchosen thing from afar: first press chooses & opens its ring, second goes closer)
-      if (hit && !pinch && drawn(hit.q) && o.mine && !o.mine(hit.t.slot) && closer(hit.t.slot, hit.q, xy, touch ? FINGER : POINT, true)) return false;
+      if (!room.state.locked && !hit && !line && one && !one.moved && !one.pinch && !one.done) { room.held(false); clearTimeout(one.rest); one.chooses = false; one.wire = null; /* (a string or knob that has not moved is let be) */ /** @type {GripGesture} */ const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
+      if (line && !pinch) { /** @type {GripGesture} */ const g = { wire: line.w, along: line.along, slot: line.t.slot, mine: !o.mine || o.mine(line.t.slot), q: {}, from: xy, at: xy, when: performance.now(), t0: performance.now(), id: 'gr' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (o.takes) o.takes(g.slot); else if (o.table()?.chosen !== g.slot) run('room.choose', { slot: g.slot }); o.says(xy, line.w.name); return true; }
       if (!hit || pinch) return !!pinch;
       const { t, q } = hit;
       /** @type {GripGesture} */
       const g = { q, slot: t.slot, mine: !o.mine || o.mine(t.slot), from: xy, at: xy, touch, t0: performance.now(), id: 'gr' + (++count) };
       if (q.dial) g.value = T.value(t, q.dial); hands.set(ev.pointerId, g); ev.preventDefault();
-      if (drawn(q) && closer(t.slot, q, xy, touch ? FINGER : POINT)) { g.chooses = true; room.held(true); choosing(g, xy); rests(g); return true; } if (q.remove != null) { room.held(true); choosing(g, xy); }
+      // On an unselected cluster, a tap opens the ring. A drag still turns the dial.
+      if (!room.state.locked && drawn(q) && closer(t.slot, q, xy, touch ? FINGER : POINT, !g.mine)) {
+        if (!g.mine) g.first = true;
+        else { g.chooses = true; room.held(true); choosing(g, xy); rests(g); return true; }
+      }
+      if (q.remove != null) { room.held(true); choosing(g, xy); }
       if (q.lies != null) { picked = q.lies; room.held(true); } return true;
     },
     aboveKeys(xy) { const q = under(xy)?.q; return !!(q && (q.remove != null || q.spring)); },
     has: id => hands.has(id),
-    /** is there something to take hold of here? For the pointer's own shape */ over: xy => !!under(xy) || !!wire(xy, 14),
+    /** is there something to take hold of here? For the pointer's own shape */ over(xy, only) {
+      const hit = under(xy);
+      if (only === 'play' && hit) return hit.q.part != null;
+      return !!hit || !!wire(xy, 14);
+    },
     move(ev, xy) {
       const g = hands.get(ev.pointerId); if (!g) return false; const was = g.at; g.at = xy; const { q } = g, t = it(g.slot);
       if (g.wire) { // (drawn over the strings, each is taken along and let go, as hard as the finger is quick)
@@ -95,7 +102,7 @@ function make(o) {
         for (const c of list) { pluck(g.slot, c.w, c.along, T.clamp(26 + 34 * quick, 26, 100)); g.done = true; g.wire = c.w; o.says(xy, c.w.name); } return true;
       }
       if (g.chooses) { if (far(xy, was) > 1.5 || !g.named) { choosing(g, xy); if (far(xy, g.still || g.from) > 7) { g.still = xy; g.seen = !room.state.goal; rests(g); } } return true; }
-      if (g.pinch) { if (!pinch) return true; const other = (g === pinch[0] ? pinch[1] : pinch[0]).at, mid = (/** @type {TableVec2} */ p) => /** @type {TableVec2} */ ([(p[0] + other[0]) / 2, (p[1] + other[1]) / 2]), m = mid(xy); let w = Math.atan2(xy[1] - other[1], xy[0] - other[0]) - Math.atan2(was[1] - other[1], was[0] - other[0]); w -= Math.round(w / 6.2832) * 6.2832; room.pan(mid(was), m); room.pinch(m[0], m[1], Math.max(12, far(xy, other)) / Math.max(12, far(was, other)), far(was, other) > 60 ? w : 0); return true; } if (!t || (!g.moved && far(xy, g.from) < 5)) return true;
+      if (g.pinch) { if (!pinch || room.state.locked) return true; const other = (g === pinch[0] ? pinch[1] : pinch[0]).at, mid = (/** @type {TableVec2} */ p) => /** @type {TableVec2} */ ([(p[0] + other[0]) / 2, (p[1] + other[1]) / 2]), m = mid(xy); let w = Math.atan2(xy[1] - other[1], xy[0] - other[0]) - Math.atan2(was[1] - other[1], was[0] - other[0]); w -= Math.round(w / 6.2832) * 6.2832; room.pan(mid(was), m); room.pinch(m[0], m[1], Math.max(12, far(xy, other)) / Math.max(12, far(was, other)), far(was, other) > 60 ? w : 0); return true; } if (!t || (!g.moved && far(xy, g.from) < 5)) return true;
       if (q.remove != null) {
         g.moved = far(xy, g.from) > 22;
         stand.take(g.slot, g.moved ? 'finger' + q.remove : null);
@@ -116,19 +123,22 @@ function make(o) {
         if (!g.done && ev.type === 'pointerup') {
           const l = wire(g.at, 30);
           pluck(g.slot, l ? l.w : g.wire, l ? l.along : (g.along ?? 0.5), Math.round(38 + 50 * Math.min(1, (performance.now() - g.t0) / FULL)));
-          if (!g.mine && o.chosen) o.chosen(g.slot);
-          else if (g.mine) o.twice(g.slot);
+          if (g.mine) o.twice(g.slot);
           else taps(g);
         }
         o.linger(); return true;
       }
       if (g.chooses) { o.linger(); if (!hands.size) { room.held(false); o.choose('g' + g.slot); o.paint(); } return true; }
       if (g.pinch) { pinch = null; if (!hands.size) o.paint(); return true; } const { q } = g, t = it(g.slot), up = ev.type === 'pointerup';
-      if (up && t && !g.moved) {
-        if (q.part != null) { o.takes?.(g.slot); const a = { slot: g.slot, part: q.part, along: Math.round((q.along ?? 0.5) * 100), how: Math.round(35 + 65 * Math.min(1, (performance.now() - g.t0) / FULL)) }; if (C.when('room.hit', a)) C.exec('room.hit', a); }
-        else if (q.tap && q.dial) { run('room.set', { slot: g.slot, key: q.dial, value: next(t, q.dial) }, g.id); const cur = it(g.slot); if (cur) o.says(g.at, shown(cur, q.dial)); o.linger(); }
+      if (up && t && !g.moved && g.first && o.chosen) o.chosen(g.slot);
+      else if (up && t && !g.moved) {
+        let acted = false;
+        if (q.part != null) { acted = true; o.takes?.(g.slot); const a = { slot: g.slot, part: q.part, along: Math.round((q.along ?? 0.5) * 100), how: Math.round(35 + 65 * Math.min(1, (performance.now() - g.t0) / FULL)) }; if (C.when('room.hit', a)) C.exec('room.hit', a); }
+        else if (q.tap && q.dial) { acted = true; run('room.set', { slot: g.slot, key: q.dial, value: next(t, q.dial) }, g.id); const cur = it(g.slot); if (cur) o.says(g.at, shown(cur, q.dial)); o.linger(); }
+        else if (q.dial) { acted = true; o.says(g.at, shown(t, q.dial)); o.linger(); }
         else if (q.lies != null && t.lies[q.lies]) { const x = t.lies[q.lies]; if (x) o.says(g.at, said(t, x[0], x[1])); o.linger(); }
-        if (!g.mine && o.chosen) o.chosen(g.slot);
+        if (acted) o.choose('g' + g.slot);
+        else if (!g.mine && o.chosen) o.chosen(g.slot);
         else { o.choose('g' + g.slot); if (g.mine) o.twice(g.slot); else taps(g); }
       }
       if (up && g.moved && q.remove != null) run('room.wear', { slot: g.slot, what: 'finger', which: q.remove, how: 1 }, g.id);

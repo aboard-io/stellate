@@ -6,11 +6,15 @@ import { glass, history, walk } from './glass.mjs';
 
 const { M, C } = await begin(), D = window.S88Doc, A = window.S88App;
 await C.run('song.init');
-const t = 2, patAt = (k, t) => window.S88Edits.sceneOf(M.song, k).pats[t];
+const t = 2, patAt = (/** @type {number} */ k, /** @type {number} */ t) => window.S88Edits.sceneOf(M.song, k).pats[t];
 C.exec('track.select', { t });
 A.U.page = 'notes';
 C.exec('note.add', { notes: [{ s: 2, n: 60, l: 2, v: 80 }] });
-const song = JSON.stringify(M.song), notes = () => M.song.tracks[t].patterns[patAt(0, t)].notes;
+const song = JSON.stringify(M.song), notes = () => {
+  const pattern = M.song.tracks[t]?.patterns[patAt(0, t)];
+  if (!pattern) throw Error('Missing test pattern');
+  return pattern.notes;
+};
 const tools = { empty: 'draw', note: 'select', chosen: 'select', brush: 'brush', erase: 'eraser', loud: 'draw' };
 const rows = pairs({ on: Object.keys(tools), snap: [1, 2], lift: ['first', 'last'], scale: [1, 1.5] });
 /** @param {{ on: string }} c */
@@ -108,7 +112,7 @@ function look(r, { from, by, to }) {
     assert.ok(Math.abs(parseFloat(r.roll.style.getPropertyValue('--rh')) - 24) < 0.01);
   }
   if (to !== 'rest') {
-    if (active && on === 'loud') assert.equal(notes()[0].v, 86);
+    if (active && on === 'loud') assert.equal(notes()[0]?.v, 86);
     else r.past.unchanged();
     if (to === 'moving' && ['note', 'chosen'].includes(on)) assert.ok(r.picture.some(([x]) => x === (2 + 2 * r.moves) * 32 + 1.5), 'note left behind');
     if (to === 'moving' && on === 'empty') assert.ok(r.picture.some(([x, w]) => x === 193.5 && w === (2 * r.moves + r.c.snap) * 32 - 3), 'pencil preview');
@@ -123,11 +127,11 @@ function look(r, { from, by, to }) {
     if (on === 'empty' || on === 'brush') {
       cmd = 'note.add';
       assert.equal(l.length, 2 + (on === 'brush' ? r.moves * 2 / r.c.snap : 0));
-      assert.equal(l[1].s, 6); assert.equal(n.n, 60);
+      assert.equal(l[1]?.s, 6); if (!n) throw Error("Missing drawn note"); assert.equal(n.n, 60);
       assert.equal(n.l, on === 'brush' ? r.c.snap : r.moves ? 2 * r.moves + r.c.snap : 2);
     } else if (on === 'erase') { cmd = 'notes.erase'; assert.equal(l.length, 0); }
-    else if (on === 'loud') { cmd = 'notes.set'; assert.equal(n.v, 86); }
-    else { if (r.moves) cmd = 'notes.set'; assert.equal(n.s, 2 + 2 * r.moves); assert.deepEqual([...A.U.roll.sel], [0]); }
+    else if (on === 'loud') { cmd = 'notes.set'; assert.equal(n?.v, 86); }
+    else { if (r.moves) cmd = 'notes.set'; assert.equal(n?.s, 2 + 2 * r.moves); assert.deepEqual([...A.U.roll.sel], [0]); }
   }
   if (cmd) assert.ok(calls.includes(cmd), cmd);
   else assert.ok(!calls.some(id => /^(note\.add|notes\.erase)$/.test(id)), 'pinch or scroll wrote a note');
@@ -141,4 +145,5 @@ does.down(swing);
 swing.a.move(54+32*12, swing.y); wait(16);
 does.up(swing); wait(500);
 assert.deepEqual(notes().slice(1).map(n=>n.s+(n.o||0)/100),[6.4,8,10.4,12]);
-assert(notes()[2].v>notes()[1].v);
+const [, weak, strong] = notes();
+assert(weak && strong && strong.v > weak.v);

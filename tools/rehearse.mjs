@@ -38,9 +38,14 @@ async function play() {
   for (const line of stage.play) {
     const [file, ...args] = line.split(' '), kept = at('tools/compose/kept', `${path.basename(file, '.cjs')}.txt`);
     const r = await run(process.execPath, [at(file), ...args]);
-    if (!r.ok) { say(`${line}: it did not get to the end\n${r.err.slice(-800)}`); process.exitCode = 1; continue; }
+    if (!r.ok) { say(`${line}: it did not get to the end\n${r.out.slice(-800)}\n${r.err.slice(-800)}`); process.exitCode = 1; continue; }
+    const failed = r.out.split('\n').filter(x => /\bNOT DONE\b|: ERR\b|^\s*STUCK  |IT IS NOT AS IT WAS/.test(x));
+    if (failed.length) {
+      say(line + ': unfinished work\n' + failed.join('\n'));
+      process.exitCode = 1;
+    }
     const was = fs.existsSync(kept) ? fs.readFileSync(kept, 'utf8').split('\n') : null, now = r.out.split('\n');
-    if (how.includes('--keep')) { fs.mkdirSync(path.dirname(kept), { recursive: true }); fs.writeFileSync(kept, r.out); }
+    if (!failed.length && how.includes('--keep')) { fs.mkdirSync(path.dirname(kept), { recursive: true }); fs.writeFileSync(kept, r.out); }
     if (!was) { say(`${line}, for the first time:\n${r.out}`); continue; }
     const lost = was.filter(x => !now.includes(x)), found = now.filter(x => !was.includes(x));
     say(lost.length || found.length ? `${line}\n${lost.map(x => '- ' + x).join('\n')}\n${found.map(x => '+ ' + x).join('\n')}` : `${line}: as before`);

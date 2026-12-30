@@ -3,7 +3,6 @@
   "title": "Harmonica",
   "sentence": "Brass tongues in a tin box, with a mouth for a bellows.",
   "sound": "patches:harmonica-model",
-  "also": ["models:harmonica"],
   "chain": {
     "makes": "A brass tongue swings in a slot, driven by breath, in or out.",
     "shapes": "The mouth and the hands. They are the only body it has.",

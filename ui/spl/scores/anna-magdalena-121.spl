@@ -1,16 +1,16 @@
-# Menuet in C minor, BWV Anh. 121
+# Minuet in C minor (Menuet in C minor), BWV Anh. 121
 # Anonymous (unknown), 1725
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1613
 # Licence: Public Domain (Mutopia Project). Encoded by Steven McDougall, Mutopia-2011/06/15-1613.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# MENUET IN C MINOR: 108 BPM, C MINOR, 2 tracks, 37 bars
+# MINUET IN C MINOR: 108 BPM, C MINOR, 2 tracks, 37 bars
 # A grave dance. Two voices, one in each hand.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "MENUET IN C MINOR", bpm: 108, prog: {text: "Cm Abmaj7 G Gm Bb Eb/Ab Ab D G", bars: 2},
+  name: "MINUET IN C MINOR", bpm: 108, prog: {text: "Cm Abmaj7 G Gm Bb Eb/Ab Ab D G", bars: 2},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
@@ -176,14 +176,9 @@ left_hand.patterns = [
 # RIGHT HAND
 right_hand.patch = {
   name: "Harpsichord, model", "filter": 0, gain: 8.37, slop: 0, player: 50, handling: 20,
-  ops: [
-    {
-      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "harpsichord", controls: {
+    quill: 64, pluck: 64, stiffness: 64, ring: 50, octave: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

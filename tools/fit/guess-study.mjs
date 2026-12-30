@@ -42,7 +42,7 @@ export const LEARN = [
 ];
 
 const root = process.env.STELLATE_REF || new URL('../../../stellate-ref/', import.meta.url).pathname;
-/** @type {{ sources: ReadonlyArray<{ id: string; file?: string; sha256?: string }>; profiles: ReadonlyArray<{ name: string; path: string; source: string }> }} */
+/** @type {{ performanceProfiles: string[]; factoryVariants: Record<string, {pos:number, posZ:number, damp:number, cons:number}[]>; sources: ReadonlyArray<{ id: string; file?: string; sha256?: string }>; profiles: ReadonlyArray<{ name: string; path: string; source: string; index: number | null }> }} */
 export const manifest = JSON.parse(readFileSync(new URL('./guess-sources.json', import.meta.url), 'utf8'));
 
 // Check the actual local editions before measuring. Some older copies

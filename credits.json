@@ -370,6 +370,66 @@
       "group": "page"
     },
     {
+      "id": "bravura",
+      "name": "Bravura",
+      "does": "Baked SMuFL music notation glyph outlines and engraving metrics in the score engraver.",
+      "author": "Steinberg Media Technologies GmbH",
+      "license": "OFL-1.1",
+      "home": "https://github.com/steinbergmedia/bravura",
+      "files": ["tools/fonts/Bravura-OFL.txt", "ui/os/doc/score-engrave.js"],
+      "text": "tools/fonts/Bravura-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "petaluma",
+      "name": "Petaluma",
+      "does": "Optional handwritten jazz SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "Steinberg Media Technologies GmbH",
+      "license": "OFL-1.1",
+      "home": "https://github.com/steinbergmedia/petaluma",
+      "files": ["tools/fonts/Petaluma-OFL.txt", "ui/fonts/smufl/petaluma.json"],
+      "text": "tools/fonts/Petaluma-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "leland",
+      "name": "Leland",
+      "does": "Optional modern SCORE-inspired SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "MuseScore BVBA",
+      "license": "OFL-1.1",
+      "home": "https://github.com/MuseScoreFonts/Leland",
+      "files": ["tools/fonts/Leland-OFL.txt", "ui/fonts/smufl/leland.json"],
+      "text": "tools/fonts/Leland-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "sebastian",
+      "name": "Sebastian",
+      "does": "Optional traditional classical SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "Florian Kretlow and Ben Byram-Wigfield",
+      "license": "OFL-1.1",
+      "home": "https://github.com/fkretlow/sebastian",
+      "files": ["tools/fonts/Sebastian-OFL.txt", "ui/fonts/smufl/sebastian.json"],
+      "text": "tools/fonts/Sebastian-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
+      "id": "leipzig",
+      "name": "Leipzig",
+      "does": "Optional historic Breitkopf-style SMuFL music notation font pack loaded on demand in Notation.",
+      "author": "Etienne Darbellay, Jean-Francois Marti, and Laurent Pugin (RISM Digital)",
+      "license": "OFL-1.1",
+      "home": "https://github.com/rism-digital/leipzig",
+      "files": ["tools/fonts/Leipzig-OFL.txt", "ui/fonts/smufl/leipzig.json"],
+      "text": "tools/fonts/Leipzig-OFL.txt",
+      "in": ["app"],
+      "group": "page"
+    },
+    {
       "id": "archivo-black",
       "name": "Archivo Black",
       "does": "Baked into the video type ROM as the SANS face.",

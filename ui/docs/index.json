@@ -14677,10 +14677,6 @@
     "text": "score.write"
    },
    {
-    "id": "scores-find",
-    "text": "scores.find"
-   },
-   {
     "id": "scores-open",
     "text": "scores.open"
    },

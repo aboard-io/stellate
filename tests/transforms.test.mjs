@@ -92,6 +92,12 @@ function isSaveRes(v) { return typeof v === 'object' && v !== null && 'spl' in v
 /** @param {unknown} v @returns {v is SongPattern} */
 function isPattern(v) { return typeof v === 'object' && v !== null && 'notes' in v && 'len' in v; }
 
+// The lazy loader installs stand-ins on window. Install them before the
+// first require, or Node will cache the modules before their setters exist.
+const rawHeadless = load('./headless.js');
+assert.ok(isHeadless(rawHeadless));
+const lazy = process.env.S88_LATER ? rawHeadless.boot() : null;
+if (lazy) await lazy.ready;
 const rawTT = load('../ui/os/music/transform-tiles.js');
 assert.ok(isTT(rawTT));
 const TT = rawTT;
@@ -512,9 +518,7 @@ test('no wire feedback or recursive programs, stable ordering, removable split',
 
 // ========================================================================= 4. Headless command graph, live sync, undo & 5 integrations
 
-const rawHeadless = load('./headless.js');
-assert.ok(isHeadless(rawHeadless));
-const H = rawHeadless.boot();
+const H = lazy || rawHeadless.boot();
 await H.ready;
 
 const win = globalThis.window;

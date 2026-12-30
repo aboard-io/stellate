@@ -110,13 +110,11 @@ A.remapInserts = (s, change) => {
   });
   return ops;
 };
-const machines = (/** @type {Song} */ s, /** @type {(a: LabSocketRef) => LabSocketRef | null} */ move) =>
-  window.S88Tabletop?.stands?.followLabs?.(s, move) || [];
 A.remapKeys = (s, map) => A.remapInserts(s, x => {
   if (!(x.key >= 0)) return x;
   const k = map(x.key);
   return k === x.key ? x : { ...x, key: k, ...(k < 0 ? { keyPad: -1 } : {}) };
-}).concat(machines(s,a => a.t == null ? a : { ...a,t:map(a.t) }));
+});
 // ---- A/B (section 35): two mixes, swapped with one undo step. What a mix is: every strip (level, pan, sends and
 // their PRE, the output, the polarity, mute and solo, EQ, inserts; each pad's strip), the buses, the
 // master section, the master level. The notes, the sounds and the arrangement are not in it.
@@ -124,7 +122,7 @@ A.remapKeys = (s, map) => A.remapInserts(s, x => {
 const auxOf = tr => [0, 1, 2, 3].map(k => ((tr && tr.auxOut) || [])[k] || 0);
 /** @type {(tr: Track) => DeskMixTrack} */
 const mixTrack = tr => ({ level: tr.level, pan: tr.pan, depth: tr.depth ?? null, sends: clone(tr.sends || []), sendPre: clone(tr.sendPre || []), out: tr.out || 0, auxOut: auxOf(tr), phase: tr.phase || 0, mute: tr.mute || 0, solo: tr.solo || 0,
-    eq: tr.eq ? clone(tr.eq) : null, inserts: clone(A.inserts(tr)), strips: (tr.kit || []).map(p => p && p.strip ? clone(p.strip) : null) });
+    eq: tr.eq ? clone(tr.eq) : null, inserts: clone(A.inserts(tr)), ...(tr.joins ? { joins: clone(tr.joins) } : {}), strips: (tr.kit || []).map(p => p && p.strip ? clone(p.strip) : null) });
 /** @type {(s: Song) => DeskMix} */
 const mixOf = s => ({
   tracks: s.tracks.map(mixTrack),
@@ -139,7 +137,12 @@ const mixOps = (/** @type {Song} */ s, /** @type {DeskMix} */ m) => {
     set(['tracks', t, 'depth'], q.depth ?? null, tr.depth ?? null);
     set(['tracks', t, 'auxOut'], q.auxOut || auxOf(tr), auxOf(tr));
     if (q.eq || tr.eq) set(['tracks', t, 'eq'], q.eq || EQ_DEF(), tr.eq || null);
-    if (!O.equal(q.inserts, A.inserts(tr))) ops.push(...A.insertOps(t, () => clone(q.inserts)));
+    if (!O.equal(q.inserts, A.inserts(tr)) || !O.equal(q.joins, tr.joins)) {
+      const grid = M.gridOf(q.joins ? { inserts: clone(q.inserts), joins: clone(q.joins) } : { inserts: clone(q.inserts) });
+      ops.push(O.set(['tracks', t, 'inserts'], grid.inserts));
+      if (q.joins !== undefined || grid.inserts.length || tr.joins !== undefined)
+        ops.push(O.set(['tracks', t, 'joins'], q.joins === undefined && !grid.inserts.length ? undefined : grid.joins));
+    }
     q.strips.forEach((st, p) => { const pd = (tr.kit || [])[p]; if (pd && !O.equal(st, pd.strip || null)) ops.push(O.set(['tracks', t, 'kit', p, 'strip'], st || M.PAD_STRIP_DEFAULTS())); });
   });
   set(['buses'], m.buses, buses(s));
@@ -281,24 +284,26 @@ A.busWith = (s, o) => {
   const sent = o.preset && o.preset, x = sent ? M.insert(sent) : o.type ? M.insert({ type: o.type, mix: 100 }) : null;
   const named = o.name || (x ? (window.S88SendsToBuses.NAMES[x.type] || x.type.charAt(0) + x.type.slice(1).toLowerCase()) : ''), taken = new Set(buses(s).map(b => b.name));
   let name = named, i = 1; while (name && taken.has(name)) name = named + ' ' + ++i;
-  return M.newBus(buses(s).length, { ...(name ? { name: name.slice(0, 24) } : {}), ...(x ? { inserts: [x] } : {}) });
+  return M.newBus(buses(s).length, { ...(name ? { name: name.slice(0, 24) } : {}), ...(x ? M.gridOf(null, [x]) : {}) });
 };
 /** ops that send a track to an effect: to the bus with it first, or on a bus of its own @param {Song} s @param {number} t @param {{ type?: string, preset?: any, name?: string }} o @param {number} level @returns {Op[]} */
 A.sentTo = (s, t, o, level) => {
   const type = o.type || (o.preset && o.preset.type), list = buses(s), had = list.findIndex(b => ((b.inserts || [])[0] || {}).type === type), k = had >= 0 ? had : list.length;
   if (k >= M.MAX_BUSES) return [];
   const sends = Array.from({ length: Math.max(k + 1, (s.tracks[t].sends || []).length) }, (_, i) => (s.tracks[t].sends || [])[i] || 0); if (!sends[k]) sends[k] = level;
-  return [...(had >= 0 ? o.preset ? [O.set(['buses', k, 'inserts', 0], A.busWith(s, o).inserts?.[0])] : [] : [O.set(['buses'], list.concat([A.busWith(s, o)]))]), O.set(['tracks', t, 'sends'], sends)];
+  const replace = had >= 0 && o.preset ? A.insOps(s, { g: k }, l => {
+    const next = A.busWith(s, o).inserts?.[0];
+    if (!next) return l;
+    if (l[0]?.cell != null) next.cell = l[0].cell;
+    l[0] = next;
+    return l;
+  }) : [];
+  return [...(had >= 0 ? replace : [O.set(['buses'], list.concat([A.busWith(s, o)]))]), O.set(['tracks', t, 'sends'], sends)];
 };
 /** ops for buses in a new order, or fewer: what plays into one, sends to it, moves its settings or a send to it goes with it. map: where
  * each bus is now (-1: gone) @param {Song} s @param {any[]} next @param {(g: number) => number} map @returns {Op[]} */
 A.busesWent = (s, next, map) => { const at = (/** @type {number} */ g) => g < buses(s).length ? map(g) : -1;
   const ops = window.S88SendsToBuses.follow(s, next, map).concat(knobsWent(['midiKnobs'], /** @type {any} */ (s).midiKnobs, at), s.tracks.flatMap((tr, t) => knobsWent(['tracks', t, 'midiKnobs'], /** @type {any} */ (tr).midiKnobs, at)));
-  ops.push(...machines(s,a => {
-    if (a.g == null || !(a.g >= 0)) return a;
-    const g = map(a.g);
-    return g < 0 ? null : { ...a,g };
-  }));
   busMoves.set(ops[0], at);
   return ops; };
 /** the settings that follow a MIDI controller name a bus by its place, in the bus's own settings and in every send to it (a pad's too)
@@ -313,8 +318,8 @@ const knobsWent = (path, knobs, at) => {
   return ch ? [O.set(path, next)] : [];
 };
 // ---- buses made whole
-/** @param {string} name @param {number} level @param {string} type @param {number[]} p @param {number} mix @returns {Bus} */
-const busOf = (name, level, type, p, mix) => M.newBus(0, { name, level, inserts: [M.insert({ type, p, mix })] });
+/** a bus with one Lab on it, set as the Lab comes @param {string} name @param {number} level @param {string} type @param {number} mix @returns {Bus} */
+const busOf = (name, level, type, mix) => M.newBus(0, { name, level, ...M.gridOf(null, [M.insert({ type, mix })]) });
 /** the drum tracks that go to no bus @param {Song} s */
 const looseDrums = s => s.tracks.map((tr, t) => tr.mode === 3 && !busAt(s, (tr.out || 0) - 1) ? t : -1).filter(t => t >= 0);
 /** the bus the drums have, by its name (-1: none) @param {Song} s */
@@ -366,14 +371,14 @@ C.defs('mix', [
   { id: 'bus.studio', args: {}, writes: ['buses', 'tracks.*.out'], label: 'STUDIO BUSES', short: 'BUSES', icon: 'mixRoute', tip: 'Three buses, Drums, Bass and Music, and every track sent to its own', gen: () => ({}),
     when: c => buses(c.s).length + 3 <= M.MAX_BUSES, whyNot: () => 'A song has ' + M.MAX_BUSES + ' buses at most',
     run: c => { const n = buses(c.s).length;
-      return [O.set(['buses'], buses(c.s).concat([busOf('Drums', 85, 'COMPRESSOR', [52, 62, 42, 58], 38), busOf('Bass', 85, 'DRIVE', [30, 54, 40, 62], 22), busOf('Music', 85, 'ENSEMBLE', [36, 48, 50, 50], 18)]))]
+      return [O.set(['buses'], buses(c.s).concat([busOf('Drums', 85, 'LIMITLAB', 38), busOf('Bass', 85, 'FUZZLAB', 22), busOf('Music', 85, 'MODLAB', 18)]))]
         .concat(c.s.tracks.map((tr, t) => O.set(['tracks', t, 'out'], n + (tr.mode === 3 ? 1 : t === 1 && /BASS|SUB|UPRIGHT|303|ACID/i.test(tr.name || '') ? 2 : 3)))); } },
   { id: 'bus.drums', args: { t: 'int?' }, writes: ['buses', 'tracks.*.out'], label: 'A BUS FOR THE DRUMS', short: 'DRUM BUS', icon: 'mixRoute',
     when: (c, a) => (a.t == null ? looseDrums(c.s).length > 0 : looseDrums(c.s).includes(a.t)) && (drumBus(c.s) >= 0 || buses(c.s).length < M.MAX_BUSES), whyNot: (c, a) => looseDrums(c.s).length && drumBus(c.s) < 0 ? M.MAX_BUSES + ' buses at most' : a.t != null && isDrum(c.s.tracks[a.t]) ? 'These drums have a bus' : 'No drums without a bus',
     tip: 'Send the drums that have no bus to one of their own, with a compressor on it', gen: () => ({}), needs: c => looseDrums(c.s).length || c.s.tracks.some(tr => tr.mode === 3) ? null : ['track.add', { mode: 3 }],
     run: (c, a) => { const at = drumBus(c.s), n = buses(c.s).length; // (a bus the drums have already: only the track asked for goes to it)
       return at >= 0 ? (a.t != null ? [a.t] : looseDrums(c.s)).map(t => O.set(['tracks', t, 'out'], at + 1))
-        : [O.set(['buses'], buses(c.s).concat([busOf('Drums', 88, 'COMPRESSOR', [48, 58, 40, 56], 35)]))].concat(looseDrums(c.s).map(t => O.set(['tracks', t, 'out'], n + 1))); } },
+        : [O.set(['buses'], buses(c.s).concat([busOf('Drums', 88, 'LIMITLAB', 35)]))].concat(looseDrums(c.s).map(t => O.set(['tracks', t, 'out'], n + 1))); } },
   { id: 'bus.rename', place: 'buses.$g.name', args: { g: 'int' }, writes: ['buses.*.name'], label: 'RENAME THE BUS', icon: 'rename', requires: ['desk.bus'], tip: 'Rename the bus', gen: (c, r) => { const x = busGen(c, r); return x ? Object.assign(x, { value: 'BUS ' + rnd(r, 9) }) : null; }, needs: busNeeds,
     prompt: { title: 'RENAME THE BUS', text: "The bus's name:", value: (c, a) => (busAt(c.s, a.g) || {}).name || 'Bus ' + (a.g + 1), max: 24 }, run: (c, a) => [O.set(['buses', a.g, 'name'], String(a.value).trim().slice(0, 24) || 'Bus ' + (a.g + 1))] },
   { id: 'bus.select', args: { g: 'int' }, label: 'EDIT THE BUS', icon: 'hand', requires: ['desk.bus'], on: (c, a) => !!U.mix.sel && U.mix.sel.g === a.g, tip: (c, a) => 'Edit the inserts of ' + ((busAt(c.s, a.g) || {}).name || 'the bus'), gen: busGen, needs: busNeeds,

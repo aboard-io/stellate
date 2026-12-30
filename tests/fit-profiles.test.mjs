@@ -71,6 +71,21 @@ const { manifest, LEARN, verifyStudy } = await import('../tools/fit/guess-study.
 const credits = read('ui/CREDITS.txt');
 assert.deepEqual(manifest.profiles.map(p => [p.name,p.path]), LEARN.map(([n,,p]) => [n,p]));
 const curves = new Set();
+for (const name of ['Cornett', 'Shehnai', 'Blown bottle', 'Whistle', 'Melodic tom']) {
+  /** @type {string[] | undefined} */
+  const profiles = catalogRefs[name];
+  assert.ok(profiles, name);
+  for (const curve of profiles) assert.equal(Buffer.from(curve, 'base64').length, 129);
+  for (const [i] of (manifest.factoryVariants[name] || []).entries()) {
+    assert.ok(profiles[i+1], name);
+    curves.add(name + '/' + (i+1));
+  }
+}
+for (const name of manifest.performanceProfiles) {
+  const list = catalogRefs[name];
+  assert.ok(list?.length);
+  if (list.length > 1) curves.add(name + '/' + (list.length - 1));
+}
 for (const entry of manifest.profiles) {
   const {name,source} = entry;
   const index = 'index' in entry ? entry.index : null;

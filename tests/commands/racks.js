@@ -144,6 +144,22 @@ module.exports = (H, assert) => {
       C.exec('design.unwire', { to: cv.node, in: cv.port, from: lfo.node, out: lfo.port }); H.frames(1); assert.deepStrictEqual(wires(g()), now.filter(x => x !== 'LFO OUT > VCF CV'), 'one of three pulled'); Doc.undo(); H.frames(1); assert.deepStrictEqual(wires(g()), now, 'and put back');
     } finally { A.setSong(start); H.frames(1); }
   };
+  T['racks: the room and the repeats a rack brings come once, go with it, and are kept in a preset of your own'] = async () => {
+    const start = V.clone(M.song), { S88Racks: R, S88Hosts: Hosts, S88Ops: O, S88Schema: S } = H.W;
+    try {
+      const types = () => M.song.tracks[1].inserts.map((/** @type {{ type: string }} */ x) => x.type), src = fs.readFileSync(path.join(root, 'spl', 'racks', 'eurorack-undertones.spl'), 'utf8');
+      const b = await R.run(src, { lib: (/** @type {string} */ n) => A.splHost.lib(n) }); assert(b.ok, b.error); const own = b.built[0].inserts; assert(own.length > 1);
+      const mount = () => assert(Doc.dispatch(R.mountOps(M.song, 1, b.built[0], { notes: false })));
+      // (an effect of the song's own, of a kind that the rack brings too)
+      assert(Doc.dispatch([O.set(['tracks', 1, 'inserts'], [M.insert({ type: own[0], mix: 33 })])]));
+      mount(); assert.deepStrictEqual(types(), [...own, own[0]]); mount(); assert.deepStrictEqual(types(), [...own, own[0]], 'twice is the same as once');
+      assert.deepStrictEqual(S.validate(M.song), []);
+      const { data, error } = await Hosts.read(Hosts.script(Hosts.dataOf(M.song, 1))); assert(!error, error);
+      assert.strictEqual((data.inserts || []).filter(Hosts.brought).length, own.length, 'a script of it keeps which are its own');
+      assert(Doc.dispatch(Hosts.soundOps(M.song, 1, { patch: M.patch({}) }))); assert.deepStrictEqual(types(), [own[0]], 'they go with the rack'); assert.strictEqual(M.song.tracks[1].inserts[0].mix, 33);
+      mount(); assert(C.exec('insert.copy', { t: 1, slot: 0, toT: 2 })); assert(!M.song.tracks[2].inserts.some(Hosts.brought), 'a copy on another track is the track\'s own');
+    } finally { Doc.load(start); }
+  };
   T['racks: the rack a track plays is changed by name: a knob, a cord, a module, its corners, and back by one undo each'] = async () => {
     const start = V.clone(M.song), R = window.S88Racks;
     try {

@@ -23,7 +23,7 @@ function machine(c) {
     lost: { stray: 'lost', up: 'rest' },
   } };
 }
-const effects = () => M.song.tracks[t].inserts.slice().sort((a,b) => a.cell - b.cell).map(q => q.type);
+const effects = () => M.song.tracks[t].inserts.slice().sort((/** @type {{ cell: number }} */ a, /** @type {{ cell: number }} */ b) => a.cell - b.cell).map((/** @type {{ type: string }} */ q) => q.type);
 function start(c) {
   D.load(JSON.parse(song));
   const past = history(M, D, () => C.exec('insert.add', { t, type: 'MODLAB' }));
@@ -48,13 +48,13 @@ function start(c) {
     doc.elementFromPoint = (...p) => doc.elementsFromPoint(...p)[0];
     win.S88ModDrag(helpers).grab(r.grip, r.src, () => ++r.taps);
   } else {
-    const grid = () => win.S88DawEffects.card({ ...helpers, fxName: x => x.type, fxHost: () => ({}) }, { t }).el;
+    const grid = () => win.S88DawEffects.card({ ...helpers, fxName: (/** @type {{ type: string }} */ x) => x.type, fxHost: () => ({}) }, { t }).el;
     root.append(grid());
     const slots = root.querySelectorAll('.occupied');
-    slots.forEach((e, i) => { e.box = box(150 + 200 * i); });
-    doc.elementFromPoint = x => slots.find(e => Math.abs(x - e.box.left - 30) < 30) || null;
+    slots.forEach((/** @type {{ box?: object }} */ e, /** @type {number} */ i) => { e.box = box(150 + 200 * i); });
+    doc.elementFromPoint = (/** @type {number} */ x) => slots.find((/** @type {{ box: { left: number } }} */ e) => Math.abs(x - e.box.left - 30) < 30) || null;
     [r.card, r.next] = c.reverse ? slots.reverse() : slots;
-    r.grip = r.card.children.find(el => el.className === 'lg-open');
+    r.grip = r.card.children.find((/** @type {{ className: string }} */ el) => el.className === 'lg-open');
     repaint = () => root.replaceChildren(grid());
   }
   if (c.scroll) Object.assign(r.grip.parentElement, { scrollWidth: 900, clientWidth: 500, scrolls: { overflowX: 'auto' } });

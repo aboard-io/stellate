@@ -68,10 +68,8 @@ async function allSizes(page, phone) {
               if (width >= 960 && body.scrollHeight > body.clientHeight + 1) fail('vertical scroll');
               const picture = get('.ml-figure img').getBoundingClientRect();
               if (!picture.width || !picture.height) fail('hidden illustration');
-              if (mode === 'edit') {
-                if (get('.ml-view').firstElementChild !== get('.ml-lesson')) fail('reading order');
-                if (panel.querySelectorAll('.ml-grip[role=slider]').length !== 2) fail('handles');
-              }
+              if (get('.ml-view').firstElementChild !== get('.ml-picture')) fail('reading order');
+              if (mode === 'edit' && panel.querySelectorAll('.ml-grip[role=slider]').length !== 2) fail('handles');
               for (const target of panel.querySelectorAll('button,select,.rg,.ml-grip,textarea')) {
                 const r = target.getBoundingClientRect();
                 if (Math.min(r.width, r.height) < 43.99) fail('target ' + target.outerHTML.slice(0,100));

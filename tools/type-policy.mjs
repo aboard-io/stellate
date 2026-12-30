@@ -97,8 +97,12 @@ export function baseline(root) {
     return { files: localFiles(root), changed: null, old: () => '', saved: '', head: '' };
   }
   // HEAD protects local edits. In review, use the target's merge base.
-  // On the rollout branch trunk does not yet contain a ledger.
-  let base = process.env['TYPES_BASE'];
+  // A branch predating the ledger can be merging its first checked parent.
+  // Use that committed ledger for both ceilings until the merge is recorded.
+  const hasLedger = (/** @type {string} */ ref) => !!git(root, ['ls-tree', '--name-only', ref, ledger]).trim();
+  const merging = fs.existsSync(path.resolve(root, git(root, ['rev-parse', '--git-path', 'MERGE_HEAD']).trim()));
+  const head = merging && !hasLedger('HEAD') && hasLedger('MERGE_HEAD') ? 'MERGE_HEAD' : 'HEAD';
+  let base = process.env['TYPES_BASE'] || (head === 'MERGE_HEAD' ? head : '');
   if (!base) {
     const refs = git(root, ['branch', '--list', 'trunk']);
     const trunk = refs ? git(root, ['merge-base', 'HEAD', 'trunk']).trim() : '';
@@ -113,13 +117,13 @@ export function baseline(root) {
     .split('\0').filter(f => source.test(f) && fs.existsSync(path.join(root, f)));
   const previous = new Set(git(root, ['ls-tree', '-r', '-z', '--name-only', base]).split('\0'));
   const changed = new Set(git(root, ['diff', '--name-only', '-z', base, '--']).split('\0'));
-  const local = new Set(git(root, ['diff', '--name-only', '-z', 'HEAD', '--']).split('\0'));
+  const local = new Set(git(root, ['diff', '--name-only', '-z', head, '--']).split('\0'));
   for (const file of local) changed.add(file);
   for (const file of files) if (!previous.has(file)) changed.add(file);
   /** @param {string} file */
   const old = file => previous.has(file) ? git(root, ['show', base + ':' + file]) : '';
   return { files, changed, old, saved: old(ledger),
-    head: git(root, ['show', 'HEAD:' + ledger]) };
+    head: git(root, ['show', head + ':' + ledger]) };
 }
 
 /** @param {string} file @param {string} before @param {string} after */

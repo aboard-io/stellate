@@ -53,7 +53,7 @@ function scores() {
   }
   return out;
 }
-const SOUNDS = new Set(['patches', 'models', 'ops', 'kits', 'racks', 'drones', 'programs', 'gm']);
+const SOUNDS = new Set(['patches', 'ops', 'kits', 'racks', 'drones', 'programs', 'gm']);
 
 async function build({ write, short }) {
   const { ready } = await import('./synthbook/bench.mjs');

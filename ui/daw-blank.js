@@ -2,7 +2,7 @@
 // to write with. The first visit, New song and the first lessons all begin with it. Defines S88DawBlank(), a song of its own each time.
 (function (root) {
 'use strict';
-const TRACKS = [['DRUMS', 3], ['BASS', 1, 'Sub bass'], ['KEYS', 0, 'Grand piano, sampled'], ['LEAD', 0, 'Vibraphone']];
+const TRACKS = [['DRUMS', 3], ['BASS', 1, 'Sub bass'], ['KEYS', 0, 'Grand piano, model'], ['LEAD', 0, 'Vibraphone, model']];
 root.S88DawBlank = () => {
   const M = root.S88, O = root.S88Ops, s = root.S88Schema.migrate(M.initSong(4));
   const kept = (kind, name) => {

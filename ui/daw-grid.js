@@ -36,13 +36,13 @@ const across = lines => {
  *  two cells wide, down and then across, in the order they came. What stands: three to six of one kind, to be compared side by side; a
  *  pair, or a crowd on a phone, lies down with the rest. tall: how many lines a column holds. first: what stands goes before the lines */
 const isLine = e => e.matches('.rg, .rg-strip, .fld, label, .pl-b, .lfo-to') && !e.querySelector('.pc-cube');
-const pile = (list, tall, phone) => {
+const pile = (list, /** @type {number} */ tall, /** @type {boolean} */ phone, /** @type {number} */ line) => {
   if (list.some(e => e.matches('.rg-pile, .rg-ups'))) return list;
   let ups = list.filter(e => e.matches('.rg.up:not(.many)')); const many = list.filter(e => e.matches('.rg.many')), out = [];
   if (ups.length < 3 || ups.length > 6 || tall < 4) { ups.forEach(e => e.stand(false)); ups = []; }
   for (const set of [ups, many]) if (set.length) {
     const e = h('div', { class: 'rg-ups' }, set), each = set === many ? 5.5 : 7;
-    e.across = phone ? 4 : Math.max(1, Math.ceil(set.length * each / 21)); e.down = phone ? 2 * Math.ceil(set.length * each * 7.5 / 320) : 99; out.push(e);
+    e.across = phone ? 4 : Math.max(1, Math.ceil(set.length * each / 21)); e.down = phone ? 2 * Math.ceil(set.length * each * line / (7 * 320)) : 99; out.push(e);
   }
   // (a curve is a picture too: it has the height of the card)
   const wide = phone ? [] : list.filter(e => e.wide); for (const e of wide) { e.classList.add('g-wide'); e.rise(tall); e.across = 3; e.down = 99; out.push(e); }
@@ -99,15 +99,15 @@ const edges = new WeakMap();
  *  every body on a phone on its side */
 function lay(body, mods, { wraps = false, stack = false } = {}) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
-  const IN = parseFloat(st.getPropertyValue('--mod')) || 6, LINE = 7 * IN, CELL = 3 * LINE;
+  const { mod: IN, cell: LINE } = window.S88Plain.grid(st), CELL = 3 * LINE;
   const phone = stack || W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / (2 * LINE)), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
   const tall = Math.max(3, Math.floor((room + IN) / LINE));
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
-    const is = m.all || open(m.id), first = m.sections[0], own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;
+    const is = m.all || open(m.id), first = m.sections[0], own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone, LINE), whole = own, most = m.most || MOST; let show = list, cut = false;
     if (!is && whole.length && columns(list, R) > most) {
-      const keep = m.last ? whole.slice(-m.last) : [], rest = m.last ? whole.slice(0, -m.last) : whole, some = n => pile(rest.slice(0, n).concat(keep), tall, phone);
+      const keep = m.last ? whole.slice(-m.last) : [], rest = m.last ? whole.slice(0, -m.last) : whole, some = n => pile(rest.slice(0, n).concat(keep), tall, phone, LINE);
       let n = rest.length; while (n > 1 && columns(some(n), R) > most) n--; show = some(n); cut = true; }
-    const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = i ? pile(shapes((s.list || []).filter(Boolean), m.id + i), tall, phone) : (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? (typeof s.w === 'function' ? s.w(room, tall) : s.w) || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text - 2 * PADX + IN) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
+    const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = i ? pile(shapes((s.list || []).filter(Boolean), m.id + i), tall, phone, LINE) : (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? (typeof s.w === 'function' ? s.w(room, tall) : s.w) || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text - 2 * PADX + IN) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
     return { m, is, shown, can: !m.all && (cut || is || !!m.more || m.sections.length > 1) }; });
   // what is drawn starts at its least and is given the room there is, a column at a time, to the one that has least of what it wants
   const flex = all.flatMap(a => a.m.el ? [Object.assign(a, { b: a.w })] : a.shown.filter(s => s.b[0])); flex.forEach(f => { f.cur = f.b[0] + (f.over || 0); });
@@ -132,7 +132,7 @@ function lay(body, mods, { wraps = false, stack = false } = {}) {
     // (lines and what stands go under each other on a phone, each as high as it is)
     if (phone && l.every(e => e.matches('.rg-pile, .rg-ups'))) return h('div', { class: 'g-cells', style: { 'row-gap': 'var(--mod)' } }, l);
     const at = place(l, Math.max(1, n), R, phone) || place(l, Math.max(1, n), R, true);
-    return h('div', { class: 'g-cells', style: { 'column-gap': phone ? '' : IN + 'px', 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, 92px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => {
+    return h('div', { class: 'g-cells', style: { 'column-gap': phone ? '' : IN + 'px', 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, ${2 * LINE - IN}px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => {
       const [c, r, w, d] = at[i], alone = l.length === 1 && e.matches('.rg-pile, .rg-ups'); e.style.gridArea = alone ? '1 / 1 / -1 / -1' : `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; }));
   };
   const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht), tall) : b, put = [];

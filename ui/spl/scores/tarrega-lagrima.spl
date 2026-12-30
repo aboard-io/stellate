@@ -1,17 +1,17 @@
-# Lagrima
+# Lágrima
 # Francisco Tárrega (1852-1909), 1909
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2103
 # Licence: Public Domain (Mutopia Project). Encoded by Jeffrey Olson, Mutopia-2016/01/24-2103.
 # The arrangement for two guitars is by J. J. Olson, given to the public domain.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# LAGRIMA: 72 BPM, E MAJOR, 2 tracks, 30 bars
+# LÁGRIMA: 72 BPM, E MAJOR, 2 tracks, 30 bars
 # A tiny piece in two halves: E major, then E minor. Here two guitars share it.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LAGRIMA", bpm: 72, key: 4, scale: "MAJOR", id: "score-tarrega-lagrima", meter: {"num": 3, den: 4},
+  name: "LÁGRIMA", bpm: 72, key: 4, scale: "MAJOR", id: "score-tarrega-lagrima", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

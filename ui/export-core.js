@@ -20,7 +20,7 @@ const FORMATS = { '16': { bits: 16, float: false }, '24': { bits: 24, float: fal
 function bextChunk(meta, rate, bits, isFloat) {
   const m = meta && typeof meta === 'object' ? meta : {};
   const now = m.date instanceof Date ? m.date : new Date();
-  const pad2 = n => String(n).padStart(2, '0');
+  const pad2 = (/** @type {number} */ n) => String(n).padStart(2, '0');
   const dateStr = typeof m.originationDate === 'string' ? m.originationDate.slice(0, 10) : `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
   const timeStr = typeof m.originationTime === 'string' ? m.originationTime.slice(0, 8) : `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
   const hist = String(m.codingHistory || `A=PCM,F=${rate},W=${bits},M=stereo,T=STELLATE 88${isFloat ? ' IEEE float' : ''}\r\n`);
@@ -28,7 +28,7 @@ function bextChunk(meta, rate, bits, isFloat) {
   const payloadLen = 602 + histBytes.length;
   const paddedLen = payloadLen + (payloadLen & 1);
   const chunk = new Uint8Array(8 + paddedLen), v = new DataView(chunk.buffer);
-  const writeAscii = (at, s, max) => { const b = text(String(s || '')); const n = Math.min(b.length, max); chunk.set(b.subarray(0, n), at); };
+  const writeAscii = (/** @type {number} */ at, /** @type {string} */ s, /** @type {number} */ max) => { const b = text(String(s || '')); const n = Math.min(b.length, max); chunk.set(b.subarray(0, n), at); };
   writeAscii(0, 'bext', 4);
   v.setUint32(4, payloadLen, true);
   writeAscii(8, m.description || '', 256);
@@ -218,7 +218,9 @@ async function openEngine(factory, roms, rate) {
   // P.run feeds ROMs synchronously. Keep take requests pending until
   // the render loop can await their IndexedDB transactions.
   /** @typedef {[number,string,number,number]} PieceRequest */
-  const needPieces = P.need, pending = /** @type {PieceRequest[]} */ ([]);
+  const needPieces = P.need;
+  /** @type {PieceRequest[]} */
+  const pending = [];
   P.need = () => needPieces().filter((/** @type {PieceRequest} */ item) => {
     if (!item[1].startsWith('take/')) return true;
     pending.push(item);
@@ -248,18 +250,19 @@ async function openEngine(factory, roms, rate) {
     },
     // The same trace packet as the live bridge. Keep the render clock, including
     // silent blocks. The listener collects one point per four samples at 48 kHz.
-    probe(/** @type {number[]} */ [kind,index,slot,a,b]) {
+    probe(/** @type {number[]} */ [kind,index,slot,a = 0,b = 1]) {
       const id = m._s88_tap_watch(kind,index,slot,10);
       if (id < 0) throw Error(m.UTF8ToString(m._s88_tap_error()));
-      const pair = [new Float32Array(BLOCK), new Float32Array(BLOCK)];
+      const p0 = new Float32Array(BLOCK), p1 = new Float32Array(BLOCK);
+      const pair = [p0, p1];
       return (/** @type {number} */ n) => {
         const size = m._s88_tap_pack(id), p = m._s88_tap_data();
         if (size < 24 || m.HEAPU8[p+4] !== 10) throw Error('The engine needs stereo trace taps.');
         const count = m.HEAP32[(p+8)>>2];
         for (let i=0; i<n; i++) {
           const j = (i>>2), start = (p>>2)+6+j;
-          pair[0][i] = j<count ? m.HEAPF32[start+a*count] : 0;
-          pair[1][i] = j<count ? m.HEAPF32[start+b*count] : 0;
+          p0[i] = j<count ? m.HEAPF32[start+a*count] : 0;
+          p1[i] = j<count ? m.HEAPF32[start+b*count] : 0;
         }
         return pair;
       };
@@ -281,7 +284,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, parts?:ExportTakePart[], name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   printDelay?:number, skipFrames?:number, stopFrame?:number, fixed?:boolean, wrap?:boolean, raw?:boolean, preMaster?:boolean, pcm?:boolean, probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, singing?:string[][], ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   printDelay?:number, skipFrames?:number, stopFrame?:number, fixed?:boolean, wrap?:boolean, raw?:boolean, preMaster?:boolean, pcm?:boolean, probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, singing?:string[][], heard?:unknown, ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -340,26 +343,27 @@ async function render(eng, job, io = {}) {
   // Use the same catch-up budget as a listening engine after a seek.
   eng.live?.();
   load(eng, job);
-  const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = job.stopFrame ?? Math.round(secs * rate), skip = job.skipFrames || 0;
+  const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = (times[job.to] ?? 0) - (times[job.from] ?? 0), stopAt = job.stopFrame ?? Math.round(secs * rate), skip = job.skipFrames || 0;
   const probe = job.probe && eng.probe(job.probe);
   const single = job.printTrack;
   const outputs = single == null ? null : eng.openStems(job.raw);
   const slots = job.preMaster ? [outputs.tracks + outputs.buses] : job.outputs?.parts ?? [job.outputs?.bus != null ?
     outputs.tracks + job.outputs.bus : single];
   // A studio may divide its voices among several tracks.
-  const combined = [new Float32Array(BLOCK),new Float32Array(BLOCK)];
+  const combL = new Float32Array(BLOCK), combR = new Float32Array(BLOCK);
+  const combined = [combL, combR];
   const print = (/** @type {number} */ n) => {
     if (slots.length === 1) return eng.stem(slots[0],n);
-    for (const ch of combined) ch.fill(0);
+    combL.fill(0); combR.fill(0);
     for (const k of slots) {
       const pair = eng.stem(k,n);
-      for (let c = 0; c < 2; ++c) for (let i = 0; i < n; ++i) combined[c][i] += pair[c][i];
+      for (let i = 0; i < n; ++i) { combL[i] += pair[0][i]; combR[i] += pair[1][i]; }
     }
     return combined;
   };
   const throughMaster = !!(job.stems && job.stemsThroughMaster);
   const lay = job.stems && !throughMaster ? eng.openStems() : null, dither = job.dither !== false, w = new Map(), evs = /** @type {{t:number, frame:number, b:number[]}[]} */ ([]);
-  const bextFor = desc => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE 88' } : null;
+  const bextFor = (/** @type {string} */ desc) => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE 88' } : null;
   const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0;
   if (single != null && pdc) job.printDelay = st.pdc.tracks?.[single] || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
   const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.wrap ? '32f' : job.format, dither, 1, bextFor(name)) : null;

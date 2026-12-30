@@ -1,119 +1,1001 @@
-// THE TABLE WITH NO SCREEN, and a hand to work it. The page itself runs (ui/table/page.js, and ui/tape-table.js where the hand goes there):
-// its own buttons, menus and pointer code, over the elements of tests/gestures/glass.mjs. Written here are only the picture's stead, a flat
-// table seen from above where a place is in centimetres, and how the controls lie in their panel, as ui/table/table.css has them.
-//   const d = await table(); d.menu('start', 'Tape in the wind'); d.move('Fan', 20, -40); d.press('take'); d.choose('Tape machine')
+// A song with an empty track for the Room.
+// - table(bpm): public command-graph desk for guest scripts (tools/compose/table-guest.cjs).
+// - roomDesk({ screen, bpm }): mounts the real 3D Room (ui/table/page.js + HUD + tape sheet)
+//   in node at desk (1440x900, mouse) or phone (390x844, touch), driving real pointer events
+//   and DOM clicks with honest motion, idle, menu, scroll, travel and help counting.
 'use strict';
-const { begin } = require('./session.cjs');
-const ROW = 50, PAD = 12, SCREENS = { desk: { wide: 1440, high: 900, stage: 640, touch: false }, phone: { wide: 390, high: 844, stage: 440, touch: true } }, UNIT = 900;
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { deskHost } = require('./host.cjs');
+const { sit } = require('./session.cjs');
 
-/** @param {{ screen?: 'desk' | 'phone', H?: any }} [o] */
-async function table({ screen = 'desk', H } = {}) {
-  const { glass } = await import('../../tests/gestures/glass.mjs'), b = H ? { H, C: window.S88C, M: window.S88, song: () => window.S88.song } : await begin();
-  const { C, M } = b, A = window.S88App, T = window.S88Tabletop, Path = window.S88TapePath, g = glass([]), size = SCREENS[screen], w = window, hand = C.hand, state = { offers: 0, blank: 0, views: 0, list: null, down: 0, scroll: 0, drags: 0 };
-  hand.clear();
-  // ---- the window the page runs in
-  const frames = []; g.doc.hidden = false; g.doc.querySelector = () => ({});
-  const Thing = Object.getPrototypeOf(g.root).constructor;
-  for (const [k, get] of Object.entries({ clientWidth() { return this.getBoundingClientRect().width; }, clientHeight() { return this.getBoundingClientRect().height; }, offsetWidth() { return 100; }, offsetHeight() { return 44; }, offsetLeft() { return size.wide - 58; }, offsetTop() { return 14; } })) if (!(k in Thing.prototype)) Object.defineProperty(Thing.prototype, k, { get });
-  let clock = 1000; Object.defineProperty(globalThis, 'performance', { configurable: true, value: { now: () => clock } }); // (a second goes by with each step: no two touches are one double one)
-  Object.assign(globalThis, { document: g.doc, requestAnimationFrame: f => frames.push(f), cancelAnimationFrame() {}, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), HTMLElement: Thing, Node: Thing, Element: Thing });
-  const tick = () => { for (const f of frames.splice(0)) f(performance.now()); for (const f of frames.splice(0)) f(performance.now()); };
-  const load = f => require('../../ui/' + f);
-  if (!w.S88Plain?.menu) load('kit/plain.js'); if (!w.S88Units) load('music-labels.js');
-  const P = w.S88Plain;
-  P.menu = (_at, items) => { state.list = items.filter(i => i && i !== '-' && (i.label || i.head)); state.down = 0; }; P.closeMenu = () => { state.list = null; };
-  w.S88Controls = { ...w.S88Controls, control: o => { const e = P.h('div', { class: 'cu', 'data-k': o.k, 'aria-label': o.label }); e.control = o; return e; } };
-  w.S88TableHands = { load() {}, ready: () => false, make: () => null }; // (no engine to shove with: a thing goes where the command puts it)
-  w.S88VideoTape = { mount: () => ({ el: P.h('div'), paint() {}, tick() {}, stop() {}, off() {} }) };
+const ROOT = path.resolve(__dirname, '../..');
 
-  // ---- the picture's stead: from above, a place of the table is a place of the picture
-  let laid = null, tape = null, over = '';
-  const S = { view: { x: 0, y: 0, d: 150, yaw: 0, pitch: 1.2, h: 0 }, goal: null, w: size.wide, h: size.stage, unit: UNIT, over: '', follow: false };
-  const at = ([x, z, y]) => { const k = UNIT / S.view.d; return [S.w / 2 + (x - S.view.x) * k, S.h / 2 + (y - S.view.y) * k - z * k * 0.35, S.view.d]; };
-  const floor = (x, y) => { const k = UNIT / S.view.d; return [S.view.x + (x - S.w / 2) / k, S.view.y + (y - S.h / 2) / k]; };
-  const bodies = () => !laid ? [] : [...laid.things.map(t => ({ id: 'g' + t.slot, x: t.x, y: t.y, r: Math.max(...T.sizeOf(t).slice(0, 2)) / 2, z: T.kind(t.kind).size[2] })), ...laid.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, z: m[2] })),
-    ...(tape?.things || []).map((q, i) => ({ id: 't' + i, x: q.x || 0, y: q.y || 0, r: Path.wraps(q) ? Path.radius(q) : 1, z: 8 }))];
-  const fit = ids => { const l = bodies().filter(q => !ids || ids.includes(q.id)); if (!l.length) return; const x0 = Math.min(...l.map(q => q.x - q.r)), x1 = Math.max(...l.map(q => q.x + q.r)), y0 = Math.min(...l.map(q => q.y - q.r)), y1 = Math.max(...l.map(q => q.y + q.r)); S.view = { ...S.view, x: (x0 + x1) / 2, y: (y0 + y1) / 2, d: Math.max(40, UNIT * 1.2 * Math.max((x1 - x0 + 8) / S.w, (y1 - y0 + 8) / S.h)) }; };
-  const room = { state: S, draw() {}, at, floor, marks: () => [], table(t) { tape = t; }, select(id) { S.sel = id; }, hover(id) { over = id; S.over = over; }, still() {}, pads() {}, held() {}, now() {}, end() {}, guests() {},
-    pick(x, y, reach) { const [X, Y] = floor(x, y), k = UNIT / S.view.d; return bodies().map(q => ({ id: q.id, d: Math.max(0, Math.hypot(q.x - X, q.y - Y) - q.r) * k, m: Math.hypot(q.x - X, q.y - Y) })).filter(q => q.d < reach).sort((p, q) => p.d - q.d || p.m - q.m)[0] || null; },
-    middle(id) { const q = bodies().find(e => e.id === id); return [q.x, q.z / 2, q.y, q.r]; }, all: () => fit(), go: fit, zoom(x, y, by) { S.view = { ...S.view, d: S.view.d / by }; }, turn() {}, step() {},
-    pan(a, c) { const k = UNIT / S.view.d; S.view = { ...S.view, x: S.view.x - (c[0] - a[0]) / k, y: S.view.y - (c[1] - a[1]) / k }; } };
-  w.S88TapeRoom = { make: () => (state.view === 'tape' ? null : room), feed: () => ({ now: () => ({}), map() {}, barks() {}, end() {} }) };
-  const ends = q => [q[0], q[2]].map(s => laid.things.find(t => t.slot === s));
-  const socket = (slot, side) => { const t = laid.things.find(q => q.slot === slot), z = T.sizeOf(t); return [t.x + (side === 'out' ? 1 : -1) * z[0] * 0.35, 3, t.y]; };
-  w.S88TableStand = { make: () => ({ table(s) { laid = s; }, string() {}, draft() {}, grip() {}, now() {}, loud: () => 0, holes: () => null, step: () => 0, endAt: (slot, side) => socket(slot, side),
-    near(x, y, reach) { let best = -1, d = reach; laid.strings.forEach((q, i) => { const [a, c] = ends(q).map(t => at([t.x, 0, t.y])), l = Math.max(1, (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2), u = Math.max(0, Math.min(1, ((x - a[0]) * (c[0] - a[0]) + (y - a[1]) * (c[1] - a[1])) / l)), far = Math.hypot(a[0] + u * (c[0] - a[0]) - x, a[1] + u * (c[1] - a[1]) - y); if (far < d) { d = far; best = i; } }); return best; } }) };
-  if (!w.S88TablePiano) load('table/piano-hand.js'); if (!w.S88Table) load('table/page.js'); if (!w.S88TapeTable) load('tape-table.js');
-
-  // ---- where the controls lie: buttons in a row till it is full, a new row for each group
-  const wideOf = e => e.control ? 92 : Math.min(size.wide - PAD * 2, Math.max(44, 28 + e.textContent.length * 8));
-  const leaves = e => e.hidden ? [] : e.control || e.tagName === 'BUTTON' ? [e] : e.children.flatMap(k => (k.tagName === 'SECTION' ? ['row', ...leaves(k)] : leaves(k)));
-  const lay = () => {
-    const top = page().children.find(e => e.classList.contains('tt-bar')), low = page().children.filter(e => !e.hidden && ['tb-keys', 'tt-panel', 'tt-time', 'tt-picks'].some(c => e.classList.contains(c)) && !e.classList.contains('tb-keys')), out = new Map();
-    const flow = (l, x0, y0) => { let x = x0, y = y0; for (const e of l) { if (e === 'row') { if (x > x0) { x = x0; y += ROW; } y += 24; continue; } const n = wideOf(e); if (x > x0 && x + n > size.wide - PAD) { x = x0; y += ROW; } out.set(e, { x: x + n / 2, y: y + 22 }); x += n + 6; } return y + ROW; };
-    if (top) flow(leaves(top), PAD, PAD); let y = state.view === 'tape' ? size.stage : size.stage + (screen === 'phone' ? 60 : 50); for (const e of low) y = flow(leaves(e), PAD, y);
-    const ask = page().querySelector('.tb-ask'); if (ask && !ask.hidden) flow(leaves(ask), PAD, size.stage - 200); const h = page().querySelector('.tb-hands'); if (h) h.children.forEach((e, i) => { if (state.view === 'tape') return; const t = laid?.things.find(q => 'g' + q.slot === w.S88Table.page?.sel); if (t) out.set(e, e.dataset.what === 'turn' ? spot(at([t.x + 14, 0, t.y])) : spot(at(socket(t.slot, 'out')), +e.dataset.i * 44)); void i; });
-    const v = page().querySelector('.tt-view'); if (v && !v.hidden) v.children.forEach((e, i) => out.set(e, { x: size.wide - 36, y: 36 + i * 46, fixed: true }));
-    state.tall = y; return out;
+/** @param {number} [bpm] */
+async function table(bpm = 100) {
+  const b = await sit(), win = deskHost(), A = win.S88App, T = win.S88Tabletop;
+  const run = async (/** @type {string} */ id, /** @type {DeskArgs} */ args = {}) => {
+    const result = await b.run(id, args);
+    if (process.env.LOG) process.stderr.write(id + ' ' + JSON.stringify(args) + '\n');
+    if (!result.ok) throw Error(id + ': ' + result.why);
   };
-  const spot = (p, by = 0) => ({ x: p[0] + by, y: p[1], fixed: true });
-  const named = k => [...lay().entries()].find(([e]) => e.dataset?.k === k || e.getAttribute('aria-label') === k || e.textContent === k);
-  const page = () => (state.view === 'tape' ? el2 : el).children[0];
-  const el = g.el('div'), el2 = g.el('div'); el.box = el2.box = { left: 0, top: 0, width: size.wide, height: size.stage }; g.root.append(el, el2);
-  const run = (id, args = {}) => C.exec(id, args, { confirmed: true });
-  const after = v => { clock += 1000; tick(); const l = C.help.next({ most: 3 }); ++state.offers; if (!l.some(h => /^room\./.test(h.command))) ++state.blank; return v; };
-
-  // ---- what the hand touches
-  const canvas = () => el.querySelector('.tt-room'), send = (to, type, e, more = {}) => g.doc.send(to, new (Object.getPrototypeOf(g.key('Shift')).constructor)(type, { pointerId: 1, pointerType: size.touch ? 'touch' : 'mouse', button: 0, clientX: e.x, clientY: e.y, isPrimary: true, ...more }));
-  const place = q => q.thing ? spot(at([thing(q.thing).x + (q.dx || 0), 0, thing(q.thing).y + (q.dy || 0)])) : spot(at([q.x, 0, q.y]));
-  hand.put('table', { box: () => ({ x: 0, y: 0, w: size.wide, h: size.stage }), point: q => (q.end ? spot(at(socket(thing(q.end).slot, 'out'))) : place(q)), place: p => { const [x, y] = floor(p.x, p.y); return { x: Math.round(x), y: Math.round(y) }; },
-    down(e) { const out = state.end && el.querySelector('.tb-hands').querySelector('.tb-out'); send(out || canvas(), 'pointerdown', e); }, move(e) { send(canvas(), 'pointermove', e); }, up(e) { send(canvas(), 'pointerup', e); tick(); },
-    scroll(x, y) { const k = UNIT / S.view.d; S.view = { ...S.view, x: S.view.x + x / k, y: S.view.y + y / k }; } });
-  hand.put('controls', { box: () => ({ x: 0, y: 0, w: size.wide, h: size.high }), point: ({ press, up }) => { const q = named(press)?.[1]; if (!q) return null; return { x: q.x, y: Math.max(0, Math.min(size.high, q.y - state.scroll - (up || 0))) }; }, scroll(x, y) { state.scroll = Math.max(0, Math.min(Math.max(0, state.tall - size.high), state.scroll + y)); }, up() {} });
-  hand.put('menu', { box: () => ({ x: Math.min(40, size.wide - 340), y: 60, w: 320, h: Math.min(size.high - 120, (state.list?.length || 0) * 44) }), point: ({ pick }) => { const i = (state.list || []).findIndex(q => q.label === pick); return i < 0 ? null : { x: 100, y: i * 44 + 22 - state.down }; }, scroll(x, y) { state.down += y; }, up() {} });
-
-  /** a thing on the table by its name, as the page calls it @param {string} n */
-  const thing = n => { const s = A.tabletop(), t = s.things.find(q => called(q) === n); if (!t) throw Error(`There is no ${n} on the table. There is ${s.things.map(called).join(', ')}`); return t; };
-  const called = t => T.called(A.tabletop(), t);
-  const need = l => { if (l && !l.ok) throw Error(`${JSON.stringify(l.at || l.on)}: ${l.why}`); return l; };
-  const d = {
-    b, C, song: b.song, state, room, tick,
-    /** eight bars with a tune on the first track, and the table's page open on another */
-    async begin({ bpm = 100 } = {}) {
-      await b.H.ready; run('song.bpm', { value: bpm }); state.view = 'table'; w.S88Table.stop(); await run('track.add', { mode: 0 }); state.t = b.song().tracks.length - 1; A.U.track = state.t;
-      w.S88Table.mount(el, { selectedTrack: () => state.t }); hand.clear(); state.offers = state.blank = 0; C.help.asked?.splice?.(0); after(); return d;
+  await run('song.bpm', { value: bpm });
+  await run('track.add', { mode: 0 });
+  A.U.track = b.song().tracks.length - 1;
+  b.log.length = 0;
+  return {
+    ...b,
+    run,
+    A,
+    T,
+    table: () => A.tabletop(),
+    tape: () => b.song().tapeTable,
+    called: (/** @type {DeskThing | undefined} */ t) => {
+      if (!t) throw Error('Missing table component');
+      return T.called(A.tabletop(), t);
     },
-    has: k => !!named(k), called, thing,
-    /** a button of the bar, the panel or the clock */
-    press(k) { const to = named(k)?.[0]; if (!to) throw Error('No button ' + k + '. There is ' + [...lay().keys()].map(e => e.dataset?.k || e.textContent).join(', ')); hand.reach('controls', { press: k }); state.click = to;
-      const surface = hand.press('controls', { press: k }); need(surface); to.hear({ type: 'click', currentTarget: to, target: to, preventDefault() {}, stopPropagation() {} }); return after(d); },
-    /** a line of the menu that is open */
-    pick(label) { const i = state.list?.find(q => q.label === label); if (!i) throw Error(`No ${label} in the menu. There is ${state.list?.map(q => q.label || q.head).join(', ')}`); hand.reach('menu', { pick: label }); need(hand.press('menu', { pick: label })); state.list = null; i.go(); return after(d); },
-    menu(k, label) { d.press(k); return d.pick(label); },
-    /** a control turned to a value, by a drag as long as it takes */
-    turn(k, value) { const c = named(k)?.[0]?.control; if (!c) throw Error('No control ' + k); hand.reach('controls', { press: k }); const by = Math.round((value - c.value) / (c.max - c.min) * 160); need(hand.drag('controls', { press: k }, { press: k, up: by }, { touch: size.touch })); c.set(value, ++state.drags); c.done?.(); return after(d); },
-    /** a thing or its string's end chosen by a touch */
-    choose(n) { hand.reach('table', { thing: n }); need(hand.press('table', { thing: n })); return after(d); },
-    move(n, x, y) { hand.reach('table', { thing: n }); need(hand.drag('table', { thing: n }, { x, y })); return after(d); },
-    /** a string from a chosen thing's socket to another thing */
-lead(from, to) {
-      if (w.S88Table.page.sel !== 'g' + thing(from).slot) d.choose(from);
-      const seen = p => p.x > 0 && p.y > 0 && p.x < size.wide && p.y < size.stage, out = el.querySelector('.tb-out'), can = out && !out.hidden && seen(spot(at(socket(thing(from).slot, 'out')))) && seen(place({ thing: to }));
-      if (!can) return d.menu('lead0', to); // (a socket too small to take hold of, or the other end out of sight: by the panel)
-      state.end = true; need(hand.drag('table', { end: from }, { thing: to })); state.end = false; return after(d);
-    },
-    /** the tape's own page, and back */
-    open() { ++state.views; state.view = 'tape'; state.scroll = 0; w.S88TapeTable.mount(el2, {}); return after(d); },
-    back() { ++state.views; w.S88TapeTable.stop(); state.view = 'table'; state.scroll = 0; w.S88Table.mount(el, { selectedTrack: () => state.t }); return after(d); },
-    /** done by nobody's hand; and the count begun again */
-    quiet(id, args) { run(id, args); tick(); }, fresh() { hand.clear(); state.offers = state.blank = state.views = 0; },
-    /** the floor, where nothing is: nothing is chosen, and the panel is the whole table's */
-    none() { hand.press('table', { x: S.view.x, y: S.view.y - S.h / 2 * S.view.d / UNIT * 0.95 }); return after(d); },
-    undo() { hand.saw({ hand: 'press', on: 'keyboard', at: 'undo' }, () => run('edit.undo')); return after(d); },
-    weigh() { const f = hand.friction(); return { motions: f.motions, idle: f.idle, refused: f.refused, switches: f.between + state.views, scrolls: f.scrolls, travel: f.travel, 'no help': `${state.blank} of ${state.offers}` }; },
-    table: () => A.tabletop(), tape: () => b.song().tapeTable, run, hand,
-    end() { w.S88Table.stop(); w.S88TapeTable.stop(); },
   };
-  return d;
 }
-module.exports = { table };
+
+// ---- Minimal stub DOM + 2D Canvas + WebGL2 for mounting the real 3D Room in node
+function make2dCtx() {
+  return {
+    fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: 'butt', lineJoin: 'miter',
+    font: '', textAlign: 'left', textBaseline: 'alphabetic',
+    setTransform() {}, clearRect() {}, fillRect() {}, strokeRect() {},
+    beginPath() {}, moveTo() {}, lineTo() {}, arc() {}, stroke() {}, fillText() {},
+    createLinearGradient() { return { addColorStop() {} }; },
+    measureText(/** @type {unknown} */ s) { return { width: String(s || '').length * 7 }; },
+  };
+}
+
+function makeWebGL2() {
+  let texSeq = 0;
+  const gl = {
+    VERTEX_SHADER: 0x8B31, FRAGMENT_SHADER: 0x8B30, COMPILE_STATUS: 0x8B81,
+    ARRAY_BUFFER: 0x8892, ELEMENT_ARRAY_BUFFER: 0x8893, STATIC_DRAW: 0x88E4, DYNAMIC_DRAW: 0x88E8,
+    FLOAT: 0x1406, UNSIGNED_INT: 0x1405, UNSIGNED_BYTE: 0x1401,
+    TEXTURE_2D: 0x0DE1, TEXTURE_CUBE_MAP: 0x8513, TEXTURE_CUBE_MAP_POSITIVE_X: 0x8515,
+    TEXTURE0: 0x84C0, TEXTURE1: 0x84C1, TEXTURE2: 0x84C2, TEXTURE3: 0x84C3, TEXTURE4: 0x84C4, TEXTURE5: 0x84C5,
+    RGBA: 0x1908, RGBA8: 0x8058, SRGB8_ALPHA8: 0x8C43, RED: 0x1903, R8: 0x8229,
+    DEPTH_COMPONENT: 0x1902, DEPTH_COMPONENT24: 0x81A6, DEPTH_ATTACHMENT: 0x8D00,
+    COLOR_ATTACHMENT0: 0x8CE0, FRAMEBUFFER: 0x8D40, RENDERBUFFER: 0x8D41,
+    TEXTURE_MIN_FILTER: 0x2801, TEXTURE_MAG_FILTER: 0x2800, TEXTURE_WRAP_S: 0x2802, TEXTURE_WRAP_T: 0x2803,
+    TEXTURE_COMPARE_MODE: 0x884C, COMPARE_REF_TO_TEXTURE: 0x884E,
+    LINEAR: 0x2601, LINEAR_MIPMAP_LINEAR: 0x2703, NEAREST: 0x2600,
+    REPEAT: 0x2901, CLAMP_TO_EDGE: 0x812F, UNPACK_ALIGNMENT: 0x0CF5,
+    DEPTH_TEST: 0x0B71, BLEND: 0x0BE2, SCISSOR_TEST: 0x0C11, CULL_FACE: 0x0B44, POLYGON_OFFSET_FILL: 0x8037,
+    COLOR_BUFFER_BIT: 0x4000, DEPTH_BUFFER_BIT: 0x0100,
+    SRC_ALPHA: 0x0302, ONE_MINUS_SRC_ALPHA: 0x0303, ONE: 1, ZERO: 0, SRC_COLOR: 0x0300,
+    LESS: 0x0201, LEQUAL: 0x0203, TRIANGLES: 4, TRIANGLE_STRIP: 5, NONE: 0,
+    MAX_VERTEX_UNIFORM_VECTORS: 0x8DFB, MAX_FRAGMENT_UNIFORM_VECTORS: 0x8DFD,
+    calls: 0, isContextLost: () => false, getParameter: () => 512, getExtension: () => null, getError: () => 0,
+    createProgram: () => ({}), createShader: () => ({}),
+    shaderSource() {}, compileShader() {}, attachShader() {}, linkProgram() {}, useProgram() {},
+    getShaderParameter: () => true, getShaderInfoLog: () => '', getUniformLocation: (/** @type {unknown} */ _p, /** @type {string} */ n) => ({ n }),
+    createVertexArray: () => ({}), bindVertexArray() {}, deleteVertexArray() {},
+    createBuffer: () => ({}), bindBuffer() {}, bufferData() {}, bufferSubData() {}, deleteBuffer() {},
+    enableVertexAttribArray() {}, vertexAttribPointer() {}, vertexAttribDivisor() {},
+    createTexture: () => ({ id: ++texSeq }), activeTexture() {}, bindTexture() {},
+    texImage2D() {}, texSubImage2D() {}, texParameteri() {}, generateMipmap() {}, pixelStorei() {}, deleteTexture() {},
+    createFramebuffer: () => ({}), bindFramebuffer() {}, framebufferTexture2D() {}, drawBuffers() {},
+    createRenderbuffer: () => ({}), bindRenderbuffer() {}, renderbufferStorage() {}, framebufferRenderbuffer() {},
+    viewport() {}, scissor() {}, clearColor() {}, clear() {},
+    enable() {}, disable() {}, depthMask() {}, colorMask() {}, depthFunc() {}, blendFunc() {}, polygonOffset() {},
+    uniform1i() {}, uniform1f() {}, uniform2f() {}, uniform2fv() {}, uniform3f() {}, uniform3fv() {},
+    uniform4f() {}, uniform4fv() {}, uniformMatrix4fv() {},
+    drawArrays() {}, drawElements() {}, drawArraysInstanced() {}, drawElementsInstanced() {},
+  };
+  /** @param {PropertyKey} key @returns {key is keyof typeof gl} */
+  const known = key => Object.hasOwn(gl, key);
+  return new Proxy(gl, {
+    get(target, prop) {
+      if (known(prop)) return target[prop];
+      if (typeof prop === 'string' && /^[A-Z0-9_]+$/.test(prop)) return 1;
+      return () => {};
+    },
+  });
+}
+
+/** @typedef {{ type: string; target?: StubEl | null; currentTarget?: StubEl | null; button?: number; detail?: number; pointerId?: number; pointerType?: string; clientX?: number; clientY?: number; key?: string; defaultPrevented?: boolean; preventDefault(): void; stopPropagation(): void }} StubEvent */
+/** @typedef {{ hidden: boolean; activeElement: StubEl | null; body: StubEl; listeners: Map<string, Array<(ev: StubEvent) => void>>; createElement(tag: string): StubEl; createDocumentFragment(): StubEl; createTextNode(t: string): string; querySelector(sel: string): StubEl | null; querySelectorAll(sel: string): StubEl[]; addEventListener(type: string, fn: (ev: StubEvent) => void): void; removeEventListener(type: string, fn: (ev: StubEvent) => void): void }} StubDoc */
+
+/** @param {StubEl} el @param {string} sel @returns {boolean} */
+function matchesSel(el, sel) {
+  const parts = sel.split(',').map(s => s.trim()).filter(Boolean);
+  if (parts.length > 1) return parts.some(p => matchesSel(el, p));
+  const chain = sel.trim().split(/\s+/);
+  if (chain.length > 1) {
+    const last = chain[chain.length - 1];
+    if (!last || !matchesSel(el, last)) return false;
+    const rest = chain.slice(0, -1).join(' ');
+    for (let up = el.parentNode; up; up = up.parentNode) {
+      if (matchesSel(up, rest)) return true;
+    }
+    return false;
+  }
+  if (sel.startsWith('.')) return el.classList.contains(sel.slice(1));
+  const dm = /^\[data-([a-z-]+)="([^"]+)"\]$/.exec(sel);
+  if (dm && dm[1] && dm[2] != null) {
+    const key = dm[1].replace(/-([a-z])/g, (_, /** @type {string} */ c) => c.toUpperCase());
+    return el.dataset[key] === dm[2];
+  }
+  const roleM = /^\[role=([^\]]+)\]$/.exec(sel);
+  if (roleM && roleM[1]) return el.getAttribute('role') === roleM[1].replace(/^"|"$/g, '');
+  if (sel === 'button:not(:disabled)') return el.tagName === 'BUTTON' && !el.disabled;
+  return el.tagName.toLowerCase() === sel.toLowerCase();
+}
+
+class StubEl {
+  /** @param {string} tag @param {StubDoc} doc @param {number} w @param {number} h */
+  constructor(tag, doc, w, h) {
+    this.tagName = tag.toUpperCase();
+    this.ownerDocument = doc;
+    /** @type {StubEl[]} */
+    this.children = [];
+    /** @type {StubEl | null} */
+    this.parentNode = null;
+    /** @type {Map<string, string>} */
+    this.attrs = new Map();
+    /** @type {Record<string, string>} */
+    this.dataset = {};
+    /** @type {Record<string, string | ((k: string, v: string) => void)>} */
+    this.style = { left: '', top: '', width: '', height: '', display: '', transform: '', setProperty() {} };
+    /** @type {Map<string, Array<(ev: StubEvent) => void>>} */
+    this.listeners = new Map();
+    this.className = '';
+    this.hidden = false;
+    this.disabled = false;
+    this.tabIndex = 0;
+    this._text = '';
+    this.innerHTML = '';
+    this.width = 0;
+    this.height = 0;
+    this._w = w;
+    this._h = h;
+    this.scrollTop = 0;
+    this.scrollLeft = 0;
+    /** @type {{ left: number; top: number; width: number; height: number } | null} */
+    this._box = null;
+    /** @type {object | null} */
+    this._gl = null;
+    /** @type {object | null} */
+    this._ctx2d = null;
+    this.classList = {
+      add: (/** @type {string[]} */ ...cs) => {
+        for (const c of cs) if (c && !this.className.split(/\s+/).includes(c)) this.className = (this.className + ' ' + c).trim();
+      },
+      remove: (/** @type {string[]} */ ...cs) => {
+        this.className = this.className.split(/\s+/).filter(c => c && !cs.includes(c)).join(' ');
+      },
+      toggle: (/** @type {string} */ c, /** @type {boolean} */ f) => {
+        if (f) this.classList.add(c); else this.classList.remove(c);
+      },
+      contains: (/** @type {string} */ c) => this.className.split(/\s+/).includes(c),
+    };
+  }
+  get parentElement() { return this.parentNode; }
+  /** @returns {boolean} */
+  get isConnected() { return Boolean(this.parentNode || this === this.ownerDocument.body); }
+  /** @returns {StubEl | null} */
+  get firstChild() { return this.children[0] || null; }
+  /** @returns {StubEl | null} */
+  get lastChild() { return this.children[this.children.length - 1] || null; }
+  /** @returns {StubEl | null} */
+  get firstElementChild() { return this.children[0] || null; }
+  get clientWidth() { return this._box ? this._box.width : this._w; }
+  get clientHeight() { return this._box ? this._box.height : this._h; }
+  get offsetWidth() { return this.clientWidth; }
+  get offsetHeight() { return this.clientHeight; }
+  get offsetLeft() { return this._box ? this._box.left : 0; }
+  get offsetTop() { return this._box ? this._box.top : 0; }
+  get scrollWidth() { return this.clientWidth; }
+  get scrollHeight() { return Math.max(this.clientHeight, this.children.length * 40); }
+  /** @returns {string} */
+  get textContent() {
+    if (this.children.length === 0) return this._text;
+    return [this._text, ...this.children.map(c => c.textContent)].filter(Boolean).join(' ').trim();
+  }
+  /** @param {string} v */
+  set textContent(v) { this._text = String(v ?? ''); this.children.length = 0; }
+  getBoundingClientRect() {
+    if (this._box) {
+      const b = this._box;
+      return { left: b.left, top: b.top, width: b.width, height: b.height, right: b.left + b.width, bottom: b.top + b.height };
+    }
+    return { left: 0, top: 0, width: this._w, height: this._h, right: this._w, bottom: this._h };
+  }
+  getClientRects() { return this.hidden ? [] : [this.getBoundingClientRect()]; }
+  /** @param {string} k @param {string} v */
+  setAttribute(k, v) {
+    this.attrs.set(k, String(v));
+    if (k === 'class') this.className = String(v);
+    if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-([a-z])/g, (_, /** @type {string} */ c) => c.toUpperCase())] = String(v);
+  }
+  /** @param {string} k */
+  removeAttribute(k) { this.attrs.delete(k); }
+  /** @param {string} k */
+  getAttribute(k) { return this.attrs.get(k) ?? null; }
+  /** @param {string} k */
+  hasAttribute(k) { return this.attrs.has(k); }
+  /** @param {(StubEl | string | null | undefined | (StubEl | string | null | undefined)[])[]} kids */
+  append(...kids) {
+    for (const k of kids.flat()) {
+      if (!k) continue;
+      if (typeof k === 'string') { this._text += (this._text ? ' ' : '') + k; continue; }
+      if (k.tagName === 'FRAGMENT') { this.append(...k.children); continue; }
+      k.parentNode = this;
+      k._w = this._w; k._h = this._h;
+      this.children.push(k);
+    }
+  }
+  /** @param {StubEl} k */
+  appendChild(k) { this.append(k); return k; }
+  /** @param {(StubEl | string | null | undefined | (StubEl | string | null | undefined)[])[]} kids */
+  replaceChildren(...kids) { this.children.length = 0; this._text = ''; this.append(...kids); }
+  /** @param {(StubEl | string | null | undefined)[]} kids */
+  after(...kids) {
+    const p = this.parentNode;
+    if (!p) return;
+    const i = p.children.indexOf(this);
+    if (i < 0) return;
+    for (const k of kids) {
+      if (k && typeof k !== 'string') { k.parentNode = p; p.children.splice(i + 1, 0, k); }
+    }
+  }
+  remove() {
+    if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(c => c !== this);
+    this.parentNode = null;
+  }
+  /** @param {StubEl | null | undefined} node */
+  contains(node) { let cur = node || null; while (cur) { if (cur === this) return true; cur = cur.parentNode; } return false; }
+  /** @param {string} sel */
+  matches(sel) { return matchesSel(this, sel); }
+  /** @param {string} sel @returns {StubEl | null} */
+  closest(sel) {
+    /** @type {StubEl | null} */
+    let cur = this;
+    while (cur) { if (cur.matches(sel)) return cur; cur = cur.parentNode; }
+    return null;
+  }
+  /** @param {string} type @param {(ev: StubEvent) => void} fn */
+  addEventListener(type, fn) {
+    const list = this.listeners.get(type);
+    if (list) list.push(fn); else this.listeners.set(type, [fn]);
+  }
+  /** @param {string} type @param {(ev: StubEvent) => void} fn */
+  removeEventListener(type, fn) {
+    const list = this.listeners.get(type);
+    if (list) this.listeners.set(type, list.filter(f => f !== fn));
+  }
+  /** @param {StubEvent} ev */
+  dispatchEvent(ev) {
+    ev.target = this;
+    ev.currentTarget = this;
+    for (const fn of (this.listeners.get(ev.type) || []).slice()) fn(ev);
+  }
+  click() {
+    this.dispatchEvent({ type: 'click', detail: 1, button: 0, preventDefault() {}, stopPropagation() {} });
+  }
+  setPointerCapture() {}
+  focus() { this.ownerDocument.activeElement = this; }
+  /** @param {string} sel @returns {StubEl | null} */
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  /** @param {string} sel @returns {StubEl[]} */
+  querySelectorAll(sel) {
+    /** @type {StubEl[]} */
+    const out = [];
+    /** @param {StubEl} n */
+    const walk = n => {
+      for (const c of n.children) {
+        if (matchesSel(c, sel)) out.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    return out;
+  }
+  /** @param {string} kind */
+  getContext(kind) {
+    if (kind === 'webgl2') return this._gl || (this._gl = makeWebGL2());
+    if (kind === '2d') return this._ctx2d || (this._ctx2d = make2dCtx());
+    return null;
+  }
+}
+
+const ROOM_LOAD_ORDER = [
+  'ui/kit/plain.js', 'ui/kit/icons.js', 'ui/kit/controls.js',
+  'ui/music-labels.js', 'ui/tape-studio.js', 'ui/tape-stuffs.js',
+  'ui/tape-materials.js', 'ui/tape-batch.js', 'ui/tape-room.js',
+  'ui/table/tape.js', 'ui/table/play-map.js', 'ui/table/stand.js',
+  'ui/table/piano-roll.js', 'ui/table/piano-hand.js', 'ui/table/grip-hand.js',
+  'ui/table/players.js', 'ui/table/throw-hand.js', 'ui/room/synth-hand.js',
+  'ui/room/cables.js',
+  'ui/room/hud/springs.js', 'ui/room/hud/sound.js', 'ui/room/hud/label.js',
+  'ui/room/hud/slide.js', 'ui/room/hud/switch.js', 'ui/room/hud/choice.js',
+  'ui/room/hud/panel.js', 'ui/room/hud/ring.js', 'ui/room/hud/tray.js',
+  'ui/room/hud/focus.js', 'ui/room/hud/hud.js', 'ui/table/page.js',
+];
+
+/** @param {unknown} v @returns {v is DeskRoomRuntime} */
+function isRoomRuntime(v) {
+  return !!v && typeof v === 'object' && 'S88Table' in v && 'S88HudTray' in v && 'S88HudPanel' in v && 'S88HudRing' in v;
+}
+
+/**
+ * Mount the real 3D Room in node at desk (1440x900, mouse) or phone (390x844, touch).
+ * Every UI gesture sends real pointer/click events and counts motions, idle moves,
+ * menus opened, page/sheet scrolls, pixel travel, refusals and command-graph help.
+ * @param {{ screen?: 'desk' | 'phone'; bpm?: number }} [o]
+ */
+async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
+  const phone = screen === 'phone';
+  const vw = phone ? 390 : 1440;
+  const vh = phone ? 844 : 900;
+  const pointerType = phone ? 'touch' : 'mouse';
+
+  const b = await sit();
+  const baseWin = deskHost();
+  const { C, M } = b;
+  const A = baseWin.S88App;
+  const T = baseWin.S88Tabletop;
+
+  /** @type {StubDoc} */
+  const doc = {
+    hidden: false,
+    activeElement: null,
+    listeners: new Map(),
+    get body() { return body; },
+    createElement(tag) { return new StubEl(tag, doc, vw, vh); },
+    createDocumentFragment() { return new StubEl('fragment', doc, vw, vh); },
+    createTextNode(t) { return String(t); },
+    querySelector(sel) { return doc.body.querySelector(sel); },
+    querySelectorAll(sel) { return doc.body.querySelectorAll(sel); },
+    addEventListener(type, fn) {
+      const list = doc.listeners.get(type);
+      if (list) list.push(fn); else doc.listeners.set(type, [fn]);
+    },
+    removeEventListener(type, fn) {
+      const list = doc.listeners.get(type);
+      if (list) doc.listeners.set(type, list.filter(f => f !== fn));
+    },
+  };
+  const body = new StubEl('body', doc, vw, vh);
+
+  /** @type {Array<(ms: number) => void>} */
+  const rafQueue = [];
+  /** @type {Map<string, Array<(ev: StubEvent) => void>>} */
+  const winListeners = new Map();
+  let nowMs = 1000;
+
+  class StubImage {
+    _src = '';
+    /** @type {(() => void) | null} */
+    onload = null;
+    /** @param {string} v */
+    set src(v) { this._src = v; if (this.onload) this.onload(); }
+    get src() { return this._src; }
+  }
+  const addWin = (/** @type {string} */ t, /** @type {(ev: StubEvent) => void} */ fn) => {
+    const list = winListeners.get(t);
+    if (list) list.push(fn); else winListeners.set(t, [fn]);
+  };
+  const remWin = (/** @type {string} */ t, /** @type {(ev: StubEvent) => void} */ fn) => {
+    const list = winListeners.get(t);
+    if (list) winListeners.set(t, list.filter(f => f !== fn));
+  };
+
+  const envPatch = {
+    document: doc,
+    Node: StubEl,
+    Element: StubEl,
+    HTMLElement: StubEl,
+    Image: StubImage,
+    innerWidth: vw,
+    innerHeight: vh,
+    devicePixelRatio: phone ? 2 : 1,
+    CSS: { escape: (/** @type {string} */ s) => String(s).replace(/([^\w-])/g, '\\$1') },
+    DOMRect: class {
+      /** @param {number} [x] @param {number} [y] @param {number} [w] @param {number} [h] */
+      constructor(x = 0, y = 0, w = 0, h = 0) {
+        this.x = x; this.y = y; this.left = x; this.top = y;
+        this.width = w; this.height = h; this.right = x + w; this.bottom = y + h;
+      }
+    },
+    requestAnimationFrame: (/** @type {(ms: number) => void} */ fn) => { rafQueue.push(fn); return rafQueue.length; },
+    cancelAnimationFrame: () => {},
+    matchMedia: (/** @type {string} */ q) => ({
+      matches: /prefers-reduced-motion/.test(q) ? true : phone && /coarse|max-width/.test(q),
+      addEventListener() {},
+      removeEventListener() {},
+    }),
+    IntersectionObserver: class {
+      /** @param {(entries: Array<{ isIntersecting: boolean }>) => void} cb */
+      constructor(cb) { this.cb = cb; }
+      observe() { this.cb([{ isIntersecting: true }]); }
+      disconnect() {}
+    },
+    addEventListener: addWin,
+    removeEventListener: remWin,
+  };
+  Object.assign(globalThis, envPatch);
+  Object.assign(baseWin, envPatch, {
+    S88Rooms: { stand() {} },
+    S88TableHands: { load() {}, ready: () => false, make: () => null, push: () => null },
+    S88VideoPlay: { revision: 0, release() {} },
+    S88VideoPanel: { shown: () => false, close() {} },
+    S88BenchPanel: { shown: () => false, close() {} },
+    S88Hold: { start: () => true },
+    S88RoomSynth: { look: { shapes: () => ({}), draw() {} }, laid: new Map(), under: () => null },
+    S88RoomLive: { stop() {}, has: () => false, touch: () => false },
+    S88RoomOptics: { draw() {}, release() {}, depthOf: () => null },
+  });
+
+  for (const rel of ROOM_LOAD_ORDER) {
+    vm.runInThisContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), { filename: rel });
+  }
+  if (!isRoomRuntime(baseWin)) throw Error('Room UI failed to load');
+  const win = baseWin;
+  win.S88TapeRoom.feed = () => ({ now: () => ({ state: 'EMPTY', turns: [], swings: [], heads: [], taking: [] }), map() {}, barks() {}, end() {} });
+
+  const stepFrames = (count = 3) => {
+    for (let i = 0; i < count; ++i) {
+      nowMs += 17;
+      const fns = rafQueue.splice(0);
+      for (const fn of fns) fn(nowMs);
+    }
+  };
+
+  // Initial song setup (empty track for the Room)
+  await b.run('song.bpm', { value: bpm });
+  await b.run('track.add', { mode: 0 });
+  A.U.track = b.song().tracks.length - 1;
+
+  const stageEl = doc.createElement('div');
+  doc.body.append(stageEl);
+  win.S88Table.mount(stageEl, {
+    leave: () => { win.S88Table.stop(); },
+    play: () => {},
+    playing: () => false,
+    undo: () => C.exec('edit.undo', {}),
+    canUndo: () => Boolean(C.when?.('edit.undo', {})),
+    bar: () => '1.1',
+    selectedTrack: () => A.U.track,
+    toast: () => {},
+    roomStarts: () => T.START.map(s => ({ table: s.id, name: s.name || s.id, src: { folder: 'first' } })),
+  });
+  const canvas = stageEl.querySelector('.rh-canvas');
+  if (!canvas) throw Error('Mounted room canvas missing');
+  const page = win.S88Table.page;
+  if (!page) throw Error('Mounted room page missing');
+
+  // ---- Honest hand metrics: pointer travel, motions, idle, menus, scrolls, refusals, help offers
+  const metrics = { motions: 0, idle: 0, refused: 0, menus: 0, scrolls: 0, travel: 0, offers: 0, blank: 0 };
+  let measuring = false;
+  let lastX = vw * 0.5;
+  let lastY = vh * 0.5;
+  let ptrSeq = 1;
+
+  const rawExec = C.exec.bind(C);
+  C.exec = (id, args, options) => {
+    const res = rawExec(id, args, options);
+    if (measuring) {
+      if (res === false) {
+        ++metrics.refused;
+      } else {
+        ++metrics.offers;
+        const next = C.help?.next({ most: 3 }) || [];
+        if (!next.some(h => /^room\./.test(h.command))) ++metrics.blank;
+      }
+    }
+    return res;
+  };
+
+  /** @param {number} x @param {number} y */
+  const moveHandTo = (x, y) => {
+    if (measuring) metrics.travel += Math.hypot(x - lastX, y - lastY);
+    lastX = x;
+    lastY = y;
+  };
+
+  /** @param {() => void} act @param {boolean} [countIdle] */
+  const measureMotion = (act, countIdle = true) => {
+    const was = M.song;
+    act();
+    if (measuring) {
+      ++metrics.motions;
+      if (countIdle && M.song === was) ++metrics.idle;
+    }
+  };
+
+  /** @param {number} x @param {number} y @param {{ button?: number }} [opts] */
+  const tapCanvas = (x, y, opts = {}) => {
+    const button = opts.button ?? 0;
+    const pt = button === 2 ? 'mouse' : pointerType;
+    moveHandTo(x, y);
+    measureMotion(() => {
+      const id = ++ptrSeq;
+      canvas.dispatchEvent({ type: 'pointerdown', pointerId: id, button, clientX: x, clientY: y, pointerType: pt, preventDefault() {}, stopPropagation() {} });
+      canvas.dispatchEvent({ type: 'pointerup', pointerId: id, button, clientX: x, clientY: y, pointerType: pt, preventDefault() {}, stopPropagation() {} });
+      stepFrames(3);
+    });
+  };
+
+  /** @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1 @param {number} [steps] */
+  const dragCanvas = (x0, y0, x1, y1, steps = 6) => {
+    moveHandTo(x0, y0);
+    measureMotion(() => {
+      const id = ++ptrSeq;
+      canvas.dispatchEvent({ type: 'pointerdown', pointerId: id, button: 0, clientX: x0, clientY: y0, pointerType, preventDefault() {}, stopPropagation() {} });
+      for (let i = 1; i <= steps; ++i) {
+        const mx = x0 + (x1 - x0) * (i / steps);
+        const my = y0 + (y1 - y0) * (i / steps);
+        moveHandTo(mx, my);
+        canvas.dispatchEvent({ type: 'pointermove', pointerId: id, button: 0, clientX: mx, clientY: my, pointerType, preventDefault() {}, stopPropagation() {} });
+      }
+      canvas.dispatchEvent({ type: 'pointerup', pointerId: id, button: 0, clientX: x1, clientY: y1, pointerType, preventDefault() {}, stopPropagation() {} });
+      stepFrames(4);
+    });
+  };
+
+  /** Realistic box for HUD / tape sheet / popup buttons so travel and scrolls differ honestly on desk vs phone. @param {StubEl} el */
+  const placeDomEl = el => {
+    if (el.dataset.hud === 'menu') return { left: phone ? 12 : 24, top: 14, width: phone ? 56 : 72, height: 36 };
+    if (el.dataset.hud === 'undo') return { left: phone ? 124 : 168, top: 14, width: phone ? 52 : 64, height: 36 };
+    if (el.classList.contains('rh-tape-open')) return { left: phone ? 314 : 1330, top: 14, width: phone ? 64 : 84, height: 36 };
+    const pop = el.closest('.pl-pop');
+    if (pop) {
+      const items = pop.querySelectorAll('button');
+      const idx = Math.max(0, items.indexOf(el));
+      const rowH = phone ? 48 : 30;
+      const top0 = phone ? 110 : 88;
+      const left0 = phone ? 40 : 1040;
+      const maxH = phone ? 340 : 520;
+      const rawTop = top0 + idx * rowH;
+      if (rawTop + rowH - top0 > maxH) {
+        if (measuring) ++metrics.scrolls;
+        return { left: left0, top: top0 + maxH - rowH, width: phone ? 280 : 240, height: rowH };
+      }
+      return { left: left0, top: rawTop, width: phone ? 280 : 240, height: rowH };
+    }
+    const sheet = el.closest('.rh-tape-panel');
+    if (sheet) {
+      const items = sheet.querySelectorAll('button');
+      const idx = Math.max(0, items.indexOf(el));
+      const rowH = phone ? 48 : 34;
+      const left0 = phone ? 16 : 1030;
+      const top0 = 64;
+      const maxH = phone ? 360 : 680;
+      const rawTop = top0 + idx * rowH;
+      if (rawTop + rowH - top0 > maxH) {
+        if (measuring) ++metrics.scrolls;
+        return { left: left0, top: top0 + maxH - rowH, width: phone ? 350 : 360, height: rowH };
+      }
+      return { left: left0, top: rawTop, width: phone ? 350 : 360, height: rowH };
+    }
+    return { left: vw * 0.5 - 40, top: vh * 0.5 - 18, width: 80, height: 36 };
+  };
+
+  /** @param {StubEl} el */
+  const clickEl = el => {
+    const r = placeDomEl(el);
+    el._box = r;
+    moveHandTo(r.left + r.width * 0.5, r.top + r.height * 0.5);
+    measureMotion(() => {
+      el.click();
+      stepFrames(3);
+    });
+  };
+
+  /** @param {string} sel */
+  const clickSel = sel => {
+    const el = stageEl.querySelector(sel) || doc.querySelector(sel);
+    if (!el || el.hidden) throw Error('Control not visible: ' + sel);
+    clickEl(el);
+  };
+
+  const Tray = win.S88HudTray;
+  const Panel = win.S88HudPanel;
+  const Ring = win.S88HudRing;
+  const vp = { w: vw, h: vh };
+
+  /** @param {DeskThing | undefined} t */
+  const called = t => {
+    if (!t) throw Error('Missing table component');
+    return T.called(A.tabletop(), t);
+  };
+  /** @param {string} name */
+  const thing = name => {
+    const s = A.tabletop();
+    const found = s.things.find(q => called(q) === name);
+    if (!found) throw Error(`There is no ${name} on the table. There is ${s.things.map(called).join(', ')}`);
+    return found;
+  };
+
+  /** Frame everything cleanly in view so 3D hit points stay inside the viewport. */
+  const frameAll = () => {
+    page.room.all(true);
+    stepFrames(35);
+  };
+
+  /** Open the touring flight case and tap a section (`add`, `room`, `rooms`, `mix`). @param {string} section */
+  const openSection = section => {
+    clickSel('[data-hud="menu"]');
+    if (measuring) ++metrics.menus;
+    const lidLay = Tray.layout({ section: '' }, vp, T, C);
+    const cell = lidLay.cells.find(c => c.id === section);
+    if (!cell) throw Error('Flight case missing section: ' + section);
+    tapCanvas(lidLay.x + cell.x + cell.w * 0.5, lidLay.y + cell.y + cell.h * 0.5);
+    if (measuring) ++metrics.menus;
+  };
+
+  /**
+   * Add a thing or bring a clockwork set from the Add sample drawer.
+   * Desk and phone diverge naturally:
+   * - Phone has 2 columns (more page turns/scrolls) and confirms placement via the 3D "Set down" button.
+   * - Desk has 3 columns and confirms placement by tapping the room floor.
+   * @param {string} shelf
+   * @param {string} cellId
+   */
+  const addFromShelf = (shelf, cellId) => {
+    openSection('add');
+    const lay0 = Tray.layout({ section: 'add', shelf: 'pianos', page: 0 }, vp, T, C);
+    const tab = lay0.tabs.find(t => t.id === shelf);
+    if (!tab) throw Error('Add shelf missing: ' + shelf);
+    tapCanvas(lay0.x + tab.x + tab.w * 0.5, lay0.y + tab.y + tab.h * 0.5);
+
+    let foundPage = -1;
+    /** @type {DeskRoomTrayLayout | null} */
+    let lay = null;
+    /** @type {DeskRoomCell | null} */
+    let cell = null;
+    const firstLay = Tray.layout({ section: 'add', shelf, page: 0 }, vp, T, C);
+    const totalPages = firstLay.pager?.pageCount || 1;
+    for (let p = 0; p < totalPages; ++p) {
+      const cand = p === 0 ? firstLay : Tray.layout({ section: 'add', shelf, page: p }, vp, T, C);
+      const hit = cand.cells.find(c => c.id === cellId);
+      if (hit) { foundPage = p; lay = cand; cell = hit; break; }
+    }
+    if (foundPage < 0 || !lay || !cell) throw Error(`Cell ${cellId} not found on shelf ${shelf}`);
+
+    for (let p = 0; p < foundPage; ++p) {
+      const cur = Tray.layout({ section: 'add', shelf, page: p }, vp, T, C);
+      const nextBtn = cur.pager?.next;
+      if (!nextBtn) throw Error('Pager next button missing');
+      if (measuring) ++metrics.scrolls;
+      tapCanvas(cur.x + nextBtn.x + nextBtn.w * 0.5, cur.y + nextBtn.y + nextBtn.h * 0.5);
+    }
+
+    tapCanvas(lay.x + cell.x + cell.w * 0.5, lay.y + cell.y + cell.h * 0.5);
+
+    const placing = page.hud.placing();
+    if (placing) {
+      if (phone) {
+        const setBtn = placing.buttons.find(btn => btn.id === 'place:set');
+        if (!setBtn) throw Error('Phone Set down button missing');
+        tapCanvas(setBtn.x + setBtn.w * 0.5, setBtn.y + setBtn.h * 0.5);
+      } else {
+        const pt = page.room.at([placing.x, 8, placing.y]);
+        tapCanvas(pt[0], pt[1]);
+      }
+      stepFrames(6);
+      if (page.hud.ringSlot() >= 0) page.hud.closeRing();
+    }
+    frameAll();
+  };
+
+  /**
+   * Find an unoccluded screen point on a thing's body (or foot for floor drags).
+   * If a foreground thing blocks it, orbit the camera with real pointer events
+   * (right-drag on desk, two-finger pan/rotate on phone) until the thing is clear.
+   * @param {number} slot
+   * @param {boolean} [nearFoot]
+   * @returns {DeskRoomPoint}
+   */
+  const sightPoint = (slot, nearFoot = false) => {
+    const pickR = phone ? 22 : 10;
+    /** @returns {DeskRoomPoint | null} */
+    const findClear = () => {
+      const t = T.at(A.tabletop(), slot);
+      const m = page.room.middle('g' + slot);
+      if (!t || !m) return null;
+      /** @type {DeskRoomPosition[]} */
+      const probes = nearFoot
+        ? [[t.x, 1.5, t.y], [m[0], 2, m[2]], [m[0], m[1] * 0.4, m[2]], [m[0], m[1], m[2]]]
+        : [[m[0], m[1], m[2]], [t.x, 4, t.y], [m[0], m[1] + 6, m[2]], [t.x, 1.5, t.y]];
+      for (const p3 of probes) {
+        const pt = page.room.at(p3);
+        if (pt[2] <= 0.5 || pt[0] < 16 || pt[0] > vw - 16 || pt[1] < 56 || pt[1] > vh - 40) continue;
+        const hit = page.room.pick(pt[0], pt[1], pickR);
+        if (hit?.id === 'g' + slot) return [pt[0], pt[1]];
+      }
+      return null;
+    };
+    let found = findClear();
+    for (let turn = 0; !found && turn < 10; ++turn) {
+      const m = page.room.middle('g' + slot);
+      const pt = m ? page.room.at([m[0], m[1], m[2]]) : null;
+      const offScreen = !pt || pt[2] <= 0.5 || pt[0] < 24 || pt[0] > vw - 24 || pt[1] < 64 || pt[1] > vh - 56;
+      const cx = vw * 0.5, cy = vh * 0.5;
+      if (offScreen && pt && pt[2] > 0.5) {
+        // Pan the camera across the room by dragging an empty floor spot toward screen center.
+        const stepX = Math.max(-vw * 0.35, Math.min(vw * 0.35, cx - pt[0]));
+        const stepY = Math.max(-vh * 0.25, Math.min(vh * 0.25, cy - pt[1]));
+        let fx = cx, fy = vh - 72;
+        /** @type {DeskRoomPoint[]} */
+        const corners = [[cx, vh - 72], [28, vh - 72], [vw - 28, vh - 72], [cx, 72]];
+        for (const [tx, ty] of corners) {
+          if (!page.room.pick(tx, ty, pickR)) { fx = tx; fy = ty; break; }
+        }
+        if (measuring) ++metrics.scrolls;
+        dragCanvas(fx, fy, fx + stepX, fy + stepY, 5);
+      } else if (phone) {
+        // Two-finger twist on canvas rotates/pans the view on touch screens.
+        moveHandTo(cx - 60, cy);
+        measureMotion(() => {
+          const id1 = ++ptrSeq, id2 = ++ptrSeq;
+          canvas.dispatchEvent({ type: 'pointerdown', pointerId: id1, button: 0, clientX: cx - 60, clientY: cy, pointerType: 'touch', preventDefault() {}, stopPropagation() {} });
+          canvas.dispatchEvent({ type: 'pointerdown', pointerId: id2, button: 0, clientX: cx + 60, clientY: cy, pointerType: 'touch', preventDefault() {}, stopPropagation() {} });
+          for (let s = 1; s <= 4; ++s) {
+            const a = (s / 4) * 0.65;
+            const x1 = cx - 60 * Math.cos(a), y1 = cy - 60 * Math.sin(a);
+            const x2 = cx + 60 * Math.cos(a), y2 = cy + 60 * Math.sin(a);
+            moveHandTo(x2, y2);
+            canvas.dispatchEvent({ type: 'pointermove', pointerId: id1, button: 0, clientX: x1, clientY: y1, pointerType: 'touch', preventDefault() {}, stopPropagation() {} });
+            canvas.dispatchEvent({ type: 'pointermove', pointerId: id2, button: 0, clientX: x2, clientY: y2, pointerType: 'touch', preventDefault() {}, stopPropagation() {} });
+          }
+          canvas.dispatchEvent({ type: 'pointerup', pointerId: id1, button: 0, clientX: cx - 48, clientY: cy - 36, pointerType: 'touch', preventDefault() {}, stopPropagation() {} });
+          canvas.dispatchEvent({ type: 'pointerup', pointerId: id2, button: 0, clientX: cx + 48, clientY: cy + 36, pointerType: 'touch', preventDefault() {}, stopPropagation() {} });
+          stepFrames(6);
+        });
+      } else {
+        moveHandTo(cx, cy);
+        measureMotion(() => {
+          const id = ++ptrSeq;
+          canvas.dispatchEvent({ type: 'pointerdown', pointerId: id, button: 2, clientX: cx, clientY: cy, pointerType: 'mouse', preventDefault() {}, stopPropagation() {} });
+          moveHandTo(cx + 120, cy - 30);
+          canvas.dispatchEvent({ type: 'pointermove', pointerId: id, button: 2, clientX: cx + 120, clientY: cy - 30, pointerType: 'mouse', preventDefault() {}, stopPropagation() {} });
+          canvas.dispatchEvent({ type: 'pointerup', pointerId: id, button: 2, clientX: cx + 120, clientY: cy - 30, pointerType: 'mouse', preventDefault() {}, stopPropagation() {} });
+          stepFrames(6);
+        });
+      }
+      found = findClear();
+    }
+    if (found) return found;
+    const m = page.room.middle('g' + slot);
+    if (!m) throw Error('No 3D center for slot ' + slot);
+    const fallback = page.room.at([m[0], m[1], m[2]]);
+    return [fallback[0], fallback[1]];
+  };
+
+  /**
+   * Open the Action ring on a standing thing by real pointer event on the canvas.
+   * Desk uses right-click (button 2); phone taps an unoccluded point on the body.
+   * @param {string} thingName
+   */
+  const openRing = thingName => {
+    const t = thing(thingName);
+    const pt = sightPoint(t.slot, false);
+    tapCanvas(pt[0], pt[1], { button: phone ? 0 : 2 });
+    if (page.hud.ringSlot() !== t.slot) {
+      const m = page.room.middle('g' + t.slot);
+      if (m) {
+        const pt2 = page.room.at([m[0], m[1] + 6, m[2]]);
+        tapCanvas(pt2[0], pt2[1], { button: phone ? 0 : 2 });
+      }
+    }
+    if (page.hud.ringSlot() !== t.slot) throw Error(`Action ring did not open on ${thingName} (${screen})`);
+    if (measuring) ++metrics.menus;
+    return t;
+  };
+
+  /** @param {string} thingName @param {string} actionId */
+  const tapRingAction = (thingName, actionId) => {
+    const t = page.hud.ringSlot() === thing(thingName).slot ? thing(thingName) : openRing(thingName);
+    const m = page.room.middle('g' + t.slot);
+    if (!m) throw Error('No 3D center for ' + thingName);
+    const p = page.room.at([m[0], m[1], m[2]]);
+    const toks = Ring.layout(Ring.actionsFor(t, T, C, A), p[0], p[1], vp, 1);
+    const tok = toks.find(q => q.id === actionId);
+    if (!tok) throw Error(`Ring action ${actionId} missing on ${thingName}`);
+    tapCanvas(tok.cx, tok.cy);
+    return t;
+  };
+
+  /**
+   * Open the Adjust plate on a thing, navigate tabs/pages until a matching item is visible,
+   * tap it, and return the thing and plate layout.
+   * @param {string} thingName
+   * @param {(item: { id: string; name?: string; command?: string }) => boolean} match
+   * @param {boolean} [keepOpen]
+   */
+  const usePlateItem = (thingName, match, keepOpen = false) => {
+    const t = thing(thingName);
+    let pr = page.hud.plateRects().find(q => q.slot === t.slot);
+    if (!pr) {
+      tapRingAction(thingName, 'adjust');
+      if (measuring) ++metrics.menus;
+      pr = page.hud.plateRects().find(q => q.slot === t.slot);
+    }
+    if (!pr) throw Error(`Adjust plate did not open on ${thingName}`);
+    const kind = T.kind?.(t.kind);
+    if (!kind) throw Error('Unknown kind ' + t.kind);
+    const curTable = A.tabletop();
+    const spec = Panel.specFor(kind, { ...T.at(curTable, t.slot), _table: curTable }, T, { table: curTable, song: M.song, A });
+    const lay0 = Panel.layout(spec, vp, 0);
+
+    let targetPage = -1;
+    /** @type {DeskRoomPanelLayout | null} */
+    let targetLay = null;
+    /** @type {(DeskRoomRect & { id: string; name?: string; command?: string }) | null} */
+    let item = null;
+    for (let p = 0; p < lay0.pageCount; ++p) {
+      const cand = Panel.layout(spec, vp, p);
+      const hit = cand.items.find(match);
+      if (hit) { targetPage = p; targetLay = cand; item = hit; break; }
+    }
+    if (targetPage < 0 || !targetLay || !item) throw Error(`Plate item not found on ${thingName}`);
+    if (targetPage > 0) {
+      let curPage = 0;
+      for (let guard = 0; guard < lay0.pageCount + 2 && curPage !== targetPage; ++guard) {
+        const curLay = Panel.layout(spec, vp, curPage);
+        const direct = curLay.tabs.find(tb => tb.index === targetPage);
+        const nextBtn = curLay.tabs[curLay.tabs.length - 1];
+        const stepTab = direct || nextBtn;
+        if (!stepTab) throw Error(`Plate tab ${targetPage} missing on ${thingName}`);
+        if (measuring) ++metrics.scrolls;
+        tapCanvas(pr.x + stepTab.x + stepTab.w * 0.5, pr.y + stepTab.y + stepTab.h * 0.5);
+        pr = page.hud.plateRects().find(q => q.slot === t.slot) || pr;
+        curPage = stepTab.index;
+      }
+      if (curPage !== targetPage) throw Error(`Could not reach plate page ${targetPage} on ${thingName}`);
+    }
+    tapCanvas(pr.x + item.x + item.w * 0.5, pr.y + item.y + item.h * 0.5);
+    if (!keepOpen) {
+      const curPr = page.hud.plateRects().find(q => q.slot === t.slot);
+      const closeBtn = targetLay.headButtons.find(hb => hb.id === 'close');
+      if (curPr && closeBtn) tapCanvas(curPr.x + closeBtn.x + closeBtn.w * 0.5, curPr.y + closeBtn.y + closeBtn.h * 0.5);
+    }
+  };
+
+  /** @param {string} thingName */
+  const closePlate = thingName => {
+    const t = thing(thingName);
+    const pr = page.hud.plateRects().find(q => q.slot === t.slot);
+    if (!pr) return;
+    const kind = T.kind?.(t.kind);
+    if (!kind) return;
+    const curTable = A.tabletop();
+    const spec = Panel.specFor(kind, { ...T.at(curTable, t.slot), _table: curTable }, T, { table: curTable, song: M.song, A });
+    const lay = Panel.layout(spec, vp, 0);
+    const closeBtn = lay.headButtons.find(hb => hb.id === 'close');
+    if (closeBtn) tapCanvas(pr.x + closeBtn.x + closeBtn.w * 0.5, pr.y + closeBtn.y + closeBtn.h * 0.5);
+  };
+
+  /** Open the Tape sheet if closed, click a trigger button, pick an option from the real P.menu popup. @param {string} triggerSel @param {RegExp} optionRe @param {boolean} [keepSheetOpen] */
+  const pickTapeMenu = (triggerSel, optionRe, keepSheetOpen = false) => {
+    const sheet = stageEl.querySelector('.rh-tape-panel');
+    if (!sheet) throw Error('Tape sheet missing');
+    if (sheet.hidden) {
+      clickSel('.rh-tape-open');
+      if (measuring) ++metrics.menus;
+    }
+    clickSel(triggerSel);
+    if (measuring) ++metrics.menus;
+    const pop = doc.querySelector('.pl-pop');
+    if (!pop) throw Error('Tape popup menu did not open for ' + triggerSel);
+    const items = pop.querySelectorAll('button');
+    const hit = items.find(btn => !btn.disabled && optionRe.test(btn.textContent.trim()));
+    if (!hit) {
+      const labels = items.map(btn => btn.textContent.trim()).join(', ');
+      throw Error(`Option ${optionRe} not in menu (${labels})`);
+    }
+    clickEl(hit);
+    if (!keepSheetOpen && !sheet.hidden) clickSel('.rh-tape-open');
+  };
+
+  /** Put all clocks in time via Menu -> Walls & air -> In time. */
+  const inTime = () => {
+    openSection('room');
+    let foundPage = -1;
+    /** @type {DeskRoomTrayLayout | null} */
+    let lay = null;
+    /** @type {DeskRoomCell | null} */
+    let ctrl = null;
+    for (let p = 0; p < 8; ++p) {
+      const cand = Tray.layout({ section: 'room', page: p }, vp, T, C, null, { tableState: A.tabletop(), A });
+      const hit = cand.controls.find(c => c.id === 'inTime');
+      if (hit) { foundPage = p; lay = cand; ctrl = hit; break; }
+      if (!cand.pager?.next) break;
+    }
+    if (foundPage < 0 || !lay || !ctrl) throw Error('In time control not found in Walls & air');
+    for (let p = 0; p < foundPage; ++p) {
+      const cur = Tray.layout({ section: 'room', page: p }, vp, T, C, null, { tableState: A.tabletop(), A });
+      const nextBtn = cur.pager?.next;
+      if (!nextBtn) throw Error('Walls & air pager next missing');
+      if (measuring) ++metrics.scrolls;
+      tapCanvas(cur.x + nextBtn.x + nextBtn.w * 0.5, cur.y + nextBtn.y + nextBtn.h * 0.5);
+    }
+    tapCanvas(lay.x + ctrl.x + ctrl.w * 0.5, lay.y + ctrl.y + ctrl.h * 0.5);
+    const closeBtn = lay.closeBtn;
+    if (closeBtn) tapCanvas(lay.x + closeBtn.x + closeBtn.w * 0.5, lay.y + closeBtn.y + closeBtn.h * 0.5);
+    frameAll();
+  };
+
+  /** Drag a thing on the 3D floor to world (wx, wy). @param {number} slot @param {number} wx @param {number} wy */
+  const dragThingTo = (slot, wx, wy) => {
+    for (let pass = 0; pass < 2; ++pass) {
+      const fromPt = sightPoint(slot, true);
+      const t = T.at(A.tabletop(), slot);
+      if (!t) throw Error('Cannot locate thing slot ' + slot);
+      if (Math.hypot(t.x - wx, t.y - wy) < 0.8) break;
+      const f0 = page.room.floor(fromPt[0], fromPt[1]);
+      const dx = f0 ? t.x - f0[0] : 0;
+      const dy = f0 ? t.y - f0[1] : 0;
+      const toPt = page.room.at([wx - dx, 0, wy - dy]);
+      dragCanvas(fromPt[0], fromPt[1], toPt[0], toPt[1], 8);
+    }
+  };
+
+  /** Quiet setup command (not counted in job hand metrics). @param {string} id @param {DeskArgs} [args] */
+  const quiet = (id, args = {}) => {
+    const wasMeasuring = measuring;
+    measuring = false;
+    const res = rawExec(id, args, { confirmed: true });
+    measuring = wasMeasuring;
+    if (res === false) throw Error(`${id} refused: ${C.whyNot(id, args)}`);
+    stepFrames(3);
+  };
+
+  const fresh = () => {
+    metrics.motions = 0;
+    metrics.idle = 0;
+    metrics.refused = 0;
+    metrics.menus = 0;
+    metrics.scrolls = 0;
+    metrics.travel = 0;
+    metrics.offers = 0;
+    metrics.blank = 0;
+    lastX = vw * 0.5;
+    lastY = vh * 0.5;
+    measuring = true;
+    frameAll();
+  };
+
+  return {
+    screen,
+    phone,
+    C,
+    M,
+    A,
+    T,
+    page,
+    table: () => A.tabletop(),
+    tape: () => M.song.tapeTable,
+    called,
+    thing,
+    quiet,
+    fresh,
+    frameAll,
+    addFromShelf,
+    tapRingAction,
+    usePlateItem,
+    closePlate,
+    pickTapeMenu,
+    inTime,
+    dragThingTo,
+    weigh: () => ({
+      motions: metrics.motions,
+      idle: metrics.idle,
+      refused: metrics.refused,
+      menus: metrics.menus,
+      scrolls: metrics.scrolls,
+      travel: Math.round(metrics.travel),
+      'no help': `${metrics.blank} of ${metrics.offers}`,
+    }),
+    end: () => { win.S88Table.stop(); },
+  };
+}
+
+module.exports = { table, roomDesk };

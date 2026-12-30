@@ -273,227 +273,10 @@ const roomFor = (plan, was) => {
   const wide = 2 * Math.max(...plan.map(p => Math.abs(p.x) + p.w / 2)), back = Math.max(...plan.map(p => p.d / 2 - p.y)), front = Math.max(...plan.map(p => p.d / 2 + p.y));
   return { ...was, w: Math.round(Math.min(4000, Math.max(was.w, wide + 160))), d: Math.round(Math.min(4000, Math.max(was.d, 2 * back + 140, 2 * (front + 0.62 * wide)))) };
 };
-// A machine follows a mixer socket, including the lab type so a replacement
-// of a different kind cannot inherit the old face.
-// Signal-flow bus ordering: a bus feeding another bus (via out or sends) comes before it.
-/** @param {Song} s @returns {number[]} */
-function busOrder(s) {
-  const buses = s.buses || [], n = buses.length;
-  /** @type {number[]} */
-  const order = [];
-  const done = new Set(), seen = new Set();
-  const visit = (/** @type {number} */ g) => {
-    if (done.has(g) || seen.has(g) || g < 0 || g >= n) return;
-    seen.add(g);
-    for (let k = 0; k < n; ++k) {
-      if (k === g || done.has(k)) continue;
-      const b = buses[k];
-      if (!b) continue;
-      if ((b.out || 0) === g + 1 || (b.sends?.[g] || 0) > 0) visit(k);
-    }
-    seen.delete(g);
-    done.add(g);
-    order.push(g);
-  };
-  for (let g = 0; g < n; ++g) visit(g);
-  return order;
-}
-/** Labs ordered by flow of sound (pads -> track chain -> buses in signal flow order -> master chain). @param {any} s */
-const labs = s => {
-  const found = /** @type {any[]} */ ([]);
-  const row = (/** @type {any} */ q, /** @type {any} */ at, /** @type {string} */ id) => {
-    for (const [slot, x] of (q?.inserts || []).entries()) {
-      const lab = M.LABS[x?.type];
-      if (lab) found.push({ insert: id + '.' + slot + '.' + x.type, x,
-        args: { ...at, slot }, name: at.pad == null ? q.name || msg('daw-master')
-          : s.tracks[at.t].name + ' · ' + A.padName(s.tracks[at.t], at.pad), order: found.length });
-    }
-  };
-  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
-    tr.kit?.forEach((/** @type {any} */ drum, /** @type {number} */ pad) =>
-      row(drum?.strip, { t, pad }, 't' + t + 'p' + pad));
-    row(tr, { t }, 't' + t);
-  });
-  for (const g of busOrder(s)) row(s.buses[g], { g }, 'g' + g);
-  row(s.mix, { g: -1 }, 'master');
-  return found;
-};
-/** Sort key for an insert address string (`t0p1.0.FUZZLAB`, `t0.1.DELAYLAB`, `g0.0.VERBLAB`, `master.0.LIMITLAB`) in signal-flow order.
- * @param {Song} _s @param {string | undefined} insert @param {Map<number, number>} busRank @returns {[number, number, number, number]} */
-function chainKey(_s, insert, busRank) {
-  const m = /^(?:t(\d+)(?:p(\d+))?|g(\d+)|(master))\.(\d+)\./.exec(String(insert || ''));
-  if (!m) return [9, 0, 0, 0];
-  const slot = +(m[5] ?? 0);
-  if (m[4]) return [3, 0, 0, slot]; // master last
-  if (m[3] != null) return [2, busRank.get(+m[3]) ?? +m[3], 0, slot]; // buses in flow order
-  const t = +(m[1] ?? 0);
-  if (m[2] != null) return [0, t, +m[2], slot]; // pads before track
-  return [1, t, 0, slot];
-}
-/** @param {[number, number, number, number]} a @param {[number, number, number, number]} b */
-function compareKeys(a, b) {
-  for (let i = 0; i < 4; ++i) if (a[i] !== b[i]) return (a[i] ?? 0) - (b[i] ?? 0);
-  return 0;
-}
-/** Place newly added Lab machines in a tidy console-height rack/desk beside the console
- *  in signal-flow chain order without ever moving existing hand-placed Labs.
- *  @param {Song} s @param {TableState | null | undefined} table @param {Set<number> | number[] | null} [onlySlots] */
-function arrangeLabs(s, table, onlySlots = null) {
-  if (!table?.things) return table;
-  const allow = onlySlots ? (onlySlots instanceof Set ? onlySlots : new Set(onlySlots)) : null;
-  if (allow && !allow.size) return table;
-  const machines = table.things.filter((/** @type {TableThing} */ q) => q.kind === 'machine' && (!allow || allow.has(q.slot)));
-  if (!machines.length) return table;
-  const rank = new Map(busOrder(s).map((g, i) => [g, i]));
-  const ordered = machines.slice().sort((/** @type {TableThing} */ a, /** @type {TableThing} */ b) =>
-    compareKeys(chainKey(s, typeof a.insert === 'string' ? a.insert : '', rank), chainKey(s, typeof b.insert === 'string' ? b.insert : '', rank)) || a.slot - b.slot);
-  const desk = table.things.find((/** @type {TableThing} */ q) => q.kind === 'desk');
-  const pitch = 70, rowDepth = 82; // 66 cm panel + 4 cm walnut seam
-  const bankY = desk ? desk.y : 186;
-  const bankTurn = desk ? desk.turn : 0;
-  // Sit beside the console on its left (clear of stereo mics at x=-34..+34, y=230), flowing left-to-right into the desk.
-  const rightEdge = desk ? Math.min(desk.x - deskWidth(s) / 2 - 14, -76) : Math.round(ordered.length * pitch / 2);
-  const perRow = Math.min(ordered.length, ordered.length <= 5 ? ordered.length : Math.ceil(ordered.length / 2));
-  const moveIds = new Set(ordered.map((/** @type {TableThing} */ m) => 'g' + m.slot));
-  const occupied = T.bodies(table, T.loop(s)).filter((/** @type {TableBody} */ b) => !moveIds.has(b.id));
-  const Solid = typeof S88TableSolid !== 'undefined' ? S88TableSolid : undefined;
-  /** @type {Map<number, { x: number; y: number; turn: number }>} */
-  const spots = new Map();
-  let minX = Infinity, maxY = -Infinity;
-
-  // Build candidate slots in signal-flow left-to-right order; skip any slot occupied by existing/hand-placed things.
-  const rowsToTry = Math.max(4, Math.ceil(ordered.length / Math.max(1, perRow)) + 2);
-  const colsToTry = Math.max(perRow, 8);
-  const tryCols = ordered.length <= 5 ? ordered.length : perRow;
-  // First try the canonical compact block (same coordinates as fresh stand.all)
-  /** @type {Array<[number, number]>} */
-  const canonical = [];
-  for (let idx = 0; idx < ordered.length; ++idx) {
-    const r = Math.floor(idx / tryCols);
-    const inRow = Math.min(tryCols, ordered.length - r * tryCols);
-    const col = idx - r * tryCols;
-    canonical.push([Math.round(rightEdge - 33 - (inRow - 1 - col) * pitch), Math.round(bankY - r * rowDepth)]);
-  }
-  const candFits = (/** @type {TableThing} */ m, /** @type {number} */ x, /** @type {number} */ y, /** @type {TableBody[]} */ against) =>
-    !Solid || Solid.clear({ id: 'g' + m.slot, x, y, turn: bankTurn, solids: T.solidsOf(m) }, against);
-  const canUseCanonical = ordered.every((/** @type {TableThing} */ m, idx) => {
-    const pt = canonical[idx];
-    return pt ? candFits(m, pt[0], pt[1], occupied) : false;
-  });
-
-  if (canUseCanonical) {
-    ordered.forEach((/** @type {TableThing} */ m, idx) => {
-      const pt = canonical[idx];
-      if (!pt) return;
-      const [x, y] = pt;
-      minX = Math.min(minX, x - 35);
-      maxY = Math.max(maxY, y);
-      spots.set(m.slot, { x, y, turn: bankTurn });
-    });
-  } else {
-    // Expand outward row by row from the console's left edge, picking the first free spot for each new Lab.
-    /** @type {Array<[number, number]>} */
-    const grid = [];
-    for (let r = 0; r < rowsToTry; ++r) {
-      const y = Math.round(bankY - r * rowDepth);
-      for (let col = 0; col < colsToTry; ++col) {
-        grid.push([Math.round(rightEdge - 33 - col * pitch), y]);
-      }
-    }
-    /** @type {TableBody[]} */
-    const taken = occupied.slice();
-    for (const m of ordered) {
-      /** @type {[number, number] | null} */
-      let chosen = null;
-      for (const [x, y] of grid) {
-        if (candFits(m, x, y, taken)) { chosen = [x, y]; break; }
-      }
-      if (!chosen && Solid) {
-        chosen = Solid.near({ id: 'g' + m.slot, x: Math.round(rightEdge - 33), y: Math.round(bankY), turn: bankTurn, solids: T.solidsOf(m) }, taken, [], 4);
-      }
-      const [x, y] = chosen || [m.x, m.y];
-      minX = Math.min(minX, x - 35);
-      maxY = Math.max(maxY, y);
-      spots.set(m.slot, { x, y, turn: bankTurn });
-      taken.push({ id: 'g' + m.slot, x, y, turn: bankTurn, solids: T.solidsOf(m) });
-    }
-  }
-  let changed = false;
-  const things = table.things.map((/** @type {TableThing} */ q) => {
-    const at_ = spots.get(q.slot);
-    if (!at_) return q;
-    if (q.x === at_.x && q.y === at_.y && q.turn === at_.turn) return q;
-    changed = true;
-    return { ...q, x: at_.x, y: at_.y, turn: at_.turn };
-  });
-  let roomBox = table.room;
-  if (roomBox && Number.isFinite(minX)) {
-    const needW = Math.round(Math.min(4000, Math.max(roomBox.w, (-minX + 68) * 2)));
-    const needD = Math.round(Math.min(4000, Math.max(roomBox.d, (Math.max(bankY, maxY) + 150) * 2)));
-    if (needW > roomBox.w || needD > roomBox.d) { roomBox = { ...roomBox, w: needW, d: needD }; changed = true; }
-  }
-  return changed ? T.state({ ...table, room: roomBox, things }, T.loop(s)) : table;
-}
-/** Reorder only the Labs already standing in the console bank row when insert order changes;
- *  hand-placed Labs elsewhere in the room stay exactly where they were put. @param {Song} s @param {TableState | null | undefined} table */
-function reorderBankLabs(s, table) {
-  if (!table?.things) return table;
-  const desk = table.things.find((/** @type {TableThing} */ q) => q.kind === 'desk');
-  const bankY = desk ? desk.y : 186;
-  const bankTurn = desk ? desk.turn : 0;
-  const rightEdge = desk ? Math.min(desk.x - deskWidth(s) / 2 - 14, -76) : 350;
-  const bankLabs = table.things.filter((/** @type {TableThing} */ q) =>
-    q.kind === 'machine' && q.turn === bankTurn && q.x <= rightEdge &&
-    q.y <= bankY + 1 && Math.abs(((bankY - q.y) % 82 + 82) % 82) < 1.5);
-  if (bankLabs.length < 2) return table;
-  const rank = new Map(busOrder(s).map((g, i) => [g, i]));
-  const ordered = bankLabs.slice().sort((/** @type {TableThing} */ a, /** @type {TableThing} */ b) =>
-    compareKeys(chainKey(s, typeof a.insert === 'string' ? a.insert : '', rank), chainKey(s, typeof b.insert === 'string' ? b.insert : '', rank)) || a.slot - b.slot);
-  const coords = bankLabs.map((/** @type {TableThing} */ m) => ({ x: m.x, y: m.y, turn: m.turn }))
-    .sort((a, b) => (b.y - a.y) || (a.x - b.x));
-  /** @type {Map<number, { x: number; y: number; turn: number }>} */
-  const spots = new Map();
-  ordered.forEach((/** @type {TableThing} */ m, i) => { const c = coords[i]; if (c) spots.set(m.slot, c); });
-  let changed = false;
-  const things = table.things.map((/** @type {TableThing} */ q) => {
-    const at_ = spots.get(q.slot);
-    if (!at_ || (q.x === at_.x && q.y === at_.y)) return q;
-    changed = true;
-    return { ...q, x: at_.x, y: at_.y };
-  });
-  return changed ? T.state({ ...table, things }, T.loop(s)) : table;
-}
-// Use the same address maps as lanes and controllers, before indices
-// change. Both edits belong to the command that moved or removed the lab.
-/** @param {any} s @param {(a:any) => any} map @returns {Op[]} */
-function followLabs(s, map) {
-  const t = room(s), state = s.tracks[t]?.host?.state;
-  if (!state?.things?.some((/** @type {any} */ q) => q.insert)) return [];
-  const sockets = new Map(labs(s).map(l => [l.insert,l]));
-  let next = state;
-  for (const q of state.things) {
-    const lab = sockets.get(q.insert);
-    if (!lab) continue;
-    const a = map(lab.args);
-    if (!a || a.slot < 0 || a.t < 0) {
-      next = T.acts.take(next,q);
-      continue;
-    }
-    const id = a.t != null ? 't'+a.t+(a.pad == null ? '' : 'p'+a.pad)
-      : a.g < 0 ? 'master' : 'g'+a.g;
-    const insert = id+'.'+a.slot+'.'+lab.x.type;
-    if (insert !== q.insert) next = { ...next, things:next.things.map((/** @type {any} */ o) =>
-      o.slot === q.slot ? { ...o,insert } : o) };
-  }
-  if (next !== state) next = reorderBankLabs(s, next);
-  return next === state ? [] : kept(s,next);
-}
+// A fixed patch field and one pageable module, nine pitches apiece.
 /** @param {any} s */
-const deskWidth = s => 24 + 32 * Math.min(6, Math.max(3,
+const deskWidth = s => 72 + 24 + 32 * Math.min(6, Math.max(3,
   Math.ceil((s.tracks.length + (s.buses?.length || 0)) / 8)));
-/** @param {any} s @param {any} table */
-const unplaced = (s, table) => labs(s).filter(l =>
-  !table.things.some((/** @type {any} */ o) => o.insert === l.insert));
 // The microphones and each close pickup have their own strip. Put their
 // outputs in series. A parallel send back into the same bus doubles the sound.
 /** @param {any} s @param {number} t @param {number} g @returns {Op[]} */
@@ -520,7 +303,7 @@ function connect(s,t) {
   if (s.tracks[t].detached) ops.push(O.set(['tracks',t,'detached'],undefined));
   return ops;
 }
-/** Plan the socket before placing the case. No edits on a failed placement.
+/** Route the band through the Room return in the same undo step.
  * @param {any} s @param {number} t @param {string} type */
 function patchLab(s,t,type) {
   if (!Object.hasOwn(M.LABS,type)) return { why:msg('desk-why-unknown') };
@@ -530,7 +313,8 @@ function patchLab(s,t,type) {
   if (load + M.insertCost(s,fx) > cap) return { why:msg('desk-why-inserts') };
   const g = found < 0 ? buses.length : found;
   const bus = buses[g] || M.newBus(g,{ name:'Room', room:1 });
-  const chain = bus.inserts || [], insert = 'g'+g+'.'+chain.length+'.'+type;
+  const chain = bus.inserts || [];
+  if (chain.length >= 15) return { why:msg('desk-why-inserts') };
   const out = s.tracks[t]?.out || 0;
   if (out && out !== g+1 && A.busReaches(s,out-1,g)) return { why:msg('desk-why-loop') };
   // (the grid finds it a cell after the last one, and joins the two)
@@ -540,7 +324,7 @@ function patchLab(s,t,type) {
   for (let i = 0; i < s.tracks.length; i++)
     if (i === t || slotAt(s,i) >= 0) ops.push(...through(s,i,g));
   if (t === s.tracks.length) ops.push(O.set(['tracks',t,'out'],g+1));
-  return { insert,ops };
+  return { g,ops };
 }
 /** @param {any} s @param {any} table */
 function furnish(s, table) {
@@ -554,16 +338,6 @@ function furnish(s, table) {
   }
   const at = desk || next.things.at(-1);
   if (at?.kind !== 'desk') return next;
-  const list = unplaced(s, next).slice(0, T.MOST - next.things.length);
-  const addedSlots = new Set();
-  for (const lab of list) {
-    const q = stood(next, 'machine', { x: -110, y: 186 }, { insert: lab.insert });
-    if (q.next) {
-      next = q.next;
-      if (q.slot != null) addedSlots.add(q.slot);
-    }
-  }
-  if (addedSlots.size) next = arrangeLabs(s, next, addedSlots);
   return T.seq.seat(s,next);
 }
 const NAMES = (/** @type {any} */ s, /** @type {any} */ v) => { const q = read(s); return q == null ? null : typeof v === 'string' ? T.slotFor(q, v) : v; };
@@ -1074,7 +848,7 @@ A.standSyncRule = (was, song, ops) => {
   return [...(changedTable ? [O.set(['tracks', rt, 'host', 'state'], next)] : []), ...extraOps];
 };
 
-T.stands = { figure, chorus, calledAs, patchLab, roomBus, disconnect, followLabs, arrangeLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID, GM_ROOM, bodyOf, makesSound, stands, connect, answers, ROOM };
+T.stands = { figure, chorus, calledAs, patchLab, roomBus, disconnect, stood, read, room, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID, GM_ROOM, bodyOf, makesSound, stands, connect, answers, ROOM };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => {

@@ -4,6 +4,13 @@
 :root {
   --pl-ground: #dcdfdf; --pl-well: #cbcfcf; --pl-face: #fbfbfa; --pl-up: #ffffff; --pl-ink: #1c1e21; --pl-soft: #555a60;
   --pl-line: #d9dcdc; --pl-hot: #d2330f; --pl-dark: #24272b; --pl-r: 6px;
+  /* docs/GRID.md. Keep --mod and --unit in px for S88Plain.grid. */
+  --mod: 6px; --unit: 36px; --cell: calc(var(--unit) + var(--mod));
+  --six: calc(var(--cell) * 6 - var(--mod)); --said: 14px; --tap: 42px;
+  --pl-button: calc(var(--mod) * 5); --pl-compact: calc(var(--mod) * 4);
+  --pl-active: #dcebea; --pl-active-ink: #145b5c;
+  --pl-button-face: linear-gradient(#fff, #f7f7f4);
+  --pl-button-edge: inset 0 0 0 1px #20292f22, 0 1px 2px #20292f13;
   --pl-lift: 0 1px 0 #fff inset, 0 1px 2px rgba(24,30,34,.18), 0 3px 9px rgba(24,30,34,.13);
   --pl-sunk: 0 1px 3px rgba(24,30,34,.24) inset;
 }
@@ -15,22 +22,32 @@
 .pl :focus { outline: none }
 .pl :focus-visible { outline: 3px solid var(--pl-ink); outline-offset: 2px }
 .pl svg { display: block }
-.pl-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; min-width: 36px; padding: 0 12px !important; border-radius: var(--pl-r); white-space: nowrap; font-weight: 600 !important }
-.pl .pl-b { background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift) }
-.pl .pl-b:hover { background: #fff }
-.pl .pl-b:active, .pl .pl-b[aria-pressed=true] { box-shadow: var(--pl-sunk); background: #e4e7e7 }
+.pl-b { display: inline-flex; align-items: center; justify-content: center; gap: var(--mod); min-height: var(--pl-button); min-width: var(--pl-button); padding: 0 calc(var(--mod) * 1.5) !important; border-radius: var(--pl-r); white-space: nowrap; font-weight: 600 !important }
+.pl .pl-b { background: var(--pl-button-face); box-shadow: var(--pl-button-edge) }
+.pl .pl-b:hover:where(:not(:disabled, [aria-disabled=true], [aria-pressed=true])) { background: #eef1f1 }
+.pl .pl-b:active, .pl .pl-b[aria-pressed=true] { box-shadow: inset 0 0 0 1px #145b5c38; background: var(--pl-active); color: var(--pl-active-ink) }
 /* (aria-disabled: at its limit, and still where the keyboard is) */
 .pl .pl-b:is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: default; box-shadow: none }
 .pl .pl-q { background: none; box-shadow: none }
-.pl .pl-q:hover { background: rgba(28,30,33,.08) }
+.pl .pl-q:hover:where(:not(:disabled, [aria-disabled=true], [aria-pressed=true])) { background: #1c1e2110 }
+.pl .pl-b:is(.pl-primary, .pl-go, .go, .main) { background: var(--pl-dark); color: #fff }
+.pl .pl-b:is(.pl-primary, .pl-go, .go, .main):hover:where(:not(:disabled, [aria-disabled=true], [aria-pressed=true])) { background: #393f45 }
+.pl .pl-b.pl-danger { color: #b32d12 }
+.pl .pl-b.pl-compact { min-height: var(--pl-compact); min-width: var(--pl-compact); padding-inline: 6px !important }
+.pl-sign { display: inline-flex; flex: none; align-items: center; vertical-align: middle; pointer-events: none }
+.pl .pl-b:focus-visible, .pl .pl-seg button:focus-visible { outline: 2px solid #1461b8; outline-offset: 1px }
+.pl .pl-toggle[aria-pressed=true]:hover { background: #ccdfde }
 .pl .pl-tool.pl-tool { width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0 !important; display: inline-grid; place-items: center; flex: none; color: var(--pl-soft) } .pl .pl-tool:not(:disabled):hover { color: var(--pl-ink) } .pl .pl-tool:disabled { opacity: .3 }
 .pl .pl-tool.power[aria-pressed=true] { background: none; color: #157a43 } .pl .pl-tool.power[aria-pressed=false] { color: var(--pl-soft); opacity: .75 }
 @media (max-width: 640px), (pointer: coarse) { .pl .pl-tool.pl-tool { width: var(--tap); min-width: var(--tap); height: var(--tap); min-height: var(--tap) } }
-.pl .pl-q[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
-.pl-seg { display: inline-flex; max-width: 100%; box-sizing: border-box; background: var(--pl-well); border-radius: 6px; padding: 3px; box-shadow: var(--pl-sunk) }
-.pl .pl-seg button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; min-height: 36px; padding: 0 12px; border-radius: 3px; font-weight: 600; white-space: nowrap }
-.pl .pl-seg button[aria-pressed=true] { background: linear-gradient(#fff, #f1f3f3); box-shadow: var(--pl-lift) }
-.pl-pop { position: fixed; z-index: 50; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 16px); overflow: auto }
+.pl .pl-q[aria-pressed=true] { background: var(--pl-active); color: var(--pl-active-ink); box-shadow: none }
+.pl-seg { display: inline-flex; max-width: 100%; box-sizing: border-box; background: #e5e6e3; border-radius: 6px; padding: 3px; box-shadow: inset 0 0 0 1px #20292f18 }
+.pl .pl-seg button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; min-height: var(--pl-button); padding: 0 calc(var(--mod) * 1.5); border-radius: 3px; font-weight: 600; white-space: nowrap }
+.pl .pl-seg button:hover { background: #ffffff85 }
+.pl .pl-seg button[aria-pressed=true] { background: #fff; box-shadow: var(--pl-button-edge); color: var(--pl-active-ink) }
+.pl-seg .pl-sign { margin-inline-end: 3px; vertical-align: -3px }
+@media (pointer: coarse) { :root { --unit: 45px; --said: 15px; --tap: var(--unit); --pl-button: var(--unit); --pl-compact: var(--unit) } .pl .pl-b, .pl .pl-seg button { min-width: 45px } }
+.pl-pop { position: fixed; z-index: 50; background: #fff; color: var(--pl-ink); border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 18px); overflow: auto }
 .pl-pop hr { border: 0; border-top: 1px solid var(--pl-line); margin: 6px 6px }
 .tempos { display: flex; flex-wrap: wrap; gap: var(--mod); box-sizing: border-box; width: min(calc(var(--six) * 1.5), 94vw - 12px); padding: 6px }
 .tempos > .pl-b { flex: none; width: var(--unit); height: var(--unit); min-height: 0; padding: 0 } .tempos > .rg { flex: 1 1 0 } .tempos > .rg:last-child { flex-basis: 100% }
@@ -38,7 +55,7 @@
 .pl-pop h4 { margin: 6px 12px 3px; font-size: 14px; font-weight: 600; color: var(--pl-soft) }
 .pl .pl-pop > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 24px; text-align: start; min-height: 36px; padding: 6px 12px; border-radius: 6px }
 .pl .pl-pop > button:hover, .pl .pl-pop > button:focus-visible { background: #eceeee } .pl .pl-pop > button:focus-visible { outline-width: 2px; outline-offset: -2px }
-.pl .pl-pop > button kbd { color: var(--pl-soft); font: inherit; font-weight: 500; letter-spacing: .04em } .pl .pl-pop > button svg { flex: none; margin-inline-end: -4px }
+.pl .pl-pop > button kbd { color: var(--pl-soft); font: inherit; font-weight: 500; letter-spacing: .04em } .pl .pl-pop > button svg { flex: none; margin-inline-end: -3px }
 @media (hover: none) { .pl .pl-pop > button kbd { display: none } }
 .pl .pl-pop > button[aria-checked=true] { font-weight: 700 }
 .pl .pl-pop > button.bad { color: #b3260a }
@@ -46,8 +63,8 @@
 /* THE GRID (docs/GRID.md). Sixes. The inner grid is a module, --mod. Six of them are a unit, the height of a line; six units with the gaps
    between them, a module each, are its width; a standing one is the same on its side. A unit and its gap are a cell, and anything bigger is
    whole cells, so every edge meets its neighbour's. In a line the first cell has what it is (its picture, a switch, an arrow) and its name
-   starts on the second. Under a finger the module grows and nothing changes in proportion */
-:root { --mod: 6px; --unit: calc(var(--mod) * 6); --cell: calc(var(--mod) * 7); --six: calc(var(--cell) * 6 - var(--mod)); --said: 14px; --tap: 42px } @media (pointer: coarse) { :root { --mod: 7.5px; --said: 15px; --tap: 45px } }
+   starts on the second. Under a finger the unit grows to 45px, with the same 6px gap */
+
 .pl-in { height: 36px; border: 0; border-radius: var(--pl-r); background: #eceeee; padding: 0 12px; box-shadow: var(--pl-sunk); width: 100% }
 .pl-pick { appearance: none; -webkit-appearance: none; height: 36px; border: 0; border-radius: 6px; padding-block: 0; padding-inline: 12px 30px; font-weight: 600 !important; box-shadow: var(--pl-lift); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px no-repeat, linear-gradient(#fff, #eceeee) }
 @media (pointer: coarse) { .pl-b, .pl .pl-seg button, .pl .pl-pop > button, .pl-pick, .pl-in { min-height: var(--tap) } .pl-seg { padding-block: 0 } }
@@ -66,12 +83,12 @@
 [dir="rtl"] .pl-pick { background-position: left 10px center, 0 0 }
 /* THE ONE CONTROL FOR A NUMBER (range in plain.js). Lying: the name, the value, and the fill behind them, on a rail one module high under the
    words. Standing: the same on its side, read from the foot up */
-.rg, .rg-strip, :is(.rg-pile, .rg-lines) > :is(.fld, label) { --c: #555a60; --bg: color-mix(in srgb, var(--c) 6%, #fff); --edge: color-mix(in srgb, var(--c) 34%, #d3d9d9); --round: calc(var(--mod) * 1); --rail: calc(var(--mod) * .75); --track: color-mix(in srgb, var(--c) 20%, #dde2e2); font-size: var(--said); line-height: calc(var(--mod) * 3); color: var(--pl-ink, #1c1e21) }
+.rg, .rg-strip, :is(.rg-pile, .rg-lines) > :is(.fld, label) { --c: #555a60; --bg: color-mix(in srgb, var(--c) 6%, #fff); --edge: color-mix(in srgb, var(--c) 34%, #d3d9d9); --round: calc(var(--mod) * 1); --rail: calc(var(--mod) * .6); --rg-fill: color-mix(in srgb, var(--c) 58%, #f4f5f3); --rg-notch: color-mix(in srgb, var(--c) 80%, #f4f5f3); --track: color-mix(in srgb, var(--c) 20%, #dde2e2); font-size: var(--said); line-height: calc(var(--mod) * 3); color: var(--pl-ink, #1c1e21) }
 .rg { position: relative; display: flex; align-items: center; box-sizing: border-box; width: 100%; min-width: 0; height: var(--unit); padding: 0 calc(var(--mod) * 2) 0 0; border-radius: var(--round); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 .rg-way { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(var(--track), var(--track)) bottom / 100% var(--rail) no-repeat, var(--bg); box-shadow: inset 0 0 0 1px var(--edge) }
 .rg.up .rg-way { background: linear-gradient(var(--track), var(--track)) right / var(--rail) 100% no-repeat, var(--bg) }
-.rg-way i { position: absolute; inset: 0 auto 0 calc(min(var(--n), var(--mid)) * 100%); width: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) bottom / 100% var(--rail) no-repeat, color-mix(in srgb, var(--c) 15%, transparent) }
-.rg-way u { position: absolute; bottom: 0; left: clamp(calc(var(--mod) * .5), calc(var(--n) * 100% - var(--mod) * .25), calc(100% - var(--mod))); width: calc(var(--mod) * .5); height: calc(var(--mod) * 1.5); border-radius: 1px 1px 0 0; background: var(--c) }
+.rg-way i { position: absolute; inset: 0 auto 0 calc(min(var(--n), var(--mid)) * 100%); width: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--rg-fill), var(--rg-fill)) bottom / 100% var(--rail) no-repeat, color-mix(in srgb, var(--c) 15%, transparent) }
+.rg-way u { position: absolute; bottom: 0; left: clamp(calc(var(--mod) * .5), calc(var(--n) * 100% - var(--mod) * .25), calc(100% - var(--mod))); width: calc(var(--mod) * .5); height: calc(var(--mod) * 1.5); border-radius: 1px 1px 0 0; background: var(--rg-notch) }
 .rg-way q { quotes: none; position: absolute; bottom: 0; left: calc(var(--r) * 100%); width: 1px; height: var(--mod); background: color-mix(in srgb, var(--c) 45%, #999) }
 /* (where a double click puts it: a hollow diamond on the rail) */
 .rg-way q.def { box-sizing: border-box; bottom: calc(var(--mod) * .25); width: var(--mod); height: var(--mod); margin-inline-start: calc(var(--mod) * -.5); border: 1.5px solid #41474d; background: #fff; transform: rotate(45deg) scale(.82) } :is(.rg.home, .rg.thin) q.def { display: none }
@@ -89,7 +106,7 @@
 /* standing: as wide as a line is high. While it is turned its value is said the right way up */
 .rg.up { flex-direction: column-reverse; justify-content: space-between; width: var(--unit); height: 100%; min-height: calc(var(--mod) * 20); padding: calc(var(--mod) * 2) 0; cursor: ns-resize; touch-action: pan-x }
 .rg.up :is(b, output) { writing-mode: vertical-rl; transform: rotate(180deg) } .rg.up .rg-pic { display: grid; width: 100%; height: var(--cell) } .rg.up b { padding-inline: calc(var(--mod) * 2) 0 } .rg.up .rg-pic + b { padding-inline-start: 0 }
-.rg.up i { inset: auto 0 calc(min(var(--n), var(--mid)) * 100%) 0; width: auto; height: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) right / var(--rail) 100% no-repeat, color-mix(in srgb, var(--c) 15%, transparent) }
+.rg.up i { inset: auto 0 calc(min(var(--n), var(--mid)) * 100%) 0; width: auto; height: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--rg-fill), var(--rg-fill)) right / var(--rail) 100% no-repeat, color-mix(in srgb, var(--c) 15%, transparent) }
 .rg.up u { left: auto; right: 0; bottom: clamp(calc(var(--mod) * .5), calc(var(--n) * 100% - var(--mod) * .25), calc(100% - var(--mod))); width: calc(var(--mod) * 1.5); height: calc(var(--mod) * .5); border-radius: 1px 0 0 1px }
 .rg.up q { left: auto; right: 0; bottom: calc(var(--r) * 100%); width: var(--mod); height: 1px } .rg.up q.def { right: calc(var(--mod) * .25); height: var(--mod); margin: 0 0 calc(var(--mod) * -.5) }
 .rg.up s { top: auto; left: 0; width: calc(var(--mod) * .5) }
@@ -154,7 +171,7 @@
 .ch-line label { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px; align-items: center; font-weight: 600; font-size: 14px }
 .ch-line .ch-type { min-width: 0; width: 100%; height: var(--tap, 42px); box-sizing: border-box; padding: 0 12px; border: 1px solid #8a9090; border-radius: 6px; background: #fff; color: #16201f; font: 500 15px/1.2 ui-monospace, Menlo, monospace }
 .ch-line .ch-type[aria-invalid=true] { border-color: #b3261e }
-.ch-line .ch-says { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 18px; color: #4a5554 }
+.ch-line .ch-says { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 18px; color: #4a5554 }
 .ch-line .ch-says.bad { color: #a01c15; font-weight: 600 }
 .ch-line.slim { position: relative; display: flex; gap: 6px; padding: 0 } .ch-line.slim .ch-type { height: var(--unit); padding: 0 12px; border-color: #c3caca; font-size: 14px }
 .ch-line.slim:not(.changed) > :is(.pl-b, .ch-says) { display: none } .ch-line.slim .ch-says { position: absolute; z-index: 6; top: calc(100% + 3px); inset-inline: 0; padding: 6px 12px; border-radius: 6px; background: #1c1e21; color: #fff } .ch-line.slim .ch-says.bad { background: #a01c15; color: #fff }
@@ -162,11 +179,11 @@
 .pl-pop .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px }
 .pl-pop .ch-line .pl-b { height: var(--tap, 42px); background: #e6eaea; border-radius: 6px }
 /* the note the song is tuned from, and the pitches people tune to */
-.tu-from { display: grid; gap: 8px; padding: 2px 8px 6px; width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box }
-.tu-from .tu-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 4px }
-.tu-from .tu-chips .pl-b { min-width: 0; padding-inline: 4px }
-.tu-from .ch-says { margin: 0; font-size: 13px; line-height: 18px; color: #4a5554 }
-@media (max-width: 640px) { .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px } .ch-line .ch-type { font-size: 16px } }
+.tu-from { display: grid; gap: 6px; padding: 2px 6px 6px; width: 342px; max-width: calc(100vw - 30px); box-sizing: border-box }
+.tu-from .tu-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 3px }
+.tu-from .tu-chips .pl-b { min-width: 0; padding-inline: 3px }
+.tu-from .ch-says { margin: 0; font-size: 14px; line-height: 18px; color: #4a5554 }
+@media (max-width: 640px) { .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px } .ch-line .ch-type { font-size: 18px } }
 /* the key and the scale (ui/scale-pick.js) */
 .sc-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 3px 6px 6px }
 .sc-form { display: flex; gap: 6px; padding: 3px 6px }

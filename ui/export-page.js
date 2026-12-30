@@ -186,13 +186,16 @@ async function carry(job, signal = undefined, progress = undefined) {
 // Sampler stores signed 16-bit PCM. Pass the worker the stored levels,
 // without normalizing the sample a second time.
 const sampleBlock = 32768;
+/** @param {Sample} s */
 function stereoParts(s) {
+  /** @type {string[]} */
   const parts=[];
+  if(!s.data || !s.right) return parts;
   for(let at=0;at<s.data.length;at+=sampleBlock) {
     const out=new Int16Array(2*Math.min(sampleBlock,s.data.length-at));
     for(let j=0;j<out.length/2;j++) {
-      out[j*2]=Math.round(32767*s.data[at+j]);
-      out[j*2+1]=Math.round(32767*s.right[at+j]);
+      out[j*2]=Math.round(32767*(s.data[at+j]??0));
+      out[j*2+1]=Math.round(32767*(s.right[at+j]??0));
     }
     parts.push(b64(new Uint8Array(out.buffer)));
   }
@@ -201,6 +204,7 @@ function stereoParts(s) {
 
 // One peak for the two channels, as in Bank::addSample. Read the Blob
 // twice so even a long print needs only one block of float PCM here.
+/** @param {Blob} data @param {{ rate: number; name: string; wrap?: boolean }} job @param {AbortSignal} signal @param {(p: number) => void} progress */
 async function toSampler(data,job,signal,progress) {
   const frames=data.size/8, block=sampleBlock*8;
   let peak=0;
@@ -219,15 +223,16 @@ async function toSampler(data,job,signal,progress) {
 
 // Common transport for a file or a take. The node host supplies the
 // same worker entry point in-process.
+/** @param {{ song: Song; parts?: { data: Float32Array }[]; printDelay?: number }} job @param {{ progress?: (p: number) => void }} io @param {{ signal: AbortSignal }} handle */
 async function renderJob(job, io, handle) {
   await root.S88Later?.sure();
   const signal=handle.signal;
   if(signal.aborted) return null;
   const report=io.progress;
-  try { await carry(job,signal,p=>report?.(.05*p)); }
+  try { await carry(job,signal,(/** @type {number} */ p)=>report?.(.05*p)); }
   catch(e) { if(signal.aborted) return null; throw e; }
   if(signal.aborted) return null;
-  io={...io,progress:p=>report?.(.05+.95*p)};
+  io={...io,progress:(/** @type {number} */ p)=>report?.(.05+.95*p)};
   if (root.S88App?.renderOffline) return root.S88App.renderOffline(job,io,signal);
   if (!root.S88Web?.exportRoms) throw Error('Open the song in the browser to render its audio');
   const roms = await root.S88Web.exportRoms(job.song);
@@ -248,6 +253,7 @@ async function renderJob(job, io, handle) {
     });
   } finally { worker.terminate(); }
 }
+/** @param {Song} source @param {number} t @param {number} from @param {number} to @param {PrintTakeOptions} [o] */
 async function printTake(source,t,from,to,o = {}) {
   const rate = Math.min(o.rate || M.sampleRate(), o.sampler ? 48000 : 96000);
   const job = plan(source,{ format:o.format || '32f', tail:o.tail ?? 30, stems:o.stems,
@@ -272,8 +278,8 @@ async function printTake(source,t,from,to,o = {}) {
     else if (source.tracks[t]?.host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
   }
   const signal=o.io?.signal||new AbortController().signal;
-  const progress=p=>o.io?.progress?.(p);
-  const data = await renderJob(job, {progress:p=>progress(.94*p)}, {signal});
+  const progress=(/** @type {number} */ p)=>o.io?.progress?.(p);
+  const data = await renderJob(job, {progress:(/** @type {number} */ p)=>progress(.94*p)}, {signal});
   if (!data || signal.aborted) return false;
   o.delay?.(job.printDelay || 0);
   if (o.bytes) return data.blob;
@@ -285,8 +291,8 @@ async function printTake(source,t,from,to,o = {}) {
       const x=new Float32Array(await data.slice(i,i+524288).arrayBuffer());
       const l=new Float32Array(x.length/2),r=new Float32Array(l.length);
       for(let j=0;j<l.length;j++) {
-        l[j]=x[j*2]; r[j]=x[j*2+1];
-        peak=Math.max(peak,Math.abs(l[j]),Math.abs(r[j]));
+        l[j]=x[j*2]??0; r[j]=x[j*2+1]??0;
+        peak=Math.max(peak,Math.abs(l[j]??0),Math.abs(r[j]??0));
       }
       meter.push(l,r);
     }
@@ -296,7 +302,7 @@ async function printTake(source,t,from,to,o = {}) {
   const size = 65536 * 8, meta = { name:job.name, rate:job.rate, bpm:source.bpm };
   if (root.S88Takes) {
     await root.S88Takes.ready();
-    return root.S88Takes.put(0,meta,data.size/8,async k => {
+    return root.S88Takes.put(0,meta,data.size/8,async (/** @type {number} */ k) => {
       signal.throwIfAborted();
       progress(.94+.06*k*size/data.size);
       return new Float32Array(await data.slice(k*size,(k+1)*size).arrayBuffer());
@@ -317,13 +323,14 @@ if (root.S88App) {
   root.S88App.listenTake = async (id,sensitivity=50) => {
     if (root.S88Takes) return root.S88Takes.heard(id,sensitivity);
     const t = M.takes.find(t=>t.id===id);
+    if (!t) throw Error('Take not found');
     const x = new Float32Array(Math.min(t.frames,t.rate*1200));
     for (let i=0;i<x.length;i+=65536) {
       const data = await M.call('audioPcm',id,i,Math.min(i+65536,x.length));
       const pair = new Float32Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
       for (let j=0;j<pair.length;j+=2) {
-        const v = (pair[j]+pair[j+1])*.5;
-        x[i+j/2] = Math.abs(v)>5e-8 ? v : pair[j];
+        const p0 = pair[j]??0, p1 = pair[j+1]??0, v = (p0+p1)*.5;
+        x[i+j/2] = Math.abs(v)>5e-8 ? v : p0;
       }
     }
     if (root.S88ClipAnalysis) return root.S88ClipAnalysis.all(x,t.rate,sensitivity);
@@ -345,6 +352,7 @@ if (root.S88App) {
   };
 }
 
+/** @param {{ blob: Blob; name: string }} file */
 async function deliver({blob,name}) {
   if (M.plugin || root.__JUCE__) return (await root.S88L.exportFile(name,new Uint8Array(await blob.arrayBuffer()),blob.type)).ok;
   if (root.S88App?.renderOffline)
@@ -388,9 +396,8 @@ async function run(o, io = {}) {
     let done;
     if (!job.midi && !job.musicxml && !job.mxl) await root.S88Later?.sure();
     if (!sound) {
-      /** @type {Record<string,string>} */
-      const modules={ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', zip: 'S88Zip', 'score-marks':'S88ScoreMarks', musicxml: 'S88MusicXml' };
-      for (const f of ['gm-table', 'note-score', 'midi-file', 'zip', 'score-marks', 'musicxml']) if (!Reflect.get(root,modules[f] || f)) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
+      const scoreScripts = [['gm-table', 'S88GmTable'], ['note-score', 'S88Score'], ['midi-file', 'S88MidiFile'], ['zip', 'S88Zip'], ['score-marks', 'S88ScoreMarks'], ['musicxml', 'S88MusicXml']];
+      for (const [f, key] of scoreScripts) if (!(key in root)) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
       done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
     } else {

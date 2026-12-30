@@ -36,10 +36,14 @@ function tempoItems() {
     }
   }];
 }
+/** @typedef {{ t: number; what: string; to: string; tap: string; tail: string; sends: boolean; from: number; end: number; bus: number; seconds: number; format: string; k: number; back?: { tab: string; bus: number | null; shut: boolean; t: number } }} BounceDraft */
+/** @typedef {{ U: { k: number; t: number; tab: string; bus: number | null; shut: boolean; bouncing?: BounceDraft }; TR: { midiInto(t: number): number }; secStart(k: number): number; secBars(sec: Section): number; say(msg: string): void; paint(): void; act(id: string, args: CommandArgs): unknown }} DawPerfG */
+/** @param {Track} tr */
 const frozen = tr => tr.freeze ? msg(tr.freeze.stale ? 'print-stale' : 'print-frozen') : tr.bounce ? 'Bounced' : '';
+/** @param {DawPerfG} g @param {number} t */
 function trackItems(g,t) {
   const tr = M.song.tracks[t];
-  if (g.TR.midiInto(t) >= 0) return [];
+  if (!tr || g.TR.midiInto(t) >= 0) return [];
   return [
     tr.freeze && { label:msg('print-thaw'), go:() => g.act('track.unfreeze',{ t }) },
     (!tr.freeze || tr.freeze.stale) && { label:msg(tr.freeze ? 'print-refreeze' : 'print-freeze'),
@@ -51,21 +55,27 @@ function trackItems(g,t) {
 }
 // The render belongs to the song window. Closing the drawer or moving
 // to another track must leave progress and Cancel within reach.
+/** @type {Map<number, PrintTakeIo>} */
 const jobs=new Map();
+/** @type {WeakMap<Element, BounceDraft>} */
+const formJobs=new WeakMap();
+/** @param {DawPerfG} g @param {CommandArgs} args @param {string} [id] */
 async function start(g,args,id='bounce.run') {
   A.printRules.watch=t=>jobs.get(t);
   const why=C.whyNot(id,args);
   if(why) return g.say(why);
-  const t=args.t, controller=new AbortController(), signal=controller.signal;
-  const bar=h('progress',{max:1,value:0,'aria-label':'Bounce progress'});
+  const t=Number(args.t ?? 0), controller=new AbortController(), signal=controller.signal;
+  const bar=document.createElement('progress');
+  bar.max=1; bar.value=0; bar.setAttribute('aria-label','Bounce progress');
   const amount=h('strong',{},'0%');
   const cancel=h('button',{class:'pl-b',type:'button',onclick:()=>controller.abort()},msg('app-cancel'));
-  const panel=h('div',{class:'pl bounce-job',role:'status'},h('span',{},args.what==='song'?'Song':M.song.tracks[t].name),bar,amount,cancel);
+  const panel=h('div',{class:'pl bounce-job',role:'status'},h('span',{},args.what==='song'?'Song':M.song.tracks[t]?.name || ''),bar,amount,cancel);
   let reason='';
-  const job={signal,progress:p=>{
+  /** @type {PrintTakeIo} */
+  const job={signal,progress:(/** @type {number} */ p)=>{
     bar.value=p;
     amount.textContent=Math.min(99,Math.floor(p*100))+'%';
-  },error:text=>{reason=text;}};
+  },error:(/** @type {string} */ text)=>{reason=text;}};
   jobs.set(t,job);
   const stack=document.querySelector('.bounce-jobs')||h('div',{class:'bounce-jobs'});
   if(!stack.isConnected) document.body.append(stack);
@@ -75,51 +85,66 @@ async function start(g,args,id='bounce.run') {
     if(signal.aborted) return;
     if(result) {g.paint();g.say(id==='track.freeze'?msg('print-frozen'):msg('print-done'));}
     else if(reason) g.say(reason);
-  } catch(e) {if(!signal.aborted) g.say(e.message);}
+  } catch(e) {if(!signal.aborted) g.say(e instanceof Error ? e.message : String(e));}
   finally {
     panel.remove();
     if(!stack.childElementCount) stack.remove();
     jobs.delete(t);
   }
 }
-function defaults(g,t,what='track',k=0,range) {
+/** @param {DawPerfG} _g @param {number} t @param {string} [what] @param {number} [k] @param {Partial<BounceDraft>} [range] */
+function defaults(_g,t,what='track',k=0,range) {
   const song=what==='song';
   return {t,what,to:song?'file':'inPlace',tap:song?'master':'postFx',tail:'auto',sends:song,
     ...(what==='clip'?{k}:{}),...range};
 }
+/** @param {DawPerfG} g @param {number} t @param {string} [what] @param {number} [k] @param {Partial<BounceDraft>} [range] */
 function bounce(g,t,what='track',k,range) {
   const from=g.secStart(g.U.k)*16, sec=M.song.sections[g.U.k];
+  /** @type {BounceDraft} */
   const b={from,end:from+16*(sec?g.secBars(sec):1),bus:0,seconds:2,format:'24',k:0,...defaults(g,t,what,k,range)};
   const {tab,bus,shut}=g.U;
   b.back={tab,bus,shut,t:g.U.t};
   Object.assign(g.U,{t,tab:'sound',bus:null,shut:false,bouncing:b});
   g.paint();
 }
+/** @param {DawPerfG} g @param {HTMLElement} box */
 function drawBounce(g,box) {
-  const b=g.U.bouncing,tr=M.song.tracks[b.t],clips=tr.clips||[],buses=M.song.buses||[];
-  if(box.querySelector('.bounce-form')?.job===b) return;
+  const b=g.U.bouncing;
+  if(!b) return;
+  const tr=M.song.tracks[b.t],clips=tr?.clips||[],buses=M.song.buses||[];
+  const existing=box.querySelector('.bounce-form');
+  if(existing && formJobs.get(existing)===b) return;
   const form=h('form',{class:'bounce-form','aria-label':'Bounce'}),icon=window.S88Plain.icon;
-  form.job=b;
-  const close=()=>{delete g.U.bouncing; Object.assign(g.U,b.back); box.replaceChildren(); g.paint();};
+  formJobs.set(form,b);
+  const close=()=>{delete g.U.bouncing; if(b.back) Object.assign(g.U,b.back); box.replaceChildren(); g.paint();};
+  /** @template {string | number | boolean} V @param {string} title @param {'what'|'k'|'bus'|'to'|'tap'|'sends'|'tail'|'format'} key @param {string} sign @param {readonly [V, string][]} items */
   function choice(title,key,sign,items) {
     const current=items.find(x=>x[0]===b[key])||items[0];
+    if(!current) return;
     const button=h('button',{type:'button',class:'pl-b pl-q',name:key,'aria-haspopup':'menu',
       'aria-label':title+' '+current[1]},icon(sign),current[1],icon('down',13));
     button.onclick=()=>menu(button,items.map(([value,label])=>({label,on:value===b[key],go:()=>{
-      b[key]=value;
-      if(key==='what') Object.assign(b,defaults(g,b.t,value,b.k));
+      Object.assign(b,{[key]:value});
+      if(key==='what' && typeof value==='string') Object.assign(b,defaults(g,b.t,value,b.k));
       if(key==='sends' && value && ['raw','postFx'].includes(b.tap)) b.tap='postFader';
       if(key==='tap') b.sends=value==='master';
       form.remove();drawBounce(g,box);
-      box.querySelector('[name="'+key+'"]')?.focus();
+      const next=box.querySelector('[name="'+key+'"]');
+      if(next instanceof HTMLElement) next.focus();
     }})),{label:title});
     form.append(button);
   }
+  /** @param {string} title @param {'from'|'end'|'seconds'} key @param {boolean} [time] */
   function number(title,key,time=false) {
-    const v=b[key], el=h('input',{type:time?'text':'number',required:true,inputmode:'decimal',
-      value:time?1+Math.floor(v/16)+'.'+(1+Math.floor(v%16/4))+(v%4?'.'+(1+Math.floor(v%4)):''):v});
+    const v=b[key], el=document.createElement('input');
+    el.type=time?'text':'number';
+    el.required=true;
+    el.inputMode='decimal';
+    el.value=String(time?1+Math.floor(v/16)+'.'+(1+Math.floor(v%16/4))+(v%4?'.'+(1+Math.floor(v%4)):''):v);
     el.oninput=()=>{
-      const [bar,beat=1,part=1]=el.value.split('.').map(Number);
+      const parts=el.value.split('.').map(Number);
+      const bar=parts[0]??NaN, beat=parts[1]??1, part=parts[2]??1;
       b[key]=time?(bar-1)*16+(beat-1)*4+part-1:el.valueAsNumber;
       el.setCustomValidity(time && (!Number.isInteger(bar)||bar<1||beat<1||beat>4||part<1||part>4)?'Use bar.beat':'');
     };
@@ -127,12 +152,21 @@ function drawBounce(g,box) {
   }
   const submit=h('button',{type:'submit',class:'pl-b'},icon('export'),'Bounce');
   form.append(submit);
+  /** @type {[string, string][]} */
   const scopes=[['track','Track'],['selection','Selection'],['song','Song']];
   if(clips.length) scopes.unshift(['clip','Clip']);
   if(buses.length) scopes.push(['group','Group']);
   choice('Source','what','audio',scopes);
-  if(b.what==='clip') choice('Clip','k','rows',clips.map((c,i)=>[i,c.name||'Clip '+(i+1)]));
-  if(b.what==='group') choice('Bus','bus','mixer',buses.map((x,i)=>[i,x.name||'Bus '+(i+1)]));
+  if(b.what==='clip') {
+    /** @type {[number, string][]} */
+    const clipItems=clips.map((/** @type {AudioClip} */ c,/** @type {number} */ i)=>[i,c.name||'Clip '+(i+1)]);
+    choice('Clip','k','rows',clipItems);
+  }
+  if(b.what==='group') {
+    /** @type {[number, string][]} */
+    const busItems=buses.map((x,i)=>[i,x.name||'Bus '+(i+1)]);
+    choice('Bus','bus','mixer',busItems);
+  }
   if(b.what==='selection') {number('From','from',true);number('To','end',true);}
   choice('Destination','to','right',[['inPlace','In place'],['newTrack','New track'],['sampler','Sampler'],['file','File']]);
   choice('Sound','tap','mixer',[['raw','Dry'],['postFx','With effects'],['postFader','After fader'],['master','Master']]);
@@ -144,7 +178,9 @@ function drawBounce(g,box) {
   form.append(h('button',{type:'button',class:'pl-b pl-q',onclick:close},msg('app-cancel')),status);
   form.onsubmit=e=>{
     e.preventDefault();
-    const {t,what,tap,sends,tail,to}=b,args={t,what,tap,sends,tail,to};
+    const {t,what,tap,sends,tail,to}=b;
+    /** @type {CommandArgs} */
+    const args={t,what,tap,sends,tail,to};
     if(what==='clip') args.k=b.k;
     if(what==='group') args.bus=b.bus;
     if(what==='selection') Object.assign(args,{from:b.from,end:b.end});
@@ -157,5 +193,5 @@ function drawBounce(g,box) {
   box.replaceChildren(form);
 }
 window.S88Performance={keep,tempoItems,trackItems,frozen,bounce,drawBounce,
-  quick:(g,t,what,k,range)=>start(g,defaults(g,t,what,k,range))};
+  quick:(/** @type {DawPerfG} */ g,/** @type {number} */ t,/** @type {string} */ what,/** @type {number} */ k,/** @type {Partial<BounceDraft>} */ range)=>start(g,defaults(g,t,what,k,range))};
 })();

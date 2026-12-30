@@ -124,7 +124,12 @@ function open(el, o) {
     return [flat(x.text), flat(k?.name) + ' ' + flat(alias && msg(alias)), flat(x.about)];
   };
   /** how well it is meant by what is typed: 0 is not at all */
-  const fit = (x, q) => { const [name, kind, more] = words(x); return x.words && flat(x.words).includes(q) && q.length > 2 ? 5 : name.startsWith(q) ? 4 : name.includes(q) ? 3 : kind.includes(q) ? 2 : q.length > 2 && more.includes(q) ? 1 : 0; };
+  const fit = (x, q) => {
+    const [name, kind, more] = words(x);
+    // A direct action like ducking to the kick wins over a lab that lists the same term.
+    if (q.length > 2 && x.words && flat(x.words).includes(q)) return x.name ? 5 : 6;
+    return name.startsWith(q) ? 4 : name.includes(q) ? 3 : kind.includes(q) ? 2 : q.length > 2 && more.includes(q) ? 1 : 0;
+  };
   const LINE = finger ? 45 : 36, HEAD = 36, LEAST = small ? 150 : 176;
   const room = Math.min(innerWidth - (small ? 0 : 16), 1200) - 24, most = Math.max(1, Math.floor((room + 12) / (LEAST + 12)));
   const tall = Math.min(innerHeight - (small ? 210 : 150), 630);
@@ -133,6 +138,7 @@ function open(el, o) {
     const q = flat(field.value), from = q ? all.concat(extra) : all;
     const found = from.map(x => ({ x, n: q ? fit(x, q) : 1 })).filter(y => y.n), top = Math.max(0, ...found.map(y => y.n));
     // (what has the word in its name is meant, and not all that has it in what is said of it)
+    if (q) found.sort((a,b) => b.n - a.n);
     const some = found.filter(y => y.n > 1 || top < 3).map(y => y.x), sets = kinds.map(k => ({ k, l: some.filter(x => x.kind === k.id) })).filter(s => s.l.length);
     const high = sets.map(s => HEAD + s.l.length * LINE);
     // (what is found lies across, near what was typed)
@@ -149,7 +155,7 @@ function open(el, o) {
     me.style.setProperty('--cols', String(cols));
     list.replaceChildren(...[late, h('div', { class: 'fxm-cols', role: 'none' }, lanes.map(l => h('div', { role: 'none' }, l.map(s => group(s.k, s.l))))), !some.length && h('p', null, msg('app-nothing-found'))].filter(Boolean));
     // (Return takes the best of what was found, and it says which that is)
-    const best = q && found.reduce((a, b) => (b.n > a.n ? b : a), found[0] || null)?.x;
+    const best = q && found[0]?.x;
     first = best && [...rows].find(([, x]) => x === best)?.[0] || null;
     first?.parentElement.classList.add('best');
     lit();
@@ -236,12 +242,14 @@ async function heardOn(g, at, name, kind) {
     x = W.S88App.userInsert(s, s.micro.length - 1);
   }
   if (at.bus !== undefined) {
-    const k = s.buses.push(M.newBus(s.buses.length, { inserts: [{ ...x, mix: 100 }] })) - 1;
+    const k = s.buses.push(M.newBus(s.buses.length, M.gridOf(null, [{ ...x, mix: 100 }]))) - 1;
     one.sends = s.buses.map((_, j) => (j === k ? 80 : one.sends?.[j] || 0));
-  } else if (at.pad != null && one.kit?.[at.pad]) one.kit[at.pad].strip = { ...one.kit[at.pad].strip, inserts: [...one.kit[at.pad].strip?.inserts || [], x] };
-  else {
+  } else if (at.pad != null && one.kit?.[at.pad]) {
+    const st = one.kit[at.pad].strip || M.PAD_STRIP_DEFAULTS();
+    one.kit[at.pad].strip = { ...st, ...M.gridOf(st, [...(st.inserts || []), x]) };
+  } else {
     const into = at.g === -1 ? (s.mix ||= {}) : at.g != null && bar != null ? s.buses[at.g] : one, has = (into.inserts || []).filter(q => q && q.type !== 'OFF');
-    into.inserts = [...has, x];
+    Object.assign(into, M.gridOf(into, [...has, x]));
   }
   return done(s);
 }

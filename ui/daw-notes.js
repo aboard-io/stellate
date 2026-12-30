@@ -118,7 +118,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const k = k0, t = t0, tr = S().tracks[t], pi = patAt(k, t), host = !!U.host;
   /** a command, on this pattern. On a page with several open it comes to the front first */
   const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label, trial) => { front(); return run0(id, args, merge, label, trial, heardAt); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, argsAt(id, args, heardAt)); if (host) { [U.k, U.t] = was; aim(); } return r; };
-  if(tr.mode===4 && !tr.free && tr.clips?.length) {
+  if(tr?.mode===4 && !tr.free && tr.clips?.length) {
     if(g.U.tuneClip!==t) { window.S88DawClips.editor(body,g,t); return; }
     body.append(h('button',{class:'pl-b',onclick:()=>{delete g.U.tuneClip;g.paint();}},'Wave'));
   }

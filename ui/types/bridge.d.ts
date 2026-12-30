@@ -54,9 +54,9 @@ interface LooperState { inputMissing?: boolean; sel: number; cc: number; learn: 
 /** RESAMPLE TO CUBE's job (section 46) */
 interface CubeJob { state: number; done: number; id: number }
 /** a take in the engine's media store */
-interface Take { id: number; kind: string; name: string; frames: number; bytes: number; rate: number; bpm?: number; used?: boolean; loaded?: boolean; pts?: number; dims?: number[]; pack?: number; mono?: number }
+interface Take { id: number; kind: string; name: string; frames: number; bytes: number; rate: number; bpm?: number; used?: boolean; loaded?: boolean; pts?: number; dims?: number[]; pack?: number; mono?: number; away?: boolean | number }
 /** a take as a song file carries it (M.audioOut, M.audioIn) */
-interface TakeFile { mono?: number; pack?: number; bits?: number; id: number; kind: string; name: string; pcm: string | string[]; rate?: number; bpm?: number; pts?: number; dims?: number[] }
+interface TakeFile { mono?: number; pack?: number; bits?: number; id: number; kind: string; name: string; pcm: string | string[]; rate?: number; bpm?: number; pts?: number | undefined; dims?: number[] | undefined }
 
 /** the captured tape (RESAMPLE's GRAB): its envelope's 256 peaks */
 interface Tape { buf: Float32Array | null; pos: number; len: number; envelope: Float32Array; secs: number }

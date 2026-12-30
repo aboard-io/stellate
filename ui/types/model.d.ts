@@ -124,7 +124,7 @@ interface MangleDef {
   name: string; kind: 'gen' | 'rew'; modes: number[]; text: { def: string; drums: string; help: string } | null; params: ParamDef[]; help: string;
 }
 /** a strip of the desk: a kit pad's (M.PAD_STRIP_DEFAULTS) */
-interface PadStrip { level?: number; pan?: number; depth?: number | null; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; eq?: EqSettings | null }
+interface PadStrip { level?: number; pan?: number; depth?: number | null; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; joins?: LabJoin[]; eq?: EqSettings | null }
 /** a strip's EQ, 0..127 each (M.EQ_DEFAULTS) */
 interface EqSettings { on?: number; low?: number; lowF?: number; mid?: number; midF?: number; midQ?: number; high?: number; highF?: number; cut?: number; mid2?: number; mid2F?: number; mid2Q?: number; top?: number }
 /** a host parameter (M.PARAMS): where in the song it lives, from the song, a track or a group */
@@ -138,7 +138,7 @@ interface DspLoad { load: number; cap: number; bypassed: number; fits: boolean[]
 
 /** a sample of the library (samples.json, with its audio) */
 interface Sample {
-  right?: Float32Array;
+  right?: Float32Array | undefined;
   name: string; group: string; vel: number; rr: number; cat: string; /** null: not read yet (M.sampleData) */ data: Float32Array | null; rate: number; root: number;
   loop: any; slices: number[] | null; user?: boolean; offset?: number; len?: number; [k: string]: any;
 }

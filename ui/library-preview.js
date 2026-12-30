@@ -155,14 +155,19 @@ function put(e, sample, t, add) {
   const name = e.name.toUpperCase().slice(0, 24);
   const edit = ops => C.exec('song.edit', { ops, label: name });
   if (kind === 'inserts') {
-    const have = (s.tracks[t].inserts || []).filter(x => x && x.type !== 'OFF');
-    return edit([O.set(['tracks', t, 'inserts'], have.concat(O.clone(tr.inserts[0])))]);
+    // The preview's grid position belongs to the sample, not the destination.
+    const unit = O.clone(tr.inserts[0]);
+    delete unit.cell;
+    return edit(root.S88App.insertOps(t, list => list.filter(x => x && x.type !== 'OFF').concat(unit)));
   }
   if (kind === 'fx') {
     const bus = sample.buses[0], ops = root.S88App.sentTo(s, t, { type: bus.inserts[0].type, name: bus.name }, 40), at = ops.find(o => o.path[0] === 'buses');
     // (as it was turned in the sample, on a bus of its own or in the place of the same effect)
     const k = at ? s.buses.length : s.buses.findIndex(b => b.inserts?.[0]?.type === bus.inserts[0].type);
-    if (k >= 0) ops.push(O.set(['buses', k, 'inserts', 0], O.clone(bus.inserts[0])));
+    if (k >= 0) {
+      const cell = s.buses[k]?.inserts?.[0]?.cell ?? 0;
+      ops.push(O.set(['buses', k, 'inserts', 0], { ...O.clone(bus.inserts[0]), cell }));
+    }
     return edit(ops);
   }
   const kit = tr.mode === 3, card = kind === 'gm';

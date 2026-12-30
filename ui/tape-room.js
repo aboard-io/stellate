@@ -1238,7 +1238,7 @@ function make(canvas) {
   const look = (g, quick) => { S.follow = false; S.quick = !!quick; S.goal = within(g, 'fly'); };
   return {
     /** close to these places, [[x, y, how high], ...], seen from there: soon there, for a hand is waiting */
-    near: (pts, yaw, pitch, slowly) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1, S.locked ? [4, 58, 4, 62] : null), !slowly),
+    near: (pts, yaw, pitch, slowly) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1, S.locked ? [4, S.w < 700 ? 108 : 60, 4, 72] : null), !slowly),
     /** closer by so much about a place [x, how high, y], which comes to stand at this point of the canvas */
     about: (p, x, y, by) => {
       const v = S.goal || S.view, g = { ...within({ ...v, d: v.d / by }), h: 0 }, f = frameOf(v), e = standing(v).eye, q = [v.x + e[0] - p[0], e[1] - p[1], v.y + e[2] - p[2]];

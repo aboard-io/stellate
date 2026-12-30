@@ -1,5 +1,12 @@
 {
-  "notes": "Paths relative to STELLATE_REF. Local collection README.txt files document the source licenses. Index in fit-references.js per instrument, 0 is factory, null means fewer than eight usable notes. MTG uses the Freesound packs 20251, 20239, 20247 and 20253 in the kinwie release.",
+  "notes": "Paths relative to STELLATE_REF. Local collection README.txt files document the source licenses. Index in fit-references.js per instrument, 0 is factory, followed by any factoryVariants, null means fewer than eight usable notes. MTG uses the Freesound packs 20251, 20239, 20247 and 20253 in the kinwie release.",
+  "performanceProfiles": ["Pipe organ", "Taiko"],
+  "factoryVariants": {
+    "Cornett": [
+      { "pos": 64, "posZ": 64, "damp": 64, "cons": 32 },
+      { "pos": 112, "posZ": 16, "damp": 32, "cons": 64 }
+    ]
+  },
   "sources": [
     {
       "id": "salamander",

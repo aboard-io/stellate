@@ -24,7 +24,7 @@ const say = (...a) => { if (!process.env.FIT_QUIET) console.error(...a); };
 
 export function buildNative() {
   if (!existsSync(join(BUILD, 'CMakeCache.txt'))) execFileSync('cmake', ['-S', root, '-B', BUILD, '-DS88_PLUGINS=OFF', '-DS88_NATIVE=OFF', '-DCMAKE_BUILD_TYPE=Release'], { stdio: 'ignore' });
-  const r = spawnSync('cmake', ['--build', BUILD, '--target', 's88fit', '-j', '8'], { encoding: 'utf8' });
+  const r = spawnSync('cmake', ['--build', BUILD, '--target', 's88fit', '-j', '3'], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error('building s88fit failed:\n' + (r.stdout + r.stderr).split('\n').filter(l => /error/.test(l)).slice(0, 10).join('\n'));
 }
 export function native(cmd, job, extra = [], cacheDir = job.cache) {

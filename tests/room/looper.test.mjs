@@ -306,14 +306,16 @@ test('loops stay audible while the live Room catches up after a seek',async()=>{
 });
 
 test('a skipped Room still follows its strip on both returns',async()=>{
-  for (const skip of [
-    (r,q)=>{q.on=0;},
-    (r,q)=>{q.mix=0;},
-    (r,q,s)=>{s.limits={effects:1};s.mix={inserts:[{type:'VERBLAB',on:1,mix:0}]};}
-  ]) for (const loss of [false,true]) {
+  /** @type {((r: { mute?: number }, q: { on?: number; mix?: number }, s: { limits?: object; mix?: object }) => void)[]} */
+  const skips = [
+    (_r,q)=>{q.on=0;},
+    (_r,q)=>{q.mix=0;},
+    (_r,_q,s)=>{s.limits={effects:1};s.mix={inserts:[{type:'VERBLAB',on:1,mix:0}]};}
+  ];
+  for (const skip of skips) for (const loss of [false,true]) {
     const open = await render({edit:skip,loss});
     assert(peak(open.l)>.01 && peak(open.r)>.01);
-    const muted = await render({edit:(r,q,s)=>{skip(r,q,s); r.mute=1;},loss});
+    const muted = await render({edit:(/** @type {{ mute?: number }} */ r,/** @type {{ on?: number; mix?: number }} */ q,/** @type {{ limits?: object; mix?: object }} */ s)=>{skip(r,q,s); r.mute=1;},loss});
     assert.equal(peak(muted.l)+peak(muted.r),0,skip.toString());
   }
 });

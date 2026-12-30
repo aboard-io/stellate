@@ -1,34 +1,26 @@
-# Liebst du um Schonheit, Op. 12 No. 4
+# If You Love for Beauty (Liebst du um Schönheit), Op. 12 No. 4
 # Clara Schumann (1819-1896), 1841
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Clara/Lieder%2C_Op.12/04_Liebst_du_um_Sch%C3%B6nheit
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# LIEBST DU UM SCHONHEIT: 84 BPM, C# MAJOR, 3 tracks, 42 bars
+# IF YOU LOVE FOR BEAUTY: 84 BPM, C# MAJOR, 3 tracks, 42 bars
 # Four short verses with nearly the same tune. The last one goes higher and stays.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LIEBST DU UM SCHONHEIT", bpm: 84, key: 1, scale: "MAJOR", id: "score-clara-liebst-du",
+  name: "IF YOU LOVE FOR BEAUTY", bpm: 84, key: 1, scale: "MAJOR", id: "score-clara-liebst-du",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   tempo: [
-    {bar: 0, bpm: 84, to: "HOLD"}, {bar: 9.125, bpm: 82.46, to: "HOLD"}, {bar: 9.375, bpm: 80.92, to: "HOLD"},
-    {bar: 9.625, bpm: 79.38, to: "HOLD"}, {bar: 9.875, bpm: 77.84, to: "HOLD"},
-    {bar: 10.125, bpm: 76.3, to: "HOLD"}, {bar: 10.375, bpm: 74.76, to: "HOLD"},
-    {bar: 10.625, bpm: 73.22, to: "HOLD"}, {bar: 10.875, bpm: 71.68, to: "HOLD"},
-    {bar: 11.125, bpm: 70.14, to: "HOLD"}, {bar: 11.375, bpm: 68.6, to: "HOLD"},
+    {bar: 0, bpm: 84, to: "HOLD"}, {bar: 9.125, bpm: 82.46, to: "LATE"}, {bar: 9.875, bpm: 77.84, to: "LATE"},
+    {bar: 10.625, bpm: 73.22, to: "LATE"}, {bar: 11.375, bpm: 68.6, to: "HOLD"},
     {bar: 11.625, bpm: 67.06, to: "HOLD"}, {bar: 11.875, bpm: 65.52, to: "HOLD"},
     {bar: 12.125, bpm: 84, to: "HOLD"}, {bar: 25.625, bpm: 74.76, to: "HOLD"},
     {bar: 25.813, bpm: 65.52, to: "HOLD"}, {bar: 26, bpm: 92.4, to: "HOLD"},
-    {bar: 33.125, bpm: 89.86, to: "HOLD"}, {bar: 33.359, bpm: 87.32, to: "HOLD"},
-    {bar: 33.594, bpm: 84.78, to: "HOLD"}, {bar: 33.828, bpm: 82.24, to: "HOLD"},
-    {bar: 34.063, bpm: 79.7, to: "HOLD"}, {bar: 34.297, bpm: 77.15, to: "HOLD"},
+    {bar: 33.125, bpm: 89.86, to: "LATE"}, {bar: 34.063, bpm: 79.7, to: "LATE"},
     {bar: 34.531, bpm: 74.61, to: "HOLD"}, {bar: 34.766, bpm: 72.07, to: "HOLD"},
-    {bar: 35, bpm: 84, to: "HOLD"}, {bar: 36.75, bpm: 82.46, to: "HOLD"}, {bar: 37, bpm: 80.92, to: "HOLD"},
-    {bar: 37.25, bpm: 79.38, to: "HOLD"}, {bar: 37.5, bpm: 77.84, to: "HOLD"},
-    {bar: 37.75, bpm: 76.3, to: "HOLD"}, {bar: 38, bpm: 74.76, to: "HOLD"},
-    {bar: 38.25, bpm: 73.22, to: "HOLD"}, {bar: 38.5, bpm: 71.68, to: "HOLD"},
-    {bar: 38.75, bpm: 70.14, to: "HOLD"}, {bar: 39, bpm: 68.6, to: "HOLD"},
+    {bar: 35, bpm: 84, to: "HOLD"}, {bar: 36.75, bpm: 82.46, to: "LATE"}, {bar: 37.5, bpm: 77.84, to: "LATE"},
+    {bar: 38.25, bpm: 73.22, to: "LATE"}, {bar: 39, bpm: 68.6, to: "HOLD"},
     {bar: 39.25, bpm: 67.06, to: "HOLD"}, {bar: 39.5, bpm: 65.52, to: "HOLD"},
     {bar: 39.75, bpm: 84, to: "HOLD"}, {bar: 40, bpm: 58.8, to: "HOLD"},
   ],

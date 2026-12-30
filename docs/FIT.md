@@ -481,7 +481,7 @@ settings an instrument has on the page. So what it finds is an ordinary preset.
 
 | File | What it does |
 | --- | --- |
-| `wasm/build_fit.sh` | builds `ui/s88fit.js` and `ui/s88fit.wasm` from `fit_core.cpp` and `fit_wasm.cpp`: 709 KB, 303 KB compressed. It is a file of its own, loaded when a search begins |
+| `wasm/build_fit.sh` | builds `ui/s88fit.js` + `ui/s88fit.wasm` (melodic models) and the lazy `ui/s88fit-drums.js` + `ui/s88fit-drums.wasm` (loaded only when fitting a drum) from `fit_core.cpp` and `fit_wasm.cpp` |
 | `ui/fit-notes.js` | cuts a recording into notes, finds each pitch, and says why a note cannot be used |
 | `ui/fit-guess.js`, `ui/fit-references.js` | factory and study profiles, measured by `tools/fit/guess.mjs` |
 | `ui/fit-job.js` | the job for one instrument: which settings move and how far, the weights, the preset at the end |
@@ -503,6 +503,25 @@ for a violin, whose hand never makes the same stroke twice.
 scored and never searched on, and the point of the search where they were nearest is what is kept: later on it only learns the
 notes it hears. The library's own setting is judged as a candidate on those held-out notes (or the fitted notes
 when fewer than three are usable) and wins if the search does not beat it, so the result is never worse than what one began with.
+
+**Wind and brass fits.** Several lip or reed settings can agree on the steady sound of three notes and
+diverge in another register. For Cornett and Shehnai the fitter compares the first 110 ms by normalized
+cross-correlation, allowing 20 ms of timing error either way. For these two voices and Whistle the tilt
+and peak gains can move while their frequencies and width stay fixed. On these three instruments, when
+the recorded levels span less than 10 dB the fitter assumes an even velocity of 96 across registers.
+For Shehnai it also checks whole pressure and tongue steps together in the final quarter of a full search.
+Blown bottle starts with air. The search uses its early harmonics, but the browser leaves them out of the
+displayed distance and held-out comparison so one noisy onset cannot decide the fit.
+
+**Recovery on unseen notes.** Compare the energy in each of 24 third-octave bands as a fraction of that note's total.
+Leave out a band when it is more than 45 dB below the loudest band in both renders, using each render's own peak.
+Exactly 45 dB down still counts. A partial audible in only one render still counts too. This is a practical audibility
+cutoff. In a quiet band, tiny changes in breath noise or spectral leakage can produce a large dB difference against
+the measurement floor. The limits are 1.5 dB in every retained band and 5 cents in pitch. Player and fitter parity
+is a separate check with its original −60 dB activity threshold and 0.5 dB limit.
+The cutoff can miss two things that are heard: a high band far above a low note, and faint noise spread over many bands.
+So a new model is also run once at −60 dB. For these five models 831 of 835 notes pass there too, and the four that
+miss are under 1.9 dB, at least 50 dB below the loudest band.
 
 **How it does.** A guitar with four settings changed, five notes: 5.3 dB from the library's guitar on the note held back, 0.8
 after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument (measured before
@@ -535,7 +554,17 @@ The stricter pitch vote keeps the shortlist and gives 94/98 automatic choices on
 
 Run `node tools/fit/guess.mjs` with the fitter built, ffmpeg available and `STELLATE_REF` pointing to the study collection (default `../stellate-ref`). It measures twelve pitches at three velocities per model and up to 24 notes per study source in [the study list](../tools/fit/guess-study.mjs). Only sources with at least eight usable study notes contribute a profile. The generated file stores one key and 83 four-bit values per register.
 
-**What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here.
+The picker includes Cornett, Melodic tom, Shehnai, Blown bottle and Whistle. Cornett has two additional factory curves for covered holes and a brighter attack. The settings in `guess-sources.json` sample the control range. The trial counts above predate these additions.
+
+To refresh just these curves from the dry native player, leaving study curves intact, run the following command from the repository root. Omit `S88_PLAY` to use the browser fitters instead.
+
+    S88_PLAY=build/engine/s88play node tools/fit/guess.mjs --factory-only Cornett 'Melodic tom' Shehnai 'Blown bottle' Whistle
+
+The full vote also uses a played pipe organ profile to account for its octave stops and a Taiko profile to keep a taiko from automatically starting a tom fit. Taiko stays outside the offered catalog. Refresh those two with `node tools/fit/guess.mjs --factory-only 'Pipe organ' Taiko`. These performance profiles use the playback engine selected by `S88_ENGINE_DIR`.
+
+The drum fitter loads separately on the first melodic tom job. Recording tools and the profiles require a connection on first use. Only the worker making the guess needs the profiles.
+
+**What it cannot do.** Drum kits, voices and chords. A long room in the recording is copied by nothing here.
 
 ## Sources
 

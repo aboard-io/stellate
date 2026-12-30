@@ -15,16 +15,17 @@ try {
   await key('new').click(); await p.waitForFunction(() => window.S88.song.tracks.at(-1).mode === 4);
   await p.locator('.r-recording input[type=file]').setInputFiles({ name: 'Beats.wav', mimeType: 'audio/wav', buffer: wav }); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips.length === 1);
   const editor=p.locator('.r-recording .wave-editor'), wave=editor.getByRole('application');
-  const press=name=>editor.getByRole('button',{name,exact:true}).click();
+  const press=(/** @type {string} */ name)=>editor.getByRole('button',{name,exact:true}).click();
   await press('Warp');
   await press('Find its tempo'); await p.waitForFunction(() => window.S88.song.tracks.at(-1).clips[0].lock === 1, null, { timeout: 15000 }); let c = (await clips())[0]; assert.ok(Math.abs(c.bpm - 120) < 0.5, 'its tempo is found'); assert.equal(c.at, 0);
   assert.ok(c.hits.length>=4);
-  const drag=async(el,from,to,y=.5)=>{
+  const drag=async(/** @type {import('playwright-core').Locator} */ el,/** @type {number} */ from,/** @type {number} */ to,y=.5)=>{
     const r=await el.boundingBox();
-    const move=(x,steps=1)=>p.mouse.move(r.x+r.width*x,r.y+r.height*y,{steps});
+    assert.ok(r);
+    const move=(/** @type {number} */ x,steps=1)=>p.mouse.move(r.x+r.width*x,r.y+r.height*y,{steps});
     await move(from);await p.mouse.down();await move(to,6);await p.mouse.up();
   };
-  const total=await p.evaluate(()=>S88.song.sections.reduce((n,s)=>n+16*s.bars*(s.repeat||1),0));
+  const total=await p.evaluate(()=>S88.song.sections.reduce((/** @type {number} */ n,/** @type {{ bars: number; repeat?: number }} */ s)=>n+16*s.bars*(s.repeat||1),0));
   let was=await steps();
   await drag(editor.locator('.wave-overview'),8/total,40/total);
   assert.equal((await clips())[0].at,32,'moved two bars');
