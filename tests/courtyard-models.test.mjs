@@ -116,3 +116,33 @@ for (const coupling of [0,100]) {
   assert(mean<.25,'sustained upper harmonic energy ratio '+mean);
 
 }
+
+// A short-window pitch estimate misses a slow beat between the three
+// strings. Follow the half-flat fundamental against a fixed oscillator
+// through the body of a held note, independent of the starting phase.
+{
+  const patch = structuredClone((bank.patches || bank).find(p => p.name === 'Qanun, model').patch);
+  Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
+  const e = await engine({v:5,bpm:60,seed:7,key:2,
+    tuning:{name:'Bayati',keyed:1,scale:[100,150,300,400,500,600,700,800,900,1000,1100,1200]},
+    tracks:[{name:'Held',mode:0,level:80,patch}]});
+  e.call('noteOn',0,64,88);
+  const {L} = e.render(4);
+  const w = 2*Math.PI*440*2**((63.5-69)/12)/SR;
+  function phase(start) {
+    let re=0, im=0;
+    for(let j=0;j<SR/5;j++){
+      const n=Math.round(start*SR)+j;
+      const x=L[n]*(1-Math.cos(10*Math.PI*j/SR));
+      re+=x*Math.cos(w*n);
+      im-=x*Math.sin(w*n);
+    }
+    assert(Math.hypot(re,im)>1,'audible fundamental');
+    return Math.atan2(im,re);
+  }
+  const initial=phase(.5);
+  for(let i=1;i<=16;i++){
+    const delta=phase(.5+i*.2)-initial;
+    assert(Math.cos(delta)>Math.cos(Math.PI/9),'held qanun phase drift '+delta);
+  }
+}

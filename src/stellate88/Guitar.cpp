@@ -558,11 +558,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const int nC = paired ? 2 : std::clamp(P.course, 1, 3), mostN = nC > 1 ? MAXN / nC : MAXN;
     double cents[3] = { 0, 0, 0 };
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
-    // The qanun bridge couples the three voices of each course. Keep
-    // their centre on the key and their beating slow in the treble.
+    // The middle string carries most of the energy. Keep it on the
+    // key and pair the outer strings symmetrically. Limit their split
+    // so they cannot exchange a full beat during the audible decay.
     if (qanun && nC == 3) {
-        const double spread = std::min(P.courseCents * .36, 740. / std::max(1., f1));
-        cents[0] = -.8 * spread; cents[1] = -.2 * spread; cents[2] = spread;
+        const double spread = std::min(P.courseCents * .08, 110. / std::max(1., f1));
+        cents[0] = -spread; cents[1] = 0; cents[2] = spread;
     }
     touch::Dice dice(c.dice);
     if (paired) {
@@ -574,7 +575,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const double windy = deeds ? s88m::log2(std::clamp(double(deeds->vent) / std::sqrt(std::max(.04, double(deeds->air))), .25, 6.)) : 0, stuffed = deeds ? double(deeds->weight) / 1000 : 0;
     // (the air in the box is heard under 160 Hz or so: there what the box answers to goes up with it. What lies in it holds the wood)
     const auto boxed = [&](double f) { const double low = 1 / (1 + s88m::pow(f / 165, 4)); return grid(P.H, f * s88m::exp2(-windy * low)) - grid(P.H, f) - stuffed * (2.2 * (1 - low) + 1.2); };
-    const double polar = s88m::pow(2.0, (qanun ? .21 : 1.) * polC / 1200);
+    // The qanun already has three detuned strings. Let the slower
+    // polarisation sustain each pitch without adding another pitch drift.
+    const double polar = qanun ? 1. : s88m::pow(2.0, polC / 1200);
     for (int k = 1; k <= mostN; ++k) {
         double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B)), held = 0;
         if (f > fMax) break;
@@ -652,7 +655,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             if (qanun && q != 1) {
                 // Keep the crossing time a fraction of one period as
                 // the courses shorten, avoiding a notch in the high register.
-                const double phase = 2 * PI * fq / f1 * (q == 0 ? .17 : -.24);
+                const double phase = 2 * PI * fq / f1 * (q == 0 ? .20 : -.20);
                 const double co = s88m::cos(phase), si = s88m::sin(phase);
                 real = hr * co - hi * si;
                 imag = hr * si + hi * co;
