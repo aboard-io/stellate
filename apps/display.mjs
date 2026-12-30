@@ -31,7 +31,9 @@ export function display(canvas, app, accent) {
     }
     label(26, 37, song.name.toUpperCase(), accent);
     label(640, 37, 'BAR 0' + (1 + Math.floor(step / 16)) + ' / 0' + song.sections[0].bars);
-    if (state.body) {
+    if (app.monitor?.(c, state, song, live, seconds, pcm, { label, box, disc, paper, accent, muted })) {
+      // The app rendered its signal path.
+    } else if (state.body) {
       const key = (live[0]?.n ?? -1) - 60;
       for (let i = 0; i < 13; i++) {
         const x = 76 + i * 50,

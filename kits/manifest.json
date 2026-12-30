@@ -396,7 +396,7 @@
     {"id": "trading-fours", "name": "Trading Fours", "group": "sample", "shell": "instrument", "about": "Play four bars on the keys. Hear the band answer your phrase."},
     {"id": "tiny-opera", "name": "A Very Small Opera", "group": "sample", "shell": "instrument", "about": "Write three lines and stage a miniature opera for three singing voices."},
     {"id": "playable-records", "name": "Playable Records", "group": "sample", "shell": "instrument", "about": "Remix the players and share a record that opens right on the mixing desk."},
-    {"id": "instrument-factory", "name": "Instrument Factory", "group": "sample", "shell": "instrument", "about": "Build a playable instrument from a striker, a vibrating body and a resonator."},
+    {"id": "instrument-factory", "name": "Instrument Factory", "group": "sample", "shell": "instrument", "about": "Pick two instruments, blend their voices and play them through a shared resonator and effects."},
     {"id": "foley-department", "name": "Foley Department", "group": "sample", "shell": "instrument", "about": "Drop a prop into a silent scene and score each collision."},
     { "id": "studio", "name": "Stellate Studio", "group": "suite", "shell": "daw", "about": "Full DAW with Classic, Phone, Map, and 3D Room shells." },
     { "id": "handwriting", "name": "Handwriting", "group": "suite", "shell": "instrument", "about": "First-class tactile chalk/slate/glass instrument driving EffectKit drawings and ModKit lanes." },

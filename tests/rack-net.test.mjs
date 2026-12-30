@@ -59,6 +59,10 @@ test('a rack as an effect: TRACK IN is the track it is on, its knobs are the ins
   const x = await make('let t = trackin(r, "TRACK IN")\ncords([[t.out, v.in1]])'); await mount(x); const s = clone(M.song), i = 0, dry = clone(s); // (track 1 plays a sine; the rack hangs on its insert)
   s.tracks[1].patch = window.S88.patch({}); s.tracks[1].patch.ops[0] = window.S88.op({ type: 'OSC', wave: 0 }); s.tracks[1].inserts = [Hosts.effectOf(M.song, i)]; dry.tracks[1].patch = clone(s.tracks[1].patch); dry.tracks[1].inserts = [];
   const sent = Hosts.expand(s); assert(sent.tracks[1].inserts[0].net); assert(!s.tracks[1].inserts[0].net); assert.deepEqual(Hosts.strip(clone(sent), s).tracks[1].inserts, s.tracks[1].inserts);
+  // Instrument Factory stores an inline body beside a compiled rack. Keep the inline graph.
+  const hybrid = clone(s);
+  hybrid.tracks[1].inserts.push({ type: 'USER', net: JSON.stringify({v:2, slots:[{unit:'body'}]}) });
+  assert.deepEqual(Hosts.strip(clone(Hosts.expand(hybrid)), hybrid).tracks[1].inserts, hybrid.tracks[1].inserts);
   const a = await heard(dry), b = await heard(s), off = clone(s); off.tracks[1].inserts[0].mix = 0; const c = await heard(off); const lev = q => rms(q.subarray(9600));
   assert(lev(a) > 0.01); assert(lev(b) > 0.2 * lev(a) && lev(b) < 1.5 * lev(a), 'wet ' + lev(b) + ' of ' + lev(a)); assert(Math.abs(pitchOf(b.subarray(9600)).hz - pitchOf(a.subarray(9600)).hz) < 1); assert(Math.abs(lev(c) / lev(a) - 1) < 0.01);
   const e = await engine(Hosts.expand(s)); e.call('noteOn', 1, 57, 110); e.play(0.5); e.call('noteOff', 1, 57); e.play(2); assert(rms(e.play(0.3)) < 1e-3, 'it ends');

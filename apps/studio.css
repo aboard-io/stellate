@@ -254,3 +254,84 @@ summary {
     height: 56px;
   }
 }
+.layers,
+.slot,
+.routing,
+.knobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.layers {
+  margin-bottom: 12px;
+}
+.slot {
+  background: #eae8dd;
+  border-radius: 8px;
+  border-inline-start: 5px solid var(--accent);
+  padding: 10px 14px;
+  grid-template-columns: 2fr 3fr;
+}
+.slot + .slot {
+  border-color: #308974;
+}
+.routing {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+#builder label {
+  font-size: 13px;
+  font-weight: 700;
+}
+#builder select {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  font: 500 15px system-ui;
+  background: #fffefa;
+  color: inherit;
+  border: var(--rule);
+  border-radius: 6px;
+  padding: 8px;
+}
+.knobs {
+  margin-top: 10px;
+}
+.knobs label {
+  text-transform: capitalize;
+}
+#panel .native {
+  margin: 0;
+  padding-top: 8px;
+}
+@media (max-width: 800px) {
+  .layers {
+    grid-template-columns: 1fr;
+  }
+  .routing {
+    grid-template-columns: 1fr 1fr;
+  }
+  .routing label:first-child {
+    grid-column: 1/-1;
+  }
+  .slot {
+    padding: 7px;
+  }
+  #builder select {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+}
+.monitor {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+}
+.monitor #steps button {
+  min-width: 0;
+}
+@media (max-width: 800px), (max-height: 670px) {
+  .monitor {
+    position: static;
+  }
+}

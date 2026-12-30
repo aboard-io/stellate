@@ -29,7 +29,14 @@ export function build({ root, out }) {
     for (const file of fs.readdirSync(path.join(root, 'apps'), { recursive: true, encoding: 'utf8' })) {
       if (/\.(css|html|mjs|json)$/.test(file)) copy(path.join('apps', file));
     }
-    for (const file of ['ui/presets/patches.json', 'ui/s88engine.wasm', 'ui/genres.json']) copy(file);
+    for (const file of [
+      'ui/presets/patches.json',
+      'ui/presets/inserts.json',
+      'ui/kit/instrument-specs.js',
+      'ui/s88engine.wasm',
+      'ui/genres.json',
+    ])
+      copy(file);
     fs.writeFileSync(path.join(stage, 'index.html'), '<meta http-equiv="refresh" content="0; url=apps/">');
     const built = web({ root, out: path.join(stage, 'daw') });
     fs.rmSync(out, { recursive: true, force: true });

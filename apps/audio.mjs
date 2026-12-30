@@ -18,11 +18,11 @@ export function audioSession(session) {
     if (error) task.reject(new Error(error));
     else task.resolve(channels);
   };
-  function render(project, key) {
+  function render(project, key, velocity) {
     return new Promise((resolve, reject) => {
       const id = ++serial;
       pending.set(id, { resolve, reject });
-      worker.postMessage({ id, project, key });
+      worker.postMessage({ id, project, key, velocity });
     });
   }
   function unlock() {

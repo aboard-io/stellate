@@ -281,3 +281,10 @@ projectApp.edit({steps:2});
 // @ts-expect-error pitch accepts floating-point PCM
 pitch(new Uint8Array(1024),48000);
 projectApp.dispose();
+
+import { loadWorkshop } from 'stellate88/instrument-kit';
+const workshop = await loadWorkshop();
+const pairing = workshop.combine(workshop.layer('FM bell'), workshop.layer('Soprano, sung'), {resonator:'Plate'});
+pairing.map(track => track.inserts);
+// @ts-expect-error the resonator must be an engine body
+workshop.combine(pairing[0]!, undefined, {resonator:'unknown'});

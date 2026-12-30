@@ -18,7 +18,8 @@ function save(name, bytes) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
-function accepts(app, s) {
+function accepts(app, state) {
+  const s = { ...app.defaults, ...state };
   if (!integer(s.bpm, 60, 180) || Object.keys(s).length !== Object.keys(app.initial).length) return false;
   for (const [k, value] of Object.entries(app.initial)) {
     if (k === 'bpm') continue;
@@ -45,7 +46,7 @@ function accepts(app, s) {
     } else if (
       typeof v !== 'string' ||
       v.length > 64 ||
-      !(k.startsWith('line') || app.choices?.[k]?.includes(v))
+      !(k.startsWith('line') || k === 'lyrics' || app.choices?.[k]?.includes(v))
     )
       return false;
   }
@@ -78,6 +79,7 @@ async function mount() {
     <button id="save">Save</button><button id="load">Load</button><input hidden type="file" accept=".json" id="file">
     <button id="daw">Open in DAW ↗</button></header>
     <h1>${manifest.title}</h1><p>${manifest.about}</p>
+    <div id="builder"></div>
     <div class="desk"><section><canvas width="800" height="400" aria-label="Playback monitor"></canvas>
     <div class="transport"><button id="play">▶ Play</button><label>Tempo <input id="tempo" type="number" min="60" max="180"> BPM</label><span role="status">Ready</span></div></section>
     <section id="panel"></section></div>
@@ -88,8 +90,17 @@ async function mount() {
         : ''
     }
     ${app.source ? '<div class="row"><b>Sequence</b>Choose a key, then tap a step to place it or remove it.</div><div id="steps"></div>' : ''}
-    <footer><button id="wav">↓ WAV</button><button id="mid">↓ MIDI</button>${app.source ? '<button id="spl">↓ Instrument SPL</button>' : ''}
-    <button id="reset">Reset</button></footer><details><summary>Sheet music</summary><div id="score"></div></details>`;
+    <footer><button id="wav">↓ WAV</button><button id="mid">↓ MIDI</button>${app.source ? '<button id="spl">↓ A · Instrument SPL</button>' : ''}
+    <button id="reset">Reset</button></footer><details id="sheet"><summary>Sheet music</summary><div id="score"></div></details>`;
+  if (app.builder) {
+    // Keep the playable keys next to the monitor even with two long control panels.
+    const left = $('canvas').parentElement;
+    left.classList.add('monitor');
+    for (const id of ['keys', 'steps']) {
+      const element = $('#' + id);
+      left.append(element.previousElementSibling, element);
+    }
+  }
   const draw = display($('canvas'), app, color);
   let editing = false;
   let project,
@@ -98,7 +109,9 @@ async function mount() {
     playing = false,
     capture,
     frame;
-  const change = (key, value) => session.edit({ ...session.state, [key]: value });
+  const current = () => ({ ...app.defaults, ...session.state });
+  const change = (key, value) =>
+    session.edit(app.update ? app.update(current(), key, value) : { ...current(), [key]: value });
   function stop() {
     generation++;
     cancelAnimationFrame(frame);
@@ -111,13 +124,13 @@ async function mount() {
     }
     $('#play').textContent = '▶ Play';
     status('Ready');
-    if (project) draw(session.state, project);
+    if (project) draw(current(), project);
   }
   async function play() {
     stop();
     playing = true;
     const id = generation,
-      state = session.state;
+      state = current();
     $('#play').textContent = '■ Stop';
     status('Rendering…');
     await audio.unlock();
@@ -134,9 +147,14 @@ async function mount() {
     }
     tick();
   }
-  function render(s) {
+  function render(state) {
+    const s = { ...app.defaults, ...state };
     stop();
     project = app.project(s);
+    if (app.builder && !editing) {
+      $('#builder').innerHTML = app.builder(s);
+      $('#spl').hidden = !app.source(s);
+    }
     const panel = $('#panel');
     if (!editing)
       panel.innerHTML = app.panel(s, {
@@ -157,7 +175,7 @@ async function mount() {
         )
         .join('');
     draw(s, project);
-    if ($('details').open) score();
+    if ($('#sheet').open) score();
   }
   function score() {
     const target = $('#score');
@@ -174,8 +192,8 @@ async function mount() {
       );
     }
   }
-  $('details').ontoggle = () => {
-    if ($('details').open) score();
+  $('#sheet').ontoggle = () => {
+    if ($('#sheet').open) score();
   };
   async function strike(n, velocity = 100) {
     if (n < 36 || n > 96) return;
@@ -190,7 +208,7 @@ async function mount() {
         el.setAttribute('aria-pressed', String(+el.dataset.key === selected));
     }
     await audio.unlock();
-    audio.play(await audio.render(project, n), true);
+    audio.play(await audio.render(project, n, velocity), true);
   }
   async function record() {
     if (capture) return stop();
@@ -233,12 +251,9 @@ async function mount() {
     mid: () =>
       save(
         filename + '.mid',
-        midi(
-          project.tracks.flatMap((t) => t.patterns[0].notes),
-          project.bpm,
-        ),
+        midi(app.performance?.(project) ?? project.tracks.flatMap((t) => t.patterns[0].notes), project.bpm),
       ),
-    spl: () => save(filename + '.spl', app.source(session.state)),
+    spl: () => save(filename + '.spl', app.source(current())),
     share: async () => {
       const url = location.href.split('#')[0] + '#record=' + encodeURIComponent(session.save());
       try {
@@ -296,7 +311,7 @@ async function mount() {
       }
       if (t.id === 'tempo') change('bpm', Math.min(180, Math.max(60, Math.round(+t.value))));
       if (t.dataset.edit) {
-        editing = true;
+        editing = t.tagName !== 'SELECT';
         try {
           change(t.dataset.edit, t.type === 'range' ? +t.value : t.value);
         } finally {

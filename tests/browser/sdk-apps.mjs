@@ -40,9 +40,24 @@ try {
       await p.click('[data-step="1"]');
       await p.reload();
       assert.equal(await p.innerText('[data-step="1"]'), 'D');
+      const select = (key, value) => p.selectOption('[data-edit="' + key + '"]', value);
+      await select('recipe', 'Glass orchestra');
+      await p.click('#play');
+      await p.getByText('Playing', { exact: true }).waitFor();
+      await p.click('#play');
+      await select('recipe', 'Singing cello');
+      await p.locator('[data-edit=dial0]').press('ArrowRight');
+      await p.reload();
+      assert.equal(await p.inputValue('[data-edit=dial0]'), '51');
+      assert.equal(await p.inputValue('[data-edit=b]'), 'Soprano, sung');
+      assert.equal(await p.inputValue('[data-edit=resonator]'), 'String');
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await p.click('#daw');
       await p.waitForURL('**/daw/**');
-      await p.getByText('Pick · Wood bar', { exact: true }).first().waitFor({ state: 'attached' });
+      for (const name of ['Cello, model', 'Soprano, sung'])
+        await p.getByText(name, { exact: true }).first().waitFor({ state: 'attached' });
+      const body = await p.evaluate(() => window.S88.song.tracks[0].inserts[0].net);
+      assert.equal(JSON.parse(body).slots[0].unit, 'body');
     } else if (link.includes('trading-fours')) {
       await p.fill('#tempo', '180');
       await p.press('#tempo', 'Enter');
