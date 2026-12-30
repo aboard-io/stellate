@@ -150,7 +150,7 @@ function modelLab(box) {
       M.flush?.();
       return g.heard(t, pitch, velocity, 1400);
     },
-    close: () => U.toSounds(t),
+    replaceLabel: msg('dev-replace'), close: () => U.toSounds(t),
     source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
   view.labKey = key;
