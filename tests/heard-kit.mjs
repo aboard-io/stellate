@@ -1,13 +1,16 @@
 // The keys sent by the shipping engine, compared with both readings of the page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { M, clone } from './hosts-kit.mjs';
 const require = createRequire(import.meta.url);
 require('../ui/export-core.js');
 const { S88Export: X } = window;
-const e = await X.openEngine(require('../ui/s88engine.js'), {
-  program: readFileSync(new URL('../ui/s88engine.wasm', import.meta.url))
+const base = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(new URL('../ui/', import.meta.url)), 's88engine');
+const e = await X.openEngine(require(base + '.js'), {
+  program: readFileSync(base + '.wasm')
 }, 48000);
 const I = { deg:'I', q:'MAJ', beats:4 }, V = {...I,deg:'V'}, IV = {...I,deg:'IV'};
 const equal = n => ({name:n+' EQUAL',scale:Array.from({length:n},(_,i)=>1200*(i+1)/n),root:60});

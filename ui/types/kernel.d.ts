@@ -675,7 +675,7 @@ interface S88SungApi {
   time(list: readonly SungNote[], i: number, from: number | null | undefined, to: number | null | undefined, all: number, least?: number): SungNote[];
   shift(list: readonly SungNote[], idx: Iterable<number>, by: number, all: number): SungNote[];
   quantise(list: readonly SungNote[], idx: Iterable<number>, line: (frame: number) => number, amount: number, all: number, least?: number): SungNote[];
-  split(list: readonly SungNote[], i: number, at: number, middle?: ((a: number, b: number) => number | null) | null, least?: number): SungNote[];
+  split(list: readonly SungNote[], i: number, at: number, middle?: ((a: number, b: number) => number | null) | null, least?: number): readonly SungNote[];
   sungAt(n: SungNote, f: number): number;
   join(list: readonly SungNote[], idx: Iterable<number>, middle?: ((a: number, b: number) => number | null) | null): SungNote[];
   remove(list: readonly SungNote[], idx: Iterable<number>): SungNote[];
