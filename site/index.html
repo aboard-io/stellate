@@ -31,19 +31,202 @@
 <section class="wrap" id="film" aria-label="Stellate 88 film">
 <div class="screen">
 <video playsinline preload="none" controls poster="media/cover.webp" aria-label="A tour of Stellate 88 set to Mozart’s Rondo alla turca" src="media/stellate.mp4"></video>
-<button class="poster" hidden aria-label="Play the Stellate 88 film"><span class="eyebrow">Stellate 88 &nbsp; / &nbsp; In motion &nbsp; / &nbsp; 0:53</span><strong>Mozart meets<br>the machines<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
+<button class="poster" hidden aria-label="Play the Stellate 88 film"><span class="eyebrow">Stellate 88 &nbsp; / &nbsp; In motion &nbsp; / &nbsp; 2:37</span><strong>Mozart meets<br>the machines<span>.</span></strong><span class="circle"><svg aria-hidden="true"><use href="#play"/></svg></span></button>
 </div>
-<details><summary>About the film and soundtrack</summary><p>We opened Mozart’s <i>Rondo alla turca</i> in Stellate, followed both hands in notation and changed the sound from piano to modeled tines, FM bells and harpsichord. Listen for the delayed notes. The film cuts to separate projects in the Room, Drone Lab, Stellate 85 and Stoats while Mozart plays on.</p><p>Music from the public-domain <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">Mutopia score</a>, encoded by Rune Zedeler and Chris Sawer. Audio rendered in Stellate 88.</p></details>
+<div class="cues" hidden>
+<div class="chapters" role="group" aria-label="Film chapters">
+<button data-time="0">Start</button>
+<button data-time="16.96">Genres</button>
+<button data-time="24.56">Lessons</button>
+<button data-time="32.2">Filter</button>
+<button data-time="39.84">Delay</button>
+<button data-time="47.44">Build</button>
+<button data-time="60.7">Drop + singer</button>
+<button data-time="77.92">The Room</button>
+<button data-time="108.4">Stoats</button>
+<button data-time="112.2">Drone Lab</button>
+</div>
+<label>Hear a GM sound
+<select aria-label="Jump to a General MIDI sound in the film">
+<option value="">Choose from 128 sounds</option>
+<optgroup label="Piano">
+  <option value="1.72">001 · Acoustic Grand Piano</option>
+  <option value="139.80">002 · Bright Acoustic Piano</option>
+  <option value="125.52">003 · Electric Grand Piano</option>
+  <option value="111.24">004 · Honky-Tonk Piano</option>
+  <option value="96.96">005 · Electric Piano 1</option>
+  <option value="82.68">006 · Electric Piano 2</option>
+  <option value="53.16">007 · Harpsichord</option>
+  <option value="23.64">008 · Clavi</option>
+</optgroup>
+<optgroup label="Chromatic Percussion">
+  <option value="9.32">009 · Celesta</option>
+  <option value="147.44">010 · Glockenspiel</option>
+  <option value="133.16">011 · Music Box</option>
+  <option value="118.88">012 · Vibraphone</option>
+  <option value="104.56">013 · Marimba</option>
+  <option value="90.28">014 · Xylophone</option>
+  <option value="60.76">015 · Tubular Bells</option>
+  <option value="31.24">016 · Dulcimer</option>
+</optgroup>
+<optgroup label="Organ">
+  <option value="16.96">017 · Drawbar Organ</option>
+  <option value="2.68">018 · Percussive Organ</option>
+  <option value="140.76">019 · Rock Organ</option>
+  <option value="126.48">020 · Church Organ</option>
+  <option value="112.20">021 · Reed Organ</option>
+  <option value="97.92">022 · Accordion</option>
+  <option value="83.64">023 · Harmonica</option>
+  <option value="54.12">024 · Tango Accordion</option>
+</optgroup>
+<optgroup label="Guitar">
+  <option value="24.56">025 · Acoustic Guitar (Nylon)</option>
+  <option value="10.28">026 · Acoustic Guitar (Steel)</option>
+  <option value="148.40">027 · Electric Guitar (Jazz)</option>
+  <option value="134.12">028 · Electric Guitar (Clean)</option>
+  <option value="119.80">029 · Electric Guitar (Muted)</option>
+  <option value="105.52">030 · Overdriven Guitar</option>
+  <option value="91.24">031 · Distortion Guitar</option>
+  <option value="61.72">032 · Guitar Harmonics</option>
+</optgroup>
+<optgroup label="Bass">
+  <option value="47.44">033 · Acoustic Bass</option>
+  <option value="17.92">034 · Electric Bass (Finger)</option>
+  <option value="3.64">035 · Electric Bass (Pick)</option>
+  <option value="141.72">036 · Fretless Bass</option>
+  <option value="127.44">037 · Slap Bass 1</option>
+  <option value="113.16">038 · Slap Bass 2</option>
+  <option value="98.88">039 · Synth Bass 1</option>
+  <option value="84.56">040 · Synth Bass 2</option>
+</optgroup>
+<optgroup label="Strings">
+  <option value="55.04">041 · Violin</option>
+  <option value="25.52">042 · Viola</option>
+  <option value="11.24">043 · Cello</option>
+  <option value="149.32">044 · Contrabass</option>
+  <option value="135.04">045 · Tremolo Strings</option>
+  <option value="120.76">046 · Pizzicato Strings</option>
+  <option value="106.48">047 · Orchestral Harp</option>
+  <option value="92.20">048 · Timpani</option>
+</optgroup>
+<optgroup label="Ensemble">
+  <option value="77.92">049 · String Ensemble 1</option>
+  <option value="48.40">050 · String Ensemble 2</option>
+  <option value="18.88">051 · Synth Strings 1</option>
+  <option value="4.56">052 · Synth Strings 2</option>
+  <option value="142.68">053 · Choir Aahs</option>
+  <option value="128.40">054 · Voice Oohs</option>
+  <option value="114.12">055 · Synth Voice</option>
+  <option value="99.80">056 · Orchestra Hit</option>
+</optgroup>
+<optgroup label="Brass">
+  <option value="85.52">057 · Trumpet</option>
+  <option value="56.00">058 · Trombone</option>
+  <option value="26.48">059 · Tuba</option>
+  <option value="12.20">060 · Muted Trumpet</option>
+  <option value="150.28">061 · French Horn</option>
+  <option value="136.00">062 · Brass Section</option>
+  <option value="121.72">063 · Synth Brass 1</option>
+  <option value="107.44">064 · Synth Brass 2</option>
+</optgroup>
+<optgroup label="Reed">
+  <option value="93.16">065 · Soprano Sax</option>
+  <option value="78.88">066 · Alto Sax</option>
+  <option value="49.32">067 · Tenor Sax</option>
+  <option value="19.80">068 · Baritone Sax</option>
+  <option value="5.52">069 · Oboe</option>
+  <option value="143.64">070 · English Horn</option>
+  <option value="129.32">071 · Bassoon</option>
+  <option value="115.04">072 · Clarinet</option>
+</optgroup>
+<optgroup label="Pipe">
+  <option value="100.76">073 · Piccolo</option>
+  <option value="86.48">074 · Flute</option>
+  <option value="56.96">075 · Recorder</option>
+  <option value="27.44">076 · Pan Flute</option>
+  <option value="13.16">077 · Blown Bottle</option>
+  <option value="151.24">078 · Shakuhachi</option>
+  <option value="136.96">079 · Whistle</option>
+  <option value="122.68">080 · Ocarina</option>
+</optgroup>
+<optgroup label="Synth Lead">
+  <option value="108.40">081 · Lead 1 (Square)</option>
+  <option value="94.12">082 · Lead 2 (Sawtooth)</option>
+  <option value="79.80">083 · Lead 3 (Calliope)</option>
+  <option value="50.28">084 · Lead 4 (Chiff)</option>
+  <option value="20.76">085 · Lead 5 (Charang)</option>
+  <option value="6.48">086 · Lead 6 (Voice)</option>
+  <option value="144.56">087 · Lead 7 (Fifths)</option>
+  <option value="130.28">088 · Lead 8 (Bass + Lead)</option>
+</optgroup>
+<optgroup label="Synth Pad">
+  <option value="116.00">089 · Pad 1 (New Age)</option>
+  <option value="101.72">090 · Pad 2 (Warm)</option>
+  <option value="87.44">091 · Pad 3 (Polysynth)</option>
+  <option value="57.92">092 · Pad 4 (Choir)</option>
+  <option value="28.40">093 · Pad 5 (Bowed)</option>
+  <option value="14.12">094 · Pad 6 (Metallic)</option>
+  <option value="152.20">095 · Pad 7 (Halo)</option>
+  <option value="137.92">096 · Pad 8 (Sweep)</option>
+</optgroup>
+<optgroup label="Synth Effects">
+  <option value="123.64">097 · FX 1 (Rain)</option>
+  <option value="109.32">098 · FX 2 (Soundtrack)</option>
+  <option value="95.04">099 · FX 3 (Crystal)</option>
+  <option value="80.76">100 · FX 4 (Atmosphere)</option>
+  <option value="51.24">101 · FX 5 (Brightness)</option>
+  <option value="21.72">102 · FX 6 (Goblins)</option>
+  <option value="7.44">103 · FX 7 (Echoes)</option>
+  <option value="145.52">104 · FX 8 (Sci-Fi)</option>
+</optgroup>
+<optgroup label="Ethnic">
+  <option value="131.24">105 · Sitar</option>
+  <option value="116.96">106 · Banjo</option>
+  <option value="102.68">107 · Shamisen</option>
+  <option value="88.40">108 · Koto</option>
+  <option value="58.88">109 · Kalimba</option>
+  <option value="29.32">110 · Bag Pipe</option>
+  <option value="15.04">111 · Fiddle</option>
+  <option value="153.16">112 · Shanai</option>
+</optgroup>
+<optgroup label="Percussive">
+  <option value="138.88">113 · Tinkle Bell</option>
+  <option value="124.56">114 · Agogo</option>
+  <option value="110.28">115 · Steel Drums</option>
+  <option value="96.00">116 · Woodblock</option>
+  <option value="81.72">117 · Taiko Drum</option>
+  <option value="52.20">118 · Melodic Tom</option>
+  <option value="22.68">119 · Synth Drum</option>
+  <option value="8.40">120 · Reverse Cymbal</option>
+</optgroup>
+<optgroup label="Sound Effects">
+  <option value="146.48">121 · Guitar Fret Noise</option>
+  <option value="132.20">122 · Breath Noise</option>
+  <option value="117.92">123 · Seashore</option>
+  <option value="103.64">124 · Bird Tweet</option>
+  <option value="89.32">125 · Telephone Ring</option>
+  <option value="59.80">126 · Helicopter</option>
+  <option value="30.28">127 · Applause</option>
+  <option value="16.00">128 · Gunshot</option>
+</optgroup>
+</select></label>
+</div>
+<details><summary>About the film and soundtrack</summary><p>Mozart’s <i>Rondo alla turca</i> runs through all 128 General MIDI programs. Watch the sound strip at the bottom of the film. Each square lights up as a new program takes the melody. Choose a sound above to jump to its entrance.</p>
+<p>Listen for the cutoff sweep in Filter Lab and the echoes in Delay Lab, recorded live with the controls. The snare roll leads into an original vocal break sung by Stellate’s soprano. The illustrated singer moves to the recorded voice. The beat, bass and animation were made for the film.</p>
+<p>Music from the public-domain <a href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108">Mutopia score</a>, encoded by Rune Zedeler and Chris Sawer. Instrument and vocal renders by Stellate 88. GM samples from FluidR3 by Frank Wen.</p></details>
 </section>
 <section class="wrap section" id="tour">
 <div class="eyebrow">Studio tour</div><h2>Inside Stellate<span>.</span></h2>
 <div class="gallery">
 <div class="picker">
 <button data-shot="arrange" aria-pressed="true">Arrange<span>Record a take, move clips and mix tracks while the song plays.</span></button>
+<button data-shot="genres" aria-pressed="false">Genres<span>Pick from 540 genres. Move the slider to hear two styles meet.</span></button>
+<button data-shot="drop" aria-pressed="false">Tutorials<span>Build a club track step by step, from the first kick to the drop.</span></button>
 <button data-shot="score" aria-pressed="false">Notation<span>Follow both hands through a score. Edit the notes on the staff.</span></button>
 <button data-shot="room" aria-pressed="false">The Room<span>Put instruments in a 3D space. Move the microphone and hear the room change.</span></button>
 <button data-shot="model" aria-pressed="false">Model Lab<span>Adjust the hammer on a tine piano and listen to the attack change.</span></button>
 <button data-shot="effects" aria-pressed="false">Effects<span>Set the space between echoes and feed them back into Delay Lab.</span></button>
+<button data-shot="vox" aria-pressed="false">Singer<span>Put words on notes and choose a singing voice for the part.</span></button>
 <button data-shot="drone" aria-pressed="false">Drone Lab<span>Turn clockwork wheels to shape a sound that keeps evolving.</span></button>
 <button data-shot="stoats" aria-pressed="false">Stoats<span>Learn rhythm by guiding a band of stoats through a drum pattern.</span></button>
 </div>
@@ -54,7 +237,7 @@
 <section class="wrap section" id="features">
 <div class="eyebrow">Features</div><h2>From one note to a whole show<span>.</span></h2>
 <ul class="features">
-<li><h3>Write a song</h3>Start with a blank track or explore hundreds of genres. Build patterns, add chords and arrange sections.</li>
+<li><h3>Write a song</h3>Start with a blank track or explore 540 genres. Build patterns, add chords and arrange sections.</li>
 <li><h3>Design a sound</h3>Patch a modular rack, shape an oscillator or change how a modeled string responds to a bow.</li>
 <li><h3>Build a machine</h3>Let a turning gear drive a drumstick. Roll marbles into instruments and turn collisions into rhythms.</li>
 <li><h3>Record and mix</h3>Bring in audio and MIDI. Automate effects, balance buses and export a stereo mix or separate stems.</li>

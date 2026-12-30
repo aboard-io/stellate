@@ -12,6 +12,14 @@ When the native downloads are published, replace the three availability entries 
 
 ## Media
 
-The lead image is an original Blender illustration. The seven gallery images are app captures. The film, *Mozart meets the machines*, is 53 seconds long, 1280 × 720 at 25 fps, with stereo AAC audio. The visible text is part of the film.
+The lead image is an original Blender illustration. The ten gallery images are app captures. The film, *Mozart meets the machines*, runs 2 minutes 37 seconds at 1280 × 720, 25 fps with stereo AAC audio. It loads on demand. Titles, the instrument strip and the singer’s lyrics are part of the film.
 
-The three audio exports use the [included public-domain Mozart score](../ui/spl/scores/mozart-alla-turca.spl) at its original 126 BPM. The Mutopia score credit is under the film. The first passage uses the score's own piano sounds. The second uses Tine piano, model on both hands. The third layers Bell piano, FM and Double harpsichord with Delay Lab on the right hand, plus the original piano. The last cadence comes from the closing bars. Other projects shown during the tour are separate screen recordings.
+The melody comes from the [included public-domain Mozart score](../ui/spl/scores/mozart-alla-turca.spl) at 126 BPM. Each of Stellate’s 128 GM card programs takes the right hand for two beats. The left hand stays on piano. The GM card uses FluidR3 by Frank Wen. The Mutopia score credit is under the player.
+
+The Filter Lab and Delay Lab passages use the live output captured during the on-screen adjustments. The first drop introduces an original vocal break. The soprano was rendered by Stellate’s Singer, and the illustrated singer’s mouth follows that recording. The beat, bass, builds, final mix and animation were produced separately for the film. The other studios show separate projects over the soundtrack.
+
+## Keeping the player in sync
+
+The chapter buttons and instrument selector in [index.html](../site/index.html) seek in seconds. Update them and the poster duration if the film changes. The number beside each GM name is the program number, while the counter at the right shows how many programs have played.
+
+For this cut the melody starts at 1.72 seconds. Each successive sound advances 17 places through the 128-program bank, wrapping around. The two eight-bar breaks come after sounds 32 and 48. Program entrance times are rounded to the nearest video frame.

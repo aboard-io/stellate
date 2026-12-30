@@ -45,3 +45,20 @@ shot.parentElement.onclick = () => {
   viewer.showModal();
 };
 viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+
+// Cues are seconds in the published cut. Seek on the user gesture for mobile playback.
+const cues = document.querySelector('.cues');
+cues.hidden = false;
+function jump(seconds) {
+  film.currentTime = Number(seconds);
+  watch();
+  film.scrollIntoView({ block: 'center' });
+}
+for (const chapter of cues.querySelectorAll('button')) {
+  chapter.onclick = () => jump(chapter.dataset.time);
+}
+const program = cues.querySelector('select');
+program.onchange = () => {
+  if (program.value) jump(program.value);
+  program.value = '';
+};

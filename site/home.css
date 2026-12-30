@@ -106,3 +106,10 @@ footer .brand { font-size:22px }
  .small { padding:0 8px; font-size:12px } .menu { width:32px }
  .actions .button { font-size:13px; padding:0 8px; gap:5px }
 }
+.cues:not([hidden]),.chapters,.cues label { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.cues:not([hidden]) { justify-content:space-between; margin:20px 0; gap:16px }
+.chapters button,.cues select { padding:10px 12px; border-radius:6px; border:1px solid var(--rule); background:transparent; color:var(--ink); font-weight:500; cursor:pointer }
+.chapters button { font-size:15px }
+.chapters button:hover,.chapters button:focus-visible { background:var(--ink); color:white }
+.cues label { font-size:15px; font-weight:600 }
+.cues select { background:white; font:inherit; font-weight:400; max-width:100% }
