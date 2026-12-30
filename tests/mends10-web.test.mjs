@@ -29,7 +29,16 @@ test('4 render loads its own cards and retries a miss',async()=>{
 test('4 offline and export pass the rendered song',()=>{
   assert.match(block('async function offline','// A read-only'),/exportRoms\(song\)/);
   assert.match(read('kit/fx-face'),/offline\(rate,\s*song\)/);
-  assert.equal(read('export-page').match(/exportRoms\(job.song\)/g)?.length,3);
+  const page=read('export-page');
+  /** @param {string} name */
+  const fn=name=>{
+    const start=page.indexOf('async function '+name+'('),end=page.indexOf('\n}',start);
+    assert(start>=0 && end>start,name);
+    return page.slice(start,end);
+  };
+  for(const name of ['listenWorker','renderJob']) assert.match(fn(name),/await [^\n]*root\.S88Web\.exportRoms\(job\.song\)/);
+  for(const name of ['printTake','run']) assert.match(fn(name),/await renderJob\(job,/);
+  assert.equal(page.match(/exportRoms\(job\.song\)/g)?.length,2);
 });
 test('18 audition then choose uses one fetch',async()=>{
   const b=backend();await b.net(b.M.singerFile(3));
@@ -75,23 +84,28 @@ test('22 the Map opens the fitted panel',()=>{
   const work=Function('g','S',`
     const Places={meaning:()=>({tab:'sound',t:0})},Where={cards(){}};
     const mapped=()=>true,shows=()=>true,body=(_,f)=>f();
-    const pane=()=>({classList:{toggle(){}}}),h=()=>({replaceChildren(){}});
+    const pane=()=>({classList:{toggle(){}},querySelector:()=>null}),h=()=>({replaceChildren(){}});
     ${src.slice(start,src.indexOf('\n}',start)+2)}
-    return work;`)({TR:{midiInto:()=>-1},DV:{draw:()=>true},work:()=>false},
+    return work;`)({U:{},TR:{midiInto:()=>-1},DV:{draw:()=>true},work:()=>false},
       ()=>({tracks:[{patch:{instrument:{id:'flute'}}}]}));
   assert.equal(work({append(){},classList:{toggle(){}}},{id:'sound'}),true);
 });
-test('15 Undo drops the selected pattern note before repainting',()=>{
+test('15 Undo and Redo drop Canvas selections before repainting',()=>{
   const src=read('handwriting-sheet'),start=src.indexOf('function listen(why, ops');
   const listen=Function(`
-    const hand={},paperOverlay=null,fresh=false,settle=()=>{},changed=()=>{};
+    const hand={},paperOverlay=null,fresh=false,mentioned=false,K={localCopy:()=>false};
     const root={S88Doc:{whos:()=>tracks}}, A={audition:{holds:()=>true}};
-    const ink=()=>({strokes:[]});
-    let selNote={at:0,n:60}, tracks=[], trial, sel=[];
-    ${src.slice(start,src.indexOf('  function start()',start))}
-    return why=>{listen(why,[]);return selNote;};`)();
-  assert(listen('played'));
-  assert.equal(listen('undo'),null);
+    const ink=()=>({strokes:[{}]}),refreshTracks=()=>{};
+    let tracks=[],sel,notePick,beforePaint;
+    const settle=()=>{beforePaint=[sel,notePick];};
+    ${src.slice(start,src.indexOf('  function start(',start))}
+    return why=>{
+      sel=[0]; notePick={bar:0}; beforePaint=null;
+      listen(why,[]);
+      return [sel,notePick,beforePaint];
+    };`)();
+  assert.deepEqual(listen('played'),[[0],{bar:0},null]);
+  for(const why of ['undo','redo']) assert.deepEqual(listen(why),[[],null,[[],null]]);
 });
 test('a cold export gathers cards from both slots, nested pads and program changes', async () => {
   const b=backend();
