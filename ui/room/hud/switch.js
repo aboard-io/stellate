@@ -11,6 +11,7 @@ const BAKELITE_BAT = [0.022, 0.023, 0.027];
 const BRASS = [0.84, 0.64, 0.30];
 const LAMP_OFF = [0.06, 0.055, 0.05];
 const SHADOW_COL = [0.014, 0.015, 0.018];
+const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
 
 /**
  * @param {HudRect} rect
@@ -97,7 +98,7 @@ function paintLabel(ctx, rect, pal, opts) {
   ctx.textAlign = 'right';
   ctx.font = `700 11px ${L.FONT_FAMILY}`;
   ctx.fillStyle = opts.on ? orange : muted;
-  ctx.fillText(opts.on ? 'ON' : 'OFF', x + w - 82, y + h * 0.5);
+  ctx.fillText(msg(opts.on ? 'hud-switch-on' : 'hud-switch-off'), x + w - 82, y + h * 0.5);
 }
 
 root.S88HudSwitch = { hit, emit3d, paintLabel };

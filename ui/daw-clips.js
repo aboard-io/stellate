@@ -3,7 +3,15 @@
 //   draw(ctx, t, i, w, h, ink)   clip I of row T, over a picture W wide
 (function () {
 'use strict';
-const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, msg = window.S88L10n.t, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const U = {
+  db: (/** @type {number} */ v) => window.S88Units ? window.S88Units.db(v) : msg('unit-db', { value: v }),
+  st: (/** @type {number} */ v) => window.S88Units ? window.S88Units.semitones(v) : msg('unit-semitones', { value: v }),
+  ms: (/** @type {number} */ v) => window.S88Units ? window.S88Units.ms(v) : msg('unit-ms', { value: v }),
+  sec: (/** @type {number} */ v) => window.S88Units ? window.S88Units.seconds(v, { places: 3 }) : msg('unit-seconds', { value: v.toFixed(3) }),
+  pct: (/** @type {number} */ v) => window.S88Units ? window.S88Units.percent(v) : window.S88L10n.percent(v),
+  num: (/** @type {number} */ v) => window.S88Units ? window.S88Units.number(v) : window.S88L10n.number(v),
+};
 const T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
 // (all that comes in one frame is drawn together, for it is the whole song that is drawn again)
@@ -77,9 +85,9 @@ async function playSlice(c,G,a,b) {
   for(let i=0;i<length;) {
     const part=await TK.part(c.media,Math.floor((start+i)/65536));
     if(id!==audition) return;
-    if(!part) throw Error('This recording is missing');
+    if(!part) throw Error(msg('clip-editor-missing'));
     const off=(start+i)%65536, n=Math.min(length-i,part.length/2-off);
-    if(n<=0) throw Error('This recording is missing');
+    if(n<=0) throw Error(msg('clip-editor-missing'));
     for(let ch=0;ch<2;ch++) {
       const out=buf.getChannelData(ch);
       for(let j=0;j<n;j++) out[c.rev?length-1-i-j:i+j]=part[2*(off+j)+ch]??0;
@@ -104,7 +112,7 @@ async function editor(body,g,t,room=false) {
   const root=h('div',{class:'wave-editor'});
   body.replaceChildren(root);
   const fail=(/** @type {unknown} */ e)=>g.say(e instanceof Error ? e.message : String(e));
-  if(!initial||!TK.info(initial.media)) {root.textContent='Waiting for the recording…';return;}
+  if(!initial||!TK.info(initial.media)) {root.textContent=msg('clip-editor-waiting');return;}
   let c=initial;
   try {await window.S88Rooms?.need('kit/wave-view.js','kit/wave-view.css');}
   catch(e) {return fail(e);}
@@ -113,17 +121,17 @@ async function editor(body,g,t,room=false) {
   const key=[t,k,c.media,G.from,G.len,c.rev||0].join('/');
   const view=hand?.media===c.media && hand.view.source.frames===G.all?hand.view:new window.S88WaveView({frames:G.all,read:async i=>(await TK.part(c.media,i))||new Float32Array()});
   const same=hand?.t===t && hand.media===c.media;
-  if(!hand || hand.key!==key || hand.view!==view) hand={key,view,t,media:c.media,a:0,b:0,start:0,span:G.len,mode:same && hand?hand.mode:'Edit',snap:same && hand?hand.snap:'Free',sens:same && hand?hand.sens:50,help:same && hand?hand.help:false};
+  if(!hand || hand.key!==key || hand.view!==view) hand={key,view,t,media:c.media,a:0,b:0,start:0,span:G.len,mode:same && hand?hand.mode:'edit',snap:same && hand?hand.snap:'free',sens:same && hand?hand.sens:50,help:same && hand?hand.help:false};
   const u=hand, source=(/** @type {number} */ f)=>G.from+(c.rev?G.len-f:f), offset=(/** @type {number} */ f)=>c.rev?G.from+G.len-f:f-G.from;
   const a=()=>Math.min(u.a,u.b), b=()=>Math.max(u.a,u.b);
   let tint=g.color(t);
   const cv=document.createElement('canvas');
-  cv.tabIndex=0; cv.setAttribute('aria-label','Stereo waveform'); cv.setAttribute('role','application');
+  cv.tabIndex=0; cv.setAttribute('aria-label',msg('clip-editor-waveform')); cv.setAttribute('role','application');
   const top=h('div',{class:'wave-tools wave-top'}), modes=h('div',{class:'wave-tools wave-modes'});
   const tools=h('div',{class:'wave-tools'}), extra=h('div',{class:'wave-extra'}), readout=h('output');
   const help=h('p'), ctx=cv.getContext('2d');
   const strip=document.createElement('canvas');
-  strip.className='wave-overview'; strip.setAttribute('aria-label','Whole track'); strip.setAttribute('role','img');
+  strip.className='wave-overview'; strip.setAttribute('aria-label',msg('clip-editor-whole-track')); strip.setAttribute('role','img');
   root.append(top,help,strip,cv,modes,tools,extra);
   const duration=()=>16*Math.max(1,M.song.sections.reduce((n,sec)=>n+sec.bars*(sec.repeat||1),0));
   let total=duration();
@@ -132,7 +140,7 @@ async function editor(body,g,t,room=false) {
   /** @type {Map<string, S88PlainRangeEl>} */
   const sliders=new Map();
   const layout=()=>JSON.stringify([c.mode,c.curve,c.lock,c.formantKeep,c.mute,c.slices?.length,
-    u.mode==='Groove' && M.song.tracks.map(tr=>[tr.name,tr.mode,!!tr.freeze,tr.patterns?.some(p=>p.notes?.length)])]);
+    u.mode==='groove' && M.song.tracks.map(tr=>[tr.name,tr.mode,!!tr.freeze,tr.patterns?.some(p=>p.notes?.length)])]);
   let again=false, shown='', analyzing=false;
   function resume() {
     if(again) {again=false;requestAnimationFrame(()=>{if(root.isConnected) g.paint();});}
@@ -150,7 +158,7 @@ async function editor(body,g,t,room=false) {
       slider.sees(setting(key));
     }
     overview();draw();
-    if(u.mode==='Warp') attacks();
+    if(u.mode==='warp') attacks();
     return true;
   });
   function overview() {
@@ -189,18 +197,15 @@ async function editor(body,g,t,room=false) {
     const at=total*(e.clientX-strip.getBoundingClientRect().left)/W;
     grab={x:e.clientX,move:at>=(c.at??0)&&at<G.end};
   },{end:endOverview, cancel:()=>{grab=null;resume();overview();}});
-  /** @type {Record<string, string>} */
-  const icons={Play:'play',Bounce:'export','Options…':'more',Samples:'audio',Spectrum:'curve',Pan:'side',Reverse:'flip',Copy:'copy','Find attacks':'search','Drum pads':'drum','−':'zoomout','+':'zoomin'};
-  /** @param {string} label @param {() => void} go @param {boolean} [on] */
-  const button=(label,go,on)=>{
-    const icon=icons[label];
+  /** @param {string} label @param {() => void} go @param {boolean} [on] @param {string} [icon] */
+  const button=(label,go,on,icon)=>{
     return h('button',{type:'button',class:'pl-b',onclick:go,'aria-label':label,
       ...(on===undefined?{}:{'aria-pressed':String(on)})},
       icon && window.S88Plain.icon(icon,16),icon?h('span',{class:'wave-caption'},label):label);
   };
-  /** @param {string} label @param {string[]} values @param {(v: string) => void} go */
-  function choose(label,values,go) {
-    const el=button(label+' ▾',()=>window.S88Plain.menu(el,values.map(v=>({label:v,go:()=>go(v)})),{label}));
+  /** @template {string} V @param {string} label @param {readonly [V, string][]} items @param {(v: V) => void} go */
+  function choose(label,items,go) {
+    const el=button(label+' \u25be',()=>window.S88Plain.menu(el,items.map(([v,text])=>({label:text,go:()=>go(v)})),{label}));
     return el;
   }
   /** @param {string} id @param {CommandArgs} [args] @param {{ history?: boolean; merge?: string }} [options] */
@@ -220,7 +225,7 @@ async function editor(body,g,t,room=false) {
     try {
       analyzing=true;
       const found=await TK.heard(c.media);
-      if(!cv.isConnected || M.song.tracks[t]?.clips?.[k]!==c || hand!==u || u.mode!=='Warp'||c.hits?.length) return;
+      if(!cv.isConnected || M.song.tracks[t]?.clips?.[k]!==c || hand!==u || u.mode!=='warp'||c.hits?.length) return;
       if(drag||grab||window.S88Plain.dragging) {again=true;return;}
       const hits=TK.inside(G,found.hits);
       if(!hits.length) u.analyzed=c.media;
@@ -234,7 +239,7 @@ async function editor(body,g,t,room=false) {
       const current=M.song.tracks[t]?.clips?.[k];
       // Warp may have filled in hits while this same analysis ran.
       if(hand!==u || current?.media!==c.media || current.from!==c.from || current.len!==c.len || current.at!==c.at) return;
-      if(!tempo) return g.say('No steady tempo found');
+      if(!tempo) return g.say(msg('clip-editor-no-tempo'));
       await run('clip.fit',{bpm:tempo.bpm,down:tempo.down,hits:TK.inside(G,hits)});
     } catch(e) {fail(e);}
   }
@@ -282,33 +287,33 @@ async function editor(body,g,t,room=false) {
     ctx.save();ctx.translate(0,20);
     view.draw(ctx,{first:Math.min(f,l),last:Math.max(f,l),reverse:!!c.rev,ink:tint,...(u.spectrum!==undefined?{spectrum:u.spectrum}:{})},W,H-20);
     ctx.restore();
-    if(u.mode==='Edit') {ctx.fillStyle='#193d6836';ctx.fillRect(px(a()),20,px(b())-px(a()),H);}
+    if(u.mode==='edit') {ctx.fillStyle='#193d6836';ctx.fillRect(px(a()),20,px(b())-px(a()),H);}
     ctx.fillStyle='#163051';ctx.fillRect(px(u.b),0,1.5,H);
     const line=(/** @type {[number, number][]} */ points,/** @type {string} */ color)=>{
       ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;
       for(const [x,y] of points) ctx.lineTo(x,y);
       ctx.stroke();ctx.lineWidth=1;
     };
-    if(u.mode==='Fade') for(const side of /** @type {const} */ (['In','Out'])) {
-      const len=(side==='In'?q.fadeIn:q.fadeOut)||0;
+    if(u.mode==='fade') for(const side of /** @type {const} */ (['in','out'])) {
+      const len=(side==='in'?q.fadeIn:q.fadeOut)||0;
       /** @type {[number, number][]} */
       const path=[];
-      const bend=(side==='In'?q.curveIn:q.curveOut)||0;
+      const bend=(side==='in'?q.curveIn:q.curveOut)||0;
       for(let i=0;i<=64;i++) {
         const r=i/64, v=bend<0?1-(1-r)**(4**-bend):r**(4**bend);
         const level=q.curve===2?v:Math.sin(v*Math.PI/2)**(q.curve===1?1:2);
-        path.push([px(side==='In'?r*len:G.len-r*len),H-4-level*(H-30)]);
+        path.push([px(side==='in'?r*len:G.len-r*len),H-4-level*(H-30)]);
       }
       if(len) line(path,'#192936');
-      if(u.mode==='Fade') {
+      if(u.mode==='fade') {
         ctx.fillStyle='#192936';ctx.fillRect(clamp((path[64]?.[0]??0)-6,0,W-12),20,12,12);
       }
     }
-    if(u.mode==='Gain') {
+    if(u.mode==='gain') {
       for(const db of [24,0,-24,-48]) {
         const y=gainY(db);
         ctx.fillStyle=db?'#253c5444':'#253c5488';ctx.fillRect(0,y,W,1);
-        ctx.fillStyle='#253c54';ctx.fillText(db+' dB',W-44,y+4);
+        ctx.fillStyle='#253c54';ctx.fillText(U.db(db),W-44,y+4);
       }
       /** @type {[number, number][]} */
       const points=(q.gainEnv||[]).map(([f,v])=>[px(offset(f??0)),gainY(v??0)]);
@@ -318,7 +323,7 @@ async function editor(body,g,t,room=false) {
       ctx.fillStyle='#9c3400';
       for(const [x,y] of points) ctx.fillRect(x-4,y-4,8,8);
     }
-    const marks=u.mode==='Warp'?(q.marks||[]).map(m=>m[0]??0):u.mode==='Chop'?q.slices||[]:u.mode==='Groove'?grooveCuts():[];
+    const marks=u.mode==='warp'?(q.marks||[]).map(m=>m[0]??0):u.mode==='chop'?q.slices||[]:u.mode==='groove'?grooveCuts():[];
     marks.forEach((v,i)=>{
       const x=px(offset(v));
       ctx.fillStyle=i===u.pick?'#b34207':'#192936';ctx.fillRect(x-1,21,2,H);ctx.fillRect(clamp(x-6,0,W-12),21,12,10);
@@ -328,10 +333,13 @@ async function editor(body,g,t,room=false) {
       ctx.fillStyle='#f2f5f8';ctx.fillRect(1,y-11,14,14);
       ctx.fillStyle='#354452';ctx.fillText(label,4,y);
     }
-    const at=(/** @type {number} */ f)=>position(geo.place(f))+' · '+(f/G.rate).toFixed(3)+' s';
-    const db=u.mode==='Gain'&&u.pick!=null?q.gainEnv?.[u.pick]?.[1]:null;
-    readout.textContent=(b()>a()?at(a())+' – '+at(b()):at(u.b))+' · '+(db??q.gain??0)+' dB'+
-      (u.span<=W?' · '+source(u.b)+' f':'');
+    const at=(/** @type {number} */ f)=>position(geo.place(f))+' \u00b7 '+U.sec(f/G.rate);
+    const db=u.mode==='gain'&&u.pick!=null?q.gainEnv?.[u.pick]?.[1]:null;
+    const spanText=b()>a()?at(a())+' \u2013 '+at(b()):at(u.b);
+    const level=U.db(db??q.gain??0);
+    readout.textContent=u.span<=W
+      ?msg('clip-editor-readout-frame',{at:spanText,level,frame:source(u.b)})
+      :msg('clip-editor-readout',{at:spanText,level});
   }
   /** @type {Worker | null} */
   let worker=null;
@@ -391,18 +399,18 @@ async function editor(body,g,t,room=false) {
   };
   /** @param {number} v */
   function snap(v) {
-    if(u.snap==='Beat') return clamp(Math.round(G.at(4*Math.round(G.place(v)/4))),0,G.len);
-    if(u.snap==='Onset'&&u.hits?.length)
+    if(u.snap==='beat') return clamp(Math.round(G.at(4*Math.round(G.place(v)/4))),0,G.len);
+    if(u.snap==='onset'&&u.hits?.length)
       return u.hits.reduce((x,y)=>Math.abs(x-v)<Math.abs(y-v)?x:y);
     return v;
   }
-  const pins=()=>u.mode==='Warp'?(c.marks||[]).map(m=>m[0]??0):
-    u.mode==='Gain'?(c.gainEnv||[]).map(m=>m[0]??0):(c.slices||[]).filter(f=>f>G.from&&f<G.from+G.len);
+  const pins=()=>u.mode==='warp'?(c.marks||[]).map(m=>m[0]??0):
+    u.mode==='gain'?(c.gainEnv||[]).map(m=>m[0]??0):(c.slices||[]).filter(f=>f>G.from&&f<G.from+G.len);
   function remove() {
     const pick=u.pick ?? -1;
-    if(pins()[pick]==null) return g.say('Choose a marker');
-    if(u.mode==='Warp') run('clip.unmark',{i:pick});
-    else if(u.mode==='Gain') run('clip.gainEnv',{points:(c.gainEnv||[]).filter((_,i)=>i!==pick)});
+    if(pins()[pick]==null) return g.say(msg('clip-editor-choose-marker'));
+    if(u.mode==='warp') run('clip.unmark',{i:pick});
+    else if(u.mode==='gain') run('clip.gainEnv',{points:(c.gainEnv||[]).filter((_,i)=>i!==pick)});
     else run('clip.slice',{points:pins().filter((_,i)=>i!==pick)});
     u.pick=-1;
   }
@@ -417,23 +425,23 @@ async function editor(body,g,t,room=false) {
       draw();
       return;
     }
-    if(u.mode==='Pan') return zoom(u.span,d.start+(d.x-x)*u.span/W,0);
+    if(u.mode==='pan') return zoom(u.span,d.start+(d.x-x)*u.span/W,0);
     u.b=at;
-    if(u.mode!=='Edit') u.a=at;
-    if(u.mode==='Fade') {
-      const side=d.incoming?'In':'Out';
-      d.set=side==='In'?{fadeIn:at,curveIn:clamp((y-20)/(H-20)*2-1,-1,1)}:{fadeOut:G.len-at,curveOut:clamp((y-20)/(H-20)*2-1,-1,1)};
+    if(u.mode!=='edit') u.a=at;
+    if(u.mode==='fade') {
+      const side=d.incoming?'in':'out';
+      d.set=side==='in'?{fadeIn:at,curveIn:clamp((y-20)/(H-20)*2-1,-1,1)}:{fadeOut:G.len-at,curveOut:clamp((y-20)/(H-20)*2-1,-1,1)};
       d.preview={...c,...d.set};
-    } else if(u.mode==='Gain') {
+    } else if(u.mode==='gain') {
       const db=Math.round(clamp(24-84*(y-24)/(H-32),-60,24)*10)/10;
       const points=(c.gainEnv||[]).filter(([p],i)=>i!==d.point&&p!==source(f));
       points.push([source(f),db]);points.sort((a,b)=>(a[0]??0)-(b[0]??0));
       u.pick=points.findIndex(p=>p[0]===source(f));
       d.preview={...c,gainEnv:points};
-    } else if(u.mode==='Warp'&&d.i>=0) {
+    } else if(u.mode==='warp'&&d.i>=0) {
       d.at=G.place(at);
       d.preview=K.moveMark(c,d.i,d.at,T,ck);
-    } else if(u.mode==='Chop') {
+    } else if(u.mode==='chop') {
       const slices=pins().filter((_,i)=>i!==d.i);
       slices.push(source(at));slices.sort((x,y)=>x-y);
       d.preview={...c,slices};
@@ -445,7 +453,7 @@ async function editor(body,g,t,room=false) {
     if(!drag||drag.id!==e.pointerId) return;
     move(e);
     const d=drag;drag=null;resume();
-    if(d.i>=0 && ['Gain','Warp','Chop'].includes(u.mode) &&
+    if(d.i>=0 && ['gain','warp','chop'].includes(u.mode) &&
        Math.hypot(e.clientX-cv.getBoundingClientRect().left-d.x,e.clientY-d.y)<3) {
       u.pick=d.i;
       u.a=u.b=offset(pins()[d.i]??0);
@@ -453,11 +461,11 @@ async function editor(body,g,t,room=false) {
       return;
     }
     if(d.slip) return run('clip.slip',{by:d.by});
-    if(u.mode==='Fade') return set(d.set||{});
-    if(u.mode==='Gain') return run('clip.gainEnv',{points:d.preview?.gainEnv});
-    if(u.mode==='Chop') return run('clip.slice',{points:d.preview?.slices});
-    if(u.mode==='Warp') return d.i<0?run('clip.mark',{frame:source(u.b),anchor:true}):run('clip.markMove',{i:d.i,at:d.at});
-    if(u.snap==='Zero'&&u.mode==='Edit') {
+    if(u.mode==='fade') return set(d.set||{});
+    if(u.mode==='gain') return run('clip.gainEnv',{points:d.preview?.gainEnv});
+    if(u.mode==='chop') return run('clip.slice',{points:d.preview?.slices});
+    if(u.mode==='warp') return d.i<0?run('clip.mark',{frame:source(u.b),anchor:true}):run('clip.markMove',{i:d.i,at:d.at});
+    if(u.snap==='zero'&&u.mode==='edit') {
       const near=async (/** @type {number} */ v)=>clamp(offset(await view.crossing(source(v),Math.ceil(G.rate*.005))),0,G.len);
       try {[u.a,u.b]=await Promise.all([near(u.a),near(u.b)]);} catch(e) {fail(e);}
     }
@@ -469,19 +477,19 @@ async function editor(body,g,t,room=false) {
     const nearest=(/** @type {number[]} */ values)=>values.reduce((best,v,i)=>Math.abs(px(offset(v))-x)<(best<0?22:Math.abs(px(offset(values[best]??0))-x))?i:best,-1);
     const i=nearest(pins());
     u.pick=i;
-    drag={x,id:e.pointerId,slip:u.mode==='Edit'&&e.altKey,start:u.start,i,incoming:x<W/2,point:i,y:e.clientY};
-    if(!e.shiftKey&&u.mode==='Edit'&&!drag.slip) u.a=snap(frame(x));
+    drag={x,id:e.pointerId,slip:u.mode==='edit'&&e.altKey,start:u.start,i,incoming:x<W/2,point:i,y:e.clientY};
+    if(!e.shiftKey&&u.mode==='edit'&&!drag.slip) u.a=snap(frame(x));
     move(e);
   },{move, end:endWave, cancel:()=>{drag=null;resume();draw();}});
   /** @type {Record<string, () => void>} */
-  const actions={Cut:()=>range('cut'),Copy:()=>range('copy'),Paste:()=>range('paste'),
-    Trim:()=>range('trim'),Silence:()=>range('silence'),Reverse:()=>a()===b()?run('clip.reverse'):range('reverse'),
-    'Ripple delete':()=>range('ripple'),Crossfade:()=>run('clip.crossfade'),
-    'Peak −1 dB':()=>run('clip.normalize',{mode:'peak',target:-1}),
-    'Loudness −14 LUFS':()=>run('clip.normalize',{mode:'LUFS',target:-14,truePeak:-1}),
-    Duplicate:()=>run('clip.duplicate'),Mute:()=>run('clip.mute'),
-    'Delete clip':()=>run('clip.remove'),
-    Consolidate:()=>run('clip.consolidate',{from:G.place(a()),end:a()===b()?G.end:G.place(b())})};
+  const actions={cut:()=>range('cut'),copy:()=>range('copy'),paste:()=>range('paste'),
+    trim:()=>range('trim'),silence:()=>range('silence'),reverse:()=>a()===b()?run('clip.reverse'):range('reverse'),
+    ripple:()=>range('ripple'),crossfade:()=>run('clip.crossfade'),
+    peak:()=>run('clip.normalize',{mode:'peak',target:-1}),
+    lufs:()=>run('clip.normalize',{mode:'LUFS',target:-14,truePeak:-1}),
+    duplicate:()=>run('clip.duplicate'),mute:()=>run('clip.mute'),
+    remove:()=>run('clip.remove'),
+    consolidate:()=>run('clip.consolidate',{from:G.place(a()),end:a()===b()?G.end:G.place(b())})};
   const grooveCuts=()=>cuts().length>2?pins():u.detected||[];
   /** @param {string} to @param {CommandArgs} [options] */
   function slice(to,options) { return run('clip.slice',{to,...(to==='groove'?{points:grooveCuts()}:{}),...options}); }
@@ -499,112 +507,150 @@ async function editor(body,g,t,room=false) {
     if(key==='formant') return c.formant??0;
     return 0;
   }
+  const SNAP_KEY={free:'clip-editor-snap-free',beat:'clip-editor-snap-beat',zero:'clip-editor-snap-zero',onset:'clip-editor-snap-onset'};
+  const MODE_KEY={edit:'clip-editor-mode-edit',pan:'clip-editor-mode-pan',fade:'clip-editor-mode-fade',gain:'clip-editor-mode-gain',warp:'clip-editor-mode-warp',chop:'clip-editor-mode-chop'};
+  const HELP_KEY={edit:'clip-editor-help-edit',pan:'clip-editor-help-pan',fade:'clip-editor-help-fade',gain:'clip-editor-help-gain',warp:'clip-editor-help-warp',chop:'clip-editor-help-chop',groove:'clip-editor-help-groove'};
+  const EDIT_BTNS=/** @type {const} */ ([['cut','clip-editor-cut',''],['copy','clip-editor-copy','copy'],['paste','clip-editor-paste',''],['trim','clip-editor-trim',''],['silence','clip-editor-silence',''],['reverse','clip-editor-reverse','flip']]);
+  const MORE_KEYS=/** @type {const} */ ([['ripple','clip-editor-ripple-delete'],['crossfade','clip-editor-crossfade'],['peak','clip-editor-peak-1db'],['lufs','clip-editor-lufs-14'],['duplicate','clip-editor-duplicate'],['mute','clip-editor-mute'],['remove','clip-editor-delete-clip'],['consolidate','clip-editor-consolidate']]);
+  const CURVE_KEYS=/** @type {const} */ (['clip-editor-curve-smooth','clip-editor-curve-power','clip-editor-curve-linear']);
   function controls() {
     shown=layout();
-    root.dataset.mode=u.mode;
+    root.dataset.mode=u.mode[0].toUpperCase()+u.mode.slice(1);
     const mode=u.mode, full=!c.mode||c.mode==='FULL';
-    top.replaceChildren(button('Play',()=>hear()),button('−',()=>zoom(u.span*4)),button('+',()=>zoom(u.span/4)),
-      button('Fit',()=>zoom(b()-a()||G.len,a(),0)),button('Samples',()=>zoom(W/8)),
-      choose(u.snap,['Free','Beat','Zero','Onset'],async value=>{
-        if(value==='Onset') {
+    const snapItems=/** @type {const} */ (['free','beat','zero','onset']).map(v=>/** @type {const} */ ([v,msg(SNAP_KEY[v])]));
+    top.replaceChildren(
+      button(msg('clip-editor-play'),()=>hear(),undefined,'play'),
+      button('\u2212',()=>zoom(u.span*4),undefined,'zoomout'),
+      button('+',()=>zoom(u.span/4),undefined,'zoomin'),
+      button(msg('clip-editor-fit'),()=>zoom(b()-a()||G.len,a(),0)),
+      button(msg('clip-editor-samples'),()=>zoom(W/8),undefined,'audio'),
+      choose(msg(SNAP_KEY[u.snap]||'clip-editor-snap-free'),snapItems,async value=>{
+        if(value==='onset') {
           try {u.hits=(await TK.heard(c.media,u.sens)).hits.map(offset).filter(f=>f>=0&&f<=G.len);}
           catch(e) {return fail(e);}
-          if(!u.hits.length) return g.say('No attacks found');
+          if(!u.hits.length) return g.say(msg('clip-editor-no-attacks'));
         }
         u.snap=value;controls();
-      }),button('Bounce',()=>bounce(false)),readout);
-    top.insertBefore(button('Options…',()=>bounce(true)),readout);
-    modes.replaceChildren(...['Edit','Pan','Fade','Gain','Warp','Chop'].map(value=>button(value,()=>{
-      u.mode=value;u.pick=-1;u.a=u.b;
-      if(value==='Warp') attacks();
-      controls();draw();cv.focus({preventScroll:true});
-    },mode===value||mode==='Groove'&&value==='Chop')),button('Spectrum',()=>{u.spectrum=!u.spectrum;controls();refresh();},!!u.spectrum),button('?',()=>{u.help=!u.help;controls();},u.help));
+      }),
+      button(msg('clip-editor-bounce'),()=>bounce(false),undefined,'export'),
+      readout
+    );
+    top.insertBefore(button(msg('clip-editor-options'),()=>bounce(true),undefined,'more'),readout);
+    modes.replaceChildren(
+      .../** @type {const} */ (['edit','pan','fade','gain','warp','chop']).map(value=>button(msg(MODE_KEY[value]),()=>{
+        u.mode=value;u.pick=-1;u.a=u.b;
+        if(value==='warp') attacks();
+        controls();draw();cv.focus({preventScroll:true});
+      },mode===value||mode==='groove'&&value==='chop',value==='pan'?'side':undefined)),
+      button(msg('clip-editor-spectrum'),()=>{u.spectrum=!u.spectrum;controls();refresh();},!!u.spectrum,'curve'),
+      button('?',()=>{u.help=!u.help;controls();},u.help)
+    );
     help.hidden=!u.help;
-    /** @type {Record<string, string>} */
-    const helpText={
-      Edit:'Drag a selection. Fit zooms to it. Tap to clear. S splits. Use the usual cut, copy and paste keys. Arrows move one frame.',
-      Pan:'Drag to scroll. Zoom around the cursor with the wheel or + and −.',
-      Fade:'Drag inward from either edge. Move up or down to bend the fade.',
-      Gain:'Tap to add a point. Drag to change its time and level.',
-      Warp:'Tap to pin a sound. Drag its pin to a new beat. The grid follows the stretch.',
-      Chop:'Tap to add a cut. Drag to move it. Select a cut and press Delete to remove it. Play with A S D F …',
-      Groove:'Choose a track. Amount sets how closely its notes follow the timing and accents of the loop.'
-    };
-    help.textContent=helpText[mode]||'';
+    help.textContent=HELP_KEY[mode]?msg(HELP_KEY[mode]):'';
     tools.replaceChildren();extra.replaceChildren();
     const knobs=h('div',{class:'wave-settings'});
     sliders.clear();
-    /** @type {Record<string, string>} */
-    const units={pitch:' st',formant:' st',speed:' st',gain:' dB',loopXfade:' ms',grain:' ms',flux:'%',amount:'%',sensitivity:'%'};
+    /** @type {Record<string, (v: number) => string>} */
+    const formatters={
+      pitch:v=>U.st(Number(v.toFixed(1))),
+      formant:v=>U.st(Number(v.toFixed(1))),
+      speed:v=>U.st(Number(v.toFixed(1))),
+      gain:v=>U.db(Number(v.toFixed(1))),
+      loopXfade:v=>U.ms(Number(v.toFixed(1))),
+      grain:v=>U.ms(Number(v.toFixed(1))),
+      flux:v=>U.pct(Number(v.toFixed(1))),
+      amount:v=>U.pct(Number(v.toFixed(1))),
+      sensitivity:v=>U.pct(Number(v.toFixed(1))),
+      loops:v=>U.num(Number(v.toFixed(1)))
+    };
     /** @type {Record<string, number>} */
     const defs={loops:1,grain:100,flux:25,amount:100,sensitivity:50};
     /** @param {string} key @param {string} label @param {number} min @param {number} max @param {(v: number) => void} [put] */
     function control(key,label,min,max,put) {
       const id='wave.'+key+t+'.'+k;
-      const unit=units[key]||'';
+      const fmt=formatters[key]||(v=>U.num(Number(v.toFixed(1))));
       const curve=min<0?{from:(/** @type {number} */ v)=>.5+.5*v/(v<0?-min:max),to:(/** @type {number} */ f)=>(2*f-1)*(f<.5?-min:max)}:undefined;
       const knob=window.S88Plain.range({id,label,value:setting(key),min,max,step:key==='loopXfade'?.1:1,
         curve,mid:min<0,def:defs[key]??0,color:tint,
-        format:(/** @type {number} */ v)=>Number(v.toFixed(1))+unit,done:()=>{again=false;g.paint();},
+        format:fmt,done:()=>{again=false;g.paint();},
         set:(/** @type {number} */ v)=>put?put(v):run('clip.set',{set:{[key]:key==='loopXfade'?Math.round(v*G.rate/1000):v}},{merge:id})});
       knob.removeAttribute('title');
       for(const mark of knob.querySelectorAll('[title]')) mark.removeAttribute('title');
       sliders.set(key,knob);
       knobs.append(knob);
     }
-    if(mode==='Edit') {
-      tools.append(button('Split',split),...['Cut','Copy','Paste','Trim','Silence','Reverse'].map(name=>button(name,actions[name]??(()=>{}) )),
-        choose('More',Object.keys(actions).slice(6).map(n=>n==='Mute'&&c.mute?'Unmute':n),name=>actions[name==='Unmute'?'Mute':name]?.()));
-      control('speed','Tape speed',-48,48,v=>run('clip.speed',{value:2**(v/12)},{merge:'speed'+t+'.'+k}));
-      control('loops','Loops',1,64);
-    } else if(mode==='Pan') {
-      tools.append(button('Start',()=>zoom(u.span,0,0)),button('End',()=>zoom(u.span,G.len,1)));
-    } else if(mode==='Gain') {
-      tools.append(button('Remove point',remove),button('Reset line',()=>run('clip.gainEnv',{points:[]})),button('Peak −1 dB',actions['Peak −1 dB']??(()=>{})),
-        button('−14 LUFS',actions['Loudness −14 LUFS']??(()=>{})));
-      control('gain','Gain',-60,24);
-    } else if(mode==='Fade') {
-      tools.append(button('Crossfade',actions.Crossfade??(()=>{})),button('Reset fades',()=>set({fadeIn:0,fadeOut:0,curveIn:0,curveOut:0})));
-      tools.append(choose(['Smooth','Power','Linear'][c.curve||0]||'Smooth',['Smooth','Power','Linear'],v=>set({curve:['Smooth','Power','Linear'].indexOf(v)})));
-      control('loopXfade','Loop blend',0,1000*Math.min(48000,Math.floor(G.len/2))/G.rate);
-    } else if(mode==='Warp') {
-      tools.append(choose(c.mode||'FULL',['FULL','BEATS','TONES','REPITCH','TEXTURE'],mode=>set({mode})),
-        button('Remove pin',remove),button('Clear pins',()=>run('clip.unmark')));
-      tools.append(button('Find its tempo',findTempo),button(c.lock===0?'Follow':'Free time',()=>set({lock:+(c.lock===0)}),c.lock!==0));
-      tools.append(button('Straighten',async()=>{
+    if(mode==='edit') {
+      tools.append(
+        button(msg('clip-editor-split'),split),
+        ...EDIT_BTNS.map(([actId,kId,ic])=>button(msg(kId),actions[actId]??(()=>{}),undefined,ic||undefined)),
+        choose(msg('clip-editor-more'),MORE_KEYS.map(([actId,kId])=>/** @type {const} */ ([actId,msg(actId==='mute'&&c.mute?'clip-editor-unmute':kId)])),actId=>actions[actId]?.())
+      );
+      control('speed',msg('clip-control-speed'),-48,48,v=>run('clip.speed',{value:2**(v/12)},{merge:'speed'+t+'.'+k}));
+      control('loops',msg('clip-editor-loops'),1,64);
+    } else if(mode==='pan') {
+      tools.append(button(msg('clip-editor-start'),()=>zoom(u.span,0,0)),button(msg('clip-editor-end'),()=>zoom(u.span,G.len,1)));
+    } else if(mode==='gain') {
+      tools.append(
+        button(msg('clip-editor-remove-point'),remove),
+        button(msg('clip-editor-reset-line'),()=>run('clip.gainEnv',{points:[]})),
+        button(msg('clip-editor-peak-1db'),actions.peak??(()=>{})),
+        button(msg('clip-editor-lufs-14-short'),actions.lufs??(()=>{}))
+      );
+      control('gain',msg('clip-editor-gain'),-60,24);
+    } else if(mode==='fade') {
+      tools.append(button(msg('clip-editor-crossfade'),actions.crossfade??(()=>{})),button(msg('clip-editor-reset-fades'),()=>set({fadeIn:0,fadeOut:0,curveIn:0,curveOut:0})));
+      const curveItems=/** @type {const} */ ([['0',msg(CURVE_KEYS[0])],['1',msg(CURVE_KEYS[1])],['2',msg(CURVE_KEYS[2])]]);
+      tools.append(choose(msg(CURVE_KEYS[c.curve||0]||CURVE_KEYS[0]),curveItems,v=>set({curve:Number(v)})));
+      control('loopXfade',msg('clip-editor-loop-blend'),0,1000*Math.min(48000,Math.floor(G.len/2))/G.rate);
+    } else if(mode==='warp') {
+      const warpModes=/** @type {const} */ (['FULL','BEATS','TONES','REPITCH','TEXTURE']).map(v=>/** @type {const} */ ([v,v]));
+      tools.append(
+        choose(c.mode||'FULL',warpModes,wmode=>set({mode:wmode})),
+        button(msg('clip-editor-remove-pin'),remove),
+        button(msg('clip-editor-clear-pins'),()=>run('clip.unmark'))
+      );
+      tools.append(
+        button(msg('clip-editor-find-tempo'),findTempo),
+        button(msg(c.lock===0?'clip-editor-follow':'clip-editor-free-time'),()=>set({lock:+(c.lock===0)}),c.lock!==0)
+      );
+      tools.append(button(msg('clip-editor-straighten'),async()=>{
         try {
           const hits=c.hits?.length?c.hits:TK.inside(G,(await TK.heard(c.media)).hits);
           if(hand===u) await run('clip.straighten',{hits});
         } catch(e) {fail(e);}
       }));
-      if(!room) tools.append(button('Tune notes',()=>{g.U.tuneClip=t;g.paint();}));
-      control('pitch','Pitch',-48,48);
+      if(!room) tools.append(button(msg('clip-editor-tune-notes'),()=>{g.U.tuneClip=t;g.paint();}));
+      control('pitch',msg('clip-control-pitch'),-48,48);
       if(c.mode==='TEXTURE') {
-        control('grain','Grain',10,500);
-        control('flux','Flux',0,100);
+        control('grain',msg('clip-editor-grain'),10,500);
+        control('flux',msg('clip-editor-flux'),0,100);
       }
-      if(full) control('formant','Formant',-12,12);
-    } else if(mode==='Chop') {
+      if(full) control('formant',msg('clip-editor-formant'),-12,12);
+    } else if(mode==='chop') {
       /** @type {Record<string, number>} */
-      const grids={Bar:16,Beat:4,'1/8':2,'1/16':1,'1/32':.5};
-      tools.append(button('Find attacks',()=>slice('markers',{by:'transients',sensitivity:u.sens})),
-        choose('Grid',['Bar','Beat','1/8','1/16','1/32'],grid=>slice('markers',{by:'grid',grid:grids[grid]})),
-        button('Remove cut',remove),button('Clear',()=>slice('markers',{points:[]})));
-      tools.append(button('Best 16',()=>slice('markers',{by:'transients',best:16,sensitivity:u.sens})));
-      control('sensitivity','Sensitivity',0,100,v=>{u.sens=v;});
-      for(const [value,label] of /** @type {const} */ ([['sampler','Sampler'],['kit','Drum pads'],['clips','Clips']]))
-        tools.append(button(label,()=>slice(value)));
-      tools.append(button('Groove',async()=>{
+      const grids={bar:16,beat:4,'1/8':2,'1/16':1,'1/32':.5};
+      const gridItems=/** @type {const} */ ([['bar',msg('clip-editor-bar')],['beat',msg('clip-editor-snap-beat')],['1/8','1/8'],['1/16','1/16'],['1/32','1/32']]);
+      tools.append(
+        button(msg('clip-editor-find-attacks'),()=>slice('markers',{by:'transients',sensitivity:u.sens}),undefined,'search'),
+        choose(msg('clip-editor-grid'),gridItems,grid=>slice('markers',{by:'grid',grid:grids[grid]})),
+        button(msg('clip-editor-remove-cut'),remove),
+        button(msg('clip-editor-clear'),()=>slice('markers',{points:[]}))
+      );
+      tools.append(button(msg('clip-editor-best-16'),()=>slice('markers',{by:'transients',best:16,sensitivity:u.sens})));
+      control('sensitivity',msg('clip-editor-sensitivity'),0,100,v=>{u.sens=v;});
+      for(const [value,kId,ic] of /** @type {const} */ ([['sampler','clip-editor-sampler',''],['kit','clip-editor-drum-pads','drum'],['clips','clip-editor-clips','']]))
+        tools.append(button(msg(kId),()=>slice(value),undefined,ic||undefined));
+      tools.append(button(msg('clip-editor-groove'),async()=>{
         if(cuts().length===2) {
           // Preview the same points Apply will use, without editing the source.
           try {
             const result=await TK.heard(c.media,u.sens);
-            if(!cv.isConnected||u.mode!=='Chop'||drag||grab||window.S88Plain.dragging) return;
+            if(!cv.isConnected||u.mode!=='chop'||drag||grab||window.S88Plain.dragging) return;
             u.detected=result.hits.filter(f=>f>G.from+G.rate*.005&&f<G.from+G.len).slice(0,255);
-            if(!u.detected.length) return g.say('No more attacks found. Try a grid');
+            if(!u.detected.length) return g.say(msg('clip-editor-no-more-attacks'));
           } catch(e) {return fail(e);}
         }
-        u.mode='Groove';u.pick=-1;controls();draw();
+        u.mode='groove';u.pick=-1;controls();draw();
       }));
       const pads=h('div',{class:'wave-pads'});
       const count=cuts().length-1, pageSize=16;
@@ -617,19 +663,20 @@ async function editor(body,g,t,room=false) {
         pads.append(button(String(i+1)+(key?' '+key:''),()=>hear(i)));
       }
       extra.append(pads);
-    } else if(mode==='Groove') {
+    } else if(mode==='groove') {
       const targets=M.song.tracks.flatMap((tr,i)=>tr.mode!==4&&!tr.freeze&&tr.patterns?.some(p=>p.notes?.length)?[i]:[]);
-      const names=targets.map(i=>(i+1)+' · '+(M.song.tracks[i]?.name||''));
+      const names=targets.map(i=>(i+1)+' \u00b7 '+(M.song.tracks[i]?.name||''));
       if(u.dest==null || !targets.includes(u.dest)) u.dest=targets[0];
-      tools.append(button('‹ Chop',()=>{u.mode='Chop';controls();draw();}));
+      tools.append(button(msg('clip-editor-back-chop'),()=>{u.mode='chop';controls();draw();}));
       if(names.length && u.dest!=null) {
-        tools.append(choose(names[targets.indexOf(u.dest)]||names[0]||'',names,name=>{u.dest=targets[names.indexOf(name)];controls();}));
-        control('amount','Amount',0,100,v=>{u.amount=v;});
-        tools.append(button('Apply',()=>slice('groove',{dest:u.dest,amount:u.amount??100})));
+        const targetItems=targets.map((ti,idx)=>/** @type {const} */ ([String(ti),names[idx]||'']));
+        tools.append(choose(names[targets.indexOf(u.dest)]||names[0]||'',targetItems,ti=>{u.dest=Number(ti);controls();}));
+        control('amount',msg('clip-editor-amount'),0,100,v=>{u.amount=v;});
+        tools.append(button(msg('clip-editor-apply'),()=>slice('groove',{dest:u.dest,amount:u.amount??100})));
       }
-      tools.append(button('New track',()=>slice('groove')));
+      tools.append(button(msg('clip-editor-new-track'),()=>slice('groove')));
     }
-    if(full&&mode==='Warp') tools.append(button('Keep formants',()=>set({formantKeep:+!c.formantKeep}),!!c.formantKeep));
+    if(full&&mode==='warp') tools.append(button(msg('clip-editor-keep-formants'),()=>set({formantKeep:+!c.formantKeep}),!!c.formantKeep));
     if(knobs.children.length) tools.append(knobs);
   }
   cv.onkeydown=e=>{
@@ -640,11 +687,11 @@ async function editor(body,g,t,room=false) {
     else if(cmd&&key==='a') {u.a=0;u.b=G.len;draw();}
     else if(cmd) return;
     else if(key===' '&&!e.repeat) hear();
-    else if(u.mode==='Edit'&&key==='r') run('clip.reverse');
-    else if(u.mode==='Chop'&&padKeys.includes(key)) hear((u.page||0)*16+padKeys.indexOf(key));
+    else if(u.mode==='edit'&&key==='r') run('clip.reverse');
+    else if(u.mode==='chop'&&padKeys.includes(key)) hear((u.page||0)*16+padKeys.indexOf(key));
     else if(key==='s') split();
     else if(key==='delete'||key==='backspace') {
-      if(['Chop','Warp','Gain'].includes(u.mode)) remove();
+      if(['chop','warp','gain'].includes(u.mode)) remove();
       else range('cut');
     } else if(key==='arrowleft'||key==='arrowright') {
       u.b=clamp(u.b+(key==='arrowleft'?-1:1),0,G.len);
@@ -657,7 +704,7 @@ async function editor(body,g,t,room=false) {
     e.preventDefault();e.stopPropagation();
   };
   controls();resize();
-  if(u.mode==='Warp') attacks();
+  if(u.mode==='warp') attacks();
 }
 window.S88DawClips = { picture, draw, trimPreview, editor };
 

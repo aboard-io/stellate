@@ -24,7 +24,7 @@ async function ready() {
   await root.S88RackStudio.ready();
 }
 
-const S = () => root.S88.song, H = () => root.S88Hosts, msg = (...a) => root.S88L10n.t(...a);
+const S = () => root.S88.song, H = () => root.S88Hosts, msg = root.S88L10n.t;
 const hear = (g, t) => { if (!g.playing()) g.hearSoon(t, S().tracks[t].mode === 3 ? g.U.pad : undefined); };
 const act = (g, t, id, args, merge) => { root.S88App.U.track = t; g.act(id, args, merge); hear(g, t); };
 const UNITS = { hz: 'Hz', db: 'dB', khz: 'kHz' };

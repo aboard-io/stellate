@@ -6,6 +6,7 @@ model-lab-play = Play
 model-lab-edit = Edit
 model-lab-spl = SPL
 model-lab-reset = Reset
+# Physical components/parts that make up a modeled instrument.
 model-lab-parts = Instrument parts
 model-lab-middle = Middle C
 model-lab-controls = Controls

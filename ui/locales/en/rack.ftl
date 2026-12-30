@@ -208,6 +208,7 @@ rack-whole-size = { $hp } HP · { $rows ->
 rack-whole-instruments = Whole instruments
 rack-whole-apart = Take it apart
 rack-whole-patch = Patch
+# Musical scale setting for this rack instrument.
 rack-whole-scale = Scale
 rack-whole-leads = Reset leads
 rack-whole-as-drawn = Controls as drawn
@@ -225,6 +226,7 @@ rack-cube-after = Next wave cube
 rack-cube-place = place
 rack-lab-program = Program
 rack-lab-tuning = Tuning
+# Which sound channel the MIDI keyboard keys play.
 rack-85-keys = Keys play
 rack-85-plays = With the song
 rack-85-song = The whole piece
@@ -361,6 +363,7 @@ rack-lamp-open = { $name } amount
 rack-lamp-cut = { $name } cutoff
 rack-lamp-pulse = { $name } pulse
 rack-lamp-stage = Stage { $name }
+# Indicator lamp showing that a keyboard key is currently held down.
 rack-lamp-key = Key down
 rack-lamp-set = { $name } switch
 # How a lamp is. $lamp is one of the names above: "OUT level lamp, lit".

@@ -93,7 +93,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const scaleIn = () => button('h-scale', W.S88ScalePick.name(), e => W.S88ScalePick.open(e.currentTarget), { 'aria-label': msg('app-scale') + ': ' + W.S88ScalePick.name(), 'aria-haspopup': 'dialog' });
   /** a mark by the part's name: how many parts play these chords, and a way for this one to have its own */
   const shared = () => { const says = msg('harmony-shared', { count: c.shares.length, parts: listed([...new Set(c.shares.map(g.secName))]) });
-    return c.shares.length > 1 && button('h-shared', [icon('link', 14), String(c.shares.length)], e => menu(e.currentTarget, [{ head: says }, { label: msg('harmony-different-chords-for', { part: g.secName(c.k) }), go: () => F.own(c.k) }], { label: says }), { class: 'pl-b pl-q h-shared', 'aria-label': says, title: says, 'aria-haspopup': 'menu' }); };
+    return c.shares.length > 1 && button('h-shared', [icon('link', 14), String(c.shares.length)], e => menu(e.currentTarget, [{ head: says }, { label: msg('harmony-different-chords-for'), go: () => F.own(c.k) }], { label: says }), { class: 'pl-b pl-q h-shared', 'aria-label': says, title: says, 'aria-haspopup': 'menu' }); };
   /** chords that go past the end of the part are not heard, and that is said */
   const late = () => { const lost = c.total - c.room, says = lost > 0 && msg('harmony-past-the-end', { part: g.secName(c.k), bars: lasts(c.room), lost: msg('count-beats', { count: lost }) });
     return says && h('span', { class: 'h-late', role: 'status', title: says, 'aria-label': says }, msg('harmony-past', { lost: msg('count-beats', { count: lost }) })); };
@@ -120,7 +120,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   /** The width of a beat: the part as wide as there is room, or wider, until every name is whole and a finger can hold every chord */
   const beatWide = () => {
     // (under a finger an inversion is noted in two lines: a chord has room for the longer word from the start, so that turning it moves nothing)
-    const longest = Math.max(...['root', 'first', 'second', 'third'].flatMap(t => msg('harmony-turn-' + t).split(' ')).map(t => g.wideOf(t, 14))) * 1.08;
+    const longest = Math.max(...['harmony-turn-root', 'harmony-turn-first', 'harmony-turn-second', 'harmony-turn-third'].flatMap(t => msg(t).split(' ')).map(t => g.wideOf(t, 14))) * 1.08;
     const need = Math.max(...c.list.map(x => (Math.max(g.wideOf(name(x), 18) * 1.08, coarse() ? longest : 0) + 24 + grip()) / (x.beats || 4)), 1), room = R.wide - R.unit - 6;
     return Math.max(room / Math.max(1, c.total), need);
   };
@@ -193,9 +193,9 @@ W.S88Rooms.made.harmony = async (el, g) => {
     // (what follows plays the lowest note; what does not is named, only when there is such a note to play)
     const off = (V.notes[0] - H.voicingRoot(ch, S())) % M.perOctave(S()) !== 0 ? still() : [], unheard = off.length > 0 && msg('harmony-as-written', { count: off.length, names: listed(off.map(t => g.nice(S().tracks[t].name))) });
     const moved = W.S88ChordMove.doubled(S()), twice = moved.length > 0 && msg('harmony-moved-twice', { count: moved.length, names: listed(moved.map(t => g.nice(S().tracks[t].name))) });
-    const does = w ? [[msg(w.head, w.a) + '.', msg(w.says, w.a)]] : [], facts = w ? factsOf(w.facts).join(', ') : '';
-    const low = under ? ['', msg('harmony-held-under', { note: under.note, how: under.how })] : on ? [on.name + '.', msg(on.why.says, on.why.a)] : ['', msg(ch.voicing ? 'harmony-own-notes' : 'harmony-own-bass', { note: M.octave(S())?.name(V.tones[0], false) ?? Why.members(ch, S()).find(k => k.pc === V.tones[0] % 12)?.name ?? ch.bass ?? '' })];
-    const better = best && on && best !== on && !under && [msg('harmony-best-is', { chord: best.name }), msg(best.why.says, best.why.a)];
+    const does = w ? [[W.S88L10n.fromKey(w.head, w.a) + '.', W.S88L10n.fromKey(w.says, w.a)]] : [], facts = w ? factsOf(w.facts).join(', ') : '';
+    const low = under ? ['', msg('harmony-held-under', { note: under.note, how: under.how })] : on ? [on.name + '.', W.S88L10n.fromKey(on.why.says, on.why.a)] : ['', ch.voicing ? msg('harmony-own-notes') : msg('harmony-own-bass', { note: M.octave(S())?.name(V.tones[0], false) ?? Why.members(ch, S()).find(k => k.pc === V.tones[0] % 12)?.name ?? ch.bass ?? '' })];
+    const better = best && on && best !== on && !under && [msg('harmony-best-is', { chord: best.name }), W.S88L10n.fromKey(best.why.says, best.why.a)];
     const said = [...(ch.inv || under || !on ? [low, ...does] : [...does, low]), better, facts && ['', facts]].filter(Boolean);
     return h('div', { class: 'h-about', style: { '--lines': lines }, title: [twice, unheard, ...said.map(x => x.filter(Boolean).join(' '))].filter(Boolean).join('\n') },
       twice && h('p', { class: 'h-still' }, button('twice', msg('harmony-play-what-is-written'), () => act('follow.written', {}), { class: 'h-link', title: twice }), ' ', twice),
@@ -209,10 +209,12 @@ W.S88Rooms.made.harmony = async (el, g) => {
   /** settings as lines, down a column and then to the next (.rg-pile, ui/kit/plain.css) */
   const pile = (l, cls = '') => { l = l.flat().filter(Boolean); return h('div', { class: 'rg-pile h-pile ' + cls, style: { '--rows': size === 'phone' ? l.length : R.rows } }, l); };
   /** its inversions from the lowest upwards, each by its lowest note, as keys on one line */
+  const TURN_KEY = { root: 'harmony-turn-root', first: 'harmony-turn-first', second: 'harmony-turn-second', third: 'harmony-turn-third' };
+  const TURNED_KEY = { root: 'harmony-turned-root', first: 'harmony-turned-first', second: 'harmony-turned-second', third: 'harmony-turned-third' };
   const lowest = () => { const all = Why.inversions(c.list, S(), i, c);
-    return h('div', { class: 'h-lows', role: 'group', 'aria-label': msg('harmony-inversion'), style: { '--n': all.length } }, all.map(v => { const best = v.best && all.length > 1, turn = msg('harmony-turn-' + v.turn);
-      return button('inv' + v.inv, [h('b', null, v.why.a.bass), h('small', null, msg('harmony-turned-' + v.turn))], () => { act('prog.chords', { p: c.p, chords: c.list.map((x, j) => j === i ? v.chord : x) }); F.hear(F.of(), i); },
-        { class: best ? 'best' : '', 'aria-pressed': String(v.on), 'aria-label': v.name + ', ' + turn + (best ? ', ' + msg('harmony-leads-best') : ''), title: v.name + ', ' + turn + (best ? ' (' + msg('harmony-leads-best') + ')' : '') + '\n' + msg(v.why.head, v.why.a) + '. ' + msg(v.why.says, v.why.a) }); })); };
+    return h('div', { class: 'h-lows', role: 'group', 'aria-label': msg('harmony-inversion'), style: { '--n': all.length } }, all.map(v => { const best = v.best && all.length > 1, turn = msg(TURN_KEY[v.turn] || 'harmony-turn-root');
+      return button('inv' + v.inv, [h('b', null, v.why.a.bass), h('small', null, msg(TURNED_KEY[v.turn] || 'harmony-turned-root'))], () => { act('prog.chords', { p: c.p, chords: c.list.map((x, j) => j === i ? v.chord : x) }); F.hear(F.of(), i); },
+        { class: best ? 'best' : '', 'aria-pressed': String(v.on), 'aria-label': v.name + ', ' + turn + (best ? ', ' + msg('harmony-leads-best') : ''), title: v.name + ', ' + turn + (best ? ' (' + msg('harmony-leads-best') + ')' : '') + '\n' + W.S88L10n.fromKey(v.why.head, v.why.a) + '. ' + W.S88L10n.fromKey(v.why.says, v.why.a) }); })); };
   const long = () => { const n = now().beats || 4; return P.range({ id: 'long', label: msg('harmony-length'), value: n, min: 1, max: Math.max(16, n), step: 1, def: 4, color: '#7350bd', format: lasts, set: (v, id) => { F.beats(c.k, i, v, id); look(); redraw(); }, done: () => g.paint() }); };
   /** what lies under it: a note of one's own, one that is held through the chords after it, its root once more; and its notes placed again */
   const basses = () => {
@@ -266,8 +268,8 @@ W.S88Rooms.made.harmony = async (el, g) => {
     .map(([v, short, all]) => button('does-' + v, short, () => { st.does = v; paint(); }, { class: '', 'aria-pressed': String(st.does === v), 'aria-label': all, title: all })));
   /** a chord that could stand here: what it is, what it is for, and why in a few words; the rest of the why where the card has the lines for it */
   const card = (f, j, lines, wide) => {
-    const [effect, colour] = EFFECT[f.why.kind], head = msg(f.why.head, f.why.a), says = msg(f.why.says, f.why.a), t = f.turn, set = st.does === 'set' && now();
-    const all = [says, t && msg('harmony-why-below', { note: t.why.a.bass }) + ' ' + msg(t.why.says, t.why.a), factsOf(f.why.facts).join(', ')].filter(Boolean);
+    const [effect, colour] = EFFECT[f.why.kind], head = W.S88L10n.fromKey(f.why.head, f.why.a), says = W.S88L10n.fromKey(f.why.says, f.why.a), t = f.turn, set = st.does === 'set' && now();
+    const all = [says, t && msg('harmony-why-below', { note: t.why.a.bass }) + ' ' + W.S88L10n.fromKey(t.why.says, t.why.a), factsOf(f.why.facts).join(', ')].filter(Boolean);
     const two = lines > 0 && g.wideOf(head, 14) * 1.08 > wide - 24; if (two) lines--; // (the reason is whole before anything is said after it)
     const tried = () => { const l = c.list.slice(), at = now() ? set ? i : i + 1 : 0; l.splice(at, set ? 1 : 0, f.chord); F.hearMove(l, at, at - 1); };
     const card = h('div', { class: 'h-card', style: { '--c': colour } },

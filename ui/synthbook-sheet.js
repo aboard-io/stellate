@@ -231,7 +231,7 @@ function bind(svg, page, st, hand) {
   };
   const plug = pin => {
     const [id, r, c] = pin.dataset.sbPin.split(':'), k = `${r}:${c}`, most = (page.spec.matrices.find(m => m.id === id) || {}).most;
-    if (most && !st.matrices[id][k] && Object.values(st.matrices[id]).filter(Boolean).length >= most) { hand.say(`All ${most} routes are in use. Take a pin out first.`); return; }
+    if (most && !st.matrices[id][k] && Object.values(st.matrices[id]).filter(Boolean).length >= most) { hand.say(msg('synthbook-routes-full', { most })); return; }
     st.matrices[id][k] = !st.matrices[id][k]; turn({ [`${id}.${+r + 1}.${+c + 1}`]: +st.matrices[id][k] }); pin.classList.toggle('is-on', st.matrices[id][k]); read(pin); done();
   };
   const press = step => {
@@ -329,4 +329,5 @@ function bind(svg, page, st, hand) {
 }
 
 root.S88Sheet = { stateOf, svg, bind, show };
+if (root.S88Wholes) root.S88Wholes.sheet = root.S88Sheet;
 })(typeof window !== 'undefined' ? window : globalThis);

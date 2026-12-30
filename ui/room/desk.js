@@ -13,7 +13,7 @@ const eq = [
   ['mid', 'Mid 1', green], ['midF', 'Hz', green, M.eqMidHz],
   ['low', 'Lo', '#94cde5'], ['lowF', 'Hz', '#94cde5', M.eqLowHz],
   ['midQ', 'Q 1', green, M.eqQ], ['mid2Q', 'Q 2', gold, M.eqQ],
-  ['cut', 'Lo cut', milk, M.eqCutHz], ['top', 'Hi cut', milk, M.eqTopHz]
+  ['cut', msg('desk-lo-cut'), milk, M.eqCutHz], ['top', msg('desk-hi-cut'), milk, M.eqTopHz]
 ];
 const defaults = { ...M.EQ_DEFAULTS(), ...M.EQ_MORE() };
 function board(cabinet, wide, pose) {

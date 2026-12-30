@@ -20,11 +20,100 @@ const PLAY = 'M6 4l14 8-14 8z', STOP = 'M6 6h12v12H6z';
 const sign = d => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   e.setAttribute('viewBox', '0 0 24 24'); e.setAttribute('width', 18); e.setAttribute('height', 18); e.setAttribute('aria-hidden', 'true'); p.setAttribute('fill', 'currentColor'); p.setAttribute('d', d); e.append(p); return e; };
 
+const LAYER_KEY = { kick: 'house-layer-kick', clap: 'house-layer-clap', hats: 'house-layer-hats', bass: 'house-layer-bass', chords: 'house-layer-chords', hook: 'house-layer-hook' };
+const IV_KEY = {
+  root: 'house-iv-root', half: 'house-iv-half', second: 'house-iv-second', 'minor-third': 'house-iv-minor-third',
+  third: 'house-iv-third', fourth: 'house-iv-fourth', tritone: 'house-iv-tritone', fifth: 'house-iv-fifth',
+  'flat-sixth': 'house-iv-flat-sixth', sixth: 'house-iv-sixth', seventh: 'house-iv-seventh',
+  'major-seventh': 'house-iv-major-seventh', octave: 'house-iv-octave',
+};
+const PICK_VAL = {
+  'house-bass-round': 'house-bass-round', 'house-bass-rubber': 'house-bass-rubber', 'house-bass-reed': 'house-bass-reed',
+  'house-chords-organ': 'house-chords-organ', 'house-chords-piano': 'house-chords-piano', 'house-chords-glass': 'house-chords-glass',
+  'house-hook-pluck': 'house-hook-pluck', 'house-hook-organ': 'house-hook-organ', 'house-hook-bars': 'house-hook-bars',
+  'house-answer-same': 'house-answer-same', 'house-answer-home': 'house-answer-home', 'house-answer-rest': 'house-answer-rest',
+};
+const CARD_KEY = {
+  'colour-triad': 'house-colour-triad', 'colour-seventh': 'house-colour-seventh', 'colour-ninth': 'house-colour-ninth',
+  'second-A': 'house-second-A', 'second-F': 'house-second-F', 'second-G': 'house-second-G', 'second-D': 'house-second-D', 'second-E': 'house-second-E',
+};
+const COLOUR_IS = { triad: 'house-colour-triad-is', seventh: 'house-colour-seventh-is', ninth: 'house-colour-ninth-is' };
+const SECOND_IS = { A: 'house-second-A-is', F: 'house-second-F-is', G: 'house-second-G-is', D: 'house-second-D-is', E: 'house-second-E-is' };
+const SWING_KEY = { 50: 'house-swing-50', 56: 'house-swing-56', 62: 'house-swing-62' };
+const HEIGHT_KEY = ['house-height-0', 'house-height-1', 'house-height-2'];
+const STEP_TITLE = {
+  kick: 'house-kick-title', clap: 'house-clap-title', hats: 'house-hats-title', time: 'house-time-title',
+  bass: 'house-bass-title', chords: 'house-chords-title', second: 'house-second-title', hook: 'house-hook-title',
+  plan: 'house-plan-title', review: 'house-review-title',
+};
+const STEP_WHY = {
+  kick: 'house-kick-why', clap: 'house-clap-why', hats: 'house-hats-why', time: 'house-time-why',
+  bass: 'house-bass-why', chords: 'house-chords-why', second: 'house-second-why', hook: 'house-hook-why',
+  plan: 'house-plan-why', review: 'house-review-why',
+};
+const STEP_EAR = {
+  kick: 'house-kick-ear', clap: 'house-clap-ear', hats: 'house-hats-ear', time: 'house-time-ear',
+  bass: 'house-bass-ear', chords: 'house-chords-ear', second: 'house-second-ear', hook: 'house-hook-ear',
+  plan: 'house-plan-ear', review: 'house-review-ear',
+};
+const IDEA_KEY = {
+  'kick-0': 'house-idea-kick-0', 'kick-1': 'house-idea-kick-1',
+  'clap-0': 'house-idea-clap-0', 'clap-1': 'house-idea-clap-1',
+  'hats-0': 'house-idea-hats-0', 'hats-1': 'house-idea-hats-1',
+  'time-0': 'house-idea-time-0', 'time-1': 'house-idea-time-1', 'time-2': 'house-idea-time-2',
+  'bass-0': 'house-idea-bass-0', 'bass-1': 'house-idea-bass-1', 'bass-2': 'house-idea-bass-2',
+  'chords-0': 'house-idea-chords-0', 'chords-1': 'house-idea-chords-1', 'chords-2': 'house-idea-chords-2',
+  'hook-0': 'house-idea-hook-0', 'hook-1': 'house-idea-hook-1', 'hook-2': 'house-idea-hook-2',
+};
+const IDEA_WHY = {
+  'kick-0': 'house-idea-kick-0-why', 'kick-1': 'house-idea-kick-1-why',
+  'clap-0': 'house-idea-clap-0-why', 'clap-1': 'house-idea-clap-1-why',
+  'hats-0': 'house-idea-hats-0-why', 'hats-1': 'house-idea-hats-1-why',
+  'time-0': 'house-idea-time-0-why', 'time-1': 'house-idea-time-1-why', 'time-2': 'house-idea-time-2-why',
+  'bass-0': 'house-idea-bass-0-why', 'bass-1': 'house-idea-bass-1-why', 'bass-2': 'house-idea-bass-2-why',
+  'chords-0': 'house-idea-chords-0-why', 'chords-1': 'house-idea-chords-1-why', 'chords-2': 'house-idea-chords-2-why',
+  'hook-0': 'house-idea-hook-0-why', 'hook-1': 'house-idea-hook-1-why', 'hook-2': 'house-idea-hook-2-why',
+};
+const REMARK_PLAIN = {
+  'kick-none': 'house-kick-none', 'kick-push': 'house-kick-push', 'kick-four': 'house-kick-four',
+  'clap-back': 'house-clap-back', 'open-on': 'house-open-on', 'clap-good': 'house-clap-good',
+  'hats-none': 'house-hats-none', 'hats-straight': 'house-hats-straight', 'hats-far': 'house-hats-far', 'hats-swing': 'house-hats-swing',
+  'bass-none': 'house-bass-none', 'bass-off': 'house-bass-off', 'bass-sixteenth': 'house-bass-sixteenth',
+  'bass-low': 'house-bass-low', 'bass-high': 'house-bass-high', 'bass-one': 'house-bass-one',
+  'bass-octave': 'house-bass-octave', 'bass-fifth': 'house-bass-fifth', 'bass-seventh': 'house-bass-seventh',
+  'bass-third': 'house-bass-third', 'bass-fourth': 'house-bass-fourth',
+  'chord-none': 'house-chord-none', 'stab-none': 'house-stab-none', 'stab-on': 'house-stab-on', 'stab-good': 'house-stab-good',
+  'second-none': 'house-second-none', 'second-stay': 'house-second-stay',
+  'second-f': 'house-second-f', 'second-g': 'house-second-g', 'second-d': 'house-second-d', 'second-e': 'house-second-e',
+  'hook-none': 'house-hook-none', 'hook-one': 'house-hook-one', 'hook-same': 'house-hook-same',
+  'hook-home': 'house-hook-home', 'hook-rest': 'house-hook-rest', 'hook-low': 'house-hook-low', 'hook-high': 'house-hook-high',
+  'plan-all': 'house-plan-all', 'plan-floor': 'house-plan-floor', 'plan-full': 'house-plan-full', 'plan-good': 'house-plan-good',
+};
+const REMARK_COUNT = {
+  'kick-busy': 'house-kick-busy', 'open-off': 'house-open-off', 'bass-kick': 'house-bass-kick',
+  'bass-busy': 'house-bass-busy', 'bass-pushed': 'house-bass-pushed', 'stab-busy': 'house-stab-busy', 'hook-busy': 'house-hook-busy',
+};
+const remarkText = (r, when) => {
+  const v = r.v || {};
+  if (REMARK_PLAIN[r.id]) return msg(REMARK_PLAIN[r.id]);
+  if (REMARK_COUNT[r.id]) return msg(REMARK_COUNT[r.id], { count: v.count });
+  if (r.id === 'kick-gone') return msg('house-kick-gone', { count: v.count, beat: v.beat });
+  if (r.id === 'bass-first') return msg('house-bass-first', { note: v.note });
+  if (r.id === 'second-joins') return msg('house-second-joins', { was: v.was, added: v.added });
+  if (r.id === 'second-bass') return msg('house-second-bass', { was: v.was, now: v.now });
+  if (r.id === 'second-moves') return msg('house-second-moves', { count: v.count, chord: v.chord, move: v.move, stay: v.stay });
+  if (r.id === 'hook-rub') return msg('house-hook-rub', { note: v.note, under: v.under, when: when(v.step) });
+  if (r.id === 'hook-leap') return msg('house-hook-leap', { from: v.from, to: v.to });
+  if (r.id === 'plan-empty') return msg('house-plan-empty', { block: v.block });
+  if (r.id === 'plan-still') return msg('house-plan-still', { a: v.a, b: v.b });
+  return r.id;
+};
+const layerName = l => LAYER_KEY[l] ? msg(LAYER_KEY[l]) : l;
 root.S88HousePage = function (el, g, { draft, keep, leave }) {
   const lib = root.S88L, player = root.S88Audition.player(), off = {}, history = [];
   const make = { blank: () => g.blankSong(), patch: n => lib.patchFrom(lib.presetNamed('patches', n)), kit: n => lib.presetNamed('kits', n).kit };
   let d = draft && draft.v === 2 ? draft : H.blank(), on = '', half = 0, turn = 0, closed = false, trouble = '', clock = 0, lit = -1, lent = null;
-  const step = () => STEPS[d.at], whole = () => d.at >= 8, names = () => H.LAYERS.map(l => msg('house-layer-' + l));
+  const step = () => STEPS[d.at], whole = () => d.at >= 8, names = () => H.LAYERS.map(layerName);
   const build = () => H.song(d, make, { step: whole() ? undefined : d.at, names: names(), off });
 
   // ------------------------------------------------------------------- the loop: it goes round until it is stopped
@@ -52,33 +141,33 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   const cells = (key, label, full, press, tone = '') => seen().map(s => B('', key + '-' + s, () => press(s), { on: full(s), say: label + ', ' + when(s), cls: 'hs-cell ' + tone + (s % 4 ? '' : ' beat') }));
   const toggle = (key, s, v = 1) => { const row = { ...d[key] }; if (row[s] != null) delete row[s]; else row[s] = v; set({ ...d, [key]: row }); };
   const hits = (key, label) => line(label, cells(key, label, s => d[key][s] != null, s => toggle(key, s)));
-  const halves = () => narrow() && h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg('house-beats') }, [0, 1].map(i => B(msg('house-half-' + i), 'half-' + i, () => { half = i; draw(); }, { on: half === i })));
-  const pick = (title, key, values, word) => h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg(title) }, h('b', null, msg(title)), values.map(v => B(msg(word + v), key + '-' + v, () => set({ ...d, [key]: v }), { on: d[key] === v })));
-  const octave = key => h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg('house-height') }, h('b', null, msg('house-height')), [-1, 0, 1].map(v => B(msg('house-height-' + (v + 1)), key + v, () => set({ ...d, [key]: v }), { on: d[key] === v })));
-  const tone = n => [h('b', null, H.letter(n)), h('span', null, msg('house-iv-' + (n === 81 ? 'octave' : H.interval(n - 9))))];
+  const halves = () => narrow() && h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg('house-beats') }, [0, 1].map(i => B(msg(i ? 'house-half-1' : 'house-half-0'), 'half-' + i, () => { half = i; draw(); }, { on: half === i })));
+  const pick = (titleText, key, values, word) => h('div', { class: 'hs-pick', role: 'group', 'aria-label': titleText }, h('b', null, titleText), values.map(v => B(PICK_VAL[word + v] ? msg(PICK_VAL[word + v]) : v, key + '-' + v, () => set({ ...d, [key]: v }), { on: d[key] === v })));
+  const octave = key => h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg('house-height') }, h('b', null, msg('house-height')), [-1, 0, 1].map(v => B(msg(HEIGHT_KEY[v + 1] || 'house-height-1'), key + v, () => set({ ...d, [key]: v }), { on: d[key] === v })));
+  const tone = n => { const k = n === 81 ? 'octave' : H.interval(n - 9); return [h('b', null, H.letter(n)), h('span', null, IV_KEY[k] ? msg(IV_KEY[k]) : k)]; };
   const pitched = (rows, key, chord) => rows.map(r => {
     const n = key === 'bass' ? H.bassNote(r, 'A', 0) : r, top = key === 'bass' && r === 7, inside = chord.includes((n % 12));
     return line(top ? [h('b', null, 'A'), h('span', null, msg('house-iv-octave'))] : tone(n), cells(key + '-' + r, H.letter(n), s => d[key][s] === r, s => { const row = { ...d[key] }; if (row[s] === r) delete row[s]; else row[s] = r; set({ ...d, [key]: row }); }, inside ? 'hs-tone' : 'hs-passing'), inside ? 'hs-tone' : 'hs-passing');
   });
-  const card = (key, id, notes, extra) => B([h('strong', null, msg('house-' + key + '-' + id)), h('small', null, notes), h('span', null, extra)], key + '-' + id, () => set({ ...d, [key]: id }), { on: d[key] === id, cls: 'hs-card' });
-  const spell = l => l.map(H.letter).join(' · '), pcs = l => l.map(n => n % 12);
+  const card = (key, id, notes, extra) => B([h('strong', null, CARD_KEY[key + '-' + id] ? msg(CARD_KEY[key + '-' + id]) : id), h('small', null, notes), h('span', null, extra)], key + '-' + id, () => set({ ...d, [key]: id }), { on: d[key] === id, cls: 'hs-card' });
+  const spell = l => l.map(H.letter).join(' \u00b7 '), pcs = l => l.map(n => n % 12);
   const chordOf = id => H.secondChord({ ...d, colour: d.colour || 'seventh', second: id });
 
   const BOARD = {
     kick: () => [halves(), count(), hits('kick', msg('house-layer-kick'))],
     clap: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), hits('clap', msg('house-layer-clap')), hits('open', msg('house-open-hat'))],
     hats: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), ghost(msg('house-open-hat'), d.open), hits('closed', msg('house-closed-hat')),
-      h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg('house-swing') }, h('b', null, msg('house-swing')), [50, 56, 62].map(v => B(msg('house-swing-' + v), 'swing-' + v, () => set({ ...d, swing: v }), { on: d.swing === v })))],
+      h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg('house-swing') }, h('b', null, msg('house-swing')), [50, 56, 62].map(v => B(msg(SWING_KEY[v] || 'house-swing-50'), 'swing-' + v, () => set({ ...d, swing: v }), { on: d.swing === v })))],
     time: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), line([h('b', null, 'A'), h('span', null, msg('house-layer-bass'))], cells('time', msg('house-layer-bass'), s => d.bass[s] != null, s => toggle('bass', s, 0))),
-      pick('house-sound', 'bassSound', Object.keys(H.SOUND.bass), 'house-bass-')],
+      pick(msg('house-sound'), 'bassSound', Object.keys(H.SOUND.bass), 'house-bass-')],
     bass: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), pitched(H.BASS_ROWS, 'bass', [9, 0, 4, 7]), octave('bassUp')],
-    chords: () => [h('div', { class: 'hs-cards' }, Object.entries(H.COLOUR).map(([id, l]) => card('colour', id, spell(l), msg('house-colour-' + id + '-is')))),
-      halves(), count(), ghost(msg('house-layer-kick'), d.kick), hits('stab', msg('house-layer-chords')), pick('house-sound', 'chordSound', Object.keys(H.SOUND.chords), 'house-chords-')],
-    second: () => [h('div', { class: 'hs-cards five' }, Object.keys(H.SECOND).map(id => card('second', id, msg('house-over', { notes: spell(chordOf(id)), bass: id }), msg('house-second-' + id + '-is'))))],
-    hook: () => [halves(), count(), ghost(msg('house-layer-chords'), d.stab), pitched(H.HOOK_ROWS, 'hook', pcs(H.homeChord(d)).concat(9)), pick('house-answer', 'answer', ['same', 'home', 'rest'], 'house-answer-'),
-      octave('hookUp'), pick('house-sound', 'hookSound', Object.keys(H.SOUND.hook), 'house-hook-')],
+    chords: () => [h('div', { class: 'hs-cards' }, Object.entries(H.COLOUR).map(([id, l]) => card('colour', id, spell(l), COLOUR_IS[id] ? msg(COLOUR_IS[id]) : ''))),
+      halves(), count(), ghost(msg('house-layer-kick'), d.kick), hits('stab', msg('house-layer-chords')), pick(msg('house-sound'), 'chordSound', Object.keys(H.SOUND.chords), 'house-chords-')],
+    second: () => [h('div', { class: 'hs-cards five' }, Object.keys(H.SECOND).map(id => card('second', id, msg('house-over', { notes: spell(chordOf(id)), bass: id }), SECOND_IS[id] ? msg(SECOND_IS[id]) : '')))],
+    hook: () => [halves(), count(), ghost(msg('house-layer-chords'), d.stab), pitched(H.HOOK_ROWS, 'hook', pcs(H.homeChord(d)).concat(9)), pick(msg('house-answer'), 'answer', ['same', 'home', 'rest'], 'house-answer-'),
+      octave('hookUp'), pick(msg('house-sound'), 'hookSound', Object.keys(H.SOUND.hook), 'house-hook-')],
     plan: () => { const p = d.plan || H.PLAN; return [h('div', { class: 'hs-plan' }, h('span'), Array.from({ length: H.BLOCKS }, (_, b) => B(String(b * 8 + 1), 'from-' + b, () => play(b * 8), { say: msg('house-from', { bar: b * 8 + 1 }), cls: 'from' })),
-      H.LAYERS.slice().reverse().map(l => [h('b', null, msg('house-layer-' + l)), p[l].map((v, b) => B('', 'plan-' + l + '-' + b, () => { const next = copy(p); next[l][b] = v ? 0 : 1; set({ ...d, plan: next }); }, { on: v, say: msg('house-block', { layer: msg('house-layer-' + l), bar: b * 8 + 1 }), cls: 'hs-cell' }))])), h('p', { class: 'soft' }, msg('house-plan-how'))]; },
+      H.LAYERS.slice().reverse().map(l => [h('b', null, layerName(l)), p[l].map((v, b) => B('', 'plan-' + l + '-' + b, () => { const next = copy(p); next[l][b] = v ? 0 : 1; set({ ...d, plan: next }); }, { on: v, say: msg('house-block', { layer: layerName(l), bar: b * 8 + 1 }), cls: 'hs-cell' }))])), h('p', { class: 'soft' }, msg('house-plan-how'))]; },
     review: () => [h('label', { class: 'hs-song' }, msg('first-song-name'), h('input', { class: 'hs-title', value: d.name, placeholder: msg('first-my-song'), maxlength: 40, oninput: e => { d.name = e.target.value; keep(d); } }))],
   };
   const ready = () => ({ time: H.steps(d.bass).length > 0, bass: H.steps(d.bass).length > 0, chords: !!d.colour && H.steps(d.stab).length > 0, second: !!d.second, plan: true, review: true, clap: H.steps(d.clap).length + H.steps(d.open).length > 0, hats: H.steps(d.closed).length > 0, kick: H.steps(d.kick).length > 0, hook: H.steps(d.hook).length > 0 })[step()];
@@ -88,12 +177,12 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   function draw() {
     if (closed) return;
     const id = step(), i = d.at, last = i === STEPS.length - 1, kept = page.contains(document.activeElement) ? document.activeElement.dataset.k : null, reach = whole() ? 6 : H.REACHED[i];
-    const says = (id === 'review' ? H.review(d) : H.listen(d, id).slice(0, 3)).map(r => h('li', { class: r.good ? 'good' : 'try' }, h('p', null, msg('house-' + r.id, r.v.step == null ? r.v : { ...r.v, when: when(r.v.step) })), r.fix && B(msg('house-do'), 'fix-' + r.id, () => set(r.fix(d)))));
+    const says = (id === 'review' ? H.review(d) : H.listen(d, id).slice(0, 3)).map(r => h('li', { class: r.good ? 'good' : 'try' }, h('p', null, remarkText(r, when)), r.fix && B(msg('house-do'), 'fix-' + r.id, () => set(r.fix(d)))));
     const top = h('div', { class: 'first-top' }, B(msg('first-styles'), 'styles', () => { close(); leave(); }), h('b', null, msg('first-style-line', { name: msg('first-house'), bpm: 124, beats: 4 })), h('span', null, msg('first-step-of', { index: i + 1, count: STEPS.length })));
     const bar = h('div', { class: 'hs-bar' }, B([sign(on ? STOP : PLAY), h('span', null, msg(on ? 'first-stop' : 'first-play'))], 'play', () => (on ? stop() : play()), { say: msg(on ? 'first-stop' : 'first-play'), cls: 'go' }),
-      h('div', { class: 'hs-layers', role: 'group', 'aria-label': msg('house-heard') }, H.LAYERS.slice(0, reach).map(l => B(msg('house-layer-' + l), 'layer-' + l, () => { off[l] = !off[l]; draw(); refresh(); }, { on: !off[l] }))));
-    const why = h('section', { class: 'rcard ask' }, h('h2', null, msg('house-' + id + '-title')), msg('house-' + id + '-why').split('\n').filter(Boolean).map(t => h('p', null, t)), h('p', { class: 'hs-ear' }, h('b', null, msg('house-listen')), ' ', msg('house-' + id + '-ear')));
-    const ideas = IDEAS[id] && h('div', { class: 'hs-ideas' }, h('b', null, msg('house-ideas')), IDEAS[id].map((x, n) => B([h('strong', null, msg('house-idea-' + id + '-' + n)), h('span', null, msg('house-idea-' + id + '-' + n + '-why'))], 'idea-' + n, () => set({ ...d, ...copy(x) }), { cls: 'hs-card' })));
+      h('div', { class: 'hs-layers', role: 'group', 'aria-label': msg('house-heard') }, H.LAYERS.slice(0, reach).map(l => B(layerName(l), 'layer-' + l, () => { off[l] = !off[l]; draw(); refresh(); }, { on: !off[l] }))));
+    const why = h('section', { class: 'rcard ask' }, h('h2', null, STEP_TITLE[id] ? msg(STEP_TITLE[id]) : id), (STEP_WHY[id] ? msg(STEP_WHY[id]) : '').split('\n').filter(Boolean).map(t => h('p', null, t)), h('p', { class: 'hs-ear' }, h('b', null, msg('house-listen')), ' ', STEP_EAR[id] ? msg(STEP_EAR[id]) : ''));
+    const ideas = IDEAS[id] && h('div', { class: 'hs-ideas' }, h('b', null, msg('house-ideas')), IDEAS[id].map((x, n) => B([h('strong', null, IDEA_KEY[id + '-' + n] ? msg(IDEA_KEY[id + '-' + n]) : ''), h('span', null, IDEA_WHY[id + '-' + n] ? msg(IDEA_WHY[id + '-' + n]) : '')], 'idea-' + n, () => set({ ...d, ...copy(x) }), { cls: 'hs-card' })));
     const next = B(msg(last ? 'first-open-in-notes' : 'first-next'), 'next', () => { if (!last) return go(i + 1); const s = H.song(d, make, { names: names() }); s.name = d.name.trim() || msg('first-my-song-in', { style: msg('first-house').toLocaleLowerCase(root.S88L10n.lang()) }); close(); g.leave(); if (g.openSong(s, s.name)) { Object.assign(g.U, { t: 3, tab: 'notes', shut: false }); g.paint(); } }, { dead: !ready(), cls: 'go' });
     const work = h('section', { class: 'rcard first-work' }, h('div', { class: 'hs-board' }, BOARD[id]()), h('ul', { class: 'hs-says', role: 'status' }, trouble ? h('li', { class: 'try' }, h('p', null, trouble)) : says), ideas,
       h('div', { class: 'first-controls' }, B(msg('first-back'), 'back', () => go(i - 1), { dead: !i }), B(msg('first-take-back'), 'undo', takeBack, { dead: !history.length }), next));

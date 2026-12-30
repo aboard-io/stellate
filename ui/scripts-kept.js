@@ -15,7 +15,7 @@ const write = (k, v) => {
     return true;
   } catch { return false; }
 };
-const refresh = () => root.S88Surface?.page?.g.browse.again();
+const refresh = () => root.S88Scripts?.onChange?.();
 const forgetDraft = n => {
   const drafts = read(DRAFT), id = 'spl:mine/' + n;
   if (Object.hasOwn(drafts, id)) { delete drafts[id]; write(DRAFT, drafts); }

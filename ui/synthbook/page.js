@@ -6,7 +6,7 @@
 //   drawing(id)   turns to a drawing of the notebook;  sketch(id)  a drawing as SVG text, to look at only
 (function (root) {
 'use strict';
-const msg = (key, args) => root.S88L10n.t(key, args);
+const msg = root.S88L10n.t;
 const Leaf = () => root.S88SynthbookLeaf, Desk = () => root.S88SynthbookDesk, Form = () => root.S88SynthbookForm, Play = () => root.S88SynthbookPlay;
 const Pictures = () => root.S88ModelPictures, Shapes = () => root.S88ModelShapes;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -39,8 +39,11 @@ function pinsAt(record, op, w, h) {
   out.reverse().forEach((p, k) => { p.hx = Math.min(w - 24, p.hx, ...out.slice(0, k).filter(q => near(p, q)).map(q => q.hx - GAP)); });
   return out;
 }
+const CHAIN_KEY = { makes: 'synthbook-chain-makes', shapes: 'synthbook-chain-shapes', stands: 'synthbook-chain-stands' };
+const PART_KEY = { spectra: 'synthbook-part-spectra', care: 'synthbook-part-care', strange: 'synthbook-part-strange', made: 'synthbook-part-made', played: 'synthbook-part-played', kin: 'synthbook-part-kin', history: 'synthbook-part-history' };
+const SURE_KEY = { known: 'synthbook-sure-known', likely: 'synthbook-sure-likely', told: 'synthbook-sure-told' };
 const pinHead = (i, name) => `<button type="button" class="bk-pin" data-bk-pin="${i}" aria-pressed="false" aria-label="${esc(name)}"><span>${i + 1}</span></button>`;
-const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg('synthbook-chain-' + k), text: record.chain[k], pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
+const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg(CHAIN_KEY[k] || 'synthbook-chain-makes'), text: record.chain[k], pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
 const GLYPH = {
   makes: '<path d="M4 20c4-16 8-16 12 0s8 16 12 0 8-16 12 0"/>',
   shapes: '<path d="M4 12h18c7 0 7 17 18 19"/>',
@@ -102,7 +105,7 @@ function spectraHtml(i) {
 const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ------------------------------------------------------------------------------------------------- a record
-const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg('synthbook-part-' + name))}</h2>${inner}</section>`;
+const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg(PART_KEY[name] || 'synthbook-part-made'))}</h2>${inner}</section>`;
 const nameOfKey = k => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][k % 12] + (Math.floor(k / 12) - 1);
 /** @param {string} to */
 const opLabel = to => (to.slice(3).split('.').pop() ?? '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
@@ -115,7 +118,7 @@ function relativesHtml(record, index) {
   }).join('') + '</ul>';
 }
 function historyHtml({ text, sources, inferred }) {
-  const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg('synthbook-sure-' + t.sure))} [${t.from.map(i => i + 1).join(', ')}]</small></p>`).join('');
+  const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg(SURE_KEY[t.sure] || 'synthbook-sure-known'))} [${t.from.map(i => i + 1).join(', ')}]</small></p>`).join('');
   const from = sources.map(s => `<li>${esc(s.by)}, <cite>${esc(s.title)}</cite>, ${s.year}${s.where ? '. ' + esc(s.where) : ''}.</li>`).join('');
   return `${said}<h3>${esc(msg('synthbook-inferred'))}</h3><p>${esc(inferred)}</p><h3>${esc(msg('synthbook-sources'))}</h3><ol class="bk-sources">${from}</ol>`;
 }
@@ -136,7 +139,7 @@ async function recordHtml() {
   const sketch = drawn ? page.host.sketch(record.sound.slice(5)) : '';
   page.whole = op || null;
   const prev = index.records[at - 1], next = index.records[at + 1], family = Form().FAMILIES[Form().familyOf(record.id)];
-  const turn = (r, way) => (r ? `<button type="button" class="bk-turn is-${way}" data-bk-open="${esc(r.id)}"><small>${esc(msg('synthbook-' + way))}</small>${esc(r.title)}</button>` : '<span></span>');
+  const turn = (r, way) => (r ? `<button type="button" class="bk-turn is-${way}" data-bk-open="${esc(r.id)}"><small>${esc(msg(way === 'before' ? 'synthbook-before' : 'synthbook-after'))}</small>${esc(r.title)}</button>` : '<span></span>');
   const leafId = await Desk().pageOf(record.id);
   const shown = Desk().held && Desk().held.kind === 'defines' ? Desk().held.i : 0;
   return `<article class="bk-record">
@@ -174,7 +177,7 @@ async function contentsHtml() {
   const cards = s => s.pages.map(([key, name]) => `<li><button type="button" class="bk-card" data-bk-page="${esc(s.id + '/' + key)}"><span class="bk-thumb" data-bk-thumb="${esc(s.id + '/' + key)}" aria-hidden="true"></span><b>${esc(name)}</b></button></li>`).join('');
   const kinds = ['sound', 'effect'].map(kind => [kind, list.filter(s => s.kind === kind)]);
   return `<div class="bk-contents"><header><h1 tabindex="-1">${esc(msg('synthbook-how'))}</h1><p class="bk-sentence">${esc(msg('synthbook-pages-intro'))}</p>
-    ${kinds.map(([kind, l]) => `<nav class="bk-jumps" aria-label="${esc(msg('synthbook-kind-' + kind))}"><b>${esc(msg('synthbook-kind-' + kind))}</b>${l.map(s => `<button type="button" data-bk-jump="${s.id}">${esc(s.name)}</button>`).join('')}</nav>`).join('')}
+    ${kinds.map(([kind, l]) => `<nav class="bk-jumps" aria-label="${esc(msg(kind === 'sound' ? 'synthbook-kind-sound' : 'synthbook-kind-effect'))}"><b>${esc(msg(kind === 'sound' ? 'synthbook-kind-sound' : 'synthbook-kind-effect'))}</b>${l.map(s => `<button type="button" data-bk-jump="${s.id}">${esc(s.name)}</button>`).join('')}</nav>`).join('')}
     <p class="bk-ways"><button type="button" class="bk-notebook" data-bk-drawing="">${esc(msg('synthbook-notebook'))}</button><button type="button" class="lf-look" data-bk-look aria-pressed="${!Desk().sketchOff()}">${esc(msg('synthbook-by-hand'))}</button></p></header>
     ${list.map(s => `<section data-bk-section="${s.id}"><div><h2>${esc(s.name)}</h2><p>${esc(s.about)}</p></div><ul>${cards(s)}</ul></section>`).join('')}</div>`;
 }

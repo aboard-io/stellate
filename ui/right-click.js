@@ -72,6 +72,7 @@ function first(e) {
     if (rest && !taken(rest.e)) { e.preventDefault(); e.stopImmediatePropagation(); rested(); return; }
   }
   at = hand === 'mouse' && (e.clientX || e.clientY) ? { x: e.clientX, y: e.clientY } : null;
+  if (P) P.menuAt = at;
 }
 
 // ======================================================================= a finger that rests
@@ -111,6 +112,7 @@ let asked = -1e9;
 function press(e) {
   hand = e.pointerType;
   at = null;
+  if (P) P.menuAt = null;
   forget();
   if (e.pointerType !== 'mouse' && e.isPrimary && !e.button) rest = { e, timer: W.setTimeout(rested, LONG) };
 }
@@ -126,7 +128,7 @@ function frame(f) {
 W.addEventListener('contextmenu', first, true);
 W.addEventListener('contextmenu', open);
 W.addEventListener('pointerdown', press, true);
-W.addEventListener('keydown', () => { hand = 'keys'; at = null; }, true);
+W.addEventListener('keydown', () => { hand = 'keys'; at = null; if (P) P.menuAt = null; }, true);
 document.addEventListener('load', e => { if (e.target.tagName === 'IFRAME') frame(e.target); }, true);
 for (const f of document.querySelectorAll('iframe')) frame(f);
 

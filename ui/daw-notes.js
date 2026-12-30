@@ -120,7 +120,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label, trial) => { front(); return run0(id, args, merge, label, trial, heardAt); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, argsAt(id, args, heardAt)); if (host) { [U.k, U.t] = was; aim(); } return r; };
   if(tr?.mode===4 && !tr.free && tr.clips?.length) {
     if(g.U.tuneClip!==t) { window.S88DawClips.editor(body,g,t); return; }
-    body.append(h('button',{class:'pl-b',onclick:()=>{delete g.U.tuneClip;g.paint();}},'Wave'));
+    body.append(h('button',{class:'pl-b',onclick:()=>{delete g.U.tuneClip;g.paint();}},msg('notes-wave')));
   }
   const sung = tr.mode === 4 && sungs() ? sungs().part(body, t) : null; // (what is different about the notes of a recording; null, and there is something to read there)
   if (tr.mode === 4 && !sung) return;
@@ -378,8 +378,16 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** how loud the drum is, and the same drum from another kit: they leave the menu open, to try the next (Kit.over) */
   const rowTop = n => h('div', { class: 'drumset' }, ...Kit.over(n).map(q => q.slide ? g.drumLevel(t, n) : h('div', { class: 'nesound' }, [-1, 1].map(by => h('button', { type: 'button', class: 'pl-b', 'data-k': 'drumsound' + by, 'aria-label': msg(by < 0 ? 'notes-drum-sound-before' : 'notes-drum-sound-next'),
     onclick: e => { run(q.command, { ...q.args, by }); e.currentTarget.parentNode.querySelector('b').textContent = g.padsOf(S().tracks[t])[n]; if (!playing()) { M.start(); M.flush(); run('drum.pad', { pad: n, tap: true }); } } }, icon(by < 0 ? 'left' : 'right', 16))).toSpliced(1, 0, h('b', { 'aria-live': 'polite' }, names[n])))));
+  const ROW_WORD = {
+    'notes-fill-every-step': 'notes-fill-every-step', 'notes-fill-every-2-steps': 'notes-fill-every-2-steps',
+    'notes-fill-every-beat': 'notes-fill-every-beat', 'notes-fill-every-2-beats': 'notes-fill-every-2-beats',
+    'notes-fill-beats-2-and-4': 'notes-fill-beats-2-and-4', 'notes-fill-last-beat': 'notes-fill-last-beat',
+    'notes-fill-last-2-beats': 'notes-fill-last-2-beats', 'notes-shift-a-step-earlier': 'notes-shift-a-step-earlier',
+    'notes-shift-a-step-later': 'notes-shift-a-step-later', 'notes-loud-on-the-beat': 'notes-loud-on-the-beat',
+    'notes-select-the-row': 'notes-select-the-row', 'notes-clear-the-row': 'notes-clear-the-row',
+  };
   const rowMenu = (el, n) => menu(el, [rowTop(n), '-', ...Kit.row(n, { beat: cyc ? cyc.one : beatSteps, bar: spb, cycle: !!cyc, notes: pat().notes })
-    .map(q => q === '-' ? q : { label: msg(q.word), bad: q.bad, off: !can(q.command, q.args), go: () => { run(q.command, q.args); paint(); } })], { label: names[n] });
+    .map(q => q === '-' ? q : { label: msg(ROW_WORD[q.word] || 'notes-clear-the-row'), bad: q.bad, off: !can(q.command, q.args), go: () => { run(q.command, q.args); paint(); } })], { label: names[n] });
   heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: msg('notes-hear-it-and-choose-its-row'), onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, icon(window.S88DrumIcons.of(tr.kit[n]), 18), h('span', null, names[n])), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': msg('notes-fill-shift-or-clear', { value: names[n] }), onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
     : (() => { const ws = inScale(n), ml = ws ? { label: ws.name.replace(/ half-flat$|^half-flat /, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ ?flat ?/, '\u266d').replace(/ sharp$/, '\u266f') + (ws.off ? ' ' + (ws.off > 0 ? '+' : '\u2212') + Math.abs(ws.off) : '') + ws.way, offset: ws.off, title: msg('notes-scale-key', { name: ws.name, note: noteTxt(n), way: ws.way === '\u2191' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }) } : sc ? null : microOf(n), lbl = ml ? tuned?.fifth && ml.label === 'C' ? noteTxt(n, tr) : ml.label : noteTxt(n, tr), isBlack = tuned ? !!tuned.fifth && !tuned.plain(n) : !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : '') + (ws && ws.rest ? ' rest' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n, tr), onpointerdown: () => sung ? sung.hear(n) : heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
 

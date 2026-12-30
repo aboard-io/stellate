@@ -3,8 +3,10 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
-const PRESETS = ['best', 'breath', 'draught', 'puddle', 'rumour'];
-const HEARD = ['both', 'shadow', 'dry'];
+const PRESET_IDS = { best: 'notice-best', breath: 'notice-breath', draught: 'notice-draught', puddle: 'notice-puddle', rumour: 'notice-rumour' };
+const HEARD_IDS = { both: 'notice-both', shadow: 'notice-shadow', dry: 'notice-dry' };
+const PRESETS = Object.keys(PRESET_IDS);
+const HEARD = Object.keys(HEARD_IDS);
 
 let page;
 function stop() {
@@ -81,15 +83,15 @@ async function mount(el, host) {
     else { A.sheets.wake(); run('notice.hear'); }
   });
   const heard = h('div', { class: 'an-heard', role: 'group', 'aria-label': msg('notice-hear') }, HEARD.map(what => {
-    const e = button('hear-' + what, msg('notice-' + what), () => { A.sheets.wake(); run('notice.hear', { what }); });
+    const e = button('hear-' + what, msg(HEARD_IDS[what]), () => { A.sheets.wake(); run('notice.hear', { what }); });
     e.show = () => e.setAttribute('aria-pressed', String(wall.heard === what));
     return e;
   }));
   const percent = v => root.S88Units.percent(Math.round(v));
   const sliders = Object.fromEntries(Object.keys(X.table).map(key => [key, amount({ ns: 'notice', key, store, run, format: key === 'early' ? beats : percent })]));
   const presets = button('presets', [h('span', null, msg('notice-presets')), P.icon('down', 14)], () => {
-    P.menu(presets, PRESETS.map(preset => ({ label: msg('notice-' + preset), go() {
-      if (run('notice.use', { preset }) !== false) say(msg('notice-' + preset));
+    P.menu(presets, PRESETS.map(preset => ({ label: msg(PRESET_IDS[preset]), go() {
+      if (run('notice.use', { preset }) !== false) say(msg(PRESET_IDS[preset]));
       presets.focus();
     } })), { label: msg('notice-presets') });
   }, { 'aria-haspopup': 'menu' });
@@ -106,7 +108,7 @@ async function mount(el, host) {
   }
   let printing = '';
   async function printed(bars) {
-    printing = msg('notice-printing', bars);
+    printing = msg('notice-printing', { from: bars.from, to: bars.to });
     say(printing);
     const r = await run('notice.print', { t: drums(), ...bars });
     printing = '';

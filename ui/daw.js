@@ -63,14 +63,19 @@ const say = said => {
   sayTimer = setTimeout(() => e.remove(), Math.max(4000, String(s).length * 70));
 };
 // what the engine has no memory for, and plays without (M.onLeft): each said once, until nothing is left out
-const LEFT = { effect: 'left-effect', send: 'left-send', instrument: 'left-instrument', notes: 'left-notes', transitions: 'left-transitions', delays: 'left-delays', sound: 'left-sound', take: 'left-take', loop: 'left-loop', work: 'left-work', song: 'left-song', edit: 'left-edit' };
+const LEFT_WHAT = { send: 'left-send', sound: 'left-sound', take: 'left-take' };
+const LEFT_BARE = { notes: 'left-notes', transitions: 'left-transitions', delays: 'left-delays', loop: 'left-loop', work: 'left-work', song: 'left-song', edit: 'left-edit' };
+const leftSay = x => x.kind === 'effect' ? msg('left-effect', { what: x.what, where: x.where })
+  : x.kind === 'instrument' ? msg('left-instrument', { where: x.where })
+  : LEFT_WHAT[x.kind] ? msg(LEFT_WHAT[x.kind], { what: x.what })
+  : msg(LEFT_BARE[x.kind] || 'left-work');
 const toldLeft = /** @type {Set<string>} */ (new Set());
 M.onLeft = (list, now = false) => {
   if (!list.length) return void toldLeft.clear();
   const key = x => [x.kind, x.what, x.where].join('/'), fresh = list.filter(x => now || !toldLeft.has(key(x)));
   if (!now) for (const x of fresh) toldLeft.add(key(x));
   if (!fresh.length) return;
-  const words = fresh.slice(0, 2).map(x => msg(LEFT[x.kind] || 'left-work', { what: x.what, where: x.where }));
+  const words = fresh.slice(0, 2).map(leftSay);
   if (fresh.length > 2) words.push(msg('left-more', { n: fresh.length - 2 }));
   say(words.join(' '));
 };
@@ -298,7 +303,7 @@ const trackMenu = (el, t) => {
   ], { label: nice(tr.name) });
 };
 /** what a part mostly is: one press names it, and a second verse that is not the first is Verse 2 */
-const PARTS = window.S88L10n.table(() => ['intro', 'verse', 'chorus', 'bridge', 'break', 'drop', 'outro'].map(id => msg('part-' + id)));
+const PARTS = window.S88L10n.table(() => ['part-intro', 'part-verse', 'part-chorus', 'part-bridge', 'part-break', 'part-drop', 'part-outro'].map(id => msg(id)));
 const partNames = k => {
   const s = S(), i = E.sceneIndex(s, s.sections[k].scene), now = secName(k).replace(/ \d+$/, '');
   const name = v => { closeMenu(); act('scene.rename', { i, value: s.scenes.some((q, n) => n !== i && nice(q.name) === v) ? window.S88Names.copyName(s, v) : v }); };
@@ -318,7 +323,8 @@ const secMenu = (el, k) => {
     const tr = s.tracks[U.t];
     if (!tr || !A.W?.sings(tr) || (tr.voiceOf ?? -1) >= 0) return null;
     const trV = A.W.vowel(tr), eff = M.vowelAt(s, U.t, k), secOwn = x.vowel?.[U.t] || '';
-    const opts = M.VOWELS.map(v => [v, msg('voice-vowel-' + v.toLowerCase())]);
+    const VOWEL_IDS = { ah: 'voice-vowel-ah', eh: 'voice-vowel-eh', ee: 'voice-vowel-ee', oh: 'voice-vowel-oh', oo: 'voice-vowel-oo' };
+    const opts = M.VOWELS.map(v => [v, msg(VOWEL_IDS[v.toLowerCase()] || 'voice-vowel-ah')]);
     return h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('voice-sing-as'), opts, eff, v => {
       closeMenu();
       const want = v === trV ? '' : v;
@@ -513,7 +519,7 @@ function seqCards(t) {
       const curBars = S().tapeTable?.bars || 4;
       const idx = Math.max(0, barOpts.indexOf(curBars));
       controls.push(G.pick(msg('seq-tape-bars'), barOpts.map(b => msg('count-bars', { count: b })), idx, j => { act('room.tape.bars', { value: barOpts[j] }); paint(); }));
-      controls.push(h('button', { type: 'button', class: 'pl-b', onclick: () => { act('room.inTime', {}); paint(); } }, msg('tabletop-inTime')));
+      controls.push(h('button', { type: 'button', class: 'pl-b', onclick: () => { act('room.inTime', {}); paint(); } }, msg('tabletop-intime')));
     } else if (sq.editable === 'builder') {
       const locks = ['OFF', 'SCALE', 'CHORD'];
       controls.push(G.pick(msg('builder-lock'), locks, Math.max(0, locks.indexOf(sq.lock || 'OFF')), j => { act('builder.choose', { t: sq.track, control: 'lock', value: locks[j] }); paint(); }));
@@ -570,7 +576,7 @@ function sound(brief) {
           done: paint,
         });
       });
-      const presetPick = k.presets?.length ? [G.pick(msg('app-preset') || 'Preset', k.presets.map(p => p[0]), 0, j => { act('room.preset', { slot: sl, name: k.presets[j][0] }); hear(); })] : [];
+      const presetPick = k.presets?.length ? [G.pick(msg('app-preset'), k.presets.map(p => p[0]), 0, j => { act('room.preset', { slot: sl, name: k.presets[j][0] }); hear(); })] : [];
       const openBtn = LENT.enter ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'stand.room', onclick: () => LENT.enter({id:'room',table:'@plate=' + sl}) }, msg('stand-open'))] : [];
       return [
         ...sCards,

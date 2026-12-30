@@ -109,7 +109,7 @@ const chainSends = (s, t, c, fx) => {
   const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
   const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n;
   if (n !== c.fx.filter(Boolean).length) throw new Error(msg('browse-did-not-load', { name: c.name }));
-  if (all > M.MAX_BUSES) throw new Error('A song has ' + M.MAX_BUSES + ' buses at most');
+  if (all > M.MAX_BUSES) throw new Error(msg('browse-max-buses', { count: M.MAX_BUSES }));
   if (!n) return [];
   c.fx.filter(Boolean).forEach((name, k) => { own.buses[k].name = name.slice(0, 24); });
   const later = l => (l || []).length ? Array(at).fill(0).concat(l) : [];
@@ -345,7 +345,7 @@ async function putOn(e, t, at) {
       const r = genre
         ? { song: await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) }
         : await songOf(e);
-      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? msg('tablething-start-' + e.table) : r.song.name;
+      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? root.S88L10n.fromKey('tablething-start-' + e.table) : r.song.name;
       if (piece && step !== root.S88Doc.history.at(-1)) return false;
       const open = s => g.openSong(s, name, e.kept?.entry);
       if (r.media?.length) {
@@ -378,9 +378,9 @@ async function putOn(e, t, at) {
       const ops = groove ? groove.ops : (await partOps(t, i, p))(M.song);
       if (!current() || !g.edit(ops, 'USE ' + e.name.toUpperCase())) return false;
       const on = (groove ? groove.on : [t]).map(n => g.nice(M.song.tracks[n].name));
-      const names = { name: e.name, track: new Intl.ListFormat(root.S88L10n.lang()).format(on) };
-      g.say(inPart ? msg('browse-is-on-in-part', { ...names, part: g.secName(g.U.k) })
-        : msg('browse-is-on', names));
+      const track = new Intl.ListFormat(root.S88L10n.lang()).format(on);
+      g.say(inPart ? msg('browse-is-on-in-part', { name: e.name, track, part: g.secName(g.U.k) })
+        : msg('browse-is-on', { name: e.name, track }));
       if (!g.playing()) g.hearSoon(t);
       return true;
     }
@@ -448,7 +448,7 @@ async function make() {
   for (const it of inOrder) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), ...(it.kind === 'repertoire' ? { set: at.set, no: it.raw.no || 0, plays: Sh.plays(it) } : null), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
   // (a whole room to begin with. The page has its name in the person's language, and its address is room/ID)
-  for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + msg((/^(first|air)$/.test(e.src.id) ? 'tabletop-start-' : 'tablething-start-') + e.src.id), hear: false, open: true });
+  for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + (e.src.id === 'first' ? msg('tabletop-start-first') : e.src.id === 'air' ? msg('tabletop-start-air') : root.S88L10n.fromKey('tablething-start-' + e.src.id)), hear: false, open: true });
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));
   // (the machine's own effects, by name: known without running the file that has them)
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];

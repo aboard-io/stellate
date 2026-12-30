@@ -1,10 +1,9 @@
 ### The Sextant: six sines that bend one another (docs/SEXTANT.md)
 
 sextant-title = Sextant
-sextant-the = the Sextant
-
 ## Its sounds
 
+# Keyboard/electric-piano preset family in Sextant.
 sextant-family-keys = Keys
 sextant-family-bells = Bells
 sextant-family-bass = Bass
@@ -25,6 +24,7 @@ sextant-op-r4 = release rate
 sextant-op-l1 = attack level
 sextant-op-l2 = decay level
 sextant-op-l3 = sustain level
+# Envelope final resting level after a key is released (not a musical rest).
 sextant-op-l4 = rest level
 sextant-op-level = level
 sextant-op-coarse = coarse
@@ -65,8 +65,10 @@ sextant-set-smooth = Smooth converter
 
 ## What one asks of it
 
+# Upper/treble piano keys on the keyboard.
 sextant-keys = High keys
 sextant-keys-tip = How loud the high keys are against the low ones.
+# Lower/bass piano keys on the keyboard.
 sextant-keys-lows = Low keys
 sextant-keys-highs = High
 sextant-keys-high = High keys louder by { $n }
@@ -132,26 +134,14 @@ sextant-why-voice = That is not a six-operator voice
 ## Its commands
 
 sextant-do-use = Sound
-sextant-do-use-tip = Start from one of its thirty-two sounds
 sextant-do-make = New sound
 sextant-do-make-tip = Make a sound of a family. The same number makes the same sound.
-sextant-do-move = Ask for more
-sextant-do-move-tip = More metal, more wood, further away: a move of the numbers that says what it did
 sextant-do-ratio = Tune an operator
-sextant-do-ratio-tip = Set its ratio to the key, as near as its coarse and fine numbers go
 sextant-do-bend = Bend
-sextant-do-bend-tip = Let one operator bend another, or stop it
 sextant-do-hear = Hear
 sextant-do-hear-tip = Hear an operator, or only what it does to others
-sextant-do-loop = Feedback path
-sextant-do-loop-tip = Choose which operator is fed back, and to where
 sextant-do-shape = Shape a stage
-sextant-do-shape-tip = Move one stage of the envelope of all that bend, all that are heard, or one operator
-sextant-do-copy = Copy an operator
-sextant-do-copy-tip = Give one operator another’s settings
 sextant-do-voice = Put in a voice
-sextant-do-voice-tip = Read the 155 numbers of a six-operator voice file
-
 ## In a rack
 
 sextant-converter = Converter
@@ -178,8 +168,8 @@ sextant-between = { $n } in between
 sextant-brightness = Brightness
 sextant-loudness = Loudness
 sextant-op-n = Operator { $op }
+# Moment on the envelope graph when the piano key is released.
 sextant-key-up = key up
-sextant-whole = Whole sound
 sextant-heard = Heard
 sextant-ratio = Ratio { $value }
 sextant-ratio-down = A lower ratio
@@ -191,6 +181,7 @@ sextant-group-op = Operator { $op }
 sextant-group-lfo = LFO
 sextant-group-pitch = Pitch envelope
 sextant-group-voice = The whole voice
+# FM synthesizer voice/patch files (.syx).
 sextant-file = Voice files
 sextant-file-read = Read a voice file
 sextant-file-write = Save as a voice file
@@ -198,4 +189,3 @@ sextant-file-about = Reads and writes the .syx files of six-operator synths.
 sextant-file-none = That file has no six-operator voice in it.
 sextant-file-own = An algorithm of your own is not in the file. It is written as algorithm { $n }.
 sextant-file-choose = Choose a voice
-sextant-copy-from = Copy from

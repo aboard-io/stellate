@@ -4,18 +4,43 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const INK = '#141311', RED = '#d9381e', BLUE = '#1d6bff', GREEN = '#0b9e68', AMBER = '#e07a00', PLUM = '#7b2cbf', EDGE = [92, 422, 752];
+const LEGEND = {
+  tune: 'synthbook-legend-tune', 'osc-2': 'synthbook-legend-osc-2', overdrive: 'synthbook-legend-overdrive',
+  ring: 'synthbook-legend-ring', hpf: 'synthbook-legend-hpf', reso: 'synthbook-legend-reso', lpf: 'synthbook-legend-lpf',
+  'env-mod': 'synthbook-legend-env-mod', decay: 'synthbook-legend-decay', noiz: 'synthbook-legend-noiz',
+  saw: 'synthbook-legend-saw', square: 'synthbook-legend-square', sub: 'synthbook-legend-sub', pwm: 'synthbook-legend-pwm',
+  cutoff: 'synthbook-legend-cutoff', 'two-down': 'synthbook-legend-two-down', octave: 'synthbook-legend-octave',
+  battery: 'synthbook-legend-battery', 'freq-b': 'synthbook-legend-freq-b', env: 'synthbook-legend-env',
+  'chain-ring': 'synthbook-legend-chain-ring', sync: 'synthbook-legend-sync', over: 'synthbook-legend-over',
+  level: 'synthbook-legend-level', 'fm-index': 'synthbook-legend-fm-index', pitch: 'synthbook-legend-pitch',
+  fall: 'synthbook-legend-fall',
+};
+const MONO_SUB = { snapper: 'synthbook-snapper-subtitle', basement: 'synthbook-basement-subtitle', cricket: 'synthbook-cricket-subtitle', tandem: 'synthbook-tandem-subtitle', taproot: 'synthbook-taproot-subtitle', triphammer: 'synthbook-triphammer-subtitle' };
+const MONO_ABOUT = { snapper: 'synthbook-snapper-about', basement: 'synthbook-basement-about', cricket: 'synthbook-cricket-about', tandem: 'synthbook-tandem-about', taproot: 'synthbook-taproot-about', triphammer: 'synthbook-triphammer-about' };
+const MONO_BADGE = { snapper: 'synthbook-snapper-badge', basement: 'synthbook-basement-badge', cricket: 'synthbook-cricket-badge', tandem: 'synthbook-tandem-badge', taproot: 'synthbook-taproot-badge', triphammer: 'synthbook-triphammer-badge' };
+const MONO_BOX = {
+  'snapper-1': 'synthbook-snapper-box-1', 'snapper-2': 'synthbook-snapper-box-2', 'snapper-3': 'synthbook-snapper-box-3',
+  'basement-1': 'synthbook-basement-box-1', 'basement-2': 'synthbook-basement-box-2', 'basement-3': 'synthbook-basement-box-3',
+  'cricket-1': 'synthbook-cricket-box-1', 'cricket-2': 'synthbook-cricket-box-2', 'cricket-3': 'synthbook-cricket-box-3',
+  'tandem-1': 'synthbook-tandem-box-1', 'tandem-2': 'synthbook-tandem-box-2', 'tandem-3': 'synthbook-tandem-box-3',
+  'taproot-1': 'synthbook-taproot-box-1', 'taproot-2': 'synthbook-taproot-box-2', 'taproot-3': 'synthbook-taproot-box-3',
+  'triphammer-1': 'synthbook-triphammer-box-1', 'triphammer-2': 'synthbook-triphammer-box-2', 'triphammer-3': 'synthbook-triphammer-box-3',
+};
+const MONO_NOTE = { snapper: 'synthbook-snapper-note', basement: 'synthbook-basement-note', cricket: 'synthbook-cricket-note', tandem: 'synthbook-tandem-note', taproot: 'synthbook-taproot-note', triphammer: 'synthbook-triphammer-note' };
+const MONO_WRONG = { snapper: 'synthbook-snapper-crossed-out', basement: 'synthbook-basement-crossed-out', cricket: 'synthbook-cricket-crossed-out', tandem: 'synthbook-tandem-crossed-out', taproot: 'synthbook-taproot-crossed-out', triphammer: 'synthbook-triphammer-crossed-out' };
+const MONO_RIGHT = { snapper: 'synthbook-snapper-instead', basement: 'synthbook-basement-instead', cricket: 'synthbook-cricket-instead', tandem: 'synthbook-tandem-instead', taproot: 'synthbook-taproot-instead', triphammer: 'synthbook-triphammer-instead' };
 // a knob or a switch: its name on the page, which third it is in, its place there (0 to 2), its row, where it stands, its colour, what it says
 const at = (box, col, row) => ({ x: EDGE[box] + 62 + 104 * col, y: row ? 326 : 208 });
-const knob = (id, box, col, row, val, color, label, r = 23) => ({ id, ...at(box, col, row), r, val, color, get label() { return msg('synthbook-legend-' + label); } });
-const rocker = (id, box, col, row, on, color, label) => ({ id, ...at(box, col, row), on, color, get label() { return msg('synthbook-legend-' + label); } });
+const knob = (id, box, col, row, val, color, label, r = 23) => ({ id, ...at(box, col, row), r, val, color, get label() { return msg(LEGEND[label] || 'synthbook-legend-tune'); } });
+const rocker = (id, box, col, row, on, color, label) => ({ id, ...at(box, col, row), on, color, get label() { return msg(LEGEND[label] || 'synthbook-legend-sync'); } });
 /** page NUM: id, year, what of it, its three boxes' names, colour, and the drawing's own things */
 const page = (num, id, year, accent, o, spec) => ({
-  id, num, chapter: 'analog', title: id.toUpperCase(), year, get subtitle() { return msg(`synthbook-${id}-subtitle`); }, rackPath: `spl/racks/${id}.spl`, mono: true, accent, get about() { return msg(`synthbook-${id}-about`); },
+  id, num, chapter: 'analog', title: id.toUpperCase(), year, get subtitle() { return msg(MONO_SUB[id] || 'synthbook-snapper-subtitle'); }, rackPath: `spl/racks/${id}.spl`, mono: true, accent, get about() { return msg(MONO_ABOUT[id] || 'synthbook-snapper-about'); },
   ...o, wire: Object.fromEntries(Object.entries(o.wire).map(([k, w]) => [k, `${id}.i_${w.replace(' ', '/v ')}`])), fixed: Object.fromEntries(Object.entries(o.fixed || {}).map(([k, v]) => [/\//.test(k) ? k : `${id}.i_${k}/v`, v])),
-  spec: { seed: 326 + num, get badge() { return msg(`synthbook-${id}-badge`); },
-    boxes: EDGE.map((x, i) => ({ x, y: 114, w: 330, h: 352, get title() { return msg(`synthbook-${id}-box-${i + 1}`); } })),
-    whiteouts: [{ x: 124, y: 404, w: 260, h: 30, get text() { return msg(`synthbook-${id}-note`); }, stroke: accent }],
-    crossouts: [{ x: 452, y: 430, get wrong() { return msg(`synthbook-${id}-crossed-out`); }, get right() { return msg(`synthbook-${id}-instead`); }, rx: 600, ry: 428 }],
+  spec: { seed: 326 + num, get badge() { return msg(MONO_BADGE[id] || 'synthbook-snapper-badge'); },
+    boxes: EDGE.map((x, i) => ({ x, y: 114, w: 330, h: 352, get title() { return msg(MONO_BOX[`${id}-${i + 1}`] || 'synthbook-snapper-box-1'); } })),
+    whiteouts: [{ x: 124, y: 404, w: 260, h: 30, get text() { return msg(MONO_NOTE[id] || 'synthbook-snapper-note'); }, stroke: accent }],
+    crossouts: [{ x: 452, y: 430, get wrong() { return msg(MONO_WRONG[id] || 'synthbook-snapper-crossed-out'); }, get right() { return msg(MONO_RIGHT[id] || 'synthbook-snapper-instead'); }, rx: 600, ry: 428 }],
     keys: { x: 96, y: 536, w: 992, h: 174, low: o.low || 36, high: o.high || 60 }, ...spec } });
 
 root.S88SynthbookMonos = () => [

@@ -3,6 +3,7 @@
 (function (W) {
 'use strict';
 const M = W.S88, A = W.S88App, D = W.S88RoomDesk;
+const msg = W.S88L10n?.t || ((/** @type {string} */ id) => id);
 /**
  * @typedef {{cell:number,slot:number,x:number,z:number,type:string}} Tile
  * @typedef {{from:Tile,to:Tile,edge?:LabJoin|undefined}} Pair
@@ -16,19 +17,28 @@ const colors = {
 };
 const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
 const glyphs = ['○','→','◣','◥','▰','▱','⊖','◉'];
+const GRID_KEY = {
+  join: 'labgrid-join', none: 'labgrid-none', all: 'labgrid-all', lows: 'labgrid-lows',
+  highs: 'labgrid-highs', loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed', listens: 'labgrid-listens',
+};
+const LAB_TITLE = {
+  fuzzlab: 'fuzzlab-title', filterlab: 'filterlab-title', freqlab: 'freqlab-title',
+  limitlab: 'limitlab-title', delaylab: 'delaylab-title', verblab: 'verblab-title',
+  modlab: 'modlab-title', pitchlab: 'pitchlab-title', beatlab: 'beatlab-title', looplab: 'looplab-title',
+};
 /** @param {string} id */
-const gridName = id => W.S88L10n.t('labgrid-'+id);
+const gridName = id => GRID_KEY[id] ? W.S88L10n.t(GRID_KEY[id]) : id;
 /** @param {string} type */
-const title = type => W.S88L10n.t(type.toLowerCase()+'-title');
+const title = type => { const k = LAB_TITLE[type.toLowerCase()]; return k ? W.S88L10n.t(k) : type; };
 const channel = (s,a) => a.g === -1 ? s.mix : a.g != null ? s.buses?.[a.g]
   : a.pad != null ? s.tracks[a.t]?.kit?.[a.pad]?.strip : s.tracks[a.t];
 // Keep the full name in the value readout. The plate has room for a
 // single short legend, with the part number already on the scribble strip.
 /** @type {Record<string,string>} */
 const legends = {
-  'Drive weight':'Weight', 'Threshold':'Thresh', 'Threshold offset':'Thr trim',
+  'Drive weight':'Weight', 'Threshold':'Thresh', 'Threshold offset':msg('desk-legend-thr-trim'),
   'Ratio factor':'Ratio x', 'Time factor':'Time x', 'Dynamic range':'Range',
-  'Res offset':'Res trim', 'Time change':'Time var', 'High decay':'Hi decay',
+  'Res offset':msg('desk-legend-res-trim'), 'Time change':msg('desk-legend-time-var'), 'High decay':msg('desk-legend-hi-decay'),
   'Keep slides':'Slides', 'Repeat now':'Repeat', 'Feedback':'Feed',
   'Resonance':'Res', 'Frequency':'Hz'
 };
@@ -124,16 +134,16 @@ function wing(p,s,page) {
   wing.menu = (run,e,x) => {
     const room = W.S88Edits.roomBus(M.song);
     const options = [
-      {label:'Lock to patch field',go:()=>lock(run,field)},
-      ...(active ? [{label:'Lock to '+title(active.type),go:()=>lock(run,module)}] : []),
-      {label:'Master',go:()=>{ A.U.mix.sel={g:-1}; lock(run,field); }},
-      {label:room<0 ? 'Add a Room Lab' : 'Room bus',go:()=>{
+      {label:msg('desk-wing-lock-field'),go:()=>lock(run,field)},
+      ...(active ? [{label:msg('desk-wing-lock-lab',{name:title(active.type)}),go:()=>lock(run,module)}] : []),
+      {label:msg('daw-master'),go:()=>{ A.U.mix.sel={g:-1}; lock(run,field); }},
+      {label:msg(room<0 ? 'desk-wing-add-room-lab' : 'desk-wing-room-bus'),go:()=>{
         if (room<0) return add(run,e,0,true);
         run('bus.select',{g:room}); lock(run,field);
       }}
     ];
     if (active && x===module) {
-      options.push({label:'Remove '+title(active.type),
+      options.push({label:msg('desk-wing-remove-lab',{name:title(active.type)}),
         go:()=>run('insert.remove',{...at,slot:active.slot})});
     }
     menu(e,options);
@@ -143,12 +153,12 @@ function wing(p,s,page) {
   p.plate(module,24.1,35.8,19.4,'#434b52');
   for (const q of cells) {
     const filled = q.slot>=0;
-    const label = filled ? q.type.replace(/LAB$/,'') : 'Add a Lab';
+    const label = filled ? q.type.replace(/LAB$/,'') : msg('desk-wing-add-lab');
     action(q.x,q.z,label,(run,_id,e)=>{
       if (!filled) return add(run,e,q.cell);
       if (M.LABS[q.type]) wing.choose(run,q);
       else menu(e,['bypass','remove'].map(cmd=>({
-        label:cmd==='bypass'?'Bypass':'Remove',go:()=>run('insert.'+cmd,{...at,slot:q.slot})
+        label:msg(cmd==='bypass'?'desk-wing-bypass':'app-remove'),go:()=>run('insert.'+cmd,{...at,slot:q.slot})
       })));
     },{ tile:q,filled,cap:colors[q.type] || D.milk,value:+(q===active),
       hit:filled ? [2.64,2.64] : [4.1,4.1] });
@@ -176,7 +186,7 @@ function wing(p,s,page) {
         /** @param {string} kind */
         const set = (kind,flip=false) => run('grid.join',{...at,kind,
           from:(flip?to:from).cell,to:(flip?from:to).cell});
-        const label = 'Reverse '+title(from.type)+' → '+title(to.type);
+        const label = msg('desk-wing-reverse-join',{from:title(from.type),to:title(to.type)});
         menu(e,[{label,glyph:'⇄',go:()=>edge ? set(edge.kind,true) : join({from:to,to:from})},
           ...modes.map((kind,i)=>({label:gridName(kind),glyph:glyphs[i],on:kind===(edge?.kind||'none'),
             go:()=>set(kind)}))]);
@@ -216,11 +226,11 @@ function moduleFace(p,w,s,action) {
   const ctx={sheet,x:()=>fx,full:()=>values,host:{song:()=>s}};
   const field=k=>W.S88Labs.field(ctx,k);
   const value=(k,v)=>F.valueOf(field(k),v??values[k],String);
-  const pages=[{name:'Main',k:0,n:9}];
-  for (let i=0;i<count;i++) pages.push({name:'Part '+(i+1),k:9+i*stride,n:stride});
-  for (let i=0;i<2;i++) pages.push({name:'LFO '+(1+i*2)+'-'+(2+i*2),k:sources+i*6,n:6});
-  pages.push({name:'Presets',k:0,n:0});
-  const page=pages[w.page] ?? {name:'Main',k:0,n:9};
+  const pages=[{name:msg('desk-wing-main'),k:0,n:9}];
+  for (let i=0;i<count;i++) pages.push({name:msg('desk-wing-part',{n:i+1}),k:9+i*stride,n:stride});
+  for (let i=0;i<2;i++) pages.push({name:msg('desk-wing-lfo-pair',{from:1+i*2,to:2+i*2}),k:sources+i*6,n:6});
+  pages.push({name:msg('desk-wing-presets'),k:0,n:0});
+  const page=pages[w.page] ?? {name:msg('desk-wing-main'),k:0,n:9};
   w.pageName=page.name;
   w.pages=pages;
   w.cap=W.S88SynthLook.paint(cap);

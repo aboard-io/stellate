@@ -10,8 +10,23 @@ const { h } = P;
 const write = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 const button = (key, label, onclick, more = {}) => h('button', { class: 'pl-b', type: 'button', 'data-k': key, onclick, ...more }, label);
 
+const SETTING_NAME = {
+  'copier-size': 'copier-size', 'copier-contrast': 'copier-contrast', 'copier-crooked': 'copier-crooked',
+  'copier-wear': 'copier-wear', 'copier-dirt': 'copier-dirt', 'copier-line': 'copier-line',
+  'copier-jam': 'copier-jam', 'copier-jamAt': 'copier-jamAt', 'copier-seed': 'copier-seed',
+  'notice-early': 'notice-early', 'notice-damage': 'notice-damage', 'notice-water': 'notice-water',
+  'notice-tone': 'notice-tone', 'notice-soft': 'notice-soft', 'notice-level': 'notice-level',
+};
+const SETTING_HELP = {
+  'copier-size': 'copier-size-help', 'copier-contrast': 'copier-contrast-help', 'copier-crooked': 'copier-crooked-help',
+  'copier-wear': 'copier-wear-help', 'copier-dirt': 'copier-dirt-help', 'copier-line': 'copier-line-help',
+  'copier-jam': 'copier-jam-help', 'copier-jamAt': 'copier-jamAt-help', 'copier-seed': 'copier-seed-help',
+  'notice-early': 'notice-early-help', 'notice-damage': 'notice-damage-help', 'notice-water': 'notice-water-help',
+  'notice-tone': 'notice-tone-help', 'notice-soft': 'notice-soft-help', 'notice-level': 'notice-level-help',
+};
+
 function amount({ ns, key, store, run, format }) {
-  const q = store.table[key], name = msg(ns + '-' + key), about = msg(ns + '-' + key + '-help');
+  const k = ns + '-' + key, q = store.table[key], name = SETTING_NAME[k] ? msg(SETTING_NAME[k]) : key, about = SETTING_HELP[k] ? msg(SETTING_HELP[k]) : '';
   const set = (value, drag) => run(ns + '.set', { key, value: +value.toFixed(4) }, ns + '.' + key + drag);
   const e = P.range({ id: key, label: name, about, min: q.lo, max: q.hi, step: q.step, def: q.def, value: q.def, format, set });
   e.setAttribute('aria-description', about);
@@ -28,8 +43,8 @@ function source({ ns, now, pick }) {
   const words = h('span'), number = h('span', { class: 'sp-bar' });
   const track = button('track', [words, P.icon('down', 14)], () => {
     P.menu(track, M.song.tracks.map((tr, t) => ({ label: tr.name, on: t === now().t, go() { pick({ t, bar: now().bar }); track.focus(); } })),
-      { label: msg(ns + '-choose-track') });
-  }, { 'aria-haspopup': 'menu', title: msg(ns + '-choose-track') });
+      { label: msg(ns === 'notice' ? 'notice-choose-track' : 'copier-choose-track') });
+  }, { 'aria-haspopup': 'menu', title: msg(ns === 'notice' ? 'notice-choose-track' : 'copier-choose-track') });
   // (a hand that goes through ten bars wants the tenth)
   let wanted = 0, timer = 0;
   const step = by => {
@@ -38,13 +53,13 @@ function source({ ns, now, pick }) {
     clearTimeout(timer);
     timer = setTimeout(() => { const bar = wanted; wanted = 0; pick({ t: Math.max(0, now().t), bar }); }, 380);
   };
-  const box = h('div', { class: 'sp-from', role: 'group', 'aria-label': msg(ns + '-choose-bar') }, track,
+  const box = h('div', { class: 'sp-from', role: 'group', 'aria-label': msg(ns === 'notice' ? 'notice-choose-bar' : 'copier-choose-bar') }, track,
     button('earlier', P.icon('back1', 16), () => step(-1), { 'aria-label': msg('sheets-bar-before') }), number,
     button('later', P.icon('fwd', 16), () => step(1), { 'aria-label': msg('sheets-bar-after') }));
   function show() {
     const { t, bar, name } = now();
-    write(words, M.song.tracks[t]?.name || name || msg(ns + '-choose-track'));
-    write(number, msg(ns + '-bar', { bar: wanted || bar }));
+    write(words, M.song.tracks[t]?.name || name || msg(ns === 'notice' ? 'notice-choose-track' : 'copier-choose-track'));
+    write(number, msg(ns === 'notice' ? 'notice-bar' : 'copier-bar', { bar: wanted || bar }));
   }
   box.show = show;
   box.stop = () => clearTimeout(timer);

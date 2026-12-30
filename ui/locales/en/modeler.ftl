@@ -174,12 +174,8 @@ neuron-route = { $mode ->
     [5] { $who } folds voice { $index }
    *[other] { $who } leads voice { $index }
     }
-# Sets of waves in one line, on a flat sheet, or in a solid cube.
-neuron-rows = Rows
 neuron-shape = Shape
-neuron-sheets = Sheets
 neuron-smooth = Smooth
-neuron-solid-cubes = Solid cubes
 neuron-speed = Speed
 neuron-srcs-a-line-in-the-song = A line in the song
 neuron-srcs-chance-each-note = Chance, each note

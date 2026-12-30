@@ -273,6 +273,7 @@ fitted-lab-strike-tom = Stick attack
 fitted-lab-strike-tom-low = Soft
 fitted-lab-strike-tom-high = Hard
 
+# Tension/pressure on a tom drum head membrane.
 fitted-lab-pressure-tom = Head pressure
 fitted-lab-pressure-tom-low = Released
 fitted-lab-pressure-tom-high = Pressed
@@ -362,6 +363,7 @@ fitted-lab-panel-octave = Octave strings
 fitted-lab-panel-octave-low = Off
 fitted-lab-panel-octave-high = Full
 fitted-lab-name-harpsichord = Harpsichord
+# Rubber tip at the end of a keyboard key mechanism.
 fitted-lab-pair-panel-rubber = Key tip
 fitted-lab-pair-panel-rubber-about = Harden the tangent strike. Soften the rubber tip and compare the attack.
 fitted-lab-pair-panel-coils = Pickups
@@ -388,6 +390,7 @@ fitted-lab-panel-bars-high = Full
 fitted-lab-panel-perc = Percussion
 fitted-lab-panel-perc-low = Off
 fitted-lab-panel-perc-high = Strong
+# Mechanical contact click when a piano/organ key is pressed.
 fitted-lab-panel-click = Key contact
 fitted-lab-panel-click-low = Soft
 fitted-lab-panel-click-high = Quick
@@ -458,6 +461,7 @@ fitted-lab-panel-second = Upper reeds
 fitted-lab-panel-second-low = Quiet
 fitted-lab-panel-second-high = Full
 fitted-lab-name-bandoneon = Bandoneon
+# Tuned resonant metal/wood bar of a mallet instrument.
 fitted-lab-pair-panel-bar = Bar
 fitted-lab-pair-panel-bar-about = Tap near the end, then toward the middle. Listen for the higher modes as the mallet hardens.
 fitted-lab-pair-panel-tail = Ring
@@ -504,6 +508,7 @@ fitted-lab-panel-strings = Open strings
 fitted-lab-panel-strings-low = Quiet
 fitted-lab-panel-strings-high = Ringing
 fitted-lab-name-dulcimer = Dulcimer
+# Vibrating membrane (drum head) of a drum.
 fitted-lab-pair-panel-skin = Head
 fitted-lab-pair-panel-skin-about = Strike closer to the rim to bring out the pitch. Compare a soft and a hard mallet.
 fitted-lab-pair-panel-bowl = Kettle
@@ -692,6 +697,7 @@ fitted-lab-pair-panel-taiko = Sticks
 fitted-lab-pair-panel-taiko-about = Try a harder stick. Move the strike from the wooden rim to the center of the head.
 fitted-lab-pair-panel-roll = Roll
 fitted-lab-pair-panel-roll-about = Press the head to raise the pitch and shorten the ring. Hold a note and speed up the roll.
+# Static pressure applied to the drum head membrane.
 fitted-lab-panel-press = Head pressure
 fitted-lab-panel-press-low = Free
 fitted-lab-panel-press-high = Tight
@@ -756,6 +762,7 @@ fitted-lab-panel-opening-low = Wide
 fitted-lab-panel-opening-high = Narrow
 fitted-lab-pair-panel-chanter = Chanter
 fitted-lab-pair-panel-chanter-about = Try a stiffer reed. Sharpen the start of each chanter note.
+# Initial onset/attack transient of a musical note.
 fitted-lab-panel-start = Note attack
 fitted-lab-panel-offset = Jet offset
 fitted-lab-panel-offset-low = Small

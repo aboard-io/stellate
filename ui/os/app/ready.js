@@ -12,7 +12,7 @@ A.ready = () => going || (going = (async () => {
   U.transport = X.initial({ armed: false, sync: false });
   Doc.load(M.song);
   // (a song has its sounds in it. The page reads the library's once it can be played: ui/surface.js)
-  const page = !!(/** @type {any} */ (window).S88Surface), sounds = page ? [] : ['patches', 'kits', 'ops'];
+  const page = !!A.onPage, sounds = page ? [] : ['patches', 'kits', 'ops'];
   await Promise.all([...sounds, 'inserts', 'fx', 'grooves', 'mangles', 'consoles', 'mics', 'masters', 'speakers', 'habits'].map(k => L.presetsReady(k)));
   // (the page's composer, ui/stellate.js, waits until it is used, and has its lists from here at once)
   if (page && !used('stellate.js')) M.castRead = (await Promise.all([L.fetchJSON('cast.json').catch(() => null), ...['genres', 'studies'].map(window.S88Drawers.labels)]))[0] || {};

@@ -132,7 +132,7 @@ function modelLab(box) {
     return true;
   }
   const path = ['tracks', t, 'patch', 'instrument', 'controls'];
-  const label = msg(spec.title || 'model-lab-grand');
+  const label = spec.title ? W.S88L10n.fromKey(spec.title) : msg('model-lab-grand');
   const view = W.S88ModelLab.face({
     spec, values: controls, state: views.get(id), t: msg, path: path.join('.'),
     art: { piano: 'art/instruments/concert-grand.svg', hammer: 'art/instruments/hammer.svg', model: 'art/instruments/' + id + '.svg' },

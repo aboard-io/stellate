@@ -3,17 +3,17 @@
 (function (W) {
 'use strict';
 const {S88:M,S88App:A,S88C:C,S88Plain:P,S88MidiKnobs:knobs} = W;
-const {h} = P, msg = (key,args) => W.S88L10n.t('msetup-'+key,args);
+const {h} = P, msg = W.S88L10n.t;
 
 function open(g,anchor) {
-  const dialog = h('dialog',{class:'pl midi-setup','aria-label':msg('title')});
+  const dialog = h('dialog',{class:'pl midi-setup','aria-label':msg('msetup-title')});
   let tab = 0, port = 0, t = g.U.t, field = 0, waiting = '', failed = false;
   const button = (label,fn,props) => h('button',{
     type:'button',class:'pl-b',onclick:fn,...props
   },label);
   const note = text => h('p',null,text);
   const row = (title,control) => h('div',{class:'ms-row'},h('b',null,title),control);
-  const done = button(W.S88L10n.t('app-done'),()=>dialog.close());
+  const done = button(msg('app-done'),()=>dialog.close());
   const body = h('div',{class:'ms-body'});
   const top = h('div',{class:'ms-controls'}), content = h('div',{class:'ms-controls'});
   const status = h('p',{role:'status'});
@@ -42,7 +42,7 @@ function open(g,anchor) {
   }
   function toggle(key,id,args={}) {
     const d = read(id,args);
-    return row(msg(key),button(msg(d.on?'on':'off'),async e=>{
+    return row(msg(key),button(msg(d.on?'msetup-on':'msetup-off'),async e=>{
       const control = e.currentTarget;
       if (control.ariaBusy==='true') return;
       control.ariaBusy = 'true';
@@ -66,35 +66,35 @@ function open(g,anchor) {
     const channels = M.plugin || on || mpe;
     const names = trackNames();
     return [
-      inputs.length && h('section',null,h('b',null,msg('inputs')),
+      inputs.length && h('section',null,h('b',null,msg('msetup-inputs')),
         inputs.map(d=>note(d.name))),
-      !M.plugin && toggle('by','byChannel'),
-      A.zones().length && note(msg('zones')),
-      !channels && row(msg('target'),choose(msg('target'),names,g.U.t,i=>{
+      !M.plugin && toggle('msetup-by','byChannel'),
+      A.zones().length && note(msg('msetup-zones')),
+      !channels && row(msg('msetup-target'),choose(msg('msetup-target'),names,g.U.t,i=>{
         C.exec('track.select',{t:i});
         g.U.t = t = i;
         g.U.sel = [];
         g.paint();
         paint();
       })),
-      options('mpe','mpe',['off','lower','upper','two'].map(k=>msg(k))),
-      options('bend','mpeBend'),
-      mpe && note(msg('mpe-track')),
-      channels && h('section',null,h('b',null,msg('channels')),
-        names.map((label,t)=>number(label,'track.midiCh',{t},v=>v ? String(v) : msg('off'))))
+      options('msetup-mpe','mpe',['msetup-off','msetup-lower','msetup-upper','msetup-two'].map(k=>msg(k))),
+      options('msetup-bend','mpeBend'),
+      mpe && note(msg('msetup-mpe-track')),
+      channels && h('section',null,h('b',null,msg('msetup-channels')),
+        names.map((label,t)=>number(label,'track.midiCh',{t},v=>v ? String(v) : msg('msetup-off'))))
     ];
   }
   function clock({inputs,outputs}) {
     const args = {p:port};
     return [
-      options('source','source',[msg('internal'),msg(M.plugin?'host-clock':'midi')]),
-      enabled() && !inputs.length && note(msg('empty')),
-      inputs.length && options('in','clockIn',[msg('any'),...inputs.map(d=>d.name)]),
-      row(msg('port'),choose(msg('port'),['A','B','C','D'],port,i=>{port=i; paint();})),
-      outputs.length && options('device','port',[msg('off'),...outputs.map(d=>d.name)],args),
-      enabled() && !outputs.length && note(msg('none')),
-      toggle('out','clock',args),
-      number(msg('offset'),'midi.offset',args,n=>msg('ms',{n}))
+      options('msetup-source','source',[msg('msetup-internal'),msg(M.plugin?'msetup-host-clock':'msetup-midi')]),
+      enabled() && !inputs.length && note(msg('msetup-empty')),
+      inputs.length && options('msetup-in','clockIn',[msg('msetup-any'),...inputs.map(d=>d.name)]),
+      row(msg('msetup-port'),choose(msg('msetup-port'),['A','B','C','D'],port,i=>{port=i; paint();})),
+      outputs.length && options('msetup-device','port',[msg('msetup-off'),...outputs.map(d=>d.name)],args),
+      enabled() && !outputs.length && note(msg('msetup-none')),
+      toggle('msetup-out','clock',args),
+      number(msg('msetup-offset'),'midi.offset',args,n=>msg('msetup-ms',{n}))
     ];
   }
   function controllers(connected) {
@@ -103,32 +103,32 @@ function open(g,anchor) {
     const forget = ({cc,at}) => {
       const m = /^tracks\.(\d+)\./.exec(at);
       const field = at.slice(m?.[0].length || 0);
-      const name = m && ['pan','level'].includes(field) ? msg(field) :
+      const name = m && field==='pan' ? msg('msetup-pan') : m && field==='level' ? msg('msetup-level') :
         /\.(level|pan)$/.test(field) ? field : A.knobAt(at)?.name;
       const setting = (m ? names[+m[1]]+' · ' : '') + (name || at);
-      return row(msg('cc',{cc,setting}),button(msg('forget'),()=>{
+      return row(msg('msetup-cc',{cc,setting}),button(msg('msetup-forget'),()=>{
         C.exec('midi.learn',{at,cc:-1});
         paint();
-      },{'data-k':'forget-'+cc,'aria-label':msg('forget-cc',{cc})}));
+      },{'data-k':'forget-'+cc,'aria-label':msg('msetup-forget-cc',{cc})}));
     };
     return [
-      row(msg('track'),choose(msg('track'),names,t,i=>{cancel(); t=i; paint();})),
-      row(msg('setting'),choose(msg('setting'),[msg('level'),msg('pan')],field,
+      row(msg('msetup-track'),choose(msg('msetup-track'),names,t,i=>{cancel(); t=i; paint();})),
+      row(msg('msetup-setting'),choose(msg('msetup-setting'),[msg('msetup-level'),msg('msetup-pan')],field,
         i=>{cancel(); field=i; paint();})),
-      button(msg(waiting?'cancel':'start'),()=>{
+      button(msg(waiting?'msetup-cancel':'msetup-start'),()=>{
         if (waiting) cancel();
         else { waiting = at; knobs.ask(at); }
         paint();
       },{'data-k':'learn',disabled:!connected}),
-      button(msg(knobs.teaching?'stop':'teach'),()=>{
+      button(msg(knobs.teaching?'msetup-stop':'msetup-teach'),()=>{
         cancel();
         knobs.teach(!knobs.teaching);
         if (knobs.teaching) dialog.close();
         else paint();
       },{'data-k':'teach',disabled:!connected && !knobs.teaching}),
-      note(msg('help')),
-      h('section',null,h('b',null,msg('learned')),
-        learned.length ? learned.map(forget) : note(msg('nothing')))
+      note(msg('msetup-help')),
+      h('section',null,h('b',null,msg('msetup-learned')),
+        learned.length ? learned.map(forget) : note(msg('msetup-nothing')))
     ];
   }
   let seen;
@@ -141,22 +141,22 @@ function open(g,anchor) {
     const io = ports(), connected = M.plugin || !!io.inputs.length;
     if (!connected) cancel();
     seen = revision();
-    const why = M.plugin ? 'host' : unavailable ? 'unavailable' : failed ? 'denied' :
-      !enabled() ? 'enable' : !connected && tab!==1 ? 'empty' : '';
-    const notice = waiting ? msg('move') : why ? msg(why) : '';
+    const why = M.plugin ? 'msetup-host' : unavailable ? 'msetup-unavailable' : failed ? 'msetup-denied' :
+      !enabled() ? 'msetup-enable' : !connected && tab!==1 ? 'msetup-empty' : null;
+    const notice = waiting ? msg('msetup-move') : why ? msg(why) : '';
     if (status.textContent!==notice) status.textContent = notice;
-    const tabs = choose(msg('tabs'),['keys','clock','learn'].map(k=>msg(k)),tab,i=>{
+    const tabs = choose(msg('msetup-tabs'),['msetup-keys','msetup-clock','msetup-learn'].map(k=>msg(k)),tab,i=>{
       cancel(); tab=i; paint(); body.scrollTop=0;
     });
     const section = tab===0 ? keys(io.inputs) : tab===1 ? clock(io) : controllers(connected);
-    top.replaceChildren(tabs,!M.plugin && !unavailable ? toggle('web','web') : '');
+    top.replaceChildren(tabs,!M.plugin && !unavailable ? toggle('msetup-web','web') : '');
     content.replaceChildren(...section.filter(Boolean));
     if (index>=0) {
       const next = controls(), same = key && next.find(e=>e.dataset.k===key);
       (same || next[index] || done).focus();
     }
   }
-  dialog.append(h('header',null,h('h2',null,msg('title')),done),body);
+  dialog.append(h('header',null,h('h2',null,msg('msetup-title')),done),body);
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   dialog.addEventListener('keyup',e=>e.stopPropagation());
   dialog.addEventListener('close',()=>{

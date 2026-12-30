@@ -85,7 +85,7 @@ async function room(el, g) {
   const list = (label, items, now, pick, about) => h('label', { title: about }, label, h('select', { class: 'pl-pick', 'data-k': 'rec.' + label, onchange: e => pick(items[e.target.selectedIndex][0]) }, items.map(([v, t]) => h('option', { selected: String(v) === String(now) }, t))));
   const lamp = (label, on, press, l = '#ffd023', about) => h('button', { type: 'button', class: 'lamp', 'data-k': 'rec.' + label, 'aria-pressed': String(!!on), style: { '--l': l }, title: about, onclick: press }, label), big = (label, press, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'rec.' + label, title: o.about, disabled: o.off, onclick: press }, o.icon && icon(o.icon, 16), label);
   const level = h('i'), meter = h('div', { class: 'rec-meter', role: 'meter', 'aria-label': msg('recording-how-loud-the-input-is'), 'aria-valuemin': -60, 'aria-valuemax': 0 }, level), time = h('b');
-  const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, meter, list(msg('recording-hear-yourself'), [['OFF','Off'],['AUTO','Auto'],['IN','In']], song().tracks[P.t]?.monitor || 'AUTO', monitor, msg('recording-input-plays-the-input-back-to-you-wear-headphones')))); };
+  const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, meter, list(msg('recording-hear-yourself'), [['OFF',msg('recording-monitor-off')],['AUTO',msg('recording-monitor-auto')],['IN',msg('recording-monitor-in')]], song().tracks[P.t]?.monitor || 'AUTO', monitor, msg('recording-input-plays-the-input-back-to-you-wear-headphones')))); };
   const ways = () => [['off', msg('recording-none')], ['any', msg('recording-computer-input')], ...inputs.map(d => [d.deviceId, d.label])];
 
   const bar=h('div',{class:'rbar'}), status=h('span',{class:'rec-say',role:'status'});
@@ -167,8 +167,8 @@ async function room(el, g) {
     if(state!==ioState) {
       ioState=state;
       const place=h('input',{class:'pl-in',type:'number',min:1,max:g.bars(),value:1+Math.floor(P.cur/16),
-        'aria-label':'Record at bar',onchange:e=>{P.cur=16*(clamp(Math.round(+e.target.value),1,g.bars())-1);panel();}});
-      controls.replaceChildren(recorder(),h('label',{},'Bar',place),
+        'aria-label':msg('recording-at-bar'),onchange:e=>{P.cur=16*(clamp(Math.round(+e.target.value),1,g.bars())-1);panel();}});
+      controls.replaceChildren(recorder(),h('label',{},msg('hud-bar'),place),
         list(msg('recording-input'), ways(), P.input, input, msg('recording-input-what-is-recorded-a-microphone-or-what-is-plugged-i')), list(msg('recording-takes'), [[0, msg('recording-one')], [1, msg('recording-round-1-bar')], [2, msg('recording-round-2-bars')], [4, msg('recording-round-4-bars')], [8, msg('recording-round-8-bars')]], P.round, v => { P.round = v; draw(); }, msg('recording-input-go-round-some-bars-a-new-take-each-time')), list(msg('recording-count-in'), [[0, msg('recording-none')], [1, msg('recording-1-bar')], [2, msg('recording-2-bars')], [4, msg('recording-4-bars')]], P.count, v => { P.count = v; }));
     }
     choices(k);

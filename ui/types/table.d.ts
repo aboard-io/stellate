@@ -1986,6 +1986,12 @@ interface S88RoomsApi {
   go(view: string): void;
   view(): string;
   shows(): string;
+  doors?: Record<string, [string, () => string][]>;
+  page?: unknown;
+  enter?: (id: string) => unknown;
+  roomId?: () => string;
+  inRoom?: () => boolean;
+  inMap?: () => boolean;
 }
 
 interface S88UnitHow {
@@ -2048,6 +2054,7 @@ interface S88PlainApi {
   menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { label?: string; closed?: () => void }): HTMLElement | void;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
+  menuAt?: { x: number; y: number } | null;
   dismissed(e: Event): boolean;
   defs(): HTMLElement;
   dragging?: boolean;
@@ -2055,13 +2062,14 @@ interface S88PlainApi {
 }
 
 interface S88L10nApi {
-  el?(id: string, vars?: Record<string, string | number>): HTMLElement;
+  el?(element: Element, id: string, vars?: Record<string, string | number | Date>): Element;
+  fromKey?(id: string, vars?: Record<string, string | number | Date>): string;
   fromSource?(id: string, text: string): string;
   has?(id: string): boolean;
-  table?<T>(make: () => T): T;
-  languages?(): readonly { code: string; name: string; dir?: string }[];
-  missing?(): string[];
-  choose?(code: string): string;
+  table?<T extends object>(make: () => T): T;
+  languages?: Record<string, { name: string; dir: string; font: string; numerals: string; plurals: string[]; words: boolean; files?: string[] }>;
+  missing?: Map<string, number>;
+  choose?(choices: string[]): string;
   setLang?(code: string, save?: boolean): string;
   refresh?(): void;
   stretch?(text: string, rtl?: boolean): string;
@@ -2071,7 +2079,7 @@ interface S88L10nApi {
   onChange?(fn: (code: string) => void): () => boolean;
   number?(n: number, options?: Intl.NumberFormatOptions): string;
   date?(d: number | Date, options?: Intl.DateTimeFormatOptions): string;
-  list?(values: readonly string[], options?: Record<string, unknown>): string;
+  list?(values: string[], options?: Intl.ListFormatOptions): string;
   unit?(n: number, unit: string, options?: Intl.NumberFormatOptions): string;
   percent?(n: number, options?: Intl.NumberFormatOptions): string;
 }

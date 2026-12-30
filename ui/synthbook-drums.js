@@ -4,18 +4,22 @@
 'use strict';
 const msg = root.S88L10n.t;
 const WORD = { TONE: 'synthbook-legend-tone', TUNE: 'synthbook-legend-tune', DECAY: 'synthbook-legend-decay', SNAP: 'synthbook-legend-snappy', BEND: 'drum-knob-bend', APART: 'drum-knob-apart', COIL: 'drum-knob-coil', CLICK: 'drum-knob-click', BITS: 'drum-knob-bits' };
+const DRUM_ABOUT = { sideboard: 'synthbook-sideboard-about', mayfly: 'synthbook-mayfly-about', cascade: 'synthbook-cascade-about', jacquard: 'synthbook-jacquard-about', glass: 'synthbook-glass-about' };
+const DRUM_BOX = { sideboard: 'synthbook-sideboard-box', mayfly: 'synthbook-mayfly-box', cascade: 'synthbook-cascade-box', jacquard: 'synthbook-jacquard-box', glass: 'synthbook-glass-box' };
+const DRUM_WRONG = { sideboard: 'synthbook-sideboard-crossed-out', mayfly: 'synthbook-mayfly-crossed-out', cascade: 'synthbook-cascade-crossed-out', jacquard: 'synthbook-jacquard-crossed-out', glass: 'synthbook-glass-crossed-out' };
+const DRUM_RIGHT = { sideboard: 'synthbook-sideboard-instead', mayfly: 'synthbook-mayfly-instead', cascade: 'synthbook-cascade-instead', jacquard: 'synthbook-jacquard-instead', glass: 'synthbook-glass-instead' };
 /** VOICES: [id, pad, its name, its two knobs, colour, where they stand (0 to 1), its row]. A step of the ac row accents every drum on it */
 const machine = ({ id, num, chapter, title, year, subtitle, kit, accent, seed, badge, voices, ac, wrong, stains }) => ({
-  id, num, chapter, title, year, subtitle, rackPath: 'spl/examples/drums-' + id + '.spl', kit, accent, isDrum: true, fixed: {}, get about() { return msg('synthbook-' + id + '-about'); },
+  id, num, chapter, title, year, subtitle, rackPath: 'spl/examples/drums-' + id + '.spl', kit, accent, isDrum: true, fixed: {}, get about() { return msg(DRUM_ABOUT[id] || 'synthbook-sideboard-about'); },
   wire: { ...Object.fromEntries(voices.flatMap(([v, , name, a, b]) => [[v + 'Lvl', `kit/${name}.LEVEL 0 10`], ...[a, b].map(k => [v + k[0] + k.slice(1).toLowerCase(), `kit/${name}.${k} 0 10`])])), accent: 'kit/ACCENT.LEVEL 0 10', tempo: 'song/bpm 60 180', master: 'track/level 0 100' },
   notes: v => voices.flatMap(([q, pad]) => Array.from({ length: 16 }, (_, k) => k).filter(k => v[`${q}.${k + 1}`]).map(k => ({ s: k, n: pad, l: 1, v: 100, ...(v['ac.' + (k + 1)] ? { a: 1 } : {}) }))),
   spec: { seed, badge, viewBox: [0, -24, 1180, 960], stains,
-    boxes: [{ x: 92, y: 112, w: 984, h: 326, get title() { return msg('synthbook-' + id + '-box'); } }, { x: 92, y: 458, w: 984, h: 58 + 31 * (voices.length + 1), get title() { return msg('synthbook-drums-steps'); } }],
+    boxes: [{ x: 92, y: 112, w: 984, h: 326, get title() { return msg(DRUM_BOX[id] || 'synthbook-sideboard-box'); } }, { x: 92, y: 458, w: 984, h: 58 + 31 * (voices.length + 1), get title() { return msg('synthbook-drums-steps'); } }],
     knobs: [...voices.flatMap(([v, , name, a, b, color, x1, x2], i) => { const x = 134 + i * 770 / (voices.length - 1);
       return [{ id: v + 'Lvl', x, y: 190, r: 17, val: .76, color, get label() { return msg('synthbook-legend-drum-level', { drum: v.toUpperCase() }); }, name: name + ' LEVEL' }, ...[[a, x1, 274], [b, x2, 358]].map(([k, val, y]) => ({ id: v + k[0] + k.slice(1).toLowerCase(), x, y, r: 17, val, color, get label() { return msg(WORD[k]); }, name: name + ' ' + k }))]; }),
       { id: 'tempo', x: 1010, y: 190, r: 20, val: .4, color: '#e07a00', get label() { return msg('synthbook-legend-tempo'); } }, { id: 'accent', x: 1010, y: 274, r: 20, val: .7, color: accent, get label() { return msg('synthbook-legend-accent'); } }, { id: 'master', x: 1010, y: 358, r: 20, val: .8, color: '#141311', get label() { return msg('synthbook-legend-master'); } }],
     steps: [['ac', ac, accent], ...voices.map(v => [v[0], v[8], v[5]])].map(([q, row, color], i) => ({ id: q, x: 162, y: 496 + i * 31 + (i ? 8 : 0), w: 880, h: 25, count: 16, color, get label() { return q === 'ac' ? msg('synthbook-legend-accnt') : q.toUpperCase(); }, def: [...row].map(c => +(c === 'x')) })),
-    crossouts: [{ x: 140, y: 420, get wrong() { return msg('synthbook-' + id + '-crossed-out'); }, get right() { return msg('synthbook-' + id + '-instead'); }, rx: wrong, ry: 418 }] },
+    crossouts: [{ x: 140, y: 420, get wrong() { return msg(DRUM_WRONG[id] || 'synthbook-sideboard-crossed-out'); }, get right() { return msg(DRUM_RIGHT[id] || 'synthbook-sideboard-instead'); }, rx: wrong, ry: 418 }] },
 });
 root.S88SynthbookDrums = () => [
   machine({ id: 'sideboard', num: 33, chapter: 'analog', title: 'SIDEBOARD', year: '1978', subtitle: 'preset rhythms in a walnut box, and a map to stand on', kit: 'Sideboard machine kit', accent: '#a8651f', seed: 311, badge: 'CH. III · RHYTHM BOX', wrong: 300, stains: [{ kind: 'coffee', x: 980, y: 80, r: 40 }],

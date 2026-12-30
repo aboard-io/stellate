@@ -125,7 +125,7 @@ function fail() {
 // ======================================================================= after that: a small line where the song's name is, or the room's
 /** which of the names is in sight: the room's, the one at the head of a phone's tracks, or the one in the bar */
 function where() {
-  if (root.S88Surface?.room) return 'room';
+  if (root.S88Rooms?.inRoom?.()) return 'room';
   const r = doc.querySelector('.rowtop .song')?.getBoundingClientRect();
   return r?.width && doc.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.rowtop .song') ? 'name' : 'bar';
 }

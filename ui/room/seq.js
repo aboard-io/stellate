@@ -3,7 +3,13 @@
 (function (W) {
 'use strict';
 const { S88:M, S88App:A, S88Tabletop:T } = W;
-const text = k => W.S88L10n?.t('seq-'+k) || k;
+const SEQ_TEXT = {
+  shuffle: 'seq-shuffle', direction: 'seq-direction', length: 'seq-length', rate: 'seq-rate', divide: 'seq-divide',
+  pattern: 'seq-pattern', 'clock-in': 'seq-clock-in', 'clock-out': 'seq-clock-out', 'note-out': 'seq-note-out',
+  control: 'seq-control', page: 'seq-page', velocity: 'seq-velocity', gate: 'seq-gate', lane: 'seq-lane',
+  mute: 'seq-mute', rows: 'seq-rows', len: 'seq-len', pitch: 'seq-pitch', row: 'seq-row', hits: 'seq-hits', rotate: 'seq-rotate',
+};
+const text = k => (SEQ_TEXT[k] && W.S88L10n?.t(SEQ_TEXT[k])) || k;
 const roll = .32, pose = {y:94,z:0,roll}, orange = [1,.22,.012];
 const milk = '#fff2d2', brass = '#dfb87d';
 const banks = new Map();

@@ -13,10 +13,57 @@
 const msg = root.S88L10n.t, Path = root.S88TapePath, Time = root.S88TapeTime;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const nice = (/** @type {string} */ t) => (t[0] || '') + t.slice(1).toLowerCase();
-/** @param {string} id @param {Record<string, string | number>} [a] */
-const w = (id, a) => msg('room-tape-' + id, a);
-/** @param {string} id @param {Record<string, string | number>} [a] */
-const old = (id, a) => msg('tape-table-' + id, a);
+const TAPE_W = {
+  'is-post': 'room-tape-is-post', 'is-hook': 'room-tape-is-hook', 'is-pulley': 'room-tape-is-pulley', 'is-weight': 'room-tape-is-weight',
+  'is-pine': 'room-tape-is-pine', 'is-birch': 'room-tape-is-birch', 'is-oak': 'room-tape-is-oak', 'is-sandpaper': 'room-tape-is-sandpaper',
+  'is-stone': 'room-tape-is-stone', 'is-glass': 'room-tape-is-glass', 'is-felt': 'room-tape-is-felt', 'is-iron': 'room-tape-is-iron',
+  'is-tin': 'room-tape-is-tin', 'is-ice': 'room-tape-is-ice', 'is-honey': 'room-tape-is-honey', 'is-magnet': 'room-tape-is-magnet',
+  'is-marble': 'room-tape-is-marble', 'is-cam': 'room-tape-is-cam', 'is-hammer': 'room-tape-is-hammer', 'is-arm': 'room-tape-is-arm',
+  'is-roller': 'room-tape-is-roller', 'is-pinch': 'room-tape-is-pinch', 'is-mark': 'room-tape-is-mark',
+  'does-holds': 'room-tape-does-holds', 'does-wears': 'room-tape-does-wears', 'does-moves': 'room-tape-does-moves', 'does-marks': 'room-tape-does-marks',
+  'head-off': 'room-tape-head-off', 'head-off-about': 'room-tape-head-off-about', 'head-play': 'room-tape-head-play', 'head-play-about': 'room-tape-head-play-about',
+  'head-record': 'room-tape-head-record', 'head-record-about': 'room-tape-head-record-about', 'head-erase': 'room-tape-head-erase', 'head-erase-about': 'room-tape-head-erase-about',
+  'head-loss': 'room-tape-head-loss', 'head-loss-about': 'room-tape-head-loss-about',
+  'fault-bias': 'room-tape-fault-bias', 'fault-drive': 'room-tape-fault-drive', 'fault-dc': 'room-tape-fault-dc', 'fault-unsteady': 'room-tape-fault-unsteady',
+  'fault-worn': 'room-tape-fault-worn', 'fault-dirt': 'room-tape-fault-dirt', 'fault-cakes': 'room-tape-fault-cakes', 'fault-tilt': 'room-tape-fault-tilt',
+  'fault-magnet': 'room-tape-fault-magnet', 'fault-loose': 'room-tape-fault-loose', 'fault-crack': 'room-tape-fault-crack', 'fault-left': 'room-tape-fault-left',
+  'fault-right': 'room-tape-fault-right', 'fault-hum': 'room-tape-fault-hum', 'fault-cross': 'room-tape-fault-cross',
+  level: 'room-tape-level', pan: 'room-tape-pan', place: 'room-tape-place', height: 'room-tape-height', size: 'room-tape-size',
+  strength: 'room-tape-strength', swing: 'room-tape-swing', 'swing-time': 'room-tape-swing-time', 'swings-every': 'room-tape-swings-every',
+  'strikes-every': 'room-tape-strikes-every', 'turns-every': 'room-tape-turns-every', every: 'room-tape-every', seconds: 'room-tape-seconds',
+  weight: 'room-tape-weight', lump: 'room-tape-lump', spring: 'room-tape-spring', stick: 'room-tape-stick', force: 'room-tape-force',
+  bunch: 'room-tape-bunch', press: 'room-tape-press', rough: 'room-tape-rough', wobble: 'room-tape-wobble', turning: 'room-tape-turning',
+  face: 'room-tape-face', floor: 'room-tape-floor', tilt: 'room-tape-tilt', rocks: 'room-tape-rocks', leans: 'room-tape-leans',
+  dish: 'room-tape-dish', speed: 'room-tape-speed', splice: 'room-tape-splice', hiss: 'room-tape-hiss', feedback: 'room-tape-feedback',
+  keep: 'room-tape-keep', sound: 'room-tape-sound', 'in-time': 'room-tape-in-time', 'on-it': 'room-tape-on-it', 'by-the-tape': 'room-tape-by-the-tape',
+  records: 'room-tape-records', waiting: 'room-tape-waiting', held: 'room-tape-held', dry: 'room-tape-dry',
+};
+const TAPE_OLD = {
+  'a-beat-less': 'tape-table-a-beat-less', 'a-beat-more': 'tape-table-a-beat-more', 'a-drone': 'tape-table-a-drone',
+  'a-drone-from-the-drone-lab': 'tape-table-a-drone-from-the-drone-lab', 'a-held-chord': 'tape-table-a-held-chord',
+  'a-sound-for-the-tape': 'tape-table-a-sound-for-the-tape', 'add-a-sound': 'tape-table-add-a-sound', after: 'tape-table-after',
+  'after-what': 'tape-table-after-what', backwards: 'tape-table-backwards', by: 'tape-table-by', 'by-hand': 'tape-table-by-hand',
+  clean: 'tape-table-clean', clock: 'tape-table-clock', condition: 'tape-table-condition', 'drag-up-and-down': 'tape-table-drag-up-and-down',
+  erase: 'tape-table-erase', fault: 'tape-table-fault', flick: 'tape-table-flick', 'folds-back-and-forth': 'tape-table-folds-back-and-forth',
+  head: 'tape-table-head', hold: 'tape-table-hold', 'how-long': 'tape-table-how-long', 'how-long-the-loop-is': 'tape-table-how-long-the-loop-is',
+  'how-often': 'tape-table-how-often', 'it-is': 'tape-table-it-is', 'keep-it-in-beats-go-by': 'tape-table-keep-it-in-beats-go-by',
+  'kept-whatever-moves': 'tape-table-kept-whatever-moves', 'let-it-go': 'tape-table-let-it-go', 'let-laps-go-by-unheard': 'tape-table-let-laps-go-by-unheard',
+  loop: 'tape-table-loop', 'the-songs': 'tape-table-the-songs', 'its-own': 'tape-table-its-own', 'made-of': 'tape-table-made-of',
+  'more-tape': 'tape-table-more-tape', 'not-kept': 'tape-table-not-kept', nothing: 'tape-table-nothing',
+  'nothing-on-the-tape-yet': 'tape-table-nothing-on-the-tape-yet', 'one-long-run': 'tape-table-one-long-run', overdub: 'tape-table-overdub',
+  'own-time': 'tape-table-own-time', posts: 'tape-table-posts', record: 'tape-table-record', 'record-a-chord-or-a-drone': 'tape-table-record-a-chord-or-a-drone',
+  records: 'tape-table-records', 'rocks-every': 'tape-table-rocks-every', 'run-on': 'tape-table-run-on', 'running-on': 'tape-table-running-on',
+  'set-up': 'tape-table-set-up', 'shift-while-you-drag-free': 'tape-table-shift-while-you-drag-free', snap: 'tape-table-snap',
+  'snap-to': 'tape-table-snap-to', 'something-wrong-with-it': 'tape-table-something-wrong-with-it', 'start-again': 'tape-table-start-again',
+  stopped: 'tape-table-stopped', 'take-away': 'tape-table-take-away', 'take-the-tape-off': 'tape-table-take-the-tape-off',
+  tape: 'tape-table-tape', 'the-song': 'tape-table-the-song', 'the-whole-loop': 'tape-table-the-whole-loop', time: 'tape-table-time',
+  'turn-when-the-song-is-stopped': 'tape-table-turn-when-the-song-is-stopped', turning: 'tape-table-turning', 'up-and-down': 'tape-table-up-and-down',
+  'what-it-is-counted-from': 'tape-table-what-it-is-counted-from', 'what-it-records': 'tape-table-what-it-records', 'whole-bars': 'tape-table-whole-bars',
+};
+/** @param {string} id */
+const w = id => (TAPE_W[id] ? msg(TAPE_W[id]) : id);
+/** @param {string} id */
+const old = id => (TAPE_OLD[id] ? msg(TAPE_OLD[id]) : id);
 /** @param {TapeHeadItem | TapeThingItem | null | undefined} t @returns {t is TapeThingItem} */
 const isLog = t => !!t && 'x' in t && Path.LOGS.includes(t.kind);
 const PLACED = ['MAGNET', 'HAMMER', 'PINCH', 'MARK'], LIFTS = ['POST', 'HOOK', 'PULLEY', 'WEIGHT'], HEADS = ['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'];
@@ -35,11 +82,11 @@ function make(on) {
   const item = id => { const t = tape(), k = +at(id).slice(1); return t ? (id[0] === 'h' ? t.heads[k] : t.things[k]) ?? null : null; };
   const no = (/** @type {string} */ id) => +id.slice(1);
   const ids = () => { const t = tape(); return t ? [...t.heads.map((_, k) => 'h' + k), ...Kit.numbers(t).map(n => 't' + n)] : []; };
-  const called = (/** @type {string} */ id) => { const t = tape(); if (!t) return ''; if (id[0] === 'h') return old('head-number', { index: no(id) + 1 }); const x = item(id); if (!x) return ''; const same = t.things.filter(q => q.kind === x.kind); return is(x.kind) + (same.length > 1 ? ' ' + (same.indexOf(/** @type {TapeThingItem} */ (x)) + 1) : ''); };
+  const called = (/** @type {string} */ id) => { const t = tape(); if (!t) return ''; if (id[0] === 'h') return msg('tape-table-head-number', { index: no(id) + 1 }); const x = item(id); if (!x) return ''; const same = t.things.filter(q => q.kind === x.kind); return is(x.kind) + (same.length > 1 ? ' ' + (same.indexOf(/** @type {TapeThingItem} */ (x)) + 1) : ''); };
   const placeName = (/** @type {string} */ id) => called(named(id));
 
   // ------------------------------------------------------------------ lengths, as tape and as time
-  const time = (/** @type {number} */ s) => { const all = Math.round(s), minutes = Math.floor(all / 60), seconds = all % 60; if (s < 59.95) return root.S88Units.seconds(s, { upTo: 1 }); return seconds ? old('minutes-seconds', { minutes, seconds }) : old('minutes', { minutes }); };
+  const time = (/** @type {number} */ s) => { const all = Math.round(s), minutes = Math.floor(all / 60), seconds = all % 60; if (s < 59.95) return root.S88Units.seconds(s, { upTo: 1 }); return seconds ? msg('tape-table-minutes-seconds', { minutes, seconds }) : msg('tape-table-minutes', { minutes }); };
   const metres = (/** @type {number} */ cm) => { const m = cm / 100; return msg('unit-m', { value: root.S88Units.number(m, { places: m < 10 ? 2 : m < 100 ? 1 : 0 }) }); };
   const lasts = () => metres(A.tapeLength()) + '\u2002' + (tape()?.lock === 'FREE' ? '' : Time.say(A.tapeSteps()) + '\u2002') + time(A.tapeSecs());
   const how = (/** @type {TapeSectionItem} */ x) => (A.tapeSteps() ? Time.say(x.steps) : time(x.secs));
@@ -62,7 +109,7 @@ function make(on) {
   /** the lengths a stretch may be made, from a to b @param {HTMLElement} e @param {string} a @param {string} b */
   const lengths = (e, a, b) => {
     const t = tape(); if (!t) return;
-    const x = A.tapeSections([at(a), at(b)]).find(q => q.a === at(a) && q.b === at(b)), n = A.tapeSteps(), headItem = { head: old('from-to', { from: called(a), to: called(b) }) };
+    const x = A.tapeSections([at(a), at(b)]).find(q => q.a === at(a) && q.b === at(b)), n = A.tapeSteps(), headItem = { head: msg('tape-table-from-to', { from: called(a), to: called(b) }) };
     if (!n) { P.menu(e, [headItem, { label: old('keep-it-in-beats-go-by'), go: () => run('room.tape.lock', { value: 'BARS' }) }], { label: old('how-long') }); return; }
     const part = x ? x.steps : Time.gap(Time.item(t, at(a)).at, Time.item(t, at(b)).at, n), kept = Number(C.get('room.tape.section')?.get?.(C.ctx(), { from: a, to: b }) || 0), go = (/** @type {number} */ value) => run('room.tape.section', { from: a, to: b, value }), g = t.grid || 4, near = Math.max(g, Time.near(part, g)), beat = kept || near;
     P.menu(e, [headItem, ...(Math.abs(part - near) > 0.01 && near < n ? [{ label: Time.say(near), go: () => go(near) }] : []), { label: old('a-beat-more'), off: beat + 4 >= n, go: () => go(beat + 4) }, { label: old('a-beat-less'), off: beat - 4 <= 0, go: () => go(beat - 4) }, '-', ...Time.LENGTHS.filter(l => l[1] < n).map(([label, v]) => ({ label, on: Math.abs(kept - v) < 1e-3, go: () => go(v) })), '-', { label: old('let-it-go'), off: !kept, go: () => go(0) }], { label: old('how-long') });
@@ -74,7 +121,7 @@ function make(on) {
     const from = x.after && Time.item(t, x.after) ? named(x.after) : prev ? named(prev.a) : ''; if (!from) return null;
     const gap = (/** @type {string} */ q) => Time.gap(Time.item(t, at(q)).at, x.at, n), part = gap(from), kept = x.after === at(from) ? ((x.gap ?? 0) < 0 ? (x.gap ?? 0) + n : (x.gap ?? 0)) : 0, off = kept && Math.abs(part - kept) > 0.01, stops = Time.stops(t, ids().map(at).filter(q => q[0] === 'h' || t.things[+q.slice(1)]?.kind !== 'POST')).map(named).filter(q => q !== id);
     return set(w('in-time'), lab(old('after'), pickOne(old('after-what'), 'after', called(from), () => stops.map(q => ({ label: called(q), on: q === from, go: () => run('room.tape.section', { from: q, to: id, value: Math.max(t.grid || 1, Time.near(gap(q), t.grid || 1)) }) })), { tip: old('what-it-is-counted-from') })),
-      lab(old('by'), btn(Time.say(kept || part), 'down', e => lengths(e, from, id), { menu: true, k: 'gap', on: !!kept, name: old('how-long'), tip: C.tipOf('room.tape.section') })), h('span', { class: 'tt-note' + (off ? ' bad' : '') }, off ? old('does-not-fit', { length: Time.say(part) }) : old(kept ? 'kept-whatever-moves' : 'not-kept')));
+      lab(old('by'), btn(Time.say(kept || part), 'down', e => lengths(e, from, id), { menu: true, k: 'gap', on: !!kept, name: old('how-long'), tip: C.tipOf('room.tape.section') })), h('span', { class: 'tt-note' + (off ? ' bad' : '') }, off ? msg('tape-table-does-not-fit', { length: Time.say(part) }) : old(kept ? 'kept-whatever-moves' : 'not-kept')));
   };
   /** a tap, a turn or a swing: by the song, or by its own seconds @param {number} k @param {TapeThingItem} x @param {string} [label] */
   const often = (k, x, label = 'every') => { const a = { k }, opts = /** @type {Array<{ value: number, label: string }>} */ (C.get('room.tape.every')?.opts?.(C.ctx(), a) || []), one = opts.find(o => Math.abs(o.value - (x.every || 0)) < 1e-3), word = (/** @type {{ value: number, label: string }} */ o) => (o.value ? nice(o.label) : old('own-time')); return lab(w(label), pickOne(old('how-often'), 'every', one ? word(one) : Time.say(x.every || 0), () => opts.map(o => ({ label: word(o), on: o === one, go: () => run('room.tape.every', { k, value: o.value }) })), { on: (x.every ?? 0) > 0, tip: C.tipOf('room.tape.every') })); };
@@ -135,23 +182,23 @@ function make(on) {
   };
   const longer = (/** @type {HTMLElement} */ e) => {
     /** @param {number} m @param {number} [folds] */
-    const more = (m, folds) => ({ label: old(folds ? 'metres-out-and-back' : 'metres-more', { metres: m }), go: () => { run('room.tape.more', { value: m, ...(folds ? { folds } : {}) }); room?.all(true); } });
+    const more = (m, folds) => ({ label: msg(folds ? 'tape-table-metres-out-and-back' : 'tape-table-metres-more', { metres: m }), go: () => { run('room.tape.more', { value: m, ...(folds ? { folds } : {}) }); room?.all(true); } });
     P.menu(e, [{ head: old('folds-back-and-forth') }, ...[10, 50, 150, 340].map(m => more(m)), { head: old('one-long-run') }, ...[10, 50, 150].map(m => more(m, 1))], { label: old('more-tape') });
   };
-  const ahead = (/** @type {HTMLElement} */ e) => { if ((now().later ?? 0) > 0) { run('room.tape.later'); return; } P.menu(e, [{ head: old('let-laps-go-by-unheard') }, ...[1, 5, 20, 100].map(v => ({ label: old('laps', { count: v }), go: () => run('room.tape.later', { value: v }) }))], { label: old('run-on') }); };
+  const ahead = (/** @type {HTMLElement} */ e) => { if ((now().later ?? 0) > 0) { run('room.tape.later'); return; } P.menu(e, [{ head: old('let-laps-go-by-unheard') }, ...[1, 5, 20, 100].map(v => ({ label: msg('tape-table-laps', { count: v }), go: () => run('room.tape.later', { value: v }) }))], { label: old('run-on') }); };
   const more = (/** @type {HTMLElement} */ e) => P.menu(e, [{ label: old('erase'), off: !C.when('room.tape.erase'), go: () => run('room.tape.erase') }, { label: old('take-the-tape-off'), off: !C.when('room.tape.clear'), go: () => run('room.tape.clear') }, { label: old('turn-when-the-song-is-stopped'), on: !!tape()?.always, go: () => run('room.tape.always') }], { label: msg('app-more') });
   /** what there is to put by the tape, by what it does: for the page's shelf @returns {PlainMenuItem[]} */
   const shelf = () => (tape() ? A.tapeKinds.does.flatMap(([does, kinds]) => { const l = kinds.filter(kind => C.when('room.tape.add', { kind })); return l.length ? [{ head: w('does-' + does.toLowerCase()) }, ...l.map(kind => ({ label: is(kind), go: () => add(kind) }))] : []; }) : []);
   const add = (/** @type {string} */ kind) => { const had = new Set(ids()), v = room && room.state.view, o = taped(), near = o && v && v.d < 400 ? Path.nearest(Path.solve(o.tape), v.x, v.y) : null; if (run('room.tape.add', { kind, ...(near && v && near.d < v.d / 2 && !Path.hangs({ kind }) ? { at: near.s } : {}) }) === false) return; const id = ids().find(q => !had.has(q)); if (id) choose(id); };
   const says_ = () => {
     const n = now(), st = n.state || 'EMPTY', t = tape(); if (st === 'EMPTY') return lasts() + '\u2002\u2002' + old('nothing-on-the-tape-yet'); if (st === 'ARMED') return w('waiting');
-    if (st === 'REC') return w('recording', { done: root.S88Units.percent((n.done || 0) * 100) });
-    return [lasts(), (n.later ?? 0) > 0 ? w('to-go', { count: Math.max(1, Math.ceil(n.later ?? 0)) }) : w('lap', { lap: Math.floor(n.laps || 0) + 1 }), w('left', { left: root.S88Units.percent((n.left ?? 1) * 100) }), t?.hold ? w('held') : '', n.dry ? w('dry') : ''].filter(Boolean).join('\u2002\u2002');
+    if (st === 'REC') return msg('room-tape-recording', { done: root.S88Units.percent((n.done || 0) * 100) });
+    return [lasts(), (n.later ?? 0) > 0 ? msg('room-tape-to-go', { count: Math.max(1, Math.ceil(n.later ?? 0)) }) : msg('room-tape-lap', { lap: Math.floor(n.laps || 0) + 1 }), msg('room-tape-left', { left: root.S88Units.percent((n.left ?? 1) * 100) }), t?.hold ? w('held') : '', n.dry ? w('dry') : ''].filter(Boolean).join('\u2002\u2002');
   };
   const facts = h('p', { class: 'tt-note tb-facts' });
   const itself = () => {
     const t = tape(); if (!t) return [];
-    const n = now(), st = n.state, rec = st === 'ARMED' || st === 'REC', free = t.lock === 'FREE', records = t.heads.some(x => x.kind === 'RECORD'), tracks = M.song.tracks, buses = M.song.buses || [], from = (/** @type {number} */ v) => (v === -1 ? old('the-song') : v === -2 ? old('nothing') : tracks[v]?.name || old('track', { index: v + 1 }));
+    const n = now(), st = n.state, rec = st === 'ARMED' || st === 'REC', free = t.lock === 'FREE', records = t.heads.some(x => x.kind === 'RECORD'), tracks = M.song.tracks, buses = M.song.buses || [], from = (/** @type {number} */ v) => (v === -1 ? old('the-song') : v === -2 ? old('nothing') : tracks[v]?.name || msg('tape-table-track', { index: v + 1 }));
     /** @param {string} word @param {string | null} ic @param {string} id @param {boolean} [on_] */
     const act = (word, ic, id, on_) => btn(old(word), ic, () => run(id), { ...tip(id), ...(on_ !== undefined ? { on: on_ } : {}), k: word });
     const posts = ids().filter(id => item(id)?.kind === 'POST'), others = ids().filter(id => !posts.includes(id)), many = posts.length > 6; facts.textContent = says_();
@@ -159,10 +206,10 @@ function make(on) {
         act('overdub', null, 'room.tape.dub', !!n.dub), act('hold', null, 'room.tape.hold', !!t.hold), btn(old(t.run ? 'turning' : 'stopped'), 'loop', () => run('room.tape.run'), { ...tip('room.tape.run'), on: !!t.run, k: 'run' }), act('backwards', 'undo', 'room.tape.back', !!t.back), btn(old((n.later ?? 0) > 0 ? 'running-on' : 'run-on'), 'fwd', ahead, { ...tip('room.tape.later'), menu: true, on: (n.later ?? 0) > 0, k: 'later' }), act('start-again', 'undo', 'room.tape.again'), btn(msg('app-more'), 'more', more, { menu: true, k: 'more' })),
       time_(),
       set(old('loop'), lab(old('records'), pickOne(old('what-it-records'), 'from', from(t.from), () => [-1, ...tracks.keys(), -2].map(v => ({ label: from(v), on: t.from === v, go: () => run('room.tape.from', { value: v }) })), { tip: C.tipOf('room.tape.from') })), btn(msg('tabletop-tape-lay'), 'down', e => P.menu(e, A.tapeTables.map(q => ({ label: q.name, on: t.name === q.id, go: () => { run('room.tape.use', { value: q.id }); room?.all(true); say(q.about); } })), { label: msg('tabletop-tape-lay') }), { menu: true, k: 'lay' }), btn(old('more-tape'), 'plus', longer, { ...tip('room.tape.more', { value: 10 }), menu: true, k: 'more-tape' }),
-        free || !t.tape ? dial('room.tape.speed', {}, 'speed', { min: 2, max: 80, look: 'speed', format: v => w('cm-a-second', { value: Math.round(v * 10) / 10 }) }) : null, dial('room.tape.cut', {}, 'splice', { look: 'time', icon: 'sides' })),
+        free || !t.tape ? dial('room.tape.speed', {}, 'speed', { min: 2, max: 80, look: 'speed', format: v => msg('room-tape-cm-a-second', { value: Math.round(v * 10) / 10 }) }) : null, dial('room.tape.cut', {}, 'splice', { look: 'time', icon: 'sides' })),
       set(w('sound'), dial('room.tape.level', {}, 'level', { size: 'big' }), dial('room.tape.hiss', {}, 'hiss', { look: 'grit', hue: 'grit', icon: 'dots' }), records && dial('room.tape.feed', {}, 'feedback'), records && dial('room.tape.keep', {}, 'keep', { icon: 'copies', hue: 'move' }), ...buses.map((b, slot) => K && C.when('room.tape.send', { slot }) ? send(b, slot) : null)),
       t.things.some(Path.free) ? floor() : null,
-      set(w('on-it'), ...others.concat(many ? [] : posts).map(id => btn(called(id), null, () => choose(id), { k: 'part' + id })), many ? btn(old('posts-count', { count: posts.length }), 'down', e => P.menu(e, posts.map(id => ({ label: called(id), go: () => choose(id) })), { label: old('posts') }), { menu: true, k: 'posts' }) : null, btn(msg('app-add'), 'plus', e => P.menu(e, shelf(), { label: w('by-the-tape') }), { menu: true, k: 'add-part' }))];
+      set(w('on-it'), ...others.concat(many ? [] : posts).map(id => btn(called(id), null, () => choose(id), { k: 'part' + id })), many ? btn(msg('tape-table-posts-count', { count: posts.length }), 'down', e => P.menu(e, posts.map(id => ({ label: called(id), go: () => choose(id) })), { label: old('posts') }), { menu: true, k: 'posts' }) : null, btn(msg('app-add'), 'plus', e => P.menu(e, shelf(), { label: w('by-the-tape') }), { menu: true, k: 'add-part' }))];
   };
   const send = (/** @type {Bus} */ b, /** @type {number} */ slot) => K ? K.control({ k: 'sends', id: 'room.tape.send.' + slot, label: b.name || '', value: C.getValue('room.tape.send', { slot }), min: 0, max: 100, def: 0, step: 1, about: C.tipOf('room.tape.send', { slot }), set: (/** @type {number} */ value, /** @type {string} */ drag) => run('room.tape.send', { slot, value }, 'tape' + drag), done: paint }) : null;
 
@@ -175,8 +222,8 @@ function make(on) {
     const t = tape(); if (!t) return; const n = A.tapeSteps(), s = at(sel()), l = A.tapeSections(mine(sel()) ? [s] : []), h0 = l.findIndex(x => x.a[0] === 'h'), first = l[Math.max(0, h0)]?.at ?? 0, from = (/** @type {number} */ x) => { const d = x - first; return d - Math.floor(d); };
     const parts = l.length > 1 ? l.flatMap(x => { const a = from(x.at), b = a + x.part; return b > 1 + 1e-9 ? [{ x, a, b: 1, big: 1 - a >= b - 1 }, { x, a: 0, b: b - 1, big: b - 1 > 1 - a }] : [{ x, a, b, big: true }]; }) : [], beats = n / 4;
     lane.className = 'tt-lane' + (n ? beats <= 64 ? ' beats' : '' : ' free'); lane.style.setProperty('--beat', n && beats <= 64 ? 100 / beats + '%' : '100%'); lane.style.setProperty('--bar', n && beats <= 1024 ? 400 / beats + '%' : '100%');
-    lane.replaceChildren(...parts.map(({ x, a, b, big }) => { const off = Math.abs(x.off) > 0.01, names = { from: placeName(x.a), to: placeName(x.b), length: how(x) };
-      return h('button', { type: 'button', class: 'tt-span' + (x.kept ? ' kept' : '') + (off ? ' bad' : '') + ([x.a, x.b].includes(s) ? ' on' : ''), style: `left:${a * 100}%;width:${(b - a) * 100}%`, 'data-k': 'span.' + x.a + '.' + x.b + (big ? '' : '+'), tabindex: big ? 0 : -1, title: off ? old('stretch-off', { ...names, kept: Time.say(x.kept) }) : old(x.kept ? 'stretch-kept' : 'stretch', names), 'aria-label': old(x.kept ? 'stretch-kept-say' : 'stretch-say', names), onclick: (/** @type {MouseEvent} */ ev) => { if (ev.currentTarget instanceof HTMLElement) lengths(ev.currentTarget, named(x.a), named(x.b)); } }, big ? h('span', null, how(x)) : ''); }),
+    lane.replaceChildren(...parts.map(({ x, a, b, big }) => { const off = Math.abs(x.off) > 0.01, fromName = placeName(x.a), toName = placeName(x.b), lenName = how(x);
+      return h('button', { type: 'button', class: 'tt-span' + (x.kept ? ' kept' : '') + (off ? ' bad' : '') + ([x.a, x.b].includes(s) ? ' on' : ''), style: `left:${a * 100}%;width:${(b - a) * 100}%`, 'data-k': 'span.' + x.a + '.' + x.b + (big ? '' : '+'), tabindex: big ? 0 : -1, title: off ? msg('tape-table-stretch-off', { from: fromName, to: toName, length: lenName, kept: Time.say(x.kept) }) : msg(x.kept ? 'tape-table-stretch-kept' : 'tape-table-stretch', { from: fromName, to: toName, length: lenName }), 'aria-label': msg(x.kept ? 'tape-table-stretch-kept-say' : 'tape-table-stretch-say', { from: fromName, to: toName, length: lenName }), onclick: (/** @type {MouseEvent} */ ev) => { if (ev.currentTarget instanceof HTMLElement) lengths(ev.currentTarget, named(x.a), named(x.b)); } }, big ? h('span', null, lenName) : ''); }),
       ...l.map(x => h('button', { type: 'button', class: 'tt-stop k' + Time.item(t, x.a).kind + (x.a === s ? ' on' : ''), style: `left:${from(x.at) * 100}%`, 'data-k': 'stop.' + x.a, title: placeName(x.a), 'aria-label': placeName(x.a), onclick: () => choose(named(x.a)) }, x.a[0] === 'h' ? String(+x.a.slice(1) + 1) : placeName(x.a)[0]))); wordy();
   };
   /** only the lane: what a part's own page has of the loop's time */
@@ -233,7 +280,7 @@ function make(on) {
     const to = f ? [f[0] + (q.dx ?? 0), f[1] + (q.dy ?? 0)] : null;
     if (q.what === 'move' && to) { if (q.ball) (q.trail = q.trail || []).push([ev.timeStamp, to[0], to[1]]); run('room.tape.move', { k: q.k, x: to[0] - o.x, y: to[1] - o.y, snap: !ev.shiftKey && !q.ball }, id); if (!q.ball) { says(xy, lasts()); rule(); } return; }
     const p = path(), s = q.air ? beside(p, [xy[0] + q.air[0], xy[1] + q.air[1]], q.s ?? x.at) : to ? along(p, to, q.s ?? x.at) : (q.s ?? x.at); q.s = s; run(q.pick[0] === 'h' ? 'room.tape.headAt' : 'room.tape.place', { k: q.k, value: ev.shiftKey ? s : A.tapeSnap(at(q.pick), s) }, id);
-    const b = before(q.pick); if (b) says(xy, w('after', { length: how(b), name: placeName(b.a) })); rule();
+    const b = before(q.pick); if (b) says(xy, msg('room-tape-after', { length: how(b), name: placeName(b.a) })); rule();
   };
   /** let go of. On the move, a marble goes on as it was going @param {TapePartDrag} q @param {PointerEvent} ev @param {string} id */
   const end = (q, ev, id) => {
@@ -248,7 +295,7 @@ function make(on) {
   if (room) stage.append(lift);
   const lifts = () => { const x = tape() && sel()[0] === 't' ? item(sel()) : null; if (!room || !x || !LIFTS.includes(x.kind)) { lift.hidden = true; return; } const m = room.middle(at(sel())), c = m && room.at([m[0], m[1], m[2]]); if (!m || !c || c[2] < 0.5) { lift.hidden = true; return; } const r = Math.max(18, (m[3] + 2) * room.state.unit / c[2]); lift.hidden = false; lift.style.transform = `translate(${Math.round(clamp(c[0] + r + 8, 4, canvas.clientWidth - 48))}px, ${Math.round(clamp(c[1] - 24, 4, canvas.clientHeight - 52))}px)`; };
   lift.addEventListener('pointerdown', ev => { if (!room) return; const id = sel(), m = room.middle(at(id)), it = item(id); if (!m || !it) return; ev.preventDefault(); ev.stopPropagation(); lift.setPointerCapture(ev.pointerId); raising = { pick: id, z: Path.height(it), y: ev.clientY, by: room.at([m[0], m[1], m[2]])[2] / room.state.unit / Math.max(0.35, Math.cos(room.state.view.pitch)), id: 'lift' + (++raised) }; P.dragging = true; room.held(true); });
-  lift.addEventListener('pointermove', ev => { if (!raising) return; const it = item(raising.pick); if (!it) return; run('room.tape.height', { k: no(raising.pick), value: raising.z + (raising.y - ev.clientY) * raising.by, snap: !ev.shiftKey }, raising.id); const r = canvas.getBoundingClientRect(); const cur = item(raising.pick); if (cur) says([ev.clientX - r.left - 90, ev.clientY - r.top], old('hangs', { height: Math.round(Path.height(cur)), length: lasts() })); rule(); });
+  lift.addEventListener('pointermove', ev => { if (!raising) return; const it = item(raising.pick); if (!it) return; run('room.tape.height', { k: no(raising.pick), value: raising.z + (raising.y - ev.clientY) * raising.by, snap: !ev.shiftKey }, raising.id); const r = canvas.getBoundingClientRect(); const cur = item(raising.pick); if (cur) says([ev.clientX - r.left - 90, ev.clientY - r.top], msg('tape-table-hangs', { height: Math.round(Path.height(cur)), length: lasts() })); rule(); });
   for (const n of ['pointerup', 'pointercancel']) lift.addEventListener(n, () => { if (!raising || !room) return; raising = null; P.dragging = false; room.held(false); on.hush(); paint(); });
 
   // ------------------------------------------------------------------ the keys, for a part or for the tape. true: it was for them

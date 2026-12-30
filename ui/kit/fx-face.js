@@ -736,4 +736,5 @@ const small = host => picture(context(host), true);
 
 /** inside: what the page gives a face to fill, in place of a window over the page (ui/surface.js) */
 root.S88FxFace = { same, inside: null, monitor, meterPlace, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, lengthOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
+if (root.S88Frames) root.S88Frames.openFxFace = open;
 })(typeof window !== 'undefined' ? window : globalThis);

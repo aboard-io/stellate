@@ -8,16 +8,27 @@
 const msg = root.S88L10n.t;
 // Keep one popup open while browsing, turning the wheel or auditioning.
 // Only a choice touches the song. The preview uses the track in hand.
+const RH_SUFFIX = { d: 'rh-d', t: 'rh-t', q: 'rh-q' };
+const RH_GROUP = { straight: 'rh-straight', swung: 'rh-swung', world: 'rh-world', drums: 'rh-drums', yours: 'rh-yours' };
+const RH_ID = {
+  own: 'rh-own', hold: 'rh-hold', offbeat: 'rh-offbeat', backbeat: 'rh-backbeat', swing55: 'rh-swing55', swing60: 'rh-swing60',
+  swing65: 'rh-swing65', swing70: 'rh-swing70', shuffle: 'rh-shuffle', shuffle16: 'rh-shuffle16', gallop: 'rh-gallop',
+  'reverse-gallop': 'rh-reverse-gallop', charleston: 'rh-charleston', 'son-32': 'rh-son-32', 'son-23': 'rh-son-23',
+  'rumba-32': 'rh-rumba-32', 'rumba-23': 'rh-rumba-23', tresillo: 'rh-tresillo', cinquillo: 'rh-cinquillo', bossa: 'rh-bossa',
+  samba: 'rh-samba', cascara: 'rh-cascara', 'bell-68': 'rh-bell-68', gahu: 'rh-gahu', shiko: 'rh-shiko', soukous: 'rh-soukous',
+  dembow: 'rh-dembow', 'boom-bap': 'rh-boom-bap', 'two-step': 'rh-two-step', 'break-kick': 'rh-break-kick',
+  'break-snare': 'rh-break-snare', 'half-time': 'rh-half-time', euclid: 'rh-euclid',
+};
 /** @param {BeatGrid | null} g */
 function title(g) {
   if(!g) return msg('rh-hold');
   if(g.name) return g.name;
-  if(g.id==='euclid' && g.n) return msg('rh-euclid')+' · '+g.hits.length+'/'+g.n;
+  if(g.id==='euclid' && g.n) return msg('rh-euclid')+' \u00b7 '+g.hits.length+'/'+g.n;
   if(g.id.startsWith('1/')) {
     const suffix=g.id.slice(-1);
-    return /[dtq]/.test(suffix)?g.id.slice(0,-1)+' '+msg('rh-'+suffix):g.id;
+    return RH_SUFFIX[suffix]?g.id.slice(0,-1)+' '+msg(RH_SUFFIX[suffix]):g.id;
   }
-  return g.id==='grid'?String(g.period):msg('rh-'+g.id);
+  return g.id==='grid'?String(g.period):RH_ID[g.id]?msg(RH_ID[g.id]):g.id;
 }
 /**
  * @typedef {{
@@ -105,9 +116,9 @@ function rhythm(at,o) {
     let start=[0,0];
     /** @param {HTMLElement} el */
     const readVal=el=>hasValue(el)?String(el.value ?? ''):'';
-    /** @param {string} name @param {number} value */
-    const number=(name,value)=>h('input',{type:'number',min:1,max:64,value,'aria-label':msg('rh-'+name),oninput:update});
-    const k=number('hits',euclid?.hits.length??3), n=number('slots',euclid?.n??8);
+    /** @param {string} labelId @param {number} value */
+    const number=(labelId,value)=>h('input',{type:'number',min:1,max:64,value,'aria-label':msg(labelId),oninput:update});
+    const k=number('rh-hits',euclid?.hits.length??3), n=number('rh-slots',euclid?.n??8);
     // Keep a snapshot visible if a capture's source changes, a meter
     // changes, or the wheel is turned away from its committed setting.
     const pinned=h('div');
@@ -171,7 +182,7 @@ function rhythm(at,o) {
     list.replaceChildren(...items); list.scrollTop=0;
     if(list.isConnected) list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
-  for(const group of [...Object.keys(R.grids),'yours']) tabs.append(btn(group,msg('rh-'+group),()=>page(group)));
+  for(const group of [...Object.keys(R.grids),'yours']) tabs.append(btn(group,RH_GROUP[group]?msg(RH_GROUP[group]):group,()=>page(group)));
   page(groupAtOpen);
   const snap=o.snap && h('div',{class:'rg-fields'},o.snap,btn('snap-full','100%',()=>o.set({time:100}),{'aria-label':msg('lock-snap')+' 100%'}));
   const box=P.menu(at,[tabs,snap,h('div',{class:'rg-heading'},msg('lock-rhythm')+' · '+num+'/'+den,keep),list],{label:msg('lock-rhythm'),cls:'rg-picker',closed:stop});

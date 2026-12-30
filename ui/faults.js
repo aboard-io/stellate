@@ -191,7 +191,7 @@ function place(f, b) {
 const spotOf = p => [p.name, p.file ? 'ui/' + p.file + (p.line ? ':' + p.line + (p.col ? ':' + p.col : '') : '') : ''].filter(Boolean).join(', ');
 /** the room that is open, and its name */
 function opened(rec) {
-  const id = clean(rec.room || safe(() => root.S88Surface.room?.id) || '', 80);
+  const id = clean(rec.room || safe(() => root.S88Rooms?.roomId?.()) || '', 80);
   return id ? { id, name: safe(() => doc.querySelector('.room')?.getAttribute('aria-label')) || '' } : null;
 }
 function partOf(rec, at, b) {
