@@ -4,9 +4,17 @@ Each row is one host identity in AU, VST3
 and CLAP. The catalog owns the codes. Drone Lab and Loop Lab keep their codes. The catalog retires every other
 previous code, including the universal instrument. There are no aliases. One shell reads one content-deduplicated archive per format. Scanning reads
 only the descriptors and preset names. Each product opens its bank once on
-first creation. Instances share reference-counted sample frames and wave data.
-Each Studio keeps its own loop metadata and usage stamps. Only a sound with
-a sample source opens the sample library, including hybrid presets.
+first successful creation. The engine's table and sample lookups run on a
+scratch song to identify the resources a program needs, including its layers,
+kit, networks and inserts. A failed read names the missing entry and the
+next request retries it.
+
+Instances in one loaded binary share sample frames and wave data, including
+the mip levels of the sung vowel cube. Each Studio keeps its own loop
+metadata and usage stamps. The host releases the bank references after
+Studio shuts down. AU, VST3 and CLAP each link a private runtime. Loading
+several formats into one host process opens a separate archive and can
+allocate a separate copy of each library for each format.
 
 | Device | Factory content and editor |
 | --- | --- |
@@ -46,9 +54,19 @@ nature sounds and effects.
 On a kit the fourth position controls Accent across all pads. The other
 positions edit the first pad. More has the kit accent and level, fine tune
 and decay for each present pad up to 16. FM exposes operator level and
-feedback, or the FM6 macros. Voice has vowel and vocal controls. Cubic
-starts with X, Y and Z. Rack uses the machine panel's assigned controls,
-filling available slots with the app's assignment command. Sympathy feeds
+feedback, or the FM6 macros. Voice uses the active vocal engine's controls,
+including vibrato and pan for singer cards. Cubic exposes the available
+axes. A one-dimensional set gets unison detune and velocity response.
+Vector sequencing gets step length and blend. A resonant sweep raises
+resonance as it lowers cutoff so the peak reaches the note's harmonics.
+
+Rack starts with the machine panel's assigned controls, filling available
+slots with the app's assignment command. [Rack strip assignments](../plugins/rack-strips.json)
+list zero-based positions by picker reference where the wiring needs a
+replacement. The replacement stays in its family position for every preset
+that uses it. From left to right these are filter cutoff, low cut, rate
+reduction, converter wear, attack, decay, level and pan. Autonomous
+arrangements use four bands of track EQ in the first four positions. Sympathy feeds
 its insert from a played oscillator. The five quadraphonic West Distributor
 patches from the app retain their speaker matrices and cords. Their strip
 has Fold, FM, two channel levels, two dial rates, Master and Spring. The next
@@ -101,11 +119,25 @@ Run the native plug-in checks after the unsigned build. Use
 `ctest --test-dir build/native -V -R '^plugin_bank$'` for the full table.
 Four parallel jobs compare both channels of every program and its reopened
 state with the app engine at 44.1 and 96 kHz with blocks of 64 and 512.
+Each program also opens in a fresh instance. Its reference starts with
+the same empty performance history and the full libraries available.
 They check bypass after the fade, including the delay on a dry effect.
 The legacy distributor comparison feeds its original normalized controls
 into a separate instance of the paper instrument.
 
-The audition uses MIDI 60 at velocity 100, or 36 on kits, a rolling clock
+The eight `plugin_strip_` tests cover 1,793 instrument presets and 14,344
+controls. Clockwork, Drone Lab and the two effects have separate parameter
+layouts. Each comparison starts two fresh hosts, first testing equal settings
+for identical output, then moving one control to opposite ends. The phrase
+includes a hard strike, channel pressure, overlapping notes and release.
+It retries quiet differences with a longer hold and different velocity.
+A 512-frame stereo window must have a difference above −70 dBFS RMS and
+above 5% of the louder endpoint. The floor rejects near-silence and the
+relative limit rejects tiny changes on loud notes. For a pure gain change
+5% corresponds to about 0.45 dB. This is an audio regression threshold.
+Perceived differences also depend on the spectrum and the listener.
+
+The bank audition uses MIDI 60 at velocity 100, or 36 on kits, a rolling clock
 for mechanical scores and a stereo test signal for effects. The loudness
 column uses the engine's integrated meter over one second at 44.1 kHz
 in 512-frame blocks, three seconds for Clockwork. A silent attack gets

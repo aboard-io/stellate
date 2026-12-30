@@ -124,7 +124,7 @@ const KINDS = {
       }
       const inst=Reflect.get(patch,'instrument');
       for(const [i,label] of row.entries()) row[i]=labelsEn.get(label)||label;
-      specialize(e.id,tr,map,row,M,rack);
+      specialize(e.id,tr,map,row,M,rack,ref);
       if (inst) for (const [key,t] of Object.entries(M.INSTRUMENTS[inst.id]?.limits || {})) {
         const path=['tracks',0,'patch','instrument','controls',key];
         map['model:'+key]=[{path,t}];

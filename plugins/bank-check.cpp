@@ -40,7 +40,9 @@ static void reopen(P src,P dst) {
     }};
     CHECK(state(dst)->load(dst,&in));
 }
-static void resources(Studio &ref) {
+static void resources(Studio &ref, const Studio *loaded=nullptr) {
+    if(loaded) ref.bankForRestore()=loaded->bank();
+    else
     for(auto name:{"samples","tables"}) {
         auto base=std::string("ui/")+name;
         auto wav=readFile(base+".wav"), meta=readFile(base+".json");
@@ -101,6 +103,7 @@ int main(int argc,char **argv) {
     auto ref=std::make_unique<Studio>();
     auto context=std::make_unique<Song>();
     if(meta["kind"].str()=="track") resources(*ref);
+    Json first;
     auto original=create(),copy=create();
     if(!fx) {
         auto mode=static_cast<const clap_plugin_render_t*>(copy->get_extension(copy,CLAP_EXT_RENDER));
@@ -109,7 +112,8 @@ int main(int argc,char **argv) {
         std::ifstream initial(root+"bank.txt");
         std::string head;
         std::getline(initial,head);
-        CHECK(ref->setSong(Json::parse(head)["song"]));
+        first=Json::parse(head)["song"];
+        CHECK(ref->setSong(first));
         ref->prepare(hz,n);
         ref->idle();
         if(clock) ref->engine().strikeOut=[](void*,int,int,float){};
@@ -128,6 +132,25 @@ int main(int argc,char **argv) {
         snprintf(key,sizeof key,"%s/%08zu",id.c_str(),count);
         CHECK(bank->from_location(original,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,key));
         reopen(original,copy);
+        auto fresh=create();
+        CHECK(bank->from_location(fresh,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,key));
+        start(fresh,hz,n);
+        // A reused engine can retain oscillators and release tails. Match
+        // the new host with a second, equally fresh workstation timeline.
+        std::unique_ptr<Studio> clean;
+        if(!fx && !song.has("distributor")) {
+            clean=std::make_unique<Studio>();
+            if(id=="voice") resources(*clean,ref.get());
+            else clean->bankForRestore()=ref->bank();
+            CHECK(clean->setSong(first));
+            if(count) CHECK(clean->setSong(song));
+            clean->engine().live(clock);
+            clean->prepare(hz,n);
+            if(id=="model" || id=="voice") clean->command({Command::Mpe,15,0,48,2});
+            if(id=="drums") clean->engine().hardAccent.store(112);
+            clean->idle();
+            if(clock) clean->engine().strikeOut=[](void*,int,int,float){};
+        }
         std::unique_ptr<ChainCheck> effect;
         std::unique_ptr<WestDistributor> west;
         int delay=0;
@@ -159,7 +182,7 @@ int main(int argc,char **argv) {
         clap_event_transport_t transport{};
         transport.flags=CLAP_TRANSPORT_IS_PLAYING|CLAP_TRANSPORT_HAS_TEMPO|CLAP_TRANSPORT_HAS_BEATS_TIMELINE;
         transport.tempo=120;
-        Buffer a,b,source,expected;
+        Buffer a,b,c,source,expected;
         clap_process_t block{};
         block.frames_count=n;
         block.audio_inputs=&source.audio;block.audio_inputs_count=fx;
@@ -179,7 +202,7 @@ int main(int argc,char **argv) {
         if(clock) frames=hz*3/512*512;
         int total=0;
         for(int t=0;t<frames+1024;t+=n) {
-            if(t==frames || t==frames+512) for(auto p:{original,copy}) bypass(p,t==frames);
+            if(t==frames || t==frames+512) for(auto p:{original,copy,fresh}) bypass(p,t==frames);
             for(int i=0;i<n;++i) {
                 source.l[i]=expected.l[i]=input(t+i,0);
                 source.r[i]=expected.r[i]=input(t+i,1);
@@ -191,6 +214,17 @@ int main(int argc,char **argv) {
             block.audio_outputs=&b.audio;
             CHECK(copy->process(copy,&block)!=CLAP_PROCESS_ERROR);
             CHECK(a.same(b,n));
+            block.audio_outputs=&c.audio;
+            CHECK(fresh->process(fresh,&block)!=CLAP_PROCESS_ERROR);
+            if(clean) {
+                MidiEvent trigger{0,0x90,uint8_t(note),100};
+                if(clock) clean->engine().setHostClock(true,120,4.*transport.song_pos_beats/CLAP_BEATTIME_FACTOR);
+                Buffer reference;
+                clean->engine().process(reference.l,reference.r,nullptr,n,&trigger,events.ctx?1:0);
+                if(t<frames) CHECK(c.same(reference,n));
+                else if(t<frames+512) for(int j=0;j<n;++j) if(t+j>=frames+256)
+                    CHECK(c.l[j]==0 && c.r[j]==0);
+            } else CHECK(a.same(c,n));
             if(fx) {
                 float work[1024];
                 Clock clk{4.*transport.song_pos_beats/CLAP_BEATTIME_FACTOR,8./hz,120,double(hz),true};
@@ -227,6 +261,7 @@ int main(int argc,char **argv) {
             }
         }
         std::cout<<count<<" "<<peak<<" "<<std::sqrt(power/(2*total))<<" "<<levels.lufsI<<std::endl;
+        stop(fresh);
         if(fx) {stop(original);stop(copy);}
     }
     CHECK(count && count==meta["presets"].size() && legacy==old["presets"].size());

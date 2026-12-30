@@ -30,6 +30,8 @@ Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
         return [&patch,&filter](float v){filter=int(v>=.5f); ++patch.turns;};
     }
     if (key=="accent") return [&patch](float v){patch.accent=v; ++patch.turns;};
+    if (key=="speech" && p[at+1].str()=="vib")
+        return [&patch](float v){patch.speech.vib=v; ++patch.turns;};
     if (key=="crush") return [&patch](float v){patch.crush=v; ++patch.turns;};
     if (key=="ops") {
         const int i=p[at+1].integer(-1);
@@ -49,7 +51,8 @@ Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
             return [&patch,&op,j](float v){op.fm[j]=uint8_t(std::clamp(std::round(v),0.f,255.f)); ++patch.turns;};
         }
         if (field=="unison") return [&patch,&op](float v){op.unison=int(v); ++patch.turns;};
-        float *value=field=="start"?&op.start:field=="effort"?&op.effort:
+        float *value=field=="vel"?&op.vel:field=="vibDelay"?&op.vibDelay:
+            field=="start"?&op.start:field=="effort"?&op.effort:
             field=="singRing"?&op.singRing:field=="singFine"?&op.singFine:nullptr;
         if (value) return [&patch,value](float v){*value=v; ++patch.turns;};
     }

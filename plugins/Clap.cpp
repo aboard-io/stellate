@@ -22,12 +22,20 @@ bool same(const char *a, const char *b) {
 }
 struct Entry {
     Product product;
-    mutable std::once_flag once;
+    mutable std::mutex mutex;
     mutable std::unique_ptr<Product> loaded;
     const Product *bank() const {
-        std::call_once(once,[this]{loaded=std::make_unique<Product>(product.id+"/");});
-        return loaded->id==product.id && loaded->bank.size()==product.presets.size() &&
-            !loaded->knobs.empty()?loaded.get():nullptr;
+        std::lock_guard lock(mutex);
+        if(!loaded) {
+            auto next=std::make_unique<Product>(product.id+"/");
+            const bool valid=next->id==product.id && !next->knobs.empty() && next->presets==product.presets;
+            if(!valid || next->bank.size()!=product.presets.size()) {
+                std::fprintf(stderr,"Stellate: missing or invalid %s/%s\n",product.id.c_str(),valid?"bank.txt":"plugin.json");
+                return nullptr;
+            }
+            loaded=std::move(next);
+        }
+        return loaded.get();
     }
     const char *features[3];
     clap_plugin_descriptor_t desc;
@@ -41,15 +49,26 @@ struct Entry {
           provider{CLAP_VERSION, desc.id, desc.name, desc.vendor} {}
 };
 const auto &entries() {
-    static const auto all = [] {
+    static std::mutex mutex;
+    static std::deque<Entry> all;
+    static const std::deque<Entry> empty;
+    std::lock_guard lock(mutex);
+    if(all.empty()) {
         std::deque<Entry> items;
         std::istringstream names(native::file("products"));
         for (std::string id; names >> id;) {
             auto &p = items.emplace_back(id).product;
-            if (p.id != id || p.presets.empty()) return std::deque<Entry>{};
+            if (p.id != id || p.presets.empty()) {
+                std::fprintf(stderr,"Stellate: missing or invalid %s/index.json\n",id.c_str());
+                return empty;
+            }
         }
-        return items;
-    }();
+        if(items.empty()) {
+            std::fprintf(stderr,"Stellate: missing product list in Stellate.data\n");
+            return empty;
+        }
+        all.swap(items);
+    }
     return all;
 }
 const Entry *lookup(const char *id) {
@@ -659,7 +678,7 @@ const clap_plugin_preset_load_t load{[](P p, uint32_t kind, const char *, const 
     if (i >= s.core.getNumPrograms())
         return false;
     auto keep = s.lifetime;
-    s.core.setCurrentProgram(int(i));
+    if(!s.core.setCurrentProgram(int(i))) return false;
     s.core.acknowledgePreset();
     s.rescan();
     if (s.destroyed) return false;
@@ -772,6 +791,7 @@ const clap_plugin_factory_t factory{
         auto bank=e->bank();
         if (!bank) return nullptr;
         auto *s = new Plugin(h, *bank);
+        if(!s->core.ready) {delete s; return nullptr;}
         s->lifetime.reset(s);
         s->api = {&e->desc,
                   s,

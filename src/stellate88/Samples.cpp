@@ -2,6 +2,7 @@
 #include "SampleImport.h"
 #include "Json.h"
 #include "Model.h"
+#include "RomNeeds.h"
 #include "Vintage.h"
 #include <algorithm>
 #include <cmath>
@@ -242,7 +243,7 @@ void applySampleLoops(const Song& s, Bank& b) {
 }
 
 // a sample's data by its name, for an impulse (none: empty); the factory's ("@...") are made, not found
-static void impulseOf(const Bank& b, const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate) {
+static void impulseOf(const Bank& b, const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate, RomNeeds* need) {
     // (as floats, for the transform: one copy, which the songs that have it hold. The same recording is the same copy, for
     // a convolver knows its impulse by where it is)
     struct Copy { std::weak_ptr<const Frames> of; std::weak_ptr<const std::vector<float>> made; };
@@ -250,6 +251,7 @@ static void impulseOf(const Bank& b, const std::string& name, std::shared_ptr<co
     static std::map<const Frames*, Copy> copies;
     data.reset(); rate = 0;
     if (name.empty() || name[0] == '@') return;
+    if (need) { need->samples = true; return; }
     const int i = b.findGroup(name);
     if (i < 0) return;
     b.samples[size_t(i)].used = songTurn();
@@ -263,13 +265,15 @@ static void impulseOf(const Bank& b, const std::string& name, std::shared_ptr<co
     if (!data) { data = std::make_shared<const std::vector<float>>(of->floats()); c = { of, data }; }
 }
 
-void resolveImpulses(mc::Prog& p, const Bank& b) {
-    for (auto& m : p.irs) impulseOf(b, m.name, m.data, m.rate);
+static void programImpulses(mc::Prog& p, const Bank& b, RomNeeds* need) {
+    for (auto& m : p.irs) impulseOf(b, m.name, m.data, m.rate, need);
 }
+void resolveImpulses(mc::Prog& p, const Bank& b) { programImpulses(p, b, nullptr); }
 
-void resolveSamples(Song& s, const Bank& b) {
+static void samplePass(Song& s, const Bank& b, RomNeeds* need) {
     auto fix = [&](Op& o) {
         if ((o.type != OP_SAMPLE && o.type < OP_PHYS) || o.sampleName.empty()) return; // (the kinds of section 57 that take a sample name it as a SAMPLE does)
+        if (need) { need->samples = true; return; }
         const int i = b.findGroup(o.sampleName);
         o.sample = i >= 0 ? i : o.sampleName.compare(0, 3, "GM ") == 0 || b.cardNames.count(o.sampleName) ? -1 : 0; // (a card's, with the card out: silent)
     };
@@ -281,7 +285,7 @@ void resolveSamples(Song& s, const Bank& b) {
         }
     for (auto& tr : s.tracks) refreshLayers(tr);
     // (49.6) impulses by name: a CONVOLVER's sample, a program's (CONV); the factory's ("@...") are made, not found
-    auto impulse = [&](const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate) { impulseOf(b, name, data, rate); };
+    auto impulse = [&](const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate) { impulseOf(b, name, data, rate, need); };
     auto slot = [&](InsertSlot& is) { if ((is.type==INS_VERBLAB && is.p[53]>=90)) impulse(is.ir, is.irData, is.irRate); };
     for (auto& tr : s.tracks) {
         for (auto& is : tr.inserts) slot(is);
@@ -289,9 +293,13 @@ void resolveSamples(Song& s, const Bank& b) {
     }
     for (auto& gb : s.buses) for (auto& is : gb.inserts) slot(is);
     for (auto& is : s.mix.inserts) slot(is);
-    for (auto& p : s.micro) resolveImpulses(p, b);
+    for (auto& p : s.micro) programImpulses(p, b, need);
+    if (need) return;
     vin::resolveVintage(s, b); // (section 62: the SAMPLE operators' CODEC and XFADE copies)
 }
+
+void resolveSamples(Song& s, const Bank& b) { samplePass(s, b, nullptr); }
+void sampleNeeds(Song& song, RomNeeds& needs) { samplePass(song, Bank{}, &needs); }
 
 int Bank::numUser() const {
     int n = 0;
