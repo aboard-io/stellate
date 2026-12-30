@@ -1170,7 +1170,7 @@
       if (!m || !m[1].trim()) throw bad(line, 'Use preset "Name" { DEPTH: 70, LENGTH: "55%" }.');
       if (presets.some(q => q.name === m[1])) throw bad(line, 'Give each preset its own name.');
       // A native Lab has a folder browser and stores only named changes.
-      const limit = /LAB$/.test(face.native) ? 64 : PRESETS;
+      const limit = /LAB$/.test(face.native) ? 100 : PRESETS;
       if (presets.length >= limit) throw bad(line, limit + ' presets at most.');
       const pairs = [...m[2].matchAll(/\s*(\w+)\s*:\s*(?:"([^"]*)"|(-?[\d.]+))\s*(?:,|$)/g)];
       if (pairs.map(q => q[0]).join('').trim() !== m[2].trim()) throw bad(line, 'Write a preset as { DEPTH: 70, LENGTH: "55%" }.');

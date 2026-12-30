@@ -181,9 +181,10 @@ function centre(p, s) {
     p.word(name, x, 31.5, .7, 1);
   }
 }
-function panel(s,bank = 0,page = 0) {
+function panel(s,bank = 0,page = 0,presetPage = 0) {
   const buses = s.buses || [], wide = stands.deskWidth(s);
   const p = board('desk', wide, { y: 79, z: 0, roll: .15 });
+  p.presetPage = presetPage;
   const all = s.tracks.map((q, t) => ({ q, cmd: 'track', at: { t } }))
     .concat(buses.map((q, g) => ({ q, cmd: 'bus', at: { g } })));
   p.bank = bank*48 < all.length ? bank : 0;
@@ -276,8 +277,10 @@ function refresh(keep,live) {
     const key = holding ? keep.layout : bank+layout(s);
     keep.refit = holding;
     if (!keep.body || key !== keep.layout || switched || wing?.dirty) {
-      const page = switched || key !== keep.layout ? 0 : wing?.page;
-      const p = panel(s,bank,page);
+      const reset = switched || key !== keep.layout;
+      const page = reset ? 0 : wing?.page;
+      const presetPage = reset ? 0 : wing?.presetPage || 0;
+      const p = panel(s,bank,page,presetPage);
       keep.bank = p.bank;
       keep.panel = p;
       keep.body = W.S88SynthLook.make(p.cabinet,p);

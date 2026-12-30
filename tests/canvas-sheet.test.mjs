@@ -27,6 +27,10 @@ let resize=()=>{};
 /** @param {string} k */
 const count=k=>counts[k]=(counts[k]||0)+1;
 const noop=()=>{};
+/** @type {number[]} */
+const roomDots=[];
+/** @type {string[]} */
+const badges=[];
 class El extends EventTarget {
   class = ''; type = '';
   /** @type {Record<string,string>} */
@@ -57,7 +61,10 @@ class El extends EventTarget {
   removeAttribute(/** @type {string} */ k){Reflect.deleteProperty(this,k);}
   setAttribute(k,v){ if(k==='style')Object.assign(this.style,v);else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;else this[k]=v; }
   getBoundingClientRect(){return {x:0,y:0,top:0,left:0,right:390,width:390,height:480};}
-  getContext(){return new Proxy({clearRect:()=>count(this.class),measureText:t=>({width:6*t.length})},{get:(o,k)=>o[k]||noop});}
+  getContext(){return new Proxy({
+    arc(/** @type {number} */ _x,/** @type {number} */ y,/** @type {number} */ radius){if(radius===3.2)roomDots.push(y);},
+    fillText(/** @type {string} */ text){badges.push(text);},
+    clearRect:()=>count(this.class),measureText:t=>({width:6*t.length})},{get:(o,k)=>o[k]||noop});}
   focus(){document.activeElement=this;}
   contains(n){return n===this||this.children.some(c=>c.contains?.(n));}
   querySelectorAll(k){return this.children.flatMap(c=>c instanceof El?[...(c.tagName===k.toUpperCase()?[c]:[]),...c.querySelectorAll(k)]:[]);}
@@ -669,4 +676,37 @@ test('300 bars, 24 tracks and live transforms during playback: erase and move ne
     cells.notes=old;
     Sheet.stop();
   }
+});
+
+for(const other of [false,true]) test('5. Drum figures follow '+(other?'the background kit strip':'only visible pads'),async()=>{
+  Sheet.stop();
+  playing=false;
+  window.S88Doc.load(createRequire(import.meta.url)('../ui/songs/six-in-a-room.json'));
+  run('stand.all');
+  const grid=A.tabletop().things.find((/** @type {{kind:string}} */ o)=>o.kind==='drumgrid');
+  const t=grid.seq.track;
+  const show=()=>{roomDots.length=badges.length=0;resize();};
+  async function mount(){
+    Sheet.mount(el,{selectedTrack:()=>other?1-t:t});
+    await new Promise(resolve=>setImmediate(resolve));
+    show();
+  }
+  await mount();
+  assert.equal(roomDots.length,0);
+  const name=window.S88Tabletop.namesOf(A.tabletop()).get(grid.slot);
+  assert.ok(!badges.some(s=>s.startsWith(name+' (')));
+  Sheet.stop();
+  run('seq.set',{slot:grid.slot,key:'dir',value:1});
+  await mount();
+  assert.ok(badges.some(s=>s.startsWith(name+' (')));
+  assert.ok(roomDots.length>0);
+  if(other){
+    assert.ok(roomDots.every(y=>y>=480-6-84 && y<=474),String(roomDots));
+    assert.ok(new Set(roomDots).size>1);
+  } else {
+    fire(byClass('hs-sheet'),'wheel',{deltaY:-1500,deltaX:0});
+    show();
+    assert.equal(roomDots.length,0,String(roomDots));
+  }
+  Sheet.stop();
 });

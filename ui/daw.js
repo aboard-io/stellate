@@ -550,7 +550,7 @@ function sound(brief) {
       ...(brief ? [] : [levelMod(t, msg('daw-level'), () => [])]),
     ];
   }
-  if (tr.mode === 4) return [{ el: h('p', { class: 'none' }, msg('daw-this-row-plays-recordings'), h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, msg('daw-record-and-edit'))), w: [4, 6, 99] }];
+  if (tr.mode === 4) return tr.free ? [] : window.S88DawVoice?.recordings ? window.S88DawVoice.recordings(LENT, t) : [{ el: h('p', { class: 'none' }, msg('daw-this-row-plays-recordings'), h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, msg('daw-record-and-edit'))), w: [4, 6, 99] }];
   if (tr.mode === 3) return [...sCards, ...drums(tr, t, brief)];
   if (tr.host?.id === 'stand') {
     const T = window.S88Tabletop, tbl = A.tabletop?.(), sl = tr.host.state?.slot, thing = tbl && T?.at(tbl, sl);

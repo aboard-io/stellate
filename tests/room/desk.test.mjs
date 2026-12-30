@@ -315,8 +315,25 @@ test('Wing keeps all main, part, motion and preset controls on the same knobs',(
       }
       wing.controls.find(q=>q.label==='Page').perform();
       assert.equal(wing.page,(i+1)%wing.pages.length);
-      if (i===main.pages.length-1)
-        assert.equal(wing.controls.filter(q=>q.command==='insert.lab').length,4);
+      if (i===main.pages.length-1) {
+        const seen=new Set();
+        let pw=wing;
+        for (let b=0;b<wing.presetBanks;b++) {
+          assert.equal(pw.presetPage,b);
+          assert.equal(pw.controls.filter((/** @type {{command:string}} */ q)=>q.command==='insert.lab').length,
+            Math.min(6,def.presets.length-6*b));
+          for (const q of pw.controls) assert(q.hit.every(v=>v>=2.6));
+          for (const q of pw.controls.filter(q=>q.command==='insert.lab')) seen.add(q.label);
+          pw.controls.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.next').perform();
+          assert.equal(pw.presetPage,(b+1)%wing.presetBanks);
+          pw=desk.panel(dense,0,i,pw.presetPage).wing;
+        }
+        assert.equal(seen.size,Math.min(100,def.presets.length),type+' presets across console banks');
+        if (wing.presetBanks>1) {
+          wing.controls.find(q=>q.label==='Next presets').perform();
+          assert.equal(wing.presetPage,1);
+        }
+      }
     }
     for (let k=0;k<9+def.count*def.stride;k++) assert(found.has(k),type+' '+k);
     for (let i=0;i<12;i++) assert(found.has(def.sources+i));
@@ -369,7 +386,10 @@ test('River wing follows the strip, frames the plate and reuses the glass',()=>{
   console.log('River console',rows.length,'parts,',calls,'draws per pass');
   assert(calls>0 && calls<=2);
   assert(stand.canLock(t.slot));
-  for (const [width,height] of [[390,844],[360,800],[1366,800]]) {
+  const presets=desk.panel(M.song,0,wing.pages.length-1).wing.controls.filter(
+    (/** @type {{command:string,key:string}} */ q)=>q.command==='insert.lab'||q.key.startsWith('wing.presets.'));
+  assert.equal(presets.length,9);
+  for (const [width,height] of [[390,844],[360,800],[1366,800],[1440,900],[320,568],[375,667]]) {
     state.w=width;
     state.h=height-60;
     const phone=width<700;
@@ -394,12 +414,33 @@ test('River wing follows the strip, frames the plate and reuses the glass',()=>{
       // smaller of the two spans after the lock controls and toolbar.
       const padH=phone?180:132;
       const scale=Math.min((width-8)/view.viewW,(state.h-padH)/view.viewH);
+      if(pan===wing.module) for(const q of presets){
+        assert.ok(Math.min(...q.hit)*2*scale>=44,width+' '+q.label+' '+2*Math.min(...q.hit)*scale);
+        assert.ok(Math.abs(q.x-view.panX)+q.hit[0]<=view.viewW/2);
+        assert.ok(Math.abs(q.z-2+view.panY)+q.hit[1]<=view.viewH/2);
+      }
       const target=Math.min(...wing.controls.flatMap(q=>q.hit))*2*scale;
       assert(target>=44,width+'px target '+target);
       assert(1.72*scale>=14,width+'px legend '+1.72*scale);
       if (pan===wing.module) console.log(width,'px',scale.toFixed(2),'px/cm',target.toFixed(1),'px target',(1.72*scale).toFixed(1),'px legend');
     }
     if (!phone) assert.equal(views[0].panX,views[1].panX);
+  }
+  // In landscape the bar takes 60px, and the lock strip and toolbar take another 180.
+  state.w=568;
+  state.h=320-60;
+  for(const q of [...wing.controls,...presets]){
+    const view=stand.lockFrame(t.slot,q.x<wing.field+18?wing.field:wing.module,2-q.z);
+    const scale=Math.min((state.w-8)/view.viewW,(state.h-180)/view.viewH);
+    assert.ok(2*Math.min(...q.hit)*scale>=44,q.label+' '+2*Math.min(...q.hit)*scale);
+    assert.ok(Math.abs(q.x-view.panX)+q.hit[0]<=view.viewW/2);
+    // A long fader spans more than the opening. Pan to either end and check
+    // that a full finger target fits there, as well as at the centre.
+    const radius=22/scale;
+    for(const z of [q.z-q.hit[1]+radius,q.z,q.z+q.hit[1]-radius]){
+      const at=stand.lockFrame(t.slot,view.panX,2-z);
+      assert.ok(Math.abs(z-2+at.panY)+radius<=at.viewH/2,q.label+' '+z);
+    }
   }
   const keep=desk.laid.get(t.slot), face=keep.panel.wing;
   const buffer=face.screen.buffer;

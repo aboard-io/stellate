@@ -399,7 +399,7 @@ function mount(el, host) {
     for (const sq of A.roomSequencers?.(s) || []) {
       if (!sq.printCmd) continue;
       const {cmd,args} = sq.printCmd;
-      list.push(button('print-' + sq.id,[P.icon('down',16),'Print ' + sq.title],() => {
+      list.push(button('print-' + sq.id,[P.icon('down',16),msg('seq-print-name',{name:sq.title})],() => {
         if (!C.can(cmd,args)) return say(C.whyNot(cmd,args));
         C.exec(cmd,args);
       },{title:msg('seq-print-notes')}));
@@ -1065,7 +1065,7 @@ function mount(el, host) {
   function drawRoomFigures(g) {
     seqRects = [];
     const s = song();
-    const list = A.roomSequencers?.(s) || [];
+    const list = A.roomFigures?.(s) || [];
     if (!list.length) return;
     const left = LEFT(), top = TOP(), total = long();
     const dark = paperKind === 0;
@@ -1093,6 +1093,8 @@ function mount(el, host) {
 
       // Draw figure marks across every visible cycle
       const isPitch = ['comb', 'marbles', 'quills', 'roll', 'builder'].includes(sq.kind);
+      const kit = sq.kind === 'drumgrid' && s.tracks[sq.ownTrack];
+      const place = kit && drumPlace(sq.ownTrack);
       for (const {off,cyc,hits} of A.figureCycles(sq,startAt,endAt)) {
         const x0 = X(off), x1 = X(Math.min(total, off + cyc));
         // Cycle boundary tick
@@ -1108,7 +1110,15 @@ function mount(el, host) {
           if (h.at >= cyc) continue;
           const hx = X(off + h.at);
           if (hx < left - 4 || hx > width + 4) continue;
-          const hy = isPitch && !drums() && h.n != null ? clamp(Yp(h.n * 100), top + 8, height - 12) : bandY + bh + 6;
+          let hy = bandY + bh + 6;
+          if (kit && h.n != null) {
+            const pad = M.padOf(kit, h.n);
+            if (pad < 0 || pad >= Math.min(16, M.padsOf(kit))) continue;
+            hy = place.y(pad * 100 + 50);
+            if (hy < top || hy >= height) continue;
+          } else if (isPitch && !drums() && h.n != null) {
+            hy = clamp(Yp(h.n * 100), top + 8, height - 12);
+          }
           if (sq.kind === 'marbles' && prevPt && h.at - prevPt[2] <= 2) {
             g.strokeStyle = col; g.globalAlpha = 0.45; g.lineWidth = 1.2;
             g.beginPath(); g.moveTo(prevPt[0], prevPt[1]); g.quadraticCurveTo((prevPt[0] + hx) / 2, Math.min(prevPt[1], hy) - 8, hx, hy); g.stroke();

@@ -30,18 +30,33 @@
 .midi-setup .ms-controls { display: contents }
 .midi-setup [role=status]:empty { position: absolute }
 .midi-setup .ms-row > b { flex: 1 1 100px }
-.midi-setup .pl-seg { flex-wrap: wrap }
-.midi-setup .pl-seg button { flex: 1 1 auto; padding-inline: 12px }
-.midi-setup :is(.pl-b,.pl-seg button,select,.rg) {
+/* Loaded lazily into <head> before body's kit/plain.css: outrank .pl .pl-seg button (0,2,1) and .pl .pl-b[aria-pressed=true] (0,3,0). */
+dialog.pl.midi-setup .pl-seg { flex-wrap: wrap; gap: 3px; padding: 3px; max-width: 100% }
+dialog.pl.midi-setup .pl-seg button {
+  flex: 1 1 auto;
+  min-width: 45px;
+  min-height: 45px;
+  max-width: 100%;
+  padding: 6px 12px;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+dialog.pl.midi-setup :is(.pl-b, select, .rg) {
   min-height: 45px;
   min-width: 45px;
   max-width: 100%;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
-.midi-setup select {
+dialog.pl.midi-setup .rg { height: auto }
+dialog.pl.midi-setup select {
   background: var(--pl-face);
   border: 1px solid var(--pl-line);
   padding: 6px;
   border-radius: var(--pl-r);
 }
-.midi-setup .pl-b[aria-pressed=true] { background: var(--pl-dark); color: white }
+dialog.pl.midi-setup .pl-b[aria-pressed=true] { background: var(--pl-dark); color: white; box-shadow: none }
+@media (max-width: 640px) {
+  dialog.pl.midi-setup .ms-row > :is(.pl-seg, select) { flex: 1 1 180px; width: 100% }
+}

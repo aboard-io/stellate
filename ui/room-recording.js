@@ -15,9 +15,6 @@ let clockOf = null, clockNow = null; const clock = () => { if (clockOf !== song(
 const here = c => !!TK.info(c.media), geo = c => (here(c) ? K.geo(c, T, clock()) : null);
 
 const Pic = window.S88DawClips.picture, wave = (...a) => Pic.wave(...a); // (the picture of a sound: ui/daw-clips.js)
-/** the browser's input, by its own name for it */
-async function openInput(id) { await M.audioInput(false); if (M.start) M.start(); return !!await M.audioInput(true, id && id !== 'any' ? id : undefined); }
-
 async function room(el, g) {
   await Rooms.need('room-recording.css'); if (!window.S88Takes) await Rooms.need('takes.js'); TK = window.S88Takes; await TK.ready();
   let gone = false, rec = null, inputs = [];
@@ -50,21 +47,48 @@ async function room(el, g) {
   }
   /** what can be recorded from. Their names are only given once one has been allowed */
   async function look() { try { inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label); } catch { inputs = []; } }
-  async function input(id) { P.input = id; if (id === 'off') { await M.audioInput(false); return panel(); } const ok = await openInput(id); if (!ok) { P.input = 'off'; say(msg('recording-there-is-no-microphone-here-or')); } else {
-    if (!gone && isRow() && !song().tracks[P.t].arm) run('io.track.arm',{t:P.t,value:true});
-    await look();
-  } if (!gone) panel(); else M.audioInput(false); return ok; }
+  const warning = msg('recording-input-plays-the-input-back-to-you-wear-headphones');
+  function release() { P.input = 'off'; M.mic.leave(); }
+  /** @param {string} id @param {()=>void} [enable] */
+  async function input(id, enable) {
+    const t = P.t;
+    if (id === 'off') { release(); return panel(); }
+    if (id !== P.input) release();
+    M.start();
+    const ok = await M.mic.listen(t, () => !gone && P.t === t && g.U.t === t, enable, id === 'any' ? undefined : id);
+    if (ok === null) return;
+    if (!ok) { ioState = ''; say(msg('recording-there-is-no-microphone-here-or')); }
+    else {
+      P.input = id;
+      if (enable) say(warning);
+      else if (!track()?.arm) run('io.track.arm',{t,value:true});
+      void look().then(panel);
+    }
+    panel();
+    return ok;
+  }
+  /** @param {string} value */
   async function monitor(value) {
-    const t=P.t;
-    if (value==='IN' && P.input==='off' && !await input('any')) return;
-    if (!gone && t===P.t) run('io.track.monitor',{t,value});
+    const t = P.t, set = () => {
+      if ((track()?.monitor || 'AUTO') !== value) run('io.track.monitor',{t,value});
+    };
+    if (value === 'IN') return input(P.input === 'off' ? 'any' : P.input, set);
+    release();
+    set();
+    panel();
   }
   async function record() {
     if (rec) return stop(); if (!isRow() && !addRow()) return; const from = Math.floor(P.cur / 16), to = P.round ? from + P.round : -1, bars = g.bars();
     if (from >= bars) return say(msg('recording-the-song-ends-at-bar-start', { count: bars })); if (to > bars) return say(msg('recording-the-song-ends-before-that-start'));
-    if (g.playing()) C.exec('transport.stop'); takes.quiet(); if (P.input === 'off' && !await input('any')) return;
+    if (g.playing()) C.exec('transport.stop'); takes.quiet();
+    const temporary = P.input === 'off';
+    if (temporary && !await input('any')) return;
     rec = { t: P.t, from, to, clips: clips().length, on: false, waited: 0, late: 0, prev: -1, armed: false }; M.transport.mode = 'SONG';
-    const ok = await C.exec('audio.record', { from, count: P.count }, { at: { track: P.t } }); if (!ok) { rec = null; panel(); return say(msg('recording-it-can-t-record-here')); }
+    const taking = C.exec('audio.record', { from, count: P.count }, { at: { track: P.t } });
+    // The take now owns input. Keep showing its source and meter while it runs.
+    if (temporary) M.mic.leave();
+    const ok = await taking;
+    if (!ok) { rec = null; panel(); return say(msg('recording-it-can-t-record-here')); }
     say(P.count ? msg('recording-counting-in') : msg('recording-recording')); panel();
   }
   const stop = () => { C.exec('audio.recStop'); if (g.playing()) C.exec('transport.stop'); };
@@ -82,10 +106,16 @@ async function room(el, g) {
     rec = null; if (gone || P.t !== r.t) return; let k = -1; l.forEach((c, i) => { if (Math.abs(c.at - r.from * 16) < 1e-6 && (k < 0 || c.media > l[k].media)) k = i; }); if (l.length <= r.clips) k = -1; pickClip(k);
     if (k >= 0 && r.to > 0 && (l[k].passes || []).length) { takes.make((r.to - r.from) * 16, 'RECORD TAKES'); const n = comp(); if (n) say(msg('recording-takes-swipe-over-the-best-of', { count: n.lanes.length })); } else say(k >= 0 ? msg('recording-recorded') : msg('recording-nothing-was-recorded')); TK.sync(); g.goBar(r.from); g.paint();
   }
-  const list = (label, items, now, pick, about) => h('label', { title: about }, label, h('select', { class: 'pl-pick', 'data-k': 'rec.' + label, onchange: e => pick(items[e.target.selectedIndex][0]) }, items.map(([v, t]) => h('option', { selected: String(v) === String(now) }, t))));
+  const list = (label, items, now, pick, about) => h('label', { title: about }, label, h('select', { class: 'pl-pick', 'data-k': 'rec.' + label, onchange: e => pick(items[e.target.selectedIndex][0]) }, items.map(([v, t]) => h('option', { disabled: v === null, selected: String(v) === String(now) }, t))));
   const lamp = (label, on, press, l = '#ffd023', about) => h('button', { type: 'button', class: 'lamp', 'data-k': 'rec.' + label, 'aria-pressed': String(!!on), style: { '--l': l }, title: about, onclick: press }, label), big = (label, press, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'rec.' + label, title: o.about, disabled: o.off, onclick: press }, o.icon && icon(o.icon, 16), label);
   const level = h('i'), meter = h('div', { class: 'rec-meter', role: 'meter', 'aria-label': msg('recording-how-loud-the-input-is'), 'aria-valuemin': -60, 'aria-valuemax': 0 }, level), time = h('b');
-  const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, meter, list(msg('recording-hear-yourself'), [['OFF','Off'],['AUTO','Auto'],['IN','In']], song().tracks[P.t]?.monitor || 'AUTO', monitor, msg('recording-input-plays-the-input-back-to-you-wear-headphones')))); };
+  const hear = () => {
+    const choices = [['OFF',msg('parts-off')],['AUTO',msg('parts-auto')],['IN',msg('recording-input')]];
+    const mode = track()?.monitor || 'AUTO', closed = mode === 'IN' && !M.mic.listening(P.t);
+    if (closed) choices.push([null, msg('recording-input') + ' · ' + msg('parts-off')]);
+    return list(msg('recording-hear-yourself'),choices,closed ? null : mode,monitor,warning);
+  };
+  const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, meter, hear())); };
   const ways = () => [['off', msg('recording-none')], ['any', msg('recording-computer-input')], ...inputs.map(d => [d.deviceId, d.label])];
 
   const bar=h('div',{class:'rbar'}), status=h('span',{class:'rec-say',role:'status'});
@@ -162,6 +192,8 @@ async function room(el, g) {
   let ioState;
   function panel() {
     if(gone || Plain.dragging) return;
+    M.mic.check();
+    if (!rec && !M.mic.listening(P.t)) P.input = 'off';
     const clip=chosen(), k=comp();
     const state=JSON.stringify([P.t,P.cur,!!rec,g.bars(),track()?.monitor,P.input,ways(),P.round,P.count]);
     if(state!==ioState) {
@@ -203,12 +235,12 @@ async function room(el, g) {
   const paint = () => { if (g.U.t !== P.t && song().tracks[g.U.t]) { if (song().tracks[g.U.t].mode === 4) go(g.U.t); else { takes.quiet(); P.t = g.U.t; P.comp = ''; } } if (P.t >= song().tracks.length) P.t = song().tracks.length - 1; if (sel() >= clips().length || (sel()<0 && !comps().length)) pickClip(clips().length - 1); if (P.comp && !comp()) P.comp = ''; if (!P.comp && comps().length) P.comp = comps()[0].id; if (P.lane >= 0 && !comp()) P.lane = -1; top(); empty(); panel(); draw(); };
   const tick = () => {
     if (gone) return; requestAnimationFrame(tick); watch(); const a = M.audioRec || {};
-    const db = P.input === 'off' ? -60 : clamp(20 * Math.log10(Math.max(a.input || 0, 1e-3)), -60, 0); level.style.transform = `scaleX(${(1 + db / 60).toFixed(3)})`; level.classList.toggle('hot', db > -1); meter.setAttribute('aria-valuenow', Math.round(db));
+    const db = P.input === 'off' && !a.state ? -60 : clamp(20 * Math.log10(Math.max(a.input || 0, 1e-3)), -60, 0); level.style.transform = `scaleX(${(1 + db / 60).toFixed(3)})`; level.classList.toggle('hot', db > -1); meter.setAttribute('aria-valuenow', Math.round(db));
     if (rec) { const s = Math.floor((a.frames || 0) / (M.sampleRate ? M.sampleRate() : 48000)), t = rec.on ? msg('recording-stop-at', { time: Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }) : msg('recording-counting-in'); if (time.textContent !== t) time.textContent = t; }
     else { const t = msg('recording-record-at-bar', { bar: Math.floor(P.cur / 16) + 1 }); if (time.textContent !== t) time.textContent = t; }
   };
   paint(); requestAnimationFrame(tick); const lost = TK.lost(song()); if (lost.length) say(msg('recording-restoring', { count: lost.length })); TK.sync(); look().then(() => { if (!gone) panel(); });
-  return { paint, keys:()=>false, close: () => { if (rec) stop(); takes.quiet(); if (P.input !== 'off') { M.audioInput(false); P.input = 'off'; } gone = true; Plain.dragging = false; size.disconnect(); unwatch(); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
+  return { paint, keys:()=>false, close: () => { if (rec) stop(); takes.quiet(); gone = true; M.mic.check(); P.input = 'off'; Plain.dragging = false; size.disconnect(); unwatch(); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
 }
 Rooms.made.recording = room;
 })();

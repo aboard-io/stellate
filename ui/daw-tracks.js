@@ -275,7 +275,6 @@ async function record() {
   const from = Math.floor(g.where());
   if (g.playing()) C.exec('transport.stop');
   M.start();
-  if (!await M.audioInput(true)) return g.say(msg('recording-there-is-no-microphone-here-or'));
   M.transport.mode = 'SONG';
   if (!await C.exec('audio.record', { from, count: 1 }, { at: { track: t } })) return g.say(msg('recording-it-can-t-record-here'));
   g.say(msg('recording-counting-in'));
@@ -638,7 +637,7 @@ function draw(cv, t, from, long, ppb, rh) {
   Object.assign(c, { globalAlpha: alpha, fillStyle: '#fff', font: '600 11px "Avenir Next", Avenir, system-ui, sans-serif', textBaseline: 'middle' });
   for (const n of names) c.fillText(g.fitted(n.name, n.long, 11), n.x, n.y);
   // Room sequencers, clockwork machines, tape loops, and Machine Builder figures on this track lane
-  const seqs = A.roomSequencerForTrack?.(s, t) || [];
+  const seqs = A.roomFigures?.(s, t) || [];
   if (seqs.length) {
     const totalSteps = g.bars() * 16, unit = ppb / 16;
     const bandH = Math.max(12, Math.floor((rh - 6) / Math.min(3, seqs.length)));

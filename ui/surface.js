@@ -441,6 +441,7 @@ function roomBody(box, thing) {
     tools: h('span', { class: 'rtools' }) };
   asked = null;
   room = mine;
+  W.S88.mic.leave();
   W.S88Rooms.opened(e.view || '');
   B.stop();
   closeMenu();
@@ -1320,6 +1321,7 @@ function repaint() {
   g.tick++;
   const u = g.U;
   u.docked = !room;
+  W.S88.mic.check();
   g.TR.mend();
   sizeTransforms(u, app);
   plant();

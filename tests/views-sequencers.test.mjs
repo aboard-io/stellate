@@ -1,5 +1,6 @@
 // Stage (f) tests: Room sequencers & noise makers project cleanly into Arrange and Canvas
 // with inline editors, printed-note commands, and 1-step undo.
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { room } from './room/machine.mjs';
@@ -97,4 +98,26 @@ test('Step sequencer direction & print, and tape loop bar length sync cleanly ac
   const tape = A.roomSequencers(M.song).find(x => x.kind === 'tape');
   assert.ok(tape && tape.cycleSteps === 32, 'tape loop reflects 2-bar (32-step) cycle');
   assert.deepEqual(Schema.validate(M.song), []);
+});
+
+test('8. Passive River grid still offers direction and Print on its track',()=>{
+  Doc.load(JSON.parse(readFileSync('ui/songs/river.json','utf8')));
+  C.exec('stand.all',{});
+  const grid=A.tabletop().things.find((/** @type {{kind:string}} */ o)=>o.kind==='drumgrid');
+  const t=grid.seq.track;
+  const card=()=>A.roomSequencerForTrack(M.song,t).find((/** @type {{slot:number}} */ x)=>x.slot===grid.slot);
+  assert.equal(card()?.editable,'steps');
+  assert.ok(A.roomSequencers(M.song).includes(card()));
+  const {cmd,args}=card().printCmd;
+  assert.equal(cmd,'seq.print');
+  const count=M.song.tracks[t].patterns.length;
+  assert.ok(C.when(cmd,args));
+  C.exec(cmd,args);
+  assert.equal(M.song.tracks[t].patterns.length,count+1);
+  Doc.undo();
+  assert.equal(card().passive,true);
+  C.exec('seq.set',{slot:grid.slot,key:'dir',value:1});
+  assert.equal(card().passive,false);
+  Doc.undo();
+  assert.equal(card().passive,true);
 });
