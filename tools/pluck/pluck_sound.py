@@ -60,12 +60,21 @@ SITES = {
 }
 
 
+def guitar_code(code):
+    # This factor is always one for GUITAR. Keep the complete source line
+    # in the CSV, but count only the player scale on the guitar path.
+    return code.replace(' * (highShehnai ? .3f : 1.f)', '')
+
+
 class Sound:
     def __init__(self, read):
         self.read = read
         self.lines = cache(lambda file: read('src/stellate88/'+file).splitlines())
 
     def find(self, file, needle):
+        if needle == 'float amount=patch.player' and any('highShehnai' in s for s in self.lines(file)):
+            self.find(file, 'const bool highShehnai = o.type == OP_WIND &&')
+            needle = 'float amount = patch.player'
         hits = [i for i,s in enumerate(self.lines(file), 1) if needle in s]
         if len(hits) != 1:
             raise ValueError(f'{file}: expected one {needle!r}, found {hits}')
@@ -172,7 +181,7 @@ class Sound:
     def constants(self):
         """Compare numbers in context, independent of source locations."""
         for file in SITES:
-            yield file, [float(x) for _,code in self.selected(file) for x in numbers(code)]
+            yield file, [float(x) for _,code in self.selected(file) for x in numbers(guitar_code(code))]
         yield 'nylonVoicing', [list(map(float,row)) for _,row in
                                self.array_rows('Guitar.cpp', 'double nylonVoicing[')]
         yield 'PICKS', list(map(float,self.picks()[1]))

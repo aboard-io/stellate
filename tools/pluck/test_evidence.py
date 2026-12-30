@@ -12,6 +12,7 @@ import numpy as np
 import pluck_constants as constants
 import pluck_writers as writers
 from writer_evidence import pinned
+from pluck_sound import guitar_code
 from pluck_origin import ROOT, HERE, approved, check_trunk, evidence, refs, table
 
 
@@ -86,11 +87,26 @@ class Writers(unittest.TestCase):
             def key(r):
                 if '#' in r['constant']:
                     code = r['note'].replace('paired ? 2 : std::clamp(P.course', 'std::clamp(P.course')
+                    if 'highShehnai' in code:
+                        code = guitar_code(code).replace('amount = patch.player * ', 'amount=patch.player*')
                     return r['location'].split(':')[0],code,r['trunk']
                 return r['instrument'],r['constant'],r['trunk']
             return Counter(map(key,rows))
 
         before,after = keys(old),keys(self.rows)
+        # Account for the exact post-audit changes before reconciling the
+        # original inventory. No other factory change is expected.
+        for title in ('Overdriven guitar', 'Distortion guitar'):
+            for j in range(1, 7):
+                name = f'{title}.amp.p{j}'
+                row, = [r for r in old if r['constant'] == name]
+                self.assertNotIn(('electric', name), self.index)
+                before.subtract(keys([row]))
+            cable = title+'.cable[1]'
+            self.assertEqual(before['electric', cable, '25.0'], 1)
+            self.assertEqual(after['electric', cable, '0.25'], 1)
+            before['electric', cable, '25.0'] -= 1
+            before['electric', cable, '0.25'] += 1
         removed = [code for file,code,v in (before-after).elements()]
         repeats = ('op.damp-25.', 'symKnob =', 'double(c.vel)', 'double palm =',
                    'double lossScale =', 'double shut =', 'double loss0 =', 'double less =',
@@ -101,9 +117,9 @@ class Writers(unittest.TestCase):
         self.assertEqual((after-before).total(),72)
         self.assertTrue(all(file.endswith(('.cpp','.h')) for file,code,v in after-before))
         old_active = [r for r in old if r['status']!='unused']
-        self.assertEqual((len(old_active),len(self.active)),(16089,16004))
+        self.assertEqual((len(old_active),len(self.active)),(16089,15992))
         self.assertEqual(Counter(r['status'] for r in self.rows),
-                         {'unchanged':12563,'unused':5755,'open work':3441})
+                         {'unchanged':12551,'unused':5755,'open work':3441})
         doc = (HERE/'pluck_round3.md').read_text()
         for origin,label in [(constants.OPEN,'Open recording, including transfers'),
                              (constants.CLOSED,'Closed material, including mixed fits'),

@@ -20568,60 +20568,48 @@ harmonics,Guitar harmonics.op[0].env.a,ui/fit-job.js guitar-harmonics,,2.0,ear o
 harmonics,Guitar harmonics.op[0].env.d,ui/fit-job.js guitar-harmonics,,400.0,ear or untraced,factory voicing,,,,,,,,,,400.0,ear or untraced,unchanged,
 harmonics,Guitar harmonics.op[0].env.s,ui/fit-job.js guitar-harmonics,,80.0,ear or untraced,factory voicing,,,,,,,,,,80.0,ear or untraced,unchanged,
 harmonics,Guitar harmonics.op[0].env.r,ui/fit-job.js guitar-harmonics,,300.0,ear or untraced,factory voicing,,,,,,,,,,300.0,ear or untraced,unchanged,
-electric,Overdriven guitar.pick,"ui/presets/patches.json Overdriven guitar, model",,30.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,30.0,ear or untraced,unchanged,
-electric,Overdriven guitar.coil,"ui/presets/patches.json Overdriven guitar, model",,77.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,77.0,ear or untraced,unchanged,
-electric,Overdriven guitar.level,"ui/presets/patches.json Overdriven guitar, model",,90.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,90.0,ear or untraced,unchanged,
+electric,Overdriven guitar.pick,"ui/presets/patches.json Overdriven guitar, model",,30.0,ear or untraced,"original voicing b0020ba65, individual source unknown",,,,,,,,,,30.0,ear or untraced,unchanged,
+electric,Overdriven guitar.coil,"ui/presets/patches.json Overdriven guitar, model",,77.0,ear or untraced,"original voicing b0020ba65, individual source unknown",,,,,,,,,,77.0,ear or untraced,unchanged,
+electric,Overdriven guitar.level,"ui/presets/patches.json Overdriven guitar, model",,90.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,90.0,ear or untraced,unchanged,
 electric,Overdriven guitar.patch.gain,"ui/presets/patches.json Overdriven guitar, model",,10.17,self-calibration,tools/levels.json level_presets.cpp render trim,,,,,,,,,,10.17,self-calibration,unchanged,
-electric,Overdriven guitar.patch.width,"ui/presets/patches.json Overdriven guitar, model",,30.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,30.0,ear or untraced,unchanged,
-electric,Overdriven guitar.patch.accent,"ui/presets/patches.json Overdriven guitar, model",,50.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,50.0,ear or untraced,unchanged,
-electric,Overdriven guitar.op[0].level,ui/fit-job.js overdriven-guitar,,100.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,100.0,ear or untraced,unchanged,
-electric,Overdriven guitar.op[0].env.d,ui/fit-job.js overdriven-guitar,,200.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,200.0,ear or untraced,unchanged,
-electric,Overdriven guitar.op[0].env.s,ui/fit-job.js overdriven-guitar,,100.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,100.0,ear or untraced,unchanged,
-electric,Overdriven guitar.op[0].env.r,ui/fit-job.js overdriven-guitar,,300.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,300.0,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.level,ui/fit-job.js overdriven-guitar,,0.5,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.5,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.p1,ui/fit-job.js overdriven-guitar,,64.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,64.0,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.p2,ui/fit-job.js overdriven-guitar,,42.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,42.0,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.p3,ui/fit-job.js overdriven-guitar,,40.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,40.0,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.p4,ui/fit-job.js overdriven-guitar,,11.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,11.0,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.p5,ui/fit-job.js overdriven-guitar,,36.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,36.0,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.p6,ui/fit-job.js overdriven-guitar,,1.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,1.0,ear or untraced,unchanged,
-electric,Overdriven guitar.amp.mix,ui/fit-job.js overdriven-guitar,,100.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,100.0,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[0],ui/fit-job.js overdriven-guitar,,2.5,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,2.5,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[1],ui/fit-job.js overdriven-guitar,,25.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,25.0,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[2],ui/fit-job.js overdriven-guitar,,0.5,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.5,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[3],ui/fit-job.js overdriven-guitar,,1.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,1.0,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[4],ui/fit-job.js overdriven-guitar,,1.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,1.0,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[5],ui/fit-job.js overdriven-guitar,,0.46,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.46,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[6],ui/fit-job.js overdriven-guitar,,-0.45,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,-0.45,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[7],ui/fit-job.js overdriven-guitar,,1.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,1.0,ear or untraced,unchanged,
-electric,Overdriven guitar.cable[8],ui/fit-job.js overdriven-guitar,,0.35,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.35,ear or untraced,unchanged,
-electric,Distortion guitar.pick,"ui/presets/patches.json Distortion guitar, model",,60.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,60.0,ear or untraced,unchanged,
-electric,Distortion guitar.coil,"ui/presets/patches.json Distortion guitar, model",,79.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,79.0,ear or untraced,unchanged,
-electric,Distortion guitar.level,"ui/presets/patches.json Distortion guitar, model",,90.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,90.0,ear or untraced,unchanged,
+electric,Overdriven guitar.patch.width,"ui/presets/patches.json Overdriven guitar, model",,30.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,30.0,ear or untraced,unchanged,
+electric,Overdriven guitar.patch.accent,"ui/presets/patches.json Overdriven guitar, model",,50.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,50.0,ear or untraced,unchanged,
+electric,Overdriven guitar.op[0].level,ui/fit-job.js overdriven-guitar,,100.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,100.0,ear or untraced,unchanged,
+electric,Overdriven guitar.op[0].env.d,ui/fit-job.js overdriven-guitar,,200.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,200.0,ear or untraced,unchanged,
+electric,Overdriven guitar.op[0].env.s,ui/fit-job.js overdriven-guitar,,100.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,100.0,ear or untraced,unchanged,
+electric,Overdriven guitar.op[0].env.r,ui/fit-job.js overdriven-guitar,,300.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,300.0,ear or untraced,unchanged,
+electric,Overdriven guitar.amp.level,ui/fit-job.js overdriven-guitar,,0.5,ear or untraced,factory voicing b0020ba65,,,,,,,,,,0.5,ear or untraced,unchanged,
+electric,Overdriven guitar.amp.mix,ui/fit-job.js overdriven-guitar,,100.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,100.0,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[0],ui/fit-job.js overdriven-guitar,,2.5,ear or untraced,"original voicing b0020ba65, individual source unknown",,,,,,,,,,2.5,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[1],ui/fit-job.js overdriven-guitar,,0.25,ear or untraced,"X to tape drive, GUITAR.md §10",,,,,,,,,,0.25,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[2],ui/fit-job.js overdriven-guitar,,0.5,ear or untraced,factory voicing b0020ba65,,,,,,,,,,0.5,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[3],ui/fit-job.js overdriven-guitar,,1.0,ear or untraced,panel wiring c85d50587,,,,,,,,,,1.0,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[4],ui/fit-job.js overdriven-guitar,,1.0,ear or untraced,panel wiring c85d50587,,,,,,,,,,1.0,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[5],ui/fit-job.js overdriven-guitar,,0.46,ear or untraced,panel wiring c85d50587,,,,,,,,,,0.46,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[6],ui/fit-job.js overdriven-guitar,,-0.45,ear or untraced,panel wiring c85d50587,,,,,,,,,,-0.45,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[7],ui/fit-job.js overdriven-guitar,,1.0,ear or untraced,panel wiring c85d50587,,,,,,,,,,1.0,ear or untraced,unchanged,
+electric,Overdriven guitar.cable[8],ui/fit-job.js overdriven-guitar,,0.35,ear or untraced,panel wiring c85d50587,,,,,,,,,,0.35,ear or untraced,unchanged,
+electric,Distortion guitar.pick,"ui/presets/patches.json Distortion guitar, model",,60.0,ear or untraced,"original voicing b0020ba65, individual source unknown",,,,,,,,,,60.0,ear or untraced,unchanged,
+electric,Distortion guitar.coil,"ui/presets/patches.json Distortion guitar, model",,79.0,ear or untraced,"original voicing b0020ba65, individual source unknown",,,,,,,,,,79.0,ear or untraced,unchanged,
+electric,Distortion guitar.level,"ui/presets/patches.json Distortion guitar, model",,90.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,90.0,ear or untraced,unchanged,
 electric,Distortion guitar.patch.gain,"ui/presets/patches.json Distortion guitar, model",,10.42,self-calibration,tools/levels.json level_presets.cpp render trim,,,,,,,,,,10.42,self-calibration,unchanged,
-electric,Distortion guitar.patch.width,"ui/presets/patches.json Distortion guitar, model",,30.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,30.0,ear or untraced,unchanged,
-electric,Distortion guitar.patch.accent,"ui/presets/patches.json Distortion guitar, model",,50.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,50.0,ear or untraced,unchanged,
-electric,Distortion guitar.op[0].level,ui/fit-job.js distortion-guitar,,100.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,100.0,ear or untraced,unchanged,
-electric,Distortion guitar.op[0].env.d,ui/fit-job.js distortion-guitar,,200.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,200.0,ear or untraced,unchanged,
-electric,Distortion guitar.op[0].env.s,ui/fit-job.js distortion-guitar,,100.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,100.0,ear or untraced,unchanged,
-electric,Distortion guitar.op[0].env.r,ui/fit-job.js distortion-guitar,,300.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,300.0,ear or untraced,unchanged,
-electric,Distortion guitar.amp.level,ui/fit-job.js distortion-guitar,,0.25,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.25,ear or untraced,unchanged,
-electric,Distortion guitar.amp.p1,ui/fit-job.js distortion-guitar,,83.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,83.0,ear or untraced,unchanged,
-electric,Distortion guitar.amp.p2,ui/fit-job.js distortion-guitar,,74.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,74.0,ear or untraced,unchanged,
-electric,Distortion guitar.amp.p3,ui/fit-job.js distortion-guitar,,21.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,21.0,ear or untraced,unchanged,
-electric,Distortion guitar.amp.p4,ui/fit-job.js distortion-guitar,,10.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,10.0,ear or untraced,unchanged,
-electric,Distortion guitar.amp.p5,ui/fit-job.js distortion-guitar,,38.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,38.0,ear or untraced,unchanged,
-electric,Distortion guitar.amp.p6,ui/fit-job.js distortion-guitar,,2.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,2.0,ear or untraced,unchanged,
-electric,Distortion guitar.amp.mix,ui/fit-job.js distortion-guitar,,100.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,100.0,ear or untraced,unchanged,
-electric,Distortion guitar.cable[0],ui/fit-job.js distortion-guitar,,4.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,4.0,ear or untraced,unchanged,
-electric,Distortion guitar.cable[1],ui/fit-job.js distortion-guitar,,25.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,25.0,ear or untraced,unchanged,
-electric,Distortion guitar.cable[2],ui/fit-job.js distortion-guitar,,0.75,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.75,ear or untraced,unchanged,
-electric,Distortion guitar.cable[3],ui/fit-job.js distortion-guitar,,1.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,1.0,ear or untraced,unchanged,
-electric,Distortion guitar.cable[4],ui/fit-job.js distortion-guitar,,1.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,1.0,ear or untraced,unchanged,
-electric,Distortion guitar.cable[5],ui/fit-job.js distortion-guitar,,0.46,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.46,ear or untraced,unchanged,
-electric,Distortion guitar.cable[6],ui/fit-job.js distortion-guitar,,-0.45,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,-0.45,ear or untraced,unchanged,
-electric,Distortion guitar.cable[7],ui/fit-job.js distortion-guitar,,1.0,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,1.0,ear or untraced,unchanged,
-electric,Distortion guitar.cable[8],ui/fit-job.js distortion-guitar,,0.35,ear or untraced,"amp-loops untraced, GUITAR.md §10",,,,,,,,,,0.35,ear or untraced,unchanged,
+electric,Distortion guitar.patch.width,"ui/presets/patches.json Distortion guitar, model",,30.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,30.0,ear or untraced,unchanged,
+electric,Distortion guitar.patch.accent,"ui/presets/patches.json Distortion guitar, model",,50.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,50.0,ear or untraced,unchanged,
+electric,Distortion guitar.op[0].level,ui/fit-job.js distortion-guitar,,100.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,100.0,ear or untraced,unchanged,
+electric,Distortion guitar.op[0].env.d,ui/fit-job.js distortion-guitar,,200.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,200.0,ear or untraced,unchanged,
+electric,Distortion guitar.op[0].env.s,ui/fit-job.js distortion-guitar,,100.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,100.0,ear or untraced,unchanged,
+electric,Distortion guitar.op[0].env.r,ui/fit-job.js distortion-guitar,,300.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,300.0,ear or untraced,unchanged,
+electric,Distortion guitar.amp.level,ui/fit-job.js distortion-guitar,,0.25,ear or untraced,factory voicing b0020ba65,,,,,,,,,,0.25,ear or untraced,unchanged,
+electric,Distortion guitar.amp.mix,ui/fit-job.js distortion-guitar,,100.0,ear or untraced,factory voicing b0020ba65,,,,,,,,,,100.0,ear or untraced,unchanged,
+electric,Distortion guitar.cable[0],ui/fit-job.js distortion-guitar,,4.0,ear or untraced,"original voicing b0020ba65, individual source unknown",,,,,,,,,,4.0,ear or untraced,unchanged,
+electric,Distortion guitar.cable[1],ui/fit-job.js distortion-guitar,,0.25,ear or untraced,"X to tape drive, GUITAR.md §10",,,,,,,,,,0.25,ear or untraced,unchanged,
+electric,Distortion guitar.cable[2],ui/fit-job.js distortion-guitar,,0.75,ear or untraced,factory voicing b0020ba65,,,,,,,,,,0.75,ear or untraced,unchanged,
+electric,Distortion guitar.cable[3],ui/fit-job.js distortion-guitar,,1.0,ear or untraced,panel wiring c85d50587,,,,,,,,,,1.0,ear or untraced,unchanged,
+electric,Distortion guitar.cable[4],ui/fit-job.js distortion-guitar,,1.0,ear or untraced,panel wiring c85d50587,,,,,,,,,,1.0,ear or untraced,unchanged,
+electric,Distortion guitar.cable[5],ui/fit-job.js distortion-guitar,,0.46,ear or untraced,panel wiring c85d50587,,,,,,,,,,0.46,ear or untraced,unchanged,
+electric,Distortion guitar.cable[6],ui/fit-job.js distortion-guitar,,-0.45,ear or untraced,panel wiring c85d50587,,,,,,,,,,-0.45,ear or untraced,unchanged,
+electric,Distortion guitar.cable[7],ui/fit-job.js distortion-guitar,,1.0,ear or untraced,panel wiring c85d50587,,,,,,,,,,1.0,ear or untraced,unchanged,
+electric,Distortion guitar.cable[8],ui/fit-job.js distortion-guitar,,0.35,ear or untraced,panel wiring c85d50587,,,,,,,,,,0.35,ear or untraced,unchanged,
 ukulele,Ukulele.patch.player,"ui/presets/patches.json Ukulele, model",,50.0,ear or untraced,factory voicing,,,,,,,,,,50.0,ear or untraced,unchanged,
 ukulele,Ukulele.patch.handling,"ui/presets/patches.json Ukulele, model",,20.0,ear or untraced,factory voicing,,,,,,,,,,20.0,ear or untraced,unchanged,
 ukulele,Ukulele.patch.gain,"ui/presets/patches.json Ukulele, model",,3.59,self-calibration,tools/levels.json level_presets.cpp render trim,,,,,,,,,,3.59,self-calibration,unchanged,
@@ -21709,24 +21697,24 @@ all,Performer.h:221#2,Performer.h:221,,1.6,ear or untraced,design or untraced,,,
 all,Performer.h:221#3,Performer.h:221,,0.35,ear or untraced,design or untraced,,,,,,,,,,0.35,ear or untraced,unchanged,"accent=fresh?0.f:std::clamp(1.6f*(vel-intensity)+.35f*(quick-pace),-1.f,1.f);"
 all,Performer.h:222#1,Performer.h:222,,0.26,ear or untraced,design or untraced,,,,,,,,,,0.26,ear or untraced,unchanged,intensity+=.26f*(vel-intensity);
 all,Performer.h:223#1,Performer.h:223,,0.3,ear or untraced,design or untraced,,,,,,,,,,0.3,ear or untraced,unchanged,pace+=.3f*(quick-pace);
-all,Model.cpp:1306#1,Model.cpp:1306,,64.0,ear or untraced,design or untraced,,,,,,,,,,64.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
-all,Model.cpp:1306#2,Model.cpp:1306,,64.0,ear or untraced,design or untraced,,,,,,,,,,64.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
-all,Model.cpp:1306#4,Model.cpp:1306,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
-all,Model.cpp:1306#5,Model.cpp:1306,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
-all,Model.cpp:1306#6,Model.cpp:1306,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
-all,Model.cpp:2714#2,Model.cpp:2714,,100.0,physics,percent or cents conversion,,,,,,,,,,100.0,physics,unchanged,"if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);"
-all,Model.cpp:2714#3,Model.cpp:2714,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,"if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);"
-all,Model.cpp:2714#5,Model.cpp:2714,,100.0,physics,percent or cents conversion,,,,,,,,,,100.0,physics,unchanged,"if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);"
+all,Model.cpp:1427#1,Model.cpp:1427,,64.0,ear or untraced,design or untraced,,,,,,,,,,64.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
+all,Model.cpp:1427#2,Model.cpp:1427,,64.0,ear or untraced,design or untraced,,,,,,,,,,64.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
+all,Model.cpp:1427#4,Model.cpp:1427,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
+all,Model.cpp:1427#5,Model.cpp:1427,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
+all,Model.cpp:1427#6,Model.cpp:1427,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break;
+all,Model.cpp:2849#2,Model.cpp:2849,,100.0,physics,percent or cents conversion,,,,,,,,,,100.0,physics,unchanged,"if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);"
+all,Model.cpp:2849#3,Model.cpp:2849,,50.0,ear or untraced,design or untraced,,,,,,,,,,50.0,ear or untraced,unchanged,"if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);"
+all,Model.cpp:2849#5,Model.cpp:2849,,100.0,physics,percent or cents conversion,,,,,,,,,,100.0,physics,unchanged,"if (op.type == OP_GUITAR) op.damp = clampf(b.damp[o] + clampf(decay, 0, 100) - 50, 0, 100);"
 all,Synth.cpp:827#1,Synth.cpp:827,,0.03,ear or untraced,design or untraced,,,,,,,,,,0.03,ear or untraced,unchanged,const bool together = rt.moved && now >= rt.movedAt && double(now - rt.movedAt) <= .03 * sr;
 all,Synth.cpp:835#1,Synth.cpp:835,,1000.0,physics,sixteenth notes or milliseconds to seconds,,,,,,,,,,1000.0,physics,unchanged,"const hand::Asked a { float(from), float(v.pitchTarget), v.glideMs / 1000, float(std::fabs(rt.nextLen) * 15 / bpm), rt.moveSince, plucked, others > 0 };"
 all,Synth.cpp:835#2,Synth.cpp:835,,15.0,physics,sixteenth notes or milliseconds to seconds,,,,,,,,,,15.0,physics,unchanged,"const hand::Asked a { float(from), float(v.pitchTarget), v.glideMs / 1000, float(std::fabs(rt.nextLen) * 15 / bpm), rt.moveSince, plucked, others > 0 };"
 all,Synth.cpp:836#1,Synth.cpp:836,,0.01,ear or untraced,design or untraced,,,,,,,,,,0.01,ear or untraced,unchanged,const bool slides = std::fabs(from - v.pitchTarget) > .01;
 all,Synth.cpp:1239#1,Synth.cpp:1239,,1000.0,physics,sixteenth notes or milliseconds to seconds,,,,,,,,,,1000.0,physics,unchanged,"v.move.pace(t, v.glideMs / 1000);"
-all,Engine.cpp:810#3,Engine.cpp:810,,0.03,ear or untraced,design or untraced,,,,,,,,,,0.03,ear or untraced,unchanged,"if (TrackRt& r = trk[size_t(t)]; tr.mode == MODE_POLY && P.glideMode == GM_LEGATO && !slide && r.slid >= 0 && sampleClock + uint64_t(std::max(0, blockPos)) - r.slidAt <= uint64_t(0.03 * sr)) {"
-all,Engine.cpp:822#1,Engine.cpp:822,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,"auto pl=guitar::placeOf(profile,note,double(go.posZ)/127);"
-all,Engine.cpp:825#1,Engine.cpp:825,,0.03,ear or untraced,design or untraced,,,,,,,,,,0.03,ear or untraced,unchanged,const bool apart0 = now0 - rt0.lastStartAt > uint64_t(0.03 * sr);
-all,Engine.cpp:841#1,Engine.cpp:841,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,const double hand=float(profile.frets)*go.posZ/127.;
-all,Engine.cpp:859#1,Engine.cpp:859,,5.0,ear or untraced,design or untraced,,,,,,,,,,5.0,ear or untraced,unchanged,const bool reachable = std::abs(pl.fret - wf) <= 5 && pl.fret >= 0 && wf >= 0;
+all,Engine.cpp:899#3,Engine.cpp:899,,0.03,ear or untraced,design or untraced,,,,,,,,,,0.03,ear or untraced,unchanged,"if (TrackRt& r = trk[size_t(t)]; tr.mode == MODE_POLY && P.glideMode == GM_LEGATO && !slide && r.slid >= 0 && sampleClock + uint64_t(std::max(0, blockPos)) - r.slidAt <= uint64_t(0.03 * sr)) {"
+all,Engine.cpp:911#1,Engine.cpp:911,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,"auto pl=guitar::placeOf(profile,note,double(go.posZ)/127);"
+all,Engine.cpp:914#1,Engine.cpp:914,,0.03,ear or untraced,design or untraced,,,,,,,,,,0.03,ear or untraced,unchanged,const bool apart0 = now0 - rt0.lastStartAt > uint64_t(0.03 * sr);
+all,Engine.cpp:930#1,Engine.cpp:930,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,const double hand=float(profile.frets)*go.posZ/127.;
+all,Engine.cpp:948#1,Engine.cpp:948,,5.0,ear or untraced,design or untraced,,,,,,,,,,5.0,ear or untraced,unchanged,const bool reachable = std::abs(pl.fret - wf) <= 5 && pl.fret >= 0 && wf >= 0;
 all,KindVoice.cpp:45#3,KindVoice.cpp:45,,15.0,physics,sixteenth notes or milliseconds to seconds,,,,,,,,,,15.0,physics,unchanged,"const float rate = float(std::max(1.0, rt.nextPos >= 0 && playing ? bpmNear(rt.nextPos) : double(bpm)) / 15);"
 all,KindVoice.cpp:74#1,KindVoice.cpp:74,,0.67,ear or untraced,design or untraced,,,,,,,,,,0.67,ear or untraced,unchanged,"move(c.posY,.67f*p.delta(Position));"
 all,KindVoice.cpp:75#1,KindVoice.cpp:75,,0.72,ear or untraced,design or untraced,,,,,,,,,,0.72,ear or untraced,unchanged,"move(c.posZ,.72f*p.delta(Stiffness));"
@@ -21741,20 +21729,20 @@ all,KindVoice.cpp:153#3,KindVoice.cpp:153,,0.01,physics,percent or cents convers
 all,KindVoice.cpp:153#5,KindVoice.cpp:153,,2.0,ear or untraced,design or untraced,,,,,,,,,,2.0,ear or untraced,unchanged,"return std::clamp(int(std::lround(127 * strike(*most, g.hit, float(vel) / 127, P.player * .01f * (onBow(*most) ? 1.f : 2.f)))), 1, 127);"
 all,KindVoice.cpp:153#7,KindVoice.cpp:153,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,"return std::clamp(int(std::lround(127 * strike(*most, g.hit, float(vel) / 127, P.player * .01f * (onBow(*most) ? 1.f : 2.f)))), 1, 127);"
 all,KindVoice.cpp:166#2,KindVoice.cpp:166,,0.8,ear or untraced,design or untraced,,,,,,,,,,0.8,ear or untraced,unchanged,c.loose = k * w->loose * (1 + .8f * s.wet);
-all,KindVoice.cpp:323#1,KindVoice.cpp:323,,0.01,physics,percent or cents conversion,,,,,,,,,,0.01,physics,unchanged,const float amount=patch.player*.01f;
-all,KindVoice.cpp:325#2,KindVoice.cpp:325,,2.0,ear or untraced,design or untraced,,,,,,,,,,2.0,ear or untraced,unchanged,c.touch=g.hit.on ? amount*(onBow(o)?1.f:2.f) : 0.f;
-all,KindVoice.cpp:327#1,KindVoice.cpp:327,,0.02,physics,normalized control range,,,,,,,,,,0.02,physics,unchanged,c.handling=amount*patch.handling*.02f;
-all,KindVoice.cpp:330#1,KindVoice.cpp:330,,2.0,ear or untraced,design or untraced,,,,,,,,,,2.0,ear or untraced,unused,"c.lifts=kind::clip(2*amount,0,1);"
-all,KindVoice.cpp:338#1,KindVoice.cpp:338,,0.65,ear or untraced,design or untraced,,,,,,,,,,0.65,ear or untraced,unchanged,const float touch=amount*(g.touch+.65f*g.phrase);
-all,KindVoice.cpp:339#2,KindVoice.cpp:339,,0.8,ear or untraced,design or untraced,,,,,,,,,,0.8,ear or untraced,unchanged,const float attack=amount*(1-.8f*g.connection)*(1-.25f*g.phrase);
-all,KindVoice.cpp:339#4,KindVoice.cpp:339,,0.25,ear or untraced,design or untraced,,,,,,,,,,0.25,ear or untraced,unchanged,const float attack=amount*(1-.8f*g.connection)*(1-.25f*g.phrase);
-all,KindVoice.cpp:352#1,KindVoice.cpp:352,,0.045,ear or untraced,design or untraced,,,,,,,,,,0.045,ear or untraced,unchanged,"c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);"
-all,KindVoice.cpp:352#2,KindVoice.cpp:352,,0.048,ear or untraced,design or untraced,,,,,,,,,,0.048,ear or untraced,unchanged,"c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);"
-all,KindVoice.cpp:352#3,KindVoice.cpp:352,,0.032,ear or untraced,design or untraced,,,,,,,,,,0.032,ear or untraced,unchanged,"c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);"
-all,KindVoice.cpp:353#1,KindVoice.cpp:353,,0.044,ear or untraced,design or untraced,,,,,,,,,,0.044,ear or untraced,unchanged,"c.posY=kind::clip(c.posY+.044f*touch+.041f*amount,0,1);"
-all,KindVoice.cpp:353#2,KindVoice.cpp:353,,0.041,ear or untraced,design or untraced,,,,,,,,,,0.041,ear or untraced,unchanged,"c.posY=kind::clip(c.posY+.044f*touch+.041f*amount,0,1);"
-all,KindVoice.cpp:431#2,KindVoice.cpp:431,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,if (lanes[LD_CONTACT]>=0) c.posY=lanes[LD_CONTACT]/127.f;
-all,KindVoice.cpp:432#2,KindVoice.cpp:432,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,if (lanes[LD_HARDNESS]>=0) c.pos=lanes[LD_HARDNESS]/127.f;
-all,KindVoice.cpp:434#1,KindVoice.cpp:434,,0.032,ear or untraced,design or untraced,,,,,,,,,,0.032,ear or untraced,unchanged,c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));
-all,KindVoice.cpp:434#2,KindVoice.cpp:434,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));
-all,KindVoice.cpp:434#3,KindVoice.cpp:434,,33.3,ear or untraced,design or untraced,,,,,,,,,,33.3,ear or untraced,unchanged,c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));
+all,KindVoice.cpp:326#1,KindVoice.cpp:326,,0.01,physics,percent or cents conversion,,,,,,,,,,0.01,physics,unchanged,const float amount = patch.player * .01f * (highShehnai ? .3f : 1.f);
+all,KindVoice.cpp:328#2,KindVoice.cpp:328,,2.0,ear or untraced,design or untraced,,,,,,,,,,2.0,ear or untraced,unchanged,c.touch=g.hit.on ? amount*(onBow(o)?1.f:2.f) : 0.f;
+all,KindVoice.cpp:330#1,KindVoice.cpp:330,,0.02,physics,normalized control range,,,,,,,,,,0.02,physics,unchanged,c.handling=amount*patch.handling*.02f;
+all,KindVoice.cpp:333#1,KindVoice.cpp:333,,2.0,ear or untraced,design or untraced,,,,,,,,,,2.0,ear or untraced,unused,"c.lifts=kind::clip(2*amount,0,1);"
+all,KindVoice.cpp:341#1,KindVoice.cpp:341,,0.65,ear or untraced,design or untraced,,,,,,,,,,0.65,ear or untraced,unchanged,const float touch=amount*(g.touch+.65f*g.phrase);
+all,KindVoice.cpp:342#2,KindVoice.cpp:342,,0.8,ear or untraced,design or untraced,,,,,,,,,,0.8,ear or untraced,unchanged,const float attack=amount*(1-.8f*g.connection)*(1-.25f*g.phrase);
+all,KindVoice.cpp:342#4,KindVoice.cpp:342,,0.25,ear or untraced,design or untraced,,,,,,,,,,0.25,ear or untraced,unchanged,const float attack=amount*(1-.8f*g.connection)*(1-.25f*g.phrase);
+all,KindVoice.cpp:355#1,KindVoice.cpp:355,,0.045,ear or untraced,design or untraced,,,,,,,,,,0.045,ear or untraced,unchanged,"c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);"
+all,KindVoice.cpp:355#2,KindVoice.cpp:355,,0.048,ear or untraced,design or untraced,,,,,,,,,,0.048,ear or untraced,unchanged,"c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);"
+all,KindVoice.cpp:355#3,KindVoice.cpp:355,,0.032,ear or untraced,design or untraced,,,,,,,,,,0.032,ear or untraced,unchanged,"c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);"
+all,KindVoice.cpp:356#1,KindVoice.cpp:356,,0.044,ear or untraced,design or untraced,,,,,,,,,,0.044,ear or untraced,unchanged,"c.posY=kind::clip(c.posY+.044f*touch+.041f*amount,0,1);"
+all,KindVoice.cpp:356#2,KindVoice.cpp:356,,0.041,ear or untraced,design or untraced,,,,,,,,,,0.041,ear or untraced,unchanged,"c.posY=kind::clip(c.posY+.044f*touch+.041f*amount,0,1);"
+all,KindVoice.cpp:434#2,KindVoice.cpp:434,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,if (lanes[LD_CONTACT]>=0) c.posY=lanes[LD_CONTACT]/127.f;
+all,KindVoice.cpp:435#2,KindVoice.cpp:435,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,if (lanes[LD_HARDNESS]>=0) c.pos=lanes[LD_HARDNESS]/127.f;
+all,KindVoice.cpp:437#1,KindVoice.cpp:437,,0.032,ear or untraced,design or untraced,,,,,,,,,,0.032,ear or untraced,unchanged,c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));
+all,KindVoice.cpp:437#2,KindVoice.cpp:437,,127.0,physics,MIDI / normalized control,,,,,,,,,,127.0,physics,unchanged,c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));
+all,KindVoice.cpp:437#3,KindVoice.cpp:437,,33.3,ear or untraced,design or untraced,,,,,,,,,,33.3,ear or untraced,unchanged,c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*c.clock));

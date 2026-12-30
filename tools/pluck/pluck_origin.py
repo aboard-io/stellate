@@ -45,6 +45,15 @@ def check_trunk():
     if fitted != fitted_table(table.guitar_rows()) or fitted != fitted_table(baseline.read(header)):
         raise ValueError('GUITAR fitted table differs from generated or merged constants')
     for (name,a),(key,b) in zip(live.constants(),baseline.constants(),strict=True):
+        if name == 'factory':
+            # The only changes since the merge are the retired AMP settings
+            # and the X cable. Compare every remaining amount exactly.
+            for title in ('Overdriven guitar', 'Distortion guitar'):
+                for j in range(1, 7):
+                    del b['electric', f'{title}.amp.p{j}']
+                cable = ('electric', title+'.cable[1]')
+                assert b[cable] == 25
+                b[cable] = .25
         if name != key or a != b:
             raise ValueError(f'GUITAR constants changed in {name} since {MERGED}')
     return live
