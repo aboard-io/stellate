@@ -136,8 +136,8 @@ async function land(g, files, at) {
   const from = Doc.history.length; let done = 0, t = at.t, said = ''; Doc.seal(); Doc.begin();
   try {
     if (card) got.forEach(([, group], i) => {
-      const pads = (S().tracks[t].kit || []).length, pad = at.pad + i, base = ['tracks', t].concat(at.kind === 'pad' ? ['kit', pad] : 'patch', 'ops'), ops = () => O.get(S(), base), k = at.op >= 0 ? at.op : Math.max(0, at.kind === 'pad' ? 0 : (ops() || []).findIndex(o => o.type !== 'OFF')); if (at.kind === 'pad' && pad >= pads) return;
-      if (C.exec('sample.use', { group, t, op: k, ...(at.kind === 'pad' ? { pad } : {}) }) === false) return; done++;
+      const pads = (S().tracks[t].kit || []).length, pad = at.pad + i, base = ['tracks', t].concat(at.kind === 'pad' ? ['kit', pad] : 'patch', 'ops'), ops = () => O.get(S(), base), k = at.op >= 0 ? at.op : 0; if (at.kind === 'pad' && pad >= pads) return;
+      if (C.exec('sample.use', { group, t, ...(at.op >= 0 ? { op: k } : {}), ...(at.kind === 'pad' ? { pad } : {}) }) === false) return; done++;
       if (!(at.op >= 0)) g.edit(ops().map((o, j) => j !== k && o.type !== 'OFF' ? O.set(base.concat(j, 'type'), 'OFF') : null).filter(Boolean), 'USE SAMPLE'); // (it is the whole of the sound, not one more layer of it)
     });
     else {

@@ -168,6 +168,7 @@ const morphEnvNeeds = c => { const ops = /** @type {Operator[]} */ ((c.tr && c.t
 const onPad = (c, w) => c.drum && w.mode == null && !!w.patch && !w.patch.instrument && !w.host && !w.rack;
 /** why a sound cannot be put on the track, or '' @param {CommandCtx} c @param {CommandArgs} a */
 const putIssue = (c, a) => { const w = a.sound; if (!w || !(w.patch || w.kit || w.clips || w.host || w.built)) return 'There is no sound to put there';
+  if (window.S88Hosts.overwritesRecording(c.tr,w)) return window.S88L10n.t('cmd-track-instrument-clips');
   const issue = M.soundIssue(w);
   if (issue) return issue;
   if(w.patch && !w.patch.instrument) {
@@ -191,6 +192,7 @@ C.defs('sound', [
     gen: (c, r) => ({ sound: { patch: Object.assign(D.initPatch(), { cut: rnd(r, 128) }) }, name: 'SOUND ' + rnd(r, 99) }),
     run: (c, a) => {
       const w = a.sound, T = ['tracks', c.t], set = (/** @type {string} */ k, /** @type {any} */ v) => O.equal(/** @type {any} */ (c.tr)[k], v) ? [] : [O.set(T.concat(k), v)];
+      if (window.S88Hosts.overwritesRecording(c.tr,w)) return false;
       if (onPad(c,w)) {
         const was=patchIn(c), pad=M.patch(O.clone(w.patch));
         for (const key of ['note','choke','strip']) {

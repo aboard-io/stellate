@@ -428,7 +428,7 @@ function holdsAt(view, from) {
   return { view, held, song: s, dressed, lo: at ? end(at - 1) : -Infinity, hi: end(at), began, till, name: fitted(secName(a), till - began), on: at === U.k, wide: null };
 }
 /** the recordings on a track, each from a bar to a bar */
-const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || msg('daw-recording'), from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
+const clipSpans = t => { if (!S().tracks[t].clips?.length) return []; const K = window.S88Clips, T = window.S88Takes, s = S(), clock = K.clock(s, M.tempoMap(s)), of = id => (T && T.info(id)) || {}, take = { rate: id => of(id).rate || 48000, len: id => of(id).frames || 0 }; return (s.tracks[t].clips || []).map(c => ({ c, name: c.name || msg('daw-recording'), from: c.at / 16, to: (of(c.media).frames ? K.geo(c, take, clock).end : c.at + 32) / 16 })); };
 /** a new track, made as one of the kinds of the menu (ui/daw-tracks.js) */
 /** a rack or a drawn synth on a track of its own, with the list of them beside it to try the others */
 const addRack = async () => { const n = S().tracks.length; if (await C.exec('instrument.add', { id: 'rack:sb-juno60' }) !== false && S().tracks.length > n) { TR.openAt('sound', n); U.toSounds(n, 'racks'); } };

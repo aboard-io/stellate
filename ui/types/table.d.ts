@@ -1981,6 +1981,7 @@ interface S88RoomOpticsApi {
 }
 
 interface S88RoomPartsApi {
+  rackFaces(list: { whole: { page?: string; lab?: string } }[]): Promise<void> | null;
   load?: ((url: string) => Promise<unknown>) | null;
 }
 

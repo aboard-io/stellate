@@ -37,7 +37,10 @@ const again = (x, deep) => {
   if (!isObj(x)) return x;
   const out = Object.assign({}, x);
   for (const k of Object.keys(x)) Reflect.set(out, k, again(getProp(x, k), deep + 1));
-  if (loads.has(x)) loads.add(out);
+  if (loads.has(x)) {
+    Object.freeze(getProp(out, 'path'));
+    loads.add(Object.freeze(out));
+  }
   return out;
 };
 /** is there anything of another page in it, however deep? @param {unknown} x @param {Set<object>} seen @returns {boolean} */
@@ -240,8 +243,16 @@ const describe = op => op.op + ' ' + op.path.join('.') + (op.op === 'splice' ? `
 
 /** @type {S88OpsApi['replaceSound']} */
 const replaceSound = (path,value) => {
-  const op=set(path,value);
-  loads.add(op);
+  // Only a document, track, sound bank, patch, kit or pad can be loaded.
+  // Keep a caller's shared path from redirecting a marked op to a field.
+  const op = set(path.slice(), value);
+  const field = path[2] === 'units' ? 4 : 2;
+  if (!path.length || path[0] === 'tracks' && (path.length <= 2 ||
+      path.length === field + 1 && ['patch','kit','sounds'].includes(String(path[field])) ||
+      path.length === field + 2 && path[field] === 'kit' && typeof path[field+1] === 'number')) {
+    Object.freeze(op.path);
+    loads.add(Object.freeze(op));
+  }
   return op;
 };
 /** @type {S88OpsApi} */

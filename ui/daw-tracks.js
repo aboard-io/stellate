@@ -290,8 +290,9 @@ function drumRows(t, wide, ppb, small, put, papers) {
 }
 /** inline expandable comp take lanes directly beneath an audio track in Arrange */
 function compRows(t, wide, ppb, small, put, papers) {
-  const tr = S().tracks[t], comps = tr?.comps || [], TK = W.S88Takes, K = W.S88Clips, Pic = W.S88DawClips?.picture;
+  const tr = S().tracks[t], comps = tr?.comps || [];
   if (!comps.length) return;
+  const TK = W.S88Takes, K = W.S88Clips, Pic = W.S88DawClips?.picture;
   const T = { rate: id => TK?.info(id)?.rate || 48000, len: id => TK?.info(id)?.frames || 0 };
   const ck = K?.clock ? K.clock(S(), M.tempoMap ? M.tempoMap(S()) : null) : null;
   const aud = W.S88DawClips?.compAudition;

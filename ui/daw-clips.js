@@ -3,7 +3,7 @@
 //   draw(ctx, t, i, w, h, ink)   clip I of row T, over a picture W wide
 (function () {
 'use strict';
-const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, msg = window.S88L10n.t;
+const { h } = window.S88Plain, M = window.S88, C = window.S88C, TK = window.S88Takes, PEAK = TK.PEAK, msg = window.S88L10n.t;
 /** @param {number} v @param {number} lo @param {number} hi */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const U = {
@@ -58,14 +58,14 @@ const picture = { come: 0, wave, state: (/** @type {AudioClip} */ c) => (picture
 function draw(g, t, i, w, ht, ink) {
   if (!g) return false;
   const c = ((M.song.tracks[t] || {}).clips || [])[i]; if (!c || !TK.info(c.media)) return false;
-  const at = c.at ?? 0;
+  const K = window.S88Clips, at = c.at ?? 0;
   const G = K.geo(c, T, K.clock(M.song, M.tempoMap(M.song))); wave(g, c, G, 0, w, 0, ht, (/** @type {number} */ x) => at + (G.end - at) * x / w, w, ink); return picture.ready(c);
 }
 /** The edge under the hand, in bars. A take can run out, and a loop can only grow by whole passes.
  * Keep the clock for the drag and use the same frame limits as clip.trim. @param {AudioClip} c */
 function trimPreview(c) {
   if (!TK.info(c.media)) return null;
-  const clock = K.clock(M.song, M.tempoMap(M.song));
+  const K = window.S88Clips, clock = K.clock(M.song, M.tempoMap(M.song));
   return (/** @type {'from' | 'to'} */ end, /** @type {number} */ from, /** @type {number} */ to) => {
     const q = end === 'from' ? K.trimStart(c, from * 16, T, clock) : K.trimEnd(c, to * 16, T, clock);
     return [(q.at ?? 0) / 16, K.geo(q, T, clock).end / 16];
@@ -201,6 +201,7 @@ async function editor(body,g,t,room=false) {
   try {await window.S88Rooms?.need('kit/wave-view.js','kit/wave-view.css');}
   catch(e) {return fail(e);}
   if(!root.isConnected) return;
+  const K = window.S88Clips;
   let ck=K.clock(M.song,M.tempoMap(M.song)), G=K.geo(c,T,ck);
   const key=[t,k,c.media,G.from,G.len,c.rev||0].join('/');
   const view=hand?.media===c.media && hand.view.source.frames===G.all?hand.view:new window.S88WaveView({frames:G.all,read:async i=>(await TK.part(c.media,i))||new Float32Array()});

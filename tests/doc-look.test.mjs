@@ -400,7 +400,12 @@ function walk(seed, steps) {
     look: () => { if (Doc.looked()) does.close(); if (room) Doc.lookDone(); closing = has() || trying ? null : all3(); look(); room = true; },
     close: () => { if (!room) return; const was = Doc.looked(); if (Doc.lookDone() !== was) fail('closing says the wrong thing'); room = false; if (closing && was && all3() !== closing) fail('closed untouched, it is not as it was'); closing = null; },
     use: () => { if (!Doc.looked()) return; undo.at(-1).key = null; undo.push({ song: own, key: null, id: ++id }); Doc.keep(); own = real(); redo = []; touched(); },
-    open: () => { const s = other(); undo.push({ song: own, key: null, id: ++id }); room = false; Doc.dispatch([O.set([], O.clone(s))], { label: 'OPEN' }); own = s; redo = []; touched(); },
+    open: () => {
+      const s = other();
+      if (!Doc.load(O.clone(s), { undoable: true })) { fail('Open was refused'); return; }
+      undo.push({ song: own, key: null, id: ++id });
+      room = false; own = s; redo = []; touched();
+    },
     borrow: () => {
       const back = Doc.checkpoint(); trying = false;
       if (has() && !same(M.song, own)) fail('a look was borrowed with the song');

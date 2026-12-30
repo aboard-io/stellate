@@ -314,8 +314,8 @@ function ownStep(was, ops, inv) {
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
 Doc.dispatch = (ops, o = {}) => {
-  ops = O.ours(ops);
   if (!ops || !ops.length) return false;
+  ops = o.source === 'remote' ? O.clone(ops) : O.ours(ops);
   if (away && o.source === 'remote') { late.push(() => { Doc.dispatch(ops, o); }); return true; }
   if (o.source !== 'engine' && Doc.refuseEdit?.()) return false;
   Doc.ensure(); Doc.sync();
@@ -328,7 +328,7 @@ Doc.dispatch = (ops, o = {}) => {
   /** @type {Op[]} */
   const mine = [];
   for (const op of ops) {
-    /** @type {string[]} */ const errs = S.checkOp(d, op);
+    /** @type {string[]} */ const errs = S.checkOp(d, op, M.song);
     if (errs.length) return refuse(o, op, errs);
     const own = copyOp(op);
     try { d = O.apply(d, own); } catch (e) { return refuse(o, op, [e instanceof Error ? e.message : String(e)]); }
@@ -337,7 +337,7 @@ Doc.dispatch = (ops, o = {}) => {
   if (o.source !== 'engine') for (const f of Doc.rules) {
     const more = f(M.song, d, ops, o); if (!more) continue;
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
-    for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); const own = O.clone(op); d = O.apply(d, own); mine.push(own); }
+    for (const op of more) { const errs = S.checkOp(d, op, M.song); if (errs.length) return refuse(o, op, errs); const own = O.clone(op); d = O.apply(d, own); mine.push(own); }
     ops = ops.concat(more);
   }
   if (d.sections !== M.song.sections || d.scenes !== M.song.scenes || d.tracks !== M.song.tracks) {

@@ -215,8 +215,18 @@ A.dupTrack = i => {
   Host.say('Duplicated ' + M.song.tracks[i].name);
   return true;
 };
-A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say('Removed ' + name); } else Host.say('A song keeps at least one track'); };
-A.moveTrack = (from, to) => { if (Doc.dispatch(E.moveTrack(M.song, from, to), { label: 'MOVE TRACK' })) A.selectTrack(to); };
+A.removeTrack = i => {
+  const name = M.song.tracks[i]?.name;
+  if (!Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) return false;
+  A.selectTrack(Math.min(i, M.song.tracks.length - 1));
+  Host.say('Removed ' + name);
+  return true;
+};
+A.moveTrack = (from, to) => {
+  if (!Doc.dispatch(E.moveTrack(M.song, from, to), { label: 'MOVE TRACK' })) return false;
+  A.selectTrack(to);
+  return true;
+};
 // Report a command's result only once the store has accepted its ops.
 /** @type {WeakMap<Op, string>} */
 const messages = new WeakMap();

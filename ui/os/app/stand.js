@@ -575,7 +575,8 @@ const brought = s => s.tracks.map((/** @type {any} */ _, /** @type {number} */ k
   const q = p && p.players?.find((/** @type {any} */ x) => x.slot === slotAt(s, k));
   if (!q) return false;
   // (a level or a pan is no work of its own; a sound, an effect, a curve, words or a recording are)
-  if (tr.clips?.length || tr.inserts?.length || tr.lyric) return false;
+  if (tr.clips?.length || tr.comps?.length || tr.takes?.length || tr.freeze?.media ||
+      tr.bounce?.media || tr.inserts?.length || tr.lyric) return false;
   const singer = cast[p.things.find((/** @type {any} */ x) => x.slot === q.slot)?.kind];
   const first = M.newTrack(0, singer ? { patch: voice(p.things.find((/** @type {any} */ x) => x.slot === q.slot).kind) } : {});
   if (!O.equal(M.patch(O.clone(tr.patch)), M.patch(O.clone(first.patch)))) return false;

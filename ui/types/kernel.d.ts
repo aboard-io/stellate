@@ -534,7 +534,7 @@ interface S88SchemaApi {
   /** the same, of a song that nobody writes in: only what is new in it is looked at */
   holds(s: SongData | RawSong): string[];
   validate(song: SongData | RawSong): string[];
-  checkOp(doc: SongData, op: Op): string[];
+  checkOp(doc: SongData, op: Op, start?: SongData): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;

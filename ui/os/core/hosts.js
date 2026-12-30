@@ -51,11 +51,16 @@ const stateOps = (/** @type {any} */ song, /** @type {number} */ t, /** @type {a
 // ======================================================================= a whole sound on a track
 // (the room and the repeats a cabinet brings: they go with it, as in os/core/racks.js mountOps)
 const brought = (/** @type {any} */ q) => !!q && q.rack === 1;
+/** @param {Track} tr @param {Pick<Track,'clips'|'comps'>} w */
+const overwritesRecording = (tr,w) => !!w.clips && (
+  tr.clips?.some((clip,i) => !O().equal(clip,w.clips?.[i])) ||
+  w.comps?.length && tr.comps?.some((comp,i) => !O().equal(comp,w.comps?.[i])));
 /** the ops that give track T a sound W: { mode?, patch | kit | clips | host | built (a rack from S88Racks.run), comps?, host?, rack? (a
  * rack's design, for a patch whose own has gone from the song), vec? [on, x, y, orbit], brought? }. What it had of the others goes. None when
  * the song has no room for it @param {any} song @param {number} t @param {any} w @returns {any[]} */
 const soundOps = (song, t, w) => {
   const tr = song.tracks[t];
+  if (overwritesRecording(tr,w)) return [];
   /** @type {Op[]} */
   const ops=[];
   /** @param {string} k @param {unknown} v */
@@ -96,12 +101,6 @@ const soundOps = (song, t, w) => {
   };
   if (w.brought?.length) setGrid(R().rackInserts(tr, w.brought));
   else if ((w.patch || w.kit || w.clips) && on?.kind === 'rack' && was.some(brought)) setGrid(was.filter((/** @type {Insert} */ q) => !brought(q)));
-  // A library recording may append to existing takes, never overwrite them.
-  if (w.clips && (tr.clips?.some((/** @type {unknown} */ x, /** @type {number} */ i) => !same(x,w.clips[i])) ||
-      w.comps?.length && tr.comps?.some((/** @type {unknown} */ x, /** @type {number} */ i) => !same(x,w.comps[i])))) {
-    if (song === M().song) root.S88Host.say(msg('cmd-track-instrument-clips'));
-    return [];
-  }
   if (w.clips) { set('mode', 4); set('clips', w.clips); if (w.comps && w.comps.length) set('comps', w.comps); return ops; }
   // Audio belongs to the track across mode changes. Loading a voice leaves it intact.
   if (w.kit) { set('mode', 3); set('kit', w.kit.map((/** @type {any} */ p) => M().patch(clone(p)))); if (tr.host) set('host', null); return ops; }
@@ -363,7 +362,7 @@ function make(song, t, args) {
     const patch = clone(song.tracks[t].patch);
     Object.assign(patch.ops[a.op], { table: voice.ops[0].table, live: 1 });
     Object.assign(patch, { name: voice.name, rack: voice.rack, mod: voice.mod });
-    ops.push(O().replaceSound(['tracks', t, 'patch'], patch));
+    ops.push(O().set(['tracks', t, 'patch'], patch));
     r.ops = ops;
   }
   return { ops: r.ops, item: { name, family, id: 'rack', src: script(data) } };
@@ -953,7 +952,7 @@ root.S88Hosts = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
   saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, known, get, at, mountOps,
-  takeOffOps, stateOps, soundOps, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
+  takeOffOps, stateOps, soundOps, overwritesRecording, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
   LANE_STEP, toNorm, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };
