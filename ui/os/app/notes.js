@@ -31,7 +31,12 @@ const noteFields = (/** @type {Partial<Note>} */ n) => {
   for (const [k, hi] of /** @type {[string, number][]} */ ([['id', 1024], ['group', 8], ['place', 255]])) { const x = /** @type {any} */ (n)[k]; if (Number.isInteger(x) && x > 0 && x <= hi) o[k] = x; }
   if (Array.isArray(n.lines)) o.lines = n.lines.filter(x => x && x.from > 0 && oneOf(x.when, 'PLAYS,RESTS') && oneOf(x.then, 'PLAY,STOP')).slice(0, 48).map(x => ({ from: x.from, when: x.when || 'PLAYS', then: x.then || 'PLAY' }));
   return /** @type {Partial<Note>} */ (o); };
-const writtenNote = (/** @type {Note} */ n) => newNote(n.s, n.n, noteFields(n));
+const writtenNote = (/** @type {Note} */ n) => {
+  // The score stores whole steps and a signed offset in hundredths.
+  if (Number.isInteger(n.s)) return newNote(n.s, n.n, noteFields(n));
+  const step = Math.floor(n.s);
+  return newNote(step, n.n, noteFields({ ...n, o: Math.round((n.s - step) * 100) + (n.o || 0) }));
+};
 // (note.add's WORDS: "wea- ther is" a syllable a word, or a list of them, each a string or { w, ph })
 /** @param {any} w @returns {{ w?: string, ph?: string }[]} */
 const sylsOf = w => (typeof w === 'string' ? w.split(/\s+/).filter(Boolean) : Array.isArray(w) ? w : []).map(x => x && typeof x === 'object' ? x : { w: String(x) });
