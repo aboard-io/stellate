@@ -14,7 +14,7 @@
 if (!Reflect.has(root,'S88PartsMap') && typeof require === 'function') require('./parts'+'.js');
 /** @type {Record<string,Part>} */
 const parts=Reflect.get(root,'S88PartsMap');
-/** @type {{songForEngine?:(s:Song)=>string,hosts?:{printOutputs:(s:Song,t:number)=>{parts?:number[],bus?:number}},initSong:(n:number)=>Song,insert:(x:Insert)=>Insert,INSTRUMENTS:Record<string,{bindings:Record<string,string>,limits:Record<string,number[]>}>,samples:{name:string,group?:string,user?:boolean,card?:string,cardIn?:string}[],TABLE_ROM?:{name:string,card?:string|null}[]}} */
+/** @type {{songForEngine?:(s:Song)=>string,hosts?:{printOutputs:(s:Song,t:number)=>{parts?:number[],bus?:number}},initSong:(n:number)=>Song,insert:(x:Insert)=>Insert,INSTRUMENTS:Record<string,{bindings:Record<string,string>,limits:Record<string,number[]>}>,samples:{name:string,group?:string,user?:boolean,card?:string,cardIn?:string}[],TABLE_ROM?:{name:string,card?:string|null,cardIn?:string,user?:boolean}[]}} */
 const model=Reflect.get(root,'S88') || require('../../model'+'.js');
 const enc = new TextEncoder(), dec = new TextDecoder(), limit = 16 << 20;
 /** @param {Uint8Array} data */
@@ -168,40 +168,107 @@ function joined(strip) {
     xs.some((x,i)=>i && !joins.some(j=>j.from===xs[i-1]?.cell && j.to===x.cell)) ||
     joins.some(j=>j.kind!=='all' || j.level!==100 || j.levels?.length || j.levelDepth)));
 }
-/** @param {number|undefined} i */
-function missingSample(i) {
-  if (i==null || i<0) return false;
-  const s=model.samples?.[i];
-  return !s || !!(s.user || s.card || s.cardIn);
+// A ROM card label describes a factory bank. cardIn identifies an inserted card.
+const bank=globalThis.S88PluginBank;
+/** @param {number|string|undefined} sample */
+function missingSample(sample) {
+  if (typeof sample==='string') {
+    if (!sample) return false;
+    const s=model.samples.find(x=>x.group===sample && !x.user) ||
+      model.samples.find(x=>x.name===sample || x.group===sample);
+    return s ? !!(s.user || s.cardIn) : !bank.samples.includes(sample);
+  }
+  if (sample==null || sample<0) return false;
+  const s=model.samples[sample];
+  return sample>=bank.count || (s ? !!(s.user || s.cardIn) : model.samples.length>0);
 }
-/** Match StudioPieces::lookUp, including both exciters and nested drum zones.
- * @param {unknown} inst @param {boolean} ml @returns {boolean} */
-function externalGraph(inst,ml) {
+/** @param {number|string} cube */
+function missingCube(cube) {
+  const t=typeof cube==='number'?model.TABLE_ROM?.[cube]:model.TABLE_ROM?.find(x=>x.name===cube);
+  return !!(t && (t.cardIn || t.user || t.card && !bank.tables.includes(t.name)));
+}
+/** @param {Song} song @param {number} index @param {boolean} bus */
+function channelLanes(song,index,bus) {
+  /** @type {Lane[]} */
+  const lanes=song.automation || [];
+  return lanes.filter(({target:g,on,points})=>g && on!==0 && on!==false && points?.length &&
+    (g.module==='bus')===bus && g.module!=='master' && (bus?g.k:g.track)===index);
+}
+/** Highest normalized setting reachable by an active lane, including offsets.
+ * @param {Lane} lane @param {number} base */
+function peak(lane,base) {
+  const offset=lane.mode==='offset'?base-.5:0;
+  return (lane.points || []).reduce((v,p)=>Math.max(v,p.val+offset),base);
+}
+/** @typedef {{part?:string,param?:string,lo?:number,hi?:number}} Move */
+/** DdspExciter::stepControl and tick, including nested drum zones.
+ * @param {unknown} inst @param {boolean} ml @param {Lane[]} lanes @returns {boolean} */
+function externalGraph(inst,ml,lanes) {
   if (typeof inst==='string') {
     try { inst=JSON.parse(inst); } catch { return true; }
   }
   if (!inst || typeof inst!=='object') return false;
   if ('zones' in inst && Array.isArray(inst.zones))
-    for (const z of inst.zones) if (externalGraph(z?.inst ?? z,ml)) return true;
+    for (const z of inst.zones) if (externalGraph(z?.inst ?? z,ml,lanes)) return true;
+  /** @type {(Move & {moves?:Move[]})[]} */
+  const controls='controls' in inst && Array.isArray(inst.controls)?inst.controls:[];
+  const moves=controls.flatMap(c=>c.moves || [c]);
   if ('parts' in inst && Array.isArray(inst.parts)) for (const part of inst.parts) {
     if (part?.kind!=='ddsp') continue;
-    const {coreA=0,coreB=0,program=0,morphTarget=56,pcmA,pcmB,cubeIdx}=part.set || {};
-    if (missingSample(pcmA) || missingSample(pcmB) || model.TABLE_ROM?.[cubeIdx]?.card) return true;
-    for (const [core,prog] of [[coreA,program],[coreB,morphTarget]]) {
-      const c=Math.round(core), p=Math.round(prog);
-      if ((ml && c===7) || (c===0 && (p<128 || p>191))) return true;
+    const {coreA=0,coreB=0,program=0,morphTarget=56,pcmA=-1,pcmB=-1,cubeIdx=0,morph=0,couple=0}=part.set || {};
+    /** @param {string} param @param {number} value @param {number} scale */
+    function reach(param,value,scale) {
+      for (const m of moves) if (m.part===part.id && m.param===param)
+        value=Math.max(value,m.lo??0,m.hi??1);
+      for (const lane of lanes) if (lane.target.param===param) value=Math.max(value,peak(lane,value/scale)*scale);
+      return value;
     }
+    // A nonnegative PCM index selects playback independently of the core number.
+    /** @param {number} core @param {number} prog @param {number} pcm */
+    function needs(core,prog,pcm) {
+      if (Math.round(pcm)>=0) return missingSample(Math.round(pcm));
+      const c=Math.round(core), p=Math.round(prog);
+      return (ml && c===7) || (c===0 && (p<128 || p>191)) || (c===11 && missingCube(Math.round(cubeIdx)));
+    }
+    if (needs(coreA,program,pcmA)) return true;
+    const mix=reach('morph',morph,1);
+    // A physical lead promotes B to the primary oscillator in stepControl.
+    // Its output, PCM and cubes are mixed directly, even below the learned-slot threshold.
+    const physical=Math.round(coreA)===0 && Math.round(program)>=128 && Math.round(program)<=191;
+    const direct=physical || Math.round(pcmB)>=0 || Math.round(coreB)===11;
+    const used=mix>(direct ? 0 : .005) || Math.round(reach('couple',couple,4))>0;
+    if (used && needs(coreB,morphTarget,pcmB)) return true;
   }
   return false;
 }
-/** @param {Bus|undefined} strip */
-const impulse=strip=>strip?.inserts?.some(x=>x?.type==='VERBLAB' && x.ir);
-/** @param {Track} tr @param {Song} song */
-function external(tr,song) {
-  if (tr.freeze?.media || 'card' in tr && tr.card || impulse(tr)) return true;
+/** @param {Bus|undefined} strip @param {Lane[]} lanes @param {Track} [track] */
+function impulse(strip,lanes,track) {
+  return strip?.inserts?.some((x,slot)=>{
+    if (x?.type!=='VERBLAB' || !x.ir || String(x.ir).startsWith('@')) return false;
+    const dst='INSERT '+(slot+1)+' P54';
+    let on=x.on??1, mode=x.p?.[53]??0;
+    for (const lane of lanes) {
+      const g=lane.target, key=g.param.replace(/^bus_/,'').replace(/^control\./,'');
+      if (key===dst) mode=peak(lane,mode/100)*100;
+      if ((g.slot ?? (g.module==='insert'?g.k:0))!==slot) continue;
+      if (key==='on') on=peak(lane,on);
+      if (key==='ir') mode=peak(lane,mode/100)*100;
+    }
+    if (on<.5) return false;
+    return mode>=90 || track?.patterns?.some(p=>p.lanes?.some(l=>l.on!==0 && l.dst===dst && l.vals?.some(v=>v*100/127>=90))) ||
+      track?.patch?.mod?.some((/** @type {Route} */ r)=>r.dst===dst && r.amt && r.on!==0);
+  });
+}
+/** @param {Track} tr @param {Song} song @param {Lane[]} lanes */
+function external(tr,song,lanes) {
+  if (tr.freeze?.media || 'card' in tr && tr.card) return true;
   for (const sound of [tr,...tr.sounds || []]) {
-    for (const patch of [sound.patch,...sound.kit || [],...(sound.layers || []).map(l=>l.patch)]) {
-      if (impulse(patch?.strip)) return true;
+    const kit=sound.kit || [];
+    const patches=[...kit,sound.patch,...(sound.layers || []).map(l=>l.patch)];
+    for (const [i,patch] of patches.entries()) {
+      if (!patch) continue;
+      const own=lanes.filter(l=>(l.target.pad??-1)===(i<kit.length?i:-1));
+      if (impulse(patch.strip,own)) return true;
       if (patch?.sampler) {
         for (const r of patch.sampler.regions || []) if (missingSample(r.sample) || missingSample(r.right)) return true;
         continue;
@@ -209,11 +276,9 @@ function external(tr,song) {
       for (const o of patch?.ops || []) {
         if (!o) continue;
         const ml=o.engine===4 || !!o.seng?.includes(4);
-        if (o.type==='VOICE' && ml || o.type==='BUILT' && externalGraph(o.inst,ml)) return true;
-        if (o.card || o.media || (typeof o.sample==='number' && ['SAMPLE','SPLICE','ADD','SPECTRA','FORMANT'].includes(o.type) && missingSample(o.sample)) ||
-            (o.sample && model.samples?.some(s=>(s.name===o.sample || s.group===o.sample) && (s.card || s.user || s.cardIn))) ||
-            (o.table && (model.TABLE_ROM?.some(s=>s.name===o.table && s.card) ||
-              song.cubes?.some(c=>c.name===o.table && c.media)))) return true;
+        if (o.type==='VOICE' && ml || o.type==='BUILT' && externalGraph(o.inst,ml,own)) return true;
+        if (o.card || o.media || (['SAMPLE','SPLICE','ADD','SPECTRA','FORMANT'].includes(o.type) && missingSample(o.sample)) ||
+            (o.table && (missingCube(o.table) || song.cubes?.some(c=>c.name===o.table && c.media)))) return true;
       }
     }
   }
@@ -282,7 +347,8 @@ function plan(source,opts) {
     const devices=[];
     /** @type {Map<string,Point[]>} */
     const lanes=new Map();
-    const name=strip.name || 'Track '+(index+1);
+    const name=strip.name || (bus?'Bus ':'Track ')+(index+1);
+    const active=channelLanes(source,index,bus);
     channels.push({devices,lanes});
     const original=source.tracks[index], tr=bus?undefined:played.tracks[index];
     const grid=joined(strip), internal=!!tr && tr.mode!==4 && (grid || strip.inserts?.some(x=>x.type!=='OFF' && !parts[x.type]));
@@ -348,12 +414,15 @@ function plan(source,opts) {
     }
     let bounce=mode==='audio' && tr?.mode!==4 ? 'Audio selected' : '';
     if (tr && mode==='plugins' && original?.freeze?.media) bounce='frozen recording';
-    if (tr && mode==='plugins' && (impulse(tr) || impulse(original))) bounce='custom impulse response';
+    if (tr && mode==='plugins') {
+      const main=active.filter(l=>(l.target.pad??-1)<0);
+      if (impulse(tr,main,tr) || impulse(original,main,original)) bounce='custom impulse response';
+    }
     if (tr && !bounce && tr.mode!==4 && mode==='plugins') {
       const outputs=original?.host && model.hosts?.printOutputs(source,index);
       if (outputs?.bus!=null || (outputs?.parts?.length || 0)>1 || Object.keys(original?.units || {}).length)
         bounce='the rack plays several engine tracks';
-      else if (external(tr,played) || original && external(original,source)) bounce='external sound file or recording';
+      else if (external(tr,played,active) || original && external(original,source,active)) bounce='external sound file or recording';
       else if (!parts.track || !device(parts.track,-1)) bounce='state exceeds 16 MiB';
     }
     if (!bounce && mode==='plugins' && !internal) {
@@ -406,12 +475,10 @@ function plan(source,opts) {
       }
       for (const [param,points] of moves) automation.push({target:{track:index,param},points});
     }
-    automation.push(...source.automation || []);
+    automation.push(...active);
     for (const lane of automation) {
       const g=lane.target;
-      if (!g || !lane.on && lane.on!=null || !lane.points?.length || (g.module==='bus')!==bus ||
-        g.module==='master' || (bus?g.k:g.track)!==index) continue;
-      if (g.param==='bpm') continue;
+      if (!lane.points?.length || g.param==='bpm') continue;
       const key=g.param.replace(/^bus_/,'').replace(/^cut$/,'cutoff');
       const slot=g.slot ?? (g.module==='insert'?g.k:-1);
       const target=devices.find(d=>d.slot===slot);
@@ -438,7 +505,7 @@ function plan(source,opts) {
   // separate audio track and disconnect its inputs to avoid doubling it.
   /** @type {Set<number>} */
   const printed=new Set();
-  if (mode==='plugins') for (const [i,b] of buses.entries()) if (impulse(b)) {
+  if (mode==='plugins') for (const [i,b] of buses.entries()) if (impulse(b,channelLanes(source,i,true))) {
     const index=tracks.length, name=b.name || 'Bus '+(i+1);
     const render=opts.render;
     if (!audio.some(a=>a.track===index)) {

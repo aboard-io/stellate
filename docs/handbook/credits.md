@@ -57,7 +57,7 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 | [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) | Apple Inc. | [Apache-2.0](../../third_party/AudioUnitSDK/LICENSE.txt) | Provides the base classes for Audio Units. |
 | [fmt](https://github.com/fmtlib/fmt) | Victor Zverovich | [MIT](../../third_party/clap-wrapper/libs/fmt/fmt/format.h) | Formats text in the wrapper. |
 | [PSL](https://github.com/free-audio/clap-wrapper) | PreSonus Software Ltd. | [Public domain](../../third_party/clap-wrapper/libs/psl/presonus-plugin-extensions/ipslgainreduction.h) | Declares the gain reduction interface. |
-| [ARA declarations](https://github.com/Celemony/ARA_API) | Celemony Software GmbH | [Apache-2.0](../../third_party/AudioUnitSDK/LICENSE.txt) | Defines the wrapper’s extension interfaces. |
+| [ARA declarations](https://github.com/Celemony/ARA_API) | Celemony Software GmbH | [Apache-2.0](../../ui/lib/l10n/LICENSE) | Defines the wrapper’s extension interfaces. |
 
 The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The optional studio and legacy builds have separate dependencies.
 

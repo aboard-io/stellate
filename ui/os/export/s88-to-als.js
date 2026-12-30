@@ -544,9 +544,13 @@ async function exportAls(song, opts = {}) {
   const set=plan.mode==='native'?null:channels;
   const score = toAlsScore({...song,tempo:plan.tempo,tracks:plan.tracks,buses:plan.buses}, {...opts,devices:plan.mode});
   score.left.push(...plan.left);
-  if (set) for (const strip of [...plan.tracks,...set.buses]) if (strip.out) {
+  if (set) for (const [i,strip] of [...plan.tracks,...set.buses].entries()) if (strip.out) {
+    const source=strip.name || (i<plan.tracks.length ? 'Track '+(i+1) : 'Bus '+(i-plan.tracks.length+1));
     const bus=set.buses[strip.out-1];
-    score.left.push((strip.name || 'Track')+': submix to '+(bus?.name || 'Bus '+strip.out)+' uses Main instead. Reconnect it after import.');
+    const target=bus?.name || 'Bus '+strip.out;
+    const letter=String.fromCharCode(64+strip.out);
+    score.left.push(source+' goes to Main because submix '+target+' is Return '+letter+'. '+
+      'In Audio To, choose an audio track with Monitor set to In and copy the return effects there.');
   }
   const res = Als.alsFromScore(donors.donorXml, score, {
     set, files:channels, all: opts.all !== false,

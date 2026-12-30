@@ -53,6 +53,20 @@ test('submix fallback names the track and bus and does not target a return input
   assert.match(a.left.join('\n'),/Lead.*submix.*Group/);
   assert(!a.xml.includes('AudioOut/Track.1000/TrackIn'));
 });
+test('submix instructions distinguish unnamed tracks and returns',async()=>{
+  const s=M.initSong(2);
+  Object.assign(s.tracks[0],{name:'',out:1});
+  Object.assign(s.tracks[1],{name:'Bass',out:2});
+  s.buses=[{name:'',out:2},{name:'Submix'}];
+  const {left}=await A.exportAls(s);
+  const lines=left.filter((/** @type {string} */ line)=>line.includes('submix'));
+  assert.equal(lines.length,3);
+  assert(lines[0] && lines[1] && lines[2]);
+  assert.match(lines[0],/Track 1.*Bus 1.*Return A/);
+  assert.match(lines[1],/Bass.*Submix.*Return B/);
+  assert.match(lines[2],/Bus 1.*Submix.*Return B/);
+  for(const line of lines) assert.match(line,/Main.*[Aa]udio track.*Monitor.*In/);
+});
 test('sparse Lab choices use native positions, AU steps and normalized VST3',async()=>{
   const s=song(), x=M.insert({type:'FUZZLAB'});
   x.p[60]=9; // the ninth choice, after the gap at 8
@@ -95,12 +109,94 @@ sys.stdout.buffer.write(plistlib.dumps(d,fmt=plistlib.FMT_BINARY,sort_keys=False
 });
 /** @param {object} set */
 const built=set=>({type:'BUILT',inst:{parts:[{kind:'ddsp',set:{coreA:1,coreB:1,...set}}]}});
-const ml={type:'VOICE',engine:4}, pad={ops:[ml]}, ir={type:'VERBLAB',ir:'hall.wav'};
+const ml={type:'VOICE',engine:4}, pad={ops:[ml]}, ir=M.insert({type:'VERBLAB',ir:'hall.wav'});
+ir.p[4]=91; ir.p[53]=100;
+const P=require('../ui/os/export/plugins.js');
+/** @param {object} fields @param {object[]} [automation] */
+function editable(fields,automation=[]) {
+  const s=song();
+  Object.assign(s.tracks[0],fields);
+  s.automation=automation;
+  const channel=P.prepareSync(s,{devices:'plugins'}).channels[0];
+  assert(channel);
+  return channel.devices;
+}
+test('numeric factory samples work before loading, out-of-bank indices still need audio',()=>{
+  const count=JSON.parse(readFileSync(require.resolve('../ui/samples.json'),'utf8')).length;
+  for(const sample of [0,count-1]) assert.equal(editable({patch:{ops:[{type:'SAMPLE',sample}]}}).length,1);
+  assert.throws(()=>editable({patch:{ops:[{type:'SAMPLE',sample:count}]}}),/render is required/);
+  assert.throws(()=>editable({patch:{ops:[{type:'SAMPLE',sample:'GM EXTERNAL'}]}}),/render is required/);
+});
+test('bundled cards stay editable while inserted cards, recordings and their groups need audio',()=>{
+  const before=M.TABLE_ROM;
+  const samples=require('../ui/samples.json'), tables=require('../ui/tables.json');
+  const sample=samples.findIndex((/** @type {{name:string}} */ x)=>x.name==='WARM GRAND');
+  const cube=tables.findIndex((/** @type {{name:string}} */ x)=>x.name==='STRING SEC CUBE');
+  assert(sample>=0 && cube>=0);
+  M.samples=[...samples,{name:'Zone',group:'Card',cardIn:'GM'},{name:'Take',user:true}];
+  M.TABLE_ROM=[...tables,{name:'Extra',cardIn:'Extra'}];
+  try {
+    for(const op of [{type:'SAMPLE',sample},{type:'SAMPLE',sample:'WARM GRAND'},
+      {type:'TABLE',table:'STRING SEC CUBE'},built({coreA:11,cubeIdx:cube}),built({coreA:9,pcmA:sample}),
+      built({cubeIdx:tables.length}),built({coreB:11,cubeIdx:tables.length}),built({pcmB:samples.length})])
+      assert.equal(editable({patch:{ops:[op]}}).length,1);
+    const river=require('../ui/songs/new-river.json');
+    assert.equal(P.prepareSync(river,{}).channels[4]?.devices[0]?.id,'stellate');
+    for(const op of [{type:'SAMPLE',sample:'Card'},{type:'SAMPLE',sample:'Take'},
+      {type:'SAMPLE',sample:samples.length},{type:'TABLE',table:'Extra'},built({coreA:11,cubeIdx:tables.length}),
+      built({coreB:11,cubeIdx:tables.length,morph:.2}),built({pcmA:samples.length}),
+      built({coreB:9,pcmB:samples.length,morph:.2})])
+      assert.throws(()=>editable({patch:{ops:[op]}}),/render is required/,JSON.stringify(op));
+  } finally { M.samples=[]; M.TABLE_ROM=before; }
+});
+test('only audible or movable partners need external models',()=>{
+  /** @param {object} set @param {object[]} [controls] @param {object[]} [automation] */
+  const voice=(set,controls=[],automation=[])=>editable({patch:{ops:[{type:'BUILT',engine:4,
+    inst:{parts:[{id:'dd',kind:'ddsp',set:{coreA:1,...set}}],controls}}]}},automation);
+  for(const set of [{},{coreA:0,program:140},{coreB:0,morphTarget:56,morph:.005},{coreB:7}])
+    assert.equal(voice(set).length,1);
+  for(const set of [{morph:.006},{couple:1},{coreB:7,morph:1},{coreA:0,program:127}])
+    assert.throws(()=>voice(set),/render is required/);
+  assert.throws(()=>voice({coreA:0,program:140,morph:.001}),/render is required/);
+  for(const param of ['morph','couple']) {
+    const move={part:'dd',param,lo:0,hi:1};
+    for(const control of [move,{moves:[move]}]) assert.throws(()=>voice({},[control]),/render is required/);
+    assert.equal(voice({},[{...move,part:'elsewhere'}]).length,1);
+    assert.throws(()=>voice({},[],[lane(param)]),/render is required/);
+    assert.equal(voice({},[],[{...lane(param),on:0}]).length,1);
+  }
+});
+test('built-in, bypassed and idle impulses stay editable until a control can use the file',()=>{
+  const idle=M.insert({type:'VERBLAB',ir:'hall.wav'});
+  idle.p[4]=91;
+  const off={...ir,on:0}, active=lane('ir',{module:'insert',slot:0});
+  for (const x of [{...ir,ir:'@hall'},off,idle,{type:'VERBLAB',ir:'hall.wav'}]) {
+    assert.equal(editable({inserts:[x]}).length,2);
+    const s=song();
+    s.buses[0].inserts=[x];
+    assert.equal(P.prepareSync(s,{}).channels[1]?.devices[0]?.id,'verb-lab');
+  }
+  assert.equal(editable({inserts:[idle]},[{...active,on:0},lane('ir',{module:'insert',slot:1})]).length,2);
+  const padLane=lane('ir',{module:'insert',slot:0,pad:1});
+  assert.equal(editable({inserts:[idle]},[padLane]).length,2);
+  const kit=[{}, {strip:{inserts:[idle]}}];
+  assert.equal(editable({kit},[active]).length,1);
+  assert.throws(()=>editable({kit},[padLane]),/render is required/);
+  assert.throws(()=>editable({inserts:[idle]},[active]),/render is required/);
+  assert.throws(()=>editable({inserts:[off]},[lane('on',{module:'insert',slot:0})]),/render is required/);
+  assert.throws(()=>editable({inserts:[idle],patterns:[{lanes:[{dst:'INSERT 1 P54',vals:[0,127]}]}]}),/render is required/);
+  assert.throws(()=>editable({inserts:[idle],patch:{mod:[{dst:'INSERT 1 P54',src:1,amt:100}]}}),/render is required/);
+  const s=song();
+  s.buses[0].inserts=[idle];
+  s.automation=[lane('control.ir',{module:'bus',k:0,slot:0})];
+  assert.throws(()=>P.prepareSync(s,{}),/requires a bus render/);
+});
+
 const cases={
   voice:{patch:pad}, blended:{patch:{ops:[{type:'VOICE',seng:[1,4]}]}},
   speech:{patch:{ops:[{...built({coreA:7}),engine:4}]}},
   morph:{patch:{ops:[built({coreA:0,program:127})]}},
-  zone:{patch:{ops:[{type:'BUILT',inst:JSON.stringify({zones:[{inst:built({coreB:0,morphTarget:192}).inst}]})}]}},
+  zone:{patch:{ops:[{type:'BUILT',inst:JSON.stringify({zones:[{inst:built({coreB:0,morphTarget:192,morph:.5}).inst}]})}]}},
   regions:{patch:{sampler:{regions:[{sample:10000}]}}},
   layer:{layers:[{patch:pad}]}, kit:{sounds:[{kit:[pad]}]}, alternate:{sounds:[{layers:[{patch:pad}]}]},
   impulse:{inserts:[ir]}, recording:{mode:4,inserts:[ir]}

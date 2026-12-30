@@ -22,7 +22,7 @@ The callback returns a stereo WAV with its name, bytes, track, sample rate in Hz
 frame count. Include render notices in `left` for the set report. When `bus` is
 present, print that zero-based bus output to the new audio track numbered by
 `track`. A true `raw` requests audio before inserts. The app supplies this callback.
-`S88PartsMap` lists the fixed IDs and scales used at export. `S88AudioTemplate`
+`S88PartsMap` lists the fixed IDs and scales used at export. `S88PluginBank` lists the bundled sample and table names and sample count for offline export. `S88AudioTemplate`
 holds the audio channel from the repository example with file names removed.
 
 ## Start with a round trip

@@ -236,6 +236,12 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
   } finally { fs.rmSync(work, { recursive: true, force: true }); if (out !== place) fs.rmSync(out, { recursive: true, force: true }); } // (the new folder is still here only if something went wrong)
 }
 
+/** @param {boolean} source @returns {Record<string,[number,number]>} */
+export function diskPositions(source) {
+  const names = [`Install ${NAME}.pkg`, `Remove ${NAME}.command`, ...(source ? [SOURCE] : []), 'Licenses.txt'];
+  return Object.fromEntries(names.map((name,i) => [name, [Math.round((i+.5)*680/names.length), 330]]));
+}
+
 /** The disk image: the installer, the remover and the source under a picture of what is inside. */
 function disk(file, pkg, src, work, sig) {
   const rw = path.join(work, 'rw.dmg'), mount = '/Volumes/' + NAME, art = path.join(PARTS, 'art'), first = `Install ${NAME}.pkg`, second = `Remove ${NAME}.command`; if (fs.existsSync(mount)) throw new Error(mount + ' is there already: eject it first');
@@ -245,7 +251,7 @@ function disk(file, pkg, src, work, sig) {
     fs.copyFileSync(pkg, path.join(mount, first)); if (src) fs.copyFileSync(src, path.join(mount, SOURCE)); fs.copyFileSync(path.join(PARTS, 'remove.command'), path.join(mount, second)); fs.chmodSync(path.join(mount, second), 0o755); if (sig.hard) sig.sign(path.join(mount, second));
     const back = path.join(mount, '.background'); fs.mkdirSync(back); const pic = path.join(back, 'disk.tiff'), a = path.join(work, 'd1.png'), b = path.join(work, 'd2.png'); fs.copyFileSync(path.join(art, 'disk.png'), a); fs.copyFileSync(path.join(art, 'disk@2x.png'), b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', pic]);
     setIcon(path.join(mount, first), path.join(art, 'package.png')); setIcon(mount, path.join(art, 'package.png'));
-    fs.writeFileSync(path.join(mount, '.DS_Store'), dsStore({ size: [680, 440], icon: 96, text: 13, at: src ? { [first]: [150, 330], [second]: [340, 330], [SOURCE]: [530, 330] } : { [first]: [245, 330], [second]: [435, 330] }, alias: aliasTo(pic, mount, NAME), bookmark: bookmarkTo(pic) }));
+    fs.writeFileSync(path.join(mount, '.DS_Store'), dsStore({ size: [680, 440], icon: 96, text: 13, at: diskPositions(!!src), alias: aliasTo(pic, mount, NAME), bookmark: bookmarkTo(pic) }));
   } finally { run('hdiutil', ['detach', mount]); }
   run('hdiutil', ['convert', rw, '-format', 'ULFO', '-o', file]); if (sig.hard) sig.sign(file);
 }

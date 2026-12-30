@@ -68,6 +68,10 @@ def tree(name, parent=None, saved=None, remove=False):
 def run(action):
     if not BASE.is_absolute() or BASE.resolve() != BASE:
         raise ValueError('Expected an absolute home and real plug-in folders')
+    if action == 'lay':
+        for folder in (BASE.parent.parent, BASE.parent, BASE, *(BASE / f for _, f, _ in FORMATS)):
+            if folder.exists() and not folder.is_dir():
+                raise ValueError(f'Expected a folder at {folder}')
     pairs = []
     for build, folder, ext in FORMATS:
         name = 'Stellate.' + ext
@@ -90,7 +94,7 @@ def run(action):
             for _, dest in pairs:
                 try:
                     dest.lstat()
-                except FileNotFoundError:
+                except (FileNotFoundError, NotADirectoryError):
                     continue
                 parent = os.open(dest.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
                 try:

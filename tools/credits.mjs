@@ -92,6 +92,12 @@ export function pluginCredits(root = ROOT) {
         path: rel,
         text: fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n').trimEnd(),
       }));
+      const template = 'Copyright [yyyy] [name of copyright owner]';
+      let notice = e.notice;
+      if (notice && texts[0]?.text.includes(template)) {
+        texts[0].text = texts[0].text.replace(template, notice);
+        notice = '';
+      }
       if (e.noticeEnd) {
         const header=texts[0];
         if (!header) throw Error(e.id);
@@ -109,7 +115,7 @@ export function pluginCredits(root = ROOT) {
         files: e.files || [],
         text: e.text,
         texts,
-        licenseText: [e.notice,...texts.map(t => t.text)].filter(Boolean).join('\n\n'),
+        licenseText: [notice,...texts.map(t => t.text)].filter(Boolean).join('\n\n'),
       };
     });
 }

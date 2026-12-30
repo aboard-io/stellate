@@ -118,6 +118,23 @@ m['run'](sys.argv[2])
                                 env=dict(os.environ, HOME=tmp), capture_output=True, text=True)
         assert result.returncode == code, result.stderr
 
+    base.mkdir(parents=True)
+    blocked = base / 'VST3'
+    blocked.write_bytes(b'mine')
+    attempt('lay', 'copy', 1)  # refuse even before staging
+    attempt('lay', code=1)
+    assert list(base.iterdir()) == [blocked] and blocked.read_bytes() == b'mine'
+    blocked.unlink()
+    attempt('lay', 'publish', 43)
+    if blocked.exists():
+        blocked.rmdir()
+    blocked.write_bytes(b'mine')
+    attempt('lift')
+    assert not receipt.exists() and not list(base.glob('*/Stellate.*'))
+    assert blocked.read_bytes() == b'mine'
+    blocked.unlink()
+    print('Blocked format folder refused before staging and skipped on lift')
+
     for step in ['copy', 'write', 'publish', 'remove']:
         attempt('lay', step, 0 if step == 'remove' else 43)
         if step == 'remove':
