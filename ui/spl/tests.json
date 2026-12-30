@@ -1,4 +1,10 @@
 {
+ "libraries/app.test": [
+  "app_def builds a declarative app tree",
+  "sdk views and actions return structured specs",
+  "controls preserve text, numbers and state keys",
+  "views and bindings keep their arguments"
+ ],
  "libraries/birdsong.test": [
   "a phrase and its answer",
   "an answer twice as long as the call it came from"
@@ -288,6 +294,9 @@
   "a listening step, and a mixing step",
   "a control for a part",
   "a step says why it is asked"
+ ],
+ "libraries/sdk.test": [
+  "studio panels preserve their references and units"
  ],
  "libraries/songs.test": [
   "drum bars, and a bass that says how far from its root it plays",

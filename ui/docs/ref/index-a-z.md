@@ -1197,6 +1197,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Text](../spl.md#text), SPL, a tour
 - [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
 - [The acoustics library](lib-acoustics.md)
+- [The app library](lib-app.md)
 - [The bar](../studio-window.md#the-bar), The window
 - [The bar](ref-controls.md#the-bar), Controls
 - [The beat library](lib-beat.md)

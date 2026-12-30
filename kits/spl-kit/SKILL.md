@@ -24,3 +24,7 @@ Use `host.check` before enabling a control and `host.whyNot` for a readable expl
 Use `compileSplStudioToAtlas` for a declarative layout. It returns a shell, plugin and tree for [AtlasKit](../atlas-kit/SKILL.md).
 
 In Node, call `await verifySplFile(path)` to run the [SPL verifier](../../tools/spl_verify.mjs). Read `ok`, `diagnostics` and `compile` before using the result. Missing files reject the promise.
+
+## Visual App Builder
+
+[Build an app in SPL](../../docs/SPL-APP-BUILDER.md) with a starter from `APP_TEMPLATES`. Call `parseSplApp(source)` and check `ok` and `errors` before exporting the blueprint with `blueprintToSpl` or `blueprintToAppBundle`. Use `loadSdkPalette()` for controls and `buildLlmPrompt` to copy a brief.

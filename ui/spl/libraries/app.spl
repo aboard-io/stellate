@@ -1,0 +1,222 @@
+# STELLATE APP BUILDER GLUE LIBRARY (use "app"):
+# Describe controls, voices, effects and actions for an SPL app
+# over all 25 SDK kits, the 12-family Instrument Factory, 10 Effect Labs,
+# physical modeling, SMuFL notation, physics staging, racks, and synths.
+
+# ---- App Root & Metadata
+
+def app_meta(id, title, about, shell, color, kits)
+  return {id: id, title: title, about: about, shell: shell, color: color, kits: kits}
+end
+
+def app_def(meta, state, voices, fx, layout, rules, bindings)
+  return {kind: "app", meta: meta, state: state, voices: voices, fx: fx, layout: layout, rules: rules, keys: bindings}
+end
+
+# ---- Layout Containers
+
+def row(items)
+  return {kind: "row", items: items}
+end
+
+def col(items)
+  return {kind: "col", items: items}
+end
+
+def card(title, body)
+  return {kind: "card", title: title, body: body}
+end
+
+def tab_item(label, body)
+  return {label: label, body: body}
+end
+
+def tabs_view(items)
+  return {kind: "tabs", items: items}
+end
+
+def grid_view(cols, items)
+  return {kind: "grid", cols: cols, items: items}
+end
+
+# ---- Plain UI Controls (ControlKit)
+
+def ui_slider(key, label, min_val, max_val, step, value)
+  return {kind: "slider", key: key, label: label, min: min_val, max: max_val, step: step, value: value}
+end
+
+def ui_choice(key, label, options, value)
+  return {kind: "choice", key: key, label: label, options: options, value: value}
+end
+
+def ui_picker(key, label, options, value)
+  return {kind: "picker", key: key, label: label, options: options, value: value}
+end
+
+def ui_toggle(key, label, value)
+  return {kind: "toggle", key: key, label: label, value: value}
+end
+
+def ui_field(key, label, value, placeholder)
+  return {kind: "field", key: key, label: label, value: value, placeholder: placeholder}
+end
+
+def ui_steps(key, label, count, value)
+  return {kind: "steps", key: key, label: label, count: count, value: value}
+end
+
+def ui_keyboard(key, label, low, octaves)
+  return {kind: "keyboard", key: key, label: label, low: low, octaves: octaves}
+end
+
+def ui_xy(x_key, y_key, label)
+  return {kind: "xy", x: x_key, y: y_key, label: label}
+end
+
+def ui_button(label, action)
+  return {kind: "button", label: label, action: action}
+end
+
+def ui_text(value)
+  return {kind: "text", value: value}
+end
+
+# ---- Voices & Sound Sources (InstrumentKit / ModelKit / Rack / Synth)
+
+def factory_voice(id, name, voice_a, voice_b, blend, resonator)
+  return {kind: "factory", id: id, name: name, voiceA: voice_a, voiceB: voice_b, blend: blend, resonator: resonator}
+end
+
+def model_voice(id, name, exciter, body, radiator, touch, ring)
+  return {kind: "model", id: id, name: name, exciter: exciter, body: body, radiator: radiator, touch: touch, ring: ring}
+end
+
+def rack_voice(id, name, modules, cables)
+  return {kind: "rack", id: id, name: name, modules: modules, cables: cables}
+end
+
+def synth_voice(id, name, preset, cutoff, res, drive)
+  return {kind: "synth", id: id, name: name, preset: preset, cutoff: cutoff, res: res, drive: drive}
+end
+
+# ---- Effects & Labs (EffectKit)
+
+def fx_lab(id, lab, mix, params)
+  return {kind: "lab", id: id, lab: lab, mix: mix, params: params}
+end
+
+def fx_chain(items)
+  return {kind: "fx_chain", items: items}
+end
+
+# ---- High-Level SDK Views
+
+def view_factory(title, voice_id)
+  return {kind: "view_factory", title: title, voiceId: voice_id}
+end
+
+def view_model(title, voice_id)
+  return {kind: "view_model", title: title, voiceId: voice_id}
+end
+
+def view_rack(title, voice_id)
+  return {kind: "view_rack", title: title, voiceId: voice_id}
+end
+
+def view_lab(title, lab)
+  return {kind: "view_lab", title: title, lab: lab}
+end
+
+def view_score(title, clef, bars)
+  return {kind: "view_score", title: title, clef: clef, bars: bars}
+end
+
+def view_physics(title, scene)
+  return {kind: "view_physics", title: title, scene: scene}
+end
+
+def view_scope(title, mode)
+  return {kind: "view_scope", title: title, mode: mode}
+end
+
+def view_sampler(title, max_seconds)
+  return {kind: "view_sampler", title: title, maxSeconds: max_seconds}
+end
+
+def view_fifths(title, key_name)
+  return {kind: "view_fifths", title: title, key: key_name}
+end
+
+def view_chords(title, prog)
+  return {kind: "view_chords", title: title, prog: prog}
+end
+
+def view_mixer(title)
+  return {kind: "view_mixer", title: title}
+end
+
+def view_stage(title)
+  return {kind: "view_stage", title: title}
+end
+
+def view_transport(title, bpm)
+  return {kind: "view_transport", title: title, bpm: bpm}
+end
+
+def view_export(title, formats)
+  return {kind: "view_export", title: title, formats: formats}
+end
+
+# ---- Actions & Reactive Rules
+
+def act_play(bpm)
+  return {do: "play", bpm: bpm}
+end
+
+def act_stop()
+  return {do: "stop"}
+end
+
+def act_note(voice_id, midi, vel)
+  return {do: "note", voiceId: voice_id, midi: midi, vel: vel}
+end
+
+def act_chord(voice_id, notes, vel)
+  return {do: "chord", voiceId: voice_id, notes: notes, vel: vel}
+end
+
+def act_set(key, value)
+  return {do: "set", key: key, value: value}
+end
+
+def act_toggle(key)
+  return {do: "toggle", key: key}
+end
+
+def act_cmd(cmd, args)
+  return {do: "cmd", cmd: cmd, args: args}
+end
+
+def act_export(format)
+  return {do: "export", format: format}
+end
+
+def act_open_daw(room)
+  return {do: "open_daw", room: room}
+end
+
+def on_change(key, action)
+  return {on: "change", key: key, action: action}
+end
+
+def on_beat(every, action)
+  return {on: "beat", every: every, action: action}
+end
+
+def on_key(key, action)
+  return {on: "key", key: key, action: action}
+end
+
+def on_impact(source, action)
+  return {on: "impact", source: source, action: action}
+end

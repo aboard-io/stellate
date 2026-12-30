@@ -115,6 +115,15 @@ Table: Functions of sdk
 | [`act_chord_move`](#act-chord-move) | Changes the chord the studio holds by one step of harmony, and plays it. |
 | [`act_chord_set`](#act-chord-set) | Sets the chord the studio holds, and plays it. |
 | [`act_transpose`](#act-transpose) | Moves the chord the studio holds up or down, and plays it. |
+| [`factory_view`](#factory-view) | SDK view for Instrument Factory. |
+| [`model_view`](#model-view) | SDK view for Physical Model. |
+| [`score_view`](#score-view) | SDK view for SMuFL notation. |
+| [`lab_view`](#lab-view) | SDK view for an Effect Lab display. |
+| [`physics_view`](#physics-view) | SDK view for a PhysicsKit stage. |
+| [`scope_view`](#scope-view) | SDK view for an oscilloscope. |
+| [`sampler_view`](#sampler-view) | SDK view for live sampling. |
+| [`transport_bar`](#transport-bar) | SDK transport control strip. |
+| [`export_bar`](#export-bar) | SDK export action bar. |
 
 ## split_h
 
@@ -2641,6 +2650,241 @@ say act_transpose(1, -2, 96)
 ```
 
 See also: [`act_chord_move`](lib-sdk.md#act-chord-move), [`act_chord_set`](lib-sdk.md#act-chord-set).
+
+## factory_view
+
+```text
+factory_view(title, voice_id)
+```
+
+SDK view for Instrument Factory.
+
+Table: Parameters of factory_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `voice_id` | string | ID of a declared voice. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say factory_view("My app", "lead")
+```
+
+```result
+{kind: "factory_view", title: "My app", voiceId: "lead"}
+```
+
+## model_view
+
+```text
+model_view(title, voice_id)
+```
+
+SDK view for Physical Model.
+
+Table: Parameters of model_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `voice_id` | string | ID of a declared voice. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say model_view("My app", "lead")
+```
+
+```result
+{kind: "model_view", title: "My app", voiceId: "lead"}
+```
+
+## score_view
+
+```text
+score_view(title, clef, bars)
+```
+
+SDK view for SMuFL notation.
+
+Table: Parameters of score_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `clef` | string | Clef name. |
+| `bars` | number | Length in bars. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say score_view("My app", "treble", 4)
+```
+
+```result
+{kind: "score_view", title: "My app", clef: "treble", bars: 4}
+```
+
+## lab_view
+
+```text
+lab_view(title, lab)
+```
+
+SDK view for an Effect Lab display.
+
+Table: Parameters of lab_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `lab` | string | Effect Lab ID. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say lab_view("My app", "VERBLAB")
+```
+
+```result
+{kind: "lab_view", title: "My app", lab: "VERBLAB"}
+```
+
+## physics_view
+
+```text
+physics_view(title, scene)
+```
+
+SDK view for a PhysicsKit stage.
+
+Table: Parameters of physics_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `scene` | string | Scene name. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say physics_view("My app", "drop")
+```
+
+```result
+{kind: "physics_view", title: "My app", scene: "drop"}
+```
+
+## scope_view
+
+```text
+scope_view(title, mode)
+```
+
+SDK view for an oscilloscope.
+
+Table: Parameters of scope_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `mode` | string | Display mode, wave or spectrum. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say scope_view("My app", "wave")
+```
+
+```result
+{kind: "scope_view", title: "My app", mode: "wave"}
+```
+
+## sampler_view
+
+```text
+sampler_view(title, max_seconds)
+```
+
+SDK view for live sampling.
+
+Table: Parameters of sampler_view
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `max_seconds` | number | Recording length in seconds. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say sampler_view("My app", 4)
+```
+
+```result
+{kind: "sampler_view", title: "My app", maxSeconds: 4}
+```
+
+## transport_bar
+
+```text
+transport_bar(title, bpm)
+```
+
+SDK transport control strip.
+
+Table: Parameters of transport_bar
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `bpm` | number | Tempo in beats per minute. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say transport_bar("My app", 112)
+```
+
+```result
+{kind: "transport_bar", title: "My app", bpm: 112}
+```
+
+## export_bar
+
+```text
+export_bar(title, formats)
+```
+
+SDK export action bar.
+
+Table: Parameters of export_bar
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `title` | string | Heading. |
+| `formats` | list | File formats to offer. |
+
+Returns: (map) Studio panel.
+
+```spl alone
+use "sdk"
+say export_bar("My app", ["wav", "midi", "spl"])
+```
+
+```result
+{kind: "export_bar", title: "My app", formats: ["wav", "midi", "spl"]}
+```
 
 ## Related topics
 

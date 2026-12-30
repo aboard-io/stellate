@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
+import { serveBuilder } from './tools/targets/builder.mjs';
 import { keeper } from './tools/feedback/store.mjs';
 
+/** @returns {import('vite').Plugin} */
 function stellateMockApi() {
   return {
     name: 'stellate-mock-api',
@@ -22,12 +24,14 @@ function stellateMockApi() {
 }
 
 /** the map of the system (atlas.html) asks here for its chunks */
-const systemMap = { name: 'stellate-atlas', async configureServer(server) { const { atlas } = await import('./tools/atlas/server.mjs'); server.middlewares.use((q, r, next) => /^\/atlas\//.test(q.url) ? atlas(q, r) : next()); } };
+/** @type {import('vite').Plugin} */
+const systemMap = { name: 'stellate-atlas', async configureServer(server) { const { atlas } = await import('./tools/atlas/server.mjs'); server.middlewares.use((q, r, next) => /^\/atlas\//.test(q.url || "") ? atlas(q, r) : next()); } };
 
 /** comments on the page are kept in a folder of this machine (docs/FEEDBACK.md) */
+/** @param {import('vite').ViteDevServer | import('vite').PreviewServer} server */
 function keepComments(server) {
   const feedback = keeper({ root: import.meta.dirname });
-  server.middlewares.use(async (q, r, next) => { if (!await feedback(q, r)) next(); });
+  server.middlewares.use(async (q, r, next) => { if (!serveBuilder(q, r) && !await feedback(q, r)) next(); });
 }
 const comments = { name: 'stellate-feedback', configureServer: keepComments, configurePreviewServer: keepComments };
 

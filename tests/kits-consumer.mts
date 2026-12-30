@@ -322,3 +322,16 @@ async function exampleShell(host: HTMLElement) {
   shell.dispose();
 }
 void exampleShell;
+
+// SPLKit App Builder positive + refusal checks
+const sdkPalette = await SPLKit.loadSdkPalette();
+const starter = sdkPalette.templates[0];
+if (!starter) throw new Error('Missing SPL starter');
+const appSplSource: string = SPLKit.blueprintToSpl(starter.blueprint);
+const parsedApp = SPLKit.parseSplApp(appSplSource);
+const appBrief: string = SPLKit.buildLlmPrompt(starter.blueprint, sdkPalette, { goal: 'Add a reverb lab' });
+const appBundle = SPLKit.blueprintToAppBundle(parsedApp.blueprint ?? starter.blueprint);
+void appBrief;
+void appBundle.files['app.spl'];
+// @ts-expect-error parseSplApp requires SPL source text
+SPLKit.parseSplApp(123);

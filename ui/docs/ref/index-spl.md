@@ -40,18 +40,27 @@ This index lists every function, library function, command and block word of SPL
 - [acoustics.play](cmd-additional.md#acoustics-play), More SPL commands
 - [acoustics.set](cmd-additional.md#acoustics-set), More SPL commands
 - [act_all](lib-sdk.md#act-all), The sdk library
+- [act_chord](lib-app.md#act-chord), The app library
 - [act_chord](lib-sdk.md#act-chord), The sdk library
 - [act_chord_move](lib-sdk.md#act-chord-move), The sdk library
 - [act_chord_set](lib-sdk.md#act-chord-set), The sdk library
 - [act_clear_pat](lib-sdk.md#act-clear-pat), The sdk library
+- [act_cmd](lib-app.md#act-cmd), The app library
 - [act_cmd](lib-sdk.md#act-cmd), The sdk library
 - [act_commit_grid](lib-sdk.md#act-commit-grid), The sdk library
 - [act_cycle](lib-sdk.md#act-cycle), The sdk library
 - [act_evolve_grid](lib-sdk.md#act-evolve-grid), The sdk library
+- [act_export](lib-app.md#act-export), The app library
+- [act_note](lib-app.md#act-note), The app library
 - [act_note](lib-sdk.md#act-note), The sdk library
+- [act_open_daw](lib-app.md#act-open-daw), The app library
 - [act_param](lib-sdk.md#act-param), The sdk library
+- [act_play](lib-app.md#act-play), The app library
 - [act_scale](lib-sdk.md#act-scale), The sdk library
+- [act_set](lib-app.md#act-set), The app library
 - [act_set](lib-sdk.md#act-set), The sdk library
+- [act_stop](lib-app.md#act-stop), The app library
+- [act_toggle](lib-app.md#act-toggle), The app library
 - [act_toggle](lib-sdk.md#act-toggle), The sdk library
 - [act_transpose](lib-sdk.md#act-transpose), The sdk library
 - [act_write_auto](lib-sdk.md#act-write-auto), The sdk library
@@ -87,6 +96,8 @@ This index lists every function, library function, command and block word of SPL
 - [answered](lib-birdsong.md#answered), The birdsong library
 - [anvil](lib-euro-units.md#anvil), The euro-units library
 - [any](functions.md#any), Built-in functions
+- [app_def](lib-app.md#app-def), The app library
+- [app_meta](lib-app.md#app-meta), The app library
 - [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
 - [apply_mood](lib-sticky.md#apply-mood), The sticky library
 - [arp](lib-songs.md#arp), The songs library
@@ -329,6 +340,7 @@ This index lists every function, library function, command and block word of SPL
 - [capped](lib-euro.md#capped), The euro library
 - [caption](lib-neon.md#caption), The neon library
 - [caption](lib-panels.md#caption), The panels library
+- [card](lib-app.md#card), The app library
 - [card](lib-course.md#card), The course library
 - [carrying](lib-hear.md#carrying), The hear library
 - [carrying](lib-signs.md#carrying), The signs library
@@ -520,6 +532,7 @@ This index lists every function, library function, command and block word of SPL
 - [clock140](lib-hundred.md#clock140), The hundred library
 - [clockin](lib-euro.md#clockin), The euro library
 - [clocks](lib-euro-sequence.md#clocks), The euro-sequence library
+- [col](lib-app.md#col), The app library
 - [colour](lib-genres.md#colour), The genres library
 - [colour.apart](cmd-colour.md#colour-apart), Form and color lesson commands
 - [colour.block](cmd-colour.md#colour-block), Form and color lesson commands
@@ -1050,10 +1063,13 @@ This index lists every function, library function, command and block word of SPL
 - [excite](lib-instrument.md#excite), The instrument library
 - [exp](functions.md#exp), Built-in functions
 - [expand](lib-lab-presets.md#expand), The lab-presets library
+- [export_bar](lib-sdk.md#export-bar), The sdk library
 - [EXPR](words-dsp.md#expr), Sound program nodes
 
 ## F
 
+- [factory_view](lib-sdk.md#factory-view), The sdk library
+- [factory_voice](lib-app.md#factory-voice), The app library
 - [fade](lib-songs.md#fade), The songs library
 - [FADE](words-note.md#fade), Note program nodes
 - [fader](lib-room.md#fader), The room library
@@ -1231,6 +1247,8 @@ This index lists every function, library function, command and block word of SPL
 - [functions248](lib-west200-generators.md#functions248), The west200-generators library
 - [functions281](lib-west200-control.md#functions281), The west200-control library
 - [fx](lib-presets.md#fx), The presets library
+- [fx_chain](lib-app.md#fx-chain), The app library
+- [fx_lab](lib-app.md#fx-lab), The app library
 - [fx_stickies](lib-sticky.md#fx-stickies), The sticky library
 
 ## G
@@ -1278,6 +1296,7 @@ This index lists every function, library function, command and block word of SPL
 - [grand](lib-euro-units.md#grand), The euro-units library
 - [GREATER](words-dsp.md#greater), Sound program nodes
 - [grid_hits](lib-rhythm.md#grid-hits), The rhythm library
+- [grid_view](lib-app.md#grid-view), The app library
 - [grid.join](cmd-insert.md#grid-join), Insert commands
 - [grid.load](cmd-insert.md#grid-load), Insert commands
 - [grid.move](cmd-insert.md#grid-move), Insert commands
@@ -1487,6 +1506,7 @@ This index lists every function, library function, command and block word of SPL
 
 ## L
 
+- [lab_view](lib-sdk.md#lab-view), The sdk library
 - [ladder](lib-east.md#ladder), The east library
 - [ladder](lib-euro-shapers.md#ladder), The euro-shapers library
 - [LADDER](words-dsp.md#ladder), Sound program nodes
@@ -1879,6 +1899,8 @@ This index lists every function, library function, command and block word of SPL
 - [MODEL](words-dsp.md#model), Sound program nodes
 - [MODEL IN](words-dsp.md#model-in), Sound program nodes
 - [MODEL OUT](words-dsp.md#model-out), Sound program nodes
+- [model_view](lib-sdk.md#model-view), The sdk library
+- [model_voice](lib-app.md#model-voice), The app library
 - [model_voice](lib-model-bank.md#model-voice), The model-bank library
 - [model.begin](cmd-additional.md#model-begin), More SPL commands
 - [model.choose](cmd-additional.md#model-choose), More SPL commands
@@ -2087,6 +2109,7 @@ This index lists every function, library function, command and block word of SPL
 - [offsets](lib-euro-control.md#offsets), The euro-control library
 - [omitnote](lib-panels.md#omitnote), The panels library
 - [on](lib-line.md#on), The line library
+- [on_beat](lib-app.md#on-beat), The app library
 - [on_beat](lib-sdk.md#on-beat), The sdk library
 - [on_beat_action](lib-sdk.md#on-beat-action), The sdk library
 - [on_beat_chord](lib-sdk.md#on-beat-chord), The sdk library
@@ -2095,7 +2118,10 @@ This index lists every function, library function, command and block word of SPL
 - [on_beat_note](lib-sdk.md#on-beat-note), The sdk library
 - [on_beats](lib-genre-room.md#on-beats), The genre-room library
 - [on_cc](lib-sdk.md#on-cc), The sdk library
+- [on_change](lib-app.md#on-change), The app library
 - [on_chord](lib-sdk.md#on-chord), The sdk library
+- [on_impact](lib-app.md#on-impact), The app library
+- [on_key](lib-app.md#on-key), The app library
 - [on_key](lib-sdk.md#on-key), The sdk library
 - [on_note](lib-sdk.md#on-note), The sdk library
 - [on_notes](lib-voicing.md#on-notes), The voicing library
@@ -2404,6 +2430,7 @@ This index lists every function, library function, command and block word of SPL
 - [phrase.put](cmd-pattern.md#phrase-put), Pattern and note commands
 - [physical_model_presets](lib-universal-gm.md#physical-model-presets), The universal-gm library
 - [physical_program](lib-universal-gm.md#physical-program), The universal-gm library
+- [physics_view](lib-sdk.md#physics-view), The sdk library
 - [pick](functions.md#pick), Built-in functions
 - [PICK](words-dsp.md#pick), Sound program nodes
 - [PICK](words-note.md#pick), Note program nodes
@@ -2613,6 +2640,7 @@ This index lists every function, library function, command and block word of SPL
 
 - [rack](lib-racks.md#rack), The racks library
 - [rack_view](lib-sdk.md#rack-view), The sdk library
+- [rack_voice](lib-app.md#rack-voice), The app library
 - [rack.apart](cmd-additional.md#rack-apart), More SPL commands
 - [rack.aux](cmd-additional.md#rack-aux), More SPL commands
 - [rack.case](cmd-additional.md#rack-case), More SPL commands
@@ -2887,6 +2915,7 @@ This index lists every function, library function, command and block word of SPL
 - [roundelays](lib-complex.md#roundelays), The complex library
 - [route](lib-presets.md#route), The presets library
 - [routes](lib-movement.md#routes), The movement library
+- [row](lib-app.md#row), The app library
 - [row](lib-racks.md#row), The racks library
 - [ROW](words-dsp.md#row), Sound program nodes
 - [rowknobs](lib-cabinet-sequence.md#rowknobs), The cabinet-sequence library
@@ -2922,6 +2951,7 @@ This index lists every function, library function, command and block word of SPL
 - [sample.use](cmd-sample.md#sample-use), Sample commands
 - [samplehold](lib-east.md#samplehold), The east library
 - [samplehold](lib-euro-control.md#samplehold), The euro-control library
+- [sampler_view](lib-sdk.md#sampler-view), The sdk library
 - [SATURATE](words-dsp.md#saturate), Sound program nodes
 - [save_path](lib-cube-paths.md#save-path), The cube-paths library
 - [saw](lib-cube-frames.md#saw), The cube-frames library
@@ -2940,6 +2970,7 @@ This index lists every function, library function, command and block word of SPL
 - [scene.remove](cmd-arrange.md#scene-remove), Arrangement commands
 - [scene.rename](cmd-arrange.md#scene-rename), Arrangement commands
 - [scope](lib-euro-shapers.md#scope), The euro-shapers library
+- [scope_view](lib-sdk.md#scope-view), The sdk library
 - [scope.arm](cmd-additional.md#scope-arm), More SPL commands
 - [scope.close](cmd-additional.md#scope-close), More SPL commands
 - [scope.hold](cmd-additional.md#scope-hold), More SPL commands
@@ -2951,6 +2982,7 @@ This index lists every function, library function, command and block word of SPL
 - [score](lib-films.md#score), The films library
 - [score](lib-music.md#score), The music library
 - [score](lib-studios.md#score), The studios library
+- [score_view](lib-sdk.md#score-view), The sdk library
 - [score.begin](cmd-additional.md#score-begin), More SPL commands
 - [score.change](cmd-additional.md#score-change), More SPL commands
 - [score.chord](cmd-additional.md#score-chord), More SPL commands
@@ -3409,6 +3441,7 @@ This index lists every function, library function, command and block word of SPL
 - [swung](lib-room.md#swung), The room library
 - [syllable](lib-birdsong.md#syllable), The birdsong library
 - [synth_face](lib-sdk.md#synth-face), The sdk library
+- [synth_voice](lib-app.md#synth-voice), The app library
 - [synthbook.clear](cmd-labs.md#synthbook-clear), Lab commands
 - [synthbook.feed](cmd-labs.md#synthbook-feed), Lab commands
 - [synthbook.hear](cmd-labs.md#synthbook-hear), Lab commands
@@ -3435,10 +3468,12 @@ This index lists every function, library function, command and block word of SPL
 ## T
 
 - [tab](lib-sdk.md#tab), The sdk library
+- [tab_item](lib-app.md#tab-item), The app library
 - [tabla](lib-world.md#tabla), The world library
 - [tabla_strokes](lib-world.md#tabla-strokes), The world library
 - [TABLE](words-dsp.md#table), Sound program nodes
 - [tabs](lib-sdk.md#tabs), The sdk library
+- [tabs_view](lib-app.md#tabs-view), The app library
 - [tags](lib-genres.md#tags), The genres library
 - [take.use](cmd-additional.md#take-use), More SPL commands
 - [takebar](lib-studio.md#takebar), The studio library
@@ -3616,6 +3651,7 @@ This index lists every function, library function, command and block word of SPL
 - [transform.tile.remove](cmd-transform.md#transform-tile-remove), Transformation commands
 - [transform.tile.set](cmd-transform.md#transform-tile-set), Transformation commands
 - [transform.writeOut](cmd-transform.md#transform-writeout), Transformation commands
+- [transport_bar](lib-sdk.md#transport-bar), The sdk library
 - [transport.fill](cmd-transport.md#transport-fill), Transport and performance commands
 - [transport.from](cmd-transport.md#transport-from), Transport and performance commands
 - [transport.locate](cmd-transport.md#transport-locate), Transport and performance commands
@@ -3705,6 +3741,16 @@ This index lists every function, library function, command and block word of SPL
 
 ## U
 
+- [ui_button](lib-app.md#ui-button), The app library
+- [ui_choice](lib-app.md#ui-choice), The app library
+- [ui_field](lib-app.md#ui-field), The app library
+- [ui_keyboard](lib-app.md#ui-keyboard), The app library
+- [ui_picker](lib-app.md#ui-picker), The app library
+- [ui_slider](lib-app.md#ui-slider), The app library
+- [ui_steps](lib-app.md#ui-steps), The app library
+- [ui_text](lib-app.md#ui-text), The app library
+- [ui_toggle](lib-app.md#ui-toggle), The app library
+- [ui_xy](lib-app.md#ui-xy), The app library
 - [uncable](lib-room.md#uncable), The room library
 - [uncertainty](lib-west.md#uncertainty), The west library
 - [uncertainty266](lib-west200.md#uncertainty266), The west200 library
@@ -3886,6 +3932,20 @@ This index lists every function, library function, command and block word of SPL
 - [videosynth.preset](cmd-additional.md#videosynth-preset), More SPL commands
 - [videosynth.set](cmd-additional.md#videosynth-set), More SPL commands
 - [videosynth.source](cmd-additional.md#videosynth-source), More SPL commands
+- [view_chords](lib-app.md#view-chords), The app library
+- [view_export](lib-app.md#view-export), The app library
+- [view_factory](lib-app.md#view-factory), The app library
+- [view_fifths](lib-app.md#view-fifths), The app library
+- [view_lab](lib-app.md#view-lab), The app library
+- [view_mixer](lib-app.md#view-mixer), The app library
+- [view_model](lib-app.md#view-model), The app library
+- [view_physics](lib-app.md#view-physics), The app library
+- [view_rack](lib-app.md#view-rack), The app library
+- [view_sampler](lib-app.md#view-sampler), The app library
+- [view_scope](lib-app.md#view-scope), The app library
+- [view_score](lib-app.md#view-score), The app library
+- [view_stage](lib-app.md#view-stage), The app library
+- [view_transport](lib-app.md#view-transport), The app library
 - [visualLab.add](cmd-labs.md#visuallab-add), Lab commands
 - [visualLab.choose](cmd-labs.md#visuallab-choose), Lab commands
 - [visualLab.clear](cmd-labs.md#visuallab-clear), Lab commands

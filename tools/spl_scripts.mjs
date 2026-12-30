@@ -18,7 +18,10 @@ const entry = path => {
   const folder = path.split('/').slice(1, -1).join(' ');
   return { id, name: (tag('title') || makes || plain(id)).toUpperCase(), path: 'spl/' + path, about: (tag('about') || tag('study') || said || first || '').replace(/^\d+ (?=[A-Z])/, ''), ...(folder && { folder }), ...(makes && { makes: makes.replace(/^"|"$/g, '') }), ...(tag('icon') && { icon: tag('icon') }), ...(line && { line }), ...(tag('gallery') && { gallery: tag('gallery') }) };
 };
-const text = JSON.stringify(Object.fromEntries(KINDS.map(k => [k, files(k).map(entry)])), null, 1) + '\n';
+import { APP_TEMPLATES } from '../kits/spl-kit/builder.mjs';
+// Browse needs only a stable ID and translation keys. Load the actual templates on open.
+const apps = APP_TEMPLATES.map(({ id }) => ({ id, key: 'spl-app-starter-' + id }));
+const text = JSON.stringify({ ...Object.fromEntries(KINDS.map(k => [k, files(k).map(entry)])), apps }, null, 1) + '\n';
 if (process.argv.includes('--check')) {
   let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ }
   if (was !== text) { console.error('ui/spl/scripts.json is out of date: node tools/spl_scripts.mjs'); process.exit(1); }

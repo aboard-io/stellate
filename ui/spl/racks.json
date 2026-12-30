@@ -5545,6 +5545,7 @@
  ],
  "libs": {
   "acoustics": "acoustics.spl",
+  "app": "app.spl",
   "beat": "beat.spl",
   "birdsong": "birdsong.spl",
   "broadcast": "broadcast.spl",
