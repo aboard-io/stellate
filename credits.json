@@ -190,7 +190,7 @@
     {
       "id": "clap",
       "name": "CLAP",
-      "does": "Provides C headers for hosting CLAP audio plug-ins.",
+      "does": "Defines the interface between the plug-ins and their host.",
       "author": "Alexandre Bique and contributors",
       "license": "MIT",
       "home": "https://github.com/free-audio/clap",
@@ -200,29 +200,105 @@
       "group": "sound"
     },
     {
+      "id": "clap-wrapper",
+      "name": "clap-wrapper",
+      "does": "Adapts the CLAP processor for VST3, Audio Unit and the standalone app.",
+      "author": "defiantnerd and contributors",
+      "license": "MIT",
+      "home": "https://github.com/free-audio/clap-wrapper",
+      "files": ["third_party/clap-wrapper"],
+      "text": "third_party/clap-wrapper/LICENSE",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "vst3sdk",
+      "name": "VST3 SDK",
+      "does": "Defines the VST3 interfaces and component format.",
+      "author": "Steinberg Media Technologies GmbH",
+      "license": "MIT",
+      "home": "https://github.com/steinbergmedia/vst3sdk",
+      "files": ["third_party/vst3sdk"],
+      "text": "third_party/vst3sdk/LICENSE.txt",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "AudioUnitSDK",
+      "name": "AudioUnitSDK",
+      "does": "Provides the base classes for Audio Units.",
+      "author": "Apple Inc.",
+      "license": "Apache-2.0",
+      "home": "https://github.com/apple/AudioUnitSDK",
+      "files": ["third_party/AudioUnitSDK"],
+      "text": "third_party/AudioUnitSDK/LICENSE.txt",
+      "notice": "Copyright (c) 2000-2025 Apple Inc. All rights reserved.",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "fmt",
+      "name": "fmt",
+      "does": "Formats text in the wrapper.",
+      "author": "Victor Zverovich",
+      "license": "MIT",
+      "home": "https://github.com/fmtlib/fmt",
+      "files": ["third_party/clap-wrapper/libs/fmt/fmt/format.h"],
+      "text": "third_party/clap-wrapper/libs/fmt/fmt/format.h",
+      "noticeEnd": "*/",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "psl",
+      "name": "PSL",
+      "does": "Declares the gain reduction interface.",
+      "author": "PreSonus Software Ltd.",
+      "license": "Public domain",
+      "home": "https://github.com/free-audio/clap-wrapper",
+      "files": ["third_party/clap-wrapper/libs/psl/presonus-plugin-extensions/ipslgainreduction.h"],
+      "text": "third_party/clap-wrapper/libs/psl/presonus-plugin-extensions/ipslgainreduction.h",
+      "noticeEnd": "#ifndef",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "ara",
+      "name": "ARA declarations",
+      "does": "Defines the wrapper’s extension interfaces.",
+      "author": "Celemony Software GmbH",
+      "license": "Apache-2.0",
+      "home": "https://github.com/Celemony/ARA_API",
+      "files": ["third_party/clap-wrapper/src/detail/ara/ara.h", "third_party/clap-wrapper/src/detail/ara/araaudiounit.h", "third_party/clap-wrapper/src/detail/vst3/aravst3.h"],
+      "text": "ui/lib/l10n/LICENSE",
+      "notice": "Copyright (c) 2022-2024, Celemony Software GmbH, All Rights Reserved.\nCopyright (c) 2012-2025, Celemony Software GmbH, All Rights Reserved.",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
       "id": "mts-esp",
       "name": "MTS-ESP",
-      "does": "Connects native plug-ins to an installed dynamic tuning service.",
+      "does": "Provides optional dynamic tuning declarations.",
       "author": "ODDSound Ltd.",
       "license": "0BSD",
       "home": "https://github.com/ODDSound/MTS-ESP",
       "files": ["third_party/mts-esp"],
       "text": "third_party/mts-esp/LICENSE",
-      "in": ["plugins"],
-      "group": "sound"
+      "in": ["build"],
+      "group": "build"
     },
     {
       "id": "juce",
       "name": "JUCE",
-      "does": "Packages the native engine as VST3, Audio Unit, and standalone plug-ins.",
+      "does": "Supports the optional studio apps and legacy comparison build.",
       "author": "Raw Material Software Ltd.",
       "license": "AGPL-3.0-only",
       "home": "https://github.com/juce-framework/JUCE",
       "files": ["CMakeLists.txt", "cmake/ios.cmake"],
       "text": ["cmake/juce.LICENSE.md", "cmake/agpl-3.0.txt"],
       "cmake": ["juce"],
-      "in": ["plugins"],
-      "group": "sound"
+      "in": ["build"],
+      "group": "build"
     },
     {
       "id": "abc2svg",
@@ -330,7 +406,7 @@
       "files": ["ui/lib/l10n"],
       "text": "ui/lib/l10n/LICENSE",
       "packages": ["@fluent/bundle", "@fluent/syntax"],
-      "in": ["app", "build", "docs"],
+      "in": ["app", "plugins", "build", "docs"],
       "group": "page"
     },
     {

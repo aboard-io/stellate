@@ -15,7 +15,7 @@ const controls = [];
 const mid = c => X0 + (c + 0.5) * COL;
 /** @param {string} voice @param {string} k @param {number} x @param {number} y @param {string} label @param {Record<string, unknown>} [more] */
 const knob = (voice, k, x, y, label, more) => controls.push({ voice, k, x, y, r: 15, model: 'ribs', cap: KNOB, point: ORANGE, label, w: 76, ...more });
-for (const [, c0, , rows] of PARTS) rows.forEach((row, r) => row.forEach((q, i) => { if (q) knob(q[0], q[1], mid(c0 + i), Y[r] ?? 0, q[2] || q[1]); }));
+for (const [, c0, , rows] of PARTS) rows.forEach((row, r) => row.forEach((q, i) => { if (q) knob(q[0], q[1], mid(c0 + i), Y[r] ?? 0, q[2] || q[1], { type: 10, h: 60 }); }));
 knob('TIME', 'TEMPO', 480, 25, 'TEMPO');
 knob('TIME', 'SHUFFLE', 590, 25, 'SHUFFLE');
 knob('TIME', 'FLAM', 700, 25, 'FLAM');
@@ -26,8 +26,9 @@ root.S88Classics.define('club', { face: 'din',
   print: P => P.word('CLUB MACHINE', W - 44, 40,
     { size: 22, anchor: 'end', wide: 1.25, slant: 0.22, pen: 2.4 })
     + `<g style="--pt-ink:${PALE}">${PARTS.map(([t, c, w]) =>
-      P.word(t, X0 + (c + w/2)*COL, 85, { size: 13, track: .06, pen: 1.6,
-        wide: Math.min(1, (w*COL-8)/(t.length*10)), width: w*COL-8 })).join('')}</g>`
+      (t === 'TOTAL ACCENT' ? t.split(' ') : [t]).map((line,i,lines) =>
+        P.word(line, X0 + (c + w/2)*COL, lines.length===1 ? 85 : 78+i*15,
+          { size: 11, track: .07, pen: 1.35, width: w*COL-12 })).join('')).join('')}</g>`
     + `<g style="--pt-ink:#9999a2">${PARTS.slice(1).map(([, c]) =>
       P.line(X0+c*COL, 70, X0+c*COL, 271)).join('')}</g>`,
   bands: [[26, 62, W-52, 217, PALE]],

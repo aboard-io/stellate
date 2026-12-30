@@ -277,7 +277,7 @@ function picture(ctx, small, say) {
     const id = 'INSERT ' + ((host.at.slot | 0) + 1) + (k === 'mix' ? ' MIX' : ' P' + (k + 1));
     return !!tr?.patterns?.some(pt => pt.lanes?.some(l => l.on !== 0 && l.dst === id));
   };
-  return X().view({ id: host.id, sheet, small, level:host.level, measuring: () => !ctx.drafts && !!host.get() && x().on !== 0 && !overBudget(host), trigger: () => [x().key, x().keyPad], needsKey: () => {
+  return X().view({ id: host.id, sheet, small, level:host.level, measuring: () => (host.measuring?.() ?? true) && !ctx.drafts && !!host.get() && x().on !== 0 && !overBudget(host), trigger: () => [x().key, x().keyPad], needsKey: () => {
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
     }, place: meterPlace(host),

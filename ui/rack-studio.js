@@ -1277,7 +1277,7 @@ function mountTrack(container, t, host) {
   if (state.el === container && state.only && state.track === t && state.card === !!host?.card && container.querySelector('.rk-page')) { refresh(); return; }
   Object.assign(state, { card: !!host?.card, el: container, host, only: true, room: false, track: t, sel: '', more: false, pick: null, status: '', bad: false, seen: null });
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
-  ready().then(() => { if (state.el !== container) return; const at = root.S88RackTracks.rackOf(song(), t), it = at && state.data.racks.find(r => r.design === at.e.name); state.rack = it ? it.id : ''; state.tab = it ? it.cabinet || 'small' : 'small'; draw(); }, () => {});
+  return ready().then(() => { if (state.el !== container) return; const at = root.S88RackTracks.rackOf(song(), t), it = at && state.data.racks.find(r => r.design === at.e.name); state.rack = it ? it.id : ''; state.tab = it ? it.cabinet || 'small' : 'small'; draw(); }, () => {});
 }
 /** a rack file opened as a module (SYS > MODULES, SYSTEM's RUN, #/open/room/ID): the same page, with it on its track */
 function mountRoom(container, id, host) {

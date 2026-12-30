@@ -151,7 +151,7 @@ struct Knob {
         if (names.size() > 0) return names[std::clamp(int(std::lround(v - lo)), 0, names.size() - 1)];
         if (none.isNotEmpty() && std::lround(v) == 0) return none;
         if (unit == "keys") { const int k = int(std::lround(v)); return NOTES[k % 12] + juce::String(k / 12 - 1); }
-        if (unit == "pan") { const int k = int(std::lround(a)); return k ? (v < 0 ? "L " : "R ") + juce::String(k) : juce::String("Centre"); }
+        if (unit == "pan") { const int k = int(std::lround(a)); return k ? (v < 0 ? "L " : "R ") + juce::String(k) : juce::String("Center"); }
         if (unit == "s" || unit == "ms") {
             const double m = unit == "s" ? v * 1000 : v;
             return m == 0 ? "0 ms" : m < 10 ? fixed(m, 1) + " ms" : m < 1000 ? fixed(m, 0) + " ms" : m < 10000 ? fixed(m / 1000, 2) + " s" : m < 120000 ? fixed(m / 1000, 1) + " s" : fixed(m / 60000, 1) + " min";

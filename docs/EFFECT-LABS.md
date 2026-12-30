@@ -2,6 +2,8 @@
 
 Play a bass line through a small speaker. If the low notes disappear, open Fuzzlab and try **Keep the bottom**. Leave the low band clean and raise Drive on the upper band until you can follow the tune. Match the levels before you compare the two versions.
 
+For another music program, see [the ten Lab plug-ins](LAB-PLUGINS.md).
+
 ## Choose a lab
 
 | What do you want to hear? | Where to start |

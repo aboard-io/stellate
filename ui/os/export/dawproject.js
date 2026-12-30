@@ -6,6 +6,8 @@
 (function (root) {
 'use strict';
 
+/** @returns {typeof import('./plugins.js')} */
+const plugins = () => Reflect.get(globalThis,'S88SetPlugins') || require('./plugins.js');
 const getZip = () => root.S88Zip || (typeof require === 'function' ? require('../doc/zip.js') : null);
 const getRing = () => root.S88Ring || (typeof require === 'function' ? require('./ring.js') : null);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -128,7 +130,7 @@ function thinned(tempos, most) {
 
 // ======================================================================= exporter
 /** Convert a Stellate 88 song to DAWproject XML documents + optional audio entries.
- * @param {any} song @param {{from?:number, to?:number, audio?:{name:string, bytes:Uint8Array, rate?:number, frames?:number, track?:number, time?:number, duration?:number}[]}} [opts] */
+ * @param {any} song @param {{channels?:Parameters<ReturnType<typeof plugins>['project']>[0][], from?:number, to?:number, audio?:{name:string, bytes:Uint8Array, rate?:number, frames?:number, track?:number, time?:number, duration?:number}[]}} [opts] */
 function toXml(song, opts = {}) {
   const Sub = root.S88SubTypes || null;
   const meter = song.meter && typeof song.meter === 'object' ? song.meter : { num: 4, den: 4 };
@@ -143,6 +145,7 @@ function toXml(song, opts = {}) {
   const title = String(song.name || 'Untitled');
   const tracks = song.tracks || [];
   const audioList = opts.audio || [];
+  /** @type {{name:string,data:Uint8Array,store?:boolean}[]} */
   const audioEntries = [];
   let nextId = 1;
   const id = p => p + (nextId++);
@@ -156,26 +159,31 @@ function toXml(song, opts = {}) {
 </MetaData>
 `;
 
-  const buses = song.buses || [], busIds = buses.map(() => id('ch_bus_'));
+  const buses = song.buses || [];
+  /** @type {string[]} */
+  const busIds = buses.map(() => id('ch_bus_'));
   const masterChId = id('ch_master_');
-  /** what a track or a bus sends, and where it goes */
-  const sendsOf = strip => {
-    const list = (strip.sends || []).slice(0, busIds.length).map((v, k) => v > 0 ?
-      `\n          <Send id="${id('s_')}" destination="${busIds[k]}" type="${strip.sendPre?.[k] ? 'pre' : 'post'}" volume="${r4(clamp(v / 100, 0, 1.5))}" />` : '').join('');
+  /** what a track or a bus sends, and where it goes @param {Bus} strip @param {number} index */
+  const sendsOf = (strip,index) => {
+    const list = busIds.map((_, k) => strip.sends?.[k] || 0).map((v,k) => v > 0 || opts.channels?.[index]?.lanes.has('send'+String.fromCharCode(65+k)) ?
+      `\n          <Send id="${id('s_')}" destination="${busIds[k]}" type="${strip.sendPre?.[k] ? 'pre' : 'post'}"><Volume unit="linear" value="${r4(clamp(v / 100, 0, 1.5))}" /></Send>` : '').join('');
     return list ? '\n        <Sends>' + list + '\n        </Sends>' : '';
   };
   const outOf = strip => busIds[(strip.out || 0) - 1] || masterChId;
 
+  /** @type {string[]} */
   const structure = [];
+  /** @type {string[]} */
   const lanesXml = [];
+  /** @type {string[]} */
   const markersXml = [];
 
   // Master track
-  structure.push(`    <Track id="${id('tr_master_')}" name="Master" contentType="audio" role="master">
+  structure.push(`    <Track id="${id('tr_master_')}" name="Master" contentType="audio">
       <Channel id="${masterChId}" role="master" audioChannels="2" solo="false">
-        <Volume value="${r4(clamp((song.master == null ? 85 : song.master) / 100, 0, 1.5))}" unit="linear" />
-        <Pan value="0.5" unit="normalized" />
         <Mute value="false" />
+        <Pan value="0.5" unit="normalized" />
+        <Volume value="${r4(clamp((song.master == null ? 85 : song.master) / 100, 0, 1.5))}" unit="linear" />
       </Channel>
     </Track>`);
 
@@ -184,9 +192,9 @@ function toXml(song, opts = {}) {
     const fed = tracks.some(t => (t.out || 0) === k + 1) || buses.some(b => (b.out || 0) === k + 1);
     structure.push(`    <Track id="${id('tr_bus_')}" name="${xmlEsc(bus.name || 'Bus ' + (k + 1))}" contentType="audio" color="${HEX_COLOR[Math.max(0, COLORS.indexOf(bus.color))]}">
       <Channel id="${busIds[k]}" role="${fed ? 'submix' : 'effect'}" audioChannels="2" destination="${outOf(bus)}" solo="${bus.solo ? 'true' : 'false'}">
+        <Mute value="${bus.mute ? 'true' : 'false'}" />
+        <Pan value="${panToUnit(bus.pan)}" unit="normalized" />${sendsOf(bus,tracks.length+k)}
         <Volume value="${levelToLinear(bus.level ?? 100)}" unit="linear" />
-        <Pan value="${panToUnit(bus.pan)}" unit="normalized" />
-        <Mute value="${bus.mute ? 'true' : 'false'}" />${sendsOf(bus)}
       </Channel>
     </Track>`);
   });
@@ -200,13 +208,13 @@ function toXml(song, opts = {}) {
     const colIdx = Math.max(0, COLORS.indexOf(tr.color || COLORS[t % 8]));
     const color = HEX_COLOR[colIdx >= 0 ? colIdx : (t % 8)];
     const contentType = isAudio ? 'audio' : 'notes';
-    const role = isAudio ? 'regular' : isDrums ? 'regular' : 'instrument';
+    const role = 'regular';
 
     structure.push(`    <Track id="${trId}" name="${xmlEsc(tr.name || ('Track ' + (t + 1)))}" contentType="${contentType}" color="${color}" loaded="true">
       <Channel id="${chId}" role="${role}" audioChannels="2" destination="${outOf(tr)}" solo="${tr.solo ? 'true' : 'false'}">
+        <Mute value="${tr.mute ? 'true' : 'false'}" />
+        <Pan value="${panToUnit(tr.pan)}" unit="normalized" />${sendsOf(tr,t)}
         <Volume value="${levelToLinear(tr.level)}" unit="linear" />
-        <Pan value="${panToUnit(tr.pan)}" unit="normalized" />
-        <Mute value="${tr.mute ? 'true' : 'false'}" />${sendsOf(tr)}
       </Channel>
     </Track>`);
 
@@ -283,7 +291,7 @@ function toXml(song, opts = {}) {
       const durBeats = r6(a.duration != null ? a.duration : ((a.frames || 48000) / (a.rate || 48000)) * (bpm / 60));
       audioEntries.push({ name: fname, data: a.bytes, store: true });
       clipsXml.push(`          <Clip time="${r6(a.time || 0)}" duration="${durBeats}" name="${xmlEsc(a.name || fname)}" playStart="0">
-            <Audio algorithm="raw" channels="2" duration="${durBeats}" sampleRate="${a.rate || 48000}">
+            <Audio algorithm="raw" channels="2" duration="${(a.frames || 48000)/(a.rate || 48000)}" sampleRate="${a.rate || 48000}">
               <File path="${xmlEsc(fname)}" external="false" />
             </Audio>
           </Clip>`);
@@ -297,6 +305,7 @@ function toXml(song, opts = {}) {
   });
 
   // Tempo automation points
+  /** @type {string[]} */
   const tempoPts = [];
   let slowest = 20, fastest = 300;   // (what the file says its tempo may be)
   const swell = clamp(+(song.swell || 0), -50, 50) / 100, points = (Array.isArray(song.tempo) ? song.tempo : []).map(p => ({ ...p, bar: Math.round(p.bar * 16) / 16 })).sort((a, b) => a.bar - b.bar);
@@ -327,26 +336,35 @@ function toXml(song, opts = {}) {
   }
   if (!tempoPts.length) tempoPts.push(`          <RealPoint time="0" value="${r4(bpm)}" interpolation="hold" />`);
 
+  // Structure begins with master, then returns, then the song tracks.
+  for (const [i,channel] of (opts.channels || []).entries()) {
+    const k = 1 + (i<tracks.length ? buses.length+i : i-tracks.length);
+    const xml = String(structure[k]), track = /<Track id="([^"]+)"/.exec(xml)?.[1];
+    if (track) structure[k]=plugins().project(channel,track,xml,lanesXml,audioEntries,busIds);
+  }
+  const tempoId=id('tp_'), meterId=id('ts_');
   const projectXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Project version="1.0">
   <Application name="STELLATE 88" version="1.0" />
   <Transport>
-    <Tempo id="${id('tp_')}" unit="bpm" value="${r4(bpm)}" min="${slowest}" max="${fastest}" />
-    <TimeSignature id="${id('ts_')}" numerator="${num}" denominator="${den}" />
+    <Tempo id="${tempoId}" unit="bpm" value="${r4(bpm)}" min="${slowest}" max="${fastest}" />
+    <TimeSignature id="${meterId}" numerator="${num}" denominator="${den}" />
   </Transport>
   <Structure>
 ${structure.join('\n')}
   </Structure>
   <Arrangement id="${id('arr_')}">
     <Lanes id="${id('lanes_')}" timeUnit="beats">
-      <TempoAutomation id="${id('ta_')}" unit="bpm" value="${r4(bpm)}" min="${slowest}" max="${fastest}">
-${tempoPts.join('\n')}
-      </TempoAutomation>
-      <TimeSignatureAutomation id="${id('tsa_')}" numerator="${num}" denominator="${den}">
-        <TimeSignaturePoint time="0" numerator="${num}" denominator="${den}" />
-      </TimeSignatureAutomation>
-${markersXml.length ? '      <Markers>\n' + markersXml.join('\n') + '\n      </Markers>\n' : ''}${lanesXml.join('\n')}
+${lanesXml.join('\n')}
     </Lanes>
+${markersXml.length ? '    <Markers>\n' + markersXml.join('\n') + '\n    </Markers>\n' : ''}    <TempoAutomation id="${id('ta_')}" unit="bpm">
+      <Target parameter="${tempoId}" />
+${tempoPts.join('\n')}
+    </TempoAutomation>
+    <TimeSignatureAutomation id="${id('tsa_')}">
+      <Target parameter="${meterId}" />
+      <TimeSignaturePoint time="0" numerator="${num}" denominator="${den}" />
+    </TimeSignatureAutomation>
   </Arrangement>
   <Scenes />
 </Project>
@@ -400,29 +418,41 @@ function restoreGrids(song,grids) {
 async function exportProject(song, opts = {}) {
   const Z = getZip();
   if (!Z) throw new Error('S88Zip is not loaded');
-  const { metadataXml, projectXml, audioEntries, name } = toXml(song, opts);
-  const entries = [
-    { name: 'metadata.xml', data: metadataXml },
-    { name: 'project.xml', data: projectXml },
-    ...gridEntries(song),
-    ...audioEntries,
-  ];
-  const bytes = await Z.writeAsync(entries);
-  return { name, bytes, metadataXml, projectXml, entries: entries.map(e => e.name) };
+  const prepared=await plugins().prepare(song,opts);
+  const {entries,...result}=archiveParts(song,opts,prepared,Z);
+  return {...result,bytes:await Z.writeAsync(entries),entries:entries.map(e=>e.name)};
 }
 
-/** Synchronous export using stored ZIP (great for deterministic unit tests). */
+/** Synchronous export with stored ZIP and pre-rendered audio. */
 function exportProjectSync(song, opts = {}) {
-  const Z = getZip();
+  const Z=getZip();
   if (!Z) throw new Error('S88Zip is not loaded');
-  const { metadataXml, projectXml, audioEntries, name } = toXml(song, opts);
+  const {entries,...result}=archiveParts(song,opts,plugins().prepareSync(song,opts),Z);
+  return {...result,bytes:Z.write(entries),entries:entries.map(e=>e.name)};
+}
+
+/** @param {Song} song @param {{from?:number,to?:number}} opts
+ * @param {ReturnType<typeof import('./plugins.js').prepareSync>} prepared @param {NonNullable<ReturnType<typeof getZip>>} Z */
+function archiveParts(song,opts,prepared,Z) {
+  if (prepared.mode==='native') prepared.left.push('This format leaves instrument and effect choices to the receiving program.');
+  const { metadataXml, projectXml, audioEntries, name } = toXml({...song,tempo:prepared.tempo,tracks:prepared.tracks,buses:prepared.buses}, {...opts,...prepared});
   const entries = [
     { name: 'metadata.xml', data: metadataXml },
     { name: 'project.xml', data: projectXml },
     ...gridEntries(song),
     ...audioEntries,
   ];
-  return { name, bytes: Z.write(entries), metadataXml, projectXml, entries: entries.map(e => e.name) };
+  // A full unedited export can also recover document-only details (pattern
+  // sharing, notation, inactive layers). Never overwrite later host edits.
+  if (prepared.mode==='plugins' && !opts.from && (opts.to==null || opts.to===song.sections?.reduce((/** @type {number} */ n,/** @type {Section} */ s)=>n+(s.bars||4)*(s.repeat||1),0)) &&
+      song.tracks.every((/** @type {Track} */ tr)=>tr.patch || tr.kit || tr.mode===4)) {
+    const data=JSON.stringify({song,xml:Z.crc32(new TextEncoder().encode(projectXml)),
+      states:audioEntries.filter((/** @type {{name:string}} */ e)=>e.name.startsWith('plugins/')).map((/** @type {{name:string,data:Uint8Array}} */ e)=>[e.name,Z.crc32(e.data)])});
+    if (new TextEncoder().encode(data).length<=32<<20) entries.push({name:'stellate/source.json',data});
+    else prepared.left.push('The source song exceeds 32 MiB. Import will use the set and device states.');
+  }
+  if (prepared.left.length) entries.push({name:'Report.txt',data:prepared.left.join('\n')});
+  return { name, left:prepared.left, metadataXml, projectXml, entries };
 }
 
 // ======================================================================= importer
@@ -444,14 +474,14 @@ function parseProjectXml(projectXml, metadataXml = '') {
 
   const arr = child(proj, 'Arrangement');
   const rootLanes = arr ? child(arr, 'Lanes') : null;
-  const ta = rootLanes ? child(rootLanes, 'TempoAutomation') : null;
+  const ta = child(arr,'TempoAutomation') || child(rootLanes,'TempoAutomation');
   const tempos = kids(ta, 'RealPoint').map(p => ({
     bar: r4(attrNum(p, 'time', 0) / beatsPerBar),
     bpm: bpmIn(attrNum(p, 'value', bpm)),
     to: p.attrs.interpolation === 'linear' ? 'LINE' : 'HOLD',
   })).sort((a, b) => a.bar - b.bar);
 
-  const markersNode = rootLanes ? child(rootLanes, 'Markers') : null;
+  const markersNode = child(arr,'Markers') || child(rootLanes,'Markers');
   const markers = kids(markersNode, 'Marker').map(m => ({
     time: attrNum(m, 'time', 0),
     name: String(m.attrs.name || 'Section').slice(0, 24),
@@ -462,10 +492,14 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const rawTracks = kids(struct, 'Track');
   const sendChannels = [];
   const regularTracks = [];
+  let master=85;
   for (const t of rawTracks) {
     const ch = child(t, 'Channel');
     const role = (ch && ch.attrs.role) || t.attrs.role || 'regular';
-    if (role === 'master') continue;
+    if (role === 'master') {
+      master=linearToLevel(attrNum(child(ch,'Volume'),'value',.85));
+      continue;
+    }
     if ((role === 'effect' || role === 'submix') && sendChannels.length < 16) { sendChannels.push({ track: t, ch }); continue; }
     regularTracks.push({ track: t, ch });
   }
@@ -493,7 +527,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
     const sends = sendChannels.map(() => 0), sendPre = sends.slice();
     for (const s of kids(el, 'Send')) {
       const k = sendIndexById.get(s.attrs.destination);
-      if (k != null) { sends[k] = clamp(Math.round(attrNum(s, 'volume', 0) * 100), 0, 100); sendPre[k] = s.attrs.type === 'pre' ? 1 : 0; }
+      if (k != null) { sends[k] = clamp(Math.round(attrNum(child(s,'Volume'),'value',attrNum(s, 'volume', 0)) * 100), 0, 100); sendPre[k] = s.attrs.type === 'pre' ? 1 : 0; }
     }
     return { sends, sendPre };
   };
@@ -635,6 +669,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
 
   const song = {
     name: name.slice(0, 24),
+    master,
     bpm: tempos.length && tempos[0].bar === 0 ? tempos[0].bpm : bpm,
     key: 0,
     scale: 'MAJOR',
@@ -653,7 +688,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
     sections: sections.length,
     notes: tracksOut.reduce((a, t) => a + t._notesCount, 0),
     parts: tracksOut.map(t => ({ name: t.name, sound: t.mode === 4 ? 'Audio' : t.mode === 3 ? 'Drum kit' : 'Synth', notes: t._notesCount })),
-    left: audioRefs.length ? [audioRefs.length + ' audio clip reference(s) found inside DAWproject'] : [],
+    left: audioRefs.length ? [audioRefs.length + ' audio clip reference(s) found in .dawproject'] : [],
   };
   return { song, report, audioRefs };
 }
@@ -679,6 +714,15 @@ async function importProject(bytes) {
     const b = await archive.get(ref.path);
     if (b) audioFiles.push({ ...ref, bytes: b });
   }
+  await plugins().restore(parseXml(projectXml),song,archive.get);
+  const source=await archive.get('stellate/source.json',32<<20);
+  if (source) {
+    const saved=JSON.parse(dec.decode(source));
+    if (saved.xml===Z.crc32(pBytes) && Array.isArray(saved.song?.tracks) &&
+        saved.states.every((/** @type {[string,number]} */ [key,crc])=>Z.crc32(files.get(key) || new Uint8Array())===crc && files.has(key)))
+      return {song:plugins().restoreOwnership(saved.song),report,audioFiles,files};
+  }
+  plugins().restoreOwnership(song);
   const migrated = root.S88Schema && typeof root.S88Schema.migrate === 'function' ? root.S88Schema.migrate(song) : song;
   return { song: migrated, report, audioFiles, files };
 }

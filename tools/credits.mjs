@@ -92,6 +92,19 @@ export function pluginCredits(root = ROOT) {
         path: rel,
         text: fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n').trimEnd(),
       }));
+      const template = 'Copyright [yyyy] [name of copyright owner]';
+      let notice = e.notice;
+      if (notice && texts[0]?.text.includes(template)) {
+        texts[0].text = texts[0].text.replace(template, notice);
+        notice = '';
+      }
+      if (e.noticeEnd) {
+        const header=texts[0];
+        if (!header) throw Error(e.id);
+        const end=header.text.indexOf(e.noticeEnd);
+        if (end<100) throw Error('Missing notice in '+header.path);
+        header.text=header.text.slice(0,end+e.noticeEnd.length).replace(/#ifndef$/, '').trimEnd();
+      }
       return {
         id: e.id,
         name: e.name,
@@ -102,7 +115,7 @@ export function pluginCredits(root = ROOT) {
         files: e.files || [],
         text: e.text,
         texts,
-        licenseText: texts.map(t => t.text).join('\n\n'),
+        licenseText: [notice,...texts.map(t => t.text)].filter(Boolean).join('\n\n'),
       };
     });
 }
@@ -333,7 +346,7 @@ export function renderHandbookBlock(entries) {
     '',
     table('Browser and interface', browser),
     table('Engine and plug-ins', engine),
-    'The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-ins are open source too. They ship under JUCE’s open source license, AGPL 3.0, which then covers each built plug-in as a whole. Stellate’s own code in them stays MIT.',
+    'The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The optional studio and legacy builds have separate dependencies.',
     '',
     table('Wind measurements', entries.filter((/** @type {{ recording?: boolean }} */ e) => e.recording)),
     table('Build, documentation and training', build),

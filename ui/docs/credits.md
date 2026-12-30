@@ -16,9 +16,13 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [Verstable](https://github.com/JacksonAllan/Verstable) by Jackson L. Allan (MIT). Supplies hash tables bundled inside Box3D.
 - [qsort.h](https://github.com/svpv/qsort) by Alexey Tourbin (MIT). Supplies an inline quicksort macro bundled inside Box3D.
 - [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) by Carnegie Mellon University (BSD-2-Clause). Looks up English pronunciations for singing and speech voices.
-- [CLAP](https://github.com/free-audio/clap) by Alexandre Bique and contributors (MIT). Provides C headers for hosting CLAP audio plug-ins.
-- [MTS-ESP](https://github.com/ODDSound/MTS-ESP) by ODDSound Ltd. (0BSD). Connects native plug-ins to an installed dynamic tuning service.
-- [JUCE](https://github.com/juce-framework/JUCE) by Raw Material Software Ltd. (AGPL-3.0-only). Packages the native engine as VST3, Audio Unit, and standalone plug-ins.
+- [CLAP](https://github.com/free-audio/clap) by Alexandre Bique and contributors (MIT). Defines the interface between the plug-ins and their host.
+- [clap-wrapper](https://github.com/free-audio/clap-wrapper) by defiantnerd and contributors (MIT). Adapts the CLAP processor for VST3, Audio Unit and the standalone app.
+- [VST3 SDK](https://github.com/steinbergmedia/vst3sdk) by Steinberg Media Technologies GmbH (MIT). Defines the VST3 interfaces and component format.
+- [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) by Apple Inc. (Apache-2.0). Provides the base classes for Audio Units.
+- [fmt](https://github.com/fmtlib/fmt) by Victor Zverovich (MIT). Formats text in the wrapper.
+- [PSL](https://github.com/free-audio/clap-wrapper) by PreSonus Software Ltd. (Public domain). Declares the gain reduction interface.
+- [ARA declarations](https://github.com/Celemony/ARA_API) by Celemony Software GmbH (Apache-2.0). Defines the wrapper’s extension interfaces.
 
 ## Wind measurements
 
@@ -62,6 +66,8 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 
 ## What builds it
 
+- [MTS-ESP](https://github.com/ODDSound/MTS-ESP) by ODDSound Ltd. (0BSD). Provides optional dynamic tuning declarations.
+- [JUCE](https://github.com/juce-framework/JUCE) by Raw Material Software Ltd. (AGPL-3.0-only). Supports the optional studio apps and legacy comparison build.
 - [Tonal (@tonaljs/interval)](https://github.com/tonaljs/tonal) by Dani Gómez (MIT). Generates musical interval tables for the scripting language.
 - [TypeScript](https://www.typescriptlang.org/) by Microsoft Corporation (Apache-2.0). Type-checks scripts and extracts API declarations for the handbook.
 - [Rolldown](https://rolldown.rs/) by Rolldown Team (MIT). Parses, minifies, and bundles JavaScript for the web build.

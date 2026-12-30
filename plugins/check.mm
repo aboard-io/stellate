@@ -1,5 +1,5 @@
 // Does each built plug-in work as a host uses it? This opens a .vst3 where it was built, and installs nothing.
-//   PluginCheck PLUGIN.vst3 [more ...] [--picture FOLDER] [--wav FOLDER]
+//   PluginCheck PLUGIN.vst3 [more ...] [--picture FOLDER] [--wav FOLDER] [--float FOLDER]
 // For each: every preset sounds, and no two sound the same; its state put into a new one gives the same sound; every parameter is heard
 // in one preset at least (a warning: a knob may wait on another); an effect with nothing going in says nothing, and one with its mix at 0 lets the input
 // through unchanged, exactly as late as it says. Then as a music program treats it while it plays, on a thread of its own: blocks longer
@@ -20,33 +20,7 @@ constexpr int BLOCK = 512;
 using Sound = juce::AudioBuffer<float>;
 
 juce::String kindOf(const juce::PluginDescription& d) { return d.isInstrument ? "instrument" : "effect"; }
-/** SECONDS of it: a phrase for an instrument, a chord of saws broken off half way for an effect (or silence) */
-Sound render(juce::AudioPluginInstance& p, double seconds, bool effect, bool quiet = false, Sound* fed = nullptr) {
-    const int n = int(seconds * RATE) / BLOCK * BLOCK;
-    Sound out(2, n), block(2, BLOCK);
-    if (fed) fed->setSize(2, n);
-    static const int notes[] = { 36, 48, 55, 60 };
-    for (int at = 0; at < n; at += BLOCK) {
-        block.clear();
-        juce::MidiBuffer midi;
-        if (effect && !quiet) for (int i = 0; i < BLOCK; ++i) {
-            const double t = double(at + i) / RATE, gate = t < seconds * 0.5 ? std::min(1., std::fmod(t, 0.5) < 0.3 ? 1. : 0.) : 0;
-            double v = 0; for (double f : { 110., 164.8, 277.2 }) v += std::fmod(t * f, 1.) * 2 - 1;
-            block.setSample(0, i, float(v * gate * 0.08)); block.setSample(1, i, float(v * gate * 0.07));
-        }
-        const bool drums = p.getName().endsWith("Machine"); // (sixteen pads, one after another; or four notes, the last struck hard)
-        if (!effect && !quiet) for (int k = 0; k < (drums ? 16 : 4); ++k) {
-            const double when = 0.02 + (drums ? 0.1 : 0.3) * k; const int note = drums ? 36 + k : notes[k];
-            const int on = int(when * RATE), off = int((when + 0.5) * RATE);
-            if (on >= at && on < at + BLOCK) midi.addEvent(juce::MidiMessage::noteOn(1, note, juce::uint8(k % 4 == 3 ? 124 : 96)), on - at);
-            if (off >= at && off < at + BLOCK) midi.addEvent(juce::MidiMessage::noteOff(1, note), off - at);
-        }
-        if (fed) for (int c = 0; c < 2; ++c) fed->copyFrom(c, at, block, c, 0, BLOCK);
-        p.processBlock(block, midi);
-        for (int c = 0; c < 2; ++c) out.copyFrom(c, at, block, c, 0, BLOCK);
-    }
-    return out;
-}
+#include "CheckPhrase.h"
 double level(const Sound& s) { double e = 0; for (int c = 0; c < 2; ++c) for (int i = 0; i < s.getNumSamples(); ++i) e += double(s.getSample(c, i)) * s.getSample(c, i); return std::sqrt(e / (2. * s.getNumSamples())); }
 bool finite(const Sound& s) { for (int c = 0; c < 2; ++c) for (int i = 0; i < s.getNumSamples(); ++i) if (!std::isfinite(s.getSample(c, i))) return false; return true; }
 /** how far apart two sounds are, as a part of the louder: 0 the same */
@@ -55,7 +29,7 @@ double dB(double v) { return 20 * std::log10(std::max(v, 1e-9)); }
 
 struct Check {
     juce::AudioPluginFormatManager formats;
-    juce::File pictures, wavs;
+    juce::File pictures, wavs, floats;
     bool bad = false;
     juce::PluginDescription what;
     std::unique_ptr<juce::AudioPluginInstance> fresh() {
@@ -219,14 +193,18 @@ struct Check {
     double loose = .02; // (how far apart two takes of the same may be)
 
     /** an Audio Unit where it was built, known to this program alone: the system need not have it installed */
-    static juce::String registered(const juce::File& file) {
-        NSBundle* b = [NSBundle bundleWithPath:@(file.getFullPathName().toRawUTF8())]; NSDictionary* c = [b.infoDictionary[@"AudioComponents"] firstObject];
+    static juce::String registered(NSBundle* b, NSDictionary* c) {
         if (c == nil || ![b load]) return {};
         auto* make = reinterpret_cast<AudioComponentFactoryFunction>(CFBundleGetFunctionPointerForName((__bridge CFBundleRef) CFBridgingRelease(CFBundleCreate(nullptr, (__bridge CFURLRef) b.bundleURL)), (__bridge CFStringRef) c[@"factoryFunction"]));
         if (make == nullptr) return {};
         const auto code = [](NSString* t) { OSType v = 0; for (NSUInteger i = 0; i < 4; ++i) v = v << 8 | OSType([t characterAtIndex:i]); return v; };
         const AudioComponentDescription d { code(c[@"type"]), code(c[@"subtype"]), code(c[@"manufacturer"]), 0, 0 };
-        AudioComponentRegister(&d, (__bridge CFStringRef) c[@"name"], UInt32([c[@"version"] unsignedIntValue]), make);
+        auto component = AudioComponentRegister(&d, (__bridge CFStringRef) c[@"name"],
+                                                UInt32([c[@"version"] unsignedIntValue]), make);
+        if (!component || !AudioComponentFindNext(nullptr, &d)) {
+            std::cerr << "Cannot register or find the local Audio Unit\n";
+            return {};
+        }
         const auto s = [](NSString* t) { return juce::String::fromUTF8([t UTF8String]); };
         return "AudioUnit:" + juce::String([c[@"type"] isEqualToString:@"aumu"] ? "Synths/" : "Effects/") + s(c[@"type"]) + "," + s(c[@"subtype"]) + "," + s(c[@"manufacturer"]);
     }
@@ -252,14 +230,32 @@ struct Check {
     }
 
     void run(const juce::File& file) {
+        if (file.hasFileExtension("component")) {
+            NSBundle* b = [NSBundle bundleWithPath:@(file.getFullPathName().toRawUTF8())];
+            NSArray* units = b.infoDictionary[@"AudioComponents"];
+            if (!units.count) wrong("no Audio Units");
+            for (NSDictionary* c in units) scan(registered(b, c));
+        } else scan(file.getFullPathName());
+    }
+    void scan(const juce::String& name) {
         juce::OwnedArray<juce::PluginDescription> found;
-        const juce::String name = file.hasFileExtension("component") ? registered(file) : file.getFullPathName();
         for (auto* f : formats.getFormats()) if (f->fileMightContainThisPluginType(name)) f->findAllTypesForFile(found, name);
-        std::cout << file.getFileNameWithoutExtension() << "\n";
         if (found.isEmpty()) { wrong("it does not open"); return; }
-        what = *found[0];
+        for (const auto* type : found) checkType(*type);
+    }
+    void checkType(const juce::PluginDescription& type) {
+        what = type;
+        std::cout << what.name << "\n";
         auto p = fresh(); if (!p) { wrong("it does not open"); return; }
         const bool effect = !what.isInstrument;
+        if (floats != juce::File()) {
+            juce::StringArray ids;
+            for (int i = 0; i < p->getParameters().size(); ++i)
+                ids.add(p->getHostedParameter(i)->getParameterID());
+            ids.sort(false);
+            if (!floats.getChildFile(what.name + ".ids").replaceWithText(ids.joinIntoString("\n")))
+                wrong("Cannot save parameter IDs");
+        }
         const int n = p->getNumPrograms();
         std::cout << "  " << kindOf(what) << ", version " << what.version << ", " << p->getParameters().size() << " parameters, " << n << " presets\n";
         const double secs = 3;
@@ -269,6 +265,9 @@ struct Check {
             auto q = fresh(); q->setCurrentProgram(i); render(*q, 0.1, false, true);
             juce::MemoryBlock st; q->getStateInformation(st);
             auto a = at(st); sounds.push_back(render(*a, secs, effect)); states.push_back(st);
+            if (floats != juce::File()) {
+                if (!writeFloats(floats, what.name, i, sounds.back())) wrong("Cannot save samples");
+            }
             const double v = level(sounds.back()); lo = std::min(lo, v); hi = std::max(hi, v);
             const juce::String name = q->getProgramName(i);
             if (!finite(sounds.back())) wrong(name + " is not a number"); else if (v < 0.0005) wrong(name + " is silent (" + juce::String(dB(v), 1) + " dB)");
@@ -323,6 +322,10 @@ int main(int argc, char* argv[]) {
     for (int i = 1; i < argc; ++i) {
         const juce::String a = juce::String::fromUTF8(argv[i]);
         if (a == "--picture" && i + 1 < argc) { c.pictures = juce::File(juce::String::fromUTF8(argv[++i])); c.pictures.createDirectory(); }
+        else if (a == "--float" && i + 1 < argc) {
+            c.floats = juce::File(juce::String::fromUTF8(argv[++i]));
+            c.floats.createDirectory();
+        }
         else if (a == "--wav" && i + 1 < argc) { c.wavs = juce::File(juce::String::fromUTF8(argv[++i])); c.wavs.createDirectory(); }
         else files.add(juce::File::getCurrentWorkingDirectory().getChildFile(a));
     }

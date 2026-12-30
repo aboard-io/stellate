@@ -159,6 +159,11 @@ Start with the action a person needs to take. Give it a name and a keyboard path
 
 - [Apply the interface rules](../HIG.md)
 - [Review an instrument or effect](../PLUGIN-STANDARD.md)
+- [Build the native plug-ins](../JUCE-FREE.md)
+- [Check the native bundles](../JUCE-FREE-CHECKS.md)
+- [Review the second round of native checks](../JUCE-FREE-ROUND2.md)
+- [Play a Lab in another program](../LAB-PLUGINS.md)
+- [Exchange sets with Stellate devices](../PLUGIN-SETS.md)
 - [Use Stellate without sight](../ACCESSIBLE.md)
 - [Lay out a control](../GRID.md)
 - [Map a hardware controller](../CONTROLS.md)

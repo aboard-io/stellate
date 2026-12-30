@@ -116,7 +116,7 @@ function balancedAt(xml, from) {
 }
 
 /** The whole text of the first `<tag …>` element at or after `from`. */
-function elementAfter(xml, tag, from = 0) {
+function elementAfter(/** @type {string} */ xml, /** @type {string} */ tag, from = 0) {
   const open = new RegExp("<" + tag + "(?=[\\s/>])", "g");
   open.lastIndex = from;
   const m = open.exec(xml);
@@ -895,6 +895,7 @@ function paceView(boxes) {
 
 const ringOf = () => root.S88Ring || (typeof require === 'function' ? require('./ring.js') : null);
 function alsFromScore(donorXml, score, opts = {}) {
+  const set=Reflect.get(opts,'set'), files=Reflect.get(opts,'files');
   const all = !!opts.all;
   // the drum-rack track XML, when the caller has one to give (export/drumrack.js)
   const rack = opts.drumRack || null;
@@ -905,6 +906,7 @@ function alsFromScore(donorXml, score, opts = {}) {
   // through the kernel it already shims — score-node.mjs loadScore)
   const sigM = /^(\d+)\/(\d+)$/.exec(opts.timesig || score.meterAbc || "");
   const sig = sigM ? [+sigM[1], +sigM[2]] : null;
+  /** @type {string[]} */
   const notes = [];                                   // what the run did, for the CLI to print
 
   const boxes = all ? score.boxes : score.boxes.slice(0, 1);
@@ -932,10 +934,11 @@ function alsFromScore(donorXml, score, opts = {}) {
 
   // The lanes, in one order for the whole song, so track N is the same voice in
   // every box.
-  const laneNames = [];
+  /** @type {string[]} */
+  const laneNames = set ? set.tracks.map((/** @type {Track} */ _,/** @type {number} */ i)=>'t'+i) : [];
   for (const b of boxes) for (const l of (all ? b.lanes : b.lanes.slice(0, 1)))
     if (!laneNames.includes(l.name)) laneNames.push(l.name);
-  if (!laneNames.length) throw new Error("the score has no notes to export");
+  if (!laneNames.length && !files?.audio.length) throw new Error("the score has no notes to export");
 
   let nextId = donor.nextPointeeId;
   const next = () => nextId++;
@@ -1034,7 +1037,13 @@ function alsFromScore(donorXml, score, opts = {}) {
     sound.notes.push("a cell's tone offset (darker/brighter) is a per-voice high " +
       "shelf and stays on the engine — the donor has no per-band automation target");
 
-  const trackXml = laneNames.map((laneName) => {
+  const host={elementAfter,renumber,setStrip,automationEnvelope,putEnvelopes};
+  const trackXml = laneNames.map((laneName,index) => {
+    if (set && set.tracks[index].mode===4) {
+      const audio=set.api.audioTrack(set.template,set.audio.find((/** @type {{track:number}} */ a)=>a.track===index),songEnd,clipId++);
+      const track=renumber(audio,next).replace(/^<AudioTrack Id="\d+"/,'<AudioTrack Id="'+(trackId++)+'"');
+      return set.api.decorate(growSlots(track,Math.max(donor.nScenes,boxes.length)),set.channels[index],set.tracks[index],set.buses,next,sound,host);
+    }
     const info = laneInfoOf(boxes, laneName);
     const isDrums = laneName === "drums";
     const donorName = donorFor(isDrums ? "drums" : info.chair, info.instr);
@@ -1097,6 +1106,7 @@ function alsFromScore(donorXml, score, opts = {}) {
     t = putArrangementClips(t, whole.map((c) => midiClip(tpl, { name: c.name, beats: c.len, time: c.at, id: c.id,
       notes: c.notes.map((n) => ({ ...n, beat: rings ? n.at - c.at : n.beat })), arrangement: true, sig, color })));
 
+    if (set) return set.api.decorate(t,set.channels[index],set.tracks[index],set.buses,next,sound,host);
     /* ---- P3a: THE CHAIR'S TONE ONTO THE DONOR INSTRUMENT ---------------
        Paul, 2026-08-31, of the round before this one: "you're choosing
        instruments but just giving them default settings." donorFor() answered
@@ -1499,6 +1509,29 @@ function alsFromScore(donorXml, score, opts = {}) {
      Donor tracks keep their places; ours land after the last of them and
      before A-Reverb, where a track Live added itself would go. */
   const tracksEl = elementAfter(out, "Tracks");
+  if (set) {
+    const template=elementAfter(donorXml,'ReturnTrack')?.text;
+    if (!tracksEl || !template) throw Error('Missing track template');
+    for (const [i,b] of set.buses.entries()) {
+      const track=renumber(template,next).replace(/^<ReturnTrack Id="\d+"/,'<ReturnTrack Id="'+(1000+i)+'"');
+      trackXml.push(set.api.decorate(growSlots(track,boxes.length),set.channels[laneNames.length+i],b,set.buses,next,sound,host));
+    }
+    const main=elementAfter(out,'MainTrack');
+    if (main) out=out.replace(main.text,()=>setStrip(main.text,{},(set.master??85)/100));
+    const pre=set.buses.map((/** @type {Bus} */ _,/** @type {number} */ i)=>'<SendPreBool Id="'+i+'" Value="'+set.tracks.some((/** @type {Bus} */ t)=>t.sendPre?.[i])+'" />');
+    out=out.slice(0,tracksEl.start)+'<Tracks>'+trackXml.join('')+'</Tracks>'+out.slice(tracksEl.end);
+    out=out.replace(/<SendsPre>[\s\S]*?<\/SendsPre>/,'<SendsPre>'+pre.join('')+'</SendsPre>');
+    out=out.replace(/<NextPointeeId Value="\d+" \/>/,'<NextPointeeId Value="'+nextId+'" />');
+    return {xml:out,tracks:laneNames.length,clips:clipId-1,notes,sound};
+  }
+  // In the receiving program's device mode keep its two return channels.
+  if (files) for (const [i,tr] of files.tracks.entries()) {
+    if (tr.mode!==4) continue;
+    const take=files.audio.find((/** @type {{track:number}} */ a)=>a.track===i);
+    const audio=files.api.audioTrack(files.template,take,songEnd,clipId++);
+    const track=renumber(audio,next).replace(/^<AudioTrack Id="\d+"/,'<AudioTrack Id="'+(trackId++)+'"');
+    trackXml.push(files.api.decorate(growSlots(track,boxes.length),files.channels[i],tr,[{},{}],next,sound,host));
+  }
   const firstRet = out.indexOf("<ReturnTrack ", tracksEl.start);
   const at = (firstRet !== -1 && firstRet < tracksEl.end)
     ? out.lastIndexOf("\n", firstRet) + 1
@@ -1530,7 +1563,7 @@ function alsFromScore(donorXml, score, opts = {}) {
   // is telling you the record composed no automation, which is different from
   // a run that reports nothing at all — and it is what als-gate.js gate E
   // checks its own counts against.
-  return { xml: out, tracks: laneNames.length, clips: clipId - 1, notes, sound };
+  return { xml: out, tracks: trackXml.length, clips: clipId - 1, notes, sound };
 }
 
 const laneInfoOf = (boxes, laneName) => {
