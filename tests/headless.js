@@ -44,6 +44,18 @@ function boot(opts = {}) {
   // ---------------------------------------------------------------- the fake plugin
   /** @type {HeadlessSaved} */
   const saved = { songs: new Map(), presets: {} };
+  const mockPlugins = [
+    { pluginId: 'mock://synth', name: 'Mock Synth', vendor: 'STELLATE', format: 'VST3', isInstrument: 1, bundlePath: '/Library/Audio/Plug-Ins/VST3/MockSynth.vst3', latencySamples: 64, state: 'Live', stateRef: 'sha256:' + '1'.repeat(64) },
+    { pluginId: 'mock://effect', name: 'Mock Chorus', vendor: 'STELLATE', format: 'AU', isInstrument: 0, bundlePath: '/Library/Audio/Plug-Ins/Components/MockChorus.component', latencySamples: 128, state: 'Live', stateRef: 'sha256:' + '2'.repeat(64) },
+  ];
+  const mockParams = (/** @type {string} */ slotId) => [
+    { id: 101, name: 'Cutoff', min: 0, max: 1, default: 0.5, value: 0.5, unit: 'Hz', steps: 0, automatable: true, displayText: '1.2 kHz' },
+    { id: 102, name: 'Resonance', min: 0, max: 1, default: 0.25, value: 0.25, unit: '%', steps: 0, automatable: true, displayText: '25%' },
+    { id: 103, name: 'Mix', min: 0, max: 1, default: 1.0, value: 1.0, unit: '%', steps: 0, automatable: true, displayText: '100%' },
+    { id: 104, name: 'Slot', min: 0, max: 1, default: 0.0, value: 0.0, unit: '', steps: 4, automatable: false, displayText: slotId },
+  ];
+  const mockSlots = new Map();
+  let mockTakeId = 900;
   const meta = JSON.parse(fs.readFileSync(R + 'samples.json'));
   // the words (spec 21.x) come from the real engine, as WebAssembly: the dictionary, the rules, the syllables, on the
   // song the screen has (sent when it has changed). Until it has started, the model's own sketch stands in
@@ -72,7 +84,35 @@ function boot(opts = {}) {
     if (cmd === 'setSong') { songsSent.push(calls[calls.length - 1]); if (songsSent.length > 20) { const old = songsSent.shift(); old[1] = '(dropped)'; } }
     if (H.replyOverride) { const v = H.replyOverride(cmd, args); if (v !== undefined) return v; }
     switch (cmd) {
-      case 'settings': return { follow: true, syncToHost: true, selected: 0, mode: 'PATTERN', rec: false, metro: false, quant: 100, plugin: true, songVersion: 5 };
+      case 'settings': return { follow: true, syncToHost: true, selected: 0, mode: 'PATTERN', rec: false, metro: false, quant: 100, plugin: true, hosting: !!opts.hosting, exportAudio: !!opts.hosting, songVersion: 5 };
+      case 'host.scanPlugins': return mockPlugins.map(p => ({ ...p }));
+      case 'host.listPlugins': return mockPlugins.map(p => ({ ...p }));
+      case 'host.loadPlugin': {
+        const req = args[0] || {};
+        const sid = req.slotId || 'default';
+        mockSlots.set(sid, { ...req, state: 'Live' });
+        return { ok: true, slotId: sid, ...req, state: 'Live', stateRef: req.stateRef || ('sha256:' + '3'.repeat(64)), params: mockParams(sid) };
+      }
+      case 'host.getParams': return mockParams((args[0] && args[0].slotId) || String(args[0] || 'default'));
+      case 'host.openEditor': return { ok: true, slotId: args[0]?.slotId || '' };
+      case 'host.closeEditor': return { ok: true };
+      case 'host.reloadPlugin': {
+        const sid = args[0]?.slotId || String(args[0] || '');
+        const s = mockSlots.get(sid);
+        if (s) s.state = 'Live';
+        return { ok: true, slotId: sid, state: 'Live' };
+      }
+      case 'host.freezeSlot': {
+        const t = args[0]?.track | 0, sl = args[0]?.slot | 0;
+        const id = ++mockTakeId;
+        return { ok: true, track: t, slot: sl, frozenMediaId: id, frozenHash: 'sha256:' + String(id).padStart(64, '0'), frames: 48000, sampleRate: 48000 };
+      }
+      case 'host.freezeTrack': {
+        const t = args[0]?.track | 0;
+        const id = ++mockTakeId;
+        return { ok: true, track: t, frozenMediaId: id, frozenHash: 'sha256:' + String(id).padStart(64, '0'), frames: 48000, sampleRate: 48000 };
+      }
+      case 'host.exportAudio': return { ok: true, name: 'MOCK.wav', files: ['MOCK.wav'], frames: 48000, sampleRate: 48000 };
       case 'getPageSong': return 'null'; // (the host kept no song of the page's)
       case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
       case 'getSamples': return eng && engCall(cmd,[]).some((/** @type {{ user?: boolean }} */ s)=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));

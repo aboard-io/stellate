@@ -356,6 +356,12 @@ async function putOn(e, t, at) {
         { name: e.name }));
       return true;
     }
+    if (e.plugin) {
+      const role = e.plugin.isInstrument ? 'instrument' : 'effect';
+      if (C.exec('plugin.load', { t, role, plugin: e.plugin }) === false) return false;
+      g.say(msg('browse-is-on', { name: e.name, track: g.nice(tr.name) }));
+      return true;
+    }
     if (e.shelf === 'commands') return carryOut(e.src, t, e.told);
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
     // (a room to begin with is gone into)
@@ -425,6 +431,25 @@ async function make() {
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
   await mine(add);
+  if (M.hosting && M.host && typeof M.host.listPlugins === 'function') {
+    const listed = await M.host.listPlugins().catch(() => []);
+    for (const p of Array.isArray(listed) ? listed : []) {
+      if (!p || p.blacklisted) continue;
+      const shelf = p.isInstrument ? 'sounds' : 'effects';
+      const id = 'plugin:' + (p.format || 'CLAP') + ':' + (p.pluginId || p.name);
+      add(shelf, 'Plug-ins', {
+        id,
+        name: p.name || p.pluginId || 'Plugin',
+        says: [p.vendor, p.format].filter(Boolean).join(' · '),
+        about: [p.vendor, p.format, p.isInstrument ? 'Instrument' : 'Effect'].filter(Boolean).join(' '),
+        icon: p.isInstrument ? 'synth:RACK' : 'fx:EXT HW',
+        plugin: p,
+        hear: false,
+        use: true,
+        verb: msg('browse-use'),
+      });
+    }
+  }
   for (const lab of Sh.effectLabs(scripts)) {
     const name = Sh.nice(lab.name), id = 'inserts:' + lab.id;
     const item = { id, kind: 'inserts', lab: lab.makes, name, phrase: 'chord', home: 60 };

@@ -1499,14 +1499,29 @@ const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /
   try { const r = await call(cmd, arg); return r == null ? fallback : r; }
   catch (e) { return fallback; }
 };
-M.hosting = false; // (a loaded plug-in is not joined to the engine yet, nor are the buses, cues and hardware inserts of the patchbay: until they are, the page has no way in to them)
+const pluginListeners = new Set();
+if (juce) {
+  juce.addEventListener('s88plugin', (/** @type {any} */ raw) => {
+    let ev = raw;
+    if (typeof raw === 'string') { try { ev = JSON.parse(raw); } catch { return; } }
+    if (!ev) return;
+    for (const fn of pluginListeners) { try { fn(ev); } catch (e) { log.error('s88plugin listener', e); } }
+  });
+}
+M.hosting = false; // driven by native host capability flag in settings (Mac standalone enables hosting)
 M.host = {
+  canExportAudio: false,
+  onEvent: (/** @type {(ev: any) => void} */ fn) => { pluginListeners.add(fn); return () => pluginListeners.delete(fn); },
   scanPlugins: (/** @type {string[]} */ dirs = []) => safeHostCall('host.scanPlugins', { dirs }, []),
   listPlugins: () => safeHostCall('host.listPlugins', null, []),
   loadPlugin: (/** @type {any} */ spec) => safeHostCall('host.loadPlugin', spec, { ok: false, state: spec && spec.frozenMediaId ? 'Frozen' : 'Missing', error: 'Native plugin host unavailable in browser' }),
+  getParams: (/** @type {string} */ slotId) => safeHostCall('host.getParams', { slotId }, []),
   openEditor: (/** @type {string} */ slotId) => safeHostCall('host.openEditor', { slotId }, { ok: false, error: 'Native editor unavailable in browser' }),
+  closeEditor: (/** @type {string} */ slotId) => safeHostCall('host.closeEditor', { slotId }, { ok: true }),
   reloadPlugin: (/** @type {string} */ slotId) => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: 'Native worker unavailable in browser' }),
+  freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot) => safeHostCall('host.freezeSlot', { track, slot }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
   freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
+  exportAudio: (/** @type {any} */ opts) => safeHostCall('host.exportAudio', opts || {}, { ok: false, error: 'Native offline export unavailable in browser' }),
 };
 M.io = {
   devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
@@ -1845,6 +1860,8 @@ M.ready = (async () => {
     T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;
     if (settings.sampleRate) rate = settings.sampleRate;
     M.pluginSettings = settings;
+    M.hosting = !!settings.hosting;
+    M.host.canExportAudio = !!settings.exportAudio;
     pdcOn = settings.pdc !== false;
     try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
     if ((settings.songVersion | 0) < 5) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 5', 'update the plugin');

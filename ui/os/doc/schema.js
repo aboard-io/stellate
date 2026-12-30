@@ -144,11 +144,14 @@ function build(M) {
     levels: motion, splits: motion, rate: num(0, 20, 1),
     levelDepth: num(-100, 100, 0), splitDepth: num(-100, 100, 0)
   }), 0, 54);
+  const pluginMacroBind = obj({ paramId: int(0, 0xFFFFFFFF, 0), name: str(48, ''), lo: num(0, 1, 0), hi: num(0, 1, 1) });
   const plugin = obj({
-      slot: int(0, 3, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
+      slot: int(0, 14, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
       format: oneOf(['CLAP', 'AU', 'VST3', 'NONE'], 'CLAP'), isInstrument: bit(0), bypass: bit(0),
       latencySamples: int(0, 65535, 0), macros: arr(num(0, 1, 0.5), 0, 8), macroNames: arr(str(32, ''), 0, 8),
-      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
+      macroMap: arr(nul(pluginMacroBind), 0, 8),
+      stateRef: str(96, ''),
+      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), frozenHash: str(96, ''), preferFreeze: bit(0),
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true });
   const insert = obj({ ext:plugin, cell: int(0, 14, 0), rack: bit(0), // (rack: it came with the track's rack, and goes with it)
