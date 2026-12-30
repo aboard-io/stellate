@@ -1,0 +1,583 @@
+// Exhaustive Node tests for S88Instruments (ui/instrument-tree.js), track.instrument (ui/os/app/track-instrument.js),
+// l10n strings, brand-free metadata, search accuracy & speed, track identification after control edits, and build/PICTURES.tsv.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+import { performance } from 'node:perf_hooks';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const UI = path.join(ROOT, 'ui');
+
+// ======================================================================= 1. LAZY LOAD & MINIMAL FETCH TEST (isolated VM)
+{
+  /** @type {string[]} */
+  const fetched = [];
+  /** @type {{ fetch: (rel: string) => Promise<{ ok: boolean, status: number, json: () => Promise<unknown>, text: () => Promise<string> }>, S88L10n: { t: (k: string) => string }, S88Instruments?: TestS88InstrumentsApi, window?: unknown, globalThis?: unknown }} */
+  const sandbox = {
+    fetch: async rel => {
+      fetched.push(String(rel));
+      const p = path.join(UI, String(rel));
+      const text = fs.readFileSync(p, 'utf8');
+      return { ok: true, status: 200, json: async () => JSON.parse(text), text: async () => text };
+    },
+    S88L10n: { t: k => k },
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(UI, 'instrument-tree.js'), 'utf8'), sandbox, { filename: 'ui/instrument-tree.js' });
+
+  const lazyInst = sandbox.S88Instruments;
+  assert.ok(lazyInst, 'S88Instruments exported onto sandbox');
+  assert.equal(fetched.length, 0, 'loading instrument-tree.js must fetch nothing at start');
+  assert.equal(lazyInst.all().length, 0, 'all() is empty before ready()');
+  assert.equal(lazyInst.families().length, 0, 'families() is empty before ready()');
+
+  await lazyInst.ready();
+  assert.deepEqual(
+    fetched.slice().sort(),
+    ['presets/library.json', 'samples.json', 'spl/racks.json'],
+    'ready() must fetch ONLY library.json, racks.json, and samples.json (never patches.json or kits.json)'
+  );
+  assert.ok(!fetched.some(f => f.includes('patches.json') || f.includes('kits.json')), 'must never fetch patches.json or kits.json in ready()');
+  console.log('PASS 1: lazy startup and minimal ready() reads');
+}
+
+// ======================================================================= 2. BOOT HEADLESS APP & READY CATALOG
+/** @param {unknown} w @returns {w is TestWindowExtras} */
+function hasBooted(w) {
+  return !!w && typeof w === 'object' && 'S88Instruments' in w && 'S88C' in w && 'S88' in w;
+}
+const { boot } = require('./headless.js');
+const H = await boot().ready;
+/** @type {unknown} */
+const rawWin = globalThis;
+if (!hasBooted(rawWin)) throw new Error('headless window globals booted');
+const W = rawWin;
+const C = W.S88C;
+const M = W.S88;
+const O = W.S88Ops;
+const Inst = W.S88Instruments;
+
+await Inst.ready();
+const families = Inst.families();
+const allEntries = Inst.all();
+
+// ======================================================================= 3. TAXONOMY, PICTURES & BRAND-FREE CHECKS
+/** @type {readonly [string, string][]} */
+const EXPECTED_FAMILIES = [
+  ['keyboards', 'Keyboards'],
+  ['guitars', 'Guitars and plucked strings'],
+  ['basses', 'Basses'],
+  ['strings', 'Bowed strings'],
+  ['woodwinds', 'Woodwinds'],
+  ['brass', 'Brass'],
+  ['organs', 'Free reeds and organs'],
+  ['mallets', 'Mallets and bells'],
+  ['drums', 'Drums and percussion'],
+  ['voices', 'Voices'],
+  ['synths', 'Synthesizers'],
+  ['textures', 'Textures and sound effects'],
+  ['samples', 'Samples'],
+];
+
+assert.equal(families.length, 13, 'must have exactly 13 families');
+for (let i = 0; i < EXPECTED_FAMILIES.length; i++) {
+  const pair = EXPECTED_FAMILIES[i];
+  const fam = families[i];
+  assert.ok(pair && fam, `family ${i} exists`);
+  const [expId, expName] = pair;
+  assert.equal(fam.id, expId, `family ${i} id`);
+  assert.equal(fam.name, expName, `family ${i} localized name`);
+  assert.ok(fam.color && /^#[0-9a-f]{6}$/i.test(fam.color), `family ${expId} hex color`);
+  assert.ok(fam.kinds.length >= 3 && fam.kinds.length <= 9, `family ${expId} must have 3..9 kinds, got ${fam.kinds.length}`);
+  if (fam.picture !== null) {
+    assert.ok(fs.existsSync(path.join(UI, fam.picture)), `family ${expId} picture must exist: ${fam.picture}`);
+  }
+  for (const k of fam.kinds) {
+    assert.ok(k.entries.length >= 2, `kind ${expId}/${k.id} should have >= 2 entries, got ${k.entries.length}`);
+  }
+}
+
+for (const e of allEntries) {
+  assert.equal(Inst.get(e.id)?.id, e.id, `get(${e.id})`);
+  assert.ok(e.sounds.length > 0, `entry ${e.id} must have >= 1 sound`);
+  if (e.picture !== null) {
+    assert.ok(e.picture.startsWith('kit/shelf/') && e.picture.endsWith('.webp'), `entry ${e.id} picture must be kit/shelf/*.webp: ${e.picture}`);
+    assert.ok(fs.existsSync(path.join(UI, e.picture)), `entry ${e.id} picture missing on disk: ${e.picture}`);
+  }
+}
+
+const BRAND_RE = /\b(rhodes|wurlitzer|clavinet|hammond|leslie|farfisa|mellotron|chamberlin|moog|minimoog|buchla|serge|ems|vcs3|roland|juno|jupiter|tb-?303|tr-?808|tr-?909|808|909|303|linndrum|oberheim|prophet|sequential|yamaha|dx7|cs-?80|casio|cz-?101|korg|ppg|fairlight|synclavier|kawai|fender|gibson|stratocaster|telecaster|rickenbacker|dobro|steinway|bosendorfer|zildjian|sabian|ludwig|nintendo|gameboy|commodore|atari|sega|solina|eminent)\b/i;
+const ftlText = fs.readFileSync(path.join(UI, 'locales/en/instrument-tree.ftl'), 'utf8');
+assert.ok(!BRAND_RE.test(ftlText), `brand name found in instrument-tree.ftl: ${ftlText.match(BRAND_RE)?.[0]}`);
+for (const e of allEntries) {
+  const fields = [e.id, e.name, e.about, e.from || '', ...e.words].join(' | ');
+  const m = fields.match(BRAND_RE);
+  assert.ok(!m, `brand name "${m?.[0]}" found in entry ${e.id}: ${fields}`);
+}
+console.log(`PASS 2: taxonomy (${families.length} families, ${allEntries.length} entries), pictures, and brand-free audit`);
+
+// ======================================================================= 4. COMPLETE 1-TO-1 SOURCE COVERAGE
+/** @type {{ items: Array<{ id: string, kind: string, name: string, ref?: string | number }> }} */
+const libJson = JSON.parse(fs.readFileSync(path.join(UI, 'presets/library.json'), 'utf8'));
+/** @type {Array<{ name: string, patch?: { instrument?: { id?: string } } }>} */
+const patchesJson = JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8'));
+/** @type {Array<{ name: string }>} */
+const kitsJson = JSON.parse(fs.readFileSync(path.join(UI, 'presets/kits.json'), 'utf8'));
+/** @type {{ racks: Array<{ id: string }> }} */
+const racksJson = JSON.parse(fs.readFileSync(path.join(UI, 'spl/racks.json'), 'utf8'));
+/** @type {Array<unknown>} */
+const tablesJson = JSON.parse(fs.readFileSync(path.join(UI, 'tables.json'), 'utf8'));
+/** @type {Array<{ group?: string, name?: string }>} */
+const samplesJson = JSON.parse(fs.readFileSync(path.join(UI, 'samples.json'), 'utf8'));
+
+/** @type {Map<string, number>} */
+const forCounts = new Map();
+for (const e of allEntries) {
+  for (const s of e.sounds) {
+    forCounts.set(s.for, (forCounts.get(s.for) || 0) + 1);
+  }
+}
+const dups = [...forCounts.entries()].filter(([, n]) => n !== 1);
+assert.deepEqual(dups, [], `duplicate sound refs across entries: ${JSON.stringify(dups)}`);
+
+/** @type {string[]} */
+const missing = [];
+/** @param {string} source @param {string} ref */
+const checkRef = (source, ref) => {
+  if (forCounts.get(ref) !== 1) missing.push(`${source}:${ref}`);
+};
+
+const libPatches = libJson.items.filter(x => x.kind === 'patches');
+assert.equal(libPatches.length, patchesJson.length, 'library.json patches count matches patches.json');
+for (const p of libPatches) checkRef('patches', p.id);
+const instKitCount = patchesJson.filter(p => p.patch?.instrument?.id).length;
+assert.equal(instKitCount, 77, '77 InstrumentKit patches accounted for');
+
+const libKits = libJson.items.filter(x => x.kind === 'kits');
+assert.equal(libKits.length, kitsJson.length, 'library.json kits count matches kits.json');
+for (const k of libKits) checkRef('kits', k.id);
+for (const dmId of Object.keys(W.S88DrumMachines.defs)) {
+  assert.ok(Inst.get(dmId + '-machine'), `drum machine ${dmId} has entry`);
+}
+
+for (const r of racksJson.racks) checkRef('racks', 'racks:' + r.id);
+
+const libWaves = libJson.items.filter(x => x.kind === 'waves');
+assert.equal(libWaves.length, tablesJson.length, 'library.json waves count matches tables.json');
+for (const w of libWaves) checkRef('waves', w.id);
+
+const libGm = libJson.items.filter(x => x.kind === 'gm');
+assert.equal(libGm.length, 128, '128 GM programs');
+for (const g of libGm) checkRef('gm', g.id);
+checkRef('gm', 'gm:drums');
+
+const libDrones = libJson.items.filter(x => x.kind === 'drones');
+for (const d of libDrones) checkRef('drones', d.id);
+for (const d of W.S88DroneVoices.PRESETS) {
+  const libMatch = libDrones.find(x => x.ref === d.id);
+  checkRef('drones-core', libMatch ? libMatch.id : 'drones:' + d.id);
+}
+
+const libPrograms = libJson.items.filter(x => x.kind === 'programs');
+assert.equal(libPrograms.length, 32, '32 NEURON programs');
+for (const p of libPrograms) checkRef('programs', p.id);
+
+const skSrc = fs.readFileSync(path.join(UI, 'sound-kinds.js'), 'utf8');
+/** @type {{ S88L10n: { t: (k: string) => string }, S88SoundKinds?: { VOICES?: readonly { id: string }[] }, window?: unknown, globalThis?: unknown }} */
+const skBox = { S88L10n: { t: k => k } };
+skBox.window = skBox;
+skBox.globalThis = skBox;
+vm.runInNewContext(skSrc, skBox);
+const skVoices = skBox.S88SoundKinds?.VOICES || [];
+assert.equal(skVoices.length, 13, '13 voice engines');
+for (const v of skVoices) checkRef('voices', v.id);
+
+const gmSrc = fs.readFileSync(path.join(UI, 'os/app/gm.js'), 'utf8');
+const hybBlock = gmSrc.match(/BUILT_HYBRIDS\s*=\s*\[([\s\S]*?)\];/);
+assert.ok(hybBlock && hybBlock[1], 'BUILT_HYBRIDS found in gm.js');
+const hybIds = [...hybBlock[1].matchAll(/id:\s*'([^']+)'/g)].map(m => m[1] || '');
+assert.equal(hybIds.length, 7, '7 surreal hybrids');
+for (const id of hybIds) checkRef('hybrid', 'hybrid:' + id);
+
+for (const id of ['acid', 'pulse', 'drum-and-bass', 'dub-cartridge', 'perform-desk', 'synth-drop-lab', 'tonnetz-lattice', 'harmony-lab', 'chords', 'melody']) {
+  checkRef('studio', 'studio:' + id);
+}
+
+const sampleGroups = new Set(samplesJson.map(s => s.group || s.name || ''));
+const libRecs = libJson.items.filter(x => x.kind === 'recordings');
+assert.equal(libRecs.length, sampleGroups.size, 'library.json recordings count matches samples.json groups');
+for (const r of libRecs) checkRef('recordings', r.id);
+
+const standSrc = fs.readFileSync(path.join(UI, 'os/app/stand.js'), 'utf8');
+const playedM = standSrc.match(/PLAYED\s*=\s*\[\.\.\.new Set\(\[([^\]]+)\]/s);
+assert.ok(playedM && playedM[1], 'PLAYED found in stand.js');
+const playedIds = new Set((playedM[1].match(/'([^']+)'/g) || []).map(s => s.slice(1, -1)));
+const playableThings = W.S88TableThings.filter(th => playedIds.has(th.id) || th.shelf === 'instruments' || th.shelf === 'singers' || !!th.keys);
+for (const th of playableThings) checkRef('room', 'room:' + th.id);
+
+assert.deepEqual(missing, [], `missing source items: ${missing.join(', ')}`);
+
+const origUserPatches = W.S88L.user.patches.slice();
+const origUserKits = W.S88L.user.kits.slice();
+W.S88L.user.patches.push({ name: 'My Warm Pad', json: { patch: M.patch({ name: 'My Warm Pad' }) } });
+W.S88L.user.kits.push({ name: 'My Custom Kit', json: { kit: [M.patch({ name: 'Kick' })] } });
+const myPatchHits = Inst.find('My Warm Pad');
+const myKitHits = Inst.find('My Custom Kit');
+assert.equal(myPatchHits[0]?.entry.name, 'My Warm Pad', 'personal saved patch appears in catalog');
+assert.equal(myKitHits[0]?.entry.name, 'My Custom Kit', 'personal saved kit appears in catalog');
+const famsWithSaved = Inst.families();
+const samplesFam = famsWithSaved.find(f => f.id === 'samples');
+assert.ok(samplesFam && samplesFam.kinds.some(k => k.id === 'saved-sounds'), 'saved-sounds kind appears when user has saved sounds');
+W.S88L.user.patches = origUserPatches;
+W.S88L.user.kits = origUserKits;
+
+console.log(`PASS 3: 100% source coverage (${forCounts.size} unique sounds, 0 missing, 0 duplicates, + personal saves)`);
+
+// ======================================================================= 5. 60 SEARCH QUERIES + < 5 MS TIMING
+/** @type {readonly [string, string, string?][]} */
+const QUERIES_60 = [
+  // Core prompt-mandated queries
+  ['fiddle', 'fiddle'],
+  ['uke', 'ukulele'],
+  ['kick', 'kick-drum'],
+  ['choir', 'choir'],
+  ['organ', 'pipe-organ'],
+  ['mouth organ', 'harmonica'],
+  ['analog drum machine sub kick', 'boom-machine'],
+  ['long boom kick', 'boom-machine'],
+  ['booming bass drum', 'boom-machine'],
+  ['cello 42', 'cello', 'gm:cello'],
+  // Accents & capitals
+  ['Bandone\u00f3n', 'bandoneon'],
+  ['Fl\u00fcgelhorn', 'flugelhorn'],
+  ['SH\u014c', 'sho-and-khaen'],
+  ['G\u00fciro', 'scrapers-and-shakers'],
+  ['MARIMBA', 'marimba'],
+  // One-letter slips (insert, delete, substitute, adjacent swap)
+  ['celo', 'cello'],
+  ['viloin', 'violin'],
+  ['trunpet', 'trumpet'],
+  ['marimbe', 'marimba'],
+  ['acordion', 'accordion'],
+  ['sakuhachi', 'shakuhachi'],
+  ['ukelele', 'ukulele'],
+  ['clarinnet', 'clarinet'],
+  ['trombne', 'trombone'],
+  ['xylopone', 'xylophone'],
+  // General MIDI numbers
+  ['gm 1', 'grand-piano', 'gm:acoustic-grand'],
+  ['gm 43', 'cello', 'gm:cello'],
+  ['gm 57', 'trumpet', 'gm:trumpet'],
+  ['gm 74', 'flute', 'gm:flute'],
+  ['gm 105', 'sitar', 'gm:sitar'],
+  // Origins & cultural names
+  ['japanese floor zither', 'koto'],
+  ['trinidad', 'steel-pan'],
+  ['argentina', 'bandoneon'],
+  ['hawaii', 'ukulele'],
+  ['scotland', 'bagpipe'],
+  ['gamelan', 'gamelan-bars'],
+  // Alternate names & materials
+  ['thumb piano', 'kalimba'],
+  ['squeezebox', 'accordion'],
+  ['blues harp', 'harmonica'],
+  ['cor anglais', 'english-horn'],
+  ['viola da gamba', 'bass-viol'],
+  ['orchestra bells', 'glockenspiel'],
+  ['penny whistle', 'tin-whistle'],
+  ['vibes', 'vibraphone'],
+  ['pizz', 'pizzicato-strings'],
+  // Keyboards, guitars, basses, brass, drums
+  ['grand piano', 'grand-piano'],
+  ['harpsichord', 'harpsichord'],
+  ['tine electric piano', 'tine-piano'],
+  ['nylon guitar', 'nylon-guitar'],
+  ['fretless bass', 'fretless-bass'],
+  ['acid bass', 'acid-bass'],
+  ['french horn', 'french-horn'],
+  ['snare drum', 'snare-drum'],
+  ['tabla', 'tabla-and-indian-drums'],
+  // Voices, synths, racks, cubes, textures, samples
+  ['solo singer', 'solo-singer'],
+  ['vocoder', 'vocoder-and-robot-choir'],
+  ['quintet', 'rack-quintet'],
+  ['theremin', 'rack-theremin'],
+  ['drone lab', 'drone-lab'],
+  ['piano samples', 'sample-pianos'],
+];
+assert.equal(QUERIES_60.length, 60, 'must run exactly 60 search queries');
+
+Inst.find('cello');
+
+let maxMs = 0;
+let slowestQuery = '';
+for (const [q, expectedId, expectedFor] of QUERIES_60) {
+  const t0 = performance.now();
+  const res = Inst.find(q);
+  const dt = performance.now() - t0;
+  if (dt > maxMs) { maxMs = dt; slowestQuery = q; }
+  const first = res[0];
+  assert.ok(first, `find("${q}") returned no hits`);
+  assert.equal(first.entry.id, expectedId, `find("${q}") first hit was "${first.entry.id}", expected "${expectedId}" (top 3: ${res.slice(0, 3).map(x => x.entry.id).join(', ')})`);
+  if (expectedFor) {
+    assert.ok(typeof first.sound === 'number', `find("${q}") expected sound index for ${expectedFor}`);
+    assert.equal(first.entry.sounds[first.sound]?.for, expectedFor, `find("${q}") sound ref`);
+  }
+  assert.ok(dt < 5, `find("${q}") took ${dt.toFixed(2)} ms (must be < 5 ms)`);
+}
+console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on "${slowestQuery}", limit < 5 ms)`);
+
+// ======================================================================= 6. of(track) AFTER MOVED CONTROLS
+{
+  H.reset();
+  /** Mutate track 0 in a fresh cloned song and reload it cleanly through S88Doc.
+   * @param {(tr: TestTrack) => void} fn */
+  const mutateT0 = fn => {
+    const next = O.clone(M.song);
+    const tr = next.tracks[0];
+    assert.ok(tr, 'track 0 exists');
+    fn(tr);
+    W.S88Doc.load(next);
+    const out = M.song.tracks[0];
+    assert.ok(out, 'reloaded track 0 exists');
+    return out;
+  };
+
+  // 6a. InstrumentKit model (Cello) with controls & patch name changed + track.preset cleared
+  assert.ok(await C.exec('track.instrument', { t: 0, id: 'cello', sound: 0 }) !== false);
+  const trA = mutateT0(tr => {
+    tr.patch.cut = 42;
+    tr.patch.res = 77;
+    tr.patch.drive = 35;
+    if (tr.patch.ops && tr.patch.ops[0]?.env) tr.patch.ops[0].env.a = 180;
+    tr.patch.name = 'MY EDITED CELLO';
+    tr.preset = null;
+  });
+  assert.equal(Inst.of(trA)?.entry.id, 'cello', 'of() detects InstrumentKit Cello after moving controls & renaming');
+
+  // 6b. Drum machine (Boom) after moving pad tuning, tone, decay, level + clearing preset
+  assert.ok(await C.exec('track.instrument', { t: 0, id: 'boom-machine', sound: 0 }) !== false);
+  const trB = mutateT0(tr => {
+    const pad0 = tr.kit && tr.kit[0];
+    if (pad0 && pad0.ops && pad0.ops[0]) {
+      pad0.ops[0].fine = 180;
+      pad0.ops[0].pos = 95;
+      if (pad0.ops[0].env) pad0.ops[0].env.d = 1200;
+    }
+    tr.name = 'EDITED BEATS';
+    tr.preset = null;
+  });
+  assert.equal(Inst.of(trB)?.entry.id, 'boom-machine', 'of() detects Boom drum machine after moving pad knobs');
+
+  // 6c. Multi-preset synth rack (Quintet) after turning knobs + clearing preset
+  assert.ok(await C.exec('track.instrument', { t: 0, id: 'rack-quintet', sound: 0 }) !== false);
+  const trC = mutateT0(tr => {
+    tr.patch.cut = 55;
+    tr.patch.res = 60;
+    tr.preset = null;
+  });
+  assert.equal(Inst.of(trC)?.entry.id, 'rack-quintet', 'of() detects Quintet rack after moving knobs');
+
+  // 6d. Wave cube (Analog wave cube) after moving X/Y/Z, filter, and renaming + clearing preset
+  assert.ok(await C.exec('track.instrument', { t: 0, id: 'wave-cube-analog', sound: 0 }) !== false);
+  const trD = mutateT0(tr => {
+    if (tr.patch.ops && tr.patch.ops[0]) {
+      tr.patch.ops[0].pos = 12;
+      tr.patch.ops[0].posY = 110;
+      tr.patch.ops[0].posZ = 99;
+    }
+    tr.patch.cut = 64;
+    tr.patch.name = 'TWEAKED CUBE';
+    tr.preset = null;
+  });
+  assert.equal(Inst.of(trD)?.entry.id, 'wave-cube-analog', 'of() detects wave cube after moving X/Y/Z & filter');
+
+  // 6e. Voice engine (VOX-ML choir) after moving breath, diction, filter + clearing preset
+  const choirEntry = Inst.get('choir');
+  assert.ok(choirEntry, 'choir entry');
+  const voxChoirIdx = choirEntry.sounds.findIndex(s => s.for === 'voices:vox-ml-choir');
+  assert.ok(voxChoirIdx >= 0);
+  assert.ok(await C.exec('track.instrument', { t: 0, id: 'choir', sound: voxChoirIdx }) !== false);
+  const trE = mutateT0(tr => {
+    if (tr.patch.ops && tr.patch.ops[0]) {
+      tr.patch.ops[0].breath = 85;
+      tr.patch.ops[0].diction = 25;
+    }
+    tr.patch.name = 'CUSTOM CHOIR';
+    tr.preset = null;
+  });
+  assert.equal(Inst.of(trE)?.entry.id, 'choir', 'of() detects voice engine choir after moving controls');
+
+  // 6f. Drone Lab after moving drone state knobs + clearing preset
+  assert.ok(await C.exec('track.instrument', { t: 0, id: 'drone-lab', sound: 1 }) !== false);
+  const trF = mutateT0(tr => {
+    if (tr.host && tr.host.state) {
+      tr.host.state.drive = 88;
+      tr.host.state.space = 92;
+    }
+    tr.preset = null;
+  });
+  assert.equal(Inst.of(trF)?.entry.id, 'drone-lab', 'of() detects Drone Lab after moving drone controls');
+
+  // 6g. General MIDI patch (GM Cello) after moving cutoff & env (keeping preset)
+  const celloEntry = Inst.get('cello');
+  assert.ok(celloEntry, 'cello entry');
+  const gmCelloIdx = celloEntry.sounds.findIndex(s => s.for === 'gm:cello');
+  assert.ok(gmCelloIdx >= 0);
+  assert.ok(await C.exec('track.instrument', { t: 0, id: 'cello', sound: gmCelloIdx }) !== false);
+  const trG = mutateT0(tr => {
+    tr.patch.cut = 50;
+    tr.patch.res = 40;
+  });
+  const gmHit = Inst.of(trG);
+  assert.equal(gmHit?.entry.id, 'cello', 'of() detects GM Cello after moving filter');
+  assert.equal(gmHit?.sound, gmCelloIdx, 'of() preserves exact GM Cello sound index');
+
+  console.log('PASS 5: of(track) accurate across 7 instrument classes after moved controls');
+}
+
+// ======================================================================= 7. track.instrument: 10 VERY DIFFERENT CHANGES, 1 UNDO EACH, BYTE-IDENTICAL AFTER UNDO
+{
+  H.reset();
+  const s = O.clone(M.song);
+  const tr0 = s.tracks[0];
+  assert.ok(tr0 && tr0.patterns[0], 'track 0 and pattern 0 exist');
+  tr0.patterns[0].notes = [
+    M.note({ s: 0, n: 60, l: 4, v: 100 }),
+    M.note({ s: 4, n: 64, l: 4, v: 92 }),
+    M.note({ s: 8, n: 67, l: 4, v: 110 }),
+    M.note({ s: 12, n: 72, l: 4, v: 96 }),
+  ];
+  const grid = M.gridOf(tr0, [
+    M.insert({ type: 'FUZZLAB', mix: 45 }),
+    M.insert({ type: 'DELAYLAB', mix: 25 }),
+  ]);
+  tr0.inserts = grid.inserts;
+  tr0.joins = grid.joins;
+  tr0.level = 63;
+  tr0.pan = -28;
+  tr0.mute = 0;
+  tr0.solo = 1;
+  tr0.out = 0;
+  tr0.width = 140;
+  tr0.depth = 35;
+  tr0.phase = 1;
+  tr0.sends = [45, 22, 10];
+  tr0.sendPre = [1, 0, 1];
+  s.automation = [
+    { id: 'a_lvl', name: 'LEVEL', on: 1, mode: 'override', target: { track: 0, param: 'level' }, points: [{ bar: 0, val: 0.5 }, { bar: 4, val: 0.8 }] },
+    { id: 'a_send', name: 'SEND', on: 1, mode: 'override', target: { track: 0, param: 'send0' }, points: [{ bar: 0, val: 0.2 }, { bar: 4, val: 0.7 }] },
+    { id: 'a_cut', name: 'CUTOFF', on: 1, mode: 'override', target: { track: 0, param: 'cutoff' }, points: [{ bar: 0, val: 0.3 }, { bar: 4, val: 0.9 }] },
+    { id: 'a_other', name: 'OTHER', on: 1, mode: 'override', target: { track: 1, param: 'level' }, points: [{ bar: 0, val: 0.6 }, { bar: 4, val: 0.6 }] },
+  ];
+  W.S88Doc.load(s);
+
+  const celloEntry = Inst.get('cello');
+  const soloEntry = Inst.get('solo-singer');
+  assert.ok(celloEntry && soloEntry, 'cello and solo-singer entries');
+  const gmCelloIdx = celloEntry.sounds.findIndex(x => x.for === 'gm:cello');
+  const voxTenorIdx = soloEntry.sounds.findIndex(x => x.for === 'voices:vox-ml-tenor');
+
+  /** @type {readonly [string, { t: number, id: string, sound: number }][]} */
+  const TEN_CHANGES = [
+    ['InstrumentKit model (Cello)', { t: 0, id: 'cello', sound: 0 }],
+    ['Drum machine (Boom)', { t: 0, id: 'boom-machine', sound: 0 }],
+    ['Multi-preset synth rack (Quintet)', { t: 0, id: 'rack-quintet', sound: 0 }],
+    ['Wave cube (Analog wave cube)', { t: 0, id: 'wave-cube-analog', sound: 0 }],
+    ['General MIDI program (GM Cello)', { t: 0, id: 'cello', sound: gmCelloIdx }],
+    ['Drone Lab preset', { t: 0, id: 'drone-lab', sound: 2 }],
+    ['Voice engine (VOX-ML tenor)', { t: 0, id: 'solo-singer', sound: voxTenorIdx }],
+    ['Surreal hybrid (Sub organ brass)', { t: 0, id: 'sub-organ-brass', sound: 0 }],
+    ['Song studio (Pulse studio)', { t: 0, id: 'studio-pulse', sound: 0 }],
+    ['Sampled recording (Piano samples)', { t: 0, id: 'sample-pianos', sound: 0 }],
+  ];
+  assert.equal(TEN_CHANGES.length, 10, 'exactly 10 very different changes');
+
+  /** @param {TestTrack} tr */
+  const keptSnapshot = tr => JSON.stringify({
+    patterns: tr.patterns,
+    inserts: tr.inserts,
+    joins: tr.joins,
+    level: tr.level,
+    pan: tr.pan,
+    mute: tr.mute,
+    solo: tr.solo,
+    out: tr.out,
+    width: tr.width,
+    depth: tr.depth,
+    phase: tr.phase,
+    sends: tr.sends,
+    sendPre: tr.sendPre,
+  });
+
+  for (const [label, args] of TEN_CHANGES) {
+    const beforeSongJson = JSON.stringify(M.song);
+    const t0Before = M.song.tracks[0];
+    assert.ok(t0Before, 'track 0 before');
+    const beforeKept = keptSnapshot(t0Before);
+
+    const ok = await C.exec('track.instrument', args);
+    assert.ok(ok !== false, `track.instrument failed for ${label}`);
+
+    const t0After = M.song.tracks[0];
+    assert.ok(t0After, 'track 0 after');
+    assert.equal(keptSnapshot(t0After), beforeKept, `preserved fields changed after ${label}`);
+
+    const autoIds = new Set((M.song.automation || []).map(a => a.id));
+    assert.ok(autoIds.has('a_lvl'), `level automation kept after ${label}`);
+    assert.ok(autoIds.has('a_send'), `send automation kept after ${label}`);
+    assert.ok(autoIds.has('a_other'), `other-track automation kept after ${label}`);
+
+    const now = Inst.of(t0After);
+    assert.equal(now?.entry.id, args.id, `of() entry after ${label}`);
+    assert.equal(now?.sound, args.sound, `of() sound index after ${label}`);
+
+    assert.ok(await C.exec('edit.undo', {}) !== false, `edit.undo failed after ${label}`);
+    assert.equal(JSON.stringify(M.song), beforeSongJson, `song must be byte-identical after one Undo of ${label}`);
+  }
+
+  // Test whyNot refusal cases
+  const ctx = C.ctx();
+  const cmd = C.get('track.instrument');
+  assert.ok(cmd && typeof cmd.whyNot === 'function', 'track.instrument command registered');
+  assert.ok(cmd.whyNot(ctx, { t: 99, id: 'cello' }), 'whyNot on invalid track index');
+  assert.ok(cmd.whyNot(ctx, { t: 0, id: '' }), 'whyNot on empty id');
+  assert.ok(cmd.whyNot(ctx, { t: 0, id: 'nonexistent-instrument' }), 'whyNot on unknown id');
+  assert.ok(cmd.whyNot(ctx, { t: 0, id: 'cello', sound: 999 }), 'whyNot on out-of-range sound');
+  assert.equal(cmd.whyNot(ctx, { t: 0, id: 'cello', sound: 0 }), '', 'whyNot empty on valid call');
+
+  console.log('PASS 6: track.instrument kept notes/effects/mixer/sends/automation across 10 diverse changes, 1 Undo each, byte-identical');
+}
+
+// ======================================================================= 8. build/PICTURES.tsv COMPLETENESS CHECK
+{
+  const tsv = fs.readFileSync(path.join(ROOT, 'build/PICTURES.tsv'), 'utf8').trim().split('\n');
+  const firstLine = tsv[0] || '';
+  assert.deepEqual(firstLine.split('\t'), ['id', 'name', 'family', 'method', 'model'], 'PICTURES.tsv header');
+  const rows = tsv.slice(1).map(l => l.split('\t'));
+  const nullEntries = allEntries.filter(e => e.picture === null);
+  assert.equal(rows.length, nullEntries.length, 'PICTURES.tsv must have exactly one row per picture:null entry');
+  const rowIds = new Set(rows.map(r => r[0] || ''));
+  for (const e of nullEntries) {
+    assert.ok(rowIds.has(e.id), `PICTURES.tsv missing null-picture entry ${e.id}`);
+  }
+  for (const row of rows) {
+    const id = row[0] || '';
+    const method = row[3] || '';
+    const model = row[4] || '';
+    if (method === 'room-model') {
+      for (const m of model.split(',')) {
+        assert.ok(fs.existsSync(path.join(UI, 'table/things', m, 'thing.spl')), `PICTURES.tsv ${id} room model missing: ${m}`);
+      }
+    }
+  }
+  console.log(`PASS 7: build/PICTURES.tsv verified (${rows.length} entries)`);
+}
+
+console.log('\nALL INSTRUMENT CATALOG TESTS PASSED!');
+process.exit(0);

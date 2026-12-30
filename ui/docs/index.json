@@ -22050,7 +22050,7 @@
   "group": "Commands",
   "number": "7.164",
   "path": "ref/cmd-track",
-  "cells": 100,
+  "cells": 101,
   "heads": [
    {
     "id": "bus-add",
@@ -22279,6 +22279,10 @@
    {
     "id": "track-human",
     "text": "track.human"
+   },
+   {
+    "id": "track-instrument",
+    "text": "track.instrument"
    },
    {
     "id": "track-knob",

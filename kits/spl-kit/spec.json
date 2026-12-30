@@ -10437,6 +10437,11 @@
     "track.human": [
       "value"
     ],
+    "track.instrument": [
+      "track",
+      "id",
+      "sound"
+    ],
     "track.knob": [
       "track",
       "key",

@@ -2359,6 +2359,7 @@
 "sound.gm": "Track > Sound > Gm sound",
 "sound.builtGm": "Track > Sound > Universal gm",
 "sound.builtHybrid": "Track > Sound > Surreal hybrid",
+"track.instrument": "Track > Instrument",
 "machine.archive": "Song > Machine > Archive",
 "io.track.arm": "Song > Inputs and outputs > Track > Arm track",
 "io.track.monitor": "Song > Inputs and outputs > Track > Track monitor",

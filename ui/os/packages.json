@@ -469,7 +469,8 @@
     "S88Motion",
     "S88Solid",
     "S88SolidLib",
-    "S88Notation"
+    "S88Notation",
+    "S88Instruments"
    ],
    "uses": [
     "engine",
@@ -643,6 +644,8 @@
     "modular.js",
     "rack-presets.js",
     "gm.js",
+    "../../instrument-tree.js",
+    "track-instrument.js",
     "archive.js",
     "host-io-commands.js",
     "pages.js",
