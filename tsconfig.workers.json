@@ -19,6 +19,7 @@
   },
   "include": [
     "ui/sw.js",
+    "site/retire.js",
     "ui/*-worker.js",
     "ui/lib/glitch/worker.js"
   ]

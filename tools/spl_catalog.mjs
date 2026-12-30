@@ -544,7 +544,9 @@ const roomWords = join(ui,'locales/en/room-pieces.ftl');
 if (process.argv.includes('--check')) {
   if (read(roomWords)!==pieceNames) throw Error('Run node tools/spl_catalog.mjs for the Room names');
 } else if (!process.env.S88_SPL_CATALOG && !process.argv.includes('--docs')) writeFileSync(roomWords,pieceNames);
-const libraryText=JSON.stringify(Object.assign(shelf,{tables,studios:shelf.studios.filter(x=>!/^spl\/studios\/theory-/.test(x.path)).concat(inFolders),racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})).concat(machines),tutorials}));
+// (every song on the disk index is on the shelf, as it is told there)
+const songs=JSON.parse(read(join(ui,'songs/index.json')));
+const libraryText=JSON.stringify(Object.assign(shelf,{songs,tables,studios:shelf.studios.filter(x=>!/^spl\/studios\/theory-/.test(x.path)).concat(inFolders),racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})).concat(machines),tutorials}));
 if (process.argv.includes('--check')) {
   if (libraryText!==library.trimEnd()) { console.error('ui/library-index.json is stale. Run node tools/spl_catalog.mjs --docs to refresh the Library shelf.'); process.exit(1); }
   if (racksText!==read(racksFile)) { console.error('The rack page\'s list is stale. Run npm run spl:index and include ui/spl/racks.json.'); process.exit(1); }

@@ -6,7 +6,7 @@
 | `2.stellate.app` | the music box | `musicbox` @ `19bb23a9`, sw.js v342 (tag `v2.0.0`) | `/srv/releases/2` |
 | `3.stellate.app` | the DAW (STELLATE 88) | `main` HEAD, or `--ref` | `/srv/releases/3` |
 
-`stellate.app` itself is unchanged: `nginx-stellate.conf` stays the default
+Since 30 December 2026 `stellate.app` is the new website: SITE.md. When this was written it was unchanged: `nginx-stellate.conf` stays the default
 server, and `/old/` still serves the star map from `/srv/stellate`.
 
 The pieces:

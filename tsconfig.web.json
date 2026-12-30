@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.tests.json",
   "compilerOptions": { "moduleDetection": "legacy", "lib": ["es2022", "dom", "dom.iterable"] },
-  "include": ["site/*.js", "site/*.d.ts", "tools/types/web.d.ts", "tools/types/node-builtins.d.ts"]
+  "include": ["site/*.js", "site/*.d.ts", "tools/types/web.d.ts", "tools/types/node-builtins.d.ts"],
+  "exclude": ["site/retire.js"]
 }
