@@ -43,6 +43,10 @@ const all = S.items();
 
 export { UI, read, S, catalog, all };
 
+const offline = new Set(['solid','parts','scope','rack-body','recording']);
+/** @param {string} address */
+export const inNode = address => address.startsWith('room/') && offline.has(address.split('/')[1] || '');
+
 export function photographs() {
   const list = new Map();
   const racks = new Set();
@@ -70,7 +74,7 @@ export function photographs() {
   const library = json('presets/library.json').items;
   for (const line of rows.trim().split(/\r?\n/).slice(1)) {
     const [id, , , method, models] = line.split('\t');
-    if (method === 'none') continue;
+
     const names = (models || '').split(',');
     let model = names.find(n => n === id) || names[0];
     // Prefer the instrument to a related player or contraption.
@@ -79,8 +83,10 @@ export function photographs() {
       if (native) model = native.id;
     }
     if (method === 'wave-cube-panel') model = library.find((/** @type {{id:string}} */ x) => x.id === model)?.ref;
-    if (!id || !model || !['room-model', 'model-panel', 'wave-cube-panel'].includes(method || '')) throw Error(line);
-    list.set('inst-' + id, 'room/' + method + '/' + encodeURIComponent(model));
+    if (!id || !model || ![...offline, 'room-model', 'model-panel', 'wave-cube-panel'].includes(method || '')) throw Error(line);
+    // The entry selects the pose and, on a scope, its default sound.
+    const entry = offline.has(method || '') ? '/' + id : '';
+    list.set('inst-' + id, 'room/' + method + '/' + encodeURIComponent(model) + entry);
   }
   return list;
 }

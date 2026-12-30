@@ -6,11 +6,11 @@ import { tinWhistle } from './model-lab-parts.mjs';
 
 const voices = JSON.parse(readFileSync(new URL('model-lab-voices.json', import.meta.url), 'utf8'));
 
-/** @typedef {{address:string, source:string, kind:string, skip:string[], meshes?:{material:string,mesh:{v:number[],i:number[]}}[]}} Subject */
+/** @typedef {{address:string, method:string, entry:string, source:string, kind:string, skip:string[], meshes?:{material:string,mesh:{v:number[],i:number[]}}[]}} Subject */
 /** @param {string} address @returns {Subject} */
 export function subject(address) {
-  const [, method, encoded] = address.split('/');
-  if (!encoded) throw Error(address);
+  const [, method, encoded, entry = ''] = address.split('/');
+  if (!encoded || !method) throw Error(address);
   const source = decodeURIComponent(encoded);
   // The panel variants use the same fitted bodies with different playing
   // techniques. Take the whole body from the same side as the other strings.
@@ -18,7 +18,7 @@ export function subject(address) {
   const kind = method === 'room-model' ? source :
     method === 'model-panel' && voice?.type === 'GUITAR' ? String(voice.thing) : '';
   const skip = ['pull', 'mark'];
-  const plan = { address, source, kind, skip };
+  const plan = { address, method, entry, source, kind, skip };
   if (!instruments.has(kind)) return plan;
   /** @type {Record<string, {type:string,of:string,after?:string,height:number,width:number}>} */
   const parts = readParts(kind);

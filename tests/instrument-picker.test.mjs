@@ -378,7 +378,7 @@ test('sequencer cards never steal the name and drum machines get exactly one', (
 });
 
 test('hosted instrument names open the picker, insert effects remain labels', () => {
-  const {win} = glass(['ui/kit/plain.js','ui/instrument-name.js','ui/daw-plugins.js'], {
+  const {win} = glass(['ui/model.js','ui/kit/plain.js','ui/instrument-name.js','ui/daw-plugins.js'], {
     S88: { song:{tracks:[{mode:0}]} }, S88Instruments:catalog(), S88L10n: {t:String},
   });
   assert.ok('S88Plugins' in win);
@@ -386,6 +386,7 @@ test('hosted instrument names open the picker, insert effects remain labels', ()
   assert.ok(plugins && typeof plugins === 'object' && 'renderCard' in plugins && typeof plugins.renderCard === 'function');
   for (const isInstrument of [true,false]) {
     /** @type {HTMLElement} */ const card = plugins.renderCard({},0,{name:'Hosted',slot:0,isInstrument});
+    assert.equal(card.getAttribute('data-plugin-slot'), isInstrument ? 't0.inst' : 't0.p0');
     assert.equal(!!card.querySelector('.instrument-name'), isInstrument);
   }
 });

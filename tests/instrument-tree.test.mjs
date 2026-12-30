@@ -770,9 +770,9 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
   assert.deepEqual(firstLine.split('\t'), ['id', 'name', 'family', 'method', 'model'], 'PICTURES.tsv header');
   const rows = tsv.slice(1).map(l => l.split('\t'));
   const planned = allEntries.filter(e => !e.picture || e.picture.startsWith('kit/shelf/inst-'));
-  assert.equal(rows.length, 193);
+  assert.equal(rows.length, 196);
   assert.deepEqual(rows.map(r => r[0]).sort(), planned.map(e => e.id).sort());
-  assert.equal([...shots.keys()].filter(k => k.startsWith('inst-')).length, 103);
+  assert.equal([...shots.keys()].filter(k => k.startsWith('inst-')).length, 196);
   for (const row of rows) {
     const id = row[0] || '';
     assert.equal(row[1], Inst.get(id)?.name);
@@ -786,8 +786,8 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
     assert.equal(e.picture, exists ? file : null);
     assert.equal(S.pictured(e), exists);
     assert.equal(S.thumb(e), key);
-    if (method === 'none') assert.equal(shots.has(key), false);
-    else assert.ok(shots.get(key)?.startsWith('room/' + method + '/'), key);
+    assert.notEqual(method, 'none');
+    assert.ok(shots.get(key)?.startsWith('room/' + method + '/'), key);
     if (method === 'model-panel') assert.ok(fs.existsSync(path.join(UI, 'art/instruments', shots.get(key).split('/')[2] + '.svg')));
     if (method === 'room-model') {
       for (const m of model.split(',')) {
