@@ -17,19 +17,21 @@ const colors = {
 };
 const modes = ['none','all','lows','highs','loud','quiet','removed','listens'];
 const glyphs = ['○','→','◣','◥','▰','▱','⊖','◉'];
+/** @type {Record<string, string>} */
 const GRID_KEY = {
   join: 'labgrid-join', none: 'labgrid-none', all: 'labgrid-all', lows: 'labgrid-lows',
   highs: 'labgrid-highs', loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed', listens: 'labgrid-listens',
 };
+/** @type {Record<string, string>} */
 const LAB_TITLE = {
   fuzzlab: 'fuzzlab-title', filterlab: 'filterlab-title', freqlab: 'freqlab-title',
   limitlab: 'limitlab-title', delaylab: 'delaylab-title', verblab: 'verblab-title',
   modlab: 'modlab-title', pitchlab: 'pitchlab-title', beatlab: 'beatlab-title', looplab: 'looplab-title',
 };
 /** @param {string} id */
-const gridName = id => GRID_KEY[id] ? W.S88L10n.t(GRID_KEY[id]) : id;
+const gridName = id => { const k = Object.hasOwn(GRID_KEY, id) ? GRID_KEY[id] : ''; return k ? W.S88L10n.t(k) : id; };
 /** @param {string} type */
-const title = type => { const k = LAB_TITLE[type.toLowerCase()]; return k ? W.S88L10n.t(k) : type; };
+const title = type => { const k = Object.hasOwn(LAB_TITLE, type.toLowerCase()) ? LAB_TITLE[type.toLowerCase()] : ''; return k ? W.S88L10n.t(k) : type; };
 const channel = (s,a) => a.g === -1 ? s.mix : a.g != null ? s.buses?.[a.g]
   : a.pad != null ? s.tracks[a.t]?.kit?.[a.pad]?.strip : s.tracks[a.t];
 // Keep the full name in the value readout. The plate has room for a
@@ -248,13 +250,15 @@ function moduleFace(p,w,s,action) {
     w.presetPage = curBank;
     w.presetBanks = banks;
     if (banks>1) w.pageName = 'Presets '+(curBank+1)+'/'+banks;
-    const recallOf = preset => ({...args,type,p:sheet.params.map(q=>preset.values[q.k]??q.def),
+    /** @param {{ values: number[], mix: number, labClock?: number[], rows?: string[] }} preset */
+    const recallOf = preset => ({...args,type,p:sheet.params.map((/** @type {{ k: number, def: number }} */ q)=>preset.values[q.k]??q.def),
       mix:preset.mix,labClock:preset.labClock||[0,0,0,0],
       ...(kind==='beat' && {rows:preset.rows||[]})});
+    /** @param {{ mix: number, p: number[], labClock: number[], rows?: string[] }} recall */
     const isCurrent = recall => fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
       recall.labClock.every((v,k)=>v===(fx.labClock?.[k]||0)) &&
-      (!recall.rows || M.rowsOf(fx).every((v,k)=>v===(recall.rows[k]||'')));
-    allPresets.slice(curBank*per,(curBank+1)*per).forEach((preset,i)=>{
+      (!recall.rows || M.rowsOf(fx).every((/** @type {string} */ v, /** @type {number} */ k)=>v===(recall.rows?.[k]||'')));
+    allPresets.slice(curBank*per,(curBank+1)*per).forEach((/** @type {{ name: string, values: number[], mix: number, labClock?: number[], rows?: string[] }} */ preset, /** @type {number} */ i)=>{
       const recall = recallOf(preset);
       const read = () => isCurrent(recall);
       p.button(x+10*(i%3-1),-13.6+7.3*(i/3|0),1.72,cap,preset.name,'insert.lab',recall,read(),
@@ -267,7 +271,8 @@ function moduleFace(p,w,s,action) {
         {key:'presets.next',legend:'Next',span:9.1});
     }
     if (allPresets.length) {
-      action(x,1.0,msg('desk-wing-presets-all'),(run,_id,e)=>{
+      action(x,1.0,msg('desk-wing-presets-all'),(/** @type {TableRunFn} */ run, /** @type {string} */ _id, /** @type {PointerEvent} */ e)=>{
+        /** @type {PlainMenuItem[]} */
         const list = [];
         let lastFolder = '';
         for (const preset of allPresets) {

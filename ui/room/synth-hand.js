@@ -106,8 +106,10 @@ function make(o) {
       const field=dx>22 ? 'g':'a';
       v=+!n[field]; cmd=p.editNote(field,v);
     }
+    /** @type {Record<string, string>} */
     const SEQ_HAND = { chance: 'seq-chance', tune: 'seq-tune', roll: 'seq-roll', slide: 'seq-slide', accent: 'seq-accent' };
-    o.says(xy,(SEQ_HAND[name] ? root.S88L10n.t(SEQ_HAND[name]) : name)+' '+v);
+    const hk = Object.hasOwn(SEQ_HAND, name) ? SEQ_HAND[name] : '';
+    o.says(xy,(hk ? root.S88L10n.t(hk) : name)+' '+v);
     return cmd;
   }
   return {

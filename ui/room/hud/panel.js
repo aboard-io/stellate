@@ -298,6 +298,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     inserts.sort((a, b) => a.cell - b.cell);
     /** @type {HudPanelControl[]} */
     const fxItems = [];
+    /** @type {Record<string, string>} */
     const LABGRID_KIND = {
       none: 'labgrid-none', all: 'labgrid-all', lows: 'labgrid-lows', highs: 'labgrid-highs',
       loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed', listens: 'labgrid-listens',
@@ -308,7 +309,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         fxTrack,
         fxSlot: u.slot,
         name: (u.cell+1)+' '+niceTitle(u.type)+grid.joins.filter(j=>j.from===u.cell)
-          .map(j=>' \u2192 '+(j.to+1)+(j.kind==='all'?'':' \u00b7 '+(LABGRID_KIND[j.kind]?root.S88L10n?.t(LABGRID_KIND[j.kind]):j.kind))).join(''),
+          .map(j=>{ const lk = Object.hasOwn(LABGRID_KIND, j.kind) ? LABGRID_KIND[j.kind] : ''; return ' \u2192 '+(j.to+1)+(j.kind==='all'?'':' \u00b7 '+(lk?root.S88L10n?.t(lk):j.kind)); }).join(''),
         type: 'switch',
         value: u.on ? 100 : 0,
         def: 100,

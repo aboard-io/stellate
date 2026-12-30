@@ -33,15 +33,19 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   const SIZES = [['booth', 400, 300, 240], ['studio', 900, 700, 320], ['hall', 2000, 2600, 900], ['church', 3000, 4000, 1500]];
   const nearest = (/** @type {TableRoomBox} */ q) => SIZES.reduce((a, b) => (Math.abs(Math.log(b[1] * b[2] / (q.w * q.d))) < Math.abs(Math.log(a[1] * a[2] / (q.w * q.d))) ? b : a))[0];
   const sized = (/** @type {string} */ id) => { const z = SIZES.find(x => x[0] === id); if (z) run('room.size', { w: z[1], d: z[2], h: z[3] }); };
+  /** @type {Record<string, string>} */
   const WALL_KEY = { curtain: 'room-walls-curtain', wood: 'room-walls-wood', plaster: 'room-walls-plaster', stone: 'room-walls-stone', felt: 'room-walls-felt', glass: 'room-walls-glass' };
+  /** @type {Record<string, string>} */
   const SIZE_KEY = { booth: 'room-size-booth', studio: 'room-size-studio', hall: 'room-size-hall', church: 'room-size-church' };
+  /** @param {string} a @param {string} b @returns {[string, string]} */
+  const pair = (a, b) => [a, b];
   /** the room, if it has walls @param {TableState} s */
   const about = s => {
     const q = s.room; if (!q) return null;
-    const walls = P.choice(msg('room-walls'), T.WALLS.map(w => { const wk = WALL_KEY[w.toLowerCase()]; return /** @type {[string, string]} */ ([w, wk ? msg(wk) : w]); }), q.walls, walls_ => run('room.size', { walls: walls_ }));
+    const walls = P.choice(msg('room-walls'), T.WALLS.map(w => { const wk = Object.hasOwn(WALL_KEY, w.toLowerCase()) ? WALL_KEY[w.toLowerCase()] : ''; return pair(w, wk ? msg(wk) : w); }), q.walls, walls_ => run('room.size', { walls: walls_ }));
     walls.classList.add('tb-finishes');
     return set(msg('stand-room'), byDrag(msg('room-mix'), q.mix, 0, 100, v => root.S88Units.percent(v), (mix, g) => run('room.size', { mix }, g), { def: 50, about: msg('room-mix-tip') }),
-      P.choice(msg('room-size'), SIZES.map(z => /** @type {[string, string]} */ ([z[0], SIZE_KEY[z[0]] ? msg(SIZE_KEY[z[0]]) : z[0]])), nearest(q), sized),
+      P.choice(msg('room-size'), SIZES.map(z => { const zk = Object.hasOwn(SIZE_KEY, z[0]) ? SIZE_KEY[z[0]] : ''; return pair(z[0], zk ? msg(zk) : z[0]); }), nearest(q), sized),
       walls);
   };
   /** @type {Set<string>} */
@@ -91,7 +95,7 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   /** what can be played, with somebody to play it; then a heading for the same without @returns {PlainMenuItem[]} */
   const kinds = () => { const l = root.S88C.when('stand.add', { kind: 'piano' }) ? A.standKinds().filter(k => S.PLAYED.includes(k.value)).map(k => ({ label: k.label, go: () => add(k.value) })) : []; return l.length ? [{ head: msg('room-with-player') }, ...l, { head: msg('room-alone') }] : []; };
   /** the room itself: how large it is, or none @returns {Array<PlainMenuItem | '-'>} */
-  const rooms = () => { const now = A.tabletop()?.room; return [...SIZES.map(z => ({ label: SIZE_KEY[z[0]] ? msg(SIZE_KEY[z[0]]) : z[0], on: !!now && nearest(now) === z[0], go: () => sized(z[0]) })), { label: msg('room-none'), on: !now, go: () => run('room.size', { off: true }) }, '-']; };
+  const rooms = () => { const now = A.tabletop()?.room; return [...SIZES.map(z => { const zk = Object.hasOwn(SIZE_KEY, z[0]) ? SIZE_KEY[z[0]] : ''; return { label: zk ? msg(zk) : z[0], on: !!now && nearest(now) === z[0], go: () => sized(z[0]) }; }), { label: msg('room-none'), on: !now, go: () => run('room.size', { off: true }) }, '-']; };
   /** the track that hands on the page play: whoever stands at the thing they are at, or the Table's own @param {number} slot @param {number} own */
   const hand = (slot, own) => A.standBy(slot)[0] ?? own;
   /** what a knob of the rack at a synth is called; and a rod turns another, from a menu @param {number} slot @returns {Array<{ key: string, name: string, main?: boolean, node?: unknown }>} */

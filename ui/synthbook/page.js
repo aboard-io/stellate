@@ -39,11 +39,14 @@ function pinsAt(record, op, w, h) {
   out.reverse().forEach((p, k) => { p.hx = Math.min(w - 24, p.hx, ...out.slice(0, k).filter(q => near(p, q)).map(q => q.hx - GAP)); });
   return out;
 }
+/** @type {Record<string, string>} */
 const CHAIN_KEY = { makes: 'synthbook-chain-makes', shapes: 'synthbook-chain-shapes', stands: 'synthbook-chain-stands' };
+/** @type {Record<string, string>} */
 const PART_KEY = { spectra: 'synthbook-part-spectra', care: 'synthbook-part-care', strange: 'synthbook-part-strange', made: 'synthbook-part-made', played: 'synthbook-part-played', kin: 'synthbook-part-kin', history: 'synthbook-part-history' };
+/** @type {Record<string, string>} */
 const SURE_KEY = { known: 'synthbook-sure-known', likely: 'synthbook-sure-likely', told: 'synthbook-sure-told' };
 const pinHead = (i, name) => `<button type="button" class="bk-pin" data-bk-pin="${i}" aria-pressed="false" aria-label="${esc(name)}"><span>${i + 1}</span></button>`;
-const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg(CHAIN_KEY[k] || 'synthbook-chain-makes'), text: record.chain[k], pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
+const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg((Object.hasOwn(CHAIN_KEY, k) && CHAIN_KEY[k]) || 'synthbook-chain-makes'), text: record.chain[k], pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
 const GLYPH = {
   makes: '<path d="M4 20c4-16 8-16 12 0s8 16 12 0 8-16 12 0"/>',
   shapes: '<path d="M4 12h18c7 0 7 17 18 19"/>',
@@ -105,7 +108,7 @@ function spectraHtml(i) {
 const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ------------------------------------------------------------------------------------------------- a record
-const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg(PART_KEY[name] || 'synthbook-part-made'))}</h2>${inner}</section>`;
+const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg((Object.hasOwn(PART_KEY, name) && PART_KEY[name]) || 'synthbook-part-made'))}</h2>${inner}</section>`;
 const nameOfKey = k => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][k % 12] + (Math.floor(k / 12) - 1);
 /** @param {string} to */
 const opLabel = to => (to.slice(3).split('.').pop() ?? '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
@@ -118,7 +121,7 @@ function relativesHtml(record, index) {
   }).join('') + '</ul>';
 }
 function historyHtml({ text, sources, inferred }) {
-  const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg(SURE_KEY[t.sure] || 'synthbook-sure-known'))} [${t.from.map(i => i + 1).join(', ')}]</small></p>`).join('');
+  const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg((Object.hasOwn(SURE_KEY, t.sure) && SURE_KEY[t.sure]) || 'synthbook-sure-known'))} [${t.from.map(i => i + 1).join(', ')}]</small></p>`).join('');
   const from = sources.map(s => `<li>${esc(s.by)}, <cite>${esc(s.title)}</cite>, ${s.year}${s.where ? '. ' + esc(s.where) : ''}.</li>`).join('');
   return `${said}<h3>${esc(msg('synthbook-inferred'))}</h3><p>${esc(inferred)}</p><h3>${esc(msg('synthbook-sources'))}</h3><ol class="bk-sources">${from}</ol>`;
 }

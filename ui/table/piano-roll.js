@@ -5,6 +5,7 @@
 (function (/** @type {Window & typeof globalThis} */ root) {
 'use strict';
 const ACROSS = 20, STARTS = 2.2, FAR = 7; // cm: a tear from here on is all of it; from here on it is one. px that are no longer still
+/** @type {Record<string, string>} */
 const WORN_KEY = {
   crushed: 'tabletop-worn-crushed', dent: 'tabletop-worn-dent', leak: 'tabletop-worn-leak', split: 'tabletop-worn-split',
   hang: 'tabletop-worn-hang', turned: 'tabletop-worn-turned', jaw: 'tabletop-worn-jaw', bellows: 'tabletop-worn-bellows',
@@ -22,8 +23,8 @@ function partWear(wear, told) {
     const slot = q.slot ?? 0;
     if (!q.count) {
       const grade = told[slot];
-      const wk = grade === 4 ? 'tabletop-worn-crushed' : WORN_KEY[what];
-      if (grade && wk) lines.push(msg(wk));
+      const wk = grade === 4 ? 'tabletop-worn-crushed' : (Object.hasOwn(WORN_KEY, what) ? WORN_KEY[what] : '');
+      if (grade) { if (wk) lines.push(msg(wk)); }
       continue;
     }
     for (let j = 0; j < q.count; j++) {
@@ -69,9 +70,16 @@ function make(o) {
     if (kind.wear) return partWear(kind.wear, n.told);
     if (t.kind === 'robot') return Array.from({ length: 12 }, (_, i) => i).filter(i => (n.told[6] ?? 0) & (1 << i))
       .map(i => msg(i < 10 ? 'tabletop-worn-finger' : 'tabletop-worn-arm') + ' ' + (i % 10 + 1));
-    if (kind.shelf === 'singers') return T.SINGER_BREAKS.flatMap((id, i) =>
-      (n.told[6] ?? 0) & (1 << i) && WORN_KEY[id] ? [msg(WORN_KEY[id])] : []);
-    if (t.kind === 'automaton') return T.BREAKS.flatMap((id, i) => (n.told[6] ?? 0) & (1 << i) && WORN_KEY[id] ? [msg(WORN_KEY[id])] : []);
+    if (kind.shelf === 'singers') return T.SINGER_BREAKS.flatMap((id, i) => {
+      if (!((n.told[6] ?? 0) & (1 << i))) return [];
+      const wk = Object.hasOwn(WORN_KEY, id) ? WORN_KEY[id] : '';
+      return wk ? [msg(wk)] : [];
+    });
+    if (t.kind === 'automaton') return T.BREAKS.flatMap((id, i) => {
+      if (!((n.told[6] ?? 0) & (1 << i))) return [];
+      const wk = Object.hasOwn(WORN_KEY, id) ? WORN_KEY[id] : '';
+      return wk ? [msg(wk)] : [];
+    });
     if (!kind.lays) return (n.told[7] ?? 0) > 0.005 ? [msg('tabletop-left-worn', { much: root.S88Units.percent((n.told[7] ?? 0) * 100) })] : l; // (a player: Player.h tells it)
     const at = (/** @type {number} */ i) => n.more[root.S88PianoLife.WORN + i] || 0, many = T.KEYS[1] - T.KEYS[0] + 1, sum = (/** @type {(v: number) => number} */ f) => Array.from({ length: many }, (_, i) => f(at(i))).reduce((a, b) => a + b, 0);
     const strings = Array.from({ length: many }, (_, i) => root.S88PianoLife.gone(n.more, i)).reduce((a, b) => a + b, 0), hammers = sum(v => v >> 3 & 1), dampers = sum(v => v >> 2 & 1), legs = [0, 1, 2].filter(i => (n.told[2] ?? 0) >> i & 1).length;

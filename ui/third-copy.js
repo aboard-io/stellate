@@ -4,9 +4,10 @@
 'use strict';
 const msg = root.S88L10n.t;
 const PRESETS = ['best', 'toner', 'drum', 'hurry', 'jam', 'perfect'];
+/** @type {Record<string, string>} */
 const PRESET_KEY = { best: 'copier-best', toner: 'copier-toner', drum: 'copier-drum', hurry: 'copier-hurry', jam: 'copier-jammed', perfect: 'copier-perfect' };
 const GEN_KEY = ['copier-says-0', 'copier-says-1', 'copier-says-2', 'copier-says-3', 'copier-says-4', 'copier-says-5'];
-const presetName = k => msg(PRESET_KEY[k] || 'copier-best');
+const presetName = k => msg((Object.hasOwn(PRESET_KEY, k) && PRESET_KEY[k]) || 'copier-best');
 const SIZES = [71, 100, 141];
 
 /** what the machine says of a sheet */

@@ -13,6 +13,7 @@
 const msg = root.S88L10n.t, Path = root.S88TapePath, Time = root.S88TapeTime;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const nice = (/** @type {string} */ t) => (t[0] || '') + t.slice(1).toLowerCase();
+/** @type {Record<string, string>} */
 const TAPE_W = {
   'is-post': 'room-tape-is-post', 'is-hook': 'room-tape-is-hook', 'is-pulley': 'room-tape-is-pulley', 'is-weight': 'room-tape-is-weight',
   'is-pine': 'room-tape-is-pine', 'is-birch': 'room-tape-is-birch', 'is-oak': 'room-tape-is-oak', 'is-sandpaper': 'room-tape-is-sandpaper',
@@ -38,6 +39,7 @@ const TAPE_W = {
   keep: 'room-tape-keep', sound: 'room-tape-sound', 'in-time': 'room-tape-in-time', 'on-it': 'room-tape-on-it', 'by-the-tape': 'room-tape-by-the-tape',
   records: 'room-tape-records', waiting: 'room-tape-waiting', held: 'room-tape-held', dry: 'room-tape-dry',
 };
+/** @type {Record<string, string>} */
 const TAPE_OLD = {
   'a-beat-less': 'tape-table-a-beat-less', 'a-beat-more': 'tape-table-a-beat-more', 'a-drone': 'tape-table-a-drone',
   'a-drone-from-the-drone-lab': 'tape-table-a-drone-from-the-drone-lab', 'a-held-chord': 'tape-table-a-held-chord',
@@ -61,9 +63,9 @@ const TAPE_OLD = {
   'what-it-is-counted-from': 'tape-table-what-it-is-counted-from', 'what-it-records': 'tape-table-what-it-records', 'whole-bars': 'tape-table-whole-bars',
 };
 /** @param {string} id */
-const w = id => (TAPE_W[id] ? msg(TAPE_W[id]) : id);
+const w = id => { const k = Object.hasOwn(TAPE_W, id) ? TAPE_W[id] : ''; return k ? msg(k) : id; };
 /** @param {string} id */
-const old = id => (TAPE_OLD[id] ? msg(TAPE_OLD[id]) : id);
+const old = id => { const k = Object.hasOwn(TAPE_OLD, id) ? TAPE_OLD[id] : ''; return k ? msg(k) : id; };
 /** @param {TapeHeadItem | TapeThingItem | null | undefined} t @returns {t is TapeThingItem} */
 const isLog = t => !!t && 'x' in t && Path.LOGS.includes(t.kind);
 const PLACED = ['MAGNET', 'HAMMER', 'PINCH', 'MARK'], LIFTS = ['POST', 'HOOK', 'PULLEY', 'WEIGHT'], HEADS = ['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'];

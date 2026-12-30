@@ -77,8 +77,9 @@ function mount(el, host) {
   const add = (kind, x, y) => { const o = { ...NEW[kind], x, y: y ?? NEW[kind].y }; if (kind === 'swing' && y != null) o.long = clamp(y - 8, 5, 60); if (run('add', { kind, ...o })) { choose(s.things.at(-1).id); const t = thing(); if (t?.note != null && !Player.on) void Player.strum(t.id); } };
   /** a free place across for one more */
   const room = () => { let best = 80, far = -1; for (let x = 16; x <= 144; x += 8) { const d = Math.min(200, ...s.things.map(t => Math.abs(t.x - x))) - Math.abs(x - 80) / 40; if (d > far) { far = d; best = x; } } return best; };
+  /** @type {Record<string, string>} */
   const YARD_KIND = { ball: 'yard-k-ball', swing: 'yard-k-swing', planet: 'yard-k-planet', fly: 'yard-k-fly', flower: 'yard-k-flower', stone: 'yard-k-stone', string: 'yard-k-string' };
-  const kindName = kind => YARD_KIND[kind] ? msg(YARD_KIND[kind]) : kind;
+  const kindName = (/** @type {string} */ kind) => { const yk = Object.hasOwn(YARD_KIND, kind) ? YARD_KIND[kind] : ''; return yk ? msg(yk) : kind; };
   for (const kind of Object.keys(Y.KINDS)) {
     const b = h('button', { type: 'button', class: 'pl-b', 'data-k': 'add-' + kind, title: kindName(kind), 'aria-label': msg('yard-do-add') + ': ' + kindName(kind), onclick: ev => { if (ev.detail === 0) add(kind, room()); } }, Art.icon(kind)); things.append(b);
     b.addEventListener('pointerdown', ev => {

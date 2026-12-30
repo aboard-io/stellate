@@ -1025,6 +1025,8 @@ function stop() {
 return { mount, stop, runtime, face, picture: renderSvgMarkup };
 }
 const page = make();
-root.S88WestDistributor = { mount: page.mount, stop: page.stop, runtime: page.runtime, picture: page.picture, make };
-if (root.S88Wholes) root.S88Wholes.west = root.S88WestDistributor;
+const api = { mount: page.mount, stop: page.stop, runtime: page.runtime, picture: page.picture, make };
+root.S88WestDistributor = api;
+const wholes = Reflect.get(root, 'S88Wholes');
+if (wholes && typeof wholes === 'object') Reflect.set(wholes, 'west', api);
 })(typeof window !== 'undefined' ? window : globalThis);

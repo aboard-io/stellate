@@ -23,7 +23,7 @@
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const MIN_TARGET = 44;
 const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
-/** @template T @param {() => T} make @returns {T} */
+/** @template {object} T @param {() => T} make @returns {T} */
 const tbl = make => root.S88L10n?.table ? root.S88L10n.table(make) : make();
 
 /** @type {readonly HudTraySection[]} */
@@ -87,10 +87,12 @@ const WALL_MARKS = [
 ];
 /** @type {readonly string[]} */
 const STYLE_IDS = root.S88Tabletop?.STYLES || ['PHOTO'];
+/** @type {Record<string, string>} */
 const STYLE_KEY = {
   photo: 'room-style-photo', model: 'room-style-model', cartoon: 'room-style-cartoon',
   print: 'room-style-print', pen: 'room-style-pen', litho: 'room-style-litho',
 };
+/** @type {Record<string, string>} */
 const SINGER_KEY = {
   soprano: 'vocal-soprano', 'mezzo-soprano': 'vocal-mezzo-soprano', contralto: 'vocal-contralto',
   tenor: 'vocal-tenor', baritone: 'vocal-baritone', bass: 'vocal-bass',
