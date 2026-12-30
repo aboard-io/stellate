@@ -6,8 +6,6 @@
 // Defines window.S88SendsToBuses (and module.exports in node).
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';
-/** @param {BusSongLike} s @returns {s is BusSongLike & { buses: BusLike[] }} */
-const hasBuses = s => Array.isArray(s.buses);
 const LETTERS = 'ABCDEFGHIJKLMNOP', COLOURS = ['TEAL', 'SKY', 'PURPLE', 'PINK', 'RED', 'ORANGE', 'YELLOW', 'GREEN'];
 /** each effect as a bus is named by it @type {Record<string, string>} */
 const NAMES = { VERBLAB:'Verblab', DELAYLAB:'Delaylab', MODLAB:'Modlab', FUZZLAB:'Fuzzlab', LIMITLAB:'Limitlab', FILTERLAB:'Filterlab', FREQLAB:'Freqlab', PITCHLAB:'Pitchlab' };
