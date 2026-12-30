@@ -890,7 +890,7 @@ See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiCh`](cmd-track.md#t
 ## plugin.bypass
 
 ```text
-plugin.bypass track=WHOLE slot=WHOLE [value=TRUE|WHOLE]
+plugin.bypass track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] [value=TRUE|WHOLE]
 ```
 
 Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.
@@ -900,7 +900,8 @@ Table: Arguments of plugin.bypass
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `value` | true or false or whole number | No |  |  | True to bypass, or false to turn it back on. |
 
 Needs: a plug-in, from `plugin.load`.
@@ -919,17 +920,18 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 ## plugin.freeze
 
 ```text
-plugin.freeze track=WHOLE slot=WHOLE frozen=TRUE|WHOLE [frozenMediaId=WHOLE] [frozenHash=TEXT]
+plugin.freeze track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] frozen=TRUE|WHOLE [frozenMediaId=WHOLE] [frozenHash=TEXT]
 ```
 
-Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.
+Marks a plug-in to play from a frozen recording. Use Freeze on the hosted plug-in card to make the recording.
 
 Table: Arguments of plugin.freeze
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
 | `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
 | `frozenHash` | string | No |  |  | Hash of the inputs used for the frozen take. |
@@ -980,7 +982,7 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 ## plugin.macro
 
 ```text
-plugin.macro track=WHOLE slot=WHOLE index=WHOLE value=NUMBER
+plugin.macro track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] index=WHOLE value=NUMBER
 ```
 
 Sets one of the eight macro knobs of a plug-in. The song keeps this. It does not change the sound yet.
@@ -990,7 +992,8 @@ Table: Arguments of plugin.macro
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `index` | whole number | Yes |  |  | The macro, from 0 to 7. |
 | `value` | number | Yes |  |  | The position of the knob, from 0 to 1. |
 
@@ -1010,7 +1013,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.macroMap
 
 ```text
-plugin.macroMap track=WHOLE slot=WHOLE index=WHOLE paramId=WHOLE [name=TEXT] [low=NUMBER] [high=NUMBER]
+plugin.macroMap track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] index=WHOLE paramId=WHOLE [name=TEXT] [low=NUMBER] [high=NUMBER]
 ```
 
 Binds one of the eight macro knobs to a stable hosted plug-in parameter id.
@@ -1020,7 +1023,8 @@ Table: Arguments of plugin.macroMap
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `index` | whole number | Yes |  |  | The macro knob, from 0 to 7. |
 | `paramId` | whole number | Yes |  |  | The stable parameter id to control. |
 | `name` | string | No |  |  | Optional display name for the macro binding. |
@@ -1042,7 +1046,7 @@ See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.param`](cmd-trac
 ## plugin.param
 
 ```text
-plugin.param track=WHOLE slot=WHOLE paramId=WHOLE value=NUMBER [name=TEXT]
+plugin.param track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] paramId=WHOLE value=NUMBER [name=TEXT]
 ```
 
 Sets a hosted plug-in parameter by its stable parameter id, from 0 to 1.
@@ -1052,7 +1056,8 @@ Table: Arguments of plugin.param
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `paramId` | whole number | Yes |  |  | The stable parameter id reported by the plug-in. |
 | `value` | number | Yes |  |  | The normalized value, from 0 to 1. |
 | `name` | string | No |  |  | Optional display name for the parameter. |
@@ -1071,7 +1076,7 @@ See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.macroMap`](cmd-t
 ## plugin.reload
 
 ```text
-plugin.reload track=WHOLE slot=WHOLE
+plugin.reload track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE]
 ```
 
 Restarts a crashed plug-in worker process and restores its saved state.
@@ -1081,7 +1086,8 @@ Table: Arguments of plugin.reload
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 
 ```spl alone
 plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
@@ -1095,7 +1101,7 @@ See also: [`plugin.state`](cmd-track.md#plugin-state), [`plugin.window`](cmd-tra
 ## plugin.remove
 
 ```text
-plugin.remove track=WHOLE slot=WHOLE
+plugin.remove track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE]
 ```
 
 Takes a plug-in off a track.
@@ -1105,7 +1111,8 @@ Table: Arguments of plugin.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 
 Needs: a plug-in, from `plugin.load`.
 
@@ -1145,7 +1152,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.state
 
 ```text
-plugin.state track=WHOLE slot=WHOLE [state=TEXT] [stateRef=TEXT] [latencySamples=WHOLE] [frozenHash=TEXT]
+plugin.state track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] [state=TEXT] [stateRef=TEXT] [latencySamples=WHOLE] [frozenHash=TEXT]
 ```
 
 Notes how a plug-in is, such as live, missing or crashed.
@@ -1155,7 +1162,8 @@ Table: Arguments of plugin.state
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `state` | string | No |  |  | `"Empty"`, `"Live"`, `"Frozen"`, `"Crashed"`, `"Loading"` or `"Missing"`. |
 | `stateRef` | string | No |  |  | Out-of-line saved state hash. |
 | `latencySamples` | whole number | No |  |  | Reported plug-in latency in samples. |
@@ -1177,7 +1185,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.window
 
 ```text
-plugin.window track=WHOLE slot=WHOLE [open=TRUE|WHOLE]
+plugin.window track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] [open=TRUE|WHOLE]
 ```
 
 Opens, focuses, or closes the floating native editor window of a hosted plug-in.
@@ -1187,7 +1195,8 @@ Table: Arguments of plugin.window
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, from 0. |
-| `slot` | whole number | Yes |  |  | The place of the plug-in on the track, from 0. |
+| `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
+| `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `open` | true or false or whole number | No |  |  | True to open or focus the window, or false to close it. |
 
 ```spl alone

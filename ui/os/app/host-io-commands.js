@@ -88,6 +88,13 @@ const pickPlugin = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) 
   return l.length ? (l[rnd(r, l.length)] ?? null) : null;
 };
 
+// Loaded sessions can have an instrument and an effect with the same number.
+// A command without a role keeps the original instrument-first lookup.
+const slotArgs = { t: 'int', slot: 'int', isInstrument: 'bool|int?' };
+/** @param {Track} tr @param {CommandArgs} a */
+const pluginAt = (tr, a) => plugins(tr).find(p => p.slot === a.slot &&
+  (a.isInstrument == null || !!p.isInstrument === !!a.isInstrument));
+
 C.defs('global', [
   {
     id: 'io.track.arm',
@@ -358,7 +365,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.param',
-    args: { t: 'int', slot: 'int', paramId: 'int', value: 'num', name: 'str?' },
+    args: { ...slotArgs, paramId: 'int', value: 'num', name: 'str?' },
     label: 'PLUGIN PARAM',
     short: 'PARAM',
     noIcon: 'a knob',
@@ -368,8 +375,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list = plugins(tr);
-      const item = list.find(x => x.slot === a.slot);
+      const item = pluginAt(tr, a);
       if (!item) return [];
       /** @type {Record<string, number>} */
       const params = item.params && typeof item.params === 'object' ? { ...item.params } : {};
@@ -380,7 +386,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.macro',
-    args: { t: 'int', slot: 'int', index: 'int', value: 'num' },
+    args: { ...slotArgs, index: 'int', value: 'num' },
     label: 'PLUGIN MACRO',
     short: 'MACRO',
     noIcon: 'a knob',
@@ -390,9 +396,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list = plugins(tr);
-      const idx = list.findIndex(x => x.slot === a.slot);
-      const item = idx >= 0 ? list[idx] : undefined;
+      const item = pluginAt(tr, a);
       if (!item) return [];
       const macros = Array.isArray(item.macros) ? item.macros.slice(0, 8) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
       while (macros.length < 8) macros.push(0.5);
@@ -403,7 +407,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.macroMap',
-    args: { t: 'int', slot: 'int', index: 'int', paramId: 'int', name: 'str?', lo: 'num?', hi: 'num?' },
+    args: { ...slotArgs, index: 'int', paramId: 'int', name: 'str?', lo: 'num?', hi: 'num?' },
     label: 'MAP PLUGIN MACRO',
     short: 'MAP',
     noIcon: 'a knob',
@@ -413,8 +417,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list = plugins(tr);
-      const item = list.find(x => x.slot === a.slot);
+      const item = pluginAt(tr, a);
       if (!item) return [];
       const map = Array.isArray(item.macroMap) ? item.macroMap.slice(0, 8) : Array(8).fill(null);
       while (map.length < 8) map.push(null);
@@ -435,7 +438,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.freeze',
-    args: { t: 'int', slot: 'int', frozen: 'bool|int', frozenMediaId: 'int?', frozenHash: 'str?' },
+    args: { ...slotArgs, frozen: 'bool|int', frozenMediaId: 'int?', frozenHash: 'str?' },
     label: 'FREEZE PLUGIN FOR WEB',
     short: 'FREEZE',
     noIcon: 'a toggle',
@@ -445,9 +448,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list = plugins(tr);
-      const idx = list.findIndex(x => x.slot === a.slot);
-      const item = idx >= 0 ? list[idx] : undefined;
+      const item = pluginAt(tr, a);
       if (!item) return [];
       const on = !!a.frozen;
       item.preferFreeze = on ? 1 : 0;
@@ -459,7 +460,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.bypass',
-    args: { t: 'int', slot: 'int', value: 'bool|int?' },
+    args: { ...slotArgs, value: 'bool|int?' },
     label: 'BYPASS PLUGIN',
     short: 'BYPASS',
     noIcon: 'a toggle',
@@ -469,9 +470,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list = plugins(tr);
-      const idx = list.findIndex(x => x.slot === a.slot);
-      const item = idx >= 0 ? list[idx] : undefined;
+      const item = pluginAt(tr, a);
       if (!item) return [];
       item.bypass = a.value == null ? (item.bypass ? 0 : 1) : (a.value ? 1 : 0);
       return savePlugin(tr, a.t, item);
@@ -479,7 +478,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.state',
-    args: { t: 'int', slot: 'int', state: 'str?', stateRef: 'str?', latencySamples: 'int?', frozenHash: 'str?' },
+    args: { ...slotArgs, state: 'str?', stateRef: 'str?', latencySamples: 'int?', frozenHash: 'str?' },
     label: 'PLUGIN STATUS',
     short: 'STATE',
     noIcon: 'status',
@@ -489,9 +488,7 @@ C.defs('global', [
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr) return [];
-      const list = plugins(tr);
-      const idx = list.findIndex(x => x.slot === a.slot);
-      const item = idx >= 0 ? list[idx] : undefined;
+      const item = pluginAt(tr, a);
       if (!item) return [];
       if (a.state != null) item.state = String(a.state);
       if (typeof a.stateRef === 'string') item.stateRef = a.stateRef.slice(0, 96);
@@ -502,7 +499,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.window',
-    args: { t: 'int', slot: 'int', open: 'bool|int?' },
+    args: { ...slotArgs, open: 'bool|int?' },
     label: 'PLUGIN WINDOW',
     short: 'WINDOW',
     noIcon: 'a button',
@@ -511,7 +508,11 @@ C.defs('global', [
     gen: () => null,
     run: (_c, a) => {
       const M = window.S88;
-      const slotId = 't' + a.t + '.p' + a.slot;
+      const tr = _c.s.tracks[a.t];
+      if (!tr) return [];
+      const p = pluginAt(tr, a);
+      if (!p) return [];
+      const slotId = M.pluginAddress(a.t, p);
       if (M && M.host) {
         if (a.open === false || a.open === 0) void M.host.closeEditor?.(slotId);
         else void M.host.openEditor?.(slotId);
@@ -521,7 +522,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.reload',
-    args: { t: 'int', slot: 'int' },
+    args: slotArgs,
     label: 'RELOAD PLUGIN',
     short: 'RELOAD',
     noIcon: 'a button',
@@ -530,7 +531,11 @@ C.defs('global', [
     gen: () => null,
     run: (_c, a) => {
       const M = window.S88;
-      const slotId = 't' + a.t + '.p' + a.slot;
+      const tr = _c.s.tracks[a.t];
+      if (!tr) return [];
+      const p = pluginAt(tr, a);
+      if (!p) return [];
+      const slotId = M.pluginAddress(a.t, p);
       if (M && M.host && typeof M.host.reloadPlugin === 'function') {
         void M.host.reloadPlugin(slotId);
       }
@@ -539,7 +544,7 @@ C.defs('global', [
   },
   {
     id: 'plugin.remove',
-    args: { t: 'int', slot: 'int' },
+    args: slotArgs,
     label: 'REMOVE PLUGIN',
     short: 'REMOVE',
     noIcon: 'a button',
@@ -548,7 +553,10 @@ C.defs('global', [
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
-      if (tr?.inserts?.[a.slot]?.ext) {
+      if (!tr) return [];
+      const item = pluginAt(tr, a);
+      if (!item) return [];
+      if (!item.isInstrument && tr?.inserts?.[a.slot]?.ext) {
         const rm = C.get('insert.remove');
         return rm?.run ? rm.run(c, a) : [];
       }

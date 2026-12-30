@@ -1592,12 +1592,12 @@ bool admittedInstrument(const Json& patch) {
     const auto& instrument = patch["instrument"];
     const auto* def = modelOf(instrument);
     const auto& controls = instrument["controls"];
-    if (!def || patch.has("ops") || patch.has("algo") || patch.has("n9Mat") || patch.has("n9Input") ||
+    if (!def || instrument.members().size() != 3 || patch.has("ops") || patch.has("algo") || patch.has("n9Mat") || patch.has("n9Input") ||
         !controls.isObject() || controls.members().size() != def->count) return false;
     for (size_t i = def->first; i < def->first + def->count; ++i) {
         const auto& binding = voiceBindings[i];
         const auto& value = controls[binding.control];
-        if (!value.isNumber() || value.num() < binding.low || value.num() > binding.high ||
+        if (value.type() != Json::Type::Number || value.num() < binding.low || value.num() > binding.high ||
             std::floor(value.num()) != value.num()) return false;
     }
     return true;

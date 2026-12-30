@@ -7853,11 +7853,13 @@
     "plugin.bypass": [
       "track",
       "slot",
+      "isInstrument",
       "value"
     ],
     "plugin.freeze": [
       "track",
       "slot",
+      "isInstrument",
       "frozen",
       "frozenMediaId",
       "frozenHash"
@@ -7872,12 +7874,14 @@
     "plugin.macro": [
       "track",
       "slot",
+      "isInstrument",
       "index",
       "value"
     ],
     "plugin.macroMap": [
       "track",
       "slot",
+      "isInstrument",
       "index",
       "paramId",
       "name",
@@ -7887,17 +7891,20 @@
     "plugin.param": [
       "track",
       "slot",
+      "isInstrument",
       "paramId",
       "value",
       "name"
     ],
     "plugin.reload": [
       "track",
-      "slot"
+      "slot",
+      "isInstrument"
     ],
     "plugin.remove": [
       "track",
-      "slot"
+      "slot",
+      "isInstrument"
     ],
     "plugin.scan": [
       "dirs"
@@ -7905,6 +7912,7 @@
     "plugin.state": [
       "track",
       "slot",
+      "isInstrument",
       "state",
       "stateRef",
       "latencySamples",
@@ -7913,6 +7921,7 @@
     "plugin.window": [
       "track",
       "slot",
+      "isInstrument",
       "open"
     ],
     "pointer.drag": [

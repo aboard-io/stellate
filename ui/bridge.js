@@ -125,11 +125,15 @@
 //   importSample(base64 of a file, name) -> index (-1 if it can't be read)    importPcm(base64 float32 interleaved, rate, name, channels?, wrap?) -> index
 //   importWav(base64 of a WAV or AIFF, name) -> index, kept at its own rate (-1: neither; the platform decodes it, importPcm)
 //   getSamples() -> [{index, name, group, cat, vel, rr, rate, root, loop, len, user, slices, lo, hi, tune, loopEnd}]
+//   sampleBegin(frames, rate) -> ticket    samplePart(ticket, frame, base64 stereo PCM16) -> bool
+//   sampleEnd(ticket, rate, name, wrap) -> sample index    sampleEnd(ticket) cancels the upload
+//   sampleFit(bytes, scratch, largestBlock) -> bool    sampleGc(indices) -> number of SFZ samples freed
 //   sampleZone(i, {group, root, lo, hi, vel, rr, tune, loop, peak}) -> true: an imported sample made an instrument's zone
 //   getSample(i, startFrame?, frameCount?) -> {...that, pcm, right?: base64 of signed 16-bit little-endian channels}
 // The AUDIO track (docs/STELLATE88.md section 44): takes and cubes kept by id in the engine's media store
 //   audioImport(base64 of a file, name) -> id (-1: not a WAV or AIFF; the platform decodes it: the browser's decoder,
 //                                     JUCE's readers)   audioImportPcm(base64 float32 interleaved, rate, channels, name) -> id
+//   audioReserve() -> take id for a recording streamed to browser storage
 //   audioList() -> [{id, kind, name, frames, bytes, rate, bpm, used, loaded, pts, dims}]
 //   audioPeaks(id, from, to, cols) -> [lo, hi, ...]    audioPcm(id, from, to) -> base64 (a take: float32, stereo; a cube: 16-bit)
 //   audioPut(id, {name, bpm, rate, more, open} or {kind: 'CUBE', name, pts, dims}, base64) -> id (0: a new id)    audioHash(id) -> a hash of its sound
@@ -1663,7 +1667,7 @@ M.host = {
   openEditor: (/** @type {string} */ slotId) => safeHostCall('host.openEditor', { slotId }, { ok: false, error: 'Native editor unavailable in browser' }),
   closeEditor: (/** @type {string} */ slotId) => safeHostCall('host.closeEditor', { slotId }, { ok: true }),
   reloadPlugin: (/** @type {string} */ slotId) => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: 'Native worker unavailable in browser' }),
-  freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot) => safeHostCall('host.freezeSlot', { track, slot }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
+  freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot, isInstrument = false) => safeHostCall('host.freezeSlot', { track, slot, isInstrument: +isInstrument }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
   freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
   exportAudio: (/** @type {HostExportAudioOpts | undefined} */ opts) => safeHostCall('host.exportAudio', opts || {}, { ok: false, error: 'Native offline export unavailable in browser' }),
 };
@@ -2005,6 +2009,7 @@ M.ready = (async () => {
     if (settings.sampleRate) rate = settings.sampleRate;
     M.pluginSettings = settings;
     M.hosting = !!settings.hosting;
+    M.host.supportsParamTouch = !!juce && M.hosting;
     M.host.canExportAudio = !!settings.exportAudio;
     pdcOn = settings.pdc !== false;
     try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }

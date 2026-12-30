@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { render, writeWav } from '../tools/wind_measure.mjs';
 import { catalog, maxBandDiff, measureBands, named, port, record, recordEngine, renderEngineNote } from './model-recording.mjs';
+import { modelVoices } from '../tools/model-zones.mjs';
 import { native, buildNative } from '../tools/fit/fit.mjs';
 
 const require = createRequire(import.meta.url), ui = new URL('../ui/', import.meta.url).pathname;
@@ -22,7 +23,9 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
 // Every family preset can be probed. Only offer the recording worker voices
 // it knows how to synthesize. The picker uses this same catalogue.
 {
-  const voices = JSON.parse(readFileSync(new URL('../tools/model-lab-voices.json', import.meta.url), 'utf8'));
+  const voices = structuredClone(await modelVoices());
+  const model = require('../ui/model.js');
+  assert(model && typeof model === 'object' && 'op' in model && typeof model.op === 'function');
 /** @type {{ patch: { instrument: { id: string; controls: Record<string, number> }; ops: { type: string; wave: number }[]; filter?: unknown }; name: string }[]} */
   const family = JSON.parse(readFileSync(ui + 'presets/patches.json','utf8')).filter((/** @type {{ patch: { instrument?: unknown } }} */ p) => p.patch.instrument);
   assert.deepEqual(family.map(p => p.patch.instrument.id).sort(), Object.keys(voices).sort());
@@ -46,11 +49,22 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
         : scope === 'second' ? raw.ops[1][k] : raw.ops[0][field];
       assert.equal(actual, edited.instrument.controls[key], id + '.' + key);
     }
-    const entry = catalog.find(m => m.full === name);
+    const entry = catalog.find((/** @type {{full: string}} */ m) => m.full === name);
     assert.ok(entry, 'catalog missing ' + name);
     assert.equal(J.fits(op), true, 'J.fits missing ' + name);
-    if (probe.ops.length === 1 && !['NET', 'BUILT'].includes(op.type) && !patch.filter && name.endsWith(', model'))
-      assert.deepEqual(entry?.patch, { ...probe, player: 0 }, name);
+    // Both catalog and probe use resonator. Check these voices independently
+    // against the lab definition, including the full network and rack.
+    if (['NET', 'BUILT'].includes(op.type)) {
+      const { instrument, ...sound } = patch;
+      assert.deepEqual(instrument.controls, voices[id].defaults, name);
+      /** @type {{type: string, wave: number}} */
+      const voice = { ...model.op({}), ...voices[id].voice };
+      /** @type {{ops: (typeof voice)[], player: number}} */
+      const expected = { ...sound, ops: [voice], player: 0 };
+      assert.deepEqual({ ...probe, player: 0 }, expected, name);
+      assert.deepEqual(entry.patch, expected, name);
+    } else if (probe.ops.length === 1 && !patch.filter && name.endsWith(', model'))
+      assert.deepEqual(entry.patch, { ...probe, player: 0 }, name);
     const j = J.job(entry, [{ key: 60, level: -18, start: 0, end: 0.9 }], []);
     assert.ok(j.dims.length >= 2 && j.notes.length === 1 && Number.isFinite(j.notes[0].model), 'valid job for ' + id);
     if (!J.fits(op)) unsupported.push(id);

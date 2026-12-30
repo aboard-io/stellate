@@ -226,7 +226,7 @@ interface S88PluginHostApi {
   openEditor(slotId: string): Promise<S88PluginHostResult>;
   closeEditor(slotId: string): Promise<S88PluginHostResult>;
   reloadPlugin(slotId: string): Promise<S88PluginHostResult>;
-  freezeSlot(track: number, slot: number): Promise<S88PluginHostResult>;
+  freezeSlot(track: number, slot: number, isInstrument?: boolean): Promise<S88PluginHostResult>;
   freezeTrack(track: number): Promise<S88PluginHostResult>;
   exportAudio(opts?: unknown): Promise<S88PluginHostResult>;
 }
@@ -307,6 +307,7 @@ interface S88Model {
   filtPos: (number[] | null)[];
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
+  pluginAddress(t:number, p: Pick<ExtPlugin,'slot'|'isInstrument'>): string;
   soundIssue(track:unknown):string;
   operatorFamily(op?:{type?:string;table?:string;live?:number}):string|null;
   INSTRUMENTS: Record<string, {

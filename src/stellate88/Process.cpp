@@ -2510,6 +2510,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         BlockScope(Engine& engine, int frames) : e(engine), n(frames) {
             if (e.procDepth++ != 0) return;
             ++e.renderEpoch;
+            // An instrument removed mid-block still needs releases in later slices.
+            // publishExternal retains the old owner until this epoch ends.
+            if (e.extAny.load(std::memory_order_acquire))
+                for (size_t t = 0; t < e.blockInstruments.size(); ++t)
+                    e.blockInstruments[t] = e.extInstSlots[t].published.load();
             start = profNowMs();
             e.prof.begin();
             e.nMout = 0;

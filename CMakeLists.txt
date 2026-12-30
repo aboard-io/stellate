@@ -246,6 +246,7 @@ foreach(k RANGE 11) # (the scenes test's twelve combinations, side by side: they
 endforeach()
 # the same engine as WebAssembly (wasm/build.sh makes ui/s88engine.*), and the bridge on it, in node
 if(NODE_EXECUTABLE AND EXISTS ${CMAKE_SOURCE_DIR}/ui/s88engine.wasm)
+  add_test(NAME s88admission COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/s88-admission.test.mjs $<TARGET_FILE:s88stateroundtrip> WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   add_test(NAME s88wasm COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/wasm.test.mjs)
   add_test(NAME s88bridge COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/bridge.test.mjs)
   add_test(NAME s88microcompile COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/micro.test.mjs) # (the microcode's compiler in the core, section 49)
