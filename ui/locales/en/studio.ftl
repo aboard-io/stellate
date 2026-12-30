@@ -16,7 +16,7 @@
 ## Terms
 
 -bpm = bpm
--brand = STELLATE 88
+-brand = Stellate
 -db = dB
 -khz = kHz
 -ms = ms
@@ -71,8 +71,8 @@ app-sound-again = Start the sound again
 app-loading = Loading
 app-load-again = Try again
 app-load-slow = Still waiting. Check your connection.
-app-load-failed = STELLATE 88 couldn’t load. Check your connection.
-app-load-broken = STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.
+app-load-failed = Stellate couldn’t load. Check your connection.
+app-load-broken = Stellate couldn’t load. If trying again doesn’t help, install it again.
 app-manual = Manual
 app-manual-about = Every chapter
 app-map = Map

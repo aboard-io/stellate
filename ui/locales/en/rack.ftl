@@ -381,7 +381,7 @@ rack-preset-one = This is its only preset. Save one of your own and there are tw
 rack-preset-theirs = This preset came with the app and stays as it is. Use Save as to keep yours.
 rack-preset-only-yours = Only a preset you saved can be renamed.
 rack-preset-needs-name = Give the preset a name.
-rack-preset-no-script = Choose a preset file saved from STELLATE 88.
+rack-preset-no-script = Choose a preset file saved from Stellate.
 rack-preset-mine = My preset
 # $name is an instrument or a preset: "Load Orrery Abacus".
 rack-preset-load = Load { $name }

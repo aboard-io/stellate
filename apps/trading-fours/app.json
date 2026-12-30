@@ -1,0 +1,18 @@
+{
+  "id": "trading-fours",
+  "title": "Trading Fours",
+  "about": "Play four bars on the keys. Hear the band answer your phrase.",
+  "entry": "./main.mjs",
+  "shell": "instrument",
+  "color": "#ab9bf9",
+  "kits": [
+    "app-kit",
+    "composition-kit",
+    "publish-kit",
+    "audio-kit",
+    "performance-kit",
+    "notation-kit",
+    "sampling-kit",
+    "analysis-kit"
+  ]
+}

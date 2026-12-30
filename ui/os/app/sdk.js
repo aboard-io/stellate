@@ -1076,7 +1076,7 @@ function llmSpec() {
   const widgets = COMPONENTS.map(c => '- ' + c.kind + ': ' + c.about).join('\n');
   const params = PARAM_CATALOG.map(p => p.param + ' (' + p.scope + ')').join(', ');
   return [
-    'STELLATE 88 STUDIO SDK, described for a language model (v2)',
+    'STELLATE STUDIO SDK, described for a language model (v2)',
     'Write a complete musical experience in pure SPL using `use "sdk"` and `surface: "sdk"`.',
     'Output ONLY valid SPL code. Never use raw pixel coordinates; compose layouts declaratively.',
     '',
@@ -1245,7 +1245,7 @@ async function encodeFloppy(title, src) {
   if (PNG && typeof PNG.picture === 'function' && typeof PNG.encode === 'function') {
     const fakeSong = { name: String(title || 'STUDIO').slice(0, 20), bpm: (M.song && M.song.bpm) || 120, tracks: (M.song && M.song.tracks) || [] };
     const pic = PNG.picture(fakeSong, M, {});
-    return await PNG.encode(pic, dataBytes, { Title: String(title || 'MY STUDIO'), Software: 'STELLATE 88 STUDIO SDK' });
+    return await PNG.encode(pic, dataBytes, { Title: String(title || 'MY STUDIO'), Software: 'STELLATE STUDIO SDK' });
   }
   return dataBytes;
 }

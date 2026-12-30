@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a voice — Stellate</title>
+<meta name="description" content="Start with the range of your melody. Try it with one singer, then give the same notes to a choir.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="find.css">
+<script defer src="lang/fluent.js"></script>
+<script defer src="lang/catalog.js"></script>
+<script defer src="lang/catalog-en.js"></script>
+<script defer src="lang/index.js"></script>
+<script defer src="language.js"></script>
+<script defer src="find.js"></script>
+</head>
+<body data-page="voice">
+<div id="top"></div>
+<div class="mast pl"><header class="wrap">
+<a class="brand" href="index.html"><img src="mark.svg" width="35" height="35" alt="">Stellate</a>
+<a class="button small pl-b pl-primary" href="daw/">Open web app <span aria-hidden="true">↗</span></a>
+</header>
+<div class="shortcuts wrap" role="group" aria-label="Find"><a class="pl-b" data-kind="effect" href="find-effect.html" title="Find an effect"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4"/></svg>Effects</a><a class="pl-b" data-kind="beat" href="find-beat.html" title="Find a beat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9"/></svg>Beats</a><a class="pl-b" data-kind="synthesis" href="find-synthesis.html" title="Find a synthesis method"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10s4 6 8 6"/></svg>Synthesis</a><a class="pl-b" data-kind="voice" href="find-voice.html" title="Find a voice" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voices</a><a class="pl-b" data-kind="instrument" href="find-instrument.html" title="Find an instrument"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 19v-7M15 19v-7"/></svg>Instruments</a><a class="pl-b" data-kind="composition" href="find-composition.html" title="Find a composition tool"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>Composition</a><a class="pl-b" data-kind="genre" href="find-genre.html" title="Find a genre"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>Genres</a><a class="pl-b" data-kind="app" href="find-app.html" title="Find an app"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apps</a><a class="pl-b" data-kind="source" href="find-source.html" title="Find the source code"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14a4.500 4.500 0 0 0 6.500.300l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.500-.300l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/></svg>Source</a></div>
+</div>
+<main class="wrap">
+<section class="lead">
+<div><a class="eyebrow" href="index.html#find">← Explore Stellate</a>
+<h1>Find a voice<span>.</span></h1>
+<p>Start with the range of your melody. Try it with one singer, then give the same notes to a choir.</p></div>
+<img src="media/vox.webp" alt="">
+</section>
+<div class="filters pl" hidden>
+<input type="search" placeholder="Search by name or keyword" aria-label="Search results">
+<select aria-label="Category"><option value="">All categories</option><option>Chant</option><option>Choir</option><option>Solo voice</option><option>Speech and robot</option></select>
+<output aria-live="polite"></output><button class="pl-b" type="button">Reset</button>
+</div>
+<div class="results">
+<a class="result" href="daw/#patches:lead-singer-sung" data-address="patches:lead-singer-sung" data-tags="Solo voice lyrics legato sung dark"><small>Solo voice</small><h3>Lead singer, sung</h3><p data-copy="catalog-card-patches-lead-singer-sung">One man, who sings the words you type; a genre whose singer is a woman gives the part to her.</p></a>
+<a class="result" href="daw/#patches:soprano-sung" data-address="patches:soprano-sung" data-tags="Solo voice lyrics legato sung"><small>Solo voice</small><h3>Soprano, sung</h3><p data-copy="catalog-card-patches-soprano-sung">A clear high voice from G3 to E5. Type words or hold an ah.</p></a>
+<a class="result" href="daw/#patches:mezzo-soprano-sung" data-address="patches:mezzo-soprano-sung" data-tags="Solo voice lyrics legato sung"><small>Solo voice</small><h3>Mezzo-soprano, sung</h3><p data-copy="catalog-card-patches-mezzo-soprano-sung">A warm middle voice from F3 to D5. Type words or hold an aw.</p></a>
+<a class="result" href="daw/#patches:contralto-sung" data-address="patches:contralto-sung" data-tags="Solo voice lyrics legato sung dark"><small>Solo voice</small><h3>Contralto, sung</h3><p data-copy="catalog-card-patches-contralto-sung">A dark low voice from D3 to B4. Type words or hold an oo.</p></a>
+<a class="result" href="daw/#patches:tenor-sung" data-address="patches:tenor-sung" data-tags="Solo voice lyrics legato sung"><small>Solo voice</small><h3>Tenor, sung</h3><p data-copy="catalog-card-patches-tenor-sung">A ringing high voice from C3 to A4. Type words or hold an ah.</p></a>
+<a class="result" href="daw/#patches:baritone-sung" data-address="patches:baritone-sung" data-tags="Solo voice lyrics legato sung"><small>Solo voice</small><h3>Baritone, sung</h3><p data-copy="catalog-card-patches-baritone-sung">A full middle voice from G2 to E4. Type words or hold an aw.</p></a>
+<a class="result" href="daw/#patches:bass-sung" data-address="patches:bass-sung" data-tags="Solo voice lyrics legato sung"><small>Solo voice</small><h3>Bass, sung</h3><p data-copy="catalog-card-patches-bass-sung">A deep voice from D2 to C4. Type words or hold an oo.</p></a>
+<a class="result" href="daw/#patches:vowel-sweep" data-address="patches:vowel-sweep" data-tags="Solo voice vowel sung slow heavy"><small>Solo voice</small><h3>Vowel sweep</h3><p data-copy="catalog-card-patches-vowel-sweep">A voice turning through its vowels, with an echo.</p></a>
+<a class="result" href="daw/#patches:aah-soprano-synth" data-address="patches:aah-soprano-synth" data-tags="Solo voice vowel aah formant"><small>Solo voice</small><h3>Aah soprano, synth</h3><p data-copy="catalog-card-patches-aah-soprano-synth">A soprano's vowel made from bursts of sine, held as long as the key.</p></a>
+<a class="result" href="daw/#patches:buzzing-vowel-synth" data-address="patches:buzzing-vowel-synth" data-tags="Solo voice vowel formant"><small>Solo voice</small><h3>Buzzing vowel, synth</h3><p data-copy="catalog-card-patches-buzzing-vowel-synth">A vowel from trains of short pulses, near an old speech chip.</p></a>
+<a class="result" href="daw/#patches:aah-choir-cube" data-address="patches:aah-choir-cube" data-tags="Choir held aah cube sampled"><small>Choir</small><h3>Aah choir, cube</h3><p data-copy="catalog-card-patches-aah-choir-cube">A choir on aah as a cube of waves.</p></a>
+<a class="result" href="daw/#patches:ooh-choir-cube" data-address="patches:ooh-choir-cube" data-tags="Choir held ooh cube sampled dark"><small>Choir</small><h3>Ooh choir, cube</h3><p data-copy="catalog-card-patches-ooh-choir-cube">A choir on ooh as a cube of waves, dark and round.</p></a>
+<a class="result" href="daw/#patches:rebuilt-choir" data-address="patches:rebuilt-choir" data-tags="Choir held aah additive slow"><small>Choir</small><h3>Rebuilt choir</h3><p data-copy="catalog-card-patches-rebuilt-choir">A recorded choir taken apart into sine waves and put together again.</p></a>
+<a class="result" href="daw/#patches:frozen-choir" data-address="patches:frozen-choir" data-tags="Choir held aah spectral slow long"><small>Choir</small><h3>Frozen choir</h3><p data-copy="catalog-card-patches-frozen-choir">One moment of a recorded choir held still.</p></a>
+<a class="result" href="daw/#patches:grain-choir" data-address="patches:grain-choir" data-tags="Choir held aah spectral slow long"><small>Choir</small><h3>Grain choir</h3><p data-copy="catalog-card-patches-grain-choir">A recorded choir cut into small grains and scattered.</p></a>
+<a class="result" href="daw/#patches:tenor-duet-sung" data-address="patches:tenor-duet-sung" data-tags="Choir lyrics harmony sung heavy"><small>Choir</small><h3>Tenor duet, sung</h3><p data-copy="catalog-card-patches-tenor-duet-sung">Two men, the second in harmony; type the words.</p></a>
+<a class="result" href="daw/#patches:alto-trio-sung" data-address="patches:alto-trio-sung" data-tags="Choir lyrics harmony sung dark heavy"><small>Choir</small><h3>Alto trio, sung</h3><p data-copy="catalog-card-patches-alto-trio-sung">Three women in harmony; type the words.</p></a>
+<a class="result" href="daw/#patches:soprano-quartet-sung" data-address="patches:soprano-quartet-sung" data-tags="Choir lyrics harmony sung slow heavy"><small>Choir</small><h3>Soprano quartet, sung</h3><p data-copy="catalog-card-patches-soprano-quartet-sung">Four women in harmony; type the words.</p></a>
+<a class="result" href="daw/#patches:fifths-choir-sung" data-address="patches:fifths-choir-sung" data-tags="Choir lyrics harmony sung dark heavy"><small>Choir</small><h3>Fifths choir, sung</h3><p data-copy="catalog-card-patches-fifths-choir-sung">Six men who add a fifth over every note and a fourth under it; type the words.</p></a>
+<a class="result" href="daw/#patches:choir-aahs-model" data-address="patches:choir-aahs-model" data-tags="Choir held aah formant"><small>Choir</small><h3>Choir aahs, model</h3><p data-copy="catalog-card-patches-choir-aahs-model">Eight singers on aah, each a little off the others; men low on the keyboard, women high.</p></a>
+<a class="result" href="daw/#patches:choir-oohs-model" data-address="patches:choir-oohs-model" data-tags="Choir held ooh formant"><small>Choir</small><h3>Choir oohs, model</h3><p data-copy="catalog-card-patches-choir-oohs-model">Four singers on ooh, close and soft.</p></a>
+<a class="result" href="daw/#patches:wide-choir-sung" data-address="patches:wide-choir-sung" data-tags="Choir lyrics harmony sung dark slow heavy"><small>Choir</small><h3>Wide choir, sung</h3><p data-copy="catalog-card-patches-wide-choir-sung">Eight men and women in open harmony, spread across the room.</p></a>
+<a class="result" href="daw/#patches:chorus-of-men-sung" data-address="patches:chorus-of-men-sung" data-tags="Choir lyrics sung"><small>Choir</small><h3>Chorus of men, sung</h3><p data-copy="catalog-card-patches-chorus-of-men-sung">Six men on one tune, as a crew sings; from two notes on they share the chord.</p></a>
+<a class="result" href="daw/#patches:chorus-of-women-sung" data-address="patches:chorus-of-women-sung" data-tags="Choir lyrics sung"><small>Choir</small><h3>Chorus of women, sung</h3><p data-copy="catalog-card-patches-chorus-of-women-sung">Six women on one tune; from two notes on they share the chord.</p></a>
+<a class="result" href="daw/#patches:chorus-sung" data-address="patches:chorus-sung" data-tags="Choir lyrics sung"><small>Choir</small><h3>Chorus, sung</h3><p data-copy="catalog-card-patches-chorus-sung">Eight men and women on one tune, the men an octave under; from two notes on they share the chord.</p></a>
+<a class="result" href="daw/#patches:bass-choir-sung" data-address="patches:bass-choir-sung" data-tags="Choir lyrics sung heavy"><small>Choir</small><h3>Bass choir, sung</h3><p data-copy="catalog-card-patches-bass-choir-sung">Four men, low and together; type the words.</p></a>
+<a class="result" href="daw/#patches:choir-sampled" data-address="patches:choir-sampled" data-tags="Choir held aah sampled slow long"><small>Choir</small><h3>Choir, sampled</h3><p data-copy="catalog-card-patches-choir-sampled">A recorded choir on aah and ooh.</p></a>
+<a class="result" href="daw/#patches:aah-ensemble-synth" data-address="patches:aah-ensemble-synth" data-tags="Choir vowel aah formant"><small>Choir</small><h3>Aah ensemble, synth</h3><p data-copy="catalog-card-patches-aah-ensemble-synth">Several synthesised singers on one vowel.</p></a>
+<a class="result" href="daw/#patches:choir-on-a-saw" data-address="patches:choir-on-a-saw" data-tags="Choir held spectral"><small>Choir</small><h3>Choir on a saw</h3><p data-copy="catalog-card-patches-choir-on-a-saw">A choir's spectrum laid over a saw.</p></a>
+<a class="result" href="daw/#patches:low-chant-sung" data-address="patches:low-chant-sung" data-tags="Chant lyrics drone sung slow heavy"><small>Chant</small><h3>Low chant, sung</h3><p data-copy="catalog-card-patches-low-chant-sung">Five men on one low held line.</p></a>
+<a class="result" href="daw/#patches:chant-and-organ-drone" data-address="patches:chant-and-organ-drone" data-tags="Chant drone sung sampled dark slow heavy"><small>Chant</small><h3>Chant and organ drone</h3><p data-copy="catalog-card-patches-chant-and-organ-drone">A held low voice over a recorded church organ.</p></a>
+<a class="result" href="daw/#patches:schola-sung" data-address="patches:schola-sung" data-tags="Chant lyrics sung dark heavy"><small>Chant</small><h3>Schola, sung</h3><p data-copy="catalog-card-patches-schola-sung">Six men in unison, as in plainchant.</p></a>
+<a class="result" href="daw/#patches:organum-pair-sung" data-address="patches:organum-pair-sung" data-tags="Chant lyrics sung dark heavy"><small>Chant</small><h3>Organum pair, sung</h3><p data-copy="catalog-card-patches-organum-pair-sung">Two men for the slow second line of organum.</p></a>
+<a class="result" href="daw/#patches:cantor-sung" data-address="patches:cantor-sung" data-tags="Chant lyrics legato sung dark"><small>Chant</small><h3>Cantor, sung</h3><p data-copy="catalog-card-patches-cantor-sung">One man, free and close, before the others answer.</p></a>
+<a class="result" href="daw/#patches:robot-choir-sung" data-address="patches:robot-choir-sung" data-tags="Speech and robot lyrics harmony sung dark"><small>Speech and robot</small><h3>Robot choir, sung</h3><p data-copy="catalog-card-patches-robot-choir-sung">Voices in harmony on a flat, buzzing pitch.</p></a>
+<a class="result" href="daw/#patches:vocoder-voice" data-address="patches:vocoder-voice" data-tags="Speech and robot lyrics sung analog dark slow"><small>Speech and robot</small><h3>Vocoder voice</h3><p data-copy="catalog-card-patches-vocoder-voice">Words carried by a saw instead of a throat.</p></a>
+<a class="result" href="daw/#patches:coded-robot-voice" data-address="patches:coded-robot-voice" data-tags="Speech and robot vowel formant slow"><small>Speech and robot</small><h3>Coded robot voice</h3><p data-copy="catalog-card-patches-coded-robot-voice">A voice squeezed through a speech coder, buzzing.</p></a>
+<a class="result" href="daw/#patches:speech-synth-spoken" data-address="patches:speech-synth-spoken" data-tags="Speech and robot spoken sung dark"><small>Speech and robot</small><h3>Speech synth, spoken</h3><p data-copy="catalog-card-patches-speech-synth-spoken">Reads the words in a thin, synthetic voice.</p></a>
+<a class="result" href="daw/#patches:robot-spoken" data-address="patches:robot-spoken" data-tags="Speech and robot spoken sung dark"><small>Speech and robot</small><h3>Robot, spoken</h3><p data-copy="catalog-card-patches-robot-spoken">Reads the words on one flat note.</p></a>
+<a class="result" href="daw/#patches:gm-synth-choir" data-address="patches:gm-synth-choir" data-tags="Choir cube vowel held analog"><small>Choir</small><h3>GM synth choir</h3><p data-copy="catalog-card-patches-gm-synth-choir">Layered vowel wave cube and warm sine choir swell for GM 55.</p></a>
+<a class="result" href="daw/#patches:struck-vowel-built" data-address="patches:struck-vowel-built" data-tags="Solo voice hammer vowel built dark"><small>Solo voice</small><h3>Struck vowel, built</h3><p data-copy="catalog-card-patches-struck-vowel-built">A hammer strikes a vocal tract: a vowel that rings and fades.</p></a>
+<a class="result" href="daw/#patches:short-yeah" data-address="patches:short-yeah" data-tags="Solo voice short growl physical"><small>Solo voice</small><h3>Short yeah</h3><p data-copy="catalog-card-patches-short-yeah">One person, one word, cut short and played at any pitch.</p></a>
+<a class="result" href="daw/#patches:gang-hey" data-address="patches:gang-hey" data-tags="Choir short wide physical"><small>Choir</small><h3>Gang hey</h3><p data-copy="catalog-card-patches-gang-hey">Twelve people, one word, none of them quite together.</p></a>
+<a class="result" href="daw/#patches:high-woo" data-address="patches:high-woo" data-tags="Solo voice short physical"><small>Solo voice</small><h3>High woo</h3><p data-copy="catalog-card-patches-high-woo">A small throat, a big noise.</p></a>
+<a class="result" href="daw/#patches:held-yell" data-address="patches:held-yell" data-tags="Solo voice held mpe physical"><small>Solo voice</small><h3>Held yell</h3><p data-copy="catalog-card-patches-held-yell">A voice from a murmur to a yell: slide is effort, pressure breaks it up.</p></a>
+<a class="result" href="daw/#patches:old-growler" data-address="patches:old-growler" data-tags="Solo voice held growl mpe physical"><small>Solo voice</small><h3>Old growler</h3><p data-copy="catalog-card-patches-old-growler">A big rough throat an octave under itself.</p></a>
+<a class="result" href="daw/#patches:loose-crowd" data-address="patches:loose-crowd" data-tags="Choir held noise wide physical"><small>Choir</small><h3>Loose crowd</h3><p data-copy="catalog-card-patches-loose-crowd">A stadium: everybody shouting what they like.</p></a>
+<a class="result" href="daw/#patches:chanting-crowd" data-address="patches:chanting-crowd" data-tags="Chant held rhythm wide physical"><small>Chant</small><h3>Chanting crowd</h3><p data-copy="catalog-card-patches-chanting-crowd">One word on every beat, nearly together.</p></a>
+<a class="result" href="daw/#patches:kick-shouts" data-address="patches:kick-shouts" data-tags="Solo voice short hit growl analog physical"><small>Solo voice</small><h3>Kick shouts</h3><p data-copy="catalog-card-patches-kick-shouts">The kick drum is the lungs.</p></a>
+<a class="result" href="daw/#patches:chant-in-a-piano" data-address="patches:chant-in-a-piano" data-tags="Chant held decay physical"><small>Chant</small><h3>Chant in a piano</h3><p data-copy="catalog-card-patches-chant-in-a-piano">A crowd shouting HEY together, and a piano's strings that go on after them. The wheel brings the thousands.</p></a>
+<a class="result" href="daw/#patches:person-into-bird" data-address="patches:person-into-bird" data-tags="Solo voice held mpe physical"><small>Solo voice</small><h3>Person into bird</h3><p data-copy="catalog-card-patches-person-into-bird">Slide a finger up the key, or turn the wheel, and whoever is shouting turns into a bird, on one string all the while.</p></a>
+<a class="result" href="daw/#patches:touch-choir" data-address="patches:touch-choir" data-tags="Choir held mpe cube"><small>Choir</small><h3>Touch choir</h3><p data-copy="catalog-card-patches-touch-choir">Slide moves the vowel, pressure leans the singers in.</p></a>
+</div>
+<section class="section"><h2>Keep exploring<span>.</span></h2><div class="directory"><a href="find-effect.html"><small>01</small>Find an effect</a>
+<a href="find-beat.html"><small>02</small>Find a beat</a>
+<a href="find-synthesis.html"><small>03</small>Find a synthesis method</a>
+<a aria-current="page" href="#top"><small>04</small>Find a voice</a>
+<a href="find-instrument.html"><small>05</small>Find an instrument</a>
+<a href="find-composition.html"><small>06</small>Find a composition tool</a>
+<a href="find-genre.html"><small>07</small>Find a genre</a>
+<a href="find-app.html"><small>08</small>Find an app</a>
+<a href="find-source.html"><small>09</small>Find the source code</a></div></section>
+</main>
+<footer class="wrap"><a href="index.html">← Stellate</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

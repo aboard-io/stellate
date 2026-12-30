@@ -855,7 +855,7 @@ X.write = sc => {
   if (!groups.length) throw new Error('There are no notes to write');
   const modeOf = (/** @type {any} */ kk) => /^(DORIAN|PHRYGIAN|LYDIAN|MIXOLYDIAN)$/i.test(kk.scale || kk.mode || '') ? String(kk.scale || kk.mode).toLowerCase() : kk.minor ? 'minor' : 'major';
   const ids = (/** @type {any} */ p) => [...new Set(rawNotes(p).map((/** @type {any} */ x) => x.n))].sort((a, b) => a - b);
-  out.push('<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">', '<score-partwise version="4.0">', `<work><work-title>${esc(sc.name)}</work-title></work>`, '<identification><encoding><software>STELLATE 88</software><supports element="beam" type="no"/><supports element="accidental" type="yes"/></encoding></identification>', '<part-list>');
+  out.push('<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">', '<score-partwise version="4.0">', `<work><work-title>${esc(sc.name)}</work-title></work>`, '<identification><encoding><software>STELLATE</software><supports element="beam" type="no"/><supports element="accidental" type="yes"/></encoding></identification>', '<part-list>');
   const docGroups = Array.isArray(sc.groups) ? sc.groups : [], openGrp = new Set();
   let ch = 0; groups.forEach((/** @type {any[]} */ g, /** @type {number} */ i) => {
     const p = g[0], origIndices = new Set(g.map(x => partIdx.get(x)));

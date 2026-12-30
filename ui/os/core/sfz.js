@@ -351,7 +351,7 @@ function wave(left,right,rate,r) {
   return bytes;
 }
 // Keep the notice with offline exports as well (ui/CREDITS.txt).
-const libraryNotes=`Stellate 88 sample library
+const libraryNotes=`Stellate sample library
 FluidR3 GM by Frank Wen (MIT), FreePats and Versilian Community Sample Library (CC0 1.0).
 The recordings were resampled, trimmed, tuned and level matched.
 
