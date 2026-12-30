@@ -213,6 +213,7 @@ struct String {
     Walls walls;
     int shook;
     float soft_, hollow, holed, holeK, away;
+    wind::Biquad lowerPlate, upperPlate, bridgeHill;
     wind::Biquad airWas, airIs;       // the air in the body, as it was made and as it is now
 };
 static_assert(sizeof(String) <= size_t(stateBytes));
@@ -338,6 +339,8 @@ void set(Mem m, const Ctl& c) {
     const float hands = (.25f + 1.3f * c.handling) * (one ? float(s88m::exp2(.7 * double(bow::restless(c.dice ^ 0x4a13u, 2.6 * c.clock)))) : 1.f);
     s.deep = one && bowedOf(c.wave) == 0 ? .9f : 0.f;
     s.bites = one ? 2 * (1 - s.connected) : 2.f;
+    // More hair catches on the initial pull, less on a connected bow.
+    if (bowedOf(c.wave) == 0) s.bites += 1.4f * (1 - s.connected);
     s.rough = s.grit * hands;
     s.soft = s.hiss * hands;
     // A stroke's corner is round until the bow has settled, so the top of the tone comes with its body or after it, 1 to 4 dB over its
@@ -417,6 +420,13 @@ void start(Mem m, const Ctl& c) {
     grips(s, c);
     s.ear.lean = (1.5f - .5f * s.connected) * s.digs; // (a fresh stroke bites, then eases)
     const int which = std::max(0, bowedOf(c.wave));
+    if (which == 0) {
+        // Relative radiation of the violin plates and bridge. These follow
+        // the body, not the finger, even when the note bends across strings.
+        s.lowerPlate.bandpass(730, 2., -.43, c.sr);
+        s.upperPlate.bandpass(1420, 1.65, .92, c.sr);
+        s.bridgeHill.bandpass(2870, 1.3, -.52, c.sr);
+    }
     s.body.set(which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
     study(s, c);
     set(m, c);
@@ -543,6 +553,8 @@ float tick(Mem m, float pm) {
     s.dcX = drive;
     s.dcY = snap0(dc);
     float y = s.body.run(s.mute.run(dc));
+    if (s.build == &builds[0])
+        y += s.lowerPlate.run(y) + s.upperPlate.run(y) + s.bridgeHill.run(y);
     if (s.deeds) {
         y += s.hollow * ((1.2f - s.hollow) * s.airIs.run(y) - .8f * s.airWas.run(y)); y *= 1 - .55f * s.hollow * s.hollow; // (what fills it lies against the wood)
         s.away = snap0(s.away + s.holeK * (y - s.away)); y = s.soft_ * (y - s.holed * s.away);
