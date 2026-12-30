@@ -329,11 +329,29 @@ function load(eng, job) {
   carryIn(eng, job);
   const song = JSON.parse(JSON.stringify(job.song));
   if (job.midi === 'played' || job.musicxml === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });
-  if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
-  if (job.pdc === false) eng.call('settings', { pdc: 0 });
-  for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
-  const left = eng.status().left;
-  if (left?.length) throw Error('Could not load ' + left.map((/** @type {any} */ x) => x.what || x.kind).join(', '));
+  const prepare = () => {
+    if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
+    if (job.pdc === false) eng.call('settings', { pdc: 0 });
+    for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
+    return eng.status().left || [];
+  };
+  let left = prepare();
+  const singers = eng.call('singer') || {}, missed = (singers.tracks || []).filter((/** @type {number} */ _, /** @type {number} */ i) => singers.singers[i].some((/** @type {number} */ id) => !singers.cards.includes(id)));
+  // Streaming can refuse a Singer card and leave that line silent. Select
+  // SUNG on the render copy only. Check the replacement just like the original.
+  if (missed.length && left.length && left.every((/** @type {{kind:string,what:string}} */ x) =>
+    x.kind === 'sound' && x.what === 'THE SINGER')) {
+    for (const t of missed) {
+      const track = song.tracks[t];
+      for (const part of [track, ...track.sounds || []]) {
+        const voice = need('S88').singerOf(part.patch);
+        if (voice) voice.engine = 5; // SE_SUNG in Speech.h
+      }
+    }
+    left = prepare();
+  }
+  if (left.length) throw Error('Could not load ' + left.map((/** @type {{kind:string,what?:string}} */ x) => x.what || x.kind).join(', '));
+  return {song, missed};
 }
 
 /** Plays the job. io.progress(0..1), io.stopped() -> true to give up, io.rest() -> a promise: a moment for messages.
@@ -342,7 +360,7 @@ function load(eng, job) {
 async function render(eng, job, io = {}) {
   // Use the same catch-up budget as a listening engine after a seek.
   eng.live?.();
-  load(eng, job);
+  const {song:prepared, missed} = load(eng, job);
   const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = (times[job.to] ?? 0) - (times[job.from] ?? 0), stopAt = job.stopFrame ?? Math.round(secs * rate), skip = job.skipFrames || 0;
   const probe = job.probe && eng.probe(job.probe);
   const single = job.printTrack;
@@ -516,7 +534,7 @@ async function render(eng, job, io = {}) {
       const { tr, t } = active[idx];
       const stemName = 'Stems/Through master/' + String(t + 1).padStart(2, '0') + ' ' + safe(tr.name, 'Track') + '.wav';
       const sw = new Writer(stemName, rate, job.format, dither, 100 + t, bextFor(name + ' - ' + safe(tr.name, 'Track') + ' (through master)'));
-      const soloSong = JSON.parse(JSON.stringify(song));
+      const soloSong = JSON.parse(JSON.stringify(prepared));
       soloSong.tracks.forEach((q, k) => { q.solo = k === t ? 1 : 0; });
       eng.call('stop');
       eng.call('setSong', JSON.stringify(soloSong));
@@ -550,7 +568,6 @@ async function render(eng, job, io = {}) {
   const notes = job.midi || job.musicxml || job.mxl ? noteFiles(job, evs, rate) : { files: [], left: [] };
   if (io.progress) io.progress(1);
   // (without her card, or his, SUNG sings their notes: the file says what it is)
-  const singers = eng.call('singer') || {}, missed = (singers.tracks || []).filter((/** @type {number} */ _, /** @type {number} */ i) => singers.singers[i].some((/** @type {number} */ id) => !singers.cards.includes(id)));
   if (missed.length) notes.left.push('The Singer did not load, so another voice sings ' + missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
   return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }

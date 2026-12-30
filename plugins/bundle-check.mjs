@@ -6,8 +6,10 @@ import {execFileSync} from 'node:child_process';
 import {inflateSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 
+/** @type {{plugins:PluginEntry[],version:string,bundlePrefix:string,vendor:string}} */
 const catalog = JSON.parse(fs.readFileSync(new URL('catalog.json', import.meta.url), 'utf8'));
 const binaries = process.argv.slice(2,6);
+/** @param {string} cmd @param {...string} args */
 const run = (cmd, ...args) => execFileSync(cmd,args,{encoding:'utf8',maxBuffer:32*1024*1024});
 assert.equal(binaries.length,4);
 const products = catalog.plugins.filter(p=>process.argv.slice(6).includes(p.id));
@@ -38,6 +40,7 @@ for (const file of binaries) {
   let length = 0;
   for (const p of list) {
     const dir = path.join('plugin_data',p.id);
+    /** @param {string} name @param {string} src */
     const check = (name,src) => {
       const key = p.id+'/'+name, [offset,size,n] = index[key];
       const data = inflateSync(packed.subarray(start+offset,start+offset+size));
@@ -75,7 +78,7 @@ for (const file of binaries) {
     }
   }
   const allowed = app ? ['__mh_execute_header','_main'] : ext==='.clap' ? ['_clap_entry'] : ext==='.vst3' ?
-    ['_GetPluginFactory','_bundleEntry','_bundleExit'] : plist.AudioComponents.map(u=>'_'+u.factoryFunction);
+    ['_GetPluginFactory','_bundleEntry','_bundleExit'] : plist.AudioComponents.map((/** @type {{factoryFunction:string}} */ u)=>'_'+u.factoryFunction);
   for (const arch of run('lipo','-archs',file).trim().split(/\s+/)) {
     const symbols = run('nm','-arch',arch,'-gmU',file);
     assert.doesNotMatch(symbols,/weak external/);
@@ -95,10 +98,11 @@ for (const file of binaries) {
       const moved = path.join(temp,'Other name'+ext);
       fs.cpSync(bundle,moved,{recursive:true});
       const image = path.join(moved,'Contents/MacOS',name);
+      assert(ids[0]);
       if (ext === '.clap') run(path.resolve('clap-check'),image,'0',ids[0]);
       if (ext === '.vst3') run(path.resolve('vst-check'),image,...list.flatMap(p=>[p.code,p.name]));
       if (ext === '.component') run(path.resolve('au-check'),image,...list.flatMap((p,i)=>[
-        p.code,plist.AudioComponents[i].type,String(JSON.parse(fs.readFileSync(path.join('plugin_data',p.id,'plugin.json'))).presets.length)
+        p.code,plist.AudioComponents[i].type,String(JSON.parse(fs.readFileSync(path.join('plugin_data',p.id,'plugin.json'),'utf8')).presets.length)
       ]));
     } finally { fs.rmSync(temp,{recursive:true,force:true}); }
   }

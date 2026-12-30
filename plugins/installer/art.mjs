@@ -4,13 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const here = import.meta.dirname;
+/** @type {{plugins:PluginEntry[]}} */
 const { plugins } = JSON.parse(fs.readFileSync(path.join(here, '../catalog.json'), 'utf8'));
 const pictures = plugins.map(({id}) => fs.readFileSync(path.join(here, '../icons', id + '.png')).toString('base64'));
+/** @param {number} cols @param {number} size @param {number} x @param {number} y */
 function grid(cols, size, x, y) {
   return pictures.map((data, i) =>
     `<image x="${x + i % cols * size}" y="${y + Math.floor(i / cols) * size}" width="${size}" height="${size}"
             xlink:href="data:image/png;base64,${data}"/>`).join('\n');
 }
+/** @param {string} file @param {number} w @param {number} h @param {string} body */
 function draw(file, w, h, body, scale = 2) {
   const input = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
       width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}">${body}</svg>`;

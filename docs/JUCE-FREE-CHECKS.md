@@ -1,5 +1,7 @@
 # Native plug-in check record
 
+Historical measurements. See [Targets](TARGETS.md#plug-ins) for the current 27 parts and bundle layout.
+
 See [round two](JUCE-FREE-ROUND2.md) for the current catalog, shared library and validation status.
 
 This is a development build. No installer, signing, notarization,

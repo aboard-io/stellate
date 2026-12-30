@@ -371,6 +371,7 @@ declare module 'node:assert/strict' {
 }
 
 declare module 'node:test' {
+  export function after(fn: () => void | Promise<unknown>): void;
   export interface TestContext {
     after(fn: () => void | Promise<unknown>): void;
     diagnostic(message: string): void;

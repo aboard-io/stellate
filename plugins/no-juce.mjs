@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 
 const [dir, ninja, ...binaries] = process.argv.slice(2);
-if (!binaries.length) throw new Error('No plug-ins to check');
+if (!dir || !ninja || !binaries.length) throw new Error('No plug-ins to check');
 const run = (/** @type {string} */ file, /** @type {string[]} */ args) =>
   execFileSync(file, args, { cwd: dir, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 function check(/** @type {string} */ text) {
@@ -12,7 +12,7 @@ function check(/** @type {string} */ text) {
 }
 const commands = run(ninja, ['-t', 'commands', 'plugins']);
 check(commands);
-const objects = [...commands.matchAll(/ -o ([^\s]+\.o) /g)].map(m => m[1]);
+const objects = [...commands.matchAll(/ -o ([^\s]+\.o) /g)].map(m => m[1] || '');
 if (!objects.length) throw new Error('No plug-in object files in the build graph');
 for (let i = 0; i < objects.length; i += 32) {
   const deps = run(ninja, ['-t', 'deps', ...objects.slice(i, i + 32)]);

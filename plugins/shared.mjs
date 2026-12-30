@@ -6,12 +6,16 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
 
+/** @param {string} out @param {string[]} ids */
 export function splitPages(out, ids) {
+  /** @type {Map<string,{data:Buffer,size:number}>} */
   const blobs = new Map();
   const entries = ids.map(id => {
     const dir = path.join(out, id), page = path.join(dir, 'page');
     const about = JSON.parse(fs.readFileSync(path.join(dir,'plugin.json'),'utf8'));
+    /** @type {Map<string,string>} */
     const files = new Map();
+    /** @param {string} name @param {string} file */
     function add(name, file) {
       const bytes = fs.readFileSync(file);
       const key = createHash('sha256').update(bytes).digest('hex');
@@ -23,12 +27,16 @@ export function splitPages(out, ids) {
     for (const name of fs.readdirSync(page).sort()) add(name,path.join(page,name));
     return {id, files};
   });
+  /** @param {string} folder @param {typeof entries} products */
   function pack(folder, products) {
+    /** @type {Record<string,number[]>} */
     const index = {}, offsets = new Map(), chunks = [];
     let pos = 0;
     for (const {id, files} of products) for (const [name,key] of files) {
       if (!offsets.has(key)) {
-        const {data,size} = blobs.get(key);
+        const blob = blobs.get(key);
+        if (!blob) throw Error(key);
+        const {data,size} = blob;
         offsets.set(key,[pos,data.length,size]);
         chunks.push(data);
         pos += data.length;

@@ -6,18 +6,20 @@ import vm from 'node:vm';
 import { distribution, payloads } from '../tools/package_mac_vsts.mjs';
 import { downloadPage } from '../plugins/installer/page.mjs';
 
-const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const read = (/** @type {string} */ f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+/** @type {{plugins:(PluginEntry & {target:string})[]}} */
 const {plugins} = JSON.parse(read('plugins/catalog.json'));
-const wrapper = name => read('third_party/clap-wrapper/src/' + name);
+const wrapper = (/** @type {string} */ name) => read('third_party/clap-wrapper/src/' + name);
 
 test('one installer, three suite bundles and one self-contained app for the collection', () => {
   assert.equal(plugins.length, 27);
   const labs = plugins.filter(p => p.kind === 'effect');
   assert.equal(labs.length,10);
   const retired = ['StBu','StWt','StSp','StGr','StSq'];
-  for (const k of ['code','id','target','name']) assert.equal(new Set(plugins.map(p=>p[k])).size,27);
+  for (const k of /** @type {const} */ (['code','id','target','name'])) assert.equal(new Set(plugins.map(p=>p[k])).size,27);
   for (const p of labs) assert(!retired.includes(p.code) && /^St[A-Za-z]{2}$/.test(p.code));
   for (const list of [plugins, plugins.slice(0,1), labs]) {
+    /** @type {Record<string,{id:string,kb:number,file:string}>} */
     const parts = {};
     for (const {p,f} of payloads(list)) {
       const id = p.id + '.' + f.id;
@@ -25,11 +27,14 @@ test('one installer, three suite bundles and one self-contained app for the coll
     }
     const xml = distribution(list,'1','Test',parts);
     const page = downloadPage({disk:{file:'test.dmg',bytes:500},version:'1',plugins:list});
-    assert.equal(page.match(/<h3>/g).length,list.length);
-    assert.equal(page.match(/ download>/g).length,1);
+    assert.equal(page.match(/<h3>/g)?.length,list.length);
+    assert.equal(page.match(/ download>/g)?.length,1);
     assert.match(page,/one installer and one remover/);
+    assert.match(page,/CLAP, clap-wrapper and the VST3 SDK use the MIT license/);
+    assert.match(page,/AudioUnitSDK uses the Apache License 2.0/);
+    assert.doesNotMatch(page,/JUCE|AGPL/);
     assert.doesNotMatch(page + xml, /Bucket|Worn Tape|Spring Tank|Grains|Surgical EQ|runtime|dylib|href="[^"]*pkg/);
-    assert.equal(xml.match(/<choice id=/g).length,4);
+    assert.equal(xml.match(/<choice id=/g)?.length,4);
     assert.deepEqual([...xml.matchAll(/<choice id="[^"]+" title="([^"]+)"/g)].map(m=>m[1]),
       ['CLAP','VST3','Audio Unit','App']);
     for (const id of ['suite.clap','suite.vst3','suite.au','suite.app'])
@@ -47,30 +52,38 @@ test('host parameter publication cannot wake a sleeping thread', () => {
 });
 
 test('a paused drag and repeated keys each have one pair of gesture boundaries', async () => {
-  const events = {}, messages = [];
-  const on = (name, f) => (events[name] ||= []).push(f);
-  const send = (name, event) => events[name].forEach(f => f(event));
-  const doc = { documentElement:{style:{setProperty(){}}}, body:{style:{}}, addEventListener(name,fn) {
+  /** @typedef {(e:object)=>void} Listener */
+  /** @type {Record<string,Listener[]>} */
+  const events = {};
+  /** @type {PlugMessage[]} */
+  const messages = [];
+  const on = (/** @type {string} */ name, /** @type {Listener} */ f) => (events[name] ||= []).push(f);
+  /** @param {string} name @param {object} [event] */
+  const send = (name, event={}) => { const list = events[name]; assert(list); list.forEach(f => f(event)); };
+  const doc = { activeElement:{matches:(/** @type {string} */ _s)=>false},documentElement:{style:{setProperty(){}}}, body:{style:{}}, addEventListener(/** @type {string} */ name,/** @type {Listener} */ fn) {
     if (name==='focusin' || name==='focusout') on(name,fn);
   } };
   const window = {
     document:doc, addEventListener:on, requestAnimationFrame(){}, matchMedia:() => ({addEventListener(){}}),
     S88Plain:{ICONS:{}, h:() => ({})}, S88Plugin:{kind:'model', size:[850,600],params:[{}]},
-    S88L10n:{t:k => k}, webkit:{messageHandlers:{s88:{postMessage:a => messages.push([...a])}}}
+    S88L10n:{t:(/** @type {string} */ k) => k}, webkit:{messageHandlers:{s88:{postMessage:(/** @type {PlugMessage} */ a) => messages.push([...a])}}}
   };
   vm.runInNewContext(read('plugins/ui/shell.js'), {window, performance, innerWidth:850, innerHeight:600,
     setTimeout, queueMicrotask});
   for (const tag of ['button','input','body']) {
-    doc.activeElement={matches:s=>s.split(',').includes(tag)};
+    doc.activeElement={matches:(/** @type {string} */ s)=>s.split(',').includes(tag)};
     send(tag==='body'?'focusout':'focusin');
     await Promise.resolve();
-    const [cmd,editing,notes,interactive]=messages.at(-1);
+    const message=messages.at(-1); assert(message);
+    const [cmd,editing,notes,interactive]=message;
     assert.equal(cmd,'focus');
     assert.equal(editing,tag==='input');
-    assert(notes.includes('a'));
+    assert(typeof notes==='string' && notes.includes('a'));
     assert.equal(interactive,tag==='button');
   }
-  const page = window.S88Page, e = {pointerId:1, target:{param:0}, code:'ArrowUp', key:'ArrowUp'};
+  /** @type {PlugPage} */
+  const page = Reflect.get(window,'S88Page');
+  const e = {pointerId:1, target:{param:0}, code:'ArrowUp', key:'ArrowUp'};
   send('pointerdown', e);
   page.turn(0, .5);
   await new Promise(r => setTimeout(r, 370));
@@ -100,9 +113,9 @@ test('AU ownership of reset, parameter lookup, idle notifications and tail', () 
   assert.match(h, /SupportsTail\(\)[^]*?_ext\._tail/);
   assert.doesNotMatch(wrapper('detail/auv2/process.cpp'), /_parametertree/);
   for (const s of [au,wrapper('wrapasvst3.cpp')])
-    assert.equal(s.match(/_queueToUI\.tryPush/g).length, 3);
+    assert.equal(s.match(/_queueToUI\.tryPush/g)?.length, 3);
   assert.match(wrapper('wrapasvst3.h'), /atomic_bool _active[^]*?atomic_bool _processing/);
-  assert.doesNotMatch(wrapper('wrapasvst3.cpp').split('if (_requestedFlush)').pop(), /AlwaysAudioThread/);
+  assert.doesNotMatch(wrapper('wrapasvst3.cpp').split('if (_requestedFlush)').pop() || '', /AlwaysAudioThread/);
 });
 
 test('native view, keyboard, lifecycle and standalone guards', () => {
@@ -154,9 +167,11 @@ test('a nested rack repaint during removal keeps the newer controls', () => {
     importNode:()=>({firstElementChild:{nextSibling:null}})
   };
   vm.runInNewContext(read('ui/kit/keep.js'),{window,document});
-  const K = window.S88Keep, panel = {}, parts = K.pieces();
+  /** @type {{pieces():{group(rows:string[][]):object},again(panel:object,bones:object,parts:object):void}} */
+  const K = Reflect.get(window,'S88Keep');
+  const panel = {}, parts = K.pieces();
   const bones = parts.group([['filter','<b>cutoff</b>']]);
-  const mark = {parentNode:{insertBefore(){assert.fail('insert into a stale panel');}}};
+  const mark = {_pieces:new Map(),parentNode:{insertBefore(){assert.fail('insert into a stale panel');}}};
   const newer = new Map([['filter',{}]]);
   const old = {_was:'old value',remove(){mark._pieces = newer;}};
   mark._pieces = new Map([['filter',old]]);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
-import {gunzipSync} from 'node:zlib';
+import {gunzipSync,inflateSync} from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 const require=createRequire(import.meta.url);
 const dir=path.resolve(process.argv[2] || 'build/native'), out=path.join(dir,'sets');
@@ -14,9 +14,12 @@ const zip=require('../ui/os/doc/zip.js');
 /** @type {{name:string,code:string,kind:string,insert?:string}[]} */
 const catalog=JSON.parse(fs.readFileSync('plugins/catalog.json','utf8')).plugins;
 Object.assign(globalThis,{S88:M});
-const samples=['Grand piano, model','Upright piano, model','Lead singer, sung','Init kit','String section, cube','Grand piano, sampled','Take'];
+const samples=['Grand piano, model','Upright piano, model','Lead singer, sung','Init kit','String section, cube','Grand piano, sampled',
+  'Cornett, model','Blown bottle, model','Whistle, model','Shehnai, model','Melodic tom, model','Silverfish','Silverfish grid','Take'];
 /** @type {{name:string,patch:object}[]} */
 const patches=JSON.parse(fs.readFileSync(require.resolve('../ui/presets/patches.json'),'utf8'));
+const rack=11, parallel=12, recording=13;
+const bank=JSON.parse(fs.readFileSync(path.join(dir,'plugin_data/silverfish/bank.txt'),'utf8').split('\n')[0] || '');
 const song=M.initSong(samples.length);
 song.bpm=120; song.sections[0].bars=1;
 const audio=Buffer.alloc(44+96000*8);
@@ -25,42 +28,57 @@ audio.writeUInt32LE(16,16); audio.writeUInt16LE(3,20); audio.writeUInt16LE(2,22)
 audio.writeUInt32LE(48000,24); audio.writeUInt32LE(384000,28); audio.writeUInt16LE(8,32);
 audio.writeUInt16LE(32,34); audio.write('data',36); audio.writeUInt32LE(audio.length-44,40);
 new DataView(audio.buffer,audio.byteOffset).setFloat32(44,.1,true);
-const take={name:'take.wav',bytes:audio,rate:48000,frames:96000,track:6};
+const take={name:'take.wav',bytes:audio,rate:48000,frames:96000,track:recording};
 for(const [t,name] of samples.entries()) {
   const tr=song.tracks[t];
   tr.name=name;
-  if(t===6) { tr.mode=4; continue; }
-  if(t===3) { tr.mode=3; tr.kit=JSON.parse(fs.readFileSync('ui/presets/kits.json','utf8'))[0].kit; }
-  else tr.patch=M.patch(structuredClone(patches.find(x=>x.name===name)?.patch));
+  if(t===recording) { tr.mode=4; continue; }
+  if(t===rack || t===parallel) { tr.mode=1; tr.patch=bank.doc.tracks[0].patch; }
+  else if(t===3) { tr.mode=3; tr.kit=JSON.parse(fs.readFileSync('ui/presets/kits.json','utf8'))[0].kit; }
+  else {
+    const preset=patches.find(x=>x.name===name);
+    assert(preset,name);
+    tr.patch=M.patch(structuredClone(preset.patch));
+  }
   tr.level=71+t; tr.pan=-12+t; tr.sends=[33];
   tr.patterns[0].notes=[{s:0,n:t===3?0:60,l:2,v:96},{s:4,n:t===3?1:64,l:2,v:110}];
 }
 const labs=['FILTERLAB','FUZZLAB','DELAYLAB'].map(type=>M.insert({type,mix:67}));
 labs[0].rack=1;
-song.tracks[0].patch.ops[3]={type:"TABLE",table:"Rack",level:0};
-song.tables=[{name:"Rack",design:0,frames:[]}];
-song.micro=[{tool:"VOICE",graph:{nodes:[{mod:"filter"}],cables:[]}}];
-song.tracks[0].inserts=labs.slice(0,2);
+song.tables=bank.doc.tables;
+song.micro=bank.doc.micro;
+// The bridge expands a live rack to the engine patch, just as the bank does.
+const played=bank.song.tracks[0].patch;
+M.songForEngine=(/** @type {typeof song} */ source)=>{
+  const copy=structuredClone(source);
+  for (const t of [rack,parallel]) if (copy.tracks[t]) copy.tracks[t].patch=played;
+  return JSON.stringify(copy);
+};
+song.tracks[rack].inserts=labs.slice(0,2);
+song.tracks[parallel].inserts=labs.slice(0,2).map((x,cell)=>({...x,cell}));
+song.tracks[parallel].joins=[];
 song.buses=[{name:'Room',level:80,pan:0,inserts:labs.slice(2)}];
 song.automation=[{on:1,target:{track:0,param:'cutoff'},points:[{bar:0,val:.4},{bar:.5,val:.7}]}];
-song.automation.push({on:1,target:{module:'insert',track:0,slot:0,param:'mix'},points:[{bar:0,val:.67,curve:'step'},{bar:.256,val:.32}]},
+song.automation.push({on:1,target:{module:'insert',track:rack,slot:0,param:'mix'},points:[{bar:0,val:.67,curve:'step'},{bar:.256,val:.32}]},
   {on:1,target:{track:1,param:'sendA'},points:[{bar:0,val:.33},{bar:.5,val:.5}]});
 const sync=D.exportProjectSync(song,{audio:[take]});
 assert.match(sync.projectXml,/<Vst3Plugin/);
 assert.deepEqual((await D.importProject(sync.bytes)).song,JSON.parse(JSON.stringify(song)));
 const grid=structuredClone(song);
-grid.tracks[0].joins=[];
+grid.tracks[rack].joins=[];
 grid.buses[0].inserts=labs.slice(1);
 grid.buses[0].joins=[];
 const joined=await D.exportProject(grid,{audio:[take]});
-assert.equal(joined.projectXml.match(/<Vst3Plugin /g)?.length,8);
+assert.equal(joined.projectXml.match(/<Vst3Plugin /g)?.length,15);
 assert.match(joined.left.join(' '),/Room: the joined grid/);
 const gridFiles=await zip.readAsync(joined.bytes);
 const withoutSource=zip.write([...gridFiles].filter(([key])=>!key.startsWith('stellate/')).map(([name,data])=>({name,data})));
 const restored=await D.importProject(withoutSource);
-assert.deepEqual(restored.song.tracks[0].joins,[]);
-assert.equal(restored.song.tracks[0].inserts[0].rack,1);
-assert.deepEqual(restored.song.tracks[0].inserts.map((/** @type {{type:string}} */ x)=>x.type),['FILTERLAB','FUZZLAB']);
+assert.deepEqual(restored.song.tracks[rack].joins,[]);
+assert.deepEqual(restored.song.tracks[rack].patch.ops,song.tracks[rack].patch.ops);
+assert.deepEqual(restored.song.tracks[rack].inserts,song.tracks[rack].inserts);
+assert.equal(restored.song.tracks[rack].inserts[0].rack,1);
+assert.deepEqual(restored.song.tracks[rack].inserts.map((/** @type {{type:string}} */ x)=>x.type),['FILTERLAB','FUZZLAB']);
 const offline=structuredClone(song);
 offline.tracks[0].card='test';
 const bounced=await D.exportProject(offline,{audio:[take],render:async()=>({...take,name:'bounced.wav',track:0})});
@@ -112,7 +130,11 @@ for(const ext of ['dawproject','als']) for(const format of ext==='als'?['vst3','
     assert(file);
     assert.deepEqual(Buffer.from(file.bytes),audio);
     const changed=await D.importProject(zip.write([...files].filter(([key])=>!key.startsWith('stellate/')).map(([name,data])=>({name,data}))));
-    assert.equal(changed.song.tracks[0].inserts[0].rack,1);
+    assert.equal(changed.song.tracks[rack].inserts[0].rack,1);
+    assert.deepEqual(changed.song.tracks[rack].patch.ops,song.tracks[rack].patch.ops);
+    assert.deepEqual(changed.song.tracks[rack].inserts,song.tracks[rack].inserts);
+    assert.deepEqual(changed.song.tracks[parallel].inserts,song.tracks[parallel].inserts);
+    assert.deepEqual(changed.song.tracks[parallel].joins,[]);
     assert.deepEqual(changed.song.tracks[0].patch.instrument,song.tracks[0].patch.instrument);
     assert.deepEqual(changed.song.automation.find((/** @type {{target:{param:string}}} */ a)=>a.target.param==='mix').points.map((/** @type {{bar:number,val:number}} */ p)=>[p.bar,p.val]),[[0,.67],[.256,.32]]);
     assert.equal(changed.song.buses[0].inserts[0].type,labs[2]?.type);
@@ -154,12 +176,18 @@ for(const ext of ['dawproject','als']) for(const format of ext==='als'?['vst3','
     }
   }
   let t=0;
-  assert.equal(rows.length,9);
+  assert.equal(rows.length,16);
   for (const [label,id,data,events] of rows) {
     const part=catalog.find(x=>x.name===label);
     if (!part) throw Error(label);
     if (format==='au') assert.equal(id,Buffer.from((part.kind==='effect'?'aufx':'aumu')+part.code+'Stlt').toString('hex').toUpperCase());
     const fx=part.kind==='effect';
+    if (fx) {
+      const chunk=format==='au' ? Buffer.from(data.toString().match(/<key>data<\/key>\s*<data>([\s\S]*?)<\/data>/)?.[1] || '', 'base64') : data;
+      const state=JSON.parse(inflateSync(chunk.subarray(8)).toString());
+      const insert=JSON.parse(state.song).tracks[0].inserts[0];
+      assert.deepEqual(insert,labs.find(x=>x.type===part.insert),name+' '+label);
+    }
     const dest=path.join(out,manifest.length+'.bin');
     fs.writeFileSync(dest,data);
     let reference=labs.find(x=>x.type===part.insert);
@@ -171,11 +199,13 @@ for(const ext of ['dawproject','als']) for(const format of ext==='als'?['vst3','
       reference.bpm=song.bpm;
       reference.master=100/1.3;
       Object.assign(reference.mix,{comp:0,consoleOn:0,monoBass:0,limiter:0,dither:0});
-      reference.tracks=[{...tr,level:100,pan:0,midiCh:1,sends:[],inserts:[],patterns:[]}];
+      const patch=t-1===rack || t-1===parallel ? played : tr.patch;
+      const inserts=t-1===parallel ? tr.inserts : [];
+      reference.tracks=[{...tr,patch,level:100,pan:0,midiCh:1,sends:[],inserts,patterns:[]}];
     }
-    manifest.push({name:name+' '+(fx?label:samples[t-1]),format,code:part.code,id,path:dest,fx:+fx,singer:+(!fx && t===3),moves:format==="clap" && part.insert==="FILTERLAB"?automation:[],reference,events:fx?[]:events});
+    manifest.push({name:name+' '+(fx?label:samples[t-1]),format,code:part.code,id,path:path.relative(process.cwd(),dest),fx:+fx,singer:+(!fx && t===3),moves:format==="clap" && part.insert==="FILTERLAB"?automation:[],reference,events:fx?[]:events});
   }
-  assert.equal(t,6);
+  assert.equal(t,13);
   console.log(name,r.bytes.length,'bytes',rows.length,'states');
 }
 const list=path.join(out,'manifest.json');

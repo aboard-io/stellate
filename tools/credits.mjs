@@ -333,7 +333,7 @@ export function renderHandbookBlock(entries) {
     '',
     table('Browser and interface', browser),
     table('Engine and plug-ins', engine),
-    'The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-ins are open source too. They ship under JUCE’s open source license, AGPL 3.0, which then covers each built plug-in as a whole. Stellate’s own code in them stays MIT.',
+    'The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The optional studio and legacy builds have separate dependencies.',
     '',
     table('Wind measurements', entries.filter((/** @type {{ recording?: boolean }} */ e) => e.recording)),
     table('Build, documentation and training', build),

@@ -61,4 +61,4 @@ node tests/spl.test.mjs
 
 [All the documents](docs/README.md), by what you want to do. [What it is for](docs/VISION.md). [What is broken](docs/ISSUES.md). [What is planned](docs/ROADMAP.md).
 
-The code is under the [MIT license](LICENSE). The parts it borrows keep their own licences ([credits](ui/CREDITS.txt)). A built plugin also contains JUCE, under the AGPL version 3, and so falls under it as a whole ([what each build may contain](docs/TARGETS.md#decided)).
+The code is under the [MIT license](LICENSE). The parts it borrows keep their own licences ([credits](ui/CREDITS.txt)). The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. See [plug-in builds](docs/TARGETS.md#plug-ins).

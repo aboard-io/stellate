@@ -2,11 +2,12 @@
 
 Choose **Plug-ins** for an editable set. Install the matching Stellate bundle in the receiving program before opening it. Extract any .zip first and leave the audio directory beside the .als file. For the command arguments and callback see [the export package](../ui/os/export/README.md).
 
-The original 26 parts each have a particular bank, engine or control layout. The additional **Stellate** instrument accepts one engine track, including a whole drum kit. The bank supplies the factory samples, tables and six singer cards. The editor shows the model picture where available, pad buttons for a kit and six track controls. It does not recreate every rack editor. Keys 36 through 51 play the pads.
+The 27 parts include 17 instruments and ten effects. The **Stellate** instrument accepts one engine track, including a whole drum kit. The bank supplies the factory samples, tables and six singer cards. The editor shows the model picture where available, pad buttons for a kit and six track controls. It does not recreate every rack editor. Keys 36 through 51 play the pads.
 
 ## What travels
 
 - The set owns notes, timing, clips, channel gains, pans, sends and automation. One-track states have no score, a centered pan and unity output. The host mixes the result. The app's master processing, sidechain wiring, per-note syllables and performance gestures have no general equivalent.
+- A rack sets `rack: 1` on the inserts it supplies. A project with the matching voice design keeps that ownership. A detached grid keeps the settings and routing and releases the inserts for editing.
 - Serial inserts become separate Lab instances in order. A branched instrument grid stays in its instrument. A return or audio channel with a branched grid gets a warning and serial Labs. A Lab cannot host the entire grid. Unsupported controls are reported. A moving grid inside an instrument cannot be automated externally.
 - The device map comes from the baked controls and the fixed identifiers in `plugins/param-ids.json`. Each host address is the same 31-bit hash as in the native adapter. Stepped moves keep their steps. Curved moves use straight segments. An arrangement lane takes priority over a pattern lane on the same knob.
 - Recordings are audio. External sample dependencies, racks that need multiple engine tracks and states over the native 16 MiB uncompressed limit use the app's audio renderer. Look in `Report.txt` for conversions. A rendered track is one file for the selected range. The original audio edits require the source takes. With the other program's own devices, .als uses the existing approximations. A .dawproject in that mode leaves instrument selection to the reader. The portable .abl writer is unchanged.
@@ -23,9 +24,7 @@ The repository's .als examples supply the mixer, clip and return structures. Non
 From the checkout on macOS with the native dependencies present, run
 
 ```sh
-export TMPDIR="$PWD/build" CCACHE_DISABLE=1
-cmake -G Ninja -S . -B build/native -DS88_MAC_VSTS=ON -DCMAKE_BUILD_TYPE=Release
-ninja -C build/native -j3 Stellate_CLAP Stellate_VST3 Stellate_AU clap-check vst-check au-check set-check
+JOBS=4 tools/build-plugins.sh
 ctest --test-dir build/native -R '^(plugin_au|plugin_vst|clap_stellate)$' --output-on-failure
 node plugins/export-map.mjs build/native/plugin_data | cmp - ui/os/export/parts.js
 node plugins/export-check.mjs build/native
@@ -33,7 +32,7 @@ node plugins/export-check.mjs build/native
 
 The map command takes the baked data directory and writes JavaScript to standard output. After an intentional bank change redirect it to `ui/os/export/parts.js`. The check takes the native build directory. It writes the five examples and extracted streams under `sets/`, then invokes `set-check CLAP_BINARY VST3_BINARY AU_BINARY MANIFEST` with paths to the three local executables and generated JSON. No installation or registration is needed.
 
-Each instrument plays the notes read from the set. The reference is a separate Studio with the original dry instrument. Each Lab processes the same stereo test signal as the app's insert processor. The CLAP check applies the exported Filter Lab mix steps. At 48 kHz in 256-frame blocks the test requires identical samples over 48,128 stereo frames, which also establishes equal spectra. The project tests compare the restored song and WAV, remove the source document to test native state recovery and check a joined grid and a simulated audio fallback. These checks do not render a receiving program's mixer.
+Each instrument plays the notes read from the set. The reference is a separate Studio with the original instrument and any internal grid. The comparisons include the five newer models and a live rack with both serial and parallel inserts. Each Lab processes the same stereo test signal as the app's insert processor. The CLAP check applies the exported Filter Lab mix steps. At 48 kHz in 256-frame blocks the test requires identical samples over 48,128 stereo frames, which also establishes equal spectra. The project tests compare the restored song and WAV, remove the source document to test native state recovery and check a joined grid and a simulated audio fallback. These checks do not render a receiving program's mixer.
 
 ## Hand trial
 

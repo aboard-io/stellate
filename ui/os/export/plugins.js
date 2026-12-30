@@ -101,6 +101,16 @@ async function decode(data,deviceID) {
   const song=JSON.parse(s.song);
   const track=song.tracks?.[0];
   if (!track || song.tracks.length!==1 || (d.fx && parts[track.inserts?.[0]?.type]?.[0]!==d.id)) throw invalid;
+  // The native instrument plays compiled nets. The editor needs the live
+  // TABLE operator to find the voice that supplied the rack's inserts.
+  if (!d.fx && s.doc && track.patch?.ops) {
+    const saved=JSON.parse(s.doc)?.rackOps;
+    if (Array.isArray(saved)) for (const [i,op] of track.patch.ops.entries()) {
+      const original=saved[i];
+      if (op?.type==='NET' && original?.type==='TABLE' && original.table===op.table)
+        track.patch.ops[i]=original;
+    }
+  }
   return {song,track,fx:d.fx,id:d.id};
 }
 /** @param {Bus} strip */
@@ -177,7 +187,7 @@ function plan(source,opts) {
       if (!single.tracks[0]) throw Error("Missing track");
       const track=Object.assign(single.tracks[0],x ? {} : tr,{level:100,pan:0,solo:0,mute:0,
         midiCh:1,midiPort:0,midiLocal:1,out:0,vca:0,sends:[],cur:0,patterns:[{len:16,notes:[]}],
-        inserts:x?[x]:internal?strip.inserts:[],joins:internal&&!x?strip.joins:undefined,
+        inserts:x?[x]:internal?tr?.inserts:[],joins:internal&&!x?strip.joins:undefined,
         clips:[],free:undefined,freeClips:undefined,playsInto:-1});
       if (!x) for (const key of ['tables','micro','cubes','tuning','temperament','singers','limits','grooves'])
         if (Reflect.get(played,key)!=null) Reflect.set(single,key,Reflect.get(played,key));
@@ -210,7 +220,15 @@ function plan(source,opts) {
         else value=(Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key])-min)/(max-min);
         if (Number.isFinite(value)) params.push({key,id:address(id),value,points:[]});
       }
-      const bytes=enc.encode(JSON.stringify({version:1,id:d.id,program:0,doc:'',map:JSON.stringify(map),
+      // Keep the editable operators alongside the playable state. The document
+      // travels with the component even if the project source is removed.
+      let doc='';
+      if (!x && original?.inserts?.some(q=>q.rack===1) && original.patch?.ops) {
+        const rackOps=original.patch.ops.map((/** @type {Operator} */ op, /** @type {number} */ i) =>
+          op?.type==='TABLE' && track.patch.ops?.[i]?.type==='NET' ? op : null);
+        if (rackOps.some(Boolean)) doc=JSON.stringify({rackOps});
+      }
+      const bytes=enc.encode(JSON.stringify({version:1,id:d.id,program:0,doc,map:JSON.stringify(map),
         hold:0,bypass:0,width:0,song:JSON.stringify({...single,timing})}));
       if (bytes.length>limit) return false;
       const device={...d,slot,params,state:new Uint8Array(),preset:new Uint8Array()};
@@ -522,7 +540,7 @@ function decorate(xml,channel,strip,buses,next,counts,host) {
 function restoreOwnership(song) {
   for (const tr of song.tracks) {
     if (!tr.inserts?.some(x=>x.rack===1)) continue;
-    const attached=tr.patch?.ops?.some(op=>{
+    const attached=tr.patch?.ops?.some((/** @type {{type:string,table?:string}} */ op)=>{
       if (op.type!=='TABLE') return false;
       const design=song.tables?.find(t=>t.name===op.table)?.design;
       const voice=design==null ? undefined : song.micro?.[design];

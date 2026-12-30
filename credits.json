@@ -190,12 +190,48 @@
     {
       "id": "clap",
       "name": "CLAP",
-      "does": "Provides C headers for hosting CLAP audio plug-ins.",
+      "does": "Defines the interface between the plug-ins and their host.",
       "author": "Alexandre Bique and contributors",
       "license": "MIT",
       "home": "https://github.com/free-audio/clap",
       "files": ["third_party/clap"],
       "text": "third_party/clap/LICENSE",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "clap-wrapper",
+      "name": "clap-wrapper",
+      "does": "Adapts the CLAP processor for VST3, Audio Unit and the standalone app.",
+      "author": "defiantnerd and contributors",
+      "license": "MIT",
+      "home": "https://github.com/free-audio/clap-wrapper",
+      "files": ["third_party/clap-wrapper"],
+      "text": "third_party/clap-wrapper/LICENSE",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "vst3sdk",
+      "name": "VST3 SDK",
+      "does": "Defines the VST3 interfaces and component format.",
+      "author": "Steinberg Media Technologies GmbH",
+      "license": "MIT",
+      "home": "https://github.com/steinbergmedia/vst3sdk",
+      "files": ["third_party/vst3sdk"],
+      "text": "third_party/vst3sdk/LICENSE.txt",
+      "in": ["plugins"],
+      "group": "sound"
+    },
+    {
+      "id": "AudioUnitSDK",
+      "name": "AudioUnitSDK",
+      "does": "Provides the base classes for Audio Units.",
+      "author": "Apple Inc.",
+      "license": "Apache-2.0",
+      "home": "https://github.com/apple/AudioUnitSDK",
+      "files": ["third_party/AudioUnitSDK"],
+      "text": "third_party/AudioUnitSDK/LICENSE.txt",
       "in": ["plugins"],
       "group": "sound"
     },
@@ -214,15 +250,15 @@
     {
       "id": "juce",
       "name": "JUCE",
-      "does": "Packages the native engine as VST3, Audio Unit, and standalone plug-ins.",
+      "does": "Supports the optional studio apps and legacy comparison build.",
       "author": "Raw Material Software Ltd.",
       "license": "AGPL-3.0-only",
       "home": "https://github.com/juce-framework/JUCE",
       "files": ["CMakeLists.txt", "cmake/ios.cmake"],
       "text": ["cmake/juce.LICENSE.md", "cmake/agpl-3.0.txt"],
       "cmake": ["juce"],
-      "in": ["plugins"],
-      "group": "sound"
+      "in": ["build"],
+      "group": "build"
     },
     {
       "id": "abc2svg",

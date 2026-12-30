@@ -2,6 +2,7 @@
 // The signal in each Lab, in its catalog color.
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
+/** @type {Record<string,string>} */
 const paths = {
   FUZZLAB:'M14 50 Q18 50 19 29 H46 L54 71 H81 Q82 50 86 50',
   FILTERLAB:'M14 42 H38 Q46 42 50 30 T62 40 L86 74',
@@ -14,7 +15,7 @@ const paths = {
   BEATLAB:'M16 66 V35 H28 V66 H48 V35 H60 V66 H72 V35 H84',
   LOOPLAB:'M71 31 A28 28 0 1 0 77 57 M54 31 H71 V14 M42 50 A8 8 0 1 0 58 50 A8 8 0 1 0 42 50'
 };
-for (const {id,insert,accent} of JSON.parse(fs.readFileSync(new URL('catalog.json',import.meta.url))).plugins) {
+for (const {id,insert,accent} of JSON.parse(fs.readFileSync(new URL('catalog.json',import.meta.url),'utf8')).plugins) {
   if (!insert) continue;
   const input = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
   <rect x="9" y="11" width="82" height="82" rx="18" fill="#15232c" opacity=".2"/>

@@ -46,8 +46,8 @@ export function notices() {
   parts.push(['Fluent for JavaScript, @fluent/bundle 0.19.1', read(path.join(ROOT, 'ui/lib/l10n/LICENSE'))]);
   const third = f => read(path.join(ROOT, 'third_party', f));
   for (const [name, file] of [
-    ['CLAP', 'clap/LICENSE'], ['clap-wrapper', 'clap-wrapper/LICENSE'],
-    ['VST3 SDK', 'vst3sdk/LICENSE.txt'], ['Audio Unit SDK', 'AudioUnitSDK/LICENSE.txt'],
+    ['CLAP (MIT)', 'clap/LICENSE'], ['clap-wrapper (MIT)', 'clap-wrapper/LICENSE'],
+    ['VST3 SDK (MIT)', 'vst3sdk/LICENSE.txt'], ['AudioUnitSDK (Apache-2.0)', 'AudioUnitSDK/LICENSE.txt'],
   ]) parts.push([name, third(file)]);
   parts.push(['fmt', third('clap-wrapper/libs/fmt/fmt/format.h').split('*/')[0].slice(2)]);
   parts.push(['psl', 'Public domain.']);

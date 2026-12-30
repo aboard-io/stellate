@@ -38,15 +38,14 @@ The host lists each product with its own name, ID, editor and presets. `plugins/
 
 | Kind | Plug-ins | Where the sound comes from |
 | --- | --- | --- |
+| Track | Stellate | One complete engine track, including a kit or a joined insert grid |
 | Modeled instruments | Stellate Piano, Guitar, Strings, Brass, Winds, Struck | One of the engine's instruments, with presets of its own |
 | Synthesizers | Silverfish, Walnut, Quintet, Field Case, Orrery, Hundred | The racks of the same names (`ui/spl/racks`), with every preset the app has for them |
 | Drum machines | Boom Machine, Club Machine | The two drum kits and their panels |
 | Modular | West Distributor, Drone Lab | Their own engines, and their own pages |
 | [Effects](LAB-PLUGINS.md) | Fuzz, Filter, Limit, Freq, Delay, Verb, Mod, Pitch, Beat and Loop Lab | One engine insert and the app's Lab board |
 
-Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names we give them. No plug-in is named after another maker's.
-
-**How one is made.** The 26 catalog rows share a processor. See
+**How one is made.** The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The native bundles have no JUCE dependency. See
 [the native plan](JUCE-FREE.md). `plugins/Core.h` owns the song,
 `Clap.cpp` handles the host and `Page.h` and `Mac.mm` connect the page.
 The previous processor remains in `PluginShell.cpp` for comparison.
@@ -79,6 +78,10 @@ A move by the host lands in the West Distributor at the start of the block it co
 
 The Drone Lab's Key and Octave move the drone its Play button holds. A key played by hand or by the host sounds at its own pitch, whatever they say.
 
+**Private build on macOS**. Run `JOBS=4 tools/build-plugins.sh` from the repository root. It builds all four bundles and the offline probes in `build/native`. It links arm64 and x86_64 together when available, signs ad hoc and checks the signatures. It installs nothing.
+
+For a local audition, `tools/user-plugins.py lay` copies only the three plug-in bundles into the CLAP, VST3 and Components directories under `~/Library/Audio/Plug-Ins`. It refuses existing destinations. Close the host and use `tools/user-plugins.py lift` before laying another build. Lift checks the receipt, file identities and contents of all three trees before removing any. It stops if a file was replaced, edited or added.
+
 **To build just one locally** without the studio targets, signing or installation
 
     cmake -S . -B build/clap -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -88,7 +91,7 @@ The Drone Lab's Key and Octave move the drone its Play button holds. A key playe
     ctest --test-dir build/clap -R '^(clap_silverfish|plugin_au|plugin_vst|plugin_incoming|plugin_notes|plugin_bundles|plugins_no_juce)$'
 
 Use comma-separated catalog IDs in `S88_PRODUCTS`. Leaving it empty
-selects all 16 instruments and 10 effects. The four self-contained bundles
+selects all 17 instruments and 10 effects. The four self-contained bundles
 are `Stellate.clap`, `Stellate.vst3`, `Stellate.component` and `Stellate.app` under
 `Stellate_artefacts/Release`. Each links the engine privately. Each carries one
 `Contents/Resources/Stellate.data` archive with a per-product index and one
@@ -155,7 +158,7 @@ sources. It is optional. This packaging path rejects legacy builds.
 - **On GitHub:** Actions > "Mac plug-ins" > Run workflow builds the same thing on GitHub's Mac (`.github/workflows/mac-plugins.yml`). It runs only by hand, and keeps what it made with the run. With "sign" ticked it needs both certificates, exported together from Keychain Access as one `.p12`. Put them there yourself, and give no password on a command line: `base64 -i stellate.p12 | gh secret set MACOS_CERTIFICATE_P12`, then `gh secret set MACOS_CERTIFICATE_PASSWORD`, which asks. The first lines of the workflow name the three for Apple's check. Delete the `.p12` afterwards.
 - `--rehearse` goes through every step signed ad hoc, and prints what it would send to Apple instead of sending it.
 
-- **Formats to come:** CLAP if it proves cheap. AUv3 comes with iOS. AAX needs Avid's agreement, so it waits.
+- **Other formats.** AUv3 comes with iOS.
 - **Automation:** the settings a music program can automate come from the graph, in its order of importance. Their ids can never change after a release, because saved projects point at them.
 - **Systems:** Mac first. Windows is next, then Linux.
 

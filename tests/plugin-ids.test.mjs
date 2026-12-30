@@ -15,9 +15,10 @@ test('every parameter of every plug-in has an id, and the id says what the param
   try {
     execFileSync(process.execPath, [path.join(ROOT, 'plugins/bake.mjs'), dir], { stdio: ['ignore', 'ignore', 'inherit'] }); // (it stops at one with no id)
     for (const which of fs.readdirSync(dir)) {
+      /** @type {(PlugParam & {id:string,since:number})[]} */
       const params = JSON.parse(fs.readFileSync(path.join(dir, which, 'plugin.json'), 'utf8')).params, ids = params.map(p => p.id);
       assert.equal(new Set(ids).size, ids.length, which + ': an id twice');
-      for (const p of params) { assert.equal(all[which][p.id].is, meaning(p), which + ' ' + p.id); assert.equal(all[which][p.id].since, p.since); }
+      for (const p of params) { assert.equal(all[which]?.[p.id]?.is, meaning(p), which + ' ' + p.id); assert.equal(all[which]?.[p.id]?.since, p.since); }
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
@@ -38,8 +39,12 @@ function historical(which,id,x) {
 }
 
 test('the table has only grown', t => {
-  const rel = path.relative(ROOT, FILE); let past = []; try { past = git('log', '--format=%H', '--', rel).split('\n').filter(Boolean); } catch { /* no git here */ }
+  const rel = path.relative(ROOT, FILE);
+  /** @type {string[]} */
+  let past = []; try { past = git('log', '--format=%H', '--', rel).split('\n').filter(Boolean); } catch { /* no git here */ }
   if (!past.length) return t.skip('no history of it here');
-  for (const c of past) { let was; try { was = JSON.parse(git('show', c + ':' + rel)); } catch { continue; }
+  for (const c of past) {
+    /** @type {PlugTable} */
+    let was; try { was = JSON.parse(git('show', c + ':' + rel)); } catch { continue; }
     for (const [which, mine] of Object.entries(was)) for (const [id, x] of Object.entries(mine)) assert.deepEqual(all[which] && all[which][id], historical(which,id,x), `${which} ${id} was “${x.is}” in ${c.slice(0, 9)}`); }
 });

@@ -89,8 +89,8 @@ Every song edit stays a command in `ui/os/app/host-io-commands.js`, returning pu
 
 - **Supported by files in this repository:**
   - `LICENSE` and `docs/TARGETS.md:116-123`: STELLATE's own code is MIT.
-  - `CMakeLists.txt:154`, `docs/TARGETS.md:72,118`, `tools/package_mac_vsts.mjs:59-61`: JUCE 9.0.6 is linked under **AGPLv3** unless a paid JUCE licence is bought; distributed JUCE binaries must ship with matching source (`Stellate plug-ins source.zip` pattern).
-  - `tools/package_mac_vsts.mjs:42`: JUCE bundles the Audio Unit SDK (`AudioUnitSDK/LICENSE.txt`) and Steinberg VST3 SDK (`VST3_SDK/LICENSE.txt`).
+  - The optional studio host uses JUCE. See [Targets](TARGETS.md#decided) for its licence.
+  - The 27 native parts build independently of the studio. CLAP, clap-wrapper and the VST3 SDK use MIT. AudioUnitSDK uses Apache-2.0. The installer includes their notices from `third_party`.
   - `tools/package_mac_vsts.mjs:142-143`: Standalone Mac builds are signed with Hardened Runtime (`codesign --options runtime --timestamp`) and currently carry only `com.apple.security.device.audio-input`.
   - `docs/TARGETS.md:125-133`: Apple's App Store conflicts with AGPL/GPL (relevant to iOS and Mac App Store, not direct notarized DMG downloads).
 - **To be checked before shipping:**
@@ -125,6 +125,6 @@ Each step ships behind `M.hosting` (flipped on in Step 5) and adds focused tests
 3. **Default isolation — one worker process per plug-in instance, or shared worker to save RAM?**
    *Recommendation:* One worker per plug-in instance by default for full crash isolation, adding a "share worker" preference only if 16-plug-in memory tests show it is needed.
 4. **Licence path for the Mac app — AGPLv3 with source zip, or paid JUCE + Steinberg VST3 agreement now?**
-   *Recommendation:* Keep AGPLv3 + source zip for direct Mac DMG releases (matching the 20 plug-ins in `docs/TARGETS.md`), and switch to paid JUCE + signed VST3 agreement before any App Store or closed distribution.
+   *Recommendation:* Keep AGPLv3 + source zip for direct Mac DMG releases, and switch to paid JUCE + signed VST3 agreement before any App Store or closed distribution.
 5. **Auto-Freeze timing — manual button only, or prompt automatically when saving/sharing a portable song?**
    *Recommendation:* Manual **Freeze** on each card while composing, plus a one-click prompt to freeze unfrozen plug-ins when exporting or saving a song to open on Web or iPhone.

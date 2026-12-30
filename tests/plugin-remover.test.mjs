@@ -47,7 +47,7 @@ test('the remover takes only what the installer put there', { skip }, () => {
     const stranger = bundle(path.join(root, VST3, 'Stranger.vst3'), 'org.other.stranger');
     // (sudo: what is in "before" happens while the password is typed)
     const sudo = path.join(dir, 'sudo'), before = path.join(dir, 'before'), asked = path.join(dir, 'asked'), copy = path.join(dir, 'remove.command'); fs.writeFileSync(sudo, `#!/bin/zsh\necho "$1" >> "${asked}"\n[[ -e "${before}" ]] && { source "${before}" || exit 1; }\nexec "$@"\n`, { mode: 0o755 });
-    let text = fs.readFileSync(SCRIPT, 'utf8'); for (const [a, b] of [['\nroot= ', `\nroot="${root}" `], ['/usr/sbin/pkgutil ', `"${fake}" `], ['/usr/bin/codesign ', `"${verify}" `], ['/usr/bin/otool ', `"${installName}" `], ['/usr/bin/sudo ', `"${sudo}" `]]) { assert(text.includes(a), a); text = text.replaceAll(a, b); } assert(!/pkgutil(?!["])|[^/"]sudo /.test(text.replace(/#.*/g, '')), 'each is named by its whole path'); fs.writeFileSync(copy, text);
+    let text = fs.readFileSync(SCRIPT, 'utf8'); for (const [a, b] of /** @type {const} */ ([['\nroot= ', `\nroot="${root}" `], ['/usr/sbin/pkgutil ', `"${fake}" `], ['/usr/bin/codesign ', `"${verify}" `], ['/usr/bin/otool ', `"${installName}" `], ['/usr/bin/sudo ', `"${sudo}" `]])) { assert(text.includes(a), a); text = text.replaceAll(a, b); } assert(!/pkgutil(?!["])|[^/"]sudo /.test(text.replace(/#.*/g, '')), 'each is named by its whole path'); fs.writeFileSync(copy, text);
     const run = (/** @type {string} */ say) => spawnSync('/bin/zsh', [copy], { input: say + '\n', encoding: 'utf8', env: { ...process.env, HOME: home } });
 
     // Run the actual package hook with stand-ins in an entirely separate volume.
@@ -61,7 +61,7 @@ test('the remover takes only what the installer put there', { skip }, () => {
     const currentApp=put(volume,'suite','app',APPS+'/Stellate.app','com.stellate.vst.suite.app');
     fs.writeFileSync(path.join(volume,CLAP,runtime),'sealed');
     record(volume,'com.stellate.vst.runtime.'+rev+'.clap',CLAP+'/'+runtime);
-    const upgrade = format => {
+    const upgrade = (/** @type {string} */ format) => {
       const hook=upgradeScript(format).replaceAll('/usr/sbin/pkgutil ',`"${fake}" `)
         .replaceAll('/usr/bin/codesign ',`"${verify}" `).replaceAll('/usr/bin/otool ',`"${installName}" `);
       assert(!hook.includes('/usr/sbin/pkgutil'));
@@ -83,10 +83,10 @@ test('the remover takes only what the installer put there', { skip }, () => {
     assert(!fs.existsSync(library));
     for (const key of ['runtime.'+rev+'.clap','mod-lab.au']) assert(!fs.existsSync(path.join(db,encodeURIComponent(root),'com.stellate.vst.'+key)));
     for (const b of ours) assert(!fs.existsSync(b), b + ' is gone'); for (const b of [other, byHand, changed, away, liar, stranger]) assert(fs.existsSync(path.join(b, 'Contents/MacOS/x')), b + ' is there'); assert(fs.lstatSync(link).isSymbolicLink());
-    for (const [b, why] of [[other, "another maker's"], [byHand, 'no record'], [changed, 'has been changed'], [link, 'is a link to somewhere else']]) assert(r.stdout.split('\n').some(l => l.includes(b) && l.includes(why)), `${b}: ${why}\n${r.stdout}`);
+    for (const [b, why] of /** @type {const} */ ([[other, "another maker's"], [byHand, 'no record'], [changed, 'has been changed'], [link, 'is a link to somewhere else']])) assert(r.stdout.split('\n').some(l => l.includes(b) && l.includes(why)), `${b}: ${why}\n${r.stdout}`);
     assert(!r.stdout.includes('Stranger') && !r.stdout.includes('Precious'));
     for (const d of [root, home]) for (const f of [CLAP, VST3, AU, APPS]) assert(fs.existsSync(path.join(d, f)), 'the folder stays: ' + f);
-    const bin = fs.readdirSync(path.join(home, '.Trash')); assert.equal(bin.length, 1); assert.deepEqual(fs.readdirSync(path.join(home, '.Trash', bin[0])), ['Grains.vst3'], 'only the home folder’s goes to its Trash');
+    const bin = fs.readdirSync(path.join(home, '.Trash')); assert.equal(bin.length, 1); assert(bin[0]); assert.deepEqual(fs.readdirSync(path.join(home, '.Trash', bin[0])), ['Grains.vst3'], 'only the home folder’s goes to its Trash');
     assert.match(run('y').stdout, /Nothing the Stellate installer put here was found/);
 
     // a folder on the way that is a link

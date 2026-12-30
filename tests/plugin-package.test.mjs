@@ -27,7 +27,7 @@ test('a new package takes the place of an old one, and of nothing else', () => {
 test('the licences of the bodies\' engine travel with the page and with the plug-ins', () => {
   const plain = (/** @type {string} */ t) => t.replace(/^ \* ?/gm, '').replace(/\s+/g, ' ').trim(), read = (/** @type {string} */ f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), box = 'third_party/box3d/';
   const own = [read(box + 'LICENSE'), /Copyright \(c\) 2023-2025[^]*?(?=\*\/)/.exec(read(box + 'src/verstable.h'))?.[0], /Copyright[^]*?(?= \*\/)/.exec(read(box + 'src/qsort.h'))?.[0]];
-  const packed = plain(notices().parts.map((/** @type {string[]} */ q) => q[1]).join('\n')), page = plain(read('ui/CREDITS.txt'));
+  const packed = plain(notices().parts.map(q => q[1]).join('\n')), page = plain(read('ui/CREDITS.txt'));
   for (const t of own) { assert(t && t.length > 900); assert(page.includes(plain(t)), 'ui/CREDITS.txt: ' + t.slice(0, 60)); assert(packed.includes(plain(t)), 'the plug-ins: ' + t.slice(0, 60)); }
   for (const f of ['clap/LICENSE', 'clap-wrapper/LICENSE', 'AudioUnitSDK/LICENSE.txt', 'vst3sdk/LICENSE.txt'])
     assert(packed.includes(plain(read('third_party/' + f))));

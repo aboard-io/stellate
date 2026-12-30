@@ -1,6 +1,10 @@
 // The host owns the score and fader. Show the loaded sound and its track controls.
-(function (root) {
+(function (win) {
 'use strict';
+/** @param {Window} w @returns {w is Window & PlugWindow} */
+function ready(w) { return 'S88ModelPictures' in w; }
+if (!ready(win)) throw Error('Missing S88ModelPictures');
+const root = win;
 const pg = Reflect.get(root,'S88Page'), {h} = Reflect.get(root,'S88Plain'), pictures = Reflect.get(root,'S88ModelPictures');
 /** @type {HTMLElement} */
 let title;
@@ -36,9 +40,9 @@ Object.assign(Reflect.get(root,'S88Face'),{
       const edits = a.fields.map(([key,v])=>[['tracks',0,'patch',...[key].flat()],v]);
       for (const [path,v] of edits) {
         let o=pg.song;
-        for (const k of path.slice(0,-1)) o=o[k];
+        for (const k of path.slice(0,-1)) o=Reflect.get(o,k);
         const key=path.at(-1);
-        if (key!=null) o[key]=v;
+        if (key!=null) Reflect.set(o,key,v);
       }
       pg.edit(edits,null,pg.turned(pg.song));
     },render(){}});

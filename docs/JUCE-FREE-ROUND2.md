@@ -1,5 +1,7 @@
 # Native instruments, round two
 
+Historical measurements. See [Targets](TARGETS.md#plug-ins) for the current 27 parts and bundle layout.
+
 **Release is on hold.** The builds here are arm64 Release builds for local
 checks. All 16 products have CLAP, VST3, AUv2 and standalone bundles.
 Audio Unit registration, a live editor, standalone devices, installation

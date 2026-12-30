@@ -5,8 +5,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const [source, out] = process.argv.slice(2);
+if (!source || !out) throw Error('Expected source and output paths');
 const original = fs.readFileSync(source, 'utf8');
 const header = path.join(out, 'PlugForms.h');
+/** @param {string} file @param {string} data */
 const write = (file, data) => {
   if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== data) fs.writeFileSync(file, data);
 };

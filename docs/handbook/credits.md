@@ -51,11 +51,13 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 | [Verstable](https://github.com/JacksonAllan/Verstable) | Jackson L. Allan | [MIT](../../third_party/box3d/LICENSE-VERSTABLE) | Supplies hash tables bundled inside Box3D. |
 | [qsort.h](https://github.com/svpv/qsort) | Alexey Tourbin | [MIT](../../third_party/box3d/LICENSE-QSORT) | Supplies an inline quicksort macro bundled inside Box3D. |
 | [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) | Carnegie Mellon University | [BSD-2-Clause](../../tools/cmudict/LICENSE) | Looks up English pronunciations for singing and speech voices. |
-| [CLAP](https://github.com/free-audio/clap) | Alexandre Bique and contributors | [MIT](../../third_party/clap/LICENSE) | Provides C headers for hosting CLAP audio plug-ins. |
+| [CLAP](https://github.com/free-audio/clap) | Alexandre Bique and contributors | [MIT](../../third_party/clap/LICENSE) | Defines the interface between the plug-ins and their host. |
+| [clap-wrapper](https://github.com/free-audio/clap-wrapper) | defiantnerd and contributors | [MIT](../../third_party/clap-wrapper/LICENSE) | Adapts the CLAP processor for VST3, Audio Unit and the standalone app. |
+| [VST3 SDK](https://github.com/steinbergmedia/vst3sdk) | Steinberg Media Technologies GmbH | [MIT](../../third_party/vst3sdk/LICENSE.txt) | Defines the VST3 interfaces and component format. |
+| [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) | Apple Inc. | [Apache-2.0](../../third_party/AudioUnitSDK/LICENSE.txt) | Provides the base classes for Audio Units. |
 | [MTS-ESP](https://github.com/ODDSound/MTS-ESP) | ODDSound Ltd. | [0BSD](../../third_party/mts-esp/LICENSE) | Connects native plug-ins to an installed dynamic tuning service. |
-| [JUCE](https://github.com/juce-framework/JUCE) | Raw Material Software Ltd. | AGPL-3.0-only ([juce.LICENSE.md](../../cmake/juce.LICENSE.md), [agpl-3.0.txt](../../cmake/agpl-3.0.txt)) | Packages the native engine as VST3, Audio Unit, and standalone plug-ins. |
 
-The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-ins are open source too. They ship under JUCE’s open source license, AGPL 3.0, which then covers each built plug-in as a whole. Stellate’s own code in them stays MIT.
+The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The optional studio and legacy builds have separate dependencies.
 
 ## Wind measurements
 
@@ -72,6 +74,7 @@ The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-
 
 | Component | Author | License | What it does |
 | --- | --- | --- | --- |
+| [JUCE](https://github.com/juce-framework/JUCE) | Raw Material Software Ltd. | AGPL-3.0-only ([juce.LICENSE.md](../../cmake/juce.LICENSE.md), [agpl-3.0.txt](../../cmake/agpl-3.0.txt)) | Supports the optional studio apps and legacy comparison build. |
 | [Tonal (@tonaljs/interval)](https://github.com/tonaljs/tonal) | Dani Gómez | MIT | Generates musical interval tables for the scripting language. |
 | [TypeScript](https://www.typescriptlang.org/) | Microsoft Corporation | Apache-2.0 | Type-checks scripts and extracts API declarations for the handbook. |
 | [Rolldown](https://rolldown.rs/) | Rolldown Team | MIT | Parses, minifies, and bundles JavaScript for the web build. |
