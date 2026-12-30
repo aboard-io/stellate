@@ -2,7 +2,7 @@
   "id": "synth/analog/twelve-voice-filtered",
   "title": "Twelve voice, filtered",
   "sentence": "Twelve voices, and a web in which anything may move anything.",
-  "sound": "page:matrix12",
+  "sound": "page:filter12",
   "chain": {
     "makes": "Two oscillators to a voice, twelve voices.",
     "shapes": "A filter of many kinds. Envelopes and slow waves are tied to it by a web of twenty routes.",

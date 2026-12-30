@@ -3,6 +3,8 @@
 (function () {
 'use strict';
 const {S88:M,S88Plain:{h,range,choice,menu},S88SFZ:F,S88Inst:I,S88C:C}=window;
+/** @param {string} id @param {Record<string, string | number>} [args] */
+const msg=(id,args)=>window.S88L10n?window.S88L10n.t(id,args):id;
 /** @typedef {{ isFile?: boolean; isDirectory?: boolean; fullPath: string; file(ok: (f: File) => void, no: (err: unknown) => void): void; createReader(): { readEntries(ok: (list: DropEntry[]) => void, no: (err: unknown) => void): void } }} DropEntry */
 /** @typedef {Record<string, string | number | number[] | SamplerMap | Record<string, string | number | undefined> | undefined>} SamplerActArgs */
 /** @typedef {{ U: { t: number }; samplerFiles?: (SfzFile | DropEntry | SfzInputFile)[] | null; act(id: string, args: SamplerActArgs, merge?: string): void; undo(): void }} SamplerPage */
@@ -16,11 +18,30 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 /** @param {number} n */
 const note=n=>window.S88MusicLabels?.noteName?.(n,true) ?? String(n);
 /** @param {string} s */
-const readNote=s=>F.note(s.trim().replace('♯','#').replace('♭','b'));
+const readNote=s=>F.note(s.trim().replace('\u266f','#').replace('\u266d','b'));
 /** @param {number} v */
-const time=v=>v>0 && v<1?Number((v*1000).toPrecision(4))+' ms':Number(v.toFixed(4))+' s';
+const time=v=>v>0 && v<1
+  ?(window.S88Units?window.S88Units.ms(Number((v*1000).toPrecision(4)),{upTo:3}):msg('unit-ms',{value:Number((v*1000).toPrecision(4))}))
+  :(window.S88Units?window.S88Units.seconds(Number(v.toFixed(4)),{upTo:4}):msg('unit-seconds',{value:Number(v.toFixed(4))}));
 /** @param {string} s */
-const seconds=s=>parseFloat(s)*(/ms$/i.test(s.trim())?.001:1);
+const readNumber=s=>{
+  if (window.S88Typed?.measure) {
+    const m=window.S88Typed.measure(s);
+    return m.n==null?NaN:m.n;
+  }
+  const clean=String(s).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g,'').replace(/\u066c/g,'').replace(/\u066b/g,'.').replace(/[\u2212\u2013]/g,'-').replace(',','.');
+  return parseFloat(clean);
+};
+/** @param {string} s */
+const seconds=s=>{
+  if (window.S88Typed?.measure) {
+    const m=window.S88Typed.measure(s);
+    if (m.n==null) return NaN;
+    return m.kind==='s'?m.n*m.scale:m.n;
+  }
+  const clean=String(s).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g,'').trim();
+  return readNumber(clean)*(/ms$/i.test(clean)?.001:1);
+};
 /** @param {Element | null} at @param {ReadonlyArray<PlainMenuItem>} items @param {string} label */
 function pickMenu(at,items,label) {
   const box=menu(at,items,{label});
@@ -34,7 +55,7 @@ async function dropped(entries) {
   const files=[];
   /** @param {DropEntry} entry @param {number} depth */
   async function visit(entry,depth) {
-    if (depth>40 || files.length>=65536) throw Error('Folder exceeds the sampler limits');
+    if (depth>40 || files.length>=65536) throw Error(msg('sampler-folder-limit'));
     if (entry.isFile) {
       /** @type {File} */
       const f=await new Promise((ok,no)=>entry.file(ok,no));
@@ -63,7 +84,7 @@ async function dropped(entries) {
  */
 function picture(name,height,draw,start,commit) {
   const el=h('canvas',{'aria-label':name,style:{display:'block',width:'100%',height:height+'px','touch-action':'none','border-radius':'8px'}});
-  if (!isCanvasLike(el)) throw Error('Expected canvas element');
+  if (!isCanvasLike(el)) throw new TypeError();
   const canvas = el;
   const ctx=canvas.getContext('2d');
   /** @param {PointerEvent} e @returns {[number, number]} */
@@ -155,7 +176,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     if (playing.solo) M.call('noteOff',playing.track,playing.key);
     else M.noteOff(playing.track,playing.key);
     playing=null;
-    if (hearButton) hearButton.textContent='Hear';
+    if (hearButton) hearButton.textContent=msg('sampler-hear');
   }
   /** @param {number} key @param {number} vel @param {number | null} [i] @param {boolean} [held] */
   function hear(key,vel,i,held=false) {
@@ -165,7 +186,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     if (i==null) M.noteOn(track,key,vel);
     else M.call('noteOn',track,key,vel,i);
     playing={track,key,solo:i!=null,timer:held?null:setTimeout(stop,2500)};
-    if (i!=null && hearButton) hearButton.textContent='Stop region';
+    if (i!=null && hearButton) hearButton.textContent=msg('sampler-stop-region');
   }
   const t=()=>g.U.t, track=()=>M.song.tracks[t()], map=()=>track()?.patch?.sampler;
   const panel=h('div',{style:{height:'100%',overflow:'auto',padding:'12px','box-sizing':'border-box'}});
@@ -183,26 +204,26 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
   /** @param {() => Promise<void>} task */
   async function read(task) {
     if (busy) return;
-    busy=true;messages=['Reading files…'];paint(true);
+    busy=true;messages=[msg('sampler-reading-files')];paint(true);
     try { await task(); } catch (e) { messages=[e instanceof Error ? e.message : String(e)]; }
     finally { busy=false;paint(true); }
   }
   /** @param {SfzFile} f @param {SfzKeep} [keep] */
   async function load(f,keep) {
     const tr=track(), target=t();
-    if (!tr || tr.mode>=3) throw Error('Choose a pitched track before importing');
+    if (!tr || tr.mode>=3) throw Error(msg('sampler-choose-pitched-track'));
     retry=f;
     if (!keep) options=[];
     const plan=await F.prepare(files,f,keep,options);
-    if (!plan?.parts.length) { messages=[f.name+' — No playable regions',...plan?.warnings||[]]; return; }
+    if (!plan?.parts.length) { messages=[msg('sampler-no-playable-regions',{name:f.name}),...plan?.warnings||[]]; return; }
     F.collecting(true);
     try {
       const p=await I.load(plan,true);
-      if (t()!==target || track()!==tr) throw Error(f.name+' — Track changed during import');
+      if (t()!==target || track()!==tr) throw Error(msg('sampler-track-changed',{name:f.name}));
       const why=C.whyNot('sample.map',{t:target,map:p.sampler,name:p.name});
-      if (why || p.first<0) throw Error(f.name+' — '+(why||'No playable recordings'));
-      messages=['Loaded '+p.got+' of '+p.of+' regions'+(keep?.label?' · '+keep.label:'')+
-        (p.of>p.got?' · Omitted '+(p.of-p.got)+' regions.':'')+(keep?.warning?' '+keep.warning:''),...p.warnings];
+      if (why || p.first<0) throw Error(msg('sampler-load-failed',{name:f.name,why:why||msg('sampler-no-playable-recordings')}));
+      messages=[[msg('sampler-loaded',{got:p.got,of:p.of}),keep?.label,
+        p.of>p.got?msg('sampler-omitted',{count:p.of-p.got}):''].filter(Boolean).join(' \u00b7 ')+(keep?.warning?' '+keep.warning:''),...p.warnings];
       chosen=0; filter=null; stack=[]; lastHit=''; zoom=false;
       const pk = p.sampler.regions[0]?.pitch_keycenter;
       origin=clamp((typeof pk === 'number' ? pk : 60)-3,0,121);
@@ -223,10 +244,10 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
       files = await F.files(input.filter(isInputFile), true);
     }
     choices=files.filter(f=>/\.(sfz|sf2)$/i.test(f.name)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length);
-    if (!choices.length) throw Error('Include an SFZ or SoundFont');
+    if (!choices.length) throw Error(msg('sampler-include-sfz'));
     const c0 = choices[0];
     if (choices.length===1 && c0) await load(c0);
-    else messages=['Choose an instrument'];
+    else messages=[msg('sampler-choose-instrument')];
   });
   /** @param {boolean} folder */
   function pick(folder) {
@@ -244,7 +265,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
   /** @param {string} label @param {Set<number>} values @param {boolean} key */
   function captureSet(label,values,key) {
     const fmt=key?note:String;
-    return button(label+' · '+[...values].sort((a,b)=>a-b).map(fmt).join(' '),e=>{
+    return button(label+' \u00b7 '+[...values].sort((a,b)=>a-b).map(fmt).join(' '),e=>{
       pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,Array.from({length:key?128:127},(_,i)=>{
         const n=key?i:i+1;
         return {label:fmt(n),on:values.has(n),go:()=>{
@@ -265,15 +286,15 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     last=tr;
     const box=h('div',{style:{'max-width':'780px',margin:'auto'}});
     panel.replaceChildren(box);
-    box.append(line(h('strong',null,tr?.name||'Sampler'),button('Files',()=>pick(false)),button('Folder',()=>pick(true)),
-      button('Undo',()=>{stop();g.undo();paint(true);})));
-    if (choices.length>1) box.append(line(button('Instrument',e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
-      choices.map(f=>({label:f.path,go:()=>read(()=>load(f))})),'Instrument'))));
+    box.append(line(window.S88InstrumentName?.button(t(),tr?.patch?.name || tr?.name || msg('sampler-title'),'synth:SAMPLE') || h('strong',null,tr?.name||msg('sampler-title')),button(msg('sampler-files'),()=>pick(false)),button(msg('sampler-folder'),()=>pick(true)),
+      button(msg('sampler-undo'),()=>{stop();g.undo();paint(true);})));
+    if (choices.length>1) box.append(line(button(msg('sampler-instrument'),e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
+      choices.map(f=>({label:f.path,go:()=>read(()=>load(f))})),msg('sampler-instrument')))));
     const currentRetry = retry;
-    if (currentRetry && options.length && !busy) box.append(line(button('Load one layer',e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
-      options.map(o=>({label:o.summary,off:!o.ok,go:()=>read(()=>load(currentRetry,o.keep))})),'Load one layer'))));
+    if (currentRetry && options.length && !busy) box.append(line(button(msg('sampler-load-one-layer'),e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
+      options.map(o=>({label:o.summary,off:!o.ok,go:()=>read(()=>load(currentRetry,o.keep))})),msg('sampler-load-one-layer')))));
     if (messages.length) box.append(h('div',{role:'status',style:{'overflow-wrap':'anywhere'}},messages[0],
-      messages.length>1 && h('details',null,h('summary',{style:{'min-height':'44px','line-height':'44px'}},'Import notes · '+(messages.length-1)),messages.slice(1).map(x=>h('div',null,x)))));
+      messages.length>1 && h('details',null,h('summary',{style:{'min-height':'44px','line-height':'44px'}},msg('sampler-import-notes',{count:messages.length-1})),messages.slice(1).map(x=>h('div',null,x)))));
     if (busy || !tr || tr.mode===4) return;
     if (rows?.length && tr.mode<3) {
       chosen=clamp(chosen,0,rows.length-1);
@@ -292,16 +313,16 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
       /** @param {number} i */
       const name=i=>{
         const v=rows[i];
-        if (!v) return 'Silence';
-        return String(v.region_label||v.group_label||M.samples[v.sample]?.name||'Silence');
+        if (!v) return msg('sampler-silence');
+        return String(v.region_label||v.group_label||M.samples[v.sample]?.name||msg('sampler-silence'));
       };
       /** @param {number} i */
       const describe=i=>{
         const v=rows[i];
         if (!v) return String(i+1);
         const [a,b,c,d]=bounds(v);
-        return [i+1,name(i),a<0?'Pedal':note(a)+'–'+note(b),c+'–'+d,
-          typeof v.sw_last === 'number' && note(v.sw_last),v.seq_position && 'Take '+v.seq_position].filter(Boolean).join(' · ');
+        return [i+1,name(i),a<0?msg('sampler-pedal'):note(a)+'\u2013'+note(b),c+'\u2013'+d,
+          typeof v.sw_last === 'number' && note(v.sw_last),v.seq_position && msg('sampler-take-number',{n:v.seq_position})].filter(Boolean).join(' \u00b7 ');
       };
       /** @param {number} i @param {boolean} [held] */
       const audition=(i,held=false)=>{
@@ -332,12 +353,13 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
         if (nextIdx !== undefined) change(nextIdx);
       };
       /** @param {Element | null} at @param {number[]} ids */
-      const pickRows=(at,ids)=>pickMenu(at,ids.map(i=>({label:describe(i),on:i===chosen,go:()=>change(i,true)})),'Region');
-      hearButton=button(playing?.solo?'Stop region':'Hear',()=>playing?.solo?stop():audition(chosen,true));
-      const nav=line(button('Previous',()=>step(-1)),button((chosen+1)+' / '+rows.length+' · '+name(chosen),e=>pickRows(e.currentTarget instanceof Element ? e.currentTarget : null,visible)),
-        button('Next',()=>step(1)),hearButton);
-      if (stack.length>1) nav.append(button(stack.length+' here',e=>pickRows(e.currentTarget instanceof Element ? e.currentTarget : null,stack)));
-      for (const [id,label] of /** @type {const} */ ([['group','Group'],['sw_last','Switch'],['seq_position','Take'],['lovel','Layer']])) {
+      const pickRows=(at,ids)=>pickMenu(at,ids.map(i=>({label:describe(i),on:i===chosen,go:()=>change(i,true)})),msg('sampler-region'));
+      hearButton=button(playing?.solo?msg('sampler-stop-region'):msg('sampler-hear'),()=>playing?.solo?stop():audition(chosen,true));
+      const nav=line(button(msg('sampler-previous'),()=>step(-1)),button((chosen+1)+' / '+rows.length+' \u00b7 '+name(chosen),e=>pickRows(e.currentTarget instanceof Element ? e.currentTarget : null,visible)),
+        button(msg('sampler-next'),()=>step(1)),hearButton);
+      if (stack.length>1) nav.append(button(msg('sampler-stack-here',{count:stack.length}),e=>pickRows(e.currentTarget instanceof Element ? e.currentTarget : null,stack)));
+      for (const [id,labelKey] of /** @type {const} */ ([['group','sampler-group'],['sw_last','sampler-switch'],['seq_position','sampler-take'],['lovel','sampler-layer']])) {
+        const label = msg(labelKey);
         /** @type {(string | number)[]} */
         const values=[...new Set(rows.map((/** @type {SampleRegion} */ v)=>v[id]))].filter(x=>x!==undefined);
         if (!values.length || (values.length===1 && rows.every((/** @type {SampleRegion} */ v)=>v[id]!=null))) continue;
@@ -349,7 +371,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
           change(value==null?chosen:rows.findIndex((/** @type {SampleRegion} */ v)=>v[id]===value));
         };
         nav.append(button(filter?.id===id?label+' '+fmt(filter.value):label,e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
-          [{label:'All',go:()=>pickFilter(null)},...values.map(x=>({label:fmt(x),on:filter?.id===id && filter.value===x,go:()=>pickFilter(x)}))],label)));
+          [{label:msg('sampler-all'),go:()=>pickFilter(null)},...values.map(x=>({label:fmt(x),on:filter?.id===id && filter.value===x,go:()=>pickFilter(x)}))],label)));
       }
       const from=zoom?origin:0,count=zoom?7:128;
       /** @typedef {{ i: number; hits?: number[]; key?: number; values?: SampleRegion }} RectPreview */
@@ -410,7 +432,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
           return {i,values:{...hitRow,lokey:a+(right?0:dx),hikey:b+(left?0:dx),lovel:c+(top?0:dy),hivel:d+(bottom?0:dy)}};
         };
       };
-      box.append(nav,picture('Key and velocity ranges',180,draw,start,p=>{
+      box.append(nav,picture(msg('sampler-ranges-canvas'),180,draw,start,p=>{
         if (p.hits) {
           stack=p.hits;
           const hit=stack.join(',');
@@ -419,7 +441,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
         } else if (p.values) { chosen=p.i; stack=[]; lastHit=''; edit(p.values); paint(true); }
       }));
       const keyboard=line();
-      keyboard.setAttribute('aria-label','Keyboard');
+      keyboard.setAttribute('aria-label',msg('sampler-keyboard'));
       keyboard.style.gap='2px';
       const lovelNum = typeof r.lovel === 'number' ? r.lovel : 1;
       const hivelNum = typeof r.hivel === 'number' ? r.hivel : 127;
@@ -439,8 +461,8 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
       }
       /** @param {number} d */
       const move=d=>{origin=clamp(origin+d,0,121);paint(true);};
-      box.append(keyboard,line(button('−7',()=>move(-7)),button('+7',()=>move(7)),
-        button(zoom?'All keys':'Zoom',()=>{zoom=!zoom;paint(true);})));
+      box.append(keyboard,line(button('\u22127',()=>move(-7)),button('+7',()=>move(7)),
+        button(msg(zoom?'sampler-all-keys':'sampler-zoom'),()=>{zoom=!zoom;paint(true);})));
       if (s) {
         const data=s.data;
         if (!data) M.sampleData(s).then(d=>{if (d && last===tr) paint(true);});
@@ -476,7 +498,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
           };
           /** @param {LoopPreview} p */
           const commit=p=>act('sample.regionLoop',{i:chosen,...p,end:p.end-1,mode:r.loop_mode==='loop_sustain'?'loop_sustain':'loop_continuous'});
-          const canvas=picture('Loop start and end above, fade below',160,wave,(x,y)=>{
+          const canvas=picture(msg('sampler-loop-canvas'),160,wave,(x,y)=>{
             if (!looping || (y>2/3 && !a)) return undefined;
             const handle=y>2/3?2:Math.abs(x*n-a)<Math.abs(x*n-b)?0:1;
             return px=>moveHandle(handle,Math.round(px*n));
@@ -484,8 +506,8 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
           const wrap=h('div',{style:{position:'relative','margin-block':'10px'}},canvas);
           /** @param {number} k */
           const at=k=>'clamp(0px,calc('+100*k/n+'% - 22px),100% - 44px)';
-          const handleLabels = ['In','Out','Fade'];
-          const handleAria = ['Loop start','Loop end','Loop fade'];
+          const handleLabels = [msg('sampler-in'),msg('sampler-out'),msg('sampler-fade')];
+          const handleAria = [msg('sampler-loop-start'),msg('sampler-loop-end'),msg('sampler-loop-fade')];
           for (const [i,k] of [a,b,b-f*rate].entries()) {
             if (!looping || (i===2 && !a)) continue;
             const handle=button(handleLabels[i] ?? '',()=>{});
@@ -506,36 +528,36 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
             handle.onpointerup=()=>{down=null;if(next) commit(next);next=null;};
             handle.onpointercancel=()=>{down=null;next=null;handle.style.left=at(k);const wctx = canvas.getContext('2d'); if (wctx) wave(wctx);};
             handle.onkeydown=e=>{
-              if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+              if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
               e.preventDefault();e.stopPropagation();
               commit(moveHandle(i,Math.round(k)+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?100:1)));
             };
             wrap.append(handle);
           }
-          const modes=choice('Loop mode',[['no_loop','Off'],['one_shot','One shot'],['loop_continuous','Loop'],['loop_sustain','Sustain loop']],
+          const modes=choice(msg('sampler-loop-mode'),[['no_loop',msg('sampler-off')],['one_shot',msg('sampler-one-shot')],['loop_continuous',msg('sampler-loop')],['loop_sustain',msg('sampler-sustain-loop')]],
             typeof r.loop_mode === 'string' ? r.loop_mode : 'no_loop',v=>edit({loop_mode:v}));
           modes.style.flexWrap='wrap';
           for (const bEl of modes.children) { if (bEl instanceof HTMLElement) { bEl.style.minHeight='44px'; bEl.style.minWidth='44px'; } }
-          const snapButton=button('Zero',()=>{zero=!zero;paint(true);});
+          const snapButton=button(msg('sampler-zero'),()=>{zero=!zero;paint(true);});
           snapButton.setAttribute('aria-pressed',String(zero));
-          if (looping && !a) box.append(h('div',null,'Move In past the start of the recording to make room for a fade.'));
-          box.append(wrap,line(modes,button('Find a loop',()=>act('sample.regionFind',{i:chosen})),snapButton));
+          if (looping && !a) box.append(h('div',null,msg('sampler-fade-room-tip')));
+          box.append(wrap,line(modes,button(msg('sampler-find-loop'),()=>act('sample.regionFind',{i:chosen})),snapButton));
           const grid=h('div',{style:{display:'grid','grid-template-columns':'repeat(auto-fit,minmax(138px,1fr))',gap:'6px'}});
           const lokeyNum = typeof r.lokey === 'number' ? r.lokey : 0;
           const hikeyNum = typeof r.hikey === 'number' ? r.hikey : 127;
           /** @type {[string, string, number, number, number, number?][]} */
-          const fields=[['lokey','Low key',0,hikeyNum,0],['hikey','High key',lokeyNum,127,127],
-            ['lovel','Low velocity',0,hivelNum,0],['hivel','High velocity',typeof r.lovel === 'number' ? r.lovel : 0,127,127],['pitch_keycenter','Root',0,127,60],['tune','Cents',-1200,1200,0],
-            ['loop_start','Start',0,b-2,a],['loop_end','End',a+1,n-1,b-1],['loop_crossfade','Fade',0,Math.min(a,b-a)/rate,f,.0001],
-            ['volume','Level',-96,12,0,.1],['pan','Pan',-100,100,0],['ampeg_release','Release',0,12,.001,.001]];
+          const fields=[['lokey',msg('sampler-low-key'),0,hikeyNum,0],['hikey',msg('sampler-high-key'),lokeyNum,127,127],
+            ['lovel',msg('sampler-low-velocity'),0,hivelNum,0],['hivel',msg('sampler-high-velocity'),typeof r.lovel === 'number' ? r.lovel : 0,127,127],['pitch_keycenter',msg('sampler-root'),0,127,60],['tune',msg('sampler-cents'),-1200,1200,0],
+            ['loop_start',msg('sampler-start'),0,b-2,a],['loop_end',msg('sampler-end'),a+1,n-1,b-1],['loop_crossfade',msg('sampler-fade'),0,Math.min(a,b-a)/rate,f,.0001],
+            ['volume',msg('sampler-level'),-96,12,0,.1],['pan',msg('sampler-pan'),-100,100,0],['ampeg_release',msg('sampler-release'),0,12,.001,.001]];
           for (const [id,label,min,max,def,step=1] of fields) {
             const key=['lokey','hikey','pitch_keycenter'].includes(id), duration=['loop_crossfade','ampeg_release'].includes(id);
             if (!looping && id.startsWith('loop_')) continue;
             if (key && (r.lokey===-1 || r.hikey===-1)) continue;
             const curVal = r[id];
             const bar=range({id,label,arrow:step,
-              format:key?note:duration?time:id==='volume'?(/** @param {number} v */ v=>v.toFixed(1)+' dB'):String,
-              parse:key?readNote:duration?seconds:parseFloat,min,max:Math.max(min,max),step,value:typeof curVal === 'number' ? curVal : def,def,disabled:min>=max,
+              format:key?note:duration?time:id==='volume'?(/** @param {number} v */ v=>window.S88Units?window.S88Units.db(Number(v.toFixed(1)),{upTo:1,sign:true}):msg('unit-db',{value:v.toFixed(1)})):(/** @param {number} v */ v=>window.S88Units?window.S88Units.number(v,{upTo:step<1?Math.max(1,Math.ceil(-Math.log10(step))):0}):String(v)),
+              parse:key?readNote:duration?seconds:readNumber,min,max:Math.max(min,max),step,value:typeof curVal === 'number' ? curVal : def,def,disabled:min>=max,
               set:(/** @param {number} v @param {string} k */ (v,k)=>{slider=true;edit({[id]:v},'region'+id+k);}),done:()=>{slider=false;paint(true);}});
             bar.style.minHeight='44px';
             bar.addEventListener('keyup',()=>{slider=false;});
@@ -545,9 +567,9 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
           box.append(grid);
         }
       }
-    } else if (op && tr.mode<3) box.append(button('Map sample',()=>act('sample.map',{map:F.operator(op),name:tr.name})));
-    if (tr.mode!==3 && (rows||op)) box.append(line(button('Save SFZ',()=>exportZip(0))));
-    box.append(line(tr.mode!==3 && captureSet('Keys',keys,true),captureSet('Velocities',velocities,false),button(tr.mode===3?'Save kit':'Render SFZ',()=>exportZip(1))));
+    } else if (op && tr.mode<3) box.append(button(msg('sampler-map-sample'),()=>act('sample.map',{map:F.operator(op),name:tr.name})));
+    if (tr.mode!==3 && (rows||op)) box.append(line(button(msg('sampler-save-sfz'),()=>exportZip(0))));
+    box.append(line(tr.mode!==3 && captureSet(msg('sampler-keys'),keys,true),captureSet(msg('sampler-velocities'),velocities,false),button(msg(tr.mode===3?'sampler-save-kit':'sampler-render-sfz'),()=>exportZip(1))));
     resize();
   }
   paint();

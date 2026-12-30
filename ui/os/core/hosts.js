@@ -51,11 +51,48 @@ const stateOps = (/** @type {any} */ song, /** @type {number} */ t, /** @type {a
 // ======================================================================= a whole sound on a track
 // (the room and the repeats a cabinet brings: they go with it, as in os/core/racks.js mountOps)
 const brought = (/** @type {any} */ q) => !!q && q.rack === 1;
+/** @param {Track} tr @param {Pick<Track,'clips'|'comps'>} w */
+const overwritesRecording = (tr,w) => !!w.clips && (
+  tr.clips?.some((clip,i) => !O().equal(clip,w.clips?.[i])) ||
+  w.comps?.length && tr.comps?.some((comp,i) => !O().equal(comp,w.comps?.[i])));
 /** the ops that give track T a sound W: { mode?, patch | kit | clips | host | built (a rack from S88Racks.run), comps?, host?, rack? (a
  * rack's design, for a patch whose own has gone from the song), vec? [on, x, y, orbit], brought? }. What it had of the others goes. None when
  * the song has no room for it @param {any} song @param {number} t @param {any} w @returns {any[]} */
 const soundOps = (song, t, w) => {
-  const tr = song.tracks[t], ops = /** @type {any[]} */ ([]), set = (/** @type {string} */ k, /** @type {any} */ v) => { if (!same(tr[k], v)) ops.push(O().set(['tracks', t, k], v)); };
+  const tr = song.tracks[t];
+  if (overwritesRecording(tr,w)) return [];
+  /** @type {Op[]} */
+  const ops=[];
+  /** @param {string} k @param {unknown} v */
+  const set=(k,v)=>{
+    if (!same(tr[k],v)) ops.push((k==='patch'||k==='kit'?O().replaceSound:O().set)(['tracks',t,k],v));
+  };
+  const setting = w.patch?.instrument;
+  if (setting && M().soundIssue(w)) return [];
+  if (setting && !Object.hasOwn(M().INSTRUMENTS,setting.id)) {
+    const K = window.S88InstrumentKit, entry = K.instrumentRegistry[setting.id];
+    if (!entry || entry.family !== setting.family || 'ops' in w.patch || 'algo' in w.patch) return [];
+    if (entry.seed) {
+      const native = K.projectFamilyControls(setting,entry.bindings);
+      if (entry.built) {
+        const mounted = soundOps(song,t,{built:{...entry.built,graph:entry.built.entry.graph}});
+        const patch = mounted.find(o => o.path[0] === 'tracks' && o.path[2] === 'patch')?.value;
+        if (!patch) return [];
+        for (const binding of entry.bindings) {
+          const {path,value} = K.controlEdit(binding,setting.controls[binding.key]);
+          const key = path.pop();
+          if (key !== undefined) O().get(patch,path)[key] = value;
+        }
+        return mounted;
+      }
+      if (entry.family === 'drums') {
+        const kit = Array.from({length:8}, (_,i) => ({...native, note:36+i, name:'DRUM '+(i+1),
+          ops:[{...native.ops?.[0],wave:i}]}));
+        return soundOps(song,t,{kit}).concat(O().replaceSound(['tracks',t,'patch'],null));
+      }
+      return soundOps(song,t,{patch:native});
+    }
+  }
   if (w.built) { const put = R().mountOps(song, t, w.built, { notes: !!w.notes }); return put.length ? soundOps(song, t, {}).filter(o => !put.some((/** @type {any} */ p) => same(p.path, o.path))).concat(put) : []; }
   const on = at(song, t), was = tr.inserts || [];
   const setGrid = (/** @type {Insert[]} */ next) => {
@@ -65,7 +102,7 @@ const soundOps = (song, t, w) => {
   if (w.brought?.length) setGrid(R().rackInserts(tr, w.brought));
   else if ((w.patch || w.kit || w.clips) && on?.kind === 'rack' && was.some(brought)) setGrid(was.filter((/** @type {Insert} */ q) => !brought(q)));
   if (w.clips) { set('mode', 4); set('clips', w.clips); if (w.comps && w.comps.length) set('comps', w.comps); return ops; }
-  if ((tr.clips || []).length) set('clips', []); if ((tr.comps || []).length) set('comps', []);
+  // Audio belongs to the track across mode changes. Loading a voice leaves it intact.
   if (w.kit) { set('mode', 3); set('kit', w.kit.map((/** @type {any} */ p) => M().patch(clone(p)))); if (tr.host) set('host', null); return ops; }
   let patch = w.patch && M().patch(clone(w.patch)); // (whole, as a song read from a file has it)
   if (w.rack && patch) {
@@ -481,7 +518,13 @@ const fillOf = (/** @type {any} */ song, /** @type {any} */ op) => {
 };
 /** the effects the instrument a track plays has of its own, put on the engine's track when that has no others: there they are the same as before it stood
  * in a rack, to the sample. Else they are in its patch, before the track's (rack-net.js) @param {any} song @param {any} tr */
-const tailOf = (song, tr) => { if (!tr || !tr.patch || tr.shares || tr.joins >= 0 || (tr.inserts || []).some((/** @type {any} */ x) => x && x.type !== 'OFF')) return []; const e = ((/** @type {any[]} */ l) => l[0])((tr.patch.ops || []).map((/** @type {any} */ op) => designOf(song, op)).filter(Boolean)); return e && playedOf(e) !== e ? root.S88Wholes.tail(e) : []; };
+const tailOf = (song, tr) => {
+  // A lent track joins a numbered track. An empty Lab grid also has joins, but [] coerces to zero.
+  if (!tr || !tr.patch || tr.shares || (typeof tr.joins === 'number' && tr.joins >= 0) ||
+      (tr.inserts || []).some((/** @type {Insert} */ x) => x && x.type !== 'OFF')) return [];
+  const e = (tr.patch.ops || []).map((/** @type {unknown} */ op) => designOf(song, op)).find(Boolean);
+  return e && playedOf(e) !== e ? root.S88Wholes.tail(e) : [];
+};
 // ---- a knob that a rod in the room turns (docs/ROOM-SYNTHS.md). The engine has the patch as it is at each of these places along the knob's way, and goes
 // between them. Only what differs is said: [[where in the patch, [its value at each place]], ...]. So it is any knob of any rack, and nothing here knows which
 const PLACES = 25;
@@ -535,13 +578,24 @@ const sounds = (x, f, twin) => {
   put('patch', f(x.patch, w.patch)); put('kit', over(x.kit, (p, i) => f(p, (w.kit || [])[i]))); for (const k of ['layers', 'sounds']) put(k, over(x[k], (q, i) => sounds(q, f, (w[k] || [])[i])));
   return Object.keys(to).length ? { ...x, ...to } : x;
 };
-const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song; const tracks = over(song.tracks, tr => { const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch))); return tail.length ? { ...x, inserts: tail } : x; }), buses = over(song.buses, x => insertsOf(song, x)), micro = over(song.micro, playedOf); return tracks === song.tracks && buses === song.buses && micro === song.micro ? song : { ...song, tracks, micro, ...(buses === undefined ? {} : { buses }) }; };
+const asNets = (/** @type {SongData} */ song) => {
+  if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song;
+  const tracks = over(song.tracks, tr => {
+    const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch)));
+    // The instrument's effects are in series. The empty track grid has no wires between them.
+    return tail.length ? { ...x, inserts: tail, joins: undefined } : x;
+  }), buses = over(song.buses, x => insertsOf(song, x)), micro = over(song.micro, playedOf);
+  return tracks === song.tracks && buses === song.buses && micro === song.micro ? song : { ...song, tracks, micro, ...(buses === undefined ? {} : { buses }) };
+};
 /** the racks as SONG has them, where GOT has the patches they were played as */
 const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   rods = turning(song); if (!got || !got.tracks || asNets(song) === song) return got;
   const back = (/** @type {any} */ p, /** @type {any} */ was) => { const played = was && netsOf(song, was, song.tracks.some((/** @type {any} */ q) => q && q.patch === was && tailOf(song, q).length > 0)); return !p || !p.ops || played === was ? p : { ...p, ...(played.n9Input !== was.n9Input ? { n9Input: was.n9Input } : {}), ops: p.ops.map((/** @type {any} */ op, /** @type {number} */ k) => (op && op.type === 'NET' && was.ops[k] && played.ops[k] !== was.ops[k] ? was.ops[k] : op)) }; };
-  const dry = (/** @type {any} */ x) => (x && Array.isArray(x.inserts) ? { ...x, inserts: over(x.inserts, q => { if (!q || !('net' in q)) return q; const { net, ...rest } = q; void net; return rest; }) } : x);
-  return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => { const x = dry(sounds(tr, back, song.tracks[t])); return tailOf(song, song.tracks[t]).length ? { ...x, inserts: song.tracks[t].inserts || [] } : x; }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
+  const dry = (/** @type {any} */ x) => (x && Array.isArray(x.inserts) ? { ...x, inserts: over(x.inserts, q => { if (!q || !('net' in q) || !rackIn(song, q)) return q; const { net, ...rest } = q; void net; return rest; }) } : x);
+  return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {Track} */ tr, /** @type {number} */ t) => {
+    const was = song.tracks[t], x = dry(sounds(tr, back, was));
+    return tailOf(song, was).length ? { ...x, inserts: was.inserts || [], joins: was.joins } : x;
+  }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
 const expand = (song, current = song === (M() || {}).song) => {
@@ -694,7 +748,7 @@ const script = (/** @type {any} */ data) => {
     data.graph = { instrument, moves, ...patch };
   }
   for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
-  return '# ' + data.name + ', an instrument for a track of STELLATE 88: run it with a track shown, or open it from the sound picker\nlet instrument = ' + root.S88SongSpl.value(data, 17) + '\n';
+  return '# ' + data.name + ', an instrument for a track of STELLATE: run it with a track shown, or open it from the sound picker\nlet instrument = ' + root.S88SongSpl.value(data, 17) + '\n';
 };
 /** a preset's script, read: { data } or { error } @param {string} src */
 const read = async src => {
@@ -751,7 +805,7 @@ function checkFace(g, name) {
 }
 /** what puts a preset's data on track T: { ops } or { error } @param {any} song @param {number} t @param {any} d */
 const presetOps = (song, t, d) => {
-  if (d.id === 'drums') { const tr = song.tracks[t]; if (!Array.isArray(d.kit)) return { error: 'It has no kit', ops: [] }; return { ops: [O().set(['tracks', t, 'kit'], clone(d.kit).map(M().patch))].concat(tr.mode === 3 ? [] : [O().set(['tracks', t, 'mode'], 3)], tr.host ? [O().set(['tracks', t, 'host'], null)] : []) }; }
+  if (d.id === 'drums') { const tr = song.tracks[t]; if (!Array.isArray(d.kit)) return { error: 'It has no kit', ops: [] }; return { ops: [O().replaceSound(['tracks', t, 'kit'], clone(d.kit).map(M().patch))].concat(tr.mode === 3 ? [] : [O().set(['tracks', t, 'mode'], 3)], tr.host ? [O().set(['tracks', t, 'host'], null)] : []) }; }
   if (d.id !== 'rack') { const ops = mountOps(song, t, d.id, d); return ops.length ? { ops } : { error: 'It cannot go on this track', ops }; }
   if (!d.graph || !Array.isArray(d.graph.nodes) || !Array.isArray(d.graph.wires)) {
     return { error: msg('rack-make-no-rack'), ops: [] };
@@ -847,10 +901,17 @@ function replace(name, item) {
   return error;
 }
 const KEPT = 's88.instruments';
-/** @returns {{ name: string, id: string, src: string }[]} */
+/** @type {{ name: string, id: string, src: string }[] | undefined} */
+let savedList;
+const invalidateSaved = () => { savedList = undefined; };
+root.addEventListener?.('s88instruments', invalidateSaved);
+root.addEventListener?.('storage', (/** @type {StorageEvent} */ e) => { if (!e.key || e.key === KEPT) invalidateSaved(); });
 const saved = () => {
-  try { return JSON.parse(root.localStorage?.getItem(KEPT) ?? memory); }
-  catch (e) { return []; }
+  if (!savedList) {
+    try { savedList = JSON.parse(root.localStorage?.getItem(KEPT) ?? memory); }
+    catch { return []; }
+  }
+  return savedList || [];
 };
 /** track T's instrument kept as NAME; what went wrong, or '' @param {any} song @param {number} t @param {string} name */
 function save(song, t, name) {
@@ -882,6 +943,7 @@ function store(/** @type {any[]} */ list) {
   try {
     if (!root.localStorage && !root.document?.head) memory = JSON.stringify(list);
     else root.localStorage.setItem(KEPT, JSON.stringify(list));
+    invalidateSaved();
     return '';
   } catch (e) { return msg('rack-make-full'); }
 }
@@ -890,7 +952,7 @@ root.S88Hosts = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
   saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, known, get, at, mountOps,
-  takeOffOps, stateOps, soundOps, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
+  takeOffOps, stateOps, soundOps, overwritesRecording, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
   LANE_STEP, toNorm, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };

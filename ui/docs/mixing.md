@@ -201,7 +201,7 @@ To make the drums push a pad down:
 
 1. Click the name of the pad track.
 2. Open the tab **FX**.
-3. Press the search button (**Every effect**) beside **Add effect**.
+3. Press the search button (**Open the library**) beside **Add effect**.
 4. Choose **Compressor** in the list, under **Dynamics**.
    Its box appears, with its picture and **Threshold**.
 5. Click the picture.

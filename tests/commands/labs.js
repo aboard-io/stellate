@@ -165,8 +165,8 @@ module.exports = (H, assert) => {
   T['labs: the Synthbook: every page opens, its rack goes on a track with its tune, and it goes round its riff while it is on'] = async () => {
     const st = () => S.state('synthbook'), B = W.S88SynthbookLab, P = W.S88RackPlayer.of('synthbook'), pat = () => { const t = M.song.tracks[B.track()]; return t.patterns[t.cur]; };
     for (const p of B.PAGES) { await run('synthbook.open', { value: p.title }); assert.strictEqual(st().page, p.id); Doc.undo(); await run('synthbook.open', { value: p.num }); await run('synthbook.keep', { t: 1 }); assert.strictEqual(B.track(), 1, p.id + ' is on its track'); }
-    assert.deepStrictEqual(W.S88Schema.validate(M.song), []); await run('synthbook.open', { value: 'tr808' }); await run('synthbook.set', { control: 'bd.2', value: 1 }); await run('synthbook.keep', { riff: true }); assert(pat().notes.some(n => n.s === 1)); assert.strictEqual(pat().len, 16);
-    await run('synthbook.reset'); assert.strictEqual(C.getValue('synthbook.set', { control: 'bd.2' }), 0); await run('synthbook.open', { value: 'solina' }); assert.strictEqual(C.exec('synthbook.set', { control: 'bd.2', value: 1 }), false, 'a control of another page');
+    assert.deepStrictEqual(W.S88Schema.validate(M.song), []); await run('synthbook.open', { value: 'boom' }); await run('synthbook.set', { control: 'bd.2', value: 1 }); await run('synthbook.keep', { riff: true }); assert(pat().notes.some(n => n.s === 1)); assert.strictEqual(pat().len, 16);
+    await run('synthbook.reset'); assert.strictEqual(C.getValue('synthbook.set', { control: 'bd.2' }), 0); await run('synthbook.open', { value: 'ensemble' }); assert.strictEqual(C.exec('synthbook.set', { control: 'bd.2', value: 1 }), false, 'a control of another page');
     await run('synthbook.play'); assert(P.on && P.step === 0 && P.held); await run('synthbook.note', { value: 40 }); assert.strictEqual(P.held.n, 40); await run('synthbook.stop'); assert(!P.on && !P.held);
   };
   T['labs: the two benches: decks mixed to a take that the film can have, and strings plucked, with their notes on a track'] = async () => {

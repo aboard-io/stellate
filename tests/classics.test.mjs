@@ -7,7 +7,7 @@ import { H } from './hosts-kit.mjs';
 await H.ready;
 const { S88: M, S88Doc: Doc, S88Hosts: Hosts, S88DrumMachines: D } = window;
 const kits = JSON.parse(readFileSync(new URL('../ui/presets/kits.json', import.meta.url), 'utf8')), T = M.song.tracks.findIndex(t => t.mode === 3);
-const put = k => assert.ok(Doc.dispatch([window.S88Ops.set(['tracks', T, 'kit'], k.kit.map(p => M.patch(p)))], { label: 'KIT' })), tr = () => M.song.tracks[T];
+const put = k => assert.ok(Doc.dispatch([window.S88Ops.replaceSound(['tracks', T, 'kit'], k.kit.map(p => M.patch(p)))], { label: 'KIT' })), tr = () => M.song.tracks[T];
 
 for (const id of Object.keys(D.defs)) test(id, () => {
   const def = D.defs[id]; put({ kit: def.voices.map(([name, , wave]) => { const p = JSON.parse(JSON.stringify(M.patch({ name }))); p.ops[0].type = 'DRUM'; p.ops[0].wave = wave; return p; }) }); assert.equal(D.of(tr()).id, id);

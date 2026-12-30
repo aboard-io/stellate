@@ -55,7 +55,7 @@ CATALOG = {
 }
 for n, label, now, before, rec in (
         ('tine', 'Tine electric piano', 'TINE PIANO', 'kit:ep_tine', 'tine'), ('reed', 'Reed electric piano', 'REED PIANO', 'kit:ep_reed', 'reed'),
-        ('pianet', 'Pianet', 'PIANET', 'SAMPLED EP', 'pianet'), ('harpsichord', 'Harpsichord', 'HARPSICHORD', 'HARPSICHORD', 'harpsi-unk'),
+        ('pluckreed', 'Pluckreed', 'PLUCKREED', 'SAMPLED EP', 'pluckreed'), ('harpsichord', 'Harpsichord', 'HARPSICHORD', 'HARPSICHORD', 'harpsi-unk'),
         ('stagegrand', 'Electric grand', 'STAGE GRAND', 'MODEL GRAND', 'egrand'), ('uprightpiano', 'Upright piano', 'UPRIGHT', 'MODEL GRAND', 'upright'),
         ('marimba', 'Marimba', 'MARIMBA', 'kit:mal_marimba', 'marimba'), ('vibraphone', 'Vibraphone', 'VIBRAPHONE', 'kit:mal_vibes', 'vibes'),
         ('xylophone', 'Xylophone', 'XYLOPHONE', 'XYLOPHONE', 'xylo'), ('glockenspiel', 'Glockenspiel', 'GLOCKENSPIEL', 'TABLE BELLS', 'glock'),
@@ -79,7 +79,7 @@ for n, label, now, old in (
         ('ride', 'Ride cymbal', 'kit:ad_jride', 1), ('crash', 'Crash cymbal', 'kit:ad_crash', 1)):
     CATALOG[n] = _i(label, 'drums and percussion', now, now if old else None, ('drum', n), held=False)
 # (modelled, and no recording to hold them against)
-UNHEARD = ['Djembe (its fit borrowed a small darbuka)', 'Flugelhorn', 'Tonewheel organ', 'Clavinet', 'Brush snare', 'Church bell', 'Singing voices']
+UNHEARD = ['Djembe (its fit borrowed a small darbuka)', 'Flugelhorn', 'Tonewheel organ', 'Clavkeys', 'Brush snare', 'Church bell', 'Singing voices']
 
 
 for n in ('accordion', 'harmonica', 'harmonium'): CATALOG[n]['op'] = dict(posZ=127)   # (recorded with one bank of reeds: the model's second is left off, as in its fit)

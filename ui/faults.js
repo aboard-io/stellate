@@ -189,9 +189,11 @@ function place(f, b) {
   return { name: f.name, file, line, col: f.col };
 }
 const spotOf = p => [p.name, p.file ? 'ui/' + p.file + (p.line ? ':' + p.line + (p.col ? ':' + p.col : '') : '') : ''].filter(Boolean).join(', ');
+/** the rooms, if they are here: a fault must not load a file */
+const roomsNow = () => Object.getOwnPropertyDescriptor(root, 'S88Rooms')?.value;
 /** the room that is open, and its name */
 function opened(rec) {
-  const id = clean(rec.room || safe(() => root.S88Surface.room?.id) || '', 80);
+  const id = clean(rec.room || safe(() => roomsNow()?.roomId?.()) || '', 80);
   return id ? { id, name: safe(() => doc.querySelector('.room')?.getAttribute('aria-label')) || '' } : null;
 }
 function partOf(rec, at, b) {

@@ -552,8 +552,8 @@ inline const Solid clav_parts[] = {
     Solid{ Solid::BOX, 40.85487f, 10.60449f, 67.1f, 23.35975f, 16.20899f, 6.7f }.weighed(328.2084714412231f),
     Solid{ Solid::BOX, 44.20614f, 10.60449f, 67.1f, 15.91227f, 16.20899f, 6.7f }.weighed(358.2132187863317f),
 };
-inline const Of clavinet_of[] = { Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT };
-inline const Solid clavinet_parts[] = {
+inline const Of clavkeys_of[] = { Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT };
+inline const Solid clavkeys_parts[] = {
     { Solid::BOX, 0.f, 0.f, 60.f, 39.f, 120.f, 6.4f },
     { Solid::BOX, -11.8f, 0.f, 66.4f, 13.6f, 84.f, 7.4f },
     { Solid::BOX, 0.f, 0.f, 66.4f, 9.6f, 84.f, 5.6f },
@@ -3606,7 +3606,7 @@ namespace clav {
         { "wreckparts", wreckparts, 20, 0, nullptr, 0, 0x1ffffeull, false },
     };
 }
-namespace clavinet {
+namespace clavkeys {
     enum { WRECK0 };
     inline const Part wreck0[] = {
         { { Solid::CYLINDER, -15.2f, 56.f, 0.f, 3.6f, 60.f }, Of::WALNUT },

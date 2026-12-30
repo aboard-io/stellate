@@ -34,39 +34,4 @@ plugin-loud = How loud it is
 plugin-keys = Keys
 plugin-octave-up = An octave up
 plugin-octave-down = An octave down
-# The sound sent round again through a delay.
-plugin-regen = Regen
-# What times the chip in a delay.
-plugin-clock = Clock
-# One of the three heads a tape passes.
-plugin-head-erase = Erase
-# One of the three heads a tape passes.
-plugin-head-record = Record
-# One of the three heads a tape passes.
-plugin-head-play = Play
-plugin-tape = Tape
-plugin-video = Video copy
-plugin-video-off = Video copy, off
-# Where the sound goes in.
-plugin-in = In
-# Where the sound comes out.
-plugin-out = Out
-# On an effect’s face: under a drawing, along the length of the sound that is kept.
-plugin-position-range = Position 0–100%
-# Points at the drawing of the settings below it. Little room.
-plugin-settings-below = Settings ↓
-# Beside two moving bars: the loudest moment of the sound now, in decibels. Little room.
-plugin-live-peak = Live · peak dBFS
-# In the same place, while no sound is measured.
-plugin-live-none = Live —
-plugin-frozen = Frozen
-plugin-springs = Springs
-# Holds the sound that was just heard.
-plugin-freeze = Freeze
-plugin-the-chip = The chip
-# A box of springs that rings after a sound.
-plugin-the-tank = The tank
-plugin-where-from = Where from
-plugin-where-to = Where to
-# The picture of an effect, moving with the sound. $name is the effect.
-plugin-at-work = { $name } at work
+plugin-recordings-session = Recordings last only for this session.

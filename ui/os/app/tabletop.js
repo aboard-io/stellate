@@ -151,7 +151,7 @@ const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, hammers = (/** @
 const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['room.use', { preset: 'drums' }] : null) };
 const made_ = (/** @type {any} */ t) => !!T.kind(t.kind).made;
 const strung_ = (/** @type {any} */ t) => !!T.kind(t.kind).lays, laid_ = (/** @type {any} */ t) => strung_(t) && t.lies.length > 0,
-  played_ = (/** @type {any} */ t) => !!T.kind(t.kind).strings, // (a finger rests on a string and plucks it: a piano's, a clavinet's)
+  played_ = (/** @type {{kind:string}} */ t) => !!T.kind(t.kind).strings, // (a finger rests on a string and plucks it: a piano's, an electric clavichord’s)
   LAYS = () => [...new Map(T.THINGS.flatMap((/** @type {any} */ k) => (k.lays || []).map((/** @type {string} */ w) => [w, k.takes?.find((/** @type {any} */ q) => q.what === w)?.name || msg('tabletop-lays-' + w)]))).entries()],
   /** something that may be laid on, or done to, what is there */
   some_ = (/** @type {any} */ c, /** @type {any} */ r) => { const t = wheelOf(c, undefined, strung_); if (!t) return null; const k = T.kind(t.kind), what = k.lays[Math.floor(r() * k.lays.length)], q = k.takes?.find((/** @type {any} */ x) => x.what === what); return { slot: t.slot, what, key: q ? Math.round(q.lo + (q.hi - q.lo) * r()) : 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; };
@@ -265,7 +265,7 @@ const roomSong = (/** @type {any} */ c, /** @type {any} */ a, /** @type {string}
   return { ops, s: O.applyAll(c.s, ops), t: to };
 };
 C.defs('tabletop', [
-  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: [...E.removeTrackWrites, 'name', 'tapeTable', 'bpm', 'key', 'scale', 'mix'], icon,
+  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: [...E.removeTrackWrites, 'name', 'note', 'tapeTable', 'bpm', 'key', 'scale', 'mix'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })).concat(A.splFiles.room.map((/** @type {string} */ id) => ({ label: '♪ ' + msg('tablething-start-' + id), value: id }))),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)) && !crowded(c, a) || !!piece(a.preset),
@@ -293,8 +293,9 @@ C.defs('tabletop', [
       // (some tables bring something to play. A track that has notes of its own keeps them)
       const bare = !c.s.tracks[t].patterns?.some((/** @type {any} */ q) => q.notes?.length), riff = p.riff && bare ? [O.set(['tracks', t, 'patterns'], [{ ...E.newPattern('A', p.riff.steps), notes: p.riff.notes.map((/** @type {number[]} */ q) => M.note({ s: q[0], n: q[1], l: q[2], v: q[3], o: q[4] || 0 })) }])] : [];
       // (and the time and the key it is made for, to a song in which nothing plays yet)
-      const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => (k === 'patch' ? O.set(['tracks', t, 'patch'], M.patch(v)) : O.set(k === 'bars' ? ['sections', 0, 'bars'] : [k], v))) : []; // (bars: how long its first section is; patch: what the track plays into it)
-      const crowd = p.players?.length || 0, ops = [...laid_out, ...strung({ ...c, s: S }, state), ...riff, ...brings, hosted(t, state)];
+      const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => (k === 'patch' ? O.replaceSound(['tracks', t, 'patch'], M.patch(v)) : O.set(k === 'bars' ? ['sections', 0, 'bars'] : [k], v))) : []; // (bars: how long its first section is; patch: what the track plays into it)
+      const note = p.note ? [O.set(['note'], String(p.note).slice(0, 2000))] : [];
+      const crowd = p.players?.length || 0, ops = [...laid_out, ...strung({ ...c, s: S }, state), ...riff, ...brings, ...note, hosted(t, state)];
       // (one table in a song: it is moved here, not made twice)
       c.s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (k !== t && x.host?.id === ID) ops.unshift(O.set(['tracks', k, 'host'], null)); });
       ops.unshift(...T.stands.left(c.s, null)); // (who stood at the old one plays its own sound again)

@@ -27,7 +27,7 @@ let genre = {
   },
   beat: {style: "electro"},
   bass: {
-    sound: "Digital bass, 4-op", player: "BASS", level: 1, reverb: 4, effect: none,
+    sound: "Digital bass, 6-op", player: "BASS", level: 1, reverb: 4, effect: none,
   },
   chords: {
     sound: "Poly synth", player: "KEYS", plays: "chords", level: 4, pan: -16, chorus: 20,

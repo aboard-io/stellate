@@ -4,6 +4,7 @@ import type { Is } from './plugin.js';
 
 /** Scaled px, a share of the remainder, or a standard toolbar size */
 export type Track = number | '*' | 'auto';
+/** Layout and controls surrounding the atlas view. */
 export interface Shell {
   name: string;
   about?: string;

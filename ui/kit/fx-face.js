@@ -436,7 +436,8 @@ function monitor(host, drafts, status) {
       if (!valid()) return;
       if (media.length !== root.S88L.mediaOf(song).length) throw new Error('media');
       const other = JSON.parse(songs[1]);
-      for (const k of ['loops', 'table']) if (song[k]) other[k] = song[k];
+      if (song.loops) other.loops = song.loops;
+      if (song.tapeTable) other.tapeTable = song.tapeTable;
       const buffers = [];
       for (const version of [song, other]) {
         buffers.push(await passage(web, ac, version, media, bar, frames, valid));
@@ -736,4 +737,5 @@ const small = host => picture(context(host), true);
 
 /** inside: what the page gives a face to fill, in place of a window over the page (ui/surface.js) */
 root.S88FxFace = { same, inside: null, monitor, meterPlace, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, lengthOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
+if (root.S88Frames) root.S88Frames.openFxFace = open;
 })(typeof window !== 'undefined' ? window : globalThis);

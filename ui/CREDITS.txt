@@ -754,6 +754,9 @@ concert grand dimensions. See docs/TABLE-MODELS.md for the changes.
 
 21. Piano practice (ui/notebook/midi)
 --------------------------------------
+Charles-Louis Hanon, The Virtuoso Pianist (Le Pianiste virtuose, 1873), exercises 1–20 (Part I).
+Public domain; generated as two-track MIDI by tools/make_hanon_part1.mjs.
+
 Charles-Louis Hanon, The Virtuoso Pianist, exercises 21–60 (G. Schirmer, 1900).
 RANOTE (ZZXXCCVV) entered the score. Opuslin supplies the MusicXML under CC BY 4.0.
 Stellate joined tied notes and converted the written pitches and durations to two-track
@@ -792,7 +795,7 @@ We used recordings prepared by kinwie to fit the baritone saxophone.
   https://github.com/sfzinstruments/MTG.SoloSax
   https://creativecommons.org/licenses/by/4.0/
 
-Orchestral sound samples by Philharmonia Orchestra (Own terms. Measurement allowed. Redistribution prohibited.).
+Orchestral sound samples by Philharmonia Orchestra (Own terms — open to measure, not to redistribute).
 We measured instrument controls, tone, onsets and player variation.
   https://philharmonia.co.uk/resources/sound-samples/
 
@@ -812,6 +815,7 @@ The Chopin Institute's: First Editions of Fryderyk Chopin's Music. Copyright 201
 https://github.com/pl-wnifc/humdrum-chopin-first-editions
 The editions that ask for a credit:
 - Air from the Orchestral Suite No. 3, BWV 1068 (Johann Sebastian Bach), in "Air, with bricks". Jeff Covey, Mutopia-2008/10/28-242. CC BY-SA 4.0 (Mutopia Project).
+  https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242
 - Prelude 24 in B minor, BWV 869 (Johann Sebastian Bach). Heikki Junes, Mutopia-2015/09/07-2049. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2049
 - Goldberg Variations: Aria, BWV 988 (Johann Sebastian Bach). JD Erickson, Mutopia-2013/01/22-979. CC BY-SA 3.0 (Mutopia Project).

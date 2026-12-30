@@ -140,7 +140,7 @@ function scoreOf(q) {
   if (q.hits) return all(q.hits, st.hits); if (q.partials) return all(q.partials, st.partials); if (q.made) { const r = n(changes(), q.made.n, q.made.n === 1 ? 'CHANGE' : 'CHANGES'), last = wordsOf()[st.places.length - 1]; if (st.places.some(p => !p.word && !p.notes)) { r.ok = false; if (r.have >= r.need) r.text += ', A PLACE IS EMPTY'; } else if (r.ok && q.made.ends && q.made.ends.length && !q.made.ends.includes(last)) { r.ok = false; r.text += ', THE END IS NOT HOME'; } return r; }
   return null;
 }
-A.roomKinds.changes = /** @type {any} */ ({
+A.roomKinds.changes = {
   replay: true,
   async open(/** @type {any} */ room) {
     if (going()) A.roomExec('transport.stop'); await Promise.all([L.presetsReady('kits'), L.presetsReady('patches')]); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); was = -1; size = 0; lag = 0; raw = [];
@@ -148,9 +148,9 @@ A.roomKinds.changes = /** @type {any} */ ({
     const s = Object.assign({ chords: 'Upright piano, model', bass: 'Upright bass, model', tune: 'Vibraphone, model' }, room.band), got = A.worldExampleOps(M.song, /** @type {any} */ ({ name: room.title, bpm: room.bpm || 100, parts: [{ name: 'BASS', sound: s.bass, text: 'c2@16' }, { name: 'CHORDS', sound: s.chords, text: 'c4@16' }, { name: 'TUNE', sound: s.tune, text: 'c5@16' }] }));
     if (got) write(got.ops); t0 = PARTS.map(n => M.song.tracks.findIndex(t => t.name === n)); drum = M.song.tracks.findIndex(t => t.mode === 3);
     write(t0.flatMap(t => [O.set(['tracks', t, 'mode'], 0), ...(room.level ? [O.set(['tracks', t, 'level'], room.level)] : [])])); // (many notes at once)
-    const kit = window.S88Library.named(L.presets.kits || [], 'World kit, model'), p = kit && (kit.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === 'WOODBLOCK'); if (drum >= 0 && p) write([O.set(['tracks', drum, 'kit', TAP], M.patch(Object.assign({ note: 60 }, A.clone(p), { name: 'YOU' })))]);
+    const kit = window.S88Library.named(L.presets.kits || [], 'World kit, model'), p = kit && (kit.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === 'WOODBLOCK'); if (drum >= 0 && p) write([O.replaceSound(['tracks', drum, 'kit', TAP], M.patch(Object.assign({ note: 60 }, A.clone(p), { name: 'YOU' })))]);
     // (a partial is a bare sine wave: the instrument without its breath, and with nothing filtered away)
-    if (room.sine) for (const t of t0.slice(0, 2)) { const patch = A.clone(M.song.tracks[t0[0]].patch); patch.filter = 0; patch.fenv = 0; patch.level = 26; patch.ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => { if (i) o.type = 'OFF'; }); write([O.set(['tracks', t, 'patch'], patch)]); }
+    if (room.sine) for (const t of t0.slice(0, 2)) { const patch = A.clone(M.song.tracks[t0[0]].patch); patch.filter = 0; patch.fenv = 0; patch.level = 26; patch.ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => { if (i) o.type = 'OFF'; }); write([O.replaceSound(['tracks', t, 'patch'], patch)]); }
     U.track = U.room.track = t0[0]; st = blank();
   },
   step() {
@@ -182,5 +182,5 @@ A.roomKinds.changes = /** @type {any} */ ({
     else if (q.key) { await wait(500); done(q); play(true); go(); await loop(); }
     return true;
   },
-});
+};
 })();

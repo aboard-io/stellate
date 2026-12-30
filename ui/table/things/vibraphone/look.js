@@ -6,6 +6,7 @@ const T = Math.PI * 2, HIGH = 74, SHAFT = 69.6, MOUTH = 72, APART = 5.6, MANY = 
 const hertz = (t, k) => { const how = t.v('TUNED'), d = t.v('DEGREE') - 1 + (how === 0 ? k : how === 1 ? FIVE[k % 5] + 7 * Math.floor(k / 5) : CHORD[k % 3] + 7 * Math.floor(k / 3)); return 440 * Math.pow(2, (12 * (t.v('OCTAVE') + 1) + SCALE[d % 7] + 12 * Math.floor(d / 7) - 69) / 12); };
 const bar = hz => Math.max(16, Math.min(36.5, 36 * Math.pow(175 / hz, 0.28))), tube = hz => Math.max(6, Math.min(65, 34800 / (4 * hz) - 1.2)); // (its open end counts for a little more than it is long)
 S88TableLook('vibraphone', {
+  accessories: ['head', 'stick', 'rail'],
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
     kind: 'bars', player: 'builtin', selfWhy: 'Six hinged mallets on the rail', wide: APART, range: [60, 72], front: [0, 0, 1], up: [0, 1, 0],
     items: [0, 2, 4, 7, 9, 12].map((s, k) => [60 + s, 0, HIGH, (k - (MANY - 1) / 2) * APART, bar(440 * 2 ** ((60+s-69)/12)), 1.15, 4.7, 0, 0]),

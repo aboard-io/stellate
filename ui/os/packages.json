@@ -121,6 +121,7 @@
    "dir": "doc",
    "about": "The song as a document: its schema, ops (set, insert, remove, move), undo and redo, names, folds, edits. Every change to a song is ops through S88Doc.",
    "exports": [
+    "S88InstrumentKit", "S88InstrumentSpecs", "S88InstrumentFamilies", "S88DrumZones",
     "S88Ops",
     "S88Names",
     "S88Fold",
@@ -159,6 +160,7 @@
     "music"
    ],
    "files": [
+    "../../kit/instrument-specs.js",
     "ops.js",
     "names.js",
     "fold.js",
@@ -457,7 +459,9 @@
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
+    "S88JamWire",
     "S88Bench",
+    "S88Scores",
     "S88VideoPatch",
     "S88PictureBus",
     "S88Scripts",
@@ -469,7 +473,8 @@
     "S88Motion",
     "S88Solid",
     "S88SolidLib",
-    "S88Notation"
+    "S88Notation",
+    "S88InstrumentPhotos", "S88Instruments"
    ],
    "uses": [
     "engine",
@@ -622,6 +627,7 @@
     "sdk.js",
     "automation.js",
     "sdk-builder.js",
+    "jam-wire.js",
     "jam.js",
     "room-surfaces.js",
     "rhythm-room.js",
@@ -643,6 +649,9 @@
     "modular.js",
     "rack-presets.js",
     "gm.js",
+    "../../instrument-photos.js",
+    "../../instrument-tree.js",
+    "track-instrument.js",
     "archive.js",
     "host-io-commands.js",
     "pages.js",
@@ -681,14 +690,14 @@
    "name": "export",
    "dir": "export",
    "lazy": true,
-   "about": "Lazy-loaded DAW interchange serializers and donor assets: Ableton Live (.als), Ableton Move (.abl), pure-JS ZIP, and bidirectional DAWproject (.dawproject). Loaded on demand so initial page boot stays fast.",
+   "about": "Lazy-loaded DAW interchange serializers and donor assets: ALS (.als), portable controller (.abl), pure-JS ZIP, and bidirectional DAWproject (.dawproject). Loaded on demand so initial page boot stays fast.",
    "exports": [
     "S88AlsDonor",
     "S88AlsDrumRack",
     "S88AlsFxRack",
     "S88AlsFxRack2",
     "S88AlsMasterRack",
-    "S88LiveDevices",
+    "S88AlsDevices",
     "S88Ring",
     "S88Als",
     "S88ToAls",
@@ -696,8 +705,8 @@
     "S88PluginBank",
     "S88AudioTemplate",
     "S88SetPlugins",
-    "S88MoveDonor",
-    "S88Move",
+    "S88AblDonor",
+    "S88Abl",
     "S88DawProject"
    ],
    "uses": [
@@ -710,14 +719,14 @@
     "fxrack.js",
     "fxrack2.js",
     "masterrack.js",
-    "live-devices.js",
+    "als-devices.js",
     "ring.js",
     "parts.js",
     "plugins.js",
     "als.js",
     "s88-to-als.js",
-    "move-donor.js",
-    "move.js",
+    "abl-donor.js",
+    "abl.js",
     "dawproject.js"
    ]
   }

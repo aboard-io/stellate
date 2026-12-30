@@ -169,6 +169,34 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
     return i>=0 && (field==='level' || field==='split')
       ? {lo:0,hi:100,half:1,path:[...home,'joins',i,field]} : null;
   }
+  // Track inserts: a mix or one parameter, indexed by slot as in the engine.
+  const fx = /^insert:(\d+):(mix|\d+)$/.exec(pid);
+  if (fx) {
+    const i = Number(fx[1]), x = tr?.inserts?.[i], knob = fx[2];
+    if (!x || x.type === 'OFF' || (knob !== 'mix' && x.p?.[Number(knob)] == null)) return null;
+    return { ...out, hi:g.hi ?? 100, path:['tracks',t,'inserts',i,...(knob === 'mix' ? ['mix'] : ['p',Number(knob)])] };
+  }
+  // Explicit inst and pN disambiguate the two slot spaces. Legacy N prefers the instrument.
+  if (pid.startsWith('plugin:')) {
+    const match = /^plugin:(inst|p?\d+):(macro:)?(\d+)$/.exec(pid);
+    if (!tr || !match) return null;
+    const [,key = '',macro,id] = match;
+    const slot = key === 'inst' ? -1 : Number(key.replace(/^p/, ''));
+    const paramId = Number(id);
+    if (slot > 14 || paramId > (macro ? 7 : 0xFFFFFFFF)) return null;
+    // Model.cpp picks one instrument, including old descriptors without a role.
+    const plugins = tr.extPlugins || [];
+    const chosen = Math.max(0,plugins.findIndex((/** @type {ExtPlugin} */ p) => p?.isInstrument || p?.slot === 0));
+    const instrument = plugins[chosen];
+    const inst = !key.startsWith('p') && instrument && (slot === -1 || instrument.slot === slot) ? chosen : -1;
+    if (inst < 0 && (slot < 0 || !tr.inserts?.[slot]?.ext)) return null;
+    const base = inst >= 0 ? ['tracks',t,'extPlugins',inst] : ['tracks',t,'inserts',slot,'ext'];
+    return {
+      lo:g.lo ?? 0, hi:g.hi ?? 1, half:1,
+      path:macro ? [...base,'macros',paramId] : [...base,'params',String(paramId)],
+      pluginTarget:{track:t,slot,isMacro:!!macro,paramId,...(macro ? {macroIndex:paramId} : {})},
+    };
+  }
   if (!mod && WHOLE[pid]) { const [path, lo, hi] = WHOLE[pid]; return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path }; }
   if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : pid.startsWith('stage_') ? ['stage', pid.slice(6)] : ['mix', pid] };
   const to = /^(?:bus_)?send([A-P])$/.exec(pid), send = to ? to[1].charCodeAt(0) - 65 : -1;

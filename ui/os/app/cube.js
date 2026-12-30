@@ -49,7 +49,7 @@ A.cubeOps = (/** @type {Song} */ s, /** @type {number} */ id, /** @type {string}
   const ops = [O.set(['cubes'], (s.cubes || []).concat([{ name, media: id, dims: DIMS.slice() }]))], p = A.cubePatch(name);
   let where = 'no track: choose it on a TABLE operator';
   if (s.tracks.length < A.maxTracks()) { ops.push(...E.addTrack(s, { name: name.slice(0, 24), mode: 0, patch: p })); where = 'track ' + (s.tracks.length + 1); }
-  else if (src != null && s.tracks[src] && (s.tracks[src].mode === 0 || s.tracks[src].mode === 1)) { ops.push(O.set(['tracks', src, 'patch'], p)); where = 'track ' + (src + 1); }
+  else if (src != null && s.tracks[src] && (s.tracks[src].mode === 0 || s.tracks[src].mode === 1)) { ops.push(O.replaceSound(['tracks', src, 'patch'], p)); if (s.tracks[src].host) ops.push(O.set(['tracks', src, 'host'], null)); where = 'track ' + (src + 1); }
   Host.say(name + ' made, playing on ' + where);
   return ops;
 };

@@ -87,7 +87,7 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     await page.keyboard.press('Escape'); await page.locator('.room').waitFor({ state: 'detached' });
     assert.equal((await song(page)).t, 2);
   }
-  for (const id of ['rack:orrery', 'rack:model-d']) {
+  for (const id of ['rack:orrery', 'rack:mono3']) {
     await browser();
     await list.locator(`[data-id="${id}"]`).click();
     await page.waitForFunction(({ t, id }) => window.S88.song.tracks[t].preset?.id === id, { t: before.t, id });

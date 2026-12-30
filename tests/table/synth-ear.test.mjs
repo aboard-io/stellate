@@ -18,7 +18,7 @@ const heard = async (neighbour = -1, delay = 0) => {
 };
 const quiet = async () => { for (const p of Hosts.params(M.song, 1)) if (p.node && /^(VOL\d|NOISE|GRAIN)$/i.test(p.label || p.name)) await C.exec('track.knob', { t: 1, key: p.key, value: 0 }); };
 
-const racks = ['model-d', 'snapper', 'basement', 'cricket', 'tandem', 'brigade', 'spindrift'];
+const racks = ['mono3', 'snapper', 'basement', 'cricket', 'tandem', 'brigade', 'spindrift'];
 for (const id of racks) test(id + ': the room goes into its input, and through it', async () => {
   await init(2); await mountRack(id, 1); await C.exec('stand.put', { t: 1, kind: 'synth', x: 0, y: 0 }); assert.equal(C.when('stand.hear', { slot: first().slot }), true, 'it can hear'); await quiet(); const rack = JSON.stringify(M.song.micro);
   // stand.put would keep track zero's drum kit. Ask for a marimba and its own player.
@@ -56,6 +56,6 @@ for (const id of racks) test(id + ': hears a seated track through the pair', asy
 });
 test('a rack without an input says so', async () => { await init(2); await mountRack('taproot', 1); await C.exec('stand.put', { t: 1, kind: 'synth' }); assert.equal(C.when('stand.hear', { slot: first().slot }), false); });
 test('howling round and round it stays within bounds', async () => {
-  await init(2); await mountRack('model-d', 1); await C.exec('stand.put', { t: 1, kind: 'synth', x: 0, y: 200 }); await C.exec('stand.hear', { slot: first().slot }); for (const p of Hosts.params(M.song, 1)) if (/^(EXTERNAL|VOLUME)$/i.test(p.label || p.name) && p.node) await C.exec('track.knob', { t: 1, key: p.key, value: p.max });
+  await init(2); await mountRack('mono3', 1); await C.exec('stand.put', { t: 1, kind: 'synth', x: 0, y: 200 }); await C.exec('stand.hear', { slot: first().slot }); for (const p of Hosts.params(M.song, 1)) if (/^(EXTERNAL|VOLUME)$/i.test(p.label || p.name) && p.node) await C.exec('track.knob', { t: 1, key: p.key, value: p.max });
   await C.exec('room.set', { slot: first().slot, key: 'LEVEL', value: 100 }); await C.exec('room.size', { mix: 100 }); const e = await engine(Hosts.expand(M.song)); e.call('noteOn', 1, 36, 127); const x = e.play(8); assert(x.every(Number.isFinite) && peak(x) < 4, 'at most ' + peak(x)); if (process.env.SAY) console.log('howling', peak(x).toFixed(2));
 });

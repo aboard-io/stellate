@@ -45,7 +45,7 @@ C.defs('modular', [
       const r = await A.splRun(b.src);
       U.track = t; U.op = k;
       if (!r.ok) { Host.say(String(a.name).toUpperCase() + ', LINE ' + r.line + ': ' + r.error); return null; }
-      await C.exec('design.use', {}); await C.exec('op.live', { k });
+      await C.exec('design.use', {live:true});
       for (const [key, value] of /** @type {[string, number][]} */ ([['a', 1], ['s', 100], ['r', b.hold]])) await C.exec('env.value', { k, key, where: 'op', value });
       return null; } },
   { id: 'design.module', args: { lib: 'str', fn: 'str' }, label: (c, a) => { const m = moduleOf(a); return m ? m.title : 'A MODULE'; }, icon: 'plus',
@@ -128,7 +128,14 @@ const heard = new WeakMap(), MOVES = 0.02; // (less than that is no movement one
 /** where the sound of a patch stops (kept: a patch is not listened to twice) @param {any} g */
 const whySilent = g => { if (!heard.has(g)) heard.set(g, RK().why(g)); return heard.get(g); };
 /** the same in one sentence @param {any} w @param {any} g */
-const sayWhy = (w, g) => msg('rack-why-' + (w ? w.kind : 'sounds'), w ? { module: w.module, part: w.part, value: w.knob ? shownAt(w, g) : '' } : {});
+const sayWhy = (w, g) => {
+  if (!w) return msg('rack-why-sounds');
+  if (w.kind === 'out') return msg('rack-why-out');
+  if (w.kind === 'module') return msg('rack-why-module', { module: w.module });
+  if (w.kind === 'cable') return msg('rack-why-cable', { module: w.module, part: w.part });
+  if (w.kind === 'knob') return msg('rack-why-knob', { module: w.module, part: w.part, value: w.knob ? shownAt(w, g) : '' });
+  return msg('rack-why-sounds');
+};
 const shownAt = (/** @type {any} */ w, /** @type {any} */ g) => { const d = RK().dial(w.knob, WH().nodeOf(g, w.knob.node).type, w.module), v = w.knob.value * d.scale; return `${Math.abs(v) < 10 ? Math.round(v * 100) / 100 : Math.round(v)}${/^[%x]$/.test(d.unit) ? '' : d.unit ? ' ' : ''}${d.unit}`; };
 /** what would mend it @param {CommandCtx} c */
 /** @type {(c: any) => any[]} */ const mend = c => {
@@ -199,7 +206,7 @@ C.defs('modular', [
       return /** @type {any} */ (m ? { in: names('in'), out: names('out'), knobs: m.knobs.map((/** @type {any} */ k) => `${k.name} ${shownAt({ knob: k, module: m.name }, /** @type {RackHere} */ (rackHere(c)).g)}`).join(', ') }
         : { modules: r.modules.map(x => x.name).join(', '), cables: r.cables.map(x => `${x.a} ${x.from.name} > ${x.b} ${x.to.name}`) }); } },
   { id: 'rack.why', ...RACK, writes: [], args: {}, label: 'WHY IS IT SILENT?', icon: 'ear', tip: 'Follow the cables back from the way out, and say where the sound stops', goes: true, words: ['no sound', 'silent', 'quiet', 'broken', 'nothing', 'hear'], gen: () => null, walk: 'it only listens',
-    next: c => mend(c), run: c => { const h = /** @type {RackHere} */ (rackHere(c)), w = whySilent(h.g); const o = w ? null : RK().hear(h.g, { secs: 2 }); Host.say(o ? msg('rack-why-' + (o.moves > MOVES ? 'moves' : 'still')) : sayWhy(w, h.g)); const m = mend(c)[0]; return /** @type {any} */ (w ? { module: w.module, part: w.part, ...(m && !m.ask ? { mend: [m.command, m.args] } : {}) } : { sounds: true }); } },
+    next: c => mend(c), run: c => { const h = /** @type {RackHere} */ (rackHere(c)), w = whySilent(h.g); const o = w ? null : RK().hear(h.g, { secs: 2 }); Host.say(o ? msg(o.moves > MOVES ? 'rack-why-moves' : 'rack-why-still') : sayWhy(w, h.g)); const m = mend(c)[0]; return /** @type {any} */ (w ? { module: w.module, part: w.part, ...(m && !m.ask ? { mend: [m.command, m.args] } : {}) } : { sounds: true }); } },
   // a module of the library (racks.json says which there are), or one written here (its SRC). SPOT: { row, x } in a case; else ROW, before BEFORE
   // EFFECT instead: an effect by its name, "HALL", as a module (os/core/rack-fx.js)
   { id: 'rack.module', ...RACK, args: { name: 'str?', def: 'obj?', effect: 'str?', from: 'str?', to: 'str?', instead: 'str?', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String(a.name || a.effect || (a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched, or goes into the cord at TO, or in the place of another',

@@ -9,8 +9,6 @@ track.rename track=0 value="Room"
 song.bpm value=60
 song.key value=4
 room.add kind="harp" x=0 y=90
-room.take slot="Way in"
-room.take slot="Way out"
 room.from value="KEYS"
 room.move slot="Harp" x=0 y=0
 room.turn slot="Harp" value=90

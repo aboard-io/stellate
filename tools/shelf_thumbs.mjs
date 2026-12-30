@@ -2,24 +2,43 @@
 // to draw, and photographed. The map and the library show them.
 //   node tools/shelf_thumbs.mjs [names matching]      writes ui/kit/shelf/KIND-ID.webp, about 6 KB each
 //   node tools/shelf_thumbs.mjs --missing             those that have none
+//   node tools/shelf_thumbs.mjs --node                offline portraits only (requires cwebp)
 //   SECONDS=8 node tools/shelf_thumbs.mjs lab-X       for a room that has a sound to work out first
 // Run it when a room's look changes, or when one is added (tests/shelf.test.mjs says which is missing).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { UI, photographs } from './shelf_catalog.mjs';
+import { execFileSync } from 'node:child_process';
+import { subject } from './shelf_subject.mjs';
+import { portrait } from './shelf_portrait.mjs';
+import { UI, photographs, indexPhotos, inNode } from './shelf_catalog.mjs';
 
 const missing = process.argv.includes('--missing');
 const want = new RegExp(process.argv.slice(2).find(a => !a.startsWith('--')) || '.');
 const out = UI + '/kit/shelf/', W = 480, H = 300;
+mkdirSync(out, { recursive: true });
 const shots = photographs();
-const todo = [...shots].filter(([name]) =>
+const selected = [...shots].filter(([name,address]) =>
+  (!process.argv.includes('--node') || inNode(address)) &&
   want.test(name) && !(missing && existsSync(out + name + '.webp')));
-const n = todo.length;
-if (!n) {
-  console.log('0 rooms, 0 KB');
+const todo = selected.filter(([,address]) => !inNode(address));
+let bytes = 0;
+for (const [key,address] of selected) if (inNode(address)) {
+  const { solid } = await import('./shelf_solids.mjs');
+  const plan = subject(address);
+  const data = await solid(plan.entry, plan.method, plan.source);
+  writeFileSync(out + key + '.webp', data);
+  bytes += data.length;
+  console.log(key, data.length);
+}
+const n = selected.length;
+const update = () => {
+  if (indexPhotos()) execFileSync(process.execPath, [UI + '/../tools/later.mjs'], { stdio: 'inherit' });
+};
+if (!todo.length) {
+  update();
+  console.log(n + ' portraits, ' + Math.round(bytes / 1024) + ' KB');
   process.exit(0);
 }
 
-mkdirSync(out, { recursive: true });
 const { chromium } = await import('../tests/browser/site.mjs');
 const { room } = await import('../tests/browser/room.mjs');
 const b = await chromium.launch({
@@ -27,7 +46,6 @@ const b = await chromium.launch({
 });
 const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
 const first = await ctx.newPage();
-let bytes = 0;
 /** a room that opens on a list is photographed with something of it open */
 const BEFORE = {
   'room-looplab': async p => {
@@ -38,7 +56,18 @@ const BEFORE = {
   'lab-stoats': async p => { await p.waitForSelector('.st-tile'); await p.fill('[data-k=find]', 'Batucada'); await p.locator('.st-one[data-id="samba-batucada"]').click(); await p.waitForSelector('[data-ready]'); await p.click('[data-k=show]'); await p.locator('[role=menuitem], [role=menuitemradio]').last().click(); } };
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
-    if (p) await p.page.close(); p = await room(ctx, x[1]);
+    if (p) await p.page.close();
+    if (x[0].startsWith('inst-')) {
+      p = await room(ctx, 'room');
+      await p.waitForFunction(() => Reflect.get(window, 'S88Table')?.page?.room?.state?.vp);
+      const url = await p.evaluate(portrait, subject(x[1]));
+      const data = Buffer.from(url.split(',')[1], 'base64');
+      writeFileSync(out + x[0] + '.webp', data);
+      bytes += data.length;
+      console.log(x[0]);
+      continue;
+    }
+    p = await room(ctx, x[1]);
     if (x[0].startsWith('preset-')) await p.page.waitForFunction(id => window.S88Rooms.view() === id, x[1].slice(5));
     const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await BEFORE[x[0]]?.(p); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
     // (a room to begin with: only its picture, with nothing that is pressed on it)
@@ -51,4 +80,4 @@ const one = async () => {
     const d = Buffer.from(url.split(',')[1], 'base64'); bytes += d.length; writeFileSync(out + x[0] + '.webp', d); console.log(x[0]);
   } catch (e) { p = null; console.log(x[0] + ' was not photographed: ' + String(e.message).split('\n')[0]); }
 };
-await Promise.all(Array.from({ length: +process.env.AT_ONCE || 3 }, one)); await b.close(); console.log(n + ' rooms, ' + Math.round(bytes / 1024) + ' KB'); process.exit(0);
+await Promise.all(Array.from({ length: +process.env.AT_ONCE || 3 }, one)); await b.close(); update(); console.log(n + ' rooms, ' + Math.round(bytes / 1024) + ' KB'); process.exit(0);

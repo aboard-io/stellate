@@ -60,7 +60,7 @@ Table: Where the shouts, machines and patches are
 
 Each model has controls of its own, such as the hammer, the breath or the length of the ring. The first few stand beside the picture in the instrument tab. **All settings** shows them all in the box of the layer, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
 
-To let an LFO move a control, use [**What moves what**](modulation.md).
+To let an LFO move a control, see [Modulation](modulation.md).
 
 In the script of a song, a model is an operator in the list `ops` of a `patch`. Its `type` is the kind, such as `"GUITAR"`, and its controls have keys. **New from song** in the menu **More** of the [Script room](#room:script/in) shows them for the open song.
 
@@ -203,41 +203,7 @@ phrase.put track=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [
 
 ## NEURON
 
-NEURON is a room that shows a sound as up to four voices. A voice can be a model, a wave cube, a recording or any other source. The four share a filter, and each has its own loudness.
-
-To open the sound of a track in it, click the three dots of the instrument in the instrument tab, and choose **Edit sound…**. The address is [`#room:neuron/in`](#room:neuron/in).
-
-![NEURON with a sound of two voices: 1 the ready sounds, 2 the voices, 3 the balance, 4 the chosen voice, 5 changes its source, 6 the filter of all voices, 7 the movements, 8 the loudness of the voice, 9 what moves what](img/models-neuron.png)
-
-Table: The cards of NEURON
-
-| Card | Function |
-| --- | --- |
-| **Blend** | Shows the voices. Click one to choose it, or a dashed box to add one. |
-| **Voice**, with its number | Shows the source of the chosen voice, with its controls. The bin takes the voice out. |
-| **All voices** | Sets the filter, the drive and the width. |
-| **Movement** | Shows the loudness, the LFOs and the paths over time. |
-| **Loudness** | Sets how the note of the chosen voice starts and ends. Draw a line to set its shape. |
-| **What moves what** | Joins a movement to a control, and says how far it goes. |
-
-To build a sound of two voices:
-
-1. Click the three dots of the instrument in the instrument tab, and choose **Edit sound…**.
-2. Click **Voice 2** under **Blend**, if the sound has one voice.
-   The new voice is the chosen one.
-3. Click **Change**.
-   A page opens with ready voices, wave cubes, engines and layers.
-4. Click **Recipes**, or another tab.
-5. Click a voice in the list.
-6. Click **Done**.
-7. Click the square under **Blend**.
-   The square now sets the balance, and **On** is lit.
-8. Drag the point toward a voice to hear more of it.
-9. Click **Hear it**.
-
-**Goes round** moves the point by itself. **Start from a recipe** replaces the whole sound, and **Keep as my own** puts it in the Library.
-
-One voice can change another. Open **More** on the voice card to find these controls. **Ring with** multiplies two voices, which adds sums and differences of their partials. **Sync to** starts the wave again with that of another. [Operators and algorithms](sound.md#the-operators-and-the-algorithms) describes how one voice bends the wave of another.
+Songs saved with Neural 9 still play with their original voices and connections. The four-voice editor has been retired. Opening [the old room address](#room:neuron/in) offers the recording editor for an audio track, the instrument face for a rack or Model Lab for a modeled sound.
 
 ## Shouts, birds and machines
 

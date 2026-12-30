@@ -1020,7 +1020,7 @@ C.defs('notation', [
         } else if (typeof a.patch === 'object') {
           pObj = M.patch(clone(a.patch));
         }
-        if (pObj) d.add([O.set(['tracks', t, 'patch'], pObj)]);
+        if (pObj) d.add([O.replaceSound(['tracks', t, 'patch'], pObj)]);
       }
 
       const needScoreMeta = a.clef != null || a.transpose !== undefined || a.rehearsal != null || a.symbol != null || (bar > 0 && (a.num != null || a.den != null || a.fifths != null || a.minor != null));

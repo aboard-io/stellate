@@ -62,7 +62,7 @@ Table: The menu of a track
 | **Freeze** | Plays a take in place of the instrument and effects. |
 | **Unfreeze** | Brings back the original track. |
 | **Bounce in place** | Makes an audio track and mutes the original. |
-| **Bounce part** | Makes a copy of the chosen part as audio. |
+| **Bounce** | Makes a copy of the chosen part as audio. |
 | **Delete** | Deletes the track and its notes. |
 
 ## Freezing a track
@@ -81,7 +81,7 @@ original. Editing its notes, sound or effects unfreezes it in the same step.
 
 Choose **Bounce in place** in that menu. A new audio track appears beside
 the original, which is now muted. To take only one part, select the part
-first and choose **Bounce part**. The recording starts on
+first and choose **Bounce**. The recording starts on
 that part and includes the sound that dies away after it, up to 30 seconds.
 **Undo** removes the copy and puts the old track back as it was.
 

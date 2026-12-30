@@ -26,7 +26,7 @@ const liveDesign = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { c
   return d && d.tool === 'VOICE' && !d.error && d.wave && !(d.wave.lines || []).length && (d.wave.code || []).length <= window.S88Micro.MAXLIVE ? d : null; }; // (longer: the engine plays its print)
 // (the walk's step toward a TABLE operator's commands: the operator shown made a TABLE)
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
-const needTable = c => { const k = U.op | 0; return opOf(c, k) && opOf(c, k).type !== 'TABLE' && opOf(c, k).type !== 'VECTOR' ? ['op.kind', { k, type: 'TABLE' }] : null; };
+const needTable = c => { const k = U.op | 0; return opOf(c,k) && !['TABLE','VECTOR'].includes(opOf(c,k)?.type??'') ? ['op.kind', { k, type: 'TABLE' }] : null; };
 A.soundPath = PP;
 /** the type of a sound's filter, or of its second, as its number in the library @param {CommandCtx} c @param {number} [which] */
 const typeNow = (c, which) => { const v = /** @type {any} */ (patchOf(c) || {})[which === 2 ? 'filter2' : 'filter'], n = M.FILTERS.indexOf(v); return n >= 0 ? n : (v ?? (which === 2 ? 0 : 1)) | 0; };
@@ -126,11 +126,32 @@ const withKind = (/** @type {Operator} */ op, /** @type {string} */ ty) => {
   if (ty === 'OFF') delete o.mangles; // (a chain on a silent operator plays nothing: it goes with the sound)
   return o;
 };
-/** the model in a NEURON operator, or undefined @param {CommandCtx} c @param {number} k */
-const modelPart = (c, k) => { const o = /** @type {any} */ (opOf(c, k)); return o && o.type === 'BUILT' && o.inst && Array.isArray(o.inst.parts) ? o.inst.parts.find((/** @type {any} */ q) => q && q.kind === 'ddsp') : undefined; };
-/** the NEURON matrix's routes @param {CommandCtx} c @returns {any[]} */
-const matOf = c => { const p = /** @type {any} */ (patchOf(c)); return p && Array.isArray(p.n9Mat) ? p.n9Mat : []; };
 const kArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k: rnd(r, 4) });
+const different = 'Replace the sound to change instrument family.';
+/** @param {CommandCtx} c @param {number} k @param {string} type @param {string} [table] @param {number} [live] */
+const sameKind = (c,k,type,table,live) => {
+  const op=opOf(c,k);
+  if (!op || op.type==='FM4' || type==='FM4') return false;
+  if(type==='OFF') return k!==0 || op.type==='OFF';
+  const next=type==='NOISE'?{type:'TABLE',table:'NOISE'}:{type,table:table??op.table,live:live??op.live};
+  return (M.operatorFamily(op)||M.operatorFamily(opOf(c,0)))===M.operatorFamily(next);
+};
+/** Give the same reason for a grouped edit as for the individual write.
+ * @param {CommandCtx} c @param {CommandArgs} a */
+function fieldsIssue(c,a) {
+  if (!patchOf(c)) return 'Select a sound first.';
+  if (!Array.isArray(a.fields)) return 'Choose a setting and a value.';
+  let song=c.s;
+  for (const pair of a.fields) {
+    if (!Array.isArray(pair) || pair.length!==2) return 'Choose a setting and a value.';
+    const op=O.set(PP(c).concat(pair[0]),pair[1]);
+    const why=window.S88Schema.checkOp(song,op)[0];
+    if (why) return why;
+    song=O.apply(song,op);
+  }
+  return '';
+}
+const AUTHORABLE_OPTYPES = () => D.OPTYPES.filter(t => t !== 'FM4');
 // an operator with a unison (UNISON, SPRD and CHORUS): FM, TABLE, PD, an OSC's pitched waves, a kind's model that takes it (spec 57.2)
 const unisonOk = (/** @type {Partial<Operator> | null | undefined} */ op) => !!op && (['FM', 'TABLE', 'PD'].includes(op.type || '') || (op.type === 'OSC' && !M.isNoiseWave((op.wave || 0) | 0)) || M.kindUnison(op));
 // ---- MORPH (roadmap 14.8): OFF, ENV (an envelope on one axis of a TABLE operator's point: op.morph.env, depth, axis) or
@@ -144,16 +165,26 @@ const morphEnvNeeds = c => { const ops = /** @type {Operator[]} */ ((c.tr && c.t
   if (ops.some(o => morphMode(o) === 1)) return null; const k = ops.findIndex(o => o && o.type === 'TABLE');
   return k >= 0 ? ['op.morphMode', { k, value: 1 }] : ['op.kind', { k: 0, type: 'TABLE' }]; };
 /** a sound that goes on the pad in front, not on the track @param {CommandCtx} c @param {any} w */
-const onPad = (c, w) => c.drum && !!w.patch && !w.host && !w.rack;
+const onPad = (c, w) => c.drum && w.mode == null && !!w.patch && !w.patch.instrument && !w.host && !w.rack;
 /** why a sound cannot be put on the track, or '' @param {CommandCtx} c @param {CommandArgs} a */
 const putIssue = (c, a) => { const w = a.sound; if (!w || !(w.patch || w.kit || w.clips || w.host || w.built)) return 'There is no sound to put there';
-  return w.patch && !w.patch.instrument && !Array.isArray(w.patch.ops) || w.kit && !Array.isArray(w.kit) || w.clips && !Array.isArray(w.clips) ? 'That is not a sound' : w.built && !window.S88Hosts.soundOps(c.s, c.t, w).length ? 'The song holds 64 designs, and has them all' : ''; };
+  if (window.S88Hosts.overwritesRecording(c.tr,w)) return window.S88L10n.t('cmd-track-instrument-clips');
+  const issue = M.soundIssue(w);
+  if (issue) return issue;
+  if(w.patch && !w.patch.instrument) {
+    const test=O.replaceSound(['tracks',c.t,'patch'],M.patch(O.clone(w.patch)));
+    const why=window.S88Schema.checkOp(c.s,test)[0];
+    if(why)return why;
+    if(w.patch.algo!==undefined && w.patch.algo!==11 && w.patch.algo!==c.tr.patch?.algo &&
+       O.equal(w.patch.ops,c.tr.patch?.ops))return 'Load a complete sound to change its routing.';
+  }
+  return w.patch && !w.patch.instrument && !Array.isArray(w.patch.ops) || w.kit && !Array.isArray(w.kit) || w.clips && !Array.isArray(w.clips) ? 'That is not a sound' : (w.built || w.rack || w.patch?.instrument?.id === 'rack') && !window.S88Hosts.soundOps(c.s, c.t, w).length ? 'The song holds 64 designs, and has them all' : ''; };
 /** four operators, whatever a sound was written with @param {any} p @returns {any} */
 const four = p => { const q = p ? O.clone(p) : D.initPatch(); q.ops = Array.isArray(q.ops) ? q.ops : []; while (q.ops.length < 4) q.ops.push({ type: 'OFF', level: 0 }); return q; };
 C.defs('sound', [
   { id: 'sound.name', args: {}, label: 'SOUND NAME', noIcon: 'text', tip: 'Sound name', value: { path: c => PP(c).concat('name') }, gen: (c, r) => ({ value: 'SOUND ' + rnd(r, 99) }) },
   { id: 'sound.init', args: {}, label: 'INIT', short: 'INIT', icon: 'init', tip: c => c.drum ? 'Reset this pad to a plain saw' : 'Reset to a plain saw', gen: () => ({}),
-    run: c => { const p = A.INIT.patch(); if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.set(PP(c), p)]; } },
+    run: c => { const p = A.INIT.patch(); if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.replaceSound(PP(c), p)]; } },
   // a whole sound, whatever it is: a patch, a kit, clips, a studio, a rack built from its script. What the track had of the others goes,
   // and it is made the kind of track the sound wants. A patch on a DRUMS track goes on the pad in front, which keeps its note
   { id: 'sound.put', args: { sound: 'obj', name: 'str?', lyric: 'str?', kept: 'obj?', card: 'bool?' }, writes: ['tracks', 'micro', 'tables', 'machine'], label: (c, a) => a.name ? 'LOAD ' + String(a.name).toUpperCase() : 'PUT A SOUND ON THE TRACK', noIcon: 'a script',
@@ -161,7 +192,17 @@ C.defs('sound', [
     gen: (c, r) => ({ sound: { patch: Object.assign(D.initPatch(), { cut: rnd(r, 128) }) }, name: 'SOUND ' + rnd(r, 99) }),
     run: (c, a) => {
       const w = a.sound, T = ['tracks', c.t], set = (/** @type {string} */ k, /** @type {any} */ v) => O.equal(/** @type {any} */ (c.tr)[k], v) ? [] : [O.set(T.concat(k), v)];
-      if (onPad(c, w)) { const was = patchIn(c); return [O.set(PP(c), Object.assign(M.patch(O.clone(w.patch)), { note: was.note, choke: was.choke, strip: was.strip }, a.name ? { name: String(a.name).slice(0, 24) } : {}))].map(o => { for (const k of ['note', 'choke', 'strip']) if (/** @type {any} */ (o).value[k] === undefined) delete /** @type {any} */ (o).value[k]; return o; }); }
+      if (window.S88Hosts.overwritesRecording(c.tr,w)) return false;
+      if (onPad(c,w)) {
+        const was=patchIn(c), pad=M.patch(O.clone(w.patch));
+        for (const key of ['note','choke','strip']) {
+          const value=Reflect.get(was,key);
+          if (value===undefined) Reflect.deleteProperty(pad,key);
+          else Reflect.set(pad,key,value);
+        }
+        if (a.name) pad.name=String(a.name).slice(0,24);
+        return [O.replaceSound(PP(c),pad)];
+      }
       return window.S88Hosts.soundOps(c.s, c.t, w).concat(a.name ? set('name', String(a.name).slice(0, 24)) : [], a.kept ? set('kindWas', a.kept) : [],
         a.lyric && !String(c.tr.lyric || '').trim() ? set('lyric', String(a.lyric)) : [], a.card && !(c.s.machine && c.s.machine.gm) ? [O.set(['machine'], { ...(c.s.machine || {}), gm: 1 })] : []); } },
   { id: 'sound.add', args: {}, label: 'ADD A TRACK SOUND', icon: 'plus', when: c => !!c.tr && ((c.tr.sounds || []).length < (M.MAX_SOUNDS || 15)), tip: 'Add a copy of this sound to the track, then change it: a section can switch back',
@@ -179,17 +220,11 @@ C.defs('sound', [
     run: (c, a) => { const m = [0, 1, 3, 4][a.v], T = ['tracks', c.t], ops = /** @type {Op[]} */ ([]); if (c.tr.mode === m) return []; if (m === 4 && !Array.isArray(c.tr.clips)) ops.push(O.set(T.concat('clips'), [])); if (m === 3 && !c.tr.kit) ops.push(O.set(T.concat('kit'), A.INIT.kit())); if (m !== 3 && !c.tr.patch) ops.push(O.set(T.concat('patch'), A.INIT.patch())); /* (a drum track has no patch of its own) */ ops.push(O.set(T.concat('mode'), m)); if (m === 3) ops.push(O.set(T.concat('follow'), 'OFF')); else if ((c.tr.follow || 'OFF') === 'OFF' && c.tr.mode === 3) ops.push(O.set(T.concat('follow'), 'DEGREE')); A.selectPad(0); Host.say(c.tr.name + ' is now ' + D.MODE_NAME(m)); return ops; } },
   { id: 'sound.pad', args: { pad: 'int' }, label: 'A PAD', icon: 'mDRUMS', when: (c, a) => c.drum && a.pad >= 0 && a.pad < M.padsOf(c.tr), tip: (c, a) => 'Edit pad ' + (a.pad + 1) + ', ' + (((c.tr.kit || [])[a.pad]) || {}).name + ', MIDI note ' + (36 + a.pad), gen: (c, r) => ({ pad: rnd(r, M.padsOf(c.tr)) }),
     run: (c, a) => { A.selectPad(a.pad); M.liveNoteOn(c.t, 36 + a.pad, 110); setTimeout(() => M.liveNoteOff(c.t, 36 + a.pad), 150); } },
-  // the voices of one sound together: where they are blended, what one does to another, and another track heard by one
+  // the voices of one sound together: where they are blended, and how each voice slot is updated
   { id: 'sound.blend', args: { x: 'num', y: 'num' }, label: 'BLEND THE VOICES', short: 'BLEND', noIcon: 'a pad', requires: ['track', '!drum'], tip: 'Where between its four voices the sound is: 0, 0 is voice 1; 100, 0 voice 2; 0, 100 voice 3; 100, 100 voice 4',
     gen: (c, r) => ({ x: rnd(r, 101), y: rnd(r, 101) }), run: (c, a) => { const T = ['tracks', c.t], v = (/** @type {number} */ n) => clamp(Math.round(+n || 0), 0, 100); return [...(c.tr.vecOn ? [] : [O.set(T.concat('vecOn'), 1)]), O.set(T.concat('vecX'), v(a.x)), O.set(T.concat('vecY'), v(a.y))]; } },
   { id: 'sound.blended', args: {}, label: 'BLENDED', noIcon: 'its label', requires: ['track', '!drum'], on: c => !!c.tr.vecOn, tip: 'Blend the voices by one point, or leave each at its own level', gen: () => ({}), run: c => [O.set(['tracks', c.t, 'vecOn'], c.tr.vecOn ? 0 : 1)] },
-  { id: 'sound.join', args: { from: 'int', to: 'int', mode: 'int', amt: 'num' }, label: 'JOIN TWO VOICES', short: 'JOIN', noIcon: 'a script', when: (c, a) => !!opOf(c, a.from) && !!opOf(c, a.to) && a.from !== a.to && a.mode >= 0 && a.mode <= 6, whyNot: 'Two different voices of the sound, and a way from 0 to 6',
-    tip: 'One voice works on another: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows', gen: (c, r) => { const from = rnd(r, 4); return { from, to: (from + 1) % 4, mode: rnd(r, 7), amt: rnd(r, 201) - 100 }; },
-    run: (c, a) => { const l = (patchIn(c).n9Mat || []).filter((/** @type {number[]} */ q) => q[0] !== a.from || q[1] !== a.to); return [O.set(PP(c).concat('n9Mat'), a.mode ? l.concat([[a.from, a.to, a.mode, clamp(+a.amt || 0, -100, 100)]]) : l)]; } },
-  { id: 'sound.feed', args: { from: 'int', to: 'int', mode: 'int', amt: 'num' }, label: 'FEED A TRACK TO A VOICE', short: 'FEED', noIcon: 'a script', when: (c, a) => !!c.s.tracks[a.from] && a.from !== c.t && !!opOf(c, a.to) && a.mode >= 0 && a.mode <= 6, whyNot: 'Another track, a voice of the sound, and a way from 0 to 6',
-    tip: 'Another track works on a voice, in the ways one voice works on another. A voice hears one track', gen: (c, r) => ({ from: (c.t + 1) % c.s.tracks.length, to: rnd(r, 4), mode: rnd(r, 7), amt: rnd(r, 201) - 100 }),
-    run: (c, a) => { const l = (patchIn(c).n9Input || []).filter((/** @type {number[]} */ q) => q[1] !== a.to); return [O.set(PP(c).concat('n9Input'), a.mode ? l.concat([[a.from, a.to, a.mode, clamp(+a.amt || 0, -100, 100)]]) : l)]; } },
-  { id: 'sound.voice', args: { k: 'int', op: 'obj?' }, label: (c, a) => (a.op ? 'PUT VOICE ' : 'TAKE OUT VOICE ') + ((a.k | 0) + 1), short: 'VOICE', noIcon: 'a script', when: (c, a) => a.k >= 0 && a.k < 4 && !!patchOf(c)?.ops, whyNot: 'A sound has four voices, 0 to 3',
+  { id: 'sound.voice', args: { k: 'int', op: 'obj?' }, label: (c, a) => (a.op ? 'PUT VOICE ' : 'TAKE OUT VOICE ') + ((a.k | 0) + 1), short: 'VOICE', noIcon: 'a script', when: (c, a) => a.k >= 0 && a.k < 4 && !!patchOf(c)?.ops && sameKind(c,a.k,a.op?.type??'OFF',a.op?.table,a.op?.live), whyNot: (c, a) => a.op && a.op.type === 'FM4' ? 'Four-operator FM is read-only. Load an FM6 sound to edit it.' : different,
     tip: 'One whole voice of the sound put in place, as an operator. With none given it is taken out, with what it did to the others', gen: (c, r) => ({ k: rnd(r, 4), op: D.initOp() }),
     run: (c, a) => { const p = patchIn(c), was = p.ops || [], l = [0, 1, 2, 3].map(i => was[i] || M.op({ type: 'OFF', level: 0 })), first = l.every((o, i) => i === a.k || (o.type || 'OFF') === 'OFF'), out = [];
       l[a.k] = M.op(a.op ? O.clone(a.op) : { type: 'OFF', level: 0 }); out.push(was.length === 4 ? O.set(PP(c).concat('ops', a.k), l[a.k]) : O.set(PP(c).concat('ops'), l));
@@ -201,9 +236,7 @@ C.defs('sound', [
       const SRC = [2, 3, 12, 13], free = [0, 1, 2, 3].filter(i => !mod.some(r => r.src === SRC[i])), lfo = (p.lfo || []).map(l => Object.assign({}, l)), room = 12 - mod.filter(r => r.src).length; if (free.length < 2 || room < 2) { Host.say('It needs two waves that move nothing yet'); return []; } while (lfo.length < 4) lfo.push(M._internal.lfo());
       [0, 1].forEach(n => { const i = free[n], at = mod.findIndex(r => !r.src), r = { src: SRC[i], dst: n ? 'VEC Y' : 'VEC X', amt: 40, via: 0 }; lfo[i] = Object.assign({}, lfo[i], { shape: 0, rate: 38, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100, phase: n * 90 }); if (at < 0) mod.push(r); else mod[at] = r; });
       return [...(c.tr.vecOn ? [] : [O.set(T.concat('vecOn'), 1), O.set(T.concat('vecX'), 50), O.set(T.concat('vecY'), 50)]), O.set(PP(c).concat('lfo'), lfo), O.set(PP(c).concat('mod'), mod)]; } },
-  { id: 'sound.algo', args: { value: 'int' }, label: 'ALGORITHM', icon: 'pSound', when: (c, a) => !!patchOf(c)?.ops && a.value >= 0 && a.value < 12, tip: (c, a) => (a.value + 1) + ' ' + (D.ALGOS[a.value] || {}).name + ': ' + (D.ALGO_TIP[a.value] || ''), gen: (c, r) => ({ value: rnd(r, 12) }),
-    run: (c, a) => { return patchIn(c).algo === a.value ? [] : [O.set(PP(c).concat('algo'), a.value)]; } },
-  { id: 'op.kind', args: { k: 'int', type: 'str' }, label: 'Operator kind', whyNot: 'Choose an operator and a sound source', icon: (c, a) => 'T_' + (a.type === 'NOISE' ? 'OSC' : a.type || 'OFF'), when: (c, a) => (D.OPTYPES.includes(a.type) || a.type === 'NOISE') && !!opOf(c, a.k), tip: (c, a) => (a.type === 'NOISE' ? 'Noise: white, pink, and ten more' : D.OPTYPE_TIP[a.type] || a.type) + ((M.OP_COST || {})[a.type] ? ' (' + M.OP_COST[a.type] + (a.type === 'VOICE' ? ' slots a singer)' : M.OP_COST[a.type] === 1 ? ' slot a note)' : ' slots a note)') : ''), gen: (c, r) => ({ k: rnd(r, 4), type: D.OPTYPES[rnd(r, D.OPTYPES.length)] }),
+  { id: 'op.kind', args: { k: 'int', type: 'str' }, label: 'Operator kind', whyNot: (c, a) => a.type === 'FM4' ? 'Four-operator FM is read-only. Load an FM6 sound to edit it.' : different, icon: (c, a) => 'T_' + (a.type === 'NOISE' ? 'OSC' : a.type || 'OFF'), when: (c, a) => a.type !== 'FM4' && sameKind(c,a.k,a.type) && (D.OPTYPES.includes(a.type) || a.type === 'NOISE') && !!opOf(c, a.k), tip: (c, a) => (a.type === 'NOISE' ? 'Noise: white, pink, and ten more' : D.OPTYPE_TIP[a.type] || a.type) + ((M.OP_COST || {})[a.type] ? ' (' + M.OP_COST[a.type] + (a.type === 'VOICE' ? ' slots a singer)' : M.OP_COST[a.type] === 1 ? ' slot a note)' : ' slots a note)') : ''), gen: (c, r) => { const types = AUTHORABLE_OPTYPES(); return { k: rnd(r, 4), type: types[rnd(r, types.length)] }; },
     // (docs/CUBE.md) OSC is the one oscillator: a TABLE on BASICS, standing on SAW. PD is a shape of it too. NOISE is the
     // OSC that plays a noise. So the three name what a person asks for, not a type of the engine's
     run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), cube = op.type === 'TABLE', noise = op.type === 'OSC' && M.isNoiseWave(op.wave | 0);
@@ -213,7 +246,7 @@ C.defs('sound', [
         M.cubeOps({ ops: [o] }); return [O.set(PP(c).concat('ops', a.k), o)]; }
       return op.type === a.type ? [] : [O.set(PP(c).concat('ops', a.k), withKind(op, a.type))]; } },
   // the oscillator's shape: a set, and (x: a frame of it) where on its X. From any kind: the operator becomes the oscillator
-  { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'Wave cube by name', short: 'Wave cube', icon: 'T_OSC', whyNot: 'Choose an operator and a wave cube by name', when: (c, a) => !!opOf(c, a.k) && (a.table === 'CHIP RAM' || D.tableSets(M.song).some(t => t.name === a.table)),
+  { id: 'op.shape', args: { k: 'int', table: 'str', x: 'int?' }, label: 'Wave cube by name', short: 'Wave cube', icon: 'T_OSC', whyNot: different, when: (c, a) => sameKind(c,a.k,'TABLE',a.table) && (a.table === 'CHIP RAM' || D.tableSets(M.song).some(t => t.name === a.table)),
     tip: (c, a) => M.GEN[a.table] && a.x != null ? 'An exact ' + (M.GEN[a.table][a.x] || a.table) + ' at any pitch, SHAPE turns it into the next' : 'Move along X through ' + a.table,
     gen: (c, r) => { const g = Object.keys(M.GEN), t = g[rnd(r, g.length)]; return { k: rnd(r, 4), table: t, x: rnd(r, M.GEN[t].length) }; },
     run: (c, a) => { U.op = a.k; const op = opOf(c, a.k), o = op.type === 'TABLE' ? O.clone(op) : withKind(op, 'TABLE'), set = D.tableSets(M.song).find(t => t.name === a.table), n = M.GEN[a.table] ? M.GEN[a.table].length : set ? set.dims?.[0] || set.frames.length : 1;
@@ -222,13 +255,13 @@ C.defs('sound', [
       if (M.GEN[a.table] && (!o.morph || !o.morph.on)) o.morph = Object.assign({}, o.morph || D.newMorph(), { axis: 'X' }); // (a generated set has no Z: its envelope moves the shape)
       return JSON.stringify(o) === JSON.stringify(op) ? [] : [O.set(PP(c).concat('ops', a.k), o)]; } },
   // several settings of the sound in one step, or a whole list of it (its routes, its paths): FIELDS is [path in the sound, value] each
-  { id: 'patch.set', args: { fields: 'list' }, writes: ['tracks'], label: 'THE SOUND', noIcon: 'a script', when: (c, a) => !!patchOf(c) && Array.isArray(a.fields) && a.fields.every(f => Array.isArray(f) && f.length === 2), whyNot: c => patchOf(c) ? 'Each field is a place in the sound and its value' : 'The track has no sound of its own', tip: 'Set several places of the sound at once', gen: (c, r) => ({ fields: [['cut', rnd(r, 128)], ['res', rnd(r, 100)]] }),
+  { id: 'patch.set', args: { fields: 'list' }, writes: ['tracks'], label: 'THE SOUND', noIcon: 'a script', when: (c,a)=>!fieldsIssue(c,a), whyNot:fieldsIssue, tip: 'Set several places of the sound at once', gen: (c, r) => ({ fields: [['cut', rnd(r, 128)], ['res', rnd(r, 100)]] }),
     run: (c, a) => /** @type {[string | Path, any][]} */ (a.fields).map(([k, v]) => /** @type {[Path, any]} */ ([PP(c).concat(k), v])).filter(([path, v]) => !O.equal(O.get(c.s, path), v)).map(([path, v]) => O.set(path, v)) },
   // one operator's sound, whole: a model, a cube, a recording. FRESH leaves nothing of the one before; without it, what the new one does not
   // say stays. OFF: the operators it silences. SET: settings of the voice around it that it wants (its name, ALGORITHM, FILTER)
-  { id: 'op.put', args: { k: 'int', op: 'obj', fresh: 'bool?', off: 'list?', set: 'obj?' }, writes: ['tracks'], label: (c, a) => 'OPERATOR ' + (OPN[a.k] || 'A'), noIcon: 'a script', when: (c, a) => !!c.tr && c.tr.mode !== 4 && !patchOf(c)?.instrument && a.k >= 0 && a.k < 4 && !!a.op,
-    whyNot: (c, a) => !c.tr ? 'No track' : c.tr.mode === 4 ? 'An AUDIO track has no operators' : 'An operator, 0 to 3, and its sound', tip: 'Put a whole sound on one operator', gen: (c, r) => ({ k: rnd(r, 4), op: { type: ['TABLE', 'FM', 'PLUCK'][rnd(r, 3)], level: 60 + rnd(r, 41) } }),
-    run: (c, a) => { const p = four(patchOf(c)), ops = /** @type {Op[]} */ ([]); p.ops[a.k] = a.fresh ? O.clone(a.op) : Object.assign({}, p.ops[a.k], O.clone(a.op));
+  { id: 'op.put', args: { k: 'int', op: 'obj', fresh: 'bool?', off: 'list?', set: 'obj?' }, writes: ['tracks'], label: (c, a) => 'OPERATOR ' + (OPN[a.k] || 'A'), noIcon: 'a script', when: (c, a) => !!c.tr && c.tr.mode !== 4 && !patchOf(c)?.instrument && a.k >= 0 && a.k < 4 && !!a.op && a.op.type !== 'FM4' && sameKind(c,a.k,a.op.type,a.op.table,a.op.live) && !a.set?.ops && !a.set?.instrument && !(a.k && a.off?.includes(0)),
+    whyNot: (c, a) => !c.tr ? 'No track' : c.tr.mode === 4 ? 'An AUDIO track has no operators' : a.op && a.op.type === 'FM4' ? 'Four-operator FM is read-only. Load an FM6 sound to edit it.' : different, tip: 'Put a whole sound on one operator', gen: (c, r) => ({ k: rnd(r, 4), op: { type: ['TABLE', 'FM', 'PLUCK'][rnd(r, 3)], level: 60 + rnd(r, 41) } }),
+    run: (c, a) => { const p = four(patchOf(c)), ops = /** @type {Op[]} */ ([]); p.ops[a.k] = a.fresh ? {...O.clone(a.op),...(a.op.type==='TABLE' && !a.op.table ? {table:p.ops[a.k]?.table}: {})} : Object.assign({}, p.ops[a.k], O.clone(a.op));
       for (const k of a.off || []) if (k !== a.k && p.ops[k]) p.ops[k] = Object.assign({}, p.ops[k], { type: 'OFF' });
       Object.assign(p, O.clone(a.set || {})); const current = patchOf(c)?.ops; if (!current || current.length < 4) ops.push(O.set(PP(c), p)); else for (const key of Object.keys(p)) if (key === 'ops') p.ops.forEach((/** @type {any} */ o, /** @type {number} */ k) => { if (!O.equal(o, current[k])) ops.push(O.set(PP(c).concat('ops', k), o)); }); else if (!O.equal(p[key], patchIn(c)[key])) ops.push(O.set(PP(c).concat(key), p[key]));
       return ops.concat(!c.drum && c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : []); } },
@@ -236,10 +269,6 @@ C.defs('sound', [
   { id: 'op.point', args: { k: 'int', x: 'num?', y: 'num?', z: 'num?', free: 'bool?' }, writes: ['tracks'], label: 'THE POINT IN THE CUBE', noIcon: 'drawn', when: (c, a) => !!opOf(c, a.k), whyNot: 'No operator there', tip: 'Where this operator stands in its cube', gen: (c, r) => ({ k: rnd(r, 4), x: r(), y: r(), z: r() }),
     run: (c, a) => { const cube = opOf(c, a.k).type === 'TABLE', out = /** @type {Op[]} */ ([]), at = PP(c).concat('ops', a.k), set = (/** @type {number | undefined} */ v, /** @type {number} */ top, /** @type {string[]} */ ...keys) => { if (v != null) for (const key of keys) { const n = a.free ? Math.round(clamp(v, 0, 1) * top * 10) / 10 : Math.round(clamp(v, 0, 1) * top); if (/** @type {any} */ (opOf(c, a.k))[key] !== n) out.push(O.set(at.concat(key), n)); } };
       if (cube) { set(a.x, 127, 'pos'); set(a.y, 127, 'posY'); set(a.z, 127, 'posZ'); } else { set(a.x, 127, 'posY', 'pos'); set(a.y, 127, 'posZ'); set(a.z, 100, 'damp'); } if (a.free && /** @type {any} */ (opOf(c, a.k)).drive) out.push(O.set(at.concat('drive'), 0)); return out; } },
-  // a modelled operator's own machine: which models are in it, its program, its recording (SET: what changes)
-  { id: 'op.model', place: ['tracks.@track.patch.ops.$k.inst', 'tracks.@track.kit.@pad.ops.$k.inst'], placeArg: 'inst', args: { k: 'int', set: 'obj?', inst: 'obj?' }, writes: ['tracks'], label: 'THE MODEL', noIcon: 'a script', when: (c, a) => !!modelPart(c, a.k) || !!opOf(c, a.k) && !!a.inst, needs: () => null, whyNot: 'Choose a NEURON voice first', tip: 'What a NEURON voice plays: its cores, its program and its recording',
-    gen: (c, r) => { const k = (patchOf(c)?.ops || []).findIndex((_, i) => !!modelPart(c, i)); return k >= 0 ? { k, set: { program: rnd(r, 128) } } : null; },
-    run: (c, a) => { const inst = O.clone(a.inst || opOf(c, a.k).inst), q = (inst.parts || []).find((/** @type {any} */ x) => x && x.kind === 'ddsp'); if (a.set && q) q.set = Object.assign({}, q.set || q.params || {}, a.set); return O.equal(inst, opOf(c, a.k).inst) ? [] : [O.set(PP(c).concat('ops', a.k, 'inst'), inst)]; } },
   // a pad's tuning and decay are each operator's own: moved together, as far apart as they were
   { id: 'pad.whole', args: { what: 'str', value: 'num' }, writes: ['tracks'], label: (c, a) => 'PAD ' + String(a.what || 'TUNE').toUpperCase(), noIcon: 'a field', when: (c, a) => c.drum && !!opOf(c, 0) && (a.what === 'tune' || a.what === 'decay'), whyNot: (c, a) => c.drum ? 'A pad has a tune and a decay' : 'Only a drum pad',
     needs: c => c.drum ? null : ['track.mode', { v: 2 }], tip: 'Tune or shorten every operator of the pad at once', gen: (c, r) => r() < 0.5 ? { what: 'tune', value: rnd(r, 25) - 12 } : { what: 'decay', value: 20 + rnd(r, 800) },
@@ -252,11 +281,6 @@ C.defs('sound', [
   { id: 'vector.at', args: { x: 'num', y: 'num' }, writes: ['tracks'], label: 'VECTOR XY', noIcon: 'drawn', requires: ['!drum'], tip: 'Where the point is between the four operators', gen: (c, r) => ({ x: rnd(r, 101), y: rnd(r, 101) }),
     run: (c, a) => /** @type {[string, number][]} */ ([['vecX', clamp(a.x, 0, 100)], ['vecY', clamp(a.y, 0, 100)]]).filter(([k, v]) => /** @type {any} */ (c.tr)[k] !== v).map(([k, v]) => O.set(['tracks', c.t, k], v)) },
   { id: 'vector.orbit', args: {}, label: 'VECTOR ORBIT', noIcon: 'a choice', requires: ['!drum'], tip: 'The path the point goes round by itself. 0 is none', value: { path: c => ['tracks', c.t, 'vecOrbit'], min: 0, max: 3, def: 0 }, gen: (c, r) => ({ value: rnd(r, 4) }) },
-  // the NEURON matrix: one voice of the four sent into another. MODE 0 or an amount of 0 takes the route out
-  { id: 'neuron.route', args: { src: 'int', dst: 'int', mode: 'int', amt: 'num' }, writes: ['tracks'], label: (c, a) => 'NEURON MATRIX V' + ((a.src | 0) + 1) + '→V' + ((a.dst | 0) + 1), noIcon: 'a grid', when: (c, a) => !c.drum && !!patchOf(c)?.ops && a.src !== a.dst && a.src >= 0 && a.src < 4 && a.dst >= 0 && a.dst < 4,
-    whyNot: (c, a) => c.drum || !patchOf(c) ? 'Only a track with a sound of its own' : 'One voice into another: 0 to 3', tip: 'Send one voice of a NEURON sound into another', gen: (c, r) => { const src = rnd(r, 4); return { src, dst: (src + 1 + rnd(r, 3)) % 4, mode: rnd(r, 7), amt: rnd(r, 201) - 100 }; },
-    run: (c, a) => { const was = matOf(c), mode = clamp(Math.round(a.mode), 0, 6), amt = clamp(a.amt, -100, 100), next = was.filter(e => Array.isArray(e) && e.length >= 4 && !(e[0] === a.src && e[1] === a.dst) && e[0] !== e[1]).concat(mode && amt ? [[a.src, a.dst, mode, amt]] : []).slice(0, 12); return O.equal(was, next) ? [] : [O.set(PP(c).concat('n9Mat'), next)]; } },
-  { id: 'neuron.clear', args: {}, writes: ['tracks'], label: 'CLEAR NEURON MATRIX', noIcon: 'its label', when: c => !c.drum && matOf(c).length > 0, whyNot: 'Nothing is patched in the matrix', needs: c => c.drum ? null : ['neuron.route', { src: 0, dst: 1, mode: 1, amt: 50 }], tip: 'Take every route out of the matrix', gen: () => ({}), run: c => [O.set(PP(c).concat('n9Mat'), [])] },
   { id: 'op.select', args: { k: 'int' }, label: 'AN OPERATOR', icon: 'pSound', tip: (c, a) => 'Select operator ' + OPN[a.k], gen: kArgs, run: (c, a) => { U.op = a.k; } },
   { id: 'op.init', args: { k: 'int' }, label: 'INIT THE OPERATOR', icon: 'init', when: (c, a) => !!opOf(c, a.k), tip: 'Reset this operator, keeping its kind', gen: kArgs, run: (c, a) => { A.opFromSet(a.k, ''); const o = withKind(D.initOp(), opOf(c, a.k).type || 'OFF'), mg = opOf(c, a.k).mangles; if (Array.isArray(mg) && o.type !== 'OFF') o.mangles = O.clone(mg); /* (its MANGLE tab is not its sound) */ return [O.set(PP(c).concat('ops', a.k), o)]; } },
   // (57.9) a modelled kind's shape kept: the whole operator, as an operator sound of your own (OPERATOR SOUNDS lists it,
@@ -277,7 +301,7 @@ C.defs('sound', [
       show: (/** @type {number} */ v) => v > 1 ? v : 1, unshow: (/** @type {number} */ v) => v > 1.0005 ? Math.round(v * 1000) / 1000 : 0,
       fmt: (/** @type {number} */ v) => v > 1 ? 'x' + (+v).toFixed(3) : 'OFF' },
     gen: (c, r) => ({ k: rnd(r, 4), value: [0, 1.005, 2.01, 3.17][rnd(r, 4)] }) },
-  { id: 'op.value', args: { k: 'int', key: 'str' }, label: 'AN OPERATOR SETTING', noIcon: 'a field', when: (c, a) => !!opOf(c, a.k) && !!OPF[a.key], tip: (c, a) => a.key === 'singer'
+  { id: 'op.value', args: { k: 'int', key: 'str' }, label: 'AN OPERATOR SETTING', noIcon: 'a field', when: (c, a) => !!opOf(c, a.k) && !!OPF[a.key] && !(a.key === 'wave' && opOf(c, a.k)?.type === 'OSC' && M.retiredWave(a.value)), tip: (c, a) => a.key === 'singer'
       ? /** @type {any} */ (window).S88L10n.t('vocal-help-singer') : f(OPF, a.key)[5],
     value: { path: (c, a) => PP(c).concat('ops', a.k, a.key), min: (c, a) => f(OPF, a.key)[1], max: (c, a) => f(OPF, a.key)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(OPF, a.key)[3],
       // ADD on RESYNTH (Paul, 2026-12-12: "doesn't sound different than the normal additive"): RESYNTH plays the drawn
@@ -365,14 +389,11 @@ C.defs('sound', [
       const ops = [O.set(['micro', i, 'defaults'], v)];
       if (d.graph) ops.push(O.set(['micro', i, 'graph', 'defaults'], v.slice()));
       return ops; } },
-  { id: 'op.live', args: { k: 'int' }, label: 'LIVE', icon: 'play', when: (c, a) => !!liveDesign(c, a.k), on: (c, a) => !!(opOf(c, a.k) || {}).live,
-    whyNot: (c, a) => { const o = opOf(c, a.k); return !o || o.type !== 'TABLE' ? 'A wave cube voice' : 'A set printed from a voice design with no DELAY, ' + window.S88Micro.MAXLIVE + ' instructions at most'; },
-    tip: (c, a) => { const d = liveDesign(c, a.k); return (opOf(c, a.k) || {}).live ? 'Play the print again: the set, as drawn' : 'Play its voice design itself as the note sounds' + (d ? ': ' + (d.cost || 0) + ' cycles a sample, a voice' : ''); },
-    gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return { k: k != null ? k : rnd(r, 4) }; },
-    // (the walk's way in: VOICE DESIGN, a new voice, USE: printed onto the operator shown)
-    needs: c => { if ([0, 1, 2, 3].some(q => !!liveDesign(c, q))) return null; const p = A.designProg(c.s);
-      return A.designTool() !== 'VOICE' ? ['design.tool', { value: 5 }] : p && !p.error ? ['design.use', {}] : ['design.new', {}]; },
-    run: (c, a) => [O.set(PP(c).concat('ops', a.k, 'live'), (opOf(c, a.k) || {}).live ? 0 : 1)] },
+  // A printed table and a running graph have different families. A rack
+  // script installs the graph directly with design.use live=true.
+  { id: 'op.live', args: { k: 'int' }, label: 'LIVE', icon: 'play',
+    when: () => false, whyNot: 'Load the design as a rack to play it live.',
+    on: (c,a)=>!!opOf(c,a.k)?.live, tip: 'Load the design as a rack', gen:()=>null, run:()=>[] },
   { id: 'op.partial', args: { h: 'int', k: 'int', value: 'int' }, label: 'A PARTIAL', noIcon: 'drawn', when: (c, a) => { const o = opOf(c, a.k); return !!o && ((o.type === 'OSC' && o.wave === M.W.ADDITIVE) || M.kindFields(o).some(q => q[0] === 'partials')) && a.h >= 0 && a.h < 16; },
     tip: 'Draw the partials: the first is the note, the next an octave up, and so on',
     gen: (c, r) => ({ k: U.op, h: rnd(r, 16), value: rnd(r, 101) }), needs: c => { const k = U.op | 0, o = opOf(c, k); return o && o.type !== 'OSC' ? ['op.kind', { k, type: 'OSC' }] : ['op.value', { k, key: 'wave', value: M.W.ADDITIVE }]; },

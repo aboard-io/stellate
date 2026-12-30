@@ -166,6 +166,28 @@ def cube_key(m, i, j, k, d)
   return none
 end
 
+# an operator reads the cube. A sound keeps its kind, so a plain oscillator alone gives way to a whole sound of cubes, with
+# the same filter and envelopes. Any other sound is left as it is, and says so
+def cube_shape(c, k)
+  let was = song.tracks[here.track].patch
+  let alone = k == 0 and has(was, "ops") and len(was.ops) > 0
+  if alone
+    let a = was.ops[0]
+    alone = a.type == "OSC" or a.type == "PD" or a.type == "TABLE" and index(["BASICS", "COMBINED", "PD"], a.table) >= 0
+    for i in 1..len(was.ops)
+      if was.ops[i].type != "OFF"
+        alone = false
+      end
+    end
+  end
+  if alone
+    let p = copy(was)
+    p.ops = [{type: "TABLE", table: c.name}]
+    sound.put sound={patch: p}
+  end
+  op.shape operator=k table=c.name
+end
+
 # play the cube: an operator ("A" to "D") of the selected track's sound plays it, or an LFO ("LFO 1" to "LFO 4") reads
 # its shape from it. The cube remembers which, for drive, wrap, rule and origin_at
 def play_on(c, where)
@@ -175,7 +197,7 @@ def play_on(c, where)
     fail "play_on: choose a POLY or MONO track, one with a sound of its own"
   end
   if type(where) == "num" and where >= 0 and where < 4 and where == floor(where)
-    op.shape operator=where table=c.name
+    cube_shape(c, where)
     c.on = {op: where, track: t}
     if not cube_plain(c)
       cube_settings(c)
@@ -197,7 +219,7 @@ def play_on(c, where)
   if len(w) != 1 or k < 0
     fail "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\""
   end
-  op.shape operator=k table=c.name
+  cube_shape(c, k)
   c.on = {op: k, track: t}
   if not cube_plain(c)
     cube_settings(c)

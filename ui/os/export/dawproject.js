@@ -154,8 +154,8 @@ function toXml(song, opts = {}) {
   const metadataXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <MetaData>
   <Title>${xmlEsc(title)}</Title>
-  <Application>STELLATE 88</Application>
-  <Comment>Exported from STELLATE 88</Comment>
+  <Application>STELLATE</Application>
+  <Comment>Exported from STELLATE</Comment>
 </MetaData>
 `;
 
@@ -345,7 +345,7 @@ function toXml(song, opts = {}) {
   const tempoId=id('tp_'), meterId=id('ts_');
   const projectXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Project version="1.0">
-  <Application name="STELLATE 88" version="1.0" />
+  <Application name="STELLATE" version="1.0" />
   <Transport>
     <Tempo id="${tempoId}" unit="bpm" value="${r4(bpm)}" min="${slowest}" max="${fastest}" />
     <TimeSignature id="${meterId}" numerator="${num}" denominator="${den}" />
@@ -392,7 +392,7 @@ function gridEntries(song) {
   });
   return grids.length ? [{name:gridFile,data:JSON.stringify(grids)}] : [];
 }
-/** @param {Song | SongData | RawSong} song @param {unknown} grids */
+/** @param {{ tracks?: { name:string, kit?: Track["kit"] }[], mix?: object, buses?: object[] }} song @param {unknown} grids */
 function restoreGrids(song,grids) {
   const M=root.S88 || require('../../model.js');
   if (!Array.isArray(grids)) return;

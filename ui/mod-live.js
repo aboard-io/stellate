@@ -320,4 +320,6 @@ W.S88ModLive = {
   },
   cubeFar: at => g ? KEYS.map(q => moved([...at, q].join('.'))?.far().map(v => clamp(v, 0, 127)) || null) : [],
 };
+const frames = Reflect.get(W, 'S88Frames');
+if (frames) frames.modLive = Reflect.get(W, 'S88ModLive');
 })();

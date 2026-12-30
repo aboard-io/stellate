@@ -363,6 +363,11 @@ std::set<int> mediaOfSong(const Json& song) {
     std::set<int> ids;
     const auto takes = [&ids](const Json& t) {
         auto add = [&](const Json& x) { if (int id = x["media"].integer(0); id > 0) ids.insert(id); };
+        auto plugin = [&](const Json& p) {
+            if (int id = p["frozenMediaId"].integer(); id > 0) ids.insert(id);
+        };
+        for (const auto& p : t["extPlugins"].items()) plugin(p);
+        for (const auto& i : t["inserts"].items()) plugin(i["ext"]);
         add(t["freeze"]); add(t["bounce"]);
         for (const auto& c : t["bounce"]["clips"].items()) add(c);
         for (const Json* source : { &t, &t["bounce"] })

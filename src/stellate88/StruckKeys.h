@@ -57,7 +57,7 @@ enum Line {
 #undef X
     NLINE
 };
-enum Instrument { TINES, REEDS, PIANET, CLAVINET, HARPSICHORD, STAGE_GRAND, MARIMBA, VIBRAPHONE, XYLOPHONE, GLOCKENSPIEL, CELESTA, CROTALES, CHIMES, MUSIC_BOX, KALIMBA, STEEL_PAN, UPRIGHT, GRAND, NINSTRUMENTS };
+enum Instrument { TINES, REEDS, PLUCKREED, CLAV, HARPSICHORD, STAGE_GRAND, MARIMBA, VIBRAPHONE, XYLOPHONE, GLOCKENSPIEL, CELESTA, CROTALES, CHIMES, MUSIC_BOX, KALIMBA, STEEL_PAN, UPRIGHT, GRAND, NINSTRUMENTS };
 enum Shape { BAR, TINE, REED, STRING }; // how the modes are made and how they are heard
 struct Spec {
     float shape, lo, hi, modes;     // the shape; the keys its lines run over; the modes described

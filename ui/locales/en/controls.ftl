@@ -10,7 +10,7 @@
 ### A comment above a message says where it stands on the page, where the words alone do not.
 
 controls-title = Controls
-controls-about = Knobs, pads, steps and a small screen for the song in front, as an Ableton Move has them. Everything in the song can be reached from here.
+controls-about = Knobs, pads, steps and a small screen for the song in front, as a portable controller has them. Everything in the song can be reached from here.
 
 ## The place in front
 

@@ -1,5 +1,5 @@
 {
-"mark": "6ae84ed574a7",
+"mark": "b2b12bec52ff",
 "faults": [],
 "three": [{"was":-12.66,"is":-215.88,"least":200.87,"far":6,"over":2},{"was":4.07,"is":-0.59,"least":4.1,"far":21.5,"over":0},{"was":11.26,"is":9.16,"least":1.84,"far":20.9,"over":0}],
 "sweep": [{"name":"sus","to":0,"by":21.5},{"name":"atk","to":1,"by":15},{"name":"envAmt","to":0,"by":11.4},{"name":"cutoff","to":1,"by":9},{"name":"sub","to":0,"by":8},{"name":"res","to":1,"by":7.7},{"name":"chI","to":0,"by":6.2},{"name":"dec","to":0,"by":3.4},{"name":"noise","to":1,"by":3.3},{"name":"lfoRate","to":1,"by":2.9},{"name":"hpf","to":1,"by":2.9},{"name":"rel","to":0,"by":2.5},{"name":"pwm","to":0,"by":2},{"name":"saw","to":0,"by":1.9}],

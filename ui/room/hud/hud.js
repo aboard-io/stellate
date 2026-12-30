@@ -15,6 +15,9 @@
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const IDLE_MS = 4500;
 const HUD_DEPTH = 48; // cm in front of the camera for foreground 3D plates & case
+const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
+/** @template {object} T @param {() => T} make @returns {T} */
+const tbl = make => root.S88L10n?.table ? root.S88L10n.table(make) : make();
 
 const ICONS = {
   menu: 'M4 7h16M4 12h16M4 17h16',
@@ -884,6 +887,18 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
               if (vis.ok && vis.shortSide >= minPx) {
                 return { x: cx, y: cy, turn: tn, horn: null, view: vTry, vis };
               }
+              // After the dolly reaches a wall, widen the lens just enough to
+              // fit the projected corners. Recheck occlusion and touch size.
+              if (vh > vw && !vis.inSafe && vis.box && vis.openFrac >= 0.70 && !vis.midBlocked) {
+                const b = vis.box, x = vw / 2, y = vh / 2;
+                const lens = 1.01 * Math.max((x - b.minX) / (x - safe.left), (b.maxX - x) / (safe.right - x),
+                  (y - b.minY) / (y - safe.top), (b.maxY - y) / (safe.bottom - y));
+                if (lens > 1 && lens <= 4.2 && vis.shortSide >= minPx * lens) {
+                  const view = { ...vTry, lens };
+                  const framed = spotVisibility(cx, cy, box, room, flatsList, vp, view, true, tn, null);
+                  if (framed.ok) return { x: cx, y: cy, turn: tn, horn: null, view, vis: framed };
+                }
+              }
               considerFallback(cx, cy, tn, null, vTry, vis);
             }
           }
@@ -929,17 +944,17 @@ function findFreeSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
  * @param {boolean} touch
  */
 function placePrompt(touch) {
-  return touch ? 'Drag, tap Set down' : 'Click to set down';
+  return msg(touch ? 'hud-place-touch' : 'hud-place-click');
 }
 
 /**
  * Case-material palette for the two placement buttons (satin brass & matte dark enamel/felt, >= 4.5:1 even at peak glare, no red).
  * @type {Record<'set' | 'cancel', HudPlaceBtnStyle>}
  */
-const PLACE_BTN_STYLE = {
-  set: { mat: 'brass', albedo: [0.78, 0.60, 0.28], ink: '#141518', label: 'Set down' },
-  cancel: { mat: 'damperFelt', albedo: [0.004, 0.0045, 0.0055], ink: '#f6f2e8', label: 'Put back' },
-};
+const PLACE_BTN_STYLE = tbl(() => ({
+  set: { mat: 'brass', albedo: [0.78, 0.60, 0.28], ink: '#141518', label: msg('hud-set-down') },
+  cancel: { mat: 'damperFelt', albedo: [0.004, 0.0045, 0.0055], ink: '#f6f2e8', label: msg('hud-put-back') },
+}));
 
 /**
  * Screen rects for the two small 3D placement buttons (Set down & Put back).
@@ -957,8 +972,8 @@ function placeButtonsLayout(p, room, vp) {
   const x0 = Math.round(cx - total * 0.5);
   const y0 = Math.round(by);
   return [
-    { id: 'place:set', label: 'Set down', x: x0, y: y0, w: bw, h: bh, style: 'set' },
-    { id: 'place:cancel', label: 'Put back', x: x0 + bw + gap, y: y0, w: bw, h: bh, style: 'cancel' },
+    { id: 'place:set', label: msg('hud-set-down'), x: x0, y: y0, w: bw, h: bh, style: 'set' },
+    { id: 'place:cancel', label: msg('hud-put-back'), x: x0 + bw + gap, y: y0, w: bw, h: bh, style: 'cancel' },
   ];
 }
 
@@ -1006,7 +1021,7 @@ function make(rawOpts) {
    *   | { kind: 'roomSlide'; item: HudTrayPlacedControl; trayX: number; pointerId: number; merge: string }
    *   | { kind: 'mixSlide'; strip: HudTrayPlacedStrip; trayX: number; pointerId: number; merge: string }
    *   | { kind: 'traySwipe'; pointerId: number; startX: number; startY: number; lastX: number; lastT: number; vx: number; moved: boolean; trayW: number; cell: HudTrayCell | null }
-   *   | { kind: 'plate'; slot: number; pointerId: number; startX: number; startY: number; ox: number; oy: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number }
+   *   | { kind: 'plate'; moved: boolean; slot: number; pointerId: number; startX: number; startY: number; ox: number; oy: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number }
    *   | { kind: 'lever'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; lastStop: number; moved: boolean; startX: number; gesture: number[] | null; t0: number }
    *   | { kind: 'slide'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; gesture: number[] | null; t0: number }
    *   | { kind: 'ring'; pointerId: number; originX: number; originY: number; activeTok: HudRingToken | null; direct: boolean }
@@ -1094,24 +1109,24 @@ function make(rawOpts) {
     b.addEventListener('click', () => { wake(); fn(); });
     return b;
   };
-  const bMenu = mkBtn('menu', 'Menu', ICONS.menu, () => dispatch('menu'));
-  const bPlay = mkBtn('play', 'Play', ICONS.play, () => dispatch('play'));
+  const bMenu = mkBtn('menu', msg('hud-menu'), ICONS.menu, () => dispatch('menu'));
+  const bPlay = mkBtn('play', msg('app-play'), ICONS.play, () => dispatch('play'));
   const bBar = doc.createElement('span');
   bBar.className = 'rh-bar';
-  bBar.setAttribute('aria-label', 'Bar');
+  bBar.setAttribute('aria-label', msg('hud-bar'));
   bBar.textContent = '1.1';
-  const bUndo = mkBtn('undo', 'Undo', ICONS.undo, () => dispatch('undo'));
-  const bOut = mkBtn('out', 'Out', ICONS.out, () => dispatch('out'));
+  const bUndo = mkBtn('undo', msg('app-undo'), ICONS.undo, () => dispatch('undo'));
+  const bOut = mkBtn('out', msg('hud-out'), ICONS.out, () => dispatch('out'));
   const gap = doc.createElement('span');
   gap.className = 'rh-top-gap';
 
   const topBar = doc.createElement('header');
   topBar.className = 'rh-top';
   topBar.setAttribute('role', 'toolbar');
-  topBar.setAttribute('aria-label', 'Room controls');
+  topBar.setAttribute('aria-label', msg('hud-room-controls'));
   const nav = doc.createElement('div');
   nav.className = 'rh-nav';
-  const pan = mkBtn('pan', 'Pan', 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4', () => {
+  const pan = mkBtn('pan', msg('clip-editor-mode-pan'), 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4', () => {
     closeRing();
     setPan(!panning);
   });
@@ -1124,8 +1139,8 @@ function make(rawOpts) {
     stage.dataset.pan = pan.dataset.on;
   }
   setPan(false);
-  pan.title = 'Drag anywhere to pan. Switch off to play.';
-  const fit = mkBtn('overview', 'Whole room', 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', () => {
+  pan.title = msg('hud-pan-tip');
+  const fit = mkBtn('overview', msg('hud-whole-room'), 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', () => {
     closeRing(); setPan(false); onLook?.({ at: 'all' });
   });
   /**
@@ -1139,7 +1154,7 @@ function make(rawOpts) {
     b.title = label;
     return b;
   };
-  nav.append(zoom('minus','Zoom out','M5 12h14',1/1.4), zoom('plus','Zoom in','M5 12h14M12 5v14',1.4), pan, fit);
+  nav.append(zoom('minus',msg('hud-zoom-out'),'M5 12h14',1/1.4), zoom('plus',msg('hud-zoom-in'),'M5 12h14M12 5v14',1.4), pan, fit);
   topBar.append(bMenu, ...(host?.barred ? [gap, nav, bUndo] : [bPlay, bBar, bUndo, gap, nav, bOut]));
   stage.append(topBar);
 
@@ -1323,12 +1338,12 @@ function make(rawOpts) {
       || (s.chosen != null ? T.at(s, s.chosen) : null)
       || (s.things || []).find(q => Boolean(q.seq || T.kind(q.kind)?.gear))
       || (s.things || [])[0];
-    if (!thing) { say?.('Add a machine in the Room first'); return; }
+    if (!thing) { say?.(msg('hud-add-machine-first')); return; }
     const slot = thing.slot;
     const sheet = P.h('div', {
       class: 'rcard pl',
       role: 'dialog',
-      'aria-label': root.S88L10n ? root.S88L10n.t('tx-title') : 'Transform',
+      'aria-label': msg('tx-title'),
       'data-k': 'room-tx-dialog',
       style: {
         position: 'absolute',
@@ -1362,7 +1377,7 @@ function make(rawOpts) {
       context: input.context,
       onApply(prog) {
         run('room.transform', { slot, program: prog });
-        say?.((prog.name || 'Transform') + ' on ' + T.called(s, thing));
+        say?.(msg('hud-transform-on', { name: prog.name || msg('tx-title'), thing: T.called(s, thing) }));
         closeTransformSheet();
       },
       onRemove() {
@@ -1740,7 +1755,7 @@ function make(rawOpts) {
     if (item.id === 'keeps') {
       ui.keeps = !ui.keeps;
       sound?.play('detent', 0, 0.85);
-      say?.(ui.keeps ? 'Keep moves on' : 'Keep moves off');
+      say?.(msg(ui.keeps ? 'hud-keep-moves-on' : 'hud-keep-moves-off'));
       return;
     }
     const s = table();
@@ -1842,7 +1857,7 @@ function make(rawOpts) {
       else if (step === 'ring-close') closeRing();
       else if (step === 'look-back') onBack?.();
       else if (step === 'deselect') o.deselect?.();
-      else say?.(host?.barred ? 'The other views are at the top' : 'In the room — press Out to leave');
+      else say?.(msg(host?.barred ? 'hud-other-views-top' : 'hud-in-room-out'));
       return step !== 'none';
     }
     return false;
@@ -2077,6 +2092,14 @@ function make(rawOpts) {
    */
   function runPlateHead(plate, btnId) {
     const s = table(), thing = s && T.at(s, plate.slot);
+    if (btnId === 'instrument' && thing) {
+      const t = A?.standBy?.(plate.slot)?.[0];
+      if (t != null) {
+        const name = document.querySelector('[data-rh-id="plate:' + plate.slot + ':head:instrument"]');
+        void (root.parent || root).S88InstrumentName?.open(t, name instanceof HTMLElement ? name : null);
+      }
+      return;
+    }
     if (btnId === 'close') { closePlate(plate.slot); return; }
     if (btnId === 'mend' && thing) { sound?.play('detent', 0, 0.85); run('room.mend', { slot: thing.slot }); return; }
     if (btnId === 'preset' && thing) {
@@ -2115,7 +2138,7 @@ function make(rawOpts) {
         const ok = T.kind(o.kind);
         return belt ? Boolean(ok?.belt) : Boolean(ok?.ins?.length);
       });
-      if (!targets.length) { say?.('Nothing in the room to connect to'); return; }
+      if (!targets.length) { say?.(msg('hud-nothing-to-connect')); return; }
       plate.tieIndex = ((plate.tieIndex ?? -1) + 1) % targets.length;
       const to = targets[plate.tieIndex];
       if (to) run('room.tie', { from: slot, to: to.slot, ...(belt ? { belt: true } : {}) });
@@ -2184,7 +2207,7 @@ function make(rawOpts) {
       const tracks = root.S88?.song?.tracks || [];
       const dt = tracks.findIndex(tr => tr?.mode === 3 && tr.patterns?.some(p => p.notes?.length));
       if (dt >= 0) run('room.learn', { track: dt });
-      else say?.('No drum track in the song');
+      else say?.(msg('hud-no-drum-track'));
       return;
     }
     if (item.id === 'act:clearPegs') { run('room.pins', { slot, list: [] }); return; }
@@ -2369,7 +2392,7 @@ function make(rawOpts) {
       if (hit.kind === 'songPart') {
         sound?.play('paper', panForX(xy[0]), 0.7);
         run('section.select', { k: hit.part.index });
-        say?.('Part: ' + hit.part.label);
+        say?.(msg('hud-part-selected', { name: hit.part.label }));
         return true;
       }
       if (trayLay.swipeable && (hit.kind === 'cell' || hit.kind === 'case')) {
@@ -2401,7 +2424,7 @@ function make(rawOpts) {
       }
       if (h.kind === 'drag') {
         ui.drag = {
-          kind: 'plate', slot: p.slot, pointerId: ev.pointerId,
+          kind: 'plate', moved: false, slot: p.slot, pointerId: ev.pointerId,
           startX: xy[0], startY: xy[1], ox: p.state.x, oy: p.state.y,
           lastX: xy[0], lastY: xy[1], lastT: performance.now(), vx: 0, vy: 0,
         };
@@ -2616,6 +2639,8 @@ function make(rawOpts) {
         return true;
       }
       if (ui.drag.kind === 'plate') {
+        if (!ui.drag.moved && Math.hypot(xy[0] - ui.drag.startX, xy[1] - ui.drag.startY) < 6) return true;
+        ui.drag.moved = true;
         const slot = ui.drag.slot;
         const plate = ui.plates.find(p => p.slot === slot);
         if (!plate) return true;
@@ -3053,7 +3078,7 @@ function make(rawOpts) {
       const tiltY = B.py;
       const plateM = frameMatrix(B, cx, cy, 0.5, tiltX, tiltY);
       const sig = [
-        p.spec.title, p.layout.page, p.layout.h, activeDragItemId, ui.focusId,
+        p.spec.title, p.spec.chooseInstrument, p.layout.page, p.layout.h, activeDragItemId, ui.focusId,
         ...p.layout.items.map(it => it.id + ':' + it.shown + ':' + Math.round(it.value ?? 0)),
       ].join('|');
       const pic = labels.draw('plate:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
@@ -3162,12 +3187,10 @@ function make(rawOpts) {
       },
     });
   }
-  if (room?.renewed) {
-    const prev = room.state?.renewed;
-    room.renewed(() => { prev?.(); hudMeshes = null; labels.clear(); });
-  }
+  const offRenewed = room?.renewed ? room.renewed(() => { hudMeshes = null; labels.clear(); }) : null;
 
   function off() {
+    offRenewed?.();
     offLoad?.();
     for (const media of [highC, forced, calm]) media?.removeEventListener?.('change', wake);
     stage.removeEventListener('pointermove', onMoveParallax);
@@ -3185,7 +3208,7 @@ function make(rawOpts) {
     }
     topBar.remove();
     focusTree.off();
-    labels.clear();
+    labels.end();
     sound?.off();
     closeTransformSheet();
     if (roomUi) {

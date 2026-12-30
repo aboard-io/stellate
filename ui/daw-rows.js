@@ -158,13 +158,21 @@ function chordRow(W, ppb) {
     label();
   };
   /** those in sight with a name on them, and the one that the keyboard is at */
+  const told = new Map(); // (the names that stand there, each with what it says: a zoom only moves those that say the same)
   const label = () => {
     const stop = all.find(x => x.on) || all.find(x => x.k === U.k && x.i === chosen) || all[0], seen = x => (x.at + x.long) * ppb > view.from && x.at * ppb < view.from + view.long;
     const at = names.contains(document.activeElement) ? document.activeElement.dataset.k : ''; // (the page goes along under the keyboard: it stays where it was)
-    names.replaceChildren(...all.filter(x => x === stop || x.long * ppb >= NARROW && seen(x)).map(x => {
+    const now = all.filter(x => x === stop || x.long * ppb >= NARROW && seen(x)).map(x => {
       const w = x.long * ppb, name = wordsOf(x.c).find(([, wide]) => wide + 6 <= w)?.[0] || '', full = wordsOf(x.c)[0][0];
-      return h('button', { type: 'button', class: 'chd' + (x.on ? ' on' : ''), 'data-k': 'ch' + x.k + '.' + x.n, 'data-n': String(x.no), 'aria-label': msg('rows-in', { name: full, part: secName(x.k) }), 'aria-pressed': String(x.on), tabindex: x === stop ? 0 : -1, style: { left: x.at * ppb + 'px', width: w + 'px', '--c': hueOf(x.c) } }, name);
-    }));
+      const id = 'ch' + x.k + '.' + x.n, says = [name, full, secName(x.k), x.on, x === stop, x.no, x.at, x.long, hueOf(x.c)].join('|');
+      if (told.get(id)?.says === says) return told.get(id).el;
+      const el = h('button', { type: 'button', class: 'chd' + (x.on ? ' on' : ''), 'data-k': id, 'data-n': String(x.no),
+        'aria-label': msg('rows-in', { name: full, part: secName(x.k) }), 'aria-pressed': String(x.on), tabindex: x === stop ? 0 : -1,
+        style: { left: `calc(var(--bar) * ${x.at})`, width: `calc(var(--bar) * ${x.long})`, '--c': hueOf(x.c) } }, name);
+      told.set(id, { says, el });
+      return el;
+    });
+    P.fill(names, now);
     if (at) names.querySelector(`[data-k="${at}"]`)?.focus({ preventScroll: true });
   };
   const lay = () => {
@@ -200,7 +208,7 @@ function chordRow(W, ppb) {
   const guide = h('div', { class: 'guide chd-guide', 'aria-hidden': 'true', style: { '--under': high + 3 + 'px' } });
   const stands = bar => {
     if (bar == null) return guide.remove();
-    guide.style.left = bar * ppb + 'px'; guide.dataset.said = placeSaid(bar); guide.style.top = row.offsetTop + 'px';
+    guide.style.left = `calc(var(--bar) * ${bar})`; guide.dataset.said = placeSaid(bar); guide.style.top = row.offsetTop + 'px';
     if (!guide.parentNode) row.closest('.lane').append(guide);
   };
   const press = e => {
@@ -253,7 +261,22 @@ function chordRow(W, ppb) {
   });
   row.addEventListener('pointerleave', () => { if (!P.dragging) off(); });
   lay();
-  return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row, draw };
+  /** as wide as the song is now. What is drawn on it is drawn next, by draw */
+  const resize = (/** @type {number} */ wide, /** @type {number} */ perBar) => {
+    [W, ppb] = [wide, perBar];
+    row.style.width = W + 'px';
+    off();
+    lay();
+  };
+  return { id: 'chords', h: high, head: name(msg('rows-chords'), hide('chords')), row, draw, resize };
+}
+/** @typedef {{ row: HTMLElement, resize(wide: number, perBar: number): void }} Chords */
+/** @param {number} W @param {number} ppb @param {(id: string, make: () => Chords) => Chords} keep */
+function chordsKept(W, ppb, keep) {
+  let fresh = false;
+  const row = keep('chords', () => { fresh = true; return chordRow(W, ppb); });
+  if (!fresh) row.resize(W, ppb);
+  return row;
 }
 /** a place in the song as the clock has it: its bar and its beat, and the part of a beat that is left over: 12.3\u2153 */
 function placeSaid(at) {
@@ -371,7 +394,7 @@ function modelControls(t) {
 const sayWhat = (id, t) => {
   if (id.startsWith('model:')) {
     const item = modelControls(t).find(c => c.key === id.slice(6));
-    return item ? msg(item.label) : nice(id.slice(6));
+    return item ? window.S88L10n.fromKey(item.label) : nice(id.slice(6));
   }
   if (id.startsWith('host:')) return HO().knob(S(), t, id.slice(5))?.name || id.slice(5);
   const to = sendOf(id);
@@ -412,13 +435,15 @@ function gridLanes(t,pad=-1) {
 }
 const ofBus = k => [...gridSettings(S().buses[k]),['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', msg('rows-what-place'), -100, 100], ...(A.stage.stands({ g: k }) ? [['bus_depth', msg('stage-depth'), 0, 100]] : []), ...(S().buses || []).flatMap((_, to) =>
   to !== k && !A.busReaches(S(), to, k) ? [['bus_send' + 'ABCDEFGHIJKLMNOP'[to], msg('rows-send-to', { effect: g.busName('bus' + to) }), 0, 100]] : [])];
+/** @type {Record<string, string>} */
+const STAGE_LANES = { size: 'stage-lane-size', walls: 'stage-lane-walls', ear: 'stage-lane-ear', mix: 'stage-lane-mix', level: 'stage-lane-level' };
 /** and on the whole song: how loud it is, and the stage's room */
-const ofSong = () => [...gridSettings(S().mix),['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg('stage-lane-' + k), 0, 100]) : [])];
+const ofSong = () => [...gridSettings(S().mix),['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg(STAGE_LANES[k] || 'stage-lane-level'), 0, 100]) : [])];
 /** what a line of a bus or of the master moves there */
 const sayOver = l => l.target.param.startsWith('grid:') ?
   gridLabel(l.target.module==='bus'?S().buses[l.target.k]:S().mix,l.target.param) :
   l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
-  : l.target.param === 'master' ? msg('rows-what-level') : l.target.param.startsWith('stage_') ? msg('stage-lane-' + l.target.param.slice(6)) : nice(l.target.label || l.label || l.target.param);
+  : l.target.param === 'master' ? msg('rows-what-level') : l.target.param.startsWith('stage_') ? msg(STAGE_LANES[l.target.param.slice(6)] || 'stage-lane-level') : nice(l.target.label || l.label || l.target.param);
 /** what has just been added under a track is seen, from wherever it was added */
 function opened(t, pad) {
   (U.lanes ||= new Set()).add(laneKey(t, pad));
@@ -684,7 +709,7 @@ function videoMods() {
   const first = p.scenes[0].objects.find(x => x.id === 'title'), lastWords = p.scenes.at(-1).objects.find(x => x.id === 'last'), shapes = { WIDE: msg('video-shape-wide'), TALL: msg('video-shape-tall'), SQUARE: msg('video-shape-square') };
   // the film as a whole: its look, its shape and its words
   const c0 = { id: 'vfilm', name: msg('video-the-film'), sections: [{ w: [4, 4, 5], body: h('div', { class: 'vset' },
-    h('b',null,'Effect'), btn('Glitch',()=>window.S88PictureBay.open(),{style:{minHeight:'44px'}}),
+    h('b',null,msg('rows-effect')), btn(msg('rows-glitch'),()=>window.S88PictureBay.open(),{style:{minHeight:'44px'}}),
     ...(follows ? [h('b', null, msg('video-look')), h('select', { class: 'pl-pick', 'data-k': 'v.look', 'aria-label': msg('video-look'), title: film.look ? '' : msg('video-look-because', { why: F.fits(S()).why }), onchange: e => VA({ do: 'video_look', look: e.target.value }) }, F.LOOKS.map(l => h('option', { value: l.id, selected: l.id === look, title: l.why }, l.name))),
       ...field('title', msg('video-title'), film.title ?? first?.text ?? '', v => VA({ do: 'video_words', title: v })), ...field('end', msg('video-last-words'), film.end ?? lastWords?.text ?? '', v => VA({ do: 'video_words', end: v }))] : []),
     h('b', null, msg('video-shape')), choice(msg('video-shape'), Object.entries(shapes), film.shape || 'WIDE', v => VA({ do: 'video_shape', shape: v })),
@@ -723,8 +748,9 @@ const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? projec
   run, rest, played, videoMods, videoReady, drawFrame,
   film, laneMenu, laneFor, opened, show, isOn,
   songLanes: (width, ppb) => [transRow(width, ppb), feelRow(width), tempoRow(width)].filter(Boolean),
-  /** the rows over the sounds, at this width */
-  top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...(U.songLanesOff ? [] : lanes().filter(overOf).map(l => laneRow(l, W)))].filter(Boolean),
+  /** The rows over the sounds, at this width. keep: gives a row that is there already, and makes one only when there is none for this
+   *  song as it is (ui/daw-tracks.js kept). A row that can take another width stays through a zoom */
+  top: (/** @type {number} */ W, /** @type {number} */ ppb, /** @type {boolean} */ all, keep = (/** @type {string} */ _, /** @type {() => Chords} */ make) => make()) => [(all || isOn('chords')) && S().progs.length && chordsKept(W, ppb, keep), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...(U.songLanesOff ? [] : lanes().filter(overOf).map(l => laneRow(l, W)))].filter(Boolean),
   under(t, W, pad = -1) {
     const mine = this.own(t, pad).map(l => laneRow(l, W, 48, pad >= 0));
     return pad >= 0 ? mine : mine.concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)));

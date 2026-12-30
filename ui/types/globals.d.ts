@@ -208,7 +208,13 @@ interface S88DawClipsApi {
   picture: S88DawClipsPicture;
   draw(...args: unknown[]): void;
   trimPreview(...args: unknown[]): void;
-  editor(body: HTMLElement, g: object, t: number): void;
+  editor(body: HTMLElement, g: object, t: number, room?: boolean): void;
+  compAudition?: {
+    lane(id: string): number;
+    clearAll(): void;
+    clear(t: number, id: string): boolean;
+    toggle(t: number, comp: { id: string; lanes: { name?: string }[] }, i: number, g?: { say?: (s: string) => void }): number;
+  };
 }
 interface S88PerformanceApi {
   keep(g: object, el: HTMLElement): void;
@@ -219,10 +225,32 @@ interface S88PerformanceApi {
   drawBounce(g: object, box: HTMLElement): void;
   quick(g: object, t: number, what?: string, k?: number, range?: object | null): Promise<void>;
 }
+interface S88UndoHost {
+  mark?(): unknown;
+  gather?(m: unknown): void;
+}
+interface S88PlainApi {
+  _undo?: S88UndoHost | null;
+  _waveGroup?: ((name: string) => string) | null;
+  _audio?: { context?(): AudioContext | null; masterScope?(): Float32Array | null } | null;
+}
+interface S88HwControlsApi {
+  setUndo?(u: S88UndoHost | null): void;
+}
+interface S88TrueApi {
+  setAudio?(a: { context?(): AudioContext | null; masterScope?(): Float32Array | null } | null): void;
+}
+interface S88ControlsApi {
+  setWaveGroup?(fn: (name: string) => string): void;
+}
 interface Window {
   S88Tabletop?: S88TabletopApi;
   S88Takes: S88TakesApi;
   S88ClipAnalysis?: S88ClipAnalysisApi;
   S88DawClips: S88DawClipsApi;
   S88Performance: S88PerformanceApi;
+  S88Plain?: S88PlainApi;
+  S88HwControls?: S88HwControlsApi;
+  S88True?: S88TrueApi;
+  S88Controls?: S88ControlsApi;
 }

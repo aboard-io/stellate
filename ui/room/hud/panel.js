@@ -37,6 +37,7 @@ const SHADOW_DARK = [0.015, 0.016, 0.020];
 const TETHER_COL = [0.84, 0.64, 0.30];
 
 const ACTION_H = 44;
+const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
 
 function panelMat() {
   const m = root.S88HudLabel?.HUD_MAT;
@@ -120,17 +121,17 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   if (hurts) {
     /** @type {HudPanelControl[]} */
     const wearItems = [
-      { id: 'act:mend', name: 'Mend', type: 'action', command: 'room.mend', shown: '' },
-      { id: 'act:scars', name: 'Keep scars', type: 'action', command: 'room.scars', shown: '' },
+      { id: 'act:mend', name: msg('hud-mend'), type: 'action', command: 'room.mend', shown: '' },
+      { id: 'act:scars', name: msg('hud-keep-scars'), type: 'action', command: 'room.scars', shown: '' },
     ];
     if (k.wear && ctx.worn) {
       const lines = root.S88PianoRoll.partWear(k.wear, /** @type {number[]} */ (ctx.worn(thingState.slot)?.told || []));
-      const shown = lines.join('\n') || root.S88L10n.t('tabletop-whole');
+      const shown = lines.join('\n') || msg('tabletop-whole');
       wearItems.unshift({ id: 'wear', type: 'status', name: shown, shown });
     }
     const ruinGroup = groups.find(g => /ruin|wear/i.test(g.title));
     if (ruinGroup) ruinGroup.items.push(...wearItems);
-    else groups.push({ title: 'Wear', items: wearItems });
+    else groups.push({ title: msg('hud-wear'), items: wearItems });
   }
 
   // ---- Named studio groups (never "More"): Made of, Player, Cords, Pegs, Print, Screen, Tape, Effects, Water
@@ -158,7 +159,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         command: 'room.make',
       });
     }
-    if (madeItems.length) groups.push({ title: 'Made of', items: madeItems });
+    if (madeItems.length) groups.push({ title: msg('hud-made-of'), items: madeItems });
   }
 
   // Player / Crew assignment (stand.by) & synth extras (stand.hear, stand.knob, stand.speaker, rack)
@@ -171,9 +172,9 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     const who = st0 != null && ctx.song?.tracks?.[st0]
       ? (ctx.song.tracks[st0]?.name || ('Track ' + (st0 + 1)))
       : 'Nobody';
-    playerItems.push({ id: 'act:player', name: 'Player: ' + who, type: 'action', command: 'stand.by', shown: '' });
+    playerItems.push({ id: 'act:player', name: msg('hud-player-assigned', { who }), type: 'action', command: 'stand.by', shown: '' });
     if (standing.length) {
-      playerItems.push({ id: 'act:playerNew', name: 'New player', type: 'action', command: 'stand.by', shown: '' });
+      playerItems.push({ id: 'act:playerNew', name: msg('hud-new-player'), type: 'action', command: 'stand.by', shown: '' });
     }
   }
   if (k.id === 'synth') {
@@ -181,17 +182,17 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     const st0 = standing[0];
     const host = /** @type {{ hears?: boolean } | null | undefined} */ (st0 != null ? ctx.song?.tracks?.[st0]?.host : null);
     playerItems.push({
-      id: 'sw:hear', name: 'Hears room', type: 'switch',
+      id: 'sw:hear', name: msg('hud-hears-room'), type: 'switch',
       value: host?.hears ? 100 : 0, def: 0, min: 0, max: 100,
-      shown: host?.hears ? 'ON' : 'OFF', command: 'stand.hear',
+      shown: msg(host?.hears ? 'hud-switch-on' : 'hud-switch-off'), command: 'stand.hear',
     });
-    playerItems.push({ id: 'act:knob', name: 'Rod turns', type: 'action', command: 'stand.knob', shown: '' });
-    playerItems.push({ id: 'act:rack', name: 'Open rack', type: 'action', command: 'room.menu', shown: '' });
+    playerItems.push({ id: 'act:knob', name: msg('hud-rod-turns'), type: 'action', command: 'stand.knob', shown: '' });
+    playerItems.push({ id: 'act:rack', name: msg('hud-open-rack'), type: 'action', command: 'room.menu', shown: '' });
     if (thingState?.horn) {
-      playerItems.push({ id: 'act:speaker', name: 'Speaker', type: 'action', command: 'stand.speaker', shown: '' });
+      playerItems.push({ id: 'act:speaker', name: msg('hud-speaker'), type: 'action', command: 'stand.speaker', shown: '' });
     }
   }
-  if (playerItems.length) groups.push({ title: 'Player', items: playerItems });
+  if (playerItems.length) groups.push({ title: msg('hud-player'), items: playerItems });
 
   // Cords: live connected strings & belts + Lead/Belt to next
   /** @type {HudPanelControl[]} */
@@ -219,7 +220,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       cordItems.push({
         id: 'act:untie:' + idx,
         stringIndex: idx,
-        name: 'Untie ' + otherName,
+        name: msg('hud-untie', { name: otherName }),
         type: 'action',
         command: 'room.untie',
         shown: '',
@@ -229,48 +230,48 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   if (k.outs?.length || k.belt) {
     cordItems.push({
       id: 'act:tie',
-      name: k.belt && !k.outs?.length ? 'Belt to next' : 'Lead to next',
+      name: msg(k.belt && !k.outs?.length ? 'hud-belt-to-next' : 'hud-lead-to-next'),
       type: 'action',
       command: 'room.tie',
       shown: '',
     });
   }
-  if (cordItems.length) groups.push({ title: 'Cords', items: cordItems });
+  if (cordItems.length) groups.push({ title: msg('hud-cords'), items: cordItems });
 
   // Pegs & Clockwork
   /** @type {HudPanelControl[]} */
   const pegItems = [];
   if (k.pins) {
     pegItems.push(
-      { id: 'act:pattern', name: 'Next pattern', type: 'action', command: 'room.pattern', shown: '' },
-      { id: 'act:learn', name: 'Learn drums', type: 'action', command: 'room.learn', shown: '' },
-      { id: 'act:clearPegs', name: 'Clear pegs', type: 'action', command: 'room.pins', shown: '' },
+      { id: 'act:pattern', name: msg('hud-next-pattern'), type: 'action', command: 'room.pattern', shown: '' },
+      { id: 'act:learn', name: msg('hud-learn-drums'), type: 'action', command: 'room.learn', shown: '' },
+      { id: 'act:clearPegs', name: msg('hud-clear-pegs'), type: 'action', command: 'room.pins', shown: '' },
     );
   }
-  if (k.gear?.drives) pegItems.push({ id: 'act:printAll', name: 'Print all', type: 'action', command: 'room.printAll', shown: '' });
-  if (k.prints) pegItems.push({ id: 'act:print', name: 'Print hits', type: 'action', command: 'room.print', shown: '' });
-  if (pegItems.length) groups.push({ title: k.pins || k.gear?.drives ? 'Pegs' : 'Print', items: pegItems });
+  if (k.gear?.drives) pegItems.push({ id: 'act:printAll', name: msg('hud-print-all'), type: 'action', command: 'room.printAll', shown: '' });
+  if (k.prints) pegItems.push({ id: 'act:print', name: msg('hud-print-hits'), type: 'action', command: 'room.print', shown: '' });
+  if (pegItems.length) groups.push({ title: msg(k.pins || k.gear?.drives ? 'hud-pegs' : 'hud-print'), items: pegItems });
 
   // Screen / Video / Scope / Tape
   /** @type {HudPanelControl[]} */
   const mediaItems = [];
-  if (k.id === 'screen') mediaItems.push({ id: 'act:clip', name: 'Clip TV', type: 'action', command: 'room.clip', shown: '' });
-  if (['glitch','projector','screen'].includes(k.id)) mediaItems.push({ id:'act:channel', name:k.id==='glitch'?'Patch panel':'Channel', type:'action', command:'room.menu', shown:'' });
+  if (k.id === 'screen') mediaItems.push({ id: 'act:clip', name: msg('hud-clip-tv'), type: 'action', command: 'room.clip', shown: '' });
+  if (['glitch','projector','screen'].includes(k.id)) mediaItems.push({ id:'act:channel', name:msg(k.id==='glitch'?'hud-patch-panel':'hud-channel'), type:'action', command:'room.menu', shown:'' });
   if (k.id === 'scope' || k.id === 'videosynth' || k.id === 'monitor') {
-    mediaItems.push({ id: 'act:panel', name: 'Open panel', type: 'action', command: k.id === 'scope' ? 'scope.open' : 'room.menu', shown: '' });
+    mediaItems.push({ id: 'act:panel', name: msg('hud-open-panel'), type: 'action', command: k.id === 'scope' ? 'scope.open' : 'room.menu', shown: '' });
   }
-  if (mediaItems.length) groups.push({ title: 'Screen', items: mediaItems });
+  if (mediaItems.length) groups.push({ title: msg('hud-screen'), items: mediaItems });
 
   if (k.id === 'tape') {
     groups.push({
-      title: 'Tape',
+      title: msg('room-kind-tape'),
       items: [
-        { id: 'act:tapeRec', name: 'Record tape', type: 'action', command: 'room.tape.record', shown: '' },
-        { id: 'act:tapeRun', name: 'Run / Stop', type: 'action', command: 'room.tape.run', shown: '' },
-        { id: 'act:tapeDub', name: 'Overdub', type: 'action', command: 'room.tape.dub', shown: '' },
-        { id: 'act:tapeHold', name: 'Hold tape', type: 'action', command: 'room.tape.hold', shown: '' },
-        { id: 'act:tapeBack', name: 'Backwards', type: 'action', command: 'room.tape.back', shown: '' },
-        { id: 'act:tapeClear', name: 'Clear tape', type: 'action', command: 'room.tape.clear', shown: '' },
+        { id: 'act:tapeRec', name: msg('hud-record-tape'), type: 'action', command: 'room.tape.record', shown: '' },
+        { id: 'act:tapeRun', name: msg('hud-run-stop'), type: 'action', command: 'room.tape.run', shown: '' },
+        { id: 'act:tapeDub', name: msg('hud-overdub'), type: 'action', command: 'room.tape.dub', shown: '' },
+        { id: 'act:tapeHold', name: msg('hud-hold-tape'), type: 'action', command: 'room.tape.hold', shown: '' },
+        { id: 'act:tapeBack', name: msg('hud-backwards'), type: 'action', command: 'room.tape.back', shown: '' },
+        { id: 'act:tapeClear', name: msg('hud-clear-tape'), type: 'action', command: 'room.tape.clear', shown: '' },
       ],
     });
   }
@@ -297,13 +298,18 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     inserts.sort((a, b) => a.cell - b.cell);
     /** @type {HudPanelControl[]} */
     const fxItems = [];
+    /** @type {Record<string, string>} */
+    const LABGRID_KIND = {
+      none: 'labgrid-none', all: 'labgrid-all', lows: 'labgrid-lows', highs: 'labgrid-highs',
+      loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed', listens: 'labgrid-listens',
+    };
     for (const u of inserts) {
       fxItems.push({
         id: `ins:byp:${fxTrack}:${u.slot}`,
         fxTrack,
         fxSlot: u.slot,
         name: (u.cell+1)+' '+niceTitle(u.type)+grid.joins.filter(j=>j.from===u.cell)
-          .map(j=>' → '+(j.to+1)+(j.kind==='all'?'':' · '+(root.S88L10n?.t('labgrid-'+j.kind)||j.kind))).join(''),
+          .map(j=>{ const lk = Object.hasOwn(LABGRID_KIND, j.kind) ? LABGRID_KIND[j.kind] : ''; return ' \u2192 '+(j.to+1)+(j.kind==='all'?'':' \u00b7 '+(lk?root.S88L10n?.t(lk):j.kind)); }).join(''),
         type: 'switch',
         value: u.on ? 100 : 0,
         def: 100,
@@ -316,7 +322,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         id: `ins:rem:${fxTrack}:${u.slot}`,
         fxTrack,
         fxSlot: u.slot,
-        name: 'Take ' + niceTitle(u.type).toLowerCase(),
+        name: msg('hud-take-item', { name: niceTitle(u.type).toLowerCase() }),
         type: 'action',
         command: 'insert.remove',
         shown: '',
@@ -333,7 +339,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         id: `ins:add:${fxTrack}`,
         fxTrack,
         labTypes: labs,
-        name: 'Add effect',
+        name: msg('hud-add-effect'),
         type: 'choice',
         lever: false,
         value: -1,
@@ -345,16 +351,16 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         command: 'insert.add',
       });
     }
-    fxItems.push({ id: 'act:rack', fxTrack, name: 'Open rack', type: 'action', command: 'room.menu', shown: '' });
-    groups.push({ title: 'Effects', items: fxItems });
+    fxItems.push({ id: 'act:rack', fxTrack, name: msg('hud-open-rack'), type: 'action', command: 'room.menu', shown: '' });
+    groups.push({ title: msg('hud-effects'), items: fxItems });
   }
 
   // Water: Pour water (and Dry room if water currently lies on the floor)
   if (!T?.plain?.(k.id)) {
     /** @type {HudPanelControl[]} */
-    const waterItems = [{ id: 'act:pour', name: 'Pour water', type: 'action', command: 'room.pour', shown: '' }];
-    if (tbl?.pour) waterItems.push({ id: 'act:dry', name: 'Dry room', type: 'action', command: 'room.pour', shown: '' });
-    groups.push({ title: 'Water', items: waterItems });
+    const waterItems = [{ id: 'act:pour', name: msg('hud-pour-water'), type: 'action', command: 'room.pour', shown: '' }];
+    if (tbl?.pour) waterItems.push({ id: 'act:dry', name: msg('hud-dry-room'), type: 'action', command: 'room.pour', shown: '' });
+    groups.push({ title: msg('hud-water'), items: waterItems });
   }
 
   const totalControls = groups.reduce((acc, g) => acc + g.items.length, 0);
@@ -370,6 +376,9 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     slot: thingState?.slot ?? 0,
     kind: k.id,
     title: niceTitle(rawTitle),
+    ...(standTracks.length && (root.parent || root).S88Instruments ? {
+      chooseInstrument: root.S88L10n.t('instruments-button', { name: niceTitle(rawTitle) })
+    } : {}),
     about: k.about || '',
     main: k.main || '',
     wears: Boolean(k.wears),
@@ -399,7 +408,7 @@ function controlOf(d, value, fmt, filmList) {
   /** @type {readonly HudMark[] | null} */
   let marks = /** @type {readonly HudMark[] | null} */ (/** @type {unknown} */ (d.marks || null));
   if (d.id === 'AIM' && filmList) {
-    marks = [[0,root.S88L10n.t('optics-straight')], ...filmList.map(q =>
+    marks = [[0, root.S88L10n?.t('optics-straight') || ''], ...filmList.map(q =>
       /** @type {HudMark} */ ([((q.slot ?? 0)+1)*100/64,q.name || '']))];
   }
   if (d.id === 'SHOWS' && Array.isArray(filmList) && filmList.length) {
@@ -488,7 +497,7 @@ function layout(spec, viewport, pageIndex = 0) {
    * @param {string} command
    */
   const addHeadBtn = (id, label, command) => {
-    const bw = Math.max(MIN_TARGET, id === 'close' ? MIN_TARGET : Math.min(88, Math.max(MIN_TARGET, label.length * 9 + 18)));
+    const bw = Math.max(MIN_TARGET, id === 'close' || spec.chooseInstrument && plateW < 380 ? MIN_TARGET : Math.min(88, Math.max(MIN_TARGET, label.length * 9 + 18)));
     rx -= bw;
     headButtons.push({ id, label, command, x: rx, y: 0, w: bw, h: HEAD_H });
     rx -= 4;
@@ -496,7 +505,11 @@ function layout(spec, viewport, pageIndex = 0) {
   addHeadBtn('close', 'Close', 'room.adjust');
   if (spec.hurts) addHeadBtn('mend', 'Mend', 'room.mend');
   if (spec.presets.length) addHeadBtn('preset', 'Preset', spec.kind === 'scope' ? 'scope.preset' : 'room.preset');
-  const dragRect = { x: pad, y: 0, w: Math.max(MIN_TARGET, rx - pad), h: HEAD_H };
+  const dragRect = { x: pad, y: 0, w: spec.chooseInstrument ? MIN_TARGET : Math.max(MIN_TARGET, rx - pad), h: HEAD_H };
+  if (spec.chooseInstrument) {
+    const x = pad + MIN_TARGET + 4;
+    headButtons.unshift({ id: 'instrument', label: spec.chooseInstrument, command: 'track.instrument', x, y: 0, w: rx - x, h: HEAD_H });
+  }
 
   const cols = landscapePhone ? (spec.totalControls > 1 ? 2 : 1) : (!phone && spec.totalControls > 6 ? 2 : 1);
   const colW = Math.floor((plateW - pad * 2 - (cols - 1) * gap) / cols);
@@ -709,9 +722,9 @@ function layout(spec, viewport, pageIndex = 0) {
       const pg = placedPages[page];
       const curTitle = shortGroupLabel(pg?.firstGroup || '') || 'Controls';
       tabs.push(
-        { index: Math.max(0, page - 1), active: false, label: '‹ Prev', x: pad, y: HEAD_H + pad, w: btnW, h: TAB_H },
+        { index: Math.max(0, page - 1), active: false, label: msg('hud-prev'), x: pad, y: HEAD_H + pad, w: btnW, h: TAB_H },
         { index: page, active: true, label: `${curTitle} (${page + 1}/${n})`, groups: pg?.groups || [], x: pad + btnW + gap, y: HEAD_H + pad, w: midW, h: TAB_H },
-        { index: Math.min(n - 1, page + 1), active: false, label: 'Next ›', x: pad + btnW + gap + midW + gap, y: HEAD_H + pad, w: btnW, h: TAB_H },
+        { index: Math.min(n - 1, page + 1), active: false, label: msg('hud-next'), x: pad + btnW + gap + midW + gap, y: HEAD_H + pad, w: btnW, h: TAB_H },
       );
     }
   }
@@ -832,10 +845,28 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   ctx.textAlign = 'left';
   ctx.fillStyle = pal.plateInk;
   ctx.font = `700 16px ${L.FONT_FAMILY}`;
-  L.fitText(ctx, spec.title, lay.dragRect.x + 6, HEAD_H * 0.52, lay.dragRect.w - 12);
+  const drag = lay.dragRect;
+  if (spec.chooseInstrument) {
+    for (const y of [16, 22, 28]) ctx.fillRect(drag.x + 12, y, 20, 2);
+  } else L.fitText(ctx, spec.title, drag.x + 6, HEAD_H * 0.52, drag.w - 12);
 
   // Header buttons
   for (const b of lay.headButtons) {
+    if (b.id === 'instrument') {
+      const focused = uiState.focusId === 'head:instrument';
+      ctx.strokeStyle = focused ? pal.plateBlue : pal.plateInk;
+      ctx.lineWidth = focused ? 3 : 1;
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      // Three ivory keys and two black keys, with a separate down mark.
+      ctx.strokeRect(b.x + 5, 13, 18, 18);
+      for (const x of [b.x + 11, b.x + 17]) {
+        ctx.fillRect(x - 2, 13, 4, 10);
+        ctx.fillRect(x, 23, 1, 8);
+      }
+      ctx.fillText('\u2304', b.x + b.w - 15, HEAD_H / 2);
+      L.fitText(ctx, spec.title, b.x + 28, HEAD_H * 0.52, b.w - 46);
+      continue;
+    }
     const bx = b.x, by = b.y + 6, bw = b.w, bh = b.h - 12;
     const focused = uiState.focusId === 'head:' + b.id;
     ctx.fillStyle = b.id === 'close' ? 'rgba(20,21,24,0.10)' : 'rgba(22,73,164,0.12)';

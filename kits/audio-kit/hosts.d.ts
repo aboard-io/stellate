@@ -1,7 +1,7 @@
 import type { Hz, Input, SampleFrame } from '../shared/units.js';
 
 /** Audio backend identifier. */
-export type AudioHostKind = 'web-worklet' | 'native-juce' | 'node-headless' | 'mock';
+export type AudioHostKind = 'web-worklet' | 'native-juce' | 'node-headless' | 'wasm-offline' | 'mock';
 /** Optional banks for the headless engine. */
 export type AudioBankName = 'samples' | 'tables' | 'gm';
 
@@ -66,8 +66,10 @@ export interface NodeHeadlessHostOptions {
 }
 
 /** Node headless AudioHost with guaranteed offline rendering and status inspection. */
-export interface NodeHeadlessAudioHost extends AudioHost {
-  readonly kind: 'node-headless';
+export type NodeHeadlessAudioHost = OfflineAudioHost<'node-headless'>;
+/** An audio host that renders offline through WebAssembly or headless Node. */
+export interface OfflineAudioHost<K extends 'wasm-offline'|'node-headless'> extends AudioHost {
+  readonly kind: K;
   readonly banksLoaded: readonly AudioBankName[];
   callSync(cmd: string, ...args: readonly unknown[]): unknown;
   status(tape?: boolean | number): AudioHostStatus;
@@ -124,3 +126,22 @@ export interface MockAudioHost extends AudioHost {
 
 /** Record calls in memory. Running the mock produces a 440 Hz test tone. */
 export declare function createMockHost(handlers?: MockHostHandlers, opts?: MockHostOptions): MockAudioHost;
+
+/** Exports of a Stellate WASM instance. Use a fresh instance per host. */
+export interface WasmModule {
+  _s88_init(sr: number, bs: number): void;
+  _s88_call(cmd: number, args: number): number;
+  _s88_status(tape: number): number;
+  _s88_midi(off: number, s: number, d1: number, d2: number): void;
+  _s88_process(n: number): void;
+  _s88_out_left(): number;
+  _s88_out_right(): number;
+  _malloc(n: number): number;
+  _free(p: number): void;
+  lengthBytesUTF8(s: string): number;
+  stringToUTF8(s: string, p: number, n: number): void;
+  UTF8ToString(p: number): string;
+  HEAPF32: Float32Array;
+}
+/** Initialize a worker-local engine, 8000–192000 Hz and 1–2048 frames per block. */
+export function createOfflineHost(mod:WasmModule,sampleRate?:number,blockSize?:number):OfflineAudioHost<"wasm-offline">;

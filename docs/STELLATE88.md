@@ -119,7 +119,7 @@ Choose a chapter by subject, or jump to the [numbered index](#by-number).
 | Page | What is on it |
 | --- | --- |
 | [The song](machine/song.md) | tracks, patterns, mangles, scenes, chords, modulation, tuning, memory |
-| [Voices and sound](machine/voices.md) | operators, filters and instruments |
+| [Voices and sound](machine/voices.md) | operators, filters and [the eight controls by kind](machine/voices.md#eight-controls-on-a-sound) |
 | [Singing and samples](machine/singing-and-samples.md) | the singers, samples, wave cubes, kits |
 | [Effects and the mix](machine/mix.md) | inserts, buses, the desk, the master |
 | [Microcode](machine/microcode.md) | the programs that effects and mangles are made of |

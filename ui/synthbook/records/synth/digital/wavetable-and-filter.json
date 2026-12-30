@@ -2,7 +2,7 @@
   "id": "synth/digital/wavetable-and-filter",
   "title": "Wavetable + filter",
   "sentence": "A stack of small drawn waves, read through from front to back, and an old filter to calm them.",
-  "sound": "page:ppg",
+  "sound": "page:wavetable",
   "chain": {
     "makes": "A table of single waves, held in eight bits. A pointer says which one is heard, and the pointer moves.",
     "shapes": "An analog filter with an envelope.",

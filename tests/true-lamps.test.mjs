@@ -236,7 +236,7 @@ test('Spindrift measures a 440 Hz sine on the master scope and the engine tap', 
   for (const rate of [44100, 48000]) for (const tap of [false, true]) {
     const hz = tap ? rate / 4 : rate;
     const sine = Float32Array.from({ length: 2048 }, (_, i) => Math.sin(i * 880 * Math.PI / hz));
-    w.S88Web = { masterScope: () => sine, context: () => ({ sampleRate: rate }) };
+    w.S88Plain = { _audio: { masterScope: () => sine, context: () => ({ sampleRate: rate }) } };
     w.S88.activity = [[1]];
     w.S88.sampleRate = () => rate;
     w.S88.watch = (at, kind, fn) => { fn({ live: tap, wave: sine }); return () => {}; };

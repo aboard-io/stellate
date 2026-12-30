@@ -4,7 +4,7 @@
 const msg = (root.S88L10n || /** @type {{ t(id: string): string }} */ (require('../lib/l10n/' + 'index.js'))).t; // (in two parts so that the type check of stellate.js does not follow it)
 const STYLES = {
 bassline: {
-  '808': { get about() { return msg('bass-style-808'); }, notes: [2, 5], offbeat: 55, rhythms: [[0, 6, 10], [0, 3, 10], [0, 7, 10, 14], [0, 10, 11], [0, 3, 6, 11]], tones: { root: 8, octave: 2, low_seventh: 1, fifth: 1, third: 1 }, held: 95, kick: 85, phrases: { aaab: 2, abac: 2 } },
+  subkick: { get about() { return msg('bass-style-subkick'); }, notes: [2, 5], offbeat: 55, rhythms: [[0, 6, 10], [0, 3, 10], [0, 7, 10, 14], [0, 10, 11], [0, 3, 6, 11]], tones: { root: 8, octave: 2, low_seventh: 1, fifth: 1, third: 1 }, held: 95, kick: 85, phrases: { aaab: 2, abac: 2 } },
   song: { get about() { return msg('bass-style-song'); }, notes: [3, 5], rhythms: [[0, 6, 8], [0, 3, 8, 14], [0, 6, 8, 14], [0, 8, 11]], steps: 25 },
   'rock eighths': { get about() { return msg('bass-style-rock-eighths'); }, by: { figure: 3, roots: 2 }, rhythms: [[0, 2, 4, 6, 8, 10, 12, 14]], change: 15, repeats: 75, steps: 12, held: 85, tones: { root: 8, fifth: 2, octave: 1, seventh: 1 }, kick: 0 },
   'punk eighths': { get about() { return msg('bass-style-punk-eighths'); }, by: 'roots', rhythms: [[0, 2, 4, 6, 8, 10, 12, 14]], change: 5, held: 75, kick: 0, chorus: 'same' },

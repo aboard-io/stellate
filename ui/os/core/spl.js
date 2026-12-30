@@ -99,7 +99,7 @@
         while (j < s.length && s[j] !== '"') {
           textSize(line, litBuf.length + 1);
           const ch = s[j];
-          if (ch === '\\' && j + 1 < s.length) { const e = s[j + 1]; litBuf += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; continue; }
+          if (ch === '\\' && j + 1 < s.length) { const e = s[j + 1]; litBuf += e === 'n' ? '\n' : e === 'r' ? '\r' : e === 't' ? '\t' : e; j += 2; continue; }
           if (ch === '{') {
             if (s[j + 1] === '{') { litBuf += '{'; j += 2; continue; }
             flush();
@@ -127,7 +127,7 @@
       }
       if (cc === 34) { // (a "string")
         let j = i + 1, v = '';
-        while (j < s.length && s[j] !== '"') { textSize(line, v.length + 1); if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
+        while (j < s.length && s[j] !== '"') { textSize(line, v.length + 1); if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 'r' ? '\r' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
         if (j >= s.length) err('Add " at the end of the text.'); out.push({ t: 'str', v }); i = j + 1; continue;
       }
       if (kind === 1 || (cc === 46 && i + 1 < s.length && CK[s.charCodeAt(i + 1)] === 1)) { // (a number: 4, 2.5, .5, 1e3)
@@ -2921,4 +2921,5 @@
   }
 
   window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  if (window.S88Ops) window.S88Ops._spl = window.S88Spl;
 })();

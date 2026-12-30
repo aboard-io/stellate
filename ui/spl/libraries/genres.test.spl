@@ -122,8 +122,8 @@ test "a chair's colour, and what moves it"
   colour(2, "CHOR", 40, 60, 10, 20, 30, "WOB", 50, "4", 15)
   let row = genre_draft().colour[2]
   expect row is ["CHOR", 40, 60, 10, 20, 30, "WOB", 50, "4", 15]
-  motion_insert(2, "FILTER", 20, 90)
-  expect str(genre_draft()) has "FILTER"
+  motion_insert(2, "FREQLAB", 20, 90)
+  expect str(genre_draft()) has "FREQLAB"
   expect genre_draft() is not before
 end
 

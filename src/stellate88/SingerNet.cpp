@@ -18,6 +18,8 @@ struct Shelf {
     std::mutex one;
     std::weak_ptr<const Card> kept[SINGERS];
     uint64_t mark[SINGERS] = {};                   // of the bytes of the last of each
+    uint64_t used[SINGERS] = {};                   // LRU access stamp for unused-card eviction
+    uint64_t stamp = 0;
 };
 Shelf& shelf() { static Shelf s; return s; }
 uint64_t markOf(const uint8_t* p, size_t n) {
@@ -192,7 +194,36 @@ void prepareNet() { waves(); smooth(); }
 std::shared_ptr<const Card> card(Who who) {
     Shelf& s = shelf();
     const std::lock_guard<std::mutex> lock(s.one);
-    return s.kept[who].lock();
+    auto held = s.kept[who].lock();
+    if (held) s.used[who] = ++s.stamp;
+    else { s.kept[who].reset(); s.mark[who] = 0; s.used[who] = 0; }
+    return held;
+}
+// Evict expired and least-recently-used unused singer cards from Shelf::kept, keeping at most keepUnused unused entries.
+int evictUnusedCards(uint32_t inUseMask, int keepUnused) {
+    Shelf& s = shelf();
+    const std::lock_guard<std::mutex> lock(s.one);
+    int evicted = 0;
+    int unused[SINGERS];
+    int nUnused = 0;
+    for (int k = 0; k < SINGERS; ++k) {
+        if (s.kept[k].expired()) {
+            if (s.mark[k] || s.used[k]) { s.kept[k].reset(); s.mark[k] = 0; s.used[k] = 0; }
+            continue;
+        }
+        if (!(inUseMask & (1u << uint32_t(k)))) unused[nUnused++] = k;
+    }
+    const int keep = std::max(0, keepUnused);
+    if (nUnused <= keep) return evicted;
+    std::sort(unused, unused + nUnused, [&](int a, int b) { return s.used[a] < s.used[b]; });
+    for (int i = 0; i < nUnused - keep; ++i) {
+        const int k = unused[i];
+        s.kept[k].reset();
+        s.mark[k] = 0;
+        s.used[k] = 0;
+        ++evicted;
+    }
+    return evicted;
 }
 std::shared_ptr<const Card> loadCard(const uint8_t* data, size_t size, int expected) {
     if (!Card::is(data, size)) return {};
@@ -200,7 +231,7 @@ std::shared_ptr<const Card> loadCard(const uint8_t* data, size_t size, int expec
     const std::lock_guard<std::mutex> lock(s.one);
     const uint64_t mark = markOf(data, size);
     for (int k = 0; k < SINGERS; ++k) if (s.mark[k] == mark && (expected < 0 || expected == k))
-        if (auto held = s.kept[k].lock()) return held;
+        if (auto held = s.kept[k].lock()) { s.used[k] = ++s.stamp; return held; }
     auto c = std::make_shared<Card>();
     if (!c->load(data, size) || (expected >= 0 && c->who != expected)) return {};
     prepareNet();
@@ -217,6 +248,7 @@ std::shared_ptr<const Card> loadCard(const uint8_t* data, size_t size, int expec
     }
     s.mark[c->who] = mark;
     s.kept[c->who] = c;
+    s.used[c->who] = ++s.stamp;
     return c;
 }
 

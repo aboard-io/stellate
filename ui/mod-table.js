@@ -14,7 +14,7 @@
 (function (W) {
 'use strict';
 const LFOS = [2, 3, 12, 13], OTHERS = [1, 9, 5, 6, 7, 15, 8, 30]; // (the envelopes, how it is played, chance, and the Fourth Hand's rod)
-const M = () => W.S88, A = () => W.S88App, msg = (...a) => W.S88L10n.t(...a);
+const M = () => W.S88, A = () => W.S88App, msg = W.S88L10n.t;
 const lfo = src => LFOS.indexOf(src);
 // A source can drive the route or scale it. A silent assignment stays editable.
 const uses = (r, src) => !!(r?.src && r.amt && (r.src === src || r.via === src) && M().destId(r.dst) !== 'OFF');

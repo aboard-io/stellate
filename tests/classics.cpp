@@ -284,9 +284,9 @@ void orrery() {
 }
 void boom() {
     const char* const R = "the maker's table";
-    { const Wave x = drum(DR_KICK808); near("boom kick, its pitch in the fourth cycle, Hz", cycle(x, 3), 53, .1, "48 to 58 in the paper, 56 in the table"); check(cycle(x, 0) > cycle(x, 12), "boom kick, its pitch falls as it dies, Hz", cycle(x, 0) - cycle(x, 12), "over 0"); near("boom kick, decay in the middle, ms", t20(x), 300, .15, R); }
-    near("boom kick, shortest decay, ms", t20(drum(DR_KICK808, 0, .165)), 50, .3, R); near("boom kick, longest decay, ms", t20(drum(DR_KICK808, 0, 2.7)), 800, .15, R);
-    { const Wave x = drum(DR_SNARE808); near("boom snare, decay, ms", t20(x), 60, .25, R); near("boom snare, its low resonator, Hz", loudest(x, 0, .1, 120, 260), 176, .05, "173, from the changed parts"); near("boom snare, its high resonator, Hz", loudest(x, 0, .1, 280, 420), 336, .05, "336, from the changed parts"); }
+    { const Wave x = drum(DR_BOOM_KICK); near("boom kick, its pitch in the fourth cycle, Hz", cycle(x, 3), 53, .1, "48 to 58 in the paper, 56 in the table"); check(cycle(x, 0) > cycle(x, 12), "boom kick, its pitch falls as it dies, Hz", cycle(x, 0) - cycle(x, 12), "over 0"); near("boom kick, decay in the middle, ms", t20(x), 300, .15, R); }
+    near("boom kick, shortest decay, ms", t20(drum(DR_BOOM_KICK, 0, .165)), 50, .3, R); near("boom kick, longest decay, ms", t20(drum(DR_BOOM_KICK, 0, 2.7)), 800, .15, R);
+    { const Wave x = drum(DR_BOOM_SNARE); near("boom snare, decay, ms", t20(x), 60, .25, R); near("boom snare, its low resonator, Hz", loudest(x, 0, .1, 120, 260), 176, .05, "173, from the changed parts"); near("boom snare, its high resonator, Hz", loudest(x, 0, .1, 280, 420), 336, .05, "336, from the changed parts"); }
     const struct { const char* name; int model; double hz, ms; } drums[] = { { "low tom", DR_TOM, 90, 200 }, { "middle tom", DR_TOM, 135, 130 }, { "high tom", DR_TOM, 185, 100 }, { "low conga", DR_CONGA, 185, 180 }, { "middle conga", DR_CONGA, 280, 100 }, { "high conga", DR_CONGA, 400, 80 } };
     for (const auto& d : drums) { const Wave x = drum(d.model, 0, 1, .5, d.hz / (d.model == DR_TOM ? 120 : 280)); const std::string n = std::string("boom ") + d.name; near((n + ", pitch as it dies, Hz").c_str(), loudest(x, .06, .16, d.hz * .8, d.hz * 1.25), d.hz, .07, R); near((n + ", decay, ms").c_str(), t20(x), d.ms, .25, R); }
     near("boom claves, Hz", loudest(drum(DR_CLAVES), 0, .06, 2000, 3000), 2500, .02, R); near("boom claves, decay, ms", t20(drum(DR_CLAVES), .002), 25, .25, R);
@@ -299,11 +299,11 @@ void boom() {
     check(share(drum(DR_CLOSEDHAT), 5000, 20000) > .9, "boom closed hat, its share over 5 kHz", share(drum(DR_CLOSEDHAT), 5000, 20000), "over .9");
 }
 void club() {
-    { const Wave x = drum(DR_KICK909); const double want[] = { 155, 117, 88, 61, 50 }; double off = 0; for (int i = 0; i < 5; ++i) off = std::max(off, std::fabs(cycle(x, i) / want[i] - 1)); check(off < .16, "club kick, its first five cycles against the maker's trace, worst", off, "within .15, as well as the trace can be read");
+    { const Wave x = drum(DR_CLUB_KICK); const double want[] = { 155, 117, 88, 61, 50 }; double off = 0; for (int i = 0; i < 5; ++i) off = std::max(off, std::fabs(cycle(x, i) / want[i] - 1)); check(off < .16, "club kick, its first five cycles against the maker's trace, worst", off, "within .15, as well as the trace can be read");
       near("club kick, where it settles, Hz", cycle(x, 9), 52, .04, "49 to 55 on real ones"); near("club kick, held before it falls, s", [&] { double a = 0; while (rms(x, a, a + .02) > .7 * rms(x, .03, .05)) a += .001; return a; }(), .08, .4, "50 to 80 ms"); }
-    { const Wave x = drum(DR_TOM909); near("club tom, second oscillator over the first", loudest(x, .08, .25, 155, 210) / loudest(x, .08, .25, 105, 140), 1.49, .04, "1.47 to 1.5"); }
-    { const Wave x = drum(DR_RIM909); near("club rim, middle resonator, Hz", loudest(x, 0, .04, 400, 620), 495, .06, "from its parts"); near("club rim, length, ms", t20(x, .002), 15, .4, "15 to 18 on the trace"); }
-    near("club closed hat, ms", t20(drum(DR_HAT909)), 80, .25, "80 on the trace"); check(t20(drum(DR_OPEN909)) > 300 && t20(drum(DR_OPEN909)) < 620, "club open hat, ms", t20(drum(DR_OPEN909)), "600 seen on the trace, so less to a tenth");
+    { const Wave x = drum(DR_CLUB_TOM); near("club tom, second oscillator over the first", loudest(x, .08, .25, 155, 210) / loudest(x, .08, .25, 105, 140), 1.49, .04, "1.47 to 1.5"); }
+    { const Wave x = drum(DR_CLUB_RIM); near("club rim, middle resonator, Hz", loudest(x, 0, .04, 400, 620), 495, .06, "from its parts"); near("club rim, length, ms", t20(x, .002), 15, .4, "15 to 18 on the trace"); }
+    near("club closed hat, ms", t20(drum(DR_CLUB_HAT)), 80, .25, "80 on the trace"); check(t20(drum(DR_CLUB_OPEN)) > 300 && t20(drum(DR_CLUB_OPEN)) < 620, "club open hat, ms", t20(drum(DR_CLUB_OPEN)), "600 seen on the trace, so less to a tenth");
     { bool same = true; const Wave a = drum(DR_CRASH), b = drum(DR_CRASH); for (size_t i = 0; i < a.size(); ++i) same &= a[i] == b[i]; check(same, "club crash, the same twice", same, "1"); }
 }
 // CHANDELIER: six voices of three oscillators into a ladder. What is wanted is its own law or the published behaviour of the 1982 machine

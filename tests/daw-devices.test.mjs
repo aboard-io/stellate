@@ -3,10 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parse, list } from 'postcss';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as instruments from '../kits/instrument-kit/spec.mjs';
 import { glass } from './gestures/glass.mjs';
 
 /**
- * @typedef {{ id: string }} Card
+ * @typedef {{ id: string, acts?: (HTMLElement | false | null | undefined)[], actsW?: number }} Card
  * @typedef {{
  *   S88Plain: { h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs?: object): HTMLElementTagNameMap[K] },
  *   S88ModelLab: { face(): HTMLElement },
@@ -40,27 +41,33 @@ test('the guides point to Looplab and the Room instead of the removed card', () 
   assert.equal(existsSync('ui/docs/img/live-looper.png'), false);
 });
 
-const locale = { t: String, number: String };
+const locale = { t: String, number: String, fromKey:String };
 
-/** @param {number} innerWidth */
-function arrange(innerWidth) {
+/** @param {number} innerWidth @param {boolean} [primary] @param {{ drumPlug?: boolean }} [opts] */
+function arrange(innerWidth, primary=false, opts={}) {
   const tracks = [
-    { mode: 3, name: 'Drums' },
+    { mode: 3, name: 'Drums', kit:[{ops:[{type:'DRUM'}]}] },
     { mode: 0, name: 'Keys', patch: { instrument: { id: 'piano', controls: {} } } },
-    { mode: 0, name: 'Synth', patch: {} },
+    { mode: 0, name: 'Synth', patch: { ops: [{ type: 'OSC' }] } },
     { mode: 4, name: 'Audio', clips: [{media:'sample'}] },
     { mode: 4, name: 'Empty' },
-    { mode: 0, name: 'Singer', patch: {} },
+    { mode: 0, name: 'Singer', patch: {ops:[{type:'VOICE',engine:6}]} },
   ];
-  const U = { t: 0, open: new Set() };
+  /** @type {{ t: number, pad: number, open: Set<string>, wide?: boolean }} */
+  const U = { t: 0, pad:0, open: new Set() };
+  /** @type {Card[]} */
+  let laid = [];
   let into = -1, synced = 0;
   const page = glass(['ui/kit/plain.js', 'ui/daw-devices.js', 'ui/daw-playing.js'], {
-    innerWidth, S88: { song: { tracks }, whos: () => tracks.map((_, id) => ({ id })), octave: () => null,
+    innerWidth, S88InstrumentKit:primary ? instruments : undefined, S88: { song: { tracks }, whos: () => tracks.map((_, id) => ({ id })), octave: () => null,
       get looper() { throw new Error('The instrument read the looper'); } },
     S88App: {}, S88C: {}, S88L10n: locale, S88MusicLabels: { noteName: String },
-    S88DawTracks: {}, S88DawMixing: () => ({}), S88DawVoice: { singing: () => U.t === 5 },
+    S88DawTracks: {}, S88DawMixing: () => ({}), S88DawVoice: { singing: () => U.t === 5, items: () => [] },
     S88DawSinger: { panel: () => [{ id: 'singer' }] },
-    S88DawRacks: () => ({ card: () => null }), S88SynthIcons: { of: () => ({}) },
+    S88DawRacks: () => ({
+      card: (/** @type {number} */ t, /** @type {{ acts?: (HTMLElement | false | null | undefined)[] }} */ o) =>
+        opts.drumPlug && t === 0 ? { id: 'plug0', acts: o?.acts || [] } : null,
+    }), S88SynthIcons: { of: () => ({}) },
     S88Doc: {}, S88Controls: {}, S88InstrumentSpecs: { piano: {} },
   });
   const { win, root } = page;
@@ -70,19 +77,55 @@ function arrange(innerWidth) {
   const g = {
     U, TR: { midiInto: () => into, midiTo: () => h('button', { class: 'midito' }) },
     Z: { instrument: () => [], lamp() {}, LIGHT: {} }, nice: String, tint() {}, color: () => 'red',
-    homeNote: () => 60, paint() {}, soundCards: () => U.t === 0 ? [{id:'pads'}, {id:'pad0'}] : [{id:'audio'}],
+    K:()=>h('div'), homeNote: () => 60, paint() { dock.draw(root); }, soundCards: () => U.t === 0 ? [{id:'pads'}, {id:'pad0'}] : U.t === 2 ? [{id:'deep-op'}, {id:'deep-filter'}] : [{id:'audio'}],
     D: {
       /** @param {HTMLElement} body @param {Card[]} list */
       lay(body, list) {
+        laid = list.slice();
         for (const q of list) body.append(h('div', { 'data-card': q.id }));
       } },
   };
   const dock = win.S88DawDevices(g);
-  return { root, U, tracks, create: h, route() { into = 1; }, synced: () => synced,
+  return { root, U, tracks, create: h, route() { into = 1; }, synced: () => synced, cards: () => laid,
     draw: () => dock.draw(root), playing: () => win.S88DawRecord.cards(g).map(q => q.id) };
 }
 
 for (const width of [390, 1360]) {
+  test('the primary panel keeps the pads and singer beside it, omits deep cards, and guards phone actions at '+width,()=>{
+    const {root,U,draw,cards}=arrange(width,true);
+    draw();
+    assert.ok(root.querySelector('[data-card=primary0]'));
+    assert.ok(root.querySelector('[data-card=pads]'));
+    const p0 = cards().find(c => c.id === 'primary0');
+    assert.ok(p0);
+    const keys0 = (p0.acts || []).flatMap(el => (el && typeof el === 'object' && 'dataset' in el ? [el.dataset.k] : []));
+    assert.equal(keys0.includes('instrument.menu'), true);
+    assert.equal(keys0.includes('all'), true);
+    assert.equal(keys0.includes('sound'), width > 820);
+    assert.equal(p0.actsW, width <= 820 ? 130 : 190);
+    U.t=2;
+    draw();
+    assert.deepEqual(Array.from(cards().map(c => c.id)), ['primary2']);
+    U.t=5;
+    draw();
+    assert.ok(root.querySelector('[data-card=primary5]'));
+    assert.ok(root.querySelector('[data-card=singer]'));
+  });
+
+  test('drum machine wide view keeps the All button to return to compact view at ' + width, () => {
+    const { U, draw, cards } = arrange(width, true, { drumPlug: true });
+    U.t = 0;
+    U.wide = true;
+    draw();
+    const plug = cards().find(c => c.id === 'plug0');
+    assert.ok(plug);
+    const allBtn = (plug.acts || []).find(el => el && el.dataset.k === 'all');
+    assert.ok(allBtn, 'drum machine wide view must include an All button back');
+    allBtn.click();
+    assert.equal(U.wide, false);
+    assert.ok(cards().some(c => c.id === 'primary0'));
+  });
+
   test('no instrument, kit, audio track or singer opens a looper at ' + width, () => {
     const { root, U, tracks, draw, playing } = arrange(width);
     const expected = ['[data-card=pads]', 'article', '[data-card=device2]', '[data-card=audio]', '[data-card=audio]', '[data-card=singer]'];

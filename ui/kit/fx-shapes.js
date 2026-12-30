@@ -151,7 +151,7 @@ function view(face) {
   const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = face.sheet.lab ? root.S88Labs.shape(face) : SHAPES[kind](face);
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
-  let w = 0, ht = 0, was = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
+  let w = 0, ht = 0, was = '', wasBase = '', wasLive = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
   let levels = null, frozen = '', idle = '';
   const release = () => {
     if (tap) { tap.stop(); made.reset?.(); idle = ''; }
@@ -215,11 +215,32 @@ function view(face) {
     // (a small one is always the shape of the settings, still, with how loud it is before and after at its side)
     const side = face.small && w >= 120 ? METERS : 0, now = made.look(w - side, ht, face.small ? '' : word, track);
     if (face.small) now.word = !word ? 'settings' : word === 'live' && levels && Math.max(...levels) < -60 ? 'settings' : word;
-    if (side) now.html += meters(w, ht, word && levels);
-    if (now.html !== was) {
-      was = now.html;
-      art.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}">${now.html}</svg>`;
+    const meterHtml = side ? meters(w, ht, word && levels) : '';
+    if (side) now.html += meterHtml;
+    /** @param {string} inner */
+    const setSvg = inner => {
+      art.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}">${inner}</svg>`;
       if (face.sheet.lab) el.closest('.lab')?.light?.();
+    };
+    if (now.base != null) {
+      const liveHtml = (now.live || '') + meterHtml;
+      const baseKey = w + 'x' + ht + '\0' + now.base;
+      const svg = art.firstElementChild;
+      if (!svg || wasBase !== baseKey) {
+        wasBase = baseKey;
+        wasLive = liveHtml;
+        was = now.html;
+        setSvg(`<g class="fs-base">${now.base}</g><g class="fs-live">${liveHtml}</g>`);
+      } else if (liveHtml !== wasLive) {
+        wasLive = liveHtml;
+        was = now.html;
+        const liveGroup = svg.querySelector('.fs-live');
+        if (liveGroup) liveGroup.innerHTML = liveHtml;
+      }
+    } else if (now.html !== was) {
+      was = now.html;
+      wasBase = wasLive = '';
+      setSvg(now.html);
     }
     for (const g of grips) {
       const at = now.at[g.role + g.k];
@@ -233,11 +254,12 @@ function view(face) {
     face.say?.(now.word, now.text, now.side, alerts);
   }
   made.mount?.(el);
-  const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
+  const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = wasBase = wasLive = ''; show(); });
   ro.observe(el);
-  const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, id: 'face.' + face.id, end() {
+  const end = () => {
     ended = true; made.stop?.(); ro.disconnect(); io?.disconnect(); doc.removeEventListener('visibilitychange', visibility); release();
-  } }) : { see: () => null, close() {} };
+  };
+  const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, id: 'face.' + face.id, end }) : { see: () => null, close: end };
   el.close = () => { track.close(); };
   el.show = () => show(true);
   return el;

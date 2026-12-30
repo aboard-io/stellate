@@ -117,15 +117,15 @@ function fail() {
   if (!box || !on) return false;
   if (failed) return true;
   failed = true; clearTimeout(quiet); box.classList.add('failed');
-  tell(/^http/.test(root.location.protocol) ? say('app-load-failed', 'STELLATE 88 couldn’t load. Check your connection.')
-      : say('app-load-broken', 'STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.'));
+  tell(/^http/.test(root.location.protocol) ? say('app-load-failed', 'Stellate couldn’t load. Check your connection.')
+      : say('app-load-broken', 'Stellate couldn’t load. If trying again doesn’t help, install it again.'));
   return true;
 }
 
 // ======================================================================= after that: a small line where the song's name is, or the room's
 /** which of the names is in sight: the room's, the one at the head of a phone's tracks, or the one in the bar */
 function where() {
-  if (root.S88Surface?.room) return 'room';
+  if (root.S88Rooms?.inRoom?.()) return 'room';
   const r = doc.querySelector('.rowtop .song')?.getBoundingClientRect();
   return r?.width && doc.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.rowtop .song') ? 'name' : 'bar';
 }

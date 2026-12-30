@@ -277,7 +277,7 @@ push(presets, entry({
   patch: model_voice("clav-keys"),
 }))
 
-# Its two pickups, its four tone switches and its mute, set for funk (docs/STRUCK.md, "The clavinet's parts")
+# Its two pickups, its four tone switches and its mute, set for funk (docs/STRUCK.md, "Parts of the electric clavichord")
 push(presets, patch({
   name: "Biting clav", cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
   about: "Both pickups with the warm switch up: thick, with an edge that bites when hit hard.",

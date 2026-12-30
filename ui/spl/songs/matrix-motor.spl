@@ -26,7 +26,6 @@ pattern("DRIVING", 16, kit(0, {K: "x...x...x...x...", S: "....x.......x...", H: 
 
 # ---- the line: rows A and B of the 1027, its clock on both envelopes
 let r = cabinet(1, 1, "MATRIX LINE", 84, [14, 6])
-patch.value key="gain" value=4.4
 let c = maincabinet(r)
 sequencewing(r, c)
 plainvoice(c, [c.osc1.saw, c.osc2.pulse])
@@ -47,6 +46,7 @@ turn("1006 FILTAMP", "i1", "amt", 0.9)
 shape("1003 ENVELOPES", 1, 2, 150, 0.3, 60)
 shape("1003 ENVELOPES", 2, 1, 110, 0, 60)
 play(r, 100)
+patch.value key="gain" value=4.4
 let held = []
 for root in [45, 45, 41, 43] as b
   held = held + [{s: b * 16, n: root, l: 8, v: 108}, {s: b * 16 + 8, n: root, l: 8, v: 104}]
@@ -55,7 +55,6 @@ pattern("LINE", 64, held)
 
 # ---- the chords, a source at a time
 r = cabinet(2, 0, "MATRIX STEPPER", 48, [22, 20])
-patch.value key="gain" value=5.7
 c = maincabinet(r)
 sequencewing(r, c)
 for l in [1, 2, 3, 9]
@@ -74,6 +73,7 @@ turn("1006 FILTAMP", "ladder", "res", 0.3)
 control(1, [c.env.env1, c.filt.acv1])
 shape("1003 ENVELOPES", 1, 3, 500, 1, 120)
 play(r, 200)
+patch.value key="gain" value=5.7
 track.pan track=2 value=20
 let cut = []
 for ch in [[57, 60, 64], [57, 60, 64], [57, 60, 65], [55, 59, 62]] as b
@@ -85,7 +85,6 @@ pattern("CUT", 64, cut)
 
 # ---- the tune
 r = cabinet(3, 1, "MATRIX BRASS", 75, [26, 26])
-patch.value key="gain" value=6.6
 c = maincabinet(r)
 plainvoice(c, [c.osc1.saw, c.osc2.saw])
 turn("1004 OSC 2", "fine", "v", 0.006)
@@ -95,6 +94,7 @@ turn("1006 FILTAMP", "ladder", "res", 0.2)
 shape("1003 ENVELOPES", 1, 25, 600, 0.8, 200)
 shape("1003 ENVELOPES", 2, 60, 500, 0.55, 180)
 play(r, 300)
+patch.value key="gain" value=6.6
 track.pan track=3 value=-12
 pattern("TUNE", 64, [{s: 0, n: 69, l: 6, v: 104}, {s: 6, n: 72, l: 2, v: 92}, {s: 8, n: 71, l: 8, v: 100}, {s: 20, n: 67, l: 4, v: 92}, {s: 24, n: 69, l: 8, v: 104},
   {s: 32, n: 65, l: 6, v: 100}, {s: 38, n: 69, l: 2, v: 92}, {s: 40, n: 72, l: 8, v: 108}, {s: 48, n: 71, l: 6, v: 104}, {s: 54, n: 67, l: 10, v: 96}])

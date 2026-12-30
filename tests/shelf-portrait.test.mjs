@@ -1,0 +1,219 @@
+// Run the photographer in Node. Replace the GPU and canvas with recorders,
+// keeping the real look, draw list, Room projection, wave bank and cube.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { Stand, T } from './table/drawn.mjs';
+import { inNode, photographs, read, UI } from '../tools/shelf_catalog.mjs';
+import { subject } from '../tools/shelf_subject.mjs';
+import { portrait } from '../tools/shelf_portrait.mjs';
+import { assembleRoom, instruments, readParts } from '../tools/instrument.mjs';
+
+const noop = () => {};
+class Bounds {
+  left = Infinity; right = -Infinity; top = Infinity; bottom = -Infinity;
+  /** @param {number} x @param {number} y */
+  point(x,y) {
+    this.left = Math.min(this.left,x); this.right = Math.max(this.right,x);
+    this.top = Math.min(this.top,y); this.bottom = Math.max(this.bottom,y);
+  }
+  /** @param {Bounds} b @param {number} x @param {number} y @param {number} scale */
+  include(b,x,y,scale) {
+    this.point(x + b.left*scale, y + b.top*scale);
+    this.point(x + b.right*scale, y + b.bottom*scale);
+  }
+}
+
+// The two composite SVGs contain polygon paths in nested viewBoxes.
+// Measure the ink, including the meet transform, not the outer rectangle.
+class Panel extends Bounds {
+  src = ''; width = 0; height = 0;
+  decode() {
+    const svg = read(this.src);
+    const [,w,h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/) || [];
+    this.width = Number(w); this.height = Number(h);
+    for (const [,tag='',body=''] of svg.matchAll(/<svg (x="[^>]+)>([\s\S]*?)<\/svg>/g)) {
+      const [x=0,y=0,w=0,h=0,,,vw=0,vh=0] = (tag.replace(/xmlns="[^"]*"/,'').match(/\d+/g) || []).map(Number);
+      const s = Math.min(w/vw,h/vh);
+      for (const [,path=''] of body.matchAll(/ d="([^"]+)"/g)) {
+        assert.match(path,/^[MZ\d ]+$/);
+        for (const [,a,b] of path.matchAll(/(\d+) (\d+)/g))
+          this.point(x+(w-vw*s)/2+s*Number(a),y+(h-vh*s)/2+s*Number(b));
+      }
+    }
+  }
+}
+
+let tile = new Bounds(), projected = new Bounds(), cube = new Bounds();
+let id = '', vertices = 0;
+const traces = new Set(), colors = new Set();
+/** @typedef {Array<[{v:number[]},Float32Array,number,number[]]>} Rows */
+const tape = read('tape-room.js');
+const method = tape.slice(tape.indexOf('    portrait(rows) {'), tape.indexOf('    table: t =>'));
+const S = { studio: {clear:[.2,.3,.4]}, unit:900, view:{d:200} };
+const gl = new Proxy({drawingBufferWidth:1280,drawingBufferHeight:860}, {get: (obj,k) => Reflect.get(obj,k) ?? noop});
+const batch = {
+  /** @type {Rows} */
+  rows: [],
+  /** @param {Rows} rows */
+  set(rows) { this.rows = rows; }
+};
+const room = vm.runInNewContext('({state:S, mesh:m=>m, guests(){}, eye:()=>[0,40,300],'+method+'})', {
+  S, gl, canvas:{height:860}, isClear:noop, hudBatch:batch,
+  document:{createElement:()=>({getContext:()=>({drawImage:noop})})},
+  /** @param {{rows:Rows}} batch @param {Float32Array} vp @param {boolean} clear */
+  drawHudBatch(batch,vp,clear) {
+    if (clear) return;
+    projected = new Bounds();
+    for (const [{v},m,material,colour] of batch.rows) {
+      assert.ok(Number.isFinite(material) && colour?.length === 3, id);
+      for (let i=0;i<v.length;i+=8) {
+        /** @param {number} k */
+        const at = k => ((m[k]??0)*(v[i]??0)+(m[k+4]??0)*(v[i+1]??0)+(m[k+8]??0)*(v[i+2]??0)+(m[k+12]??0))*(vp[k*5]??0)+(vp[k+12]??0);
+        const x = at(0), y = at(1), z = at(2);
+        if (!(Math.max(Math.abs(x),Math.abs(y),Math.abs(z)) < 1)) assert.fail(id+' clipped in Room');
+        projected.point((1+x)/2,(1-y)/2);
+        vertices++;
+      }
+    }
+  },
+});
+const stand = Stand.make(room,T);
+
+// Same 256 samples per frame as loadTables, from the actual local RIFF bank.
+const bank = readFileSync(UI+'/tables.wav').subarray(44);
+/** @type {number[]} */
+const trace = [];
+const pen = new Proxy({
+  /** @param {number} x @param {number} y */
+  lineTo(x,y) { cube.point(x,y); },
+  /** @param {number} x @param {number} y */
+  moveTo(x,y) { cube.point(x,y); },
+  createRadialGradient:()=>({addColorStop:noop}),
+}, {get:(obj,k)=>Reflect.get(obj,k) ?? noop});
+const cv = {clientWidth:400, clientHeight:400, style:{},getContext:()=>pen,setAttribute:noop};
+const parent = vm.createContext({
+  performance, console, document:{body:{append:noop}},
+  S88Plain:{h:(/** @type {string} */ tag)=>tag==='canvas'?cv:{querySelector:()=>cv,remove:noop}},
+  ResizeObserver:class { observe() {} },
+});
+parent.window = parent;
+for (const f of ['model.js','tape-stuffs.js','kit/cube.js','kit/controls.js']) vm.runInContext(read(f),parent,{filename:f});
+const model = parent.S88;
+assert.ok(model && typeof model === 'object');
+Object.assign(model,{
+  bankIndex: () => read('tables.json'),
+  bank: () => ({bytes:bank.length,read:(/** @type {number} */ start,/** @type {number} */ n)=>Uint8Array.from(bank.subarray(start,start+n)).buffer}),
+});
+// Only the extreme pixels are needed by the alpha scan.
+class PanelCanvas extends Bounds {
+  width = 0; height = 0;
+  getContext() { return this; }
+  /** @param {Panel} image */
+  drawImage(image) { this.include(image,0,0,this.width/image.width); }
+  getImageData() {
+    const data = new Uint8Array(this.width*this.height*4);
+    for (const x of [this.left,this.right]) for (const y of [this.top,this.bottom])
+      data[4*(Math.floor(x)+this.width*Math.floor(y))+3] = 255;
+    return {data};
+  }
+}
+const output = {
+  /** @param {PanelCanvas | typeof cv} image @param {number} x @param {number} y @param {number} w @param {number} h */
+  drawImage(image,x,y,w,h) {
+    if (image instanceof PanelCanvas) {
+      assert.ok(Math.abs(w/image.width-h/image.height)<1e-6);
+      tile.include(image,x,y,w/image.width);
+    } else if (image === cv) tile.include(cube,x,y,w/cv.clientWidth);
+    else {
+      tile.point(x+w*projected.left,y+h*projected.top);
+      tile.point(x+w*projected.right,y+h*projected.bottom);
+    }
+  },
+  fillRect:noop,beginPath:noop,strokeStyle:'',
+  /** @param {number} x @param {number} y */
+  lineTo(x,y) { tile.point(x,y); trace.push(y); },
+  stroke() { colors.add(this.strokeStyle); traces.add(trace.join()); },
+};
+let firstCanvas = true;
+const world = vm.createContext({
+  window:{parent,S88Table:{page:{room,stand}},S88TableStand:Stand,S88TableMaterials:parent.S88TableMaterials},
+  document:{createElement:()=>{
+    if (!firstCanvas) return new PanelCanvas();
+    firstCanvas = false;
+    return {getContext:()=>output,toDataURL:noop};
+  }},
+  Image:Panel,
+  fetch:(/** @type {string} */ path)=>({ok:true,arrayBuffer:()=>Uint8Array.from(readFileSync(UI+'/'+path)).buffer}),
+});
+const run = vm.runInContext('('+portrait.toString()+')',world);
+assert.ok(typeof run === 'function');
+const coverage = [];
+const shots=photographs();
+assert.equal([...shots.values()].filter(inNode).length,95);
+// Keep exercising both original camera setups now that these entries
+// have offline portraits. This retains all 103 browser projection checks.
+shots.set('inst-muted-electric-guitar','room/model-panel/muted-guitar');
+shots.set('inst-wave-cube-brass','room/wave-cube-panel/BRASS');
+for (const [key,address] of shots) {
+  if (inNode(address)) continue;
+  if (!key.startsWith('inst-')) continue;
+  id = key; firstCanvas = true;
+  tile = new Bounds(); cube = new Bounds(); trace.length = 0;
+  const plan = subject(address), k = plan.kind;
+  if (k && !plan.meshes) {
+    const look = Stand.LOOKS[k], draw = look.draw;
+    const spec = instruments.has(k) ? assembleRoom(readParts(k)) : null;
+    // Observe which named parts actually reached the list, after miniSkip.
+    const seen = new Set();
+    /** @param {{part:(name:string,...args:unknown[])=>void,list:unknown[]}} p @param {unknown} t */
+    look.draw = (p,t) => {
+      const part = p.part;
+      p.part = (name,...args) => {
+        const n = p.list.length;
+        part(name,...args);
+        if (p.list.length > n) seen.add(name);
+      };
+      try { draw.call(look,p,t); } finally { p.part = part; }
+    };
+    try { await run(plan); } finally { look.draw = draw; }
+    assert.ok(seen.size,id);
+    if (k === 'pipes') assert.deepEqual([...seen].sort(),['gauze','pipe']);
+    if (['gong','vibraphone'].includes(k)) assert.ok(seen.has('frame'),id);
+    if (['finger-bass','fretless-bass'].includes(k)) {
+      const frets = [...seen].filter(name=>{
+        const q = spec.draw[Number(name.slice(4))];
+        return q.of === 'nickelSilver' && q.size;
+      });
+      assert.equal(frets.length, k === 'finger-bass' ? 20 : 0,id);
+    }
+    if (plan.source === 'picked-bass') assert.ok(batch.rows.some(r=>r[2]===Stand.MATERIAL.celluloid));
+    if (plan.source === 'muted-guitar') assert.ok(batch.rows.some(r=>r[2]===Stand.MATERIAL.redFelt));
+    for (const name of seen) {
+      assert.ok(!['hand','stand','mic','upright','stem','socket'].includes(name),id+' '+name);
+      assert.ok(!look.accessories?.includes(name),id+' '+name);
+      if (!spec) continue;
+      assert.match(name,/^near\d+$/,id);
+      const q = spec.draw[Number(name.slice(4))];
+      assert.ok(q && !q.holder && !plan.skip.includes(name),id+' '+name);
+      if (['harmonica','bongo','woodblock','agogo','bagpipe-trumpet'].includes(k)) assert.ok(q.piece >= 0,id);
+      if (k === 'conch') assert.equal(q.piece,0,id+' microphone or turntable');
+      if (k === 'cowbell') assert.ok(q.piece > 0,id);
+      if (k === 'helicopter') assert.ok(q.piece > 1,id);
+      if (['ocarina','shakuhachi','recorder','shehnai'].includes(k)) assert.notEqual(q.of,'rubber',id);
+    }
+  } else await run(plan);
+  const {left,right,top,bottom} = tile;
+  const fill = Math.max((right-left)/480,(bottom-top)/300);
+  const info = id+' '+JSON.stringify(tile);
+  assert.ok(left>=0 && right<=480 && top>=0 && bottom<=300,info);
+  assert.ok(fill>=.70 && fill<=.92, info);
+  if (k) assert.ok(Math.abs(left+right-480)<.01 && Math.abs(top+bottom-300)<.01,info);
+  else assert.ok(Math.abs(left+right-480)<1 && Math.abs(top+bottom-300)<10,info);
+  if (process.argv.includes('--list')) console.log(id,(fill*100).toFixed(1),Math.round(right-left),Math.round(bottom-top));
+  coverage.push(fill);
+}
+assert.equal(coverage.length,103);
+assert.equal(traces.size,15);
+assert.equal(colors.size,15);
+console.log('ok',coverage.length,'portraits,',vertices,'vertices,',Math.min(...coverage).toFixed(3),'to',Math.max(...coverage).toFixed(3),'coverage');

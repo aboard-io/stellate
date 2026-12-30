@@ -13,7 +13,7 @@ try {
     const n = (await p.evaluate(() => window.S88.song.tracks.length));
     // a click on the shelf: the chosen track plays recordings, so it comes on one of its own
     await p.evaluate(() => { window.S88Surface.page.g.U.t = 8; window.S88Surface.finder.open('racks'); });
-    await p.locator('.finder .row:visible', { hasText: /^6 Voice \+ Chorus$/ }).first().click(); await until(() => window.S88RackPresets?.of(window.S88.song, window.S88Surface.page.g.U.t)?.of === 'sb-juno60'); assert.equal((await now()).n, n + 1);
+    await p.locator('.finder .row:visible', { hasText: /^6 Voice \+ Chorus$/ }).first().click(); await until(() => window.S88RackPresets?.of(window.S88.song, window.S88Surface.page.g.U.t)?.of === 'sb-chorus6'); assert.equal((await now()).n, n + 1);
     if (phone) { await p.evaluate(() => { window.S88Surface.finder.close(); const g = window.S88Surface.page.g; g.U.tab = 'sound'; g.U.shut = false; g.paint(); }); }
     await p.locator('.rp-face [data-sb-slider=cutoff]').waitFor(); assert.equal(await p.locator('.rp-card .rg').count(), 8);
     assert.ok(await p.evaluate(() => { const f = document.querySelector('.rp-panel').getBoundingClientRect(), c = document.querySelector('.rp-panel .rk-case').getBoundingClientRect(); return c.width <= f.width + 2 && c.height <= f.height + 2 && c.width > 200; }), 'the panel is whole');

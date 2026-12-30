@@ -37,15 +37,16 @@ const GMTable = root.S88GmTable || (typeof require === 'function' ? require('./g
 const GM = GMTable ? GMTable.entries : [];
 X.GM = GM;
 // what an instrument is called -> its program, the closest names first
-const WORDS = /** @type {[RegExp, number][]} */ ([[/drum ?(set|kit)|percussion|^drums?$|schlagzeug|batter/i, 128], [/harpsi|cembalo|clavecin/i, 6], [/clav(i|\b)/i, 7], [/celest/i, 8], [/glocken/i, 9], [/music box/i, 10], [/vibra(ph|harp)|\bvibes/i, 11], [/marimba/i, 12], [/xylo/i, 13], [/tubular|chimes/i, 14], [/dulcimer|zither|santur/i, 15],
-  [/honky/i, 3], [/fm piano|electric piano 2|\bdx/i, 5], [/tine|electric piano|\be\.? ?p(iano)?\.?( \d+)?$|rhodes|wurli|reed piano/i, 4], [/electric grand/i, 2], [/upright piano|bright/i, 1], [/piano|klavier|keys|flygel/i, 0],
+/** @type {[RegExp, number][]} */
+const WORDS = [[/drum ?(set|kit)|percussion|^drums?$|schlagzeug|batter/i, 128], [/harpsi|cembalo|clavecin/i, 6], [/clav(i|\b)/i, 7], [/celest/i, 8], [/glocken/i, 9], [/music box/i, 10], [/vibra(ph|harp)|\bvibes/i, 11], [/marimba/i, 12], [/xylo/i, 13], [/tubular|chimes/i, 14], [/dulcimer|zither|santur/i, 15],
+  [/honky/i, 3], [/fm piano|electric piano 2|six.operator fm/i, 5], [/tine|electric piano|\be\.? ?p(iano)?\.?( \d+)?$|reed piano/i, 4], [/electric grand/i, 2], [/upright piano|bright/i, 1], [/piano|klavier|keys|flygel/i, 0],
   [/bandoneon|tango/i, 23], [/accordion|akkordeon/i, 21], [/harmonica|mouth organ/i, 22], [/harmonium|reed organ|melodica/i, 20], [/church organ|pipe organ|^organ$/i, 19], [/rock organ|gospel/i, 18], [/percussive organ|jazz organ/i, 17], [/organ/i, 16],
-  [/bass guitar|electric bass|finger(ed)? bass|e-?bass/i, 33], [/double bass|contrabass(?!oon)|string bass|kontrabass/i, 43], [/upright|acoustic bass|walking bass/i, 32], [/pick(ed)? bass/i, 34], [/fretless/i, 35], [/slap/i, 36], [/synth bass|acid|303|squelch/i, 38], [/bass clarinet/i, 71], [/contrabassoon|bassoon|fagott/i, 70], [/bass drum/i, 128],
+  [/bass guitar|electric bass|finger(ed)? bass|e-?bass/i, 33], [/double bass|contrabass(?!oon)|string bass|kontrabass/i, 43], [/upright|acoustic bass|walking bass/i, 32], [/pick(ed)? bass/i, 34], [/fretless/i, 35], [/slap/i, 36], [/synth bass|acid|squelch/i, 38], [/bass clarinet/i, 71], [/contrabassoon|bassoon|fagott/i, 70], [/bass drum/i, 128],
   [/muted guitar/i, 28], [/overdriv|crunch/i, 29], [/distort|driven|fuzz/i, 30], [/jazz guitar/i, 26], [/clean guitar|electric guitar/i, 27], [/steel guitar|acoustic guitar|twelve-string/i, 25], [/guitar|gitar|lute|ukulele/i, 24], [/mandolin/i, 25], [/banjo/i, 105], [/shamisen/i, 106], [/koto/i, 107], [/kalimba|mbira/i, 108], [/sitar/i, 104], [/bagpipe/i, 109],
   [/fiddle/i, 110], [/erhu/i, 110], [/viola/i, 41], [/violin|violino|geige/i, 40], [/cello|violonc/i, 42], [/pizz/i, 45], [/tremolo str/i, 44], [/harp\b|harfe/i, 46], [/timpan|kettle|pauken/i, 47], [/synth str|string machine/i, 50], [/slow str/i, 49], [/string|quartet|ensemble/i, 48], [/orchestra hit/i, 55],
   [/ooh/i, 53], [/choir|chorus|soprano(?! (sax|rec|clar))|\balto$|\balto,|tenor$|tenor,|bariton$|baritone$|voice|vocal|sung|sing|cantor|chant|gesang/i, 52], [/muted trump/i, 59], [/trumpet|cornet|flugel|trompete/i, 56], [/trombone|posaune/i, 57], [/tuba|euphonium/i, 58], [/horn section|horns|brass/i, 61], [/english horn|cor anglais/i, 69], [/\bhorn|corno/i, 60],
   [/soprano sax/i, 64], [/alto sax/i, 65], [/baritone sax|bari sax/i, 67], [/sax/i, 66], [/oboe/i, 68], [/clarinet|klarinette/i, 71], [/piccolo/i, 72], [/pan ?(flute|pipe)/i, 75], [/shakuhachi/i, 77], [/flute|fl(ö|oe)te/i, 73], [/recorder|blockfl/i, 74], [/whistle/i, 78], [/ocarina/i, 79], [/shehnai|shanai/i, 111],
-  [/steel (pan|drum)/i, 114], [/agogo/i, 113], [/woodblock|log drum/i, 115], [/taiko/i, 116], [/bell|crotale/i, 112], [/square lead|chip|pulse/i, 80], [/lead/i, 81], [/warm|pad\b/i, 89], [/bass\b/i, 33], [/arp|poly|synth/i, 90]]);
+  [/steel (pan|drum)/i, 114], [/agogo/i, 113], [/woodblock|log drum/i, 115], [/taiko/i, 116], [/bell|crotale/i, 112], [/square lead|chip|pulse/i, 80], [/lead/i, 81], [/warm|pad\b/i, 89], [/bass\b/i, 33], [/arp|poly|synth/i, 90]];
 /** the program a name sounds like, 128 for drums, -1 for none @param {string} name */
 X.guess = name => { const g = GM.findIndex(x => x.name.toLowerCase() === String(name).trim().toLowerCase()); if (g >= 0) return g; for (const [re, p] of WORDS) if (re.test(String(name || ''))) return p; return -1; };
 // Separate parts of a keyboard score. Keep a written staff link, and never match across
@@ -429,7 +430,7 @@ X.toSong = (score, o) => {
       }));
     }
     if (scoreSrc.playOrder?.length && (scMeta.repeats?.length || scMeta.jumps?.length)) {
-      const wN = scoreSrc.writtenBars?.length || (scoreSrc.playOrder.reduce((a, b) => Math.max(a, b), 0) + 1);
+      const wN = scoreSrc.writtenBars?.length || (scoreSrc.playOrder.reduce((/** @type {number} */ a, /** @type {number} */ b) => Math.max(a, b), 0) + 1);
       scMeta.playMap = X.resolveRepeats(wN, scMeta.repeats || [], scMeta.jumps || []);
     }
     if (Object.keys(scMeta).length) song.score = scMeta;
@@ -439,13 +440,14 @@ X.toSong = (score, o) => {
   const Q = root.S88SendsToBuses || require('./sends-to-buses.js'), hall = (into.buses || []).findIndex((/** @type {any} */ b) => Q.kindOf(b) === 'space');
   for (const t of tracks) if ('sends' in t) t.sends = Q.sent(t.sends, [-1, -1, hall], (into.buses || []).length);
   const song = clone(into), added = root.S88SongSpl.build({ name: 'x', buses: [], tracks }).tracks, T0 = song.tracks.length, free = () => { let n = song.scenes.length + 1; while (song.scenes.some((/** @type {any} */ x) => x.id === 's' + n)) ++n; return 's' + n; }, taken = new Map(), old = song.sections, sections = /** @type {any[]} */ ([]);
-  for (const t of added) if (t.playsInto >= 0) t.playsInto += T0;
+  for (const t of added) if (t.playsInto != null && t.playsInto >= 0) t.playsInto += T0;
   song.scenes.forEach((/** @type {any} */ x) => { x.pats = Array.from({ length: T0 }, (_, t) => x.pats[t] ?? -1).concat(added.map(() => -1)); });
   const fresh = new Set(song.scenes.map((/** @type {any} */ x) => x.id));
   win.forEach((w, k) => {
-    const from = w.k >= 0 ? old[w.k] : null, base = from ? from.scene : '', id = base + '/' + grid[k].join(); let to = taken.get(id);
-    if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {any} */ x) => x.id === base).pats.splice(T0, added.length, ...grid[k]); }
-      else { to = free(); const src = from ? clone(song.scenes.find((/** @type {any} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(grid[k]) }); }
+    const row = grid[k] || [];
+    const from = w.k >= 0 ? old[w.k] : null, base = from ? from.scene : '', id = base + '/' + row.join(); let to = taken.get(id);
+    if (!to) { if (from && fresh.has(base)) { to = base; fresh.delete(base); song.scenes.find((/** @type {any} */ x) => x.id === base).pats.splice(T0, added.length, ...row); }
+      else { to = free(); const src = from ? clone(song.scenes.find((/** @type {any} */ x) => x.id === base)) : { name: w.name, color: COLORS[song.scenes.length % 8], pats: Array(T0).fill(-1), ...(song.progs && song.progs[0] ? { prog: song.progs[0].id } : {}) }; song.scenes.push({ ...src, id: to, pats: src.pats.slice(0, T0).concat(row) }); }
       taken.set(id, to); }
     sections.push({ ...from, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
   });
@@ -611,6 +613,7 @@ X.timeline = (song,heard=undefined,grown=root.S88SubTypes?.bySection(song)) => {
   }
   const H=root.S88Heard, L=root.S88Lock || require('./lock.js');
   const spans=heard ?? H?.table(song);
+  /** @param {number} a @param {number} b @param {number} len */
   function harmony(a,b,len) {
     if (!spans) return true;
     for (let i=0;i<len;) {

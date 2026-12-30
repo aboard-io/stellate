@@ -70,7 +70,7 @@ function make(o) {
     if (p.command==='optics.set' && (A.auto.state.rec || M.transport?.rec) && A.playing()) {
       const key=p.args.key;
       A.auto.recordPoint({track:root.S88VideoPatch.table(M.song),param:'vid.glitch.'+key.toLowerCase(),
-        label:'Glitch '+key},v/p.max);
+        label:root.S88L10n.t('hud-glitch-key',{key})},v/p.max);
     } else if (p.bank != null) {
       (p.banks || root.S88RoomSeq.banks).set(g.slot,p.bank);
       stand.goNear(g.slot,true);
@@ -106,7 +106,10 @@ function make(o) {
       const field=dx>22 ? 'g':'a';
       v=+!n[field]; cmd=p.editNote(field,v);
     }
-    o.says(xy,root.S88L10n.t('seq-'+name)+' '+v);
+    /** @type {Record<string, string>} */
+    const SEQ_HAND = { chance: 'seq-chance', tune: 'seq-tune', roll: 'seq-roll', slide: 'seq-slide', accent: 'seq-accent' };
+    const hk = Object.hasOwn(SEQ_HAND, name) ? SEQ_HAND[name] : '';
+    o.says(xy,(hk ? root.S88L10n.t(hk) : name)+' '+v);
     return cmd;
   }
   return {

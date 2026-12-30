@@ -4,11 +4,11 @@ The STRUCK operator models the contact and vibration of 18 instruments. Choose a
 
 | Family | MODEL values |
 | --- | --- |
-| Electric keyboards | TINE, REED, PIANET, CLAVINET, STAGE GRAND |
+| Electric keyboards | TINE, REED, PLUCKREED, CLAV, STAGE GRAND |
 | Strings | HARPSICHORD, UPRIGHT, GRAND |
 | Bars, bells and other percussion | MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN |
 
-The 22 December 2026 implementation used [StruckKeys.cpp](../src/stellate88/StruckKeys.cpp), `StruckKeys.h` and `StruckKeysTables.inc`. NEURON programs 171–173 and 181–182 share its tine, reed, clavinet, marimba and vibraphone voices.
+The 22 December 2026 implementation used [StruckKeys.cpp](../src/stellate88/StruckKeys.cpp), `StruckKeys.h` and `StruckKeysTables.inc`. NEURON programs 171–173 and 181–182 share its tine, reed, electric clavichord, marimba and vibraphone voices.
 
 **Check one fit.** The vibraphone example needs external reference recordings. The repository stores the fitted values in `tools/fit/struck/fitted/*.json`.
 
@@ -50,7 +50,7 @@ Review errors by register, dynamic, frequency band and time. Open `build/listen/
 
 Each key differs a little from its neighbour, always in the same way (`VARY`), and each blow lands a little elsewhere.
 
-## The clavinet's parts
+## Parts of the electric clavichord
 
 What a player of one uses is part of its voice, so it is in the device, in automation and in presets, and on the Table.
 
@@ -87,9 +87,9 @@ Chosen, and measured on no instrument: the lengths of the strings (74 cm to 14 c
 (380, 600, 2600 and 3000 Hz), how much the bite is, and how long old rubber sticks. The coil's 3 kHz comes from two values read off a damaged
 excerpt. The sources and what they do say are in [TABLE-MODELS.md](TABLE-MODELS.md).
 
-To listen: `node tools/listen/clavinet.mjs` writes four short WAVs into `build/listen/clavinet`: the pickups in turn, the mute, the wah, a bass line.
+To listen: `node tools/listen/clavkeys.mjs` writes four short WAVs into `build/listen/clavkeys`: the pickups in turn, the mute, the wah, a bass line.
 
-`node tests/clavinet-parts.test.mjs` holds all this.
+`node tests/clavkeys-parts.test.mjs` holds all this.
 
 ## The fit
 
@@ -114,7 +114,7 @@ are marked with (`baseline.py`). Less is closer.
 |---|---|---|---|
 | Tine | the voice NEURON had | 10.7 | 6.0 |
 | Reed | the voice NEURON had | 10.2 | 6.6 |
-| Pianet | SAMPLED EP | 14.3 | 6.1 |
+| Pluckreed | SAMPLED EP | 14.3 | 6.1 |
 | Harpsichord | HARPSICHORD (samples) | 7.7 | 6.7 |
 | Stage grand | MODEL GRAND | 9.6 | 6.8 |
 | Upright | MODEL GRAND | 9.9 | 9.5 |
@@ -129,7 +129,7 @@ are marked with (`baseline.py`). Less is closer.
 | Kalimba | KALIMBA | 15.0 | 8.4 |
 | Steel pan | STEEL PANS | 13.8 | 9.1 |
 
-What is weak. The clavinet and the music box were set from three of the engine's own samples each: nothing was held out,
+What is weak. The electric clavichord and the music box were set from three of the engine's own samples each: nothing was held out,
 nothing is proved. The chimes had 22 recordings, four held out, and fit those they saw much better (4.7 against 8.8). The
 upright's soft layer was played softer than it is marked: at its own speed it is 7.3. Soft high notes on the pianos are too
 bright. The crotales' soft notes and the pan's upper partials are the furthest off.

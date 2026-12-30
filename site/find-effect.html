@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find an effect — Stellate</title>
+<meta name="description" content="Start with a Lab guide or open a preset in the studio. Try a filter before a delay and listen to the echoes change.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="find.css">
+<script defer src="lang/fluent.js"></script>
+<script defer src="lang/catalog.js"></script>
+<script defer src="lang/catalog-en.js"></script>
+<script defer src="lang/index.js"></script>
+<script defer src="language.js"></script>
+<script defer src="find.js"></script>
+</head>
+<body data-page="effect">
+<div id="top"></div>
+<div class="mast pl"><header class="wrap">
+<a class="brand" href="index.html"><img src="mark.svg" width="35" height="35" alt="">Stellate</a>
+<a class="button small pl-b pl-primary" href="daw/">Open web app <span aria-hidden="true">↗</span></a>
+</header>
+<button class="pl-b find-toggle" hidden aria-expanded="false" aria-controls="shortcuts" data-web="find-toggle">Find</button><div id="shortcuts" class="shortcuts wrap" role="group" aria-label="Find"><a class="pl-b" data-kind="effect" href="find-effect.html" title="Find an effect" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4"/></svg>Effects</a><a class="pl-b" data-kind="beat" href="find-beat.html" title="Find a beat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9"/></svg>Beats</a><a class="pl-b" data-kind="synthesis" href="find-synthesis.html" title="Find a synthesis method"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17c5 0 5-10 10-10s4 6 8 6"/></svg>Synthesis</a><a class="pl-b" data-kind="voice" href="find-voice.html" title="Find a voice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voices</a><a class="pl-b" data-kind="instrument" href="find-instrument.html" title="Find an instrument"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 19v-7M15 19v-7"/></svg>Instruments</a><a class="pl-b" data-kind="composition" href="find-composition.html" title="Find a composition tool"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>Composition</a><a class="pl-b" data-kind="genre" href="find-genre.html" title="Find a genre"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>Genres</a><a class="pl-b" data-kind="app" href="find-app.html" title="Find an app"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apps</a><a class="pl-b" data-kind="source" href="find-source.html" title="Find the source code"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14a4.500 4.500 0 0 0 6.500.300l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.500-.300l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200"/></svg>Source</a></div>
+</div>
+<main class="wrap">
+<section class="lead">
+<div><a class="eyebrow" href="index.html#find">← Explore Stellate</a>
+<h1>Find an effect<span>.</span></h1>
+<p>Start with a Lab guide or open a preset in the studio. Try a filter before a delay and listen to the echoes change.</p></div>
+<img src="media/effects.webp" alt="">
+</section>
+<div class="filters pl" hidden>
+<input type="search" placeholder="Search" aria-label="Search results">
+<select aria-label="Category"><option value="">All categories</option><option>Chains</option><option>Drive</option><option>Dynamics</option><option>Echo</option><option>Filter</option><option>Lab guides</option><option>Modulation</option><option>Pitch</option><option>Rhythm</option><option>Space</option><option>Wear</option></select>
+<output aria-live="polite"></output><button class="pl-b" type="button">Reset</button>
+</div>
+<div class="results">
+<a class="result" href="daw/#manual.filterlab" data-address="manual.filterlab" data-tags=""><small>Lab guides</small><h3>Filterlab</h3><p data-copy="catalog-card-manual-filterlab">Filterlab is an effect with two filters, A and B. You can move them together or set each one separately.</p></a>
+<a class="result" href="daw/#manual.delaylab" data-address="manual.delaylab" data-tags=""><small>Lab guides</small><h3>Delaylab</h3><p data-copy="catalog-card-manual-delaylab">Delaylab plays up to sixteen copies of a sound at times you choose. One of them can feed the next round of repeats.</p></a>
+<a class="result" href="daw/#manual.verblab" data-address="manual.verblab" data-tags=""><small>Lab guides</small><h3>Verblab</h3><p data-copy="catalog-card-manual-verblab">Verblab puts a sound in a room. The first reflections tell you how near the walls are. The tail tells you how long the room rings.</p></a>
+<a class="result" href="daw/#manual.looplab" data-address="manual.looplab" data-tags=""><small>Lab guides</small><h3>Looplab</h3><p data-copy="catalog-card-manual-looplab">Record a phrase on a track and let each pass change it.</p></a>
+<a class="result" href="daw/#manual.beatlab" data-address="manual.beatlab" data-tags=""><small>Lab guides</small><h3>Beatlab</h3><p data-copy="catalog-card-manual-beatlab">Beatlab cuts incoming sound into slices. Repeat a slice or write a new rhythm.</p></a>
+<a class="result" href="daw/#manual.modlab" data-address="manual.modlab" data-tags=""><small>Lab guides</small><h3>Modlab</h3><p data-copy="catalog-card-manual-modlab">Move the edges of a chord while its center stands still.</p></a>
+<a class="result" href="daw/#manual.pitchlab" data-address="manual.pitchlab" data-tags=""><small>Lab guides</small><h3>Pitchlab</h3><p data-copy="catalog-card-manual-pitchlab">Pitchlab can steady a sung note or add a harmony.</p></a>
+<a class="result" href="daw/#manual.fuzzlab" data-address="manual.fuzzlab" data-tags=""><small>Lab guides</small><h3>Fuzzlab</h3><p data-copy="catalog-card-manual-fuzzlab">Fuzzlab is an effect that bends a sound in up to four parts.</p></a>
+<a class="result" href="daw/#manual.freqlab" data-address="manual.freqlab" data-tags=""><small>Lab guides</small><h3>Freqlab</h3><p data-copy="catalog-card-manual-freqlab">Freqlab cuts or lifts parts of a sound.</p></a>
+<a class="result" href="daw/#manual.limitlab" data-address="manual.limitlab" data-tags=""><small>Lab guides</small><h3>Limitlab</h3><p data-copy="catalog-card-manual-limitlab">Use Compress to hold loud notes still. Lower Threshold until you see the peaks bend. Raise Ratio for a firmer grip.</p></a>
+<a class="result" href="daw/#fx:small-hall" data-address="fx:small-hall" data-tags="Hall"><small>Space</small><h3>Small hall</h3><p data-copy="catalog-card-fx-small-hall">A hall of moderate size that clears quickly.</p></a>
+<a class="result" href="daw/#fx:long-hall" data-address="fx:long-hall" data-tags="Hall"><small>Space</small><h3>Long hall</h3><p data-copy="catalog-card-fx-long-hall">The largest hall: a tail of many seconds.</p></a>
+<a class="result" href="daw/#fx:gated-room" data-address="fx:gated-room" data-tags="Room"><small>Space</small><h3>Gated room</h3><p data-copy="catalog-card-fx-gated-room">A dense room cut off short.</p></a>
+<a class="result" href="daw/#fx:big-drum-room" data-address="fx:big-drum-room" data-tags="Room"><small>Space</small><h3>Big drum room</h3><p data-copy="catalog-card-fx-big-drum-room">A large live room for a loud kit.</p></a>
+<a class="result" href="daw/#fx:dotted-eighth-echo" data-address="fx:dotted-eighth-echo" data-tags="Echo"><small>Echo</small><h3>Dotted-eighth echo</h3><p data-copy="catalog-card-fx-dotted-eighth-echo">Repeats a dotted eighth apart.</p></a>
+<a class="result" href="daw/#fx:wobbling-tape-echo" data-address="fx:wobbling-tape-echo" data-tags="Echo"><small>Echo</small><h3>Wobbling tape echo</h3><p data-copy="catalog-card-fx-wobbling-tape-echo">A tape echo whose speed will not hold still.</p></a>
+<a class="result" href="daw/#fx:deep-ensemble" data-address="fx:deep-ensemble" data-tags="Chorus"><small>Modulation</small><h3>Deep ensemble</h3><p data-copy="catalog-card-fx-deep-ensemble">The ensemble chorus at its deepest.</p></a>
+<a class="result" href="daw/#fx:slow-rotary" data-address="fx:slow-rotary" data-tags="Rotary"><small>Modulation</small><h3>Slow rotary</h3><p data-copy="catalog-card-fx-slow-rotary">A rotating speaker turning slowly.</p></a>
+<a class="result" href="daw/#fx:key-resonator" data-address="fx:key-resonator" data-tags="Resonator"><small>Filter</small><h3>Key resonator</h3><p data-copy="catalog-card-fx-key-resonator">Strings tuned to the song's key that ring along.</p></a>
+<a class="result" href="daw/#fx:chord-resonator" data-address="fx:chord-resonator" data-tags="Resonator"><small>Filter</small><h3>Chord resonator</h3><p data-copy="catalog-card-fx-chord-resonator">Strings tuned to the chord playing now.</p></a>
+<a class="result" href="daw/#fx:octave-up" data-address="fx:octave-up" data-tags="Harmony"><small>Pitch</small><h3>Octave up</h3><p data-copy="catalog-card-fx-octave-up">A second voice an octave up.</p></a>
+<a class="result" href="daw/#fx:fifth-up" data-address="fx:fifth-up" data-tags="Harmony"><small>Pitch</small><h3>Fifth up</h3><p data-copy="catalog-card-fx-fifth-up">A second voice a fifth up.</p></a>
+<a class="result" href="daw/#fx:wide-detune" data-address="fx:wide-detune" data-tags="Harmony"><small>Pitch</small><h3>Wide detune</h3><p data-copy="catalog-card-fx-wide-detune">Two copies a few cents apart, left and right.</p></a>
+<a class="result" href="daw/#fx:thirds-in-key" data-address="fx:thirds-in-key" data-tags="Harmony"><small>Pitch</small><h3>Thirds in key</h3><p data-copy="catalog-card-fx-thirds-in-key">A second voice a third up, kept in the song's key.</p></a>
+<a class="result" href="daw/#fx:big-hall" data-address="fx:big-hall" data-tags="Hall"><small>Space</small><h3>Big hall</h3><p data-copy="catalog-card-fx-big-hall">A long, bright reverb for a concert hall sound.</p></a>
+<a class="result" href="daw/#fx:drum-room" data-address="fx:drum-room" data-tags="Room"><small>Space</small><h3>Drum room</h3><p data-copy="catalog-card-fx-drum-room">A short room that puts air round a kit.</p></a>
+<a class="result" href="daw/#fx:quarter-echo" data-address="fx:quarter-echo" data-tags="Echo"><small>Echo</small><h3>Quarter echo</h3><p data-copy="catalog-card-fx-quarter-echo">Quarter-note repeats that land on the beat.</p></a>
+<a class="result" href="daw/#fx:eighth-ping-pong" data-address="fx:eighth-ping-pong" data-tags="Ping-pong"><small>Echo</small><h3>Eighth ping-pong</h3><p data-copy="catalog-card-fx-eighth-ping-pong">Eighth-note repeats from side to side.</p></a>
+<a class="result" href="daw/#fx:triplet-ping-pong" data-address="fx:triplet-ping-pong" data-tags="Ping-pong"><small>Echo</small><h3>Triplet ping-pong</h3><p data-copy="catalog-card-fx-triplet-ping-pong">Quarter-triplet repeats from side to side.</p></a>
+<a class="result" href="daw/#fx:ensemble-chorus" data-address="fx:ensemble-chorus" data-tags="Chorus"><small>Modulation</small><h3>Ensemble chorus</h3><p data-copy="catalog-card-fx-ensemble-chorus">A chorus that turns one voice into several.</p></a>
+<a class="result" href="daw/#fx:jet-flanger" data-address="fx:jet-flanger" data-tags="Flanger and phaser"><small>Modulation</small><h3>Jet flanger</h3><p data-copy="catalog-card-fx-jet-flanger">A flanger with a strong whistle in its sweep.</p></a>
+<a class="result" href="daw/#fx:slow-phaser" data-address="fx:slow-phaser" data-tags="Flanger and phaser"><small>Modulation</small><h3>Slow phaser</h3><p data-copy="catalog-card-fx-slow-phaser">A gentle moving notch for slow swirling chords.</p></a>
+<a class="result" href="daw/#inserts:short-spring" data-address="inserts:short-spring" data-tags="Spring"><small>Space</small><h3>Short spring</h3><p data-copy="catalog-card-inserts-short-spring">A small spring for a little depth.</p></a>
+<a class="result" href="daw/#inserts:boxed-cathedral" data-address="inserts:boxed-cathedral" data-tags="Room"><small>Space</small><h3>Boxed cathedral</h3><p data-copy="catalog-card-inserts-boxed-cathedral">A very long reverb squeezed into a small, narrow box.</p></a>
+<a class="result" href="daw/#inserts:bouncing-ball-echo" data-address="inserts:bouncing-ball-echo" data-tags="Odd echo"><small>Echo</small><h3>Bouncing-ball echo</h3><p data-copy="catalog-card-inserts-bouncing-ball-echo">Every repeat comes sooner than the last, like a dropped ball, until it stops.</p></a>
+<a class="result" href="daw/#inserts:clicking-ping-pong" data-address="inserts:clicking-ping-pong" data-tags="Odd echo"><small>Echo</small><h3>Clicking ping-pong</h3><p data-copy="catalog-card-inserts-clicking-ping-pong">Each repeat is crisper than the one before.</p></a>
+<a class="result" href="daw/#inserts:missing-ping-pong" data-address="inserts:missing-ping-pong" data-tags="Odd echo"><small>Echo</small><h3>Missing ping-pong</h3><p data-copy="catalog-card-inserts-missing-ping-pong">Repeats from side to side; now and then one goes missing.</p></a>
+<a class="result" href="daw/#inserts:shuffled-echo" data-address="inserts:shuffled-echo" data-tags="Odd echo"><small>Echo</small><h3>Shuffled echo</h3><p data-copy="catalog-card-inserts-shuffled-echo">The repeats come back in the wrong order.</p></a>
+<a class="result" href="daw/#inserts:slow-shuffled-echo" data-address="inserts:slow-shuffled-echo" data-tags="Odd echo"><small>Echo</small><h3>Slow shuffled echo</h3><p data-copy="catalog-card-inserts-slow-shuffled-echo">Longer, fewer repeats, some out of order.</p></a>
+<a class="result" href="daw/#inserts:quick-autopan" data-address="inserts:quick-autopan" data-tags="Tremolo and pan"><small>Modulation</small><h3>Quick autopan</h3><p data-copy="catalog-card-inserts-quick-autopan">Moves from side to side in time.</p></a>
+<a class="result" href="daw/#inserts:double-track" data-address="inserts:double-track" data-tags="Chorus"><small>Modulation</small><h3>Double track</h3><p data-copy="catalog-card-inserts-double-track">A second take a little late and out of tune.</p></a>
+<a class="result" href="daw/#inserts:slow-rotary" data-address="inserts:slow-rotary" data-tags="Rotary"><small>Modulation</small><h3>Slow rotary</h3><p data-copy="catalog-card-inserts-slow-rotary">A rotating speaker turning slowly.</p></a>
+<a class="result" href="daw/#inserts:track-phaser" data-address="inserts:track-phaser" data-tags="Flanger and phaser"><small>Modulation</small><h3>Track phaser</h3><p data-copy="catalog-card-inserts-track-phaser">A phaser on this track alone.</p></a>
+<a class="result" href="daw/#inserts:extra-wide" data-address="inserts:extra-wide" data-tags="Width"><small>Modulation</small><h3>Extra wide</h3><p data-copy="catalog-card-inserts-extra-wide">Pushes the sound past the speakers. It vanishes in mono.</p></a>
+<a class="result" href="daw/#inserts:tape-drive" data-address="inserts:tape-drive" data-tags="Drive"><small>Drive</small><h3>Tape drive</h3><p data-copy="catalog-card-inserts-tape-drive">Soft saturation with the top a little rolled off.</p></a>
+<a class="result" href="daw/#inserts:lead-drive" data-address="inserts:lead-drive" data-tags="Drive"><small>Drive</small><h3>Lead drive</h3><p data-copy="catalog-card-inserts-lead-drive">Enough drive to make a lead sing.</p></a>
+<a class="result" href="daw/#inserts:thick-fuzz" data-address="inserts:thick-fuzz" data-tags="Fuzz"><small>Drive</small><h3>Thick fuzz</h3><p data-copy="catalog-card-inserts-thick-fuzz">Two stages of clipping turned up, with a full middle.</p></a>
+<a class="result" href="daw/#inserts:edge-amp" data-address="inserts:edge-amp" data-tags="Amp"><small>Drive</small><h3>Edge amp</h3><p data-copy="catalog-card-inserts-edge-amp">The amplifier just starting to break up.</p></a>
+<a class="result" href="daw/#inserts:crunch-amp" data-address="inserts:crunch-amp" data-tags="Amp"><small>Drive</small><h3>Crunch amp</h3><p data-copy="catalog-card-inserts-crunch-amp">A larger amplifier with a firm crunch.</p></a>
+<a class="result" href="daw/#inserts:bass-amp" data-address="inserts:bass-amp" data-tags="Amp"><small>Drive</small><h3>Bass amp</h3><p data-copy="catalog-card-inserts-bass-amp">A bass amplifier and its big speaker.</p></a>
+<a class="result" href="daw/#inserts:parallel-drum-squash" data-address="inserts:parallel-drum-squash" data-tags="Compressor"><small>Dynamics</small><h3>Parallel drum squash</h3><p data-copy="catalog-card-inserts-parallel-drum-squash">Heavy compression mixed under the dry drums.</p></a>
+<a class="result" href="daw/#inserts:bus-glue" data-address="inserts:bus-glue" data-tags="Compressor"><small>Dynamics</small><h3>Bus glue</h3><p data-copy="catalog-card-inserts-bus-glue">A few dB of slow compression to hold parts together.</p></a>
+<a class="result" href="daw/#inserts:vocal-leveller" data-address="inserts:vocal-leveller" data-tags="Compressor"><small>Dynamics</small><h3>Vocal leveller</h3><p data-copy="catalog-card-inserts-vocal-leveller">Smooth out changes in volume between sung phrases.</p></a>
+<a class="result" href="daw/#inserts:bass-leveller" data-address="inserts:bass-leveller" data-tags="Compressor"><small>Dynamics</small><h3>Bass leveller</h3><p data-copy="catalog-card-inserts-bass-leveller">Evens out a bass, note by note.</p></a>
+<a class="result" href="daw/#inserts:pumping-compressor" data-address="inserts:pumping-compressor" data-tags="Compressor"><small>Dynamics</small><h3>Pumping compressor</h3><p data-copy="catalog-card-inserts-pumping-compressor">Compression that breathes with the beat.</p></a>
+<a class="result" href="daw/#inserts:more-attack" data-address="inserts:more-attack" data-tags="Transient"><small>Dynamics</small><h3>More attack</h3><p data-copy="catalog-card-inserts-more-attack">Brings the front of each hit forward.</p></a>
+<a class="result" href="daw/#inserts:more-sustain" data-address="inserts:more-sustain" data-tags="Transient"><small>Dynamics</small><h3>More sustain</h3><p data-copy="catalog-card-inserts-more-sustain">Brings up what follows each hit.</p></a>
+<a class="result" href="daw/#inserts:announcement-duck" data-address="inserts:announcement-duck" data-tags="Ducking"><small>Dynamics</small><h3>Announcement duck</h3><p data-copy="catalog-card-inserts-announcement-duck">The music ducks for a moment every four bars.</p></a>
+<a class="result" href="daw/#inserts:auto-wah" data-address="inserts:auto-wah" data-tags="Wah"><small>Filter</small><h3>Auto-wah</h3><p data-copy="catalog-card-inserts-auto-wah">A wah that opens as you play harder.</p></a>
+<a class="result" href="daw/#inserts:keys-in-tune" data-address="inserts:keys-in-tune" data-tags="Correction"><small>Pitch</small><h3>Keys in tune</h3><p data-copy="catalog-card-inserts-keys-in-tune">Snaps every note at once to the song’s scale.</p></a>
+<a class="result" href="daw/#inserts:sixteenth-gate" data-address="inserts:sixteenth-gate" data-tags="Gate"><small>Rhythm</small><h3>Sixteenth gate</h3><p data-copy="catalog-card-inserts-sixteenth-gate">Opens and shuts on every sixteenth.</p></a>
+<a class="result" href="daw/#inserts:offbeat-gate" data-address="inserts:offbeat-gate" data-tags="Gate"><small>Rhythm</small><h3>Offbeat gate</h3><p data-copy="catalog-card-inserts-offbeat-gate">Opens on the offbeats.</p></a>
+<a class="result" href="daw/#inserts:trance-gate" data-address="inserts:trance-gate" data-tags="Gate"><small>Rhythm</small><h3>Trance gate</h3><p data-copy="catalog-card-inserts-trance-gate">The syncopated gate of trance chords.</p></a>
+<a class="result" href="daw/#inserts:gallop-gate" data-address="inserts:gallop-gate" data-tags="Gate"><small>Rhythm</small><h3>Gallop gate</h3><p data-copy="catalog-card-inserts-gallop-gate">Opens in a galloping pattern.</p></a>
+<a class="result" href="daw/#inserts:stutter-gate" data-address="inserts:stutter-gate" data-tags="Gate"><small>Rhythm</small><h3>Stutter gate</h3><p data-copy="catalog-card-inserts-stutter-gate">Opens and shuts on thirty-seconds.</p></a>
+<a class="result" href="daw/#inserts:soft-eighth-gate" data-address="inserts:soft-eighth-gate" data-tags="Gate"><small>Rhythm</small><h3>Soft eighth gate</h3><p data-copy="catalog-card-inserts-soft-eighth-gate">Eighth-note pulses with rounded edges and some swing.</p></a>
+<a class="result" href="daw/#inserts:tresillo-gate" data-address="inserts:tresillo-gate" data-tags="Gate"><small>Rhythm</small><h3>Tresillo gate</h3><p data-copy="catalog-card-inserts-tresillo-gate">Opens on the three hits of a tresillo.</p></a>
+<a class="result" href="daw/#inserts:sixteenth-chopper" data-address="inserts:sixteenth-chopper" data-tags="Chopper"><small>Rhythm</small><h3>Sixteenth chopper</h3><p data-copy="catalog-card-inserts-sixteenth-chopper">Now and then repeats, reverses or drops a sixteenth.</p></a>
+<a class="result" href="daw/#inserts:break-chopper" data-address="inserts:break-chopper" data-tags="Chopper"><small>Rhythm</small><h3>Break chopper</h3><p data-copy="catalog-card-inserts-break-chopper">Cuts a break into eighths and shuffles them.</p></a>
+<a class="result" href="daw/#inserts:reverse-chopper" data-address="inserts:reverse-chopper" data-tags="Chopper"><small>Rhythm</small><h3>Reverse chopper</h3><p data-copy="catalog-card-inserts-reverse-chopper">Plays many of the slices backwards.</p></a>
+<a class="result" href="daw/#inserts:pitch-drop-chopper" data-address="inserts:pitch-drop-chopper" data-tags="Chopper"><small>Rhythm</small><h3>Pitch-drop chopper</h3><p data-copy="catalog-card-inserts-pitch-drop-chopper">Quarter-note slices that often drop in pitch.</p></a>
+<a class="result" href="daw/#inserts:audience-laugh" data-address="inserts:audience-laugh" data-tags="Audience"><small>Rhythm</small><h3>Audience laugh</h3><p data-copy="catalog-card-inserts-audience-laugh">A recorded audience laughs every four bars.</p></a>
+<a class="result" href="daw/#inserts:laugh-on-the-drop" data-address="inserts:laugh-on-the-drop" data-tags="Audience"><small>Rhythm</small><h3>Laugh on the drop</h3><p data-copy="catalog-card-inserts-laugh-on-the-drop">A recorded audience laughs when the beat comes back.</p></a>
+<a class="result" href="daw/#inserts:grain-shimmer" data-address="inserts:grain-shimmer" data-tags="Grains"><small>Rhythm</small><h3>Grain shimmer</h3><p data-copy="catalog-card-inserts-grain-shimmer">Small high grains over the sound.</p></a>
+<a class="result" href="daw/#inserts:grain-scatter" data-address="inserts:grain-scatter" data-tags="Grains"><small>Rhythm</small><h3>Grain scatter</h3><p data-copy="catalog-card-inserts-grain-scatter">The sound broken up and strewn about.</p></a>
+<a class="result" href="daw/#inserts:video-tape" data-address="inserts:video-tape" data-tags="Tape"><small>Wear</small><h3>Video tape</h3><p data-copy="catalog-card-inserts-video-tape">A video cassette's wobble, with a tick now and then.</p></a>
+<a class="result" href="daw/#inserts:copied-video-tape" data-address="inserts:copied-video-tape" data-tags="Tape"><small>Wear</small><h3>Copied video tape</h3><p data-copy="catalog-card-inserts-copied-video-tape">A copy of a copy: more wobble, ticks and dropouts.</p></a>
+<a class="result" href="daw/#inserts:bright-plate" data-address="inserts:bright-plate" data-tags="Plate"><small>Space</small><h3>Bright plate</h3><p data-copy="catalog-card-inserts-bright-plate">A short bright plate for a voice.</p></a>
+<a class="result" href="daw/#inserts:soft-de-esser" data-address="inserts:soft-de-esser" data-tags="De-esser"><small>Dynamics</small><h3>Soft de-esser</h3><p data-copy="catalog-card-inserts-soft-de-esser">Gently hold down sharp consonants.</p></a>
+<a class="result" href="daw/#inserts:skipping-tape-echo" data-address="inserts:skipping-tape-echo" data-tags="Echo"><small>Echo</small><h3>Skipping tape echo</h3><p data-copy="catalog-card-inserts-skipping-tape-echo">A dotted repeat that softens as it fades.</p></a>
+<a class="result" href="daw/#chains:guitar-wall-chain" data-address="chains:guitar-wall-chain" data-tags="Guitar"><small>Chains</small><h3>Guitar wall chain</h3><p data-copy="catalog-card-chains-guitar-wall-chain">A clean guitar through a two-stage fuzz and a doubler, an echo feeding a long hall.</p></a>
+<a class="result" href="daw/#chains:swelled-guitar-chain" data-address="chains:swelled-guitar-chain" data-tags="Guitar"><small>Chains</small><h3>Swelled guitar chain</h3><p data-copy="catalog-card-chains-swelled-guitar-chain">A volume-swelled guitar, doubled, a tape echo into a long hall.</p></a>
+<a class="result" href="daw/#chains:small-combo-chain" data-address="chains:small-combo-chain" data-tags="Guitar"><small>Chains</small><h3>Small combo chain</h3><p data-copy="catalog-card-chains-small-combo-chain">The modeled electric guitar through a small clean amplifier with a spring behind it.</p></a>
+<a class="result" href="daw/#chains:big-cabinet-chain" data-address="chains:big-cabinet-chain" data-tags="Guitar"><small>Chains</small><h3>Big cabinet chain</h3><p data-copy="catalog-card-chains-big-cabinet-chain">The modeled electric guitar into a hard-driven amplifier and four twelve-inch speakers.</p></a>
+<a class="result" href="daw/#chains:clav-through-a-wah-chain" data-address="chains:clav-through-a-wah-chain" data-tags="Keys"><small>Chains</small><h3>Clav through a wah chain</h3><p data-copy="catalog-card-chains-clav-through-a-wah-chain">Both pickups into a wah that opens as you dig in, then a small amplifier at its edge.</p></a>
+<a class="result" href="daw/#chains:phased-clav-chain" data-address="chains:phased-clav-chain" data-tags="Keys"><small>Chains</small><h3>Phased clav chain</h3><p data-copy="catalog-card-chains-phased-clav-chain">The pickups against each other, a slow phaser turning through what is left.</p></a>
+<a class="result" href="daw/#chains:muted-clav-and-amp-chain" data-address="chains:muted-clav-and-amp-chain" data-tags="Keys"><small>Chains</small><h3>Muted clav and amp chain</h3><p data-copy="catalog-card-chains-muted-clav-and-amp-chain">The mute part of the way in, quick figures into an amplifier starting to break up.</p></a>
+<a class="result" href="daw/#chains:soaring-lead-chain" data-address="chains:soaring-lead-chain" data-tags="Lead"><small>Chains</small><h3>Soaring lead chain</h3><p data-copy="catalog-card-chains-soaring-lead-chain">A sync lead through drive and a doubler, an echo into a long hall.</p></a>
+<a class="result" href="daw/#chains:huge-pad-chain" data-address="chains:huge-pad-chain" data-tags="Pad"><small>Chains</small><h3>Huge pad chain</h3><p data-copy="catalog-card-chains-huge-pad-chain">An analog cube five voices wide, a deep ensemble into a long hall.</p></a>
+<a class="result" href="daw/#chains:smashed-drum-chain" data-address="chains:smashed-drum-chain" data-tags="Drums"><small>Chains</small><h3>Smashed drum chain</h3><p data-copy="catalog-card-chains-smashed-drum-chain">A big kit, compressed hard, in a gated reverb and a big room.</p></a>
+<a class="result" href="daw/#chains:bass-rig-chain" data-address="chains:bass-rig-chain" data-tags="Bass"><small>Chains</small><h3>Bass rig chain</h3><p data-copy="catalog-card-chains-bass-rig-chain">The modeled electric bass through an amplifier and a fifteen-inch speaker.</p></a>
+</div>
+<section class="section"><h2>Keep exploring<span>.</span></h2><div class="directory"><a aria-current="page" href="#top"><small>01</small>Find an effect</a>
+<a href="find-beat.html"><small>02</small>Find a beat</a>
+<a href="find-synthesis.html"><small>03</small>Find a synthesis method</a>
+<a href="find-voice.html"><small>04</small>Find a voice</a>
+<a href="find-instrument.html"><small>05</small>Find an instrument</a>
+<a href="find-composition.html"><small>06</small>Find a composition tool</a>
+<a href="find-genre.html"><small>07</small>Find a genre</a>
+<a href="find-app.html"><small>08</small>Find an app</a>
+<a href="find-source.html"><small>09</small>Find the source code</a></div></section>
+</main>
+<footer class="wrap"><a href="index.html">← Stellate</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

@@ -1,4 +1,7 @@
-# Neural 9 voices and the General MIDI index.
+# Retired for Neural 9 authoring (SDK piece 10).
+# Retained strictly as a read-only compatibility shim for legacy playback and existing callers
+# (ui/spl-bridge.js, ui/spl/presets/patches/registrations.spl, tools/fit/audit.mjs).
+# Use the standardized instrument families in ui/spl/instruments/families/*.spl for new authoring.
 use "instrument"
 use "gm-table"
 
@@ -136,10 +139,10 @@ end
 # All 12 real C++ analog drum circuits embedded inside NEURON (program 147..158 on Core 0 ACU)
 def drum_circuit_presets()
   return [
-    {id: "dr_kick808", name: "Boom Kick", cat: "★ Drum Circuits", sub: "Bridged-T sub kick with pitch drop & click", prog: 147, matter: 64, drive: 56, uni: 62, strike: 72, bright: 50, space: 10},
-    {id: "dr_kick909", name: "Club Kick", cat: "★ Drum Circuits", sub: "Punchy swept saturated club kick", prog: 148, matter: 70, drive: 74, uni: 48, strike: 80, bright: 50, space: 10},
-    {id: "dr_snare808", name: "Boom Snare", cat: "★ Drum Circuits", sub: "Twin bridged-T shells + snappy HP noise", prog: 149, matter: 64, drive: 72, uni: 44, strike: 74, bright: 50, space: 16},
-    {id: "dr_snare909", name: "Club Snare", cat: "★ Drum Circuits", sub: "Dual swept oscillators + crisp filtered snap", prog: 150, matter: 68, drive: 78, uni: 42, strike: 82, bright: 50, space: 18},
+    {id: "dr_boom_kick", name: "Boom Kick", cat: "★ Drum Circuits", sub: "Bridged-T sub kick with pitch drop & click", prog: 147, matter: 64, drive: 56, uni: 62, strike: 72, bright: 50, space: 10},
+    {id: "dr_club_kick", name: "Club Kick", cat: "★ Drum Circuits", sub: "Punchy swept saturated club kick", prog: 148, matter: 70, drive: 74, uni: 48, strike: 80, bright: 50, space: 10},
+    {id: "dr_boom_snare", name: "Boom Snare", cat: "★ Drum Circuits", sub: "Twin bridged-T shells + snappy HP noise", prog: 149, matter: 64, drive: 72, uni: 44, strike: 74, bright: 50, space: 16},
+    {id: "dr_club_snare", name: "Club Snare", cat: "★ Drum Circuits", sub: "Dual swept oscillators + crisp filtered snap", prog: 150, matter: 68, drive: 78, uni: 42, strike: 82, bright: 50, space: 18},
     {id: "dr_tom", name: "Analog Tom", cat: "★ Drum Circuits", sub: "Resonant bridged-T tom with pitch bend", prog: 151, matter: 62, drive: 48, uni: 54, strike: 68, bright: 50, space: 14},
     {id: "dr_conga", name: "Analog Conga", cat: "★ Drum Circuits", sub: "Warm tuned hand-drum membrane", prog: 152, matter: 72, drive: 44, uni: 46, strike: 66, bright: 50, space: 16},
     {id: "dr_rim", name: "Rimshot", cat: "★ Drum Circuits", sub: "Crisp 455/1667 Hz woodblock rim knock", prog: 153, matter: 64, drive: 74, uni: 26, strike: 76, bright: 50, space: 10},

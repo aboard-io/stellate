@@ -36,6 +36,7 @@
 # audio every site on the box already shares; it is never copied.
 #
 #   tools/deploy/deploy-release.sh 2 --build-only /tmp/r2     # build, no network writes
+#   tools/deploy/deploy-release.sh 3 --dry-run dist/web     # show the smoke path, offline
 #   tools/deploy/deploy-release.sh 2 --yes-release-2
 #   tools/deploy/deploy-release.sh 3 --yes-release-3 --ref origin/main
 #   tools/deploy/deploy-release.sh 1 --yes-release-1 --no-smoke   # before DNS
@@ -60,7 +61,7 @@ usage() { sed -n '3,43p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2; }
 N="${1:-}"; [ $# -gt 0 ] && shift
 case "$N" in 1|2|3) ;; -h|--help|"") usage ;; *) echo "refusing: release '$N' is not 1, 2 or 3." >&2; exit 2 ;; esac
 
-YES=0; SAMEVER=0; SMOKE=1; REF=""; BUILDONLY=""
+YES=0; SAMEVER=0; SMOKE=1; REF=""; BUILDONLY=""; DRYRUN=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --yes-release-[0-9]*)
@@ -69,6 +70,7 @@ while [ $# -gt 0 ]; do
     --same-version) SAMEVER=1 ;;
     --no-smoke)     SMOKE=0 ;;
     --ref)          REF="${2:?--ref needs a ref}"; shift ;;
+    --dry-run)      DRYRUN="${2:?--dry-run needs a web build directory}"; shift ;;
     --build-only)   BUILDONLY="${2:?--build-only needs a directory}"; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -76,6 +78,24 @@ while [ $# -gt 0 ]; do
 done
 SITE="${SITE:-https://$N.stellate.app}"
 VHOST_NAME="$N.stellate.app"
+
+# Read the selected build's offline list, even when deploying another ref.
+wasm_path() {
+  node - "$1" <<'JS'
+const fs = require('node:fs'), path = require('node:path'), dir = process.argv[2];
+const worker = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+const assets = JSON.parse(/^const ASSETS = (\[.*\]);/m.exec(worker)?.[1] || '[]');
+const names = assets.filter(name => /^s88engine-[0-9a-f]{16}\.wasm$/.test(name));
+if (names.length !== 1 || !fs.statSync(path.join(dir, names[0])).isFile())
+  throw Error('Expected one shipped engine in sw.js');
+console.log('/' + names[0]);
+JS
+}
+if [ -n "$DRYRUN" ]; then
+  [ "$N" = 3 ] || usage
+  wasm_path "$DRYRUN"
+  exit 0
+fi
 
 # ---- the commit ------------------------------------------------------------
 case "$N" in
@@ -208,6 +228,8 @@ case "$N" in
     (cd "$W" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null)
   fi
   S88_COMMIT="$SHA" node "$W/tools/build.mjs" web --out "$OUT" | sed 's/^/   /'
+  WASM="$(wasm_path "$OUT")"
+  echo "   wasm     $WASM"
   rm -f "$OUT.json"
   rm -f "$OUT/.nojekyll"
   ;;
@@ -296,7 +318,7 @@ echo "== smoke, inside =="
 chk "release.txt"  inside /release.txt "200" "$SHA"
 chk "isolation"    inside / "Cross-Origin-Embedder-Policy: require-corp" "."
 chk "the worker"   inside /sw.js "200" "${SWVER:-.}"
-[ "$N" = 3 ] && chk "wasm type" inside /s88engine.wasm "Content-Type: application/wasm" "."
+[ "$N" = 3 ] && chk "wasm type" inside "$WASM" "Content-Type: application/wasm" "."
 [ "$N" != 3 ] && chk "media"    inside /found/found-manifest.json "200" "."
 if [ "$SMOKE" = "1" ]; then
   echo "== smoke, $SITE =="

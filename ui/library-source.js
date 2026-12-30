@@ -123,8 +123,18 @@ function sounds(groups, options, msg) {
       const p = patchOf(e), op = (root.S88?.layers?.(p) || p?.ops || []).find(o => ['TABLE', 'VECTOR'].includes(o.type));
       return families.get(op?.table) || 'Digital';
     });
-    const children = Array.from(waves, ([key, items]) =>
-      family(base, 'wave-cubes/' + key, msg('wave-family-' + key.toLowerCase()), items.sort(byName)));
+    /** @type {Record<string, string>} */
+    const WAVE_FAMILY = {
+      analog: 'wave-family-analog', organ: 'wave-family-organ', piano: 'wave-family-piano', vowels: 'wave-family-vowels',
+      digital: 'wave-family-digital', fm: 'wave-family-fm', harmonics: 'wave-family-harmonics', noise: 'wave-family-noise',
+      guitar: 'wave-family-guitar', bass: 'wave-family-bass', winds: 'wave-family-winds', brass: 'wave-family-brass',
+      strings: 'wave-family-strings', bells: 'wave-family-bells', recordings: 'wave-family-recordings', lfo: 'wave-family-lfo',
+      song: 'wave-family-song',
+    };
+    const children = Array.from(waves, ([key, items]) => {
+      const fk = WAVE_FAMILY[key.toLowerCase()];
+      return family(base, 'wave-cubes/' + key, fk ? msg(fk) : key, items.sort(byName));
+    });
     return [within(base + '/@wave-cubes', names[i], children.sort(byName))];
   });
   const model = add(instruments, models, [
@@ -330,7 +340,8 @@ function columns(parent, kids, pictures) {
   const c = { v: 1, id, aspect, ids: [], up: [], rects: [], names: [],
     kind: [], kinds: [], color: [], colors: [], more: [], size: [], notes: [] };
   const box = Atlas.ground({ x: 0, y: 0, w: aspect, h: 1 });
-  const boxes = Atlas.rows(kids.map(() => 1), box);
+  // A wide, shallow Sounds shelf on a phone needs room for the modeled instrument families.
+  const boxes = Atlas.rows(kids.map((/** @type {{id: string}} */ n) => aspect > 2 && n.id === 'lib/sounds/@models' ? 3 : 1), box);
   function add(n, r, up) {
     c.ids.push(n.id);
     c.up.push(up);

@@ -63,6 +63,7 @@ Start with a phrase you can change. When it works, give it a test before turning
 
 - [Write a song in one line](../ONE-LINE.md)
 - [Run a script and read a diagnostic](../SPL.md)
+- [Build an app in SPL](../SPL-APP-BUILDER.md)
 - [How the editor suggests the next word](../SPL-NEXT.md)
 - [Choose where a script belongs](../SPL-CONTENT.md)
 - [Write a test in SPL](../SPL-TESTS.md)
@@ -209,6 +210,7 @@ These documents record decisions to make and designs to test. Check the relevant
 - [Read the development roadmap](../ROADMAP.md)
 - [Reproduce an open issue](../ISSUES.md)
 - [Compare build targets](../TARGETS.md)
+- [Manage the website](../HOMEPAGE.md)
 - [Evaluate plug-in hosting on macOS](../PLUGIN-HOSTING.md)
 - [Review the model editor design](../MODELLER.md)
 - [Consider other things to model](../MODEL-EVERYTHING.md)

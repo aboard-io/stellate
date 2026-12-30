@@ -582,7 +582,7 @@ C.defs('vid', [
     run: (c, a) => { const p = prop(a.key); if (!p) return []; const v = clamp(a.value | 0, p.min, p.max); return editShape(c.s, sh => { /** @type {any} */ (sh)[p.key] = p.str ? /** @type {string[]} */ (p.list)[v] : v; }); } },
   { id: 'motion.text', needs: c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER') ? null : ['motion.add', { kind: 'TEXT' }]; }, args: { value: 'str' }, label: 'THE WORDS', noIcon: 'text',
     tip: 'What the TEXT says, 24 letters at most. A LETTER solid: 8', when: c => { const sh = MA.shape(c.s); return !!sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER'); }, whyNot: 'Pick a TEXT shape or a LETTER solid first',
-    get: c => { const sh = MA.shape(c.s); return sh ? sh.text || '' : ''; }, gen: (c, r) => { const sh = MA.shape(c.s); return sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER') ? { value: ['STELLATE 88', 'TONIGHT', 'A', 'NEWS AT 10'][rnd(r, 4)] } : null; },
+    get: c => { const sh = MA.shape(c.s); return sh ? sh.text || '' : ''; }, gen: (c, r) => { const sh = MA.shape(c.s); return sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER') ? { value: ['Stellate', 'TONIGHT', 'A', 'NEWS AT 10'][rnd(r, 4)] } : null; },
     run: (c, a) => editShape(c.s, sh => { const words=String(a.value ?? ''); sh.text=(sh.kind==='TEXT' ? words : words.toUpperCase()).slice(0,24); }) },
   { id: 'motion.at', needs: needScene, args: { value: 'num' }, label: 'CURSOR', noIcon: 'a number', tip: 'The timeline\'s cursor in sixteenths: the time shown, and where a key goes', when: has, whyNot: NO_SCENE,
     get: c => MA.at(c.s), range: { min: 0, max: 256 },

@@ -28,7 +28,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'acid-house', name: 'ACID HOUSE', bpm: 128, swing: 54, key: 0, scale: 'MINOR',
-    get feel() { return msg('studio-runner-resonant-303-bassline-twisting-over-punchy'); },
+    get feel() { return msg('studio-runner-resonant-acid-bassline-twisting-over-punchy'); },
     pulse: '4/4 driving machine pulse',
     rules: {
       drums: 'Heavy kick every beat · crisp clap on 2 & 4 · tight 16th hats',
@@ -84,7 +84,7 @@ const DEFAULT_GENRES = [
   },
   {
     id: 'electro', name: 'ELECTRO', bpm: 126, swing: 50, key: 4, scale: 'MINOR',
-    get feel() { return msg('studio-runner-syncopated-808-rhythms-with-icy-machine'); },
+    get feel() { return msg('studio-runner-syncopated-boom-rhythms-with-icy-machine'); },
     pulse: '4/4 broken syncopated grid',
     rules: {
       drums: 'Classic broken kick (1, 2-and, 4-e) · snappy clap on 2 & 4',
@@ -781,6 +781,11 @@ function renderSdkStudio(container, spec, host, roomPath) {
     }
     if (k === 'chip_macros' || k === 'knobs' || k === 'synth_face') {
       return knobBank('data-sdk-param', [['cutoff', msg('studio-runner-cutoff'), st.params.cutoff], ['res', msg('studio-runner-resonance'), st.params.res], ['send', msg('studio-runner-space'), st.params.send], ['drive', msg('studio-runner-drive'), st.params.drive]]);
+    }
+    if (k === 'factory_view' || k === 'model_view' || k === 'score_view' || k === 'lab_view' || k === 'physics_view' || k === 'scope_view' || k === 'sampler_view' || k === 'transport_bar' || k === 'export_bar') {
+      const title = interp(node.title || node.label || k.replace(/_/g, ' '));
+      const detail = node.lab || node.scene || node.mode || (node.clef ? msg('spl-builder-score-bars', { clef: node.clef, bars: node.bars || 4 }) : '') || (node.bpm ? `${node.bpm} BPM` : '') || (Array.isArray(node.formats) ? node.formats.join(', ').toUpperCase() : '') || node.voiceId || '';
+      return `<div class="raw-card sr-sdk-panel"><div class="raw-card-title">${esc(title)}</div><p class="sr-say">${esc(String(detail || k))}</p></div>`;
     }
     return '';
   }

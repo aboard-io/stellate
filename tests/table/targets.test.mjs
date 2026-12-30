@@ -8,6 +8,10 @@ assert.match(css, /\.rh-sign\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/
 assert.match(css, /\.rh-root \.tb-tray button\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
 assert.match(css, /\.rh-root \.tt-lift\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
 
+assert.match(css, /\.instrument-name\s*\{[^}]*padding:\s*3px 6px/);
+assert.match(css, /\.instrument-name[^{}]*svg\s*\{[^}]*width:\s*24px/);
+assert.match(css, /\.rh-object-name\s*\{[^}]*cursor:\s*default/);
+
 // Non-overlapping 44 px targets stay clear of reserved boxes.
 const window = { S88L10n: {} };
 vm.runInNewContext(readFileSync('ui/table/page.js', 'utf8'), { window });

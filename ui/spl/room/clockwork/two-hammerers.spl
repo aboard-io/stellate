@@ -10,8 +10,6 @@ song.bpm value=108
 song.scale value="MINOR"
 song.key value=9
 room.add kind="marimba" x=0 y=0
-room.take slot="Way in"
-room.take slot="Way out"
 room.from value="KEYS"
 room.move slot="Marimba" x=0 y=0
 room.add kind="mallets" x=-45 y=-66 turn=90

@@ -120,8 +120,13 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   const s = song([part([[0, 69, 3], [12, 69, 3]])], scored(100, { phrases: [0, 12, 16, 16], tune: [[0, 0]] })), other = JSON.parse(JSON.stringify(s));
   const explicit = { ...patch, instrument: undefined, ops: [{ type: 'PHYS', wave: 9 }] };
   s.tracks[0].patch = explicit;
-  other.tracks[0].patch = { ...explicit, ops: [{ type: 'OSC', wave: 9 }] };
-  const edit = e => assert.ok(e.call('setValues', [[['tracks', 0, 'patch', 'ops', 0, 'type'], 'OSC']]) !== false, 'the edit is taken');
+  other.tracks[0].patch = { ...explicit, ops: [{ type: 'OSC', wave: 2 }] };
+  const edit = e => {
+    const op = ['tracks', 0, 'patch', 'ops', 0];
+    const type = [[...op, 'type'], 'OSC'];
+    assert.equal(e.call('setValues', [type]), false, 'wave 9 is retired on OSC');
+    assert.ok(e.call('setValues', [type, [[...op, 'wave'], 2]]) !== false, 'the edit is taken');
+  };
   const swell = x => level(x, 3.1, 0.4) - level(x, 0.1, 0.4), edited = swell(await play(s, 16, edit)), read = swell(await play(other, 16));
   assert.ok(Math.abs(edited - read) < 0.5, 'edited or read again, the same: ' + edited + ' and ' + read);
   say(`a sound changed by an edit rises ${edited.toFixed(1)} dB, as one read again does (${read.toFixed(1)})`);

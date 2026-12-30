@@ -340,6 +340,12 @@ interface TableWornInfo {
 }
 
 interface TableStandsApi {
+  read(song: Song): TableState | null;
+  stood(state: TableState | null, kind: string, at: object): { why: string } | { next: TableState; slot: number };
+  stands(slot: number, name: string): NonNullable<Track['host']>;
+  kept(song: Song, next: TableState): Op[];
+  sing(song: Song, body: TableThing): Op[];
+  connect(song: Song, t: number): Op[];
   figure(slot: number): number | undefined;
   chorus(slot: number): number[];
   PLAYED: readonly string[];
@@ -398,6 +404,8 @@ interface S88TabletopApi {
   BREAKS: readonly string[];
   SINGER_BREAKS: readonly string[];
   START: TableStartPreset[];
+  acts: { take(state: TableState, args: {slot:number}): TableState | string;
+    add(state: TableState, args: {kind:string}, loop: TableSolidSpec[]): TableState | string };
   stands: TableStandsApi;
   clamp(v: number, lo: number, hi: number): number;
   at(s: TableState | null | undefined, slot: number): TableThing | undefined;
@@ -1131,6 +1139,8 @@ interface TableLookDescription {
 }
 
 interface TableLookSpec {
+  /** Parts of the support or player left out of an instrument portrait. */
+  accessories?: readonly string[];
   play?: TablePlayMapSpec | null | undefined;
   frames?: ReadonlyArray<readonly number[]> | undefined;
   shapes(K: StandShapeKit): Record<string, RoomMeshData>;
@@ -1236,7 +1246,7 @@ interface S88TableStandInstance {
   assemble(reduced?: boolean): void;
   assembling(): boolean;
   onLoad(fn: () => void): () => void;
-  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { crop?: StandMiniCrop | null; singer?: number | null | undefined }): void;
+  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { instrument?: boolean; crop?: StandMiniCrop | null; singer?: number | null | undefined }): void;
   miniatureBounds(kind: string, crop?: StandMiniCrop | null, singer?: number | null): TableVec3[] | null;
   readonly waits: boolean;
   grips(slot: number): StandGripItem[];
@@ -1811,11 +1821,12 @@ interface TapeRoomState {
 }
 
 interface TapeRoomInstance {
+  portrait(rows: RoomDrawRow[]): HTMLCanvasElement;
   gl: WebGL2RenderingContext;
   state: TapeRoomState;
   mesh(data: RoomMeshData): RoomMeshHandle;
   film(): RoomFilmHandle;
-  renewed?(fn: () => void): void;
+  renewed?(fn: () => void): (() => void) | void;
   guests(g: TapeRoomGuest): void;
   table(t: Record<string, unknown>): void;
   now(n: TapeNowState | null): void;
@@ -1971,6 +1982,7 @@ interface S88RoomOpticsApi {
 }
 
 interface S88RoomPartsApi {
+  rackFaces(list: { whole: { page?: string; lab?: string } }[]): Promise<void> | null;
   load?: ((url: string) => Promise<unknown>) | null;
 }
 
@@ -1988,6 +2000,12 @@ interface S88RoomsApi {
   go(view: string): void;
   view(): string;
   shows(): string;
+  doors?: Record<string, [string, () => string][]>;
+  page?: unknown;
+  enter?: (id: string) => unknown;
+  roomId?: () => string;
+  inRoom?: () => boolean;
+  inMap?: () => boolean;
 }
 
 interface S88UnitHow {
@@ -2050,20 +2068,25 @@ interface S88PlainApi {
   menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { label?: string; closed?: () => void }): HTMLElement | void;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
+  menuAt?: { x: number; y: number } | null;
   dismissed(e: Event): boolean;
   defs(): HTMLElement;
   dragging?: boolean;
   typing?: boolean;
+  _undo?: { mark?(): unknown; gather?(m: unknown): void } | null;
+  _waveGroup?: ((name: string) => string) | null;
+  _audio?: { context?(): AudioContext | null; masterScope?(): Float32Array | null } | null;
 }
 
 interface S88L10nApi {
-  el?(id: string, vars?: Record<string, string | number>): HTMLElement;
+  el?(element: Element, id: string, vars?: Record<string, string | number | Date>): Element;
+  fromKey(id: string, vars?: Record<string, string | number | Date>): string;
   fromSource?(id: string, text: string): string;
   has?(id: string): boolean;
-  table?<T>(make: () => T): T;
-  languages?(): readonly { code: string; name: string; dir?: string }[];
-  missing?(): string[];
-  choose?(code: string): string;
+  table?<T extends object>(make: () => T): T;
+  languages?: Record<string, { name: string; dir: string; font: string; numerals: string; plurals: string[]; words: boolean; files?: string[] }>;
+  missing?: Map<string, number>;
+  choose?(choices: string[]): string;
   setLang?(code: string, save?: boolean): string;
   refresh?(): void;
   stretch?(text: string, rtl?: boolean): string;
@@ -2073,7 +2096,7 @@ interface S88L10nApi {
   onChange?(fn: (code: string) => void): () => boolean;
   number?(n: number, options?: Intl.NumberFormatOptions): string;
   date?(d: number | Date, options?: Intl.DateTimeFormatOptions): string;
-  list?(values: readonly string[], options?: Record<string, unknown>): string;
+  list?(values: string[], options?: Intl.ListFormatOptions): string;
   unit?(n: number, unit: string, options?: Intl.NumberFormatOptions): string;
   percent?(n: number, options?: Intl.NumberFormatOptions): string;
 }
@@ -2179,6 +2202,7 @@ interface TapeRoomInternalState {
   movedIn: number;
   hidden: Set<string>;
   studio?: {
+    clear: [number, number, number];
     room(): { w: number; h: number; d: number; floor?: number; wall?: number };
     sun(d: number, yaw: number): { sun: number[]; lvp: Float32Array };
     level: number;

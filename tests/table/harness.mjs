@@ -39,7 +39,7 @@ export async function engine(block = 128, rate = SR) {
 }
 
 /** a table with these things and strings on it. things: [kind, x, y, dials, turn], in their slots */
-export const table = (things, strings = [], more = {}) => T.state({ things: things.map(([kind, x = 0, y = 0, set = {}, turn = 0], slot) => ({ slot, kind, x, y, set, turn })), strings, ...more });
+export const table = (things, /** @type {(number|boolean)[][]} */ strings = [], more = {}) => T.state({ things: things.map(([kind, x = 0, y = 0, set = {}, turn = 0], slot) => ({ slot, kind, x, y, set, turn })), strings, ...more });
 /** a song of one track with this table on it. note: what the track plays, held; null for none. voice: what it plays into the table with; patch: or a whole sound */
 export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', notes = null, patch = null } = {}) {
   const s = M.initSong(1), len = 16 * bars, p = M.newPattern('A', Math.min(256, len));

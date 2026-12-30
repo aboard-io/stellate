@@ -68,7 +68,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `rhythms` | list, 0 to 64 objects | empty | Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm. |
-| `v` | whole number, 1 to 5 | 5 | The version of the format |
+| `v` | whole number, 2 to 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `note` | text, up to 2000 characters | empty | A note about the song, such as the credit for a score |
 | `id` | text, up to 64 characters | empty | An identifier that the program gives the song |
@@ -1039,6 +1039,8 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `originY` | number, -127 to 127 | 0 | Added to the second axis |
 | `originZ` | number, -127 to 127 | 0 | Added to the third axis |
 | `fm` | list, 0 to 160 of 0 to 127 | empty | The numbers of an FM voice, for the types FM6 and FM4 |
+| `fmWave` | list of 6 of 0 to 8 | 0, 0, 0, 0 and so on | FM6 waves for operators 1 to 6, from 0 (sine) to 8 (absolute sine), saved outside SysEx |
+| `fmDb` | 0 or 1 | 0 | FM6 two-decay envelope and linear velocity response, off by default |
 | `coarse` | whole number, -48 to 48 | 0 | Transposes a sample, in semitones |
 | `root` | whole number, -1 to 127 | -1 | The key at which a sample plays at its own pitch. -1 is the sample's own |
 | `slices` | list, 0 to 33 of 0 to 100,000,000, or `null` | none | Where the slices of the sample start, in frames |

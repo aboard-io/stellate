@@ -38,5 +38,36 @@ for (const [why, o, go] of [['the engine does not start', { wakes: false }], ['t
   const over = r.want(text); const other = structuredClone(song); other.tracks[0].patch.ops[0].type = 'PHYS'; void r.want('{}'); void r.want(JSON.stringify(other)); await over; await quick.started; assert.ok(quick.asked.includes('setSong')); quick.end(); come(); await wait(20); assert.equal(slow.let, 1); R.WHOLE = whole; }
 { // a phone: a small one, and none under a song that plays
   const a = actor(); let plays = true; const r = R.create({ stage: a.stage, small: true, may: () => !plays }); await r.want(text); assert.equal(a.with, undefined); plays = false; void r.want(text); await a.started; assert.ok(a.with.seconds < 2 && a.with.ms < 2000); a.end(); }
+{ // a second rehearsal before idleMs closes the previous idle stage and AudioContext immediately
+  let closedStages = 0, closedCtx = 0;
+  const makeIdleStage = () => {
+    /** @type {{ started: Promise<unknown>; heard(t: number[]): void; end(): void; stage(x: object): Promise<object> }} */
+    const a = Object(actor());
+    const ctx = { state: 'running', close() { this.state = 'closed'; closedCtx++; } };
+    return {
+      a,
+      /** @param {object} x */
+      stage: async x => {
+        const s = await a.stage(x);
+        return { ...s, context: ctx, close() { closedStages++; } };
+      },
+    };
+  };
+  const s1 = makeIdleStage(), s2 = makeIdleStage();
+  let call = 0;
+  const r = R.create({ idleMs: 5000, stage: (/** @type {object} */ x) => (++call === 1 ? s1.stage(x) : s2.stage(x)) });
+  const p1 = r.want(text);
+  await s1.a.started; s1.a.heard(song.tracks.map((/** @type {unknown} */ _, /** @type {number} */ t) => t)); s1.a.end(); await p1;
+  assert.equal(r.hasIdleContext, true);
+  assert.equal(closedStages, 0);
+  const other = structuredClone(song); other.tracks[0].patch.ops[0].type = 'PHYS';
+  const p2 = r.want(JSON.stringify(other));
+  await s2.a.started;
+  assert.equal(closedStages, 1, 'second rehearsal closes prior idle stage immediately');
+  assert.equal(closedCtx, 1, 'second rehearsal closes prior idle AudioContext immediately');
+  s2.a.heard([0]); s2.a.end(); await p2;
+  r.dispose();
+  assert.equal(closedStages, 2);
+  assert.equal(closedCtx, 2); }
 console.log('ok   a song\'s sounds are rehearsed, within bounds, and a Play waits a moment at most');
 process.exit(0);

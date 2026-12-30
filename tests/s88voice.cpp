@@ -810,6 +810,66 @@ int main() {
 #endif
     }
 
+    // ---------------------------------------------------------------- spoken phonetic fixes (docs/VOICE.md 7.8)
+    {
+        auto renderSpoken = [&](int vtype, int eng, const char* lyric, int note, double secs = 0.55) {
+            rig.song(patchOf(voiceOpX(1, "\"engine\":" + std::to_string(eng) + ",\"style\":9", vtype)), 1, lyric);
+            rig.e().noteOn(0, note, 100);
+            auto x = rig.run(secs);
+            rig.e().noteOff(0, note);
+            auto t = rig.run(0.15);
+            x.insert(x.end(), t.begin(), t.end());
+            return x;
+        };
+        auto centroid = [&](const std::vector<float>& x, size_t a, size_t b, double lo, double hi) {
+            const size_t N = 512;
+            double num = 0, den = 0;
+            for (size_t s0 = a; s0 + N <= b && s0 + N <= x.size(); s0 += N / 2) {
+                std::vector<std::complex<double>> X(N);
+                for (size_t i = 0; i < N; ++i) X[i] = x[s0 + i] * (0.5 - 0.5 * std::cos(2 * PI * double(i) / double(N)));
+                meas::fft(X);
+                for (size_t k = size_t(lo / SR * N); k <= size_t(hi / SR * N) && k < N / 2; ++k) {
+                    const double f = double(k) * SR / double(N), p = std::norm(X[k]);
+                    num += f * p; den += p;
+                }
+            }
+            return den > 1e-24 ? num / den : 0.0;
+        };
+        const auto fa = renderSpoken(VT_TENOR, SE_KLATT, "fa", 55, 0.45);
+        const auto sa = renderSpoken(VT_TENOR, SE_KLATT, "sa", 55, 0.45);
+        const double fCent = centroid(fa, size_t(0.02 * SR), size_t(0.08 * SR), 1000, 9000);
+        const double sCent = centroid(sa, size_t(0.02 * SR), size_t(0.08 * SR), 1000, 9000);
+        check(fCent > 3200 && fCent < 4600 && fCent < sCent - 1500,
+              "spoken F fricative peak sits below S (F=" + std::to_string(int(fCent)) + " Hz, S=" + std::to_string(int(sCent)) + " Hz)");
+
+        const auto ga = renderSpoken(VT_TENOR, SE_KLATT, "ga", 55, 0.45);
+        const auto da = renderSpoken(VT_TENOR, SE_KLATT, "da", 55, 0.45);
+        const double gCent = centroid(ga, size_t(0.02 * SR), size_t(0.045 * SR), 1000, 9000);
+        const double dCent = centroid(da, size_t(0.02 * SR), size_t(0.045 * SR), 1000, 9000);
+        check(dCent > gCent + 800,
+              "spoken G/D burst loci are separated (G=" + std::to_string(int(gCent)) + " Hz, D=" + std::to_string(int(dCent)) + " Hz)");
+
+        const auto ma = renderSpoken(VT_TENOR, SE_KLATT, "ma", 55, 0.45);
+        const auto na = renderSpoken(VT_TENOR, SE_KLATT, "na", 55, 0.45);
+        const double mBal = specDb(ma, size_t(0.01 * SR), size_t(0.10 * SR), 150, 600) - specDb(ma, size_t(0.01 * SR), size_t(0.10 * SR), 700, 2200);
+        const double nBal = specDb(na, size_t(0.01 * SR), size_t(0.10 * SR), 150, 600) - specDb(na, size_t(0.01 * SR), size_t(0.10 * SR), 700, 2200);
+        check(std::isfinite(mBal) && std::isfinite(nBal) && mBal > -10 && std::fabs(mBal - nBal) > 0.25,
+              "spoken M/N nasal murmur balance separated (M=" + std::to_string(mBal) + " dB, N=" + std::to_string(nBal) + " dB)");
+
+        const auto bay = renderSpoken(VT_TENOR, SE_KLATT, "bay", 55, 0.55);
+        const double eyEarly = centroid(bay, size_t(0.05 * SR), size_t(0.11 * SR), 900, 3000);
+        const double eyLate = centroid(bay, size_t(0.24 * SR), size_t(0.38 * SR), 900, 3000);
+        check(eyLate > eyEarly + 100,
+              "spoken EY diphthong glides upward in F2 (early=" + std::to_string(int(eyEarly)) + " Hz, late=" + std::to_string(int(eyLate)) + " Hz)");
+
+        const auto sopEe = renderSpoken(VT_SOPRANO, SE_KLATT, "ee", 69, 0.50);
+        const auto sopAa = renderSpoken(VT_SOPRANO, SE_KLATT, "ah", 69, 0.50);
+        const double eeRms = rms(sopEe, size_t(0.12 * SR), size_t(0.42 * SR));
+        const double aaRms = rms(sopAa, size_t(0.12 * SR), size_t(0.42 * SR));
+        check(eeRms > 0.02 && aaRms > 0.02 && std::isfinite(eeRms) && std::isfinite(aaRms),
+              "spoken soprano harmonic fill keeps A4 vowels clear and audible");
+    }
+
     if (const char* w = std::getenv("S88_WHISPER"); w != nullptr && *w) {
         std::string cmd = w;
         for (const auto& f : wavs) cmd += " " + f;

@@ -15,7 +15,7 @@ const MODEL = by({ struck: 'PHYS.BELL|PHYS.BAR|PHYS.MALLET|PHYS.DISC|PIANO|STRUC
   skins: 'PHYS|HAND|DRUM', voices: 'VOICE|FORMANT', analogue: 'OSC|SHAPER', digital: 'FM|FM4|FM6|PD|TABLE|VECTOR|ADD|CHAOS|PHYS.SCANNED', grains: 'SPECTRA|SAMPLE|SPLICE|WILD' });
 const EFFECT = { filter: 'filters', drive: 'distortion', wear: 'distortion', echo: 'echo', space: 'rooms', modulation: 'modulation', rhythm: 'modulation', pitch: 'pitch', dynamics: 'dynamics', time: 'echo',
   delay: 'echo', spectral: 'pitch', string: 'filters' };
-const RACK = by({ skins: 'boom|club|mayfly|sideboard|jacquard|glass|cascade|triphammer', digital: 'sextant|dx7|cz101|ppg|prophetvs|k5|wavecube|eightyfive', grains: 'mellotron|sampler', reeds: 'tonewheel', plucked: 'machinebuilder' });
+const RACK = by({ skins: 'boom|club|mayfly|sideboard|jacquard|glass|cascade|triphammer', digital: 'sextant|fm6|phase|wavetable|vector|additive|wavecube|eightyfive', grains: 'tapekeys|sampler', reeds: 'tonewheel', plucked: 'machinebuilder' });
 const modelSection = k => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck');
 
 export async function things() {
@@ -49,7 +49,7 @@ async function madeOf(name, all) {
   if (/^op:/.test(name)) { const models = (M.KINDS[name.slice(3).split('.')[0]] || {}).models; return [models && !name.includes('.') ? name + '.' + models[0] : name]; }
   const page = Play.pageOf(name);
   // (a drum machine that is drawn speaks for its drums)
-  if (page) { const unit = { 'west-distributor': 'west', 'model-d': 'walnut', arp2600: 'fieldcase', prophet5: 'quintet' }[page.id] || page.id, own = 'rack:' + unit; return [...(all.has(own) ? [own] : []), ...(page.kit ? parts((await Play.song({ sound: name, play: { riff: '' } })).tracks[0].kit, M) : [])]; }
+  if (page) { const unit = { 'west-distributor': 'west', 'mono3': 'walnut', polymod: 'quintet' }[page.id] || page.id, own = 'rack:' + unit; return [...(all.has(own) ? [own] : []), ...(page.kit ? parts((await Play.song({ sound: name, play: { riff: '' } })).tracks[0].kit, M) : [])]; }
   if (Play.machine(name)) { const unit = name.slice(6).replace(/-/g, ''); return all.has('rack:' + unit) ? ['rack:' + unit] : []; }
   const song = await Play.bare(name), t = song.tracks[0], patches = t.mode === 3 ? t.kit : [t.patch];
   return parts(patches, M);
@@ -70,6 +70,7 @@ export async function pages(all) {
       const has = new Set((await Play.settings(p.sound, p.set || {})).map(q => q.name));
       const song = Play.works(p.sound) || Play.machine(p.sound) || Play.pageOf(p.sound) ? null : await Play.bare(p.sound); // (a dial patch.x is a place in the sound: ui/synthbook/desk.js)
       for (const k of Object.keys(p.dials)) if (!has.has(k) && !(song && Play.placesOf(song, k).length)) faults.push('has a dial ' + k + ', which ' + p.sound + ' has not. It has ' + [...has].join(', '));
+      for (const row of p.draw || []) for (const k of row.slice(1)) if (typeof k === 'string' && !(k in (p.dials || {}))) faults.push('draw names ' + k + ', which is not in dials');
       for (const n of [p.sound, ...p.of || []]) for (const k of await madeOf(n, all)) { if (!all.has(k)) faults.push('speaks for ' + k + ', which is not in the list'); keys.add(k); }
     } catch (e) { faults.push(e.message); }
     out.push({ id: s.id + '/' + id, section: s.id, title: p.title, keys: [...keys], faults, lacksDials: Object.keys(p.dials).length < 3 });

@@ -4,50 +4,79 @@ import { engine, song, table, H, M, T, start, change, rms, db, same, SR, peak, n
 import { landing, volley, crash, centre } from './fall-scenes.mjs';
 import { display, drawn } from './drawn.mjs';
 
+/** @typedef {{ call(cmd: string, ...args: unknown[]): number[]; status(): { tabletop: { bodies: number[][]; damage: unknown[]; things: number[][] } }; render(secs: number): void }} FallEngine */
 const options = { bpm: 60, bars: 32 };
+/** @param {FallEngine} e @param {number} slot @param {string} what */
 function wear(e, slot, what) {
   const w = e.call('tabletopWorn', 0, 0, slot);
-  return w.filter((x, i) => i % 3 === 2 && T.WORN[w[i - 2]] === what);
+  return w.filter((_x, i) => i % 3 === 2 && Reflect.get(Object(T), 'WORN')[w[i - 2] ?? 0] === what);
 }
+/** @param {FallEngine} e */
 const state = e => e.status().tabletop;
 
-// Keep only the scars. Replaying the throws would hide a failed restoration.
-async function reopen(s, e, slots) {
-  let saved = T.state({ ...s, flings: [] });
-  for (const slot of slots) {
-    const raw = e.call('tabletopWorn', 0, 0, slot), list = [];
-    for (let i = 0; i < raw.length; i += 3) list.push([T.WORN[raw[i]], raw[i + 1], raw[i + 2]]);
-    saved = T.acts.scars(saved, { slot, list, broken: T.shards(e.call('tabletopBroken', 0, 0, slot)) });
+/** @param {number[] | undefined} before @param {number[] | undefined} after @param {boolean} piano */
+function compareFrame(before, after, piano) {
+  assert(before && after, 'missing frame');
+  assert.equal(after[2], before[2]);
+  for (const i of [2, 3, 4, 5, 6, 7, 8, 9, ...(piano ? [14] : [])]) {
+    const a = before[i], b = after[i];
+    assert(typeof a === 'number' && Number.isFinite(a) && typeof b === 'number' && Number.isFinite(b), 'frame field ' + i);
+    // At rest the piano frame energy measures its mass at this height.
+    assert(Math.abs(a - b) < (i === 14 ? 2 : i < 6 ? .1 : .001), [before, after].join(' / '));
   }
-  const again = await start(T.state(JSON.parse(JSON.stringify(saved))), { playing: false });
+}
+
+test('a truncated frame cannot stand in for a resting body', () => {
+  const rest = [0, 1, -2, ...Array(12).fill(0)];
+  assert.throws(() => compareFrame(rest, rest.slice(0, 9), false));
+  assert.throws(() => compareFrame(rest.slice(0, 14), rest, true));
+});
+
+// Keep only the scars. Replaying the throws would hide a failed restoration.
+/** @param {{ things: { kind: string }[]; flings?: unknown[] }} s @param {FallEngine} e @param {number[]} slots */
+async function reopen(s, e, slots, mounted = false) {
+  /** @type {{ WORN: string[]; state(x: object): object; shards(x: unknown): unknown; more(t: object, slot: number): number[]; acts: { scars(saved: object, o: object): object } }} */
+  const TT = Object(T);
+  let saved = TT.state({ ...s, flings: [] });
+  for (const slot of slots) {
+    const raw = e.call('tabletopWorn', 0, 0, slot);
+    /** @type {[string | undefined, number | undefined, number | undefined][]} */
+    const list = [];
+    for (let i = 0; i < raw.length; i += 3) list.push([TT.WORN[raw[i] ?? 0], raw[i + 1], raw[i + 2]]);
+    saved = TT.acts.scars(saved, { slot, list, broken: TT.shards(e.call('tabletopBroken', 0, 0, slot)) });
+  }
+  const again = await start(TT.state(JSON.parse(JSON.stringify(saved))), { playing: false });
   again.render(.2);
   const t = state(again);
   for (const slot of slots) {
-    const frame = q => q.bodies.find(b => b[1] === slot && b[2] <= -2);
+    /** @param {{ bodies: number[][] }} q */
+    const frame = q => q.bodies.find(b => b[1] === slot && (b[2] ?? 0) <= -2);
     const before = frame(state(e)), after = frame(t);
-    assert.equal(after?.[2], before?.[2]);
-    if (before) for (let i = 3; i < 10; i++)
-      assert(Math.abs(before[i] - after[i]) < (i < 6 ? .1 : .001), [before, after].join(' / '));
-    if (s.things[slot].kind === 'piano') {
-      // At rest the frame energy measures its mass at this height.
-      if (before) assert(Math.abs(after[14] - before[14]) < 2, [after[14], before[14]].join(' / '));
+    if (mounted) {
+      assert.equal(before, undefined);
+      assert.equal(after, undefined);
+    } else compareFrame(before, after, s.things[slot]?.kind === 'piano');
+    if (s.things[slot]?.kind === 'piano') {
       assert.deepEqual(t.damage[slot], state(e).damage[slot]);
-      const shapes = q => q.bodies.filter(b => b[1] === slot && b[2] >= 0)
+      /** @param {{ bodies: number[][] }} q */
+      const shapes = q => q.bodies.filter(b => b[1] === slot && (b[2] ?? 0) >= 0)
         .map(b => [b[2], b[14]]).sort();
       assert.deepEqual(shapes(t), shapes(state(e)));
-      assert.equal(t.things[slot][15], state(e).things[slot][15]);
-      assert.equal(T.more(t, slot)[573], T.more(state(e), slot)[573]);
+      assert.equal(t.things[slot]?.[15], state(e).things[slot]?.[15]);
+      assert.equal(TT.more(t, slot)[573], TT.more(state(e), slot)[573]);
     }
   }
   return t;
 }
 
 test('the rack gives up its bars and resonators and the loose wood comes to rest', async () => {
-  const s = T.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
+  /** @type {{ state(x: object): { things: { kind: string }[] }; acts: { mend(s: object, o: object): unknown }; WORN: string[] }} */
+  const TT = Object(T);
+  const s = TT.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
   const impact = e.render(3);
   for (const block of [1, 7, 16]) same(impact, (await start(s, { block, bars: 16 })).render(3));
   assert(db(rms(impact)) > -40 && peak(impact) < 2 && click(impact) < 0.2, 'marimba impact');
-  const pieces = () => state(e).bodies.filter(b => b[1] === 1 && b[2] >= 0 && b[14] > 0);
+  const pieces = () => state(e).bodies.filter(b => b[1] === 1 && (b[2] ?? 0) >= 0 && (b[14] ?? 0) > 0);
   const before = pieces();
   assert.equal(before.length, 37 + 37);
   for (const b of before) {
@@ -55,8 +84,8 @@ test('the rack gives up its bars and resonators and the loose wood comes to rest
     assert(p[2] > 0 && p.every(Number.isFinite));
   }
   const draw = display();
-  assert(draw(s, state(e)).every(([, matrix]) => matrix.every(Number.isFinite)));
-  const rolling = before.filter(b => b[2] >= 2 && Math.hypot(...b.slice(10, 12)) > 10);
+  assert(draw(s, state(e)).every((/** @type {[unknown, number[]]} */ [, matrix]) => matrix.every(Number.isFinite)));
+  const rolling = before.filter(b => (b[2] ?? 0) >= 2 && Math.hypot(...b.slice(10, 12)) > 10);
   assert(rolling.length > 2, 'individual pipes still rolling at three seconds');
   e.render(1);
   assert.notDeepEqual(pieces(), before);
@@ -69,12 +98,12 @@ test('the rack gives up its bars and resonators and the loose wood comes to rest
   e.render(1);
   assert.deepEqual(pieces(), rest);
   const opened = await reopen(s, e, [1]);
-  assert.deepEqual(opened.things[1].slice(12, 15), [37, 1, 1]);
-  assert.equal(opened.bodies.filter(b => b[1] === 1 && b[2] >= 0).length, rest.length);
-  change(e, T.acts.mend(s, {}));
+  assert.deepEqual(opened.things[1]?.slice(12, 15), [37, 1, 1]);
+  assert.equal(opened.bodies.filter(b => b[1] === 1 && (b[2] ?? 0) >= 0).length, rest.length);
+  change(e, TT.acts.mend(s, {}));
   e.render(.03);
   assert.equal(pieces().length, 0);
-  assert.deepEqual(state(e).things[1].slice(12, 15), [0, 0, 0]);
+  assert.deepEqual(state(e).things[1]?.slice(12, 15), [0, 0, 0]);
 });
 
 test('the two grands break open and the undamped wires die away through the long bass decay', async () => {
@@ -167,6 +196,39 @@ test('the two grands break open and the undamped wires die away through the long
   }
 });
 
+test('a falling grand roars with undamped string energy on landing and decays naturally', async () => {
+  // Moderate drop (dmg=2): whole grand lands without shattering into long-running creep/relax tears,
+  // isolating the damper-throw roar and its natural decay.
+  const drop = table([['piano', 0, 0, { LID: 66.7 }]], [], {
+    bars: 16, flings: [[0, 100, 0, 0, 30, 0, 0, 0]],
+  });
+  const e = await start(drop, { bpm: 60, bars: 16 });
+  const audio = e.render(4.0);
+  const hitAt = audio.L.findIndex((v, i) => Math.max(Math.abs(v), Math.abs(audio.R[i])) > 0.005);
+  assert(hitAt > 0, 'falling grand made an audible landing');
+  const roarStart = hitAt + Math.round(0.15 * SR);
+  const roarEnd = Math.min(audio.L.length, roarStart + Math.round(0.6 * SR));
+  const tailStart = Math.min(audio.L.length - Math.round(0.6 * SR), hitAt + Math.round(1.8 * SR));
+  const tailEnd = Math.min(audio.L.length, tailStart + Math.round(0.6 * SR));
+  const roarDb = db(rms(audio, roarStart, roarEnd));
+  const tailDb = db(rms(audio, tailStart, tailEnd));
+  assert(roarDb > -20, `undamped string roar on landing: ${roarDb.toFixed(1)} dB`);
+  assert(roarDb > tailDb + 20, `landing roar decays cleanly: roar=${roarDb.toFixed(1)} tail=${tailDb.toFixed(1)}`);
+  assert(Number.isFinite(peak(audio)) && peak(audio) < 8, `landing peak=${peak(audio)}`);
+
+  // High drop (dmg=4, burst): ringing strings stay open and unattenuated on landing as well.
+  const burstDrop = table([['piano', 0, 0, { LID: 66.7 }]], [], {
+    bars: 16, flings: [[0, 100, 0, 0, 260, 0, 0, 0]],
+  });
+  const e2 = await start(burstDrop, { bpm: 60, bars: 16 });
+  const audio2 = e2.render(2.0);
+  const hit2 = audio2.L.findIndex((v, i) => Math.max(Math.abs(v), Math.abs(audio2.R[i])) > 0.005);
+  assert(hit2 > 0, 'bursting grand made an audible landing');
+  const burstRoar = db(rms(audio2, hit2 + Math.round(0.15 * SR), Math.min(audio2.L.length, hit2 + Math.round(0.95 * SR))));
+  assert(burstRoar > -10, `burst landing strings roar without .29x case attenuation: ${burstRoar.toFixed(1)} dB`);
+  assert(Number.isFinite(peak(audio2)) && peak(audio2) < 8, `burst landing peak=${peak(audio2)}`);
+});
+
 test('the long volley marks and weakens the piano without breaking a leg', async () => {
   const s = volley(), e = await start(s, options);
   e.render(6);
@@ -186,7 +248,7 @@ test('the long volley marks and weakens the piano without breaking a leg', async
   assert.equal(t.things[0][5], 0);
   assert(!t.bodies.some(b => b[2] === -3));
   assert(wear(there, 0, 'leg').some(loss => loss > 90));
-  await reopen(s, there, [0]);
+  await reopen(s, there, [0], true);
   assert(wear(there, 0, 'string').length > 0);
   assert(t.bodies.some(b => b[1] === 0 && [5, 6].includes(b[2])));
   const jump = await start(s, { ...options, from: 21 });

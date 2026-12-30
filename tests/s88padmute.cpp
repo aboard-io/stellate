@@ -40,7 +40,7 @@ std::string pad(const char* name, int model, int decay, int choke) {
     return std::string("{\"name\":\"") + name + "\",\"algo\":11,\"filter\":0,\"level\":90,\"note\":60,\"choke\":" + std::to_string(choke) +
            ",\"ops\":[{\"type\":\"DRUM\",\"wave\":" + std::to_string(model) + ",\"level\":100,\"env\":{\"a\":0,\"d\":" + std::to_string(decay) + ",\"s\":0,\"r\":" + std::to_string(decay) + "}}]}";
 }
-const std::string kit = "[" + pad("KICK", DR_KICK909, 400, 0) + "," + pad("SNARE", DR_SNARE909, 300, 0) + "," + pad("CLAP", DR_CLAP, 300, 0) + "," +
+const std::string kit = "[" + pad("KICK", DR_CLUB_KICK, 400, 0) + "," + pad("SNARE", DR_CLUB_SNARE, 300, 0) + "," + pad("CLAP", DR_CLAP, 300, 0) + "," +
                         pad("CLOSED", DR_CLOSEDHAT, 80, 1) + "," + pad("OPEN", DR_OPENHAT, 900, 1) + "," + pad("TOM", DR_TOM, 300, 0) + "," +
                         pad("RIM", DR_RIM, 100, 0) + "," + pad("RIDE", DR_CYMBAL, 900, 0) + "]";
 std::string hit(int s, int n, int v = 100) { return "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(n) + ",\"l\":1,\"v\":" + std::to_string(v) + "}"; }

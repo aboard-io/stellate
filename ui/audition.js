@@ -46,7 +46,7 @@ async function takes(e, song, sent, /** @type {TakeFile[]} */ media = [], wanted
     for (const [meta, pcm] of M.mediaPuts(m)) {
       if (!wanted()) return;
       if (typeof pcm !== 'string' || await e.call('audioPut', m.id, meta, pcm) !== m.id)
-        throw Error('Could not load ' + m.name);
+        throw Error(root.S88L10n.t('audition-could-not-load', { name: m.name }));
     }
   };
   for (const m of media) {
@@ -63,11 +63,11 @@ async function takes(e, song, sent, /** @type {TakeFile[]} */ media = [], wanted
         if (!wanted()) return;
         const meta = { name:t.name, rate:t.rate, bpm:t.bpm || 0, more:+!!at,
           open:+(at + data.length/2 < t.frames), pack:+!!t.pack, mono:+!!t.mono };
-        if (await e.takePut(id, meta, data) !== id) throw Error('Could not load ' + t.name);
+        if (await e.takePut(id, meta, data) !== id) throw Error(root.S88L10n.t('audition-could-not-load', { name: t.name }));
       });
     } else {
       const [m] = await M.audioOut([id]);
-      if (!m) throw Error('Missing recording ' + id);
+      if (!m) throw Error(root.S88L10n.t('audition-missing-recording', { id }));
       await copy(m);
     }
     if (!wanted()) return false;

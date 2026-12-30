@@ -426,6 +426,62 @@
         "ac_tune"
       ]
     },
+    "app": {
+      "uses": [],
+      "exports": [
+        "act_chord",
+        "act_cmd",
+        "act_export",
+        "act_note",
+        "act_open_daw",
+        "act_play",
+        "act_set",
+        "act_stop",
+        "act_toggle",
+        "app_def",
+        "app_meta",
+        "card",
+        "col",
+        "factory_voice",
+        "fx_chain",
+        "fx_lab",
+        "grid_view",
+        "model_voice",
+        "on_beat",
+        "on_change",
+        "on_impact",
+        "on_key",
+        "rack_voice",
+        "row",
+        "synth_voice",
+        "tab_item",
+        "tabs_view",
+        "ui_button",
+        "ui_choice",
+        "ui_field",
+        "ui_keyboard",
+        "ui_picker",
+        "ui_slider",
+        "ui_steps",
+        "ui_text",
+        "ui_toggle",
+        "ui_xy",
+        "view_chords",
+        "view_export",
+        "view_factory",
+        "view_fifths",
+        "view_lab",
+        "view_mixer",
+        "view_model",
+        "view_physics",
+        "view_rack",
+        "view_sampler",
+        "view_scope",
+        "view_score",
+        "view_stage",
+        "view_transport"
+      ]
+    },
     "beat": {
       "uses": [],
       "exports": [
@@ -515,7 +571,8 @@
         "field",
         "setting",
         "slider",
-        "steps"
+        "steps",
+        "toggle"
       ]
     },
     "course": {
@@ -561,6 +618,7 @@
         "cube_key",
         "cube_plain",
         "cube_settings",
+        "cube_shape",
         "cube_slot",
         "cube_track",
         "drive",
@@ -2433,10 +2491,14 @@
         "effect_insert",
         "effect_spl",
         "euclid_poly",
+        "export_bar",
+        "factory_view",
         "fifths",
         "jam_bar",
         "knob_strip",
+        "lab_view",
         "mixer_strip",
+        "model_view",
         "note_editor",
         "on_beat",
         "on_beat_action",
@@ -2457,11 +2519,15 @@
         "panel",
         "panel_col",
         "pendulum_arm",
+        "physics_view",
         "play_keys",
         "pocket_play",
         "pt",
         "rack_view",
         "rhythm_garden",
+        "sampler_view",
+        "scope_view",
+        "score_view",
         "sdk_step",
         "solar_orbits",
         "song_form",
@@ -2479,6 +2545,7 @@
         "tabs",
         "text_block",
         "track_knob",
+        "transport_bar",
         "video_view",
         "voice_patch",
         "voice_spl",
@@ -4871,7 +4938,9 @@
       "from",
       "out"
     ],
-    "design.use": [],
+    "design.use": [
+      "live"
+    ],
     "design.whole": [
       "id",
       "fx"
@@ -6950,13 +7019,6 @@
       "value"
     ],
     "motion.wait": [],
-    "neuron.clear": [],
-    "neuron.route": [
-      "source",
-      "target",
-      "mode",
-      "amount"
-    ],
     "newSchool.move": [
       "slot",
       "id",
@@ -7231,11 +7293,6 @@
     ],
     "op.live": [
       "operator"
-    ],
-    "op.model": [
-      "operator",
-      "set",
-      "model"
     ],
     "op.modular": [
       "operator",
@@ -7861,34 +7918,77 @@
     ],
     "plugin.bypass": [
       "track",
-      "slot"
+      "slot",
+      "isInstrument",
+      "value"
     ],
     "plugin.freeze": [
       "track",
       "slot",
+      "isInstrument",
       "frozen",
-      "frozenMediaId"
+      "frozenMediaId",
+      "frozenHash"
     ],
     "plugin.load": [
       "track",
       "slot",
       "cell",
+      "role",
       "plugin"
     ],
     "plugin.macro": [
       "track",
       "slot",
+      "isInstrument",
       "index",
       "value"
     ],
+    "plugin.macroMap": [
+      "track",
+      "slot",
+      "isInstrument",
+      "index",
+      "paramId",
+      "name",
+      "low",
+      "high"
+    ],
+    "plugin.param": [
+      "track",
+      "slot",
+      "isInstrument",
+      "paramId",
+      "value",
+      "name"
+    ],
+    "plugin.reload": [
+      "track",
+      "slot",
+      "isInstrument"
+    ],
     "plugin.remove": [
       "track",
-      "slot"
+      "slot",
+      "isInstrument"
+    ],
+    "plugin.scan": [
+      "dirs"
     ],
     "plugin.state": [
       "track",
       "slot",
-      "state"
+      "isInstrument",
+      "state",
+      "stateRef",
+      "latencySamples",
+      "frozenHash"
+    ],
+    "plugin.window": [
+      "track",
+      "slot",
+      "isInstrument",
+      "open"
     ],
     "pointer.drag": [
       "on",
@@ -9716,9 +9816,6 @@
       "by"
     ],
     "sound.add": [],
-    "sound.algo": [
-      "value"
-    ],
     "sound.audition": [
       "on",
       "tap"
@@ -9737,22 +9834,10 @@
     "sound.edit": [
       "sound"
     ],
-    "sound.feed": [
-      "from",
-      "to",
-      "mode",
-      "amount"
-    ],
     "sound.gm": [
       "value"
     ],
     "sound.init": [],
-    "sound.join": [
-      "from",
-      "to",
-      "mode",
-      "amount"
-    ],
     "sound.keep": [
       "value"
     ],
@@ -10436,6 +10521,11 @@
     ],
     "track.human": [
       "value"
+    ],
+    "track.instrument": [
+      "track",
+      "id",
+      "sound"
     ],
     "track.knob": [
       "track",

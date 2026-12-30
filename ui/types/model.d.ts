@@ -34,6 +34,10 @@ interface Operator {
   rs?: Resynth | null;
   /** FM6 and FM4 (spec 70): the voice as its single-voice file's numbers */
   fm?: number[];
+  fmWave?: number[];
+  fmDb?: number;
+  /** the operator's own way out: 0 with its track, n bus n */
+  out?: number;
   [k: string]: any;
 }
 /** ADD RESYNTH's analysis: a frame every hop ms, each partial's level 0..100 of g (a), its ratio to the sample's pitch (r), the noise n 0..100 */
@@ -190,9 +194,46 @@ interface BootLog {
 interface TempoMap { secs: number; at(step: number): number; step(secs: number): number; bpm(step: number): number }
 
 /** ui/model.js: window.S88 */
+interface S88PluginHostEvent {
+  type?: string;
+  slotId?: string;
+  paramId?: number;
+  name?: string;
+}
+interface S88PluginDescriptor extends ExtPlugin {
+  blacklisted?: boolean;
+}
+interface S88PluginHostResult {
+  ok?: boolean;
+  error?: string;
+  state?: string;
+  track?: number;
+  slot?: number;
+  name?: string;
+  files?: string[];
+  frames?: number;
+  frozenMediaId?: number;
+  frozenHash?: string;
+}
+interface S88PluginHostApi {
+  canExportAudio: boolean;
+  supportsParamTouch?: boolean;
+  onEvent(fn: (ev: S88PluginHostEvent) => void): () => boolean;
+  scanPlugins(dirs?: string[]): Promise<unknown>;
+  listPlugins(): Promise<S88PluginDescriptor[]>;
+  loadPlugin(spec: unknown): Promise<S88PluginHostResult>;
+  getParams(slotId: string): Promise<unknown[]>;
+  openEditor(slotId: string): Promise<S88PluginHostResult>;
+  closeEditor(slotId: string): Promise<S88PluginHostResult>;
+  reloadPlugin(slotId: string): Promise<S88PluginHostResult>;
+  freezeSlot(track: number, slot: number, isInstrument?: boolean): Promise<S88PluginHostResult>;
+  freezeTrack(track: number): Promise<S88PluginHostResult>;
+  exportAudio(opts?: unknown): Promise<S88PluginHostResult>;
+}
 interface S88Model {
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
+  hosts?: typeof S88Hosts;
   SUNG: number;
   sungIsNew(): boolean;
   SINGERS: { name: string, low: number, high: number, partner: number, voiceType: number, breath: number, singRing: number }[];
@@ -227,7 +268,7 @@ interface S88Model {
   lfoDivOfSync(sync: number): number;
   FILTERS: string[]; VOWELS: string[]; VOWEL_NAMES: string[]; VOWEL_PH: Record<string, string>; VOWEL_TEXT: Record<string, string>;
   vowelNorm(v: unknown): string | null; vowelAt(song: Song | SongData | RawSong | null | undefined, t: number, k?: number): string; vowelNotes(notes: Note[], vowel: string): Note[]; vowelPlayed(song: Song, checkOnly?: boolean): Song;
-  TMODES: string[]; hosting: boolean; host: Record<string, (...a: any[]) => Promise<any>>; io: Record<string, (...a: any[]) => Promise<any>>; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_BUSES: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
+  TMODES: string[]; hosting: boolean; host: S88PluginHostApi; io: Record<string, (...a: any[]) => Promise<any>>; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_BUSES: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];
 
@@ -236,7 +277,7 @@ interface S88Model {
   KINDS: Record<string, { tip: string; cost: number; models: string[]; uni: number; fields: [string, string, string, number][] }>; filterUses(type: number, id: string): boolean; insertUses(x: any, id: string): boolean; kindFields(op: Partial<Operator> | null | undefined): [string, string, string, number][]; // (spec 55)
   kindUnison(op: Partial<Operator> | null | undefined): boolean; unisonOf(o: Partial<Operator> | null | undefined): number; // (spec 57.1, 57.2)
   /** what a patch plays, to be read and not written: its layers, or the one model behind an instrument */
-  layers(patch: Partial<Patch> | null | undefined): any[];
+  layers(patch: { ops?: Partial<Operator>[]; instrument?: { id?: string } } | null | undefined): any[];
   opLayers(p: Patch | null | undefined, mode: number): { op: number }[];
   opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;
   BUDGET: { pool: number; effects: number; rom: number; ram: number };
@@ -266,6 +307,9 @@ interface S88Model {
   filtPos: (number[] | null)[];
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
+  pluginAddress(t:number, p: Pick<ExtPlugin,'slot'|'isInstrument'>): string;
+  soundIssue(track:unknown):string;
+  operatorFamily(op?:{type?:string;table?:string;live?:number}):string|null;
   INSTRUMENTS: Record<string, {
     family: string; type: string; wave: number; second?: string; slots?: number;
     defaults: number[];
@@ -463,6 +507,13 @@ interface S88Model {
   /** the song in front (the bridge's load, M.newSong, M.loadSong) */
   song: Song;
   newSong(): Song;
+  SONG_MIN_VERSION: number; SONG_VERSION: number;
+  songInputError(song: unknown): string;
+  retiredWave(wave: unknown): boolean;
+  refusedSong?: string;
+  refuseSong(original: unknown): void;
+  acceptSong(): void;
+  openingText?: string;
   songJSON(): string;
   loadSong(json: string | RawSong): boolean;
 

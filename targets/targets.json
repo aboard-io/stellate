@@ -1,6 +1,24 @@
 {
   "version": "0.1.0",
   "targets": {
+    "website": {
+      "name": "Stellate website",
+      "does": "The public homepage and directories at / with the offline studio at /daw/",
+      "face": "full page",
+      "needs": ["site/index.html", "ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/website.mjs",
+      "out": "dist/website",
+      "checks": ["website.mjs"]
+    },
+    "apps": {
+      "name": "SDK apps",
+      "does": "Standalone AppKit examples alongside the studio at /daw/",
+      "face": "full page",
+      "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/apps.mjs",
+      "out": "dist/apps",
+      "checks": ["sdk-apps.mjs"]
+    },
     "web": {
       "name": "Web",
       "does": "The whole of STELLATE as a site that installs and works offline",
@@ -29,13 +47,13 @@
       "out": "dist/plugins",
       "checks": []
     },
-    "move": {
-      "name": "Ableton Move",
-      "does": "Silverfish as a sound generator for the Ableton Move, under Schwung (unofficial)",
+    "portable": {
+      "name": "portable controller",
+      "does": "Silverfish as a sound generator for the portable controller, under Schwung (unofficial)",
       "face": "controls",
       "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
-      "build": "tools/targets/move.mjs",
-      "out": "dist/move",
+      "build": "tools/targets/portable.mjs",
+      "out": "dist/portable",
       "checks": []
     }
   }

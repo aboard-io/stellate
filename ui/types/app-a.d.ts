@@ -725,6 +725,7 @@ interface S88AppApi {
   keyed(it: { type: string } | null | undefined): boolean;
   padStrip(tr: Track | null | undefined, p: number): FullPadStrip;
   /** a key's remap when tracks are removed, moved or copied */
+  removeDesignOps(song: Song, index: number): Op[];
   remapInserts(s: Song, change: (x: Insert) => Insert): Op[];
   remapKeys(s: Song, map: (t: number) => number): Op[];
   /** BLOCKS (blocks.js) */
@@ -796,7 +797,7 @@ interface S88AppApi {
   maxTracks(): number;
   seatError(s: Song, mode?: number): string;
   mono(): boolean;
-  moveTrack(from: number, to: number): void;
+  moveTrack(from: number, to: number): boolean;
   noteName(n: number): string;
   page(key: string): ScreenPage | undefined;
   pageCmds(): void;
@@ -831,7 +832,7 @@ interface S88AppApi {
   /** the VID channel shown */
   vidSel(): number;
   ramp(param: number | string, value: number, smooth?: string | null, local?: RampLocal | null): void;
-  removeTrack(i: number): void;
+  removeTrack(i: number): boolean;
   replaceSong(json: string | RawSong, label?: string): boolean;
   resetHistory(): void;
   sectionAtBar(bar: number): number;

@@ -47,7 +47,7 @@ end
 def _gm_piano(sub, name)
   let i = instrument(name)
   if sub == 2
-    # Electric Grand Piano (CP-80: hammered steel string + magnetic pickup + stereo chorus)
+    # Electric Grand Piano (hammered steel string + magnetic pickup + stereo chorus)
     part(i, "hm", "hammer", {hardness: 1, speed: 4.2}, [])
     part(i, "s", "string.pickup", {strike: 0.12, b1: 0.55, stiff: 0.45}, [])
     part(i, "pu", "pickup", {distance: 0.0024, resonance: 4200}, [])

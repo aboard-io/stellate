@@ -1,0 +1,599 @@
+/* Stellate 88 — SPL App Builder IDE (ui/kit/spl-builder.css) */
+.s88-ab {
+  --ab-mono: ui-monospace, Menlo, Consolas, monospace;
+  display: grid;
+  grid-template-rows: auto minmax(320px, 1fr) auto;
+  height: 100%;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  min-height: 0;
+  min-width: 0;
+  background: var(--pl-ground);
+  color: var(--pl-ink);
+  overflow: auto;
+  border-radius: 8px;
+}
+
+.s88-ab * {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.s88-ab button,
+.s88-ab input,
+.s88-ab select,
+.s88-ab textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Top command bar */
+.s88-ab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--pl-face);
+  border-bottom: 1px solid var(--pl-line);
+}
+
+.s88-ab-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  padding-right: 6px;
+}
+
+.s88-ab-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ab-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ab-accent) 28%, transparent);
+}
+
+.s88-ab-spacer {
+  flex: 1 1 auto;
+}
+
+/* Main 3-column workbench */
+.s88-ab-body {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 292px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.s88-ab-left,
+.s88-ab-right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--pl-face);
+  overflow: hidden;
+}
+
+.s88-ab-left {
+  border-right: 1px solid var(--pl-line);
+}
+
+.s88-ab-right {
+  border-left: 1px solid var(--pl-line);
+}
+
+.s88-ab-pane-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 6px;
+  border-bottom: 1px solid var(--pl-line);
+  background: var(--pl-well);
+}
+
+.s88-ab-search {
+  margin: 8px 8px 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--pl-line);
+  background: var(--pl-up);
+  font-size: 12px;
+}
+
+.s88-ab-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Palette cards */
+.s88-ab-item {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 8px;
+  border: 1px solid var(--pl-line);
+  border-radius: 7px;
+  background: var(--pl-up);
+  cursor: grab;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.s88-ab-item:hover {
+  border-color: var(--pl-ink);
+}
+
+.s88-ab-item:active {
+  cursor: grabbing;
+  transform: scale(0.99);
+}
+
+.s88-ab-swatch {
+  width: 6px;
+  height: 100%;
+  min-height: 28px;
+  border-radius: 3px;
+}
+
+.s88-ab-item strong {
+  display: block;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.s88-ab-item small {
+  display: block;
+  font-size: 12px;
+  color: var(--pl-soft);
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.s88-ab-tag {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--pl-well);
+  color: var(--pl-soft);
+  font: 12px/1.3 var(--ab-mono);
+  margin-top: 3px;
+}
+
+/* Center workspace */
+.s88-ab-center {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--pl-ground);
+}
+
+.s88-ab-rack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: color-mix(in srgb, var(--pl-face) 88%, var(--pl-ground));
+  border-bottom: 1px solid var(--pl-line);
+}
+
+.s88-ab-rack-label {
+  font: 700 12px/1 var(--ab-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pl-soft);
+  margin-right: 4px;
+}
+
+.s88-ab-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.s88-ab-stage.is-split {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.s88-ab-canvas-wrap,
+.s88-ab-code-wrap,
+.s88-ab-run-wrap {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+
+.s88-ab-code-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--pl-face);
+  border-left: 1px solid var(--pl-line);
+}
+
+.s88-ab-form {
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--pl-face);
+  border: 1px solid var(--pl-line);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.s88-ab-form-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--pl-line);
+}
+
+.s88-ab-form-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.s88-ab-form-head p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--pl-soft);
+}
+
+/* Form nodes */
+.s88-ab-node {
+  position: relative;
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--pl-up);
+  transition: border-color 110ms ease, box-shadow 110ms ease;
+}
+
+.s88-ab-node.is-selected {
+  border-color: var(--ab-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ab-accent) 24%, transparent);
+}
+
+.s88-ab-node.is-drop-over {
+  border-color: var(--ab-accent);
+  border-style: dashed;
+  background: color-mix(in srgb, var(--ab-accent) 7%, var(--pl-up));
+}
+
+.s88-ab-node-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font: 600 12px/1 var(--ab-mono);
+  color: var(--pl-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.s88-ab-node-tools {
+  margin-inline-start: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.s88-ab-container-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 214px), 1fr));
+  gap: 8px;
+}
+
+.s88-ab-container-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.s88-ab-container-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, (100% + 8px) / var(--columns) - 8px)), 1fr));
+  gap: 8px;
+}
+
+.s88-ab-dropzone {
+  min-height: 44px;
+  border: 1px dashed var(--pl-line);
+  border-radius: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--pl-soft);
+  padding: 8px;
+  background: color-mix(in srgb, var(--pl-well) 50%, transparent);
+}
+
+.s88-ab-dropzone.is-over {
+  border-color: var(--ab-accent);
+  color: var(--ab-accent);
+  background: color-mix(in srgb, var(--ab-accent) 10%, transparent);
+}
+
+/* Widget previews */
+.s88-ab-preview-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.s88-ab-preview-meta {
+  font: 12px/1.3 var(--ab-mono);
+  color: var(--pl-soft);
+}
+
+.s88-ab-slider-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.s88-ab-slider-row input[type="range"] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  accent-color: var(--ab-accent);
+}
+
+.s88-ab-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 3px;
+}
+
+.s88-ab .s88-ab-steps button {
+  height: 44px;
+  border: 1px solid var(--pl-line);
+  border-radius: 4px;
+  background: var(--pl-well);
+  cursor: pointer;
+  padding: 0;
+}
+
+.s88-ab .s88-ab-steps button[aria-pressed="true"] {
+  background: var(--ab-accent);
+  border-color: var(--ab-accent);
+}
+
+.s88-ab-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: flex-start;
+}
+
+.s88-ab .s88-ab-keys button {
+  flex: 1 1 44px;
+  height: 54px;
+  border: 1px solid var(--pl-line);
+  border-radius: 0 0 5px 5px;
+  background: var(--pl-up);
+  color: var(--pl-ink);
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+  cursor: pointer;
+}
+
+.s88-ab .s88-ab-keys button.is-sharp {
+  background: var(--pl-dark);
+  color: var(--pl-face);
+  height: 44px;
+  flex: 0.72 1 0;
+}
+
+.s88-ab-xy {
+  position: relative;
+  height: 92px;
+  border-radius: 7px;
+  background: var(--pl-well);
+  border: 1px solid var(--pl-line);
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+.s88-ab-xy-puck {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ab-accent);
+  border: 2px solid var(--pl-up);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.s88-ab-svg-box {
+  width: 100%;
+  height: 68px;
+  border-radius: 6px;
+  background: var(--pl-dark);
+  display: block;
+}
+
+.s88-ab-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 8px;
+  background: var(--pl-well);
+  border: 1px solid var(--pl-line);
+  border-radius: 7px;
+}
+
+.s88-ab-mixer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr));
+  gap: 6px;
+}
+
+.s88-ab-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid var(--pl-line);
+  border-radius: 6px;
+  background: var(--pl-well);
+  font-size: 12px;
+}
+
+.s88-ab-strip input[type="range"] {
+  width: 100%;
+  accent-color: var(--ab-accent);
+}
+
+.s88-ab-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pl-line);
+  transition: transform 90ms ease, background-color 90ms ease;
+}
+
+.s88-ab-pulse.is-on {
+  background: var(--pl-active-ink);
+  transform: scale(1.3);
+}
+
+/* Code editor */
+.s88-ab-code-area {
+  flex: 1 1 auto;
+  min-height: 220px;
+  width: 100%;
+  border: 1px solid var(--pl-line);
+  border-radius: 7px;
+  padding: 12px;
+  resize: none;
+  font: 12px/1.55 var(--ab-mono);
+  background: var(--pl-up);
+  color: var(--pl-ink);
+  tab-size: 2;
+}
+
+.s88-ab-err {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--pl-face);
+  color: var(--pl-hot);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.s88-ab-ok {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--pl-active);
+  color: var(--pl-active-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Inspector fields */
+.s88-ab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.s88-ab-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pl-soft);
+}
+
+.s88-ab-field textarea {
+  font-family: var(--ab-mono);
+  min-height: 92px;
+  resize: vertical;
+}
+
+.s88-ab-card {
+  border: 1px solid var(--pl-line);
+  border-radius: 7px;
+  padding: 8px;
+  background: var(--pl-up);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Status bar */
+.s88-ab-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--pl-line);
+  background: var(--pl-face);
+  font: 12px/1.3 var(--ab-mono);
+  color: var(--pl-soft);
+}
+
+
+.s88-ab :is(button, input, select, textarea),
+.s88-ab .pl-seg button {
+  min-width: 44px;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.s88-ab .pl-seg, .s88-ab [style*="display:flex"] { flex-wrap: wrap }
+.s88-ab .pl-seg { flex-shrink: 0 }
+.s88-ab .s88-ab-impact { flex-direction: column; width: 100% }
+.s88-ab .s88-ab-field label { display: grid; gap: var(--mod) }
+.s88-ab :is(textarea, pre) { white-space: pre-wrap; overflow-wrap: anywhere }
+.s88-ab .s88-ab-field textarea { height: auto }
+.s88-ab .s88-ab-code-area { height: auto; white-space: pre-wrap }
+.s88-ab :is(.s88-ab-left, .s88-ab-right, .s88-ab-center) { overflow: auto }
+.s88-ab :is(.s88-ab-scroll, .s88-ab-stage) { min-height: 160px }
+.s88-ab .s88-ab-rack { flex-shrink: 0 }
+
+@container (max-width: 1060px) {
+  .s88-ab-body, .s88-ab-stage.is-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    overflow: visible;
+  }
+  .s88-ab-body { display: flex; flex-flow: column nowrap; overflow: auto }
+  .s88-ab .s88-ab-body > * { flex: none; overflow: visible }
+  .s88-ab-scroll { max-height: 300px }
+  .s88-ab-stage, .s88-ab-canvas-wrap, .s88-ab-code-wrap { overflow: visible }
+}
+@media (max-width: 1060px), (max-height: 620px) {
+  .s88-ab { display: block }
+}

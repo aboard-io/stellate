@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.tests.json",
+  "compilerOptions": { "lib": ["es2022", "dom", "dom.iterable"] },
+  "include": ["apps/**/*.mjs", "apps/**/*.d.ts", "tools/types/node-builtins.d.ts"]
+}

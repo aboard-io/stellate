@@ -93,15 +93,15 @@ root.S88First = function (el,g,reading) {
     const count = style.triple ? 6 : 8, split = count-2, i = d.at, b = i === 7, target = b ? d.b : d.a;
     const filled = x => Object.keys(x).length;
     const lessons = [
-      [msg('first-one-note'), msg('first-a-note-has-a-pitch-how', { value: style.lead.toLowerCase() }), msg('first-your-first-pitch'), msg('first-choose-a-note'), 'make-melodies/make-melodies'],
-      [msg('first-find-the-beat'), msg('first-a-beat-is-a-steady-pulse', { value: count/2 }), msg('first-one-pitch-different-timing'), msg('first-use-at-least-three-spaces-tap'), 'make-beats/make-beats'],
-      [msg('first-make-a-melody'), msg('first-a-melody-is-the-line-you'), msg('first-pitch-and-rhythm-together'), msg('first-use-three-notes-and-at-least'), 'make-melodies/make-melodies'],
-      [msg('first-now-we-need-chords'), msg('first-a-chord-is-a-group-of'), msg('first-put-a-chord-under-the-melody'), msg('first-choose-one-chord-for-the-opening'), 'advanced-topics/diatonic-triads'],
-      [msg('first-change-the-harmony'), msg('first-keep-the-melody-pick-a-different'), msg('first-a-new-colour-at-the-end'), msg('first-choose-a-different-chord-for-the'), 'advanced-topics/voicings'],
-      [msg('first-what-does-the-bass-do'), msg('first-the-bass-is-the-low-line'), msg('first-listen-from-the-bottom-up'), msg('first-place-at-least-two-bass-notes'), 'make-basslines/make-basslines'],
-      [style.triple?msg('first-shape-the-dance'):msg('first-give-it-a-groove'), style.rhythm, style.triple?msg('first-accent-a-melody-note'):msg('first-add-a-pulse-of-your-own'), style.triple?msg('first-tap-a-note-to-make-it'):msg('first-place-at-least-one-hit-leave'), 'make-beats/make-beats'],
-      [msg('first-turn-a-loop-into-sections'), msg('first-a-pattern-is-a-bit-of', { bars: 4 }), msg('first-write-an-answer'), msg('first-change-at-least-one-note-in'), 'song-structure/song-structure'],
-      [msg('first-decide-how-to-end'), msg('first-listen-to-a-followed-by-b'), msg('first-your-arrangement'), msg('first-the-editor-opens-a-new-song'), 'song-structure/song-structure']
+      [msg('first-one-note'), msg('first-a-note-has-a-pitch-how', { value: style.lead.toLowerCase() }), msg('first-your-first-pitch'), msg('first-choose-a-note'), 'notes'],
+      [msg('first-find-the-beat'), msg('first-a-beat-is-a-steady-pulse', { value: count/2 }), msg('first-one-pitch-different-timing'), msg('first-use-at-least-three-spaces-tap'), 'beatlab'],
+      [msg('first-make-a-melody'), msg('first-a-melody-is-the-line-you'), msg('first-pitch-and-rhythm-together'), msg('first-use-three-notes-and-at-least'), 'notes'],
+      [msg('first-now-we-need-chords'), msg('first-a-chord-is-a-group-of'), msg('first-put-a-chord-under-the-melody'), msg('first-choose-one-chord-for-the-opening'), 'chords'],
+      [msg('first-change-the-harmony'), msg('first-keep-the-melody-pick-a-different'), msg('first-a-new-colour-at-the-end'), msg('first-choose-a-different-chord-for-the'), 'chords'],
+      [msg('first-what-does-the-bass-do'), msg('first-the-bass-is-the-low-line'), msg('first-listen-from-the-bottom-up'), msg('first-place-at-least-two-bass-notes'), 'rhythm'],
+      [style.triple?msg('first-shape-the-dance'):msg('first-give-it-a-groove'), style.rhythm, style.triple?msg('first-accent-a-melody-note'):msg('first-add-a-pulse-of-your-own'), style.triple?msg('first-tap-a-note-to-make-it'):msg('first-place-at-least-one-hit-leave'), 'beatlab'],
+      [msg('first-turn-a-loop-into-sections'), msg('first-a-pattern-is-a-bit-of', { bars: 4 }), msg('first-write-an-answer'), msg('first-change-at-least-one-note-in'), 'first-song'],
+      [msg('first-decide-how-to-end'), msg('first-listen-to-a-followed-by-b'), msg('first-your-arrangement'), msg('first-the-editor-opens-a-new-song'), 'first-song']
     ];
     const [title,body,task,hint,url] = lessons[i];
     const ready = [d.a.melody[0]!=null,filled(d.a.melody)>=3,filled(d.a.melody)>=3 && new Set(Object.values(d.a.melody)).size>1,
@@ -219,7 +219,7 @@ root.S88First = function (el,g,reading) {
     const top = h('div',{class:'first-top'},button(msg('first-styles'),'styles',()=>choose(null)),h('b',null,msg('first-style-line', { name: style.name, bpm: style.bpm, beats: count/2 })),h('span',null,msg('first-step-of', { index: (i+1), count: lessons.length })));
     const intro = h('section',{class:'rcard ask'},h('h2',null,title),h('p',null,body),
       h('p',{class:'soft'},[style.lead,style.keys,style.bass,style.kit?.split(',')[0]].filter(Boolean).join(' · ')),
-      reading(msg('first-explore-this-idea-on-ableton'),'https://learningmusic.ableton.com/'+url));
+      reading(msg('first-explore-this-idea'),'index.html#manual.'+url));
     const mute = i===3 || i===4 ? 'chords' : i===5 ? 'bass' : '';
     const controls = h('div',{class:'first-controls'},
       button(playing==='all'?msg('first-stop'):i>=7 && d.b?msg('first-hear-order', { order: order.map(x=>x?'B':'A').join(' · ') }):msg('first-hear'),'hear',()=>hear(),playing==='all',!filled(d.a.melody)),

@@ -61,14 +61,14 @@ The open piano strings cost the most CPU time. A quiet object sleeps when it hea
 ## Left to others, and left out
 
 Listening bodies sample pressure through their own models. The piano listens through its lid, the winds at their openings.
-Nothing on the Table sings, so a track's words are not used. The cello and the guitar do not bend with their track. A frozen player is not
+Seated singing tracks pass their sound and phone cues into the singing bodies (see [Singing bodies](SINGING-ROBOTS.md)). The cello and the guitar do not bend with their track. A frozen player is not
 heard by the others.
 
 ## What the song throws, and where it carries the microphones
 
 Two lists in the Room's state, in sixteenths of its own round (`bars`):
 
-- `flings`: `[when, what, x, y, z, vx, vy, vz, turns x, y, z]`, at most 512 per round (`MOST_FLINGS` in `src/stellate88/table/Thing.h`). What: brick, ball, coin, mallet, axe, 0 to 4. Centimetres and
+- `flings`: `[when, what, x, y, z, vx, vy, vz, turns x, y, z]`, at most 512 per round (`MOST_FLINGS` in `src/stellate88/table/Thing.h`). What: brick, ball, coin, mallet, axe, shot, 0 to 5. Centimetres and
   centimetres a second. It is thrown as a hand would throw it, and it belongs to the round: a jump into the middle finds the same things
   broken, and the next round begins whole.
   For an instrument, use `100 + slot`. Three nulls for the place mean it leaves its stand.
@@ -97,19 +97,18 @@ The Room holds 64 things. Run `S88_ENGINE_DIR=build/engine node tools/room-stead
 
 ### Which models have a body
 
-About 130 acoustic models are in the engine. By family, with those that have a body in the Room. A track
-is played on a body only where body and model are the same instrument: the Room's harp is a wind harp, its chimes are wind chimes, and its
-vibraphone has six bars, so those stay out of it.
+236 models across 19 families are defined in `ui/model.js` (`M.KINDS`). Every General MIDI program (0 to 127) now maps to one of the 80 unique Room bodies listed in `ui/table/gm-room.json` (with `toBuild` empty), including `pedal-harp`, `tubular-bells`, `concert-vibraphone`, singing bodies (`singer`, `baritone`, `choristers`, `giant`, `kettle`, `automaton`, `robot`), and acoustic models for winds, brass, guitars, keys, mallets, strings, and drums.
 
-| Family | Models | Bodies in the Room |
+| Family | Models | Example bodies in the Room |
 |---|---|---|
-| Winds | 26 | clarinet, saxophone |
-| Brass | 6 | trombone |
-| Guitars, lutes, plucked strings | 35 | guitar |
-| Struck, and keys | 18 | clavinet, marimba |
-| Bowed strings, reeds, skins, percussion | 52 | cello, kick, snare |
-| Hands and gongs | 18 | |
-| Piano | 1 | piano |
-| Voices | | singer, baritone, choristers, giant, kettle |
+| Winds (`WIND`) | 26 | clarinet, saxophone, flute, oboe, bassoon, recorder, pan-pipes, ocarina, shehnai, blown-bottle, whistle |
+| Brass (`BRASS`) | 6 | trombone, trumpet, muted-trumpet, horn, tuba, cornett |
+| Guitars, lutes, plucked strings (`GUITAR`) | 35 | guitar, nylon-guitar, steel-guitar, electric-guitar, overdriven-guitar, banjo, sitar, koto, shamisen, dulcimer, finger-bass, fretless-bass, upright-bass |
+| Struck, and keys (`STRUCK`) | 18 | clav, clavkeys, celesta, glockenspiel, marimba, xylophone, concert-vibraphone, tubular-bells, music-box, kalimba, tine-piano, harpsichord |
+| Bowed strings, reeds, skins, percussion (`PHYS`) | 52 | cello, violin, viola, double-bass, fiddle, pedal-harp, accordion, harmonica, bagpipe, kick, snare, melodic-tom, taiko, woodblock, steel-pan |
+| Hands and gongs (`HAND`) | 18 | applause-hands, breath-mouth, crash, agogo |
+| Piano (`PIANO`) | 1 | piano, upright-piano, electric-grand |
+| Synthesis and other families (12 `M.KINDS`: `ADD`, `SPECTRA`, `VECTOR`, `SPLICE`, `SHAPER`, `FORMANT`, `CHAOS`, `FM6`, `FM4`, `BUILT`, `NET`, `WILD`) | 80 | synth, tonewheel-organ, pipe-organ, harmonium, speaker |
+| Voices | | singer, baritone, choristers, giant, kettle, automaton, robot |
 
-The rest are loudspeakers until their bodies are made, a family at a time, from shared parts (docs/INSTRUMENTS.md).
+Additional GM program mappings use `ui/table/gm-room.json` (for example `bird`, `blast-barrel`, `conch`, `crotales`, `fret-hand`, `helicopter`, `orchestra-box`, `telephone`). Unmatched tracks stand at a `speaker` until a dedicated body is built (docs/INSTRUMENTS.md).

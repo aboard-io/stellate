@@ -15,9 +15,24 @@ const F = window.S88Fm;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
 const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const p = /** @type {Patch | undefined} */ (O.get(c.s, PP(c))); return p?.ops?.[k]; };
-const isFm = (/** @type {Partial<Operator> | null | undefined} */ o) => !!o && (o.type === 'FM6' || o.type === 'FM4');
+const isFm = (/** @type {Partial<Operator> | null | undefined} */ o) => !!o && o.type === 'FM6';
 // an FM operator's voice, whole (a short one filled from INIT)
 A.fmVoice = (/** @type {Operator} */ o) => F.voice(o.type, /** @type {number[] | undefined} */ (o.fm));
+// Keep the song extension in local slots. SysEx always uses the original file length.
+const bankVoice = (/** @type {Operator} */ o) => {
+  const fm = A.fmVoice(o);
+  return o.type === 'FM6' && (o.fmWave || o.fmDb) ? fm.concat(o.fmWave || [0, 0, 0, 0, 0, 0], o.fmDb || 0) : fm;
+};
+const loadVoice = (/** @type {Operator} */ o, /** @type {number[]} */ fm) => {
+  const n = F.LEN[o.type] ?? fm.length;
+  o.fm = fm.slice(0, n);
+  delete o.fmWave;
+  delete o.fmDb;
+  if (o.type === 'FM6' && fm.length === n + 7) {
+    o.fmWave = fm.slice(n, n + 6);
+    o.fmDb = fm[n + 6] ?? 0;
+  }
+};
 // the FM operator a command means: the one it names, else the one shown wide, else the one selected, else the first
 const fmK = (/** @type {CommandCtx} */ c) => { const w = A.fmWideOp(); if (w >= 0) return w; if (isFm(opOf(c, U.op | 0))) return U.op | 0; for (let k = 0; k < 4; k++) if (isFm(opOf(c, k))) return k; return -1; };
 A.fmK = fmK;
@@ -118,17 +133,20 @@ A.fmImport = async (file, bytes) => {
     await L.api('savePreset', 'patches', name, JSON.stringify({ name, cat, patch: A.fmPatch(v.kind, v.fm, name) }));
   }
   await L.refreshUser('patches');
-  if (r.voices.length === 1) {
-    const v = r.voices[0], c = C.ctx(), pt = A.patch();
-    if (pt?.ops && c.tr && !c.drum) {
-      let k = pt.ops.findIndex(o => o.type === v.kind); if (k < 0) k = 0;
-      const o = Object.assign(O.clone(pt.ops[k]), k >= 0 && pt.ops[k].type === v.kind ? {} : Object.assign(M.opTypeDefaults(v.kind), { type: v.kind, wave: 0, unison: 1 }), { fm: v.fm.slice() });
-      window.S88Doc.dispatch([O.set(PP(c).concat('ops', k), o)], { label: 'FM VOICE IN' });
-    }
+  let loaded = true;
+  const err0 = (window.S88Doc.errors || []).length;
+  if (r.voices.length === 1 && r.voices[0]) {
+    const v = r.voices[0], c = C.ctx();
+    loaded = toTrack(c.t, v.kind, v.fm, { label: 'FM VOICE IN' });
   } else { Object.assign(U.files, { tab: 2, kind: 'patches', cat, q: '', feel: 'ALL', sel: -1 }); Host.go('files'); }
   if (r.voices.length > 1 || r.perfs.length || r.kept.length) { // (the bank page takes the file: its first kind's voices, what came with them)
     const kind = r.voices.length ? r.voices[0].kind : 'FM4', mine = r.voices.filter(v => v.kind === kind).slice(0, 32);
     U.fmBank = { kind, name: cat, voices: Array.from({ length: 32 }, (_, i) => mine[i] ? mine[i].fm.slice() : F.INIT[kind].slice()), perfs: r.perfs, kept: r.kept };
+  }
+  if (r.voices.length === 1 && !loaded) {
+    const errs = window.S88Doc.errors || [];
+    const why = errs.length > err0 ? errs[errs.length - 1] : (C.ctx().drum ? 'A drum track has no synth voice' : 'Could not put ' + r.voices[0].name + ' on the track');
+    Host.say(why); return { ok: false, n: 0, text: why };
   }
   const t = (r.voices.length === 1 ? r.voices[0].name + ' read' : r.voices.length + ' voices read into ' + cat) + (r.perfs.length ? ', ' + r.perfs.length + (r.perfs.length === 1 ? ' performance' : ' performances') : '') + (r.errors.length ? '. ' + r.errors.length + ' not: ' + r.errors[0] : '');
   Host.say(t); return { ok: true, n: r.voices.length, text: t };
@@ -139,7 +157,10 @@ const userBank = (kind, name) => {
   const all = (L.user.patches || []).map(u => { try { return /** @type {{ name: string, cat?: string, patch?: Patch }} */ (typeof u.json === 'string' ? JSON.parse(u.json) : u.json); } catch (e) { return null; } })
     .filter(p => !!p && !!p.patch && (p.patch.ops || []).some(o => o && o.type === kind));
   const me = all.find(p => p && p.name === name), cat = me && me.cat ? me.cat : '';
-  const list = all.filter(p => !cat || (p && p.cat === cat)).slice(0, 32).map(p => { const o = /** @type {Operator} */ ((/** @type {OperatorPatch} */ (/** @type {any} */ (p).patch)).ops.find(q => q && q.type === kind)); return A.fmVoice(o); });
+  const list = all.filter(p => !cat || p?.cat === cat).slice(0, 32).flatMap(p => {
+    const o = p?.patch?.ops?.find(q => q?.type === kind);
+    return o ? [bankVoice(o)] : [];
+  });
   return { cat: cat || 'USER', list };
 };
 const safe = (/** @type {string} */ s) => String(s || 'VOICE').trim().replace(/[^A-Za-z0-9 _\-]/g, '').replace(/\s+/g, '_') || 'VOICE';
@@ -157,13 +178,26 @@ const bankKind = (/** @type {CommandCtx} */ c) => { const k = fmK(c), o = k >= 0
 A.fmBankNow = (/** @type {CommandCtx} */ c) => A.fmBankOf(bankKind(c));
 const slotOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (a.i | 0) >= 0 && (a.i | 0) < 32 && a.i === (a.i | 0);
 const genSlot = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ i: rnd(r, 32) });
-// a voice onto a track's sound: in place of its first FM operator of the kind, else in A (made that kind)
+/** @param {number} t @param {string} kind @param {number[]} fm @returns {Op[]} */
+const fmTrackOps = (t, kind, fm) => {
+  const tr = M.song.tracks[t]; if (!tr || tr.mode === 3 || tr.mode === 4) return [];
+  const ops = tr.patch?.ops, k = ops ? ops.findIndex((/** @type {Operator} */ q) => q && q.type === kind) : -1;
+  if (k >= 0 && ops) {
+    const op = O.clone(ops[k]);
+    loadVoice(op, fm);
+    return [O.set(['tracks', t, 'patch', 'ops', k], op)];
+  }
+  const patch = A.fmPatch(kind, fm, F.name(kind, fm));
+  if (patch.ops?.[0]) loadVoice(patch.ops[0], fm);
+  /** @type {Op[]} */ const out = [O.replaceSound(['tracks', t, 'patch'], patch)];
+  if (tr.host) out.push(O.set(['tracks', t, 'host'], null));
+  return out;
+};
+// a voice onto a track's sound: in place of its first FM operator of the kind, else replaces the sound with an FM patch
 /** @param {number} t @param {string} kind @param {number[]} fm @param {{ label: string, merge?: string }} o */
 const toTrack = (t, kind, fm, o) => {
-  const tr = M.song.tracks[t]; if (!tr || tr.mode === 3 || !tr.patch?.ops) return false;
-  const ops = tr.patch.ops; let k = ops.findIndex((/** @type {Operator} */ q) => q && q.type === kind); const same = k >= 0; if (k < 0) k = 0;
-  const op = Object.assign(O.clone(ops[k]), same ? {} : Object.assign(M.opTypeDefaults(kind), { type: kind, wave: 0, unison: 1 }), { fm: fm.slice() });
-  window.S88Doc.dispatch([O.set(['tracks', t, 'patch', 'ops', k], op)], o); return true;
+  const ops = fmTrackOps(t, kind, fm);
+  return ops.length > 0 && window.S88Doc.dispatch(ops, o);
 };
 /** @type {ReturnType<typeof setTimeout> | null} */
 let hearOff = null;
@@ -177,7 +211,7 @@ const needFm = c => fmK(c) >= 0 ? null : ['op.kind', { k: U.op | 0, type: 'FM6' 
 const kOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => isFm(opOf(c, a.k | 0));
 const genK = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const k = fmK(c); return { k: k >= 0 ? k : rnd(r, 4) }; };
 C.defs('fm', [
-  { id: 'fm.value', args: { k: 'int', i: 'int' }, label: (c, a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? A.fmLabel(o.type, a.i | 0) : 'AN FM NUMBER'; }, noIcon: 'a field',
+  { id: 'fm.value', whyNot: (c,a) => opOf(c,a.k)?.type === 'FM4' ? 'Four-operator FM is read-only. Load an FM6 sound to edit it.' : 'Choose a number on an FM6 voice.', args: { k: 'int', i: 'int' }, label: (c, a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? A.fmLabel(o.type, a.i | 0) : 'AN FM NUMBER'; }, noIcon: 'a field',
     when: (c, a) => { const o = opOf(c, a.k | 0); return !!o && isFm(o) && a.i >= 0 && a.i < F.LEN[o.type]; }, needs: needFm,
     tip: (c, a) => { const o = opOf(c, a.k | 0); if (!o || !isFm(o)) return 'A number of an FM voice'; const q = param(o.type, a.i | 0); return (q.op ? 'Operator ' + q.op + ': ' : '') + q.p[1]; },
     value: { path: (c, a) => PP(c).concat('ops', a.k, 'fm', a.i), min: () => 0, max: (c, a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? F.MAX[o.type][a.i | 0] : 127; },
@@ -197,7 +231,7 @@ C.defs('fm', [
       const list = b.list.length ? b.list : [A.fmVoice(o)];
       if (!Host.download(safe(b.cat) + '.syx', F.bank(o.type, list), 'application/octet-stream')) Host.say('The file could not be saved here'); else Host.say('Saved a bank of ' + list.length + (list.length < 32 ? ', the rest INIT' : '')); } },
   { id: 'fm.import', screen: 'It asks for a file', args: {}, label: 'LOAD BANK', short: 'LOAD', icon: 'folder', tip: 'Read a six- or four-operator bank or voice (.syx) into your presets', gen: () => ({}),
-    run: () => Host.pickFile(['syx']).then(f => { if (f) return A.fmImport(f.name, f.bytes).then(() => null); return null; }) },
+    run: () => Host.pickFile(['syx']).then(f => { if (f) return A.fmImport(f.name, f.bytes).then(r => (r.ok ? null : false)); return null; }) },
   { id: 'fm.send', args: { k: 'int' }, label: 'SEND VOICE', short: 'SEND', icon: 'play', when: kOk, needs: needFm, tip: 'Send the voice out over MIDI, to a synth that reads it', gen: genK,
     run: (c, a) => { const o = /** @type {Operator} */ (opOf(c, a.k | 0)), b = F.single(o.type, A.fmVoice(o));
       return M.enableMidi().then(() => { const n = M.midiSysex(b, 0); Host.say(n ? 'Sent to ' + n + (n === 1 ? ' output' : ' outputs') : 'No MIDI output to send to'); return null; }); } },
@@ -208,10 +242,15 @@ C.defs('fm', [
       if (!toTrack(c.t, b.kind, b.voices[a.i | 0], { label: 'FM HEAR', merge: 'fm.hear' })) return;
       if (M.start) M.start(); if (hearOff) { clearTimeout(hearOff); if (M.noteOff) M.noteOff(c.t, n); }
       if (M.noteOn) M.noteOn(c.t, n, 100); hearOff = setTimeout(() => { hearOff = null; if (M.noteOff) M.noteOff(c.t, n); }, 700); } },
-  { id: 'fm.slotSend', args: { i: 'int', t: 'int?' }, label: 'SEND', icon: 'right', when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return slotOk(c, a) && !!tr && tr.mode !== 3; },
+  { id: 'fm.slotSend', args: { i: 'int', t: 'int?' }, label: 'SEND', icon: 'right', when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return slotOk(c, a) && !!tr && tr.mode !== 3 && tr.mode !== 4; },
     whyNot: 'Pick a track that is not a drum track', tip: (c, a) => 'Put the slot\'s voice on ' + ((c.s.tracks[a.t != null ? a.t : c.t] || { name: 'the track' }).name || 'the track'),
     gen: (c, r) => ({ i: rnd(r, 32), t: rnd(r, c.s.tracks.length) }),
-    run: (c, a) => { const b = A.fmBankNow(c), t = a.t != null ? a.t : c.t, v = b.voices[a.i | 0]; if (toTrack(t, b.kind, v, { label: 'FM SEND' })) Host.say(F.name(b.kind, v) + ' to ' + (c.s.tracks[t].name || 'the track')); } },
+    run: (c, a) => {
+      const b = A.fmBankNow(c), t = a.t != null ? a.t : c.t, v = b.voices[a.i | 0];
+      const ops = fmTrackOps(t, b.kind, v);
+      if (!ops.length) return false;
+      return A.sayOnEdit(ops, F.name(b.kind, v) + ' to ' + (c.s.tracks[t].name || 'the track'));
+    } },
   { id: 'fm.slotMove', args: { i: 'int', d: 'int' }, label: (c, a) => a.d < 0 ? 'UP' : 'DOWN', icon: (c, a) => a.d < 0 ? 'up' : 'down', when: (c, a) => slotOk(c, a) && (a.d === -1 || a.d === 1) && (a.i | 0) + a.d >= 0 && (a.i | 0) + a.d < 32,
     whyNot: 'The slot is at the end of the bank', tip: (c, a) => a.d < 0 ? 'Move the slot up the bank' : 'Move the slot down the bank', gen: (c, r) => ({ i: 1 + rnd(r, 30), d: r() < 0.5 ? -1 : 1 }),
     run: (c, a) => { const b = A.fmBankNow(c), i = a.i | 0, j = i + a.d, v = b.voices; [v[i], v[j]] = [v[j], v[i]]; } },
@@ -220,7 +259,7 @@ C.defs('fm', [
     gen: (c, r) => ({ i: rnd(r, 32), value: 'SLOT ' + rnd(r, 99) }), run: (c, a) => { const b = A.fmBankNow(c); F.setName(b.kind, b.voices[a.i | 0], String(a.value || '')); } },
   { id: 'fm.slotStore', args: { i: 'int' }, label: 'STORE', icon: 'save', when: (c, a) => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return slotOk(c, a) && !!o && o.type === A.fmBankNow(c).kind; },
     whyNot: 'The sound has no FM operator of the bank\'s kind', needs: needFm, tip: 'Store the sound\'s FM voice in the slot', gen: genSlot,
-    run: (c, a) => { const b = A.fmBankNow(c), v = A.fmVoice(/** @type {Operator} */ (opOf(c, fmK(c)))); b.voices[a.i | 0] = v.slice(); Host.say(F.name(b.kind, v) + ' in slot ' + ((a.i | 0) + 1)); } },
+    run: (c, a) => { const b = A.fmBankNow(c), v = bankVoice(/** @type {Operator} */ (opOf(c, fmK(c)))); b.voices[a.i | 0] = v.slice(); Host.say(F.name(b.kind, v) + ' in slot ' + ((a.i | 0) + 1)); } },
   { id: 'fm.bankSave', screen: 'The file is saved by a page', args: {}, label: 'SAVE BANK', short: 'SAVE', icon: 'save', tip: 'Save the bank of 32 as a file (.syx), its performances with it', gen: () => ({}),
     run: c => { const b = A.fmBankNow(c);
       if (!Host.download(safe(b.name) + '.syx', F.bankFile(b.kind, b.voices, b), 'application/octet-stream')) Host.say('The file could not be saved here'); else Host.say('Saved ' + b.name); } },

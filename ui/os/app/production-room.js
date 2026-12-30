@@ -14,8 +14,8 @@ const msg = /** @type {any} */ (window).S88L10n.t;
 /** the four tracks, by their names in the song */
 const NAMES = ['DRUMS', 'BASS', 'KEYS', 'LEAD'];
 const nameOf = (/** @type {number} */ t) => msg('lesson-production-t-' + String(NAMES[t]).toLowerCase());
-// (the compressor's own scales: ui/spl/effects/dynamics/compressor.spl, 1 to 20:1 and 0.1 to 100 ms, both exponential)
-const ratioOf = (/** @type {number} */ v) => 20 ** (v / 100), attackOf = (/** @type {number} */ v) => 0.1 * 1000 ** (v / 100);
+// (the compressor's own scales: ui/spl/effects/dynamics/compressor.spl, 1 to 16:1 and 0.1 to 100 ms, both exponential)
+const ratioOf = (/** @type {number} */ v) => 16 ** (v / 100), attackOf = (/** @type {number} */ v) => 0.1 * 1000 ** (v / 100);
 const signed = (/** @type {number} */ v, /** @type {number} */ d) => (v > 0.04 ? '+' : v < -0.04 ? '\u2212' : '') + Math.abs(v).toFixed(d);
 const dB = (/** @type {number} */ v, d = 1) => msg('lesson-production-db', { n: signed(v, d) }), pc = (/** @type {number} */ v) => msg('lesson-production-percent', { n: String(Math.round(v)) });
 const ms = (/** @type {number} */ v) => msg('lesson-production-ms', { n: v < 10 ? v.toFixed(1) : String(Math.round(v)) }), hz = (/** @type {number} */ v) => msg('lesson-production-hz', { n: String(Math.round(v)) });
@@ -42,10 +42,10 @@ const CONTROLS = Object.fromEntries(Object.entries(RANGES).map(([k, r]) => [k, {
 /** where a track's EQ keeps each */
 const EQ_FIELD = /** @type {Record<string, string>} */ ({ eqLow: 'low', eqLowF: 'lowF', eqMid: 'mid', eqMidF: 'midF', eqHigh: 'high' });
 /** the compressor as it comes: threshold, ratio, attack, release */
-const COMP = [60, 40, 35, 45], COMP_KNOB = /** @type {Record<string, number>} */ ({ compThresh: 0, compRatio: 1, compAttack: 2 });
+const COMP = /** @type {const} */ ([60, 40, 35, 10]), COMP_KNOB = /** @type {Record<string, number>} */ ({ compThresh: 0, compRatio: 1, compAttack: 2 });
 /** Drive's LEVEL for each amount of it, so that the drums stay as loud as they were: what is heard is the tone, not the volume
  * (tests/lessons-all.test.mjs renders it) */
-const driveLevel = (/** @type {number} */ v) => 100 / Math.sqrt(1 + 0.24 * v) * 0.5;
+const driveLevel = (/** @type {number} */ v) => Math.max(0, 50 - 0.7 * v);
 /** what the compressor's own makeup adds beyond what it takes away, dB: the part is trimmed by that, so with it and without it
  * the part is as loud. HEARD: how loud each part is to the compressor, dBFS, measured (tests/lessons-all.test.mjs) */
 const HEARD = [-19, -28, -28, -28];
@@ -74,9 +74,14 @@ function setInsert(/** @type {number} */ t, /** @type {string} */ type, /** @typ
   const list = M.song.tracks[t].inserts || [], at = list.findIndex((/** @type {any} */ x) => x && x.type === type);
   const free = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF'), slot = at >= 0 ? at : free >= 0 ? free : list.length;
   const ins = at >= 0 ? copy(list[at]) : M.insert({ type });
-  if (at < 0 && type === 'LIMITLAB') { ins.p.splice(0, 4, ...COMP); ins.p[9] = 200/7; }
-  ins.p[knob] = v;
-  if (type === 'FUZZLAB') ins.p[15] = Math.round(driveLevel(v));
+  // LimitLab reads milliseconds directly, and release in tens of milliseconds.
+  if (at < 0 && type === 'LIMITLAB') {
+    ins.p.splice(0, 4, COMP[0], COMP[1], attackOf(COMP[2]), COMP[3]);
+    ins.p[9] = 200/7;
+    ins.mix = 100;
+  }
+  ins.p[knob] = type === 'LIMITLAB' && knob === 2 ? attackOf(v) : v;
+  if (type === 'FUZZLAB') { ins.p[11] = 50; ins.p[15] = Math.round(driveLevel(v)); }
   ins.on = type === 'FUZZLAB' && !v ? 0 : 1; // (Drive at nothing is no Drive)
   const ops=A.insertOps(t,list=>{ list[slot]=ins; return list; });
   A.roomDispatch([...ops, ...(type === 'LIMITLAB' ? trimmed(t, compExtra(t, ins.p)) : [])], { label });
@@ -99,7 +104,11 @@ function readVal(/** @type {number} */ t, /** @type {string} */ k) {
   if (k === 'send') return Number((tr.sends || [])[0] ?? 0);
   if (EQ_FIELD[k]) return Number((tr.eq || M.EQ_DEFAULTS())[EQ_FIELD[k]] ?? 64);
   const fx = (/** @type {string} */ type) => (tr.inserts || []).find((/** @type {any} */ x) => x && x.type === type);
-  if (k in COMP_KNOB) return Number((fx('LIMITLAB') || { p: COMP }).p[COMP_KNOB[k]]);
+  if (k in COMP_KNOB) {
+    const ins = fx('LIMITLAB'), i = COMP_KNOB[k] ?? 0;
+    if (!ins) return COMP[i] ?? 0;
+    return i === 2 ? Math.round(Math.log10(Math.max(0.1, ins.p[i]) * 10) * 100 / 3) : Number(ins.p[i]);
+  }
   if (k === 'drive') return Number(fx('FUZZLAB')?.p[0] ?? 0);
   return 0;
 }
@@ -203,7 +212,7 @@ function applyStep(/** @type {number} */ k) {
   const list = A.room().lesson, s = list[k];
   if (!s) return;
   listenPlain();
-  if (k === 0) { A.roomDispatch([O.set(['tracks'], copy(clean.tracks)), O.set(['mix'], copy(clean.mix))], { label: 'PROD FROM THE TOP' }); st.seen.clear(); }
+  if (k === 0) { A.roomDispatch([O.replaceSound(['tracks'], copy(clean.tracks)), O.set(['mix'], copy(clean.mix))], { label: 'PROD FROM THE TOP' }); st.seen.clear(); }
   for (let j = 0; j < k; ++j) {
     const q = list[j], c = q.check && q.check.pr_within;
     if (!st.seen.has(j)) setUp(q);

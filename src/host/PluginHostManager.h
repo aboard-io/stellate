@@ -15,15 +15,22 @@
 
 namespace s88::host {
 
+// Control-thread names for state capture and offline rendering.
+std::string trackKey(int track);
+std::string insertKey(const std::string& track, int slot);
+std::string freezeTakeName(int track, int slot);
+
 struct PluginRegistryEntry {
     PluginSlotSpec spec;
     bool blacklisted = false;
     std::string reason;
+    int64_t mtime = 0;
 };
 
 #if S88_HAS_POSIX_IPC
 // Out-of-process plugin instance backed by `s88-plugin-worker`, POSIX shm audio exchange,
-// and AF_UNIX socket control IPC. Crash terminates only the worker child process.
+// lock-free RT doorbell wakeup with hard deadline + 3-miss hang timeout, and AF_UNIX socket control IPC.
+// Crash or hang terminates only the worker child process.
 class SandboxClientInstance final : public ExternalPluginInstance {
 public:
     SandboxClientInstance(std::string workerExe, PluginSlotSpec spec);
@@ -31,6 +38,7 @@ public:
 
     bool startAndLoad(std::string* errorOut = nullptr);
     int workerPid() const { return pid; }
+    void killHungWorker();
 
     const PluginSlotSpec& spec() const override { return info; }
     void prepare(double sampleRate, int maxBlock) override;
@@ -39,13 +47,26 @@ public:
                  float* const* outCh, int numOut,
                  int numSamples,
                  const ExternalMidiMsg* midi, int numMidi) override;
+    void processWithContext(float* const* inCh, int numIn,
+                            float* const* outCh, int numOut,
+                            int numSamples,
+                            const ExternalProcessContext& ctx) override;
+    void setNonRealtime(bool offline) override;
     int latencySamples() const override { return latency.load(std::memory_order_acquire); }
     bool setParam(uint32_t id, float normalized01) override;
     float getParam(uint32_t id) const override;
     bool getState(std::vector<uint8_t>& out) const override;
     bool setState(const std::vector<uint8_t>& data) override;
+    bool popTouch(uint32_t& id) override;
+    bool hasEditor() const override { return editorAvailable.load(std::memory_order_acquire); }
+    bool openEditor() override;
+    void closeEditor() override;
     PluginState health() const override { return state.load(std::memory_order_acquire); }
+    bool needsWorkerKill() const override { return killRequested.load(std::memory_order_acquire); }
+    bool lastBlockMissed() const override { return missCount.load(std::memory_order_acquire) > 0; }
     bool reload() override;
+    std::vector<PluginParamDesc> parameters() const override;
+    std::string paramDisplayText(uint32_t id) const override;
 
 private:
     void markCrashed(const std::string& reason);
@@ -58,16 +79,20 @@ private:
     std::string workerPath;
     PluginSlotSpec info;
     int pid = -1;
-    int listenFd = -1;
     int clientFd = -1;
-    std::string sockPath;
-    std::string shmName;
+    int reqWriteFd = -1;
+    int doneReadFd = -1;
     int shmFd = -1;
     ShmAudioBlock* shm = nullptr;
-    double preparedSr = 48000.0;
+    std::atomic<double> preparedSr { 48000.0 };
     int preparedBlock = 512;
     std::atomic<uint64_t> seqCounter { 1 };
+    std::atomic<uint64_t> lastSentJob { 0 };
+    std::atomic<uint32_t> missCount { 0 };
     std::atomic<int> latency { 0 };
+    std::atomic<bool> nonRealtime { false };
+    std::atomic<bool> killRequested { false };
+    std::atomic<bool> editorAvailable { false };
     std::atomic<PluginState> state { PluginState::Empty };
     mutable std::mutex ipcMu;
     std::vector<uint8_t> cachedState;
@@ -91,23 +116,31 @@ public:
     void blacklistPlugin(const std::string& pluginId, const std::string& reason);
     bool isBlacklisted(const std::string& pluginId) const;
 
-    // Scans directories for .clap bundles (plus AU/VST3 when S88_HAS_JUCE is enabled).
+    // Scans directories out-of-process via `s88-plugin-worker --scan` with mtime cache and 15 s timeout.
     std::vector<PluginRegistryEntry> scanDirectories(const std::vector<std::string>& dirs);
     std::vector<PluginRegistryEntry> listPlugins() const;
 
-    // Creates a sandboxed CLAP/builtin instance (or JUCE AU/VST3 instance under S88_HAS_JUCE).
+    // Creates a sandboxed out-of-process instance for CLAP, VST3, AU, and builtin:// probes.
     std::shared_ptr<ExternalHostSlot> loadSlot(const std::string& slotId,
                                                const PluginSlotSpec& spec,
                                                double sampleRate, int maxBlock,
                                                std::string* errorOut = nullptr);
+    // New snapshot, same worker when possible. No writes to published spec strings.
+    std::shared_ptr<ExternalHostSlot> resolve(const std::string& id, const PluginSlotSpec& spec,
+                                              double sr, int block);
+    std::vector<Json> events();
+    void removeSlot(const std::string& slotId);
     std::shared_ptr<ExternalHostSlot> slot(const std::string& slotId) const;
+    std::vector<std::pair<std::string, std::shared_ptr<ExternalHostSlot>>> allSlots() const;
+    void reapHungWorkers();
     bool reloadSlot(const std::string& slotId, std::string* errorOut = nullptr);
     bool openEditor(const std::string& slotId, std::string* errorOut = nullptr);
     void closeEditor(const std::string& slotId);
 
     // Unified JSON command dispatcher for native bridge endpoints:
-    // host.scanPlugins, host.listPlugins, host.loadPlugin, host.openEditor,
-    // host.reloadPlugin, host.freezeTrack, io.devices, io.configure, io.pingHardware
+    // host.scanPlugins, host.listPlugins, host.loadPlugin, host.getParams,
+    // host.openEditor, host.closeEditor, host.reloadPlugin, host.freezeTrack,
+    // io.devices, io.configure, io.pingHardware
     Json callBridge(const std::string& cmd, const Json& args, bool& handled);
 
     IoMatrixConfig& ioConfig() { return io; }
@@ -115,6 +148,7 @@ public:
 
     static std::string defaultRegistryPath();
     static std::vector<std::string> defaultClapDirectories();
+    static std::vector<std::string> defaultPluginDirectories();
 
 private:
     std::string workerExe;
@@ -122,6 +156,7 @@ private:
     mutable std::mutex mu;
     std::vector<PluginRegistryEntry> registry;
     std::map<std::string, std::shared_ptr<ExternalHostSlot>> slots;
+    std::map<std::string, std::weak_ptr<ExternalPluginInstance>> notified;
     IoMatrixConfig io = IoMatrixConfig::defaultConfig();
     struct JuceHostImpl;
     std::unique_ptr<JuceHostImpl> juceImpl;

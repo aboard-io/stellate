@@ -34,8 +34,6 @@ filter-follow-about = High notes are brighter
 filter-push = Push
 filter-push-about = Louder or softer into the drive
 filter-drive = Drive
-filter-amount = Amount
-
 ## Families
 
 filter-family-low = Low-pass: takes the top away
@@ -44,6 +42,7 @@ filter-family-band = Band-pass: keeps the middle
 filter-family-notch = Notch, peak and tilt
 filter-family-many = Several in one
 filter-family-comb = Comb, phase and resonator
+# Formant filter family modeled on the human singing voice.
 filter-family-voice = Voice
 filter-family-wild = Wild
 
@@ -54,6 +53,7 @@ filter-jump-band = Band
 filter-jump-notch = Notch
 filter-jump-many = Several
 filter-jump-comb = Comb
+# Filter preset modeled on the human singing voice.
 filter-jump-voice = Voice
 filter-jump-wild = Wild
 

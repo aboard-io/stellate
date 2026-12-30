@@ -25,9 +25,18 @@ import {
 import { transposeNotes, quantizeNotes, type MidiNote } from 'stellate88/music-kit';
 import { createAudioEngine, createMockHost } from 'stellate88/audio-kit';
 import { parsePlayableDoc } from 'stellate88/doc-kit';
-import { createInstrument } from 'stellate88/instrument-kit';
+import {
+  createInstrument,
+  extractFamilyControls,
+  formatControlValue,
+  MAIN_CONTROL_SLOTS,
+  projectFamilyControls,
+  SIX_INSTRUMENT_FAMILIES,
+  validateMainControlLayout,
+  type MainControlBinding,
+} from 'stellate88/instrument-kit';
 
-// 1. Positive usage across all 17 kits + generics inferred without explicit type arguments
+// 1. Positive usage across all 25 kits + generics inferred without explicit type arguments
 const notes = [{ s: 0, n: MusicKit.nameToMidi('Eb4'), l: 1, color: 'blue' }];
 const shifted = transposeNotes(notes, 1);
 const firstNote = shifted[0];
@@ -88,6 +97,18 @@ const instSpec = {
 const instState = createInstrument(instSpec, { tone: 80 });
 const toneVal: number = instState.controls.tone;
 const families = InstrumentKit.INSTRUMENT_FAMILIES;
+const sixFamilies = SIX_INSTRUMENT_FAMILIES;
+const slot0Role: 'tone' = MAIN_CONTROL_SLOTS[0].role;
+const analogEntry = InstrumentKit.instrumentRegistry['analog'];
+if (!analogEntry) throw Error('Missing Analog');
+const sampleBindings: readonly MainControlBinding[] = analogEntry.bindings;
+const analogSpec = analogEntry.spec;
+const layoutReport = validateMainControlLayout(analogSpec, sampleBindings);
+const [firstBinding] = sampleBindings;
+const formattedHz: string = firstBinding ? formatControlValue(firstBinding, 78) : '';
+const analogState = createInstrument(analogSpec);
+const projectedPatch = projectFamilyControls(analogState, sampleBindings);
+const extractedState = extractFamilyControls(analogSpec, sampleBindings, projectedPatch);
 
 const room = await RoomKit.loadStudioTemplate('house');
 if (room) {
@@ -120,7 +141,7 @@ try {
 bound.destroy();
 cmdEngine.close();
 video.dispose();
-void [color, quantized, pitchLabel, volume, mix, lfoVal, laneVal, frameEcho, shellName, flowPluginName, splHost, toneVal, families, help, studioKindKeys, cmdVerify];
+void [color, quantized, pitchLabel, volume, mix, lfoVal, laneVal, frameEcho, shellName, flowPluginName, splHost, toneVal, families, sixFamilies, slot0Role, layoutReport, formattedHz, extractedState, help, studioKindKeys, cmdVerify];
 
 // =========================================================================
 // 2. Compiler refusal proofs (@ts-expect-error) across every kit's exports
@@ -191,6 +212,10 @@ SPLKit.createSplHost<{ bpm?: number }>({ graph: cmdEngine });
 createInstrument(instSpec, { brightness: 50 });
 // @ts-expect-error Unknown instrument family must be rejected.
 createInstrument({ family: 'operator', id: 'bad', controls: [] });
+// @ts-expect-error SIX_INSTRUMENT_FAMILIES is readonly.
+SIX_INSTRUMENT_FAMILIES.push('voice');
+// @ts-expect-error Invalid unit on MainControlBinding must be rejected.
+formatControlValue({ index: 0, role: 'tone', key: 'cutoff', target: 'patch.cut', unit: 'volts', min: 0, max: 127, def: 64 }, 64);
 
 // ModelKit
 // @ts-expect-error Unrecognized join shape must be rejected.
@@ -258,3 +283,55 @@ MusicKit.Counterpoint.check([], []);
 MusicKit.Chords.spellChord('C');
 // @ts-expect-error This property does not exist in the loaded library.
 EffectKit.FxPictures.snapped;
+
+import {createApp, mountShell} from 'stellate88/app-kit';
+import {pitch} from 'stellate88/analysis-kit';
+import {arrange} from 'stellate88/composition-kit';
+import {practice} from 'stellate88/performance-kit';
+import {activeNotes} from 'stellate88/notation-kit';
+import {drop} from 'stellate88/physics-kit';
+import {recorder} from 'stellate88/sampling-kit';
+import {wave} from 'stellate88/publish-kit';
+const phrase = arrange([{steps:16,notes:[{n:60,s:0,l:2}]}]);
+const projectApp = createApp({manifest:{id:'solo',title:'Solo',entry:'./main.mjs',kits:['app-kit'],shell:'instrument'},initial:phrase});
+practice(activeNotes(projectApp.state,0),90).press(60,0);
+const take = recorder(1024);
+take.write(new Float32Array(1024));
+const frames = take.finish();
+wave(frames,48000);
+pitch(frames,48000);
+drop({height:1,velocity:0},1);
+// @ts-expect-error preserve the project shape
+projectApp.edit({steps:2});
+// @ts-expect-error pitch accepts floating-point PCM
+pitch(new Uint8Array(1024),48000);
+projectApp.dispose();
+
+import { loadWorkshop } from 'stellate88/instrument-kit';
+const workshop = await loadWorkshop();
+const pairing = workshop.combine(workshop.layer('FM bell'), workshop.layer('Soprano, sung'), {resonator:'Plate'});
+pairing.map(track => track.inserts);
+if (!pairing[0]) throw Error('Expected a workshop layer');
+// @ts-expect-error the resonator must be an engine body
+workshop.combine(pairing[0], undefined, {resonator:'unknown'});
+
+async function exampleShell(host: HTMLElement) {
+  const shell = await mountShell(host, { title: 'Keys', change() {} });
+  shell.monitor.append(shell.keyboard('awsedftgyhujk'));
+  shell.header.append(shell.plain.action('Play', {}, { symbol: 'play' }));
+  shell.dispose();
+}
+void exampleShell;
+
+// SPLKit App Builder positive + refusal checks
+const sdkPalette = await SPLKit.loadSdkPalette();
+const starter = sdkPalette.templates[0];
+if (!starter) throw new Error('Missing SPL starter');
+const appSplSource: string = SPLKit.blueprintToSpl(starter.blueprint);
+const parsedApp = SPLKit.parseSplApp(appSplSource);
+const appBrief: string = SPLKit.buildLlmPrompt(starter.blueprint, sdkPalette, { goal: 'Add a reverb lab' });
+const appBundle = SPLKit.blueprintToAppBundle(parsedApp.blueprint ?? starter.blueprint);
+void appBrief;
+void appBundle.files['app.spl'];
+// @ts-expect-error parseSplApp requires SPL source text
+SPLKit.parseSplApp(123);

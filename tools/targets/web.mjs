@@ -3,6 +3,8 @@
 // Copies ui/ (but the icon sheet, a tool) and writes the service worker's list of files and its version into the
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).
+import { builderFiles, builderAsset } from './builder.mjs';
+import { engineFiles, pageOnly } from './engine-files.mjs';
 import { banks } from './banks.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,10 +17,10 @@ import { loadList } from '../os_files.mjs';
 import { bundle, offline, installAsset, NAMED } from './web-bundle.mjs';
 
 /** The copy is written beside OUT and put in its place whole, so a page that is open from there never finds half of a release
- * @param {{ root: string, out: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
+ * @param {{ root: string, out: string, was?: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
 export function build(at) {
   const next = at.out + '.new-' + process.pid;
-  try { const made = write({ ...at, out: next, was: at.out }); fs.rmSync(at.out, { recursive: true, force: true }); fs.renameSync(next, at.out); return made; }
+  try { const made = write({ ...at, out: next, was: at.was ?? at.out }); fs.rmSync(at.out, { recursive: true, force: true }); fs.renameSync(next, at.out); return made; }
   finally { fs.rmSync(next, { recursive: true, force: true }); }
 }
 /** @param {{ root: string, out: string, was: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
@@ -47,6 +49,10 @@ function write({ root: ROOT, out: OUT, was, target }) {
   if (missing.length) { throw new Error('ui/ is missing ' + missing.join(', ')); }
 
   const generated = new Map();
+  for (const file of builderFiles) {
+    files.push(file);
+    generated.set(file, builderAsset(file));
+  }
   const studioPage = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
   // The hidden page songs and loops play on (ui/script.html) has its list of scripts written in, one download sooner.
   const kernel = fs.readFileSync(path.join(UI, 'script.html'), 'utf8'), kernelPage = kernel.replace('null; /* @FILES */', JSON.stringify({ os: loadList }) + ';');
@@ -71,6 +77,23 @@ function write({ root: ROOT, out: OUT, was, target }) {
   // the pages' scripts, styles and first data in a few files (web-bundle.mjs)
   generated.set('script.html', Buffer.from(kernelPage));
   const read = (/** @type {string} */ rel) => generated.get(rel) ?? fs.readFileSync(from(rel));
+  const engine = /s88engine\.js\?v=(\w+)/.exec(read('web-backend.js').toString('utf8'))?.[1] || '';
+  const release = inApp ? null : engineFiles(ROOT);
+  if (release) {
+    for (const file of [...release.callers,...release.files]) {
+      if (file.endsWith('.js') && file !== 's88engine.js') generated.set(file,release.link(read(file)));
+    }
+    // Save the worker copy and finish the page copy before Later hashes it.
+    for (const file of release.files) {
+      const pinned = release.name(file);
+      generated.set(pinned,read(file));
+      if (release.pageScripts.includes(file)) {
+        generated.set(file,pageOnly(read(file)));
+        files.push(pinned);
+      } else files[files.indexOf(file)] = pinned;
+    }
+  }
+
   for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'status.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
 
   const hash = crypto.createHash('sha256');
@@ -94,7 +117,6 @@ function write({ root: ROOT, out: OUT, was, target }) {
   // (and which engine and which commit it is, for who reads of a fault: ui/faults.js)
   const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
   const own = fs.existsSync(path.join(ROOT, '.git')), commit = process.env.S88_COMMIT || (own ? git('rev-parse', 'HEAD') : '');
-  const engine = /s88engine\.wasm\?v=(\w+)/.exec(read('web-backend.js').toString('utf8'))?.[1] || '';
   const made = `${engine} ${(commit || version).slice(0, 9)}${own && !process.env.S88_COMMIT && git('status', '--porcelain', '--untracked-files=no') ? '+' : ''}`.trim();
   for (const rel of files.filter(f => f.endsWith('.html'))) {
     const page = read(rel).toString('utf8'), stamped = page.replaceAll('@BUILD@', version).replace('data-build="dev"', 'data-build="' + version + '" data-made="' + made + '"');

@@ -80,12 +80,14 @@ test('seat: the first cabinet leaves the instrument alone and leaves its inserts
   assert.equal(m.table().things.length,1);
 });
 
-const patches = JSON.parse(fs.readFileSync('ui/presets/patches.json'));
+const patches = JSON.parse(fs.readFileSync('ui/presets/patches.json', 'utf8'));
+/** @param {number} prog */
 const gmPatch = prog => m.w.S88GmTable.patch(prog, { patches });
+/** @param {Patch} patch */
 const seat = patch => T.stands.seats({ ...M.song, tracks:[M.newTrack(0, { mode:1, patch })] })[0].kind;
 
 test('seat: GM keeps the six original players and the other new matches', () => {
-  const { things } = JSON.parse(fs.readFileSync('ui/table/gm-room.json'));
+  const { things } = JSON.parse(fs.readFileSync('ui/table/gm-room.json', 'utf8'));
   const song = JSON.parse(m.blank);
   for (const [prog,kind] of [
     [42,'cello'], [57,'trombone'], [65,'saxophone'], [71,'clarinet'], [12,'marimba'], [40,'violin'],
@@ -109,4 +111,21 @@ test('seat: a layered program cannot claim a single sounding operator', () => {
   assert.equal(seat({...gmPatch(21), name:'Custom'}),'accordion');
   assert.equal(seat({...gmPatch(23), name:'Custom'}),'bandoneon'); // (it is known by its instrument, whatever it is called)
   for (const k of T.THINGS) if (k.gm?.[1].includes('+')) assert(!k.sounds,k.id);
+});
+
+test('seat: back-row players are measurably quieter than front-row players within room-steady bounds', async () => {
+  const { table, rms, db } = await import('../table/harness.mjs');
+  const { band, play } = await import('../table/room.test.mjs');
+  const levelAt = async y => {
+    const s = T.state({
+      ...table([['snare', 0, y]], [], { from: 'KEYS', mics: [[-34, 230, 150], [34, 230, 150]] }),
+      room: { w: 1200, d: 1800, h: 320, walls: 'WOOD', mix: 50 },
+    });
+    const out = (await play(band(s, [{ slot: 0, notes: [[0, 38, 1, 100]] }]))).render(0.8);
+    return db(rms(out));
+  };
+  const front = await levelAt(30);   // ~200 cm behind the mic plane
+  const back = await levelAt(-670);  // ~900 cm behind the mic plane
+  const diff = front - back;
+  assert(diff > 0.25 && diff < 3.0, `front=${front.toFixed(2)} dB, back=${back.toFixed(2)} dB, diff=${diff.toFixed(2)} dB`);
 });

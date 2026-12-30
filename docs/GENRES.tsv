@@ -54,7 +54,7 @@ BLEAK PROG	PROG ROCK	rock	London	1976	stellate	CUSTOM	4/4			116	MINOR	MINOR	Stan
 BLEEP TECHNO	UK BASS	techno	Sheffield	1989	stellate	CUSTOM	4/4			122	MINOR	PENTA MINOR	Boom machine kit	Boom sub bass	FM pluck	Chip thin pulse	TECHNO	—
 BLOCKPARTY	HIP-HOP	hip-hop	Bronx	1973	stellate	CUSTOM	4/4			109	DORIAN	BLUES	Loud room kit, sampled	Finger bass, model	Muted guitar, sampled	Vibraphone, model	HIP HOP	—
 BLUE-EYED	SOUL	soul	Philadelphia	1976	stellate	CUSTOM	4/4			104	MAJOR	MAJOR	Standard kit, sampled	Finger bass, model	Reed piano, model	Harmonica, model	SOUL	—
-BLUEGRASS	STRING BAND	folk	Nashville	1946	stellate	CUSTOM	4/4			156	MAJOR	PENTA MAJOR		Upright bass, model	Mandolin, model	Dobro, model	BLUEGRASS	—
+BLUEGRASS	STRING BAND	folk	Nashville	1946	stellate	CUSTOM	4/4			156	MAJOR	PENTA MAJOR		Upright bass, model	Mandolin, model	Resonator, model	BLUEGRASS	—
 BLUES	BLUES	blues	Chicago	1952	stellate	CUSTOM	4/4			113	BLUES	BLUES	Room kit, model	Upright bass, model	Electric guitar, model	Tenor sax, model	BLUES	—
 BLUES ROCK	HARD-ROCK	hard-rock	West Hampstead	1966	stellate	CUSTOM	4/4			111	BLUES	PENTA MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Harmonica, model	ROCK	—
 BOLERO	AFRO-CUBAN	latin	Mexico City	1948	stellate	CUSTOM	4/4			80	MINOR	HARMONIC MIN	Hand drum kit, model	Upright bass, model	Nylon guitar, model	Violin, model	LATIN	—
@@ -327,7 +327,7 @@ NASHVILLE	COUNTRY	folk	Nashville	1957	stellate	CUSTOM	4/4			85	MAJOR	MAJOR	Jazz 
 NATIONALISM	SYMPHONIC	orchestral	Prague	1874	stellate	CUSTOM	12/8			113	MINOR	MINOR		Double bass, model	String section, sampled	String quartet, model	CLASSICAL	—
 NEO-SOUL	R&B	soul	Philadelphia	1995	common	CUSTOM	4/4			86	DORIAN	DORIAN	Room kit, sampled	Finger bass, model	Tine piano, model	Lead singer, sung	R&B	—
 NEOCLASSICAL	MODERN CLASSICAL	classical	Berlin	2011	stellate	CUSTOM	4/4			82	MINOR	MINOR		Ladder bass	Upright piano, model	Upright piano, model	AMBIENT	—
-NEOTRAD CTRY	COUNTRY	folk	Nashville	1990	stellate	CUSTOM	4/4			123	MAJOR	MAJOR	Acoustic kit, sampled	Upright bass, model	Electric guitar, model	Dobro, model	COUNTRY	—
+NEOTRAD CTRY	COUNTRY	folk	Nashville	1990	stellate	CUSTOM	4/4			123	MAJOR	MAJOR	Acoustic kit, sampled	Upright bass, model	Electric guitar, model	Resonator, model	COUNTRY	—
 NEW JACK	R&B	funk	Harlem	1987	stellate	CUSTOM	4/4			107	MINOR	MINOR	Twelve-bit kit, sampled	FM bass	Poly brass	Tenor sax, model	R&B	—
 NEW ORLEANS	PIANO BLUES	funk	New Orleans	1969	stellate	CUSTOM	4/4			92	DORIAN	BLUES	Room kit, model	Finger bass, model	Tonewheel organ, model	Electric guitar, model	JAZZ	—
 NEW POP	SYNTHPOP	pop	London	1982	stellate	CUSTOM	4/4			119	MAJOR	MAJOR	Room kit, model	Finger bass, model	Electric guitar, model	Lead singer, sung	NEW WAVE	—
@@ -469,7 +469,7 @@ SPY SCORE	FILM SCORE	jazz	London	1962	stellate	CUSTOM	4/4			136	MINOR	HARMONIC M
 SPY THEME	FILM SCORE	jazz	Los Angeles	1966	stellate	CUSTOM	5/4			168	HARMONIC MIN	BLUES	Jazz kit, model	Upright bass, model	Brass section, model	Flute, model	SCORE	—
 STADIUM PROG	PROG ROCK	hard-rock	London	1987	stellate	CUSTOM	4/4			96	MAJOR	MAJOR	Electronic kit, sampled	Finger bass, model	Soft saw pad	Overdriven guitar, model	PROG ROCK	—
 STHN HIP-HOP	SOUTHERN RAP	hip-hop	Atlanta	1996	stellate	CUSTOM	4/4			91	MIXOLYDIAN	MIXOLYDIAN	Boom kit, sampled	Finger bass, model	Tonewheel organ, model	Vibraphone, model	HIP HOP	—
-STHN ROCK	HARD-ROCK	hard-rock	Macon	1969	stellate	CUSTOM	4/4			120	MIXOLYDIAN	PENTA MAJOR	Standard kit, sampled	Picked bass, model	Driven guitar, sampled	Dobro, model	ROCK	—
+STHN ROCK	HARD-ROCK	hard-rock	Macon	1969	stellate	CUSTOM	4/4			120	MIXOLYDIAN	PENTA MAJOR	Standard kit, sampled	Picked bass, model	Driven guitar, sampled	Resonator, model	ROCK	—
 STICHERON	CHANT	chant	Constantinople	843	stellate	ARC	4/4	DRONE		57	HIJAZ	HIJAZ		Pipe organ, model	Chorus of women, sung	Alto, sung	CHANT	12-TET approximation, free timing
 STONER ROCK	ROCK	rock	Palm Desert	1992	stellate	CUSTOM	4/4			94	DORIAN	BLUES	Loud room kit, sampled	Finger bass, model	Fuzz guitar, sampled	Overdriven guitar, model	PSYCH ROCK	—
 STRING QT	CLASSICAL	classical	Vienna	1782	stellate	CUSTOM	4/4			115	MAJOR	MAJOR		Cello, model	Viola, model	Violin, model	CLASSICAL	—

@@ -6,10 +6,10 @@ const { lathe, box, tube, join, at, tip, roll, mul, size } = Stand.K;
 function study(build) {
   const parts = [];
   build((material,shape,...transforms) => {
-    const { v, i } = join([shape,transforms.reduce(mul)]);
+    const mesh = join([shape,transforms.reduce(mul)]), { v, i } = mesh;
     const points = [];
     for (let j=0;j<v.length;j+=8) points.push(v.slice(j,j+3));
-    parts.push({name:material, material, points, faces:i});
+    parts.push({name:material, material, mesh, points, faces:i});
   });
   return parts;
 }

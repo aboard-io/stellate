@@ -38,7 +38,8 @@ function library() {
       const name = file.split(path.sep).join('/');
       if (!name.endsWith('.md') || name.startsWith('handbook/') || name === 'KITS.md') continue;
       const slug = name.slice(0, -3).toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      chapters.push(chapter(dir + '/' + name, group, prefix + '-' + slug));
+      const isSource = dir === 'ui/docs' && name.startsWith('sources/');
+      chapters.push(chapter(dir + '/' + name, isSource ? 'Libraries' : group, (isSource ? 'sources' : prefix) + '-' + slug));
     }
   }
   return chapters;

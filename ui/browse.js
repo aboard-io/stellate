@@ -13,14 +13,15 @@
 // An entry can be heard, used or opened when it says so: hear, use and open are true or false.
 (function (root) {
 'use strict';
+/** @param {string} f */
 const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null); // (read once for the whole page)
-/** files needed by some entries only, loaded when one is first used */
+/** files needed by some entries only, loaded when one is first used @param {string[]} files */
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
-  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:VERBLAB', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
-  ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Synths, drum machines and modular racks to put on a track'], ['room', 'Room', 'cube16', 'Instruments, machines and tape that act on each other'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
-  ['learn', 'Learn', 'mCOURSE', 'Lessons to do'], ['scripts', 'Scripts', 'studyCode', 'SPL to read, run and change'], ['commands', 'Commands', 'grid16', 'Everything the app can do, by name'],
+  ['sounds', 'pSound'], ['effects', 'fx:VERBLAB'], ['parts', 'T_TABLE'],
+  ['songs', 'pSong'], ['genres', 'pBand'], ['racks', 'T_OSC'], ['room', 'cube16'], ['studios', 'studioOsc'], ['pictures', 'pVid'],
+  ['learn', 'mCOURSE'], ['scripts', 'studyCode'], ['commands', 'grid16'],
 ];
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
@@ -38,14 +39,17 @@ const commandText = {
 root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
-const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
-  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
-const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
+/** @type {Record<string, string>} */
+const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' };
+/** @type {Record<string, string>} */
+const FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
+/** @param {number} _i @param {string} fam */
+const drawn = (_i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
 async function mine(add) {
   const own = async k => { await L.refreshUser(k).catch(() => {}); return (L.user[k] || []).map(u => { try { return { ...(typeof u.json === 'string' ? JSON.parse(u.json) : u.json), name: u.name }; } catch (e) { return null; } }).filter(Boolean); };
-  for (const x of await own('patches')) if (x.patch) add('sounds', 'Yours', { id: 'mine:patches/' + x.name, name: g.nice(x.name), says: msg('browse-sound'), icon: 'synth:OSC', hear: true, use: true, del: () => L.api('deletePreset', 'patches', x.name), kept: { kit: false, ops: (s, t = 0) => [O.set(['tracks', t, 'patch'], M.patch(O.clone(x.patch)))] } });
-  for (const x of await own('kits')) if (x.kit) add('sounds', 'Yours', { id: 'mine:kits/' + x.name, name: g.nice(x.name), says: msg('browse-kit'), icon: 'synth:KIT', hear: true, use: true, del: () => L.api('deletePreset', 'kits', x.name), kept: { kit: true, ops: (s, t = 0) => [O.set(['tracks', t, 'kit'], x.kit.map((p, k) => M.patch({ note: 36 + k, ...O.clone(p) })))] } });
+  for (const x of await own('patches')) if (x.patch) add('sounds', 'Yours', { id: 'mine:patches/' + x.name, name: g.nice(x.name), says: msg('browse-sound'), icon: 'synth:OSC', hear: true, use: true, del: () => L.api('deletePreset', 'patches', x.name), kept: { kit: false, ops: (s, t = 0) => [O.replaceSound(['tracks', t, 'patch'], M.patch(O.clone(x.patch)))] } });
+  for (const x of await own('kits')) if (x.kit) add('sounds', 'Yours', { id: 'mine:kits/' + x.name, name: g.nice(x.name), says: msg('browse-kit'), icon: 'synth:KIT', hear: true, use: true, del: () => L.api('deletePreset', 'kits', x.name), kept: { kit: true, ops: (s, t = 0) => [O.replaceSound(['tracks', t, 'kit'], x.kit.map((p, k) => M.patch({ note: 36 + k, ...O.clone(p) })))] } });
   for (const x of root.S88Hosts.saved()) {
     // (a preset of a rack stands with the racks, under its synth)
     add(x.of ? 'racks' : 'sounds', x.of ? 'Yours' : x.family || 'Yours', {
@@ -71,7 +75,7 @@ root.addEventListener?.('s88instruments', () => {
   if (coming) again();
 });
 // (until the lists are read, the shelves by their names, with nothing on them)
-let shelves = SHELVES.map(([id, name, icon, about]) => ({ id, name, icon, about, families: [], n: 0 })), byId = new Map(), coming = null;
+let shelves = SHELVES.map(([id, icon]) => ({ id, name: root.S88L10n.fromKey('shelves-' + id), icon, about: root.S88L10n.fromKey('shelves-' + id + '-about'), families: [], n: 0 })), byId = new Map(), coming = null;
 let hay = null; // (what a search looks in: made at the first)
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
@@ -82,7 +86,7 @@ SK.connect({ needs: readyFor, act: () => {}, part: () => {}, say: g.say, changed
   program: item => root.S88SplBridge.programPatch(root.S88SplBridge.meta.n9SoundPresets.find(p => p.name === item.name), null) });
 
 // ---- the ways a kind is used. For: what the button says. hear: a song to play. use: true when it went on
-const SOUND = new Set(['patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
+const SOUND = new Set(['instruments', 'patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
 const presets = async kind => { await L.presetsReady(kind); return L.loadPresets(kind) || []; };
 /** an effect as an insert of a sound */
 const insertOf = async i => {
@@ -109,9 +113,9 @@ const chainSends = (s, t, c, fx) => {
   const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
   const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n;
   if (n !== c.fx.filter(Boolean).length) throw new Error(msg('browse-did-not-load', { name: c.name }));
-  if (all > M.MAX_BUSES) throw new Error('A song has ' + M.MAX_BUSES + ' buses at most');
+  if (all > M.MAX_BUSES) throw new Error(msg('browse-max-buses', { count: M.MAX_BUSES }));
   if (!n) return [];
-  c.fx.filter(Boolean).forEach((name, k) => { own.buses[k].name = name.slice(0, 24); });
+  c.fx.filter(Boolean).forEach((name, k) => { const bus = own.buses[k]; if (bus) bus.name = name.slice(0, 24); });
   const later = l => (l || []).length ? Array(at).fill(0).concat(l) : [];
   return [O.set(['buses'], list.concat(own.buses.map(b => ({ ...b, sends: later(b.sends), sendPre: later(b.sendPre) })))),
     O.set(['tracks', t, 'sends'], Array.from({ length: all }, (_, k) => k < at ? (s.tracks[t].sends || [])[k] || 0 : own.tracks[0].sends[k - at] || 0))];
@@ -152,8 +156,8 @@ async function partOps(t, i, p, whole) {
     if (list.some(x => !x?.type)) throw new Error(msg('browse-did-not-load', { name: c.name }));
     return s => { const grid = M.gridOf(null, list.map(x => M.insert(x))); return put(s).concat(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins), O.set(['tracks', t, 'width'], c.width ?? 100), ...chainSends(s, t, c, fx)); }; }
   if (i.kind === 'mangles') { const x = Lib.named(await presets('mangles'), i.name); return () => [O.set(['tracks', t, 'patterns', p, 'mangles'], O.clone(x.mangles || []))]; }
-  if (i.kind === 'ops') { const x = Lib.named(await presets('ops'), i.name); return s => { const tr = s.tracks[t]; if (tr.mode === 3 || tr.mode === 4) throw new Error(msg('browse-not-the-drums')); const k = whole ? 0 : Math.max(0, SK.mainOp(tr.patch)); return whole ? [O.set(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, ops: [O.clone(x.op)] }))] : [O.set(['tracks', t, 'patch', 'ops', k], M.op(O.clone(x.op)))]; }; }
-  if (i.kind === 'recipes') { await need('spl-bridge.js'); await root.S88SplBridge.ensureReady(); const x = root.S88SplBridge.meta.n9Recipes.find(q => q.name === i.ref); if (!x) throw new Error(msg('browse-is-not-here', { name: i.name })); const op = await recipeOp(x); return s => { if (s.tracks[t].mode === 3 || s.tracks[t].mode === 4) throw new Error(msg('browse-not-the-drums')); return [O.set(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, cut: 127, ops: [op] }))]; }; }
+  if (i.kind === 'ops') { const x = Lib.named(await presets('ops'), i.name); return s => { const tr = s.tracks[t]; if (tr.mode === 3 || tr.mode === 4) throw new Error(msg('browse-not-the-drums')); const k = whole ? 0 : Math.max(0, SK.mainOp(tr.patch)); return whole ? [O.replaceSound(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, ops: [O.clone(x.op)] }))] : [O.set(['tracks', t, 'patch', 'ops', k], M.op(O.clone(x.op)))]; }; }
+  if (i.kind === 'recipes') { await need('spl-bridge.js'); await root.S88SplBridge.ensureReady(); const x = root.S88SplBridge.meta.n9Recipes.find(q => q.name === i.ref); if (!x) throw new Error(msg('browse-is-not-here', { name: i.name })); const op = await recipeOp(x); return s => { if (s.tracks[t].mode === 3 || s.tracks[t].mode === 4) throw new Error(msg('browse-not-the-drums')); return [O.replaceSound(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, cut: 127, ops: [op] }))]; }; }
 }
 /** a NEURON recipe as one layer */
 /** a recipe as one voice, with all it says of the singer too */
@@ -185,7 +189,7 @@ async function heardAs(e) {
     O.set(['micro'], [e.program]),
     O.set(['tracks', 0, 'inserts'], [{ type: 'USER', prog: 0, on: 1, mix: 100, p: e.program.defaults.slice() }])
   ], { notes: [[0, 48, 16, 100], [16, 55, 16, 100]] });
-  if (e.hit) return Au.sample(() => [O.set(['tracks', 0, 'kit'], [M.patch({ note: 36, ...O.clone(e.hit) })])], { drums: { K: 'x.......x...x...' } }, { drums: true });
+  if (e.hit) return Au.sample(() => [O.replaceSound(['tracks', 0, 'kit'], [M.patch({ note: 36, ...O.clone(e.hit) })])], { drums: { K: 'x.......x...x...' } }, { drums: true });
   if (e.saved) {
     const d = await root.S88Hosts.read(e.saved.src);
     if (d.error) throw new Error(d.error);
@@ -194,7 +198,8 @@ async function heardAs(e) {
   }
   const i = itemOf(e); if (e.kept) return e.kept.song ? e.kept.song() : Au.sample(e.kept.ops, e.kept.kit ? null : { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }, { drums: !!e.kept.kit }); if (i && PARTS[i.kind]) return partHeard(i);
   if (e.shelf === 'songs') return (await songOf(e)).song; if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
-  if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
+  if (i.kind === 'recordings') return Au.sample(() => [O.replaceSound(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
+  if (i.kind === 'instruments') return Au.sample(await SK.itemOps(0,i),{notes:[[0,i.home,12,100]]},{drums:i.family === 'drums'});
   if (SOUND.has(i.kind)) { await readyFor(i); return Au.sample(await SK.itemOps(0, i), Lib.phrase(i) || { notes: [[0, 60, 12, 100]] }, { drums: i.kind === 'kits' }); }
   if (i.lab === 'PITCHLAB') return Au.sung(M.insert({ type: i.lab }));
   const drums = Lib.phrase(i) && Lib.phrase(i).drums, base = Lib.get(drums ? 'kits:boom-kit' : 'patches:poly-synth'), put = await SK.itemOps(0, base);
@@ -211,6 +216,8 @@ async function songOf(e) {
   await need('kernel.js', 'song-runner.js');
   const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
   if (!r.ok) throw new Error(r.error);
+  const credit = e.src?.kind === 'repertoire' && root.S88Scores?.creditForBuiltIn?.(e.src.raw);
+  if (credit && r.song && !r.song.note) r.song.note = credit;
   return r;
 }
 /** the ops that put an effect, or what changes the notes, on the sound and the part of a song of one track, or null: it is not one */
@@ -345,7 +352,7 @@ async function putOn(e, t, at) {
       const r = genre
         ? { song: await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) }
         : await songOf(e);
-      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? msg('tablething-start-' + e.table) : r.song.name;
+      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? root.S88L10n.fromKey('tablething-start-' + e.table) : r.song.name;
       if (piece && step !== root.S88Doc.history.at(-1)) return false;
       const open = s => g.openSong(s, name, e.kept?.entry);
       if (r.media?.length) {
@@ -354,6 +361,12 @@ async function putOn(e, t, at) {
       if (piece) { e.opened = M.song.id; g.enter(e.id); }
       g.say(msg(genre ? 'browse-new-song-is-open' : 'files-is-open-undo-brings-the-last',
         { name: e.name }));
+      return true;
+    }
+    if (e.plugin) {
+      const role = e.plugin.isInstrument ? 'instrument' : 'effect';
+      if (C.exec('plugin.load', { t, role, plugin: e.plugin }) === false) return false;
+      g.say(msg('browse-is-on', { name: e.name, track: g.nice(tr.name) }));
       return true;
     }
     if (e.shelf === 'commands') return carryOut(e.src, t, e.told);
@@ -378,9 +391,9 @@ async function putOn(e, t, at) {
       const ops = groove ? groove.ops : (await partOps(t, i, p))(M.song);
       if (!current() || !g.edit(ops, 'USE ' + e.name.toUpperCase())) return false;
       const on = (groove ? groove.on : [t]).map(n => g.nice(M.song.tracks[n].name));
-      const names = { name: e.name, track: new Intl.ListFormat(root.S88L10n.lang()).format(on) };
-      g.say(inPart ? msg('browse-is-on-in-part', { ...names, part: g.secName(g.U.k) })
-        : msg('browse-is-on', names));
+      const track = new Intl.ListFormat(root.S88L10n.lang()).format(on);
+      g.say(inPart ? msg('browse-is-on-in-part', { name: e.name, track, part: g.secName(g.U.k) })
+        : msg('browse-is-on', { name: e.name, track }));
       if (!g.playing()) g.hearSoon(t);
       return true;
     }
@@ -388,7 +401,7 @@ async function putOn(e, t, at) {
       await readyFor(i);
       const track = M.song.tracks[t];
       if (!current() || !track) return false;
-      const kit = i.kind === 'kits';
+      const kit = i.kind === 'kits' || (i.kind === 'instruments' && i.family === 'drums');
       if (kit !== (track.mode === 3))
         throw new Error(msg(kit ? 'browse-a-kit-goes-on-the-drums' : 'browse-not-the-drums'));
       const was = g.nice(track.name);
@@ -425,6 +438,25 @@ async function make() {
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
   await mine(add);
+  if (M.hosting && M.host && typeof M.host.listPlugins === 'function') {
+    const listed = await M.host.listPlugins().catch(() => []);
+    for (const p of Array.isArray(listed) ? listed : []) {
+      if (!p || p.blacklisted) continue;
+      const shelf = p.isInstrument ? 'sounds' : 'effects';
+      const id = 'plugin:' + (p.format || 'CLAP') + ':' + (p.pluginId || p.name);
+      add(shelf, msg('folder-plug-ins'), {
+        id,
+        name: p.name || p.pluginId || 'Plugin',
+        says: [p.vendor, p.format].filter(Boolean).join(' · '),
+        about: [p.vendor, p.format, p.isInstrument ? msg('browse-instrument') : msg('rows-effect')].filter(Boolean).join(' '),
+        icon: p.isInstrument ? 'synth:RACK' : 'fx:EXT HW',
+        plugin: p,
+        hear: false,
+        use: true,
+        verb: msg('browse-use'),
+      });
+    }
+  }
   for (const lab of Sh.effectLabs(scripts)) {
     const name = Sh.nice(lab.name), id = 'inserts:' + lab.id;
     const item = { id, kind: 'inserts', lab: lab.makes, name, phrase: 'chord', home: 60 };
@@ -438,6 +470,9 @@ async function make() {
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
   const worn = [];
   // (an instrument and the General MIDI program that plays it have one name: the program says its number, so that they can be told apart)
+  for (const item of SK.starters()) add('sounds', 'Instruments', {
+    id:item.id, name:item.name, item, icon:'pSound', hear:true, use:true, verb:msg('browse-use')
+  });
   const plain = new Set(Lib.items().filter(i => i.kind === 'patches').map(i => i.name));
   const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
   for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
@@ -448,19 +483,22 @@ async function make() {
   for (const it of inOrder) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), ...(it.kind === 'repertoire' ? { set: at.set, no: it.raw.no || 0, plays: Sh.plays(it) } : null), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
   // (a whole room to begin with. The page has its name in the person's language, and its address is room/ID)
-  for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + msg((/^(first|air)$/.test(e.src.id) ? 'tabletop-start-' : 'tablething-start-') + e.src.id), hear: false, open: true });
+  for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + (e.src.id === 'first' ? msg('tabletop-start-first') : e.src.id === 'air' ? msg('tabletop-start-air') : root.S88L10n.fromKey('tablething-start-' + e.src.id)), hear: false, open: true });
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));
   // (the machine's own effects, by name: known without running the file that has them)
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];
   const S = { lines: 'Songs in one line', lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const name = x.id.toUpperCase(), program = k === 'effects' && factory(name), e = add('scripts', S[k], { hear: program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); if (program) Object.defineProperty(e, 'program', { get: () => root.S88Micro.OWN[name] }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
+  for (const { id, key } of scripts.apps || []) {
+    add('scripts', msg('browse-sdk-app-builder'), { id: 'spl:apps/' + id, open: true, name: root.S88L10n.fromKey(key + '-name'), about: root.S88L10n.fromKey(key + '-about'), says: msg('browse-sdk-starter'), icon: 'studioOsc' });
+  }
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, menu: menus?.[c.id], about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: doable(c), verb: msg('browse-do-it') }); }
   // (Learn and Studios are in the order of their tree, with its ids. within: the folder that a list stands in)
   const KIN = new Map(Sh.TREE.filter(t => t.id === 'learn' || t.id === 'studios' || t.id === 'room').flatMap(t => t.kids.map((k, at) => [t.id + '.' + k.name, { id: k.id, icon: k.icon, within: k.within, sign: Sh.PART_ICON[k.within], at }])));
-  shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items, ...KIN.get(id + '.' + n) })).sort((a, b) =>
+  shelves = SHELVES.map(([id, icon]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items, ...KIN.get(id + '.' + n) })).sort((a, b) =>
     id === 'effects' ? (b.name === 'Labs') - (a.name === 'Labs') :
-    KIN.has(id + '.' + a.name) && KIN.has(id + '.' + b.name) ? KIN.get(id + '.' + a.name).at - KIN.get(id + '.' + b.name).at : (b.name === 'Yours') - (a.name === 'Yours') || (b.id === 'Scores') - (a.id === 'Scores') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' || id === 'learn' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
+    KIN.has(id + '.' + a.name) && KIN.has(id + '.' + b.name) ? KIN.get(id + '.' + a.name).at - KIN.get(id + '.' + b.name).at : (b.name === 'Yours') - (a.name === 'Yours') || (b.id === 'Scores') - (a.id === 'Scores') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' || id === 'learn' ? 0 : b.items.length - a.items.length)); return { id, name: root.S88L10n.fromKey('shelves-' + id), icon, about: root.S88L10n.fromKey('shelves-' + id + '-about'), families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   byId = ids;
   hay = null;
   asked.clear();

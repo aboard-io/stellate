@@ -29,18 +29,18 @@ Table: The boxes of the tab Sound
 | **Shape** | Sets how a note starts and ends. |
 | **Color** | Adds drive, grit, age and width. |
 | **Envelope** | Draws the shape of a note as a line, for any layer. |
-| **What moves what** | Lists [the movements](modulation.md) of the sound. |
+| Modulation | Lists [the movements](modulation.md) of the sound. |
 | **Which keys play it** | Keeps the sound to [a part of the keyboard](tracks.md#splitting-the-keyboard-with-zones). |
 | **Limits on the song** | Holds the whole song to the memory and the speed that you choose. |
 | **EQ** and **Channel** | Set the tone, the level and the place of the track in [the mix](mixing.md). |
 
-The three dots of the instrument open its menu. **Edit sound…** opens its layers in [NEURON](models.md#neuron), **Save preset** keeps it as your own, and **Tuning** sets its [tuning](tunings.md).
+The three dots of the instrument open its menu. **Edit sound…** points to [the editor for this track](models.md#neuron), **Save preset** keeps it as your own, and **Tuning** sets its [tuning](tunings.md).
 
 Drag a control to the right for more and to the left for less. Hold Shift for small steps, and double-click to go back to the usual value. [Making changes](making-changes.md#knobs-and-sliders) describes the controls, and [Controls](ref/ref-controls.md) lists every one with its range.
 
 ## The operators and the algorithms
 
-The four operators have the letters A, B, C and D. On the screen they are layers 1 to 4, and an operator that is off has no box. [NEURON](models.md#neuron) shows the same four as voices.
+The four operators have the letters A, B, C and D. On the screen they are layers 1 to 4, and an operator that is off has no box. Older songs keep their original operator routing.
 
 An algorithm says how the operators are joined. An operator is either heard or used as a modulator, which means that it bends the wave of another operator. In TWO PAIRS, A bends B, and C bends D, so B and D are heard. In LAYER, all four are heard side by side. [The algorithms](ref/ref-algorithms.md) shows all 12, with their numbers.
 
@@ -138,38 +138,11 @@ say f"attack {e[0]}, decay {e[1]}, sustain {e[2]}, release {e[3]}"
 
 Listen to the start and the end of each note. A PLUCK stops while the key is still down, and A BREATH is slow to arrive and to go.
 
-## Choosing an algorithm and operators
+## Reading an older sound
 
-The algorithm is the menu **Joined as**, and the kind of an operator is the menu **Kind** of its layer.
+In the [Script room](#room:script/in), **New from song** shows the saved patch. Its `algo` number identifies the routing in [Operator algorithms](ref/ref-algorithms.md). For example, 2 means TWO PAIRS and 11 means LAYER. The song keeps this setting when you open it.
 
-To build a sound from operators:
-
-1. Click the instrument tab of the track, and press **All settings**.
-2. Click **More** in the box **Playing**.
-3. Choose **Two pairs** beside **Joined as**.
-4. Click **More** in the box of the first layer.
-5. Choose **FM** beside **Kind**.
-6. Choose a number beside **Pitch ratio**.
-   The tone changes at the next note.
-7. Do the same for the other layers.
-
-The [Script room](#room:script/in) has every value of the sound as text. **New from song** in its menu **More** writes the open song as a script, and the sound of a track is under its name, as `patch`. Change it and click **Run on the song**.
-
-This is a patch of four operators in TWO PAIRS:
-
-```text
-bass.patch = {
-  name: "Two pairs", algo: 2, filter: 2, cut: 90,
-  ops: [
-    {type: "FM", ratio: 12, level: 40, env: {a: 0, d: 600, s: 0, r: 300}},
-    {type: "FM", ratio: 3, level: 90, env: {a: 0, d: 1800, s: 30, r: 300}},
-    {type: "FM", ratio: 5, level: 25, env: {a: 0, d: 200, s: 0, r: 300}},
-    {type: "FM", ratio: 3, level: 60, env: {a: 0, d: 1800, s: 30, r: 300}},
-  ],
-}
-```
-
-A command changes one value of your own sound: see [Running a command on the open song](tracks.md#running-a-command-on-the-open-song). The cells below use commands, so that you can try each value. **Use as the song** under a cell makes its song yours.
+For a new FM sound, choose a six-operator voice. The [operator commands](ref/cmd-op.md) describe its controls.
 
 ## One wave
 
@@ -199,38 +172,7 @@ Listen for the number of harmonics: a sine has one, a saw has them all. With sev
 
 In frequency modulation (FM), a modulator moves the pitch of another operator very fast. The ear hears new harmonics and not a moving pitch. The ratio of the two pitches sets which harmonics, and the level of the modulator sets how many.
 
-The next cells use TWO PAIRS. The ratio sliders count places in the list of ratios, and the cell says which ratio you have.
-
-```spl
-let r1 = slider("r1", "Ratio of A, its place in the list", 0, 19, 3)
-let l1 = slider("l1", "Level of A", 0, 100, 55)
-let r2 = slider("r2", "Ratio of C, its place in the list", 0, 19, 12)
-let l2 = slider("l2", "Level of C", 0, 100, 30)
-let die = slider("die", "Decay of A and C, ms", 30, 3000, 600)
-let own = slider("own", "Feedback of A", 0, 100, 0)
-```
-
-```spl scope
-song.init
-song.name value="TWO PAIRS"
-song.bpm value=104
-bench()
-sound.algo value=2
-for k in 0..4
-  op.kind operator=k type="FM"
-  env.value where="op" operator=k key="a" value=0
-  env.value where="op" operator=k key="s" value=k % 2 == 0 ? 0 : 30
-  env.value where="op" operator=k key="d" value=k % 2 == 0 ? die.value : 1800
-end
-op.value operator=0 key="ratio" value=r1.value
-op.value operator=0 key="level" value=l1.value
-op.value operator=0 key="fb" value=own.value
-op.value operator=2 key="ratio" value=r2.value
-op.value operator=2 key="level" value=l2.value
-tune()
-let list_ = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16]
-say f"A runs at {list_[r1.value]} times the note, C at {list_[r2.value]}"
-```
+In an older TWO PAIRS patch, changing the level of A changes the tone of B. Changing the level of B changes how loud that pair sounds. The same relationship holds between C and D.
 
 Whole ratios give a clear pitch. Ratios such as 2.5 and 3.5 give the uneven partials of a bell.
 
@@ -308,37 +250,7 @@ Listen for harmonics that come and go slowly. See [Wave cubes](cubes.md) to add 
 
 ## Playing four operators as layers
 
-With LAYER, each operator is a layer of a different kind. The next cells play a plucked string, a wide saw, a low sine and noise.
-
-```spl
-let pluck_ = slider("pluck_", "Pluck", 0, 100, 80)
-let pad_ = slider("pad_", "Pad", 0, 100, 45)
-let low_ = slider("low_", "Low sine", 0, 100, 55)
-let air_ = slider("air_", "Air", 0, 100, 10)
-```
-
-```spl scope
-song.init
-song.name value="FOUR LAYERS"
-song.bpm value=104
-bench()
-sound.algo value=11
-op.kind operator=0 type="PLUCK"
-op.kind operator=1 type="OSC"
-op.value operator=1 key="wave" value=27
-env.value where="op" operator=1 key="a" value=500
-op.kind operator=2 type="OSC"
-op.value operator=2 key="wave" value=0
-op.value operator=2 key="ratio" value=1
-op.kind operator=3 type="OSC"
-op.value operator=3 key="wave" value=29
-for v in [pluck_.value, pad_.value, low_.value, air_.value] as k
-  op.value operator=k key="level" value=v
-end
-tune()
-```
-
-Move one slider at a time to hear what each layer adds.
+In a saved LAYER patch the four sources play together. Lower the level of one layer to hear what the other three contribute. For example, a quiet layer of noise can give a plucked sound a rougher attack.
 
 ## In SPL
 
@@ -349,7 +261,6 @@ Table: The commands of a sound
 | Command | Function |
 | --- | --- |
 | [`sound.init`](ref/cmd-sound.md#sound-init) | Starts the sound of the track from one plain operator. |
-| [`sound.algo`](ref/cmd-sound.md#sound-algo) | Chooses the algorithm, 0 to 11. |
 | [`op.kind`](ref/cmd-op.md#op-kind) | Chooses the kind of an operator. |
 | [`op.value`](ref/cmd-op.md#op-value) | Sets one value of an operator. |
 | [`patch.value`](ref/cmd-view.md#patch-value) | Sets one value of the whole sound, such as `cut`. |

@@ -2,7 +2,7 @@
   "id": "synth/digital/six-operator-fm",
   "title": "Six operator FM",
   "sentence": "Six sines that push one another about, and no filter anywhere.",
-  "sound": "page:dx7",
+  "sound": "page:fm6",
   "chain": {
     "makes": "Six sine waves in three pairs. In each pair one is heard, and the other shakes it so fast that new partials appear.",
     "shapes": "How hard each is shaken, and for how long.",

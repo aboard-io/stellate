@@ -34,12 +34,8 @@ const WIPE_IN_MODES = ['NONE', 'LEFT', 'RIGHT', 'UP', 'DOWN', 'IRIS', 'BLINDS'];
 const FONT_MODES = ['SANS', 'WIDE', 'SERIF', 'MONO', 'TECH', 'STENCIL', 'ROUND'];
 const LOOK_MODES = ['CHROME', 'NEON', 'SOLID', 'SHADOW', 'OUTLINE'];
 const CLIP_LOOKS = ['RAW', 'TINT', 'VHS', 'KALEID', 'DUOTONE'];
-const LYRIC_STYLES = ['KARAOKE', 'MTV', 'SUBTITLE', 'BIG', 'CRAWL'];
+const LYRIC_STYLES = ['KARAOKE', 'TITLE_CARD', 'SUBTITLE', 'BIG', 'CRAWL'];
 
-// (two clips as older songs name them)
-// real-names: off
-const CLIP_WAS = { futurama: 'tomorrow', chevrolet: 'sedan' };
-// real-names: on
 const BUILTIN_CLIPS = [
   { id: 'cat', name: 'CAT', file: 'cat' },
   { id: 'bert', name: 'THE TURTLE', file: 'bert' },
@@ -220,7 +216,7 @@ function makeObject(kind, layerIdx, overrides) {
     wipeIn: 'NONE',
     gen: 'GLOBE',
     speed: 64,
-    text: 'STELLATE 88',
+    text: 'Stellate',
     font: 'WIDE',
     look: 'CHROME',
     photo: 'city-at-night.png',
@@ -367,7 +363,7 @@ function createDefaultProject() {
       makeObject('CLIP', 3, { name: 'THE TURTLE', clip: 'bert', clipLook: 'TINT', color: '#38bdf8', start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 78 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 112, opacity: 88 } }),
       makeObject('VSE', 2, { name: 'Stars', gen: 'STARS', speed: 52, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 58 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 72 } }),
       makeObject('SOLID3D', 1, { name: 'DUCK', solid: 'CREATURES/DUCK', color: '#ffbb22', style: 'FILL', spin: 52, react: 'SCALE', start: { x: 50, y: 46, w: 42, h: 42, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 50, y: 44, w: 42, h: 42, scale: 112, rx: 22, ry: 220, opacity: 100 } }),
-      makeObject('TEXT', 0, { name: 'Title Card', text: 'STELLATE 88', font: 'WIDE', look: 'CHROME', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 80, w: 80, h: 18, scale: 92, opacity: 30 }, end: { x: 50, y: 78, w: 80, h: 18, scale: 100, opacity: 100 } }),
+      makeObject('TEXT', 0, { name: 'Title Card', text: 'Stellate', font: 'WIDE', look: 'CHROME', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 80, w: 80, h: 18, scale: 92, opacity: 30 }, end: { x: 50, y: 78, w: 80, h: 18, scale: 100, opacity: 100 } }),
     ],
   });
 
@@ -485,7 +481,7 @@ function normalizeObject(o) {
   res.font = FONT_MODES.includes(res.font) ? res.font : 'WIDE';
   res.look = LOOK_MODES.includes(res.look) ? res.look : 'CHROME';
   res.gen = VSE_GENS.includes(res.gen) ? res.gen : 'GLOBE';
-  res.clip = typeof res.clip === 'string' && res.clip ? (CLIP_WAS[plainClip(res.clip)] || plainClip(res.clip)) : 'cat';
+  res.clip = typeof res.clip === 'string' && res.clip ? plainClip(res.clip) : 'cat';
   // (songs kept before the clips were films: 12 pictures a second was their own speed)
   if (o && o.rate == null && o.clipFps) res.rate = o.clipFps / 12;
   if (o && o.rev == null && o.clipRev) res.rev = true;
@@ -1418,7 +1414,7 @@ function drawLyricsOverlay(g, lyricsState, style, font, look, color, audio, time
     const x = W - (((timeSec || 0) * 68) % (tw + W));
     g.fillStyle = '#ffffff';
     g.fillText(crawlText, x, barY + 1);
-  } else if (stMode === 'MTV') {
+  } else if (stMode === 'TITLE_CARD') {
     g.fillStyle = 'rgba(5,9,20,0.72)';
     g.fillRect(14, yCenter - 20, W - 28, 38);
     g.fillStyle = accent;

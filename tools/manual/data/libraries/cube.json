@@ -62,6 +62,19 @@
     "lfo.table"
    ]
   },
+  "cube_shape": {
+   "about": "Makes one oscillator of the selected track read the cube. A single plain oscillator becomes a sound of cubes and keeps its filter and envelopes. `play_on` uses it and also remembers where the cube plays.",
+   "params": {
+    "c": "(map) The cube, made with `cube` or `cube_as`",
+    "k": "(number) The operator, 0 to 3"
+   },
+   "errors": "A message to replace the sound when the track's sound is of another kind. The sound stays as it is",
+   "example": "use \"cube\"\ntrack.select track=2\nlet c = cube_as(\"GLINT\", \"wave\", [2], [\"sine\", \"saw\"])\ncube_shape(c, 0)\nsay song.tracks[2].patch.ops[0].type",
+   "see": [
+    "cube:play_on",
+    "op.shape"
+   ]
+  },
   "mark": {
    "about": "Gives a place in the cube a name. Paths and the other functions then take the name.",
    "params": {

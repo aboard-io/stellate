@@ -1,5 +1,5 @@
 // STELLATE 88 core: THE CONTRACT BETWEEN THE MENU TREE AND A SURFACE (docs/CONTROLS.md, section 2). A surface is anything with
-// knobs, pads or steps: an Ableton Move, a box of eight knobs, the panel in the browser (ui/controls-panel.js). It says what
+// knobs, pads or steps: a portable controller, a box of eight knobs, the panel in the browser (ui/controls-panel.js). It says what
 // it has. It gets a view: one frozen object with all there is to show, light and say. It sends intents: a touch, a turn, a
 // pad. Every intent is a command (ui/os/app/controls.js), so a script can do all a hand does. Nothing here draws.
 // What is in front (the place, the page, the finger on a knob) is S88State.U.controls.

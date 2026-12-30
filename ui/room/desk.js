@@ -13,7 +13,7 @@ const eq = [
   ['mid', 'Mid 1', green], ['midF', 'Hz', green, M.eqMidHz],
   ['low', 'Lo', '#94cde5'], ['lowF', 'Hz', '#94cde5', M.eqLowHz],
   ['midQ', 'Q 1', green, M.eqQ], ['mid2Q', 'Q 2', gold, M.eqQ],
-  ['cut', 'Lo cut', milk, M.eqCutHz], ['top', 'Hi cut', milk, M.eqTopHz]
+  ['cut', msg('desk-lo-cut'), milk, M.eqCutHz], ['top', msg('desk-hi-cut'), milk, M.eqTopHz]
 ];
 const defaults = { ...M.EQ_DEFAULTS(), ...M.EQ_MORE() };
 function board(cabinet, wide, pose) {
@@ -23,7 +23,7 @@ function board(cabinet, wide, pose) {
     controls.push({ kind, x, z, r, cap, label, key, command, args, min: 0,
       max: 100, step: .01, value: value ?? def, def, ...more });
   }
-  return { cabinet, wide, pose, plates, controls, words, bars, lamps,
+  return { cabinet, wide, pose, plates, controls, words, bars, lamps, presetPage: 0,
     plate: (...q) => plates.push(q), word: (...q) => words.push(q),
     knob: (...q) => add('knob', ...q),
     button(x, z, r, cap, label, command, args, on, more) {

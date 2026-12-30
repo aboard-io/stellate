@@ -5,6 +5,7 @@
 'use strict';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const MOST = 12, STEP = 1.6;
+const GLIDE = 180; // ms that a step by a button or a key takes, as on the Map
 
 /** @param {any} g the page's helpers */
 function make(g) {
@@ -31,6 +32,39 @@ function make(g) {
     U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
     show();
   }
+  /** A step that nobody's fingers make glides there. Another step meanwhile goes on from where this one was going, and a hand
+   * that moves the bars, or another song, ends it where it is */
+  /** @type {{ to: number, frame: number } | null} */
+  let gliding = null;
+  const still = () => { if (gliding) cancelAnimationFrame(gliding.frame); gliding = null; };
+  root.S88Doc?.listeners.push((/** @type {string} */ why, /** @type {{ path: unknown[] }[]} */ ops = []) => {
+    if (why === 'load' || ops.some(op => !op.path.length)) still();
+  });
+  /** To the zoom K. X: the px of the box whose bar stays there, or null for the whole song, from its first bar
+   * @param {{ box: HTMLElement }} q @param {number} k @param {number | null} x */
+  function glide(q, k, x) {
+    const { box } = q, to = clamp(k, whole(box), MOST), from = U.zoom, first = U.from, long = g.bars();
+    const px = x === null ? 0 : x - g.headWide(box), bar = first + px / g.barWide(box);
+    still();
+    const at = (/** @type {number} */ done) => {
+      U.zoom = done < 1 ? from * (to / from) ** done : to;
+      U.from = x === null ? first * (1 - done) : clamp(bar - px / g.barWide(box), 0, last(box));
+      draw();
+    };
+    const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (calm || Math.abs(to / from - 1) < 0.001) return at(1);
+    const began = performance.now(), mine = gliding = { to, frame: 0 };
+    const step = (/** @type {number} */ now) => {
+      if (gliding !== mine) return;
+      if (g.bars() !== long) return still();
+      // (the bars are out of sight: they are there when they are seen again)
+      if (!box.isConnected || !box.clientWidth) { still(); U.zoom = to; if (x === null) U.from = 0; return; }
+      const done = clamp((now - began) / GLIDE, 0, 1);
+      if (done < 1) mine.frame = requestAnimationFrame(step); else gliding = null;
+      at(1 - (1 - done) ** 3);
+    };
+    mine.frame = requestAnimationFrame(step);
+  }
   /** what a hand does over Q: { box, view, draw, down }. down: moved up and down by so many px */
   function show(q) {
     shown.add(q);
@@ -40,6 +74,7 @@ function make(g) {
         // (no further than all of the song: then the same gesture leaves for the map)
         can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
         by(times, x, y, x0, y0) {
+          still();
           if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0), soon);
           if (y !== y0) q.down?.((y0 - y) * (q.box.clientWidth / q.box.getBoundingClientRect().width || 1));
         },
@@ -57,13 +92,13 @@ function make(g) {
     zoom(by) {
       const q = [...shown].find(x => x.box.clientWidth);
       if (!q) return false;
-      if (!by) { U.zoom = whole(q.box); U.from = 0; draw(); return true; }
       const head = g.headWide(q.box);
-      about(q, U.zoom * by, head + (q.box.clientWidth - head) / 2);
+      if (!by) glide(q, whole(q.box), null);
+      else glide(q, (gliding?.to ?? U.zoom) * by, head + (q.box.clientWidth - head) / 2);
       return true;
     },
     /** the bar at the left is another, moved by hand in Q */
-    moved(q, from) { U.from = from; draw(q); },
+    moved(/** @type {object | null} */ q, /** @type {number} */ from) { still(); U.from = from; draw(q); },
   };
 }
 root.S88SurfaceBars = { make };

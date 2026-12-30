@@ -168,8 +168,9 @@ async function main() {
   assert.equal(wire.tuning.scale[0], 150);
   assert.equal(wire.key, score.key);
   assert.ok(wire.tracks[0].patterns.some(p => p.notes.some(n => (n.n - wire.key) % 12 === 1)));
-  const { default: createEngine } = await import('../ui/s88engine.js');
-  const wasmBinary = fs.readFileSync(path.join(ROOT, 'ui/s88engine.wasm'));
+  const engineDir = path.resolve(process.env.S88_ENGINE_DIR || path.join(ROOT, 'ui'));
+  const createEngine = require(path.join(engineDir, 's88engine.js'));
+  const wasmBinary = fs.readFileSync(path.join(engineDir, 's88engine.wasm'));
   const engine = await createEngine({ wasmBinary });
   engine._s88_init(48000, 128);
   const str = s => {

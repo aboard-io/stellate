@@ -1,23 +1,34 @@
-// Out-of-process plugin sandbox IPC protocol (POSIX shared memory + AF_UNIX socket).
+// Out-of-process plugin sandbox IPC protocol (POSIX shared memory + lock-free RT doorbell + AF_UNIX control).
 // Built even when -DS88_PLUGINS=OFF so s88-plugin-worker and s88host run anywhere on POSIX.
 #pragma once
 #include "../stellate88/ExternalNode.h"
 #include <algorithm>
 #include <atomic>
 #include <cerrno>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <time.h>
 #include <vector>
 
 #if defined(__unix__) || defined(__APPLE__)
 #define S88_HAS_POSIX_IPC 1
 #include <fcntl.h>
+#include <poll.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#include <mach/mach_init.h>
+#include <mach/semaphore.h>
+#include <mach/task.h>
+#else
+#include <semaphore.h>
+#endif
 #else
 #define S88_HAS_POSIX_IPC 0
 #endif
@@ -26,10 +37,12 @@ namespace s88::host {
 
 constexpr uint32_t kSandboxMagic = 0x53383850u; // "S88P"
 constexpr uint32_t kShmMagic = 0x5338384Du;     // "S88M"
-constexpr uint32_t kSandboxVersion = 1u;
+constexpr uint32_t kSandboxVersion = 3u;
 constexpr uint32_t kShmMaxChannels = 4u;
 constexpr uint32_t kShmMaxFrames = 4096u;
-constexpr uint32_t kShmMaxMidi = 128u;
+constexpr uint32_t kShmMaxMidi = 256u;
+constexpr uint32_t kShmMaxParams = 64u;
+constexpr uint32_t kMaxConsecutiveMisses = 3u;
 
 enum class SandboxMsgType : uint32_t {
     Hello = 1,
@@ -53,9 +66,16 @@ enum class SandboxMsgType : uint32_t {
     StateAck = 34,
     SetState = 35,
     SetStateAck = 36,
+    GetParams = 37,
+    ParamsAck = 38,
+    GetParamText = 39,
     OpenEditor = 40,
     CloseEditor = 41,
+    ParamTextAck = 42,
+    SetNonRealtime = 43,
+    SetNonRealtimeAck = 44,
     Shutdown = 50,
+    Event = 60,
     Error = 99,
 };
 
@@ -76,12 +96,26 @@ struct ShmAudioBlock {
     uint32_t numOut = 2;
     uint32_t numFrames = 0;
     uint32_t sampleRateBits = 0;
-    uint32_t latencySamples = 0;
     uint32_t midiCount = 0;
+    uint32_t paramCount = 0;
+    uint32_t hasSidechain = 0;
+    uint32_t nonRealtime = 0;
+    std::atomic<uint32_t> cmd { 0 }; // 0=Idle, 1=Process, 2=Reset, 3=Shutdown
+    std::atomic<uint64_t> touch { 0 }; // high bit present, low 32 bits stable parameter ID
+    std::atomic<uint32_t> latencySamples { 0 };
     std::atomic<uint32_t> state { 0 }; // 0=Idle, 1=HostReady, 2=WorkerDone, 3=Error
+    std::atomic<uint64_t> jobSeq { 0 };
+    std::atomic<uint64_t> doneSeq { 0 };
+    ExternalTransport transport {};
     ExternalMidiMsg midi[kShmMaxMidi] {};
+    ExternalParamChange params[kShmMaxParams] {};
     float in[kShmMaxChannels][kShmMaxFrames] {};
     float out[kShmMaxChannels][kShmMaxFrames] {};
+#if S88_HAS_POSIX_IPC && !defined(__APPLE__)
+    sem_t reqSem {};
+    sem_t doneSem {};
+    uint32_t usePosixSem = 0;
+#endif
 
     void setSampleRate(double sr) {
         const float f = float(sr);
@@ -94,7 +128,109 @@ struct ShmAudioBlock {
     }
 };
 
+inline double rtDeadlineMs(int numSamples, double sampleRate, bool nonRealtime) {
+    if (nonRealtime) return 5000.0;
+    const double blockMs = (sampleRate > 0.0 && numSamples > 0)
+        ? (double(numSamples) * 1000.0 / sampleRate)
+        : 5.0;
+    return std::max(1.5, blockMs * 0.5);
+}
+
 #if S88_HAS_POSIX_IPC
+
+#if defined(__APPLE__)
+// Mach semaphore wrapper (used inside a single process or when a Mach port right is shared).
+// Cross-process fork()+execv() wakeup uses inherited non-blocking pipe doorbells alongside
+// ShmAudioBlock atomics so worker crashes trigger immediate POLLHUP with zero leaks.
+struct MachSemaphore {
+    semaphore_t sem = MACH_PORT_NULL;
+    bool valid() const { return sem != MACH_PORT_NULL; }
+    bool create(int initial = 0) {
+        destroy();
+        return semaphore_create(mach_task_self(), &sem, SYNC_POLICY_FIFO, initial) == KERN_SUCCESS;
+    }
+    void destroy() {
+        if (sem != MACH_PORT_NULL) {
+            semaphore_destroy(mach_task_self(), sem);
+            sem = MACH_PORT_NULL;
+        }
+    }
+    bool signal() const { return valid() && semaphore_signal(sem) == KERN_SUCCESS; }
+    bool timedWaitMs(double ms) const {
+        if (!valid()) return false;
+        const int64_t ns = int64_t(std::max(0.0, ms) * 1e6);
+        mach_timespec_t ts {};
+        ts.tv_sec = static_cast<unsigned int>(ns / 1000000000LL);
+        ts.tv_nsec = static_cast<clock_res_t>(ns % 1000000000LL);
+        return semaphore_timedwait(sem, ts) == KERN_SUCCESS;
+    }
+};
+#endif
+
+inline void setNonBlocking(int fd) {
+    const int flags = ::fcntl(fd, F_GETFL, 0);
+    if (flags >= 0) ::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+}
+
+inline int64_t monotonicNowNs() {
+    struct timespec ts {};
+    ::clock_gettime(CLOCK_MONOTONIC, &ts);
+    return int64_t(ts.tv_sec) * 1000000000LL + int64_t(ts.tv_nsec);
+}
+
+inline bool doorbellSignal(int writeFd) {
+    const uint8_t b = 1;
+    int flags = 0;
+#ifdef MSG_NOSIGNAL
+    flags |= MSG_NOSIGNAL;
+#endif
+    for (;;) {
+        const ssize_t r = ::send(writeFd, &b, 1, flags);
+        if (r == 1) return true;
+        if (r < 0 && errno == EINTR) continue;
+        if (r < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) return true; // already signaled
+        if (r < 0 && errno == ENOTSOCK) {
+            const ssize_t w = ::write(writeFd, &b, 1);
+            if (w == 1) return true;
+            if (w < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) return true;
+            return false;
+        }
+        return false;
+    }
+}
+
+// Returns: 1 = signaled, 0 = timed out, -1 = peer closed/error (crash).
+inline int doorbellWait(int readFd, double timeoutMs) {
+    const int64_t deadlineNs = monotonicNowNs() + int64_t(std::max(0.0, timeoutMs) * 1e6);
+    for (;;) {
+        const int64_t remNs = deadlineNs - monotonicNowNs();
+        const int remMs = remNs <= 0 ? 0 : int((remNs + 999999LL) / 1000000LL);
+        struct pollfd pfd {};
+        pfd.fd = readFd;
+        pfd.events = POLLIN;
+        const int pr = ::poll(&pfd, 1, remMs);
+        if (pr < 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        if (pr == 0) return 0;
+        if (pfd.revents & (POLLERR | POLLNVAL)) return -1;
+        if (pfd.revents & POLLIN) {
+            uint8_t drain[16];
+            const ssize_t n = ::read(readFd, drain, sizeof(drain));
+            if (n > 0) return 1;
+            if (n == 0) return -1;
+            if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) continue;
+            return -1;
+        }
+        if (pfd.revents & POLLHUP) return -1;
+    }
+}
+
+inline void doorbellDrain(int readFd) {
+    uint8_t drain[32];
+    while (::read(readFd, drain, sizeof(drain)) > 0) {}
+}
 
 inline void disableSigPipe(int fd) {
 #ifdef SO_NOSIGPIPE
@@ -160,40 +296,46 @@ inline bool recvMsg(int fd, SandboxHeader& outHeader, std::vector<uint8_t>& outP
     return true;
 }
 
-inline std::string makeShortShmName(uint64_t seq) {
-    // Keep strictly under macOS PSHMNAMLEN (31 chars including leading slash).
-    return "/s88p_" + std::to_string(uint32_t(::getpid() % 100000)) + "_" + std::to_string(uint32_t(seq % 100000));
-}
-
-inline ShmAudioBlock* createShm(const std::string& name, int& outFd) {
-    ::shm_unlink(name.c_str());
-    outFd = ::shm_open(name.c_str(), O_CREAT | O_RDWR, 0600);
+// Private mapping inherited by exactly one worker. No globally named object
+// to collide on pid reuse, and no rendezvous path to clean up on a crash.
+inline ShmAudioBlock* createShm(int& outFd) {
+    const char* tmp = std::getenv("TMPDIR");
+    std::string path = std::string(tmp && *tmp ? tmp : "/tmp") + "/s88-XXXXXX";
+    outFd = ::mkstemp(path.data());
+    if (outFd >= 0) {
+        ::unlink(path.c_str());
+        ::fcntl(outFd, F_SETFD, FD_CLOEXEC);
+    }
     if (outFd < 0) return nullptr;
     if (::ftruncate(outFd, off_t(sizeof(ShmAudioBlock))) != 0) {
         ::close(outFd);
-        ::shm_unlink(name.c_str());
         outFd = -1;
         return nullptr;
     }
     void* ptr = ::mmap(nullptr, sizeof(ShmAudioBlock), PROT_READ | PROT_WRITE, MAP_SHARED, outFd, 0);
     if (ptr == MAP_FAILED) {
         ::close(outFd);
-        ::shm_unlink(name.c_str());
         outFd = -1;
         return nullptr;
     }
-    auto* blk = static_cast<ShmAudioBlock*>(ptr);
-    std::memset(blk, 0, sizeof(ShmAudioBlock));
+    auto* blk = new (ptr) ShmAudioBlock {};
     blk->magic = kShmMagic;
     blk->version = kSandboxVersion;
     blk->maxChannels = kShmMaxChannels;
     blk->maxFrames = kShmMaxFrames;
     blk->state.store(0, std::memory_order_relaxed);
+    blk->latencySamples.store(0, std::memory_order_relaxed);
+    blk->jobSeq.store(0, std::memory_order_relaxed);
+    blk->doneSeq.store(0, std::memory_order_relaxed);
+#if !defined(__APPLE__)
+    if (::sem_init(&blk->reqSem, 1, 0) == 0 && ::sem_init(&blk->doneSem, 1, 0) == 0) {
+        blk->usePosixSem = 1;
+    }
+#endif
     return blk;
 }
 
-inline ShmAudioBlock* openShm(const std::string& name, int& outFd) {
-    outFd = ::shm_open(name.c_str(), O_RDWR, 0600);
+inline ShmAudioBlock* openShm(int& outFd) {
     if (outFd < 0) return nullptr;
     void* ptr = ::mmap(nullptr, sizeof(ShmAudioBlock), PROT_READ | PROT_WRITE, MAP_SHARED, outFd, 0);
     if (ptr == MAP_FAILED) {
@@ -211,10 +353,16 @@ inline ShmAudioBlock* openShm(const std::string& name, int& outFd) {
     return blk;
 }
 
-inline void closeShm(ShmAudioBlock* blk, int fd, const std::string& name, bool unlinkName) {
+inline void closeShm(ShmAudioBlock* blk, int fd, bool owner) {
+#if !defined(__APPLE__)
+    if (blk && owner && blk->usePosixSem) {
+        ::sem_destroy(&blk->reqSem);
+        ::sem_destroy(&blk->doneSem);
+    }
+#endif
     if (blk) ::munmap(blk, sizeof(ShmAudioBlock));
     if (fd >= 0) ::close(fd);
-    if (unlinkName && !name.empty()) ::shm_unlink(name.c_str());
+    (void)owner;
 }
 
 #endif // S88_HAS_POSIX_IPC

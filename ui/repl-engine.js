@@ -291,10 +291,10 @@ function create(host) {
   const ROLE_SYNONYMS = [
     {
       tokens: ['d', 'dr', 'drm', 'drum', 'drums', 'kit', 'perc', 'percussion', 'beat', 'beats', 'rhythm', 'kick', 'snare', 'hat'],
-      match: (t, nm) => t.mode === 3 || /drum|kit|perc|beat|808|909/i.test(nm),
+      match: (t, nm) => t.mode === 3 || /drum|kit|perc|beat|boom|club/i.test(nm),
     },
     {
-      tokens: ['b', 'bs', 'bas', 'bass', 'sub', '808', 'low'],
+      tokens: ['b', 'bs', 'bas', 'bass', 'sub', 'subkick', 'low'],
       match: (t, nm) => /bass|sub/i.test(nm),
     },
     {
@@ -1633,7 +1633,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (list.length) { list.slice(0, 24).forEach(r => push('out', r.syntax + ' · ' + r.desc)); if (list.length > 24) push('out', 'And ' + (list.length - 24) + ' more: help with a longer word.'); return; }
       push('err', 'Nothing about "' + topic + '". Try help, or help <command>.'); return;
     }
-    push('out', 'STELLATE 88 CONSOLE · ' + prompt());
+    push('out', 'Stellate CONSOLE · ' + prompt());
     push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
     push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · unit · gate · cloud · vel · pitch · hold · cascade · slide · accent · cutoff · sub · drums · mangle · chord C Am F G');
     push('out', 'Session: play · stop · bpm <n> · key <C..B> [scale] · mute/solo/vol/pan · preset <q> · view <room> · help compose|mix|spl');

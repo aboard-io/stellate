@@ -24,7 +24,7 @@ const DURS = [
   ['32nd', 0.5, 'score-dur-32nd'],
 ];
 const ACCS = [
-  [null, 'Auto', 'score-acc-auto'],
+  [null, '', 'score-acc-auto'],
   [0, '=', 'score-acc-natural'],
   [1, '#', 'score-acc-sharp'],
   [-1, 'b', 'score-acc-flat'],
@@ -99,7 +99,7 @@ window.S88Rooms.made.score = async (el, g) => {
       if (!Engrave.hasFont(id)) await Engrave.prepareFont(id);
     } catch (error) {
       if (ticket !== request) return;
-      const reason = 'Using Bravura for ' + id + ': ' + String(error);
+      const reason = msg('score-font-fallback', { font: id, error: String(error) });
       if (typeof g.say === 'function') g.say(reason);
       else console.warn(reason);
       id = 'bravura';
@@ -1366,6 +1366,8 @@ window.S88Rooms.made.score = async (el, g) => {
     const paired=mate>=0;
     const otherPitched = s.tracks.findIndex((x, i) =>
       i !== t && x.mode !== 3 && x.mode !== 4 && window.S88Edits.playsInto(s, i) < 0);
+    /** @type {Array<[string, string]>} */
+    const clefs = [['treble', 'score-clef-treble'], ['bass', 'score-clef-bass'], ['alto', 'score-clef-alto'], ['tenor', 'score-clef-tenor'], ['percussion', 'score-clef-perc'], ['treble-8', 'score-clef-treble-8']];
     P.menu(at, [
       { head: msg('score-metre') },
       h('div', { class: 'sc-pop' }, [
@@ -1385,11 +1387,12 @@ window.S88Rooms.made.score = async (el, g) => {
         go: () => run('section.fitMeter', { k: U.k }) },
       '-',
       { head: msg('score-font') },
-      ...Engrave.FONTS.map(f => ({
-        label: msg('score-font-' + f.id),
-        on: font === f.id,
-        go: () => pickFont(f.id),
-      })),
+      ...Engrave.FONTS.map(f => {
+        /** @type {Record<string, string>} */
+        const FONT_KEY = { bravura: 'score-font-bravura', petaluma: 'score-font-petaluma', leland: 'score-font-leland', sebastian: 'score-font-sebastian', leipzig: 'score-font-leipzig' };
+        const fk = Object.hasOwn(FONT_KEY, f.id) ? FONT_KEY[f.id] : '';
+        return { label: fk ? msg(fk) : f.id, on: font === f.id, go: () => pickFont(f.id) };
+      }),
       '-',
       { head: msg('score-key-sig') },
       ...KEY_FIFTHS.map(([f, nm]) => ({ label: nm + ' (' + (f >= 0 ? '+' + f : f) + ')', on: f === fNow, go: () => run('notation.attr.set', { t, fifths: f }) })),
@@ -1400,8 +1403,8 @@ window.S88Rooms.made.score = async (el, g) => {
       ),
       '-',
       { head: msg('score-clef') },
-      ...['treble', 'bass', 'alto', 'tenor', 'percussion', 'treble-8'].map(cl => ({
-        label: msg('score-clef-' + (cl === 'percussion' ? 'perc' : cl)),
+      ...clefs.map(([cl, key]) => ({
+        label: msg(key),
         on: clefOf(tr) === cl,
         go: () => run('notation.attr.set', { t, bar: 0, clef: cl }),
       })),
@@ -1623,12 +1626,13 @@ window.S88Rooms.made.score = async (el, g) => {
       players().map(t => h('option', { value: String(t), selected: !st.all && U.t === t },
         nice(S().tracks[t].name))));
     const who = h('div', { class: 'who' }, all, player);
-    const tools = ['select', 'note', 'rest', 'erase'];
+    /** @type {Array<[string, string]>} */
+    const tools = [['select', 'score-tool-select'], ['note', 'score-tool-note'], ['rest', 'score-tool-rest'], ['erase', 'score-tool-erase']];
     const toolChoice = choice(msg('score-tool'),
-      tools.map(id => [id, msg('score-tool-' + id)]), st.tool,
+      tools.map(([id, key]) => [id, msg(key)]), st.tool,
       v => { st.tool = v; ghostEl.replaceChildren(); draw(); });
     toolChoice.classList.add('sc-tools');
-    [...toolChoice.children].forEach((btn, i) => { btn.dataset.k = 'tool-' + tools[i]; });
+    [...toolChoice.children].forEach((btn, i) => { btn.dataset.k = 'tool-' + tools[i]?.[0]; });
 
     const values = h('select', { class: 'pl-pick', 'data-k': 'duration',
       'aria-label': msg('score-duration'), onchange: e => { st.dur = e.target.value; } },

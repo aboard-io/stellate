@@ -1,6 +1,6 @@
 /* What a thing is, said when the pointer rests on it (ui/kit/hint.js). A dark plate on the light page, and a light one over
    what is dark. It takes no press, and it comes over everything, dialogs too */
-.hint { position: fixed; z-index: 99; display: none; inset: auto; margin: 0; box-sizing: border-box; width: max-content;
+.hint { position: fixed; z-index: 9100; display: none; inset: auto; margin: 0; box-sizing: border-box; width: max-content;
   max-width: min(288px, calc(100vw - 12px)); overflow: visible; pointer-events: none; padding: 6px 12px; gap: 3px;
   border: 1px solid rgba(255,255,255,.24); border-radius: 6px; background: var(--pl-dark); color: #fff;
   box-shadow: 0 6px 18px rgba(24,30,34,.3); font: 500 14px/18px "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }

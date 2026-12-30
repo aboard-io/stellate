@@ -252,8 +252,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choosing a tool](../spl-tools.md#choosing-a-tool), Tools
 - [Choosing a tuning](../tunings.md#choosing-a-tuning), Tunings and scales
 - [Choosing a type](../filters.md#choosing-a-type), Filters
-- [Choosing an algorithm and operators](../sound.md#choosing-an-algorithm-and-operators), The sound of a track
 - [Choosing an effect](../effects-rack.md#choosing-an-effect), The effects rack
+- [Choosing an instrument](../choosing-an-instrument.md)
 - [Choosing how many notes sound at once](../memory.md#choosing-how-many-notes-sound-at-once), Memory and the budget
 - [Choosing what goes in](../delaylab.md#choosing-what-goes-in), Delaylab
 - [Choosing what goes in](../verblab.md#choosing-what-goes-in), Verblab
@@ -300,6 +300,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Compare two singers](../singers.md#compare-two-singers), The six singers
 - [Compare two sounds](../scope.md#compare-two-sounds), Oscilloscope
 - [Comparing and removing](../effects-rack.md#comparing-and-removing), The effects rack
+- [Comparing instruments](../choosing-an-instrument.md#comparing-instruments), Choosing an instrument
 - [Comparison](../spl-expressions.md#comparison), Expressions
 - [Compose](ref-repl.md#compose), REPL commands
 - [Composer](../products.md#composer), The seven products
@@ -980,6 +981,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading a rhythm](../theory.md#reading-a-rhythm), Music of the world
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
 - [Reading an example](../theory.md#reading-an-example), Music of the world
+- [Reading an older sound](../sound.md#reading-an-older-sound), The sound of a track
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
 - [Reading the answers](../feedback.md#reading-the-answers), Commenting on the page
 - [Reading the grid](../transforms.md#reading-the-grid), Transformation toolkit
@@ -1195,6 +1197,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Text](../spl.md#text), SPL, a tour
 - [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
 - [The acoustics library](lib-acoustics.md)
+- [The app library](lib-app.md)
 - [The bar](../studio-window.md#the-bar), The window
 - [The bar](ref-controls.md#the-bar), Controls
 - [The beat library](lib-beat.md)

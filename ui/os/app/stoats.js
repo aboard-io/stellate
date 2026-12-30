@@ -278,7 +278,7 @@ C.defs('stoats', [
         // (a pattern of the book that was opened and left bare gives up its place. With no place left, the oldest goes)
         const bare = l.book && k < 0 ? tr.patterns.findIndex((/** @type {any} */ q) => !q.notes.length) : -1, full = tr.patterns.length >= E.PATTERNS_MAX, to = k >= 0 ? k : bare >= 0 ? bare : full ? l.book ? 0 : -1 : tr.patterns.length;
         if (to < 0) return [];
-        if (kit && kitSign(kit) !== kitSign(tr.kit)) ops.push(O.set(['tracks', t, 'kit'], kit));
+        if (kit && kitSign(kit) !== kitSign(tr.kit)) ops.push(O.replaceSound(['tracks', t, 'kit'], kit));
         if (to === tr.patterns.length) ops.push(O.insert(['tracks', t, 'patterns'], to, fresh16(base)));
         else if (k < 0 || a.again) ops.push(O.set(['tracks', t, 'patterns', to], fresh16(base)));
         if (tr.cur !== to) ops.push(O.set(['tracks', t, 'cur'], to));

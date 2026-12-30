@@ -1,4 +1,5 @@
-# The tables Neural 9 is played from: every program in them is one there is, every setting on its knob.
+# Read-only legacy compatibility shim for universal-gm.spl (Neural 9 authoring retired in SDK piece 10).
+# Verifies every legacy program entry and setting stays in range.
 use "universal-gm"
 
 test "eight programs to a family"

@@ -267,7 +267,7 @@ async function phraseOn(tr, name) {
   const { S88Ops: O, S88Audition: Au, S88Library: Lib } = W, sounds = tr && tr.mode !== 4 && (tr.mode === 3 || tr.patch?.name !== 'INIT');
   if (!sounds && name === 'PITCHLAB') return Au.sung();
   if (!sounds) await Lib.ready();
-  const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => O.set(['tracks', 0, k], O.clone(tr[k])))
+  const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => (k === 'mode' ? O.set : O.replaceSound)(['tracks', 0, k], O.clone(tr[k])))
     : await W.S88SoundKinds.itemOps(0, Lib.get('patches:poly-synth'));
   return Au.sample(typeof ops === 'function' ? ops : () => ops, { notes: [[0, 60, 6, 100], [8, 64, 6, 100], [16, 67, 12, 100]] }, { drums: tr?.mode === 3 });
 }
@@ -300,8 +300,21 @@ const make = (type, choice) => {
 const M=W.S88, Face=W.S88FxFace;
 const modes=['none','all','lows','highs','loud','quiet','removed','listens'];
 const signs=['○','→','◣','◥','▰','▱','⊖','◉'];
+/** @type {Record<string, string>} */
+const LABGRID = {
+  name: 'labgrid-name', place: 'labgrid-place', join: 'labgrid-join', none: 'labgrid-none', all: 'labgrid-all',
+  lows: 'labgrid-lows', highs: 'labgrid-highs', loud: 'labgrid-loud', quiet: 'labgrid-quiet', removed: 'labgrid-removed',
+  listens: 'labgrid-listens', released: 'labgrid-released', move: 'labgrid-move', keys: 'labgrid-keys',
+  steps: 'labgrid-steps', lfo: 'labgrid-lfo', motion: 'labgrid-motion', hz: 'labgrid-hz', threshold: 'labgrid-threshold',
+  design: 'labgrid-design', hardware: 'labgrid-hardware', plugin: 'labgrid-plugin', outside: 'labgrid-outside',
+  presets: 'labgrid-presets', save: 'labgrid-save', read: 'labgrid-read', share: 'labgrid-share', invalid: 'labgrid-invalid',
+  shared: 'labgrid-shared', difference: 'labgrid-difference', crush: 'labgrid-crush', wide: 'labgrid-wide', hall: 'labgrid-hall',
+  send: 'labgrid-send', always: 'labgrid-always', notes: 'labgrid-notes', trigger: 'labgrid-trigger', hold: 'labgrid-hold',
+  input: 'labgrid-input', hears: 'labgrid-hears', pattern: 'labgrid-pattern', length: 'labgrid-length',
+  nothing: 'labgrid-nothing', dry: 'labgrid-dry', split: 'labgrid-split', in: 'labgrid-in', out: 'labgrid-out',
+};
 /** @param {string} k */
-const title=k=>msg('labgrid-'+k);
+const title=k=>msg(LABGRID[k] || 'labgrid-name');
 /** @param {string} name @param {number} [size] */
 const pic=(name,size=20)=>h('i',{'aria-hidden':'true',html:W.S88Icons.svg(W.S88Icons.effect(name).icon,size)});
 /** @param {string} label @param {(e: MouseEvent) => void} go @param {...unknown} kids */
@@ -414,7 +427,7 @@ function card(g,at,label) {
     h('i',{'aria-hidden':'true'},'▦'),title('presets'));
   const dry=joins.find(j=>j.to===-1);
   const straight=button(title('dry'),e=>seam(asEl(e.currentTarget)?e.currentTarget:null,[[-1,-1]]),h('i',{'aria-hidden':'true'},'⟶'),
-    title('dry')+(dry?' '+dry.level+'%':''));
+    title('dry')+(dry?' '+W.S88Units.percent(dry.level):''));
   straight.setAttribute('aria-pressed',String(!!dry));
   if (asBtn(straight)) straight.disabled=!inserts.some(x=>x.type!=='OFF');
   const boardId=[at.t,at.pad,at.g].join('.');
@@ -586,7 +599,7 @@ function card(g,at,label) {
             drawSteps();
           },done:g.paint});
         const rate=P.range({id:id+'.rate',label:msg('lfo-rate'),color,
-          min:0,max:20,step:.01,def:1,value:j.rate??1,format:(/** @type {number} */ v)=>v.toFixed(2)+' Hz',
+          min:0,max:20,step:.01,def:1,value:j.rate??1,format:(/** @type {number} */ v)=>msg('unit-hz',{value:W.S88Units.number(v,{places:2})}),
           set:(/** @type {number} */ rate,/** @type {string} */ m)=>{update({rate},m);plot.redraw();},done:g.paint});
         const amount=P.range({id:id+'.depth',label:msg('labs-depth'),color,
           min:-100,max:100,step:1,mid:true,value:j[depth]??0,def:0,
@@ -630,8 +643,8 @@ function card(g,at,label) {
           return pair;
         })),
         h('div',{class:'lg-choices'},choices),way,
-        (j || input&&!direct) && slider('level',msg('daw-level'),v=>Math.round(v)+'%'),
-        split && slider('split',title(band?'hz':'threshold'),v=>band?Math.round(20*1000**(v/100))+' Hz':(v*.6-60).toFixed(1)+' dB'),
+        (j || input&&!direct) && slider('level',msg('daw-level'),v=>W.S88Units.percent(Math.round(v))),
+        split && slider('split',title(band?'hz':'threshold'),v=>band?msg('unit-hz',{value:W.S88Units.number(Math.round(20*1000**(v/100)))}):W.S88Units.db(Number((v*.6-60).toFixed(1)),{places:1})),
         j && h('div',{class:'lg-motion'},motionButton('level'),split && motionButton('split'))
       ];
       box.replaceChildren(...rows.filter(/** @param {Node | false | null | undefined} x @returns {x is Node} */ x=>!!x));
@@ -753,10 +766,10 @@ function card(g,at,label) {
           .filter(([,dx,dy])=>x+dx>=0 && x+dx<width && y+dy>=0 && y+dy<height)
           .map(([arrow,dx,dy])=>{
             const to=down?(x+dx)*5+y+dy:(y+dy)*5+x+dx;
-            return {label:title('move')+'   Alt + '+arrow,
+            return {label:msg('fxface-move-key',{label:title('move'),arrow}),
               go:()=>move(to)};
           }),
-        {label:msg('fxface-remove',{name:name(cell)})+'   Delete',go:()=>run('insert.remove',{slot:k})}
+        {label:msg('fxface-remove-key',{label:msg('fxface-remove',{name:name(cell)})}),go:()=>run('insert.remove',{slot:k})}
       ],{label:name(cell)});
     });
     /** @param {number} to */
@@ -840,6 +853,55 @@ function card(g,at,label) {
   if (activeSeam?.boardId===boardId) queueMicrotask(()=>activeSeam?.position());
   return {id:'lab-grid'+(at.pad??''),w:[5,6,9],tall:true,el:root};
 }
-W.S88DawEffects = { open, heardOn, make, card, encode, decode, banks };
+
+/** Channel controls for the track or bus beside its effects grid.
+ * @param {{
+ *   g: {K(label:string,path:(string|number)[],opts:object):HTMLElement, panText:(n:number)=>string,
+ *       set(path:(string|number)[],name:string):(value:number,drag:string)=>void},
+ *   R: {goesTo(at:GridAt):string, sentTo(at:GridAt):number[], sendKnob(at:GridAt,k:number):HTMLElement,
+ *       sendMenu(el:EventTarget|null,at:GridAt):void, outMenu(el:EventTarget|null,at:GridAt,name:string):void},
+ *   button:(id:string,label:unknown,go:(e:MouseEvent)=>void,attrs:object)=>HTMLElement,
+ *   tracks:{toUp(level:number):number,toLevel(up:number):number,dbText(level:number):string}
+ * }} helpers
+ * @param {string} id @param {string} name @param {GridAt} at @param {(number|string)[]} path
+ * @param {{level?:number,vca?:number}} q @param {string} c
+ */
+function channel({ g, R, button: menuButton, tracks }, id, name, at, path, q, c) {
+  const { K } = g, { toUp, toLevel, dbText } = tracks;
+  const level = K(msg('track-volume'), [...path, 'level'], { step: 0.1, value: toUp(q.level ?? 80), def: toUp(at.g != null ? 100 : 80), color: c, format: (/** @type {number} */ up) => dbText(toLevel(up)), set: (/** @type {number} */ up, /** @type {string} */ drag) => g.set([...path, 'level'], 'VOLUME')(toLevel(up), drag) });
+  const says = R.goesTo(at), vca = at.g != null && (q.vca ?? 100) !== 100;
+  const sends = R.sentTo(at).map(k => R.sendKnob(at, k));
+  const more = menuButton('send+' + id, [icon('plus', 14), msg('mixer-add-send')], e => R.sendMenu(e.currentTarget, at), { 'aria-haspopup': 'menu', class: 'pl-b pl-q dvsend' });
+  return { id: 'channel' + id, name: msg('surface-channel'), actsW: 90, most: 4, acts: [menuButton('out', says, e => R.outMenu(e.currentTarget, at, name), { 'aria-haspopup': 'menu', 'aria-label': msg('mixer-out-of', { name, to: says }), title: msg('mixer-goes-to-short', { to: says }) })],
+    sections: [{ list: [level, K(msg('track-pan'), [...path, 'pan'], { min: -100, max: 100, def: 0, mid: true, shape: 'dial', color: c, format: g.panText }), ...sends,
+      vca && K(msg('mixing-vca'), [...path, 'vca'], { max: 200, def: 100, color: c }), more].filter(Boolean) }] };
+}
+
+/** @typedef {{ owner: Track | Bus | SongMix | undefined, fixed: unknown[] }} EffectsSnapshot */
+/** @param {EffectsSnapshot | null | undefined} a @param {EffectsSnapshot} b */
+function effectsSame(a, b) {
+  if (!a || !b || a.fixed.some((v, i) => v !== b.fixed[i])) return false;
+  if (a.owner === b.owner) return true;
+  if (!a.owner || !b.owner) return false;
+  const keys = new Set([...Object.keys(a.owner), ...Object.keys(b.owner)]);
+  for (const k of keys) if (k !== 'joins' && k !== 'inserts' && Reflect.get(a.owner, k) !== Reflect.get(b.owner, k)) return false;
+  const shape = (/** @type {LabJoin[] | undefined} */ list) => (list || []).map(j => [j.from, j.to, j.kind, j.level].join(':')).join('|');
+  if (shape(a.owner.joins) !== shape(b.owner.joins)) return false;
+  return a.owner.inserts === b.owner.inserts || JSON.stringify(a.owner.inserts) === JSON.stringify(b.owner.inserts);
+}
+
+/** Keep an open effects grid mounted through unrelated edits.
+ * @param {HTMLElement & {_fxSnap?:EffectsSnapshot|null}} box
+ * @param {{bus?:string|null,t:number,pad:number,open:Set<string>}} U */
+function reuse(box, U) {
+  const s = M.song, owner = !U.bus ? s.tracks[U.t] : U.bus === 'master' ? s.mix : s.buses?.[Number(U.bus.slice(3))];
+  const snap = { owner, fixed: [U.bus || '', U.t, owner?.mode === 3 ? U.pad : -1, s.master, s.buses, s.micro,
+    box.clientWidth, box.clientHeight, innerWidth <= 820, [...U.open].sort().join(), W.S88L10n.lang?.()] };
+  if (box.querySelector('.lg-board') && effectsSame(box._fxSnap, snap)) return true;
+  box._fxSnap = snap;
+  return false;
+}
+
+W.S88DawEffects = { channel, reuse, open, heardOn, make, card, encode, decode, banks };
 
 })();

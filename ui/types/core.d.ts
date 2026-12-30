@@ -1,3 +1,5 @@
+/** JSON song data after the host has attached its live snapshots. */
+type SavedSongValue = string | number | boolean | null | SavedSongValue[] | { [key:string]:SavedSongValue };
 // The core's shared modules (ui/os/core: defs.js S88D, lib.js S88L, state.js S88State, transport.js S88Transport,
 // instrument.js S88Inst, png.js S88PNG; ui/os/music/theory.js S88Chords), for TypeScript's checker. Not loaded by the page.
 
@@ -129,8 +131,6 @@ interface S88DefsApi {
   /** the algorithm as a patch with MANGLE chains plays it: layers lifted out, a VOICE always heard */
   algoPlayed(A: AlgoDef, layers: { op: number }[] | null | undefined, pt?: Patch | null): AlgoDef;
   initPatch(): Patch;
-  /** fill the version 2 fields the screen edits (an old song, in place) */
-  normalize<S extends RawSong | null | undefined>(s: S): S;
   frameToB64(f: ArrayLike<number>): string;
   b64ToFrame(b: string): Float32Array;
   /** the ROM's wave cubes */
@@ -230,7 +230,7 @@ interface S88LibApi {
   songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
-  hasMappedSamples(part:unknown):boolean;
+  hasMappedSamples(part:unknown,previous?:unknown):boolean;
   linkSong(song: Song): Song & { recordings?: { index: number; name: string; rate: number; pcm: string }[] };
   songFromLink(song: RawSong): Promise<RawSong>;
   songPNG(name?: string): Promise<Uint8Array>;
@@ -1176,7 +1176,19 @@ declare var S88RackLabs: any;
 /** a whole track in a rack (os/core/rack-tracks.js) */
 declare var S88RackTracks: any;
 /** the presets of an instrument with a page of its own (os/core/rack-presets.js) */
-declare var S88RackPresets: { ready(): Promise<void>; of(song: any, t: number): { of: string; title: string; id: string; name: string; mine: boolean; changed: boolean; kind: string } | null; list(of: string): { id: string; name: string; about: string; mine: boolean }[]; mark(song: any, t: number, of: string, id?: string, name?: string): any; stamp(was: any, song: any): any[] | null; sumOf(song: any, t: number): string; titleOf(of: string): string; keyOf(id: string): string; entry(id: string): any; MINE: string };
+declare var S88RackPresets: {
+  voiceOf(track: Track): string;
+  ready(): Promise<void>;
+  of(song: Song, t: number): { of: string; title: string; id: string; name: string; mine: boolean; changed: boolean; kind: string } | null;
+  list(of: string): { id: string; name: string; about: string; mine: boolean }[];
+  mark(song: Song, t: number, of: string, id?: string, name?: string): Track['preset'];
+  stamp(was: Song | null, song: Song): Op[] | null;
+  sumOf(song: Song, t: number): string;
+  titleOf(of: string): string;
+  keyOf(id: string): string;
+  entry(id: string): { id: string; title: string; design: string; about?: string; cabinet?: string } | undefined;
+  MINE: string;
+};
 declare var S88DrumMachines: any;
 declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
@@ -1199,8 +1211,41 @@ declare var S88RackFx: S88RackFxApi;
 interface NetUnitInput { name: string; unit: string; lo: number; hi: number; def: number; audio: boolean; log: boolean; tip: string }
 interface NetUnit { name: string; tip: string; life: string; heard: boolean; slots: any; in: NetUnitInput[]; out: { name: string; tip: string }[]; port: { name: string; domain: string; role: string; tip: string }[] }
 declare var S88NetUnits: { get(name: string): NetUnit | null; all(): NetUnit[]; library: { v: number; name: string; slots: any[]; [more: string]: any }[] };
-declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone(src: string): boolean; [more: string]: any };
-declare var S88GmTable: any;
+interface S88SongSplApi {
+  reserved: string[] | null;
+  write(song: Song | SongData | RawSong, o?: { about?: string }): string;
+  build(data: unknown): Song;
+  plain(song: Song | SongData | RawSong): Song;
+  value(v: unknown, used?: number): string;
+  alone(src: string): boolean;
+}
+declare var S88SongSpl: S88SongSplApi;
+interface GmTableEntry {
+  prog: number; name: string; label: string; family: string; cat: string; group: string;
+  source: string; preset: string; sound?: string; light?: string; script?: string;
+  trim: number; lightTrim?: number; tweak?: { velLvl?: number; opVel?: number; fine?: number };
+  reason: string; needsHearing: boolean; refit: boolean; hearingKind?: string; playabilityFix?: boolean;
+}
+interface GmPatchShape extends Omit<Partial<PatchSettings>, 'lfo' | 'mod'> {
+  tinkleBell?: number;
+  instrument?: { family?: string; id?: string; controls?: Record<string, number> };
+  ops?: Partial<Operator>[];
+  algo?: number;
+  lfo?: (Partial<Lfo> | null | undefined)[];
+  mod?: (Partial<Route> | null | undefined)[];
+}
+interface GmPresetRec { name?: string | undefined; patch?: GmPatchShape | null | undefined }
+interface S88GmTableApi {
+  FAMILIES: string[];
+  entries: GmTableEntry[];
+  DRUMS: GmTableEntry;
+  entry(p: number): GmTableEntry;
+  nameOf(p: number): string;
+  soundOf(p: number, light?: boolean): string;
+  patch(p: number, opts?: { patches?: GmPresetRec[] | undefined; kits?: GmPresetRec[] | undefined; name?: string | undefined; light?: boolean | undefined }): Patch | GmPatchShape | null;
+  programOf(patch: GmPatchShape | null | undefined): number;
+}
+declare var S88GmTable: S88GmTableApi;
 
 interface Note {
   layer?: number;

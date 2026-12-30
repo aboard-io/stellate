@@ -24,7 +24,7 @@ const NAMES = () => ({ song: msg('surface-stage-clips'), sound: msg('tabs-sound'
 const layouts = {
   /** the song, the studios, the library and the manual, from the top down */
   bands: {
-    name: 'Bands', small: 'keep', fits: l => l.some(t => t.id === 'whole'),
+    name: msg('surface-layout-bands'), small: 'keep', fits: l => l.some(t => t.id === 'whole'),
     tall: () => Plan.windows(plan(), rowsNow(), Plan.LANES.length),
     place(l, box) {
       const at = Plan.bands(box, plan(), rowsNow(), Plan.LANES.length), gap = Math.min(box.w, box.h) * .008;
@@ -37,7 +37,7 @@ const layouts = {
   },
   /** the song: a row for each track, over each other, on the same bars */
   song: {
-    name: 'Song', small: 'keep', fits: () => false,
+    name: msg('app-song'), small: 'keep', fits: () => false,
     place(l, box) {
       const at = planned(box), { across } = at, gap = Math.min(at.each * .05, box.w * .002);
       const shared = l.filter(t => /^bus\d/.test(t.id)), lane = y => ({ x: across.song[0], y: y[0], w: across.song[1], h: y[1] });
@@ -77,7 +77,7 @@ const layouts = {
   /** the studios, the library and the manual: the name where the tracks have theirs, and what is in it in a grid beside that.
    * On a phone that is upright the name is over it, and it has the whole width */
   band: {
-    name: 'Band', small: 'keep', fits: () => false,
+    name: msg('surface-layout-band'), small: 'keep', fits: () => false,
     place(l, box, of) {
       const p = plan(), x = p.head ? 0 : Plan.along(p.across, box.w).song[0], y = headOf(box, of), gap = Math.min(3, box.w * .008);
       return Plan.grid(l.length, { x, y, w: box.w - x, h: box.h - y }, p.grid?.[bandOf(of)])
@@ -91,7 +91,7 @@ const layouts = {
   },
   /** a track: its notes over what moves it, its sound, its effects and its channel. The shares are those of the whole song */
   track: {
-    name: 'Track', small: 'keep', fits: () => false,
+    name: msg('surface-layout-track'), small: 'keep', fits: () => false,
     place(l, box) {
       const at = Plan.track({ w: box.w, h: box.h }, Plan.along(shape(), box.w), l.some(t => t.kind === 'lines'));
       const gap = box.w * .0015;

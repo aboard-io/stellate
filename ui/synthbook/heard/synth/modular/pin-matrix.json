@@ -1,5 +1,5 @@
 {
-"mark": "592ada6df464",
+"mark": "6030899a0e99",
 "faults": [],
 "three": [{"was":10.19,"is":2.16,"least":5.47,"far":6.3,"over":3},{"was":-11.42,"is":-6.48,"least":3.6,"far":8.9,"over":3},{"was":10.19,"is":1.21,"least":6.32,"far":10.4,"over":1}],
 "sweep": [{"name":"osc2","to":0,"by":12.8},{"name":"osc1","to":0,"by":12.5},{"name":"joy.y","to":0,"by":9.9},{"name":"joy.x","to":0,"by":9.2},{"name":"pins.2.1","to":0,"by":7.3},{"name":"ring","to":0,"by":6.3},{"name":"pins.1.2","to":0,"by":6.3},{"name":"pins.3.3","to":0,"by":6.3},{"name":"pins.5.4","to":0,"by":6.3},{"name":"cutoff","to":1,"by":5.5},{"name":"pins.6.8","to":0,"by":5.5},{"name":"res","to":0,"by":5.2},{"name":"osc3","to":1,"by":5.1},{"name":"trap","to":1,"by":4},{"name":"pins.1.1","to":0,"by":2.3},{"name":"pins.7.8","to":0,"by":1.2},{"name":"pins.8.6","to":0,"by":1.2}],

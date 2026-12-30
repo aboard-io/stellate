@@ -130,7 +130,7 @@ interface S88Model {
   // set by the screen (the bridge calls them when it has them)
   onEngineSong?: (song: Song, why?: string) => void;
   /** the host has opened another song */
-  onHostSong?: (song: Song) => void;
+  onHostSong?: (song: Song) => boolean;
   /** which document the engine is asked about, and which look at it (S88Doc.standing) */
   standing?: () => { song: number; look: number };
   /** the notes that the engine has and the song has not yet, waited for */
@@ -192,6 +192,10 @@ interface S88Model {
   audioRecStop(): Promise<unknown>;
   audioInput(on: boolean, device?: string): Promise<unknown>;
   mic: {
+    busy(): boolean;
+    inputBusy?(): boolean;
+    acquire(owner: object, media: Pick<MediaDevices, 'getUserMedia'>, speech?: boolean): Promise<MediaStream | null>;
+    release(owner: object): void;
     check(ops?: Op[]): void;
     listening(t: number): boolean;
     listen(t: number, visible: () => boolean, enable?: () => void, device?: string): Promise<boolean | null>;

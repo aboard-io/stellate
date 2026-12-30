@@ -6,6 +6,9 @@
 #     op6({r: [4 rates], l: [4 levels], level, ratio or hz, ...}): the envelope's rates and levels 0..99, LEVEL 0..99,
 #     ratio (0.5, 1, 2, ... with fine its percent) or fixed hz (coarse 0..3 a decade, fine), detune -7..7, vel 0..7,
 #     ratekey 0..7, ams 0..3, the level scaling (bp a key 0..99, 39 middle C; ld, rd depths; lc, rc curves 0..3)
+#     wave 1..9 in operator order: sine, signed square, half, half squared, gated double, gated double signed square,
+#     gated double absolute, gated double squared, absolute. db: 1 on the voice selects two decays and linear velocity.
+#     fm6 appends these seven song settings only when used. fm_patch separates them from the 155 file bytes.
 #   fm4({name, alg, fb, ops: [op1 .. op4], lfo, transpose, rev})   four operators, operator 1 first; each
 #     op4({ar, d1r, d1l, d2r, rr, level, ratio, wave 1..8, shift, vel, ratekey, ls, detune -3..3, fixed: {range, fine}})
 #   fm_patch(p, kind, numbers)   the preset: the voice in operator A alone, heard, the filter open
@@ -58,14 +61,29 @@ def op6(o)
 end
 
 def fm6(v)
-  let d = fill({name: "INIT VOICE", alg: 1, fb: 0, sync: 1, transpose: 0, pitch: {r: [99, 99, 99, 99], l: [50, 50, 50, 50]},
+  let d = fill({db: 0, name: "INIT VOICE", alg: 1, fb: 0, sync: 1, transpose: 0, pitch: {r: [99, 99, 99, 99], l: [50, 50, 50, 50]},
     lfo: {speed: 35, delay: 0, pmd: 0, amd: 0, sync: 1, wave: 0, pms: 3}, ops: [{}, {}, {}, {}, {}, {}]}, v)
   let n = []
   for j in [5, 4, 3, 2, 1, 0]
     n = n + op6(d.ops[j])
   end
   let f = d.lfo
-  return n + d.pitch.r + d.pitch.l + [d.alg - 1, d.fb, d.sync, f.speed, f.delay, f.pmd, f.amd, f.sync, f.wave, f.pms, d.transpose + 24] + name10(d.name)
+  let voice = n + d.pitch.r + d.pitch.l + [d.alg - 1, d.fb, d.sync, f.speed, f.delay, f.pmd, f.amd, f.sync, f.wave, f.pms, d.transpose + 24] + name10(d.name)
+  let waves = []
+  for op in d.ops
+    let w = fill({wave: 1}, op).wave
+    if w < 1 or w > 9 or w != round(w)
+      fail "FM6 wave must be an integer from 1 to 9"
+    end
+    push(waves, w - 1)
+  end
+  if d.db != 0 and d.db != 1
+    fail "FM6 db must be 0 or 1"
+  end
+  if d.db == 0 and sum(waves) == 0
+    return voice
+  end
+  return voice + waves + [d.db]
 end
 
 # ---- the four-operator voice
@@ -110,6 +128,12 @@ end
 # ---- the preset
 def fm_patch(p, kind, numbers)
   let q = fill({patch: {}}, p)
-  q.patch = fill({algo: 11, filter: 0, ops: [{type: kind, fm: numbers, pos: 64, posY: 64}, {}, {}, {}]}, q.patch)
+  let slot = {type: kind, fm: numbers, pos: 64, posY: 64}
+  if kind == "FM6" and len(numbers) == 162
+    slot.fm = slice(numbers, 0, 155)
+    slot.fmWave = slice(numbers, 155, 161)
+    slot.fmDb = numbers[161]
+  end
+  q.patch = fill({algo: 11, filter: 0, ops: [slot, {}, {}, {}]}, q.patch)
   return patch(q)
 end

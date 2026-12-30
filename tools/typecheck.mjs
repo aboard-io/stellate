@@ -5,7 +5,7 @@
 //   node tools/typecheck.mjs --write    update tools/types-ledger.json from current counts
 //   node tools/typecheck.mjs --summary  print error and `any` counts grouped by folder
 import { baseline, checkOptions, escapes, newEscapes } from './type-policy.mjs';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,8 +44,10 @@ function isExcludedUi(rel) {
     || rel === 'ui/vse88.js';
 }
 
-/** @param {string} rel @returns {'kits' | 'worklet' | 'workers' | 'ui' | 'tools' | 'tests' | 'kitJS' | null} */
+/** @param {string} rel @returns {'kits' | 'worklet' | 'workers' | 'ui' | 'tools' | 'tests' | 'kitJS' | 'web' | 'apps' | null} */
 export function scopeOf(rel) {
+  if (rel.startsWith('apps/')) return 'apps';
+  if (rel.startsWith('site/')) return 'web';
   if (rel === 'tests/kits-consumer.mts' || rel.startsWith('types/')) return 'kits';
   if (rel === 'tests/kits-consumer-js.mjs') return 'kitJS';
   if (rel.startsWith('kits/')) return rel.endsWith('.mjs') ? 'kitJS' : 'kits';
@@ -208,6 +210,10 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
     ['worklet', 'tsconfig.worklet.json'], ['workers', 'tsconfig.workers.json'],
     ['tools', 'tsconfig.tools.json'], ['tests', 'tsconfig.tests.json'],
   ]);
+  for (const name of ['web', 'apps']) {
+    const config = 'tsconfig.' + name + '.json';
+    if (fs.existsSync(path.join(root, config))) projects.set(name, config);
+  }
   if (fs.existsSync(path.join(root, 'tsconfig.kits.impl.json'))) {
     projects.set('kitJS', 'tsconfig.kits.impl.json');
   }
@@ -232,7 +238,18 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
   const samples = new Map();
   const byScope = new Map(results.map(r => [r.label, r]));
 
-  for (const rel of policy.files) {
+  // Only exact generator outputs can use the static language bundle's declaration.
+  // A modified copy fails --check and a new script still needs a checked project.
+  /** @type {Set<string>} */
+  const generated = new Set();
+  if (projects.has('web')) {
+    const names = execFileSync(process.execPath, ['tools/site-languages.mjs', '--check', '--list'],
+      { cwd: root, encoding: 'utf8' });
+    for (const name of names.trim().split('\n')) generated.add('site/lang/' + name);
+  }
+  const sources = new Set(policy.files.map(file =>
+    generated.has(file) ? 'site/lang.d.ts' : file));
+  for (const rel of sources) {
     if (isExcludedUi(rel)) continue;
     const scope = scopeOf(rel);
     const changed = !policy.changed || policy.changed.has(rel);

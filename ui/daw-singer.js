@@ -9,7 +9,51 @@ const msg = window.S88L10n.t, Units = window.S88Units;
 const M = window.S88, A = window.S88App, P = window.S88Plain, { h, icon } = P;
 const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // Commands and their audible ranges. Both the drawer and the render test walk this list.
-const word = name => msg('vocal-' + name.toLowerCase().replaceAll(' ', '-'));
+/** @type {Record<string, string>} */
+const VOCAL_WORDS = {
+  age: 'vocal-age', air: 'vocal-air', attack: 'vocal-attack', belt: 'vocal-belt', blend: 'vocal-blend',
+  breath: 'vocal-breath', chip: 'vocal-chip', classical: 'vocal-classical', consonants: 'vocal-consonants',
+  country: 'vocal-country', cube: 'vocal-cube', cutoff: 'vocal-cutoff', 'cutoff-modulation': 'vocal-cutoff-modulation',
+  decay: 'vocal-decay', delay: 'vocal-delay', delivery: 'vocal-delivery', depth: 'vocal-depth', detune: 'vocal-detune',
+  drive: 'vocal-drive', ee: 'vocal-ee', effort: 'vocal-effort', eh: 'vocal-eh', envelope: 'vocal-envelope',
+  fifths: 'vocal-fifths', filter: 'vocal-filter', 'filter-envelope': 'vocal-filter-envelope', 'fine-tune': 'vocal-fine-tune',
+  flat: 'vocal-flat', glide: 'vocal-glide', grains: 'vocal-grains', group: 'vocal-group', harmony: 'vocal-harmony',
+  intimate: 'vocal-intimate', 'key-follow': 'vocal-key-follow', level: 'vocal-level', mixed: 'vocal-mixed',
+  neural: 'vocal-neural', octaves: 'vocal-octaves', oh: 'vocal-oh', oo: 'vocal-oo', pan: 'vocal-pan',
+  phrasing: 'vocal-phrasing', pop: 'vocal-pop', rate: 'vocal-rate', release: 'vocal-release', resonance: 'vocal-resonance',
+  ring: 'vocal-ring', rock: 'vocal-rock', same: 'vocal-same', singer: 'vocal-singer', singers: 'vocal-singers',
+  soul: 'vocal-soul', sound: 'vocal-sound', spoken: 'vocal-spoken', spread: 'vocal-spread', style: 'vocal-style',
+  sung: 'vocal-sung', sustain: 'vocal-sustain', timing: 'vocal-timing', tone: 'vocal-tone', touch: 'vocal-touch',
+  transpose: 'vocal-transpose', triad: 'vocal-triad', tube: 'vocal-tube', tuned: 'vocal-tuned', type: 'vocal-type',
+  unison: 'vocal-unison', vibrato: 'vocal-vibrato', voice: 'vocal-voice', voices: 'vocal-voices',
+  'volume-envelope': 'vocal-volume-envelope', vowel: 'vocal-vowel', width: 'vocal-width', soprano: 'vocal-soprano',
+  'mezzo-soprano': 'vocal-mezzo-soprano', contralto: 'vocal-contralto', tenor: 'vocal-tenor', baritone: 'vocal-baritone',
+  bass: 'vocal-bass', words: 'vocal-words',
+};
+/** @type {Record<string, string>} */
+const VOCAL_HELP = {
+  engine: 'vocal-help-engine', type: 'vocal-help-type', singer: 'vocal-help-singer', singers: 'vocal-help-singers',
+  harmony: 'vocal-help-harmony', mixed: 'vocal-help-mixed', scatter: 'vocal-help-scatter', blend: 'vocal-help-blend',
+  stage: 'vocal-help-stage', detune: 'vocal-help-detune', phrasing: 'vocal-help-phrasing', style: 'vocal-help-style',
+  cons: 'vocal-help-cons', effort: 'vocal-help-effort', breath: 'vocal-help-breath', vib: 'vocal-help-vib',
+  vibrate: 'vocal-help-vibrate', vibdelay: 'vocal-help-vibdelay', vowel: 'vocal-help-vowel', ring: 'vocal-help-ring',
+  coarse: 'vocal-help-coarse', fine: 'vocal-help-fine', glide: 'vocal-help-glide', age: 'vocal-help-age',
+  drive: 'vocal-help-drive', a: 'vocal-help-a', d: 'vocal-help-d', s: 'vocal-help-s', r: 'vocal-help-r',
+  filter: 'vocal-help-filter', cut: 'vocal-help-cut', res: 'vocal-help-res', fshape: 'vocal-help-fshape',
+  keytrack: 'vocal-help-keytrack', fenv: 'vocal-help-fenv', level: 'vocal-help-level', pan: 'vocal-help-pan',
+  vel: 'vocal-help-vel',
+};
+const VOCAL_CHARS = [
+  'vocal-character-0', 'vocal-character-1', 'vocal-character-2', 'vocal-character-3', 'vocal-character-4',
+  'vocal-character-5', 'vocal-character-6', 'vocal-character-7', 'vocal-character-8', 'vocal-character-9',
+  'vocal-character-10', 'vocal-character-11', 'vocal-character-12', 'vocal-character-13', 'vocal-character-14',
+  'vocal-character-15', 'vocal-character-16', 'vocal-character-17', 'vocal-character-18', 'vocal-character-19',
+  'vocal-character-20', 'vocal-character-21', 'vocal-character-22', 'vocal-character-23', 'vocal-character-24',
+  'vocal-character-25', 'vocal-character-26', 'vocal-character-27', 'vocal-character-28', 'vocal-character-29',
+  'vocal-character-30', 'vocal-character-31', 'vocal-character-32', 'vocal-character-33', 'vocal-character-34',
+  'vocal-character-35', 'vocal-character-36', 'vocal-character-37', 'vocal-character-38',
+];
+const word = name => msg(VOCAL_WORDS[name.toLowerCase().replaceAll(' ', '-')] || 'vocal-voice');
 const settings = (tr, k) => {
   const p = tr.patch, o = M.layers(p)[k], singer = M.singerOf(p) === o, group = o.choir > 1;
   const C = window.S88C, rows = [];
@@ -18,7 +62,8 @@ const settings = (tr, k) => {
     const path = C.get(id)?.value?.path?.(C.ctx(), args);
     const song = path?.join('.');
     const row = { section, label, id, args, song, value: d.value, ...range, ...extra };
-    row.help = msg('vocal-help-' + (args.key || id.split('.')[1]).toLowerCase());
+    const hk = VOCAL_HELP[(args.key || id.split('.')[1]).toLowerCase()];
+    row.help = hk ? msg(hk) : '';
     if (!row.choices) row.value = clamp(row.value, row.min, row.max);
     rows.push(row);
   };
@@ -29,84 +74,87 @@ const settings = (tr, k) => {
     ...(key in defaults ? { def: defaults[key] } : {}),
     ...(singer && key === 'cons' ? { max: 100 } : {}), ...extra
   });
-  const options = names => names.map((name, i) => [i, word(name)]);
-  const who = 'Singer', how = 'Delivery', tone = 'Tone', level = 'Level';
-  voice(who, 'Sound', 'engine', { choices: options(['Chip', 'Tube', 'Grains', 'Cube', 'Neural', 'Sung', 'Singer']) });
-  if (singer) voice(who, 'Voice', 'singer', { choices: options(M.SINGERS.map(s => s.name)) });
-  else voice(who, 'Voice', 'type', { choices: M.VOICE_TYPES.flatMap((_, i) => i < 5 || i === o.voiceType
-    ? [[i, msg('vocal-character-' + i)]] : []) });
-  if (tr.manyVoices?.how !== 'DOUBLE') voice(who, 'Singers', 'singers', { max: singer ? 8 : 4 });
+  const options = ids => ids.map((id, i) => [i, msg(id)]);
+  const who = msg('vocal-singer'), how = msg('vocal-delivery'), tone = msg('vocal-tone'), level = msg('vocal-level');
+  voice(who, msg('vocal-sound'), 'engine', { choices: options(['vocal-chip', 'vocal-tube', 'vocal-grains', 'vocal-cube', 'vocal-neural', 'vocal-sung', 'vocal-singer']) });
+  if (singer) voice(who, msg('vocal-voice'), 'singer', { choices: M.SINGERS.map((s, i) => [i, word(s.name)]) });
+  else voice(who, msg('vocal-voice'), 'type', { choices: M.VOICE_TYPES.flatMap((_, i) => i < 5 || i === o.voiceType
+    ? [[i, msg(VOCAL_CHARS[i] || 'vocal-character-0')]] : []) });
+  if (tr.manyVoices?.how !== 'DOUBLE') voice(who, msg('vocal-singers'), 'singers', { max: singer ? 8 : 4 });
   if (group) {
+    const grp = msg('vocal-group');
     if (tr.manyVoices?.how !== 'DOUBLE') {
-      voice('Group', 'Harmony', 'harmony', { choices: options(['Unison', 'Octaves', 'Fifths', 'Triad', 'Spread']) });
-      if (singer) voice('Group', 'Voices', 'mixed', { choices: options(['Same', 'Mixed']) });
+      voice(grp, msg('vocal-harmony'), 'harmony', { choices: options(['vocal-unison', 'vocal-octaves', 'vocal-fifths', 'vocal-triad', 'vocal-spread']) });
+      if (singer) voice(grp, msg('vocal-voices'), 'mixed', { choices: options(['vocal-same', 'vocal-mixed']) });
     }
-    voice('Group', 'Timing', 'scatter', { max: singer ? 50 : 100 });
-    voice('Group', 'Blend', 'blend');
-    voice('Group', 'Width', 'stage', { max: singer ? 50 : 100 });
-    add('Group', 'Detune', 'op.value', { k, key: 'detune' });
+    voice(grp, msg('vocal-timing'), 'scatter', { max: singer ? 50 : 100 });
+    voice(grp, msg('vocal-blend'), 'blend');
+    voice(grp, msg('vocal-width'), 'stage', { max: singer ? 50 : 100 });
+    add(grp, msg('vocal-detune'), 'op.value', { k, key: 'detune' });
   }
   const profile = o.voice || M.VOICES[o.voiceType ?? 1];
   const classic = (o.voiceType ?? 1) < 4 && !profile?.buzz && !profile?.unvoiced;
-  if (singer) voice(how, 'Phrasing', 'phrasing');
-  else if (classic) voice(how, 'Style', 'style', { choices: options(['Classical', 'Pop', 'Intimate', 'Belt', 'Soul', 'Rock', 'Tuned', 'Country', 'Flat', 'Spoken']) });
+  if (singer) voice(how, msg('vocal-phrasing'), 'phrasing');
+  else if (classic) voice(how, msg('vocal-style'), 'style', { choices: options(['vocal-classical', 'vocal-pop', 'vocal-intimate', 'vocal-belt', 'vocal-soul', 'vocal-rock', 'vocal-tuned', 'vocal-country', 'vocal-flat', 'vocal-spoken']) });
   const plain = (classic && o.style >= 8) || profile?.buzz || profile?.unvoiced;
-  if (o.engine !== 4) voice(how, 'Consonants', 'cons');
-  voice(how, 'Effort', 'effort');
-  if (singer || !plain) voice(how, 'Breath', 'breath');
+  if (o.engine !== 4) voice(how, msg('vocal-consonants'), 'cons');
+  voice(how, msg('vocal-effort'), 'effort');
+  if (singer || !plain) voice(how, msg('vocal-breath'), 'breath');
   if (singer || (!plain && !profile?.snap && profile?.vibDepth !== 0)) {
-    voice('Vibrato', 'Depth', 'vib');
+    const vib = msg('vocal-vibrato');
+    voice(vib, msg('vocal-depth'), 'vib');
     if (p.speech.vib) {
-      voice('Vibrato', 'Rate', 'vibRate', { format: v => Units.hz(v) });
-      voice('Vibrato', 'Delay', 'vibDelay', { format: v => Units.ms(v) });
+      voice(vib, msg('vocal-rate'), 'vibRate', { format: v => Units.hz(v) });
+      voice(vib, msg('vocal-delay'), 'vibDelay', { format: v => Units.ms(v) });
     }
   }
-  if (singer || o.engine !== 5) voice(tone, singer ? 'Air' : 'Ring', 'ring');
+  if (singer || o.engine !== 5) voice(tone, singer ? msg('vocal-air') : msg('vocal-ring'), 'ring');
   // The command also serves sound design (four octaves). Keep the singing
   // slider within an octave, extending it to show an existing wider setting.
-  voice(tone, 'Transpose', 'coarse', { min: Math.min(-12, o.singCoarse || 0), max: Math.max(12, o.singCoarse || 0),
+  voice(tone, msg('vocal-transpose'), 'coarse', { min: Math.min(-12, o.singCoarse || 0), max: Math.max(12, o.singCoarse || 0),
     format: v => Units.semitones(v, { sign: true }) });
-  voice(tone, 'Fine tune', 'fine', { format: v => Units.cents(v) });
+  voice(tone, msg('vocal-fine-tune'), 'fine', { format: v => Units.cents(v) });
 
   if (!singer) {
-    add(how, 'Glide', 'patch.value', { key: 'glide' }, { format: v => Units.ms(v) });
-    add(tone, 'Age', 'patch.value', { key: 'age' });
-    add(tone, 'Drive', 'patch.value', { key: 'drive' });
+    add(how, msg('vocal-glide'), 'patch.value', { key: 'glide' }, { format: v => Units.ms(v) });
+    add(tone, msg('vocal-age'), 'patch.value', { key: 'age' });
+    add(tone, msg('vocal-drive'), 'patch.value', { key: 'drive' });
   }
   const envelope = (section, where) => {
-    for (const [key, label] of Object.entries({ a: 'Attack', d: 'Decay', s: 'Sustain', r: 'Release' })) {
+    for (const [key, id] of [['a', 'vocal-attack'], ['d', 'vocal-decay'], ['s', 'vocal-sustain'], ['r', 'vocal-release']]) {
       const max = where === 'menv' ? 10000 : 60000;
-      add(section, label, 'env.value', { where, k, key }, key === 's' ? {} : {
+      add(section, msg(id), 'env.value', { where, k, key }, key === 's' ? {} : {
         format: v => Units.ms(v), curve: { from: v => Math.sqrt(v / max), to: f => f * f * max }
       });
     }
   };
-  const filter = 'Filter', patch = (label, key, extra) => add(filter, label, 'patch.value', { key }, extra);
+  const filter = msg('vocal-filter'), patch = (label, key, extra) => add(filter, label, 'patch.value', { key }, extra);
   const type = M.FILTERS.includes(p.filter) ? M.FILTERS.indexOf(p.filter) : p.filter | 0;
-  const choices = M.FILTERS.map((name, i) => [i, msg('filter-type-' + window.S88Settings.filterKey(name))]);
-  rows.push({ section: filter, label: 'Type', id: 'filter.type', args: { which: 1 }, choices, value: type, help: msg('vocal-help-filter') });
-  if (type && M.filterUses(type, 'cutoff')) patch('Cutoff', 'cut', { format: v => Units.hz(20 * 2 ** (9.8 * v / 127)) });
-  if (type && M.filterUses(type, 'res')) patch('Resonance', 'res');
+  const choices = M.FILTERS.map((name, i) => [i, window.S88L10n.fromKey('filter-type-' + window.S88Settings.filterKey(name))]);
+  rows.push({ section: filter, label: msg('vocal-type'), id: 'filter.type', args: { which: 1 }, choices, value: type, help: msg('vocal-help-filter') });
+  if (type && M.filterUses(type, 'cutoff')) patch(msg('vocal-cutoff'), 'cut', { format: v => Units.hz(20 * 2 ** (9.8 * v / 127)) });
+  if (type && M.filterUses(type, 'res')) patch(msg('vocal-resonance'), 'res');
   if (type && M.filterUses(type, 'shape')) patch(window.S88Settings.shapeName(type), 'fshape');
   if (type && M.filterUses(type, 'cutoff')) {
-    patch('Key follow', 'keytrack');
-    patch('Envelope', 'fenv');
-    if (p.fenv && !p.menv?.pts?.length) envelope('Filter envelope', 'menv');
+    patch(msg('vocal-key-follow'), 'keytrack');
+    patch(msg('vocal-envelope'), 'fenv');
+    if (p.fenv && !p.menv?.pts?.length) envelope(msg('vocal-filter-envelope'), 'menv');
+    const modSec = msg('vocal-cutoff-modulation');
     for (let i = 1; i <= 4; i++) {
       const label = msg('drone-lab-lfo-number',{index:i});
       const src = M.MOD_SRCS.indexOf('LFO ' + i);
       const route = p.mod.find(r => r.src === src && M.destId(r.dst) === 'CUTOFF');
       if (route?.via || !C.can('mod.wire', { src, dst: 'CUTOFF', amt: 1 })) continue;
-      rows.push({ section: 'Cutoff modulation', id: 'mod.wire', label,
+      rows.push({ section: modSec, id: 'mod.wire', label,
         args: { src, dst: 'CUTOFF', clear: true, lfo: {} }, field: 'amt', value: route?.amt || 0,
         min: -100, max: 100, def: 0, step: 1, help: msg('vocal-help-lfo', { name: label }),
         ...(route && { song: ['tracks', C.ctx().t, 'patch', 'mod', p.mod.indexOf(route), 'amt'].join('.') }) });
     }
   }
-  if (!singer && !o.env?.pts?.length) envelope('Volume envelope', 'op');
-  add(level, 'Level', 'op.value', { k, key: 'level' });
-  add(level, 'Pan', 'op.value', { k, key: 'pan' }, { format: Units.pan });
-  add(level, 'Touch', 'op.value', { k, key: 'vel' });
+  if (!singer && !o.env?.pts?.length) envelope(msg('vocal-volume-envelope'), 'op');
+  add(level, msg('vocal-level'), 'op.value', { k, key: 'level' });
+  add(level, msg('vocal-pan'), 'op.value', { k, key: 'pan' }, { format: Units.pan });
+  add(level, msg('vocal-touch'), 'op.value', { k, key: 'vel' });
   return rows;
 };
 const argsFor = (row, v) => ({ ...row.args, [row.field || 'value']: v });
@@ -247,7 +295,7 @@ const choiceIcon = (q, value) => {
   return null;
 };
 
-const panel = (g, t) => {
+const panel = (g, t, besidePrimary = false) => {
   const tr = S().tracks[t], p = tr.patch, ops = M.layers(p), k = ops.indexOf(M.singerOf(p) || ops.find(x => x?.type === 'VOICE'));
   const act = (id, a, merge) => { A.U.track = t; return g.act(id, a || {}, merge); };
   const was = A.U.track;
@@ -256,7 +304,7 @@ const panel = (g, t) => {
   const button = (id, text, help, go, extra) => h('button', { type: 'button', 'data-k': id, class: 'pl-b', title: help, onclick: go, ...extra }, text);
   const hear = () => { if (!g.playing()) g.hearSoon(t); };
   const make = q => {
-    const label = q.args.key === 'fshape' || q.id === 'mod.wire' ? q.label : word(q.label);
+    const label = q.label;
     const id = 'vocal.' + q.id + '.' + (q.args.where || '') + (q.args.key ?? q.args.src ?? k);
     const set = (v, drag) => { act(q.id, argsFor(q, v), drag); hear(); };
     const tip = h('p', { hidden: !openTips.has(id), class: 'vp-tip' }, q.help);
@@ -272,21 +320,26 @@ const panel = (g, t) => {
       }, { 'aria-pressed': String(value === q.value) });
     };
     const more = q.id === 'filter.type';
+    const ctlKey = q.args.key || q.id.split('.')[1];
     const field = q.choices ? h('div', { class: 'vp-pick' + (more ? ' vp-filters' : ''), role: 'group', 'aria-label': label }, h('b', null, label),
       q.choices.filter(([v]) => !more || v < 7 || v === q.value).map(pick),
       more && h('details', null, h('summary', null, msg('vocal-more-filters')),
         h('div', { class: 'vp-pick vp-filters' }, q.choices.slice(7).filter(([v]) => v !== q.value).map(pick)))) :
-      window.S88Controls.control({ ...q, label, id, k: q.args.key || q.id.split('.')[1], icon: ({
-        Attack: 'attack', Decay: 'decay', Sustain: 'hold', Release: 'release', Resonance: 'edge', Cutoff: 'sweep',
-        Pan: 'sides', Touch: 'touch', Level: 'level', Air: 'breath', Breath: 'breath', Width: 'wide',
-        Detune: 'apart', Depth: 'depth', Delay: 'clock', Timing: 'clock', Drive: 'drive', Age: 'grit', Glide: 'bend'
-      })[q.label] || ({ Filter: 'edge', 'Cutoff modulation': 'wave', Tone: 'fork', Vibrato: 'sweep', Group: 'people' })[q.section] || 'person',
+      window.S88Controls.control({ ...q, label, id, k: ctlKey, icon: ({
+        a: 'attack', d: 'decay', s: 'hold', r: 'release', res: 'edge', cut: 'sweep',
+        pan: 'sides', vel: 'touch', level: 'level', ring: 'breath', breath: 'breath', stage: 'wide',
+        detune: 'apart', vib: 'depth', vibDelay: 'clock', scatter: 'clock', drive: 'drive', age: 'grit', glide: 'bend',
+        fshape: 'edge', keytrack: 'edge', fenv: 'edge', vibRate: 'sweep', coarse: 'fork', fine: 'fork',
+        blend: 'people', harmony: 'people', mixed: 'people',
+      })[ctlKey] || (q.id === 'mod.wire' ? 'wave' : 'person'),
         up: false, mid: q.min < 0, about: q.help, set, done: g.paint });
     return h('div', { class: 'vp-field' }, field, help, tip);
   };
+  const levelSec = msg('vocal-level');
   const cards = [...new Set(rows.map(q => q.section))].map((section, i) => {
     const id = 'vocal.' + t + '.' + i, first = !i;
-    return { id, name: first ? g.nice(p.name || tr.name) : word(section), cls: 'vp', icon: first ? 'voice' : section === 'Level' ? 'volume' : 'curve',
+    const name = first && !besidePrimary ? g.nice(p.name || tr.name) : section;
+    return { id, title: first && !besidePrimary && window.S88InstrumentName?.button(t, name, 'voice'), name, cls: 'vp', icon: first ? 'voice' : section === levelSec ? 'volume' : 'curve',
       actsW: first ? 132 : 0, acts: first ? [
         button('vocal.hear', [icon('play', 16), msg('vocal-hear')], msg('vocal-hear-about'), () => listen(g, t), { onmousedown: e => e.preventDefault() }),
         button('instrument.menu', icon('more', 18), msg('daw-menu-for', { name: p.name }), e => P.menu(e.currentTarget, window.S88DawVoice.items(g, t, e.currentTarget)), { 'aria-label': msg('daw-menu-for', { name: p.name }) })

@@ -134,7 +134,7 @@ test('the commands: moved, trimmed, split, doubled and taken away, each one step
 
 test('several clips: moved, copied, put down and taken away together, each one step of undo; or none of them', () => {
   const s = song(), n = O.clone(s.tracks[0]); n.name = 'TWO';
-  w.S88Doc.dispatch([O.set(['tracks'], [s.tracks[0], n, ...s.tracks.slice(1)]), O.set(['scenes'], s.scenes.map(x => ({ ...x, pats: [x.pats[0], x.pats[0], ...x.pats.slice(1)] }))), O.set(['sections'], s.sections)], { label: 'A SONG' });
+  assert.ok(w.S88Doc.dispatch([O.insert(['tracks'], 1, n), O.set(['scenes'], s.scenes.map(x => ({ ...x, pats: [x.pats[0], x.pats[0], ...x.pats.slice(1)] }))), O.set(['sections'], s.sections)], { label: 'A SONG' }));
   const first = O.clone(M.song), at0 = where(M.song, 0), steps = w.S88Doc.history.length;
   for (const id of ['cell.clearAll', 'cell.moveAll', 'cell.copyAll']) {
     assert.match(C.whyNot(id, { list: [[0, 0], [1, 99]], by: 1 }), /No clip at \[1, 99\]/);

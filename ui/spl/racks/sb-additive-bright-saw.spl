@@ -1,0 +1,40 @@
+# SYNTHBOOK IV.20 — 16 HARMONIC ADDITIVE (1987)
+# Sixteen sines, the first sixteen harmonics of the key, each as loud as its bar on the page. TILT leans the whole row of bars,
+# to the low ones or the high ones, before they get here.
+# @icon studioEast
+# @title 16 Harmonic Additive Bright
+# @about Gentle spectral roll-off leaving the top harmonics crisp.
+use "east"
+
+track.select track=1
+let r = rack("16 HARMONIC ADDITIVE BRIGHT")
+style(r, "east")
+let m = module(r, "HARMONICS")
+let sum = ""
+for k in 1..17
+  let o = node(m, f"h{k}", "LFO", {}, {}, {depth: str(k)})
+  set(o, "hz", k)
+  set(o, "depth", 0.72 / sqrt(k))
+  if k == 1
+    sum = o
+  else
+    let a = node(m, f"s{k}", "ADD", {}, {}, {})
+    wire(sum, a, 0)
+    wire(o, a, 1)
+    sum = a
+  end
+end
+let out = node(m, "out", "GAIN", {}, {out: "OUT"}, {})
+set(out, "amt", 0.5)
+wire(sum, out, 0)
+let env = adsr(r, "ENVELOPE", 3, 450, 0.3)
+let vca = amp(r, "VCA")
+set("envelope.r", "v", 350)
+patch(jack(out, 0), vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+design.whole id="additive"
+play(r, 2000)
+patch.value key="gain" value=-3.00
+pattern.length value=16
+note.add notes=[[0, "C3", 3], [4, "G3", 3], [8, "A#3", 3], [12, "F3", 3]]

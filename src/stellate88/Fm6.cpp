@@ -1,4 +1,4 @@
-// FM6: the six-operator FM voice in one operator slot (docs/STELLATE88.md section 70; Kinds.h, FmVoice.h). Six sine
+// FM6: the six-operator FM voice in one operator slot (docs/STELLATE88.md section 70; Kinds.h, FmVoice.h). Six
 // operators in one of 32 algorithms, a feedback loop, an envelope of four rates and four levels on each, run in the
 // chip's own log units with its own integer steps (FmVoice.cpp): a decay falls in level at a steady rate, an attack
 // climbs fast from far down and slows as it nears the top (its step a whole number of octaves still to go), the
@@ -10,7 +10,7 @@
 // chip's 4096 steps, rounds each operator's output to its word and the sum through a converter of a 12-bit mantissa
 // and a 3-bit exponent.
 #include "Kinds.h"
-#include "FmVoice.h"
+#include "FmShape.h"
 #include "Model.h"
 #include "Maths.h"
 #include <algorithm>
@@ -27,7 +27,7 @@ struct Eg {
     int ix, ol;                    // the stage (4: done), the output level it was set for
     bool rising;
 };
-struct Op6 { double ph, inc; float g, gStep, gMul; Eg eg; };
+struct Op6 { double ph, inc; float g, gStep, gMul; Eg eg; Eg4 db; int wave; };
 struct V6 {
     Op6 op[OPS6];
     double peg, pegTarget, pegStep; int pegIx; // the pitch envelope: octaves, where it goes, how fast (octaves a sample)
@@ -39,7 +39,7 @@ struct V6 {
     Alg alg;                                   // as the voice has it now
     float last[OPS6];                          // each operator a sample ago, for an algorithm of one's own
     float* taps;                               // where each operator is told (Moves), or null
-    bool down, vintage, moved, smooth;
+    bool down, vintage, moved, smooth, db;
 };
 static_assert(sizeof(V6) <= stateBytes, "the voice fits its state");
 
@@ -149,19 +149,33 @@ void update(V6& v, const Ctl& c, int n) {
         Op6& q = v.op[i];
         const uint8_t* o = opP(p, i);
         const bool carrier = (A.out >> i) & 1;
-        const int rs = scaleRate(key, o[RS]);
-        const int ol = outLevel(o, key, v.vel, carrier ? 0 : br);
-        if (ol != q.eg.ol) { // (an edit, or BRIGHT moved: the envelope moves with it, its shape kept)
-            const long long d = (long long)(ol - q.eg.ol) * 65536;
-            q.eg.ol = ol;
-            if (q.eg.ix < 4) q.eg.target = egTarget(o[L1 + q.eg.ix], ol);
-            q.eg.level = std::max(0LL, q.eg.level + d);
+        q.wave = c.op->fmWave[i];
+        double g;
+        if (v.db) {
+            // Same 0..99 controls, quantized to the module's 31/15 steps. R3=0 holds at L2.
+            const auto scaled = [&](int k, int top) { return uint8_t((o[k] * top + 49) / 99); };
+            const uint8_t rates[] = { scaled(R1, 31), scaled(R2, 31), scaled(R3, 31), scaled(R4, 15), scaled(L2, 15) };
+            if (n > 0) egRun(q.db, double(n) / v.sr, rates, keyScale(key, o[RS] / 2), tOff, 0);
+            const int level = std::clamp(int(o[OL]) + (carrier ? 0 : br) + scaleLevel(key, o[BP], o[LD], o[RD], o[LC], o[RC]), 0, 99);
+            double att = q.db.att + (99 - level) * 0.75;
+            att += o[KVS] / 7.0 * (1 - v.vel / 127.0) * 32;
+            att += amd * AMS_TAB[std::clamp(int(o[AMS]), 0, 3)] * (1 - lfo) * 24;
+            g = !level || q.db.ix >= 4 || att >= 140 ? 0 : 2 * s88m::pow(10.0, -att / 20);
+        } else {
+            const int rs = scaleRate(key, o[RS]);
+            const int ol = outLevel(o, key, v.vel, carrier ? 0 : br);
+            if (ol != q.eg.ol) { // (an edit, or BRIGHT moved: the envelope moves with it, its shape kept)
+                const long long d = (long long)(ol - q.eg.ol) * 65536;
+                q.eg.ol = ol;
+                if (q.eg.ix < 4) q.eg.target = egTarget(o[L1 + q.eg.ix], ol);
+                q.eg.level = std::max(0LL, q.eg.level + d);
+            }
+            egRun(q.eg, n, v.down, o, rs, tOff, k44);
+            // amp mod: its sensitivity's share of AMD, the LFO (as the chip: up to about six octaves down at the deepest)
+            const double am = amd * AMS_TAB[std::clamp(int(o[AMS]), 0, 3)] * (1 - lfo) * 6;
+            g = gainOf(q.eg.level) * s88m::exp2(-am);
+            if (q.eg.level <= (16LL << 16)) g = 0; // (the envelope's floor is silence)
         }
-        egRun(q.eg, n, v.down, o, rs, tOff, k44);
-        // amp mod: its sensitivity's share of AMD, the LFO (as the chip: up to about six octaves down at the deepest)
-        const double am = amd * AMS_TAB[std::clamp(int(o[AMS]), 0, 3)] * (1 - lfo) * 6;
-        double g = gainOf(q.eg.level) * s88m::exp2(-am);
-        if (q.eg.level <= (16LL << 16)) g = 0; // (the envelope's floor is silence)
         ramp(q.g, q.gStep, q.gMul, g, n);
         const double hz = o[MODE] ? opFixedHz(o[FC], o[FF]) * s88m::exp2((o[DET] > 7 ? (o[DET] - 7) * 13457.0 / (1 << 24) : 0) + pitchMod)
                                   : keyHz * pm2 * opRatio(o[FC], o[FF]) * s88m::exp2(detuneOct(o[DET], keyHz));
@@ -177,6 +191,7 @@ void start(Mem m, const Ctl& c, bool vintage) {
     v.sr = c.sr > 1000 ? c.sr : 48000;
     v.rng = c.seed | 1;
     v.vintage = vintage;
+    v.db = c.op->fmDb;
     v.down = true;
     v.note = c.note;
     v.vel = std::clamp(int(std::lround(c.vel * 127)), 0, 127);
@@ -193,6 +208,7 @@ void start(Mem m, const Ctl& c, bool vintage) {
     const Alg& A = algOf(c, p);
     for (int i = 0; i < OPS6; ++i) {
         const uint8_t* o = opP(p, i);
+        if (v.db) { v.op[i].db = { 96.f, 0 }; continue; }
         Eg& e = v.op[i].eg;
         e.level = 0;
         e.ol = outLevel(o, key, v.vel, (A.out >> i) & 1 ? 0 : br);
@@ -209,7 +225,11 @@ void block(Mem m, const Ctl& c) {
         v.down = false;
         const uint8_t* p = paramsOf(c);
         const int key = std::clamp(c.note + int(p[TRNSP]) - 24, 0, 127), tOff = timeOff(c);
-        for (int i = 0; i < OPS6; ++i) { const uint8_t* o = opP(p, i); egStage(v.op[i].eg, 3, o, scaleRate(key, o[RS]), tOff, 44100.0 / v.sr); }
+        for (int i = 0; i < OPS6; ++i) {
+            if (v.db) { if (v.op[i].db.ix < 4) v.op[i].db.ix = 3; continue; }
+            const uint8_t* o = opP(p, i);
+            egStage(v.op[i].eg, 3, o, scaleRate(key, o[RS]), tOff, 44100.0 / v.sr);
+        }
         pegStage(v, 3, p);
     }
     update(v, c, c.n);
@@ -243,8 +263,8 @@ template <bool VINTAGE, bool MOVED> float run(Mem m, float pm) {
         const bool carrier = (A.out >> i) & 1;
         if (carrier) mod += pm; // (the slot's own modulators, from the patch's algorithm: into the carriers' phase)
         float s;
-        if (VINTAGE && !(MOVED && v.smooth)) { s = sinStep(q.ph + mod) * q.g; s = (MOVED ? std::floor(s * 4096 + .5f) : float(std::lround(s * 4096))) / 4096; } // (the operator's word)
-        else s = sinCycle(q.ph + mod) * q.g;
+        if (VINTAGE && !(MOVED && v.smooth)) { s = opWave(q.ph + mod, q.wave, true) * q.g; s = (MOVED ? std::floor(s * 4096 + .5f) : float(std::lround(s * 4096))) / 4096; } // (the operator's word)
+        else s = opWave(q.ph + mod, q.wave, false) * q.g;
         y[i] = s;
         q.g = q.g * q.gMul + q.gStep;
         q.ph += q.inc;
@@ -266,7 +286,7 @@ bool done(Mem m) {
     if (v.down) return false;
     const Alg& A = v.alg;
     for (int i = 0; i < OPS6; ++i)
-        if (((A.out >> i) & 1) && (v.op[i].eg.ix < 4 || v.op[i].g > 1e-4f)) return false;
+        if (((A.out >> i) & 1) && (v.db ? v.op[i].db.ix < 4 && v.op[i].g > 1e-4f : v.op[i].eg.ix < 4 || v.op[i].g > 1e-4f)) return false;
     return true;
 }
 

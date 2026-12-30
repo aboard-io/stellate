@@ -8,11 +8,11 @@ const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 // (the kinds as buildCatalog files them. How they stand on the page, and the groups in each, is ui/kit/shelf.js's TREE)
 const BUILTIN_GENRES = [
   { id: 'house', name: 'House', bpm: 124, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-four-on-the-floor-kick-off'); } },
-  { id: 'acid-house', name: 'Acid House', bpm: 128, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-squelchy-resonant-303-bassline-twisting-over'); } },
+  { id: 'acid-house', name: 'Acid House', bpm: 128, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-squelchy-resonant-acid-bassline-twisting-over'); } },
   { id: 'boom-bap', name: 'Boom Bap', bpm: 92, scale: 'MINOR', family: 'HIP-HOP', get about() { return msg('sys-modules-swung-breakbeat-deep-sub-bass-dusty'); } },
   { id: 'dub', name: 'Dub Reggae', bpm: 78, scale: 'MINOR', family: 'DUB', get about() { return msg('sys-modules-one-drop-space-skank-chords-long'); } },
   { id: 'dnb', name: 'Drum & Bass', bpm: 172, scale: 'MINOR', family: 'BREAKBEAT', get about() { return msg('sys-modules-fast-chopped-breaks-over-rolling-sub'); } },
-  { id: 'electro', name: 'Electro', bpm: 126, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-broken-syncopated-808-beats-and-robotic'); } },
+  { id: 'electro', name: 'Electro', bpm: 126, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-broken-syncopated-boom-beats-and-robotic'); } },
   { id: 'techno', name: 'Techno', bpm: 132, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-hypnotic-warehouse-pulse-industrial-textures-driving'); } },
   { id: 'jazz', name: 'Jazz', bpm: 118, scale: 'DORIAN', family: 'ACOUSTIC', get about() { return msg('sys-modules-swing-ride-cymbal-walking-bass-extended'); } },
   { id: 'funk', name: 'Funk', bpm: 108, scale: 'MIXOLYDIAN', family: 'GROOVE', get about() { return msg('sys-modules-tight-syncopated-snare-slap-bass-pocket'); } },

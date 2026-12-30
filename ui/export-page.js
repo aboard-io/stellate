@@ -99,7 +99,8 @@ async function listenWorker(request, signal = undefined, progress = undefined) {
   const [, roms] = await Promise.all([carry(job, signal), root.S88Web.exportRoms(job.song)]);
   await root.S88Later?.sure();
   if (signal?.aborted) return null;
-  const w = new Worker('export-worker.js');
+  if (!root.S88Web?.engineTag) throw Error('Reload Studio');
+  const w = new Worker('export-worker.js' + root.S88Web.engineTag);
   let meter;
   try {
     return await new Promise((ok, no) => {
@@ -237,7 +238,10 @@ async function renderJob(job, io, handle) {
   if (!root.S88Web?.exportRoms) throw Error('Open the song in the browser to render its audio');
   const roms = await root.S88Web.exportRoms(job.song);
   if (signal.aborted) return null;
-  const worker = new Worker('export-worker.js');
+  await root.S88Later?.sure();
+  if (signal.aborted) return null;
+  if (!root.S88Web?.engineTag) throw Error('Reload Studio');
+  const worker = new Worker('export-worker.js' + root.S88Web.engineTag);
   try {
     return await new Promise((ok,no) => {
       worker.onmessage = e => {
@@ -373,7 +377,7 @@ function save(blob, name) {
 /** the options whole: the mix when no file is named @param {any} o */
 const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi && !o.musicxml && !o.mxl && !projects(o).length : o.mix });
 /** the projects for other programs that are asked for @param {any} o */
-const projects = o => [o.als && exportAls, o.dawproject && exportDawProject, o.abl && exportMove].filter(Boolean), sounds = x => !!(x.mix || x.stems || x.midi || x.musicxml || x.mxl);
+const projects = o => [o.als && exportAls, o.dawproject && exportDawProject, o.abl && exportAbl].filter(Boolean), sounds = x => !!(x.mix || x.stems || x.midi || x.musicxml || x.mxl);
 /** all that was asked for: the sound and the notes, then the projects. The last file made is given back, and all of them in `made` */
 async function make(o, how) { await root.S88App?.yardStand?.sure(); const made = []; if (sounds(o)) { const r = await run(o, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
 /** what is exported: the song without a room that is only looked at (ui/os/doc/store.js) */
@@ -523,7 +527,7 @@ function setOptions(/** @type {{devices?:string,pluginFormat?:string,rate?:numbe
 }
 async function exportAls(o = {}, /** @type {{keep?:boolean}} */ io = {}) {
   const rb = rangeBars(o);
-  await loadExportFiles('os/doc/zip.js','os/export/parts.js','os/export/plugins.js','os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/live-devices.js', 'os/export/ring.js', 'os/export/als.js', 'os/export/s88-to-als.js');
+  await loadExportFiles('os/doc/zip.js','os/export/parts.js','os/export/plugins.js','os/export/donor.js', 'os/export/drumrack.js', 'os/export/fxrack.js', 'os/export/fxrack2.js', 'os/export/masterrack.js', 'os/export/als-devices.js', 'os/export/ring.js', 'os/export/als.js', 'os/export/s88-to-als.js');
   const song=songOut(), res=await root.S88ToAls.exportAls(song,{...setOptions(o,song,rb),all:true});
   let name=res.name, blob=new Blob([res.bytes],{type:'application/octet-stream'});
   if (res.audio.length || res.left.length) {
@@ -544,10 +548,10 @@ async function exportDawProject(o = {}, /** @type {{keep?:boolean}} */ io = {}) 
   return { name:res.name, blob, left:res.left, entries:res.entries };
 
 }
-async function exportMove(o = {}, io = {}) {
+async function exportAbl(o = {}, io = {}) {
   const rb = rangeBars(o);
-  await loadExportFiles('os/export/move-donor.js', 'os/export/move.js');
-  const res = await root.S88Move.exportAbl(songOut(), { from: rb.from, to: rb.to });
+  await loadExportFiles('os/export/abl-donor.js', 'os/export/abl.js');
+  const res = await root.S88Abl.exportAbl(songOut(), { from: rb.from, to: rb.to });
   const name = res.name + '.abl';
   const blob = new Blob([res.bytes], { type: 'application/json' });
   if (!io.keep) save(blob, name);

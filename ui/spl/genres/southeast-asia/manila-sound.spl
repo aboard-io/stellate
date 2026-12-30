@@ -67,7 +67,7 @@ let reading = {
   steps: {snare: [4, 12]},
   chords: "many",
   has: ["reed piano", "nylon guitar", "string machine", "finger bass", "snare", "singer", "alto trio", "alto sax"],
-  lacks: ["upright bass", "accordion", "distort", "808"],
+  lacks: ["upright bass", "accordion", "distort", "subkick"],
   rhythm: "An easy backbeat; four on the floor in the disco records of VST and Company.",
   melody: "Short lines that rhyme and repeat, inside an octave, made to be sung back.",
   harmony: "First, sixth, fourth or second, fifth, with a major seventh for sweetness.",

@@ -10,7 +10,15 @@ const BLUE = '#0b7fc4', CUBE = 13, DRAWN = 11, AXES = ['pos', 'posY', 'posZ'], L
 /** the shapes to begin from, in the order that they are looked for */
 const STOCK = () => [[0, 'sine'], [1, 'triangle'], [2, 'up'], [3, 'down'], [4, 'square'], [10, 'rise'], [9, 'bounce'], [7, 'smooth'], [6, 'hold'], ['line', 'line'], ['steps', 'steps'], [CUBE, 'cube']];
 const LINE = [[0, -100, 0], [250, 60, 40], [500, -20, 0], [750, 100, -40], [1000, -100, 40]], RUNS = ['note', 'once', 'free', 'shared'];
-const nameOfSet = (g, name) => ((name === 'LFO SHAPES' || M.SLOW[name]) ? msg('lfo-cube-' + name.slice(4).toLowerCase()) : g.nice(name));
+/** @type {Record<string, string>} */
+const LFO_CUBES = { shapes: 'lfo-cube-shapes', swells: 'lfo-cube-swells', ramps: 'lfo-cube-ramps', steps: 'lfo-cube-steps', gates: 'lfo-cube-gates', walks: 'lfo-cube-walks' };
+/** @type {Record<string, string>} */
+const LFO_SHAPES = { sine: 'lfo-shape-sine', triangle: 'lfo-shape-triangle', up: 'lfo-shape-up', down: 'lfo-shape-down', square: 'lfo-shape-square', rise: 'lfo-shape-rise', bounce: 'lfo-shape-bounce', smooth: 'lfo-shape-smooth', hold: 'lfo-shape-hold', line: 'lfo-shape-line', steps: 'lfo-shape-steps', cube: 'lfo-shape-cube' };
+/** @type {Record<string, string>} */
+const LFO_RUNS = { note: 'lfo-runs-note', once: 'lfo-runs-once', free: 'lfo-runs-free', shared: 'lfo-runs-shared' };
+/** @type {Record<string, string>} */
+const LFO_WAYS = { peak: 'lfo-way-peak', count: 'lfo-way-count', edge: 'lfo-way-edge', curve: 'lfo-way-curve', build: 'lfo-way-build', order: 'lfo-way-order', glide: 'lfo-way-glide', rhythm: 'lfo-way-rhythm', length: 'lfo-way-length', fall: 'lfo-way-fall', walk: 'lfo-way-walk', paces: 'lfo-way-paces', steps: 'lfo-way-steps' };
+const nameOfSet = (g, name) => ((name === 'LFO SHAPES' || M.SLOW[name]) ? msg(LFO_CUBES[name.slice(4).toLowerCase()] || 'lfo-cube-shapes') : g.nice(name));
 
 W.S88DawLfo = (g, o) => {
   const { X, t, pad, run, hear, paint, routes, dst } = o, at0 = ['tracks', t, ...(pad >= 0 ? ['kit', pad] : ['patch'])];
@@ -45,7 +53,7 @@ W.S88DawLfo = (g, o) => {
     if (id === CUBE) return h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.500"/></svg>' }).firstChild;
     return Shape.tile(id === 'line' ? { shape: DRAWN, pts: l.pts?.length ? l.pts : LINE } : id === 'steps' ? { shape: DRAWN, steps: [-60, 40, -20, 90, 10, -80, 60, -40] } : { shape: id });
   };
-  const stock = h('div', { class: 'lf-stock', role: 'radiogroup', 'aria-label': msg('moves-shape') }, STOCK().map(([id, name]) => h('button', { type: 'button', class: 'pl-b' + (id === CUBE ? ' cube' : ''), role: 'radio', 'aria-checked': String(id === now), 'data-k': 'lfoshape.' + id, 'aria-label': msg('lfo-shape-' + name), title: msg('lfo-shape-' + name), onclick: then(() => choose(id)) }, art(id))));
+  const stock = h('div', { class: 'lf-stock', role: 'radiogroup', 'aria-label': msg('moves-shape') }, STOCK().map(([id, name]) => h('button', { type: 'button', class: 'pl-b' + (id === CUBE ? ' cube' : ''), role: 'radio', 'aria-checked': String(id === now), 'data-k': 'lfoshape.' + id, 'aria-label': msg(LFO_SHAPES[name] || 'lfo-shape-sine'), title: msg(LFO_SHAPES[name] || 'lfo-shape-sine'), onclick: then(() => choose(id)) }, art(id))));
   // (the chips over the drawer say which of the four it is, where there is room for them. Where there is not the card has them itself)
   const near = !matchMedia(SMALL).matches, picture = () => h('div', { class: 'lf' + (cubed ? ' cubed' : '') }, !near && stock, cube && h('div', { class: 'lf-cube' }, cube), plot.el);
 
@@ -55,7 +63,7 @@ W.S88DawLfo = (g, o) => {
   const list = (label, k, names, at, go) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': [...path, k].join('.'), onchange: e => then(go)(e.target.selectedIndex) }, names.map((x, n) => h('option', { selected: n === at }, x))), h('b', null, label));
   const ms = v => Units.ms(v), runs = RUNS.filter(q => q !== 'shared' || pad < 0);
   const time = [
-    list(msg('lfo-runs'), 'runs', runs.map(q => msg('lfo-runs-' + q)), runs.indexOf(W.S88App.lfoRuns(l)), n => act('lfo.runs', { how: runs[n] })),
+    list(msg('lfo-runs'), 'runs', runs.map(q => msg(LFO_RUNS[q] || 'lfo-runs-note')), runs.indexOf(W.S88App.lfoRuns(l)), n => act('lfo.runs', { how: runs[n] })),
     list(msg('moves-in-time'), 'div', M.LFO_DIVS.map((d, n) => (n ? Shape.speed({ div: n }) : msg('mixer-off'))), l.div || 0, n => act('lfo.sync', { value: n })),
     !l.div && line('rate', msg('lfo-rate'), { min: Math.min(0, l.rate), max: 127, step: 0.1, format: v => Shape.hz(0.02 * 2 ** (v / 127 * 12)) }),
     line('phase', msg('lfo-phase'), { icon: 'triangle', max: 360, format: v => Units.degrees(v) }),
@@ -64,7 +72,7 @@ W.S88DawLfo = (g, o) => {
   const cubes = cubed && [...new Set([...sets.map(q => q.name), l.table])];
   const wave = [
     ...(cubed ? [list(msg('moves-which-cube'), 'table', cubes.map(n => nameOfSet(g, n)), cubes.indexOf(l.table), n => put({ table: cubes[n], shape: CUBE })),
-      ...AXES.map((k, n) => dims[n] > 1 && line(k, ways ? msg('lfo-way', { axis: 'XYZ'[n], name: msg('lfo-way-' + ways[n].toLowerCase()) }) : 'XYZ'[n], { max: 127, does: (v, m) => put({ [k]: v }, m), format: v => Units.percent(v / 1.27) }))] : []),
+      ...AXES.map((k, n) => dims[n] > 1 && line(k, ways ? msg('lfo-way', { axis: 'XYZ'[n] || '', name: msg(LFO_WAYS[ways[n]?.toLowerCase() || ''] || 'lfo-way-peak') }) : 'XYZ'[n], { max: 127, does: (v, m) => put({ [k]: v }, m), format: v => Units.percent(v / 1.27) }))] : []),
     line('skew', msg('lfo-skew'), { icon: 'diamond', min: -100, mid: true }), line('glide', msg('lfo-smooth'), { icon: 'triangleDown' }),
     h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!l.uni), 'aria-label': msg('moves-only-up'), 'data-k': [...path, 'uni'].join('.'), onclick: then(() => act('lfo.uni')) }, h('i')), h('b', null, msg('moves-only-up')))];
   /** what a hand on the picture or the cube sets is seen on its line */

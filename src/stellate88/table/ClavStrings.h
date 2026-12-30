@@ -1,4 +1,4 @@
-// The clavinet's strings as they answer: sixty of them, four shapes each, that whatever sounds near them sets going. One that lies in the yarn
+// The clavkeys's strings as they answer: sixty of them, four shapes each, that whatever sounds near them sets going. One that lies in the yarn
 // answers nothing. Free are a string whose key is held, between its anvil and the bridge, and with the yarn off all of them, each whole and so a
 // little lower. The two pickups hear them where they stand, as they do a string that is struck.
 #pragma once

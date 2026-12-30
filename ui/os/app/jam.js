@@ -43,28 +43,48 @@ function pushLog(text) {
   if (J.log.length > 16) J.log.shift();
 }
 
-/** @param {any} msg */
+const wire = window.S88JamWire;
+/** @type {Map<string,JamSequence>} */
+const seen = new Map();
+let session = Date.now();
+/** @param {string} text */
+const fits = text => text.length <= wire.bytes && new TextEncoder().encode(text).length <= wire.bytes;
+
+/** @param {Omit<JamMessage,'from'>} msg */
 function sendRaw(msg) {
-  const payload = Object.assign({ room: J.room, from: myId, name: J.name, color: J.color, track: U.track | 0, ts: Date.now() }, msg);
+  const payload = { room:J.room, from:myId, name:J.name, color:J.color, track:U.track | 0,
+    ts:Date.now(), session, seq:++J.seq, ...msg };
   try {
+    if (msg.ops && msg.ops.length > wire.ops) return false;
+    const text = JSON.stringify(payload);
+    if (!fits(text)) return false;
     if (bc) bc.postMessage(payload);
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify(payload));
-    if (dc && dc.readyState === 'open') dc.send(JSON.stringify(payload));
-  } catch (e) { /* transport closed */ }
+    if (ws && ws.readyState === 1) ws.send(text);
+    if (dc && dc.readyState === 'open') dc.send(text);
+    return true;
+  } catch { return false; }
 }
 
-/** @param {any} msg */
-function onMessage(msg) {
-  if (!msg || typeof msg !== 'object' || msg.from === myId) return;
-  if (msg.room && msg.room !== J.room) return;
+/** Bound text before parsing it. Local tabs deliver objects instead.
+ * @param {unknown} data */
+function onMessage(data) {
+  try {
+    const text = typeof data === 'string' ? data : JSON.stringify(data);
+    if (fits(text)) receive(JSON.parse(text));
+  } catch { pushLog('Invalid Jam message'); }
+}
+
+/** @param {JamMessage} msg */
+function receive(msg) {
+  if (!msg || msg.from === myId || msg.room && msg.room !== J.room || !wire.admit(msg,seen)) return;
   // update live peer presence
   if (msg.from) {
     const existed = J.peers.has(msg.from);
     J.peers.set(msg.from, {
       id: String(msg.from),
       name: String(msg.name || 'GUEST').slice(0, 14),
-      color: COLORS.includes(msg.color) ? msg.color : 'mB',
-      track: Number.isInteger(msg.track) ? msg.track : 0,
+      color: msg.color && COLORS.includes(msg.color) ? msg.color : 'mB',
+      track: msg.track !== undefined && Number.isInteger(msg.track) ? msg.track : 0,
       lastSeen: Date.now(),
     });
     if (!existed) pushLog((msg.name || 'GUEST') + ' joined the jam');
@@ -79,30 +99,22 @@ function onMessage(msg) {
     sendRaw({ t: 'presence' });
     return;
   }
-  if (msg.t === 'ops' && Array.isArray(msg.ops) && msg.ops.length) {
+  // Explicit Sync is a root edit. It gets no special load privileges.
+  const ops = msg.t === 'snapshot' && msg.song ? [window.S88Ops.set([],msg.song)] : msg.t === 'ops' && msg.ops;
+  if (Array.isArray(ops) && ops.length) {
     applyingRemote = true;
     try {
-      Doc.dispatch(msg.ops, { source: /** @type {any} */ ('remote'), history: false, label: 'JAM ' + (msg.name || 'PEER') });
-      J.opsRecv += msg.ops.length;
-    } finally {
-      applyingRemote = false;
-    }
-    return;
-  }
-  if (msg.t === 'snapshot' && msg.song) {
-    applyingRemote = true;
-    try {
-      Doc.load(msg.song, { source: 'remote' });
-      pushLog('Synced full song from ' + (msg.name || 'PEER'));
-      Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
-    } finally {
-      applyingRemote = false;
-    }
+      if (Doc.receive(ops, 'JAM ' + (msg.name || 'PEER'))) {
+        J.opsRecv += ops.length;
+        if (msg.t === 'snapshot') Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
+      }
+    } catch { pushLog('Invalid Jam edit'); }
+    finally { applyingRemote = false; }
     return;
   }
   if (msg.t === 'note' && typeof msg.n === 'number') {
     J.notesRecv++;
-    const tr = Math.max(0, Math.min((M.song.tracks.length || 1) - 1, msg.track | 0));
+    const tr = Math.max(0, Math.min((M.song.tracks.length || 1) - 1, (msg.track ?? 0) | 0));
     try {
       if (M.start) M.start();
       if (msg.on) { if (M.noteOn) M.noteOn(tr, msg.n, msg.v || 96); }
@@ -131,13 +143,14 @@ Doc.listeners.push((why, applied, _, more) => {
     // A field change depends on its map even when the value is a number.
     if (sampler>=0) return !window.S88L.hasMappedSamples(window.S88Ops.get(M.song,op.path.slice(0,sampler)));
     if (op.path.length && op.path[0]!=='tracks') return true;
+    if (op.path.at(-1)==='sample') return !window.S88L.hasMappedSamples(window.S88Ops.get(M.song,op.path.slice(0,-1)));
+    if (op.path.at(-1)==='units') return !window.S88L.hasMappedSamples({units:window.S88Ops.get(M.song,op.path)});
     return op.op==='move' || !window.S88L.hasMappedSamples(op.op==='set'?op.value:op.items);
   });
   if (ops.length<changes.length) recordingNotice();
   if (!ops.length) return;
-  J.seq++;
-  J.opsSent += ops.length;
-  sendRaw({ t: 'ops', seq: J.seq, ops });
+  if (sendRaw({ t: 'ops', ops })) J.opsSent += ops.length;
+  else Host.say('JAM: Could not send edit (1 MiB or 1024 ops maximum)');
 });
 
 function stopTransports() {
@@ -146,6 +159,9 @@ function stopTransports() {
   if (ws) { try { sendRaw({ t: 'bye' }); ws.close(); } catch (e) { /* noop */ } ws = null; }
   if (dc) { try { dc.close(); } catch (e) { /* noop */ } dc = null; }
   if (pc) { try { pc.close(); } catch (e) { /* noop */ } pc = null; }
+  session = Math.max(Date.now(),session+1);
+  J.seq = 0;
+  seen.clear();
 }
 
 function startHeartbeat() {
@@ -154,7 +170,7 @@ function startHeartbeat() {
     if (!J.connected) return;
     sendRaw({ t: 'presence' });
     const cutoff = Date.now() - 12000;
-    for (const [id, p] of J.peers.entries()) if (p.lastSeen < cutoff) J.peers.delete(id);
+    for (const [id, p] of J.peers.entries()) if (p.lastSeen < cutoff) { J.peers.delete(id); seen.delete(id); }
   }, 3000);
 }
 
@@ -200,7 +216,7 @@ function join(opts = {}) {
         pushLog('Connected to relay ' + J.relayUrl + ' (' + J.room + ')');
         Host.say('JAM RELAY CONNECTED: ' + J.room);
       };
-      ws.onmessage = ev => { try { onMessage(JSON.parse(String(ev.data))); } catch (e) { /* bad json */ } };
+      ws.onmessage = ev => onMessage(ev.data);
       ws.onclose = () => { if (J.connected && J.mode === 'relay') { J.status = 'RELAY DISCONNECTED'; pushLog('Relay disconnected'); } };
       ws.onerror = () => { J.status = 'RELAY ERROR'; pushLog('Could not reach relay ' + J.relayUrl); };
       startHeartbeat();
@@ -235,7 +251,10 @@ function syncSong() {
   if (!J.connected) { Host.say('Join a Jam Room first'); return false; }
   const song=Doc.own();
   if (window.S88L.hasMappedSamples(song)) { recordingNotice(); return false; }
-  sendRaw({ t: 'snapshot', song: JSON.parse(JSON.stringify(song)) });
+  if (!sendRaw({ t:'snapshot', song })) {
+    Host.say('JAM: Could not send song (1 MiB maximum)');
+    return false;
+  }
   pushLog('Sent song snapshot to ' + J.peers.size + ' peer(s)');
   Host.say('JAM: Sent full song to room ' + J.room);
   return true;
@@ -317,7 +336,7 @@ function wireDataChannel(ch) {
     Host.say('JAM P2P CONNECTED!');
     startHeartbeat();
   };
-  ch.onmessage = ev => { try { onMessage(JSON.parse(String(ev.data))); } catch (e) { /* ignore */ } };
+  ch.onmessage = ev => onMessage(ev.data);
   ch.onclose = () => { if (J.connected && J.mode === 'p2p') { J.status = 'P2P CLOSED'; pushLog('P2P link closed'); } };
 }
 

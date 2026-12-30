@@ -56,7 +56,7 @@ A.makeLineRoom = (NAME, KEY, own) => {
   function lay(label, keep = true) {
     const v = st.v, plan = own.plan(v), ops = /** @type {Op[]} */ ([]), len = v.len;
     M.song.tracks.forEach((t, i) => { if (!i) return; const q = plan.parts[i - 1], P = ['tracks', i], notes = q ? q.notes : [];
-      if (q) { if (t.name !== q.name) ops.push(O.set(P.concat('name'), q.name)); if (t.mode !== q.mode) ops.push(O.set(P.concat('mode'), q.mode), O.set(P.concat('kit'), null)); const patch = q.patch(); if (patch && JSON.stringify(patch) !== JSON.stringify(t.patch)) ops.push(O.set(P.concat('patch'), patch));
+      if (q) { if (t.name !== q.name) ops.push(O.set(P.concat('name'), q.name)); if (t.mode !== q.mode) ops.push(O.set(P.concat('mode'), q.mode), O.replaceSound(P.concat('kit'), null)); const patch = q.patch(); if (patch && JSON.stringify(patch) !== JSON.stringify(t.patch)) ops.push(O.replaceSound(P.concat('patch'), patch));
         ops.push(O.set(P.concat('lang'), q.lang || 'EN'), O.set(P.concat('level'), q.level || 80), O.set(P.concat('sends'), [0, 0, q.hall == null ? 16 : q.hall]), O.set(P.concat('div'), q.div || 1)); }
       if (q || t.patterns[0].notes.length) { const plen = q && q.div === 3 ? len * 3 / 4 : len; ops.push(O.set(P.concat('patterns', 0, 'notes'), []), O.set(P.concat('patterns', 0, 'len'), plen), O.set(P.concat('patterns', 0, 'notes'), notes.map((/** @type {any} */ n) => M.note(n)))); } });
     const beat = v.o.beat || '', hits = []; for (let b = 0; b * 4 < len; ++b) { if (beat === 'pulse') hits.push({ s: b * 4, n: BEATS[0], l: 1, v: b % 4 ? 46 : 74 }); if (beat === 'backbeat') { if (b % 2 === 0) hits.push({ s: b * 4, n: BEATS[1], l: 1, v: 92 }); else hits.push({ s: b * 4, n: BEATS[2], l: 1, v: 78 }); if (b % 4 === 2) hits.push({ s: b * 4 + 2, n: BEATS[1], l: 1, v: 70 }); } }
@@ -106,12 +106,12 @@ A.makeLineRoom = (NAME, KEY, own) => {
     if (c.made) { const a = JSON.parse(st.first || 'null'); return n(a ? own.apart(a, v, api) : 0, c.made, c.made === 1 ? 'CHANGE' : 'CHANGES'); }
     if (c.is || c.use || c.kept) return null; return own.score(c, v, api); };
   const ready = () => { st.first = JSON.stringify(now()); st.seen = new Set(); look(); };
-  A.roomKinds[NAME] = /** @type {any} */ ({
+  A.roomKinds[NAME] = {
     replay: true,
     async open(/** @type {any} */ room) {
       if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const s = A.INIT.song(); s.tracks.forEach((/** @type {any} */ t) => { t.level = 80; }); A.setSong(JSON.stringify(s), null, { label: room.title });
       const lib = L.presets.kits || [], pad = (/** @type {string} */ kit, /** @type {string} */ name, /** @type {number} */ by, /** @type {number} */ level) => { const k = window.S88Library.named(lib, kit), p = k && (k.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === name); return M.patch(Object.assign({ note: 60 }, A.clone(p || {}), { name, level, note: Math.max(0, Math.min(127, ((p && p.note) || 60) + by)) })); };
-      dispatch([O.set(['tracks', 0, 'kit', 0], pad('World kit, model', 'FRAME DRUM', 0, 62)), O.set(['tracks', 0, 'kit', 1], pad('Room kit, model', 'ROOM KICK', 0, 82)), O.set(['tracks', 0, 'kit', 2], pad('Room kit, model', 'SIDE STICK', 0, 66)), O.set(['tracks', 0, 'kit', TAP], pad('World kit, model', 'WOODBLOCK', 5, 76))], 'YOUR HAND', false);
+      dispatch([O.replaceSound(['tracks', 0, 'kit', 0], pad('World kit, model', 'FRAME DRUM', 0, 62)), O.replaceSound(['tracks', 0, 'kit', 1], pad('Room kit, model', 'ROOM KICK', 0, 82)), O.replaceSound(['tracks', 0, 'kit', 2], pad('Room kit, model', 'SIDE STICK', 0, 66)), O.replaceSound(['tracks', 0, 'kit', TAP], pad('World kit, model', 'WOODBLOCK', 5, 76))], 'YOUR HAND', false);
       Object.assign(st, { v: null, was: -1, kept: false, lag: 0 }); known.clear(); set((room.lesson.find((/** @type {any} */ s) => s.set && s.set.use) || { set: {} }).set); U.room.track = 1;
     },
     step() {
@@ -135,7 +135,7 @@ A.makeLineRoom = (NAME, KEY, own) => {
       if (x.do === 'moves') { const s = step(); for (const m of (s && s.moves) || []) { if (m.do === 'use') use(m.id); else change(m.do, m, 'SHOWN'); await wait(m.wait || 420); } await wait(Math.min(9000, Math.max(2500, st.v.len * msStep()))); return true; }
       return false;
     },
-  });
+  };
   const done = (/** @type {any} */ s) => { const c = s.check; return !!c && !!c[KEY] && !c[KEY].tap && !c[KEY].kept && !c[KEY].made && !c[KEY].both && /** @type {any} */ (A.roomKinds[NAME]).met(c); };
   return { live, now, change, use, press, step, mine, keep: () => { st.kept = true; } };
 };

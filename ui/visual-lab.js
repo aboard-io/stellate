@@ -136,7 +136,7 @@ function build(el, host) {
   async function drawn(p) { const clip = await up.S88DawVideo.clipOf(up.S88Surface.page.g, p); if (clip && !gone) page.run('source', { thing: { kind: 'CLIP', clip: clip.clip, name: cap(p.name), tapePrint: clip.tapePrint, clipLook: clip.clipLook, fit: clip.fit } }); }
   const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
     const f = file.files[0]; file.value = ''; if (!f) return;
-    try { const url = await up.S88DawVideo.shrink(f); if (!gone) page.run('source', { thing: { kind: 'PHOTO', photo: url, name: f.name.replace(/\.[^.]*$/, '').slice(0, 28) } }); } catch { host.toast(msg('video-that-is-not-a-picture')); }
+    try { const url = await up.S88DawVideo.shrink(f); if (!gone) page.run('source', { thing: { kind: 'PHOTO', photo: url, name: f.name.replace(/\.[^.]*$/, '').slice(0, 28) } }); } catch { host.toast(msg('video-that-is-not-a-picture-this')); }
   } });
   /** a picture's name, as the library says it where a script has only its id */
   const named = t => (t.name === t[OF[t.kind]] && stock.find(x => x.id === t.kind + ':' + t.name)?.label) || t.name;

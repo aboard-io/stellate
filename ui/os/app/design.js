@@ -284,6 +284,40 @@ const addDesign = (/** @type {CommandCtx} */ c, /** @type {MicroProg} */ e, /** 
 const okProg = (/** @type {CommandCtx} */ c) => !!A.designProg(c.s);
 /** the song's wave cubes (song.tables) */
 const tabs = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[], dims?: number[], design?: number }[]} */ ((/** @type {any} */ (s)).tables || []);
+// Removing a rack and deleting a design must follow the same program indices.
+A.removeDesignOps = (song, i) => {
+  /** @type {Op[]} */
+  const ops = [O.remove(['micro'], i)];
+  const re = (/** @type {number | undefined} */ k) => k == null || k < i ? k : k === i ? -1 : k - 1;
+  ops.push(...A.remapInserts(song, x => x.type === 'USER' && x.prog >= i ? { ...x, prog: re(x.prog) } : x));
+  const v = vidApi();
+  if (v && song.video) {
+    for (const ch of [0, 1, 2, 3]) for (const key of ['prog', 'fx', 'wprog']) {
+      const k = v.get(song, ch, key);
+      if (typeof k === 'number' && k >= i) ops.push(...v.ops(song, ch, key, re(k)));
+    }
+  }
+  // and every USER mangle, in the patterns' chains and the operators' (section 49, MANGLER DESIGN)
+  /** @param {unknown} o @param {Path} path @param {number} depth */
+  function walk(o, path, depth) {
+    if (!o || typeof o !== 'object' || depth > 6) return;
+    for (const [key, child] of Object.entries(o)) {
+      if (key === 'notes') continue;
+      if (key === 'mangles' && Array.isArray(child)) {
+        /** @type {Mangle[]} */
+        const chain = child;
+        const next = chain.map(m => m?.type === 'USER' && m.prog != null && m.prog >= i
+          ? { ...m, prog: re(m.prog) } : m);
+        if (next.some((m, k) => m !== chain[k])) ops.push(O.set(path.concat(key), next));
+      } else if (typeof child === 'object') walk(child, path.concat(Array.isArray(o) ? +key : key), depth + 1);
+    }
+  }
+  song.tracks.forEach((t, k) => walk(t, ['tracks', k], 0));
+  // and every wave cube printed from a voice: its frames kept, a drawn set now (-1), the later ones one down
+  tabs(song).forEach((t, k) => { if (t.design != null && t.design >= i) ops.push(O.set(['tables', k, 'design'], re(t.design))); });
+  return ops;
+};
+
 /** what OPEN THE MACHINE'S offers, by tool: its effects (MUSIC), its sources and the clip's effects (VIDEO), the wipe ROM's families (WIPE) */
 const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => ({ label: k, hint: MC.readsShape(MC.VOICES[k].graph) ? '16 FRAMES' : 'A WAVE', tip: D_(MC.VOICES[k]) }))
   : toolNow() === 'MANGLER' ? MANGLE_OWN.map(k => ({ label: k, hint: MANGLE_FACTORY[k].graph.nodes.some(n => n.type === 'MAKE') ? 'MAKES' : 'CHANGES', tip: D_(MANGLE_FACTORY[k]) }))
@@ -379,6 +413,18 @@ A.installEffect=(c,p)=>{
   showInsert(c,entry);
   return true;
 };
+/** @param {CommandArgs} a @param {string} type */
+const kindIssue=(a,type)=>{
+  const target={k:a.k??U.op,type};
+  return C.when('op.kind',target) ? '' : C.whyNot('op.kind',target);
+};
+/** @param {CommandArgs} a */
+const printIssue=a=>{
+  const o=A.patch()?.ops?.[U.op];
+  if (!o || a.live) return '';
+  const family=M.operatorFamily(o) || M.operatorFamily(A.patch()?.ops?.[0]);
+  return family && family!=='cubic' ? 'Replace the sound to change instrument family.' : '';
+};
 A.voiceTargetError=(c,i)=>{
   if (!c.tr || c.tr.mode===4) return 'Choose a synth track';
   if (c.drum && !c.tr.kit?.[U.pad]) return 'Choose a drum pad';
@@ -388,7 +434,7 @@ A.voiceTargetError=(c,i)=>{
   return '';
 };
 /** @param {CommandCtx} c @param {MicroProg} p @param {number} i @param {string[]} frames */
-function printVoice(c,p,i,frames) {
+function printVoice(c,p,i,frames,live=false) {
   const sets=tabs(c.s), k=sets.findIndex(x=>x.design===i);
   let name=k>=0 ? sets[k].name : p.name.slice(0,24);
   if (k<0) {
@@ -400,10 +446,14 @@ function printVoice(c,p,i,frames) {
     }
   }
   const set={name,frames,design:i};
-  const op={...A.patch().ops[U.op],type:'TABLE',table:name};
+  const was=A.patch(), initial=live && !U.op ? D.initPatch() : was;
+  if (initial!==was) Object.assign(initial,{filter:0,name});
+  const op={...initial.ops[U.op],type:'TABLE',table:name,live:live?1:0};
   if (MC.readsShape(p.graph)) op.pos=Math.round((p.defaults?.[0] ?? 0)*127/100);
   if (!op.morph) op.morph=D.newMorph();
-  return [k>=0 ? O.set(['tables',k],set) : O.insert(['tables'],sets.length,set),O.set(A.tableOpPath(),op)];
+  const sound=A.soundPath(c);
+  const patch=O.apply(initial,O.set(['ops',U.op],op));
+  return [k>=0 ? O.set(['tables',k],set) : O.insert(['tables'],sets.length,set),(live?O.replaceSound:O.set)(sound,patch)];
 }
 A.keepVoice=(p,frames)=>{
   const c=C.ctx(), i=progs(c.s).length;
@@ -474,8 +524,8 @@ C.defs('design', [
   { id: 'design.instrument', args: { inst: 'obj', k: 'int?' }, label: 'INSTRUMENT', icon: 'T_BUILT',
     tip: 'Give the selected operator the instrument a script built',
     gen: () => null,
-    when: (c, a) => !!c.tr && c.tr.mode !== 4 && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.builtIssue(a.inst),
-    whyNot: (c, a) => !c.tr || c.tr.mode === 4 ? 'Choose a synth track' : !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.builtIssue(a.inst),
+    when: (c, a) => !!c.tr && c.tr.mode !== 4 && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.builtIssue(a.inst) && !kindIssue(a,'BUILT'),
+    whyNot: (c, a) => !c.tr || c.tr.mode === 4 ? 'Choose a synth track' : !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.builtIssue(a.inst) || kindIssue(a,'BUILT'),
     run: async (c, a) => {
       const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, inst = JSON.parse(JSON.stringify(a.inst));
       delete inst.slots;
@@ -494,8 +544,8 @@ C.defs('design', [
   { id: 'design.net', args: { net: 'obj', k: 'int?' }, label: 'NET', icon: 'link',
     tip: 'Give the selected operator a patch of units, cables and joints',
     gen: () => null,
-    when: (c, a) => !!c.tr && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.netIssue(a.net),
-    whyNot: (c, a) => !c.tr || !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.netIssue(a.net),
+    when: (c, a) => !!c.tr && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.netIssue(a.net) && !kindIssue(a,'NET'),
+    whyNot: (c, a) => !c.tr || !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.netIssue(a.net) || kindIssue(a,'NET'),
     run: async (c, a) => { // (docs/MODELLER-GUIDE.md; the engine's word on it, net.check)
       const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, net = JSON.parse(JSON.stringify(a.net));
       if (net.v == null) net.v = 2;
@@ -557,26 +607,11 @@ C.defs('design', [
       const e = effectEntry(a.prog, MC.verify(a.prog).cost);
       return addDesign(c, e, e.name); } },
   { id: 'design.rename', args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Rename', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
-    gen: () => ({ value: 'FX ' + Math.floor(Math.random() * 100) }), run: (c, a) => [O.set(['micro', U.design.prog, 'name'], String(a.value).toUpperCase().slice(0, 24))].concat(a.about != null ? [O.set(['micro', U.design.prog, 'about'], String(a.about).toUpperCase().slice(0, 160))] : []) }, // (about: what it is, in a line; a script's, ui/spl/libraries/mangles.spl)
+    gen: () => ({ value: 'FX ' + Math.floor(Math.random() * 100) }), run: (c, a) => [O.set(['micro', U.design.prog, 'name'], String(a.value).toUpperCase().slice(0, 24).trimEnd())].concat(a.about != null ? [O.set(['micro', U.design.prog, 'about'], String(a.about).toUpperCase().slice(0, 160))] : []) }, // (about: what it is, in a line; a script's, ui/spl/libraries/mangles.spl)
   { id: 'design.remove', args: {}, label: 'DELETE', icon: 'trash', when: okProg, tip: 'Delete design', gen: () => ({}),
     run: c => {
       const i = U.design.prog, list = progs(c.s).filter((_, k) => k !== i);
-      /** @type {Op[]} */
-      const ops = [O.remove(['micro'], i)];
-      const re = (/** @type {number | undefined} */ k) => k == null || k < i ? k : k === i ? -1 : k - 1;
-      ops.push(...A.remapInserts(c.s, x => x.type === 'USER' && x.prog >= i ? { ...x, prog: re(x.prog) } : x));
-      const v = vidApi();
-      if (v && c.s.video) [0, 1, 2, 3].forEach(ch => ['prog', 'fx', 'wprog'].forEach(key => { const k = /** @type {number | undefined} */ (v.get(c.s, ch, key)); if (k != null && k >= i) ops.push(...v.ops(c.s, ch, key, re(k))); }));
-      // and every USER mangle, in the patterns' chains and the operators' (section 49, MANGLER DESIGN)
-      const walk = (/** @type {any} */ o, /** @type {Path} */ path, /** @type {number} */ depth) => {
-        if (!o || typeof o !== 'object' || depth > 6) return;
-        if (Array.isArray(o.mangles) && o.mangles.some((/** @type {any} */ m) => m && m.type === 'USER' && m.prog != null && m.prog >= i))
-          ops.push(O.set(path.concat('mangles'), o.mangles.map((/** @type {any} */ m) => m && m.type === 'USER' && m.prog != null && m.prog >= i ? Object.assign({}, m, { prog: re(m.prog) }) : m)));
-        for (const k of Object.keys(o)) if (k !== 'mangles' && k !== 'notes' && o[k] && typeof o[k] === 'object') walk(o[k], path.concat(Array.isArray(o) ? +k : k), depth + 1);
-      };
-      c.s.tracks.forEach((t, k) => walk(t, ['tracks', k], 0));
-      // and every wave cube printed from a voice: its frames kept, a drawn set now (-1), the later ones one down
-      tabs(c.s).forEach((t, k) => { if (t.design != null && t.design >= i) ops.push(O.set(['tables', k, 'design'], re(t.design))); });
+      const ops = A.removeDesignOps(c.s, i);
       U.design.prog = Math.max(0, i - 1); U.design.sel = '';
       const h = A.designsHere({ ...c.s, micro: list }); if (h.length && !h.some(([k]) => k === U.design.prog)) U.design.prog = h[h.length - 1][0];
       return ops;
@@ -696,18 +731,18 @@ C.defs('design', [
     get: (c, a) => ((A.designProg(c.s) || {}).defaults || [0, 50, 50, 50])[clamp(a.k | 0, 0, 3)] | 0,
     gen: (c, r) => ({ k: 1 + rnd(r, 3), value: rnd(r, 101) }),
     run: (c, a) => editGraph(c, g => { const d = (g.defaults || [0, 50, 50, 50]).slice(0, 4); while (d.length < 4) d.push(50); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(+a.value || 0), 0, 100); g.defaults = d; }) },
-  { id: 'design.use', args: {}, label: 'USE', icon: 'link',
-    when: c => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
-      if (t === 'VOICE') return !p.error && !!p.wave && !A.voiceTargetError(c,U.design.prog);
+  { id: 'design.use', args: {live:'bool?'}, label: 'USE', icon: 'link',
+    when: (c,a) => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
+      if (t === 'VOICE') return !p.error && !!p.wave && !printIssue(a) && !A.voiceTargetError(c,U.design.prog);
       return t === 'MUSIC EFFECT' ? !!c.tr : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : !!p.px && p.px.length > 0 && !p.error; },
-    whyNot: c => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'No track to put it on'; },
+    whyNot: (c,a) => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || printIssue(a) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'No track to put it on'; },
     tip: c => { const p = A.designProg(c.s), ch = (vidApi() ? vidApi().ui().sel : 0) + 1;
       if (p && toolOfProg(p) === 'VOICE') return 'Use on operator ' + 'ABCD'[U.op];
       if (p && toolOfProg(p) === 'MANGLER') return 'Use on ' + (c.pat ? 'pattern ' + c.pat.name : 'the pattern');
       if (!p || toolOfProg(p) === 'MUSIC EFFECT') return 'Use on ' + (c.tr ? c.tr.name : 'the track');
       return 'Use on channel ' + ch; },
     gen: () => ({}),
-    run: c => {
+    run: (c,a) => {
       const p = /** @type {MicroProg} */ (A.designProg(c.s)), i = U.design.prog;
       if (toolOfProg(p) === 'VOICE') {
         const frames=voiceFrames(p);
@@ -718,7 +753,7 @@ C.defs('design', [
         const full = p.graph && window.S88RackFx.crowded({ ...c.s, tracks }, i, p.graph, c.t);
         if (full) { Host.say(full + '.'); return false; }
         Host.say(p.name+' on '+c.tr.name+', operator '+'ABCD'[U.op]);
-        return printVoice(c,p,i,frames).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
+        return printVoice(c,p,i,frames,!!a.live).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
       }
       if (toolOfProg(p) === 'MANGLER') { // at the end of the pattern's chain, its settings where the design starts them
         const d = p.defaults || [64, 64, 64, 64], m = { type: 'USER', on: 1, prog: i, p: { k1: d[0], k2: d[1], k3: d[2], k4: d[3] } };

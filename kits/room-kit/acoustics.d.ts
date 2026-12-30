@@ -46,6 +46,7 @@ export interface MicEq {
   cut?: number;
 }
 
+/** Optional low, mid and high equalizer bands and cut setting for a microphone. */
 export interface MicEqInput {
   readonly low?: readonly number[];
   readonly mid?: readonly number[];

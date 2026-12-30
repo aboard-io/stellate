@@ -17,8 +17,8 @@ module.exports = (H, assert) => {
 
   T['boots with the demo song'] = async () => {
     assert(M.song && M.song.tracks.length >= 1, 'a song');
-    assert.strictEqual(V.pages.length, 22, 'twenty-two pages (DJ the decks, reached from STUDIOS; DESIGN the design tools; STUDIOS the rooms; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key));
-    assert.strictEqual(M.song.v, 4, 'migrated to version 4');
+    assert.strictEqual(V.pages.length, 11, 'pages: ' + V.pages.map(p => p.key));
+    assert.strictEqual(M.song.v, 5, 'migrated to version 5');
   };
 
   // ------------------------------------------------------------------ the sweep: every control, clicked

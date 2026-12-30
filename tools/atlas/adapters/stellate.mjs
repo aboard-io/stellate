@@ -214,6 +214,16 @@ export default {
       if (!JS_EXTS.has(ext) || noComments === null) return false;
       let m;
 
+      // The web backend loads the same ordered list in the worklet and the worker.
+      if (rel === 'ui/web-backend.js' && /\bfor\s*\(const\s+(\w+)\s+of\s+ENGINE\)\s+await\s+\w+\.audioWorklet\.addModule\(\1\)/.test(noComments)) {
+        const files = /\bconst\s+ENGINE\s*=\s*\[([^\]]*)\]/.exec(noComments);
+        for (const entry of files?.[1]?.split(',') || []) {
+          const spec = /^\s*(['"])([^'"\n]+)\1\s*$/.exec(entry)?.[2];
+          const target = spec && resolveRelative(rel, spec, fileSet, false);
+          if (target) addDirect('f:' + target, 'script', CERTAINTY.script);
+        }
+      }
+
       // Stellate lazy export loader
       const exportLoadRx = /\bloadExportFiles\s*\(([^)]+)\)/g;
       while ((m = exportLoadRx.exec(noComments))) {

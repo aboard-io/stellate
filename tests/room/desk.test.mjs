@@ -17,7 +17,7 @@ await init(2);
 Doc.load(need('../../ui/songs/six-in-a-room.json'));
 C.exec('stand.all', {});
 const song = M.song, types = Object.keys(M.LABS);
-const cabinet = kind => A.tabletop().things.find(t => t.kind === kind);
+const cabinet = (/** @type {string} */ kind) => A.tabletop().things.find((/** @type {{ kind: string }} */ t) => t.kind === kind);
 const dense = { ...song, tracks: Array.from({ length:32 }, (_,i) =>
   ({ name:'Track ' + i, inserts:types[i] ? [M.insert({ type:types[i] })] : [] })),
   buses:Array.from({ length:16 }, (_,i) => ({ name:'Bus ' + i })) };
@@ -37,6 +37,7 @@ test('Desk has a labelled control for each mixer action or a documented exceptio
   }
 });
 test('Desk grows in eights and the nine SPL faces have working scales and traces', () => {
+  /** @param {{ controls: Array<{ key: string, label?: string, command?: string, perform?: unknown, args?: unknown, value: number, def: number, format?: (v: number) => unknown }> }} p */
   function check(p) {
     assert.equal(new Set(p.controls.map(q => q.key)).size, p.controls.length);
     for (const q of p.controls) {
@@ -65,6 +66,7 @@ test('Desk grows in eights and the nine SPL faces have working scales and traces
 });
 
 // Aim along the normal to a real plate and go through the Room's finger hit test.
+/** @param {string} kind @param {string} command */
 function handAt(kind,command) {
   if (command.startsWith('insert.')) C.exec('bus.select',{g:0});
   const thing = cabinet(kind), look = desk.look(kind);
@@ -77,7 +79,11 @@ function handAt(kind,command) {
   }
   const l = k.body.lies, p = l.controls.find(q => q.command === command &&
     (!command.startsWith('insert.') || q.wing));
-  const c = Math.cos(l.roll), s = Math.sin(l.roll), said = [], calls = [];
+  const c = Math.cos(l.roll), s = Math.sin(l.roll);
+  /** @type {string[]} */
+  const said = [];
+  /** @type {object[]} */
+  const calls = [];
   const line = () => ({ from:[p.x,l.y+20*c-p.z*s,l.z+20*s+p.z*c], dir:[0,-c,-s] });
   const hand = S88RoomHand.make({ table:() => ({ things:[thing] }), stand:{ line },
     mine:()=>false, chosen() { assert.fail('A control opened the case menu'); },

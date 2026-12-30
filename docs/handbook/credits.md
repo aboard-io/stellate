@@ -70,7 +70,7 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | [TinySOL](https://zenodo.org/records/3685367) | Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used these notes to fit the accordion and bowed strings. Offline checks of wind spectra and attacks left all 14 wind sounds unchanged. |
 | [ChoraleBricks](https://zenodo.org/records/20849469) | Stefan Balke, Axel Berndt, Meinard Müller | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used solo stems and alignments for offline checks of wind spectra and timing. No shipped settings came from these checks. |
 | [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) | Music Technology Group (UPF) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | We used recordings prepared by kinwie to fit the baritone saxophone. |
-| [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms. Measurement allowed. Redistribution prohibited. | We measured instrument controls, tone, onsets and player variation. |
+| [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms — open to measure, not to redistribute | We measured instrument controls, tone, onsets and player variation. |
 
 ## Build, documentation and training
 
@@ -151,7 +151,7 @@ For seven transcriptions from printed editions, the [score index](../../ui/spl/s
 
 ## Export templates
 
-The [export inventory](../../ui/os/export/README.md) identifies the base set, three effect chains, the drum rack and the portable set embedded in six JavaScript modules. The module headers identify their source files. The [Live donor notes](../../tools/ableton/donor/README.md) describe the sets Paul Ford saved for the base set, effect chains and drum rack. The [Move module](../../ui/os/export/move-donor.js) identifies `Song.abl` at revision `2f69d9e3b`. In that revision, `tools/move/donor/README.md` traces the set to Schwung’s test fixtures.
+The [export inventory](../../ui/os/export/README.md) identifies the base set, three effect chains, the drum rack and the portable set embedded in six JavaScript modules. The module headers identify their source files. The [Live donor notes](../../tools/ableton/donor/README.md) describe the sets Paul Ford saved for the base set, effect chains and drum rack. The [Move module](../../ui/os/export/abl-donor.js) identifies `Song.abl` at revision `2f69d9e3b`. In that revision, `tools/move/donor/README.md` traces the set to Schwung’s test fixtures.
 
 ## Recordings, pictures and type
 

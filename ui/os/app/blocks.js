@@ -23,13 +23,13 @@ B.msOf = (b, song) => {
   return secs;
 };
 B.WIPE_MS = 1000;
-B.STATION = 'STELLATE 88';
+B.STATION = 'Stellate';
 const KEY = 's88.vse.blocks';
 /** @type {(o?: Partial<ChannelBox> | null) => ChannelBox} */
 const box = o => Object.assign({ ad: '', bg: 'PLASMA', seed: 1, speed: 64, k: [0, 0, 0, 0, 0, 0, 0, 0], kind: 'CARD', text: '', font: 'WIDE', look: 'CHROME', crawl: '', music: 'YOUR SONG', secs: 8, len: 'SECONDS', bars: 8, wipe: 0, every: 1, skip: 0 }, o || {});
 // a first rundown: something on the air at once (your song under all three, so the music never stops between them)
 B.first = () => [
-  box({ bg: 'PLASMA', seed: 7, k: [3, 64, 30, 7, 0], text: 'STELLATE 88/ON THE AIR', secs: 8, wipe: -1 }),
+  box({ bg: 'PLASMA', seed: 7, k: [3, 64, 30, 7, 0], text: 'Stellate/ON THE AIR', secs: 8, wipe: -1 }),
   box({ bg: 'STARS', seed: 3, speed: 120, k: [200, 200, 255, 2, 2], kind: 'CLOCK', look: 'NEON', secs: 6, wipe: 8 }),
   box({ bg: 'BARS', seed: 5, k: [0, 0, 0, 0, 1], kind: 'WEATHER', look: 'SOLID', font: 'SANS', crawl: 'THANK YOU FOR WATCHING   *   MORE AFTER THIS', secs: 10, wipe: 0 }),
   box({ kind: 'AD', ad: 'LUNAR LANES', secs: 10, wipe: -1, crawl: 'PAID FOR BY THE SPONSOR' }),

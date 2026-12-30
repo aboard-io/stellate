@@ -59,6 +59,7 @@ run('spl_catalog', ['ui/library-index.json'], '--docs');
 run('spl_schema', ['kits/spl-kit/spec.json', 'docs/llm/SPL-LLM-GUIDE.md']);
 run('spl_commands', ['ui/spl/commands.json']);
 run('handbook/assets', ['kits/effect-kit/faces.json', 'docs/INSTRUMENT-COVERAGE.md', 'docs/SCORE-CREDITS.md']);
+run('sound-sources', ['docs/SOUND-SOURCES.md']);
 run('manual/format', ['ui/docs/song-format.md']);
 run('manual/ref', ['ui/docs/ref/*.md', 'tools/manual/data/results.json'], ...(all ? ['--all'] : []));
 run('docs_index', ['ui/docs/ref/index-*.md', 'ui/docs/index.json', 'ui/docs/search.json', 'ui/docs/libraries.json']);

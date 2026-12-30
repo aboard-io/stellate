@@ -32,10 +32,14 @@ function known(u) {
 /** @type {Set<any>} the pictures on the page */ const views = new Set();
 let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
 const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.fir || 0, u.rows || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'PITCHLAB' ? [u.key, u.scale, u.ref, u.tuning] : 0]);
-function hire() {
+async function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
-  try { worker = new Worker(HERE + 'fx-measure.js'); } catch (e) { lost = true; return null; }
+  if (!root.S88Web?.engineTag) return null;
+  try {
+    await root.S88Later?.sure();
+    worker = new Worker(HERE + 'fx-measure.js' + root.S88Web.engineTag);
+  } catch (e) { lost = true; return null; }
   worker.onmessage = ev => { const d = ev.data, b = busy; busy = null; if (b && d.id === b.id) { if (d.error) root.S88Faults.warn('the picture of ' + b.u.type, d.error); keep(b.key, d.error ? { kind: 'none' } : d.data); } next(); };
   worker.onerror = e => { worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
   return worker;
@@ -47,7 +51,10 @@ function next() {
   const key = [...want.keys()].pop();
   if (!key) { idle = setTimeout(() => { if (worker && !busy) { worker.terminate(); worker = null; } }, 8000); return; }
   const u = want.get(key), id = nextId++; want.delete(key); busy = { id, key, u };
-  if (hire()) worker.postMessage({ id, job: u }); else fallback(u).then(d => { busy = null; keep(key, d); next(); });
+  hire().then(w => {
+    if (w) w.postMessage({ id, job: u });
+    else fallback(u).then(d => { busy = null; keep(key, d); next(); });
+  });
 }
 /** @returns the picture's data, or null and it is on its way */
 function dataFor(u, key) {

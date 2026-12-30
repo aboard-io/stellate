@@ -21,7 +21,7 @@ import {
 } from 'stellate88/kits';
 
 const manifest = await loadManifest();
-if (manifest.kits.length !== 17) throw new Error('Expected 17 kits');
+if (manifest.kits.length !== 25) throw new Error('Expected 25 kits');
 
 const shifted = MusicKit.transposeNotes([{ s: 0, n: MusicKit.nameToMidi('C4'), l: 4 }], 7);
 if (shifted[0]?.n !== 67) throw new Error('Expected G4');
@@ -65,6 +65,8 @@ const inst = InstrumentKit.createInstrument({
   controls: [{ key: 'tone', min: 0, max: 100, def: 40 }],
 }, { tone: 70 });
 if (inst.controls['tone'] !== 70) throw new Error('Expected tone 70');
+if (InstrumentKit.SIX_INSTRUMENT_FAMILIES.length !== 6) throw new Error('Expected 6 standardized families');
+if (InstrumentKit.MAIN_CONTROL_SLOTS.length !== 8) throw new Error('Expected 8 main control slots');
 
 const rt60 = RoomKit.estimateRt60({ width: 8, depth: 6, height: 3, material: 'WOOD' });
 if (!(rt60 > 0)) throw new Error('Expected positive RT60');
@@ -88,3 +90,20 @@ try {
 if (!caught) throw new Error('Expected typed KitRangeError');
 
 engine.close();
+
+import { AnalysisKit, CompositionKit, AppKit, PerformanceKit, NotationKit, SamplingKit, PhysicsKit, PublishKit } from 'stellate88/kits';
+const phrase = CompositionKit.arrange([{steps:16, notes:[{n:60,s:0,l:4}]}]);
+const solo = AppKit.createApp({manifest:{id:'solo',title:'Solo',entry:'./main.mjs',kits:['app-kit'],shell:'instrument'},initial:phrase});
+PerformanceKit.practice(NotationKit.activeNotes(solo.state,0),100).press(60,0);
+const frames = SamplingKit.slice(new Float32Array(1024),0,512);
+AnalysisKit.pitch(frames,44100);
+PublishKit.wave(frames,44100);
+PhysicsKit.drop({height:1,velocity:0},1);
+const starterTpl = SPLKit.APP_TEMPLATES[0];
+if (!starterTpl) throw new Error('Expected at least one SPL App Builder template');
+const appSpl = SPLKit.blueprintToSpl(starterTpl.blueprint);
+const parsedApp = SPLKit.parseSplApp(appSpl);
+if (!parsedApp.ok || !parsedApp.blueprint) throw new Error('Expected SPL App Builder round-trip ok');
+const appBundle = SPLKit.blueprintToAppBundle(parsedApp.blueprint);
+if (!StudioKit.validateAppManifest(appBundle.manifest).ok) throw new Error('Expected valid AppBuilder bundle manifest');
+solo.dispose();

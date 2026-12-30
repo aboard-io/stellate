@@ -21,7 +21,7 @@ function line(o) {
     return [(r.only && r.ref ? '' : says(r.t)) + (r.ref ? ' ' + msg('tuning-line-from', { note: letter(r.ref.n), hz: hz(r.ref.hz) }) : ''), false]; };
   const out = h('p', { class: 'ch-says', id, 'aria-live': 'polite' }, how);
   const show = v => { const [x, bad] = v === now ? [how, false] : told(v); out.textContent = x; out.classList.toggle('bad', bad); input.setAttribute('aria-invalid', String(bad)); };
-  const input = h('input', { class: 'ch-type tu-type', 'data-k': 'tuning:line', type: 'text', value: o.text ?? now, placeholder: '19 equal', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': msg('tuning-line'), 'aria-describedby': id,
+  const input = h('input', { class: 'ch-type tu-type', 'data-k': 'tuning:line', type: 'text', value: o.text ?? now, placeholder: msg('tuning-placeholder'), autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': msg('tuning-line'), 'aria-describedby': id,
     oninput: e => show(e.target.value),
     // (a file's text has lines, which a line of text would run together)
     onpaste: e => { const text = e.clipboardData?.getData('text') || ''; if (!/\n./.test(text.trim())) return; e.preventDefault(); put(text); },
@@ -56,10 +56,10 @@ function from(o) {
   draw(); return box;
 }
 const run = (id, args, merge) => root.S88C.exec(id, args, merge ? { merge } : {});
-/** the song's tuning typed as a line, in a menu of its own. The page has a way into the tuning room (S88Daw.enter), or no room */
+/** the song's tuning typed as a line, in a menu of its own. The page has a way into the tuning room (S88Rooms.enter), or no room */
 function typing(el) {
   const { menu, closeMenu } = root.S88Plain, at = el.isConnected ? el : document.querySelector('[data-k=key-menu]') || document.querySelector('[data-k=song]') || document.body;
-  menu(at, [line({ where: 'song', now: song().tuning, put: text => run('tuning.write', { text, where: 'song' }), done: closeMenu }), ...root.S88Daw?.enter ? [{ label: msg('tuning-open-room'), go: () => root.S88Daw.enter('room:tuning') }] : []], { label: msg('tuning-title') });
+  menu(at, [line({ where: 'song', now: song().tuning, put: text => run('tuning.write', { text, where: 'song' }), done: closeMenu }), ...root.S88Rooms?.enter ? [{ label: msg('tuning-open-room'), go: () => root.S88Rooms.enter('room:tuning') }] : []], { label: msg('tuning-title') });
   requestAnimationFrame(() => document.querySelector('.tu-type')?.focus());
 }
 /** the part of the key's menu that is about pitch: the reference, and the tuning by its name */

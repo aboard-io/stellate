@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -234,6 +235,26 @@ static void testLoadDuringLook(Suite& t) {
     t.check(restored(st) == before + 1, "and the page is told");
 }
 
+static void testRefusedState(Suite& t) {
+    Studio st;
+    st.prepare(48000, 128);
+    const auto good = small("GOOD", 1, 7);
+    t.check(st.setSong(good), "a playable song");
+    for (int v : {0, 1, 6}) {
+        auto original = small("MINE", 1, 8);
+        original.set("v", v);
+        t.check(!st.setSong(original) && !st.replaceSong(original) && !st.ownSong(original), "all playback paths refuse");
+        t.check(st.restoreSong(original.dump()), "the host state is retained for saving");
+        st.restorePage(original.dump(), {});
+        t.check(st.song().dump() == good.dump() && st.savedSong().dump() == original.dump() &&
+                st.songJson(true) == original.dump(), "the unsupported original survives without becoming playable");
+        t.check(Json::parse(st.pageSong())["refused"].integer() && !st.setSong(good, false) &&
+                !st.ownSong(good) && st.savedSong().dump() == original.dump(), "an ordinary edit cannot replace a refused session");
+        t.check(!st.pageSong(good.dump(), st.songVersion()) && st.pageText() == original.dump(), "a stale page cannot overwrite it");
+        t.check(st.setSong(good, true) && st.savedSong()["name"].str() == "GOOD" && st.pageText().empty(), "deliberate replacement resumes saving");
+    }
+}
+
 static void testPageSong(Suite& t) {
     Studio st;
     st.prepare(48000.0, 512);
@@ -265,11 +286,49 @@ static void testPageSong(Suite& t) {
 } // namespace
 
 int main(int argc, char** argv) {
+    // tests/s88-admission.test.mjs supplies exactly the same documents to both builds.
+    if (argc == 2 && std::string(argv[1]) == "--admission") {
+        Studio st;
+        st.prepare(48000, 512);
+        for (std::string line; std::getline(std::cin, line);) {
+            const Json row = Json::parse(line);
+            const auto& song = row["song"];
+            const auto& base = row["base"];
+            Json result = Json::object();
+            auto reset = [&] { if (!st.setSong(base, true)) std::abort(); };
+            reset();
+            result.set("setSong", st.setSong(song));
+            reset();
+            result.set("replaceSong", st.replaceSong(song));
+            reset();
+            result.set("ownSong", st.ownSong(song));
+            reset();
+            result.set("pageSong", st.pageSong(song.dump(), st.songVersion()));
+            reset();
+            for (bool values : {false, true}) {
+                const auto before = st.song().dump();
+                const bool ok = values ? st.setValues(row["edits"]) : st.editSong(row["edits"]);
+                result.set(values ? "setValues" : "editSong", ok);
+                if (!ok && st.song().dump() != before) std::abort();
+                reset();
+            }
+            // JUCE retains a refused session for lossless re-save, without publishing it.
+            if (!st.restoreSong(song.dump())) std::abort();
+            result.set("restoreSong", !Json::parse(st.pageSong())["refused"].integer());
+            reset();
+            st.restorePage(song.dump(), {});
+            if (st.pageText() != song.dump()) std::abort();
+            result.set("restorePage", Json::parse(st.pageSong()).has("song"));
+            std::cout << result.dump() << '\n';
+        }
+        return 0;
+    }
     Suite suite("s88stateroundtrip");
     suite.add("factory-songs-bit-identical", testFactorySongRoundTrip);
     suite.add("adversarial-json-resilience", testAdversarialJson);
     suite.add("save-during-a-look", testSaveDuringLook);
     suite.add("load-during-a-look", testLoadDuringLook);
+    suite.add("refused-host-state", testRefusedState);
     suite.add("the-pages-own-song", testPageSong);
     return suite.run(argc, argv);
 }

@@ -35,7 +35,7 @@ let genre = {
     sound: "Lead singer, sung", player: "RAPPER", phrases: "vary", in_thirds: false,
     sings: "RAP", level: 1, pan: 0, echo: 0, reverb: 16, effect: none, grows: none,
   },
-  bassline: {style: "808"},
+  bassline: {style: "subkick"},
   melody: {style: "deejay", notes: [7, 12], range: [-2, 5], chorus: "new"},
   percussion: {
     sound: "Hand drum kit, model",

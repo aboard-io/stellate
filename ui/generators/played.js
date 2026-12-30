@@ -113,7 +113,7 @@ function kept(o) {
 const loose = (c, b) => !c.kept && !c.still?.has(b);
 
 // ---- the hand a sound has
-const FRETTED = /guitar|banjo|mandolin|ukulele|cavaquinho|charango|\btres\b|bouzouki|twelve-string|\bsaz\b|dobro|vihuela/i, HARPS = /\b(harp|koto|guzheng|qanun|dulcimer|kalimba|guqin|lute|theorbo|oud|pipa)\b/i;
+const FRETTED = /guitar|banjo|mandolin|ukulele|cavaquinho|charango|\btres\b|bouzouki|twelve-string|\bsaz\b|resonator|vihuela/i, HARPS = /\b(harp|koto|guzheng|qanun|dulcimer|kalimba|guqin|lute|theorbo|oud|pipa)\b/i;
 const KEYS = /piano|harpsichord|\bclav\b|celesta|vibraphone|marimba|glockenspiel|music box/i, MANY = /section|quartet|ensemble|brass, |slow strings|tremolo strings|horn, model|trumpet, model|trombone, model|clarinet, model|oboe, model|sax, model|flute, model|violin, model|viola, model|cello, model/i;
 /** @param {string} sound @returns {string} */
 const strummed = sound => SUNG.test(sound) || /synth|pad\b|guitar wall|swelled|gliding/i.test(sound) ? 'block' : FRETTED.test(sound) ? 'strummed' : HARPS.test(sound) ? 'rolled' : KEYS.test(sound) ? 'hands' : MANY.test(sound) ? 'section' : 'block';
@@ -126,7 +126,7 @@ const TIES = /sax|trumpet|flugelhorn|french horn|cornett|harmonica|kaval|\bney\b
  * @type {ReadonlyArray<readonly [RegExp, readonly number[], number]>}
  */
 const NECKS = [[/ukulele/i, [67, 60, 64, 69], 4], [/cavaquinho/i, [62, 67, 71, 74], 4], [/charango/i, [67, 72, 76, 69, 76], 5], [/banjo/i, [50, 55, 59, 62], 4], [/mandolin/i, [55, 62, 69, 76], 3], [/tres/i, [55, 60, 64], 3], [/bouzouki|saz/i, [48, 53, 57, 62], 3],
-  [/(steel|nylon) guitar|twelve/i, [40, 45, 50, 55, 59, 64], 5], [/electric guitar|clean guitar|muted guitar|wah guitar|dobro/i, [40, 45, 50, 55, 59, 64], 4]];
+  [/(steel|nylon) guitar|twelve/i, [40, 45, 50, 55, 59, 64], 5], [/electric guitar|clean guitar|muted guitar|wah guitar|resonator/i, [40, 45, 50, 55, 59, 64], 4]];
 
 // ---- bars
 /** @typedef {{ s: number; notes: GenEventNote[] }} Stroke */

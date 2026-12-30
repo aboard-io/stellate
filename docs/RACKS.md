@@ -38,8 +38,8 @@ An instrument with its own panel occupies one module in the rack. It runs in a s
 
 - a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`,
   and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, and the [four complex voices](COMPLEX-VOICES.md));
-- a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
-  `dx7>op2.ph`. The drawn page's settings are in `sheet`.
+- a **patch**: a MODEL with `unit: 'rack'`, `whole: 'fm6'` and the patch in `inner`. A knob inside is named by its path,
+  `fm6>op2.ph`. The drawn page's settings are in `sheet`.
 - a **track**: a MODEL whose unit is `track` (`boom`, `club`, `mayfly`, `sideboard`, `jacquard`, `glass`, `cascade`). It is a whole drum track of the engine, with its kit and its own beat,
   lent to the rack (below).
 - a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`, `eightyfive`), with the page's own state (below).
@@ -178,8 +178,8 @@ height of its rows, with one plate of jacks at its right (Field Case has only it
 
 | Command | Does |
 | --- | --- |
-| `rack.module {def: {whole: 'dx7'}}` | puts an instrument in the rack |
-| `design.whole id="dx7"` | in a rack file: what the script has built is that instrument, one module (`ui/spl/racks/sb-dx7.spl`). `fx=["BBD"]`: the effects that are its own |
+| `rack.module {def: {whole: 'fm6'}}` | puts an instrument in the rack |
+| `design.whole id="fm6"` | in a rack file: what the script has built is that instrument, one module (`ui/spl/racks/sb-fm6.spl`). `fx=["BBD"]`: the effects that are its own |
 | `rack.face {name, set}` | turns the controls of a drawn page. Its menu is this too: `as: 'drawn'` puts them as the drawing has them, and for the West Distributor `patch`, `scale` and `leads: 'own'` |
 | `rack.tune {name}` | the tune of its page, or its steps, as a new pattern of the track |
 | `rack.program {name, id}` | another program of the instrument. What stands beside it stays |
@@ -296,7 +296,7 @@ A song has four groups, so four is also the most that can go anywhere. Code: `sr
 | [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
-| Hundred | 9, in two rows: the first West Coast modular, with twelve plates to touch. The Library has it as BUCHLA 100 | Hundred, Points, Signal, Siding, Crossing, Last car, Uplink, Beacon, Orbit, Eclipse, Return |
+| Hundred | 9, in two rows: the first West Coast modular, with twelve plates to touch | Hundred, Points, Signal, Siding, Crossing, Last car, Uplink, Beacon, Orbit, Eclipse, Return |
 
 The other racks (acid boxes, the small east and west systems, the drum and bass pair) are under **Small racks**.
 

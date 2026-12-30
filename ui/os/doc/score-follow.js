@@ -390,6 +390,11 @@ function remapScore(before, score, list, from, whole, kept) {
   }
   return out;
 }
-root.S88ScoreFollow = X; if (root.S88Doc) root.S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is, /** @type {any[]} */ ops) => ops ? X.follow(was, ops) : null);
+root.S88ScoreFollow = X;
+// Section edits travel with their automation and score changes. Only
+// the originating page knows which old pieces the new sections contain.
+/** @type {S88DocApi['rules'][number]} */
+const followEdit = (was, _is, ops, o) => ops && o?.source !== 'remote' ? X.follow(was, ops) : null;
+if (root.S88Doc) root.S88Doc.rules.push(followEdit);
 if (typeof module !== 'undefined' && module.exports) module.exports = X;
 })(typeof window !== 'undefined' ? window : globalThis);

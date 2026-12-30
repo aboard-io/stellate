@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10648,
+ "count": 10794,
  "strings": [
   {
    "id": "001698d357",
@@ -578,7 +578,8 @@
    "id": "01fa7ec910",
    "text": "Bagpipe",
    "at": [
-    "instruments/bagpipe:1 @title"
+    "instruments/bagpipe:1 @title",
+    "sounds/reeds:72 map:title"
    ],
    "max": 40
   },
@@ -657,6 +658,13 @@
    "text": "The clock down a fifth: everything longer, lower and gritty at the top.",
    "at": [
     "presets/more-machines:134 machine(about)"
+   ]
+  },
+  {
+   "id": "0225eb5d64",
+   "text": "family-lab-pair-drums-tone",
+   "at": [
+    "instruments/drums:10 map:label"
    ]
   },
   {
@@ -792,6 +800,14 @@
    ]
   },
   {
+   "id": "02a9c09b91",
+   "text": "Noise and pulse pinned into a snapping trapezoid hit.",
+   "at": [
+    "racks/sb-pinmatrix-perc:8 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "02ab15f630",
    "text": "EACH NOTE DIVIDED INTO REPEATS: A COUNT OF PIECES OR ONE A STEP, THEIR VELOCITIES SHAPED",
    "at": [
@@ -861,7 +877,7 @@
    "id": "02faa5cd5b",
    "text": "Slide turns the string to metal under your finger.",
    "at": [
-    "presets/wild:249 sound(about)"
+    "presets/wild:242 sound(about)"
    ]
   },
   {
@@ -1094,6 +1110,14 @@
    "max": 40
   },
   {
+   "id": "03cced3641",
+   "text": "3 Oscillator Modular Lead",
+   "at": [
+    "racks/sb-modular3-lead:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "03d4b05666",
    "text": "Roll",
    "at": [
@@ -1128,7 +1152,7 @@
    "id": "03e1f786d8",
    "text": "The same crack nearer: a drop from nowhere on to the key.",
    "at": [
-    "presets/wild:224 sound(about)"
+    "presets/wild:217 sound(about)"
    ]
   },
   {
@@ -1246,6 +1270,14 @@
    ]
   },
   {
+   "id": "044e709e22",
+   "text": "3 Oscillator Modular Bass",
+   "at": [
+    "racks/sb-modular3-bass:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0451fccef6",
    "text": "{name}: parts side by side do the same work, and {row[0].word} and {p.word} do not. Put them one after the other",
    "at": [
@@ -1256,6 +1288,14 @@
     "row[0].word",
     "p.word"
    ]
+  },
+  {
+   "id": "045933bf73",
+   "text": "Sampler",
+   "at": [
+    "instruments/sampler:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "04656cea1d",
@@ -1760,6 +1800,14 @@
    ]
   },
   {
+   "id": "06528cf377",
+   "text": "Classic lower three drawbars with crisp third-harmonic percussion.",
+   "at": [
+    "racks/sb-tonewheel-jazz:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "06570ddd23",
    "text": "fitted-lab-pair-panel-kithands-about",
    "at": [
@@ -1956,13 +2004,6 @@
    ]
   },
   {
-   "id": "06e659e772",
-   "text": "Soft pad dissolving into grain cloud.",
-   "at": [
-    "presets/recipes:93 map:about"
-   ]
-  },
-  {
    "id": "06eba57768",
    "text": "F Am Dm Bb F C7 Dm Em F G7 Cmaj7",
    "at": [
@@ -2150,13 +2191,6 @@
     "racks/orrery-beacon:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "079a37d86d",
-   "text": "FM sparkle over a modeled tine.",
-   "at": [
-    "presets/recipes:59 map:about"
-   ]
   },
   {
    "id": "079dc93b0d",
@@ -2517,10 +2551,18 @@
    ]
   },
   {
+   "id": "08d1513146",
+   "text": "Phase Distortion Organ",
+   "at": [
+    "racks/sb-phase-organ:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "08dd7e0d5a",
    "text": "In as the key goes down, out as it comes up. The mod wheel draws the lips round until the air sings the note.",
    "at": [
-    "presets/wild:296 effect(about)"
+    "presets/wild:289 effect(about)"
    ]
   },
   {
@@ -2636,6 +2678,14 @@
     "tutorials/minuet:105 map:ask",
     "tutorials/rock:107 map:ask"
    ]
+  },
+  {
+   "id": "09496ceaba",
+   "text": "3 Oscillator Mono Flute",
+   "at": [
+    "racks/mono3-hollow-flute:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0956de1fb4",
@@ -2939,6 +2989,14 @@
    "at": [
     "scores/schumann-op68-01:14 map:text"
    ]
+  },
+  {
+   "id": "0a3c0daa1e",
+   "text": "Crisp woody table slice suited to rhythmic chords.",
+   "at": [
+    "racks/sb-wavetable-reed-keys:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0a4750d586",
@@ -3446,14 +3504,6 @@
    "max": 40
   },
   {
-   "id": "0bf447dc38",
-   "text": "Neural Glass Choir Pluck",
-   "at": [
-    "instruments/glass-choir-pluck:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0bf834ed5d",
    "text": "Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys.",
    "at": [
@@ -3541,13 +3591,6 @@
    ]
   },
   {
-   "id": "0c3795695c",
-   "text": "Modeled Grand morphing into shimmer grains.",
-   "at": [
-    "presets/recipes:163 map:about"
-   ]
-  },
-  {
    "id": "0c379ac1b8",
    "text": "Make the last note of each phrase wait: both of the notes on 1.",
    "at": [
@@ -3604,13 +3647,6 @@
     "films/afterimage:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "0c6b48b339",
-   "text": "Resonant phase sweep, analog punch.",
-   "at": [
-    "presets/recipes:83 map:about"
-   ]
   },
   {
    "id": "0c79506808",
@@ -3799,6 +3835,14 @@
    ]
   },
   {
+   "id": "0cf83978a9",
+   "text": "Woody fourth-harmonic ping with very short operator decay.",
+   "at": [
+    "racks/sb-fm6-marimba:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0cf8a1d822",
    "text": "C Fmaj7 F Em",
    "at": [
@@ -3845,13 +3889,6 @@
    "text": "Both in one tune",
    "at": [
     "studios/chords-leading:16 filling(goal)"
-   ]
-  },
-  {
-   "id": "0d2388d86e",
-   "text": "Bells multiplied by one another.",
-   "at": [
-    "presets/programs:93 map:about"
    ]
   },
   {
@@ -3981,6 +4018,14 @@
    ]
   },
   {
+   "id": "0d8ee7e2b6",
+   "text": "Three detuned saws with feedback overload and smooth glide.",
+   "at": [
+    "racks/mono3-screaming-lead:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0d92c60c7f",
    "text": "how often a beat is split at all. WIDTH is how much of each is up. BEAT is the beat itself.",
    "at": [
@@ -4034,7 +4079,7 @@
    "id": "0db8fbeb1c",
    "text": "A windpipe as long as a trombone, a harsh string of pulses down it.",
    "at": [
-    "presets/wild:141 sound(about)"
+    "presets/wild:134 sound(about)"
    ]
   },
   {
@@ -4094,13 +4139,6 @@
     "studios/writing-names:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "0decc362dc",
-   "text": "A modeled violin, bowed.",
-   "at": [
-    "presets/programs:153 map:about"
-   ]
   },
   {
    "id": "0dfa290b14",
@@ -4351,6 +4389,14 @@
    "max": 40
   },
   {
+   "id": "0e948d432b",
+   "text": "3 Oscillator Modular Brass",
+   "at": [
+    "racks/sb-modular3-brass:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0e9864d268",
    "text": "Go on to 12 beats a second or more.",
    "at": [
@@ -4440,13 +4486,6 @@
    ]
   },
   {
-   "id": "0ee2ed78a1",
-   "text": "Mellow string pick, warm FM neck body.",
-   "at": [
-    "presets/recipes:109 map:about"
-   ]
-  },
-  {
    "id": "0ee5972b5d",
    "text": "A two-octave acid line of 32 steps, kept in the scale.",
    "at": [
@@ -4526,6 +4565,14 @@
    ]
   },
   {
+   "id": "0f2af764b3",
+   "text": "Slow hypnotic rotation with a soft steady floor under every voice.",
+   "at": [
+    "racks/west-distributor-tide:10 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0f2c001091",
    "text": "Add your slides to your song.",
    "at": [
@@ -4544,7 +4591,8 @@
    "id": "0f2eb2a79f",
    "text": "Shehnai",
    "at": [
-    "instruments/shehnai:1 @title"
+    "instruments/shehnai:1 @title",
+    "sounds/reeds:77 map:title"
    ],
    "max": 40
   },
@@ -4640,13 +4688,6 @@
    "text": "The bones are a few strokes long. The rest is the player.",
    "at": [
     "studios/rhythm-iqa:18 keeping(recap)"
-   ]
-  },
-  {
-   "id": "0f6f96102d",
-   "text": "Slow wave cube scan, shimmering grain bed.",
-   "at": [
-    "presets/recipes:161 map:about"
    ]
   },
   {
@@ -4800,7 +4841,7 @@
    "id": "0fe7d82f25",
    "text": "Short",
    "at": [
-    "libraries/studios:162 map:labels"
+    "libraries/studios:161 map:labels"
    ],
    "max": 14
   },
@@ -5068,6 +5109,14 @@
    ]
   },
   {
+   "id": "10aefe86e1",
+   "text": "Six-operator FM",
+   "at": [
+    "instruments/fm:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "10b26b96b1",
    "text": "Complex",
    "at": [
@@ -5258,6 +5307,14 @@
    ]
   },
   {
+   "id": "1137ad7372",
+   "text": "6 Operator FM Tine Keys",
+   "at": [
+    "racks/sb-fm6-ep:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "114df28c9e",
    "text": "MELODY",
    "at": [
@@ -5271,13 +5328,6 @@
     "instruments/recorder:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "115a2d3dbf",
-   "text": "Bright steel strings and doubled harmonics.",
-   "at": [
-    "presets/recipes:107 map:about"
-   ]
   },
   {
    "id": "115a783059",
@@ -5313,8 +5363,16 @@
    "id": "1165215fb2",
    "text": "One key is one syllable, whistled: slide is breath, pressure widens the sweep.",
    "at": [
-    "presets/wild:121 sound(about)"
+    "presets/wild:114 sound(about)"
    ]
+  },
+  {
+   "id": "117ac9a4a7",
+   "text": "Tape Keyboard Strings",
+   "at": [
+    "racks/sb-tapekeys-strings:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "118347c71f",
@@ -5437,7 +5495,7 @@
    "id": "11eda67f9b",
    "text": "Long",
    "at": [
-    "libraries/studios:162 map:labels"
+    "libraries/studios:161 map:labels"
    ],
    "max": 14
   },
@@ -5508,6 +5566,13 @@
    ]
   },
   {
+   "id": "123f11fa4c",
+   "text": "Boom machine",
+   "at": [
+    "sounds/skins:14 map:title"
+   ]
+  },
+  {
    "id": "12552a119c",
    "text": "The tune has three notes now, and the rhythm four. How many notes until both start together?",
    "at": [
@@ -5536,6 +5601,14 @@
     "studios/chance-cards:14 counting(play)",
     "studios/chance-cards:17 reaching(play)"
    ]
+  },
+  {
+   "id": "1266225ecc",
+   "text": "Gentle 8-foot and 4-foot stops with soft second-harmonic chime.",
+   "at": [
+    "racks/sb-tonewheel-flute:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "127660f10e",
@@ -5694,7 +5767,7 @@
    "id": "12e24a7d8a",
    "text": "Loss",
    "at": [
-    "libraries/studios:172 map:title"
+    "libraries/studios:171 map:title"
    ],
    "max": 12
   },
@@ -5727,6 +5800,13 @@
    ]
   },
   {
+   "id": "130918687c",
+   "text": "Soprano saxophone",
+   "at": [
+    "sounds/reeds:32 map:title"
+   ]
+  },
+  {
    "id": "130b1227d5",
    "text": "Dreamy",
    "at": [
@@ -5738,6 +5818,13 @@
    "text": "White marks the original",
    "at": [
     "panels/accent:9 levels(label)"
+   ]
+  },
+  {
+   "id": "13163fbd3e",
+   "text": "family-lab-name-rack",
+   "at": [
+    "instruments/rack:7 map:title"
    ]
   },
   {
@@ -6002,6 +6089,14 @@
    ]
   },
   {
+   "id": "14096f7645",
+   "text": "Phase Distortion Glass",
+   "at": [
+    "racks/sb-phase-glass:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "140b895fb4",
    "text": "The 261 complex waveform generator: the 259's sister, its modulation oscillator an instrument of its own (its own",
    "at": [
@@ -6021,6 +6116,14 @@
    "at": [
     "studios/writing-numbers:18 ownpage(goal)"
    ]
+  },
+  {
+   "id": "14235db8e9",
+   "text": "Deep pulse width shimmer with a slow enveloping chorus.",
+   "at": [
+    "racks/sb-chorus6-pad:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "142ef9c12c",
@@ -6074,13 +6177,6 @@
    ]
   },
   {
-   "id": "145c76356b",
-   "text": "Frozen grain buffer, glistening modal bells.",
-   "at": [
-    "presets/recipes:97 map:about"
-   ]
-  },
-  {
    "id": "145f39c32c",
    "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
    "at": [
@@ -6102,6 +6198,14 @@
    ]
   },
   {
+   "id": "14720e326f",
+   "text": "Pure fundamental with only a touch of the second and third partials.",
+   "at": [
+    "racks/sb-additive-flute:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1472bf746f",
    "text": "through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold),",
    "at": [
@@ -6112,7 +6216,7 @@
    "id": "147d619220",
    "text": "Eight seconds of tape a key: flute, strings and choir.",
    "at": [
-    "racks/sb-mellotron:7 @about"
+    "racks/sb-tapekeys:7 @about"
    ],
    "max": 180
   },
@@ -6342,7 +6446,7 @@
    "id": "154d377fa1",
    "text": "Waves that break, run up the sand and drag back, with a gull now and then. No two are alike. Low keys are an ocean.",
    "at": [
-    "presets/wild:269 effect(about)"
+    "presets/wild:262 effect(about)"
    ]
   },
   {
@@ -6504,7 +6608,7 @@
    "id": "15ca863dcd",
    "text": "One oscillator that never drifts, through a four-pole filter and a stereo chorus.",
    "at": [
-    "racks/sb-juno60:7 @about"
+    "racks/sb-chorus6:7 @about"
    ],
    "max": 180
   },
@@ -6616,13 +6720,6 @@
    ],
    "vars": [
     "song.micro[-1].cost"
-   ]
-  },
-  {
-   "id": "1620843921",
-   "text": "Six drawbars over a tonewheel model.",
-   "at": [
-    "presets/recipes:65 map:about"
    ]
   },
   {
@@ -6757,6 +6854,14 @@
    "at": [
     "libraries/cabinet:227 @module about"
    ]
+  },
+  {
+   "id": "16b5ae08d9",
+   "text": "6 Voice + Chorus Brass",
+   "at": [
+    "racks/sb-chorus6-brass:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "16b8b1f2ea",
@@ -7037,6 +7142,13 @@
    "text": "A bow sticks and slips on a string, hundreds of times a second.",
    "at": [
     "sounds/bowed:5 map:about"
+   ]
+  },
+  {
+   "id": "17acac9ad3",
+   "text": "family-lab-name-fm",
+   "at": [
+    "instruments/fm:7 map:title"
    ]
   },
   {
@@ -7428,6 +7540,13 @@
    "max": 180
   },
   {
+   "id": "1923b3b25e",
+   "text": "family-lab-motion",
+   "at": [
+    "instruments/fm:26 map:label"
+   ]
+  },
+  {
    "id": "192b6d2e7f",
    "text": "Strike a dub chord stab (Cm / Fm / Gm / Bb)",
    "at": [
@@ -7447,6 +7566,14 @@
    "at": [
     "libraries/west:113 @module about"
    ]
+  },
+  {
+   "id": "192dd5e0e6",
+   "text": "Tape Keyboard Slow Ghost",
+   "at": [
+    "racks/sb-tapekeys-slow-ghost:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "192e8489be",
@@ -7936,7 +8063,7 @@
    "id": "1aa377e3c1",
    "text": "The cloud replays four fragments at once. How small can they get before you lose the rhythm?",
    "at": [
-    "libraries/studios:170 map:hint"
+    "libraries/studios:169 map:hint"
    ],
    "max": 160
   },
@@ -7947,6 +8074,13 @@
     "theory/isorhythm:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1ab3df0f1f",
+   "text": "family-lab-pair-fm-tone-about",
+   "at": [
+    "instruments/fm:10 map:about"
+   ]
   },
   {
    "id": "1ab65965d8",
@@ -7960,13 +8094,6 @@
    "text": "Nobody beats time. Each singer moves when ready, and the tune becomes a wide, slow wave.",
    "at": [
     "studios/words-lining:13 sliding(recap)"
-   ]
-  },
-  {
-   "id": "1abfcc6c74",
-   "text": "Reed piano tine, subtle folded bark.",
-   "at": [
-    "presets/recipes:61 map:about"
    ]
   },
   {
@@ -8098,7 +8225,8 @@
    "id": "1b4edd5ffe",
    "text": "Pitchlab",
    "at": [
-    "effects/pitchlab:2 @title"
+    "effects/pitchlab:2 @title",
+    "sounds/pitch:15 map:title"
    ],
    "max": 40
   },
@@ -8151,6 +8279,14 @@
    "at": [
     "studios/form-alap:16 ordering(recap)"
    ]
+  },
+  {
+   "id": "1b8dfe7d36",
+   "text": "Worn capstan running slow under a dark muffled tape head.",
+   "at": [
+    "racks/sb-tapekeys-slow-ghost:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1b8f771c09",
@@ -8220,7 +8356,7 @@
    "id": "1bc4a1ed76",
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
-    "libraries/universal-gm:522 control(tip)"
+    "libraries/universal-gm:525 control(tip)"
    ]
   },
   {
@@ -8395,6 +8531,14 @@
    ]
   },
   {
+   "id": "1c5802e966",
+   "text": "Light-Pen Sampler Lo-Fi",
+   "at": [
+    "racks/sb-sampler-lofi-clock:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1c5b372818",
    "text": "Where a string is plucked, how long it rings, and how nylon differs from steel",
    "at": [
@@ -8502,6 +8646,13 @@
    "text": "Cm Bb Eb Ab Eb C A Bb7 Fm E Fm Abmaj7 G7",
    "at": [
     "scores/beethoven-op18-4-minuet:24 map:text"
+   ]
+  },
+  {
+   "id": "1caf16a35f",
+   "text": "family-lab-pair-fm-time",
+   "at": [
+    "instruments/fm:12 map:label"
    ]
   },
   {
@@ -8788,7 +8939,7 @@
    "id": "1d806de0e3",
    "text": "rule: \"mix\" or \"step\", not {how}",
    "at": [
-    "libraries/cube:372 fail"
+    "libraries/cube:394 fail"
    ],
    "vars": [
     "how"
@@ -8950,6 +9101,14 @@
    ]
   },
   {
+   "id": "1df560e642",
+   "text": "Wide, fast hand tremor with soft valve warmth and tense leaps.",
+   "at": [
+    "racks/sb-theremin-spooky:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1df6880da8",
    "text": "The key, an oscillator to hear, the way out, and three empty rows.",
    "at": [
@@ -8996,7 +9155,7 @@
    "id": "1e0fab8334",
    "text": "3 Oscillator Mono",
    "at": [
-    "racks/model-d:5 @title"
+    "racks/mono3:5 @title"
    ],
    "max": 40
   },
@@ -9067,7 +9226,7 @@
    "id": "1e3386d96e",
    "text": "6 Operator FM",
    "at": [
-    "racks/sb-dx7:6 @title"
+    "racks/sb-fm6:6 @title"
    ],
    "max": 40
   },
@@ -9125,6 +9284,14 @@
    "max": 180
   },
   {
+   "id": "1e562db550",
+   "text": "Field Case Robot",
+   "at": [
+    "racks/field-case-robot:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1e5b45918b",
    "text": "E E7 Am E C E7 Am E",
    "at": [
@@ -9156,7 +9323,7 @@
    "id": "1e68f832b0",
    "text": "Hand-drawn 1970 three-oscillator ladder mono synth with overload feedback loop.",
    "at": [
-    "racks/model-d:6 @about"
+    "racks/mono3:6 @about"
    ],
    "max": 180
   },
@@ -9193,6 +9360,14 @@
    "at": [
     "presets/wild-joined:22 joined(about)"
    ]
+  },
+  {
+   "id": "1e9b3389b4",
+   "text": "Theremin Spooky",
+   "at": [
+    "racks/sb-theremin-spooky:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1e9d2776ab",
@@ -9339,13 +9514,6 @@
    "max": 180
   },
   {
-   "id": "1f2235e922",
-   "text": "Reverse granular cloud, folded low-pass gate ripples.",
-   "at": [
-    "presets/recipes:159 map:about"
-   ]
-  },
-  {
    "id": "1f25f091ef",
    "text": "CV AMT{n}",
    "at": [
@@ -9354,6 +9522,14 @@
    "vars": [
     "n"
    ]
+  },
+  {
+   "id": "1f2dbcfd47",
+   "text": "Corner B metallic chime lifted through an open filter.",
+   "at": [
+    "racks/sb-vector-bell:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1f2ee6ae4d",
@@ -9743,7 +9919,7 @@
    "id": "20524e58e0",
    "text": "Each with its own time, until the wheel makes them listen.",
    "at": [
-    "presets/wild:214 sound(about)"
+    "presets/wild:207 sound(about)"
    ]
   },
   {
@@ -9787,13 +9963,6 @@
    "text": "Change only the end",
    "at": [
     "studios/melody-phrase:16 moving(goal)"
-   ]
-  },
-  {
-   "id": "2089ec7651",
-   "text": "Thick saw/pulse, sub oscillator.",
-   "at": [
-    "presets/recipes:69 map:about"
    ]
   },
   {
@@ -9943,13 +10112,6 @@
    ]
   },
   {
-   "id": "21002f1cd2",
-   "text": "Singing vowel tract, aggressive analog edge.",
-   "at": [
-    "presets/recipes:91 map:about"
-   ]
-  },
-  {
    "id": "21019e8f1f",
    "text": "A large, bright hall.",
    "at": [
@@ -10096,13 +10258,6 @@
    "max": 180
   },
   {
-   "id": "217a3e94ac",
-   "text": "Plucked electric strings, pickup model.",
-   "at": [
-    "presets/recipes:13 map:about"
-   ]
-  },
-  {
    "id": "217f19c363",
    "text": "Distortion guitar",
    "at": [
@@ -10167,7 +10322,7 @@
    "id": "21b8c82209",
    "text": "Sixteen wings on one note, going round you.",
    "at": [
-    "presets/wild:209 sound(about)"
+    "presets/wild:202 sound(about)"
    ]
   },
   {
@@ -10323,6 +10478,14 @@
    ]
   },
   {
+   "id": "220a2b0c30",
+   "text": "Radiophonic Bench Ring Voice",
+   "at": [
+    "racks/sb-radiophonic-ring-voice:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "221147eb5b",
    "text": "One singer, two notes: a held low one, and a whistle of its harmonics",
    "at": [
@@ -10424,13 +10587,6 @@
    "text": "A recorded xylophone, dry and hard.",
    "at": [
     "presets/mallets:43 map:about"
-   ]
-  },
-  {
-   "id": "227bc2ad04",
-   "text": "Crash cymbal and struck tubular bronze.",
-   "at": [
-    "presets/recipes:55 map:about"
    ]
   },
   {
@@ -10691,6 +10847,14 @@
    ]
   },
   {
+   "id": "236da5683c",
+   "text": "6 Operator FM Bell",
+   "at": [
+    "racks/sb-fm6-bell:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2370006ed0",
    "text": "Try Room kit, model for the short ring after each hit. Listen for how that ring fills the space after the snare on beat 2. A drier sound would leave a clearer gap before the next kick.",
    "at": [
@@ -10738,7 +10902,7 @@
    "id": "239a238cec",
    "text": "A crash cymbal run backwards, to arrive two beats after the key. Play it two beats early.",
    "at": [
-    "presets/wild:299 effect(about)"
+    "presets/wild:292 effect(about)"
    ]
   },
   {
@@ -10813,6 +10977,13 @@
    "text": "Four short nylon strings.",
    "at": [
     "presets/kinds:680 map:about"
+   ]
+  },
+  {
+   "id": "23c8927e09",
+   "text": "family-lab-pair-drums-time-about",
+   "at": [
+    "instruments/drums:12 map:about"
    ]
   },
   {
@@ -10892,7 +11063,7 @@
    "id": "241f338302",
    "text": "The squeal grows as the wheel slows, then groans, then nothing.",
    "at": [
-    "presets/wild:195 sound(about)"
+    "presets/wild:188 sound(about)"
    ]
   },
   {
@@ -11044,6 +11215,14 @@
    ]
   },
   {
+   "id": "2486adf5ee",
+   "text": "Wavetable + Filter Sweep Bass",
+   "at": [
+    "racks/sb-wavetable-sweep-bass:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2489fbc8a9",
    "text": "whatever the sequencer does; ONE ROW runs the eight as one row instead of two of four side by side. RATE steps a",
    "at": [
@@ -11141,7 +11320,7 @@
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
-    "libraries/cube:459 fail"
+    "libraries/cube:481 fail"
    ]
   },
   {
@@ -11373,13 +11552,6 @@
    ]
   },
   {
-   "id": "2540ea0252",
-   "text": "Fingered bass with a phase-distorted edge.",
-   "at": [
-    "presets/recipes:73 map:about"
-   ]
-  },
-  {
    "id": "254a99ee41",
    "text": "Up to the twelfth and home again.",
    "at": [
@@ -11517,7 +11689,7 @@
    "id": "25baf9faa1",
    "text": "A bird blows a string as long as a cello's, and the string pushes back.",
    "at": [
-    "presets/wild:151 sound(about)"
+    "presets/wild:144 sound(about)"
    ]
   },
   {
@@ -11620,6 +11792,14 @@
     "instruments/dulcimer:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "262e9619e9",
+   "text": "Set tone and cutoff, add drive and age, then shape snap and decay.",
+   "at": [
+    "instruments/drums:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "26335238f7",
@@ -12246,6 +12426,13 @@
    "max": 140
   },
   {
+   "id": "284af3e888",
+   "text": "Weather",
+   "at": [
+    "sounds/modulation:21 map:title"
+   ]
+  },
+  {
    "id": "284f46670b",
    "text": "The violin model bowed hard near the bridge, with open strings ringing beside the tune.",
    "at": [
@@ -12567,17 +12754,18 @@
    "max": 180
   },
   {
+   "id": "296f56b601",
+   "text": "Ring and Ribbon Flute",
+   "at": [
+    "racks/sb-ondes-flute:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "296f774602",
    "text": "Record another layer",
    "at": [
     "studios/tape:72 tapestep(goal)"
-   ]
-  },
-  {
-   "id": "29705ca9ad",
-   "text": "A cube of vowels to move through.",
-   "at": [
-    "presets/programs:189 map:about"
    ]
   },
   {
@@ -12737,7 +12925,7 @@
    "id": "29d41904c4",
    "text": "Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine.",
    "at": [
-    "libraries/studios:176 map:hint"
+    "libraries/studios:175 map:hint"
    ],
    "max": 160
   },
@@ -12870,6 +13058,14 @@
    ]
   },
   {
+   "id": "2a2b2e0ad6",
+   "text": "Fifth-tuned twin saws biting open through a bright contour.",
+   "at": [
+    "racks/mono3-brass-stab:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2a308d0306",
    "text": "the model shapes its own decay: thin steel at a low pull rings long",
    "at": [
@@ -12917,13 +13113,6 @@
    "text": "Tap vi, IV, I, V: the same four, starting on the minor one.",
    "at": [
     "studios/chords:19 chordstep(ask)"
-   ]
-  },
-  {
-   "id": "2a3be71256",
-   "text": "Tubular bells with a shimmering tail.",
-   "at": [
-    "presets/recipes:141 map:about"
    ]
   },
   {
@@ -13046,6 +13235,13 @@
    ]
   },
   {
+   "id": "2abdc2cbaf",
+   "text": "family-lab-pair-drums-punch",
+   "at": [
+    "instruments/drums:11 map:label"
+   ]
+  },
+  {
    "id": "2abe273318",
    "text": "Click pads and steps to build your core groove. Sections will automatically strip it back, half-time it, or add fills.",
    "at": [
@@ -13092,7 +13288,6 @@
    "id": "2acd6000e1",
    "text": "Ensemble width",
    "at": [
-    "instruments/glass-choir-pluck:19 control(tip)",
     "instruments/supersaw-board:18 control(tip)"
    ]
   },
@@ -13151,6 +13346,14 @@
    "at": [
     "libraries/transform-lanes:85 map:title"
    ]
+  },
+  {
+   "id": "2af3558db0",
+   "text": "Modular rack",
+   "at": [
+    "instruments/rack:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2af748772b",
@@ -13565,6 +13768,14 @@
    ]
   },
   {
+   "id": "2c754bd936",
+   "text": "All three speaker colours ringing together in a slow hymn.",
+   "at": [
+    "racks/sb-ondes-cathedral:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2c7e3033d0",
    "text": "One thing at a time",
    "at": [
@@ -13643,13 +13854,6 @@
     "theory/yuruk-semai:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "2caded40f3",
-   "text": "A cloud of high grains.",
-   "at": [
-    "presets/programs:105 map:about"
-   ]
   },
   {
    "id": "2cb9912d73",
@@ -13866,12 +14070,27 @@
    ]
   },
   {
+   "id": "2d4e465294",
+   "text": "family-lab-release",
+   "at": [
+    "instruments/sampler:32 map:label"
+   ]
+  },
+  {
    "id": "2d5c95a55d",
    "text": "Aluminum bars over tubes.",
    "at": [
     "presets/kinds:625 map:about",
     "presets/registrations:87 single(about)"
    ]
+  },
+  {
+   "id": "2d5d9a5666",
+   "text": "Sub-octave square driving a short tight analog pluck.",
+   "at": [
+    "racks/sb-chorus6-sub-bass:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2d713326a5",
@@ -13980,7 +14199,8 @@
    "id": "2dc624975d",
    "text": "Orrery",
    "at": [
-    "racks/orrery:4 @title"
+    "racks/orrery:4 @title",
+    "sounds/analogue:13 map:title"
    ],
    "max": 40
   },
@@ -13995,7 +14215,7 @@
    "id": "2dd4b29660",
    "text": "Two blades that slap the air, a tail rotor and a turbine, flying round you. The key is how fast it turns.",
    "at": [
-    "presets/wild:275 effect(about)"
+    "presets/wild:268 effect(about)"
    ]
   },
   {
@@ -14040,6 +14260,13 @@
    "text": "Where the rack stands in its cube, as three voltages, 0 to 1. The point is moved on the Cube page, by a path, a lane or an",
    "at": [
     "libraries/euro-cube:6 @module about"
+   ]
+  },
+  {
+   "id": "2deb1bb434",
+   "text": "BOOM",
+   "at": [
+    "studios/acid:13 part(label)"
    ]
   },
   {
@@ -14383,11 +14610,12 @@
    ]
   },
   {
-   "id": "2eb3cb4058",
-   "text": "Two waves that excite each other. Press to couple them, slide to part them.",
+   "id": "2ebbb0b004",
+   "text": "Narrow pulse corner C glowing inside a warm resonant filter.",
    "at": [
-    "presets/touch:63 map:about"
-   ]
+    "racks/sb-vector-hollow:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2ebec958e0",
@@ -14656,6 +14884,14 @@
    "at": [
     "studios/acoustics-struck:20 ac_explore(goal)"
    ]
+  },
+  {
+   "id": "2f8df1499c",
+   "text": "Tonewheel Organ Flute",
+   "at": [
+    "racks/sb-tonewheel-flute:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2f8dfe26c1",
@@ -15019,13 +15255,6 @@
    ]
   },
   {
-   "id": "3020eca716",
-   "text": "Morphing spectral wave cube, shimmer halo.",
-   "at": [
-    "presets/recipes:89 map:about"
-   ]
-  },
-  {
    "id": "3026ed59d8",
    "text": "Give the note to the brightest sound.",
    "at": [
@@ -15142,8 +15371,18 @@
    "id": "3091c8446f",
    "text": "Voice",
    "at": [
+    "instruments/voice:1 @title",
     "studios/words-tone:14 choice(label)"
-   ]
+   ],
+   "max": 40
+  },
+  {
+   "id": "3094ef2473",
+   "text": "Analog synth",
+   "at": [
+    "instruments/analog:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "309881b732",
@@ -15165,6 +15404,14 @@
    "at": [
     "studios/writing-shape:15 chosen(recap)"
    ]
+  },
+  {
+   "id": "30ac4a5631",
+   "text": "Saw-forward brass swell riding a fast filter contour.",
+   "at": [
+    "racks/sb-chorus6-brass:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "30b5013f5c",
@@ -15236,6 +15483,13 @@
    "text": "Three signals, a level each: the preset mixer that ends most West Coast patches. Jacks: IN 1 to IN 3; OUT.",
    "at": [
     "libraries/west:126 @module about"
+   ]
+  },
+  {
+   "id": "310360a82c",
+   "text": "Club machine",
+   "at": [
+    "sounds/skins:19 map:title"
    ]
   },
   {
@@ -15617,6 +15871,14 @@
    ]
   },
   {
+   "id": "324c75013a",
+   "text": "16 Harmonic Additive Bell",
+   "at": [
+    "racks/sb-additive-bell:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "324fc480aa",
    "text": "Field Case Signals",
    "at": [
@@ -15643,6 +15905,14 @@
    "text": "Sonata form: two themes in two keys, a stormy middle, and both themes in one key.",
    "at": [
     "theory/sonata:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "325ba3284a",
+   "text": "Open the filter cutoff while holding a chord, then blend in the sub-oscillator and detune spread.",
+   "at": [
+    "instruments/analog:2 @about"
    ],
    "max": 180
   },
@@ -15779,6 +16049,14 @@
    ]
   },
   {
+   "id": "3308f448f4",
+   "text": "High modulator ratio for bright glassy electric piano tines.",
+   "at": [
+    "racks/sb-fm6-ep:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "330bc210c6",
    "text": "Write F major three times with F, then A, then C in the bass. Put bass and tenor on Lower, alto and soprano on Upper.",
    "at": [
@@ -15812,13 +16090,6 @@
    "text": "A piano wave cube, slow and dulled as if from an old tape.",
    "at": [
     "presets/texture:190 map:about"
-   ]
-  },
-  {
-   "id": "331ee533f4",
-   "text": "Fat supersaw analog, FM punch.",
-   "at": [
-    "presets/recipes:131 map:about"
    ]
   },
   {
@@ -15926,7 +16197,7 @@
    "id": "33543d0769",
    "text": "Phase Distortion",
    "at": [
-    "racks/sb-cz101:6 @title"
+    "racks/sb-phase:6 @title"
    ],
    "max": 40
   },
@@ -16012,7 +16283,7 @@
    "id": "33a53b6a67",
    "text": "Six sines in three pairs, one of each pair bending the other.",
    "at": [
-    "racks/sb-dx7:7 @about"
+    "racks/sb-fm6:7 @about"
    ],
    "max": 180
   },
@@ -16027,7 +16298,7 @@
    "id": "33b4d83ff6",
    "text": "The kick drum is the lungs.",
    "at": [
-    "presets/wild:112 sound(about)"
+    "presets/wild:105 sound(about)"
    ]
   },
   {
@@ -16294,7 +16565,7 @@
    "id": "3489dab8de",
    "text": "A ball over broken ground.",
    "at": [
-    "presets/wild:239 sound(about)"
+    "presets/wild:232 sound(about)"
    ]
   },
   {
@@ -16454,13 +16725,6 @@
    ]
   },
   {
-   "id": "3509d106d8",
-   "text": "Warm tuned hand-drum membrane.",
-   "at": [
-    "presets/recipes:39 map:about"
-   ]
-  },
-  {
    "id": "3509e67b0d",
    "text": "Solo is for looking closely at one part. Judge how loud it should be with the whole band playing, since parts cover one another.",
    "at": [
@@ -16480,13 +16744,6 @@
    "text": "Everything soft, as heard through the speaker of an organ.",
    "at": [
     "presets/more-machines:75 machine(about)"
-   ]
-  },
-  {
-   "id": "351602ca76",
-   "text": "Detuned analog poly into real French Horn model.",
-   "at": [
-    "presets/recipes:167 map:about"
    ]
   },
   {
@@ -16545,7 +16802,7 @@
    "id": "3545d3fac1",
    "text": "Struck as a drumhead, it is a bell before it has stopped ringing.",
    "at": [
-    "presets/wild:244 sound(about)"
+    "presets/wild:237 sound(about)"
    ]
   },
   {
@@ -16560,13 +16817,6 @@
    "text": "Listen for the earlier patterns. A held note can clash on a strong beat if it started on a consonance and resolves down by step.",
    "at": [
     "courses/counterpoint:178 card(text)"
-   ]
-  },
-  {
-   "id": "3553cf63a0",
-   "text": "Crisp 455/1667 Hz woodblock rim knock.",
-   "at": [
-    "presets/recipes:41 map:about"
    ]
   },
   {
@@ -16635,11 +16885,12 @@
    ]
   },
   {
-   "id": "3582a089cb",
-   "text": "Classic 540/800 Hz square-pair cowbell.",
+   "id": "358dc22c7e",
+   "text": "16 Harmonic Additive Clarinet",
    "at": [
-    "presets/recipes:51 map:about"
-   ]
+    "racks/sb-additive-clarinet:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "35908ccf21",
@@ -16696,7 +16947,7 @@
    "id": "35b12f3c7b",
    "text": "Play once. Listen to what comes back.",
    "at": [
-    "libraries/studios:143 map:play"
+    "libraries/studios:142 map:play"
    ],
    "max": 80
   },
@@ -16723,6 +16974,14 @@
     "studios/form-again:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "35bf2af744",
+   "text": "Pin Matrix Synth Perc",
+   "at": [
+    "racks/sb-pinmatrix-perc:7 @title"
+   ],
+   "max": 40
   },
   {
    "id": "35c00019ea",
@@ -16804,13 +17063,6 @@
    "text": "octaves; BITS CV takes away or adds eight.",
    "at": [
     "libraries/euro-shapers:213 @module about"
-   ]
-  },
-  {
-   "id": "35fe0799a1",
-   "text": "Quill attack and plucked wire.",
-   "at": [
-    "presets/recipes:67 map:about"
    ]
   },
   {
@@ -17004,17 +17256,17 @@
    ]
   },
   {
+   "id": "36a9e06d57",
+   "text": "family-lab-pair-fm-time-about",
+   "at": [
+    "instruments/fm:12 map:about"
+   ]
+  },
+  {
    "id": "36ad0c8c0e",
    "text": "Build it yourself",
    "at": [
     "studios/form-again:13 ordering(goal)"
-   ]
-  },
-  {
-   "id": "36b2164289",
-   "text": "Plucked acoustic steel strings, body.",
-   "at": [
-    "presets/recipes:11 map:about"
    ]
   },
   {
@@ -17066,13 +17318,6 @@
     "racks/matrix-cabinet-stepper:6 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "36f4356b2d",
-   "text": "Reed air & chiff",
-   "at": [
-    "instruments/neural-reed-synth:17 control(tip)"
-   ]
   },
   {
    "id": "36f75a575d",
@@ -17348,6 +17593,14 @@
    ]
   },
   {
+   "id": "37dc1a6dd9",
+   "text": "Tape Keyboard Full Tape",
+   "at": [
+    "racks/sb-tapekeys-full-tape:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "37de917e08",
    "text": "The 1016: two noises that share nothing, white and pink from each, and two slow random controls that wander (SPEED how",
    "at": [
@@ -17548,12 +17801,39 @@
    ]
   },
   {
+   "id": "3862dca61c",
+   "text": "family-lab-pair-tone-about",
+   "at": [
+    "instruments/analog:10 map:about",
+    "instruments/cubic:10 map:about",
+    "instruments/rack:10 map:about",
+    "instruments/sampler:10 map:about",
+    "instruments/voice:10 map:about"
+   ]
+  },
+  {
+   "id": "38701545e5",
+   "text": "Theremin Cello",
+   "at": [
+    "racks/sb-theremin-cello:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3871b69227",
    "text": "Strike harder with the side of the thumb. Move toward the fingerboard for a rounder slap.",
    "at": [
     "instruments/slap-bass:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3874d943f0",
+   "text": "String Ensemble Brass",
+   "at": [
+    "racks/sb-ensemble-brass:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3879060f95",
@@ -17575,6 +17855,14 @@
    "at": [
     "studios/pitch-no-octave:17 ringing_bars(recap)"
    ]
+  },
+  {
+   "id": "38870034ee",
+   "text": "Tight detuned saws driving a punchy low ladder filter.",
+   "at": [
+    "racks/sb-modular3-bass:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3887505597",
@@ -17627,7 +17915,7 @@
    "id": "389bb1fee4",
    "text": "Wavetable + Filter",
    "at": [
-    "racks/sb-ppg:5 @title"
+    "racks/sb-wavetable:5 @title"
    ],
    "max": 40
   },
@@ -17717,7 +18005,7 @@
    "id": "38c86e1eb0",
    "text": "No wow",
    "at": [
-    "libraries/studios:149 map:labels"
+    "libraries/studios:148 map:labels"
    ],
    "max": 14
   },
@@ -18160,6 +18448,14 @@
    "at": [
     "tutorials/return:13 map:ask"
    ]
+  },
+  {
+   "id": "39e9450c15",
+   "text": "Balanced bell and voice corners shimmering over long release.",
+   "at": [
+    "racks/sb-vector-crystal:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "39ee4de3d4",
@@ -18626,6 +18922,14 @@
    "max": 40
   },
   {
+   "id": "3af6a75ae4",
+   "text": "Radiophonic Bench Glass Echo",
+   "at": [
+    "racks/sb-radiophonic-glass-echo:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3aff194ac8",
    "text": "Deshkar: the notes of Bhupali with the weight in another place.",
    "at": [
@@ -18986,6 +19290,13 @@
    ]
   },
   {
+   "id": "3c07b8d4f3",
+   "text": "family-lab-sub",
+   "at": [
+    "instruments/analog:24 map:label"
+   ]
+  },
+  {
    "id": "3c07c8113c",
    "text": "Harden the tangent strike. Soften the rubber tip and compare the attack.",
    "at": [
@@ -19118,13 +19429,6 @@
    "max": 180
   },
   {
-   "id": "3c8d038c98",
-   "text": "Pulse width",
-   "at": [
-    "instruments/neural-reed-synth:18 control(tip)"
-   ]
-  },
-  {
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
@@ -19240,6 +19544,13 @@
    ]
   },
   {
+   "id": "3cf2cbe33d",
+   "text": "family-lab-sweep",
+   "at": [
+    "instruments/rack:30 map:label"
+   ]
+  },
+  {
    "id": "3cf353ff61",
    "text": "Count four steady beats over the organ. Can you keep counting with your eyes closed?",
    "at": [
@@ -19316,6 +19627,14 @@
    "at": [
     "scores/bach-wtc2-fugue-16:14 map:text"
    ]
+  },
+  {
+   "id": "3d2f720196",
+   "text": "Single pure triangle with soft pink breath noise.",
+   "at": [
+    "racks/mono3-hollow-flute:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3d36a10214",
@@ -19490,7 +19809,7 @@
    "id": "3dd1a4d18f",
    "text": "Tracks",
    "at": [
-    "libraries/studios:174 map:label"
+    "libraries/studios:173 map:label"
    ],
    "max": 10
   },
@@ -19583,6 +19902,13 @@
    "max": 180
   },
   {
+   "id": "3e42aa000b",
+   "text": "model-lab-setup",
+   "at": [
+    "instruments/concert-grand:15 map:label"
+   ]
+  },
+  {
    "id": "3e526349f6",
    "text": "The word waits while the voice goes on. One syllable over many notes is a melisma.",
    "at": [
@@ -19627,6 +19953,14 @@
    "text": "Heads down.",
    "at": [
     "racks/tandem-sprint:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "3e72eda42f",
+   "text": "Metallic speaker driven wide for eerie resonant arcs.",
+   "at": [
+    "racks/sb-ondes-gong:7 @about"
    ],
    "max": 180
   },
@@ -19697,6 +20031,14 @@
     "studios/chance-phase:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3ec1758a2e",
+   "text": "Tape Keyboard Flute Strings",
+   "at": [
+    "racks/sb-tapekeys-flute-strings:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3ec59157c9",
@@ -19778,6 +20120,14 @@
    "vars": [
     "id"
    ]
+  },
+  {
+   "id": "3f236f6a87",
+   "text": "Tonewheel Organ Gospel",
+   "at": [
+    "racks/sb-tonewheel-gospel:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3f2f08cd6d",
@@ -20068,7 +20418,7 @@
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
-    "libraries/universal-gm:525 control(tip)"
+    "libraries/universal-gm:528 control(tip)"
    ]
   },
   {
@@ -20328,6 +20678,13 @@
    ]
   },
   {
+   "id": "40de3269a9",
+   "text": "model-lab-hammers-about",
+   "at": [
+    "instruments/concert-grand:12 map:about"
+   ]
+  },
+  {
    "id": "40de4fe87e",
    "text": "Only the lowest line sings. Bring in the other three.",
    "at": [
@@ -20341,6 +20698,13 @@
     "racks/walnut-horn:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "40f7c3f3bb",
+   "text": "family-lab-pair-rack-voice-about",
+   "at": [
+    "instruments/rack:11 map:about"
+   ]
   },
   {
    "id": "40f7e8b9c5",
@@ -20619,7 +20983,7 @@
    "id": "41d0246daa",
    "text": "Choose Machine to change how the loop copies itself.",
    "at": [
-    "libraries/studios:175 map:hint"
+    "libraries/studios:174 map:hint"
    ],
    "max": 160
   },
@@ -20916,6 +21280,14 @@
    "max": 180
   },
   {
+   "id": "42c74f8725",
+   "text": "Pin Matrix Synth Sci-Fi",
+   "at": [
+    "racks/sb-pinmatrix-sci-fi:7 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "42c8595cc3",
    "text": "WHY PARALLELS ARE OUT",
    "at": [
@@ -21125,14 +21497,6 @@
     "pictures/brickwork:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "439abde95c",
-   "text": "Neural 9 Morph",
-   "at": [
-    "instruments/neural-morph:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "43a0b3568e",
@@ -21474,6 +21838,13 @@
    ]
   },
   {
+   "id": "44811b73e2",
+   "text": "family-lab-pair-analog-voice",
+   "at": [
+    "instruments/analog:11 map:label"
+   ]
+  },
+  {
    "id": "4485dcb950",
    "text": "Seven hits over twelve pulses, the most widespread bell line of West and Central Africa.",
    "at": [
@@ -21573,6 +21944,14 @@
    ]
   },
   {
+   "id": "44dcf55a3a",
+   "text": "Faster rotating dials sweeping four voices briskly around the room.",
+   "at": [
+    "racks/west-distributor-orbit:10 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "44e5b280e1",
    "text": "Up the page is up in sound. Even that is a habit, and a player may refuse it.",
    "at": [
@@ -21652,7 +22031,7 @@
    "id": "4500b64b3f",
    "text": "Imagine moving a microphone away from a speaker. Listen for the room between the sounds.",
    "at": [
-    "libraries/studios:160 map:hint"
+    "libraries/studios:159 map:hint"
    ],
    "max": 160
   },
@@ -22198,10 +22577,10 @@
    ]
   },
   {
-   "id": "46ae79a849",
-   "text": "Plucked waveguide dissolving into shimmer grains.",
+   "id": "46b03992a0",
+   "text": "family-lab-pair-sampler-envelope-about",
    "at": [
-    "presets/recipes:173 map:about"
+    "instruments/sampler:12 map:about"
    ]
   },
   {
@@ -22898,7 +23277,7 @@
    "id": "490aaf5011",
    "text": "A point drawn along a ridged rail, the ridges passing at the key.",
    "at": [
-    "presets/wild:234 sound(about)"
+    "presets/wild:227 sound(about)"
    ]
   },
   {
@@ -22976,7 +23355,7 @@
    "id": "493f0992e8",
    "text": "Echo room",
    "at": [
-    "libraries/studios:155 map:title"
+    "libraries/studios:154 map:title"
    ],
    "max": 12
   },
@@ -23028,7 +23407,7 @@
    "id": "49a059668c",
    "text": "wrap: the axes are letters x, y and z, not {ch}",
    "at": [
-    "libraries/cube:359 fail"
+    "libraries/cube:381 fail"
    ],
    "vars": [
     "ch"
@@ -23050,10 +23429,18 @@
    ]
   },
   {
+   "id": "49adb0c529",
+   "text": "Ring and Ribbon Gong",
+   "at": [
+    "racks/sb-ondes-gong:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "49b2cf9ade",
    "text": "Far",
    "at": [
-    "libraries/studios:159 map:labels"
+    "libraries/studios:158 map:labels"
    ],
    "max": 14
   },
@@ -23352,7 +23739,7 @@
    "id": "4adfbf902c",
    "text": "A songbird that sings a different phrase every time a key goes down. Every key is another bird: the low ones are owls.",
    "at": [
-    "presets/wild:302 sound(about)"
+    "presets/wild:295 sound(about)"
    ]
   },
   {
@@ -23507,7 +23894,7 @@
    "id": "4b900d9b34",
    "text": "model-lab-decay",
    "at": [
-    "instruments/concert-grand:25 map:label"
+    "instruments/concert-grand:32 map:label"
    ]
   },
   {
@@ -23615,6 +24002,14 @@
    ]
   },
   {
+   "id": "4bccbae4f7",
+   "text": "Singing string speaker forward with gentle ribbon glide.",
+   "at": [
+    "racks/sb-ondes-palme:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4bd8b5622f",
    "text": "Put iv and v between the two homes.",
    "at": [
@@ -23645,6 +24040,17 @@
    "text": "The modeled alto saxophone.",
    "at": [
     "presets/kinds:335 map:about"
+   ]
+  },
+  {
+   "id": "4befd3420a",
+   "text": "family-lab-attack",
+   "at": [
+    "instruments/analog:30 map:label",
+    "instruments/cubic:30 map:label",
+    "instruments/fm:30 map:label",
+    "instruments/sampler:30 map:label",
+    "instruments/voice:30 map:label"
    ]
   },
   {
@@ -24208,6 +24614,14 @@
    ]
   },
   {
+   "id": "4dcffdb9e0",
+   "text": "Plain cone alone with pure triangle register.",
+   "at": [
+    "racks/sb-ondes-flute:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4de8378db4",
    "text": "fitted-lab-pair-panel-speaker-about",
    "at": [
@@ -24442,13 +24856,6 @@
    ]
   },
   {
-   "id": "4ea506ecf5",
-   "text": "Tenor reed and resonant bore.",
-   "at": [
-    "presets/recipes:127 map:about"
-   ]
-  },
-  {
    "id": "4eadbf5316",
    "text": "Sliding ninths: rich chords that float by and resolve nothing.",
    "at": [
@@ -24596,13 +25003,6 @@
     "racks/cabinet-55:9 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "4f4b7d245a",
-   "text": "Slide brass bore, rich warm flare.",
-   "at": [
-    "presets/recipes:21 map:about"
-   ]
   },
   {
    "id": "4f5512576e",
@@ -24787,13 +25187,6 @@
    "max": 180
   },
   {
-   "id": "4fc75338ef",
-   "text": "Simulated alto saxophone.",
-   "at": [
-    "presets/recipes:25 map:about"
-   ]
-  },
-  {
    "id": "4fcdfddc58",
    "text": "fitted-lab-name-picked-bass",
    "at": [
@@ -24959,7 +25352,7 @@
    "id": "5040d3d871",
    "text": "It climbs to the note, and runs down when you let go.",
    "at": [
-    "presets/wild:165 sound(about)"
+    "presets/wild:158 sound(about)"
    ]
   },
   {
@@ -25038,13 +25431,6 @@
     "racks/cricket-reed:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "507bfebb31",
-   "text": "Six overlapping grains with reverse and octave shifts.",
-   "at": [
-    "presets/recipes:95 map:about"
-   ]
   },
   {
    "id": "5083cfa372",
@@ -25355,6 +25741,14 @@
    ]
   },
   {
+   "id": "5152230874",
+   "text": "Voice corner D swelling softly with a slow envelope.",
+   "at": [
+    "racks/sb-vector-choir:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "51549148d2",
    "text": "Now bring back the kick, and silence the bass in the drop.",
    "at": [
@@ -25559,13 +25953,6 @@
     "pictures/monitor-wall:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "520d1a6456",
-   "text": "A modeled vibraphone.",
-   "at": [
-    "presets/programs:171 map:about"
-   ]
   },
   {
    "id": "520d9b5059",
@@ -26483,10 +26870,30 @@
    ]
   },
   {
+   "id": "549a490a9d",
+   "text": "model-lab-grand",
+   "at": [
+    "instruments/concert-grand:9 map:title"
+   ]
+  },
+  {
    "id": "54a3c1f030",
    "text": "IV to I. Many church choirs sing Amen on it, and players call it plagal.",
    "at": [
     "studios/chords-three:14 choosing(recap)"
+   ]
+  },
+  {
+   "id": "54b39071aa",
+   "text": "family-lab-level",
+   "at": [
+    "instruments/analog:36 map:label",
+    "instruments/cubic:36 map:label",
+    "instruments/drums:36 map:label",
+    "instruments/fm:36 map:label",
+    "instruments/rack:36 map:label",
+    "instruments/sampler:36 map:label",
+    "instruments/voice:36 map:label"
    ]
   },
   {
@@ -26502,6 +26909,15 @@
    "text": "TRANSPOSE (octaves); PRESSURE is how hard the key was struck, held while it is down; PULSE fires as it is touched,",
    "at": [
     "libraries/west200:244 @module about"
+   ]
+  },
+  {
+   "id": "54d8ebc230",
+   "text": "family-lab-drive",
+   "at": [
+    "instruments/drums:24 map:label",
+    "instruments/rack:26 map:label",
+    "instruments/voice:24 map:label"
    ]
   },
   {
@@ -26545,6 +26961,13 @@
    "text": "A formant wave cube that turns very slowly.",
    "at": [
     "presets/texture:168 map:about"
+   ]
+  },
+  {
+   "id": "550a4a0f81",
+   "text": "family-lab-name-cubic",
+   "at": [
+    "instruments/cubic:7 map:title"
    ]
   },
   {
@@ -26613,13 +27036,6 @@
    "max": 40
   },
   {
-   "id": "553e922421",
-   "text": "Cutting 6-op FM, warm analog body.",
-   "at": [
-    "presets/recipes:85 map:about"
-   ]
-  },
-  {
    "id": "5545cf5f6b",
    "text": "A splice is the join between two pieces. Listen to the new pair of sounds on either side of it.",
    "at": [
@@ -26670,6 +27086,13 @@
    ]
   },
   {
+   "id": "556848208a",
+   "text": "model-lab-strings-about",
+   "at": [
+    "instruments/concert-grand:13 map:about"
+   ]
+  },
+  {
    "id": "556d621fa1",
    "text": "Find the darkest",
    "at": [
@@ -26698,6 +27121,14 @@
    "at": [
     "studios/melody-jins:11 singing(recap)"
    ]
+  },
+  {
+   "id": "5580e6645f",
+   "text": "Fast snapping contour over a tight resonant low-pass.",
+   "at": [
+    "racks/sb-modular3-pluck:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "558c306eaf",
@@ -26804,6 +27235,14 @@
    ]
   },
   {
+   "id": "55d912aaf5",
+   "text": "3 Oscillator Mono Brass Stab",
+   "at": [
+    "racks/mono3-brass-stab:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "55dc4d57bb",
    "text": "A piano hammer strikes the string once. The sound fades even while you hold the key down. Lower the sustained level to imitate that fade.",
    "at": [
@@ -26861,6 +27300,14 @@
    "at": [
     "scores/chopin-raindrop:25 map:text"
    ]
+  },
+  {
+   "id": "5620c2a141",
+   "text": "Low oscillator pinned into both audio pitches for sweeping alarms.",
+   "at": [
+    "racks/sb-pinmatrix-siren:8 @about"
+   ],
+   "max": 180
   },
   {
    "id": "563339f824",
@@ -27015,6 +27462,14 @@
    "at": [
     "studios/melody-phrase:12 waiting(recap)"
    ]
+  },
+  {
+   "id": "56b282bc23",
+   "text": "All nine drawbars pulled wide with pronounced key click.",
+   "at": [
+    "racks/sb-tonewheel-full:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "56bf379b5e",
@@ -27200,6 +27655,15 @@
    ]
   },
   {
+   "id": "5726e260ed",
+   "text": "family-lab-pair-envelope",
+   "at": [
+    "instruments/analog:12 map:label",
+    "instruments/cubic:12 map:label",
+    "instruments/voice:12 map:label"
+   ]
+  },
+  {
    "id": "5728512e25",
    "text": "Open filter cutoff past 70% on the XY Pad",
    "at": [
@@ -27234,14 +27698,6 @@
    "at": [
     "studios/prod-eq:12 pr_set(goal)"
    ]
-  },
-  {
-   "id": "5747d6c41e",
-   "text": "Breath shapes a neural tone through a wavefolder.",
-   "at": [
-    "instruments/neural-reed-synth:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "574dcf3762",
@@ -27285,6 +27741,14 @@
    "at": [
     "libraries/euro-control:133 att(label)"
    ]
+  },
+  {
+   "id": "5796b36d11",
+   "text": "Airy slow chorus swell opening across wide fifths.",
+   "at": [
+    "racks/sb-chorus6-strings:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "57993d6fb2",
@@ -27367,13 +27831,6 @@
    ]
   },
   {
-   "id": "57db32275b",
-   "text": "Air jet, breath and gentle vibrato.",
-   "at": [
-    "presets/recipes:129 map:about"
-   ]
-  },
-  {
    "id": "57e3d56cbe",
    "text": "What is left when nearly everything is thrown away.",
    "at": [
@@ -27426,10 +27883,10 @@
    ]
   },
   {
-   "id": "5801c010e6",
-   "text": "A modeled cello, bowed.",
+   "id": "58089d6c77",
+   "text": "family-lab-detune",
    "at": [
-    "presets/programs:159 map:about"
+    "instruments/analog:26 map:label"
    ]
   },
   {
@@ -27996,7 +28453,7 @@
    "id": "59e26f0239",
    "text": "Scatter tiny fragments of a recording.",
    "at": [
-    "libraries/studios:165 map:about"
+    "libraries/studios:164 map:about"
    ]
   },
   {
@@ -28350,6 +28807,14 @@
    ]
   },
   {
+   "id": "5b25b13af9",
+   "text": "West Distributor Chime",
+   "at": [
+    "racks/west-distributor-chime:9 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5b27641ea6",
    "text": "Keep tapping the original beat. Count two swells between taps.",
    "at": [
@@ -28371,13 +28836,6 @@
     "theory/overlong:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "5b325b5fa9",
-   "text": "A modeled clav.",
-   "at": [
-    "presets/programs:147 map:about"
-   ]
   },
   {
    "id": "5b355be4aa",
@@ -28441,7 +28899,7 @@
    "id": "5b55b9701f",
    "text": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "at": [
-    "racks/sb-system55:6 @about"
+    "racks/sb-modular3:6 @about"
    ],
    "max": 180
   },
@@ -28546,13 +29004,6 @@
    ]
   },
   {
-   "id": "5b908be6f8",
-   "text": "Punchy FM clav, plucked wire snap.",
-   "at": [
-    "presets/recipes:63 map:about"
-   ]
-  },
-  {
    "id": "5b9170753d",
    "text": "Tap once for each syllable.",
    "at": [
@@ -28586,7 +29037,7 @@
    "id": "5b9b115a58",
    "text": "A clapper between two brass bells, two seconds on and four off. Tap a key for a ting. The bells are tuned to it.",
    "at": [
-    "presets/wild:290 effect(about)"
+    "presets/wild:283 effect(about)"
    ]
   },
   {
@@ -28609,6 +29060,14 @@
    "at": [
     "studios/rhythm-colotomy:12 tapping(ask)"
    ]
+  },
+  {
+   "id": "5bab90c44a",
+   "text": "Three oscillators stacked through a slow heavy trapezoid bed.",
+   "at": [
+    "racks/sb-pinmatrix-drone:8 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5badb848fe",
@@ -28644,6 +29103,14 @@
    "at": [
     "instruments/cello:7 map:title"
    ]
+  },
+  {
+   "id": "5bdd8011fe",
+   "text": "Inharmonic test-tone ratio ringing through a long tape splice.",
+   "at": [
+    "racks/sb-radiophonic-bell:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5be55be9c2",
@@ -28883,6 +29350,14 @@
    "at": [
     "instruments/muted-trumpet:15 map:about"
    ]
+  },
+  {
+   "id": "5ca6ec51db",
+   "text": "4 Corner Vector Bell",
+   "at": [
+    "racks/sb-vector-bell:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5caadaac13",
@@ -30151,6 +30626,13 @@
    ]
   },
   {
+   "id": "607232442a",
+   "text": "family-lab-pair-cubic-plane-about",
+   "at": [
+    "instruments/cubic:11 map:about"
+   ]
+  },
+  {
    "id": "6072adde6d",
    "text": "Major or minor",
    "at": [
@@ -30163,6 +30645,14 @@
    "at": [
     "libraries/gm-bank:647 control(tip)"
    ]
+  },
+  {
+   "id": "607bd3bfcd",
+   "text": "West Distributor Spark",
+   "at": [
+    "racks/west-distributor-spark:9 @title"
+   ],
+   "max": 40
   },
   {
    "id": "60878eac8a",
@@ -30184,6 +30674,14 @@
    "at": [
     "scores/bach-wtc1-prelude-13:15 map:text"
    ]
+  },
+  {
+   "id": "609c539ddf",
+   "text": "Envelope throwing the table sharply across a tight bass pluck.",
+   "at": [
+    "racks/sb-wavetable-sweep-bass:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "609fddf0d6",
@@ -30816,13 +31314,6 @@
    "max": 40
   },
   {
-   "id": "624350b4d1",
-   "text": "A cube of organ waves to move through.",
-   "at": [
-    "presets/programs:183 map:about"
-   ]
-  },
-  {
    "id": "6244893e40",
    "text": "One key plays a major triad on three chip pulses.",
    "at": [
@@ -30849,13 +31340,6 @@
    "text": "Hold G in the bass under I in second inversion and then V. Hear how the upper notes delay the arrival.",
    "at": [
     "courses/harmony:127 card(text)"
-   ]
-  },
-  {
-   "id": "627083546b",
-   "text": "Kalimba tines and modal resonance.",
-   "at": [
-    "presets/recipes:139 map:about"
    ]
   },
   {
@@ -31301,7 +31785,7 @@
    "id": "63ad1b041e",
    "text": "QUARTERLY RESULTS: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
    "at": [
-    "songs/quarterly-results:203 say"
+    "songs/quarterly-results:214 say"
    ],
    "vars": [
     "len(song.sections)",
@@ -31516,7 +32000,7 @@
    "id": "6456c2fe45",
    "text": "model-lab-strike",
    "at": [
-    "instruments/concert-grand:15 map:label"
+    "instruments/concert-grand:22 map:label"
    ]
   },
   {
@@ -31626,7 +32110,7 @@
    "id": "64b29cd7f2",
    "text": "3 Oscillator Modular",
    "at": [
-    "racks/sb-system55:5 @title"
+    "racks/sb-modular3:5 @title"
    ],
    "max": 40
   },
@@ -31931,6 +32415,14 @@
    "max": 40
   },
   {
+   "id": "657be09f92",
+   "text": "Phase Distortion Bell",
+   "at": [
+    "racks/sb-phase-bell:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "657fd8799f",
    "text": "In the west of Bulgaria, two voices sing a second apart and lean on it. They want it to ring like a bell.",
    "at": [
@@ -31950,13 +32442,6 @@
    "text": "Choose the steps and the hits. Then move one hit by hand, so that it is no longer even.",
    "at": [
     "studios/chance-even:17 reaching(ask)"
-   ]
-  },
-  {
-   "id": "6585fcd9e1",
-   "text": "A modeled tine electric piano.",
-   "at": [
-    "presets/programs:135 map:about"
    ]
   },
   {
@@ -31981,6 +32466,14 @@
    "at": [
     "lessons/three:37 say"
    ]
+  },
+  {
+   "id": "658fe90239",
+   "text": "String Ensemble Cello",
+   "at": [
+    "racks/sb-ensemble-cello:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6597b3af59",
@@ -32048,7 +32541,7 @@
    "id": "65bb1b78be",
    "text": "Machine",
    "at": [
-    "libraries/studios:175 map:label",
+    "libraries/studios:174 map:label",
     "loss/machines:7 map:label"
    ],
    "max": 10
@@ -32219,7 +32712,7 @@
    "id": "66449b1687",
    "text": "Dull",
    "at": [
-    "libraries/studios:152 map:labels"
+    "libraries/studios:151 map:labels"
    ],
    "max": 14
   },
@@ -32301,7 +32794,8 @@
    "id": "669c80c634",
    "text": "Pipe organ",
    "at": [
-    "instruments/pipe-organ:1 @title"
+    "instruments/pipe-organ:1 @title",
+    "sounds/reeds:27 map:title"
    ],
    "max": 40
   },
@@ -32372,6 +32866,14 @@
    "at": [
     "studios/melody-desh:18 keeping(ask)"
    ]
+  },
+  {
+   "id": "66e4e74370",
+   "text": "High sine and cosine partials for ringing early-digital hits.",
+   "at": [
+    "racks/sb-sampler-metallic:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "66e5f88da6",
@@ -32586,13 +33088,6 @@
    "max": 140
   },
   {
-   "id": "6793760f11",
-   "text": "A six-operator electric piano with a clear ping.",
-   "at": [
-    "presets/programs:69 map:about"
-   ]
-  },
-  {
    "id": "679ea28618",
    "text": "The Turkish Rast has its third here, near 385. The name and the rows are cousins, and neither is out of tune.",
    "at": [
@@ -32696,7 +33191,7 @@
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
-    "libraries/cube:213 fail"
+    "libraries/cube:235 fail"
    ]
   },
   {
@@ -33039,10 +33534,19 @@
    "max": 40
   },
   {
+   "id": "692ff553ef",
+   "text": "Steady bent sawtooth wave held flat from attack to release.",
+   "at": [
+    "racks/sb-phase-organ:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6931278f96",
    "text": "English horn",
    "at": [
-    "instruments/english-horn:1 @title"
+    "instruments/english-horn:1 @title",
+    "sounds/reeds:52 map:title"
    ],
    "max": 40
   },
@@ -33127,6 +33631,14 @@
    ]
   },
   {
+   "id": "695fa6c5f1",
+   "text": "Deep 16-foot triangles and square through a tight ladder.",
+   "at": [
+    "racks/mono3-sub-bass:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "696141b1c6",
    "text": "This mode is shang. Five notes give five modes: which note is home matters as much as which notes there are.",
    "at": [
@@ -33171,13 +33683,6 @@
    "max": 40
   },
   {
-   "id": "6987f7dd7b",
-   "text": "Eight drifting waves, lush analog bed.",
-   "at": [
-    "presets/recipes:103 map:about"
-   ]
-  },
-  {
    "id": "69882313a8",
    "text": "A muwashshah is a composed song on an old kind of poem. Many have much longer rounds than this one.",
    "at": [
@@ -33212,7 +33717,8 @@
    "id": "6993c5d915",
    "text": "Silverfish",
    "at": [
-    "racks/silverfish:4 @title"
+    "racks/silverfish:4 @title",
+    "sounds/analogue:18 map:title"
    ],
    "max": 40
   },
@@ -33480,6 +33986,14 @@
    ]
   },
   {
+   "id": "6a7c751168",
+   "text": "Pin Matrix Synth Siren",
+   "at": [
+    "racks/sb-pinmatrix-siren:7 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6a80b831eb",
    "text": "Press Show me to open the devices of Bass. While the song plays, hold the Cutoff point on the Filter and move it a long way left and back.",
    "at": [
@@ -33502,13 +34016,6 @@
    "max": 180
   },
   {
-   "id": "6a96c7566e",
-   "text": "Model Grand, warm FM resonance.",
-   "at": [
-    "presets/recipes:57 map:about"
-   ]
-  },
-  {
    "id": "6a97013f11",
    "text": "A genre on wheels",
    "at": [
@@ -33521,6 +34028,14 @@
    "text": "Seven hits over sixteen steps, the standard bell's relative in duple time.",
    "at": [
     "theory/sixteen-bell:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6aa342307e",
+   "text": "Full phase bend opening with a smooth horn-like attack.",
+   "at": [
+    "racks/sb-phase-brass:7 @about"
    ],
    "max": 180
   },
@@ -33645,6 +34160,21 @@
    "max": 40
   },
   {
+   "id": "6ae077cf24",
+   "text": "Bass clarinet",
+   "at": [
+    "sounds/reeds:67 map:title"
+   ]
+  },
+  {
+   "id": "6aeb916e12",
+   "text": "Tonewheel Organ Full",
+   "at": [
+    "racks/sb-tonewheel-full:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6aec355615",
    "text": "The second theme comes twice, first in G and at the end in C. It is the same tune, five semitones higher or seven lower.",
    "at": [
@@ -33664,13 +34194,6 @@
    "text": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends",
    "at": [
     "libraries/hundred:139 @module about"
-   ]
-  },
-  {
-   "id": "6af7573ba9",
-   "text": "A modeled tenor saxophone, alone.",
-   "at": [
-    "presets/programs:33 map:about"
    ]
   },
   {
@@ -33873,20 +34396,6 @@
    ]
   },
   {
-   "id": "6b9faf2efa",
-   "text": "Resonant tom with pitch bend.",
-   "at": [
-    "presets/recipes:37 map:about"
-   ]
-  },
-  {
-   "id": "6bac4f64c7",
-   "text": "3-band metallic crash cymbal tail.",
-   "at": [
-    "presets/recipes:49 map:about"
-   ]
-  },
-  {
    "id": "6bad2c1227",
    "text": "fitted-lab-pair-panel-rubber",
    "at": [
@@ -33965,7 +34474,7 @@
    "id": "6c0797babb",
    "text": "Grains",
    "at": [
-    "libraries/studios:165 map:title"
+    "libraries/studios:164 map:title"
    ],
    "max": 12
   },
@@ -34032,13 +34541,6 @@
    ]
   },
   {
-   "id": "6c47307f45",
-   "text": "Hand-in-bell horn physical model.",
-   "at": [
-    "presets/recipes:23 map:about"
-   ]
-  },
-  {
    "id": "6c473a8c07",
    "text": "fitted-lab-pair-panel-tongue-about",
    "at": [
@@ -34046,13 +34548,6 @@
     "instruments/bandoneon:11 map:about",
     "instruments/harmonica:11 map:about",
     "instruments/harmonium:11 map:about"
-   ]
-  },
-  {
-   "id": "6c4c6f1d56",
-   "text": "6-oscillator shimmering open hi-hat.",
-   "at": [
-    "presets/recipes:47 map:about"
    ]
   },
   {
@@ -34083,6 +34578,14 @@
    "at": [
     "studios/rhythm-swing:14 swinging(ask)"
    ]
+  },
+  {
+   "id": "6c53ece572",
+   "text": "Bright open valve shimmer for high crystalline leads.",
+   "at": [
+    "racks/sb-theremin-glass-air:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6c6d548917",
@@ -34118,6 +34621,13 @@
    "text": "You can change how settled a held note sounds by changing the chord under it. For example, E is the major third of C major and the fifth of A minor, but over F major it adds a major seventh.",
    "at": [
     "studios/melody:44 because(why)"
+   ]
+  },
+  {
+   "id": "6c89f64081",
+   "text": "Advance notice",
+   "at": [
+    "sounds/echo:21 map:title"
    ]
   },
   {
@@ -34162,6 +34672,14 @@
    "at": [
     "libraries/euro-sound:255 @module about"
    ]
+  },
+  {
+   "id": "6cc8d76946",
+   "text": "3 Oscillator Modular Pluck",
+   "at": [
+    "racks/sb-modular3-pluck:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6ccdd134fe",
@@ -34351,7 +34869,7 @@
    "id": "6d6e171e91",
    "text": "mark {name}: each axis 0 to 127, not {v}",
    "at": [
-    "libraries/cube:218 fail"
+    "libraries/cube:240 fail"
    ],
    "vars": [
     "name",
@@ -34690,6 +35208,14 @@
    ]
   },
   {
+   "id": "6ea3ce4f20",
+   "text": "Rounded horn stop anchored by cello with a long tail.",
+   "at": [
+    "racks/sb-ensemble-horn-pad:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6ea3e3f963",
    "text": "Bend",
    "at": [
@@ -34795,6 +35321,32 @@
     "racks/orrery:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6ed7b2f0c2",
+   "text": "Only odd harmonics lit for a hollow wooden tube tone.",
+   "at": [
+    "racks/sb-additive-clarinet:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6ed8acd313",
+   "text": "family-lab-resonance",
+   "at": [
+    "instruments/analog:20 map:label",
+    "instruments/cubic:20 map:label",
+    "instruments/rack:20 map:label",
+    "instruments/sampler:20 map:label",
+    "instruments/voice:20 map:label"
+   ]
+  },
+  {
+   "id": "6edc986676",
+   "text": "family-lab-pair-drums-punch-about",
+   "at": [
+    "instruments/drums:11 map:about"
+   ]
   },
   {
    "id": "6ee37ca88f",
@@ -35061,13 +35613,6 @@
    "text": "Version two",
    "at": [
     "studios/words-flow:14 choice(label)"
-   ]
-  },
-  {
-   "id": "6fa9b261f1",
-   "text": "Wide ensemble, bowed string shimmer.",
-   "at": [
-    "presets/recipes:119 map:about"
    ]
   },
   {
@@ -35341,7 +35886,7 @@
    "id": "7079fbb584",
    "text": "A stamping press for lungs, a mouth to say it with.",
    "at": [
-    "presets/wild:200 sound(about)"
+    "presets/wild:193 sound(about)"
    ]
   },
   {
@@ -35371,7 +35916,7 @@
    "id": "7084445750",
    "text": "Pin Matrix Synth",
    "at": [
-    "racks/sb-vcs3:7 @title"
+    "racks/sb-pinmatrix:7 @title"
    ],
    "max": 40
   },
@@ -35758,6 +36303,36 @@
    ]
   },
   {
+   "id": "719bb7a692",
+   "text": "family-lab-pair-sampler-envelope",
+   "at": [
+    "instruments/sampler:12 map:label"
+   ]
+  },
+  {
+   "id": "71a0c61ee2",
+   "text": "16 Harmonic Additive Organ",
+   "at": [
+    "racks/sb-additive-organ:5 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "71a4444121",
+   "text": "Warm middle wavetable with slow LFO breath sweep.",
+   "at": [
+    "racks/sb-wavetable-choir:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "71a6a1e384",
+   "text": "family-lab-name-analog",
+   "at": [
+    "instruments/analog:7 map:title"
+   ]
+  },
+  {
    "id": "71a6b8852b",
    "text": "Many songs have only verses, and tell a long story to one tune. The refrain is one habit among others.",
    "at": [
@@ -36054,6 +36629,14 @@
    "max": 40
   },
   {
+   "id": "72905491db",
+   "text": "Shape a sung vowel with filtering, drive and converter wear.",
+   "at": [
+    "instruments/voice:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7294c948ab",
    "text": "The organ's soft flute ranks.",
    "at": [
@@ -36111,18 +36694,19 @@
    ]
   },
   {
-   "id": "72d884d122",
-   "text": "Twin shells, snappy HP noise.",
-   "at": [
-    "presets/recipes:33 map:about"
-   ]
-  },
-  {
    "id": "72ddfdc624",
    "text": "C Em G C G C",
    "at": [
     "scores/frere-jacques:15 map:text"
    ]
+  },
+  {
+   "id": "72de1bcb94",
+   "text": "Light-Pen Sampler Chime",
+   "at": [
+    "racks/sb-sampler-chime:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "72ea3a32e2",
@@ -36161,6 +36745,20 @@
    ]
   },
   {
+   "id": "730e5f70b9",
+   "text": "family-lab-start",
+   "at": [
+    "instruments/sampler:24 map:label"
+   ]
+  },
+  {
+   "id": "731009448e",
+   "text": "Melodica",
+   "at": [
+    "sounds/reeds:22 map:title"
+   ]
+  },
+  {
    "id": "73134c83f6",
    "text": "Thirds sound sweet to many of us. The writers of those books did not count them as blending. Singers elsewhere did, and do.",
    "at": [
@@ -36179,13 +36777,6 @@
    "text": "PERFORMANCE & CHIP",
    "at": [
     "studios/synth-drop-lab:23 panel_col(title)"
-   ]
-  },
-  {
-   "id": "731a37a577",
-   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Press the bass note, then Remove.",
-   "at": [
-    "tutorials/drop:51 map:ask"
    ]
   },
   {
@@ -36419,13 +37010,6 @@
    "text": "In, and out, and in.",
    "at": [
     "presets/drones:25 map:about"
-   ]
-  },
-  {
-   "id": "740501fad1",
-   "text": "Trumpet with a phase-distorted edge.",
-   "at": [
-    "presets/recipes:125 map:about"
    ]
   },
   {
@@ -36764,6 +37348,18 @@
    ]
   },
   {
+   "id": "753021ccdb",
+   "text": "family-lab-cutoff",
+   "at": [
+    "instruments/analog:18 map:label",
+    "instruments/cubic:18 map:label",
+    "instruments/drums:20 map:label",
+    "instruments/rack:18 map:label",
+    "instruments/sampler:18 map:label",
+    "instruments/voice:18 map:label"
+   ]
+  },
+  {
    "id": "7538a38c3d",
    "text": "Pull Drums Threshold down to between −39 and −27 dB. Every hit that rises above that line is turned down.",
    "at": [
@@ -36846,7 +37442,7 @@
    "id": "758350fc51",
    "text": "A blast, then the street answers it, and sometimes the bullet glances off a stone. Low keys are cannons.",
    "at": [
-    "presets/wild:278 effect(about)"
+    "presets/wild:271 effect(about)"
    ]
   },
   {
@@ -36968,7 +37564,7 @@
    "id": "75cc7df967",
    "text": "Play a sound and listen for its fragments.",
    "at": [
-    "libraries/studios:166 map:play"
+    "libraries/studios:165 map:play"
    ],
    "max": 80
   },
@@ -37005,7 +37601,7 @@
    "id": "76065175ca",
    "text": "Long grains",
    "at": [
-    "libraries/studios:169 map:labels"
+    "libraries/studios:168 map:labels"
    ],
    "max": 14
   },
@@ -37065,6 +37661,13 @@
    "text": "Make another",
    "at": [
     "libraries/genre-ears:93 step(goal)"
+   ]
+  },
+  {
+   "id": "764ea13126",
+   "text": "model-lab-strings",
+   "at": [
+    "instruments/concert-grand:13 map:label"
    ]
   },
   {
@@ -37262,13 +37865,6 @@
    ]
   },
   {
-   "id": "76bec7b008",
-   "text": "Nylon Guitar morphing into folded low-pass gate.",
-   "at": [
-    "presets/recipes:165 map:about"
-   ]
-  },
-  {
    "id": "76bf947064",
    "text": "This is a balafon, from Mali and Guinea. Bring back its buzz.",
    "at": [
@@ -37388,6 +37984,13 @@
    "max": 180
   },
   {
+   "id": "772b672560",
+   "text": "family-lab-pair-fm-voice",
+   "at": [
+    "instruments/fm:11 map:label"
+   ]
+  },
+  {
    "id": "7732634add",
    "text": "Struck bright, and falling to a hum.",
    "at": [
@@ -37502,13 +38105,6 @@
    "max": 180
   },
   {
-   "id": "777b8f998f",
-   "text": "A modeled reed electric piano.",
-   "at": [
-    "presets/programs:141 map:about"
-   ]
-  },
-  {
    "id": "778046e445",
    "text": "A low warm pad, glowing through the first machine's filter.",
    "at": [
@@ -37572,6 +38168,14 @@
     "wipes/327-matrix-diamonds:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "779615d013",
+   "text": "3 Oscillator Modular Drone",
+   "at": [
+    "racks/sb-modular3-drone:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "779c2bd1a1",
@@ -37841,13 +38445,6 @@
    ]
   },
   {
-   "id": "78a10ddcbb",
-   "text": "A cube of piano waves to move through.",
-   "at": [
-    "presets/programs:195 map:about"
-   ]
-  },
-  {
    "id": "78a6b41fb1",
    "text": "EURO CHASER",
    "at": [
@@ -37960,6 +38557,13 @@
     "theory/hungarian-minor:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "7903093899",
+   "text": "family-lab-pair-drums-tone-about",
+   "at": [
+    "instruments/drums:10 map:about"
+   ]
   },
   {
    "id": "790bff099f",
@@ -38208,7 +38812,7 @@
    "id": "79b3695142",
    "text": "Four beats a turn out of the chimney.",
    "at": [
-    "presets/wild:180 sound(about)"
+    "presets/wild:173 sound(about)"
    ]
   },
   {
@@ -38231,7 +38835,7 @@
    "id": "79c7d5b6dc",
    "text": "Tape Keyboard",
    "at": [
-    "racks/sb-mellotron:6 @title"
+    "racks/sb-tapekeys:6 @title"
    ],
    "max": 40
   },
@@ -38268,6 +38872,14 @@
    ]
   },
   {
+   "id": "79d1b0d1b9",
+   "text": "16 Harmonic Additive Flute",
+   "at": [
+    "racks/sb-additive-flute:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "79d7b885e4",
    "text": "An iris opens from the centre. Raise 189 to reveal the corners sooner.",
    "at": [
@@ -38279,7 +38891,7 @@
    "id": "79ddf41aab",
    "text": "A plate reverb imitates a vibrating metal sheet. How long does the last hit hang in the air?",
    "at": [
-    "libraries/studios:163 map:hint"
+    "libraries/studios:162 map:hint"
    ],
    "max": 160
   },
@@ -38376,6 +38988,13 @@
    "max": 40
   },
   {
+   "id": "7a6a134f0a",
+   "text": "Stellate 85",
+   "at": [
+    "sounds/digital:20 map:title"
+   ]
+  },
+  {
    "id": "7a6a1fcdb8",
    "text": "This is our own small piece in the manner of the Aka, the Baka and the Mbuti, who sing in many parts, men and women and children.",
    "at": [
@@ -38418,6 +39037,13 @@
     "theory/third-tone:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "7aa963d496",
+   "text": "family-lab-name-drums",
+   "at": [
+    "instruments/drums:7 map:title"
+   ]
   },
   {
    "id": "7aaec55a90",
@@ -38519,6 +39145,14 @@
    "max": 40
   },
   {
+   "id": "7b115b397b",
+   "text": "High metallic sidebands shifted sharply down into the spring.",
+   "at": [
+    "racks/sb-radiophonic-glass-echo:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7b13af11d3",
    "text": "A shimmer",
    "at": [
@@ -38592,11 +39226,27 @@
    ]
   },
   {
+   "id": "7b5422f496",
+   "text": "16 Harmonic Additive Bright",
+   "at": [
+    "racks/sb-additive-bright-saw:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7b5d00b025",
    "text": "The quick change",
    "at": [
     "studios/chords-twelve:16 filling(goal)"
    ]
+  },
+  {
+   "id": "7b5da3b205",
+   "text": "All three tape tracks stacked with extra capstan flutter.",
+   "at": [
+    "racks/sb-tapekeys-full-tape:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7b6098191a",
@@ -38666,6 +39316,13 @@
    "text": "Listen for the teslim, the tune that comes back four times, and for how each player gets to the same notes by another road",
    "at": [
     "genres/ottoman:5 map:about"
+   ]
+  },
+  {
+   "id": "7b98d172b2",
+   "text": "family-lab-feedback",
+   "at": [
+    "instruments/fm:20 map:label"
    ]
   },
   {
@@ -38849,20 +39506,6 @@
    ]
   },
   {
-   "id": "7c3fbcbe46",
-   "text": "5-stage wavefold pluck, PD phase edge.",
-   "at": [
-    "presets/recipes:157 map:about"
-   ]
-  },
-  {
-   "id": "7c4152f457",
-   "text": "Morph between a neural tone, a choir, grains and a pad.",
-   "at": [
-    "presets/programs:39 map:about"
-   ]
-  },
-  {
    "id": "7c4f4d3d94",
    "text": "This is C in just tuning. Play D.",
    "at": [
@@ -39031,7 +39674,7 @@
    "id": "7cce58a5fe",
    "text": "6 Voice + Chorus",
    "at": [
-    "racks/sb-juno60:6 @title"
+    "racks/sb-chorus6:6 @title"
    ],
    "max": 40
   },
@@ -39206,6 +39849,14 @@
    "max": 40
   },
   {
+   "id": "7d43f421c2",
+   "text": "6 Voice + Chorus Strings",
+   "at": [
+    "racks/sb-chorus6-strings:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7d4496dc57",
    "text": "Now raise it to between 375 and 395 cents.",
    "at": [
@@ -39246,6 +39897,13 @@
    "text": "fitted-lab-pair-panel-bottle-about",
    "at": [
     "instruments/blown-bottle:11 map:about"
+   ]
+  },
+  {
+   "id": "7d622f66d0",
+   "text": "family-lab-cube-y",
+   "at": [
+    "instruments/cubic:26 map:label"
    ]
   },
   {
@@ -39316,13 +39974,6 @@
    ]
   },
   {
-   "id": "7d8c08e7f1",
-   "text": "A tonewheel organ on its low drawbars.",
-   "at": [
-    "presets/programs:129 map:about"
-   ]
-  },
-  {
    "id": "7d8c455277",
    "text": "Share it out",
    "at": [
@@ -39335,6 +39986,14 @@
    "at": [
     "libraries/euro-tools:544 @module about"
    ]
+  },
+  {
+   "id": "7d968dad81",
+   "text": "Track C choir tape solo through a softened tape head.",
+   "at": [
+    "racks/sb-tapekeys-choir:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7d96ef92c4",
@@ -39517,7 +40176,7 @@
    "id": "7e2bc4b709",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not {slice(str(mover), 0, 30)}",
    "at": [
-    "libraries/cube:537 fail"
+    "libraries/cube:559 fail"
    ],
    "vars": [
     "slice(str(mover), 0, 30)"
@@ -39819,13 +40478,6 @@
    "max": 180
   },
   {
-   "id": "7f07228144",
-   "text": "A modeled flute.",
-   "at": [
-    "presets/programs:165 map:about"
-   ]
-  },
-  {
    "id": "7f156c170c",
    "text": "The phrase is over in half the time. Listen for the shorter ring after each drum hit.",
    "at": [
@@ -39841,6 +40493,14 @@
    "max": 180
   },
   {
+   "id": "7f1e0374da",
+   "text": "3 Oscillator Mono Funk Bass",
+   "at": [
+    "racks/mono3-funk-bass:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7f29257ad8",
    "text": "The other way",
    "at": [
@@ -39854,6 +40514,14 @@
    "at": [
     "libraries/west200-control:329 @module about"
    ]
+  },
+  {
+   "id": "7f3b77346e",
+   "text": "String Ensemble Shimmer",
+   "at": [
+    "racks/sb-ensemble-shimmer:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7f3bb0d610",
@@ -39880,7 +40548,7 @@
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
-    "libraries/cube:480 fail"
+    "libraries/cube:502 fail"
    ]
   },
   {
@@ -39963,6 +40631,14 @@
     "racks/promenade-bathing:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "7fac28a0be",
+   "text": "Low foundation topped by the sparkling 1-foot wheel and warm grit.",
+   "at": [
+    "racks/sb-tonewheel-gospel:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7fbba03362",
@@ -40104,13 +40780,6 @@
    "text": "Time here is a circle within a circle, and each gong keeps one of them.",
    "at": [
     "studios/rhythm-colotomy:19 keeping(recap)"
-   ]
-  },
-  {
-   "id": "7fecdbe731",
-   "text": "Lush vocal choir, Singer's Formant ring.",
-   "at": [
-    "presets/recipes:153 map:about"
    ]
   },
   {
@@ -40387,6 +41056,13 @@
    ]
   },
   {
+   "id": "812212308f",
+   "text": "family-lab-pair-fm-tone",
+   "at": [
+    "instruments/fm:10 map:label"
+   ]
+  },
+  {
    "id": "8138d827e7",
    "text": "Phrygian: a minor scale with a low second.",
    "at": [
@@ -40431,6 +41107,14 @@
    "at": [
     "lessons/one:62 say"
    ]
+  },
+  {
+   "id": "8167418100",
+   "text": "6 Operator FM Marimba",
+   "at": [
+    "racks/sb-fm6-marimba:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "816df32f74",
@@ -40519,13 +41203,6 @@
    "text": "Put number 5 in and out four times. Then listen for it in the whole.",
    "at": [
     "studios/sound-partials:17 switching(ask)"
-   ]
-  },
-  {
-   "id": "81beeea436",
-   "text": "Horn section with a warm bell.",
-   "at": [
-    "presets/recipes:123 map:about"
    ]
   },
   {
@@ -41002,13 +41679,6 @@
    ]
   },
   {
-   "id": "836d0241e5",
-   "text": "Lyric singing dissolving into grains.",
-   "at": [
-    "presets/recipes:151 map:about"
-   ]
-  },
-  {
    "id": "836edcfa0f",
    "text": "Let it fall",
    "at": [
@@ -41056,13 +41726,6 @@
    "text": "Sixteen beats in four parts of four. Each beat is a matra, and each part a vibhag.",
    "at": [
     "studios/rhythm-tintal:11 tapping(recap)"
-   ]
-  },
-  {
-   "id": "83998604e5",
-   "text": "Formant choir tract, shimmering cloud tail.",
-   "at": [
-    "presets/recipes:99 map:about"
    ]
   },
   {
@@ -41131,6 +41794,14 @@
    "at": [
     "scores/chopin-prelude-24:14 map:text"
    ]
+  },
+  {
+   "id": "83de57c4bd",
+   "text": "Slow whistling sample clock with coarse four-bit crunch.",
+   "at": [
+    "racks/sb-sampler-lofi-clock:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "83e27b6147",
@@ -41351,26 +42022,12 @@
    ]
   },
   {
-   "id": "84c2bfed02",
-   "text": "Fingered electric bass, magnetic pickup.",
-   "at": [
-    "presets/recipes:15 map:about"
-   ]
-  },
-  {
    "id": "84d9413f78",
    "text": "Basement Rain",
    "at": [
     "racks/basement-rain:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "84e501a924",
-   "text": "A resonant, sliding bass line.",
-   "at": [
-    "presets/programs:63 map:about"
-   ]
   },
   {
    "id": "84edbee4e0",
@@ -41822,6 +42479,14 @@
    "max": 40
   },
   {
+   "id": "864476fd04",
+   "text": "String Ensemble Horn Pad",
+   "at": [
+    "racks/sb-ensemble-horn-pad:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8647fa3232",
    "text": "open one.",
    "at": [
@@ -41875,6 +42540,14 @@
    "text": "Let a bar ring while the motor moves the vanes under it.",
    "at": [
     "instruments/vibraphone:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "86782adbfd",
+   "text": "Spaced high partials ringing over a long gentle decay.",
+   "at": [
+    "racks/sb-additive-bell:6 @about"
    ],
    "max": 180
   },
@@ -42201,7 +42874,7 @@
    "id": "87865fe77e",
    "text": "A digital wavetable scanned by an LFO and an envelope, into an analog filter.",
    "at": [
-    "racks/sb-ppg:6 @about"
+    "racks/sb-wavetable:6 @about"
    ],
    "max": 180
   },
@@ -42481,13 +43154,6 @@
    "text": "GHOST NOTES",
    "at": [
     "courses/drums:81 phase(title)"
-   ]
-  },
-  {
-   "id": "8868a38293",
-   "text": "Nylon strings and soundboard.",
-   "at": [
-    "presets/recipes:105 map:about"
    ]
   },
   {
@@ -42833,14 +43499,6 @@
    ]
   },
   {
-   "id": "89a8310c50",
-   "text": "A neural choir over plucked strings.",
-   "at": [
-    "instruments/glass-choir-pluck:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "89a96b151f",
    "text": "The name means the Indian cycle. The usul is Turkish.",
    "at": [
@@ -42882,7 +43540,7 @@
    "id": "89c47b1080",
    "text": "A crack a long way off: the high notes come first, then the lake's own.",
    "at": [
-    "presets/wild:219 sound(about)"
+    "presets/wild:212 sound(about)"
    ]
   },
   {
@@ -42922,6 +43580,14 @@
    "at": [
     "courses/bass:164 task(text)"
    ]
+  },
+  {
+   "id": "89f0ac5058",
+   "text": "Raise brightness and feedback for metallic overtones, then stretch the operator envelopes with time.",
+   "at": [
+    "instruments/fm:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "89f78ee63e",
@@ -43174,6 +43840,13 @@
    "max": 40
   },
   {
+   "id": "8ac181fcc9",
+   "text": "Tenor saxophone",
+   "at": [
+    "sounds/reeds:42 map:title"
+   ]
+  },
+  {
    "id": "8ac46d50a8",
    "text": "G C G G C Cmaj7",
    "at": [
@@ -43231,10 +43904,25 @@
    ]
   },
   {
+   "id": "8ae3563508",
+   "text": "4 Corner Vector Choir",
+   "at": [
+    "racks/sb-vector-choir:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8ae6cea9d2",
    "text": "Make both notes on Ga wait.",
    "at": [
     "studios/melody-bhupali:12 waiting(ask)"
+   ]
+  },
+  {
+   "id": "8ae8b9e406",
+   "text": "Drone lab",
+   "at": [
+    "sounds/analogue:23 map:title"
    ]
   },
   {
@@ -43374,6 +44062,14 @@
    ]
   },
   {
+   "id": "8b47df1e5c",
+   "text": "Hollow odd-harmonic drawn wave behind a gentle low-pass.",
+   "at": [
+    "racks/sb-sampler-choir-wave:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8b491a9f88",
    "text": "Zoom %",
    "at": [
@@ -43461,6 +44157,14 @@
    "at": [
     "libraries/euro-sources:59 att(label)"
    ]
+  },
+  {
+   "id": "8ba47f5e89",
+   "text": "High sample clock with crisp octave and harmonic partials.",
+   "at": [
+    "racks/sb-sampler-chime:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8ba90fd07f",
@@ -43604,7 +44308,7 @@
    "id": "8bf7124b3e",
    "text": "Two dozen people who have decided to clap together, on the beat.",
    "at": [
-    "presets/wild:287 effect(about)"
+    "presets/wild:280 effect(about)"
    ]
   },
   {
@@ -43612,6 +44316,13 @@
    "text": "Tap FIFTH > or press D — smooth voice-leading keeps the chord in a tight register.",
    "at": [
     "studios/chord-compass:75 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "8c0435c86a",
+   "text": "model-lab-body",
+   "at": [
+    "instruments/concert-grand:14 map:label"
    ]
   },
   {
@@ -43634,6 +44345,14 @@
    "text": "Steps, leaps and the way home, with five notes",
    "at": [
     "studios/melody-up-and-down:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "8c1ec79f3a",
+   "text": "Ring modulation routed straight out beside a dark filtered voice.",
+   "at": [
+    "racks/sb-pinmatrix-bells:8 @about"
    ],
    "max": 180
   },
@@ -43956,13 +44675,6 @@
    ]
   },
   {
-   "id": "8d372d634c",
-   "text": "Punchy swept saturated club kick.",
-   "at": [
-    "presets/recipes:31 map:about"
-   ]
-  },
-  {
    "id": "8d37e35ca7",
    "text": "Let the first line end on V. Let the second end on I.",
    "at": [
@@ -44106,6 +44818,14 @@
    ]
   },
   {
+   "id": "8d753d888e",
+   "text": "Punchy resonant saw line with a crisp noise transient.",
+   "at": [
+    "racks/mono3-funk-bass:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8d7e85e7fa",
    "text": "Bellwether Wreck",
    "at": [
@@ -44131,7 +44851,7 @@
    "id": "8d87070201",
    "text": "Bright",
    "at": [
-    "libraries/studios:152 map:labels",
+    "libraries/studios:151 map:labels",
     "studios/sound-scope:17 one_way(label)"
    ],
    "max": 14
@@ -44518,10 +45238,18 @@
    ]
   },
   {
+   "id": "8ec8f210ca",
+   "text": "6 Operator FM Bass",
+   "at": [
+    "racks/sb-fm6-bass:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8ed6c9b960",
    "text": "FM4: no ratio {d.ratio} in its table",
    "at": [
-    "libraries/fm:84 fail"
+    "libraries/fm:102 fail"
    ],
    "vars": [
     "d.ratio"
@@ -44532,13 +45260,6 @@
    "text": "The singer wants it higher",
    "at": [
     "studios/writing-chart:15 moved(goal)"
-   ]
-  },
-  {
-   "id": "8ee502942d",
-   "text": "Singing formant tract scattered into 6-grain halo.",
-   "at": [
-    "presets/recipes:171 map:about"
    ]
   },
   {
@@ -44853,7 +45574,8 @@
    "id": "8ff770a290",
    "text": "Bassoon",
    "at": [
-    "instruments/bassoon:1 @title"
+    "instruments/bassoon:1 @title",
+    "sounds/reeds:57 map:title"
    ],
    "max": 40
   },
@@ -45068,18 +45790,19 @@
    "max": 180
   },
   {
-   "id": "907930866e",
-   "text": "6-op electric piano sparkling into reverse grains.",
-   "at": [
-    "presets/recipes:169 map:about"
-   ]
-  },
-  {
    "id": "907ba52c21",
    "text": "The 960 sequential controller: eight stages, three rows of a knob each (A1 to C8, octaves into a FREQ input), RATE",
    "at": [
     "libraries/cabinet-sequence:46 @module about"
    ]
+  },
+  {
+   "id": "907dc0977b",
+   "text": "Theremin Cantabile",
+   "at": [
+    "racks/sb-theremin-cantabile:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "90812974b2",
@@ -45093,7 +45816,8 @@
    "id": "908be497bb",
    "text": "Sextant",
    "at": [
-    "racks/sextant:4 @title"
+    "racks/sextant:4 @title",
+    "sounds/digital:26 map:title"
    ],
    "max": 40
   },
@@ -45365,6 +46089,13 @@
    ]
   },
   {
+   "id": "917aab4d76",
+   "text": "family-lab-bright",
+   "at": [
+    "instruments/fm:18 map:label"
+   ]
+  },
+  {
    "id": "917ae402e9",
    "text": "Strings on a deep bowl, no frets.",
    "at": [
@@ -45543,9 +46274,16 @@
    "id": "92127096cb",
    "text": "Tiny grains",
    "at": [
-    "libraries/studios:169 map:labels"
+    "libraries/studios:168 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "9214d6c71c",
+   "text": "ACID B",
+   "at": [
+    "studios/acid:13 part(label)"
+   ]
   },
   {
    "id": "92164af430",
@@ -45761,7 +46499,7 @@
    "id": "92afdf9fa5",
    "text": "This tape passes through three copies. Listen for the edges of drum hits getting softer.",
    "at": [
-    "libraries/studios:153 map:hint"
+    "libraries/studios:152 map:hint"
    ],
    "max": 160
   },
@@ -45919,14 +46657,6 @@
    "max": 180
   },
   {
-   "id": "9321a79541",
-   "text": "Neural Reed Synth",
-   "at": [
-    "instruments/neural-reed-synth:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "933558c474",
    "text": "Let a second player follow",
    "at": [
@@ -45984,6 +46714,14 @@
    "at": [
     "studios/sound-difference:20 comparing(ask)"
    ]
+  },
+  {
+   "id": "935e53ec74",
+   "text": "Wavetable + Filter Glass Bell",
+   "at": [
+    "racks/sb-wavetable-glass-bell:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9371c595be",
@@ -46391,7 +47129,7 @@
    "id": "94a75171d7",
    "text": "The same throat, enormous and slow.",
    "at": [
-    "presets/wild:146 sound(about)"
+    "presets/wild:139 sound(about)"
    ]
   },
   {
@@ -46439,7 +47177,7 @@
    "id": "94d2dd95b5",
    "text": "Hold a key and it sings: flourishes round the note, never twice the same.",
    "at": [
-    "presets/wild:126 sound(about)"
+    "presets/wild:119 sound(about)"
    ]
   },
   {
@@ -47246,13 +47984,6 @@
    ]
   },
   {
-   "id": "9720a541e7",
-   "text": "A modeled brass section, not blown hard.",
-   "at": [
-    "presets/programs:27 map:about"
-   ]
-  },
-  {
    "id": "9723519758",
    "text": "gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.)",
    "at": [
@@ -47475,7 +48206,7 @@
    "id": "97da6e148d",
    "text": "A motif said three times, then another.",
    "at": [
-    "presets/wild:131 sound(about)"
+    "presets/wild:124 sound(about)"
    ]
   },
   {
@@ -47617,13 +48348,6 @@
     "theory/au-clair-de-la-lune:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9839f923fa",
-   "text": "Lips, mouthpiece, bore & brass bell.",
-   "at": [
-    "presets/recipes:19 map:about"
-   ]
   },
   {
    "id": "983a6e18f1",
@@ -48070,7 +48794,7 @@
    "id": "9976570597",
    "text": "A stamping press on the beat: valve, ram, the ringing rail.",
    "at": [
-    "presets/wild:170 sound(about)"
+    "presets/wild:163 sound(about)"
    ]
   },
   {
@@ -48210,6 +48934,14 @@
    ]
   },
   {
+   "id": "99efb8d761",
+   "text": "Theremin Glass Air",
+   "at": [
+    "racks/sb-theremin-glass-air:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9a124e01f1",
    "text": "Short threads: nothing lasts to the next hole.",
    "at": [
@@ -48305,17 +49037,10 @@
    ]
   },
   {
-   "id": "9a50839258",
-   "text": "Vibraphone bars with FM overtones.",
-   "at": [
-    "presets/recipes:137 map:about"
-   ]
-  },
-  {
    "id": "9a5380cf94",
    "text": "model-lab-stretch",
    "at": [
-    "instruments/concert-grand:33 map:label"
+    "instruments/concert-grand:40 map:label"
    ]
   },
   {
@@ -48362,6 +49087,21 @@
     "instruments/supersaw-board:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9a6e519e60",
+   "text": "Laugh track",
+   "at": [
+    "sounds/modulation:15 map:title"
+   ]
+  },
+  {
+   "id": "9a6ea94cbd",
+   "text": "Three-oscillator bloom swelling open through the ladder.",
+   "at": [
+    "racks/sb-modular3-brass:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9a6eb17130",
@@ -48522,6 +49262,14 @@
    "max": 180
   },
   {
+   "id": "9ad175b785",
+   "text": "Rich feedback-heavy index driving bright brassy chords.",
+   "at": [
+    "racks/sb-fm6-brass:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9ad5300091",
    "text": "Four on the floor",
    "at": [
@@ -48609,6 +49357,14 @@
    ]
   },
   {
+   "id": "9b0203980b",
+   "text": "3 Oscillator Mono Sub Bass",
+   "at": [
+    "racks/mono3-sub-bass:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9b02f829a9",
    "text": "Brass tongues and the player's mouth.",
    "at": [
@@ -48616,10 +49372,24 @@
    ]
   },
   {
+   "id": "9b036e2be3",
+   "text": "family-lab-pair-fm-voice-about",
+   "at": [
+    "instruments/fm:11 map:about"
+   ]
+  },
+  {
    "id": "9b09e1ed98",
    "text": "Raise Bus glue to between 18 and 42%. When a drum hits, everything else dips slightly with it.",
    "at": [
     "studios/prod-master:13 pr_set(ask)"
+   ]
+  },
+  {
+   "id": "9b15765a3a",
+   "text": "family-lab-time",
+   "at": [
+    "instruments/fm:32 map:label"
    ]
   },
   {
@@ -48989,6 +49759,14 @@
    "max": 40
   },
   {
+   "id": "9c47eb7680",
+   "text": "Round low sine voice with slow aerial glide.",
+   "at": [
+    "racks/sb-theremin-cello:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9c4d2c39d0",
    "text": "EURO WAVE CLOUD",
    "at": [
@@ -49120,6 +49898,13 @@
    ]
   },
   {
+   "id": "9cf9d5cf39",
+   "text": "Contrabassoon",
+   "at": [
+    "sounds/reeds:62 map:title"
+   ]
+  },
+  {
    "id": "9cfb2e07dc",
    "text": "The top voice colours the chord. Many barbershop songs hold the last note while the others move.",
    "at": [
@@ -49167,6 +49952,13 @@
    "text": "Room left at the top keeps loud moments clean. When every fader is high, the limiter at the end has to squash the whole mix.",
    "at": [
     "studios/prod-gain:12 pr_set(recap)"
+   ]
+  },
+  {
+   "id": "9d1b1ed165",
+   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Select the bass note. Press Backspace on a keyboard or tap Remove on a touch screen.",
+   "at": [
+    "tutorials/drop:51 map:ask"
    ]
   },
   {
@@ -49240,7 +50032,7 @@
    "id": "9d51fc3fc0",
    "text": "Four tape heads play the same sound. Can you hear the echoes alternate left and right?",
    "at": [
-    "libraries/studios:147 map:hint"
+    "libraries/studios:146 map:hint"
    ],
    "max": 160
   },
@@ -49323,10 +50115,18 @@
    "max": 180
   },
   {
+   "id": "9d86290c28",
+   "text": "Tape Keyboard Choir",
+   "at": [
+    "racks/sb-tapekeys-choir:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9d87779216",
    "text": "Wow is the slow pitch drift of uneven tape speed. Listen for it on a long sound.",
    "at": [
-    "libraries/studios:150 map:hint"
+    "libraries/studios:149 map:hint"
    ],
    "max": 160
   },
@@ -49749,6 +50549,13 @@
    "max": 40
   },
   {
+   "id": "9f25427ba1",
+   "text": "family-lab-name-sampler",
+   "at": [
+    "instruments/sampler:7 map:title"
+   ]
+  },
+  {
    "id": "9f2e588473",
    "text": "The fixed filter of the smaller cabinets: eight bands, a low pass at 250 Hz, six band passes half an octave apart,",
    "at": [
@@ -49798,8 +50605,10 @@
    "id": "9f5251e865",
    "text": "Wave cube",
    "at": [
+    "instruments/cubic:1 @title",
     "libraries/step-compose:435 map:label",
-    "racks/wave-cube:4 @title"
+    "racks/wave-cube:4 @title",
+    "sounds/digital:15 map:title"
    ],
    "max": 40
   },
@@ -50036,6 +50845,14 @@
    "at": [
     "studios/rhythm-pulse:14 speeding(ask)"
    ]
+  },
+  {
+   "id": "a01a442010",
+   "text": "Gentle phase bend with ring shimmer and a slow release.",
+   "at": [
+    "racks/sb-phase-glass:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a01f73b38f",
@@ -50328,7 +51145,7 @@
    "id": "a0f4e014b2",
    "text": "play_on: LFO 1 to LFO 4",
    "at": [
-    "libraries/cube:189 fail"
+    "libraries/cube:211 fail"
    ]
   },
   {
@@ -50399,6 +51216,14 @@
    "at": [
     "studios/melody-gusheh:15 gracing(recap)"
    ]
+  },
+  {
+   "id": "a120726188",
+   "text": "West Distributor Tide",
+   "at": [
+    "racks/west-distributor-tide:9 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a124904f26",
@@ -50679,13 +51504,6 @@
    ]
   },
   {
-   "id": "a21ef7b2e0",
-   "text": "Plucked acoustic double bass, box.",
-   "at": [
-    "presets/recipes:17 map:about"
-   ]
-  },
-  {
    "id": "a22b17a013",
    "text": "A hard, flat bass that stays as long as the key.",
    "at": [
@@ -50720,13 +51538,6 @@
    "text": "Reshape a phrase in time, pitch, order and shape.",
    "at": [
     "panels/transforms:1 header"
-   ]
-  },
-  {
-   "id": "a23803f85c",
-   "text": "Koto strings and a sitar bridge.",
-   "at": [
-    "presets/recipes:113 map:about"
    ]
   },
   {
@@ -50992,6 +51803,14 @@
    ]
   },
   {
+   "id": "a32bf17861",
+   "text": "Trim the start into the recording, dial in converter wear, and shape the filter and release tail.",
+   "at": [
+    "instruments/sampler:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a3375f9971",
    "text": "A full middle voice from G2 to E4. Type words or hold an aw.",
    "at": [
@@ -51158,17 +51977,10 @@
    "id": "a3c564e1fd",
    "text": "by_lfo: LFO 1 to 4, not {n}",
    "at": [
-    "libraries/cube:450 fail"
+    "libraries/cube:472 fail"
    ],
    "vars": [
     "n"
-   ]
-  },
-  {
-   "id": "a3c8c4ab7c",
-   "text": "4-voice harmonized choir singing lyrics.",
-   "at": [
-    "presets/recipes:147 map:about"
    ]
   },
   {
@@ -51259,14 +52071,6 @@
    "text": "Bowed, with the second line seven thousandths behind and swaying: strings, in the manner of 1975.",
    "at": [
     "racks/brigade-ensemble:5 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "a42bd21fca",
-   "text": "Turn Morph to blend two learned tones.",
-   "at": [
-    "instruments/neural-morph:2 @about"
    ],
    "max": 180
   },
@@ -51447,17 +52251,10 @@
    "max": 180
   },
   {
-   "id": "a4c058c8de",
-   "text": "One plain voice: the place to start from.",
-   "at": [
-    "presets/programs:9 map:about"
-   ]
-  },
-  {
    "id": "a4c4f30cff",
    "text": "Put a sound in a room, or on a sheet of metal.",
    "at": [
-    "libraries/studios:155 map:about"
+    "libraries/studios:154 map:about"
    ]
   },
   {
@@ -51859,7 +52656,7 @@
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
-    "libraries/cube:405 fail"
+    "libraries/cube:427 fail"
    ]
   },
   {
@@ -51970,6 +52767,14 @@
    "at": [
     "instruments/flugelhorn:7 map:title"
    ]
+  },
+  {
+   "id": "a62ada8f6e",
+   "text": "Tonewheel Organ Jazz",
+   "at": [
+    "racks/sb-tonewheel-jazz:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a6314b5573",
@@ -52119,10 +52924,25 @@
    "max": 40
   },
   {
+   "id": "a6907b2631",
+   "text": "Resonant three-oscillator stack tuned wide for bold lines.",
+   "at": [
+    "racks/sb-modular3-lead:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a69520d860",
    "text": "A throat that buzzes, and a mouth that chooses what comes through.",
    "at": [
     "sounds/voices:5 map:about"
+   ]
+  },
+  {
+   "id": "a69cae55c3",
+   "text": "Alto saxophone",
+   "at": [
+    "sounds/reeds:37 map:title"
    ]
   },
   {
@@ -52184,7 +53004,7 @@
    "id": "a6cf0f3ed6",
    "text": "model-lab-stiffness",
    "at": [
-    "instruments/concert-grand:19 map:label"
+    "instruments/concert-grand:26 map:label"
    ]
   },
   {
@@ -52316,6 +53136,14 @@
    ]
   },
   {
+   "id": "a738c635d6",
+   "text": "6 Voice + Chorus Sub Bass",
+   "at": [
+    "racks/sb-chorus6-sub-bass:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a74141e3ef",
    "text": "Mend the tone",
    "at": [
@@ -52438,6 +53266,17 @@
    "text": "A pause leaves space for another part. Listen for what fills it when the players come back.",
    "at": [
     "libraries/genre-ears:71 step(recap)"
+   ]
+  },
+  {
+   "id": "a784b1fa31",
+   "text": "family-lab-pair-tone",
+   "at": [
+    "instruments/analog:10 map:label",
+    "instruments/cubic:10 map:label",
+    "instruments/rack:10 map:label",
+    "instruments/sampler:10 map:label",
+    "instruments/voice:10 map:label"
    ]
   },
   {
@@ -53125,6 +53964,13 @@
    ]
   },
   {
+   "id": "a9b5860b03",
+   "text": "FM6 db must be 0 or 1",
+   "at": [
+    "libraries/fm:81 fail"
+   ]
+  },
+  {
    "id": "a9bdc3c9ef",
    "text": "Struck metal, from a filter bent by an oscillator.",
    "at": [
@@ -53173,7 +54019,7 @@
    "id": "a9e83f4349",
    "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
    "at": [
-    "libraries/universal-gm:524 control(tip)"
+    "libraries/universal-gm:527 control(tip)"
    ]
   },
   {
@@ -53392,6 +54238,14 @@
     "pictures/kaleidoscope:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "aa8afdf920",
+   "text": "3 Oscillator Mono Lead",
+   "at": [
+    "racks/mono3-screaming-lead:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "aa8e889296",
@@ -53712,6 +54566,14 @@
    ]
   },
   {
+   "id": "abe071297f",
+   "text": "Ring and Ribbon Cello",
+   "at": [
+    "racks/sb-ondes-cello:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "abe630ad5e",
    "text": "From below",
    "at": [
@@ -53995,6 +54857,14 @@
    ]
   },
   {
+   "id": "accd90576a",
+   "text": "Inharmonic ratios ringing hard and long with crisp FM sparkle.",
+   "at": [
+    "racks/sb-fm6-bell:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "accf3daf87",
    "text": "at GATE 1 or GATE 2. Out: ENV 1, ENV 2.",
    "at": [
@@ -54211,6 +55081,14 @@
    ]
   },
   {
+   "id": "ad7eac7116",
+   "text": "Upper violin and viola stops swelling softly into the chorus.",
+   "at": [
+    "racks/sb-ensemble-shimmer:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ad87e12887",
    "text": "Choose Ketawang. Count the kenong strokes.",
    "at": [
@@ -54281,6 +55159,17 @@
    "at": [
     "instruments/cello:32 map:label",
     "instruments/violin:32 map:label"
+   ]
+  },
+  {
+   "id": "adb53ac99a",
+   "text": "family-lab-decay",
+   "at": [
+    "instruments/analog:32 map:label",
+    "instruments/cubic:32 map:label",
+    "instruments/drums:32 map:label",
+    "instruments/rack:32 map:label",
+    "instruments/voice:32 map:label"
    ]
   },
   {
@@ -54446,7 +55335,7 @@
    "id": "ae50c6f2ce",
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
-    "libraries/cube:326 fail"
+    "libraries/cube:348 fail"
    ]
   },
   {
@@ -54546,6 +55435,14 @@
    "at": [
     "lines/lofi:3 song.line text="
    ]
+  },
+  {
+   "id": "aea08399fc",
+   "text": "Track B string tape solo with gentle capstan wander.",
+   "at": [
+    "racks/sb-tapekeys-strings:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "aec3584a8c",
@@ -54876,6 +55773,14 @@
    ]
   },
   {
+   "id": "af92577ea3",
+   "text": "Sawtooth corner A pushed hard into a sweeping four-pole filter.",
+   "at": [
+    "racks/sb-vector-brass:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "af93a50bc6",
    "text": "Moving to another jins",
    "at": [
@@ -54900,13 +55805,6 @@
    ]
   },
   {
-   "id": "afa5bf8de1",
-   "text": "Ladder filter cutoff",
-   "at": [
-    "instruments/neural-reed-synth:16 control(tip)"
-   ]
-  },
-  {
    "id": "afaaa80771",
    "text": "Segah: home is on a koron.",
    "at": [
@@ -54926,7 +55824,7 @@
    "id": "afb25933d5",
    "text": "Send tracks to four loops and listen as each copy changes.",
    "at": [
-    "libraries/studios:172 map:about"
+    "libraries/studios:171 map:about"
    ]
   },
   {
@@ -54971,6 +55869,14 @@
    "text": "A chord of four through one gate: every new key lets them all in again.",
    "at": [
     "racks/turnstile:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "afe5b542e2",
+   "text": "Tight fundamental wave plucked hard through a low filter.",
+   "at": [
+    "racks/sb-sampler-bass:6 @about"
    ],
    "max": 180
   },
@@ -55166,7 +56072,7 @@
    "id": "b0927f94fd",
    "text": "model-lab-lid",
    "at": [
-    "instruments/concert-grand:31 map:label"
+    "instruments/concert-grand:38 map:label"
    ]
   },
   {
@@ -55180,7 +56086,7 @@
    "id": "b099d8154b",
    "text": "Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping",
    "at": [
-    "libraries/universal-gm:526 control(tip)"
+    "libraries/universal-gm:529 control(tip)"
    ]
   },
   {
@@ -55205,6 +56111,14 @@
    "text": "Turnstile Glide",
    "at": [
     "racks/turnstile-glide:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "b0a26d8da3",
+   "text": "Light-Pen Sampler Bass",
+   "at": [
+    "racks/sb-sampler-bass:5 @title"
    ],
    "max": 40
   },
@@ -55284,6 +56198,14 @@
    ]
   },
   {
+   "id": "b0f5df4ae0",
+   "text": "Radiophonic Bench Ghost Reel",
+   "at": [
+    "racks/sb-radiophonic-ghost-reel:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b0f9cc9ca5",
    "text": "The great gong",
    "at": [
@@ -55319,6 +56241,14 @@
    ]
   },
   {
+   "id": "b113bc6611",
+   "text": "Light-Pen Sampler Choir",
+   "at": [
+    "racks/sb-sampler-choir-wave:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b12000e274",
    "text": "Vallotti",
    "at": [
@@ -55344,7 +56274,7 @@
    "id": "b12b3b8df8",
    "text": "Short, steep waves on stones, which rattle as the water pulls them back.",
    "at": [
-    "presets/wild:272 effect(about)"
+    "presets/wild:265 effect(about)"
    ]
   },
   {
@@ -55378,6 +56308,14 @@
     "studios/form-drop:11 tapping_starts(goal)",
     "studios/chords-two-five:11 arriving(goal)"
    ]
+  },
+  {
+   "id": "b14fa6a0e2",
+   "text": "Ring and Ribbon Cathedral",
+   "at": [
+    "racks/sb-ondes-cathedral:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b15136f5ac",
@@ -55509,7 +56447,14 @@
    "id": "b1b8799624",
    "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
-    "libraries/universal-gm:523 control(tip)"
+    "libraries/universal-gm:526 control(tip)"
+   ]
+  },
+  {
+   "id": "b1bafc4cbf",
+   "text": "family-lab-shape",
+   "at": [
+    "instruments/rack:24 map:label"
    ]
   },
   {
@@ -55646,7 +56591,7 @@
    "id": "b278cda3e4",
    "text": "axis: \"x\", \"y\" or \"z\", not {which}",
    "at": [
-    "libraries/cube:442 fail"
+    "libraries/cube:464 fail"
    ],
    "vars": [
     "which"
@@ -55870,13 +56815,6 @@
    ]
   },
   {
-   "id": "b347a83dd4",
-   "text": "A modeled classical guitar.",
-   "at": [
-    "presets/programs:21 map:about"
-   ]
-  },
-  {
    "id": "b34affd80f",
    "text": "A new step every beat, and nobody knows who is leading.",
    "at": [
@@ -55900,6 +56838,14 @@
    "max": 40
   },
   {
+   "id": "b362c613e4",
+   "text": "Close beating sine waves with delicate upward frequency drift.",
+   "at": [
+    "racks/sb-radiophonic-beacon:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b363515753",
    "text": "Follow the whistle",
    "at": [
@@ -55918,7 +56864,7 @@
    "id": "b3832040cc",
    "text": "Wandering",
    "at": [
-    "libraries/studios:149 map:labels"
+    "libraries/studios:148 map:labels"
    ],
    "max": 14
   },
@@ -56199,13 +57145,6 @@
    ]
   },
   {
-   "id": "b467b67999",
-   "text": "Tenor lyric lead singer.",
-   "at": [
-    "presets/recipes:145 map:about"
-   ]
-  },
-  {
    "id": "b46a68fdaf",
    "text": "Draw a climb",
    "at": [
@@ -56348,6 +57287,13 @@
    ]
   },
   {
+   "id": "b4d5cecbee",
+   "text": "FM6 wave must be an integer from 1 to 9",
+   "at": [
+    "libraries/fm:76 fail"
+   ]
+  },
+  {
    "id": "b4edb108f9",
    "text": "ONE NOTE",
    "at": [
@@ -56414,13 +57360,6 @@
    "text": "Try ending on D, F♯ or A. Each fits a D major chord, the chord on the fifth note of the G major scale. That ending can sound unfinished.",
    "at": [
     "tutorials/minuet:61 map:why"
-   ]
-  },
-  {
-   "id": "b523aa74e7",
-   "text": "Singers in harmony with a long room round them.",
-   "at": [
-    "presets/programs:15 map:about"
    ]
   },
   {
@@ -56531,6 +57470,14 @@
     "theory/pelog-lima:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b5716ff1b8",
+   "text": "Ring modulator pinned straight to the filter while osc 3 bends pitch.",
+   "at": [
+    "racks/sb-pinmatrix-sci-fi:8 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b580996869",
@@ -56714,18 +57661,19 @@
    ]
   },
   {
-   "id": "b5ffcc84bd",
-   "text": "Detuned saws whose filter opens like brass.",
-   "at": [
-    "presets/programs:51 map:about"
-   ]
-  },
-  {
    "id": "b601e5b9a7",
    "text": "A taqsim has no beat. Its player makes it up, and shows the notes of the maqam.",
    "at": [
     "studios/form-wasla:13 layering(recap)"
    ]
+  },
+  {
+   "id": "b607e42948",
+   "text": "Gentle spectral roll-off leaving the top harmonics crisp.",
+   "at": [
+    "racks/sb-additive-bright-saw:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b6133faf28",
@@ -57065,6 +58013,15 @@
    ],
    "vars": [
     "song.micro[-1].cost"
+   ]
+  },
+  {
+   "id": "b713a406c3",
+   "text": "family-lab-age",
+   "at": [
+    "instruments/drums:26 map:label",
+    "instruments/sampler:26 map:label",
+    "instruments/voice:26 map:label"
    ]
   },
   {
@@ -57526,13 +58483,6 @@
    ]
   },
   {
-   "id": "b88ceb7c13",
-   "text": "Upright bass with an FM pluck.",
-   "at": [
-    "presets/recipes:75 map:about"
-   ]
-  },
-  {
    "id": "b895bc6ad1",
    "text": "Down to the bottom of the pool: the kick falls two octaves and stays there.",
    "at": [
@@ -57545,6 +58495,14 @@
    "at": [
     "libraries/west200:139 @module about"
    ]
+  },
+  {
+   "id": "b8a77b71dc",
+   "text": "Low sub-harmonic ratio drifting through a slow splice envelope.",
+   "at": [
+    "racks/sb-radiophonic-ghost-reel:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b8aac6b8eb",
@@ -57580,13 +58538,6 @@
    "text": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR.",
    "at": [
     "libraries/east:198 @module about"
-   ]
-  },
-  {
-   "id": "b8c246d199",
-   "text": "A low saw through a ladder filter.",
-   "at": [
-    "presets/programs:45 map:about"
    ]
   },
   {
@@ -57969,11 +58920,26 @@
    ]
   },
   {
+   "id": "b9f1edcb69",
+   "text": "family-lab-pair-rack-time-about",
+   "at": [
+    "instruments/rack:12 map:about"
+   ]
+  },
+  {
    "id": "b9f5c02c88",
    "text": "GAP",
    "at": [
     "libraries/euro-tools:413 pot(label)"
    ]
+  },
+  {
+   "id": "b9f7801b59",
+   "text": "Pin Matrix Synth Bells",
+   "at": [
+    "racks/sb-pinmatrix-bells:7 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ba07843228",
@@ -58109,8 +59075,7 @@
    "id": "ba4f64fad8",
    "text": "A large pipe organ.",
    "at": [
-    "presets/registrations:63 single(about)",
-    "presets/programs:117 map:about"
+    "presets/registrations:63 single(about)"
    ]
   },
   {
@@ -58276,6 +59241,13 @@
    "max": 180
   },
   {
+   "id": "bb152516b5",
+   "text": "family-lab-pair-voice-about",
+   "at": [
+    "instruments/voice:11 map:about"
+   ]
+  },
+  {
    "id": "bb25ac519a",
    "text": "Straight eighths, dry and quick, at 126.",
    "at": [
@@ -58424,6 +59396,14 @@
    ]
   },
   {
+   "id": "bb76e714d8",
+   "text": "Move across X, Y and Z through the wave cube while shaping the filter and decay.",
+   "at": [
+    "instruments/cubic:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bb7c64cb9e",
    "text": "Finger bass",
    "at": [
@@ -58528,6 +59508,14 @@
    "at": [
     "presets/kinds:260 map:about"
    ]
+  },
+  {
+   "id": "bb8d55722b",
+   "text": "6 Voice + Chorus Pad",
+   "at": [
+    "racks/sb-chorus6-pad:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "bb8e1cac70",
@@ -58664,7 +59652,7 @@
    "id": "bbf03dbe16",
    "text": "drive: play the cube first: play_on({c.name}, \"A\")",
    "at": [
-    "libraries/cube:475 fail"
+    "libraries/cube:497 fail"
    ],
    "vars": [
     "c.name"
@@ -58748,21 +59736,6 @@
    "at": [
     "studios/voices-georgia:16 writing(recap)"
    ]
-  },
-  {
-   "id": "bc2b128094",
-   "text": "Bridged-T sub kick with pitch drop & click.",
-   "at": [
-    "presets/recipes:29 map:about"
-   ]
-  },
-  {
-   "id": "bc2d71878e",
-   "text": "Field Case Droid",
-   "at": [
-    "racks/field-case-droid:4 @title"
-   ],
-   "max": 40
   },
   {
    "id": "bc2db06f6f",
@@ -59048,6 +60021,14 @@
    ]
   },
   {
+   "id": "bcfe69a0fb",
+   "text": "Phase Distortion Brass",
+   "at": [
+    "racks/sb-phase-brass:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bcff09d94a",
    "text": "Four squares in fifths, clipped at the barrier.",
    "at": [
@@ -59077,6 +60058,14 @@
    ]
   },
   {
+   "id": "bd2e2a0461",
+   "text": "4 Corner Vector Hollow",
+   "at": [
+    "racks/sb-vector-hollow:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bd2e9d8ad8",
    "text": "MATRIX BRASS: {song.micro[-1].cost} cycles",
    "at": [
@@ -59092,6 +60081,14 @@
    "at": [
     "studios/pitch-sevens:15 choosing(goal)"
    ]
+  },
+  {
+   "id": "bd33126913",
+   "text": "Hard-driven valve harmonics with tight singing vibrato.",
+   "at": [
+    "racks/sb-theremin-brass-glow:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bd3e877d65",
@@ -59250,6 +60247,14 @@
    ]
   },
   {
+   "id": "bdcb40fb67",
+   "text": "Low cello and dark horn stops for warm sustaining beds.",
+   "at": [
+    "racks/sb-ensemble-cello:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bdcbe37678",
    "text": "Four squares make a beat, so each bar takes twelve squares. There are four bars in the clip.",
    "at": [
@@ -59319,6 +60324,14 @@
    "at": [
     "libraries/transform-lanes:73 map:title"
    ]
+  },
+  {
+   "id": "be189f8683",
+   "text": "Drum machine",
+   "at": [
+    "instruments/drums:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "be2933d911",
@@ -59446,13 +60459,6 @@
    ]
   },
   {
-   "id": "bea33eb888",
-   "text": "Simulated tenor saxophone.",
-   "at": [
-    "presets/recipes:27 map:about"
-   ]
-  },
-  {
    "id": "bea70dda98",
    "text": "c4@4 d4@2 eb4@2 d4@2 c4@2 b3@2 c4@6 | g4@4 f4@2 eb4@4 d4@2 b3@2 c4@6 | c4@6! d4@2 eb4@8 d4@3 c4@1 b3@4 c4@8 -@2 g4@6! ab4@2 g4@4 f4@2 eb4@4 d4@1 c4@3 | eb4@6 d4@2 c4@4 d4@4 | eb4@4 f4@4 d4@8 | g4@6 f4@2 eb4@4 f4@4 | d4@4 b3@4 c4@8 | c4@2 c4@2 d4@2 eb4@2 d4@2 c4@2 b3@4 | f4@2 eb4@2 d4@2 c4@2 d4@2 b3@2 c4@4 | f4@2 eb4@2 d4@2 c4@2 d4@2 b3@2 c4@4",
    "at": [
@@ -59472,13 +60478,6 @@
    "text": "Use the drums as your reference again. The lead should be easy to hum along with, even over the louder hits.",
    "at": [
     "studios/mix:25 because(why)"
-   ]
-  },
-  {
-   "id": "beae263cea",
-   "text": "A piano whose strings are a crowd: they take up the note and hold it when it has gone.",
-   "at": [
-    "presets/wild:105 sound(about)"
    ]
   },
   {
@@ -59663,13 +60662,6 @@
    ]
   },
   {
-   "id": "bf3bdc08aa",
-   "text": "Punchy 6-op stack, analog low weight.",
-   "at": [
-    "presets/recipes:71 map:about"
-   ]
-  },
-  {
    "id": "bf3c1b66d7",
    "text": "Place this small amber globe over a dark scene. Try Screen to let the picture show through the grid.",
    "at": [
@@ -59709,6 +60701,13 @@
     "theory/markov:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bf5ba7c16b",
+   "text": "family-lab-pair-rack-time",
+   "at": [
+    "instruments/rack:12 map:label"
+   ]
   },
   {
    "id": "bf65ca9ee9",
@@ -59769,13 +60768,6 @@
     "wipes/02-down:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "bf962f7a00",
-   "text": "Choir breath shimmer",
-   "at": [
-    "instruments/glass-choir-pluck:18 control(tip)"
-   ]
   },
   {
    "id": "bf96c44bfc",
@@ -59950,7 +60942,7 @@
    "id": "c009e90f18",
    "text": "Three bells on one blast, on the key.",
    "at": [
-    "presets/wild:185 sound(about)"
+    "presets/wild:178 sound(about)"
    ]
   },
   {
@@ -60643,6 +61635,19 @@
    ]
   },
   {
+   "id": "c28c463240",
+   "text": "family-lab-tune",
+   "at": [
+    "instruments/analog:38 map:label",
+    "instruments/cubic:38 map:label",
+    "instruments/drums:38 map:label",
+    "instruments/fm:38 map:label",
+    "instruments/rack:38 map:label",
+    "instruments/sampler:38 map:label",
+    "instruments/voice:38 map:label"
+   ]
+  },
+  {
    "id": "c2908d5fee",
    "text": "Play four chord tones per bar. Begin on the root and include the third.",
    "at": [
@@ -60824,13 +61829,6 @@
    ]
   },
   {
-   "id": "c2f90c5028",
-   "text": "Wide detuned saw stack.",
-   "at": [
-    "presets/recipes:81 map:about"
-   ]
-  },
-  {
    "id": "c3031cbcfb",
    "text": "Nyog cag: two players take every other note of one line.",
    "at": [
@@ -60910,6 +61908,13 @@
    ]
   },
   {
+   "id": "c34ef8c517",
+   "text": "family-lab-metal",
+   "at": [
+    "instruments/fm:24 map:label"
+   ]
+  },
+  {
    "id": "c35e6020d5",
    "text": "A long narrow bore with the hand a little way into the bell.",
    "at": [
@@ -60945,6 +61950,14 @@
    "text": "Orrery Comet",
    "at": [
     "racks/orrery-comet:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c38f57ec4d",
+   "text": "Theremin Brass Glow",
+   "at": [
+    "racks/sb-theremin-brass-glow:5 @title"
    ],
    "max": 40
   },
@@ -61042,13 +62055,6 @@
    ]
   },
   {
-   "id": "c3da432296",
-   "text": "Concert harp and plucked string.",
-   "at": [
-    "presets/recipes:111 map:about"
-   ]
-  },
-  {
    "id": "c3de645433",
    "text": "Walnut Drizzle",
    "at": [
@@ -61124,7 +62130,7 @@
    "id": "c4235f1c03",
    "text": "Change playback speed, pitch and tape wear.",
    "at": [
-    "libraries/studios:142 map:about"
+    "libraries/studios:141 map:about"
    ]
   },
   {
@@ -61449,7 +62455,7 @@
    "id": "c51c55b719",
    "text": "Tape",
    "at": [
-    "libraries/studios:142 map:title",
+    "libraries/studios:141 map:title",
     "loss/tape:2 @title",
     "studios/tape:1 @title"
    ],
@@ -61776,6 +62782,13 @@
    "max": 40
   },
   {
+   "id": "c6145119d2",
+   "text": "family-lab-cube-x",
+   "at": [
+    "instruments/cubic:24 map:label"
+   ]
+  },
+  {
    "id": "c618bfbc3c",
    "text": "Change a hit in the copy. Tap an empty step to add one or a lit step to take one away.",
    "at": [
@@ -61826,6 +62839,14 @@
    "text": "Concert grand",
    "at": [
     "instruments/concert-grand:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c645c435eb",
+   "text": "West Distributor Orbit",
+   "at": [
+    "racks/west-distributor-orbit:9 @title"
    ],
    "max": 40
   },
@@ -61941,7 +62962,7 @@
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
-    "libraries/cube:175 fail"
+    "libraries/cube:197 fail"
    ]
   },
   {
@@ -62603,6 +63624,14 @@
    ]
   },
   {
+   "id": "c89b9406ae",
+   "text": "Radiophonic Bench Bell",
+   "at": [
+    "racks/sb-radiophonic-bell:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c8a1f63839",
    "text": "One key runs through a minor seventh chord too fast to count.",
    "at": [
@@ -62818,6 +63847,14 @@
    "text": "Worn to nothing",
    "at": [
     "room/worn-to-nothing:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "c93d9920da",
+   "text": "Tonewheel Organ Sub Ballad",
+   "at": [
+    "racks/sb-tonewheel-sub-ballad:6 @title"
    ],
    "max": 40
   },
@@ -63314,6 +64351,14 @@
    ]
   },
   {
+   "id": "ca7bfc8ba3",
+   "text": "Slow singing vibrato and warm valve tone on a gliding melody.",
+   "at": [
+    "racks/sb-theremin-cantabile:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ca808a2617",
    "text": "Clav",
    "at": [
@@ -63416,13 +64461,6 @@
    ]
   },
   {
-   "id": "cae63ee0e0",
-   "text": "Folded percussion and a bongo body.",
-   "at": [
-    "presets/recipes:155 map:about"
-   ]
-  },
-  {
    "id": "cae6f14930",
    "text": "EURO ONE TO MANY",
    "at": [
@@ -63437,6 +64475,14 @@
    ]
   },
   {
+   "id": "caf8da93e2",
+   "text": "Radiophonic Bench Beacon",
+   "at": [
+    "racks/sb-radiophonic-beacon:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "cb01235ae8",
    "text": "The complex oscillator: a modulation oscillator (MOD RATIO times the key) pushes the principal oscillator's pitch",
    "at": [
@@ -63449,6 +64495,14 @@
    "at": [
     "studios/rhythm-three-two:14 twohands(goal)"
    ]
+  },
+  {
+   "id": "cb074dde51",
+   "text": "Octave harmonics stacked strongly for a clear pipe chorus.",
+   "at": [
+    "racks/sb-additive-organ:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "cb0eb9816e",
@@ -63816,7 +64870,7 @@
    "id": "cc44d2de50",
    "text": "drive: none stops a whole cube's path; take a route off on MOD",
    "at": [
-    "libraries/cube:492 fail"
+    "libraries/cube:514 fail"
    ]
   },
   {
@@ -63888,6 +64942,14 @@
    ]
   },
   {
+   "id": "cc96328b67",
+   "text": "4 Corner Vector Crystal",
+   "at": [
+    "racks/sb-vector-crystal:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "cc97d375a1",
    "text": "Head ×2",
    "at": [
@@ -63926,6 +64988,14 @@
    ]
   },
   {
+   "id": "ccb4000df1",
+   "text": "Sweep cutoff and resonance first, then shape the modular voice and its envelope across the eight main controls.",
+   "at": [
+    "instruments/rack:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ccb9809b07",
    "text": "A quick cut swaps one drum pattern for the other in an instant. Take eight beats to let the listener pick up B’s rhythm while A is still audible. Aim for the middle of the fader as the second bar starts.",
    "at": [
@@ -63960,7 +65030,7 @@
    "text": "LFO",
    "at": [
     "libraries/east:213 @module",
-    "libraries/studios:176 map:label"
+    "libraries/studios:175 map:label"
    ],
    "max": 10
   },
@@ -64089,6 +65159,13 @@
    ]
   },
   {
+   "id": "cd5bfbb45c",
+   "text": "model-lab-hammers",
+   "at": [
+    "instruments/concert-grand:12 map:label"
+   ]
+  },
+  {
    "id": "cd64f3d5ab",
    "text": "It was there all the time. Hermann von Helmholtz taught people to hear partials this way in 1863, by giving the ear a hint first.",
    "at": [
@@ -64181,6 +65258,14 @@
    "at": [
     "tutorials/acid:53 map:goal"
    ]
+  },
+  {
+   "id": "cdb6197bfb",
+   "text": "Light-Pen Sampler Metallic",
+   "at": [
+    "racks/sb-sampler-metallic:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "cdbaa0d2a5",
@@ -64345,7 +65430,7 @@
    "id": "ce254e1ea6",
    "text": "model-lab-hardness",
    "at": [
-    "instruments/concert-grand:13 map:label"
+    "instruments/concert-grand:20 map:label"
    ]
   },
   {
@@ -64655,6 +65740,19 @@
    ]
   },
   {
+   "id": "cf1a5cbbc2",
+   "text": "family-lab-pair-output",
+   "at": [
+    "instruments/analog:13 map:label",
+    "instruments/cubic:13 map:label",
+    "instruments/drums:13 map:label",
+    "instruments/fm:13 map:label",
+    "instruments/rack:13 map:label",
+    "instruments/sampler:13 map:label",
+    "instruments/voice:13 map:label"
+   ]
+  },
+  {
    "id": "cf1b431694",
    "text": "touched. PRESSURE is how high on it the finger lies, and moves as the finger slides; PULSE is a short one as it is touched,",
    "at": [
@@ -64743,10 +65841,25 @@
    ]
   },
   {
+   "id": "cf614a7b14",
+   "text": "Breathy filtered noise and wandering overtones leading the room.",
+   "at": [
+    "racks/west-distributor-wind:10 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "cf61a00f39",
    "text": "path: no places in it",
    "at": [
     "libraries/cube-paths:99 fail"
+   ]
+  },
+  {
+   "id": "cf6933feae",
+   "text": "family-lab-name-voice",
+   "at": [
+    "instruments/voice:7 map:title"
    ]
   },
   {
@@ -64841,6 +65954,14 @@
    "text": "Rearrange a drum break, add two bass parts and switch to half-time",
    "at": [
     "studios/drum-and-bass:3 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "cfb6e31eef",
+   "text": "Dark singing timbre with wide ribbon vibrato in the low register.",
+   "at": [
+    "racks/sb-ondes-cello:7 @about"
    ],
    "max": 180
   },
@@ -64990,13 +66111,6 @@
    "text": "e1@4 g1@4 b1@4 ab1@4 | a1@4 c2@4 e2@4 c#2@4 | d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 e2@4 g2@4 bb1@4 | a1@4 c2@4 e2@4 c#2@4 | d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 f1@4",
    "at": [
     "theory/chain-of-sevenths:12 map:text"
-   ]
-  },
-  {
-   "id": "d01b400489",
-   "text": "Robotic lyric vocoder voice.",
-   "at": [
-    "presets/recipes:149 map:about"
    ]
   },
   {
@@ -65200,13 +66314,6 @@
    ]
   },
   {
-   "id": "d09d819791",
-   "text": "Soprano lyric/phoneme singing voice.",
-   "at": [
-    "presets/recipes:143 map:about"
-   ]
-  },
-  {
    "id": "d0a331d6ea",
    "text": "The partials of a recorded choir.",
    "at": [
@@ -65231,7 +66338,7 @@
    "id": "d0af83a532",
    "text": "A cosine read by a bent clock, two lines of it.",
    "at": [
-    "racks/sb-cz101:7 @about"
+    "racks/sb-phase:7 @about"
    ],
    "max": 180
   },
@@ -65316,6 +66423,14 @@
    ]
   },
   {
+   "id": "d10607280c",
+   "text": "Slow heavy sub cluster rolling through a dark ladder.",
+   "at": [
+    "racks/sb-modular3-drone:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d10bfe8b22",
    "text": "Carlos beta: even steps of 64 cents that never reach an octave.",
    "at": [
@@ -65396,6 +66511,14 @@
    "at": [
     "mangles/cascade:5 about"
    ]
+  },
+  {
+   "id": "d158c5c34e",
+   "text": "Ring and Ribbon Palme",
+   "at": [
+    "racks/sb-ondes-palme:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d1591cc6a4",
@@ -65497,6 +66620,13 @@
    "text": "Dm A Dm Gm A F A7 Bb Gm A Dm A Dm Gm A F A7 Bb E A Dm",
    "at": [
     "scores/schumann-op68-09:15 map:text"
+   ]
+  },
+  {
+   "id": "d1cf4b184e",
+   "text": "ACID A",
+   "at": [
+    "studios/acid:13 part(label)"
    ]
   },
   {
@@ -65619,7 +66749,7 @@
    "id": "d21af3f2c6",
    "text": "Long gaps",
    "at": [
-    "libraries/studios:146 map:labels"
+    "libraries/studios:145 map:labels"
    ],
    "max": 14
   },
@@ -65706,13 +66836,6 @@
    "text": "the model shapes its own decay: three pairs, two of them in octaves",
    "at": [
     "presets/guitar:542 plucked(about)"
-   ]
-  },
-  {
-   "id": "d281065bc3",
-   "text": "Pressure brightens it, slide folds a third wave in.",
-   "at": [
-    "presets/touch:43 map:about"
    ]
   },
   {
@@ -65886,7 +67009,7 @@
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
-    "libraries/cube:559 fail"
+    "libraries/cube:581 fail"
    ]
   },
   {
@@ -66029,6 +67152,20 @@
    "max": 180
   },
   {
+   "id": "d39a213bcb",
+   "text": "Baritone saxophone",
+   "at": [
+    "sounds/reeds:47 map:title"
+   ]
+  },
+  {
+   "id": "d39ff0d649",
+   "text": "Single reed",
+   "at": [
+    "sounds/reeds:12 map:title"
+   ]
+  },
+  {
    "id": "d3a480c1e8",
    "text": "Stamp an arrangement filter sweep (3+ points)",
    "at": [
@@ -66057,6 +67194,13 @@
    ],
    "vars": [
     "ch"
+   ]
+  },
+  {
+   "id": "d3b4232f53",
+   "text": "family-lab-tone",
+   "at": [
+    "instruments/drums:18 map:label"
    ]
   },
   {
@@ -66340,7 +67484,7 @@
    "id": "d4ac68169d",
    "text": "Lightning heard from the other end of the Earth, again and again.",
    "at": [
-    "presets/wild:229 sound(about)"
+    "presets/wild:222 sound(about)"
    ]
   },
   {
@@ -66429,7 +67573,7 @@
    "id": "d4c9e56a13",
    "text": "Play a short sound, then stop.",
    "at": [
-    "libraries/studios:156 map:play"
+    "libraries/studios:155 map:play"
    ],
    "max": 80
   },
@@ -66468,6 +67612,14 @@
     "pictures/title:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d4ec82eb06",
+   "text": "String Ensemble Full",
+   "at": [
+    "racks/sb-ensemble-full:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d502de43b4",
@@ -66600,6 +67752,14 @@
    "at": [
     "scores/bach-wtc2-fugue-12:14 map:text"
    ]
+  },
+  {
+   "id": "d574aeabfa",
+   "text": "Full ring multiplication with low modulator and bright frequency shift.",
+   "at": [
+    "racks/sb-radiophonic-ring-voice:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d5783e059c",
@@ -66804,13 +67964,6 @@
     "racks/brigade-upright:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "d5ee0ce613",
-   "text": "Sub kick morphing into wavefolder.",
-   "at": [
-    "presets/recipes:53 map:about"
-   ]
   },
   {
    "id": "d5efdd3cbe",
@@ -67050,13 +68203,6 @@
    ]
   },
   {
-   "id": "d6cfcd3dcd",
-   "text": "Two waves that cancel into a hollow tone.",
-   "at": [
-    "presets/programs:87 map:about"
-   ]
-  },
-  {
    "id": "d6d04cfa17",
    "text": "Slit",
    "at": [
@@ -67069,13 +68215,6 @@
    "text": "Start at the top, and come down one at a time.",
    "at": [
     "studios/melody-up-and-down:12 singing(ask)"
-   ]
-  },
-  {
-   "id": "d6dd61b953",
-   "text": "6-oscillator metallic closed hi-hat.",
-   "at": [
-    "presets/recipes:45 map:about"
    ]
   },
   {
@@ -67362,7 +68501,7 @@
    "id": "d7f227e63e",
    "text": "A disc sings when it is pressed: slide changes its note, pressure warps it.",
    "at": [
-    "presets/wild:190 sound(about)"
+    "presets/wild:183 sound(about)"
    ]
   },
   {
@@ -67417,6 +68556,13 @@
    ]
   },
   {
+   "id": "d80b4ed19f",
+   "text": "family-lab-pair-voice",
+   "at": [
+    "instruments/voice:11 map:label"
+   ]
+  },
+  {
    "id": "d80cbe419d",
    "text": "Choose Pelog.",
    "at": [
@@ -67435,6 +68581,13 @@
    "text": "Bb F F Bb F7 Bb F7 Bb Cm Bb F",
    "at": [
     "scores/clementi-op42-31:15 map:text"
+   ]
+  },
+  {
+   "id": "d8216cc524",
+   "text": "family-lab-pair-drums-time",
+   "at": [
+    "instruments/drums:12 map:label"
    ]
   },
   {
@@ -67514,19 +68667,20 @@
    ]
   },
   {
+   "id": "d87bbdc015",
+   "text": "6 Operator FM Brass",
+   "at": [
+    "racks/sb-fm6-brass:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d884ad34e8",
    "text": "Join neighbouring samples with a slope or hold each until the next",
    "at": [
     "loss/digital:27 map:tip"
    ],
    "max": 80
-  },
-  {
-   "id": "d885d01883",
-   "text": "A folded wave whose folds move.",
-   "at": [
-    "presets/programs:99 map:about"
-   ]
   },
   {
    "id": "d88c3f4dfc",
@@ -67562,7 +68716,7 @@
    "id": "d89ec920a6",
    "text": "Teeth in mesh on the note, the shaft on the beat.",
    "at": [
-    "presets/wild:160 sound(about)"
+    "presets/wild:153 sound(about)"
    ]
   },
   {
@@ -67618,7 +68772,7 @@
    "id": "d8b29df8da",
    "text": "Short gaps",
    "at": [
-    "libraries/studios:146 map:labels"
+    "libraries/studios:145 map:labels"
    ],
    "max": 14
   },
@@ -67704,13 +68858,6 @@
    "text": "Choose Timbila.",
    "at": [
     "studios/pitch-sevens:15 choosing(ask)"
-   ]
-  },
-  {
-   "id": "d8e4b1467d",
-   "text": "Four operators: a hard digital bass.",
-   "at": [
-    "presets/four-op:15 map:about"
    ]
   },
   {
@@ -67815,6 +68962,13 @@
    "text": "A PULSE INSIDE A NOTE",
    "at": [
     "lessons/tremolo:3 lesson(title)"
+   ]
+  },
+  {
+   "id": "d9616b67af",
+   "text": "family-lab-pair-sampler-voice",
+   "at": [
+    "instruments/sampler:11 map:label"
    ]
   },
   {
@@ -67981,7 +69135,7 @@
    "id": "d9feb46e56",
    "text": "One shot far off in the hills, and the hills for a long time after.",
    "at": [
-    "presets/wild:281 effect(about)"
+    "presets/wild:274 effect(about)"
    ]
   },
   {
@@ -67991,6 +69145,13 @@
     "instruments/drawbar-organ:14 map:label",
     "instruments/percussion-organ:14 map:label",
     "instruments/rock-organ:14 map:label"
+   ]
+  },
+  {
+   "id": "da09826499",
+   "text": "family-lab-pair-analog-voice-about",
+   "at": [
+    "instruments/analog:11 map:about"
    ]
   },
   {
@@ -68060,6 +69221,14 @@
    "at": [
     "studios/chords-twelve:11 arriving(recap)"
    ]
+  },
+  {
+   "id": "da485ee907",
+   "text": "Resonant brass stop forward with a quicker ensemble attack.",
+   "at": [
+    "racks/sb-ensemble-brass:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "da49869078",
@@ -68187,13 +69356,6 @@
    "max": 180
   },
   {
-   "id": "dab179e540",
-   "text": "Detuned supersaw beating, PD phase bite.",
-   "at": [
-    "presets/recipes:79 map:about"
-   ]
-  },
-  {
    "id": "dab36388f9",
    "text": "Lay all four, from the opening to the way home.",
    "at": [
@@ -68205,6 +69367,13 @@
    "text": "A brighter end",
    "at": [
     "studios/chords-borrowed:15 bending(goal)"
+   ]
+  },
+  {
+   "id": "dace145c5a",
+   "text": "Looplab",
+   "at": [
+    "sounds/echo:27 map:title"
    ]
   },
   {
@@ -68297,13 +69466,6 @@
    "max": 40
   },
   {
-   "id": "db05474118",
-   "text": "Bowed waveguide sustain, crystalline grains.",
-   "at": [
-    "presets/recipes:101 map:about"
-   ]
-  },
-  {
    "id": "db091ce369",
    "text": "Tap a pad to hear it. Tap steps to place hits.",
    "at": [
@@ -68337,13 +69499,6 @@
    "text": "Compression that breathes with the beat.",
    "at": [
     "presets/inserts:221 map:about"
-   ]
-  },
-  {
-   "id": "db274bb6dc",
-   "text": "Hammer, strings and soundboard.",
-   "at": [
-    "presets/recipes:7 map:about"
    ]
   },
   {
@@ -68858,6 +70013,13 @@
    "max": 20
   },
   {
+   "id": "dc7f86325b",
+   "text": "model-lab-setup-about",
+   "at": [
+    "instruments/concert-grand:15 map:about"
+   ]
+  },
+  {
    "id": "dc88f0f066",
    "text": "What is left when the note is taken away.",
    "at": [
@@ -69112,6 +70274,14 @@
    ]
   },
   {
+   "id": "dd74d111a8",
+   "text": "Bright icy top wave drifting slowly with a long release.",
+   "at": [
+    "racks/sb-wavetable-metal-pad:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dd8a8c61bb",
    "text": "Drag the DRUMS fader up to about three quarters.",
    "at": [
@@ -69146,6 +70316,14 @@
     "theory/major-pentatonic:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "dda88efd5b",
+   "text": "Crisp short chorus arpeggio with zero sustain.",
+   "at": [
+    "racks/sb-chorus6-pluck:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ddb725bf50",
@@ -69261,6 +70439,14 @@
    "at": [
     "studios/chords-leading:15 filling(goal)"
    ]
+  },
+  {
+   "id": "de3a4d3184",
+   "text": "Two lines tuned a fifth apart and ring-multiplied together.",
+   "at": [
+    "racks/sb-phase-bell:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "de3bcb73ba",
@@ -69428,7 +70614,7 @@
    "id": "deb6119b02",
    "text": "A pleased house, every pair of hands its own. Low keys fill a hall, high ones a club. Let go and they stop one by one.",
    "at": [
-    "presets/wild:284 effect(about)"
+    "presets/wild:277 effect(about)"
    ]
   },
   {
@@ -69512,13 +70698,6 @@
     "racks/vespers-fault:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "df0d00144b",
-   "text": "A cube of analog waves to move through.",
-   "at": [
-    "presets/programs:177 map:about"
-   ]
   },
   {
    "id": "df0dea29ad",
@@ -70021,6 +71200,14 @@
    ]
   },
   {
+   "id": "e0a8013f20",
+   "text": "High FM depth and sharp percussive strikes with little floor.",
+   "at": [
+    "racks/west-distributor-spark:10 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e0ad6cf7e8",
    "text": "The flute's little sister. Play it from C6 up.",
    "at": [
@@ -70307,7 +71494,7 @@
    "id": "e17af7556d",
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
-    "libraries/cube:198 fail"
+    "libraries/cube:220 fail"
    ]
   },
   {
@@ -70364,6 +71551,13 @@
    ]
   },
   {
+   "id": "e19b7985b6",
+   "text": "family-lab-pair-rack-voice",
+   "at": [
+    "instruments/rack:11 map:label"
+   ]
+  },
+  {
    "id": "e1a020c526",
    "text": "Snapper Wire",
    "at": [
@@ -70410,6 +71604,14 @@
    ]
   },
   {
+   "id": "e1c5a43046",
+   "text": "Punchy low fundamental with snappy feedback bite.",
+   "at": [
+    "racks/sb-fm6-bass:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e1caad8c25",
    "text": "Turn MOUTH up past the middle.",
    "at": [
@@ -70446,7 +71648,7 @@
    "id": "e1e842113e",
    "text": "model-lab-soundboard",
    "at": [
-    "instruments/concert-grand:27 map:label"
+    "instruments/concert-grand:34 map:label"
    ]
   },
   {
@@ -70748,11 +71950,12 @@
    ]
   },
   {
-   "id": "e2fff6adc2",
-   "text": "Plucked violin section and wood body.",
+   "id": "e2ffe067eb",
+   "text": "Upper harmonic slice chiming through an open analog filter.",
    "at": [
-    "presets/recipes:121 map:about"
-   ]
+    "racks/sb-wavetable-glass-bell:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e3001a89a2",
@@ -70836,6 +72039,14 @@
    "at": [
     "studios/acoustics-strings:17 ac_range(ask)"
    ]
+  },
+  {
+   "id": "e34488f97f",
+   "text": "Wavetable + Filter Reed Keys",
+   "at": [
+    "racks/sb-wavetable-reed-keys:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e346901947",
@@ -70931,6 +72142,13 @@
    "text": "Writes a drum pattern on a steady kick.",
    "at": [
     "presets/mangles:207 map:about"
+   ]
+  },
+  {
+   "id": "e39c0038f9",
+   "text": "model-lab-body-about",
+   "at": [
+    "instruments/concert-grand:14 map:about"
    ]
   },
   {
@@ -71076,13 +72294,6 @@
    ]
   },
   {
-   "id": "e3f5ffe447",
-   "text": "A folded wave through a low-pass gate, plucked.",
-   "at": [
-    "presets/programs:81 map:about"
-   ]
-  },
-  {
    "id": "e3fbe35901",
    "text": "The copy also has the same end position. Leave that in the center when you move the start.",
    "at": [
@@ -71153,7 +72364,7 @@
    "id": "e4387925ce",
    "text": "model-lab-spread",
    "at": [
-    "instruments/concert-grand:21 map:label"
+    "instruments/concert-grand:28 map:label"
    ]
   },
   {
@@ -71366,6 +72577,14 @@
    ]
   },
   {
+   "id": "e4f5c19a98",
+   "text": "Phase Distortion Bass",
+   "at": [
+    "racks/sb-phase-bass:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e4fb87a285",
    "text": "The tune is the same tune, with its lowest tones nearly gone. Telephones worked like this for most of a century.",
    "at": [
@@ -71383,7 +72602,7 @@
    "id": "e50113b95f",
    "text": "A finger slides along a wound string and lands. Never the same slide twice. The squeak and the note follow the key.",
    "at": [
-    "presets/wild:293 effect(about)"
+    "presets/wild:286 effect(about)"
    ]
   },
   {
@@ -71519,7 +72738,7 @@
    "id": "e5730c4de7",
    "text": "Raise a track send to feed this loop.",
    "at": [
-    "libraries/studios:174 map:hint"
+    "libraries/studios:173 map:hint"
    ],
    "max": 160
   },
@@ -71610,6 +72829,13 @@
    ]
   },
   {
+   "id": "e5c67fe3e5",
+   "text": "family-lab-pair-sampler-voice-about",
+   "at": [
+    "instruments/sampler:11 map:about"
+   ]
+  },
+  {
    "id": "e5c8bb6e22",
    "text": "A break kit, a sub, a reese of two detuned saws and a stab, at 172.",
    "at": [
@@ -71681,13 +72907,6 @@
     "racks/orrery-tides:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "e5e089fef0",
-   "text": "A slow pad with a wide chorus.",
-   "at": [
-    "presets/programs:57 map:about"
-   ]
   },
   {
    "id": "e5e194d20f",
@@ -71970,6 +73189,14 @@
    "max": 180
   },
   {
+   "id": "e6c4314d06",
+   "text": "Snappy phase-bent pluck collapsing fast to a warm sine.",
+   "at": [
+    "racks/sb-phase-bass:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e6c71478ff",
    "text": "F falls to E, as B rises to C. In a major key the seventh of V likes to go down by a step.",
    "at": [
@@ -72059,6 +73286,14 @@
     "studios/colour-range:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e6f57bfe8c",
+   "text": "4 Corner Vector Brass",
+   "at": [
+    "racks/sb-vector-brass:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e70aa03961",
@@ -72205,6 +73440,13 @@
     "studios/words-overtone:12 choice(label)"
    ],
    "max": 40
+  },
+  {
+   "id": "e76f6f2875",
+   "text": "A hard digital bass on six-operator FM.",
+   "at": [
+    "presets/four-op:14 map:about"
+   ]
   },
   {
    "id": "e771f0cb5a",
@@ -72426,7 +73668,7 @@
    "id": "e8116e0ba8",
    "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
    "at": [
-    "libraries/universal-gm:527 control(tip)"
+    "libraries/universal-gm:530 control(tip)"
    ]
   },
   {
@@ -72628,6 +73870,19 @@
    ]
   },
   {
+   "id": "e8791756fd",
+   "text": "family-lab-pair-output-about",
+   "at": [
+    "instruments/analog:13 map:about",
+    "instruments/cubic:13 map:about",
+    "instruments/drums:13 map:about",
+    "instruments/fm:13 map:about",
+    "instruments/rack:13 map:about",
+    "instruments/sampler:13 map:about",
+    "instruments/voice:13 map:about"
+   ]
+  },
+  {
    "id": "e88a55e719",
    "text": "A clear mix has a front, a middle and a back. Chords often sit well in the middle.",
    "at": [
@@ -72723,13 +73978,6 @@
    "text": "Make a piece",
    "at": [
     "studios/chance-phase:17 counting(goal)"
-   ]
-  },
-  {
-   "id": "e8e6fc0ee5",
-   "text": "Choir brightness",
-   "at": [
-    "instruments/glass-choir-pluck:17 control(tip)"
    ]
   },
   {
@@ -73225,7 +74473,7 @@
    "id": "e9f5ba8df6",
    "text": "People shouting into a bell, and only the bell is heard.",
    "at": [
-    "presets/wild:255 sound(about)"
+    "presets/wild:248 sound(about)"
    ]
   },
   {
@@ -73269,6 +74517,13 @@
    "text": "Try BACK and compare the tail of the same E.",
    "at": [
     "lessons/string:20 say"
+   ]
+  },
+  {
+   "id": "ea1fb44956",
+   "text": "Machine builder",
+   "at": [
+    "sounds/plucked:13 map:title"
    ]
   },
   {
@@ -73407,14 +74662,7 @@
    "id": "ea762fcf24",
    "text": "One stroke of the press, tuned: a rail, a bar or a plate.",
    "at": [
-    "presets/wild:175 sound(about)"
-   ]
-  },
-  {
-   "id": "ea76da1912",
-   "text": "The full chorus of an organ, added from sines.",
-   "at": [
-    "presets/programs:123 map:about"
+    "presets/wild:168 sound(about)"
    ]
   },
   {
@@ -73562,6 +74810,14 @@
    "max": 180
   },
   {
+   "id": "eadcf5d425",
+   "text": "Pin Matrix Synth Drone",
+   "at": [
+    "racks/sb-pinmatrix-drone:7 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "eae7671f5e",
    "text": "A cloud of saws with colors turning slowly inside it.",
    "at": [
@@ -73573,7 +74829,8 @@
    "id": "eae7b636a5",
    "text": "Beatlab",
    "at": [
-    "effects/beatlab:2 @title"
+    "effects/beatlab:2 @title",
+    "sounds/modulation:27 map:title"
    ],
    "max": 40
   },
@@ -73617,7 +74874,7 @@
    "id": "eb170318a7",
    "text": "drive: the chip's registers move oscillators, not an LFO",
    "at": [
-    "libraries/cube:520 fail"
+    "libraries/cube:542 fail"
    ]
   },
   {
@@ -74530,13 +75787,6 @@
    ]
   },
   {
-   "id": "edc8aa1e6f",
-   "text": "West-Coast wavefolder bite",
-   "at": [
-    "instruments/neural-reed-synth:15 control(tip)"
-   ]
-  },
-  {
    "id": "edc99d91ae",
    "text": "FM droplet shimmer",
    "at": [
@@ -74596,6 +75846,14 @@
    ]
   },
   {
+   "id": "ee09b0ed35",
+   "text": "Mallet voice pushed to the front for bright ringing polyrhythms.",
+   "at": [
+    "racks/west-distributor-chime:10 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ee0b04226a",
    "text": "Seven again, but 3, 2, 2, and slower. Lesnoto is danced in North Macedonia and Bulgaria.",
    "at": [
@@ -74642,7 +75900,7 @@
    "id": "ee18d6caeb",
    "text": "It has something to say: chirps slid from one to the next, with a whistle over them.",
    "at": [
-    "racks/field-case-droid:5 @about"
+    "racks/field-case-robot:5 @about"
    ],
    "max": 180
   },
@@ -74735,13 +75993,6 @@
    "text": "EURO LATE LFO",
    "at": [
     "libraries/euro-tools:543 @module"
-   ]
-  },
-  {
-   "id": "ee5e4c8542",
-   "text": "5-stage wavefold squelch, analog sub.",
-   "at": [
-    "presets/recipes:77 map:about"
    ]
   },
   {
@@ -74905,7 +76156,7 @@
    "id": "ef0a194f52",
    "text": "Lid/Sympathy/Air/Chamber + stereo chorus",
    "at": [
-    "libraries/universal-gm:528 control(tip)"
+    "libraries/universal-gm:531 control(tip)"
    ]
   },
   {
@@ -75413,6 +76664,14 @@
     "instruments/music-box:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f0f06e78d8",
+   "text": "Wavetable + Filter Choir",
+   "at": [
+    "racks/sb-wavetable-choir:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f0f7d22bfb",
@@ -76004,7 +77263,7 @@
    "id": "f2ba51e830",
    "text": "Both halves sing: an interval, and the notes between them.",
    "at": [
-    "presets/wild:136 sound(about)"
+    "presets/wild:129 sound(about)"
    ]
   },
   {
@@ -76111,6 +77370,14 @@
    "at": [
     "libraries/euro-voices:260 @module about"
    ]
+  },
+  {
+   "id": "f3131d2a52",
+   "text": "Wavetable + Filter Metal Pad",
+   "at": [
+    "racks/sb-wavetable-metal-pad:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f31457f535",
@@ -76281,6 +77548,13 @@
    "text": "Move mostly to the next row. Add one leap of four rows, then step back one row.",
    "at": [
     "studios/melody:33 tunestep(ask)"
+   ]
+  },
+  {
+   "id": "f37540bd6d",
+   "text": "family-lab-pair-cubic-plane",
+   "at": [
+    "instruments/cubic:11 map:label"
    ]
   },
   {
@@ -76686,6 +77960,13 @@
    "max": 180
   },
   {
+   "id": "f4fb287d19",
+   "text": "family-lab-snap",
+   "at": [
+    "instruments/drums:30 map:label"
+   ]
+  },
+  {
    "id": "f4fe544a9a",
    "text": "Sixteen waves, worked out by one function, sit at the corners of a square. Operator A reads the one at 0, 0: a sine.",
    "at": [
@@ -76705,6 +77986,14 @@
    "at": [
     "libraries/transform-lanes:66 map:title"
    ]
+  },
+  {
+   "id": "f510bbd3ab",
+   "text": "Deep 16-foot and 8-foot hollow drawbars with lingering percussion.",
+   "at": [
+    "racks/sb-tonewheel-sub-ballad:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f5143a2323",
@@ -77094,6 +78383,14 @@
    ]
   },
   {
+   "id": "f62a2ba710",
+   "text": "6 Voice + Chorus Pluck",
+   "at": [
+    "racks/sb-chorus6-pluck:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f62ef09f80",
    "text": "How far the LFO moves the control",
    "at": [
@@ -77230,13 +78527,6 @@
    ]
   },
   {
-   "id": "f69a46b4e3",
-   "text": "An FM bell with a metal edge.",
-   "at": [
-    "presets/programs:75 map:about"
-   ]
-  },
-  {
    "id": "f69c4a312a",
    "text": "Use a synth to hear how piano notes fade, overlap and change with the pedal",
    "at": [
@@ -77263,13 +78553,6 @@
    "text": "A triangle: soft, with a few odd harmonics.",
    "at": [
     "presets/registrations:22 single(about)"
-   ]
-  },
-  {
-   "id": "f6d628013f",
-   "text": "Four-burst BP noise hand clap, tail.",
-   "at": [
-    "presets/recipes:43 map:about"
    ]
   },
   {
@@ -77611,13 +78894,6 @@
    ]
   },
   {
-   "id": "f814312121",
-   "text": "A coarse sampled attack over a synthesised body.",
-   "at": [
-    "presets/programs:111 map:about"
-   ]
-  },
-  {
    "id": "f8182e819f",
    "text": "Take one away",
    "at": [
@@ -77868,13 +79144,6 @@
    ]
   },
   {
-   "id": "f90102391a",
-   "text": "Bronze bell and ringing upper partials.",
-   "at": [
-    "presets/recipes:133 map:about"
-   ]
-  },
-  {
    "id": "f90b0c4906",
    "text": "Wave cube glass",
    "at": [
@@ -77886,7 +79155,7 @@
    "id": "f90cdff550",
    "text": "Three oscillators, a ring modulator, a filter and a joystick, joined by pins.",
    "at": [
-    "racks/sb-vcs3:8 @about"
+    "racks/sb-pinmatrix:8 @about"
    ],
    "max": 180
   },
@@ -78045,6 +79314,15 @@
    "text": "The envelope controls how the filter opens and closes during a note. At this tempo a step lasts about an eighth of a second. A short decay lets you hear a new bright attack on the next step.",
    "at": [
     "studios/acid-line:67 because(why)"
+   ]
+  },
+  {
+   "id": "f98d2a189a",
+   "text": "family-lab-pair-envelope-about",
+   "at": [
+    "instruments/analog:12 map:about",
+    "instruments/cubic:12 map:about",
+    "instruments/voice:12 map:about"
    ]
   },
   {
@@ -78265,6 +79543,14 @@
    "at": [
     "tutorials/mirror:45 map:ask"
    ]
+  },
+  {
+   "id": "fa16e89d32",
+   "text": "Flute and string tracks running together across the head.",
+   "at": [
+    "racks/sb-tapekeys-flute-strings:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fa1be06fc0",
@@ -78554,24 +79840,10 @@
    ]
   },
   {
-   "id": "fad5de788a",
-   "text": "Dual swept oscillators, crisp filtered snap.",
-   "at": [
-    "presets/recipes:35 map:about"
-   ]
-  },
-  {
    "id": "fae0cb44c2",
    "text": "The drums enter after four bars. When do they drop out?",
    "at": [
     "lessons/acid:95 say"
-   ]
-  },
-  {
-   "id": "fae1687809",
-   "text": "Bowed strings on a violin body.",
-   "at": [
-    "presets/recipes:115 map:about"
    ]
   },
   {
@@ -78624,6 +79896,14 @@
     "pictures/80-vector:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fb048c323d",
+   "text": "West Distributor Wind",
+   "at": [
+    "racks/west-distributor-wind:9 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fb0f153b75",
@@ -78956,17 +80236,10 @@
    "id": "fc3102b311",
    "text": "origin_at: each axis -127 to 127, not {v}",
    "at": [
-    "libraries/cube:390 fail"
+    "libraries/cube:412 fail"
    ],
    "vars": [
     "v"
-   ]
-  },
-  {
-   "id": "fc334c2a5f",
-   "text": "Pure 5-stage wavefolder, low-pass gate.",
-   "at": [
-    "presets/recipes:87 map:about"
    ]
   },
   {
@@ -79136,13 +80409,6 @@
    "max": 40
   },
   {
-   "id": "fcb0ad0d15",
-   "text": "Plucked classical nylon strings, body.",
-   "at": [
-    "presets/recipes:9 map:about"
-   ]
-  },
-  {
    "id": "fcb57e99c1",
    "text": "Tandem Duet",
    "at": [
@@ -79168,7 +80434,7 @@
    "id": "fcc4515673",
    "text": "Near",
    "at": [
-    "libraries/studios:159 map:labels"
+    "libraries/studios:158 map:labels"
    ],
    "max": 14
   },
@@ -79231,6 +80497,13 @@
    "text": "Plays the song's chords, strummed.",
    "at": [
     "presets/mangles:110 map:about"
+   ]
+  },
+  {
+   "id": "fcf99a06d3",
+   "text": "Reed organ",
+   "at": [
+    "sounds/reeds:17 map:title"
    ]
   },
   {
@@ -79650,13 +80923,6 @@
    ]
   },
   {
-   "id": "fe69f5123f",
-   "text": "Warm wooden bar modes, acoustic resonance.",
-   "at": [
-    "presets/recipes:135 map:about"
-   ]
-  },
-  {
    "id": "fe6bae2bdc",
    "text": "Em C Em C",
    "at": [
@@ -79898,7 +81164,8 @@
    "id": "ff4a9ac5fa",
    "text": "Second string",
    "at": [
-    "effects/string:1 @title"
+    "effects/string:1 @title",
+    "sounds/filters:28 map:title"
    ],
    "max": 40
   },
@@ -79908,6 +81175,14 @@
    "at": [
     "scores/faure-apres-un-reve:24 map:text"
    ]
+  },
+  {
+   "id": "ff4e2ca067",
+   "text": "Every stop lit at once for wide orchestral chorus chords.",
+   "at": [
+    "racks/sb-ensemble-full:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ff54e89eb3",
@@ -79966,13 +81241,6 @@
    "text": "Now the octave down in place of the octave up.",
    "at": [
     "studios/colour-doubling:12 leaving_only(ask)"
-   ]
-  },
-  {
-   "id": "ff82ea60e6",
-   "text": "Warm rosin bowed bore, rich cello body.",
-   "at": [
-    "presets/recipes:117 map:about"
    ]
   },
   {

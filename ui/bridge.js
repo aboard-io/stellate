@@ -125,11 +125,15 @@
 //   importSample(base64 of a file, name) -> index (-1 if it can't be read)    importPcm(base64 float32 interleaved, rate, name, channels?, wrap?) -> index
 //   importWav(base64 of a WAV or AIFF, name) -> index, kept at its own rate (-1: neither; the platform decodes it, importPcm)
 //   getSamples() -> [{index, name, group, cat, vel, rr, rate, root, loop, len, user, slices, lo, hi, tune, loopEnd}]
+//   sampleBegin(frames, rate) -> ticket    samplePart(ticket, frame, base64 stereo PCM16) -> bool
+//   sampleEnd(ticket, rate, name, wrap) -> sample index    sampleEnd(ticket) cancels the upload
+//   sampleFit(bytes, scratch, largestBlock) -> bool    sampleGc(indices) -> number of SFZ samples freed
 //   sampleZone(i, {group, root, lo, hi, vel, rr, tune, loop, peak}) -> true: an imported sample made an instrument's zone
 //   getSample(i, startFrame?, frameCount?) -> {...that, pcm, right?: base64 of signed 16-bit little-endian channels}
 // The AUDIO track (docs/STELLATE88.md section 44): takes and cubes kept by id in the engine's media store
 //   audioImport(base64 of a file, name) -> id (-1: not a WAV or AIFF; the platform decodes it: the browser's decoder,
 //                                     JUCE's readers)   audioImportPcm(base64 float32 interleaved, rate, channels, name) -> id
+//   audioReserve() -> take id for a recording streamed to browser storage
 //   audioList() -> [{id, kind, name, frames, bytes, rate, bpm, used, loaded, pts, dims}]
 //   audioPeaks(id, from, to, cols) -> [lo, hi, ...]    audioPcm(id, from, to) -> base64 (a take: float32, stereo; a cube: 16-bit)
 //   audioPut(id, {name, bpm, rate, more, open} or {kind: 'CUBE', name, pts, dims}, base64) -> id (0: a new id)    audioHash(id) -> a hash of its sound
@@ -320,6 +324,8 @@ const onEvent = (name, fn) => (juce || /** @type {S88WebApi} */ (web)).addEventL
 // Tape Table). The note and video editors locally bake a missing render.
 const invoke = call;
 call = (cmd, ...args) => {
+  if ((M.refusedSong !== undefined || restoring) && ['setSong','replaceSong','ownSong','pageSong','setValues','editSong'].includes(cmd))
+    return Promise.resolve(false);
   if (privatePlayback()) {
     if (cmd === 'transport' && args[0]?.rec) {
       M.stopPreview?.();
@@ -475,8 +481,10 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
  * @param {any} x @param {(string | number)[]} path @param {any} value @param {number} [i] @returns {any} */
 const placed = (x, path, value, i = 0) => {
   if (i === path.length) return value;
+  const k = path[i];
+  if (k === undefined) return x;
   const to = Array.isArray(x) ? x.slice() : { ...x };
-  to[path[i]] = placed(to[path[i]], path, value, i + 1);
+  to[k] = placed(to[k], path, value, i + 1);
   return to;
 };
 /** what the engine plays now, written in the song: by the document, where there is one @param {{ path: (string | number)[], value?: any }[]} ops */
@@ -513,7 +521,7 @@ const patchEdits = (a, b, curs) => {
     if (path.length === 4 && path[0] === 'tracks' && path[2] === 'patterns' && x && y) { if (!alike(x, y)) out.push([path.slice(), y]); return out.length <= 64; }
     // a track's pattern now (cur) as the screen copied it from the engine: the engine has it already (a whole song
     // sent back for it was 9 ms on the audio thread, on every page change while playing)
-    if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[+path[1]] === y) { curs?.push([path.slice(), x]); return true; }
+    if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[Number(path[1])] === y) { curs?.push([path.slice(), x]); return true; }
     const tx = typeof x, ty = typeof y;
     if (x === null || y === null || tx !== 'object' || ty !== 'object') {
       if (tx === 'number' && ty === 'number' || tx === 'string' && ty === 'string' || tx === 'boolean' && ty === 'boolean') {
@@ -603,7 +611,7 @@ function cleanTape(back, length) {
 /** @type {any} */ let ownOf = null;
 /** @param {any} source what is heard */
 function tellOwn(source) {
-  if (!juce) return;
+  if (M.refusedSong !== undefined || !juce) return;
   if (!M.ownSong || source === M.song && !M.heardOnly?.()) return;
   const song = M.ownSong();
   if (ownText !== null && song === ownOf) return;
@@ -627,7 +635,7 @@ let pageSince = 0;
 function tellPage() {
   if (pageTimer) clearTimeout(pageTimer);
   pageTimer = null;
-  if (!juce || !M.ownSong || !M.onHostSong) return;
+  if (restoring || M.refusedSong !== undefined || !juce || !M.ownSong || !M.onHostSong) return;
   if (commitTimer || unheard()) { pageSoon(); return; } // (the engine's song and this are to be the same one)
   const text = JSON.stringify(M.ownSong());
   if (text === pageText) return;
@@ -645,15 +653,22 @@ function pageSoon() {
 async function pagesOwn(got) {
   const text = juce && await invoke('getPageSong');
   if (!text || text === 'null') return null;
-  let kept = null;
-  try { kept = JSON.parse(text); } catch (e) { log.error('the page\'s own song could not be read', e); }
+  const original = M.openingText;
+  M.openingText = text;
+  const kept = JSON.parse(text);
+  if (kept?.refused) {
+    M.openingText = original ?? text;
+    throw new Error('The engine refused the session');
+  }
   const { song, sent: then } = kept || {}, H = /** @type {any} */ (M).hosts;
-  if (!song?.tracks) return null;
+  M.openingText = JSON.stringify(song) ?? text;
+  if (M.songInputError(song)) throw new Error('Unreadable page song');
+  if (!got) return song;
   let own = song;
   if (then) {
     // (the page may still be loading)
     if (!M.follow && typeof document !== 'undefined' && document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
-    if (!M.follow) return null;
+    if (!M.follow) throw new Error('Cannot reconcile the saved song');
     if (H) H.expand(song, true); // (which of the engine's tracks are parts of which studio)
     const strip = (/** @type {any} */ x) => H ? H.strip(x, song) : x;
     own = M.follow(strip(then), strip(got), song, (/** @type {any[]} */ path) => path);
@@ -666,8 +681,10 @@ async function pagesOwn(got) {
   return own;
 }
 /** was the open song what was sent last? (Not a preview of it, nor the one it is compared with) */ let songItself = true;
+let restoring = false;
 /** @param {boolean} [heard] the notes that the engine recorded are fetched already */
 const sendSong = heard => {
+  if (restoring || M.refusedSong !== undefined) { commitTimer = null; return; }
   if (!heard && overNotes()) { void notesFirst(); return; }
   sendPlayed();
   ownAgain();
@@ -775,11 +792,16 @@ M.commit = () => {
 const loadSong = M.loadSong, newSong = M.newSong;
 M.loadSong = json => {
   if (loadSong(json) === false) return false;
+  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.acceptSong();
   M.commit();
   return true;
 };
-M.newSong = () => { newSong(); M.commit(); return M.song; };
-M.songJSON = () => JSON.stringify(M.song);
+M.newSong = () => {
+  newSong();
+  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.acceptSong(); M.commit(); return M.song;
+};
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
 // there is now, as ops of the screen's kernel. So what the screen has changed meanwhile stays, and what the engine is never sent
 // is no difference. One after another: the next begins from what the last one found
@@ -802,17 +824,14 @@ async function fetchNow(why) {
   const json = await call('getSong');
   // (with no song here yet there is no other document it could be for: M.standing itself may have come only since it was asked)
   if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || (M.song && M.standing?.().song !== of)) return;
+  if (!why) { await receiveSong(json || 'null', false); return; }
   if (!json || json === 'null') return; // (it has none yet)
+  if (M.refusedSong !== undefined) return;
   const got = typeof json === 'string' ? JSON.parse(json) : json;
   delete got.autos; // (made of the song's lanes for the engine alone)
-  if (!M.onEngineSong || !M.song) {
-    const own = await pagesOwn(got);
-    loadSong(JSON.stringify(own || got));
-    if (M.onSongChanged) M.onSongChanged(M.song);
-    return;
-  }
+  if (!M.onEngineSong || !M.song) return;
   const { follow } = M;
-  if (!why || !base || !follow) { M.onEngineSong(await pagesOwn(got) || strip(got, M.song), why); return; } // (its own song, when the program starts)
+  if (!base || !follow) { M.onEngineSong(strip(got, M.song), why); return; } // (its own song, when the program starts)
   const before = JSON.parse(String(was));
   delete before.autos;
   // (which pattern plays is told by the status)
@@ -832,12 +851,34 @@ async function fetchNow(why) {
 async function hostOpened() {
   if (commitTimer) clearTimeout(commitTimer);
   commitTimer = null; sent = null; ownText = ownOf = pageText = null;
+  restoring = true;
   M.stopPreview?.();
-  const text = await invoke('getSong');
-  if (!text || text === 'null') return;
-  const got = JSON.parse(text);
-  delete got.autos;
-  M.onHostSong?.(await pagesOwn(got) || got);
+  try {
+    const text = await invoke('getSong');
+    await receiveSong(text || 'null', true);
+  } finally { restoring = false; }
+}
+/** Preserve the input before removing playback data or filling defaults.
+ * @param {string} text @param {boolean} session */
+async function receiveSong(text, session) {
+  M.openingText = typeof text === 'string' ? text : JSON.stringify(text);
+  try {
+    const got = JSON.parse(M.openingText);
+    if (got !== null && M.songInputError(got)) throw new Error('Unreadable song');
+    if (got) delete got.autos;
+    const song = await pagesOwn(got) || got;
+    if (!song) { delete M.openingText; return; }
+    if (session) {
+      if (!M.onHostSong?.(song)) throw new Error('Session refused');
+      delete M.openingText;
+    } else {
+      if (!loadSong(song)) throw new Error('Song refused');
+      M.onSongChanged?.(M.song);
+    }
+  } catch {
+    M.refuseSong(M.openingText);
+    delete M.openingText;
+  }
 }
 /** where a place in the song is now: its track and its pattern may have been moved since, or taken away (null). FROM, TO: who was
  * who then, and is now @param {any[]} [from] @param {any[]} [to] @returns {(path: any[]) => any[] | null} */
@@ -915,7 +956,7 @@ M.heardSteps = () => { const p = T.posSteps || 0, l = M.lateSteps(); return l > 
 
 // where a host parameter lives in the song, as a path (a drum track's patch-level ones are its patch's, as paramSet has it)
 /** @type {(s: Song, i: number) => (string | number)[]} */
-const paramPath = (s, i) => { const q = M.PARAMS[i]; return (q.track != null ? ['tracks', q.track] : []).concat(q.at); };
+const paramPath = (_s, i) => { const q = M.PARAMS[i]; return q ? (q.track != null ? ['tracks', q.track] : []).concat(q.at) : []; };
 M._globalLfoGuardUntil = M._globalLfoGuardUntil || new Map();
 /** @param {number[] | undefined} p */
 function applyParams(p) { // host automation and perform ramps: ops for the screen's kernel (no undo step), or in place
@@ -926,10 +967,11 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
   const ops = [];
   for (let i = 0; i < p.length && i < M.NUM_PARAMS; ++i) {
     const q = M.PARAMS[i];
+    if (!q) continue;
     if (q.track != null && !s.tracks[q.track]) continue;
-    if (q.track != null && (s.tracks[q.track].host || { id: 'rack' }).id !== 'rack') continue; // (a studio's parts: their levels are worked out from the track's, never the other way)
+    if (q.track != null && (s.tracks[q.track]?.host || { id: 'rack' }).id !== 'rack') continue; // (a studio's parts: their levels are worked out from the track's, never the other way)
     // A print has neutral patch and EQ values. Never write them back over the source.
-    if (q.track != null && s.tracks[q.track].freeze &&
+    if (q.track != null && s.tracks[q.track]?.freeze &&
         !['level','pan','sends'].includes(String(q.at[0]))) continue;
     if (M.paramGet(s, i) === p[i]) continue;
     const path = paramPath(s, i);
@@ -942,7 +984,7 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
       }
     }
     let o = /** @type {any} */ (s), ok = true;
-    for (let k = 0; k < path.length - 1; ++k) { o = o == null ? null : o[path[k]]; if (o == null || typeof o !== 'object') { ok = false; break; } }
+    for (let k = 0; k < path.length - 1; ++k) { const seg = path[k]; if (seg === undefined) { ok = false; break; } o = o == null ? null : o[seg]; if (o == null || typeof o !== 'object') { ok = false; break; } }
     if (ok) ops.push({ op: 'set', path, value: p[i] });
   }
   if (!ops.length) return;
@@ -976,8 +1018,8 @@ function onStatus(raw, again = false) {
   M.status = st;
   const n = st.tracks || 8;
   M.meters.fill(0);
-  for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t];
-  M.meters[MAXT] = M.masterMeter = st.meters[n];
+  for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t] ?? 0;
+  M.meters[MAXT] = M.masterMeter = st.meters[n] ?? 0;
   M.mts = st.mts || '';
   M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
@@ -989,7 +1031,8 @@ function onStatus(raw, again = false) {
   st.pool.forEach((v, t) => { M.pool[t] = v; });
   Object.assign(T, st.transport);
   for (const k in asked) {
-    if (performance.now() < asked[k].until) T[k] = asked[k].v;
+    const a = asked[k];
+    if (a && performance.now() < a.until) T[k] = a.v;
     else delete asked[k];
   }
   if (!T.playing) releaseModels();
@@ -1005,7 +1048,7 @@ function onStatus(raw, again = false) {
   Object.assign(M.speechNow, st.speechNow);
   M.singer = Math.max(0, Math.min(1, (st.speechNow.f1 - 250) / 500)) * 2 - 1;
   // where each track's pattern is (not the song's: M.playSteps), and the pattern the engine plays (the song's, as an op)
-  for (let t = 0; t < MAXT; ++t) M.playSteps[t] = t < n && st.playStep[t] >= 0 ? st.playStep[t] : -1;
+  for (let t = 0; t < MAXT; ++t) { const ps = st.playStep[t]; M.playSteps[t] = t < n && ps !== undefined && ps >= 0 ? ps : -1; }
   // The audition can override the current pattern even on a real track.
   const fresh = statusOf()?.fresh() ?? true;
   if (M.song && fresh && !privatePlayback()) {
@@ -1016,23 +1059,24 @@ function onStatus(raw, again = false) {
     const now = performance.now(); let waits = false;
     M.song.tracks.forEach((tr, t) => {
       if (tr.freeze || t >= n) return;
+      const curT = st.cur[t];
       const c = chosen[t] || (chosen[t] = { cur: tr.cur, until: 0 });
       if (c.cur !== tr.cur) { c.cur = tr.cur; c.until = now + CHOICE; }
-      if (st.cur[t] === tr.cur) { c.until = 0; return; }
+      if (curT === tr.cur) { c.until = 0; return; }
       if (now < c.until) { waits = true; return; }
-      if (tr.patterns[st.cur[t]]) { c.cur = st.cur[t]; c.until = 0; ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); }
+      if (curT !== undefined && tr.patterns[curT]) { c.cur = curT; c.until = 0; ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: curT }); }
     });
     if (waits) lookAgain(120);
     if (ops.length) write(ops);
   }
-  st.queued.forEach((q, t) => { M.trackState[t].queued = q; });
-  for (let t = 0; t < MAXT; ++t) M.trackState[t].pass = st.playPass && t < n ? st.playPass[t] || 0 : 0, M.trackState[t].before = st.playBefore && t < n ? st.playBefore[t] || 0 : 0; // (the pass a SUB counts: section 19)
-  for (let t = 0; t < MAXT; ++t) M.tablePos[t] = st.tablePos && t < n ? st.tablePos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.cubePos[t] = st.cubePos && t < n ? st.cubePos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.pathPos[t] = st.pathPos && t < n ? st.pathPos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.lfoPos[t] = st.lfoPos && t < n ? st.lfoPos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.filtPos[t] = st.filtPos && t < n ? st.filtPos[t] : null;
-  for (let t = 0; t < MAXT; ++t) M.eqNow[t] = st.eq && t < n ? st.eq[t] : null;
+  st.queued.forEach((q, t) => { const ts = M.trackState[t]; if (ts) ts.queued = q; });
+  for (let t = 0; t < MAXT; ++t) { const ts = M.trackState[t]; if (ts) { ts.pass = st.playPass && t < n ? st.playPass[t] || 0 : 0; ts.before = st.playBefore && t < n ? st.playBefore[t] || 0 : 0; } } // (the pass a SUB counts: section 19)
+  for (let t = 0; t < MAXT; ++t) M.tablePos[t] = st.tablePos && t < n ? st.tablePos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.cubePos[t] = st.cubePos && t < n ? st.cubePos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.pathPos[t] = st.pathPos && t < n ? st.pathPos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.lfoPos[t] = st.lfoPos && t < n ? st.lfoPos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.filtPos[t] = st.filtPos && t < n ? st.filtPos[t] ?? null : null;
+  for (let t = 0; t < MAXT; ++t) M.eqNow[t] = st.eq && t < n ? st.eq[t] ?? null : null;
   for (let t = 0; t < MAXT; ++t) M.playPos[t] = st.playPos && t < n ? st.playPos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.drvRow[t] = st.drvRow && t < n ? st.drvRow[t] : null;
   for (let t = 0; t < MAXT; ++t) M.chipTick[t] = st.chipTick && t < n ? st.chipTick[t] : null;
@@ -1122,6 +1166,7 @@ const songNumber = () => M.standing?.().song;
 let micSong = songNumber();
 /** @param {string} [device] */
 async function openMic(device) {
+  if (M.mic.busy()) return false;
   if (micOpen) return true;
   if (!asking) asking = Promise.resolve(M.audioInput(true, device)).then(Boolean, () => false).then(ok => {
     asking = null;
@@ -1137,6 +1182,8 @@ function micStatus(st) {
   if (micOpen || listener) M.mic.check();
 }
 M.mic = {
+  ...M.mic,
+  inputBusy: () => micOpen || !!asking,
   check(ops = []) {
     if (micSong !== songNumber()) {
       micSong = songNumber();
@@ -1595,14 +1642,34 @@ const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /
   try { const r = await call(cmd, arg); return r == null ? fallback : r; }
   catch (e) { return fallback; }
 };
-M.hosting = false; // (a loaded plug-in is not joined to the engine yet, nor are the buses, cues and hardware inserts of the patchbay: until they are, the page has no way in to them)
+/** @typedef {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number; state?: string }} PluginHostEvent */
+/** @typedef {{ format?: string; path?: string; sampleRate?: number; bitDepth?: number; startBar?: number; endBar?: number; track?: number; normalize?: boolean; lufs?: number; stems?: boolean }} HostExportAudioOpts */
+/** @type {Set<(ev: PluginHostEvent) => void>} */
+const pluginListeners = new Set();
+if (juce) {
+  juce.addEventListener('s88plugin', (/** @type {string | PluginHostEvent | null | undefined} */ raw) => {
+    /** @type {PluginHostEvent | null} */
+    let ev = null;
+    if (typeof raw === 'string') { try { ev = JSON.parse(raw); } catch { return; } }
+    else if (raw && typeof raw === 'object') ev = raw;
+    if (!ev) return;
+    for (const fn of pluginListeners) { try { fn(ev); } catch (e) { log.error('s88plugin listener', e); } }
+  });
+}
+M.hosting = false; // driven by native host capability flag in settings (Mac standalone enables hosting)
 M.host = {
+  canExportAudio: false,
+  onEvent: (/** @type {(ev: PluginHostEvent) => void} */ fn) => { pluginListeners.add(fn); return () => pluginListeners.delete(fn); },
   scanPlugins: (/** @type {string[]} */ dirs = []) => safeHostCall('host.scanPlugins', { dirs }, []),
   listPlugins: () => safeHostCall('host.listPlugins', null, []),
   loadPlugin: (/** @type {any} */ spec) => safeHostCall('host.loadPlugin', spec, { ok: false, state: spec && spec.frozenMediaId ? 'Frozen' : 'Missing', error: 'Native plugin host unavailable in browser' }),
+  getParams: (/** @type {string} */ slotId) => safeHostCall('host.getParams', { slotId }, []),
   openEditor: (/** @type {string} */ slotId) => safeHostCall('host.openEditor', { slotId }, { ok: false, error: 'Native editor unavailable in browser' }),
+  closeEditor: (/** @type {string} */ slotId) => safeHostCall('host.closeEditor', { slotId }, { ok: true }),
   reloadPlugin: (/** @type {string} */ slotId) => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: 'Native worker unavailable in browser' }),
+  freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot, isInstrument = false) => safeHostCall('host.freezeSlot', { track, slot, isInstrument: +isInstrument }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
   freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
+  exportAudio: (/** @type {HostExportAudioOpts | undefined} */ opts) => safeHostCall('host.exportAudio', opts || {}, { ok: false, error: 'Native offline export unavailable in browser' }),
 };
 M.io = {
   devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
@@ -1907,7 +1974,7 @@ M.ready = (async () => {
   // (in a browser the song is seen before the engine has come: what the engine says of itself is taken when it does)
   if (lazy && lib && web.firstSong) {
     M.libraryLoaded = false;
-    M.loadSong(await web.firstSong());
+    await receiveSong(await web.firstSong(), false);
     call('settings').then(heard).then(() => Promise.all([lib, web.banks?.()])).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); })
       .then(() => window.S88Loading?.quiet()).then(() => M.loadTables()).then(() => M.onTables?.()).catch(e => log.error('the samples and wave tables', e));
     return M;
@@ -1941,6 +2008,9 @@ M.ready = (async () => {
     T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;
     if (settings.sampleRate) rate = settings.sampleRate;
     M.pluginSettings = settings;
+    M.hosting = !!settings.hosting;
+    M.host.supportsParamTouch = !!juce && M.hosting;
+    M.host.canExportAudio = !!settings.exportAudio;
     pdcOn = settings.pdc !== false;
     try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
     if ((settings.songVersion | 0) < 5) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 5', 'update the plugin');

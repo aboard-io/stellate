@@ -5,6 +5,7 @@ tx-open = Transform
 tx-apply = Apply
 tx-apply-tip = Apply transform (keeps original notes)
 tx-play = Play
+# Bake/write transformed musical notes directly into the track.
 tx-write-notes = Write notes
 tx-write-notes-tip = Make these ordinary editable notes (one undo)
 tx-wrote-notes = Written as ordinary notes
@@ -16,16 +17,8 @@ tx-compare = Hear original or transformed
 tx-original-kept = Original kept
 tx-keeps-original = Keeps original notes
 tx-audio-clip = Transforms work on note and drum clips
-tx-write-out = Write notes
-tx-live = Live
-tx-written = Written
-tx-live-tip = Follow edits to the source notes
-tx-written-tip = Make these ordinary editable notes (one undo)
-tx-following = Original kept
-tx-baked = Written as ordinary notes
 tx-no-notes = No notes chosen. Write or select notes first.
 tx-presets = Programs
-tx-saved = Saved
 tx-new = New
 tx-save = Save
 tx-name = Program name
@@ -33,13 +26,11 @@ tx-spl = SPL
 tx-spl-apply = Load SPL
 tx-spl-copy = Copy SPL
 tx-hear = Hear from here
-tx-stop = Stop
 tx-bypass = Bypass
 tx-mute = Mute
 tx-branch = Branch down
 tx-join = Join up
 tx-remove = Remove
-tx-add-tile = Add tile
 tx-tray = Tiles
 tx-grid = Transform grid
 tx-inspector = Tile settings
@@ -48,13 +39,14 @@ tx-empty-cell = Empty cell, row { $row }, column { $col }
 tx-cell-label = { $name }, row { $row }, column { $col }
 tx-cell-bypassed = bypassed
 tx-cell-muted = muted
+# Count of musical notes inside a transform cell.
 tx-cell-notes = { $count } notes
+# Status indicating parallel polyphonic musical voices have clean voice-leading.
 tx-voices-ok = { $voices } voices, clean
 tx-voices-issues = { $voices } voices, { $count } counterpoint issues
 tx-seed = Seed
 tx-add-row = Add row
 tx-add-col = Add column
-tx-preview = Preview
 tx-cancel = Cancel
 tx-sticky-title = Transform sticky
 tx-sticky-edit = Edit transform
@@ -63,6 +55,7 @@ tx-sticky-edit = Edit transform
 tx-fam-pitch = Pitch
 tx-fam-time = Time
 tx-fam-shape = Shape
+# Transform category operating on polyphonic musical voices.
 tx-fam-voices = Voices
 tx-fam-choice = Choice
 tx-fam-flow = Flow
@@ -97,16 +90,20 @@ tx-tile-rhythmMap = Rhythm map
 tx-tile-arpeggiate = Arpeggiate
 tx-tile-dynamics = Dynamics
 tx-tile-codetta = Codetta
+# Transform tile selecting or routing one musical voice.
 tx-tile-voice = Voice
+# Transform tile duplicating a musical voice line.
 tx-tile-copyVoice = Copy voice
 tx-tile-harmonize = Harmonize
 tx-tile-voicing = Voicing
 tx-tile-counterpoint = Counterpoint
 tx-tile-bass = Bass line
 tx-tile-every = Every nth
+# Transform tile acting on specific musical measures (bars).
 tx-tile-onBar = On bars
 tx-tile-chance = Chance
 tx-tile-filter = Filter
+# Transform tile splitting operations by polyphonic musical voice.
 tx-tile-byVoice = By voice
 tx-tile-life = Life
 tx-tile-split = Split
@@ -119,6 +116,7 @@ tx-tile-sticky = Sticky
 tx-param-mode = Mode
 tx-param-amount = Amount
 tx-param-axis = Axis
+# Musical note pitch parameter of a transform tile.
 tx-param-note = Note
 tx-param-shift = Shift
 tx-param-double = Double
@@ -132,6 +130,7 @@ tx-param-factor = Factor
 tx-param-scope = Scope
 tx-param-tile = Tile
 tx-param-steps = Steps
+# Length in musical measures (bars) parameter of a transform tile.
 tx-param-bars = Bars
 tx-param-subject = Delay by one subject
 tx-param-times = Times
@@ -147,6 +146,7 @@ tx-param-velocity = Velocity
 tx-param-gate = Gate
 tx-param-hits = Hits
 tx-param-rotate = Rotate
+# Song section (part) parameter of a transform tile.
 tx-param-part = Part
 tx-param-cuts = Cuts
 tx-param-keep = Keep
@@ -157,15 +157,18 @@ tx-param-pattern = Pattern
 tx-param-rate = Rate
 tx-param-shape = Shape
 tx-param-target = Target
+# Polyphonic musical voice index parameter.
 tx-param-voice = Voice
 tx-param-range = Range
 tx-param-spell = Spell
 tx-param-velScale = Balance
+# Number of polyphonic musical voices parameter.
 tx-param-voices = Voices
 tx-param-span = Span
 tx-param-n = Every
 tx-param-offset = Offset
 tx-param-unit = Unit
+# Starting musical measure (bar) parameter.
 tx-param-from = From bar
 tx-param-invert = Invert
 tx-param-prob = Chance

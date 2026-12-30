@@ -227,7 +227,7 @@ def rows(name):
         for p in _files('epianos/gregsullivan/Wurlitzer EP200/Samples', '*.flac'):
             m = re.search(r'([a-g]b?)(\d)(pp|mp|ff|f)\.flac', os.path.basename(p))
             R.append(dict(path=p, key=key_of(m[1] + m[2]), layer=m[3], vel=dict(pp=.25, mp=.5, f=.8, ff=1.0)[m[3]]))
-    elif name == 'pianet':
+    elif name == 'pluckreed':
         for p in _files('epianos/gregsullivan/Pianet T/Samples', '*.flac'):
             m = re.search(r'(\d+)_.*_(P|FF|release)\.flac', os.path.basename(p))
             if m[2] != 'release':

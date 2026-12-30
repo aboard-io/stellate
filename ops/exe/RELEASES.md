@@ -112,7 +112,9 @@ for n in 1 2 3; do
   echo "== $n"; curl -sS https://$n.stellate.app/release.txt
   curl -sSI https://$n.stellate.app/ | grep -iE '^HTTP|cross-origin|cache-control|robots'
 done
-curl -sSI https://3.stellate.app/s88engine.wasm | grep -i content-type       # application/wasm
+# Use the asset list of the release being checked.
+wasm=$(curl -fsS https://3.stellate.app/sw.js | sed -n '/^const ASSETS = /p' | grep -oE 's88engine-[0-9a-f]{16}[.]wasm')
+test -n "$wasm" && curl -fsSI "https://3.stellate.app/$wasm" | grep -i content-type  # application/wasm
 curl -sSI https://2.stellate.app/old/ | grep -i location                     # https://1.stellate.app/
 curl -sSI https://2.stellate.app/engine/faust/node_modules/@grame/faustwasm/dist/esm/index.js | head -1   # 200
 curl -sSI https://1.stellate.app/found/found-manifest.json | head -1        # 200, via the media link

@@ -11,6 +11,9 @@ const X = /** @type {any} */ ({});
 /** how much is played, seconds, and the milliseconds it may take: less on a phone, where it is the same few cores */
 X.WHOLE = { seconds: 12, ms: 6000 };
 X.SMALL = { seconds: 1.5, ms: 1500 };
+X.PHONE_MEMORY_MB = 64;
+X.IDLE_CLOSE_MS = 30000;
+X.PHONE_IDLE_CLOSE_MS = 15000;
 const TRIES = 2, SLACK = 3000; // (a sound that is not heard is tried twice; ms for the engine to be made ready)
 
 // what a sound runs, told from its values: its words (the kinds of its parts), its choices, and which of its amounts are in use
@@ -37,25 +40,56 @@ X.strikes = s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k
   return [...keys].slice(0, kit ? 16 : 1).map(n => [k, n]);
 });
 
-/** @typedef {{node: any, render: () => Promise<any>}} Stage an offline context's engine (ui/web-backend.js) */
-/** @param {{stage: (o: {seconds: number, ms: number, strikes: [number, number][]}) => Promise<Stage>, small?: boolean, may?: () => boolean,
+/** @typedef {{state?: string, close?: () => void | Promise<void>}} StageCtx */
+/** @typedef {{node: any, render: () => Promise<any>, context?: StageCtx, ctx?: StageCtx, ac?: StageCtx, close?: () => void | Promise<void>}} Stage an offline context's engine (ui/web-backend.js) */
+/** @param {{stage: (o: {seconds: number, ms: number, strikes: [number, number][], memory?: number}) => Promise<Stage>, small?: boolean, memory?: number, idleMs?: number, may?: () => boolean,
  *  told?: (x: {ms: number, heard: number}) => void}} o */
 X.create = o => {
   const known = new Set(), tried = /** @type {Map<string, number>} */ (new Map()), size = o.small ? X.SMALL : X.WHOLE;
+  const idleMs = o.idleMs ?? (o.small ? X.PHONE_IDLE_CLOSE_MS : X.IDLE_CLOSE_MS);
   let running = false, next = '', struck = Promise.resolve();
+  /** @type {Stage | null} */ let idleStage = null;
+  /** @type {StageCtx | null} */ let idleCtx = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */ let idleTimer;
+  const dropIdle = () => {
+    clearTimeout(idleTimer); idleTimer = undefined;
+    const s = idleStage, c = idleCtx;
+    idleStage = null; idleCtx = null;
+    try { s?.close?.(); } catch { /* ignore */ }
+    try { if (c && c.state !== 'closed') void c.close?.(); } catch { /* ignore */ }
+  };
+  const closeIdle = () => {
+    clearTimeout(idleTimer); idleTimer = undefined;
+    if (running) return;
+    dropIdle();
+  };
+  const armIdle = () => {
+    clearTimeout(idleTimer);
+    if (!idleStage && !idleCtx) return;
+    if (idleMs <= 0) { closeIdle(); return; }
+    idleTimer = setTimeout(closeIdle, idleMs);
+  };
+  const onVisibility = () => { if (typeof document !== 'undefined' && document.hidden && !running) closeIdle(); };
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisibility);
 
   /** one song, from the start to its engine let go @param {string} text @param {any} s @param {() => void} all */
   async function run(text, s, all) {
+    dropIdle();
     const { tracks, fx } = X.soundsOf(s), strikes = X.strikes(s), want = new Set(strikes.map((/** @type {number[]} */ x) => x[0]));
     const from = Date.now(), waits = new Map(); let id = 0, heard = /** @type {number[]} */ ([]), over = () => {}, node = /** @type {any} */ (null);
     /** @type {ReturnType<typeof setTimeout> | undefined} */ let timer;
+    /** @type {Promise<never>} */
     const failed = new Promise((_, no) => { over = () => no(new Error('The rehearsal was stopped')); timer = setTimeout(over, size.ms + SLACK); });
     failed.catch(() => {});
-    const by = (/** @type {Promise<any>} */ p) => Promise.race([p, failed]);
+    /** @template T @param {Promise<T>} p @returns {Promise<T>} */
+    const by = p => Promise.race([p, failed]);
     try {
-      const making = o.stage({ ...size, strikes });
-      making.then(x => { if (node === undefined) drop(x.node); }, () => {}); // (made after it was given up)
+      const memory = o.small ? X.PHONE_MEMORY_MB : o.memory;
+      const making = o.stage({ ...size, strikes, ...(memory != null ? { memory } : {}) });
+      making.then(x => { if (node === undefined) { drop(x.node); try { x.close?.(); } catch {} try { const c = x.context || x.ctx || x.ac; if (c && c.state !== 'closed') void c.close?.(); } catch {} } }, () => {}); // (made after it was given up)
       const stage = await by(making); node = stage.node;
+      idleStage = stage;
+      idleCtx = stage.context || stage.ctx || stage.ac || node?.context || null;
       let ready = () => {}; const begun = new Promise(ok => { ready = () => ok(null); });
       node.onprocessorerror = over;
       node.port.onmessage = (/** @type {{data: any}} */ { data: d }) => {
@@ -89,10 +123,18 @@ X.create = o => {
     for (const k of these) tried.set(k, (tried.get(k) || 0) + 1);
     running = true; let all = () => {}; struck = new Promise(ok => { all = () => ok(undefined); });
     try { await run(text, s, all); } catch (e) { /* the song is played without one */ }
-    running = false; const n = next; next = ''; if (n) void want(n);
+    running = false; const n = next; next = '';
+    if (n) void want(n);
+    else armIdle();
   };
   return {
-    want, fresh, get running() { return running; },
+    want, fresh, closeIdle,
+    dispose: () => {
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', onVisibility);
+      closeIdle();
+    },
+    get running() { return running; },
+    get hasIdleContext() { return !!(idleStage || idleCtx); },
     /** the sounds struck, or the time is up @param {number} ms */
     ready: ms => running ? Promise.race([struck, new Promise(ok => { setTimeout(ok, ms); })]) : Promise.resolve(),
   };

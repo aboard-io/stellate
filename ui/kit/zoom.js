@@ -8,7 +8,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
  * nothing is done with it here, and what is around hears it (the map, ui/kit/pinch.js) */
 const BIG = 0.3, REST = 250;
 /** whether there is anything around to be left for: the map. In the Song view a room is closed by its Close, and the wheel only zooms */
-const around = () => { try { return /map/.test(root.parent.S88Surface?.app?.shell?.effective || ''); } catch { return false; } };
+const around = () => { try { return !!root.parent.S88Rooms?.inMap?.(); } catch { return false; } };
 /** what a press on is the thing's own, and not the ground */
 const OWN = 'button, input, select, textarea, a, label, canvas, .hw-ctl, .mx-slot, [role=slider], [data-rk-jack], [data-cl-map], [data-sb-knob], [data-sb-slider], [data-sb-xy], [data-sb-pin], [data-sb-bar], [data-sb-step], [data-sb-ribbon], [data-sb-midi], [data-sb-rocker]';
 

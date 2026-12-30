@@ -129,7 +129,9 @@ Table: Parameters of fm6
 | --- | --- | --- |
 | `v` | map | What differs from a plain voice. `ops` lists the operators from 1 to 6, each as `op6` takes it, and `alg` is the algorithm from 1 to 32. `fb` is the feedback from 0 to 7, and `transpose` counts semitones. `name`, `lfo`, `pitch` and `sync` can be given too. |
 
-Returns: a list of 155 numbers. With no operators the voice is silent.
+Returns: 155 numbers plus seven song settings when extended. Pass the list to `fm_patch`, which stores those settings separately.
+
+> **Note:** Set `wave` on each entry in `ops`. Choices 1 to 9 are sine (default), signed square, half sine, half squared, gated double, gated double signed square, gated double absolute, gated double squared and absolute sine. Set `db: 1` on the voice for the two-decay envelope and linear velocity response. SysEx omits both settings.
 
 ```spl alone
 use "fm"

@@ -5,11 +5,13 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { loadList } from '../tools/os_files.mjs';
 import { writes } from '../tools/graph_check.mjs';
-const at = f => new URL('../' + f, import.meta.url), json = f => JSON.parse(readFileSync(at(f), 'utf8'));
-const H = createRequire(import.meta.url)('./headless.js').boot(); await H.ready;
+import { boot } from './headless.js';
+const at = (/** @type {string} */ f) => new URL('../' + f, import.meta.url), json = (/** @type {string} */ f) => JSON.parse(readFileSync(at(f), 'utf8'));
+const H = boot(); await H.ready;
 const { S88C: C, S88Doc: Doc, S88: M } = globalThis.window;
-const ok = s => console.log('ok   ' + s);
+const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
 
 { // every write, against the exceptions: how many each file may have, and why
   const allowed = json('tools/graph_exceptions.json'), found = {}; for (const w of writes()) (found[w.file] ??= []).push(w);
@@ -39,8 +41,13 @@ const ok = s => console.log('ok   ' + s);
   ok('ui/spl/commands.json is the graph as it is now');
 }
 { // the Studio's list of files is the packages', in their order
-  const html = readFileSync(at('ui/index.html'), 'utf8'), p = json('ui/os/packages.json').packages, list = [...html.matchAll(/^\s*'os\/([\w-]+)\/([\w-]+\.js)(?:\?v=\d+)?'/gm)].map(m => m[1] + '/' + m[2]);
-  for (const k of p.filter(k => list.some(f => f.startsWith(k.dir + '/')))) assert.deepEqual(list.filter(f => f.startsWith(k.dir + '/')), k.files.map(f => k.dir + '/' + f), 'ui/index.html loads the ' + k.name + ' package as ui/os/packages.json lists it');
+  const man = json('ui/os/packages.json'), page = json('ui/page.json');
+  assert.match(readFileSync(at('ui/index.html'), 'utf8'), /S88Later\.list\(man, page\.files\)/);
+  const loader = (await import('../ui/later.js')).default;
+  const list = loader.list(man, page.files);
+  const scripts = list.filter(f => f.startsWith('os/'));
+  assert.ok(scripts.length && scripts.includes('os/doc/store.js'));
+  assert.deepEqual(list, loadList.concat(page.files));
   ok('the Studio loads the commands as packages.json lists them');
 }
 { // the clips of an audio track, by command

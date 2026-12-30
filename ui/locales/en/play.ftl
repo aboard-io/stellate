@@ -107,19 +107,19 @@ instrument-power-off = ○ Power
 # A switch on the drawing of an instrument, when it is on.
 instrument-power-on = ● Power on
 # Beside the drawing of FIELD CASE.
-synthbook-arp2600-about = Everything is pre-wired behind the aluminum panel; patch a cord only to break the penciled arrow.
+synthbook-fieldcase-about = Everything is pre-wired behind the aluminum panel; patch a cord only to break the penciled arrow.
 # Heading of a part of the drawing of FIELD CASE.
-synthbook-arp2600-box-spring-spkr = Spring · Spkr
+synthbook-fieldcase-box-spring-spkr = Spring · Spkr
 # Heading of a part of the drawing of FIELD CASE.
-synthbook-arp2600-box-vcf-ar-adsr = VCF & AR/ADSR
+synthbook-fieldcase-box-vcf-ar-adsr = VCF & AR/ADSR
 # Heading of a part of the drawing of FIELD CASE.
-synthbook-arp2600-box-vco-1-2-3 = VCO 1 / 2 / 3
+synthbook-fieldcase-box-vco-1-2-3 = VCO 1 / 2 / 3
 # Handwriting on the drawing of FIELD CASE, crossed out: what a reader might expect. What is true is beside it.
-synthbook-arp2600-crossed-out = silent unpatched
+synthbook-fieldcase-crossed-out = silent unpatched
 # Handwriting on the drawing of FIELD CASE, in place of the words crossed out.
-synthbook-arp2600-instead = plays right out of case!
+synthbook-fieldcase-instead = plays right out of case!
 # Handwriting on the drawing of FIELD CASE.
-synthbook-arp2600-note-normalling-dotted-arrows = normalling = dotted arrows!
+synthbook-fieldcase-note-normalling-dotted-arrows = normalling = dotted arrows!
 # A chapter of the book of synthesizers.
 synthbook-chapter-analog = Analog
 # A chapter of the book of synthesizers.
@@ -131,49 +131,49 @@ synthbook-chapter-prehistory = Prehistory
 # A chapter of the book of synthesizers.
 synthbook-chapter-sampling = Sampling
 # Beside the drawing of PHASE DISTORTION.
-synthbook-cz101-about = Warp the phase readout angle of a plain sine wave to forge saw, square, pulse & resonant bells.
+synthbook-phase-about = Warp the phase readout angle of a plain sine wave to forge saw, square, pulse & resonant bells.
 # Heading of a part of the drawing of PHASE DISTORTION.
-synthbook-cz101-box-dcw-envelope-times-levels = DCW envelope: Times & levels
+synthbook-phase-box-dcw-envelope-times-levels = DCW envelope: Times & levels
 # Heading of a part of the drawing of PHASE DISTORTION.
-synthbook-cz101-box-phase-readout-warp-dcw = Phase readout warp (DCW)
+synthbook-phase-box-phase-readout-warp-dcw = Phase readout warp (DCW)
 # Handwriting on the drawing of PHASE DISTORTION.
-synthbook-cz101-note-phase-bend-mimics-vcf = phase bend mimics VCF!
+synthbook-phase-note-phase-bend-mimics-vcf = phase bend mimics VCF!
 # Beside the drawing of 6 OPERATOR FM.
-synthbook-dx7-about = No subtractive filter at all — shape bright EP bells, brass & basses by dialing FM ratios & index.
+synthbook-fm6-about = No subtractive filter at all — shape bright EP bells, brass & basses by dialing FM ratios & index.
 # Heading of a part of the drawing of 6 OPERATOR FM.
-synthbook-dx7-box-algorithm-diagram-ops-1-6 = Algorithm diagram (ops 1–6)
+synthbook-fm6-box-algorithm-diagram-ops-1-6 = Algorithm diagram (ops 1–6)
 # Heading of a part of the drawing of 6 OPERATOR FM.
-synthbook-dx7-box-ratios-index-feedback = Ratios · Index · Feedback
+synthbook-fm6-box-ratios-index-feedback = Ratios · Index · Feedback
 # Handwriting on the drawing of 6 OPERATOR FM, crossed out: what a reader might expect. What is true is beside it.
-synthbook-dx7-crossed-out = cutoff knob
+synthbook-fm6-crossed-out = cutoff knob
 # Handwriting on the drawing of 6 OPERATOR FM, in place of the words crossed out.
-synthbook-dx7-instead = modulator index!
+synthbook-fm6-instead = modulator index!
 # Handwriting on the drawing of 6 OPERATOR FM.
-synthbook-dx7-note-zero-filter-pure-sidebands = Zero filter — pure sidebands!
+synthbook-fm6-note-zero-filter-pure-sidebands = Zero filter — pure sidebands!
 # Beside the drawing of 6 VOICE + CHORUS.
-synthbook-juno60-about = One digitally-clocked oscillator that never drifts, sweetened by the famous analog BBD Chorus I & II.
+synthbook-chorus6-about = One digitally-clocked oscillator that never drifts, sweetened by the famous analog BBD Chorus I & II.
 # Heading of a part of the drawing of 6 VOICE + CHORUS.
-synthbook-juno60-box-chorus = Chorus
+synthbook-chorus6-box-chorus = Chorus
 # Heading of a part of the drawing of 6 VOICE + CHORUS.
-synthbook-juno60-box-lfo-dco = LFO & DCO
+synthbook-chorus6-box-lfo-dco = LFO & DCO
 # Heading of a part of the drawing of 6 VOICE + CHORUS.
-synthbook-juno60-box-sub-hpf = Sub & HPF
+synthbook-chorus6-box-sub-hpf = Sub & HPF
 # Heading of a part of the drawing of 6 VOICE + CHORUS.
-synthbook-juno60-box-vcf-env = VCF & env
+synthbook-chorus6-box-vcf-env = VCF & env
 # Handwriting on the drawing of 6 VOICE + CHORUS, crossed out: what a reader might expect. What is true is beside it.
-synthbook-juno60-crossed-out = 2nd VCO
+synthbook-chorus6-crossed-out = 2nd VCO
 # Handwriting on the drawing of 6 VOICE + CHORUS, in place of the words crossed out.
-synthbook-juno60-instead = push Chorus I!
+synthbook-chorus6-instead = push Chorus I!
 # Handwriting on the drawing of 6 VOICE + CHORUS.
-synthbook-juno60-note-i-ii-instant-1982-magic = I + II = instant 1982 magic
+synthbook-chorus6-note-i-ii-instant-1982-magic = I + II = instant 1982 magic
 # Beside the drawing of 16 HARMONIC ADDITIVE.
-synthbook-k5-about = Drag your pointer right across the 16 harmonic bars to sculpt bells, organs, reeds & formants by hand.
+synthbook-additive-about = Drag your pointer right across the 16 harmonic bars to sculpt bells, organs, reeds & formants by hand.
 # Heading of a part of the drawing of 16 HARMONIC ADDITIVE.
-synthbook-k5-box-drag-across-16-harmonic-partials-1f = DRAG ACROSS 16 HARMONIC PARTIALS (1f – 16f)
+synthbook-additive-box-drag-across-16-harmonic-partials-1f = DRAG ACROSS 16 HARMONIC PARTIALS (1f – 16f)
 # Handwriting on the drawing of 16 HARMONIC ADDITIVE.
-synthbook-k5-note-every-timbre-sum-of-sines = every timbre = sum of sines!
+synthbook-additive-note-every-timbre-sum-of-sines = every timbre = sum of sines!
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 5 VOICE POLY-MOD.
-synthbook-legend-24db-curtis-ssm = 24dB SLOPE
+synthbook-legend-24db-slope = 24dB SLOPE
 # Lettering beside a control or a picture in the drawings of synthesizers, first on STRING ENSEMBLE.
 synthbook-legend-3-phase-bbd-shimmer = 3-phase BBD shimmer
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TONEWHEEL ORGAN.
@@ -308,6 +308,8 @@ synthbook-legend-multimode-curve = Multimode curve
 synthbook-legend-noiz = Noiz
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 6 OPERATOR FM.
 synthbook-legend-op2-ratio = OP2 ratio
+# Lettering beside the step sequencer row on 3 OSCILLATOR MODULAR.
+synthbook-legend-steps = Steps
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 6 OPERATOR FM.
 synthbook-legend-op6-fb = OP6 FB
 # Lettering beside a control or a picture in the drawings of synthesizers, first on 3 OSCILLATOR MODULAR.
@@ -449,25 +451,25 @@ synthbook-legend-wave-pos = Wave pos
 # Lettering beside a control or a picture in the drawings of synthesizers, first on TAPE KEYBOARD.
 synthbook-legend-wow-flt = Wow/flt
 # Beside the drawing of 12 VOICE FILTERED.
-synthbook-matrix12-about = Everything modulates everything: drag the modulation routing nodes to watch live web lines flare.
+synthbook-filter12-about = Everything modulates everything: drag the modulation routing nodes to watch live web lines flare.
 # Heading of a part of the drawing of 12 VOICE FILTERED.
-synthbook-matrix12-box-15-mode-filter-voices = 15-mode filter & voices
+synthbook-filter12-box-15-mode-filter-voices = 15-mode filter & voices
 # Heading of a part of the drawing of 12 VOICE FILTERED.
-synthbook-matrix12-box-20-route-modulation-web = 20-route modulation web
+synthbook-filter12-box-20-route-modulation-web = 20-route modulation web
 # Handwriting on the drawing of 12 VOICE FILTERED.
-synthbook-matrix12-note-12-voices-20-routes = 12 voices × 20 routes!
+synthbook-filter12-note-12-voices-20-routes = 12 voices × 20 routes!
 # Beside the drawing of TAPE KEYBOARD.
-synthbook-mellotron-about = Hold a note to watch the 8-second tape strip run toward the end marker — classic flute, strings & choir.
+synthbook-tapekeys-about = Hold a note to watch the 8-second tape strip run toward the end marker — classic flute, strings & choir.
 # Heading of a part of the drawing of TAPE KEYBOARD.
-synthbook-mellotron-box-3-track-tape-frame-a-b = 3-track tape frame (A / B / C)
+synthbook-tapekeys-box-3-track-tape-frame-a-b = 3-track tape frame (A / B / C)
 # Heading of a part of the drawing of TAPE KEYBOARD.
-synthbook-mellotron-box-8-second-strip-heads = 8-second strip & heads
+synthbook-tapekeys-box-8-second-strip-heads = 8-second strip & heads
 # Handwriting on the drawing of TAPE KEYBOARD, crossed out: what a reader might expect. What is true is beside it.
-synthbook-mellotron-crossed-out = digital memory
+synthbook-tapekeys-crossed-out = digital memory
 # Handwriting on the drawing of TAPE KEYBOARD, in place of the words crossed out.
-synthbook-mellotron-instead = 35 real tape strips!
+synthbook-tapekeys-instead = 35 real tape strips!
 # Beside the drawing of 3 OSCILLATOR MONO.
-synthbook-model-d-about = Three oscillators, a ladder filter and a keyboard in one hand-drawn case.
+synthbook-mono3-about = Three oscillators, a ladder filter and a keyboard in one hand-drawn case.
 # Beside the drawing of RING AND RIBBON.
 synthbook-ondes-about = Slide the ring along the ribbon as its inventor did, and shape the tone through resonant speakers.
 # Heading of a part of the drawing of RING AND RIBBON.
@@ -481,33 +483,33 @@ synthbook-ondes-instead = free continuous ring!
 # Handwriting on the drawing of RING AND RIBBON.
 synthbook-ondes-note-12-tuned-strings-in-the-palme = 12 tuned strings in the Palme!
 # Beside the drawing of WAVETABLE + FILTER.
-synthbook-ppg-about = Step through a 3D stack of digital waveforms and tame the crystalline shimmer with an analog VCF.
+synthbook-wavetable-about = Step through a 3D stack of digital waveforms and tame the crystalline shimmer with an analog VCF.
 # Heading of a part of the drawing of WAVETABLE + FILTER.
-synthbook-ppg-box-analog-filter-hybrid = Analog filter hybrid
+synthbook-wavetable-box-analog-filter-hybrid = Analog filter hybrid
 # Heading of a part of the drawing of WAVETABLE + FILTER.
-synthbook-ppg-box-digital-wavetable = Digital wavetable
+synthbook-wavetable-box-digital-wavetable = Digital wavetable
 # Handwriting on the drawing of WAVETABLE + FILTER.
-synthbook-ppg-note-cold-digital-warm-analog = cold digital + warm analog!
+synthbook-wavetable-note-cold-digital-warm-analog = cold digital + warm analog!
 # Beside the drawing of 5 VOICE POLY-MOD.
-synthbook-prophet5-about = The first polyphonic synth that remembered its knobs — complete with Poly-Mod arrows.
+synthbook-polymod-about = The first polyphonic synth that remembered its knobs — complete with Poly-Mod arrows.
 # Heading of a part of the drawing of 5 VOICE POLY-MOD.
-synthbook-prophet5-box-filter-envs = Filter & envs
+synthbook-polymod-box-filter-envs = Filter & envs
 # Heading of a part of the drawing of 5 VOICE POLY-MOD.
-synthbook-prophet5-box-osc-a-b = Osc A + B
+synthbook-polymod-box-osc-a-b = Osc A + B
 # Heading of a part of the drawing of 5 VOICE POLY-MOD.
-synthbook-prophet5-box-poly-mod = Poly-mod
+synthbook-polymod-box-poly-mod = Poly-mod
 # Handwriting on the drawing of 5 VOICE POLY-MOD, crossed out: what a reader might expect. What is true is beside it.
-synthbook-prophet5-crossed-out = pencil charts
+synthbook-polymod-crossed-out = pencil charts
 # Handwriting on the drawing of 5 VOICE POLY-MOD, in place of the words crossed out.
-synthbook-prophet5-instead = push 1..8!
+synthbook-polymod-instead = push 1..8!
 # Handwriting on the drawing of 5 VOICE POLY-MOD.
-synthbook-prophet5-note-40-patch-slots-saved = 40 patch slots saved!
+synthbook-polymod-note-40-patch-slots-saved = 40 patch slots saved!
 # Beside the drawing of 4 CORNER VECTOR.
-synthbook-prophetvs-about = Drag the ink puck across the A/B/C/D diamond to morph seamlessly between four digital wave corners.
+synthbook-vector-about = Drag the ink puck across the A/B/C/D diamond to morph seamlessly between four digital wave corners.
 # Heading of a part of the drawing of 4 CORNER VECTOR.
-synthbook-prophetvs-box-a-b-c-d-vector-joystick = A/B/C/D vector joystick
+synthbook-vector-box-a-b-c-d-vector-joystick = A/B/C/D vector joystick
 # Heading of a part of the drawing of 4 CORNER VECTOR.
-synthbook-prophetvs-box-corner-mix-curtis-vcf = Corner mix & 24dB VCF
+synthbook-vector-box-corner-mix-24db-vcf = Corner mix & 24dB VCF
 # Beside the drawing of RADIOPHONIC BENCH.
 synthbook-radiophonic-about = A sound workshop of 1958: ring-modulate twin sine generators and spin them through a spliced tape loop.
 # Heading of a part of the drawing of RADIOPHONIC BENCH.
@@ -537,41 +539,41 @@ synthbook-sampler-instead = 16KB RAM!
 # Handwriting on the drawing of LIGHT-PEN SAMPLER.
 synthbook-sampler-note-orch5-hit-heard-on-every-record = ORCH5 hit heard on every record!
 # Beside the drawing of STRING ENSEMBLE.
-synthbook-solina-about = Flip Violin / Viola / Cello / Brass stops into a thick, swirling triple-chorus string wash.
+synthbook-ensemble-about = Flip Violin / Viola / Cello / Brass stops into a thick, swirling triple-chorus string wash.
 # Heading of a part of the drawing of STRING ENSEMBLE.
-synthbook-solina-box-divide-down-stops = Divide-down stops
+synthbook-ensemble-box-divide-down-stops = Divide-down stops
 # Heading of a part of the drawing of STRING ENSEMBLE.
-synthbook-solina-box-triple-bbd-chorus = Triple BBD chorus
+synthbook-ensemble-box-triple-bbd-chorus = Triple BBD chorus
 # Handwriting on the drawing of STRING ENSEMBLE, crossed out: what a reader might expect. What is true is beside it.
-synthbook-solina-crossed-out = mono
+synthbook-ensemble-crossed-out = mono
 # Handwriting on the drawing of STRING ENSEMBLE, in place of the words crossed out.
-synthbook-solina-instead = Full polyphony!
+synthbook-ensemble-instead = Full polyphony!
 # Handwriting on the drawing of STRING ENSEMBLE.
-synthbook-solina-note-3-detuned-lfo-delay-lines = 3 detuned LFO delay lines!
+synthbook-ensemble-note-3-detuned-lfo-delay-lines = 3 detuned LFO delay lines!
 # Beside the drawing of 3 OSCILLATOR MODULAR.
-synthbook-system55-about = The towering black modular cabinet: raw harmonically rich oscillators sculpted by a ladder filter.
+synthbook-modular3-about = The towering black modular cabinet: raw harmonically rich oscillators sculpted by a ladder filter.
 # Heading of a part of the drawing of 3 OSCILLATOR MODULAR.
-synthbook-system55-box-904a-ladder-filter = Ladder filter
+synthbook-modular3-box-904a-ladder-filter = Ladder filter
 # Heading of a part of the drawing of 3 OSCILLATOR MODULAR.
-synthbook-system55-box-911-envs-960-seq = Envelopes & 8 steps
+synthbook-modular3-box-911-envs-960-seq = Envelopes & 8 steps
 # Heading of a part of the drawing of 3 OSCILLATOR MODULAR.
-synthbook-system55-box-921b-oscillators = Oscillators
+synthbook-modular3-box-921b-oscillators = Oscillators
 # Handwriting on the drawing of 3 OSCILLATOR MODULAR, crossed out: what a reader might expect. What is true is beside it.
-synthbook-system55-crossed-out = 12dB/oct
+synthbook-modular3-crossed-out = 12dB/oct
 # Handwriting on the drawing of 3 OSCILLATOR MODULAR, in place of the words crossed out.
-synthbook-system55-instead = 24dB/oct!
+synthbook-modular3-instead = 24dB/oct!
 # Handwriting on the drawing of 3 OSCILLATOR MODULAR.
-synthbook-system55-note-4-matched-transistors = 4 matched transistors!
+synthbook-modular3-note-4-matched-transistors = 4 matched transistors!
 # Beside the drawing of ACID BASS LINE.
-synthbook-tb303-about = Click steps to toggle acid bass hits, crank Resonance & Env Mod, and watch the diode filter scream.
+synthbook-acid-about = Click steps to toggle acid bass hits, crank Resonance & Env Mod, and watch the diode filter scream.
 # Heading of a part of the drawing of ACID BASS LINE.
-synthbook-tb303-box-16-step-acid-pattern = 16-step acid pattern
+synthbook-acid-box-16-step-acid-pattern = 16-step acid pattern
 # Heading of a part of the drawing of ACID BASS LINE.
-synthbook-tb303-box-silverfish-diode-bassline = Silverfish diode bassline
+synthbook-acid-box-silverfish-diode-bassline = Silverfish diode bassline
 # Handwriting on the drawing of ACID BASS LINE, crossed out: what a reader might expect. What is true is beside it.
-synthbook-tb303-crossed-out = bassist replacement
+synthbook-acid-crossed-out = bassist replacement
 # Handwriting on the drawing of ACID BASS LINE, in place of the words crossed out.
-synthbook-tb303-instead = Invented acid house!
+synthbook-acid-instead = Invented acid house!
 # Beside the drawing of THEREMIN.
 synthbook-theremin-about = No keyboard, no touch — move the ink puck to bend pitch & loudness through glowing air loops.
 # Heading of a part of the drawing of THEREMIN.
@@ -599,29 +601,29 @@ synthbook-tonewheel-instead = No VCF!
 # Handwriting on the drawing of TONEWHEEL ORGAN.
 synthbook-tonewheel-note-888000000-jimmy-smith-recipe = 888000000 = Jimmy Smith recipe
 # Beside the drawing of 16 VOICE DRUM MACHINE.
-synthbook-tr808-about = Eleven circuits, each with a level, a tone or a tuning, and a decay. Light the steps, light the accents, turn the tempo.
+synthbook-boom-about = Eleven circuits, each with a level, a tone or a tuning, and a decay. Light the steps, light the accents, turn the tempo.
 # Heading of a part of the drawing of 16 VOICE DRUM MACHINE.
-synthbook-tr808-box-16-step-rhythm-composer = 16-step rhythm composer
+synthbook-boom-box-16-step-rhythm-composer = 16-step rhythm composer
 # Heading of a part of the drawing of 16 VOICE DRUM MACHINE.
-synthbook-tr808-box-eleven-drum-circuits = Eleven drum circuits
+synthbook-boom-box-eleven-drum-circuits = Eleven drum circuits
 # Handwriting on the drawing of 16 VOICE DRUM MACHINE, crossed out: what a reader might expect. What is true is beside it.
-synthbook-tr808-crossed-out = real drums
+synthbook-boom-crossed-out = real drums
 # Handwriting on the drawing of 16 VOICE DRUM MACHINE, in place of the words crossed out.
-synthbook-tr808-instead = boom that shakes walls!
+synthbook-boom-instead = boom that shakes walls!
 # Beside the drawing of PIN MATRIX SYNTH.
-synthbook-vcs3-about = Click intersections in the matrix to drop penciled X pins and drag the wooden XY joystick.
+synthbook-pinmatrix-about = Click intersections in the matrix to drop penciled X pins and drag the wooden XY joystick.
 # Heading of a part of the drawing of PIN MATRIX SYNTH.
-synthbook-vcs3-box-oscs-ring-trapezoid = Oscs · Ring · Trapezoid
+synthbook-pinmatrix-box-oscs-ring-trapezoid = Oscs · Ring · Trapezoid
 # Heading of a part of the drawing of PIN MATRIX SYNTH.
-synthbook-vcs3-box-patch-pin-matrix = Patch pin matrix
+synthbook-pinmatrix-box-patch-pin-matrix = Patch pin matrix
 # Heading of a part of the drawing of PIN MATRIX SYNTH.
-synthbook-vcs3-box-xy-joystick = XY joystick
+synthbook-pinmatrix-box-xy-joystick = XY joystick
 # Handwriting on the drawing of PIN MATRIX SYNTH, crossed out: what a reader might expect. What is true is beside it.
-synthbook-vcs3-crossed-out = cables
+synthbook-pinmatrix-crossed-out = cables
 # Handwriting on the drawing of PIN MATRIX SYNTH, in place of the words crossed out.
-synthbook-vcs3-instead = shorting pins
+synthbook-pinmatrix-instead = shorting pins
 # Handwriting on the drawing of PIN MATRIX SYNTH.
-synthbook-vcs3-note-no-patch-cords-just-pins = No patch cords — just pins!
+synthbook-pinmatrix-note-no-patch-cords-just-pins = No patch cords — just pins!
 # Beside the drawing of WEST DISTRIBUTOR.
 synthbook-west-distributor-about = Our full hand-drawn West Coast quadraphonic modular synth running natively on s88_engine.
 
@@ -632,15 +634,15 @@ instrument-riff = Riff
 # A switch that plays a short tune, when it plays.
 instrument-riff-on = Riff on
 # Lettering beside a knob: the input from outside.
-model-d-ext-in = Ext in
+mono3-ext-in = Ext in
 # Lettering beside a knob.
-model-d-noise = Noise
+mono3-noise = Noise
 # Lettering beside a knob: the first oscillator.
-model-d-osc-1 = Osc 1
+mono3-osc-1 = Osc 1
 # Lettering beside a knob: the second oscillator.
-model-d-osc-2 = Osc 2
+mono3-osc-2 = Osc 2
 # Lettering beside a knob: the third oscillator.
-model-d-osc-3 = Osc 3
+mono3-osc-3 = Osc 3
 
 ## West distributor
 
@@ -659,9 +661,6 @@ west-speaker-right-rear = right rear
 
 ## Synth Book: the records
 
-# The book, on its first page.
-synthbook-title = Synth Book
-synthbook-intro = What each instrument is made of, and the three things that make it sound like itself. Hold one away and listen.
 # Opens the 22 hand-drawn pages.
 synthbook-notebook = The notebook: 27 machines drawn by hand
 # On a drawing: back to the book.
@@ -671,10 +670,6 @@ synthbook-to-drawing = Open the drawing, with controls that work
 synthbook-contents = Contents
 synthbook-before = Before
 synthbook-after = Next
-synthbook-missing = { $count ->
-    [one] { $count } sound has no record yet
-   *[other] { $count } sounds have no record yet
-}
 synthbook-no-record = The Synth Book has no record { $name }
 # The three stations of a sound: its source, what colors it, where it is heard from.
 synthbook-chain-makes = What makes it
@@ -736,7 +731,9 @@ synthbook-feed-voice = Voice
 synthbook-feed-drums = Drums
 synthbook-feed-chord = Chord
 synthbook-feed-noise = Noise
+# Feed audio from your active song track into this effect.
 synthbook-feed-track = Your track
+# Playable piano keyboard keys on the Synth Book page.
 synthbook-keys = Keys
 # Two ways to see what comes out.
 synthbook-see-wave = Wave
@@ -830,9 +827,8 @@ plot-filter-sustain = Filter sustain
 plot-loud-attack = Loudness attack
 plot-loud-decay = Loudness decay
 plot-loud-sustain = Loudness sustain
-plot-model-d = Mono synth knobs
+plot-mono3 = Mono synth knobs
 plot-lfo = LFO { $index } rate across, depth up
-plot-wow = Wow, tape speed variation
 plot-umbrella-help = Cover the left or right boot. In the middle, Ida chooses.
 plot-in = In, %
 plot-out = Out, %

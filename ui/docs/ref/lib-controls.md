@@ -21,6 +21,7 @@ Table: Functions of controls
 | [`slider`](#slider) | Makes a slider for a whole number. |
 | [`steps`](#steps) | Makes a row of on and off switches, such as the steps of a rhythm. |
 | [`choice`](#choice) | Makes a menu of names. |
+| [`toggle`](#toggle) | Makes an on or off switch. |
 | [`field`](#field) | Makes a line of text that a person can edit. |
 
 ## setting
@@ -150,7 +151,37 @@ say f"{wave.selected} is number {wave.value}"
 SAW is number 1
 ```
 
-See also: [`slider`](lib-controls.md#slider), [`field`](lib-controls.md#field).
+See also: [`slider`](lib-controls.md#slider), [`toggle`](lib-controls.md#toggle), [`field`](lib-controls.md#field).
+
+## toggle
+
+```text
+toggle(key, label, initial)
+```
+
+Makes an on or off switch.
+
+Table: Parameters of toggle
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | string | The name the value is kept under. It starts with a letter, holds letters, digits and underscores, and differs from the key of every other control. |
+| `label` | string | The words beside the control. |
+| `initial` | true or false | The starting state of the switch. |
+
+Returns: a map with `value`, true when on and false when off.
+
+```spl alone
+use "controls"
+let mute = toggle("mute", "Mute", false)
+say mute.value
+```
+
+```result
+false
+```
+
+See also: [`choice`](lib-controls.md#choice), [`slider`](lib-controls.md#slider).
 
 ## field
 
