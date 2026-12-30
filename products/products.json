@@ -1,6 +1,6 @@
 {
  "about": "Every tracked file has one home. tools/products.mjs checks it. The first product whose pattern matches owns the file, in the order of `order`; a more particular pattern wins by being asked first (`first`).",
- "order": ["composer", "voice", "rack", "modeler", "play", "spl", "studio", "commands", "design", "presets", "song", "engine", "kits", "repo"],
+ "order": ["composer", "voice", "rack", "modeler", "play", "spl", "studio", "commands", "design", "presets", "song", "engine", "kits", "site", "repo"],
  "products": {
   "composer": {
    "kind": "product",
@@ -154,6 +154,13 @@
    "does": "Layered 16-Kit zero-build ESM SDK and Studio Templates",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
    "files": ["kits/**", "library/**", "docs/KITS.md", "docs/handbook/**", "tools/handbook/**", "tools/kits.mjs", "tools/kits-pack.mjs", "tools/kits-parity.mjs", "tests/instrument-kit.test.mjs", "tests/kits*.test.mjs", "tests/kit-install.test.mjs", "tests/kits-consumer-js.mjs", "tests/handbook*.test.mjs", "tests/handbook/**", "tests/kits-consumer.mts", "tsconfig.kits.json"]
+  },
+  "site": {
+   "kind": "product",
+   "name": "Website and apps",
+   "does": "The pages at stellate.app, the Find directories, and the five small apps built with the kits",
+   "uses": ["kits", "song", "engine", "presets", "design", "spl", "rack"],
+   "files": ["site/**", "apps/**", "tools/site-*", "tools/site-locales/*.ftl", "tests/app-scenarios.test.mjs", "tests/appkit.test.mjs", "tests/factory.test.mjs"]
   },
   "repo": {
    "kind": "shared",

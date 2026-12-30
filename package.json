@@ -92,6 +92,14 @@
       "types": "./kits/doc-kit/index.d.ts",
       "import": "./kits/doc-kit/index.mjs"
     },
+    "./composition-kit": { "types": "./kits/composition-kit/index.d.ts", "import": "./kits/composition-kit/index.mjs" },
+    "./performance-kit": { "types": "./kits/performance-kit/index.d.ts", "import": "./kits/performance-kit/index.mjs" },
+    "./analysis-kit": { "types": "./kits/analysis-kit/index.d.ts", "import": "./kits/analysis-kit/index.mjs" },
+    "./sampling-kit": { "types": "./kits/sampling-kit/index.d.ts", "import": "./kits/sampling-kit/index.mjs" },
+    "./notation-kit": { "types": "./kits/notation-kit/index.d.ts", "import": "./kits/notation-kit/index.mjs" },
+    "./physics-kit": { "types": "./kits/physics-kit/index.d.ts", "import": "./kits/physics-kit/index.mjs" },
+    "./publish-kit": { "types": "./kits/publish-kit/index.d.ts", "import": "./kits/publish-kit/index.mjs" },
+    "./app-kit": { "types": "./kits/app-kit/index.d.ts", "import": "./kits/app-kit/index.mjs" },
     "./verify-kit": {
       "types": "./kits/verify-kit/index.d.ts",
       "import": "./kits/verify-kit/index.mjs"

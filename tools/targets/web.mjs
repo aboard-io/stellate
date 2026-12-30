@@ -15,10 +15,10 @@ import { loadList } from '../os_files.mjs';
 import { bundle, offline, installAsset, NAMED } from './web-bundle.mjs';
 
 /** The copy is written beside OUT and put in its place whole, so a page that is open from there never finds half of a release
- * @param {{ root: string, out: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
+ * @param {{ root: string, out: string, was?: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
 export function build(at) {
   const next = at.out + '.new-' + process.pid;
-  try { const made = write({ ...at, out: next, was: at.out }); fs.rmSync(at.out, { recursive: true, force: true }); fs.renameSync(next, at.out); return made; }
+  try { const made = write({ ...at, out: next, was: at.was ?? at.out }); fs.rmSync(at.out, { recursive: true, force: true }); fs.renameSync(next, at.out); return made; }
   finally { fs.rmSync(next, { recursive: true, force: true }); }
 }
 /** @param {{ root: string, out: string, was: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */

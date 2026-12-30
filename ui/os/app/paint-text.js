@@ -25,7 +25,7 @@ TX.MAX = 40; // letters
 TX.SIZES = { min: 7, max: 100, def: 24 };
 TX.OUTLINE_MAX = 3; TX.SHADOW_MAX = 8;
 /** @type {PaintTextValues} */
-const DEF = { words: 'STELLATE 88', face: 0, size: TX.SIZES.def, outline: 0, shadow: 0 };
+const DEF = { words: 'Stellate', face: 0, size: TX.SIZES.def, outline: 0, shadow: 0 };
 const own = () => { const u = PT.ui(); if (!u.opt) u.opt = {}; return u.opt.TEXT || (u.opt.TEXT = {}); };
 // the faces there are: the ROM's four, the cartridge's eight while it is in its slot, FACES DISK 1's eight while it is in
 // the drive (vid.facesIn); a face is its place in this list, the chip's font its place in vid.FONTS (TX.font)
@@ -103,7 +103,7 @@ const num = (id, key, label, min, max, tip) => ({ id, args: { value: 'int' }, la
   gen: (c, r) => ({ value: min + rnd(r, max - min + 1) }), run: (c, a) => { TX.put({ [key]: clamp(Math.round(+a.value || 0), min, max) }); } });
 C.defs('vid', [
   { id: 'paint.text.words', args: { value: 'str' }, label: 'THE WORDS', noIcon: 'text', tip: 'What TEXT sets: one line, ' + TX.MAX + ' letters at most', writes: [],
-    get: () => TX.get().words, gen: (c, r) => ({ value: ['STELLATE 88', 'NEWS AT TEN', 'Hello', ''][rnd(r, 4)] }), run: (c, a) => { TX.put({ words: TX.clean(a.value) }); } },
+    get: () => TX.get().words, gen: (c, r) => ({ value: ['Stellate', 'NEWS AT TEN', 'Hello', ''][rnd(r, 4)] }), run: (c, a) => { TX.put({ words: TX.clean(a.value) }); } },
   { id: 'paint.text.face', args: { value: 'int' }, label: 'FACE', noIcon: 'a choice', tip: 'The face for the words, from the type ROM, the cartridge or the disk', writes: [],
     get: () => TX.get().face, opts: () => TX.faces(), when: (c, a) => a.value == null || (a.value | 0) < TX.faces().length, whyNot: 'That face is on TYPE CARTRIDGE 1 or FACES DISK 1, which is out',
     gen: (c, r) => ({ value: rnd(r, TX.faces().length) }), run: (c, a) => { TX.put({ face: clamp(a.value | 0, 0, TX.faces().length - 1) }); } },

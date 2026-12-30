@@ -117,8 +117,8 @@ function fail() {
   if (!box || !on) return false;
   if (failed) return true;
   failed = true; clearTimeout(quiet); box.classList.add('failed');
-  tell(/^http/.test(root.location.protocol) ? say('app-load-failed', 'STELLATE 88 couldn’t load. Check your connection.')
-      : say('app-load-broken', 'STELLATE 88 couldn’t load. If trying again doesn’t help, install it again.'));
+  tell(/^http/.test(root.location.protocol) ? say('app-load-failed', 'Stellate couldn’t load. Check your connection.')
+      : say('app-load-broken', 'Stellate couldn’t load. If trying again doesn’t help, install it again.'));
   return true;
 }
 

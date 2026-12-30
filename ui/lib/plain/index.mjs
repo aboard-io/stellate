@@ -15,6 +15,8 @@ if (globalThis.S88IconSvgs && Icons && typeof Icons.take === 'function') {
 
 export const {
   h,
+  action,
+  sign,
   icon,
   ICONS,
   valued,

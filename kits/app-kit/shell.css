@@ -1,0 +1,124 @@
+@import url('../../ui/lib/plain/theme.css');
+@import url('../../ui/kit/hint.css');
+.ak-shell {
+  --gap: calc(2 * var(--mod));
+  max-width: calc(30 * var(--cell));
+  margin: auto;
+  padding: var(--gap);
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.ak-shell :is(h1, p) {
+  margin: 0;
+}
+.ak-shell h1 {
+  font-size: 1.42em;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin-inline-end: auto;
+}
+.ak-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mod);
+}
+.ak-shell a {
+  text-decoration: none;
+  color: inherit;
+}
+.ak-about,
+.ak-panel p {
+  color: var(--pl-soft);
+}
+.ak-tools:empty,
+.ak-row:empty,
+.ak-panel:empty {
+  display: none;
+}
+.ak-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.ak-monitor,
+.ak-panel,
+.ak-tools,
+.ak-field {
+  display: grid;
+  gap: var(--mod);
+  grid-template-columns: minmax(0, 1fr);
+}
+.ak-panel,
+.ak-tools:not(:empty),
+.ak-shell header,
+.ak-monitor {
+  border-radius: calc(2 * var(--pl-r));
+  padding: var(--gap);
+  background: var(--pl-face);
+  box-shadow: var(--pl-button-edge);
+}
+.ak-panel,
+.ak-tools {
+  gap: var(--gap);
+}
+.ak-field > b {
+  color: var(--pl-soft);
+  font-size: 0.9em;
+}
+.ak-field > .pl-b {
+  justify-content: space-between;
+  min-width: 0;
+  white-space: normal;
+  text-align: start;
+}
+.ak-field > .pl-b svg {
+  flex: none;
+}
+.ak-field .pl-seg button {
+  flex: 1 1 auto;
+  padding-inline: var(--mod);
+  white-space: normal;
+}
+@media (max-width: 540px) {
+  .ak-shell header h1 {
+    flex: 1 1 60%;
+  }
+  .ak-shell header > .ak-row .pl-b {
+    padding-inline: var(--mod);
+  }
+}
+.ak-transport .rg {
+  flex: 1;
+  min-width: 144px;
+}
+.ak-monitor .py-keys {
+  height: calc(var(--unit) * 3);
+}
+.ak-monitor .py-keys [aria-pressed='true'] {
+  background: var(--c);
+  color: white;
+  box-shadow: none;
+}
+.ak-monitor .py-keys [aria-pressed='true'] b {
+  color: white;
+}
+.ak-shell .ak-field input {
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-r);
+  background: var(--pl-up);
+  box-shadow: var(--pl-sunk);
+  height: var(--unit);
+  padding: 0 var(--mod);
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .ak-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ak-shell {
+    --gap: var(--mod);
+  }
+}

@@ -125,7 +125,7 @@ for (const familyId of SIX_INSTRUMENT_FAMILIES) {
   };
 }
 
-const sdk = ts.transpileModule(read('kits/instrument-kit/index.mjs'), {
+const sdk = ts.transpileModule(read('kits/instrument-kit/spec.mjs'), {
   compilerOptions: {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
     newLine: ts.NewLineKind.LineFeed, removeComments: false,
