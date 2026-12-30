@@ -1,0 +1,44 @@
+# SYNTHBOOK IV.19 — 4 CORNER VECTOR (1986)
+# Four oscillators, one at each corner of a diamond, each with a wave of its own; where the stick is says how much of each is
+# heard. Then an analog four-pole filter.
+# @icon studioEast
+# @title 4 Corner Vector Hollow
+# @about Narrow pulse corner C glowing inside a warm resonant filter.
+use "east"
+
+track.select track=1
+let r = rack("4 CORNER VECTOR HOLLOW")
+style(r, "east")
+let a = oscillator(r, "OSC A", 1)
+let c = oscillator(r, "OSC C", 1.003)
+let w = module(r, "OSC B AND D")
+let bell = formula(w, "b", "sine(A * 2 + 0.4 * sine(A * 7))", {out: "B"})
+let voice = formula(w, "d", "sine(A * 6) * (1 - A) * 1.3 + sine(A) * 0.4", {out: "D"})
+patch(r.keys, jack(bell, 0))
+patch(r.keys, jack(voice, 0))
+set("oscc.w", "v", 0.3)
+let mix = mixer4(r, "VECTOR")
+set("vector.g1", "amt", 0.2)
+set("vector.g2", "amt", 0.1)
+set("vector.g3", "amt", 1)
+set("vector.g4", "amt", 0.1)
+patch(a.saw, mix.in1)
+patch(jack(bell, 0), mix.in2)
+patch(c.pulse, mix.in3)
+patch(jack(voice, 0), mix.in4)
+let vcf = ladder(r, "VCF")
+let env = adsr(r, "ENVELOPE", 10, 900, 0.6)
+let vca = amp(r, "VCA")
+set("vcf.cut", "b", 5.2)
+set("vcf.a1", "b", 10)
+set("envelope.r", "v", 500)
+patch(mix.out, vcf.input)
+patch(env.out, vcf.cv1)
+patch(vcf.out, vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+design.whole id="prophetvs"
+play(r, 3000)
+patch.value key="gain" value=-0.50
+pattern.length value=16
+note.add notes=[[0, "D3", 4], [4, "A3", 4], [8, "F3", 4], [12, "C4", 4]]

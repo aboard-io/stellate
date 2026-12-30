@@ -8,5 +8,75 @@ let section = {
       title: "Clarinet", sound: "patches:clarinet-model", record: "model/wind/clarinet",
       say: "One reed on a tube that is shut at the player's end. Only every other harmonic fits in such a tube, and that is the hollow sound of the low notes. Lift the breath slowly and hear the reed wake up.",
     },
+    "single-reed": {
+      title: "Single reed", sound: "op:PHYS.REED", riff: "C4 D4 E4 G4- E4 C4-",
+      say: "A bare cane reed coupled to a hollow tube. Raise Reed to stiffen the blade and hear the tone bite harder. Turn up Noise to let more breath rush past the edge.",
+      dials: {breath: "Breath", reed: "Reed", damp: "Damping", noise: "Breath noise"},
+    },
+    "reed-organ": {
+      title: "Reed organ", sound: "op:PHYS.REED ORGAN", riff: "C4+E4+G4- F4+A4+C5- G4+B4+D5- C4+E4+G4=",
+      say: "Free metal tongues pumped by bellows rather than a pipe of air. Each tongue swings through its own slot. Raise Gap to loosen the voicing and listen for a warmer, slower swell.",
+      dials: {pressure: "Pressure", gap: "Gap", bank: "Bank", damp: "Damping"},
+    },
+    melodica: {
+      title: "Melodica", sound: "op:PHYS.MELODICA", riff: "E4 G4 A4 G4 E4 D4 C4-",
+      say: "A handheld keyboard blown through a mouthpiece into free brass reeds. Every key opens a small door to a metal tongue. Push Pressure up to lean into the note with a brighter buzz.",
+      dials: {pressure: "Pressure", gap: "Gap", bank: "Bank"},
+    },
+    "pipe-organ": {
+      title: "Pipe organ", sound: "op:PHYS.PIPE ORGAN", riff: "C3+G3+E4= F3+C4+A4= G3+D4+B4= C3+G3+E4=",
+      say: "Rows of wood and metal pipes fed from a steady wind chest. Pull Stops up to bring in taller and brighter ranks. Raise Chip to hear the brief breathy chiff as each pipe speaks.",
+      dials: {stops: "Stops", wind: "Wind", shake: "Tremulant", voicing: "Voicing", chip: "Chiff"},
+    },
+    "soprano-sax": {
+      title: "Soprano saxophone", sound: "op:WIND.SOPRANO", riff: "G4 A4 B4 D5- B4 G4-",
+      say: "A straight, narrow cone played with a single reed. It sits bright and clear above the other horns. Lift Growl for a rough edge or Throat to open the upper ring.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", growl: "Growl"},
+    },
+    "alto-sax": {
+      title: "Alto saxophone", sound: "op:WIND.ALTO", riff: "E4 G4 A4 B4- A4 G4 E4-",
+      say: "The middle voice of the saxophone family, bent at the neck and bell. Its cone lets both even and odd harmonics shine. Ease Lip down for a broader, softer curve.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", throat: "Throat"},
+    },
+    "tenor-sax": {
+      title: "Tenor saxophone", sound: "op:WIND.TENOR", riff: "D3 F3 G3 A3- G3 F3 D3-",
+      say: "A larger coiled cone with a husky chest and a singing top. Soft breath keeps it smoky and round. Push Breath and Noise up to bring out the air around the reed.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", noise: "Air", growl: "Growl"},
+    },
+    "baritone-sax": {
+      title: "Baritone saxophone", sound: "op:WIND.BARITONE", riff: "G2 A2 B2 D3- B2 G2-",
+      say: "A long folded brass cone that anchors the low reed line. Each tongue stroke lands with a wide wooden rasp. Lower Lip or raise Throat to hear the chest open up.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", growl: "Growl"},
+    },
+    "english-horn": {
+      title: "English horn", sound: "op:WIND.ENGLISH HORN", riff: "G3 A3 C4 B3- A3 G3-",
+      say: "A double-reed cone a fifth lower than the oboe, ending in a pear-shaped bell. That bell rounds off the sharpest bite. Listen for a calm, hollow colour in the middle register.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", throat: "Bell"},
+    },
+    bassoon: {
+      title: "Bassoon", sound: "op:WIND.BASSOON", riff: "C3 E3 G3 F3- E3 D3 C3-",
+      say: "Eight feet of wooden cone doubled back on itself, driven by a wide double reed. It leaps from dry low knocks to a tender singing tenor. Adjust Tongue to sharpen each note's start.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", throat: "Bore"},
+    },
+    contrabassoon: {
+      title: "Contrabassoon", sound: "op:WIND.CONTRABASSOON", riff: "C2 D2 E2 G2- E2 C2-",
+      say: "Twice the length of the bassoon, folded four times to speak at the bottom of the band. Each pulse of the big double reed is slow enough to feel. Open Reed to let the low buzz grow.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", noise: "Air"},
+    },
+    "bass-clarinet": {
+      title: "Bass clarinet", sound: "op:WIND.BASS CLARINET", riff: "C2 E2 G2 Bb2- G2 E2 C2-",
+      say: "A wide straight reed tube with a curved metal bell, pitched an octave below the clarinet. Its low notes stay dark and woody with strong odd harmonics. Raise Breath to edge it toward a reedier growl.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", throat: "Bell"},
+    },
+    bagpipe: {
+      title: "Bagpipe", sound: "op:WIND.BAGPIPE", riff: "A4 B4 C#5 D5- E5 D5 B4 A4-",
+      say: "A double reed fed from a pressurized bag so the air never pauses. The bright open cone cuts straight across a room. Move Reed and Throat to shift its nasal ring.",
+      dials: {breath: "Pressure", lip: "Lip", reed: "Reed", noise: "Air", throat: "Bore"},
+    },
+    shehnai: {
+      title: "Shehnai", sound: "op:WIND.SHEHNAI", riff: "C4 D4 E4 G4- F4 E4 D4 C4-",
+      say: "A flared wooden cone with a quadruple reed, carried over outdoor air. Its bright upper partials shimmer and bend cleanly between notes. Raise Lip or Breath to lean into the singing edge.",
+      dials: {breath: "Breath", lip: "Lip", reed: "Reed", tongue: "Tongue", throat: "Flare"},
+    },
   },
 }

@@ -1,4 +1,4 @@
-// SYNTHBOOK PAGES — 26 Hand-Drawn Historical Synthesizers (1920–1990)
+// SYNTHBOOK PAGES — 37 Hand-Drawn Historical Synthesizers (1920–1990)
 // Organized chronologically across 5 Chapters; compiled via S88Sketch.compilePage()
 // with real native SPL rack paths running on s88_engine.
 // Beside each drawing, what its controls set: wire { control: 'place lo hi curve' }, fixed, more(v), notes(v), and the effects the

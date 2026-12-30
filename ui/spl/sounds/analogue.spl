@@ -9,5 +9,20 @@ let section = {
       say: "One oscillator, one filter that is about to whistle, and a line of steps that slides. It was made in the early eighties to stand in for a bass player. Lift the cutoff while it runs: that one hand is the whole style.",
       dials: {cutoff: "Cutoff", res: "Resonance", envMod: "Envelope to filter", decay: "Decay", accent: "Accent"},
     },
+    orrery: {
+      title: "Orrery", sound: "racks:orrery", of: ["rack:orrery"], riff: "C3+E3+G3= A2+E3+C4=",
+      say: "Twelve voices driven by a grid of modulators that spin around each other like brass planets. Open Spread to widen the chord and turn Cutoff up to let the upper voices shine.",
+      dials: {spread: "Spread", wide: "Width", glide: "Glide", stack: "Stack", volume: "Volume"},
+    },
+    silverfish: {
+      title: "Silverfish", sound: "racks:silverfish", of: ["rack:silverfish"], riff: "C2, C2, Eb2, G2, C3, Bb2, G2, Eb2",
+      say: "A biting mono bass with a resonant sweep and a switch between saw and square. Lift Resonance and Sweep to hear the filter bark on every accent.",
+      dials: {cutoff: "Cutoff", resonance: "Resonance", env: "Envelope", decay: "Decay", accent: "Accent", drive: "Drive"},
+    },
+    "drone-lab": {
+      title: "Drone lab", sound: "racks:drone-lab", of: ["rack:dronelab"], riff: "C2+G2= D2+A2=",
+      say: "A slow three-axis field built for held notes that drift and feed back on themselves. Move X, Y and Z to wander between smooth harmonics and warm grit.",
+      dials: {x: "Across", y: "Up and down", z: "Depth", feedback: "Feedback", space: "Space"},
+    },
   },
 }

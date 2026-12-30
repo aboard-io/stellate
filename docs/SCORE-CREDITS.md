@@ -312,6 +312,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Prelude in D minor, Op. 28 No. 24](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2221) | Frédéric Chopin | Knute Snortum |
 | [Nocturne in E minor, Op. 72 No. 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=509) | Frédéric Chopin | Benjamin D. Esham |
 | [Sonata in F minor, Op. 2 No. 1: Adagio](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2070) | Ludwig van Beethoven | Javier Ruiz-Alma |
+| [Air from the Orchestral Suite No. 3, BWV 1068 ("Air, with bricks")](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242) | Johann Sebastian Bach | Jeff Covey, Mutopia-2008/10/28-242 |
 
 ## CC BY-SA 3.0 (Mutopia Project)
 

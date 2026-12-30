@@ -51,6 +51,34 @@ const available = () => has === true;
 /** it was asked, and it has none (until it is asked, nobody knows) */
 const missing = () => has === false;
 
+const CC_URLS = {
+  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY-SA 2.5': 'https://creativecommons.org/licenses/by-sa/2.5/',
+  'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
+  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+};
+
+/** Build a runtime song.note attribution string for built-in CC BY / CC BY-SA scores.
+ * Returns '' for non-CC-BY entries without an explicit note.
+ * @param {{ title?: string, composer?: string, credit?: string, edition?: string, source?: string, licence?: string, licenceUrl?: string, note?: string } | null | undefined} entry */
+function creditForBuiltIn(entry) {
+  if (!entry) return '';
+  if (entry.note) return String(entry.note).slice(0, 2000);
+  const licence = String(entry.licence || '').trim();
+  if (!/^CC BY\b/i.test(licence)) return '';
+  const parts = [];
+  const head = [entry.title, entry.composer].filter(Boolean).join(' — ');
+  if (head) parts.push(head);
+  const by = entry.credit || entry.edition;
+  if (by) parts.push(String(by).replace(/\.+$/, ''));
+  if (entry.source) parts.push(entry.source);
+  const ccKey = Object.keys(CC_URLS).find(k => licence.toUpperCase().startsWith(k));
+  const licUrl = entry.licenceUrl || (ccKey ? CC_URLS[ccKey] : '');
+  parts.push(licence + (licUrl ? ' ' + licUrl : ''));
+  return parts.join('. ').slice(0, 2000) + (parts.length ? '.' : '');
+}
+
 /** Format a plain credit string from a cached piece. @param {ScorePiece | undefined} it */
 function creditFrom(it) {
   if (!it) return 'PDMX.';
@@ -125,14 +153,17 @@ function shelf(name) {
   return got;
 }
 
-A.scores = {
+const ScoresApi = {
   available,
   missing,
   shelf,
   check,
+  creditForBuiltIn,
   summary: () => info,
   reset() { ++generation; ++turn; has = null; info = null; checking = null; seen.clear(); shelves.clear(); Host.nextFrame?.(); },
 };
+A.scores = ScoresApi;
+window.S88Scores = ScoresApi;
 
 C.defs('files', [
   {
