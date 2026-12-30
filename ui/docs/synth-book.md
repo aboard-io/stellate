@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 22 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.
+The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 37 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.
 
 ## Purpose
 
@@ -48,7 +48,7 @@ At the end of the contents is a list of every sound that has no page yet.
 
 ## The notebook
 
-The notebook has 22 synthesizers drawn by hand, from 1920 to 1990. Their knobs, pins and steps work, and they are kept in the song. The page of a synthesizer opens its drawing, and **Synth Book** on the drawing goes back.
+The notebook has 37 synthesizers drawn by hand, from 1920 to 1990. Their knobs, pins and steps work, and they are kept in the song. The page of a synthesizer opens its drawing, and **Synth Book** on the drawing goes back.
 
 ## In a script
 

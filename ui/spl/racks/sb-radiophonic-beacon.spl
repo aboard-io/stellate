@@ -1,0 +1,50 @@
+# SYNTHBOOK I.4 — RADIOPHONIC BENCH (1958)
+# Two test oscillators, sines, tuned against the key. RING takes them from side by side to multiplied, only their sum and
+# difference; SHIFT moves every partial up by the same number of Hz, out of tune with itself; then the tape loop (the
+# track's BBD) and the tank (its SPRING).
+# @icon studioEast
+# @title Radiophonic Bench Beacon
+# @about Close beating sine waves with delicate upward frequency drift.
+use "east"
+use "sideband"
+
+track.select track=1
+let r = rack("RADIOPHONIC BENCH BEACON")
+style(r, "east")
+def generator(r, name, hz)
+  let m = module(r, name)
+  let o = node(m, "osc", "LFO", {}, {out: "OUT"}, {hz: "FREQUENCY"})
+  set(o, "hz", hz)
+  return jack(o, 0)
+end
+let a = generator(r, "GEN A", 1)
+let b = generator(r, "GEN B", 1.04)
+let m = module(r, "RING MODULATOR")
+let both = formula(m, "both", "(A + B) * 0.5", {})
+let x = node(m, "x", "MULT", {a: "X", b: "Y"}, {}, {})
+let depth = node(m, "depth", "MIX", {}, {out: "OUT"}, {x: "DEPTH"})
+set(depth, "x", 0.12)
+patch(a, jack(both, 0))
+patch(b, jack(both, 1))
+patch(a, jack(x, 0))
+patch(b, jack(x, 1))
+wire(both, depth, 0)
+wire(x, depth, 1)
+row(r)
+let s = module(r, "SHIFTER")
+let input = node(s, "in", "GAIN", {in: "IN"}, {}, {})
+let by = node(s, "by", "NUMBER", {}, {}, {v: "SHIFT"})
+set(by, "v", 6)
+let c = sideband(s, input, by, "UP", "DOWN")
+let env = adsr(r, "SPLICE", 8, 900, 0.5)
+let vca = amp(r, "VCA")
+set("splice.r", "v", 260)
+patch(jack(depth, 0), jack(input, 0))
+patch(jack(c.up, 0), vca.input)
+patch(env.out, vca.cv)
+patch(vca.out, r.out)
+design.whole id="radiophonic" fx=["DELAYLAB", "VERBLAB"]
+play(r, 1500)
+patch.value key="gain" value=-1.00
+pattern.length value=16
+note.add notes=[[0, "E4", 4], [4, "E4", 4], [8, "B4", 4], [12, "B4", 4]]

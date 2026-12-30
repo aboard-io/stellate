@@ -24,5 +24,12 @@ let section = {
       dials: {cutoff: "Pedal", resonance: "Sharpness", mix: "Mix"},
       draw: [["peak", "cutoff", "resonance"]],
     },
+    "second-string": {
+      title: "Second string", sound: "effect:FILTERLAB", input: "chord", of: ["circuit:string"],
+      set: {kind1: 33, kind2: 0, resonance: 75},
+      say: "A tuned string delay line rings alongside whatever plays into it. Move Cutoff to retune its length and raise Resonance to let the sympathetic note linger longer.",
+      dials: {cutoff: "Pitch", resonance: "Ring", mix: "String"},
+      draw: [["comb", "cutoff", "resonance"]],
+    },
   },
 }

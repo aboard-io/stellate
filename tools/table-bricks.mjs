@@ -71,7 +71,9 @@ const pair = [
 ];
 const walk = [-1, 1].map(s => pair.map(([b, q, x, y, z, w, a]) => { const r = a * Math.PI / 180; return [Math.round(bar(b, q) * 4 * 10) / 10, x + s * w / 2 * Math.cos(r), y + s * w / 2 * Math.sin(r), z]; }));
 
-const start = { id: 'bricks', name: 'Air, with bricks', from: 'KEYS', bars: 32, brings: { bpm: BPM, key: 2, scale: 'MAJOR', mix: { consoleDrive: 0, consoleOn: 1, gain: 2, monoBass: 1, monoHz: 120, width: 100, comp: 0, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 } }, parts: [8, 8, 6], level: 200,
+const start = { id: 'bricks', name: 'Air, with bricks', from: 'KEYS', bars: 32,
+  note: 'Air from the Orchestral Suite No. 3, BWV 1068 — Johann Sebastian Bach. Jeff Covey, Mutopia-2008/10/28-242. https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242 (CC BY-SA 4.0 (Mutopia Project) https://creativecommons.org/licenses/by-sa/4.0/).',
+  brings: { bpm: BPM, key: 2, scale: 'MAJOR', mix: { consoleDrive: 0, consoleOn: 1, gain: 2, monoBass: 1, monoHz: 120, width: 100, comp: 0, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 } }, parts: [8, 8, 6], level: 200,
   things: [{ slot: 0, kind: 'piano', ...P, set: { LOUD: 100, WEAR: 100, LID: 100 } }, { slot: 1, kind: 'cello', ...C, set: { LOUD: 27, VIBRATO: 45, SPEED: 40, FORCE: 62 } }], strings: [], chosen: 0,
   mics: walk.map(l => l[0].slice(1).map(r2)), room: { w: 900, d: 760, h: 380, walls: 'WOOD', mix: 90 }, flings: flings.sort((a, b) => a[0] - b[0]), walk: walk.map(l => l.map(q => q.map(r2))),
   players: [{ slot: 0, level: 100, notes: piano }, { slot: 1, level: 80, notes: cello }] };
