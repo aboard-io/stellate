@@ -33,7 +33,7 @@ window.S88Host.use({
   pictures: () => /** @type {any} */ (window).S88Vision,
   picturePanel: (slot,focus) => /** @type {any} */ (window).S88PictureBay.open(slot,focus),
   // (what the opening itself has to say waits until there is a page to say it on)
-  say: t => { if (g()) g().say(t); else void window.S88Loading?.opened.then(() => g()?.say(t)); },
+  say: t => { const page = g(); if (page) page.say(t); else void window.S88Loading?.opened.then(() => g()?.say(t)); },
   frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),
   download: (name, bytes, mime) => { const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true; },
   go: key => {

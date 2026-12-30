@@ -222,6 +222,7 @@ function complete(d, abort = false) {
   const a = tab(d), b = tab(d);
   const saves = [a.put(song('a1', true)), b.put(song('b1', true)), a.put(song('a2', true))];
   const [a1, b1, a2] = d.opens.splice(0, 3);
+  assert.ok(a1 && b1 && a2);
   d.opens.push(a2, b1, a1);
   for (let i = 0; i < 3; ++i) complete(d);
   await Promise.all(saves);
@@ -519,12 +520,12 @@ console.log('Deadlines, recovery, untouched pages, store moves, clocks, import a
   assert.ok(line);
   /** @type {string[]} */
   const heard = [];
-  const page = { /** @param {string} t */ say(t) { heard.push(t); } };
-  const at = { page: /** @type {typeof page | undefined} */ (undefined) };
+  const page = { say(text = '') { heard.push(text); } };
+  /** @type {{ page?: typeof page }} */
+  const at = {};
   let open = () => {};
   const opened = new Promise(done => { open = () => done(undefined); });
-  const host = runInNewContext('({' + line + '})', { g: () => at.page, window: { S88Loading: { opened } } });
-  host.say('kept apart');
+  runInNewContext('({' + line + '}).say("kept apart")', { g: () => at.page, window: { S88Loading: { opened } } });
   assert.deepEqual(heard, []);
   at.page = page;
   open();

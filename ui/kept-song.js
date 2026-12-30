@@ -30,7 +30,7 @@ const DB = 'stellate_song', STORE = 'song';
  * @param {string} name
  * @param {string} store
  * @param {IDBTransactionMode} mode
- * @param {(q: IDBObjectStore) => {result: T}} request
+ * @param {(q: IDBObjectStore) => {result: T, done?: () => void}} request it, and what to do once it is on the disk
  * @returns {Promise<T | null | typeof FAILED>}
  */
 function large(name, store, mode, request, make = false) {
@@ -69,7 +69,10 @@ function large(name, store, mode, request, make = false) {
           tx = db.transaction(store, mode, { durability: 'strict' });
           tx.onerror = tx.onabort = fail;
           const q = request(tx.objectStore(store));
-          tx.oncomplete = () => finish(q.result ?? null);
+          tx.oncomplete = () => {
+            if ('done' in q) q.done?.();
+            finish(q.result ?? null);
+          };
         } catch { fail(); }
         finally { db.close(); } // closes after outstanding transactions
       };
@@ -163,7 +166,7 @@ let committed = 0; // this page's newest save that is in: an earlier one that co
 function save({ base, rev, shared }, text) {
   const mine = Number(rev.slice(-10));
   return large(DB, STORE, 'readwrite', q => {
-    const read = q.get(KEY), answer = { result: false };
+    const read = q.get(KEY), answer = { result: false, done() { if (answer.result) committed = Math.max(committed, mine); } };
     read.onsuccess = () => {
       const prior = read.result?.rev || '';
       observe(prior);
@@ -179,7 +182,6 @@ function save({ base, rev, shared }, text) {
       if (text === null) {
         if (read.result != null) q.delete(KEY);
       } else q.put({ rev, text }, KEY);
-      committed = mine;
       answer.result = true;
     };
     return answer;
