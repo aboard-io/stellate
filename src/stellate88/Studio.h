@@ -233,6 +233,7 @@ public:
     bool away(int id) const { return streams.count(id) > 0; }
 
 private:
+    bool editAdmitted(const Json& edits);
     Pieces pieces;
     // the long takes whose parts come and go: when each was last wanted, and which could not come
     struct Stream { std::shared_ptr<Take> take; std::vector<int> seen, lost; bool whole = false; int until = 0; };

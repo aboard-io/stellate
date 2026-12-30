@@ -29,7 +29,8 @@ const clone = x => JSON.parse(JSON.stringify(x));
 const song = () => M.song;
 
 // ---- measuring, in one worker for this visit
-let worker, jobs = 0;
+/** @type {(Worker & {given?:string}) | null} */
+let worker = null, jobs = 0;
 const waiting = new Map();
 function release(text) {
   if (worker) {
@@ -41,7 +42,8 @@ function release(text) {
   waiting.clear();
 }
 function start() {
-  worker = new Worker('alike-worker.js' + (W.S88Web?.engineTag || ''));
+  if (!W.S88Web?.engineTag) throw Error(msg('alike-not-measured'));
+  worker = new Worker('alike-worker.js' + W.S88Web.engineTag);
   worker.onmessage = ({ data }) => {
     const [ok, no] = waiting.get(data.id) || [];
     waiting.delete(data.id);
@@ -58,12 +60,16 @@ async function heard(job, move = []) {
     [...(W.S88Web?.cardFilesFor(job.song) || [])].join() : '';
   const send = job.song && (!worker || worker.given !== cards), roms = send ? await W.S88Web.exportRoms(job.song) : null;
   if (!active) return null;
+  if (!worker) await W.S88Later?.sure();
+  if (!active) return null;
   if (!worker) start();
-  if (send) worker.given = cards;
+  const current = worker;
+  if (!current) return null;
+  if (send) current.given = cards;
   const id = ++jobs;
   return new Promise((ok, no) => {
     waiting.set(id, [ok, no]);
-    worker.postMessage({ ...job, id, ...(roms ? { roms } : {}) }, move);
+    current.postMessage({ ...job, id, ...(roms ? { roms } : {}) }, move);
   });
 }
 /** a one-track song's sound as a point: a kit is its four drums */

@@ -43,3 +43,17 @@ test('all engine loaders follow the worklet version', async () => {
     }
   }
 });
+
+test('workers refuse an old untagged page before touching the engine',()=>{
+  for(const worker of ['compute','export-worker','alike-worker']){
+    /** @type {string[]} */
+    const loads=[];
+    const scope=vm.createContext({
+      location:{search:''},
+      importScripts(/** @type {string[]} */ ...files){loads.push(...files);}
+    });
+    scope.self=scope;
+    assert.throws(()=>vm.runInContext(read(worker),scope),/Reload Studio/);
+    assert.equal(loads.some(file=>file.includes('s88engine')),false);
+  }
+});

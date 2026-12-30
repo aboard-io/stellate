@@ -4,6 +4,7 @@
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).
 import { builderFiles, builderAsset } from './builder.mjs';
+import { engineFiles } from './engine-files.mjs';
 import { banks } from './banks.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,7 +77,24 @@ function write({ root: ROOT, out: OUT, was, target }) {
   // the pages' scripts, styles and first data in a few files (web-bundle.mjs)
   generated.set('script.html', Buffer.from(kernelPage));
   const read = (/** @type {string} */ rel) => generated.get(rel) ?? fs.readFileSync(from(rel));
+  const engine = /s88engine\.js\?v=(\w+)/.exec(read('web-backend.js').toString('utf8'))?.[1] || '';
+  const release = inApp ? null : engineFiles(ROOT);
+  if (release) {
+    for (const file of [...release.callers,...release.files]) {
+      if (file.endsWith('.js') && file !== 's88engine.js') generated.set(file,release.link(read(file)));
+    }
+  }
   for (const [name, data] of bundle({ files: [...files], read, core: ['model.js', 'midi-io.js', 'sound-buffer.js', 'sound-ahead.js', 'status.js', 'sound-carry.js', 'rehearsal.js', 'web-backend.js', 'bridge.js', ...loadList], maps: !inApp })) { generated.set(name, data); if (!files.includes(name)) files.push(name); }
+
+  if (release) for (const file of release.files) {
+    const pinned = release.name(file);
+    generated.set(pinned,read(file));
+    if (release.pageScripts.includes(file)) {
+      // Keep their ordinary page URLs unavailable to old workers.
+      generated.set(file,Buffer.concat([Buffer.from("if (typeof document === 'undefined') throw Error('Reload Studio');\n"),read(file)]));
+      files.push(pinned);
+    } else files[files.indexOf(file)] = pinned;
+  }
 
   const hash = crypto.createHash('sha256');
   // (a page of the last release that is open now asks for its own packs by their names: they stay until the next)
@@ -99,7 +117,6 @@ function write({ root: ROOT, out: OUT, was, target }) {
   // (and which engine and which commit it is, for who reads of a fault: ui/faults.js)
   const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
   const own = fs.existsSync(path.join(ROOT, '.git')), commit = process.env.S88_COMMIT || (own ? git('rev-parse', 'HEAD') : '');
-  const engine = /s88engine\.js\?v=(\w+)/.exec(read('web-backend.js').toString('utf8'))?.[1] || '';
   const made = `${engine} ${(commit || version).slice(0, 9)}${own && !process.env.S88_COMMIT && git('status', '--porcelain', '--untracked-files=no') ? '+' : ''}`.trim();
   for (const rel of files.filter(f => f.endsWith('.html'))) {
     const page = read(rel).toString('utf8'), stamped = page.replaceAll('@BUILD@', version).replace('data-build="dev"', 'data-build="' + version + '" data-made="' + made + '"');

@@ -41,3 +41,31 @@ test('a track replacement and later parameter changes share one admission decisi
   assert.equal(e.call('editSong',[[track,{inserts:[bad]}],[knob,0]]),true);
   assert.equal(e.call('setSong',e.call('getSong')),true);
 });
+
+test('Lab admission uses the last value of each knob and checks every touched slot',()=>{
+  const at=['tracks',0,'inserts'], first=[...at,0,'p',0], second=[...at,1,'p',0];
+  for(const method of ['setValues','editSong']){
+    assert.equal(e.call('setSong',song),true);
+    const before=e.call('getSong');
+    assert.equal(e.call(method,[[first,70],[second,-1],[[...at,1,'type'],'FUZZLAB']]),false);
+    assert.equal(e.call('getSong'),before);
+    assert.equal(e.call(method,[[first,-1],[second,0],[first,100],[[...at,1,'type'],'FUZZLAB']]),true);
+    assert.equal(e.call('setSong',e.call('getSong')),true);
+  }
+  assert.equal(e.call('editSong',[[first,0],[[...at,0,'p'],[-1]]]),false);
+  assert.equal(e.call('editSong',[[[...at,0],bad],[first,0]]),true);
+  assert.equal(e.call('editSong',[[[...at,0],lab],[first,-1]]),false);
+});
+
+test('a batch of valid knob values cannot close a Lab routing cycle',()=>{
+  const p=Array(66).fill(0);
+  const slot=['tracks',0,'inserts',0,'p'];
+  for (const method of ['setValues','editSong']) {
+    assert.equal(e.call('setSong',{v:5,tracks:[{inserts:[{type:'FUZZLAB',p}]}]}),true);
+    const before=e.call('getSong');
+    const edits=[[[...slot,60],1],[[...slot,61],65],[[...slot,63],1],[[...slot,64],64]];
+    assert.equal(e.call(method,edits),false);
+    assert.equal(e.call('getSong'),before);
+    assert.equal(e.call(method,[...edits,[[...slot,63],0]]),true);
+  }
+});

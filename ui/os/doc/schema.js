@@ -1049,6 +1049,32 @@ function build(M) {
         !root.S88Ops.equal(value,getAt(next,[k]));
     });
   }
+  // User sample indices have meaning only here. A knob on the same
+  // patch, or a change elsewhere in the song, leaves the map alone.
+  /** @param {unknown} a @param {unknown} b @returns {boolean} */
+  function changesMap(a,b) {
+    if (a===b) return false;
+    if (Array.isArray(a) || Array.isArray(b)) {
+      const left=Array.isArray(a)?a:[], right=Array.isArray(b)?b:[];
+      for (let i=0; i<Math.max(left.length,right.length); i++) if (changesMap(left[i],right[i])) return true;
+      return false;
+    }
+    if (!a && !b) return false;
+    const x=getAt(a,['sampler']), y=getAt(b,['sampler']);
+    if (!root.S88Ops.equal(x,y) && (root.S88L?.hasMappedSamples({sampler:x}) || root.S88L?.hasMappedSamples({sampler:y}))) return true;
+    return ['patch','kit','sounds','layers'].some(k=>changesMap(getAt(a,[k]),getAt(b,[k])));
+  }
+  S.checkRemote = (next,prev) => {
+    const errs=S.validate(next);
+    // Check the result, including direct writes, splices and rule edits.
+    if (losesAudio(next.tracks,prev.tracks) || changesMap(next.tracks,prev.tracks) ||
+        ['loops','cubes','tapeTable'].some(k=>{
+          const was=getAt(prev,[k]), now=getAt(next,[k]);
+          return k==='tapeTable' ? getAt(was,['tape','media']) && !root.S88Ops.equal(getAt(was,['tape']),getAt(now,['tape']))
+            : Array.isArray(was) && was.length && !root.S88Ops.equal(was,now);
+        })) errs.push(root.S88L10n.t('cmd-track-instrument-clips'));
+    return errs;
+  };
   S.checkOp = (doc, op, start = doc) => {
     /** @type {string[]} */
     const errs = [];

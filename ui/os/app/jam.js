@@ -79,25 +79,17 @@ function onMessage(msg) {
     sendRaw({ t: 'presence' });
     return;
   }
-  if (msg.t === 'ops' && Array.isArray(msg.ops) && msg.ops.length) {
+  // Explicit Sync is a root edit. It gets no special load privileges.
+  const ops = msg.t === 'snapshot' && msg.song ? [window.S88Ops.set([],msg.song)] : msg.t === 'ops' && msg.ops;
+  if (Array.isArray(ops) && ops.length) {
     applyingRemote = true;
     try {
-      Doc.dispatch(msg.ops, { source: /** @type {any} */ ('remote'), history: false, label: 'JAM ' + (msg.name || 'PEER') });
-      J.opsRecv += msg.ops.length;
-    } finally {
-      applyingRemote = false;
-    }
-    return;
-  }
-  if (msg.t === 'snapshot' && msg.song) {
-    applyingRemote = true;
-    try {
-      Doc.load(msg.song, { source: 'remote' });
-      pushLog('Synced full song from ' + (msg.name || 'PEER'));
-      Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
-    } finally {
-      applyingRemote = false;
-    }
+      if (Doc.receive(ops, 'JAM ' + (msg.name || 'PEER'))) {
+        J.opsRecv += ops.length;
+        if (msg.t === 'snapshot') Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
+      }
+    } catch { pushLog('Invalid Jam edit'); }
+    finally { applyingRemote = false; }
     return;
   }
   if (msg.t === 'note' && typeof msg.n === 'number') {
@@ -135,17 +127,6 @@ Doc.listeners.push((why, applied, _, more) => {
   });
   if (ops.length<changes.length) recordingNotice();
   if (!ops.length) return;
-  // Load authority is local and cannot travel in a JSON op. Send the same
-  // sample-checked snapshot as Sync, leaving remote edit checks in force.
-  // History copies also lose the marker. A replay may restore the whole
-  // sound, while a normal edit to one of its fields still travels as an op.
-  const replay = why === 'undo' || why === 'redo';
-  if (ops.some(op => window.S88Ops.isSoundLoad(op) || replay && op.op === 'set' &&
-      (!op.path.length || op.path[0] === 'tracks' && (op.path.length <= 2 ||
-       ['patch','kit','sounds'].includes(String(op.path.at(-1))) || op.path.at(-2) === 'kit')))) {
-    syncSong();
-    return;
-  }
   J.seq++;
   J.opsSent += ops.length;
   sendRaw({ t: 'ops', seq: J.seq, ops });

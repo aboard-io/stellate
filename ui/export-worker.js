@@ -5,6 +5,7 @@
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
 const engineTag = self.location?.search || '';
+if (self.location && !engineTag) throw Error('Reload Studio');
 importScripts('s88engine.js' + engineTag, 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'model.js', 'os/music/octave.js', 'os/music/automata.js',
   'os/doc/ops.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/edits.js', 'os/doc/cell-music.js',
   'os/doc/lock.js', 'os/doc/heard.js', 'os/doc/note-score.js', 'os/doc/midi-file.js',

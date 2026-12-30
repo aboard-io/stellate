@@ -7,6 +7,7 @@
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
 const engineTag = self.location?.search || '';
+if (!engineTag) throw Error('Reload Studio');
 importScripts('s88engine.js' + engineTag);
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)

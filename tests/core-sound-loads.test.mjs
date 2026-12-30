@@ -145,3 +145,92 @@ test('plugin: legacy slot zero without a role follows the engine instrument',()=
     assert.deepEqual(Auto.goes(song,{target:{track:0,param}})?.path,['tracks',0,'extPlugins',0,'params','15']);
   }
 });
+
+test('jam: send just the whole patch for load, undo and redo beside a local sampler',async()=>{
+  await init(3);
+  const s=O.clone(M.song);
+  s.tracks[2].patch.sampler={regions:[{sample:12345}]};
+  assert(Doc.load(s));
+  const channel=global.BroadcastChannel;
+  /** @type {object[]} */
+  const sent=[];
+  Reflect.set(globalThis,'BroadcastChannel',class { postMessage(/** @type {object} */ msg){sent.push(JSON.parse(JSON.stringify(msg)));} close(){} });
+  try {
+    A.jam.join();
+    sent.length=0;
+    const path=['tracks',1,'patch'],patch=M.patch({ops:[M.op({type:'SAMPLE'})]});
+    assert(Doc.dispatch([O.replaceSound(path,patch)]));
+    assert(Doc.undo());
+    assert(Doc.redo());
+    assert.deepEqual(sent.map(m=>Reflect.get(m,'ops')), [patch,s.tracks[1].patch,patch].map(p=>[O.set(path,p)]));
+    A.jam.leave();
+    s.tracks[1].clips=[{media:7}];
+    assert(Doc.load(s));
+    assert(Doc.dispatch([O.set(['bpm'],105)]));
+    for(const [i,msg] of sent.slice(0,3).entries()){
+      A.jam.receive({...msg,from:'peer'});
+      assert.deepEqual(M.song.tracks[1].patch,i===1?s.tracks[1].patch:patch);
+      assert.deepEqual(M.song.tracks[1].clips,[{media:7}]);
+      assert.equal(Doc.history.length,1);
+    }
+    assert(Doc.undo());
+  } finally { A.jam.leave();global.BroadcastChannel=channel; }
+});
+
+test('jam: sync and edits preserve recordings and both undo branches',async()=>{
+  await init(3);
+  const song=O.clone(M.song);
+  song.tracks[1].clips=[{media:4}];
+  assert(Doc.load(song));
+  assert(Doc.dispatch([O.set(['bpm'],100)]));
+  assert(Doc.dispatch([O.set(['bpm'],101)]));
+  assert(Doc.undo());
+  const before=M.song;
+  const empty=O.clone(before);
+  empty.tracks[1].clips=[];
+  for(const msg of [
+    {t:'snapshot',song:empty},
+    ...[O.set([],empty),O.set(['tracks',1,'clips'],[]),O.remove(['tracks',1,'clips'],0),
+      O.splice(['tracks'],1,1,[empty.tracks[1]])].map(op=>({t:'ops',ops:[op]}))
+  ]){
+    A.jam.receive({...msg,from:'peer'});
+    assert.equal(M.song===before,true);
+  }
+  A.jam.receive({from:'peer',t:'snapshot',song:{...before,name:'SYNC'}});
+  assert.equal(M.song.name,'SYNC');
+  assert.equal(Doc.history.length,1);
+  assert.equal(Doc.future.length,1);
+  assert(Doc.redo());
+});
+
+test('jam: no load authority for retired, partial or invalid changes',async()=>{
+  await init(3);
+  const before=M.song;
+  const path=['tracks',1,'patch'];
+  for(const op of [
+    O.set(path,M.patch({ops:[M.op({type:'FM4'})]})),
+    O.set([...path,'ops',0,'type'],'SAMPLE'),
+    O.set(path,{ops:[{type:'SAMPLE'}]}),
+    O.set(['tracks',1,'inserts'],[{type:'FUZZLAB',p:[-50]}])
+  ]){
+    A.jam.receive({from:'peer',t:'ops',ops:[O.set(['bpm'],99),{...op,load:true,replaceSound:true}]});
+    assert.equal(M.song===before,true);
+    A.jam.receive({from:'peer',t:'snapshot',song:O.apply(before,op)});
+    assert.equal(M.song===before,true);
+  }
+});
+
+test('jam: a sampler recording stays local while a pad changes family',async()=>{
+  await init(3);
+  const song=O.clone(M.song);
+  song.tracks[2].patch.sampler={regions:[{sample:12345}]};
+  assert(Doc.load(song));
+  const before=M.song;
+  const pad=M.patch({ops:[M.op({type:'SAMPLE'})]});
+  A.jam.receive({from:'peer',t:'ops',ops:[O.set(['tracks',2,'patch'],pad)]});
+  assert.equal(M.song===before,true);
+  const path=['tracks',0,'kit',0];
+  A.jam.receive({from:'peer',t:'ops',ops:[O.set(path,pad)]});
+  assert.deepEqual(O.get(M.song,path),pad);
+  assert.deepEqual(M.song.tracks[2].patch.sampler,before.tracks[2].patch.sampler);
+});

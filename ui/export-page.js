@@ -99,7 +99,8 @@ async function listenWorker(request, signal = undefined, progress = undefined) {
   const [, roms] = await Promise.all([carry(job, signal), root.S88Web.exportRoms(job.song)]);
   await root.S88Later?.sure();
   if (signal?.aborted) return null;
-  const w = new Worker('export-worker.js' + (root.S88Web?.engineTag || ''));
+  if (!root.S88Web?.engineTag) throw Error('Reload Studio');
+  const w = new Worker('export-worker.js' + root.S88Web.engineTag);
   let meter;
   try {
     return await new Promise((ok, no) => {
@@ -237,7 +238,10 @@ async function renderJob(job, io, handle) {
   if (!root.S88Web?.exportRoms) throw Error('Open the song in the browser to render its audio');
   const roms = await root.S88Web.exportRoms(job.song);
   if (signal.aborted) return null;
-  const worker = new Worker('export-worker.js' + (root.S88Web?.engineTag || ''));
+  await root.S88Later?.sure();
+  if (signal.aborted) return null;
+  if (!root.S88Web?.engineTag) throw Error('Reload Studio');
+  const worker = new Worker('export-worker.js' + root.S88Web.engineTag);
   try {
     return await new Promise((ok,no) => {
       worker.onmessage = e => {
