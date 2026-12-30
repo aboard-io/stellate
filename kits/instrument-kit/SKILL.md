@@ -42,3 +42,22 @@ After editing the declaration or SDK implementation, run `node tools/instrument-
 4. Choose Fluent message IDs for `title` and the four `groups`. Each group describes two adjacent controls with a `label` and an `about` listening exercise. Reuse [existing messages](../../ui/locales/en/fitted-lab.ftl) where the meaning is the same.
 
 The SDK also reads standalone specs without a preview, title or groups. The workstation checks the preview against the voice manifest and supplies its own layout for the Concert grand.
+
+## Blend complete instruments
+
+`loadWorkshop` reads the workstation banks on demand. Its twelve browsing families are independent of the renderer IDs above. A voice can carry its own insert chain, as the tape recipes do.
+
+```js
+import { loadWorkshop } from 'stellate88/instrument-kit';
+const workshop = await loadWorkshop();
+const layers = workshop.combine(
+  workshop.layer('Cello, model'),
+  workshop.layer('Soprano, sung'),
+  { blend: 35, resonator: 'Plate', material: 80, effect: 'Short spring' }
+);
+console.log(layers.map(layer => layer.name));
+```
+
+Send the same notes to each layer. Each returned object has a fresh patch, level and inserts. Keep the inserts on the track when building a song. A physical resonator routes each track's audio into a body at its force input. Both copies use the same shape, material and size, with independent decay histories. The selected effect comes last. An unknown name or invalid range throws a typed error.
+
+The example in Instrument Factory uses a separate editable DAW track for each audible layer. Save the Factory project to keep both layers even when the balance is at either end. SPL export covers the first layer when it has a model declaration. The Sampler family uses the workstation sample library. Tape uses the existing saturation, wobble and delay inserts.

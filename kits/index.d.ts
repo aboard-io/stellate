@@ -14,6 +14,14 @@ import * as ControlKit from './control-kit/index.js';
 import * as RoomKit from './room-kit/index.js';
 import * as StudioKit from './studio-kit/index.js';
 import * as DocKit from './doc-kit/index.js';
+import * as CompositionKit from './composition-kit/index.js';
+import * as PerformanceKit from './performance-kit/index.js';
+import * as AnalysisKit from './analysis-kit/index.js';
+import * as SamplingKit from './sampling-kit/index.js';
+import * as NotationKit from './notation-kit/index.js';
+import * as PhysicsKit from './physics-kit/index.js';
+import * as PublishKit from './publish-kit/index.js';
+import * as AppKit from './app-kit/index.js';
 import * as VerifyKit from './verify-kit/index.js';
 
 export {
@@ -34,6 +42,14 @@ export {
   StudioKit,
   DocKit,
   VerifyKit,
+  CompositionKit,
+  PerformanceKit,
+  AnalysisKit,
+  SamplingKit,
+  NotationKit,
+  PhysicsKit,
+  PublishKit,
+  AppKit,
 };
 
 export {
@@ -111,6 +127,14 @@ export declare const KIT_IDS: readonly [
   'studio-kit',
   'doc-kit',
   'verify-kit',
+  'composition-kit',
+  'performance-kit',
+  'analysis-kit',
+  'sampling-kit',
+  'notation-kit',
+  'physics-kit',
+  'publish-kit',
+  'app-kit',
 ];
 /** Absolute URL of the catalog, resolved from the SDK module. */
 export declare const manifestUrl: URL;

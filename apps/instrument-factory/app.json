@@ -1,0 +1,20 @@
+{
+  "id": "instrument-factory",
+  "title": "Instrument Factory",
+  "about": "Pick two instruments, blend their voices and play them through a shared resonator and effects.",
+  "entry": "./main.mjs",
+  "shell": "instrument",
+  "color": "#ff633c",
+  "kits": [
+    "app-kit",
+    "composition-kit",
+    "publish-kit",
+    "audio-kit",
+    "model-kit",
+    "analysis-kit",
+    "sampling-kit",
+    "performance-kit",
+    "notation-kit",
+    "instrument-kit"
+  ]
+}
