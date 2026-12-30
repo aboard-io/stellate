@@ -51,6 +51,7 @@ const goertzel = (x, hz, a, b) => {
   return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - w * s1 * s2)) * 4 / n;
 };
 const level = (x, hz, a, b) => { let m = 0; for (let k = -10; k <= 10; ++k) m = Math.max(m, goertzel(x, hz * (1 + k * 0.001), a, b)); return m; };
+/** @param {number} a @param {number} b @param {number} tol */
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 // the loudness from A to B seconds, a WIN window every 10 ms; the lag (in 10 ms, LO to HI) it is most like itself at
 const loudness = (x, a, b, win = 0.04) => { const e = []; for (let s = a; s + win <= b; s += 0.01) e.push(rms(x, s, s + win)); return e; };
@@ -79,7 +80,7 @@ const inserts = b => b.t.inserts.map(i => i.type).join(' ');
 {
   const b = await rack('west-cabinet');
   ok(b.d.name === 'WEST CABINET' && ['259 COMPLEX 1', '259 COMPLEX 2', '258 DUAL OSC 2', '281 FUNCTIONS 2', '292 GATES 2', '246 SEQUENCER', '296 SPECTRAL', '207 MIXER'].every(n => b.names.includes(n)) && b.names.length - 3 >= 20, 'WEST CABINET: ' + (b.names.length - 3) + ' modules besides KEYS, PANEL and OUT');
-  ok(inserts(b) === 'BBD SPRING', 'WEST CABINET: the 277\'s repeats and the 207\'s springs on its track');
+  ok(inserts(b) === 'DELAYLAB VERBLAB', 'WEST CABINET: the 277\'s repeats and the 207\'s springs on its track');
   const x = await hear(b.song, { secs: 3.2 });
   const strike = repeats(loudness(x, 0.05, 3.2, 0.01), 12, 30), round = repeats(loudness(x, 0.05, 3.2), 60, 140);
   ok(rms(x, 0.2, 3.2) > 1e-3 && near(strike, 0.2, 0.011), 'WEST CABINET heard, struck every 0.2 s (' + strike.toFixed(2) + ')');
@@ -90,7 +91,7 @@ const inserts = b => b.t.inserts.map(i => i.type).join(' ');
 // ---- BELL: the partials shifted 37 Hz off the harmonics, struck every 1.2 s
 {
   const b = await rack('west-cabinet-bell');
-  ok(inserts(b) === 'SPRING', 'BELL: the springs, the repeats taken off');
+  ok(inserts(b) === 'VERBLAB', 'BELL: the springs, the repeats taken off');
   const x = await hear(b.song, { secs: 4 });
   const up = level(x, 147, 0.2, 4), key = level(x, 110, 0.2, 4), lag = repeats(loudness(x, 0.05, 4), 100, 140);
   ok(up > 10 * key, 'BELL: the key\'s 110 Hz moved to 147 (' + up.toFixed(4) + ' against ' + key.toFixed(4) + ')');
@@ -128,7 +129,19 @@ const inserts = b => b.t.inserts.map(i => i.type).join(' ');
   const b = await rack('west-cabinet-vocoder');
   ok(b.names.includes('296 SPECTRAL 2') && Array.from({ length: 16 }, (_, k) => '296 SPECTRAL ENV ' + (k + 1) + ' INTO 296 SPECTRAL 2 CV ' + (k + 1)).every(c => b.say.includes(c)), 'VOCODER: a second 296, each of its sixteen bands opened by the first\'s follower');
   const x = await hear(b.song, { secs: 4 });
-  const lag = repeats(loudness(x, 0.2, 4), 15, 40);
+  // Each strike has a different level. Measure the repeating attack,
+  // then check the count and spacing of peaks in the original signal.
+  const env = loudness(x, 0.2, 4);
+  const attack = env.slice(1).map((v, i) => v - env[i]);
+  const lag = repeats(attack, 15, 40);
+  /** @type {number[]} */
+  const peaks = [];
+  for (let i = 5; i < env.length - 5; ++i)
+    if (env[i] === Math.max(...env.slice(i - 5, i + 6))) peaks.push(i);
+  assert.equal(peaks.length, 15);
+  const first = peaks[0], last = peaks[14];
+  assert(first !== undefined && last !== undefined);
+  assert(near((last - first) * 0.01 / 14, 0.25, 0.02));
   ok(near(lag, 0.25, 0.02), 'VOCODER: the drone takes the voice\'s strikes, every 0.25 s (' + lag.toFixed(2) + ')');
   ok(level(x, 165, 0.2, 4) > 3 * level(x, 110 * 2 ** (1 / 3), 0.2, 4), 'VOCODER: the drone\'s pitch, not the voice\'s (' + level(x, 165, 0.2, 4).toFixed(4) + ' at 165 Hz, ' + level(x, 110 * 2 ** (1 / 3), 0.2, 4).toFixed(4) + ' at 139)');
 }
@@ -136,7 +149,7 @@ const inserts = b => b.t.inserts.map(i => i.type).join(' ');
 // ---- WEST SUITCASE: struck by the key, its colour moved under the note by the pulser
 {
   const b = await rack('west-suitcase');
-  ok(b.d.name === 'WEST SUITCASE' && b.names.length - 3 >= 8 && inserts(b) === 'SPRING', 'WEST SUITCASE: eight panels, the springs on its track');
+  ok(b.d.name === 'WEST SUITCASE' && b.names.length - 3 >= 8 && inserts(b) === 'VERBLAB', 'WEST SUITCASE: eight panels, the springs on its track');
   ok(b.say.includes('218 TOUCH KEYS PULSE INTO 208 ENVELOPE PULSE IN 1'), 'WEST SUITCASE: the touch fires the envelope');
   const x = await hear(b.song, { note: 57, secs: 2.5, off: 1.2 });
   ok(rms(x, 0.05, 0.3) > 10 * rms(x, 2.2, 2.5), 'WEST SUITCASE: struck, and quiet once let go (' + rms(x, 0.05, 0.3).toFixed(4) + ' to ' + rms(x, 2.2, 2.5).toFixed(4) + ')');

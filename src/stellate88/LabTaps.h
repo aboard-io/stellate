@@ -96,6 +96,7 @@ struct TapBank {
     } colour[4];
     int writer=0,tail=0,valid=0;
     double sr=48000,tone=1,feedback=0,duck=0,env=0;
+    TempoStand tempo;
     bool glide=false;
     double bounce=0, target=0;
     Stereo heard,low,answer,again;
@@ -107,6 +108,7 @@ struct TapBank {
     void reset(bool keep) {
         for(auto& c:colour) c={};
         if(keep) return;
+        tempo.reset();
         for(auto& t:tap) t={};
         tail=valid=0; env=0; heard=low={};
     }
@@ -116,6 +118,10 @@ struct TapBank {
         scatter=float(norm(grains[2]));
         const double time=scale(v[0],.0625,4);
         glide=v[4]>=50;
+        // Control runs every 16 samples. Hold pitch between head changes
+        // on a tempo ramp. Tape follows the moving clock continuously.
+        tempo.aim(bpm,16,sr);
+        if(!glide) bpm=tempo.now;
         tone=1-s88m::exp(-6.283185307*scale(v[2],200,20000)/sr);
         duck=norm(v[3]);
         feedback=.95*norm(v[1]);
@@ -194,6 +200,7 @@ struct TapBank {
         answer=answer+out;
     }
     Stereo finish(Stereo x,double key,double beat) {
+        if(tempo.two()) tempo.old();
         auto y=answer;
         // Tone also colours the first answer, even with no return.
         y=heard=blend(heard,y,tone).flush();

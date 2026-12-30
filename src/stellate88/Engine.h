@@ -1094,7 +1094,7 @@ private:
     // cleared until the track starts a note, or PLAY; the groups' until any track does
     bool insHush[numTracks] = {};
     bool busHush = false;
-    void hushInserts();
+    void hushInserts(bool mute = true);
     StripEq eqs[numTracks]; // MXA-88 strip EQ (14.1), after the inserts
     isd::Ladder ladders[numTracks];    // each chip's converter (Converter.h): its ladder's own errors
     isd::Ladder ladders8[numTracks];   // and as 8-BIT's

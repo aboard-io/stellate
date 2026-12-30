@@ -294,7 +294,7 @@ test('Angle 4: Phone 390px viewport, >=44px touch targets, and view-switch fluid
   assert.ok(/\.rs-builder[\s\S]*min-height:\s*44px/.test(hudCss), 'Room Builder button >= 44px');
   assert.ok(/\.rs-mini[\s\S]*min-width:\s*44px;\s*min-height:\s*44px/.test(hudCss), 'Session Sheet mini buttons >= 44px');
   assert.ok(/\.hs-loops \.pl-b[\s\S]*min-height:\s*var\(--tap\)/.test(hwCss), 'Canvas loop strip buttons >= 44px');
-  assert.ok(/\.hs-sticky-pop \.pl-b\s*\{\s*min-height:\s*44px;\s*min-width:\s*44px/.test(hwCss), 'Canvas sticky popover buttons >= 44px on phone');
+  assert.ok(/\.hs-sticky-pop \.pl-b\s*\{\s*min-height:\s*45px;\s*min-width:\s*45px/.test(hwCss), 'Canvas sticky popover buttons >= 44px on phone');
   assert.ok(dawJs.includes("minWidth: '44px', minHeight: '44px'"), 'Arrange inline sequencer peg buttons >= 44px');
 
   // No stale .cl-fourthhand CSS rules left
@@ -391,7 +391,7 @@ test('Pass 2: Bidirectional instrument/knob swaps, dangling seq cleanup, slice s
   const afterSynth = T.at(T.stands.read(M.song), sl);
   assert.equal(afterSynth.kind, 'speaker', 'Room body swapped in place to speaker');
   assert.equal(M.song.tracks[1].stands, sl, 'Track switched to stands=slot');
-  assert.equal(M.song.tracks[1].host, null, 'Track cleared stand host');
+  assert.equal(M.song.tracks[1].host, undefined, 'A speaker has no stand host');
   // Arrange level (0..100) -> Room speaker LEVEL dial (0..50 unity)
   exec('track.level', { t: 1, value: 72 });
   assert.equal(T.at(T.stands.read(M.song), sl).set.LEVEL, 36, 'Arrange level moves Room speaker LEVEL');

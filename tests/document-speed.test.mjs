@@ -98,17 +98,67 @@ const quick = (work, times) => { const l = []; for (let i = 0; i < times; ++i) {
   G.move(at(2 * G.step)); assert.equal(asked, 1); G.up(at(2 * G.step)); E.overlaps = overlaps;
   say('a dragged note looks at each other note once at most, and does nothing while its place is the same');
 }
+{
+  // Only a frozen set of knobs may reuse a successful check for the same Lab.
+  const p = [50], slot = { type: 'FUZZLAB', p };
+  const check = () => M.songInputError({ tracks: [{ inserts: [slot] }] });
+  assert(!check());
+  p[0] = 101;
+  assert.match(check(), /Lab settings/);
+  p[0] = 50;
+  Object.freeze(p);
+  const cost = M.labCost;
+  /** @type {string[]} */
+  const calls = [];
+  M.labCost = (/** @type {[string, number[]]} */ ...args) => { calls.push(args[0]); return cost(...args); };
+  try {
+    assert(!check());
+    assert(!check());
+    slot.type = 'DELAYLAB';
+    assert(!check());
+    assert.deepEqual(calls, ['FUZZLAB', 'DELAYLAB']);
+  } finally { M.labCost = cost; }
+}
 { // ---- the song kept in the browser
   let writes = 0; const store = new Map(), { stringify } = JSON, waiting = [];
   Object.assign(globalThis, { localStorage: { getItem: k => store.get(k) ?? null, setItem(k, v) { ++writes; store.set(k, v); }, removeItem: k => store.delete(k) } });
   window.requestIdleCallback = globalThis.requestIdleCallback = f => { waiting.push(f); };
   require('../ui/kept-song.js'); const K = window.S88KeptSong;
-  open(false); K.put(D.own()); assert.equal(store.get('s88_daw_song'), stringify(M.song), 'the text is the song');
+  const small = S.migrate(JSON.parse(readFileSync(new URL('../ui/songs/band-afrobeat.json', import.meta.url), 'utf8')));
+  const key = 's88_daw_song', big = new Map();
+  K.put(small);
+  assert.equal(store.get(key), stringify(small));
+  open(false);
+  // A large song goes to IndexedDB. A failed write must leave the last save.
+  assert(stringify(M.song).length > 1000000);
+  Reflect.set(globalThis, 'indexedDB', { open() { throw Error('no space'); } });
+  assert.equal(await K.put(D.own()), null);
+  assert.equal(store.get(key), stringify(small), 'the last save is still there');
+  Reflect.set(globalThis, 'indexedDB', { open() {
+    /** @type {{onsuccess?: () => void, result: object}} */
+    const request = { result: { close() {}, transaction() {
+      /** @type {{oncomplete?: () => void, objectStore(): object}} */
+      const tx = { objectStore: () => ({
+        put(/** @type {unknown} */ value, /** @type {string} */ name) { ++writes; big.set(name, value); return { result: name }; },
+        get(/** @type {string} */ name) { return { result: big.get(name) }; }
+      }) };
+      queueMicrotask(() => tx.oncomplete?.());
+      return tx;
+    } } };
+    queueMicrotask(() => request.onsuccess?.());
+    return request;
+  } });
+  const saving = K.put(D.own());
+  assert.equal(store.get(key), stringify(small), 'the last save survives until commit');
+  await saving;
+  assert(!store.has(key));
+  assert.equal(big.get(key), stringify(M.song), 'the text is the song');
   let letters = 0; JSON.stringify = (...a) => { const t = stringify(...a); letters += t?.length || 0; return t; };
-  writes = 0; K.put(D.own()); assert.deepEqual([writes, letters], [0, 0], 'nothing has changed, and something was done');
-  turn(77); letters = 0; K.put(D.own()); const one = letters; letters = 0; K.putSnapshot(D.own());
+  writes = 0; await K.put(D.own()); assert.deepEqual([writes, letters], [0, 0], 'nothing has changed, and something was done');
+  turn(77); letters = 0; await K.put(D.own()); const one = letters; letters = 0; K.putSnapshot(D.own());
   JSON.stringify = stringify;
-  assert.equal(writes, 1); assert.equal(store.get('s88_daw_song'), stringify(M.song));
+  assert.equal(writes, 1); assert.equal(big.get(key), stringify(M.song));
+  assert.deepEqual(await K.get(), JSON.parse(stringify(M.song)));
   assert.ok(one < 2 * stringify(M.song.tracks[2]).length + 20000, `one value has made ${one} letters of text`);
   assert.equal(letters, 0, 'the backup has made the text again');
   say(`after one value ${one} of ${stringify(M.song).length} letters are written anew, and none when nothing changed`);

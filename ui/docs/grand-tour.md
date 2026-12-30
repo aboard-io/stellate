@@ -56,7 +56,7 @@ The next cell makes the cube and a track that plays it. Then it gives the point 
 
 ```spl
 setup(3, 0, "CUBE PAD", 58, [10, 35, 45])
-sound.init
+sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
 let air = cube_as("BREATH", "wave", [4, 4, 2], breath_)
 play_on(air, "A")
 mark(air, "rest", [0, 10, 20])

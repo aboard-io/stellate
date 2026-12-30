@@ -106,7 +106,10 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     if (!studio) studio = std::make_unique<s88::Studio>();
     const std::string nm = name != nullptr ? name : "";
     if (size <= 0) { studio->dropCard(nm); return 0; }
-    if (!bankFits(bytes, size)) return 0;
+    // A card can come back after the song has taken some of its old space.
+    // Make room for the copy under the same ceiling as the song.
+    const size_t length = size;
+    if (bytes && !s88::heap::more(length + length / 16, length)) return 0;
     if (bytes == nullptr && studio->netAgain(nm)) return 1;
     if (bytes == nullptr) return studio->loadCard(nm, json != nullptr ? json : "{}", nullptr, size_t(size)); // (its list alone: Pieces.h)
     if (size >= 20 && (std::memcmp(bytes, "S88PNET1", 8) == 0 || std::memcmp(bytes, "S88PNET2", 8) == 0 || std::memcmp(bytes, "S88VOX4", 7) == 0)) {

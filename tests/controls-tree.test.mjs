@@ -97,7 +97,11 @@ test('every rack, kit, model and studio of the plug-ins', async () => {
     if (e.kind === 'rack') for (const id of e.racks) { await song(); await mountRack(id, 1); fits(S.HOME, 8); fits(S.HOME, 4); first(1, id); undone(id, 3); }
     else if (e.kind === 'drums') { await song((tr, s) => Object.assign(tr, clone(s.tracks.find(q => q.mode === 3) || tr), { mode: 3, kit: clone(kits.get(e.kits[0][1]).kit) })); assert.ok(Hosts.at(M.song, 1), e.id); fits(S.HOME, 8); undone(e.id, 3); }
     else if (e.kind === 'model') for (const q of e.presets) { await song(tr => { tr.patch = clone(patches.get(q.from)); }); fits(S.HOME, 8); }
-    else if (e.kind === 'effect') { await song(tr => { tr.inserts = e.effect.map(type => M.insert({ type })); }); for (let i = 1; i <= e.effect.length; ++i) fits('Track > Effect ' + i, 8); }
+    else if (e.kind === 'effect') {
+      assert.ok(M.INS_COST[e.insert], e.id);
+      await song(tr => { tr.inserts = [M.insert({ type: e.insert })]; });
+      fits('Track > Effect 1', 8);
+    }
   }
   for (const d of Hosts.defs().filter(q => q.params)) { await song(); assert.ok(Doc.dispatch(Hosts.mountOps(M.song, 1, d.id), { label: 'STUDIO' }), d.id); fits(S.HOME, 8); if (Hosts.params(M.song, 1).length) { first(1, d.id); undone(d.id, 2); } }
 });
@@ -134,7 +138,7 @@ test('action pads are safe, runnable, and plain phrases; Type/Kind knobs stay pu
   await song();
   const trackPads = Menu.controls('Track', { knobs: 8, pads: 32, press: true }).pads;
   assert.deepEqual(trackPads.map(p => p.name), ['Add free track', 'Keep what I just played', 'Freeze track',
-    'Unfreeze track', 'Bounce in place', 'Add track', 'Duplicate track']);
+    'Unfreeze track', 'Bounce in place', 'Hand', 'Add track', 'Duplicate track', 'Lock']);
   for (const p of Menu.whole().places) {
     const c = Menu.controls(p.path, { knobs: 8, pads: 64, press: true });
     for (const pad of c.pads) {

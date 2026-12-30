@@ -68,7 +68,7 @@
   },
   "cube.use": {
    "about": "Puts the set shown on the selected operator. An operator of another kind becomes a TABLE operator.",
-   "example": "track.select track=2\ncube.set value=36\ncube.use",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.set value=36\ncube.use",
    "see": [
     "op.table",
     "op.shape",
@@ -190,7 +190,7 @@
     "size": "2 to 4"
    },
    "needs": "fewer than 64 sets in the song",
-   "example": "track.select track=2\ncube.set value=30\ncube.reshape size=2",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.set value=30\ncube.reshape size=2",
    "see": [
     "cube.put",
     "morph.aimPoint",
@@ -206,7 +206,7 @@
   },
   "cube.morphTo": {
    "about": "Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. Outside AIM it starts a new path.",
-   "example": "track.select track=2\ncube.set value=30\ncube.use\ncube.morphTo field=7",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.set value=30\ncube.use\ncube.morphTo field=7",
    "see": [
     "cube.aimAt",
     "morph.on",
@@ -215,7 +215,7 @@
   },
   "cube.playFrom": {
    "about": "Sets the place in the set where the selected operator starts, on a frame.",
-   "example": "track.select track=2\ncube.set value=30\ncube.playFrom field=3",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.set value=30\ncube.playFrom field=3",
    "see": [
     "cube.place",
     "cube.morphTo"
@@ -234,7 +234,7 @@
   },
   "cube.aimAt": {
    "about": "Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on.",
-   "example": "track.select track=2\ncube.set value=30\ncube.use\ncube.aimAt field=7\ncube.aimAt field=2",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.set value=30\ncube.use\ncube.aimAt field=7\ncube.aimAt field=2",
    "see": [
     "morph.aimPoint",
     "cube.morphTo",
@@ -251,7 +251,7 @@
     "x": "0 to 127",
     "y": "0 to 127"
    },
-   "example": "track.select track=2\ncube.set value=36\ncube.place x=64 y=20",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.set value=36\ncube.place x=64 y=20",
    "see": [
     "cube.playFrom",
     "op.value",
@@ -285,7 +285,7 @@
    },
    "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
    "needs": "a TABLE operator, and fewer than 4 paths on the sound",
-   "example": "track.select track=2\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.wander operator=0 seed=7",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.wander operator=0 seed=7",
    "see": [
     "cube.path",
     "paths.lay",
@@ -296,7 +296,7 @@
    "about": "Starts a new path at the point where the operator stands in its cube. The path has one place, and `paths.addPlace` adds more.",
    "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
    "needs": "a TABLE operator, and fewer than 4 paths on the sound",
-   "example": "track.select track=2\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.path operator=0",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nop.shape operator=0 table=\"ANALOG CUBE\"\ncube.path operator=0",
    "see": [
     "cube.wander",
     "paths.new",
@@ -310,7 +310,7 @@
     "lfo": "`true` gives the set to LFO 1 as its shape, in place of the operator."
    },
    "needs": "a track that is not in AUDIO",
-   "example": "track.select track=2\ncube.try name=\"HORN CUBE\"",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.try name=\"HORN CUBE\"",
    "see": [
     "op.shape",
     "cube.make",
@@ -344,7 +344,7 @@
     "row": "The name of the row to blend towards."
    },
    "needs": "a wave cube with a free direction and room for a new cube",
-   "example": "track.select track=2\nop.shape operator=0 table=\"SAW\"\ncube.addRow operator=0 axis=\"Y\" row=\"SQUARE\"",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nop.shape operator=0 table=\"SAW\"\ncube.addRow operator=0 axis=\"Y\" row=\"SQUARE\"",
    "see": [
     "op.shape",
     "cube.put"

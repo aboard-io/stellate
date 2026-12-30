@@ -75,11 +75,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## mixture
@@ -146,11 +146,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## suboctaves
@@ -201,11 +201,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## chaser
@@ -258,11 +258,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## digitalnoise
@@ -309,11 +309,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## polemixer
@@ -371,11 +371,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## threepeaks
@@ -445,11 +445,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## buckets
@@ -512,11 +512,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## fourfades
@@ -577,11 +577,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## wavecloud
@@ -635,11 +635,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## topbottom
@@ -696,11 +696,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## Related topics

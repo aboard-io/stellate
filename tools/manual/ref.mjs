@@ -207,7 +207,8 @@ const destination = q => (q.whole ? 'Moves **' + q.label + '** in whole steps.' 
 const TEMPLATES = {
   inserts: i => 'track.select track=2\ninsert.add track=2 type=' + JSON.stringify(i.name),
   mangles: i => 'track.select track=' + (i.modes && !i.modes.includes(0) && i.modes.includes(3) ? 0 : 2) + '\nmangle.add type=' + JSON.stringify(i.name),
-  operators: (i, F) => 'track.select track=2\nop.kind operator=0 type=' + JSON.stringify(i.name),
+  operators: i => 'track.select track=2\nsound.put sound={patch: {ops: [{type: ' +
+    JSON.stringify(i.name) + ', level: 100}]}}',
 };
 
 if (ONLY) {

@@ -359,7 +359,7 @@ const why = g => {
 let splHost = null;
 /** @param {SplRunner | null} api */
 const setSpl = api => { splHost = api || null; };
-const getSpl = () => splHost || window.S88Ops?._spl || null;
+const getSpl = () => splHost || window.S88Ops?._spl || window.S88Spl || null;
 const needSpl = async () => {
   if (!getSpl() && window.S88Later?.need) await window.S88Later.need('S88Spl');
   const api = getSpl();

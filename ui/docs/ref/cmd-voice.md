@@ -5,7 +5,7 @@
 
 A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.
 
-The commands act on one VOICE operator of the selected sound. It is the selected operator, or else the first VOICE operator. `op.kind` makes one.
+The commands act on one VOICE operator of the selected sound. It is the selected operator, or else the first VOICE operator. `sound.put` can load a patch with one.
 
 The commands that start with `voice.own` change the voice itself: the length of its throat, its range, its character. The first change copies the values of the voice type into the sound. `voice.type` puts the values of a type back, and `voice.keep` saves yours.
 
@@ -112,7 +112,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.aim
 ```
 
@@ -141,7 +141,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.aimPoint x=30 y=100
 voice.aimPoint x=110 y=40
 ```
@@ -171,7 +171,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=4
 voice.blend value=20
 ```
@@ -201,12 +201,12 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.breath value=40
 ```
 
 ```result
-song.tracks[6].patch.ops[0].breath: was 50, now 40
+song.tracks[6].patch.ops[0].breath: was 42, now 40
 ```
 
 See also: [`voice.rd`](cmd-voice.md#voice-rd), [`voice.own.breath`](cmd-voice.md#voice-own-breath).
@@ -230,7 +230,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.coarse value=-12
 ```
 
@@ -259,7 +259,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.cons value=60
 ```
 
@@ -288,7 +288,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.diction value=80
 ```
 
@@ -317,7 +317,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.effort value=75
 ```
 
@@ -348,7 +348,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.engine value=1
 ```
 
@@ -377,7 +377,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.fine value=-10
 ```
 
@@ -406,7 +406,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.fry value=40
 ```
 
@@ -434,7 +434,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.glottis value=1
 ```
 
@@ -463,7 +463,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.growl value=40
 ```
 
@@ -492,7 +492,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=3
 voice.harmony value=3
 ```
@@ -522,7 +522,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.inhale value=50
 ```
 
@@ -551,7 +551,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=3
 voice.harmony value=3
 voice.just value=100
@@ -581,7 +581,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.length value=13
 voice.keep value="SMALL TENOR"
 ```
@@ -609,7 +609,7 @@ Needs: a VOICE operator with a path.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.aimPoint x=30 y=100
 voice.leg leg=0 steps=6
 ```
@@ -639,7 +639,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.legato value=80
 ```
 
@@ -668,7 +668,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.length value=14.5
 ```
 
@@ -697,7 +697,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.engine value=6
 voice.singers value=8
 voice.mixed value=1
@@ -728,7 +728,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.nasal value=40
 ```
 
@@ -757,7 +757,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.open value=30
 ```
 
@@ -786,7 +786,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.overshoot value=10
 ```
 
@@ -814,7 +814,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=4
 voice.own.apart value=20
 ```
@@ -843,7 +843,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.bounce value=3
 ```
 
@@ -871,7 +871,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.breath value=0.2
 ```
 
@@ -899,7 +899,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.buzz value=1
 ```
 
@@ -927,7 +927,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.cackle value=0.6
 ```
 
@@ -955,7 +955,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.engine value=3
 voice.own.cubeReg value=7
 ```
@@ -984,7 +984,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.fewest value=3
 ```
 
@@ -1012,7 +1012,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.flip value=2
 ```
 
@@ -1040,7 +1040,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.gain value=1.3
 ```
 
@@ -1068,7 +1068,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.growl value=50
 ```
 
@@ -1096,7 +1096,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.hi value=79
 ```
 
@@ -1124,7 +1124,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.jitter value=0.03
 ```
 
@@ -1152,7 +1152,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.keep value=1
 ```
 
@@ -1180,7 +1180,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.length value=13
 ```
 
@@ -1208,7 +1208,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.lo value=55
 ```
 
@@ -1236,7 +1236,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.nasal value=50
 ```
 
@@ -1264,7 +1264,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.press value=0.6
 ```
 
@@ -1292,7 +1292,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.round value=0.5
 ```
 
@@ -1320,7 +1320,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.scat value=1
 ```
 
@@ -1348,7 +1348,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.sharp value=15
 ```
 
@@ -1376,7 +1376,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.shimmer value=0.2
 ```
 
@@ -1404,7 +1404,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.snap value=1
 ```
 
@@ -1432,7 +1432,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.speed value=0.7
 ```
 
@@ -1460,7 +1460,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.swoop value=5
 ```
 
@@ -1488,7 +1488,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.tail value=1500
 ```
 
@@ -1516,7 +1516,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.unvoiced value=1
 ```
 
@@ -1544,7 +1544,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.vibDepth value=2.5
 ```
 
@@ -1572,7 +1572,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.vibRate value=1.2
 ```
 
@@ -1600,7 +1600,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.whistle value=60
 ```
 
@@ -1628,7 +1628,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.own.wobble value=0.5
 ```
 
@@ -1650,7 +1650,7 @@ Needs: a VOICE operator with a path.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.aimPoint x=30 y=100
 voice.pathClear
 ```
@@ -1680,7 +1680,7 @@ Needs: a VOICE operator with a path.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.aimPoint x=30 y=100
 voice.pathLoop value=2
 ```
@@ -1703,7 +1703,7 @@ Needs: a VOICE operator with a path.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.aimPoint x=30 y=100
 voice.pathOn
 ```
@@ -1733,7 +1733,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.engine value=6
 voice.phrasing value=50
 ```
@@ -1763,7 +1763,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.square x=100 y=30
 voice.pull value=50
 ```
@@ -1792,7 +1792,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.rate value=80
 ```
 
@@ -1821,7 +1821,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.rd value=1.8
 ```
 
@@ -1850,12 +1850,12 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.ring value=50
 ```
 
 ```result
-song.tracks[6].patch.ops[0].singRing: was 100, now 50
+song.tracks[6].patch.ops[0].singRing: was 58, now 50
 ```
 
 See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.style`](cmd-voice.md#voice-style).
@@ -1898,7 +1898,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=4
 voice.scatter value=10
 ```
@@ -1928,7 +1928,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.scoop value=40
 ```
 
@@ -1957,7 +1957,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.shape value=70
 ```
 
@@ -1984,17 +1984,17 @@ Table: Arguments of voice.singer
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.engine value=6
 voice.singer value=3
 ```
 
 ```result
 song.tracks[6].patch.speech.vib: was 30, now 0
-song.tracks[6].patch.ops[0].breath: was 50, now 44
-song.tracks[6].patch.ops[0].voiceType: was 3, now 1
-song.tracks[6].patch.ops[0].singRing: was 100, now 70
-and 2 more changes
+song.tracks[6].patch.ops[0].breath: was 42, now 44
+song.tracks[6].patch.ops[0].singRing: was 58, now 70
+song.tracks[6].patch.ops[0].singer: was 4, now 3
+and 1 more changes
 ```
 
 See also: [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.shape`](cmd-voice.md#voice-shape), [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.singers`](cmd-voice.md#voice-singers).
@@ -2018,7 +2018,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=2
 voice.singerEngine singer=1 value=1
 ```
@@ -2048,7 +2048,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=3
 ```
 
@@ -2078,7 +2078,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=4
 voice.spread value=40
 ```
@@ -2110,13 +2110,13 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.square x=100 y=30
 ```
 
 ```result
-song.tracks[6].patch.ops[0].pos: was 85, now 100
-song.tracks[6].patch.ops[0].posY: was 64, now 30
+song.tracks[6].patch.ops[0].pos: was 0, now 100
+song.tracks[6].patch.ops[0].posY: was 0, now 30
 song.tracks[6].patch.ops[0].vsq: was 0, now 100
 ```
 
@@ -2141,7 +2141,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.singers value=4
 voice.stage value=80
 ```
@@ -2171,7 +2171,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.style value=3
 ```
 
@@ -2201,7 +2201,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.sung track=6 as="FOLK"
 ```
 
@@ -2233,7 +2233,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.tongue value=-20
 ```
 
@@ -2262,15 +2262,15 @@ Needs: a VOICE operator. Changes: the voice type, the length of the throat, and 
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.type value=2
 ```
 
 ```result
-song.tracks[6].patch.ops[0].breath: was 50, now 44
-song.tracks[6].patch.ops[0].voiceType: was 3, now 2
-song.tracks[6].patch.ops[0].singRing: was 100, now 72
-song.tracks[6].patch.ops[0].singer: was 0, now 2
+song.tracks[6].patch.ops[0].breath: was 42, now 44
+song.tracks[6].patch.ops[0].voiceType: was 1, now 2
+song.tracks[6].patch.ops[0].singRing: was 58, now 72
+song.tracks[6].patch.ops[0].singer: was 4, now 2
 and 1 more changes
 ```
 
@@ -2295,7 +2295,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.vib value=50
 ```
 
@@ -2324,7 +2324,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.vibDelay value=600
 ```
 
@@ -2353,7 +2353,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.vibRate value=6.2
 ```
 
@@ -2382,7 +2382,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.vibReg value=30
 ```
 
@@ -2410,13 +2410,13 @@ Needs: a VOICE operator with `voice.glottis` at 1.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.glottis value=1
 voice.wave value=13
 ```
 
 ```result
-song.tracks[6].patch.ops[0].table: was "BASICS", now "DRAWBARS"
+song.tracks[6].patch.ops[0].table: was "SAW", now "DRAWBARS"
 ```
 
 See also: [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.glottis`](cmd-voice.md#voice-glottis).
@@ -2440,7 +2440,7 @@ Needs: a VOICE operator with `voice.glottis` at 1.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.glottis value=1
 voice.wavePos value=60
 ```
@@ -2470,7 +2470,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.whistle value=70
 voice.wharm value=10
 ```
@@ -2500,7 +2500,7 @@ Needs: a VOICE operator.
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 voice.whistle value=70
 ```
 

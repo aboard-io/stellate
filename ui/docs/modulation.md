@@ -180,7 +180,7 @@ song.init
 song.name value="MOVES"
 song.bpm value=100
 setup(2, 0, "SOUND", 74, [10, 0, 25])
-sound.init
+sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
 op.kind operator=0 type="TABLE"
 op.table operator=0 value=0
 op.value operator=0 key="pos" value=85

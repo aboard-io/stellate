@@ -957,8 +957,8 @@ Needs: a track that sings words.
 
 ```spl alone
 track.select track=6
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 note.add notes=[[0, "C4", 8]] words="stay"
-op.kind operator=0 type="VOICE"
 mix.voiceRoom
 ```
 

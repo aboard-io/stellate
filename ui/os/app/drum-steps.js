@@ -52,7 +52,7 @@ C.defs('drumSteps', [
   { id: 'drum.step', args: { pad: 'int', s: 'int', p: 'int?', r: 'int?' }, writes: ['tracks.*.patterns'], icon: 'dice', label: () => msg('drum-step'), tip: () => msg('drum-step-tip'), whyNot: why,
     when: (/** @type {any} */ c, /** @type {any} */ a) => here(c, a) >= 0, gen: (/** @type {any} */ c, /** @type {any} */ r) => { const n = some(c, r); return n ? { pad: n.n, s: n.s, ...(r() < .5 ? { p: 25 * (1 + Math.floor(r() * 4)) } : { r: 1 + Math.floor(r() * 4) }) } : null; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => E.setNote(c.s, c.t, c.p, here(c, a), { ...(a.p != null ? { p: clamp(a.p, 0, 100) } : {}), ...(a.r != null ? { r: clamp(a.r, 1, 8) } : {}) }) },
-  { id: 'drum.tune', args: { pad: 'int', s: 'int', semis: 'int' }, writes: ['tracks.*.patterns'], icon: 'noteUp', label: () => msg('drum-tune'), tip: () => msg('drum-tune-tip'),
+  { id: 'drum.tune', args: { pad: 'int', s: 'int', semis: 'int' }, writes: ['tracks.*.patterns'], icon: 'noteRaise', label: () => msg('drum-tune'), tip: () => msg('drum-tune-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => c.drum && a.pad >= 0 && a.pad < Math.min(16, M.padsOf(c.tr)) && a.s >= 0 && a.s < c.pat.len && (c.pat.lanes.length < 32 || c.pat.lanes.some((/** @type {any} */ l) => l.dst === TUNE(a.pad))), whyNot: (/** @type {any} */ c) => msg(c.drum ? 'drum-tune-full' : 'macro-kit'),
     gen: (/** @type {any} */ c, /** @type {any} */ r) => { const n = some(c, r); return n && n.s < c.pat.len ? { pad: n.n, s: n.s, semis: Math.floor(r() * 25) - 12 } : null; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => {

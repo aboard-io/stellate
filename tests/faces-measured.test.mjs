@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
-import { splRead } from '../tools/spl_files.mjs';
+import { program } from './dsp-fixtures.mjs';
 
 const engine = resolve(process.env.S88_ENGINE_DIR || 'ui', 's88engine');
 const factory = createRequire(import.meta.url)(engine + '.js');
@@ -21,8 +21,8 @@ for (const f of ['os/core/micro.js', 'os/core/micro-frame.js', 'os/core/spl.js',
   vm.runInContext(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'), page);
 
 const S = page.S88FxShapes;
-const pumpProg = JSON.parse(JSON.stringify(page.S88Effect.from(splRead('effects', 'pump')).prog));
-const compProg = JSON.parse(JSON.stringify(page.S88Effect.from(splRead('effects', 'compressor')).prog));
+const pumpProg = JSON.parse(JSON.stringify(page.S88Effect.from(program('pump').spl).prog));
+const compProg = JSON.parse(JSON.stringify(page.S88Effect.from(program('compressor').spl).prog));
 const pumpSheet = page.S88Effect.sheet(pumpProg);
 const compSheet = page.S88Effect.sheet(compProg);
 

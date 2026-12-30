@@ -16,7 +16,7 @@ for (const g of S.GM) for (const n of [g.sound, g.light]) assert.ok(lib.patches.
 ok('each of the 128 programs has a sound in the library');
 
 // ---- there and back. MIDI keeps a note's place to a tick; MusicXML to a 24th of a beat, its length to the page
-const parts = sc => sc.parts.filter(p => p.notes.length), sorted = p => p.notes.slice().sort((a, b) => a.n - b.n || a.t - b.t);
+const parts = sc => sc.parts.filter(p => p.notes.length), sorted = p => p.notes.slice().sort((a, b) => a.n - b.n || a.t - b.t || a.d - b.d);
 function same(a, b, tol, what, long = tol) {
   const x = parts(a), y = parts(b); assert.equal(y.length, x.length, what + ': its parts');
   x.forEach((p, i) => { const q = y[i], m = sorted(p), n = sorted(q); assert.equal(q.drums, p.drums, what); assert.equal(n.length, m.length, what + ' ' + p.name + ': its notes');
@@ -38,7 +38,27 @@ function ordered(text, bar) {
 for (const f of ['new-river', 'hymn', 'fugue', 'general-midi', 'band-jazz', 'band-afrobeat', 'six-in-a-room', 'river']) {
   const a = S.fromSong(song(f)), midi = MF.read(MF.write(a), f + '.mid'); same(a, midi, 0.0011, f + ', MIDI', 0.0011);
   a.parts.filter(p => p.notes.length).forEach((p, i) => { if (!p.drums) assert.equal(midi.parts[i].program, p.program); assert.equal(midi.parts[i].name, p.name.trim()); });
-  const again = S.toSong(midi, lib), b = S.fromSong(again.song); same({ ...a, tempos: midi.tempos }, b, 0.0025, f + ', MIDI, a song again', 0.0025); assert.deepEqual(Schema.validate(again.song), []);
+  // The file keeps both attacks. Import reports exact unisons and plays them once.
+  const again = S.toSong(midi, lib), b = S.fromSong(again.song);
+  const imported = structuredClone(a);
+  let doubles = 0;
+  for (const p of imported.parts) {
+    const keys = new Map();
+    for (const note of p.notes) {
+      const key = note.n + '/' + note.t, first = keys.get(key);
+      if (!first) keys.set(key, note);
+      else {
+        doubles++;
+        first.v = Math.max(first.v, note.v);
+        first.d = Math.max(first.d, note.d);
+      }
+    }
+    p.notes = [...keys.values()];
+  }
+  assert.equal(doubles, f === 'hymn' ? 12 : f === 'river' ? 62 : 0, f);
+  assert.deepEqual(again.report.left.filter((/** @type {string} */ s) => s.includes('doubled note')),
+    doubles ? [doubles + ' doubled notes played once'] : []);
+  same({ ...imported, tempos: midi.tempos }, b, 0.0025, f + ', MIDI, a song again', 0.0025); assert.deepEqual(Schema.validate(again.song), []);
   const page = MX.write(a); lint(page.text); ordered(page.text, a.meters[0].num * 96 / a.meters[0].den); const back = MX.read(page.text), grid = (await MX.open(new TextEncoder().encode(page.text))).parts.length; assert.equal(grid, back.parts.length); same(a, back, 0.07, f + ', MusicXML', f === 'hymn' || f === 'fugue' ? 0.01 : Infinity);
   assert.deepEqual(Schema.validate(S.toSong(back, lib).song), []);
 }

@@ -129,6 +129,7 @@ Errors: `play_on: choose a POLY or MONO track, one with a sound of its own` on a
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube_as("GLINT", "wave", [2], ["sine", "saw"])
 play_on(c, "A")
 say song.tracks[2].patch.ops[0].type
@@ -258,6 +259,7 @@ Errors: `point: play the cube first` when nothing plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 mark(c, "dark", [0, 0, 0])
@@ -293,6 +295,7 @@ Errors: `point: play the cube first` when nothing plays the cube. Run `play_on` 
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 op.value operator=0 key="pos" value=30
@@ -300,7 +303,7 @@ say point(c)
 ```
 
 ```result
-[30, 64, 0]
+[30, 0, 0]
 ```
 
 See also: [`near`](lib-cube.md#near), [`play_on`](lib-cube.md#play-on), [`op.value`](cmd-op.md#op-value).
@@ -327,6 +330,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [4], ["sine", "triangle", "square", "saw"])
 play_on(c, "A")
 wrap(c, "x")
@@ -361,6 +365,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [4], ["sine", "triangle", "square", "saw"])
 play_on(c, "A")
 rule(c, "step")
@@ -395,6 +400,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 op.value operator=0 key="pos" value=30
@@ -403,7 +409,7 @@ say point(c)
 ```
 
 ```result
-[50, 64, 0]
+[50, 0, 0]
 ```
 
 See also: [`point`](lib-cube.md#point), [`slide_path`](lib-cube-paths.md#slide-path), [`op.value`](cmd-op.md#op-value).
@@ -428,6 +434,7 @@ Returns: a map for `drive`.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2, 2], ["sine", "saw", "triangle", "square"])
 play_on(c, "A")
 drive(axis(c, "y"), by_lfo(1))
@@ -486,6 +493,7 @@ Returns: a map for `drive`.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 drive(axis(c, "x"), chip_ticks([0, 127, 42, 85]))
@@ -522,6 +530,7 @@ Errors: `drive: play the cube first` before `play_on`. `drive: the sound has fou
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 mark(c, "dark", [0, 0, 0])

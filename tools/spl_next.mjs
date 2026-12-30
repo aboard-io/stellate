@@ -14,6 +14,18 @@ function learn(list) {
   next[''] = [...own].filter(x => x[1] > 3).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 1500).flatMap(([x, v]) => [x, Math.max(1, Math.round(1000 * v / list.length))]);
   // a longer run that says no more than the shorter one it ends with is left out
   for (const k of Object.keys(next)) { const short = k.split(' ').slice(1).join(' '); if (short && next[short] && next[short][0] === next[k][0] && next[short].length === next[k].length && Math.abs(next[short][1] - next[k][1]) < 8) delete next[k]; }
+  // Keep the most widely shared contexts within the download budget.
+  // Shorter contexts still supply guesses for rare phrases.
+  let bytes = Buffer.byteLength(JSON.stringify(next)) + Object.keys(next).length;
+  const rare = Object.keys(next).filter(Boolean).sort((a, b) =>
+    seen.get(a) - seen.get(b) || b.length - a.length);
+  /** @type {Record<string, (string | number)[]>} */
+  const entries = next;
+  for (const key of rare) {
+    if (bytes <= 699800) break;
+    bytes -= Buffer.byteLength(JSON.stringify([key, entries[key]]));
+    delete entries[key];
+  }
   return { about: 'which word follows which in the SPL here, in %: node tools/spl_next.mjs', next };
 }
 if (!process.argv.includes('--score')) {

@@ -299,7 +299,8 @@
    "about": "Puts an effect on a player whose strength moves with the part, as its filter opens or its level rises.",
    "args": {
     "m": "The player: 0 drums, 1 bass, 2 keys or 3 lead.",
-    "type": "The effect by name, such as \"BBD\". \"OFF\" removes it.",
+    "type": "The Lab by name, such as \"MODLAB\". \"OFF\" removes it.",
+    "part": "An optional setting for this Lab, such as bbd for MODLAB.",
     "low": "How much of the effect is mixed in when the part is at its lowest.",
     "high": "How much of the effect is mixed in when the part is at its highest."
    },

@@ -413,6 +413,10 @@ let starters;
 /** @param {unknown} value @returns {value is { v?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown; units?: unknown; inserts?: unknown; p?: unknown; mix?: unknown; buses?: unknown; loss?: unknown; sample?: unknown }} */
 const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
 M.pluginAddress = (t,p) => 't'+t+(p.isInstrument?'.inst':'.p'+p.slot);
+// A fader move shares the same frozen knobs with the previous song.
+// Recheck a new array, a different Lab, or any mutable input.
+/** @type {WeakMap<number[], string>} */
+const checkedKnobs = new WeakMap();
 // Price the final settings, including depth routing, just as Studio does.
 /** @param {unknown} strip */
 function labIssue(strip) {
@@ -420,9 +424,11 @@ function labIssue(strip) {
   for (const slot of strip.inserts) {
     if (!isObj(slot) || typeof slot.type !== 'string' || !Object.hasOwn(M.LABS,slot.type)) continue;
     const p = slot.p;
+    if (Array.isArray(p) && checkedKnobs.get(p) === slot.type) continue;
     if (p !== undefined && (!Array.isArray(p) || p.some(v => !Number.isFinite(v) || v < 0 || v > 100)))
       return 'Expected Lab settings from 0 to 100';
     if (M.labCost(slot.type,p) > 1536) return 'Lab routing cycle or cost above 1536';
+    if (p && Object.isFrozen(p)) checkedKnobs.set(p, slot.type);
   }
   return '';
 }

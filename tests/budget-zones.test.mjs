@@ -11,6 +11,6 @@ const free = M.dspLoad({ tracks }), held = M.dspLoad({ tracks, limits: { effects
 assert.equal(free.cap, M.BUDGET.effects); assert.equal(free.bypassed, 0, 'no limit: every insert loads');
 assert.equal(held.cap, 1536); assert(held.bypassed > 0 && held.load <= 1536, 'a limit bypasses the last');
 assert.equal(M.dspLoad({ tracks: [], buses: [{ inserts: [ins(dear)] }] }).load, M.INS_COST[dear], 'and its inserts are paid for');
-const most = Number(text('ui/os/doc/schema.js').match(/S\.pattern = .*?mangles: arr\(S\.mangle, 0, (\d+)\)/)[1]), played = Number(text('src/stellate88/Model.h').match(/maxMangles = (\d+)/)[1]);
+const most = Number(text('ui/os/doc/schema.js').match(/S\.pattern = obj\(\{[^}]*?mangles: arr\(S\.mangle, 0, (\d+)\)/)[1]), played = Number(text('src/stellate88/Model.h').match(/maxMangles = (\d+)/)[1]);
 assert.equal(most, played);
 console.log('budget, zones and mangles: ok');

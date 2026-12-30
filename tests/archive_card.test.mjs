@@ -8,7 +8,7 @@ import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,8 +55,9 @@ if (process.env.ARCHIVE_SRC) { // built again from the sources: the same bytes
 } else console.log('     (ARCHIVE_SRC not set: the pack is not built again)');
 
 // ---------------------------------------------------------------- the WebAssembly engine takes it
-const S88Engine = require(ui('s88engine.js'));
-const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
+const engine = process.env.S88_ENGINE_DIR || ui('');
+const S88Engine = require(resolve(engine, 's88engine.js'));
+const m = await S88Engine({ wasmBinary: readFileSync(resolve(engine, 's88engine.wasm')), print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 const SR = 48000, BLOCK = 128;
 m._s88_init(SR, BLOCK);
@@ -105,7 +106,7 @@ check(card(false) === 0 && !call('cards').ARCHIVE?.in && call('getSamples').leng
 m._s88_status(0);
 const gone = note(ch, 60, 0.6);
 check(gone < -60 && songOf().tracks[keys].patch.ops[0].sample === 'ANN LADIES AND GENTLEMEN', 'out, the sound is silent (' + gone.toFixed(1) + ' dB) and the song keeps its name');
-card(true); m._s88_status(0);
+check(card(true) === S.length, 'all samples reloaded'); m._s88_status(0);
 const back = note(ch, 60, 1.0);
 check(back > -40, 'in again, it plays again: ' + back.toFixed(1) + ' dB');
 

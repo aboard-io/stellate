@@ -270,8 +270,12 @@ function body(h) {
   const { p, ch } = h, ev = h.events.slice(), T = (/** @type {number} */ t) => Math.round(t * PPQ), bends = p.notes.some((/** @type {any} */ n) => n.b), most = bends ? Math.min(24, Math.ceil(Math.max(2, ...p.notes.flatMap((/** @type {any} */ n) => n.b ? n.b.filter((/** @type {number} */ _, /** @type {number} */ i) => i % 2).map(Math.abs) : [0])))) : 2;
   if (most > 2) for (const [c, v] of [[101, 0], [100, 0], [6, most], [38, 0], [101, 127], [100, 127]]) ev.push({ at: 0, o: -1, b: [0xB0 | ch, c, v] });
   let was = 8192; const bend = (/** @type {number} */ at, /** @type {number} */ st) => { const v = clamp(8192 + Math.round(st / most * 8192), 0, 16383); if (v !== was) ev.push({ at, o: 1.5, b: [0xE0 | ch, v & 127, v >> 7] }); was = v; };
-  p.notes.forEach((/** @type {any} */ n, /** @type {number} */ i) => {
-    const a = T(n.t), e = Math.max(a + 1, T(n.t + n.d)), next = p.notes[i + 1], over = next ? Math.min(e, Math.max(a, T(next.t))) : e;
+  // MIDI pairs repeated keys in arrival order. Start simultaneous unisons
+  // shortest first so each velocity stays with its own note-off.
+  const notes = p.notes.slice().sort((/** @type {{t:number,n:number,d:number}} */ a,
+    /** @type {{t:number,n:number,d:number}} */ b) => T(a.t) - T(b.t) || a.n - b.n || a.d - b.d);
+  notes.forEach((/** @type {any} */ n, /** @type {number} */ i) => {
+    const a = T(n.t), e = Math.max(a + 1, T(n.t + n.d)), next = notes[i + 1], over = next ? Math.min(e, Math.max(a, T(next.t))) : e;
     if (bends) { bend(a, n.b ? lineAt(n.b, 0) : 0); if (n.b) for (let q = a + 20; q < over; q += 20) bend(q, lineAt(n.b, (q - a) / PPQ)); }
     if (n.p) { let z = -1; for (let q = a; q < e; q += 40) { const v = clamp(Math.round(lineAt(n.p, (q - a) / PPQ)), 0, 127); if (v !== z) ev.push({ at: q, o: 3, b: [0xA0 | ch, n.n, v] }); z = v; } }
     if (n.w && n.w !== '-' && n.w !== '_') ev.push({ at: a, o: 1.8, b: meta(5, utf(n.w)) });
