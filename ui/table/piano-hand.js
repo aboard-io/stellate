@@ -30,7 +30,7 @@ function make(o) {
   let count = 0, picked = 0;
   /** @type {[PianoGesture, PianoGesture] | null} */
   let pinch = null;
-  let winSlot = -1, win = 0;
+  let winSlot = -1, win = 0, lastCulledSlot = -1;
   /** @type {Map<number, number>} */
   const open = new Map();
   let silent = false; // (the keys that were put down without a sound, and whose they are)
@@ -202,25 +202,54 @@ function make(o) {
     },
 
     ruin: paper.ruin, retell: paper.retell, /** a player's own: its paper, how worn it is, and mending */ sets: paper.sets,
-    /** close to the keys on a telephone, open the cutaway works window over the board */
+    /** close to the keys on a telephone, open the cutaway works window over the board and cull off-screen keys */
     follow() {
       const t = pianos().find(x => stand.look(x.kind)?.works);
-      if (!t || another()) { if (win) { win = 0; winSlot = -1; room.window(null); } return; }
+      if (!t || another()) {
+        if (lastCulledSlot >= 0) { look(lastCulledSlot)?.setVisibleKeys?.(lastCulledSlot, null); lastCulledSlot = -1; }
+        if (win) { win = 0; winSlot = -1; room.windowTarget?.(-1); room.window(null); }
+        return;
+      }
       const k = look(t.slot);
-      if (!T.kind(t.kind).lays || !k || k.LOW == null || k.KEYS == null || !k.isBlack || !k.keyAt) { win = 0; winSlot = -1; room.window(null); return; }
-      let lo = 0;
-      for (let n = k.LOW; n < k.LOW + k.KEYS; ++n) if (!k.isBlack(n)) { const p = seen(t.slot, 'key', n); if (p[2] > 0.5 && p[0] > 0 && p[0] < room.state.w && p[1] > 0 && p[1] < room.state.h) { lo = n; break; } }
-      const c = k.keyAt(62), W = room.state.w, a = seen(t.slot, 'key', 62), b = seen(t.slot, 'key', 64), px = (b[0] - a[0]) / (k.keyAt(64) - c), boardPt = stand.spot(t.slot, [-117, 78, k.keyAt(62)]), hammersPt = stand.spot(t.slot, [-81, 88, k.keyAt(62)]);
+      if (lastCulledSlot >= 0 && lastCulledSlot !== t.slot) { look(lastCulledSlot)?.setVisibleKeys?.(lastCulledSlot, null); lastCulledSlot = -1; }
+      if (!T.kind(t.kind).lays || !k || k.LOW == null || k.KEYS == null || !k.isBlack || !k.keyAt) {
+        if (lastCulledSlot >= 0) { look(lastCulledSlot)?.setVisibleKeys?.(lastCulledSlot, null); lastCulledSlot = -1; }
+        win = 0; winSlot = -1; room.windowTarget?.(-1); room.window(null); return;
+      }
+      const W = room.state.w, H = room.state.h;
+      const narrow = W < 700 || W / Math.max(1, H) < 0.95;
+      const closeKeys = near(t.slot, 'key');
+      let lo = 0, minK = k.LOW + k.KEYS, maxK = k.LOW - 1;
+      for (let n = k.LOW; n < k.LOW + k.KEYS; ++n) {
+        const p = seen(t.slot, 'key', n);
+        if (!lo && !k.isBlack(n) && p[2] > 0.5 && p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H) lo = n;
+        if (narrow && closeKeys && p[2] > 0.5 && p[0] >= -40 && p[0] <= W + 40 && p[1] >= -40 && p[1] <= H + 40) {
+          if (n < minK) minK = n;
+          if (n > maxK) maxK = n;
+        }
+      }
+      if (narrow && closeKeys && minK <= maxK) {
+        k.setVisibleKeys?.(t.slot, [Math.max(k.LOW, minK - 2), Math.min(k.LOW + k.KEYS - 1, maxK + 2)]);
+        lastCulledSlot = t.slot;
+      } else {
+        k.setVisibleKeys?.(t.slot, null);
+        lastCulledSlot = -1;
+      }
+      const c = k.keyAt(62), a = seen(t.slot, 'key', 62), b = seen(t.slot, 'key', 64), px = (b[0] - a[0]) / (k.keyAt(64) - c), boardPt = stand.spot(t.slot, [-117, 78, k.keyAt(62)]), hammersPt = stand.spot(t.slot, [-81, 88, k.keyAt(62)]);
       /** @type {TableVec3} */
       const board = boardPt ? room.at(boardPt) : [0, 0, 0];
       /** @type {TableVec3} */
       const hammers = hammersPt ? room.at(hammersPt) : [0, 0, 0];
       const dark = board[1] - 16;
       winSlot = t.slot;
-      win = lo && near(t.slot, 'key') && !(hammers[2] > 0.5 && hammers[1] > 40) && dark > 90 && stand.works(t.slot, c + (W / 2 - a[0]) / px, W / px, [0, 0, W, dark]) ? dark : 0;
-      if (!win) room.window(null);
+      room.windowTarget?.(winSlot);
+      win = lo && closeKeys && !(hammers[2] > 0.5 && hammers[1] > 40) && dark > 90 && stand.works(t.slot, c + (W / 2 - a[0]) / px, W / px, [0, 0, W, dark]) ? dark : 0;
+      if (!win) { room.windowTarget?.(-1); room.window(null); }
     },
-    /** all fingers off */ off() { shut(); silent = false; for (const g of hands.values()) drop(g); hands.clear(); pinch = null; },
+    /** all fingers off */ off() {
+      if (lastCulledSlot >= 0) { look(lastCulledSlot)?.setVisibleKeys?.(lastCulledSlot, null); lastCulledSlot = -1; }
+      shut(); silent = false; for (const g of hands.values()) drop(g); hands.clear(); pinch = null;
+    },
     /** what lies on the strings of a piano, for its panel: each by name, and the one in hand with where it is */
     set(t, { btn, set, byDrag }) {
       const list = t.lies, one = Math.min(picked, list.length - 1), it = list[one], k = T.kind(t.kind), lays = k.lays || [];

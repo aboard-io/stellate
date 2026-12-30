@@ -110,3 +110,20 @@ test('seat: a layered program cannot claim a single sounding operator', () => {
   assert.equal(seat({...gmPatch(23), name:'Custom'}),'bandoneon'); // (it is known by its instrument, whatever it is called)
   for (const k of T.THINGS) if (k.gm?.[1].includes('+')) assert(!k.sounds,k.id);
 });
+
+test('seat: back-row players are measurably quieter than front-row players within room-steady bounds', async () => {
+  const { table, rms, db } = await import('../table/harness.mjs');
+  const { band, play } = await import('../table/room.test.mjs');
+  const levelAt = async y => {
+    const s = T.state({
+      ...table([['snare', 0, y]], [], { from: 'KEYS', mics: [[-34, 230, 150], [34, 230, 150]] }),
+      room: { w: 1200, d: 1800, h: 320, walls: 'WOOD', mix: 50 },
+    });
+    const out = (await play(band(s, [{ slot: 0, notes: [[0, 38, 1, 100]] }]))).render(0.8);
+    return db(rms(out));
+  };
+  const front = await levelAt(30);   // ~200 cm behind the mic plane
+  const back = await levelAt(-670);  // ~900 cm behind the mic plane
+  const diff = front - back;
+  assert(diff > 0.25 && diff < 3.0, `front=${front.toFixed(2)} dB, back=${back.toFixed(2)} dB, diff=${diff.toFixed(2)} dB`);
+});

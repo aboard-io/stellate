@@ -298,6 +298,8 @@ void Strings::listenTo(int key) {
 }
 
 bool Strings::admitted(int i) const {
+    // Keep the scale open during a landing jolt or bridge shockwave (when not crowded).
+    if (!crowded && (ruin.loud() || pushed > 0.001f || shock > 0.001f)) return true;
     // Spread the load across the scale, offsetting successive octaves.
     return i * 7 % 37 < listen;
 }

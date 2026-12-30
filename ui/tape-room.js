@@ -271,13 +271,37 @@ void main() { vec2 q = e * .5 + .5;
 const DIM_V = `out vec2 e; void main() { e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 0., 1.); }`;
 const DIM_F = `in vec2 e; uniform float dim; out vec4 o; void main() { float r = clamp(dot(e, e), 0., 2.); o = vec4(0.025, 0.024, 0.028, clamp(dim * (0.28 + 0.16 * r), 0., 0.56)); }`;
 
+const isPhone = () => {
+  try {
+    if (typeof root.matchMedia === 'function' && root.matchMedia('(pointer: coarse)').matches) return true;
+  } catch { /* ignore */ }
+  const dm = root.navigator && /** @type {any} */ (root.navigator).deviceMemory;
+  return typeof dm === 'number' && dm < 4;
+};
+const dprCapFor = phone => (phone ? 2 : 3);
+const shadowSizeFor = phone => (phone ? 1024 : 2048);
+function cutawaySolids(list, q, targetSlot = null) {
+  if (!q || !list?.length) return [];
+  const slot = q.slot ?? targetSlot;
+  if (slot != null && slot >= 0) {
+    const exact = list.filter(row => row[6]?.one === slot && row[6]?.kind === 'piano');
+    if (exact.length) return exact;
+    const bySlot = list.filter(row => row[6]?.one === slot && row[6]?.kind !== 'room-player');
+    if (bySlot.length) return bySlot;
+  }
+  const pianos = list.filter(row => row[6]?.kind === 'piano');
+  if (pianos.length) return pianos;
+  return list;
+}
+
 function make(canvas) {
   // (its edges are smoothed by drawing it larger than it is shown, not by the canvas: with this many small triangles that took ten
   // times as long, 20 ms a frame for 2, measured in Chrome on an M-series Mac)
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
-  Batch.count(gl); let batch, hudBatch; const mesh = m => batch.mesh(m);
+  Batch.count(gl); let batch, hudBatch, cutawayBatch = null; const mesh = m => batch.mesh(m);
   const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, HEAD + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); const at = {}; return { p, u: n => (n in at ? at[n] : (at[n] = gl.getUniformLocation(p, n))) }; };
-  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex, shadeFb, spotVao, spotBuf, none, spotMade = 0, seen, footVao, footBuf, dimVao; const SIZE = 2048;
+  const phone = isPhone(), SIZE = shadowSizeFor(phone), DPR_CAP = dprCapFor(phone);
+  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex = null, shadeFb = null, spotVao, spotBuf, none, spotMade = 0, seen, footVao, footBuf, dimVao;
   const drawn = m => { const vao = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
@@ -291,8 +315,25 @@ function make(canvas) {
     q.again(c); const fine = gl.getExtension('EXT_texture_filter_anisotropic'); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     if (fine) gl.texParameteri(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8); pictures.add(q); return q;
   };
+  const makeShadow = () => {
+    if (shadeTex && shadeFb) return;
+    shadeTex = texture(SIZE, SIZE, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.DEPTH_COMPONENT24, null, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    shadeFb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadeFb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadeTex, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
+  const dropShadow = () => {
+    if (shadeFb) { gl.deleteFramebuffer(shadeFb); shadeFb = null; }
+    if (shadeTex) { gl.deleteTexture(shadeTex); shadeTex = null; }
+  };
+  const dropCutaway = () => {
+    if (cutawayBatch) { cutawayBatch.end(); cutawayBatch = null; }
+  };
   const build = () => {
-    root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); batch = Batch.make(gl); hudBatch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
+    dropCutaway(); dropShadow(); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); batch = Batch.make(gl); hudBatch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
     P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(RING_V, RING_F), foot: program(FOOT_V, FOOT_F), dim: program(DIM_V, DIM_F), ink: program(DIM_V, INK_F) };
     dimVao = gl.createVertexArray();
     const arc = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]; });
@@ -309,15 +350,17 @@ function make(canvas) {
     seen = Made.picture(gl, program, LIT); tapeVao = gl.createVertexArray(); tapeBuf = gl.createBuffer(); gl.bindVertexArray(tapeVao); gl.bindBuffer(gl.ARRAY_BUFFER, tapeBuf); [[0, 3, 0], [1, 3, 12], [2, 2, 24], [3, 1, 32]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, o); });
     lineVao = gl.createVertexArray(); lineBuf = gl.createBuffer(); gl.bindVertexArray(lineVao); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); [[0, 0], [1, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); });
     mapTex = texture(BINS, 2, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, whole, gl.REPEAT); closeTex = texture(BINS / 2, 2, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, null, gl.CLAMP_TO_EDGE); S.close = [0, 0, 0]; none = texture(1, 1, gl.RED, gl.UNSIGNED_BYTE, gl.R8, new Uint8Array([128]), gl.REPEAT);
-    shadeTex = texture(SIZE, SIZE, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.DEPTH_COMPONENT24, null, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-    shadeFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shadeFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadeTex, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    makeShadow();
     spotVao = gl.createVertexArray(); spotBuf = gl.createBuffer(); gl.bindVertexArray(spotVao); gl.bindBuffer(gl.ARRAY_BUFFER, spotBuf); [[0, 0], [1, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null); spotMade = 0;
     footVao = gl.createVertexArray(); const corner = gl.createBuffer(); footBuf = gl.createBuffer(); gl.bindVertexArray(footVao); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, footBuf); [[1, 0], [2, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
     for (const k of Object.keys(barks)) barks[k].tex = null; for (const q of pictures) q.tex = null; S.tapeKey = '';
   };
   build();
-  const lost = e => e.preventDefault(), back = () => { easel = null; build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
+  const dropTransient = () => { dropEasel(); dropShadow(); dropCutaway(); root.S88RoomOptics?.release(gl); };
+  const onVisibility = () => { if (typeof document !== 'undefined' && document.hidden) dropTransient(); };
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisibility);
+  const lost = e => e.preventDefault(), back = () => { easel = null; dropCutaway(); shadeFb = shadeTex = null; build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
   const barkOf = kind => { const b = barks[kind] || (barks[kind] = { bands: [Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length, 14)), Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length + 5, 14))], gen: 0 }); if (!b.relief) b.relief = relief(kind, b.bands); if (!b.tex) { const R = b.relief; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); b.tex = texture(R.W, R.H, gl.RED, gl.UNSIGNED_BYTE, gl.R8, Uint8Array.from(R.out, v => v * 255), gl.REPEAT); } return b; };
   const logOf = t => { const b = barkOf(t.kind), r = Path.radius(t), key = t.kind + r.toFixed(1) + '.' + b.gen; let m = logs.get(key); if (!m) { if (logs.size > 14) { for (const x of logs.values()) x.drop(); logs.clear(); } m = mesh(log(r, t.kind, b.relief)); logs.set(key, m); } return m; };
 
@@ -1004,7 +1047,7 @@ function make(canvas) {
   /** the picture as it is now. t: seconds, always going up */
   function draw(t) {
     if (!S.table || gl.isContextLost()) return; S.calls = gl.calls; gl.calls = 0; const dt = clamp(t - S.at, 0, 0.1); paced(t - S.at, t); S.fine = pace.level; S.at = t;
-    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const dpr = root.devicePixelRatio || 1, d = Math.min(dpr * (dpr < 1.5 ? 2 : 1.5), 3) * FINE[pace.level], W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } S.w = w; S.h = h;
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const dpr = root.devicePixelRatio || 1, d = Math.min(dpr * (dpr < 1.5 ? 2 : 1.5), DPR_CAP) * FINE[pace.level], W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } S.w = w; S.h = h;
     string(); glide(dt);
     // Keep the eye strictly outside bodies even when something moves or is thrown at the camera.
     S._obs = null;
@@ -1063,7 +1106,9 @@ function make(canvas) {
     const pools = [], pool = (x, y, r, px, c, a) => { const [, , w] = screen([x, 0, y]); if (w < 0.5) return; pools.push(x - X, 0.03, y - Z, Math.max(r, px * w / S.unit), ...c, a * 0.4); }, far = clamp((S.view.d - 260) / 500, 0, 1);
     if (far > 0) { S.table.things.forEach((t, k) => { if (!Path.wraps(t)) { const p = where(k); pool(p.x, p.y, 40, 44, t.kind === 'MAGNET' ? [0.9, 0.16, 0.12] : [0.4, 0.6, 1], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); guests().forEach(g => pool(g.x, g.y, 55, 80, [1, 0.72, 0.42], (0.22 + (g.loud || 0) * 0.8) * far)); }
     { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b, S.guests?.enclosure?.(), !S.guests || !!S.table.things.length, S.guests?.headroom?.()); }
-    S.studio.still = S.still; S.studio.level = (S.table.light ?? 80) / 100; S.studio.begin({ vp: S.vp, eye: S.eye, org: [X, Z], d: S.view.d, w, h, unit: S.unit, crisp: S.crisp, shade: shadeTex, lampAt: S.lampAt, lampCol: S.lampCol, rails: S.table.things.filter(t => Path.hangs(t) && t.kind !== 'WEIGHT').flatMap(t => { const r = Math.round((t.y - 30) / 60) * 60 + 30, o = t.y - r; return Math.abs(o) > 2.5 ? [[t.x, r], [t.x, r + (o > 0 ? 60 : -60)]] : [[t.x, r]]; }), hung: aloft() }, dt);
+    S.studio.still = S.still; S.studio.level = (S.table.light ?? 80) / 100;
+    if (!shadeFb || !shadeTex) makeShadow();
+    S.studio.begin({ vp: S.vp, eye: S.eye, org: [X, Z], d: S.view.d, w, h, unit: S.unit, crisp: S.crisp, shade: shadeTex, lampAt: S.lampAt, lampCol: S.lampCol, rails: S.table.things.filter(t => Path.hangs(t) && t.kind !== 'WEIGHT').flatMap(t => { const r = Math.round((t.y - 30) / 60) * 60 + 30, o = t.y - r; return Math.abs(o) > 2.5 ? [[t.x, r], [t.x, r + (o > 0 ? 60 : -60)]] : [[t.x, r]]; }), hung: aloft() }, dt);
     seen.take(pr => S.studio.light(pr), S.studio.like());
     // ---- the shadows
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.bindFramebuffer(gl.FRAMEBUFFER, shadeFb); gl.viewport(0, 0, SIZE, SIZE); gl.clear(gl.DEPTH_BUFFER_BIT); if (S.crisp) { gl.useProgram(P.depth.p); gl.uniformMatrix4fv(P.depth.u('vp'), false, lvp); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
@@ -1145,12 +1190,17 @@ function make(canvas) {
     drawSolids(vp, false, true);
     studio.state.f = was;
   }
-  /** a second look, in a part of the picture: at what stands there too, and does not show from here (S.window: see window() below) */
+  /** a second look, in a part of the picture: renders only the active piano/works object(s) rather than the full scene */
   function second() {
-    const q = S.window; if (!q) return; const [l, t, w, h] = q.rect, k = canvas.width / S.w, F = 0.3, far = q.wide / 2 / (Math.tan(F / 2) * w / h), to = [q.at[0] - S.view.x, q.at[2], q.at[1] - S.view.y];
+    const q = S.window; if (!q) { dropCutaway(); return; }
+    const only = cutawaySolids(solids, q, S.windowTarget);
+    if (!only.length) return;
+    if (!cutawayBatch) cutawayBatch = Batch.make(gl);
+    cutawayBatch.set(only.map(r => (r.fixed ? r.slice() : r)), isClear);
+    const [l, t, w, h] = q.rect, k = canvas.width / S.w, F = 0.3, far = q.wide / 2 / (Math.tan(F / 2) * w / h), to = [q.at[0] - S.view.x, q.at[2], q.at[1] - S.view.y];
     const from = [to[0] + Math.sin(q.yaw) * Math.cos(q.pitch) * far, to[1] + Math.sin(q.pitch) * far, to[2] + Math.cos(q.yaw) * Math.cos(q.pitch) * far], vp = mul(persp(F, w / h, far * 0.3, far * 4), lookAt(from, to, [0, 1, 0]));
     const box = [Math.round(l * k), Math.round(canvas.height - (t + h) * k), Math.round(w * k), Math.round(h * k)]; gl.viewport(...box); gl.scissor(...box); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    S.eye2 = from; drawSolids(vp, false); drawSolids(vp, false, true); S.eye2 = null; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, canvas.width, canvas.height); gl.bindVertexArray(null);
+    S.eye2 = from; drawBatch(cutawayBatch, vp, false); drawBatch(cutawayBatch, vp, true); S.eye2 = null; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, canvas.width, canvas.height); gl.bindVertexArray(null);
   }
   /** what comes off the tape at a log: flakes, falling, and gone */
   function dust(dt) {
@@ -1244,8 +1294,12 @@ function make(canvas) {
       const v = S.goal || S.view, g = { ...within({ ...v, d: v.d / by }), h: 0 }, f = frameOf(v), e = standing(v).eye, q = [v.x + e[0] - p[0], e[1] - p[1], v.y + e[2] - p[2]];
       const { from, dir } = sight(x, y, g), far = Math.max(LEAST / 2, dot(q, f.dir) * g.d / v.d), eye = p.map((a, i) => a - dir[i] * far); look({ ...g, x: eye[0] - from[0], h: eye[1] - from[1], y: eye[2] - from[2] }, true);
     },
-    /** a second look, or null: { rect: [left, top, wide, high] px of the canvas, at: [x, y, how high], yaw, pitch, wide: cm across } */
-    window: q => { S.window = q; },
+    /** a second look, or null: { rect: [left, top, wide, high] px of the canvas, at: [x, y, how high], yaw, pitch, wide: cm across, slot? } */
+    window: q => { S.window = q; if (!q) dropCutaway(); },
+    windowTarget: slot => { S.windowTarget = slot != null && slot >= 0 ? slot : null; },
+    shadowSize: SIZE,
+    dprCap: DPR_CAP,
+    releaseTransient: dropTransient,
     /** where it is all seen from: [x, how high, y] */
     eye: () => { const e = standing(S.view).eye; return [S.view.x + e[0], e[1], S.view.y + e[2]]; },
     /** camera eye position [x, h, y] for any candidate view `v` */
@@ -1354,7 +1408,8 @@ function make(canvas) {
     /** what is to be made again by others when the picture's context has come back */
     renewed: fn => { const prev = S.renewed; S.renewed = prev ? () => { prev(); fn(); } : fn; },
     end: () => {
-      dropEasel();
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', onVisibility);
+      dropTransient();
       S.guests?.end?.();
       if (S.guests?.video) root.S88Host?.pictures()?.release(gl);
       canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
@@ -1373,5 +1428,5 @@ function feed(room, w) {
   };
 }
 root.S88TapeRoom = {
-  feed, make, LIGHTS, PICTURE, shapes: { shape, push, lathe, box, tube }, place, mul };
+  feed, make, isPhone, dprCapFor, shadowSizeFor, cutawaySolids, LIGHTS, PICTURE, shapes: { shape, push, lathe, box, tube }, place, mul };
 })(window);

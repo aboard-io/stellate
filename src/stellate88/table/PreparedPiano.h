@@ -380,7 +380,9 @@ public:
         if (!m.whole) return false;
         if (!q.rub) {
             life.lands(w, b.life, s, q.push);
-            if (m.launched && !w.bodies->thrownFrame(w.self) && !w.unheard(int(q.when))) {
+            // A launched/falling whole grand lifts its own dampers and drives the bridge
+            // even during the frame in which it becomes a thrownFrame.
+            if (m.launched && !w.unheard(int(q.when))) {
                 const float push = q.push * 1e-5f;
                 if (push > 0.7f) {
                     // Stopping a falling piano throws its free-resting dampers off the strings
@@ -431,7 +433,9 @@ public:
             thrown += w.bodies->waiting(i) || w.bodies->flying(i);
         }
         s.crowded = w.bodies->heavy() || coveredFor;
-        s.listen = b.life.burst ? 0 : s.crowded ? CROWD : grands > 1 ? 9 : thrown >= 3 ? 9 : 37;
+        // Keep the sympathetic scale open while a falling grand is roaring or its dampers are lifted.
+        const bool roaring = jumped > 0.01f || owed > 0.f || s.ruin.loud();
+        s.listen = (b.life.burst && !roaring) ? 0 : s.crowded ? CROWD : grands > 1 ? 9 : thrown >= 3 ? 9 : 37;
         lids(w);
         b.wet *= 1 - w.dt / 20;
         World::settle(b.wet);
@@ -1101,13 +1105,16 @@ public:
         // The frame radiator already took the stopping impulse. At the
         // soundboard only a local patch moves, bounded by its own mass.
         // A broken bridge no longer drives the board as a single panel.
-        const bool localOnly = b.life.burst || w.bodies->thrownFrame(w.bodies->of(q.body).slot) || w.bodies->thrownFrame(q.from) || w.bodies->thrownFrame(w.self);
+        // Keep debris-panel suppression separate from the grand's own landing roar.
+        const bool thrown = w.bodies->thrownFrame(w.bodies->of(q.body).slot) || w.bodies->thrownFrame(q.from) || w.bodies->thrownFrame(w.self);
+        const bool wholeLanding = q.body >= 0 && w.bodies->of(q.body).whole && w.me().moving;
+        const bool localOnly = b.life.burst || thrown;
         if (localOnly) {
             const float grams = b.life.burst ? 8.f : 16.f;
             const float local = push * grams / (grams + q.grams);
             blow.wood(local, q.sharp, PianoLife::shaky(b.life), q.n);
-            s.thump(.1f * local);
-            if (at_.part != KEY && at_.part != STRING) return true;
+            if (!wholeLanding) s.thump(.1f * local);
+            if (!wholeLanding && at_.part != KEY && at_.part != STRING) return true;
         }
         if (!localOnly && q.from >= 0 && w.bodies->flying(q.from) && !s.compact())
             blow.settles(push, q.speed, q.n, when);
@@ -1116,8 +1123,8 @@ public:
             blow.panel(push, q.n, when);
         // Its own weight, when it is the piano that comes down: the
         // whole frame stops (against the floor or another body), and every string in it goes on.
-        bool didThump = localOnly;
-        if (!localOnly && w.me().moving) {
+        bool didThump = localOnly && !wholeLanding;
+        if ((!localOnly || wholeLanding) && w.me().moving) {
             if (push > 0.7f) {
                 const float j = std::min(1.f, push / 25.f);
                 jumped = std::max(jumped, j);
@@ -1288,11 +1295,17 @@ public:
         }
         // A separated case transmits only a fraction of the local
         // bridge and hammer shock. The open wires radiate independently.
-        blow.play(l, r, n);
-        if (b.life.burst) for (int i = 0; i < n; ++i) {
-            // The wood under the strings still bears on the frame.
-            w.conduct(start+i,.25f*(l[i]+r[i]));
-            l[i] *= .29f; r[i] *= .29f;
+        if (b.life.burst) {
+            float blowL[STEP] {}, blowR[STEP] {};
+            blow.play(blowL, blowR, n);
+            for (int i = 0; i < n; ++i) {
+                // The wood under the strings still bears on the frame, while ringing strings stay unattenuated.
+                w.conduct(start + i, .25f * (blowL[i] + blowR[i]));
+                l[i] += .29f * blowL[i];
+                r[i] += .29f * blowR[i];
+            }
+        } else {
+            blow.play(l, r, n);
         }
         if (s.ruin.ringing()) {
             float a[STEP] {}, c[STEP] {};

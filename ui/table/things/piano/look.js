@@ -164,8 +164,12 @@ const PIANO_PLAY = {
     : [k, (FRONT + BACK) / 2, LAP, keyAt(k), BACK - FRONT, 1.4, 2.35, 0, 0]),
 };
 
+const visibleKeys = new Map();
+/** @param {number} slot @param {[number, number] | null} range */
+const setVisibleKeys = (slot, range) => { if (!range) visibleKeys.delete(slot); else visibleKeys.set(slot, [clamp(Math.floor(range[0]), LOW, LOW + KEYS - 1), clamp(Math.ceil(range[1]), LOW, LOW + KEYS - 1)]); };
 S88TableLook('piano', {
   play: PIANO_PLAY,
+  setVisibleKeys,
   ends: { in: [[-20, 84, -78]], out: [[136.5, 84, -30]] },
   sits: true, view: [-0.62, 0.44], // (one sits before the keys; but at first it is seen from the treble, a little to the right, where the lid opens)
   LOW, KEYS, OVER, STRINGS, BARS, long, strings, wound, thick, place, keyAt, isBlack, struck, inside, bend, LAID: OBJECTS, bay, LAST_DAMPER, model: 'case.bin', take: b => { case_ = b ? read(b) : {}; },
@@ -240,7 +244,10 @@ S88TableLook('piano', {
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)
     const ACTION = KEYS + 26 + 2 * KEYS; // (PreparedPiano.h: how far down each key is, and how high its damper stands)
     const cover = t.made('HAMMERS');
-    for (let i = 0; i < KEYS; ++i) {
+    const vis = t.visibleKeys || visibleKeys.get(t.slot);
+    const iLo = vis ? clamp(Math.floor(vis[0]) - LOW, 0, KEYS - 1) : 0;
+    const iHi = vis ? clamp(Math.ceil(vis[1]) - LOW, 0, KEYS - 1) : KEYS - 1;
+    for (let i = iLo; i <= iHi; ++i) {
       const k = LOW + i, bad = life.key(k), raw = t.more(i), act = t.more(ACTION + i) || 0, swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
       const dip = bad.off ? 0 : ('action' in t && t.action?.down[k]) ? 1 : ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
       if (!bad.off) P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'ebony' : 'ivorySubstitute', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });

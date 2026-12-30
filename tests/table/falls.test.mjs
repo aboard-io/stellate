@@ -167,6 +167,39 @@ test('the two grands break open and the undamped wires die away through the long
   }
 });
 
+test('a falling grand roars with undamped string energy on landing and decays naturally', async () => {
+  // Moderate drop (dmg=2): whole grand lands without shattering into long-running creep/relax tears,
+  // isolating the damper-throw roar and its natural decay.
+  const drop = table([['piano', 0, 0, { LID: 66.7 }]], [], {
+    bars: 16, flings: [[0, 100, 0, 0, 30, 0, 0, 0]],
+  });
+  const e = await start(drop, { bpm: 60, bars: 16 });
+  const audio = e.render(4.0);
+  const hitAt = audio.L.findIndex((v, i) => Math.max(Math.abs(v), Math.abs(audio.R[i])) > 0.005);
+  assert(hitAt > 0, 'falling grand made an audible landing');
+  const roarStart = hitAt + Math.round(0.15 * SR);
+  const roarEnd = Math.min(audio.L.length, roarStart + Math.round(0.6 * SR));
+  const tailStart = Math.min(audio.L.length - Math.round(0.6 * SR), hitAt + Math.round(1.8 * SR));
+  const tailEnd = Math.min(audio.L.length, tailStart + Math.round(0.6 * SR));
+  const roarDb = db(rms(audio, roarStart, roarEnd));
+  const tailDb = db(rms(audio, tailStart, tailEnd));
+  assert(roarDb > -20, `undamped string roar on landing: ${roarDb.toFixed(1)} dB`);
+  assert(roarDb > tailDb + 20, `landing roar decays cleanly: roar=${roarDb.toFixed(1)} tail=${tailDb.toFixed(1)}`);
+  assert(Number.isFinite(peak(audio)) && peak(audio) < 8, `landing peak=${peak(audio)}`);
+
+  // High drop (dmg=4, burst): ringing strings stay open and unattenuated on landing as well.
+  const burstDrop = table([['piano', 0, 0, { LID: 66.7 }]], [], {
+    bars: 16, flings: [[0, 100, 0, 0, 260, 0, 0, 0]],
+  });
+  const e2 = await start(burstDrop, { bpm: 60, bars: 16 });
+  const audio2 = e2.render(2.0);
+  const hit2 = audio2.L.findIndex((v, i) => Math.max(Math.abs(v), Math.abs(audio2.R[i])) > 0.005);
+  assert(hit2 > 0, 'bursting grand made an audible landing');
+  const burstRoar = db(rms(audio2, hit2 + Math.round(0.15 * SR), Math.min(audio2.L.length, hit2 + Math.round(0.95 * SR))));
+  assert(burstRoar > -10, `burst landing strings roar without .29x case attenuation: ${burstRoar.toFixed(1)} dB`);
+  assert(Number.isFinite(peak(audio2)) && peak(audio2) < 8, `burst landing peak=${peak(audio2)}`);
+});
+
 test('the long volley marks and weakens the piano without breaking a leg', async () => {
   const s = volley(), e = await start(s, options);
   e.render(6);

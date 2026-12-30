@@ -304,16 +304,28 @@ function palette(highContrast = false) {
   };
 }
 
+function isPhone() {
+  try {
+    if (typeof root.matchMedia === 'function' && root.matchMedia('(pointer: coarse)').matches) return true;
+  } catch { /* ignore */ }
+  const dm = root.navigator && /** @type {any} */ (root.navigator).deviceMemory;
+  return typeof dm === 'number' && dm < 4;
+}
+
 /**
  * Create a texture cache bound to a WebGL2 room (`room.picture`).
  * @param {TapeRoomInstance | null | undefined} room
+ * @param {{ phone?: boolean; ttl?: number }} [opts]
  * @returns {HudLabelCache}
  */
-function cache(room) {
+function cache(room, opts) {
   /** @type {Map<string, { canvas: HTMLCanvasElement; pic: HudPicture | null; sig: string; hc: boolean; w: number; h: number; seen: number }>} */
   const entries = new Map();
   /** @type {Map<string, { pic: HudPicture | null; img: HTMLImageElement | null; failed?: boolean }>} */
   const thumbs = new Map();
+  const phone = opts?.phone ?? isPhone();
+  const ttl = opts?.ttl ?? (phone ? 90 : 360);
+  const sweepEvery = Math.min(90, Math.max(1, Math.floor(ttl / 2)));
   let frame = 0;
 
   /** @param {string} key */
@@ -505,9 +517,9 @@ function cache(room) {
 
   function sweep() {
     ++frame;
-    if (frame % 180 !== 0) return;
+    if (frame % sweepEvery !== 0) return;
     for (const [k, e] of entries) {
-      if (frame - e.seen > 360) drop(k);
+      if (frame - e.seen > ttl) drop(k);
     }
   }
 
@@ -517,7 +529,14 @@ function cache(room) {
     thumbs.clear();
   }
 
-  return { draw, badge, shelfThumb, shelfThumbCropped, roomThumb, sweep, clear, drop, size: () => entries.size };
+  const onVisibility = () => { if (typeof document !== 'undefined' && document.hidden) clear(); };
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', onVisibility);
+  const end = () => {
+    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') document.removeEventListener('visibilitychange', onVisibility);
+    clear();
+  };
+
+  return { draw, badge, shelfThumb, shelfThumbCropped, roomThumb, sweep, clear, end, drop, ttl, size: () => entries.size };
 }
 
 /**
@@ -597,5 +616,5 @@ function fitText(ctx, text, x, y, maxW) {
   ctx.fillText(out, x, y);
 }
 
-root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, LIGHT_ENVS, sizeFor, measure, luminance, contrastRatio, toneOf, toneHex, litColourOf, sentenceCase, palette, cache, fitText, cropBoundsFromRgba, fitRectToAspect };
+root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, LIGHT_ENVS, isPhone, sizeFor, measure, luminance, contrastRatio, toneOf, toneHex, litColourOf, sentenceCase, palette, cache, fitText, cropBoundsFromRgba, fitRectToAspect };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1278,9 +1278,10 @@ struct Unit::State {
             }
         }
         a.mic = a.open;
-        // An open case no longer couples the whole panel to the air.
-        // The loose panels themselves radiate at their contacts.
-        const float panel = bodies.thrownFrame(i) && bodies.level(i) > 0 ?
+        // An open case no longer couples the whole cabinet panel to the air.
+        // A grand piano's exposed strings and soundboard still radiate directly.
+        const bool openGrand = k.id && std::strcmp(k.id, "piano") == 0;
+        const float panel = !openGrand && bodies.thrownFrame(i) && bodies.level(i) > 0 ?
             1 / std::sqrt(1 + 2400 * bodies.panelLoad(i) / std::max(1.f,k.grams)) : 1.f;
         for (int x = 0; x < n; ++x) {
             float v = 0;

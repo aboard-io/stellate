@@ -37,8 +37,9 @@ public:
         for (auto& a : seat) {
             a.ready = a.model = a.releasing = false;
             a.blend = a.dry = a.wet = 0;
-            a.match = 1;
+            a.match = a.atten = 1;
         }
+        std::fill_n(seatDist, MOST_THINGS, 0.f);
         for (auto& a : ear) for (Ear& e : a) e.fresh = true;
         clearWalls(); scatter.reset();
         ambience = 0;
@@ -49,6 +50,7 @@ public:
     // body's bearing, or let the old filtered sample into the new attack.
     void forget(int i) {
         top[i] = 0;
+        seatDist[i] = 0;
         seat[i] = {};
         for (int j = 0; j < MOST_THINGS; ++j) ear[i][j].fresh = ear[j][i].fresh = true;
         for (auto& side : wall[i]) for (Ear& e : side) e.fresh = true;
@@ -189,10 +191,11 @@ public:
         // Song strips keep their stereo image even at full room. Allow
         // headroom for the diffuse return without fading out the player.
         const float mix = room.on ? room.mix * .01f : 0;
-        const float nearGain = 1 - .035f * mix * mix;
+        const float seatAtten = room.on ? room.seatGain(seatDist[i]) : 1.f;
+        const float nearGain = (1 - .035f * mix * mix) * seatAtten;
         const float direction = room.on ? a.spot * mix : 0;
         const float want = a.model ? 1.f : 0.f;
-        if (!a.ready) { a.ready = true; a.blend = want; a.trim = trim; a.close = nearGain; a.direction = direction; a.fader = s.fader; }
+        if (!a.ready) { a.ready = true; a.blend = want; a.trim = trim; a.close = nearGain; a.atten = seatAtten; a.direction = direction; a.fader = s.fader; }
         const float step = float(1 / (.035 * sr));
         for (int x = 0; x < n; ++x) {
             float& l = s.L[w.block + x];
@@ -249,9 +252,10 @@ public:
     }
 
     float pairGain(const RoomIs& room, int i, float cm) const {
-        if (!seat[i].strip) return Air::level(cm);
+        const float seated = room.on ? room.seatGain(seatDist[i]) : 1.f;
+        if (!seat[i].strip) return Air::level(cm) * seated;
         const float spot = seat[i].spot;
-        return (1 - spot) * (room.on ? room.mix * .005f : .18f) * Air::level(cm,150);
+        return (1 - spot) * (room.on ? room.mix * .005f : .18f) * Air::level(cm,150) * seated;
     }
 
     // ---- the sound. At the beginning of a step: what can be heard where
@@ -289,8 +293,10 @@ public:
         }
         if (same && paths==w.paths && heard==audible && reflected==returning && seated==stands) return;
         paths=w.paths; heard=audible; reflected=returning; seated=stands;
+        const float micFrontY = 0.5f * (mic[0].y + mic[1].y);
         for (int i = 0; i < w.things; ++i) {
             reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
+            if (w.put[i].kind) seatDist[i] = room.on ? std::fabs(micFrontY - w.source(i).y) : 0.f;
             if (!w.player[i].on || !w.put[i].kind) continue;
             // Bringing both microphones right up to a source turns the
             // pair into its close microphones, including off-axis colour.
@@ -381,7 +387,14 @@ public:
                 e.to = far[s.slot][j]; e.want = gain[s.slot][j] * (j + 1 == plays[s.slot] ? (w.thing[j] ? w.thing[j]->preamp() : 1.f) : BESIDE);
                 take(w, w.air[j], e, sum, n);
             } else ear[s.slot][j].fresh = true;
-            for (int x = 0; x < n; ++x) { const float v = sum[x] * g[x]; if (std::isfinite(v)) { s.L[at + x] += v; s.R[at + x] += v; } }
+            const float seatedWant = room.on ? room.seatGain(seatDist[s.slot]) : 1.f;
+            float& seatedNow = seat[s.slot].atten;
+            if (fresh) seatedNow = seatedWant;
+            for (int x = 0; x < n; ++x) {
+                seatedNow += (seatedWant - seatedNow) * 0.002f;
+                const float v = sum[x] * g[x] * seatedNow;
+                if (std::isfinite(v)) { s.L[at + x] += v; s.R[at + x] += v; }
+            }
         }
     }
     // Measure active player near-mic strips so the crash limiter uses one linked gain across pair and strips.
@@ -496,8 +509,9 @@ private:
         bool ready = false, model = false, cabinet = false, speaker = false, releasing = false;
         int dial = -1;
         Radiation pickup[2];
-        float direction = 0, spot = 0, unity = 1, trim = 1, fader = 1, blend = 0, dry = 0, wet = 0, match = 1, close = 1;
+        float direction = 0, spot = 0, unity = 1, trim = 1, fader = 1, blend = 0, dry = 0, wet = 0, match = 1, close = 1, atten = 1;
     } seat[MOST_THINGS];
+    float seatDist[MOST_THINGS] = {};
     bool split[MOST_THINGS] = {};
     RoomIs box, enclosure;
     uint64_t paths = 0;
