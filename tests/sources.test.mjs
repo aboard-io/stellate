@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { document, ledger, scan, validate } from '../tools/sources/check.mjs';
 
@@ -78,16 +79,53 @@ const times = [0,15,35,65,110,170,250,350];
 assert.ok(gesture.includes('gestureMs[] = {' + times.join(', ') + '}'));
 const curves = [...gesture.matchAll(/\/\/ ([^\n]+)\n +\{([^}]+)\},\n +\{([^}]+)\}/g)];
 assert.equal(curves.length,10);
-const player = read('docs/PLAYER.md').split('\n');
+// The comparison generator never writes this fixture. Recheck each ID even if
+// an inside/outside swap would leave the totals untouched.
+/** @type {Map<string, string>} */
+const expected = new Map();
+for (const line of read('tests/touch-verdicts.tsv').trimEnd().split('\n').slice(1)) {
+  const [id,verdict] = line.split('\t');
+  assert.ok(id && verdict && !expected.has(id));
+  expected.set(id,verdict);
+}
+assert.equal(expected.size,270);
+
+// Source snapshots also catch edits made before rebuilding the WASM. Ignore
+// comments and formatting. Re-render engine.tsv before reviewing a change.
+const snapshots = {
+  'Touch.h': '8182a07488d844b89b7ee2b59aaf49c924417febd43e7b81761eb92535dce0f8',
+  'BowPlayer.h': '1ff45401669d6c2b7ebd8cafcf226179a863c4cd9ecf818065e910247bbbfaee',
+  'KindVoice.cpp': 'b1e8425b6c21e7da8f1a32f940829d230609d570d8ef7c21ee00a81fb1a91d7c',
+  'Performer.h': 'fdb48b50ee7e0e4aa8535ea375f2b7af9ee2335c603f2826794e6c9aacc372f3',
+  'BuiltKind.cpp': 'e82ece8f800671b89076d370ce98df3aacd54fc841601210d4f455f1b5d5d8a8',
+  'Brass.cpp': '122c274ec62c3f501dbb3f711f1fd068e47530226733204f5b4ecfa29ca34940',
+  'Flue.cpp': '1aa0beb95da2c1d10eebfe2eb71a515729df7c28e1f1f168dc3c275a4d7bb251',
+  'Reed.cpp': '918824eb54f078aa34b013ecf547ac1439975fe6d843f85166e5315bf0890b07',
+  'Bowed.cpp': 'c1436fb40de074c6e202853a81f20cac709b871435804b7ac2c88e8fd919b09a',
+};
+for (const [file,hash] of Object.entries(snapshots)) {
+  const code = read('src/stellate88/'+file).replace(/\/\/.*|\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,'');
+  assert.equal(createHash('sha256').update(code).digest('hex'),hash,file+' changed, remeasure touch');
+}
+assert.equal(createHash('sha256').update(read('tools/listen/open/engine.tsv')).digest('hex'),
+  '3b0ca6f544a10297d9eebf59544bc217b02d7ce4078212cd51cff4daaa84fa18');
+const engine = table('engine').flatMap((line,i)=>{
+  const [family,measure,,,,,values] = line.split('\t');
+  assert.ok(values);
+  return values.split(',').map(v=>({family,measure,value:Number(v),location:'engine.tsv#'+(i+2)}));
+});
+assert.equal(engine.length,110);
+const now = read('docs/PLAYER.md').split('\n\n').filter(block=>block.startsWith('|') && block.includes('| Now |'))
+  .flatMap(block=>block.split('\n').slice(2).flatMap(line=>line.split('|')[4]?.trim().split(', ') ?? []));
+assert.deepEqual(now,engine.map(row=>row.value.toFixed(3)));
 const seen = new Set();
-/** @type {Map<string, number>} */
-const positions = new Map();
 for (const [index, line] of comparison.entries()) {
-  const [family, measure, point, value, median, low, high, status, count, sources, location] = line.split('\t');
-  assert.ok(family && measure && point && value && location);
+  const [family, measure, point, value, median, low, high, ciLow, ciHigh, status, count, sources, location] = line.split('\t');
+  assert.ok(family && measure && point && value && location && status);
   const key = [family,measure,point].join('/');
   assert.ok(!seen.has(key), key);
   seen.add(key);
+  assert.equal(status,expected.get(key),key);
   let current;
   if (index < 160) {
     const curve = curves[Math.floor(index/16)];
@@ -100,27 +138,34 @@ for (const [index, line] of comparison.entries()) {
     assert.equal(cells.length,8);
     current = Number(cells[index%8]?.replace(/f$/,''));
   } else {
-    assert.match(location,/^PLAYER\.md#\d+$/);
-    const position = positions.get(location) ?? 0;
-    positions.set(location,position+1);
-    const at = Number(location.split('#')[1])-1;
-    const cols = player[at+Math.floor(position/4)]?.split('|');
-    assert.ok(cols);
-    const now = cols[4]?.trim()==='the same'?cols[3]:cols[4];
-    current = Number(now?.split(',')[position%4]);
+    const rendered = engine[index-160];
+    assert.ok(rendered);
+    assert.deepEqual([family,measure,location],[rendered.family,rendered.measure,rendered.location]);
+    current = rendered.value;
   }
-  if(status==='no repeat') {
-    assert.deepEqual([median,low,high],['','','']);
-    assert.ok(Number(count)<2);
+  assert.equal(current,Number(value),key);
+  const n = Number(count);
+  const sessions = new Set(sources ? sources.split(',') : []);
+  assert.ok(Number.isInteger(n) && n >= sessions.size,key);
+  if(!n || measure==='phrase') {
+    assert.equal(n,0,key);
+    assert.deepEqual([median,low,high,ciLow,ciHigh,sources],['','','','','',''],key);
+    assert.equal(status,'no match',key);
+    continue;
+  }
+  assert.ok(median && low && high && ciLow && ciHigh && sessions.size,key);
+  for(const session of sessions) assert.ok(inputs.has(session.replace(/-\d+$/,'')),key);
+  assert.ok(Number(low)<=Number(median) && Number(median)<=Number(high),key);
+  assert.ok(Number(ciLow)<=Number(median) && Number(median)<=Number(ciHigh),key);
+  if (family==='oboe' && index<160 && index%8<4) {
+    assert.equal(status,'unused at runtime',key);
+  } else if (n<5 || sessions.size<2) {
+    assert.equal(status,'too little evidence',key);
   } else {
-    assert.ok(median && low && high && sources && Number(count)>=2,key);
-    for(const session of sources.split(',')) assert.ok(inputs.has(session.replace(/-\d+$/,'')),key);
-    assert.ok(Number(low)<=Number(median) && Number(median)<=Number(high),key);
     const inside = Number(low)<=current && current<=Number(high);
     assert.equal(status, inside?'inside':'outside',key);
     if(!inside) proposals.push(line);
   }
-  assert.equal(current,Number(value),key);
 }
 assert.deepEqual(proposals,table('proposals'));
 const ways = [...read('src/stellate88/KindVoice.cpp').matchAll(/constexpr Ways (\w+) \{ ([^}]+) \}/g)];
@@ -130,10 +175,9 @@ assert.deepEqual(table('ways'), ways.map(([,name,values])=>{
   while(controls.length<10) controls.push(0);
   return [name,...controls.map(x=>x.toFixed(6))].join('\t');
 }));
-// Regenerating the tables must not silently demote supported observations.
-for (const [subset, supported, pending] of /** @type {const} */ ([
-  [comparison.slice(0,160),123,21], [comparison.slice(160),80,12]
+for (const [subset,counts] of /** @type {const} */ ([
+  [comparison.slice(0,160),[112,16,8,16,8]], [comparison.slice(160),[60,8,20,22,0]]
 ])) {
-  assert.equal(subset.filter(line=>line.split('\t')[7]==='inside').length,supported);
-  assert.equal(subset.filter(line=>line.split('\t')[7]==='outside').length,pending);
+  const statuses = ['inside','outside','too little evidence','no match','unused at runtime'];
+  assert.deepEqual(statuses.map(status=>subset.filter(line=>line.split('\t')[9]===status).length),counts);
 }

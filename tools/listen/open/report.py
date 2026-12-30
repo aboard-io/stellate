@@ -1,4 +1,4 @@
-"""Compare the shipped curve ordinates and PLAYER.md output measurements."""
+"""Compare the shipped curve ordinates and fresh engine renders with open observations."""
 import csv
 import json
 import re
@@ -25,25 +25,17 @@ labels = {
 }
 
 
-def shipped():
+def gestures():
     header = (SRC/'GestureFit.h').read_text()
     for family, soft, firm in re.findall(r'// ([^\n]+)\n +\{([^}]+)\},\n +\{([^}]+)\}',header):
         for dyn, line in [('soft',soft),('firm',firm)]:
             yield family,dyn,[float(v.strip('f')) for v in line.split(', ')],'GestureFit.h'
-    player = (ROOT/'docs/PLAYER.md').read_text().splitlines()
-    for first,last,metric in [(61,66,'stroke'),(72,82,'held'),(96,103,'tremble'),
-                              (109,112,'phrase'),(120,124,'repeat'),(132,135,'bow'),(141,143,'partials')]:
-        for i in range(first,last+1,2 if metric=='tremble' else 1):
-            name = player[i-1].split('|')[1].strip().lower().split(',')[0]
-            name = {'finger bass model':'finger bass','alto saxophone':'saxophone'}.get(name,name)
-            kind = 'repeat' if 'one pitch' in player[i-1] else metric
-            def now(line):
-                cols = line.split('|')
-                return [float(v) for v in cols[3 if 'the same' in cols[4] else 4].split(',')]
-            vals = now(player[i-1])
-            if metric=='tremble':
-                vals += now(player[i])
-            yield name,kind,vals,f'PLAYER.md#{i}'
+
+def shipped():
+    yield from gestures()
+    with (HERE/'engine.tsv').open() as f:
+        for i, row in enumerate(csv.DictReader(f, delimiter='\t'),2):
+            yield row['family'],row['measure'],list(map(float,row['rendered'].split(','))),f'engine.tsv#{i}'
 
 
 def write(file, header, records):
@@ -63,6 +55,13 @@ def ways():
     write('ways.tsv',['family',*controls],rows)
 
 
+def intervals(col):
+    # Percentile bootstrap of the pooled median, conditional on the observed mix.
+    rng = np.random.default_rng(88)
+    medians = np.median(rng.choice(col,(5000,len(col))),axis=1)
+    return np.round([*np.percentile(col,[50,5,95]), *np.percentile(medians,[5,95])],7)
+
+
 def summary():
     observations = defaultdict(list)
     for family, metric, session, key, take, *v in json.loads((ROOT/'build/open-takes.json').read_text()):
@@ -80,27 +79,34 @@ def summary():
             if not sub:
                 continue
             for label, col in zip(labels[metric],np.array(sub).T,strict=True):
-                lo,med,hi = np.round(np.percentile(col,[5,50,95]),7)
-                sessions.append([family,metric,label,source,len(col),med,lo,hi])
-    write('sessions.tsv',['family','measure','point','session','n','median','p05','p95'],sessions)
+                residuals = '–'
+                if metric=='repeat':
+                    residuals = next(int(k) for src,k,_,_ in matched if src==source)
+                sessions.append([family,metric,label,source,len(col),*intervals(col),residuals])
+    bounds = ['take_p05','take_p95','median_ci90_low','median_ci90_high']
+    write('sessions.tsv',['family','measure','point','session','n','median',*bounds,'residuals'],sessions)
     results = []
     for family,metric,values,location in shipped():
-        rows = groups.get((family,metric),[])
-        sources = ','.join(sorted({r[0] for r in rows}))
+        # A model run on one pitch has no changing-pitch counterpart.
+        rows = [] if metric=='phrase' else groups.get((family,metric),[])
+        sources = sorted({r[0] for r in rows})
         for i, value in enumerate(values):
             point = labels[metric][i]
-            if len(rows)<2:
-                med=lo=hi=''
-                status='no repeat'
+            stats = intervals([r[3][i] for r in rows]) if rows else ['']*5
+            if family=='oboe' and metric in ('soft','firm') and TIMES[i]<=65:
+                status = 'unused at runtime'
+            elif not rows:
+                status = 'no match'
+            elif len(rows)<5 or len(sources)<2:
+                status = 'too little evidence'
             else:
-                lo,med,hi = np.round(np.percentile([r[3][i] for r in rows],[5,50,95]),7)
-                status = 'inside' if lo<=value<=hi else 'outside'
-            results.append([family,metric,point,value,med,lo,hi,status,len(rows),sources,location])
-    header = ['family','measure','point','shipped','open','p05','p95','status','n','sessions','location']
+                status = 'inside' if stats[1]<=value<=stats[2] else 'outside'
+            results.append([family,metric,point,value,*stats,status,len(rows),','.join(sources),location])
+    header = ['family','measure','point','shipped','open',*bounds,'status','n','sessions','location']
     write('comparison.tsv',header,results)
-    write('proposals.tsv',header,[r for r in results if r[7]=='outside'])
-    for location in ('GestureFit.h','PLAYER.md'):
-        print(location, Counter(r[7] for r in results if r[-1].startswith(location)))
+    write('proposals.tsv',header,[r for r in results if r[9]=='outside'])
+    for location in ('GestureFit.h','engine.tsv'):
+        print(location, Counter(r[9] for r in results if r[-1].startswith(location)))
 
 
 if __name__ == '__main__':

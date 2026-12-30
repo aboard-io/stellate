@@ -2430,7 +2430,7 @@
     ],
     "files": 120,
     "bytes": 215226270,
-    "note": "Alignments and solo stems for repeated attacks, English horn and section timing.",
+    "note": "Alignments and solo stems for repeated attacks, English horn and section timing. The touch comparison pools same-pitch residuals per performer. Changing-pitch lines have no matching engine run.",
     "terms_read": true,
     "touchEvidence": "tools/listen/open/inputs.tsv"
   },

@@ -1,271 +1,271 @@
-family	measure	point	shipped	open	p05	p95	status	n	sessions	location
-violin	soft	0 ms	0.1312	0.1853886	0.0989178	0.4683622	inside	156	iowa,tiny	GestureFit.h
-violin	soft	15 ms	0.1699	0.2367597	0.0899662	0.7339858	inside	156	iowa,tiny	GestureFit.h
-violin	soft	35 ms	0.2123	0.3031848	0.1265311	0.7858071	inside	156	iowa,tiny	GestureFit.h
-violin	soft	65 ms	0.2981	0.369078	0.1429436	0.7893961	inside	156	iowa,tiny	GestureFit.h
-violin	soft	110 ms	0.41	0.4734748	0.2011697	0.8113809	inside	156	iowa,tiny	GestureFit.h
-violin	soft	170 ms	0.5354	0.5889625	0.2144989	0.8367631	inside	156	iowa,tiny	GestureFit.h
-violin	soft	250 ms	0.7676	0.7133497	0.2722648	0.9160457	inside	156	iowa,tiny	GestureFit.h
-violin	soft	350 ms	0.9167	0.8286409	0.2288282	0.9681347	inside	156	iowa,tiny	GestureFit.h
-violin	firm	0 ms	0.1675	0.2133698	0.1161816	0.4298323	inside	228	iowa,tiny	GestureFit.h
-violin	firm	15 ms	0.2843	0.3248716	0.1518937	0.6315177	inside	228	iowa,tiny	GestureFit.h
-violin	firm	35 ms	0.4763	0.397687	0.197059	0.7778017	inside	228	iowa,tiny	GestureFit.h
-violin	firm	65 ms	0.6564	0.503636	0.2533729	0.851124	inside	228	iowa,tiny	GestureFit.h
-violin	firm	110 ms	0.7264	0.6104987	0.3701282	0.8990974	inside	228	iowa,tiny	GestureFit.h
-violin	firm	170 ms	0.7165	0.6785921	0.4606648	0.9238104	inside	228	iowa,tiny	GestureFit.h
-violin	firm	250 ms	0.7622	0.7875385	0.513946	0.9448306	inside	228	iowa,tiny	GestureFit.h
-violin	firm	350 ms	0.7085	0.9203345	0.5417779	0.9833629	inside	228	iowa,tiny	GestureFit.h
-viola	soft	0 ms	0.1969	0.1466341	0.1025067	0.2442485	inside	62	iowa,tiny	GestureFit.h
-viola	soft	15 ms	0.2544	0.1851509	0.0962955	0.3664674	inside	62	iowa,tiny	GestureFit.h
-viola	soft	35 ms	0.3347	0.2590995	0.1064661	0.5666025	inside	62	iowa,tiny	GestureFit.h
-viola	soft	65 ms	0.3815	0.301759	0.1114158	0.726621	inside	62	iowa,tiny	GestureFit.h
-viola	soft	110 ms	0.4765	0.40845	0.1462242	0.8158028	inside	62	iowa,tiny	GestureFit.h
-viola	soft	170 ms	0.5221	0.5556929	0.1984727	0.8319039	inside	62	iowa,tiny	GestureFit.h
-viola	soft	250 ms	0.6146	0.76746	0.3090995	0.9165	inside	62	iowa,tiny	GestureFit.h
-viola	soft	350 ms	0.7063	0.9269655	0.3864458	0.977852	inside	62	iowa,tiny	GestureFit.h
-viola	firm	0 ms	0.1433	0.1963844	0.1180154	0.3467423	inside	104	tiny	GestureFit.h
-viola	firm	15 ms	0.2117	0.3137656	0.1482125	0.524506	inside	104	tiny	GestureFit.h
-viola	firm	35 ms	0.3534	0.4271065	0.1942112	0.6775666	inside	104	tiny	GestureFit.h
-viola	firm	65 ms	0.5049	0.5394768	0.3035951	0.8440693	inside	104	tiny	GestureFit.h
-viola	firm	110 ms	0.6437	0.5960964	0.4349054	0.7984309	inside	104	tiny	GestureFit.h
-viola	firm	170 ms	0.7324	0.6752273	0.511725	0.8241406	inside	104	tiny	GestureFit.h
-viola	firm	250 ms	0.7785	0.837829	0.5387965	0.9714523	inside	104	tiny	GestureFit.h
-viola	firm	350 ms	0.8062	0.9193642	0.7306431	0.9705091	inside	104	tiny	GestureFit.h
-cello	soft	0 ms	0.1554	0.1598263	0.0816068	0.3364456	inside	163	iowa,tiny	GestureFit.h
-cello	soft	15 ms	0.2062	0.199704	0.0513286	0.4523967	inside	163	iowa,tiny	GestureFit.h
-cello	soft	35 ms	0.2871	0.2529159	0.0602351	0.5722177	inside	163	iowa,tiny	GestureFit.h
-cello	soft	65 ms	0.4039	0.3392249	0.0860821	0.703292	inside	163	iowa,tiny	GestureFit.h
-cello	soft	110 ms	0.5432	0.4806748	0.1120697	0.8417378	inside	163	iowa,tiny	GestureFit.h
-cello	soft	170 ms	0.6461	0.5746569	0.1944634	0.8757666	inside	163	iowa,tiny	GestureFit.h
-cello	soft	250 ms	0.7745	0.6875393	0.2509181	0.9016707	inside	163	iowa,tiny	GestureFit.h
-cello	soft	350 ms	0.9248	0.7774924	0.296667	0.9548943	inside	163	iowa,tiny	GestureFit.h
-cello	firm	0 ms	0.1789	0.2015598	0.0945838	0.4234191	inside	281	iowa,tiny	GestureFit.h
-cello	firm	15 ms	0.2658	0.2984304	0.0691824	0.598773	inside	281	iowa,tiny	GestureFit.h
-cello	firm	35 ms	0.3656	0.3943413	0.0660402	0.7443172	inside	281	iowa,tiny	GestureFit.h
-cello	firm	65 ms	0.5098	0.5014078	0.1351231	0.8409077	inside	281	iowa,tiny	GestureFit.h
-cello	firm	110 ms	0.6192	0.6175279	0.194142	0.9024947	inside	281	iowa,tiny	GestureFit.h
-cello	firm	170 ms	0.6758	0.6697413	0.3602215	0.90382	inside	281	iowa,tiny	GestureFit.h
-cello	firm	250 ms	0.7536	0.7232198	0.4350765	0.9246992	inside	281	iowa,tiny	GestureFit.h
-cello	firm	350 ms	0.8691	0.8326203	0.5408127	0.9664609	inside	281	iowa,tiny	GestureFit.h
-double bass	soft	0 ms	0.1241	0.1870158	0.0968332	0.5239485	inside	103	iowa,tiny	GestureFit.h
-double bass	soft	15 ms	0.1582	0.2388091	0.0999697	0.4719914	inside	103	iowa,tiny	GestureFit.h
-double bass	soft	35 ms	0.2218	0.2959131	0.117527	0.594341	inside	103	iowa,tiny	GestureFit.h
-double bass	soft	65 ms	0.3483	0.4086918	0.1294289	0.794231	inside	103	iowa,tiny	GestureFit.h
-double bass	soft	110 ms	0.4631	0.5175028	0.2010867	0.8205162	inside	103	iowa,tiny	GestureFit.h
-double bass	soft	170 ms	0.5816	0.635973	0.3030477	0.8484259	inside	103	iowa,tiny	GestureFit.h
-double bass	soft	250 ms	0.7192	0.7178471	0.4403237	0.8786764	inside	103	iowa,tiny	GestureFit.h
-double bass	soft	350 ms	0.8451	0.8224732	0.5262165	0.9664562	inside	103	iowa,tiny	GestureFit.h
-double bass	firm	0 ms	0.1514	0.2805118	0.1203542	0.6287286	inside	249	iowa,tiny	GestureFit.h
-double bass	firm	15 ms	0.2147	0.3439465	0.1409273	0.6811811	inside	249	iowa,tiny	GestureFit.h
-double bass	firm	35 ms	0.3264	0.4419911	0.1916027	0.7671506	inside	249	iowa,tiny	GestureFit.h
-double bass	firm	65 ms	0.5033	0.5663675	0.2963913	0.8732026	inside	249	iowa,tiny	GestureFit.h
-double bass	firm	110 ms	0.6336	0.6434884	0.3441742	0.8855544	inside	249	iowa,tiny	GestureFit.h
-double bass	firm	170 ms	0.7033	0.6845399	0.4427723	0.8906536	inside	249	iowa,tiny	GestureFit.h
-double bass	firm	250 ms	0.7431	0.7217359	0.4731246	0.9362968	inside	249	iowa,tiny	GestureFit.h
-double bass	firm	350 ms	0.8161	0.7765838	0.4507197	0.9358788	inside	249	iowa,tiny	GestureFit.h
-saxophone	soft	0 ms	0.6002	0.1181673	0.0767343	0.2562737	outside	86	iowa,tiny	GestureFit.h
-saxophone	soft	15 ms	0.7422	0.1586141	0.0742428	0.2690654	outside	86	iowa,tiny	GestureFit.h
-saxophone	soft	35 ms	0.6545	0.2117152	0.06947	0.4667148	outside	86	iowa,tiny	GestureFit.h
-saxophone	soft	65 ms	0.5872	0.3231101	0.1120854	0.8012158	inside	86	iowa,tiny	GestureFit.h
-saxophone	soft	110 ms	0.5466	0.4842936	0.127993	0.9568831	inside	86	iowa,tiny	GestureFit.h
-saxophone	soft	170 ms	0.5518	0.7380654	0.3283095	0.969632	inside	86	iowa,tiny	GestureFit.h
-saxophone	soft	250 ms	0.552	0.8363844	0.4621191	0.9740228	inside	86	iowa,tiny	GestureFit.h
-saxophone	soft	350 ms	0.5715	0.9192279	0.5741232	0.9867508	outside	86	iowa,tiny	GestureFit.h
-saxophone	firm	0 ms	0.7468	0.2172202	0.1050294	0.4492289	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	15 ms	0.6887	0.5494885	0.1637596	0.8423031	inside	191	iowa,tiny	GestureFit.h
-saxophone	firm	35 ms	0.5306	0.7868432	0.2769022	0.9554249	inside	191	iowa,tiny	GestureFit.h
-saxophone	firm	65 ms	0.4437	0.8420937	0.5380764	0.9718497	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	110 ms	0.4207	0.8749799	0.6738564	0.9658946	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	170 ms	0.418	0.883435	0.7519603	0.9634389	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	250 ms	0.4315	0.8983793	0.7600285	0.9701015	outside	191	iowa,tiny	GestureFit.h
-saxophone	firm	350 ms	0.4496	0.9087491	0.7477231	0.9884902	outside	191	iowa,tiny	GestureFit.h
-oboe	soft	0 ms	0.1053	0.1434368	0.0894288	0.2170238	inside	10	tiny,vsco	GestureFit.h
-oboe	soft	15 ms	0.1095	0.2438305	0.1452155	0.5002283	outside	10	tiny,vsco	GestureFit.h
-oboe	soft	35 ms	0.1244	0.6063789	0.2073633	0.8975761	outside	10	tiny,vsco	GestureFit.h
-oboe	soft	65 ms	0.2153	0.8030762	0.4596491	0.9510627	outside	10	tiny,vsco	GestureFit.h
-oboe	soft	110 ms	0.8071	0.8717078	0.7346124	0.9421871	inside	10	tiny,vsco	GestureFit.h
-oboe	soft	170 ms	0.8706	0.8465276	0.6922725	0.9412597	inside	10	tiny,vsco	GestureFit.h
-oboe	soft	250 ms	0.87	0.8357764	0.7347042	0.9133909	inside	10	tiny,vsco	GestureFit.h
-oboe	soft	350 ms	0.8698	0.8312897	0.6191452	0.9423307	inside	10	tiny,vsco	GestureFit.h
-oboe	firm	0 ms	0.1257	0.2449914	0.1160134	0.4650218	inside	8	tiny,vsco	GestureFit.h
-oboe	firm	15 ms	0.17	0.5229658	0.2515869	0.7836013	outside	8	tiny,vsco	GestureFit.h
-oboe	firm	35 ms	0.3076	0.6906622	0.5382261	0.8685755	outside	8	tiny,vsco	GestureFit.h
-oboe	firm	65 ms	0.7094	0.7671852	0.672391	0.8872752	inside	8	tiny,vsco	GestureFit.h
-oboe	firm	110 ms	0.8183	0.7735106	0.7244852	0.9298066	inside	8	tiny,vsco	GestureFit.h
-oboe	firm	170 ms	0.8329	0.8878825	0.6715379	0.9775628	inside	8	tiny,vsco	GestureFit.h
-oboe	firm	250 ms	0.8605	0.9241049	0.6716976	0.9559942	inside	8	tiny,vsco	GestureFit.h
-oboe	firm	350 ms	0.8475	0.8989364	0.8265912	0.9845124	inside	8	tiny,vsco	GestureFit.h
-french horn	soft	0 ms	0.1988	0.3995502	0.140933	0.6004889	inside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	15 ms	0.2462	0.6894414	0.172768	0.8979588	inside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	35 ms	0.3745	0.7895704	0.3819279	0.9367054	outside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	65 ms	0.5118	0.792435	0.5520654	0.9573254	outside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	110 ms	0.6546	0.8486027	0.6717072	0.9484709	outside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	170 ms	0.7702	0.8711203	0.6440622	0.9734903	inside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	250 ms	0.8158	0.8785771	0.6644047	0.9732025	inside	36	iowa,tiny,vsco	GestureFit.h
-french horn	soft	350 ms	0.8448	0.8966457	0.645427	0.9782791	inside	36	iowa,tiny,vsco	GestureFit.h
-french horn	firm	0 ms	0.1654	0.2470735	0.0681356	0.545108	inside	141	iowa,tiny,vsco	GestureFit.h
-french horn	firm	15 ms	0.2862	0.4116683	0.0600937	0.7950232	inside	141	iowa,tiny,vsco	GestureFit.h
-french horn	firm	35 ms	0.4532	0.5538993	0.1123975	0.8668434	inside	141	iowa,tiny,vsco	GestureFit.h
-french horn	firm	65 ms	0.5935	0.6567508	0.1769022	0.9346036	inside	141	iowa,tiny,vsco	GestureFit.h
-french horn	firm	110 ms	0.7495	0.721933	0.2018983	0.9514537	inside	141	iowa,tiny,vsco	GestureFit.h
-french horn	firm	170 ms	0.8235	0.7797352	0.2749453	0.9459325	inside	141	iowa,tiny,vsco	GestureFit.h
-french horn	firm	250 ms	0.8663	0.8437924	0.3070943	0.9517075	inside	141	iowa,tiny,vsco	GestureFit.h
-french horn	firm	350 ms	0.874	0.8618402	0.3853706	0.9779631	inside	141	iowa,tiny,vsco	GestureFit.h
-flute	soft	0 ms	0.1402	0.1420993	0.1103134	0.1968944	inside	16	tiny,vsco	GestureFit.h
-flute	soft	15 ms	0.1862	0.2578365	0.1287614	0.5236029	inside	16	tiny,vsco	GestureFit.h
-flute	soft	35 ms	0.2598	0.5540471	0.1388039	0.823042	inside	16	tiny,vsco	GestureFit.h
-flute	soft	65 ms	0.5569	0.7824131	0.1499915	0.9777618	inside	16	tiny,vsco	GestureFit.h
-flute	soft	110 ms	0.7463	0.8131023	0.2797735	0.9533824	inside	16	tiny,vsco	GestureFit.h
-flute	soft	170 ms	0.7098	0.8907238	0.5918233	0.9708266	inside	16	tiny,vsco	GestureFit.h
-flute	soft	250 ms	0.7731	0.8871107	0.7653329	0.9716059	inside	16	tiny,vsco	GestureFit.h
-flute	soft	350 ms	0.79	0.8857142	0.5941927	0.9452641	inside	16	tiny,vsco	GestureFit.h
-flute	firm	0 ms	0.113	0.142175	0.1062571	0.2425748	inside	8	tiny,vsco	GestureFit.h
-flute	firm	15 ms	0.1553	0.3056485	0.1241234	0.4494129	inside	8	tiny,vsco	GestureFit.h
-flute	firm	35 ms	0.2053	0.5081672	0.142464	0.7316708	inside	8	tiny,vsco	GestureFit.h
-flute	firm	65 ms	0.5571	0.6892266	0.2521939	0.9281142	inside	8	tiny,vsco	GestureFit.h
-flute	firm	110 ms	0.753	0.9032809	0.3523836	0.971961	inside	8	tiny,vsco	GestureFit.h
-flute	firm	170 ms	0.8002	0.8830935	0.4345357	0.9198924	inside	8	tiny,vsco	GestureFit.h
-flute	firm	250 ms	0.7782	0.8437164	0.6555086	0.9500821	inside	8	tiny,vsco	GestureFit.h
-flute	firm	350 ms	0.7945	0.9044866	0.7660817	0.9234184	inside	8	tiny,vsco	GestureFit.h
-clarinet	soft	0 ms	0.1527	0.1075643	0.0945084	0.1838612	inside	12	tiny,vsco	GestureFit.h
-clarinet	soft	15 ms	0.3349	0.1631844	0.1296663	0.4032868	inside	12	tiny,vsco	GestureFit.h
-clarinet	soft	35 ms	0.6599	0.2643912	0.1866538	0.6163915	outside	12	tiny,vsco	GestureFit.h
-clarinet	soft	65 ms	0.8491	0.485621	0.309437	0.8684584	inside	12	tiny,vsco	GestureFit.h
-clarinet	soft	110 ms	0.8989	0.817048	0.5562652	0.9248678	inside	12	tiny,vsco	GestureFit.h
-clarinet	soft	170 ms	0.8647	0.8974836	0.7377174	0.9866407	inside	12	tiny,vsco	GestureFit.h
-clarinet	soft	250 ms	0.8654	0.9034864	0.6603319	0.995765	inside	12	tiny,vsco	GestureFit.h
-clarinet	soft	350 ms	0.8624	0.9322915	0.7504763	0.9860896	inside	12	tiny,vsco	GestureFit.h
-clarinet	firm	0 ms	0.4358	0.244657	0.1186499	0.4175573	outside	8	tiny,vsco	GestureFit.h
-clarinet	firm	15 ms	0.7741	0.5928646	0.2417562	0.735013	outside	8	tiny,vsco	GestureFit.h
-clarinet	firm	35 ms	0.7887	0.7042508	0.4436994	0.9544373	inside	8	tiny,vsco	GestureFit.h
-clarinet	firm	65 ms	0.7491	0.8291762	0.4814336	0.9565154	inside	8	tiny,vsco	GestureFit.h
-clarinet	firm	110 ms	0.7406	0.8093595	0.5563225	0.9122328	inside	8	tiny,vsco	GestureFit.h
-clarinet	firm	170 ms	0.7329	0.7125462	0.641285	0.9444066	inside	8	tiny,vsco	GestureFit.h
-clarinet	firm	250 ms	0.7337	0.7549703	0.571021	0.9465101	inside	8	tiny,vsco	GestureFit.h
-clarinet	firm	350 ms	0.7313	0.9468949	0.6087061	0.9709242	inside	8	tiny,vsco	GestureFit.h
-guitar	soft	0 ms	0.6105				no repeat	0		GestureFit.h
-guitar	soft	15 ms	0.851				no repeat	0		GestureFit.h
-guitar	soft	35 ms	0.8349				no repeat	0		GestureFit.h
-guitar	soft	65 ms	0.7681				no repeat	0		GestureFit.h
-guitar	soft	110 ms	0.636				no repeat	0		GestureFit.h
-guitar	soft	170 ms	0.5983				no repeat	0		GestureFit.h
-guitar	soft	250 ms	0.5043				no repeat	0		GestureFit.h
-guitar	soft	350 ms	0.4398				no repeat	0		GestureFit.h
-guitar	firm	0 ms	0.5276				no repeat	0		GestureFit.h
-guitar	firm	15 ms	0.6451				no repeat	0		GestureFit.h
-guitar	firm	35 ms	0.6762				no repeat	0		GestureFit.h
-guitar	firm	65 ms	0.5624				no repeat	0		GestureFit.h
-guitar	firm	110 ms	0.4131				no repeat	0		GestureFit.h
-guitar	firm	170 ms	0.3992				no repeat	0		GestureFit.h
-guitar	firm	250 ms	0.3833				no repeat	0		GestureFit.h
-guitar	firm	350 ms	0.3454				no repeat	0		GestureFit.h
-upright piano	stroke	level dB	1.3	0.4609784	0.0760828	2.0003708	inside	37	vsco	PLAYER.md#61
-upright piano	stroke	0–40 ms dB	1.6	2.9364984	1.1362094	8.7204541	inside	37	vsco	PLAYER.md#61
-upright piano	stroke	40–300 ms dB	2.2	3.1203201	0.8109066	7.0298781	inside	37	vsco	PLAYER.md#61
-grand piano	stroke	level dB	1.2				no repeat	0		PLAYER.md#62
-grand piano	stroke	0–40 ms dB	2.1				no repeat	0		PLAYER.md#62
-grand piano	stroke	40–300 ms dB	2.6				no repeat	0		PLAYER.md#62
-electric guitar	stroke	level dB	1.7				no repeat	0		PLAYER.md#63
-electric guitar	stroke	0–40 ms dB	3.4				no repeat	0		PLAYER.md#63
-electric guitar	stroke	40–300 ms dB	4.3				no repeat	0		PLAYER.md#63
-finger bass	stroke	level dB	1.6	0.8237494	0.0935902	2.6992695	inside	336	growlybass	PLAYER.md#64
-finger bass	stroke	0–40 ms dB	2.5	2.2720613	1.0778884	5.9177522	inside	336	growlybass	PLAYER.md#64
-finger bass	stroke	40–300 ms dB	3.1	2.6383979	1.0066648	7.3336638	inside	336	growlybass	PLAYER.md#64
-steel pan	stroke	level dB	1.4				no repeat	0		PLAYER.md#65
-steel pan	stroke	0–40 ms dB	1.2				no repeat	0		PLAYER.md#65
-steel pan	stroke	40–300 ms dB	1.7				no repeat	0		PLAYER.md#65
-hand drums	stroke	level dB	1.7	1.5794594	0.2702793	2.7436222	inside	11	world	PLAYER.md#66
-hand drums	stroke	0–40 ms dB	3.1	1.9006631	1.2492406	2.4952316	outside	11	world	PLAYER.md#66
-hand drums	stroke	40–300 ms dB	2.5	2.6051378	2.1962728	5.3205052	inside	11	world	PLAYER.md#66
-trumpet	held	level dB	4.4	1.6358942	0.7313436	4.803067	inside	263	iowa,tiny	PLAYER.md#72
-trumpet	held	colour dB	2.9	2.2424416	0.4644335	12.5263448	inside	263	iowa,tiny	PLAYER.md#72
-trombone	held	level dB	4.0	2.0752341	0.5703391	4.165213	inside	16	iowa,tiny	PLAYER.md#73
-trombone	held	colour dB	3.7	2.8782205	1.384371	6.3798795	inside	16	iowa,tiny	PLAYER.md#73
-french horn	held	level dB	2.4	1.5590156	0.5180863	4.0183133	inside	109	iowa,tiny,vsco	PLAYER.md#74
-french horn	held	colour dB	2.7	1.67246	0.363601	6.1592604	inside	109	iowa,tiny,vsco	PLAYER.md#74
-tuba	held	level dB	3.8	2.3962981	1.5864324	5.3914339	inside	4	tiny,vsco	PLAYER.md#75
-tuba	held	colour dB	3.3	9.1252117	2.3206651	15.2321051	inside	4	tiny,vsco	PLAYER.md#75
-flute	held	level dB	2.4	2.1058049	0.5818083	7.9833808	inside	24	tiny,vsco	PLAYER.md#76
-flute	held	colour dB	2.9	5.2169923	1.9799735	13.0332362	inside	24	tiny,vsco	PLAYER.md#76
-clarinet	held	level dB	1.8	2.9528159	1.6600664	8.695862	inside	20	tiny,vsco	PLAYER.md#77
-clarinet	held	colour dB	2.1	7.8091716	2.9217104	16.6525835	outside	20	tiny,vsco	PLAYER.md#77
-saxophone	held	level dB	1.7	2.4161033	0.5539378	6.8512967	inside	239	iowa,tiny	PLAYER.md#78
-saxophone	held	colour dB	2.7	3.6266988	0.8730223	15.3175698	inside	239	iowa,tiny	PLAYER.md#78
-bassoon	held	level dB	1.9	1.7176952	0.3374523	5.1993906	inside	20	tiny,vsco	PLAYER.md#79
-bassoon	held	colour dB	0.4	3.0326502	0.6131743	9.7335773	outside	20	tiny,vsco	PLAYER.md#79
-accordion	held	level dB	2.2	1.1305699	0.3499348	3.1763608	inside	619	tiny	PLAYER.md#80
-accordion	held	colour dB	1.8	1.0481492	0.2388418	4.4623232	inside	619	tiny	PLAYER.md#80
-bandoneon	held	level dB	2.3				no repeat	0		PLAYER.md#81
-bandoneon	held	colour dB	0.6				no repeat	0		PLAYER.md#81
-harmonica	held	level dB	1.8				no repeat	0		PLAYER.md#82
-harmonica	held	colour dB	1.6				no repeat	0		PLAYER.md#82
-trumpet	tremble	brightness dB 0.7–3 Hz	0.56	0.1911147	0.0553829	0.7258226	inside	262	iowa,tiny	PLAYER.md#96
-trumpet	tremble	brightness dB 3–8 Hz	0.39	0.1645713	0.0330814	0.6529606	inside	262	iowa,tiny	PLAYER.md#96
-trumpet	tremble	brightness dB 8–18 Hz	0.16	0.0851795	0.0259625	0.2416151	inside	262	iowa,tiny	PLAYER.md#96
-trumpet	tremble	brightness dB 18–40 Hz	0.1	0.0369297	0.0181203	0.0879669	outside	262	iowa,tiny	PLAYER.md#96
-trumpet	tremble	pitch cents 0.7–3 Hz	1.2	1.3534138	0.4789163	3.3414281	inside	262	iowa,tiny	PLAYER.md#96
-trumpet	tremble	pitch cents 3–8 Hz	2.7	1.1595152	0.3270113	5.2069228	inside	262	iowa,tiny	PLAYER.md#96
-trumpet	tremble	pitch cents 8–18 Hz	0.7	0.5976623	0.2573747	1.2816942	inside	262	iowa,tiny	PLAYER.md#96
-trumpet	tremble	pitch cents 18–40 Hz	0.5	0.2667105	0.1362444	0.5421179	inside	262	iowa,tiny	PLAYER.md#96
-french horn	tremble	brightness dB 0.7–3 Hz	0.43	0.2942081	0.0763141	1.2604173	inside	151	iowa,tiny,vsco	PLAYER.md#98
-french horn	tremble	brightness dB 3–8 Hz	0.11	0.1676172	0.048858	0.7844786	inside	151	iowa,tiny,vsco	PLAYER.md#98
-french horn	tremble	brightness dB 8–18 Hz	0.07	0.1299836	0.0405716	0.5314407	inside	151	iowa,tiny,vsco	PLAYER.md#98
-french horn	tremble	brightness dB 18–40 Hz	0.1	0.0607482	0.0246294	0.2613591	inside	151	iowa,tiny,vsco	PLAYER.md#98
-french horn	tremble	pitch cents 0.7–3 Hz	0.7	1.5460463	0.6291754	3.353517	inside	151	iowa,tiny,vsco	PLAYER.md#98
-french horn	tremble	pitch cents 3–8 Hz	0.8	1.1109877	0.5810494	3.4405118	inside	151	iowa,tiny,vsco	PLAYER.md#98
-french horn	tremble	pitch cents 8–18 Hz	0.6	1.0438552	0.487008	2.4367926	inside	151	iowa,tiny,vsco	PLAYER.md#98
-french horn	tremble	pitch cents 18–40 Hz	0.5	0.5459916	0.2368825	1.3057228	inside	151	iowa,tiny,vsco	PLAYER.md#98
-trombone	tremble	brightness dB 0.7–3 Hz	0.32	0.1502746	0.0506236	0.5911667	inside	116	iowa,tiny	PLAYER.md#100
-trombone	tremble	brightness dB 3–8 Hz	0.24	0.0799552	0.0287233	0.2620112	inside	116	iowa,tiny	PLAYER.md#100
-trombone	tremble	brightness dB 8–18 Hz	0.18	0.053097	0.0240585	0.1574866	outside	116	iowa,tiny	PLAYER.md#100
-trombone	tremble	brightness dB 18–40 Hz	0.06	0.0402778	0.0171003	0.0925667	inside	116	iowa,tiny	PLAYER.md#100
-trombone	tremble	pitch cents 0.7–3 Hz	0.7	1.0772858	0.3838449	2.2657158	inside	116	iowa,tiny	PLAYER.md#100
-trombone	tremble	pitch cents 3–8 Hz	0.9	0.5427027	0.2045239	1.2351276	inside	116	iowa,tiny	PLAYER.md#100
-trombone	tremble	pitch cents 8–18 Hz	0.8	0.4041656	0.1498167	0.8595029	inside	116	iowa,tiny	PLAYER.md#100
-trombone	tremble	pitch cents 18–40 Hz	0.6	0.3465177	0.1453086	0.9455104	inside	116	iowa,tiny	PLAYER.md#100
-tuba	tremble	brightness dB 0.7–3 Hz	0.67	0.6156507	0.2507823	2.3787747	inside	10	iowa,tiny,vsco	PLAYER.md#102
-tuba	tremble	brightness dB 3–8 Hz	0.33	0.3249951	0.0516484	1.3106464	inside	10	iowa,tiny,vsco	PLAYER.md#102
-tuba	tremble	brightness dB 8–18 Hz	0.14	0.2752562	0.0788874	1.140359	inside	10	iowa,tiny,vsco	PLAYER.md#102
-tuba	tremble	brightness dB 18–40 Hz	0.07	0.1540983	0.0392618	0.9595989	inside	10	iowa,tiny,vsco	PLAYER.md#102
-tuba	tremble	pitch cents 0.7–3 Hz	1.1	1.2812398	0.5766746	1.8358476	inside	10	iowa,tiny,vsco	PLAYER.md#102
-tuba	tremble	pitch cents 3–8 Hz	0.9	0.7094945	0.2714822	3.0357964	inside	10	iowa,tiny,vsco	PLAYER.md#102
-tuba	tremble	pitch cents 8–18 Hz	0.5	1.3765962	0.2556817	4.2060288	inside	10	iowa,tiny,vsco	PLAYER.md#102
-tuba	tremble	pitch cents 18–40 Hz	1.1	0.8774551	0.5095903	5.8170032	inside	10	iowa,tiny,vsco	PLAYER.md#102
-trumpet	repeat	brightness dB	1.4	1.1207611	0.9001411	1.3019736	outside	3	bricks-1	PLAYER.md#109
-trumpet	repeat	pitch cents	5.9	2.6752396	2.0407546	9.6351409	inside	3	bricks-1	PLAYER.md#109
-french horn	phrase	brightness dB	1.7	2.8247493	2.1246099	5.459556	outside	11	bricks-11,bricks-9	PLAYER.md#110
-french horn	phrase	pitch cents	2.4	10.8614989	5.939728	14.1846092	outside	11	bricks-11,bricks-9	PLAYER.md#110
-trombone	phrase	brightness dB	1.6	3.0672104	2.7834293	3.9635126	outside	7	bricks-3	PLAYER.md#111
-trombone	phrase	pitch cents	6.0	14.0059382	10.9040713	18.9288675	outside	7	bricks-3	PLAYER.md#111
-tuba	repeat	brightness dB	1.4				no repeat	0		PLAYER.md#112
-tuba	repeat	pitch cents	5.1				no repeat	0		PLAYER.md#112
-flute	repeat	brightness dB	0.8				no repeat	0		PLAYER.md#120
-clarinet	repeat	brightness dB	1.7	2.1762662	1.8346738	4.0855046	outside	3	bricks-5	PLAYER.md#121
-bassoon	repeat	brightness dB	1.2				no repeat	0		PLAYER.md#122
-oboe	repeat	brightness dB	0.7				no repeat	0		PLAYER.md#123
-saxophone	repeat	brightness dB	0.6	1.0774726	0.9667434	2.1558281	outside	3	bricks-10,bricks-4	PLAYER.md#124
-violin	bow	45 ms deficit dB	9.0	9.3012599	2.1812178	19.0107899	inside	385	iowa,tiny	PLAYER.md#132
-violin	bow	60 ms deficit dB	7.0	7.9127434	1.8300461	18.4691472	inside	385	iowa,tiny	PLAYER.md#132
-violin	bow	100 ms deficit dB	5.0	5.5732892	1.3374907	14.3427398	inside	385	iowa,tiny	PLAYER.md#132
-violin	bow	160 ms deficit dB	3.0	3.951415	0.7146343	10.5033215	inside	385	iowa,tiny	PLAYER.md#132
-viola	bow	45 ms deficit dB	7.0	9.11952	3.8475636	20.9022705	inside	166	iowa,tiny	PLAYER.md#133
-viola	bow	60 ms deficit dB	5.0	7.7361639	2.3603541	19.4156422	inside	166	iowa,tiny	PLAYER.md#133
-viola	bow	100 ms deficit dB	3.0	5.4202794	1.4717788	15.6380942	inside	166	iowa,tiny	PLAYER.md#133
-viola	bow	160 ms deficit dB	2.0	4.1528674	1.5070815	13.1196705	inside	166	iowa,tiny	PLAYER.md#133
-cello	bow	45 ms deficit dB	8.0	9.838652	2.5069283	27.4541483	inside	444	iowa,tiny	PLAYER.md#134
-cello	bow	60 ms deficit dB	6.0	8.1454154	1.8020604	24.9694346	inside	444	iowa,tiny	PLAYER.md#134
-cello	bow	100 ms deficit dB	4.0	5.4641387	1.3155798	19.0360994	inside	444	iowa,tiny	PLAYER.md#134
-cello	bow	160 ms deficit dB	2.0	4.0735177	0.709522	14.5408945	inside	444	iowa,tiny	PLAYER.md#134
-double bass	bow	45 ms deficit dB	10.0	8.2007723	2.0039771	19.2348264	inside	354	iowa,tiny	PLAYER.md#135
-double bass	bow	60 ms deficit dB	8.0	6.9905554	1.5766107	17.0709106	inside	354	iowa,tiny	PLAYER.md#135
-double bass	bow	100 ms deficit dB	4.0	4.3342798	0.7431681	12.3684391	inside	354	iowa,tiny	PLAYER.md#135
-double bass	bow	160 ms deficit dB	2.0	3.4506642	0.8675602	9.3424355	inside	354	iowa,tiny	PLAYER.md#135
-violin	partials	H1–3 dB	3.3	5.0858647	2.4776408	9.4156498	inside	289	iowa,tiny	PLAYER.md#141
-violin	partials	H4–7 dB	4.4	7.2019088	3.7280003	15.6189918	inside	289	iowa,tiny	PLAYER.md#141
-violin	partials	H8–12 dB	7.8	10.2994524	4.6099016	18.8563178	inside	289	iowa,tiny	PLAYER.md#141
-viola	partials	H1–3 dB	2.7	4.3227307	2.6395204	7.1148012	inside	165	iowa,tiny	PLAYER.md#142
-viola	partials	H4–7 dB	3.7	6.0232699	3.3677014	11.1423768	inside	165	iowa,tiny	PLAYER.md#142
-viola	partials	H8–12 dB	5.6	9.2301886	5.0155914	14.2386981	inside	165	iowa,tiny	PLAYER.md#142
-cello	partials	H1–3 dB	3.3	3.9709723	1.4902852	7.1190593	inside	413	iowa,tiny	PLAYER.md#143
-cello	partials	H4–7 dB	4.2	5.4618991	2.3554225	10.6013889	inside	413	iowa,tiny	PLAYER.md#143
-cello	partials	H8–12 dB	7.7	7.1266896	3.7818172	13.269188	inside	413	iowa,tiny	PLAYER.md#143
+family	measure	point	shipped	open	take_p05	take_p95	median_ci90_low	median_ci90_high	status	n	sessions	location
+violin	soft	0 ms	0.1312	0.1853886	0.0989178	0.4683622	0.1716226	0.2139426	inside	156	iowa,tiny	GestureFit.h
+violin	soft	15 ms	0.1699	0.2367597	0.0899662	0.7339858	0.2198225	0.262347	inside	156	iowa,tiny	GestureFit.h
+violin	soft	35 ms	0.2123	0.3031848	0.1265311	0.7858071	0.2780007	0.333864	inside	156	iowa,tiny	GestureFit.h
+violin	soft	65 ms	0.2981	0.369078	0.1429436	0.7893961	0.3369934	0.3980573	inside	156	iowa,tiny	GestureFit.h
+violin	soft	110 ms	0.41	0.4734748	0.2011697	0.8113809	0.4266046	0.5106181	inside	156	iowa,tiny	GestureFit.h
+violin	soft	170 ms	0.5354	0.5889625	0.2144989	0.8367631	0.5618177	0.6149883	inside	156	iowa,tiny	GestureFit.h
+violin	soft	250 ms	0.7676	0.7133497	0.2722648	0.9160457	0.6696969	0.7364765	inside	156	iowa,tiny	GestureFit.h
+violin	soft	350 ms	0.9167	0.8286409	0.2288282	0.9681347	0.7553593	0.8595691	inside	156	iowa,tiny	GestureFit.h
+violin	firm	0 ms	0.1675	0.2133698	0.1161816	0.4298323	0.2017069	0.2280406	inside	228	iowa,tiny	GestureFit.h
+violin	firm	15 ms	0.2843	0.3248716	0.1518937	0.6315177	0.3018028	0.3412664	inside	228	iowa,tiny	GestureFit.h
+violin	firm	35 ms	0.4763	0.397687	0.197059	0.7778017	0.3767977	0.4279322	inside	228	iowa,tiny	GestureFit.h
+violin	firm	65 ms	0.6564	0.503636	0.2533729	0.851124	0.4895116	0.524396	inside	228	iowa,tiny	GestureFit.h
+violin	firm	110 ms	0.7264	0.6104987	0.3701282	0.8990974	0.5881482	0.6247973	inside	228	iowa,tiny	GestureFit.h
+violin	firm	170 ms	0.7165	0.6785921	0.4606648	0.9238104	0.6517513	0.7058615	inside	228	iowa,tiny	GestureFit.h
+violin	firm	250 ms	0.7622	0.7875385	0.513946	0.9448306	0.7655796	0.8017991	inside	228	iowa,tiny	GestureFit.h
+violin	firm	350 ms	0.7085	0.9203345	0.5417779	0.9833629	0.9072081	0.9314264	inside	228	iowa,tiny	GestureFit.h
+viola	soft	0 ms	0.1969	0.1466341	0.1025067	0.2442485	0.1332546	0.1597752	inside	62	iowa,tiny	GestureFit.h
+viola	soft	15 ms	0.2544	0.1851509	0.0962955	0.3664674	0.1557022	0.2158904	inside	62	iowa,tiny	GestureFit.h
+viola	soft	35 ms	0.3347	0.2590995	0.1064661	0.5666025	0.2139265	0.2870958	inside	62	iowa,tiny	GestureFit.h
+viola	soft	65 ms	0.3815	0.301759	0.1114158	0.726621	0.2391554	0.3895001	inside	62	iowa,tiny	GestureFit.h
+viola	soft	110 ms	0.4765	0.40845	0.1462242	0.8158028	0.3277589	0.4783679	inside	62	iowa,tiny	GestureFit.h
+viola	soft	170 ms	0.5221	0.5556929	0.1984727	0.8319039	0.5108053	0.6307478	inside	62	iowa,tiny	GestureFit.h
+viola	soft	250 ms	0.6146	0.76746	0.3090995	0.9165	0.7258934	0.8097692	inside	62	iowa,tiny	GestureFit.h
+viola	soft	350 ms	0.7063	0.9269655	0.3864458	0.977852	0.9192717	0.936251	inside	62	iowa,tiny	GestureFit.h
+viola	firm	0 ms	0.1433	0.1963844	0.1180154	0.3467423	0.187581	0.2089029	too little evidence	104	tiny	GestureFit.h
+viola	firm	15 ms	0.2117	0.3137656	0.1482125	0.524506	0.2795396	0.3341679	too little evidence	104	tiny	GestureFit.h
+viola	firm	35 ms	0.3534	0.4271065	0.1942112	0.6775666	0.4049353	0.4537292	too little evidence	104	tiny	GestureFit.h
+viola	firm	65 ms	0.5049	0.5394768	0.3035951	0.8440693	0.5127032	0.5804271	too little evidence	104	tiny	GestureFit.h
+viola	firm	110 ms	0.6437	0.5960964	0.4349054	0.7984309	0.5702099	0.6278999	too little evidence	104	tiny	GestureFit.h
+viola	firm	170 ms	0.7324	0.6752273	0.511725	0.8241406	0.6479817	0.6985173	too little evidence	104	tiny	GestureFit.h
+viola	firm	250 ms	0.7785	0.837829	0.5387965	0.9714523	0.8223729	0.8522563	too little evidence	104	tiny	GestureFit.h
+viola	firm	350 ms	0.8062	0.9193642	0.7306431	0.9705091	0.9059316	0.9305824	too little evidence	104	tiny	GestureFit.h
+cello	soft	0 ms	0.1554	0.1598263	0.0816068	0.3364456	0.1474453	0.1691017	inside	163	iowa,tiny	GestureFit.h
+cello	soft	15 ms	0.2062	0.199704	0.0513286	0.4523967	0.1776513	0.2136358	inside	163	iowa,tiny	GestureFit.h
+cello	soft	35 ms	0.2871	0.2529159	0.0602351	0.5722177	0.2320459	0.2685631	inside	163	iowa,tiny	GestureFit.h
+cello	soft	65 ms	0.4039	0.3392249	0.0860821	0.703292	0.3018442	0.3538634	inside	163	iowa,tiny	GestureFit.h
+cello	soft	110 ms	0.5432	0.4806748	0.1120697	0.8417378	0.4220465	0.5164941	inside	163	iowa,tiny	GestureFit.h
+cello	soft	170 ms	0.6461	0.5746569	0.1944634	0.8757666	0.5302088	0.6214268	inside	163	iowa,tiny	GestureFit.h
+cello	soft	250 ms	0.7745	0.6875393	0.2509181	0.9016707	0.6598254	0.7091606	inside	163	iowa,tiny	GestureFit.h
+cello	soft	350 ms	0.9248	0.7774924	0.296667	0.9548943	0.7552297	0.8072042	inside	163	iowa,tiny	GestureFit.h
+cello	firm	0 ms	0.1789	0.2015598	0.0945838	0.4234191	0.1898333	0.2196411	inside	281	iowa,tiny	GestureFit.h
+cello	firm	15 ms	0.2658	0.2984304	0.0691824	0.598773	0.2742822	0.3256778	inside	281	iowa,tiny	GestureFit.h
+cello	firm	35 ms	0.3656	0.3943413	0.0660402	0.7443172	0.3722722	0.4219086	inside	281	iowa,tiny	GestureFit.h
+cello	firm	65 ms	0.5098	0.5014078	0.1351231	0.8409077	0.4619945	0.5364817	inside	281	iowa,tiny	GestureFit.h
+cello	firm	110 ms	0.6192	0.6175279	0.194142	0.9024947	0.587605	0.6535699	inside	281	iowa,tiny	GestureFit.h
+cello	firm	170 ms	0.6758	0.6697413	0.3602215	0.90382	0.6385566	0.6942165	inside	281	iowa,tiny	GestureFit.h
+cello	firm	250 ms	0.7536	0.7232198	0.4350765	0.9246992	0.712381	0.7403449	inside	281	iowa,tiny	GestureFit.h
+cello	firm	350 ms	0.8691	0.8326203	0.5408127	0.9664609	0.8146837	0.8475445	inside	281	iowa,tiny	GestureFit.h
+double bass	soft	0 ms	0.1241	0.1870158	0.0968332	0.5239485	0.1737838	0.2148501	inside	103	iowa,tiny	GestureFit.h
+double bass	soft	15 ms	0.1582	0.2388091	0.0999697	0.4719914	0.2165507	0.2573976	inside	103	iowa,tiny	GestureFit.h
+double bass	soft	35 ms	0.2218	0.2959131	0.117527	0.594341	0.2634385	0.3403884	inside	103	iowa,tiny	GestureFit.h
+double bass	soft	65 ms	0.3483	0.4086918	0.1294289	0.794231	0.3668852	0.4354602	inside	103	iowa,tiny	GestureFit.h
+double bass	soft	110 ms	0.4631	0.5175028	0.2010867	0.8205162	0.4884391	0.5445654	inside	103	iowa,tiny	GestureFit.h
+double bass	soft	170 ms	0.5816	0.635973	0.3030477	0.8484259	0.5979484	0.6754923	inside	103	iowa,tiny	GestureFit.h
+double bass	soft	250 ms	0.7192	0.7178471	0.4403237	0.8786764	0.684196	0.7336392	inside	103	iowa,tiny	GestureFit.h
+double bass	soft	350 ms	0.8451	0.8224732	0.5262165	0.9664562	0.7930218	0.8568094	inside	103	iowa,tiny	GestureFit.h
+double bass	firm	0 ms	0.1514	0.2805118	0.1203542	0.6287286	0.2417799	0.2967597	inside	249	iowa,tiny	GestureFit.h
+double bass	firm	15 ms	0.2147	0.3439465	0.1409273	0.6811811	0.3181027	0.3641372	inside	249	iowa,tiny	GestureFit.h
+double bass	firm	35 ms	0.3264	0.4419911	0.1916027	0.7671506	0.4010391	0.4722246	inside	249	iowa,tiny	GestureFit.h
+double bass	firm	65 ms	0.5033	0.5663675	0.2963913	0.8732026	0.544095	0.5893686	inside	249	iowa,tiny	GestureFit.h
+double bass	firm	110 ms	0.6336	0.6434884	0.3441742	0.8855544	0.6223844	0.6709842	inside	249	iowa,tiny	GestureFit.h
+double bass	firm	170 ms	0.7033	0.6845399	0.4427723	0.8906536	0.6718953	0.7058278	inside	249	iowa,tiny	GestureFit.h
+double bass	firm	250 ms	0.7431	0.7217359	0.4731246	0.9362968	0.6987641	0.7356474	inside	249	iowa,tiny	GestureFit.h
+double bass	firm	350 ms	0.8161	0.7765838	0.4507197	0.9358788	0.7442468	0.7996848	inside	249	iowa,tiny	GestureFit.h
+saxophone	soft	0 ms	0.6002	0.1181673	0.0767343	0.2562737	0.1110837	0.1226374	outside	86	iowa,tiny	GestureFit.h
+saxophone	soft	15 ms	0.7422	0.1586141	0.0742428	0.2690654	0.1455717	0.1635394	outside	86	iowa,tiny	GestureFit.h
+saxophone	soft	35 ms	0.6545	0.2117152	0.06947	0.4667148	0.1942734	0.2221198	outside	86	iowa,tiny	GestureFit.h
+saxophone	soft	65 ms	0.5872	0.3231101	0.1120854	0.8012158	0.302941	0.355181	inside	86	iowa,tiny	GestureFit.h
+saxophone	soft	110 ms	0.5466	0.4842936	0.127993	0.9568831	0.4181529	0.5815392	inside	86	iowa,tiny	GestureFit.h
+saxophone	soft	170 ms	0.5518	0.7380654	0.3283095	0.969632	0.6440278	0.7990617	inside	86	iowa,tiny	GestureFit.h
+saxophone	soft	250 ms	0.552	0.8363844	0.4621191	0.9740228	0.7941381	0.8616699	inside	86	iowa,tiny	GestureFit.h
+saxophone	soft	350 ms	0.5715	0.9192279	0.5741232	0.9867508	0.8828564	0.928725	outside	86	iowa,tiny	GestureFit.h
+saxophone	firm	0 ms	0.7468	0.2172202	0.1050294	0.4492289	0.2039412	0.2301628	outside	191	iowa,tiny	GestureFit.h
+saxophone	firm	15 ms	0.6887	0.5494885	0.1637596	0.8423031	0.5051574	0.5735246	inside	191	iowa,tiny	GestureFit.h
+saxophone	firm	35 ms	0.5306	0.7868432	0.2769022	0.9554249	0.7582992	0.8122953	inside	191	iowa,tiny	GestureFit.h
+saxophone	firm	65 ms	0.4437	0.8420937	0.5380764	0.9718497	0.8194883	0.866057	outside	191	iowa,tiny	GestureFit.h
+saxophone	firm	110 ms	0.4207	0.8749799	0.6738564	0.9658946	0.8592484	0.8886694	outside	191	iowa,tiny	GestureFit.h
+saxophone	firm	170 ms	0.418	0.883435	0.7519603	0.9634389	0.8735592	0.891692	outside	191	iowa,tiny	GestureFit.h
+saxophone	firm	250 ms	0.4315	0.8983793	0.7600285	0.9701015	0.8824825	0.9095813	outside	191	iowa,tiny	GestureFit.h
+saxophone	firm	350 ms	0.4496	0.9087491	0.7477231	0.9884902	0.8967112	0.9166385	outside	191	iowa,tiny	GestureFit.h
+oboe	soft	0 ms	0.1053	0.1434368	0.0894288	0.2170238	0.1043208	0.1669647	unused at runtime	10	tiny,vsco	GestureFit.h
+oboe	soft	15 ms	0.1095	0.2438305	0.1452155	0.5002283	0.187595	0.3805974	unused at runtime	10	tiny,vsco	GestureFit.h
+oboe	soft	35 ms	0.1244	0.6063789	0.2073633	0.8975761	0.2841937	0.7670987	unused at runtime	10	tiny,vsco	GestureFit.h
+oboe	soft	65 ms	0.2153	0.8030762	0.4596491	0.9510627	0.543085	0.8680626	unused at runtime	10	tiny,vsco	GestureFit.h
+oboe	soft	110 ms	0.8071	0.8717078	0.7346124	0.9421871	0.789697	0.9219013	inside	10	tiny,vsco	GestureFit.h
+oboe	soft	170 ms	0.8706	0.8465276	0.6922725	0.9412597	0.8057192	0.9070614	inside	10	tiny,vsco	GestureFit.h
+oboe	soft	250 ms	0.87	0.8357764	0.7347042	0.9133909	0.7749934	0.878329	inside	10	tiny,vsco	GestureFit.h
+oboe	soft	350 ms	0.8698	0.8312897	0.6191452	0.9423307	0.7563494	0.8942293	inside	10	tiny,vsco	GestureFit.h
+oboe	firm	0 ms	0.1257	0.2449914	0.1160134	0.4650218	0.1382553	0.413552	unused at runtime	8	tiny,vsco	GestureFit.h
+oboe	firm	15 ms	0.17	0.5229658	0.2515869	0.7836013	0.3076483	0.7393146	unused at runtime	8	tiny,vsco	GestureFit.h
+oboe	firm	35 ms	0.3076	0.6906622	0.5382261	0.8685755	0.5800807	0.8631731	unused at runtime	8	tiny,vsco	GestureFit.h
+oboe	firm	65 ms	0.7094	0.7671852	0.672391	0.8872752	0.7225548	0.8644414	unused at runtime	8	tiny,vsco	GestureFit.h
+oboe	firm	110 ms	0.8183	0.7735106	0.7244852	0.9298066	0.7437486	0.8713093	inside	8	tiny,vsco	GestureFit.h
+oboe	firm	170 ms	0.8329	0.8878825	0.6715379	0.9775628	0.7983378	0.9442646	inside	8	tiny,vsco	GestureFit.h
+oboe	firm	250 ms	0.8605	0.9241049	0.6716976	0.9559942	0.8972171	0.947998	inside	8	tiny,vsco	GestureFit.h
+oboe	firm	350 ms	0.8475	0.8989364	0.8265912	0.9845124	0.876562	0.9623117	inside	8	tiny,vsco	GestureFit.h
+french horn	soft	0 ms	0.1988	0.3995502	0.140933	0.6004889	0.3535781	0.4694666	inside	36	iowa,tiny,vsco	GestureFit.h
+french horn	soft	15 ms	0.2462	0.6894414	0.172768	0.8979588	0.6030982	0.7391259	inside	36	iowa,tiny,vsco	GestureFit.h
+french horn	soft	35 ms	0.3745	0.7895704	0.3819279	0.9367054	0.7718119	0.8403939	outside	36	iowa,tiny,vsco	GestureFit.h
+french horn	soft	65 ms	0.5118	0.792435	0.5520654	0.9573254	0.7721415	0.8236836	outside	36	iowa,tiny,vsco	GestureFit.h
+french horn	soft	110 ms	0.6546	0.8486027	0.6717072	0.9484709	0.8237889	0.8782887	outside	36	iowa,tiny,vsco	GestureFit.h
+french horn	soft	170 ms	0.7702	0.8711203	0.6440622	0.9734903	0.812012	0.8835725	inside	36	iowa,tiny,vsco	GestureFit.h
+french horn	soft	250 ms	0.8158	0.8785771	0.6644047	0.9732025	0.8654735	0.9033172	inside	36	iowa,tiny,vsco	GestureFit.h
+french horn	soft	350 ms	0.8448	0.8966457	0.645427	0.9782791	0.8752632	0.9182263	inside	36	iowa,tiny,vsco	GestureFit.h
+french horn	firm	0 ms	0.1654	0.2470735	0.0681356	0.545108	0.21175	0.2638937	inside	141	iowa,tiny,vsco	GestureFit.h
+french horn	firm	15 ms	0.2862	0.4116683	0.0600937	0.7950232	0.3713901	0.4677523	inside	141	iowa,tiny,vsco	GestureFit.h
+french horn	firm	35 ms	0.4532	0.5538993	0.1123975	0.8668434	0.5046346	0.5817952	inside	141	iowa,tiny,vsco	GestureFit.h
+french horn	firm	65 ms	0.5935	0.6567508	0.1769022	0.9346036	0.6233999	0.6885264	inside	141	iowa,tiny,vsco	GestureFit.h
+french horn	firm	110 ms	0.7495	0.721933	0.2018983	0.9514537	0.6977227	0.7437775	inside	141	iowa,tiny,vsco	GestureFit.h
+french horn	firm	170 ms	0.8235	0.7797352	0.2749453	0.9459325	0.7364675	0.7897041	inside	141	iowa,tiny,vsco	GestureFit.h
+french horn	firm	250 ms	0.8663	0.8437924	0.3070943	0.9517075	0.8140991	0.865299	inside	141	iowa,tiny,vsco	GestureFit.h
+french horn	firm	350 ms	0.874	0.8618402	0.3853706	0.9779631	0.8320186	0.8922126	inside	141	iowa,tiny,vsco	GestureFit.h
+flute	soft	0 ms	0.1402	0.1420993	0.1103134	0.1968944	0.1289789	0.1553333	inside	16	tiny,vsco	GestureFit.h
+flute	soft	15 ms	0.1862	0.2578365	0.1287614	0.5236029	0.2017415	0.3315817	inside	16	tiny,vsco	GestureFit.h
+flute	soft	35 ms	0.2598	0.5540471	0.1388039	0.823042	0.3925678	0.6105427	inside	16	tiny,vsco	GestureFit.h
+flute	soft	65 ms	0.5569	0.7824131	0.1499915	0.9777618	0.5754855	0.8947876	inside	16	tiny,vsco	GestureFit.h
+flute	soft	110 ms	0.7463	0.8131023	0.2797735	0.9533824	0.7208461	0.9050586	inside	16	tiny,vsco	GestureFit.h
+flute	soft	170 ms	0.7098	0.8907238	0.5918233	0.9708266	0.7987376	0.9059961	inside	16	tiny,vsco	GestureFit.h
+flute	soft	250 ms	0.7731	0.8871107	0.7653329	0.9716059	0.8481136	0.9231926	inside	16	tiny,vsco	GestureFit.h
+flute	soft	350 ms	0.79	0.8857142	0.5941927	0.9452641	0.7763873	0.9053781	inside	16	tiny,vsco	GestureFit.h
+flute	firm	0 ms	0.113	0.142175	0.1062571	0.2425748	0.1110447	0.1621045	inside	8	tiny,vsco	GestureFit.h
+flute	firm	15 ms	0.1553	0.3056485	0.1241234	0.4494129	0.1592827	0.3793403	inside	8	tiny,vsco	GestureFit.h
+flute	firm	35 ms	0.2053	0.5081672	0.142464	0.7316708	0.3048484	0.6738446	inside	8	tiny,vsco	GestureFit.h
+flute	firm	65 ms	0.5571	0.6892266	0.2521939	0.9281142	0.5884993	0.8402452	inside	8	tiny,vsco	GestureFit.h
+flute	firm	110 ms	0.753	0.9032809	0.3523836	0.971961	0.7913323	0.9439154	inside	8	tiny,vsco	GestureFit.h
+flute	firm	170 ms	0.8002	0.8830935	0.4345357	0.9198924	0.7739357	0.8981504	inside	8	tiny,vsco	GestureFit.h
+flute	firm	250 ms	0.7782	0.8437164	0.6555086	0.9500821	0.7596461	0.9370718	inside	8	tiny,vsco	GestureFit.h
+flute	firm	350 ms	0.7945	0.9044866	0.7660817	0.9234184	0.830014	0.920618	inside	8	tiny,vsco	GestureFit.h
+clarinet	soft	0 ms	0.1527	0.1075643	0.0945084	0.1838612	0.1037304	0.1134761	inside	12	tiny,vsco	GestureFit.h
+clarinet	soft	15 ms	0.3349	0.1631844	0.1296663	0.4032868	0.1396714	0.1764022	inside	12	tiny,vsco	GestureFit.h
+clarinet	soft	35 ms	0.6599	0.2643912	0.1866538	0.6163915	0.2034102	0.327419	outside	12	tiny,vsco	GestureFit.h
+clarinet	soft	65 ms	0.8491	0.485621	0.309437	0.8684584	0.3827958	0.6608217	inside	12	tiny,vsco	GestureFit.h
+clarinet	soft	110 ms	0.8989	0.817048	0.5562652	0.9248678	0.7463192	0.8501001	inside	12	tiny,vsco	GestureFit.h
+clarinet	soft	170 ms	0.8647	0.8974836	0.7377174	0.9866407	0.854602	0.9253587	inside	12	tiny,vsco	GestureFit.h
+clarinet	soft	250 ms	0.8654	0.9034864	0.6603319	0.995765	0.8444408	0.9474536	inside	12	tiny,vsco	GestureFit.h
+clarinet	soft	350 ms	0.8624	0.9322915	0.7504763	0.9860896	0.8714808	0.9563224	inside	12	tiny,vsco	GestureFit.h
+clarinet	firm	0 ms	0.4358	0.244657	0.1186499	0.4175573	0.1825574	0.3993719	outside	8	tiny,vsco	GestureFit.h
+clarinet	firm	15 ms	0.7741	0.5928646	0.2417562	0.735013	0.2920334	0.6592714	outside	8	tiny,vsco	GestureFit.h
+clarinet	firm	35 ms	0.7887	0.7042508	0.4436994	0.9544373	0.5392571	0.8975652	inside	8	tiny,vsco	GestureFit.h
+clarinet	firm	65 ms	0.7491	0.8291762	0.4814336	0.9565154	0.6506771	0.9362368	inside	8	tiny,vsco	GestureFit.h
+clarinet	firm	110 ms	0.7406	0.8093595	0.5563225	0.9122328	0.6953414	0.8662538	inside	8	tiny,vsco	GestureFit.h
+clarinet	firm	170 ms	0.7329	0.7125462	0.641285	0.9444066	0.6911529	0.8841162	inside	8	tiny,vsco	GestureFit.h
+clarinet	firm	250 ms	0.7337	0.7549703	0.571021	0.9465101	0.6694068	0.8942276	inside	8	tiny,vsco	GestureFit.h
+clarinet	firm	350 ms	0.7313	0.9468949	0.6087061	0.9709242	0.8237392	0.9651323	inside	8	tiny,vsco	GestureFit.h
+guitar	soft	0 ms	0.6105						no match	0		GestureFit.h
+guitar	soft	15 ms	0.851						no match	0		GestureFit.h
+guitar	soft	35 ms	0.8349						no match	0		GestureFit.h
+guitar	soft	65 ms	0.7681						no match	0		GestureFit.h
+guitar	soft	110 ms	0.636						no match	0		GestureFit.h
+guitar	soft	170 ms	0.5983						no match	0		GestureFit.h
+guitar	soft	250 ms	0.5043						no match	0		GestureFit.h
+guitar	soft	350 ms	0.4398						no match	0		GestureFit.h
+guitar	firm	0 ms	0.5276						no match	0		GestureFit.h
+guitar	firm	15 ms	0.6451						no match	0		GestureFit.h
+guitar	firm	35 ms	0.6762						no match	0		GestureFit.h
+guitar	firm	65 ms	0.5624						no match	0		GestureFit.h
+guitar	firm	110 ms	0.4131						no match	0		GestureFit.h
+guitar	firm	170 ms	0.3992						no match	0		GestureFit.h
+guitar	firm	250 ms	0.3833						no match	0		GestureFit.h
+guitar	firm	350 ms	0.3454						no match	0		GestureFit.h
+upright piano	stroke	level dB	1.3576822	0.4609784	0.0760828	2.0003708	0.3325468	0.5928521	too little evidence	37	vsco	engine.tsv#2
+upright piano	stroke	0–40 ms dB	2.3429984	2.9364984	1.1362094	8.7204541	2.4226645	3.5094374	too little evidence	37	vsco	engine.tsv#2
+upright piano	stroke	40–300 ms dB	2.8741636	3.1203201	0.8109066	7.0298781	2.5828462	3.6886159	too little evidence	37	vsco	engine.tsv#2
+grand piano	stroke	level dB	1.0426719						no match	0		engine.tsv#3
+grand piano	stroke	0–40 ms dB	1.8074941						no match	0		engine.tsv#3
+grand piano	stroke	40–300 ms dB	1.8891958						no match	0		engine.tsv#3
+electric guitar	stroke	level dB	1.3959533						no match	0		engine.tsv#4
+electric guitar	stroke	0–40 ms dB	2.8392058						no match	0		engine.tsv#4
+electric guitar	stroke	40–300 ms dB	4.2842882						no match	0		engine.tsv#4
+finger bass	stroke	level dB	1.0730338	0.8237494	0.0935902	2.6992695	0.7524086	0.8872597	too little evidence	336	growlybass	engine.tsv#5
+finger bass	stroke	0–40 ms dB	2.4287007	2.2720613	1.0778884	5.9177522	2.1917041	2.3768228	too little evidence	336	growlybass	engine.tsv#5
+finger bass	stroke	40–300 ms dB	2.7779535	2.6383979	1.0066648	7.3336638	2.4206971	2.8171173	too little evidence	336	growlybass	engine.tsv#5
+steel pan	stroke	level dB	1.0941743						no match	0		engine.tsv#6
+steel pan	stroke	0–40 ms dB	1.3557251						no match	0		engine.tsv#6
+steel pan	stroke	40–300 ms dB	1.7632495						no match	0		engine.tsv#6
+hand drums	stroke	level dB	1.4999495	1.5794594	0.2702793	2.7436222	0.4144008	2.056621	too little evidence	11	world	engine.tsv#7
+hand drums	stroke	0–40 ms dB	2.3238154	1.9006631	1.2492406	2.4952316	1.8071962	2.3990375	too little evidence	11	world	engine.tsv#7
+hand drums	stroke	40–300 ms dB	1.3482282	2.6051378	2.1962728	5.3205052	2.30341	3.5621693	too little evidence	11	world	engine.tsv#7
+trumpet	held	level dB	2.7343169	1.1951675	0.5040644	3.043218	1.1230109	1.2960065	inside	263	iowa,tiny	engine.tsv#8
+trumpet	held	colour dB	2.0485542	1.7951988	0.4133084	10.9962498	1.674715	2.0855073	inside	263	iowa,tiny	engine.tsv#8
+trombone	held	level dB	3.5521535	2.1909897	0.4572197	4.165213	1.4704277	3.3866152	inside	16	iowa,tiny	engine.tsv#9
+trombone	held	colour dB	1.9587621	2.9932897	1.3931039	6.3798795	2.373579	3.7820994	inside	16	iowa,tiny	engine.tsv#9
+french horn	held	level dB	3.2556047	1.419644	0.4806655	3.4589314	1.2944714	1.5776398	inside	109	iowa,tiny,vsco	engine.tsv#10
+french horn	held	colour dB	2.4137354	1.7949885	0.354452	6.5983807	1.4717555	2.1532931	inside	109	iowa,tiny,vsco	engine.tsv#10
+tuba	held	level dB	3.220489	1.8148009	1.5864324	2.4948188	1.5827388	2.3002273	too little evidence	4	tiny,vsco	engine.tsv#11
+tuba	held	colour dB	2.8827859	3.8781091	2.101793	6.3893276	1.9170737	6.7037355	too little evidence	4	tiny,vsco	engine.tsv#11
+flute	held	level dB	2.5080673	1.8374666	0.4184658	5.1736251	1.6100973	2.2093168	inside	24	tiny,vsco	engine.tsv#12
+flute	held	colour dB	3.6436658	4.3404259	1.8386139	6.7163764	3.5389644	4.6514122	inside	24	tiny,vsco	engine.tsv#12
+clarinet	held	level dB	1.6791322	2.5506203	0.4956423	6.1701806	1.7494764	3.5344251	inside	20	tiny,vsco	engine.tsv#13
+clarinet	held	colour dB	3.7096058	7.3784701	2.7483341	11.440945	4.5509563	9.2182807	inside	20	tiny,vsco	engine.tsv#13
+saxophone	held	level dB	1.4136059	2.1070794	0.4775477	5.996739	1.9697189	2.2482237	inside	239	iowa,tiny	engine.tsv#14
+saxophone	held	colour dB	4.4945429	3.3256594	0.6193511	12.8690566	3.119925	3.7138009	inside	239	iowa,tiny	engine.tsv#14
+bassoon	held	level dB	2.7922215	0.9956558	0.3184167	3.0745303	0.8026401	1.5141129	inside	20	tiny,vsco	engine.tsv#15
+bassoon	held	colour dB	1.2943166	2.4442403	0.3933086	7.3318402	1.5739485	4.256694	inside	20	tiny,vsco	engine.tsv#15
+accordion	held	level dB	2.7832477	0.8547783	0.2389526	2.5695052	0.8190608	0.9082545	too little evidence	619	tiny	engine.tsv#16
+accordion	held	colour dB	2.3714654	0.7429707	0.1755895	3.4026196	0.6924638	0.8125242	too little evidence	619	tiny	engine.tsv#16
+bandoneon	held	level dB	2.202327						no match	0		engine.tsv#17
+bandoneon	held	colour dB	0.5264415						no match	0		engine.tsv#17
+harmonica	held	level dB	1.6909336						no match	0		engine.tsv#18
+harmonica	held	colour dB	1.1895285						no match	0		engine.tsv#18
+trumpet	tremble	brightness dB 0.7–3 Hz	0.4671239	0.1911147	0.0553829	0.7258226	0.1742423	0.2156298	inside	262	iowa,tiny	engine.tsv#19
+trumpet	tremble	brightness dB 3–8 Hz	0.3933812	0.1645713	0.0330814	0.6529606	0.1384899	0.1825865	inside	262	iowa,tiny	engine.tsv#19
+trumpet	tremble	brightness dB 8–18 Hz	0.1382295	0.0851795	0.0259625	0.2416151	0.0775697	0.0919986	inside	262	iowa,tiny	engine.tsv#19
+trumpet	tremble	brightness dB 18–40 Hz	0.0849081	0.0369297	0.0181203	0.0879669	0.0347178	0.0389795	inside	262	iowa,tiny	engine.tsv#19
+trumpet	tremble	pitch cents 0.7–3 Hz	1.1016953	1.3534138	0.4789163	3.3414281	1.2629304	1.4270914	inside	262	iowa,tiny	engine.tsv#19
+trumpet	tremble	pitch cents 3–8 Hz	2.7159914	1.1595152	0.3270113	5.2069228	0.9280604	1.357012	inside	262	iowa,tiny	engine.tsv#19
+trumpet	tremble	pitch cents 8–18 Hz	0.4537685	0.5976623	0.2573747	1.2816942	0.5687708	0.6333225	inside	262	iowa,tiny	engine.tsv#19
+trumpet	tremble	pitch cents 18–40 Hz	0.4124795	0.2667105	0.1362444	0.5421179	0.2501742	0.2793662	inside	262	iowa,tiny	engine.tsv#19
+french horn	tremble	brightness dB 0.7–3 Hz	0.2877939	0.2942081	0.0763141	1.2604173	0.2634286	0.352085	inside	151	iowa,tiny,vsco	engine.tsv#20
+french horn	tremble	brightness dB 3–8 Hz	0.2474074	0.1676172	0.048858	0.7844786	0.1454899	0.1872015	inside	151	iowa,tiny,vsco	engine.tsv#20
+french horn	tremble	brightness dB 8–18 Hz	0.1232439	0.1299836	0.0405716	0.5314407	0.1149002	0.1486236	inside	151	iowa,tiny,vsco	engine.tsv#20
+french horn	tremble	brightness dB 18–40 Hz	0.0882995	0.0607482	0.0246294	0.2613591	0.0551244	0.0681254	inside	151	iowa,tiny,vsco	engine.tsv#20
+french horn	tremble	pitch cents 0.7–3 Hz	1.1558689	1.5460463	0.6291754	3.353517	1.4391278	1.7248669	inside	151	iowa,tiny,vsco	engine.tsv#20
+french horn	tremble	pitch cents 3–8 Hz	0.553657	1.1109877	0.5810494	3.4405118	1.0471614	1.2060091	outside	151	iowa,tiny,vsco	engine.tsv#20
+french horn	tremble	pitch cents 8–18 Hz	0.4679385	1.0438552	0.487008	2.4367926	0.9397277	1.1382178	outside	151	iowa,tiny,vsco	engine.tsv#20
+french horn	tremble	pitch cents 18–40 Hz	0.7164215	0.5459916	0.2368825	1.3057228	0.5110527	0.6008393	inside	151	iowa,tiny,vsco	engine.tsv#20
+trombone	tremble	brightness dB 0.7–3 Hz	0.3622107	0.1502746	0.0506236	0.5911667	0.1265663	0.1865247	inside	116	iowa,tiny	engine.tsv#21
+trombone	tremble	brightness dB 3–8 Hz	0.2658407	0.0799552	0.0287233	0.2620112	0.0709321	0.089486	outside	116	iowa,tiny	engine.tsv#21
+trombone	tremble	brightness dB 8–18 Hz	0.2180779	0.053097	0.0240585	0.1574866	0.0434612	0.0607316	outside	116	iowa,tiny	engine.tsv#21
+trombone	tremble	brightness dB 18–40 Hz	0.1089241	0.0402778	0.0171003	0.0925667	0.0380842	0.0429274	outside	116	iowa,tiny	engine.tsv#21
+trombone	tremble	pitch cents 0.7–3 Hz	1.1397976	1.0772858	0.3838449	2.2657158	0.8995758	1.2140357	inside	116	iowa,tiny	engine.tsv#21
+trombone	tremble	pitch cents 3–8 Hz	1.7889143	0.5427027	0.2045239	1.2351276	0.4921034	0.6025108	outside	116	iowa,tiny	engine.tsv#21
+trombone	tremble	pitch cents 8–18 Hz	0.9015017	0.4041656	0.1498167	0.8595029	0.3579702	0.4482486	outside	116	iowa,tiny	engine.tsv#21
+trombone	tremble	pitch cents 18–40 Hz	0.912135	0.3465177	0.1453086	0.9455104	0.3047588	0.3899937	inside	116	iowa,tiny	engine.tsv#21
+tuba	tremble	brightness dB 0.7–3 Hz	0.3037109	0.6156507	0.2507823	2.3787747	0.4822168	0.8451956	inside	10	iowa,tiny,vsco	engine.tsv#22
+tuba	tremble	brightness dB 3–8 Hz	0.2211102	0.3249951	0.0516484	1.3106464	0.2611245	0.7171094	inside	10	iowa,tiny,vsco	engine.tsv#22
+tuba	tremble	brightness dB 8–18 Hz	0.1224271	0.2752562	0.0788874	1.140359	0.1031336	0.7002994	inside	10	iowa,tiny,vsco	engine.tsv#22
+tuba	tremble	brightness dB 18–40 Hz	0.0592179	0.1540983	0.0392618	0.9595989	0.1047933	0.5337193	inside	10	iowa,tiny,vsco	engine.tsv#22
+tuba	tremble	pitch cents 0.7–3 Hz	0.8915638	1.2812398	0.5766746	1.8358476	1.138568	1.5782988	inside	10	iowa,tiny,vsco	engine.tsv#22
+tuba	tremble	pitch cents 3–8 Hz	0.7260447	0.7094945	0.2714822	3.0357964	0.4556879	1.8270161	inside	10	iowa,tiny,vsco	engine.tsv#22
+tuba	tremble	pitch cents 8–18 Hz	0.5778712	1.3765962	0.2556817	4.2060288	0.3758415	2.8224773	inside	10	iowa,tiny,vsco	engine.tsv#22
+tuba	tremble	pitch cents 18–40 Hz	1.2593865	0.8774551	0.5095903	5.8170032	0.6065508	2.6626452	inside	10	iowa,tiny,vsco	engine.tsv#22
+trumpet	repeat	brightness dB	1.3972579	1.067785	1.067785	1.067785	1.067785	1.067785	too little evidence	1	bricks-1	engine.tsv#23
+trumpet	repeat	pitch cents	5.1211953	3.0383577	3.0383577	3.0383577	3.0383577	3.0383577	too little evidence	1	bricks-1	engine.tsv#23
+french horn	phrase	brightness dB	1.3133273						no match	0		engine.tsv#24
+french horn	phrase	pitch cents	6.2338941						no match	0		engine.tsv#24
+trombone	phrase	brightness dB	1.3866088						no match	0		engine.tsv#25
+trombone	phrase	pitch cents	3.964306						no match	0		engine.tsv#25
+tuba	repeat	brightness dB	1.3767714						no match	0		engine.tsv#26
+tuba	repeat	pitch cents	5.0735313						no match	0		engine.tsv#26
+flute	repeat	brightness dB	1.011088						no match	0		engine.tsv#27
+clarinet	repeat	brightness dB	2.4222339	2.9049734	2.9049734	2.9049734	2.9049734	2.9049734	too little evidence	1	bricks-5	engine.tsv#28
+bassoon	repeat	brightness dB	1.5176189						no match	0		engine.tsv#29
+oboe	repeat	brightness dB	0.5207489						no match	0		engine.tsv#30
+saxophone	repeat	brightness dB	0.8406617	1.6458009	1.0789408	2.2126609	1.0159564	2.2756453	too little evidence	2	bricks-10,bricks-4	engine.tsv#31
+violin	bow	45 ms deficit dB	9.6435601	9.3012599	2.1812178	19.0107899	8.8336952	9.8433735	inside	385	iowa,tiny	engine.tsv#32
+violin	bow	60 ms deficit dB	8.587063	7.9127434	1.8300461	18.4691472	7.4550275	8.2763985	inside	385	iowa,tiny	engine.tsv#32
+violin	bow	100 ms deficit dB	6.0572663	5.5732892	1.3374907	14.3427398	5.2867846	5.9253749	inside	385	iowa,tiny	engine.tsv#32
+violin	bow	160 ms deficit dB	4.1463392	3.951415	0.7146343	10.5033215	3.7528593	4.123165	inside	385	iowa,tiny	engine.tsv#32
+viola	bow	45 ms deficit dB	10.2520653	9.11952	3.8475636	20.9022705	8.4401981	10.0919587	inside	166	iowa,tiny	engine.tsv#33
+viola	bow	60 ms deficit dB	8.9018378	7.7361639	2.3603541	19.4156422	6.9681533	8.6186004	inside	166	iowa,tiny	engine.tsv#33
+viola	bow	100 ms deficit dB	6.5054345	5.4202794	1.4717788	15.6380942	4.8229263	6.0382019	inside	166	iowa,tiny	engine.tsv#33
+viola	bow	160 ms deficit dB	4.3516168	4.1528674	1.5070815	13.1196705	3.7273147	4.4599112	inside	166	iowa,tiny	engine.tsv#33
+cello	bow	45 ms deficit dB	6.6972838	9.838652	2.5069283	27.4541483	9.0617547	10.5876266	inside	444	iowa,tiny	engine.tsv#34
+cello	bow	60 ms deficit dB	5.5630373	8.1454154	1.8020604	24.9694346	7.647968	8.9477508	inside	444	iowa,tiny	engine.tsv#34
+cello	bow	100 ms deficit dB	3.4178273	5.4641387	1.3155798	19.0360994	5.0488767	6.0725853	inside	444	iowa,tiny	engine.tsv#34
+cello	bow	160 ms deficit dB	1.9705013	4.0735177	0.709522	14.5408945	3.7320441	4.3607042	inside	444	iowa,tiny	engine.tsv#34
+double bass	bow	45 ms deficit dB	6.0201983	8.2007723	2.0039771	19.2348264	7.5803606	8.949672	inside	354	iowa,tiny	engine.tsv#35
+double bass	bow	60 ms deficit dB	3.2542665	6.9905554	1.5766107	17.0709106	6.3798706	7.4598112	inside	354	iowa,tiny	engine.tsv#35
+double bass	bow	100 ms deficit dB	1.5587964	4.3342798	0.7431681	12.3684391	4.0241794	4.6515252	inside	354	iowa,tiny	engine.tsv#35
+double bass	bow	160 ms deficit dB	0.994809	3.4506642	0.8675602	9.3424355	3.1120635	3.7099867	inside	354	iowa,tiny	engine.tsv#35
+violin	partials	H1–3 dB	3.4610022	3.4300256	1.7250059	7.737343	3.2923044	3.6507392	inside	314	iowa,tiny	engine.tsv#36
+violin	partials	H4–7 dB	3.1290771	5.6628844	2.373116	13.249221	5.3247979	5.9336309	inside	314	iowa,tiny	engine.tsv#36
+violin	partials	H8–12 dB	8.0110667	7.3503078	3.56836	15.9753267	7.0986007	7.6459314	inside	314	iowa,tiny	engine.tsv#36
+viola	partials	H1–3 dB	4.2173339	2.9256418	1.6045877	5.0405783	2.723915	3.0236028	too little evidence	161	tiny	engine.tsv#37
+viola	partials	H4–7 dB	3.9219958	4.5401938	2.1583398	8.4011151	3.9583632	4.9333917	too little evidence	161	tiny	engine.tsv#37
+viola	partials	H8–12 dB	4.2099698	7.0007039	3.6532365	11.0009053	6.6695904	7.2287264	too little evidence	161	tiny	engine.tsv#37
+cello	partials	H1–3 dB	2.2695114	2.810794	1.2981329	5.3129363	2.7026409	2.9238388	inside	424	iowa,tiny	engine.tsv#38
+cello	partials	H4–7 dB	1.8727416	4.0430514	2.00439	9.1514495	3.8146363	4.3214274	outside	424	iowa,tiny	engine.tsv#38
+cello	partials	H8–12 dB	5.2976418	5.6766242	2.5936535	10.0720142	5.413483	5.9412687	inside	424	iowa,tiny	engine.tsv#38

@@ -105,14 +105,14 @@ def sustain(family, session, key, dyn, path, x, data):
         if front:
             add(family, 'bow', session, (key,dyn), path, [-front[i] for i in (3,4,6,8)])
         if family != 'double bass':
-            v = s.own_way(x, hz(key), convolve=fftconvolve)
+            v = s.own_way(x[:3*SR], hz(key), convolve=fftconvolve)
             if v:
                 add(family, 'partials', session, (key,dyn), path, v[3:])
     elif len(x) > SR:
         with np.errstate(invalid='ignore', divide='ignore'):  # silence outside the sounding span
             v = s.held_one(x, hz(key))
         if len(v[0]) >= 125:
-            m = s.moves(*v)
+            m = s.moves(*(channel[:150] for channel in v))
             add(family, 'held', session, (key,dyn), path, [m['level slow'], m['colour slow']])
         if family in brass:
             t = s.trembling(x, hz(key), dict(s.HORNS)[family])
@@ -205,6 +205,7 @@ def strokes():
 
 
 def phrases():
+    residuals = defaultdict(list)
     base = BRICKS+'/files/01_AudioAndAnnotations/'
     meta = read('bricks', base+'metadata_tracks.csv').decode().splitlines()
     for r in csv.DictReader(meta,delimiter=';'):
@@ -226,15 +227,14 @@ def phrases():
             t = s.thirds(y)
             values.append([10*np.log10(t[s.THIRD>over].sum()/t[s.THIRD<=over].sum()), 100*s.pitch_of(y)])
         v = np.array(values)
-        def scatter(group):
-            return [1.4826*np.median(np.abs(s.against(col))) for col in group.T]
         for _, group in itertools.groupby(enumerate(score),lambda pair:pair[1]['pitch']):
             indices = [i for i,_ in group]
             run = v[indices]
             if len(run)>=5 and np.max(abs(np.diff(run[:,1])))<60:
-                add(name,'repeat',session,len(run),track,scatter(run))
-        v[:,1] -= 100*np.round(v[:,1]/100)
-        add(name,'phrase',session,len(v),track,scatter(v))
+                residuals[name,session].extend(np.column_stack([s.against(col) for col in run.T]))
+    # Fit neighbourhoods within runs only. Each player's pooled MAD is one observation.
+    for (name,session), values in sorted(residuals.items()):
+        add(name,'repeat',session,len(values),session,1.4826*np.median(np.abs(values),axis=0))
 
 
 if __name__ == '__main__':

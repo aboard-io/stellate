@@ -38,7 +38,7 @@
     "world",
     "growlybass"
    ],
-   "needed": "Obtain steel pan repeats with an audio grant, marked guitar dynamics and additional independent players, tongued repeats, holds and bowed slurs. Review the outside proposals blind. The open ranges describe takes and retain the original provenance."
+   "needed": "Obtain steel pan repeats with an audio grant, marked guitar dynamics and additional independent players, tongued repeats, holds and bowed slurs. Listen blind to saxophone, clarinet and soft horn gesture proposals. Investigate the remaining tremble and partials differences. Keep original provenance separate from the open comparison."
   },
   {
    "id": "Spoken rules",
@@ -1086,7 +1086,7 @@
    "id": "gestures",
    "group": "Shared",
    "name": "Gesture onsets",
-   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out. Eight double-reed points through 65 ms have zero depth at runtime. First chosen from Philharmonia recordings. Open takes now support 123 points within their middle 90%. The 21 outside medians are proposals only. No comparable labelled guitar repeats. All ordinates unchanged.",
+   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out. First chosen from Philharmonia recordings. Eight oboe points through 65 ms are unused at runtime and excluded. Of 152 active points, 112 are inside the middle 90% of open takes, 16 outside, 8 have too little evidence and 16 guitar points have no match. Only 33 of the 112 also fall in the 90% bootstrap interval for the median. Outside medians are listening proposals only. All ordinates unchanged.",
    "tool": "tools/model_lab/fit_gestures.py, tools/listen/open/measure.py and report.py (cross-check)",
    "output": [
     "src/stellate88/GestureFit.h",
@@ -1109,7 +1109,8 @@
     "tools/listen/open/comparison.tsv:1",
     "tools/listen/open/sessions.tsv:1",
     "tools/listen/open/inputs.tsv:1",
-    "tools/listen/open/proposals.tsv:1"
+    "tools/listen/open/proposals.tsv:1",
+    "tools/listen/open/auditions.tsv:1"
    ],
    "verdict": "own terms",
    "direct": [
@@ -1120,8 +1121,8 @@
    "id": "touch",
    "group": "Shared",
    "name": "Player variation",
-   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Open repeats, phrases and holds now support 80 of the 110 published PLAYER.md results within their middle 90%. Twelve fall outside and 18 lack comparable repeats. They cannot identify the hand settings. Outside targets are listening proposals only. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
-   "tool": "tools/listen/spread.py, hand transfer, tools/listen/open/measure.py and report.py (cross-check)",
+   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Fresh renders give 110 acoustic results. Against open observations, 60 are inside the middle 90%, 8 outside, 20 have too little evidence and 22 have no match. Only 12 of the 60 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
+   "tool": "tools/listen/spread.py, hand transfer, tools/listen/open/measure.py, engine.py and report.py (cross-check)",
    "output": [
     "src/stellate88/Touch.h",
     "src/stellate88/KindVoice.cpp",
@@ -1163,7 +1164,7 @@
     "tools/listen/open/inputs.tsv:1",
     "tools/listen/open/proposals.tsv:1",
     "tools/listen/open/ways.tsv:1",
-    "tools/listen/open/auditions.tsv:1"
+    "tools/listen/open/engine.tsv:1"
    ],
    "verdict": "must be redone",
    "redo": [
