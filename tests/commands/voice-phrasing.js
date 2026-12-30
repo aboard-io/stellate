@@ -46,7 +46,7 @@ module.exports = (H, assert) => {
     const C = window.S88C, sung = async genre => {
       await C.exec('band.seed', { value: 88 });
       await C.exec('band.newSong', { genre });
-      return Object.fromEntries(M.song.tracks.filter(t => t.patch.ops.some(o => o.type === 'VOICE')).map(t => [t.name, M.singerOn(t)]));
+      return Object.fromEntries(M.song.tracks.filter(t => M.layers(t.patch).some(o => o.type === 'VOICE')).map(t => [t.name, M.singerOn(t)]));
     };
     assert.deepStrictEqual(await sung('SOUL'), { SINGER: 'Baritone', BACKING: 'Contralto' });
     assert.strictEqual((await sung('FILMI'))['SHE SINGS'], 'Soprano');

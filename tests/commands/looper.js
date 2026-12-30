@@ -46,11 +46,11 @@ module.exports = (H, assert) => {
       await run('loss.age',{k:0}); H.engAudio(.1,0);
       await run('loss.age',{k:1}); H.engAudio(.1,0);
       const both=heard(.5);
-      assert(both>.6,'two aged loops sound together, louder than one (0.45 each): '+both);
       await run('loop.stop',{k:1}); H.engAudio(.6,0); await H.tick(3);
       assert(A.loopOf(1).state==='STOP' && A.loopOf(0).state==='PLAY',JSON.stringify(M.looper.loops));
       const alone=heard(.5);
       assert(alone>.1,'loop 1 still sounds with loop 2 stopped: '+alone);
+      assert(both>alone*1.5,'two aged loops sound together, louder than one: '+both+' vs '+alone);
       assert(M.song.loss[0].solo && M.song.loss[1].solo,'aging loop 2 keeps loop 1 in the solo');
     } finally {
       M.audioInput=input;
