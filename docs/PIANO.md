@@ -11,7 +11,7 @@
 | Which parts can move or break | The parts of the piano on the Table |
 | Current upper register and microphone placement | Grand 3 treble voicing and The microphones |
 
-The study began on 15 December 2026 with the aim of synthesizing the tone from physical interactions, as in Modartt’s Pianoteq. The original measurements and later revisions are presented in order. The literature review gives the evidence for each approach, including ideas that remained proposals.
+The study began on 15 December 2026 with the aim of synthesizing the tone from physical interactions, using physical-modeling piano synthesis. The original measurements and later revisions are presented in order. The literature review gives the evidence for each approach, including ideas that remained proposals.
 
 **Compare a note.** [piano_measure.mjs](../tools/piano_measure.mjs) uses the same measurements for recordings and engine renders. Synthetic signals in [piano-measure.test.mjs](../tests/piano-measure.test.mjs) check the method.
 

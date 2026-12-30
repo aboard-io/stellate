@@ -26,24 +26,26 @@ test('nonfinite bend refused',async()=>{
 });
 test('twelve unbent songs, two seconds of stereo each',async()=>{
   const baseline = {
-    "acid-jam": "cc316befe8db9353ce5597aa162303ffca49bea43dd53aa46834c94ce90b24dc",
-    "acid-line": "e69b10bc6c42a88da4e6cf9396a653777baca7e8ee416c4b7bfefb3de1a369db",
-    "band-acid-house": "a598067a311e77edae562aed31cc30201710360bcaf7b678e51385d61faad566",
+    "acid-jam": "88373201790d9547586c91504467e5667439026445cdae2d7be0d13d4b59c731",
+    "acid-line": "75a786a13e75a1fb85e84f58b9e0a9c41c48a99609951d2d3461e93fd5d9a46b",
+    "band-acid-house": "b4fdc6a3c0aeeec20c53fb21dc4dbaf3000309f0bf7a5a4b10ec719f1b37bbb4",
     "band-afrobeat": "aa4cd9fe142b957afe458be8c596032b35bbb7c4216faa1ad6ef9236cb8c6206",
-    "band-bossa": "c7e7b8ef01238dbacf2b3d83beeebea6b2c38557a78740b86a47c551c46daa8d",
-    "band-jazz": "c995461b484f6de716851d65f6df34569a446c51e3a7ed61160549ad0a3f9dc4",
-    "band-river-road": "fc2b694abeaa4c5759bb3b07f8cfaa631645e73921a0db65873ddcc93416afaf",
-    "channel-88": "54967b3101d793b4cd2e45bfbea671b487f8056338488b4089db6f5e05aed929",
-    "chant-beat": "6e1d2a9c18876ce27c77cda024ee60ef8e3c73eb67281a6eaa450c667c47fcfb",
-    "choir": "fb51b6cfbba716321781d03f1f1c6703219f3c7a6fcb8a950b352f0a25c6e2fe",
-    "euclid": "9aca46750ae781e75a30a7772ce2ef70da4601d8d7c077427657c2391aa7c670",
+    "band-bossa": "7bf2452addaef3a6e5056ccb84e389d8873f7eadc4cb5458860e94cd870c3509",
+    "band-jazz": "31540cca0c3c66d6a7298d49576cf64e02efb055abeaeedfaaa375d7c3ea66c1",
+    "band-river-road": "75651334bf65c0995c851db27c26345772e316ab3f78097d40f50b684f272ac7",
+    "channel-88": "2b73e822310e9b4cf59a80cffc27364ecbc0056a83c5288b16885783767f0494",
+    "chant-beat": "1c627be430aa8c687d89a31a42c3a85d844458031c9f8b3a1ee0916fa945c87f",
+    "choir": "d7125c3038281728c4d4824b49c613d5b38bcd4ecf932dd5e4cb278a4727e050",
+    "euclid": "5e8810728e330548bb9e00df8264eaed84f097209710ff56b491814c80a24ee5",
     "first-light": "c99a3aefa4f9658813b4a199c85c9e2a5d32be5984aae8284f8c177ac3875ab1"
 };
   for(const [name, hash] of Object.entries(baseline)){
     const song=JSON.parse(readFileSync(new URL('../ui/songs/'+name+'.json',import.meta.url)));
     const e=await engine(song);
     e.call('transport',{mode:'SONG'}); e.call('play');
-    const {l,r}=e.stereo(2); assert(rms(l)>1e-6,name);
+    const {l,r}=e.stereo(2); assert(rms(l)>1e-6 && rms(r)>1e-6,name);
+    let peak=0; for(let i=0;i<l.length;i++) peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));
+    assert(peak<=1.0,`${name} clipped: peak=${peak}`);
     assert.equal(createHash('sha256').update(l).update(r).digest('hex'),hash,name);
   }
 });

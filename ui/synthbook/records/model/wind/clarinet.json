@@ -3,7 +3,6 @@
   "title": "Clarinet",
   "sentence": "A single reed on a straight tube that is shut at one end.",
   "sound": "patches:clarinet-model",
-  "also": ["models:clarinet"],
   "chain": {
     "makes": "A cane reed beats against a mouthpiece and lets the breath in as puffs.",
     "shapes": "A straight tube, shut at the reed. It strengthens the odd partials and starves the even ones.",

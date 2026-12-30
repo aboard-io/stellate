@@ -3,7 +3,6 @@
   "title": "Vibraphone",
   "sentence": "Bars of aluminium over tubes, with a pedal to stop them and a motor to make them sway.",
   "sound": "patches:vibraphone-model",
-  "also": ["models:vibraphone"],
   "chain": {
     "makes": "A cord wound mallet strikes a bar of aluminium.",
     "shapes": "Tubes hang under the bars. Small discs can turn in the mouths of the tubes, and open and close them.",

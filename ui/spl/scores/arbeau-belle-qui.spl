@@ -1,17 +1,17 @@
-# Pavane: Belle qui tiens ma vie
+# Pavane: Beauty Who Holds My Life (Belle qui tiens ma vie)
 # Thoinot Arbeau (1519-1595), 1589
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1
 # Licence: Public Domain (Mutopia Project). Encoded by Peter Chubb, Mutopia-2009/08/05-1.
 # Played twice, for two of its verses.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# BELLE QUI TIENS MA VIE: 88 BPM, G MINOR, 5 tracks, 33 bars
+# BEAUTY WHO HOLDS MY LIFE: 88 BPM, G MINOR, 5 tracks, 33 bars
 # A slow processional dance in four parts. The drum repeats one figure from start to finish.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "BELLE QUI TIENS MA VIE", bpm: 88, key: 7, id: "score-arbeau-belle-qui", meter: {"num": 2, den: 4},
+  name: "BEAUTY WHO HOLDS MY LIFE", bpm: 88, key: 7, id: "score-arbeau-belle-qui", meter: {"num": 2, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
@@ -99,7 +99,7 @@ data.sections = [
 
 # ---- 1 SOPRANO
 let soprano = {
-  name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 68, pan: -24, sends: [0, 0, 30], follow: "OFF",
+  name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 80.7, pan: -24, sends: [0, 0, 30], follow: "OFF",
 }
 soprano.patterns = [
   {name: "1-8", "len": 64, notes: [
@@ -123,7 +123,7 @@ soprano.patterns = [
 ]
 
 # ---- 2 ALTO
-let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 68, pan: -8, sends: [0, 0, 30], follow: "OFF"}
+let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 81.1, pan: -8, sends: [0, 0, 30], follow: "OFF"}
 alto.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "D5", 8, 78], [8, "D5", 4, 78], [12, "D5", 4, 78],
@@ -152,7 +152,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 68, pan: 10, sends: [0, 0, 30], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 81.0, pan: 10, sends: [0, 0, 30], follow: "OFF"}
 tenor.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "A#4", 8, 78], [8, "A#4", 4, 78], [12, "A4", 4, 78],
@@ -226,40 +226,25 @@ drum.patterns = [
 # SOPRANO
 soprano.patch = {
   name: "Recorder, model", "filter": 0, gain: 6.7, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "recorder", controls: {
+    air: 82, aim: 64, jet: 50, attack: 50, pulse: 0, flutter: 0, level: 90, tune: 0,
+  }},
 }
 
 # ALTO
 alto.patch = {
   name: "Recorder, model", "filter": 0, gain: 3.2, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "recorder", controls: {
+    air: 82, aim: 64, jet: 50, attack: 50, pulse: 0, flutter: 0, level: 90, tune: 0,
+  }},
 }
 
 # TENOR
 tenor.patch = {
   name: "Recorder, model", "filter": 0, gain: 1.7, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "recorder", controls: {
+    air: 82, aim: 64, jet: 50, attack: 50, pulse: 0, flutter: 0, level: 90, tune: 0,
+  }},
 }
 
 # BASS
@@ -274,14 +259,9 @@ bass.patch = {
 # DRUM
 drum.patch = {
   name: "Kettle drum, built", "filter": 0, gain: 5.6, slop: 0,
-  ops: [
-    {
-      "type": "BUILT", wave: 9, pos: 64, cons: 50, breath: 50, env: {a: 0, s: 100}, table: "", posY: 64,
-      posZ: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "drums", id: "kettle-drum", controls: {
+    mallet: 64, rim: 64, kettle: 64, ring: 50, raise: 100, pan: 0, level: 90, tune: 0,
+  }},
 }
 
 data.tracks = [soprano, alto, tenor, bass, drum]

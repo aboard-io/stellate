@@ -1,6 +1,6 @@
 # HYMN: 72 BPM, F MAJOR, 5 tracks, 24 bars
-# Words on the notes: one tune, three verses (a SUB of three variants on the soprano), the alto singing the
-# soprano's words, a viola and a cello under them, the organ in from the second verse.
+# Words on the notes: one tune, three verses (a SUB of three variants on the soprano), the alto, tenor and
+# bass singing the soprano's words, with pipe organ from the second verse.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
@@ -201,7 +201,8 @@ alto.patterns = [
 
 # ---- 3 TENOR
 let tenor = {
-  name: "TENOR", mode: "MONO", color: "SKY", level: 60.1, pan: 10, sends: [0, 15, 55], div: 0, follow: "OFF",
+  name: "TENOR", mode: "MONO", color: "SKY", level: 53.4, pan: 10, sends: [0, 15, 55], div: 0, follow: "OFF",
+  wordsFrom: 0,
 }
 tenor.patterns = [
   {name: "HYMN", "len": 64, notes: [
@@ -214,7 +215,8 @@ tenor.patterns = [
 
 # ---- 4 BASS
 let bass = {
-  name: "BASS", mode: "MONO", color: "TEAL", level: 87.5, pan: 30, sends: [0, 15, 55], div: 0, follow: "OFF",
+  name: "BASS", mode: "MONO", color: "TEAL", level: 90.4, pan: 30, sends: [0, 15, 55], div: 0, follow: "OFF",
+  wordsFrom: 0,
 }
 bass.patterns = [
   {name: "HYMN", "len": 64, notes: [
@@ -227,7 +229,7 @@ bass.patterns = [
 
 # ---- 5 ORGAN
 let organ = {
-  name: "ORGAN", mode: "POLY", color: "GREEN", level: 28.2, sends: [0, 0, 60], div: 0, follow: "OFF",
+  name: "ORGAN", mode: "POLY", color: "GREEN", level: 35.8, sends: [0, 0, 60], div: 0, follow: "OFF",
 }
 organ.patterns = [
   {name: "BED", "len": 64,
@@ -298,42 +300,39 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "Viola, model", "filter": 0, gain: 5.51, slop: 0, player: 58,
+  name: "Tenor, sung", "filter": 0, cut: 127, width: 70, speech: {vib: 0},
   ops: [
     {
-      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
+      "type": "VOICE", cons: 50, breath: 44, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      damp: 50, snap: 0, singRing: 70, vibDelay: 500, singer: 3, phrasing: 80, phraseAs: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # BASS
 bass.patch = {
-  name: "Cello, model", "filter": 0, gain: 5.76, slop: 0, player: 58,
-  instrument: {family: "model", id: "cello", controls: {
-    pressure: 114, speed: 88, place: 18, damping: 18,
-    body: 50, open: 40, expression: 58, handling: 50,
-  }},
-}
-
-# ORGAN
-organ.patch = {
-  name: "Church organ, sampled", "filter": 0, width: 70, gain: -0.84,
+  name: "Bass, sung", "filter": 0, cut: 127, width: 70, speech: {vib: 0},
   ops: [
     {
-      "type": "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "VOICE", cons: 50, breath: 41, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      damp: 50, snap: 0, voiceType: 0, singRing: 52, vibDelay: 500, singer: 5, phrasing: 80, phraseAs: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 87, depth: 0}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.25}, {src: 2, dst: "VOICE VOLUME", amt: 14},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
+}
+
+# ORGAN
+organ.patch = {
+  name: "Pipe organ, model", "filter": 0, gain: -3.46, slop: 0,
+  instrument: {
+    family: "model", id: "pipe-organ",
+    controls: {stops: 72, wind: 64, mouth: 50, chiff: 50, shake: 0, temper: 50, level: 90, tune: 0},
+  },
 }
 
 data.tracks = [soprano, alto, tenor, bass, organ]

@@ -1081,15 +1081,10 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "Upright piano, model", "filter": 0, gain: 3.23, slop: 0,
-  ops: [
-    {
-      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  name: "Upright piano, model", "filter": 0, gain: 3.23, slop: 0, player: 50, handling: 20,
+  instrument: {family: "model", id: "upright-piano", controls: {
+    hammer: 64, strike: 64, stiffness: 64, ring: 50, spread: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

@@ -1,16 +1,16 @@
-# Preludio
+# Prelude (Preludio)
 # Gaspar Sanz (1640-1710), 1674
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=380
 # Licence: Public Domain (Mutopia Project). Encoded by Stan Sanderson, Mutopia-2014/12/14-380.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# PRELUDIO: 112 BPM, E MINOR, 1 tracks, 30 bars
+# PRELUDE: 112 BPM, E MINOR, 1 tracks, 30 bars
 # A prelude for the baroque guitar, mostly one running line with a few chords.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "PRELUDIO", bpm: 112, key: 4, id: "score-sanz-preludio", meter: {"num": 2, den: 2},
+  name: "PRELUDE", bpm: 112, key: 4, id: "score-sanz-preludio", meter: {"num": 2, den: 2},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

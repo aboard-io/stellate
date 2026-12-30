@@ -1,15 +1,15 @@
-# Winterreise, D. 911: Der Leiermann
+# The Hurdy-Gurdy Man (Winterreise, D. 911: Der Leiermann)
 # Franz Schubert (1797-1828), 1827
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Winterreise%2C_D.911/24_Der_Leiermann_%28Sp%C3%A4tere_Fassung%29
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# DER LEIERMANN: 58 BPM, A HARMONIC MIN, 3 tracks, 46 bars
+# THE HURDY-GURDY MAN: 58 BPM, A HARMONIC MIN, 3 tracks, 46 bars
 # The end of Winterreise. A bare drone and a small hurdy-gurdy tune, hardly any harmony.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "DER LEIERMANN", bpm: 58, key: 9, scale: "HARMONIC MIN", id: "score-schubert-leiermann",
+  name: "THE HURDY-GURDY MAN", bpm: 58, key: 9, scale: "HARMONIC MIN", id: "score-schubert-leiermann",
   meter: {"num": 3, den: 4}, mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

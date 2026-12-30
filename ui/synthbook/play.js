@@ -26,7 +26,7 @@ async function oneLayer(name) {
   if (name.startsWith('ops:')) {
     const item = root.S88Library.get(name), all = item && await root.S88L.presetsReady('ops');
     op = item && (root.S88Library.named(all || root.S88L.loadPresets('ops'), item.name) || {}).op;
-  } else if (m.OPTYPES.includes(type) && (!which || models.includes(which))) op = { type, wave: Math.max(0, models.indexOf(which)), level: 100, ratio: 1, keytrack: 1 };
+  } else if (m.OPTYPES.includes(type) && (!which || models.includes(which))) op = { type, wave: Math.max(0, models.indexOf(which)), level: 100, ratio: 3, keytrack: 1 };
   if (!op) throw new Error('The engine has no ' + name);
   const song = root.S88Audition.plain(root.S88Audition.sample(() => [], { notes: [] }));
   song.tracks[0].patch = m.patch({ name: name.slice(0, 24), algo: 11, cut: 127, ops: [m.op(clone(op))] });
@@ -249,7 +249,12 @@ function keyOf(name) {
 /** the riff of a record; a drawing plays the tune that is drawn */
 async function riff(record) {
   const page = pageOf(record.sound);
-  if (record.play.riff) return { ...notesOf(record.play.riff), bpm: record.play.bpm };
+  if (record.play?.riff) return { ...notesOf(record.play.riff), bpm: record.play.bpm };
+  if (!page && record.record) {
+    const t = await root.S88L.fetchText(`synthbook/records/${record.record}.json`);
+    const rec = t && JSON.parse(t);
+    if (rec?.play?.riff) return { ...notesOf(rec.play.riff), bpm: rec.play.bpm || 110 };
+  }
   if (!page) return null;
   const { tune, bpm } = await drawn(page, record.set || {});
   return { ...tune, bpm };

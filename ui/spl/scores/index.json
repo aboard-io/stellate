@@ -1,7 +1,7 @@
 [
  {
   "id": "arbeau-belle-qui",
-  "title": "Pavane: Belle qui tiens ma vie",
+  "title": "Pavane: Beauty Who Holds My Life (Belle qui tiens ma vie)",
   "composer": "Thoinot Arbeau",
   "year": "1589",
   "family": "RENAISSANCE DANCE",
@@ -18,7 +18,7 @@
  },
  {
   "id": "josquin-el-grillo",
-  "title": "El grillo",
+  "title": "The Cricket (El grillo)",
   "composer": "Josquin des Prez",
   "year": "1505",
   "family": "RENAISSANCE SONG",
@@ -35,7 +35,7 @@
  },
  {
   "id": "janequin-oyseaux",
-  "title": "Le chant des oyseaux",
+  "title": "The Song of the Birds (Le chant des oyseaux)",
   "composer": "Clément Janequin",
   "year": "1529",
   "family": "RENAISSANCE SONG",
@@ -86,7 +86,7 @@
  },
  {
   "id": "praetorius-es-ist-ein-ros",
-  "title": "Es ist ein Ros entsprungen",
+  "title": "Lo, How a Rose E'er Blooming (Es ist ein Ros entsprungen)",
   "composer": "Michael Praetorius",
   "year": "1609",
   "family": "HYMN",
@@ -172,7 +172,7 @@
  },
  {
   "id": "sanz-preludio",
-  "title": "Preludio",
+  "title": "Prelude (Preludio)",
   "composer": "Gaspar Sanz",
   "year": "1674",
   "family": "LUTE AND GUITAR",
@@ -189,7 +189,7 @@
  },
  {
   "id": "buxtehude-nun-bitten",
-  "title": "Nun bitten wir den heiligen Geist, BuxWV 208",
+  "title": "Now We Pray to the Holy Spirit (Nun bitten wir den heiligen Geist), BuxWV 208",
   "composer": "Dieterich Buxtehude",
   "year": "1690",
   "family": "ORGAN",
@@ -223,7 +223,7 @@
  },
  {
   "id": "handel-rejouissance",
-  "title": "La Rejouissance, from Music for the Royal Fireworks",
+  "title": "The Rejoicing (La Réjouissance), from Music for the Royal Fireworks",
   "composer": "George Frideric Handel",
   "year": "1749",
   "family": "BRASS",
@@ -257,7 +257,7 @@
  },
  {
   "id": "rameau-sauvages",
-  "title": "Les Sauvages",
+  "title": "The Savages (Les Sauvages)",
   "composer": "Jean-Philippe Rameau",
   "year": "1728",
   "family": "HARPSICHORD",
@@ -330,7 +330,7 @@
  },
  {
   "id": "bach-menuet-g",
-  "title": "Menuet in G major, BWV Anh. 114",
+  "title": "Minuet in G major (Menuet in G major), BWV Anh. 114",
   "composer": "Christian Petzold",
   "year": "1725",
   "family": "HARPSICHORD",
@@ -404,7 +404,7 @@
  },
  {
   "id": "bach-kommst-du",
-  "title": "Kommst du nun, Jesu, vom Himmel herunter, BWV 650",
+  "title": "Are You Coming Down from Heaven, Jesus? (Kommst du nun, Jesu, vom Himmel herunter), BWV 650",
   "composer": "Johann Sebastian Bach",
   "year": "1748",
   "family": "ORGAN",
@@ -422,7 +422,7 @@
  },
  {
   "id": "bach-o-haupt",
-  "title": "O Haupt voll Blut und Wunden, from the St Matthew Passion",
+  "title": "O Sacred Head, Now Wounded (O Haupt voll Blut und Wunden), from the St Matthew Passion",
   "composer": "Johann Sebastian Bach",
   "year": "1727",
   "family": "CHOIR",
@@ -434,7 +434,7 @@
   "length": "1:08",
   "about": "A hymn in four parts. The tune is simple. The voices under it change the harmony at each return.",
   "licence": "Public Domain (Mutopia Project)",
-  "credit": "dwb",
+  "credit": "dwb. Tenor and bass sing the vowel “ah”.",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=107",
   "set": "Other works"
  },
@@ -526,7 +526,7 @@
  },
  {
   "id": "beethoven-fur-elise",
-  "title": "Fur Elise, WoO 59",
+  "title": "Für Elise, WoO 59",
   "composer": "Ludwig van Beethoven",
   "year": "1810",
   "family": "PIANO CLASSICAL",
@@ -726,7 +726,7 @@
  },
  {
   "id": "schumann-traumerei",
-  "title": "Scenes from Childhood: Traumerei",
+  "title": "Scenes from Childhood: Träumerei",
   "composer": "Robert Schumann",
   "year": "1838",
   "family": "PIANO ROMANTIC",
@@ -851,7 +851,7 @@
  },
  {
   "id": "satie-gymnopedie-1",
-  "title": "Gymnopedie No. 1",
+  "title": "Gymnopédie No. 1",
   "composer": "Erik Satie",
   "year": "1888",
   "family": "IMPRESSIONIST",
@@ -868,7 +868,7 @@
  },
  {
   "id": "satie-gymnopedie-3",
-  "title": "Gymnopedie No. 3",
+  "title": "Gymnopédie No. 3",
   "composer": "Erik Satie",
   "year": "1888",
   "family": "IMPRESSIONIST",
@@ -919,7 +919,7 @@
  },
  {
   "id": "albeniz-malaguena",
-  "title": "Rumores de la Caleta, Op. 71 No. 6",
+  "title": "Murmurs of the Cove (Rumores de la Caleta), Op. 71 No. 6",
   "composer": "Isaac Albéniz",
   "year": "1887",
   "family": "IMPRESSIONIST",
@@ -1089,7 +1089,7 @@
  },
  {
   "id": "tarrega-lagrima",
-  "title": "Lagrima",
+  "title": "Lágrima",
   "composer": "Francisco Tárrega",
   "year": "1909",
   "family": "LUTE AND GUITAR",
@@ -1140,7 +1140,7 @@
  },
  {
   "id": "sakura-miyotote",
-  "title": "Sakura Miyotote",
+  "title": "Come See the Cherry Blossoms (Sakura Miyotote)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -1159,7 +1159,7 @@
  },
  {
   "id": "kappore",
-  "title": "Kappore",
+  "title": "Kappore Dance (Kappore)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -1190,7 +1190,7 @@
   "length": "1:20",
   "about": "The tune now sung as Amazing Grace, in four parts. The melody uses only five notes.",
   "licence": "Public Domain (Mutopia Project)",
-  "credit": "Steve Dunlop",
+  "credit": "Steve Dunlop. Tenor and bass sing the vowel “ah”.",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1283"
  },
  {
@@ -1207,12 +1207,12 @@
   "length": "0:36",
   "about": "A psalm tune of four lines. Every line ends on a held note where the singers breathe.",
   "licence": "Public Domain (Mutopia Project)",
-  "credit": "Peter Chubb",
+  "credit": "Peter Chubb. Tenor and bass sing the vowel “ah”.",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=90"
  },
  {
   "id": "stille-nacht",
-  "title": "Stille Nacht",
+  "title": "Silent Night (Stille Nacht)",
   "composer": "Franz Xaver Gruber",
   "year": "1818",
   "family": "HYMN",
@@ -1224,7 +1224,7 @@
   "length": "1:09",
   "about": "The carol in four parts. The tune rocks in six like a cradle song.",
   "licence": "Public Domain (Mutopia Project)",
-  "credit": "Steve Dunlop",
+  "credit": "Steve Dunlop. Tenor and bass sing the vowel “ah”.",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1295",
   "beginner": "Christmas carols"
  },
@@ -1247,7 +1247,7 @@
  },
  {
   "id": "schubert-forelle",
-  "title": "Die Forelle, D. 550",
+  "title": "The Trout (Die Forelle), D. 550",
   "composer": "Franz Schubert",
   "year": "1817",
   "family": "SONG",
@@ -1264,7 +1264,7 @@
  },
  {
   "id": "schubert-gretchen",
-  "title": "Gretchen am Spinnrade, D. 118",
+  "title": "Gretchen at the Spinning Wheel (Gretchen am Spinnrade), D. 118",
   "composer": "Franz Schubert",
   "year": "1814",
   "family": "SONG",
@@ -1281,7 +1281,7 @@
  },
  {
   "id": "schubert-ave-maria",
-  "title": "Ellens dritter Gesang (Ave Maria), D. 839",
+  "title": "Ave Maria (Ellens dritter Gesang), D. 839",
   "composer": "Franz Schubert",
   "year": "1825",
   "family": "SONG",
@@ -1298,7 +1298,7 @@
  },
  {
   "id": "brahms-wiegenlied",
-  "title": "Wiegenlied, Op. 49 No. 4",
+  "title": "Lullaby (Wiegenlied), Op. 49 No. 4",
   "composer": "Johannes Brahms",
   "year": "1868",
   "family": "SONG",
@@ -1310,12 +1310,12 @@
   "length": "0:47",
   "about": "The cradle song. The piano right hand plays a second tune, a little behind the beat.",
   "licence": "Public Domain (Mutopia Project)",
-  "credit": "森 章吾",
+  "credit": "Shogo Mori",
   "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037"
  },
  {
   "id": "schubert-standchen",
-  "title": "Schwanengesang, D. 957: Standchen",
+  "title": "Serenade (Schwanengesang, D. 957: Ständchen)",
   "composer": "Franz Schubert",
   "year": "1828",
   "family": "SONG",
@@ -1332,7 +1332,7 @@
  },
  {
   "id": "schubert-leiermann",
-  "title": "Winterreise, D. 911: Der Leiermann",
+  "title": "The Hurdy-Gurdy Man (Winterreise, D. 911: Der Leiermann)",
   "composer": "Franz Schubert",
   "year": "1827",
   "family": "SONG",
@@ -1349,7 +1349,7 @@
  },
  {
   "id": "schumann-im-wunderschonen",
-  "title": "Dichterliebe, Op. 48: Im wunderschonen Monat Mai",
+  "title": "In the Wondrous Month of May (Dichterliebe, Op. 48: Im wunderschönen Monat Mai)",
   "composer": "Robert Schumann",
   "year": "1840",
   "family": "SONG",
@@ -1366,7 +1366,7 @@
  },
  {
   "id": "hensel-schwanenlied",
-  "title": "Schwanenlied, Op. 1 No. 1",
+  "title": "Swan Song (Schwanenlied), Op. 1 No. 1",
   "composer": "Fanny Hensel",
   "year": "1846",
   "family": "SONG",
@@ -1383,7 +1383,7 @@
  },
  {
   "id": "clara-liebst-du",
-  "title": "Liebst du um Schonheit, Op. 12 No. 4",
+  "title": "If You Love for Beauty (Liebst du um Schönheit), Op. 12 No. 4",
   "composer": "Clara Schumann",
   "year": "1841",
   "family": "SONG",
@@ -1400,7 +1400,7 @@
  },
  {
   "id": "clara-er-ist-gekommen",
-  "title": "Er ist gekommen in Sturm und Regen, Op. 12 No. 2",
+  "title": "He Came in Storm and Rain (Er ist gekommen in Sturm und Regen), Op. 12 No. 2",
   "composer": "Clara Schumann",
   "year": "1841",
   "family": "SONG",
@@ -1417,7 +1417,7 @@
  },
  {
   "id": "chaminade-ete",
-  "title": "L'ete",
+  "title": "Summer (L'été)",
   "composer": "Cécile Chaminade",
   "year": "1894",
   "family": "SONG",
@@ -1468,7 +1468,7 @@
  },
  {
   "id": "boulanger-elle-etait",
-  "title": "Clairieres dans le ciel: Elle etait descendue",
+  "title": "She Had Come Down (Clairieres dans le ciel: Elle etait descendue)",
   "composer": "Lili Boulanger",
   "year": "1914",
   "family": "SONG",
@@ -1485,7 +1485,7 @@
  },
  {
   "id": "farrenc-berger",
-  "title": "Le berger fidele",
+  "title": "The Faithful Shepherd (Le berger fidele)",
   "composer": "Louise Farrenc",
   "year": "1828",
   "family": "SONG",
@@ -1519,7 +1519,7 @@
  },
  {
   "id": "faure-apres-un-reve",
-  "title": "Apres un reve, Op. 7 No. 1",
+  "title": "After a Dream (Après un rêve), Op. 7 No. 1",
   "composer": "Gabriel Fauré",
   "year": "1878",
   "family": "SONG",
@@ -1536,7 +1536,7 @@
  },
  {
   "id": "debussy-mandoline",
-  "title": "Mandoline",
+  "title": "Mandolin (Mandoline)",
   "composer": "Claude Debussy",
   "year": "1882",
   "family": "SONG",
@@ -1587,7 +1587,7 @@
  },
  {
   "id": "gonzaga-ai-que-broma",
-  "title": "Ai que broma!",
+  "title": "Oh, What a Joke! (Ai que broma!)",
   "composer": "Chiquinha Gonzaga",
   "year": "1885",
   "family": "SONG",
@@ -2233,7 +2233,7 @@
  },
  {
   "id": "frere-jacques",
-  "title": "Frere Jacques",
+  "title": "Frère Jacques",
   "composer": "Traditional",
   "year": "1870",
   "family": "CHARACTER PIECE",
@@ -2485,7 +2485,7 @@
  },
  {
   "id": "annchen-von-tharau",
-  "title": "Annchen von Tharau",
+  "title": "Annie of Tharau (Ännchen von Tharau)",
   "composer": "Friedrich Silcher",
   "year": "1825",
   "family": "SONG",
@@ -2503,7 +2503,7 @@
  },
  {
   "id": "der-mond-ist-aufgegangen",
-  "title": "Der Mond ist aufgegangen",
+  "title": "The Moon Has Risen (Der Mond ist aufgegangen)",
   "composer": "Johann Abraham Peter Schulz",
   "year": "1790",
   "family": "CHARACTER PIECE",
@@ -2521,7 +2521,7 @@
  },
  {
   "id": "heidenroslein-werner",
-  "title": "Heidenroslein",
+  "title": "Wild Rose (Heidenröslein)",
   "composer": "Heinrich Werner",
   "year": "1829",
   "family": "SONG",
@@ -2557,7 +2557,7 @@
  },
  {
   "id": "in-der-ferne",
-  "title": "In der Ferne",
+  "title": "Far Away (In der Ferne)",
   "composer": "Friedrich Silcher",
   "year": "1855",
   "family": "SONG",
@@ -2611,7 +2611,7 @@
  },
  {
   "id": "norwegian-bridal-song",
-  "title": "Norwegian Bruralaat",
+  "title": "Norwegian Bridal Tune (Norwegian Bruralaat)",
   "composer": "Traditional",
   "year": "1895",
   "family": "FIDDLE DANCE",
@@ -2665,7 +2665,7 @@
  },
  {
   "id": "untreue",
-  "title": "Untreue",
+  "title": "Unfaithfulness (Untreue)",
   "composer": "Friedrich Silcher",
   "year": "1825",
   "family": "SONG",
@@ -2719,7 +2719,7 @@
  },
  {
   "id": "japan-gonbe-ga-tanemaku",
-  "title": "Gonbe ga Tanemaku",
+  "title": "Gonbe Sows Seeds (Gonbe ga Tanemaku)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2738,7 +2738,7 @@
  },
  {
   "id": "japan-toka-ebisu",
-  "title": "Toka Ebisu",
+  "title": "The Festival of Ebisu (Toka Ebisu)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2757,7 +2757,7 @@
  },
  {
   "id": "japan-o-edo-nihonbashi",
-  "title": "O Edo Nihonbashi",
+  "title": "Nihonbashi Bridge in Edo (O Edo Nihonbashi)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2776,7 +2776,7 @@
  },
  {
   "id": "japan-suiryo-bushi",
-  "title": "Suiryo Bushi",
+  "title": "Song of Compassion (Suiryo Bushi)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2795,7 +2795,7 @@
  },
  {
   "id": "japan-riukiu-bushi",
-  "title": "Riukiu Bushi",
+  "title": "Ryukyu Song (Riukiu Bushi)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2814,7 +2814,7 @@
  },
  {
   "id": "japan-sedo-no-danbatake",
-  "title": "Sedo no Danbatake",
+  "title": "The Terraced Fields Out Back (Sedo no Danbatake)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2833,7 +2833,7 @@
  },
  {
   "id": "japan-inshu-inaba",
-  "title": "Inshu Inaba",
+  "title": "Song of Inaba (Inshu Inaba)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2852,7 +2852,7 @@
  },
  {
   "id": "japan-yube-yonda",
-  "title": "Yube Yonda",
+  "title": "I Called Last Night (Yube Yonda)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2871,7 +2871,7 @@
  },
  {
   "id": "japan-k-honen",
-  "title": "K Honen",
+  "title": "A Bountiful Harvest (K Honen)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2890,7 +2890,7 @@
  },
  {
   "id": "japan-waga-koiwa",
-  "title": "Waga Koiwa",
+  "title": "My Love (Waga Koiwa)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2909,7 +2909,7 @@
  },
  {
   "id": "japan-kosu-no-to",
-  "title": "Kosu no To",
+  "title": "Japanese Popular Song No. 48 (Kosu no To)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2928,7 +2928,7 @@
  },
  {
   "id": "japan-kayo-kami",
-  "title": "Kayo Kami",
+  "title": "Japanese Popular Song No. 53 (Kayo Kami)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2947,7 +2947,7 @@
  },
  {
   "id": "japan-horete-kayouni",
-  "title": "Horete Kayouni",
+  "title": "In Love, I Come to You (Horete Kayouni)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2966,7 +2966,7 @@
  },
  {
   "id": "japan-dote-o-toruwa",
-  "title": "Dote o Toruwa",
+  "title": "Along the Embankment (Dote o Toruwa)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -2985,7 +2985,7 @@
  },
  {
   "id": "japan-otsue-bushi",
-  "title": "Otsue Bushi",
+  "title": "Otsu Picture Song (Otsue Bushi)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3004,7 +3004,7 @@
  },
  {
   "id": "japan-asaku-tomo",
-  "title": "Asaku Tomo",
+  "title": "Though It Is Shallow (Asaku Tomo)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3023,7 +3023,7 @@
  },
  {
   "id": "japan-iyo-bushi",
-  "title": "Iyo Bushi",
+  "title": "Song of Iyo (Iyo Bushi)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3042,7 +3042,7 @@
  },
  {
   "id": "japan-oki-no-taisen",
-  "title": "Oki no Taisen",
+  "title": "The Battle at Sea (Oki no Taisen)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3061,7 +3061,7 @@
  },
  {
   "id": "japan-gosho-no-oniwa",
-  "title": "Gosho no Oniwa",
+  "title": "The Palace Garden (Gosho no Oniwa)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3080,7 +3080,7 @@
  },
  {
   "id": "japan-murasaki",
-  "title": "Murasaki",
+  "title": "Purple (Murasaki)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3099,7 +3099,7 @@
  },
  {
   "id": "japan-fuku-ju-so",
-  "title": "Fuku Ju So",
+  "title": "Pheasant's Eye (Fuku Ju So)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3118,7 +3118,7 @@
  },
  {
   "id": "japan-ukiyo-bushi",
-  "title": "Ukiyo Bushi",
+  "title": "Song of the Floating World (Ukiyo Bushi)",
   "composer": "Traditional",
   "year": "1895",
   "family": "JAPANESE TRADITIONAL",
@@ -3137,7 +3137,7 @@
  },
  {
   "id": "adeste-fideles",
-  "title": "Adeste Fideles",
+  "title": "O Come, All Ye Faithful (Adeste Fideles)",
   "composer": "John Francis Wade",
   "year": "1751",
   "family": "HYMN",
@@ -3173,7 +3173,7 @@
  },
  {
   "id": "des-kindleins-wiegenlied",
-  "title": "Des Kindleins Wiegenlied",
+  "title": "The Child's Lullaby (Des Kindleins Wiegenlied)",
   "composer": "Traditional",
   "year": "1697",
   "family": "SONG",
@@ -3209,7 +3209,7 @@
  },
  {
   "id": "stille-nacht-first",
-  "title": "Stille Nacht: first version",
+  "title": "Silent Night (Stille Nacht), first version",
   "composer": "Franz Xaver Gruber",
   "year": "1816",
   "family": "SONG",
@@ -3227,7 +3227,7 @@
  },
  {
   "id": "vom-himmel-hoch",
-  "title": "Vom Himmel hoch, da komm ich her",
+  "title": "From Heaven Above to Earth I Come (Vom Himmel hoch, da komm ich her)",
   "composer": "Martin Luther",
   "year": "1539",
   "family": "HYMN",
@@ -3263,7 +3263,7 @@
  },
  {
   "id": "wiegenlied-der-hirten",
-  "title": "Wiegenlied der Hirten",
+  "title": "The Shepherds' Lullaby (Wiegenlied der Hirten)",
   "composer": "Traditional",
   "year": "1842",
   "family": "SONG",
@@ -3401,7 +3401,7 @@
  },
  {
   "id": "easy-fur-elise",
-  "title": "Fur Elise, easy",
+  "title": "Für Elise, easy",
   "composer": "Ludwig van Beethoven",
   "year": "1810",
   "family": "CHARACTER PIECE",
@@ -3781,7 +3781,7 @@
  },
  {
   "id": "anna-magdalena-113",
-  "title": "Menuet in F major, BWV Anh. 113",
+  "title": "Minuet in F major (Menuet in F major), BWV Anh. 113",
   "composer": "Anonymous",
   "year": "1725",
   "family": "HARPSICHORD",
@@ -3801,7 +3801,7 @@
  },
  {
   "id": "anna-magdalena-115",
-  "title": "Menuet in G minor, BWV Anh. 115",
+  "title": "Minuet in G minor (Menuet in G minor), BWV Anh. 115",
   "composer": "Anonymous",
   "year": "1725",
   "family": "HARPSICHORD",
@@ -3821,7 +3821,7 @@
  },
  {
   "id": "anna-magdalena-116",
-  "title": "Menuet in G major, BWV Anh. 116",
+  "title": "Minuet in G major (Menuet in G major), BWV Anh. 116",
   "composer": "Anonymous",
   "year": "1725",
   "family": "HARPSICHORD",
@@ -3841,7 +3841,7 @@
  },
  {
   "id": "anna-magdalena-515",
-  "title": "So oft ich meine Tobackspfeife, BWV 515",
+  "title": "Whenever I Take Up My Tobacco Pipe (So oft ich meine Tobackspfeife), BWV 515",
   "composer": "Anonymous",
   "year": "1725",
   "family": "HARPSICHORD",
@@ -3861,7 +3861,7 @@
  },
  {
   "id": "anna-magdalena-121",
-  "title": "Menuet in C minor, BWV Anh. 121",
+  "title": "Minuet in C minor (Menuet in C minor), BWV Anh. 121",
   "composer": "Anonymous",
   "year": "1725",
   "family": "HARPSICHORD",
@@ -3881,7 +3881,7 @@
  },
  {
   "id": "burgmuller-op100-03",
-  "title": "Etude Op. 100 No. 3: La pastorale",
+  "title": "Etude Op. 100 No. 3: Pastoral (La pastorale)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -3901,7 +3901,7 @@
  },
  {
   "id": "burgmuller-op100-04",
-  "title": "Etude Op. 100 No. 4: La petite reunion",
+  "title": "Etude Op. 100 No. 4: The Little Gathering (La petite reunion)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -3941,7 +3941,7 @@
  },
  {
   "id": "burgmuller-op100-06",
-  "title": "Etude Op. 100 No. 6: Progres",
+  "title": "Etude Op. 100 No. 6: Progress (Progres)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -3961,7 +3961,7 @@
  },
  {
   "id": "burgmuller-op100-07",
-  "title": "Etude Op. 100 No. 7: Le courant limpide",
+  "title": "Etude Op. 100 No. 7: The Clear Stream (Le courant limpide)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -3981,7 +3981,7 @@
  },
  {
   "id": "burgmuller-op100-08",
-  "title": "Etude Op. 100 No. 8: La gracieuse",
+  "title": "Etude Op. 100 No. 8: The Graceful One (La gracieuse)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4001,7 +4001,7 @@
  },
  {
   "id": "burgmuller-op100-10",
-  "title": "Etude Op. 100 No. 10: Tendre fleur",
+  "title": "Etude Op. 100 No. 10: Tender Flower (Tendre fleur)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4021,7 +4021,7 @@
  },
  {
   "id": "burgmuller-op100-11",
-  "title": "Etude Op. 100 No. 11: La bergeronnette",
+  "title": "Etude Op. 100 No. 11: The Wagtail (La bergeronnette)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4041,7 +4041,7 @@
  },
  {
   "id": "burgmuller-op100-12",
-  "title": "Etude Op. 100 No. 12: L'adieu",
+  "title": "Etude Op. 100 No. 12: Farewell (L'adieu)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4081,7 +4081,7 @@
  },
  {
   "id": "burgmuller-op100-14",
-  "title": "Etude Op. 100 No. 14: La styrienne",
+  "title": "Etude Op. 100 No. 14: The Styrian Dance (La styrienne)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4121,7 +4121,7 @@
  },
  {
   "id": "burgmuller-op100-16",
-  "title": "Etude Op. 100 No. 16: Douce plainte",
+  "title": "Etude Op. 100 No. 16: A Gentle Complaint (Douce plainte)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4141,7 +4141,7 @@
  },
  {
   "id": "burgmuller-op100-17",
-  "title": "Etude Op. 100 No. 17: La babillarde",
+  "title": "Etude Op. 100 No. 17: The Chatterbox (La babillarde)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4161,7 +4161,7 @@
  },
  {
   "id": "burgmuller-op100-18",
-  "title": "Etude Op. 100 No. 18: Inquietude",
+  "title": "Etude Op. 100 No. 18: Restlessness (Inquietude)",
   "composer": "Friedrich Burgmüller",
   "year": "1851",
   "family": "PIANO ROMANTIC",
@@ -4221,7 +4221,7 @@
  },
  {
   "id": "handel-aylesford-15",
-  "title": "Menuet in F minor",
+  "title": "Minuet in F minor (Menuet in F minor)",
   "composer": "George Frideric Handel",
   "year": "1720",
   "family": "HARPSICHORD",
@@ -4241,7 +4241,7 @@
  },
  {
   "id": "handel-aylesford-19",
-  "title": "Menuet in A minor",
+  "title": "Minuet in A minor (Menuet in A minor)",
   "composer": "George Frideric Handel",
   "year": "1720",
   "family": "HARPSICHORD",
@@ -4261,7 +4261,7 @@
  },
  {
   "id": "handel-aylesford-12",
-  "title": "Menuet in D major",
+  "title": "Minuet in D major (Menuet in D major)",
   "composer": "George Frideric Handel",
   "year": "1720",
   "family": "HARPSICHORD",
@@ -4301,7 +4301,7 @@
  },
  {
   "id": "handel-aylesford-14",
-  "title": "Menuet in F major",
+  "title": "Minuet in F major (Menuet in F major)",
   "composer": "George Frideric Handel",
   "year": "1720",
   "family": "HARPSICHORD",
@@ -4461,7 +4461,7 @@
  },
  {
   "id": "clementi-op42-07",
-  "title": "Lesson 7: Gavotta in C major",
+  "title": "Lesson 7: Gavotte in C major (Gavotta in C major)",
   "composer": "Arcangelo Corelli",
   "year": "1801",
   "family": "PIANO CLASSICAL",
@@ -4521,7 +4521,7 @@
  },
  {
   "id": "clementi-op42-10",
-  "title": "Lesson 10: Sarabanda in F major",
+  "title": "Lesson 10: Sarabande in F major (Sarabanda in F major)",
   "composer": "Arcangelo Corelli",
   "year": "1801",
   "family": "PIANO CLASSICAL",
@@ -4581,7 +4581,7 @@
  },
  {
   "id": "clementi-op42-18",
-  "title": "Lesson 18: Ah! vous dirai-je, maman",
+  "title": "Lesson 18: Ah, Mother, Shall I Tell You? (Ah! vous dirai-je, maman)",
   "composer": "Traditional",
   "year": "1801",
   "family": "PIANO CLASSICAL",
@@ -4601,7 +4601,7 @@
  },
  {
   "id": "clementi-op42-19",
-  "title": "Lesson 19: Triste raison",
+  "title": "Lesson 19: Sad Reason (Triste raison)",
   "composer": "Traditional",
   "year": "1801",
   "family": "PIANO CLASSICAL",
@@ -4701,7 +4701,7 @@
  },
  {
   "id": "clementi-op42-36",
-  "title": "Lesson 36: Gavotta in D major",
+  "title": "Lesson 36: Gavotte in D major (Gavotta in D major)",
   "composer": "Arcangelo Corelli",
   "year": "1801",
   "family": "PIANO CLASSICAL",

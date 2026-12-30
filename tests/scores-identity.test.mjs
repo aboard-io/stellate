@@ -460,3 +460,14 @@ test('public checks use the original credit, tags, and embedded title', t => {
   for (const [i] of data.entries()) assert.equal(pub.getSpl('p'+i),null);
   assert.ok(all.summary().counts.available > 0);
 });
+
+test('composer aliases in three scripts resolve to the credited names', async t => {
+  const { row } = library(t, [
+    ['cjk1', 'Wiegenlied', 'ブラームス'],
+    ['cjk2', 'Fugue', '巴赫'],
+    ['hangul1', 'Nocturne', '쇼팽'],
+  ]);
+  assert.equal(row('cjk1').composer, 'Johannes Brahms');
+  assert.equal(row('cjk2').composer, 'Johann Sebastian Bach');
+  assert.equal(row('hangul1').composer, 'Frédéric Chopin');
+});

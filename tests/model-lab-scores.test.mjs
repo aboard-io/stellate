@@ -17,7 +17,7 @@ let count = 0, parts = 0, verified = 0, player;
 for (const { id, tracks, edition } of scores) {
   if (only.size && !only.has(id)) continue;
   const source = readFileSync(new URL('ui/spl/scores/' + id + '.spl', root), 'utf8');
-  if (!source.includes('instrument: {family: "model"')) continue;
+  if (!/instrument:\s*\{\s*family:\s*"(?:model|drums)"/.test(source)) continue;
   await C.exec('song.init', {}, { confirmed: true });
   H.frames(1);
   Doc.begin();

@@ -11,7 +11,7 @@ song.name value="ONE NOTE"
 song.bpm value=88
 track.select track=2
 track.rename track=2 value="PLUCK"
-preset.load for="patch" name="Harpsichord, model" track=2
+preset.load for="patch" name="Synth pluck" track=2
 phrase.put track=2 bar=1 text="c4 ~ ~ ~"
 say "Tap along with the pluck. Count four beats before it comes back."
 # @try note.edit note=0 pitch=67

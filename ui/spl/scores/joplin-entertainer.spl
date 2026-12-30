@@ -10,19 +10,25 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "THE ENTERTAINER", bpm: 76, scale: "MAJOR", id: "score-joplin-entertainer", meter: {"num": 2, den: 4},
-  mix: {glue: 30, tape: 20},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
+  name: "THE ENTERTAINER", bpm: 76, scale: "MAJOR", prog: {text: "C G C7 F C C G7 C", bars: 2},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          mix: 100, "type": "VERBLAB",
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
   ],
-  prog: {text: "C G C7 F C C G7 C", bars: 2},
+  id: "score-joplin-entertainer", meter: {"num": 2, den: 4}, mix: {glue: 30, tape: 20},
   play: {
     amount: 50,
     phrases: [
@@ -214,30 +220,28 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4},  # BARS 1-8
-  {scene: "s2", bars: 4},  # BARS 9-16
-  {scene: "s3", bars: 4},  # BARS 17-24
-  {scene: "s2", bars: 4},  # BARS 9-16
-  {scene: "s4", bars: 4},  # BARS 33-40
-  {scene: "s5", bars: 4},  # BARS 41-48
-  {scene: "s6", bars: 4},  # BARS 49-56
-  {scene: "s5", bars: 4},  # BARS 41-48
-  {scene: "s7", bars: 4},  # BARS 65-72
-  {scene: "s2", bars: 4},  # BARS 9-16
-  {scene: "s8", bars: 4},  # BARS 81-88
-  {scene: "s9", bars: 4},  # BARS 89-96
-  {scene: "s10", bars: 4},  # BARS 97-104
-  {scene: "s9", bars: 4},  # BARS 89-96
-  {scene: "s11", bars: 4},  # BARS 113-120
-  {scene: "s12", bars: 4},  # BARS 121-128
-  {scene: "s13", bars: 4},  # BARS 129-136
-  {scene: "s14", bars: 8},  # BARS 137-152
+  {scene: "s1", bars: 4}, # BARS 1-8
+  {scene: "s2", bars: 4}, # BARS 9-16
+  {scene: "s3", bars: 4}, # BARS 17-24
+  {scene: "s2", bars: 4}, # BARS 9-16
+  {scene: "s4", bars: 4}, # BARS 33-40
+  {scene: "s5", bars: 4}, # BARS 41-48
+  {scene: "s6", bars: 4}, # BARS 49-56
+  {scene: "s5", bars: 4}, # BARS 41-48
+  {scene: "s7", bars: 4}, # BARS 65-72
+  {scene: "s2", bars: 4}, # BARS 9-16
+  {scene: "s8", bars: 4}, # BARS 81-88
+  {scene: "s9", bars: 4}, # BARS 89-96
+  {scene: "s10", bars: 4}, # BARS 97-104
+  {scene: "s9", bars: 4}, # BARS 89-96
+  {scene: "s11", bars: 4}, # BARS 113-120
+  {scene: "s12", bars: 4}, # BARS 121-128
+  {scene: "s13", bars: 4}, # BARS 129-136
+  {scene: "s14", bars: 8}, # BARS 137-152
 ]
 
 # ---- 1 RIGHT HAND
-let right_hand = {
-  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [0, 0, 14], follow: "OFF",
-}
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [14], follow: "OFF"}
 right_hand.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "D5", 1, 92], [0, "D6", 1, 92], [1, "E5", 1, 92], [1, "E6", 1, 92], [2, "C5", 1, 92], [2, "C6", 1, 92],
@@ -421,7 +425,8 @@ right_hand.patterns = [
     [54, "D5", 2, 92], [54, "F5", 2, 92], [54, "A5", 2, 92], [56, "D5", 7, 92], [56, "G5", 7, 92],
     [56, "A#5", 7, 92], [58, "G4", 1, 92], [59, "F#4", 1, 92], [60, "G4", 1, 92], [61, "A4", 1, 92],
     [62, "A#4", 2, 92], [63, "G5", 1, 92],
-  ]},
+  ],
+   lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(11, 94) + list(3, 79) + list(50, 94)}]},
   {name: "113-120", "len": 64, notes: [
     [0, "D5", 2, 92], [2, "G5", 1, 92], [3, "D5", 2, 92], [5, "G5", 1, 92], [6, "D5", 2, 92], [8, "C5", 4, 92],
     [12, "G#4", 3, 124], [12, "B4", 3, 124], [12, "F5", 3, 124], [15, "F5", 1, 96],
@@ -435,7 +440,8 @@ right_hand.patterns = [
     [48, "F#4", 2, 92], [48, "A4", 2, 92], [50, "F#4", 2, 92], [50, "C5", 2, 92], [52, "F4", 1, 92],
     [52, "E5", 1, 92], [53, "F4", 2, 92], [53, "D5", 2, 92], [55, "E4", 5, 92], [55, "C5", 5, 92],
     [60, "C5", 2, 92], [60, "E5", 2, 92], [60, "G5", 2, 92], [60, "C6", 2, 92],
-  ]},
+  ],
+   lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(11, 94) + list(3, 84) + list(50, 94)}]},
   {name: "121-128", "len": 64, notes: [
     [0, "D4", 2, 92], [0, "F4", 2, 92], [2, "C#4", 1, 92], [2, "E4", 1, 92], [3, "D4", 2, 92], [3, "F4", 2, 92],
     [5, "C#4", 1, 92], [5, "E4", 1, 92], [6, "D4", 2, 92], [6, "F4", 2, 92], [9, "A4", 1, 92],
@@ -768,15 +774,10 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "Upright piano, model", "filter": 0, gain: 3.73, slop: 0,
-  ops: [
-    {
-      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  name: "Upright piano, model", "filter": 0, gain: 3.73, slop: 0, player: 50, handling: 20,
+  instrument: {family: "model", id: "upright-piano", controls: {
+    hammer: 64, strike: 64, stiffness: 64, ring: 50, spread: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

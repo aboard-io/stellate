@@ -1,40 +1,4 @@
-circuit:diffuser
-circuit:diode-wdf
-circuit:duck
-circuit:echo
-circuit:float-delay
-circuit:folder
-circuit:folder-2x
-circuit:fuzz-2x
-circuit:half-squash
-circuit:key-swell
-circuit:line-enhancer
-circuit:look-comp
-circuit:lowpass
-circuit:magnetic-tape
-circuit:mid-side
-circuit:one-cell
-circuit:ota-filter
-circuit:patch-auto-wah
-circuit:patch-bass-split
-circuit:patch-cab-sim
-circuit:patch-dirt-box
-circuit:patch-fdn-4
-circuit:patch-isolator
-circuit:patch-orbit
-circuit:patch-ring-mod
-circuit:patch-spectral-blur
-circuit:patch-spectral-freeze
-circuit:patch-steep-band
-circuit:patch-tape-delay
-circuit:patch-tremolo
-circuit:pitch-ring
-circuit:pump
-circuit:smoother
 circuit:string
-circuit:thick-bass
-circuit:zdf-filter
-circuit:zdf-ladder
 drum:CLUB CLAP
 drum:CLUB CLOSED
 drum:CLUB KICK
@@ -45,57 +9,11 @@ drum:CLUB TOM
 drum:CRASH
 drum:RIDE
 effect:ADVANCE NOTICE
-effect:AMP
-effect:AUTOPAN
-effect:BBD
-effect:CAMSHAFT
-effect:CHOPPER
-effect:CLOUD
-effect:CONVOLVER
-effect:DE-ESSER
-effect:DIODE CLIP
-effect:DOUBLER
-effect:DRIVE
-effect:ECHO
-effect:ENSEMBLE
-effect:EXCITER
-effect:FILTER
-effect:FIR ECHO
-effect:FORMANT
-effect:FREQ SHIFT
-effect:FURNACE
-effect:GATED
-effect:GRANULAR
-effect:HALL
-effect:HALL 16
+effect:BEATLAB
 effect:LAUGH TRACK
-effect:LIMITER
-effect:LO-FI
-effect:MAIL ECHO
-effect:MORTAR
-effect:MULTIBAND
-effect:NOISE GATE
-effect:PHASER
-effect:PING-PONG
-effect:PING-PONG II
-effect:REVERSE
-effect:ROOM
-effect:ROTARY
-effect:SAWMILL
-effect:SHIMMER
-effect:SHOEBOX
-effect:SPACE
-effect:SPONSOR DUCK
-effect:SURGICAL EQ
-effect:TANK
-effect:TAPE
-effect:TRANCE GATE
-effect:TRANSIENT
-effect:TREMOLO
-effect:VHS
-effect:VINYL
+effect:LOOPLAB
+effect:PITCHLAB
 effect:WEATHER
-effect:WIDER
 filter:ACID 24
 filter:BAND
 filter:BAND 24
@@ -114,8 +32,10 @@ filter:FM CUT
 filter:FOLD 24
 filter:HIGH
 filter:HIGH 24
+filter:LADDER 24
 filter:LED 12
 filter:LOW 12
+filter:LOW 24
 filter:LOW 6
 filter:LPG
 filter:MULTI 12
@@ -151,6 +71,7 @@ op:BUILT.PREPARED
 op:BUILT.REED PIPE
 op:BUILT.SAXOFLUTE
 op:BUILT.SLAP TUBE
+op:BUILT.STRUCK
 op:BUILT.TROMBORGAN
 op:BUILT.WIND HARP
 op:CHAOS.BOOMERANG
@@ -251,12 +172,12 @@ op:SPLICE.SINE
 op:SPLICE.SQUARE
 op:SPLICE.TRIANGLE
 op:STRUCK.CELESTA
-op:STRUCK.CLAVINET
+op:STRUCK.CLAV
 op:STRUCK.CROTALES
 op:STRUCK.GLOCK
 op:STRUCK.GRAND
 op:STRUCK.MUSIC BOX
-op:STRUCK.PIANET
+op:STRUCK.PLUCKED REED
 op:STRUCK.REED
 op:STRUCK.STAGE GRAND
 op:STRUCK.UPRIGHT
@@ -305,54 +226,198 @@ rack:boom
 rack:club
 rack:dronelab
 rack:eightyfive
-rack:fourthhand
+rack:machinebuilder
 rack:orrery
 rack:sextant
 rack:silverfish
 rack:wavecube
+thing:accordion
+thing:agogo
 thing:airbed
+thing:alto-sax
 thing:anvil
+thing:applause-hands
+thing:automaton
 thing:axe
+thing:baffle
+thing:bagpipe
+thing:bagpipe-trumpet
 thing:ball
+thing:bandoneon
+thing:banjo
+thing:baritone
+thing:baritone-sax
+thing:bass-clarinet
+thing:bass-viol
+thing:bassoon
+thing:bird
+thing:blast-barrel
+thing:blown-bottle
+thing:bongo
 thing:boot
 thing:bow
+thing:bowed-cello
+thing:breath-mouth
 thing:cam
+thing:camera
+thing:celesta
 thing:cello
 thing:chimes
+thing:choristers
 thing:clarinet
+thing:clav
 thing:clavinet
+thing:closed-hat
+thing:cloth
 thing:cog
 thing:comb
+thing:concert-vibraphone
+thing:conch
+thing:conga
+thing:contrabassoon
+thing:cornett
+thing:cowbell
+thing:crash
+thing:crotales
+thing:desk
+thing:dhol
+thing:double-bass
+thing:drumgrid
+thing:dulcimer
+thing:electric-grand
+thing:electric-guitar
+thing:english-horn
+thing:erhu
 thing:fan
+thing:fiddle
+thing:finger-bass
 thing:fingers
+thing:floor-tom
+thing:flugelhorn
+thing:flute
 thing:flywheel
 thing:foot
+thing:fret-hand
+thing:fretless-bass
 thing:geneva
+thing:giant
+thing:glasswheel
+thing:glitch
+thing:glockenspiel
+thing:gong-ageng
 thing:guitar
+thing:harmonica
+thing:harmonium
 thing:harp
+thing:harpsichord
+thing:helicopter
+thing:horn
+thing:jazz-kick
+thing:jazz-ride
+thing:jazz-snare
+thing:kaleidoscope
+thing:kalimba
+thing:kendang
+thing:kettle
 thing:kick
+thing:koto
+thing:lens
+thing:looper
+thing:machine
 thing:mainspring
 thing:mallets
+thing:mandolin
 thing:marbles
 thing:marimba
+thing:melodic-tom
+thing:mirror
+thing:monitor
+thing:mridangam
+thing:music-box
+thing:muted-trumpet
 thing:needleplate
+thing:nylon-guitar
+thing:oboe
+thing:ocarina
+thing:open-hat
+thing:open-piano
+thing:orchestra-box
+thing:oud
+thing:overdriven-guitar
+thing:paired-disc
+thing:pan-pipes
+thing:pane
 thing:paper
+thing:pedal-harp
 thing:pegwheel
 thing:pendulum
 thing:piano
+thing:piccolo
 thing:picks
+thing:pipe-organ
 thing:pipes
+thing:plate
+thing:plucked-cello
+thing:prism
+thing:projector
 thing:quills
+thing:rack
+thing:recorder
+thing:reed-piano
+thing:robot
+thing:room-kick
+thing:room-snare
+thing:sarangi
+thing:saron
 thing:saxophone
+thing:scope
+thing:screen
+thing:shakuhachi
+thing:shamisen
+thing:shehnai
+thing:singer
 thing:singwheel
+thing:sitar
 thing:slide
 thing:snare
+thing:soprano-sax
+thing:speaker
 thing:springdrum
+thing:steel-guitar
+thing:steel-marimba
+thing:steel-pan
 thing:stepgears
+thing:stepseq
 thing:sticks
+thing:surdo
+thing:synth
+thing:tabla
+thing:taiko
+thing:tambourine
 thing:tape
+thing:tapper
+thing:telephone
+thing:tenor-sax
+thing:tenor-trombone
 thing:the-drop
+thing:timbales
+thing:tine-piano
+thing:tonewheel-organ
 thing:tongues
 thing:trombone
+thing:trumpet
+thing:tuba
+thing:tubular-bells
 thing:tuner
+thing:twelve-string
+thing:ukulele
+thing:upright-bass
+thing:upright-piano
 thing:vibraphone
+thing:videosynth
+thing:viola
+thing:violin
+thing:whistle
+thing:wood-hoop-snare
+thing:woodblock
+thing:xylophone

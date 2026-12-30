@@ -1071,7 +1071,7 @@ function face(options) {
     const lines = draft.split('\n');
     const note = String(problem?.message ?? problem);
     const number = /^SPL line (\d+)/.exec(note);
-    const key = /^(?:Initial state disagrees with default|Missing control|Unknown control): (.+)$/.exec(note)?.[1]
+    const key = /^(?:Initial state disagrees with default|Missing control|Unknown control): (.+?)\.?$/.exec(note)?.[1]
       ?? spec.controls.find(c => note.startsWith(c.key + ' '))?.key;
     const stateLine = lines.findIndex(line => line.includes('instrument_state'));
     let row = number ? +number[1] - 1 : -1;
@@ -1168,6 +1168,7 @@ function face(options) {
   }
   const modes = selector('view', ['play', 'edit', 'spl'].map(key => [key, key]), state.mode, 'mode', mode => {
     state.mode = mode;
+    body.scrollTop = 0;
     show();
   });
   const touch = selector('touch', touches, state.velocity, 'vel', velocity => { state.velocity = velocity; });
@@ -1201,7 +1202,7 @@ function face(options) {
       h('header', { class: 'ff-head' },
         h('button', { type: 'button', class: 'pl-b pl-q ml-back', 'aria-label': text('close'), onclick: options.close },
           h('span', { class: 'ff-back', 'aria-hidden': 'true' })),
-        h('div', { class: 'ml-identity' }, h('span', { class: 'ff-icon' }, icon(grand ? 'keys' : 'audio', 23)),
+        h('div', { class: 'ml-identity' }, h('span', { class: 'ff-icon', 'aria-hidden': 'true' }, icon(grand ? 'keys' : 'audio', 23)),
           h('h2', null, text('title')), h('span', { class: 'ml-name' }, name)),
         button('pl-b pl-q ml-reset', reset, icon('undo', 18), text('reset')), modes),
       h('footer', { class: 'ml-listen' }, h('span', null, text('touch')), touch,
@@ -1218,13 +1219,12 @@ function face(options) {
     sliders.clear();
     closeUp = null;
     message.textContent = '';
-    body.scrollTop = 0;
     el.dataset.view = state.mode;
     tabs.hidden = state.mode !== 'edit';
     mark(tabs, 'part', state.section);
     figure.querySelector('.ml-pointer')?.remove();
     if (state.mode === 'edit') {
-      if (!lesson.parentElement) view.replaceChildren(lesson, tabs, detail, picture);
+      if (!lesson.parentElement || view.firstElementChild !== picture) view.replaceChildren(picture, lesson, tabs, detail);
       if (part.point) figure.append(pointer(part, color, title));
       closeUp = mechanism(options, part, state.section, adjust, format, keyboard);
       closeUp.draw(values);

@@ -32,7 +32,7 @@ let makers = {
 }
 
 let tree = [
-  {shelf: "Instruments", kinds: ["patches", "programs", "models", "gm", "drones", "waves"], families: [
+  {shelf: "Instruments", kinds: ["patches", "programs", "gm", "drones", "waves"], families: [
     {name: "Wave cubes", icon: "wave", glyph: "T_TABLE", phrase: "chord", home: 60, groups: ["Analog", "Organ", "Piano", "Vowels", "Digital", "FM", "Harmonics", "Noise", "Guitar", "Bass", "Winds", "Brass", "Strings", "Bells", "Recordings"]},
     {name: "Init", icon: "init", glyph: "init", phrase: "note", home: 60, groups: ["Init"]},
     {name: "Keys", icon: "keys", glyph: "piano", phrase: "chord", home: 60,
