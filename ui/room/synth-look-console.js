@@ -22,7 +22,6 @@ function shapes(K) {
       [-.46,.55],[0,.49],[.46,.55],[.77,.72],[1.06,.74],[1.22,.62],[1.22,0]],.055),
     cheek: A.extrusion(2, [[-45,64],[-45,105],[-35,105],[-30,85],
       [34,75],[44,75],[44,64]],.31),
-    videoCheek: A.extrusion(2, [[-37,64],[-37,106],[-29,106],[33,76],[38,76],[38,64]],.28),
     rail: A.extrusion(1, [[-5,-4],[-5,-.3],[-4,.6],[-2,1],[2,1],
       [4,.5],[5,-.7],[5,-3],[4,-4]],.08)
   };
@@ -77,24 +76,19 @@ function sequencer(P) {
     for (let j=0;j<4;j++) pad(P,nickel,16*j-24,.175,-15.3,14.8,.09);
   });
 }
-function videoStand(P,w,pose) {
-  block(P,dark,0,67,-1,w-4,7,70);
-  P.in(pose, () => block(P,steel,0,-3.6,0,w-4,7,67));
-  // Compact console-height top crest / bridge (y = 100..105.5 cm)
-  block(P,dark,0,102.5,-33.5,w-3,6,6.5);
-  block(P,steel,0,105.6,-33.5,w-3,.7,6.5,'lacquer',false,.06);
+// The video panel stands upright at z=17, with a screen above its controls.
+function videoStand(P) {
+  block(P,steel,0,78,-4,64,150,41);
+  block(P,ink,0,3,1.4,61,6,55,'rubber',true);
   for (const s of [-1,1]) {
-    part(P,'videoCheek','walnut',wood,s*(w/2-1),0,0,1);
-    const x = s*(w/2-9);
-    block(P,steel,x,34,0,6.8,61,18,'metal',true);
-    block(P,dark,x,34,9,5.4,58,.9);
-    block(P,dark,x,3,0,7.2,4,58,'rubber',true);
-    block(P,nickel,x,5,0,6.8,.45,56,'metal');
-    for (const t of [-1,1]) block(P,ink,x,.65,t*25,6.4,1.3,5.5);
+    block(P,wood,31.5*s,78,-2,3,151,48,'walnut');
+    block(P,nickel,29.5*s,78,17,1,150,2,'aluminium');
+    for (const y of [23,105]) {
+      for (const d of [-6,6]) block(P,ink,s*31,y+d,21,2,2,6,'metal',true);
+      block(P,steel,s*31,y,24,1.7,13.7,1.7,'metal',true);
+    }
   }
-  block(P,dark,0,65,-8,w-20,4.5,4.5);
-  part(P,'rail','rubber',dark,0,74,34.5,[w-4,1,1]);
-  block(P,nickel,0,73,30.2,w-4,1.6,.6,'aluminium');
+  block(P,dark,0,78,16,60,150,2);
 }
 function knob(P,q) {
   const { x,z,r } = q, turn = (q.max === q.min ? 0 : fraction(q) - .5)*4.85;
@@ -388,7 +382,7 @@ function make(p) {
       // Mark raised lettering for the same treatment as printed faces.
       P.part(face.id,opts ? 'lacquer' : 'enamel',colour,opts || {how:[0,0,-1]});
     }
-    if (seq) sequencer(P); else if (video) videoStand(P,w,p.pose); else frame(P,w);
+    if (seq) sequencer(P); else if (video) videoStand(P); else frame(P,w);
     const pedal = p.controls.find(q=>q.pedal);
     if (pedal) {
       // The same switch is reachable on the lip when framed close.
