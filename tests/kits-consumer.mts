@@ -27,7 +27,7 @@ import { createAudioEngine, createMockHost } from 'stellate88/audio-kit';
 import { parsePlayableDoc } from 'stellate88/doc-kit';
 import { createInstrument } from 'stellate88/instrument-kit';
 
-// 1. Positive usage across all 25 kits + generics inferred without explicit type arguments
+// 1. Positive usage across all 26 kits + generics inferred without explicit type arguments
 const notes = [{ s: 0, n: MusicKit.nameToMidi('Eb4'), l: 1, color: 'blue' }];
 const shifted = transposeNotes(notes, 1);
 const firstNote = shifted[0];
@@ -297,3 +297,7 @@ async function exampleShell(host: HTMLElement) {
   shell.dispose();
 }
 void exampleShell;
+
+import {interpret} from 'stellate88/performer-kit';
+const takePitch: number = interpret([{n:65,s:0,l:1}], [{shift:0,gain:0,hold:1}])[0]!.n;
+void takePitch;
