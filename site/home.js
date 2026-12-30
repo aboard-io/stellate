@@ -1,6 +1,40 @@
 siteReady.then(() => {
 const film = document.querySelector('video');
 const poster = document.querySelector('.poster');
+const listen = document.querySelector('.listen');
+const audio = listen.querySelector('audio');
+const message = listen.querySelector('[role=status]');
+const clips = [...listen.querySelectorAll('[data-audio]')];
+let playing;
+function indicate(clip) {
+  playing = clip;
+  for (const button of clips) {
+    button.setAttribute('aria-pressed', String(button===clip));
+    button.querySelector('use').setAttribute('href', button===clip?'#pause':'#play');
+  }
+}
+function stopClip() {
+  audio.pause();
+  indicate(null);
+}
+for (const button of clips) button.onclick = async () => {
+  message.textContent = '';
+  if (button===playing) return stopClip();
+  film.pause();
+  audio.src = 'media/listen/'+button.dataset.audio+'.m4a';
+  indicate(button);
+  try { await audio.play(); }
+  catch (error) {
+    if (button!==playing || error.name==='AbortError') return;
+    stopClip();
+    message.textContent = siteText('site-listen-error');
+  }
+};
+audio.onended = stopClip;
+audio.onpause = () => { if (audio.paused) indicate(null); };
+film.addEventListener('play',stopClip);
+window.addEventListener('pagehide',stopClip);
+listen.hidden = false;
 poster.hidden = false;
 film.controls = false;
 function watch() {
@@ -31,19 +65,45 @@ document.addEventListener('keydown', event => {
 const picker = document.querySelector('.picker');
 const shot = document.querySelector('.shot img');
 const viewer = document.querySelector('dialog');
-for (const button of picker.children) {
-  button.onclick = () => {
-    picker.querySelector('[aria-pressed=true]').setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-pressed', 'true');
-    shot.src = 'media/' + button.dataset.shot + '.webp';
-    shot.alt = siteText('site-shot-alt',{name:button.firstChild.textContent});
-  };
+const tourLink = document.querySelector('.tour-open');
+const switcher = document.querySelector('.switcher');
+const tourSelect = switcher.querySelector('select');
+const views = [...picker.children];
+for (const view of views) tourSelect.add(new Option(view.firstChild.textContent.trim()));
+tourSelect.onchange = () => choose(views[tourSelect.selectedIndex]);
+function step(by) { choose(views[(tourSelect.selectedIndex+by+views.length)%views.length]); }
+switcher.firstElementChild.onclick = () => step(-1);
+switcher.lastElementChild.onclick = () => step(1);
+function choose(button) {
+  tourSelect.selectedIndex = views.indexOf(button);
+  picker.querySelector('[aria-pressed=true]').setAttribute('aria-pressed', 'false');
+  button.setAttribute('aria-pressed', 'true');
+  const name = button.firstChild.textContent.trim();
+  shot.src = 'media/' + button.dataset.shot + '.webp';
+  shot.alt = siteText('site-shot-alt',{name});
+  document.querySelector('.tour-detail p').textContent = button.querySelector('span').textContent;
+  const dest = button.dataset.open;
+  tourLink.href = dest.startsWith('daw/#') ? siteApp(dest.slice(4)) : dest;
+  tourLink.textContent = siteText('site-tour',{name});
 }
+for (const button of picker.children) button.onclick = () => choose(button);
+choose(picker.querySelector('[aria-pressed=true]'));
+const pane = viewer.querySelector('.zoom-pane');
+const magnify = viewer.querySelector('.magnify');
+function zoom(on) {
+  magnify.setAttribute('aria-pressed',String(on));
+  pane.classList.toggle('zoomed',on);
+  pane.scrollLeft = (pane.scrollWidth-pane.clientWidth)/2;
+  pane.scrollTop = (pane.scrollHeight-pane.clientHeight)/2;
+}
+magnify.onclick = () => zoom(!pane.classList.contains('zoomed'));
+pane.onclick = magnify.onclick;
 shot.parentElement.onclick = () => {
   const image = viewer.querySelector('img');
   image.alt = shot.alt;
   image.src = shot.src;
   viewer.showModal();
+  image.decode().then(()=>zoom(innerWidth<760)).catch(()=>zoom(false));
 };
 viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
 
@@ -62,12 +122,19 @@ for (const chapter of cues.querySelectorAll('button')) {
 const tryLink = cues.querySelector('.try');
 tryLink.addEventListener('click',()=>film.pause());
 const chapters = [...cues.querySelectorAll('[data-time]')];
+const chapterSelect = cues.querySelector('select');
+chapterSelect.add(new Option('—',''));
+for (const chapter of chapters) chapterSelect.add(new Option(chapter.textContent,chapter.dataset.time));
+chapterSelect.onchange = () => {
+  if (chapterSelect.value) jump(chapterSelect.value);
+};
 let active;
 function showChapter() {
   const current = poster.hidden && chapters.findLast(b => Number(b.dataset.time) <= film.currentTime);
   if (current === active) return;
   if (active) active.removeAttribute('aria-current');
   tryLink.hidden = !current;
+  chapterSelect.value = current ? current.dataset.time : '';
   if (current) {
     current.setAttribute('aria-current','time');
     const path = current.dataset.try;
@@ -175,7 +242,7 @@ showMore.onclick = () => {
 };
 expand.onclick = () => {
   const open = groups.some(({ group }) => !group.hidden && !group.open);
-  if (open) { full = true; filterRacks(); }
+  if (open && !rackSearch.value.trim()) { full = true; filterRacks(); }
   for (const { group } of groups) group.open = open && !group.hidden;
   updateExpand();
 };

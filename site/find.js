@@ -31,14 +31,17 @@ function restore() {
   update();
 }
 function filter() {
-  if (filters.getBoundingClientRect().top<=0) window.scrollTo(0,filters.offsetTop);
+  // The sticky element's own offset moves with the viewport. Anchor to the preceding section.
+  const top = filters.previousElementSibling.getBoundingClientRect().bottom;
+  const mast = document.querySelector('.mast').offsetHeight;
+  if (top < mast) window.scrollBy(0,top-mast);
   update();
 }
 search.oninput = category.onchange = filter;
 filters.querySelector('button').onclick = ()=>{
   search.value = category.value = '';
+  search.focus({preventScroll:true});
   filter();
-  search.focus();
 };
 document.querySelectorAll('a[href="#top"]').forEach(link=>link.onclick = event=>{
   event.preventDefault();

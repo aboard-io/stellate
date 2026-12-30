@@ -24,10 +24,33 @@ try {
     await page.waitForFunction(()=>document.querySelector('video').duration>0);
     assert(cues.at(-1)<await page.locator('video').evaluate(v=>v.duration));
   }
+  const sounds = page.locator('[data-audio]');
+  assert.equal(await sounds.count(),4);
+  if (await page.locator('audio').evaluate(a=>a.canPlayType('audio/mp4; codecs="mp4a.40.2"'))) {
+    for (const button of await sounds.all()) {
+      await button.click();
+      await page.waitForFunction(()=>document.querySelector('audio').currentTime>0);
+      assert.equal(await page.locator('[data-audio][aria-pressed=true]').count(),1);
+    }
+  }
   await page.locator('.chapters button[data-try="#code"]').click();
   await page.locator('.try[href="#code"]').waitFor();
+  assert(await page.locator('audio').evaluate(a=>a.paused));
   await page.locator('.try').click();
   assert(await page.locator('video').evaluate(v=>v.paused));
+  await page.setViewportSize({width:375,height:720});
+  await page.locator('.find-toggle').click();
+  assert.equal(await page.locator('.shortcuts a:visible').count(),9);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.shortcuts a:visible').count(),0);
+  await page.locator('.switcher select').selectOption({index:4});
+  assert.match(await page.locator('.tour-open').getAttribute('href'),/room\/trio-room/);
+  await page.locator('.shot').click();
+  await page.waitForSelector('dialog[open] .zoomed');
+  assert(await page.locator('.zoom-pane').evaluate(e=>e.scrollWidth>e.clientWidth));
+  await page.keyboard.press('Escape');
+  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  await page.setViewportSize({width:1280,height:720});
   const racks = await page.locator('#rack-list a').evaluateAll(links=>links.map(a=>a.href));
   assert(racks.length && racks.every(h=>h.startsWith(locationOf('rack:'))));
   function locationOf(id) {return origin+'daw/#'+id;}
@@ -62,6 +85,9 @@ try {
     assert(await page.locator('.result:visible').count());
   }
   await page.goto(origin+'find-instrument.html');
+  await page.evaluate(()=>scrollTo(0,2200));
+  await page.locator('.filters input').fill('piano');
+  assert(await page.evaluate(()=>document.querySelector('.result:not([hidden])').getBoundingClientRect().top>=document.querySelector('.filters').getBoundingClientRect().bottom-1));
   const piano = page.locator('[data-address="gm:acoustic-grand"]');
   const copy = await piano.locator('p').innerText();
   assert.equal(await piano.evaluate(a=>a.href),locationOf('gm:acoustic-grand'));

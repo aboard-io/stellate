@@ -25,6 +25,9 @@ site-sounds = { $count ->
     }
 site-copy-ok = Copied. Paste into Script.
 site-copy-manual = Select the code and copy it.
+site-tour = Try { $name } ↗
+site-listen-error = This preview couldn’t play. Try the film below.
+site-lan = This preview opens the studio at 3.stellate.app for secure audio.
 `
 ];
 if (typeof module !== 'undefined' && module.exports) module.exports = files;

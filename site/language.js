@@ -1,7 +1,10 @@
 // Keep English in the static HTML. The app's Fluent runtime loads only the chosen language.
 const siteText = S88L10n.t;
+// AudioWorklet needs a secure context. Only private LAN previews use the hosted studio.
+const lanPreview = !window.isSecureContext && location.protocol === 'http:' &&
+  /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 function siteApp(hash) {
-  const dest = new URL('daw/',location.protocol==='file:'?'https://stellate.app/':location.href);
+  const dest = lanPreview ? new URL('https://3.stellate.app/') : new URL('daw/',location.protocol==='file:'?'https://stellate.app/':location.href);
   dest.hash=hash;
   if (S88L10n.lang()!=='en') dest.searchParams.set('lang',S88L10n.lang());
   return dest.href;
@@ -60,7 +63,7 @@ const siteReady = S88L10n.ready().then(() => {
   words('[data-shot] span',el=>'caption-'+el.parentElement.dataset.shot);
   const features = ['write','design','machine','record','video','learn'];
   words('.features h3',(_,i)=>'feature-'+features[i]);
-  words('.features li',(_,i)=>'feature-copy-'+features[i]);
+  words('.features li a',(_,i)=>'feature-copy-'+features[i]);
   words('.platforms > *',(_,i)=>'platform-'+['web','vst','mac','ios'][i]);
   words('.platforms div small','pending');
   words('.platforms a small','browser');
@@ -93,6 +96,37 @@ const siteReady = S88L10n.ready().then(() => {
       if (text && !el.matches('.beat,.result img')) el.setAttribute(attr,translate(page+'-'+attr+'-'+i,text));
     });
   }
+  if (lanPreview) {
+    const note = document.createElement('p');
+    note.className = 'lan-note';
+    note.textContent = siteText('site-lan');
+    document.querySelector('.actions, .lead > div')?.after(note);
+    for (const link of all('a[href^="https://3.stellate.app/"]')) link.title = note.textContent;
+  }
+  const toggle = document.querySelector('.find-toggle');
+  const menu = document.querySelector('.menu');
+  const shortcuts = document.querySelector('.shortcuts');
+  document.querySelector('.mast .small').before(toggle);
+  toggle.hidden = false;
+  function closeFind() { toggle.setAttribute('aria-expanded','false'); }
+  toggle.onclick = () => {
+    menu?.setAttribute('aria-expanded','false');
+    const opening = toggle.getAttribute('aria-expanded')!=='true';
+    toggle.setAttribute('aria-expanded',String(opening));
+    if (opening) shortcuts.querySelector('a').focus({preventScroll:true});
+  };
+  document.addEventListener('click',e=>{
+    if (!toggle.contains(e.target)) closeFind();
+  });
+  document.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true') {
+      closeFind();
+      toggle.focus();
+    }
+  });
+  document.addEventListener('focusin',e=>{
+    if (!shortcuts.contains(e.target) && e.target!==toggle) closeFind();
+  });
   // Keep explicit previews (including pseudo-locales) when jumping between pages.
   const lang = new URLSearchParams(location.search).get('lang');
   if (lang) for (const a of all('a[href*=".html"]')) {

@@ -1,9 +1,27 @@
 // An orthographic camera on the Room's own instruments.
 siteReady.then(async () => {
   const stage = document.querySelector('.machine');
+  // Leave the still in place on constrained connections and for reduced motion.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (navigator.connection?.saveData || !window.DecompressionStream) return;
+  if (reduced.matches) await new Promise(resolve=>reduced.addEventListener('change', resolve, {once:true}));
+  await new Promise(resolve=>{
+    const observer = new IntersectionObserver(([entry])=>{
+      if (entry.isIntersecting) { observer.disconnect(); resolve(); }
+    });
+    observer.observe(stage);
+  });
   const canvas = stage.querySelector('canvas');
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!gl || !window.DecompressionStream) return;
+  if (!gl) return;
+  await new Promise((resolve,reject)=>{
+    const models = document.createElement('script');
+    models.src = 'models.js';
+    models.fetchPriority = 'low';
+    models.onload = resolve;
+    models.onerror = reject;
+    document.head.append(models);
+  });
   const zipped = Uint8Array.from(atob(roomModels.data), c => c.charCodeAt(0));
   const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
   const vertices = await new Response(stream).arrayBuffer();
@@ -82,7 +100,6 @@ siteReady.then(async () => {
       racks.append(img);
       return {img,x,y};
     });
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, time = 0, last = 0, request = 0;
   function ease(x) {const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)}
   function draw() {

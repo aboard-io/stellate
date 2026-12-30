@@ -31,7 +31,7 @@ for (const how of ['launch', 'launchPersistentContext']) {
 }
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 
-const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.mp4':'video/mp4', '.jpg':'image/jpeg', '.json':'application/json',
+const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp', '.mp4':'video/mp4', '.m4a':'audio/mp4', '.jpg':'image/jpeg', '.json':'application/json',
   '.wasm':'application/wasm', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png'};
 
 /** serve a folder on a free port; its address. The server never holds the script open. `change` may rewrite a file on

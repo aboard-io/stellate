@@ -13,6 +13,8 @@ node_modules/.bin/vite preview dist --outDir website --host 127.0.0.1 --port 811
 
 Open [the homepage](http://127.0.0.1:8110/) and [the studio](http://127.0.0.1:8110/daw/). The test opens every directory, filters the results, follows an instrument into the studio, compares its tooltip, reloads the app offline and checks that the homepage has no studio worker. The website build fails on stale directory or language assets. Use the combined preview for the shared Plain stylesheet and video chapter seeking. The media host must support HTTP byte ranges.
 
+For a phone preview on the same Wi-Fi, bind the preview to the Mac’s Wi-Fi address and open that address on the phone. The marketing pages, sound clips, film and SDK gallery run locally. The DAW needs a secure context for AudioWorklet. Links from private, plain-HTTP previews open the hosted studio at `https://3.stellate.app/`. That studio can be an earlier release and uses its own storage. Test changes to the bundled DAW on localhost or serve the preview with trusted HTTPS.
+
 ## Editing the content
 
 - Edit the homepage in `site/index.html`. The Find section and the fixed directory shortcuts are generated from the same page list. Change the page definitions, featured apps, synthesis examples, source links and category choices in `tools/site-find.mjs`. Regenerate the nine HTML files with `node tools/site-find.mjs`.
@@ -45,6 +47,8 @@ The tempo control on the homepage edits the starting value in the displayed SPL.
 `apps/gallery.mjs` supplies the app order. Each app’s manifest supplies the name and description for the homepage, app directory and standalone gallery. Put a matching screenshot in `site/media/apps/<id>.webp` at 870 × 600. Regenerate the cards with `node tools/site-find.mjs`. The examples use relative URLs under `/kits/` and `/ui/`, so publish the entire output.
 
 ## Media
+
+The four buttons under the hero play short, independent excerpts from the film mix. The files in `site/media/listen/` are stereo AAC in M4A containers. Serve them as `audio/mp4`. To recut them, take eight bars each from the piano, jazz, drum and bass, and music box sections starting at 2.52, 10.139, 21.568 and 59.663 seconds. Trim to 7.619 seconds and fade the edges. The page requests each excerpt on first play.
 
 The hero loops from the concert grand to a selection of distinct Room instruments and then the rack gallery. Regenerate the geometry with `node tools/site-instruments.mjs` and commit `site/models.js` when the instruments change. The animation reuses the rack directory previews and stops for reduced motion. The rainbow badge in `site/mark.svg` uses the eight bars of the original [app icon](../tools/icons/app.mjs).
 

@@ -121,7 +121,7 @@ const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const directory = pages.map(([key,title],i)=>`<a href="find-${key}.html"><small>0${i+1}</small>Find ${title}</a>`).join('\n');
 const labels = ['Effects','Beats','Synthesis','Voices','Instruments','Composition','Genres','Apps','Source'];
 const symbols = ['mixer','drum','curve','voice','keys','rows','audio','whole','link'];
-const shortcuts = current => '<div class="shortcuts wrap" role="group" aria-label="Find">'+pages.map(([key,title],i)=>{
+const shortcuts = current => '<button class="pl-b find-toggle" hidden aria-expanded="false" aria-controls="shortcuts" data-web="find-toggle">Find</button><div id="shortcuts" class="shortcuts wrap" role="group" aria-label="Find">'+pages.map(([key,title],i)=>{
   const icon = Reflect.get(globalThis,'S88Plain').ICONS[symbols[i]];
   return `<a class="pl-b" data-kind="${key}" href="find-${key}.html" title="Find ${title}"${key===current?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${labels[i]}</a>`;
 }).join('')+'</div>';
@@ -178,7 +178,7 @@ ${shortcuts(key)}
 <img src="media/${hero}.webp" alt="">
 </section>
 <div class="filters pl" hidden>
-<input type="search" placeholder="Search by name or keyword" aria-label="Search results">
+<input type="search" placeholder="Search" aria-label="Search results">
 <select aria-label="Category"><option value="">All categories</option>${groups.map(g=>'<option>'+esc(g)+'</option>').join('')}</select>
 <output aria-live="polite"></output><button class="pl-b" type="button">Reset</button>
 </div>
