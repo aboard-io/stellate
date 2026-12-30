@@ -39,13 +39,13 @@ async function initBars(nBars, num = 4, den = 4) {
   s.key = 2; s.scale = 'DORIAN';
   const prog = s.progs.find(q => q.id === sc.prog) || s.progs[0];
   sc.prog = prog.id;
-  prog.chords = [{ root: 'D', q: 'MIN7', beats: 4 }, { root: 'A#', q: 'MAJ7', beats: 4 }];
+  prog.chords = [{ root: 'D', q: 'M7', beats: 4 }, { root: 'A#', q: 'MAJ7', beats: 4 }];
   delete prog.home;
   // D F A C over D minor 7; the keys that sound as B flat, D, F and A over the next chord
   Object.assign(s.tracks[t], { follow: 'DEGREE', div: 1, patterns: [{ name: 'A', len: 32,
     notes: [0, 16].flatMap(at => (at ? [62, 66, 69, 73] : [62, 65, 69, 72]).map(n => ({ s: at, n, l: 16, v: 90 }))) }] });
   sc.pats[t] = 0;
-  Doc.load(s);
+  assert.ok(Doc.load(s));
   const real = M.song.tracks[t].patterns[0].notes.map(n => window.S88Lock.follow(M.song, M.song.tracks[t], n.s, n.n)).sort((a, b) => a - b);
   assert.deepEqual(real, [58, 62, 62, 65, 65, 69, 69, 72], 'the song itself: ' + real);
   const heard = window.S88Heard.table(M.song);
@@ -517,14 +517,44 @@ await check('Notation opens the written parts and mounts only nearby systems', a
     return savedFont;
   } };
   const room = { made: {}, need: noop };
+  /** @typedef {(k:number,x:number,y:number,x0?:number,y0?:number)=>void} Zoom */
+  /** @type {{by?:Zoom}} */
+  const hand = {};
+  /** @type {Map<number,()=>void>} */
+  const pending = new Map();
+  let token = 0, ms = 0;
+  const queue = (/** @type {()=>void} */ fn) => {
+    if (fn.name === 'tick') return 0;
+    pending.set(++token, fn);
+    return token;
+  };
+  const cancel = (/** @type {number} */ id) => pending.delete(id);
+  function advance() {
+    const [id, fn] = pending.entries().next().value ?? [];
+    assert.ok(id && fn);
+    pending.delete(id);
+    fn();
+  }
+  function rest() {
+    for (let i = 0; pending.size && i < 1000; ++i) advance();
+    assert.equal(pending.size, 0);
+  }
   const host = Object.assign(Object.create(window), {
     S88Rooms: room, S88Plain: { h, choice: () => h('div'), closeMenu: noop },
-    S88Pinch: { on: () => noop, keys: () => noop },
+    setTimeout: queue, clearTimeout: cancel,
+    S88Pinch: {
+      on(/** @type {object} */ _el, /** @type {{by:Zoom}} */ opts) {
+        hand.by = opts.by;
+        return noop;
+      },
+      keys: () => noop,
+    },
     addEventListener(/** @type {string} */ k, /** @type {()=>void} */ fn) { events[k]=fn; },
     removeEventListener(/** @type {string} */ k, /** @type {()=>void} */ fn) { if (events[k] === fn) delete events[k]; },
   });
   vm.runInNewContext(readFileSync(new URL('../ui/room-score.js', import.meta.url), 'utf8'), {
-    window: host, document: {body}, localStorage, performance, requestAnimationFrame: noop, cancelAnimationFrame: noop,
+    window: host, document: {body}, localStorage, performance: { now: () => ++ms },
+    requestAnimationFrame: queue, cancelAnimationFrame: cancel,
     ResizeObserver: class { observe() {} disconnect() {} },
   });
   const g = { U: { t: 2, k: 0 }, nice: s => s, perBar: () => 16, heard: noop, paint: noop, secBars: q => q.bars,
@@ -670,6 +700,99 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   const empty = await open();
   assert.ok(parseFloat(systems()[0].style.top) > 12 + controls.get('rnone').offsetHeight);
   empty.close();
+
+  // Two bars on a phone become one. Drive the room through the pinch callback.
+  plain.sections = [{scene: plain.scenes[0].id, bars: 16, repeat: 1}];
+  assert.ok(Doc.load(plain));
+  const win = host.S88ScoreWindow;
+  const drawings = new Map();
+  host.S88ScoreWindow = {
+    ...win,
+    engrave(/** @type {unknown[]} */ ...args) {
+      const got = win.engrave(...args);
+      drawings.set(got.svg, got);
+      return got;
+    },
+  };
+  const zoomed = await open(), by = hand.by;
+  assert.ok(by);
+  const page = controls.get('paper'), roll = controls.get('sc-roll');
+  const drawing = (i = 0) => drawings.get(systems()[i].children[0].innerHTML);
+  const initial = drawing(), made = win.made;
+  const note = initial.hits.find((/** @type {{barIndex:number}} */ h) => h.barIndex === 1);
+  const x = note.cx, y = parseFloat(systems()[0].style.top) + note.cy;
+  assert.equal(initial.bars.length, 2);
+  by(1.1, x, y);
+  by(1.3, x + 10, y + 20, x, y);
+  assert.equal(drawing(), initial);
+  assert.equal(win.made, made);
+  const [dx, dy, k] = roll.style.transform.match(/[-+0-9.]+/g).map(Number);
+  assert.ok(Math.abs(dx + x * k - x - 10) < .001);
+  assert.ok(Math.abs(dy + y * k - y - 20) < .001);
+  const rect = () => ({left: dx, top: dy + 16 * k, right: dx + 354 * k, bottom: 200});
+  systems()[0].getBoundingClientRect = systems()[0].children[0].getBoundingClientRect = rect;
+  page.pointerdown({button:0, clientX:x+10, clientY:y+20, target:{}});
+  up();
+  assert.equal(host.S88Notation.getSelection().notes[0]?.bar, 1);
+  assert.equal(win.made, made);
+  advance();
+  advance();
+  assert.equal(drawing(), initial, 'partial layout stays off the page');
+  rest();
+  assert.equal(roll.style.transform, '');
+  assert.equal(win.made - made, systems().length);
+  const line = systems().findIndex((/** @type {{'data-bar':number}} */ e) => e['data-bar'] === 1);
+  const next = drawing(line);
+  assert.equal(next.bars.length, 1);
+  assert.equal(next.geom.barAtX(x + 10).barIndex, 1);
+  const top = parseFloat(systems()[line].style.top) - page.scrollTop;
+  assert.ok(Math.abs(top + next.hits[0].cy - (y + 20)) < .01);
+  by(1.1, x, y);
+  by(1/1.1, x, y);
+  rest();
+  assert.equal(drawing(line), next, 'unchanged systems reuse their drawing');
+
+  const head = () => drawing().hits[0].pitch;
+  const original = head();
+  by(.99, x, y);
+  advance();
+  assert.notEqual(await C.exec('notation.note.edit', {t:2,p:0,i:0,dn:1}), false);
+  zoomed.paint();
+  rest();
+  assert.notEqual(head(), original);
+  by(1.01, x, y);
+  Doc.undo();
+  zoomed.paint();
+  rest();
+  assert.equal(head(), original);
+  by(1.02, x, y);
+  advance();
+  advance();
+  const other = clone(plain);
+  other.name = 'Higher';
+  other.tracks[2].patterns[0].notes[0].n += 12;
+  assert.ok(Doc.load(other));
+  zoomed.paint();
+  rest();
+  assert.equal(head(), original + 12);
+  page.clientWidth = 1080;
+  zoomed.paint();
+  const wide = drawing();
+  const pointed = wide.bars.at(-1);
+  assert.ok(wide.bars.length >= 3);
+  const px = pointed.x1 - 30;
+  const py = parseFloat(systems()[0].style.top) + wide.staffBoxes[0].topY - page.scrollTop;
+  page.touchstart({touches:[{}, {}]});
+  by(.5, px, py);
+  assert.equal(pending.size, 0, 'holding two fingers still keeps the picture');
+  page.touchend();
+  rest();
+  assert.equal(drawing().geom.barAtX(px).barIndex, pointed.barIndex);
+  assert.ok(Math.abs(parseFloat(systems()[0].style.top) +
+    drawing().staffBoxes[0].topY - page.scrollTop - py) < .01);
+  by(.9, x, y);
+  zoomed.close();
+  assert.equal(pending.size, 0);
 });
 assert.deepEqual(faults, []);
 

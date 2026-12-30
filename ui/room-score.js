@@ -132,11 +132,22 @@ window.S88Rooms.made.score = async (el, g) => {
   };
 
   let raf = 0, lighted = -1, doc = null, staves = [], total = 0;
-  /** @type {(ScoreRenderOptions & {font: ScoreFontId, y: number, barOffset: number, barCount: number})[]} */
+  /** @typedef {NonNullable<ReturnType<typeof Engrave.measureWindow>>} Measures */
+  /** @typedef {ScoreRenderOptions & Measures & {
+   *   y:number, scale:number, barOffset:number, barCount:number, start:number,
+   *   el?:HTMLElement|null, got?:EngravedScore|null,
+   *   lit?:{e:Element, a:number, b:number, is?:boolean}[]|null
+   * }} System */
+  /** @type {System[]} */
   let chunks = [];
+  /** @type {System[]} */
+  let systemAt = [];
   const mounted = new Set();
-  let clock = [], systemAt = [];
-  let barStartSteps = [], barLenSteps = [];
+  let clock = [];
+  /** @type {number[]} */
+  let barStartSteps = [];
+  /** @type {number[]} */
+  let barLenSteps = [];
 
   // ---- Selection & Command Helpers
   const aim = o => {
@@ -298,22 +309,103 @@ window.S88Rooms.made.score = async (el, g) => {
 
   // ---- Zoom & Viewport
   const larger = () => scale() < MOST - 0.01, smaller = () => scale() > LEAST + 0.01;
-  const scale = () => K || (paper.clientWidth < 600 ? 1.38 : 1.65);
+  const defaultSize = () => paper.clientWidth < 600 ? 1.38 : 1.65;
+  const scale = () => K || defaultSize();
+  /** @typedef {{bar:number, staff:number, offset:number, x:number, y:number}} Anchor */
+  /** @type {ReturnType<typeof beginZoom> | null} */
+  let zoom = null;
+  let timer = 0, frame = 0, touching = false;
+  const factor = () => zoom?.ratio ?? 1;
+
+  function beginZoom() {
+    const { left, top } = paper.getBoundingClientRect();
+    return { left, top, scroll: paper.scrollTop, size: scale(),
+      ratio: 1, dx: 0, dy: 0, x: 0, y: 0 };
+  }
+
+  function cancelReflow() {
+    if (timer) window.clearTimeout(timer);
+    if (frame) cancelAnimationFrame(frame);
+    timer = frame = 0;
+  }
+
+  function stopZoom() {
+    cancelReflow();
+    zoom = null;
+    roll.style.transform = '';
+  }
+
+  /** @param {number} times @param {number} [x] @param {number} [y]
+   * @param {number} [x0] @param {number} [y0] */
   function resize(times, x, y, x0 = x, y0 = y) {
-    const hit = x == null ? null : chunkAtClient(x0, y0);
-    const geom = hit?.c.got.geom;
-    const bar = geom?.barAtX(hit.lx)?.barIndex;
-    const staff = geom?.staffAtY(hit.ly);
-    K = clamp(scale() * times, LEAST, MOST);
-    draw();
-    const c = systemAt[bar];
-    if (hit && c) {
-      // Reflow may move a bar to a different line. Keep its staff
-      // under the hand even when the horizontal position changes.
-      const local = c.tops[staff.staffIdx] + (hit.ly - staff.topY) * c.scale / hit.c.scale;
-      paper.scrollTop = c.y + local - (y - paper.getBoundingClientRect().top);
-      look();
+    if (!wrap) return;
+    cancelReflow();
+    const z = zoom ??= beginZoom();
+    own = performance.now();
+    const next = times ? clamp(scale() * times, LEAST, MOST) : defaultSize();
+    K = times ? next : 0;
+    const by = next / (z.size * z.ratio);
+    z.x = x == null ? paper.clientWidth / 2 : x - z.left;
+    z.y = y == null ? paper.clientHeight / 2 : y - z.top;
+    const px = x0 == null ? z.x : x0 - z.left;
+    const py = y0 == null ? z.y : y0 - z.top;
+    z.dx = z.x - (px - z.dx) * by;
+    z.dy = z.y + z.scroll - (py + z.scroll - z.dy) * by;
+    z.ratio = next / z.size;
+    roll.style.transform = `translate(${z.dx}px,${z.dy}px) scale(${z.ratio})`;
+    if (!touching) timer = window.setTimeout(settle, 160);
+  }
+
+  /** @param {ReturnType<typeof beginZoom>} z */
+  function anchorAt(z) {
+    const x = (z.x - z.dx) / z.ratio;
+    const y = (z.y + paper.scrollTop - z.dy) / z.ratio;
+    let best = Infinity;
+    /** @type {Anchor|null} */
+    let anchor = null;
+    for (const c of mounted) {
+      const distance = Math.max(c.y - y, y - c.y - c.height, 0);
+      if (distance >= best) continue;
+      best = distance;
+      const staff = c.got.geom.staffAtY(y - c.y);
+      anchor = { bar: c.got.geom.barAtX(x).barIndex, staff: staff.staffIdx,
+        offset: (y - c.y - staff.topY) / c.scale, x: z.x, y: z.y };
     }
+    if (best > paper.clientHeight * .45) {
+      const c = atOrBefore(chunks, y, 'y');
+      if (c) return { bar: c.barOffset, staff: 0, x: 0, y: z.y,
+        offset: (y - c.y - c.tops[0]) / c.scale };
+    }
+    return anchor;
+  }
+
+  function settle() {
+    cancelReflow();
+    if (!zoom || !wrap || touching) return;
+    if (zoom.size === scale() && !zoom.dx && !zoom.dy) {
+      stopZoom();
+      look();
+      updateZoomButtons();
+      return;
+    }
+    const anchor = anchorAt(zoom);
+    if (!anchor) { stopZoom(); return; }
+    const plan = wrap(false, anchor);
+    function slice() {
+      if (dragOp) { frame = requestAnimationFrame(slice); return; }
+      const until = performance.now() + 5;
+      do {
+        const step = plan.next();
+        if (step.done) {
+          if (!step.value) { stopZoom(); look(); }
+          else refresh();
+          updateZoomButtons();
+          return;
+        }
+      } while (performance.now() < until);
+      frame = requestAnimationFrame(slice);
+    }
+    frame = requestAnimationFrame(slice);
   }
 
   // ---- DOM Skeleton
@@ -325,9 +417,13 @@ window.S88Rooms.made.score = async (el, g) => {
 
   const now = h('div', { class: 'sc-now' });
   const roll = h('div', { class: 'sc-roll' });
+  const sheet = h('div', { class: 'sc-sheet' }, roll);
   const ghostEl = h('div', { class: 'sc-ghost' });
   const marqueeEl = h('div', { class: 'sc-marquee', hidden: true });
-  const put = (box, svg) => { box.innerHTML = svg; return box.firstElementChild; };
+  const put = (/** @type {HTMLElement} */ box, /** @type {string} */ svg) => {
+    box.innerHTML = svg;
+    return box.firstElementChild;
+  };
 
   function barIndexAtStep(s) {
     for (let i = 0; i < barStartSteps.length; ++i) {
@@ -336,8 +432,12 @@ window.S88Rooms.made.score = async (el, g) => {
     return Math.max(0, barStartSteps.length - 1);
   }
 
+  /** @type {((all:boolean, anchor:Anchor|null) => Generator<void, boolean>) | null} */
+  let wrap = null;
+
   /** Build ScoreDoc via S88Score.fromSong(S(), { preserveRepeats: true }) and partition into virtualized bar chunks */
-  function lay(tryAll) {
+  function lay(/** @type {boolean} */ tryAll) {
+    wrap = null;
     const m = meter(), s = S(), scaleName = s.scale || 'MAJOR';
     chunks = []; systemAt = []; clock = []; mounted.clear();
     barStartSteps = []; barLenSteps = [];
@@ -509,68 +609,152 @@ window.S88Rooms.made.score = async (el, g) => {
           numbers: b.ending, type: b.endingStop || (b.endingStart ? 'start' : 'continue'),
         } : b.ending };
     });
-    const w = width(), k = scale();
-    const clefs = staves.map(sf => sf.clef);
-    const header = fifths => 84 + Math.abs(fifths) * 9;
-    const compact = i => 17 + Math.max(2, columns[i].size) * 16;
-    let y = 16;
-    if (staves.every(sf => !sf.notes.length)) {
-      const hint = h('p', { class: 'rnone' }, msg('score-no-notes-in-this-part-write'));
-      roll.append(hint);
-      y += hint.offsetHeight + 12;
-    }
-    for (let b = 0; b < meta.length;) {
-      const start = barStartSteps[b], first = meta[b];
-      let need = header(first.fifths), end = b;
-      do { need += widths[end++]; }
-      while (end < meta.length && (need + widths[end]) * k <= w);
-      // Two simple measures can share a line at phone size. Keep the
-      // staff size and allow at least two spaces per onset after the key.
-      if (w < 600 && end === b + 1 && end < meta.length &&
-          plain[b] && plain[end] && !meta[end].showMeter &&
-          first.fifths === meta[end].fifths &&
-          columns[b].size <= 4 && columns[end].size <= 4) {
-        const pair = header(first.fifths) + compact(b) + compact(end);
-        if (pair * k <= w) { need = pair; ++end; }
-      }
-      if (end + 1 === meta.length && end - b > 2 &&
-          (widths[end - 1] + widths[end] + 84) * k <= w) {
-        need -= widths[--end];
-      }
-      const size = Math.min(k, Math.max(.85, w / need));
-      const c = {
-        start, steps: (barStartSteps[end] ?? total) - start,
-        barSteps: m.steps, barOffset: b, barCount: end - b,
-        barMeta: meta.slice(b, end), num: first.num, den: first.den,
-        fifths: first.fifths, minor: first.minor ?? Score.minorish(scaleName),
-        showMeter: first.showMeter, last: end === meta.length,
-        systemWidth: w, scale: size, y, font,
-        chordNames: sees.chords ? named(start, barStartSteps[end] ?? total) : [],
-        musicFont: true, fingers: sees.fingers, chords: sees.chords,
-      };
-      c.clefs = clefs.slice();
-      for (const bar of c.barMeta) for (const cc of bar.clefChanges || []) {
-        staves.forEach((sf, i) => {
-          if (cc.partId === sf.partId && (cc.staff || 1) === sf.staffNum) clefs[i] = cc;
-        });
-      }
-      Object.assign(c, Engrave.measureWindow(systemStaves(c), c));
-      chunks.push(c);
-      if (!b && tryAll && c.y + c.height > paper.clientHeight) return false;
-      for (let i = b; i < end; ++i) systemAt[i] = c;
-      // Leave more white space between systems than between staves.
-      y += c.height + c.gapAfter;
-      b = end;
-    }
-    roll.style.height = Math.ceil(y) + 'px';
-
-    const passes=new Map();
-    clock=map.pm.playOrder.map((b,i)=>{
-      const pass=(passes.get(b)||0)+1;
-      passes.set(b,pass);
-      return {b,pass,at:map.starts[i]};
+    const passes = new Map();
+    clock = map.pm.playOrder.map((b, i) => {
+      const pass = (passes.get(b) || 0) + 1;
+      passes.set(b, pass);
+      return { b, pass, at: map.starts[i] };
     });
     for (const q of clock) if (passes.get(q.b) === 1) q.pass = 0;
+    const hint = staves.every(sf => !sf.notes.length)
+      ? h('p', { class: 'rnone' }, msg('score-no-notes-in-this-part-write')) : null;
+    if (hint) roll.append(hint);
+    const firstY = 16 + (hint ? hint.offsetHeight + 12 : 0);
+    wrap = function* (all, anchor) {
+      const w = width(), k = scale(), height = paper.clientHeight;
+      const lines = [], index = [];
+      const clefs = staves.map(sf => sf.clef);
+      const header = (/** @type {number} */ fifths) => 84 + Math.abs(fifths) * 9;
+      const compact = (/** @type {number} */ i) => 17 + Math.max(2, columns[i].size) * 16;
+      let y = firstY;
+      let limit = meta.length, justifyLast = false;
+      for (let b = 0; b < meta.length;) {
+        const start = barStartSteps[b] ?? 0, first = meta[b];
+        let need = header(first.fifths), end = b;
+        do { need += widths[end++]; }
+        while (end < limit && (need + widths[end]) * k <= w);
+        // Two simple measures can share a line at phone size. Keep the
+        // staff size and allow at least two spaces per onset after the key.
+        if (w < 600 && end === b + 1 && end < limit &&
+            plain[b] && plain[end] && !meta[end].showMeter &&
+            first.fifths === meta[end].fifths &&
+            columns[b].size <= 4 && columns[end].size <= 4) {
+          const pair = header(first.fifths) + compact(b) + compact(end);
+          if (pair * k <= w) { need = pair; ++end; }
+        }
+        if (limit === meta.length && end + 1 === meta.length && end - b > 2 &&
+            (widths[end - 1] + widths[end] + 84) * k <= w) {
+          need -= widths[--end];
+        }
+        const size = Math.min(k, Math.max(.85, w / need));
+        const pinned = anchor && anchor.bar >= b && anchor.bar < end;
+        const opts = {
+          start, steps: (barStartSteps[end] ?? total) - start,
+          barSteps: m.steps, barOffset: b, barCount: end - b,
+          barMeta: meta.slice(b, end), num: first.num, den: first.den,
+          fifths: first.fifths, minor: first.minor ?? Score.minorish(scaleName),
+          showMeter: first.showMeter, last: end === meta.length,
+          systemWidth: w, scale: size, y, font, clefs: clefs.slice(),
+          justifyLast,
+          chordNames: sees.chords ? named(start, barStartSteps[end] ?? total) : [],
+          musicFont: true, fingers: sees.fingers, chords: sees.chords,
+        };
+        const old = systemAt[b];
+        const sameBars = old?.barOffset === b && old.barCount === end - b;
+        // Only joined stems can change vertical spacing with justification.
+        let measured;
+        if (old && matches(old, opts) && (!pinned || old.ends.length)) measured = old;
+        else if (sameBars && !old.beamed && !pinned) measured = scaled(old, size);
+        else measured = Engrave.measureWindow(systemStaves(opts), opts);
+        if (!measured) return false;
+        const { height: high, gapAfter, tops, ends, beamed } = measured;
+        const c = { ...opts, height: high, gapAfter, tops, ends, beamed };
+        yield;
+        // Move a break before or after the bar if it would leave the pointer.
+        if (pinned) {
+          const i = anchor.bar - b;
+          if (i && anchor.x < (ends[i - 1] ?? 0)) {
+            limit = anchor.bar;
+            continue;
+          }
+          if (anchor.x >= (ends[i] ?? w)) {
+            if (anchor.bar + 1 < end) { limit = anchor.bar + 1; continue; }
+            if (opts.last && !justifyLast) { justifyLast = true; continue; }
+          }
+        }
+        limit = meta.length;
+        justifyLast = false;
+        for (const bar of c.barMeta) for (const cc of bar.clefChanges || []) {
+          staves.forEach((sf, i) => {
+            if (cc.partId === sf.partId && (cc.staff || 1) === sf.staffNum) clefs[i] = cc;
+          });
+        }
+        lines.push(c);
+        if (!b && all && c.y + c.height > height) return false;
+        for (let i = b; i < end; ++i) index[i] = c;
+        // Leave more white space between systems than between staves.
+        y += c.height + c.gapAfter;
+        b = end;
+      }
+      let scroll = 0;
+      if (anchor) {
+        const line = index[anchor.bar];
+        if (!line) return false;
+        const staffY = line.tops[anchor.staff] ?? 0;
+        const top = line.y + staffY + anchor.offset * line.scale - anchor.y;
+        const pad = Math.max(0, -top);
+        if (pad) for (const c of lines) c.y += pad;
+        scroll = top + pad;
+        y = Math.max(y + pad, scroll + height);
+        yield* replaceWindow(lines, index, scroll, height, hint);
+      }
+      roll.style.height = Math.ceil(y) + 'px';
+      if (anchor) paper.scrollTop = scroll;
+      chunks = lines;
+      systemAt = index;
+      return true;
+    };
+    const plan = wrap(tryAll, null);
+    let step = plan.next();
+    while (!step.done) step = plan.next();
+    return step.value;
+  }
+
+  /** @param {System[]} lines @param {System[]} index @param {number} top
+   * @param {number} height @param {HTMLElement|null} hint */
+  function* replaceWindow(lines, index, top, height, hint) {
+    const visible = [];
+    for (const c of nearby(lines, index, top, height)) {
+      const old = systemAt[c.barOffset];
+      if (old?.el && matches(old, c)) {
+        Object.assign(c, { el: old.el, got: old.got, lit: old.lit });
+      } else {
+        prepare(c);
+        yield;
+      }
+      visible.push(c);
+    }
+    yield;
+    stopZoom();
+    ghostEl.replaceChildren();
+    mounted.clear();
+    roll.replaceChildren(now, ghostEl, marqueeEl);
+    if (hint) roll.append(hint);
+    for (const c of visible) mount(c);
+  }
+
+  /** @param {System} old @param {ScoreRenderOptions} next */
+  function matches(old, next) {
+    return old.barOffset === next.barOffset && old.barCount === next.barCount &&
+      old.scale === next.scale && old.systemWidth === next.systemWidth &&
+      old.justifyLast === next.justifyLast;
+  }
+
+  /** @param {System} old @param {number} size */
+  function scaled(old, size) {
+    const ratio = size / old.scale;
+    return { height: old.height * ratio, gapAfter: old.gapAfter * ratio,
+      tops: old.tops.map(y => y * ratio), ends: [], beamed: false };
   }
 
   const width = () => Math.max(200, paper.clientWidth);
@@ -607,7 +791,7 @@ window.S88Rooms.made.score = async (el, g) => {
     return staves.map((sf, i) => ({ ...staffSlice(sf, c), clef: c.clefs[i] }));
   }
 
-  function show(c) {
+  function prepare(/** @type {System} */ c) {
     const got = Win.engrave(systemStaves(c), c);
     if (!got) return;
     c.got = got;
@@ -616,28 +800,46 @@ window.S88Rooms.made.score = async (el, g) => {
     c.el = h('div', { class: 'sc-bars', 'data-bar': c.barOffset,
       style: { top: c.y + 'px', height: c.height + 'px' } }, ink);
     c.el.classList.toggle('guess', staves.some(sf => sf.guess));
-    roll.append(c.el);
     c.lit = [...ink.querySelectorAll('.score-note')].map(e =>
-      ({ e, a: +e.dataset.s0, b: +e.dataset.s1 }));
+      ({ e, a: Number(e.getAttribute('data-s0')), b: Number(e.getAttribute('data-s1')) }));
+  }
+
+  function mount(/** @type {System} */ c) {
+    if (!c.el) return;
+    c.el.style.top = c.y + 'px';
+    roll.append(c.el);
     mounted.add(c);
   }
 
+  /** @param {System[]} lines @param {System[]} index
+   * @param {number} top @param {number} height */
+  function* nearby(lines, index, top, height) {
+    const first = atOrBefore(lines, top - height * .45, 'y');
+    if (!first) return;
+    for (let b = first.barOffset; b < index.length;) {
+      const c = index[b];
+      if (!c || c.y > top + height * 1.45) break;
+      yield c;
+      b += c.barCount;
+    }
+  }
+
   function look() {
-    const top = paper.scrollTop, height = paper.clientHeight;
-    const lo = top - height * .45, hi = top + height * 1.45;
-    for (const c of mounted) if (c.y > hi || c.y + c.height < lo) {
+    if (zoom) return;
+    const wanted = new Set(nearby(chunks, systemAt, paper.scrollTop, paper.clientHeight));
+    for (const c of mounted) if (!wanted.has(c)) {
       c.el.remove();
       c.el = c.got = c.lit = null;
       mounted.delete(c);
     }
-    const first = atOrBefore(chunks, lo, 'y');
-    if (!first) return;
-    for (let b = first.barOffset; b < systemAt.length;) {
-      const c = systemAt[b];
-      if (c.y > hi) break;
-      if (!c.el) show(c);
-      b += c.barCount;
+    for (const c of wanted) if (!mounted.has(c)) {
+      prepare(c);
+      mount(c);
     }
+    refresh();
+  }
+
+  function refresh() {
     lighted = -1;
     ring(true);
     drawSelBars();
@@ -688,12 +890,13 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   function engrave() {
+    stopZoom();
     const anchor = visibleBar();
     const delta = paper.scrollTop - (systemAt[anchor]?.y || 0);
     const atTop = !paper.scrollTop || !systemAt[anchor];
     said = null;
     roll.replaceChildren(now, ghostEl, marqueeEl);
-    paper.replaceChildren(roll);
+    paper.replaceChildren(sheet);
     // Only try All once, after the toolbar has taken its share of the
     // page. Stop at the first system if the score is too tall.
     const initial = opening && paper.clientHeight && paper.clientWidth;
@@ -769,8 +972,9 @@ window.S88Rooms.made.score = async (el, g) => {
       const r = c.el.getBoundingClientRect();
       if (clientY >= r.top && clientY < r.bottom && clientX >= r.left && clientX <= r.right) {
         const ink = c.el.querySelector('.ink'), ir = ink.getBoundingClientRect();
-        if (clientX - ir.left > c.got.bars.at(-1).x1) return null;
-        return { c, ink, lx: clientX - ir.left, ly: clientY - ir.top, inkRect: ir };
+        const ratio = factor(), lx = (clientX - ir.left) / ratio;
+        if (lx > c.got.bars.at(-1).x1) return null;
+        return { c, ink, lx, ly: (clientY - ir.top) / ratio, inkRect: ir, ratio };
       }
     }
     return null;
@@ -807,7 +1011,7 @@ window.S88Rooms.made.score = async (el, g) => {
     return {
       c,
       geom,
-      inkRect,
+      inkRect, ratio: hit.ratio,
       barIdx: barBox.barIndex,
       localBi,
       staffIdx: staffBox.staffIdx,
@@ -870,11 +1074,19 @@ window.S88Rooms.made.score = async (el, g) => {
     return all.length ? { ...all.reduce((a, b) => (b.far < a.far ? b : a)).n, t: all.reduce((a, b) => (b.far < a.far ? b : a)).t } : null;
   }
 
+  function marqueePoint(/** @type {PointerEvent} */ ev) {
+    const r = roll.getBoundingClientRect();
+    return {
+      x: clamp((ev.clientX - r.left) / factor(), 0, width()),
+      y: clamp((ev.clientY - r.top) / factor(), 0, parseFloat(roll.style.height) || 200),
+    };
+  }
+
   paper.addEventListener('pointermove', ev => {
+    if (touching) return;
     if (!dragOp) { showGhost(ev); return; }
     if (dragOp.kind === 'marquee') {
-      const r = roll.getBoundingClientRect();
-      const x1 = clamp(ev.clientX - r.left, 0, width()), y1 = clamp(ev.clientY - r.top, 0, parseFloat(roll.style.height) || 200);
+      const { x: x1, y: y1 } = marqueePoint(ev);
       dragOp.x1 = x1; dragOp.y1 = y1;
       const lx = Math.min(dragOp.x0, x1), ly = Math.min(dragOp.y0, y1), lw = Math.abs(x1 - dragOp.x0), lh = Math.abs(y1 - dragOp.y0);
       marqueeEl.hidden = lw < 4 && lh < 4;
@@ -887,9 +1099,12 @@ window.S88Rooms.made.score = async (el, g) => {
       if (!dragOp.moved && Math.hypot(dx, dy) < 5) return;
       dragOp.moved = true;
       const geom = dragOp.tgt.geom, inkRect = dragOp.tgt.inkRect;
-      const ly = ev.clientY - inkRect.top;
+      const ly = (ev.clientY - inkRect.top) / dragOp.tgt.ratio;
       const np = geom.yToPitch(dragOp.tgt.staffIdx, ly, dragOp.tgt.localBi);
-      const nextMidi = dragOp.tgt.drums ? clamp(dragOp.baseMidi - Math.round(dy / 6), 0, M.padsOf(S().tracks[dragOp.t]) - 1) : np.midi;
+      const nextMidi = dragOp.tgt.drums
+        ? clamp(dragOp.baseMidi - Math.round(dy / (6 * dragOp.tgt.ratio)),
+          0, M.padsOf(S().tracks[dragOp.t]) - 1)
+        : np.midi;
       const cursor=dragOp.cursor??dragOp.baseMidi, changed=nextMidi!==cursor;
       if (changed) {
         const dn=nextMidi-dragOp.curMidi;
@@ -933,7 +1148,7 @@ window.S88Rooms.made.score = async (el, g) => {
     let best = null, bestDist = Infinity;
     for (const ht of hits) {
       if (ht.kind !== 'note') continue;
-      const pad = 4;
+      const pad = 4 / hit.ratio;
       if (hit.lx >= ht.x - pad && hit.lx <= ht.x + ht.w + pad && hit.ly >= ht.y - pad && hit.ly <= ht.y + ht.h + pad) {
         const d = Math.hypot(hit.lx - ht.cx, hit.ly - ht.cy);
         if (d < bestDist) { best = ht; bestDist = d; }
@@ -951,7 +1166,7 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   paper.addEventListener('pointerdown', ev => {
-    if (ev.button !== 0 || !total) return;
+    if (ev.button !== 0 || !total || touching || ev.isPrimary === false) return;
     const hit = chunkAtClient(ev.clientX, ev.clientY);
     const noteHit = noteHitAt(ev, hit);
     const restEl = ev.target.closest?.('.score-rest');
@@ -1060,8 +1275,7 @@ window.S88Rooms.made.score = async (el, g) => {
     }
 
     // Empty background in Select tool: start marquee drag (or locate on short click)
-    const r = roll.getBoundingClientRect();
-    const x0 = clamp(ev.clientX - r.left, 0, width()), y0 = clamp(ev.clientY - r.top, 0, parseFloat(roll.style.height) || 200);
+    const { x: x0, y: y0 } = marqueePoint(ev);
     dragOp = { kind: 'marquee', x0, y0, x1: x0, y1: y0, clientX: ev.clientX, clientY: ev.clientY, shift: ev.shiftKey };
   });
 
@@ -1689,7 +1903,10 @@ window.S88Rooms.made.score = async (el, g) => {
       if (st.text) mid.append(textBox());
     }
     engrave();
-    ring(true);
+    updateZoomButtons();
+  }
+
+  function updateZoomButtons() {
     for (const [kid, can] of [['larger', larger()], ['smaller', smaller()]]) {
       bar.querySelector(`[data-k=${kid}]`)?.setAttribute('aria-disabled', String(!can));
     }
@@ -1700,8 +1917,9 @@ window.S88Rooms.made.score = async (el, g) => {
   let previous = [];
   const changed = () => {
     const s = S();
-    const next = [s.meter, s.key, s.scale, s.bpm, s.tempo, s.score, s.progs,
-      s.scenes, s.sections, s.tracks, paper.clientWidth, paper.clientHeight,
+    const next = [window.S88Doc.loads, s.transformLinks, s.meter, s.key, s.scale,
+      s.bpm, s.tempo, s.score, s.progs, s.scenes, s.sections, s.tracks,
+      paper.clientWidth, paper.clientHeight,
       whose, st.all, U.t, font];
     const dirty = next.some((q, i) => q !== previous[i]);
     previous = next;
@@ -1736,7 +1954,7 @@ window.S88Rooms.made.score = async (el, g) => {
 
   const hands = [
     window.S88Pinch.on(paper, { can: times => (times > 1 ? larger() : smaller()), by: resize }),
-    window.S88Pinch.keys(el, { step: way => resize(STEP ** way), all: () => { K = 0; draw(); } }),
+    window.S88Pinch.keys(el, { step: way => resize(STEP ** way), all: () => resize(0) }),
   ];
 
   function open() {
@@ -1757,7 +1975,26 @@ window.S88Rooms.made.score = async (el, g) => {
   for (const e of ['wheel', 'pointerdown', 'touchmove']) {
     paper.addEventListener(e, () => { own = performance.now(); }, { passive: true });
   }
-  paper.addEventListener('scroll', look, { passive: true });
+  paper.addEventListener('scroll', () => {
+    if (!zoom) { look(); return; }
+    if (paper.scrollTop === zoom.scroll) return;
+    zoom.scroll = paper.scrollTop;
+    settle();
+  }, { passive: true });
+  paper.addEventListener('touchstart', e => {
+    touching = e.touches.length >= 2;
+    if (!touching) return;
+    cancelReflow();
+    if (dragOp?.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
+    dragOp = null;
+    marqueeEl.hidden = true;
+  }, { passive: true });
+  for (const event of ['touchend', 'touchcancel']) {
+    paper.addEventListener(event, () => {
+      touching = false;
+      if (zoom) settle();
+    }, { passive: true });
+  }
 
   function tick(ts) {
     raf = requestAnimationFrame(tick);
@@ -1769,7 +2006,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const c = systemAt[b];
     if (!c) return;
     const seek = !on && was >= 0 && step !== was;
-    if ((seek || on && ts - own > 2500) &&
+    if (!zoom && (seek || on && ts - own > 2500) &&
         (c.y < paper.scrollTop - 1 || c.y + c.height > paper.scrollTop + paper.clientHeight) &&
         Math.abs(c.y - paper.scrollTop) > 1) reveal(c);
     const box = c.got?.bars[b - c.barOffset];
@@ -1806,6 +2043,7 @@ window.S88Rooms.made.score = async (el, g) => {
   return {
     paint,
     close: () => {
+      stopZoom();
       ++request;
       window.removeEventListener('beforeprint', beforePrint);
       window.removeEventListener('afterprint', afterPrint);

@@ -1039,7 +1039,7 @@ function layout(input, opts) {
       const musicSum = sys.bars.reduce((a, b) => a + b.w, 0);
       const targetMusic = Math.max(1, maxW - sys.headerW);
       const final = opts.systemWidth ? opts.last : si === systems.length - 1;
-      const short = final && sys.totalW < maxW * 2 / 3;
+      const short = final && !opts.justifyLast && sys.totalW < maxW * 2 / 3;
       const stretch = short ? 1 : targetMusic / Math.max(1, musicSum);
       let sx = sys.xOffset + sys.headerW;
       for (const bl of sys.bars) {
@@ -2050,6 +2050,9 @@ function measureWindow(/** @type {unknown[]} */ staves, /** @type {ScoreRenderOp
     const plan = layout(staves, systemOptions(bars));
     if (!plan?.vertical[0]) return null;
     return { height: plan.totalHeight * plan.k, gapAfter: plan.sp * plan.k * 3.2,
+      beamed: plan.vertical[0].rows.some(row =>
+        row.stems.some(line => line.some(stem => stem.joined))),
+      ends: plan.barLayouts.map(b => b.x1 * plan.k),
       tops: plan.vertical[0].rows.map(r => r.y * plan.k) };
   });
 }

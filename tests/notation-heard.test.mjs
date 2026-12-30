@@ -100,7 +100,10 @@ await check('transpose snaps forward',async()=>{
   assert.deepEqual(keys(),[64,67]);
 });
 await check('harmonize the sounding line',async()=>{
-  Doc.load(song({bars:1,key:2,scale:'DORIAN',home:{root:'D',q:'MIN7'},chords:[{root:'Bb',q:'MAJ7',beats:4}],notes:[note(62),note(67,4)]}));
+  assert.ok(Doc.load(song({
+    bars:1, key:2, scale:'DORIAN', home:{root:'D',q:'M7',beats:4},
+    chords:[{root:'Bb',q:'MAJ7',beats:4}], notes:[note(62),note(67,4)]
+  })));
   await C.exec('notation.vary',{kind:'harmonize',by:2,mode:'inplace',tracks:[0],fromBar:0,toBar:0,heard:true});
   assert.deepEqual(keys(),[58,62,63,67]);
 });
