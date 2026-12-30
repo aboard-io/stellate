@@ -24,7 +24,8 @@ const players = [
   ['Club kit','Kick attack',85,0,0,0],
   ['Fat saw bass','Offbeat',72,-6,0,0]
 ];
-async function play() {
+async function play(bayati) {
+  const mode = bayati ? 'Bayati' : 'Hijaz';
   await H.ready;
   const C = window.S88C, song = () => H.M.song;
   let count = 0;
@@ -34,10 +35,11 @@ async function play() {
     count++;
   }
   await act('song.init');
-  for (const [id,value] of [['name','Layali • ليالي'],['bpm',126]]) await act('song.'+id,{value});
-  await act('scale.write',{text:'D Hijaz'});
-  assert(!song().tuning);
-  assert.equal(song().theory.scale,'scale/arab/hijaz');
+  for (const [id,value] of [['name',bayati?'Layali • بياتي':'Layali • ليالي'],['bpm',126]]) await act('song.'+id,{value});
+  await act('scale.write',{text:'D '+mode});
+  if(bayati) assert.equal(song().tuning.scale[1],150);
+  else assert(!song().tuning);
+  assert.equal(song().theory.scale,'scale/arab/'+mode.toLowerCase());
   const initial = song().tracks.length;
   for (const [name,as] of players) await act('track.addPreset',{name,as,kind:name.includes('kit')?'kit':'patch'});
   for (let i=0;i<initial;i++) await act('track.remove',{t:0});
@@ -57,7 +59,7 @@ async function play() {
   const scene = k=>window.S88Edits.sceneOf(song(),k);
   for (const [k,name] of parts.entries()) {
     assert.equal(scene(k).name.toLowerCase(),name.toLowerCase());
-    for (const [t,notes] of score(k).entries()) {
+    for (const [t,notes] of score(k,bayati).entries()) {
       if (!notes.length) continue;
       notes.sort((a,b)=>a.s-b.s||a.n-b.n);
       await act('cell.newNotes',{k,t,notes,len:64,open:false});
@@ -69,11 +71,12 @@ async function play() {
   await act('section.transition',{k:9,mode:'TAKEOFF'});
   assert.equal(song().key,2);
   const solo = song().tracks[4].patterns[scene(0).pats[4]].notes;
-  assert(solo.some(n=>n.s===7 && n.o===40 && n.n===63), 'oud pickup keeps its timing');
+  if(bayati) assert(solo.some((n,i)=>n.n===64&&solo[i+1]?.n===62));
+  else assert(solo.some(n=>n.s===7 && n.o===40 && n.n===63), 'oud pickup keeps its timing');
   for(const t of [4,5,6,7,10]) assert(players[t][0].endsWith(', model') && song().tracks[t].patch.name===players[t][0]);
   for(const [t,tr] of song().tracks.entries()) if (tr.mode!==3) {
     for (const p of tr.patterns) for (const n of p.notes)
-      assert([0,1,4,5,7,8,10].includes((n.n-2+12)%12), players[t][1]+' outside D Hijaz: '+n.n);
+      assert((bayati?[0,2,3,5,7,8,10]:[0,1,4,5,7,8,10]).includes((n.n-2+12)%12), players[t][1]+' outside D '+mode+': '+n.n);
   }
   assert.equal(song().sections[3].transition.mode,'DROPIFY');
   assert.equal(song().tracks[2].inserts[0].keyPad,0);
@@ -82,10 +85,11 @@ async function play() {
   console.log('Score',count,'commands',song().tracks.reduce((n,t)=>n+t.patterns.reduce((s,p)=>s+p.notes.length,0),0),'notes');
   if (process.argv.includes('--write')) {
     fs.mkdirSync('build/layali',{recursive:true});
-    fs.writeFileSync('build/layali/Layali.json',JSON.stringify(song()));
+    fs.writeFileSync(bayati?'build/layali/Layali-Bayati.json':'build/layali/Layali.json',JSON.stringify(song()));
   }
 }
-play().catch(e=>{console.log(e,H.errors.slice(-1));process.exitCode=1});
+module.exports = bayati => play(bayati).catch(e=>{console.log(e,H.errors.slice(-1));process.exitCode=1});
+if(require.main===module) module.exports();
 
 // D Hijaz. The oud leans up to G, then falls back to D through F# and Eb.
 // Leave space for the reply rather than harmonising each sixteenth.
@@ -115,17 +119,20 @@ const answer = [
   [[0,62,1],[1,63,1],[2,66,2],[4,67,2],[6,69,3],[10,70,2],[12,72,2],[14,74,1]],
   refrain[3]
 ];
-function score(k) {
+function score(k,bayati) {
   const rows=players.map(()=>[]), dance=[4,5,6,10,11,12].includes(k), lift=k===3||k===9;
   const soft=[0,1,2,7,8,13].includes(k), phrase=soft?call:[5,11].includes(k)?answer:refrain;
   for(let b=0;b<4;b++) {
     const hit=(t,s,n,l=1,v=96,w='')=>rows[t].push({s:b*16+s,n,l,v,...(w?{w}:{})});
     if(k===0) {
-      for(const note of opening[b]) hit(4,...note);
-      if(b===1) for(const [i,n] of [79,78,79,78,75,74,75,74].entries())
-        hit(5,3+i*.83,n,i===7?3:.78,i%2?75:99);
-      if(b===2) hit(8,0,50,14,58);
-      if(b===3) for(const [s,n,l] of [[0,67,3],[3,66,2],[5,63,1],[6,66,1],[7,63,2],[10,62,5]]) hit(6,s,n,l,87);
+      if(bayati) bayati(hit,k,b,dance,lift);
+      else {
+        for(const note of opening[b]) hit(4,...note);
+        if(b===1) for(const [i,n] of [79,78,79,78,75,74,75,74].entries())
+          hit(5,3+i*.83,n,i===7?3:.78,i%2?75:99);
+        if(b===2) hit(8,0,50,14,58);
+        if(b===3) for(const [s,n,l] of [[0,67,3],[3,66,2],[5,63,1],[6,66,1],[7,63,2],[10,62,5]]) hit(6,s,n,l,87);
+      }
       if(b>=2) {
         for(const s of [0,8]) hit(1,s,0,1,114);
         for(const s of (b===2?[2,6,12]:[2,6,11,12,14,15])) hit(1,s,1,1,s%2?55:97);
@@ -159,6 +166,12 @@ function score(k) {
       for(const s of [0,8]) hit(1,s,0,1,s?84:112);
       for(const s of (b===3?[2,5,7,10,11,12,14,15]:[2,5,6,12,15])) if(!stop||s<14) hit(1,s,1,1,s%2?63:109);
       for(const s of [2,6,10,14]) if(!stop||s<14) hit(1,s,3,1,s===6?87:58);
+    }
+    if(bayati) {
+      if(k!==13&&k!==7&&!stop) hit(8,0,root+12,b%2?2:9,63);
+      if(!soft&&b%2===0) hit(12,0,root+24,12,64);
+      bayati(hit,k,b,dance,lift);
+      continue;
     }
     if((!dance||k===6)&&!stop) {
       hit(8,0,root+12,13,76);
