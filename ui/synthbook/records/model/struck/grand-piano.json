@@ -3,7 +3,6 @@
   "title": "Grand piano",
   "sentence": "A felt hammer thrown at two or three strings, over a board as large as a table.",
   "sound": "patches:grand-piano-model",
-  "also": ["models:grand-piano"],
   "chain": {
     "makes": "A hammer of pressed felt is thrown at the strings and falls back. The harder it hits, the harder the felt becomes.",
     "shapes": "Two or three steel strings for a note pass their shaking to a soundboard of spruce.",

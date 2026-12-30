@@ -4,13 +4,13 @@
 import * as Scene from '../../scene.js';
 import * as Term from '../../term.js';
 
-/** @typedef {import('../../index').Op} Mark */
-/** @typedef {{ el: HTMLElement, marks: () => readonly Mark[], space: any, view: { x: number, y: number, z: number }, look: import('../look/compile.js').Look }} MapNow a map
+/** @typedef {import('../../index.js').Op} Mark */
+/** @typedef {{ el: HTMLElement, marks: () => readonly Mark[], space: import('../../space.js').Space, view: import('../../index.js').View, look: import('../look/compile.js').Look }} MapNow a map
  * that is seen */
 
-/** the same mark, so much further on @param {any} q @param {number} x @param {number} y */
+/** the same mark, so much further on @param {Mark} q @param {number} x @param {number} y @returns {Mark} */
 const moved = (q, x, y) => q.op === 'unclip' ? q
-  : q.op === 'line' ? { ...q, points: q.points.map((/** @type {number} */ v, /** @type {number} */ i) => v + (i % 2 ? y : x)) }
+  : q.op === 'line' ? { ...q, points: q.points.map((v, i) => v + (i % 2 ? y : x)) }
     : { ...q, x: q.x + x, y: q.y + y };
 /** a color of the page as #rrggbb and how much of it, or null for none @param {string} c @returns {[string, number] | null} */
 function color(c) {
@@ -23,8 +23,8 @@ function linesOf(n) {
   const text = n.data, range = document.createRange();
   if (!text.trim()) return [];
   range.selectNodeContents(n);
-  const all = range.getClientRects();
-  if (all.length <= 1) return all.length ? [{ text: text.replace(/\s+/g, ' ').trim(), r: all[0] }] : [];
+  const all = range.getClientRects(), [first] = all;
+  if (all.length <= 1) return first ? [{ text: text.replace(/\s+/g, ' ').trim(), r: first }] : [];
   /** @type {{ text: string, r: DOMRect }[]} */ const out = [];
   for (const m of text.matchAll(/\S+/g)) {
     range.setStart(n, m.index);
@@ -68,7 +68,7 @@ function marksOf(el, frames, map) {
     } else if (e instanceof HTMLImageElement) out.push({ op: 'image', x, y, w: r.width, h: r.height, a, src: e.currentSrc });
     else if (e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement || e instanceof HTMLSelectElement) {
       const words = e instanceof HTMLSelectElement ? e.selectedOptions[0]?.text : ['range', 'checkbox', 'radio', 'password', 'file', 'color'].includes(e.type) ? '' : e.value;
-      if (words) word(words.split('\n')[0], new DOMRect(r.x + parseFloat(s.paddingLeft), r.y, r.width, e instanceof HTMLTextAreaElement ? parseFloat(s.fontSize) * 2.4 : r.height), s, a);
+      if (words) word(/** @type {string} */ (words.split('\n')[0]), new DOMRect(r.x + parseFloat(s.paddingLeft), r.y, r.width, e instanceof HTMLTextAreaElement ? parseFloat(s.fontSize) * 2.4 : r.height), s, a);
     } else if (!(e instanceof SVGElement)) for (const k of e.childNodes) if (k instanceof Text) for (const q of linesOf(k)) word(q.text, q.r, s, a); else if (k instanceof Element) walk(k);
     if (cuts) out.push({ op: 'unclip' });
   }
@@ -87,25 +87,25 @@ function marksOf(el, frames, map) {
  * @param {HTMLElement} el @param {readonly HTMLElement[]} frames @param {MapNow | null} map @param {number} cols @param {number} rows */
 function letters(el, frames, map, cols, rows) {
   const o = el.getBoundingClientRect(), T = Term.create(cols, rows), kx = T.width / o.width, ky = T.height / o.height;
-  const place = (/** @type {any} */ q) => ({ ...q, x: Math.round(q.x * kx), w: q.w * kx, y: q.y * ky, h: q.h * ky });
-  /** @type {any} */ let own = null;
+  const place = (/** @type {Exclude<Mark, { op: 'line' | 'unclip' | 'text' }>} */ q) => ({ ...q, x: Math.round(q.x * kx), y: q.y * ky, ...('w' in q ? { w: q.w * kx, h: q.h * ky } : {}) });
+  /** @type {Mark[]} */ let own = [];
   if (map) {
     const r = map.el.getBoundingClientRect(), x = Math.round((r.x - o.x) * kx), y = 2 * Math.round((r.y - o.y) * ky / 2), w = Math.max(1, Math.round(r.width * kx)), h = Math.max(1, Math.round(r.height * ky));
     // (as much of the map as the window has, at the larger of the two scales that show it all)
     const k = Math.min(w / r.width, h / r.height), z = map.view.z * k, s = Scene.create({ space: map.space, measure: T.measure, unit: 1 / 11, look: map.look });
     const view = { x: map.view.x - (w / k - r.width) / 2 / map.view.z, y: map.view.y - (h / k - r.height) / 2 / map.view.z, z };
-    let list = /** @type {any[]} */ ([]);
+    let list = /** @type {Mark[]} */ ([]);
     // (what opens does so over some frames)
     for (let i = 0; i < 40; ++i) ({ list } = s.build(view, { w, h }, 50));
-    own = { marks: () => list.map(q => moved(q, x, y)) };
+    own = list.map(q => moved(q, x, y));
   }
   // (the page's own are found first, with a mark that is none where the map's are to be)
-  const HERE = /** @type {any} */ ({ op: 'here' }), list = marksOf(el, frames, map && { ...map, marks: () => [HERE] }), at = list.findIndex(q => /** @type {any} */ (q).op === 'here');
-  const marks = /** @type {any[]} */ (list.map(q => /** @type {any} */ (q).op === 'here' || q.op === 'unclip' ? q : q.op === 'text' ? { ...place(q), y: 2 * Math.floor(q.y * ky / 2 - 0.35 * q.size * ky / 2) + 1, size: 0 } : place(q)));
+  const HERE = /** @type {Mark} */ ({ op: 'unclip' }), list = marksOf(el, frames, map && { ...map, marks: () => [HERE] }), at = list.indexOf(HERE);
+  const marks = /** @type {Mark[]} */ (list.map(q => q.op === 'line' || q.op === 'unclip' ? q : q.op === 'text' ? { ...q, x: Math.round(q.x * kx), y: 2 * Math.floor(q.y * ky / 2 - 0.35 * q.size * ky / 2) + 1, size: 0 } : place(q)));
   // (a letter of a terminal is wider than one of the page: words go on as far as the next ones in their line)
   const words = marks.filter(q => q.op === 'text');
   for (const q of words) q.text = [...q.text].slice(0, Math.max(1, Math.min(...words.filter(n => n.y === q.y && n.x > q.x).map(n => n.x - 1)) - q.x)).join('');
-  if (at >= 0) marks.splice(at, 1, ...own.marks());
+  if (at >= 0) marks.splice(at, 1, ...own);
   T.draw(marks);
   return T.plain();
 }

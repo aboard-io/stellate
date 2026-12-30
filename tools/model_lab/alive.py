@@ -1,6 +1,6 @@
 """How a held bowed note lives: how the finger rocks, what lies between the partials, and how the tone begins.
 
-    python tools/model_lab/alive.py ~/dev/stellate-ref/strings/tinysol/Strings/Violin/ordinario --keys 74-91
+    python tools/model_lab/alive.py $STELLATE_REF/strings/tinysol/Strings/Violin/ordinario --keys 74-91
     python tools/model_lab/alive.py notes.wav notes.json
 
 A folder holds one recorded note a file, its key and dynamic in the name (Vn-ord-A4-mf-...). A render is one file with a list of its

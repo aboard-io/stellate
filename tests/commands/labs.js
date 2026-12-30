@@ -191,7 +191,8 @@ module.exports = (H, assert) => {
     const songs = { frogs: 'low-water', tide: 'low-water', proof: 'to-be-shown', purl: 'to-be-shown' };
     const files = new Map();
     for (const id of S.all()) {
-      const slug = id === 'drone' ? 'drone-lab' : id.replace(/[A-Z]/g, q => '-' + q.toLowerCase());
+      const slug = id === 'builder' ? 'machine-builder' :
+        id === 'drone' ? 'drone-lab' : id.replace(/[A-Z]/g, q => '-' + q.toLowerCase());
       const file = racks[id] ? 'racks/' + racks[id] : songs[id] ? 'songs/' + songs[id] : 'examples/' + slug;
       if (!files.has(file)) files.set(file, []);
       files.get(file).push(id);

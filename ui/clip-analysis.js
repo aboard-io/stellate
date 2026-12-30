@@ -4,30 +4,37 @@
 (function (root) {
 'use strict';
 const HOP = 128;
-/** how much louder each hop is than the ones just before, in three bands, and the low band's own */
+/** how much louder each hop is than the ones just before, in three bands, and the low band's own
+ * @param {Float32Array} x @param {number} rate */
 function novelty(x, rate) {
-  const n = Math.floor(x.length / HOP), kLow = 1 - Math.exp(-2 * Math.PI * 150 / rate), kMid = 1 - Math.exp(-2 * Math.PI * 2000 / rate), E = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+  const n = Math.floor(x.length / HOP), kLow = 1 - Math.exp(-2 * Math.PI * 150 / rate), kMid = 1 - Math.exp(-2 * Math.PI * 2000 / rate);
+  const e0 = new Float32Array(n), e1 = new Float32Array(n), e2 = new Float32Array(n), E = [e0, e1, e2];
   let a = 0, a2 = 0, b = 0, peak = 1e-9;
   for (let h = 0; h < n; ++h) {
     let lo = 0, mi = 0, hi = 0;
-    for (let i = h * HOP; i < (h + 1) * HOP; ++i) { const v = x[i]; a += kLow * (v - a); a2 += kLow * (a - a2); b += kMid * (v - b); lo += a2 * a2; const m = b - a2, t = v - b; mi += m * m; hi += t * t; }
-    E[0][h] = lo; E[1][h] = mi; E[2][h] = hi; peak = Math.max(peak, lo + mi + hi);
+    for (let i = h * HOP; i < (h + 1) * HOP; ++i) { const v = x[i] ?? 0; a += kLow * (v - a); a2 += kLow * (a - a2); b += kMid * (v - b); lo += a2 * a2; const m = b - a2, t = v - b; mi += m * m; hi += t * t; }
+    e0[h] = lo; e1[h] = mi; e2[h] = hi; peak = Math.max(peak, lo + mi + hi);
   }
   const all = new Float32Array(n), low = new Float32Array(n), back = Math.max(2, Math.round(0.012 * rate / HOP)), floor = peak * 1e-5;
   for (let h = 0; h < n; ++h) for (let k = 0; k < 3; ++k) {
-    let was = 0; for (let j = 1; j <= back; ++j) was = Math.max(was, h - j >= 0 ? E[k][h - j] : 0);
-    const d = Math.max(0, Math.log10((E[k][h] + floor) / (was + floor)));
-    all[h] += d; if (!k) low[h] = Math.sqrt(Math.max(0, E[0][h] - was)); // (the low band's as it is, not against what came before: a kick is loud there, a snare is not)
+    const band = E[k];
+    if (!band) continue;
+    let was = 0; for (let j = 1; j <= back; ++j) was = Math.max(was, h - j >= 0 ? (band[h - j] ?? 0) : 0);
+    const cur = band[h] ?? 0;
+    const d = Math.max(0, Math.log10((cur + floor) / (was + floor)));
+    all[h] = (all[h] ?? 0) + d; if (!k) low[h] = Math.sqrt(Math.max(0, cur - was)); // (the low band's as it is, not against what came before: a kick is loud there, a snare is not)
   }
   return { all, low, n, E };
 }
-/** the attacks, to about a millisecond */
-function onsets(x, rate, nov = novelty(x, rate)) {
+/** the attacks, to about a millisecond
+ * @param {Float32Array} x @param {number} rate */
+function onsets(x, rate, nov = novelty(x, rate), sensitivity = 50) {
   const { all, n, E } = nov, w = Math.round(0.03 * rate / HOP), wide = Math.round(0.25 * rate / HOP), out = [];
   const sum = new Float64Array(n + 1); for (let h = 0; h < n; ++h) sum[h + 1] = sum[h] + all[h];
   for (let h = 0; h < n; ++h) {
     const lo = Math.max(0, h - wide), hi = Math.min(n, h + wide), mean = (sum[hi] - sum[lo]) / (hi - lo);
-    if (all[h] < 0.35 || all[h] < mean * 2.5) continue;
+    const scale = 2 ** ((50 - sensitivity) / 25);
+    if (all[h] < 0.35 * scale || all[h] < mean * 2.5 * Math.sqrt(scale)) continue;
     let top = true; for (let j = Math.max(0, h - w); j <= Math.min(n - 1, h + w) && top; ++j) if (all[j] > all[h] || (all[j] === all[h] && j < h)) top = false;
     if (!top) continue;
     // back to where it begins: the first sample past a tenth of the way from the quiet before to the loudest of the attack
@@ -96,8 +103,22 @@ function tempo(x, rate, hits, nov = novelty(x, rate)) {
   let d = 0; for (let j = 1; j < 4; ++j) if (bar[j] > bar[d] * 1.05) d = j;
   return { bpm: 60 * rate / per, beat: Math.max(0, Math.round(off)), down: Math.max(0, Math.round(off + d * per)), sure: Math.max(0, Math.min(1, (pick.on - 0.4) / 0.6)) * Math.min(1, first / zero * 3 + first / (sum / count) / 6) };
 }
-const api = { onsets, hits, tempo, novelty, all: (x, rate) => { const nov = novelty(x, rate), hits = onsets(x, rate, nov); return { hits, tempo: tempo(x, rate, hits, nov) }; } };
+const api = { onsets, hits, tempo, novelty, all: (x, rate, sensitivity=50) => { const nov = novelty(x, rate), hits = onsets(x, rate, nov, sensitivity); return { hits, tempo: tempo(x, rate, hits, nov) }; } };
 root.S88ClipAnalysis = api; if (typeof module !== 'undefined') module.exports = api;
 if (typeof window === 'undefined' && typeof importScripts === 'function') try { importScripts('faults.js'); } catch { /* it works without it */ }
-if (typeof window === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { try { root.postMessage(api.all(e.data.x, e.data.rate)); } catch (err) { root.S88Faults?.error('', err); root.postMessage({ error: String(err && err.message || err) }); } };
+if (typeof window === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { try {
+  const {x,rate,sensitivity,part}=e.data;
+  if(part==null) return root.postMessage(api.all(x,rate,sensitivity));
+  if(!root.referenceMath) importScripts('os/app/reference-math.js');
+  const analyze=root.referenceMath.spectrum(rate), mono=new Float32Array(2048);
+  const levels=new Uint8Array(192*Math.ceil(x.length/2048));
+  for(let j=0;j*2048<x.length;j++) for(let ch=0;ch<2;ch++) {
+    for(let i=0;i<2048;i++) {
+      mono[i]=x[j*2048+2*i-1024+ch]||0;
+    }
+    const bands=analyze(mono);
+    for(let i=0;i<96;i++) levels[(2*j+ch)*96+i]=Math.max(0,Math.min(255,((bands[i]??0)+85)*3));
+  }
+  root.postMessage({part,levels},[levels.buffer]);
+} catch (err) { root.S88Faults?.error('', err); root.postMessage({ error: String(err instanceof Error ? err.message : err) }); } };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -1,7 +1,9 @@
 // Reads robots.txt files: user-agent rules, allowed/disallowed paths, crawl delays, and sitemaps. MIT
 import { clean, compactTable, count } from '../shared/util.mjs';
 
-/** @param {{ text: string, name: string }} file */
+/** @import { Fact, Part, Read } from '../shared/util.mjs' */
+
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = text.split(/\r?\n/);
   /** @type {string[]} */
@@ -66,7 +68,7 @@ export function read({ text, name }) {
 
   if (!rules.length && !sitemaps.length && !allAgents.size) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (allAgents.size) facts.push(['Agents', count(allAgents.size, 'agent')]);
   if (disallowCount) facts.push(['Disallowed', count(disallowCount, 'path')]);
@@ -74,7 +76,7 @@ export function read({ text, name }) {
   if (sitemaps.length) facts.push(['Sitemaps', count(sitemaps.length, 'sitemap')]);
   if (delays.length) facts.push(['Crawl delay', delays.join(', ')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   const tbl = compactTable(['Agent', 'Rule', 'Path'], rules);
   if (tbl) parts.push({ name: 'Rules', table: tbl });

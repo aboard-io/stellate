@@ -13,6 +13,7 @@ const check = await verifyStudioTemplate(template);
 if (!check.ok) throw new Error(check.errors.join('\n'));
 
 const player = template.instruments[0];
+if (!player) throw new Error('No players in template');
 const seat = seatAcoustics(template.room, player.seat);
 console.log(player.name, seat.r, seat.pan);
 ```

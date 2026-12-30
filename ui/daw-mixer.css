@@ -102,13 +102,24 @@
 .lyr .g-acts { gap: 12px } .pl .lyr .g-acts .pl-b { padding: 0 12px !important }
 .lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
 .ly-list > li { border-bottom: 1px solid #e6eaea } .ly-list > li:last-child { border-bottom: 0 } .ly-list > li.on { background: color-mix(in srgb, var(--c) 8%, #fff) }
-.pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: start }
+.pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto auto; gap: 0 10px; align-items: center; text-align: start }
 .pl .ly-row:hover { background: rgba(28,30,33,.05) } .pl .ly-row:focus-visible { outline-offset: -3px }
 .ly-rest { display: flex; align-items: center; padding-inline-end: 12px } .ly-rest .ly-row { flex: 1; min-width: 0 }
 .ly-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px } .ly-name b { font-weight: 700 } .ly-name small, .ly-tag { color: var(--pl-soft); font-size: 12px } .ly-tag { font-weight: 600 }
 .ly-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ly-words.bare { color: var(--pl-soft) }
+.ly-words.dim { color: #5e666b; opacity: .72 }
+.ly-vtag { padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--pl-ink); font-size: 12px; font-weight: 700; white-space: nowrap }
+.ly-vtag.own { background: var(--c); color: #fff }
+.ly-vwrap { display: flex; flex-direction: column; gap: 4px; flex: none }
+.ly-vowel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
+.ly-vlabel { font-size: 13px; font-weight: 700; color: var(--pl-soft); margin-inline-end: 4px; white-space: nowrap }
+.pl .ly-vowel .pl-b { min-height: 44px; min-width: 44px; padding-inline: 10px; background: var(--tint); font-weight: 600; white-space: nowrap }
+.pl .ly-vowel .pl-b[aria-checked=true] { background: var(--c); color: #fff }
+.ly-vnote { font-size: 12px; font-weight: 600; color: var(--pl-soft); margin-inline-start: 4px; white-space: nowrap }
+.ly-vkept { font-size: 13px }
 .ly-open { padding: 0 12px 12px 36px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
 .pl textarea.words { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 6px 12px; resize: vertical; font: inherit; line-height: 1.45; background: #fff; box-shadow: var(--pl-sunk), 0 0 0 1px #d8dddd }
+.pl textarea.words.dim { color: #555e64; background: #f7f9f9 }
 .ly-state { display: flex; flex-direction: column; gap: 6px; align-items: flex-start } .ly-over, .ly-same { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px }
 .ly-whole { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 } .ly-whole textarea { flex: 1; min-height: 72px } .ly-do { display: flex; justify-content: flex-end; gap: 6px }
 /* more than one note at a time: the choice, and beside it what it does */
@@ -119,8 +130,12 @@
 .phone .ly-list { overflow: visible } .phone .lyr header { flex-wrap: wrap }
 @media (pointer: coarse) { .pl .ly-row, .ly-rest { min-height: var(--tap) } .pl .lyr .g-acts > :is(.pl-pick, .pl-b) { height: var(--tap); min-height: var(--tap) } }
 @container (max-width: 640px) {
-  .pl .ly-row { grid-template-columns: 12px minmax(0, 1fr) auto } .ly-row .ly-words { grid-column: 2 / -1; grid-row: 2 }
-  .ly-open { padding-inline-start: 12px }
+  .pl .ly-row { grid-template-columns: 12px minmax(0, 1fr) auto auto } .ly-row .ly-words { grid-column: 2 / -1; grid-row: 2 }
+  .ly-open { padding-inline: 6px }
+  .ly-vlabel { flex-basis: 100% }
+  .pl .ly-vowel .pl-b { padding-inline: 7px }
+  .ly-secvowel { gap: 2px }
+  .pl .ly-open .ly-secvowel .pl-b { padding-inline: 5px; font-size: 13px }
 }
 .dvgrip { cursor: grab; touch-action: pan-x pan-y }
 .dv > .up { z-index: 3; position: relative; box-shadow: 0 10px 26px rgba(24,30,34,.3) }
@@ -166,11 +181,22 @@
 .pl .vp-info[aria-expanded=true] { color: var(--c) }
 .vp-pick { display: flex; flex-wrap: wrap; gap: 3px }
 .vp-pick b { display: flex; align-items: center; min-height: 45px; font-size: 14px; margin-inline-end: 6px }
-.pl .vp-pick .pl-b { padding-inline: 12px; flex: 1 1 auto; background: var(--tint) }
+.pl .vp-pick .pl-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 12px; flex: 1 1 auto; background: var(--tint); white-space: nowrap }
 .pl .vp-pick .pl-b[aria-pressed=true] { background: var(--c); color: white }
+.vp-ico { display: inline-grid; place-items: center; flex: none; line-height: 0 }
+.vp-ico svg { display: block }
+.vp-filters .pl-b { justify-content: flex-start }
 .phone .vp-stack, .phone .ly-many { overflow: visible; height: auto }
 .phone .ly-many { grid-template-columns: minmax(0, 1fr) }
 .phone .ly-hows { display: grid; grid-template-columns: repeat(2, 1fr) }
 .vp-pick details { width: 100% }
 .vp-pick summary { line-height: 44px; cursor: pointer; font-size: 14px }
 .vp .g-in, .vp .g-body { min-height: 0 }
+.mx-grid { position:relative; display:grid; grid-template-columns:repeat(5,1fr);
+  grid-template-rows:repeat(3,1fr); height:54px; isolation:isolate }
+.mx-grid svg { position:absolute; inset:0; width:100%; height:100%; stroke:#2b5263; stroke-width:2; z-index:-1 }
+.pl .mx-grid > button,.mx-grid > i { min-width:0; margin:2px; border-radius:3px;
+  background:#245468; color:white; font:600 10px system-ui; padding:0 }
+.mx-grid > i { background:#d7dfe3 }
+.mxone .mx-grid { pointer-events:none }
+.pl .mx-grid > button.off { color:#334956; background:#dee4ea }

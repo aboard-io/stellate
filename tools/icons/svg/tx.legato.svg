@@ -1,5 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:legato</title>
-<line x1="4" y1="17" x2="6" y2="17" stroke-width="2" opacity="0.35"/><line x1="10" y1="15" x2="12" y2="15" stroke-width="2" opacity="0.35"/><line x1="16" y1="17" x2="18" y2="17" stroke-width="2" opacity="0.35"/>
-  <line x1="4" y1="12" x2="9.5" y2="12" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#c85a00)"/><line x1="10" y1="10" x2="15.5" y2="10" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#c85a00)"/><line x1="16" y1="12" x2="20.5" y2="12" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#c85a00)"/>
-  <path d="M4 7c4-3 12-3 16 0" stroke-width="1.5"/>
+  <line x1="4" y1="16" x2="9" y2="16"/><line x1="15" y1="16" x2="20" y2="16"/><path d="M6 12c2-6 10-6 12 0"/>
 </svg>

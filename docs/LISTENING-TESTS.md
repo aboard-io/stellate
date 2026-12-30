@@ -36,7 +36,7 @@ The clips of a trial have one loudness (weighted as ITU-R BS.1770, gated), one l
 its room and its hiss, so a listener may pick the recording by those. Read "taken for the recording" with that in mind.
 
 **Where things are.** Sessions hold clips of the recordings, so they live outside the repository, in
-`~/dev/stellate-ref/listening/NAME` (or `$STELLATE_LISTEN`), and the command refuses a place inside it. `session.json` has the truth
+`$STELLATE_REF/listening/NAME` (or `$STELLATE_LISTEN/NAME`), and the command refuses a place inside it. `session.json` has the truth
 (don't read it before you listen), `answers.jsonl` a line an answer, with both engines' revisions. The page is served to this
 machine alone, on 127.0.0.1. It fits a phone's screen, but a phone cannot reach it that way.
 
@@ -152,7 +152,7 @@ its upper partials), mandolin and steel pan. Third is the attack of the brass, d
 
 ### Which recordings
 
-`tools/model_lab/heard.py` lists each instrument's. Most are dry, open recordings in `~/dev/stellate-ref`. Seven instruments with no other (oud, koto,
+`tools/model_lab/heard.py` lists each instrument's. Most are dry, open recordings in `$STELLATE_REF`. Seven instruments with no other (oud, koto,
 hammered dulcimer, shakuhachi, pan pipes, music box, melodica) use the sampler library that comes with GarageBand and Logic, where it is installed;
 four more have it as a second set, shown as its own row. It is read where it lies, for study, and must never be copied into the repository or
 published. A prepared session holds clips of it, so sessions stay on this Mac. Trust it less:

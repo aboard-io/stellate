@@ -9,47 +9,68 @@ import * as A from './math.js';
 import * as Model from './model.js';
 const REST = 180;
 /** so long nobody has seen the map, in ms, and the graphics processor lets go of its pictures */ const LONG = 20000;
-/** what is drawn over the map, under the held names of its rows and columns, but for what is to be on top @param {any[]} list @param {any[]} over @param {number} names */
+/** what is drawn over the map, under the held names of its rows and columns, but for what is to be on top @param {readonly Over[]} list @param {readonly Over[]} over @param {number} names */
 const under = (list, over, names) => over.length ? [...list.slice(0, names), ...over.filter(q => !q.top), ...list.slice(names), ...over.filter(q => q.top)] : list;
-/** @typedef {import('./index').View} View */
-/** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, top?: number, foot?: () => number, address?: boolean | ((hash: string) => void), plain?: boolean, draw?: (canvas: HTMLCanvasElement, o: any) => any, layer?: string,
- *   moved?: (m: any) => void, ground?: string, icon?: (like: string) => string, look?: any, likes?: any[], use?: any[], engine?: () => any, t?: any, only?: (source: any, found: any) => any, told?: (words: string) => void, hosted?: boolean, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
+/** @typedef {import('./index.js').View} View */
+/** @typedef {import('./index.js').Op} Op */
+/** @typedef {import('../../../types/data.js').Json} Json */
+/** @typedef {import('./src/draw/ops.js').DrawerOptions} DrawerOptions */
+/** @typedef {import('./src/draw/ops.js').Drawer & { rest?: () => void }} Drawer */
+/** @typedef {import('./model.js').Model} Model */
+/** @typedef {import('./model.js').Opened} Opened */
+/** @typedef {{ x: number, y: number }} Point */
+/** a mark over the map. top: over the held names too @typedef {Op & { top?: boolean }} Over */
+/** what a page has put in an open thing. scale: whether that is zoomed all the way out @typedef {{ close?: () => void, scale?: () => boolean }} Mounted */
+/** an address, read. eye: a place over the thing, and how wide @typedef {{ id: string, lock: boolean, eye: [x: number, y: number, wide: number] | null, how: URLSearchParams }} Address */
+/** how the map is worked by a page
+ * @typedef {{ readonly drawn: readonly Over[], readonly model: Model, setBrowser: (on: boolean) => void, wake: () => void, lively: () => void, watch: (f: (now: number) => void) => () => void,
+ *   run: (id: string, a?: Json) => string | boolean, readonly stats: { frames: number, work: number[], holes: number, ops: number }, readonly draw: Drawer, restore: (hash: string) => boolean,
+ *   readonly lock: Model['lock'], readonly commands: Model['commands'], can: Model['can'], readonly el: HTMLElement, go: (id: string, q?: { now?: boolean, lock?: boolean, share?: number, ms?: number }) => Promise<boolean>,
+ *   fly: (v: View) => void, home: () => string | boolean, out: () => string | boolean, look: (v: View) => string | boolean, settle: () => Promise<void>, rest: (on: boolean) => void, stay: () => void,
+ *   readonly space: Model['space'], readonly scene: Model['scene'], readonly view: View, readonly size: { w: number, h: number }, readonly ready: boolean, readonly moving: boolean, readonly chosen: string | null,
+ *   readonly heat: Model['heat'], find: Model['find'], color: (name: string) => string | boolean, facing: Model['facing'], close: () => void }} Atlas */
+/** @typedef {Omit<import('./model.js').Options, 'measure' | 'unit' | 'woke' | 'say' | 'moved' | 'still' | 'live' | 'wait' | 'lock'> & { mount?: ((n: Opened['n'], box: HTMLElement, map: Atlas) => Mounted | null | void) | undefined,
+ *   words?: Record<string, string> | undefined, address?: boolean | ((hash: string) => void) | undefined, plain?: boolean | undefined, draw?: ((canvas: HTMLCanvasElement, o: DrawerOptions) => Drawer) | undefined, layer?: string | undefined,
+ *   moved?: ((m: Atlas) => void) | undefined, told?: ((words: string) => void) | undefined,
+ *   over?: ((shown: Model['scene']['shown'], size: { w: number, h: number }, map: Atlas, list: readonly Op[]) => readonly Over[]) | undefined }} Options */
+/** @param {HTMLElement} el @param {Options} o
  * hosted: the page shows what is opened, in elements of its own, over the map. The map only goes there and back, and takes no focus. mount says that it has arrived.
  * use, engine: plug-ins of the page's own, or the engine that has the map in it (model.js)
- * icon: the sign of a kind of thing, a path in a square of 24. look: a theme made ready (src/look/compile.js); without one, ground says which. told: hears what is said. over: more to draw, over the map (marks.js) */
+ * icon: the sign of a kind of thing, a path in a square of 24. look: a theme made ready (src/look/compile.js); without one, ground says which. told: hears what is said. over: more to draw, over the map (marks.js) @returns {Atlas} */
 function create(el, o) {
   const words = Object.assign({ close: 'Close', letGo: 'Let go to leave', map: 'Map' }, o.words), top = o.top || 0, still = matchMedia('(prefers-reduced-motion: reduce)');
   const cv = document.createElement('canvas'), box = document.createElement('div'), say = document.createElement('div'), hint = document.createElement('div');
   el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
-  const draw = (o.draw || GL.create)(cv, { woke: () => wake(), measured: () => m.forget(), plain: o.plain, look: o.look && { paints: o.look.names, type: o.look.type } }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
-  let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {any[]} */ ([]), start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
-  /** nobody sees the map: it arrives where it is going, then nothing is drawn, and a frame that was asked for meanwhile comes when it is seen again */ let resting = false, owed = false, letGo = 0;
+  const draw = (o.draw || GL.create)(cv, { woke: () => wake(), measured: () => m.forget(), ...(o.plain ? { plain: true } : {}), ...(o.look ? { look: { paints: o.look.names, type: o.look.type } } : {}) }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
+  let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {readonly Over[]} */ ([]), start = /** @type {Address | null} */ (null);
+  /** what is mounted in the lock @type {Mounted | null} */ let mounted = null;
+  /** nobody sees the map: it arrives where it is going, for somebody may wait for that, and then nothing is drawn. Seen again, it is drawn afresh */ let resting = false, letGo = 0;
   /** more than what moves over the map is to be drawn */ let all = true;
-  /** what the map was the last time, and how large @type {{ list: any[], w: number, h: number } | null} */ let last = null;
+  /** what the map was the last time, and how large @type {{ list: Op[], w: number, h: number } | null} */ let last = null;
   const wake = () => { all = true; ask(); };
-  const ask = () => { if (resting && !m.moving) { owed = true; return; } if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  const ask = () => { if (!(resting && !m.moving) && !asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
   /** another frame, in which only what is drawn over the map (`over`) is another than in the last one: the map itself is not
    * laid out or drawn again */
   const lively = () => ask();
-  const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, use: o.use, engine: o.engine, hosted: o.hosted, t: o.t, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
-    lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
-  /** what the canvas has now @type {any} */ let worn = o.look;
+  const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, use: o.use, engine: o.engine, hosted: o.hosted, t: o.t, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: t => { say.textContent = t; if (o.told) o.told(t); },
+    lock: { begin(L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
+  /** what the canvas has now @type {import('./scene.js').Look | undefined} */ let worn = o.look;
   /** The look of the frame that is to be drawn. Its fonts change the widths of words, so that frame is made again
-   * @param {any} look */
+   * @param {import('./scene.js').Look} look */
   function wear(look) {
     if (look === worn) return;
     worn = look;
     draw.look?.({ paints: look.names, type: look.type });
   }
-  const run = (/** @type {string} */ id, /** @type {any} */ a = {}) => {
+  const run = (/** @type {string} */ id, /** @type {Json} */ a = {}) => {
     if (id === 'eye.zoom' && typeof o.address === 'function') due = true;
     return m.run(id, a, performance.now());
   };
 
   // ---- the box of a locked thing. While it goes in or out only its edge is moved, over the map's own drawing, and what is in it is not seen until it is still
-  /** @param {any} r */ function put(r) { if (o.hosted) return; box.hidden = false; box.style.clipPath = ''; box.style.transition = ''; box.style.transform = `translate(${r.x}px, ${r.y}px)`; box.style.width = r.w + 'px'; box.style.height = r.h + 'px'; }
+  /** @param {import('./index.js').Rect} r */ function put(r) { if (o.hosted) return; box.hidden = false; box.style.clipPath = ''; box.style.transition = ''; box.style.transform = `translate(${r.x}px, ${r.y}px)`; box.style.width = r.w + 'px'; box.style.height = r.h + 'px'; }
   function unmount() { const q = mounted; mounted = null; if (q && q.close) q.close(); }
-  function arrive(/** @type {any} */ L) { if (o.hosted) { mounted = o.mount?.(L.n, box, api) || {}; el.classList.remove('locking'); el.classList.add('locked'); return; } const b = m.box(); put({ x: 0, y: b.y, w: Math.round(b.w), h: Math.round(b.h) }); const x = document.createElement('button'), inn = document.createElement('div'), body = document.createElement('div'); x.type = 'button'; x.className = 'atlas-x'; x.textContent = words.close; x.onclick = () => run('lock.close'); inn.className = 'atlas-in'; body.className = 'atlas-body'; inn.append(x, body); box.replaceChildren(inn); mounted = (o.mount && o.mount(L.n, body, api)) || {}; el.classList.remove('locking'); el.classList.add('locked'); if (!inn.contains(document.activeElement)) x.focus({ preventScroll: true }); }
+  function arrive(/** @type {Opened} */ L) { if (o.hosted) { mounted = o.mount?.(L.n, box, api) || {}; el.classList.remove('locking'); el.classList.add('locked'); return; } const b = m.box(); put({ x: 0, y: b.y, w: Math.round(b.w), h: Math.round(b.h) }); const x = document.createElement('button'), inn = document.createElement('div'), body = document.createElement('div'); x.type = 'button'; x.className = 'atlas-x'; x.textContent = words.close; x.onclick = () => run('lock.close'); inn.className = 'atlas-in'; body.className = 'atlas-body'; inn.append(x, body); box.replaceChildren(inn); mounted = (o.mount && o.mount(L.n, body, api)) || {}; el.classList.remove('locking'); el.classList.add('locked'); if (!inn.contains(document.activeElement)) x.focus({ preventScroll: true }); }
   function pull(/** @type {number} */ k, /** @type {boolean} */ goes) { if (o.hosted) return; const b = m.box(); hint.hidden = !goes; hint.textContent = words.letGo; box.style.transition = k === 1 && !still.matches ? 'transform 160ms ease-out' : ''; box.style.transformOrigin = '50% 50%'; box.style.transform = `translate(${b.x}px, ${b.y}px)` + (k === 1 ? '' : ` scale(${k})`); }
 
   // ---- a frame
@@ -95,12 +116,13 @@ function create(el, o) {
     if (browser !== on) el.dispatchEvent(new CustomEvent('atlas-view', { detail: on }));
   }
   /** `#at/THING@x,y,wide` is a place over a thing, `#in/THING` is a thing that is open. After it, how the map is shown: `&by=kind&like=…&layer=…&scope=…&calm=…` */
-  const read = (hash = location.hash) => {
-    const q = /^#(at|in)\/([^@&]*)(?:@(-?[\d.e-]+),(-?[\d.e-]+),([\d.e-]+))?((?:&[a-z]+=[^&]*)*)$/.exec(hash);
+  /** @type {(hash?: string) => Address | null} */ const read = (hash = location.hash) => {
+    /** @type {(string | undefined)[] | null} */ const q = /^#(at|in)\/([^@&]*)(?:@(-?[\d.e-]+),(-?[\d.e-]+),([\d.e-]+))?((?:&[a-z]+=[^&]*)*)$/.exec(hash);
     if (!q) return null;
+    const [, on, id = '', x, y, w, rest = ''] = q;
     try {
-      const eye = q[3] ? [+q[3], +q[4], +q[5]] : null, how = new URLSearchParams(q[6].slice(1));
-      return { id: decodeURIComponent(q[2]), lock: q[1] === 'in', eye: eye && eye.every(Number.isFinite) && eye[2] > 0 ? eye : null, how };
+      /** @type {Address['eye']} */ const eye = x ? [+x, Number(y), Number(w)] : null;
+      return { id: decodeURIComponent(id), lock: on === 'in', eye: eye && eye.every(Number.isFinite) && eye[2] > 0 ? eye : null, how: new URLSearchParams(rest.slice(1)) };
     } catch { return null; }
   };
   const shownAs = () => {
@@ -108,13 +130,13 @@ function create(el, o) {
     if (browser) l.push('view=browser');
     return l.length ? '&' + l.join('&') : '';
   };
-  /** goes where an address says, and shows the map as it says @param {any} a @param {boolean} now */
+  /** goes where an address says, and shows the map as it says @param {Address} a @param {boolean} now */
   function goTo(a, now) {
     const get = (/** @type {string} */ k) => a.how.get(k) || '';
     if (get('by') !== m.set.turn && m.canTurn) run('see.turn', { turn: get('by') === 'kind' ? 'kind' : '' });
     if (get('layer') !== m.set.layer) run('see.layer', { name: get('layer').slice(0, 40) });
     if (get('like') !== m.set.like) run('see.like', { like: get('like').slice(0, 40) || m.set.like });
-    let scope = null;
+    /** @type {Json} */ let scope = null;
     try { scope = get('scope') ? JSON.parse(get('scope')) : null; } catch { /* it is not one */ }
     if (scope && JSON.stringify(scope) !== JSON.stringify(m.set.scope)) { run('see.scope', { scope }); if (get('calm')) run('see.calm', { calm: get('calm') }); } else if (!scope && m.set.scope) run('see.all');
     restoreView(get('view') === 'browser');
@@ -131,7 +153,7 @@ function create(el, o) {
     // The middle of a frame can belong to a small descendant of the chosen row.
     const inn = m.lock.state === 'locked', at = inn || browser ? null : m.spot();
     const how = shownAs();
-    const id = inn ? m.L.n.id : browser ? m.chosen || ''
+    const id = inn ? m.L?.n.id || '' : browser ? m.chosen || ''
       : at && at.id !== m.space.source.root ? at.id : '';
     const a = inn || at || how ? `#${inn ? 'in' : 'at'}/${encodeURIComponent(id)}${at ? '@' + at.eye.join() : ''}${how}` : ' ';
     // Embedded maps share the page's history with other views.
@@ -160,10 +182,10 @@ function create(el, o) {
     else { restoreView(false); run('eye.home'); }
   };
   const sized = new ResizeObserver(() => { pointer.moved(); if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
-  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', (/** @type {PointerEvent} */ e) => { if (!inUse(e)) down(e); }], ['pointerdown', (/** @type {PointerEvent} */ e) => { if (inUse(e)) down(e); }, true], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
+  const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, hears = hearing(el), HANDS = [hears('pointerdown', e => { if (!inUse(e)) down(e); }), hears('pointerdown', e => { if (inUse(e)) down(e); }, true), hears('pointermove', move), hears('pointerup', up), hears('pointercancel', cancel), hears('wheel', wheel, { passive: false }), hears('keydown', key), hears('touchmove', noTouch, { passive: false })]; sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
 
   const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving) && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); };
-  const api = { /** the marks of the last picture */ get drawn() { return drawn; }, model: m, setBrowser, wake, lively, watch, run, stats, draw,
+  /** @type {Atlas} */ const api = { /** the marks of the last picture */ get drawn() { return drawn; }, model: m, setBrowser, wake, lively, watch, run, stats, draw,
     restore(/** @type {string} */ hash) {
       const a = read(hash);
       if (a) goTo(a, true);
@@ -178,29 +200,39 @@ function create(el, o) {
       resting = on;
       clearTimeout(letGo);
       if (on) {
-        if (asked && !m.moving) { cancelAnimationFrame(next); asked = false; owed = true; }
-        letGo = +setTimeout(() => { draw.rest?.(); owed = true; }, LONG);
-      } else if (owed) { owed = false; wake(); }
+        if (asked && !m.moving) { cancelAnimationFrame(next); asked = false; }
+        letGo = +setTimeout(() => draw.rest?.(), LONG);
+      } else wake();
     },
     stay: pointer.stay, get space() { return m.space; }, get scene() { return m.scene; }, get view() { return m.view; }, get size() { return m.size; }, get ready() { return m.ready && begun; }, get moving() { return m.moving || asked; }, get chosen() { return m.chosen; }, heat: m.heat,
     find: (/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) => m.find(ids, under), color: (/** @type {string} */ n) => run('see.layer', { name: n }), facing: () => m.facing(),
-    close() { shut = true; cancelAnimationFrame(next); pointer.close(); clearTimeout(letGo); watchers.clear(); unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
+    close() { shut = true; cancelAnimationFrame(next); pointer.close(); clearTimeout(letGo); watchers.clear(); unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const stop of HANDS) stop(); el.replaceChildren(); } };
   wake(); return api;
 }
 
+/** listens to an element, and gives how to stop @param {HTMLElement} el */
+const hearing = el => /** @template {keyof HTMLElementEventMap} K @param {K} type @param {(e: HTMLElementEventMap[K]) => void} f @param {boolean | AddEventListenerOptions} [q] */ (type, f, q) => {
+  el.addEventListener(type, f, q);
+  return () => el.removeEventListener(type, f, q);
+};
+
 /** The same handlers take events from the page or a hand in Node.
  * @param {HTMLElement} el
- * @param {ReturnType<typeof Model.create>} m
- * @param {(id: string, args?: any) => unknown} run
+ * @param {Model} m
+ * @param {(id: string, args?: Json) => unknown} run
  * @param {() => void} address */
 function pointers(el, m, run, address) {
   // ---- the hands
-  /** @type {Map<number, { x: number, y: number }>} */ const fingers = new Map(); /** @type {any} */ let two = null, one = null, wheelT = 0, wheelF = 1, edge = /** @type {boolean | null} */ (null); /** @type {Array<[number, number, number]>} */ let trail = [];
+  /** @type {Map<number, { x: number, y: number }>} */ const fingers = new Map();
+  /** two fingers: where they began, where they were last, how large the map was then, and how far apart they are now by then @type {{ a: Point, b: Point, prevA: Point, prevB: Point, z: number, f: number } | null} */ let two = null;
+  /** one, and where the eye was. far: it has moved, and is no tap @type {{ p: Point, v: View, far: boolean, going?: boolean } | null} */ let one = null;
+  let wheelT = 0, wheelF = 1, edge = /** @type {boolean | null} */ (null);
+  /** when one was where, for a moment back @type {Array<[t: number, x: number, y: number]>} */ let trail = [];
   /** the wheel turns, or did a moment ago */ let wheeling = false;
   /** Where the map is on the page. To ask has the browser lay the page out, so it is asked once for a gesture
    * @type {DOMRect | null} */ let place = null;
   let placed = 0;
-  const at = (/** @type {any} */ e) => {
+  const at = (/** @type {MouseEvent} */ e) => {
     const t = performance.now();
     if (!place || t - placed > REST) place = el.getBoundingClientRect();
     placed = t;
@@ -220,7 +252,7 @@ function pointers(el, m, run, address) {
     // (one finger on a control is the control's. With a second one it is a pinch, wherever they are)
     if (used && fingers.size === 1) { m.stop(); return; }
     if (fingers.size === 2) {
-      const [a, b] = [...fingers.values()];
+      const [a, b] = /** @type {[Point, Point]} */ ([...fingers.values()]);
       if (!inn) m.stop();
       two = { a, b, prevA: a, prevB: b, z: m.view.z, f: 1 };
       one = null;
@@ -233,9 +265,9 @@ function pointers(el, m, run, address) {
   };
   const move = (/** @type {PointerEvent} */ e) => { if (!fingers.has(e.pointerId)) return; const p = at(e); fingers.set(e.pointerId, p);
     if (two && fingers.size >= 2) {
-      const [a, b] = [...fingers.values()];
-      const point = (/** @type {any} */ p) => [p.x, p.y];
-      const distance = (/** @type {any} */ a, /** @type {any} */ b) =>
+      const [a, b] = /** @type {[Point, Point]} */ ([...fingers.values()]);
+      /** @type {(p: Point) => [x: number, y: number]} */ const point = p => [p.x, p.y];
+      const distance = (/** @type {Point} */ a, /** @type {Point} */ b) =>
         Math.max(24, Math.hypot(b.x - a.x, b.y - a.y));
       two.f = distance(a, b) / distance(two.a, two.b);
       if (!m.isLocked() && !m.going()) {
@@ -254,7 +286,7 @@ function pointers(el, m, run, address) {
     }
     if (one && !m.going()) { const dx = p.x - one.p.x, dy = p.y - one.p.y; if (!one.far && Math.hypot(dx, dy) < 6) return; if (!one.far) { one.far = true; try { el.setPointerCapture(e.pointerId); } catch { /* it has gone */ } el.classList.add('moving'); } run('eye.look', { z: one.v.z, x: one.v.x - dx / one.v.z, y: one.v.y - dy / one.v.z }); trail.push([performance.now(), p.x, p.y]); if (trail.length > 12) trail.shift(); } };
   const up = (/** @type {PointerEvent} */ e) => { if (!fingers.delete(e.pointerId)) return; if (two) { if (fingers.size < 2) { const f = two.f; two = null; zoomed(f, true); const l = [...fingers.values()][0]; if (l && !m.isLocked()) { one = { p: l, v: m.view, far: true }; trail = []; } else address(); } return; } if (!one) return; const o1 = one; one = null; el.classList.remove('moving');
-    if (o1.far) { const now = performance.now(), t = trail.filter(q => now - q[0] < 90); if (t.length > 1 && now - t[t.length - 1][0] < 50) { const a = t[0], b = t[t.length - 1], s = Math.max(1, b[0] - a[0]) / 1000; run('eye.throw', { vx: A.clamp((b[1] - a[1]) / s, -5e4, 5e4), vy: A.clamp((b[2] - a[2]) / s, -5e4, 5e4) }); } else address(); return; } if (o1.going) address(); /* (the tap that stops it does no more than that) */ else if (stay) stay = false; else run('choose.at', o1.p); };
+    if (o1.far) { const now = performance.now(), t = trail.filter(q => now - q[0] < 90), a = t[0], b = t.at(-1); if (a && b && t.length > 1 && now - b[0] < 50) { const s = Math.max(1, b[0] - a[0]) / 1000; run('eye.throw', { vx: A.clamp((b[1] - a[1]) / s, -5e4, 5e4), vy: A.clamp((b[2] - a[2]) / s, -5e4, 5e4) }); } else address(); return; } if (o1.going) address(); /* (the tap that stops it does no more than that) */ else if (stay) stay = false; else run('choose.at', o1.p); };
   /** this press was for something over the map, and not for the map */ let stay = false;
   /** the browser has taken the gesture: nothing is done with it, and what was pulled goes back */
   const cancel = (/** @type {PointerEvent} */ e) => {

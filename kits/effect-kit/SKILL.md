@@ -16,7 +16,7 @@ const lab = defineEffectLab({
 const graph = createEngine({ parts: [lab.toCommandPart()] });
 graph.run('drive:set_gain', { value: 2 });
 graph.history.undo();
-console.log(graph.slices.drive.gain); // 1
+console.log(graph.slices['drive']?.['gain']); // 1
 ```
 
 Numeric controls use `set_` commands. Choices use `choose_` commands. The generated `reset` restores declared controls together. Give each control a unique name and keep its default inside the allowed range. A fractional step allows fractional values.

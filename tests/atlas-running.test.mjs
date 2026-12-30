@@ -9,6 +9,9 @@ import * as People from '../ui/lib/atlas/people-view.js';
 import * as Marks from '../ui/lib/atlas/marks.js';
 import * as Scope from '../ui/lib/atlas/scope.js';
 
+/** @typedef {import('../tools/atlas/running.mjs').System} System @typedef {import('../ui/lib/atlas/people-view.js').State} State */
+/** @typedef {import('../ui/lib/atlas/index.js').Doing} Doing */
+
 const start = Date.UTC(2026, 0, 1);
 const now = start + 240000;
 const trees = [{ path: '/repo', branch: 'main' }, { path: '/other tree', branch: 'topic' }];
@@ -21,15 +24,19 @@ const index = { root: '/repo', fileNodes, nodes, rootId: 'system' };
 const secret = 'private-key-NOT-FOR-ATLAS';
 const outside = '/private/elsewhere';
 const hostile = ' --password=' + secret + ' ' + outside + '/app.py $(echo git) <script>';
-function row(pid, args, at = start, comm = path.basename(args.split(' ')[0])) {
+/** @param {number} pid @param {string} args */
+function row(pid, args, at = start, comm = path.basename(args.split(' ')[0] ?? '')) {
   const time = new Date(at).toUTCString().split(' ');
   const date = ['Thu', 'Jan', ' 1', time[4], '2026'].join(' ');
   return '  501 ' + pid + ' ' + date + ' S+ ' + comm + '  ' + args;
 }
+/** @param {string[]} lines @param {string | Error} folders */
 function reader(lines = [], folders = '') {
-  const calls = [];
+  /** @type {[bin: string, args: readonly string[], timeout: number][]} */ const calls = [];
+  /** @type {System & { calls: typeof calls, lines: string[] }} */
   const system = {
     uid: 501, self: 99, platform: 'darwin', calls, lines,
+    async cwd() { throw new Error('not here'); },
     async read(bin, args, timeout) {
       calls.push([bin, args, timeout]);
       if (bin === '/bin/ps') return system.lines.join('\n');
@@ -43,7 +50,7 @@ function reader(lines = [], folders = '') {
   };
   return system;
 }
-const noSecrets = data => assert.doesNotMatch(JSON.stringify(data),
+const noSecrets = (/** @type {unknown} */ data) => assert.doesNotMatch(JSON.stringify(data),
   /private-key|password|elsewhere|<script>|echo git|\/repo|other tree|\bpid\b/);
 
 test('only a real indexed entry file, both worktrees, no argument or external path', async () => {
@@ -72,9 +79,11 @@ test('only a real indexed entry file, both worktrees, no argument or external pa
     ['node', 'f:my test.mjs', 'main'], ['node', 'f:my test.mjs', 'topic'],
     ['python', 'f:app.py', 'topic'], ['zsh', 'f:build.sh', 'main'], ['app', 'f:bin/app', 'main']
   ]);
-  assert.deepEqual(system.calls[1], ['/usr/sbin/lsof', ['-a', '-d', 'cwd', '-Fn', '-p', '1,2,4,9'], 2000]);
-  assert.equal(system.calls[0][2], 2000);
-  assert.deepEqual(system.calls[0][1].slice(1, 3), ['-U', '501']);
+  const [ps, lsof] = system.calls;
+  assert(ps);
+  assert.deepEqual(lsof, ['/usr/sbin/lsof', ['-a', '-d', 'cwd', '-Fn', '-p', '1,2,4,9'], 2000]);
+  assert.equal(ps[2], 2000);
+  assert.deepEqual(ps[1].slice(1, 3), ['-U', '501']);
   assert.deepEqual(await scan(trees, now + 10000), first);
   assert.equal(system.calls.length, 3);
   noSecrets(first);
@@ -95,7 +104,7 @@ test('reuse, a short run between polls and exactly one stop per observed run', a
   assert.deepEqual(next.stopped.map(d => d.what), ['stopped after 4 min']);
   assert.deepEqual([9e3, 36e5, 6472 * 6e4, 25 * 36e5].map(duration), ['9 s', '1 h 0 min', '4 days 11 h', '1 day 1 h']);
   const reused = await scan(trees, now + 6000);
-  assert.equal(reused.running[0].who, 'python');
+  assert.equal(reused.running[0]?.who, 'python');
   assert.equal(reused.stopped.length, 0);
   assert.equal(system.calls.filter(c => c[0].endsWith('lsof')).length, 2);
   system.lines = [];
@@ -110,7 +119,7 @@ test('missing or timed out lsof cannot make a relative path match', async () => 
     const scan = createScanner(index, system);
     const result = await scan(trees, now);
     assert.equal(result.running.length, 1);
-    assert.equal(system.calls[1][2], 2000);
+    assert.equal(system.calls[1]?.[2], 2000);
     noSecrets(result);
   }
 });
@@ -132,33 +141,36 @@ test('Linux uses the process folder and keeps quiet when it is gone', async () =
 test('marks, count and scopes outlast edits, stopped runs leave no mark', async () => {
   const scan = createScanner(index, reader([row(1, 'node /repo/server.js' + hostile)]));
   const { running } = await scan(trees, now);
-  const state = { news: running, people: [], notes: [], presence: [] };
+  const [run] = running;
+  assert(run);
+  /** @type {State} */ const state = { me: '', news: running, people: [], notes: [], presence: [] };
   const marks = People.bundle(state, { now });
-  assert.equal(marks[0].label, 'running 4 min · main');
+  assert.equal(marks[0]?.label, 'running 4 min · main');
   const face = { id: 'f:server.js', x: 0, y: 0, w: 340, h: 280 };
+  const measure = (/** @type {string} */ s) => s.length * .6;
   const drawn = Marks.build([face], { w: 390, h: 844 }, {
-    company: marks, list: [], measure: s => s.length * .6
+    company: marks, list: [], measure
   });
-  assert.ok(drawn.ops.some(op => op.text === marks[0].label));
-  state.news = [...running, { ...running[0], branch: 'topic' }];
+  assert.ok(drawn.ops.some(op => op.op === 'text' && op.text === marks[0]?.label));
+  state.news = [...running, { ...run, branch: 'topic' }];
   const [together] = People.bundle(state, { now });
-  assert.equal(together.label, '2 running 4 min');
+  assert.equal(together?.label, '2 running 4 min');
   const visible = People.outline(state.news, new Map(), 'system', now, [{ ...face, path: [parent] }]);
   assert.equal(visible.get('system'), '2 running');
   const paths = new Map([[face.id, ['folder', 'system']]]);
   const visiblePath = [{ ...face, path: [{ id: 'system~tall' }] }];
   const text = People.outline(state.news, paths, 'system~tall', now, visiblePath);
-  assert.match(text.get(face.id), /node running 4 min · main, node running 4 min · topic/);
+  assert.match(text.get(face.id) ?? '', /node running 4 min · main, node running 4 min · topic/);
   assert.equal(text.get('folder'), '2 running');
   assert.equal(text.get('system~tall'), '2 running');
   const [group] = People.bundle(state, { now, shown: [parent], ancestor: () => parent.id });
-  assert.equal(group.label, '2 running');
+  assert.equal(group?.label, '2 running');
   const summary = People.summary(group, String, String, now);
-  assert.match(summary.groups[1].when, /topic/);
+  assert.match(summary.groups[1]?.when ?? '', /topic/);
   assert.deepEqual(People.bundle(state, { quiet: true }), []);
-  state.news = [{ ...running[0], verb: 'done' }];
+  state.news = [{ ...run, verb: 'done' }];
   assert.deepEqual(People.bundle(state, { now }), []);
-  const stopped = Marks.build([face], { w: 390, h: 844 }, { list: [], doing: state.news, now });
+  const stopped = Marks.build([face], { w: 390, h: 844 }, { list: [], measure, doing: state.news, now });
   assert.equal(stopped.marks.length, 0);
   const items = [parent, { ...face, parent: 0 }];
   for (const s of [{ running: true }, { doing: true }]) {
@@ -172,7 +184,7 @@ test('connected readers, backoff, news permission, ephemeral runs and durable st
   let clock = 0;
   t.mock.timers.enable({ apis: ['setTimeout'] });
   t.mock.method(performance, 'now', () => clock);
-  async function advance(ms) {
+  async function advance(/** @type {number} */ ms) {
     clock += ms;
     t.mock.timers.tick(ms);
     await new Promise(resolve => setImmediate(resolve));
@@ -183,20 +195,38 @@ test('connected readers, backoff, news permission, ephemeral runs and durable st
   t.after(() => app.close());
   const { live } = app;
   const guest = live.createInvite('owner', { name: 'Visitor', role: 'guest' });
+  assert(guest.ok);
   const seq = live.seq;
-  const headers = { host: 'localhost', 'x-forwarded-for': 'example' };
+  /** @type {Record<string, string>} */ const headers = { host: 'localhost', 'x-forwarded-for': 'example' };
   const auth = { ...headers, authorization: 'Bearer ' + guest.token };
-  const wire = [];
+  /** @type {string[]} */ const wire = [];
+  /** @param {string} url @param {Record<string, string>} h */
   async function get(url, h = auth) {
     const req = Object.assign(new EventEmitter(), { url, method: 'GET', headers: h });
+    /** @type {Record<string, string | undefined>} */ let resHeaders = {};
+    /** @type {unknown} */ let resBody = undefined;
     const res = Object.assign(new EventEmitter(), {
-      writeHead(code, headers) { this.code = code; this.headers = headers; },
-      end(buf) { this.body = JSON.parse(buf); },
-      write(data) { wire.push(data); }, writableLength: 0
+      code: 0, statusCode: 0, headers: resHeaders, body: resBody, raw: '',
+      setHeader() {},
+      /** @param {number} code @param {Record<string, string | undefined>} headers */
+      writeHead(code, headers) { this.code = code; this.headers = headers; return this; },
+      end(/** @type {string} */ buf) { this.raw = buf; this.body = JSON.parse(buf); return this; },
+      write(/** @type {string} */ data) { wire.push(data); return true; }, writableLength: 0
     });
     await app.atlas(req, res);
     return res;
   }
+  const news = async () => {
+    const res = await get('/atlas/news');
+    /** @type {Doing[]} */ const out = JSON.parse(res.raw);
+    return out;
+  };
+  /** @param {string} url @param {Record<string, string>} [h] */
+  const found = async (url, h) => {
+    const { raw, headers } = await get(url, h);
+    /** @type {import('../ui/lib/atlas/index.js').Found} */ const body = JSON.parse(raw);
+    return { headers, body };
+  };
   await advance(5000);
   assert.equal(system.calls.length, 0);
   assert.equal((await get('/atlas/live', headers)).code, 401);
@@ -207,23 +237,23 @@ test('connected readers, backoff, news permission, ephemeral runs and durable st
   assert.equal(live.seq, seq);
   assert.equal(live.news(now).length, 1);
   assert.equal((await get('/atlas/news', headers)).code, 401);
-  assert.equal((await get('/atlas/news')).body[0].who, 'node');
+  assert.equal((await news())[0]?.who, 'node');
   for (const q of ['running', 'doing']) {
     const url = '/atlas/scope?' + q + '=1';
-    assert.equal((await get(url, headers)).body.total, 0);
-    const result = await get(url);
-    assert.equal(result.body.under.system, 1);
-    assert.equal(result.headers.ETag, undefined);
-    assert.match(result.headers['Cache-Control'], /no-store/);
+    assert.equal((await found(url, headers)).body.total, 0);
+    const result = await found(url);
+    assert.equal(result.body.under['system'], 1);
+    assert.equal(result.headers['ETag'], undefined);
+    assert.match(result.headers['Cache-Control'] ?? '', /no-store/);
   }
   await advance(2999);
   assert.equal(system.calls.length, 1);
-  const pending = Promise.withResolvers();
-  const read = system.read;
-  system.read = t.mock.fn(() => pending.promise);
+  /** @type {PromiseWithResolvers<string>} */ const pending = Promise.withResolvers();
+  const read = system.read, slow = t.mock.fn(() => pending.promise);
+  system.read = slow;
   await advance(1);
   await advance(5000);
-  assert.equal(system.read.mock.callCount(), 1);
+  assert.equal(slow.mock.callCount(), 1);
   pending.reject(new Error(secret));
   await advance(0);
   assert.equal(live.seq, seq);
@@ -239,9 +269,9 @@ test('connected readers, backoff, news permission, ephemeral runs and durable st
   await advance(3000);
   await advance(3000);
   assert.equal(live.seq, seq + 1);
-  assert.equal(live.news()[0].what, 'stopped after 5 min');
+  assert.equal(live.news()[0]?.what, 'stopped after 5 min');
   assert.equal(live.missed(seq).items.length, 1);
-  assert.equal((await get('/atlas/scope?running=1')).body.total, 0);
+  assert.equal((await found('/atlas/scope?running=1')).body.total, 0);
   assert.equal(wire.filter(line => line.includes('event: doing')).length, 2);
   noSecrets([wire, live.news(), live.missed(0), live.people(), live.stats(), live.store.listDoing()]);
   connection.emit('close');

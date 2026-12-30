@@ -3,7 +3,6 @@
   "title": "Flute",
   "sentence": "A sheet of breath blown across a hole, into a tube open at both ends.",
   "sound": "patches:flute-model",
-  "also": ["models:flute", "models:flute-fitted"],
   "chain": {
     "makes": "The breath strikes the far edge of the hole and flips in and out of the tube, once for every wave.",
     "shapes": "A tube open at both ends, so that every partial can sound, and few do.",

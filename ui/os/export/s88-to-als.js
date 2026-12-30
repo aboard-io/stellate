@@ -255,6 +255,13 @@ function toAlsScore(song, opts = {}) {
   if (Math.min(...all) < 20 || Math.max(...all) > 999) left.push('The tempo goes outside 20 to 999, which is as far as a Live set goes: there the set plays at 20 or at 999');
   const tracks = song.tracks || [];
   const tempoMap = M && typeof M.tempoMap === 'function' ? M.tempoMap(song) : null;
+  /** @type {Array<{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined>} */
+  const strips=[...tracks,...(song.buses||[]),song.mix,...tracks.flatMap((/** @type {Track} */ t)=>t.kit?.map((/** @type {{ strip?: { inserts?: Insert[]; joins?: LabJoin[] } | null }} */ p)=>p?.strip)||[])];
+  if (strips.some(s=>s?.joins && (s.joins.length!==Math.max(0,(s.inserts?.length||0)-1) ||
+      s.inserts?.some((x,i)=>x.send || x.sendSteps?.length ||
+        i && !s.joins?.some(j=>j.from===s.inserts?.[i-1]?.cell && j.to===x.cell)) ||
+      s.joins.some(j=>j.kind!=='all' || j.level!==100 || j.levels?.length || j.levelDepth))))
+    left.push('The set uses approximate effects. Render the audio to keep the grid routing.');
   const chips = chipsFromInsertsAndSends(song), returns = returnsOf(song);
 
   // Precompute per-track metadata & drum maps (keep every drum track distinct)

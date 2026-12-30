@@ -47,7 +47,7 @@
 .pl .pl-seg button[aria-pressed=true] { background: #fff; box-shadow: var(--pl-button-edge); color: var(--pl-active-ink) }
 .pl-seg .pl-sign { margin-inline-end: 3px; vertical-align: -3px }
 @media (pointer: coarse) { :root { --unit: 45px; --said: 15px; --tap: var(--unit); --pl-button: var(--unit); --pl-compact: var(--unit) } .pl .pl-b, .pl .pl-seg button { min-width: 45px } }
-.pl-pop { position: fixed; z-index: 50; background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 18px); overflow: auto }
+.pl-pop { position: fixed; z-index: 50; background: #fff; color: var(--pl-ink); border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 18px); overflow: auto }
 .pl-pop hr { border: 0; border-top: 1px solid var(--pl-line); margin: 6px 6px }
 .tempos { display: flex; flex-wrap: wrap; gap: var(--mod); box-sizing: border-box; width: min(calc(var(--six) * 1.5), 94vw - 12px); padding: 6px }
 .tempos > .pl-b { flex: none; width: var(--unit); height: var(--unit); min-height: 0; padding: 0 } .tempos > .rg { flex: 1 1 0 } .tempos > .rg:last-child { flex-basis: 100% }
@@ -193,3 +193,30 @@
 .sc-list h4 { margin: 12px 0 3px; font: 600 14px/18px var(--sans, system-ui); color: #4c5657 }
 .sc-names { display: flex; flex-wrap: wrap; gap: 3px 6px }
 @media (pointer: coarse) { .sc-keys .pl-b, .sc-names .pl-b, .sc-form > * { min-height: var(--tap) } }
+
+/* The same rhythm book opens over Canvas and the note editor. */
+.pl-pop.rg-picker {
+  width:min(412px, 100vw - 16px); max-height:min(620px, 100dvh - 16px);
+  display:flex; flex-direction:column; box-sizing:border-box; color:#213a33;
+}
+.pl-pop.rg-picker:not(:has(.rg)) { height:min(620px, 100dvh - 16px) }
+.rg-picker .rg-list { overflow:auto; min-height:0; overscroll-behavior:contain }
+.rg-picker :is(input,select,button,.rg-wheel), .pl .rg-choice {
+  min-width:44px; min-height:44px; box-sizing:border-box; font:600 14px system-ui; border-radius:6px
+}
+.pl .rg-choice { max-width:170px; overflow:hidden; white-space:nowrap }
+.rg-picker :is(input,select) { padding:4px; border:1px solid #c8d6d0; background:white; color:inherit; flex:1; width:64px }
+.rg-picker .rg-heading, .rg-fields, .rg-tabs, .rg-pair { display:flex; align-items:center; gap:4px; margin:3px; font-weight:600 }
+.rg-picker .rg-fields .rg { flex:1; min-width:0; min-height:44px }
+.rg-picker .rg-heading { gap:12px; padding-inline-start:6px }
+.rg-picker .rg-tabs { flex-wrap:wrap }
+.rg-picker .rg-tabs button { flex:auto; padding:3px; font-size:13px }
+.rg-picker .rg-list > button { width:100% }
+.rg-picker .rg-pair { border-bottom:1px solid #dce6df }
+.rg-picker .rg-pair button:first-child { display:grid; flex:1; grid-template-columns:minmax(0,1fr) auto; align-items:center; text-align:left; padding:6px; min-width:0; overflow-wrap:anywhere }
+.rg-picker small { font-size:12px; font-weight:500 }
+.rg-picker .rg-dots { grid-column:1/-1; display:flex; margin-top:3px; min-width:0 }
+.rg-picker button:hover { background:#e1efe9 }
+.rg-picker button[aria-pressed=true] { background:#25483e; color:#fff8df }
+.rg-picker .rg-wheel { border-radius:50%; display:grid; place-items:center; background:#24483e; color:#fff; position:relative; touch-action:none; user-select:none; cursor:grab }
+.rg-wheel::after { content:''; position:absolute; width:4px; height:6px; background:#ffe3a8; top:2px; transform-origin:2px 20px; transform:rotate(var(--turn)) }

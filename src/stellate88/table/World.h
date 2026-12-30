@@ -261,6 +261,7 @@ public:
     double pos16 = 0, inc16 = 0;         // the song's place at this step, and how far it goes in a sample. With the song
                                          // stopped it goes on by itself: what keeps to bars reads this
     bool running = false;                // the song is
+    bool picture = false;                // moving the keys of a sounding track, without starting another voice
     bool silent = false;                 // catching up: movement only, nobody is listening
 
     int span = STEP;                     // the samples this step is to last: fewer at the end of a round
@@ -284,6 +285,7 @@ public:
         bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } player[MOST_THINGS + 1];           // (the last: nobody)
     bool band = false;
+    Some standing = 0; // explicit stands, excluding the Table input at an unclaimed thing
     float knob[MOST_THINGS] = {};        // how far rods have turned the knob of a rack that stands there, in hundredths of its way (Synth.h)
     int block = 0;                       // how far into the block this is
     // What is crushed plays no more: no key reaches it, and those that were down are let go.

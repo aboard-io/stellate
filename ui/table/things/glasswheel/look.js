@@ -21,7 +21,7 @@ S88TableLook('glasswheel', {
     G.train(P,t); P.part('upright','brassTarnished');
     const tip = G.drive(t)+G.dial(t,0,'TURN')*Math.PI/180;
     P.part('wheel','brass',null,{y:125.1,z:-4,turn:tip});
-    P.in({y:128,tip}, () => {
+    P.in({y:128,tip,z:G.shake(t)}, () => {
       P.part('wheel','brass',null,{z:-1.15,roll:Math.PI/2});
       P.part('axle','springSteel',null,{roll:Math.PI/2});
       P.part('rim','brassLacquered'); P.part('rivets','springSteel'); P.part('edge','enamel','blue');

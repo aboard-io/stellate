@@ -398,6 +398,9 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         // the model's own rate: the horn's design rate under 75 kHz, and the longest bore inside its line
         const double dMax = c.sr * size / (H.fOpen * s88m::pow(2.0, -(size > beyond ? 7 : H.maxV) / 12.0)); // (six valves on the third resonance, and a bend)
         int K = 1;
+        // A section shares its lead's bore. Its bell rolls off well
+        // below 12 kHz. Use the existing rate converter for the extra desks.
+        if (c.sectionRate && c.sr >= 44000 && size >= .95) K = 2;
         while (c.sr / K > 50000 || c.sr * size / K > 75000 || dMax / K > MAXD - NSEC * NLD - 8) ++K;
         const int N = K == 1 && c.sr * size < 20000 ? 2 : 1; // (a horn this short is worked out twice a sample)
         if (first || K != S.K || N != S.N) { S.K = K; S.N = N; S.fs = c.sr * N / K; S.T = float(1 / S.fs); S.sub = 0; }

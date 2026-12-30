@@ -460,8 +460,11 @@ def run(name, budget=240, ship=False):
     N = []
     for s in I['sets']: N += lab.noise_floor(notes(s, most=I.get('most', 110), secs=I.get('secs', 5.0)))
     if 'filter' in I: N = [n for n in N if I['filter'](n)]
-    for i, n in enumerate(N): n['held'] = i % 5 == 2
-    pk = os.path.join(lab.LAB, 'meas_%s.pkl' % name)
+    for i, n in enumerate(N):
+        if 'held' not in n: n['held'] = (n.get('split') != 'fit') if 'split' in n else (i % 5 == 2)
+    import hashlib
+    sig = hashlib.sha256(json.dumps([(n.get('src', ''), n['key'], round(n['vel'], 4), bool(n['held'])) for n in N]).encode()).hexdigest()[:12]
+    pk = os.path.join(lab.LAB, 'meas_%s_%s.pkl' % (name, sig))
     if os.path.exists(pk) and '--again' not in sys.argv: M = pickle.load(open(pk, 'rb'))
     else: M = measure_all(N); pickle.dump(M, open(pk, 'wb'))
     for n, m in zip(N, M):

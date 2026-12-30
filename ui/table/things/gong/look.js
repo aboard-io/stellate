@@ -6,6 +6,11 @@
 const T = Math.PI * 2, WATER = 31, MIDDLE = 60, YOKE = 90, ROLLER = 98, POST = 33, ARM = YOKE - MIDDLE, W = 29, D = 62, H = 38, SCALE = [0, 2, 4, 5, 7, 9, 11];
 const half = t => { if (t.told.length > 7) return t.told[7]; const d = t.v('DEGREE') - 1, note = 12 * (t.v('OCTAVE') + 1) + SCALE[d % 7]; return Math.max(12, Math.min(27, 24 * Math.sqrt(98 / (440 * Math.pow(2, (note - 69) / 12))))); };
 S88TableLook('gong', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'drums', player: 'builtin', selfWhy: 'Built-in hanging felt beater',
+    wide: 24, range: [55, 57], front: [1, 0, 0],
+    heads: [[55, 0, MIDDLE, 0, 24, 1, 0, 0]],
+  }) : {}),
   ends: { out: [[14.6, 1, 0]], wheel: [0, 104, POST, 1.6] },
   shapes(K) {
     const flat = K.tip(-Math.PI / 2), side = K.roll(Math.PI / 2), wall = [-1, 1].flatMap(s => [[K.box(W, H, 0.5, 0.12), K.at(0, H / 2, s * D / 2)], [K.box(0.5, H, D, 0.12), K.at(s * W / 2, H / 2, 0)]]);

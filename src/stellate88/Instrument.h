@@ -74,7 +74,6 @@ inline std::unique_ptr<Exciter> makeExciter(const std::string& k) {
     if (k == "osc.fm") return std::make_unique<OscFm>();
     if (k == "osc.noise") return std::make_unique<OscNoise>();
     if (k == "ddsp") return std::make_unique<DdspExciter>();
-    if (k == "player") return std::make_unique<PlayerExciter>();
     return nullptr;
 }
 struct NoRadiator : Radiator { void prepare(double) override {} double run(double in) override { return in; } };
@@ -805,7 +804,6 @@ inline double estimateNs(const Instrument& I) {
         else if (k == "osc.fm") c = 10;
         else if (k == "osc.noise") c = 6;
         else if (k == "ddsp") c = 5;
-        else if (k == "player") c = 12;
         else if (k == "body") c = 10;
         else if (k == "air") c = 2;
         else if (k == "bell") c = 5;

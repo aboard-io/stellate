@@ -265,6 +265,17 @@ int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 // key a COMPRESSOR or NOISE GATE listens to (section 35)
 void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
+    is.cell = inum(ins,"cell",-1);
+    auto& send=is.send;
+    send.mode=std::clamp(inum(ins,"send",0),0,3);
+    send.threshold=clampf(num(ins,"threshold",-24),-60,0);
+    send.hears=inum(ins,"hears",0)!=0;
+    send.length=std::clamp(inum(ins,"length",16),1,16);
+    send.pattern=inum(ins,"pattern",4369);
+    for (const auto& step:ins["sendSteps"].items()) {
+        if (send.count==16) break;
+        send.steps[send.count++]=std::clamp(step.integer(0),0,3);
+    }
     is.type = insertTypeIndex(ins["type"].str("OFF"));
     for (int q = 0; q < std::max(16, insertKnobs(is.type)); ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
     if(isLab(is.type)) {
@@ -293,9 +304,118 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
     if (is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
+    const auto& ext=ins["ext"];
+    if (is.type==INS_EXT_HW && ext.isObject()) {
+        is.ext=std::make_shared<PluginSlotSpec>();
+        auto& p=*is.ext;
+        p.pluginId=ext["pluginId"].str();
+        p.name=ext["name"].str();
+        p.vendor=ext["vendor"].str();
+        p.bundlePath=ext["bundlePath"].str();
+        p.format=pluginFormatFrom(ext["format"].str());
+        p.bypass=!is.on;
+        p.reportedLatencySamples=inum(ext,"latencySamples",0);
+        p.frozenMediaId=inum(ext,"frozenMediaId",0);
+        p.frozenName=ext["frozenName"].str();
+        p.preferFreeze=inum(ext,"preferFreeze",0)!=0;
+        for (int i=0;i<kMaxPluginMacros;++i) {
+            p.macros[i]=float(ext["macros"][i].num(.5));
+            p.macroNames[i]=ext["macroNames"][i].str();
+        }
+        for (int i=0;i<=int(PluginState::Missing);++i)
+            if (ext["state"].str()==pluginStateName(PluginState(i))) p.state=PluginState(i);
+    }
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
+}
+// Compile once on import. A malformed graph never reaches the render loop.
+void gridFrom(const Json& strip,InsertRow& row) {
+    if (row.size()>15) return;
+    int cells[15], degree[15]{};
+    std::fill_n(cells,15,-1);
+    int count=0;
+    for (int k=0;k<row.size();++k) {
+        auto& slot=row[k];
+        if (slot.type==INS_OFF) continue;
+        int& c=slot.cell;
+        if (c<0) c=count%10<5 ? count : count+4-2*(count%5);
+        if (c>=15 || cells[c]>=0) return;
+        cells[c]=k;
+        ++count;
+    }
+    if (!count) return;
+    if (!strip["joins"].isArray()) {
+        int last=-1;
+        for (int k=0;k<row.size();++k) if (row[k].type!=INS_OFF) {
+            if (last>=0) {
+                LabJoin j{};
+                j.from=last; j.to=k;
+                row.joins.push_back(std::move(j));
+            }
+            last=k;
+        }
+        return;
+    }
+    constexpr const char* names[]={"all","lows","highs","loud","quiet","removed","listens"};
+    bool seen[16][16]{};
+    std::vector<LabJoin> joins;
+    for (const auto& x:strip["joins"].items()) {
+        int a=inum(x,"from",-2), b=inum(x,"to",-2);
+        // -1 is the strip input, or its direct path when both ends are -1.
+        if (a< -1 || a>=15 || b< -1 || b>=15 || seen[a+1][b+1]) return;
+        if (b>=0 && cells[b]<0) return;
+        if (a>=0 && (b<0 || cells[a]<0 || a==b ||
+            std::abs(a/5-b/5)>1 || std::abs(a%5-b%5)>1)) return;
+        seen[a+1][b+1]=seen[b+1][a+1]=true;
+        const auto kind=x["kind"].str();
+        int i=0;
+        while (i<7 && names[i]!=kind) ++i;
+        if (i==7 || (a<0 && i>4) || (b<0 && i)) return;
+        LabJoin j{};
+        j.from=a<0 ? -1 : cells[a]; j.to=b<0 ? -1 : cells[b]; j.kind=JoinKind(i);
+        j.level=clampf(num(x,"level",100),0,100);
+        j.split=clampf(num(x,"split",50),0,100);
+        j.rate=clampf(num(x,"rate",1),0,20);
+        j.levelDepth=clampf(num(x,"levelDepth",0),-100,100);
+        j.splitDepth=clampf(num(x,"splitDepth",0),-100,100);
+        auto lane=[](const Json& steps,std::vector<float>& out) {
+            for (const auto& v:steps.items()) {
+                if (out.size()==16) break;
+                out.push_back(clampf(float(v.num(0)),0,100));
+            }
+        };
+        lane(x["levels"],j.levels);
+        lane(x["splits"],j.splits);
+        joins.push_back(std::move(j));
+        if (a>=0) ++degree[cells[b]];
+    }
+    std::vector<int> order;
+    while (int(order.size())<count) {
+        int k=0;
+        while (k<row.size() && (degree[k] || row[k].type==INS_OFF)) ++k;
+        if (k==row.size()) return;
+        order.push_back(k);
+        degree[k]=-1;
+        for (auto& j:joins) if (j.from==k) --degree[j.to];
+    }
+    bool serial=int(joins.size())==count-1;
+    int prev=-1;
+    for (int k:order) {
+        if (prev>=0) serial=serial && prev<k && std::any_of(joins.begin(),joins.end(),
+            [&](const LabJoin& j) {
+                return j.from==prev && j.to==k && j.kind==JoinKind::All &&
+                    j.level==100 && j.levels.empty() && j.levelDepth==0;
+            });
+        prev=k;
+    }
+    row.joins=std::move(joins);
+    if (!serial) {
+        row.order=std::move(order);
+        row.shape=2;
+        for (auto k:row.order) row.shape=row.shape*31+k;
+        for (auto& j:row.joins) row.shape=row.shape*4099+((j.from+1)*16+j.to+1)*8+int(j.kind);
+    }
 }
 // a strip EQ (14.1): missing, flat
 void eqFrom(const Json& e, EqSettings& q) {
@@ -319,6 +439,7 @@ void padStripFrom(const Json& j, PadStrip& s) {
     for (int k = 0; k < numBuses; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
     if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
     else if (j["insert"].isObject()) insertSlotFrom(j["insert"], s.inserts.add()); // (a kit of one effect a pad)
+    gridFrom(j, s.inserts);
     eqFrom(j["eq"], s.eq);
 }
 
@@ -2152,6 +2273,7 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     char nm[24];
     std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
     tr.name = tj["name"].str(nm);
+    tr.printDelay = std::clamp(inum(tj["bounce"], "delay", 0), 0, 65535);
     tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
     // its keys to the octave: the song's, or its own tuning's (made even for twelve, where the song's are not)
     if (tr.mode == MODE_DRUMS) tr.oct = nullptr;
@@ -2249,6 +2371,7 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
     else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
     tr.labWaves=0;
+    gridFrom(tj, tr.inserts);
     for(const auto& slot:tr.inserts) if(isLab(slot.type)) for(int word:slot.labClock) {
         int source=(word>>3)&7;
         if((word&7)>=2 && source>0 && source<=4) tr.labWaves|=1u<<(source-1);
@@ -2267,6 +2390,9 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
     tr.sendPre = 0;
     for (int k = 0; k < numBuses; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
+    tr.skipStem = tj["skipStem"].integer(0) != 0;
+    tr.printedFrom = tj["bounce"]["from"].num(0);
+    tr.printedEnd = tj["bounce"]["end"].num(0);
     tr.phase = inum(tj, "phase", 0) ? 1 : 0;
     tr.arm = inum(tj, "arm", 0) != 0;
     tr.inputBus = inum(tj, "inputBus", 0);
@@ -2318,6 +2444,7 @@ static void readBuses(Song& s, const Json& j) {
         g.mute = inum(gj, "mute", 0) ? 1 : 0;
         g.solo = inum(gj, "solo", 0) ? 1 : 0;
         for (const auto& ins : gj["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, g.inserts.add());
+        gridFrom(gj, g.inserts);
         eqFrom(gj["eq"], g.eq);
         ++s.nBuses;
     }
@@ -2613,6 +2740,7 @@ Song songFromJson(const Json& j0) {
         m.dither = inum(mx, "dither", m.dither) ? 1 : 0;
         eqFrom(mx["eq"], m.eq); // the master EQ (section 35; missing: flat)
         for (const auto& ins : mx["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, m.inserts.add());
+        gridFrom(mx, m.inserts);
     }
     { // the machine: "dac": "LADDER" | "CLEAN" | "8-BIT" (or 0, 1, 2); missing, CLEAN
         const Json& dj = j["machine"]["dac"];
@@ -2624,6 +2752,13 @@ Song songFromJson(const Json& j0) {
     }
     if (j["io"].isObject()) s.io = ioMatrixFromJson(j["io"]);
     else s.io.ensureDefaults();
+    for (int t = 0; t < s.nTracks; ++t) {
+        const auto& track = s.tracks[size_t(t)];
+        auto& route = s.io.tracks[size_t(t)];
+        route.inputBus = track.inputBus;
+        route.monitor = MonitorMode(track.monitor);
+        route.arm = track.arm;
+    }
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), bpmIn(tm["bpm"].num(s.bpm)));
     std::stable_sort(s.tempo.begin(), s.tempo.end(), [](const auto& a, const auto& b) { return a.first < b.first; }); // (two at one bar are a step, in their order)

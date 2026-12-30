@@ -100,7 +100,7 @@ data.sections = [
 
 # ---- 1 DRUMS
 let drums = {
-  name: "DRUMS", mode: "DRUMS", level: 82, sends: [0, 4, 0],
+  name: "DRUMS", mode: "DRUMS", level: 62, sends: [0, 4, 0],
   inserts: [
     {
       "type": "LIMITLAB",
@@ -492,6 +492,14 @@ motor.patch = {
     {src: 7, dst: "OP A SNAP", amt: 60},
   ],
 }
+
+# Leave headroom for the drum fill, including its first attack.
+for i in 0..3
+  let levels = list(16, 104)
+  levels[15] = 78
+  drums.patterns[i].lanes = [{dst: "LEVEL", on: 1, play: "LOOP", vals: levels}]
+end
+drums.patterns[3].lanes = [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(32, 64)}]
 
 data.tracks = [drums, bass, yeah, gang, crowd, chant, press, motor]
 song.put value=data

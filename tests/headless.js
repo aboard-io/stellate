@@ -6,8 +6,20 @@
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../ui/');
 
+/** @param {HeadlessBootOptions} [opts] @returns {HeadlessHarness} */
 function boot(opts = {}) {
-  const errors = [], calls = [], listeners = {}, songsSent = [], winH = {}, elements = [];
+  /** @type {string[]} */
+  const errors = [];
+  /** @type {unknown[][]} */
+  const calls = [];
+  /** @type {Record<string, ((data: unknown) => void)[]>} */
+  const listeners = {};
+  /** @type {unknown[][]} */
+  const songsSent = [];
+  /** @type {Record<string, (e: unknown) => void>} */
+  const winH = {};
+  /** @type {unknown[]} */
+  const elements = [];
   global.location = { hash: opts.hash || '', search: opts.search || '' };
   global.history = { replaceState() {} };
   let rafQ = [], now = 0;
@@ -30,6 +42,7 @@ function boot(opts = {}) {
     }
   };
   // ---------------------------------------------------------------- the fake plugin
+  /** @type {HeadlessSaved} */
   const saved = { songs: new Map(), presets: {} };
   const meta = JSON.parse(fs.readFileSync(R + 'samples.json'));
   // the words (spec 21.x) come from the real engine, as WebAssembly: the dictionary, the rules, the syllables, on the
@@ -62,12 +75,17 @@ function boot(opts = {}) {
       case 'settings': return { follow: true, syncToHost: true, selected: 0, mode: 'PATTERN', rec: false, metro: false, quant: 100, plugin: true, songVersion: 5 };
       case 'getPageSong': return 'null'; // (the host kept no song of the page's)
       case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
-      case 'getSamples': return meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
+      case 'getSamples': return eng && engCall(cmd,[]).some((/** @type {{ user?: boolean }} */ s)=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
       case 'setSong': JSON.parse(args[0]); return true;
       case 'transport': Object.assign(T, args[0] || {}); return true;
       case 'play': T.playing = true; return true;
       case 'stop': T.playing = false; return true;
-      case 'startResample': if (!T.playing) T.playing = true; return true; // as the engine: a resample plays the song to record it
+      case 'sampleBegin': case 'importPcm': {
+        if (!engCall('getSamples',[]).length)
+          global.S88Engine.pieces(eng).list('library',JSON.stringify(meta),fs.statSync(R+'samples.wav').size-44);
+        return engCall(cmd,args);
+      }
+      case 'samplePart': case 'sampleEnd': case 'getSample': return engCall(cmd,args);
       case 'listSongs': return [...saved.songs.entries()].map(([name, png]) => ({ name, modified: 1, png }));
       case 'createSong':
         if (saved.songs.has(args[0])) return false;
@@ -85,7 +103,7 @@ function boot(opts = {}) {
         report: { tracks: [], master: { before: -12, after: -14, gainBefore: 0, gainAfter: 3.5, peak: -2, limited: false, target: -14 } } };
       case 'ramp': case 'stutter': return true;
       case 'bake': return [{ s: 0, n: 0, l: 1, v: 120 }, { s: 3, n: 0, l: 1, v: 120 }, { s: 6, n: 0, l: 1, v: 120 }];
-      case 'chop': return [0, 1000, 2000];
+      case 'chop': return engCall(cmd,args);
       case 'grabTape': return -1;
       case 'sungFind': {
         const was = global.s88SungProgress;
@@ -101,6 +119,7 @@ function boot(opts = {}) {
       default: if (/^audio|^sungState$|^budget$|^loop|^table/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
     }
   };
+  /** @type {HeadlessTransport} */
   const T = { playing: false };
   global.window = global; global.S88_KEEP_CALLS = true;
   global.S88_FROZEN = true; // (a write in a song throws: ui/os/doc/store.js)
@@ -133,6 +152,7 @@ function boot(opts = {}) {
     speechNow: { k: 'AA', word: 'river', f1: 700, f2: 1100, t: 6 }, resample: 0, samplesVersion: 0, songVersion: 0, params: null, tape: Array(256).fill(0.2), tapeSecs: 30 }, H.statusPatch || {}));
 
   const { loadList: OS } = require('../tools/os_files.mjs');
+  /** @type {HeadlessHarness} */
   const H = { errors, calls, saved, T, elements, winH, listeners, origErr };
   H.eng = (cmd, args = []) => engWords(cmd, args);
   H.engAudio = (secs, amp = 0.5, hz = 220, receive = null) => {
@@ -172,6 +192,31 @@ function boot(opts = {}) {
     run(f);
   }
   const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;
+  if (!opts.around) {
+    require(R+'clip-analysis.js');
+    require(R+'export-core.js');
+    require(R+'export-page.js');
+    /** @type {{ program: WebAssembly.Module; lib: { json: string; buf: Buffer }; tables: { json: string; buf: Buffer }; cards: { name: string; buf: Buffer }[] } | undefined} */
+    let roms;
+    const bank = (/** @type {string} */ name) => ({json:fs.readFileSync(R+name+'.json','utf8'),buf:fs.readFileSync(R+name+'.wav')});
+    H.offlineEngine = async (/** @type {number} */ rate) => {
+      roms ||= {
+        program:await WebAssembly.compile(fs.readFileSync(path.resolve(process.env.S88_ENGINE_DIR || R,'s88engine.wasm'))),
+        lib:bank('samples'), tables:bank('tables'),
+        cards:fs.readdirSync(R+'cards').filter((/** @type {string} */ f)=>/^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f))
+          .map((/** @type {string} */ f)=>({name:f.slice(0,-4),buf:fs.readFileSync(R+'cards/'+f)}))
+      };
+      return global.S88Export.openEngine(global.S88Engine,roms,rate);
+    };
+    A.renderOffline = async (/** @type {{ rate: number; stems?: boolean }} */ job) => {
+      const X = global.S88Export;
+      return X.result(await X.render(await H.offlineEngine(job.rate),job,{sum:!!job.stems}),job);
+    };
+    window.S88Host.use({download(/** @type {string} */ name, /** @type {Uint8Array} */ bytes, /** @type {string} */ mime) {
+      saved.exported = { name, base64:Buffer.from(bytes).toString('base64'), mime };
+      return true;
+    }});
+  }
   H.M = window.S88; H.D = window.S88D; H.L = window.S88L; H.P = window.S88PNG; H.U = St.U; H.clone = O.clone; H.undo = () => Doc.undo();
   // (a song is never written in, and it throws here. A test that wants another one, without a command, writes in a copy)
   H.write = f => { const s = O.clone(H.M.song); f(s); H.M.song = s; };
@@ -193,7 +238,10 @@ function boot(opts = {}) {
     const M = H.M, C = window.S88C;
     H.wait(1000); // (the timers the test before left run now, on its state)
     if (T0 && M.transport !== T0) M.transport = T0;
-    if (M.transport.playing || T.playing) M.stop();
+    if (M.transport.playing || T.playing) {
+      M.stop();
+      H.wait(250); // Let the bridge's pending stop expire before the next test supplies its first transport frame.
+    }
     for (const k of Object.keys(T)) delete T[k]; T.playing = false;
     if (M.transport.mode !== 'PATTERN') M.transport.mode = 'PATTERN'; if (M.transport.rec) M.transport.rec = false;
     H.statusCur = undefined; H.statusPatch = undefined; H.replyOverride = undefined;

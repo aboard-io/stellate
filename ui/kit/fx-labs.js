@@ -749,7 +749,12 @@ function parameter(ctx,q,id,pick,read,choose) {
       const symbol=icons[i], context=kind+'-'+symbol;
       const ear=['drive-tape','dynamics-duck','space-duck','space-reverse','modulation-bucket',
         'beat-reverse','beat-pan','beat-gate','delay-off','delay-grain'].includes(context)?context:symbol;
-      const art=symbol==='disable'?h('span',{class:'lab-disabled'},icon(key)):icon(symbol);
+      /** @type {Record<string, number>} */
+      const EQ_SOLVER={off:0,bell:10,low12:1,low24:22,high12:2,high24:23,notch:4,tilt:11};
+      const solver=key==='filter-kind' ? W.S88D?.FILTER_LAB_SOLVER?.[i] : key==='eq-kind' ? EQ_SOLVER[symbol] : undefined;
+      const art=typeof solver==='number' && W.S88D?.filterIconSvg
+        ? h('span',{class:'lab-sign fb-ico','aria-hidden':'true',html:W.S88D.filterIconSvg(solver,20,16)})
+        : symbol==='disable'?h('span',{class:'lab-disabled'},icon(key)):icon(symbol);
       return [v,s,ear,art];
     });
     const list=key.endsWith('-kind')?groups(ctx.sheet.lab.kind,items).flatMap(([,group])=>group):items;
@@ -1682,6 +1687,118 @@ function board({ctx,sheet,control,shown,status}) {
     });
     return box;
   }
+  // Rebuild only when the mode changes. Sliders keep pointer capture.
+  function sendPanel() {
+    const x=ctx.x(), mode=x.send||0;
+    /** @param {string} k */
+    const word=k=>W.S88L10n.t('labgrid-'+k);
+    /** @param {object} args @param {string} [m] */
+    const put=(args,m)=>{
+      ctx.change('insert.send',args,m||'send'+(++gesture));
+      ctx.refresh();
+    };
+    /** @param {string} id @param {string | Node} sign @param {unknown} on @param {() => void} go @param {string} [label] */
+    const key=(id,sign,on,go,label=word(id))=>help(h('button',{type:'button',
+      'aria-pressed':String(!!on),onclick:go},sign),label,'send-'+id);
+    const panel=h('div',{class:'lg-send',role:'group','aria-label':word('send')},
+      h('b',null,word('send')));
+    const modes=['always','notes','trigger','hold'].map((id,send)=>{
+      const b=key(id,['∞','◢','⚡','Ⅱ'][send],send===mode,()=>put({send}));
+      if (send===3) {
+        b.setAttribute('aria-keyshortcuts','H');
+        b.title=word('hold')+' (H)';
+        b.append(h('kbd',{'aria-hidden':'true'},'H'));
+      }
+      b.dataset.send=String(send);
+      b.dataset.k=host.id+'.send.'+send;
+      return b;
+    });
+    panel.append(h('div',null,modes));
+    if (mode!==1 && mode!==2) return panel;
+    const trigger=mode===2;
+    panel.append(h('div',{class:'lg-source'},
+      key(trigger?'pattern':'input',trigger?'▦':'→',!x.hears,()=>put({hears:0})),
+      key('hears',icon('key'),x.hears,()=>put({hears:1}))));
+    if (x.hears && !listener(ctx.full())) panel.append(keyInput(keySources()));
+    const steps=trigger && !x.hears;
+    if (steps) {
+      const pattern=x.pattern??4369;
+      const pads=h('div',{class:'lg-steps'},sequence(16).map(i=>{
+        const b=key('step','',pattern>>i&1,()=>put({pattern:pattern^(1<<i)}),
+          W.S88L10n.t('labgrid-step',{n:i+1}));
+        b.disabled=i>=(x.length??16);
+        b.dataset.step=String(i);
+        return b;
+      }));
+      // Draw locally until release, so the face keeps the pointer and
+      // the entire stroke takes one undo. A tap uses the normal click.
+      /** @param {unknown} x @returns {x is Element} */
+      const isEl = x => !!x && typeof x === 'object' && 'closest' in x;
+      pads.addEventListener('pointerdown',e=>{
+        const first = isEl(e.target) ? e.target.closest('button') : null;
+        if (!first || first.disabled || e.button) return;
+        const bit=1<<Number(first.dataset.step);
+        let value=pattern, moved=false;
+        first.setPointerCapture(e.pointerId);
+        /** @param {HTMLButtonElement} b */
+        const mark=b=>{
+          const step=1<<Number(b.dataset.step);
+          value=pattern&bit ? value&~step : value|step;
+          b.setAttribute('aria-pressed',String(!!(value&step)));
+        };
+        first.onpointermove=ev=>{
+          const b=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('button');
+          if (!b || !pads.contains(b) || b.disabled || (!moved && b===first)) return;
+          if (!moved) mark(first);
+          moved=true;
+          mark(b);
+        };
+        first.onlostpointercapture=()=>{
+          first.onpointermove=null;
+          if (!moved) return;
+          first.addEventListener('click',ev=>ev.stopImmediatePropagation(),{capture:true,once:true});
+          put({pattern:value});
+        };
+      });
+      panel.append(pads);
+    }
+    if (trigger && x.hears && x.key>=0) return panel;
+    const k=steps?'length':'threshold', def=steps?16:-24;
+    panel.append(help(W.S88Plain.range({id:host.id+'.'+k,label:word(k),
+      value:x[k]??def,def,min:steps?1:-60,max:steps?16:0,step:1,
+      format:(/** @type {number} */ v)=>Math.round(v)+(steps?'':' dB'),
+      set:(/** @type {number} */ v,/** @type {string} */ m)=>ctx.change('insert.send',{[k]:Math.round(v)},m),done:ctx.refresh}),word(k),'send-'+k));
+    return panel;
+  }
+  const canSend=(space||taps) && !host.single && !host.rack && !host.whole && host.at.loss==null;
+  if (canSend) {
+    /** @type {number | null} */
+    let was=null;
+    const release=()=>{
+      if (was==null) return;
+      const send=was;
+      was=null;
+      ctx.change('insert.send',{send},'hold'+gesture);
+      ctx.refresh();
+    };
+    el.addEventListener('keydown',e=>{
+      /** @param {unknown} x @returns {x is Element} */
+      const isEl = x => !!x && typeof x === 'object' && 'closest' in x;
+      if (e.code!=='KeyH' || e.ctrlKey || e.metaKey || e.altKey || (isEl(e.target) && e.target.closest('input,textarea'))) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.repeat) return;
+      was=ctx.x().send||0;
+      W.addEventListener('keyup',function up(ev) {
+        if(ev.code!=='KeyH') return;
+        W.removeEventListener('keyup',up);
+        W.removeEventListener('blur',release);
+        release();
+      });
+      W.addEventListener('blur',release,{once:true});
+      ctx.change('insert.send',{send:3},'hold'+(++gesture));
+      ctx.refresh();
+    });
+  }
   const view=h('div',{class:'lab-view'});
   const flow=h('div',{class:'lab-flow lab-front lab-path-'+sheet.lab.kind});
   // The selected mode already carries a localized listening tip. Share that
@@ -1699,9 +1816,9 @@ function board({ctx,sheet,control,shown,status}) {
     const group=hears && listener(p);
     const list=hears && (group || src>=5)?keySources():[];
     if(beat) ctx.cut=Math.min(Math.round(p[5]*.31),ctx.cut??1);
-    const now=[selected,lane,ctx.cut,!!ctx.drafts,ctx.x().ir,
+    const now=[selected,lane,ctx.cut,ctx.x().send,ctx.x().hears,ctx.x().pattern,ctx.x().length,ctx.x().key,ctx.x().keyPad,!!ctx.drafts,ctx.x().ir,
       group && JSON.stringify(list),beat&&Math.round(p[5]*.31),
-      beat&&W.S88.rowsOf(ctx.x()).join('|'),...(loop?[]:p.filter((_,k)=>!(beat && k===6) && sheet.lab.fields[k][3]))].join('|');
+      beat&&W.S88.rowsOf(ctx.x()).join('|'),...(loop?[]:p.filter((/** @type {number} */ _,/** @type {number} */ k)=>!(beat && k===6) && sheet.lab.fields[k][3]))].join('|');
     const editor=[src,...clocks(),!group && JSON.stringify(list)].join('|');
     const active=document.activeElement;
     const focusId=node=>node.dataset.k || node.getAttribute('aria-label');
@@ -1742,6 +1859,11 @@ function board({ctx,sheet,control,shown,status}) {
       const wires=routes(p,add);
       const before=taps?[column(input),column(first,...wires),column(middle)]:
         [column(input,first),column(middle,...wires)];
+      if (canSend) {
+        const old=el.querySelector('.lg-send');
+        if (old) old.replaceWith(sendPanel());
+        else view.after(sendPanel());
+      }
       const scroll=[...flow.children].map(c=>c.scrollTop);
       flow.replaceChildren(...before,column(whole,output));
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
@@ -3001,5 +3123,5 @@ function shape(face) {
     }:undefined,
     reset(){levels=last=spectrum=null;singing=[];}};
 }
-W.S88Labs = { oscillator, parameter, help, icon, field, groups, board, shape, position, library, encode, decode };
+W.S88Labs = { oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode };
 })(window);

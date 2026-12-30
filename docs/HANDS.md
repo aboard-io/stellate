@@ -39,7 +39,7 @@ Everything struck but the claps, the snaps and the shoes is a `Skin` of `Struck.
 | Sleigh bells | four strokes of the strap |
 | The kenong | a bossed gong at three touches |
 
-The tabla's recordings are the "Tabla strokes dataset" (Subodh Deolekar, 2020, doi 10.5281/zenodo.4327350), under the Creative Commons Attribution 4.0 licence. Its record says that professional players were recorded, on a set tuned to C#; the pitch moves a little from take to take, and `tabla.py` brings the takes together before it measures them. Only numbers are kept, and `ui/CREDITS.txt` has the full credit. The recordings, and the copies that the tools decode (`fit-cache/pluck`), stay in `~/dev/stellate-ref`.
+The tabla's recordings are the "Tabla strokes dataset" (Subodh Deolekar, 2020, doi 10.5281/zenodo.4327350), under the Creative Commons Attribution 4.0 licence. Its record says that professional players were recorded, on a set tuned to C#; the pitch moves a little from take to take, and `tabla.py` brings the takes together before it measures them. Only numbers are kept, and `ui/CREDITS.txt` has the full credit. The recordings stay under `$STELLATE_REF/drums`. The tools cache decoded copies under the untracked `build/fit-cache/pluck` directory.
 
 The other drums, the washboard, the saron and the great gong are worked out in `tools/pluck/handmade.py`, since there is no recording of one here: Bessel's shapes for a plain head, whole-number families for a loaded one (Raman, 1934), a bar's ratios for the saron, and a boss that holds the gong's lowest shape apart from its twin, so that the two beat (the ombak). What is guessed there is the noise of the blow and most of the losses.
 

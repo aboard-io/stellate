@@ -17,6 +17,7 @@ const NEW_TRACK = '+';
 /** the rack file a module of SYS stands for, or '' */
 const rackOfRoom = (id, path) => (/^(?:spl\/racks\/(.+)\.spl|rack:(.+))$/.exec(path) || []).slice(1).find(Boolean) || '';
 
+/** @type {RackStudioInternalState} */
 const state = {
   data: null,      // racks.json
   tab: 'eurorack', // a cabinet's id, or 'small'

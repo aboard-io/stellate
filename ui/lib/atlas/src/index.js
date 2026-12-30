@@ -10,6 +10,6 @@ import { fromPages } from './sources/pages.js';
 import { fromRows, fromTree } from './sources/rows.js';
 import { fromServer } from './sources/server.js';
 
-/** @param {string | HTMLElement} el @param {any} o */
+/** @type {typeof import('../../../../types/index.js').createAtlas} */
 const createAtlas = (el, o) => createApp(el, o, { map: mountMap });
 export { AtlasError, createAtlas, defaults, definePlugin, defineShell, defineTheme, fromPages, fromRows, fromServer, fromTree };

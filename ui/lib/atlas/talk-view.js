@@ -1,8 +1,14 @@
 // @ts-check
 // The part of the People panel for voices and screens: who is on, and the few buttons of it. What they do is
 // talk.js. It is the same on every tab of the panel, so that one can always mute and leave. MIT
-/** @typedef {import('./talk.js').TalkState} TalkState */
-/** @typedef {import('./talk.js').Voice} Voice */
+/** @typedef {import('./index.js').TalkState} TalkState */
+/** @typedef {import('./index.js').Voice} Voice */
+/** What it needs of talk.js. @typedef {Pick<ReturnType<typeof import('./talk.js').create>,
+ *   'state' | 'talk' | 'mute' | 'share' | 'stopSharing' | 'leave' | 'listen'>} Talk */
+/** One in the list, with what is said of a screen. @typedef {Voice & { shares: string }} Shown */
+/** @typedef {{ li: HTMLElement, mark: HTMLElement, who: HTMLElement, says: HTMLElement,
+ *   view: HTMLButtonElement | null, video: HTMLVideoElement | null }} Row */
+/** @typedef {keyof typeof SIGNS} Sign */
 
 const works = ' Notes, chat and who is here work as they are.';
 /** Why there are no voices, each with what there still is. */
@@ -31,7 +37,7 @@ const SIGNS = {
   talking: 'M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4',
   screen: 'M3 5h18v11H3zM9 20h6',
 };
-/** @param {keyof typeof SIGNS} name */
+/** @param {Sign} name */
 function sign(name) {
   const at = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(at, 'svg');
@@ -61,14 +67,14 @@ function button(press) {
 function put(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
-/** @param {HTMLElement} node @param {string} text @param {keyof typeof SIGNS} name */
+/** @param {HTMLElement} node @param {string} text @param {Sign} name */
 function label(node, text, name) {
-  if (node.dataset.is === text + name) return;
-  node.dataset.is = text + name;
+  if (node.dataset['is'] === text + name) return;
+  node.dataset['is'] = text + name;
   node.replaceChildren(sign(name), text);
 }
 
-/** @param {{ talk: any, name: (who: string) => string, say: (text: string) => void }} options */
+/** @param {{ talk: Talk, name: (who: string) => string, say: (text: string) => void }} options */
 function create({ talk, name, say }) {
   const strip = el('section', 'pp-talk');
   strip.setAttribute('aria-label', 'Voice and screens');
@@ -156,7 +162,7 @@ function create({ talk, name, say }) {
     large.showModal();
   }
 
-  /** @type {Map<string, any>} */
+  /** @type {Map<string, Row>} */
   const rows = new Map();
   /** @param {string} peer */
   function row(peer) {
@@ -165,21 +171,21 @@ function create({ talk, name, say }) {
     const who = el('strong');
     const says = el('small');
     li.append(mark, who, says);
-    const r = { li, mark, who, says, view: /** @type {any} */ (null), video: /** @type {any} */ (null) };
+    /** @type {Row} */ const r = { li, mark, who, says, view: null, video: null };
     rows.set(peer, r);
     return r;
   }
 
-  /** @param {any} v @param {string} called */
+  /** @param {Shown} v @param {string} called */
   function paint(v, called) {
     const r = rows.get(v.peer) || row(v.peer);
     const on = v.speaking ? 'talking' : v.mic === 'on' ? 'microphone on' : v.mic === 'muted' ? 'muted' : '';
     const words = [on, v.shares,
       v.mine ? 'your other device, not played here' : ''].filter(Boolean).join(', ');
-    const is = v.speaking ? 'talking' : v.mic === 'off' ? 'screen' : v.mic === 'on' ? 'mic' : 'muted';
-    if (r.mark.dataset.is !== is) {
-      r.mark.dataset.is = is;
-      r.mark.replaceChildren(sign(/** @type {any} */ (is)));
+    /** @type {Sign} */ const is = v.speaking ? 'talking' : v.mic === 'off' ? 'screen' : v.mic === 'on' ? 'mic' : 'muted';
+    if (r.mark.dataset['is'] !== is) {
+      r.mark.dataset['is'] = is;
+      r.mark.replaceChildren(sign(is));
     }
     put(r.who, called);
     put(r.says, words);
@@ -190,17 +196,19 @@ function create({ talk, name, say }) {
       return r.li;
     }
     const caption = (called === 'You' ? 'Your' : called + '’s') + ' screen';
-    if (!r.view) {
-      r.video = el('video');
-      quietly(r.video);
-      r.view = button(() => enlarge(v.peer, r.view.dataset.words, r.video.srcObject));
-      r.view.className = 'pp-view';
-      r.view.append(r.video, el('span', '', 'Enlarge'));
-      r.li.append(r.view);
+    let { view, video } = r;
+    if (!view || !video) {
+      const film = r.video = video = el('video');
+      quietly(film);
+      /** @type {HTMLButtonElement} */ const shows = r.view = view = button(() => enlarge(v.peer, shows.dataset['words'] ?? '',
+        /** @type {MediaStream} */ (film.srcObject)));
+      view.className = 'pp-view';
+      view.append(film, el('span', '', 'Enlarge'));
+      r.li.append(view);
     }
-    r.view.dataset.words = caption;
-    r.view.setAttribute('aria-label', 'Enlarge ' + caption.replace(/^Your/, 'your'));
-    show(r.video, v.screen);
+    view.dataset['words'] = caption;
+    view.setAttribute('aria-label', 'Enlarge ' + caption.replace(/^Your/, 'your'));
+    show(video, v.screen);
     return r.li;
   }
 
@@ -230,7 +238,7 @@ function create({ talk, name, say }) {
   /** @type {Map<string, string>} */ let before = new Map();
   /** Tell those who do not see the list who came on, once. @param {TalkState} s */
   function announce(s) {
-    const now = new Map();
+    /** @type {Map<string, string>} */ const now = new Map();
     for (const v of s.others) {
       const is = (v.mic === 'off' ? '' : 'mic ') + (v.screen ? 'screen' : '');
       const was = before.get(v.peer) || '';
@@ -243,7 +251,7 @@ function create({ talk, name, say }) {
 
   let said = '';
   function update() {
-    /** @type {TalkState} */ const s = talk.state();
+    const s = talk.state();
     const none = ['insecure', 'browser', 'unable', 'full'].includes(s.why);
     const isOn = s.mic !== 'off' || !!s.screen;
     controls.hidden = none;
@@ -258,7 +266,7 @@ function create({ talk, name, say }) {
     wake.hidden = !s.blocked;
     leave.hidden = !isOn;
 
-    const voices = /** @type {any[]} */ (s.others.map(v => ({ ...v, shares: v.screen ? 'sharing a screen' : '' })));
+    /** @type {Shown[]} */ const voices = s.others.map(v => ({ ...v, shares: v.screen ? 'sharing a screen' : '' }));
     if (s.mic === 'on' || s.mic === 'muted' || s.mine) {
       // (the picture of this map would have itself in it, and that one itself again)
       const own = s.screen === 'tab';
@@ -283,9 +291,10 @@ function create({ talk, name, say }) {
     announce(s);
   }
 
-  /** What the People button says of it, so that it is known with the panel closed: a sign, a word, a sentence. */
+  /** What the People button says of it, so that it is known with the panel closed: a sign, a word, a sentence.
+   * @returns {{ sign: Sign, word: string, words: string } | null} */
   function short() {
-    /** @type {TalkState} */ const s = talk.state();
+    const s = talk.state();
     if (s.mic === 'on') return { sign: 'mic', word: 'On', words: 'your microphone is on' };
     if (s.mic === 'muted') return { sign: 'muted', word: 'Muted', words: 'you are muted' };
     if (s.mine) return { sign: 'screen', word: 'Sharing', words: 'you are sharing your screen' };

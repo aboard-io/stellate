@@ -598,12 +598,12 @@ interface NotesParts {
 
 interface S88AppApi {
   /** notes that keep their rhythm and take a line's pitches (ui/os/app/notes.js) */
-  shaped(notes: Note[], line: [number, number][], put: (step: number, n: number) => any, only?: number[]): [number, any][];
+  shaped<R>(notes: Note[], line: [number, number][], put: (step: number, n: number) => R, only?: number[]): [number, R][];
   /** a set played by hand: what plays and what comes at the next bar (ui/os/app/live.js) */
-  live: { front: boolean; now(): any; list(): number[]; tick(bar?: number): boolean; clear(): void; sounds(bar?: number): number[]; state(t: number, i: number): string; own(i: number, t: number): number };
+  live: { front: boolean; now(): Record<string, unknown> | null; list(): number[]; tick(bar?: number): boolean; clear(): void; sounds(bar?: number): number[]; state(t: number, i: number): string; own(i: number, t: number): number };
   /** a written piece, for the page that shows it (ui/os/app/score.js) */
-  score: { about(s: any, a: any, other?: string): any; line(notes: any[], x: any): string; write(s: any, a: any): any;
-    /** the chord and style under each bar, or null */ base(s: any, heardAt?: number): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };
+  score: { about(s: Song, a: CommandArgs, other?: string): Record<string, unknown>; line(notes: Note[], x: Record<string, unknown>): string; write(s: Song, a: CommandArgs): Op[];
+    /** the chord and style under each bar, or null */ base(s: Song, heardAt?: number): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };
   /** the page's automation, all of it at once: is any of it shown, and show it or put it away (ui/daw-tracks.js) */
   lanesSeen?: { any(): boolean; all(on: boolean): void };
   /** the kits that are open on the page, by track (ui/daw-tracks.js) */
@@ -619,12 +619,12 @@ interface S88AppApi {
   sung: any; // (sung.js)
   CLIP_SETTINGS: Record<string, [number, number] | 'text' | 'word' | 'list'>;
   /** a page's loop of bars, for transport.loopBars: null ends it */
-  barLoop?: { on(): boolean; set(loop: any): void };
+  barLoop?: { on(): boolean; set(loop: CommandArgs | [number, number] | null): void };
   /** the song as a file, where a page makes its own: a floppy, the score that is open, or the project with its recordings */
   songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;
   /** the page that can render a song, for song.export (ui/export-page.js) */
-  noteFile: { names: RegExp; read(b: Uint8Array, name?: string): Promise<ScoreDoc>; can(a: any): boolean; save(a: any): { files: string[] } | Promise<{ files: string[] }> };
-  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean }; lfoMoved(ops: any[]): any[]; envHeard(ops: any[]): any[]; sweepHeard(ops: any[]): any[]; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
+  noteFile: { names: RegExp; read(b: Uint8Array, name?: string): Promise<ScoreDoc>; can(a: CommandArgs): boolean; save(a: CommandArgs): { files: string[] } | Promise<{ files: string[] }> };
+  exporter?: { plan(o: Record<string, unknown>): { error?: string }; run(o: Record<string, unknown>): Promise<unknown>; stop(): void; busy(): boolean }; lfoMoved(ops: Op[]): Op[]; envHeard(ops: Op[]): Op[]; sweepHeard(ops: Op[]): Op[]; editBy(ops: Op[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
   // (notes.js)
   selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
   copyCellNotes(c:CommandCtx,k:number,t:number,edit?:{field:'notes'|'subs';value:Note[]|Sub[];selection:number[]}):Op[];
@@ -687,9 +687,9 @@ interface S88AppApi {
   /** the first bus with an effect of a kind on it ('space', 'echo'), or -1 */
   busHolding(s: Song | null | undefined, kind: string): number;
   /** a bus holding one effect: a kind of effect, or a saved one */
-  busWith(s: Song, o: { type?: string; preset?: any; name?: string }): Bus;
+  busWith(s: Song, o: { type?: string; preset?: Partial<PickRec>; name?: string }): Bus;
   /** ops that send a track to an effect: to the bus with it, or on a bus of its own */
-  sentTo(s: Song, t: number, o: { type?: string; preset?: any; name?: string }, level: number): Op[];
+  sentTo(s: Song, t: number, o: { type?: string; preset?: Partial<PickRec>; name?: string }, level: number): Op[];
   /** ops for the buses in a new order, or fewer: what names one follows */
   busesWent(s: Song, next: Bus[], map: (g: number) => number): Op[];
   trackListen(s: Song, tr: Track): {silent:boolean; label:string; reason:string};
@@ -743,7 +743,7 @@ interface S88AppApi {
   followers(s: Song): string;
   importTuning(where: string): Promise<null>;
   /** the pitches people tune to: [note, hertz, why] */
-  PITCHES: [number, number, string][]; keyMapText(s: any, tr?: any): string; saidRef(r: { n: number; hz: number }): string;
+  PITCHES: [number, number, string][]; keyMapText(s: SongData, tr?: Track | null): string; saidRef(r: { n: number; hz: number }): string;
   scalaText(t: Tuning | null | undefined): string;
   /** the sequence a scene plays */
   copyProg(s: Song, p: number): Prog;
@@ -770,7 +770,7 @@ interface S88AppApi {
   /** which tuning choice is on: 0 none, a built-in's, or after them an imported one */
   tuningAt(t: Tuning | null | undefined): number;
   // theory.js: the theory shelf in the song
-  scaleOps(c: any, text: string): Op[]; untuned(s: any): { t: number, why: string }[]; worldReady(): Promise<WorldThing[]>; worldKit(r: WorldThing): any[]; worldPattern(r: WorldThing): Pattern; worldNow(): ReturnType<S88WorldApi['now']>; worldSound(x: WorldThing): string; worldSings(name: string): boolean; worldSoft(name: string, more?: Record<string, any>): Patch | null; worldSong(x: WorldThing): Promise<Song>; worldExampleOps(s: Song, x: WorldThing): { ops: Op[]; t: number } | null;
+  scaleOps(c: CommandCtx, text: string): Op[]; untuned(s: Song): { t: number, why: string }[]; worldReady(): Promise<WorldThing[]>; worldKit(r: WorldThing): Patch[]; worldPattern(r: WorldThing): Pattern; worldNow(): ReturnType<S88WorldApi['now']>; worldSound(x: WorldThing): string; worldSings(name: string): boolean; worldSoft(name: string, more?: Record<string, unknown>): Patch | null; worldSong(x: WorldThing): Promise<Song>; worldExampleOps(s: Song, x: WorldThing): { ops: Op[]; t: number } | null;
   worldRhythmOps(s: Song, r: WorldThing, keepTempo?: boolean, made?: Note[]): { ops: Op[]; t: number } | null; worldScaleOps(s: Song, x: WorldThing, tuningOnly?: boolean): Op[];
   tuningOpts(t: Tuning | null | undefined, first?: TuningOpt | null): TuningOpt[];
   // (common.js)
@@ -878,5 +878,6 @@ interface TransitionChoice {cmd:string;args:CommandArgs;label:string;icon:string
 type RhythmItem = { head: string } | { label: string; hint: string; cmd: string; args: CommandArgs };
 /** (os/app/stage.js) who stands where on the stage of the mix: docs/BANDSTAND.md */
 interface StageStrip { t?: number; pad?: number; g?: number }
-interface S88AppApi { stage: { DEFAULTS: any; KEYS: string[]; PRESETS: Record<string, any>; FRONT: number; of(s?: Song): { on: number; bus: number; size: number; walls: number; ear: number; mix: number }; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null;
+interface StageSettings { on: number; bus: number; size: number; walls: number; ear: number; mix: number }
+interface S88AppApi { stage: { DEFAULTS: StageSettings; KEYS: string[]; PRESETS: Record<string, Partial<StageSettings>>; FRONT: number; of(s?: Song): StageSettings; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null;
   stands(a: StageStrip, s?: Song): boolean; strips(s?: Song): StageStrip[]; drums(s: Song, t: number): StageStrip[]; standing(s?: Song): StageStrip[]; whyNot(s: Song, a: StageStrip): string; pathOf(a: StageStrip): (string | number)[]; nameOf(s: Song, a: StageStrip): string } }

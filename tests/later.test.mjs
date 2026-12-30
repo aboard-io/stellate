@@ -18,7 +18,7 @@ const shipped = f => {
 };
 
 const p = await plan(), start = p.files.filter(f => f.why), bytes = start.reduce((a, f) => a + shipped(f), 0);
-for (const file of ['kit/transform-grid.js', 'daw-transforms.js']) {
+for (const file of ['kit/transform-grid.js']) {
   const panel = p.files.find(f => f.file === file);
   assert.ok(panel && !panel.why, file + ' must wait until the editor opens');
 }

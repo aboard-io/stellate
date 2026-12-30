@@ -16,14 +16,15 @@
 //             pitch through them: the vowel's last 30 ms before a gap and its first 30 ms after against its steady
 //             pitch, and the pitch at a voiced dip's floor against the vowel around it (cents)
 //
-//   node tools/voice_more.mjs ref OUT.json [--jobs 8]     the VocalSet subset (~/dev/stellate-ref/voice/vocalset/FULL)
+//   node tools/voice_more.mjs ref OUT.json [--jobs 8]     the VocalSet subset ($STELLATE_REF/voice/vocalset/FULL)
 //   node tools/voice_more.mjs eng OUT.json [--jobs 8]     the engine: every engine and type
 //   node tools/voice_more.mjs table REF.json ENG.json [ENG2.json]   the tables (ENG2: a later engine beside it)
 // The references stay outside the repo; this reads them and writes only the JSON asked for.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir, availableParallelism } from 'node:os';
+import { availableParallelism } from 'node:os';
+import { referenceRoot } from './reference-root.mjs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { measure, sing, readWav, median, plateaus, voicedRuns, vibrato, words, filtfilt } from './voice_measure.mjs';
 import { fit } from './wind_measure.mjs';
@@ -201,7 +202,7 @@ const TYPE_OF = { f1: 'SOPRANO', f2: 'SOPRANO', f3: 'SOPRANO', f4: 'SOPRANO', f6
 const TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO'], ENGINES = ['KLATT', 'TUBE', 'FOF', 'CUBE'];
 
 function refItems() {
-  const FULL = join(homedir(), 'dev/stellate-ref/voice/vocalset/FULL'), items = [];
+  const FULL = join(referenceRoot, 'voice/vocalset/FULL'), items = [];
   for (const [id, type] of Object.entries(TYPE_OF)) {
     const dir = join(FULL, (id[0] === 'f' ? 'female' : 'male') + id.slice(1)), sid = id;
     const opt = { fmin: type === 'BASS' || type === 'TENOR' ? 55 : 100, fmax: type === 'BASS' || type === 'TENOR' ? 900 : 1500 };

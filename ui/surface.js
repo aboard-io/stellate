@@ -311,6 +311,8 @@ function work(region, thing) {
     // (a phone has one mixer, on the Map as in the song)
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
     const { t } = Places.meaning(thing.id);
+    if (g.U.bouncing && tab === 'sound' && g.U.bouncing.t === t) return W.S88Performance.drawBounce(g,box);
+    if (box.querySelector('.bounce-form')) box.replaceChildren();
     if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
@@ -326,7 +328,7 @@ function work(region, thing) {
 }
 
 /** an effect opens in the place it is in, over its neighbours there, and nowhere else */
-W.S88FxFace.inside = () => [...bodies].find(q => q.region?.isConnected && q.region.clientWidth)?.region || null;
+W.S88FxFace.inside = () => [...bodies].find(q => q.region?.isConnected && q.region.clientWidth && shows(q.id) && !q.region.closest('.za-f.rest'))?.region || null;
 
 /** the lines that move the controls of a track, on the bars of the song */
 function lines(box, thing) {
@@ -575,6 +577,7 @@ function enter(e) {
 }
 const mapped = () => !!app && /map/.test(app.shell.effective);
 // The rooms that are views of the song, and the name each has in the bar.
+/** @type {Record<string,"room"|"canvas"|"notation">} */
 const VIEW_OF = { room: 'room', 'lab:handwriting': 'canvas', 'room:score': 'notation' };
 const viewNow = () => VIEW_OF[room?.id] || (mapped() ? 'map' : 'classic');
 const small = () => !app || /phone|map/.test(app.shell.effective);
@@ -938,8 +941,10 @@ function visit(address) {
 function seek(address) {
   // (a song or a sound that came in the address)
   if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => W.S88Frames.stir()); return true; }
-  const q = Where.split(address || ''), at = decodeURIComponent(q.at);
+  const q = Where.split(address || '');
   let id = decodeURIComponent(q.place);
+  // Scores decodes each folder separately, after splitting on literal slashes.
+  const at = id === 'room:scores/in' ? q.at : decodeURIComponent(q.at);
   if (/\/in$/.test(id)) {
     id = id.slice(0, -3);
     if (!B.get(id) && !ownOf(id)) return false;
@@ -981,11 +986,12 @@ function seek(address) {
 }
 /** an editor, or the song itself */
 function show(to) {
-  const { U } = g;
+  const { U, say } = g;
   offMap();
   leave();
   if (busOf(to.place)) { U.seek = to.control || ''; return g.TR.openBus(to.place); }
   U.bus = null;
+  const sameTrack = to.t == null || Math.min(to.t, S().tracks.length - 1) === U.t;
   if (to.t != null) A.U.track = U.t = Math.min(to.t, S().tracks.length - 1);
   if (to.k != null) U.k = Math.max(0, Math.min(to.k, S().sections.length - 1));
   if (to.pad != null) U.pad = to.pad;
@@ -993,7 +999,18 @@ function show(to) {
     A.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
     A.U.audio.clip = to.clip;
   }
-  if (to.song) { if (small() || to.alone) U.shut = true; } else { U.sel = []; U.tab = to.tab; U.shut = false; }
+  if (to.song) { if (small() || to.alone) U.shut = true; } else {
+    if (!sameTrack || !to.writing) U.sel = [];
+    U.tab = to.tab;
+    U.shut = false;
+    if (to.writing) {
+      const w = U.writing || (U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false });
+      w.on = true;
+      w.tab = to.writing;
+      w.box = false;
+      if (to.writing === 'transforms' && S().tracks[U.t]?.mode === 4) say(msg('tx-audio-clip'));
+    }
+  }
   if (to.more) U.open.add(to.card);
   // (on the map one thing is gone to where it is. Elsewhere the whole editor opens, at its card)
   if (to.place && mapped() && app.thing(to.place) && editing() !== to.place) open(to.place, editing());
@@ -1015,7 +1032,7 @@ function back() {
   const at = mapped() ? app.state.front : editing();
   if (at) close(at); else app.run('choose.out');
 }
-async function shell(name) {
+async function shell(/** @type {string} */ name) {
   // (the Room, Canvas and Notation are the same song, over the view one came from)
   const id = Object.keys(VIEW_OF).find(k => VIEW_OF[k] === name);
   if (id) {
@@ -1024,6 +1041,12 @@ async function shell(name) {
         const at = location.hash;
         await shell('classic');
         try { history.replaceState(history.state, '', at); } catch { /* (a page that may not) */ }
+      }
+      // The dock may change while the Canvas frame loads. Pass the
+      // Arrange selection just as Open the drawing passes its clip.
+      if (id === 'lab:handwriting') {
+        const { t, from } = g.U;
+        A.chalk.go = { t, bar: from };
       }
       enter({ ...(B.get(id) || {}), id });
     }
@@ -1061,6 +1084,9 @@ const places = q => {
       look(c, c.name);
     }
   })(JSON.parse(shape), '');
+  if (words.length && words.every((/** @type {string} */ w) => (msg('writing-tabs-transforms') + ' ' + msg('tx-title') + ' ' + msg('track-clip')).toLowerCase().includes(w))) {
+    out.push({ id: 'transforms', name: msg('writing-tabs-transforms'), of: msg('track-clip') });
+  }
   return out;
 };
 /** the map itself, when the window has one */
@@ -1269,6 +1295,20 @@ async function readBook() {
 }
 
 // ======================================================================= the page
+// Give the grid the full dock while it is open. Leave a hand-chosen
+// tall dock, the map and the phone's single editor alone.
+let transformDock = false;
+function sizeTransforms(/** @type {{ shut?: boolean, tab?: string, writing?: { on?: boolean, tab?: string } }} */ u,
+  /** @type {{shell:{effective:string},run(id:string, args:object):void}} */ app) {
+  const open = !u.shut && u.tab === 'notes' && u.writing?.on && u.writing.tab === 'transforms';
+  if (open && !transformDock && app.shell.effective === 'stellate/studio:classic') {
+    transformDock = true;
+    app.run('shell.use', { name: 'stellate/studio:tall' });
+  } else if (!open && transformDock) {
+    transformDock = false;
+    if (isWhole()) app.run('shell.use', { name: 'stellate/studio:classic' });
+  }
+}
 function repaint() {
   finder?.refresh();
   if (P.dragging || !app) return;
@@ -1276,9 +1316,12 @@ function repaint() {
   if (P.typing?.isConnected) return P.typing.addEventListener('typed', repaint, { once: true });
   // (what two fingers came down on stays there until they are up, or the page would no longer hear them)
   if (gliding || W.S88Hold.several && touching) { late = true; return; }
+  g.U.painted?.();
   g.tick++;
-  g.U.docked = !room;
+  const u = g.U;
+  u.docked = !room;
   g.TR.mend();
+  sizeTransforms(u, app);
   plant();
   follow();
   g.keep(() => {
@@ -1341,7 +1384,7 @@ function newPlugin() {
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   for (const [name, [width, height]] of Object.entries(Places.PANELS)) Object.assign(editors[name].open, { width, height, panel: true });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'transforms', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
@@ -1372,7 +1415,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'transforms', 'sound', 'mods', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'mods', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },

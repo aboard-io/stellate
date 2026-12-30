@@ -3,12 +3,12 @@
 // can also be done at once, by the same code. No page in it. MIT
 
 /** ms of work before the page has its turn */ const PIECE = 6;
-const page = /** @type {any} */ (globalThis);
+const page = /** @type {{ setImmediate?: (then: () => void) => unknown }} */ (globalThis);
 /** The page has its turn. A short timer and not `scheduler.yield`: that comes back before a frame is drawn, so that in a browser
- * frames came 110 ms late with no piece over 7 @returns {Promise<any>} */
-const rest = () => new Promise(done => page.setImmediate ? page.setImmediate(done) : setTimeout(done));
+ * frames came 110 ms late with no piece over 7 @returns {Promise<void>} */
+const rest = () => new Promise(done => { if (page.setImmediate) page.setImmediate(done); else setTimeout(done); });
 
-/** @template T @param {Generator<any, T, any>} work @param {AbortSignal} [signal] @returns {Promise<T>} */
+/** @template T @param {Generator<unknown, T, unknown>} work @param {AbortSignal} [signal] @returns {Promise<T>} */
 async function slowly(work, signal) {
   for (;;) {
     signal?.throwIfAborted();
@@ -20,7 +20,7 @@ async function slowly(work, signal) {
     await rest();
   }
 }
-/** @template T @param {Generator<any, T, any>} work @returns {T} */
+/** @template T @param {Generator<unknown, T, unknown>} work @returns {T} */
 function atOnce(work) {
   for (;;) {
     const step = work.next();

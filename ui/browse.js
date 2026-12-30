@@ -38,7 +38,7 @@ const commandText = {
 root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
-const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'NEURON voices': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
+const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
   FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
 const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
@@ -58,8 +58,8 @@ async function mine(add) {
     add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
       says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.remove', { name }) });
   }
-  // (the server's scores are searched in a room of their own: here is its door)
-  if (await A.scores?.check()) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary().counts.available }), icon: 'studyNotes', open: true });
+  // (the server's scores are in a room of their own: here is its door)
+  if (await A.scores?.check()) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary()?.counts.available ?? 0 }), icon: 'studyNotes', open: true });
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
@@ -76,13 +76,13 @@ let hay = null; // (what a search looks in: made at the first)
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
 // ---- what a sound needs before it can be put on a track
-const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'models' ? ['spl-bridge.js', 'model-kit.js'] : i.kind === 'racks' ? ['rack-studio.js'] : null);
-async function readyFor(i) { const f = loud(i); if (f) await need(...f); if (i.kind === 'programs' || i.kind === 'models') await root.S88SplBridge.ensureReady(); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
+const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'racks' ? ['rack-studio.js'] : null);
+async function readyFor(i) { const f = loud(i); if (f) await need(...f); if (i.kind === 'programs') await root.S88SplBridge.ensureReady(); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
 SK.connect({ needs: readyFor, act: () => {}, part: () => {}, say: g.say, changed: () => {}, hear: t => { if (!g.playing()) setTimeout(() => g.hearSoon(t), 150); }, kits: () => L.loadPresets('kits'), patches: () => L.loadPresets('patches'), ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(L.presetsReady)]),
   program: item => root.S88SplBridge.programPatch(root.S88SplBridge.meta.n9SoundPresets.find(p => p.name === item.name), null) });
 
 // ---- the ways a kind is used. For: what the button says. hear: a song to play. use: true when it went on
-const SOUND = new Set(['patches', 'kits', 'programs', 'models', 'gm', 'drones', 'waves', 'recordings', 'racks']);
+const SOUND = new Set(['patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
 const presets = async kind => { await L.presetsReady(kind); return L.loadPresets(kind) || []; };
 /** an effect as an insert of a sound */
 const insertOf = async i => {
@@ -147,8 +147,20 @@ async function partOps(t, i, p, whole) {
 }
 /** a NEURON recipe as one layer */
 /** a recipe as one voice, with all it says of the singer too */
-async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Of({ core: n(r.ca, 11), prog: n(r.pa, 182), cube: r.cube, pcm: r.pcm }, { core: n(r.cb, 11), prog: n(r.pb, 182), cube: r.cube, pcm: r.pcm });
-  return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
+async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Of({ core: n(r.ca, 11), prog: n(r.pa, 191), cube: r.cube, pcm: r.pcm }, { core: n(r.cb, 11), prog: n(r.pb, 191), cube: r.cube, pcm: r.pcm });
+  if (r.soft != null) Object.assign(inst.play, { soft: r.soft, loud: r.loud });
+  // Narrow body resonances need per-key measurements. For smoother
+  // instruments interpolate the five octave anchors from C2 to C6.
+  const curve = (/** @type {number[]} */ values) => values.length === 5 ? Array.from({ length: 49 }, (_, i) => {
+    const k = Math.min(3, Math.floor(i / 12)), t = i / 12 - k;
+    return (values[k] ?? 0) * (1 - t) + (values[k + 1] ?? 0) * t;
+  }) : values;
+  if (r.balance || r.cents) inst.keys = { lo: 36 };
+  if (r.balance) inst.keys.db = curve(r.balance);
+  if (r.cents) inst.keys.cents = curve(r.cents);
+  if (r.variation) inst.parts.find((/** @type {{ kind: string; set: { variation?: unknown } }} */ p) => p.kind === 'ddsp').set.variation = r.variation;
+  if (r.trim) inst.gain *= 10 ** (r.trim / 20);
+  return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: r.vel ?? 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
     ...(r.vt != null ? { voiceType: r.vt, style: r.style || 0, choir: r.choir || 1, harmony: r.harmony || 0, effort: r.effort ?? 58, singRing: r.ring ?? 30, growl: r.growl || 0, diction: 72, legato: 50 } : {}) }); }
 async function partHeard(i) {
   const drums = i.kind === 'grooves' || !!(Lib.phrase(i) || {}).drums;
@@ -416,7 +428,7 @@ async function make() {
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
   const worn = [];
   // (an instrument and the General MIDI program that plays it have one name: the program says its number, so that they can be told apart)
-  const plain = new Set(Lib.items().filter(i => ['models', 'patches'].includes(i.kind)).map(i => i.name));
+  const plain = new Set(Lib.items().filter(i => i.kind === 'patches').map(i => i.name));
   const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
   for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
     const folder = i.shelf === 'Effects' ? effectFolder[fam] || fam : fam;

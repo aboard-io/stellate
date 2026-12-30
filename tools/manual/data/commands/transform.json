@@ -29,9 +29,12 @@
   "fromBar": "The first bar, counting from 0.",
   "toBar": "The last bar to include, counting from 0.",
   "notes": "The positions of the selected notes, counting from 0.",
-  "live": "Keep the program linked to its source.",
+  "live": "Apply always keeps the original. Use transform.writeOut to keep only the result.",
   "separateVoices": "Put each voice on its own track.",
-  "seed": "The number that sets the sequence of random choices."
+  "seed": "The number that sets the sequence of random choices.",
+  "original": "Hear the original notes without changing the song.",
+  "keepTracks": "Keep tracks created by the program when removing it.",
+  "force": "Remove tracks created by the program even after manual edits."
  },
  "commands": {
   "transform.make": {
@@ -71,14 +74,28 @@
    "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.branch r=0 c=0\ntransform.join r=1 c=1"
   },
   "transform.apply": {
-   "about": "Run the grid on the pattern or the selected notes.",
-   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\" live=false"
+   "about": "Run the grid on the pattern or the selected notes and keep the original.",
+   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\""
   },
   "transform.writeOut": {
-   "about": "Keep the notes and remove the live link.",
+   "about": "Make the transformed result ordinary editable notes in one undo step.",
    "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\" live=true\ntransform.writeOut",
    "args": {
-    "id": "The link ID to detach."
+    "id": "The link ID to detach, or \"pattern\" for the clip's own program."
+   }
+  },
+  "transform.remove": {
+   "about": "Take the program off and restore the original notes and tracks in one undo step.",
+   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\" live=true\ntransform.remove",
+   "args": {
+    "id": "The link ID to remove, or \"pattern\" for the clip's own program."
+   }
+  },
+  "transform.audition": {
+   "about": "Switch between hearing the original notes and the transformed notes without changing the song.",
+   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\" live=true\ntransform.audition original=true",
+   "args": {
+    "id": "The link ID to audition, or \"pattern\" for the clip's own program."
    }
   },
   "transform.check": {

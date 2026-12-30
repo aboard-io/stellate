@@ -1,16 +1,16 @@
-# Etude Op. 100 No. 11: La bergeronnette
+# Etude Op. 100 No. 11: The Wagtail (La bergeronnette)
 # Friedrich Burgmüller (1806-1874), 1851
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=222
 # Licence: Public Domain (Mutopia Project). Encoded by Bas Wassink, Mutopia-2013/01/12-222.
 # Dynamics: as printed in the score.
 #
-# LA BERGERONNETTE: 138 BPM, C MAJOR, 2 tracks, 23 bars
+# THE WAGTAIL: 138 BPM, C MAJOR, 2 tracks, 23 bars
 # A wagtail hops from hand to hand.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LA BERGERONNETTE", bpm: 138, scale: "MAJOR", prog: {text: "C C F# Fm C F# G G7 C", bars: 1},
+  name: "THE WAGTAIL", bpm: 138, scale: "MAJOR", prog: {text: "C C F# Fm C F# G G7 C", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,

@@ -1,15 +1,18 @@
 // Reads M3U and M3U8 playlists (ordinary audio/video playlists and HLS stream manifests). MIT
-import { clean, clip, compactTable, count, formatDuration, formatNum } from '../shared/util.mjs';
+import { before, clean, clip, compactTable, count, formatDuration, formatNum } from '../shared/util.mjs';
+
+/** @import { Fact, Match, Read, Words } from '../shared/util.mjs' */
 
 /** Parse key=value attributes on an HLS tag line.
  * @param {string} raw
- * @returns {Record<string, string>} */
+ * @returns {Words<'RESOLUTION' | 'BANDWIDTH' | 'CODECS'>} */
 function parseHlsAttrs(raw) {
-  /** @type {Record<string, string>} */
+  /** @type {Words<never>} */
   const out = {};
   const rx = /([A-Z0-9-]+)=("[^"]*"|[^,]*)/g;
+  /** @type {Match<1 | 2> | null} */
   let m;
-  while ((m = rx.exec(raw)) !== null) {
+  while ((m = /** @type {Match<1 | 2> | null} */ (rx.exec(raw))) !== null) {
     out[m[1]] = m[2].replace(/^"|"$/g, '');
   }
   return out;
@@ -25,7 +28,7 @@ function fmtBitrate(raw) {
   return `${Math.round(n / 1000)} kbps`;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = text.split(/\r?\n/);
   let playlistTitle = '';
@@ -39,7 +42,7 @@ export function read({ text, name }) {
   const streams = [];
   /** @type {Array<{ title: string, dur: number, uri: string }>} */
   const tracks = [];
-  /** @type {Record<string, string> | null} */
+  /** @type {ReturnType<typeof parseHlsAttrs> | null} */
   let pendingStream = null;
   /** @type {{ title: string, dur: number } | null} */
   let pendingTrack = null;
@@ -73,7 +76,7 @@ export function read({ text, name }) {
       isExtended = true;
       const body = line.slice(8);
       const comma = body.indexOf(',');
-      const durNum = Number(comma >= 0 ? body.slice(0, comma).split(' ')[0] : body);
+      const durNum = Number(comma >= 0 ? before(body.slice(0, comma), ' ') : body);
       const title = comma >= 0 ? clean(body.slice(comma + 1)) : '';
       pendingTrack = { title, dur: Number.isFinite(durNum) && durNum > 0 ? durNum : 0 };
       continue;
@@ -102,7 +105,7 @@ export function read({ text, name }) {
   if (!streams.length && !tracks.length) return null;
 
   if (isHlsMaster && streams.length) {
-    /** @type {Array<[string, string]>} */
+    /** @type {Fact[]} */
     const facts = [
       ['Format', 'HLS master'],
       ['Streams', count(streams.length, 'variant')]
@@ -113,7 +116,7 @@ export function read({ text, name }) {
   }
 
   const totalSec = tracks.reduce((a, t) => a + t.dur, 0);
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [
     ['Format', isHlsMedia ? 'HLS media' : (isExtended ? 'Extended M3U' : 'M3U')],
     [isHlsMedia ? 'Segments' : 'Tracks', count(tracks.length, isHlsMedia ? 'segment' : 'track')]

@@ -23,6 +23,10 @@ try {
   assert.equal(manifest.start,site);
   assert(manifest.icons.length && manifest.icons.every(Boolean));
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js?editor=1'),null,{timeout:90000});
+  const cold=await page.evaluate(async()=> (await (await caches.open('s88-'+document.documentElement.dataset.build)).keys()).map(r=>new URL(r.url).pathname));
+  assert.ok(cold.length && !cold.some(/** @param {string} f */ f=>/\/cards\/(neural9-|vox-ml)/.test(f)), 'no unused neural card on startup');
+  // Use a voice while online, then check its bytes again offline.
+  assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),3594316);
   await page.evaluate(()=>window.S88C.exec('section.copy',{k:0}));
   await page.waitForTimeout(1500); // (the draft is written a moment after an edit)
   const scenes=await page.evaluate(()=>S88.song.sections.length);

@@ -1,4 +1,4 @@
-# Lesson 19: Triste raison
+# Lesson 19: Sad Reason (Triste raison)
 # Traditional (unknown), 1801
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 # Licence: CC BY-SA 4.0 (Mutopia Project). Encoded by Javier Ruiz-Alma, Mutopia-2014/02/18-1938.
@@ -6,13 +6,13 @@
 # As set by Muzio Clementi for his piano method of 1801.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# TRISTE RAISON: 92 BPM, G MAJOR, 2 tracks, 25 bars
+# SAD REASON: 92 BPM, G MAJOR, 2 tracks, 25 bars
 # A French song, simply set.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "TRISTE RAISON", bpm: 92, key: 7, scale: "MAJOR", prog: {text: "G Am/G G Am G D G Am G D G", bars: 1},
+  name: "SAD REASON", bpm: 92, key: 7, scale: "MAJOR", prog: {text: "G Am/G G Am G D G Am G D G", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,

@@ -5,7 +5,7 @@ const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const KIND = { OSC: 2, FM: 3, FM4: 3, FM6: 3, TABLE: 4, VECTOR: 4, PD: 5, SHAPER: 5, SPECTRA: 6, ADD: 6, SPLICE: 6, WILD: 7, HAND: 7, CHAOS: 7, DRUM: 7, SAMPLE: 11, VOICE: 1, FORMANT: 1 };
 /** [which of MADE, which of MODEL] a sound is */
 function howMade(e, patchOf) {
-  const i = e.item || {}, fam = e.family; if (i.kind === 'kits' || fam === 'Drum kits') return [10]; if (i.kind === 'gm') return [12]; if (i.kind === 'drones') return [9]; if (i.family === 'Wave cubes') return [4]; if (i.kind === 'programs') return [8]; if (i.kind === 'models') return [0, 7];
+  const i = e.item || {}, fam = e.family; if (i.kind === 'kits' || fam === 'Drum kits') return [10]; if (i.kind === 'gm') return [12]; if (i.kind === 'drones') return [9]; if (i.family === 'Wave cubes') return [4]; if (i.kind === 'programs') return [8];
   const p = patchOf(e), op = p && (root.S88?.layers?.(p) || p.ops || []).find(o => o && o.type && o.type !== 'OFF' && o.level !== 0), t = op && op.type;
   if (t === 'PIANO') return [0, 0]; if (t === 'STRUCK') return [0, fam === 'Keys' ? 0 : 6]; if (t === 'GUITAR' || t === 'PLUCK') return [0, 1]; if (t === 'WIND') return [0, 3]; if (t === 'BRASS') return [0, 4]; if (t === 'PHYS') return [0, fam === 'Strings' ? 2 : fam === 'Guitar' || fam === 'Bass' ? 1 : fam === 'Woodwind' ? 3 : 5]; if (t === 'BUILT' || t === 'NET') return [0, 7];
   if (t === 'WILD' && fam === 'Voice') return [1]; return [KIND[t] ?? 2];
@@ -49,7 +49,7 @@ const folderName = {
   'Aging': () => msg('folder-aging'),
   'Recordings': () => msg('folder-recordings'),
   'Operators': () => msg('folder-operators'),
-  'NEURON voices': () => msg('folder-neuron-voices'),
+  'Voice recipes': () => msg('folder-neuron-voices'),
   'Effect circuits': () => msg('folder-effect-circuits'),
   'Mangles': () => msg('folder-mangles'),
   'Grooves': () => msg('folder-grooves'),

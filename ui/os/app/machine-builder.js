@@ -194,14 +194,14 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
   { id: 'builder.back', act: 'back', args: {}, ...words('back'), icon: 'undo' },
   { id: 'builder.transform', args: { program: 'obj?', preset: 'str?', t: 'int?' }, icon: 'tx:program', label: () => msg('tx-title'), tip: () => 'Assign a transformation program to this machine',
     writes: ['labs.builder', 'tracks.*.host.state'],
-    run: (/** @type {any} */ _c, /** @type {any} */ a) => {
+    run: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => {
       const s = Store.clone(st(a.t));
       const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
       if ((a.program || a.preset) && (!prog || !A.transforms.valid(M.song, prog))) return false;
       if (prog) s.transform = prog; else delete s.transform;
       return a.t != null && M.song.tracks[a.t]?.host?.id === 'builder'
         ? [O.set(['tracks', a.t, 'host', 'state'], s)]
-        : (/** @type {any} */ (M.song)).labs
+        : M.song.labs
           ? [O.set(['labs', 'builder'], s)]
           : [O.set(['labs'], { builder: s })];
     } },
@@ -231,9 +231,10 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
         if (s.transform && W.S88Transforms) {
           const txCtx = A.transforms.ctxOf(song, 0);
           for (const i of [0, 1, 2]) {
-            if (!lists[i].length) continue;
+            const list = lists[i];
+            if (!list || !list.length) continue;
             const ctx = { ...txCtx, drums: i === 1 };
-            const res = W.S88Transforms.run(s.transform, lists[i], ctx);
+            const res = W.S88Transforms.run(s.transform, list, ctx);
             lists[i] = res.notes.map(A.transforms.schemaNote);
           }
         }

@@ -33,6 +33,9 @@ A **clip** places a range of that take on a track. Each track can hold up to 256
 | `rev`, `mute` | 0 or 1 | 0 | plays it backwards; silences it |
 | `curve` | 0, 1, 2 | 0 | the fades: smooth, equal power, straight |
 | `mode` | BEATS, TONES, TEXTURE, FULL, REPITCH | FULL | how it is fitted to the tempo ([44.9](#449-the-studios-clip-page-and-warping)) |
+| `formantKeep`, `formant` | 0 or 1, −12 to 12 semitones | 0, 0 | in FULL, keep the spectral envelope while transposing, or move it by the chosen amount |
+| `loopXfade` | 0 to 48,000 frames | 0 | length of the two ramps at each loop join. Exposed joins have a minimum of 2 ms |
+| `cuts` | up to 4096 source frames | none | internal joins made by the take editor. Playback softens them without writing the recording |
 | `grain`, `flux` | 10 to 500 ms, 0 to 100 | 100, 25 | for TEXTURE |
 | `marks` | up to 4096 `[frame, sixteenths]` | none | markers |
 | `hits` | up to 20,000 frames | none | its attacks |
@@ -53,6 +56,8 @@ The new take appears on the track as a single clip. Undo once to remove it. To c
 | browser | the microphone, after you allow it |
 | standalone app | the first two inputs of the audio device |
 | plugin | an optional stereo input, off until you route something to it |
+
+**Hear yourself** routes the input through the audio track. **Off** silences the input. **Auto** monitors an armed track while stopped. **In** also monitors during playback. Use headphones. The looper has a separate monitor. The standalone app reads the device’s round-trip latency. The count ends on the nearest sample, including when a beat ends inside a processing block.
 
 ### 44.3 Import
 
@@ -110,18 +115,64 @@ The recording and its checksum stay the same. The analysis curve stays out of th
 
 The commands a script or a button uses are `audio.*`. List them with `node tools/spl.js --commands audio.`
 
+### 44.8 Bounce
+
+**Bounce** prints the clip or selection in front of you. In the track menu it prints the track. **Bounce song** saves the master. Open **Bounce options** to change the destination or sound. Enter positions as bar.beat, starting at 1.1. Keep working while the progress bar runs. **Cancel** leaves the song alone. Each choice runs [the same command](../../ui/os/app/bounce.js). The track and clip numbers start at zero. A selection starts at `from` and stops just before `end`, in sixteenths from the beginning of the song.
+
+```spl
+bounce.run what="selection" track=2 from=128 end=256 tap="postFx" sends=false tail="auto" to="inPlace"
+bounce.unbounce track=2
+bounce.run what="clip" track=2 clip=0 tap="raw" tail="none" to="newTrack"
+bounce.run what="group" bus=0 sends=true tail="wrap" to="sampler" name="Break"
+sample.chop how="8 PARTS"
+bounce.run what="song" tap="master" tail="fixed" seconds=2 to="file" format="24" stems=true
+```
+
+| Choice | What it does |
+| --- | --- |
+| `what` | `clip` plays just that clip. `selection` takes part of a track. `track`, `group` and `song` default to the whole song. A group is a bus and the tracks routed to it. |
+| `tap` | `raw` takes the input of the track or bus effects. `postFx` includes the effects and EQ. `postFader` includes level and pan. `master` includes master processing. Turn on `sends` to include returns. For a song the default is the master with returns. |
+| `tail` | `none` crops continuing playback. `fixed` adds `seconds` or `bars`. `auto` waits for half a second below −90 dBFS, longer for effects with long gaps. `wrap` adds the tail to the beginning, repeating as needed, and softens the seam. The automatic limit is 30 seconds. Set `maxTail` to change it. |
+| `to` | `inPlace` keeps a way back. `newTrack` adds an audio track and leaves the source playing unless `mute=true`. `sampler` selects a new stereo sample and sets loop points on a wrapped render. `file` saves stereo WAV at `16`, `24` or `32f`. Set `stems=true` on a song master for a ZIP with stems. |
+
+A dry clip or audio selection bounced in place replaces the selected material. Its recording stays in the song. An in-place selection with effects replaces only that interval. The instrument and effects keep running, so a held note continues after the end. The printed selection ends there too. Choose **New track** to let a tail ring past the selection. For a single track with sends, choose **After fader** or **Master**. Other in-place jobs add a track and mute the source clip or tracks. A post-effects track print keeps its level, pan, mixer automation and unprinted sends live. A master print played in the song goes through the master again.
+
+Undo the change once or use **Unbounce** on either track after reopening. The song keeps the source clips, comp choices and mixer links. Keep the source track in the song. Files and sampler imports are separate assets. A stereo bounce to **Sampler** keeps the balance between channels and uses up to 48 kHz. If the whole print cannot fit, Sampler refuses it. **Cancel** returns to the tab that opened the options.
+
+`track.freeze` keeps the instrument editable behind the recording. `track.bounceInPlace` takes an optional pair of inclusive bar numbers starting at 1. `track.capture` on an audio track prints a new track, starting at the given zero-based bar. On an instrument it keeps the recent notes. `sample.resample` defaults to the first two bars. `clip.consolidate` joins an audio selection before track effects. `comp.flatten` plays the chosen lanes through the clip engine and replaces them with one recording.
+
+### Editing a recording
+
+Select the recording and open **Clip**. On a phone tap the chosen clip again. In **Recording**, the Record button, input meter and **Hear yourself** monitor come first. The same editor sits below the controls. A tap in the small overview jumps to another clip or centers the zoom. Drag across the stereo wave to select. Tap once to place the cursor. **Fit** fills the view with the selection, or with the entire clip when nothing is selected. **Samples** goes straight to individual frames. Use **Pan** to scroll by touch. **Spectrum** shows the frequencies under the wave.
+
+- **Edit** snaps to beats, a nearby zero crossing or the nearest attack. Use the arrow keys for individual frames, Shift to extend, S to split and the usual select all, cut, copy and paste keys. Space previews up to 30 seconds of the original stereo recording. Escape stops the preview. Hold Alt while dragging to slip the source under a stationary clip.
+- **Fade** responds to both directions. Drag inward to lengthen a fade and vertically to bend it. Use **Crossfade** on two clips that meet or overlap. **Loop blend** is in milliseconds. **Gain** draws a line in dB. Tap for a point, then drag it. Normalize the clip to a peak or to integrated loudness.
+- **Warp** adds a pin where you tap. Drag the pin to change its beat. The grid follows. In FULL, pitch and formant can move separately in semitones. **Tune notes** opens the sung notes. **Wave** returns to the recording.
+- **Chop** finds attacks or cuts on the grid. Drag sensitivity, tap to add a cut, drag it to move it, or select it and press Delete. Tap pads or play A S D F and the keys to their right with the wave in focus. **Clips** splits in time. **Sampler** maps up to 32 slices from C4. **Drum pads** maps up to 16. Both create a track with the rhythm of the recording. **Best 16** keeps the start and the 15 loudest other attacks, in order. **Groove** shows the cuts it uses to transfer timing and accents to matching steps in every pattern of a note track. Without cuts it previews detected attacks and leaves the source unchanged. Choose the destination, set **Amount** from 0 to 100 percent, then **Apply**. One undo restores the notes. **New track** keeps the groove as a muted drum pattern.
+
+All these edits leave the original take intact. A selection in `clip.range` counts playback frames from the start of one pass. The end is exclusive. Gain points, pins and slice markers use absolute frames of the take. Marker numbers start at zero. Each example below is a separate edit.
+
+```spl
+clip.range track=2 clip=0 action="copy" from=1000 end=4800
+clip.range track=2 clip=0 action="paste" from=9600
+clip.range track=2 clip=0 action="silence" from=240 end=960
+clip.set track=2 clip=0 set={fadeIn:720,curveIn:0.3,pitch:2,formant:-1}
+clip.gainEnv track=2 clip=0 points=[[0,0],[2400,-6],[4800,0]]
+clip.normalize track=2 clip=0 mode="LUFS" target=-14 truePeak=-1
+clip.mark track=2 clip=0 frame=6000 anchor=true
+clip.markMove track=2 clip=0 marker=1 at=4
+clip.transfer track=2 clip=0 dest=3 at=16 copy=true
+clip.slice track=2 clip=0 by="transients" sensitivity=65 best=16
+clip.slice track=2 clip=0 to="groove" dest=1 amount=60
+clip.slice track=2 clip=0 points=[6000,12000] to="kit"
+clip.slice track=2 clip=0 by="grid" grid=2 to="sampler"
+```
+
 ### 44.9 The Studio's clip page, and warping
 
-Song menu, **Audio clips**, opens the page. So does a click on a clip in the timeline, or the address `over=clips/<track>`. TRACK, **Audio** adds a track for it. Drop sound files on it: a WAV keeps its own rate, anything else is decoded by the browser.
+Open **Recording** to add a file or record a take. PCM WAV files keep their own sample rate. The browser decodes other formats. For long WAV files, the page reads and saves 65,536 stereo frames at a time. The engine requests parts from browser storage as the transport advances. A bounce reads the same parts and stores its result as a new take.
 
-| To | Do |
-| --- | --- |
-| move a clip, trim it | drag it, drag an edge |
-| fade | drag the dot at a top corner. Two clips that meet or overlap: **Crossfade** |
-| keep its place and move the sound inside | **Slip**, then drag |
-| go off the grid for one drag | hold Alt |
-| edit by key | arrows move and change gain, Shift+arrows move a bar, S split, D duplicate, R reverse, X crossfade, M marker, 0 mute, comma and full stop transpose, [ and ] choose |
-| move or zoom the view | drag the background or scroll; pinch, or Ctrl and scroll |
+In **Clip**, drag the current clip in the overview to move it on the song. In **Edit**, select the part to keep and press **Trim**. Open **More** to duplicate, mute or remove a clip. Use **Warp** to fit a recording to the song.
 
 The commands `clip.*` and `comp.*` make the same edits from the REPL and from SPL.
 
@@ -137,15 +188,24 @@ A clip that follows the song's tempo is warped. `bpm` is its own tempo. Markers 
 
 **Tape speed** (`clip.speed`) plays a clip as a tape machine does at another speed: at half speed it is twice as long and an octave lower, at double speed half as long and an octave higher. It goes from a sixteenth of the speed to 16 times it, and makes the clip `REPITCH`. Backwards, loops, trims and fades stay as they are.
 
-`FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so the page finds them by itself when a clip is locked to the tempo. The code is `Warp.cpp`; the edits are pure functions in `ui/os/doc/clips.js`.
+`FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so opening **Warp** starts analysis if they are missing. For short resident recordings the engine also detects isolated attacks after silence. The playback code is in `Warp.cpp`. The edits are pure functions in `ui/os/doc/clips.js`.
 
 ### 44.10 What a recording says of itself
 
-**Find attacks** and **Find tempo** listen in a worker (`ui/clip-analysis.js`), to the first twenty minutes. The tempo comes with the first downbeat, which goes on a bar. It is sometimes half or double the real one: **Half** and **Double** put that right. **Straighten** puts a marker on each attack and moves it to the grid, all the way or part of it.
+**Find attacks** and **Find its tempo** listen in a worker (`ui/clip-analysis.js`), to the first twenty minutes. The tempo comes with the first downbeat, which goes on a bar. If it finds half or double the tempo, set the BPM with `clip.set`. **Straighten** puts a marker on each attack and moves it to the grid, all the way or part of it.
+
+Find attacks before stretching drums in FULL. An unmarked attack can spread into the preceding sound. The analysis keeps a steady tempo and the first downbeat in `here.detected` for the next command. Use `here.takes` to look up recording IDs and `here.comps[track][index]` for a comp ID.
+
+```spl
+clip.detect track=0 clip=0 what="all"
+clip.fit track=0 clip=0 bpm=here.detected.bpm down=here.detected.down
+clip.straighten track=0 clip=0 grid=1 amount=75
+clip.set track=0 clip=0 set={mode:"FULL",pitch:5,formantKeep:1,formant:-0.5,loops:4,loopXfade:480}
+```
 
 ### 44.11 Takes round a loop, and comps
 
-**Record takes** records round the loop, or four bars from the cursor if there is none. Each time round is a lane. Drag across a lane to use that part of it.
+In **Recording**, set the starting bar, choose a loop length under **Takes**, then press Record. Each time round is a lane. Drag across a lane to use that part of it.
 
 A comp is data on the track (`track.comps`): lanes, each a take and a frame to begin at, and parts, each a lane and the sixteenth it begins. The takes are never changed. Its clips are made from it, with an equal-power crossfade at each join, and carry `comp` so that they are edited through the lanes. **Hear it alone** plays one lane. **Flatten** makes one new take of the comp.
 

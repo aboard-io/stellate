@@ -1,6 +1,15 @@
 {
+  // Strictest TypeScript consumer check for all 17 SDK kits under NodeNext resolution (docs/TYPES.md).
   "compilerOptions": {
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "useUnknownInCatchVariables": true,
     "noEmit": true,
     "target": "ES2022",
     "lib": ["ES2022", "DOM"],
@@ -12,6 +21,9 @@
     "types": []
   },
   "include": [
-    "kits/**/*.d.ts", "tests/kits-consumer.mts"
+    "kits/**/*.d.ts",
+    "types/**/*.d.ts",
+    "ui/lib/surface/index.d.ts",
+    "tests/kits-consumer.mts"
   ]
 }

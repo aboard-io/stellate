@@ -821,7 +821,7 @@
     {
       "id": "pytorch",
       "name": "PyTorch",
-      "does": "Trains neural singing and plucked-string voice cards offline.",
+      "does": "Trains neural singing and speech cards and fits plucked strings offline.",
       "author": "PyTorch contributors",
       "license": "BSD-3-Clause",
       "home": "https://pytorch.org/",

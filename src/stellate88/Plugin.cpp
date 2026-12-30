@@ -5,6 +5,7 @@
 // MIDI, the playhead, outputs), the window, files and dialogs, and decoding audio files.
 #include "Files.h"
 #include "Studio.h"
+#include "SampleImport.h"
 #include "PluginMidiOutput.h"
 #include "SingerNet.h"
 #include "Pdc.h"
@@ -18,6 +19,7 @@
 #include <set>
 #include <thread>
 
+int (*s88DeviceLatency)() = nullptr;
 void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
 #if JUCE_IOS
 #include "IosWebView.h"
@@ -170,11 +172,12 @@ public:
         studio.loadLibrary(resourceString("samples.json"), static_cast<const uint8_t*>(wav.getData()), wav.getSize());
         readResource("tables.wav", tables);
         studio.loadTables(resourceString("tables.json"), static_cast<const uint8_t*>(tables.getData()), tables.getSize());
-        // a card's files (THE GM CARD, section 58: cards/gm.json, cards/gm.bin), read when it is put in
+        // Read on first use, including MORPH. Keep decoded cards only.
         studio.readAsset = [](const std::string& path, std::vector<uint8_t>& out) {
             juce::MemoryBlock b;
-            if (!readResource(juce::String(path), b)) return false;
-            out.assign(static_cast<const uint8_t*>(b.getData()), static_cast<const uint8_t*>(b.getData()) + b.getSize());
+            if (!readResource(juce::String(path), b) || !b.getSize()) return false;
+            const auto* data = static_cast<const uint8_t*>(b.getData());
+            out.assign(data, data + b.getSize());
             return true;
         };
     }
@@ -356,6 +359,14 @@ public:
             v.setProperty("slices", slices.trim(), nullptr);
             if (s.user) {
                 v.setProperty("name", juce::String(s.name), nullptr);
+                v.setProperty("group", juce::String(s.group), nullptr);
+                v.setProperty("cat", juce::String(s.cat), nullptr);
+                v.setProperty("lo", s.lo, nullptr);
+                v.setProperty("hi", s.hi, nullptr);
+                v.setProperty("vel", s.vel, nullptr);
+                v.setProperty("rr", s.rr, nullptr);
+                v.setProperty("tune", s.tune, nullptr);
+                v.setProperty("loopEnd", s.loopEnd, nullptr);
                 v.setProperty("root", s.root, nullptr);
                 v.setProperty("loop", s.loop, nullptr);
                 v.setProperty("rate", s.rate, nullptr);
@@ -363,6 +374,12 @@ public:
                 auto* d = static_cast<int16_t*>(pcm.getData());
                 for (size_t k = 0; k < s.length(); ++k) d[k] = int16_t(juce::roundToInt(juce::jlimit(-1.f, 1.f, (*s.data)[k]) * 32767));
                 v.setProperty("pcm", pcm, nullptr);
+                if (s.right) {
+                    juce::MemoryBlock right(s.length()*2);
+                    auto* out = static_cast<int16_t*>(right.getData());
+                    for (size_t k = 0; k < s.length(); ++k) out[k] = int16_t(juce::roundToInt((*s.right)[k] * 32767));
+                    v.setProperty("right", right, nullptr);
+                }
             }
             samples.appendChild(v, nullptr);
         }
@@ -414,8 +431,14 @@ public:
             const auto* pcm = v.getProperty("pcm").getBinaryData();
             s88::Sample s;
             s.name = v.getProperty("name").toString().toStdString();
-            s.group = (juce::String("U") + juce::String(int(bank.samples.size()))).toStdString();
-            s.cat = "USER";
+            s.group = v.getProperty("group", juce::String("U") + juce::String(int(bank.samples.size()))).toString().toStdString();
+            s.cat = v.getProperty("cat", "USER").toString().toStdString();
+            s.lo = v.getProperty("lo", 0);
+            s.hi = v.getProperty("hi", 127);
+            s.vel = v.getProperty("vel", 1);
+            s.rr = v.getProperty("rr", 1);
+            s.tune = v.getProperty("tune", 0.f);
+            s.loopEnd = v.getProperty("loopEnd", -1);
             s.user = true;
             s.root = v.getProperty("root", 60);
             s.loop = v.getProperty("loop", -1);
@@ -423,6 +446,11 @@ public:
             std::vector<int16_t> d(pcm != nullptr ? pcm->getSize() / 2 : 0);
             if (pcm != nullptr) std::memcpy(d.data(), pcm->getData(), d.size() * 2);
             s.data = std::make_shared<s88::Frames>(std::move(d), s88::FrameRef::MADE16);
+            if (auto* right = v.getProperty("right").getBinaryData(); right && right->getSize() == s.length()*2) {
+                std::vector<int16_t> other(s.length());
+                std::memcpy(other.data(), right->getData(), right->getSize());
+                s.right = std::make_shared<s88::Frames>(std::move(other), s88::FrameRef::MADE16);
+            }
             s.slices = slices;
             bank.samples.push_back(std::move(s));
         }
@@ -533,6 +561,8 @@ private:
     void timerCallback() override {
         const std::lock_guard<std::mutex> lock(studioLock);
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
+        if (s88DeviceLatency && wrapperType == wrapperType_Standalone)
+            studio.engine().ioLatency.store(s88DeviceLatency(), std::memory_order_relaxed);
 #if S88_HAS_JUCE && defined(__APPLE__)
         if (inbox.reclaim()) studio.engine().notifyAudioWorkgroupChanged();
 #endif
@@ -662,13 +692,32 @@ private:
         fm.registerBasicFormats();
         std::unique_ptr<juce::AudioFormatReader> r(fm.createReaderFor(std::make_unique<juce::MemoryInputStream>(bytes.getMemoryBlock(), false)));
         if (r == nullptr || r->lengthInSamples <= 0) return -1;
-        const int len = int(std::min<juce::int64>(r->lengthInSamples, juce::int64(r->sampleRate * 12) + 16));
-        juce::AudioBuffer<float> buf(int(r->numChannels), len);
-        r->read(&buf, 0, len, 0, true, true);
-        std::vector<float> mono(size_t(len), 0.f);
-        for (int c = 0; c < buf.getNumChannels(); ++c)
-            for (int i = 0; i < len; ++i) mono[size_t(i)] += buf.getSample(c, i) / float(buf.getNumChannels());
-        return proc.studio.importSample(mono.data(), mono.size(), r->sampleRate, name.toStdString());
+        const unsigned channels = r->numChannels;
+        const double rate = r->sampleRate, kept = s88::Bank::storedRate(rate);
+        if (!channels || channels > 16 || !(rate >= 1000 && rate <= 768000) ||
+            r->lengthInSamples > rate * s88::sampleSecsFree) return -1;
+        const size_t frames = size_t(r->lengthInSamples);
+        const size_t len = size_t(double(frames) / (rate / kept) + 1e-9);
+        if (!len || len > proc.studio.ramRoom() / (channels == 2 ? 2 : 1)) return -1;
+        juce::AudioBuffer<float> buf(int(channels), 8192);
+        auto read = [&](size_t at, size_t count, float* out) {
+            if (!r->read(&buf, 0, int(count), juce::int64(at), true, true)) return false;
+            for (int i = 0; i < int(count); ++i) {
+                if (channels == 2) {
+                    *out++ = buf.getSample(0, i);
+                    *out++ = buf.getSample(1, i);
+                } else {
+                    float sum = 0;
+                    for (int c = 0; c < int(channels); ++c) sum += buf.getSample(c, i);
+                    *out++ = sum / float(channels);
+                }
+            }
+            return true;
+        };
+        auto pcm = s88::samplePcm(read, frames, rate, len, channels == 2);
+        const int id = s88::storeSample(proc.studio.bankForRestore(), std::move(pcm), kept, s88::sampleName(name.toStdString()));
+        if (id >= 0) proc.studio.samplesChanged();
+        return id;
     }
 
     // the AUDIO track's import (section 44): WAV and AIFF by the engine; anything else the host reads (FLAC, MP3 ...)
@@ -765,10 +814,11 @@ private:
 #else
             chooser = std::make_unique<juce::FileChooser>("Export", userFolder("Exports").getChildFile(name), "*." + name.fromLastOccurrenceOf(".", false, false), true, false, this);
             chooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::warnAboutOverwriting,
-                                 [this, b64, done](const juce::FileChooser& fc) {
+                                 [this, name, b64, done](const juce::FileChooser& fc) {
                                      dialogOpen = false;
                                      auto f = fc.getResult();
-                                     if (f != juce::File() && !f.hasFileExtension("png")) f = f.withFileExtension("png");
+                                     const auto ext = name.fromLastOccurrenceOf(".", false, false);
+                                     if (f != juce::File() && ext.isNotEmpty() && !f.hasFileExtension(ext)) f = f.withFileExtension(ext);
                                      done(f != juce::File() && s88::writeBase64File(f.getFullPathName().toStdString(), b64) ? juce::var(f.getFullPathName()) : juce::var(""));
                                  });
 #endif

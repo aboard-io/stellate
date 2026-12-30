@@ -309,7 +309,7 @@ function wordsForTable(things, starts, way) {
 'use strict';
 const root = typeof window !== 'undefined' ? window : globalThis;
 const msg = root.S88L10n?.t || (id => id);
-const hint = root.S88L10n?.fromSource || ((id, text) => text);
+const hint = root.S88L10n?.fromSource || ((_id, text) => text);
 const table = root.S88L10n?.table || (make => make());
 root.S88RoomFinishes = ${JSON.stringify(WALLS)};
 root.S88TableThings = table(() => [

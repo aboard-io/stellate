@@ -1,7 +1,10 @@
 /* The kind of a drawn shape on its line, and the window it is chosen in (ui/kit/shape-box.js). Measures are the grid's: docs/GRID.md */
 .pl .sb-kind { flex: none; display: inline-flex; align-items: center; gap: var(--mod); min-height: 0; height: calc(var(--unit) - var(--mod) * 1.5); margin: calc(var(--mod) * .75) var(--mod) 0 0; padding: 0 calc(var(--mod) * 1.5); border-radius: calc(var(--mod) * .75); background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #555a60) 34%, #d3d9d9); font-size: var(--said); font-weight: 700; white-space: nowrap; color: var(--pl-ink) }
 .pl .sb-kind:hover { background: color-mix(in srgb, var(--c, #555a60) 10%, #fff) }
-.sb-kind svg { opacity: .7 }
+.sb-kind > span:last-child svg { opacity: .7 }
+.fb-ico { display: inline-grid; place-items: center; flex: none; line-height: 0 }
+.fb-ico svg { display: block; overflow: visible }
+.sb-chain b { display: inline-flex; align-items: center; gap: 6px }
 .sb-head { flex: none; display: flex; align-items: flex-start; min-width: 0 }
 .pl .sb-strip .rg-name { min-width: 0; padding-inline-end: calc(var(--mod) * 1.5) }
 .sb-strip > .rg-shape { min-width: calc(var(--mod) * 6) }

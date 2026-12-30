@@ -1,5 +1,7 @@
 // Reads INI, .cfg, and .conf files: sections and key-value settings. MIT
-import { clean, clip, count } from '../shared/util.mjs';
+import { branch, clean, clip, count } from '../shared/util.mjs';
+
+/** @import { Branch, Fact, Part, Read } from '../shared/util.mjs' */
 
 /** Strip an inline ; or # comment outside quotes.
  * @param {string} val
@@ -23,7 +25,7 @@ function cleanValue(val) {
   return clean(val).replace(/^['"]|['"]$/g, '');
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const trimmedStart = text.trimStart();
   if (!trimmedStart || trimmedStart[0] === '{' || trimmedStart[0] === '<') return null;
@@ -65,23 +67,23 @@ export function read({ text, name }) {
   if (!totalSettings || badLines > totalSettings) return null;
 
   const namedSections = sections.filter(s => s.title);
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (namedSections.length) facts.push(['Sections', count(namedSections.length, 'section')]);
   facts.push(['Settings', count(totalSettings, 'setting')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (sections.length <= 6) {
     for (const sec of sections) {
       parts.push({ name: sec.title || 'General', facts: sec.entries });
     }
   } else {
-    /** @type {Array<[number, string, string?]>} */
+    /** @type {Branch[]} */
     const tree = [];
     for (const sec of sections) {
       tree.push([0, sec.title || 'General', count(sec.entries.length, 'setting')]);
-      for (const [k, v] of sec.entries) tree.push([1, k, v || undefined]);
+      for (const [k, v] of sec.entries) tree.push(branch(1, k, v));
     }
     parts.push({ name: 'Sections', tree });
   }

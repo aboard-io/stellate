@@ -70,6 +70,7 @@ Json Studio::sampleMeta(int i) const {
     o.set("root", s.root);
     o.set("loop", s.loop >= 0 ? Json(s.loop) : Json());
     o.set("len", int(s.length()));
+    if (s.right) o.set("channels", 2);
     o.set("user", s.user);
     o.set("lo", s.lo);
     o.set("hi", s.hi);
@@ -101,7 +102,14 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     auto B = [&](size_t k) { return a[k].isNumber() ? a[k].num() != 0 : false; };
     using C = Command;
     if (cmd == "scala") return scala(a[0]);
-    if (cmd == "setSong") return a[0].isString() ? setSong(a[0].str(), B(1)) : setSong(Json(a[0]), B(1));
+    if (cmd == "setSong") {
+        // Only the first bare setSong after Stop opens a new performance.
+        // The screen specifies edit (0) or open (1) even when stopped.
+        const bool reset = a.size() < 2 ? openNextSong : B(1);
+        const bool ok = a[0].isString() ? setSong(a[0].str(), B(1), reset) : setSong(Json(a[0]), B(1), reset);
+        if (ok) openNextSong = false;
+        return ok;
+    }
     if (cmd == "replaceSong") { // (at the next bar while playing: docs/STELLATE88.md 34)
         bool ok = true;
         Json j = a[0].isString() ? Json::parse(a[0].str(), &ok) : Json(a[0]);
@@ -132,8 +140,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "net.library") { Json r = Json::array(); for (int i = 0; i < graph::libraryCount(); ++i) { bool g = false; r.push(Json::parse(graph::libraryText(i), &g)); } return r; }
     if (cmd == "status") return statusJson(true);
-    if (cmd == "play") { command({ C::Play, I(0), int(B(1)) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early; and true: for a file, Engine::sungIn)
-    if (cmd == "stop") { command({ C::Stop }); return true; }
+    if (cmd == "play") { openNextSong = false; command({ C::Play, I(0), int(B(1)) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early; and true: for a file, Engine::sungIn)
+    if (cmd == "stop") { openNextSong = true; command({ C::Stop }); return true; }
     if (cmd == "allOff") { command({ C::AllOff }); return true; }
     if (cmd == "allOffSoft") { command({ C::AllOffSoft }); return true; }
     if (cmd == "noteOn" || cmd == "liveNoteOn") { command({ cmd == "noteOn" ? C::NoteOn : C::LiveNoteOn, I(0), I(1, 60), I(2, 100), std::clamp(I(3,-1),-1,regions::maxRegions-1)+1 }); return true; }
@@ -256,6 +264,39 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "slicesToKit") return slicesToKit(I(0), I(1));
     if (cmd == "importPcm" || cmd == "importWav")
         return importEncoded(*this, a[0].str(), cmd == "importPcm", a);
+    // A stereo bounce already at the bank rate, normalized across both
+    // channels. Publish only the complete sample, never a truncated prefix.
+    if (cmd == "sampleBegin") {
+        const int frames = I(0), rate = I(1);
+        if (upload.ticket || rate < 1000 || rate > 48000 || frames <= 0 || frames > rate * sampleSecsFree
+            || size_t(frames) > ramRoom() / 2 || !heap::more(size_t(frames) * 4 + 2 * heap::MB, size_t(frames) * 2)) return -1;
+        upload.ticket = ++uploadId;
+        upload.frames = frames;
+        upload.rate = rate;
+        upload.left.reserve(size_t(frames));
+        upload.right.reserve(size_t(frames));
+        return upload.ticket;
+    }
+    if (cmd == "samplePart") {
+        if (!upload.ticket || I(0) != upload.ticket || I(1, -1) != int(upload.left.size())) return false;
+        const auto d = base64Decode(a[2].str(""));
+        if (d.empty() || d.size() % 4 || d.size() / 4 > size_t(upload.frames) - upload.left.size()) return false;
+        for (size_t i = 0; i < d.size(); i += 4) {
+            upload.left.push_back(int16_t(d[i] | d[i+1] << 8));
+            upload.right.push_back(int16_t(d[i+2] | d[i+3] << 8));
+        }
+        return true;
+    }
+    if (cmd == "sampleEnd") {
+        if (!upload.ticket || I(0) != upload.ticket) return -1;
+        SampleUpload u = std::move(upload);
+        upload = {};
+        if (I(1) != u.rate || int(u.left.size()) != u.frames || u.left.size() > ramRoom() / 2) return -1;
+        const int i = storeSample(bnk, {std::move(u.left), std::move(u.right)}, u.rate,
+                                  sampleName(a[2].str("SAMPLE")), B(3));
+        samplesChanged();
+        return i;
+    }
     // ---- the AUDIO track and the hard-disk recorder (section 44)
     if (cmd == "audioImport") { // base64 of a WAV or AIFF, a name -> the take's id; -1 (not one: the platform decodes it, audioImportPcm)
         const std::vector<uint8_t> b = base64Decode(a[0].str(""));
@@ -279,7 +320,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             const Media& m = kv.second;
             Json o = Json::object();
             o.set("id", m.id); o.set("kind", m.kind == MEDIA_CUBE ? "CUBE" : "AUDIO"); o.set("name", m.name);
-            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) { o.set("rate", m.rate()); if (!m.take->packed.empty()) o.set("pack", 1); if (away(m.id)) o.set("away", 1); }
+            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes()));
+            if (m.take) {
+                o.set("rate", m.rate());
+                if (!m.take->packed.empty()) o.set("pack", 1);
+                if (!m.take->mono.empty() && m.take->parts.empty()) o.set("mono", 1);
+                if (away(m.id)) o.set("away", 1);
+            }
             if (m.bpm > 0) o.set("bpm", m.bpm);
             if (m.kind == MEDIA_CUBE) { o.set("pts", m.pts); Json d = Json::array(); for (int k = 0; k < 3; ++k) d.push(m.dims[k]); o.set("dims", d); }
             o.set("used", used.count(m.id) > 0);
@@ -288,6 +335,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         return out;
     }
+    if (cmd == "audioReserve") return med.next++; // a take streamed directly into browser storage
     if (cmd == "audioNext") { med.next = std::max(med.next, std::clamp(I(0, 1), 1, 0x3FFFFFFF)); return med.next; } // (the ids of takes to come from here on: takes kept elsewhere have the others)
     if (cmd == "audioPeaks") { // (id, from, to, cols) -> [lo, hi, ...] a column each (both sides' extremes, -1..1)
         const Media* m = media().find(I(0, -1));
@@ -586,12 +634,17 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (o["peak"].isNumber() && s.data && len > 0) {
             float pk = 0;
             for (float v : *s.data) pk = std::max(pk, std::fabs(v));
+            if (s.right) for (float v : *s.right) pk = std::max(pk, std::fabs(v));
             const float want = float(std::clamp(o["peak"].num(1), 0.0, 1.0));
             if (pk > 0 && std::fabs(want - pk) > 1e-6f) {
-                if (!heap::more(2*s.length(), 2*s.length())) return false;
-                std::vector<int16_t> d(s.length());
-                for (size_t k = 0; k < d.size(); ++k) d[k] = int16_t(std::round((*s.data)[k] * want / pk * 32767));
-                s.data = std::make_shared<Frames>(std::move(d), FrameRef::MADE16);
+                if (!heap::more((s.right ? 4 : 2)*s.length(), 2*s.length())) return false;
+                auto scale = [&](std::shared_ptr<const Frames>& data) {
+                    std::vector<int16_t> d(s.length());
+                    for (size_t k = 0; k < d.size(); ++k) d[k] = int16_t(std::round((*data)[k] * want / pk * 32767));
+                    data = std::make_shared<Frames>(std::move(d), FrameRef::MADE16);
+                };
+                scale(s.data);
+                if (s.right) scale(s.right);
             }
         }
         bnk.index();
@@ -644,6 +697,10 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         std::vector<int16_t> pcm(count);
         for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround(std::clamp((*s.data)[start+k], -1.f, 1.f) * 32767));
         meta.set("pcm", base64Encode(reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size() * 2));
+        if (s.right) {
+            for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround((*s.right)[start + k] * 32767));
+            meta.set("right", base64Encode(reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size() * 2));
+        }
         return meta;
     }
     if (cmd == "launchScene") { // by id or index

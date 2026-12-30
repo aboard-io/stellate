@@ -1,6 +1,6 @@
 {
- "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. The General MIDI table (`gm-table`) says which programs are physical models or ordinary synth patches.",
- "intro": "The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. For one General MIDI sound on the network, use `universal_gm_instrument`. To read the table, use `universal_gm_entry`. It returns what the General MIDI table has for a program.\n\nEvery instrument from this library has the same seven knobs: MORPH, MATTER, DRIVE, UNISON, STRIKE, BRIGHT and SPACE. What MATTER and DRIVE change depends on the core. In a preset they are numbers from 0 to 127.\n\nThe other functions return the lists behind the menus of the instrument.",
+ "about": "Neural 9 blends two sounds. Choose from twelve cores, including physical models, learned tones and grains.",
+ "intro": "Use `neural9_instrument` to pick a core and a tone for each side. Turn MORPH from A to B. MATTER and DRIVE depend on the core. Each knob runs from 0 to 127.\n\nUse `universal_gm_entry` to look up a General MIDI program.",
  "guide": [
   "models",
   "sound"
@@ -26,7 +26,7 @@
    ]
   },
   "universal_gm_entry": {
-   "about": "Returns what the General MIDI table has for a program. The entry says what plays it: a physical model, an ordinary synth patch or the neural network. It also has the change in level and the reason for the choice.",
+   "about": "Returns what the General MIDI table has for a program. Each entry gives the model or synth patch and its level adjustment.",
    "params": {
     "prog": "(number) The program, 0 to 127. A number outside goes to the nearest end"
    },
@@ -109,7 +109,7 @@
   "neural9_core_voices": {
    "about": "Lists the starting sounds of a core.",
    "params": {
-    "core_idx": "(number) The core, 0 to 11. A number outside goes to the nearest end. Core 0 gives an empty list, because the preset lists on this page hold its sounds"
+    "core_idx": "(number) The core, 0 to 11"
    },
    "returns": "(list of maps) For each one `name`, `sub`, `matter`, `drive` and `prog`",
    "example": "use \"universal-gm\"\nlet v = neural9_core_voices(2)[0]\nsay v.name\ndesign.instrument instrument=neural9_instrument(2, 2, v.prog, v.prog)",
@@ -138,26 +138,25 @@
     "universal-gm:neural9_instrument",
     "universal-gm:neural9_sound_presets"
    ],
-   "notes": "`neural9_instrument` takes the cores and the programs. The knobs of the recipe are left to you."
+   "notes": "Set the knobs from the recipe and add its optional `trim` in dB to the instrument gain."
   },
   "neural9_instrument": {
    "about": "Builds an instrument that blends from sound A to sound B with its MORPH knob.",
    "params": {
     "core_a": "(number) The core of sound A, 0 to 11",
     "core_b": "(number) The core of sound B, 0 to 11",
-    "prog_a": "(number) The program of sound A, 0 to 182. Core 0 has the General MIDI programs at 0 to 127 and its models above them",
+    "prog_a": "(number) The tone for A, 0 to 182. In core 0, learned tones run from 0 to 127 and models from 128 to 182",
     "prog_b": "(number) The program of sound B, 0 to 182"
    },
    "returns": "(map) The instrument, ready for `design.instrument`. A number out of range goes to the nearest end",
    "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=neural9_instrument(1, 6, 81, 14)",
    "see": [
     "universal-gm:neural9_cores",
-    "universal-gm:universal_gm_continuum",
     "design.instrument"
    ],
    "notes": "The envelope comes from sound A."
   },
-  "universal_gm_chip": {
+  "neural9_chip": {
    "about": "Builds an instrument with both sounds on the same core.",
    "params": {
     "prog_a": "(number) The program of sound A, 0 to 182",
@@ -165,38 +164,11 @@
     "chip_mode": "(number) The core for both, 0 to 11"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=universal_gm_chip(4, 16, 2)",
+   "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=neural9_chip(4, 16, 2)",
    "see": [
     "universal-gm:neural9_instrument",
     "universal-gm:neural9_cores"
    ]
-  },
-  "universal_gm_continuum": {
-   "about": "Builds an instrument that blends between two General MIDI sounds.",
-   "params": {
-    "prog_a": "(number) The program of sound A, 0 to 127. The models of core 0 are above, up to 182",
-    "prog_b": "(number) The program of sound B, in the same range"
-   },
-   "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=universal_gm_continuum(73, 40)",
-   "see": [
-    "universal-gm:universal_gm_instrument",
-    "universal-gm:universal_gm_names"
-   ]
-  },
-  "universal_gm_instrument": {
-   "about": "Builds a General MIDI sound that blends towards a trumpet with MORPH.",
-   "params": {
-    "prog": "(number) The program, 0 to 127. A number outside goes to the nearest end"
-   },
-   "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=universal_gm_instrument(11)",
-   "see": [
-    "universal-gm:universal_gm_continuum",
-    "gm-bank:gm_program",
-    "design.instrument"
-   ],
-   "notes": "For the trumpet itself, program 56, the second sound is tubular bells."
   },
   "neural9_sound_presets": {
    "about": "Lists complete sounds of up to four voices, with filter, envelopes and patch routes.",

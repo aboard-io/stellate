@@ -49,19 +49,28 @@ function tone(p, strip, x, z, space) {
   }
 }
 function inserts(p, q, at, x, z, width) {
-  const list = (q.inserts || []).map((fx,slot) => ({ fx,slot }))
-    .filter(({ fx }) => fx && fx.type !== 'OFF');
-  const cols = width > 4 ? 4 : 2;
-  const depth = Math.max(2, Math.ceil(list.length / cols));
-  const r = Math.min(.6, 2.7 / depth);
-  list.forEach(({ fx,slot }, i) => {
-    const name = fx.type.replace(/LAB$/, ''), args = { ...at,slot };
-    const cx = x + width * ((i % cols + .5) / cols - .5);
-    const cz = z + (i / cols | 0) * 7 / depth;
-    p.button(cx, cz, r, green, name, 'insert.bypass', args, fx.on !== 0,
-      { legend:label(name,5) });
-    if (depth <= 2) p.knob(cx,cz+1.92,.56,milk,'Mix','insert.mix',args,
-      fx.mix,M.insert({ type:fx.type }).mix,{ step:1,unit:'%' });
+  const grid=M.gridOf(q);
+  const wide=width>4, r=wide?.49:.34;
+  // Turn the narrow strip just as the phone does.
+  const pos=cell=>{
+    const row=Math.floor(cell/5),col=cell%5;
+    return [x+width*(wide?(col-2)/5:(row-1)/3),z+(wide?row*2.4:col*1.32)];
+  };
+  p.links ||= [];
+  for (const j of grid.joins) {
+    const [a,b]=j.to<0?[x+width*.46,z+(wide?6.7:6.1)]:pos(j.to);
+    const [u,v]=j.from>=0?pos(j.from):j.to<0?[x-width*.46,b]:[a-.5,b-.64];
+    p.links.push([u,v,a,b]);
+  }
+  grid.inserts.forEach((fx,slot)=>{
+    if (!fx || fx.type==='OFF') return;
+    const name=fx.ext?.name || fx.type.replace(/LAB$/,''), args={...at,slot};
+    const [cx,cz]=pos(fx.cell);
+    p.button(cx,cz,r,green,name,'insert.bypass',args,fx.on!==0,
+      {legend:label(name,wide?5:3),gridCell:fx.cell});
+    if (wide || grid.inserts.length<=3)
+      p.knob(wide?cx+1:cx,wide?cz:cz+.66,r*.78,milk,'Mix','insert.mix',args,
+        fx.mix,M.insert({type:fx.type}).mix,{step:1,unit:'%',bare:true});
   });
 }
 function channel(p, strip, x, i, song, step) {
@@ -75,7 +84,7 @@ function channel(p, strip, x, i, song, step) {
   const notes = !bus && (W.S88Edits?.playsInto(song,at.t) ?? q.playsInto) >= 0;
   if (!notes) p.bars.push({ x, z: 0, w: 1.1, h: 13, hot, bridge: true, number },
     { x: x + 1.34, z: 24, w: .34, h: 13, hot });
-  const read = bus ? () => W.S88App.U.mix.sel?.g === at.g : () => W.S88App.U.track === at.t;
+  const read = bus ? () => W.S88App.U.mix.sel?.g === at.g : () => W.S88App.U.track === at.t && W.S88App.U.mix.sel?.g == null;
   p.button(x,32.82,.66,milk,q.name || number,cmd+'.select',at,read(),{
     legend:number+' '+label(q.name),strip:true,action:true,read
   });
@@ -172,7 +181,7 @@ function centre(p, s) {
     p.word(name, x, 31.5, .7, 1);
   }
 }
-function panel(s,bank = 0) {
+function panel(s,bank = 0,page = 0) {
   const buses = s.buses || [], wide = stands.deskWidth(s);
   const p = board('desk', wide, { y: 79, z: 0, roll: .15 });
   const all = s.tracks.map((q, t) => ({ q, cmd: 'track', at: { t } }))
@@ -194,6 +203,7 @@ function panel(s,bank = 0) {
     return section;
   });
   centre(p, s);
+  W.S88RoomMachine?.wing(p,s,page);
   paths(p);
   dim(p,s);
   return p;
@@ -209,6 +219,7 @@ function dim(p,s) {
 }
 function paths(p) {
   for (const q of p.controls) {
+    if (q.wing) q.key = 'wing.' + q.key;
     if (q.read || q.action) continue;
     const { t,g,pad,slot,k,band } = q.args, field = q.command.split('.')[1];
     const at = t != null ? 'tracks.'+t+(pad == null ? '' : '.kit.'+pad+'.strip')
@@ -233,49 +244,55 @@ function deck(room) {
 }
 const entryOf = (t,room) => (room && t.kind==='looper' ? deck(room).laid : laid).get(t.slot);
 function layout(s) {
-  const row = q => [q.name,mixer.records?.(q),q.playsInto,q.mode,q.inserts?.map(x => x?.type)];
+  const row = q => [q.name,mixer.records?.(q),q.playsInto,q.mode,
+    q.inserts?.map(x=>[x?.type,x?.cell,x?.ext?.name]),
+    q.joins?.map(j=>[j.from,j.to,j.kind,j.level])];
   return JSON.stringify([s.tracks.map(row),s.buses?.map(b =>
-    [row(b),b.color,b.out,b.sends?.map(Boolean)]),row(s.mix || {}),s.tapeTable?.lines]);
+    [row(b),b.color,b.out,b.sends?.map(Boolean)]),row(s.mix || {}),s.tapeTable?.lines,
+    W.S88App.U.mix.sel?.pad != null && row(s.tracks[W.S88App.U.track]?.kit?.[W.S88App.U.mix.sel.pad]?.strip || {})]);
 }
-let lastSong, labs;
-// Cabinets drawn into one list share a single playback snapshot.
-const playback = new WeakMap();
-function lanes(list) {
-  if (!W.S88App.playing() || !mixer.played) return null;
-  if (!list) return new Map(mixer.played());
-  if (!playback.has(list)) playback.set(list,new Map(mixer.played()));
-  return playback.get(list);
+// A single level tap requests the engine's insertNow row (including the
+// actual LFO positions). Release it when the glass leaves the frame.
+/** @type {{seen?:number}|null} */
+let watched=null;
+/** @type {(()=>void)|null} */
+let release=null;
+/** @param {number} [time] */
+function listen(time) {
+  if (watched && watched.seen !== time) {
+    release?.();
+    watched = release = null;
+  }
 }
-function refresh(keep,t,machine,live) {
-  const s = M.song, changed = keep.song !== s;
-  if (lastSong !== s) { lastSong = s; labs = null; }
-  const bank = keep.panel?.bank || 0;
-  if (changed || keep.refit && !W.S88Plain?.dragging || !machine && keep.bank !== bank || !keep.body || keep.insert !== t.insert) {
-    if (machine && t.insert) labs ||= new Map(stands.labs(s).map(l => [l.insert,l]));
-    const lab = machine && labs?.get(t.insert);
-    // Crossing zero on a bus send can change which returns are legal.
-    // Refit those sockets once the finger lets go.
-    const holding = !machine && !!keep.body && W.S88Plain?.dragging;
-    const key = machine ? lab?.name : holding ? keep.layout : bank+layout(s);
+function refresh(keep,live) {
+  const s = M.song, changed = keep.song !== s, u = W.S88App.U;
+  const p0 = keep.panel, bank = p0?.bank || 0, wing = p0?.wing;
+  const sel = u.mix.sel, slot = u.mix.slot;
+  const owner = keep.track !== u.track || keep.sel !== sel;
+  const switched = owner || slot !== keep.slot;
+  if (changed || switched || wing?.dirty || keep.bank !== bank ||
+      keep.refit && !W.S88Plain?.dragging || !keep.body) {
+    const holding = !!keep.body && W.S88Plain?.dragging && !switched && !wing?.dirty;
+    const key = holding ? keep.layout : bank+layout(s);
     keep.refit = holding;
-    if (!keep.body || keep.insert !== t.insert || key !== keep.layout) {
-      const p = machine ? W.S88RoomMachine.panel(s,lab) : panel(s,bank);
+    if (!keep.body || key !== keep.layout || switched || wing?.dirty) {
+      const page = switched || key !== keep.layout ? 0 : wing?.page;
+      const p = panel(s,bank,page);
       keep.bank = p.bank;
       keep.panel = p;
       keep.body = W.S88SynthLook.make(p.cabinet,p);
       keep.strips = p.strips;
       keep.layout = key;
-      keep.insert = t.insert;
       keep.live = false;
+      keep.track = u.track;
+      keep.sel = sel;
+      keep.slot = slot;
     }
-    keep.lab = lab;
     keep.song = s;
   }
   const p = keep.panel;
-  if (live || keep.live) for (const q of p.controls) q.live = live ? live.get(q.path) : undefined;
-  if (machine) {
-    if (changed || live || keep.live) p.refresh?.(s,keep.lab.x);
-  } else if (changed) {
+  if (live || keep.live) for (const q of p.controls) q.live = live?.get(q.path);
+  if (changed) {
     dim(p,s);
     for (const q of p.controls) if (q.keys) {
       let v = s;
@@ -283,48 +300,57 @@ function refresh(keep,t,machine,live) {
       q.value = v ?? (q.command === 'bus.eqOn' ? +!!s.buses[q.args.g].eq : q.def);
     }
   }
+  p.wing?.refresh?.(s,live,changed);
   keep.live = !!live;
 }
+/** @param {string} kind */
 function look(kind) {
-  const machine = kind === 'machine', previews = new Map();
   return { front:true, ends:{ in:[],out:[] }, shapes:W.S88ConsoleLook.shapes,
     more:W.S88ConsoleLook.more,
     near(t) {
       const pick = focus.get(t.slot);
-      if (machine) {
-        if (!pick || pick.overview) return { at:[0,82,24],wide:69,high:154,down:12,from:0 };
-        return { at:[pick.x,80-pick.z,18],wide:16,high:31,down:5,from:0 };
-      }
+      if (kind === 'glitch') return { at:[0,80,17], wide:66, high:144, down:0, from:0 };
       const { x = laid.get(t.slot)?.strips?.[0]?.x || 0,z = 23 } = pick || {};
+      /** @param {number} z */
       const aim = z => [x,79-Math.sin(.15)*z,Math.cos(.15)*z];
       const face = { from:0,down:76,lean:Math.PI/2-.15 };
       if (pick?.overview) return { ...face,at:aim(z),wide:26,high:50 };
       if (pick) return { ...face,at:aim(z),wide:5.6,high:11.8 };
       return { ...face,at:aim(5),wide:40,high:62,
-        phone:{ at:aim(23.7),wide:8.6,high:19.4 } };
+        phone:{ at:aim(23.7),wide:12,high:22 } };
     },
     draw(P,t) {
-      if (t.slot === -1) {
-        if (!machine) return W.S88ConsoleLook.small(P);
-        // An unpatched machine on the shelf or in the hand.
-        if (Object.hasOwn(M.LABS,t.insert)) {
-          if (!previews.has(t.insert)) {
-            const lab = { x:M.insert({ type:t.insert }), name:'Room',
-              args:{ g:0,slot:0 }, insert:'preview.'+t.insert };
-            const p = W.S88RoomMachine.panel(M.song,lab);
-            previews.set(t.insert,W.S88SynthLook.make('machine',p));
-          }
-          return previews.get(t.insert).draw(P,t);
-        }
-        const insert = t.insert || stands.labs(M.song)[0]?.insert;
-        if (insert) t = { ...t,insert };
-      }
+      if (t.slot === -1) return W.S88ConsoleLook.small(P);
       const keep = t.keep || {};
-      if (!machine && t.slot >= 0) W.S88App.mixBegins?.();
-      refresh(keep,t,machine,lanes(P.list));
+      W.S88App.mixBegins?.();
+      const playing = W.S88App.playing() && mixer.played;
+      const live = playing ? (keep.lanes ||= new Map()) : null;
+      if (live) {
+        live.clear();
+        for (const [key,value] of mixer.played()) live.set(key,value);
+      }
+      refresh(keep,live);
+      keep.panel.slot = t.slot;
       keep.kind = kind;
       if (t.slot >= 0) laid.set(t.slot,keep);
       keep.body.draw(P,t);
+      const wing=keep.panel.wing;
+      if (!wing?.place || !playing || !P.room || !M.watch || wing.dim ||
+          W.S88RoomCamera?.taking || !W.S88RoomMachine.visible(P,wing.module)) return;
+      wing.seen=t.secs;
+      if (watched===wing) return;
+      listen();
+      watched=wing;
+      try {
+        release=M.watch(wing.place,'level',d=>{
+          if (!d.live) { wing.meter=null; return; }
+          let peak=-60;
+          for (let i=0;i<d.out.length;i++) peak=Math.max(peak,d.out[i]);
+          wing.meter=Math.min(1,1+peak/60);
+        },{hz:20});
+      } catch {
+        // All taps occupied. Keep the channel meter and automation.
+      }
     }
   };
 }
@@ -369,6 +395,21 @@ function under(t,line,touch,unit,aim = false,room = null) {
   }
   const desk = !!entry.strips;
   if (Math.abs(z) > (t.seq ? 25 : desk ? 35 : 73)) return null;
+  const wing = entry.panel?.wing;
+  if (wing && x >= wing.field-18 && x <= wing.module+18) {
+    const pan = x < wing.module-18 ? wing.field : wing.module;
+    const module = { x:pan, z:0, wing:true };
+    if (aim) return module;
+    if (px < (touch ? 8 : 3) && !room?.state?.locked) return { far,px,zoom:true,module,wing };
+    let best = null, least = Infinity;
+    for (const q of wing.controls) {
+      const dx = Math.abs(x-q.x), dz = Math.abs(z-q.z);
+      if (dx > q.hit[0] || dz > q.hit[1]) continue;
+      const d = dx*dx + dz*dz;
+      if (d < least) { least = d; best = q; }
+    }
+    return { part:best,p:best,far,px,module,wing };
+  }
   if (aim) {
     const overview = !focus.get(t.slot)?.overview && px < (desk ? 8 : 3.1);
     return { x:desk && Math.abs(x) > 10 ? 4*Math.round(x/4) : x, z, overview, far };
@@ -376,28 +417,42 @@ function under(t,line,touch,unit,aim = false,room = null) {
   // The wooden side cheeks are handles, outside the control plate.
   if (!desk && !t.seq && Math.abs(x)>=30) return null;
   const minimum = t.seq ? 7 : desk ? (touch ? 30 : 8) : (touch ? 11 : 5);
-  if (px < minimum) return { far, px, zoom: true,
-    module: t.seq ? null : under(t,line,touch,unit,true) };
-  if (t.kind === 'machine' || t.kind === 'glitch') {
-    // A single plane keeps the edges between two neighboring keys fixed.
+  // Direct control hit-test first: even when not locked or far, a press that begins
+  // squarely on a knob/fader/switch moves that control and never drags the room.
+  let hitCtrl = null;
+  if (t.kind === 'glitch') {
     for (const q of l.controls) {
       const [w,h] = q.hit;
-      if (Math.abs(x-q.x)<w && Math.abs(z-q.z)<h) return { part:q,p:q,far,px };
+      if (Math.abs(x-q.x)<w && Math.abs(z-q.z)<h) { hitCtrl = { part:q,p:q,far,px }; break; }
     }
-    return null;
+    if (!hitCtrl && touch && room?.state?.locked && px >= 4.2) {
+      let best = null, least = Infinity;
+      for (const q of l.controls) {
+        const [w,h] = q.hit;
+        const dist = W.S88RoomHand.score(x-q.x,z-q.z,w,h,px,true);
+        if (dist < least) { least = dist; best = { part:q,p:q,far,px }; }
+      }
+      hitCtrl = best;
+    }
+  } else {
+    let best, least = Infinity;
+    for (const q of l.controls) {
+      if (q.wing) continue;
+      const [a,b] = entry.bank >= 0 && touch ? [x,z] :
+        meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
+      const w = q.cell ? 2 : q.width/2 || (q.strip ? 2.6 : q.r);
+      const h = q.cell ? 2 : q.r + (q.travel || 0)/2;
+      const dist = W.S88RoomHand.score(a-q.x,b-q.z,w,h,px,touch);
+      if (dist >= least) continue;
+      least = dist;
+      best = { part:q,p:q,far,px };
+    }
+    hitCtrl = best;
   }
-  let best, least = Infinity;
-  for (const q of l.controls) {
-    const [a,b] = entry.bank >= 0 && touch ? [x,z] :
-      meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
-    const w = q.cell ? 2 : q.width/2 || (q.strip ? 2.6 : q.r);
-    const h = q.cell ? 2 : q.r + (q.travel || 0)/2;
-    const dist = W.S88RoomHand.score(a-q.x,b-q.z,w,h,px,touch);
-    if (dist >= least) continue;
-    least = dist;
-    best = { part:q,p:q,far,px };
-  }
-  return best;
+  if (hitCtrl && (px >= minimum || (!touch && px >= 2.2) || (touch && (px >= 8 || (room?.state?.locked && px >= 4.2))))) return hitCtrl;
+  if (px < minimum) return { far, px, zoom: true,
+    module: t.seq ? null : under(t,line,touch,unit,true) };
+  return hitCtrl;
 }
-W.S88RoomDesk = { laid, deck, entryOf, focus, paths, look, under, board, panel, level, colours, red, gold, green, milk };
+W.S88RoomDesk = { laid, deck, listen, entryOf, focus, paths, look, under, board, panel, level, colours, red, gold, green, milk };
 })(window);

@@ -1,16 +1,16 @@
-# Gretchen am Spinnrade, D. 118
+# Gretchen at the Spinning Wheel (Gretchen am Spinnrade), D. 118
 # Franz Schubert (1797-1828), 1814
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=503
 # Licence: Public Domain (Mutopia Project). Encoded by Maurizio Tomasi, Mutopia-2013/02/21-503.
 # Dynamics: as printed in the score.
 #
-# GRETCHEN: 108 BPM, D MINOR, 3 tracks, 91 bars
+# AT THE SPINNING WHEEL: 108 BPM, D MINOR, 3 tracks, 91 bars
 # The right hand is the spinning wheel. It stops once, at the memory of a kiss, and starts again.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "GRETCHEN", bpm: 108, key: 2, id: "score-schubert-gretchen", meter: {"num": 6, den: 8},
+  name: "AT THE SPINNING WHEEL", bpm: 108, key: 2, id: "score-schubert-gretchen", meter: {"num": 6, den: 8},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

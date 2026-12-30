@@ -63,7 +63,7 @@ async function work(busy, run, { workers, notes } = /** @type {Any} */ ({})) {
     const bad = /^note (\d+)$/.exec(/** @type {Error} */ (e)?.message || '');
     if (!mine()) return false;
     // (the fitter found nothing at that pitch: the note says so, and the person can correct it)
-    if (bad) { const n = (notes || usable())[+bad[1]]; if (n) n.why = 'unpitched'; state.error = 'note'; }
+    if (bad && bad[1] !== undefined) { const n = (notes || usable())[+bad[1]]; if (n) n.why = 'unpitched'; state.error = 'note'; }
     else state.error = 'failed';
     return false;
   } finally {
@@ -115,16 +115,17 @@ async function guess() {
   const notes = usable();
   if (!notes.length) return false;
   stale();
-  Object.assign(state, { guesses: [], chosen: false });
+  Object.assign(state, { guesses: [], chosen: false, model: null });
   const models = reaching(await catalog(), notes);
   const heard = await work('guessing', (s, stop) => s.guess(state.samples, state.tools.job.RATE, notes, models.map((/** @type {Any} */ m) => m.name)).then((/** @type {Any[]} */ l) => (stop.aborted ? null : l)), { workers: 1, notes });
   const likely = heard ? state.tools.job.choices(heard, models) : [];
   if (!likely.length) return false;
   state.guesses = likely;
+  if (state.unsure()) { state.changed(); return true; }
   return begin(likely[0].model);
 }
 /** it is not plain which instrument this is, and nobody has said */
-state.unsure = () => !state.chosen && state.guesses.length > 1 && state.guesses[0].p < state.tools.job.SURE;
+state.unsure = () => !state.chosen && state.guesses.length > 0 && !((state.guesses[0]?.p ?? 0) >= state.tools.job.SURE);
 /** Begin from this instrument: heard and measured as the library has it. @param {Any} model */
 async function begin(model) {
   state.model = model;
@@ -226,5 +227,5 @@ C.defs('sound', [
   { id: 'model.clear', label: 'Forget the recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Let go of the recording and what was found in it.', when: () => !!state.samples, whyNot: first, run: () => { clear(); state.changed(); return true; } }
 ].map((/** @type {any} */ c) => ({ ...c, gen: () => null }))); // (a person records and listens: a random walk cannot)
 /** the notes changed: the instrument is measured again on them */
-function again() { stale(); if (state.model) begin(state.model); else if (usable().length) guess(); else state.changed(); }
+function again() { stale(); if (state.model && state.chosen) begin(state.model); else if (usable().length) guess(); else state.changed(); }
 })();

@@ -31,7 +31,8 @@ export async function things() {
   for (const w of window.S88Wholes.ALL) add('rack:' + (w.id || w.unit), nice(w.title || w.id || w.unit), RACK.get(w.id || w.unit) || 'analogue');
   const inserts = M.INSERT_TYPES.filter(t => !['OFF', 'USER', 'EXT HW'].includes(t.name));
   for (const t of inserts) add('effect:' + t.name, nice(t.name), EFFECT[t.kind] || 'modulation');
-  for (const n of inserts.find(t => t.name === 'MULTIMODE').modes) add('filter:' + n, nice(n), 'filters');
+  const multimode = inserts.find(t => t.name === 'MULTIMODE');
+  for (const n of multimode ? multimode.modes : M.FILTERS.slice(1)) add('filter:' + n, nice(n), 'filters');
   // (an effect in SPL that makes an insert of the engine is that insert: it is in the list once)
   const known = new Set(inserts.map(t => t.name));
   for (const e of json('spl/scripts.json').effects) if (!known.has(e.makes)) add('circuit:' + e.id, nice(e.name || e.id), EFFECT[e.folder] || 'distortion');

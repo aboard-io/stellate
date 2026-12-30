@@ -80,7 +80,6 @@ The throat:
 | `breath` | 0 to 100 | 0 | the breath in the tone; a singer made with the commands starts at 50 | `voice.breath` |
 | `growl` | 0 to 100 | 0 | every other period longer and weaker | `voice.growl` |
 | `fry` | 0 to 100 | 0 | creak | `voice.fry` |
-| `vowel` | -100 to 100 | 0 | moves every vowel along the line from EE to OO | `voice.vowel` |
 | `cons` | 0 to 100 | 100 | the level of the consonants | `voice.cons` |
 | `whistle` | 0 to 100 | 0 | one harmonic lifted, as a throat singer does | `voice.whistle` |
 | `wharm` | 2 to 16 | 8 | which harmonic | `voice.wharm` |
@@ -115,6 +114,8 @@ The choir:
 The patch holds four controls for all its singers, in `speech`: `rate` 10 to 400 (100, the speed of the words), `size` 10 to 400 (100, the size of the head), `vib` 0 to 100 (30, the depth of the vibrato) and `glide` 0 to 100 (35, how gradually one sound becomes the next).
 
 TRIAD takes its notes from the song's key and scale: the third and the fifth over the note, and an octave under it.
+
+Sing chooses Words, Ah, Eh, Ee, Oh or Oo for a track (`track.vowel`). A section can override it with `section.vowel`. Choosing Words brings back the written lyrics. A shared pattern or scene may need an extra slot during playback. If all 64 slots are taken, the editor explains which limit would be exceeded. MIDI and MusicXML carry the sung vowel as a lyric.
 
 The vowel square holds one point, `pos` across and `posY` up, 0 to 127 each. `vsq` (`voice.pull`, 0 to 100) is how strongly that point pulls the vowels of the words toward it. `voice.square` moves the point, and `voice.pathOn`, `voice.aim`, `voice.leg` and `voice.pathLoop` give it a path to follow.
 

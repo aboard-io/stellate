@@ -8,13 +8,18 @@ import { createEngine } from './engine.js';
 import { chance, made, range } from './json.js';
 /** @typedef {import('./index.js').WalkOptions} Options */
 /** @typedef {import('./index.js').Step} Step */
-/** @typedef {{ slices: any, waits: readonly any[] }} State what is so, and the effects that have not answered yet */
+/** @typedef {import('./index.js').Json} Json */
+/** @typedef {import('./index.js').Schema} Schema */
+/** @typedef {import('./index.js').Waits} Waits */
+/** @typedef {import('./engine.js').Slices} Slices */
+/** @typedef {readonly import('./registry.js').Part[]} Parts */
+/** @typedef {{ slices: Slices, waits: readonly Waits[] }} State what is so, and the effects that have not answered yet */
 /** @typedef {{ to?: State, why?: string, broken?: string }} Went */
 const TRIES = 200, NEAR = 24;
 
 /** Inputs that a schema has: each choice, each number of a short range, and where there are too many the least and the most, with and without
- * what may be left out @param {any} s @param {(name: string) => readonly any[] | undefined} named what somebody said to try for a name
- * @param {(name: string) => void} some told of what has more than is tried here @param {string} [name] @returns {Generator<any>} */
+ * what may be left out @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named what somebody said to try for a name
+ * @param {(name: string) => void} some told of what has more than is tried here @param {string} [name] @returns {Generator<Json>} */
 function* every(s, named, some, name = '') {
   if (s?.enum) yield* s.enum;
   else if (s?.type === 'boolean') yield* [false, true];
@@ -25,18 +30,18 @@ function* every(s, named, some, name = '') {
     let lo = least ?? Math.min(0, (most ?? 1) - 1); const hi = most ?? Math.max(1, lo + 1), n = hi - lo + 1;
     if (s.type === 'number' && over !== undefined && lo <= over) lo = over + (hi - over) / 2;
     if (l?.length) yield* l;
-    else if (s.type === 'integer' && least !== undefined && most !== undefined && n <= NEAR) yield* Array.from({ length: n }, (_, i) => lo + i);
+    else if (s.type === 'integer' && least !== undefined && most !== undefined && n <= NEAR) yield* [...Array(n).keys()].map(i => lo + i);
     else { if (lo !== hi) some(name); yield* new Set([lo, hi]); }
   }
   else if (s?.type === 'array') { if (s.maxItems !== 0 && s.maxItems !== 1) some(name); yield []; for (const q of every(s.items, named, some, name)) yield [q]; }
   else if (s?.type === 'object' || !s) {
     const l = Object.entries(s?.properties || {});
-    /** @param {number} i @param {any} got @returns {Generator<any>} */
+    /** @param {number} i @param {{ readonly [k: string]: Json }} got @returns {Generator<Json>} */
     const from = function* (i, got) {
       const at = l[i];
       if (!at) { yield got; return; }
       const [k, q] = at;
-      if (!s.required?.includes(k)) yield* from(i + 1, got);
+      if (!s?.required?.includes(k)) yield* from(i + 1, got);
       for (const v of every(q, named, some, k)) yield* from(i + 1, { ...got, [k]: v });
     };
     yield* from(0, {});
@@ -45,7 +50,7 @@ function* every(s, named, some, name = '') {
 const WORDS = ['a', 'b'];
 
 /** An engine with nothing outside it: where it begins, what can be tried, and where that leads
- * @param {readonly any[]} parts @param {Options} o */
+ * @param {Parts} parts @param {Options} o */
 function model(parts, o) {
   /** @type {string[]} */ const faults = [];
   const e = createEngine({ ...o.engine, parts, check: true, still: true, fault: f => faults.push(`${f.at}: ${f.found}`) });
@@ -62,16 +67,16 @@ function model(parts, o) {
     const l = c.effect === undefined ? null : s.waits[c.wait ?? 0], rest = l ? s.waits.filter(q => q !== l) : s.waits;
     if (c.effect !== undefined && l?.effect !== c.effect) return { why: 'Nothing waits for that' };
     const name = l ? c.why === undefined ? l.done : l.failed : c.command;
-    return next(s, rest, name, l ? { input: l.input, ...(c.why === undefined ? { answer: c.answer ?? null } : { why: c.why }) } : c.args, !!l);
+    return next(s, rest, name, l ? c.why === undefined ? { input: l.input, answer: c.answer ?? null } : { input: l.input, why: c.why } : c.args, !!l);
   }
-  /** @param {State} s @param {readonly any[]} rest what waits still @param {string | undefined} name @param {any} args @param {boolean} told by the world, which cannot be refused @returns {Went} */
+  /** @param {State} s @param {readonly Waits[]} rest what waits still @param {string | undefined} name @param {Json | undefined} args @param {boolean} told by the world, which cannot be refused @returns {Went} */
   function next(s, rest, name, args, told) {
     faults.length = 0;
-    const r = name === undefined ? { to: s.slices, later: [], why: '' } : e.after(s.slices, name, args, told);
+    const r = name === undefined ? { to: s.slices, why: '' } : e.after(s.slices, name, args, told);
     if (faults[0]) return { broken: faults[0] };
-    if (r.why) return told ? { broken: `${name} did not take an answer: ${r.why}` } : { why: r.why };
+    if (r.why || !r.to) return told ? { broken: `${name} did not take an answer: ${r.why}` } : { why: r.why };
     // (a newer one with the same key takes the place of an older one)
-    const to = { slices: r.to, waits: [...rest.filter(q => !r.later?.some(n => n.key !== undefined && n.key === q.key && n.owner === q.owner)), ...r.later || []] };
+    const later = r.later ?? [], to = { slices: r.to, waits: [...rest.filter(q => !later.some(n => n.key !== undefined && n.key === q.key && n.owner === q.owner)), ...later] };
     const broken = wrongIn(to);
     return broken ? { to, broken } : { to };
   }
@@ -81,11 +86,11 @@ function model(parts, o) {
 }
 
 /** Every state, from the first one out, so that what is found is found by the shortest way
- * @param {readonly any[]} parts @param {Options} [o] @returns {import('./index.js').Graph} */
+ * @param {Parts} parts @param {Options} [o] @returns {import('./index.js').Graph} */
 function explore(parts, o = {}) {
   const m = model(parts, o), most = o.most ?? 5000, first = m.wrongIn(m.start);
   /** @type {{ state: State, by: Step | null, up: number }[]} */ const states = [{ state: m.start, by: null, up: -1 }];
-  /** @type {any[]} */ const steps = [], able = new Set();
+  /** @type {(Step & { from: number, to: number })[]} */ const steps = [], able = /** @type {Set<string>} */ (new Set());
   const key = (/** @type {State} */ s) => JSON.stringify([o.see ? o.see(s.slices) : s.slices, s.waits]), seen = new Map([[key(m.start), 0]]);
   /** inputs of which only some were tried @type {Set<string>} */ const some = new Set();
   let whole = true, refused = 0;
@@ -95,8 +100,8 @@ function explore(parts, o = {}) {
     if (some.size) whole = false;
     return l.slice(0, TRIES).map(args => ({ command: q.id, args }));
   });
-  const way = (/** @type {number} */ i) => { const l = []; for (let at = states[i]; at?.by; at = states[at.up]) l.unshift(at.by); return l; };
-  const graph = (/** @type {any} */ broken) => { const leads = new Set(steps.flatMap(q => q.from === q.to ? [] : [q.from])); return { states: states.map((s, i) => ({ id: i, state: s.state.slices, waits: s.state.waits.length, by: s.by })), steps, refused, whole: whole && !broken, some: [...some], broken,
+  const way = (/** @type {number} */ i) => { const l = /** @type {Step[]} */ ([]); for (let at = states[i]; at?.by; at = states[at.up]) l.unshift(at.by); return l; };
+  const graph = (/** @type {import('./index.js').Broken | null} */ broken) => { const leads = new Set(steps.flatMap(q => q.from === q.to ? [] : [q.from])); return { states: states.map((s, i) => ({ id: i, state: s.state.slices, waits: s.state.waits.length, by: s.by })), steps, refused, whole: whole && !broken, some: [...some], broken,
     never: m.commands.map(q => q.id).filter(id => !able.has(id)), stuck: broken || !whole ? [] : states.flatMap((_, i) => leads.has(i) ? [] : [i]) }; };
   if (first) return graph({ why: first, way: [] });
   for (const [i, { state }] of states.entries()) for (const c of [...calls, ...m.answers(state)]) {
@@ -125,12 +130,13 @@ function* smaller(l) {
 }
 
 /** Far, by chance, where there are too many states to try all. The same seed goes the same way
- * @param {readonly any[]} parts @param {Options & { seed?: number, steps?: number }} [o] @returns {import('./index.js').Fuzzed} */
+ * @param {Parts} parts @param {Options & { seed?: number, steps?: number }} [o] @returns {import('./index.js').Fuzzed} */
 function fuzz(parts, o = {}) {
   const m = model(parts, o);
   let s = m.start, refused = 0;
   const rnd = chance(o.seed ?? 1);
-  const one = (/** @type {readonly any[]} */ l) => l[Math.floor(rnd() * l.length)];
+  /** @template T @param {readonly T[]} l */
+  const one = l => l[Math.floor(rnd() * l.length)];
   /** what breaks when these are done one after another, and those that are refused are left out @param {readonly Step[]} l */
   const breaks = l => { let q = m.start; for (const c of l) { const r = m.go(q, c); if (r.broken) return r.broken; if (r.to) q = r.to; } return ''; };
   /** @type {Step[]} */ let way = [];
@@ -138,11 +144,13 @@ function fuzz(parts, o = {}) {
     const waits = m.answers(s);
     if (!m.commands.length && !waits.length) break;
     const q = !m.commands.length || waits.length && rnd() < 0.4 ? null : one(m.commands);
-    const c = q ? { command: q.id, args: made(q.command.input, rnd, name => one(m.word(name)) ?? 'x') } : one(waits), r = m.go(s, c);
+    const c = q ? { command: q.id, args: made(q.command.input, rnd, name => one(m.word(name)) ?? 'x') } : one(waits);
+    if (!c) break;
+    const r = m.go(s, c);
     if (!r.broken) { if (r.to) { s = r.to; way.push(c); } else ++refused; continue; }
     way.push(c);
     for (let i = way.length - 2; i >= 0; --i) { const less = way.toSpliced(i, 1); if (breaks(less)) way = less; }
-    for (let less; (less = smaller(way).find(breaks));) way = less;
+    for (let less = smaller(way).find(breaks); less; less = smaller(way).find(breaks)) way = less;
     return { tried: n + 1, refused, broken: { why: breaks(way), way } };
   }
   return { tried: o.steps ?? 1000, refused, broken: null };

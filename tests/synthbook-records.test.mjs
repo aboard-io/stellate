@@ -2,6 +2,8 @@
 // theirs; what the form refuses; how a tune is read; and that the page can draw every one. What an audit does in the engine is
 // tools/synthbook.mjs: here only its results are read.   node tests/synthbook-records.test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { records } from '../tools/synthbook.mjs';
@@ -38,5 +40,49 @@ assert.throws(() => Play.notesOf('H4'), /cannot be read/);
 // every drawing of the notebook has its record
 const sounds = new Set(all.map(r => r.record.sound));
 for (const p of window.S88SynthbookLab.PAGES) assert(sounds.has('page:' + p.id), p.title + ' has no record');
+
+// Related operators share the desk's engine. A late load or timeout must
+// never start or silence the next preview.
+{
+  let created = 0, active = '', ended = 0;
+  /** @type {(() => void)[]} */
+  const timers = [];
+  const host = {
+    S88SynthbookPlay: Play, S88Web: { engine: true }, AudioContext: true,
+    S88Audition: { player() {
+      ++created;
+      return {
+        /** @param {string} id */
+        play(id) { active = id; return true; },
+        stop() { active = ''; },
+        end() { ++ended; }
+      };
+    } }
+  };
+  vm.runInNewContext(readFileSync(new URL('../ui/synthbook/desk.js', import.meta.url), 'utf8'),
+    { window: host, setTimeout: /** @param {() => void} fn */ fn => timers.push(fn) });
+  /** @type {typeof host & {S88SynthbookDesk?: {preview(id: string): Promise<unknown>, end(): void}}} */
+  const loaded = host;
+  const desk = loaded.S88SynthbookDesk;
+  if (!desk) throw Error('Desk did not load');
+  function fire() {
+    const callback = timers.shift();
+    if (!callback) throw Error('Missing preview timeout');
+    callback();
+  }
+  await desk.preview('op:PHYS.CONGA');
+  await desk.preview('op:PHYS.BAYAN');
+  assert.equal(created, 1);
+  fire();
+  assert.equal(active, 'book:op:PHYS.BAYAN');
+  fire();
+  assert.equal(active, '');
+  const pending = desk.preview('op:PHYS.BELL');
+  desk.end();
+  await pending;
+  assert.equal(ended, 1);
+  assert.equal(created, 1);
+  assert.equal(active, '');
+}
 console.log(`synth book records ok: ${all.length}`);
 process.exit(0);

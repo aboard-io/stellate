@@ -829,7 +829,7 @@ drums.patterns = [
 
 # ---- 2 UPRIGHT
 let upright = {
-  name: "UPRIGHT", mode: "MONO", level: 47.8, sends: [0, 0, 8], human: 18,
+  name: "UPRIGHT", mode: "MONO", level: 38.2, sends: [0, 0, 8], human: 18,
   inserts: [
     {
       "type": "FUZZLAB",
@@ -844,7 +844,7 @@ let upright = {
       steps: 65535, mix: 50, on: 1,
     },
   ],
-  role: "BASS", sound: "Upright bass, sampled",
+  role: "BASS", sound: "Upright bass, model",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 upright.patterns = [
@@ -1055,8 +1055,8 @@ upright.patterns = [
 
 # ---- 3 CONCERT GRAN
 let concert_gran = {
-  name: "CONCERT GRAN", mode: "POLY", level: 74, pan: -45, sends: [0, 0, 44], human: 18, follow: "OFF",
-  role: "KEYS", sound: "Layered grand, sampled",
+  name: "CONCERT GRAN", mode: "POLY", level: 53.1, pan: -45, sends: [0, 0, 44], human: 18, follow: "OFF",
+  role: "KEYS", sound: "Grand piano, model",
   eq: {on: 1, low: 57.6, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 concert_gran.patterns = [
@@ -1555,9 +1555,9 @@ concert_gran.patterns = [
      {
        dst: "LEVEL",
        vals: [
-         58, 58, 58, 58, 59, 59, 59, 59, 60, 60, 60, 61, 61, 61, 62, 62, 63, 63, 63, 64, 64, 65, 65, 66, 66, 67,
-         68, 68, 69, 69, 70, 70, 71, 72, 72, 73, 74, 74, 75, 76, 76, 77, 78, 78, 79, 80, 80, 81, 82, 83, 83, 84,
-         85, 86, 87, 87, 88, 89, 90, 91, 91, 92, 93, 94,
+         42, 42, 42, 42, 42, 42, 42, 42, 43, 43, 43, 44, 44, 44, 44, 44, 45, 45, 45, 46, 46, 47, 47, 47, 47, 48,
+         49, 49, 50, 50, 50, 50, 51, 52, 52, 52, 53, 53, 54, 55, 55, 55, 56, 56, 57, 57, 57, 58, 59, 60, 60, 60,
+         61, 62, 62, 62, 63, 64, 65, 65, 65, 66, 67, 67,
        ],
        play: "LOOP", on: 1,
      },
@@ -1660,7 +1660,7 @@ concert_gran.patterns = [
 
 # ---- 4 TENOR SAX
 let tenor_sax = {
-  name: "TENOR SAX", mode: "MONO", level: 40.8, pan: 31, sends: [15, 0, 44], human: 18,
+  name: "TENOR SAX", mode: "MONO", level: 22.3, pan: 31, sends: [15, 0, 44], human: 18,
   inserts: [
     {
       "type": "VERBLAB",
@@ -1676,7 +1676,7 @@ let tenor_sax = {
       steps: 65535, mix: 4, on: 1, band: "motion",
     },
   ],
-  follow: "OFF", role: "LEAD", sound: "Trumpet, sampled",
+  follow: "OFF", role: "LEAD", sound: "Tenor sax, model",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
 }
 tenor_sax.patterns = [
@@ -1775,9 +1775,9 @@ tenor_sax.patterns = [
      {
        dst: "LEVEL",
        vals: [
-         32, 32, 32, 32, 32, 32, 33, 33, 33, 33, 33, 33, 34, 34, 34, 34, 35, 35, 35, 35, 36, 36, 36, 36, 37, 37,
-         37, 38, 38, 38, 39, 39, 39, 40, 40, 40, 41, 41, 41, 42, 42, 43, 43, 43, 44, 44, 44, 45, 45, 46, 46, 47,
-         47, 47, 48, 48, 49, 49, 50, 50, 51, 51, 51, 51,
+         17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 19, 19, 19, 19, 19, 19, 19, 19, 20, 20, 20, 20, 20, 20,
+         20, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 23, 23, 24, 24, 24, 24, 24, 24, 25, 25, 25, 25, 26,
+         26, 26, 26, 26, 27, 27, 27, 27, 28, 28, 28, 28,
        ],
        play: "LOOP", on: 1,
      },
@@ -1805,13 +1805,13 @@ tenor_sax.patterns = [
   ]},
 ]
 
-# ---- 5 VOICE
-let voice = {
-  name: "VOICE", mode: "MONO", color: "GREEN", level: 27, pan: 12, sends: [15, 0, 22], human: 18, role: "LEAD",
-  sound: "Tenor sax, sampled",
+# ---- 5 TRUMPET
+let trumpet = {
+  name: "TRUMPET", mode: "MONO", color: "GREEN", level: 50.9, pan: 12, sends: [15, 0, 22], human: 18, role: "LEAD",
+  sound: "Trumpet, model",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
 }
-voice.patterns = [
+trumpet.patterns = [
   {name: "HEAD 1", "len": 64, notes: [
     [0, "C5", 1, 69], [2, "G4", 6, 59], [8, "E5", 2, 80], [10, "D5", 2, 66], [12, "D5", 4, 76],
     [16, "D5", 6, 85], [22, "D5", 8, 72],
@@ -2002,78 +2002,47 @@ drums.kit = [
 
 # UPRIGHT
 upright.patch = {
-  name: "Upright bass, sampled", cut: 74, keytrack: 35, fenv: 16, menv: {a: 0, d: 400, r: 200}, accent: 55,
-  gain: 1.52,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "UPRIGHT BASS", vel: 60, env: {a: 0, d: 2200, s: 0, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 18}, {src: 7, dst: "CUTOFF", amt: 20}],
+  name: "Upright bass, model", "filter": 0, gain: 12.01, slop: 0, player: 50, handling: 20,
+  instrument: {
+    family: "model", id: "upright-bass",
+    controls: {"pick": 64, pluck: 64, ring: 50, strings: 40, body: 50, touch: 50, level: 90, tune: 0},
+  },
 }
 
 # CONCERT GRAN
 concert_gran.patch = {
-  name: "Layered grand, sampled", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3,
-  width: 45, gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
-  ops: [
-    {
-      "type": "SAMPLE", level: 96, sample: "GRAND PIANO", vel: 100, env: {a: 3, d: 14000, s: 0, r: 445},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", sample: "WARM GRAND", vel: 60, env: {a: 0, d: 7400, s: 0, r: 425}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", fine: -2, level: 61, pan: -18, sample: "GRAND PIANO", vel: 100,
-      env: {a: 9, d: 4800, s: 0, r: 390}, table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", fine: 2, level: 75, pan: 18, sample: "WARM GRAND", vel: 60,
-      env: {a: 12, d: 5300, s: 0, r: 430}, table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-  ],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20},
-    {src: 6, dst: "OP B ENV D", amt: -20},
-  ],
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 17.81, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
 }
 
 # TENOR SAX
 tenor_sax.patch = {
-  name: "Trumpet, sampled", cut: 74, keytrack: 40, fenv: 20, menv: {a: 40, d: 500, s: 40, r: 250}, gain: 2.09,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "TRUMPET", vel: 55, env: {a: 10, d: 2000, s: 85, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 500, depth: 40}],
+  name: "Tenor sax, model", "filter": 0, gain: 8.78, slop: 5, player: 50,
+  instrument: {
+    family: "model", id: "tenor-sax",
+    controls: {air: 104, lip: 40, reed: 50, attack: 60, throat: 40, growl: 0, level: 90, tune: 0},
+  },
+  lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50}],
   mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "LFO 1 AMOUNT", amt: 60},
+    {src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50},
+    {src: 15, dst: "TABLE X", amt: 30},
   ],
 }
 
-# VOICE
-voice.patch = {
-  name: "Tenor sax, sampled", cut: 85, keytrack: 35, fenv: 15, menv: {a: 20, d: 500, s: 40}, gain: -0.29,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "TENOR SAX", vel: 60, env: {a: 15, d: 2500, s: 85, r: 220}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 85, delay: 450, depth: 50}],
+# TRUMPET
+trumpet.patch = {
+  name: "Trumpet, model", "filter": 0, gain: 2.14, slop: 4, player: 50,
+  instrument: {
+    family: "model", id: "trumpet",
+    controls: {breath: 90, lip: 64, tongue: 70, flutter: 0, valve: 0, mute: 0, brass: 50, players: 0},
+  },
+  lfo: [{rate: 84, delay: 500, depth: 25}, {shape: 0, rate: 50}],
   mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50},
+    {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
   ],
 }
 
@@ -2202,5 +2171,5 @@ data.band = {
   arranged: {lanes: 2, throws: 0, mangles: 0, hp: 0}, pack: [{t: 3, "type": "HALL 16"}],
 }
 
-data.tracks = [drums, upright, concert_gran, tenor_sax, voice]
+data.tracks = [drums, upright, concert_gran, tenor_sax, trumpet]
 song.put value=data

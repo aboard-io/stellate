@@ -1,5 +1,7 @@
 // Reads Makefiles and .mk files: default target, targets with dependencies, variables, includes. MIT
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { before, clean, clip, compactTable, count } from '../shared/util.mjs';
+
+/** @import { Fact, Match, Part, Read } from '../shared/util.mjs' */
 
 const SPECIAL = new Set([
   '.PHONY', '.SUFFIXES', '.DEFAULT', '.PRECIOUS', '.INTERMEDIATE',
@@ -32,7 +34,7 @@ function joinLines(text) {
   return out;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = joinLines(text);
   /** @type {Set<string>} */
@@ -56,7 +58,7 @@ export function read({ text, name }) {
     if (!line || line.startsWith('#')) continue;
     curTarget = null;
 
-    const inc = /^-?include\s+(.+)$/.exec(line);
+    const inc = /** @type {Match<1> | null} */ (/^-?include\s+(.+)$/.exec(line));
     if (inc) {
       for (const f of clean(inc[1]).split(/\s+/)) {
         if (f && !includes.includes(f)) includes.push(f);
@@ -64,24 +66,24 @@ export function read({ text, name }) {
       continue;
     }
 
-    const varMatch = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*(?::=|\?=|\+=|=)\s*(.*)$/.exec(line);
+    const varMatch = /** @type {Match<1 | 2> | null} */ (/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*(?::=|\?=|\+=|=)\s*(.*)$/.exec(line));
     if (varMatch && !line.includes(': ')) {
       const k = varMatch[1];
-      const v = clean(varMatch[2].split('#')[0]);
+      const v = clean(before(varMatch[2], '#'));
       if (k === '.DEFAULT_GOAL' && v) defaultGoal = v;
       else if (v && vars.length < 40) vars.push([k, clip(v, 60)]);
       continue;
     }
 
-    const tgtMatch = /^([^:=\s][^:=]*?)\s*:(?!=)\s*(.*)$/.exec(line);
+    const tgtMatch = /** @type {Match<1 | 2> | null} */ (/^([^:=\s][^:=]*?)\s*:(?!=)\s*(.*)$/.exec(line));
     if (!tgtMatch) continue;
     const rawNames = clean(tgtMatch[1]);
     if (!rawNames || rawNames.startsWith('$(')) continue;
     const rhs = tgtMatch[2];
     const docIdx = rhs.indexOf('##');
     const note = docIdx >= 0 ? clean(rhs.slice(docIdx + 2)) : '';
-    const depsRaw = (docIdx >= 0 ? rhs.slice(0, docIdx) : rhs).split('#')[0];
-    const deps = clean(depsRaw.split(';')[0]);
+    const depsRaw = before(docIdx >= 0 ? rhs.slice(0, docIdx) : rhs, '#');
+    const deps = clean(before(depsRaw, ';'));
 
     if (rawNames === '.PHONY') {
       for (const p of deps.split(/\s+/)) {
@@ -102,7 +104,7 @@ export function read({ text, name }) {
 
   if (!targets.length && !vars.length && !includes.length) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (defaultGoal) facts.push(['Default target', defaultGoal]);
   if (targets.length) facts.push(['Targets', count(targets.length, 'target')]);
@@ -110,7 +112,7 @@ export function read({ text, name }) {
   if (vars.length) facts.push(['Variables', count(vars.length, 'variable')]);
   if (includes.length) facts.push(['Includes', count(includes.length, 'file')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (targets.length) {
     const rows = targets.map(t => [

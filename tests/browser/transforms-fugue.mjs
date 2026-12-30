@@ -10,29 +10,55 @@
 import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
 
+/** @typedef {{ s: number; n: number; l?: number; v?: number; sp?: number }} ScoreNote */
+/** @typedef {{ steps?: number; vals?: number[] }} ScoreLane */
+/** @typedef {{ notes: ScoreNote[]; lanes?: ScoreLane[] }} ScorePattern */
+/** @typedef {{ name: string; mode: number; patterns: ScorePattern[] }} ScoreTrack */
+/** @typedef {{ tracks: ScoreTrack[]; transformLinks?: { targetTracks: number[] }[] }} ScoreSong */
+/** @typedef {{
+ *   S88: { song: ScoreSong };
+ *   S88Doc: { dispatch(ops: unknown[], opts?: { label?: string }): boolean };
+ *   S88Ops: { set(path: (string | number)[], value: unknown): unknown };
+ *   S88Daw: { ui: { t: number } };
+ *   S88Surface?: { whole?: unknown; visit(to: string, opts?: number): void };
+ *   S88C: { exec(id: string, args?: object): unknown };
+ * }} PageGlobals */
+
+/** @type {readonly (readonly [number, number, number])[]} */
 const SUBJECT_CM = [
   [0, 67, 4], [4, 60, 4], [8, 63, 6], [14, 62, 2],
   [16, 60, 2], [18, 62, 2], [20, 63, 2], [22, 65, 2], [24, 67, 4], [28, 60, 4],
 ];
 
 const b = await chromium.launch({ args: ['--use-angle=metal'] });
+/** @type {string[]} */
 const errs = [];
 
+/** @type {readonly (readonly [string, { viewport: { width: number; height: number }; isMobile?: boolean; hasTouch?: boolean; deviceScaleFactor?: number }])[]} */
+const viewports = [
+  ['desk', { viewport: { width: 1360, height: 860 } }],
+  ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
+];
+
 try {
-  for (const [label, opts] of [
-    ['desk', { viewport: { width: 1360, height: 860 } }],
-    ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
-  ]) {
+  for (const [label, opts] of viewports) {
     const ctx = await b.newContext(opts);
     const p = await ctx.newPage();
-    p.on('pageerror', e => errs.push(label + ': ' + e.message));
+    p.on('pageerror', (/** @type {Error} */ e) => errs.push(label + ': ' + e.message));
 
     await p.goto(site + '#arrange', { waitUntil: 'load' });
-    await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+    await p.waitForFunction(() => {
+      /** @param {unknown} w @returns {w is PageGlobals} */
+      const ready = w => typeof w === 'object' && w !== null && 'S88Surface' in w;
+      return ready(window) && Boolean(window.S88Surface?.whole);
+    }, null, { timeout: 60000 });
     await p.waitForTimeout(800);
 
     // 1. Empty bar -> open Notation -> Transform -> must say "No notes chosen" and disable Apply
     await p.evaluate(() => {
+      /** @param {unknown} w @returns {w is PageGlobals} */
+      const isPage = w => typeof w === 'object' && w !== null && 'S88' in w && 'S88Doc' in w && 'S88Ops' in w && 'S88Daw' in w;
+      if (!isPage(window)) throw new Error('Stellate globals missing');
       const s = window.S88.song;
       const k = s.tracks.findIndex(x => x.mode === 0 && x.name === 'KEYS');
       const ti = k >= 0 ? k : s.tracks.findIndex(x => x.mode === 0);
@@ -41,17 +67,21 @@ try {
         window.S88Ops.set(['tracks', ti, 'patterns', 0, 'notes'], []),
       ], { label: 'Clear subject' });
       window.S88Daw.ui.t = ti;
-      window.S88Surface.visit('room:score/in', 0);
+      window.S88Surface?.visit('room:score/in', 0);
     });
     await p.waitForSelector('.r-score', { timeout: 20000 });
     await p.locator('.r-score button:visible').filter({ hasText: /^Transform/ }).first().click({ timeout: 10000 });
     await p.waitForSelector('[data-k="transform-toolkit"]', { timeout: 15000 });
 
-    const emptyState = await p.evaluate(() => ({
-      status: document.querySelector('.txg-status')?.textContent?.trim() || '',
-      applyDisabled: !!document.querySelector('[data-k="tx-apply"]')?.disabled,
-      playDisabled: !!document.querySelector('[data-k="tx-play"]')?.disabled,
-    }));
+    const emptyState = await p.evaluate(() => {
+      const applyEl = document.querySelector('[data-k="tx-apply"]');
+      const playEl = document.querySelector('[data-k="tx-play"]');
+      return {
+        status: document.querySelector('.txg-status')?.textContent?.trim() || '',
+        applyDisabled: applyEl instanceof HTMLButtonElement && applyEl.disabled,
+        playDisabled: playEl instanceof HTMLButtonElement && playEl.disabled,
+      };
+    });
     assert.ok(/No notes/i.test(emptyState.status), label + ': empty bar must report no notes chosen, got: ' + emptyState.status);
     assert.equal(emptyState.applyDisabled, true, label + ': Apply disabled on empty bar');
     assert.equal(emptyState.playDisabled, true, label + ': Play disabled on empty bar');
@@ -61,10 +91,14 @@ try {
     await p.waitForTimeout(250);
 
     // 2. Write the 2-bar C minor subject into the C major song, then open Transform
-    await p.evaluate(subj => {
+    await p.evaluate((/** @type {readonly (readonly [number, number, number])[]} */ subj) => {
+      /** @param {unknown} w @returns {w is PageGlobals} */
+      const isPage = w => typeof w === 'object' && w !== null && 'S88' in w && 'S88Doc' in w && 'S88Ops' in w && 'S88Daw' in w;
+      if (!isPage(window)) throw new Error('Stellate globals missing');
       const s = window.S88.song;
       const ti = window.S88Daw.ui.t;
-      const pat = s.tracks[ti].patterns[0];
+      const pat = s.tracks[ti]?.patterns[0];
+      if (!pat) throw new Error('Track pattern missing');
       const lanes = (pat.lanes || []).map(l => l.steps ? l : { ...l, vals: Array(32).fill(-1) });
       window.S88Doc.dispatch([
         window.S88Ops.set(['tracks', ti, 'follow'], 'OFF'),
@@ -89,12 +123,13 @@ try {
       const tileSvgs = [...document.querySelectorAll('.txg-cell.has-tile .txg-ico svg')].map(s => s.innerHTML);
       const traySvgs = [...document.querySelectorAll('.txg-tile-btn .txg-ico svg')].map(s => s.innerHTML);
       const wires = document.querySelectorAll('.txg-wires line').length;
-      const trialStaffNames = [...document.querySelectorAll('.r-score .sc-bars')][0]
-        ? [...document.querySelectorAll('.r-score .sc-bars')[0].querySelectorAll('.score-part-name')].map(e => e.textContent.trim())
+      const firstSys = document.querySelectorAll('.r-score .sc-bars')[0];
+      const trialStaffNames = firstSys
+        ? [...firstSys.querySelectorAll('.score-part-name')].map(e => (e.textContent || '').trim())
         : [];
       const rowTops = new Set([...document.querySelectorAll('.txg-cell.has-tile')].map(e => Math.round(e.getBoundingClientRect().top)));
       const colLefts = new Set([...document.querySelectorAll('.txg-cell.has-tile')].map(e => Math.round(e.getBoundingClientRect().left)));
-      const bmLetters = [...document.querySelectorAll('.txg-cell button')].filter(b => /^[BM]$/.test(b.textContent.trim())).length;
+      const bmLetters = [...document.querySelectorAll('.txg-cell button')].filter(b => /^[BM]$/.test((b.textContent || '').trim())).length;
       return {
         wide: Math.max(0, document.documentElement.scrollWidth - innerWidth),
         gridScrollX: wrap ? Math.max(0, wrap.scrollWidth - wrap.clientWidth) : -1,
@@ -133,17 +168,20 @@ try {
     await p.waitForTimeout(700);
 
     const applied = await p.evaluate(() => {
+      /** @param {unknown} w @returns {w is PageGlobals} */
+      const isPage = w => typeof w === 'object' && w !== null && 'S88' in w;
+      if (!isPage(window)) throw new Error('Stellate globals missing');
       const s = window.S88.song;
       const sys0 = document.querySelector('.r-score .sc-bars');
-      const staffNames = sys0 ? [...sys0.querySelectorAll('.score-part-name')].map(e => e.textContent.trim()) : [];
+      const staffNames = sys0 ? [...sys0.querySelectorAll('.score-part-name')].map(e => (e.textContent || '').trim()) : [];
       const lk = s.transformLinks?.[0];
-      const tracks = lk ? lk.targetTracks.map(i => s.tracks[i]) : [];
+      const tracks = lk ? lk.targetTracks.map(i => s.tracks[i]).filter((t) => Boolean(t)) : [];
       const sopHead = tracks[0]?.patterns?.[0]?.notes?.filter(n => n.s < 32) || [];
       const altoHead = tracks[1]?.patterns?.[0]?.notes?.filter(n => n.s >= 32 && n.s < 64) || [];
       return {
         wide: Math.max(0, document.documentElement.scrollWidth - innerWidth),
         staffNames,
-        trackNames: tracks.map(t => t.name),
+        trackNames: tracks.map(t => t?.name || ''),
         sopPitches: sopHead.map(n => n.n),
         ebSp: sopHead.find(n => n.n === 63)?.sp,
         altoPitches: altoHead.slice(0, 4).map(n => n.n),
@@ -161,9 +199,18 @@ try {
     assert.equal(applied.bbSp, -1, label + ': Bb spelled flat in G minor');
 
     // 1-step Undo removes the 3 created voice tracks
-    await p.evaluate(() => window.S88C.exec('edit.undo'));
+    await p.evaluate(() => {
+      /** @param {unknown} w @returns {w is PageGlobals} */
+      const isPage = w => typeof w === 'object' && w !== null && 'S88C' in w;
+      if (isPage(window)) window.S88C.exec('edit.undo');
+    });
     await p.waitForTimeout(300);
-    const afterUndo = await p.evaluate(() => window.S88.song.tracks.length);
+    const afterUndo = await p.evaluate(() => {
+      /** @param {unknown} w @returns {w is PageGlobals} */
+      const isPage = w => typeof w === 'object' && w !== null && 'S88' in w;
+      if (!isPage(window)) throw new Error('Stellate globals missing');
+      return window.S88.song.tracks.length;
+    });
     assert.equal(afterUndo, applied.trackCount - 3, label + ': 1-step Undo removes all 3 created voice staves');
 
     await ctx.close();

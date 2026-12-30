@@ -1,5 +1,5 @@
 // Read across the joins first. A section may cut a printed bar in two.
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
 const Q = root.S88Piece;
 
@@ -28,8 +28,10 @@ Q.withChords = (s, line) => {
     let beats = section.bars * 4 * (section.repeat || 1);
     /** @type {Chord[]} */ const chords = [];
     while (beats > 0 && left > 0) {
+      const cur = line[at];
+      if (!cur) break;
       const take = Math.min(256, beats, left);
-      chords.push({ ...line[at], beats: take });
+      chords.push({ ...cur, beats: take });
       left -= take; beats -= take;
       if (!left) left = line[++at]?.beats || 0;
     }
@@ -46,8 +48,8 @@ Q.withChords = (s, line) => {
     progs.push({ id: scene.prog, name: scene.name || 'CHORDS', chords });
   }
   for (const p of old) if (!claimed.has(p.id)) progs.push(p);
-  const first = progs[0].chords;
-  const prog = { text: root.S88Chords.toText(first), bars: Math.max(1, Math.min(16, Math.round(first[0].beats / 4))) };
+  const first = progs[0]?.chords || [];
+  const prog = { text: root.S88Chords.toText(first), bars: Math.max(1, Math.min(16, Math.round((first[0]?.beats || 4) / 4))) };
   return { scenes, progs, prog };
 };
 })(typeof window !== 'undefined' ? window : globalThis);

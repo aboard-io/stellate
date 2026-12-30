@@ -2,8 +2,13 @@
 // ALL THINGS AS A LIST that opens and folds: the view `list`, and what a thing with children has in it when nobody says more.
 // Only the rows in the window are made, and only their pages are asked for, so that it is as quick with 100,000 as with 10. MIT
 import { SIGNS, h, sign } from './dom.js';
-/** @typedef {{ data: any, words: (k: string, v?: any) => string, kind: (t: any) => any, opens: (t: any) => boolean, note: (t: any) => string, says: (t: any) => string,
- *   state: () => any, choose: (id: string) => void, enter: (id: string) => void }} Of */
+/** @typedef {import('../../../../../types/data.js').Thing} Thing */
+/** @typedef {import('../../../../../types/data.js').Reading<import('../../../../../types/data.js').Range>} Rows some things in one, as they are read */
+/** @typedef {import('../../../../../types/plugin.js').Kind} Kind */
+/** @typedef {import('../core/places.js').Own} Own */
+/** a kind with its color in this theme, the ink that is read on that, and the edge as CSS @typedef {Kind & { color: string, ink: string, edge: string }} Painted */
+/** @typedef {{ readonly data: import('./tree.js').Read, words: (k: string, v?: string | number) => string, kind: (t: Thing) => Painted, opens: (t: Thing) => boolean, note: (t: Thing) => string, says: (t: Thing) => string,
+ *   state: () => Own, choose: (id: string) => void, enter: (id: string) => void }} Of */
 /** A thing that is open in the list. i: its number in what it is in. own: how many rows it has itself. all: with those in it that
  * are open too. first: it was opened by the list, and not by a person
  * @typedef {{ id: string, up: Node | null, i: number, own: number, all: number, open: Node[], first: boolean, known?: boolean }} Node */
@@ -12,10 +17,11 @@ import { SIGNS, h, sign } from './dom.js';
 /** more than this in one, and it is a list and not tiles */ const TILES = 200;
 /** rows over and under the window that are made too */ const MORE = 8;
 
-/** a sign on the color of its kind @param {any} kind @param {any} t */
+/** a sign on the color of its kind @param {{ color: string, ink: string, sign?: string | undefined }} kind @param {{ count: number }} t */
 const chip = (kind, t) => h('span', { class: 'za-k', style: kind.color ? `--k:${kind.color};--ki:${kind.ink}` : null }, sign(kind.sign || (t.count ? SIGNS.things : SIGNS.thing)));
 
-/** what stands where something is still to come, or did not @param {Of['words']} words @param {any} r a Reading, or null @returns {HTMLElement} */
+/** where a row is in the tree, as `aria-` says it @typedef {{ level: number, posinset: number, setsize: number }} Mark */
+/** what stands where something is still to come, or did not @param {Of['words']} words @param {import('../../../../../types/data.js').Reading<unknown> | null} r a Reading, or null @returns {HTMLElement} */
 const wait = (words, r) => r?.state === 'failed'
   ? h('div', { class: 'za-bad', role: 'alert' }, h('p', { text: words('lost') }), h('p', null, h('small', { text: r.fault.found })), h('button', { type: 'button', class: 'za-b edged', 'data-key': 'again', text: words('again'), onclick: () => r.retry() }))
   : h('div', { class: 'za-bad za-wait', role: 'status' }, h('p', { text: words('loading') }));
@@ -26,7 +32,7 @@ function mountList(box, root, of) {
   /** @type {Node} */ const top = { id: root, up: null, i: 0, own: 1, all: 1, open: [], first: false };
   /** what was open in a thing when it was folded @type {Map<string, Node>} */ const folded = new Map();
   /** the rows that are made, by the id of their thing, or by their number while that has not come @type {Map<string, HTMLElement>} */ const rows = new Map();
-  /** the pages that are looked at @type {Map<string, { stop: () => void, r: any }>} */ const looks = new Map();
+  /** the pages that are looked at @type {Map<string, { stop: () => void, r: Rows | null }>} */ const looks = new Map();
   /** the row that the keys are at @type {{ n: Node, i: number, id: string | null }} */ let at = { n: top, i: 0, id: null };
   /** its thing is to be chosen when it has come, or to be shown */ let owed = '';
   let high = 0, typed = '', when = 0, due = false, shut = false, begun = false, chosen = of.state().chosen, finding = new AbortController();
@@ -106,9 +112,9 @@ function mountList(box, root, of) {
   function ask(want) {
     for (const [k, l] of looks) if (!want.has(k)) { looks.delete(k); l.stop(); }
     for (const k of want) if (!looks.has(k)) {
-      const l = { stop: () => {}, r: /** @type {any} */ (null) }, cut = k.indexOf(' ');
+      const l = { stop: () => {}, r: /** @type {Rows | null} */ (null) }, cut = k.indexOf(' ');
       looks.set(k, l);
-      l.stop = data.children(k.slice(cut + 1), { from: Number(k.slice(0, cut)), limit: PAGE }, (/** @type {any} */ r) => { l.r = r; soon(); });
+      l.stop = data.children(k.slice(cut + 1), { from: Number(k.slice(0, cut)), limit: PAGE }, (/** @type {Rows} */ r) => { l.r = r; soon(); });
     }
   }
   const pageOf = (/** @type {Node} */ n, /** @type {number} */ i) => `${i - i % PAGE} ${n.id}`;
@@ -120,7 +126,7 @@ function mountList(box, root, of) {
     // (what is only a list of others is open from the start, as far as a window of rows)
     if (!begun && data.total(root) !== null) {
       begun = true;
-      if (data.total(root) <= 12) data.kids(root).forEach((/** @type {string} */ id, /** @type {number} */ i) => { if (data.thing(id).count && top.open.length < 3) openNode(top, id, i, true); });
+      if (/** @type {number} */ (data.total(root)) <= 12) data.kids(root).forEach((/** @type {string} */ id, /** @type {number} */ i) => { if (/** @type {Thing} */ (data.thing(id)).count && top.open.length < 3) openNode(top, id, i, true); });
       count(top);
     }
     if (at.id !== null) { const i = data.at(at.id); if (i >= 0) at.i = i; }
@@ -130,8 +136,8 @@ function mountList(box, root, of) {
     if (!message.hidden) message.textContent = of.words('empty');
     const atlas = /** @type {HTMLElement | null} */ (box.closest('.za'));
     const scale = atlas?.style.getPropertyValue('--za-type') || '';
-    if (!high || list.dataset.scale !== scale) {
-      list.dataset.scale = scale;
+    if (!high || list.dataset['scale'] !== scale) {
+      list.dataset['scale'] = scale;
       extra.clear();
       const e = h('div', { class: 'za-row' });
       list.append(e);
@@ -144,12 +150,12 @@ function mountList(box, root, of) {
     const pad = list.offsetTop, start = box.scrollTop - pad;
     const from = Math.max(0, index(start) - MORE);
     const to = Math.min(top.all, index(start + box.clientHeight) + MORE + 1);
-    const s = of.state(), had = list.contains(document.activeElement), want = new Set(), wanted = new Set(), said = new Set();
+    const s = of.state(), had = list.contains(document.activeElement), want = /** @type {Set<string>} */ (new Set()), wanted = /** @type {Set<string>} */ (new Set()), said = /** @type {Set<string>} */ (new Set());
     const begin = (/** @type {Node} */ n) => { wanted.add('0 ' + n.id); n.open.forEach(begin); };
     begin(top);
     /** @type {HTMLElement | null} */ let focus = null;
     // (the row that has the focus is there wherever the window is)
-    const l = Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
+    const l = Array.from({ length: Math.max(0, to - from) }, (/** @type {undefined} */ _, i) => from + i);
     if (here < from) l.unshift(here); else if (here >= to && here < top.all) l.push(here);
     let before = list.firstChild;
     for (const r of l) {
@@ -158,13 +164,13 @@ function mountList(box, root, of) {
       // (what has come takes the row that waited for it, with the focus)
       if (id !== null && rows.has(blank)) { const e = /** @type {HTMLElement} */ (rows.get(blank)); rows.delete(blank); if (rows.has(id)) e.remove(); else { rows.set(id, e); e.replaceChildren(); } }
       let e = rows.get(key);
-      if (!e) rows.set(key, e = /** @type {HTMLElement} */ (h('div', { class: 'za-row', role: 'treeitem' })));
+      if (!e) rows.set(key, e = h('div', { class: 'za-row', role: 'treeitem' }));
       want.add(key);
       if (e === before) before = e.nextSibling; else list.insertBefore(e, before);
       e.style.setProperty('--d', String(d));
       e.tabIndex = r === here ? 0 : -1;
       if (r === here) focus = e;
-      e.dataset.row = String(r);
+      e.dataset['row'] = String(r);
       const mark = { level: d + 1, posinset: i + 1, setsize: data.total(n.id) ?? -1 };
       if (id !== null) fill(e, id, !!nodeOf(n, id), s, mark);
       else {
@@ -177,35 +183,36 @@ function mountList(box, root, of) {
     const visible = [...rows.values()];
     const heights = visible.map(e => e.offsetHeight || high);
     visible.forEach((e, i) => {
-      const r = Number(e.dataset.row);
-      const change = heights[i] - (offset(r + 1) - offset(r));
+      const r = Number(e.dataset['row']);
+      const change = /** @type {number} */ (heights[i]) - (offset(r + 1) - offset(r));
       if (change) for (let j = r + 1; j < 2 ** 31; j += j & -j)
         extra.set(j, (extra.get(j) || 0) + change);
     });
     for (const e of visible)
-      e.style.transform = 'translateY(' + offset(Number(e.dataset.row)) + 'px)';
+      e.style.transform = 'translateY(' + offset(Number(e.dataset['row'])) + 'px)';
     list.style.height = offset(top.all) + 'px';
     if (owed) seen(here);
     if (had && focus && !list.contains(document.activeElement)) focus.focus({ preventScroll: true });
-    ask(/** @type {Set<string>} */ (wanted));
+    ask(wanted);
     if (owed && at.id !== null) { const c = owed === 'choose'; owed = ''; if (c) of.choose(at.id); }
   }
-  /** @param {HTMLElement} e @param {Record<string, any>} l */
+  /** @param {HTMLElement} e @param {Record<string, string | number | boolean | null>} l */
   const aria = (e, l) => { for (const [k, v] of Object.entries(l)) if (v == null) e.removeAttribute('aria-' + k); else if (e.getAttribute('aria-' + k) !== String(v)) e.setAttribute('aria-' + k, String(v)); };
-  /** @param {HTMLElement} e @param {string} id @param {boolean} on @param {any} s @param {any} mark */
+  /** @param {HTMLElement} e @param {string} id @param {boolean} on @param {Own} s @param {Mark} mark */
   function fill(e, id, on, s, mark) {
-    const t = data.thing(id), kind = of.kind(t);
-    const opened = s.open.some((/** @type {any} */ p) => p.id === id);
+    const t = /** @type {Thing} */ (data.thing(id)), kind = of.kind(t);
+    const opened = s.open.some(p => p.id === id);
     const look = [kind.color, kind.ink, kind.sign, !!t.count].join(' ');
-    if (!e.firstChild || e.dataset.look !== look || !e.dataset.id) {
-      e.replaceChildren(sign(SIGNS.fold), chip(kind, t), h('span', { class: 'n' }), h('small'), h('span', { class: 'o', 'aria-hidden': 'true' }));
-      /** @type {Element} */ (e.firstChild).classList.add('t');
+    if (!e.firstChild || e.dataset['look'] !== look || !e.dataset['id']) {
+      const arrow = sign(SIGNS.fold);
+      e.replaceChildren(arrow, chip(kind, t), h('span', { class: 'n' }), h('small'), h('span', { class: 'o', 'aria-hidden': 'true' }));
+      arrow.classList.add('t');
     }
     Object.assign(e.dataset, { id, key: 'row ' + id, look });
     e.style.borderInlineStart = kind.edge;
     e.classList.remove('wait', 'lost');
     e.classList.toggle('front', id === s.front);
-    const [arrow, , name, note, dot] = /** @type {any[]} */ ([...e.children]), words = of.note(t);
+    const [arrow, , name, note, dot] = /** @type {[SVGElement, Element, HTMLElement, HTMLElement, HTMLElement]} */ (/** @type {unknown} */ ([...e.children])), words = of.note(t);
     arrow.style.visibility = t.count ? '' : 'hidden';
     if (name.textContent !== t.name) name.textContent = t.name || id;
     if (note.textContent !== words) note.textContent = words;
@@ -213,13 +220,13 @@ function mountList(box, root, of) {
     const label = [t.name || id, words, opened ? of.words('open') : ''].filter(Boolean).join(', ');
     aria(e, { ...mark, selected: id === s.chosen, expanded: t.count ? on : null, label, busy: null });
   }
-  /** a row whose thing has not come @param {HTMLElement} e @param {boolean} bad @param {boolean} first @param {any} mark */
+  /** a row whose thing has not come @param {HTMLElement} e @param {boolean} bad @param {boolean} first @param {Mark} mark */
   function empty(e, bad, first, mark) {
     const text = !first ? '' : of.words(bad ? 'lostRows' : 'loading');
     e.classList.add('wait');
     e.classList.toggle('lost', bad);
-    delete e.dataset.id;
-    e.dataset.key = 'row ' + mark.posinset;
+    delete e.dataset['id'];
+    e.dataset['key'] = 'row ' + mark.posinset;
     if (e.textContent !== text || !e.firstChild) e.replaceChildren(h('span', { class: 'n', text }));
     aria(e, { ...mark, selected: null, expanded: null, label: of.words(bad ? 'lostRows' : 'loading'), busy: bad ? null : true });
   }
@@ -259,7 +266,7 @@ function mountList(box, root, of) {
   async function reveal(id) {
     finding.abort();
     const stop = finding = new AbortController();
-    /** @type {{ id: string, at: number }[]} */ let way = data.way(id).map((/** @type {any} */ t) => ({ id: t.id, at: data.at(t.id) }));
+    /** @type {{ id: string, at: number }[]} */ let way = data.way(id).map(t => ({ id: t.id, at: data.at(t.id) }));
     const known = () => way.findIndex(q => q.id === root);
     if (known() < 0 || way.slice(known() + 1).some(q => q.at < 0)) {
       try { way = [{ id: data.source.root, at: 0 }, ...await data.find(id, stop.signal) || []]; } catch { return; }
@@ -277,17 +284,17 @@ function mountList(box, root, of) {
   list.addEventListener('click', (/** @type {MouseEvent} */ e) => {
     const row = /** @type {Element} */ (e.target).closest('.za-row');
     if (!(row instanceof HTMLElement)) return;
-    go(Number(row.dataset.row), false);
+    go(Number(row.dataset['row']), false);
     const id = at.id;
     if (id === null) { again(); return; }
-    const t = data.thing(id);
+    const t = /** @type {Thing} */ (data.thing(id));
     if (t.count && (/** @type {Element} */ (e.target).closest('.t') || !of.opens(t))) { fold(id); of.choose(id); } else of.enter(id);
   });
   // (a row may have the focus from elsewhere, as from a screen reader)
   list.addEventListener('focusin', (/** @type {FocusEvent} */ e) => {
     const row = /** @type {HTMLElement} */ (e.target);
-    if (row.tabIndex === 0 || !row.dataset.row) return;
-    const q = rowAt(Number(row.dataset.row));
+    if (row.tabIndex === 0 || !row.dataset['row']) return;
+    const q = rowAt(Number(row.dataset['row']));
     at = { n: q.n, i: q.i, id: data.nth(q.n.id, q.i) };
     for (const r of rows.values()) r.tabIndex = r === row ? 0 : -1;
   });
@@ -312,7 +319,7 @@ function mountList(box, root, of) {
       // (of those that are here)
       for (let k = typed.length > 1 ? 0 : 1; k <= top.all; ++k) {
         const q = rowAt((r + k) % top.all), n = data.nth(q.n.id, q.i);
-        if (n !== null && data.thing(n).name.toLowerCase().startsWith(typed)) { go((r + k) % top.all); break; }
+        if (n !== null && /** @type {Thing} */ (data.thing(n)).name.toLowerCase().startsWith(typed)) { go((r + k) % top.all); break; }
       }
     } else return;
     e.preventDefault();
@@ -351,10 +358,10 @@ function mountList(box, root, of) {
 /** The things in a thing, large enough to choose from at a glance. Of very many it is a list @param {HTMLElement} box @param {string} id @param {Of} of */
 function mountTiles(box, id, of) {
   const list = h('ul', { class: 'za-tiles' });
-  /** @type {any} */ let long = null;
+  /** @type {ReturnType<typeof mountList> | null} */ let long = null;
   /** @type {HTMLElement | null} */ let sign1 = null;
   let key = '';
-  /** @type {any} */ let last;
+  /** @type {Rows} */ let last;
   function show() {
     const r = last;
     if (long) { long.show(); return; }
@@ -367,7 +374,7 @@ function mountTiles(box, id, of) {
     }
     if (r.value === null) { box.append(sign1 = wait(of.words, r)); return; }
     if ((r.value.total ?? Infinity) > TILES) { list.remove(); long = mountList(box, id, of); return; }
-    const l = r.value.things.map((/** @type {any} */ t) => {
+    const l = r.value.things.map(t => {
       const { color, ink, sign, edge } = of.kind(t);
       return { id: t.id, name: t.name || t.id, count: t.count, note: of.note(t), color, ink, sign, edge };
     });
@@ -375,16 +382,16 @@ function mountTiles(box, id, of) {
     if (!list.isConnected) box.append(list);
     if (now === key) return;
     key = now;
-    const had = list.contains(document.activeElement) ? /** @type {any} */ (document.activeElement).dataset.key : null;
-    list.replaceChildren(...l.map((/** @type {any} */ t) => {
+    const had = list.contains(document.activeElement) ? /** @type {HTMLElement} */ (document.activeElement).dataset['key'] : null;
+    list.replaceChildren(...l.map(t => {
       const button = h('button', { type: 'button', 'data-key': 'tile ' + t.id, onclick: () => of.enter(t.id) },
         chip(t, t), h('span', null, h('b', { text: t.name }), t.note ? h('small', { text: t.note }) : null));
       button.style.borderInlineStart = t.edge;
       return h('li', null, button);
     }));
-    if (had) /** @type {HTMLElement | undefined} */ ([...list.querySelectorAll('button')].find(b => b.dataset.key === had))?.focus({ preventScroll: true });
+    if (had) [...list.querySelectorAll('button')].find(b => b.dataset['key'] === had)?.focus({ preventScroll: true });
   }
-  const stop = of.data.children(id, { from: 0, limit: TILES }, (/** @type {any} */ r) => {
+  const stop = of.data.children(id, { from: 0, limit: TILES }, (/** @type {Rows} */ r) => {
     last = r;
     show();
   });

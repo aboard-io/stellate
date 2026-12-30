@@ -3,7 +3,6 @@
   "title": "Oboe",
   "sentence": "Two thin blades of cane, tied face to face, on a narrow cone.",
   "sound": "patches:oboe-model",
-  "also": ["models:oboe"],
   "chain": {
     "makes": "Two blades of cane beat against each other and let through very little breath, at high pressure.",
     "shapes": "A narrow cone of wood. A cone answers to every partial, odd and even.",

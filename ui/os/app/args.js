@@ -12,7 +12,7 @@ const num = (tip, min, max, unit) => { /** @type {CommandArgAbout} */ const o = 
 const trackOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => c.s.tracks[a.t == null ? c.t : a.t];
 const track = index('tracks', c => c.s.tracks, 'The track, from 0'), scene = index('scenes', c => c.s.scenes, 'The scene, from 0'), section = index('sections', c => c.s.sections, 'The section, from 0');
 const pattern = index('patterns', (c, a) => (trackOf(c, a) || { patterns: [] }).patterns, 'The track\'s pattern, from 0'), prog = index('progs', c => c.s.progs, 'The chord sequence, from 0');
-const clip = index('clips', c => c.tr.clips, 'The clip on the track in front, from 0; none given: the one chosen');
+const clip = index('clips', (c,a) => trackOf(c,a)?.clips, 'The clip on the track, from 0; none given: the one chosen');
 const pad = { of: 'pads', tip: 'The drum pad, from 0', min: 0, max: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = trackOf(c, a); return t && t.mode === 3 ? M.padsOf(t) - 1 : 15; } };
 const SIXTEENTH = 'sixteenths';
 const W = /** @type {any} */ (window); // (the lists the commands check: read when asked, since most load after this)
@@ -28,6 +28,27 @@ const axis = (/** @type {string} */ k) => num('Where along ' + k, 0, 127);
 const firsts = (/** @type {any[]} */ l) => l.map(x => x[0]);
 const patchAt = (/** @type {CommandCtx} */ c) => (c.drum ? (c.tr.kit || [])[W.S88State.U.pad | 0] : c.tr.patch) || {};
 C.about({
+  'clip.transfer.dest':num('Destination track',0), 'clip.mark.anchor':say('Pin both ends too'),
+  'clip.range.action':word('Edit',()=>['copy','cut','paste','trim','silence','reverse','ripple']),
+  'clip.range.from':num('First frame',0), 'clip.range.end':num('First frame after the selection',1),
+  'clip.normalize.mode':word('Measure',()=>['peak','LUFS']), 'clip.normalize.target':num('Target',-60,0),
+  'clip.normalize.truePeak':num('True peak ceiling',-60,0,'dB'),
+  'clip.slice.by':word('Cuts',()=>['markers','transients','grid']),
+  'clip.slice.to':word('Destination',()=>['markers','clips','kit','sampler','groove']),
+  'clip.slice.points':say('Cut frames in the recording'), 'clip.gainEnv.points':say('Pairs of frame and gain in dB'),
+  'clip.sensitivity':num('Sensitivity',0,100,'%'),
+  'clip.detect.what':word('Find',()=>['transients','beats','all']),
+  'bounce.what':word('Source',()=>['clip','selection','track','group','song']),
+  'bounce.tap':word('Signal',()=>['raw','postFx','postFader','master']),
+  'bounce.tail':word('Tail',()=>['none','auto','fixed','wrap']),
+  'bounce.to':word('Destination',()=>['inPlace','newTrack','sampler','file','freeze']),
+  'bounce.k':clip, 'bounce.bus':index('buses',c=>c.s.buses,'Bus from 0'),
+  'bounce.from':num('Start',0,undefined,SIXTEENTH), 'bounce.end':num('End, excluded',0,undefined,SIXTEENTH),
+  'bounce.seconds':num('Fixed tail',0,60,'s'), 'bounce.bars':num('Fixed tail',0,64,'bars'),
+  'bounce.maxTail':num('Longest automatic tail',0,60,'s'),
+  'bounce.sends':say('Include send returns'), 'bounce.mute':say('Mute the source'),
+  'bounce.format':word('WAV depth',()=>['16','24','32f']),
+  'bounce.rate':word('Sample rate',()=>[44100,48000,96000]),
   'macro.values': say(W.S88L10n.t('macro-values')),
   'macro.text': say(W.S88L10n.t('macro-text')),
   'macro.key.key': say(W.S88L10n.t('macro-key-tip')),
@@ -54,8 +75,8 @@ C.about({
   // transformation toolkit (ui/os/app/transforms.js)
   'transform.r': num('Grid row, from 0', 0, 7), 'transform.c': num('Grid column, from 0', 0, 15),
   'transform.toR': num('Destination grid row, from 0', 0, 7), 'transform.toC': num('Destination grid column, from 0', 0, 15),
-  'transform.tile': word('Tile id', () => (W.S88TransformTiles?.LIST || []).map((/** @type {any} */ x) => x.id)),
-  'transform.preset': word('Built-in preset id', () => (W.S88Transforms?.PRESETS || []).map((/** @type {any} */ x) => x.id)),
+  'transform.tile': word('Tile id', () => (window.S88TransformTiles?.LIST || []).map(x => x.id)),
+  'transform.preset': word('Built-in preset id', () => (window.S88Transforms?.PRESETS || []).map(x => x.id)),
   'transform.params': say('Tile parameter overrides'), 'transform.program': say('Inline transform grid program object'),
   'transform.spl': say('SPL source text of a transform program'),
   'transform.live': say('Keep linked live to the source notes (true) or write out (false)'),
@@ -67,8 +88,12 @@ C.about({
   'transform.fromBar': num('First bar, from 0', 0, 255, 'bars'), 'transform.toBar': num('Last bar, from 0', 0, 255, 'bars'),
   'transform.notes': say('Indices of selected notes to transform'),
   'transform.rows': num('Grid rows', 1, 8), 'transform.cols': num('Grid columns', 1, 16),
+  'transform.original': say('Hear the original notes (true) or the transformed notes (false) without changing the song'),
+  'transform.keepTracks': say('Keep created voice tracks when removing a multi-voice transform'),
+  'transform.force': say('Remove created voice tracks even if they were edited by hand since'),
 });
 const op = { ...pick('The operator', ['A', 'B', 'C', 'D']), of: 'operators' }, PLACES = 'The places, in order: each {x, y, z, time}, x, y and z 0 to 127, time in ms from the one before';
+const gridBus = num('A bus in place of a track, from 0. -1 is the master', -1, 15);
 const DRAWN = 'The places as the point moved: each {x, y, z, t}, x, y and z 0 to 127, t in ms';
 const band = (/** @type {() => any[]} */ list) => word('The band of the EQ', () => firsts(list()));
 const EQ = () => A().EQ_BANDS, FULL_EQ = () => Object.keys({ ...M.EQ_DEFAULTS(), ...M.EQ_MORE() }).filter(k => k !== 'on').map(k => [k]);
@@ -110,7 +135,7 @@ C.about({
   'pad.k': pick('The send', ['A', 'B', 'C']), 'pad.what': word('What to set on the whole pad', () => ['tune', 'decay']),
   'track.auxOut.k': num('The aux output, from 0', 0, 3),
   'insert.makeRoom.key': track,
-  'insert.slot': { of: 'inserts', tip: 'The insert\'s slot, from 0', min: 0 }, 'insert.add.slot': { of: 'inserts', tip: 'The slot, from 0; none given: the first empty one', min: 0 }, 'insert.g': num('A bus in place of a track, from 0. -1 is the master', -1, 3), 'insert.loss': num('A loop in place of a track, from 0', 0, 3), 'insert.type': word('The kind of insert', () => D().INSERTS), 'insert.k': num('The parameter, from 0', 0), 'insert.gate.k': num('The step of the gate, from 0', 0, 15), 'insert.fir.k': num('The tap of the filter, from 0', 0, 7), 'insert.row.k': num('The lane, from 0: level, filter, crush, pitch, pan, echo, room', 0, 6), 'insert.row.value': say('Its steps, up to 32: a number or . for a rest, ?60 by chance, _ tied to the next, / gliding to it'), 'insert.to': num('The slot it goes to, from 0', 0), 'insert.toT': track, 'insert.keep': say('Leave the slot empty in place of closing the gap'), 'insert.prog': say('The program: a design by number, or whole as an object'), 'insert.p': say('Its knobs, each 0 to 127'), 'insert.i': index('paths', c => c.s.paths, 'The path of the library, from 0'),
+  'insert.slot': { of: 'inserts', tip: 'The insert\'s slot, from 0', min: 0 }, 'insert.add.slot': { of: 'inserts', tip: 'The slot, from 0; none given: the first empty one', min: 0 }, 'grid.g': gridBus, 'insert.send.g': gridBus, 'insert.g': num('A bus in place of a track, from 0. -1 is the master', -1, 3), 'insert.loss': num('A loop in place of a track, from 0', 0, 3), 'insert.type': word('The kind of insert', () => D().INSERTS), 'insert.k': num('The parameter, from 0', 0), 'insert.gate.k': num('The step of the gate, from 0', 0, 15), 'insert.fir.k': num('The tap of the filter, from 0', 0, 7), 'insert.row.k': num('The lane, from 0: level, filter, crush, pitch, pan, echo, room', 0, 6), 'insert.row.value': say('Its steps, up to 32: a number or . for a rest, ?60 by chance, _ tied to the next, / gliding to it'), 'insert.to': num('The slot it goes to, from 0', 0), 'insert.toT': track, 'insert.keep': say('Leave the slot empty in place of closing the gap'), 'insert.prog': say('The program: a design by number, or whole as an object'), 'insert.p': say('Its knobs, each 0 to 127'), 'insert.i': index('paths', c => c.s.paths, 'The path of the library, from 0'),
   'mix.ab': pick('Which of the two mixes', ['A', 'B']), 'mix.ab.v': pick('Which of the two mixes', ['A', 'B']), 'mix.slot': num('The insert\'s slot, from 0', 0, 7), 'mix.g': index('buses', c => c.s.buses || [], 'The bus, from 0'), 'mix.by': num('How many strips; under 0 to the left'), 'mix.eq': say('Set the EQs too'), 'mix.inserts': say('Choose the inserts too'),
   'pad.send.k': index('buses', c => c.s.buses || [], 'The bus it goes to, from 0'), 'track.sendPre.k': index('buses', c => c.s.buses || [], 'The bus it goes to, from 0'), 'room.tape.slot': index('buses', c => c.s.buses || [], 'The bus it goes to, from 0'),
   'track.preset': say('The studio\'s preset, by name'), 'track.near': num('How near the microphone is', 0, 30), 'track.state': say('Everything the studio is set to, as it keeps it'), 'track.set': say('The knobs to set {key: value}'), 'track.v': pick('What the track is', ['POLY', 'MONO', 'DRUMS', 'AUDIO']), 'track.mode': { tip: 'What the track is', choices: [{ value: 0, label: 'POLY' }, { value: 1, label: 'MONO' }, { value: 3, label: 'DRUMS' }, { value: 4, label: 'AUDIO' }] }, 'track.kind': { tip: 'A track with a sound of its own ready', choices: ['KEYS', 'DRUMS', 'VOICE'] }, 'track.add.name': say('What to call it'), 'track.addPreset.kind': word('A drum kit or a sound', () => ['kit', 'patch']), 'track.apart': say('Leave the track in front as it is'), 'track.as': say('What to call the track, 10 letters'), 'track.move.from': track, 'track.move.to': index('tracks', c => c.s.tracks, 'The place it goes to, from 0'),
@@ -155,6 +180,16 @@ C.about({
   'note.notes': say('The notes: each ' + NOTE), 'note.mono': say('One note at a time: a new one ends the one before'), 'note.words': say('The words they are sung to'), 'note.i': noteAt, 'note.l': num('How long', 0, undefined, 'steps'), 'note.n': num('A MIDI note: c4, or 60', 0, 127), 'note.shape': word('The chord', () => M.CHORDS), 'note.v': num('How hard', 1, 127), 'note.o': num('Off the step, in hundredths of one', -50, 50), 'note.s': num('The step it starts at, from 0', 0, undefined, 'steps'), 'note.at': num('The step to cut it at', 0, undefined, 'steps'),
   'take.i': num('Which time round, from 0', 0), 'sel.idxs': say(PICKED), 'sel.grid': num('How far apart the places are', 0.125, 64, 'steps'), 'sel.add': say('Add them to the ones chosen'), 'sel.i': noteAt, 'sel.dn': num('How far up; under 0 down', undefined, undefined, 'rows'), 'sel.ds': num('How far later; under 0 earlier', undefined, undefined, 'steps'), 'sel.exact': say('By semitones, not by notes of the scale'), 'sel.wrap': say('What goes off one end comes in at the other'), 'sel.dl': num('How much longer; under 0 shorter', undefined, undefined, 'steps'), 'sel.v': num('How hard', 1, 127), 'sel.amount': num('How far a note may drift', 0, 50), 'sel.by': num('How many times as long', 0, 8), 'sel.from': num('The step that stays where it is', 0, undefined, 'steps'),
   'sel.k': { tip: 'The field of the notes', choices: [['v', 'VELOCITY'], ['p', 'CHANCE'], ['c', 'CONDITION'], ['r', 'REPEATS'], ['g', 'SLIDE'], ['a', 'ACCENT'], ['rv', 'RELEASE VELOCITY'], ['f', 'FLAM'], ['j', 'JOIN']].map(([value, label]) => ({ value, label })) },
+  'chalk.rhythm.id': word('The rhythm to put on the grid',()=>['hold','current','euclid',...Object.values(W.S88Rhythm.grids).flat()]),
+  'chalk.rhythm.k': num('How many hits in each cycle',1,64), 'chalk.rhythm.n':num('Steps in the cycle',1,64),
+  'chalk.rhythm.turn':say('How many steps to rotate left'), 'chalk.rhythm.source':num('Copy the starts on this track, from 0',0),
+  'chalk.rhythm.clip':num('Limit the source to this clip, from 0',0), 'chalk.rhythm.saved':num('Use a saved rhythm, from 0',0),
+  'chalk.rhythm.period':num('Length of a custom cycle in sixteenths',.25), 'chalk.rhythm.hits':say('Increasing start times in sixteenths'),
+  'chalk.rhythm.keep':say('Save a copy in this song under this name'), 'chalk.rhythm.list':say('Apply to these mark numbers, from 0'),
+  'chalk.line.v':num('Velocity',1,127), 'chalk.line.from':num('Start in sixteenths',0), 'chalk.line.to':num('End in sixteenths, excluded',0),
+  'chalk.line.y':num('Starting pitch in cents or pad number times 100 plus 50',0,12700),
+  'chalk.line.end':num('Ending pitch in cents',0,12700), 'chalk.line.index':num('Replace this line, from 0',0),
+  'roll.snap.rhythm':say('Use the rhythm chosen with chalk.rhythm on this track'),
   // drums and their rhythms
   'rhythm.a': corner, 'rhythm.b': corner, 'rhythm.feel.a': word('The feel', () => W.S88Rhythm.FEELS), 'rhythm.feel.b': word('The feel to go towards', () => W.S88Rhythm.FEELS), 'rhythm.n': num('How many steps', 1, 64, 'steps'), 'rhythm.x': axis('X'), 'rhythm.y': axis('Y'), 'rhythm.z': axis('Z'), 'rhythm.places': say(DRAWN), 'rhythm.sweep': say('From few hits to many over the bars'), 'rhythm.d': way('fewer', 'more'), 'rhythm.f': num('How far from the one feel to the other', 0, 100, '%'),
   'drum.a': flag('Accent it'), 'drum.f': num('Flam it', 0), 'drum.v': num('How hard', 1, 127), 'drum.every': num('A hit every so many steps', 1, undefined, 'steps'), 'drum.from': num('The first step, from 0', 0, undefined, 'steps'), 'drum.hits': num('How many hits', 0, (c, a) => W.S88Edits.padLength(c.pat, a.pad)), 'drum.turn': num('Turned round by', undefined, undefined, 'steps'), 'drum.by': num('How far later; under 0 earlier', undefined, undefined, 'steps'), 'drum.i': noteAt, 'pad.tap': say('Play it once, not until it is stopped'), 'drum.tap': say('Play it once, not until it is stopped'),

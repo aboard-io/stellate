@@ -93,6 +93,9 @@ public:
     void process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* tapSink = nullptr);
     void reset();
     void restart(bool seeking=false); // at PLAY: a reverb's, an echo's or a chorus's oscillators where a new one's start (its tail rings on)
+    // A Lab keeps the signal that actually reached it across graph edits.
+    std::unique_ptr<GridFade> gridInput;
+    void joinDry() { coldBypass=true; }
     void atOnce() { whole = true; } // the next effect to come is at its MIX from its first sample: nothing was heard here before it
     // a USER insert (section 49): its program's machine made off the audio thread (Engine::setSnapshot), when the
     // song's program for it is new or changed, and taken up by process(); the one it replaces handed back and freed
@@ -106,6 +109,8 @@ public:
     bool hasLib(int insType) const { return fxl::isLib(insType) && libStore[fxl::place(insType)].load(std::memory_order_acquire) != nullptr; }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
+        if (!running) coldBypass=false;
+        else if (isLab(s.type) && !s.on && heldType==INS_OFF) coldBypass=true;
         if (isLab(s.type) && !s.on && heldType==s.type && bypass<1) return true;
         if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
         return s.on || (heldType != INS_OFF && bypassLine.get());
@@ -217,7 +222,8 @@ private:
     float labGain=0, labCut=0;
     int labClock[4]{};
     double labBridge[2]{}, bypassBridge[2]{};
-    int labLead=-1, labJoin=0, labFill=0;
+    int labLead=-1, labJoin=0, labFill=0, labArrival=0;
+    bool coldBypass=false;
     float labLast[2]{};
     bool bypassFresh=true;
     bool labAsleep=false;

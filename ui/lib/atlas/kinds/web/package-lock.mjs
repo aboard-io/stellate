@@ -1,16 +1,20 @@
 // Reads npm package-lock.json: total package count, direct dependencies with versions, and licenses. MIT
-import { clamp01, clean, compactTable, count, parseJson } from '../shared/util.mjs';
+import { clamp01, clean, compactTable, count, isNames, namesIn, parseJson, under } from '../shared/util.mjs';
+
+/** @import { Bar, Fact, Fields, Names, Part, Read } from '../shared/util.mjs' */
 
 /** Extract direct packages and counts from a v2/v3 lockfile `packages` map.
- * @param {Record<string, any>} pkgs
+ * @param {Names} pkgs
  * @returns {{ total: number, devCount: number, direct: string[][], licenses: Map<string, number> }} */
 function readV2Packages(pkgs) {
   let total = 0;
   let devCount = 0;
   /** @type {Map<string, number>} */
   const licenses = new Map();
-  for (const [key, entry] of Object.entries(pkgs)) {
-    if (!key || !entry || typeof entry !== 'object') continue;
+  for (const [key, held] of Object.entries(pkgs)) {
+    /** @type {Fields<'dev' | 'license'> | null} */
+    const entry = namesIn(held);
+    if (!key || !entry) continue;
     total += 1;
     if (entry.dev === true) devCount += 1;
     if (typeof entry.license === 'string' && clean(entry.license)) {
@@ -18,7 +22,7 @@ function readV2Packages(pkgs) {
       licenses.set(lic, (licenses.get(lic) || 0) + 1);
     }
   }
-  const root = pkgs[''] && typeof pkgs[''] === 'object' ? pkgs[''] : {};
+  const root = namesIn(pkgs['']) || {};
   /** @type {string[][]} */
   const direct = [];
   /** @type {Array<[string, string]>} */
@@ -30,10 +34,10 @@ function readV2Packages(pkgs) {
   ];
   for (const [field, kind] of groups) {
     const map = root[field];
-    if (!map || typeof map !== 'object' || Array.isArray(map)) continue;
+    if (!isNames(map)) continue;
     for (const [depName, wanted] of Object.entries(map)) {
-      const resolved = pkgs['node_modules/' + depName];
-      const installed = resolved && typeof resolved.version === 'string' ? clean(resolved.version) : '';
+      const resolved = under(pkgs['node_modules/' + depName], 'version');
+      const installed = typeof resolved === 'string' ? clean(resolved) : '';
       direct.push([clean(depName), installed || clean(String(wanted)), clean(String(wanted)), kind]);
     }
   }
@@ -41,7 +45,7 @@ function readV2Packages(pkgs) {
 }
 
 /** Extract direct packages and counts from a v1 lockfile `dependencies` tree.
- * @param {Record<string, any>} deps
+ * @param {Names} deps
  * @returns {{ total: number, devCount: number, direct: string[][] }} */
 function readV1Deps(deps) {
   let total = 0;
@@ -49,11 +53,13 @@ function readV1Deps(deps) {
   /** @type {string[][]} */
   const direct = [];
 
-  /** @param {Record<string, any>} obj @param {number} depth */
+  /** @param {Names} obj @param {number} depth */
   const walk = (obj, depth) => {
     if (depth > 32) return;
-    for (const [depName, info] of Object.entries(obj)) {
-      if (!info || typeof info !== 'object') continue;
+    for (const [depName, held] of Object.entries(obj)) {
+      /** @type {Fields<'dev' | 'version' | 'dependencies'> | null} */
+      const info = namesIn(held);
+      if (!info) continue;
       total += 1;
       if (info.dev === true) devCount += 1;
       if (depth === 0) {
@@ -64,19 +70,20 @@ function readV1Deps(deps) {
           info.dev ? 'Dev' : 'Runtime'
         ]);
       }
-      if (info.dependencies && typeof info.dependencies === 'object') {
-        walk(info.dependencies, depth + 1);
-      }
+      const inner = namesIn(info.dependencies);
+      if (inner) walk(inner, depth + 1);
     }
   };
   walk(deps, 0);
   return { total, devCount, direct };
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
-  const lock = parseJson(text);
-  if (!lock || typeof lock !== 'object' || Array.isArray(lock)) return null;
+  const got = parseJson(text);
+  if (!isNames(got)) return null;
+  /** @type {Fields<'lockfileVersion' | 'name' | 'version' | 'packages' | 'dependencies'>} */
+  const lock = got;
   if (typeof lock.lockfileVersion !== 'number') return null;
 
   const title = typeof lock.name === 'string' && clean(lock.name) ? clean(lock.name) : name;
@@ -87,14 +94,15 @@ export function read({ text, name }) {
   /** @type {Map<string, number>} */
   let licenses = new Map();
 
-  if (lock.packages && typeof lock.packages === 'object' && !Array.isArray(lock.packages)) {
+  const deps = namesIn(lock.dependencies);
+  if (isNames(lock.packages)) {
     const res = readV2Packages(lock.packages);
     total = res.total;
     devCount = res.devCount;
     direct = res.direct;
     licenses = res.licenses;
-  } else if (lock.dependencies && typeof lock.dependencies === 'object') {
-    const res = readV1Deps(lock.dependencies);
+  } else if (deps) {
+    const res = readV1Deps(deps);
     total = res.total;
     devCount = res.devCount;
     direct = res.direct;
@@ -102,7 +110,7 @@ export function read({ text, name }) {
     return null;
   }
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (typeof lock.version === 'string' && clean(lock.version)) facts.push(['Version', clean(lock.version)]);
   facts.push(['Lockfile', 'v' + lock.lockfileVersion]);
@@ -110,16 +118,16 @@ export function read({ text, name }) {
   if (direct.length) facts.push(['Direct', count(direct.length, 'package')]);
   if (devCount > 0) facts.push(['Dev only', count(devCount, 'package')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (direct.length) {
     const tbl = compactTable(['Package', 'Installed', 'Wanted', 'Kind'], direct);
     if (tbl) parts.push({ name: 'Direct packages', table: tbl });
   }
-  if (licenses.size) {
-    const sorted = [...licenses.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const sorted = [...licenses.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  if (sorted[0]) {
     const max = sorted[0][1];
-    /** @type {Array<[string, number, string]>} */
+    /** @type {Bar[]} */
     const bars = sorted.map(([lic, n]) => [lic, clamp01(n / max), count(n, 'package')]);
     parts.push({ name: 'Licenses', bars });
   }

@@ -1,5 +1,7 @@
 // Reads CMakeLists.txt and .cmake files: project, standards, targets, options, packages, subdirs. MIT
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { clip, compactTable, count } from '../shared/util.mjs';
+
+/** @import { Fact, Part, Read } from '../shared/util.mjs' */
 
 /** Tokenize a CMake argument list inside command(...).
  * @param {string} raw
@@ -10,7 +12,7 @@ function splitArgs(raw) {
   let i = 0;
   const len = raw.length;
   while (i < len) {
-    while (i < len && /\s/.test(raw[i])) i += 1;
+    while (i < len && /\s/.test(raw.charAt(i))) i += 1;
     if (i >= len) break;
     if (raw[i] === '#') {
       while (i < len && raw[i] !== '\n') i += 1;
@@ -33,10 +35,19 @@ function splitArgs(raw) {
       continue;
     }
     const start = i;
-    while (i < len && !/[\s#]/.test(raw[i])) i += 1;
+    while (i < len && !/[\s#]/.test(raw.charAt(i))) i += 1;
     out.push(raw.slice(start, i));
   }
   return out;
+}
+
+/** The argument after a keyword, or nothing.
+ * @param {string[]} args
+ * @param {string} word
+ * @returns {string} */
+function after(args, word) {
+  const i = args.indexOf(word);
+  return i < 0 ? '' : args[i + 1] || '';
 }
 
 /** Scan top-level CMake command calls linearly.
@@ -48,14 +59,14 @@ function scanCommands(text) {
   let i = 0;
   const len = text.length;
   while (i < len) {
-    while (i < len && /\s/.test(text[i])) i += 1;
+    while (i < len && /\s/.test(text.charAt(i))) i += 1;
     if (i >= len) break;
     if (text[i] === '#') {
       while (i < len && text[i] !== '\n') i += 1;
       continue;
     }
     const start = i;
-    while (i < len && /[A-Za-z0-9_]/.test(text[i])) i += 1;
+    while (i < len && /[A-Za-z0-9_]/.test(text.charAt(i))) i += 1;
     const cmd = text.slice(start, i).toLowerCase();
     while (i < len && (text[i] === ' ' || text[i] === '\t')) i += 1;
     if (!cmd || text[i] !== '(') {
@@ -91,7 +102,7 @@ function scanCommands(text) {
   return out;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const calls = scanCommands(text);
   if (!calls.length) return null;
@@ -117,18 +128,17 @@ export function read({ text, name }) {
 
   for (const { cmd, args } of calls) {
     if (cmd === 'cmake_minimum_required') {
-      const idx = args.indexOf('VERSION');
-      if (idx >= 0 && args[idx + 1]) cmakeMin = args[idx + 1];
+      cmakeMin = after(args, 'VERSION') || cmakeMin;
     } else if (cmd === 'project' && args[0] && !project) {
       project = args[0];
-      const vIdx = args.indexOf('VERSION');
-      if (vIdx >= 0 && args[vIdx + 1]) version = args[vIdx + 1];
+      version = after(args, 'VERSION');
       const lIdx = args.indexOf('LANGUAGES');
       if (lIdx >= 0) {
+        /** @type {string[]} */
         const langs = [];
-        for (let k = lIdx + 1; k < args.length; k += 1) {
-          if (/^(VERSION|DESCRIPTION|HOMEPAGE_URL)$/.test(args[k])) break;
-          langs.push(args[k]);
+        for (const arg of args.slice(lIdx + 1)) {
+          if (/^(VERSION|DESCRIPTION|HOMEPAGE_URL)$/.test(arg)) break;
+          langs.push(arg);
         }
         languages = langs.join(', ');
       }
@@ -140,9 +150,9 @@ export function read({ text, name }) {
       targets.push(t);
       byTarget.set(args[0], t);
     } else if (cmd === 'add_library' && args[0]) {
-      const mode = /^(STATIC|SHARED|MODULE|OBJECT|INTERFACE|ALIAS)$/.test(args[1] || '')
-        ? args[1].toLowerCase() : '';
-      const kind = mode ? `${mode[0].toUpperCase()}${mode.slice(1)} library` : 'Library';
+      const given = args[1] || '';
+      const mode = /^(STATIC|SHARED|MODULE|OBJECT|INTERFACE|ALIAS)$/.test(given) ? given.toLowerCase() : '';
+      const kind = mode ? `${mode.charAt(0).toUpperCase()}${mode.slice(1)} library` : 'Library';
       const t = { name: args[0], kind, links: [] };
       targets.push(t);
       byTarget.set(args[0], t);
@@ -167,7 +177,7 @@ export function read({ text, name }) {
     }
   }
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (version) facts.push(['Version', version]);
   if (languages) facts.push(['Languages', languages]);
@@ -178,7 +188,7 @@ export function read({ text, name }) {
   if (options.length) facts.push(['Options', count(options.length, 'option')]);
   if (packages.length) facts.push(['Packages', count(packages.length, 'package')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (targets.length) {
     const rows = targets.map(t => [t.name, t.kind, clip(t.links.slice(0, 6).join(', '), 56)]);

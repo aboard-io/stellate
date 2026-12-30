@@ -6,7 +6,187 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
-const GRID = () => [[4, '1/4'], [2, '1/8'], [4 / 3, '1/8 T'], [1, '1/16'], [2 / 3, '1/16 T'], [.5, '1/32']];
+// Keep one popup open while browsing, turning the wheel or auditioning.
+// Only a choice touches the song. The preview uses the track in hand.
+/** @param {BeatGrid | null} g */
+function title(g) {
+  if(!g) return msg('rh-hold');
+  if(g.name) return g.name;
+  if(g.id==='euclid' && g.n) return msg('rh-euclid')+' · '+g.hits.length+'/'+g.n;
+  if(g.id.startsWith('1/')) {
+    const suffix=g.id.slice(-1);
+    return /[dtq]/.test(suffix)?g.id.slice(0,-1)+' '+msg('rh-'+suffix):g.id;
+  }
+  return g.id==='grid'?String(g.period):msg('rh-'+g.id);
+}
+/**
+ * @typedef {{
+ *   song: () => Song;
+ *   track: () => number;
+ *   set: (args: object, gesture?: string) => void;
+ *   choose: (args: object) => void;
+ *   roll?: boolean;
+ *   snap?: HTMLElement;
+ * }} RhythmOpts
+ * @typedef {{ id?: string; k?: number; n?: number; turn?: number; source?: number; clip?: number; saved?: number; keep?: string }} RhythmArgs
+ */
+/** @param {Element} at @param {RhythmOpts} o */
+function rhythm(at,o) {
+  const {S88Plain:P,S88Rhythm:R,S88:M,S88App:A,S88Ops:O}=root,{h}=P;
+  const s=o.song(), t=o.track(), tr=s.tracks[t];
+  if(!tr) return null;
+  const {bar,num,den}=root.S88Piece.metre(s);
+  const current=root.S88Lock.of(tr).rhythm ?? (tr.mode===3 ? R.cycle('1/16',bar) : null);
+  /** @type {BeatGrid[]} */
+  const saved=s.rhythms||[];
+  const selected=saved.findIndex(g=>O.equal(g,current));
+  // Named copies belong to Yours even when their base id is a preset.
+  const preset=selected<0 && current && Object.keys(R.grids).find(group=>
+    R.grids[group]?.includes(current.id) && O.equal(R.cycle(current.id,bar),current));
+  const groupAtOpen=!current?'straight':preset||'yours';
+  const tabs=h('div',{class:'rg-tabs'}), list=h('div',{class:'rg-list'});
+  /** @param {string} key @param {unknown} text @param {() => void} go @param {Record<string, string>} [attrs] */
+  const btn=(key,text,go,attrs={})=>h('button',{type:'button','data-k':'rh-'+key,onclick:go,...attrs},text);
+  /** @type {ReturnType<typeof setTimeout>[]} */
+  let timers=[];
+  function stop() { timers.forEach(clearTimeout); timers=[]; }
+  /** @param {BeatGrid} g */
+  function preview(g) {
+    stop(); M.start?.();
+    const n=tr.mode===3?A.chalk.kick(tr):60, ms=15000/(s.bpm||120);
+    for(const {at,weight} of R.beats(g,0,Math.min(64,Math.max(g.period,bar)),128)) {
+      timers.push(setTimeout(()=>{
+        M.noteOn(t,n,Math.min(127,Math.round(90*weight)));
+        setTimeout(()=>M.noteOff(t,n),Math.min(90,ms*.7));
+      },at*ms));
+    }
+  }
+  /** @param {unknown} el @returns {el is HTMLInputElement | HTMLSelectElement} */
+  const hasValue = el => !!el && typeof el === 'object' && 'value' in el;
+  const keep=h('input',{type:'text',maxlength:80,placeholder:msg('rh-keep'),'aria-label':msg('rh-keep')});
+  /** @param {RhythmArgs} args */
+  const choose=args=>{
+    const name=hasValue(keep) ? String(keep.value || '').trim() : '';
+    P.closeMenu();
+    o.choose({...args,...(name&&args.id!=='hold'?{keep:name}:{})});
+  };
+  /** @param {BeatGrid} g @param {object} args @param {string} key @param {boolean} on */
+  function row(g,args,key,on) {
+    const label=title(g);
+    // Show one cycle for dense grids, otherwise repeat to fill a bar.
+    const repeats=Math.ceil(bar/g.period);
+    const span=g.hits.length*repeats>32?g.period:repeats*g.period;
+    // Dense captures show activity across the whole phrase. Bound the
+    // drawing cost and leave gaps between columns even on a narrow phone.
+    const dots=R.beats(g,0,span,33);
+    let marks;
+    if(dots.length>32) {
+      const bins=Array(48).fill(0);
+      for(const at of g.hits) bins[Math.min(47,Math.floor(at*48/span))]++;
+      const peak=Math.max(...bins);
+      marks=bins.map((n,i)=>{
+        const height=20*Math.sqrt(n/peak);
+        return '<rect x="'+(6+i*6.4)+'" y="'+(12-height/2)+'" width="4" height="'+height+'"/>';
+      }).join('');
+    } else marks=dots.map(d=>'<circle cx="'+(6+308*d.at/span)+'" cy="12" r="'+(d.weight>1?6:4)+'" opacity="'+(d.weight>1?1:.74)+'"/>').join('');
+    const pic=h('span',{'aria-hidden':'true',class:'rg-dots',html:
+      '<svg viewBox="0 0 320 24" width="100%" height="24" preserveAspectRatio="none" fill="currentColor">'+
+      '<path d="M6 12H314" stroke="currentColor" opacity=".22"/>'+marks+'</svg>'});
+    const fit=span%bar<1e-6?msg('rh-bars',{n:span/bar}):msg('rh-repeat',{n:+g.period.toFixed(3)});
+    return h('div',{class:'rg-pair'},btn('pick-'+key,[h('span',null,label),h('small',null,fit),pic],()=>choose(args),
+      {'aria-pressed':String(on)}),
+      btn('hear-'+key,P.icon('play',18),()=>preview(g),{'aria-label':msg('rh-hear',{name:label})}));
+  }
+  function yours() {
+    const custom=h('div'), capture=h('div'), wheel=h('div',{class:'rg-wheel',role:'slider',tabindex:0,'aria-label':msg('rh-turn'),'aria-valuemin':0});
+    const euclid=current?.id==='euclid'?current:null;
+    let turn=euclid?.turn??0;
+    /** @type {[number,number]} */
+    let start=[0,0];
+    /** @param {HTMLElement} el */
+    const readVal=el=>hasValue(el)?String(el.value ?? ''):'';
+    /** @param {string} name @param {number} value */
+    const number=(name,value)=>h('input',{type:'number',min:1,max:64,value,'aria-label':msg('rh-'+name),oninput:update});
+    const k=number('hits',euclid?.hits.length??3), n=number('slots',euclid?.n??8);
+    // Keep a snapshot visible if a capture's source changes, a meter
+    // changes, or the wheel is turned away from its committed setting.
+    const pinned=h('div');
+    const snapshot=current && selected<0 && !preset ? row(current,{id:'current'},'current',true) : null;
+    let wheelChosen=false, sourceChosen=false;
+    function pin() {
+      pinned.replaceChildren(...(snapshot && !wheelChosen && !sourceChosen?[snapshot]:[]));
+    }
+    function update() {
+      const count=Math.max(1,Math.min(64,Math.floor(+readVal(n))));
+      turn=((turn%count)+count)%count;
+      wheel.style.setProperty('--turn',turn*360/count+'deg');
+      wheel.setAttribute('aria-valuenow',String(turn)); wheel.setAttribute('aria-valuemax',String(count-1));
+      wheel.textContent=String(turn);
+      const args={id:'euclid',k:+readVal(k),n:+readVal(n),turn},g=A.chalk.rhythm(s,args);
+      wheelChosen=!!g && selected<0 && O.equal(g,current);
+      custom.replaceChildren(g?row(g,args,'euclid',wheelChosen):msg('chalk-bad-rhythm'));
+      pin();
+    }
+    wheel.onpointerdown=e=>{wheel.setPointerCapture(e.pointerId); start=[e.clientX-e.clientY,turn];};
+    wheel.onpointermove=e=>{
+      if(!wheel.hasPointerCapture(e.pointerId)) return;
+      turn=start[1]+Math.round((e.clientX-e.clientY-start[0])/8); update();
+    };
+    wheel.onkeydown=e=>{
+      if(e.key.startsWith('Arrow')) { e.stopPropagation(); e.preventDefault(); turn+=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1; update(); }
+    };
+    update();
+    const source=h('select',{'aria-label':msg('rh-from')},s.tracks.map((q,i)=>h('option',{value:i,selected:i===t},q.name)));
+    if(hasValue(source)) source.value=String(t);
+    const clip=h('select',{'aria-label':msg('rh-clip')});
+    function showSource() {
+      const clipVal=readVal(clip);
+      const args={source:+readVal(source),...(clipVal?{clip:+clipVal}:{})}, g=A.chalk.rhythm(s,args);
+      sourceChosen=!!g && selected<0 && O.equal(g,current);
+      capture.replaceChildren(g?row(g,args,'source',sourceChosen):msg('rh-empty'));
+      pin();
+    }
+    function onSource() {
+      clip.replaceChildren(h('option',{value:''},msg('rh-track')),...A.chalk.sources(s,+readVal(source)).map((_c,i)=>
+        h('option',{value:i},msg('rh-clip-n',{n:i+1}))));
+      showSource();
+    }
+    source.onchange=onSource;
+    for(const el of [k,n,source,clip]) el.onkeydown=e=>{ if(e.key.startsWith('Arrow')) e.stopPropagation(); };
+    clip.onchange=showSource; onSource();
+    return [pinned,h('div',{class:'rg-fields'},k,msg('rh-in'),n,msg('rh-turn'),wheel),custom,
+      h('h4',null,msg('rh-from')),h('div',{class:'rg-fields'},source,clip),capture,
+      ...saved.map((g,i)=>row(g,{saved:i},'saved-'+i,i===selected))];
+  }
+  function page(/** @type {string} */ group) {
+    stop();
+    /** @param {Element} el @returns {el is HTMLElement} */
+    const hasDataset = el => 'dataset' in el;
+    for(const b of tabs.children) b.setAttribute('aria-pressed',String(hasDataset(b) && b.dataset.k==='rh-'+group));
+    const items=group==='yours'?yours():(R.grids[group]||[]).flatMap(id=>{
+      const g=R.cycle(id,bar);
+      return g?[row(g,{id},id,group===preset && id===current?.id)]:[];
+    });
+    if(group==='straight' && tr.mode!==3 && !o.roll) items.unshift(btn('hold',msg('rh-hold'),()=>choose({id:'hold'}),{'aria-pressed':String(!current)}));
+    list.replaceChildren(...items); list.scrollTop=0;
+    if(list.isConnected) list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  }
+  for(const group of [...Object.keys(R.grids),'yours']) tabs.append(btn(group,msg('rh-'+group),()=>page(group)));
+  page(groupAtOpen);
+  const snap=o.snap && h('div',{class:'rg-fields'},o.snap,btn('snap-full','100%',()=>o.set({time:100}),{'aria-label':msg('lock-snap')+' 100%'}));
+  const box=P.menu(at,[tabs,snap,h('div',{class:'rg-heading'},msg('lock-rhythm')+' · '+num+'/'+den,keep),list],{label:msg('lock-rhythm'),cls:'rg-picker',closed:stop});
+  if(box) {
+    // Anchor the ledge menu by its bottom so shorter groups shrink toward the button.
+    if(snap && box.style.top) {
+      const bottom=Math.max(8,innerHeight-box.getBoundingClientRect().bottom);
+      box.style.bottom=bottom+'px';
+      box.style.maxHeight='min(620px, calc(100dvh - '+(bottom+8)+'px))';
+      box.style.top='auto';
+    }
+    list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  }
+  return box;
+}
 const said = o => { const s = o.song(), t = o.track(), k = root.S88Lock.of(s.tracks[t]); return root.S88App.lock.nameOf(s, k); };
 /** the choices: the song's own first, then a list for each kind and part of the world, which opens in its place */
 function menu(at, o, open) {
@@ -41,16 +221,20 @@ function row(o) {
   const { S88Plain: P, S88Lock: L } = root, { h } = P, b = button(o);
   const range = (id, key, label, about) => P.range({ id, label, about, min: 0, max: 100, def: key === 'pull' ? 100 : 0, format: v => v + '%', set: (v, g) => o.set({ [key]: v }, key + g) });
   const pull = range('lock-pull', 'pull', msg('lock-pull'), msg('lock-pull-about')), time = range('lock-time', 'time', msg('lock-snap'), msg('lock-time-about'));
-  const grid = h('select', { class: 'pl-pick', 'data-k': 'lock-grid', 'aria-label': msg('lock-grid'), title: msg('lock-grid'), onchange: () => o.set({ grid: GRID()[grid.value][0] }) }, GRID().map(([, n], i) => h('option', { value: i }, n)));
+  const grid = h('button',{type:'button',class:'pl-b rg-choice','data-k':'lock-grid','aria-haspopup':'menu',
+    onclick:()=>rhythm(grid,{...o,snap:time})});
   const el = h('div', { class: 'lock-row' }, b, pull, grid, time);
   const show = () => {
     const tr = o.song().tracks[o.track()], k = L.of(tr), drum = tr.mode === 3;
     b.show(); b.hidden = pull.hidden = drum; pull.classList.toggle('off', k.to === 'free'); pull.sees(k.pull); time.sees(k.time);
-    grid.value = GRID().reduce((a, [v], i) => (Math.abs(v - k.grid) < Math.abs(GRID()[a][0] - k.grid) ? i : a), 0);
+    const name=k.rhythm?title(k.rhythm):drum?'1/16':msg('rh-hold'), snap=msg('lock-snap')+' '+k.time+'%';
+    grid.title=msg('lock-rhythm')+' · '+name+', '+snap;
+    grid.setAttribute('aria-label',grid.title);
+    grid.replaceChildren(h('span',null,name.startsWith('1/') && h('span',{class:'rg-label'},msg('lock-rhythm')+' · '),name),h('small',null,snap));
   };
   return { el, show };
 }
 /** for the note editor's bar (ui/daw-notes.js): the track's lock. Drums have none */
 root.S88NoteLock = ctx => ctx.drum ? null : button({ song: () => root.S88.song, track: () => ctx.t, set: a => { ctx.run('track.lock', { ...a, t: ctx.t }); ctx.redraw(); } });
-root.S88LockPick = { menu, button, row };
+root.S88LockPick = { menu, button, row, rhythm, title };
 })(window);

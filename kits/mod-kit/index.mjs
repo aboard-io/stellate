@@ -2,36 +2,79 @@
 // Unified modulation: LFO shapes, mod sources, pure waveform & breakpoint lane evaluators
 // (matching Synth.cpp / ui/daw-moves.js), and a native CommandKit modulation part.
 import { definePart } from '../command-kit/index.mjs';
+import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
+import { assertSafeInteger, assertDenseArray, assertFiniteNumber, assertNonEmptyString, isRecord, ownProp, readFields, readOptionalFields, zeroPos } from '../shared/validate.mjs';
 
+/**
+ * @typedef {import('./index.d.ts').LfoSpec} LfoSpec
+ * @typedef {import('./index.d.ts').LanePoint} LanePoint
+ * @typedef {import('./index.d.ts').ModPartOptions} ModPartOptions
+ * @typedef {import('./index.d.ts').ModPart} ModPart
+ */
+
+/** @type {readonly string[]} */
 export const LFO_SHAPES = Object.freeze([
   'SINE', 'TRI', 'SAW_UP', 'SAW_DOWN', 'SQUARE', 'PULSE',
   'SH', 'SMOOTH_RAND', 'STEP', 'ABS_SINE', 'EXP', 'DRAWN', 'RAND2', 'CUBE',
 ]);
 
+/** @type {readonly string[]} */
 export const MOD_SOURCES = Object.freeze([
   'OFF', 'MENV', 'LFO1', 'LFO2', 'GLFO', 'VEL', 'KEY', 'WHEEL',
   'RAND', 'AENV', 'LANE', 'SING', 'LFO3', 'LFO4', 'RVEL', 'PRES',
   'HAND_X', 'HAND_Y', 'HAND_PRESS', 'HAND_SPEED',
 ]);
 
-const STEP_TABLE = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
+const STEP_TABLE = Object.freeze([-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2]);
+/**
+ * @param {number} n
+ * @param {number} k
+ * @returns {number}
+ */
 const noise = (n, k) => {
   const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453;
   return (x - Math.floor(x)) * 2 - 1;
 };
+/**
+ * @param {number} v
+ * @param {number} lo
+ * @param {number} hi
+ * @returns {number}
+ */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /**
  * Preview a waveform at a fractional cycle. Random shapes use the UI's deterministic noise.
- * @param {{ shape?: number, uni?: boolean | number, steps?: number[] }} lfo
+ * @param {LfoSpec} lfo
  * @param {number} cycles
+ * @returns {number}
  */
 export function evaluateLfo(lfo, cycles) {
-  const shape = Number(lfo?.shape || 0);
-  const c = Number(cycles || 0);
+  const rec = readFields(lfo, 'lfo', 'LFO specification');
+  const rawShape = rec.get('shape');
+  const shape = rawShape === undefined ? 0 : assertSafeInteger(rawShape, 0, LFO_SHAPES.length - 1, 'lfo.shape', 'LFO shape');
+  const uni = rec.get('uni');
+  if (uni !== undefined && typeof uni !== 'boolean' && uni !== 0 && uni !== 1) {
+    throw new KitTypeError('INVALID_TYPE', 'lfo.uni', 'Use true, false, 0 or 1.');
+  }
+  const c = assertFiniteNumber(cycles, 'cycles', 'LFO cycles');
   const n = Math.floor(c);
   const p = c - n;
-  const st = Array.isArray(lfo?.steps) ? lfo.steps : null;
+  /** @type {readonly number[] | null} */
+  let st = null;
+  if (rec.get('steps') !== undefined) {
+    assertDenseArray(lfo.steps, 'lfo.steps', 'LFO steps');
+    if (lfo.steps) {
+      for (let i = 0; i < lfo.steps.length; i++) {
+        const v = lfo.steps[i];
+        if (typeof v !== 'number' || !Number.isFinite(v)) {
+          assertFiniteNumber(v, `lfo.steps[${i}]`, 'LFO step');
+        }
+      }
+      st = lfo.steps;
+    }
+  }
+  /** @type {number} */
   let y;
   switch (shape) {
     case 1: y = p < 0.5 ? 4 * p - 1 : 3 - 4 * p; break;
@@ -47,63 +90,119 @@ export function evaluateLfo(lfo, cycles) {
       y = a + (noise(n + 1, 7) - a) * s;
       break;
     }
-    case 8: y = STEP_TABLE[Math.min(7, Math.floor(p * 8))]; break;
+    case 8: y = STEP_TABLE[Math.min(7, Math.floor(p * 8))] ?? 0; break;
     case 9: y = Math.abs(Math.sin(Math.PI * p)) * 2 - 1; break;
     case 10: y = ((Math.exp(p * 4) - 1) / (Math.exp(4) - 1)) * 2 - 1; break;
-    case 11: y = st?.length ? st[Math.min(st.length - 1, Math.floor(p * st.length))] / 100 : Math.sin(p * 2 * Math.PI); break;
+    case 11: y = st && st.length ? (st[Math.min(st.length - 1, Math.floor(p * st.length))] ?? 0) / 100 : Math.sin(p * 2 * Math.PI); break;
     default: y = Math.sin(p * 2 * Math.PI);
   }
-  return lfo?.uni ? (y + 1) / 2 : y;
+  return zeroPos(uni ? (y + 1) / 2 : y);
 }
 
 /**
  * Evaluate a breakpoint automation lane at a bar position (supports LINEAR and HOLD segments).
- * @param {Array<{ bar: number, val: number, to?: 'LINEAR' | 'HOLD' }>} points
+ * Does not mutate `points`.
+ * @param {readonly LanePoint[]} points
  * @param {number} bar
+ * @returns {number}
  */
 export function evaluateLane(points, bar) {
-  if (!Array.isArray(points) || !points.length) return 0.5;
-  // Find the enclosing segment in one pass, even for unsorted points.
-  // A later point at the same bar replaces an earlier one.
+  const list = assertDenseArray(points, 'points', 'Lane points');
+  const pos = assertFiniteNumber(bar, 'bar', 'Bar position');
+  if (!list.length) return 0.5;
+  /** @type {{ bar: number; val: number; to?: 'LINEAR' | 'HOLD' } | undefined} */
   let before;
+  /** @type {{ bar: number; val: number; to?: 'LINEAR' | 'HOLD' } | undefined} */
   let after;
-  for (const point of points) {
-    if (point.bar <= bar) {
+  for (let i = 0; i < list.length; i++) {
+    const rec = readFields(list[i], `points[${i}]`, `Lane point ${i}`);
+    const pBar = assertFiniteNumber(rec.get('bar'), `points[${i}].bar`, 'Point bar');
+    const pVal = assertFiniteNumber(rec.get('val'), `points[${i}].val`, 'Point value');
+    const rawTo = rec.get('to');
+    if (rawTo !== undefined && rawTo !== 'LINEAR' && rawTo !== 'HOLD') {
+      throw new KitTypeError('UNKNOWN_VALUE', `points[${i}].to`, 'Choose LINEAR or HOLD.');
+    }
+    /** @type {{ bar: number; val: number; to?: 'LINEAR' | 'HOLD' }} */
+    const point = rawTo !== undefined ? { bar: pBar, val: pVal, to: rawTo } : { bar: pBar, val: pVal };
+    if (point.bar <= pos) {
       if (!before || point.bar >= before.bar) before = point;
     } else if (!after || point.bar <= after.bar) {
       after = point;
     }
   }
-  if (!before) return after.val;
+  if (!before) return after ? after.val : 0.5;
   if (!after || before.to === 'HOLD') return before.val;
-  const fraction = (bar - before.bar) / (after.bar - before.bar);
-  return before.val + (after.val - before.val) * fraction;
+  const fraction = (pos - before.bar) / (after.bar - before.bar);
+  return zeroPos(before.val + (after.val - before.val) * fraction);
 }
 
 /**
  * Create a native CommandKit modulation Part supporting wiring, unwiring, amounts, LFOs, and lane points.
- * @param {{ name?: string, sources?: string[], targets?: string[], maxRoutes?: number }} [opts]
+ * @param {ModPartOptions} [opts={}]
+ * @returns {ModPart}
  */
 export function createModPart(opts = {}) {
-  const name = opts.name || 'mod';
-  const sources = opts.sources?.slice() || ['LFO1', 'LFO2', 'MENV', 'HAND_PRESS'];
-  const targets = opts.targets?.slice() || ['cutoff', 'res', 'pan', 'level'];
-  if (!sources.length || !targets.length) throw new RangeError('Supply at least one source and target');
-  if (!Number.isFinite(opts.maxRoutes ?? 4)) throw new RangeError('maxRoutes must be finite');
-  const maxRoutes = clamp(Math.round(opts.maxRoutes ?? 4), 1, 32);
+  const safeOpts = readOptionalFields(opts, 'opts', 'Mod part options');
+  const rawName = safeOpts.get('name');
+  const name = rawName !== undefined ? assertNonEmptyString(rawName, 'opts.name', 'Part name') : 'mod';
+  const rawSources = safeOpts.get('sources');
+  const sources = rawSources !== undefined
+    ? assertDenseArray(rawSources, 'opts.sources', 'Sources').map((v, i) => assertNonEmptyString(v, `opts.sources[${i}]`, 'Source'))
+    : ['LFO1', 'LFO2', 'MENV', 'HAND_PRESS'];
+  const rawTargets = safeOpts.get('targets');
+  const targets = rawTargets !== undefined
+    ? assertDenseArray(rawTargets, 'opts.targets', 'Targets').map((v, i) => assertNonEmptyString(v, `opts.targets[${i}]`, 'Target'))
+    : ['cutoff', 'res', 'pan', 'level'];
+  if (!sources.length || !targets.length) {
+    throw new KitRangeError('OUT_OF_RANGE', !sources.length ? 'opts.sources' : 'opts.targets', 'Supply at least one source and target.');
+  }
+  const rawMaxField = safeOpts.get('maxRoutes');
+  const rawMax = rawMaxField === undefined ? 4 : assertFiniteNumber(rawMaxField, 'opts.maxRoutes', 'maxRoutes');
+  const maxRoutes = clamp(Math.round(rawMax), 1, 32);
+  /** @type {Record<string, LanePoint[]>} */
+  const lanes = {};
+  for (const t of targets) lanes[t] = [];
+  /** @type {import('./index.d.ts').ModPartState} */
   const state = {
-    routes: /** @type {Array<{ src: string, dst: string, amt: number }>} */ ([]),
+    routes: [],
     lfos: [
       { shape: 0, rate: 50, depth: 100, uni: false },
       { shape: 1, rate: 25, depth: 50, uni: false },
     ],
-    lanes: /** @type {Record<string, Array<{ bar: number, val: number, to: 'LINEAR' | 'HOLD' }>>} */ (Object.fromEntries(targets.map(t => [t, []]))),
+    lanes,
   };
 
-  return definePart({
-    name,
-    state,
-    commands: {
+  /** @param {unknown} raw @param {string} key @returns {string} */
+  const argStr = (raw, key) => {
+    const v = isRecord(raw) ? ownProp(raw, key) : undefined;
+    return typeof v === 'string' ? v : '';
+  };
+  /** @param {unknown} raw @param {string} key @returns {number} */
+  const argNum = (raw, key) => {
+    const v = isRecord(raw) ? ownProp(raw, key) : undefined;
+    return typeof v === 'number' ? v : 0;
+  };
+  /** @param {unknown} raw @returns {'LINEAR' | 'HOLD'} */
+  const argTo = raw => (isRecord(raw) && ownProp(raw, 'to') === 'HOLD' ? 'HOLD' : 'LINEAR');
+  /** @param {unknown} raw @returns {LanePoint[]} */
+  const argPoints = raw => {
+    const list = isRecord(raw) ? ownProp(raw, 'points') : undefined;
+    if (!Array.isArray(list)) return [];
+    /** @type {LanePoint[]} */
+    const out = [];
+    for (const item of list) {
+      if (!isRecord(item)) continue;
+      const bar = ownProp(item, 'bar');
+      const val = ownProp(item, 'val');
+      const to = ownProp(item, 'to') === 'HOLD' ? 'HOLD' : 'LINEAR';
+      if (typeof bar === 'number' && typeof val === 'number') out.push({ bar, val, to });
+    }
+    return out;
+  };
+
+  /** @typedef {{ readonly state: import('./index.d.ts').ModPartState }} ModCtx */
+  /** @type {Record<string, import('../command-kit/index.js').Command<import('./index.d.ts').ModPartState>>} */
+  const commands = {
       wire: {
         doc: 'Connect a modulation source to a target parameter',
         input: {
@@ -115,15 +214,22 @@ export function createModPart(opts = {}) {
           },
           required: ['src', 'dst', 'amt'],
         },
-        can: (c, a) => {
-          if (c.state.routes.some(r => r.src === a.src && r.dst === a.dst)) return `${a.src} is already wired to ${a.dst}`;
+        can: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const src = argStr(a, 'src');
+          const dst = argStr(a, 'dst');
+          if (c.state.routes.some(r => r.src === src && r.dst === dst)) return `${src} is already wired to ${dst}`;
           if (c.state.routes.length >= maxRoutes) return `Maximum of ${maxRoutes} modulation routes reached`;
           return true;
         },
-        does: (c, a) => ({
-          set: { routes: [...c.state.routes, { src: a.src, dst: a.dst, amt: a.amt }] },
-          back: [['unwire', { src: a.src, dst: a.dst }]],
-        }),
+        does: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const src = argStr(a, 'src');
+          const dst = argStr(a, 'dst');
+          const amt = argNum(a, 'amt');
+          return {
+            set: { routes: [...c.state.routes, { src, dst, amt }] },
+            back: [['unwire', { src, dst }]],
+          };
+        },
       },
       unwire: {
         doc: 'Remove a modulation route between a source and target',
@@ -135,13 +241,19 @@ export function createModPart(opts = {}) {
           },
           required: ['src', 'dst'],
         },
-        can: (c, a) => c.state.routes.some(r => r.src === a.src && r.dst === a.dst) || `No route from ${a.src} to ${a.dst}`,
-        needs: (_c, a) => [['wire', { src: a?.src || sources[0], dst: a?.dst || targets[0], amt: 50 }]],
-        does: (c, a) => {
-          const prev = c.state.routes.find(r => r.src === a.src && r.dst === a.dst);
+        can: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const src = argStr(a, 'src');
+          const dst = argStr(a, 'dst');
+          return c.state.routes.some(r => r.src === src && r.dst === dst) || `No route from ${src} to ${dst}`;
+        },
+        needs: (_c, /** @type {unknown} */ a) => [['wire', { src: argStr(a, 'src') || sources[0], dst: argStr(a, 'dst') || targets[0], amt: 50 }]],
+        does: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const src = argStr(a, 'src');
+          const dst = argStr(a, 'dst');
+          const prev = c.state.routes.find(r => r.src === src && r.dst === dst);
           return {
-            set: { routes: c.state.routes.filter(r => !(r.src === a.src && r.dst === a.dst)) },
-            back: [['wire', { src: prev.src, dst: prev.dst, amt: prev.amt }]],
+            set: { routes: c.state.routes.filter(r => !(r.src === src && r.dst === dst)) },
+            back: prev ? [['wire', { src: prev.src, dst: prev.dst, amt: prev.amt }]] : [],
           };
         },
       },
@@ -156,16 +268,22 @@ export function createModPart(opts = {}) {
           },
           required: ['src', 'dst', 'amt'],
         },
-        can: (c, a) => {
-          const r = c.state.routes.find(x => x.src === a.src && x.dst === a.dst);
-          if (!r) return `No route from ${a.src} to ${a.dst}`;
-          return r.amt !== a.amt || `Route amount is already ${a.amt}`;
+        can: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const src = argStr(a, 'src');
+          const dst = argStr(a, 'dst');
+          const amt = argNum(a, 'amt');
+          const r = c.state.routes.find(x => x.src === src && x.dst === dst);
+          if (!r) return `No route from ${src} to ${dst}`;
+          return r.amt !== amt || `Route amount is already ${amt}`;
         },
-        does: (c, a) => {
-          const prev = c.state.routes.find(x => x.src === a.src && x.dst === a.dst);
+        does: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const src = argStr(a, 'src');
+          const dst = argStr(a, 'dst');
+          const amt = argNum(a, 'amt');
+          const prev = c.state.routes.find(x => x.src === src && x.dst === dst);
           return {
-            set: { routes: c.state.routes.map(r => (r.src === a.src && r.dst === a.dst ? { ...r, amt: a.amt } : r)) },
-            back: [['setAmount', { src: prev.src, dst: prev.dst, amt: prev.amt }]],
+            set: { routes: c.state.routes.map(r => (r.src === src && r.dst === dst ? { ...r, amt } : r)) },
+            back: prev ? [['setAmount', { src: prev.src, dst: prev.dst, amt: prev.amt }]] : [],
           };
         },
       },
@@ -179,11 +297,19 @@ export function createModPart(opts = {}) {
           },
           required: ['index', 'shape'],
         },
-        can: (c, a) => c.state.lfos[a.index].shape !== a.shape || `LFO ${a.index + 1} is already using that shape`,
-        does: (c, a) => {
-          const prev = c.state.lfos[a.index].shape;
-          const next = c.state.lfos.map((l, i) => (i === a.index ? { ...l, shape: a.shape } : l));
-          return { set: { lfos: next }, back: [['setLfoShape', { index: a.index, shape: prev }]] };
+        can: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const index = argNum(a, 'index');
+          const shape = argNum(a, 'shape');
+          const lfo = c.state.lfos[index];
+          if (!lfo) return `LFO ${index + 1} is unavailable`;
+          return lfo.shape !== shape || `LFO ${index + 1} is already using that shape`;
+        },
+        does: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const index = argNum(a, 'index');
+          const shape = argNum(a, 'shape');
+          const prev = c.state.lfos[index]?.shape ?? 0;
+          const next = c.state.lfos.map((l, i) => (i === index ? { ...l, shape } : l));
+          return { set: { lfos: next }, back: [['setLfoShape', { index, shape: prev }]] };
         },
       },
       setLanePoint: {
@@ -198,17 +324,25 @@ export function createModPart(opts = {}) {
           },
           required: ['dst', 'bar', 'val'],
         },
-        can: (c, a) => {
-          const pts = c.state.lanes[a.dst] || [];
-          const same = pts.find(p => p.bar === a.bar && p.val === clamp(a.val, 0, 100) && p.to === (a.to || 'LINEAR'));
+        can: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const dst = argStr(a, 'dst');
+          const bar = argNum(a, 'bar');
+          const val = argNum(a, 'val');
+          const to = argTo(a);
+          const pts = c.state.lanes[dst] || [];
+          const same = pts.find(p => p.bar === bar && p.val === clamp(val, 0, 100) && p.to === to);
           return !same || 'That lane point already matches';
         },
-        does: (c, a) => {
-          const prevPts = c.state.lanes[a.dst] || [];
-          const nextPts = [...prevPts.filter(p => p.bar !== a.bar), { bar: a.bar, val: clamp(a.val, 0, 100), to: a.to || 'LINEAR' }].sort((x, y) => x.bar - y.bar);
+        does: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
+          const dst = argStr(a, 'dst');
+          const bar = argNum(a, 'bar');
+          const val = argNum(a, 'val');
+          const to = argTo(a);
+          const prevPts = c.state.lanes[dst] || [];
+          const nextPts = [...prevPts.filter(p => p.bar !== bar), { bar, val: clamp(val, 0, 100), to }].sort((x, y) => x.bar - y.bar);
           return {
-            set: { lanes: { ...c.state.lanes, [a.dst]: nextPts } },
-            back: [['restoreLane', { dst: a.dst, points: prevPts }]],
+            set: { lanes: { ...c.state.lanes, [dst]: nextPts } },
+            back: [['restoreLane', { dst, points: prevPts.map(p => ({ bar: p.bar, val: p.val, to: p.to ?? 'LINEAR' })) }]],
           };
         },
       },
@@ -234,8 +368,10 @@ export function createModPart(opts = {}) {
           },
           required: ['dst', 'points'],
         },
-        does: (c, a) => ({ set: { lanes: { ...c.state.lanes, [a.dst]: a.points } } }),
+        does: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => ({
+          set: { lanes: { ...c.state.lanes, [argStr(a, 'dst')]: argPoints(a) } },
+        }),
       },
-    },
-  });
+    };
+  return definePart({ name, state, commands });
 }

@@ -20,7 +20,7 @@ function article(sheet, go) {
     if ('facts' in p) facts(p.facts);
     else if ('text' in p) page.append(h('p', { text: p.text }));
     else if ('table' in p) for (const row of p.table.rows)
-      facts(row.map((value, i) => [p.table.names[i], value]));
+      facts(row.map((value, i) => [p.table.names[i] ?? '', value]));
     else if ('list' in p) list(p.list.map(t => [t]));
     else if ('tree' in p) list(p.tree.map(([d, n, note]) => [d + 1, n, note || '']));
     else if ('bars' in p) list(p.bars);
@@ -33,7 +33,9 @@ function article(sheet, go) {
   return page;
 }
 
-/** @param {HTMLElement} box @param {any} t @param {any} read @param {any} of
+/** @typedef {import('../../../../../types/data.js').Content} Content */
+/** @param {HTMLElement} box @param {import('../../../../../types/data.js').Thing} t @param {import('../../../../../types/plugin.js').Kind['read']} read
+ * @param {Pick<import('./list.js').Of, 'data' | 'note' | 'words'>} of
  * @param {(id: string) => void} go */
 function details(box, t, read, of, go) {
   const summary = h('p', { class: 'za-page' });
@@ -43,20 +45,20 @@ function details(box, t, read, of, go) {
   };
   box.append(summary);
   show();
-  /** @type {any} */ let content = null;
+  /** @type {Content | null} */ let content = null;
   let stop = () => {};
   /** @type {number[]} */ const previous = [];
   /** @param {number} from */
   function load(from) {
     stop();
     box.scrollTop = 0;
-    stop = of.data.content(t.id, { from }, (/** @type {any} */ r) => {
+    stop = of.data.content(t.id, { from }, (/** @type {import('../../../../../types/data.js').Reading<Content>} */ r) => {
       if (r.state !== 'ready') box.replaceChildren(summary, wait(of.words, r));
       else { content = r.value; render(); }
     });
   }
   function render() {
-    const sheet = read?.(content, t) ?? content?.sheet;
+    const sheet = read?.(content, t) ?? (content?.type === 'sheet' ? content.sheet : undefined);
     box.replaceChildren(summary);
     if (sheet) box.append(article(sheet, go));
     else if (content) {
@@ -69,12 +71,12 @@ function details(box, t, read, of, go) {
         if (lines.length && next < total) page.append(h('button', { type: 'button', class: 'za-b edged',
           text: of.words('nextPage'), onclick: () => { previous.push(from); load(next); } }));
         page.append(h('p', { style: 'white-space:pre-wrap', text: lines.join('\n') }));
-      } else page.textContent = content.say ?? JSON.stringify(content.value);
+      } else page.textContent = content.type === 'data' ? JSON.stringify(content.value) : 'say' in content ? content.say : '';
       box.append(page);
     }
   }
   if (of.data.source.content) load(0);
   else render();
-  return { show, update(/** @type {any} */ next) { t = next; show(); render(); }, close() { stop(); } };
+  return { show, update(/** @type {typeof t} */ next) { t = next; show(); render(); }, close() { stop(); } };
 }
 export { details };

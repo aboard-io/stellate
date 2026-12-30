@@ -5,28 +5,40 @@
 import { plain } from '../../../command-graph/json.js';
 import { uniqueId, SIGNS, h, renew, sign, stops } from './dom.js';
 /** @typedef {import('../core/shell.js').Box} Box */
-/** @typedef {{ key: string, place: string | null, view: string | null, el: HTMLElement, head: HTMLElement, box: HTMLElement, body: any, box0: Box | null,
- *   resting: boolean, last: HTMLElement | null, seen: number, thing: any, watch: ResizeObserver, was: string, scrolls: Map<Element, [number, number]> }} Frame */
+/** @typedef {import('../../../../../types/data.js').Thing} Thing */
+/** @typedef {import('../../../../../types/data.js').Json} Json */
+/** @typedef {import('../core/shell.js').Rect} Rect */
+/** @typedef {ReturnType<typeof import('../core/shell.js').resolve>} Resolved */
+/** a part can be pulled to another size here. type: how large the type is. max: the most px that it may have @typedef {Resolved['grips'][number] & { type: number, max: number }} Grip */
+/** where everything stands in a window of w by h. said: the size of type that was asked for, without the look's own @typedef {Omit<Resolved, 'grips'> & { w: number, h: number, type: number, said: number, grips: readonly Grip[] }} Laid */
+/** what the library's own views have, and those of plug-ins some of @typedef {{ show?: (place: import('../../../../../types/shell.js').Place) => void, update?: () => void, renew?: () => void }
+ *   & Partial<Pick<ReturnType<typeof import('./map.js').mountMap>, 'map' | 'level' | 'news' | 'again'>>} View */
+/** what is in a frame @typedef {import('../../../../../types/body.js').Body & Omit<View, 'update'>} Inside */
+/** owner: whose body or view is in it, '' for the library's, null when nothing could be put in it
+ * @typedef {{ key: string, place: string | null, view: string | null, el: HTMLElement, head: HTMLElement, box: HTMLElement, body: Inside | null, box0: Box | null, owner: string | null,
+ *   resting: boolean, last: HTMLElement | null, seen: number, thing: Thing | null, watch: ResizeObserver, was: string, scrolls: Map<Element, [number, number]> }} Frame */
 /** how many may rest at once. Of more, the one that was seen longest ago is put away, if nothing in it would be lost */
 const REST = 8;
 
-/** @param {HTMLElement} root @param {{ mount: (f: Frame, kept: any) => any, title: (id: string) => string, holds: (id: string) => readonly { why: string }[],
+/** @param {HTMLElement} root @param {{ mount: (f: Frame, kept: Json | undefined) => Inside, title: (id: string) => string, holds: (id: string) => readonly { why: string }[],
  *   close: (id: string) => void, front: (id: string) => void, tab: (region: string, id: string) => void, instead: (id: string, of: string) => void, size: (region: string, px: number) => void, returns: (id: string) => string,
- *   from: (id: string) => { x: number, y: number, w: number, h: number } | null, grown: () => void,
+ *   from: (id: string) => Rect | null, grown: () => void,
  *   words: (k: string, name?: string) => string, motion: () => number, fault: (e: unknown, f: Frame) => void }} o
  * from: where the thing is on the map that is seen, in px of the root. grown: one that grew out of it is whole */
 function createStage(root, o) {
   /** @type {Map<string, Frame>} */ const frames = new Map();
-  /** what a body gave when it was put away @type {Map<string, any>} */ const kept = new Map();
-  /** @type {Map<string, HTMLElement>} */ const shades = new Map(), grips = new Map();
+  /** what a body gave when it was put away @type {Map<string, Json>} */ const kept = new Map();
+  /** @type {Map<string, HTMLElement>} */ const shades = new Map();
+  /** @type {Map<string, HTMLElement>} */ const grips = new Map();
+  /** what each of them pulls now @type {Map<string, Grip>} */ const pulls = new Map();
   let turn = 0, narrow = false;
   /** @type {readonly Box[]} */ let shown = [];
 
   /** @param {Box} b @returns {Frame} */
   function make(b) {
     const head = h('header', { class: 'za-h' }), box = h('div', { class: 'za-in' }), el = h('section', { class: 'za-f', 'data-key': b.key, 'data-place': b.place, 'data-view': b.view }, head, box);
-    /** @type {Frame} */ const f = { key: b.key, place: b.place, view: b.view, el, head, box, body: null, box0: null, resting: false, last: null, seen: 0, thing: null, was: '', scrolls: new Map(),
-      watch: new ResizeObserver(() => { if (!f.resting) { scrolled(f); call(f, 'resize', { w: box.clientWidth, h: box.clientHeight }); } }) };
+    /** @type {Frame} */ const f = { key: b.key, place: b.place, view: b.view, el, head, box, body: null, box0: null, resting: false, last: null, seen: 0, thing: null, owner: null, was: '', scrolls: new Map(),
+      watch: new ResizeObserver(() => { if (!f.resting) { scrolled(f); call(f, b => b.resize?.({ w: box.clientWidth, h: box.clientHeight })); } }) };
     el.addEventListener('focusin', (/** @type {Event} */ e) => { f.last = /** @type {HTMLElement} */ (e.target); });
     // Where a person scrolled to. A box that has become larger may not go as far: that is not a person's doing, and is not kept
     el.addEventListener('scroll', (/** @type {Event} */ e) => {
@@ -42,17 +54,17 @@ function createStage(root, o) {
   }
   /** @param {Frame} f */
   function begin(f) {
-    try { f.body = o.mount(f, kept.get(f.key)) || {}; } catch (e) {
+    try { f.body = o.mount(f, kept.get(f.key)); } catch (e) {
       o.fault(e, f);
       f.body = {};
       f.box.replaceChildren(h('div', { class: 'za-bad', role: 'alert' }, h('p', { text: o.words('broken') }), h('button', { type: 'button', class: 'za-b edged', text: o.words('again'), onclick: () => { f.box.replaceChildren(); begin(f); } })));
     }
     kept.delete(f.key);
     f.watch.observe(f.box);
-    if (f.body.tools && f.box0) dressed(f, f.box0);
+    if (f.body?.tools && f.box0) dressed(f, f.box0);
   }
-  /** @param {Frame} f @param {string} name @param {...any} a */
-  function call(f, name, ...a) { try { return f.body?.[name]?.(...a); } catch (e) { o.fault(e, f); } }
+  /** @template T @param {Frame} f @param {(body: Inside) => T} does @returns {T | undefined} */
+  function call(f, does) { try { return f.body ? does(f.body) : undefined; } catch (e) { o.fault(e, f); return undefined; } }
   /** @param {Frame} f */
   function scrolled(f) {
     for (const [e, [x, y]] of f.scrolls) {
@@ -63,7 +75,7 @@ function createStage(root, o) {
   }
   /** what its next `mount` is given. It is data, and nothing that holds on to the page @param {Frame} f */
   function keeps(f) {
-    const k = call(f, 'keep');
+    const k = call(f, b => b.keep?.());
     if (k === undefined) return;
     try { kept.set(f.key, plain(k, 'what keep() gives')); } catch (e) { o.fault(e, f); }
   }
@@ -72,7 +84,7 @@ function createStage(root, o) {
     if (keep) keeps(f); else kept.delete(f.key);
     f.watch.disconnect();
     if (grows.delete(f)) under(f, false);
-    call(f, 'close');
+    call(f, b => b.close?.());
     f.el.remove();
     frames.delete(f.key);
   }
@@ -84,7 +96,7 @@ function createStage(root, o) {
   function dressed(f, b) {
     const id = b.place, small = narrow && b.layer, holds = id === null ? [] : o.holds(id), tabs = b.tabs.length > 1 ? b.tabs : [];
     const tools = f.body?.tools || null;
-    if (tools) tools.dataset.key = 'tools';
+    if (tools) tools.dataset['key'] = 'tools';
     const key = JSON.stringify([!!tools, b.head, b.tabs, b.of, b.of !== null && o.title(b.of), small, holds, b.layer, id !== null && o.returns(id), id !== null && o.title(id)]);
     if (key === f.was) return;
     f.was = key;
@@ -98,7 +110,7 @@ function createStage(root, o) {
       if (id !== null) f.el.setAttribute('aria-label', o.title(id));
       return;
     }
-    const had = f.head.contains(document.activeElement) ? /** @type {HTMLElement} */ (document.activeElement).dataset.key : null;
+    const had = f.head.contains(document.activeElement) ? /** @type {HTMLElement} */ (document.activeElement).dataset['key'] : null;
     const name = o.title(id), closes = b.layer || tabs.some(t => t.how === 'front') || o.returns(id) !== '';
     const title = h('h2', { id: uniqueId(), tabindex: -1, 'data-key': 'title', text: name });
     const pick = (/** @type {string} */ t) => {
@@ -111,18 +123,18 @@ function createStage(root, o) {
       f.box.setAttribute('role', 'tabpanel');
       f.box.setAttribute('aria-labelledby', selected);
     }
-    const list = tabs.length ? h('div', { class: 'za-tabs', 'data-key': 'tabs', role: 'tablist', 'aria-label': o.words(tabs[0].how === 'front' ? 'open' : 'parts') }, tabs.map(t => h('button', {
+    const list = tabs.length ? h('div', { class: 'za-tabs', 'data-key': 'tabs', role: 'tablist', 'aria-label': o.words(tabs[0]?.how === 'front' ? 'open' : 'parts') }, tabs.map(t => h('button', {
       type: 'button', role: 'tab', id: t.on ? selected : null,
       'aria-controls': f.box.id, 'aria-selected': t.on, tabindex: t.on ? 0 : -1, 'data-key': 'tab ' + t.id, text: t.name,
       onclick: () => pick(t.id) }))) : null;
     list?.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
-      const tabs = f.box0?.tabs || [], i = tabs.findIndex(t => t.on), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (n === undefined) return;
-      const t = tabs[(n + tabs.length) % tabs.length];
+      const tabs = f.box0?.tabs || [], i = tabs.findIndex(t => t.on), n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : undefined;
+      const t = n === undefined ? undefined : tabs[(n + tabs.length) % tabs.length];
+      if (!t) return;
       e.preventDefault();
       pick(t.id);
       // (it may be another place's head that is seen now)
-      const next = [...root.querySelectorAll('.za-f:not(.rest) [role=tab][aria-selected=true]')].find(q => /** @type {HTMLElement} */ (q).dataset.key === 'tab ' + t.id);
+      const next = [...root.querySelectorAll('.za-f:not(.rest) [role=tab][aria-selected=true]')].find(q => /** @type {HTMLElement} */ (q).dataset['key'] === 'tab ' + t.id);
       if (next instanceof HTMLElement) next.focus();
     });
     const shut = (/** @type {boolean} */ back) => h('button', { type: 'button', class: 'za-b sq', 'data-key': 'close', 'aria-label': back ? o.words('backTo', o.returns(id) || o.words('all')) : o.words('closeIt', name), title: back ? null : o.words('close'), onclick: () => o.close(id) }, sign(back ? SIGNS.back : SIGNS.close));
@@ -132,7 +144,7 @@ function createStage(root, o) {
     const whole = b.of === null ? null : h('b', { class: 'za-of', 'data-key': 'of', text: o.title(b.of) });
     renew(f.head, [small && closes ? shut(true) : null, title, whole, list, holds.length ? h('span', { class: 'held', 'data-key': 'held', text: o.words('unsaved') }) : null, h('span', { class: 'za-gap', 'data-key': 'gap' }), tools, !small && closes ? shut(false) : null].filter(q => q !== null));
     f.el.setAttribute('aria-labelledby', title.id);
-    if (had && !f.head.contains(document.activeElement)) { const e = [...f.head.querySelectorAll('[data-key]')].find(q => /** @type {HTMLElement} */ (q).dataset.key === had); if (e instanceof HTMLElement) e.focus(); }
+    if (had && !f.head.contains(document.activeElement)) { const e = [...f.head.querySelectorAll('[data-key]')].find(q => /** @type {HTMLElement} */ (q).dataset['key'] === had); if (e instanceof HTMLElement) e.focus(); }
   }
 
   /** @param {Map<string, HTMLElement>} have @param {string} key @param {() => HTMLElement} build */
@@ -141,27 +153,27 @@ function createStage(root, o) {
   const rid = (have, want) => { for (const [k, e] of have) if (!want.has(k)) { e.remove(); have.delete(k); } };
 
   /** Puts everything where it belongs. closed: the places that were closed since
-   * @param {any} r @param {readonly string[]} closed @param {boolean} asked whether a question is over it all */
+   * @param {Laid} r @param {readonly string[]} closed @param {boolean} asked whether a question is over it all */
   function place(r, closed, asked) {
     ++turn;
     narrow = r.w / r.type < 600;
-    const now = new Set(r.boxes.map((/** @type {Box} */ b) => b.key)), modal = r.boxes.find((/** @type {Box} */ b) => b.key === r.modal);
+    const now = new Set(r.boxes.map(b => b.key)), modal = r.boxes.find(b => b.key === r.modal);
     // (one that was put away before and is closed now begins anew the next time)
     for (const p of closed) kept.delete('place ' + p);
     // (what is still there gives its room up first)
     for (const f of [...frames.values()]) if (!now.has(f.key)) { if (f.place !== null && closed.includes(f.place)) away(f, false); else rest(f, true); }
-    for (const b of /** @type {Box[]} */ (r.boxes)) {
+    for (const b of r.boxes) {
       const old = frames.get(b.key), f = old || make(b), s = f.el.style;
       const was = f.box0;
       s.transform = `translate(${b.x}px,${b.y}px)`;
       s.width = b.w + 'px';
       s.height = b.h + 'px';
       s.zIndex = String(b.z);
-      f.el.dataset.in = b.in;
-      if (b.from) f.el.dataset.from = b.from; else delete f.el.dataset.from;
+      f.el.dataset['in'] = b.in;
+      if (b.from) f.el.dataset['from'] = b.from; else delete f.el.dataset['from'];
       f.el.classList.toggle('framed', b.framed);
       f.el.classList.toggle('edge-l', b.x > 0 && !b.framed);
-      f.el.classList.toggle('edge-t', b.in === 'drawer' || b.layer && !b.framed && r.boxes.some((/** @type {Box} */ q) => q !== b && q.in === b.in && q.y + q.h === b.y));
+      f.el.classList.toggle('edge-t', b.in === 'drawer' || b.layer && !b.framed && r.boxes.some(q => q !== b && q.in === b.in && q.y + q.h === b.y));
       f.el.setAttribute('role', b.modal ? 'dialog' : 'region');
       if (b.modal) f.el.setAttribute('aria-modal', 'true'); else f.el.removeAttribute('aria-modal');
       if (b.view) f.el.setAttribute('aria-label', o.words('view.' + b.view));
@@ -179,13 +191,13 @@ function createStage(root, o) {
       else if (!old && b.layer && o.motion() > 0) f.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 * o.motion() });
     }
     for (const s of r.shades) {
-      const e = once(shades, String(s.z), () => h('div', { class: 'za-shade', 'aria-hidden': 'true', onclick: () => e.dataset.close ? o.close(e.dataset.close) : e.dispatchEvent(new CustomEvent('za-peek', { bubbles: true })) }));
+      const e = once(shades, String(s.z), () => h('div', { class: 'za-shade', 'aria-hidden': 'true', onclick: () => e.dataset['close'] ? o.close(e.dataset['close']) : e.dispatchEvent(new CustomEvent('za-peek', { bubbles: true })) }));
       Object.assign(e.style, { left: s.x + 'px', top: s.y + 'px', width: s.w + 'px', height: s.h + 'px', zIndex: String(s.z) });
-      e.dataset.close = s.close;
+      e.dataset['close'] = s.close;
     }
-    rid(shades, new Set(r.shades.map((/** @type {any} */ s) => String(s.z))));
+    rid(shades, new Set(r.shades.map(s => String(s.z))));
     for (const g of r.grips) grip(g, asked || !!modal);
-    rid(grips, new Set(r.grips.map((/** @type {any} */ g) => g.region)));
+    rid(grips, new Set(r.grips.map(g => g.region)));
     // the oldest that rest are put away
     const l = [...frames.values()].filter(f => f.resting && f.place !== null && !lives(f)).sort((a, b) => a.seen - b.seen);
     const all = [...frames.values()].filter(f => f.resting && f.place !== null).length;
@@ -200,7 +212,7 @@ function createStage(root, o) {
     for (const q of frames.values()) if (q.view !== null && q !== f) {
       const seen = on && (q.box0?.in === f.box0?.in || q.view === 'map' && f.box0?.from === 'place') && (q.box0?.z ?? 0) < (f.box0?.z ?? 0);
       q.el.classList.toggle('under', seen);
-      if (q.resting) call(q, seen ? 'wake' : 'rest');
+      if (q.resting) call(q, b => seen ? b.wake?.() : b.rest?.());
     }
   }
   /** out of where it is on the map @param {Frame} f @param {Box} b */
@@ -224,15 +236,16 @@ function createStage(root, o) {
     f.resting = on;
     f.el.classList.toggle('rest', on);
     f.el.inert = on;
-    call(f, on ? 'rest' : 'wake');
+    call(f, b => on ? b.rest?.() : b.wake?.());
     if (!on) scrolled(f);
   }
-  /** @param {any} g @param {boolean} off */
+  /** @param {Grip} g @param {boolean} off */
   function grip(g, off) {
+    pulls.set(g.region, g);
     const e = once(grips, g.region, () => {
       const q = h('div', { class: 'za-grip ' + (g.wide ? 'wide' : 'tall'), role: 'separator', tabindex: 0, 'aria-orientation': g.wide ? 'vertical' : 'horizontal', 'aria-label': o.words('size') });
       let from = 0, px = 0;
-      const at = (/** @type {PointerEvent} */ v) => (now().wide ? v.clientX : v.clientY), now = () => /** @type {any} */ (q).grip;
+      const at = (/** @type {PointerEvent} */ v) => (now().wide ? v.clientX : v.clientY), now = () => /** @type {Grip} */ (pulls.get(g.region));
       q.addEventListener('pointerdown', (/** @type {PointerEvent} */ v) => { q.setPointerCapture(v.pointerId); from = at(v); px = now().px; v.preventDefault(); });
       q.addEventListener('pointermove', (/** @type {PointerEvent} */ v) => { if (q.hasPointerCapture(v.pointerId)) o.size(g.region, px + (at(v) - from) * (now().end ? -1 : 1) / now().type); });
       q.addEventListener('keydown', (/** @type {KeyboardEvent} */ v) => {
@@ -241,7 +254,6 @@ function createStage(root, o) {
       });
       return q;
     });
-    /** @type {any} */ (e).grip = g;
     e.inert = off;
     const frame = [...frames.values()].find(f => f.box0?.in === g.region && !f.resting);
     if (frame) e.setAttribute('aria-controls', frame.el.id ||= uniqueId());
@@ -268,7 +280,7 @@ function createStage(root, o) {
      * @param {boolean} [came] what is in it has just come: then its head is not enough */
     focus(f, touch, came = false) {
       const last = f.last;
-      if (last?.isConnected && f.el.contains(last) && last.getClientRects().length && !(/** @type {any} */ (last).disabled)) last.focus({ preventScroll: true });
+      if (last?.isConnected && f.el.contains(last) && last.getClientRects().length && !(/** @type {{ disabled?: boolean }} */ (last).disabled)) last.focus({ preventScroll: true });
       if ((came ? f.box : f.el).contains(document.activeElement)) return;
       const e = f.box.querySelector('[data-focus]') || (touch ? null : stops(f.box)[0]) || f.head.querySelector('[aria-selected=true]')
         || (f.box0?.head && f.head.querySelector('h2')) || f.box;
@@ -278,13 +290,13 @@ function createStage(root, o) {
     /** the regions that F6 goes round */
     round: () => shown.map(b => /** @type {Frame} */ (frames.get(b.key))).filter(f => !f.resting && !f.el.inert),
     /** things have other facts */
-    changed(/** @type {(id: string) => any} */ thing) {
+    changed(/** @type {(id: string) => Thing | null} */ thing) {
       for (const f of frames.values()) {
-        if (f.place === null) { call(f, 'update'); continue; }
+        if (f.place === null) { call(f, b => /** @type {View} */ (b).update?.()); continue; }
         const t = thing(f.place);
         if (!t || t === f.thing) continue;
         f.thing = t;
-        call(f, 'update', t);
+        call(f, b => b.update?.(t));
         if (f.box0) dressed(f, f.box0);
       }
     },
@@ -294,11 +306,11 @@ function createStage(root, o) {
       const had = f.box.contains(document.activeElement);
       f.watch.unobserve(f.box);
       if (keep) keeps(f);
-      call(f, 'close');
+      call(f, b => b.close?.());
       f.box.replaceChildren();
       f.last = null;
       begin(f);
-      if (f.resting) call(f, 'rest');
+      if (f.resting) call(f, b => b.rest?.());
       return had;
     },
     /** the words have changed */

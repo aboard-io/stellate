@@ -736,30 +736,23 @@ The card has the S88VOX4 header and version number 5. The training script
 tools/vox2_train/retrain.sh runs train_vox_v5.py with five CMU ARCTIC speakers
 (bdl, slt, rms, clb and jmk). See the CMU notice in section 15.
 
-18. The learned instruments (ui/cards/ddsp-*.bin and ui/cards/player-*.bin)
---------------------------------------------------------------------------
-The bow, brass and wind players, DDSP GM and 16 DDSP family cards contain S88PNET1 weights.
-The trainer in tools/playernet_train/train_cards.mjs uses synthetic examples and an extractor
-that reads the sample library, FluidR3 GM card and VocalSet tables (sections 1–3 and 8).
-The repository has no complete training record for each shipped card.
+18. Neural 9 morph (ui/cards/neural9-morph.bin)
+--------------------------------------------------------------------------------
 
-19. Instrument recognition (ui/fit-guess-net.js)
-------------------------------------------------
-tools/fit/guess.mjs writes the recognition weights. tools/fit/guess_sources.mjs lists
-external recordings for training (LEARN) and evaluation (JUDGE) separately. The list
-does not specify a license for the weights or document rights for every recording.
+The morph card uses FluidR3 GM (Frank Wen, MIT, section 1) and choir spectra from VocalSet (section 8).
+The inventory, recording credits and train/test partitions are in tools/playernet_train/sources.json.
 
-20. Departure Mono (ui/fonts/DepartureMono-Regular.woff2)
+19. Departure Mono (ui/fonts/DepartureMono-Regular.woff2)
 ---------------------------------------------------------
 Copyright 2022–2024 Helena Zhang (helenazhang.com).
 SIL Open Font License 1.1. See ui/fonts/DepartureMono-OFL.txt for the full notice.
 
-21. The grand piano case (ui/table/things/piano/case.bin)
+20. The grand piano case (ui/table/things/piano/case.bin)
 ---------------------------------------------------------
 Grab3D, "Grand piano" (grab3d.com), CC0 1.0. tools/piano_case.py adapts the model to
 concert grand dimensions. See docs/TABLE-MODELS.md for the changes.
 
-22. Piano practice (ui/notebook/midi)
+21. Piano practice (ui/notebook/midi)
 --------------------------------------
 Charles-Louis Hanon, The Virtuoso Pianist, exercises 21–60 (G. Schirmer, 1900).
 RANOTE (ZZXXCCVV) entered the score. Opuslin supplies the MusicXML under CC BY 4.0.
@@ -853,7 +846,7 @@ The editions that ask for a credit:
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=494
 - Au clair de la lune (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml
-- Frere Jacques (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+- Frère Jacques (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/frere-jacques-repeats.musicxml
 - Happy Birthday (Mildred J. Hill). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/happy-birthday.musicxml
@@ -881,19 +874,19 @@ The editions that ask for a credit:
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/alouette-beginner.musicxml
 - Amazing Grace (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/amazing-grace.musicxml
-- Annchen von Tharau (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-629. CC BY 4.0 (Mutopia Project).
+- Annie of Tharau (Ännchen von Tharau) (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-629. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=629
-- Heidenroslein (Heinrich Werner). Klaus Rettinghaus, Mutopia-2014/03/23-731. CC BY 4.0 (Mutopia Project).
+- Wild Rose (Heidenröslein) (Heinrich Werner). Klaus Rettinghaus, Mutopia-2014/03/23-731. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=731
-- In der Ferne (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/23-732. CC BY 4.0 (Mutopia Project).
+- Far Away (In der Ferne) (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/23-732. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732
 - Norwegian Halling (Traditional). Helge Hafting, Mutopia-2013/12/07-1889. CC BY-SA 3.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1889
-- Norwegian Bruralaat (Traditional). Helge Hafting, Mutopia-2013/12/14-1890. CC BY-SA 3.0 (Mutopia Project).
+- Norwegian Bridal Tune (Norwegian Bruralaat) (Traditional). Helge Hafting, Mutopia-2013/12/14-1890. CC BY-SA 3.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1890
 - Oh! Susanna (Stephen Foster). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/oh-susanna.musicxml
-- Untreue (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-622. CC BY 4.0 (Mutopia Project).
+- Unfaithfulness (Untreue) (Friedrich Silcher). Klaus Rettinghaus, Mutopia-2014/03/21-622. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=622
 - When the Saints Go Marching In (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/when-the-saints.musicxml
@@ -901,13 +894,13 @@ The editions that ask for a credit:
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/yankee-doodle-beginner.musicxml
 - Deck the Halls (Traditional). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/deck-the-halls-whole.musicxml
-- Des Kindleins Wiegenlied (Traditional). Klaus Rettinghaus, Mutopia-2014/03/23-1710. CC BY 4.0 (Mutopia Project).
+- The Child's Lullaby (Des Kindleins Wiegenlied) (Traditional). Klaus Rettinghaus, Mutopia-2014/03/23-1710. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1710
 - Jingle Bells (James Lord Pierpont). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/jingle-bells.musicxml
-- Vom Himmel hoch, da komm ich her (Martin Luther). Klaus Rettinghaus, Mutopia-2014/03/21-630. CC BY 4.0 (Mutopia Project).
+- From Heaven Above to Earth I Come (Vom Himmel hoch, da komm ich her) (Martin Luther). Klaus Rettinghaus, Mutopia-2014/03/21-630. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630
-- Wiegenlied der Hirten (Traditional). Klaus Rettinghaus, Mutopia-2014/03/21-632. CC BY 4.0 (Mutopia Project).
+- The Shepherds' Lullaby (Wiegenlied der Hirten) (Traditional). Klaus Rettinghaus, Mutopia-2014/03/21-632. CC BY 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=632
 - Ode to Joy, easy (Ludwig van Beethoven). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/ode-to-joy-theme.musicxml
@@ -921,7 +914,7 @@ The editions that ask for a credit:
   https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/spring.musicxml
 - Minuet BWV Anh. 114, easy (Christian Petzold). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/minuet-in-g-easy.musicxml
-- Fur Elise, easy (Ludwig van Beethoven). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
+- Für Elise, easy (Ludwig van Beethoven). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/fur-elise-easy.musicxml
 - The Entertainer, easy (Scott Joplin). Learn To Play contributors. CC BY-SA 4.0 (Learn To Play).
   https://gitlab.com/matt-pakulski/learn-to-play/scores/piano/-/blob/c2671e3ecf5dc2c4a22197f43d3c74547deb5437/scores/the-entertainer-easy.musicxml
@@ -931,21 +924,21 @@ The editions that ask for a credit:
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 3: Air from Atalanta (George Frideric Handel). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
-- Lesson 7: Gavotta in C major (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+- Lesson 7: Gavotte in C major (Gavotta in C major) (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 8: Air from Judas Maccabaeus (George Frideric Handel). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 9: March from Judas Maccabaeus (George Frideric Handel). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
-- Lesson 10: Sarabanda in F major (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+- Lesson 10: Sarabande in F major (Sarabanda in F major) (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 12: Arietta (Wolfgang Amadeus Mozart). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 13: Minuet in F major (Wolfgang Amadeus Mozart). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
-- Lesson 18: Ah! vous dirai-je, maman (Traditional). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+- Lesson 18: Ah, Mother, Shall I Tell You? (Ah! vous dirai-je, maman) (Traditional). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
-- Lesson 19: Triste raison (Traditional). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+- Lesson 19: Sad Reason (Triste raison) (Traditional). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 20: Fal, lal, la (Stephen Storace). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
@@ -955,7 +948,7 @@ The editions that ask for a credit:
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 32: Minuet in B flat major (Wolfgang Amadeus Mozart). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
-- Lesson 36: Gavotta in D major (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
+- Lesson 36: Gavotte in D major (Gavotta in D major) (Arcangelo Corelli). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
 - Lesson 48: Minuet in E major (Johann Sebastian Bach). Javier Ruiz-Alma, Mutopia-2014/02/18-1938. CC BY-SA 4.0 (Mutopia Project).
   https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938
@@ -1245,3 +1238,27 @@ The editions that ask for a credit:
   https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-001.krn
 - Nocturne in A flat major, Op. 32 No. 2 (Frédéric Chopin). Andrzej Kubiczek. CC BY 4.0 (The Fryderyk Chopin Institute).
   https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-002.krn
+
+Recording picker
+
+The picker uses averaged measurements of study notes from these collections.
+The measurements are interpolated and quantized. No audio is included in the profiles.
+
+Salamander Grand Piano V3, Alexander Holm (CC BY 3.0)
+  https://github.com/sfzinstruments/SalamanderGrandPiano
+Greg Sullivan, CP80, Wurlitzer EP200 and Pianet T, converted by kinwie (CC BY 3.0)
+  https://github.com/sfzinstruments/GregSullivan.E-Pianos
+jRhodes3d, Jeffrey Learman (CC BY 4.0)
+  https://github.com/sfzinstruments/jlearman.jRhodes3d
+TinySOL, Ircam (CC BY 4.0)
+  https://zenodo.org/records/3685367
+EGFxSet, Hegel Pedroza, Gerardo Meza and Iran R. Roman (CC BY 4.0)
+  https://zenodo.org/records/7044411
+MTG Solo Saxophones, Music Technology Group, converted by kinwie (CC BY 4.0)
+  https://github.com/sfzinstruments/MTG.SoloSax
+D. Smolken, Double Bass (CC0 1.0)
+  https://github.com/sfzinstruments/dsmolken.double-bass
+MTG source packs at https://freesound.org/people/MTG/packs/ include 20251, 20239, 20247 and 20253.
+CC BY 3.0    https://creativecommons.org/licenses/by/3.0/
+CC BY 4.0    https://creativecommons.org/licenses/by/4.0/
+CC0 1.0      https://creativecommons.org/publicdomain/zero/1.0/

@@ -122,7 +122,7 @@ r&b = rnb, r and b
 christmas = xmas, holiday, navidad, noel, weihnachten
 wedding, waltz, ballad = romantic, love, amor, amour, liebe
 `;
-const fold = s => { const t = String(s).toLowerCase(); return /[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss') : t; };
+const fold = s => { const t = String(s).toLowerCase(); return /[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/ß/g, 'ss') : t; };
 const split = s => s.split(',').map(x => x.trim()).filter(Boolean);
 /** what is typed, and the terms it may stand for @type {Map<string, string[]>} */
 const table = new Map();

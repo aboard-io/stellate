@@ -3,7 +3,6 @@
   "title": "Cello",
   "sentence": "The bow again, on longer strings and a box deep enough to speak in a man's voice.",
   "sound": "patches:cello-model",
-  "also": ["models:cello", "models:cello-fitted"],
   "chain": {
     "makes": "Rosined hair catches a thick string and lets it slip, with more weight than a violin takes.",
     "shapes": "A deep body on a spike. It rings strongly at about the pitch of its second string.",

@@ -11,7 +11,7 @@ import numpy as np
 import scipy.fft as sfft
 from scipy.signal import butter, sosfilt, sosfiltfilt
 import lab
-from refs import REF, SR, ROOT, load, onset, clean
+from refs import reference_root, SR, ROOT, load, onset, clean
 from skins import SKIN
 
 NMODE, NBAND, NSTROKE = 64, 16, 3
@@ -32,7 +32,7 @@ def strokes(S):
     out = []
     n = len(S['strokes'])
     for si, (pat, rx) in enumerate(S['strokes']):
-        fs = sorted({f for p in pat.split('|') for f in glob.glob(os.path.join(REF, 'drums', p), recursive=True)})
+        fs = sorted({f for p in pat.split('|') for f in glob.glob(os.path.join(reference_root(), 'drums', p), recursive=True)})
         lay = []
         for f in fs:
             m = re.search(rx, os.path.basename(f)) if rx else None

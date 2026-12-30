@@ -10,6 +10,7 @@ const K = w.S88Chalk;
 const Cells = w.S88Cells;
 const Schema = w.S88Schema;
 
+/** @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1 */
 const slope = (x0, y0, x1, y1, p = 96, k = 0) =>
   K.stroke(k, Array.from({ length: 32 }, (_, i) => [x0 + (x1 - x0) * i / 31, y0 + (y1 - y0) * i / 31, p]));
 
@@ -62,9 +63,9 @@ test('canvas can grab, move, and erase existing Arrange/Room pattern notes direc
   Doc.redo();
 
   // Erase the Arrange note using Canvas Rubber
-  const rRub = await m.did('chalk.rub', { t, path: [[4.5, 6400]], wide: 1, high: 120 });
+  const rRub = await m.did('chalk.rub', { t, path: [[4.5, 6400]], wide: 1, high: 120, whole:true });
   assert(rRub.ok, rRub.why);
-  assert.equal(clipNotes(t).filter(q => q.n === 64).length, 0, 'rubber erased pattern note directly');
+  assert.equal(clipNotes(t).filter(q => q.n === 64 && q.at===4).length, 0, 'rubber erased pattern note directly');
   Doc.undo();
   assert(clipNotes(t).some(q => q.n === 64), 'undo restored erased pattern note');
 });
@@ -77,6 +78,7 @@ test('chalk.slice cuts a line into grid notes by key and scale, supports triplet
   await m.did('track.lock', { t, to: 'key', pull: 100, grid: 2, time: 0 });
   await m.did('chalk.set', { t, how: 'slide' });
 
+  await m.did('chalk.layer',{t,mono:false});
   // Draw two lines: line 0 rises C4 -> C5 over 1 bar (0..16), line 1 sits high at 8400 (0..8)
   const line0 = slope(0, 6000, 16, 7200);
   const line1 = slope(0, 8400, 8, 8400);
@@ -98,7 +100,7 @@ test('chalk.slice cuts a line into grid notes by key and scale, supports triplet
 
   // Verify every sliced note pitch belongs to C major scale (0,2,4,5,7,9,11)
   const cMajor = new Set([0, 2, 4, 5, 7, 9, 11]);
-  const arrNotes = clipNotes(t).filter(q => q.ink === 1);
+  const arrNotes = clipNotes(t).filter(q => sliced.some((/** @type {{ id: number }} */ piece)=>piece.id===q.ink));
   assert(arrNotes.length >= 8, 'sliced notes synced straight to Arrange');
   for (const q of sliced) {
     const midi = Math.round(q.m[1] / 100);
@@ -121,7 +123,9 @@ test('chalk.slice cuts a line into grid notes by key and scale, supports triplet
   assert.deepEqual(Schema.validate(M.song), []);
 
   // Triplet slicing: 1 bar (16 sixteenths) sliced on 1/8 triplets (4/3 sixteenths) -> 12 triplet notes!
-  const rTrip = await m.did('chalk.slice', { t, list: [0], triplets: true });
+  const restored = K.of(M.song.tracks[t]).strokes.findIndex((/** @type {{ m: number[] }} */ q)=>q.m.at(-3)===16*K.FINE);
+  assert(restored>=0);
+  const rTrip = await m.did('chalk.slice', { t, list: [restored], triplets: true });
   assert(rTrip.ok, rTrip.why);
   const tripNotes = K.of(M.song.tracks[t]).strokes.filter(q => q.sid);
   assert.equal(tripNotes.length, 12, '1 bar on 1/8 triplets yields 12 notes');

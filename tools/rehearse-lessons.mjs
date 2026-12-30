@@ -239,14 +239,16 @@ function makeStage(round = 1) {
   const help = createHelp(graph);
   const hand = createHand(graph);
   // Asking for hints can preview does(). Only the accepted command may touch the live studio.
+  /** @type {Record<string, string>} */
   const actions = {
     leave: 'studio.leave', step: 'lesson.step', stepNext: 'lesson.next', stepBack: 'lesson.back',
     acousticSet: 'acoustics.set', acousticModel: 'acoustics.model', acousticKeep: 'acoustics.keep',
     prodSet: 'prod.set', prodSolo: 'prod.solo', prodBypass: 'prod.bypass', prodMono: 'prod.mono',
   };
-  const run = async (cmd, args = {}) => {
+  const run = async (/** @type {string} */ cmd, args = {}) => {
     const res = graph.run('lessons:' + cmd, args);
     if (!res.ok) return res;
+    const id = actions[cmd];
     if (cmd === 'nextLesson' && SC.when('lesson.nextLesson')) {
       await SC.exec('lesson.nextLesson');
       await H.tick(3);
@@ -255,8 +257,7 @@ function makeStage(round = 1) {
       await SC.exec('studio.open', { name: graph.slices.lessons.lessonId });
       await H.tick(3);
       if (cmd === 'open' && SC.when('lesson.reset')) { await SC.exec('lesson.reset'); await H.tick(2); }
-    } else if (actions[cmd]) {
-      const id = actions[cmd];
+    } else if (id) {
       if (!SC.when(id, args)) throw Error(id + ' ' + SC.whyNot(id, args));
       await SC.exec(id, args);
       await H.tick(2);

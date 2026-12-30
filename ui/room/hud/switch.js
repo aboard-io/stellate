@@ -12,6 +12,11 @@ const BRASS = [0.84, 0.64, 0.30];
 const LAMP_OFF = [0.06, 0.055, 0.05];
 const SHADOW_COL = [0.014, 0.015, 0.018];
 
+/**
+ * @param {HudRect} rect
+ * @param {number} u
+ * @param {number} v
+ */
 function hit(rect, u, v) {
   return u >= rect.x && u <= rect.x + rect.w && v >= rect.y && v <= rect.y + rect.h;
 }
@@ -19,6 +24,12 @@ function hit(rect, u, v) {
 /**
  * Emit 3D parts for a tipping Bakelite studio toggle switch.
  * `opts.pos` is a spring value in 0..1 (0 = off/left, 1 = on/right).
+ * @param {HudEmitFn} emit
+ * @param {HudRect} rect
+ * @param {number} plateW
+ * @param {number} plateH
+ * @param {number} scale
+ * @param {HudSwitchEmitOpts} opts
  */
 function emit3d(emit, rect, plateW, plateH, scale, opts) {
   const pos = opts.pos ?? (opts.on ? 1 : 0);
@@ -57,7 +68,13 @@ function emit3d(emit, rect, plateW, plateH, scale, opts) {
   }, pos > 0.5 ? 1.1 : 0);
 }
 
-/** Paint the screen-printed switch name and ON/OFF readout in 1:1 logical pixels. */
+/**
+ * Paint the screen-printed switch name and ON/OFF readout in 1:1 logical pixels.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HudRect} rect
+ * @param {HudPalette} pal
+ * @param {HudSwitchLabelOpts} opts
+ */
 function paintLabel(ctx, rect, pal, opts) {
   const L = root.S88HudLabel;
   const x = rect.x;

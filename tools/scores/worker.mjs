@@ -245,7 +245,6 @@ export async function convertOne(job) {
       lossReason,
       instruments: instrumentsOf(song),
       tune: tune.tune,
-      tuneToks: tune.tokens,
       tuneOpen: tune.open,
       tuneMid: tune.mid,
       spl,

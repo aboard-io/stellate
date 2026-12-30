@@ -1749,7 +1749,7 @@ See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sel.all`](cmd-select.md#sel
 ## roll.snap
 
 ```text
-roll.snap value=NUMBER
+roll.snap value=NUMBER [rhythm=TRUE]
 ```
 
 Sets the grid that drawing and moving keep to, in steps.
@@ -1759,6 +1759,7 @@ Table: Arguments of roll.snap
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes | 0 to 64 |  | The grid in steps. 0 turns it off. |
+| `rhythm` | true or false | No |  |  | Use the rhythm chosen with chalk.rhythm on this track. |
 
 Changes: the note editor, not the song.
 

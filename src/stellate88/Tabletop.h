@@ -33,6 +33,7 @@ constexpr int MOST_ALSO = 2048;
 struct Spec {
     int things = 0;                  // the highest slot there is, and one
     Put put[MOST_THINGS];
+    bool track[MOST_THINGS] = {}, direct = false;
     float raw[MOST_THINGS][MOST_DIALS] = {}; // the dials, 0..100
     std::vector<String> strings;     // sound first, in the order they are played; belts after
     std::vector<Lane> lanes;         // one for a dial at the most

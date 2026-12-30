@@ -40,10 +40,11 @@ A.insOps = (s, a, fn) => {
     if (!next.length) delete list[k].inserts;
     return [O.set(['loss'], list)];
   }
-  if (a.g === -1) return [O.set(['mix'], { ...(s.mix || {}), inserts: fn((s.mix?.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))) })];
-  if (a.g != null) return busOps(s, a.g, x => { x.inserts = fn((x.inserts || []).map((/** @type {Insert} */ q) => Object.assign({}, q))); });
+  const change = (/** @type {{ inserts?: Insert[]; joins?: LabJoin[] }} */ x) => M.gridOf(x, fn((x.inserts || []).map((/** @type {Insert} */ q) => ({...q}))));
+  if (a.g === -1) return [O.set(['mix'], { ...s.mix, ...change(s.mix || {}) })];
+  if (a.g != null) return busOps(s, a.g, x => { Object.assign(x, change(x)); });
   const t = /** @type {number} */ (a.t); // (a pad's or a track's)
-  if (a.pad != null) return padOps(s, t, a.pad, st => { st.inserts = fn(A.insList(s, a).map(q => Object.assign({}, q))); });
+  if (a.pad != null) return padOps(s, t, a.pad, st => { Object.assign(st, change(st)); });
   return A.insertOps(t, fn, s);
 };
 /** a bus's name as it was made (none given) @param {string} name @param {number} g */
@@ -109,13 +110,11 @@ A.remapInserts = (s, change) => {
   });
   return ops;
 };
-const machines = (/** @type {Song} */ s, /** @type {(a:any)=>any} */ move) =>
-  /** @type {any} */ (window).S88Tabletop?.stands?.followLabs(s,move) || [];
 A.remapKeys = (s, map) => A.remapInserts(s, x => {
   if (!(x.key >= 0)) return x;
   const k = map(x.key);
   return k === x.key ? x : { ...x, key: k, ...(k < 0 ? { keyPad: -1 } : {}) };
-}).concat(machines(s,a => a.t == null ? a : { ...a,t:map(a.t) }));
+});
 // ---- A/B (section 35): two mixes, swapped with one undo step. What a mix is: every strip (level, pan, sends and
 // their PRE, the output, the polarity, mute and solo, EQ, inserts; each pad's strip), the buses, the
 // master section, the master level. The notes, the sounds and the arrangement are not in it.
@@ -263,7 +262,7 @@ A.EQ_BANDS = EQ_BANDS;
 const ALL_BANDS = EQ_BANDS.concat([['lowF', 'LF', 'LOW FREQ'], ['midQ', 'MQ', 'MID WIDTH'], ['highF', 'HF', 'HIGH FREQ'], ['mid2', 'M2', 'EQ MID 2'], ['mid2F', 'M2F', 'MID 2 FREQ'], ['mid2Q', 'M2Q', 'MID 2 WIDTH'], ['top', 'HC', 'HIGH CUT']]);
 const eqSet = (/** @type {EqSettings | null | undefined} */ eq, /** @type {string} */ band, /** @type {number | string} */ v) => Object.assign({}, EQ_DEF(), eq || {}, { [band]: clamp(Math.round(+v * 10) / 10, 0, 127) });
 // where a strip may go: each bus, and after the last a new one (HIG 11: it is made and the strip sent to it, one undo step)
-const busChoices = (/** @type {any[]} */ gs) => gs.map(g => /** @type {string} */ (g.name)).concat(gs.length < M.MAX_BUSES ? ['A NEW BUS'] : []);
+const busChoices = (/** @type {Bus[]} */ gs) => gs.map(g => /** @type {string} */ (g.name)).concat(gs.length < M.MAX_BUSES ? ['A NEW BUS'] : []);
 // (a number past the new one makes each bus up to it)
 /** @type {(c: any, a: any) => Op[]} */
 const newBus = (c, a) => { const gs = buses(c.s).slice(), to = Math.min(a.value, M.MAX_BUSES); if (!(to > gs.length)) return []; while (gs.length < to) gs.push(M.newBus(gs.length)); return [O.set(['buses'], gs)]; };
@@ -287,17 +286,12 @@ A.sentTo = (s, t, o, level) => {
   const type = o.type || (o.preset && o.preset.type), list = buses(s), had = list.findIndex(b => ((b.inserts || [])[0] || {}).type === type), k = had >= 0 ? had : list.length;
   if (k >= M.MAX_BUSES) return [];
   const sends = Array.from({ length: Math.max(k + 1, (s.tracks[t].sends || []).length) }, (_, i) => (s.tracks[t].sends || [])[i] || 0); if (!sends[k]) sends[k] = level;
-  return [...(had >= 0 ? o.preset ? [O.set(['buses', k, 'inserts', 0], A.busWith(s, o).inserts[0])] : [] : [O.set(['buses'], list.concat([A.busWith(s, o)]))]), O.set(['tracks', t, 'sends'], sends)];
+  return [...(had >= 0 ? o.preset ? [O.set(['buses', k, 'inserts', 0], A.busWith(s, o).inserts?.[0])] : [] : [O.set(['buses'], list.concat([A.busWith(s, o)]))]), O.set(['tracks', t, 'sends'], sends)];
 };
 /** ops for buses in a new order, or fewer: what plays into one, sends to it, moves its settings or a send to it goes with it. map: where
  * each bus is now (-1: gone) @param {Song} s @param {any[]} next @param {(g: number) => number} map @returns {Op[]} */
 A.busesWent = (s, next, map) => { const at = (/** @type {number} */ g) => g < buses(s).length ? map(g) : -1;
   const ops = window.S88SendsToBuses.follow(s, next, map).concat(knobsWent(['midiKnobs'], /** @type {any} */ (s).midiKnobs, at), s.tracks.flatMap((tr, t) => knobsWent(['tracks', t, 'midiKnobs'], /** @type {any} */ (tr).midiKnobs, at)));
-  ops.push(...machines(s,a => {
-    if (!(a.g >= 0)) return a;
-    const g = map(a.g);
-    return g < 0 ? null : { ...a,g };
-  }));
   busMoves.set(ops[0], at);
   return ops; };
 /** the settings that follow a MIDI controller name a bus by its place, in the bus's own settings and in every send to it (a pad's too)

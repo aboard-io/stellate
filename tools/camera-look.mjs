@@ -12,7 +12,7 @@ import { chromium, root, serve } from '../tests/browser/site.mjs';
 
 const args = process.argv.slice(2), cost = args.includes('--cost'), files = args.filter(a => a[0] !== '-'), ui = resolve(process.env.UI || join(root, 'ui')), out = resolve(process.env.OUT || join(root, 'build/look'));
 const SIZES = { desk: process.env.QUICK ? [720, 450] : [1440, 900], phone: [390, 844], film: process.env.QUICK ? [640, 360] : [1280, 720] }, dpr = process.env.FINE ? 2 : 1;
-const SCRIPTS = ['lib/l10n/index.js', 'os/core/tape-path.js', 'os/core/tape-heads.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'room/camera.js', 'room/camera-gl.js', 'table/stand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/throw-hand.js'];
+const SCRIPTS = ['lib/l10n/index.js', 'os/core/tape-path.js', 'os/core/tape-heads.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'room/camera.js', 'room/camera-gl.js', 'table/stand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/figures.js', 'table/piano-life.js', 'table/throw-hand.js'];
 await mkdir(out, { recursive: true });
 const site = await serve(ui), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 

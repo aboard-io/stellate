@@ -5,43 +5,55 @@ import * as palette from './marks.js';
 import * as Rich from './rich.js';
 import * as Talk from './talk.js';
 import * as TalkView from './talk-view.js';
-/** @typedef {import('./index').Note} Note */
-/** @typedef {import('./index').Doing} Doing */
+/** @typedef {import('./index.js').Note} Note */
+/** @typedef {import('./index.js').Doing} Doing */
 /** @typedef {Doing | {id:string, at:number, who:''}} Work */
-/** @typedef {import('./index').Person} Person */
-/** @typedef {import('./index').Presence} Presence */
-/** @typedef {import('./index').Content} Content */
-/** @typedef {{id:string, quote?:string, block?:number, offset?:number, locked?:string}} Place */
+/** @typedef {import('./index.js').Person} Person */
+/** @typedef {import('./index.js').Presence} Presence */
+/** @typedef {import('./index.js').Content} Content */
+/** @typedef {{id:string, quote?:string, block?:number, offset?:number, locked?:string|undefined}} Place */
 /** @typedef {{id:string, by:string, text:string, refs?:string[], created_at:string}} Message */
 /** @typedef {'note'|'person'|'doing'|'changed'|'running'} Kind */
-/** @typedef {{id:string, kind:Kind, n:number, color:string, words:string, items:any[],
+/** @typedef {{id:string, kind:Kind, n:number, color:string, words:string, items:(Note|Doing)[],
  *   talk?:number, label?:string}} Mark */
-/** @typedef {{shown?:{id:string}[], ancestor?:(id:string)=>string|undefined,
+/** One place in what a sign says, and all of what it says
+ * @typedef {{id:string, name:string, who?:string, count?:string, words?:string, when?:string, lines?:string}} Said */
+/** @typedef {{title:string, total:string, groups:{who:string, when:string, places:Said[]}[]}} Summary */
+/** @typedef {{shown?:readonly {id:string}[], ancestor?:(id:string)=>string|undefined,
  *   quiet?:boolean, ground?:string, now?:number, type?:number}} View */
 /** @typedef {{notes:Note[], people:Person[], presence:Presence[],
  *   news:Doing[], me:string, talking?:Set<string>}} State */
-/** @typedef {import('./index').Source & Required<import('./index').MoreSource> &
- *   Record<string,any>} Live */
+/** @typedef {import('./index.js').Rect} Rect */
+/** A row of an outline, with what it is in @typedef {{id:string, path:{id:string}[]}} Row */
+/** What came while one was away @typedef {import('./source-http.js').News} News */
+/** What the page is told by, and tells @typedef {ReturnType<HttpSource['connectLive']>} Connection */
+/** @typedef {import('./source-http.js').HttpSource} HttpSource */
+/** A source with people on it (source-http.js)
+ * @typedef {import('./index.js').Source & Required<import('./index.js').MoreSource> & Pick<HttpSource, 'connectLive'
+ *   |'sendMessage'|'sendNote'|'resolveNote'|'reopenNote'|'messages'|'markSeen'|'unread'|'missed'>
+ *   & Partial<Pick<HttpSource, 'liveMode'|'changed'>>} Live */
 /** @typedef {{source:Live, me:string|Person, goTo:(id:string)=>unknown,
  *   placeOf:()=>Place|string, nameOf:(id:string)=>string, say:(text:string)=>void,
- *   parts?:Partial<Parts>}} Options */
+ *   parts?:Partial<Parts>|undefined}} Options */
 /** what the panel is made with. A test, or a page with no voices, says otherwise. talk: null for none
- * @typedef {{ rich: any, doc: any, talk: any, talkView: any }} Parts */
-const PARTS = /** @type {Parts} */ ({ rich: Rich, doc: Doc, talk: Talk, talkView: TalkView });
+ * @typedef {{ rich: Pick<typeof Rich, 'create'|'toHtml'|'reader'>, doc: Pick<typeof Doc, 'toHtml'>,
+ *   talk: Pick<typeof Talk, 'create'>|null, talkView: Pick<typeof TalkView, 'create'> }} Parts */
+/** @type {Parts} */
+const PARTS = { rich: Rich, doc: Doc, talk: Talk, talkView: TalkView };
 /** TinyLittleOffice's reader, once rich.js has brought it */
-const reader = () => /** @type {any} */ (globalThis).TLODoc;
+const reader = () => /** @type {{TLODoc?:Parameters<typeof Rich.toHtml>[1]}} */ (/** @type {object} */ (globalThis)).TLODoc;
 
 /** @param {Note[]} notes */
 function threads(notes) {
-  /** @type {Map<string,Note[]>} */
+  /** @type {Map<string,[Note, ...Note[]]>} */
   const groups = new Map();
   for (const note of notes) {
     if (note.deleted_at) continue;
     const id = note.thread_id || note.parent_id || note.id;
-    const group = groups.get(id) || [];
-    if (note.id === id) group.unshift(note);
+    const group = groups.get(id);
+    if (!group) groups.set(id, [note]);
+    else if (note.id === id) group.unshift(note);
     else group.push(note);
-    groups.set(id, group);
   }
   return Array.from(groups.values());
 }
@@ -62,14 +74,17 @@ const instructions = [
 /** @param {Note[]} notes @param {(id:string, from:number)=>Promise<Content|null>} content
  * @param {{on?:string,open?:boolean,json?:boolean}} [options] */
 async function exportNotes(notes, content, options = {}) {
+  /** @type {({id:string, file:string|null, lines:number[]|null, current:string|null} & Record<string,unknown>)[]} */
   const records = [];
   for (const thread of threads(notes)) {
-    const note = thread[0];
+    const [note] = thread;
     if (options.on && options.on !== note.on || options.open && note.resolved_at) continue;
     const file = /^(?:f|s|j):([^#]+)/.exec(note.on)?.[1] ?? null;
     let block = note.block ?? 0;
     const length = note.quote?.split('\n').length || 1;
+    /** @type {[number,number]|null} */
     let lines = null;
+    /** @type {string|null} */
     let current = null;
     if (file) {
       try {
@@ -161,6 +176,7 @@ function workDetail(d) {
 
 /** @template {Work} T @param {T[]} news */
 function recent(news) {
+  /** @type {Set<string>} */
   const seen = new Set();
   return news.slice().sort((a, b) => b.at - a.at).filter(d => {
     if ('kind' in d && d.kind === 'program') return true;
@@ -181,9 +197,11 @@ function bundle(state, view = {}, nameOf = id => id) {
   const name = id => roster.get(id)?.name || id;
   /** @type {Map<string,Mark>} */
   const groups = new Map();
+  /** @type {Map<number,string>} */
   const colors = new Map();
+  /** @type {Set<string>} */
   const present = new Set();
-  /** @param {Kind} kind @param {string} target @param {string} who @param {string} words @param {any} [item] */
+  /** @param {Kind} kind @param {string} target @param {string} who @param {string} words @param {Note|Doing} [item] */
   function add(kind, target, who, words, item) {
     if (!target) return;
     const id = !visible || visible.has(target) ? target : view.ancestor?.(target);
@@ -207,10 +225,9 @@ function bundle(state, view = {}, nameOf = id => id) {
       return;
     }
     const i = roster.get(who)?.i ?? 0;
-    if (!colors.has(i)) {
-      colors.set(i, palette?.color(i, ground) || (ground === 'black' ? '#fff' : '#111'));
-    }
-    const mark = { id, kind, n: 1, color: colors.get(i), words, items: item ? [item] : [],
+    const color = colors.get(i) ?? (palette?.color(i, ground) || (ground === 'black' ? '#fff' : '#111'));
+    colors.set(i, color);
+    const mark = { id, kind, n: 1, color, words, items: item ? [item] : [],
       ...(talks ? { talk: 1 } : {}) };
     groups.set(key, mark);
   }
@@ -220,7 +237,8 @@ function bundle(state, view = {}, nameOf = id => id) {
     add('running', d.id, d.who, d.who + ' ' + program(d, now) + ' on ' + nameOf(d.id), d);
   }
   for (const mark of groups.values()) {
-    const first = mark.items[0];
+    const items = /** @type {Doing[]} */ (mark.items), [first] = items;
+    if (!first) continue;
     const file = mark.id === first.id;
     mark.label = mark.n + ' running';
     if (file) {
@@ -229,7 +247,7 @@ function bundle(state, view = {}, nameOf = id => id) {
     }
     if (!file) mark.words = mark.label + ' in ' + nameOf(mark.id);
     else if (mark.n > 1) {
-      mark.words = mark.items.map(d => d.who + ' ' + program(d, now)).join(', ') + ' on ' + nameOf(mark.id);
+      mark.words = items.map(d => d.who + ' ' + program(d, now)).join(', ') + ' on ' + nameOf(mark.id);
     }
   }
   const latest = quiet ? [] : recent(state.news.filter(d => d.kind !== 'program')).slice(0, 80);
@@ -260,11 +278,12 @@ function bundle(state, view = {}, nameOf = id => id) {
   if (shown && !root) return all.slice(0, 24);
   for (const kind of /** @type {Kind[]} */ (['running', 'doing', 'person', 'note', 'changed'])) {
     const rest = all.slice(19).filter(m => m.kind === kind);
-    if (!rest.length) continue;
+    const [first] = rest;
+    if (!first) continue;
     const n = rest.reduce((sum, m) => sum + m.n, 0);
     const noun = { running: 'running', doing: 'edits', person: 'people',
       note: 'open notes', changed: 'changes' }[kind];
-    out.push({ ...rest[0], id: root || 'system', n, items: rest.flatMap(m => m.items),
+    out.push({ ...first, id: root || 'system', n, items: rest.flatMap(m => m.items),
       ...(kind === 'running' ? { label: n + ' running' } : {}),
       words: n + ' more ' + noun + ' across the map' });
   }
@@ -272,27 +291,30 @@ function bundle(state, view = {}, nameOf = id => id) {
 }
 
 /** What a sign on the map says, in short: by who did it, the newest first, and each place once with how much of it is new
- * @param {any} mark @param {(id: string) => string} who @param {(id: string) => string} nameOf @param {number} now */
+ * @param {Mark} mark @param {(id: string) => string} who @param {(id: string) => string} nameOf @param {number} now @returns {Summary} */
 function summary(mark, who, nameOf, now) {
-  const items = mark.items || [], notes = mark.kind === 'note', by = new Map();
+  /** @type {Map<string, Said[]>} */ const by = new Map();
+  const items = mark.items || [], notes = mark.kind === 'note';
   if (mark.kind === 'running') return {
     title: mark.n + ' running', total: '',
-    groups: items.map((/** @type {Doing} */ d) => ({
+    groups: /** @type {Doing[]} */ (items).map(d => ({
       who: d.who, when: program(d, now), places: [{ id: d.id, name: nameOf(d.id) }]
     }))
   };
   let added = 0, gone = 0;
-  for (const d of items.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => (b.at || 0) - (a.at || 0))) {
-    const whom = notes ? d.by : d.who, n = /^\+(\d+)\s+[-\u2212](\d+)/.exec(d.what || ''), id = notes ? d.on : d.id;
-    if (!by.has(whom)) by.set(whom, []);
-    if (n) { added += +n[1]; gone += +n[2]; }
-    by.get(whom).push({ id, who: whom, name: nameOf(id), count: n ? `+${n[1]} \u2212${n[2]}` : '', words: notes ? d.text : n ? '' : d.what || '',
-      when: d.at ? ago(now - d.at) : '', lines: d.from == null ? '' : d.to > d.from ? `lines ${d.from + 1} to ${d.to + 1}` : `line ${d.from + 1}` });
+  /** @type {Partial<Note & Doing>[]} */ const newest = items.slice();
+  for (const d of newest.sort((a, b) => (b.at || 0) - (a.at || 0))) {
+    const whom = (notes ? d.by : d.who) ?? '', n = /^\+(\d+)\s+[-\u2212](\d+)/.exec(d.what || ''), id = (notes ? d.on : d.id) ?? '';
+    const places = by.get(whom) ?? [];
+    by.set(whom, places);
+    if (n) { added += Number(n[1]); gone += Number(n[2]); }
+    places.push({ id, who: whom, name: nameOf(id), count: n ? `+${n[1]} \u2212${n[2]}` : '', words: notes ? d.text ?? '' : n ? '' : d.what || '',
+      when: d.at ? ago(now - d.at) : '', lines: d.from == null ? '' : d.to != null && d.to > d.from ? `lines ${d.from + 1} to ${d.to + 1}` : `line ${d.from + 1}` });
   }
-  const one = { note: 'note', doing: 'edit now', changed: 'change', person: 'person here' }[/** @type {string} */ (mark.kind)] || 'thing';
-  const many = { note: 'notes', doing: 'edits now', changed: 'changes', person: 'people here' }[/** @type {string} */ (mark.kind)] || 'things';
+  const one = { note: 'note', doing: 'edit now', changed: 'change', person: 'person here' }[mark.kind] || 'thing';
+  const many = { note: 'notes', doing: 'edits now', changed: 'changes', person: 'people here' }[mark.kind] || 'things';
   return { title: `${mark.n} ${mark.n === 1 ? one : many}`, total: added + gone ? `+${added} \u2212${gone} lines` : '',
-    groups: [...by].map(([id, l]) => ({ who: who(id), when: l[0].when, places: l })) };
+    groups: [...by].map(([id, l]) => ({ who: who(id), when: l[0]?.when ?? '', places: l })) };
 }
 
 /** @template {keyof HTMLElementTagNameMap} T
@@ -328,7 +350,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
   const who = id => state.people.find(p => p.id === id)?.name || id;
   /** @type {Message[]} */
   let chat = [];
-  /** @type {Array<{type:string,data:any,at:number}>} */
+  /** @type {News[]} */
   let missed = [];
   let more = 0;
   let seq = 0;
@@ -340,11 +362,14 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
   let reply;
   /** @type {Map<string,{text:string,target:Place}>} */
   const drafts = new Map();
+  /** @type {Set<string>} */
   const sending = new Set();
+  /** @type {Map<string,Presence>} */
   const peers = new Map();
+  /** @type {Map<string,ReturnType<typeof setTimeout>>} */
   const typing = new Map();
   const button = action('', () => panel.hidden ? open(tab) : close(), 'people-button');
-  button.dataset.k = 'people';
+  button.dataset['k'] = 'people';
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-controls', 'atlas-people');
   const badge = el('b');
@@ -378,7 +403,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
   const exports = el('div', '', 'pp-tools');
   exports.append(action('Export', () => output(false)),
     action('Copy for a model', () => output(true)),
-    action('Paste answers', () => pasting(answers.hidden)));
+    action('Paste answers', () => pasting(!!answers.hidden)));
   // What a model wrote back: its lines are put in here, checked by the server as one, and all of them kept or none.
   const answers = el('div', '', 'pp-answers');
   const pasted = el('textarea');
@@ -411,20 +436,20 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
   const air = el('span', '', 'pp-air');
   air.hidden = true;
   button.append(air);
-  /** @type {any} */ let talk = null;
-  /** @type {any} */ let voices = null;
+  /** @type {ReturnType<typeof Talk.create>|null} */ let talk = null;
+  /** @type {ReturnType<typeof TalkView.create>|null} */ let voices = null;
   function newTalk() {
     if (!use.talk) return;
     talk = use.talk.create({
-      send: (/** @type {any} */ m) => connection ? connection.send(m).catch(() => {}) : null,
+      send: m => connection ? connection.send(m).catch(() => {}) : null,
       change: showVoices, level: showVoices, refused: giveBack,
-      missed: (/** @type {any} */ what) => {
+      missed: what => {
         if (what.server) for (const part of ['notes', 'chat']) refresh(part);
       }
     });
     voices?.el.remove();
-    voices = use.talkView.create({ talk, name: who, say });
-    head.after(voices.el);
+    const made = voices = use.talkView.create({ talk, name: who, say });
+    head.after(made.el);
     showVoices();
   }
   function showVoices() {
@@ -432,21 +457,21 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     if (!talk || !voices) return;
     voices.update();
     const now = voices.short();
-    if (air.dataset.is !== (now?.word || '')) {
-      air.dataset.is = now?.word || '';
+    if (air.dataset['is'] !== (now?.word || '')) {
+      air.dataset['is'] = now?.word || '';
       air.hidden = !now;
       air.replaceChildren(...(now ? [voices.sign(now.sign), el('span', now.word)] : []));
       nameButton();
     }
-    const talking = new Set(talk.state().others.filter((/** @type {any} */ v) => v.speaking)
-      .map((/** @type {any} */ v) => v.who));
+    const talking = new Set(talk.state().others.filter(v => v.speaking)
+      .map(v => v.who));
     if ([...talking].sort().join() !== [...state.talking || []].sort().join()) {
       state.talking = talking;
       repaint();
     }
   }
   /** A change of this page's that the server would not keep: why, and the words back where they were written.
-   * @param {{reason:string, place?:string, text?:string}} why */
+   * @param {{reason:string, place?:string|undefined, text?:string|undefined}} why */
   function giveBack({ reason, place, text }) {
     const key = place ? 'note:' + place : 'room';
     if (text && !drafts.has(key)) drafts.set(key, { text, target: { id: place || target.id } });
@@ -463,7 +488,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
       const n = keys[/** @type {keyof typeof keys} */ (e.key)];
       if (typeof n === 'number') {
         e.preventDefault();
-        buttons[n].click();
+        buttons[n]?.click();
       }
     };
     tabs.append(b);
@@ -497,7 +522,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     answers.hidden = !on;
     wrong.textContent = '';
     if (on) pasted.focus();
-    else exports.querySelectorAll('button')[2].focus();
+    else exports.querySelectorAll('button')[2]?.focus();
   }
   async function takeAnswers() {
     // (a model often puts its lines in a fence, whatever it was told)
@@ -510,7 +535,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
       await refresh('notes');
       tell(count === 1 ? 'Added 1 answer.' : 'Added ' + count + ' answers.');
     } catch (err) {
-      const why = /** @type {any} */ (err)?.message || '';
+      const why = String(/** @type {{message?:unknown}|undefined} */ (err)?.message || '');
       wrong.textContent = ('Nothing was added. ' + (/^Line \d+:/.test(why) ? why : 'The answers could not be sent.'));
     }
   }
@@ -665,7 +690,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
       if (!rows.length) continue;
       list.append(el('h2', local ? 'On ' + nameOf(target.id) : 'Elsewhere'));
       for (const group of rows) {
-        const n = group[0];
+        const [n] = group;
         const row = el('article');
         const on = visit(n.on);
         if (n.block != null) on.append(' · ' + (n.block + 1));
@@ -680,7 +705,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
           input.el.scrollIntoView({ block: 'nearest' });
         }), action(n.resolved_at ? 'Reopen' : 'Resolve', () => resolve(n)));
         if (n.resolved_at) controls.prepend(fact('Resolved'));
-        row.dataset.row = n.id;
+        row.dataset['row'] = n.id;
         row.append(controls);
         list.append(row);
       }
@@ -713,18 +738,19 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
   for (const event of ['pointerdown', 'wheel', 'keydown']) {
     window.addEventListener(event, hand, true);
   }
+  /** @type {Set<string>} */
   const expanded = new Set();
   /** @param {Work} d */
   function fileRow(d) {
     const path = d.id.startsWith('f:') ? d.id.slice(2)
-      : /^[sj]:/.test(d.id) ? d.id.slice(2).split('#')[0] : '';
+      : /^[sj]:/.test(d.id) ? d.id.slice(2).replace(/#.*$/s, '') : '';
     const split = path.lastIndexOf('/') + 1;
     const file = path.slice(split) || nameOf(d.id);
     const folder = path.slice(0, split);
     const label = folder ? file + ' in ' + folder : file;
     const row = visit(d.id, file);
     row.className = 'pp-file';
-    row.dataset.file = d.id;
+    row.dataset['file'] = d.id;
     const name = el('span', file);
     if (folder) name.append(fact(folder));
     row.replaceChildren(name);
@@ -748,7 +774,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     for (const d of items) {
       if ('kind' in d && d.kind === 'program') {
         const group = el('article', '', 'pp-work');
-        group.dataset.row = section + ':' + d.id + ':' + d.at;
+        group.dataset['row'] = section + ':' + d.id + ':' + d.at;
         group.append(el('strong', d.who), fileRow(d));
         list.append(group);
         continue;
@@ -760,11 +786,11 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     for (const [worker, files] of workers) {
       const group = el('article', '', 'pp-work');
       const key = section + ':' + worker;
-      group.dataset.row = key;
+      group.dataset['row'] = key;
       const name = worker ? who(worker) : 'Other changes';
       const noun = files.every(d => /^[fsj]:/.test(d.id)) ? 'file' : 'place';
       const count = files.length + ' ' + noun + (files.length === 1 ? '' : 's');
-      group.append(el('strong', name), fact(' · ' + count + ' · ' + ago(now - files[0].at)));
+      group.append(el('strong', name), fact(' · ' + count + ' · ' + ago(now - (files[0]?.at ?? now))));
       for (const d of files.slice(0, 4)) group.append(fileRow(d));
       if (files.length > 4) {
         const open = expanded.has(key);
@@ -788,7 +814,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     for (const p of state.presence) {
       const id = locationOf(p);
       const row = el('article', '', 'pp-tools');
-      row.dataset.row = p.who;
+      row.dataset['row'] = p.who;
       const name = who(p.who);
       const place = nameOf(id);
       row.append(visit(id, p.locked ? name + ' has ' + place + ' open' : name + ' at ' + place));
@@ -811,8 +837,9 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     if (more) list.append(fact('Showing the latest updates. ' + more + ' earlier.'));
     /** @type {Work[]} */
     const updates = [];
-    for (const { type, data, at } of missed) {
-      if (type === 'doing') updates.push({ at, ...data });
+    for (const item of missed) {
+      const { type, data, at } = item;
+      if (type === 'doing') updates.push(data);
       // Index changes carry ids but no worker or line counts.
       if (type === 'changed') for (const id of data.ids || []) {
         updates.push({ id, at, who: '' });
@@ -820,17 +847,19 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     }
     workList(recent(updates), 'missed', now);
     let count = updates.length;
-    for (const { type, data, at } of missed.slice().reverse()) {
+    for (const item of missed.slice().reverse()) {
+      const { type, data, at } = item;
+      const note = 'note' in data && data.note;
+      const said = 'message' in data && data.message;
       const row = el('article');
       if (type === 'proposal') {
         row.append(visit(data.on, who(data.author) + ' proposed a change to ' + nameOf(data.on)));
         row.append(el('blockquote', data.text));
-      } else if (data.note) {
-        row.append(visit(data.note.on, 'Note · ' + nameOf(data.note.on)),
-          words(data.note.text));
-      } else if (data.message) message(data.message, row);
+      } else if (note) {
+        row.append(visit(note.on, 'Note · ' + nameOf(note.on)), words(note.text));
+      } else if (said) message(said, row);
       else continue;
-      if (at && !data.message) row.append(fact(new Date(at).toLocaleString()));
+      if (at && !said) row.append(fact(new Date(at).toLocaleString()));
       list.append(row);
       count++;
     }
@@ -840,7 +869,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     if (panel.hidden) return;
     const focus = document.activeElement;
     const row = focus?.closest('article');
-    const key = row?.dataset.row;
+    const key = row?.dataset['row'];
     const pos = Array.from(row?.querySelectorAll('button') || []).findIndex(b => b === focus);
     const scroll = panel.scrollTop;
     const anchor = scroll && Array.from(list.querySelectorAll('article')).find(r =>
@@ -857,21 +886,21 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
       }
       for (const m of chat.slice().reverse()) {
         const item = el('article');
-        item.dataset.row = m.id;
+        item.dataset['row'] = m.id;
         message(m, item);
         list.append(item);
       }
     }
     if (focus && row && pos >= 0) {
-      const next = Array.from(list.querySelectorAll('article')).find(r => r.dataset.row === key);
+      const next = Array.from(list.querySelectorAll('article')).find(r => r.dataset['row'] === key);
       const controls = next?.querySelectorAll('button');
       const file = focus.getAttribute('data-file');
-      const same = file ? Array.from(controls || []).find(b => b.dataset.file === file)
+      const same = file ? Array.from(controls || []).find(b => b.dataset['file'] === file)
         : controls?.[pos];
       (same || buttons.find(b => !b.tabIndex))?.focus({ preventScroll: true });
     }
-    const retained = anchor && anchor.dataset.row &&
-      Array.from(list.querySelectorAll('article')).find(r => r.dataset.row === anchor.dataset.row);
+    const retained = anchor && anchor.dataset['row'] &&
+      Array.from(list.querySelectorAll('article')).find(r => r.dataset['row'] === anchor.dataset['row']);
     if (retained) panel.scrollTop += retained.getBoundingClientRect().top - top;
     else panel.scrollTop = scroll;
   }
@@ -906,7 +935,9 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     button.setAttribute('aria-label', button.title);
   }
   unread(0);
+  /** @type {Map<string,object>} */
   const versions = new Map();
+  /** @type {Map<string,ReturnType<typeof setTimeout>>} */
   const soon = new Map();
   // News comes in bursts: one question for each burst, not one for each item
   /** @param {string} part */
@@ -951,8 +982,9 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
         const rows = await source.people();
         if (!current()) return;
         state.people = rows;
-        const options = [el('option', '@ Person')];
-        options[0].value = '';
+        const anyone = el('option', '@ Person');
+        anyone.value = '';
+        const options = [anyone];
         for (const person of rows) {
           const option = el('option', person.name);
           option.value = /^[\w.-]+$/.test(person.id) ? person.id : person.name;
@@ -969,7 +1001,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     }
   }
 
-  /** @type {any} */
+  /** @type {Connection|undefined} */
   let connection;
   let lastPlace = '';
   function publish() {
@@ -1007,8 +1039,8 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
   function connect() {
     if (!talk) newTalk();
     connection = source.connectLive({
-      '*': (/** @type {any} */ m) => talk?.hear(m),
-      hello(/** @type {any} */ data) {
+      '*': m => talk?.hear(m),
+      hello(data) {
         state.me = data.who || state.me;
         peers.clear();
         presence({ items: data.presence || [] });
@@ -1029,7 +1061,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
       'message.edit': messages,
       'message.delete': messages,
       presence,
-      typing(/** @type {any} */ ev) {
+      typing(ev) {
         if (ev.who === state.me || ev.room_id !== 'all') return;
         clearTimeout(typing.get(ev.who));
         const stop = () => {
@@ -1098,6 +1130,7 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
     type(false);
     const label = name.toLowerCase();
     const next = buttons.find(b => b.textContent?.toLowerCase() === label) || buttons[0];
+    if (!next) return;
     tab = next.textContent || 'Notes';
     const chosen = here();
     if (chosen.id !== target.id) reply = undefined;
@@ -1138,22 +1171,22 @@ function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
   function runs() {
     return state.news.filter(d => d.kind === 'program' && d.verb === 'run');
   }
-  return { button, panel, marks, runs, open, close, summary: (/** @type {any} */ m) => summary(m, who, nameOf, Date.now()) };
+  return { button, panel, marks, runs, open, close, summary: (/** @type {Mark} */ m) => summary(m, who, nameOf, Date.now()) };
 }
 
 // Adapter for atlas-page. Keep coordinates in the map. The sheet receives stable ids only.
-/** @param {any} map @param {Live} source @param {()=>string} where @param {Partial<Parts>} [parts] */
+/** @param {import('./atlas.js').Atlas} map @param {Live} source @param {()=>string} where @param {Partial<Parts>} [parts] */
 function mount(map, source, where, parts) {
   /** @type {Place|undefined} */
   let selection;
   /** @returns {Place} */
   function placeOf() {
-    const locked = map.model.isLocked() ? map.lock.id : undefined;
+    const locked = map.model.isLocked() && map.lock.id || undefined;
     const chosen = map.chosen && map.scene.of(map.chosen);
     const id = locked || (chosen && chosen.kind !== 'bundle' && chosen.id)
       || where() || source.root;
     if (locked && selection && selection.locked === locked) return selection;
-    return { id: id.split('~tall')[0].replace(/^system~kind$/, 'system'), locked };
+    return { id: id.replace(/~tall.*$/s, '').replace(/^system~kind$/, 'system'), locked };
   }
   const view = create({
     parts,
@@ -1182,7 +1215,7 @@ function mount(map, source, where, parts) {
   const { button, panel } = view;
   document.body.append(panel);
   let layout = '';
-  /** the signs as they were drawn, and where @type {any[]} */
+  /** the signs as they were drawn, and where @type {import('./marks.js').Mark[]} */
   let flags = [];
   /** @type {Mark[]} */
   let company = [];
@@ -1195,28 +1228,32 @@ function mount(map, source, where, parts) {
   function remember() {
     selection = undefined;
     const sel = document.getSelection();
-    if (!map.model.isLocked() || !sel?.rangeCount || sel.isCollapsed) return;
+    const locked = map.lock.id;
+    if (!map.model.isLocked() || locked == null || !sel?.rangeCount || sel.isCollapsed) return;
     const range = sel.getRangeAt(0);
     const line = range.startContainer.parentElement?.closest('.cv .ln');
     if (!line || !map.el.contains(line)) return;
     const before = range.cloneRange();
     before.selectNodeContents(line);
     before.setEnd(range.startContainer, range.startOffset);
-    const locked = map.lock.id;
     const id = map.space.text(locked, 0).whole || locked;
     const block = Number(line.getAttribute('data-n')) - 1;
     selection = { id, locked, block, offset: before.toString().length, quote: sel.toString() };
   }
   button.addEventListener('pointerdown', remember);
   button.addEventListener('keydown', remember);
+  /** @type {Map<string,string[]>} */
   const paths = new Map();
+  /** @type {Set<string>} */
   const pending = new Set();
-  /** @param {any[]} shown @param {{w:number,h:number}} size @param {any[]} list */
+  /** @param {readonly import('./marks.js').Shown[]} shown @param {{w:number,h:number}} size
+   * @param {readonly import('./index.js').Op[]} list */
   function over(shown, size, list) {
     const settings = map.model.set;
+    /** @type {Map<string,string>} */
     const held = new Map();
     for (const s of shown) if (s.holds) for (const id of s.holds) held.set(id, s.id);
-    /** @param {string} id */
+    /** @param {string} id @returns {string|undefined} */
     function ancestor(id) {
       if (held.has(id)) return held.get(id);
       // (all of it has another name when it is laid out for a phone, and whoever looks at all of it is there)
@@ -1233,6 +1270,7 @@ function mount(map, source, where, parts) {
         if (held.has(parent)) return held.get(parent);
         if (map.scene.of(parent)) return parent;
       }
+      return undefined;
     }
     const key = JSON.stringify([settings.quiet, settings.ground, shown.map(s => s.id), ...held]);
     if (key !== layout) {
@@ -1261,12 +1299,13 @@ function mount(map, source, where, parts) {
   let told = '', soon = 0, later = 0;
   /** @param {number} x @param {number} y the place in the map */
   function flagAt(x, y) {
-    const f = flags.find(q => q.boxes.some((/** @type {any} */ b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4));
+    const f = flags.find(q => q.boxes.some(b => x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4));
     const kind = f && (f.kind === 'worker' ? 'doing' : f.kind), mark = f && company.find(m => m.id === f.id && m.kind === kind);
-    return mark ? { mark, box: f.boxes[0] } : null;
+    const [box] = f?.boxes || [];
+    return mark && box ? { mark, box } : null;
   }
   function hideCard() { clearTimeout(soon); clearTimeout(later); told = ''; card.hidden = true; }
-  /** @param {any} mark @param {any} box */
+  /** @param {Mark} mark @param {Rect} box */
   function showCard(mark, box) {
     clearTimeout(later);
     const name = mark.kind + ' ' + mark.id;
@@ -1283,7 +1322,7 @@ function mount(map, source, where, parts) {
       const l = el('ul');
       for (const p of g.places.slice(0, left)) {
         const row = el('li'), go = action(p.name, () => { hideCard(); map.go(p.id); });
-        go.append(fact(p.count || p.lines));
+        go.append(fact(p.count || p.lines || ''));
         row.append(go);
         if (p.words) row.append(el('div', p.words, 'pp-words'));
         l.append(row);
@@ -1296,7 +1335,7 @@ function mount(map, source, where, parts) {
     const first = q.groups[0] && q.groups[0].places[0];
     // (one change is shown itself: the first lines of it)
     if (mark.items.length === 1 && first && mark.kind !== 'note' && mark.kind !== 'running' && source.changed) {
-      source.changed(first.who, first.id).then((/** @type {any} */ c) => {
+      source.changed(first.who ?? '', first.id).then(c => {
         if (!c || told !== name) return;
         if (c.where.length) card.append(el('p', 'In ' + c.where.join(' \u00b7 '), 'pp-by'));
         const pre = el('div', '', 'pp-diff');
@@ -1314,7 +1353,7 @@ function mount(map, source, where, parts) {
     card.hidden = false;
     place(box);
   }
-  /** beside its sign, and always in the window @param {any} box */
+  /** beside its sign, and always in the window @param {Rect} box */
   function place(box) {
     const r = map.el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, x = r.left + box.x + box.w - w, under = r.top + box.y + box.h + 6;
     card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px';
@@ -1333,12 +1372,12 @@ function mount(map, source, where, parts) {
   card.addEventListener('pointerenter', () => clearTimeout(later));
   card.addEventListener('pointerleave', put);
   // (a tap on a sign is for the sign, and not for the box it is on)
-  let press = /** @type {any} */ (null);
+  /** @type {{mark:Mark, box:Rect, at:[x:number, y:number]}|null} */ let press = null;
   map.el.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
     const r = map.el.getBoundingClientRect();
-    press = map.model.isLocked() ? null : flagAt(e.clientX - r.left, e.clientY - r.top);
+    const hit = map.model.isLocked() ? null : flagAt(e.clientX - r.left, e.clientY - r.top);
+    press = hit && { ...hit, at: [e.clientX, e.clientY] };
     if (!press) hideCard();
-    else press.at = [e.clientX, e.clientY];
   }, true);
   map.el.addEventListener('pointerup', (/** @type {PointerEvent} */ e) => {
     const q = press;
@@ -1356,23 +1395,24 @@ function mount(map, source, where, parts) {
     if (key === next) return;
     key = next;
     for (const node of [panel, button, card]) {
-      node.style.setProperty('--atlas-u', type);
-      node.dataset.ground = ground;
+      node.style.setProperty('--atlas-u', String(type));
+      node.dataset['ground'] = ground;
     }
     const bar = button.closest('header');
     if (!panel.hidden && bar) panel.style.top = bar.getBoundingClientRect().bottom + 'px';
     panel.dispatchEvent(new Event('atlas-place'));
   }
   update();
-  /** @param {any[]} rows */
+  /** @param {Row[]} [rows] */
   const runningText = rows => outline(view.runs(), paths, map.space.source.root, Date.now(), rows);
   return { ...view, update, over, runningText };
 }
 
 /** @param {Doing[]} runs @param {Map<string,string[]>} paths @param {string} rootId
- * @param {number} now @param {{id:string,path:{id:string}[]}[]} rows */
+ * @param {number} now @param {Row[]} [rows] @returns {Map<string,string>} */
 function outline(runs, paths, rootId, now, rows = []) {
-  const text = new Map(), counts = new Map();
+  /** @type {Map<string,string>} */ const text = new Map();
+  /** @type {Map<string,number>} */ const counts = new Map();
   if (!runs.length) return text;
   const visible = new Map(rows.map(row => [row.id, row.path]));
   for (const d of runs) {

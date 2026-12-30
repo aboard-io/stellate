@@ -133,7 +133,11 @@ const main = (song, t) => {
   }));
 };
 const params = (/** @type {any} */ s, /** @type {number} */ t) =>
-  main(s, t).concat(panelParams(s, t));
+  main(s, t).concat(panelParams(s, t), roomParams(s, t));
+const roomParams = (/** @type {Song} */ s, /** @type {number} */ t) => {
+  const slot = s.tracks[t]?.stands;
+  return slot != null && slot >= 0 && s.tracks[t]?.host?.id !== 'builder' ? get('stand')?.params({ slot, patch:true }, s) || [] : [];
+};
 
 // Resolve a typed name at the command boundary. Stored bindings use only the id.
 const knob = (/** @type {any} */ song, /** @type {number} */ t, /** @type {string} */ key) =>
@@ -373,6 +377,8 @@ const releaseOps = (song, t, key) => {
 };
 /** knob KEY to VALUE (in its own units) @param {any} song @param {number} t @param {string} key @param {number} value */
 const setOps = (song, t, key, value) => {
+  if (roomParams(song,t).some((/** @type {{ key: string }} */ p) => p.key === key))
+    return get('stand').setOps(song,t,key,value);
   const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
   if (a.kind === 'studio') {
     if (a.def.setOps) return a.def.setOps(song, t, key, value);
@@ -534,7 +540,10 @@ const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => { const x = dry(sounds(tr, back, song.tracks[t])); return tailOf(song, song.tracks[t]).length ? { ...x, inserts: song.tracks[t].inserts || [] } : x; }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
-const expand = (song, current = song === (M() || {}).song) => { rods = turning(song); const out = asNets(TR().expand(studios(song, current), current, song));
+const expand = (song, current = song === (M() || {}).song) => {
+  if (song.tracks.some((/** @type {Track} */ tr) => tr.chalk?.layers?.some((/** @type {{ mute?: number | boolean }} */ l) => l.mute)))
+    song = root.S88Chalk.played(song);
+  rods = turning(song); const out = asNets(TR().expand(studios(song, current), current, song));
   return song.tracks.some((/** @type {any} */ t)=>t.host?.id==='tabletop') ? root.S88Tabletop?.seq?.expand(song,out) || out : out; };
 const turning = (/** @type {any} */ song) => new Map((song?.tracks?.some((/** @type {any} */ x) => x?.stands >= 0) && root.S88Tabletop ? root.S88Tabletop.rods(song) : []).map((/** @type {any} */ r) => [song.tracks[r.t].patch, { song, ...r }]));
 /** Which stems belong to one studio, including its private bus when there is one.

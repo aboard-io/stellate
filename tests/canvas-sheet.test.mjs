@@ -2,11 +2,14 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {setTimeout as realTimer} from 'node:timers';
+import {performance as wall} from 'node:perf_hooks';
 const H=createRequire(import.meta.url)('./headless').boot();
 await H.ready;
 const {S88:M,S88App:A,S88Chalk:K,S88C:C}=window;
 await A.chalk.ready(); await A.worldReady();
 await C.exec('song.init',{},{confirmed:true});
+/** @param {string} id @param {object} [args] */
 const run=(id,args)=>assert.notEqual(C.exec(id,args),false,id);
 run('chalk.new',{kind:'bass'});
 run('track.move',{from:M.song.tracks.length-1,to:0});
@@ -14,16 +17,25 @@ window.S88Doc.dispatch([window.S88Ops.set(['progs'],[{id:'c',name:'C',chords:[{r
 run('hand.use',{preset:'chalk',fresh:true});
 run('hand.write',{t:A.hand.boards(M.song)[0],strokes:[[200,200,60,0,260,120,60,90]]});
 const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%80+4,4100+i*8,90]]));
+run('chalk.layer',{t:0,mono:false});
 run('chalk.draw',{t:0,strokes});
 assert(K.saved(M.song,0),'drawing already wrote the pattern');
-let resize, frame, playing=false, step=0, counts={}, menu;
+let frame, playing=false, step=0, menu;
+/** @type {Record<string, number>} */
+let counts={};
+let resize=()=>{};
+/** @param {string} k */
 const count=k=>counts[k]=(counts[k]||0)+1;
 const noop=()=>{};
 class El extends EventTarget {
+  class = ''; type = '';
+  /** @type {Record<string,string>} */
+  dataset={};
   constructor(tag,attrs,...kids){
-    super(); this.tagName=tag.toUpperCase(); this.dataset={}; this.style={setProperty:noop};
+    super(); this.tagName=tag.toUpperCase(); this.style={setProperty:noop};
     this.classList={add:noop,contains:()=>false,toggle:noop}; this.isConnected=true;
     for(const [k,v] of Object.entries(attrs||{})) this.setAttribute(k,v);
+    if(tag==='input')this.value??='';
     this.replaceChildren(...kids);
   }
   dispatchEvent(e){
@@ -42,6 +54,7 @@ class El extends EventTarget {
   set textContent(t){this.replaceChildren(t);}
   get lastChild(){return this.children.at(-1);}
   get firstChild(){return this.children[0];}
+  removeAttribute(/** @type {string} */ k){Reflect.deleteProperty(this,k);}
   setAttribute(k,v){ if(k==='style')Object.assign(this.style,v);else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;else this[k]=v; }
   getBoundingClientRect(){return {x:0,y:0,top:0,left:0,right:390,width:390,height:480};}
   getContext(){return new Proxy({clearRect:()=>count(this.class),measureText:t=>({width:6*t.length})},{get:(o,k)=>o[k]||noop});}
@@ -50,7 +63,7 @@ class El extends EventTarget {
   querySelectorAll(k){return this.children.flatMap(c=>c instanceof El?[...(c.tagName===k.toUpperCase()?[c]:[]),...c.querySelectorAll(k)]:[]);}
   querySelector(k){return k==='[data-k=dots]'?this.find(n=>n.dataset.k==='dots'):null;}
   setPointerCapture(){throw Error('Safari');}
-  find(f){if(f(this))return this; for(const c of this.children){const q=c.find?.(f);if(q)return q;}}
+  find(/** @type {(el:El)=>boolean} */ f){if(f(this))return this; for(const c of this.children){const q=c.find?.(f);if(q)return q;}}
 }
 const h=(...args)=>new El(...args), el=h('div'), win=new EventTarget();
 Object.assign(globalThis,{document:new EventTarget(),requestAnimationFrame:f=>{frame=f;},cancelAnimationFrame:noop,
@@ -64,17 +77,51 @@ Object.assign(window,{document,matchMedia:()=>({matches:true}),S88LockPick:{row:
 await import('../ui/handwriting-sticky.js');
 window.S88Moving={tile:noop};window.S88HandSticky.trace=noop;
 await import('../ui/handwriting-sheet.js');
+const Sheet=window.S88HandSheet;
 A.playing=()=>playing; M.heardSteps=()=>step;
-window.S88HandSheet.mount(el,{selectedTrack:()=>0});
+Sheet.mount(el,{selectedTrack:()=>0});
 await new Promise(resolve=>setImmediate(resolve)); resize();
 const byClass=cls=>el.find(x=>x.class===cls), byKey=k=>el.find(x=>x.dataset.k===k);
 const sheet=byClass('hs-sheet');
+/** @param {(el:El)=>boolean} predicate */
+function inPopup(predicate) {
+  return menu[1].map((/** @type {El} */ q)=>q?.find?.(predicate)).find(Boolean);
+}
+function option(k,anchor='in-hand') {
+  byKey(anchor).onclick();
+  return inPopup(x=>x.dataset.k===k);
+}
+const boardOption=k=>option(k,'board');
+test('only the ledge and board show until the corner opens',()=>{
+  assert(!byKey('zoom-fit') && !byKey('sticky-add'));
+  assert(byClass('hs-note-rail').hidden);
+  byKey('stickies').onclick();
+  assert(!byClass('hs-note-rail').hidden);
+});
 test('the sheet writes directly to clips',()=>{
   assert(!byKey('save'));
   assert(!C.get('chalk.save'));
   assert(K.saved(M.song,0));
 });
 const fire=(node,type,props={})=>node.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:5,clientX:80,clientY:78,pointerType:'mouse',button:0,...props}));
+test('tools follow the same order by Tab, number and popup',()=>{
+  const ids=['line','straight','dots','shade','scribble','slice','rubber','select'];
+  /** @type {Array<{dataset:{k:string},'aria-haspopup'?:string}>} */
+  const buttons=byClass('hs-tools').children.filter((/** @type {El} */ b)=>b.dataset.k?.startsWith('tool-'));
+  assert.deepEqual(buttons.map(b=>b.dataset.k),ids.map(id=>'tool-'+id));
+  for(const [i,id] of ids.entries()) {
+    fire(sheet,'keydown',{key:String(i+1)});
+    assert.equal(byClass('pl hw hs').dataset.tool,id);
+    assert.deepEqual(buttons.filter(b=>b['aria-haspopup']).map(b=>b.dataset.k),['tool-'+id]);
+  }
+  fire(sheet,'keydown',{key:'l'});
+  assert.equal(byClass('pl hw hs').dataset.tool,'straight');
+  byKey('tools').onclick();
+  const choices=inPopup(x=>x.class==='hs-picks').children;
+  assert.deepEqual(choices.map((/** @type {El} */ b)=>b.dataset.k),ids.map(id=>'choose-'+id));
+  choices[0].onclick();
+  assert.equal(byClass('pl hw hs').dataset.tool,'line');
+});
 test('500 marks, Paper and ten stationary-view frames',()=>{
   playing=true; frame(0); counts={};
   const stringify=JSON.stringify, box=K.box;
@@ -179,7 +226,7 @@ test('Space blur and a Paper tap with any tool',()=>{
 });
 test('Paper cancellation drops the interrupted stroke',()=>{
   const t=A.hand.boards(M.song)[0];
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   const board=byClass('hw-board'); assert(board); resize();
   board.setPointerCapture=noop;
   const before=M.songJSON();
@@ -191,7 +238,7 @@ test('Paper cancellation drops the interrupted stroke',()=>{
 });
 test('canceled Paper erase leaves the writing in place',()=>{
   const t=A.hand.boards(M.song)[0];
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   const board=byClass('hw-board');resize();board.setPointerCapture=noop;
   const contact={isPrimary:true,pointerType:'touch',clientX:80,clientY:78};
   const count=()=>A.hand.board(M.song,t).strokes.length;
@@ -207,7 +254,7 @@ test('canceled Paper erase leaves the writing in place',()=>{
 });
 test('a new song takes nothing from the Paper that was open',async()=>{
   const was=H.clone(M.song), t=A.hand.boards(M.song)[0];assert(t>=0);
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   const board=byClass('hw-board');resize();board.setPointerCapture=noop;
   const contact={isPrimary:true,pointerType:'touch',clientX:80,clientY:78};
   fire(board,'pointerdown',contact);fire(win,'pointerup');fire(board,'pointerup');
@@ -273,7 +320,7 @@ test('moving a chalk and removing the track before it keeps the selection',()=>{
 });
 test('an open Paper follows its track and closes on removal',()=>{
   const t=A.hand.boards(M.song)[0];
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   run('track.move',{from:t,to:2});
   assert.equal(+byClass('pl hw hs-paper-card').dataset.track,2);
   run('track.remove',{t:2});
@@ -283,13 +330,13 @@ test('duplicate chalk and follow the same track after a move and a deletion',()=
   run('sticky.put',{t:0,id:'pump',bar:2});
   run('track.lock',{t:0,to:'chord'});
   const tr=M.song.tracks[0];
-  const chalk=byKey('chalk0');
+  const chalk=byKey('in-hand');
   if(!byClass('hs-paper-wrap').hidden)byKey('close-paper').onclick();
   chalk.onclick({currentTarget:chalk});
   menu[1].find(i=>i.label==='Duplicate chalk').go();
   const copy=M.song.tracks[+byClass('pl hw hs').dataset.track];
   for(const k of ['patch','lock','stickies'])assert.deepEqual(copy[k],tr[k],k);
-  assert.deepEqual(copy.chalk.strokes,[]);
+  assert.deepEqual(copy.chalk?.strokes||[],[]);
   const music=track=>track.patterns.map(p=>p.notes.map(({ink,...n})=>n));
   assert.deepEqual(music(copy),music(tr));
   assert(!copy.patterns.some(p=>p.chalk||p.notes.some(n=>n.ink)));
@@ -300,7 +347,7 @@ test('duplicate chalk and follow the same track after a move and a deletion',()=
 });
 
 test('zoom out to reach a transition and extend the song on a phone',()=>{
-  byKey('zoom-fit').onclick();
+  boardOption('zoom-fit').onclick();
   assert.equal(byKey('transition-0')?.tagName,'BUTTON');
   for(let i=0;i<4;i++)fire(sheet,'keydown',{key:'-'});
   const extend=byKey('add-bars'), bars=window.S88Edits.songBars(M.song);
@@ -311,7 +358,7 @@ test('drum margin is a named button and a pad is announced',()=>{
   run('chalk.new',{kind:'drums'});
   const t=M.song.tracks.length-1;
   run('chalk.draw',{t,strokes:[K.stroke(1,[[0,50,80]])]});
-  byKey('chalk'+t).onclick({currentTarget:byKey('chalk'+t)});
+  option('chalk'+t).onclick({currentTarget:option('chalk'+t)});
   const pad=byKey('pad-0');assert.equal(pad?.tagName,'BUTTON');
   sheet.focus();fire(sheet,'keydown',{key:'ArrowRight'});
   assert(byClass('hw-read').textContent.includes(pad['aria-label']));
@@ -320,22 +367,22 @@ test('shortcuts from a drawing button',()=>{
   const box=byClass('pl hw hs'), b=byKey('bar-0');
   b.focus();fire(b,'keydown',{key:'e'});
   assert.equal(box.dataset.tool,'rubber');
-  for(const key of '123456EV-=0[]') assert.equal(fire(byKey('zoom-fit'),'keydown',{key}),false,key);
+  for(const key of '123456EV-=0[]') assert.equal(fire(byKey('in-hand'),'keydown',{key}),false,key);
   assert.equal(fire(b,'keydown',{key:' '}),true);
   assert.equal(fire(b,'keydown',{key:'Enter'}),true);
-  const slider=byKey('zoom-fit');
+  const slider=byKey('in-hand');
   slider.closest=sel=>sel.includes('slider');
   try { assert(fire(slider,'keydown',{key:'1'})); } finally {delete slider.closest;}
 
 });
 test('opening Paper blocks background focus',()=>{
   run('hand.use',{preset:'chalk',fresh:true});
-  const b=byKey('paper'+A.hand.boards(M.song)[0]);
+  const b=option('paper'+A.hand.boards(M.song)[0]);
   b.onclick({currentTarget:b});
   try {assert(sheet.inert);} finally {byKey('close-paper').onclick();}
 });
 test('undo duplicate returns to the source Paper',()=>{
-  const t=A.hand.boards(M.song)[0],b=byKey('paper'+t);
+  const t=A.hand.boards(M.song)[0],b=option('paper'+t);
   b.onclick({currentTarget:b});byKey('duplicate').onclick();
   assert.notEqual(+byClass('pl hw hs-paper-card').dataset.track,t);
   window.S88Doc.undo();
@@ -382,35 +429,36 @@ test('fresh export has just the document tracks',async()=>{
 });
 test('Canvas assigns an unused loop, changes the instrument and jumps to the exact Room figure',async()=>{
   playing=false;
-  window.S88HandSheet.stop();
+  Sheet.stop();
   await C.exec('song.init',{},{confirmed:true});
   while(M.song.tracks.length>2)await C.exec('track.remove',{t:M.song.tracks.length-1},{confirmed:true});
   A.selectTrack(1);run('pattern.new',{});
   let bar=2,entered,card;
   globalThis.innerWidth=1440;
-  window.S88HandSheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
+  Sheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
     enter:q=>entered=q,openCard:(...args)=>card=args});
   await new Promise(resolve=>setImmediate(resolve));resize();
   globalThis.innerWidth=390;resize();
-  assert.ok(byKey('sec-0'));
-  assert.ok(!byKey('sections'));
-  assert.ok(!byKey('sec-add'));
-  byKey('loop-more').onclick({currentTarget:byKey('loop-more')});
+  assert.ok(boardOption('sec-0'));
+  assert.ok(!boardOption('sections'));
+  assert.ok(!boardOption('sec-add'));
+  boardOption('loop-more').onclick({currentTarget:boardOption('loop-more')});
   const add=menu[1].find(q=>q.label===window.S88L10n.t('sheet-loop-add'));
   assert(add && !add.check);
   globalThis.innerWidth=1440;resize();
-  byKey('pat-1').onclick();
+  boardOption('pat-1').onclick();
   assert.equal(M.song.scenes[0].pats[1],1);
-  byKey('sec-add').onclick();byKey('sec-1').onclick();
+  boardOption('sec-add').onclick();boardOption('sec-1').onclick();
   assert.equal(bar,8);
-  assert.equal(byKey('sec-1')['aria-pressed'],'true');
-  assert.equal(byKey('sec-0')['aria-pressed'],'false');
+  assert.equal(boardOption('sec-1')['aria-pressed'],'true');
+  assert.equal(boardOption('sec-0')['aria-pressed'],'false');
   globalThis.innerWidth=390;resize();
-  assert.ok(byKey('loop-more'),'a phone folds the row instead of scrolling it');
-  assert.ok(!byKey('sec-0'));
+  assert.ok(boardOption('loop-more')['aria-label'],'a phone names the folded loop menu');
+  assert.ok(!boardOption('sec-0'));
   globalThis.innerWidth=1440;resize();
-  const b=byKey('instrument'), before=M.song.tracks[1].patch;
-  b.onclick({currentTarget:b});
+  const before=M.song.tracks[1].patch;
+  byKey('in-hand').onclick();
+  menu[1].find(q=>q?.label?.startsWith('Sound ·')).go();
   menu[1].find(x=>x.label===A.chalk.name('flute')).go();
   assert.notDeepEqual(M.song.tracks[1].patch,before);
   window.S88Doc.undo();
@@ -422,24 +470,24 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
   assert.deepEqual(entered,{id:'room',table:'@plate='+slot});
   run('room.add',{kind:'camera'});
   const camera=A.tabletop().things.at(-1).slot;
-  byKey('camera-'+camera).onclick();
+  boardOption('camera-'+camera).onclick();
   assert.deepEqual(entered,{id:'room',table:'@plate='+camera});
   run('insert.add',{t:1,type:'DELAYLAB'});
-  byKey('fx-1-0').onclick();
+  boardOption('fx-1-0').onclick();
   assert.deepEqual(card,[1,'fx1.0']);
   run('track.add',{mode:4});
   const audio=M.song.tracks.length-1;
   A.selectTrack(audio);
   run('clip.add',{clip:{media:9001,at:16}});
-  byKey('clip-'+audio+'-0').onclick();
+  boardOption('clip-'+audio+'-0').onclick();
   assert.deepEqual(card,[audio,'clip'+audio+'.0',16]);
-  byKey('sec-0').onclick();
+  boardOption('sec-0').onclick();
   run('room.add',{kind:'singer'});
   const singer=M.song.tracks.length-1;
   A.selectTrack(singer);
   run('note.add',{notes:[{s:0,n:60,l:6,v:95}]});
   run('words.flow',{text:'blue'});
-  byKey('words-'+singer).onclick();
+  boardOption('words-'+singer).onclick();
   assert.deepEqual(card,[singer,'words',0,0]);
 });
 test('Room plus creates and assigns one loop with one undo',async()=>{
@@ -452,4 +500,173 @@ test('Room plus creates and assigns one loop with one undo',async()=>{
   assert.equal(M.song.tracks[0].patterns.length,was.tracks[0].patterns.length+1);
   d.undo();
   assert.deepEqual(M.song,was);
+});
+
+test('a Canvas request keeps the Arrange track through mount and back',async()=>{
+  Sheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  let selected=0;
+  A.chalk.go={t:1,bar:0};
+  Sheet.mount(el,{selectedTrack:()=>selected,changed:(/** @type {number} */ t)=>selected=t});
+  assert.equal(+byClass('pl hw hs').dataset.track,1);
+  assert.equal(selected,1);
+  assert.equal(C.ctx().t,1);
+  assert(!A.chalk.go);
+  option('chalk0').onclick();
+  Sheet.stop();
+  assert.equal(selected,0);
+  assert.equal(C.ctx().t,0);
+});
+test('picker and Shift-drag on a kick, endpoint edit and cancel',async()=>{
+  Sheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  run('chalk.new',{kind:'drums'});
+  const t=M.song.tracks.length-1, doc=window.S88Doc;
+  run('track.lock',{t,time:0});
+  await import('../ui/lock-pick.js');
+  playing=false;
+  Sheet.mount(el,{selectedTrack:()=>t});
+  await new Promise(resolve=>setImmediate(resolve));resize();
+  const sheet=byClass('hs-sheet'), kick=byKey('pad-0');
+  assert.match(kick.title,/kick/i);
+  assert(parseFloat(kick.style.height)>=44);
+  assert.equal(parseFloat(kick.style.top)+parseFloat(kick.style.height),480);
+  const inMenu=(/** @type {string} */ k)=>inPopup(x=>x.dataset.k===k);
+  byKey('lock-grid').onclick();
+  assert.equal(inMenu('rh-pick-1/16')['aria-pressed'],'true');
+  inMenu('rh-snap-full').onclick();
+  assert.equal(M.song.tracks[t].lock.time,100);
+  inMenu('rh-yours').onclick();
+  assert(inMenu('rh-pick-euclid'));
+  inMenu('rh-world').onclick();
+  assert(inMenu('rh-pick-son-32'));
+  inMenu('rh-straight').onclick();
+  inMenu('rh-pick-1/4').onclick();
+  assert(!menu);
+  const before=M.song;
+  const down=(x,shiftKey=false)=>fire(sheet,'pointerdown',{clientX:x,clientY:453,shiftKey});
+  const move=(type,x,y=448)=>fire(win,type,{clientX:x,clientY:y});
+  down(54,true);
+  move('pointermove',120,120); frame(180);
+  assert.equal(M.song,before);
+  move('pointerup',390,100);
+  const hits=()=>K.notes(M.song,t).map(q=>[q.pad,q.at]);
+  assert.deepEqual(hits(),Array.from({length:16},(_,i)=>[0,i*4]));
+  byKey('tool-straight').onclick();
+  down(389); move('pointermove',245); move('pointercancel',245);
+  assert.equal(hits().length,16);
+  down(389); move('pointerup',222);
+  assert.equal(hits().length,8);
+  doc.undo(); assert.equal(hits().length,16);
+  doc.undo(); assert.deepEqual(M.song,before);
+  Sheet.stop();
+});
+
+test('Yours reopens the chosen snapshot and wheel, even after the source changes',async()=>{
+  await C.exec('song.init',{},{confirmed:true});
+  run('chalk.new',{kind:'melody'});
+  const t=M.song.tracks.length-1;
+  Sheet.mount(el,{selectedTrack:()=>t});
+  await new Promise(resolve=>setImmediate(resolve)); resize();
+  const open=()=>byKey('lock-grid').onclick();
+  const pick=(/** @type {string} */ k)=>inPopup(x=>x.dataset.k==='rh-'+k);
+  const pressed=(/** @type {string} */ k)=>assert.equal(pick(k)?.['aria-pressed'],'true',k);
+  open(); pressed('hold');
+  run('chalk.rhythm',{t,id:'euclid',k:5,n:8,turn:2});
+  open(); pressed('yours'); pressed('pick-euclid');
+  assert.equal(+inPopup(x=>x.type==='number').value,5);
+  assert.equal(+inPopup(x=>x.class==='rg-wheel')['aria-valuenow'],2);
+  inPopup(x=>x.type==='text').value='Five';
+  pick('pick-euclid').onclick();
+  open(); pressed('pick-saved-0');
+  assert.equal(+inPopup(x=>x.type==='number').value,5);
+  assert.equal(+inPopup(x=>x.class==='rg-wheel')['aria-valuenow'],2);
+  assert.equal(pick('pick-euclid')['aria-pressed'],'false');
+  run('chalk.rhythm',{t,id:'euclid',k:4,n:8,turn:3,keep:'Four'});
+  open(); pressed('pick-saved-1'); pick('pick-saved-0').onclick();
+  open(); pressed('pick-saved-0');
+  run('chalk.line',{t,from:0,to:16,y:6000});
+  run('chalk.rhythm',{t,source:t,clip:0});
+  run('chalk.remove',{t});
+  open(); pressed('yours'); pressed('pick-current');
+  pick('pick-current').onclick();
+  assert.equal(M.song.tracks[t].lock.rhythm.id,'source');
+  run('chalk.rhythm',{t,id:'1/4',keep:'Quarters'});
+  open(); pressed('yours'); pressed('pick-saved-2');
+  Sheet.stop();
+});
+
+test('300 bars, 24 tracks and live transforms during playback: erase and move never edit or walk clips during contact',async()=>{
+  Sheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  const doc=window.S88Doc,s=H.clone(M.song);
+  const notes=Array.from({length:64},(_,i)=>({s:i,n:60+i%5,l:1,v:90}));
+  const tr=s.tracks[1];
+  s.tracks=Array.from({length:24},(_,i)=>({...H.clone(tr),name:'Part '+i,mode:0,follow:'OFF',
+    patterns:[{...tr.patterns[0],len:64,notes:H.clone(notes)}],cur:0}));
+  s.scenes=s.scenes.map(sc=>({...sc,pats:s.tracks.map(()=>0)}));
+  s.sections=Array.from({length:75},()=>({...s.sections[0],repeat:1,bars:4}));
+  doc.load(s);
+  const program={name:'First voice',rows:1,cols:1,cells:[{r:0,c:0,tile:'voice',params:{voice:1}}]};
+  for (const t of [0,8,16,23]) {
+    run('transform.apply',{t,p:0,program,live:true,separateVoices:false});
+    assert(M.song.tracks[t].patterns[0].transform.live);
+  }
+  document.querySelector=()=>null;
+  playing=true;step=0;
+  Sheet.mount(el,{selectedTrack:()=>0});
+  await new Promise(resolve=>setImmediate(resolve));resize();frame(0);
+  const sheet=byClass('hs-sheet'), cells=window.S88Cells, old=cells.notes;
+  assert.equal(K.board(M.song,0).strokes.length,4800);
+  const before=M.song, history=doc.history.length;
+  const times=[], virtualTimer=globalThis.setTimeout, virtualClock=globalThis.performance;
+  try {
+    for(const key of ['v','e']) {
+      fire(sheet,'keydown',{key});
+      assert.equal(byClass('pl hw hs').dataset.tool,key==='e'?'rubber':'select');
+      if (key==='e') {
+        byKey('tool-rubber').onclick();
+        menu[1][0].find(b=>b.dataset.k==='rub-scope').onclick();
+      }
+      cells.notes=()=>assert.fail('walked clips under the pointer');
+      fire(sheet,'pointerdown',{clientX:55,clientY:262});
+      for(let i=1;i<121;i++) {
+        const start=wall.now();
+        fire(win,'pointermove',{clientX:55+2*i,clientY:262+Math.sin(i/4)*10});
+        step+=.03;frame(i*16);
+        times.push(wall.now()-start);
+      }
+      cells.notes=old;
+      assert.equal(M.song,before);
+      fire(win,key==='v'?'pointercancel':'pointerup');
+    }
+    console.log('Canvas contact + mocked frame, ms', {max:Math.max(...times),p95:times.sort((a,b)=>a-b)[228]});
+    // The headless clock drains every zero-delay timer in a single tick.
+    globalThis.setTimeout=realTimer; globalThis.performance=wall;
+    const released=wall.now();
+    let last=released, gap=0;
+    for(let i=0;i<1000 && doc.history.length===history;i++) {
+      await new Promise(r=>realTimer(r,2));
+      const now=wall.now(); gap=Math.max(gap,now-last); last=now;
+    }
+    console.log('Canvas release to dispatch, ms', {total:last-released, longestPoll:gap});
+    assert.equal(doc.history.length,history+1);
+    assert(K.board(M.song,0).strokes.length<4800);
+    assert(K.board(M.song,23).strokes.length<4800);
+    doc.undo();assert.deepEqual(M.song,before);
+    byKey('in-hand').onclick();
+    const range=menu[1].find(e=>e?.class==='hs-bars');
+    const [clear,from,,to]=range.children;
+    from.value='9';to.value='16';from.oninput();
+    assert.equal(clear.disabled,false);
+    clear.onclick();
+    assert.equal(menu,null);
+    assert.equal(K.board(M.song,0).strokes.length,4800-128);
+    assert.equal(K.board(M.song,1).strokes.length,4800);
+    doc.undo();assert.deepEqual(M.song,before);
+  } finally {
+    globalThis.setTimeout=virtualTimer; globalThis.performance=virtualClock;
+    cells.notes=old;
+    Sheet.stop();
+  }
 });

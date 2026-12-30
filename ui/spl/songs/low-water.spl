@@ -45,7 +45,10 @@ tide.surge bar=20
 tide.keep track=0 from=17
 
 # ---- a flute on the same beach, further up it: only the big waves get there
-player(1, 1, "FLUTE", "Flute, sampled", 86, 14, [26, 0, 24])
+player(1, 1, "FLUTE", "Flute, model", 100, 14, [26, 0, 24])
+# The flute needs another 1.6 dB with the track all the way up.
+track.select track=1
+patch.set fields=[["gain", 0]]
 tide.put value={seed: 7, bars: 8, waves: 1, day: 16, moon: 45, swell: 62, slant: 88, wear: 0, low: 64, loud: 88, rocks: [
   {x: 34, y: 10, note: 4}, {x: 44, y: 38, note: 7}, {x: 54, y: 62, note: 8}, {x: 66, y: 90, note: 11}]}
 tide.keep track=1
@@ -63,7 +66,7 @@ frogs.heron bar=20 x=40 y=50
 frogs.keep track=2 from=17
 
 # ---- by hand: a bass that stands on E and leans on A, and strings that hold what the harp is made of
-player(3, 1, "BASS", "Upright bass, sampled", 88, 0, [0, 0, 6])
+player(3, 1, "BASS", "Upright bass, model", 79.8, 0, [0, 0, 6])
 let under = []
 for root in [28, 28, 33, 33, 28, 28, 26, 26] as b
   push(under, [b * 16, root, 6, 104])

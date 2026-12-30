@@ -3,6 +3,8 @@
 // line is wrapped: what goes on hangs under its own line, with a sign before it, and nothing is read sideways. How tall
 // a line is is guessed from its length, and known when it has been drawn; the line at the top stays where it is. MIT
 
+/** @typedef {import('./space.js').Text} Text */
+
 /** Narrower than this, lines are wrapped */
 const NARROW = 760;
 /** how many lines before and after those in sight are elements too */
@@ -40,10 +42,12 @@ function rowsOf(s, columns) {
 function tops(total) {
   const rows = new Float64Array(total).fill(1);
   const top = new Float64Array(total + 1);
+  /** what is read of them, inside them @param {Float64Array} l @param {number} i */
+  const nth = (l, i) => /** @type {number} */ (l[i]);
   let good = 0;
   /** @param {number} upto */
   function sum(upto) {
-    for (; good < upto; ++good) top[good + 1] = top[good] + rows[good];
+    for (; good < upto; ++good) top[good + 1] = nth(top, good) + nth(rows, good);
   }
   return {
     /** @param {number} i @param {number} n */
@@ -54,15 +58,15 @@ function tops(total) {
       return true;
     },
     /** @param {number} i */
-    rows: i => rows[i],
+    rows: i => nth(rows, i),
     /** @param {number} i */
     top(i) {
       sum(i);
-      return top[i];
+      return nth(top, i);
     },
     get all() {
       sum(total);
-      return top[total];
+      return nth(top, total);
     },
     /** the line that is at a height @param {number} y */
     at(y) {
@@ -70,7 +74,7 @@ function tops(total) {
       let a = 0, b = total;
       while (a + 1 < b) {
         const m = (a + b) >> 1;
-        if (top[m] <= y) a = m;
+        if (nth(top, m) <= y) a = m;
         else b = m;
       }
       return a;
@@ -83,8 +87,8 @@ function tops(total) {
  * @param {{
  *   name: string, row: number, note?: string, focus?: boolean,
  *   top?: number, at?: number, to?: number,
- *   text: (a: number, b: number) => any, retry: () => void,
- *   make: (tag: string, attrs: any, ...inside: any[]) => HTMLElement
+ *   text: (a: number, b: number) => Text, retry: () => void,
+ *   make: (tag: string, attrs: Record<string, string | number | boolean | null | undefined | (() => void)>, ...inside: (Node | string | null)[]) => HTMLElement
  * }} o  `top`: the row to begin at. `at`, `to`: the lines of the part that was asked for
  */
 function mount(box, o) {
@@ -96,7 +100,7 @@ function mount(box, o) {
 
   /** @type {Map<number, HTMLElement>} */ const here = new Map();
   /** @type {ReturnType<typeof tops> | null} */ let place = null;
-  let gone = false, asked = false, begun = false, narrow = false, columns = 80, guessed = new Set(), wide = 0;
+  let gone = false, asked = false, begun = false, narrow = false, columns = 80, guessed = /** @type {Set<number>} */ (new Set()), wide = 0;
   let at = o.at ?? -1, to = o.to ?? -1;
 
   function later() {
@@ -106,7 +110,7 @@ function mount(box, o) {
   }
   const wait = () => setTimeout(later, 30);
 
-  /** What is not a text: a picture, a sound, nothing @param {any} t */
+  /** What is not a text: a picture, a sound, nothing @param {Text} t */
   function other(t) {
     if (t.type === 'image' || t.type === 'audio') {
       const audio = t.type === 'audio' && t.file;
@@ -133,16 +137,16 @@ function mount(box, o) {
     },
   }, words);
 
-  /** Some of a long text did not come: it is said where it is missing, once @param {number} i @param {number} y */
-  function lostLine(i, y) {
+  /** Some of a long text did not come: it is said where it is missing, once @param {number} y */
+  function lostLine(y) {
     if (sheet.querySelector('.again')) return;
     const e = make('div', { class: 'ln', style: `top:${y}px` }, again('These lines did not load. Try again', () => e.remove()));
     sheet.append(e);
   }
 
-  /** @param {any} t @param {number} i */
+  /** @param {Text} t @param {number} i a line that has come */
   function line(t, i) {
-    const s = t.lines[i], n = t.nums[i];
+    const s = /** @type {string} */ (t.lines[i]), n = t.nums[i];
     // (one line of the file may be several here: its number is said once)
     const number = n == null ? i + 1 : n === t.nums[i - 1] ? '' : n + 1;
     const e = make('div', { class: i >= at && i < to ? 'ln hot' : 'ln', 'data-n': number });
@@ -187,8 +191,9 @@ function mount(box, o) {
     let a = Math.max(0, (place ? keep : Math.floor(y)) - SPARE), b = a + Math.ceil(high) + 2 * SPARE;
     const t = o.text(a, b);
     if (t.whole && at < 0) {
-      at = t.at;
-      to = t.to;
+      // (what is a part of a file comes with its lines there)
+      at = /** @type {number} */ (t.at);
+      to = /** @type {number} */ (t.to);
       later();
       return;
     }
@@ -220,7 +225,7 @@ function mount(box, o) {
     /** @type {number[]} */ const fresh = [];
     for (let i = a; i <= b; ++i) {
       if (t.lines[i] == null) {
-        if (t.failed) lostLine(i, p.top(i) * row);
+        if (t.failed) lostLine(p.top(i) * row);
         else wait();
         continue;
       }
@@ -234,7 +239,7 @@ function mount(box, o) {
     for (const [i, e] of here) e.style.top = p.top(i) * row + 'px';
   }
 
-  /** The lines that have come, near what is in sight, get a height from their length @param {any} t @param {number} a */
+  /** The lines that have come, near what is in sight, get a height from their length @param {Text} t @param {number} a */
   function guess(t, a) {
     if (!place) return;
     const near = Math.floor(a / 500);
@@ -242,7 +247,7 @@ function mount(box, o) {
       const from = k * 500, end = Math.min(t.total, from + 500);
       if (guessed.has(k) || from >= t.total || t.lines[from] == null || t.lines[end - 1] == null) continue;
       guessed.add(k);
-      for (let i = from; i < end; ++i) place.set(i, rowsOf(t.lines[i], columns));
+      for (let i = from; i < end; ++i) place.set(i, rowsOf(/** @type {string} */ (t.lines[i]), columns));
     }
   }
 
@@ -253,7 +258,7 @@ function mount(box, o) {
     const tall = fresh.map(i => /** @type {HTMLElement} */ (here.get(i)).offsetHeight);
     let moved = false;
     fresh.forEach((i, k) => {
-      if (p.set(i, Math.max(1, Math.round(tall[k] / row)))) moved = true;
+      if (p.set(i, Math.max(1, Math.round(/** @type {number} */ (tall[k]) / row)))) moved = true;
     });
     if (!moved) return;
     sheet.style.height = p.all * row + 'px';

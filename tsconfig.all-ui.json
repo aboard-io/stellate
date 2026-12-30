@@ -1,0 +1,43 @@
+{
+  // Full strict standard over all shipped UI scripts and ui/types declarations (docs/TYPES.md).
+  // Enforced with a shrinking per-file ledger by tools/typecheck.mjs.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": false
+  },
+  "include": [
+    "ui/types/*.d.ts",
+    "ui/**/*.js",
+    "ui/**/*.mjs"
+  ],
+  "exclude": [
+    "ui/vendor/**",
+    "ui/docs/**",
+    "ui/lib/atlas/**",
+    "ui/lib/command-graph/**",
+    "ui/lib/excalibur/**",
+    "ui/lib/rapier/**",
+    "ui/os/core/command-graph.js",
+    "ui/s88engine.js",
+    "ui/s88fit.js",
+    "ui/vse88.js",
+    "ui/worklet.js",
+    "ui/types/worklet.d.ts",
+    "ui/sw.js",
+    "ui/*-worker.js",
+    "ui/lib/glitch/worker.js"
+  ]
+}

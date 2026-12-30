@@ -42,6 +42,7 @@ test('CommandKit retains a usable registry when refreshing S88C metadata fails',
   registry.info = () => { throw new Error('Missing metadata'); };
   assert.throws(() => adapter.refresh(), /Missing metadata/);
   assert.equal(commands.get('mixer.set'), entry);
+  /** @type {string[]} */
   const heard = [];
   adapter.heard(event => heard.push(event.command));
   watchers[0]('mixer.set', { gain: 5 });
@@ -60,6 +61,8 @@ test('External command subscriptions are released exactly once', () => {
   stop();
   adapter.close();
   assert.equal(count, 2);
+  assert.throws(() => adapter.heard(() => {}), { code: 'DISPOSED', path: 'adapter' });
+  assert.throws(() => adapter.refresh(), { code: 'DISPOSED', path: 'adapter' });
 });
 
 class TestElement extends EventTarget {
@@ -90,6 +93,9 @@ test('ControlKit dispatches button clicks, preserves numeric choices and stops l
   assert.equal(toggle.meta.value, true);
   assert.equal(toggle.el.attrs.get('aria-pressed'), 'true');
   toggle.destroy();
+  toggle.destroy();
+  assert.throws(() => toggle.set(false), { code: 'DISPOSED', path: 'control' });
+  assert.throws(() => toggle.update(), { code: 'DISPOSED', path: 'control' });
   toggle.el.dispatchEvent(new Event('click'));
   assert.equal(values.mute.value, true);
 
@@ -140,6 +146,7 @@ test('LocaleKit rounds pitches, rejects nonfinite values and protects shared pol
 });
 
 test('VideoKit validates dimensions and times before dispatch and supports synchronous hosts', () => {
+  /** @type {unknown[][]} */
   const calls = [];
   const video = createVideoEngine({ call: (...args) => calls.push(args) });
   assert.throws(() => video.setSize(0, 200), RangeError);
@@ -167,4 +174,27 @@ test('VerifyKit checks both passes and compares reused buffers against the origi
   assert.equal(invalid.deltaRms, null);
   await assert.rejects(verifyAudio(host, undefined, { requireChange: true }), /mutateFn/);
   await assert.rejects(verifyAudio(host, undefined, { blocks: Infinity }), /blocks/);
+});
+
+test('MusicKit re-exports the real chord, course and notation contracts', async () => {
+  const { Chords, Counterpoint, Harmony, Abc } = await import('../kits/music-kit/index.mjs');
+  const triad = Chords.spell({ deg: 'I', q: 'MAJ' }, { key: 0, scale: 'MAJOR' });
+  assert.deepEqual(triad, [60, 64, 67]);
+  assert.equal(Harmony.identify(triad)?.q, 'MAJ');
+  const result = Counterpoint.check({ cf: [], cp: [] });
+  assert.equal(result.ok, false);
+  assert.equal(result.marks[0]?.rule, 'empty');
+  assert.equal(Abc.abcToPattern('X:1\nK:C\nC').len, 16);
+});
+
+test('CommandKit reports the offending prerequisite before dispatch', () => {
+  const adapter = createS88CommandAdapter({
+    all: () => [{ id: 'mixer.set', needs: () => ['open', { channel: NaN }] }],
+  });
+  const needs = adapter.registry.commands.get('mixer.set')?.command.needs;
+  assert.ok(needs);
+  assert.throws(() => needs({}, {}), {
+    code: 'INVALID_TYPE', path: 'mixer.set.needs[1].channel',
+  });
+  adapter.close();
 });

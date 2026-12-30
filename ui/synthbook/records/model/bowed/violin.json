@@ -3,7 +3,6 @@
   "title": "Violin",
   "sentence": "A bow that catches and lets go of a string, over a small, light wooden box.",
   "sound": "patches:violin-model",
-  "also": ["models:violin", "models:violin-fitted"],
   "chain": {
     "makes": "Rosined hair drags the string aside until it slips back, some hundreds of times a second.",
     "shapes": "A box of spruce and maple. It has its own loud and quiet notes, and lays them over every note played.",

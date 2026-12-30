@@ -1,4 +1,37 @@
-// Shared helpers for atlas kind readers: safe JSON, JSONC, text cleanup, and formatting. MIT
+// Shared helpers for atlas kind readers: what a kind is, safe JSON, JSONC, text cleanup, and formatting. MIT
+
+/** A sheet and its parts are public types: types/sheet.d.ts says what each form holds.
+ * @typedef {import('../../../../../types/sheet.js').Sheet} Sheet */
+/** @typedef {import('../../../../../types/sheet.js').Part} Part */
+/** @typedef {import('../../../../../types/sheet.js').Fact} Fact */
+/** @typedef {import('../../../../../types/sheet.js').Form} Form */
+/** @typedef {Extract<Form, { table: unknown }>['table']} Table */
+/** One line of a tree: how deep, name, note.
+ * @typedef {Extract<Form, { tree: unknown }>['tree'][number]} Branch */
+/** One bar: name, 0 to 1, what is said of it.
+ * @typedef {Extract<Form, { bars: unknown }>['bars'][number]} Bar */
+/** One color: name, #rrggbb.
+ * @typedef {Extract<Form, { colors: unknown }>['colors'][number]} Swatch */
+
+/** What a kind is given: a file's text, its name, and the way to it from the top of the project.
+ * @typedef {{ readonly text: string, readonly name: string, readonly path: string }} KindFile */
+/** What every kind's module exports as `read`. Null says that the file is not of this kind.
+ * @typedef {(file: KindFile) => Sheet | null} Read */
+
+/** What a JSON, YAML or TOML file can hold. A file says what it likes, so each value is looked at before it is used.
+ * @typedef {null | boolean | number | string | Data[] | Names} Data */
+/** @typedef {{ [name: string]: Data }} Names */
+/** Names of which a reader knows K: any of them may be missing, and may hold anything.
+ * @template {string} K
+ * @typedef {Names & { [P in K]?: Data }} Fields */
+
+/** Words by name, of which a reader knows K: any of them may be missing.
+ * @template {string} K
+ * @typedef {{ [name: string]: string } & { [P in K]?: string }} Words */
+
+/** A match in which the groups N always take part. The others may be undefined.
+ * @template {number} N
+ * @typedef {RegExpExecArray & { readonly [P in N]: string }} Match */
 
 /** Collapse whitespace into single spaces and trim.
  * @param {string} s
@@ -47,7 +80,7 @@ export function clamp01(v) {
 
 /** Parse strict JSON without throwing.
  * @param {string} text
- * @returns {any} */
+ * @returns {Data} */
 export function parseJson(text) {
   try {
     return JSON.parse(text);
@@ -56,9 +89,58 @@ export function parseJson(text) {
   }
 }
 
+/** Whether a value is a list. (Array.isArray alone makes a list of `any`.)
+ * @param {Data | undefined} v
+ * @returns {v is Data[]} */
+export function isList(v) {
+  return Array.isArray(v);
+}
+
+/** Whether a value holds others by name, and is no list.
+ * @param {Data | undefined} v
+ * @returns {v is Names} */
+export function isNames(v) {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+/** What a value holds by name, or null when it holds nothing. (Of a list the names are its places.)
+ * @param {Data | undefined} v
+ * @returns {Names | null} */
+export function namesIn(v) {
+  return v && typeof v === 'object' ? /** @type {Names} */ (v) : null;
+}
+
+/** What is under a way of names, or nothing where the way ends.
+ * @param {Data | undefined} v
+ * @param {string[]} way
+ * @returns {Data | undefined} */
+export function under(v, ...way) {
+  let at = v;
+  for (const name of way) at = namesIn(at)?.[name];
+  return at;
+}
+
+/** One line of a tree, with its note when it has one.
+ * @param {number} depth
+ * @param {string} name
+ * @param {string} [note]
+ * @returns {Branch} */
+export function branch(depth, name, note) {
+  return note ? [depth, name, note] : [depth, name];
+}
+
+/** The text before the first separator, or all of it.
+ * @param {string} s
+ * @param {string} sep
+ * @returns {string} */
+export function before(s, sep) {
+  const at = s.indexOf(sep);
+  return at < 0 ? s : s.slice(0, at);
+}
+
 /** Parse JSON with // and block comments and trailing commas (for tsconfig).
  * @param {string} text
- * @returns {any} */
+ * @returns {Data} */
 export function parseJsonc(text) {
   let out = '';
   let i = 0;
@@ -130,7 +212,7 @@ function stripTrailingCommas(s) {
     }
     if (c === ',') {
       let j = i + 1;
-      while (j < len && /\s/.test(s[j])) j += 1;
+      while (j < len && /\s/.test(s.charAt(j))) j += 1;
       if (s[j] === '}' || s[j] === ']') {
         i += 1;
         continue;
@@ -143,24 +225,23 @@ function stripTrailingCommas(s) {
 }
 
 /** Drop columns where every row is empty.
- * @param {string[]} names
- * @param {string[][]} rows
- * @param {boolean[]} [right]
- * @returns {{ names: string[], rows: string[][], right?: boolean[] } | null} */
+ * @param {readonly string[]} names
+ * @param {readonly (readonly string[])[]} rows
+ * @param {readonly boolean[]} [right]
+ * @returns {Table | null} */
 export function compactTable(names, rows, right) {
   if (!rows.length) return null;
+  /** @type {number[]} */
   const keep = [];
   for (let i = 0; i < names.length; i += 1) {
     if (rows.some(r => r[i])) keep.push(i);
   }
   if (!keep.length) return null;
-  /** @type {{ names: string[], rows: string[][], right?: boolean[] }} */
-  const out = {
-    names: keep.map(i => names[i]),
-    rows: rows.map(r => keep.map(i => r[i] || ''))
+  return {
+    names: names.filter((_, i) => keep.includes(i)),
+    rows: rows.map(r => keep.map(i => r[i] || '')),
+    ...(right ? { right: keep.map(i => Boolean(right[i])) } : {})
   };
-  if (right) out.right = keep.map(i => Boolean(right[i]));
-  return out;
 }
 
 /** Truncate long text cleanly with an ellipsis.

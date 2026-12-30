@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { C, M, Doc, Hosts, root, clone } from './hosts-kit.mjs';
+import { C, M, H, Doc, Hosts, root, clone } from './hosts-kit.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -29,7 +29,6 @@ const {
   S88L: L,
   S88Schema: Schema,
   S88App: A,
-  S88Host: Host,
 } = window;
 
 await L.presetsReady('patches');
@@ -519,26 +518,24 @@ try {
     assert.ok(A.noteFile.can({ mxl: true }), 'A.noteFile.can({ mxl: true }) is true');
     assert.ok(A.noteFile.can({ musicxml: 'mxl' }), 'A.noteFile.can({ musicxml: "mxl" }) is true');
 
-    const downloads = [];
-    const prevDownload = Host.download;
-    Host.download = (name, bytes, mime) => { downloads.push({ name, bytes, mime }); return true; };
-    try {
-      const saved = await A.noteFile.save({ mxl: true });
-      assert.ok(saved.files.some(f => f.endsWith('.mxl')), 'A.noteFile.save({ mxl: true }) returns .mxl filename');
-      const dl = downloads.find(d => d.name.endsWith('.mxl'));
-      assert.ok(dl, 'Host.download called with .mxl');
-      assert.equal(dl.mime, 'application/vnd.recordare.musicxml');
-      assert.ok(Zip.isZip(dl.bytes), 'downloaded .mxl is a valid ZIP');
-      const opened = await MX.open(dl.bytes, dl.name);
-      assert.ok(opened.parts.some(p => p.notes.some(n => n.n === 60)), 'downloaded .mxl opens with notes intact');
-
-      downloads.length = 0;
-      await C.exec('song.export', { mxl: true });
-      const expDl = downloads.find(d => d.name.endsWith('.mxl'));
-      assert.ok(expDl && Zip.isZip(expDl.bytes), 'song.export({ mxl: true }) produces valid .mxl download');
-    } finally {
-      Host.download = prevDownload;
+    // The headless host records both direct downloads and plugin exportFile calls.
+    async function checkMxl(/** @type {string} */ source) {
+      const file = H.saved.exported;
+      if (!file) throw Error(source + ' did not save a file');
+      assert.match(file.name, /\.mxl$/, source);
+      assert.equal(file.mime, 'application/vnd.recordare.musicxml', source);
+      const bytes = Buffer.from(file.base64, 'base64');
+      assert.ok(Zip.isZip(bytes), source + ' produced a valid ZIP');
+      const opened = await MX.open(bytes, file.name);
+      assert.ok(opened.parts.some(p => p.notes.some(n => n.n === 60)), source + ' preserved notes');
     }
+    delete H.saved.exported;
+    const saved = await A.noteFile.save({ mxl: true });
+    assert.ok(saved.files.some((/** @type {string} */ f) => f.endsWith('.mxl')), 'A.noteFile.save returns .mxl filename');
+    await checkMxl('A.noteFile.save');
+    delete H.saved.exported;
+    await C.exec('song.export', { mxl: true });
+    await checkMxl('song.export');
 
     // Also verify export-core.js noteFiles supports musicxml: 'mxl' (including on a song with repeats)
     await import('../ui/export-core.js');

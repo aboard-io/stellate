@@ -1,7 +1,9 @@
 // Reads Go go.mod files: module path, Go version, direct and indirect dependencies, and replaces. MIT
 import { clean, count } from '../shared/util.mjs';
 
-/** @param {{ text: string, name: string }} file */
+/** @import { Fact, Match, Part, Read } from '../shared/util.mjs' */
+
+/** @type {Read} */
 export function read({ text, name }) {
   const lines = text.split(/\r?\n/);
   let modPath = '';
@@ -17,9 +19,9 @@ export function read({ text, name }) {
 
   /** @param {string} body @param {boolean} isIndirect */
   const addReq = (body, isIndirect) => {
-    const parts = body.split(/\s+/);
-    if (parts.length < 2) return;
-    const row = [parts[0].replace(/^"|"$/g, ''), parts[1]];
+    const [mod, ver] = body.split(/\s+/);
+    if (mod === undefined || ver === undefined) return;
+    const row = [mod.replace(/^"|"$/g, ''), ver];
     if (isIndirect) indirect.push(row);
     else direct.push(row);
   };
@@ -49,7 +51,7 @@ export function read({ text, name }) {
       continue;
     }
 
-    const blockStart = /^(require|replace|exclude|retract)\s*\($/.exec(line);
+    const blockStart = /** @type {Match<1> | null} */ (/^(require|replace|exclude|retract)\s*\($/.exec(line));
     if (blockStart) {
       block = blockStart[1];
       continue;
@@ -69,7 +71,7 @@ export function read({ text, name }) {
 
   if (!modPath && !goVer && !direct.length && !indirect.length) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (goVer) facts.push(['Go', goVer]);
   if (toolchain) facts.push(['Toolchain', toolchain]);
@@ -77,7 +79,7 @@ export function read({ text, name }) {
   if (indirect.length) facts.push(['Indirect', count(indirect.length, 'module')]);
   if (replaces.length) facts.push(['Replaces', count(replaces.length, 'replace')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (direct.length) {
     parts.push({ name: 'Direct dependencies', table: { names: ['Module', 'Version'], rows: direct } });

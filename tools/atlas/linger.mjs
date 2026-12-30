@@ -13,9 +13,9 @@ export const LINGER_BYTES = 16 * 1024 * 1024;
 
 /**
  * End a socket whose last words are given, and see it closed. Safe to call on one already closed.
- * @param {import('node:net').Socket} socket
+ * @param {import('node:stream').Duplex} socket
  * @param {Buffer | string} [last]
- * @param {{ ms?: number, bytes?: number }} [opts]
+ * @param {{ ms?: number | undefined, bytes?: number }} [opts]
  */
 export function lingerClose(socket, last, opts = {}) {
   // (a reset can still come, and one that nobody hears would end the whole server)
@@ -29,7 +29,7 @@ export function lingerClose(socket, last, opts = {}) {
   const timer = setTimeout(() => socket.destroy(), ms);
   timer.unref();
   socket.once('close', () => clearTimeout(timer));
-  socket.on('data', part => {
+  socket.on('data', (/** @type {Buffer} */ part) => {
     read += part.length;
     if (read > most) {
       socket.destroy();
@@ -52,9 +52,9 @@ export function lingerClose(socket, last, opts = {}) {
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
  * @param {number} status
- * @param {Record<string, any>} headers
+ * @param {import('node:http').OutgoingHttpHeaders} headers
  * @param {Buffer} body
- * @param {{ ms?: number, bytes?: number }} [opts]
+ * @param {{ ms?: number | undefined, bytes?: number }} [opts]
  */
 export function refuseBody(req, res, status, headers, body, opts = {}) {
   if (res.destroyed || res.writableEnded || res.headersSent) {
@@ -83,7 +83,7 @@ export function refuseBody(req, res, status, headers, body, opts = {}) {
   timer.unref();
   res.writeHead(status, { ...headers, 'Content-Length': body.length, Connection: 'close' });
   res.write(body);
-  req.on('data', part => {
+  req.on('data', (/** @type {Buffer} */ part) => {
     read += part.length;
     if (read > most) {
       cut();
@@ -134,7 +134,7 @@ export function slowWatch({ waiting, drop, most, ms = SLOW_MS }) {
       }
       return true;
     },
-    /** A catch-up was written: one at a time but for the greeting, or asking again would fill the memory. */
+    /** A catch-up was written: one at a time but for the greeting, or asking again would fill the memory. @param {number} bytes */
     allow(bytes, greeting = false) {
       if (waiting() > 0 && (greeting || !catchUp)) {
         catchUp += bytes;

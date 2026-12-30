@@ -1,17 +1,17 @@
-# Kommst du nun, Jesu, vom Himmel herunter, BWV 650
+# Are You Coming Down from Heaven, Jesus? (Kommst du nun, Jesu, vom Himmel herunter), BWV 650
 # Johann Sebastian Bach (1685-1750), 1748
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=726
 # Licence: Public Domain (Mutopia Project). Encoded by Urs Metzger, Mutopia-2006/04/08-726.
 # The octave doublings of the organ stops are left out.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# KOMMST DU NUN: 88 BPM, G MAJOR, 3 tracks, 74 bars
+# ARE YOU COMING DOWN?: 88 BPM, G MAJOR, 3 tracks, 74 bars
 # A dancing violin-like line above, a walking bass below, and the hymn in long notes between.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "KOMMST DU NUN", bpm: 88, key: 7, scale: "MAJOR", id: "score-bach-kommst-du", meter: {"num": 9, den: 8},
+  name: "ARE YOU COMING DOWN?", bpm: 88, key: 7, scale: "MAJOR", id: "score-bach-kommst-du", meter: {"num": 9, den: 8},
   mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0, bpm: 88, to: "HOLD"}, {bar: 72.75, bpm: 82.13, to: "HOLD"}, {bar: 73, bpm: 70.4, to: "HOLD"},
@@ -551,27 +551,17 @@ left_hand.patterns = [
 # CHORALE
 chorale.patch = {
   name: "Pipe organ, model", "filter": 0, gain: -2.96, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "pipe-organ", controls: {
+    stops: 72, wind: 64, mouth: 50, chiff: 50, shake: 0, temper: 50, level: 90, tune: 0,
+  }},
 }
 
 # RIGHT HAND
 right_hand.patch = {
   name: "Pipe organ, model", "filter": 0, gain: -1.71, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "pipe-organ", controls: {
+    stops: 72, wind: 64, mouth: 50, chiff: 50, shake: 0, temper: 50, level: 90, tune: 0,
+  }},
 }
 
 data.tracks = [chorale, right_hand, left_hand]

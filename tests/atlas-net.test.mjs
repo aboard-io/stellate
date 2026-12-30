@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import * as SourceHttp from '../ui/lib/atlas/source-http.js';
 import { buildIndex } from '../tools/atlas/index.mjs';
 import { startServer } from '../tools/atlas/server.mjs';
 import { readIce } from '../tools/atlas/live.mjs';
@@ -25,11 +25,19 @@ import {
   OP_TEXT,
 } from '../tools/atlas/ws.mjs';
 
-const SourceHttp = createRequire(import.meta.url)('../ui/lib/atlas/source-http.js');
-const only = process.argv[2] || '';
-const wait = ms => new Promise(r => setTimeout(r, ms));
+/** @typedef {import('../tools/atlas/server.mjs').AtlasServer} Srv */
+/** how a line is opened. deaf: it answers no ping. quiet: it does not wait for the hello
+ * @typedef {{ token?: string, headers?: Record<string, string>, path?: string, halfOpen?: boolean, deaf?: boolean, first?: Buffer, quiet?: boolean }} Opening */
+/** what the server says, as far as it is looked at here
+ * @typedef {{ type: string, req_id?: unknown, status?: number, reason?: string, about?: string, peer?: string, key?: string, who?: string, ice?: unknown, ids?: string[],
+ *   items?: unknown[], peers?: { who: string }[], data?: { message?: { text: string } }, op?: { seq: number } }} Said */
+/** @typedef {Awaited<ReturnType<typeof openWs>>} Ws */
 
-/** Wait until a thing is true, or say what never was. */
+const only = process.argv[2] || '';
+const wait = (/** @type {number} */ ms) => new Promise(r => setTimeout(r, ms));
+
+/** Wait until a thing is true, or say what never was.
+ * @template T @param {string} what @param {() => T | false | 0 | '' | null | undefined} fn @returns {Promise<T>} */
 async function until(what, fn, ms = 3000) {
   const end = performance.now() + ms;
   for (;;) {
@@ -50,7 +58,8 @@ fs.writeFileSync(path.join(dir, 'src/a.js'), 'export function a() {\n  return 1;
 fs.writeFileSync(path.join(dir, 'README.md'), '# A small place\n\nWords.\n');
 const index = buildIndex(dir);
 
-/** A server for one test. A close that waits for good is a failure like another, not a test that hangs. */
+/** A server for one test. A close that waits for good is a failure like another, not a test that hangs.
+ * @param {Parameters<typeof startServer>[0]} [opts] */
 async function start(opts = {}) {
   const srv = await startServer({
     port: 0,
@@ -68,11 +77,14 @@ async function start(opts = {}) {
   return srv;
 }
 
-/** How many TCP connections the server still holds. */
-const held = srv => new Promise((ok, no) => {
-  srv.server.getConnections((e, n) => (e ? no(e) : ok(n)));
-});
+/** How many TCP connections the server still holds. @param {Srv} srv @returns {Promise<number>} */
+function held(srv) {
+  return new Promise((ok, no) => {
+    srv.server.getConnections((e, n) => (e ? no(e) : ok(n)));
+  });
+}
 
+/** @param {Srv} srv @param {number} n */
 async function untilHeld(srv, n, ms = 3000) {
   const end = performance.now() + ms;
   for (;;) {
@@ -87,7 +99,7 @@ async function untilHeld(srv, n, ms = 3000) {
   }
 }
 
-/** The bytes of an upgrade request. */
+/** The bytes of an upgrade request. @param {Srv} srv @param {Opening} [opts] */
 function upgradeText(srv, opts = {}) {
   const headers = {
     Host: `127.0.0.1:${srv.port}`,
@@ -102,34 +114,36 @@ function upgradeText(srv, opts = {}) {
   return `GET ${opts.path || '/atlas/ws'} HTTP/1.1\r\n${lines.join('\r\n')}\r\n\r\n`;
 }
 
-/** A plain TCP client that keeps what it was sent. */
+/** A plain TCP client that keeps what it was sent. @param {Srv} srv @param {Opening} [opts] */
 function dial(srv, opts = {}) {
   const socket = net.connect({ port: srv.port, host: '127.0.0.1', allowHalfOpen: !!opts.halfOpen });
   const c = { socket, got: Buffer.alloc(0), ended: false, closed: false, error: '' };
   socket.on('data', d => { c.got = Buffer.concat([c.got, d]); });
   socket.on('end', () => { c.ended = true; });
   socket.on('close', () => { c.closed = true; });
-  socket.on('error', e => { c.error = e.code; });
+  socket.on('error', (/** @type {NodeJS.ErrnoException} */ e) => { c.error = e.code ?? ''; });
   return c;
 }
 
-/** A WebSocket client by hand: `messages`, `pings`, `code`. It answers pings unless it is `deaf`. */
+/** A WebSocket client by hand: `messages`, `pings`, `code`. It answers pings unless it is `deaf`. @param {Srv} srv @param {Opening} [opts] */
 async function openWs(srv, opts = {}) {
   const socket = net.connect({ port: srv.port, host: '127.0.0.1', allowHalfOpen: !!opts.halfOpen });
   socket.setNoDelay(true);
+  /** @type {Said[]} */ const messages = [];
   const w = {
     socket,
-    messages: [],
+    messages,
+    head: '',
     pings: 0,
     code: 0,
     ended: false,
     closed: false,
     error: '',
-    send: obj => socket.write(encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true })),
-    frame: obj => encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true }),
-    of: type => w.messages.filter(m => m.type === type),
+    send: (/** @type {object} */ obj) => socket.write(encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true })),
+    frame: (/** @type {object} */ obj) => encodeFrame(OP_TEXT, JSON.stringify(obj), { masked: true }),
+    of: (/** @type {string} */ type) => messages.filter(m => m.type === type),
   };
-  let buf = Buffer.alloc(0);
+  /** @type {Buffer} */ let buf = Buffer.alloc(0);
   let open = false;
   socket.on('data', d => {
     buf = Buffer.concat([buf, d]);
@@ -143,7 +157,7 @@ async function openWs(srv, opts = {}) {
       buf = buf.subarray(at + 4);
     }
     while (buf.length >= 2) {
-      let len = buf[1] & 0x7f;
+      let len = buf.readUInt8(1) & 0x7f;
       let off = 2;
       if (len === 126) {
         if (buf.length < 4) {
@@ -161,11 +175,12 @@ async function openWs(srv, opts = {}) {
       if (buf.length < off + len) {
         return;
       }
-      const op = buf[0] & 15;
+      const op = buf.readUInt8(0) & 15;
       const body = buf.subarray(off, off + len);
       buf = buf.subarray(off + len);
       if (op === OP_TEXT) {
-        w.messages.push(JSON.parse(body.toString()));
+        /** @type {Said} */ const msg = JSON.parse(body.toString());
+        w.messages.push(msg);
       } else if (op === OP_PING) {
         ++w.pings;
         if (!opts.deaf) {
@@ -178,7 +193,7 @@ async function openWs(srv, opts = {}) {
   });
   socket.on('end', () => { w.ended = true; });
   socket.on('close', () => { w.closed = true; });
-  socket.on('error', e => { w.error = e.code; });
+  socket.on('error', (/** @type {NodeJS.ErrnoException} */ e) => { w.error = e.code ?? ''; });
   socket.write(Buffer.concat([Buffer.from(upgradeText(srv, opts)), opts.first || Buffer.alloc(0)]));
   if (!opts.quiet) {
     await until('the hello', () => w.messages.some(m => m.type === 'hello'));
@@ -186,7 +201,11 @@ async function openWs(srv, opts = {}) {
   return w;
 }
 
-const invite = (srv, id, role = 'editor') => srv.live.createInvite('owner', { id, name: id, role }).token;
+const invite = (/** @type {Srv} */ srv, /** @type {string} */ id, role = 'editor') => {
+  const r = srv.live.createInvite('owner', { id, name: id, role });
+  assert(r.ok);
+  return r.token;
+};
 
 const tests = {
   // ------------------------------------------------------------ an answer a client can read
@@ -247,7 +266,7 @@ const tests = {
   async 'an upgrade refused by Host, by Origin or for want of a token says so, and holds no connection'() {
     const srv = await start({ lingerMs: 200 });
     try {
-      const refused = [
+      /** @type {[Opening, number][]} */ const refused = [
         [{ headers: { Host: 'evil.example' } }, 403],
         [{ headers: { Origin: 'https://evil.example' } }, 403],
         [{ headers: { 'Sec-Fetch-Site': 'cross-site' } }, 403],
@@ -299,7 +318,7 @@ const tests = {
       const w = await openWs(srv, { first });
       await until('its answer', () => w.messages.some(m => m.req_id === 'early'));
       // (hello is still the first thing anyone hears)
-      assert.equal(w.messages[0].type, 'hello');
+      assert.equal(w.messages[0]?.type, 'hello');
       w.socket.destroy();
     } finally {
       await srv.close();
@@ -324,7 +343,7 @@ const tests = {
       w.socket.write(big.subarray(3));
       await until('both', () => w.messages.filter(m => m.req_id === 'big1').length === 2);
       // and more than one buffer's worth of whole, allowed frames, sent as fast as TCP takes them
-      const many = [];
+      /** @type {Buffer[]} */ const many = [];
       for (let i = 0; i < 12; ++i) {
         many.push(w.frame({ type: 'nonsense', req_id: 'glued' + i, pad: 'p'.repeat(40000) }));
       }
@@ -480,8 +499,8 @@ const tests = {
       // (and news in the middle of it is not the last straw)
       srv.live.sendMessage('owner', { text: 'news' });
       await until(`the catch-up (closed ${w.code} ${w.error})`, () => w.of('missed').length);
-      assert.ok(w.of('missed')[0].items.length >= 49);
-      await until('the news', () => w.of('message').some(m => m.data.message.text === 'news'));
+      assert.ok(Number(w.of('missed')[0]?.items?.length) >= 49);
+      await until('the news', () => w.of('message').some(m => m.data?.message?.text === 'news'));
       assert.equal(srv.live.stats().wsSlowDropped, 0);
       w.socket.destroy();
     } finally {
@@ -495,7 +514,7 @@ const tests = {
     const srv = await start({ wsMaxQueueBytes: 4096 });
     try {
       const w = await openWs(srv);
-      const streams = [];
+      /** @type {ReturnType<typeof dial>[]} */ const streams = [];
       for (const where of ['/atlas/live', '/atlas/events']) {
         const c = dial(srv);
         c.socket.write(`GET ${where} HTTP/1.1\r\nHost: 127.0.0.1:${srv.port}\r\n\r\n`);
@@ -521,7 +540,7 @@ const tests = {
     try {
       const w = await openWs(srv);
       w.socket.pause();
-      const streams = [];
+      /** @type {ReturnType<typeof dial>[]} */ const streams = [];
       for (const where of ['/atlas/live', '/atlas/events']) {
         const c = dial(srv);
         c.socket.write(`GET ${where} HTTP/1.1\r\nHost: 127.0.0.1:${srv.port}\r\n\r\n`);
@@ -567,7 +586,7 @@ const tests = {
     const srv = await start();
     try {
       assert.ok(srv.live.ensureRoom('owner', { place_id: 'f:src/a.js' }).ok);
-      const come = async (who, room = 'all') => {
+      const come = async (/** @type {string} */ who, room = 'all') => {
         const w = await openWs(srv, { token: invite(srv, who, 'guest') });
         const key = crypto.randomBytes(65).toString('base64url');
         const peer = peerName(who, key);
@@ -578,8 +597,8 @@ const tests = {
       const a = await come('ann');
       const b = await come('bob');
       const far = await come('far', 'room:f:src/a.js');
-      assert.deepEqual(b.of('rtc.peers')[0].peers.map(p => p.who).sort(), ['ann', 'bob']);
-      assert.equal(far.of('rtc.peers')[0].peers.length, 1);
+      assert.deepEqual(b.of('rtc.peers')[0]?.peers?.map(p => p.who).sort(), ['ann', 'bob']);
+      assert.equal(far.of('rtc.peers')[0]?.peers?.length, 1);
       await until('ann hears of bob',
         () => a.of('rtc.joined').some(m => m.peer === b.peer && m.key === b.key));
 
@@ -589,7 +608,7 @@ const tests = {
       assert.deepEqual(b.of('rtc.offer')[0],
         { type: 'rtc.offer', from: a.peer, epoch: 1, boot: 1, sdp: 'v=0' });
 
-      const refused = async (w, msg, status) => {
+      const refused = async (/** @type {Ws} */ w, /** @type {{ type: string, to?: string, epoch?: number, boot?: number, sdp?: string | { evil: number }, candidate?: { candidate: string }, room_id?: string, peer?: string, key?: string }} */ msg, /** @type {number} */ status) => {
         const req = 'r' + Math.random();
         w.send({ ...msg, req_id: req });
         const m = await until(`an answer to ${msg.type}`, () => w.messages.find(x => x.req_id === req));
@@ -628,7 +647,7 @@ const tests = {
     const srv = await start();
     const named = await start({ iceServers: 'stun:stun.example:3478, turn:turn.example' });
     try {
-      const come = async who => {
+      const come = async (/** @type {string} */ who) => {
         const w = await openWs(srv, { token: invite(srv, who, 'guest') });
         const key = crypto.randomBytes(65).toString('base64url');
         const join = { type: 'rtc.join', room_id: 'all', peer: peerName(who, key), key };
@@ -637,14 +656,14 @@ const tests = {
         return Object.assign(w, { join });
       };
       const [a, b, c] = [await come('ann'), await come('bob'), await come('cy')];
-      assert.equal(c.of('error')[0].status, 503);
+      assert.equal(c.of('error')[0]?.status, 503);
       assert.ok(!a.of('rtc.joined').some(m => m.who === 'cy'), 'the others were told of one who is not in');
       // (one who is in already may say so again; a number that is none is not one)
       a.send({ ...a.join, most: 1 });
       await until('ann again', () => a.of('rtc.peers').length === 2);
       c.send({ ...c.join, most: -1 });
       await until('cy, who asks for no such thing', () => c.of('rtc.peers').length);
-      const hello = async s => {
+      const hello = async (/** @type {Srv} */ s) => {
         const w = await openWs(s, { token: invite(s, 'dee', 'guest') });
         return until('hello', () => w.of('hello')[0]);
       };
@@ -673,7 +692,7 @@ const tests = {
         await until('the room', () => w.of('rtc.peers').length);
         return w;
       };
-      const op = (seq, more) => ({
+      const op = (/** @type {number} */ seq, /** @type {{ kind?: string, target?: string, text?: string, html?: string, junk?: string }} */ more = {}) => ({
         id: `${peer}:${seq}`,
         author: peer,
         seq,
@@ -686,7 +705,7 @@ const tests = {
         ...more,
       });
       let w = await come();
-      const push = async o => {
+      const push = async (/** @type {object} */ o) => {
         const n = w.messages.length;
         w.send({ type: 'op.push', op: o });
         return until('ack or nack', () => w.messages.slice(n).find(m => /^op\.n?ack$/.test(m.type)));
@@ -700,7 +719,7 @@ const tests = {
       w = await come();
       w.send({ type: 'op.sync', ids: [1, 2, 3].map(i => `${peer}:${i}`) });
       await until('what it has', () => w.of('op.have').length);
-      assert.deepEqual(w.of('op.have')[0].ids, [peer + ':1', peer + ':2']);
+      assert.deepEqual(w.of('op.have')[0]?.ids, [peer + ':1', peer + ':2']);
       assert.equal((await push(op(1, { text: 'one' }))).type, 'op.ack');
       assert.deepEqual(srv.live.notes('f:src/a.js').map(n => [n.by, n.text]), [['ann', 'two']]);
 
@@ -708,17 +727,18 @@ const tests = {
       const bob = peerName('bob', k2);
       const b = await come(other, bob, k2);
       w = b;
-      assert.match((await push(op(3, { text: 'as ann' }))).reason, /Not yours/);
+      assert.match(String((await push(op(3, { text: 'as ann' }))).reason), /Not yours/);
       const steal = { ...op(1), id: bob + ':1', author: bob, kind: 'delete' };
-      assert.match((await push(steal)).reason, /Forbidden/);
-      assert.match((await push({ ...steal, kind: 'create' })).reason, /Not a whole change/);
-      assert.match((await push({ ...steal, deps: 'x' })).reason, /Not a whole change/);
+      assert.match(String((await push(steal)).reason), /Forbidden/);
+      assert.match(String((await push({ ...steal, kind: 'create' })).reason), /Not a whole change/);
+      assert.match(String((await push({ ...steal, deps: 'x' })).reason), /Not a whole change/);
 
       // (the others hear of it, and of nothing that came with it unsigned)
       w = await come();
-      assert.match((await push(op(1, { text: 'another one' }))).reason, /Another change has this name/);
+      assert.match(String((await push(op(1, { text: 'another one' }))).reason), /Another change has this name/);
       assert.equal((await push(op(4, { text: 'four', html: '<b>', junk: 'j' }))).type, 'op.ack');
-      const told = await until('bob hears', () => b.of('op.from').find(m => m.op.seq === 4));
+      const told = await until('bob hears', () => b.of('op.from').find(m => m.op?.seq === 4));
+      assert(told.op);
       assert.deepEqual(Object.keys(told.op).sort(),
         ['author', 'deps', 'hlc', 'id', 'kind', 'place', 'seq', 'sig', 'target', 'text']);
 
@@ -742,10 +762,10 @@ const tests = {
       const code = `import { openStore } from ${JSON.stringify(store)};
         while (Date.now() < ${at}) {}
         openStore({ dataDir: ${JSON.stringify(dataDir)}, persist: true }).close();`;
-      const said = await Promise.all([1, 2, 3, 4].map(() => new Promise(done => {
+      const said = await Promise.all([1, 2, 3, 4].map(() => new Promise((/** @type {(v: string) => void} */ done) => {
         const p = spawn(process.execPath, ['--input-type=module', '-e', code]);
         let err = '';
-        p.stderr.on('data', d => { err += d; });
+        p.stderr.on('data', (/** @type {Buffer} */ d) => { err += d; });
         p.on('close', status => done(status ? err : ''));
       })));
       assert.deepEqual(said, ['', '', '', '']);
@@ -758,8 +778,8 @@ const tests = {
     const port = srv.port;
     const src = SourceHttp.create({ base: `http://127.0.0.1:${port}/atlas` });
     /** @type {string[]} */ const heard = [];
-    const hear = m => heard.push(m.message.text);
-    const state = [];
+    const hear = (/** @type {{ message: { text: string } }} */ m) => heard.push(m.message.text);
+    /** @type {string[]} */ const state = [];
     const link = src.connectLive({
       message: hear,
       missed: m => m.items.filter(i => i.type === 'message').forEach(i => hear(i.data)),
@@ -804,7 +824,9 @@ const tests = {
     });
     let dials = 0;
     await new Promise(ok => mute.listen(0, '127.0.0.1', () => ok(null)));
-    const { port } = /** @type {net.AddressInfo} */ (mute.address());
+    const addr = mute.address();
+    if (!addr || typeof addr === 'string') throw new Error('no port');
+    const { port } = addr;
     const link = SourceHttp.create({ base: `http://127.0.0.1:${port}/atlas` })
       .connectLive({}, { retryMs: 10, beatMs: 40 });
     try {
@@ -817,7 +839,7 @@ const tests = {
 };
 
 /** @type {string[]} */ const crashes = [];
-process.on('uncaughtException', e => { crashes.push(String(e.code || e.message)); });
+process.on('uncaughtException', (/** @type {NodeJS.ErrnoException} */ e) => { crashes.push(String(e.code || e.message)); });
 let bad = 0;
 let n = 0;
 for (const [name, fn] of Object.entries(tests)) {
@@ -833,7 +855,8 @@ for (const [name, fn] of Object.entries(tests)) {
     console.log(`ok   ${name} (${Math.round(performance.now() - t0)} ms)`);
   } catch (e) {
     ++bad;
-    console.log(`FAIL ${name}: ${String(e && e.message).split('\n').slice(0, 6).join(' ')}`);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.log(`FAIL ${name}: ${msg.split('\n').slice(0, 6).join(' ')}`);
   }
 }
 fs.rmSync(dir, { recursive: true, force: true });

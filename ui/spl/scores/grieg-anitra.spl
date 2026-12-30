@@ -1708,45 +1708,34 @@ violas_2.patch = {
 
 # CELLOS 1
 cellos_1.patch = {
-  name: "Upright bass, model", "filter": 0, gain: 8.51, slop: 0,
-  ops: [
-    {"type": "GUITAR", wave: 5, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  name: "Upright bass, model", "filter": 0, gain: 8.51, slop: 0, player: 50, handling: 20,
+  instrument: {family: "model", id: "upright-bass", controls: {
+    "pick": 64, pluck: 64, ring: 50, strings: 40, body: 50, touch: 50, level: 90, tune: 0,
+  }},
 }
 
 # CELLOS 2
 cellos_2.patch = {
-  name: "Upright bass, model", "filter": 0, gain: 7.51, slop: 0,
-  ops: [
-    {"type": "GUITAR", wave: 5, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  name: "Upright bass, model", "filter": 0, gain: 7.51, slop: 0, player: 50, handling: 20,
+  instrument: {family: "model", id: "upright-bass", controls: {
+    "pick": 64, pluck: 64, ring: 50, strings: 40, body: 50, touch: 50, level: 90, tune: 0,
+  }},
 }
 
 # BASSES
 basses.patch = {
-  name: "Upright bass, model", "filter": 0, gain: 6.01, slop: 0,
-  ops: [
-    {"type": "GUITAR", wave: 5, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  name: "Upright bass, model", "filter": 0, gain: 6.01, slop: 0, player: 50, handling: 20,
+  instrument: {family: "model", id: "upright-bass", controls: {
+    "pick": 64, pluck: 64, ring: 50, strings: 40, body: 50, touch: 50, level: 90, tune: 0,
+  }},
 }
 
 # TRIANGLE
 triangle.patch = {
-  name: "Crotales, model", "filter": 0, gain: 7.95, slop: 0,
-  ops: [
-    {
-      "type": "STRUCK", wave: 11, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  name: "Crotales, model", "filter": 0, gain: 7.95, slop: 0, player: 50, handling: 20,
+  instrument: {family: "model", id: "crotales", controls: {
+    mallet: 64, strike: 64, ring: 50, knock: 50, touch: 50, pan: 0, level: 90, tune: 0,
+  }},
 }
 
 data.tracks = [violins_1, violins_2, violas_1, violas_2, cellos_1, cellos_2, basses, triangle]

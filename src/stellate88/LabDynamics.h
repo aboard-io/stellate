@@ -9,7 +9,7 @@ struct Dynamics {
     bool open=true;
     double floorGain=0,decay=0;
     double threshold=1, ratio=1, up=1, down=1;
-    double detector=0, gain=1;
+    double detector=0, gain=1, makeupMix=-1;
     Stereo low;
     double mean=0, meanRate=0, reduction=0, makeup=0, knee=0;
     double attack=0, sustain=0, slow=0, release=0, fast=0;
@@ -56,7 +56,12 @@ struct Dynamics {
             const double levelDb=1.50514998*s88m::log2(pk*pk*(mean+1e-12));
             const double want=dyn::compGainDb(float(levelDb),float(knee),float(ratio));
             reduction=clean(reduction+(want-reduction)*(want<reduction?up:down));
-            gain=db(reduction+(keyed ? 0 : makeup));
+            // Listens disables auto makeup. Glide that gain as the key
+            // changes, including when the output is on a delayed path.
+            const double mix=keyed ? 0 : 1;
+            if (makeupMix<0) makeupMix=mix;
+            makeupMix+=std::clamp(mix-makeupMix,-1./PDC_FADE,1./PDC_FADE);
+            gain=db(reduction+makeupMix*makeup);
             return x*gain;
         }
         if(kind==3) {

@@ -163,60 +163,15 @@ A.freezeRule = (before,s) => {
   });
   return ops;
 };
-function bounce(s,t,media,from) {
-  const tr = s.tracks[t], n = s.tracks.length;
-  const ops = E.addTrack(s,{ patch:neutral(), ...mixOf(tr), mode:4, name:(tr.name.slice(0,17) + ' audio'),
-    mute:0, clips:[{ media, at:(from-1)*16, lock:0 }] });
-  if (!ops.length) return false;
-  // (the notes of the tracks that play into it are in the take too)
-  for (const k of [t,...E.handsOf(s,t)]) ops.push(O.set(['tracks',k,'mute'],1),O.set(['tracks',k,'solo'],0));
-  const moves = (s.automation || []).filter(l => belongs(l,t) && mixer(l));
-  let count = (s.automation || []).length;
-  for (const l of moves) {
-    if (count >= 64) break;
-    ops.push(O.insert(['automation'],count++,{ ...l, id:M.newId(), target:{ ...l.target, track:n } }));
-  }
-  return ops.concat(E.moveTrack(O.applyAll(s,ops),n,t+1));
-}
 let gen = 0;
-const printing = new Set();
+
 D.listeners.push((why,ops) => {
   if (why === 'load' || ops.some(x => !x.path.length || (x.path.length === 1 && x.path[0] === 'tracks'))) ++gen;
 });
-async function print(c,a,copy) {
-  const s = c.s, t = a.t ?? c.t, from = a.from ?? 1, to = a.to ?? E.songBars(s);
-  if (!s.tracks[t] || from < 1 || to < from || to > E.songBars(s) ||
-    (copy && s.tracks.length >= A.maxTracks()) || !A.printTake || printing.has(t)) return false;
-  const startGen = gen;
-  printing.add(t);
-  let media;
-  try { media = await A.printTake(A.printSource(s,t), t, from, to); }
-  catch { return false; }
-  finally { printing.delete(t); }
-  // Reject a new song, track-list change, or any edit to this track's source.
-  const now = M.song;
-  if (!media || media < 1 || gen !== startGen || now.tracks.length !== s.tracks.length ||
-      (copy && now.tracks.length >= A.maxTracks()) || sourceChanged(s,now,t)) return false;
-  return copy ? bounce(now,t,media,from) : [O.set(['tracks',t,'freeze'],{ media })];
-}
-// A track that plays another's instrument has no sound of its own to print: its notes are in that one's take
-const sounds = (c,a) => E.playsInto(c.s,a.t ?? c.t) < 0 && !apart(c.s,a.t ?? c.t);
 const whyNot = (c,a) => {
   const t = a.t ?? c.t, to = E.playsInto(c.s,t);
   if (to < 0) return apart(c.s,t) ? msg('print-drums-apart',{ name:c.s.tracks[t].name }) : '';
   return msg('print-plays-into',{ name:c.s.tracks[t].name, to:c.s.tracks[to].name });
 };
-C.defs('track', [
-  { id:'track.freeze', label:'Freeze track', icon:'mAUDIO', args:{ t:'int?' },
-    tip:'Render the instrument and effects. Keep level, pan and sends live.',
-    writes:['tracks'], when:sounds, whyNot, run:(c,a) => print(c,a,false) },
-  { id:'track.unfreeze', label:'Unfreeze track', icon:'mAUDIO', args:{ t:'int?' },
-    tip:'Play the original instrument and effects again.', writes:['tracks'],
-    when:(c,a) => !!c.s.tracks[a.t ?? c.t]?.freeze, whyNot:'Freeze this track first.',
-    run:(c,a) => [O.set(['tracks',a.t ?? c.t,'freeze'],undefined)] },
-  { id:'track.bounceInPlace', label:'Bounce in place', icon:'mAUDIO',
-    args:{ t:'int?', from:'int?', to:'int?' },
-    tip:'Render the track or a range of bars beside it and mute the original.',
-    when:sounds, whyNot, run:(c,a) => print(c,a,true) }
-].map((/** @type {any} */ c) => ({ ...c, gen: () => (c.id === 'track.unfreeze' ? {} : null) }))); // (the others render the song: no random walk)
+A.printRules = { keys, whyNot, sourceChanged, mixOf, mixer, belongs, lanes, generation:() => gen };
 })();

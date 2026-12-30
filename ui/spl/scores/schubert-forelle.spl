@@ -1,16 +1,16 @@
-# Die Forelle, D. 550
+# The Trout (Die Forelle), D. 550
 # Franz Schubert (1797-1828), 1817
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=502
 # Licence: Public Domain (Mutopia Project). Encoded by Maurizio Tomasi, Mutopia-2013/02/21-502.
 # Dynamics: as printed in the score.
 #
-# DIE FORELLE: 78 BPM, C# MAJOR, 3 tracks, 41 bars
+# THE TROUT: 78 BPM, C# MAJOR, 3 tracks, 41 bars
 # The piano has a leaping figure for the trout. In the last verse it turns murky, then clears.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "DIE FORELLE", bpm: 78, key: 1, scale: "MAJOR", id: "score-schubert-forelle", meter: {"num": 2, den: 4},
+  name: "THE TROUT", bpm: 78, key: 1, scale: "MAJOR", id: "score-schubert-forelle", meter: {"num": 2, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -1,7 +1,9 @@
 // Run with node tests/browser/atlas-access.mjs. Mount on the unmodified demo.
 import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
-const browser = await chromium.launch(), errors = [];
+/** @typedef {import('./page.js').Shown} Shown */
+/** @typedef {import('../../ui/lib/atlas/index.js').Note} Note */
+const browser = await chromium.launch(), /** @type {string[]} */ errors = [];
 try {
   const p = await browser.newPage({ viewport: { width:1280, height:800 }, reducedMotion:'reduce' });
   p.on('pageerror', e => errors.push(e.message));
@@ -9,18 +11,21 @@ try {
   await p.waitForFunction(() => window.map?.ready && !map.moving);
   await p.addStyleTag({ url:site + 'lib/atlas/access.css' });
   await p.evaluate(() => {
-    window.access = S88AtlasAccess.mount(document.querySelector('#map'), map, { columns: false });
+    const mapEl = document.querySelector('#map');
+    if (!(mapEl instanceof HTMLElement)) throw Error('missing #map');
+    window.access = S88AtlasAccess.mount(mapEl, map, { columns: false });
     window.words = [];
     const live = document.querySelector('.access-live');
+    if (!live) throw Error('missing .access-live');
     new MutationObserver(records => {
-      for (const record of records) words.push({ text: live.textContent, moving: map.moving });
+      for (const _ of records) words.push({ text: live.textContent, moving: map.moving });
     }).observe(live, { childList:true });
   });
-  const key = k => p.keyboard.press(k);
+  const key = (/** @type {string} */ k) => p.keyboard.press(k);
   const rest = () => p.waitForFunction(() => !map.moving && !map.space.size.going && !document.querySelector('[aria-busy=true]'));
-  const level = n => p.waitForFunction(n => document.activeElement.getAttribute('aria-level') === String(n), n);
-  const spoken = text => p.waitForFunction(text => words.at(-1)?.text === text, text);
-  const current = () => p.evaluate(() => document.activeElement.dataset.id);
+  const level = (/** @type {number} */ n) => p.waitForFunction(n => document.activeElement?.getAttribute('aria-level') === String(n), n);
+  const spoken = (/** @type {string} */ text) => p.waitForFunction(text => words.at(-1)?.text === text, text);
+  const current = () => p.evaluate(() => document.activeElement?.getAttribute('data-id') ?? undefined);
   assert.equal(await p.getByRole('status').count(), 1);
   assert.equal(await p.getByRole('tree').count(), 1);
   // Tab onto the map and the mode controls before entering the tree.
@@ -28,22 +33,27 @@ try {
   for (let i = 2; i <= 5; ++i) {
     if (i > 2) {
       await key('ArrowRight');
-      await p.waitForFunction(() => document.activeElement.getAttribute('aria-expanded') === 'true');
+      await p.waitForFunction(() => document.activeElement?.getAttribute('aria-expanded') === 'true');
     }
     await key('ArrowRight'); await level(i); await rest();
     assert.equal(await current(), 'r' + '.0'.repeat(i-1));
     assert(await p.evaluate(() => {
       const e = document.activeElement;
-      return e.getAttribute('aria-posinset') === '1' && +e.getAttribute('aria-setsize') >= 12 &&
-        e.dataset.id === map.chosen && e.getAttribute('aria-selected') === 'true';
+      if (!(e instanceof HTMLElement)) return false;
+      return e.getAttribute('aria-posinset') === '1' && Number(e.getAttribute('aria-setsize')) >= 12 &&
+        e.dataset['id'] === map.chosen && e.getAttribute('aria-selected') === 'true';
     }));
   }
-  const file = await current(), name = await p.evaluate(() => map.scene.of(map.chosen).name);
+  const file = await current(), name = await p.evaluate(() => {
+    const s = map.chosen ? map.scene.of(map.chosen) : null;
+    if (!s) throw Error('no chosen');
+    return s.name;
+  });
   await key('Enter'); await spoken('Opened ' + name + '.');
   await key('Shift+Tab');
-  assert(await p.evaluate(() => !!document.activeElement.closest('[role=dialog]')));
+  assert(await p.evaluate(() => !!document.activeElement?.closest('[role=dialog]')));
   await key('Tab');
-  assert(await p.locator('.atlas-x').evaluate(e => e === document.activeElement && e.offsetHeight >= 44));
+  assert(await p.locator('.atlas-x').evaluate(e => e === document.activeElement && e instanceof HTMLElement && e.offsetHeight >= 44));
   await key('Escape'); await spoken('Back to ' + name + '.'); await level(5);
   assert.equal(await current(), file);
   await p.emulateMedia({ reducedMotion:'no-preference' });
@@ -63,7 +73,7 @@ try {
   await key(']'); await rest();
   assert.equal(await p.evaluate(() => map.chosen), 'r.0');
   await key('['); await rest();
-  assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Everything');
+  assert.equal(await p.evaluate(() => document.activeElement?.textContent), 'Everything');
   await p.getByRole('button', { name:'Outline', exact:true }).click();
   await level(1);
   const stats = await p.evaluate(async () => {
@@ -71,14 +81,16 @@ try {
     const keys = ['ArrowUp','ArrowDown','ArrowDown','ArrowRight','ArrowLeft','Home','End',']','['];
     for (let i = 0; i < 2000; ++i) {
       seed = seed * 16807 % 2147483647;
-      const before = document.activeElement;
-      before.dispatchEvent(new KeyboardEvent('keydown', { bubbles:true, cancelable:true, key:keys[seed % keys.length] }));
+      const before = document.activeElement, k = keys[seed % keys.length];
+      if (!before || !k) { ++lost; continue; }
+      before.dispatchEvent(new KeyboardEvent('keydown', { bubbles:true, cancelable:true, key:k }));
       if (i % 10 === 9) await new Promise(requestAnimationFrame);
       const active = document.activeElement;
+      if (!active) { ++lost; continue; }
       if (active !== before) ++moved;
       const stops = document.querySelectorAll('[role=treeitem][tabindex="0"]');
       if (stops.length !== 1 || stops[0] !== active || !active.isConnected) ++lost;
-      max = Math.max(max, +active.getAttribute('aria-level'));
+      max = Math.max(max, Number(active.getAttribute('aria-level')));
     }
     return { lost, max, moved };
   });
@@ -111,19 +123,19 @@ try {
   let min = Infinity, over = 0, overlaps = 0, samples = 0;
   for (const width of [1280,320]) {
     await p.setViewportSize({ width, height:width*5/8 });
-    for (const forcedColors of ['none','active']) {
+    for (const forcedColors of /** @type {const} */ (['none','active'])) {
       await p.emulateMedia({ reducedMotion:'reduce', forcedColors, contrast:forcedColors === 'active' ? 'more' : 'no-preference' });
-      for (const u of [1,2,3,4]) for (const ground of ['paper','white','black']) for (const mode of ['tree','card','map']) {
+      for (const u of [1,2,3,4]) for (const ground of ['paper','white','black']) for (const mode of /** @type {const} */ (['tree','card','map'])) {
         const result = await p.evaluate(({ u, ground, mode }) => {
           access.update({ u, ground, notes:[{ on:'r', by:'Guest', text:'x'.repeat(180) }] });
           access.show(mode);
           const nav = document.querySelector('.atlas-access');
+          if (!(nav instanceof HTMLElement)) throw Error('missing .atlas-access');
           const targets = [...nav.querySelectorAll('button, [role=treeitem]')].filter(e =>
             (mode === 'tree' || !e.closest('[role=tree]')) && e.getClientRects().length);
           const boxes = targets.map(e => e.getBoundingClientRect());
           let collisions = 0;
-          for (let i = 0; i < boxes.length; ++i) for (const b of boxes.slice(i+1)) {
-            const a = boxes[i];
+          for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i+1)) {
             if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) ++collisions;
           }
           return { min:Math.min(...boxes.flatMap(b => [b.width,b.height])), collisions,
@@ -146,6 +158,7 @@ try {
     access.update({ u:1 });
     access.show('tree');
     const nav = document.querySelector('.atlas-access'), row = document.activeElement;
+    if (!(nav instanceof HTMLElement) || !(row instanceof HTMLElement)) throw Error('missing elements');
     return { width:nav.clientWidth, overflow:nav.scrollWidth - nav.clientWidth,
       scale:row.getBoundingClientRect().width / row.offsetWidth };
   });

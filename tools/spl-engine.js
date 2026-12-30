@@ -5,11 +5,13 @@ const fs = require('fs'),
   path = require('path');
 const UI = path.join(__dirname, '../ui');
 
-/** @param {number} rate */
-module.exports = async function offline(rate) {
+/** @param {number} rate
+ * @param {{program?: WebAssembly.Module, banks?: boolean}} [options] Reuse compiled code for many independent renders. Pure synth probes can skip the sample banks. */
+module.exports = async function offline(rate, {program, banks=true}={}) {
   const base = path.resolve(process.env.S88_ENGINE_DIR || UI, 's88engine'); // (S88_ENGINE_DIR=build/heap: a build of your own)
-  const wasmBinary = fs.readFileSync(base + '.wasm');
-  const m = await require(base + '.js')({ wasmBinary, print() {}, printErr() {} });
+  const engine = require(base + '.js');
+  const quiet = { print() {}, printErr() {} };
+  const m = program ? await engine.of(program, quiet) : await engine({ wasmBinary: fs.readFileSync(base + '.wasm'), ...quiet });
   const text = (/** @type {string} */ s) => {
     const n = m.lengthBytesUTF8(s) + 1,
       p = m._malloc(n);
@@ -21,7 +23,7 @@ module.exports = async function offline(rate) {
   // (the banks' lists, and then what a song reads of them, as in a browser: src/stellate88/Pieces.h)
   const P = globalThis.S88Engine.pieces(m);
   /** @type {Record<string, Buffer>} */ const files = {};
-  for (const [kind, name] of [['library', 'samples'], ['tables', 'tables']]) {
+  if (banks) for (const [kind, name] of [['library', 'samples'], ['tables', 'tables']]) {
     const wav = fs.readFileSync(path.join(UI, name + '.wav')),
       { at, bytes } = globalThis.S88Engine.wavData(wav);
     files[name] = wav.subarray(at, at + bytes);

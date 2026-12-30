@@ -43,7 +43,7 @@
 
 .rh-top-gap { flex: 1 1 auto; }
 
-.rh-sign {
+.rh-root .rh-sign {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
@@ -63,10 +63,10 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.rh-sign:hover { background: rgba(20, 22, 28, 0.94); }
+.rh-root .rh-sign:hover { background: rgba(20, 22, 28, 0.94); }
 .rh-sign:active { transform: translateY(1px); }
 .rh-sign:disabled { color: #bdb6a8; opacity: 1; cursor: default; }
-.rh-sign:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; background: rgba(12, 14, 18, 0.96); }
+.rh-root .rh-sign:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; background: rgba(12, 14, 18, 0.96); }
 
 .rh-sign[data-on="1"] { color: #ffb661; }
 .rh-sign svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
@@ -286,7 +286,23 @@
 }
 @media (max-width: 699px) {
   .rh-status {
-    bottom: max(66px, calc(env(safe-area-inset-bottom, 0px) + 58px));
+    bottom: max(118px, calc(env(safe-area-inset-bottom, 0px) + 118px)); /* above Builder and Sheet */
+  }
+}
+/* While locked, place status whispers in the top chrome band so they never cover the scribble bar or module meter. */
+.rh-root[data-locked="1"] .rh-status {
+  bottom: auto;
+  top: max(16px, calc(env(safe-area-inset-top, 0px) + 16px));
+  left: max(108px, calc(env(safe-area-inset-left, 0px) + 108px));
+  transform: none;
+}
+@media (max-width: 699px) {
+  .rh-root[data-locked="1"] .rh-status {
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 210px);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 .rh-status:empty { display: none; }
@@ -365,7 +381,7 @@
 
 /* High contrast mode */
 @media (prefers-contrast: more) {
-  .rh-sign { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
+  .rh-root .rh-sign { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
   .rh-bar { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
   .rh-root[data-idle="1"] .rh-top { opacity: 0.92; }
   .rh-proxy:focus-visible, .rh-sign:focus-visible, .rh-root .tb-tray button:focus-visible {
@@ -402,3 +418,162 @@
     outline-offset: 2px;
   }
 }
+
+/* Lock-in device chip, active unlock button, and wide-console scribble strip (app's plain parts, soft shadow, >= 44 px, zero sideways overflow) */
+.pl .rh-lock-chip {
+  position: absolute;
+  z-index: 21;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: calc(100vw - 24px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(251, 251, 250, 0.96);
+  color: #141619;
+  font: 700 14px/1.15 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 20px rgba(24, 30, 34, 0.28), 0 1px 3px rgba(24, 30, 34, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pl .rh-lock-chip[hidden] { display: none; }
+.pl .rh-lock-chip:hover { background: #ffffff; color: #141619; }
+.pl .rh-lock-chip svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #22875a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.pl .rh-unlock {
+  position: absolute;
+  z-index: 24;
+  left: 50%;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: min(340px, calc(100vw - 148px));
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(251, 251, 250, 0.97);
+  color: #141619;
+  font: 700 14px/1.15 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 24px rgba(24, 30, 34, 0.30), 0 1px 3px rgba(24, 30, 34, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pl .rh-unlock[hidden] { display: none; }
+.pl .rh-unlock:hover { background: #ffffff; color: #141619; }
+.pl .rh-unlock svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #c02a45; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pl .rh-unlock span { color: #141619; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 699px) {
+  .pl .rh-unlock {
+    top: max(58px, calc(env(safe-area-inset-top, 0px) + 52px));
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* Transform stands beside Menu and looks like it. */
+.rh-root [data-k="room-transform"] {
+  position: absolute;
+  left: max(108px, calc(env(safe-area-inset-left, 0px) + 108px));
+  top: max(8px, env(safe-area-inset-top, 0px));
+  z-index: 14;
+}
+
+/* While locked in, tuck away room navigation & throw tray so controls fill the screen cleanly. */
+.rh-root[data-locked="1"] .rh-nav,
+.rh-root[data-locked="1"] .tb-tray,
+.rh-root[data-locked="1"] .rs-toggle,
+.rh-root[data-locked="1"] .rs-builder,
+.rh-root[data-locked="1"] [data-k="room-transform"] {
+  display: none;
+}
+
+/* Scribble strip bar for moving along a wide locked console (phone & desktop) */
+.pl .rh-scribble {
+  position: absolute;
+  z-index: 23;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(251, 251, 250, 0.96);
+  box-shadow: 0 10px 28px rgba(24, 30, 34, 0.30), 0 1px 3px rgba(24, 30, 34, 0.14);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.pl .rh-scribble::-webkit-scrollbar { display: none; }
+.pl .rh-scribble[hidden] { display: none; }
+.pl .rh-scribble-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #141619;
+  font: 700 13px/1.1 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+.pl .rh-scribble-tab:hover { background: rgba(28, 30, 33, 0.08); color: #141619; }
+.pl .rh-scribble-tab[aria-pressed="true"] {
+  background: #141619;
+  color: #fbfbfa;
+}
+.pl .rh-scribble-tab.is-master {
+  color: #c02a45;
+}
+.pl .rh-scribble-tab.is-master[aria-pressed="true"] {
+  background: #c02a45;
+  color: #ffffff;
+}
+.rh-tape-open, .rh-tape-panel {
+  position:absolute; right:max(12px,env(safe-area-inset-right)); z-index:12;
+  border:1px solid #52605c; border-radius:10px; box-sizing:border-box;
+}
+.rh-tape-open { top:72px; padding:0 16px; background:#20272b; color:white; min-height:44px; font:inherit }
+.rh-tape-panel.pl { top:122px; padding:10px; width:min(380px,100% - 24px); max-height:calc(100% - 150px);
+  overflow:auto; touch-action:pan-y; background:#eceeed; color:#1a2125 }
+.rh-root .rh-tape-panel[hidden],.rh-root .rh-tape-open[hidden] { display:none }
+.rh-tape-panel section, .rh-tape-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.rh-tape-panel h3 { width:100%; margin:10px 0 2px }
+.rh-tape-panel.pl button { min-width:44px; min-height:44px; white-space:normal }
+.rh-tape-panel .tt-lab { display:grid; gap:4px; min-width:0 }
+.rh-tape-panel .tt-lane { position:relative; width:100%; height:96px; overflow:hidden }
+.rh-tape-panel .tt-lane button { position:absolute; top:0; padding:0 }
+.rh-tape-panel .tt-lane .tt-stop { top:46px }
+.rh-tape-panel canvas { position:static; width:100%; height:64px }
+
+/* Popup menus inside the dark Room root keep crisp dark ink and clear icon alignment */
+.rh-root .pl-pop { background: rgba(251, 251, 250, 0.98); color: #141619; }
+.rh-root .pl-pop > button { color: #141619; justify-content: flex-start; gap: 10px; }
+.rh-root .pl-pop > button:hover, .rh-root .pl-pop > button:focus-visible { background: #e6e9ea; color: #141619; }
+.rh-root .pl-pop > button[aria-checked="true"] { background: #141619; color: #fbfbfa; }
+.rh-root .pl-pop > button .wing-ico,
+.rh-root .pl-pop > button .wing-glyph { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; font-size: 16px; line-height: 1; }

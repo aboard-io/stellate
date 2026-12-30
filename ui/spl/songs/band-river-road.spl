@@ -46,6 +46,19 @@ if song.tracks[3].patch.ops[0].engine == 6
   track.send track=3 send=1 value=26
 end
 
+# Keep the backing voices in their original octave in both halves of the bridge.
+track.select track=6
+for part in [8, 9]
+  pattern.queue track=6 value=part
+  for n in song.tracks[6].patterns[part].notes as i
+    if n.n == 56
+      note.edit note=i pitch=68
+    end
+  end
+end
+pattern.queue track=6 value=0
+track.select track=0
+
 # ---- the film: the photo at the back, stars over it, the words sung a syllable at a time
 # (the photo goes into clip slot 1 on the screen: LIBRARY, PHOTOS, NATURE, OCEAN SUNSET, PUT IN SLOT; the disk loads
 # as the machine starts, which a script run headless does not wait for)

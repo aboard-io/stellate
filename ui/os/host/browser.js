@@ -20,7 +20,7 @@ if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
 };
 // the microphone, for karaoke's live line (os/app/karaoke.js): a stream into an analyser, whose newest window is read
 // each frame. Nothing is recorded or kept, and nothing of it reaches the speakers.
-/** @type {{ ctx: AudioContext, stream: MediaStream, an: AnalyserNode, buf: Float32Array } | null} */
+/** @type {{ ctx: AudioContext, stream: MediaStream, an: AnalyserNode, buf: Float32Array<ArrayBuffer> } | null} */
 let mic = null;
 const micOff = () => { if (!mic) return; try { mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close(); } catch (e) { /* (already gone) */ } mic = null; };
 /** @type {Map<string, Promise<boolean>>} */
@@ -34,22 +34,24 @@ const script = (/** @type {string} */ src) => new Promise(resolve => {
 });
 window.S88Host.use({
   /** films, by the browser's own codecs (os/host/encoder.js) */
-  encoder: (/** @type {any} */ o) => /** @type {any} */ (window).S88Encoder.open(o),
+  encoder: o => window.S88Encoder ? window.S88Encoder.open(o) : Promise.resolve({ why: 'No film encoder on this machine' }),
   hidden: () => !!document.hidden,
-  script: (/** @type {string} */ src) => { let p = scripts.get(src); if (!p) scripts.set(src, p = script(src)); return p; },
-  mic: async (/** @type {boolean} */ on) => {
+  script: src => { let p = scripts.get(src); if (!p) scripts.set(src, p = script(src)); return p; },
+  mic: async on => {
     micOff(); if (!on) return false;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return false;
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const ctx = new (window.AudioContext || /** @type {any} */ (window).webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 2048;
+      const ctx = new AudioCtor(), an = ctx.createAnalyser(); an.fftSize = 2048;
       ctx.createMediaStreamSource(stream).connect(an);
       mic = { ctx, stream, an, buf: new Float32Array(an.fftSize) }; return true;
     } catch (e) { micOff(); return false; }
   },
-  micRead: () => { if (!mic) return null; mic.an.getFloatTimeDomainData(/** @type {any} */ (mic.buf)); return { buf: mic.buf, rate: mic.ctx.sampleRate }; },
+  micRead: () => { if (!mic) return null; mic.an.getFloatTimeDomainData(mic.buf); return { buf: mic.buf, rate: mic.ctx.sampleRate }; },
   // a file the person picks: an <input type=file>, clicked; its bytes when they choose one
-  pickFile: (/** @type {string[]} */ exts) => new Promise(resolve => {
+  pickFile: exts => new Promise(resolve => {
     try {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = (exts || []).map(e => '.' + e).join(',');
       inp.style.display = 'none'; document.body.appendChild(inp);
@@ -58,11 +60,11 @@ window.S88Host.use({
     } catch (e) { resolve(null); }
   }),
   // a download the page starts: an <a download> on a blob (not a data: address, which some browsers refuse past a size)
-  download: (/** @type {string} */ name, /** @type {Uint8Array | Blob} */ bytes, /** @type {string} */ mime) => {
+  download: (name, bytes, mime) => {
     try {
       const blob = bytes instanceof Blob
         ? bytes
-        : new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()], { type: mime || 'application/octet-stream' });
+        : new Blob([bytes.buffer instanceof ArrayBuffer ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : bytes.slice()], { type: mime || 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true;

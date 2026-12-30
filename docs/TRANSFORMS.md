@@ -41,14 +41,14 @@ tile.run(notes, params, ctx) -> notes
 Each tile declares:
 - `id`: unique lowercase identifier (e.g. `'invert'`, `'answer'`, `'counterpoint'`).
 - `family`: one of `'pitch' | 'time' | 'shape' | 'voices' | 'choice' | 'flow'`.
-- `icon`: `'tx:' + id` (24x24 SVG in `tools/icons/svg/tx.<id>.svg`, showing 3-5 notes before and after).
-- `color`: family color from the Stellate palette (never used as the only cue; paired with icon shape and family label):
-  - `pitch`: `#1D5BFF` (blue)
-  - `time`: `#C85A00` (amber-orange, >= 4.5:1 on white)
-  - `shape`: `#00758F` (teal, >= 4.5:1 on white)
-  - `voices`: `#7B2CBF` (violet, >= 7:1 on white)
-  - `choice`: `#157A43` (green, >= 5:1 on white)
-  - `flow`: `#3D454D` (slate ink, >= 9:1 on white)
+- `icon`: `'tx:' + id` (24x24 single-weight Labs-family SVG in `tools/icons/svg/tx.<id>.svg`, 1-2 clear geometric shapes).
+- `color`: family color from the Labs colorway (paired with distinct icon shape and family group):
+  - `pitch`: `#3A63CC` (blue)
+  - `time`: `#B95713` (amber-orange)
+  - `shape`: `#0F8193` (teal)
+  - `voices`: `#784AC2` (violet)
+  - `choice`: `#22875A` (green)
+  - `flow`: `#59626A` (slate)
 - `params`: ordered array of `{ key, type: 'int'|'num'|'choice'|'bool'|'str', min?, max?, step?, unit?, choices?, def }`.
 - `in` / `out`: flow description (`'notes'`, `'voices'`, `'branch'`, `'merge'`).
 
@@ -143,17 +143,21 @@ let program = transform_grid("Canon at the fifth", [
 - `S88Transforms.fromSpl(text)` parses it back into the exact canonical grid data structure (and also accepts raw `{name, rows, cols, cells}` maps).
 - Running the script in `S88Spl` evaluates `program` to the same data object.
 
-### 2.5 Live vs. Written mode
+### 2.5 Non-destructive attachment
 
-- **Live** (`live: true`): stored on a clip/pattern (`pattern.transform`) and/or as a song-level multi-voice link (`song.transformLinks`). When any note in the source region (e.g., the 2-bar fugue subject) is edited, a document rule automatically re-evaluates the program and updates all derived voices/bars in the same undo step.
-- **Written** (`live: false` / `transform.writeOut`): removes the live link and keeps all generated notes as ordinary editable notes in one undo step.
-- Both states are shown explicitly in the grid header and on clips (`Live` with an active dot vs. `Written`), never by color alone.
+Apply always keeps the input and the generated notes together. Clip puts the voices in one pattern. Notation can put each voice on its own track, with a shared link to the subject. Editing the subject regenerates those voices in the same undo step.
+
+A copied voice carries its own input. A generated part starts from silence. When a cut or move changes the time span, both the result and its input follow the same cuts and repeats. Remove or write that fragment before editing its generated notes.
+
+- **Original** switches the score, playback and exports to the source for this song. Opening a song ends the comparison. Saving keeps both versions.
+- **Remove** restores the original notes and length, removes generated tracks and returns any extra bars unless the section length has since changed. Changes to generated tracks require confirmation.
+- **Write notes** leaves the result as ordinary editable notes. One undo restores the binding.
 
 ### 2.6 Song schema additions
 
 - `song.transforms`: array of saved programs (`id, name, rows, cols, seed, cells`).
-- `song.transformLinks`: array of live multi-track/bar transform links (`id, sourceTrack, sourcePattern, sourceFrom, sourceTo, targetTracks, program, live, seed?, baseNotes, outputs`).
-- `pattern.transform`: optional live transform attached to a single pattern (`program, live, sourceNotes, sourceFrom, sourceTo, seed?, outputs`).
+- `song.transformLinks`: array of live multi-track/bar transform links (`id, sourceTrack, sourcePattern, sourceFrom, sourceTo, targetTracks, program, live, seed?, baseNotes, origLen?, origName?, outputs`).
+- `pattern.transform`: optional live transform attached to a single pattern (`program, live, sourceNotes, origLen?, sourceFrom, sourceTo, seed?, outputs`).
 - `track.stickies[]`: optional `program` field on Canvas stickies (when a sticky carries a transform program over its `[bar, bar + beats/4)` span).
 - Room and Machine Builder store the grid in `transform`.
 
@@ -170,6 +174,8 @@ Registered in `ui/os/app/transforms.js`, with argument metadata in `ui/os/app/ar
 - `transform.tile.set`: set tile params, `bypass`, `mute`, `down`, or `up`.
 - `transform.branch`: toggle or add a downward branch from `(r, c)`.
 - `transform.join`: join row `r` upward into row `r - 1` at column `c`.
-- `transform.apply`: apply a program to notes/bars/pattern (in `live` or `written` mode, creating voice staves/tracks as needed). One undo step.
-- `transform.writeOut`: detach a live link / pattern transform and leave the notes written. One undo step.
+- `transform.apply`: apply a program to notes/bars/pattern (keeping the input and creating voice tracks unless `separateVoices` is false). One undo step.
+- `transform.audition`: switch between hearing the original notes and the transformed output without mutating the song.
+- `transform.remove`: detach a program and restore the original notes and tracks in one undo step (with `keepTracks` / `force` options when derived tracks were edited by hand).
+- `transform.writeOut`: detach a program and leave the transformed result as ordinary editable notes. One undo step.
 - `transform.check`: run counterpoint and harmony checks across a program's output voices.

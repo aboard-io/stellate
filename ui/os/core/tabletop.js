@@ -22,7 +22,8 @@ const msg = (/** @type {string} */ id, /** @type {any} */ a = {}) => (root.S88L1
 const why = (/** @type {string} */ id) => msg('tabletop-why-' + id, { most: MOST });
 
 // ======================================================================= the kinds of thing there are
-/** @type {any[]} */ const THINGS = root.S88TableThings || [];
+/** @type {any[]} */ const THINGS = (root.S88TableThings || [])
+  .filter((/** @type {{id:string}} */ k) => k.id !== 'machine');
 /** @param {string} id */
 const kind = id => THINGS.find(t => t.id === id) || null;
 /** @param {any} k @param {string} id */
@@ -93,9 +94,9 @@ function projected(t) {
 }
 /** a synth (ui/table/things/synth): its case, as large as its rack is, and its loudspeaker, which stands where it was put. World.h, Put, has it too @param {any} t */
 const HORN = [34, 26, 48], TRAY = 70;
-/** how high the stand under a case is: its middle at 95 cm, so a keyboard is at the hands and a tall cabinet lower @param {number[]} box */
+/** how high the stand under a case is: its middle at 95 cm, so a keyboard is at the hands and a tall cabinet lower @param {readonly [number, number, number]} box */
 const lift = box => clamp(95 - box[2] / 2, 40, 76);
-/** the two frames under a case: how far from its middle, and how long their feet are @param {number[]} box */
+/** the two frames under a case: how far from its middle, and how long their feet are @param {readonly [number, number, ...number[]]} box */
 const frame = ([w, d]) => ({ leg: Math.max(2, w / 2 - Math.min(12, w * 0.15)), foot: Math.max(44, d * 0.9) });
 const cased = t => {
   const up = lift(t.box), { leg, foot } = frame(t.box), [x, y, turn] = t.horn;
@@ -482,7 +483,7 @@ const seqLimits = { page:[0,15], rows:[0,1], dir:[0,3], start:[0,255], end:[1,25
   divNum:[1,16], divDen:[1,16], rowMode:[0,2], pad:[0,15] };
 function sequence(q = {}) {
   const track = clamp(num(q.track,-1)|0,-1,31);
-  const seq = { track, start:0, end:256, ...(track >= 0 && q.auto === true && {auto:true}) };
+  const seq = { track, start:0, end:256, ...(q.follow === true && {follow:true}), ...(track >= 0 && q.auto === true && {auto:true}) };
   for (const [key,[lo,hi]] of Object.entries(seqLimits))
     seq[key] = clamp(num(q[key], key === 'end' ? 256 : lo)|0,lo,hi);
   seq.end = Math.max(seq.start+1,seq.end);
@@ -516,8 +517,6 @@ function cableError(at, cables, row) {
 const fittingOf = (k, t) => {
   const txSlot = t && t.transform && typeof t.transform === 'object' && root.S88Transforms ? { transform: root.S88Transforms.normalize(t.transform) } : {};
   if (seqKinds.includes(k.id)) return { seq:sequence(t.seq || {}), ...txSlot };
-  if (k.id === 'machine' && typeof t.insert === 'string')
-    return { insert: t.insert.slice(0, 80), ...txSlot };
   if (k.id !== 'synth') return txSlot; const n = (/** @type {any} */ q, /** @type {number} */ i, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) => r1(clamp(num(q?.[i], d), lo, hi));
   const box = [n(t.box, 0, k.size[0], 5, 600), n(t.box, 1, k.size[1], 5, 300), n(t.box, 2, k.size[2], 2, 300)], h = t.horn;
   return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)], ...(typeof t.knob === 'string' && t.knob ? { knob: t.knob.slice(0, 80) } : {}), ...(t.hears ? { hears: 1 } : {}), ...txSlot };
@@ -563,7 +562,7 @@ const state = (s, loop) => {
   const ears = things.find((/** @type {any} */ t) => t.slot === s.chosen && playable(t.kind));
   return settled({ v: VERSION, ...(pour ? { pour } : {}), from: s.from === 'KEYS' ? 'KEYS' : 'TRACK', things, ...(cables.length && { cables }), strings, chosen: ears ? ears.slot : (things.find((/** @type {any} */ t) => playable(t.kind)) || { slot: -1 }).slot,
     ...(s.flingVersion === 1 ? { flingVersion: 1 } : {}),
-    mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200),
+    ...(s.direct ? { direct:1 } : {}), mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200),
     ...(s.knocks == null ? {} : { knocks: clamp(num(s.knocks, 100), 0, 100) }), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(STYLES.indexOf(s.style) > 0 ? { style: s.style } : {}), ...(gestures.length ? { gestures } : {}), ...(thrown.length ? { thrown } : {}), ...(flings.length ? { flings } : {}), ...(walk.some(q => q.length) ? { walk } : {}), ...(s.room ? { room: roomOf(s.room) } : {}) }, loop || []);
 };
 /** how the room is drawn: as in a photograph (left out of a state), or by hand. The renderer knows each by its place in this list */
@@ -571,7 +570,7 @@ const STYLES = ['PHOTO', 'MODEL', 'CARTOON', 'PRINT', 'PEN', 'LITHO'];
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
 /** can the notes go to it? Not to a way in or out, a screen or a cabinet @param {string} id */
-const playable = id => !plain(id) && !['screen','projector','cloth','glitch'].includes(id) && id !== 'rack' && id !== 'baffle' && id !== 'desk' && id !== 'machine' && id !== 'looper' && !seqKinds.includes(id);
+const playable = id => !plain(id) && !['screen','projector','cloth','glitch'].includes(id) && id !== 'rack' && id !== 'baffle' && id !== 'desk' && id !== 'looper' && !seqKinds.includes(id);
 const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000, FLINGS = 512, WALK = 64;
 /** A place left blank means release it where it stands. @param {any} t */
 const throwable = t => {
@@ -613,11 +612,17 @@ const labels = new WeakMap();
 /** @param {any} t */
 const titleOf = t => {
   const k = kind(t.kind), d = k.pins && dial(k,'STRIKES');
+  if ((t.kind === 'singer' || t.kind === 'baritone') && root.S88Tabletop.stands?.figure) {
+    const { figure, calledAs } = root.S88Tabletop.stands;
+    return calledAs(t.kind, figure(t.slot));
+  }
   return d ? shown(d,value(t,'STRIKES')) : k.title;
 };
 /** @param {any} s @returns {Map<number,string>} */
 const namesOf = s => {
-  if (labels.has(s.things)) return labels.get(s.things);
+  // A voice card can change on its track without replacing the room.
+  const tracks = root.S88?.song?.tracks, cached = labels.get(s.things);
+  if (cached && cached.tracks === tracks) return cached.names;
   const names = new Map(), groups = new Map();
   for (const t of s.things) {
     const title = titleOf(t), key = t.kind + ':' + title;
@@ -626,7 +631,7 @@ const namesOf = s => {
     names.set(t.slot,group.count > 1 ? title + ' ' + group.count : title);
     groups.set(key,group);
   }
-  labels.set(s.things,names);
+  labels.set(s.things,{tracks,names});
   return names;
 };
 /** @param {any} s @param {any} t @returns {string} */
@@ -715,7 +720,7 @@ const ACTS = {
     }, loop, automatic);
     const out = s.things.find((/** @type {any} */ t) => t.kind === 'out');
     const strings = out && k.id !== 'looper' && k.outs.length && !k.plain && k.shelf !== 'singers' ? [...s.strings, [slot, 0, out.slot, 0, 100, 0]] : s.strings;
-    const placed = state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine','looper',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop);
+    const placed = state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: a.set || {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','looper',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop);
     return automatic ? placed : tooth(placed, [slot], loop);
   },
   /** all the things of a whole table to start from, put beside what is here: a machine added at one go */
@@ -917,6 +922,7 @@ const ACTS = {
     state({ ...s, pour: [a.x, a.y, a.grams] }, loop),
   cloth: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, cloth: a.value == null ? !s.cloth : a.value }),
   bars: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, bars: a.value }),
+  listen: (/** @type {TableState} */ s, /** @type {{ direct?: boolean }} */ a) => state({ ...s, direct: a.direct ?? !s.direct }),
   level: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, level: a.value }),
   /** the room: any of w, d, h, walls and mix; off: none */
   room: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, room: a.off ? null : { ...(s.room || {}), ...Object.fromEntries(['w', 'd', 'h', 'walls', 'mix'].filter(k => a[k] != null).map(k => [k, a[k]])) } }),
@@ -955,7 +961,25 @@ const spec = (s, song) => {
     return k.main ? [k.main, ...(k.mod || [])].map(id => [t.slot, id]) : [];
   }).slice(0, HANDS);
   const train = trains(s);
-  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const { video, insert, ...body } = o; const t = { ...body, ...(o.kind === 'desk' && { deskWidth: deskWidth(song) }), ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...((kind(o.kind).lays || o.kind === 'automaton' || o.kind === 'robot') && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio, train[t.slot].sign], ...(on && on.slot >= 0 ? { push: [on.slot, on.knob ? '*' : on.key] } : {}) } : t; }), ...(s.cables && { cables:s.cables }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, knocks: s.knocks, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}), ...(s.thrown ? { thrown: lain(s) } : {}), ...(s.flingVersion === 1 ? { flingVersion: 1 } : {}), ...(s.flings ? { flings: s.flings } : {}), ...(s.walk ? { walk: s.walk } : {}),
+  /** @type {Set<number>} */
+  const linked = new Set();
+  const tracks = song?.tracks?.flatMap((/** @type {Track} */ tr) => {
+    const standsSlot = tr.stands;
+    if (standsSlot == null || standsSlot < 0 || tr.host?.id === 'builder') return [];
+    // Cabinets wired into a Room machine still use its microphone path.
+    // A panel placed by stand.all just follows the song.
+    const o = at(s, standsSlot);
+    const wired = o?.patched?.some((/** @type {number} */ slot) => !at(s,slot)?.seq?.follow);
+    if (o && ['speaker','synth'].includes(o.kind)) {
+      if (!s.direct && wired) return [];
+      if (o.set?.LEVEL === tr.level / 2) linked.add(o.slot);
+    }
+    return [standsSlot];
+  });
+  // Band already applies the strip fader to the microphones. Its linked LEVEL is the same gain.
+  if (linked.size) s = { ...s, things: s.things.map((/** @type {TableThing} */ o) =>
+    linked.has(o.slot) ? { ...o, set: { ...o.set, LEVEL: 50 } } : o) };
+  return JSON.stringify({ ...(s.direct && { direct:1 }), ...(tracks?.length && { tracks }), things: s.things.map((/** @type {any} */ o) => { const { video, ...body } = o; const t = { ...body, ...(o.kind === 'desk' && { deskWidth: deskWidth(song) }), ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...((kind(o.kind).lays || o.kind === 'automaton' || o.kind === 'robot') && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio, train[t.slot].sign], ...(on && on.slot >= 0 ? { push: [on.slot, on.knob ? '*' : on.key] } : {}) } : t; }), ...(s.cables && { cables:s.cables }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, knocks: s.knocks, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}), ...(s.thrown ? { thrown: lain(s) } : {}), ...(s.flingVersion === 1 ? { flingVersion: 1 } : {}), ...(s.flings ? { flings: s.flings } : {}), ...(s.walk ? { walk: s.walk } : {}),
     hands: hands.map((/** @type {any[]} */ pair, /** @type {number} */ i) => [i, ...pair]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
 for (const [name, act] of Object.entries(ACTS)) /** @type {any} */ (ACTS)[name] = (/** @type {any} */ s, /** @type {any[]} */ ...more) => { const next = /** @type {any} */ (act)(s, ...more); return typeof next === 'string' || !next?.things ? next : sided(s, next); };
@@ -989,18 +1013,22 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
   params: (/** @type {any} */ raw, /** @type {any} */ song) => {
     const rt = song?.tracks?.findIndex((/** @type {any} */ x) => x.host?.id === 'tabletop') ?? -1;
     if (rt < 0) return [];
-    const s = state(song.tracks[rt].host.state), x = at(s, raw?.slot | 0);
-    if (!x) return [];
-    return kind(x.kind).dials.map((/** @type {any} */ d) => ({
+    const s = song.tracks[rt].host.state, x = at(s, raw?.slot | 0);
+    if (!x || (raw?.patch && s.direct)) return [];
+    // Band::source / radiate: a plain seat trims the patch. Prepared bodies play their model.
+    const k = kind(x.kind), model = !raw?.patch || x.lies?.length || x.worn?.length || Object.keys(x.made || {}).length ||
+      (x.roll && holes(x.roll).length) || rests(s,x.slot).length;
+    return k.dials.filter((/** @type {S88BenchDial} */ d) => model || d.id === 'LOUD' || d.id === 'LEVEL' || (k.shelf === 'singers' && d.id === 'CHEST')).map((/** @type {S88BenchDial} */ d) => ({
+      rate: 'control', slot: -1,
       key: d.id, name: d.name, label: d.name, unit: d.unit || '', min: 0, max: 100,
-      def: d.rest, value: value(x, d.id), curve: d.curve, marks: d.marks, roomSlot: x.slot,
+      def: d.rest, value: x.set?.[d.id] ?? d.rest, curve: d.curve, marks: d.marks, roomSlot: x.slot, dial: d,
     }));
   },
   set() {},
   setOps: (/** @type {any} */ song, /** @type {number} */ t, /** @type {string} */ key, /** @type {number} */ v) => {
     const O = root.S88Ops, rt = song?.tracks?.findIndex((/** @type {any} */ x) => x.host?.id === 'tabletop') ?? -1;
     if (rt < 0) return { ops: [], error: 'No room' };
-    const slot = song.tracks[t]?.host?.state?.slot | 0;
+    const tr = song.tracks[t], slot = tr.host?.id === 'stand' ? tr.host.state.slot : tr.stands;
     const to = ACTS.set(state(song.tracks[rt].host.state, root.S88Tabletop?.loop?.(song)), { slot, key, value: v });
     return typeof to === 'string' ? { ops: [], error: to } : { ops: [O.set(['tracks', rt, 'host', 'state'], to)], error: '' };
   },
@@ -1014,8 +1042,8 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
     return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (one && !head.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
   } });
 
-const setTransform = (/** @type {any} */ s, /** @type {number} */ slot, /** @type {any} */ prog) => {
-  const things = (s.things || []).map((/** @type {any} */ x) => {
+const setTransform = (/** @type {TableState} */ s, /** @type {number} */ slot, /** @type {TransformProgram | null} */ prog) => {
+  const things = (s.things || []).map((/** @type {TableThing} */ x) => {
     if (x.slot !== slot) return x;
     const next = { ...x };
     if (prog && root.S88Transforms) next.transform = root.S88Transforms.normalize(prog);
@@ -1024,7 +1052,7 @@ const setTransform = (/** @type {any} */ s, /** @type {number} */ slot, /** @typ
   });
   return { ...s, things };
 };
-const runTransform = (/** @type {any} */ thing, /** @type {any[]} */ notes, /** @type {any} */ ctx) => {
+const runTransform = (/** @type {TableThing | null | undefined} */ thing, /** @type {TransformNote[]} */ notes, /** @type {TransformCtxInput} */ ctx) => {
   if (!thing?.transform || !root.S88Transforms) return notes;
   return root.S88Transforms.run(thing.transform, notes, ctx).notes;
 };

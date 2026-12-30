@@ -1325,14 +1325,6 @@ score.write [heardAt=NUMBER] [bar=WHOLE] [right=TEXT] [left=TEXT] [notes=TEXT] [
 
 Write notes for one or both hands from the chosen bar. This replaces those bars and adds more if needed.
 
-## scores.find
-
-```text
-scores.find [q=TEXT] [composer=TEXT] [shelf=TEXT] [work=TEXT] [key=TEXT] [parts=TEXT] [with=TEXT] [tune=TEXT] [sort=TEXT] [from=WHOLE] [cursor=TEXT] [group=TRUE] [all=TRUE] [conflict=TRUE]
-```
-
-Search the server’s score library by words, composer, key, parts, instruments or tune.
-
 ## scores.open
 
 ```text

@@ -19,7 +19,7 @@ const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', '
   'FM': ['FM'], '6-op': ['FM6'], '4-op': ['FM4'], 'sung': ['VOICE'], 'spoken': ['VOICE'], 'built': ['BUILT'], 'synth': null };
 const TAGS = ('held short legato glide slide chord harmony arpeggio rhythm accent drone noise hammer mallet strike hit pick finger pluck slap mute palm-mute arco pizzicato '
   + 'tremolo staccato breath vowel aah ooh lyrics spoken swell fall rise scoop growl stab wide vibrato soft decay '
-  + 'analog cube fm physical sampled additive spectral formant chaos vector noise-made built sung neuron chip '
+  + 'analog cube fm physical sampled additive spectral formant chaos vector noise-made built sung neural chip '
   + 'bright dark slow fast long low high wide-range heavy mpe').split(' ');
 function nameFaults(kind, p) {
   const n = p.name, bad = [], [body, maker, more] = n.split(', ');
@@ -72,7 +72,7 @@ function tagsOf(kind, p, fact) {
   if (p.patch?.instrument) add(models[p.patch.instrument.id]?.type === 'BUILT' ? 'built' : 'physical');
   const ops = p.patch ? p.patch.ops || [] : p.op ? [p.op] : p.kit ? p.kit.flatMap(k => k.ops || []) : [];
   for (const o of ops) if (o && ENGINE[o.type]) add(ENGINE[o.type]);
-  if (kind === 'programs' || kind === 'models' || kind === 'recipes') add('neuron');
+  if (/^Neural\b/i.test(p.name)) add('neural');
   if (p.cat === 'Synth' && p.group === 'Chip' || p.group === 'Chip kit') add('chip');
   if (fact) {
     if (fact.bright > 2400) add('bright'); else if (fact.bright < 420) add('dark');
@@ -117,8 +117,9 @@ const text = lib => '{"files":' + JSON.stringify(lib.files) + ',\n"tree":' + JSO
   + ',\n"items":[\n' + lib.items.map(i => JSON.stringify(i)).join(',\n') + '\n]}\n';
 
 // ---------------------------------------------------------------- the survey's facts
+/** @param {string} file */
 function facts(file) {
-  const out = {}, rows = fs.readFileSync(file, 'utf8').trim().split('\n').map(l => JSON.parse(l)), r = (x, n) => Math.round(x * n) / n;
+  const out = {}, rows = fs.readFileSync(file, 'utf8').trim().split('\n').map(l => JSON.parse(l)), r = (/** @type {number} */ x, /** @type {number} */ n) => Math.round(x * n) / n;
   for (const kind of new Set(rows.map(x => x.kind))) {
     const of = rows.filter(x => x.kind === kind); out[kind] = {};
     for (const x of of) {

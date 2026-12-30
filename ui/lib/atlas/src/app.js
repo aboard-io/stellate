@@ -9,6 +9,6 @@ import { fromPages } from './sources/pages.js';
 import { fromRows, fromTree } from './sources/rows.js';
 import { fromServer } from './sources/server.js';
 
-/** @param {string | HTMLElement} el @param {any} o */
+/** @type {typeof import('../../../../types/app.js').createApp} */
 const createApp = (el, o) => make(el, o);
 export { AtlasError, createApp, defaults, definePlugin, defineShell, defineTheme, fromPages, fromRows, fromServer, fromTree };

@@ -53,7 +53,7 @@ const headlessFetch = globalThis.fetch;
 const W = /** @type {any} */ (globalThis.window);
 const { S88MusicXml: MX, S88C: C, S88App: A, S88: M, S88Schema: Schema } = W;
 
-/** Build a minimal synthetic database with 37 scores (pagination, cursors, sharp/flat keys, duplicates, conflicts, tunes).
+/** Build a minimal synthetic database with 37 scores (pagination, duplicates and conflicts).
  * @param {string} dir */
 async function buildTinyLibrary(dir) {
   fs.mkdirSync(path.join(dir, 'mxl'), { recursive: true });
@@ -128,7 +128,7 @@ async function buildTinyLibrary(dir) {
       parts: [{ name: 'Piano', program: 0, pitches: [70, 72, 74, 77] }],
     },
   ];
-  // Add 30 distinct pieces so pagination (30 at a time) & cursors are exercised (each with its own melody).
+  // Add 30 distinct pieces so pagination (30 at a time) is exercised (each with its own melody).
   for (let i = 1; i <= 30; ++i) {
     specs.push({
       id: 'etude' + i,
@@ -211,7 +211,7 @@ test('serve.mjs without STELLATE_SCORES changes nothing', async t => {
   assert.equal(r2.headers.get('x-stellate-scores'), null);
 });
 
-test('HTTP score API: summary, search, sharp keys, 14-note tune, cursors, Fuer Elise, GET-only, gzip q=0, SPL and commands', async t => {
+test('HTTP score API: summary, shelf pages, GET-only, gzip q=0, SPL and commands', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-lib-'));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-web-'));
   const fb = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-fb2-'));
@@ -247,80 +247,22 @@ test('HTTP score API: summary, search, sharp keys, 14-note tune, cursors, Fuer E
   assert.ok(sum.genres.some((/** @type {any} */ g) => g.name === 'Classical'));
   assert.ok(sum.instruments.some((/** @type {any} */ i) => /piano/i.test(i.name)));
 
-  // Fault 5: Pagination via both numeric `from` AND keyset `cursor`, plus from=10030 returns empty with more=false!
-  const page1 = await req(at + '/scores/find?sort=title').then(r => r.json());
-  assert.equal(page1.items.length, 30);
-  assert.equal(page1.more, true);
-  assert.ok(page1.next, 'page1 must return a keyset cursor');
-  assert.ok(!page1.items.some((/** @type {any} */ x) => x.id === 'bach1dup'));
-  assert.ok(!page1.items.some((/** @type {any} */ x) => x.id === 'conflict1'));
-
-  const page2From = await req(at + '/scores/find?sort=title&from=30').then(r => r.json());
-  assert.equal(page2From.items.length, 5);
-  assert.equal(page2From.more, false);
-
-  const page2Cursor = await req(at + '/scores/find?sort=title&cursor=' + encodeURIComponent(page1.next)).then(r => r.json());
-  assert.deepEqual(page2Cursor.items.map((/** @type {any} */ x) => x.id), page2From.items.map((/** @type {any} */ x) => x.id));
-  assert.equal(page2Cursor.more, false);
-
-  const pastCap = await req(at + '/scores/find?from=10030').then(r => r.json());
-  assert.equal(pastCap.items.length, 0);
-  assert.equal(pastCap.more, false);
-
-  // Licence conflict found ONLY with conflict=1.
-  const noConf = await req(at + '/scores/find?q=disputed').then(r => r.json());
-  assert.equal(noConf.items.length, 0);
-  const withConf = await req(at + '/scores/find?q=disputed&conflict=1').then(r => r.json());
-  assert.equal(withConf.items.length, 1);
-  assert.equal(withConf.items[0].id, 'conflict1');
-
-  // Words in any order, accents/case ignored, beginnings found, AND German "Fuer Elise" alias!
-  const anyOrder = await req(at + '/scores/find?q=minor+fug').then(r => r.json());
-  assert.deepEqual(anyOrder.items.map((/** @type {any} */ x) => x.id), ['bach1']);
-  const noAccent = await req(at + '/scores/find?q=fur+elise').then(r => r.json());
-  assert.deepEqual(noAccent.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
-  const withUmlaut = await req(at + '/scores/find?q=' + encodeURIComponent('Für Elise')).then(r => r.json());
-  assert.deepEqual(withUmlaut.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
-  const fuerElise = await req(at + '/scores/find?q=Fuer+Elise').then(r => r.json());
-  assert.deepEqual(fuerElise.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
-  const prefix = await req(at + '/scores/find?q=beeth').then(r => r.json());
-  assert.deepEqual(prefix.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
-
-  // Fault 6: F# minor vs F minor are completely distinct!
-  const fSharp = await req(at + '/scores/find?key=' + encodeURIComponent('F# minor')).then(r => r.json());
-  assert.deepEqual(fSharp.items.map((/** @type {any} */ x) => x.id), ['fsharp1']);
-  const fNat = await req(at + '/scores/find?key=' + encodeURIComponent('F minor')).then(r => r.json());
-  assert.ok(!fNat.items.some((/** @type {any} */ x) => x.id === 'fsharp1'));
-  assert.equal(fNat.items.length, 30); // the 30 F minor studies (fifths = -4, minor = true)
-
-  // Other filters: composer, key, parts, with, sort.
-  const byComp = await req(at + '/scores/find?composer=bach').then(r => r.json());
-  assert.deepEqual(byComp.items.map((/** @type {any} */ x) => x.id), ['bach1']);
-  const byKey = await req(at + '/scores/find?key=dm').then(r => r.json());
-  assert.deepEqual(byKey.items.map((/** @type {any} */ x) => x.id), ['bach1']);
-  const byParts = await req(at + '/scores/find?parts=4').then(r => r.json());
-  assert.deepEqual(byParts.items.map((/** @type {any} */ x) => x.id), ['frere']);
-  const byWith = await req(at + '/scores/find?with=cello').then(r => r.json());
-  assert.deepEqual(byWith.items.map((/** @type {any} */ x) => x.id), ['bach1']);
-  const byViews = await req(at + '/scores/find?sort=views').then(r => r.json());
-  assert.equal(byViews.items[0].id, 'beeth1');
-
-  // Fault 8: Tune search in any key, including 14+ note queries capped at 12 intervals!
-  const byNotes = await req(at + '/scores/find?tune=' + encodeURIComponent('C D E C')).then(r => r.json());
-  assert.deepEqual(byNotes.items.map((/** @type {any} */ x) => x.id), ['frere']);
-  const byIntervals = await req(at + '/scores/find?tune=' + encodeURIComponent('+2 +2 -4')).then(r => r.json());
-  assert.deepEqual(byIntervals.items.map((/** @type {any} */ x) => x.id), ['frere']);
-  const byElise14 = await req(at + '/scores/find?tune=' + encodeURIComponent('C5 B4 C5 B4 C5 G4 Bb4 Ab4 F4 Ab3 C4 F4 G4 C4')).then(r => r.json());
-  assert.deepEqual(byElise14.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
-
-  // Security: SQLi, path traversal, overlong params, bad cursor never fail or leak.
+  const shelf = at + '/scores/find?shelf=Unsorted&group=0&from=';
+  const first = await req(shelf + '0').then(r => r.json());
+  const last = await req(shelf + '30').then(r => r.json());
+  assert.equal(first.items.length, 30);
+  assert.equal(first.more, true);
+  assert.equal(last.from, 30);
+  assert.equal(last.more, false);
+  assert.equal(last.items.length, 5);
+  const ids = [...first.items, ...last.items].map(it => it.id);
+  assert.equal(new Set(ids).size, 35);
+  assert.ok(!ids.includes('conflict1') && !ids.includes('bach1dup'));
+  assert.equal((await req(at + '/scores/composers')).status, 404);
+  const absent = await req(at + '/scores/find?shelf=Missing').then(r => r.json());
+  assert.deepEqual(absent.items, []);
   assert.equal((await req(at + '/scores/..%2f..%2fetc%2fpasswd.spl')).status, 404);
   assert.equal((await req(at + '/scores/scores.sqlite')).status, 404);
-  const sqli = await req(at + '/scores/find?q=' + encodeURIComponent("'; DROP TABLE scores; --") + '&sort=rating;DROP').then(r => r.json());
-  assert.ok(Array.isArray(sqli.items));
-  const badCur = await req(at + '/scores/find?cursor=not_valid_json_cursor').then(r => r.json());
-  assert.deepEqual(badCur.items, []);
-
   // Fault 10: /scores/ID.spl honours Accept-Encoding q-values (gzip;q=0 returns plain text, gzip returns gzipped)
   const splNoGz = await req(at + '/scores/bach1.spl', { headers: { 'Accept-Encoding': 'gzip;q=0' } });
   assert.equal(splNoGz.status, 200);
@@ -340,12 +282,11 @@ test('HTTP score API: summary, search, sharp keys, 14-note tune, cursors, Fuer E
   assert.match(noteHdr, /PDMX/);
   assert.match(noteHdr, /Public Domain/);
 
-  // ---- Commands (ui/os/app/scores.js): unchanged, must continue working seamlessly
+  // ---- Browse and open through the app
   H.reset();
   A.scores.reset();
-  assert.equal(C.can('scores.find'), false);
   assert.equal(C.can('scores.open', { id: 'bach1' }), false);
-  assert.match(C.whyNot('scores.find'), /no score library/i);
+  assert.match(C.whyNot('scores.open'), /no score library/i);
 
   const origFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = origFetch; A.scores.reset(); });
@@ -357,10 +298,8 @@ test('HTTP score API: summary, search, sharp keys, 14-note tune, cursors, Fuer E
   };
 
   assert.equal(await A.scores.check(), true);
-  assert.equal(C.can('scores.find'), true);
-  const found = await C.exec('scores.find', { composer: 'bach' });
-  assert.equal(found.items.length, 1);
-  assert.equal(found.items[0].id, 'bach1');
+  assert.deepEqual((await A.scores.shelf('Unsorted')).map((/** @type {{id:string}} */ it) => it.id), ids);
+  assert.equal(C.can('scores.open', { id: 'bach1' }), true);
 
   const opened = await C.exec('scores.open', { id: 'bach1' });
   assert.equal(opened.id, 'bach1');
@@ -382,4 +321,64 @@ test('A long score title fits the song and keeps its full credit',async t => {
   const opened = await C.exec('scores.open',{id:'long'});
   assert.equal(opened.name,title.slice(0,24));
   assert.equal(opened.note,title);
+});
+
+test('a shelf follows more, rejects broken pages, and retries without mixing attempts', async t => {
+  A.scores.reset();
+  t.after(() => { globalThis.fetch = headlessFetch; A.scores.reset(); });
+  const shelf = 'Songs and voices';
+  const one = { id: 'one', shelf, title: 'First' }, two = { ...one, id: 'two', title: 'Second' };
+  const last = { items: [two], from: 1, more: false };
+  let tries = 0;
+  const replies = [
+    new Response('', { status: 503 }),
+    Response.json({ ...last, items: [one], more: true }),
+    Response.json({ ...last, items: [] }),
+    Response.json({ ...last, items: [{ ...two, shelf: 'Carols' }] }),
+    Response.json({ ...last, from: 0 }),
+    Response.json(last),
+  ];
+  globalThis.fetch = async url => {
+    const path = String(url);
+    if (path === '/scores') return Response.json({ scores: 'stellate-scores', shelves: [{ name: shelf, count: 1 }] });
+    const base = '/scores/find?shelf=Songs+and+voices&group=0&from=';
+    if (path === base + '0') {
+      ++tries;
+      return Response.json({ items: [one], more: true, from: 0 });
+    }
+    assert.equal(path, base + '1');
+    const response = replies.shift();
+    if (!response) throw Error('unexpected page');
+    return response;
+  };
+  assert(await A.scores.check());
+  for (let i = 0; i < 5; ++i) await assert.rejects(A.scores.shelf(shelf));
+  const result = A.scores.shelf(shelf);
+  assert.equal(A.scores.shelf(shelf), result);
+  assert.deepEqual(await result, [one, two]);
+  assert.equal(A.scores.shelf(shelf), result);
+  assert.equal(tries, 6);
+});
+
+test('a reset retires pending shelf pages and their credits without evicting the new shelf', async t => {
+  A.scores.reset();
+  t.after(() => { globalThis.fetch = headlessFetch; A.scores.reset(); });
+  const piece = { id: 'shared', shelf: 'Hymns', title: 'New', composer: 'Traditional' };
+  const spl = W.S88SongSpl.write(M.initSong(1));
+  /** @type {(r:Response)=>void} */
+  let release = () => {};
+  const pending = new Promise(resolve => { release = resolve; });
+  globalThis.fetch = async () => pending;
+  const stale = A.scores.shelf('Hymns');
+  A.scores.reset();
+  globalThis.fetch = async url => String(url) === '/scores' ? Response.json({ scores: 'stellate-scores' })
+    : String(url).endsWith('.spl') ? new Response(spl) : Response.json({ items: [piece], more: false });
+  assert(await A.scores.check());
+  const current = A.scores.shelf('Hymns');
+  await current;
+  release(Response.json({ items: [{ ...piece, title: 'Stale' }], more: false }));
+  await assert.rejects(stale);
+  assert.equal(A.scores.shelf('Hymns'), current);
+  const opened = await C.exec('scores.open', { id: piece.id });
+  assert.match(opened.note, /^New — Traditional/);
 });

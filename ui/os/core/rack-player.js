@@ -47,7 +47,7 @@ const make = (/** @type {any} */ o) => {
   const send = () => {
     const r = P.run; if (!r) return; r.pending = 0; const now = text(); if (!now) { if (o.track() < 0) P.stop(); else { quit(); P.step = -1; head(); } return; } if (now === r.text) return;
     const is = JSON.parse(now), edits = root.S88.editsBetween && root.S88.editsBetween(r.was, is); r.text = now; r.was = is; r.len = o.round().len;
-    if (edits) { if (edits.length) r.engine.call('setValues', edits); } else r.engine.call('setSong', now);
+    if (edits) { if (edits.length) r.engine.call('setValues', edits); } else r.engine.call('setSong', now, false);
   };
   const push = () => { const r = P.run; if (r && !r.pending) r.pending = setTimeout(send, 16); };
   if (root.S88Doc) root.S88Doc.listeners.push(push);

@@ -1,5 +1,5 @@
 """PLUCK LAB, the struck instruments: where each is in StruckTables.h, the recordings it is fitted to, stroke by stroke from
-the rim (PLACE 0) to the middle (1), and what is known of it. A stroke: (pattern under ~/dev/stellate-ref/drums, regex
+the rim (PLACE 0) to the middle (1), and what is known of it. A stroke: (pattern under $STELLATE_REF/drums, regex
 whose group 1 is the layer). loud: the level a mf stroke is set to (rms of its first 100 ms, dB).
 contact: ms the hand is on the skin (Struck.h). rumble: for each stroke, Hz under which its recordings hold the table and not the drum."""
 import math

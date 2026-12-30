@@ -227,7 +227,6 @@
           "osc.fm",
           "osc.noise",
           "osc.supersaw",
-          "player",
           "plectrum",
           "rattle",
           "reed",
@@ -1640,7 +1639,7 @@
         "jet",
         "lips",
         "model",
-        "neural9",
+        "nest_patch",
         "openstrings",
         "reed",
         "string",
@@ -2719,6 +2718,7 @@
         "_ugm_profile",
         "acoustic_drum_presets",
         "drum_circuit_presets",
+        "neural9_chip",
         "neural9_core_voices",
         "neural9_cores",
         "neural9_drum_kit_defaults",
@@ -2727,11 +2727,8 @@
         "neural9_sound_presets",
         "physical_model_presets",
         "physical_program",
-        "universal_gm_chip",
-        "universal_gm_continuum",
         "universal_gm_entry",
         "universal_gm_families",
-        "universal_gm_instrument",
         "universal_gm_names"
       ]
     },
@@ -3086,6 +3083,29 @@
     "beat.use": [
       "id"
     ],
+    "bounce.run": [
+      "track",
+      "clip",
+      "bus",
+      "what",
+      "tap",
+      "sends",
+      "tail",
+      "maxTail",
+      "seconds",
+      "bars",
+      "to",
+      "from",
+      "end",
+      "mute",
+      "name",
+      "format",
+      "rate",
+      "stems"
+    ],
+    "bounce.unbounce": [
+      "track"
+    ],
     "builder.add": [
       "kind",
       "teeth",
@@ -3362,6 +3382,23 @@
       "strokes",
       "track"
     ],
+    "chalk.layer": [
+      "track",
+      "layer",
+      "add",
+      "mono",
+      "hide",
+      "mute"
+    ],
+    "chalk.line": [
+      "track",
+      "from",
+      "to",
+      "y",
+      "end",
+      "velocity",
+      "index"
+    ],
     "chalk.new": [
       "kind",
       "name",
@@ -3398,6 +3435,20 @@
       "pad",
       "all",
       "track"
+    ],
+    "chalk.rhythm": [
+      "track",
+      "id",
+      "count",
+      "steps",
+      "turn",
+      "source",
+      "clip",
+      "saved",
+      "hits",
+      "period",
+      "keep",
+      "list"
     ],
     "chalk.rub": [
       "path",
@@ -3692,79 +3743,148 @@
       "value"
     ],
     "clip.add": [
-      "clip"
+      "clip",
+      "track"
+    ],
+    "clip.consolidate": [
+      "track",
+      "from",
+      "end",
+      "name"
     ],
     "clip.crossfade": [
       "clip",
-      "length"
+      "length",
+      "track"
+    ],
+    "clip.detect": [
+      "clip",
+      "what",
+      "sensitivity",
+      "track"
     ],
     "clip.duplicate": [
       "clip",
-      "grid"
+      "grid",
+      "track"
     ],
     "clip.fit": [
       "clip",
       "bpm",
       "down",
-      "hits"
+      "hits",
+      "track"
+    ],
+    "clip.gainEnv": [
+      "clip",
+      "points",
+      "track"
     ],
     "clip.mark": [
       "clip",
       "frame",
-      "at"
+      "at",
+      "anchor",
+      "track"
     ],
     "clip.markMove": [
       "clip",
       "marker",
       "at",
-      "was"
+      "was",
+      "track"
     ],
     "clip.move": [
       "clip",
       "at",
-      "was"
+      "was",
+      "track"
     ],
     "clip.mute": [
-      "clip"
+      "clip",
+      "track"
+    ],
+    "clip.normalize": [
+      "clip",
+      "mode",
+      "target",
+      "truePeak",
+      "track"
+    ],
+    "clip.range": [
+      "clip",
+      "action",
+      "from",
+      "end",
+      "track"
     ],
     "clip.remove": [
-      "clip"
+      "clip",
+      "track"
     ],
     "clip.reverse": [
-      "clip"
+      "clip",
+      "track"
     ],
     "clip.set": [
       "clip",
-      "set"
+      "set",
+      "track"
+    ],
+    "clip.slice": [
+      "clip",
+      "by",
+      "to",
+      "name",
+      "grid",
+      "points",
+      "sensitivity",
+      "best",
+      "dest",
+      "amount",
+      "track"
     ],
     "clip.slip": [
       "clip",
       "by",
-      "was"
+      "was",
+      "track"
     ],
     "clip.speed": [
       "clip",
-      "value"
+      "value",
+      "track"
     ],
     "clip.split": [
       "clip",
-      "at"
+      "at",
+      "track"
     ],
     "clip.straighten": [
       "clip",
       "grid",
       "amount",
-      "hits"
+      "hits",
+      "track"
+    ],
+    "clip.transfer": [
+      "clip",
+      "dest",
+      "at",
+      "copy",
+      "track"
     ],
     "clip.trim": [
       "clip",
       "start",
       "end",
-      "was"
+      "was",
+      "track"
     ],
     "clip.unmark": [
       "clip",
-      "marker"
+      "marker",
+      "track"
     ],
     "colour.apart": [
       "part",
@@ -3813,25 +3933,29 @@
     ],
     "comp.audition": [
       "id",
-      "lane"
+      "lane",
+      "track"
     ],
     "comp.choose": [
       "id",
       "lane",
       "from",
-      "to"
+      "to",
+      "track"
     ],
     "comp.flatten": [
-      "id",
-      "media"
+      "track",
+      "id"
     ],
     "comp.make": [
       "clip",
       "length",
-      "name"
+      "name",
+      "track"
     ],
     "comp.remove": [
-      "id"
+      "id",
+      "track"
     ],
     "comp.set": [
       "id",
@@ -3839,7 +3963,8 @@
       "fade",
       "lane",
       "laneName",
-      "laneColour"
+      "laneColour",
+      "track"
     ],
     "controls.back": [],
     "controls.bar": [
@@ -5544,6 +5669,42 @@
     "go.zoom": [
       "by"
     ],
+    "grid.join": [
+      "track",
+      "bus",
+      "pad",
+      "from",
+      "to",
+      "kind",
+      "level",
+      "split",
+      "levels",
+      "splits",
+      "rate",
+      "levelDepth",
+      "splitDepth"
+    ],
+    "grid.load": [
+      "track",
+      "bus",
+      "pad",
+      "data"
+    ],
+    "grid.move": [
+      "track",
+      "bus",
+      "pad",
+      "slot",
+      "cell"
+    ],
+    "grid.put": [
+      "track",
+      "bus",
+      "pad",
+      "cell",
+      "type",
+      "program"
+    ],
     "groove.save": [
       "value"
     ],
@@ -5749,6 +5910,18 @@
       "pad",
       "bus",
       "loss"
+    ],
+    "insert.send": [
+      "track",
+      "bus",
+      "pad",
+      "slot",
+      "send",
+      "threshold",
+      "hears",
+      "pattern",
+      "length",
+      "sendSteps"
     ],
     "insert.type": [
       "slot",
@@ -7698,6 +7871,7 @@
     "plugin.load": [
       "track",
       "slot",
+      "cell",
       "plugin"
     ],
     "plugin.macro": [
@@ -8220,7 +8394,8 @@
     "roll.scissors": [],
     "roll.select": [],
     "roll.snap": [
-      "value"
+      "value",
+      "rhythm"
     ],
     "roll.under": [
       "value"
@@ -8238,7 +8413,6 @@
       "turn",
       "face",
       "horn",
-      "insert",
       "lab",
       "track"
     ],
@@ -8377,6 +8551,16 @@
       "value",
       "track"
     ],
+    "room.listen": [
+      "direct",
+      "track"
+    ],
+    "room.lock": [
+      "slot",
+      "on",
+      "pan",
+      "track"
+    ],
     "room.look": [
       "at",
       "slot",
@@ -8436,6 +8620,13 @@
     "room.place": [
       "things",
       "mics",
+      "track"
+    ],
+    "room.play": [
+      "slot",
+      "note",
+      "how",
+      "held",
       "track"
     ],
     "room.pluck": [
@@ -8843,7 +9034,10 @@
       "fade",
       "mode"
     ],
-    "sample.resample": [],
+    "sample.resample": [
+      "from",
+      "end"
+    ],
     "sample.sfz": [
       "track",
       "keys",
@@ -9001,22 +9195,6 @@
       "notes",
       "track"
     ],
-    "scores.find": [
-      "q",
-      "composer",
-      "shelf",
-      "work",
-      "key",
-      "parts",
-      "with",
-      "tune",
-      "sort",
-      "from",
-      "cursor",
-      "group",
-      "all",
-      "conflict"
-    ],
     "scores.open": [
       "id"
     ],
@@ -9158,6 +9336,11 @@
     ],
     "section.unlink": [
       "section"
+    ],
+    "section.vowel": [
+      "section",
+      "track",
+      "value"
     ],
     "sel.all": [],
     "sel.arp": [
@@ -10381,6 +10564,9 @@
       "track",
       "value"
     ],
+    "track.vowel": [
+      "value"
+    ],
     "track.width": [
       "track",
       "value"
@@ -10404,6 +10590,12 @@
       "live",
       "separateVoices",
       "seed"
+    ],
+    "transform.audition": [
+      "track",
+      "pattern",
+      "id",
+      "original"
     ],
     "transform.branch": [
       "id",
@@ -10436,6 +10628,13 @@
       "id",
       "preset",
       "spl"
+    ],
+    "transform.remove": [
+      "track",
+      "pattern",
+      "id",
+      "keepTracks",
+      "force"
     ],
     "transform.save": [
       "name",
@@ -11471,10 +11670,6 @@
       "value"
     ],
     "voice.vibReg": [
-      "operator",
-      "value"
-    ],
-    "voice.vowel": [
       "operator",
       "value"
     ],

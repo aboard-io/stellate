@@ -218,7 +218,8 @@ function buildBarAbc(barNotes, opts) {
     const ends = chord.map(c => over.includes(c) ? barEnd : s + Math.max(1, c.l)); // (a tied note's next head takes over)
     noteSpans.push({ c0, c1: charPos, s0: s, s1: Math.max(...ends), ends: isDrums ? null : ends });
     const w = !isDrums ? (chord.find(c => c.w && c.w.trim())?.w?.trim() || '') : '';
-    if (w) { hasLyrics = true; lyricWords.push(w); } else lyricWords.push('*');
+    const ext = !isDrums && !w && chord.some((/** @type {{ extender?: string }} */ c) => c.extender === 'continue' || c.extender === 'stop');
+    if (w) { hasLyrics = true; lyricWords.push(w); } else if (ext) { hasLyrics = true; lyricWords.push('_'); } else lyricWords.push('*');
     cur = s + dur;
     if (cur % (opts.triplets ? 3 : opts.fine ? 8 : 4) === 0 && cur < barEnd) pushTok(' ');
   }

@@ -210,7 +210,7 @@ function choices(guessed, models) {
   return guessed.map(q => ({ model: models.find(m => m.name === q.name), p: q.p })).filter(q => q.model).slice(0, 4);
 }
 /** so likely that the page says which it is, and does not ask */
-const SURE = 0.7;
+const SURE = 0.8;
 /** The library's preset with what was found in it: an ordinary patch of one voice. */
 function preset(model, values, { name = model.name, from = '' } = {}) {
   const patch = JSON.parse(JSON.stringify(model.patch)), op = patch.ops.find(o => o.type === model.op.type), tone = {};

@@ -27,8 +27,7 @@ if (process.argv[2] === '--player') {
   const card = name => ({ name, json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}', buf: bytes(read('cards/' + name + '.bin')) });
   const roms = { wasm: readFileSync(built + '.wasm'), lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
-    cards: ['vox-ml', 'singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm',
-      ...Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i)].map(card) };
+    cards: ['vox-ml', 'singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'neural9-morph'].map(card) };
   const gm = card('gm'), factory = require(built + '.js');
   process.on('message', async job => {
     try {
@@ -60,7 +59,7 @@ export async function measure(jobs, told = () => {}) {
 /** the app in node, with all that makes a sound of the library */
 export async function app() {
   const kit = await import(new URL('tests/hosts-kit.mjs', root));
-  for (const f of ['sound-kinds.js', 'audition.js', 'spl-bridge.js', 'model-tuning.js', 'model-kit.js']) await import(new URL(f, ui));
+  for (const f of ['sound-kinds.js', 'audition.js', 'spl-bridge.js']) await import(new URL(f, ui));
   const W = window, bridge = W.S88SplBridge;
   W.S88RackStudio = { ready: async () => {}, fetchText: async p => read(p).toString(), lib: kit.lib };
   await Promise.all([W.S88Library.ready(), W.S88L.presetsReady('patches'), W.S88L.presetsReady('kits'), bridge.ensureReady()]);
@@ -86,7 +85,7 @@ const keys = () => {
     return group?.length * 3 >= many(i) && group.length > 1 ? median(group) : i.home ?? 60;
   };
 };
-const KINDS = ['patches', 'programs', 'models', 'gm', 'drones', 'waves', 'racks', 'recordings'];
+const KINDS = ['patches', 'programs', 'gm', 'drones', 'waves', 'racks', 'recordings'];
 /** what is played for each sound: [{ id, sort, song, note }] */
 export async function jobsOf(kit) {
   const { S88Library: Lib, S88SoundKinds: SK, S88Audition: Audition } = window, M = kit.M, out = [];

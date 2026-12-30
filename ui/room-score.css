@@ -73,3 +73,12 @@
   .pl .r-score .sc-tools { flex: 1 0 100% }
   .pl .r-score .sc-tools button { flex: 1 0 auto; padding: 0 3px }
 }
+
+.sc-print { display: none }
+@media print {
+  html:has(.sc-print), body:has(> .sc-print) { display: block; height: auto; overflow: visible; background: white }
+  body:has(> .sc-print) > :not(.sc-print) { display: none !important }
+  .sc-print { display: block }
+  .sc-print > div { break-inside: avoid; margin-bottom: 1em }
+  .sc-print svg { display: block; width: 100%; height: auto }
+}

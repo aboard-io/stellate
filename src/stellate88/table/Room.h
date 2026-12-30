@@ -36,6 +36,8 @@ struct Stand {
     const StruckNotes* notes = nullptr;
     float pedal = 0, soft = 0, bend = 0, breath = -1; // breath: -1, as the thing has it
     bool sostenuto = false, mute = false;
+    float fader = 1; // balance of this player in the air
+    bool track = false; // the strip already has the song's instrument
     float *L = nullptr, *R = nullptr;
 };
 
@@ -48,7 +50,7 @@ struct RoomIs {
     bool on = false;
     float w = 800, d = 600, h = 300; // cm: across, from front to back, and high. The middle of the floor is the Table's 0, 0
     int walls = 1;
-    float mix = 50;                  // 0 the near microphones alone, 50 all, 100 the pair alone
+    float mix = 50;                  // song strips add ambience from 0 to 100. Physical-only players crossfade to the pair
     float near() const { return std::min(1.f, (100 - mix) * 0.02f); }
     float pair() const { return std::min(1.f, mix * 0.02f); }
 };

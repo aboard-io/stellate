@@ -1,5 +1,20 @@
+// Shared universal asset loaders for Stellate 88 SDK kits (MIT).
+import { hostCall, KitError, KitSyntaxError, KitTypeError } from './errors.mjs';
+
 /** True when the host provides Node's file APIs. HTTP resources always use fetch. */
-export const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node);
+export const isNode = typeof process !== 'undefined' && Boolean(process.versions?.['node']);
+
+/**
+ * Validate an asset URL at the boundary.
+ * @param {unknown} url
+ * @returns {URL}
+ */
+function requireUrl(url) {
+  if (!(url instanceof URL)) {
+    throw new KitTypeError('INVALID_TYPE', 'url', 'Asset location must be a URL instance.');
+  }
+  return url;
+}
 
 /**
  * Read an asset relative to its owning module. Keep file access lazy so a browser
@@ -9,43 +24,91 @@ export const isNode = typeof process !== 'undefined' && Boolean(process.versions
  * @returns {Promise<Uint8Array>}
  */
 export async function readBytes(url) {
-  if (isNode && url.protocol === 'file:') {
+  const target = requireUrl(url);
+  if (isNode && target.protocol === 'file:') {
     const { readFile } = await import('node:fs/promises');
-    return readFile(url);
+    return hostCall(target.pathname, () => readFile(target));
   }
-  const response = await fetch(url);
-  if (!response.ok) throw Object.assign(new Error(`Cannot read ${url.pathname} (HTTP ${response.status})`), { status: response.status });
-  return new Uint8Array(await response.arrayBuffer());
+  const response = await hostCall(target.pathname, () => fetch(target));
+  if (!response.ok) {
+    const err = new KitError('IO_ERROR', target.pathname, `Cannot read ${target.pathname} (HTTP ${response.status}).`);
+    Object.assign(err, { status: response.status });
+    throw err;
+  }
+  return new Uint8Array(await hostCall(target.pathname, () => response.arrayBuffer()));
 }
 
-/** Decode UTF-8 text and remove an optional byte order mark. @param {URL} url */
+/**
+ * Decode UTF-8 text and remove an optional byte order mark.
+ * @param {URL} url
+ * @returns {Promise<string>}
+ */
 export async function readText(url) {
   return new TextDecoder().decode(await readBytes(url));
 }
 
-/** Parse a JSON asset. Preserve the parser's diagnostic and identify the asset. @param {URL} url */
+/**
+ * Parse a JSON asset. Preserve the parser's diagnostic and identify the asset.
+ * @param {URL} url
+ * @returns {Promise<unknown>}
+ */
 export async function readJson(url) {
-  const text = await readText(url);
+  const target = requireUrl(url);
+  const text = await readText(target);
   try {
-    return JSON.parse(text);
+    /** @type {unknown} */
+    const parsed = JSON.parse(text);
+    return parsed;
   } catch (cause) {
-    throw new SyntaxError(`Invalid JSON in ${url.pathname}: ${cause.message}`, { cause });
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    throw new KitSyntaxError('SYNTAX_ERROR', target.pathname, `Invalid JSON in ${target.pathname}: ${detail}`, { cause });
   }
 }
 
 /**
+ * Supply null when an asset is missing. Malformed content, access
+ * failures and transport errors still reach the caller with their diagnostics.
+ * @template T
+ * @overload
+ * @param {URL} url
+ * @param {(url: URL) => Promise<T>} reader
+ * @returns {Promise<T | null>}
+ */
+/**
  * Supply a fallback only when an asset is missing. Malformed content, access
  * failures and transport errors still reach the caller with their diagnostics.
  * @template T
+ * @template F
+ * @overload
  * @param {URL} url
  * @param {(url: URL) => Promise<T>} reader
- * @param {unknown} [fallback]
+ * @param {F} fallback
+ * @returns {Promise<T | F>}
  */
-export async function optionalAsset(url, reader, fallback = null) {
+/**
+ * @template T
+ * @template F
+ * @param {URL} url
+ * @param {(url: URL) => Promise<T>} reader
+ * @param {F} [fallback]
+ * @returns {Promise<T | F | null>}
+ */
+export async function optionalAsset(url, reader, fallback) {
+  const target = requireUrl(url);
+  if (typeof reader !== 'function') {
+    throw new KitTypeError('INVALID_TYPE', 'reader', 'Asset reader must be a function.');
+  }
+  const hasFallback = arguments.length >= 3;
   try {
-    return await reader(url);
+    return await reader(target);
   } catch (error) {
-    if (error.code === 'ENOENT' || error.status === 404) return fallback;
+    const cause = error instanceof KitError ? error.cause : error;
+    if (cause && typeof cause === 'object' && 'code' in cause && cause.code === 'ENOENT') {
+      return hasFallback && fallback !== undefined ? fallback : null;
+    }
+    if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
+      return hasFallback && fallback !== undefined ? fallback : null;
+    }
     throw error;
   }
 }

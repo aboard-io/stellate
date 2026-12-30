@@ -28,12 +28,17 @@ const live = (t, id, i, most, speed) => {
 };
 // what blows have done to it, as the engine says it (Trombone.h, tell): the joints that let go, the hole in the tank, the worst dent
 const hurt = t => { const n = t.told.length > 10 ? Math.floor(t.told[9] / 1000) : 0, d = t.told.length > 10 ? Math.floor(t.told[10]) : 0; return { off: n & 3, leak: n >> 2 ? (n >> 2) * 10 - 5 : 0, dent: (d >> 5) * 10, at: (d & 31) / 31 }; };
-const parts = t => Math.round(t.at('PARTS') / 100 * 3) | hurt(t).off, mute = t => Math.round(t.at('MUTE') / 25), pulled = t => out(Math.max(0, live(t, 'SLIDE', 0, 99, 14)));
+const parts = t => Math.round(t.at('PARTS') / 100 * 3) | hurt(t).off, mute = t => Math.round(t.at('MUTE') / 25), pulled = t => out(Math.max(0, t.action?.notes.length && t.told.length ? t.told[0] : live(t, 'SLIDE', 0, 99, 14)));
 // (the tank is only filled as the dial goes up: its lowest six centimetres, where the bell is well clear of it, fill it from its foot)
 const face = t => { const w = live(t, 'WATER', 6, 26, 60); return w > -4 ? RIM + w : 7 + Math.max(0, w + 10) / 6 * (RIM - 11); }, swing = t => (t.told.length > 5 && t.v('HAMMER') > 0 && parts(t) % 2 === 0 ? t.stroke(0.085) : 1) * BACK;
 /** a place on the haft, so far from its pin, as it is swung */
 const haft = (far, a) => { const x = Math.sin(a) * far, y = -Math.cos(a) * far, Y = y * Math.cos(ASIDE), z = y * Math.sin(ASIDE), c = Math.cos(LEAN), s = Math.sin(LEAN); return [PIN[0] + x * c - Y * s, PIN[1] + x * s + Y * c, PIN[2] + z]; };
 S88TableLook('trombone', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'brass', player: 'builtin', selfWhy: 'Built-in rubber lips, bellows, and eccentric slide arm',
+    wide: 3.5, range: [40, 72], front: [0, 0, 1], mouth: [IN, TOP, 0], hold: [OUT, 125, 0],
+    slide: { at: [(IN + OUT) / 2, BOW + 58, 0], dir: [0, -1, 0], span: out(6.02) },
+  }) : {}),
   ends: { in: [[-22, 157, -4], [40.4, 12, 8]], out: [[40.4, 6, 12]] }, front: true,
   shapes(K) {
     const side = K.roll(PI / 2), glass = [-1, 1].flatMap(s => [[K.box(W, H, 0.5, 0.15), K.at(0, H / 2, s * D / 2)], [K.box(0.5, H, D, 0.15), K.at(s * W / 2, H / 2, 0)]]), r1 = (OUT - IN) / 2, r2 = (BELL - OUT) / 2;

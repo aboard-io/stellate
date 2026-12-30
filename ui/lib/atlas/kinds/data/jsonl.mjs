@@ -1,22 +1,24 @@
 // Reads JSON Lines (.jsonl / .ndjson) files: record count, field schema, and sample records. MIT
-import { clean, clip, compactTable, count, formatNum, parseJson } from '../shared/util.mjs';
+import { clean, clip, compactTable, count, formatNum, isList, isNames, parseJson } from '../shared/util.mjs';
+
+/** @import { Data, Fact, Part, Read } from '../shared/util.mjs' */
 
 const MAX_LINES = 20000;
 const MAX_SAMPLE = 15;
 
 /** Summarize a JSON value's short type name.
- * @param {any} v
+ * @param {Data} v
  * @returns {string} */
 function kindOf(v) {
   if (v === null) return 'null';
-  if (Array.isArray(v)) return 'array';
+  if (isList(v)) return 'array';
   return typeof v;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const rawLines = text.split(/\r?\n/);
-  /** @type {any[]} */
+  /** @type {Data[]} */
   const records = [];
   let badLines = 0;
   let scanned = 0;
@@ -35,19 +37,19 @@ export function read({ text, name }) {
   }
   if (!records.length || records.length < badLines) return null;
 
-  const objects = records.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+  const objects = records.filter(isNames);
   const kind = objects.length === records.length ? 'Objects'
-    : records.every(Array.isArray) ? 'Arrays'
+    : records.every(isList) ? 'Arrays'
     : objects.length > 0 ? 'Mixed' : 'Values';
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [
     ['Records', count(records.length, 'record')],
     ['Kind', kind]
   ];
   if (badLines > 0) facts.push(['Unreadable lines', count(badLines, 'line')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (objects.length > 0) {
     /** @type {Map<string, { n: number, types: Set<string>, min: number, max: number, sample: string }>} */

@@ -5,11 +5,18 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 
+extern int (*s88DeviceLatency)();
 extern void (*s88AppOpened)();
 
 namespace {
 void inputOn() {
     if (auto* app = juce::StandalonePluginHolder::getInstance()) app->getMuteInputValue().setValue(false);
 }
-const bool set = [] { s88AppOpened = inputOn; return true; }();
+int deviceLatency() {
+    if (auto* app = juce::StandalonePluginHolder::getInstance())
+        if (auto* device = app->deviceManager.getCurrentAudioDevice())
+            return device->getInputLatencyInSamples() + device->getOutputLatencyInSamples();
+    return 0;
+}
+const bool set = [] { s88DeviceLatency = deviceLatency; s88AppOpened = inputOn; return true; }();
 } // namespace

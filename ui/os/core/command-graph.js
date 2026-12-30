@@ -19,11 +19,11 @@ window.S88CommandGraph = (function(exports) {
 		/** @param {readonly Fault[]} faults */
 		constructor(faults) {
 			super(faults.map(words$1).join("\n"));
-			this.name = "FaultError";
-			this.faults = faults;
+			/** @override @type {string} */ this.name = "FaultError";
+			/** @readonly @type {readonly Fault[]} */ this.faults = faults;
 		}
 	};
-	/** the name that was probably meant, or '' @param {string} name @param {Iterable<string>} names */
+	/** the name that was probably meant, or '' @param {string} name @param {Iterable<string, unknown, unknown>} names */
 	function near(name, names) {
 		let best = "", least = Math.max(2, Math.floor(name.length / 3)) + 1;
 		for (const n of names) {
@@ -37,7 +37,7 @@ window.S88CommandGraph = (function(exports) {
 	}
 	/** how many letters must change to make one word of the other @param {string} a @param {string} b */
 	function steps(a, b) {
-		let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+		let row = [...Array(b.length + 1).keys()];
 		for (let i = 1; i <= a.length; ++i) {
 			let left = i;
 			row = row.map((up, j) => left = j ? Math.min(
@@ -53,9 +53,15 @@ window.S88CommandGraph = (function(exports) {
 	const told = (e) => e instanceof Error ? e.message || e.name : String(e);
 	// ui/lib/command-graph/json.js
 	/** @typedef {import('./index.js').Schema} Schema */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').JsonObject} JsonObject */
 	/** what has been through here, and is shared from then on @type {WeakSet<object>} */ const known = /* @__PURE__ */ new WeakSet();
+	/** an object with names, and no list @param {unknown} v @returns {v is { readonly [key: string]: unknown }} */
+	const named = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+	/** @param {object} v @returns {object | null} */
+	const above = (v) => Object.getPrototypeOf(v);
 	/** A frozen copy, which shares what is known already. It throws a sentence when something in it is not plain
-	* @param {any} v @param {string} [at] @param {object[]} [up] @returns {any} */
+	* @param {unknown} v @param {string} [at] @param {object[]} [up] @returns {Json} */
 	function plain(v, at = "it", up = []) {
 		if (v === null || typeof v === "string" || typeof v === "boolean") return v;
 		if (typeof v === "number") {
@@ -66,10 +72,10 @@ window.S88CommandGraph = (function(exports) {
 		if (known.has(v)) return v;
 		if (up.includes(v)) throw Error(`${at} has itself in it. Give a tree, with ids in place of the way back`);
 		const way = [...up, v];
-		/** @type {any} */ let out;
-		if (Array.isArray(v)) out = Array.from(v, (q, i) => plain(q === void 0 ? null : q, `${at}[${i}]`, way));
+		/** @type {Json[] | JsonObject} */ let out;
+		if (!named(v)) out = Array.from(v, (q, i) => plain(q === void 0 ? null : q, `${at}[${i}]`, way));
 		else {
-			const p = Object.getPrototypeOf(v);
+			const p = above(v);
 			if (p !== null && Object.getPrototypeOf(p) !== null) throw Error(`${at} is a ${v.constructor?.name || "made thing"}. Give a plain object with what is in it`);
 			out = {};
 			for (const k of Object.keys(v)) {
@@ -84,17 +90,19 @@ window.S88CommandGraph = (function(exports) {
 		known.add(out);
 		return out;
 	}
-	/** the same, whatever the order of the names @param {any} a @param {any} b @returns {boolean} */
+	/** (Array.isArray alone makes a list of `any`) @param {unknown} v @returns {v is readonly unknown[]} */
+	const list = (v) => Array.isArray(v);
+	/** the same, whatever the order of the names @param {unknown} a @param {unknown} b @returns {boolean} */
 	function same(a, b) {
 		if (Object.is(a, b)) return true;
-		if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+		if (list(a)) return list(b) && a.length === b.length && a.every((v, i) => same(v, b[i]));
+		if (!named(a) || !named(b)) return false;
 		const k = Object.keys(a);
 		return k.length === Object.keys(b).length && k.every((q) => Object.hasOwn(b, q) && same(a[q], b[q]));
 	}
-	/** @param {any} v */
+	/** @param {unknown} v */
 	const what = (v) => v === null ? "null" : Array.isArray(v) ? "a list" : v === void 0 ? "nothing" : typeof v === "string" ? `the text ${JSON.stringify(v.length > 40 ? v.slice(0, 40) + "…" : v)}` : typeof v === "object" ? "an object" : typeof v === "function" ? "a function" : String(v);
-	/** @param {Schema} s */
-	const kind = (s) => s.enum ? "one of " + s.enum.map((v) => JSON.stringify(v)).join(", ") : {
+	const KINDS$1 = {
 		object: "an object",
 		array: "a list",
 		string: "text",
@@ -102,9 +110,11 @@ window.S88CommandGraph = (function(exports) {
 		integer: "a whole number",
 		boolean: "true or false",
 		null: "null"
-	}[s.type] || "something";
+	};
+	/** @param {Schema} s */
+	const kind = (s) => s.enum ? "one of " + s.enum.map((v) => JSON.stringify(v)).join(", ") : s.type ? KINDS$1[s.type] : "something";
 	/** What is wrong with a value, as a sentence that says what to give, or ''.
-	* @param {Schema | undefined} s @param {any} v @param {string} [at] @returns {string} */
+	* @param {Schema | undefined} s @param {unknown} v @param {string} [at] @returns {string} */
 	function wrong(s, v, at = "") {
 		if (!s) return "";
 		const me = at ? `"${at}"` : "The input", wants = `${me} is ${what(v)}. Give ${kind(s)}`;
@@ -127,7 +137,7 @@ window.S88CommandGraph = (function(exports) {
 				return `${me} is ${v}. Give ${kind(s)} ${[from, high < 1e400 ? `${from ? "to" : "up to"} ${high}` : ""].filter(Boolean).join(" ")}`;
 			}
 			case "array":
-				if (!Array.isArray(v)) return wants;
+				if (!list(v)) return wants;
 				if (v.length < (s.minItems ?? 0)) return `${me} has ${v.length} in it. Give at least ${s.minItems}`;
 				if (v.length > (s.maxItems ?? 1e400)) return `${me} has ${v.length} in it. Give at most ${s.maxItems}`;
 				for (let i = 0; i < v.length; ++i) {
@@ -136,7 +146,7 @@ window.S88CommandGraph = (function(exports) {
 				}
 				return "";
 			default: {
-				if (!v || typeof v !== "object" || Array.isArray(v)) return wants;
+				if (!named(v)) return wants;
 				const names = Object.keys(s.properties || {}), dot = at ? at + "." : "";
 				for (const k of s.required || []) if (v[k] === void 0) return `"${dot}${k}" is missing. Give ${kind(s.properties?.[k] || {})}`;
 				for (const k of Object.keys(v)) {
@@ -153,11 +163,11 @@ window.S88CommandGraph = (function(exports) {
 		}
 	}
 	const letters = (n) => n === 1 ? "1 letter" : n + " letters";
-	/** what is left out gets its default @param {Schema | undefined} s @param {any} v @returns {any} */
+	/** what is left out gets its default @param {Schema | undefined} s @param {Json | undefined} v @returns {Json | undefined} */
 	function filled(s, v) {
 		if (v === void 0) return s?.default;
-		if (!s?.properties || !v || typeof v !== "object" || Array.isArray(v)) return v;
-		const out = { ...v };
+		if (!s?.properties || !named(v)) return v;
+		/** @type {Record<string, Json | undefined>} */ const out = { ...v };
 		for (const [k, q] of Object.entries(s.properties)) {
 			const n = filled(q, v[k]);
 			if (n !== void 0) out[k] = n;
@@ -179,10 +189,10 @@ window.S88CommandGraph = (function(exports) {
 	}
 	/** Input that a schema takes, by chance. word: a text for a name
 	* @param {Schema | undefined} s @param {() => number} rnd @param {(name: string) => string} [word] @param {string} [name]
-	* @returns {any} */
+	* @returns {Json} */
 	function made(s, rnd, word = () => "x", name = "") {
 		if (!s) return {};
-		if (s.enum) return s.enum[Math.floor(rnd() * s.enum.length)];
+		if (s.enum) return s.enum[Math.floor(rnd() * s.enum.length)] ?? null;
 		const count = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 		switch (s.type) {
 			case "null":
@@ -207,24 +217,26 @@ window.S88CommandGraph = (function(exports) {
 		}
 	}
 	/** A deeply frozen copy of plain objects and lists, sharing what is already frozen here. Cycles are kept safely.
-	* @param {any} v @param {WeakMap<object, any>} [seen] @returns {any} */
-	function frozen(v, seen = /* @__PURE__ */ new WeakMap()) {
+	* @template T @param {T} v @returns {T} */
+	const frozen = (v) => iced(v, /* @__PURE__ */ new WeakMap());
+	/** @param {unknown} v @param {WeakMap<object, unknown>} seen @returns {unknown} */
+	function iced(v, seen) {
 		if (!v || typeof v !== "object" || known.has(v)) return v;
 		if (seen.has(v)) return seen.get(v);
-		if (Array.isArray(v)) {
-			/** @type {any[]} */ const out = [];
+		if (list(v)) {
+			/** @type {unknown[]} */ const out = [];
 			seen.set(v, out);
-			for (let i = 0; i < v.length; ++i) out[i] = frozen(v[i], seen);
+			for (let i = 0; i < v.length; ++i) out[i] = iced(v[i], seen);
 			Object.freeze(out);
 			known.add(out);
 			return out;
 		}
-		const p = Object.getPrototypeOf(v);
+		const p = above(v);
 		if (p !== null && Object.getPrototypeOf(p) !== null) return v;
-		/** @type {Record<string, any>} */ const out = {};
+		const out = {};
 		seen.set(v, out);
-		for (const k of Object.keys(v)) Object.defineProperty(out, k, {
-			value: frozen(v[k], seen),
+		for (const [k, q] of Object.entries(v)) Object.defineProperty(out, k, {
+			value: iced(q, seen),
 			enumerable: true
 		});
 		Object.freeze(out);
@@ -232,13 +244,14 @@ window.S88CommandGraph = (function(exports) {
 		return out;
 	}
 	// ui/lib/command-graph/registry.js
-	/** @typedef {import('./index.js').Command} Command */
-	/** @typedef {import('./index.js').Effect} Effect */
+	/** @typedef {import('./index.js').AnyCommand} Command */
+	/** @typedef {import('./index.js').AnyEffect} Effect */
 	/** @typedef {import('./index.js').Fault} Fault */
 	/** the library's own plug-in has no name, and so its commands have no prefix
-	* @typedef {{ name: string, needs?: readonly string[], replaces?: readonly string[], state?: any,
-	*   local?: boolean, passing?: boolean, settings?: Record<string, any>, commands?: Record<string, Command>, effects?: Record<string, Effect>,
-	*   kinds?: Record<string, any>, [more: string]: any }} Part */
+	* @template [K=unknown]
+	* @typedef {import('./index.js').AnyPart & { needs?: readonly string[], replaces?: readonly string[], kinds?: Record<string, K> }} Part */
+	/** @typedef {import('./index.js').Setting} Setting */
+	/** @typedef {import('./index.js').JsonObject} JsonObject */
 	/** local: its keys are for when what it shows has the focus. They are in no list of all keys, and in nobody's way.
 	* passing: its state is where one is, and not what one has made. To undo gives back what was made, and leaves one where one is
 	* @typedef {{ id: string, owner: string, name: string, command: Command, keys: readonly string[] }} Entry */
@@ -291,7 +304,7 @@ window.S88CommandGraph = (function(exports) {
 	const full = (owner, name) => owner ? owner + ":" + name : name;
 	/** @param {string} id */
 	const last = (id) => id.slice(id.indexOf(":") + 1);
-	/** @param {readonly Part[]} parts in order @param {Record<string, string | readonly string[] | null>} [wanted] a person's
+	/** @template [K=unknown] @param {readonly Part<K>[]} parts in order @param {Record<string, string | readonly string[] | null>} [wanted] a person's
 	* own keys, from a command to its key */
 	function register(parts, wanted = {}) {
 		/** @type {Fault[]} */ const faults = [];
@@ -300,9 +313,9 @@ window.S88CommandGraph = (function(exports) {
 		};
 		/** @type {Map<string, Entry>} */ const commands = /* @__PURE__ */ new Map();
 		/** @type {Map<string, Effect>} */ const effects = /* @__PURE__ */ new Map();
-		/** @type {Map<string, any>} */ const kinds = /* @__PURE__ */ new Map();
-		/** @type {Map<string, any>} */ const settings = /* @__PURE__ */ new Map();
-		/** @type {Map<string, any>} */ const states = /* @__PURE__ */ new Map();
+		/** @type {Map<string, { owner: string, kind: K }>} */ const kinds = /* @__PURE__ */ new Map();
+		/** @type {Map<string, Setting>} */ const settings = /* @__PURE__ */ new Map();
+		/** @type {Map<string, JsonObject>} */ const states = /* @__PURE__ */ new Map();
 		/** what was taken over, so that its own plug-in still finds it by its short name @type {Map<string, string>} */
 		const owners = /* @__PURE__ */ new Map();
 		for (const p of parts) {
@@ -322,17 +335,12 @@ window.S88CommandGraph = (function(exports) {
 			}
 			for (const n of p.needs || []) if (!states.has(n)) bad("plugin.needs", at + " needs", `${n} does not come before it`, "every plug-in that it needs, earlier in the list", `use: [${n.split("/").pop()}, ${p.name.split("/").pop()}]`);
 			try {
-				states.set(p.name, plain(p.state ?? {}, "state"));
+				const s = plain(p.state ?? {}, "state");
+				if (!named(s)) throw Error("state is no object");
+				states.set(p.name, s);
 			} catch (e) {
-				states.set(p.name, plain({}));
-				bad(
-					"plugin.state",
-					at + " state",
-					/** @type {Error} */
-					e.message,
-					"plain JSON",
-					"a state of text, numbers, lists and objects"
-				);
+				states.set(p.name, {});
+				bad("plugin.state", at + " state", told(e), "plain JSON", "a state of text, numbers, lists and objects");
 			}
 			for (const [name, s] of Object.entries(p.settings || {})) {
 				const place = `${at} settings.${name}`;
@@ -349,7 +357,7 @@ window.S88CommandGraph = (function(exports) {
 				}
 				if (s.address !== void 0 && typeof s.address !== "boolean") bad("setting.address", place, "address is not true or false", "true or false", "address: true");
 				if (s.type === "choice") {
-					if (!Array.isArray(s.choices) || !s.choices.length || !s.choices.every((c) => typeof c === "string")) bad("setting.choices", place, "choices is missing or not a list of text", "a non-empty list of text", `choices: ['a', 'b']`);
+					if (!list(s.choices) || !s.choices.length || !s.choices.every((c) => typeof c === "string")) bad("setting.choices", place, "choices is missing or not a list of text", "a non-empty list of text", `choices: ['a', 'b']`);
 					else if (typeof s.default !== "string" || !s.choices.includes(s.default)) bad("setting.default", place, `default is ${JSON.stringify(s.default)}`, "one of " + s.choices.join(", "), `default: '${s.choices[0]}'`);
 				} else if (s.type === "number") {
 					if (s.least !== void 0 && (typeof s.least !== "number" || !Number.isFinite(s.least))) bad("setting.range", place, "least is not a number", "a number", "least: 0");
@@ -371,10 +379,10 @@ window.S88CommandGraph = (function(exports) {
 				if (c?.pressed !== void 0 && typeof c.pressed !== "function") bad("command.pressed", place, "pressed is not a function", "whether it is on, as a function", "pressed: ctx => ctx.state.on");
 				if (c?.touch && !TOUCH.includes(c.touch)) bad("command.touch", place, `touch is "${c.touch}"`, TOUCH.join(", "), `touch: '${near(c.touch, TOUCH) || "more"}'`);
 				for (const k of Object.keys(c || {})) if (!COMMAND.includes(k)) bad("command.option", place, `"${k}" is not something a command has`, COMMAND.join(", "), near(k, COMMAND) || "leave it out");
-				const help = c || {};
+				const help = { ...c };
 				for (const k of ["needs", "next"]) if (help[k] !== void 0 && typeof help[k] !== "function") bad("command." + k, place, `${k} is not a function`, "a function that gives a list", k === "needs" ? `needs: ctx => [['open', {}]]` : `next: ctx => [{ command: 'close', why: '…' }]`);
 				for (const k of ["words", "spares"]) if (help[k] !== void 0 && !(Array.isArray(help[k]) && help[k].every((w) => typeof w === "string"))) bad("command." + k, place, `${k} is not a list of text`, "a list of text", `${k}: ['…']`);
-				if (c?.examples !== void 0 && !Array.isArray(c.examples)) bad("command.examples", place, "examples is not a list", "a list", `examples: [{ say: '…', args: {} }]`);
+				if (c?.examples !== void 0 && !list(c.examples)) bad("command.examples", place, "examples is not a list", "a list", `examples: [{ say: '…', args: {} }]`);
 				else for (const x of c?.examples || []) {
 					const why = typeof x?.say !== "string" || !x.say ? "it does not say what it is for" : wrong(c.input || { type: "object" }, x.args ?? {});
 					if (why) bad("command.examples", place, why, "an input that the command takes, and what it is for", `examples: [{ say: '…', args: {} }]`);
@@ -428,7 +436,7 @@ window.S88CommandGraph = (function(exports) {
 		}
 		/** @type {Map<string, string>} */ const keys = /* @__PURE__ */ new Map();
 		const seen = /* @__PURE__ */ new Set(), apart = new Map(parts.filter((p) => p.local).map((p) => [p.name, /* @__PURE__ */ new Map()]));
-		const list = (k) => k == null ? [] : typeof k === "string" ? [k] : [...k];
+		const keyList = (k) => k == null ? [] : typeof k === "string" ? [k] : [...k];
 		for (const id of Object.keys(wanted)) if (!commands.has(id)) {
 			const n = near(id, commands.keys());
 			bad("keys.command", `keys['${id}']`, `there is no command ${id}`, "the name of a command", n ? `'${n}'` : "leave it out");
@@ -437,7 +445,7 @@ window.S88CommandGraph = (function(exports) {
 			if (Object.hasOwn(wanted, e.id) !== own || seen.has(e.id)) continue;
 			seen.add(e.id);
 			const got = [], mine = apart.get(e.owner) || keys;
-			for (const k of list(own ? wanted[e.id] : e.command?.keys)) {
+			for (const k of keyList(own ? wanted[e.id] : e.command?.keys)) {
 				const was = mine.get(k);
 				if (was && !own && Object.hasOwn(wanted, was)) continue;
 				if (was) bad("key.twice", `${e.owner || "the library"} commands.${e.name}.keys`, `${k} is the key of ${was} too`, "one command for a key", `another key, or keys: { '${e.id}': null } in the options`);
@@ -462,26 +470,51 @@ window.S88CommandGraph = (function(exports) {
 			find
 		};
 	}
+	/** a part as it is written: its types come from what is in it (index.d.ts) @template T @param {T} p @returns {T} */
+	const part = (p) => p;
 	// ui/lib/command-graph/tongue.js
-	/** @typedef {(s: TemplateStringsArray, ...v: any[]) => string} Tongue */
+	/** @typedef {(s: TemplateStringsArray, ...v: unknown[]) => string} Tongue */
 	/** @param {() => Record<string, string> | undefined} [words] asked each time, for they may change @returns {Tongue} */
 	const tongue = (words) => (s, ...v) => {
 		let i = 0;
 		const k = s.join("{}");
-		return (words?.()?.[k] ?? k).replace(/\{(\d*)\}/g, (_, n) => String(v[n || i++]));
+		return (words?.()?.[k] ?? k).replace(/\{(\d*)\}/g, (_, n) => String(v[n ? Number(n) : i++]));
 	};
 	// ui/lib/command-graph/engine.js
 	/** @typedef {import('./index.js').LogLine} LogLine */
-	/** @typedef {import('./index.js').Later} Later */
 	/** @typedef {import('./index.js').Ran} Ran */
 	/** @typedef {import('./index.js').Fault} Fault */
 	/** @typedef {import('./registry.js').Entry} Entry */
-	/** the library's own state is under '' @typedef {Readonly<Record<string, any>>} Slices */
-	/** @typedef {readonly [string, any?]} Call */
+	/** @typedef {import('./index.js').Asked} Asked */
+	/** @typedef {import('./index.js').HelpSource} HelpSource */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').JsonObject} JsonObject */
+	/** the library's own state is under '' @typedef {Readonly<Record<string, JsonObject>>} Slices */
+	/** @typedef {import('./index.js').Call} Call */
+	/** what steps came to that went by the world outside, by their numbers @typedef {Readonly<Record<string, Json>>} Did */
+	/** what it was done to @typedef {Readonly<Record<string, unknown>>} Saw */
 	/** saw: what it was done to, when it is done again. did: what each step came to, by its number, of those that went by the world outside
-	* @typedef {{ command: string, args: any, at: number, saw?: any, did?: Record<string, any> }} Doing */
-	/** @typedef {{ slices: Record<string, any>, say: string[], later: any[], n: number, call: Partial<Doing>, looked: boolean, did: Record<string, any> | null }} Work */
+	* @typedef {{ command: string, args: Json | undefined, at: number, saw?: Saw | undefined, did?: Did | undefined }} Doing */
+	/** an effect to begin, or one that has begun: stop ends it, and fn is what it does
+	* @typedef {import('./index.js').Waits} Later
+	* @typedef {Later & { stop: AbortController, fn?: Effect['does'] | undefined }} Waiting
+	* @typedef {import('./index.js').AnyEffect} Effect */
+	/** @typedef {{ slices: Slices, say: string[], later: Later[], n: number, call: Partial<Doing>, looked: boolean, did: Record<string, Json> | null }} Work */
+	/** how many were passed over by an undo, and what each step of it came to @typedef {{ over: number, each: (Did | null)[] }} Turned */
+	/** @typedef {import('./index.js').Change} Change */
+	/** how it all stands @typedef {{ slices: Slices, past: Step[], future: Step[], begun: number, at: number, waiting: Iterable<[number, Later & { stop?: AbortController, fn?: Effect['does'] | undefined }]> }} Stand */
+	/** what the engine that goes on from here takes over
+	* @typedef {Stand & { log?: LogLine[], marks?: { line: number, was: Stand }[], faults?: Fault[], hears?: Set<(e: Change) => void>, askers?: Set<(q: Asked) => void> }} Hand */
+	/** the engine that goes on from here @typedef {{ take: (id: number, got: Got, cause?: unknown, when?: number, did?: Did) => boolean, waits?: (n: number) => boolean }} Heir */
+	/** what an effect gave @typedef {{ answer: Json, why?: undefined } | { why: string }} Got */
 	/** what one press of undo takes back @typedef {{ group?: string, calls: Doing[], back: Call[] }} Step */
+	/** of a line of a log, which may come from anywhere @param {Json | undefined} v @returns {Did | undefined} */
+	const came = (v) => named(v) ? v : void 0;
+	/** the same of an undo @param {Json | undefined} v @returns {Turned | undefined} */
+	const turned = (v) => named(v) && typeof v["over"] === "number" && list(v["each"]) ? {
+		over: v["over"],
+		each: v["each"].map((q) => came(q) ?? null)
+	} : void 0;
 	const DONE = [
 		"set",
 		"run",
@@ -496,9 +529,11 @@ window.S88CommandGraph = (function(exports) {
 		"done",
 		"failed"
 	];
+	const NONE = Object.freeze({});
 	const MOST$1 = 1e3;
 	const LINES$1 = 2e3;
 	/** (no Error: a proof is refused a million times, and nobody reads where) */ var Refused = class {
+		/** @type {string} */ message;
 		constructor(why) {
 			this.message = why;
 		}
@@ -507,10 +542,12 @@ window.S88CommandGraph = (function(exports) {
 	const refuse = (why) => {
 		throw new Refused(why);
 	};
-	/** @param {{ parts: readonly import('./registry.js').Part[], thing?: (id: string) => any, data?: any, now?: () => number,
-	*   things?: () => Iterable<any>, t?: import('./tongue.js').Tongue, keys?: Record<string, any>, history?: import('./index.js').History,
-	*   sees?: (own: any) => Record<string, any>, keeps?: readonly string[], world?: (slices: Slices) => any, moves?: Record<string, readonly string[]>, setting?: (own: any, name: string) => any,
-	*   from?: any, log?: number, refuse?: (own: any, command: string) => string, fault?: (f: Fault) => void, check?: boolean, still?: boolean }} o
+	/** @template [Kind=unknown]
+	* @typedef {{ parts: readonly import('./registry.js').Part<Kind>[], thing?: (id: string) => unknown, data?: unknown, now?: () => number,
+	*   things?: () => Iterable<unknown>, t?: import('./tongue.js').Tongue, keys?: Record<string, string | readonly string[] | null>, history?: import('./index.js').History,
+	*   sees?: (own: JsonObject | undefined) => Readonly<Record<string, unknown>>, keeps?: readonly string[], world?: (slices: Slices) => unknown, moves?: Record<string, readonly string[]>, setting?: (own: JsonObject | undefined, name: string) => unknown,
+	*   derive?: (before: Slices, after: Slices) => readonly Call[], from?: { hand(): Hand } | null, log?: number, refuse?: (own: JsonObject | undefined, command: string) => string, fault?: (f: Fault) => void, check?: boolean, still?: boolean }} Options */
+	/** @template [Kind=unknown] @param {Options<Kind>} o
 	* sees: what every command may see of the library's own state. keeps: what of it is as it was when something is done again.
 	* world: what is outside, for a command to look at and not to change, such as a map on a page. What a command came to that went by it is in the
 	* log beside it, and is not worked out again. moves: going about. Each says all that the ones named after it said, so of a row of them the
@@ -537,9 +574,9 @@ window.S88CommandGraph = (function(exports) {
 		/** @type {LogLine[]} */ const log = old?.log ?? [];
 		const most = Math.max(4, o.log ?? LINES$1), moves = o.moves || {};
 		/** how everything stood at some lines of the log, the oldest first. It is cut at one of these, and so can be played again from there
-		* @type {{ line: number, was: any }[]} */ let marks = old?.marks ?? [];
+		* @type {{ line: number, was: Stand }[]} */ let marks = old?.marks ?? [];
 		/** @type {Fault[]} */ const faults = old?.faults ?? [];
-		/** effects that have begun @type {Map<number, any>} */ const waiting = /* @__PURE__ */ new Map();
+		/** effects that have begun @type {Map<number, Waiting>} */ const waiting = /* @__PURE__ */ new Map();
 		for (const [n, l] of old?.waiting ?? []) {
 			const eff = reg.effects.get(full(l.owner, l.effect));
 			if (!!eff && (!l.fn || eff.does === l.fn) && [l.done, l.failed].every((c) => c === void 0 || reg.find(c, l.owner))) waiting.set(n, {
@@ -547,9 +584,9 @@ window.S88CommandGraph = (function(exports) {
 				stop: l.stop || new AbortController()
 			});
 		}
-		/** the engine that goes on from here @type {any} */ let heir = null;
-		/** @type {Set<(e: any) => void>} */ const hears = old?.hears ?? /* @__PURE__ */ new Set();
-		/** @type {any[]} */ const news = [];
+		/** the engine that goes on from here @type {Heir | null} */ let heir = null;
+		/** @type {Set<(e: Change) => void>} */ const hears = old?.hears ?? /* @__PURE__ */ new Set();
+		/** @type {Change[]} */ const news = [];
 		/** those who are told of all that was asked for from outside, refused or done @type {Set<(q: import('./index.js').Asked) => void>} */ const askers = old?.askers ?? /* @__PURE__ */ new Set();
 		let begun = old?.begun ?? 0, at = old?.at ?? 0, asking = false, telling = false, shut = false;
 		const tick = () => at = Math.max(at, clock());
@@ -583,7 +620,7 @@ window.S88CommandGraph = (function(exports) {
 			return Object.freeze({
 				...o.sees?.(own),
 				...w.call.saw,
-				state: w.slices[owner],
+				state: w.slices[owner] ?? NONE,
 				now,
 				get world() {
 					w.looked = true;
@@ -597,7 +634,7 @@ window.S88CommandGraph = (function(exports) {
 				things: () => o.things?.() ?? []
 			});
 		}
-		/** the command and what it takes, or why not @param {string} name @param {any} given @param {string} from @param {boolean} inner */
+		/** the command and what it takes, or why not @param {string} name @param {unknown} given @param {string} from @param {boolean} inner */
 		function read(name, given, from, inner) {
 			const e = reg.find(name, from);
 			if (!e || !inner && e.command.touch === "inner") {
@@ -605,9 +642,9 @@ window.S88CommandGraph = (function(exports) {
 				if (e) return refuse(t`${name} is run by other commands only. Run the one that leads to it`);
 				return refuse(t`There is no command ${name}. ` + (n ? t`Did you mean ${n}?` : t`See its commands for all of them`));
 			}
-			let args = given;
+			/** @type {Json} */ let args;
 			try {
-				args = plain(given === void 0 || given === null ? {} : given, "the input");
+				args = plain(given ?? {}, "the input");
 			} catch (x) {
 				return refuse(`${e.id}: ${told(x)}`);
 			}
@@ -620,20 +657,20 @@ window.S88CommandGraph = (function(exports) {
 			};
 		}
 		/** does one command on the side. Gives how to take it back
-		* @param {string} name @param {any} given @param {string} from @param {boolean} inner @param {Work} w @param {number} now @returns {Call[]} */
+		* @param {string} name @param {unknown} given @param {string} from @param {boolean} inner @param {Work} w @param {number} now @returns {Call[]} */
 		function step(name, given, from, inner, w, now) {
 			if (++w.n > MOST$1) return refuse(t`${name} runs other commands without end. Let it stop`);
 			const { e, args } = read(name, given, from, inner), { command, owner } = e;
 			const ctx = context(owner, w, now), n = w.n, was1 = w.call.did?.[n];
 			w.looked = false;
-			/** @type {any} */ let can = true, d;
+			/** @type {unknown} */ let can = true;
 			if (!was1) try {
 				can = command.can ? command.can(ctx, args) : true;
 			} catch (x) {
 				wrongly(e, "command.throws", `can() threw "${told(x)}"`, "true, or why not", "return true or a sentence", x);
 			}
 			if (can !== true) {
-				if (typeof can !== "string" || !can) wrongly(e, "command.can", `can() gave ${JSON.stringify(can) ?? "nothing"}`, "true, or why not, in words", `|| 'say here why not'`);
+				if (typeof can !== "string" || !can) return wrongly(e, "command.can", `can() gave ${JSON.stringify(can) ?? "nothing"}`, "true, or why not, in words", `|| 'say here why not'`);
 				return refuse(can);
 			}
 			const does = () => {
@@ -643,12 +680,13 @@ window.S88CommandGraph = (function(exports) {
 					return wrongly(e, "command.throws", `does() threw "${told(x)}"`, "what is to change", "ask in can() what must be so. The state is frozen: give back a new one in `set`", x);
 				}
 			};
-			d = was1 || does();
-			if (d && typeof d.then === "function") {
-				/** @type {any} */ d.then(null, () => {});
+			const gave = was1 || does();
+			if (gave instanceof Promise || named(gave) && typeof gave["then"] === "function") {
+				Promise.resolve(gave).then(null, () => {});
 				wrongly(e, "command.waits", "does() gave a promise", "an answer at once", `later: [{ effect: 'load', done: 'loaded' }], and the waiting in effects.load`);
 			}
-			if (!d || typeof d !== "object") wrongly(e, "command.done", "does() gave " + (JSON.stringify(d) ?? "nothing"), "an object", "return {}");
+			if (!named(gave)) return wrongly(e, "command.done", "does() gave " + (JSON.stringify(gave) ?? "nothing"), "an object", "return {}");
+			/** @type {import('./index.js').AnyDone} */ const d = gave;
 			for (const k of Object.keys(d)) if (!DONE.includes(k)) wrongly(e, "command.done", `"${k}" is not something a command gives back`, DONE.join(", "), near(k, DONE) || "leave it out");
 			if (o.check && !quiet && !was1 && !same(JSON.parse(JSON.stringify(d)), JSON.parse(JSON.stringify(does())))) wrongly(e, "command.pure", "does() gave two answers to one question", "the same answer each time", "use ctx.now for the time, and no chance");
 			if (w.looked) try {
@@ -657,17 +695,18 @@ window.S88CommandGraph = (function(exports) {
 				wrongly(e, "command.done", told(x), "plain JSON", "an id in place of a thing", x);
 			}
 			if (d.set !== void 0) {
-				const was = w.slices[owner], names = Object.keys(reg.states.get(owner) || {});
-				/** @type {any} */ let set;
+				const was = w.slices[owner] ?? {}, names = Object.keys(reg.states.get(owner) || {});
+				/** @type {JsonObject} */ let set;
 				try {
-					set = plain(d.set, "set");
+					const s = plain(d.set, "set");
+					set = named(s) ? s : {};
 				} catch (x) {
-					wrongly(e, "command.set", told(x), "plain JSON", "numbers, text, lists and objects", x);
+					return wrongly(e, "command.set", told(x), "plain JSON", "numbers, text, lists and objects", x);
 				}
 				for (const k of Object.keys(set)) if (!names.includes(k)) wrongly(e, "command.set", `there is no "${k}" in its state`, names.join(", ") || "a state", near(k, names) || `state: { ${k}: … } in the plug-in`);
 				if (Object.keys(set).some((k) => !same(was[k], set[k]))) w.slices = {
 					...w.slices,
-					[owner]: plain(Object.fromEntries(names.map((k) => [k, Object.hasOwn(set, k) && !same(was[k], set[k]) ? set[k] : was[k]])))
+					[owner]: Object.freeze(Object.fromEntries(names.map((k) => [k, Object.hasOwn(set, k) && !same(was[k], set[k]) ? set[k] : was[k]])))
 				};
 			}
 			if (d.say !== void 0) {
@@ -676,20 +715,16 @@ window.S88CommandGraph = (function(exports) {
 			}
 			for (const l of d.later || []) {
 				const x = reg.effects.get(full(owner, l?.effect));
-				if (!x) wrongly(e, "command.later", `there is no effect "${l?.effect}"`, "the name of one of its effects", near(String(l?.effect), Object.keys(partOf(owner)?.effects || {})) || `effects: { ${l?.effect}: { doc, does } }`);
+				if (!x) return wrongly(e, "command.later", `there is no effect "${l?.effect}"`, "the name of one of its effects", near(String(l?.effect), Object.keys(partOf(owner)?.effects || {})) || `effects: { ${l?.effect}: { doc, does } }`);
 				for (const k of Object.keys(l)) if (!LATER.includes(k)) wrongly(e, "command.later", `"${k}" is not something an effect is begun with`, LATER.join(", "), near(k, LATER) || "leave it out");
 				for (const k of [l.done, l.failed]) if (k !== void 0 && !reg.find(k, owner)) wrongly(e, "command.later", `there is no command "${k}" to take the answer`, "the name of a command", near(k, [...reg.commands.keys()].map((q) => q.replace(owner + ":", ""))) || `commands: { ${k}: … }`);
-				let input = null;
+				/** @type {Json} */ let input = null;
 				try {
 					input = plain(l.input === void 0 ? null : l.input, "input");
 				} catch (z) {
 					wrongly(e, "command.later", told(z), "plain JSON", "input: { id: … }", z);
 				}
-				const why = wrong(
-					/** @type {any} */
-					x.input,
-					input
-				);
+				const why = wrong(x.input, input);
 				if (why) wrongly(e, "command.later", `the effect ${l.effect} does not take it: ${why}`, "what its input says", "input: { … }");
 				w.later.push({
 					owner,
@@ -709,7 +744,7 @@ window.S88CommandGraph = (function(exports) {
 			/** @type {Call[]} */ const back = [];
 			for (const c of d.back) {
 				const q = Array.isArray(c) && typeof c[0] === "string" ? reg.find(c[0], owner) : null;
-				if (!q) wrongly(e, "command.back", `there is no command ${JSON.stringify(c?.[0])}`, "commands that take it back", `back: [['${e.name}', { … }]]`);
+				if (!q) return wrongly(e, "command.back", `there is no command ${JSON.stringify(c?.[0])}`, "commands that take it back", `back: [['${e.name}', { … }]]`);
 				try {
 					back.push([q.id, plain(c[1] ?? {}, "back")]);
 				} catch (x) {
@@ -720,15 +755,52 @@ window.S88CommandGraph = (function(exports) {
 		}
 		const partOf = (owner) => [...o.parts].reverse().find((p) => p.name === owner);
 		/** several commands on the side, all or none. Each may have a time of its own
-		* @param {readonly Doing[]} calls @param {boolean} inner */
-		function work(calls, inner) {
+		* @param {readonly Doing[]} calls @param {boolean} inner @param {boolean} [undo] */
+		function work(calls, inner, undo = false) {
 			if (asking) throw Error("A command was run from inside can() or does(). Give it back in `run`");
 			asking = true;
 			const w = fresh();
 			try {
 				/** @type {Call[]} */ let back = [];
-				/** what each came to that went by the world outside @type {any[]} */ const did = [];
-				for (const c of calls) w.call = c, w.n = 0, w.did = null, back = [...step(c.command, c.args, "", inner, w, c.at), ...back], did.push(w.did || c.did || null);
+				/** what each came to that went by the world outside @type {(Did | null)[]} */ const did = [];
+				for (const c of calls) {
+					w.call = c;
+					w.n = 0;
+					w.did = null;
+					const before = w.slices;
+					back = [...step(c.command, c.args, "", inner, w, c.at), ...back];
+					if (o.derive && !undo && before !== w.slices) {
+						/** @type {readonly Call[]} */ let more;
+						const seen = Object.freeze(w.slices);
+						try {
+							more = o.derive(before, seen);
+						} catch (x) {
+							return refuse(t`The rule failed: ${told(x)}`);
+						}
+						if (!list(more)) return refuse(t`The rule must give a list of commands`);
+						for (const call of more) {
+							if (!list(call) || typeof call[0] !== "string") return refuse(t`The rule must give a list of commands`);
+							back = [...step(call[0], call[1], "", true, w, c.at), ...back];
+						}
+						if (o.check && o.still && !quiet && seen !== w.slices) {
+							const end = w.slices, next = o.derive(seen, Object.freeze(end)), on = {
+								...w,
+								say: [],
+								later: []
+							};
+							let more = false;
+							try {
+								for (const [command, args] of next) step(command, args, "", true, on, c.at);
+								more = !same(on.slices, end);
+							} catch (x) {
+								if (!(x instanceof Refused)) throw x;
+								more = true;
+							}
+							if (more) blame(fault("derive.once", "derive", `what it did asks for ${next.map((q) => q[0]).join(", ")} by the same rule, which runs once`, "all that follows from a change, in one list", "give those commands in the same list"));
+						}
+					}
+					did.push(w.did || c.did || null);
+				}
 				return {
 					w,
 					back,
@@ -757,7 +829,7 @@ window.S88CommandGraph = (function(exports) {
 				quiet = was;
 			}
 		};
-		/** how it all stands: what another engine needs to go on from here */
+		/** how it all stands: what another engine needs to go on from here @returns {Stand} */
 		const stands = () => ({
 			slices,
 			past,
@@ -766,24 +838,24 @@ window.S88CommandGraph = (function(exports) {
 			at,
 			waiting: [...waiting].map(([n, { stop, fn, ...l }]) => [n, l])
 		});
-		/** @param {any} line what is about to be done, and is not done yet */
+		/** @param {LogLine} line what is about to be done, and is not done yet */
 		function write(line) {
 			const last = marks.at(-1);
-			if (!marks.length || log.length - last.line >= most / 4) marks.push({
+			if (!last || log.length - last.line >= most / 4) marks.push({
 				line: log.length,
 				was: stands()
 			});
-			else if (moves[line.command]) for (let q; log.length > last.line && (q = log.at(-1)).command && moves[line.command]?.includes(q.command);) log.pop();
+			else if ("command" in line) for (let q = log.at(-1); log.length > last.line && q && "command" in q && moves[line.command]?.includes(q.command); q = log.at(-1)) log.pop();
 			log.push(Object.freeze(line));
 			if (log.length <= most) return;
-			const n = (marks.find((m) => m.line >= log.length - most) || marks.at(-1)).line;
+			const n = (marks.find((m) => m.line >= log.length - most) ?? marks.at(-1))?.line ?? 0;
 			log.splice(0, n);
 			marks = marks.filter((m) => m.line >= n).map((m) => ({
 				...m,
 				line: m.line - n
 			}));
 		}
-		/** the state is now this @param {Work} w @param {any} what */
+		/** the state is now this @param {Work} w @param {Pick<Change, 'command' | 'effect' | 'args'>} what */
 		function commit(w, what) {
 			const was = slices;
 			slices = Object.freeze(w.slices);
@@ -797,7 +869,7 @@ window.S88CommandGraph = (function(exports) {
 			if (telling) return;
 			telling = true;
 			try {
-				for (let e; e = news.shift();) for (const f of [...hears]) try {
+				for (let e = news.shift(); e; e = news.shift()) for (const f of [...hears]) try {
 					f(e);
 				} catch (x) {
 					blame(fault("listener.throws", "on", told(x), "a listener that does not throw", "catch it there", x));
@@ -806,7 +878,7 @@ window.S88CommandGraph = (function(exports) {
 				telling = false;
 			}
 		}
-		/** @param {any} l */
+		/** @param {Later} l */
 		function begin(l) {
 			const id = ++begun, stop = new AbortController();
 			if (l.key !== void 0) {
@@ -821,12 +893,12 @@ window.S88CommandGraph = (function(exports) {
 				stop,
 				fn: x?.does
 			});
-			if (o.still) return;
+			if (o.still || !x) return;
 			Promise.resolve().then(() => stop.signal.aborted ? null : x.does(l.input, {
 				signal: stop.signal,
 				data: o.data
 			})).then((a) => {
-				let answer;
+				/** @type {Json} */ let answer;
 				try {
 					answer = plain(a === void 0 ? null : a, "the answer");
 				} catch (z) {
@@ -837,7 +909,7 @@ window.S88CommandGraph = (function(exports) {
 			}, (z) => settle(id, { why: told(z) }, z));
 		}
 		/** an answer has come. One that nobody waits for any more is dropped
-		* @param {number} id @param {{ answer?: any, why?: string }} got @param {unknown} [cause] @param {number} [when] @param {any} [did] */
+		* @param {number} id @param {Got} got @param {unknown} [cause] @param {number} [when] @param {Did} [did] @returns {boolean} */
 		function settle(id, got, cause, when, did) {
 			if (heir) return heir.take(id, got, cause, when, did);
 			const l = waiting.get(id);
@@ -867,7 +939,7 @@ window.S88CommandGraph = (function(exports) {
 				id,
 				input: l.input,
 				...l.key === void 0 ? {} : { key: l.key },
-				...got,
+				...got.why === void 0 ? { answer: got.answer } : { why: got.why },
 				...(w?.did || did) && { did: w?.did || did }
 			});
 			waiting.delete(id);
@@ -912,7 +984,7 @@ window.S88CommandGraph = (function(exports) {
 			back
 		});
 		/** One step back or on. What cannot be done any more, such as a change that a failure took back already, is passed over
-		* @param {boolean} back @param {number} now @param {{ over: number, each: any[] }} [did] from the log: how many were passed over, and what each came to */
+		* @param {boolean} back @param {number} now @param {Turned} [did] from the log: how many were passed over, and what each came to */
 		function turn(back, now, did) {
 			const l = back ? past : future, none = back ? t`There is nothing to take back` : t`There is nothing to do again`;
 			let first = "";
@@ -922,8 +994,8 @@ window.S88CommandGraph = (function(exports) {
 					command,
 					args,
 					at: now,
-					did: did?.each[j]
-				})) : s.calls, true);
+					did: did?.each[j] ?? void 0
+				})) : s.calls, true, back);
 				if (w) return {
 					w,
 					i,
@@ -947,7 +1019,7 @@ window.S88CommandGraph = (function(exports) {
 			};
 		}
 		const lent = o.history;
-		/** @param {'undo' | 'redo'} name @param {number} now @param {any} [was] @returns {Ran} */
+		/** @param {'undo' | 'redo'} name @param {number} now @param {Turned} [was] @returns {Ran} */
 		function history(name, now, was) {
 			const back = name === "undo";
 			if (lent) {
@@ -986,7 +1058,7 @@ window.S88CommandGraph = (function(exports) {
 				said
 			};
 		}
-		/** @param {string} command @param {any} args @param {{ group?: string, inner?: boolean, at?: number, did?: any }} q @returns {Ran} */
+		/** @param {string} command @param {Json | undefined} args @param {{ group?: string | undefined, inner?: boolean, at?: number, did?: Did | undefined, over?: Turned | undefined }} q @returns {Ran} */
 		function run(command, args, q = {}) {
 			if (shut) return {
 				ok: false,
@@ -997,7 +1069,7 @@ window.S88CommandGraph = (function(exports) {
 				ok: false,
 				why: no
 			};
-			if (command === "undo" || command === "redo") return history(command, now, q.did);
+			if (command === "undo" || command === "redo") return history(command, now, q.over);
 			const saw = o.keeps && Object.fromEntries(o.keeps.map((k) => [k, o.sees?.(slices[""])[k]]));
 			const { w, back, why } = work([{
 				command,
@@ -1010,11 +1082,11 @@ window.S88CommandGraph = (function(exports) {
 				why
 			};
 			const { e, args: read1 } = read(command, args, "", true);
-			/** @type {any} */ const line = {
+			/** @type {{ at: number, command: string, args?: Json, group?: string, inner?: true, did?: Json }} */ const line = {
 				at: now,
 				command: e.id
 			};
-			if (Object.keys(read1).length || Array.isArray(read1)) line.args = read1;
+			if (!named(read1) || Object.keys(read1).length) line.args = read1;
 			if (q.group !== void 0) line.group = q.group;
 			if (q.inner) line.inner = true;
 			if (did) line.did = did;
@@ -1050,7 +1122,7 @@ window.S88CommandGraph = (function(exports) {
 				command,
 				args,
 				at: now
-			})), true);
+			})), true, true);
 			slices = was;
 			const differs = r.w ? Object.keys(was).filter((k) => !partOf(k)?.passing && !same(
 				was[k],
@@ -1060,9 +1132,24 @@ window.S88CommandGraph = (function(exports) {
 			if (!r.w) blame(fault("command.back", at1, `it cannot be taken back: ${r.why}`, "commands that can be done after it", "back: [[…]]"));
 			else if (differs.length) blame(fault("command.back", at1, `taking it back leaves another state in ${differs.map((k) => k || "the library").join(", ")}`, "the state that was", "give the old value to the command that sets it"));
 		}
-		/** @type {any} */ let self;
+		/** true, or why not. All of it is tried on the side, with what it runs, and nothing is changed
+		* @param {string} command @param {Json} [args] @returns {true | string} */
+		function can(command, args) {
+			const no = o.refuse?.(slices[""], command);
+			if (no) return no;
+			const now = Math.max(at, clock());
+			if (command === "undo" || command === "redo") {
+				if (lent) return (command === "undo" ? lent.canUndo : lent.canRedo) || (command === "undo" ? t`There is nothing to take back` : t`There is nothing to do again`);
+				return quietly(() => turn(command === "undo", now)).why || true;
+			}
+			return quietly(() => work([{
+				command,
+				args,
+				at: now
+			}], false)).why || true;
+		}
 		const api = {
-			run: (command, args, q = {}) => {
+			run: (command, args = void 0, q = {}) => {
 				const was = slices, r = run(command, args, q.group === void 0 ? {} : { group: q.group });
 				const what = Object.freeze({
 					command: reg.find(command, "")?.id ?? command,
@@ -1078,24 +1165,9 @@ window.S88CommandGraph = (function(exports) {
 				}
 				return r;
 			},
-			/** for the library alone: also what only commands run @param {string} command @param {any} [args] */
+			/** for the library alone: also what only commands run @param {string} command @param {Json} [args] */
 			inner: (command, args) => run(command, args, { inner: true }),
-			/** true, or why not. All of it is tried on the side, with what it runs, and nothing is changed
-			* @param {string} command @param {any} [args] @returns {true | string} */
-			can(command, args) {
-				const no = o.refuse?.(slices[""], command);
-				if (no) return no;
-				const now = Math.max(at, clock());
-				if (command === "undo" || command === "redo") {
-					if (lent) return (command === "undo" ? lent.canUndo : lent.canRedo) || (command === "undo" ? t`There is nothing to take back` : t`There is nothing to do again`);
-					return quietly(() => turn(command === "undo", now)).why || true;
-				}
-				return quietly(() => work([{
-					command,
-					args,
-					at: now
-				}], false)).why || true;
-			},
+			can,
 			/** whether it is on, or null for what is not on or off @param {string} command @returns {boolean | null} */
 			pressed(command) {
 				const e = reg.find(command, "");
@@ -1109,10 +1181,10 @@ window.S88CommandGraph = (function(exports) {
 			},
 			history: lent || Object.freeze({
 				get canUndo() {
-					return self.can("undo") === true;
+					return can("undo") === true;
 				},
 				get canRedo() {
-					return self.can("redo") === true;
+					return can("redo") === true;
 				},
 				undo() {
 					run("undo", {});
@@ -1142,7 +1214,7 @@ window.S88CommandGraph = (function(exports) {
 			get waiting() {
 				return waiting.size;
 			},
-			/** @param {(e: { command?: string, effect?: string, args?: any, said: string, was: Slices, now: Slices }) => void} f */
+			/** @param {(e: Change) => void} f */
 			on(f) {
 				hears.add(f);
 				return () => {
@@ -1150,7 +1222,7 @@ window.S88CommandGraph = (function(exports) {
 				};
 			},
 			/** All that is asked for from outside, refused or done: for help (help.js), which learns as much from what did not work
-			* @param {(q: import('./index.js').Asked) => void} f */
+			* @param {(q: Asked) => void} f */
 			heard(f) {
 				askers.add(f);
 				return () => {
@@ -1158,7 +1230,7 @@ window.S88CommandGraph = (function(exports) {
 				};
 			},
 			parts: o.parts,
-			/** the engine as it would answer in another state, on the side @param {Slices} at */
+			/** the engine as it would answer in another state, on the side @param {Slices} at @returns {HelpSource} */
 			from(at) {
 				const there = (f) => {
 					const was = slices;
@@ -1174,25 +1246,26 @@ window.S88CommandGraph = (function(exports) {
 					parts: o.parts,
 					slices: at,
 					context: (owner) => there(() => api.context(owner)),
-					can: (c, a) => there(() => api.can(c, a)),
+					can: (c, a) => there(() => can(c, a)),
 					aside: (c, a) => {
 						const to = quietly(() => api.after(at, c, a)).to;
 						return to ? api.from(to) : null;
 					}
 				};
 			},
-			/** where one command leads, on the side, or null @param {string} command @param {any} [args] */
-			aside: (command, args) => api.from(slices).aside(command, args),
-			/** for a replay: the answer to an effect, by its number @param {any} line */
-			answer: (line) => settle(line.id, "why" in line ? { why: line.why } : { answer: line.answer ?? null }, void 0, line.at, line.did),
-			/** for a replay @param {any} line */
+			/** where one command leads, on the side, or null @param {string} command @param {Json} [args] @returns {HelpSource | null} */
+			aside: (command, args) => api.from(slices).aside?.(command, args) ?? null,
+			/** for a replay: the answer to an effect, by its number @param {Extract<LogLine, { effect: string }>} line */
+			answer: (line) => settle(line.id, line.why !== void 0 ? { why: line.why } : { answer: line.answer ?? null }, void 0, line.at, came(line.did)),
+			/** for a replay @param {Extract<LogLine, { command: string }>} line */
 			again(line) {
 				at = Math.max(at, line.at);
 				return run(line.command, line.args, {
 					group: line.group,
-					inner: line.inner,
+					inner: !!line.inner,
 					at: line.at,
-					did: line.did
+					did: came(line.did),
+					over: turned(line.did)
 				});
 			},
 			/** how it all stood before the first line of the log */
@@ -1201,7 +1274,8 @@ window.S88CommandGraph = (function(exports) {
 			},
 			/** One command from any state, on the side: where it leads, what it begins, or why not. It is what a proof walks by
 			* (graph.js). Nothing here is changed, but a command that is wrong is a fault
-			* @param {Slices} from @param {string} command @param {any} [args] @param {boolean} [inner] */
+			* @param {Slices} from @param {string} command @param {Json} [args] @param {boolean} [inner]
+			* @returns {{ why: string, to?: Slices, later?: Later[] }} */
 			after(from, command, args, inner = false) {
 				const was = slices, no = !inner && o.refuse?.(from[""], command) || "";
 				if (no) return { why: no };
@@ -1213,15 +1287,16 @@ window.S88CommandGraph = (function(exports) {
 						at: 0
 					}], inner);
 					if (!w) return { why };
-					if (o.check) proven(reg.find(command, ""), w, back, 0);
+					const e = o.check ? reg.find(command, "") : null;
+					if (e) proven(e, w, back, 0);
 					return {
 						why,
 						to: Object.freeze(w.slices),
 						later: w.later.map((l) => ({
 							...l,
 							effect: full(l.owner, l.effect),
-							done: l.done && reg.find(l.done, l.owner)?.id,
-							failed: l.failed && reg.find(l.failed, l.owner)?.id
+							done: l.done === void 0 ? void 0 : reg.find(l.done, l.owner)?.id,
+							failed: l.failed === void 0 ? void 0 : reg.find(l.failed, l.owner)?.id
 						}))
 					};
 				} finally {
@@ -1229,7 +1304,7 @@ window.S88CommandGraph = (function(exports) {
 				}
 			},
 			/** for the engine that goes on from here: all that it needs. This one is closed by `close(engine)` then */
-			hand: () => ({
+			hand: /** @returns {Hand} */ () => ({
 				slices,
 				past,
 				future,
@@ -1244,7 +1319,7 @@ window.S88CommandGraph = (function(exports) {
 			}),
 			/** an answer that another began to wait for */ take: settle,
 			/** whether this engine took over an in-flight effect @param {number} n */ waits: (n) => waiting.has(n),
-			/** @param {any} [other] the engine that goes on from here, with those who listen, and with what is waited for */
+			/** @param {Heir | null} [other] the engine that goes on from here, with those who listen, and with what is waited for */
 			close(other = null) {
 				shut = true;
 				heir = other;
@@ -1256,39 +1331,40 @@ window.S88CommandGraph = (function(exports) {
 				waiting.clear();
 			}
 		};
-		self = api;
 		return api;
 	}
 	/** Plays a log again, with nothing asked: the effects have their answers from it. It throws when a line cannot be done
 	* @param {Parameters<typeof createEngine>[0]} o @param {readonly LogLine[]} log
-	* @param {any} [base] how it all stood before the first line, as `base` of the engine gives it. Without it, as at the start */
+	* @param {Stand | null} [base] how it all stood before the first line, as `base` of the engine gives it. Without it, as at the start */
 	function replay(o, log, base) {
 		const e = createEngine({
 			...o,
 			still: true,
 			...base ? { from: { hand: () => base } } : {}
 		});
-		for (const [i, line] of log.entries()) {
-			const l = line;
-			if ("effect" in line) {
-				if (!e.answer(l)) throw Error(`line ${i}: nothing waits for the answer ${l.id} of ${l.effect}`);
-			} else {
-				const r = e.again(l);
-				if (!r.ok) throw Error(`line ${i}: ${l.command} was done and now is not: ${r.why}`);
-			}
+		for (const [i, line] of log.entries()) if ("effect" in line) {
+			if (!e.answer(line)) throw Error(`line ${i}: nothing waits for the answer ${line.id} of ${line.effect}`);
+		} else {
+			const r = e.again(line);
+			if (!r.ok) throw Error(`line ${i}: ${line.command} was done and now is not: ${r.why}`);
 		}
 		return e;
 	}
 	// ui/lib/command-graph/graph.js
 	/** @typedef {import('./index.js').WalkOptions} Options */
 	/** @typedef {import('./index.js').Step} Step */
-	/** @typedef {{ slices: any, waits: readonly any[] }} State what is so, and the effects that have not answered yet */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').Schema} Schema */
+	/** @typedef {import('./index.js').Waits} Waits */
+	/** @typedef {import('./engine.js').Slices} Slices */
+	/** @typedef {readonly import('./registry.js').Part[]} Parts */
+	/** @typedef {{ slices: Slices, waits: readonly Waits[] }} State what is so, and the effects that have not answered yet */
 	/** @typedef {{ to?: State, why?: string, broken?: string }} Went */
 	const TRIES = 200;
 	const NEAR = 24;
 	/** Inputs that a schema has: each choice, each number of a short range, and where there are too many the least and the most, with and without
-	* what may be left out @param {any} s @param {(name: string) => readonly any[] | undefined} named what somebody said to try for a name
-	* @param {(name: string) => void} some told of what has more than is tried here @param {string} [name] @returns {Generator<any>} */
+	* what may be left out @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named what somebody said to try for a name
+	* @param {(name: string) => void} some told of what has more than is tried here @param {string} [name] @returns {Generator<Json>} */
 	function* every(s, named, some, name = "") {
 		if (s?.enum) yield* s.enum;
 		else if (s?.type === "boolean") yield* [false, true];
@@ -1302,7 +1378,7 @@ window.S88CommandGraph = (function(exports) {
 			const hi = most ?? Math.max(1, lo + 1), n = hi - lo + 1;
 			if (s.type === "number" && over !== void 0 && lo <= over) lo = over + (hi - over) / 2;
 			if (l?.length) yield* l;
-			else if (s.type === "integer" && least !== void 0 && most !== void 0 && n <= NEAR) yield* Array.from({ length: n }, (_, i) => lo + i);
+			else if (s.type === "integer" && least !== void 0 && most !== void 0 && n <= NEAR) yield* [...Array(n).keys()].map((i) => lo + i);
 			else {
 				if (lo !== hi) some(name);
 				yield* /* @__PURE__ */ new Set([lo, hi]);
@@ -1313,7 +1389,7 @@ window.S88CommandGraph = (function(exports) {
 			for (const q of every(s.items, named, some, name)) yield [q];
 		} else if (s?.type === "object" || !s) {
 			const l = Object.entries(s?.properties || {});
-			/** @param {number} i @param {any} got @returns {Generator<any>} */
+			/** @param {number} i @param {{ readonly [k: string]: Json }} got @returns {Generator<Json>} */
 			const from = function* (i, got) {
 				const at = l[i];
 				if (!at) {
@@ -1321,7 +1397,7 @@ window.S88CommandGraph = (function(exports) {
 					return;
 				}
 				const [k, q] = at;
-				if (!s.required?.includes(k)) yield* from(i + 1, got);
+				if (!s?.required?.includes(k)) yield* from(i + 1, got);
 				for (const v of every(q, named, some, k)) yield* from(i + 1, {
 					...got,
 					[k]: v
@@ -1332,7 +1408,7 @@ window.S88CommandGraph = (function(exports) {
 	}
 	const WORDS = ["a", "b"];
 	/** An engine with nothing outside it: where it begins, what can be tried, and where that leads
-	* @param {readonly any[]} parts @param {Options} o */
+	* @param {Parts} parts @param {Options} o */
 	function model(parts, o) {
 		/** @type {string[]} */ const faults = [];
 		const e = createEngine({
@@ -1358,24 +1434,26 @@ window.S88CommandGraph = (function(exports) {
 			if (c.outside) return next(s, s.waits, c.outside, c.args, true);
 			const l = c.effect === void 0 ? null : s.waits[c.wait ?? 0], rest = l ? s.waits.filter((q) => q !== l) : s.waits;
 			if (c.effect !== void 0 && l?.effect !== c.effect) return { why: "Nothing waits for that" };
-			return next(s, rest, l ? c.why === void 0 ? l.done : l.failed : c.command, l ? {
+			return next(s, rest, l ? c.why === void 0 ? l.done : l.failed : c.command, l ? c.why === void 0 ? {
 				input: l.input,
-				...c.why === void 0 ? { answer: c.answer ?? null } : { why: c.why }
+				answer: c.answer ?? null
+			} : {
+				input: l.input,
+				why: c.why
 			} : c.args, !!l);
 		}
-		/** @param {State} s @param {readonly any[]} rest what waits still @param {string | undefined} name @param {any} args @param {boolean} told by the world, which cannot be refused @returns {Went} */
+		/** @param {State} s @param {readonly Waits[]} rest what waits still @param {string | undefined} name @param {Json | undefined} args @param {boolean} told by the world, which cannot be refused @returns {Went} */
 		function next(s, rest, name, args, told) {
 			faults.length = 0;
 			const r = name === void 0 ? {
 				to: s.slices,
-				later: [],
 				why: ""
 			} : e.after(s.slices, name, args, told);
 			if (faults[0]) return { broken: faults[0] };
-			if (r.why) return told ? { broken: `${name} did not take an answer: ${r.why}` } : { why: r.why };
-			const to = {
+			if (r.why || !r.to) return told ? { broken: `${name} did not take an answer: ${r.why}` } : { why: r.why };
+			const later = r.later ?? [], to = {
 				slices: r.to,
-				waits: [...rest.filter((q) => !r.later?.some((n) => n.key !== void 0 && n.key === q.key && n.owner === q.owner)), ...r.later || []]
+				waits: [...rest.filter((q) => !later.some((n) => n.key !== void 0 && n.key === q.key && n.owner === q.owner)), ...later]
 			};
 			const broken = wrongIn(to);
 			return broken ? {
@@ -1410,7 +1488,7 @@ window.S88CommandGraph = (function(exports) {
 		};
 	}
 	/** Every state, from the first one out, so that what is found is found by the shortest way
-	* @param {readonly any[]} parts @param {Options} [o] @returns {import('./index.js').Graph} */
+	* @param {Parts} parts @param {Options} [o] @returns {import('./index.js').Graph} */
 	function explore(parts, o = {}) {
 		const m = model(parts, o), most = o.most ?? 5e3, first = m.wrongIn(m.start);
 		/** @type {{ state: State, by: Step | null, up: number }[]} */ const states = [{
@@ -1418,7 +1496,7 @@ window.S88CommandGraph = (function(exports) {
 			by: null,
 			up: -1
 		}];
-		/** @type {any[]} */ const steps = [], able = /* @__PURE__ */ new Set();
+		/** @type {(Step & { from: number, to: number })[]} */ const steps = [], able = /* @__PURE__ */ new Set();
 		const key = (s) => JSON.stringify([o.see ? o.see(s.slices) : s.slices, s.waits]), seen = /* @__PURE__ */ new Map([[key(m.start), 0]]);
 		/** inputs of which only some were tried @type {Set<string>} */ const some = /* @__PURE__ */ new Set();
 		let whole = true, refused = 0;
@@ -1511,11 +1589,12 @@ window.S88CommandGraph = (function(exports) {
 		}
 	}
 	/** Far, by chance, where there are too many states to try all. The same seed goes the same way
-	* @param {readonly any[]} parts @param {Options & { seed?: number, steps?: number }} [o] @returns {import('./index.js').Fuzzed} */
+	* @param {Parts} parts @param {Options & { seed?: number, steps?: number }} [o] @returns {import('./index.js').Fuzzed} */
 	function fuzz(parts, o = {}) {
 		const m = model(parts, o);
 		let s = m.start, refused = 0;
 		const rnd = chance(o.seed ?? 1);
+		/** @template T @param {readonly T[]} l */
 		const one = (l) => l[Math.floor(rnd() * l.length)];
 		/** what breaks when these are done one after another, and those that are refused are left out @param {readonly Step[]} l */
 		const breaks = (l) => {
@@ -1535,7 +1614,9 @@ window.S88CommandGraph = (function(exports) {
 			const c = q ? {
 				command: q.id,
 				args: made(q.command.input, rnd, (name) => one(m.word(name)) ?? "x")
-			} : one(waits), r = m.go(s, c);
+			} : one(waits);
+			if (!c) break;
+			const r = m.go(s, c);
 			if (!r.broken) {
 				if (r.to) {
 					s = r.to;
@@ -1548,7 +1629,7 @@ window.S88CommandGraph = (function(exports) {
 				const less = way.toSpliced(i, 1);
 				if (breaks(less)) way = less;
 			}
-			for (let less; less = smaller(way).find(breaks);) way = less;
+			for (let less = smaller(way).find(breaks); less; less = smaller(way).find(breaks)) way = less;
 			return {
 				tried: n + 1,
 				refused,
@@ -1578,17 +1659,13 @@ window.S88CommandGraph = (function(exports) {
 	// ui/lib/command-graph/hand.js
 	/** @typedef {{ x: number, y: number }} Point */
 	/** @typedef {{ shift?: boolean, alt?: boolean, own?: boolean, touch?: boolean }} Keys own: Cmd on a Mac, Ctrl elsewhere */
-	/** @typedef {{
-	*   box: () => { x: number, y: number, w: number, h: number },
-	*   point?: (place: any) => Point | null,
-	*   place?: (p: Point) => any,
-	*   down?: (e: any) => void, move?: (e: any) => void, up?: (e: any) => void, over?: (e: any) => void,
-	*   twice?: (e: any) => void, menu?: (e: any) => void,
-	*   scroll?: (x: number, y: number) => void, pinch?: (by: number, p: Point) => void }} Surface
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').HandEvent} HandEvent */
+	/** @typedef {import('./index.js').HandSurface} Surface
 	* box: where its window is on the page. point: where a place is in that window (it may be outside), or null when there is none.
 	* place: the place at a point, in plain JSON */
-	/** @typedef {{ hand: string, on: string, at?: any, to?: any, via?: readonly any[], by?: any, keys?: Keys }} Motion via: the places that a drag goes by */
-	/** @typedef {Motion & { ok: boolean, travel: number, did: string[], why?: string }} Line */
+	/** @typedef {import('./index.js').Motion} Motion via: the places that a drag, or the pointer, goes by */
+	/** @typedef {import('./index.js').HandLine} Line */
 	const LINES = 5e3;
 	const STEPS = 6;
 	const KINDS = [
@@ -1601,7 +1678,7 @@ window.S88CommandGraph = (function(exports) {
 		"pinch"
 	];
 	const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-	/** @param {{ heard?: (f: (q: { command: string, ok: boolean }) => void) => any, goes?: (id: string) => boolean, log?: number }} [o]
+	/** @param {{ heard?: (f: (q: { command: string, ok: boolean }) => void) => unknown, goes?: (id: string) => boolean, log?: number }} [o]
 	* heard: tells of each command that is asked for (an engine's, or a help's source). goes: does a command only go about, and change nothing? */
 	function createHand(o = {}) {
 		/** @type {Map<string, Surface>} */ const things = /* @__PURE__ */ new Map();
@@ -1609,11 +1686,20 @@ window.S88CommandGraph = (function(exports) {
 		/** where the pointer is on the page @type {Point | null} */ let at = null;
 		/** the commands that came of the motion under way @type {string[] | null} */ let did = null;
 		/** (what is heard after a motion has ended, and before the next, came of it late: it had to wait for something) */
+		let mine = true;
+		const asked = () => {
+			if (mine) for (let i = log.length - 1; i >= 0; --i) {
+				const l = log[i];
+				if (l.hand !== "over" || l.did.length) return l.did;
+			}
+			return null;
+		};
 		const stop = o.heard?.((q) => {
-			const l = did || log.at(-1)?.did;
+			const l = did || asked();
 			if (q.ok && l && l.at(-1) !== q.command) l.push(q.command);
 		});
 		const keep = (l) => {
+			mine = true;
 			log.push(l);
 			if (log.length > (o.log ?? LINES)) log.shift();
 			return l;
@@ -1649,15 +1735,16 @@ window.S88CommandGraph = (function(exports) {
 				did = null;
 			}
 		}
-		/** the point of a place that is in sight, or why not @param {Surface} s @param {{ w: number, h: number }} b @param {any} place @returns {Point | string} */
+		/** the point of a place that is in sight, or why not @param {Surface} s @param {{ w: number, h: number }} b @param {Json | undefined} place @returns {Point | string} */
 		function seen(s, b, place) {
-			const p = s.point ? s.point(place) : {
+			const p = s.point ? s.point(place ?? null) : {
 				x: b.w / 2,
 				y: b.h / 2
 			};
 			if (!p) return `There is no place ${JSON.stringify(place)} in it`;
 			return p.x >= 0 && p.y >= 0 && p.x <= b.w && p.y <= b.h ? p : "It is out of sight. Scroll to it first";
 		}
+		/** @param {Point} p @param {Point} b @param {Keys} [k] @returns {HandEvent} */
 		const event = (p, b, k = {}) => ({
 			x: p.x,
 			y: p.y,
@@ -1683,7 +1770,7 @@ window.S88CommandGraph = (function(exports) {
 			at = to;
 			return n;
 		};
-		/** @param {string} hand @param {(s: Surface, e: any) => void} f */
+		/** @param {'over' | 'press' | 'twice' | 'rest'} hand @param {(s: Surface, e: HandEvent) => void} f */
 		const simple = (hand, f) => (on, place = void 0, keys = void 0) => motion({
 			hand,
 			on,
@@ -1701,11 +1788,13 @@ window.S88CommandGraph = (function(exports) {
 			s.up?.(e);
 		};
 		const hand = {
-			/** a thing that can be pointed at. Gives back how it is taken away @param {string} name @param {Surface} s */
+			/** a thing that can be pointed at. Gives back how it is taken away. (its places are its own: whoever names one knows whose it is)
+			* @template {Json} P @param {string} name @param {import('./index.js').HandSurface<P>} s */
 			put(name, s) {
-				things.set(name, s);
+				const own = s;
+				things.set(name, own);
 				return () => {
-					if (things.get(name) === s) things.delete(name);
+					if (things.get(name) === own) things.delete(name);
 				};
 			},
 			get things() {
@@ -1719,7 +1808,7 @@ window.S88CommandGraph = (function(exports) {
 				s.twice?.(e);
 			}),
 			rest: simple("rest", (s, e) => s.menu?.(e)),
-			/** @param {string} on @param {any} from @param {any} to @param {Keys} [keys] @param {readonly any[]} [via] the places it goes by, for a stroke that is not straight */
+			/** @param {string} on @param {Json} from @param {Json} to @param {Keys} [keys] @param {readonly Json[]} [via] the places it goes by, for a stroke that is not straight */
 			drag: (on, from, to, keys, via) => motion({
 				hand: "drag",
 				on,
@@ -1762,7 +1851,7 @@ window.S88CommandGraph = (function(exports) {
 				s.scroll(by.x || 0, by.y || 0);
 				return Math.hypot(by.x || 0, by.y || 0);
 			}),
-			/** by: 2 is twice as large @param {string} on @param {number} by @param {any} [place] */
+			/** by: 2 is twice as large @param {string} on @param {number} by @param {Json} [place] */
 			pinch: (on, by, place) => motion({
 				hand: "pinch",
 				on,
@@ -1775,8 +1864,8 @@ window.S88CommandGraph = (function(exports) {
 				s.pinch(by, p);
 				return 0;
 			}),
-			/** scrolls until a place is in sight, and not at all when it is @param {string} on @param {any} place @param {number} [edge] */
-			reach(on, place, edge = 24) {
+			/** scrolls until a place is in sight, and not at all when it is @param {string} on @param {Json} [place] @param {number} [edge] @returns {Line | null} */
+			reach(on, place = null, edge = 24) {
 				const s = things.get(on), b = s?.box(), p = s?.point?.(place);
 				if (!b || !p) return null;
 				const past = (v, most) => v < 0 ? v - Math.min(edge, most / 2) : v > most ? v - most + Math.min(edge, most / 2) : 0;
@@ -1832,6 +1921,18 @@ window.S88CommandGraph = (function(exports) {
 					}
 				};
 			},
+			/** What F asks for is not the hand's, nor what comes late of it: a key, a script, an agent. Without this it is told to the last
+			* motion, as if that had only had to wait @template T @param {() => T} f @returns {T} */
+			apart(f) {
+				const was = did;
+				did = null;
+				mine = false;
+				try {
+					return f();
+				} finally {
+					did = was;
+				}
+			},
 			get log() {
 				return log.slice();
 			},
@@ -1844,14 +1945,14 @@ window.S88CommandGraph = (function(exports) {
 				/** @type {Line[]} */ const out = [];
 				for (const m of l) {
 					if (!KINDS.includes(m.hand)) throw Error(`A hand can't ${m.hand}. It can ${KINDS.join(", ")}`);
-					const r = m.hand === "drag" ? hand.drag(m.on, m.at, m.to, m.keys, m.via) : m.hand === "scroll" ? hand.scroll(m.on, m.by) : m.hand === "pinch" ? hand.pinch(m.on, m.by, m.at) : /** @type {any} */ hand[m.hand](m.on, m.at, m.keys);
+					const r = m.hand === "drag" ? hand.drag(m.on, m.at ?? null, m.to ?? null, m.keys, m.via) : m.hand === "scroll" ? hand.scroll(m.on, typeof m.by === "object" ? m.by : {}) : m.hand === "pinch" ? hand.pinch(m.on, typeof m.by === "number" ? m.by : 1, m.at) : hand[m.hand](m.on, m.at, m.keys);
 					out.push(r);
 					if (!r.ok) break;
 				}
 				return out;
 			},
 			/** Where the work went. made: motions that changed something. about: those that only went about (a tool, a scroll, a choice).
-			* idle: presses and drags of which nothing came. between: how often the hand left one thing for another @param {readonly Line[]} [l] */
+			* idle: presses and drags of which nothing came. between: how often the hand left one thing for another @param {readonly Line[]} [l] @returns {import('./index.js').HandFriction} */
 			friction(l = log) {
 				const goes = o.goes || (() => false), sum = {
 					motions: 0,
@@ -1899,9 +2000,11 @@ window.S88CommandGraph = (function(exports) {
 	/** @typedef {import('./index.js').Asked} Asked */
 	/** @typedef {import('./index.js').Hint} Hint */
 	/** @typedef {import('./index.js').HelpSource} Source */
-	/** @typedef {import('./index.js').Command<any, any, any>} Command */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').AnyCommand} Command */
+	/** @typedef {import('./index.js').AnyExample} Example */
 	/** @typedef {{ id: string, owner: string, name: string, command: Command, keys?: readonly string[] }} Entry */
-	/** @typedef {readonly [string, any?]} Call */
+	/** @typedef {import('./index.js').Call} Call */
 	const MOST = 500;
 	const ROW = 3;
 	const FAR = 300;
@@ -1912,15 +2015,17 @@ window.S88CommandGraph = (function(exports) {
 	const words = (s) => (s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}#]+/gu) || []).map((w) => w.length > 4 ? w.replace(/(?:ing|ed|es|s)$/, "") : w.length > 3 ? w.replace(/s$/, "") : w);
 	/** how near two words are: 1 the same, 0 not at all @param {string} a wanted @param {string} b @param {boolean} [slip] a slip of the pen is forgiven */
 	const like = (a, b, slip) => a === b ? 1 : a.length > 2 && b.startsWith(a) ? .7 : b.length > 3 && a.startsWith(b) ? .6 : slip && a.length > 3 && b.length > 3 && near(a, [b]) ? .4 : 0;
-	/** @param {readonly any[]} l @returns {number} */
+	/** how many texts and numbers are in it @param {readonly unknown[]} l @returns {number} */
 	const given = (l) => l.reduce((n, v) => n + (v && typeof v === "object" ? given(Object.values(v)) : v === void 0 ? 0 : 1), 0);
+	/** an example is checked against the schema of its command when that is registered, and so is plain @param {Example | undefined} x @returns {Json} */
+	const argsOf = (x) => x?.args ?? {};
 	/** @param {Source} e an engine, or anything else that has commands of this shape
-	* @param {{ start?: (ctx: any) => readonly Hint[], t?: import('./tongue.js').Tongue }} [o] start: what to offer when nothing was done yet */
+	* @param {{ start?: (ctx: import('./index.js').AnyContext) => readonly Hint[], t?: import('./tongue.js').Tongue }} [o] start: what to offer when nothing was done yet */
 	function createHelp(e, o = {}) {
 		const t = o.t || tongue();
-		/** the words of each command, read once @type {WeakMap<Command, { id: string[], say: [string[], number][], examples: { x: any, says: string[] }[] }>} */ const read = /* @__PURE__ */ new WeakMap();
+		/** the words of each command, read once @type {WeakMap<Command, { id: string[], say: [string[], number][], examples: { x: Example, says: string[] }[] }>} */ const read = /* @__PURE__ */ new WeakMap();
 		/** @type {Asked[]} */ const asked = [];
-		/** hints that somebody does not want to see again @type {any[]} */ const quiet = [];
+		/** hints that somebody does not want to see again @type {Hint[]} */ const quiet = [];
 		/** what had been made when each hint that stands was first given, and how much is made by now @type {Map<string, number>} */ let given0 = /* @__PURE__ */ new Map();
 		let made0 = 0;
 		const stop = e.heard?.((q) => {
@@ -1932,7 +2037,7 @@ window.S88CommandGraph = (function(exports) {
 		const all = () => [...new Map([...e.registry.commands.values()].filter((q) => q.command.touch !== "inner").map((q) => [q.id, q])).values()];
 		const entry = (id, from = "") => e.registry.commands.get(full(from, id)) || e.registry.commands.get(id);
 		/** hints of one command, by whole names, and only those that can be done now
-		* @param {readonly any[] | undefined} l @param {string} from @param {Source} at @returns {Hint[]} */
+		* @param {readonly Hint[] | undefined} l @param {string} from @param {Source} at @returns {Hint[]} */
 		const sound = (l, from, at) => (l || []).flatMap((h) => {
 			const q = entry(h.command, from);
 			if (!q) return [];
@@ -1944,21 +2049,21 @@ window.S88CommandGraph = (function(exports) {
 				label: q.command.label || q.command.doc
 			}] : [];
 		});
-		/** the calls that a command says would make it possible @param {Entry} q @param {any} args @param {Source} at @returns {Call[]} */
+		/** the calls that a command says would make it possible @param {Entry} q @param {Json} args @param {Source} at @returns {Call[]} */
 		const needs = (q, args, at) => (q.command.needs?.(at.context(q.owner), args) || []).map(([c, a]) => [entry(c, q.owner)?.id ?? c, a ?? {}]);
 		/** What to do first so that this can be done: [] when it can be done now, null when no way was found. What the command says itself is
 		* tried first, and then what the engine can try on the side, the shortest way
-		* @param {string} id @param {any} [args] @param {Source} [at] @returns {Call[] | null} */
+		* @param {string} id @param {Json} [args] @param {Source} [at] @returns {Call[] | null} */
 		function way(id, args = {}, at = e) {
 			const q = entry(id);
 			if (!q) return null;
 			if (at.can(q.id, args) === true) return [];
-			/** @param {Source} s @param {Entry} c @param {any} a @param {number} deep @returns {Call[] | null} */
+			/** @param {Source} s @param {Entry} c @param {Json} a @param {number} deep @returns {Call[] | null} */
 			const said = (s, c, a, deep) => {
 				if (s.can(c.id, a) === true) return [];
 				if (!deep) return null;
 				/** @type {Call[]} */ const l = [];
-				for (const [n, b] of needs(c, a, s)) {
+				for (const [n, b = {}] of needs(c, a, s)) {
 					const need = entry(n), before = need && said(s, need, b, deep - 1);
 					if (!before) return null;
 					l.push(...before, [n, b]);
@@ -1976,7 +2081,7 @@ window.S88CommandGraph = (function(exports) {
 				s: at,
 				way: []
 			}], seen = /* @__PURE__ */ new Set([JSON.stringify(at.slices)]);
-			const calls = all().filter((c) => c.id !== q.id && !["undo", "redo"].includes(c.id)).flatMap((c) => c.command.input?.required?.length ? (c.command.examples || []).map((x) => [c.id, x.args]) : [[c.id, {}]]);
+			const calls = all().filter((c) => c.id !== q.id && !["undo", "redo"].includes(c.id)).flatMap((c) => c.command.input?.required?.length ? (c.command.examples || []).map((x) => [c.id, argsOf(x)]) : [[c.id, {}]]);
 			for (const { s, way } of l) for (const c of calls) {
 				if (seen.size > FAR) return null;
 				const to = s.aside?.(c[0], c[1]), k = to && JSON.stringify(to.slices);
@@ -2050,11 +2155,11 @@ window.S88CommandGraph = (function(exports) {
 			}));
 		}
 		/** All that there is to say of one: what it takes, with an example, and whether it can be done now, and if not, why and what to do first
-		* @param {string} id @param {any} [args] */
+		* @param {string} id @param {Json} [args] @returns {import('./index.js').About | null} */
 		function about(id, args) {
 			const q = entry(id);
 			if (!q) return null;
-			const c = q.command, s = c.input, example = c.examples?.[0], a = args ?? example?.args ?? {}, can = e.can(q.id, a);
+			const c = q.command, s = c.input, example = c.examples?.[0], a = args ?? argsOf(example), can = e.can(q.id, a);
 			const takes = Object.entries(s?.properties || {}).map(([name, p]) => ({
 				name,
 				needed: !!s?.required?.includes(name),
@@ -2081,19 +2186,20 @@ window.S88CommandGraph = (function(exports) {
 			};
 		}
 		/** What to do now, best first, each with why: how to get to what was refused just now, what goes with what was done, then what the parts
-		* see in how it all stands. Only what can be done, and never what was done just now @param {{ most?: number }} [q] @returns {Hint[]} */
-		function next({ most = 3 } = {}) {
+		* see in how it all stands. Only what can be done, and what was done just now only where its own `next` says it again. peek: nobody reads it, so it is not passed over either
+		* @param {{ most?: number, peek?: boolean }} [q] @returns {Hint[]} */
+		function next({ most = 3, peek = false } = {}) {
 			const last = asked.at(-1), done = asked.findLast((q) => q.ok && !q.back), l = [];
 			if (last && !last.ok) {
 				const first = way(last.command, last.args)?.[0], q = entry(last.command);
 				if (first) l.push(...sound([{
 					command: first[0],
-					args: first[1],
+					args: first[1] ?? {},
 					why: t`Then ${q?.command.label || last.command} can be done`
 				}], "", e));
 				if (!q) for (const x of find(last.command.replace(/[.:]/g, " "), { most: 2 })) l.push({
 					command: x.id,
-					args: x.example?.args ?? {},
+					args: argsOf(x.example),
 					ask: entry(x.id)?.command.input?.required || [],
 					label: x.label,
 					why: t`There is no command ${last.command}`
@@ -2111,15 +2217,18 @@ window.S88CommandGraph = (function(exports) {
 				});
 			}
 			const q = done && entry(done.command);
-			if (q) l.push(...sound(q.command.next?.(e.context(q.owner), done.args ?? {}), q.owner, e));
+			const own = q ? sound(q.command.next?.(e.context(q.owner), done.args ?? {}), q.owner, e) : [];
+			if (q) l.push(...own);
 			else l.push(...sound(o.start?.(e.context("")), "", e));
 			for (const p of [...e.parts || []].sort((a, b) => Number(b.name === q?.owner) - Number(a.name === q?.owner))) l.push(...sound(p.hints?.(e.context(p.name)), p.name, e));
 			const is = (a, b) => a.command === b.command && same(JSON.parse(JSON.stringify(a.args ?? {})), JSON.parse(JSON.stringify(b.args ?? {})));
-			const good = l.filter((h, i) => !(done && is(h, done)) && !quiet.some((x) => is(h, x)) && l.findIndex((x) => is(h, x)) === i);
+			const good = l.filter((h, i) => (own.includes(h) || !(done && is(h, done))) && !quiet.some((x) => is(h, x)) && l.findIndex((x) => is(h, x)) === i);
 			const key = (h) => h.command + JSON.stringify(h.args ?? {}), standing = new Map(good.map((h) => [key(h), given0.get(key(h))]));
 			given0 = new Map([...standing].flatMap(([k, v]) => v === void 0 ? [] : [[k, v]]));
 			const out = good.filter((h) => made0 - (standing.get(key(h)) ?? made0) < PATIENCE).slice(0, most);
-			for (const h of out) if (!given0.has(key(h))) given0.set(key(h), made0);
+			if (!peek) {
+				for (const h of out) if (!given0.has(key(h))) given0.set(key(h), made0);
+			}
 			return out;
 		}
 		/** the same again and again, with nothing between but going about @param {readonly Asked[]} l */
@@ -2148,7 +2257,7 @@ window.S88CommandGraph = (function(exports) {
 			return out;
 		}
 		/** Where the work went: of all that was asked, what made something, what only went somewhere, what was refused, did nothing or was taken
-		* back, how much had to be given, and what would have spared it @param {readonly Asked[]} [l] */
+		* back, how much had to be given, and what would have spared it @param {readonly Asked[]} [l] @returns {import('./index.js').Friction} */
 		function friction(l = asked) {
 			const goes = (q) => !!entry(q.command)?.command.goes, back = l.filter((q) => q.ok && q.back).length;
 			const made = l.filter((q) => q.ok && !q.back && !goes(q) && q.changed).length, went = l.filter((q) => q.ok && goes(q)).length, refused = l.filter((q) => !q.ok);
@@ -2189,7 +2298,7 @@ window.S88CommandGraph = (function(exports) {
 		};
 	}
 	/** Is the help right? In every state that the commands bring about: each hint has a why and can be done somewhere where it is given, what a command needs does make it
-	* possible, and each example can be done somewhere @param {readonly any[]} parts @param {import('./index.js').WalkOptions} [o] @returns {{ whole: boolean, wrong: string[] }} */
+	* possible, and each example can be done somewhere @param {readonly import('./index.js').AnyPart[]} parts @param {import('./index.js').WalkOptions} [o] @returns {{ whole: boolean, wrong: string[] }} */
 	function vouch(parts, o = {}) {
 		const g = explore(parts, o), e = createEngine({
 			...o.engine,
@@ -2217,23 +2326,22 @@ window.S88CommandGraph = (function(exports) {
 			const at = e.from(s.state);
 			for (const p of parts) check(at, p.name, p.name, p.hints?.(at.context(p.name)));
 			for (const q of all) for (const x of q.command.examples || []) {
-				if (at.can(q.id, x.args) === true) {
+				if (at.can(q.id, argsOf(x)) === true) {
 					shown.add(q.id + x.say);
 					continue;
 				}
-				/** @type {any} */ let to = at;
+				/** @type {Source | null} */ let to = at;
 				const l = q.command.needs?.(at.context(q.owner), x.args) || [];
-				for (const [c, a] of l) to = to && to.aside(e.registry.find(c, q.owner)?.id ?? c, a);
-				if (l.length && to?.can(q.id, x.args) !== true) wrong.add(`${q.id} needs ${l.map((c) => c[0]).join(", ")}, and then it cannot be done`);
+				for (const [c, a] of l) to = to?.aside?.(e.registry.find(c, q.owner)?.id ?? c, a) ?? null;
+				if (l.length && to?.can(q.id, argsOf(x)) !== true) wrong.add(`${q.id} needs ${l.map((c) => c[0]).join(", ")}, and then it cannot be done`);
 			}
 		}
 		for (const c of g.steps) {
 			const q = c.command && e.registry.find(c.command, "");
 			if (q) {
-				const at = e.from(
-					/** @type {any} */
-					g.states[c.to].state
-				);
+				const s = g.states[c.to];
+				if (!s) continue;
+				const at = e.from(s.state);
 				check(at, q.id, q.owner, q.command.next?.(at.context(q.owner), c.args ?? {}));
 			}
 		}
@@ -2256,7 +2364,7 @@ window.S88CommandGraph = (function(exports) {
 	const keyName = (key, mac = false) => key.replace("Mod+", mac ? "Command " : "Ctrl ").replace("Shift+", "Shift ").replace("Alt+", mac ? "Option " : "Alt ").replace("Arrow", "").replace(/ $/, "Space");
 	/** Keys that mean two things at once. meets: whether one press can reach both, and it can when nothing is said. known: pairs that are
 	* meant so, 'a ~ b' with the names in order, each with why. stale: the known ones that do not meet any more
-	* @template {{ id: string, keys?: string | readonly string[] }} C @param {Iterable<C>} commands
+	* @template {{ id: string, keys?: string | readonly string[] }} C @param {Iterable<C, unknown, unknown>} commands
 	* @param {{ meets?: (a: C, b: C) => boolean, known?: Record<string, string> }} [o] */
 	function clashes(commands, { meets = () => true, known = {} } = {}) {
 		/** @type {Map<string, C[]>} */ const by = /* @__PURE__ */ new Map(), met = /* @__PURE__ */ new Set(), twice = [];
@@ -2282,7 +2390,8 @@ window.S88CommandGraph = (function(exports) {
 	* @param {import('./index.js').CommandList} graph */
 	function sheet(graph) {
 		const registry = "registry" in graph ? graph.registry : graph;
-		const seen = /* @__PURE__ */ new Set(), lines = [];
+		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set();
+		/** @type {string[]} */ const lines = [];
 		for (const { id, command: c } of registry.commands.values()) {
 			if (seen.has(id) || c.touch === "inner") continue;
 			seen.add(id);
@@ -2302,30 +2411,54 @@ window.S88CommandGraph = (function(exports) {
 	/** Count requests as they happen, even the ones that never get into the engine's log.
 	* @param {import('./index.js').Stage} s @param {import('./index.js').Take} t */
 	function listen(s, t) {
-		return ("graph" in s ? s.graph : s).heard((q) => {
-			/** @type {import('./index.js').Take['steps'][number]} */
-			const line = { ...q };
-			const step = t.steps.push(line);
+		const graph = "graph" in s ? s.graph : s;
+		const offers = () => {
+			const line = t.steps.at(-1);
 			try {
-				if (q.args !== void 0) line.args = structuredClone(q.args);
-				if (s.help) {
-					line.next = structuredClone(s.help.next());
-					if (!line.next.length) t.silent.push(step);
-				}
+				if (line && s.help) line.next = structuredClone(s.help.next({ peek: true }));
 			} catch (e) {
 				t.error ??= told(e);
 			}
+		};
+		const stops = [graph.heard((q) => {
+			const line = { ...q };
+			t.steps.push(line);
+			try {
+				if (q.args !== void 0) line.args = structuredClone(q.args);
+			} catch (e) {
+				t.error ??= told(e);
+			}
+			offers();
+		}), s.settled?.(offers)];
+		return () => {
+			for (const f of stops) f?.();
+		};
+	}
+	/** Did a hint say this step? What the hint leaves open (`ask`) may be anything.
+	* @param {import('./index.js').Hint} h @param {import('./index.js').Asked} q */
+	const said = (h, q) => h.command === q.command && same({
+		...bare(h.args),
+		...pick(q.args, h.ask)
+	}, bare(q.args));
+	const bare = (a) => named(a) ? a : {};
+	const pick = (a, names = []) => Object.fromEntries(Object.entries(bare(a)).filter(([k]) => names.includes(k)));
+	/** What the steps tell once all of them are there. @param {import('./index.js').Take} t */
+	function read(t) {
+		for (const [i, q] of t.steps.entries()) {
+			const before = t.steps[i - 1]?.next;
+			if (q.next && !q.next.length) t.silent.push(i + 1);
+			if (before && !before.some((h) => said(h, q))) t.unsaid.push(i + 1);
 			if (!q.ok) t.refused.push({
 				command: q.command,
 				why: q.why ?? "",
-				answered: !!line.next?.length
+				answered: !!q.next?.length
 			});
-		});
+		}
 	}
 	/** One try. Even a player that stops short leaves a log and a measure of the work.
 	* @template {import('./index.js').Stage} S
 	* @param {import('./index.js').RehearsalOptions<S>} o
-	* @param {import('./index.js').Task} task @param {import('./index.js').Player<S>} player */
+	* @param {import('./index.js').Task<ReturnType<S['world']>>} task @param {import('./index.js').Player<S>} player */
 	async function take(o, task, player) {
 		/** @type {import('./index.js').Take} */
 		const t = {
@@ -2335,13 +2468,15 @@ window.S88CommandGraph = (function(exports) {
 			done: false,
 			steps: [],
 			refused: [],
-			silent: []
+			silent: [],
+			unsaid: []
 		};
 		const fail = (e) => {
 			t.error ??= told(e);
 			t.done = false;
 		};
-		let s, stop;
+		/** @type {S | undefined} */ let s;
+		/** @type {(() => void) | undefined} */ let stop;
 		try {
 			s = await o.stage();
 			stop = listen(s, t);
@@ -2358,6 +2493,7 @@ window.S88CommandGraph = (function(exports) {
 		}
 		try {
 			stop?.();
+			read(t);
 			if (s?.hand) {
 				t.log = s.hand.log;
 				t.friction = s.hand.friction();
@@ -2383,7 +2519,10 @@ window.S88CommandGraph = (function(exports) {
 			done,
 			steps: t.steps.length,
 			refused: t.refused.length,
-			...t.steps[0]?.next && { silent: t.silent.length },
+			...t.steps[0]?.next && {
+				silent: t.silent.length,
+				unsaid: t.unsaid.length
+			},
 			...f && {
 				motions: f.motions,
 				travel: f.travel,
@@ -2399,7 +2538,7 @@ window.S88CommandGraph = (function(exports) {
 	* @param {import('./index.js').RehearsalOptions<S>} o @returns {Promise<import('./index.js').Rehearsal>} */
 	async function rehearse(o) {
 		for (const list of [o.tasks, o.players]) if (new Set(list.map((x) => x.name)).size !== list.length) throw Error("Give each task and each player a distinct name");
-		const takes = [];
+		/** @type {import('./index.js').Take[]} */ const takes = [];
 		for (const task of o.tasks) for (const player of o.players) takes.push(await take(o, task, player));
 		return {
 			takes,
@@ -2423,6 +2562,7 @@ window.S88CommandGraph = (function(exports) {
 			"steps",
 			"refused",
 			"silent",
+			"unsaid",
 			"motions",
 			"travel",
 			"scrolls",
@@ -2480,11 +2620,55 @@ window.S88CommandGraph = (function(exports) {
 		if (from === to) throw Error("The fault must change the source");
 		return source.slice(0, at) + to + source.slice(at + from.length);
 	}
+	/** @template T
+	* @param {readonly T[]} things @param {Record<string, import('./index.js').Relation<T>>} relations
+	* @param {(command: string, args?: import('./index.js').Json) => true | string | null | undefined} can */
+	function agree(things, relations, can) {
+		/** @type {import('./index.js').Claim<T>[]} */ const unasked = [];
+		/** @type {(import('./index.js').Claim<T> & { call: import('./index.js').Call, can: true | string })[]} */ const differ = [];
+		for (const [relation, r] of Object.entries(relations)) for (const thing of things) {
+			const says = r.says(thing), call = r.ask?.(thing);
+			const answer = call == null ? null : can(...call);
+			if (call == null || answer == null) unasked.push({
+				thing,
+				relation,
+				says
+			});
+			else if (says !== (answer === true)) differ.push({
+				thing,
+				relation,
+				says,
+				call,
+				can: answer
+			});
+		}
+		return {
+			differ,
+			unasked
+		};
+	}
+	/** The paths at which two documents differ, so `there` and `back` can be asked what they left.
+	* @param {import('./index.js').Json | undefined} before @param {import('./index.js').Json | undefined} after
+	* @returns {string[]} */
+	function residue(before, after, at = "") {
+		if (Object.is(before, after)) return [];
+		if (!before || !after || typeof before !== "object" || typeof after !== "object" || Array.isArray(before) !== Array.isArray(after)) return [at || "/"];
+		/** @typedef {{ readonly [key: string]: import('./index.js').Json | undefined }} Fields */
+		const a = before, b = after;
+		return [.../* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => residue(a[k], b[k], `${at}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`));
+	}
+	/** @param {1 | 2 | null} ab @param {1 | 2 | null} ba */
+	function verdict(ab, ba) {
+		if (ab === 1 && ba === 2) return "A";
+		if (ab === 2 && ba === 1) return "B";
+		return "no difference";
+	}
 	// ui/lib/command-graph/tour.js
 	/** every way between states, walked: each way begins at the start, and ends there when it can
 	*  @param {import('./index.js').Machine} m @returns {import('./index.js').Tour} */
 	function tour(m) {
-		const left = /* @__PURE__ */ new Set(), of = (s) => m.states[s] || {}, key = (s, by) => s + "\n" + by;
+		/** @type {Set<string>} */ const left = /* @__PURE__ */ new Set();
+		const of = (s) => m.states[s] || {}, key = (s, by) => s + "\n" + by;
 		for (const [s, q] of Object.entries(m.states)) for (const [by, to] of Object.entries(q)) {
 			if (!m.states[to]) throw new Error(`${s} goes by ${by} to ${to}, which is no state`);
 			left.add(key(s, by));
@@ -2512,7 +2696,8 @@ window.S88CommandGraph = (function(exports) {
 			}
 			return null;
 		};
-		const ways = [], fresh = (s, by) => left.has(key(s, by));
+		/** @type {import('./index.js').TourStep[][]} */ const ways = [];
+		const fresh = (s, by) => left.has(key(s, by));
 		for (let first = way(m.start, fresh); first; first = way(m.start, fresh)) {
 			const steps = [...first];
 			let at = first.reduce((_, q) => q.to, m.start);
@@ -2544,41 +2729,52 @@ window.S88CommandGraph = (function(exports) {
 			never: Object.keys(m.states).filter((s) => !met.has(s))
 		};
 	}
-	/** every two conditions together at least once @template {Record<string, readonly any[]>} T @param {T} of
-	*  @param {(c: any) => boolean} [can] which of them can be at all @returns {{ [K in keyof T]: T[K][number] }[]} */
+	/** every two conditions together at least once @template {Record<string, readonly unknown[]>} T @param {T} of
+	*  @param {(c: { [K in keyof T]: T[K][number] }) => boolean} [can] which of them can be at all @returns {{ [K in keyof T]: T[K][number] }[]} */
 	function pairs(of, can = () => true) {
 		const names = Object.keys(of);
-		let all = [{}];
-		for (const n of names) all = all.flatMap((c) => (of[n] || []).map((v) => ({
-			...c,
-			[n]: v
-		})));
-		all = all.filter(can);
-		const two = (c) => names.flatMap((a, i) => names.slice(i + 1).map((b) => JSON.stringify([
-			a,
-			of[a]?.indexOf(c[a]),
-			b,
-			of[b]?.indexOf(c[b])
-		])));
-		const left = new Set(all.flatMap(two)), chosen = [];
-		while (left.size || !chosen.length && all.length) {
-			let best = all[0], most = -1;
-			for (const c of all) {
-				const n = two(c).filter((p) => left.has(p)).length;
+		if (!names.length) return [];
+		const lists = names.map((n) => of[n] || []);
+		const named = (c) => Object.fromEntries(names.map((n, i) => [n, lists[i]?.[c[i] ?? 0]]));
+		let all = [[]], size = 0;
+		for (const l of lists) all = all.flatMap((c) => l.map((_, v) => [...c, v]));
+		all = all.filter((c) => can(named(c)));
+		const met = lists.flatMap((a, i) => lists.map((b, j) => ({
+			i,
+			j,
+			n: b.length,
+			many: a.length * b.length
+		})).filter((q) => q.j > i || lists.length === 1)).map((q) => ({
+			...q,
+			from: (size += q.many) - q.many
+		}));
+		const two = all.map((c) => Int32Array.from(met, (q) => q.from + (c[q.i] ?? 0) * q.n + (c[q.j] ?? 0))), left = new Uint8Array(size);
+		let rest = 0;
+		for (const l of two) for (const p of l) if (!left[p]) {
+			left[p] = 1;
+			++rest;
+		}
+		const adds = new Int32Array(all.length).fill(met.length), chosen = rest ? [] : all.slice(0, 1).map(named);
+		while (rest) {
+			let best = 0, most = 0;
+			for (const [i, l] of two.entries()) if ((adds[i] ?? 0) > most) {
+				const n = adds[i] = l.reduce((s, p) => s + (left[p] ?? 0), 0);
 				if (n > most) {
 					most = n;
-					best = c;
+					best = i;
 				}
 			}
-			chosen.push(best);
-			for (const p of two(best)) left.delete(p);
-			if (!most) break;
+			chosen.push(named(all[best] ?? []));
+			for (const p of two[best] ?? []) if (left[p]) {
+				left[p] = 0;
+				--rest;
+			}
 		}
 		return chosen;
 	}
 	/** Walk the real thing over its tour. `start` makes it anew for each way, `does` has what each step is, and `look` says what is wrong
 	*  after a step, or nothing. What is told is the first fault of each way, with the steps to it
-	*  @param {import('./index.js').Walk} o @returns {Promise<import('./index.js').Walked>} */
+	*  @template R @param {import('./index.js').Walk<R>} o @returns {Promise<import('./index.js').Walked>} */
 	async function follow(o) {
 		const { ways, never } = tour(o.machine), broken = [];
 		let steps = 0;
@@ -2587,17 +2783,14 @@ window.S88CommandGraph = (function(exports) {
 			for (const step of way) {
 				done.push(step.by);
 				++steps;
-				let why;
+				/** @type {string | null | undefined} */ let why;
 				try {
 					const does = o.does[step.by];
 					if (!does) throw new Error("nothing does " + step.by);
 					await does(real, step);
 					why = await o.look(real, step);
 				} catch (e) {
-					why = String(
-						/** @type {any} */
-						e?.message ?? e
-					);
+					why = told(e);
 				}
 				if (why) {
 					broken.push({
@@ -2618,14 +2811,15 @@ window.S88CommandGraph = (function(exports) {
 	}
 	// ui/lib/command-graph/walk.js
 	/** @typedef {import('./index.js').Act} Act */
-	/** @typedef {import('./index.js').StrollOptions} Options */
-	/** @param {Options} o @returns {Promise<import('./index.js').Strolled>} */
+	/** @typedef {{ act: string, args: unknown }} Done */
+	/** @template R @param {import('./index.js').StrollOptions<R>} o @returns {Promise<import('./index.js').Strolled>} */
 	async function stroll(o) {
-		const rnd = chance(o.seed ?? 1), acts = new Map(o.acts.map((a) => [a.name, a])), names = [...acts.keys()], often = o.acts.flatMap((a) => Array(a.often ?? 1).fill(a.name)), ran = {};
+		const rnd = chance(o.seed ?? 1), acts = new Map(o.acts.map((a) => [a.name, a])), names = [...acts.keys()], often = o.acts.flatMap((a) => Array.from({ length: a.often ?? 1 }, () => a.name)), ran = {};
 		let refused = 0;
-		/** one step and what it broke, or null when it cannot be done now @param {any} real @param {{ act: string, args: any }} step @param {any} note */
+		/** one step and what it broke, or null when it cannot be done now @param {R} real @param {Done} step @param {Record<string, unknown>} note */
 		async function go(real, step, note) {
 			const act = acts.get(step.act);
+			if (!act) return null;
 			try {
 				if (act.can && await act.can(real, step.args) !== true) return null;
 				await act.do(real, step.args);
@@ -2647,7 +2841,7 @@ window.S88CommandGraph = (function(exports) {
 				};
 			}
 		}
-		/** what these break, from the start @param {readonly any[]} way */
+		/** what these break, from the start @param {readonly Done[]} way */
 		async function breaks(way) {
 			const real = await o.start(), note = {};
 			for (const [i, s] of way.entries()) {
@@ -2661,7 +2855,9 @@ window.S88CommandGraph = (function(exports) {
 		}
 		const real = await o.start(), note = {}, way = [], steps = o.steps ?? 100;
 		for (let n = 0; n < steps; ++n) {
-			const act = acts.get(often[Math.floor(rnd() * often.length)]), step = {
+			const act = acts.get(often[Math.floor(rnd() * often.length)] ?? "");
+			if (!act) throw Error("A walk needs something to do");
+			const step = {
 				act: act.name,
 				args: await act.make?.(rnd, real) ?? {}
 			};
@@ -2701,7 +2897,7 @@ window.S88CommandGraph = (function(exports) {
 			broken: null
 		};
 	}
-	/** The commands of an engine as acts @param {any} engine @param {{ words?: (name: string) => readonly string[], only?: (id: string) => boolean }} [o] @returns {Act[]} */
+	/** The commands of an engine as acts @param {Pick<import('./index.js').Engine, 'registry' | 'can' | 'run'>} engine @param {{ words?: (name: string) => readonly string[], only?: (id: string) => boolean }} [o] @returns {Act[]} */
 	const acts = (engine, o = {}) => [...new Map([...engine.registry.commands.values()].map((q) => [q.id, q])).values()].filter((q) => q.command.touch !== "inner" && (o.only?.(q.id) ?? true)).map((q) => ({
 		name: q.id,
 		make: (rnd) => made(q.command.input, rnd, (n) => {
@@ -2715,6 +2911,7 @@ window.S88CommandGraph = (function(exports) {
 	}));
 	exports.FaultError = FaultError;
 	exports.acts = acts;
+	exports.agree = agree;
 	exports.asItems = asItems;
 	exports.clashes = clashes;
 	exports.compare = compare;
@@ -2727,14 +2924,17 @@ window.S88CommandGraph = (function(exports) {
 	exports.keyName = keyName;
 	exports.keyOf = keyOf;
 	exports.pairs = pairs;
+	exports.part = part;
 	exports.planted = planted;
 	exports.ratchet = ratchet;
 	exports.rehearse = rehearse;
 	exports.replay = replay;
+	exports.residue = residue;
 	exports.sheet = sheet;
 	exports.smells = smells;
 	exports.stroll = stroll;
 	exports.tour = tour;
+	exports.verdict = verdict;
 	exports.vouch = vouch;
 	return exports;
 })({});

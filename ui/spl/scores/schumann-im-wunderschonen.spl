@@ -1,15 +1,15 @@
-# Dichterliebe, Op. 48: Im wunderschonen Monat Mai
+# In the Wondrous Month of May (Dichterliebe, Op. 48: Im wunderschönen Monat Mai)
 # Robert Schumann (1810-1856), 1840
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Schumann%2C_Robert/Dichterliebe%2C_Op.48/01_Im_wundersch%C3%B6nen_Monat_Mai
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# IM MONAT MAI: 38 BPM, F# MINOR, 3 tracks, 14 bars
+# IN THE MONTH OF MAY: 38 BPM, F# MINOR, 3 tracks, 14 bars
 # It ends on a chord that wants to go on. The song never says what key it is in.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "IM MONAT MAI", bpm: 38, key: 6, id: "score-schumann-im-wunderschonen", meter: {"num": 2, den: 4},
+  name: "IN THE MONTH OF MAY", bpm: 38, key: 6, id: "score-schumann-im-wunderschonen", meter: {"num": 2, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
@@ -23,10 +23,8 @@ let data = {
   ],
   prog: {text: "F#m Bm C# Bm C# E7 A E7", bars: 1},
   tempo: [
-    {bar: 0.438, bpm: 38, to: "HOLD"}, {bar: 6.25, bpm: 37.3, to: "HOLD"}, {bar: 6.5, bpm: 36.61, to: "HOLD"},
-    {bar: 6.75, bpm: 35.91, to: "HOLD"}, {bar: 7, bpm: 35.21, to: "HOLD"}, {bar: 7.25, bpm: 34.52, to: "HOLD"},
-    {bar: 7.5, bpm: 33.82, to: "HOLD"}, {bar: 7.75, bpm: 33.12, to: "HOLD"}, {bar: 8, bpm: 32.43, to: "HOLD"},
-    {bar: 8.25, bpm: 31.73, to: "HOLD"}, {bar: 8.5, bpm: 31.03, to: "HOLD"},
+    {bar: 0.438, bpm: 38, to: "HOLD"}, {bar: 6.25, bpm: 37.3, to: "LATE"}, {bar: 7, bpm: 35.21, to: "LATE"},
+    {bar: 7.75, bpm: 33.12, to: "LATE"}, {bar: 8.5, bpm: 31.03, to: "HOLD"},
     {bar: 8.75, bpm: 30.34, to: "HOLD"}, {bar: 9, bpm: 29.64, to: "HOLD"}, {bar: 9.25, bpm: 38, to: "HOLD"},
     {bar: 12.25, bpm: 36.33, to: "HOLD"}, {bar: 12.5, bpm: 34.66, to: "HOLD"},
     {bar: 12.75, bpm: 32.98, to: "HOLD"}, {bar: 13, bpm: 21.92, to: "HOLD"},

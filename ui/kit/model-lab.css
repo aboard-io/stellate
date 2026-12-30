@@ -156,17 +156,17 @@
 .model-lab .ml-bounds { font-size: 14px; margin: 3px 2px 0 }
 
 .model-lab[data-view=edit] .ml-view {
-  grid-template-columns: 38% 35% minmax(0, 1fr);
+  grid-template-columns: 31% 36% minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }
-.model-lab[data-view=edit] .ml-picture { grid-area: 1 / 3 / -1 / 4 }
+.model-lab[data-view=edit] .ml-picture { grid-area: 1 / 1 / -1 / 2 }
 .model-lab .ml-tabs[hidden] { display: none }
-.model-lab .ml-tabs { grid-area: 1 / 2; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px }
+.model-lab .ml-tabs { grid-area: 1 / 3; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px }
 .pl .model-lab .ml-tabs button { height: 48px; flex-direction: column; gap: 1px; font-size: 14px }
 .model-lab .ml-tabs button[aria-pressed=false] svg { color: var(--ink) }
 .model-lab[data-view=edit] .ml-detail { display: contents }
 .model-lab .ml-lesson {
-  grid-area: 1 / 1 / -1 / 2;
+  grid-area: 1 / 2 / -1 / 3;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -177,7 +177,7 @@
 .model-lab .ml-diagram { flex: 1; position: relative; margin-top: 6px; min-height: 0 }
 .model-lab .ml-diagram > svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .model-lab .ml-diagram text { fill: var(--pl-soft); font-size: 18px; font-weight: 500 }
-.model-lab[data-view=edit] .lab-block { grid-area: 2 / 2; align-content: space-evenly; gap: 6px; padding: 12px }
+.model-lab[data-view=edit] .lab-block { grid-area: 2 / 3; align-content: space-evenly; gap: 6px; padding: 12px }
 
 /* A single instrument illustration can fill the dock. Only a model with
    anchored callouts needs the reference aspect ratio of the SVG overlay. */

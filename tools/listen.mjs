@@ -8,21 +8,21 @@
 //     --prepare          prepare only                                    --port N   (8788)
 //   node tools/listen.mjs report [NAME ...] [--apply]                    what the answers say; --apply lets them move the weights
 //   node tools/listen.mjs list
-// Sessions hold recordings, so they live outside the repository, in ~/dev/stellate-ref/listening (or $STELLATE_LISTEN).
+// Sessions hold recordings, so they live outside the repository, in $STELLATE_REF/listening (or $STELLATE_LISTEN).
 // The page is served to this machine only.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { homedir } from 'node:os';
+import { referenceRoot } from './reference-root.mjs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const home = () => resolve(process.env.STELLATE_LISTEN || join(homedir(), 'dev/stellate-ref/listening'));
+export const home = () => resolve(process.env.STELLATE_LISTEN || join(referenceRoot, 'listening'));
 
 /** A Python that has numpy and scipy. */
 export function python() {
-  for (const p of [process.env.S88_PY, join(root, 'build/work/py'), 'python3', join(homedir(), 'dev/stellate-voxml/build/vox-venv/bin/python')]) {
+  for (const p of [process.env.S88_PY, join(root, 'build/work/py'), 'python3', join(root, '../stellate-voxml/build/vox-venv/bin/python')]) {
     if (!p) continue;
     if (spawnSync(p, ['-c', 'import numpy, scipy'], { stdio: 'ignore' }).status === 0) return p;
   }

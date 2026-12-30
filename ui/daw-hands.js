@@ -97,7 +97,7 @@ function run(c, id, args, at, t = c.t) {
 function move(c, to, t, copy) {
   to = Math.max(0, to);
   if (c.i == null) return run(c, 'cell.move', { to, toT: t, copy }, to, t);
-  if (t !== c.t) { g.say(msg('hands-recording-stays')); return false; }
+  if (t !== c.t) return run(c,'clip.transfer',{t:c.t,dest:t,at:to*16,copy},to,t);
   return copy ? run(c, 'clip.add', { clip: { ...O.clone(S().tracks[c.t].clips[c.i]), at: to * 16 } }, to) : run(c, 'clip.move', { at: to * 16 }, to);
 }
 const trim = (c, from, to) => c.i == null ? run(c, 'cell.trim', { ...from != null && { from }, ...to != null && { to } }, from ?? c.from)
@@ -207,7 +207,7 @@ function clipMenu(el, c, open) {
   choose(c);
   menu(el, [
     { label: msg('track-open-clip'), go: open },
-    ...c.i == null ? [{ label: msg('tx-title'), go: () => { open(); g.U.tab = 'transforms'; paint(); } }] : [],
+    ...c.i == null ? [{ label: msg('tx-title'), go: () => { open(); g.U.tab = 'notes'; const w = g.U.writing || (g.U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false }); w.on = true; w.tab = 'transforms'; w.box = false; paint(); } }] : [],
     { label: msg('daw-rename'), go: () => rename(el, c) },
     ...c.i == null ? [{ label: msg('daw-make-this-one-different'), go: () => { if (different(c)) open(); } }] : [],
     { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: Math.floor(c.from + 1e-6), to: Math.ceil(c.to - 1e-6) }) },
@@ -286,7 +286,7 @@ function keys(e) {
   if (side) { const to = Math.max(0, grid(c.from) + side * unit()); if (to !== c.from) move(c, to, c.t, e.altKey); return true; }
   if (up) {
     // (to the next track that can have it)
-    for (let t = c.t + up; S().tracks[t]; t += up) if (c.i == null && C.when('cell.move', { t: c.t, at: c.from, to: c.from, toT: t })) { move(c, c.from, t, e.altKey); break; }
+    for (let t = c.t + up; S().tracks[t]; t += up) if (c.i == null ? C.when('cell.move', { t: c.t, at: c.from, to: c.from, toT: t }) : C.when('clip.transfer',{t:c.t,k:c.i,dest:t,at:c.from*16})) { move(c, c.from, t, e.altKey); break; }
     return true;
   }
   return false;
@@ -330,7 +330,7 @@ function press(e, c, el) {
     }
     now = { from, to, t, copying };
     if (preview) [from, to] = preview(end, from, to);
-    const down = t - c.t, can = end || !down || !taken(list).length && C.when('cell.moveAll', asked(list, from - c.from, down));
+    const down = t - c.t, can = end || !down || list.length===1 && c.i!=null && C.when('clip.transfer',{t:c.t,k:c.i,dest:t,at:from*16}) || !taken(list).length && C.when('cell.moveAll', asked(list, from - c.from, down));
     list.forEach((q, n) => {
       const place = box.querySelector(`.track[data-t="${q.t + down}"]`) || row, ghost = ghosts[n], a = end ? from : q.from + from - c.from, long = end ? to - from : q.to - q.from;
       if (ghost.parentNode !== place) place.append(ghost);
@@ -413,7 +413,7 @@ const wasDragged = () => performance.now() - dragged < 300;
 let down = '';
 function bring(c, k) {
   if (matchMedia('(max-width: 820px), (max-height: 559px)').matches || g.onMap?.()) return;
-  const tab = c.i == null ? 'notes' : 'sound';
+  const tab = 'notes';
   if (U.tab !== tab || U.shut) U.fromClip = k || true;
   Object.assign(U, { bus: null, tab, shut: false });
 }

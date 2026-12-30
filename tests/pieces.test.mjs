@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { test } from 'node:test';
 
 const ui = f => new URL('../ui/' + f, import.meta.url);
-const dir = resolve(process.env.ENGINE || 'ui');
+const dir = resolve(process.env.S88_ENGINE_DIR || process.env.ENGINE || 'ui');
 const S88Engine = createRequire(import.meta.url)(resolve(dir, 's88engine.js')), wasmBinary = readFileSync(resolve(dir, 's88engine.wasm'));
 const files = {}, lists = {};
 for (const n of ['samples', 'tables']) {

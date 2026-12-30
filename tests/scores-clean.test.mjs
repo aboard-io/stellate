@@ -94,7 +94,7 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
     tempo: 120, bars: 32, seconds: 60, parts: 2, rawParts: 2, notes: 120, rawNotes: 120, matchedNotes: 120,
     notesKept: true, lossReason: '', instruments: 'Grand piano', rating: 4.5, nRatings: 10, views: 200,
     licence: 'Public Domain', licenceUrl: '', licenceConflict: 0, csvGroup: o.id,
-    tune: '', tuneToks: '', tuneOpen: '', tuneMid: '', sourcePath: '', ms: 10, spl, ...o,
+    tune: '', tuneOpen: '', tuneMid: '', sourcePath: '', ms: 10, spl, ...o,
   });
 
   // 1. Composer rules (examples from prompt)
@@ -243,26 +243,10 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(sum.shelves.length, 13);
   assert.ok(sum.shelves.find((/** @type {any} */ x) => x.name === 'Dance tunes').count >= 4);
 
-  // Hidden rows excluded by default, returned with all=1
-  const noScraps = (await req(atAll + '/scores/find?q=Tiny+Fragment')).json();
-  assert.equal(noScraps.items.length, 0);
-  const withAll = (await req(atAll + '/scores/find?q=Tiny+Fragment&all=1')).json();
-  assert.equal(withAll.items.length, 1);
-  assert.equal(withAll.items[0].hidden, true);
-
-  // Work grouping shows ONE line with versions=3, and work=... expands all 3!
-  const flGroup = (await req(atAll + '/scores/find?q=Flowers+of+Edinburgh')).json();
-  assert.equal(flGroup.items.length, 1);
-  assert.equal(flGroup.items[0].id, 'fl1');
-  assert.equal(flGroup.items[0].versions, 3);
-  const flAll = (await req(atAll + '/scores/find?work=' + encodeURIComponent(flGroup.items[0].work))).json();
-  assert.equal(flAll.items.length, 3);
-
-  // Composers within a shelf & works within a composer in catalogue order (BWV 2 before BWV 10)
-  const hymnComps = (await req(atAll + '/scores/composers?shelf=Hymns')).json();
-  assert.ok(hymnComps.items.some((/** @type {any} */ c) => c.name === 'Oliver Holden'));
-  const bachCat = (await req(atAll + '/scores/find?composer=Johann+Sebastian+Bach&sort=catalogue')).json();
-  assert.deepEqual(bachCat.items.map((/** @type {any} */ x) => x.id), ['bach2', 'bach10']);
+  const scraps = await req(atAll + '/scores/find?shelf=' + encodeURIComponent(get('scrap1').shelf) + '&group=0&from=0');
+  assert.ok(!scraps.json().items.some((/** @type {{id:string}} */ it) => it.id === 'scrap1'));
+  const dances = (await req(atAll + '/scores/find?shelf=Dance+tunes&group=0&from=0')).json();
+  assert.equal(dances.items.length, sum.shelves.find((/** @type {{name:string}} */ x) => x.name === 'Dance tunes').count);
 
   // Normal mode can open living=1 score (toby1)
   assert.equal((await req(atAll + '/scores/toby1.spl')).status, 200);
@@ -281,9 +265,7 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(sumPub.shelves.find((/** @type {any} */ x) => x.name === 'Film and games').count, 0);
 
   // Neither lists, finds (even with all=1 & conflict=1!), nor opens by ID!
-  assert.equal((await req(atPub + '/scores/find?q=Megalovania')).json().items.length, 0);
-  assert.equal((await req(atPub + '/scores/find?q=Megalovania&all=1&conflict=1')).json().items.length, 0);
-  assert.equal((await req(atPub + '/scores/find?composer=Toby+Fox&all=1')).json().items.length, 0);
+  assert.deepEqual((await req(atPub + '/scores/find?shelf=Film+and+games&group=0&from=0')).json().items, []);
   assert.equal((await req(atPub + '/scores/toby1.spl')).status, 404, 'STELLATE_SCORES_PUBLIC=1 must refuse living score by ID');
   assert.equal((await req(atPub + '/scores/popUnk.spl')).status, 404, 'STELLATE_SCORES_PUBLIC=1 must refuse unknown pop score by ID');
   assert.equal((await req(atPub + '/scores/fl2.spl')).status, 200, 'STELLATE_SCORES_PUBLIC=1 still serves pre-1956 PD scores');
@@ -316,7 +298,7 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
     tempo: 120, bars: 64, seconds: 120, parts: 2, rawParts: 2, notes: 1200, rawNotes: 1200, matchedNotes: 1200,
     notesKept: true, lossReason: '', instruments: 'Grand piano', rating: 4.5, nRatings: 10, views: 200,
     licence: 'Public Domain', licenceUrl: '', licenceConflict: 0, csvGroup: o.id,
-    tune: '', tuneToks: '', tuneOpen: '', tuneMid: '', sourcePath: '', ms: 10, spl, ...o,
+    tune: '', tuneOpen: '', tuneMid: '', sourcePath: '', ms: 10, spl, ...o,
   });
 
   // 1. Chopin Op. 25: whole cycle + separate études + "Cello" joined with No. 7 by tune + unnumbered match + standalone
@@ -425,21 +407,8 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
   assert.equal(new Set(['arc1', 'arc2', 'arc3'].map(id => get(id).work)).size, 1, 'single madrigal with Cantus/Altus parts stays one line');
   assert.equal(get('arc1').work_versions, 3);
 
-  // Store query verification: Chopin Op. 25 returns separate lines in catalogue order, counts follow
   const store = openScores(cleanDb, { publicOnly: false });
   t.after(() => store.close());
-
-  const chopinList = store.find({ composer: 'Frédéric Chopin', sort: 'catalogue' });
-  assert.deepEqual(
-    chopinList.items.map((/** @type {any} */ x) => x.id),
-    ['op25_whole', 'op25_1', 'op25_2', 'op25_5', 'op25_6', 'op25_7_num', 'op25_11', 'op25_lone'],
-    'Chopin Op. 25 lists whole cycle then No. 1, 2, 5, 6, 7 (with Cello), 11, standalone in catalogue order'
-  );
-  assert.equal(chopinList.items.find((/** @type {any} */ x) => x.id === 'op25_7_num').versions, 2);
-
-  const eliseList = store.find({ q: 'Fur Elise' });
-  assert.equal(eliseList.items.length, 1);
-  assert.equal(eliseList.items[0].versions, 4);
 
   const sum = store.summary();
   assert.equal(sum.counts.works, 18, '/scores works count matches split works (8 Chopin + 4 Winterreise + 3 BWV988 + 1 Elise + 1 Flowers + 1 Arcadelt)');
@@ -483,28 +452,4 @@ test('Hymns and Carols need song evidence, and larger forms take precedence', ()
   assert.equal(shelf('Ach lieben Christen seid getrost', 'Johann Sebastian Bach', { subtitle: 'BWV 256' }), 'Hymns');
   assert.equal(shelf('Away in a manger (Gabriel)', 'Charles Hutchinson Gabriel'), 'Carols');
   assert.equal(shelf('Stille Nacht heilige Nacht H.145', 'Franz Gruber'), 'Carols');
-});
-
-test('shelf browse promotes one setting per familiar song before paging and respects explicit sorts', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-songs-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const file = path.join(dir, 'songs.sqlite');
-  const db = openDb(file);
-  const add = db.prepare("INSERT INTO scores(id,status,shelf,title,subtitle,rating,work) VALUES (?,'ok',?,?,?,?,?)");
-  for (let i = 0; i < 32; i++) add.run('h'+i, 'Hymns', 'Hymn '+i, '', 5, 'w'+i);
-  add.run('a', 'Hymns', 'Amazing Grace', '', 1, 'a');
-  add.run('b', 'Hymns', 'Amazing Grace (Other)', '', 0, 'b');
-  add.run('c', 'Hymns', 'Evening Hymn', 'Tune: Eventide', 0, 'c');
-  add.run('d', 'Carols', 'Another Carol', '', 5, 'd');
-  add.run('e', 'Carols', 'Silent Night', '', 1, 'e');
-  db.close();
-  const store = openScores(file);
-  t.after(() => store.close());
-  const first = store.find({ shelf: 'Hymns' });
-  assert.deepEqual(first.items.slice(0, 3).map(r => r.id), ['a', 'c', 'h0']);
-  const second = store.find({ shelf: 'Hymns', cursor: first.next });
-  assert.equal(new Set([...first.items, ...second.items].map(r => r.id)).size, 35);
-  assert.equal(second.items.at(-1).id, 'b');
-  assert.equal(store.find({ shelf: 'Carols' }).items[0].id, 'e');
-  assert.equal(store.find({ shelf: 'Carols', sort: 'rating' }).items[0].id, 'd');
 });

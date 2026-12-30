@@ -1,15 +1,15 @@
-# Schwanengesang, D. 957: Standchen
+# Serenade (Schwanengesang, D. 957: Ständchen)
 # Franz Schubert (1797-1828), 1828
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Schubert%2C_Franz/Schwanengesang%2C_D.957/04_St%C3%A4ndchen
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# STANDCHEN: 66 BPM, D MINOR, 3 tracks, 62 bars
+# SERENADE: 66 BPM, D MINOR, 3 tracks, 62 bars
 # A serenade. The piano imitates a guitar and echoes the ends of the singer's lines.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "STANDCHEN", bpm: 66, key: 2, id: "score-schubert-standchen", meter: {"num": 3, den: 4},
+  name: "SERENADE", bpm: 66, key: 2, id: "score-schubert-standchen", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

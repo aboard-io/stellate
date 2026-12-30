@@ -34,3 +34,95 @@
 .fxm.sheet > header > b { flex: 1; font-size: 18px; padding-inline-start: 6px }
 .fxm.sheet > header > .pl-in { flex: 1 0 100%; height: 45px; font-size: 18px }
 .fxm.sheet:not(.found) .fxm-cols, .fxm.sheet .fxm-late > div, .fxm.sheet.found .fxm-g > div { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) }
+
+/* A tile and its seam share the same center lines in either orientation. */
+.lg-board { display:flex; flex-direction:column; padding:0 9px 7px; background:#eef0f2; color:#374552;
+  border-radius:14px; overflow:auto; overflow-x:hidden; min-height:0; box-sizing:border-box }
+.lg-board button,.lg-choose button,.lg-menu button,.lg-send button {
+  display:flex; align-items:center; justify-content:center; gap:6px; color:inherit;
+  font:inherit; border:0; background:none; padding:0; cursor:pointer; border-radius:9px }
+.lg-head { display:flex; align-items:center; justify-content:space-between; font-size:13px; padding:0 6px }
+.lg-head button { min-height:44px; padding-inline:8px }
+.lg-field { position:relative; display:grid; grid-template:repeat(3,minmax(78px,1fr))/repeat(5,minmax(0,1fr));
+  flex:1 0 234px; isolation:isolate; direction:ltr }
+.lg-cell { margin:6px; position:relative; min-width:0; border-radius:11px;
+  background:linear-gradient(#dae0e5,#e7ebee 22%); box-shadow:inset 0 0 0 1px #687985,0 1px white }
+.lg-cell:has(.lg-empty:hover),.lg-cell.drop,.lg-cell:has(.lg-empty:active) { background:#fff }
+.lg-cell .lg-empty { position:absolute; inset:0; width:100%; height:100% }
+.lg-cell .lg-open { position:absolute; inset:0; width:100%; height:100%; background:white;
+  box-shadow:0 1px #adb9c3; display:grid; grid-template:23px minmax(0,1fr)/20px minmax(0,1fr);
+  gap:1px 4px; font-size:12px; font-weight:600; padding:4px 6px; text-align:start;
+  color:#224355; touch-action:none; overflow:hidden; user-select:none }
+.lg-open > span { padding-right:20px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.lg-open > div { grid-column:1/-1; width:100%; height:100%; min-height:0; pointer-events:none }
+.lg-open > i,.lg-choose i,.lg-pairs i { display:flex }
+.lg-cell.off .lg-open { color:#404d55; background:#dce2e6 }
+.lg-cell .lg-power { position:absolute; right:0; top:0; width:44px; height:44px;
+  padding:0 0 12px 14px; color:#224355 }
+.lg-cell .lg-power[aria-pressed=true] { color:#00674e }
+.lg-field .lg-seam { position:absolute; width:44px; height:44px; transform:translate(-50%,-50%); z-index:2 }
+.lg-seam span::after { content:""; position:absolute; inset:9px; border-radius:50%;
+  border:2px solid var(--lg); opacity:var(--level,0); transition:opacity .22s linear }
+.lg-head i { font:18px system-ui }
+.lg-seam:hover span,.lg-menu [aria-pressed=true],.lg-send [aria-pressed=true] { background:#254f62; color:white }
+.lg-lines,.lg-lines svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.lg-lines svg { stroke:var(--lg); stroke-width:2px; opacity:.65; transition:opacity .22s linear; overflow:visible }
+.lg-menu,.lg-choose { width:min(324px,86vw); padding:6px; font-size:13px }
+.lg-choose,.lg-choices,.lg-pairs { display:grid; grid-template-columns:1fr 1fr; gap:3px }
+.lg-menu button,.lg-choose button { min-height:44px; padding-inline:7px; justify-content:flex-start }
+.lg-choose button:last-child { grid-column:1/-1; border-top:1px solid var(--pl-line) }
+.lg-menu button:hover,.lg-choose button:hover,.lg-head button:hover { background:#dae5ec; color:#14394c }
+.lg-menu i { font:17px system-ui }
+.lg-menu .lg-way { width:100%; justify-content:center; font-weight:600; margin:5px 0 }
+.lg-menu .rg { height:44px }
+.lg-motion { display:flex; gap:4px }
+.lg-menu .lg-motion button { flex:1; justify-content:center; background:#edf6fb; color:#224355 }
+.lg-menu .lab-motion { --move:#254f62 }
+.lg-bars { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px }
+.lg-bars .rg { height:68px }
+.lg-bars .rg:nth-child(4n+1) { border-inline-start:2px solid #254f62 }
+@media(max-width:820px) {
+  .pl .phone > .lg-board.g-el { height:562px !important }
+  .lg-field { grid-template:repeat(5,minmax(98px,1fr))/repeat(3,minmax(0,1fr)) }
+  .lg-cell .lg-open { grid-template:25px 17px minmax(0,1fr)/1fr; font-size:11px; text-align:center }
+  .lg-open > span { padding:0 }
+}
+@media(prefers-reduced-motion:reduce) {
+  .lg-lines svg,.lg-seam span::after { transition:none }
+}
+.lg-lines { z-index:1 }
+.lg-cell.occupied { z-index:2 }
+.lg-field .lg-seam { z-index:3 }
+.lg-end { position:absolute; z-index:3; transform:translate(-50%,-50%); font:700 16px system-ui;
+  line-height:16px; color:var(--lg); pointer-events:none }
+.lg-head { color:#224355 }
+.lg-cell.off .lg-open > div { opacity:.52 }
+.lg-head [aria-pressed=true] { background:#254f62; color:white }
+.lg-field .lg-start { position:absolute; left:0; bottom:0; z-index:2; width:44px; height:44px }
+.lg-start span,.lg-seam span { display:grid; place-items:center; border-radius:50%;
+  background:white; color:#224355; min-width:24px; height:24px; font:600 16px system-ui;
+  box-shadow:0 0 0 1px #627581 }
+.lg-field .lg-start { justify-content:flex-start; align-items:flex-end; padding-bottom:6px }
+.lg-start span { background:#254f62; color:white; border-radius:0 12px 12px 0;
+  min-width:28px; height:26px; font-size:19px; box-shadow:none }
+.lg-cell:has(.lg-start) .lg-open > div { margin-left:26px; width:calc(100% - 26px) }
+.lg-seam[data-corner] span { border-radius:7px }
+.lg-seam[data-corner]:not([data-joined]):not(:hover):not(:focus-visible) span {
+  color:#627581; background:#eef0f2; box-shadow:none; outline:1px dashed #82929c }
+.lg-seam:focus-visible span { background:#254f62; color:white }
+.lg-cell.drop { outline:3px solid var(--lg); outline-offset:1px }
+.lg-send kbd { font:600 10px system-ui }
+.lg-field .lg-end { color:#224355; background:white; border-radius:5px }
+.pl .pl-pop.lg-sheet { top:auto !important; left:0 !important; bottom:0; width:100%;
+  max-width:none; border-radius:18px 18px 0 0; padding-bottom:max(10px,env(safe-area-inset-bottom)) }
+.lg-sheet .lg-menu { margin:auto }
+@media(max-width:820px) {
+  .lg-start span { min-width:18px; font-size:16px; border-radius:0 7px 7px 0 }
+  .lg-cell:has(.lg-start) .lg-open > div { margin-left:14px; width:calc(100% - 14px) }
+  .lg-cell .lg-open > i { justify-self:center }
+  .lg-cell .lg-open { justify-items:center }
+}
+@media(prefers-contrast:more) {
+  .lg-cell,.lg-start span,.lg-seam span,.lg-board button:focus-visible { outline:2px solid #132633 }
+  .lg-cell.off .lg-open { color:black }
+}

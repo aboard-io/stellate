@@ -73,7 +73,8 @@ voice-shape-it = Edit sound
 # The Singer is the name of one sound: a woman who sings the words, or a man.
 voice-singer-load = Try again
 voice-singer-loading = The Singer is loading. Until then an older voice sings.
-voice-singer-missing = The Singer did not load, so an older voice sings.
+voice-card-failed = Could not load { $file } ({ $why }). This voice is silent.
+voice-singer-missing = The Singer did not load. Try loading the voice again.
 # The language of the singer, independent of the interface language.
 voice-singing-lang = Singing language
 voice-softest = Softest
@@ -212,3 +213,17 @@ voice-draw-first = Draw some notes first, then type their words
 # Inside a note that is hollow, since it is not heard: a second track hums it, or nothing does.
 voice-note-hums = hums
 voice-note-silent = silent
+
+## Singing on a vowel while keeping the written words
+
+voice-sing-as = Sing
+voice-sing-section = This section
+voice-sing-own = Only here
+voice-vowel-words = Words
+voice-vowel-ah = Ah
+voice-vowel-eh = Eh
+voice-vowel-ee = Ee
+voice-vowel-oh = Oh
+voice-vowel-oo = Oo
+voice-vowel-kept = Singing on { $vowel }. Your words stay here and return when you pick Words.
+voice-vowel-words-here = Singing words in this section.

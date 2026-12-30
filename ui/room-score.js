@@ -6,10 +6,11 @@
 'use strict';
 const msg = window.S88L10n.t;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P;
-const S = () => M.song, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const S = () => M.song, clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 
 let K = 0; // zoom scale; 0 = default size
 const LEAST = 0.7, MOST = 3.4, STEP = 1.2;
+/** @type {{song:string,t:number}|null} */
 let partChoice = null;
 const sees = { chords: true, fingers: true };
 const KEYS = /piano|grand|upright|keys?\b|clav|harpsi|celesta|organ|tine|reed|\bep\b|hand/i;
@@ -33,13 +34,15 @@ const ACCS = [
 const DYNS = ['pp', 'p', 'mp', 'mf', 'f', 'ff', 'sfz'];
 const ARTS = ['staccato', 'accent', 'tenuto', 'marcato', 'fermata', 'pizz', 'arco', 'none'];
 const ORNS = ['trill-mark', 'turn', 'mordent', 'none'];
+/** @type {[number,string][]} */
 const KEY_FIFTHS = [
   [-7, 'Cb'], [-6, 'Gb'], [-5, 'Db'], [-4, 'Ab'], [-3, 'Eb'], [-2, 'Bb'], [-1, 'F'],
   [0, 'C'], [1, 'G'], [2, 'D'], [3, 'A'], [4, 'E'], [5, 'B'], [6, 'F#'], [7, 'C#'],
 ];
 const FONT_KEY = 's88.score.font';
 const savedFont = () => { try { return (typeof localStorage !== 'undefined' && localStorage.getItem(FONT_KEY)) || 'bravura'; } catch (e) { return 'bravura'; } };
-const saveFont = id => { try { if (typeof localStorage !== 'undefined') localStorage.setItem(FONT_KEY, id); } catch (e) { /* private mode */ } };
+let preference = 0;
+const saveFont = (/** @type {ScoreFontId} */ id) => { try { if (typeof localStorage !== 'undefined') localStorage.setItem(FONT_KEY, id); } catch (e) { /* private mode */ } };
 
 const meter = () => {
   const m = S().meter || {}, num = m.num || 4, den = m.den || 4;
@@ -82,23 +85,37 @@ window.S88Rooms.made.score = async (el, g) => {
   const Win = window.S88ScoreWindow, Score = window.S88Score, MX = window.S88MusicXml, Engrave = window.S88ScoreEngrave, Not = window.S88Notation;
   const { U, nice } = g;
   const writes = t => S().tracks[t] && S().tracks[t].mode !== 4;
-  if (el.dataset) el.dataset.font = Engrave.getFont();
-  const pickFont = id => {
-    saveFont(id);
-    Engrave.loadFont(id).then(ok => {
-      if (!ok && id !== 'bravura') return;
-      if (el.dataset) el.dataset.font = Engrave.getFont();
-      chunks = [];
-      mounted.clear();
-      draw();
-    });
+  // Share the downloaded outlines, but keep the rendered font and pending choice per room.
+  const saved = savedFont();
+  const initial = Engrave.FONTS.find(f => f.id === saved)?.id ?? 'bravura';
+  /** @type {ScoreFontId} */
+  let font = Engrave.hasFont(initial) ? initial : 'bravura';
+  let request = 0;
+  if (el.dataset) el.dataset.font = font;
+  const pickFont = async (/** @type {ScoreFontId} */ id, restore = false) => {
+    const ticket = ++request, choice = restore ? preference : ++preference;
+    if (!restore) saveFont(id);
+    try {
+      if (!Engrave.hasFont(id)) await Engrave.prepareFont(id);
+    } catch (error) {
+      if (ticket !== request) return;
+      const reason = 'Using Bravura for ' + id + ': ' + String(error);
+      if (typeof g.say === 'function') g.say(reason);
+      else console.warn(reason);
+      id = 'bravura';
+      if (choice === preference) saveFont(id);
+    }
+    if (ticket !== request) return;
+    if (choice === preference) Engrave.setFont(id);
+    if (font === id) return;
+    font = id;
+    if (el.dataset) el.dataset.font = font;
+    ghostEl.replaceChildren();
+    paint();
   };
-  {
-    const initialFont = savedFont();
-    if (initialFont && initialFont !== 'bravura' && initialFont !== Engrave.getFont()) pickFont(initialFont);
-  }
 
   const st = {
+    all: false,
     on: new Set([U.t]),
     tool: 'select', // 'select' | 'note' | 'rest' | 'erase'
     dur: 'quarter',
@@ -114,7 +131,9 @@ window.S88Rooms.made.score = async (el, g) => {
     phrase: null, // { tracks: number[], fromBar: number, toBar: number, notes: any[] }
   };
 
-  let raf = 0, lighted = -1, doc = null, chunks = [], staves = [], total = 0;
+  let raf = 0, lighted = -1, doc = null, staves = [], total = 0;
+  /** @type {(ScoreRenderOptions & {font: ScoreFontId, y: number, barOffset: number, barCount: number})[]} */
+  let chunks = [];
   const mounted = new Set();
   let clock = [], systemAt = [];
   let barStartSteps = [], barLenSteps = [];
@@ -397,9 +416,12 @@ window.S88Rooms.made.score = async (el, g) => {
       const l = [head, ...window.S88Edits.handsOf(s, head)].filter(x => writes(x) && s.tracks[x].patterns.some(p => p.notes.length));
       return l.length ? l : [t];
     };
-    const isVocalPart = t => /^(soprano|alto|tenor|bass)$/i.test(String(s.tracks[t]?.name || '').trim()) ||
+    const isVocalPart = (/** @type {number} */ t) => /^(soprano|alto|tenor|bass)$/i.test(String(s.tracks[t]?.name || '').trim()) ||
       (s.transformLinks || []).some(lk => lk && (lk.sourceTrack === t || (lk.targetTracks || []).includes(t)));
-    const keyed = p => !isVocalPart(p.t) && KEYS.test(s.tracks[p.t].name + ' ' + (s.tracks[p.t].patch?.name || ''));
+    const keyed = (/** @type {{ t: number }} */ p) => {
+      const tr = s.tracks[p.t];
+      return !!tr && !isVocalPart(p.t) && KEYS.test(tr.name + ' ' + (tr.patch?.name || ''));
+    };
 
     const each = activeParts.flatMap(p => {
       const split = !p.isDrums && keyed(p) && together(p.t).length === 1 && Win.halves(p.notes);
@@ -470,7 +492,7 @@ window.S88Rooms.made.score = async (el, g) => {
     for (const sf of staves) for (const n of sf.notes) {
       const col = columns[n.bar];
       if (!col) continue;
-      if (n.w || n.l < 4 || n.vc > 1 || n.fi || n.sp) plain[n.bar] = false;
+      if (n.w || n.extender || n.l < 4 || n.vc > 1 || n.fi || n.sp) plain[n.bar] = false;
       const tick = Math.round(n.s * 6);
       col.set(tick, Math.max(col.get(tick) || 28, (n.w?.length || 0) * 7 + 10));
     }
@@ -522,7 +544,7 @@ window.S88Rooms.made.score = async (el, g) => {
         barMeta: meta.slice(b, end), num: first.num, den: first.den,
         fifths: first.fifths, minor: first.minor ?? Score.minorish(scaleName),
         showMeter: first.showMeter, last: end === meta.length,
-        systemWidth: w, scale: size, y,
+        systemWidth: w, scale: size, y, font,
         chordNames: sees.chords ? named(start, barStartSteps[end] ?? total) : [],
         musicFont: true, fingers: sees.fingers, chords: sees.chords,
       };
@@ -819,9 +841,9 @@ window.S88Rooms.made.score = async (el, g) => {
         const wy = tgt.c.y + ly;
         extra += `<line x1="${x - sp}" y1="${wy}" x2="${x + sp}" y2="${wy}" stroke="#0b62d6" stroke-width="1"/>`;
       }
-      extra += Engrave.ghostMark('note', st.dur, x, y, sp, '#0b62d6');
+      extra += Engrave.ghostMark('note', st.dur, x, y, sp, '#0b62d6', font);
     } else {
-      extra += Engrave.ghostMark('rest', st.dur, x, y, sp, '#0b62d6');
+      extra += Engrave.ghostMark('rest', st.dur, x, y, sp, '#0b62d6', font);
     }
     const w = Math.max(40, width()), ht = Math.max(80, parseFloat(roll.style.height) || 160);
     ghostEl.innerHTML = `<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" style="opacity:.45">${extra}</svg>`;
@@ -1130,16 +1152,20 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // ---- Transformation Toolkit Drawer (replaces legacy score-vary-* list; live engraved preview before accept)
+  /** @type {{ tracks: number[]; fromBar?: number; toBar?: number } | null} */
   let txCtx = null;
   let txOpen = false;
   const txHost = h('div', { class: 'rcard sc-tx', 'data-k': 'score-tx-panel', hidden: true });
 
+  /** @returns {{ tracks: number[]; fromBar?: number; toBar?: number }} */
   function resolveTransformCtx() {
-    if (st.phrase && st.phrase.fromBar <= st.phrase.toBar) {
+    /** @type {{ tracks: number[]; fromBar: number; toBar: number; notes?: { t: number; p: number; i: number }[] } | null} */
+    const phrase = st.phrase;
+    if (phrase && phrase.fromBar <= phrase.toBar) {
       return {
-        tracks: st.phrase.tracks.length ? st.phrase.tracks : [activeTrackIndex()],
-        fromBar: st.phrase.fromBar,
-        toBar: st.phrase.toBar,
+        tracks: phrase.tracks.length ? phrase.tracks : [activeTrackIndex()],
+        fromBar: phrase.fromBar,
+        toBar: phrase.toBar,
       };
     }
     return { tracks: [activeTrackIndex()] };
@@ -1160,16 +1186,19 @@ window.S88Rooms.made.score = async (el, g) => {
     if (restoreTrial && window.S88Doc?.tried) {
       window.S88Doc.tried();
       engrave();
-      g.paint();
+      if (typeof g.paint === 'function') g.paint();
     }
     draw();
   }
 
+  /** @param {{ tracks: number[]; fromBar?: number; toBar?: number }} [ctx] */
   function openTransform(ctx) {
     txCtx = ctx || resolveTransformCtx();
     const t = txCtx.tracks[0] ?? activeTrackIndex();
+    /** @type {{ notes?: { t: number; p: number; i: number }[] } | null} */
+    const phrase = st.phrase;
     const address = A.transforms.scoreSelection(S(), t, {
-      ...txCtx, notes: st.phrase?.notes,
+      ...txCtx, ...(phrase?.notes ? { notes: phrase.notes } : {}),
     });
     if (!address) return;
     const { p, ...range } = address;
@@ -1180,25 +1209,51 @@ window.S88Rooms.made.score = async (el, g) => {
     const Doc = window.S88Doc;
     if (!Grid) return;
     const link = A.transforms.activeLinkFor(S(), t, p);
-    const attached = link || S().tracks[t].patterns[p]?.transform;
+    const attached = link || S().tracks[t]?.patterns[p]?.transform;
     const input = A.transforms.previewInput(S(), t, p, range);
     const baseSnapshot = input.notes;
-    Grid.mount(txHost, {
+    const isAttached = !!attached?.live;
+    /** @type {TransformGridHandle | null} */
+    let gridHandle = null;
+    gridHandle = Grid.mount(txHost, {
       program: attached?.program || A.transforms.current,
-      live: attached ? !!attached.live : true,
-      canWriteOut: !!attached?.live,
+      attached: isAttached,
+      hearOriginal: isAttached ? !!A.transforms.isOriginal(t, p, link?.id) : false,
       sourceNotes: baseSnapshot,
       context: input.context,
-      previewOnMount: baseSnapshot.length > 0,
+      previewOnMount: baseSnapshot.length > 0 && !isAttached,
       onPlay() {
-        if (C?.exec) C.exec(g.playing() ? 'transport.stop' : 'transport.play');
+        const isPlaying = typeof g.playing === 'function' ? g.playing() : false;
+        if (C?.exec) C.exec(isPlaying ? 'transport.stop' : 'transport.play');
       },
-      onPreview(result, prog, o) {
+      onHearOriginal(original) {
+        if (isAttached) {
+          run('transform.audition', { t, p, id: link?.id, original });
+          engrave();
+        } else if (baseSnapshot.length) {
+          if (original) {
+            if (Doc?.tried) Doc.tried();
+            engrave();
+          } else {
+            const built = A.transforms.preview({
+              program: gridHandle?.getProgram?.() || A.transforms.current,
+              t, p, ...range,
+              live: true,
+              separateVoices: true,
+            });
+            if (built.ops.length) {
+              if (built.multiVoice) keepAllStaves();
+              engrave();
+            }
+          }
+        }
+      },
+      onPreview(_result, prog) {
         if (!baseSnapshot.length) return;
         const built = A.transforms.preview({
           program: prog,
           t, p, ...range,
-          live: o.live,
+          live: true,
           separateVoices: true,
         });
         if (built.ops.length) {
@@ -1206,27 +1261,37 @@ window.S88Rooms.made.score = async (el, g) => {
           engrave();
         }
       },
-      onApply(prog, o) {
+      onApply(prog) {
         if (!baseSnapshot.length) return;
         if (Doc?.tried) Doc.tried();
         const res = run('transform.apply', {
           program: prog,
           t, p, ...range,
-          live: o.live,
+          live: true,
           separateVoices: true,
         });
         if (res !== false) {
           const voices = res?.check?.stats?.voices || 1;
           if (voices > 1) keepAllStaves();
           closeTransform(false);
-          g.paint();
+          if (typeof g.paint === 'function') g.paint();
         }
       },
       onWriteOut() {
         if (Doc?.tried) Doc.tried();
-        run('transform.writeOut', { t, p, id: link?.id });
+        if (run('transform.writeOut', { t, p, id: link?.id }) !== false && typeof g.say === 'function') {
+          g.say(msg('tx-wrote-notes'));
+        }
         closeTransform(false);
-        g.paint();
+        if (typeof g.paint === 'function') g.paint();
+      },
+      onRemove() {
+        if (Doc?.tried) Doc.tried();
+        const res = run('transform.remove', { t, p, id: link?.id });
+        if (res === true) {
+          closeTransform(false);
+          if (typeof g.paint === 'function') g.paint();
+        }
       },
       onClose() { closeTransform(true); },
     });
@@ -1234,13 +1299,14 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // the one change made without opening the toolkit
+  /** @param {{ tracks: number[]; fromBar?: number; toBar?: number }} ctx */
   function repeatPhrase(ctx) {
     const { tracks, fromBar, toBar } = ctx;
     const res = run('notation.vary', { heard: true, kind: 'repeat', mode: 'after', tracks, fromBar, toBar });
     if (res === false) return;
     const sel = Not?.getSelection?.();
-    if (sel) Not.restore(sel);
-    g.paint();
+    if (sel) Not.restore?.(sel);
+    if (typeof g.paint === 'function') g.paint();
   }
 
   paper.addEventListener('contextmenu', ev => {
@@ -1321,7 +1387,7 @@ window.S88Rooms.made.score = async (el, g) => {
       { head: msg('score-font') },
       ...Engrave.FONTS.map(f => ({
         label: msg('score-font-' + f.id),
-        on: Engrave.getFont() === f.id,
+        on: font === f.id,
         go: () => pickFont(f.id),
       })),
       '-',
@@ -1420,11 +1486,38 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   // ---- Files
+  // The scrolling view holds only nearby systems. Print every system, with its own
+  // SVG definitions, and release the extra nodes as soon as the dialog closes.
+  /** @type {HTMLElement|null} */
+  let printed = null;
+  function beforePrint() {
+    if (printed || !el.isConnected || !el.getClientRects().length) return;
+    const pages = h('div', { class: 'sc-print' });
+    for (const c of chunks) {
+      const got = Win.engrave(systemStaves(c), c);
+      if (got) {
+        const line = h('div');
+        put(line, got.svg);
+        pages.append(line);
+      }
+    }
+    if (pages.children.length) {
+      printed = pages;
+      document.body.append(pages);
+    }
+  }
+  function afterPrint() {
+    printed?.remove();
+    printed = null;
+  }
+  window.addEventListener('beforeprint', beforePrint);
+  window.addEventListener('afterprint', afterPrint);
+
   function saveSvg() {
     if (!doc || !doc.parts?.length) return;
     const parts = doc.parts.filter(p => staves.some(sf => sf.t === p.trackIdx));
     const svg = Engrave.svgFile({ ...doc, parts }, {
-      width: 960, chords: sees.chords, fingers: sees.fingers,
+      font, width: 960, chords: sees.chords, fingers: sees.fingers,
       chordNames: sees.chords ? named(0, total) : [],
     });
     if (!svg) return;
@@ -1605,7 +1698,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const s = S();
     const next = [s.meter, s.key, s.scale, s.bpm, s.tempo, s.score, s.progs,
       s.scenes, s.sections, s.tracks, paper.clientWidth, paper.clientHeight,
-      whose, st.all, U.t, Engrave.getFont()];
+      whose, st.all, U.t, font];
     const dirty = next.some((q, i) => q !== previous[i]);
     previous = next;
     return dirty;
@@ -1698,6 +1791,7 @@ window.S88Rooms.made.score = async (el, g) => {
   const watch = new ResizeObserver(() => paint());
   // One part opens where it begins to play, a full score where one was.
   const stood = U.k;
+  void pickFont(initial, true);
   open();
   paint();
   if (st.all) U.k = stood;
@@ -1708,6 +1802,10 @@ window.S88Rooms.made.score = async (el, g) => {
   return {
     paint,
     close: () => {
+      ++request;
+      window.removeEventListener('beforeprint', beforePrint);
+      window.removeEventListener('afterprint', afterPrint);
+      afterPrint();
       cancelAnimationFrame(raf);
       if (dragOp?.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
       watch.disconnect();

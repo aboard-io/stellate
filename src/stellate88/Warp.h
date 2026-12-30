@@ -39,6 +39,15 @@ struct WarpPool {
 struct ClipWarp {
     // ---- as the song says (warpFromJson)
     int mode = WM_FULL, rev = 0, curve = 0;            // curve: the fades: 0 smooth (sin squared), 1 equal power, 2 straight
+    bool keep = false, splitLoop = false;
+    int seam = 0, phase = -1;
+    struct Tempo { double at, seconds, speed; };
+    std::shared_ptr<const std::vector<Tempo>> tempo;
+    double seconds(double at) const;
+    std::vector<std::pair<double,double>> gainEnv;
+    double curveIn = 0, curveOut = 0;
+    std::vector<long> cuts; // internal edit boundaries in the source recording
+    double envelope = 1;
     float semis = 0, grain = 100, flux = 25;            // semitones; a TEXTURE grain's ms, and how far it strays (% of a grain)
     std::vector<std::pair<double, double>> marks;      // (frame of the take, sixteenths from any origin), in order
     std::vector<double> hits;                          // the take's attacks (frames), in order
@@ -60,7 +69,7 @@ double clipSteps(const Clip& c, double secPerStep); // the clip's length on the 
 // a sample; secPerStep: a sixteenth's seconds now (a free clip's speed). Adds into L and R. Sample-exact on the grid: a clip
 // at a sixteenth starts on the sample the song reaches it, its first frame. bend: the song's tempo curve, its places the
 // song's (null: a steady tempo, ds and secPerStep say it)
-void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, const TempoClock* bend = nullptr);
+void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, const TempoClock* bend = nullptr, bool stepped = false);
 bool warpNeedsPool(const Clip& c);
 // p made right for a track's clips, off the audio thread: kept while a take it was made for is still there, so an edit as it plays
 // goes on from where it was; another song's is let go, and none is kept for a track that needs none

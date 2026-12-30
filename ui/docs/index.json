@@ -1114,8 +1114,8 @@
     "text": "Tile families"
    },
    {
-    "id": "live-or-written",
-    "text": "Live or written"
+    "id": "non-destructive-by-default",
+    "text": "Non-destructive by default"
    },
    {
     "id": "building-a-four-part-fugue-in-notation",
@@ -1782,7 +1782,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "An insert processes the whole sound of a track, a drum pad, a bus or the master. Each insert hears the one before it.",
+  "about": "A grid holds the effects on one track, drum pad, bus or the master. Sound travels to the right. On a phone it travels down.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.24",
@@ -1795,6 +1795,14 @@
    {
     "id": "adding-an-effect",
     "text": "Adding an effect"
+   },
+   {
+    "id": "joining-effects",
+    "text": "Joining effects"
+   },
+   {
+    "id": "two-paths-to-one-room",
+    "text": "Two paths to one room"
    },
    {
     "id": "choosing-an-effect",
@@ -1969,6 +1977,10 @@
     "text": "Saving a pattern"
    },
    {
+    "id": "choosing-what-goes-in",
+    "text": "Choosing what goes in"
+   },
+   {
     "id": "preset-folders",
     "text": "Preset folders"
    },
@@ -2006,6 +2018,10 @@
    {
     "id": "holding-a-sound",
     "text": "Holding a sound"
+   },
+   {
+    "id": "choosing-what-goes-in",
+    "text": "Choosing what goes in"
    },
    {
     "id": "preset-folders",
@@ -8242,7 +8258,7 @@
  {
   "name": "lib-euro-units",
   "title": "The euro-units library",
-  "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEURON sound.",
+  "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEST sound.",
   "part": "library",
   "group": "Libraries",
   "number": "7.38",
@@ -8334,8 +8350,8 @@
     "text": "trumpet"
    },
    {
-    "id": "neural9",
-    "text": "neural9"
+    "id": "nest-patch",
+    "text": "nest_patch"
    },
    {
     "id": "related-topics",
@@ -9157,7 +9173,7 @@
  {
   "name": "lib-gm-table",
   "title": "The gm-table library",
-  "about": "The gm-table library holds the General MIDI table. For each of the 128 programs the table says what plays it: a physical model, an ordinary synth patch or the neural network. It also gives the change in level and the reason for the choice.",
+  "about": "The gm-table library holds the General MIDI table. Each program uses a physical model or a synth patch. It also gives the change in level and the reason for the choice.",
   "part": "library",
   "group": "Libraries",
   "number": "7.54",
@@ -13217,12 +13233,12 @@
  {
   "name": "lib-universal-gm",
   "title": "The universal-gm library",
-  "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. The General MIDI table (gm-table) says which programs are physical models or ordinary synth patches.",
+  "about": "Neural 9 blends two sounds. Choose from twelve cores, including physical models, learned tones and grains.",
   "part": "library",
   "group": "Libraries",
   "number": "7.111",
   "path": "ref/lib-universal-gm",
-  "cells": 18,
+  "cells": 16,
   "heads": [
    {
     "id": "universal-gm-families",
@@ -13281,16 +13297,8 @@
     "text": "neural9_instrument"
    },
    {
-    "id": "universal-gm-chip",
-    "text": "universal_gm_chip"
-   },
-   {
-    "id": "universal-gm-continuum",
-    "text": "universal_gm_continuum"
-   },
-   {
-    "id": "universal-gm-instrument",
-    "text": "universal_gm_instrument"
+    "id": "neural9-chip",
+    "text": "neural9_chip"
    },
    {
     "id": "neural9-sound-presets",
@@ -14669,10 +14677,6 @@
     "text": "score.write"
    },
    {
-    "id": "scores-find",
-    "text": "scores.find"
-   },
-   {
     "id": "scores-open",
     "text": "scores.open"
    },
@@ -14986,7 +14990,7 @@
   "group": "Commands",
   "number": "7.125",
   "path": "ref/cmd-arrange",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "arrange-locate",
@@ -15189,6 +15193,10 @@
     "text": "section.unlink"
    },
    {
+    "id": "section-vowel",
+    "text": "section.vowel"
+   },
+   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -15202,7 +15210,7 @@
   "group": "Commands",
   "number": "7.126",
   "path": "ref/cmd-audio",
-  "cells": 59,
+  "cells": 60,
   "heads": [
    {
     "id": "aud-kind",
@@ -15321,12 +15329,28 @@
     "text": "audio.window"
    },
    {
+    "id": "bounce-run",
+    "text": "bounce.run"
+   },
+   {
+    "id": "bounce-unbounce",
+    "text": "bounce.unbounce"
+   },
+   {
     "id": "clip-add",
     "text": "clip.add"
    },
    {
+    "id": "clip-consolidate",
+    "text": "clip.consolidate"
+   },
+   {
     "id": "clip-crossfade",
     "text": "clip.crossfade"
+   },
+   {
+    "id": "clip-detect",
+    "text": "clip.detect"
    },
    {
     "id": "clip-duplicate",
@@ -15335,6 +15359,10 @@
    {
     "id": "clip-fit",
     "text": "clip.fit"
+   },
+   {
+    "id": "clip-gainenv",
+    "text": "clip.gainEnv"
    },
    {
     "id": "clip-mark",
@@ -15353,6 +15381,14 @@
     "text": "clip.mute"
    },
    {
+    "id": "clip-normalize",
+    "text": "clip.normalize"
+   },
+   {
+    "id": "clip-range",
+    "text": "clip.range"
+   },
+   {
     "id": "clip-remove",
     "text": "clip.remove"
    },
@@ -15363,6 +15399,10 @@
    {
     "id": "clip-set",
     "text": "clip.set"
+   },
+   {
+    "id": "clip-slice",
+    "text": "clip.slice"
    },
    {
     "id": "clip-slip",
@@ -15379,6 +15419,10 @@
    {
     "id": "clip-straighten",
     "text": "clip.straighten"
+   },
+   {
+    "id": "clip-transfer",
+    "text": "clip.transfer"
    },
    {
     "id": "clip-trim",
@@ -17201,13 +17245,29 @@
  {
   "name": "cmd-insert",
   "title": "Insert commands",
-  "about": "An insert is an effect in the path of one track, pad, bus or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
+  "about": "Place effects on a track, pad, bus or the master. Join two that touch to send sound from one to the other.",
   "part": "library",
   "group": "Commands",
   "number": "7.139",
   "path": "ref/cmd-insert",
-  "cells": 26,
+  "cells": 31,
   "heads": [
+   {
+    "id": "grid-join",
+    "text": "grid.join"
+   },
+   {
+    "id": "grid-load",
+    "text": "grid.load"
+   },
+   {
+    "id": "grid-move",
+    "text": "grid.move"
+   },
+   {
+    "id": "grid-put",
+    "text": "grid.put"
+   },
    {
     "id": "insert-add",
     "text": "insert.add"
@@ -17277,6 +17337,10 @@
     "text": "insert.row"
    },
    {
+    "id": "insert-send",
+    "text": "insert.send"
+   },
+   {
     "id": "insert-type",
     "text": "insert.type"
    },
@@ -17338,7 +17402,7 @@
   "group": "Commands",
   "number": "7.140",
   "path": "ref/cmd-labs",
-  "cells": 141,
+  "cells": 144,
   "heads": [
    {
     "id": "chalk-change",
@@ -17347,6 +17411,14 @@
    {
     "id": "chalk-draw",
     "text": "chalk.draw"
+   },
+   {
+    "id": "chalk-layer",
+    "text": "chalk.layer"
+   },
+   {
+    "id": "chalk-line",
+    "text": "chalk.line"
    },
    {
     "id": "chalk-new",
@@ -17371,6 +17443,10 @@
    {
     "id": "chalk-remove",
     "text": "chalk.remove"
+   },
+   {
+    "id": "chalk-rhythm",
+    "text": "chalk.rhythm"
    },
    {
     "id": "chalk-rub",
@@ -20358,7 +20434,7 @@
   "group": "Commands",
   "number": "7.154",
   "path": "ref/cmd-room",
-  "cells": 56,
+  "cells": 59,
   "heads": [
    {
     "id": "room-add",
@@ -20441,6 +20517,14 @@
     "text": "room.light"
    },
    {
+    "id": "room-listen",
+    "text": "room.listen"
+   },
+   {
+    "id": "room-lock",
+    "text": "room.lock"
+   },
+   {
     "id": "room-look",
     "text": "room.look"
    },
@@ -20487,6 +20571,10 @@
    {
     "id": "room-place",
     "text": "room.place"
+   },
+   {
+    "id": "room-play",
+    "text": "room.play"
    },
    {
     "id": "room-pluck",
@@ -21962,7 +22050,7 @@
   "group": "Commands",
   "number": "7.164",
   "path": "ref/cmd-track",
-  "cells": 99,
+  "cells": 100,
   "heads": [
    {
     "id": "bus-add",
@@ -22329,6 +22417,10 @@
     "text": "track.vca"
    },
    {
+    "id": "track-vowel",
+    "text": "track.vowel"
+   },
+   {
     "id": "track-width",
     "text": "track.width"
    },
@@ -22430,11 +22522,15 @@
   "group": "Commands",
   "number": "7.165",
   "path": "ref/cmd-transform",
-  "cells": 12,
+  "cells": 14,
   "heads": [
    {
     "id": "transform-apply",
     "text": "transform.apply"
+   },
+   {
+    "id": "transform-audition",
+    "text": "transform.audition"
    },
    {
     "id": "transform-branch",
@@ -22455,6 +22551,10 @@
    {
     "id": "transform-open",
     "text": "transform.open"
+   },
+   {
+    "id": "transform-remove",
+    "text": "transform.remove"
    },
    {
     "id": "transform-save",
@@ -23582,7 +23682,7 @@
   "group": "Commands",
   "number": "7.170",
   "path": "ref/cmd-voice",
-  "cells": 85,
+  "cells": 84,
   "heads": [
    {
     "id": "voice-aim",
@@ -23903,10 +24003,6 @@
    {
     "id": "voice-vibreg",
     "text": "voice.vibReg"
-   },
-   {
-    "id": "voice-vowel",
-    "text": "voice.vowel"
    },
    {
     "id": "voice-wave",
@@ -26693,6 +26789,11 @@
    {
     "id": "insert",
     "text": "Insert"
+   },
+   {
+    "id": "join",
+    "text": "Join",
+    "sub": 1
    },
    {
     "id": "equalizer",

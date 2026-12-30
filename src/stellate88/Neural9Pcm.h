@@ -11,7 +11,7 @@ inline float frame(int mode, FrameRef d, double p, double rate, size_t end, int 
 // fractional loop endpoints, slices and the one-shot release transition.
 // open() finds for a control block what is the same for each of its samples.
 struct PcmRead {
-    FrameRef d {};
+    FrameRef d {}, right {};
     double end = 0, st0 = 0, span = 1;
     size_t last = 0;
     int loop = -1, mode = 0;
@@ -20,13 +20,14 @@ struct PcmRead {
         ready = sm != nullptr && sm->data && sm->length() >= 2; // (its frames on their way: it waits where it is)
         if (!ready) return;
         d = sm->data->data();
+        right = sm->right ? sm->right->data() : FrameRef{};
         end = std::min(s.end, double(sm->length()));
         last = size_t(end);
         loop = sm->loop; loops = loop >= 0 && o.slice == -1 && loop < int(end) - 1;
         span = std::max(1.0, end - loop);
         st0 = s.st0; mode = o.interp; rev = o.rev != 0;
     }
-    float tick(OpState& s, int u, double rate, float pm) const {
+    float tick(OpState& s, int u, double rate, float pm, float* side = nullptr) const {
         float w = 0;
         if (!ready) return 0;
         double p = s.sp[u];
@@ -44,6 +45,11 @@ struct PcmRead {
             if (p < 0) p = 0; // FM can push the read point backwards
             w = frame(mode, d, p, rate, last, loops ? loop : -1); // (INTERP, section 62)
             s.sp[u] = p + rate * (1 + pm * 0.04);
+        }
+        if (side && right && (!rev || p > st0)) {
+            const float r = frame(mode, right, std::max(0., p), rate, last, loops && !rev ? loop : -1);
+            *side = .5f * (r - w);
+            w += *side;
         }
         return w;
     }

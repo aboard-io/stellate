@@ -14,7 +14,7 @@
 //   S88ClassicHands.act(what, label, title, at)      a button that does something: the panel listens for data-ch-act
 (function (/** @type {any} */ root) {
 'use strict';
-const esc = (/** @type {any} */ s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const esc = (/** @type {unknown} */ s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 let pulls = 0;
 function of(/** @type {HTMLElement} */ box, /** @type {number} */ track, /** @type {any} */ face, /** @type {any=} */ hand) {
   const mine = new Set(face.module.knobs.map((/** @type {any} */ k) => k.node)), HS = root.S88Hosts, keys = /** @type {any} */ ({}), scale = /** @type {any} */ ({}), val = /** @type {any} */ ({}), has = /** @type {any} */ ({});

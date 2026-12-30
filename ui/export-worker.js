@@ -4,7 +4,7 @@
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
-importScripts('s88engine.js?v=1206', 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'model.js', 'os/music/octave.js', 'os/music/automata.js',
+importScripts('s88engine.js?v=1207', 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'model.js', 'os/music/octave.js', 'os/music/automata.js',
   'os/doc/ops.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/edits.js', 'os/doc/cell-music.js',
   'os/doc/lock.js', 'os/doc/heard.js', 'os/doc/note-score.js', 'os/doc/midi-file.js',
   'os/doc/score-marks.js', 'os/doc/zip.js', 'os/doc/musicxml.js', 'export-core.js');
@@ -28,26 +28,37 @@ self.onmessage = async e => {
         self.postMessage({ progress: p });
       }
     };
+    /** @type {IDBDatabase | undefined} */
+    let db;
+    const readPart = async (/** @type {number} */ id, /** @type {number} */ k) => {
+      db ||= await new Promise((ok,no)=>{
+        const r=indexedDB.open('stellate88_takes',1);
+        r.onsuccess=()=>ok(r.result);
+        r.onerror=()=>no(r.error);
+      });
+      const store = db;
+      if (!store) throw Error('Takes database unavailable');
+      return new Promise((ok,no)=>{
+        const r=store.transaction('parts').objectStore('parts').get([id,k]);
+        r.onsuccess=()=>ok(r.result);
+        r.onerror=()=>no(r.error);
+      });
+    };
     if (d.measure) {
       // The renderer reuses these arrays. postMessage snapshots each pair
       // before it is filled again. The final null follows all the samples.
       await X.render(eng, { ...d.job, mix: false }, {
-        samples: (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => d.measure.postMessage([l, r]),
+        readPart, samples: (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => d.measure.postMessage([l, r]),
         progress
       });
       d.measure.postMessage(null);
       return;
     }
     const r = await X.render(eng, d.job, {
-      sum: true, stopped: () => stop,
+      readPart, sum: true, stopped: () => stop,
       progress,
       rest: () => Date.now() - breath < 100 ? undefined : new Promise(ok => setTimeout(() => { breath = Date.now(); ok(undefined); }, 0)), // (so a stop is heard)
     });
-    if (r && d.job.printTrack != null) {
-      // The 32-bit writer keeps its WAV header separate from the PCM.
-      self.postMessage({ done: new Blob(r.files[0].parts.slice(1)) });
-      return;
-    }
-    self.postMessage(r ? { done: X.packed(r, d.job) } : { stopped: true });
+    self.postMessage(r ? { done: X.result(r, d.job), delay:d.job.printDelay } : { stopped: true });
   } catch (err) { self.S88Faults?.error('', err); self.postMessage({ error: String(err && /** @type {any} */ (err).message || err) }); }
 };

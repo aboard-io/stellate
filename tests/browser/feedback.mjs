@@ -1,6 +1,7 @@
 // Comments on the page itself (ui/feedback.js, tools/feedback): on eight screens, at a desk and on a phone, a thing is chosen, no
 // control works meanwhile, the comment is in the keeper's folder, and its answer is seen in the list. Then a draft and a reload, the
 // keys alone, a page with no keeper, and what waited in the browser going over when there is one. The folder is a temporary one.
+import { listeningPort } from '../../tools/listening-port.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ const gather = (...words) => execFileSync(process.execPath, [path.join(root, 'to
 const host = server(path.join(root, 'ui'), { dir });
 await new Promise(ok => host.listen(0, '127.0.0.1', ok));
 host.unref();
-const site = `http://127.0.0.1:${/** @type {any} */ (host.address()).port}/`, browser = await chromium.launch();
+const site = `http://127.0.0.1:${listeningPort(host)}/`, browser = await chromium.launch();
 
 const DESK = { viewport: { width: 1280, height: 800 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const whole = p => p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 });

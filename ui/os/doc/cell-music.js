@@ -214,7 +214,7 @@ function lanesOf(src, a, b) {
 // ======================================================================= music, side by side
 const NONE = { subs: [], lanes: [], mangles: [], padSteps: [], hand: [] };
 /** a pattern without what belongs to its place: only what is there is written @param {any} q @returns {Music} */
-const music = q => ({ len: q.len, notes: q.notes, ...Object.fromEntries(Object.keys(NONE).filter(f => q[f]?.length).map(f => [f, q[f]])) });
+const music = q => ({ len: q.len, notes: q.notes, ...Object.fromEntries(Object.keys(NONE).filter(f => q[f]?.length).map(f => [f, q[f]])), ...q.transform ? { transform: q.transform } : {} });
 /** the same notes, whatever their order. (all: their SUB may choose among them, so what they are called counts) */
 function sameNotes(/** @type {any[]} */ a, /** @type {any[]} */ b) {
   const like = (/** @type {any} */ x, /** @type {any} */ y) => x.s === y.s && !apart(x, y).length && (x.id || 0) === (y.id || 0) && (x.group || 0) === (y.group || 0) && (x.place || 0) === (y.place || 0) && O.equal(x.lines || [], y.lines || []);
@@ -225,7 +225,7 @@ function sameNotes(/** @type {any[]} */ a, /** @type {any[]} */ b) {
 /** the same music, however it is written @param {any} a @param {any} b */
 function sameMusic(a, b) {
   if (a === b) return true;
-  const tidy = (/** @type {any} */ q) => ({ ...NONE, ...music(q), notes: 0, padSteps: (q.padSteps || []).slice(0, (q.padSteps || []).findLastIndex((/** @type {number} */ v) => v > 0) + 1), lanes: (q.lanes || []).map((/** @type {any} */ l) => ({ ...lane(l), steps: longOf(l, q.len) })) });
+  const tidy = (/** @type {any} */ q) => ({ ...NONE, ...music(q), transform: q.transform || null, notes: 0, padSteps: (q.padSteps || []).slice(0, (q.padSteps || []).findLastIndex((/** @type {number} */ v) => v > 0) + 1), lanes: (q.lanes || []).map((/** @type {any} */ l) => ({ ...lane(l), steps: longOf(l, q.len) })) });
   return a.len === b.len && sameNotes(a.notes, b.notes) && O.equal(tidy(a), tidy(b));
 }
 /** two stretches of music sound the same, step for step and lane for lane @param {Song} s @param {number} t @param {Music} a @param {number} x @param {When} wx @param {Music} b @param {number} y @param {When} wy @param {number} long */

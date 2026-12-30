@@ -1,5 +1,5 @@
 """How much real players differ from stroke to stroke, and how a held note moves: the spreads Touch.h uses (docs/PLAYER.md).
-  python3 -I tools/listen/spread.py strokes          one note struck again and again, by family, from the recordings (~/dev/stellate-ref)
+  python3 -I tools/listen/spread.py strokes          one note struck again and again, by family, from the recordings ($STELLATE_REF)
   python3 -I tools/listen/spread.py phrases          the notes of played phrases, each against the line through its neighbours (Philharmonia)
   python3 -I tools/listen/spread.py held             long notes: how level, colour and pitch go, slowly and quickly
   python3 -I tools/listen/spread.py comes            how a note comes on: dB under its loudest, moment by moment, and how far notes differ in it
@@ -17,8 +17,8 @@ import glob, io, os, re, subprocess, sys, tempfile, zipfile
 from collections import defaultdict
 import numpy as np
 SR = 44100
-REF = os.path.expanduser('~/dev/stellate-ref')
-PHIL = os.path.expanduser('~/Library/Caches/Stellate/Philharmonia')
+REF = os.environ.get('STELLATE_REF') or os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../stellate-ref'))
+# Set STELLATE_PHIL for the Philharmonia archives.
 THIRD = 50 * 2 ** (np.arange(26) / 3)
 NAMES = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -91,7 +91,7 @@ def key_of(n):
 
 
 def phil(z, want):
-    with zipfile.ZipFile(os.path.join(PHIL, z + '.zip')) as a:
+    with zipfile.ZipFile(os.path.join(os.environ['STELLATE_PHIL'], z + '.zip')) as a:
         for n in sorted(a.namelist()):
             if n.endswith('.mp3') and re.search(want, n) and '__MACOSX' not in n:
                 with tempfile.NamedTemporaryFile(suffix='.mp3') as t: t.write(a.read(n)); t.flush(); yield os.path.basename(n), load(t.name)
@@ -120,7 +120,7 @@ def phrases():
     for z, want in (('violin', 'phrase.*(detache|staccato|spiccato|martele)'), ('cello', 'phrase.*(detache|staccato|spiccato)'), ('viola', 'phrase.*(detache|staccato|spiccato)'), ('trumpet', 'phrase.*(tonguing|staccato|nonlegato|tenuto)'), ('french horn', 'phrase.*(nonlegato|staccato|tonguing)'),
                     ('flute', 'phrase.*(tonguing|staccat|nonlegato|tenuto)'), ('oboe', 'phrase.*(staccat|nonlegato|tenuto)'), ('saxophone', 'phrase.*(staccat|nonlegato|tenuto)'), ('trombone', 'phrase.*(staccat|nonlegato|tenuto|tonguing)'), ('guitar', 'phrase'), ('banjo', 'phrase'), ('mandolin', 'phrase')):
         L, C, T, n = [], [], [], 0
-        if not os.path.exists(os.path.join(PHIL, z + '.zip')): continue
+        if not os.path.exists(os.path.join(os.environ['STELLATE_PHIL'], z + '.zip')): continue
         for name, x in phil(z, want):
             N = cut(x)
             if len(N) < 6: continue

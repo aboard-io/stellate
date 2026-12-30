@@ -3,15 +3,17 @@
   {
    "id": "Plucked instruments",
    "replacements": [
+    "dulcimer-fs",
+    "ergo",
+    "growlybass",
+    "guitar-techs",
+    "hungarian-zither",
     "iowa",
-    "vcsl",
-    "shiny",
-    "dark",
-    "yr",
-    "fsbs",
-    "sitar"
+    "pipaset",
+    "sitar",
+    "vcsl"
    ],
-   "needed": "For physical estimates run python3 tools/pluck/derive.py oud koto dulcimer then python3 tools/pluck/table.py --guitars. For new fits, remove installed-library dispatch and cached fits. Use muted Shiny strokes, Iowa nylon relatives for oud and harmonics, VCSL đàn tranh for koto and dulcimer, DarkBlack or YR for bass techniques, Discord 105 alone for sitar. Missing technique-specific targets and adapter. Then python3 tools/pluck/fit.py NAME --ship for each of muted, harmonics, fretless, slap, pop and sitar and python3 tools/pluck/table.py --guitars."
+   "needed": "Nine trunk fits account for 3,408 active values classified as closed, including two clipped sitar weights and six uncertain muted gains. Start with independent slap and pop sessions on the same fretted bass (723). The listed open sets include relatives and diagnostics. See tools/pluck/pluck_round3.md."
   },
   {
    "id": "Reeds and brass",
@@ -66,7 +68,7 @@
     "tiny",
     "vcsl"
    ],
-   "needed": "After cleaning the models, remove or clear unresolved inputs including steel pan. With a fresh cache run S88_GUESS=build/open-guess node tools/fit/guess.mjs hear then S88_GUESS=build/open-guess node tools/fit/guess.mjs learn. Keep judge features separate."
+   "needed": "After cleaning the models, remove or clear unresolved inputs including steel pan, rebuild profiles with node tools/fit/guess.mjs, and retune the auto-choice thresholds in ui/fit-guess.js on open recordings instead of Mac library trials."
   }
  ],
  "uses": [
@@ -121,7 +123,7 @@
    ],
    "evidence": [
     "tools/make_archive_card.py:1",
-    "ui/CREDITS.txt:426"
+    "ui/CREDITS.txt:425"
    ],
    "verdict": "clean"
   },
@@ -168,7 +170,7 @@
    "evidence": [
     "tools/make_tables.py:8",
     "ui/CREDITS.txt:110",
-    "ui/CREDITS.txt:244"
+    "ui/CREDITS.txt:243"
    ],
    "verdict": "clean"
   },
@@ -653,417 +655,26 @@
    "verdict": "clean"
   },
   {
-   "id": "player-brass",
+   "id": "neural9-morph",
    "group": "Cards",
-   "name": "Player brass",
-   "learned": "GRU trained on generated pressure, velocity and articulation sequences. No audio targets for this role.",
-   "tool": "tools/playernet_train/train_cards.mjs",
-   "output": [
-    "ui/cards/player-brass.bin"
-   ],
-   "sources": [],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:527",
-    "tools/playernet_train/train_cards.mjs:750",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "player-wind",
-   "group": "Cards",
-   "name": "Player wind",
-   "learned": "GRU trained on generated pressure, velocity and articulation sequences. No audio targets for this role.",
-   "tool": "tools/playernet_train/train_cards.mjs",
-   "output": [
-    "ui/cards/player-wind.bin"
-   ],
-   "sources": [],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:527",
-    "tools/playernet_train/train_cards.mjs:750",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "player-bow",
-   "group": "Cards",
-   "name": "Player bow",
-   "learned": "GRU trained on generated pressure, velocity and articulation sequences. No audio targets for this role.",
-   "tool": "tools/playernet_train/train_cards.mjs",
-   "output": [
-    "ui/cards/player-bow.bin"
-   ],
-   "sources": [],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:527",
-    "tools/playernet_train/train_cards.mjs:750",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-gm",
-   "group": "Cards",
-   "name": "DDSP all GM",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
+   "name": "Neural 9 morph card",
+   "learned": "16 harmonic and 8 noise Bark bands plus envelope trajectories for programs 0–127 from FluidR3 GM card and listed FluidR3 ROM groups, with up to 25% VocalSet AA/UW sustain spectra on programs 52 and 53. Seed 8805, 12 epochs, manifest-pinned.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
-    "ui/cards/ddsp-gm.bin"
+    "ui/cards/neural9-morph.bin"
    ],
    "sources": [
     "fluid",
-    "fsbs-rom",
-    "kw",
-    "vcsl"
+    "vocal"
    ],
    "evidence": [
-    "tools/playernet_train/train_cards.mjs:578",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-0",
-   "group": "Cards",
-   "name": "DDSP PIANO 0–7",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-0.bin"
-   ],
-   "sources": [
-    "fluid",
-    "kw"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-1",
-   "group": "Cards",
-   "name": "DDSP CHROMATIC PERCUSSION 8–15",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-1.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-2",
-   "group": "Cards",
-   "name": "DDSP ORGAN 16–23",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-2.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-3",
-   "group": "Cards",
-   "name": "DDSP GUITAR 24–31",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-3.bin"
-   ],
-   "sources": [
-    "fluid",
-    "fsbs-rom"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-4",
-   "group": "Cards",
-   "name": "DDSP BASS 32–39",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-4.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-5",
-   "group": "Cards",
-   "name": "DDSP STRINGS 40–47",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-5.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vcsl"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-6",
-   "group": "Cards",
-   "name": "DDSP ENSEMBLE 48–55",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-6.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-7",
-   "group": "Cards",
-   "name": "DDSP BRASS 56–63",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-7.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-8",
-   "group": "Cards",
-   "name": "DDSP REED 64–71",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-8.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vcsl"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-9",
-   "group": "Cards",
-   "name": "DDSP PIPE 72–79",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-9.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-10",
-   "group": "Cards",
-   "name": "DDSP SYNTH LEAD 80–87",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-10.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-11",
-   "group": "Cards",
-   "name": "DDSP SYNTH PAD 88–95",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-11.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-12",
-   "group": "Cards",
-   "name": "DDSP SYNTH EFFECTS 96–103",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-12.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-13",
-   "group": "Cards",
-   "name": "DDSP ETHNIC 104–111",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-13.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-14",
-   "group": "Cards",
-   "name": "DDSP PERCUSSIVE 112–119",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-14.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-15",
-   "group": "Cards",
-   "name": "DDSP SOUND EFFECTS 120–127",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-15.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/train_cards.mjs:458",
+    "tools/playernet_train/rom_extractor.mjs:257",
+    "tools/playernet_train/rom_extractor.mjs:295",
+    "tools/playernet_train/sources.json:1",
+    "tools/playernet_train/records/neural9-morph.card.json:1",
+    "ui/CREDITS.txt:739"
    ],
    "verdict": "clean"
   },
@@ -1377,7 +988,7 @@
    ],
    "evidence": [
     "src/stellate88/Choir.cpp:6",
-    "docs/GM-MODELS.md:484"
+    "ui/os/doc/gm-table.js:68"
    ],
    "verdict": "clean"
   },
@@ -1472,7 +1083,7 @@
    "id": "gestures",
    "group": "Shared",
    "name": "Gesture onsets",
-   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. Eight double-reed points through 65 ms have zero depth at runtime. TinySOL supplies a median comparison only.",
+   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out. Eight double-reed points through 65 ms have zero depth at runtime. TinySOL supplies a median comparison only.",
    "tool": "tools/model_lab/fit_gestures.py",
    "output": [
     "src/stellate88/GestureFit.h",
@@ -1544,11 +1155,11 @@
   {
    "id": "guess",
    "group": "Shared",
-   "name": "Instrument recognizer",
-   "learned": "LEARN recordings plus renders from the model catalog, including restricted fits. Apple JUDGE features excluded. See direct list in uses.json. Steel pan recording license also unresolved.",
-   "tool": "tools/fit/guess.mjs",
+   "name": "Instrument picker",
+   "learned": "Measured register profiles in ui/fit-references.js from LEARN study recordings and model catalog renders (including restricted fits). Auto-choice thresholds in ui/fit-guess.js were tuned on 684 Mac library trials (gb, logic; docs/FIT.md:530). Steel pan recording license also unresolved. Celesta study folder had fewer than 8 usable notes (index null).",
+   "tool": "tools/fit/guess.mjs, tools/fit/guess-study.mjs",
    "output": [
-    "ui/fit-guess-net.js"
+    "ui/fit-references.js"
    ],
    "sources": [
     "bigcat",
@@ -1569,6 +1180,7 @@
     "iowa",
     "kalimba",
     "kw",
+    "logic",
     "martin",
     "meat",
     "mtg",
@@ -1586,14 +1198,12 @@
     "yr"
    ],
    "evidence": [
-    "tools/fit/guess_sources.mjs:5",
-    "tools/fit/guess.mjs:87",
-    "tools/fit/guess.mjs:185",
-    "docs/FIT.md:530",
-    "9f83680fa",
-    "tools/fit/guess.mjs:111",
-    "tools/fit/guess.mjs:119",
-    "tools/fit/guess.mjs:188"
+    "tools/fit/guess.mjs:51",
+    "tools/fit/guess.mjs:59",
+    "tools/fit/guess-study.mjs:10",
+    "tools/fit/guess-sources.json:1",
+    "ui/fit-guess.js:172",
+    "docs/FIT.md:530"
    ],
    "verdict": "must be redone",
    "direct": [
@@ -1637,30 +1247,10 @@
    ]
   },
   {
-   "id": "judge",
-   "group": "Evaluation",
-   "name": "Recognizer holdout",
-   "learned": "JUDGE only. No training from these feature rows.",
-   "tool": "tools/fit/guess_sources.mjs",
-   "output": [
-    "tools/fit/guess.mjs"
-   ],
-   "sources": [
-    "gb",
-    "logic"
-   ],
-   "evidence": [
-    "tools/fit/guess_sources.mjs:37",
-    "tools/fit/guess.mjs:188"
-   ],
-   "verdict": "unknown",
-   "allowCommercial": "judge"
-  },
-  {
    "id": "listen",
    "group": "Evaluation",
    "name": "Listening comparisons",
-   "learned": "Apple second sets including fiddle, tenor and English horn, Logic music box and melodica. The pluck fitter also calls this reader, see separate blocked rows. Pan pipes and shakuhachi are listening inputs. The later wind fits do not record their input directories.",
+   "learned": "Apple second sets including fiddle, tenor and English horn, Logic music box and melodica. Nine historical pluck fits used the GarageBand index and decoder. Both calls were removed from the pluck fitter. Pan pipes and shakuhachi are listening inputs. The later wind fits do not record their input directories.",
    "tool": "tools/model_lab/heard.py",
    "output": [
     "tools/model_lab/hearing_score.py"
@@ -2104,7 +1694,7 @@
    "evidence": [
     "tools/pluck/fitted/banjo.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:171"
+    "tools/pluck/refs.py:347"
    ],
    "verdict": "clean"
   },
@@ -2124,7 +1714,7 @@
    "evidence": [
     "tools/pluck/fitted/bass.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:137"
+    "tools/pluck/refs.py:310"
    ],
    "verdict": "clean"
   },
@@ -2151,7 +1741,7 @@
    "id": "pluck-biwa",
    "group": "Plucked strings",
    "name": "Plucked biwa",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, scaled steel guitar body and nylon guitar string losses.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/biwa.json",
@@ -2190,7 +1780,7 @@
    "id": "pluck-bouzouki",
    "group": "Plucked strings",
    "name": "Plucked bouzouki",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/bouzouki.json",
@@ -2228,7 +1818,7 @@
    "id": "pluck-cavaquinho",
    "group": "Plucked strings",
    "name": "Plucked cavaquinho",
-   "learned": "worked out from its strings and UKULELE's box and losses, no recording",
+   "learned": "Calculated string stiffness, ukulele body and steel guitar string losses.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/cavaquinho.json",
@@ -2248,7 +1838,7 @@
    "id": "pluck-cello",
    "group": "Plucked strings",
    "name": "Plucked cello",
-   "learned": "worked out from its strings and UPRIGHT's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from upright. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/cello.json",
@@ -2267,7 +1857,7 @@
    "id": "pluck-charango",
    "group": "Plucked strings",
    "name": "Plucked charango",
-   "learned": "worked out from its strings and UKULELE's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from ukulele. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/charango.json",
@@ -2409,7 +1999,7 @@
    "evidence": [
     "tools/pluck/fitted/dantranh.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:181"
+    "tools/pluck/refs.py:357"
    ],
    "verdict": "clean"
   },
@@ -2474,7 +2064,7 @@
    "id": "pluck-dobro",
    "group": "Plucked strings",
    "name": "Plucked dobro",
-   "learned": "worked out from its strings and BANJO's box and losses, no recording",
+   "learned": "Calculated string stiffness, a designed cone and steel guitar losses with other parameters from banjo.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/dobro.json",
@@ -2494,8 +2084,8 @@
    "id": "pluck-dulcimer",
    "group": "Plucked strings",
    "name": "Plucked dulcimer",
-   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
@@ -2506,19 +2096,16 @@
    "evidence": [
     "tools/pluck/fitted/dulcimer.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:97"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "vcsl"
+    "dulcimer-fs"
    ]
   },
   {
@@ -2537,7 +2124,7 @@
    "evidence": [
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean"
   },
@@ -2583,8 +2170,8 @@
    "id": "pluck-fretless",
    "group": "Plucked strings",
    "name": "Plucked fretless",
-   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
@@ -2595,18 +2182,16 @@
    "evidence": [
     "tools/pluck/fitted/fretless.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:102"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "dark",
-    "yr"
+    "ergo"
    ]
   },
   {
@@ -2648,7 +2233,7 @@
    "id": "pluck-guqin",
    "group": "Plucked strings",
    "name": "Plucked guqin",
-   "learned": "worked out from its strings and DANTRANH's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/guqin.json",
@@ -2667,7 +2252,7 @@
    "id": "pluck-guzheng",
    "group": "Plucked strings",
    "name": "Plucked guzheng",
-   "learned": "worked out from its strings and DANTRANH's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/guzheng.json",
@@ -2686,8 +2271,8 @@
    "id": "pluck-harmonics",
    "group": "Plucked strings",
    "name": "Plucked harmonics",
-   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
@@ -2698,17 +2283,16 @@
    "evidence": [
     "tools/pluck/fitted/harmonics.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:99"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "iowa"
+    "guitar-techs"
    ]
   },
   {
@@ -2727,7 +2311,7 @@
    "evidence": [
     "tools/pluck/fitted/harp.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:158"
+    "tools/pluck/refs.py:332"
    ],
    "verdict": "clean"
   },
@@ -2843,8 +2427,8 @@
    "id": "pluck-koto",
    "group": "Plucked strings",
    "name": "Plucked koto",
-   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
@@ -2855,26 +2439,24 @@
    "evidence": [
     "tools/pluck/fitted/koto.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:96"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "vcsl"
+    "vcsl",
+    "hungarian-zither"
    ]
   },
   {
    "id": "pluck-mandolin",
    "group": "Plucked strings",
    "name": "Plucked mandolin",
-   "learned": "worked out from its strings and STEEL's box and losses, six numbers set by the machine's own sample",
+   "learned": "Calculated string stiffness and a scaled steel body, adjusted against two FluidR3 zones with six controls.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/mandolin.json",
@@ -2926,8 +2508,8 @@
    "id": "pluck-muted",
    "group": "Plucked strings",
    "name": "Plucked muted",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six untraced nonzero raw gains count as closed. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
@@ -2938,25 +2520,23 @@
    "evidence": [
     "tools/pluck/fitted/muted.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:98"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "shiny",
-    "fsbs"
+    "guitar-techs"
    ]
   },
   {
    "id": "pluck-nylon",
    "group": "Plucked strings",
    "name": "Plucked nylon",
-   "learned": "String loss, stiffness, body, contact and noise. Sets nylon. Additional performance voicing, pluck and coupling. Seven performances, two held out. Verify share-alike.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets nylon. Additional performance voicing, pluck and coupling. Seven performances, two held out. Verify share-alike. This correction is bypassed in the modal profile (Guitar.cpp:427).",
    "tool": "tools/pluck/fit.py, table.py, tools/model_lab/fit_nylon.py",
    "output": [
     "tools/pluck/fitted/nylon.json",
@@ -2972,8 +2552,8 @@
    "evidence": [
     "tools/pluck/fitted/nylon.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:106",
-    "tools/model_lab/fit_nylon.py:95",
+    "tools/pluck/refs.py:276",
+    "tools/model_lab/fit_nylon.py:96",
     "docs/GUITAR.md:527",
     "tools/model_lab/guitar_references.json:45"
    ],
@@ -3002,8 +2582,8 @@
    "id": "pluck-oud",
    "group": "Plucked strings",
    "name": "Plucked oud",
-   "learned": "String loss, stiffness, body, contact and noise. Sets oud. 37 fitted, 9 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets oud. 37 fitted, 9 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/oud.json",
     "src/stellate88/GuitarTables.h"
@@ -3014,19 +2594,17 @@
    "evidence": [
     "tools/pluck/fitted/oud.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:95"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "iowa"
+    "iowa",
+    "pipaset"
    ]
   },
   {
@@ -3065,7 +2643,7 @@
    "id": "pluck-pedalsteel",
    "group": "Plucked strings",
    "name": "Plucked pedalsteel",
-   "learned": "worked out from its strings and ELECTRIC's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from electric. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/pedalsteel.json",
@@ -3096,7 +2674,7 @@
    "evidence": [
     "tools/pluck/fitted/picked.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:142"
+    "tools/pluck/refs.py:315"
    ],
    "verdict": "clean"
   },
@@ -3104,7 +2682,7 @@
    "id": "pluck-pipa",
    "group": "Plucked strings",
    "name": "Plucked pipa",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/pipa.json",
@@ -3123,8 +2701,8 @@
    "id": "pluck-pop",
    "group": "Plucked strings",
    "name": "Plucked pop",
-   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
@@ -3135,25 +2713,23 @@
    "evidence": [
     "tools/pluck/fitted/pop.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:101"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "dark",
-    "yr"
+    "growlybass"
    ]
   },
   {
    "id": "pluck-qanun",
    "group": "Plucked strings",
    "name": "Plucked qanun",
-   "learned": "worked out from its strings and DANTRANH's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/qanun.json",
@@ -3245,7 +2821,7 @@
    "id": "pluck-saz",
    "group": "Plucked strings",
    "name": "Plucked saz",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/saz.json",
@@ -3324,8 +2900,8 @@
    "id": "pluck-sitar",
    "group": "Plucked strings",
    "name": "Plucked sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Two weights at the clipping limits count as mixed. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
@@ -3337,12 +2913,11 @@
    "evidence": [
     "tools/pluck/fitted/sitar.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:106"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
@@ -3354,8 +2929,8 @@
    "id": "pluck-slap",
    "group": "Plucked strings",
    "name": "Plucked slap",
-   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
@@ -3366,18 +2941,16 @@
    "evidence": [
     "tools/pluck/fitted/slap.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:100"
    ],
    "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
    "redo": [
     "Plucked instruments"
    ],
    "replacements": [
-    "dark",
-    "yr"
+    "growlybass"
    ]
   },
   {
@@ -3415,7 +2988,7 @@
    "evidence": [
     "tools/pluck/fitted/steel.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:110"
+    "tools/pluck/refs.py:280"
    ],
    "verdict": "clean"
   },
@@ -3450,7 +3023,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ge.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3469,7 +3042,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ke.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3488,7 +3061,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_na.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3507,7 +3080,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_re.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3526,7 +3099,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ta.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3545,7 +3118,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_te.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3564,7 +3137,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_tin.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3583,7 +3156,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_tun.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3626,7 +3199,7 @@
    "id": "pluck-theorbo",
    "group": "Plucked strings",
    "name": "Plucked theorbo",
-   "learned": "worked out from its strings and NYLON's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from nylon. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/theorbo.json",
@@ -3715,7 +3288,7 @@
    "id": "pluck-tres",
    "group": "Plucked strings",
    "name": "Plucked tres",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/tres.json",
@@ -3753,7 +3326,7 @@
    "id": "pluck-tumbi",
    "group": "Plucked strings",
    "name": "Plucked tumbi",
-   "learned": "worked out from its strings and BANJO's box and losses, no recording",
+   "learned": "Calculated string stiffness, scaled banjo body and losses.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/tumbi.json",
@@ -3784,7 +3357,7 @@
    "evidence": [
     "tools/pluck/fitted/ukulele.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:166"
+    "tools/pluck/refs.py:342"
    ],
    "verdict": "clean"
   },
@@ -3804,7 +3377,7 @@
    "evidence": [
     "tools/pluck/fitted/upright.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:148"
+    "tools/pluck/refs.py:322"
    ],
    "verdict": "clean"
   },
@@ -4392,7 +3965,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:298",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4417,7 +3990,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:299",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4442,7 +4015,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:771",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4467,7 +4040,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:772",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4492,7 +4065,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:302",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -5048,7 +4621,7 @@
    ],
    "evidence": [
     "docs/WILD.md:224",
-    "docs/GM-MODELS.md:532"
+    "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown"
   },
@@ -5147,7 +4720,7 @@
    ],
    "evidence": [
     "src/stellate88/Section.cpp:305",
-    "src/stellate88/Model.cpp:1974"
+    "src/stellate88/Model.cpp:2029"
    ],
    "verdict": "clean"
   },
@@ -5912,7 +5485,8 @@
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:372"
+    "src/stellate88/Flue.cpp:301",
+    "ui/os/doc/gm-table.js:92"
    ],
    "verdict": "clean"
   },
@@ -5923,11 +5497,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:32"
    ],
    "verdict": "clean"
   },
@@ -5938,11 +5513,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:33"
    ],
    "verdict": "clean"
   },
@@ -5953,11 +5529,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:34"
    ],
    "verdict": "clean"
   },
@@ -5972,7 +5549,8 @@
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/FreeReed.cpp:1",
+    "ui/os/doc/gm-table.js:39"
    ],
    "verdict": "unknown"
   },
@@ -5994,7 +5572,7 @@
     "iowa"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:77",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -6033,7 +5611,7 @@
     "iowa"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:75",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -6074,7 +5652,7 @@
     "tiny"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:441",
+    "ui/os/doc/gm-table.js:126",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -6108,7 +5686,7 @@
     "tiny"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:441",
+    "ui/os/doc/gm-table.js:64",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -6227,7 +5805,7 @@
    "evidence": [
     "ui/spl/instruments/bagpipe.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:771",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -6248,7 +5826,8 @@
    "sources": [],
    "evidence": [
     "ui/spl/instruments/bandoneon.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/FreeReed.cpp:1",
+    "ui/os/doc/gm-table.js:39"
    ],
    "verdict": "unknown",
    "via": "bandoneon",
@@ -6271,7 +5850,7 @@
     "ui/spl/instruments/banjo.spl:1",
     "tools/pluck/fitted/banjo.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:171"
+    "tools/pluck/refs.py:347"
    ],
    "verdict": "clean",
    "via": "pluck-banjo",
@@ -6368,7 +5947,8 @@
    "sources": [],
    "evidence": [
     "ui/spl/instruments/blown-bottle.spl:1",
-    "docs/GM-MODELS.md:372"
+    "src/stellate88/Flue.cpp:301",
+    "ui/os/doc/gm-table.js:92"
    ],
    "verdict": "clean",
    "via": "blown-bottle",
@@ -6425,7 +6005,7 @@
    ],
    "evidence": [
     "ui/spl/instruments/brass-section.spl:1",
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:77",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -6660,7 +6240,7 @@
     "ui/spl/instruments/distortion-guitar.spl:1",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -6675,12 +6255,13 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/drawbar-organ.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:32"
    ],
    "verdict": "clean",
    "via": "drawbar-organ",
@@ -6690,8 +6271,8 @@
    "id": "spl-dulcimer",
    "group": "SPL",
    "name": "dulcimer",
-   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
@@ -6703,10 +6284,8 @@
     "ui/spl/instruments/dulcimer.spl:1",
     "tools/pluck/fitted/dulcimer.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:97"
    ],
    "verdict": "must be redone",
@@ -6716,7 +6295,7 @@
    "via": "pluck-dulcimer",
    "instrument": "ui/spl/instruments/dulcimer.spl",
    "replacements": [
-    "vcsl"
+    "dulcimer-fs"
    ]
   },
   {
@@ -6758,7 +6337,7 @@
     "ui/spl/instruments/electric-guitar.spl:1",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean",
    "via": "pluck-electric",
@@ -6819,7 +6398,7 @@
     "ui/spl/instruments/finger-bass.spl:1",
     "tools/pluck/fitted/bass.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:137"
+    "tools/pluck/refs.py:310"
    ],
    "verdict": "clean",
    "via": "pluck-bass",
@@ -6947,8 +6526,8 @@
    "id": "spl-fretless-bass",
    "group": "SPL",
    "name": "fretless-bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
@@ -6960,8 +6539,8 @@
     "ui/spl/instruments/fretless-bass.spl:1",
     "tools/pluck/fitted/fretless.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:102"
    ],
    "verdict": "must be redone",
@@ -6971,8 +6550,7 @@
    "via": "pluck-fretless",
    "instrument": "ui/spl/instruments/fretless-bass.spl",
    "replacements": [
-    "dark",
-    "yr"
+    "ergo"
    ]
   },
   {
@@ -7053,8 +6631,8 @@
    "id": "spl-guitar-harmonics",
    "group": "SPL",
    "name": "guitar-harmonics",
-   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
@@ -7066,8 +6644,8 @@
     "ui/spl/instruments/guitar-harmonics.spl:1",
     "tools/pluck/fitted/harmonics.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:99"
    ],
    "verdict": "must be redone",
@@ -7077,7 +6655,7 @@
    "via": "pluck-harmonics",
    "instrument": "ui/spl/instruments/guitar-harmonics.spl",
    "replacements": [
-    "iowa"
+    "guitar-techs"
    ]
   },
   {
@@ -7188,7 +6766,7 @@
     "ui/spl/instruments/honky-tonk-piano.spl:1",
     "tools/fit/struck/instruments.py:92",
     "tools/fit/struck/recordings.py:219",
-    "docs/GM-MODELS.md:486"
+    "ui/os/doc/gm-table.js:19"
    ],
    "verdict": "clean",
    "via": "key-upright",
@@ -7214,22 +6792,24 @@
    "id": "spl-glass-choir-pluck",
    "group": "SPL",
    "name": "glass-choir-pluck",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
+   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
-    "ui/cards/ddsp-fam-6.bin"
+    "ui/cards/neural9-morph.bin"
    ],
    "sources": [
-    "fluid"
+    "fluid",
+    "vocal"
    ],
    "evidence": [
     "ui/spl/instruments/hybrids/glass-choir-pluck.spl:1",
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344"
+    "src/stellate88/Pieces.h:50",
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/rom_extractor.mjs:257",
+    "tools/playernet_train/records/neural9-morph.card.json:1"
    ],
    "verdict": "clean",
-   "via": "ddsp-fam-6",
+   "via": "neural9-morph",
    "instrument": "ui/spl/instruments/hybrids/glass-choir-pluck.spl"
   },
   {
@@ -7252,24 +6832,48 @@
    "id": "spl-neural-reed-synth",
    "group": "SPL",
    "name": "neural-reed-synth",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
+   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
-    "ui/cards/ddsp-fam-8.bin"
+    "ui/cards/neural9-morph.bin"
    ],
    "sources": [
     "fluid",
-    "vcsl"
+    "vocal"
    ],
    "evidence": [
     "ui/spl/instruments/hybrids/neural-reed-synth.spl:1",
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344"
+    "src/stellate88/Pieces.h:50",
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/rom_extractor.mjs:257",
+    "tools/playernet_train/records/neural9-morph.card.json:1"
    ],
    "verdict": "clean",
-   "via": "ddsp-fam-8",
+   "via": "neural9-morph",
    "instrument": "ui/spl/instruments/hybrids/neural-reed-synth.spl"
+  },
+  {
+   "id": "spl-neural-morph",
+   "group": "SPL",
+   "name": "neural-morph",
+   "learned": "Blends two Neural 9 core-0 learned tones (programs 89 and 14) from the Neural 9 morph card.",
+   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
+   "output": [
+    "ui/cards/neural9-morph.bin"
+   ],
+   "sources": [
+    "fluid",
+    "vocal"
+   ],
+   "evidence": [
+    "ui/spl/instruments/neural-morph.spl:1",
+    "ui/spl/libraries/universal-gm.spl:413",
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/records/neural9-morph.card.json:1"
+   ],
+   "verdict": "clean",
+   "via": "neural9-morph",
+   "instrument": "ui/spl/instruments/neural-morph.spl"
   },
   {
    "id": "spl-sub-organ-brass",
@@ -7383,8 +6987,8 @@
    "id": "spl-koto",
    "group": "SPL",
    "name": "koto",
-   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
@@ -7396,10 +7000,8 @@
     "ui/spl/instruments/koto.spl:1",
     "tools/pluck/fitted/koto.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:96"
    ],
    "verdict": "must be redone",
@@ -7409,7 +7011,8 @@
    "via": "pluck-koto",
    "instrument": "ui/spl/instruments/koto.spl",
    "replacements": [
-    "vcsl"
+    "vcsl",
+    "hungarian-zither"
    ]
   },
   {
@@ -7483,8 +7086,8 @@
    "id": "spl-muted-guitar",
    "group": "SPL",
    "name": "muted-guitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six untraced nonzero raw gains count as closed. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
@@ -7496,8 +7099,8 @@
     "ui/spl/instruments/muted-guitar.spl:1",
     "tools/pluck/fitted/muted.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:98"
    ],
    "verdict": "must be redone",
@@ -7507,8 +7110,7 @@
    "via": "pluck-muted",
    "instrument": "ui/spl/instruments/muted-guitar.spl",
    "replacements": [
-    "shiny",
-    "fsbs"
+    "guitar-techs"
    ]
   },
   {
@@ -7530,7 +7132,7 @@
    ],
    "evidence": [
     "ui/spl/instruments/muted-trumpet.spl:1",
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:75",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -7556,7 +7158,7 @@
    "id": "spl-nylon-guitar",
    "group": "SPL",
    "name": "nylon-guitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets nylon. Additional performance voicing, pluck and coupling. Seven performances, two held out. Verify share-alike.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets nylon. Additional performance voicing, pluck and coupling. Seven performances, two held out. Verify share-alike. This correction is bypassed in the modal profile (Guitar.cpp:427).",
    "tool": "tools/pluck/fit.py, table.py, tools/model_lab/fit_nylon.py",
    "output": [
     "tools/pluck/fitted/nylon.json",
@@ -7573,8 +7175,8 @@
     "ui/spl/instruments/nylon-guitar.spl:1",
     "tools/pluck/fitted/nylon.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:106",
-    "tools/model_lab/fit_nylon.py:95",
+    "tools/pluck/refs.py:276",
+    "tools/model_lab/fit_nylon.py:96",
     "docs/GUITAR.md:527",
     "tools/model_lab/guitar_references.json:45"
    ],
@@ -7665,7 +7267,7 @@
     "ui/spl/instruments/overdriven-guitar.spl:1",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -7692,7 +7294,7 @@
    "evidence": [
     "ui/spl/instruments/pan-pipes.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:298",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -7708,12 +7310,13 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/percussion-organ.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:33"
    ],
    "verdict": "clean",
    "via": "percussion-organ",
@@ -7764,7 +7367,7 @@
     "ui/spl/instruments/picked-bass.spl:1",
     "tools/pluck/fitted/picked.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:142"
+    "tools/pluck/refs.py:315"
    ],
    "verdict": "clean",
    "via": "pluck-picked",
@@ -7832,8 +7435,8 @@
    "id": "spl-popped-bass",
    "group": "SPL",
    "name": "popped-bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
@@ -7845,8 +7448,8 @@
     "ui/spl/instruments/popped-bass.spl:1",
     "tools/pluck/fitted/pop.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:101"
    ],
    "verdict": "must be redone",
@@ -7856,8 +7459,7 @@
    "via": "pluck-pop",
    "instrument": "ui/spl/instruments/popped-bass.spl",
    "replacements": [
-    "dark",
-    "yr"
+    "growlybass"
    ]
   },
   {
@@ -7941,12 +7543,13 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/rock-organ.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:34"
    ],
    "verdict": "clean",
    "via": "rock-organ",
@@ -8003,7 +7606,7 @@
    "evidence": [
     "ui/spl/instruments/shakuhachi.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:299",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -8056,7 +7659,7 @@
    "evidence": [
     "ui/spl/instruments/shehnai.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:772",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -8069,8 +7672,8 @@
    "id": "spl-sitar",
    "group": "SPL",
    "name": "sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Two weights at the clipping limits count as mixed. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
@@ -8083,8 +7686,8 @@
     "ui/spl/instruments/sitar.spl:1",
     "tools/pluck/fitted/sitar.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:106"
    ],
    "verdict": "must be redone",
@@ -8101,8 +7704,8 @@
    "id": "spl-slap-bass",
    "group": "SPL",
    "name": "slap-bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
@@ -8114,8 +7717,8 @@
     "ui/spl/instruments/slap-bass.spl:1",
     "tools/pluck/fitted/slap.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:100"
    ],
    "verdict": "must be redone",
@@ -8125,8 +7728,7 @@
    "via": "pluck-slap",
    "instrument": "ui/spl/instruments/slap-bass.spl",
    "replacements": [
-    "dark",
-    "yr"
+    "growlybass"
    ]
   },
   {
@@ -8200,7 +7802,7 @@
     "ui/spl/instruments/steel-guitar.spl:1",
     "tools/pluck/fitted/steel.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:110"
+    "tools/pluck/refs.py:280"
    ],
    "verdict": "clean",
    "via": "pluck-steel",
@@ -8496,31 +8098,6 @@
    "instrument": "ui/spl/instruments/unison.spl"
   },
   {
-   "id": "spl-universal-gm",
-   "group": "SPL",
-   "name": "universal-gm",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-gm.bin"
-   ],
-   "sources": [
-    "fluid",
-    "fsbs-rom",
-    "kw",
-    "vcsl"
-   ],
-   "evidence": [
-    "ui/spl/instruments/universal-gm.spl:1",
-    "tools/playernet_train/train_cards.mjs:578",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344"
-   ],
-   "verdict": "clean",
-   "via": "ddsp-gm",
-   "instrument": "ui/spl/instruments/universal-gm.spl"
-  },
-  {
    "id": "spl-upright-bass",
    "group": "SPL",
    "name": "upright-bass",
@@ -8537,7 +8114,7 @@
     "ui/spl/instruments/upright-bass.spl:1",
     "tools/pluck/fitted/upright.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:148"
+    "tools/pluck/refs.py:322"
    ],
    "verdict": "clean",
    "via": "pluck-upright",
@@ -8642,7 +8219,7 @@
    "evidence": [
     "ui/spl/instruments/whistle.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:302",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -10411,8 +9988,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:19",
     "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219",
-    "docs/GM-MODELS.md:486"
+    "tools/fit/struck/recordings.py:219"
    ],
    "verdict": "clean",
    "via": "key-upright",
@@ -10660,8 +10236,8 @@
    "id": "gm-15",
    "group": "General MIDI",
    "name": "15 Dulcimer",
-   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
@@ -10673,10 +10249,8 @@
     "ui/os/doc/gm-table.js:31",
     "tools/pluck/fitted/dulcimer.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:97"
    ],
    "verdict": "must be redone",
@@ -10686,7 +10260,7 @@
    "via": "pluck-dulcimer",
    "preset": "Dulcimer, model",
    "replacements": [
-    "vcsl"
+    "dulcimer-fs"
    ]
   },
   {
@@ -10696,12 +10270,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:32",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1"
    ],
    "verdict": "clean",
    "via": "drawbar-organ",
@@ -10714,12 +10288,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:33",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1"
    ],
    "verdict": "clean",
    "via": "percussion-organ",
@@ -10732,12 +10306,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:34",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1"
    ],
    "verdict": "clean",
    "via": "rock-organ",
@@ -10859,7 +10433,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:39",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/FreeReed.cpp:1"
    ],
    "verdict": "unknown",
    "via": "bandoneon",
@@ -10869,7 +10443,7 @@
    "id": "gm-24",
    "group": "General MIDI",
    "name": "24 Acoustic Guitar (nylon)",
-   "learned": "String loss, stiffness, body, contact and noise. Sets nylon. Additional performance voicing, pluck and coupling. Seven performances, two held out. Verify share-alike.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets nylon. Additional performance voicing, pluck and coupling. Seven performances, two held out. Verify share-alike. This correction is bypassed in the modal profile (Guitar.cpp:427).",
    "tool": "tools/pluck/fit.py, table.py, tools/model_lab/fit_nylon.py",
    "output": [
     "tools/pluck/fitted/nylon.json",
@@ -10886,8 +10460,8 @@
     "ui/os/doc/gm-table.js:40",
     "tools/pluck/fitted/nylon.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:106",
-    "tools/model_lab/fit_nylon.py:95",
+    "tools/pluck/refs.py:276",
+    "tools/model_lab/fit_nylon.py:96",
     "docs/GUITAR.md:527",
     "tools/model_lab/guitar_references.json:45"
    ],
@@ -10912,7 +10486,7 @@
     "ui/os/doc/gm-table.js:41",
     "tools/pluck/fitted/steel.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:110"
+    "tools/pluck/refs.py:280"
    ],
    "verdict": "clean",
    "via": "pluck-steel",
@@ -10935,7 +10509,7 @@
     "ui/os/doc/gm-table.js:42",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean",
    "via": "pluck-electric",
@@ -10958,7 +10532,7 @@
     "ui/os/doc/gm-table.js:43",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean",
    "via": "pluck-electric",
@@ -10968,8 +10542,8 @@
    "id": "gm-28",
    "group": "General MIDI",
    "name": "28 Electric Guitar (muted)",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six untraced nonzero raw gains count as closed. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
@@ -10981,8 +10555,8 @@
     "ui/os/doc/gm-table.js:44",
     "tools/pluck/fitted/muted.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:98"
    ],
    "verdict": "must be redone",
@@ -10992,8 +10566,7 @@
    "via": "pluck-muted",
    "preset": "Muted guitar, model",
    "replacements": [
-    "shiny",
-    "fsbs"
+    "guitar-techs"
    ]
   },
   {
@@ -11015,7 +10588,7 @@
     "ui/os/doc/gm-table.js:45",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -11042,7 +10615,7 @@
     "ui/os/doc/gm-table.js:46",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:119",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -11054,8 +10627,8 @@
    "id": "gm-31",
    "group": "General MIDI",
    "name": "31 Guitar Harmonics",
-   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
@@ -11067,8 +10640,8 @@
     "ui/os/doc/gm-table.js:47",
     "tools/pluck/fitted/harmonics.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:99"
    ],
    "verdict": "must be redone",
@@ -11078,7 +10651,7 @@
    "via": "pluck-harmonics",
    "preset": "Guitar harmonics, model",
    "replacements": [
-    "iowa"
+    "guitar-techs"
    ]
   },
   {
@@ -11098,7 +10671,7 @@
     "ui/os/doc/gm-table.js:48",
     "tools/pluck/fitted/upright.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:148"
+    "tools/pluck/refs.py:322"
    ],
    "verdict": "clean",
    "via": "pluck-upright",
@@ -11121,7 +10694,7 @@
     "ui/os/doc/gm-table.js:49",
     "tools/pluck/fitted/bass.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:137"
+    "tools/pluck/refs.py:310"
    ],
    "verdict": "clean",
    "via": "pluck-bass",
@@ -11144,7 +10717,7 @@
     "ui/os/doc/gm-table.js:50",
     "tools/pluck/fitted/picked.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:142"
+    "tools/pluck/refs.py:315"
    ],
    "verdict": "clean",
    "via": "pluck-picked",
@@ -11154,8 +10727,8 @@
    "id": "gm-35",
    "group": "General MIDI",
    "name": "35 Fretless Bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
@@ -11167,8 +10740,8 @@
     "ui/os/doc/gm-table.js:51",
     "tools/pluck/fitted/fretless.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:102"
    ],
    "verdict": "must be redone",
@@ -11178,16 +10751,15 @@
    "via": "pluck-fretless",
    "preset": "Fretless bass, model",
    "replacements": [
-    "dark",
-    "yr"
+    "ergo"
    ]
   },
   {
    "id": "gm-36",
    "group": "General MIDI",
    "name": "36 Slap Bass 1",
-   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
@@ -11199,8 +10771,8 @@
     "ui/os/doc/gm-table.js:52",
     "tools/pluck/fitted/slap.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:100"
    ],
    "verdict": "must be redone",
@@ -11210,16 +10782,15 @@
    "via": "pluck-slap",
    "preset": "Slap bass, model",
    "replacements": [
-    "dark",
-    "yr"
+    "growlybass"
    ]
   },
   {
    "id": "gm-37",
    "group": "General MIDI",
    "name": "37 Slap Bass 2",
-   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
@@ -11231,8 +10802,8 @@
     "ui/os/doc/gm-table.js:53",
     "tools/pluck/fitted/pop.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:101"
    ],
    "verdict": "must be redone",
@@ -11242,8 +10813,7 @@
    "via": "pluck-pop",
    "preset": "Popped bass, model",
    "replacements": [
-    "dark",
-    "yr"
+    "growlybass"
    ]
   },
   {
@@ -11429,7 +10999,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:60",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -11460,7 +11029,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:61",
     "src/stellate88/Section.cpp:305",
-    "src/stellate88/Model.cpp:1974"
+    "src/stellate88/Model.cpp:2029"
    ],
    "verdict": "clean",
    "via": "pizz",
@@ -11483,7 +11052,7 @@
     "ui/os/doc/gm-table.js:62",
     "tools/pluck/fitted/harp.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:158"
+    "tools/pluck/refs.py:332"
    ],
    "verdict": "clean",
    "via": "pluck-harp",
@@ -11532,7 +11101,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:64",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -11568,7 +11136,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:65",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -11629,8 +11196,7 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:68",
-    "src/stellate88/Choir.cpp:6",
-    "docs/GM-MODELS.md:484"
+    "src/stellate88/Choir.cpp:6"
    ],
    "verdict": "clean",
    "via": "choir",
@@ -11650,8 +11216,7 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:69",
-    "src/stellate88/Choir.cpp:6",
-    "docs/GM-MODELS.md:484"
+    "src/stellate88/Choir.cpp:6"
    ],
    "verdict": "clean",
    "via": "choir",
@@ -11842,7 +11407,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:75",
-    "docs/GM-MODELS.md:345",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -11923,7 +11487,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:77",
-    "docs/GM-MODELS.md:345",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -12375,7 +11938,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:91",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:298",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -12396,7 +11959,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:92",
-    "docs/GM-MODELS.md:372"
+    "src/stellate88/Flue.cpp:301"
    ],
    "verdict": "clean",
    "via": "blown-bottle",
@@ -12421,7 +11984,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:93",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:299",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -12449,7 +12012,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:94",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:302",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -12872,8 +12435,8 @@
    "id": "gm-104",
    "group": "General MIDI",
    "name": "104 Sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Two weights at the clipping limits count as mixed. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
@@ -12886,8 +12449,8 @@
     "ui/os/doc/gm-table.js:120",
     "tools/pluck/fitted/sitar.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:106"
    ],
    "verdict": "must be redone",
@@ -12917,7 +12480,7 @@
     "ui/os/doc/gm-table.js:121",
     "tools/pluck/fitted/banjo.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:171"
+    "tools/pluck/refs.py:347"
    ],
    "verdict": "clean",
    "via": "pluck-banjo",
@@ -12952,8 +12515,8 @@
    "id": "gm-107",
    "group": "General MIDI",
    "name": "107 Koto",
-   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
@@ -12965,10 +12528,8 @@
     "ui/os/doc/gm-table.js:123",
     "tools/pluck/fitted/koto.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
+    "d58028439",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:96"
    ],
    "verdict": "must be redone",
@@ -12978,7 +12539,8 @@
    "via": "pluck-koto",
    "preset": "Koto, model",
    "replacements": [
-    "vcsl"
+    "vcsl",
+    "hungarian-zither"
    ]
   },
   {
@@ -13022,7 +12584,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:125",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:771",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -13052,7 +12614,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:126",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -13086,7 +12647,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:127",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:772",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -13276,7 +12837,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:136",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Indoors.cpp:579"
    ],
    "verdict": "clean",
    "preset": "Fret noise, model"
@@ -13293,7 +12854,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:137",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Indoors.cpp:580"
    ],
    "verdict": "clean",
    "preset": "Breath noise, model"
@@ -13310,7 +12871,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:138",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Outdoors.cpp:423"
    ],
    "verdict": "clean",
    "preset": "Seashore, model"
@@ -13346,7 +12907,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:140",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Indoors.cpp:578"
    ],
    "verdict": "clean",
    "preset": "Telephone, model"
@@ -13385,7 +12946,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:142",
     "docs/WILD.md:224",
-    "docs/GM-MODELS.md:532"
+    "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown",
    "via": "CLAPS",
@@ -13403,7 +12964,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:143",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Outdoors.cpp:425"
    ],
    "verdict": "clean",
    "preset": "Gunshot, model"

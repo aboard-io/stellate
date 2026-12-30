@@ -40,7 +40,7 @@ interface BandFeel { swing: number; div: number }
 /** how a genre of chant is sung: the voices, the plan, and the words where they are its own */
 interface BandChant { kind: BandChantKind; way?: string; lines?: string[] }
 /** a rhythm of the theory shelf as a genre's player has it: its strokes in steps, and its drums, each on a lane of his kit */
-interface BandCycle { id: string; name: string; by: string; meter: any; steps: number; hits: { s: number, n: number, v: number, o: number }[]; kit: { lane: number, name: string, from: string, by: number }[] }
+interface BandCycle { id: string; name: string; by: string; meter: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null; steps: number; hits: { s: number, n: number, v: number, o: number }[]; kit: { lane: number, name: string, from: string, by: number }[] }
 /** a genre (ui/genres.json), with what the arranger lays over it (B.genre, section 28) */
 /** by player, and `last` (the lead's last time), `harmony` (other chords) and `turn` (a bar that leads back) */
 type BandReturns = { turn?: boolean } & { [player: string]: string[] | boolean | undefined };
@@ -234,14 +234,14 @@ interface BandGx {
   /** per progression: the chord from each bar's middle, each bar's qualities (null: none); the genre's named parts; a section's own parts [drum bar, bass, keys, lead] (sectionGx) and their contexts */
   cyc2?: ((number | null)[] | null)[]; cycq?: (string[][] | null)[]; parts?: BandGenreParts; pt?: number[]; pgx?: Map<string, BandGx>;
   /** per progression, how far each half's root lies outside the scale; the themes somebody typed; lines played as written, a bar each: the genre's, a section's; sections with music of their own, and this one's name among them */
-  cyca?: (number[][] | null)[]; given?: (string | null | undefined)[]; written?: BandLineNote[][] | null; line1?: BandLineNote[][]; owned?: Map<string, any>; key?: string;
+  cyca?: (number[][] | null)[]; given?: (string | null | undefined)[]; written?: BandLineNote[][] | null; line1?: BandLineNote[][]; owned?: Map<string, unknown>; key?: string;
   // the style's (styleCtx)
   style: string; dr: BandDrummer; form: string | null; rap: boolean; feel: BandFeel | null;
   blue?: boolean; leadStill?: boolean; subjM?: Record<number, number[]>; majorTonic?: boolean | number;
   /** a drummer asked for plays (addMember) */
   forceKit?: boolean;
   /** each member's variations, parsed (0 the drummer's, none); how often a section plays one; the genre's own form */
-  VT?: { w: number; th: any }[][]; vary?: number; secs?: BandGenreSection[] | null;
+  VT?: { w: number; th: BandDrumMask | { n: BandLineNote[]; bars?: BandLineNote[][] } }[][]; vary?: number; secs?: BandGenreSection[] | null;
   /** steps a bar; a theme's text parsed; variations each N bars; the rules a seed's code chose; a form of its own */
   N?: number; line?: (t: string) => { n: BandLineNote[]; bars: BandLineNote[][] }; each?: number; rules?: BandRules | null; own?: boolean;
   /** the generators' parameters, where the genre has them and nobody typed the line: the tune, the bass line, the chords, the drummer */
@@ -262,7 +262,7 @@ interface BandSection {
   /** the genre's form's: which variation each theme plays (use: as asked, -1 any; vars: as decided, 0 the theme) */
   use?: number[]; vars?: number[];
   /** the variation each bar (per part: 0 bass .. 3 drums); the steps the rules wrote a bar; its place in the form's candidates */
-  vb?: number[][]; tx?: any[][]; ci?: number;
+  vb?: number[][]; tx?: ({ n: BandLineNote[]; bars: BandLineNote[][] } | BandDrumMask | null)[][]; ci?: number;
   /** the progression it plays, where its genre's section names one; that section's index in the genre */
   prog?: number; gi?: number;
 }
@@ -496,7 +496,7 @@ interface BandApi {
   /** the drums a genre is written with */
   drumsOf(name: string): Record<string, string>;
   /** the program's genres and sounds from their drawers (ui/drawers.js), as setGenres and usePresets take them */
-  genreBook(): { genres: BandGenre[]; scales: string[]; studies: any[] };
+  genreBook(): { genres: BandGenre[]; scales: string[]; studies: BandStudy[] };
   fromDrawers(): BandPresets;
   genreFile(id: string): string; scaleLabel(id: string): string;
   usePresets(p: Partial<BandPresets> | null | undefined): void;
@@ -632,7 +632,7 @@ interface BandApi {
   rapBar(bar: number, inn: number, BN: number): BandLineNote[];
   players(list: unknown, steps: number): BandPlayer[];
   membersWanted(ms: BandMembersWanted): number[];
-  notesAtPass(pat: BandPattern, pass: number, at?: { song: any; tr?: BandTrack; drum: boolean; before: number }): BandPatternNote[];
+  notesAtPass(pat: BandPattern, pass: number, at?: { song: BandSong; tr?: BandTrack; drum: boolean; before: number }): BandPatternNote[];
   feelOf(name: string | null | undefined): BandFeel;
   NOT_DEVELOP: Record<string, string>;
   // the song's scale, and the chords of its genres
@@ -659,7 +659,7 @@ type BandTable<K extends string, V> = Record<K, V> & Record<string, V | undefine
 
 // ---- the genre slider (ui/genre-slider.js, docs/GENRE-SLIDER.md)
 type GenreSliderLayerId = 'feel' | 'drums' | 'bass' | 'harmony' | 'scale' | 'ornament' | 'instruments' | 'formMix';
-interface GenreSliderDeps { M?: any; band?: any; S?: any }
+interface GenreSliderDeps { M?: S88Model; band?: BandApi; S?: S88SchemaApi }
 type GenreSliderTargetSpec =
   | string
   | {
@@ -670,7 +670,7 @@ type GenreSliderTargetSpec =
       secondary?: string;
       blendAmount?: number;
       mix?: number;
-      [k: string]: any;
+      [k: string]: unknown;
     };
 interface GenreSliderOpts {
   crossings?: Record<string, number>;
@@ -688,23 +688,33 @@ interface GenreSliderAccountRow {
   summary: string;
 }
 interface GenreSliderResult {
-  song: any;
+  song: Song;
   targetName: string;
   layers: Record<GenreSliderLayerId, number>;
   account: GenreSliderAccountRow[];
   summary: string;
   metrics: { contourRatio: number; outOfScale: number; emptyParts: number };
 }
+interface GenreSliderTarget {
+  isTarget: boolean;
+  name: string;
+  pulse: BandPulse;
+  [k: string]: unknown;
+}
+interface GenreSliderTune {
+  pulse: BandPulse;
+  [k: string]: unknown;
+}
 interface GenreSliderApi {
   LAYERS: readonly { id: GenreSliderLayerId; name: string; window: [number, number] }[];
   LAYER_IDS: readonly GenreSliderLayerId[];
   layerPositions(pos: number, overrides?: Partial<Record<GenreSliderLayerId, number>> | null,
     crossings?: Record<string, number>): Record<GenreSliderLayerId, number>;
-  makeTarget(deps: GenreSliderDeps | undefined, spec: GenreSliderTargetSpec, seed?: number): any;
-  extractTune(song: any, band: any): any;
-  measureContour(orig: any, next: any, band: any): { matched: number; total: number; ratio: number; phraseEndsKept: boolean };
-  remapBarStep(step: number, src: any, dst: any): number;
-  slide(song: any, targetSpec: GenreSliderTargetSpec, opts?: GenreSliderOpts): GenreSliderResult;
+  makeTarget(deps: GenreSliderDeps | undefined, spec: GenreSliderTargetSpec, seed?: number): GenreSliderTarget;
+  extractTune(song: SongData, band: BandApi): GenreSliderTune;
+  measureContour(orig: GenreSliderTune, next: GenreSliderTune, band: BandApi): { matched: number; total: number; ratio: number; phraseEndsKept: boolean };
+  remapBarStep(step: number, src: BandPulse, dst: BandPulse): number;
+  slide(song: SongData, targetSpec: GenreSliderTargetSpec, opts?: GenreSliderOpts): GenreSliderResult;
 }
 interface Window {
   S88GenreSlider: GenreSliderApi;

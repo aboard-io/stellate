@@ -2,22 +2,48 @@
 // try. They are written in ui/spl/rooms/tunings.spl. A tuning is a list of [name, ratio], low to high: written for one period (an octave,
 // or its own) and carried over the lab's range, or written whole. Defines window.S88DroneTunings.
 'use strict';
-(function (root) {
-const T = {}, msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const cents = c => Math.pow(2, c / 1200), value = s => { const [a, b] = String(s).split('/').map(Number); return b ? a / b : a; };
+(function (/** @type {typeof globalThis} */ root) {
+/** @param {unknown} v @returns {v is { t(id: string, vars?: Record<string, string | number>): string }} */
+const hasT = v => typeof v === 'object' && v !== null && 't' in v && typeof v.t === 'function';
+const l10n = root.S88L10n || (typeof require === 'function' ? require('./lib/l10n/index.js') : null);
+/** @param {string} id @returns {string} */
+const msg = id => (hasT(l10n) ? l10n.t(id) : id);
+/** @param {number} c */
+const cents = c => Math.pow(2, c / 1200);
+/** @param {string | number} s */
+const value = s => { const [a = 0, b] = String(s).split('/').map(Number); return b ? a / b : a; };
 const LOW = 1 / 4, HIGH = 8.001;
-/** one period's degrees over the range: a degree's name, with a mark for each period above or below */
-const carry = (steps, period = 2) => { const out = []; for (let k = -4; k <= 5; ++k) { const by = Math.pow(period, k); for (const [name, r] of steps) { const v = r * by; if (v >= LOW - 1e-9 && v <= HIGH) out.push([k ? name + (k > 0 ? '+' : '−') + Math.abs(k) : name, v]); } } return out.sort((a, b) => a[1] - b[1]); };
+/** one period's degrees over the range: a degree's name, with a mark for each period above or below
+ * @param {readonly DroneTuningRatio[]} steps @param {number} [period] @returns {DroneTuningRatio[]} */
+const carry = (steps, period = 2) => {
+  /** @type {DroneTuningRatio[]} */ const out = [];
+  for (let k = -4; k <= 5; ++k) {
+    const by = Math.pow(period, k);
+    for (const [name, r] of steps) {
+      const v = r * by;
+      if (v >= LOW - 1e-9 && v <= HIGH) out.push([k ? name + (k > 0 ? '+' : '−') + Math.abs(k) : name, v]);
+    }
+  }
+  return out.sort((a, b) => a[1] - b[1]);
+};
+/** @param {string} text @returns {DroneTuningRatio[]} */
 const ratios = text => text.split(' ').map(s => [s, value(s)]);
-/** a tuning's pitches from the way it is written (ui/spl/rooms/tunings.spl) */
+/** @typedef {{ name: string, readonly about: string, group: string, whole?: string, ratios?: string, pitches?: DroneTuningRatio[], cents?: number[], equal?: number, names?: string | string[], period?: number, tries: [string, string, string][] }} RawDroneTuning */
+/** a tuning's pitches from the way it is written (ui/spl/rooms/tunings.spl)
+ * @param {RawDroneTuning} o @returns {DroneTuningRatio[]} */
 const pitches = o => {
-  if (o.pitches) return o.pitches; if (o.whole) return ratios(o.whole);
+  if (o.pitches) return o.pitches;
+  if (o.whole) return ratios(o.whole);
   const names = o.names && (Array.isArray(o.names) ? o.names : o.names.split(' '));
   if (o.ratios) return carry(ratios(o.ratios), o.period);
-  if (o.equal) return carry(Array.from({ length: o.equal }, (_, i) => [names ? names[i] : i + '\\' + o.equal, cents(1200 * i / o.equal)]), o.period);
-  return carry(o.cents.map((c, i) => [names ? names[i] : Math.round(c) + 'ct', cents(c)]), o.period);
+  if (o.equal) {
+    const eq = o.equal;
+    return carry(Array.from({ length: eq }, (_, i) => [names ? (names[i] ?? String(i)) : i + '\\' + eq, cents(1200 * i / eq)]), o.period);
+  }
+  return carry((o.cents ?? []).map((c, i) => [names ? (names[i] ?? String(i)) : Math.round(c) + 'ct', cents(c)]), o.period);
 };
 
+/** @type {Record<string, RawDroneTuning>} */
 // <spl tunings> made by tools/content.mjs from ui/spl/rooms/tunings.spl: change it there
 const TUNINGS = {
   just: { name: 'JUST', get about() { return msg('tuning-about-just'); }, group: 'Whole-number ratios', whole: '1/4 1/2 3/4 7/8 1 16/15 9/8 6/5 5/4 4/3 45/32 3/2 8/5 5/3 7/4 15/8 2 9/4 5/2 3 7/2 4 5 6 7 8', tries: [['ROOT AND FIFTH', '1 3/2 1/2 2', 'The oldest drone there is'], ['MAJOR', '1 5/4 3/2 1/2', '4:5:6. Every note is a harmonic of one low note'], ['MINOR', '1 6/5 3/2 1/2', '10:12:15'], ['SEVENTH', '1 5/4 3/2 7/4', '4:5:6:7. The seventh sits still, 31 cents under the piano\'s']] },
@@ -45,14 +71,34 @@ const TUNINGS = {
   unisons: { name: 'NEAR UNISONS', get about() { return msg('tuning-about-unisons'); }, group: 'No octave', pitches: [['1/4−40', 0.24428999210856148], ['1/4−25', 0.2464157996600469], ['1/4−12', 0.24827312385925898], ['1/4−5', 0.2492790133336473], ['1/4−2', 0.24971135543450754], ['1/4', 0.25], ['1/4+2', 0.2502889782134559], ['1/4+5', 0.2507230719673418], ['1/4+12', 0.2517388875141797], ['1/4+25', 0.25363633373438094], ['1/4+40', 0.25584347299919374], ['1/2−40', 0.48857998421712295], ['1/2−25', 0.4928315993200938], ['1/2−12', 0.49654624771851796], ['1/2−5', 0.4985580266672946], ['1/2−2', 0.4994227108690151], ['1/2', 0.5], ['1/2+2', 0.5005779564269118], ['1/2+5', 0.5014461439346836], ['1/2+12', 0.5034777750283594], ['1/2+25', 0.5072726674687619], ['1/2+40', 0.5116869459983875], ['1−40', 0.9771599684342459], ['1−25', 0.9856631986401876], ['1−12', 0.9930924954370359], ['1−5', 0.9971160533345892], ['1−2', 0.9988454217380301], ['1', 1], ['1+2', 1.0011559128538237], ['1+5', 1.0028922878693671], ['1+12', 1.0069555500567189], ['1+25', 1.0145453349375237], ['1+40', 1.023373891996775], ['3/2−40', 1.4657399526513688], ['3/2−25', 1.4784947979602814], ['3/2−12', 1.4896387431555538], ['3/2−5', 1.4956740800018837], ['3/2−2', 1.4982681326070453], ['3/2', 1.5], ['3/2+2', 1.5017338692807356], ['3/2+5', 1.5043384318040507], ['3/2+12', 1.5104333250850783], ['3/2+25', 1.5218180024062855], ['3/2+40', 1.5350608379951625], ['2−40', 1.9543199368684918], ['2−25', 1.9713263972803752], ['2−12', 1.9861849908740719], ['2−5', 1.9942321066691784], ['2−2', 1.9976908434760603], ['2', 2], ['2+2', 2.0023118257076473], ['2+5', 2.0057845757387343], ['2+12', 2.0139111001134378], ['2+25', 2.0290906698750475], ['2+40', 2.04674778399355], ['3−40', 2.9314799053027376], ['3−25', 2.9569895959205628], ['3−12', 2.9792774863111076], ['3−5', 2.9913481600037675], ['3−2', 2.9965362652140906], ['3', 3], ['3+2', 3.003467738561471], ['3+5', 3.0086768636081014], ['3+12', 3.0208666501701567], ['3+25', 3.043636004812571], ['3+40', 3.070121675990325], ['4−40', 3.9086398737369836], ['4−25', 3.9426527945607504], ['4−12', 3.9723699817481437], ['4−5', 3.9884642133383568], ['4−2', 3.9953816869521206], ['4', 4], ['4+2', 4.004623651415295], ['4+5', 4.0115691514774685], ['4+12', 4.0278222002268755], ['4+25', 4.058181339750095], ['4+40', 4.0934955679871]], tries: [['SLOW', '1 1.00116 0.99885 1/2', 'A beat every few seconds'], ['CHORUS', '1 1.00696 0.99309 1.00289', ''], ['ROUGH', '1 1.0234 0.97716 1/2', 'Too fast to count']] },
 };
 // </spl>
-T.LIST = Object.entries(TUNINGS).map(([id, o]) => ({ id, name: o.name, group: o.group, get about() { return o.about; }, pitches: pitches(o), tries: o.tries.map(([name, r, says]) => ({ name, ratios: r.split(' ').map(value), about: says })) }));
-T.GROUPS = [...new Set(T.LIST.map(x => x.group))];
-for (const x of T.LIST) x.home = x.pitches.reduce((b, [, v], i) => (Math.abs(Math.log2(v)) < Math.abs(Math.log2(x.pitches[b][1])) ? i : b), 0);
-T.get = id => T.LIST.find(x => x.id === id) || T.LIST[0];
-/** the pitch of a tuning nearest a ratio */
-T.nearest = (tn, r) => { let best = 0, d = 9; tn.pitches.forEach(([, v], i) => { const x = Math.abs(Math.log2(v / r)); if (x < d - 1e-9) { d = x; best = i; } }); return best; };
-/** how far a ratio is from the piano's nearest key: { cents: from the root, key: semitones, off } */
-T.beside = r => { const c = 1200 * Math.log2(r), key = Math.round(c / 100); return { cents: c, key, off: c - key * 100 }; };
+/** @type {DroneTuning[]} */
+const LIST = Object.entries(TUNINGS).map(([id, o]) => {
+  const ps = pitches(o);
+  const home = ps.reduce((b, [, v], i) => {
+    const bv = ps[b]?.[1] ?? 1;
+    return Math.abs(Math.log2(v)) < Math.abs(Math.log2(bv)) ? i : b;
+  }, 0);
+  return {
+    id, name: o.name, group: o.group,
+    get about() { return o.about; },
+    pitches: ps,
+    tries: o.tries.map(([name, r, says]) => ({ name, ratios: r.split(' ').map(value), about: says })),
+    home,
+  };
+});
+const GROUPS = [...new Set(LIST.map(x => x.group))];
+const FIRST = LIST[0];
+if (!FIRST) throw new Error('No drone tunings defined');
+/** @type {S88DroneTuningsApi} */
+const T = {
+  LIST,
+  GROUPS,
+  get: id => LIST.find(x => x.id === id) || FIRST,
+  /** the pitch of a tuning nearest a ratio */
+  nearest: (tn, r) => { let best = 0, d = 9; tn.pitches.forEach(([, v], i) => { const x = Math.abs(Math.log2(v / r)); if (x < d - 1e-9) { d = x; best = i; } }); return best; },
+  /** how far a ratio is from the piano's nearest key: { cents: from the root, key: semitones, off } */
+  beside: r => { const c = 1200 * Math.log2(r), key = Math.round(c / 100); return { cents: c, key, off: c - key * 100 }; },
+};
 if (typeof module !== 'undefined' && module.exports) module.exports = T;
 root.S88DroneTunings = T;
 })(typeof window !== 'undefined' ? window : globalThis);

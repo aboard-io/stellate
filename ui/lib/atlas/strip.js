@@ -5,7 +5,7 @@ import * as Sheet from './sheet.js';
 import { drawer } from './src/draw/canvas.js';
 import { measurer } from './src/draw/measure.js';
 /** @typedef {{ id: string, name: string }} Item */
-/** @typedef {{ lines?: string[], spans?: number[][], classes?: string[], url?: string, sheet?: any }} Preview */
+/** @typedef {{ lines?: string[], spans?: ReadonlyArray<readonly [line: number, start: number, end: number, what: number]>, classes?: string[], url?: string, sheet?: Sheet.Sheet }} Preview */
 
 const W = 132, H = 74, AT_ONCE = 4;
 const INKS = /** @type {Record<string, string>} */ ({ keyword: '#7b2cbf', string: '#0b6b3a', comment: '#8a8980', number: '#a33d00', name: '#1846c7' });
@@ -17,13 +17,14 @@ const SHEET = /** @type {Record<string, string>} */ ({ ink: '#1c1e21', soft: '#5
  * of one picture @param {string[]} lines */
 function afterLicence(lines) {
   let i = 0;
-  while (i < lines.length && (!lines[i].trim() || /^\s*(#!|\/\/go:build|\/\/ \+build)/.test(lines[i]))) ++i;
-  const a = i, block = /^\s*(\/\*|<!--)/.test(lines[i] || ''), mark = /^\s*(\/\/|#|--|;)/.exec(lines[i] || '');
-  if (block) while (i < lines.length && !/\*\/|-->/.test(lines[i])) ++i;
-  else if (mark) while (i + 1 < lines.length && lines[i + 1].trimStart().startsWith(mark[1])) ++i;
+  const line = (/** @type {number} */ n) => lines[n] ?? '';
+  while (i < lines.length && (!line(i).trim() || /^\s*(#!|\/\/go:build|\/\/ \+build)/.test(line(i)))) ++i;
+  const a = i, block = /^\s*(\/\*|<!--)/.test(line(i)), mark = /^\s*(\/\/|#|--|;)/.exec(line(i))?.[1];
+  if (block) while (i < lines.length && !/\*\/|-->/.test(line(i))) ++i;
+  else if (mark) while (i + 1 < lines.length && line(i + 1).trimStart().startsWith(mark)) ++i;
   else return 0;
   if (!/copyright|licen[cs]e/i.test(lines.slice(a, i + 1).join(' '))) return 0;
-  for (++i; i < lines.length && !lines[i].trim();) ++i;
+  for (++i; i < lines.length && !line(i).trim();) ++i;
   return i < lines.length ? i : 0;
 }
 
@@ -55,13 +56,14 @@ function draw(cv, p) {
     const step = c.measureText('0').width, text = line.slice(0, 60).replace(/\t/g, '  ');
     c.fillStyle = '#2b2b28';
     c.fillText(head ? text.replace(/^#+\s*/, '') : text, 6, y);
-    if (!head) for (const s of (p.spans || []).filter(q => q[0] === i && q[1] < 60)) {
-      const ink = INKS[(p.classes || [])[s[3]]];
+    if (!head) for (const [on, from, to, what] of p.spans || []) {
+      if (on !== i || from >= 60) continue;
+      const ink = INKS[p.classes?.[what] ?? ''];
       if (!ink) continue;
       c.fillStyle = '#fff';
-      c.fillRect(6 + s[1] * step, y - size, (s[2] - s[1]) * step, size + 1.5);
+      c.fillRect(6 + from * step, y - size, (to - from) * step, size + 1.5);
       c.fillStyle = ink;
-      c.fillText(text.slice(s[1], s[2]), 6 + s[1] * step, y);
+      c.fillText(text.slice(from, to), 6 + from * step, y);
     }
     y += head ? 9 : 5.8;
   });
@@ -91,7 +93,7 @@ function create(o) {
     }
   };
   const seen = new IntersectionObserver(list => {
-    for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); queue.push(/** @type {HTMLElement} */ (e.target).dataset.id || ''); }
+    for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); queue.push(/** @type {HTMLElement} */ (e.target).dataset['id'] || ''); }
     next();
   }, { root: row, rootMargin: '0px 400px' });
 
@@ -106,9 +108,9 @@ function create(o) {
   };
   /** to the next one, or the one before. false: there is none @param {number} way */
   function step(way) {
-    const i = items.findIndex(q => q.id === at) + way;
-    if (i < 0 || i >= items.length) return false;
-    o.pick(items[i].id);
+    const i = items.findIndex(q => q.id === at) + way, to = i < 0 ? undefined : items[i];
+    if (!to) return false;
+    o.pick(to.id);
     return true;
   }
   const back = arrow('The one before', -1), on = arrow('The next one', 1);
@@ -141,7 +143,7 @@ function create(o) {
         const b = document.createElement('button'), face = document.createElement('span'), name = document.createElement('span');
         b.type = 'button';
         b.className = 'strip-card';
-        b.dataset.id = q.id;
+        b.dataset['id'] = q.id;
         b.title = q.name;
         face.className = 'strip-face';
         name.className = 'strip-name';

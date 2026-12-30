@@ -112,8 +112,8 @@ function cards(at, edge) {
   S().buses.forEach((b, i) => {
     const q = at.of('bus' + i), l = (b.inserts || []).map((x, slot) => ({ x, slot })).filter(e => busy(e.x));
     if (seen(q)) busBox(q, l.length).slots.forEach((box, j) => {
-      const foot = footOf(box.w, box.h), { x, slot } = l[j];
-      if (foot) out.push([`bus${i}.${slot}`, { ...box, y: box.y + box.h - foot, h: foot }, () => knobs({ g: i, slot }, x)]);
+      const foot = footOf(box.w, box.h), entry = l[j];
+      if (foot && entry) out.push([`bus${i}.${entry.slot}`, { ...box, y: box.y + box.h - foot, h: foot }, () => knobs({ g: i, slot: entry.slot }, entry.x)]);
     });
   });
   const whole = at.of('master');

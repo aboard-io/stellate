@@ -10,6 +10,8 @@ namespace tabletop {
 // the track sounds on the table itself, through the way in: its notes are what is played there, and are not struck here as well. (The page lays
 // something in the way in to say so: `spec`, ui/os/core/tabletop.js)
 inline bool sung(const World& w) {
+    // A stand has its own notes even when another track feeds the way in.
+    if (w.self >= 0 && (w.standing & some(w.self))) return false;
     for (int i = 0; i < w.things; ++i) if (w.put[i].kind && w.put[i].laid > 0 && std::strcmp(w.put[i].kind->id, "in") == 0) return true;
     return false;
 }

@@ -1,9 +1,11 @@
 // Reads general TOML files using the honest shared TOML reader when no closer kind fits. MIT
 import { parseToml } from '../shared/toml.mjs';
-import { clean, clip, count } from '../shared/util.mjs';
+import { clean, clip, count, isList, isNames } from '../shared/util.mjs';
+
+/** @import { Branch, Data, Fact, Fields, Part, Read } from '../shared/util.mjs' */
 
 /** Format a scalar TOML value cleanly.
- * @param {any} v
+ * @param {Data | undefined} v
  * @returns {string} */
 function scalarText(v) {
   if (v === null || v === undefined) return '';
@@ -13,22 +15,18 @@ function scalarText(v) {
   return '';
 }
 
-/** @param {any} v @returns {boolean} */
-function isObj(v) {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-}
-
 /** Append nested TOML keys to a tree array.
- * @param {any} obj
+ * @param {Data} obj
  * @param {number} depth
- * @param {Array<[number, string, string?]>} out */
+ * @param {Branch[]} out */
 function toTree(obj, depth, out) {
   if (depth > 6 || out.length >= 350) return;
-  if (Array.isArray(obj)) {
+  if (isList(obj)) {
     obj.forEach((item, idx) => {
       if (out.length >= 350) return;
-      if (isObj(item)) {
-        const label = typeof item.name === 'string' ? item.name : `Item ${idx + 1}`;
+      if (isNames(item)) {
+        const called = item['name'];
+        const label = typeof called === 'string' ? called : `Item ${idx + 1}`;
         out.push([depth, clip(label, 60)]);
         toTree(item, depth + 1, out);
       } else {
@@ -38,20 +36,20 @@ function toTree(obj, depth, out) {
     });
     return;
   }
-  if (!isObj(obj)) return;
+  if (!isNames(obj)) return;
   for (const [k, v] of Object.entries(obj)) {
     if (out.length >= 350) return;
     const key = clean(k);
     if (!key) continue;
-    if (Array.isArray(v)) {
+    if (isList(v)) {
       if (!v.length) continue;
-      if (v.every(x => !isObj(x) && !Array.isArray(x)) && v.length <= 5) {
+      if (v.every(x => !isNames(x) && !isList(x)) && v.length <= 5) {
         out.push([depth, key, clip(v.map(scalarText).filter(Boolean).join(', '), 70)]);
       } else {
         out.push([depth, key, count(v.length, 'item')]);
         toTree(v, depth + 1, out);
       }
-    } else if (isObj(v)) {
+    } else if (isNames(v)) {
       const keys = Object.keys(v);
       if (!keys.length) continue;
       out.push([depth, key, count(keys.length, 'field')]);
@@ -65,23 +63,23 @@ function toTree(obj, depth, out) {
 
 /** Render one top-level TOML table or array-of-tables as a sheet part.
  * @param {string} key
- * @param {any} val
- * @returns {any} */
+ * @param {Data} val
+ * @returns {Part | null} */
 function sectionPart(key, val) {
   const title = clean(key);
   if (!title) return null;
-  if (Array.isArray(val)) {
+  if (isList(val)) {
     if (!val.length) return null;
-    if (val.every(x => !isObj(x) && !Array.isArray(x))) {
+    if (val.every(x => !isNames(x) && !isList(x))) {
       const items = val.map(scalarText).filter(Boolean);
       return items.length ? { name: title, list: items } : null;
     }
-    if (val.every(isObj)) {
+    if (val.every(isNames)) {
       /** @type {string[]} */
       const cols = [];
       for (const item of val) {
         for (const k of Object.keys(item)) {
-          if (!cols.includes(k) && !isObj(item[k]) && !Array.isArray(item[k])) cols.push(k);
+          if (!cols.includes(k) && !isNames(item[k]) && !isList(item[k])) cols.push(k);
         }
       }
       if (cols.length >= 1 && cols.length <= 6) {
@@ -91,15 +89,15 @@ function sectionPart(key, val) {
         }
       }
     }
-    /** @type {Array<[number, string, string?]>} */
+    /** @type {Branch[]} */
     const tree = [];
     toTree(val, 0, tree);
     return tree.length ? { name: title, tree } : null;
   }
-  if (isObj(val)) {
+  if (isNames(val)) {
     const entries = Object.entries(val);
     if (!entries.length) return null;
-    const flat = entries.every(([, v]) => !isObj(v) && !Array.isArray(v));
+    const flat = entries.every(([, v]) => !isNames(v) && !isList(v));
     if (flat) {
       /** @type {Array<[string, string]>} */
       const rows = entries
@@ -107,7 +105,7 @@ function sectionPart(key, val) {
         .filter(([k, v]) => k && v);
       return rows.length ? { name: title, facts: rows } : null;
     }
-    /** @type {Array<[number, string, string?]>} */
+    /** @type {Branch[]} */
     const tree = [];
     toTree(val, 0, tree);
     return tree.length ? { name: title, tree } : null;
@@ -115,8 +113,9 @@ function sectionPart(key, val) {
   return null;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
+  /** @type {Fields<'title' | 'name' | 'description'> | null} */
   const doc = parseToml(text);
   if (!doc) return null;
   const entries = Object.entries(doc);
@@ -126,17 +125,17 @@ export function read({ text, name }) {
     : typeof doc.name === 'string' && clean(doc.name) ? clean(doc.name) : name;
   const about = typeof doc.description === 'string' ? clean(doc.description) : '';
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   /** @type {Array<[string, string]>} */
   const extra = [];
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
 
   for (const [k, v] of entries) {
     if ((k === 'title' || k === 'name') && title === clean(String(v))) continue;
     if (k === 'description' && about) continue;
-    if (isObj(v) || Array.isArray(v)) {
+    if (isNames(v) || isList(v)) {
       const p = sectionPart(k, v);
       if (p) parts.push(p);
     } else {

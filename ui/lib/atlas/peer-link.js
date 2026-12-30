@@ -21,45 +21,84 @@
 // other on this machine and this network only.
 // MIT
 import * as Peers from './peers.js';
-/** the page, or what stands for one in a test */
-const page = /** @type {any} */ (globalThis);
+/** the page, or what stands for one in a test
+ * @type {{ RTCPeerConnection?: typeof RTCPeerConnection, crypto?: Crypto, navigator?: { locks?: LockManager },
+ *   document?: Document, addEventListener?: typeof addEventListener, removeEventListener?: typeof removeEventListener }} */
+const page = globalThis;
 
+/** @template T @typedef {import('./peers.js').Raw<T>} Raw */
+/** @typedef {import('./peers.js').PeerOp} PeerOp */
+/** @typedef {import('./peers.js').PeerEvent} PeerEvent */
+/** @typedef {import('./peers.js').PeerEffect} PeerEffect */
+/** @template {PeerEffect['type']} T @typedef {Extract<PeerEffect, { type: T }>} Do */
 /** @typedef {{
- *   kind: 'create' | 'edit' | 'delete' | 'resolve' | 'reopen',
+ *   kind: import('./peers.js').OpKind,
  *   target?: string,
  *   place?: string,
  *   text?: string
  * }} Change */
 /** @typedef {{ id: string, messageId: string, author: string, who: string, place: string | null,
  *   text: string, resolved: boolean, deleted: boolean, kept: boolean, refused: boolean }} Item */
+/** What a tab keeps: its name, its key, and what the machine said is to be kept. (One with no snapshot has written nothing.)
+ * @typedef {{ me: string, gone?: false, key: string, keys: CryptoKeyPair, snapshot?: import('./peers.js').PeerSnapshot }} Kept */
 /** @typedef {{
- *   load: (at: string) => Promise<any[]>,
- *   save: (at: string, record: any) => Promise<void>
+ *   load: (at: string) => Promise<Kept[]>,
+ *   save: (at: string, record: Kept | { me: string, gone: true }) => Promise<void>
  * }} LinkStore */
 /** Voice and screens on the same lines (talk.js). `open` has what sound and picture are sent by on one line,
  * `heard` a few words the other said of theirs, and `gone` that the line is down.
  * @typedef {{
- *   open: (peer: string, line: { audio: any, video: any, say: (msg: any) => void }) => void,
- *   heard: (peer: string, msg: any) => void,
+ *   open: (peer: string, line: { audio: RTCRtpTransceiver, video: RTCRtpTransceiver, say: (msg: Said) => void }) => void,
+ *   heard: (peer: string, msg: Raw<Said>) => void,
  *   gone: (peer: string) => void
  * }} LinkMedia */
+/** What a tab says of its own sound and picture, and whether it wants the other's.
+ * @typedef {{ mic: 'off' | 'on' | 'muted', screen: boolean, hear: boolean }} Said */
+/** A tab, as the server tells of it. @typedef {{ peer: string, who: string, role: string, key: string }} Told */
+/** What goes to the server (tools/atlas/signals.mjs).
+ * @typedef {{ type: 'rtc.join', room_id: string, peer: string, key: string, most: number | undefined }
+ *   | { type: 'rtc.leave' } | { type: 'rtc.offer' | 'rtc.answer', to: string, epoch: number, boot: number, sdp: string }
+ *   | { type: 'rtc.ice', to: string, epoch: number, offerer: boolean, candidate: RTCIceCandidateInit }
+ *   | { type: 'op.push', op: PeerOp } | { type: 'op.sync', req_id: 'mine' | 'theirs', ids: string[] }
+ *   | { type: 'presence', view: unknown, locked: string | undefined, point: unknown }} LinkWord */
+/** What the server says of its own, or passes on of another's and has looked at. Not what a change is: that is checked here.
+ * @typedef {{ type: 'hello', who?: string, role: string, people?: { id: string }[], ice?: RTCIceServer[] }
+ *   | { type: 'state', state: string }
+ *   | { type: 'rtc.peers', room_id: string, peers: Told[], keys?: Record<string, { key: string, role: string }> }
+ *   | { type: 'rtc.joined' } & Told | { type: 'rtc.left', peer: string, reason: string }
+ *   | { type: 'rtc.offer' | 'rtc.answer', from: string, epoch: number, boot: number, sdp: string }
+ *   | { type: 'rtc.ice', from: string, epoch: number, offerer: boolean, candidate: RTCIceCandidateInit }
+ *   | { type: 'op.ack', id: string } | { type: 'op.nack', id: string, reason: string, retryable?: boolean }
+ *   | { type: 'op.have', ids: string[], req_id?: string } | { type: 'op.from', from: string, op: unknown }
+ *   | { type: 'error', status: number, about?: string, req_id?: string }
+ *   | { type: 'people', data?: { action?: string, id?: string } }} ServerWord */
+/** The line to one peer. sure: for changes, loose: for where one is, side: for a few words on sound and picture.
+ * local: this side's description. early: candidates that came before the other's.
+ * @typedef {{ peer: string, connId: number, epoch: number, offerer: boolean, pc: RTCPeerConnection, sure: RTCDataChannel,
+ *   loose: RTCDataChannel, side: RTCDataChannel | null, audio: RTCRtpTransceiver | null, video: RTCRtpTransceiver | null,
+ *   heard: boolean, local: Promise<string>, remote: boolean, early: RTCIceCandidateInit[], opened: boolean, down: boolean,
+ *   out: Promise<void>, going: number, frames: number, since: number, answering?: boolean, quiet?: boolean }} Line */
+/** How it stands. saved: a page that closes now loses nothing.
+ * @typedef {{ me: string, room: string, server: boolean, mode: 'mesh' | 'server', members: string[], open: string[], owed: number,
+ *   saved: boolean }} LinkStatus */
+/** Where another is, by tab.
+ * @typedef {{ peer: string, who: string, view: unknown, locked: string | undefined, point: unknown }} Other */
 /** @typedef {{
- *   send: (msg: any) => any,
+ *   send: (msg: LinkWord) => unknown,
  *   room?: string,
  *   change?: () => void,
  *   here?: () => void,
- *   state?: (s: any) => void,
- *   refused?: (why: { id?: string, reason: string, kind?: string, target?: string, place?: string,
- *     text?: string }) => void,
- *   missed?: (what: { reasons: string[], server: boolean }) => void,
- *   iceServers?: any[],
+ *   state?: ((s: LinkStatus & { what: string }) => void) | undefined,
+ *   refused?: ((why: { id: string | undefined, reason: string } & { [K in keyof Change]?: Change[K] | undefined }) => void) | undefined,
+ *   missed?: ((what: { reasons: string[], server: boolean }) => void) | undefined,
+ *   iceServers?: RTCIceServer[],
  *   store?: LinkStore,
- *   limits?: any,
+ *   limits?: import('./peers.js').PeerLimits | undefined,
  *   most?: number,
  *   media?: LinkMedia,
  *   openMs?: number,
- *   peers?: any,
- *   RTCPeerConnection?: any
+ *   peers?: typeof Peers,
+ *   RTCPeerConnection?: typeof RTCPeerConnection
  * }} LinkOpts */
 
 const KEY = { name: 'ECDSA', namedCurve: 'P-256' };
@@ -83,7 +122,7 @@ const FRESH_AFTER_OPS = 500;
 
 const utf8 = new TextEncoder();
 const bytesOf = (/** @type {string} */ s) => utf8.encode(s).length;
-const subtle = () => /** @type {SubtleCrypto} */ (page.crypto.subtle);
+const subtle = () => /** @type {Crypto} */ (page.crypto).subtle;
 
 /** @param {ArrayBuffer | Uint8Array} buf */
 function toText64(buf) {
@@ -130,7 +169,7 @@ function browserStore() {
     });
     return opened;
   };
-  /** @param {IDBTransactionMode} mode @param {(s: IDBObjectStore) => IDBRequest} ask */
+  /** @template T @param {IDBTransactionMode} mode @param {(s: IDBObjectStore) => IDBRequest<T>} ask @returns {Promise<T>} */
   const run = async (mode, ask) => {
     const t = (await db()).transaction('me', mode);
     const q = ask(t.objectStore('me'));
@@ -143,11 +182,11 @@ function browserStore() {
   return {
     load: async at => {
       const mine = IDBKeyRange.bound(at + '|', at + '|\uffff');
-      return /** @type {any} */ (await run('readonly', s => s.getAll(mine)));
+      return run('readonly', s => /** @type {IDBRequest<Kept[]>} */ (s.getAll(mine)));
     },
     save: async (at, record) => {
       const name = at + '|' + record.me;
-      await run('readwrite', s => (record.gone ? s.delete(name) : s.put(record, name)));
+      await run('readwrite', s => /** @type {IDBRequest<unknown>} */ (record.gone ? s.delete(name) : s.put(record, name)));
     },
   };
 }
@@ -164,12 +203,12 @@ function hold(name) {
     return Promise.resolve(null);
   }
   return new Promise(ok => {
-    locks.request('atlas-peer:' + name, { ifAvailable: true }, (/** @type {any} */ got) => {
+    locks.request('atlas-peer:' + name, { ifAvailable: true }, got => {
       if (!got) {
         ok(null);
         return undefined;
       }
-      return new Promise(let_go => ok(() => let_go(undefined)));
+      return new Promise((/** @type {(v: undefined) => void} */ let_go) => ok(() => let_go(undefined)));
     }).catch(() => ok(null));
   });
 }
@@ -190,43 +229,43 @@ function create(opts) {
     }
   };
 
-  /** @type {any} */ let machine = null;
+  /** @type {import('./peers.js').Machine | null} */ let machine = null;
   let me = '';
   let myKey = '';
-  /** @type {any} */ let myKeys = null;
+  /** @type {CryptoKeyPair | null} */ let myKeys = null;
   /** @type {(() => void) | null} */ let letGo = null;
   let at = '';
   let role = 'guest';
   let joined = false;
   let closed = false;
-  /** @type {Promise<any> | null} */ let starting = null;
+  /** @type {Promise<void> | null} */ let starting = null;
 
   /** @type {Map<string, string>} peer to key, as the server said */
   const keys = new Map();
   /** @type {Map<string, string>} */ const roles = new Map();
-  /** @type {Map<string, any>} the line to each peer that there is or is about to be */
+  /** @type {Map<string, Line>} the line to each peer that there is or is about to be */
   const lines = new Map();
   /** @type {Map<string, Map<number, string>>} descriptions heard, by peer and epoch */
   const heard = new Map();
-  /** @type {Map<string, any>} */ const timers = new Map();
+  /** @type {Map<string, ReturnType<typeof setTimeout>>} */ const timers = new Map();
   /** @type {Map<string, number>} */ const fails = new Map();
   /** @type {Set<string>} peers the server lost sight of and this page did not: their lines stay */
   const outOfSight = new Set();
   /** @type {Set<string>} changes the server is not known to have */ const unkept = new Set();
   /** @type {Map<string, string>} change to the hash of what it said: heard again, it is not checked again */
   const seen = new Map();
-  /** @type {Map<string, any>} changes on their way to the server, first made first */
+  /** @type {Map<string, PeerOp>} changes on their way to the server, first made first */
   const outbox = new Map();
   let pushing = '';
   /** @type {{ left: string[], have: string[] } | null} asking the server which of this tab's own it has */
   let asking = null;
-  /** @type {any} what the page asked for, or what the server just answered about */ let about = null;
+  /** @type {Change | null} what the page asked for, or what the server just answered about */ let about = null;
   /** @type {Set<string>} why something others wrote is not here */ const lacking = new Set();
   let unsaved = false;
   /** What the signature of the change now given to the machine was found good for. */
   let passing = '';
-  /** @type {Map<string, any>} */ const imported = new Map();
-  /** @type {Promise<any>} */ let inbox = Promise.resolve();
+  /** @type {Map<string, CryptoKey>} */ const imported = new Map();
+  /** @type {Promise<void>} */ let inbox = Promise.resolve();
   let waiting = 0;
 
   const later = (/** @type {string} */ key, /** @type {number} */ ms, /** @type {() => void} */ fn) => {
@@ -240,16 +279,16 @@ function create(opts) {
   /** The one kept record this tab may be, or a new one. @param {string} who */
   async function begin(who) {
     at = who + '|' + room;
-    /** @type {any[]} */ let records = [];
+    /** @type {Kept[]} */ let records = [];
     try {
       records = await store.load(at);
     } catch (err) {
       console.warn('peer-link: nothing kept here', err);
     }
     // (first one with something the server does not have yet)
-    const owes = (/** @type {any} */ r) => ((r.snapshot && r.snapshot.pendingServer) || []).length;
+    const owes = (/** @type {Kept} */ r) => ((r.snapshot && r.snapshot.pendingServer) || []).length;
     records.sort((a, b) => owes(b) - owes(a));
-    /** @type {any} */ let found = null;
+    /** @type {Kept | null} */ let found = null;
     for (let turn = 0; turn < 2 && !found; ++turn) {
       for (const r of records) {
         letGo = await hold(at + '|' + r.me);
@@ -294,7 +333,7 @@ function create(opts) {
       // one of theirs is checked before the machine sees it)
       sign: () => '',
       // (the machine asks of its own copy, cut to what is signed: so what was checked is compared, not which)
-      verify: (/** @type {any} */ op) => passing !== '' && P.canonicalOpBody(op) === passing,
+      verify: op => passing !== '' && P.canonicalOpBody(op) === passing,
       can,
       // (it is written whole here, once for all that happens in a turn: `delta` is for one who keeps a log)
       snapshots: false,
@@ -325,8 +364,16 @@ function create(opts) {
     return r === 'owner' || (r === 'editor' && (verb === 'resolve' || verb === 'reopen'));
   }
 
-  /** @type {Promise<any> | null} */ let saving = null;
-  /** @type {Promise<any> | null} */ let saveNext = null;
+  /** The machine and its keys, once `begin` has made them. */
+  const made = () => {
+    if (!machine || !myKeys) {
+      throw new Error('peer-link: it has not begun');
+    }
+    return { machine, keys: myKeys };
+  };
+
+  /** @type {Promise<void> | null} */ let saving = null;
+  /** @type {Promise<void> | null} */ let saveNext = null;
   /** Write down what is known, one write at a time; the promise is of one that began after this was asked. */
   function save() {
     if (saveNext) {
@@ -336,12 +383,13 @@ function create(opts) {
       // (always a turn later, so that what happens in one turn is one write)
       await saving;
       saveNext = null;
-      saving = store.save(at, { me, key: myKey, keys: myKeys, snapshot: machine.snapshot() }).then(() => {
+      const { machine: one, keys: pair } = made();
+      saving = store.save(at, { me, key: myKey, keys: pair, snapshot: one.snapshot() }).then(() => {
         if (unsaved) {
           unsaved = false;
           say('saved');
         }
-      }, err => {
+      }, (/** @type {unknown} */ err) => {
         // (a full disk, a private window. The page goes on, and says so: closed now, it takes with it what
         // the server does not have)
         console.warn('peer-link: not kept', err);
@@ -359,18 +407,18 @@ function create(opts) {
 
   // ---------------------------------------------------------------- signatures
 
-  const signed = (/** @type {any} */ op) => utf8.encode('atlas-op\n' + room + '\n' + P.canonicalOpBody(op));
+  const signed = (/** @type {Raw<PeerOp>} */ op) => utf8.encode('atlas-op\n' + room + '\n' + P.canonicalOpBody(op));
 
-  async function sign(/** @type {any} */ op) {
+  async function sign(/** @type {PeerOp} */ op) {
     if (op.author !== me || op.sig) {
       return op;
     }
-    return { ...op, sig: toText64(await subtle().sign(SIGN, myKeys.privateKey, signed(op))) };
+    return { ...op, sig: toText64(await subtle().sign(SIGN, made().keys.privateKey, signed(op))) };
   }
 
   /** Whether its author signed it; null when the server has not said what their key is. */
-  async function isTheirs(/** @type {any} */ op) {
-    const key = op.author === me ? myKey : keys.get(op.author);
+  async function isTheirs(/** @type {Raw<PeerOp>} */ op, /** @type {string} */ sig) {
+    const key = op.author === me ? myKey : typeof op.author === 'string' && keys.get(op.author);
     if (!key) {
       return null;
     }
@@ -383,7 +431,7 @@ function create(opts) {
         }
         imported.set(key, k);
       }
-      return await subtle().verify(SIGN, k, fromText64(op.sig), signed(op));
+      return await subtle().verify(SIGN, k, fromText64(sig), signed(op));
     } catch {
       return false;
     }
@@ -392,7 +440,7 @@ function create(opts) {
   // ---------------------------------------------------------------- the machine
 
   /** This page's own change will not be kept: whoever wrote it is told, and has the words back. */
-  function refuse(/** @type {string | undefined} */ id, /** @type {string} */ reason, /** @type {any} */ op) {
+  function refuse(/** @type {string | undefined} */ id, /** @type {string} */ reason, /** @type {Change | null} */ op) {
     if (opts.refused) {
       const { kind, target, place, text } = op || {};
       opts.refused({ id, reason, kind, target, place, text });
@@ -427,7 +475,7 @@ function create(opts) {
     moved = false;
   };
 
-  /** One event in, and what it says to do. @param {any} e */
+  /** One event in, and what it says to do. @param {PeerEvent} e @returns {PeerEffect[]} */
   function run(e) {
     if (closed || !machine) {
       return [];
@@ -437,7 +485,7 @@ function create(opts) {
       act(f);
     }
     if (e.type === 'dc.msg' || e.type === 'server.msg' || e.type === 'op.local' || e.type === 'peer.left') {
-      const { kind } = e.payload || {};
+      const { kind } = /** @type {{ kind?: unknown }} */ ('payload' in e && e.payload || {});
       changed = changed || !kind || kind === 'op';
       moved = moved || !kind || kind === 'presence';
       if (changed || moved) {
@@ -447,7 +495,7 @@ function create(opts) {
     return fx;
   }
 
-  /** @param {any} f */
+  /** @param {PeerEffect} f */
   function act(f) {
     switch (f.type) {
       case 'rtc.createOffer': dial(f.peer, f.connId, f.epoch, true); break;
@@ -488,7 +536,7 @@ function create(opts) {
 
   // ---------------------------------------------------------------- lines
 
-  /** Take a line down with no word to the machine. @param {any} line */
+  /** Take a line down with no word to the machine. @param {Line | undefined} line */
   function drop(line) {
     if (!line || line.down) {
       return;
@@ -510,7 +558,7 @@ function create(opts) {
     }
   }
 
-  /** A line that broke, or never came: tell the machine, which tries again. @param {any} line */
+  /** A line that broke, or never came: tell the machine, which tries again. @param {Line} line */
   function lost(line) {
     if (line.down || closed) {
       return;
@@ -537,8 +585,8 @@ function create(opts) {
   function dial(peer, connId, epoch, offerer) {
     drop(lines.get(peer));
     never('again:' + peer);
-    const pc = new Rtc({ iceServers: opts.iceServers || [] });
-    /** @type {any} */
+    const pc = new (/** @type {typeof RTCPeerConnection} */ (Rtc))({ iceServers: opts.iceServers || [] });
+    /** @type {Line} */
     const line = {
       peer,
       connId,
@@ -553,7 +601,7 @@ function create(opts) {
       audio: null,
       video: null,
       heard: false,
-      local: null,
+      local: Promise.resolve(''),
       remote: false,
       early: [],
       opened: false,
@@ -574,18 +622,18 @@ function create(opts) {
       say('open');
     };
     line.sure.onclose = () => lost(line);
-    line.sure.onmessage = (/** @type {any} */ e) => frame(line, e.data);
-    line.loose.onmessage = (/** @type {any} */ e) => frame(line, e.data);
+    line.sure.onmessage = (/** @type {{ data: unknown }} */ e) => frame(line, e.data);
+    line.loose.onmessage = (/** @type {{ data: unknown }} */ e) => frame(line, e.data);
     if (line.side) {
       line.side.onopen = () => mediaOpen(line);
-      line.side.onmessage = (/** @type {any} */ e) => mediaWord(line, e.data);
+      line.side.onmessage = (/** @type {{ data: unknown }} */ e) => mediaWord(line, e.data);
     }
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'failed') {
         lost(line);
       }
     };
-    pc.onicecandidate = (/** @type {any} */ e) => {
+    pc.onicecandidate = e => {
       const c = e.candidate;
       if (!c || !c.candidate) {
         return;
@@ -619,9 +667,9 @@ function create(opts) {
         }
         await pc.setLocalDescription(await pc.createAnswer());
       }
-      return pc.localDescription.sdp;
+      return /** @type {RTCSessionDescription} */ (pc.localDescription).sdp;
     })();
-    line.local.catch((/** @type {any} */ err) => {
+    line.local.catch((/** @type {unknown} */ err) => {
       if (!line.down) {
         console.warn('peer-link:', String(err));
         lost(line);
@@ -631,9 +679,9 @@ function create(opts) {
     later('open:' + peer, openMs, () => { if (!line.opened) lost(line); });
   }
 
-  /** @param {any} line @param {'offer' | 'answer'} type */
+  /** @param {Line} line @param {'offer' | 'answer'} type */
   async function remote(line, type) {
-    const sdp = (heard.get(type + ' ' + line.peer) || new Map()).get(line.epoch);
+    const sdp = heard.get(type + ' ' + line.peer)?.get(line.epoch);
     if (!sdp) {
       throw new Error('no ' + type + ' for ' + line.epoch);
     }
@@ -644,27 +692,27 @@ function create(opts) {
     }
   }
 
-  /** The one called uses the places in the offer: the first for sound, the first for a picture. @param {any} line */
+  /** The one called uses the places in the offer: the first for sound, the first for a picture. @param {Line} line */
   function takePlaces(line) {
     for (const t of line.pc.getTransceivers()) {
       const { kind } = t.receiver.track;
-      const more = kind !== 'audio' && kind !== 'video' || line[kind];
+      const free = (kind === 'audio' || kind === 'video') && !line[kind] ? kind : null;
       // (more than were agreed on is from no page of ours, and nothing is taken from it)
-      t.direction = more ? 'inactive' : 'sendrecv';
-      if (!more) {
-        line[kind] = t;
+      t.direction = free ? 'sendrecv' : 'inactive';
+      if (free) {
+        line[free] = t;
       }
     }
   }
 
-  /** @param {any} line */
+  /** @param {Line} line */
   function mediaOpen(line) {
-    if (line.down || !opts.media || !line.audio || !line.video) {
+    const { audio, video, side } = line;
+    if (line.down || !opts.media || !audio || !video || !side) {
       return;
     }
     line.heard = true;
-    const { audio, video, side } = line;
-    const tell = (/** @type {any} */ msg) => {
+    const tell = (/** @type {Said} */ msg) => {
       if (!line.down && side.readyState === 'open') {
         side.send(JSON.stringify(msg));
       }
@@ -672,12 +720,12 @@ function create(opts) {
     opts.media.open(line.peer, { audio, video, say: tell });
   }
 
-  /** What the other says of its sound and picture: a few words, counted with all else. @param {any} line @param {any} data */
+  /** What the other says of its sound and picture: a few words, counted with all else. @param {Line} line @param {unknown} data */
   function mediaWord(line, data) {
-    if (tooMuch(line, data) || data.length > MAX_MEDIA_BYTES || !line.heard || !opts.media) {
+    if (tooMuch(line, data) || typeof data !== 'string' || data.length > MAX_MEDIA_BYTES || !line.heard || !opts.media) {
       return;
     }
-    /** @type {any} */ let msg = null;
+    /** @type {unknown} */ let msg = null;
     try {
       msg = JSON.parse(data);
     } catch { /* it is nothing then */ }
@@ -686,14 +734,14 @@ function create(opts) {
     }
   }
 
-  /** @param {any} f */
+  /** @param {Do<'rtc.setRemoteAnswer'>} f */
   function answered(f) {
     const line = lines.get(f.peer);
     if (!line || line.connId !== f.connId || line.remote || line.answering) {
       return;
     }
     line.answering = true;
-    line.local.then(() => remote(line, 'answer')).catch((/** @type {any} */ err) => {
+    line.local.then(() => remote(line, 'answer')).catch((/** @type {unknown} */ err) => {
       if (!line.down) {
         console.warn('peer-link:', String(err));
         lost(line);
@@ -701,7 +749,7 @@ function create(opts) {
     });
   }
 
-  /** @param {string} peer @param {any} c */
+  /** @param {string} peer @param {import('./peers.js').Ice} c */
   function candidate(peer, c) {
     const line = lines.get(peer);
     // (it belongs to one offer, and both sides count their own)
@@ -718,7 +766,7 @@ function create(opts) {
   /**
    * The machine says that an offer or an answer goes; what is in it is the browser's.
    * @param {string} to
-   * @param {any} msg
+   * @param {import('./peers.js').Signal} msg
    */
   function signal(to, msg) {
     const line = lines.get(to);
@@ -726,14 +774,14 @@ function create(opts) {
     if (!line || line.epoch !== msg.epoch || line.offerer !== (type === 'rtc.offer')) {
       return;
     }
-    line.local.then((/** @type {string} */ sdp) => {
+    line.local.then(sdp => {
       if (!line.down) {
         opts.send({ type, to, epoch: msg.epoch, boot: msg.bootEpoch, sdp });
       }
     }, () => {});
   }
 
-  /** @param {any} line @param {any} f */
+  /** @param {Line | undefined} line @param {Do<'dc.send'>} f */
   function give(line, f) {
     if (!line || line.connId !== f.connId) {
       return;
@@ -751,7 +799,7 @@ function create(opts) {
       if (!line.down && ch.readyState === 'open' && (f.reliable || ch.bufferedAmount < 16384)) {
         ch.send(JSON.stringify(payload));
       }
-    }).catch((/** @type {any} */ err) => {
+    }).catch((/** @type {unknown} */ err) => {
       console.warn('peer-link:', String(err));
       lost(line);
     }).then(() => {
@@ -760,7 +808,7 @@ function create(opts) {
     });
   }
 
-  /** @param {any} line */
+  /** @param {Line} line */
   function drained(line) {
     if (line.down || line.going || line.sure.bufferedAmount > LOW_WATER) {
       return;
@@ -795,7 +843,7 @@ function create(opts) {
     });
   }
 
-  /** Whether it is more than a line may bring; then the line is dropped. @param {any} line @param {any} data */
+  /** Whether it is more than a line may bring; then the line is dropped. @param {Line} line @param {unknown} data */
   function tooMuch(line, data) {
     const now = Date.now();
     line.quiet = false;
@@ -814,20 +862,21 @@ function create(opts) {
     return false;
   }
 
-  /** Something came on a line. @param {any} line @param {any} data */
+  /** Something came on a line. @param {Line} line @param {unknown} data */
   function frame(line, data) {
-    if (tooMuch(line, data)) {
+    if (tooMuch(line, data) || typeof data !== 'string') {
       return;
     }
-    /** @type {any} */ let msg;
+    /** @type {unknown} */ let got;
     try {
-      msg = JSON.parse(data);
+      got = JSON.parse(data);
     } catch {
       return;
     }
-    if (!msg || typeof msg !== 'object') {
+    if (!got || typeof got !== 'object') {
       return;
     }
+    /** @type {{ kind?: unknown, op?: unknown }} */ const msg = got;
     if (msg.kind === 'op') {
       take(msg.op, line.peer, 'dc.msg');
     } else if (msg.kind !== 'presence' || data.length <= MAX_HERE_BYTES) {
@@ -838,11 +887,13 @@ function create(opts) {
 
   /**
    * Check whose a change is, in the order they came, and give it to the machine, which checks all the rest.
-   * @param {any} raw
+   * @param {unknown} given
    * @param {string} from
-   * @param {string} type
+   * @param {'dc.msg' | 'server.msg'} type
    */
-  function take(raw, from, type) {
+  function take(given, from, type) {
+    // (what is no object at all throws below)
+    const raw = /** @type {Raw<PeerOp>} */ (given);
     let body = '';
     let hash = '';
     try {
@@ -852,7 +903,8 @@ function create(opts) {
       return;
     }
     // (the machine does not know that a line and a signature are for one room)
-    if (typeof raw.id !== 'string' || typeof raw.sig !== 'string' || (raw.room || room) !== room) {
+    const { id, sig } = raw;
+    if (typeof id !== 'string' || typeof sig !== 'string' || (raw.room || room) !== room) {
       return;
     }
     ++waiting;
@@ -860,9 +912,9 @@ function create(opts) {
       if (closed) {
         return;
       }
-      const again = seen.get(raw.id) === hash;
+      const again = seen.get(id) === hash;
       if (!again) {
-        const theirs = await isTheirs(raw);
+        const theirs = await isTheirs(raw, sig);
         if (theirs === null) {
           lack('unvouched');
         }
@@ -871,40 +923,40 @@ function create(opts) {
         }
       }
       if (type === 'server.msg') {
-        unkept.delete(raw.id);
+        unkept.delete(id);
       }
       if (again) {
         changed = true;
         later('tell', 0, tell);
         return;
       }
-      const before = seen.has(raw.id) || raw.author === me
-        ? machine.snapshot().ops.find((/** @type {any} */ op) => op.id === raw.id) : null;
+      const before = seen.has(id) || raw.author === me
+        ? made().machine.snapshot().ops.find(op => op.id === id) : null;
       passing = body;
       const fx = run({ type, from, payload: { kind: 'op', op: raw } });
       passing = '';
-      const clash = fx.find((/** @type {any} */ f) => f.type === 'op.conflict');
+      const clash = fx.find(f => f.type === 'op.conflict');
       if (clash) {
         // (two changes of one name. Every page shows the same one of them; whoever wrote the other is told)
         if (raw.author === me) {
-          refuse(raw.id, 'conflict', clash.winner === 'incoming' ? before : raw);
+          refuse(id, 'conflict', clash.winner === 'incoming' ? before ?? null : /** @type {PeerOp} */ (raw));
         }
         say('conflict');
       }
-      const out = fx.some((/** @type {any} */ f) => f.type === 'op.forged'
-        || (f.type === 'ops.full' && f.id === raw.id));
+      const out = fx.some(f => f.type === 'op.forged'
+        || (f.type === 'ops.full' && f.id === id));
       if (out || (clash && clash.winner !== 'incoming')) {
         return;
       }
       if (seen.size > 4 * P.DEFAULTS.maxOps) {
         seen.clear();
       }
-      seen.set(raw.id, hash);
+      seen.set(id, hash);
       if (type === 'dc.msg') {
-        unkept.add(raw.id);
+        unkept.add(id);
         later('kept', 500, askKept);
       }
-    }).catch(err => console.warn('peer-link:', err)).then(() => { --waiting; });
+    }).catch((/** @type {unknown} */ err) => console.warn('peer-link:', err)).then(() => { --waiting; });
   }
 
   // ---------------------------------------------------------------- the server
@@ -914,10 +966,10 @@ function create(opts) {
    * (it takes so many a second), what builds on it must not go before it.
    */
   function push() {
-    if (!joined || pushing || !outbox.size) {
+    const [op] = outbox.values();
+    if (!joined || pushing || !op) {
       return;
     }
-    const [op] = outbox.values();
     pushing = op.id;
     // (signed for the others, whom the server passes it on to)
     save().then(() => sign(op)).then(whole => {
@@ -927,9 +979,9 @@ function create(opts) {
     });
   }
 
-  /** @param {string} id @param {any} event */
+  /** @param {string} id @param {PeerEvent} event */
   function pushed(id, event) {
-    about = outbox.get(id);
+    about = outbox.get(id) ?? null;
     outbox.delete(id);
     if (pushing === id) {
       pushing = '';
@@ -956,7 +1008,7 @@ function create(opts) {
     opts.send({ type: 'rtc.join', room_id: room, peer: me, key: myKey, most: opts.most });
   }
 
-  /** The server would not do something. @param {any} msg */
+  /** The server would not do something. @param {Extract<ServerWord, { type: 'error' }>} msg */
   function denied(msg) {
     const soon = msg.status === 429 || msg.status === 503;
     if (msg.about === 'op.push') {
@@ -988,24 +1040,24 @@ function create(opts) {
     say('down');
   }
 
-  /** @param {any} p a peer as the server tells of it */
+  /** @param {Told} p a peer as the server tells of it */
   function meet(p) {
     keys.set(p.peer, p.key);
     roles.set(p.peer, p.role);
     outOfSight.delete(p.peer);
   }
 
-  /** @param {any} msg */
+  /** @param {Extract<ServerWord, { type: 'rtc.peers' }>} msg */
   function inRoom(msg) {
     keys.clear();
     for (const [peer, k] of Object.entries(msg.keys || {})) {
       keys.set(peer, k.key);
       roles.set(peer, k.role);
     }
-    const there = new Set(msg.peers.map((/** @type {any} */ p) => p.peer));
+    const there = new Set(msg.peers.map(p => p.peer));
     msg.peers.forEach(meet);
     joined = true;
-    const { conns } = machine.state();
+    const { conns } = made().machine.state();
     for (const peer of Object.keys(conns)) {
       const line = lines.get(peer);
       if (line && line.opened) {
@@ -1056,11 +1108,12 @@ function create(opts) {
     say('left');
   }
 
-  /** Every message from the server, as connectLive has it. @param {any} msg */
-  function hear(msg) {
-    if (closed || !msg) {
+  /** Every message from the server, as connectLive has it. @param {unknown} said */
+  function hear(said) {
+    if (closed || !said) {
       return;
     }
+    const msg = /** @type {ServerWord} */ (said);
     const { type } = msg;
     if (type === 'hello') {
       role = msg.role;
@@ -1070,14 +1123,14 @@ function create(opts) {
       }
       starting = starting || begin(msg.who);
       starting.then(() => {
-        const known = new Set((msg.people || []).map((/** @type {any} */ p) => p.id));
+        const known = new Set((msg.people || []).map(p => p.id));
         for (const peer of [...lines.keys()]) {
           if (!known.has(whoOf(peer))) {
             left(peer, 'revoked');
           }
         }
         join();
-      }).catch(err => { console.warn('peer-link:', err); say('unable'); });
+      }).catch((/** @type {unknown} */ err) => { console.warn('peer-link:', err); say('unable'); });
       return;
     }
     if (!machine) {
@@ -1100,14 +1153,15 @@ function create(opts) {
       left(msg.peer, msg.reason);
     } else if (type === 'rtc.offer' || type === 'rtc.answer') {
       const kind = type.slice(4) + ' ' + msg.from;
-      const m = heard.get(kind) || new Map();
+      /** @type {Map<number, string>} */ const m = heard.get(kind) || new Map();
       heard.set(kind, m);
       m.delete(msg.epoch);
       m.set(msg.epoch, msg.sdp);
-      if (m.size > 4) {
-        m.delete(m.keys().next().value);
+      const [oldest] = m.keys();
+      if (m.size > 4 && oldest !== undefined) {
+        m.delete(oldest);
       }
-      run({ type: 'sig.' + type.slice(4), from: msg.from, epoch: msg.epoch, bootEpoch: msg.boot });
+      run({ type: type === 'rtc.offer' ? 'sig.offer' : 'sig.answer', from: msg.from, epoch: msg.epoch, bootEpoch: msg.boot });
     } else if (type === 'rtc.ice') {
       run({
         type: 'sig.ice',
@@ -1158,6 +1212,7 @@ function create(opts) {
 
   // ---------------------------------------------------------------- what a page uses
 
+  /** @returns {LinkStatus} */
   function summary() {
     const open = [...lines.values()].filter(l => l.opened && !l.down).map(l => l.peer);
     const s = machine ? machine.state() : null;
@@ -1195,9 +1250,9 @@ function create(opts) {
     about = c;
     const fx = run({ type: 'op.local', room, at: Date.now(), kind, target, place, text });
     about = null;
-    const ack = fx.find((/** @type {any} */ f) => f.type === 'op.ack');
+    const ack = fx.find(f => f.type === 'op.ack');
     if (!ack) {
-      return fx.some((/** @type {any} */ f) => f.type === 'op.rejected') ? '' : no('nothing-there');
+      return fx.some(f => f.type === 'op.rejected') ? '' : no('nothing-there');
     }
     unkept.add(ack.id);
     seen.set(ack.id, P.hashOp(ack.op));
@@ -1209,8 +1264,8 @@ function create(opts) {
     if (!machine) {
       return [];
     }
-    const wait = new Set();
-    const not = new Set();
+    /** @type {Set<string>} */ const wait = new Set();
+    /** @type {Set<string>} */ const not = new Set();
     const { ops, serverRejected } = machine.snapshot();
     const no = new Set(serverRejected);
     for (const op of ops) {
@@ -1220,7 +1275,7 @@ function create(opts) {
         wait.add(op.target);
       }
     }
-    return Object.values(machine.view()).map((/** @type {any} */ v) => ({
+    return Object.values(machine.view()).map(v => ({
       id: v.id,
       messageId: 'p:' + v.id,
       // (whose it is stands in its name, which a deleted one still has)
@@ -1246,15 +1301,16 @@ function create(opts) {
     hear,
     write,
     items,
-    /** Where this one is: view, what is locked, the pointer; sent directly and forgotten. @param {any} p */
+    /** Where this one is: view, what is locked, the pointer; sent directly and forgotten.
+     * @param {{ view?: unknown, locked?: string | undefined, point?: unknown }} p */
     here(p) {
       run({ type: 'presence.local', at: Date.now(), view: p.view, locked: p.locked, point: p.point });
     },
-    /** Where the others are, by tab. */
+    /** Where the others are, by tab. @returns {Other[]} */
     others() {
       const all = machine ? Object.values(machine.state().presence) : [];
-      return all.filter((/** @type {any} */ p) => p.who !== me)
-        .map((/** @type {any} */ p) => ({
+      return all.filter(p => p.who !== me)
+        .map(p => ({
           peer: p.who,
           who: whoOf(p.who),
           view: p.view,

@@ -548,6 +548,7 @@
     "mpe.js",
     "capture.js",
     "freeze.js",
+    "bounce.js",
     "wakes.js",
     "reference-math.js",
     "reference.js",

@@ -3,13 +3,9 @@
     "tag": "3",
     "hash": "ac9f409cd39f51c4"
   },
-  "fit-guess-net.js": {
-    "tag": "1",
-    "hash": "bc62b5b2f97cc643"
-  },
   "fit-guess.js": {
-    "tag": "1",
-    "hash": "0147b54d5f0125e3"
+    "tag": "4",
+    "hash": "eb4f03bf996264e9"
   },
   "fit-notes.js": {
     "tag": "3",
@@ -21,11 +17,12 @@
   },
   "fit-search.js": {
     "tag": "6",
-    "hash": "ca7d037271e59ccd"
+    "hash": "508b07c006bd6396"
   },
   "fit-worker.js": {
-    "tag": "6",
-    "hash": "cd093adc23a5cf6b"
+    "tag": "9",
+    "hash": "c75e37a85606f1af",
+    "references": "9f031626eb97504e"
   },
   "s88fit.js": {
     "tag": "5",
@@ -44,7 +41,7 @@
     "hash": "f38b7697a6e6466f"
   },
   "worklet.js": {
-    "tag": "28",
-    "hash": "b1823d32f5efd299"
+    "tag": "31",
+    "hash": "1da808b99f491b68"
   }
 }

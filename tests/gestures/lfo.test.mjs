@@ -39,7 +39,7 @@ test('a catalog arriving after the first paint changes the sign', () => {
   try { assert.equal(h('b', null, lfos('Wave 3')).querySelectorAll('svg').length, 1); }
   finally { win.S88L10n = L; }
 });
-const helpers = { say: noop, U: { t, open: new Set() }, nice: s => s[0] + s.slice(1).toLowerCase(), color: () => 'red',
+const helpers = { TR: { midiInto: () => -1 }, say: noop, U: { t, open: new Set() }, nice: s => s[0] + s.slice(1).toLowerCase(), color: () => 'red',
   X: { own: () => [] }, K: () => h('div'), headWide: () => 240, bars: () => 4, secBars: s => s.bars, patAt: () => -1 };
 win.S88Controls = {
   gather: list => list, control: o => h('div', { class: 'rg', 'data-k': o.id }),
@@ -92,7 +92,7 @@ test('only the live LFO steps, and the last route going away stops the loop', ()
   } finally { M.lfoShapeAt = shape; }
 });
 test('Movement names and removes the same wave as Arrange', () => {
-  const moves = win.S88DawMoves({ ...helpers, TR: { midiInto: () => -1 } });
+  const moves = win.S88DawMoves(helpers);
   win.HTMLElement.prototype.getContext = () => new Proxy({}, { get: () => noop });
   const grown = moves.grown(root);
   grown.show({ id: 'moves', t, of: 'Track' }, 1, { U: 30, top: 0, x: 0, y: 0, h: 320, ny: 0, nh: 0, regions: noop });

@@ -178,7 +178,7 @@ function seat(s,q) {
     if (t == null || has(q,t) || o.patched || H.cannot(s,t)) continue;
     if (o.kind !== 'synth' && s.tracks[t].mode !== 3) continue;
     const kind = s.tracks[t].mode === 3 ? 'drumgrid' : 'stepseq';
-    const p = H.stood(q,kind,{x:o.x+8,y:o.y+T.sizeOf(o)[1]/2+37},{seq:{track:t}});
+    const p = H.stood(q,kind,{x:o.x+8,y:o.y+T.sizeOf(o)[1]/2+37},{seq:{track:t,follow:true}});
     if (p.next) q = plug(s,p.next,[p.slot,0,o.slot,0,'note']).next || q;
   }
   return q;
@@ -198,14 +198,18 @@ function clock(s,q,o,port=0) {
   const base = parent ? clock(s,q,T.at(q,parent[0]),parent[1]) : {period:M._internal.DIV_STEPS[tr?.div ?? 1]};
   return {...base,period:Math.min(256,Math.max(.5,base.period*o.seq.divDen/o.seq.divNum))};
 }
+/** @param {Song} s @param {Track[]} tracks @param {TableState} q */
 function transformPatterns(s,tracks,q) {
   for (const o of q.things) {
     if (!o.transform) continue;
-    const t = o.seq?.track ?? track(s, o.slot);
-    if (!tracks[t]?.patterns) continue;
-    const patterns = tracks[t].patterns.map((pat, p) =>
-      A.transforms.project(s, t, p, pat, o.transform));
-    tracks[t] = { ...tracks[t], patterns };
+    const seqTrack = o.seq && typeof o.seq === 'object' && 'track' in o.seq && typeof o.seq.track === 'number' ? o.seq.track : undefined;
+    const t = seqTrack ?? track(s, o.slot);
+    const tr = tracks[t];
+    if (!tr?.patterns) continue;
+    const prog = o.transform;
+    const patterns = tr.patterns.map((/** @type {Pattern} */ pat, /** @type {number} */ p) =>
+      A.transforms.project(s, t, p, pat, prog));
+    tracks[t] = { ...tr, patterns };
   }
 }
 function expand(s,out) {
@@ -219,7 +223,7 @@ function expand(s,out) {
     const outputs = outputsOf(s,q,o.slot);
     const {dir,start,end} = o.seq;
     let stop = end;
-    if (o.transform) tracks[t].patterns.forEach((pat, p) => {
+    if (o.transform) tracks[t].patterns.forEach((/** @type {Pattern} */ pat, /** @type {number} */ p) => {
       if (out.tracks[t].patterns[p].len <= end) stop = Math.max(stop, pat.len);
     });
     const roomSeq = {slot:o.slot,outputs,dir,start,end:stop,...clock(s,q,o)};
@@ -238,6 +242,17 @@ function expand(s,out) {
     const t = track(s,o.slot);
     if (tracks[t] && !tracks[t].roomSeq) tracks[t] = {...tracks[t],roomSeq:{outputs:0}};
   }
+  // An unedited panel driving only its own track follows the song.
+  // Enabling the cable scheduler would split every track into shorter
+  // audio blocks, changing the sound of unrelated voices and effects.
+  tracks.forEach((/** @type {Track & { roomSeq?: { slot: number; outputs: number; dir?: number; start?: number; end?: number; stop?: number; swing?: number; period?: number } }} */ tr, /** @type {number} */ t) => {
+    const r = tr.roomSeq;
+    if (r && T.at(q,r.slot)?.seq?.follow && r.outputs === (1 << t) && !r.dir && !r.start && r.end === 256 &&
+        !r.stop && !r.swing && r.period === M._internal.DIV_STEPS[tr.div ?? 1] &&
+        !leads(q).some((/** @type {readonly unknown[]} */ c) => c[4] !== 'note' && (c[0] === r.slot || c[2] === r.slot))) {
+      delete tr.roomSeq;
+    }
+  });
   return {...out,tracks};
 }
 // Only an extra hand belongs to the box that is being taken away.
@@ -256,7 +271,7 @@ function take(s,next,ops) {
 // score once no other instrument is playing it.
 A.roomSeqRule = (was,s,q) => {
   // Refuse an unplayable edit while it can still be undone as a unit.
-  if (q.things.some(o => o.transform)) {
+  if (q.things.some((/** @type {TableThing} */ o) => o.transform)) {
     try {
       const tracks = M.stickyPlan(s)?.tracks || s.tracks;
       transformPatterns(s, tracks.slice(), q);

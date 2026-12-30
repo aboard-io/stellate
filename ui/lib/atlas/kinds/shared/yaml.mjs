@@ -4,6 +4,7 @@
 const MAX_DEPTH = 48;
 const MAX_LINES = 50000;
 
+/** @import { Data, Match, Names } from './util.mjs' */
 /** @typedef {{ indent: number, text: string, raw: string }} Line */
 
 /** Strip a YAML comment outside quotes.
@@ -155,14 +156,14 @@ function findMapColon(s) {
 
 /** Parse a scalar value per YAML 1.2 Core Schema.
  * @param {string} raw
- * @returns {{ ok: boolean, value: any }} */
+ * @returns {{ ok: boolean, value: Data }} */
 function parseScalar(raw) {
   const s = raw.trim();
   if (!s) return { ok: true, value: null };
   if (isUnsupportedToken(s)) return { ok: false, value: null };
   let tag = '';
   let body = s;
-  const tagMatch = /^!!(str|int|float|bool|null)(?:\s+(.*))?$/.exec(s);
+  const tagMatch = /** @type {Match<1> | null} */ (/^!!(str|int|float|bool|null)(?:\s+(.*))?$/.exec(s));
   if (tagMatch) {
     tag = tagMatch[1];
     body = (tagMatch[2] || '').trim();
@@ -202,7 +203,7 @@ function parseScalar(raw) {
  * @param {string} s
  * @param {number} pos
  * @param {number} depth
- * @returns {{ value: any, end: number } | null} */
+ * @returns {{ value: Data, end: number } | null} */
 function parseFlow(s, pos, depth) {
   if (depth > MAX_DEPTH) return null;
   let i = skipWs(s, pos);
@@ -219,8 +220,8 @@ function parseFlow(s, pos, depth) {
     return q ? { value: q.value, end: i + q.end } : null;
   }
   const start = i;
-  while (i < s.length && !',]}'.includes(s[i])) {
-    if (s[i] === ':' && (i + 1 >= s.length || ' ,]}\t'.includes(s[i + 1]))) break;
+  while (i < s.length && !',]}'.includes(s.charAt(i))) {
+    if (s[i] === ':' && (i + 1 >= s.length || ' ,]}\t'.includes(s.charAt(i + 1)))) break;
     i += 1;
   }
   const raw = s.slice(start, i).trim();
@@ -235,9 +236,9 @@ function skipWs(s, i) {
   return i;
 }
 
-/** @param {string} s @param {number} start @param {number} depth */
+/** @param {string} s @param {number} start @param {number} depth @returns {{ value: Data[], end: number } | null} */
 function parseFlowSeq(s, start, depth) {
-  /** @type {any[]} */
+  /** @type {Data[]} */
   const out = [];
   let i = skipWs(s, start + 1);
   if (s[i] === ']') return { value: out, end: i + 1 };
@@ -257,9 +258,9 @@ function parseFlowSeq(s, start, depth) {
   return null;
 }
 
-/** @param {string} s @param {number} start @param {number} depth */
+/** @param {string} s @param {number} start @param {number} depth @returns {{ value: Names, end: number } | null} */
 function parseFlowMap(s, start, depth) {
-  /** @type {Record<string, any>} */
+  /** @type {Names} */
   const out = {};
   let i = skipWs(s, start + 1);
   if (s[i] === '}') return { value: out, end: i + 1 };
@@ -353,8 +354,8 @@ function readBlockScalar(lines, idx, parentIndent, header) {
   /** @type {string[]} */
   const collected = [];
   let i = idx;
-  while (i < lines.length) {
-    const raw = lines[i].raw;
+  for (let line = lines[i]; line; line = lines[i]) {
+    const raw = line.raw;
     const trimmed = raw.trim();
     if (!trimmed) {
       collected.push('');
@@ -381,17 +382,19 @@ function readBlockScalar(lines, idx, parentIndent, header) {
   if (style === '|') {
     text = collected.join('\n');
   } else {
-    for (let k = 0; k < collected.length; k += 1) {
-      const cur = collected[k];
-      if (k === 0) {
+    /** @type {string | undefined} */
+    let last;
+    for (const cur of collected) {
+      if (last === undefined) {
         text = cur;
-      } else if (cur === '' || collected[k - 1] === '') {
+      } else if (cur === '' || last === '') {
         text += '\n' + cur;
-      } else if (cur[0] === ' ' || collected[k - 1][0] === ' ') {
+      } else if (cur[0] === ' ' || last[0] === ' ') {
         text += '\n' + cur;
       } else {
         text += ' ' + cur;
       }
+      last = cur;
     }
   }
   if (chomp === '+') text += '\n'.repeat(trailing + (collected.length ? 1 : 0));
@@ -414,7 +417,7 @@ function countIndent(raw) {
  * @param {number} i
  * @returns {number} */
 function skipEmpty(lines, i) {
-  while (i < lines.length && !lines[i].text) i += 1;
+  while (lines[i]?.text === '') i += 1;
   return i;
 }
 
@@ -423,13 +426,12 @@ function skipEmpty(lines, i) {
  * @param {number} start
  * @param {number} minIndent
  * @param {number} depth
- * @returns {{ value: any, next: number } | null} */
+ * @returns {{ value: Data, next: number } | null} */
 function parseNode(lines, start, minIndent, depth) {
   if (depth > MAX_DEPTH) return null;
   const i = skipEmpty(lines, start);
-  if (i >= lines.length) return { value: null, next: i };
   const line = lines[i];
-  if (line.indent < minIndent) return { value: null, next: i };
+  if (!line || line.indent < minIndent) return { value: null, next: i };
   if (isUnsupportedToken(line.text)) return null;
   if (line.text === '-' || line.text.startsWith('- ')) {
     return parseSeq(lines, i, line.indent, depth + 1);
@@ -451,12 +453,13 @@ function parseNode(lines, start, minIndent, depth) {
  * @param {Line[]} lines
  * @param {number} i
  * @param {number} depth
- * @returns {{ value: any, next: number } | null} */
+ * @returns {{ value: Data, next: number } | null} */
 function parseMultilineFlow(lines, i, depth) {
-  let acc = lines[i].text;
+  let acc = lines[i]?.text ?? '';
   let k = i + 1;
   while (flowBalance(acc) > 0 && k < lines.length) {
-    if (lines[k].text) acc += ' ' + lines[k].text;
+    const more = lines[k]?.text;
+    if (more) acc += ' ' + more;
     k += 1;
     if (k - i > 2000) return null;
   }
@@ -471,24 +474,23 @@ function parseMultilineFlow(lines, i, depth) {
  * @param {number} start
  * @param {number} indent
  * @param {number} depth
- * @returns {{ value: any[], next: number } | null} */
+ * @returns {{ value: Data[], next: number } | null} */
 function parseSeq(lines, start, indent, depth) {
   if (depth > MAX_DEPTH) return null;
-  /** @type {any[]} */
+  /** @type {Data[]} */
   const out = [];
   let i = start;
   while (i < lines.length) {
     i = skipEmpty(lines, i);
-    if (i >= lines.length) break;
     const line = lines[i];
-    if (line.indent < indent) break;
+    if (!line || line.indent < indent) break;
     if (line.indent > indent) return null;
     if (line.text !== '-' && !line.text.startsWith('- ')) break;
     const rest = line.text.slice(1).trimStart();
     const restIndent = line.indent + 1 + (line.text.length - 1 - rest.length);
     if (!rest) {
       const nxt = skipEmpty(lines, i + 1);
-      if (nxt >= lines.length || lines[nxt].indent <= indent) {
+      if ((lines[nxt]?.indent ?? -1) <= indent) {
         out.push(null);
         i = nxt;
         continue;
@@ -537,17 +539,16 @@ function parseSeq(lines, start, indent, depth) {
  * @param {number} start
  * @param {number} indent
  * @param {number} depth
- * @returns {{ value: Record<string, any>, next: number } | null} */
+ * @returns {{ value: Names, next: number } | null} */
 function parseMap(lines, start, indent, depth) {
   if (depth > MAX_DEPTH) return null;
-  /** @type {Record<string, any>} */
+  /** @type {Names} */
   const out = {};
   let i = start;
   while (i < lines.length) {
     i = skipEmpty(lines, i);
-    if (i >= lines.length) break;
     const line = lines[i];
-    if (line.indent < indent) break;
+    if (!line || line.indent < indent) break;
     if (line.indent > indent) return null;
     if (line.text === '-' || line.text.startsWith('- ')) break;
     const colon = findMapColon(line.text);
@@ -557,12 +558,12 @@ function parseMap(lines, start, indent, depth) {
     const rest = line.text.slice(colon + 1).trim();
     if (!rest) {
       const nxt = skipEmpty(lines, i + 1);
-      if (nxt >= lines.length) {
+      const nl = lines[nxt];
+      if (!nl) {
         out[key] = null;
         i = nxt;
         continue;
       }
-      const nl = lines[nxt];
       if (nl.indent > indent) {
         const sub = parseNode(lines, nxt, indent + 1, depth + 1);
         if (!sub) return null;
@@ -602,10 +603,10 @@ function parseMap(lines, start, indent, depth) {
     if (typeof sc.value === 'string' && rest[0] !== '"' && rest[0] !== "'") {
       let val = sc.value;
       let k = i + 1;
-      while (k < lines.length && lines[k].text && lines[k].indent > indent) {
-        if (findMapColon(lines[k].text) >= 0) break;
-        if (lines[k].text === '-' || lines[k].text.startsWith('- ')) break;
-        val += ' ' + lines[k].text;
+      for (let more = lines[k]; more && more.text && more.indent > indent; more = lines[k]) {
+        if (findMapColon(more.text) >= 0) break;
+        if (more.text === '-' || more.text.startsWith('- ')) break;
+        val += ' ' + more.text;
         k += 1;
       }
       out[key] = val;
@@ -620,7 +621,7 @@ function parseMap(lines, start, indent, depth) {
 
 /** Parse one YAML document's raw lines.
  * @param {string[]} rawLines
- * @returns {{ ok: boolean, empty: boolean, value: any }} */
+ * @returns {{ ok: boolean, empty: boolean, value: Data }} */
 function parseOneDoc(rawLines) {
   /** @type {Line[]} */
   const lines = [];
@@ -650,7 +651,7 @@ function parseOneDoc(rawLines) {
 
 /** Parse a YAML stream (one or more documents). Returns null if anything cannot be read reliably.
  * @param {string} text
- * @returns {any[] | null} */
+ * @returns {Data[] | null} */
 export function parseYamlDocs(text) {
   if (!text) return null;
   const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
@@ -674,7 +675,7 @@ export function parseYamlDocs(text) {
     cur.push(raw);
   }
   if (cur.length) chunks.push(cur);
-  /** @type {any[]} */
+  /** @type {Data[]} */
   const docs = [];
   for (const chunk of chunks) {
     const res = parseOneDoc(chunk);
@@ -686,9 +687,9 @@ export function parseYamlDocs(text) {
 
 /** Parse a single YAML document. Returns null if empty, multi-doc, or unreadable.
  * @param {string} text
- * @returns {any} */
+ * @returns {Data} */
 export function parseYaml(text) {
   const docs = parseYamlDocs(text);
   if (!docs || docs.length !== 1) return null;
-  return docs[0];
+  return docs[0] ?? null;
 }

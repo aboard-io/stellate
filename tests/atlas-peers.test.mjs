@@ -4,20 +4,21 @@
 // random runs with loss, duplication, reordering, crashes, forgery, and slow peers.
 // Run: perl -e 'alarm 90; exec @ARGV' node tests/atlas-peers.test.mjs
 // MIT
-import { createRequire } from 'node:module';
+import * as Peers from '../ui/lib/atlas/peers.js';
 import {
   checkScenario,
   SEEDED_FAULTS,
   PROPERTIES,
 } from '../tools/atlas/check-peers.mjs';
 
-const require = createRequire(import.meta.url);
-const Peers = require('../ui/lib/atlas/peers.js');
+/** @typedef {import('../ui/lib/atlas/peers.js').Machine} Machine @typedef {import('../ui/lib/atlas/peers.js').PeerSnapshot} PeerSnapshot */
+/** @typedef {import('../ui/lib/atlas/peers.js').PeerOp} PeerOp */
 
 const T_START = performance.now();
 let checks = 0;
 let failed = 0;
 
+/** @param {unknown} cond @param {string} msg */
 function ok(cond, msg) {
   ++checks;
   if (!cond) {
@@ -26,6 +27,7 @@ function ok(cond, msg) {
   }
 }
 
+/** @param {string} name @param {() => Promise<void>} fn */
 async function runPart(name, fn) {
   const t0 = performance.now();
   const c0 = checks;
@@ -42,7 +44,7 @@ async function runPart(name, fn) {
   }
 }
 
-function makeRng(seed) {
+function makeRng(/** @type {number} */ seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -52,11 +54,16 @@ function makeRng(seed) {
   };
 }
 
+/** whether there was no more to look at @param {ReturnType<typeof checkScenario>} r */
+const exhausted = r => r.ok && r.exhausted;
+
 const summary = {
   neg2States: 0,
   neg2Depth: 0,
+  neg2Exhausted: false,
   ops3States: 0,
   ops3Depth: 0,
+  ops3Exhausted: false,
   hostileStates: 0,
   hostile3States: 0,
   hostileEquivStates: 0,
@@ -115,7 +122,8 @@ await runPart('1-unit-hlc-lww-mesh-server', async () => {
       data: { who: 'u1', clock: { ts: 1999, c: 9 }, point: { id: 'f:a', x: 0.1, y: 0.1 } },
     },
   });
-  ok(p0.state().presence.u1.point.x === 0.9, 'LWW presence ignores older clock');
+  const at = p0.state().presence['u1']?.point;
+  ok(!!at && typeof at === 'object' && 'x' in at && at.x === 0.9, 'LWW presence ignores older clock');
 });
 
 // =========================================================================
@@ -125,21 +133,21 @@ await runPart('2-bfs-model-check', async () => {
   const rNeg2 = checkScenario('neg2', { maxStates: 30000 });
   summary.neg2States = rNeg2.states;
   summary.neg2Depth = rNeg2.maxDepth;
-  summary.neg2Exhausted = rNeg2.exhausted;
+  summary.neg2Exhausted = exhausted(rNeg2);
   ok(rNeg2.ok, `BFS neg2 failed: ${rNeg2.violation?.property} (${rNeg2.trace.join(' -> ')})`);
   console.log(
     `  neg2:     states=${rNeg2.states} raw=${rNeg2.rawExpanded} `
-    + `depth=${rNeg2.maxDepth} exhausted=${rNeg2.exhausted} (${rNeg2.ms.toFixed(0)} ms)`
+    + `depth=${rNeg2.maxDepth} exhausted=${exhausted(rNeg2)} (${rNeg2.ms.toFixed(0)} ms)`
   );
 
   const rOps3 = checkScenario('ops3', { maxStates: 12000 });
   summary.ops3States = rOps3.states;
   summary.ops3Depth = rOps3.maxDepth;
-  summary.ops3Exhausted = rOps3.exhausted;
+  summary.ops3Exhausted = exhausted(rOps3);
   ok(rOps3.ok, `BFS ops3 failed: ${rOps3.violation?.property} (${rOps3.trace.join(' -> ')})`);
   console.log(
     `  ops3:     states=${rOps3.states} raw=${rOps3.rawExpanded} `
-    + `depth=${rOps3.maxDepth} exhausted=${rOps3.exhausted} (${rOps3.ms.toFixed(0)} ms)`
+    + `depth=${rOps3.maxDepth} exhausted=${exhausted(rOps3)} (${rOps3.ms.toFixed(0)} ms)`
   );
 
   const rHostile = checkScenario('hostile2', { maxStates: 2000 });
@@ -147,7 +155,7 @@ await runPart('2-bfs-model-check', async () => {
   ok(rHostile.ok, `BFS hostile2 failed: ${rHostile.violation?.property}`);
   console.log(
     `  hostile2:     states=${rHostile.states} raw=${rHostile.rawExpanded} `
-    + `depth=${rHostile.maxDepth} exhausted=${rHostile.exhausted} (${rHostile.ms.toFixed(0)} ms)`
+    + `depth=${rHostile.maxDepth} exhausted=${exhausted(rHostile)} (${rHostile.ms.toFixed(0)} ms)`
   );
 
   const rHostile3 = checkScenario('hostile3', { maxStates: 10000 });
@@ -158,7 +166,7 @@ await runPart('2-bfs-model-check', async () => {
   );
   console.log(
     `  hostile3:     states=${rHostile3.states} raw=${rHostile3.rawExpanded} `
-    + `depth=${rHostile3.maxDepth} exhausted=${rHostile3.exhausted} (${rHostile3.ms.toFixed(0)} ms)`
+    + `depth=${rHostile3.maxDepth} exhausted=${exhausted(rHostile3)} (${rHostile3.ms.toFixed(0)} ms)`
   );
 
   const rEquiv = checkScenario('hostileEquiv', { maxStates: 2000 });
@@ -169,7 +177,7 @@ await runPart('2-bfs-model-check', async () => {
   );
   console.log(
     `  hostileEquiv: states=${rEquiv.states} raw=${rEquiv.rawExpanded} `
-    + `depth=${rEquiv.maxDepth} exhausted=${rEquiv.exhausted} (${rEquiv.ms.toFixed(0)} ms)`
+    + `depth=${rEquiv.maxDepth} exhausted=${exhausted(rEquiv)} (${rEquiv.ms.toFixed(0)} ms)`
   );
 
   ok(PROPERTIES.length === 15, `all 15 named properties declared (${PROPERTIES.length})`);
@@ -219,21 +227,27 @@ await runPart('4-random-long-runs-6-peers', async () => {
     const rng = makeRng(1000 + run * 77);
     let wall = 10000;
     const vouched = Object.fromEntries(peerIds.map(id => [id, 'key:' + id]));
-    const peers = {};
-    const saved = {};
-    const sigBag = [];
-    const dcBag = [];
-    const pendingOpen = [];
-    const timers = new Set();
-    const serverInFlight = [];
-    const serverSyncs = [];
-    const serverStored = new Set();
-    const serverPushCount = new Map();
-    const acked = new Set();
-    const ackedTarget = new Map();
-    const deletedTargets = new Set();
-    const forgedIds = new Set();
+    /** @type {Record<string, Machine>} */ const peers = {};
+    const peer = (/** @type {string} */ id) => { const m = peers[id]; if (!m) throw new Error('missing peer ' + id); return m; };
+    /** @type {Record<string, PeerSnapshot>} */ const saved = {};
+    /** @type {{ from: string, to: string, msg: import('../ui/lib/atlas/peers.js').Signal }[]} */ const sigBag = [];
+    /** @type {{ from: string, to: string, reliable: boolean, payload: import('../ui/lib/atlas/peers.js').Frame }[]} */ const dcBag = [];
+    /** @type {{ offerer: string, answerer: string, connId: number, remoteBoot: number }[]} */ const pendingOpen = [];
+    /** @type {Set<string>} */ const timers = new Set();
+    /** @type {{ from: string, op: PeerOp }[]} */ const serverInFlight = [];
+    /** @type {{ from: string, ids: string[] }[]} */ const serverSyncs = [];
+    /** @type {Set<string>} */ const serverStored = new Set();
+    /** @type {Map<string, number>} */ const serverPushCount = new Map();
+    /** @type {Set<string>} */ const acked = new Set();
+    /** @type {Map<string, string>} */ const ackedTarget = new Map();
+    /** @type {Set<string>} */ const deletedTargets = new Set();
+    /** @type {Set<string>} */ const forgedIds = new Set();
+    /** one of a list that is not empty, and the same taken out of it @template T @param {readonly T[]} l @returns {T} */
+    const pick = l => { const v = l[Math.floor(rng() * l.length)]; if (v === undefined) throw new Error('empty pick'); return v; };
+    /** @template T @param {T[]} l @param {number} i @returns {T} */
+    const take = (l, i) => { const v = l.splice(i, 1)[0]; if (v === undefined) throw new Error('empty take'); return v; };
 
+    /** @param {string} from @param {ReturnType<Machine['send']>} fx */
     const collect = (from, fx) => {
       for (const e of fx) {
         if (e.type === 'sig.send') {
@@ -252,8 +266,8 @@ await runPart('4-random-long-runs-6-peers', async () => {
           }
         } else if (e.type === 'rtc.close') {
           for (let i = pendingOpen.length - 1; i >= 0; --i) {
-            if ((pendingOpen[i].offerer === from && pendingOpen[i].connId === e.connId)
-              || pendingOpen[i].answerer === from) {
+            const po = pendingOpen[i];
+            if ((po?.offerer === from && po.connId === e.connId) || po?.answerer === from) {
               pendingOpen.splice(i, 1);
             }
           }
@@ -285,12 +299,12 @@ await runPart('4-random-long-runs-6-peers', async () => {
     };
 
     for (const id of peerIds) {
-      peers[id] = Peers.create({ me: id, now: () => wall, random: rng, limits });
-      collect(id, peers[id].send({ type: 'room.join', room: 'studio', members: peerIds, vouched }));
-      saved[id] = peers[id].snapshot();
+      const made = peers[id] = Peers.create({ me: id, now: () => wall, random: rng, limits });
+      collect(id, made.send({ type: 'room.join', room: 'studio', members: peerIds, vouched }));
+      saved[id] = made.snapshot();
     }
 
-    let violated = null;
+    let violated = '';
     for (let step = 0; step < stepsPerRun; ++step) {
       wall += 1 + Math.floor(rng() * 5);
       const r = rng();
@@ -299,67 +313,66 @@ await runPart('4-random-long-runs-6-peers', async () => {
         const idx = Math.floor(rng() * sigBag.length);
         const drop = rng() < 0.12;
         const dup = !drop && rng() < 0.1;
-        const item = dup ? sigBag[idx] : sigBag.splice(idx, 1)[0];
-        if (!drop) {
-          collect(item.to, peers[item.to].send(JSON.parse(JSON.stringify(item.msg))));
+        const item = dup ? sigBag[idx] : take(sigBag, idx);
+        if (!drop && item) {
+          collect(item.to, peer(item.to).send(JSON.parse(JSON.stringify(item.msg))));
         }
       } else if (pendingOpen.length && r < 0.40) {
-        const po = pendingOpen.splice(Math.floor(rng() * pendingOpen.length), 1)[0];
-        const ansS = peers[po.answerer].state();
+        const po = take(pendingOpen, Math.floor(rng() * pendingOpen.length));
+        const ansS = peer(po.answerer).state();
         const ansC = ansS.conns[po.offerer];
         if (ansS.bootEpoch === po.remoteBoot && ansC && ansC.connId > 0
           && ansC.state === 'have-remote-offer') {
-          const fxA = peers[po.offerer].send({
+          const fxA = peer(po.offerer).send({
             type: 'rtc.dc.open', peer: po.answerer, connId: po.connId,
           });
           collect(po.offerer, fxA);
-          const fxB = peers[po.answerer].send({
+          const fxB = peer(po.answerer).send({
             type: 'rtc.dc.open', peer: po.offerer, connId: ansC.connId,
           });
           collect(po.answerer, fxB);
         }
       } else if (dcBag.length && r < 0.62) {
         const idx = Math.floor(rng() * dcBag.length);
-        const item = dcBag.splice(idx, 1)[0];
+        const item = take(dcBag, idx);
         if (item.reliable || rng() > 0.25) {
-          collect(item.to, peers[item.to].send({ type: 'dc.msg', from: item.from, payload: item.payload }));
+          collect(item.to, peer(item.to).send({ type: 'dc.msg', from: item.from, payload: item.payload }));
           if (rng() < 0.5) {
-            collect(item.from, peers[item.from].send({ type: 'rtc.dc.drain', peer: item.to }));
+            collect(item.from, peer(item.from).send({ type: 'rtc.dc.drain', peer: item.to }));
           }
         }
       } else if (timers.size && r < 0.68) {
         const arr = [...timers];
-        const tk = arr[Math.floor(rng() * arr.length)];
+        const tk = pick(arr);
         timers.delete(tk);
         const sep = tk.indexOf('|');
         const pid = tk.slice(0, sep);
-        collect(pid, peers[pid].send({ type: 'timer.fire', key: tk.slice(sep + 1) }));
+        collect(pid, peer(pid).send({ type: 'timer.fire', key: tk.slice(sep + 1) }));
       } else if (r < 0.78) {
-        const pid = peerIds[Math.floor(rng() * peerIds.length)];
-        const st = peers[pid].state();
-        const existingTargets = Object.keys(peers[pid].view());
+        const pid = pick(peerIds);
+        const existingTargets = Object.keys(peer(pid).view());
         const action = rng();
         if (action < 0.45 || !existingTargets.length) {
-          const fx = peers[pid].send({
+          const fx = peer(pid).send({
             type: 'op.local', kind: 'create', room: 'studio', text: `msg-${run}-${step}`, at: wall,
           });
           collect(pid, fx);
         } else if (action < 0.8) {
-          const t = existingTargets[Math.floor(rng() * existingTargets.length)];
-          const fx = peers[pid].send({
+          const t = pick(existingTargets);
+          const fx = peer(pid).send({
             type: 'op.local', kind: 'edit', target: t, text: `ed-${step}`, at: wall,
           });
           collect(pid, fx);
         } else {
-          const t = existingTargets[Math.floor(rng() * existingTargets.length)];
-          const fx = peers[pid].send({
+          const t = pick(existingTargets);
+          const fx = peer(pid).send({
             type: 'op.local', kind: 'delete', target: t, at: wall,
           });
           collect(pid, fx);
         }
       } else if (r < 0.85) {
-        const pid = peerIds[Math.floor(rng() * peerIds.length)];
-        collect(pid, peers[pid].send({
+        const pid = pick(peerIds);
+        collect(pid, peer(pid).send({
           type: 'presence.local',
           at: wall,
           point: {
@@ -369,30 +382,30 @@ await runPart('4-random-long-runs-6-peers', async () => {
           },
         }));
       } else if (r < 0.91) {
-        const pid = peerIds[Math.floor(rng() * peerIds.length)];
+        const pid = pick(peerIds);
         if (serverInFlight.length && rng() < 0.5) {
-          const item = serverInFlight.shift();
+          const item = take(serverInFlight, 0);
           const oid = item.op.id;
           serverPushCount.set(oid, (serverPushCount.get(oid) || 0) + 1);
           serverStored.add(oid);
-          collect(item.from, peers[item.from].send({ type: 'server.ack', id: oid }));
+          collect(item.from, peer(item.from).send({ type: 'server.ack', id: oid }));
         } else if (serverSyncs.length && rng() < 0.5) {
           const idx = serverSyncs.findIndex(s => !serverInFlight.some(f => f.from === s.from));
           if (idx >= 0) {
-            const req = serverSyncs.splice(idx, 1)[0];
+            const req = take(serverSyncs, idx);
             const have = req.ids.filter(id => serverStored.has(id));
-            collect(req.from, peers[req.from].send({ type: 'server.have', ids: have }));
+            collect(req.from, peer(req.from).send({ type: 'server.have', ids: have }));
           }
         } else {
-          const evType = peers[pid].state().serverOnline ? 'server.down' : 'server.up';
-          collect(pid, peers[pid].send({ type: evType }));
+          const evType = peer(pid).state().serverOnline ? 'server.down' : 'server.up';
+          collect(pid, peer(pid).send({ type: evType }));
         }
       } else if (r < 0.96) {
         // Inject forged op
-        const victim = peerIds[Math.floor(rng() * peerIds.length)];
+        const victim = pick(peerIds);
         const fid = `p0:${9000 + step}`;
         forgedIds.add(fid);
-        collect(victim, peers[victim].send({
+        collect(victim, peer(victim).send({
           type: 'dc.msg',
           from: 'p0',
           payload: {
@@ -405,9 +418,9 @@ await runPart('4-random-long-runs-6-peers', async () => {
         }));
       } else {
         // Crash & return one peer with durable snapshot
-        const pid = peerIds[Math.floor(rng() * peerIds.length)];
-        const snap = saved[pid] || peers[pid].snapshot();
-        peers[pid] = Peers.create({
+        const pid = pick(peerIds);
+        const snap = saved[pid] || peer(pid).snapshot();
+        const made = peers[pid] = Peers.create({
           me: pid, now: () => wall, random: rng, limits, snapshot: snap,
         });
         for (const tk of [...timers]) {
@@ -416,26 +429,26 @@ await runPart('4-random-long-runs-6-peers', async () => {
           }
         }
         for (let i = pendingOpen.length - 1; i >= 0; --i) {
-          if (pendingOpen[i].offerer === pid || pendingOpen[i].answerer === pid) {
+          if (pendingOpen[i]?.offerer === pid || pendingOpen[i]?.answerer === pid) {
             pendingOpen.splice(i, 1);
           }
         }
         for (let i = serverInFlight.length - 1; i >= 0; --i) {
-          if (serverInFlight[i].from === pid) {
+          if (serverInFlight[i]?.from === pid) {
             serverInFlight.splice(i, 1);
           }
         }
         for (let i = serverSyncs.length - 1; i >= 0; --i) {
-          if (serverSyncs[i].from === pid) {
+          if (serverSyncs[i]?.from === pid) {
             serverSyncs.splice(i, 1);
           }
         }
-        collect(pid, peers[pid].send({ type: 'room.join', room: 'studio', members: peerIds, vouched }));
+        collect(pid, made.send({ type: 'room.join', room: 'studio', members: peerIds, vouched }));
       }
 
       // Check key invariants at every step
       for (const id of peerIds) {
-        const st = peers[id].state();
+        const st = peer(id).state();
         for (const [q, c] of Object.entries(st.conns)) {
           if (c.activeCount > 1 || c.queued > limits.maxQueue) {
             violated = `run ${run} step ${step}: ${id}<->${q} active=${c.activeCount} queued=${c.queued}`;
@@ -461,63 +474,64 @@ await runPart('4-random-long-runs-6-peers', async () => {
 
     // Quiescence drain: stop losses, deliver all signals/timers/DC/VC syncs -> all 6 MUST converge!
     for (const id of peerIds) {
-      collect(id, peers[id].send({ type: 'server.up' }));
+      collect(id, peer(id).send({ type: 'server.up' }));
     }
     for (let q = 0; q < 20000; ++q) {
       let did = false;
       if (pendingOpen.length) {
-        const po = pendingOpen.shift();
-        const ansS = peers[po.answerer].state();
+        const po = take(pendingOpen, 0);
+        const ansS = peer(po.answerer).state();
         const ansC = ansS.conns[po.offerer];
         if (ansS.bootEpoch === po.remoteBoot && ansC && ansC.connId > 0
           && ansC.state === 'have-remote-offer') {
-          const fxA = peers[po.offerer].send({
+          const fxA = peer(po.offerer).send({
             type: 'rtc.dc.open', peer: po.answerer, connId: po.connId,
           });
           collect(po.offerer, fxA);
-          const fxB = peers[po.answerer].send({
+          const fxB = peer(po.answerer).send({
             type: 'rtc.dc.open', peer: po.offerer, connId: ansC.connId,
           });
           collect(po.answerer, fxB);
         }
         did = true;
       } else if (sigBag.length) {
-        const item = sigBag.shift();
-        collect(item.to, peers[item.to].send(item.msg));
+        const item = take(sigBag, 0);
+        collect(item.to, peer(item.to).send(item.msg));
         did = true;
       } else if (dcBag.length) {
-        const item = dcBag.shift();
-        collect(item.to, peers[item.to].send({ type: 'dc.msg', from: item.from, payload: item.payload }));
-        collect(item.from, peers[item.from].send({ type: 'rtc.dc.drain', peer: item.to }));
+        const item = take(dcBag, 0);
+        collect(item.to, peer(item.to).send({ type: 'dc.msg', from: item.from, payload: item.payload }));
+        collect(item.from, peer(item.from).send({ type: 'rtc.dc.drain', peer: item.to }));
         did = true;
       } else if (serverInFlight.length) {
-        const item = serverInFlight.shift();
+        const item = take(serverInFlight, 0);
         const oid = item.op.id;
         serverPushCount.set(oid, (serverPushCount.get(oid) || 0) + 1);
         serverStored.add(oid);
-        collect(item.from, peers[item.from].send({ type: 'server.ack', id: oid }));
+        collect(item.from, peer(item.from).send({ type: 'server.ack', id: oid }));
         did = true;
       } else if (serverSyncs.length) {
-        const req = serverSyncs.shift();
+        const req = take(serverSyncs, 0);
         const have = req.ids.filter(id => serverStored.has(id));
-        collect(req.from, peers[req.from].send({ type: 'server.have', ids: have }));
+        collect(req.from, peer(req.from).send({ type: 'server.have', ids: have }));
         did = true;
       } else if (timers.size) {
         const tk = timers.values().next().value;
+        if (typeof tk !== 'string') throw new Error('missing timer');
         timers.delete(tk);
         const sep = tk.indexOf('|');
         const pid = tk.slice(0, sep);
-        collect(pid, peers[pid].send({ type: 'timer.fire', key: tk.slice(sep + 1) }));
+        collect(pid, peer(pid).send({ type: 'timer.fire', key: tk.slice(sep + 1) }));
         did = true;
       }
       if (!did) {
         // Trigger one VC sync round on any open links that had slow drops
         let synced = false;
         for (const a of peerIds) {
-          const st = peers[a].state();
+          const st = peer(a).state();
           for (const [b, c] of Object.entries(st.conns)) {
             if (c.state === 'open' && c.needsSync) {
-              collect(a, peers[a].send({ type: 'rtc.dc.drain', peer: b }));
+              collect(a, peer(a).send({ type: 'rtc.dc.drain', peer: b }));
               synced = true;
             }
           }
@@ -531,20 +545,20 @@ await runPart('4-random-long-runs-6-peers', async () => {
     // Verify full 6-peer mesh convergence, acked survival, delete permanence, and serverOnce
     let allOpen = true;
     for (const a of peerIds) {
-      const st = peers[a].state();
+      const st = peer(a).state();
       for (const b of peerIds) {
         if (a !== b && st.conns[b]?.state !== 'open') {
           allOpen = false;
         }
       }
     }
-    const baseView = JSON.stringify(peers.p0.view());
-    const allSameView = peerIds.every(id => JSON.stringify(peers[id].view()) === baseView);
+    const baseView = JSON.stringify(peer('p0').view());
+    const allSameView = peerIds.every(id => JSON.stringify(peer(id).view()) === baseView);
     const allAckedPresent = [...acked].every(
-      oid => peers.p0.state().opIds.includes(oid) || deletedTargets.has(ackedTarget.get(oid))
+      oid => peer('p0').state().opIds.includes(oid) || deletedTargets.has(ackedTarget.get(oid) ?? '')
     );
     const allDeletedGone = [...deletedTargets].every(
-      t => peers.p0.view()[t]?.deleted === true && peers.p0.view()[t]?.text === ''
+      t => peer('p0').view()[t]?.deleted === true && peer('p0').view()[t]?.text === ''
     );
     const allServerOnce = [...serverPushCount.values()].every(c => c === 1);
     const allServerHaveAcked = [...acked].every(oid => serverStored.has(oid));

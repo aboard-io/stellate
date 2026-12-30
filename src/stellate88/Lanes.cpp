@@ -19,7 +19,23 @@ Patch* soundOf(Song& s, const LanePlace& p) {
     return p.b < int(t.kit.size()) ? &t.kit[size_t(p.b)] : nullptr;
 }
 // a sound's place that Turning does not know, as a number that is not whole
+InsertRow* gridRow(Song& s,const LanePlace& p) {
+    if (p.a==-1) return &s.mix.inserts;
+    if (p.a<=-2 && p.a>=-1-s.nBuses) return &s.buses[-2-p.a].inserts;
+    if (p.a<0 || p.a>=s.nTracks) return nullptr;
+    auto& t=s.tracks[p.a];
+    if (p.b<0) return &t.inserts;
+    return p.b<int(t.kit.size()) ? &t.kit[p.b].strip.inserts : nullptr;
+}
 float* placeOf(Song& s, const LanePlace& p) {
+    if (p.kind==LK_JOIN || p.kind==LK_SEND_MODE) {
+        auto r=gridRow(s,p);
+        if (!r || p.c<0) return nullptr;
+        if (p.kind==LK_SEND_MODE) return r->has(p.c) ? &(*r)[p.c].send.mode : nullptr;
+        if (p.c>=int(r->joins.size())) return nullptr;
+        auto& j=r->joins[p.c];
+        return p.d ? &j.split : &j.level;
+    }
     Patch* const q = soundOf(s, p);
     if (q == nullptr) return nullptr;
     Op* const o = p.c >= 0 && p.c < numOps ? &q->ops[size_t(p.c)] : nullptr;
@@ -43,6 +59,27 @@ LanePlace lanePlace(const Json& path) {
     LanePlace p;
     if (!path.isArray() || path.size() == 0) return p;
     const auto word = [&](size_t i) { return i < path.size() ? path[i].str("") : std::string(); };
+    const size_t end=path.size();
+    if (end>=4 && (word(end-3)=="joins" ||
+        (word(end-3)=="inserts" && word(end-1)=="send"))) {
+        p.b=-1;
+        if (word(0)=="mix" && end==4) p.a=-1;
+        else if (word(0)=="buses" && end==5 && path[1].integer(-1)>=0)
+            p.a=-2-std::min(numBuses,path[1].integer(-1));
+        else if (word(0)=="tracks" && (end==5 || end==8)) {
+            p.a=path[1].integer(-1);
+            if (p.a<0) return {};
+            if (end==8) {
+                p.b=path[3].integer(-1);
+                if (p.b<0 || word(2)!="kit" || word(4)!="strip") return {};
+            }
+        } else return {};
+        p.c=path[end-2].integer(-1);
+        p.kind=word(end-3)=="joins" ? LK_JOIN : LK_SEND_MODE;
+        p.d=word(end-1)=="split";
+        if (p.kind==LK_JOIN && !p.d && word(end-1)!="level") return {};
+        return p;
+    }
     if (word(0) == "tracks" && path.size() >= 3 && path[size_t(1)].isNumber()) {
         const int t = path[size_t(1)].integer(-1);
         if (t < 0 || t >= numTracks) return p;
@@ -134,7 +171,8 @@ void laneWrite(Song& s, const LanePlace& p, float v) {
         return;
     default:
         if (float* q = placeOf(s, p)) {
-            *q = v;
+            *q = p.kind==LK_SEND_MODE ? std::clamp(v,0.f,3.f) :
+                p.kind==LK_JOIN ? std::clamp(v,0.f,100.f) : v;
             if (p.kind == LK_GLIDE || p.kind == LK_OP_DECAY) ++soundOf(s, p)->turns;
         }
     }
@@ -189,6 +227,15 @@ void readLanes(Song& s, const Json& j) {
             if (int(x.ways.size()) >= LANE_PLACES || !laneRead(s, way.to, v)) continue;
             for (const Json& m : w["m"].items()) if (way.map.size() < 256) way.map.push_back(float(m.num(0)));
             const auto& a=way.to;
+            if ((a.kind==LK_JOIN || a.kind==LK_SEND_MODE) && !x.points.empty()) {
+                auto& row=*gridRow(s,a);
+                if (a.kind==LK_SEND_MODE) row[a.c].send.automated=true;
+                else if (!row.parallel() && row.size()<=15) {
+                    // A unity chain can cease to be unity on the first beat.
+                    for (int k=0;k<row.size();++k) if (row[k].type!=INS_OFF) row.order.push_back(k);
+                    row.shape=3;
+                }
+            }
             if(a.kind==LK_MIX && !x.points.empty()) {
                 auto mark=[&](InsertRow& slots) {
                     if(slots.has(a.b) && isLab(slots[a.b].type)) {

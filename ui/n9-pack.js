@@ -1,5 +1,5 @@
 // STELLATE 88 — Compact Binary NEURON Preset Codec (N9P1) & URL-Shareable Song Encoder
-// 6-op FM voice style fixed/sparse binary packing for NEURON voices, modulators (LFOs),
+// 6-op FM voice style fixed/sparse binary packing for voices, modulators (LFOs),
 // mod matrix routes (including LFO->LFO), filter/menv, Vector XY, split routing, and VOX.
 // Exposes window.S88N9Pack (and module.exports in Node).
 (function (root) {
@@ -68,7 +68,7 @@ function fromB64u(str) {
 function needsFullVoice(op) {
   const part = ddspPartOf(op);
   const d = part?.set || part?.params;
-  return d && (d.program >= 128 || d.programB >= 128 || d.coreA === 11 || d.coreB === 11);
+  return d && (d.program >= 128 || d.morphTarget >= 128 || (op.inst.gain != null && op.inst.gain !== 0.90) || d.coreA === 11 || d.coreB === 11);
 }
 
 function ddspPartOf(op) {
@@ -172,8 +172,8 @@ function encodeOpVoice(op) {
   b[i++] = flags;
   b[i++] = (coreA << 4) | coreB;
   b[i++] = (couple << 5) | busIn;
-  b[i++] = clamp(Math.round(ds.program || 0), 0, 182);
-  b[i++] = clamp(Math.round(ds.morphTarget != null ? ds.morphTarget : (ds.program || 0)), 0, 182);
+  b[i++] = clamp(Math.round(ds.program || 0), 0, 191);
+  b[i++] = clamp(Math.round(ds.morphTarget != null ? ds.morphTarget : (ds.program || 0)), 0, 191);
   b[i++] = encLin8(op.pos != null ? op.pos : (ds.morph != null ? ds.morph * 127 : 0), 0, 127);
 
   // 10 NEURON sculpt macros (preserving exact UI knob state)
@@ -454,7 +454,7 @@ function encodePreset(track) {
     out[i++] = encLin8(vo.effort != null ? vo.effort : 50, 0, 100);
     out[i++] = encLin8(vo.diction != null ? vo.diction : 50, 0, 100);
     out[i++] = encLin8(vo.breath != null ? vo.breath : 10, 0, 100);
-    out[i++] = encLin8(vo.vowel != null ? vo.vowel : 0, -100, 100);
+    out[i++] = 0; // reserved
     out[i++] = encLin8(vo.singRing != null ? vo.singRing : 15, 0, 100);
     out[i++] = encLin8(vo.growl != null ? vo.growl : 0, 0, 100);
     out[i++] = encLin8(vo.vibRate != null ? vo.vibRate : 5.5, 3, 9);
@@ -544,20 +544,21 @@ function decodePreset(bytes) {
   }
 
   if (hasVox && i + 16 <= bytes.length - 1) {
+    const block = bytes.subarray(i, i + 16);
+    i += 16;
     const voxMeta = {
-      voiceType: bytes[i++], style: bytes[i++], choir: bytes[i++], harmony: bytes[i++],
-      effort: Math.round(decLin8(bytes[i++], 0, 100)),
-      diction: Math.round(decLin8(bytes[i++], 0, 100)),
-      breath: Math.round(decLin8(bytes[i++], 0, 100)),
-      vowel: Math.round(decLin8(bytes[i++], -100, 100)),
-      singRing: Math.round(decLin8(bytes[i++], 0, 100)),
-      growl: Math.round(decLin8(bytes[i++], 0, 100)),
-      vibRate: Number(decLin8(bytes[i++], 3, 9).toFixed(1)),
-      legato: Math.round(decLin8(bytes[i++], 0, 100)),
-      rd: Number(decLin8(bytes[i++], 0.3, 2.7).toFixed(2)),
-      len: Number(decLin8(bytes[i++], 13, 19).toFixed(1)),
+      voiceType: block[0], style: block[1], choir: block[2], harmony: block[3],
+      effort: Math.round(decLin8(block[4], 0, 100)),
+      diction: Math.round(decLin8(block[5], 0, 100)),
+      breath: Math.round(decLin8(block[6], 0, 100)),
+      // Byte 7 is reserved.
+      singRing: Math.round(decLin8(block[8], 0, 100)),
+      growl: Math.round(decLin8(block[9], 0, 100)),
+      vibRate: Number(decLin8(block[10], 3, 9).toFixed(1)),
+      legato: Math.round(decLin8(block[11], 0, 100)),
+      rd: Number(decLin8(block[12], 0.3, 2.7).toFixed(2)),
+      len: Number(decLin8(block[13], 13, 19).toFixed(1)),
     };
-    i += 2;
     for (const o of ops) if (o && o.type === 'BUILT') Object.assign(o, voxMeta);
   }
 
@@ -665,16 +666,20 @@ function unpackNotesCompact(arr) {
 
 // Place repeated values next to one another in the deflate window. Store
 // sparse columns as index/value pairs, so missing fields stay absent.
+/** @param {{ regions?: Record<string, string | number | undefined>[]; __rows?: [number, [string, number, string | (string | number | undefined)[]][]] } | undefined} map */
 function packRegions(map) {
   const rows=map?.regions;
-  if (!Array.isArray(rows) || rows.length<128) return;
+  if (!map || !Array.isArray(rows) || rows.length<128) return;
+  /** @type {Map<string, (string | number | undefined)[]>} */
   const fields=new Map();
   rows.forEach((r,i)=>{
     for (const [key,v] of Object.entries(r)) {
-      if (!fields.has(key)) fields.set(key,[]);
-      fields.get(key).push(i,v);
+      let list = fields.get(key);
+      if (!list) { list = []; fields.set(key, list); }
+      list.push(i,v);
     }
   });
+  /** @type {[string, number, string | (string | number | undefined)[]][]} */
   const columns=[];
   for (const [key,data] of fields) {
     const dense=data.length===2*rows.length;
@@ -687,21 +692,25 @@ function packRegions(map) {
   map.__rows=[rows.length,columns];
   delete map.regions;
 }
+/** @param {{ regions?: Record<string, string | number | undefined>[]; __rows?: [number, [string, number, string | (string | number | undefined)[]][]] } | undefined} map */
 function unpackRegions(map) {
   if (!map?.__rows) return;
   const [n,columns]=map.__rows;
   if (!Number.isInteger(n) || n<1 || n>12338 || !Array.isArray(columns)) throw Error('Invalid sampler map');
+  /** @type {Record<string, string | number | undefined>[]} */
   const rows=Array.from({length:n},()=>({}));
   let count=0;
   for (const [key,kind,data] of columns) {
     if (!/^\w+$/.test(key) || key==='__proto__' || (count+=kind?n:data.length/2)>1000000)
       throw Error('Invalid sampler column');
-    if (kind===2 && typeof data==='string' && data.length<1024) rows.forEach((r,i)=>r[key]=data+i);
-    else if (kind===1 && Array.isArray(data) && data.length===n) rows.forEach((r,i)=>r[key]=data[i]);
+    if (kind===2 && typeof data==='string' && data.length<1024) rows.forEach((r,i)=>{ r[key]=data+i; });
+    else if (kind===1 && Array.isArray(data) && data.length===n) rows.forEach((r,i)=>{ r[key]=data[i]; });
     else if (kind===0 && Array.isArray(data) && data.length%2===0) {
       for (let i=0;i<data.length;i+=2) {
-        if (!Number.isInteger(data[i]) || data[i]<0 || data[i]>=n) throw Error('Invalid region');
-        rows[data[i]][key]=data[i+1];
+        const idx = data[i];
+        if (typeof idx !== 'number' || !Number.isInteger(idx) || idx<0 || idx>=n) throw Error('Invalid region');
+        const target = rows[idx];
+        if (target) target[key]=data[i+1];
       }
     } else throw Error('Invalid sampler data');
   }

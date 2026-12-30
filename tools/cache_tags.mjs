@@ -34,10 +34,18 @@ for (const f of files) {
   }
 }
 const hashOf = (/** @type {string} */ file) => createHash('sha256').update(readFileSync(join(UI, file))).digest('hex').slice(0, 16);
+// fit-worker imports the profiles with its own query. Check both hashes
+// independently so regenerating profiles alone advances the worker tag.
+const snapshot = (/** @type {string} */ file, /** @type {string} */ tag) => ({
+  tag, hash: hashOf(file),
+  ...(file === 'fit-worker.js' ? { references: hashOf('fit-references.js') } : {})
+});
+/** @param {{ hash?: string; references?: string }} a @param {{ hash?: string; references?: string }} b */
+const changed = (a, b) => a.hash !== b.hash || a.references !== b.references;
 const recorded = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {};
 if (process.argv.includes('--bump')) {
   for (const [file, was] of Object.entries(recorded)) {
-    const cur = found.get(file); if (!cur || cur.tag !== was.tag || hashOf(file) === was.hash) continue;
+    const cur = found.get(file); if (!cur || cur.tag !== was.tag || !changed(snapshot(file, cur.tag), was)) continue;
     const next = cur.tag.replace(/\d+$/, n => String(+n + 1));
     if (next === cur.tag) { console.error('cache tags: ' + file + '?' + cur.tag + ' does not end in a number: bump it by hand'); process.exit(1); }
     // (a worker reads its own tag too, so its file is among them)
@@ -53,7 +61,7 @@ if (process.argv.includes('--bump')) {
 const now = {};
 for (const [file, { tag }] of [...found].sort()) {
   if (!existsSync(join(UI, file))) { console.error('cache tags: ' + file + '?' + tag + ' names no file in ui/'); process.exitCode = 1; continue; }
-  now[file] = { tag, hash: hashOf(file) };
+  now[file] = snapshot(file, tag);
 }
 
 if (process.argv.includes('--write') || process.argv.includes('--bump')) {
@@ -66,7 +74,7 @@ if (process.argv.includes('--write') || process.argv.includes('--bump')) {
     const old = was[file], at = found.get(file).where.join(', ');
     if (!old) { console.error('cache tags: ' + file + '?' + cur.tag + ' (' + at + ') is not recorded: node tools/cache_tags.mjs --write'); bad++; }
     else if (old.tag !== cur.tag) { console.error('cache tags: ' + file + ' is ?' + cur.tag + ' now, recorded at ?' + old.tag + ': node tools/cache_tags.mjs --write'); bad++; }
-    else if (old.hash !== cur.hash) { console.error('cache tags: ui/' + file + ' changed but is still ?' + cur.tag + ': node tools/cache_tags.mjs --bump (' + at + ')'); bad++; }
+    else if (changed(old, cur)) { console.error('cache tags: ui/' + file + ' changed but is still ?' + cur.tag + ': node tools/cache_tags.mjs --bump (' + at + ')'); bad++; }
   }
   for (const file of Object.keys(was)) if (!now[file]) { console.error('cache tags: ' + file + ' is recorded but no longer tagged: node tools/cache_tags.mjs --write'); bad++; }
   if (bad) process.exitCode = 1;

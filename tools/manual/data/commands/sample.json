@@ -171,13 +171,17 @@
    ]
   },
   "sample.resample": {
-   "about": "Records two bars of the song's output into a new sample, from the start of the next bar.",
+   "about": "Print the master into a stereo sample. With no range, take the first two bars.",
    "example": "sample.resample",
    "see": [
     "cube.capture",
     "audio.record",
     "samples#your-own"
-   ]
+   ],
+   "args": {
+    "from": "First sixteenth from 0.",
+    "end": "First sixteenth left out."
+   }
   },
   "sample.map": {
    "about": "Replaces the sound of a melodic track with a map of recordings.",

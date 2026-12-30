@@ -16,7 +16,7 @@ const entries = new Map();
 for (const file of readdirSync(directory).sort()) {
   if (!file.endsWith('.spl')) continue;
   const source = readFileSync(new URL(file, directory), 'utf8');
-  const fail = message => { throw new Error('ui/spl/voices/' + file + ': ' + message); };
+  const fail = (/** @type {string} */ message) => { throw new Error('ui/spl/voices/' + file + ': ' + message); };
   const about = /^# (?!@)(.+)/m.exec(source)?.[1]?.trim();
   const order = /^# @voice (\d+)\s*$/m.exec(source)?.[1];
   if (!about || !order) fail('Include a listening tip and # @voice ORDER.');

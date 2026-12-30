@@ -22,6 +22,7 @@
 #include "Insert.h"
 #include "Turning.h"
 #include "InsertPlace.h"
+#include "LabGrid.h"
 #include "Drone.h"
 #include "Tabletop.h"
 #include "FourthHand.h"
@@ -65,6 +66,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    unsigned performance = 0; // a new performance, including a reload of the same title
     unsigned loopSong = 0; // changes only on a new document, survives edits before adoption
     std::vector<LanePlace> hands; // the settings that a hand has just been at (Lanes.h: they are its own until the song stops)
     std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
@@ -215,6 +217,11 @@ struct Status {
     bool hostTuned = false;          // MTS-ESP: the DAW's tuning is playing (2b.4)
     bool hostClock = false;          // an outside clock leads (the host's, or MIDI clock in: section 60)
     char hostTuning[32] = {};        // ... its scale's name
+    // Room animation sees fewer frames than the instrument. Keep the last
+    // attacks, including re-strikes and notes released between two reports.
+    static constexpr int recent = 16;
+    uint32_t attackCount[numTracks] = {};
+    uint8_t attackNote[numTracks][recent] = {};
     uint8_t heldNotes[numTracks][2 * numVoices] = {}; // main and layer voices, MIDI note + 1 (zero means released)
     float activity[numTracks][numVoices] = {};
     int pool[numTracks] = {};  // the slots each track's voices take now (section 22)
@@ -478,7 +485,8 @@ public:
     /// it alive until capture stops. Pass `nullptr` to stop.
     /// @param stride Frames reserved per channel. Use at least the maximum
     /// render block size. The two channels in each pair occupy separate planes.
-    void setStems(float* buf, int stride);
+    /// @param raw Capture track and bus signals before their inserts and EQ.
+    void setStems(float* buf, int stride, bool raw = false);
     void clearHostClock() { host.valid = false; }
     // ---- MIDI out (section 60, MidiOut.cpp): what the tracks play, as they play it (after the mangles, the chords and
     // the follow: track.midiPort, midiOutCh, midiLocal), and the clock. The block process() last made, its offsets in
@@ -1063,6 +1071,8 @@ private:
     // ---- the inserts: a place for each effect the song has (InsertPlace.h), and no more. The song that plays points at them;
     // rows is the message thread's list of the newest song's, by which the next one's find where they stood
     struct Row : std::vector<std::shared_ptr<InsertPlace>> {
+        std::shared_ptr<GridMemory> memory;
+        std::shared_ptr<GridFade> transition;
         InsertRow::Departures leaving; // also needed by a second edit during a fade
     };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
@@ -1073,7 +1083,10 @@ private:
     void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
     void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
-    static bool resetRow(InsertRow& r) { for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }
+    static bool resetRow(InsertRow& r) {
+        if (r.memory) r.memory->reset();
+        if (r.transition) *r.transition={};
+        for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }
     InsertProc* insertOf(int t, int k) { return cur != nullptr && t >= 0 && t < cur->song.nTracks && cur->song.tracks[size_t(t)].inserts.has(k) ? procOf(cur->song.tracks[size_t(t)].inserts[size_t(k)]) : nullptr; }
     struct Outside { int t, k; std::shared_ptr<ExternalHostSlot> slot; };
     std::vector<Outside> outsideWaits; // (a plug-in named before its slot is there)
@@ -1209,8 +1222,16 @@ private:
     float* stemBuf = nullptr; // (STEMS: the caller's)
     std::unique_ptr<PdcLine> stemLate[numTracks + numBuses]; // (one that leaves early for a bus with something late in it, in time with the rest)
     void stemInTime(int k, int from, int n) { if (stemBuf != nullptr && stemLate[k]) if (float* l = stem(k, 0, n)) stemLate[k]->run(l, stem(k, 1, n), n, pdc.total - pdc.wants[from]); }
+    bool rawStems = false;
+    void rawStem(int k, const float* l, const float* r, int n, int late) {
+        if (float* a = stem(k, 0, n)) {
+            float* b = stem(k, 1, n);
+            std::copy_n(l, n, a); std::copy_n(r, n, b);
+            if (stemLate[k]) stemLate[k]->run(a, b, n, std::max(0, pdc.total - late));
+        }
+    }
     int stemStride = 0;
-    float* stem(int k, int ch, int n) { return stemBuf != nullptr && n <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) : nullptr; }
+    float* stem(int k, int ch, int n) { return stemBuf != nullptr && n + outBase <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) + outBase : nullptr; }
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; what waits between two places (busLates); each keyed slot's KEY (InsertPlace::key); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
     PdcSlot lossTap[numTracks], lossPlayback;
@@ -1220,7 +1241,7 @@ private:
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it
     int poison = -1; // (tests: testPoison)
     void healVoices(int t);
-    void healAll();
+    void healAll(bool opening = false);
     std::atomic<int> pdcTotal { 0 }; // the delay the PDC adds to the output now (samples)
     int pdcMost(const Song& S) const;  // the latest any path of it can be
     // ---- the parts made for the song (Part.h, Engine.cpp): every slot's visited with what the song has there
@@ -1241,7 +1262,9 @@ private:
     bool trackInsertRuns(const InsertSlot& s) const;
     bool padRuns(int t, const InsertSlot& s) const { return s.type != INS_OFF && runs(s) && !(insHush[t] && s.type == INS_USER); }
     uint32_t padDice(int t, int p, int k) const { return hash32(cur->song.seed, uint32_t(t), 0x9AD0u + uint32_t(p) + 0x100u * uint32_t(k)); }
-    int padLate(int t, const InsertRow& r) const { int late = 0; for (const InsertSlot& s : r) if (padRuns(t, s)) late += insertLatency(s, cur->song, sr); return late; }
+    int padLate(int t, const InsertRow& r) const { return r.latency([&](const InsertSlot& s) {
+        return padRuns(t,s) ? insertLatency(s,cur->song,sr) : 0;
+    }); }
     void pdcPlan(const Song& S); // (Process.cpp, at the block's start: pdc)
     // this block's plan: each track's latency through its pads and inserts (trackLat), the place its strip is in time with
     // (trackFor) and the delay before its strip (trackComp); when each place wants its sound (wants: 0 the master, 1.. a bus), and
@@ -1265,6 +1288,7 @@ private:
     LiveEv liveQ[maxLive];
     int numLive = 0;
     uint64_t sampleClock = 0; // audio thread
+    uint64_t performanceOrigin = 0; // free-running oscillators start at document open, before PLAY
     std::atomic<uint64_t> publishedClock { 0 }; // last completed block for pool retirement
     uint32_t diceAt(int t, uint32_t count, uint32_t salt) const; // (Synth.cpp: a gesture's, by its place in the song)
     void freshTake(); // (Sequencer.cpp: a performance begins, here or in a host)
