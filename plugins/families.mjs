@@ -1,7 +1,7 @@
 // Compile the same eight destinations the device strip reads, including
 // controls whose physical value has a nonlinear scale.
 import {readFileSync} from 'node:fs';
-import {MAIN_CONTROL_SLOTS, instrumentPanel, instrumentId, instrumentRegistry, controlEdits} from '../kits/instrument-kit/spec.mjs';
+import {MAIN_CONTROL_SLOTS, instrumentPanel, instrumentId, instrumentRegistry, controlEdit} from '../kits/instrument-kit/spec.mjs';
 /** @type {{name:string,dims?:number[]}[]} */
 const tables=JSON.parse(readFileSync(new URL('../ui/tables.json',import.meta.url),'utf8'));
 /** @type {Record<string,number[]>} */
@@ -30,10 +30,8 @@ export function destinations(patch,kit) {
     labels.push(name || label);
     if (reason || graphKey) continue;
     const n=b.unit==='ms'?b.max-b.min:1;
-    const steps=Array.from({length:n+1},(_,i)=>controlEdits(patch,b,b.min+(b.max-b.min)*i/n).reverse());
-    map['main.'+b.role]=(steps[0]||[]).map(({path},i)=>({
-      path:[...base,...path],t:steps.map(row=>Number(row[i]?.value))
-    }));
+    const steps=Array.from({length:n+1},(_,i)=>controlEdit(b,b.min+(b.max-b.min)*i/n));
+    if(steps[0]) map['main.'+b.role]=[{path:[...base,...steps[0].path],t:steps.map(edit=>Number(edit.value))}];
   }
   return {map,labels};
 }
@@ -54,17 +52,12 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
   }
   /** @param {number} i @param {string} label @param {string} field */
   const knob=(i,label,field,top=100,low=0)=>set(i,label,['ops',0,field],[low,top]);
-  /** @param {number} i @param {PlugPath} path @param {number[]} t */
-  function also(i,path,t) {
-    map['main.'+MAIN_CONTROL_SLOTS[i]?.role]?.push({path:[...base,...path],t});
-  }
   /** @param {number} i */
   function cutoff(i) {
     set(i,'Filter cutoff',['cut'],[0,127]);
-    if(!track.patch.filter) also(i,['filter'],[1,1]);
   }
   /** @param {number} i */
-  const crush=i=>set(i,'Rate reduction',['crush'],[0,127]);
+  const presence=i=>eq(i,'Presence','mid2');
   /** @param {number} i */
   const touch=i=>knob(i,'Velocity response','vel');
   /** @param {number} i */
@@ -75,20 +68,16 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
   /** @param {number} i @param {string} label @param {string} field */
   function eq(i,label,field) {
     const bands=Reflect.get(track,'eq') || {};
-    Reflect.set(bands,field,field==='cut' || field==='top'?0:64);
+    if(!Reflect.has(bands,field)) Reflect.set(bands,field,64);
     Reflect.set(track,'eq',bands);
     labels[i]=label;
     map['main.'+MAIN_CONTROL_SLOTS[i]?.role]=[{path:['tracks',0,'eq',field],t:[0,127]}];
   }
-  /** @param {number} i @param {boolean} front */
-  function contour(i,front) {
-    set(i,front?'Voice attack':'Voice decay',['ops',0,'env',front?'a':'d'],[front?0:1,5000]);
-    also(i,['ops',0,'env','over'],[1,1]);
-    if(!front) also(i,['ops',0,'env','s'],[30,30]);
-  }
   /** @param {string} text */
   const title=text=>text.replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase())
-    .replace(/\b(fm|am|lfo|vcf|vca|env|xy|cv|osc|pwm)\b/g,k=>k.toUpperCase());
+    .replace(/wow\/flt/i,'Wow and flutter').replace(/\bcv\b/ig,'Modulation')
+    .replace(/\bamt\b/ig,'depth').replace(/\benv\b/ig,'Envelope')
+    .replace(/\b(fm|am|lfo|vcf|vca|vco|xy|dco|dcw|osc|pwm|lp|hp)\b/ig,k=>k.toUpperCase());
   if(family==='model' && !Reflect.get(track.patch,'instrument')) {
     const seen=new Set();
     let at=0;
@@ -107,17 +96,22 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
       knob(1,'Brightness','pos',127);
     }
     if(op.type==='NET') {
-      labels[0]='Network X';
+      labels[0]='Timbre';
       cutoff(1);
-      crush(2);
+      presence(2);
     }
     if(op.type==='GUITAR') {
-      if([3,7,28].includes(op.wave)) crush(2);
+      if([3,7,28].includes(op.wave)) presence(2);
       const sympathy=labels.indexOf('Sympathy');
       if(sympathy>=0) cutoff(sympathy);
     }
     if(op.type==='BRASS' && op.wave===2) cutoff(2);
-    if(op.type==='BUILT' && op.wave===0 && Reflect.get(op,'inst')) contour(4,true);
+    if(op.type==='BUILT' && op.wave===0 && Reflect.get(op,'inst')) {
+      const design=Reflect.get(op,'inst');
+      for(const [i,control] of design.controls.slice(0,4).entries())
+        labels[i]=title(control.name).replace(/^Matter$/,'Tone').replace(/^Res$/,'Resonance');
+      presence(4);
+    }
     if(op.type==='BUILT' && op.wave===6) cutoff(3);
     if(op.type==='HAND' && op.wave===15) cutoff(1);
     if(op.type==='PHYS' && op.wave===33) cutoff(5);
@@ -135,8 +129,8 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
       if(op.type==='VECTOR' || (Number(dims?.[1])>1 && table!=='ELEC GRAND CUBE'))
         knob(1,'Cube Y','posY',127);
       else {
-        knob(1,'Unison detune','detune');
-        if(Number(Reflect.get(op,'unison'))<2) also(1,['ops',0,'unison'],[2,2]);
+        if(Number(Reflect.get(op,'unison'))>=2) knob(1,'Unison detune','detune');
+        else pan(1);
       }
     }
     if(op.type==='TABLE' && Number(dims?.[2])>1) knob(2,'Cube Z','posZ',127);
@@ -163,24 +157,13 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
       const mode=Reflect.get(op,'engine');
       knob(0,'Vowel','vowel',64,-64);
       if(mode===6) {
-        set(1,'Vibrato',['speech','vib'],[0,100]);
-        also(1,['ops',0,'vibDelay'],[0,0]);
+        eq(1,'Vocal presence','mid');
         pan(4);
       } else {
         cutoff(1);
         if(mode===0 || mode===3) touch(2);
         else knob(2,'Breath','breath');
       }
-    }
-  }
-  // An open low-pass has little for resonance to emphasize on a
-  // low fundamental. Sweep its corner down as the peak rises.
-  if(['drums','analog','sampler'].includes(family)) {
-    const i=labels.indexOf('Resonance'), patch=track.kit?.[0] || track.patch;
-    if(ref==='patches:chip-filter-bass') crush(1);
-    else if(i>=0 && (!patch.filter || patch.cut>=105 || family==='drums')) {
-      labels[i]='Resonant sweep';
-      also(i,['cut'],[127,40]);
     }
   }
   if(['analog','fm'].includes(family) && Number(Reflect.get(op.env,'a'))>=2000)
@@ -196,9 +179,17 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
   if(family==='rack') {
     const taken=new Set();
     const used=new Set();
-    for(const p of rack) {
+    // The shared keyboard and choir have twelve assigned pots. Prefer
+    // the sounding stops, envelope and master over unused speech inputs.
+    const slots=ref.startsWith('racks:vespers')?[1,2,3,4,8,5,11,10]:
+      ref.startsWith('racks:turnstile')?[0,1,2,3,4,5,11,6]:null;
+    for(const p of slots?slots.flatMap(slot=>rack.filter(p=>p.slot===slot)):rack) {
       if(p.slot<0 || taken.has(p.slot)) continue;
-      const name=title(p.label);
+      const voice=/^1045voice(\d+)/.exec(p.key);
+      const name=title(p.label).replace('Strings8',"Strings 8′").replace('Through','Direct')
+        .replace('Unwell','Drift').replace(/^T1$/,'Attack').replace(/^T3$/,'Release')
+        .replace(/^E sus$/,'Sustain').replace(/^(Regen|Res)$/,'Resonance')
+        .replace(/^Attack 1$/,voice?'Attack':'Attack 1')+(voice?' '+voice[1]:'');
       const label=used.has(name)?name+' '+(p.slot+1):name;
       if(track.inserts[0]?.type==='USER' && Reflect.get(track.inserts[0],'net') && op.type!=='NET') {
         const role=MAIN_CONTROL_SLOTS[taken.size]?.role;
@@ -227,18 +218,73 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
       eq(1,'Midrange','mid');
       eq(2,'Presence','mid2');
       eq(3,'Treble','high');
+      set(4,'Input trim',['gain'],[-24,24]);
+      labels[5]='Track fader';
+      map['main.decay']=[{path:['tracks',0,'level'],t:[0,100]}];
       return;
     }
     for(const i of rackStrips[ref]||[]) {
       switch(i) {
         case 0: cutoff(i); break;
-        case 1: eq(i,'Low cut','cut'); break;
-        case 2: crush(i); break;
+        case 1: eq(i,'Midrange','mid'); break;
+        case 2: presence(i); break;
         case 3: set(i,'Converter wear',['age'],[0,127]); break;
-        case 4: case 5: contour(i,i===4); break;
+        case 4: eq(i,'Treble','high'); break;
+        case 5: set(i,'Drive',['drive'],[0,127]); break;
         case 6: set(i,'Output level',['level'],[0,100]); break;
         case 7: pan(i); break;
       }
     }
+  }
+
+  // A main gesture must never run the kit's editing commands that
+  // enable a filter, start another oscillator or lay on an envelope.
+  const patch=track.mode===3?track.kit?.[0]:track.patch;
+  if(!patch) throw Error(ref);
+  for(const [i,slot] of MAIN_CONTROL_SLOTS.entries()) {
+    const move=map['main.'+slot.role]?.[0];
+    if(!move) throw Error(ref+' '+slot.role);
+    const path=move.path, field=String(path.at(-1));
+    if(path[2]==='eq' || path[3]==='instrument') continue;
+    const operator=patch.ops?.[Number(path[base.length+1])] || patch.ops?.[0];
+    if(['tuningCents','vowel','singFine','fine'].includes(field)) move.or=0;
+    if(field==='fine') {
+      const cents=Number(Reflect.get(operator,'fine')??0);
+      if(Math.abs(cents)>50) move.t=[cents-50,cents+50];
+    }
+    if((field==='cut' && !patch.filter) || (field==='cut2' && !Reflect.get(patch,'filter2')))
+      eq(i,'Warmth','low');
+    if(field==='res' && (!patch.filter || patch.cut>=105 || family==='drums' || ref==='patches:chip-filter-bass'))
+      eq(i,'Midrange','mid');
+    if(field==='detune' && family==='analog' && Number(Reflect.get(operator,'unison'))<2) pan(i);
+    if(field==='start') touch(i);
+    if(path.at(-2)==='env') {
+      const layered=Reflect.get(operator,'live') || ['DRUM','NET','HAND','BUILT','GUITAR','STRUCK','FM6','WIND','BRASS'].includes(operator.type);
+      if(layered && !Reflect.get(operator.env,'over') && !(operator.type==='DRUM' && field==='d')) {
+        if(field==='a') pan(i);
+        else if(family==='drums') presence(i);
+        else eq(i,'Midrange','mid');
+      } else if(field==='d' && Number(Reflect.get(operator.env,'s'))>75 && operator.type!=='DRUM') {
+        if(operator.type==='PLUCK') pan(i);
+        else if(Number(Reflect.get(operator.env,'a'))>=300)
+          set(i,'Release',path.slice(base.length,-1).concat('r'),[1,5000]);
+        else set(i,'Sustain',path.slice(base.length,-1).concat('s'),[0,100]);
+      } else {
+        // Give short transients as much travel per octave as long tails.
+        const lo=Number(move.t[0]), hi=Math.max(Number(move.t.at(-1)),Number(Reflect.get(operator.env,field)));
+        move.t=Array.from({length:65},(_,j)=>j===64?hi:(lo+1)*((hi+1)/(lo+1))**(j/64)-1);
+      }
+    }
+  }
+  if(family==='model' && (op?.type==='BUILT' || (op?.type==='STRUCK' && op.wave===3))) {
+    for(const [i,label] of labels.entries()) {
+      if(label==='Hammer') labels[i]=op.type==='STRUCK'?'Tangent':'Hardness';
+      if(label==='Strike') labels[i]='Contact point';
+    }
+  }
+  const used=new Set();
+  for(const [i,label] of labels.entries()) {
+    if(used.has(label)) labels[i]='Track '+label;
+    used.add(labels[i]);
   }
 }

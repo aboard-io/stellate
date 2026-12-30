@@ -10,6 +10,7 @@
 #include "Json.h"
 #include "Studio.h"
 #include "RomNeeds.h"
+#include "Net.h"
 #include "Insert.h"
 #include "Taps.h"
 #include "WestDistributor.h"
@@ -312,6 +313,9 @@ struct Product {
     std::array<std::map<int,Knob>,s88::INS_COUNT> effects;
     std::vector<bool> loop;
     std::vector<std::vector<std::string>> labels;
+    // The host IDs and scales are fixed. The text at a given position
+    // can still name the selected stop on this program.
+    std::map<std::pair<size_t,size_t>,std::vector<std::string>> stops;
     std::vector<std::string> presets;
     std::vector<std::pair<const char *, size_t>> bank; // (a line of the bank each)
     std::vector<std::vector<float>> stands; // (and where each parameter stands in it: the end of the line)
@@ -384,6 +388,14 @@ struct Product {
         }
         for (const auto &b : bank) {
             const std::string_view line(b.first, b.second);
+            if(line.find("\"choices\":")!=line.npos) {
+                const auto row=Json::parse(std::string(line));
+                for(size_t k=0;k<knobs.size();++k) {
+                    const auto &move=row["map"][knobs[k].key][0];
+                    for(const auto &name:move["choices"].items())
+                        stops[{stands.size(),k}].emplace_back(name.str());
+                }
+            }
             if(insert=="GRID") loop.push_back(line.find("\"type\":\"LOOPLAB\"")!=line.npos);
             const size_t marker = line.rfind("\"p\":"), to = line.rfind(']') + 1;
             if (marker == line.npos || marker+4 >= to || !line.ends_with("}")) {
@@ -989,10 +1001,23 @@ class Core {
                                                                : is().name.substr(0, most);
         }
         std::string getText(float x, int most) const {
-            const auto t = is().text(x);
+            auto t = is().text(x);
+            auto pos=proc.is.stops.find({size_t(proc.getCurrentProgram()),k});
+            if(pos!=proc.is.stops.end()) {
+                const auto &names=pos->second;
+                t=names[size_t(std::lround(is().snap(x)*(names.size()-1)))];
+            }
             return most > 0 ? t.substr(0, most) : t;
         }
-        float getValueForText(const std::string &t) const { return float(is().typed(t, get())); }
+        float getValueForText(const std::string &t) const {
+            auto pos=proc.is.stops.find({size_t(proc.getCurrentProgram()),k});
+            if(pos!=proc.is.stops.end()) {
+                const auto &names=pos->second;
+                for(size_t i=0;i<names.size();++i)
+                    if(names[i]==t) return float(i)/float(names.size()-1);
+            }
+            return float(is().typed(t, get()));
+        }
         int getNumSteps() const { return is().steps > 0 ? is().steps : 0; }
         bool isDiscrete() const { return is().steps > 0; }
         bool isBoolean() const { return is().steps == 2; }
@@ -1177,13 +1202,28 @@ class Core {
             for (const auto &m:moves(k)) {
                 auto target=insert?insert->bind(m,reader.in(m)):patchControl(snap.song,song,m.path);
                 if (!target) continue;
+                // The host stores a float, while the bank can contain more
+                // precision. At the inverse position replay the original
+                // number exactly, including on the way back from a move.
+                const auto *written=find(song,m.path);
+                const bool main=q.key.starts_with("main.");
+                const float home=main?where(reader,k):-1;
+                const float original=float((written?*written:m.rest).num());
                 auto table=m.t;
                 const size_t words=m.words.size();
+                if(main && words) {
+                    table.clear();
+                    for(const auto &w:m.words) table.push_back(w.num());
+                }
                 const bool ratio=m.sub[2].str()=="ratio";
                 const double most=q.reach(m,reader.in(m));
-                writes[k].push_back([&q,table=std::move(table),target=std::move(target),words,ratio,most,scale=m.as](float v){
+                writes[k].push_back([&q,table=std::move(table),target=std::move(target),words,main,ratio,most,home,original,scale=m.as](float v){
+                    if (v==home) return target(original);
                     const double x=q.snap(v);
-                    if (words) return target(float(std::round(x*(words-1))));
+                    if (words) {
+                        const auto choice=size_t(std::lround(x*(words-1)));
+                        return target(main?float(table[choice]):float(choice));
+                    }
                     if (ratio) return target(float(x));
                     if (most>0) return target(float(std::round(x*most)));
                     if (table.size()<2) return;
@@ -1218,8 +1258,10 @@ class Core {
         Json song=studio->song();
         std::vector<Change> list;
         changesSince(loadedAt.load(),list);
+        Reader original{song,{}};
         for (auto change:list) {
             const auto &q=is.knobs[change.index];
+            if(q.key.starts_with("main.") && change.value==where(original,change.index)) continue;
             for (const auto &m:moves(change.index)) {
                 const auto *at=find(song,m.path);
                 if (m.sub.isArray()) {

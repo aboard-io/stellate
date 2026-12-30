@@ -72,7 +72,7 @@ late: [
 ["os/export/move-donor.js","1wuuqj28c5r"],
 ["os/export/move.js","v4x27w40f8"],
 ["os/export/parts.js","mro763rfvx"],
-["os/export/plugins.js","1sa84khltc8"],
+["os/export/plugins.js","25og4imt4r0"],
 ["os/export/ring.js","17b21n00rmk"],
 ["os/export/s88-to-als.js","1ejywph5iac"],
 ["picture-page.js","d0qa5eg5u8"],

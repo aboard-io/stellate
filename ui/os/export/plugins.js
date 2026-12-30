@@ -377,7 +377,7 @@ function plan(source,opts) {
         clips:[],free:undefined,freeClips:undefined,playsInto:-1});
       if (!x) for (const key of shared)
         if (Reflect.get(played,key)!=null) Reflect.set(single,key,Reflect.get(played,key));
-      /** @type {Record<string,{path:(string|number)[],t:number[]}[]>} */
+      /** @type {Record<string,{path:(string|number)[],t:number[],or?:number,label?:string}[]>} */
       const map={};
       /** @type {Record<string,number>} */
       const timing={};
@@ -390,13 +390,30 @@ function plan(source,opts) {
       if(!x && original && instruments) {
         const pad=original.mode===3;
         const patch=pad?original.kit?.[0]:original.patch;
+        // Prerequisites are commands for the app. Sending them on the
+        // first automation event would switch voices or reset sustain.
+        const bands=['low','mid','mid2','high'];
         if(patch) for(const {binding:b,graphKey,reason} of instruments.instrumentPanel(pad?{kit:[patch]}:patch)) {
           if(graphKey||reason) continue;
+          const key='main.'+b.role;
+          if(instruments.controlEdits(patch,b,b.def).length>1) {
+            const band=bands.shift();
+            if(!band) {
+              map[key]=[{path:['tracks',0,'pan'],t:[-100,100],or:0,label:'Pan'}];
+              continue;
+            }
+            const eq={...Reflect.get(track,'eq')};
+            eq[band]??=64;
+            Reflect.set(track,'eq',eq);
+            map[key]=[{path:['tracks',0,'eq',band],t:[0,127],
+              label:band==='low'?'Warmth':band==='mid'?'Midrange':band==='mid2'?'Presence':'Treble'}];
+            continue;
+          }
           const n=b.unit==='ms'?b.max-b.min:1;
-          const steps=Array.from({length:n+1},(_,i)=>instruments.controlEdits(patch,b,b.min+i*(b.max-b.min)/n).reverse());
-          map['main.'+b.role]=(steps[0]||[]).map(({path},i)=>({
-            path:['tracks',0,...(pad?['kit',0]:['patch']),...path],t:steps.map(row=>Number(row[i]?.value))
-          }));
+          const {path,value}=instruments.controlEdit(b,b.def);
+          const t=Array.from({length:n+1},(_,i)=>instruments.controlEdit(b,b.min+i*(b.max-b.min)/n).value);
+          const bipolar=['tuningCents','fine','singFine','vowel'].includes(String(path.at(-1)));
+          map[key]=[{path:['tracks',0,...(pad?['kit',0]:['patch']),...path],t,or:bipolar?0:value}];
         }
       }
       for (const [key,id,k,defaultTable,scale] of part[3]) {
@@ -406,9 +423,16 @@ function plan(source,opts) {
           if(!move) continue;
           const sourceValue=single;
           const value=move.path.reduce((/** @type {unknown} */ obj,step)=>
-            obj && typeof obj==='object'?Reflect.get(obj,step):undefined,sourceValue);
-          if(Number.isFinite(value))
-            params.push({key,id:address(id),value:position(move.t,Number(value)),scale,table:move.t,points:[]});
+            obj && typeof obj==='object'?Reflect.get(obj,step):undefined,sourceValue)??move.or;
+          if(Number.isFinite(value)) {
+            const a=Number(move.t[0]), z=Number(move.t.at(-1)), v=Number(value);
+            if(v<Math.min(a,z) || v>Math.max(a,z)) {
+              if(move.path.at(-1)==='fine') move.t=[v-50,v+50];
+              else if(v>z) move.t.push(v);
+              else move.t.unshift(v);
+            }
+            params.push({key,id:address(id),value:position(move.t,v),scale,table:move.t,points:[]});
+          }
           continue;
         }
         let value;

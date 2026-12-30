@@ -10,7 +10,11 @@ kit, networks and inserts. A failed read names the missing entry and the
 next request retries it.
 
 Instances in one loaded binary share sample frames and wave data, including
-the mip levels of the sung vowel cube. Each Studio keeps its own loop
+the mip levels of resident card cubes. The first request builds a cube
+under its shared preparation lock. Later copies reuse the same levels
+and offsets. A replaceable streamed piece stays local. Formant synthesis
+needs no sample library. A sample-backed LPC source still requests its
+recording. Each Studio keeps its own loop
 metadata and usage stamps. The host releases the bank references after
 Studio shuts down. AU, VST3 and CLAP each link a private runtime. Loading
 several formats into one host process opens a separate archive and can
@@ -55,22 +59,35 @@ On a kit the fourth position controls Accent across all pads. The other
 positions edit the first pad. More has the kit accent and level, fine tune
 and decay for each present pad up to 16. FM exposes operator level and
 feedback, or the FM6 macros. Voice uses the active vocal engine's controls,
-including vibrato and pan for singer cards. Cubic exposes the available
-axes. A one-dimensional set gets unison detune and velocity response.
-Vector sequencing gets step length and blend. A resonant sweep raises
-resonance as it lowers cutoff so the peak reaches the note's harmonics.
+including effort, ring and pan for singer cards. Cubic exposes the available
+axes. A one-dimensional set gets velocity response and either unison
+detune for multiple voices or pan for a single voice. Vector sequencing
+gets step length and blend.
 
-Rack starts with the machine panel's assigned controls, filling available
-slots with the app's assignment command. [Rack strip assignments](../plugins/rack-strips.json)
-list zero-based positions by picker reference where the wiring needs a
-replacement. The replacement stays in its family position for every preset
-that uses it. From left to right these are filter cutoff, low cut, rate
-reduction, converter wear, attack, decay, level and pan. Autonomous
-arrangements use four bands of track EQ in the first four positions. Sympathy feeds
-its insert from a played oscillator. The five quadraphonic West Distributor
-patches from the app retain their speaker matrices and cords. Their strip
-has Fold, FM, two channel levels, two dial rates, Master and Spring. The next
-six addresses cover the other two levels and rates, sine and mute.
+Each position reads its destination in the loaded song. An omitted
+bipolar value reads as zero in its native units. A drum tuned several
+semitones down keeps a fine adjustment around that pitch. At the exact
+standing position the runtime restores the original number. Moving a
+cutoff cannot switch a filter on, moving detune cannot add a voice and
+decay cannot reset sustain. Where a gesture would need a second edit,
+the panel offers a sounding destination such as pan, sustain or an EQ band.
+[Response settings](../plugins/responses.json) identify the sounds that
+need a different taper or band. Exponential travel gives more space to
+low drive or high resonance. A fine taper slows near the original setting.
+Pickup pairs, brass mutes, player counts, section scores, sung vowel
+choices and the stepped cube use named positions on the slider. Host
+addresses and normalized ranges stay fixed as the names change.
+
+Rack starts with the machine panel's assigned controls. The app's
+assignment command connects [cabinet controls](../plugins/rack-panels.json)
+in signal order. [Rack strip assignments](../plugins/rack-strips.json)
+list zero-based positions by picker reference where a jack has no audible
+path. Turnstile and Vespers use the shared instruments' panel pots.
+Autonomous arrangements use four bands of track EQ in the first four
+positions. Sympathy feeds its insert from a played oscillator. The five
+quadraphonic West Distributor patches retain their speaker matrices and
+cords. Their strip has Fold, FM, four channel levels, Master and Spring.
+The next six addresses cover the four dial rates, sine and mute.
 Host values for the
 eight roles are percentages. The destination tables in each bank row
 translate these into the current sound's range, including envelope curves.
@@ -136,6 +153,19 @@ above 5% of the louder endpoint. The floor rejects near-silence and the
 relative limit rejects tiny changes on loud notes. For a pure gain change
 5% corresponds to about 0.45 dB. This is an audio regression threshold.
 Perceived differences also depend on the spectrum and the listener.
+
+The eight `plugin_touch_` tests render the same strike on synchronized
+instances for the untouched preset, its standing value, a half-percent
+move toward the longer side and 33 positions from minimum to maximum.
+The first 1,024 stereo frames at 44.1 kHz expose attack discontinuities.
+The standing render must match bit for bit. Measure total travel by
+summing the RMS distances between successive positions. This counts
+changes that reverse direction or return to the same timbre. Below
+−70 dBFS use that floor as the scale. Linear gain would spend 0.5% of
+the total on the nudge and 3.125% on a sweep step. Allow 5% and 20%
+respectively for curved responses and quantization. A selector must
+stay identical between detents and on the nudge. The endpoint tests
+above cover changes heard only later in the note.
 
 The bank audition uses MIDI 60 at velocity 100, or 36 on kits, a rolling clock
 for mechanical scores and a stereo test signal for effects. The loudness

@@ -21,6 +21,17 @@ Destination patchControl(s88::Song &song, const Json &doc, const Json &path) {
     auto &base=track.base[pad+1];
     const size_t at=kit?4:3;
     const auto &key=p[at].str();
+    if (key=="rack" && !bound.isArray()) {
+        const int slot=p[at+1].integer(-1);
+        if (slot<0 || slot>=12) return {};
+        // A polyphonic graph reads the patch, a shared instrument reads
+        // the snapshot's graph::Use. Both belong to this audio thread.
+        return [&patch,slot](float v) {
+            patch.rack[slot]=v;
+            for (auto &op:patch.ops) if (op.netUse) op.netUse->knob[3+slot]=v/100;
+            ++patch.turns;
+        };
+    }
     if (key=="tuningCents") {
         const float zero=patch.ops[0].fine-float(doc["tracks"][0]["patch"]["tuningCents"].num());
         return [&patch,zero](float v){ patch.ops[0].fine=zero+std::round(v); ++patch.turns; };

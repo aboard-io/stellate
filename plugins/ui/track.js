@@ -45,18 +45,35 @@ function compact() {
   const patch=tr.mode===3 && tr.kit?.[0]?{kit:[tr.kit[0]]}:tr.patch;
   const controls=kit.instrumentPanel(patch);
   const list=about.params.slice(0,8).map((q,i)=>{
-    const label=about.labels?.[pg.program]?.[i] || q.name;
-    const spec=controls[i], b=spec?.binding;
     const move=pg.sets(i)[0];
+    const label=move?.label || about.labels?.[pg.program]?.[i] || q.name;
+    const spec=controls[i], b=spec?.binding;
     const native=b && label===spec?.name && !spec?.reason && move?.path[0]==='tracks' && move.path[2]!=='pan'?b:null;
-    const min=native?.min ?? (move?.path[2]==='pan'?-100:q.min);
-    const max=native?.max ?? q.max;
-    const value=()=>min+Number(pg.p[i])*(max-min);
+    const field=move?.path.at(-1);
+    const cents=field==='fine' || field==='singFine' || field==='tuningCents';
+    const physical=cents || field==='pan' || field==='vowel' || field==='gain';
+    const timed=move?.path.at(-2)==='env' && field!=='s';
+    const choices=move?.choices;
+    // A taper changes the distance between readings. Keep the thumb
+    // on the host position and use its inverse for typing and reset.
+    const V=root.S88PluginMoves;
+    const curved=move && !choices && (move.t.length>2 || timed);
+    const min=choices?0:physical || curved?Number(move?.t[0]):native?.min ?? q.min;
+    const max=choices?choices.length-1:physical || curved?Number(move?.t.at(-1)):native?.max ?? q.max;
+    /** @param {number} x */
+    const to=x=>choices?Math.round(x*max):curved?Number(V.value(q,move,x)):min+x*(max-min);
+    /** @param {number} v */
+    const from=v=>curved?V.where(q,move,v):(v-min)/(max-min);
+    const value=()=>to(Number(pg.p[i]));
     const el=root.S88Controls.control({id:'p'+i,k:label.toLowerCase(),label,about:label,
-      min,max,step:1,def:native?.def ?? null,value:value(),shape:'slider',
-      format:v=>native?kit.formatControlValue(native,Math.round(v)):
+      min,max,step:choices?1:0.1,marks:choices?.map((s,n)=>[n,s])??[],
+      ...(curved?{curve:{from,to}}:{}),
+      def:to(Number(pg.first?.[i]??pg.p[i])),value:value(),shape:'slider',
+      format:v=>choices?choices[Math.round(v)]||label:timed?Math.round(v)+' ms':
+        physical?v.toFixed(1)+(cents?' ct':field==='gain'?' dB':''):
+        native && min===native.min && max===native.max?kit.formatControlValue(native,Math.round(v)):
         min<0?String(Math.round(v)):pg.text(i,(v-min)/(max-min)),
-      set:v=>pg.turn(i,(v-min)/(max-min))});
+      set:v=>pg.turn(i,from(v))});
     el.param=i;
     redraw.set(i,()=>el.sees?.(value()));
     return el;

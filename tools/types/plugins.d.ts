@@ -7,7 +7,7 @@ interface PluginEntry {
 type PlugPath = (string|number|{id:number})[]
 interface PlugMove {
   path:PlugPath; sub?:PlugPath; t:number[]; by?:{of:PlugPath;most:Record<string,number>}
-  words?:unknown[]; as?:number; or?:unknown
+  words?:unknown[]; choices?:string[]; label?:string; as?:number; or?:unknown
 }
 interface PlugParam {
   name:string; min:number; max:number; sets:PlugMove[]
@@ -143,7 +143,7 @@ interface PlugWindow {
   S88Controls:{
     response(parts:Record<string,HTMLElement>,opts:object,kind:()=>number[]):HTMLElement
     cube(o:object):HTMLElement & {to(v:number[]):void}
-    control(o:{id:string,k:string,label:string,about:string,value:number,min:number,max:number,step:number,def:number|null,shape?:string,format:(v:number)=>string,set:(v:number)=>void}):PlugNode}
+    control(o:{id:string,k:string,label:string,about:string,value:number,min:number,max:number,step:number,curve?:{from:(v:number)=>number,to:(x:number)=>number},marks?:[number,string][],def:number|null,shape?:string,format:(v:number)=>string,set:(v:number)=>void}):PlugNode}
   S88Keybed:{black(k:number):boolean,lay(lo:number,hi:number):{keys:{n:number,black:boolean,x:number,w:number}[]}}
   S88Hosts:PlugHosts;S88Ops:PlugOps
   S88PluginSong:{open(p:PlugOpenPage):void;stand(p:PlugOpenPage,i:number,mine?:boolean):void;stood(s:PlugSong,p:PlugOpenPage,i:number):PlugSong}
