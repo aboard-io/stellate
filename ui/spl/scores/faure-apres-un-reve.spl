@@ -1,15 +1,15 @@
-# Apres un reve, Op. 7 No. 1
+# After a Dream (Après un rêve), Op. 7 No. 1
 # Gabriel Fauré (1845-1924), 1878
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Faur%C3%A9%2C_Gabriel/3_Songs%2C_Op.7/1_Apr%C3%A8s_un_r%C3%AAve
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# APRES UN REVE: 60 BPM, C MINOR, 3 tracks, 36 bars
+# AFTER A DREAM: 60 BPM, C MINOR, 3 tracks, 36 bars
 # One long line for the voice over plain repeated chords that change colour under it.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "APRES UN REVE", bpm: 60, id: "score-faure-apres-un-reve", meter: {"num": 3, den: 4},
+  name: "AFTER A DREAM", bpm: 60, id: "score-faure-apres-un-reve", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

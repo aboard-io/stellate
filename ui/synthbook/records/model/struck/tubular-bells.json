@@ -66,7 +66,7 @@
       "to": "patches:crotales-model",
       "why": "small thick discs, with a note that is really there"
     },
-    { "to": "models:church-bell", "why": "what it was made to stand in for" },
+    { "to": "op:PHYS.BELL", "why": "what it was made to stand in for" },
     { "to": "patches:tubular-bells-sampled", "why": "a recorded one, to hear beside this" }
   ],
   "history": {

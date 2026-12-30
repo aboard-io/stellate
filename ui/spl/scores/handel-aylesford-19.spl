@@ -1,17 +1,17 @@
-# Menuet in A minor
+# Minuet in A minor (Menuet in A minor)
 # George Frideric Handel (1685-1759), 1720
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=168
 # Licence: Public Domain (Mutopia Project). Encoded by Bas Wassink, Mutopia-2013/02/21-168.
 # The year is a guess: the edition says 18th century.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# MENUET IN A MINOR: 120 BPM, A MINOR, 2 tracks, 37 bars
+# MINUET IN A MINOR: 120 BPM, A MINOR, 2 tracks, 37 bars
 # Even steps, with a few soft chords.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "MENUET IN A MINOR", bpm: 120, key: 9, prog: {text: "Am B E Am E7 F E Am", bars: 2},
+  name: "MINUET IN A MINOR", bpm: 120, key: 9, prog: {text: "Am B E Am E7 F E Am", bars: 2},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
@@ -222,14 +222,9 @@ left_hand.patterns = [
 # RIGHT HAND
 right_hand.patch = {
   name: "Harpsichord, model", "filter": 0, gain: 8.37, slop: 0, player: 50, handling: 20,
-  ops: [
-    {
-      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "harpsichord", controls: {
+    quill: 64, pluck: 64, stiffness: 64, ring: 50, octave: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

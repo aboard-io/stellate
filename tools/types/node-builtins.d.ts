@@ -52,6 +52,11 @@ interface Buffer extends Uint8Array {
   writeUInt16BE(value: number, offset?: number): number;
   writeInt16LE(value: number, offset?: number): number;
   writeInt16BE(value: number, offset?: number): number;
+  readUInt8(offset?: number): number;
+  readInt16BE(offset?: number): number;
+  readUInt16BE(offset?: number): number;
+  readInt32BE(offset?: number): number;
+  readUInt32BE(offset?: number): number;
   readInt32LE(offset?: number): number;
   readUInt32LE(offset?: number): number;
   readUInt16LE(offset?: number): number;
@@ -60,6 +65,7 @@ interface Buffer extends Uint8Array {
   readFloatLE(offset?: number): number;
   copy(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): number;
   equals(otherBuffer: Uint8Array): boolean;
+  indexOf(value: string | number | Uint8Array, byteOffset?: number, encoding?: string): number;
   subarray(start?: number, end?: number): Buffer;
 }
 declare const Buffer: {
@@ -178,6 +184,7 @@ declare module 'node:module' {
 
 declare module 'node:child_process' {
   export interface SpawnSyncOptions {
+    env?: NodeJS.Process["env"];
     timeout?: number;
     cwd?: string;
     encoding?: 'utf8' | 'utf-8';

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
-// Batch-convert PDMX MusicXML scores into one searchable SQLite database with compressed SPL.
+// Batch-convert PDMX MusicXML scores into one SQLite database with compressed SPL.
 //   node tools/scores/convert.mjs DATA [--out FILE] [--jobs N] [--only TEXT] [--again] [--sample N] [--timeout MS]
 // Worker threads (6 at most), resumable, fault-isolated, per-file time & memory limits.
 import fs from 'node:fs';
@@ -257,13 +257,9 @@ export async function convert(o) {
   process.off('SIGINT', onStop);
   process.off('SIGTERM', onStop);
 
-  // Deduplicate by musical identity, rebuild FTS5 for canonical rows, ensure covering indexes and cache summary.
+  // Deduplicate by musical identity, ensure covering indexes and cache summary.
   const dedup = processed > 0 || !doneIds.size ? resolveDuplicates(db) : null;
   ensureIndexes(db);
-  if (dedup) {
-    db.exec("INSERT INTO scores_fts(scores_fts) VALUES('optimize');");
-    db.exec("INSERT INTO scores_tune_fts(scores_tune_fts) VALUES('optimize');");
-  }
   const summary = buildSummary(db);
   db.prepare('INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)').run('summary', JSON.stringify(summary));
   db.exec('PRAGMA wal_checkpoint(TRUNCATE);');

@@ -297,6 +297,10 @@ function mount(el, host) {
   const moduleAt = (sl, pick, keyboard = false) => {
     if (!desk || !room || !stand || !stand.hasNear(sl)) return;
     hud?.closeRing();
+    if (pick && typeof pick === 'object' && 'wing' in pick && 'x' in pick && pick.wing) {
+      run('room.lock',{slot:sl,on:true,pan:Number(pick.x)});
+      return;
+    }
     if (nearTo !== sl) { desk.focus.clear(); nearTo = sl; inner = [null]; }
     else if (!keyboard) deeper();
     desk.focus.set(sl, pick);
@@ -314,89 +318,95 @@ function mount(el, host) {
   };
   const leaveClose = () => { opens = false; nearTo = -1; inner = []; };
   // ---- Lock in: square-on device view that holds the room still while moving controls
-  /** @type {{ slot: number; panX: number; panY: number; maxPanX: number; maxPanY: number; viewW: number; viewH: number; totalW: number; totalH: number; savedView: TapeRoomView; sectionId?: string; viewOpts?: { viewW?: number; viewH?: number } | null } | null} */
+  /** @type {{ slot: number; panX: number; panY: number; maxPanX: number; maxPanY: number; viewW: number; viewH: number; totalW: number; totalH: number; savedView: TapeRoomView } | null} */
   let locked = null;
   let wheelMerge = '', wheelAt = 0;
   /** @param {TableThing | null | undefined} t */
   const deviceLabel = t => {
     if (!t) return '';
-    if (t.kind === 'machine' && t.insert) {
-      const lab = T.stands?.labs?.(M.song)?.find(l => l.insert === t.insert);
-      if (lab) return lab.x.type + ' · ' + lab.name;
-    }
     return name(t);
   };
+  /** @type {unknown} */
+  let lastStrips;
+  let lastPan = NaN;
+  let lastSlot = -2;
   const syncScribble = () => {
     if (!locked || !room) { scribbleBar.hidden = true; return; }
     const s = table(), t = s && T.at(s, locked.slot);
     if (!t) { scribbleBar.hidden = true; return; }
-    // On phones locked to a Lab panel, provide section zoom shortcuts alongside the full-face Whole view.
-    if (t.kind === 'machine' && room.state.w < 700) {
-      const views = [
-        { id: 'whole', label: 'Whole', panX: 0, panY: 0, opts: null },
-        { id: 'main', label: 'Main', panX: 0, panY: 16, opts: { viewW: 62, viewH: 34 } },
-        { id: 'left', label: 'Parts A–D', panX: -15, panY: -12, opts: { viewW: 32, viewH: 34 } },
-        { id: 'right', label: 'Parts E–H', panX: 15, panY: -12, opts: { viewW: 32, viewH: 34 } },
-        { id: 'lfo', label: 'LFO', panX: 0, panY: -26, opts: { viewW: 60, viewH: 24 } },
-      ];
-      const curId = locked.sectionId || 'whole';
-      const sig = 'lab:' + t.slot;
-      if (scribbleBar.dataset.sig !== sig) {
-        scribbleBar.dataset.sig = sig;
-        scribbleBar.replaceChildren(...views.map(vw => h('button', {
-          type: 'button',
-          class: 'rh-scribble-tab',
-          'data-sec': vw.id,
-          'aria-label': vw.label,
-          onclick: () => {
-            if (scribbleDrag?.moved || !locked) return;
-            locked.sectionId = vw.id;
-            locked.viewOpts = vw.opts;
-            panLockedTo(vw.panX, vw.panY);
-          },
-        }, vw.label)));
-      }
+    if (t.kind !== 'desk') { scribbleBar.hidden = true; return; }
+    const keep = desk?.entryOf(t, room);
+    const strips = keep?.panel?.strips;
+    if (!strips) return;
+    const wing = keep?.panel.wing;
+    const selSlot = A.U.mix.slot;
+    const activeSlot = typeof selSlot === 'number' && wing?.labs?.some(q => q.slot === selSlot) ? selSlot : (wing?.active?.slot ?? -1);
+    if (lastStrips === strips && lastPan === locked.panX && lastSlot === activeSlot) {
       scribbleBar.hidden = false;
-      for (const btn of scribbleBar.children) {
-        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-sec') === curId));
-      }
       return;
     }
-    if (t.kind !== 'desk' || locked.maxPanX <= 4) { scribbleBar.hidden = true; return; }
-    const keep = desk?.entryOf(t, room);
-    const strips = keep?.panel?.strips || desk?.panel?.(M.song)?.strips || [];
+    lastStrips = strips;
+    lastPan = locked.panX;
+    lastSlot = activeSlot;
+    /** @type {{x:number,label:string,aria:string,master:boolean,slot?:number,select?:()=>void}[]} */
     const items = [];
     for (const st of strips) {
       const { t: ti, g } = st.at;
       const num = g != null ? 'B' + (g + 1) : String(ti + 1).padStart(2, '0');
       const nm = g != null ? (M.song.buses?.[g]?.name || '') : (M.song.tracks?.[ti]?.name || '');
-      items.push({ x: st.x, label: nm ? num + ' ' + nm.slice(0, 8) : num, aria: nm ? num + ' ' + nm : num, master: false });
+      items.push({ x: st.x, label: nm ? num + ' ' + nm.slice(0, 8) : num, aria: nm ? num + ' ' + nm : num, master: false,
+        select: () => {
+          if (g!=null) run('bus.select',{g});
+          else run('track.select',{t:ti});
+        } });
     }
-    items.push({ x: 0, label: msg('room-scribble-master'), aria: msg('room-scribble-master'), master: true });
+    items.push({ x: 0, label: msg('room-scribble-master'), aria: msg('room-scribble-master'),
+      master:true, select:()=>{ A.U.mix.sel={g:-1}; A.U.mix.slot=0; } });
+    if (wing) {
+      items.push({x:wing.field,label:'Patch',aria:'Patch field',master:false});
+      for (const q of wing.labs) {
+        const label = (q.slot+1)+' '+q.type.replace(/LAB$/,'');
+        items.push({x:wing.module,label,aria:label,master:false,slot:q.slot});
+      }
+    }
     items.sort((a, b) => a.x - b.x);
-    const sig = items.map(q => q.x + ':' + q.label).join('|');
+    const sig = items.map(q => q.x + ':' + q.label + ':' + q.aria).join('|');
     if (scribbleBar.dataset.sig !== sig) {
       scribbleBar.dataset.sig = sig;
       scribbleBar.replaceChildren(...items.map(it => h('button', {
         type: 'button',
         class: 'rh-scribble-tab' + (it.master ? ' is-master' : ''),
         'data-x': String(it.x),
+        'data-slot': String(it.slot ?? -1),
         'aria-label': it.aria,
-        onclick: () => { if (!scribbleDrag?.moved && locked) panLockedTo(it.x, locked.panY); },
+        onclick: () => {
+          if (scribbleDrag?.moved || !locked) return;
+          it.select?.();
+          if (it.slot!=null) A.U.mix.slot=it.slot;
+          panLockedTo(it.x, 0);
+        },
       }, it.label)));
     }
     scribbleBar.hidden = false;
     const halfView = (locked.viewW || 14) * 0.55;
+    /** @type {HTMLElement | null} */
+    let scrollTarget = null;
     for (const btn of scribbleBar.children) {
       const bx = Number(btn.getAttribute('data-x'));
-      const inView = Math.abs(bx - locked.panX) <= halfView;
+      const slot = Number(btn.getAttribute('data-slot'));
+      const inView = Math.abs(bx - locked.panX) <= halfView &&
+        (slot<0 || slot===activeSlot);
       btn.setAttribute('aria-pressed', String(inView));
+      if (inView && btn instanceof HTMLElement && (bx===locked.panX || slot===activeSlot && activeSlot>=0))
+        scrollTarget = btn;
     }
+    if (scrollTarget)
+      scribbleBar.scrollLeft = scrollTarget.offsetLeft-(scribbleBar.clientWidth-scrollTarget.offsetWidth)/2;
   };
   /** @param {number} nx @param {number} ny */
   const panLockedTo = (nx, ny) => {
     if (!locked || !room || !stand) return;
-    const res = stand.lockFrame(locked.slot, nx, ny, false, locked.viewOpts || null);
+    const res = stand.lockFrame(locked.slot, nx, ny, false);
     if (!res) return;
     locked.panX = res.panX; locked.panY = res.panY;
     locked.maxPanX = res.maxPanX; locked.maxPanY = res.maxPanY;
@@ -408,8 +418,11 @@ function mount(el, host) {
   };
   /** @param {number} dxCm @param {number} dyCm */
   const panLockedBy = (dxCm, dyCm) => {
-    if (!locked) return;
-    panLockedTo(locked.panX + dxCm, locked.panY + dyCm);
+    if (!locked || (locked.maxPanX <= 0.5 && locked.maxPanY <= 0.5)) return;
+    const nx = clamp(locked.panX + dxCm, -locked.maxPanX, locked.maxPanX);
+    const ny = clamp(locked.panY + dyCm, -locked.maxPanY, locked.maxPanY);
+    if (Math.abs(nx - locked.panX) < 1e-4 && Math.abs(ny - locked.panY) < 1e-4) return;
+    panLockedTo(nx, ny);
   };
   const syncLockUi = () => {
     const s = table();
@@ -421,8 +434,12 @@ function mount(el, host) {
       lockChip.hidden = true;
       lockChipSlot = -1;
       unlockBtn.hidden = false;
-      unlockBtn.innerHTML = unlockSvg + '<span>' + msg('room-unlock') + ' · ' + title.replace(/[<>&]/g, '') + '</span>';
-      unlockBtn.setAttribute('aria-label', msg('room-unlock-from', { name: title }));
+      if (unlockBtn.dataset.title!==title) {
+        unlockBtn.dataset.title=title;
+        unlockBtn.innerHTML = unlockSvg + '<span>' + msg('room-unlock') +
+          ' · ' + title.replace(/[<>&]/g, '') + '</span>';
+        unlockBtn.setAttribute('aria-label', msg('room-unlock-from', { name: title }));
+      }
       syncScribble();
       return;
     }
@@ -556,7 +573,7 @@ function mount(el, host) {
 
   const whole = () => { if (locked) unlockNow(false); desk?.focus.clear(); kept(); leaveClose(); room?.overview(); soon(); };
   const zoom = (/** @type {number} */ by) => {
-    if (!room) return;
+    if (!room || locked) return;
     opens = false;
     room.zoom(room.state.w / 2, room.state.h / 2, by);
     canvas.focus({ preventScroll: true });
@@ -570,6 +587,7 @@ function mount(el, host) {
     room.go(t && id === 'g' + t.slot ? [id, ...t.tape.things.map((_, i) => 't' + i), ...t.tape.heads.map((_, i) => 'h' + i)] : [id]);
   };
   const back = () => {
+    if (locked) return;
     if (nearTo >= 0) { outer(); return; }
     const v = trail.pop();
     if (v && room) { room.state.follow = false; room.state.quick = false; room.state.goal = v; }
@@ -774,7 +792,7 @@ function mount(el, host) {
   } : null;
   const piano = hands_ ? root.S88TablePiano.make(hands_) : null;
   grips = hands_ ? root.S88TableGrip.make(hands_) : null;
-  const cables = hands_ && root.S88RoomCables ? root.S88RoomCables.make({ ...hands_, reveal: () => { if (nearTo < 0) return false; outer(); return true; } }) : null;
+  const cables = hands_ && root.S88RoomCables ? root.S88RoomCables.make({ ...hands_, reveal: () => { if (nearTo < 0 || locked) return false; outer(); return true; } }) : null;
   const panels = hands_ ? root.S88RoomHand.make({ ...hands_,
     approach(/** @type {number} */ sl, /** @type {unknown} */ module) {
       hud?.closeRing();
@@ -795,7 +813,7 @@ function mount(el, host) {
   /** @type {TablePanelBtnFn} */
   const tapeButton=(label,sign,go,o={})=>h('button',{type:'button',class:'pl-b '+(o.cls||''),
     title:o.tip,disabled:o.off,'data-k':'tape.'+o.k,'aria-label':o.name||label,
-    'aria-pressed':o.on==null?null:String(!!o.on),onclick:(/** @type {MouseEvent} */ e)=>go(/** @type {HTMLElement} */ (e.currentTarget))},label,sign&&P.icon(sign,16));
+    'aria-pressed':o.on==null?null:String(!!o.on),onclick:(/** @type {MouseEvent} */ e)=>{ if (e.currentTarget instanceof HTMLElement) go(e.currentTarget); }},label,sign&&P.icon(sign,16));
   /** @type {TablePanelSetFn} */
   const tapeSection=(label,...items)=>h('section',{},h('h3',{},label),...items.filter(Boolean));
   const sheet=h('div',{class:'rh-tape-panel pl',hidden:true});
@@ -823,7 +841,8 @@ function mount(el, host) {
     sheet.scrollTop=at;
     const media=M.song.tapeTable?.tape?.media, info=M.takes?.find(t=>t.id===media);
     if(!media || !info?.frames || !root.S88WaveView) return;
-    const wave=/** @type {HTMLCanvasElement} */ (h('canvas',{width:700,height:128,'aria-label':'Stereo tape',role:'img'}));
+    const wave=document.createElement('canvas');
+    wave.width=700; wave.height=128; wave.setAttribute('aria-label','Stereo tape'); wave.setAttribute('role','img');
     buttons.after(wave);
     if(overview?.media!==media) overview={media,job:root.S88WaveView.overview(info.frames,
       (a,b)=>M.call('audioPcm',media,a,b),()=>live&&M.song.tapeTable?.tape?.media===media)};
@@ -851,6 +870,7 @@ function mount(el, host) {
     const s = table();
     if (!s) return;
     canvas.focus({ preventScroll: true });
+    if ((ev.button===2 || ev.ctrlKey) && panels?.begin(ev,xy,false)) return;
     // While locked in: controls take priority, two fingers pan within edges, floor tap unlocks, room never moves.
     if (locked) {
       const touch = ev.pointerType === 'touch';
@@ -868,7 +888,7 @@ function mount(el, host) {
       // Allow dragging horizontally directly on the 3D console's scribble strip area to move across strips
       const hitDesk = table() && T.at(table(), locked.slot);
       let onScribble = false;
-      if (hitDesk?.kind === 'desk' && locked.maxPanX > 0.5) {
+      if (ev.button === 0 && hitDesk?.kind === 'desk' && locked.maxPanX > 0.5) {
         const line = stand.line(locked.slot, ...xy);
         const u = desk?.under?.(hitDesk, line, touch, room.state.unit, true, room);
         if (u && u.z > 27) onScribble = true;
@@ -1080,7 +1100,7 @@ function mount(el, host) {
     if (!g) return;
     if (g.what === 'lock-pan' || g.what === 'lock-scribble') return;
     if (g.what === 'lock-hold') {
-      if (ev.type === 'pointerup' && !g.moved && !g.onDevice && locked) {
+      if (ev.type === 'pointerup' && ev.button === 0 && !g.moved && !g.onDevice && locked) {
         run('room.lock', { on: false });
       }
       return;
@@ -1234,6 +1254,7 @@ function mount(el, host) {
       else run('room.lock', { slot: t && stand?.canLock(t.slot) ? t.slot : undefined, on: true });
     }
     else if (locked && d) { panLockedBy(d[0] * (ev.shiftKey ? 14 : 6), -d[1] * (ev.shiftKey ? 10 : 4)); }
+    else if (locked && (ev.key === '0' || ev.key === 'Home' || ev.key === 'b' || ev.key === '+' || ev.key === '=' || ev.key === '-')) { /* locked view stays put */ }
     else if (ev.key === '0' || ev.key === 'Home') whole();
     else if (ev.key === 's' && !ev.ctrlKey && !ev.metaKey) session?.toggle();
     else if (ev.key === 'b') back();
@@ -1341,7 +1362,7 @@ function mount(el, host) {
     if (!room || !stand) return false;
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
     const loops = M.looper?.loops?.map(l => [l.state, l.pend, l.armBar, l.steps, l.track, l.level, l.fade, l.frames]);
-    const is = [loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    const is = [loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.slot, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || !!tray?.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (different(lastHeld, M.status?.heldNotes) || different(heard?.attacks, n?.attacks)) moves = true;
@@ -1364,6 +1385,7 @@ function mount(el, host) {
   const watching = new IntersectionObserver(([entry]) => {
     if (!entry) return;
     inView = entry.isIntersecting;
+    if (!inView) desk?.listen?.();
     if (inView) last = '';
     else if (room?.state.guests?.optics?.some(o => o.kind === 'monitor') && !root.S88VideoPanel?.shown() && !root.S88BenchPanel?.shown()) root.S88VideoPlay.release();
   });
@@ -1404,6 +1426,7 @@ function mount(el, host) {
     if (session?.isOpen()) session.paint();
     if (!stirs(n, ms, hudBusy)) return;
     room.draw(secs);
+    desk?.listen?.(secs);
   };
 
   page = {
@@ -1417,6 +1440,7 @@ function mount(el, host) {
       watching.disconnect();
       root.S88PictureBay?.close();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
+      desk?.listen?.();
       desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);
       clearTimeout(said); clearTimeout(lingers); clearHoldAdd();

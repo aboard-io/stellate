@@ -8413,7 +8413,6 @@
       "turn",
       "face",
       "horn",
-      "insert",
       "lab",
       "track"
     ],
@@ -9195,22 +9194,6 @@
       "left",
       "notes",
       "track"
-    ],
-    "scores.find": [
-      "q",
-      "composer",
-      "shelf",
-      "work",
-      "key",
-      "parts",
-      "with",
-      "tune",
-      "sort",
-      "from",
-      "cursor",
-      "group",
-      "all",
-      "conflict"
     ],
     "scores.open": [
       "id"

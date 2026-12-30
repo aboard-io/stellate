@@ -124,9 +124,10 @@ interface Track {
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;
   stickies?: { program?: TransformProgram | null; id: string; bar: number; beats: number; amount: number }[];
-  freeze?: { media:number, stale?:number };
-  comps?: {id:string; name:string; at:number; len:number; lanes:{media:number}[]}[];
-  bounce?: {media:number; delay?:number; from?:number; end?:number; added?:number; moved?:number; mute?:number; solo?:number; clips?:Track['clips']; comps?:Track['comps']};
+  freeze?: { media:number, stale?:number } | undefined;
+  comps?: AudioComp[] | undefined;
+  bounce?: {media:number; delay?:number; from?:number; end?:number; added?:number; moved?:number; mute?:number; solo?:number; clips?:Track['clips']; comps?:Track['comps']} | undefined;
+  skipStem?: number;
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   /** the synth on the Table that this track stands at (docs/ROOM-SYNTHS.md) */ stands?: number;
@@ -190,7 +191,7 @@ interface SongData {
   } | null;
   scenes: Scene[]; sections: Section[]; curScene?: number;
   prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
-  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; buses?: Bus[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
+  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; buses?: Bus[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[] | undefined; loss?: LossRoute[] | undefined; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
 /** a song loaded (S88Schema.migrate's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
@@ -207,7 +208,7 @@ interface SongIo {
   midiPorts?: unknown[];
   hwInsert?: SongIoHwInsert;
 }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; [k: string]: unknown } | null; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[]; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null | undefined; tapeTable?: { tape?: {media?: number; worn?: number}; media?: number; [k: string]: unknown } | null | undefined; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[] | undefined; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -491,6 +492,7 @@ interface S88SchemaApi {
   checkOp(doc: SongData, op: Op): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
+  insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;
   forEachInsertChain(song: Song | SongData | RawSong, visit: (path: Path, inserts: Insert[]) => void): void;
   migrateRaw(input: unknown): RawSong;
   fold<T extends RawSong | null | undefined>(s: T): T;
@@ -551,7 +553,50 @@ declare var S88Cells: {
 };
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
-declare var S88Clips: Record<string, (...a: any[]) => any>;
+interface ClipTakes { rate(id: number): number; len(id: number): number }
+interface ClipClock { secs(step: number): number; step(sec: number): number; even: number }
+interface ClipGeo {
+  rate: number; from: number; len: number; loops: number; lock: boolean; fps: number;
+  beat(f: number): number; frame(q: number): number; place(v: number): number; at(s: number): number;
+  steps: number; end: number; all: number; passQ: number;
+}
+interface AudioCompLane { media: number; from: number; name?: string; col?: number }
+interface AudioCompPart { lane: number; q: number }
+interface AudioComp {
+  id: string; name: string; at: number; len: number;
+  lanes: AudioCompLane[]; parts: AudioCompPart[];
+  fade: number; lock: number; bpm: number;
+}
+interface WavSourceInfo {
+  rate: number; start: number; frames: number; align: number;
+  decode(v: DataView, p: number, m: number): Float32Array;
+}
+interface S88ClipsApi {
+  clock(song: SongData, map?: TempoMap | null): ClipClock;
+  geo(c: AudioClip, T: ClipTakes, C: ClipClock): ClipGeo;
+  fades(c: AudioClip, all: number, first?: 'fadeIn' | 'fadeOut'): AudioClip;
+  split(c: AudioClip, s: number, T: ClipTakes, C: ClipClock): AudioClip[];
+  trimStart(c: AudioClip, s: number, T: ClipTakes, C: ClipClock): AudioClip;
+  trimEnd(c: AudioClip, s: number, T: ClipTakes, C: ClipClock): AudioClip;
+  slip(c: AudioClip, frames: number, T: ClipTakes, C: ClipClock): AudioClip;
+  move(c: AudioClip, s: number): AudioClip;
+  speed(c: AudioClip, T: ClipTakes, C: ClipClock): number;
+  atSpeed(c: AudioClip, v: number, T: ClipTakes, C: ClipClock): AudioClip;
+  crossfade(a: AudioClip, b: AudioClip, ms: number, T: ClipTakes, C: ClipClock): [AudioClip, AudioClip] | null;
+  addMark(c: AudioClip, frame: number, T: ClipTakes, C: ClipClock): AudioClip;
+  moveMark(c: AudioClip, k: number, s: number, T: ClipTakes, C: ClipClock): AudioClip;
+  dropMark(c: AudioClip, k: number, T: ClipTakes, C: ClipClock): AudioClip;
+  withMarks(c: AudioClip, marks: number[][], T: ClipTakes, C: ClipClock, hold?: number): AudioClip | null;
+  straighten(c: AudioClip, grid: number, amount: number, T: ClipTakes, C: ClipClock): AudioClip | null;
+  fit(c: AudioClip, bpm: number, down: number, T: ClipTakes, C: ClipClock): AudioClip;
+  compOf(clip: AudioClip, len: number, T: ClipTakes, C: ClipClock, name?: string): AudioComp;
+  choose(comp: AudioComp, lane: number, a: number, b: number): AudioComp;
+  compClips(comp: AudioComp, T: ClipTakes, C: ClipClock, solo?: number): AudioClip[];
+  readWav(buf: ArrayBuffer): { rate: number; data: Float32Array } | null;
+  wavSource(buf: ArrayBuffer, size: number): WavSourceInfo | null;
+  tidy(c: AudioClip): AudioClip;
+}
+declare var S88Clips: S88ClipsApi;
 declare var S88Sung: Record<string, any>;
 /** the lines a pitch is drawn to (ui/os/doc/lock.js), and what is drawn on the sheet as notes (chalk.js) */
 declare var S88Heard: Record<string, any>;

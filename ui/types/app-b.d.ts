@@ -1,6 +1,15 @@
 // app-b's members of the app (S88App), for TypeScript's checker. Not loaded by the page.
 // The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/remix.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
 interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
+interface ScorePiece {
+  id: string; shelf: string; title: string; seconds: number;
+  composer?: string; composerRaw?: string; arranger?: string; encoder?: string; licence?: string; licenceUrl?: string;
+  subtitle?: string; catalogue?: string; movement?: number; instruments?: string; key?: string;
+}
+interface ScoreSummary {
+  counts: { available: number };
+  shelves: { name: string; count: number; works?: number }[];
+}
 interface S88AppApi {
   /** the lessons of each part of Learn, in the order they are taught (ui/kit/shelf.js) */
   lessonOrder?: Record<string, string[]> | null;
@@ -98,14 +107,14 @@ interface S88AppApi {
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
   clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
   hasVoiceRoom(song: SongData, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
-  /** the server's searchable score library, if served (os/app/scores.js) */
+  /** the server's score library, if served (os/app/scores.js) */
   scores: {
     available(): boolean;
     missing(): boolean;
     check(): Promise<boolean>;
-    search(a: any): Promise<any>;
-    people(shelf: string, from: number): Promise<{ more: boolean; items: any[] }>;
-    summary(): any;
+    /** everything on a shelf, asked for once and kept */
+    shelf(name: string): Promise<ScorePiece[]>;
+    summary(): ScoreSummary | null;
     reset(): void;
   };
   /** a song saved since the disk box last asked */
@@ -245,6 +254,7 @@ interface FilesParts {
  *  whole take), loops, fades (frames), gain (dB), lock (1: its bars kept at any tempo, at its bpm) */
 interface AudioClip {
   cuts?: number[]; formantKeep?: number; formant?: number; loopXfade?: number;
+  slices?: number[]; gainEnv?: number[][]; curveIn?: number; curveOut?: number; grain?: number; flux?: number;
   media: number; at?: number; from?: number; len?: number; loops?: number; fadeIn?: number; fadeOut?: number; gain?: number; lock?: number; bpm?: number;
   mute?: number; rev?: number; pitch?: number; curve?: number; mode?: string; marks?: number[][]; hits?: number[]; passes?: number[]; name?: string; comp?: string;
   sung?: { v: number; notes: any[] }; // (docs/PITCH.md)
@@ -755,6 +765,31 @@ interface S88AppApi {
   };
 }
 
+interface PrintTakeIo {
+  signal: AbortSignal;
+  progress: (p: number) => void;
+  error?: (msg: string) => void;
+}
+interface PrintTakeOptions {
+  io?: PrintTakeIo | undefined;
+  delay?: ((n: number) => void) | undefined;
+  raw?: boolean | undefined;
+  master?: boolean | undefined;
+  preMaster?: boolean | undefined;
+  bus?: number | undefined;
+  tail?: number | undefined;
+  fixed?: boolean | undefined;
+  wrap?: boolean | undefined;
+  file?: boolean | undefined;
+  sampler?: boolean | undefined;
+  measure?: boolean | undefined;
+  name?: string | undefined;
+  format?: string | undefined;
+  rate?: number | undefined;
+  stems?: boolean | undefined;
+}
+type PrintTakeResult = number | boolean | { sample: number } | { peak: number; lufsI: number; truePeak: number };
+
 interface S88AppApi {
   captureLoop?(): { start:number; length:number; origin:number } | null;
   /** the last recording, and each time round of it */
@@ -774,11 +809,11 @@ interface S88AppApi {
   clipboardAudio?: {media:number};
   listenTake(id:number,sensitivity?:number):Promise<{hits:number[];tempo?:{bpm:number;down:number}}>;
   detected?: {bpm?:number;down?:number;hits:number[]};
-  capturePart(s:Song,t:number,bar:number,bars:number):Promise<number|boolean|{sample:number}|{peak:number,lufsI:number,truePeak:number}>;
+  capturePart(s:Song,t:number,bar:number,bars:number):Promise<PrintTakeResult>;
   captureAudio: { when(c:CommandCtx,a:CommandArgs):boolean; whyNot(c:CommandCtx,a:CommandArgs):string; run(c:CommandCtx,a:CommandArgs):CommandResult };
   printRules: {
     keys(tr:Track,s:Song,t:number):number[];
-    watch?:(t:number)=>{signal:AbortSignal;progress:(p:number)=>void;error?:(msg:string)=>void}|undefined;
+    watch?:(t:number)=>PrintTakeIo|undefined;
     whyNot(c:CommandCtx,a:CommandArgs):string;
     sourceChanged(before:Song,after:Song,t:number):string;
     mixOf(tr:Track):Partial<Track>;
@@ -787,9 +822,8 @@ interface S88AppApi {
     lanes(tr:Track, keep:boolean):Pattern[];
     generation():number;
   };
-  printTake(s:Song,t:number,from:number,to:number,options:Record<string,unknown>):Promise<number|boolean|{sample:number}|{peak:number,lufsI:number,truePeak:number}>;
+  printTake(s:Song,t:number,from:number,to:number,options?:PrintTakeOptions):Promise<PrintTakeResult>;
   printSource(s:Song, t:number): Song;
-  printTake(s:Song, t:number, from:number, to:number): Promise<number | false>;
 }
 
 interface Window {

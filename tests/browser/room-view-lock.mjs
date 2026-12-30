@@ -4,8 +4,7 @@
 //    knob drag & wheel while locked never moves room, wheel off controls pans
 //    within edges, floor tap unlocks, unlocked knob drag moves knob never room,
 //    phone 390/360 width-fill + >= 44 px targets + wide console scribble strip)
-// 3. LABS AS PANELS LIKE THE CONSOLE (console height & slope, signal-flow order
-//    beside console, flat Lab face sharp when near, tidy reflow on add/remove)
+// 3. The patch field and module lock on the same desk.
 import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
 import { held, whole } from './room.mjs';
@@ -16,7 +15,7 @@ import { held, whole } from './room.mjs';
  * @typedef {{ kind: string; slot: number; x: number; y: number; turn: number; insert?: string }} TableThing
  * @typedef {{ command: string; x: number; z: number; args: { t: number } }} PanelControl
  * @typedef {{ y: number; z: number; roll: number }} PanelPose
- * @typedef {{ panel?: { pose?: PanelPose; controls?: PanelControl[] } }} DeskEntry
+ * @typedef {{ panel?: { pose?: PanelPose; controls?: PanelControl[]; wing?: { module:number; labs:unknown[] } } }} DeskEntry
  * @typedef {{
  *   state: { w: number; h: number; view: RoomView; goal: RoomView | null; guests: { obstacles(): unknown } };
  *   draw(t: number): void;
@@ -42,7 +41,6 @@ import { held, whole } from './room.mjs';
  *   S88Table: { page: RoomPage };
  *   S88Tabletop: { sizeOf(thing: TableThing): readonly [number, number, number] };
  *   S88RoomDesk: { entryOf(thing: TableThing, room: RoomInstance): DeskEntry | null | undefined };
- *   S88RoomMachine: { LAB_POSE: PanelPose };
  *   S88RoomSafe: { minDistance(eye: readonly [number, number, number], obs: unknown): { distance: number } };
  * }} RoomGlobals
  * @typedef {{
@@ -94,13 +92,14 @@ try {
     const data = await resp.json();
     window.S88Doc.load(window.S88Schema.migrate(data));
     window.S88C.exec('stand.all', {});
-    window.S88C.exec('room.add', { kind: 'machine', lab: 'FUZZLAB' });
-    window.S88C.exec('room.add', { kind: 'machine', lab: 'FILTERLAB' });
+    window.S88C.exec('room.add', { kind: 'desk', lab: 'FUZZLAB' });
+    window.S88C.exec('room.add', { kind: 'desk', lab: 'FILTERLAB' });
+    window.S88C.exec('bus.select',{g:2});
     window.S88Table.page.room.overview();
   });
   await settle(p, 400);
 
-  // ---- 1. LABS AS PANELS BESIDE THE CONSOLE (console height & signal-flow order)
+  // ---- 1. The Room bus shares the desk.
   const labInfo = await p.evaluate(() => {
     /** @param {unknown} w @returns {w is RoomGlobals} */
     const isRoom = w => typeof w === 'object' && w !== null && 'S88App' in w && 'S88Tabletop' in w && 'S88RoomDesk' in w && 'S88RoomMachine' in w && 'S88Table' in w;
@@ -109,26 +108,11 @@ try {
     const tb = win.S88App.tabletop();
     const desk = tb.things.find(t => t.kind === 'desk');
     if (!desk) throw new Error('desk missing');
-    const labs = tb.things.filter(t => t.kind === 'machine').sort((a, b) => a.x - b.x);
-    return {
-      desk: { slot: desk.slot, x: desk.x, y: desk.y, turn: desk.turn, h: win.S88Tabletop.sizeOf(desk)[2] },
-      labs: labs.map(m => ({
-        slot: m.slot, insert: m.insert, x: m.x, y: m.y, turn: m.turn,
-        h: win.S88Tabletop.sizeOf(m)[2],
-        minControlY: (() => {
-          const keep = win.S88RoomDesk.entryOf(m, win.S88Table.page.room);
-          const pose = keep?.panel?.pose || win.S88RoomMachine.LAB_POSE;
-          return Math.min(...(keep?.panel?.controls || [{ z: 30 }]).map(q => pose.y - Math.sin(pose.roll) * q.z));
-        })(),
-      })),
-    };
+    const wing=win.S88RoomDesk.entryOf(desk,win.S88Table.page.room)?.panel?.wing;
+    return {desk, count:wing?.labs.length, cases:tb.things.filter(t=>t.kind==='machine').length};
   });
-  assert(labInfo.labs.length >= 3, 'labs present');
-  for (const l of labInfo.labs) {
-    assert(l.h <= 108, `lab ${l.insert} stands at console height: ${l.h}`);
-    assert(l.minControlY >= 74, `lab ${l.insert} has no controls on floor: minY=${l.minControlY}`);
-    assert.equal(l.turn, labInfo.desk.turn, `lab ${l.insert} faces same direction as console`);
-  }
+  assert.equal(labInfo.cases,0);
+  assert.equal(labInfo.count,2);
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no desktop sideways overflow');
 
   // ---- 2. NEVER INSIDE (aggressive zoom, pan, orbit, keys, and occluder soft fade)
@@ -302,7 +286,7 @@ try {
     /** @param {unknown} w @returns {w is RoomGlobals} */
     const isRoom = w => typeof w === 'object' && w !== null && 'S88App' in w && 'S88Table' in w;
     if (!isRoom(window)) throw new Error('Room globals missing');
-    const lab = window.S88App.tabletop().things.find(t => t.kind === 'machine');
+    const lab = window.S88App.tabletop().things.find(t => t.kind === 'desk');
     if (!lab) throw new Error('lab missing');
     window.S88Table.page.choose('g' + lab.slot, true);
     const cv = document.querySelector('.rh-canvas');
@@ -310,14 +294,12 @@ try {
   });
   await page.keyboard.press('l');
   await settle(p, 300);
-  const firstLab = labInfo.labs[0];
-  assert.ok(firstLab, 'first lab present');
   assert.equal(await p.evaluate(() => {
     /** @param {unknown} w @returns {w is RoomGlobals} */
     const isRoom = w => typeof w === 'object' && w !== null && 'S88Table' in w;
     if (!isRoom(window)) throw new Error('Room globals missing');
     return window.S88Table.page.locked?.slot;
-  }), firstLab.slot, 'l key locks into chosen Lab');
+  }), labInfo.desk.slot, 'l key locks into the console');
   await page.keyboard.press('Escape');
   await settle(p, 300);
   assert.equal(await p.evaluate(() => {

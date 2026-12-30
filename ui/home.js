@@ -224,7 +224,7 @@ function show() {
   root.S88App.scores?.check().then(has => {
     const list = has && opened.querySelectorAll('section .start-list')[1];
     if (!list) return;
-    const { available } = root.S88App.scores.summary().counts;
+    const available = root.S88App.scores.summary()?.counts.available ?? 0;
     list.children[0].after(choice(['room:scores','bars','#a7dcca',msg('rooms-scores'),msg('scores-count', { count: available })]));
   });
   switchTo('Learn');

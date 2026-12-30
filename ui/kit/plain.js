@@ -7,6 +7,14 @@ const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let drags = 0;
 
+/** Layout beside CSS grid rows, using the same measures as plain.css. @param {CSSStyleDeclaration} style */
+function grid(style) {
+  const mod = parseFloat(style.getPropertyValue('--mod')) || 6;
+  const unit = parseFloat(style.getPropertyValue('--unit')) || 6 * mod;
+  const cell = unit + mod;
+  return { mod, unit, cell, six: 6 * cell - mod };
+}
+
 /** an element: h('button', {class, onclick, ...}, children) */
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -33,6 +41,7 @@ const ICONS = {
   play: { lines: 'M7 5l11 7-11 7z', solid: 'M7 5l11 7-11 7z' },
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
   export: 'M4 15v5h16v-5M12 3v12M7 10l5 5 5-5',
+  folder: 'M3 7a1.500 1.500 0 0 1 1.500-1.500h4.500l2 2.500h8.500a1.500 1.500 0 0 1 1.500 1.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-15a1.500 1.500 0 0 1-1.500-1.500z',
   power: 'M12 3v9M7.200 6.600a7.500 7.500 0 1 0 9.600 0', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', over: 'M12 20V5M6 11l6-6 6 6', under: 'M12 4v15M6 13l6 6 6-6',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
   flip: 'M3 12h18M6 8l6-5 6 5zM6 16l6 5 6-5z', paper: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
@@ -288,7 +297,28 @@ function strip(o) {
 const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }), fader = o => range({ up: true, bare: true, meter: true, ...o });
 
 /** one of a few, side by side. items: [[value, words]] */
-const choice = (label, items, now, pick) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, t)));
+/** Decorative artwork stays separate from the localized accessible name. @param {string} [name] */
+function sign(name) {
+  if (!name) return null;
+  const el = h('span', { class: 'pl-sign', 'aria-hidden': 'true' });
+  if (Object.hasOwn(ICONS, name)) el.append(icon(name, 16, 2));
+  else if (root.S88Icons?.draw) root.S88Icons.draw(el, name, 16);
+  else return null;
+  return el;
+}
+
+/** Buttons may take their drawing from a command without running it.
+ * @param {string} label @param {PlainButtonProps} [props] @param {PlainActionOptions} [options] */
+function action(label, props = {}, { variant = 'standard', command, symbol, compact = false } = {}) {
+  const art = symbol || (command && root.S88C?.get?.(command)?.icon);
+  const kind = { standard: '', primary: ' pl-primary', quiet: ' pl-q', toggle: ' pl-toggle', danger: ' pl-danger' }[variant];
+  return h('button', { type: 'button', ...props, class: 'pl-b' + kind + (compact ? ' pl-compact' : '') + (props.class ? ' ' + props.class : '') },
+    typeof art === 'string' && sign(art), label);
+}
+
+/** @param {string} label @param {readonly (readonly [string, string])[]} items
+ * @param {string} now @param {(value: string) => void} pick @param {Record<string, string>} [signs] */
+const choice = (label, items, now, pick, signs = {}) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, sign(signs[v]), t)));
 
 /** WHAT A MODULE CAN HAVE DONE TO IT, always in sight and in the same order: on or off, earlier, later, taken out. o: { id, name, on,
  *  power(), earlier(), later(), copy(), remove(), first, last, down: the modules lie under each other } */
@@ -375,5 +405,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, fill, icon, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -941,8 +941,10 @@ function visit(address) {
 function seek(address) {
   // (a song or a sound that came in the address)
   if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => W.S88Frames.stir()); return true; }
-  const q = Where.split(address || ''), at = decodeURIComponent(q.at);
+  const q = Where.split(address || '');
   let id = decodeURIComponent(q.place);
+  // Scores decodes each folder separately, after splitting on literal slashes.
+  const at = id === 'room:scores/in' ? q.at : decodeURIComponent(q.at);
   if (/\/in$/.test(id)) {
     id = id.slice(0, -3);
     if (!B.get(id) && !ownOf(id)) return false;

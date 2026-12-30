@@ -189,9 +189,9 @@ try {
     return null;
   });
   assert.ok(lateNotePt && lateNotePt.bar >= 4, 'found a rendered note on bar >= 4');
-  const beforeBarCircles = await p.evaluate(bar => {
+  const beforeBarStacc = await p.evaluate(bar => {
     const chunk = document.querySelector(`.r-score .sc-bars:has(.score-note[data-bar="${bar}"])`);
-    return chunk ? chunk.querySelectorAll('circle').length : 0;
+    return chunk ? chunk.querySelectorAll('.score-art[data-art="staccato"]').length : 0;
   }, lateNotePt.bar);
   await p.mouse.click(lateNotePt.x, lateNotePt.y);
   await p.locator('[data-k=mark-menu]').click();
@@ -204,18 +204,18 @@ try {
     const marks = window.S88.song.score?.marks || [];
     const chunk = document.querySelector(`.r-score .sc-bars:has(.score-note[data-bar="${bar}"])`);
     const dynTexts = chunk ? [...chunk.querySelectorAll('.score-dyn')].map(e => e.textContent.trim()) : [];
-    const circles = chunk ? chunk.querySelectorAll('circle').length : 0;
+    const staccDots = chunk ? chunk.querySelectorAll('.score-art[data-art="staccato"]').length : 0;
     return {
       hasDy: marks.some(m => m.bar === bar && m.kind === 'dy' && m.value === 'sfz'),
       hasArt: marks.some(m => m.bar === bar && m.kind === 'art' && m.value === 'staccato'),
       dynTexts,
-      circles,
+      staccDots,
     };
   }, lateNotePt.bar);
   assert.equal(lateMarkCheck.hasDy, true, `bar ${lateNotePt.bar} dynamic sfz saved on song.score.marks`);
   assert.equal(lateMarkCheck.hasArt, true, `bar ${lateNotePt.bar} articulation staccato saved on song.score.marks`);
   assert.ok(lateMarkCheck.dynTexts.includes('sfz'), `bar ${lateNotePt.bar} renders .score-dyn "sfz" in SVG`);
-  assert.ok(lateMarkCheck.circles > beforeBarCircles, `bar ${lateNotePt.bar} renders staccato dot in SVG`);
+  assert.ok(lateMarkCheck.staccDots > beforeBarStacc, `bar ${lateNotePt.bar} renders staccato dot in SVG`);
 
   await p.locator('[data-k=repeat-menu]').click();
   await p.getByRole('menuitem', { name: /×2/ }).click();
@@ -295,8 +295,9 @@ try {
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits a phone');
 
   assert.ok(await fits());
+  // two rows on the shared grid (docs/GRID.md): 45, a gap of 6, and the tools' 51 with their frame
   assert.ok(await p.locator('.r-score .rbar').evaluate(bar =>
-    bar.offsetHeight <= 100 && [...bar.querySelectorAll('button, select')].every(e =>
+    bar.offsetHeight <= 102 && [...bar.querySelectorAll('button, select')].every(e =>
       e.offsetHeight >= 44 && e.offsetWidth >= 44 &&
       (e.tagName === 'SELECT' || e.scrollWidth <= e.clientWidth + 1))),
     'two rows, complete tool labels, and 44 px targets');

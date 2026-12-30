@@ -673,7 +673,9 @@ function attached(lk, t, p) {
  * Switching original/transformed changes playback only — never mutates the song or undo history.
  * @type {Set<string>} */
 const bypassed = new Set();
-let auditionSong = Doc.standing().song;
+// checkSong runs before the first audition. Reading the document here loads every transform at startup.
+/** @type {number | undefined} */
+let auditionSong;
 function checkSong() {
   const now = Doc.standing().song;
   if (now === auditionSong) return;

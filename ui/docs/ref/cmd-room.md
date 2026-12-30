@@ -79,7 +79,7 @@ Table: Commands on this page
 ## room.add
 
 ```text
-room.add kind=TEXT [singer=WHOLE] [x=NUMBER] [y=NUMBER] [turn=NUMBER] [face=TEXT] [horn=LIST] [insert=TEXT] [lab=TEXT] [track=WHOLE]
+room.add kind=TEXT [singer=WHOLE] [x=NUMBER] [y=NUMBER] [turn=NUMBER] [face=TEXT] [horn=LIST] [lab=TEXT] [track=WHOLE]
 ```
 
 Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.
@@ -95,7 +95,6 @@ Table: Arguments of room.add
 | `turn` | number | No |  |  | Which way it looks, in degrees. |
 | `face` | string | No |  |  | Which drawn synth, by its id: walnut. |
 | `horn` | list | No |  |  | Loudspeaker [x, y, turn] beside a synth case, in cm. |
-| `insert` | string | No |  |  | Lab socket, for example t0.0.DELAYLAB. |
 | `lab` | string | No |  |  | A new effect on the Room bus, for example DELAYLAB. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 

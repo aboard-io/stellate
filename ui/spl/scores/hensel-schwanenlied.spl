@@ -1,21 +1,20 @@
-# Schwanenlied, Op. 1 No. 1
+# Swan Song (Schwanenlied), Op. 1 No. 1
 # Fanny Hensel (1805-1847), 1846
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Hensel%2C_Fanny/6_Lieder%2C_Op.1/1_Schwanenlied
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# SCHWANENLIED: 80 BPM, G MINOR, 3 tracks, 41 bars
+# SWAN SONG: 80 BPM, G MINOR, 3 tracks, 41 bars
 # Quiet broken chords under a falling tune, the first song she published under her own name.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "SCHWANENLIED", bpm: 80, key: 7, id: "score-hensel-schwanenlied", meter: {"num": 6, den: 8},
+  name: "SWAN SONG", bpm: 80, key: 7, id: "score-hensel-schwanenlied", meter: {"num": 6, den: 8},
   mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0, bpm: 80, to: "HOLD"}, {bar: 5.625, bpm: 73.66, to: "HOLD"}, {bar: 5.875, bpm: 70.33, to: "HOLD"},
     {bar: 6.125, bpm: 66.99, to: "HOLD"}, {bar: 6.375, bpm: 80, to: "HOLD"},
-    {bar: 24.75, bpm: 73.17, to: "HOLD"}, {bar: 25, bpm: 71.33, to: "HOLD"},
-    {bar: 25.25, bpm: 69.5, to: "HOLD"}, {bar: 25.5, bpm: 67.67, to: "HOLD"},
+    {bar: 24.75, bpm: 73.17, to: "LATE"}, {bar: 25.5, bpm: 67.67, to: "HOLD"},
     {bar: 25.75, bpm: 65.83, to: "HOLD"}, {bar: 26, bpm: 64, to: "HOLD"}, {bar: 26.25, bpm: 44.8, to: "HOLD"},
     {bar: 26.5, bpm: 60.33, to: "HOLD"}, {bar: 26.75, bpm: 58.5, to: "HOLD"}, {bar: 27, bpm: 80, to: "HOLD"},
     {bar: 39.75, bpm: 56, to: "HOLD"},

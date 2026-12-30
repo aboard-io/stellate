@@ -1,63 +1,77 @@
-// REHEARSALS AT THE TABLE THROUGH THE GRAPH: a loop of tape laid, a clockwork set to it, both in
-// time with the song, and a wheel built from parts; each with a change of mind.
-//   node tools/compose/table.cjs        JOB=time node tools/compose/table.cjs
+// REHEARSALS AT THE ROOM (desk 1440x900 mouse and phone 390x844 touch):
+// a loop of tape laid, a clockwork set to it, both in time with the song, and a wheel built from
+// parts; each driven by real pointer events, menus, paging/scrolls and travel counting on the
+// mounted 3D Room in node.
+//   node tools/compose/table.cjs        JOB=time SCREEN=phone node tools/compose/table.cjs
 'use strict';
-const { spawn } = require('child_process');
-const { table } = require('./table-desk.cjs');
+const { spawnSync } = require('node:child_process');
+const { roomDesk } = require('./table-desk.cjs');
 
-/** What is led where, by name. @param {any} d */
-const led = d => d.table().strings
-  .filter((/** @type {number[]} */ q) => !q[5])
-  .map((/** @type {number[]} */ q) => [q[0], q[2]]
-    .map(k => d.called(d.table().things.find((/** @type {any} */ t) => t.slot === k)))
-    .join(' > '));
+/** @typedef {Awaited<ReturnType<typeof roomDesk>>} RoomDesk */
 
-/** @param {any} d @param {...string} expected */
-const has = (d, ...expected) => expected.filter(x => !led(d).includes(x)).map(x => 'no ' + x);
-/** @param {any} d @param {...string} unwanted */
-const not = (d, ...unwanted) => unwanted.filter(x => led(d).includes(x)).map(x => 'still ' + x);
-/** @param {any} d */
+/** @param {RoomDesk} d @param {DeskTable['strings'][number]} q */
+const link = (d, q) => [q[0], q[2]].map(k => d.called(d.table().things.find(t => t.slot === k))).join(' > ');
+/** @param {RoomDesk} d */
+const led = d => d.table().strings.filter(q => !q[5]).map(q => link(d, q));
+/** @param {RoomDesk} d @param {string[]} l */
+const has = (d, ...l) => l.filter(x => !led(d).includes(x)).map(x => 'no ' + x);
+/** @param {RoomDesk} d @param {string[]} l */
+const not = (d, ...l) => l.filter(x => led(d).includes(x)).map(x => 'still ' + x);
+/** @param {RoomDesk} d */
 const clock = d => {
-  const t = d.table().things.find((/** @type {any} */ x) => x.kind === 'mainspring');
-  return t ? window.S88Tabletop.value(t, 'CLOCK') : -1;
+  const t = d.table().things.find(x => x.kind === 'mainspring');
+  return t ? d.T.value(t, 'CLOCK') : -1;
 };
 
-/** @type {Record<string, { do: (d: any) => Promise<void>, check: (d: any) => string[] }>} */
+/**
+ * Lead one thing onto Tape machine through its real Adjust plate Cords tab,
+ * optionally untying a previous sender first.
+ * @param {RoomDesk} d
+ * @param {string} from
+ * @param {string} [instead]
+ */
+function lead(d, from, instead) {
+  const to = 'Tape machine';
+  if (instead != null) {
+    d.usePlateItem(instead, it => it.command === 'room.untie' && Boolean(it.name?.includes(to)));
+  }
+  const want = from + ' > ' + to;
+  for (let tries = 0; tries < 10 && !led(d).includes(want); ++tries) {
+    d.usePlateItem(from, it => it.id === 'act:tie', true);
+  }
+  d.closePlate(from);
+  if (!led(d).includes(want)) throw Error('Could not lead ' + want);
+}
+
+/** @type {Record<string, { do(d: RoomDesk): Promise<void>; check(d: RoomDesk): string[] }>} */
 const JOBS = {
   /** A loop of the track laid on an empty table. Then another layout, no wind, and six bars. */
   loop: {
     async do(d) {
-      const go = d.run;
-      go('room.use', { preset: 'tape' });
-      go('room.tape.bars', { value: 8 });
-      go('room.tape.use', { value: 'PENDULUM' });
-      go('room.take', { slot: d.thing('Fan').slot });
-      go('room.tape.bars', { value: 6 });
+      d.pickTapeMenu('.tb-time [data-k="tape.loop"]', /^8\s*bars?$/i, true);
+      if (d.tape().bars !== 8) throw Error('Could not lay an eight-bar loop');
+      d.pickTapeMenu('[data-k="tape.lay"]', /^pendulum$/i, false);
+      d.tapRingAction('Fan', 'take');
+      d.pickTapeMenu('.tb-time [data-k="tape.loop"]', /^6\s*bars?$/i, false);
     },
     check: d => [
       ...has(d, 'Way in > Tape machine', 'Tape machine > Way out'),
       ...(d.tape().name === 'PENDULUM' ? [] : ['the first layout']),
       ...(d.tape().bars === 6 ? [] : [d.tape().bars + ' bars']),
-      ...(d.table().things.some((/** @type {any} */ t) => t.kind === 'fan') ? ['the fan is there'] : []),
+      ...(d.table().things.some(t => t.kind === 'fan') ? ['the fan is there'] : []),
     ],
   },
 
   /** The clockwork set beside the tape, and one of its drums led onto the loop. Then another drum, and another beat. */
   clockwork: {
     async do(d) {
-      const go = d.run;
-      go('room.use', { preset: 'tape' });
-      go('room.bring', { preset: 'drums' });
-      go('room.tie', { from: d.thing('Snare').slot, to: d.thing('Tape machine').slot });
-      go('room.tie', {
-        from: d.thing('Big drum').slot,
-        to: d.thing('Tape machine').slot,
-        instead: 'Snare',
-      });
-      const pins = () => JSON.stringify(d.table().things.map((/** @type {any} */ t) => t.pins));
+      d.addFromShelf('machines', 'bring:drums');
+      lead(d, 'Snare');
+      lead(d, 'Big drum', 'Snare');
+      const pins = () => JSON.stringify(d.table().things.map(t => t.pins));
       const before = pins();
-      go('room.pattern', { name: 'Funk' });
-      if (pins() === before) throw new Error('Funk did not change the beat');
+      d.usePlateItem('Big drum', it => it.id === 'act:pattern');
+      if (pins() === before) throw Error('Next pattern did not change the beat');
     },
     check: d => [
       ...has(d, 'Big drum > Tape machine'),
@@ -69,17 +83,18 @@ const JOBS = {
   /** A tape and a clockwork that each go by themselves: both in time with the song, four bars, then three. */
   time: {
     async do(d) {
-      const go = d.run;
-      go('room.use', { preset: 'tape' });
-      go('room.bring', { preset: 'drums' });
+      d.quiet('room.bring', { preset: 'drums' });
       d.quiet('room.tape.lock', { value: 'FREE' });
       d.quiet('room.tape.secs', { value: 9.1 });
       d.quiet('room.set', { slot: d.thing('Spring drive').slot, key: 'CLOCK', value: 50 });
       d.quiet('song.bpm', { value: 92 });
+      if (d.tape().lock !== 'FREE' || clock(d) !== 50) throw Error('Could not start the two clocks independently');
       d.fresh();
-      go('room.inTime', {});
-      go('room.tape.bars', { value: 4 });
-      go('room.tape.bars', { value: 3 });
+      d.inTime();
+      if (d.tape().lock !== 'BARS' || clock(d) !== 0) throw Error('The clocks did not follow the song');
+      d.pickTapeMenu('.tb-time [data-k="tape.loop"]', /^4\s*bars?$/i, true);
+      if (d.tape().bars !== 4) throw Error('Could not set four bars');
+      d.pickTapeMenu('.tb-time [data-k="tape.loop"]', /^3\s*bars?$/i, false);
     },
     check: d => [
       ...(d.tape().lock === 'BARS' ? [] : ['the tape goes by its own clock']),
@@ -91,35 +106,37 @@ const JOBS = {
   /** A wheel turned by a spring and struck onto the tape. Then the fan is led there in its place, and two bars. */
   own: {
     async do(d) {
-      const T = window.S88Tabletop;
-      const go = d.run;
-      go('room.use', { preset: 'tape' });
-      go('room.add', { kind: 'mainspring' });
-      go('room.add', { kind: 'pegwheel' });
-      const w = d.table().things.find((/** @type {any} */ t) => t.kind === 'pegwheel');
-      const s = d.thing('Spring drive');
-      const far = T.rim(s) + T.rim(w) + 1;
-      for (const [dx, dy] of [[far, 0], [-far, 0], [0, far], [0, -far]]) {
-        go('room.move', { slot: w.slot, x: s.x + dx, y: s.y + dy });
+      const T = d.T;
+      d.addFromShelf('machines', 'mainspring');
+      d.addFromShelf('machines', 'pegwheel');
+      const w = d.table().things.find(t => t.kind === 'pegwheel');
+      const s = d.table().things.find(t => t.kind === 'mainspring');
+      if (!w || !s) throw Error('Missing wheel or spring');
+      const far = T.rim(s) + T.rim(w) + 0.8;
+      /** @type {Array<[number, number]>} */
+      const offsets = [0, 45, 90, 135, 180, 225, 270, 315].map(deg => {
+        const rad = deg * Math.PI / 180;
+        return [Math.cos(rad) * far, Math.sin(rad) * far];
+      });
+      for (const [dx, dy] of offsets) {
+        d.dragThingTo(w.slot, s.x + dx, s.y + dy);
         if (T.trains(d.table())[w.slot]?.root === s.slot) break;
       }
-      go('room.tie', { from: w.slot, to: d.thing('Tape machine').slot });
-      go('room.tie', {
-        from: d.thing('Fan').slot,
-        to: d.thing('Tape machine').slot,
-        instead: d.called(w),
-      });
-      go('room.tape.bars', { value: 2 });
+      d.frameAll();
+      const wheelName = d.called(T.at(d.table(), w.slot));
+      lead(d, wheelName);
+      lead(d, 'Fan', wheelName);
+      d.pickTapeMenu('.tb-time [data-k="tape.loop"]', /^2\s*bars?$/i, false);
     },
     check: d => {
-      const T = window.S88Tabletop;
+      const T = d.T;
       const things = d.table().things;
-      const w = things.find((/** @type {any} */ t) => t.kind === 'pegwheel');
-      const s = things.find((/** @type {any} */ t) => t.kind === 'mainspring');
+      const w = things.find(t => t.kind === 'pegwheel');
+      const s = things.find(t => t.kind === 'mainspring');
       return [
         ...(w && s && T.trains(d.table())[w.slot]?.root === s.slot ? [] : ['the spring does not turn the wheel']),
         ...has(d, 'Fan > Tape machine'),
-        ...(led(d).some((/** @type {string} */ x) => x.startsWith(d.called(w)) && x.endsWith('Tape machine'))
+        ...(w && led(d).some(x => x.startsWith(d.called(w)) && x.endsWith('Tape machine'))
           ? ['the wheel is still on it'] : []),
         ...(d.tape().bars === 2 ? [] : [d.tape().bars + ' bars']),
       ];
@@ -129,33 +146,37 @@ const JOBS = {
 
 /** @param {string} name @param {'desk' | 'phone'} screen */
 async function one(name, screen) {
-  const d = await table({ screen });
-  await d.begin();
-  await JOBS[name].do(d);
-  const left = JOBS[name].check(d);
-  const metrics = Object.entries(d.weigh()).map(([k, v]) => `${k} ${v}`).join(', ');
-  return {
-    ok: left.length === 0,
-    line: `${name}, ${screen}: ${left.length ? 'NOT DONE: ' + left.join('; ') : 'done'} | ${metrics}`,
-  };
+  const job = JOBS[name];
+  if (!job) throw Error('Unknown job ' + name);
+  const d = await roomDesk({ screen });
+  try {
+    d.quiet('room.use', { preset: 'tape', notes: false });
+    d.fresh();
+    await job.do(d);
+    const left = job.check(d);
+    const metrics = Object.entries(d.weigh()).map(([k, v]) => `${k} ${v}`).join(', ');
+    process.stdout.write(`${name}, ${screen}: ${left.length ? 'NOT DONE: ' + left.join('; ') : 'done'} | ${metrics}\n`);
+    if (left.length) process.exitCode = 1;
+  } finally {
+    d.end();
+  }
 }
 
 if (process.env.JOB) {
   const screen = process.env.SCREEN === 'phone' ? 'phone' : 'desk';
   one(process.env.JOB, screen).then(
-    r => { process.stdout.write(r.line + '\n'); process.exit(r.ok ? 0 : 1); },
-    e => { process.stdout.write(`${process.env.JOB}, ${screen}: ERR ${e.stack}\n`); process.exit(1); },
+    () => process.exit(Number(process.exitCode || 0)),
+    e => {
+      const msg = e instanceof Error ? (e.stack || e.message) : String(e);
+      process.stderr.write(`${process.env.JOB}, ${screen}: ERR ${msg}\n`);
+      process.exit(1);
+    },
   );
 } else {
-  (async () => {
-    const jobs = Object.keys(JOBS).flatMap(JOB => ['desk', 'phone'].map(SCREEN => ({ JOB, SCREEN })));
-    const results = await Promise.all(jobs.map(j => new Promise(done => {
-      const p = spawn(process.execPath, [__filename], { env: { ...process.env, ...j } });
-      let text = '';
-      p.stdout.on('data', x => { text += x; });
-      p.on('close', code => done({ text, code }));
-    })));
-    for (const r of results) process.stdout.write(r.text);
-    if (results.some(r => r.code !== 0)) process.exit(1);
-  })();
+  for (const JOB of Object.keys(JOBS)) {
+    for (const SCREEN of ['desk', 'phone']) {
+      const p = spawnSync(process.execPath, [__filename], { env: { ...process.env, JOB, SCREEN }, stdio: 'inherit' });
+      if (p.status !== 0) process.exitCode = 1;
+    }
+  }
 }

@@ -1,17 +1,17 @@
-# El grillo
+# The Cricket (El grillo)
 # Josquin des Prez (c.1450-1521), 1505
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=339
 # Licence: Public Domain (Mutopia Project). Encoded by Peter Chubb, Mutopia-2009/09/07-339.
 # The repeats printed in the score are left out.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# EL GRILLO: 200 BPM, D DORIAN, 4 tracks, 38 bars
+# THE CRICKET: 200 BPM, D DORIAN, 4 tracks, 38 bars
 # A song about a cricket. Hear short chords thrown between pairs of voices, like chirps.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "EL GRILLO", bpm: 200, key: 2, scale: "DORIAN", id: "score-josquin-el-grillo",
+  name: "THE CRICKET", bpm: 200, key: 2, scale: "DORIAN", id: "score-josquin-el-grillo",
   mix: {glue: 30, tape: 20}, meter: {"num": 2, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -30,7 +30,7 @@ test('64 things fit, the last players sound and wake, and the 65th is refused', 
     assert(await C.exec('room.add', args), 'slot ' + slot);
     assert.equal(state().things.at(-1).slot, slot);
   }
-  assert.equal(new Set(state().things.map(t => t.slot)).size, 64);
+  assert.equal(new Set(state().things.map((/** @type {{ slot: number }} */ t) => t.slot)).size, 64);
   const extra = { kind: 'snare' };
   assert.equal(C.when('room.add', extra), false);
   assert.match(C.whyNot('room.add', extra), /64/);
@@ -42,7 +42,7 @@ test('64 things fit, the last players sound and wake, and the 65th is refused', 
   // share the bit or the strikes of slot 5.
   const hits = players.map(() => 0);
   for (const slot of players) {
-    const track = song.tracks.findIndex(t => t.stands === slot);
+    const track = song.tracks.findIndex((/** @type {{ stands?: number }} */ t) => t.stands === slot);
     assert(track >= 0);
     for (const key of [60, 64]) {
       e.call('noteOn', track, key, 110);
@@ -54,7 +54,7 @@ test('64 things fit, the last players sound and wake, and the 65th is refused', 
       assert(click(out) < 0.2, slot + ' click on ' + key);
       ++hits[players.indexOf(slot)];
       const { things } = e.status().tabletop;
-      assert.deepEqual(players.map(i => things[i].slice(7, 11).reduce((a, b) => a + b, 0)), hits);
+      assert.deepEqual(players.map(i => things[i].slice(7, 11).reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0)), hits);
       e.call('noteOff', track, key);
       e.play(8);
       assert.equal(peak(e.play(.2)), 0, slot + ' rests');

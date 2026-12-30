@@ -3,7 +3,6 @@
   "title": "Tonewheel organ",
   "sentence": "Ninety one steel wheels that never stop turning, and a horn that spins.",
   "sound": "patches:tonewheel-organ-model",
-  "also": ["models:tonewheel-organ"],
   "chain": {
     "makes": "Toothed wheels spin beside magnets, one for each pitch. A key only opens the way for some of them.",
     "shapes": "Nine drawbars mix the wheels. A valve amplifier warms them, and a spinning horn throws them round the room.",

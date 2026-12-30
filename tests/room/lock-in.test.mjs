@@ -10,7 +10,7 @@ await init(2);
 /** @typedef {{ kind: string, slot: number }} LockThing */
 /** @typedef {{ on?: boolean, slot?: number | null }} LockEventData */
 
-test('room.lock has command help, works for desk/lab/synth/TV, leaves song undo clean', () => {
+test('room.lock has command help, works for desk/wing/synth/TV, leaves song undo clean', () => {
   Doc.load(need('../../ui/songs/six-in-a-room.json'));
   C.exec('stand.all', {});
   C.exec('room.add', { kind: 'machine', lab: 'FUZZLAB' });
@@ -26,16 +26,16 @@ test('room.lock has command help, works for desk/lab/synth/TV, leaves song undo 
   /** @type {{ things: LockThing[] }} */
   const tb = A.tabletop();
   const desk = tb.things.find(t => t.kind === 'desk');
-  const lab = tb.things.find(t => t.kind === 'machine');
+  assert(!tb.things.some(t => t.kind === 'machine'));
   const synth = tb.things.find(t => t.kind === 'synth');
   const tv = tb.things.find(t => t.kind === 'screen');
-  assert(desk && lab && synth && tv, 'all controllable kinds present');
+  assert(desk && synth && tv, 'all controllable kinds present');
 
   /** @type {Array<[string, LockEventData]>} */
   const events = [];
   A.roomUi.emit = (/** @type {string} */ kind, /** @type {LockEventData} */ data) => events.push([kind, data]);
 
-  for (const thing of [desk, lab, synth, tv]) {
+  for (const thing of [desk, synth, tv]) {
     assert(C.when('room.lock', { slot: thing.slot, on: true }), thing.kind);
     const res = C.exec('room.lock', { slot: thing.slot, on: true });
     assert.equal(res.on, true);

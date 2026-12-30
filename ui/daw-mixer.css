@@ -72,14 +72,14 @@
 .mxln .lvl { grid-area: 2 / 2; height: 3px } .mxln.wide > :is(.rg, .lvl) { grid-column: 2 / -1 }
 .pl .mxln .hb { grid-row: 1 / 3; width: var(--tap); height: var(--tap); font-size: 14px; border-radius: 6px }
 /* (as high as the window, or as what is in it: its name is never cut off) */
-.mxone { display: flex; min-height: max(462px, calc(100% - 99px)) } .mxone .mxst { flex: 1 }
+.mxone { display: flex; min-height: max(462px, calc(100% - 102px)) } .mxone .mxst { flex: 1 }
 /* (under a finger: 44 px) */
 .small .mxst > .mxf { flex: 1 0 170px }
 .small .mxi { height: var(--tap); margin-bottom: 2px } .pl .small .mxi .on { width: var(--tap); height: var(--tap) } .pl .small .mxi .rg { height: var(--tap); font-size: 14px } .pl .small .mxadd { height: var(--tap) }
 .small .mxr { padding-inline: 6px } .small .mxs { padding-inline: 0 } /* (every name begins at one edge) */
 .mxr em { display: none }
 .small .mxr em { display: block; font: 600 14px/1.2 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-soft) }
-.small .mxs { height: 51px }
+.small .mxs { height: 48px }
 .pl .small .mxst .keys { height: 48px } .pl .small .mxst .keys .hb { width: var(--tap); height: var(--tap) }
 .pl .small .foot { height: var(--tap); font-size: 14px }
 .pl .small .mxr.out { height: 48px; padding-inline: 12px !important; font-size: 14px; color: var(--pl-ink); justify-content: flex-start } .small .mxr.out em { width: 90px }
@@ -99,7 +99,7 @@
 .lyr .g-in, .lyr .g-body { min-height: 0 }
 .ly { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0 }
 .ly p { margin: 0 } .ly-say { color: var(--pl-soft); font-size: 14px; line-height: 1.35 } .ly-say.left, .ly-tag.left { color: #a3330c }
-.lyr .g-acts { gap: 10px } .pl .lyr .g-acts .pl-b { padding: 0 14px !important }
+.lyr .g-acts { gap: 12px } .pl .lyr .g-acts .pl-b { padding: 0 12px !important }
 .lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
 .ly-list > li { border-bottom: 1px solid #e6eaea } .ly-list > li:last-child { border-bottom: 0 } .ly-list > li.on { background: color-mix(in srgb, var(--c) 8%, #fff) }
 .pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto auto; gap: 0 10px; align-items: center; text-align: start }
@@ -156,11 +156,11 @@
 .rp-head { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 } .rp-head h3 { flex: 0 1 auto; min-width: 0 }
 .rp-bar { display: inline-flex; align-items: center; gap: 3px; min-width: 0 }
 .pl .rp-bar .rp-name { min-width: 0; max-width: 210px; gap: 6px; background: #fff; box-shadow: inset 0 0 0 1px #d8dddd } .rp-name span:not([aria-hidden]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.rp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c) }
+.rp-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c) }
 .pl .rp-panel.fc-panel { position: relative; flex: 1 1 0; width: 100%; height: 100%; min-height: 0; border-radius: 6px; overflow: hidden; background: none; box-shadow: none }
 .rp-panel > .rp-face { position: absolute; inset: 0 } .rp-face .rk-view { overflow: hidden !important; display: grid; place-content: center }
 .pl .rp-panel.small.fc-panel { flex: none } .phone .rp-card .g-in.down > .g-body { flex: none !important } .pl .rp-near { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: end; padding: 6px; background: none; box-shadow: none; border: 0 }
-.rp-near > b { min-height: 36px; display: flex; align-items: center; gap: 6px; padding-inline: 9px 12px; border-radius: 6px; font-size: .875rem; font-weight: 600; background: rgba(255, 255, 255, .94); color: var(--pl-ink); box-shadow: 0 1px 3px rgba(24, 30, 34, .4) }
+.rp-near > b { min-height: 36px; display: flex; align-items: center; gap: 6px; padding-inline: 12px 12px; border-radius: 6px; font-size: .875rem; font-weight: 600; background: rgba(255, 255, 255, .94); color: var(--pl-ink); box-shadow: 0 1px 3px rgba(24, 30, 34, .4) }
 .phone .rp-card .g-sec > header { height: auto; flex-wrap: wrap } .phone .rp-head { display: contents } .phone .rp-head h3 { flex: 1 1 0 } .phone .rp-card .g-acts { order: 1 }
 .pl .phone .rp-bar { flex: 1 1 100%; order: 2 } .pl .phone .rp-bar .pl-b { min-width: var(--tap); min-height: var(--tap) } .pl .phone .rp-bar .rp-name { flex: 1; max-width: none }
 
@@ -171,17 +171,17 @@
 
 /* Singing tracks use the same info sliders as other instruments. Keep the help
    beside the control, including when the cards stack on a phone. */
-.pl :is(.vp, .lyr) .g-sec > header { height: auto; min-height: 44px }
-.pl :is(.vp, .lyr) :is(button, select, .rg, .g-acts .pl-b, .g-acts .pl-pick) { min-height: 44px; min-width: 44px }
+.pl :is(.vp, .lyr) .g-sec > header { height: auto; min-height: 45px }
+.pl :is(.vp, .lyr) :is(button, select, .rg, .g-acts .pl-b, .g-acts .pl-pick) { min-height: 45px; min-width: 45px }
 .vp-stack, .ly-many { overflow: auto; overscroll-behavior: contain }
 .vp-stack { display: flex; flex-direction: column; gap: 6px }
 .vp-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start }
-.vp-tip { margin: 4px 8px 10px; font-size: 14px; line-height: 1.4; color: var(--pl-soft); grid-column: 1 / -1 }
+.vp-tip { margin: 3px 6px 12px; font-size: 14px; line-height: 1.4; color: var(--pl-soft); grid-column: 1 / -1 }
 .pl .vp-info { color: var(--pl-soft); padding: 0; font-size: 18px }
 .pl .vp-info[aria-expanded=true] { color: var(--c) }
-.vp-pick { display: flex; flex-wrap: wrap; gap: 4px }
-.vp-pick b { display: flex; align-items: center; min-height: 44px; font-size: 14px; margin-inline-end: 6px }
-.pl .vp-pick .pl-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 10px; flex: 1 1 auto; background: var(--tint); white-space: nowrap }
+.vp-pick { display: flex; flex-wrap: wrap; gap: 3px }
+.vp-pick b { display: flex; align-items: center; min-height: 45px; font-size: 14px; margin-inline-end: 6px }
+.pl .vp-pick .pl-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 12px; flex: 1 1 auto; background: var(--tint); white-space: nowrap }
 .pl .vp-pick .pl-b[aria-pressed=true] { background: var(--c); color: white }
 .vp-ico { display: inline-grid; place-items: center; flex: none; line-height: 0 }
 .vp-ico svg { display: block }

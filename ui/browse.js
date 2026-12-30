@@ -58,8 +58,8 @@ async function mine(add) {
     add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
       says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.remove', { name }) });
   }
-  // (the server's scores are searched in a room of their own: here is its door)
-  if (await A.scores?.check()) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary().counts.available }), icon: 'studyNotes', open: true });
+  // (the server's scores are in a room of their own: here is its door)
+  if (await A.scores?.check()) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary()?.counts.available ?? 0 }), icon: 'studyNotes', open: true });
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
@@ -76,13 +76,13 @@ let hay = null; // (what a search looks in: made at the first)
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
 // ---- what a sound needs before it can be put on a track
-const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'models' ? ['spl-bridge.js', 'model-kit.js'] : i.kind === 'racks' ? ['rack-studio.js'] : null);
-async function readyFor(i) { const f = loud(i); if (f) await need(...f); if (i.kind === 'programs' || i.kind === 'models') await root.S88SplBridge.ensureReady(); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
+const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'racks' ? ['rack-studio.js'] : null);
+async function readyFor(i) { const f = loud(i); if (f) await need(...f); if (i.kind === 'programs') await root.S88SplBridge.ensureReady(); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
 SK.connect({ needs: readyFor, act: () => {}, part: () => {}, say: g.say, changed: () => {}, hear: t => { if (!g.playing()) setTimeout(() => g.hearSoon(t), 150); }, kits: () => L.loadPresets('kits'), patches: () => L.loadPresets('patches'), ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(L.presetsReady)]),
   program: item => root.S88SplBridge.programPatch(root.S88SplBridge.meta.n9SoundPresets.find(p => p.name === item.name), null) });
 
 // ---- the ways a kind is used. For: what the button says. hear: a song to play. use: true when it went on
-const SOUND = new Set(['patches', 'kits', 'programs', 'models', 'gm', 'drones', 'waves', 'recordings', 'racks']);
+const SOUND = new Set(['patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
 const presets = async kind => { await L.presetsReady(kind); return L.loadPresets(kind) || []; };
 /** an effect as an insert of a sound */
 const insertOf = async i => {
@@ -428,7 +428,7 @@ async function make() {
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
   const worn = [];
   // (an instrument and the General MIDI program that plays it have one name: the program says its number, so that they can be told apart)
-  const plain = new Set(Lib.items().filter(i => ['models', 'patches'].includes(i.kind)).map(i => i.name));
+  const plain = new Set(Lib.items().filter(i => i.kind === 'patches').map(i => i.name));
   const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
   for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
     const folder = i.shelf === 'Effects' ? effectFolder[fam] || fam : fam;

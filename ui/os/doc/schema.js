@@ -784,10 +784,12 @@ function build(M) {
     if (path[0] === 'tracks' && typeof path[1] === 'number') {
       const tr = s.tracks?.[path[1]];
       if (path[2] === 'kit' && typeof path[3] === 'number') return tr?.kit?.[path[3]]?.strip;
+      if (path[2] === 'sounds' && typeof path[3] === 'number' && typeof path[5] === 'number') return tr?.sounds?.[path[3]]?.kit?.[path[5]]?.strip;
       return tr;
     }
     return undefined;
   }
+  S.insertOwner = insertOwner;
   function gridsHold(/** @type {SongData | RawSong} */ s, /** @type {string[]} */ errs) {
     if (errs.length) return;
     S.forEachInsertChain(s,(path,list)=>{

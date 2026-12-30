@@ -10,6 +10,7 @@ async function engine() {
   e.live();
   return e;
 }
+/** @param {OfflineEngine} e @param {string} name @param {number} [n] @param {number} [settle] @param {number | null} [rawTrack] */
 function play(e,name,n=frames,settle=rate,rawTrack=null) {
   e.call('stop');
   const text=readFileSync('ui/songs/'+name+'.json','utf8');
@@ -53,5 +54,5 @@ for(const name of ['band-river-road','acid-line']) {
   assert.ok(play(reuse,name,n,0).equals(play(await engine(),name,n,0)),name+' on immediate play');
 }
 // Request the guitar before the first block has adopted the new delay plan.
-const guitar=e=>play(e,'band-river-road',96037,0,2);
+const guitar=(/** @type {OfflineEngine} */ e)=>play(e,'band-river-road',96037,0,2);
 assert.ok(guitar(reuse).equals(guitar(await engine())),'raw stem opened immediately');

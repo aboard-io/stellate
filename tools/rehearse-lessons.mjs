@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-const { createEngine, createHand, createHelp, rehearse, compare, sheet } = await import(new URL(process.env.COMMAND_GRAPH || '../../command-graph/index.js', import.meta.url).href);
+const { createEngine, createHand, createHelp, rehearse, compare, sheet } = await import(new URL(process.env.COMMAND_GRAPH || '../ui/lib/command-graph/index.js', import.meta.url).href);
 import S88L10n from '../ui/lib/l10n/index.js';
 
 const require = createRequire(import.meta.url);
@@ -64,7 +64,6 @@ function makeStage(round = 1) {
     scoreOk: false, model: '', acPos: 64, prodTrack: 0, prodBypass: false,
     prodMono: false, prodSoloed: false, prodAb: 0, visited: [], changedMind: 0, kept: false,
   };
-  const pending = [];
   const lessonsPart = {
     name: 'lessons',
     state: init,
@@ -108,12 +107,6 @@ function makeStage(round = 1) {
         does: (c, a) => {
           const id = a.name.replace(/^(studio|course|learn):/, '');
           const prev = c.state.lessonId;
-          pending.push(async () => {
-            if (SU.room.id) await SC.exec('studio.leave');
-            await SC.exec('studio.open', { name: id });
-            await H.tick(3);
-            if (SC.when('lesson.reset')) { await SC.exec('lesson.reset'); await H.tick(2); }
-          });
           return {
             set: { lessonId: id, step: 0, steps: stepCountOf(id), scoreOk: false, visited: [...c.state.visited, id], changedMind: prev && prev !== id ? c.state.changedMind + 1 : c.state.changedMind },
             back: prev ? [['open', { name: prev }]] : [['leave', {}]],
@@ -127,7 +120,6 @@ function makeStage(round = 1) {
         needs: () => [['open', { name: 'acoustics-strings' }]],
         does: c => {
           const prev = c.state.lessonId;
-          pending.push(async () => { if (SC.when('studio.leave')) await SC.exec('studio.leave'); await H.tick(2); });
           return { set: { lessonId: '', step: 0, steps: 0, scoreOk: false }, back: prev ? [['open', { name: prev }]] : [] };
         },
       },
@@ -138,7 +130,6 @@ function makeStage(round = 1) {
         can: (c, a) => !c.state.lessonId ? 'Open a lesson first' : (a.k >= 0 && a.k < c.state.steps ? true : `Step ${a.k} out of range`),
         does: (c, a) => {
           const prev = c.state.step;
-          pending.push(async () => { if (SC.when('lesson.step', { k: a.k })) await SC.exec('lesson.step', { k: a.k }); await H.tick(2); });
           return { set: { step: a.k, changedMind: a.k < prev ? c.state.changedMind + 1 : c.state.changedMind }, back: [['step', { k: prev }]] };
         },
       },
@@ -149,7 +140,6 @@ function makeStage(round = 1) {
         needs: c => !c.state.lessonId ? [['open', { name: 'fux' }]] : [],
         does: c => {
           const prev = c.state.step;
-          pending.push(async () => { if (SC.when('lesson.next')) await SC.exec('lesson.next'); await H.tick(2); });
           return { set: { step: prev + 1 }, back: [['step', { k: prev }]] };
         },
       },
@@ -159,7 +149,6 @@ function makeStage(round = 1) {
         can: c => !c.state.lessonId ? 'Open a lesson first' : (c.state.step > 0 || 'Already on the first step'),
         does: c => {
           const prev = c.state.step;
-          pending.push(async () => { if (SC.when('lesson.back')) await SC.exec('lesson.back'); await H.tick(2); });
           return { set: { step: prev - 1, changedMind: c.state.changedMind + 1 }, back: [['step', { k: prev }]] };
         },
       },
@@ -177,11 +166,6 @@ function makeStage(round = 1) {
           const idx = list.findIndex(x => x.id === c.state.lessonId);
           const next = list[idx + 1] || list[0];
           const id = next ? next.id.replace(/^(studio|course|learn):/, '') : c.state.lessonId;
-          pending.push(async () => {
-            if (SC.when('lesson.nextLesson')) await SC.exec('lesson.nextLesson');
-            else if (next) { await SC.exec('studio.leave'); await SC.exec('studio.open', { name: id }); }
-            await H.tick(3);
-          });
           return { set: { lessonId: id, step: 0, steps: stepCountOf(id), visited: [...c.state.visited, id], changedMind: c.state.changedMind + 1 }, back: [['open', { name: c.state.lessonId }]] };
         },
       },
@@ -192,8 +176,7 @@ function makeStage(round = 1) {
         can: c => /^acoustics-/.test(c.state.lessonId) || 'Open an acoustics lesson first',
         needs: () => [['open', { name: 'acoustics-strings' }]],
         does: (_c, a) => {
-          pending.push(async () => { if (SC.when('acoustics.set', a)) await SC.exec('acoustics.set', a); });
-          return { set: { acPos: a.k === 'pos' ? a.value : 64, scoreOk: true }, back: [] };
+          return { set: { acPos: a.k === 'posY' ? a.value : 64, scoreOk: true }, back: [] };
         },
       },
       acousticModel: {
@@ -202,7 +185,6 @@ function makeStage(round = 1) {
         input: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
         can: c => /^acoustics-/.test(c.state.lessonId) || 'Open an acoustics lesson first',
         does: (_c, a) => {
-          pending.push(async () => { if (SC.when('acoustics.model', a)) await SC.exec('acoustics.model', a); });
           return { set: { model: a.name, scoreOk: true }, back: [] };
         },
       },
@@ -211,7 +193,6 @@ function makeStage(round = 1) {
         words: ['save', 'keep'],
         can: c => /^acoustics-/.test(c.state.lessonId) || 'Open an acoustics lesson first',
         does: () => {
-          pending.push(async () => { if (SC.when('acoustics.keep')) await SC.exec('acoustics.keep'); });
           return { set: { kept: true }, back: [] };
         },
       },
@@ -222,7 +203,6 @@ function makeStage(round = 1) {
         can: c => /^prod-/.test(c.state.lessonId) || 'Open a production lesson first',
         needs: () => [['open', { name: 'prod-eq' }]],
         does: (c, a) => {
-          pending.push(async () => { if (SC.when('prod.set', a)) await SC.exec('prod.set', a); });
           return { set: { prodTrack: a.track ?? c.state.prodTrack, scoreOk: true }, back: [] };
         },
       },
@@ -232,7 +212,6 @@ function makeStage(round = 1) {
         input: { type: 'object', properties: { t: { type: 'integer' } } },
         can: c => /^prod-/.test(c.state.lessonId) || 'Open a production lesson first',
         does: (_c, a) => {
-          pending.push(async () => { if (SC.when('prod.solo', a || {})) await SC.exec('prod.solo', a || {}); });
           return { set: { prodSoloed: true }, back: [] };
         },
       },
@@ -242,7 +221,6 @@ function makeStage(round = 1) {
         can: c => /^prod-/.test(c.state.lessonId) || 'Open a production lesson first',
         needs: () => [['open', { name: 'prod-eq' }]],
         does: c => {
-          pending.push(async () => { if (SC.when('prod.bypass')) await SC.exec('prod.bypass'); });
           return { set: { prodBypass: !c.state.prodBypass, prodAb: c.state.prodAb + 1 }, back: [] };
         },
       },
@@ -251,7 +229,6 @@ function makeStage(round = 1) {
         words: ['mono', 'phase'],
         can: c => /^prod-/.test(c.state.lessonId) || 'Open a production lesson first',
         does: c => {
-          pending.push(async () => { if (SC.when('prod.mono')) await SC.exec('prod.mono'); });
           return { set: { prodMono: !c.state.prodMono, scoreOk: true }, back: [] };
         },
       },
@@ -261,14 +238,33 @@ function makeStage(round = 1) {
   const graph = createEngine({ parts: [lessonsPart] });
   const help = createHelp(graph);
   const hand = createHand(graph);
-  const flush = async () => { while (pending.length) await pending.shift()(); };
-  const run = async (cmd, args = {}) => {
+  // Asking for hints can preview does(). Only the accepted command may touch the live studio.
+  /** @type {Record<string, string>} */
+  const actions = {
+    leave: 'studio.leave', step: 'lesson.step', stepNext: 'lesson.next', stepBack: 'lesson.back',
+    acousticSet: 'acoustics.set', acousticModel: 'acoustics.model', acousticKeep: 'acoustics.keep',
+    prodSet: 'prod.set', prodSolo: 'prod.solo', prodBypass: 'prod.bypass', prodMono: 'prod.mono',
+  };
+  const run = async (/** @type {string} */ cmd, args = {}) => {
     const res = graph.run('lessons:' + cmd, args);
-    await flush();
+    if (!res.ok) return res;
+    const id = actions[cmd];
+    if (cmd === 'nextLesson' && SC.when('lesson.nextLesson')) {
+      await SC.exec('lesson.nextLesson');
+      await H.tick(3);
+    } else if (cmd === 'open' || cmd === 'nextLesson') {
+      if (SU.room.id) await SC.exec('studio.leave');
+      await SC.exec('studio.open', { name: graph.slices.lessons.lessonId });
+      await H.tick(3);
+      if (cmd === 'open' && SC.when('lesson.reset')) { await SC.exec('lesson.reset'); await H.tick(2); }
+    } else if (id) {
+      if (!SC.when(id, args)) throw Error(id + ' ' + SC.whyNot(id, args));
+      await SC.exec(id, args);
+      await H.tick(2);
+    }
     return res;
   };
   const close = async () => {
-    await flush();
     if (SU.room.id && SC.when('studio.leave')) await SC.exec('studio.leave');
     await H.tick(2);
     hand.close();
@@ -318,12 +314,13 @@ const expert = {
     } else if (task.name === 'acoustics-string-timbre') {
       await s.run('browse', { category: 'learn.acoustics' });
       await s.run('open', { name: 'acoustics-strings' });
-      await s.run('acousticSet', { k: 'pos', value: 18 });
+      await s.run('acousticSet', { k: 'posY', value: 18 });
       await s.run('stepNext');
-      await s.run('acousticSet', { k: 'pos', value: 108 });
+      await s.run('acousticSet', { k: 'posY', value: 108 });
       await s.run('stepBack');
       await s.run('step', { k: 4 });
       await s.run('acousticModel', { name: 'Steel guitar, model' });
+      await s.run('step', { k: 6 });
       await s.run('acousticKeep');
       await s.run('leave');
       await s.run('open', { name: 'sound-partials' });
@@ -370,16 +367,17 @@ const student = {
       const r = await s.run('nextLesson');
       if (!r.ok) { await s.run('leave'); await s.run('open', { name: 'voices-drone' }); }
     } else if (task.name === 'acoustics-string-timbre') {
-      await s.run('acousticSet', { k: 'pos', value: 18 });
+      await s.run('acousticSet', { k: 'posY', value: 18 });
       await s.run('browse', { category: 'learn.acoustics' });
       await s.run('open', { name: 'acoustics-strings' });
-      await s.run('acousticSet', { k: 'pos', value: 100 });
-      await s.run('acousticSet', { k: 'pos', value: 18 });
+      await s.run('acousticSet', { k: 'posY', value: 100 });
+      await s.run('acousticSet', { k: 'posY', value: 18 });
       await s.run('stepNext');
-      await s.run('acousticSet', { k: 'pos', value: 108 });
+      await s.run('acousticSet', { k: 'posY', value: 108 });
       await s.run('stepBack');
       await s.run('step', { k: 4 });
       await s.run('acousticModel', { name: 'Steel guitar, model' });
+      await s.run('step', { k: 6 });
       await s.run('acousticKeep');
       await s.run('leave');
       await s.run('open', { name: 'sound-partials' });

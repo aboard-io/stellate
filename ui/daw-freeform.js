@@ -62,13 +62,13 @@ function clipPicture(cv, clip, tr, w, ht, stroke = 'rgba(255,255,255,.92)') {
     const take=window.S88Takes?.info(clip.media);
     if(!take) return;
     const picture=window.S88DawClips.picture;
-    const read=seconds=>{
+    const read=(/** @type {number} */ seconds)=>{
       const elapsed=clip.warpPts?.length?FF.warpDstToSrc(clip.warpPts,seconds):seconds;
       return ((clip.offset||0)+elapsed*(clip.rate||1))*take.rate;
     };
     const c={media:clip.media,gain:clip.gainDb||0,fadeIn:fadeIn*take.rate,fadeOut:fadeOut*take.rate};
-    const geo={from:read(0),len:read(dur)-read(0),loops:1,at:t=>read(t)-read(0)};
-    picture.wave(ctx,c,geo,0,w,0,ht,x=>dur*x/w,w,stroke);
+    const geo={from:read(0),len:read(dur)-read(0),loops:1,at:(/** @type {number} */ t)=>read(t)-read(0)};
+    picture.wave(ctx,c,geo,0,w,0,ht,(/** @type {number} */ x)=>dur*x/w,w,stroke);
     if(!picture.ready(c)) {
       const stop=picture.watch(()=>{
         stop();

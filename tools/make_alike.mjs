@@ -59,7 +59,7 @@ export async function measure(jobs, told = () => {}) {
 /** the app in node, with all that makes a sound of the library */
 export async function app() {
   const kit = await import(new URL('tests/hosts-kit.mjs', root));
-  for (const f of ['sound-kinds.js', 'audition.js', 'spl-bridge.js', 'model-tuning.js', 'model-kit.js']) await import(new URL(f, ui));
+  for (const f of ['sound-kinds.js', 'audition.js', 'spl-bridge.js']) await import(new URL(f, ui));
   const W = window, bridge = W.S88SplBridge;
   W.S88RackStudio = { ready: async () => {}, fetchText: async p => read(p).toString(), lib: kit.lib };
   await Promise.all([W.S88Library.ready(), W.S88L.presetsReady('patches'), W.S88L.presetsReady('kits'), bridge.ensureReady()]);
@@ -85,7 +85,7 @@ const keys = () => {
     return group?.length * 3 >= many(i) && group.length > 1 ? median(group) : i.home ?? 60;
   };
 };
-const KINDS = ['patches', 'programs', 'models', 'gm', 'drones', 'waves', 'racks', 'recordings'];
+const KINDS = ['patches', 'programs', 'gm', 'drones', 'waves', 'racks', 'recordings'];
 /** what is played for each sound: [{ id, sort, song, note }] */
 export async function jobsOf(kit) {
   const { S88Library: Lib, S88SoundKinds: SK, S88Audition: Audition } = window, M = kit.M, out = [];

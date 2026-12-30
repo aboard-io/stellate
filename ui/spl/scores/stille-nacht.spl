@@ -1,17 +1,17 @@
-# Stille Nacht
+# Silent Night (Stille Nacht)
 # Franz Xaver Gruber (1787-1863), 1818
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1295
-# Licence: Public Domain (Mutopia Project). Encoded by Steve Dunlop, Mutopia-2008/02/19-1295.
+# Licence: Public Domain (Mutopia Project). Encoded by Steve Dunlop, Mutopia-2008/02/19-1295. Tenor and bass sing the vowel “ah”.
 # Played twice.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# STILLE NACHT: 66 BPM, Bb MAJOR, 4 tracks, 19 bars
+# SILENT NIGHT: 66 BPM, Bb MAJOR, 4 tracks, 19 bars
 # The carol in four parts. The tune rocks in six like a cradle song.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "STILLE NACHT", bpm: 66, key: 10, scale: "MAJOR", prog: {text: "Bb F7 Bb Eb Bb Eb Bb", bars: 2},
+  name: "SILENT NIGHT", bpm: 66, key: 10, scale: "MAJOR", prog: {text: "Bb F7 Bb Eb Bb Eb Bb", bars: 2},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
@@ -142,7 +142,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 36.4, pan: 5, sends: [28], follow: "OFF", vowel: "AH"}
 tenor.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "A#3", 4, 78], [4, "A#3", 2, 78], [6, "F3", 6, 78], [12, "A#3", 4, 78],
@@ -177,7 +177,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 65.0, pan: 14, sends: [28], follow: "OFF", vowel: "AH"}
 bass.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "A#2", 4, 78], [4, "A#2", 2, 78], [6, "A#2", 6, 78], [12, "A#2", 4, 78],
@@ -242,24 +242,32 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "Viola, model", "filter": 0, gain: -5.19, slop: 0, player: 100, handling: 29,
+  name: "Tenor, sung", "filter": 0, cut: 127, width: 70, gain: -5.5, speech: {vib: 0},
   ops: [
     {
-      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
+      "type": "VOICE", cons: 50, breath: 44, env: {a: 1, d: 0, s: 100, r: 50}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, singRing: 70, vibDelay: 500, singer: 3,
+      phrasing: 80, phraseAs: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # BASS
 bass.patch = {
-  name: "Cello, model", "filter": 0, gain: -0.74, slop: 0, player: 58,
-  instrument: {family: "model", id: "cello", controls: {
-    pressure: 114, speed: 88, place: 18, damping: 18,
-    body: 50, open: 40, expression: 58, handling: 50,
-  }},
+  name: "Bass, sung", "filter": 0, cut: 127, width: 70, gain: -5.5, speech: {vib: 0},
+  ops: [
+    {
+      "type": "VOICE", cons: 50, breath: 41, env: {a: 1, d: 0, s: 100, r: 50}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, voiceType: 0, singRing: 52, vibDelay: 500,
+      singer: 5, phrasing: 80, phraseAs: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 data.tracks = [soprano, alto, tenor, bass]

@@ -39,29 +39,23 @@ const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any}
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
   if (name === 'add' && a.singer != null && !M.SINGERS[a.singer]) return { why:msg('stand-why-voice') };
   const solo = name === 'add' && (T.kind(a.kind)?.shelf === 'singers' || T.stands.makesSound(a.kind));
-  const cabinet = name === 'add' && ['machine', 'desk', 'looper'].includes(a.kind);
+  const cabinet = name === 'add' && ['desk', 'looper'].includes(a.kind);
   if (c.s.tracks.length + Number(first) + Number(solo) > A.maxTracks()) return { why: msg('tabletop-why-tracks') };
   const s = first ? (solo || cabinet ? T.stands.empty() : bare()) : read(c.s, t), by = { ...a };
-  let patch;
-  if (a.lab != null && name === 'add') {
-    if (a.kind !== 'machine' || a.insert != null) return { why:msg('desk-why-unknown') };
-    patch = T.stands.patchLab(c.s,first ? c.s.tracks.length : t,a.lab);
+  // room.add with a Lab routes sound. Only the desk needs a seat.
+  if (name === 'add' && a.lab != null) {
+    if (a.kind !== 'desk' && a.kind !== 'machine') return { why:msg('desk-why-unknown') };
+    const patch = T.stands.patchLab(c.s,first ? c.s.tracks.length : t,a.lab);
     if (patch.why) return patch;
-    by.insert = patch.insert;
-  } else if (name === 'add' && a.kind === 'machine') {
-    const lab = T.stands.unplaced(c.s, s).find((/** @type {any} */ q) => !a.insert || q.insert === a.insert);
-    if (!lab) return { why: msg('desk-why-no-lab') };
-    by.insert = lab.insert;
+    const next = first ? T.acts.add(T.stands.empty(), { kind:'desk' }, loop(c.s)) : s;
+    return typeof next === 'string' ? { why:next } : { t,next,first,patch };
   }
   for (const k of ['slot', 'from', 'to']) if (typeof a[k] === 'string' && name !== 'from' && (name === 'tie' || k === 'slot')) { by[k] = T.slotFor(s, a[k]); if (by[k] == null) return { why: msg('tabletop-why-no-name', { name: a[k], names: s.things.map((/** @type {any} */ x) => T.called(s, x)).join(', ') }) }; }
   if (name === 'add' && T.kind(a.kind)?.shelf === 'singers' && c.s.tracks.length >= A.maxTracks())
     return { why: msg('tabletop-why-tracks') };
   const next = T.acts[name](s, by, loop(c.s, a.kind === 'tape' || (name === 'bring' && !!T.START.find((/** @type {any} */ p) => p.id === a.preset)?.things.some((/** @type {any} */ x) => x.kind === 'tape'))));
   if (typeof next === 'string') return { why:next };
-  const socket = name === 'take' && T.at(s,by.slot)?.insert;
-  const remove = socket && T.stands.labs(c.s).find((/** @type {any} */ l) =>
-    l.insert === socket && l.args.g >= 0 && l.args.g === T.stands.roomBus(c.s));
-  return { t,next,first,patch,remove,slot:by.slot,solo };
+  return { t,next,first,slot:by.slot,solo };
 };
 /** a table with nothing on it but the way in and the way out: what the first thing is stood on */
 const bare = () => { const s = T.state(T.START.find((/** @type {any} */ p) => p.id === 'first')); return s.things.filter((/** @type {any} */ x) => !T.plain(x.kind)).reduce((/** @type {any} */ q, /** @type {any} */ x) => T.acts.take(q, { slot: x.slot }), s); };
@@ -92,36 +86,12 @@ const act = (name, args, gen, more = {}) => ({
   run: (/** @type {any} */ c, /** @type {any} */ a) => {
     const d = doing(c, name, a);
     if (!d.next) return null;
-    // insert.remove follows the other sockets, removes this case and
-    // remaps learned knobs, all using the addresses before the edit.
-    if (d.remove) return C.get('insert.remove').run(c,d.remove.args);
-    const beforeSlots = new Set((d.first || d.t < 0 ? [] : read(c.s, d.t)?.things || []).map((/** @type {TableThing} */ q) => q.slot));
-    const addedMachines = (/** @type {TableState | null | undefined} */ tbl) =>
-      new Set((tbl?.things || []).filter((/** @type {TableThing} */ q) => q.kind === 'machine' && !beforeSlots.has(q.slot)).map((/** @type {TableThing} */ q) => q.slot));
     if (d.patch) {
-      const place = d.first ? T.stands.kept(c.s, d.next)
-        : [O.set(['tracks', d.t, 'host', 'state'], d.next)];
-      const combined = [...place, ...d.patch.ops];
-      if (a.x == null && a.y == null) {
-        const nextSong = O.applyAll(c.s, combined);
-        const tidied = T.stands.arrangeLabs(nextSong, d.next, addedMachines(d.next));
-        if (tidied !== d.next) {
-          const place2 = d.first ? T.stands.kept(c.s, tidied)
-            : [O.set(['tracks', d.t, 'host', 'state'], tidied)];
-          return [...place2, ...d.patch.ops];
-        }
-      }
-      return combined;
-    }
-    if (d.first && name === 'add' && ['machine', 'desk'].includes(a.kind)) {
-      const tidied = a.kind === 'machine' && a.x == null && a.y == null ? T.stands.arrangeLabs(c.s, d.next, addedMachines(d.next)) : d.next;
-      return T.stands.kept(c.s, tidied);
+      const place = d.first ? T.stands.kept(c.s, d.next) : [];
+      return [...place, ...d.patch.ops];
     }
     const ops = [];
     let nextTable = d.next;
-    if (name === 'add' && a.kind === 'machine' && a.x == null && a.y == null) {
-      nextTable = T.stands.arrangeLabs(c.s, nextTable, addedMachines(nextTable));
-    }
     // Sounding Room things added via room.add get a track in Arrange with an editable pattern.
     const addedSound = name === 'add' && T.stands.makesSound(a.kind) && T.kind(a.kind)?.shelf !== 'singers';
     const newThing = addedSound ? nextTable.things.at(-1) : null;
@@ -244,7 +214,7 @@ C.about({
   ...Object.fromEntries(['make', 'take', 'move', 'turn', 'set', 'preset', 'choose', 'read', 'shift', 'pin', 'unpin', 'slide'].map(k => [`room.${k}.slot`, THING])), 'room.use.preset': PRESET, 'room.bring.preset': PRESET,
   'room.add.lab': { tip: 'A new effect on the Room bus, for example DELAYLAB',
     opts: () => Object.keys(M.LABS) },
-  'room.add.insert': { tip: 'Lab socket, for example t0.0.DELAYLAB' }, 'room.add.kind': { tip: 'What it is: fan' }, 'room.add.face': { tip: 'Which drawn synth, by its id: walnut' }, 'room.add.horn': { tip: 'Loudspeaker [x, y, turn] beside a synth case, in cm' }, 'room.add.x': { tip: 'Centimetres across, from the middle' }, 'room.add.y': { tip: 'Centimetres toward you, from the middle' }, 'room.move.x': { tip: 'Centimetres across, from the middle' }, 'room.move.y': { tip: 'Centimetres toward you, from the middle' },
+  'room.add.kind': { tip: 'What it is: fan' }, 'room.add.face': { tip: 'Which drawn synth, by its id: walnut' }, 'room.add.horn': { tip: 'Loudspeaker [x, y, turn] beside a synth case, in cm' }, 'room.add.x': { tip: 'Centimetres across, from the middle' }, 'room.add.y': { tip: 'Centimetres toward you, from the middle' }, 'room.move.x': { tip: 'Centimetres across, from the middle' }, 'room.move.y': { tip: 'Centimetres toward you, from the middle' },
   'room.make.part': { tip: 'The part: BELL, BAR, STRINGS, HAMMERS, STICKS' }, 'room.make.of': { tip: 'The material: maple' }, 'room.make.one': { tip: 'Which of them, from 0. None: all' },
   'room.set.key': { tip: 'The dial by its id: SPEED. READ says them' }, 'room.set.value': { tip: 'How far it is turned', min: 0, max: 100 },
   'room.tie.from': { tip: 'What is led: a thing by its name' }, 'room.tie.to': { tip: 'What it is led into: a thing by its name' }, 'room.tie.belt': { tip: 'True: a belt, that one turns the other by' }, 'room.tie.level': { tip: 'How much of it', min: 0, max: 100 }, 'room.tie.instead': { tip: 'What it takes the place of: the thing that is led there now, or the number of its string' },
@@ -338,7 +308,7 @@ C.defs('tabletop', [
         O.set(['tracks',t,'host'],null)];
     } },
   (() => {
-    const base = act('add', { kind: 'str', singer:'int?', x: 'num?', y: 'num?', turn: 'num?', face: 'str?', horn: 'list?', insert: 'str?', lab: 'str?' }, () => ({ kind: 'fan', x: 30, y: 30 }), {
+    const base = act('add', { kind: 'str', singer:'int?', x: 'num?', y: 'num?', turn: 'num?', face: 'str?', horn: 'list?', lab: 'str?' }, () => ({ kind: 'fan', x: 30, y: 30 }), {
       writes: ['tracks', 'scenes', 'tapeTable', 'micro', 'tables', 'buses'],
       opts: () => T.THINGS.map((/** @type {any} */ k) => ({ label: k.title, value: k.id })),
     });
@@ -598,7 +568,7 @@ C.defs('tabletop', [
       if (a.on === false) return true;
       const t = trackOf(c.s, a.t); if (t < 0) return false;
       const s = read(c.s, t);
-      const canLockThing = (/** @type {TableThing | null | undefined} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || (T.kind(x.kind)?.dials?.length ?? 0) > 0 || !!T.kind(x.kind)?.near);
+      const canLockThing = (/** @type {TableThing | null | undefined} */ x) => !!x && (['desk', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || (T.kind(x.kind)?.dials?.length ?? 0) > 0 || !!T.kind(x.kind)?.near);
       if (a.slot == null) return s.things.some(canLockThing);
       const slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot;
       return slot != null && canLockThing(T.at(s, slot));
@@ -615,7 +585,7 @@ C.defs('tabletop', [
     gen: (/** @type {CommandCtx} */ c) => {
       const t = trackOf(c.s); if (t < 0) return null;
       const s = read(c.s, t);
-      const x = s.things.find((/** @type {TableThing} */ q) => ['desk', 'machine', 'synth', 'screen'].includes(q.kind) || (T.kind(q.kind)?.dials?.length ?? 0) > 0);
+      const x = s.things.find((/** @type {TableThing} */ q) => ['desk', 'synth', 'screen'].includes(q.kind) || (T.kind(q.kind)?.dials?.length ?? 0) > 0);
       return x ? { slot: x.slot, on: true } : null;
     },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
@@ -627,7 +597,7 @@ C.defs('tabletop', [
       }
       const t = trackOf(c.s, a.t); if (t < 0) return null;
       const s = read(c.s, t);
-      const canLockThing = (/** @type {TableThing | null | undefined} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || (T.kind(x.kind)?.dials?.length ?? 0) > 0 || !!T.kind(x.kind)?.near);
+      const canLockThing = (/** @type {TableThing | null | undefined} */ x) => !!x && (['desk', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || (T.kind(x.kind)?.dials?.length ?? 0) > 0 || !!T.kind(x.kind)?.near);
       let slot = a.slot == null ? null : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
       if (slot == null) {
         if (a.on == null && ui.lock?.on) {
@@ -636,7 +606,7 @@ C.defs('tabletop', [
           return ui.lock;
         }
         const preferred = (s.chosen >= 0 && canLockThing(T.at(s, s.chosen)) ? T.at(s, s.chosen) : null)
-          || s.things.find((/** @type {TableThing} */ q) => ['desk', 'machine', 'synth', 'screen', 'stepseq', 'drumgrid', 'looper', 'glitch'].includes(q.kind))
+          || s.things.find((/** @type {TableThing} */ q) => ['desk', 'synth', 'screen', 'stepseq', 'drumgrid', 'looper', 'glitch'].includes(q.kind))
           || s.things.find(canLockThing);
         slot = preferred ? preferred.slot : null;
       }

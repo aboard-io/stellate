@@ -13,4 +13,22 @@ window.S88Doc.rules.push((was, is, ops, o) => {
   if (!ops.every(ofChords)) { const l = window.S88ChordMove.drawnAnew(was, is, ops); return l.length ? l : null; }
   return ops.some(op => op.path[0] !== 'prog') ? window.S88ChordMove.after(was, is) : null;
 });
+// Every effect has a place in its strip's grid of Labs. Whoever puts one into the list by hand (the browser, a rack, the
+// Synth Book) need not know the grid: it is given the next free place, and joined on as Arrange joins it. An edit that
+// writes the joins itself knows what it does: that one is checked, not mended.
+const M = window.S88;
+window.S88Doc.rules.push((was, is) => {
+  if (!was) return null;
+  /** @type {Op[]} */ const ops = [];
+  window.S88Schema.forEachInsertChain(is, (path, list) => {
+    if (path[0] === 'loss') return;
+    const home = path.slice(0, -1), strip = window.S88Schema.insertOwner(is, path), before = window.S88Schema.insertOwner(was, path);
+    if (!strip?.joins || strip.inserts === before?.inserts || strip.joins !== before?.joins) return;
+    if (!M.gridError({ inserts: list, joins: strip.joins })) return;
+    const grid = M.gridOf(strip);
+    if (M.gridError(grid)) return;
+    ops.push(window.S88Ops.set(path, grid.inserts), window.S88Ops.set([...home, 'joins'], grid.joins));
+  });
+  return ops.length ? ops : null;
+});
 })();

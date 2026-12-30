@@ -16,8 +16,10 @@
 // If the engine cannot play a thing, nothing sounds. No oscillator, sample or other sound ever stands in for it.
 (function (root) {
 'use strict';
+/** @param {string} key @param {Record<string, string | number>} [args] */
 const msg = (key, args) => root.S88L10n.t(key, args);
 const L = () => root.S88L, Play = () => root.S88SynthbookPlay;
+/** @param {string} path */
 const read = async path => {
   const text = await L().fetchText('synthbook/' + path);
   return text ? JSON.parse(text) : null;
@@ -25,7 +27,7 @@ const read = async path => {
 const D = {
   record: null, heard: null, held: null, on: false, say: '', listeners: new Set(),
   /** @type {any} */ page: null, dials: [], turned: {}, input: '', past: false, began: 0, song: null,
-  /** WHAT: nothing, or 'turned', a dial, and 'struck', a key: the page is not drawn again for those */
+  /** WHAT: nothing, or 'turned', a dial, and 'struck', a key: the page is not drawn again for those. @param {string} [what] */
   told(what) { for (const f of [...D.listeners]) f(D, what); }
 };
 let contents = null, all = [], player = null, songs = null, turn = 0, plays = 0;
@@ -35,8 +37,11 @@ D.index = () => contents || (contents = Promise.all([read('index.json'), root.S8
   all = i ? i.records : [];
   return i || { records: [], without: {} };
 }));
+/** @param {string} sound */
 D.known = sound => all.find(r => r.sounds.includes(sound)) || null;
+/** @param {string} sound */
 D.find = async sound => { await D.index(); return D.known(sound); };
+/** @param {string} id */
 D.open = async id => {
   const known = (await D.index()).records.some(r => r.id === id);
   if (!known) throw new Error(msg('synthbook-no-record', { name: id }));
@@ -80,6 +85,7 @@ D.peek = async id => {
   return found;
 };
 D.pageOf = async record => { for (const s of await D.sections()) { await D.peek(s.id + '/' + s.pages[0][0]); const at = Object.entries(pagesOf.get(s.id)).find(([, p]) => p.record === record); if (at) return s.id + '/' + at[0]; } return ''; };
+/** @param {string} id */
 D.openPage = async id => {
   const found = await D.peek(id), [sec, key] = String(id).split('/');
   if (D.page && D.page.id === id) { D.told(); return D; }
@@ -197,10 +203,30 @@ D.play = async () => {
   return D.on;
 };
 D.stop = () => {
+  ++plays;
   const was = D.on;
   D.on = false;
   if (player) player.stop();
   if (was) D.told();
+};
+// A related operator has no library entry. Use the desk's player so that
+// changing records or closing the book also stops this one-note preview.
+/** @param {string} sound */
+D.preview = async sound => {
+  D.stop();
+  if (!D.can()) { silent(); return; }
+  hushLibrary();
+  const mine = plays;
+  try {
+    const song = await Play().song({ sound }, { notes: [{ s: 0, n: 60, l: 12, v: 96 }] });
+    if (mine !== plays) return;
+    player = player || root.S88Audition.player();
+    const went = await player.play('book:' + sound, song);
+    if (mine !== plays) return;
+    if (!went) { silent(); return; }
+    // Stop before the two-bar phrase repeats at 120 bpm.
+    setTimeout(() => { if (mine === plays) D.stop(); }, 3500);
+  } catch (e) { if (mine === plays) silent(e); }
 };
 D.hold = (kind, i) => {
   const list = D.record && D.record[kind];

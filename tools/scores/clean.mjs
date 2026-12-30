@@ -10,10 +10,10 @@ import { fileURLToPath } from 'node:url';
 import {
   AUTHORITIES, AMBIGUOUS_SURNAMES, COLLECTORS, COMPOSER_TABLE, GENERIC_WORK_TITLES, GIVEN_NAMES,
   KEEP_ARTISTS, KEEP_MIXED, KEEP_UPPER, MINOR_DE, MINOR_EN, MINOR_FR, MINOR_IT_ES_PT,
-  NOT_COMPOSER_WORDS, NOTHING_TITLES, SHELVES, SONG_CREDITS, TUNE_BOOK_PREFIXES,
+  NOT_COMPOSER_WORDS, NOTHING_TITLES, SONG_CREDITS, TUNE_BOOK_PREFIXES,
 } from './clean-rules.mjs';
 import { buildSummary, ensureCleanColumns, ensureIndexes } from './db.mjs';
-import { cleanText, fixMojibake, ftsFold, ftsIndexText, isDistinctiveTune, keyInfo, parseIntervals } from './text.mjs';
+import { cleanText, fixMojibake, ftsFold, isDistinctiveTune, keyInfo, parseIntervals } from './text.mjs';
 import { familiarSong } from './songs.mjs';
 import { keyFromNotes } from './mode.mjs';
 import { assignWorks } from './identity.mjs';
@@ -706,7 +706,7 @@ function rights(it) {
 }
 
 // ===================================================================== main cleaning pipeline
-/** Run the full deterministic cleaning pass: copies inFile -> outFile, cleans metadata, rebuilds FTS5 & indexes.
+/** Run the full deterministic cleaning pass: copies inFile -> outFile, cleans metadata, rebuilds indexes.
  * @param {string} inFile @param {string} outFile @param {{ quiet?: boolean, reportJoinsFile?: string, every?: boolean, reshelf?: boolean }} [o] */
 export function cleanDatabase(inFile, outFile, o = {}) {
   const t0 = performance.now();
@@ -730,15 +730,23 @@ export function cleanDatabase(inFile, outFile, o = {}) {
 
   const sticky = db.prepare("SELECT 1 FROM meta WHERE key='works3'").get();
   if (o.reshelf && !sticky) throw new Error('Reshelving requires a cleaned library');
-  const rows = /** @type {any[]} */ (db.prepare(`
+  /** @type {{
+   *   rowid:number, id:string, status:string, title_raw:string, subtitle_raw:string, composer_raw:string,
+   *   arranger_raw:string, encoder:string, genres:string, tags:string, instruments:string, metre:string,
+   *   bars:number, notes:number, seconds:number, parts:number, rating:number, views:number, licence:string,
+   *   raw_notes:number, matched_notes:number, notes_kept:number, licence_conflict:number, duplicate_of:string|null,
+   *   tune:string, tune_open:string, tune_mid:string, source_path:string, key_pc:number, key_mode:string,
+   *   prior_hidden?:number, prior_reason?:string, prior_living?:number, prior?:string|null, prior_title?:string
+   * }[]} */
+  const rows = db.prepare(`
     SELECT ${o.reshelf ? 'hidden AS prior_hidden, hide_reason AS prior_reason, living AS prior_living,' : ''}
       ${sticky ? "CASE WHEN work LIKE 'w:%' THEN work END AS prior, title AS prior_title," : ""}
       rowid, id, status, title_raw, subtitle_raw, composer_raw, arranger_raw, encoder,
       genres, tags, instruments, metre, bars, notes, seconds, parts, rating, views,
-      licence, raw_notes, matched_notes, notes_kept, licence_conflict, duplicate_of, tune, tune_toks, tune_open, tune_mid, source_path,
+      licence, raw_notes, matched_notes, notes_kept, licence_conflict, duplicate_of, tune, tune_open, tune_mid, source_path,
       key_pc, key_mode
     FROM scores WHERE status = 'ok' ORDER BY id
-  `).all());
+  `).all();
 
   // ---- Pass 1: Per-row text repair, composer/arranger/date/collection extraction, title rescue & formatting
   /** @type {any[]} */
@@ -753,8 +761,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     else joinLog.set(k, { raw: from, to, rule, count: 1 });
   };
 
-  for (let i = 0; i < rows.length; ++i) {
-    const r = rows[i];
+  for (const [i, r] of rows.entries()) {
     const compRaw = r.composer_raw || '';
     const arrRaw = r.arranger_raw || '';
     const compYears = parseYears(compRaw);
@@ -1056,7 +1063,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
   // ---- Pass 5: Collection-aware work grouping (`work`, `work_versions`, `work_best`, and public-only equivalents)
   assignWorks(items, db, classify, o.every);
 
-  // ---- Pass 6: Write back cleaned columns + rebuild FTS5 with flags + create indexes + cache summaries
+  // ---- Pass 6: Write back cleaned columns + create indexes + cache summaries
   const upd = db.prepare(`
     UPDATE scores SET
       title = ?, subtitle = ?, composer = ?, composer_fold = ?, arranger = ?,
@@ -1066,16 +1073,12 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     WHERE rowid = ?
   `);
   const splOf = db.prepare('SELECT spl FROM score_spl WHERE id = ?');
-  const insFts = db.prepare('INSERT INTO scores_fts(rowid, title, subtitle, composer, composer_raw, arranger, genres, tags, instruments, conflict) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-  const insTune = db.prepare('INSERT INTO scores_tune_fts(rowid, tune_toks) VALUES (?, ?)');
 
   db.exec('BEGIN');
   try {
-    db.function('fold_title', ftsFold);
-    db.exec(`DELETE FROM scores_fts; DELETE FROM scores_tune_fts;
-      UPDATE scores SET title='Score ' || substr(id,-6)
+    db.exec(`UPDATE scores SET title='Score ' || substr(id,-6)
         WHERE status!='ok' AND title LIKE '%untitled%';`);
-    // FTS inserts and page updates are sequential, independent of vote order.
+    // Page updates are sequential, independent of vote order.
     for (const it of items.sort((a,b)=>a.r.rowid-b.r.rowid)) {
       const r = it.r;
       const cf = ftsFold(it.comp);
@@ -1087,48 +1090,9 @@ export function cleanDatabase(inFile, outFile, o = {}) {
         keyInfo(key.pc, key.mode).label, key.pc, key.mode,
         r.rowid
       );
-      if (!r.duplicate_of) {
-        const flags = [
-          r.licence_conflict ? 'c1' : 'c0',
-          it.hidden ? 'h1' : 'h0',
-          it.living ? 'l1' : 'l0',
-          it.workBest ? 'w1' : 'w0',
-          it.workBestPub ? 'p1' : 'p0',
-        ].join(' ');
-        insFts.run(
-          r.rowid,
-          ftsIndexText([it.title, it.catalogue, it.alias].join(' ')), ftsIndexText(it.subtitle), ftsIndexText(it.comp),
-          ftsIndexText(r.composer_raw), ftsIndexText(it.arr), ftsIndexText(r.genres),
-          ftsIndexText(r.tags), ftsIndexText(r.instruments), flags
-        );
-        if (r.tune_toks) insTune.run(r.rowid, r.tune_toks);
-      }
     }
-    // FTS returns rowids. Keep the few fields needed to rank and count
-    // matches together so broad searches need no random score reads.
     db.exec(`
       INSERT OR REPLACE INTO meta VALUES('works3','1');
-      DROP TABLE IF EXISTS score_people;
-      CREATE TABLE score_people(shelf TEXT, public INTEGER, name TEXT, count INTEGER, works INTEGER);
-      INSERT INTO score_people
-        SELECT CASE WHEN scope THEN shelf ELSE '' END AS section, public, composer,
-          COUNT(*), COUNT(DISTINCT work)
-        FROM scores CROSS JOIN (SELECT 0 AS public UNION ALL SELECT 1)
-          CROSS JOIN (SELECT 0 AS scope UNION ALL SELECT 1)
-        WHERE status='ok' AND hidden=0 AND licence_conflict=0 AND duplicate_of IS NULL
-          AND (public=0 OR living=0) AND composer NOT IN ('', 'Anonymous', 'Traditional', 'Unknown composer')
-        GROUP BY section, public, composer;
-      CREATE INDEX people_order ON score_people(shelf, public, count DESC, name COLLATE NOCASE);
-      DROP TABLE IF EXISTS score_hits;
-      CREATE TABLE score_hits(rid INTEGER PRIMARY KEY, leader INTEGER, pos INTEGER,
-        rating REAL, views INTEGER, visible INTEGER, living INTEGER,
-        shelf TEXT, parts INTEGER, key_pc INTEGER, key_mode TEXT, title TEXT, title_order REAL);
-      INSERT INTO score_hits
-        SELECT rowid, first_value(rowid) OVER w, row_number() OVER w, rating, views,
-          hidden=0 AND licence_conflict=0, living, shelf, parts, key_pc, key_mode, fold_title(title),
-          dense_rank() OVER (ORDER BY fold_title(title)) * 1000 + movement - quality / 100
-        FROM scores WHERE status='ok' AND duplicate_of IS NULL
-        WINDOW w AS (PARTITION BY work ORDER BY quality DESC, rating DESC, views DESC, notes DESC, id);
       COMMIT;
     `);
   } catch (e) {
@@ -1137,9 +1101,6 @@ export function cleanDatabase(inFile, outFile, o = {}) {
   }
 
   ensureIndexes(db);
-  db.exec("INSERT INTO scores_fts(scores_fts) VALUES('optimize');");
-  db.exec("INSERT INTO scores_tune_fts(scores_tune_fts) VALUES('optimize');");
-
   const summary = buildSummary(db, { publicOnly: false });
   const summaryPub = buildSummary(db, { publicOnly: true });
   db.prepare('INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)').run('summary', JSON.stringify(summary));

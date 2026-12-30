@@ -27,7 +27,8 @@ import offline from '../tools/spl-engine.js';
  *     gridOf(o: GridState): GridState;
  *     newBus(i: number): GridState;
  *   };
- *   S88Doc: { load(s: object): boolean; undo(): void };
+ *   S88Doc: { load(s: object): boolean; undo(): void; dispatch(ops: object[], o?: object): boolean };
+ *   S88Ops: { set(path: readonly (string | number)[], value: unknown): object };
  *   S88C: {
  *     exec(id: string, args: object): unknown;
  *     whyNot(id: string, args: object): string;
@@ -366,3 +367,32 @@ for (const {name,grid} of F.banks()) {
   console.log(name,db.toFixed(2),'dB from dry');
   assert.ok(Math.abs(db)<=2,name);
 }
+
+// An effect put into the list by hand, with no word about the grid, gets a place there and is joined on. This is how
+// the effects' browser, the racks and the Synth Book write it.
+D.load(song());
+{
+  const set=win.S88Ops.set, fuzz=()=>M.insert({type:'FUZZLAB'});
+  const strips=[['tracks',0],['buses',0],['mix']];
+  assert.ok(D.dispatch([set(['buses'],[M.newBus(0)]),set(['mix'],{inserts:[],joins:[]})]));
+  for (const base of strips) {
+    const now=()=>stripAt(M.song,base), was=JSON.stringify(now()), path=[...base,'inserts'];
+    // (the joins are written down first, as in every song that has seen the grid)
+    assert.ok(D.dispatch([set(path,[]),set([...base,'joins'],[])]),base.join('.'));
+    const empty=JSON.stringify(now());
+    assert.ok(D.dispatch([set(path,[fuzz()])]),base.join('.')+' takes one');
+    assert.ok(D.dispatch([set(path,[...now().inserts,fuzz()])]),base.join('.')+' takes another');
+    assert.deepEqual(now().inserts.map(x=>x.cell),[0,1]);
+    assert.deepEqual(now().joins.map(j=>[j.from,j.to]),[[0,1]]);
+    assert.ok(D.dispatch([set(path,now().inserts.slice(0,1))]),base.join('.')+' lets one go');
+    assert.deepEqual(now().joins,[]);
+    for (let i=0;i<3;i++) D.undo();
+    assert.equal(JSON.stringify(now()),empty,'each is one step');
+    // An edit of the grid itself is checked, not mended.
+    const twice=[{...fuzz(),cell:3},{...fuzz(),cell:3}];
+    assert.equal(D.dispatch([set(path,twice),set([...base,'joins'],[{from:3,to:9,kind:'all',level:100,split:50}])]),false);
+    D.undo();
+    assert.equal(JSON.stringify(now()),was);
+  }
+}
+console.log('ok   an effect with no place in the grid is given one');

@@ -669,7 +669,10 @@ async function buildLoss(n, what, host, w) {
   function main() { const l = one(); if (l.state === 'EMPTY') { if (C.can('loop.rec', { k: dk })) capture(false); return; } M.start(); if (l.state === 'STOP') return ex('loop.play', { k: dk }); if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.stop', { k: dk }); }
   const peaks = (/** @type {number} */ i, /** @type {any} */ l) => {
     if (!l.media || !['PLAY', 'STOP'].includes(l.state)) return waves[i] = null;
-    if (waves[i]?.media !== l.media) { const e = waves[i] = { media: l.media, data: /** @type {any} */ (null), quiet: false, view:null };
+    if (waves[i]?.media !== l.media) {
+      /** @type {{ media: number; data: number[] | null; quiet: boolean; view: WaveOverview | null }} */
+      const e = { media: l.media, data: null, quiet: false, view: null };
+      waves[i] = e;
       if(l.frames && root.S88WaveView) {
         root.S88WaveView.overview(l.frames,(a,b)=>M.call('audioPcm',l.media,a,b),()=>waves[i]===e)
           .then(view=>{e.view=view;d.rev++;}).catch(()=>{ /* use the engine peaks */ });

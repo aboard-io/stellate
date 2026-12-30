@@ -3,7 +3,6 @@
   "title": "Trumpet",
   "sentence": "Lips that buzz in a cup, on four and a half feet of narrow tube.",
   "sound": "patches:trumpet-model",
-  "also": ["models:trumpet"],
   "chain": {
     "makes": "The lips open and shut like a valve, at the pitch the tube agrees to.",
     "shapes": "A narrow tube of 1.48 m, mostly straight sided, with a bell that opens at the very end.",

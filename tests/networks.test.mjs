@@ -482,7 +482,7 @@ for (const [failure, track] of /** @type {const} */ ([
     ${cardBackend}
     return {give,cardStatus};
   `)({port}, async (/** @type {string} */ path) => {
-    if (phone && path===voice) return new Response(readFileSync(join(ui,path)));
+    if (phone && path===voice) return new Response(Uint8Array.from(readFileSync(join(ui,path))));
     if (failure==='404') return {ok:false,status:404};
     if (failure==='offline') throw Error('offline');
     return new Promise(()=>{});
@@ -502,15 +502,19 @@ for (const [failure, track] of /** @type {const} */ ([
   for (const m of w.said) if (m.type==='cardStatus') page.cardStatus(m);
   assert.equal(messages.length,1);
   const label = file === voice ? 'VOX ML' : file === morph ? 'Neural 9 Morph' : 'Baritone';
-  assert.ok(messages[0]?.includes(label), messages[0]);
-  assert.match(messages[0],failure==='404'?/not found/i:failure==='offline'?/offline/i:/timed out/i);
+  const firstMsg = messages[0];
+  assert.ok(firstMsg && firstMsg.includes(label), firstMsg);
+  assert.match(firstMsg,failure==='404'?/not found/i:failure==='offline'?/offline/i:/timed out/i);
   // A late success for the retired request cannot start a second voice.
   w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,file))).buffer]]});
   for (let i=0;i<90;++i) {
     w.turn(1);
-    assert.ok(w.out[0].every(ch=>ch.every(v=>v===0)),failure+' leaked');
+    const out0 = w.out[0];
+    assert.ok(out0 && out0.every(ch=>ch.every(v=>v===0)),failure+' leaked');
   }
-  assert.equal(JSON.parse(w.said.findLast(m=>m.type==='status').json).transport.playing,true);
+  const lastStatus = w.said.filter((/** @type {{ type: string; json?: string }} */ m)=>m.type==='status').at(-1);
+  assert.ok(lastStatus && typeof lastStatus.json === 'string');
+  assert.equal(JSON.parse(lastStatus.json).transport.playing,true);
   assert.equal(w.said.filter(m=>m.type==='cardStatus').length,need.list.length);
   await send('noteOn',1,64,110);
   w.turn(30);

@@ -140,22 +140,24 @@ export const note = (b, from, n = 8192, long = 1100) => {
   return 0;
 };
 export const near = (a, b, by, what) => assert(Math.abs(a - b) < by, `${what}: ${a.toFixed(2)}, not ${b}`), level = (b, from = SR) => db(rms(b, from));
-/** largest isolated second-difference spike (a click or step), against its 48 neighbours on each side */
+/** largest isolated second-difference spike (a click or step), against its 48 neighbours on each side
+ * @param {Float32Array | { L: Float32Array; R: Float32Array }} audio */
 export const click = audio => {
-  const chans = audio.L ? [audio.L, audio.R] : [audio];
+  const chans = 'L' in audio ? [audio.L, audio.R] : [audio];
   let worst = 0;
   for (const ch of chans) {
     const n = ch.length;
     if (n < 100) continue;
     const d2 = new Float32Array(n);
-    for (let i = 2; i < n; ++i) d2[i] = Math.abs(ch[i] - 2 * ch[i - 1] + ch[i - 2]);
+    for (let i = 2; i < n; ++i) d2[i] = Math.abs((ch[i] ?? 0) - 2 * (ch[i - 1] ?? 0) + (ch[i - 2] ?? 0));
     for (let i = 50; i < n - 50; ++i) {
-      const v = d2[i];
+      const v = d2[i] ?? 0;
       if (v <= worst || v < 0.05) continue;
       let nbr = 0;
       for (let j = 4; j <= 48; ++j) {
-        if (d2[i - j] > nbr) nbr = d2[i - j];
-        if (d2[i + j] > nbr) nbr = d2[i + j];
+        const a = d2[i - j] ?? 0, b = d2[i + j] ?? 0;
+        if (a > nbr) nbr = a;
+        if (b > nbr) nbr = b;
       }
       if (v > 8 * Math.max(nbr, 1e-4)) worst = v;
     }
