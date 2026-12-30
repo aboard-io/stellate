@@ -44,14 +44,6 @@ app-change-it-first = Change it first
 app-close = Close
 app-done = Done
 app-everything = Everything
-app-export = Export
-app-find = Find
-app-find-on-map = Find on the map
-# Zoom until the current song or the entire map fits on screen.
-app-fit-button = Fit
-    .aria-label = Fit view
-    .title = Fit song or everything (0)
-app-further = Further
 # Movement is the tab where settings change over time.
 app-has-a-line-in-movement = { $name } has a line in Movement
 app-hear = Hear
@@ -59,10 +51,7 @@ app-in-this-song = In this song
 # The key the music is in, such as D minor.
 app-key = Key
 app-key-and-scale = Key and scale
-# Shown under the fingers while a room is being pinched away.
-app-let-go = Let go to leave
 app-library = Library
-app-library-tip = Sounds, songs, studios, lessons: everything there is (/)
 app-sound-failed = Sound couldn’t start.
 app-load-no-sound = The sound couldn’t start. If trying again doesn’t help, update your browser.
 app-sound-stopped = Sound stopped.
@@ -82,7 +71,6 @@ app-canvas = Canvas
 app-arrange = Arrange
 app-more = More
 app-name = Name
-app-nearer = Nearer
 app-no-limit = No limits
 app-nothing-found = Nothing is called that.
 app-ok = OK
@@ -91,10 +79,6 @@ app-play = Play
 app-redo = Redo
 app-remove = Remove
 app-delete = Delete
-app-repeat-part = Repeat this part
-app-repeat-part-button =
-    .aria-label = Repeat this part
-    .title = Repeat the part that is chosen
 app-save = Save
 # A musical scale, such as major.
 app-scale = Scale
@@ -425,21 +409,12 @@ chord-turn-waits-says = Over the same low { $bass }, two notes drop into place f
 
 ## Clip
 
-clip-control-fade-in = Fade in
-clip-control-fade-out = Fade out
-clip-control-level = Level
 clip-control-pitch = Pitch
 clip-control-speed = Tape speed
-clip-speed = × { $times }
-
 ## Clips
 
-clips-backwards = Backwards
-clips-duration = The sound of { $name }, { $time }
 clips-record-and-edit = Record and edit
 clips-recording = Recording
-clips-silent = Silent
-
 ## Control
 
 # Headings over a few knobs each. How dirty the sound is: distortion.
@@ -496,7 +471,6 @@ count-times = { $count ->
 
 ## Daw
 
-daw-a-new-song-written-for-you = A new song, written for you
 daw-a-peak-where-the-top-is = A peak where the top is cut
 daw-accent = Accent
 daw-add = Add
@@ -504,7 +478,6 @@ daw-age = Age
 daw-all-of-it = All of it
 daw-all-of-it-shorter-or-longer = All of it, shorter or longer than it was made
 daw-amount = Amount
-daw-an-effect-on = An effect on { $name }
 daw-as-it-is = As it is
 daw-attack = Attack
 daw-balance-it-for-me = Balance levels
@@ -524,13 +497,7 @@ daw-replace-kit = Replace kit…
 daw-chord-major = Major
 daw-chord-minor = Minor
 daw-chords = Edit chords…
-daw-chords-transitions-feel-tempo-video-and = Chords, transitions, feel, tempo, video and changes over
-    the song
 daw-chorus = Chorus
-# The three buttons of an old chorus effect.
-daw-chorus-1 = Chorus 1
-daw-chorus-2 = Chorus 2
-daw-chorus-both = Chorus 1 and 2
 daw-colour = Color
 daw-console = Console
 daw-console-off-what-you-changed-since = Console off. What you changed since stays
@@ -553,16 +520,12 @@ daw-drums = Drums
 daw-duplicate = Duplicate
 daw-each-sound-on-its-own = Stems as WAV
 daw-edge = Resonance
-# Said by a screen reader for the switch of an effect.
-daw-effect-switch = { $effect } on
-daw-effect-switch-on-track = { $effect } on { $track }
 daw-effect-added = Added { $name }
 # Reverbs: they put a sound in a room.
 daw-every-console = Every console
 daw-everything = Everything
 daw-export = Export
 daw-filter = Filter
-daw-find-a-sound = Find a sound
 daw-fine-tune = Fine tune
 daw-follow = Follow
 daw-for = For { $name }
@@ -571,8 +534,6 @@ daw-forgotten = Forgotten
 daw-from = { $track }, { $pattern } from { $scene }
 daw-glide = Glide
 daw-grit = Grit
-daw-hear-this-alone = Hear this alone
-daw-here-is-a-song-it-s = Here is a { $name } song. It’s yours to change
 daw-high-notes-are-brighter = High notes are brighter
 daw-hold = Sustain
 daw-hold-a-move-while-the-song = Hold a move while the song plays. Let go and the song carries on in time.
@@ -580,28 +541,19 @@ daw-hold-it-while-the-song-plays = { $value }, { $about }. Hold it while the son
 daw-how-far-from-the-grid-it = How far from the grid it strays
 daw-how-far-the-filter-s-shape = How far the filter’s shape moves it
 daw-how-it-plays = How it plays
-daw-how-much-goes-to-the = How much goes to the { $name }
 daw-how-much-of-it-you-hear = How much of it you hear
 daw-how-much-of-the-top-is = How much of the top is left after the drive
 daw-how-much-of-the-top-you = How much of the top you hear
 daw-how-much-playing-harder-changes-it = How much playing harder changes it
-# The name of a new song written by the machine. $style is a genre.
-daw-idea-in-a-style = { $style } idea
 daw-in = { $name } in { $part }
-daw-in-time = { $name }, in time
 daw-in-time-hint = In time
 daw-it-couldn-t-be-exported = It couldn’t be exported: { $error }
-daw-it-couldn-t-be-written = It couldn’t be written: { $error }
 daw-it-s-already-balanced = It’s already balanced
-daw-keys-strings-voices-synths = Keys, strings, voices, synths
-daw-kinds-of-sound = Kinds of sound
 daw-knobs-follow-the-cube = Knobs follow the cube
 daw-learn-my-changes = Learn my changes
 daw-learnt-the-next-console-starts-from = Learnt. The next console starts from your changes
-daw-leave-it-out-here = Leave it out here
 daw-length = Length
 daw-level = Level
-daw-level-of = { $name } level
 daw-listen-on = Listen on
 daw-listening = Listening…
 daw-loose = Loose
@@ -623,7 +575,6 @@ daw-microphone-for = Microphone for { $name }
 daw-microphone-item = Microphone…
 daw-mix-the-song-the-way-a = Mix the song the way a kind of record is mixed.
 daw-mixing = Mixing…
-daw-mode = { $name } mode
 daw-move-down = Move down
 daw-move-earlier = Move earlier
 daw-move-later = Move later
@@ -635,18 +586,12 @@ daw-mute-short = M
 daw-name = Name
 daw-narrower = Narrower
 daw-new-empty = New clip
-daw-new-song = New song
 daw-no-console = No console
 daw-no-microphone = No microphone
-daw-no-sound-is-called-that = No sound is called that.
 daw-none = None
-# The effect does not follow the tempo.
-daw-not-in-time = Free
 # A length of the song that an effect cannot hold at this tempo, and what it plays: 1 Bar → 1/4
 fx-time-held = { $time } → { $heard }
 daw-nothing-was-recorded = Nothing was recorded
-daw-off = Off
-daw-on = On
 daw-opens-or-shuts-as-each-note = Opens or shuts as each note starts
 # A pad is one key of a drum machine.
 daw-pad-number = Pad { $index }
@@ -703,11 +648,8 @@ daw-recording-bars = { $count ->
     }
 daw-recording-now = Recording…
 daw-release = Release
-daw-remove = Remove { $name }
 daw-rename = Rename…
 daw-repeat-it = Duplicate linked
-daw-parts = Parts
-daw-rows = Rows
 daw-saved = Saved { $name }
 daw-second-filter = Second filter
 # How the sound is played: glide, legato, how many notes at once. Not "playing now".
@@ -719,17 +661,11 @@ daw-solo-button = Solo { $name }
 daw-solo-short = S
 daw-song = Song
 daw-song-level = Song level
-daw-song-name = Song name
-daw-songs = Songs
-daw-sounds = Sounds
 daw-stage-parts = Where each part stands: left to right, and how far back
 daw-stage-players = Where each player sits, the microphone at the front
-daw-start-from-a-style = Start from a style…
 daw-stop-and-keep-it = Stop and keep it
 daw-sweep = Sweep
 daw-that-can-t-be-done-here = That can’t be done here
-daw-that-song-did-not-open = That song did not open
-daw-that-sound-isn-t-here = That sound isn’t here
 daw-the-console-s = The console’s
 # The musical notes, as a file for other programs.
 daw-the-notes = Notes as MIDI
@@ -755,14 +691,13 @@ daw-whole-kit = Whole kit
 daw-whole-song = Master
 daw-wider = Wider
 daw-width = Width
-daw-writing-a-song = Writing a { $name } song…
 daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo brings the old one back
 
 ## Districts
 
 districts-add-effect = Add effect
+# Add a new song section (part) to the arrangement.
 districts-add-part = Add part
-districts-add-sound = Add track
 districts-movement = Automation
 
 ## Export
@@ -1243,6 +1178,7 @@ folder-the-manual = The manual
 folder-music-theory = Music theory
 folder-melody = Melody
 folder-harmony = Harmony
+# Library folder of choral and multi-voice vocal sounds.
 folder-voices-together = Voices together
 folder-form = Form
 folder-colour = Color
@@ -1452,6 +1388,7 @@ harmony-kind-of-chord = Kind of chord
 harmony-any-kind = Any other
 harmony-family-triads = Triads
 harmony-family-sus = Suspended
+# Chords with added musical scale notes (6ths, add9, etc.).
 harmony-family-sixths = Added notes
 harmony-family-sevenths = Sevenths
 harmony-family-stacked = Ninths up
@@ -1479,6 +1416,7 @@ harmony-moves = { $way ->
 # The chords that could come next.
 harmony-next = Next
 harmony-none = None
+# Musical notes that make up the selected chord.
 harmony-notes = Notes
 harmony-notes-about = Show how each note moves from chord to chord
 harmony-only-changes-now = Only { $part } changes now
@@ -1494,8 +1432,6 @@ harmony-past-the-end = { $part } ends after { $bars }. You won’t hear the last
 harmony-place-for-me = Place the notes for me
 harmony-pressing-a-chord = Pressing a chord
 harmony-root-below = Root below
-# A musical scale, such as major.
-harmony-scale = Scale
 harmony-shared = { $count ->
    *[other] { $count } parts share these chords ({ $parts }).
     }
@@ -1514,7 +1450,6 @@ harmony-stay = { $count ->
 harmony-stop = Stop
 harmony-the-notes-of-each-chord-drag = Drag a note up or down to change its pitch
 harmony-this-chord = This chord
-harmony-this-song-has-no-chords-yet = This song has no chords yet.
 harmony-to-start = To start
 harmony-try = Hear the move to { $chord }
 harmony-turn-and-why = { $turn } · { $why }
@@ -1673,7 +1608,6 @@ meter-clave32 = 16/16 Son Clave (3+3+4+2+4)
 meter-cycle = { $cycle } { $grouping }
 meter-free-pulse = Free time
 meter-free-short = Free
-meter-menu = Time signature…
 meter-standard34 = 3/4
 meter-standard44 = 4/4
 meter-standard54 = 5/4 (3+2)
@@ -1686,11 +1620,9 @@ meter-tresillo = 8/8 Tresillo (3+3+2)
 
 ## Mixer
 
-mixer-amount = Amount
 mixer-drag-it-earlier-or-later-or = Drag it earlier or later, or use the arrows
 mixer-drag-it-to-where-it-should = Drag it to where it should go
 mixer-drag-sounds-here-to-turn-them = Drag sounds here to turn them up and down together
-mixer-effect = Effect
 mixer-each-drum = Each drum
 # What a drum's strip in the mixer is called. kit: the name of its track
 mixer-drum-of = { $name } of { $kit }
@@ -1698,15 +1630,11 @@ mixer-effect-switch-on-track = { $effect } on { $track }
 mixer-effects = Effects
 mixer-eq = EQ
 mixer-eq-of = EQ, { $name }
-mixer-goes-to = { $name } goes to
 mixer-ignores-bass = { $name } ignores bass
-mixer-in = In { $name }
 mixer-it-takes-no-notice-of-what = It takes no notice of what is under this
 mixer-itself = Itself
-mixer-level = { $name } level
 mixer-listens-to = Listens to
 mixer-m = M
-mixer-mute-button = Mute { $name }
 mixer-nothing = Nothing
 mixer-off = Off
 mixer-on = On
@@ -1717,11 +1645,8 @@ mixer-order-hint = { $count ->
     }
 mixer-place = Pan
 mixer-rename = Rename…
-mixer-rename-or-remove-it = Rename or remove it
 mixer-s = S
 mixer-sent-to = Sent to
-# Solo means listen to this track alone. $name is the track name.
-mixer-solo-button = Solo { $name }
 mixer-the-whole-song = Master
 # Ducking lowers the track when another source plays.
 mixer-track-routing = { $route ->
@@ -1731,7 +1656,6 @@ mixer-track-routing = { $route ->
         [yes] , ducked by { $sources }
        *[other] { "" }
     }
-mixer-vca = All levels { $value }
 mixer-what-it-listens-for = What it listens for
 mixer-where-goes = Where { $name } goes
 mixer-where-it-goes = Where it goes
@@ -1779,6 +1703,7 @@ mixing-vca = VCA
 
 lfo-time = Time
 lfo-runs = Trigger
+# LFO retriggers on every new musical note played.
 lfo-runs-note = Note
 lfo-runs-once = One-shot
 lfo-runs-free = Free
@@ -1909,10 +1834,7 @@ moving-more-to-move = More to move
 moving-no-tick = No
 moving-notes-levels-and-tones-that-change = Notes, levels and tones that change many times a second.
     Begin with one.
-moving-not-used = Not used
 moving-lfos = LFOs
-# $index is the number of the LFO, 1 to 4. A button: a list of settings follows.
-moving-lfo-moves = LFO { $index } moves…
 moving-nothing-moves-this-sound-by-itself = Nothing moves this sound by itself. Add an LFO, a key or a
     hand to move any setting.
 moving-only-as-much-as = Only as much as
@@ -2006,7 +1928,6 @@ notes-fill-every-step = Fill every step
 notes-fill-last-2-beats = Roll the last 2 beats
 notes-fill-last-beat = Roll the last beat
 notes-fill-shift-or-clear = Fill, shift or clear { $value }
-notes-fill-window = Fill the window with the notes
 notes-fit = Fit
 # Join two notes into a single note.
 notes-glue = Glue
@@ -2034,12 +1955,11 @@ notes-half-beat = Half beat
 notes-hear-it-and-choose-its-row = Hear it, and choose its row
 notes-a-value-for-each-note = { $name } of each note
 notes-lane-about = Choose what this lane shows
-notes-how-often-it-plays = How often it plays
 notes-on-lines = On the lines
+# Constrain musical notes to the active musical key.
 notes-in-key = In key
 notes-in-use = Used
 notes-join = Join
-notes-loud = Velocity
 notes-loudness = Velocity
 notes-loudness-drums = Drag a hit up or down
 notes-line = Line
@@ -2052,7 +1972,6 @@ notes-off = Off
 notes-only-changes-now = Only { $part } changes now
 # A part of the song was copied. $part is the copy's name, Verse 2.
 part-copied = { $part } plays the same notes until you change it
-notes-paste = Paste
 notes-pattern-bars = { $count ->
         [one] { $count } bar
        *[other] { $count } bars
@@ -2081,6 +2000,7 @@ notes-loud-on-the-beat = Loud on the beat
 notes-snap = Snap
 notes-split-in-two = Split in two
 notes-step = Step
+# A recorded musical take in the clip/note editor.
 notes-take = Take
 notes-take-all = All
 notes-fit-all = Fit clip
@@ -2236,112 +2156,38 @@ recording-2-bars = 2 bars
 recording-4-bars = 4 bars
 recording-add-a-row-for-recordings = Add a row for recordings
 recording-add-file = Add a file
-recording-all = All
-recording-backwards = Backwards
-recording-beat = Beat
-recording-blend = Blend
-# How long two takes run together where one gives way to the other.
-recording-blend-length = Blend
-recording-choose-a-clip-drag-it-to = Choose a clip. Drag it to move it, its ends to trim it, and the
-    dots in its corners to fade it.
-recording-choose-a-clip-first = Choose a clip first
-recording-clear-the-pins = Clear the pins
-recording-clip = Clip
-recording-closer = Closer
 recording-computer-input = The computer’s input
-recording-copy = Copy
 recording-count-in = Count in
 recording-counting-in = Counting in
-recording-cut = Cut
-recording-cut-it-in-two-at-the = Cut it in two at the line
-recording-delete = Delete
 recording-delete-the-takes = Delete the takes
-recording-detected-tempo = { $check ->
-        [yes] It is at { $bpm }, but check it by ear. Now it keeps to the song
-       *[other] It is at { $bpm }. Now it keeps to the song
-    }
-recording-double = Double
-recording-double-click-to-pin-a-place = Double-click to pin a place, then drag it
-recording-drag-to-move-the-sound-inside = Drag to move the sound inside its clip
-recording-even-loudness = Even loudness
-recording-fade-in = Fade in
-recording-fade-it-into-the-clip-it = Fade it into the clip it meets
-recording-fade-out = Fade out
-recording-fade-shape = Fade shape
 recording-files-added = { $count ->
     [one] Added
    *[other] { $count } files added
     }
-recording-find-tempo = Find its tempo
-recording-fine-tune = Fine tune
-recording-further = Further
-# The size of the tiny pieces a sound is cut into to stretch it.
-recording-grain-size = Size
-recording-half = Half
-recording-half-beat = Half beat
-recording-hear-it-alone = Hear it alone
 recording-hear-yourself = Hear yourself
-recording-how-far = How far
 recording-how-loud-the-input-is = How loud the input is
 recording-input = Input
 recording-input-go-round-some-bars-a-new-take-each-time = Go round some bars, a new take each time
 recording-input-plays-the-input-back-to-you-wear-headphones = Plays the input back to you. Wear headphones
 recording-input-what-is-recorded-a-microphone-or-what-is-plugged-i = What is recorded: a microphone, or
     what is plugged in
-# The clip is played backwards.
-recording-is-backwards = backwards
-recording-is-silent = silent
 recording-it-can-t-record-here = It can’t record here
-recording-it-has-no-steady-tempo-set = It has no steady tempo. Set it by hand
-recording-its-name = Its name
-recording-its-notes-are-on-the-grid = Its notes are on the grid
-recording-its-tempo = Its tempo
-recording-keeps-to-song = Keeps to the song
-recording-kind-of-sound = Kind of sound
-recording-level = Level
-recording-listening = Listening
-recording-listens-to-it-and-puts-its = Listens to it, and puts its first beat on a bar
 recording-loading = Loading { $name }
 recording-make-one-clip = Make one clip
 recording-making-it-one-clip = Making it one clip
-recording-modes-any-sound = Any sound
-recording-modes-drums = Drums
-recording-modes-like-tape = Like tape
-# One person singing or speaking.
-recording-modes-one-voice = One voice
-recording-modes-soft = Soft
-recording-move = Move
-recording-moves-its-notes-on-to-the = Moves its notes on to the grid
-recording-name = Name
-recording-no-grid = No grid
 recording-no-row-of-this-song-plays = No row of this song plays recordings yet.
 recording-none = None
-# The sound file of this clip is not on this computer.
-recording-not-here = Not here
 recording-nothing-was-recorded = Nothing was recorded
 recording-one = One
 recording-one-clip-now-undo-brings-the = One clip now. Undo brings the takes back
 recording-open = Open { $name }
-recording-own-speed = Its own
-recording-pin = Pin
-recording-pitch = Pitch
 recording-plays-alone = { $name } plays alone
 recording-plays-notes-not-recordings = { $name } plays notes, not recordings.
-recording-position = { $range ->
-        [yes] { $name }, bar { $start } to { $end }
-       *[other] { $name }, bar { $start }
-    }
 recording-press-record-or-drop-a-sound = Press Record, or drop a sound file here.
-recording-quarter-beat = Quarter beat
-recording-quarter-beats = Quarter beats
-recording-record = Record
 recording-record-at-bar = Record at bar { $bar }
 recording-record-from-bar = Record from bar { $value }
 recording-recorded = Recorded
 recording-recording = Recording
-recording-recordings-on-the-song-s-bars = Recordings on the song’s bars. Square brackets choose a clip,
-    arrows move it and turn its level, S splits, D copies, R turns it round, X blends, 0 silences,
-    Delete takes it away. With takes, up and down choose one and Enter uses it here
 recording-restoring = { $count ->
         [one] Bringing back one recording
        *[other] Bringing back { $count } recordings
@@ -2351,61 +2197,25 @@ recording-round-2-bars = Round 2 bars
 recording-round-4-bars = Round 4 bars
 recording-round-8-bars = Round 8 bars
 recording-row = Row
-recording-scatter = Scatter
-recording-show-its-takes = Show its takes
-recording-silent = Silent
-recording-slide = Slide
-recording-smooth = Smooth
-# What a dragged clip lines up with.
-recording-snap-bars = Bars
-recording-snap-beats = Beats
-recording-snap-to = Snap to
-recording-speed = Speed
-recording-split-here = Split here
 recording-stop = Stop
 recording-stop-at = Stop { $time }
 recording-stop-recording = Stop recording
-recording-straight = Straight
-recording-straighten = Straighten
-recording-swipe-over-a-take-to-use = Swipe over a take to use that part of it.
 # A take is one recorded performance. The musician can combine parts of several takes.
 recording-takes = Takes
 recording-takes-swipe-over-the-best-of = { $count ->
         [one] One take. Swipe over the best part
        *[other] { $count } takes. Swipe over the best of each
     }
-recording-tempo = Tempo
 recording-that-can-t-be-done-here = That can’t be done here
-recording-that-could-not-be-heard = That could not be heard: { $error }
 recording-that-did-not-work = That did not work: { $error }
 recording-that-is-not-a-sound-file = That is not a sound file
-recording-the-clip-changed-try-again = The clip changed. Try again
-recording-the-parts-you-chose-as-one = The parts you chose, as one recording
 recording-the-parts-you-chose-play = The parts you chose play
 recording-the-song-ends-at-bar-start = The song ends at bar { $count }. Start earlier
 recording-the-song-ends-before-that-start = The song ends before that. Start earlier, or go round fewer
     bars
 recording-the-song-is-full = The song is full
 recording-there-is-no-microphone-here-or = There is no microphone here, or it was not allowed
-recording-there-is-no-room-for-it = There is no room for it
-recording-these-takes-were-recorded-at-different = These takes were recorded at different rates, so they
-    can’t be one clip
-recording-this-clip = This clip
-recording-this-is-made-of-takes-choose = This is made of takes. Choose their parts below it, or make it
-    one clip
-recording-this-recording-is-not-here = This recording is not here
-recording-this-went-round-times = { $count ->
-        [one] This went round once.
-       *[other] This went round { $count } times.
-    }
-recording-times = Times
 recording-title = Recordings
-recording-to-every = To every
-recording-turn-it-forwards-first = Turn it forwards first
-recording-use-all-of-it = Use all of it
-recording-what-a-drag-does = What a drag does
-recording-what-it-is = What it is
-
 ## Room
 
 room-open-error = This room did not open: { $error }
@@ -2459,9 +2269,7 @@ rows-bars = Bars
 rows-build-and-drop = Build and drop
 rows-builds-then-drops = Builds, then drops
 rows-change-over-the-song = Change { $name } over the song
-rows-change-over-the-song-2 = Change over the song
 rows-chords = Chords
-rows-chords-list = Chords: { $chords }
 rows-comes-in-by = Comes in by
 rows-copy = Copy
 rows-drag-to-change-its-length = Drag to change its length
@@ -2533,7 +2341,6 @@ rows-up-and-back = Up and back
 rows-video = Video
 rows-video-scene = Video scene { $index }, { $name }
 rows-waves = LFOs
-rows-waves-under-each-sound = LFOs, under each sound
 rows-what-bright = Cutoff
 rows-what-drive = Drive
 rows-what-edge = Resonance
@@ -2548,17 +2355,13 @@ rows-what-to-add = What to add
 ## Score
 
 score-a-picture = Score as SVG
-score-abc-notation-change-it-or-paste = ABC notation. Change it, or paste a tune here.
 score-as-it-was = As it was
 score-beats-in-a-bar = Beats in a bar
 score-chords = Chords
-# A button: the names of the song's chords are written over the notes.
-score-chords-tip = The song’s chords, over the notes
 score-choose-a-sound-to-see-its = Choose a sound to see its notes.
-score-every-sound-in-this-part-gets = Every sound in this part gets a pattern one bar long
 # Makes the notes as large as the page allows.
 score-fingering = Fingering
-score-fingering-tip = Which finger plays a key: 1 is the thumb. Pale numbers are suggested, not printed
+# Zoom/fit musical notes onto the staff view.
 score-fit-notes = Fit notes
 score-metre = Meter
 score-musicxml = Song as MusicXML (.musicxml)
@@ -2569,7 +2372,9 @@ score-musicxml-source = MusicXML source
 score-musicxml-apply = Apply MusicXML
 score-tool = Tool
 score-tool-select = Select
+# Notation tool for placing a musical note on the staff.
 score-tool-note = Note
+# Notation tool for placing a musical rest (silence) on the staff.
 score-tool-rest = Rest
 score-tool-erase = Erase
 score-duration = Duration
@@ -2589,6 +2394,7 @@ score-acc-sharp = Sharp
 score-acc-flat = Flat
 score-acc-dbl-sharp = Double sharp
 score-acc-dbl-flat = Double flat
+# Options menu for the selected musical note on the staff.
 score-note-opts = Note options
 score-attrs = Score setup
 score-font = Music font
@@ -2599,6 +2405,7 @@ score-font-sebastian = Sebastian (Traditional)
 score-font-leipzig = Leipzig (Historic)
 score-marks = Markings
 score-repeats = Repeats
+# Musical key signature (sharps/flats) on the staff.
 score-key-sig = Key signature
 score-tempo-bpm = Tempo
 score-clef = Clef
@@ -2608,16 +2415,15 @@ score-clef-alto = Alto
 score-clef-tenor = Tenor
 score-clef-perc = Percussion
 score-clef-treble-8 = Treble 8vb
-score-transpose = Transposition
 score-two-hand = Pair two hands
 score-unpair-hands = Separate staff
 score-rehearsal = Rehearsal mark
 score-bar-insert = Insert bar after
 score-bar-insert-before = Insert bar before
+# Delete a musical measure (bar) from the score.
 score-bar-remove = Remove bar
 score-bars-actions = Measures
 score-dynamics = Dynamics
-score-hairpin = Hairpin
 score-cresc = Crescendo
 score-dim = Diminuendo
 score-articulation = Articulation
@@ -2636,59 +2442,23 @@ score-nav-dalsegno = D.S.
 score-nav-tocoda = To Coda
 score-nav-fine = Fine
 score-nav-clear = Clear navigation
-score-vary-menu = Phrase variations
-score-vary-after = Repeat & vary after phrase
-score-vary-inplace = Vary phrase in place
 score-vary-repeat = Exact repeat
-score-vary-transpose = Transpose
-score-vary-sequence = Diatonic sequence
-score-vary-invert = Invert (diatonic)
-score-vary-invert-chr = Invert (chromatic)
-score-vary-retro = Retrograde
-score-vary-diminution = Diminution (2× faster)
-score-vary-augmentation = Augmentation (0.5× slower)
-score-vary-embellish = Embellish & passing tones
-score-vary-harmonize = Harmonize (3rds)
-score-vary-arpeggiate = Arpeggiate
-score-vary-alberti = Alberti pattern
-score-vary-simplify = Simplify
-score-vary-shape-cresc = Shape: Crescendo
-score-vary-shape-dim = Shape: Diminuendo
-score-vary-shape-stacc = Shape: Staccato
-score-vary-ending = Wrap as 1st/2nd ending & vary
 score-staff-setup = Staff & instrument
-score-track-chips = Tracks & staves
 score-no-notes-in-this-part-write = Choose Note and tap the staff, or press Enter.
 score-no-notes-read = No notes could be read from that.
-score-none-on-this-kit = None of those notes are on this kit.
 score-not-saved = Not saved. { $error }
-score-notes-as-abc = Notes as ABC
-score-notes-written-in = { $count ->
-        [one] One note written in
-       *[other] { $count } notes written in
-    }
 # The notes of one instrument, as an orchestra player has them.
 score-part = Part
-score-save-the-score-as-a-file = Save the score as a file
 score-saved = Saved { $name }
-score-score = Score
 score-score-press-a-note-to-choose = Score. Enter selects a note or writes one. Tab selects the next note. Arrows move it. Delete erases it.
 score-position = Bar { $bar }, { $note }, step { $step }
 score-file = File
 score-clear-art = Clear articulation
 score-clear-orn = Clear ornament
-score-size = Size
 score-larger = Larger
 score-smaller = Smaller
 score-sounds = Player
-score-step = { $note }, step { $step }
-score-text = Text
-score-this-sound-has-no-notes-in = This sound has no notes in this part.
 score-what-note-a-beat-is = What note a beat is
-# Which instrument’s musical notes are shown.
-score-whose-notes = Whose notes
-score-write-it-in = Write it in
-
 ## Settings
 
 settings-filter = Filter
@@ -2726,7 +2496,6 @@ shelves-yours = Yours
 ## Song
 
 song-menu-copy-link = Copy link
-song-menu-default-song = Open a default song
 song-menu-earlier = Previous versions…
 song-menu-earlier-none = No previous versions yet
 song-menu-export = Export…
@@ -2834,10 +2603,6 @@ surface-in-this-chapter = In this chapter
 surface-it-becomes-the-instrument-of-this = It becomes the instrument of this sound, with what you have
 surface-it-stays-in-the-song = It stays in the song when this is closed
     made in it
-surface-map-bass = Bass
-surface-map-effect = Effect
-surface-map-send = Send { $index }
-surface-map-to = To { $name }
 # A named point in the song.
 surface-marker = Marker
 # $base is the clock it keeps: BEATS, SECONDS or SMPTE.
@@ -2867,16 +2632,16 @@ studio-bar = Song and playing
 # The list, at the side of the page, of the song, its tracks and the rooms.
 studio-places = Places
 studio-room = Room
-# The full-size pages for one task, such as the score or the recording.
-studio-rooms = Rooms
 surface-stage-clips = Clips
 surface-stage-returns = Buses
+# Arrangement sections (parts) lane on the studio map.
 surface-parts = Parts
 surface-channel = Channel
 surface-first = First step
 surface-first-sound = Add a sound
 surface-first-genre = Choose a genre
 surface-first-lesson = Open a lesson
+# One musical track of the song.
 studio-track = Track
 surface-this-did-not-open = This did not open: { $error }
 
@@ -2969,21 +2734,13 @@ sung-write-notes = Write the notes on a new track
 
 ## Tabs
 
-tabs-arrange = Arrange
 tabs-chords = Chords
-tabs-close-editor = Close the editor
-tabs-editor = Editor
 tabs-effects = Effects
 tabs-mix = Mix
 # Musical notes.
 tabs-notes = Notes
-tabs-open-editor = Open the editor
-tabs-remix = Remix
 tabs-sound = Sound
-tabs-this-sound = This sound
 tabs-video = Video
-tabs-whole-song = Whole song
-
 ## Tuning
 
 tuning-a-scala-file = A Scala file
@@ -3064,10 +2821,6 @@ tuning-equal-steps = Steps per octave
 tuning-equal-steps-about = Each key takes you up an equal step. 19 and 31 steps give sweeter thirds than 12. For quarter tones, choose 24.
 tuning-new-and-no-octave = New tunings and tunings that repeat at other intervals
 tuning-around-the-world = Around the world
-tuning-offset = { $sign ->
-        [up] { $amount } cents above the equal step
-       *[other] { $amount } cents below the equal step
-    }
 tuning-one-sound = One sound
 tuning-open-scala = Open a Scala file
 tuning-play-steps = Play the steps
@@ -3085,7 +2838,6 @@ tuning-steps = { $count ->
         [one] { $value }, one step
        *[other] { $value }, { $count } steps
     }
-tuning-the-equal-step = The equal step
 tuning-the-steps-of-round-a-ring = The steps of { $value }, round a ring
 tuning-title = Tuning
 tuning-tunings = Tunings
@@ -3582,14 +3334,10 @@ writing-as-notes = As notes
 writing-at-its-end = At its end
 writing-at-once = At once
 writing-at-random = At random
-writing-back-to-the-notes-as-they = Back to the notes as they were written
 writing-backwards = Reverse
 # A bar of music, a measure.
 writing-bar = Bar { $value }
-writing-bar-by-bar = Bar by bar
 writing-bar-goes-round = Bar { $value } goes round
-# A bar of music, a measure.
-writing-bars = Bars
 writing-begins-again = Begins again
 writing-begins-anew = Begins anew
 writing-begins-as = Begins as
@@ -3598,7 +3346,6 @@ writing-box-help = { $empty ->
         [yes] A box of notes that is different each time it comes round.
        *[other] A box of notes that is different each time it comes round. Drag its name to move it, its corner to size it.
     }
-writing-cells-a-bar = Cells a bar
 writing-cells-that-live-by-a-rule = Cells that live by a rule
 writing-change-a-few = Change a few
 writing-changes-the-notes = Changes the notes
@@ -3614,21 +3361,16 @@ writing-chords-seventh = Seventh
 writing-chords-suspended = Suspended
 writing-chords-triad = Triad
 writing-clear = Clear
-writing-clear-this-lane = Clear this lane
 writing-curves = Curves
-writing-does-not-repeat = Doesn’t repeat
 writing-drag-a-box-on-the-notes = Drag a box on the notes.
 writing-draw-a-box = Draw a box
-writing-draw-it-under-the-notes = Draw it under the notes.
 writing-duplicate = Duplicate
 writing-each-a-little-off-in-time = Each a little off, in time and loudness
 writing-each-held-until-the-next-begins = Each held until the next begins
 writing-each-time-round = Each time round
 writing-earlier = Earlier
 writing-edges-meet = Edges meet
-writing-every-drum = Every drum
 writing-everything-else = Everything else
-writing-fade = Fade
 # Velocity rises, or falls, over the chosen notes
 writing-crescendo = Crescendo
 writing-diminuendo = Diminuendo
@@ -3636,20 +3378,13 @@ writing-falls-in-each = Falls in each
 writing-five-of-them = Five of them
 # Turns the lane upside down.
 writing-flip = Flip
-writing-free = Free
 writing-from-loud-to-quiet = From loud to quiet
 writing-from-quiet-to-loud = From quiet to loud
 writing-genre = Genre
-writing-getting-the-transforms = Getting the transforms…
 writing-glides = Glides
 writing-goes-round = Goes round
 writing-group = Group { $value }
-# Four kinds of change: to when notes play, how high they are, their order, their loudness.
-writing-group-order = Order
-writing-group-pitch = Pitch
-writing-group-shape = Shape
 writing-group-these = Group these
-writing-group-time = Time
 writing-groups-cut-up = Cut up
 writing-groups-pitch = Pitch
 writing-groups-time = Time
@@ -3678,12 +3413,9 @@ writing-its-notes = Its notes
 writing-join-these-two = Join these two
 writing-joined-up = Joined up
 writing-jumps = Jumps
-writing-keep = Keep
 writing-keep-what-is-shown-and-take = Keep what is shown and take the box away
 # Which notes of the keyboard may be used.
 writing-keys = Keys
-# One change and how much of it: Echo 3.
-writing-lane-amount = { $name } { $amount }
 writing-lanes-accent = Accent
 writing-lanes-chance = Chance
 writing-lanes-chop = Chop
@@ -3705,8 +3437,6 @@ writing-lanes-speed = Speed
 writing-lanes-swing = Swing
 writing-lanes-width = Width
 writing-later = Later
-writing-leave-alone = Leave alone
-writing-leave-bar-as-written = Leave bar { $value } as written
 writing-legato = Legato
 # Two notes, where the first decides for the second.
 writing-link = { $from } to { $to }
@@ -3729,8 +3459,6 @@ writing-octave-up = Octave up
 writing-of-what-is-chosen = Of what is chosen
 writing-off = Off
 writing-on = On
-writing-on-now = On now
-writing-on-the-chord = On the chord
 writing-once = Once
 writing-one-bar-going-round = Keep one bar
 writing-one-note-that-key-has-no = One note: that key has no { $value } in this scale
@@ -3739,10 +3467,8 @@ writing-only-some-of-these = Only some of these
 writing-onto-the-grid = To the nearest place on the grid
 writing-halfway = Halfway
 writing-halfway-about = Half of the way to the grid, from how it was played
-writing-put-on-whole = Put on whole
 writing-quantise = Quantize
 writing-random = Random
-writing-repeats-every = Repeats every
 writing-rises-in-each = Rises in each
 writing-rule = Rule
 writing-rules = Rules
@@ -3770,7 +3496,6 @@ writing-rules-theme = Theme
 writing-rules-your-own = Your own
 writing-semitone-down = Semitone down
 writing-semitone-up = Semitone up
-writing-shuffle = Shuffle
 writing-shuffled = Shuffled
 writing-smoother = Smoother
 writing-some-notes-decide-for-others = Some notes decide for others
@@ -3780,33 +3505,21 @@ writing-stays = Stays
 writing-steps = Steps
 writing-steps-a-cell = Steps a cell
 writing-steps-before-it-repeats = Steps before it repeats
-writing-strong-beats = Strong beats
-writing-strong-beats-on-the-chord = Strong beats on the chord
 # A sub-pattern: a small pattern inside the notes.
 writing-sub = Sub { $index }
 writing-sub-version = Sub { $index } { $version }
 writing-subs = Subs
-writing-surprise-me = Surprise me
 # The tempo hurries and slows inside each bar.
 writing-swell = Swell
 writing-switch-of = { $name } on
 writing-tabs-subs = SUB
 writing-tabs-transforms = Transforms
-writing-take-off = Take off
-writing-take-off-one = Take off { $change }
-writing-that-transform-could-not-be-made = That transform could not be made
 writing-the-cube = The cube
-writing-the-notes-stay-as-they-sound = The notes stay as they sound. The transforms are done with
 writing-the-player = The player
 writing-the-song-s-beat = The song’s beat
 writing-the-sound = The sound
-writing-the-transforms-did-not-load = The transforms did not load: { $failed }
-writing-the-whole-of-it = The whole of it
 writing-there-and-back = There and back
-writing-these-are-the-written-notes-now = These are the written notes now
 writing-these-notes-as-sheet-music = Show score
-writing-these-notes-were-changed-by-hand = These notes were changed by hand since. A new transform
-    starts from them as they are.
 writing-this-lane-on = This lane on
 writing-tiles-2-steps-earlier = 2 steps earlier
 writing-tiles-2-steps-later = 2 steps later
@@ -3917,7 +3630,6 @@ studio-labs-a-folded-wave-through-a-low = A folded wave through a low-pass gate.
 studio-labs-a-ladder-filter-and-quick-envelopes = A ladder filter and quick envelopes: basses and leads.
 studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a break.
 studio-labs-acid-box = Acid box
-studio-labs-across-pan-front-louder = Across: pan. Front: louder
 studio-labs-add-to-track = Add to track
 studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
 studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
@@ -3927,7 +3639,6 @@ studio-labs-back-one = Back one
 # $notes is a list of note names. Space is the space bar.
 # How long a pendulum takes to swing there and back.
 studio-labs-blue-jazz = Blue jazz
-studio-labs-brush = Brush
 studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
 studio-labs-chord-harp = Chord harp
@@ -3944,14 +3655,11 @@ studio-labs-dnb-rig = DnB rig
 studio-labs-drone-lab = Drone Lab
 studio-labs-east-coast = East Coast
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
-# Paints the whole picture in one color.
-studio-labs-film = Film
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
 # $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
 # What is planted, a stone or a reed, and the note it plays.
 studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
 studio-labs-gold-pop = Gold pop
-studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
 studio-labs-green-lift = Green lift
 studio-labs-harmonic-subway = Harmonic Subway
 studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
@@ -4367,6 +4075,7 @@ drone-lab-thousands = { $value }k
 # How long a move, a wave or an echo takes.
 drone-lab-time = Time
 drone-lab-clock = Rate
+# Mechanical felt damper bar resting across strings.
 drone-lab-damper-bar = Damper bar
 drone-lab-damper-bar-tip = Each peg moves all engaged dampers, including its own. Turn left to close them or right to lift them. In the center they move independently.
 drone-lab-bar-direction = − Close · + Lift
@@ -4523,8 +4232,6 @@ sound-workshops-chord-notes = { $chord } · { $count ->
 # Throws away the notes just played.
 sound-workshops-clear-take = Clear take
 sound-workshops-could-not-decode-this-recording = Could not decode this recording.
-sound-workshops-film-lab = Film Lab
-sound-workshops-glitch-lab = Glitch Lab
 sound-workshops-keep-mix = Keep mix
 # Puts the notes into the song.
 sound-workshops-keep-notes = Keep notes
@@ -4548,6 +4255,7 @@ visual-across = Across
 # A setting: where a moving picture is in its own time.
 visual-along = Along
 visual-amount = Amount
+# Playhead line showing position across musical measures (bars).
 visual-bar = The bar
 visual-beat = The beat
 visual-bend = Bend
@@ -4574,6 +4282,7 @@ visual-new = New
 # A list of scenes: a scene that is not there yet.
 visual-new-scene = New scene
 visual-nothing = Nothing
+# Musical notes played by the named track.
 visual-notes-of = { $track }: notes
 visual-open-video = Open the video
 # The same step, with other chances.
@@ -4597,6 +4306,7 @@ visual-slant = Slant
 visual-speed = Speed
 visual-steps = Steps
 visual-tools = Tools
+# Song tracks driving the video visuals.
 visual-tracks = Tracks
 visual-unmark = Take the last mark off
 visual-update = Update the video
@@ -4835,10 +4545,8 @@ takes-could-not-read = A recording could not be read back: { $reason }
 
 ## The Map
 
-library-map-help = Map. Use the arrows to choose, Enter to open, Escape to go back and / to find.
 library-back = Back
 library-columns = Columns
-library-outline = Outline
 library-no-drums = No drum pattern
 library-meter = Time signature
 library-dorian = Dorian
@@ -4852,15 +4560,6 @@ library-items = { $count ->
    *[other] { $count } items
     }
 library-found = { $count } found: { $names }
-library-fold = Fold all
-library-unfold = Unfold a level
-library-smaller = Type −
-library-larger = Type +
-library-type = { $name }, now { $value } of 4
-library-paper = Paper
-library-white = White
-library-black = Black
-
 ## Weather
 
 weather-title = Weather
@@ -4954,9 +4653,11 @@ lock-free-about = No lines. A line glides where the hand goes.
 lock-semi = Chromatic
 lock-semi-about = The twelve notes of the keyboard.
 lock-key-about = The song’s own key and scale, so nothing you draw is out of it.
+# Snap/lock pitches to musical notes of the current chord.
 lock-chord = Chord notes
 lock-chord-about = Only the notes of the chord that is playing. The lines move when the harmony does, so what you draw fits it.
 lock-song = This song
+# Musical scales available in the pitch-lock menu.
 lock-scales = Scales
 lock-ratios = Pure ratios
 lock-tunings = Tunings
@@ -4973,8 +4674,10 @@ lock-time-about = How far the start of each mark is moved to the grid. A little 
 
 ## The sheet of the Handwriting room
 chalk-box-melody = Violin
+# Singing voice chalk instrument on the handwriting sheet.
 chalk-box-voice = Voice
 chalk-box-flute = Flute
+# Keyboard instrument chalk on the handwriting sheet.
 chalk-box-keys = Keys
 chalk-box-bells = Bells
 chalk-box-chords = Chords
@@ -5007,11 +4710,8 @@ chalk-no-such = There is no such chalk.
 chalk-waits = The sounds are still loading. Try again in a moment.
 chalk-too-many = A clip holds 4096 notes at most. Erase some marks.
 
-hand-halves = What to draw on
 sheet-title = Sheet
-sheet-title-tip = Draw tunes, chords and drums on lines, and hear them as notes
 sheet-board = Board
-sheet-board-tip = Write on a blackboard and hear the chalk itself
 sheet-hint = Take a chalk and draw a tune.
 sheet-hint-more = Up is higher, thick is louder.
 sheet-help = The arrow keys go from line to line and along the grid. Space puts a dot. Enter begins a line and ends it. Two fingers, or the wheel, move the paper.
@@ -5020,34 +4720,14 @@ sheet-loop = Loop { $from }–{ $to }
 sheet-loop-short = { $from }–{ $to }
 sheet-loop-tip = Play the bars in sight over and over, so you can draw along with them
 sheet-paper = Slate or paper
-sheet-chalks = Chalks. Each is a track
-sheet-how = A line
 sheet-slide = Slides
-sheet-slide-note = like a violin
+# Tool/mode where drawn marks strike musical keyboard keys.
 sheet-keys = Strikes keys
-sheet-keys-note = like a piano
 sheet-hide = Hide this sheet
 sheet-mute = Mute
 sheet-solo = Solo
-sheet-wipe = Erase all marks
-sheet-more = Chalk
-sheet-more-count = { $count } more
-sheet-more-chalks = Take another chalk
-sheet-more-drawn = On the sheet
 sheet-new = New chalk
-sheet-song-tracks = Tracks of the song
-sheet-quiet = muted
-sheet-hidden = hidden
 sheet-chalk-more = How it draws, hide, mute, solo
-chalk-about-melody = one line, bowed
-chalk-about-voice = one line, sung
-chalk-about-flute = one line, blown
-chalk-about-keys = struck, and rings
-chalk-about-bells = struck, on the chords
-chalk-about-chords = shade it for a chord
-chalk-about-bass = low, on the chords
-chalk-about-drums = a line for each drum
-chalk-about-paper = tactile pencil and paper loop
 sheet-tools = Ways to draw
 sheet-line = Draw
 sheet-line-tip = A tune: up is higher, thick is louder. On drums, a tick is a hit and a longer tick a louder one
@@ -5070,7 +4750,6 @@ sheet-loop-open = Open
 sheet-loop-repeat = Repeat
 sheet-loop-unique = Unique
 sheet-loop-add = + Section
-sheet-loop-local = Shared · Make local
 session-sheet = Sheet
 session-open = Session sheet
 session-open-tip = Show sections, loops per player, and recording controls in the Room
@@ -5090,6 +4769,7 @@ session-launch-tip = Queue or jump to this section
 session-switch = Switch loop
 session-switch-tip = Switch this player's loop on the bar
 session-new-loop = New loop
+# Prepare a section for recording a new musical take.
 session-record = Prep take
 session-record-tip = Prepare a new section and empty loop. Transport unchanged
 session-why-section = No such section.
@@ -5116,7 +4796,6 @@ sheet-back = Reverse
 sheet-back-tip = Backwards: the end comes first
 sheet-backed = Backwards.
 sheet-remove = Erase
-sheet-pad = Drum { $n }
 sheet-from-bar = The song plays from bar { $bar }.
 sheet-ends = Zoom out and tap + 4 bars, or add bars in Arrange.
 sheet-open-drawing = Open the drawing
@@ -5124,20 +4803,16 @@ sheet-zoom-out = Zoom out
 sheet-zoom-in = Zoom in
 sheet-zoom-fit = Fit all
 sheet-zoom-fit-short = Fit
-sheet-clear = Clear
-sheet-clear-sel = Clear selection
+# First musical measure (bar) visible on the sheet.
 sheet-first-bar = First bar
+# Last musical measure (bar) visible on the sheet.
 sheet-last-bar = Last bar
+# Erase musical notes from the selected measures (bars).
 sheet-clear-bars = Clear bars
 sheet-clear-view = Clear bars { $from }–{ $to }
-sheet-clear-view-short = Clear view
 sheet-clear-pad = Clear { $pad }
 sheet-clear-track = Clear { $name }
 sheet-clear-all = Clear entire canvas
-sheet-clear-all-short = Clear all
-sheet-cleared = Cleared.
-sheet-octave-up = Octave up
-sheet-octave-down = Octave down
 sheet-dup-chalk = Duplicate chalk
 sheet-duplicated-chalk = Duplicated { $name }.
 sheet-cut = Cut
@@ -5332,8 +5007,6 @@ hand-preset-dotted = The dotted line
 hand-preset-bird = Bird in the marker
 hand-preset-paper = Pencil on paper
 hand-paper = Paper
-hand-papers = Papers
-hand-paper-tip = Tactile writing on paper. Click to open, drag the title bar to move, or press duplicate to copy it.
 hand-erase = Eraser
 hand-rub = Erase paper strokes
 hand-rub-tip = Erase individual strokes on a piece of paper.
@@ -5357,6 +5030,7 @@ hand-sent-lane = The line moves { $track } now.
 hand-another = Another board
 hand-which = Board
 hand-play = Play it
+# Insert a musical rest (silence) in the handwriting sheet.
 hand-rest = Rest
 hand-clean = Wipe
 hand-read-wrote = { $beats ->
@@ -5389,7 +5063,6 @@ hand-lanes-full = This pattern holds 32 lanes already.
 # A musical key, such as D.
 # A musical scale, such as minor.
 ## Tempo, recent playing and track takes
-tap-beats = Tap the beat or press F8
 tap-range = Enter { $min } to { $max } beats a minute.
 tempo-half = Halve tempo
 tempo-twice = Double tempo
@@ -5411,15 +5084,10 @@ print-thaw = Unfreeze
 print-frozen = Frozen
 print-stale = Frozen · Out of date
 print-bounce = Bounce in place
-print-part = Bounce part
 # Why a track that plays another's instrument cannot be frozen or bounced.
 print-drums-apart = The drums of { $name } stand at places of their own. Take them off the stage first.
 print-plays-into = { $name } plays { $to } and has no sound of its own. Freeze or bounce { $to } instead.
-# A track of the song.
-print-wait = Rendering track…
 print-done = Audio added beside the muted track.
-print-failed = Could not keep the take. Check the recording space and try again without editing.
-
 ## Stoats
 
 stoats-put = Change a path
@@ -5864,21 +5532,6 @@ theory-examples = Examples
 # $parts: the names of its parts
 theory-example-said = { $name }, drawn as notes. Its parts: { $parts }
 theory-this-song = This song
-# Known all over the world.
-theory-region-everywhere = Everywhere
-theory-region-africa = Africa
-theory-region-west-asia = West Asia
-theory-region-south-asia = South Asia
-theory-region-southeast-asia = Southeast Asia
-theory-region-east-asia = East Asia
-theory-region-central-and-north-asia = Central and North Asia
-theory-region-europe = Europe
-theory-region-caribbean = The Caribbean
-theory-region-north-america = North America
-theory-region-south-america = South America
-theory-region-oceania = Oceania
-# Tunings and scales somebody made up lately, in no one part of the world.
-theory-region-new = New
 theory-more-rhythms = More rhythms…
 # Musical scales.
 theory-more-scales = More scales…
@@ -6035,6 +5688,7 @@ stand-leave = Leave the room
 stand-leave-tip = This track plays its own sound again. The instrument stays, and hears the others.
 stand-plays = Plays: { $name }
 stand-played = Played by { $name }
+# Track label showing instrument name and song track number.
 stand-track = { $name } (track { $index })
 stand-nobody = Nobody: it only listens
 stand-new = A new track
@@ -6067,7 +5721,6 @@ tabletop-room-tip = How large the room is, what its walls are made of, and how m
 room-size = Size
 room-mix = Dry to room
 room-mix-tip = Turn up the room microphones and reflections while the song stays close.
-room-high = High
 room-walls = Walls
 room-walls-curtain = Curtains
 room-walls-wood = Wood
@@ -6082,7 +5735,6 @@ room-size-church = Church
 # ---- The Table: things on one table that act on each other
 tabletop-title = Room
 room-here = This song’s room
-room-kind-instruments = Instruments
 room-kind-singers = Singers
 tabletop-worn-dent = Dent
 tabletop-worn-leak = Leaking
@@ -6092,11 +5744,9 @@ tabletop-worn-turned = Twisted neck
 room-kind-synths = Synths
 room-kind-machines = Machines
 room-kind-tape = Tape
-room-kind-film = Film and glass
 room-kind-rooms = Rooms
 room-with-player = With a player
 room-alone = By itself
-room-one-by-one = One by one
 room-none = No walls
 
 # THE TAPE IN THE ROOM (ui/table/tape.js): its heads, and what stands by it
@@ -6342,6 +5992,7 @@ tabletop-pedals = Pedals
 tabletop-pedal-soft = Soft
 tabletop-pedal-sostenuto = Sostenuto
 tabletop-pedal-pedal = Sustain
+# Worn instrument state where some piano keys produce no sound.
 tabletop-silent = Silent keys
 tabletop-silent-tip = A key you touch goes down too slowly for its hammer to strike. Its string is open until you touch the key again.
 tabletop-key-open = { $note } is open
@@ -6433,6 +6084,7 @@ tabletop-worn-fray = Frayed
 tabletop-worn-felt = Bare hammer
 tabletop-worn-damper = Damper gone
 tabletop-worn-hammer = Hammer gone
+# Worn instrument state where a piano key is broken or missing.
 tabletop-worn-key = Key gone
 tabletop-worn-crack = Cracked board
 tabletop-worn-leg = A leg gone
@@ -6471,13 +6123,11 @@ tabletop-why-pegs-full = The wheel holds no more pegs
 tabletop-why-no-beat = There is no drum pattern of that name
 tabletop-why-no-drums = That track has no drum notes
 tabletop-why-no-hits = There are no strokes to write
-desk-power = On
 desk-mix = Mix
 desk-why-unknown = Choose a lab to add to the Room bus
 desk-why-buses = All buses are in use
 desk-why-inserts = The inserts are full. Remove an effect or use a lighter preset.
 desk-why-loop = That output already feeds the Room bus
-desk-why-no-lab = Put a lab on a track, a bus or the master first
 tabletop-why-no-engine = The engine has not started yet
 tabletop-why-tracks = The song has all its tracks. Remove one first.
 tabletop-why-changed = The song changed meanwhile. Try again.
@@ -6543,6 +6193,7 @@ tabletop-hint-beat = It could play another beat
 tabletop-tape-record = Record
 tabletop-tape-record-tip = Records a new loop from the next bar, or now when nothing plays: what a string leads in, or the song
 tabletop-tape-lay = Lay it out
+# Musical notes played on or sent to the tabletop instrument.
 tabletop-notes = Notes
 tabletop-where = Where it stands
 tabletop-across = Across
@@ -6632,9 +6283,11 @@ copier-degrees = { $value }°
 copier-hz = { $value } Hz
 copier-khz = { $value } kHz
 copier-beats = beats
+# Source song track and musical measure (bar) copied by the tape copier.
 copier-from = { $track }, bar { $bar }
 copier-choose-track = Choose a track
 copier-choose-bar = Choose a bar
+# Musical measure (bar) number in the tape copier.
 copier-bar = Bar { $bar }
 copier-machines = Machines
 copier-best = Serviced yesterday
@@ -6720,15 +6373,18 @@ notice-breath = A long breath in
 notice-draught = Draught under the door
 notice-puddle = Puddle
 notice-rumour = Rumour
+# Source song track and musical measure (bar) in Advance Notice.
 notice-from = { $track }, bar { $bar }
 notice-choose-track = Choose a track
 notice-choose-bar = Choose a bar
+# Musical measure (bar) number in Advance Notice.
 notice-bar = Bar { $bar }
 notice-rimshot = A rimshot, to begin with
 notice-drag = Drag the shadow to the left. It begins that much sooner.
 notice-handle = How early the shadow begins
 notice-this-part = This part of the song
 notice-whole-song = The whole song
+# Range of musical measures (bars) in Advance Notice.
 notice-bars = bars { $from } to { $to }
 notice-printing = Printing bars { $from } to { $to }. The sun waits.
 notice-printed = The shadow is in the song, on a track of its own.
@@ -6783,6 +6439,7 @@ builder-level = Volume
 builder-level-about = How loud it is.
 builder-teeth = Teeth
 builder-teeth-about = One tooth passes every 16th note at the first wheel. More teeth make the loop longer. In 4/4, 16 teeth give you one bar and 24 give you a bar and a half.
+# Lowest musical note pitched by this machine.
 builder-low = Lowest note
 builder-low-about = The first tine of the comb. It has 49, four octaves.
 builder-skin = Pitch
@@ -6824,6 +6481,7 @@ builder-do-add = Add a part
 builder-do-add-tip = Drag a part to a wheel’s edge to mesh the teeth or to its center to share the shaft. Drop it in a clear space to leave it disconnected.
 builder-do-place = Move a part
 builder-do-place-tip = Drag the blue cap to move a part. The parts it drove stay where they are.
+# Remove a mechanical part from the machine builder.
 builder-do-take = Remove part
 builder-do-take-tip = The parts it drives stay on the plate but stop turning.
 builder-do-chain = Chain input
@@ -6889,8 +6547,8 @@ builder-sound-stopped = The sound stopped. Press Play to start it again.
 builder-sound-failed = The sound did not start. Press Play to try again.
 builder-picture = Top view of the machine. Switch to Plain view to control each part separately.
 builder-picture-help = Use [ and ] to select a part. The arrow keys move it to the next position that fits. Use + and − to change the tooth count. Press Delete to remove the part.
+# Tray of mechanical parts available in the machine builder.
 builder-tray = Parts
-builder-none-in-hand = Drag anything blue. Tap a part to open it.
 builder-empty = Drag a part from the tray until its teeth mesh with the first wheel. The wheel will drive it.
 builder-hint = Play, or lift the weight. Drag a blue center until its teeth mesh. Hold brass to slow it.
 builder-round-bar = Turns once a bar
@@ -6910,17 +6568,21 @@ builder-to-song = Song
 builder-plain = Plain view
 builder-kept = Machine Builder is now on a new track.
 builder-misses = { $count } of { $all } notes missed. Loud notes lift the comb. Clamp it to hear the quieter notes too.
-builder-none-miss-held = The comb is clamped. Each pin plays at the volume set by its height.
 builder-track-air = Machine bellows
+# Musical notes allowed by the machine pitch lock.
 builder-lock = Notes
 builder-lock-about = Draw every note to the song’s scale, or to the chord that is playing.
+# Musical notes belonging to the selected scale.
 builder-lock-scale = Scale notes
 builder-len = Steps
 builder-len-about = How many steps one turn is divided into.
+# Single musical pitch (note) triggered by a striker.
 builder-note = Note
 builder-note-about = The note it plays on its track.
+# Lowest musical pitch (note) in the machine range.
 builder-bottom = Lowest note
 builder-bottom-about = The chord is built up from here.
+# Maximum simultaneous musical notes held (polyphony).
 builder-voices = Notes held
 builder-voices-about = How many notes of the chord the air holds. One is the root.
 builder-rod-when = Starts at
@@ -6979,8 +6641,10 @@ builder-why-itself = It cannot play its own track
 builder-own-sound = Its own sound
 builder-new-sound = A new instrument…
 builder-other-sound = Change its sound
+# Open the editor for the machine musical notes.
 builder-edit-notes = Edit notes
 builder-edit-notes-track = This puts the machine on a track of the song.
+# Indicator showing the machine musical notes were edited.
 builder-badge = Notes changed
 builder-settings = Settings
 builder-movement = Movement
@@ -6989,18 +6653,14 @@ builder-near = Near
 builder-steps-of = Steps of { $part }
 builder-step-n = Step { $n }
 builder-step-off = Off
-builder-turn-side = Swing it round
 builder-rod-to = Drag it to any control
 builder-rod-hint = Drag the rod’s tab onto a control. The control then goes to and fro with the wheel.
 builder-rod-track = Add Machine Builder to the song as an instrument first. The rod then moves that track’s controls.
-builder-rod-src = Rod
-
 # The song as tracks: the bar, the dock and the heads (ui/daw-bar.js, ui/daw-dock.js, ui/daw-tracks.js)
 bar-bpm = BPM
 tempo-line-too = This sets the tempo at the playhead and keeps the shape of the tempo lane.
 bar-browser = Browser
 bar-hide-browser = Hide the browser
-bar-level = Level of the whole song
 # What the hover says of the button that shows every line of automation.
 bar-automation-about = Shows what moves by itself in every track
 bar-loop = Loop
@@ -7018,13 +6678,13 @@ bar-stop-recording = Stop recording
 bar-time = Time
 dock-close = Close
 dock-devices = Sound
-dock-every-effect = Every effect
 dock-fx = FX
 dock-mixer = Mix
 dock-mods = Mods
 dock-name = The clip and its track
 dock-open = Open
 dock-smaller = Under the song
+# List of song tracks in the studio dock.
 dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
@@ -7075,6 +6735,9 @@ mixer-goes-to-short = Goes to { $to }
 mixer-low-cut-of-key = Sidechain low cut
 mixer-out-of = Output of { $name }: { $to }
 mixer-send-of = Send of { $name } to { $to }
+# Refers to the currently selected track in a mixer send tooltip ("Send of this track to Reverb").
+mixing-this = this track
+app-preset = Preset
 mixer-show-effects = Show the effects of every strip
 mixer-show-sends = Show the sends of every strip
 mixer-turn-off = Turn off
@@ -7085,7 +6748,7 @@ dev-edit-sound = Edit sound…
 dev-replace = Replace
 dev-replace-instrument = Replace instrument
 dev-save-preset = Save preset
-dev-send = To { $to }
+# Add a new musical track to the song.
 track-add = Add track
 track-add-automation = Add automation
 track-all-automation = Show or hide all automation
@@ -7116,6 +6779,7 @@ track-instrument = Instrument
 track-rack = Rack or synth
 track-audio = Audio
 track-new-clip-added = New clip added
+# Open the piano-roll editor for this track musical notes.
 track-edit-its-notes = Edit notes
 track-leave-it-empty = Remove
 track-paste-instead = Paste
@@ -7136,8 +6800,9 @@ track-volume-of = Volume of { $name }
 
 # What a clip falls on when it is moved, over the tracks: "Snap" stands before it
 snap-auto = Adaptive
-snap-auto-about = Goes by the zoom
+# Grid snap value of one full musical measure (bar).
 snap-bar = Bar
+# Grid snap value of half a musical measure (bar).
 snap-half = Half bar
 snap-beat = Beat
 snap-eighth = 1/8
@@ -7181,19 +6846,24 @@ notes-keys-about = Play this sound with your computer’s keyboard or the keys o
 # The strip where notes are written as text, two hands at a time
 notes-write = Write notes
 notes-write-about = Type notes for either hand, find a command or see suggestions
+# Range of musical measures (bars) shown in the note writer.
 notes-write-bars = Bars { $from } to { $to }
 notes-write-yes = Yes
 notes-write-no = No
+# Navigate to the previous musical measures (bars).
 notes-write-before = Previous bars
+# Navigate to the next musical measures (bars).
 notes-write-after = Next bars
 notes-hand = Hand
 notes-hand-right = Right
 notes-hand-left = Left
 notes-base-new = New piece for two hands
 notes-base-metre = Meter
+# Musical key of the song or section.
 notes-base-key = Key
 notes-base-major = Major
 notes-base-minor = Minor
+# Length in musical measures (bars).
 notes-base-bars = Bars
 notes-base-begin = Start piece
 notes-base-chord = Chord in bar { $bar }
@@ -7226,6 +6896,7 @@ notes-write-back = Back
 notes-step-at = Next { $place }
 # The bar or range in the song and the chord where the clip begins.
 notes-at-bar = Bar { $first }
+# Range of musical measures (bars) currently displayed.
 notes-at-bars = Bars { $first }–{ $last }
 notes-bar-chord = { $where } · { $chord }
 notes-previous-chords = Previous chord change, { $where }
@@ -7237,6 +6908,7 @@ notes-step-kind = Kind of step
 notes-step-plain = Straight
 notes-step-triplet = Triplet
 notes-step-dotted = Dotted
+# Insert a musical rest (silence) in the step sequencer.
 notes-step-rest = Rest
 notes-step-tie = Tie
 notes-step-tie-about = Hold the last note through this step
@@ -7260,6 +6932,7 @@ notes-pencil-writes = Notes to add with the pencil
 notes-transforms-about = Change what plays, bar by bar, and take the changes off again
 notes-rules-about = Change what plays each time round, without changing the notes you wrote
 notes-subs-about = Make variations of a group of notes, for each time round
+# More editing options for the selected musical note.
 notes-more-for-note = Note options
 notes-make-repeat = Repeat
 notes-make-arp = Arpeggio
@@ -7271,8 +6944,11 @@ notes-make-octave = Octave
 notes-every = How often
 notes-rate-triplet = { $rate } triplet
 notes-until = Until the end of
+# Scope applying only to the current musical note.
 notes-until-note = The note
+# Scope applying until the end of the current musical measure (bar).
 notes-until-bar = The bar
+# Scope applying until the end of the current song section (part).
 notes-until-part = The part
 notes-shape-level = Level
 notes-shape-rising = Rising
@@ -7297,6 +6973,7 @@ notes-much-louder = Much louder
 notes-much-softer = Much softer
 notes-slide-next = Slide to the next
 notes-paste-here = Paste here
+# One musical note.
 notes-a-note = A note
 notes-a-hit = A hit
 notes-a-chord = A chord
@@ -7304,7 +6981,6 @@ notes-arp-of = Arpeggio of { $chord }
 
 # What moves a sound, in the bar of Clip, Devices and Mixer: chips that are dragged onto controls (ui/mod-bar.js, ui/mod-drag.js)
 mod-lfo = LFO
-mod-lfos = LFOs
 mod-more = Envelopes and touch
 mod-chips = LFOs, envelopes and more to move a control
 mod-chip =
@@ -7329,6 +7005,7 @@ mod-belongs = This control is on { $other }. { $source } of { $track } can only 
 mod-use-own = Use { $source } of { $track }
 mod-which-way = Which of the two?
 mod-full = This sound has all the routes it can have
+# Musical scale selector.
 scale-field = Scale
 scale-use = Use
 scale-family-modes = Major modes
@@ -7409,8 +7086,6 @@ stage-lane-size = Stage size
 stage-lane-walls = Stage walls
 stage-lane-ear = Stage listener
 stage-lane-mix = Stage amount
-screen-the-song = The song
-screen-clip-set = Film
 screen-clip = Keep a lap
 screen-clip-tip = One lap of the tape as this television reads it, as a clip in the song's film
 screen-why-none = There is no such television in the room
@@ -7487,6 +7162,7 @@ seq-row = Row
 seq-hits = Hits
 seq-clock-in = Clock in
 seq-clock-out = Clock out
+# Musical notes output by a sequencer.
 seq-note-out = Notes
 seq-patch = Tap an instrument to connect notes.
 seq-tick = Tap a sequencer to connect the clock.
@@ -7513,6 +7189,7 @@ looplab-title = Looplab
 looplab-intro = All four loops record the audio at this point in the track. Takes are live for this session. The song saves the settings.
 looplab-together = Record empty loops
 looplab-stop = Stop loops
+# Song track targeted by the Loop Lab.
 looplab-track = Track
 looplab-select = Loop { $letter }
 looplab-length = Length
@@ -7529,6 +7206,7 @@ looplab-stop-one = Stop
 looplab-reverse = Reverse
 looplab-undo = Undo layer
 looplab-clear = Clear
+# Confirmation prompt before erasing the recorded audio take.
 looplab-confirm = Clear take?
 looplab-level = Level
 looplab-return = Dub feedback
@@ -7588,6 +7266,7 @@ labs-hear-loop-palette-preset = Hear tape, film, room, and disc wear side by sid
 ## Canvas effects and movement
 sticky-put = Add effect or movement
 sticky-put-tip = Tap a bar below the chords to add a note to this chalk.
+# Move a sticky note annotation on the song board (not a musical note).
 sticky-move = Move note
 sticky-move-tip = Drag the note to another beat.
 sticky-beats = { $beats ->
@@ -7596,6 +7275,7 @@ sticky-beats = { $beats ->
     }
 sticky-size = Change length
 sticky-size-tip = Drag the right edge to change how long the note plays.
+# Edit the text or color of a sticky note annotation (not a musical note).
 sticky-change = Change note
 sticky-change-tip = Pick a different sound or movement for these beats.
 sticky-amount = Amount
@@ -7614,6 +7294,7 @@ sticky-full = There’s no room for more automation. Shorten a note or remove a 
 sticky-budget = Free up some effect power first.
 sticky-effects = Effects
 sticky-movement = Movement
+# Musical measure (bar) number where a sticky note is pinned.
 sticky-bar = Bar { $bar }
 sticky-add-here = Add here
 sticky-duplicate = Duplicate
@@ -7652,6 +7333,7 @@ seq-toggle-pin = Toggle peg
 seq-toggle-pin-tip = Add or remove a peg at this step of the Room wheel.
 seq-open-builder = Machine Builder
 seq-open-room = Open in Room
+# Commit/write generated musical notes onto a track.
 seq-print-notes = Write notes
 seq-tape-bars = Loop length
 seq-dir-fwd = Forward
@@ -7718,6 +7400,7 @@ vocal-grains = Grains
 vocal-group = Group
 vocal-harmony = Harmony
 vocal-intimate = Intimate
+# Amount by which vocal filter tracks the played musical key pitch.
 vocal-key-follow = Key follow
 vocal-level = Level
 vocal-mixed = Mixed
@@ -7753,7 +7436,9 @@ vocal-tuned = Tuned
 vocal-type = Type
 vocal-unison = Unison
 vocal-vibrato = Vibrato
+# Singing voice character selector.
 vocal-voice = Voice
+# Number of simultaneous singing voices (choir/ensemble size).
 vocal-voices = Voices
 vocal-volume-envelope = Volume envelope
 vocal-vowel = Vowel
@@ -7850,6 +7535,7 @@ vocal-help-vel = Set how much playing harder changes the volume.
 doc-cells-use-song = Use as the song
 doc-cells-reset = As it came
 stellate-85-song-tab = SONG
+# Tab showing musical notes in the Stellate 85 tracker view.
 stellate-85-notes-tab = NOTES
 stellate-85-sound-tab = SOUND
 stellate-85-file-tab = FILE
@@ -7873,8 +7559,10 @@ chalk-unslice = Return to line
 chalk-unslice-tip = Join sliced notes back into the original drawn line
 chalk-local = Make local
 chalk-local-tip = Edit this pass on its own
+# Move a drawn musical note on the chalk sheet.
 chalk-move-note = Move note
 chalk-move-note-tip = Move or resize a song note directly on the Canvas
+# Delete a drawn musical note from the chalk sheet.
 chalk-remove-note = Remove note
 chalk-remove-note-tip = Remove a song note directly on the Canvas
 chalk-slice-limit = Slice up to 256 notes at once
@@ -7935,6 +7623,7 @@ rh-turn = Turn
 rh-hits = Hits
 rh-slots = Steps
 rh-from = Capture from
+# Apply rhythm across the whole song track.
 rh-track = Whole track
 rh-clip = Clip
 rh-clip-n = Clip { $n }
@@ -7961,3 +7650,414 @@ rh-pad-12 = Bell
 rh-pad-13 = Claves
 rh-pad-14 = Conga
 rh-pad-15 = Percussion
+
+## Audio clip editor (daw-clips.js)
+clip-editor-missing = This recording is missing
+clip-editor-waiting = Waiting for the recording…
+clip-editor-waveform = Stereo waveform
+# The overview strip showing every audio clip across the whole song track.
+clip-editor-whole-track = Whole track
+clip-editor-no-tempo = No steady tempo found
+clip-editor-readout = { $at } · { $level }
+clip-editor-readout-frame = { $at } · { $level } · { $frame } f
+clip-editor-choose-marker = Choose a marker
+clip-editor-no-attacks = No attacks found
+clip-editor-no-more-attacks = No more attacks found. Try a grid
+clip-editor-play = Play
+clip-editor-fit = Fit
+clip-editor-samples = Samples
+clip-editor-bounce = Bounce
+clip-editor-options = Options…
+clip-editor-snap-free = Free
+clip-editor-snap-beat = Beat
+clip-editor-snap-zero = Zero
+clip-editor-snap-onset = Onset
+clip-editor-mode-edit = Edit
+clip-editor-mode-pan = Pan
+clip-editor-mode-fade = Fade
+clip-editor-mode-gain = Gain
+clip-editor-mode-warp = Warp
+clip-editor-mode-chop = Chop
+clip-editor-spectrum = Spectrum
+clip-editor-help-edit = Drag a selection. Fit zooms to it. Tap to clear. S splits. Use the usual cut, copy and paste keys. Arrows move one frame.
+clip-editor-help-pan = Drag to scroll. Zoom around the cursor with the wheel or + and −.
+clip-editor-help-fade = Drag inward from either edge. Move up or down to bend the fade.
+clip-editor-help-gain = Tap to add a point. Drag to change its time and level.
+clip-editor-help-warp = Tap to pin a sound. Drag its pin to a new beat. The grid follows the stretch.
+clip-editor-help-chop = Tap to add a cut. Drag to move it. Select a cut and press Delete to remove it. Play with A S D F …
+clip-editor-help-groove = Choose a track. Amount sets how closely its notes follow the timing and accents of the loop.
+clip-editor-split = Split
+clip-editor-cut = Cut
+clip-editor-copy = Copy
+clip-editor-paste = Paste
+clip-editor-trim = Trim
+clip-editor-silence = Silence
+clip-editor-reverse = Reverse
+clip-editor-ripple-delete = Ripple delete
+clip-editor-crossfade = Crossfade
+clip-editor-peak-1db = Peak −1 dB
+clip-editor-lufs-14 = Loudness −14 LUFS
+clip-editor-lufs-14-short = −14 LUFS
+clip-editor-duplicate = Duplicate
+clip-editor-mute = Mute
+clip-editor-unmute = Unmute
+clip-editor-delete-clip = Delete clip
+clip-editor-consolidate = Consolidate
+clip-editor-more = More
+clip-editor-loops = Loops
+clip-editor-start = Start
+clip-editor-end = End
+clip-editor-remove-point = Remove point
+clip-editor-reset-line = Reset line
+clip-editor-gain = Gain
+clip-editor-reset-fades = Reset fades
+clip-editor-curve-smooth = Smooth
+clip-editor-curve-power = Power
+clip-editor-curve-linear = Linear
+clip-editor-loop-blend = Loop blend
+clip-editor-remove-pin = Remove pin
+clip-editor-clear-pins = Clear pins
+clip-editor-find-tempo = Find its tempo
+clip-editor-follow = Follow
+clip-editor-free-time = Free time
+clip-editor-straighten = Straighten
+# Open the note pitch tuner for this audio clip.
+clip-editor-tune-notes = Tune notes
+clip-editor-grain = Grain
+clip-editor-flux = Flux
+clip-editor-formant = Formant
+clip-editor-keep-formants = Keep formants
+clip-editor-find-attacks = Find attacks
+clip-editor-grid = Grid
+# One musical measure on the chop grid.
+clip-editor-bar = Bar
+clip-editor-remove-cut = Remove cut
+clip-editor-clear = Clear
+clip-editor-best-16 = Best 16
+clip-editor-sensitivity = Sensitivity
+clip-editor-sampler = Sampler
+# Slice the audio clip onto drum kit pads.
+clip-editor-drum-pads = Drum pads
+clip-editor-clips = Clips
+clip-editor-groove = Groove
+clip-editor-back-chop = ‹ Chop
+clip-editor-amount = Amount
+clip-editor-apply = Apply
+# Create a new song track for the extracted groove.
+clip-editor-new-track = New track
+
+## Bounce & freeze (daw-performance.js)
+bounce-bounced = Bounced
+bounce-run = Bounce
+bounce-options = Bounce options…
+bounce-unbounce = Unbounce
+bounce-progress = Bounce progress
+bounce-song = Song
+bounce-label = Bounce
+# Validation message asking for a musical measure and beat number like 1.1.
+bounce-use-bar-beat = Use bar.beat
+# One track of the song as the bounce source.
+bounce-track = Track
+bounce-selection = Selection
+bounce-clip = Clip
+bounce-group = Group
+bounce-source = Source
+bounce-clip-number = Clip { $n }
+bounce-bus-number = Bus { $n }
+bounce-bus = Bus
+bounce-from = From
+bounce-to = To
+bounce-destination = Destination
+bounce-in-place = In place
+# Render the bounced audio onto a new track of the song.
+bounce-new-track = New track
+bounce-sampler = Sampler
+bounce-file = File
+bounce-sound = Sound
+bounce-dry = Dry
+bounce-with-effects = With effects
+bounce-after-fader = After fader
+bounce-master = Master
+bounce-sends = Sends
+bounce-no-sends = No sends
+bounce-with-sends = With sends
+bounce-tail = Tail
+bounce-auto-tail = Auto tail
+bounce-no-tail = No tail
+bounce-fixed-tail = Fixed tail
+bounce-wrap-loop = Wrap loop
+bounce-seconds = Seconds
+bounce-wav = WAV
+bounce-16-bit = 16 bit
+bounce-24-bit = 24 bit
+bounce-32-bit-float = 32 bit float
+
+## Sampler room (room-sampler.js)
+sampler-title = Sampler
+sampler-folder-limit = Folder exceeds the sampler limits
+sampler-hear = Hear
+sampler-stop-region = Stop region
+sampler-reading-files = Reading files…
+sampler-choose-pitched-track = Choose a pitched track before importing
+sampler-no-playable-regions = { $name } — No playable regions
+sampler-track-changed = { $name } — Track changed during import
+sampler-no-playable-recordings = No playable recordings
+sampler-load-failed = { $name } — { $why }
+sampler-loaded = Loaded { $got } of { $of } regions
+sampler-omitted = Omitted { $count } regions.
+sampler-include-sfz = Include an SFZ or SoundFont
+sampler-choose-instrument = Choose an instrument
+sampler-files = Files
+sampler-folder = Folder
+sampler-undo = Undo
+sampler-instrument = Instrument
+sampler-load-one-layer = Load one layer
+# Heading for a collapsible list of warnings/messages produced during SFZ import.
+sampler-import-notes = Import notes · { $count }
+sampler-silence = Silence
+sampler-pedal = Pedal
+# Round-robin sample take number (e.g., Take 1, Take 2).
+sampler-take-number = Take { $n }
+sampler-region = Region
+sampler-previous = Previous
+sampler-next = Next
+sampler-stack-here = { $count } here
+sampler-group = Group
+sampler-switch = Switch
+# Round-robin sample take filter in the sampler region map.
+sampler-take = Take
+sampler-layer = Layer
+sampler-all = All
+sampler-ranges-canvas = Key and velocity ranges
+sampler-keyboard = Keyboard
+# Zoom out to show all 128 MIDI piano keys in the sampler map.
+sampler-all-keys = All keys
+sampler-zoom = Zoom
+sampler-loop-canvas = Loop start and end above, fade below
+sampler-in = In
+sampler-out = Out
+sampler-fade = Fade
+sampler-loop-start = Loop start
+sampler-loop-end = Loop end
+sampler-loop-fade = Loop fade
+sampler-loop-mode = Loop mode
+sampler-off = Off
+sampler-one-shot = One shot
+sampler-loop = Loop
+sampler-sustain-loop = Sustain loop
+sampler-zero = Zero
+sampler-fade-room-tip = Move In past the start of the recording to make room for a fade.
+sampler-find-loop = Find a loop
+# Lowest MIDI piano key assigned to this sampler region.
+sampler-low-key = Low key
+# Highest MIDI piano key assigned to this sampler region.
+sampler-high-key = High key
+sampler-low-velocity = Low velocity
+sampler-high-velocity = High velocity
+sampler-root = Root
+sampler-cents = Cents
+sampler-start = Start
+sampler-end = End
+sampler-level = Level
+sampler-pan = Pan
+sampler-release = Release
+sampler-map-sample = Map sample
+sampler-save-sfz = Save SFZ
+# MIDI piano keys to capture when rendering a multi-sampled SFZ instrument.
+sampler-keys = Keys
+sampler-velocities = Velocities
+sampler-save-kit = Save kit
+sampler-render-sfz = Render SFZ
+
+## 3D Room HUD (room/hud/*, room/session.js, table/page.js)
+hud-menu = Menu
+hud-out = Out
+hud-back = Back
+hud-close-menu = Close menu
+hud-focus-level = { $name } level
+hud-focus-mute = { $name } mute
+hud-focus-solo = { $name } solo
+hud-focus-adjust = { $name } adjust
+hud-focus-take-away = { $name } take away
+hud-focus-look = { $name } look
+hud-prev-page = Previous page
+hud-next-page = Next page
+hud-room-controls = Room controls
+hud-place-touch = Drag, tap Set down
+hud-place-click = Click to set down
+hud-set-down = Set down
+hud-put-back = Put back
+# Current musical measure/beat readout in the 3D Room top bar.
+hud-bar = Bar
+hud-pan-tip = Drag anywhere to pan. Switch off to play.
+hud-whole-room = Whole room
+hud-zoom-out = Zoom out
+hud-zoom-in = Zoom in
+hud-add-machine-first = Add a machine in the Room first
+hud-transform-on = { $name } on { $thing }
+hud-keep-moves-on = Keep moves on
+hud-keep-moves-off = Keep moves off
+hud-other-views-top = The other views are at the top
+hud-in-room-out = In the room — press Out to leave
+hud-nothing-to-connect = Nothing in the room to connect to
+hud-no-drum-track = No drum track in the song
+# Announcement when selecting a section (part) of the song from the score book.
+hud-part-selected = Part: { $name }
+hud-mend = Mend
+hud-keep-scars = Keep scars
+hud-wear = Wear
+hud-made-of = Made of
+hud-player-assigned = Player: { $who }
+hud-new-player = New player
+hud-hears-room = Hears room
+hud-rod-turns = Rod turns
+hud-open-rack = Open rack
+hud-speaker = Speaker
+hud-player = Player
+hud-untie = Untie { $name }
+hud-belt-to-next = Belt to next
+hud-lead-to-next = Lead to next
+hud-cords = Cords
+hud-next-pattern = Next pattern
+hud-learn-drums = Learn drums
+hud-clear-pegs = Clear pegs
+hud-print-all = Print all
+hud-print-hits = Print hits
+hud-pegs = Pegs
+hud-print = Print
+hud-clip-tv = Clip TV
+hud-patch-panel = Patch panel
+hud-channel = Channel
+hud-open-panel = Open panel
+hud-screen = Screen
+hud-record-tape = Record tape
+hud-run-stop = Run / Stop
+hud-overdub = Overdub
+hud-hold-tape = Hold tape
+hud-backwards = Backwards
+hud-clear-tape = Clear tape
+# Remove an effect insert from the thing's rack in the 3D Room HUD.
+hud-take-item = Take { $name }
+hud-add-effect = Add effect
+hud-effects = Effects
+hud-pour-water = Pour water
+hud-dry-room = Dry room
+hud-water = Water
+hud-prev = ‹ Prev
+hud-next = Next ›
+hud-adjust = Adjust
+hud-near = Near
+hud-turn = Turn
+hud-hear-alone = Hear alone
+hud-hear = Hear
+hud-take-away = Take away
+hud-look = Look
+hud-whole = Whole
+hud-switch-on = ON
+hud-switch-off = OFF
+hud-add = Add
+hud-walls-air = Walls & air
+hud-film = Film
+hud-songs = Songs
+hud-pianos = Pianos
+hud-strings = Strings
+hud-winds = Winds
+hud-drums = Drums
+hud-robots = Robots
+hud-glass = Glass
+hud-start = Start
+hud-quiet = Quiet
+hud-bands = Bands
+hud-clockwork = Clockwork
+hud-chaos = Chaos
+hud-studies = Studies
+hud-booth = Booth
+hud-none = None
+hud-levels = Levels
+hud-in-room = In room
+hud-room-width = Room width
+hud-room-depth = Room depth
+hud-room-air = Room air
+hud-lamp-light = Lamp light
+hud-mic-1-height = Mic 1 height
+hud-mic-2-height = Mic 2 height
+hud-room-size = Room size
+hud-plays-from = Plays from
+# Number of musical measures in the room's loop.
+hud-loop-bars = Loop bars
+hud-table-cloth = Table cloth
+hud-keep-moves = Keep moves
+hud-interface-sounds = Interface sounds
+hud-frailty = Frailty
+hud-forget-moves = Forget moves
+hud-in-time = In time
+hud-room = Room
+# The song track that hosts the 3D Room tabletop.
+hud-room-track = Room track
+hud-add-camera = Add camera
+hud-part-1 = Part 1
+hud-case = Case
+hud-put-away = Put away
+# Short button label to remove an object from the 3D Room.
+hud-take = Take
+hud-sample-drawer = Sample drawer
+hud-proof-book = Proof book
+hud-mixing-desk = Mixing desk
+hud-editing-table = Editing table
+hud-session-bpm-bar = { $bpm } BPM · { $bar }
+hud-session-bars = { $count }b
+hud-glitch-key = Glitch { $key }
+hud-bank = BANK
+hud-patch = Patch
+hud-patch-field = Patch field
+hud-add-to-tape = Add to tape
+hud-stereo-tape = Stereo tape
+
+## 3D Room Mixing desk & effect wing (room/desk.js, room/machine.js)
+desk-lo-cut = Lo cut
+desk-hi-cut = Hi cut
+desk-legend-thr-trim = Thr trim
+desk-legend-res-trim = Res trim
+desk-legend-time-var = Time var
+desk-legend-hi-decay = Hi decay
+desk-wing-lock-field = Lock to patch field
+desk-wing-lock-lab = Lock to { $name }
+desk-wing-add-room-lab = Add a Room Lab
+desk-wing-room-bus = Room bus
+desk-wing-remove-lab = Remove { $name }
+desk-wing-add-lab = Add a Lab
+desk-wing-bypass = Bypass
+desk-wing-reverse-join = Reverse { $from } → { $to }
+desk-wing-main = Main
+# Page tab for one effect part/band inside a lab on the 3D mixing desk wing.
+desk-wing-part = Part { $n }
+desk-wing-lfo-pair = LFO { $from }-{ $to }
+desk-wing-presets = Presets
+
+## Miscellaneous UI controls (audition, browse, daw-*, recording, surface, synthbook, tuning)
+audition-could-not-load = Could not load { $name }
+audition-missing-recording = Missing recording { $id }
+browse-max-buses = A song has { $count } buses at most
+fxface-move-key = { $label }   Alt + { $arrow }
+fxface-remove-key = { $label }   Delete
+files-link-no-sampler = This link cannot hold the sampler recordings. Save a disk PNG or SFZ zip.
+bounce-song-run = Bounce song
+notes-wave = Wave
+rows-effect = Effect
+rows-glitch = Glitch
+lesson-room-value = Value
+recording-monitor-off = Off
+recording-monitor-auto = Auto
+recording-monitor-in = In
+recording-at-bar = Record at bar
+surface-studio-about = The studio: the song, its editors, the rooms and the library
+surface-shell-classic = The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.
+surface-shell-tall = The dock in the whole window.
+surface-shell-phone = One place at a time, by the tabs under the bar.
+surface-shell-map = Everything on one map to zoom. What is opened grows from where it is.
+surface-layout-bands = Bands
+surface-layout-band = Band
+# Layout name for a single track on the zoomable Studio map.
+surface-layout-track = Track
+synthbook-routes-full = All { $most } routes are in use. Take a pin out first.
+tuning-placeholder = 19 equal

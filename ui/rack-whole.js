@@ -9,7 +9,7 @@
 //   build(whole, lib)       the rack it ships as, built, and its face: for a picture of it
 (function (root) {
 'use strict';
-const W = () => root.S88Wholes, CL = () => root.S88Classics, SH = () => root.S88Sheet, LB = () => root.S88SynthbookLab, CD = () => root.S88ClassicDrums, PT = () => root.S88Parts, T = () => root.S88True, R = () => root.S88Racks, WD = () => root.S88WestDistributor;
+const W = () => root.S88Wholes, CL = () => root.S88Classics, SH = () => root.S88Wholes.sheet, LB = () => root.S88SynthbookLab, CD = () => root.S88ClassicDrums, PT = () => root.S88Parts, T = () => root.S88True, R = () => root.S88Racks, WD = () => root.S88Wholes.west;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), f = v => String(Math.round(v * 100) / 100);
 
 /** a drum machine's face: X on track T, or, with TR, a track that is in no song. Its knobs and its beat are the machine's own (ui/kit/classic-drums.js) */

@@ -115,7 +115,7 @@ const endOf = (s, clips) => { const K = root.S88Clips, T = root.S88Takes, clock 
 const PLAIN = { ready: async () => {}, fetchText: path => root.S88L.fetchText(path), lib: async n => await root.S88L.fetchText('spl/libraries/' + n + '.spl') || root.S88L.fetchText('spl/libraries/modular/' + n + '.spl') };
 /** a rack built from its script; the notes it brings are left out */
 async function rackOf(i) {
-  const RS = root.S88RackStudio || PLAIN; await RS.ready(); const b = await root.S88Racks.run(await RS.fetchText('spl/racks/' + i.ref + '.spl'), { lib: RS.lib }); if (!b.ok) throw new Error(i.name + ': ' + b.error);
+  const RS = S.rackLoader || PLAIN; await RS.ready(); const b = await root.S88Racks.run(await RS.fetchText('spl/racks/' + i.ref + '.spl'), { lib: RS.lib }); if (!b.ok) throw new Error(i.name + ': ' + b.error);
   return { built: b.built[0] };
 }
 /** library item I for track T, as what `sound.put` takes: a function of the song as it is when it is put there */

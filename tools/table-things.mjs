@@ -277,28 +277,39 @@ export function check(name) {
 function wordsForTable(things, starts, way) {
   const lines = ['# Written by tools/table-things.mjs from thing.spl and start.json.'];
   const hints = new Map();
-  const word = (id, text) => {
+  const twoWays = /\b(?:notes?|keys?|bars?|voices?|tracks?|scales?|parts?|rests?|takes?|heads?|pads?)\b/i;
+  const clear = /\d|\btakes? (?:it|one|away|back|out|off|from|the)\b/i;
+  const word = (id, text, note = '') => {
     if (!text) return '';
     const key = 'tablething-' + id;
     if (key.endsWith('-hint') || key.includes('-when-')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
+    const plain = String(text).trim();
+    if (note && twoWays.test(plain) && !clear.test(plain) && plain.split(/\s+/).length <= 2) {
+      lines.push('# ' + note.replace(/\s+/g, ' ').trim());
+    }
     lines.push(key + ' = ' + text);
     return '@' + key;
   };
   for (const t of things) {
-    lines.push('', '# ' + t.title);
-    const say = (field, text) => word(t.id + '-' + field, text);
-    t.title = say('title', t.title);
+    const rawTitle = t.title, rawAbout = t.about || '';
+    lines.push('', '# ' + rawTitle);
+    const say = (field, text, note) => word(t.id + '-' + field, text, note);
+    t.title = say('title', t.title, rawAbout);
     t.about = say('about', t.about);
     for (const key of QUESTIONS) t.when[key] = say('when-' + key, t.when[key]);
-    for (const list of ['ins', 'outs']) t[list] = t[list].map((v, i) => say(list + '-' + i, v));
-    for (const [i, group] of t.groups.entries()) group[0] = say('group-' + i, group[0]);
-    for (const [i, preset] of t.presets.entries()) preset.push(say('preset-' + i, preset[0]));
-    for (const q of t.takes || []) for (const key of ['name', 'unit', 'hint']) q[key] = say('takes-' + q.what + '-' + key, q[key]);
-    for (const q of t.made || []) q.name = say('made-' + q.part.toLowerCase(), q.name);
+    for (const list of ['ins', 'outs']) t[list] = t[list].map((v, i) => say(list + '-' + i, v, `${rawTitle}: ${list === 'outs' ? 'sound output' : 'input'} (${rawAbout || v})`));
+    for (const [i, group] of t.groups.entries()) group[0] = say('group-' + i, group[0], `${rawTitle}: control group (${rawAbout || group[0]})`);
+    for (const [i, preset] of t.presets.entries()) preset.push(say('preset-' + i, preset[0], `${rawTitle}: preset name`));
+    for (const q of t.takes || []) {
+      const qNote = `${rawTitle}: ${q.hint || q.name}`;
+      for (const key of ['name', 'unit', 'hint']) q[key] = say('takes-' + q.what + '-' + key, q[key], key === 'hint' ? '' : qNote);
+    }
+    for (const q of t.made || []) q.name = say('made-' + q.part.toLowerCase(), q.name, `${rawTitle}: physical ${q.part.toLowerCase()} material`);
     for (const d of t.dials) {
       const base = 'dial-' + d.id.toLowerCase() + '-';
-      for (const key of ['name', 'unit', 'hint']) d[key] = say(base + key, d[key]);
-      for (const [i, mark] of (d.marks || []).entries()) mark[1] = say(base + 'mark-' + i, mark[1]);
+      const dNote = `${rawTitle} — ${d.name}${d.hint ? ': ' + d.hint : ''}`;
+      for (const key of ['name', 'unit', 'hint']) d[key] = say(base + key, d[key], key === 'hint' ? '' : dNote);
+      for (const [i, mark] of (d.marks || []).entries()) mark[1] = say(base + 'mark-' + i, mark[1], `${dNote} (setting option)`);
     }
   }
   lines.push('', '# Whole tables');

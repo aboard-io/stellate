@@ -285,4 +285,5 @@ function preview(canvas,a,b,rate,v) {
   root.S88VideoPlay.paint(canvas,draw(w,h,v,[q]).Out,w,h);
 }
 root.S88Beam={reader,preview,time,volts,span,trigger,sample,sweep,cursor,ages,draw,song};
+root.S88Bench.preview = preview;
 })(window);

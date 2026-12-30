@@ -90,7 +90,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
     const head = h('div', { class: 'rs-head' },
       h('div', { class: 'rs-title' },
         h('b', null, M.song.name || msg('session-sheet')),
-        h('small', null, Math.round(M.song.bpm || 120) + ' BPM · ' + msg('sticky-bar', { bar: st.bar + 1 })),
+        h('small', null, msg('hud-session-bpm-bar', { bpm: Math.round(M.song.bpm || 120), bar: msg('sticky-bar', { bar: st.bar + 1 }) })),
       ),
       h('div', { class: 'rs-head-acts' },
         h('button', {
@@ -109,7 +109,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
         }, msg('sheet-loop-add')),
         h('button', {
           type: 'button', class: 'rs-btn rs-close', 'data-k': 'session.close',
-          'aria-label': msg('app-close') || 'Close',
+          'aria-label': msg('app-close'),
           onclick: () => setOpen(false),
         }, '\u00d7'),
       ),
@@ -134,7 +134,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
             },
           },
           h('strong', null, sec.name),
-          h('span', { class: 'rs-bars' }, sec.bars + 'b'),
+          h('span', { class: 'rs-bars' }, msg('hud-session-bars', { count: sec.bars })),
           badge ? h('em', { class: 'rs-badge' }, badge) : null,
           ),
         ),
@@ -160,7 +160,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
             onclick: () => { run('section.move', { k: sec.k, to: sec.k + 1 }); paint(true); },
           }, '\u2192'),
           st.sections.length > 1 ? h('button', {
-            type: 'button', class: 'rs-mini rs-del', 'aria-label': msg('app-remove') || 'Remove',
+            type: 'button', class: 'rs-mini rs-del', 'aria-label': msg('app-remove'),
             onclick: () => { run('section.remove', { k: sec.k }); paint(true); },
           }, '\u00d7') : null,
         ));
@@ -183,12 +183,12 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
               type: 'button', class: 'rs-mini' + (pl.mute ? ' is-on' : ''),
               'aria-pressed': String(pl.mute),
               onclick: () => { run('track.mute', { t: pl.t }); paint(true); },
-            }, 'M'),
+            }, msg('mixer-m')),
             h('button', {
               type: 'button', class: 'rs-mini' + (pl.solo ? ' is-on' : ''),
               'aria-pressed': String(pl.solo),
               onclick: () => { run('track.solo', { t: pl.t }); paint(true); },
-            }, 'S'),
+            }, msg('mixer-s')),
           ),
         ),
         h('div', { class: 'rs-loops' },

@@ -207,7 +207,7 @@ const shelf = id => {
 // Keep the instruments distinct from their banks of presets. The Map keeps
 // every preset, while the finder can supply just the playable heads.
 function rackGroups(list) {
-  const groups = ['classics', 'modular', 'experimental'].map(id => ({ id: 'racks.' + id, name: msg('folder-' + id), items: [], families: [] }));
+  const groups = [['classics', 'folder-classics'], ['modular', 'folder-modular'], ['experimental', 'folder-experimental']].map(([id, key]) => ({ id: 'racks.' + id, name: msg(key), items: [], families: [] }));
   for (const f of list) {
     if (f.name === 'Whole instruments' || f.name === 'Experimental') {
       for (const e of f.items) {

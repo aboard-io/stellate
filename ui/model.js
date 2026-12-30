@@ -803,9 +803,9 @@ M.insertUses = () => true;
   M.INSERT_TYPES.push({
     name: 'ADVANCE NOTICE', kind: 'time', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('notice-about') || 'Advance Notice'; },
-    params: ['early', 'damage', 'water', 'tone', 'soft', 'level'].map((id, i) => ({
+    params: [['early', 'notice-early'], ['damage', 'notice-damage'], ['water', 'notice-water'], ['tone', 'notice-tone'], ['soft', 'notice-soft'], ['level', 'notice-level']].map(([id, key], i) => ({
       id, min: i ? 0 : 1, max: i ? 100 : 64, def: [8, 55, 35, 50, 40, 50][i],
-      get label() { return /** @type {any} */ (window).S88L10n?.t('notice-' + id) || id; },
+      get label() { return /** @type {any} */ (window).S88L10n?.t(key) || id; },
     })),
   });
 }
@@ -824,12 +824,12 @@ M.labMessage = (kind,id) => {
 for (const [name, lab] of Object.entries(M.LABS)) {
   M.INS_COST[name] = lab.cost;
   M.INSERT_TYPES.push({ name, keyed:true, kind: lab.kind==='beat'?'rhythm':lab.kind==='eq'?'filter':lab.kind==='delay'?'echo':lab.kind, mix: lab.mix,
-    get help() { return /** @type {any} */ (window).S88L10n?.t(lab.key); },
+    get help() { return /** @type {any} */ (window).S88L10n?.fromKey(lab.key); },
     params: lab.fields.map(([id,label,def]) => ({
       id: id.toLowerCase(), def, min: 0, max: 100,
       get label() {
         const n=Number(id.match(/\d+$/)?.[0] || 0);
-        return /** @type {any} */ (window).S88L10n?.t(M.labMessage(lab.kind,id)+'-label',{n}) || label;
+        return /** @type {any} */ (window).S88L10n?.fromKey(M.labMessage(lab.kind,id)+'-label',{n}) || label;
       }
     })) });
 }

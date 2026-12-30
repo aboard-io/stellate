@@ -366,13 +366,13 @@ function bindMaking(el) {
 }
 
 /** choices, those that say which group they are in (their third word) under its name */
-const grouped = (l, to) => [...new Set(l.map(q => q[2] || ''))].map(k => { const mine = l.filter(q => (q[2] || '') === k).map(to).join(''); return k ? `<optgroup label="${esc(msg(k))}">${mine}</optgroup>` : mine; }).join('');
+const grouped = (l, to) => [...new Set(l.map(q => q[2] || ''))].map(k => { const mine = l.filter(q => (q[2] || '') === k).map(to).join(''); return k ? `<optgroup label="${esc(root.S88L10n.fromKey(k))}">${mine}</optgroup>` : mine; }).join('');
 /** an instrument's own menu: what its page has beside the drawing (S88Wholes.menu), and Take it apart */
 function unitMenu(x) {
   const nice = name => (root.S88MusicLabels ? root.S88MusicLabels.sentence(name) : name);
   const items = WH().menu(x).map(q => (q.choices
-    ? `<label class="rkb-lbl"><span class="rkb-word">${esc(msg(q.say))}</span><select class="pl-pick" data-rk-unit="${esc(q.key)}" aria-label="${esc(x.name + ' ' + msg(q.say))}">${grouped(q.choices, ([v, name]) => opt(v, nice(name), v === q.value))}</select></label>`
-    : `<button type="button" class="pl-b" data-rk-unit="${esc(q.key)}" ${q.run ? `data-rk-run="${esc(q.run)}"` : `value="${esc(q.set)}"`}>${esc(msg(q.say))}</button>`));
+    ? `<label class="rkb-lbl"><span class="rkb-word">${esc(root.S88L10n.fromKey(q.say))}</span><select class="pl-pick" data-rk-unit="${esc(q.key)}" aria-label="${esc(x.name + ' ' + root.S88L10n.fromKey(q.say))}">${grouped(q.choices, ([v, name]) => opt(v, nice(name), v === q.value))}</select></label>`
+    : `<button type="button" class="pl-b" data-rk-unit="${esc(q.key)}" ${q.run ? `data-rk-run="${esc(q.run)}"` : `value="${esc(q.set)}"`}>${esc(root.S88L10n.fromKey(q.say))}</button>`));
   if (x.whole.machine) items.push(...machineMenu(x));
   if ((CL().defs[x.whole.unit] || {}).more) items.push(`<button type="button" class="pl-b" data-rk-act="settings" aria-haspopup="dialog">${esc(msg('rack-more'))}</button>`);
   return items.join('') + (x.node.inner ? `<button type="button" class="pl-b" data-rk-act="apart" title="${esc(msg('rack-whole-apart-tip'))}">${esc(msg('rack-whole-apart'))}</button>` : '');
@@ -816,8 +816,13 @@ const ready = () => loading = loading || (async () => {
   if (!root.S88Racks) await script('os/core/racks.js');
   if (root.S88L) await root.S88L.presetsReady('kits');
   await root.S88Library?.ready().catch(() => {}); // (the names a rack of one's own may not have, and the families it may be in)
+  const MACHINE_ABOUT = {
+    boom: 'rack-tracks-about-boom', club: 'rack-tracks-about-club', mayfly: 'rack-tracks-about-mayfly',
+    sideboard: 'rack-tracks-about-sideboard', jacquard: 'rack-tracks-about-jacquard',
+    glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade',
+  };
   // (the drum machines have no script: each is its kit, on a track of its own)
-  if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => ({ id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: msg('rack-tracks-about-' + w.id), cabinet: '', kit: w.kit })));
+  if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => ({ id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: MACHINE_ABOUT[w.id] ? msg(MACHINE_ABOUT[w.id]) : '', cabinet: '', kit: w.kit })));
   // (a rack only looked at that leaves the song: its page is being closed)
   Doc().listeners.push(meanwhile, (why, _, __, more) => { if (!more?.look) Promise.resolve().then(() => refresh(why)); });
 })().catch(e => { loading = null; throw e; });
@@ -1134,7 +1139,7 @@ function openLab(mod) {
   const get=()=>state.track===track && fx.labSlot(rackNow()?.graph,mod);
   const start=get();
   if (!start) return;
-  root.S88FxFace.open({
+  root.S88Frames.openFxFace({
     id:'rack.'+track+'.'+mod, whole:true, rack:true, at:{}, dest:()=>null,
     song, get, nice:s=>s, color:'#0b75b8', paint:draw,
     run(cmd,args,merge) {
@@ -1315,4 +1320,5 @@ const still = (el, graph, t = -1) => lend({ el, track: t, card: true, narrow: fa
 const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
 
 root.S88RackStudio = { ready, refresh, leave, fetchText, lib, faceSet: (name, set, label) => edit(label, 'rack.face', { name, set }), panels, hangIn, still, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
+if (root.S88SoundKinds) root.S88SoundKinds.rackLoader = root.S88RackStudio;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -137,7 +137,7 @@ C.defs('scope',[
       const at=place(c.s,a);
       if(a.scope==null) generation++;
       panel=a.scope==null?{kind:'scope',set:{MODE:at.slot==null?0:25},video:{A:at}}:null;
-      if(root.document) root.S88BenchPanel.open(a.scope);
+      if(root.document) root.S88Bench.openPanel?.(a.scope);
       return true;
     }},
   {id:'scope.live',args:{scope:'int',on:'bool'},writes:[],goes:true,icon:'pVid',
@@ -145,12 +145,12 @@ C.defs('scope',[
     when:(c,a)=>find(c.s,a.scope)?.kind==='scope',whyNot:invalid,
     run:(c,a)=>{
       liveSlot=a.on?a.scope:null;
-      if(root.document) root.S88VideoPlay.release();
+      if(root.document) root.S88Bench.releaseVideo?.();
       generation++;
       return true;
     }},
   {id:'scope.close',args:{},writes:[],goes:true,icon:'pVid',label:()=>root.S88L10n.t('scope-close'),tip:()=>kind().about,
-    run:()=>{if(root.document) root.S88BenchPanel.close();panel=null;return true;}},
+    run:()=>{if(root.document) root.S88Bench.closePanel?.();panel=null;return true;}},
   ...Object.entries(edits).map(([id,args])=>({
     id:'scope.'+id,args:{scope:'int?',frame:'int?',...args},writes:['tracks'],icon:'pVid',
     label:()=>root.S88L10n.t('scope-'+id),tip:()=>kind().about,

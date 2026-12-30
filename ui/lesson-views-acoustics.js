@@ -4,7 +4,6 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
-const say = (/** @type {string} */ id, /** @type {any} */ args) => msg('lesson-acoustics-' + id, args);
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 const count = (/** @type {number} */ n) => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -29,7 +28,7 @@ function painter(svg, st) {
   /** how a note dies away over some seconds, LAST being how long it takes to all but go */
   const tail = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ last) => {
     const b = y + h - 18, shape = many(48, u => [x + w * u, b - (h - 42) * Math.exp(-u * 4 * 4.6 / last)]);
-    return [text(x, y + 10, say('ring')), svg('polygon', { points: [[x, b], ...shape, [x + w, b]].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), class: 'ac-fill' }), line(shape, 'ac-wave'), svg('line', { x1: x, y1: b, x2: x + w, y2: b, class: 'ac-axis' }), text(x, y + h - 3, '0'), text(x + w, y + h - 3, say('seconds', { n: '4' }), 'is-end')];
+    return [text(x, y + 10, msg('lesson-acoustics-ring')), svg('polygon', { points: [[x, b], ...shape, [x + w, b]].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), class: 'ac-fill' }), line(shape, 'ac-wave'), svg('line', { x1: x, y1: b, x2: x + w, y2: b, class: 'ac-axis' }), text(x, y + h - 3, '0'), text(x + w, y + h - 3, msg('lesson-acoustics-seconds', { n: '4' }), 'is-end')];
   };
   return { p, text, line, many, bars, tail };
 }
@@ -43,8 +42,8 @@ const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) =>
     return [246, [
       svg('rect', { x: 0, y: 36, width: x0, height: 60, rx: 3, class: 'ac-body', 'fill-opacity': 0.25 + 0.75 * p('snap') }), svg('rect', { x: x1, y: 48, width: 6, height: 36, rx: 2, class: 'ac-body' }),
       svg('line', { x1: x0, y1: y, x2: x1, y2: y, class: 'ac-axis is-dash' }), line([[x0, y], [px, y - 36], [x1, y]], 'ac-wave'), svg('circle', { cx: px, cy: y - 36, r: 3 + 4 * (1 - p('pos')), class: 'ac-mark' }),
-      text(clamp(px, 24, W - 30), 18, say('k-pluck'), 'is-mid is-ink'), text(0, 114, say('bridge')), text(W, 114, say('neck'), 'is-end'),
-      bars(0, 132, w, 114, say('partials'), list), tail(second, 132, w, 114, 0.25 * 2 ** (p('damp') * 6)),
+      text(clamp(px, 24, W - 30), 18, msg('lesson-acoustics-k-pluck'), 'is-mid is-ink'), text(0, 114, msg('lesson-acoustics-bridge')), text(W, 114, msg('lesson-acoustics-neck'), 'is-end'),
+      bars(0, 132, w, 114, msg('lesson-acoustics-partials'), list), tail(second, 132, w, 114, 0.25 * 2 ** (p('damp') * 6)),
     ]];
   },
   /** a bow on a string. It swings as wide as the bow is fast, and wider the nearer the bridge; the bow never goes past 0.3 (Bowed.cpp) */
@@ -58,8 +57,8 @@ const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) =>
       line([[x0, y], [x0 + (x1 - x0) * corner, y - swing * 4 * corner * (1 - corner)], [x1, y]], 'ac-wave'),
       svg('line', { x1: px, y1: 30, x2: px, y2: 129, class: 'ac-bow', style: `stroke-width:${press.toFixed(1)}px` }),
       Math.abs(pace) < 0.06 ? null : line(pace > 0 ? [[px + 15, 30], [px + 15, 30 + 60 * pace * 0.6], [px + 11, 24 + 60 * pace * 0.6], [px + 15, 30 + 60 * pace * 0.6], [px + 19, 24 + 60 * pace * 0.6]] : [[px + 15, 66], [px + 15, 66 + 36 * pace], [px + 11, 72 + 36 * pace], [px + 15, 66 + 36 * pace], [px + 19, 72 + 36 * pace]], 'ac-arrow'),
-      text(clamp(px, 15, W - 30), 18, say('k-bow'), 'is-mid is-ink'), text(0, 144, say('bridge')), text(W, 144, say('neck'), 'is-end'),
-      text(0, 168, say('open-strings')), [174, 183, 192].map((q, i) => line(many(80, u => [x0 + (x1 - x0) * u, q + 4 * open * Math.sin(Math.PI * u) * Math.sin(u * Math.PI * (6 + 2 * i))]), 'ac-open')),
+      text(clamp(px, 15, W - 30), 18, msg('lesson-acoustics-k-bow'), 'is-mid is-ink'), text(0, 144, msg('lesson-acoustics-bridge')), text(W, 144, msg('lesson-acoustics-neck'), 'is-end'),
+      text(0, 168, msg('lesson-acoustics-open-strings')), [174, 183, 192].map((q, i) => line(many(80, u => [x0 + (x1 - x0) * u, q + 4 * open * Math.sin(Math.PI * u) * Math.sin(u * Math.PI * (6 + 2 * i))]), 'ac-open')),
     ]];
   },
   /** the air in the tube: how the pressure swings along it, and how strong each harmonic is */
@@ -71,7 +70,7 @@ const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) =>
     const list = count(8).map(n => [String(n), (1 - shut) * (0.35 + 0.65 * blow) * (1 - 0.55 * muted) * (reed ? (n % 2 ? n ** -0.75 : 0.12 * n ** -0.2) : flute ? n ** -(1.7 - 0.5 * blow) : n ** -(1.9 - 1.6 * blow) * (n < 4 ? 1 - 0.6 * muted : 1))]);
     const hand = 30 * muted;
     return [234, [
-      text(0, 12, flute ? say('flute-ends') : brass ? say('brass-ends') : shut > 0.5 ? say('choked') : say('reed-ends'), 'is-ink'),
+      text(0, 12, flute ? msg('lesson-acoustics-flute-ends') : brass ? msg('lesson-acoustics-brass-ends') : shut > 0.5 ? msg('lesson-acoustics-choked') : msg('lesson-acoustics-reed-ends'), 'is-ink'),
       svg('path', { d: `M${x0} ${y - r}H${x1 - 66}Q${x1 - 18} ${y - r} ${x1} ${y - r - flare}V${y + r + flare}Q${x1 - 18} ${y + r} ${x1 - 66} ${y + r}H${x0}Z`, class: 'ac-tube' }),
       svg('polygon', { points: [...lens(1), ...lens(-1).reverse()].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), class: 'ac-fill' }), svg('polyline', { points: lens(1).map(q => q.join(',')).join(' '), class: 'ac-wave' }), svg('polyline', { points: lens(-1).map(q => q.join(',')).join(' '), class: 'ac-wave' }),
       // the player's end: a reed that opens less the harder it is bitten, two lips, or a jet of air at an edge
@@ -79,8 +78,8 @@ const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) =>
         : flute ? svg('path', { d: `M${x0 - 6 - 24 * p('damp')} ${y - 27}L${x0 + 6} ${y - r + 12 * (0.5 - lip)}${p('snap', 0) > 0.05 ? `m-9 -9l6 -4m-12 -2l6 -4` : ''}`, class: 'ac-arrow' })
           : [1, -1].map(s => svg('ellipse', { cx: x0 - 6, cy: y + s * (12 - 4 * lip), rx: 6, ry: 9, class: 'ac-lip' })),
       muted ? trumpet ? svg('path', { d: `M${x1 - 48} ${y - 9}L${x1 + 9} ${y - 30 * muted - 6}V${y + 30 * muted + 6}L${x1 - 48} ${y + 9}Z`, class: 'ac-stop' }) : svg('ellipse', { cx: x1 + 6 - 24 * muted, cy: y + 45 - hand, rx: 15, ry: 12 + hand, class: 'ac-stop' }) : null,
-      text(0, 126, flute ? say('mouth-hole') : brass ? say('lips') : say('reed')), text(W, 126, flute ? say('open-end') : say('bell'), 'is-end'),
-      bars(0, 138, Math.min(W, 480), 96, say('partials'), list),
+      text(0, 126, flute ? msg('lesson-acoustics-mouth-hole') : brass ? msg('lesson-acoustics-lips') : msg('lesson-acoustics-reed')), text(W, 126, flute ? msg('lesson-acoustics-open-end') : msg('lesson-acoustics-bell'), 'is-end'),
+      bars(0, 138, Math.min(W, 480), 96, msg('lesson-acoustics-partials'), list),
     ]];
   },
   /** what is struck, and with what; then where its partials lie, and how long they last */
@@ -91,11 +90,11 @@ const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) =>
     return [marimba ? 288 : 240, [
       bells || marimba ? svg('rect', { x: 0, y, width: W, height: bells ? 15 : 12, rx: bells ? 7 : 2, class: 'ac-body' }) : svg('line', { x1: 0, y1: y, x2: W, y2: y, class: 'ac-string' }),
       svg('circle', { cx: at, cy: 42, r: 15 - 6 * hard, class: 'ac-mark' }), svg('line', { x1: at, y1: 36, x2: at + 42, y2: 9, class: 'ac-arrow' }),
-      text(at + (at > W * 0.6 ? -24 : 48), 18, say(marimba || bells ? 'k-mallet' : 'k-hammer'), (at > W * 0.6 ? 'is-end' : '') + ' is-ink'),
+      text(at + (at > W * 0.6 ? -24 : 48), 18, msg(marimba || bells ? 'lesson-acoustics-k-mallet' : 'lesson-acoustics-k-hammer'), (at > W * 0.6 ? 'is-end' : '') + ' is-ink'),
       // (the marimba's tube, stood on its side: shut, the air in it hardly moves)
-      marimba ? [svg('path', { d: `M${W / 2 - 24} 78V126H${W / 2 + 24}V78`, class: 'ac-tube' }), svg('path', { d: many(24, u => [W / 2 - 20 * open * Math.cos(Math.PI / 2 * u), 78 + 48 * u]).concat(many(24, u => [W / 2 + 20 * open * Math.sin(Math.PI / 2 * u), 126 - 48 * u])).map((q, i) => (i ? 'L' : 'M') + q.map(v => v.toFixed(1)).join(' ')).join(''), class: 'ac-fill is-strong' }), text(W / 2 + 36, 108, say('k-tube'), 'is-ink'), line([[W / 2 - 24 + 24 * open, 78], [W / 2 - 24, 78]], 'ac-axis'), line([[W / 2 + 24 - 24 * open, 78], [W / 2 + 24, 78]], 'ac-axis')] : null,
-      text(0, marimba ? 150 : 102, marimba ? say('bar-tuned') : bells ? say('tube-heard') : say('string-tuned')),
-      bars(0, marimba ? 168 : 120, w, 120, say('partials'), list), tail(second, marimba ? 168 : 120, w, 120, last),
+      marimba ? [svg('path', { d: `M${W / 2 - 24} 78V126H${W / 2 + 24}V78`, class: 'ac-tube' }), svg('path', { d: many(24, u => [W / 2 - 20 * open * Math.cos(Math.PI / 2 * u), 78 + 48 * u]).concat(many(24, u => [W / 2 + 20 * open * Math.sin(Math.PI / 2 * u), 126 - 48 * u])).map((q, i) => (i ? 'L' : 'M') + q.map(v => v.toFixed(1)).join(' ')).join(''), class: 'ac-fill is-strong' }), text(W / 2 + 36, 108, msg('lesson-acoustics-k-tube'), 'is-ink'), line([[W / 2 - 24 + 24 * open, 78], [W / 2 - 24, 78]], 'ac-axis'), line([[W / 2 + 24 - 24 * open, 78], [W / 2 + 24, 78]], 'ac-axis')] : null,
+      text(0, marimba ? 150 : 102, marimba ? msg('lesson-acoustics-bar-tuned') : bells ? msg('lesson-acoustics-tube-heard') : msg('lesson-acoustics-string-tuned')),
+      bars(0, marimba ? 168 : 120, w, 120, msg('lesson-acoustics-partials'), list), tail(second, marimba ? 168 : 120, w, 120, last),
     ]];
   },
   /** the throat's two tallest peaks, for the vowel chosen, moved up as it gets smaller; and the singers' pitches, side by side */
@@ -106,18 +105,18 @@ const PICTURES = /** @type {Record<string, (svg: any, st: any) => (W: number) =>
     return [246, [
       svg('polygon', { points: [[0, base], ...curve, [W, base]].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), class: 'ac-fill' }), line(curve, 'ac-wave'), svg('line', { x1: 0, y1: base, x2: W, y2: base, class: 'ac-axis' }),
       [f1, f2].map(f => svg('circle', { cx: X(f), cy: base - top(X(f)), r: 5, class: 'ac-mark' })),
-      text(0, 12, say('first', { hz: near(f1) }), 'is-ink'), text(W, 12, say('second', { hz: near(f2) }), 'is-end is-ink'), text(0, 162, say('hz', { n: '200' })), text(W, 162, say('khz', { n: '4' }), 'is-end'),
-      text(0, 186, say('singers')), count(6).map(i => { const off = [0, -0.8, 0.7, -0.4, 1, -1][i - 1] * 21 * spread, late = i * spread; return line(many(90, u => [W * u, 216 + off + 3 * shake * Math.sin(u * 40 + late * 1.7) * Math.min(1, u * 4)]), 'ac-open'); }),
+      text(0, 12, msg('lesson-acoustics-first', { hz: near(f1) }), 'is-ink'), text(W, 12, msg('lesson-acoustics-second', { hz: near(f2) }), 'is-end is-ink'), text(0, 162, msg('lesson-acoustics-hz', { n: '200' })), text(W, 162, msg('lesson-acoustics-khz', { n: '4' }), 'is-end'),
+      text(0, 186, msg('lesson-acoustics-singers')), count(6).map(i => { const off = [0, -0.8, 0.7, -0.4, 1, -1][i - 1] * 21 * spread, late = i * spread; return line(many(90, u => [W * u, 216 + off + 3 * shake * Math.sin(u * 40 + late * 1.7) * Math.min(1, u * 4)]), 'ac-open'); }),
     ]];
   },
 });
 
 root.S88LessonRoom.views.acoustics = (/** @type {any} */ c) => {
   const { A, U, svg, live, ex } = c, P = root.S88Plain, h = P.h, pic = c.picture();
-  const models = h('div', { class: 'ac-row', role: 'group', 'aria-label': say('models') }), controls = h('div', { class: 'ac-controls' }), end = h('div', { class: 'ac-row' });
+  const models = h('div', { class: 'ac-row', role: 'group', 'aria-label': msg('lesson-acoustics-models') }), controls = h('div', { class: 'ac-controls' }), end = h('div', { class: 'ac-row' });
   const el = h('div', { class: 'ac-view' }, models, h('div', { class: 'ac-pic' }, pic.el), controls, end);
   /** @type {any[]} */ let sliders = [];
-  const pct = (/** @type {number} */ v, /** @type {any} */ meta) => say('percent', { n: String(Math.round((v - meta.lo) / (meta.hi - meta.lo) * 100)) });
+  const pct = (/** @type {number} */ v, /** @type {any} */ meta) => msg('lesson-acoustics-percent', { n: String(Math.round((v - meta.lo) / (meta.hi - meta.lo) * 100)) });
   /** into the song on the page, or why not */
   const add = () => {
     const C = root.parent.S88C, made = { made: A.acousticsRoom.made() };
@@ -132,7 +131,7 @@ root.S88LessonRoom.views.acoustics = (/** @type {any} */ c) => {
     paint() {
       const Room = A.acousticsRoom, st = Room.now(), step = c.step() || {}, fin = !!U.room.finished, busy = U.room.phase === 'show', list = fin ? [] : Room.modelsOf();
       const keys = fin ? [] : (step.move || []).filter((/** @type {string} */ k) => k in st.vals), first = keys[0] && Room.param(keys[0]);
-      pic.show(st.model + JSON.stringify(st.vals), W => { const [H, shapes] = PICTURES[st.family](svg, st)(W); return [H, first ? say('pic', { name: Room.plain(st.model), value: first.label + ' ' + pct(st.vals[keys[0]], first) }) : Room.plain(st.model), shapes]; });
+      pic.show(st.model + JSON.stringify(st.vals), W => { const [H, shapes] = PICTURES[st.family](svg, st)(W); return [H, first ? msg('lesson-acoustics-pic', { name: Room.plain(st.model), value: first.label + ' ' + pct(st.vals[keys[0]], first) }) : Room.plain(st.model), shapes]; });
       live(models, [list.join(), st.model, busy, st.compared.length].join('|'), () => {
         models.hidden = list.length < 2;
         models.replaceChildren(...list.map((/** @type {string} */ m) => h('button', { type: 'button', class: 'pl-b' + (m === st.model ? ' active' : ''), 'aria-pressed': String(m === st.model), disabled: busy, onclick: () => ex('acoustics.model', { name: m }) }, Room.plain(m))));

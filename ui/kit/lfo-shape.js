@@ -220,7 +220,7 @@ function plot(o) {
   draw();
   // (rings go by the room there is, which is known once it stands on the page)
   if (W.ResizeObserver) new W.ResizeObserver(() => el.isConnected && draw()).observe(way);
-  if (o.live) W.S88ModLive?.each(el, time => {
+  if (o.live) W.S88Frames?.modLive?.each(el, time => {
     const x = time == null ? null : o.live(time); dot.hidden = !x; if (!x) { trail = []; ghost([]); return; }
     if (RANDOM.includes(now().shape)) {
       // (no two turns of chance are alike: what it does is drawn as it does it, over what it is like)

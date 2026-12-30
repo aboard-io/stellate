@@ -1026,4 +1026,5 @@ return { mount, stop, runtime, face, picture: renderSvgMarkup };
 }
 const page = make();
 root.S88WestDistributor = { mount: page.mount, stop: page.stop, runtime: page.runtime, picture: page.picture, make };
+if (root.S88Wholes) root.S88Wholes.west = root.S88WestDistributor;
 })(typeof window !== 'undefined' ? window : globalThis);

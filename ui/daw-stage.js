@@ -179,8 +179,11 @@ function moving(floor, marks) {
 
 // ======================================================================= the room, at the side
 const ROOM = { size: v => msg('stage-wide', { value: Math.round(4.2 * 10 ** (v / 100)) }), level: v => W.S88Units.db((v - 50) * 0.24, { sign: true, places: 1 }) };
+const STAGE_LBL = { size: 'stage-size', walls: 'stage-walls', ear: 'stage-ear', mix: 'stage-mix', level: 'stage-level' };
+const STAGE_TIP = { size: 'stage-size-tip', walls: 'stage-walls-tip', ear: 'stage-ear-tip', mix: 'stage-mix-tip', level: 'stage-level-tip' };
+const STAGE_PRESET = { duo: 'stage-preset-duo', quartet: 'stage-preset-quartet', orchestra: 'stage-preset-orchestra', church: 'stage-preset-church', around: 'stage-preset-around', line: 'stage-preset-line' };
 function setting(k) {
-  return range({ id: 'stage.' + k, song: 'stage.' + k, label: msg('stage-' + k), about: msg(`stage-${k}-tip`), min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,
+  return range({ id: 'stage.' + k, song: 'stage.' + k, label: msg(STAGE_LBL[k] || 'stage-size'), about: msg(STAGE_TIP[k] || 'stage-size-tip'), min: 0, max: 100, def: St.DEFAULTS[k], value: St.of()[k], color: INK, disabled: !S().stage,
     format: ROOM[k] || (v => W.S88Units.percent(v)), set: (v, drag) => { act('stage.' + k, { value: Math.round(v) }, drag); if (view) room(view.box); }, done: paint });
 }
 /** the floor's boards are a metre each, and the walls as thick as they give back */
@@ -192,7 +195,7 @@ function sideways(all) {
     set: (n, drag) => { const to = k === 'pan' ? { x: Math.round(n) } : { depth: Math.round(n) }; put(mine, to, drag); const m = view?.marks.find(m => keyOf(m.a) === keyOf(mine)); if (m) { m.set(St.at(mine)); follow(m); } }, done: paint }); e.setAttribute('aria-label', nameOf(mine) + ', ' + label); return e; };
   return h('div', { class: 'sg-side', 'data-scroll': 'stageside' },
     h('div', { class: 'sg-top' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'stage.on', 'aria-pressed': String(on), title: msg('stage-on-tip'), 'aria-label': msg('stage-on'), onclick: () => { act('stage.on'); paint(); } }, on ? msg('mixer-on') : msg('mixer-off')),
-      pick('preset', msg('stage-places'), () => Object.keys(St.PRESETS).map(id => ({ label: msg('stage-preset-' + id), go: () => { act('stage.preset', { id }); paint(); } })), msg('stage-preset-tip'))),
+      pick('preset', msg('stage-places'), () => Object.keys(St.PRESETS).map(id => ({ label: msg(STAGE_PRESET[id] || 'stage-preset-duo'), go: () => { act('stage.preset', { id }); paint(); } })), msg('stage-preset-tip'))),
     gs.length > 0 && pick('bus', q.bus ? g.busName('bus' + (q.bus - 1)) : msg('stage-whole'), () => [msg('stage-whole'), ...gs.map((_, k) => g.busName('bus' + k))].map((label, value) => ({ label, on: q.bus === value, go: () => { act('stage.bus', { value }); paint(); } })), msg('stage-bus-tip')),
     St.KEYS.map(setting),
     at && [h('h4', { style: { '--c': hueOf(mine) } }, icon(signOf(mine), 15), h('span', null, nameOf(mine))), row('pan', msg('mixer-place'), at.x, -100, g.panText), row('depth', msg('stage-depth'), at.depth, 0, v => String(Math.round(v)))]);

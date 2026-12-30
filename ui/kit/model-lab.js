@@ -999,12 +999,13 @@ function face(options) {
     const show = bar.sees;
     if (rack) bar.recenter = () => {
       const band = bar.querySelector('.mv-far');
-      const moved = band && root.S88ModLive.moved(song);
+      const live = root.S88Frames?.modLive;
+      const moved = band && live?.moved(song);
       if (!moved) return;
       const [lo, hi] = moved.far().map(bar.shareOf);
       band.style.setProperty('--a', lo);
       band.style.setProperty('--b', hi);
-      const now = root.S88ModLive.still && bar.querySelector('.mv-now');
+      const now = live?.still && bar.querySelector('.mv-now');
       if (now) now.style.transform = 'translateX(' + (hi * 100).toFixed(1) + '%)';
     };
     bar.sees = v => {

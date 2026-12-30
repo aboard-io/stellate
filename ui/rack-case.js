@@ -16,8 +16,13 @@ const FX = () => root.S88RackFx, WF = () => root.S88WholeFace, WH = () => root.S
 const groupOf = d => K().groupOf(d), titleOf = d => K().titleOf(d), encased = g => K().encased(g);
 const NAMES = { get WHOLE() { return msg('rack-whole-instruments'); }, VOICE: 'Voices', SOURCE: 'Oscillators', get FILTER() { return msg('rack-case-filters'); }, SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', HUNDRED: 'Hundred', MATRIX: 'Matrix', WEST: 'West', SMALL: 'Small rack' };
 const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', EFFECT: '#27406b', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
+const MACHINE_ABOUT = {
+  boom: 'rack-tracks-about-boom', club: 'rack-tracks-about-club', mayfly: 'rack-tracks-about-mayfly',
+  sideboard: 'rack-tracks-about-sideboard', jacquard: 'rack-tracks-about-jacquard',
+  glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade',
+};
 /** the whole instruments there are, for a rack that takes one: a case, or a rack that is one (a cabinet has its own modules) */
-const wholes = g => (!g || !g.case && !WH().list(g).length ? [] : WH().ALL.map(w => ({ lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: w.machine ? msg('rack-tracks-about-' + w.id) : (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' })));
+const wholes = g => (!g || !g.case && !WH().list(g).length ? [] : WH().ALL.map(w => ({ lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: w.machine ? (MACHINE_ABOUT[w.id] ? msg(MACHINE_ABOUT[w.id]) : '') : (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' })));
 /** every module there is: the catalogue's and, for a case, its own and every effect (os/core/rack-fx.js) */
 const defs = g => K().shelves(g, { all: P.state.data.modules || [], wholes: wholes(g), song: P.song ? P.song() : undefined });
 /** the shelves of the effects, in their order, as words */

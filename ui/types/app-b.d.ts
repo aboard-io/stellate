@@ -838,6 +838,7 @@ interface Window {
     key(name: string): string | undefined;
     bound(key: string): string | undefined;
     bind(name: string, key: string): boolean;
+    onChange?: () => void;
   };
 }
 interface MacroStep {

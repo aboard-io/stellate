@@ -347,9 +347,20 @@ function mount(el, host = {}) {
     const best = Pl.drop(state, p, x, y, chosen); if (!best) { say(msg('builder-why-room')); return; }
     if (does('add', { kind, teeth: p.teeth, ...where(best.part), mesh: true }) !== false && find(id)) { choose(id); say(nameOf(p) + '. ' + comes(find(id))); }
   }
+  const KIND_NAME = {
+    first: 'builder-kind-first', gear: 'builder-kind-gear', cross: 'builder-kind-cross', adder: 'builder-kind-adder',
+    box: 'builder-kind-box', hammer: 'builder-kind-hammer', chain: 'builder-kind-chain', oval: 'builder-kind-oval',
+    clutch: 'builder-kind-clutch', rod: 'builder-kind-rod', bellows: 'builder-kind-bellows',
+  };
+  const KIND_ABOUT = {
+    gear: 'builder-kind-gear-about', cross: 'builder-kind-cross-about', adder: 'builder-kind-adder-about',
+    box: 'builder-kind-box-about', hammer: 'builder-kind-hammer-about', chain: 'builder-kind-chain-about',
+    oval: 'builder-kind-oval-about', clutch: 'builder-kind-clutch-about', rod: 'builder-kind-rod-about',
+    bellows: 'builder-kind-bellows-about',
+  };
   function paintTray() {
     tray.replaceChildren(...F.KINDS.map(kind => {
-      const c = h('canvas', { 'aria-hidden': 'true' }), b = h('button', { type: 'button', class: 'fh-bit', 'data-k': 'tray-' + kind, title: msg('builder-kind-' + kind + '-about') }, c, h('span', null, msg('builder-kind-' + kind)));
+      const c = h('canvas', { 'aria-hidden': 'true' }), b = h('button', { type: 'button', class: 'fh-bit', 'data-k': 'tray-' + kind, title: KIND_ABOUT[kind] ? msg(KIND_ABOUT[kind]) : '' }, c, h('span', null, KIND_NAME[kind] ? msg(KIND_NAME[kind]) : kind));
       Art.part(c, kind, 60, dpr()); b.addEventListener('pointerdown', ev => { if (!ev.button) carry(ev, F.part(kind, state.next), true); });
       b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dropIn(kind); } }); return b;
     }));

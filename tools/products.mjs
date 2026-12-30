@@ -29,7 +29,20 @@ const strip = src => src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*
 export function reaches() {
   const src = new Map(), def = new Map();
   for (const f of files()) if (/^ui\/.*\.js$/.test(f) && !/^ui\/(vendor\/|lib\/(?:excalibur|rapier)\/|s88engine|vse88\.js)/.test(f)) src.set(f, strip(fs.readFileSync(path.join(ROOT, f), 'utf8')));
-  for (const [f, s] of src) for (const m of s.matchAll(/\b(?:window|global|globalThis|self|root|W)\.(S88[A-Za-z0-9_]*)\s*=(?!=)/g)) if (!def.has(m[1])) def.set(m[1], f);
+  // Scan ui/os/packages.json in runtime load order first so canonical OS exports (e.g. S88Web in ui/web-backend.js)
+  // are not shadowed alphabetically by iframe wrappers (e.g. ui/kernel.js).
+  const pkgPath = path.join(ROOT, 'ui/os/packages.json');
+  const ordered = [];
+  if (fs.existsSync(pkgPath)) {
+    const pkgs = JSON.parse(fs.readFileSync(pkgPath, 'utf8')).packages || [];
+    for (const p of pkgs) for (const f of p.files || []) {
+      const rel = path.posix.normalize('ui/os/' + p.dir + '/' + f);
+      if (src.has(rel)) ordered.push(rel);
+    }
+  }
+  const seen = new Set(ordered);
+  for (const f of src.keys()) if (!seen.has(f)) ordered.push(f);
+  for (const f of ordered) for (const m of src.get(f).matchAll(/\b(?:window|global|globalThis|self|root|W)\.(S88[A-Za-z0-9_]*)\s*=(?!=)/g)) if (!def.has(m[1])) def.set(m[1], f);
   const out = [];
   for (const [f, s] of src) { const a = home(f);
     for (const g of new Set([...s.matchAll(/\bS88[A-Za-z0-9_]*\b/g)].map(m => m[0]))) { const d = def.get(g); if (!d) continue;

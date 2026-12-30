@@ -692,9 +692,6 @@ west-speaker-right-rear = right rear
 
 ## Synth Book: the records
 
-# The book, on its first page.
-synthbook-title = Synth Book
-synthbook-intro = What each instrument is made of, and the three things that make it sound like itself. Hold one away and listen.
 # Opens the 22 hand-drawn pages.
 synthbook-notebook = The notebook: 27 machines drawn by hand
 # On a drawing: back to the book.
@@ -704,10 +701,6 @@ synthbook-to-drawing = Open the drawing, with controls that work
 synthbook-contents = Contents
 synthbook-before = Before
 synthbook-after = Next
-synthbook-missing = { $count ->
-    [one] { $count } sound has no record yet
-   *[other] { $count } sounds have no record yet
-}
 synthbook-no-record = The Synth Book has no record { $name }
 # The three stations of a sound: its source, what colors it, where it is heard from.
 synthbook-chain-makes = What makes it
@@ -769,7 +762,9 @@ synthbook-feed-voice = Voice
 synthbook-feed-drums = Drums
 synthbook-feed-chord = Chord
 synthbook-feed-noise = Noise
+# Feed audio from your active song track into this effect.
 synthbook-feed-track = Your track
+# Playable piano keyboard keys on the Synth Book page.
 synthbook-keys = Keys
 # Two ways to see what comes out.
 synthbook-see-wave = Wave

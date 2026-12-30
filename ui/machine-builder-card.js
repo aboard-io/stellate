@@ -8,9 +8,19 @@ const GROUPS = [
   ['builder-comb', ['comb.gap', 'comb.stiff', 'comb.held', 'felt']],
   ['builder-group-sound', ['board', 'level']],
 ];
+const KIND_NAME = {
+  first: 'builder-kind-first', gear: 'builder-kind-gear', cross: 'builder-kind-cross', adder: 'builder-kind-adder',
+  box: 'builder-kind-box', hammer: 'builder-kind-hammer', chain: 'builder-kind-chain', oval: 'builder-kind-oval',
+  clutch: 'builder-kind-clutch', rod: 'builder-kind-rod', bellows: 'builder-kind-bellows',
+};
+const SOUND_NAME = {
+  bell: 'builder-sound-bell', block: 'builder-sound-block', skin: 'builder-sound-skin', snare: 'builder-sound-snare',
+  tom: 'builder-sound-tom', hat: 'builder-sound-hat', openhat: 'builder-sound-openhat', crash: 'builder-sound-crash',
+  ride: 'builder-sound-ride', cowbell: 'builder-sound-cowbell', tambourine: 'builder-sound-tambourine',
+};
 root.S88MachineCard = (/** @type {any} */ g) => {
   const { S88: M, S88C: K, S88Plain: P, S88MachineBuilder: F, S88MachineArt: Art, S88LabStore: Store } = root, { h } = P, msg = root.S88L10n.t;
-  const nameOf = (/** @type {any} */ p) => msg('builder-kind-' + p.kind), find = (/** @type {number} */ id) => F.find(g.state, id);
+  const nameOf = (/** @type {any} */ p) => KIND_NAME[p.kind] ? msg(KIND_NAME[p.kind]) : p.kind, find = (/** @type {number} */ id) => F.find(g.state, id);
 
   const get = (/** @type {string} */ key) => { const x = F.setting(g.state, key); return x ? x.path.reduce((/** @type {any} */ o, /** @type {any} */ k) => o[k], g.state) : null; };
   function put(/** @type {string} */ key, /** @type {any} */ v) {
@@ -33,7 +43,7 @@ root.S88MachineCard = (/** @type {any} */ g) => {
   const rows = (/** @type {string[]} */ keys) => h('div', { class: 'rg-pile slim' }, keys.map(range));
   const lock = () => P.choice(F.SET.lock.name, F.LOCKS.map((/** @type {string} */ k) => [k, F.lockName(k)]), g.state.lock, (/** @type {string} */ v) => { put('lock', v); g.done(); });
 
-  const up = () => { try { const w = root.parent !== root && root.parent; return (w && w.S88Surface && w.S88Surface.page) || null; } catch { return null; } };
+  const up = () => { try { const w = root.parent !== root && root.parent; return (w && w.S88Rooms && w.S88Rooms.page) || null; } catch { return null; } };
   const trackName = (/** @type {number} */ t) => { const u = up(), tr = M.song.tracks[t]; return tr ? (u ? u.g.nice(tr.name) : tr.name) : ''; };
   function whose(/** @type {number} */ t) {
     const u = up(), w = root.parent, tr = M.song.tracks[t]; if (!tr) return null;
@@ -80,7 +90,7 @@ root.S88MachineCard = (/** @type {any} */ g) => {
     return h('div', { class: 'fh-steps' + (p().len > 32 ? ' many' : '') }, row.el);
   }
   const bodies = (/** @type {any} */ p) => h('div', { class: 'fh-bodies', role: 'group', 'aria-label': msg('builder-do-sound') }, Object.keys(F.SOUNDS).map(k => {
-    const c = h('canvas', { 'aria-hidden': 'true' }), name = msg('builder-sound-' + k); Art.body(c, k, 42, Math.min(3, root.devicePixelRatio || 1));
+    const c = h('canvas', { 'aria-hidden': 'true' }), name = SOUND_NAME[k] ? msg(SOUND_NAME[k]) : k; Art.body(c, k, 42, Math.min(3, root.devicePixelRatio || 1));
     return h('button', { type: 'button', 'data-k': 'body-' + k, 'aria-pressed': String(p.what === k), onclick: () => g.does('sound', { part: p.id, value: k }) }, c, h('span', null, name));
   }));
 
@@ -129,10 +139,10 @@ root.S88MachineCard = (/** @type {any} */ g) => {
     into.replaceChildren(...GROUPS.map(([name, keys]) => h('section', { 'aria-label': msg(name) }, h('h3', null, msg(name)), rows(/** @type {string[]} */ (keys)))), ...(g.rack ? [h('section', { 'aria-label': F.SET.lock.name }, h('h3', null, F.SET.lock.name), lock())] : []),
       ...g.state.parts.map((/** @type {any} */ p) => {
         const by = p.on ?? p.by; return h('section', { 'aria-label': label(p.id) }, h('h3', null, label(p.id)), h('p', null, (by != null ? msg(p.on != null ? 'builder-stands-on' : 'builder-turned-by', { part: label(by) }) + ' ' : '') + g.comes(p, V)),
-          p.kind === 'hammer' && h('select', { class: 'pl-pick', 'data-k': 'what' + p.id, 'aria-label': msg('builder-do-sound'), onchange: (/** @type {any} */ ev) => { g.does('sound', { part: p.id, value: ev.target.value }); g.again(); } }, Object.keys(F.SOUNDS).map(k => h('option', { value: k, selected: p.what === k }, msg('builder-sound-' + k)))),
+          p.kind === 'hammer' && h('select', { class: 'pl-pick', 'data-k': 'what' + p.id, 'aria-label': msg('builder-do-sound'), onchange: (/** @type {any} */ ev) => { g.does('sound', { part: p.id, value: ev.target.value }); g.again(); } }, Object.keys(F.SOUNDS).map(k => h('option', { value: k, selected: p.what === k }, SOUND_NAME[k] ? msg(SOUND_NAME[k]) : k))),
           rows(F.own(p).map((/** @type {any[]} */ x) => 'g' + p.id + '.' + x[0])), F.writes(p) && plays(p), F.writes(p) && listed(p), h('div', { class: 'fh-foot' }, button(msg('builder-do-take'), 'bin', () => { g.does('take', { part: p.id }); g.again(); }, { k: 'take' + p.id })));
       }),
-      h('section', { 'aria-label': msg('builder-tray') }, h('h3', null, msg('builder-tray')), h('div', { class: 'fh-kinds' }, F.KINDS.map((/** @type {string} */ k) => button(msg('builder-kind-' + k), 'plus', () => g.dropIn(k), { k: 'new-' + k })))));
+      h('section', { 'aria-label': msg('builder-tray') }, h('h3', null, msg('builder-tray')), h('div', { class: 'fh-kinds' }, F.KINDS.map((/** @type {string} */ k) => button(KIND_NAME[k] ? msg(KIND_NAME[k]) : k, 'plus', () => g.dropIn(k), { k: 'new-' + k })))));
   };
   return { whose, part, machine, plain, lock, button, put, get, notes, up, nameOf, steps: () => { if (row && row.el.isConnected && find(row.id)) row.paint(); }, shown: (/** @type {string} */ key) => { const x = F.setting(g.state, key); return x.name + ': ' + x.show(get(key)); } };
 };

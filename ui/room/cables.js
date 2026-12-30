@@ -2,7 +2,7 @@
 // local to the case, shared by brasswork, cord ends and the pointer.
 (function (W) {
 'use strict';
-const T = W.S88Tabletop, C = W.S88C, text = (k,a) => W.S88L10n.t('seq-'+k,a);
+const T = W.S88Tabletop, C = W.S88C, msg = W.S88L10n.t;
 const ink = [.011,.012,.014], blue = [.034,.17,.55], linen = [.74,.65,.45], brass = [.57,.32,.095];
 function sockets(t) {
   if (t.seq) return W.S88RoomSeq.ports(t.kind==='drumgrid').map(([name,x],i)=>({
@@ -150,8 +150,8 @@ function make(o) {
       if (inputs.some(j=>C.when('seq.plug',args(t.slot,j.port))) ||
           q.cables?.some(c=>c[0]===from && c[2]===t.slot && c[4]===kind)) active.targets.push(t.slot);
     }
-    if (!active.targets.length) { say(text('no-target')); finish(); return; }
-    say(text(kind==='clock'?'tick':kind==='mod'?'cv':'patch')); show();
+    if (!active.targets.length) { say(msg('seq-no-target')); finish(); return; }
+    say(msg(kind==='clock'?'seq-tick':kind==='mod'?'seq-cv':'seq-patch')); show();
   }
   function connect(to,remove=false,port=0) {
     const old = table().cables?.findIndex(c=>c[0]===active.from && c[2]===to &&
@@ -196,9 +196,9 @@ function make(o) {
     const q = table(), t = T.at(q,active.targets[index]);
     if (!t) return;
     const plugged = q.cables?.some(c=>c[0]===active.from && c[1]===active.fromPort && c[2]===t.slot && c[4]===active.kind);
-    const port = text(active.kind==='note'?'note-out':'clock-out');
+    const port = msg(active.kind==='note'?'seq-note-out':'seq-clock-out');
     const number = T.at(q,active.from)?.kind==='stepgears' ? ' '+(active.fromPort+1) : '';
-    say(text('choice',{action:text(plugged?'unplug':'plug'),name:T.called(q,t),port:port+number}));
+    say(msg('seq-choice',{action:msg(plugged?'seq-unplug':'seq-plug'),name:T.called(q,t),port:port+number}));
     room.hover('g'+t.slot);
   }
   return {
@@ -276,7 +276,7 @@ function make(o) {
       } else if (/^[1-6]$/.test(k) && T.at(table(),active.from)?.kind==='stepgears') {
         active.fromPort = Number(k)-1;
         announce();
-      } else if (k==='Escape') { finish(); say(text('cancel')); }
+      } else if (k==='Escape') { finish(); say(msg('seq-cancel')); }
       else if (['Tab',',','.'].includes(k)) {
         const n=active.targets.length;
         index=(index+(k===',' || ev.shiftKey?-1:1)+n)%n; announce();

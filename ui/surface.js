@@ -1167,8 +1167,9 @@ addEventListener('drop', async e => {
 /** M or S of what is chosen: a track or a bus, by its own button, so that it says and does the same */
 function pressHead(what) {
   const { U } = g, id = U.bus;
-  if (!id) { const on = !g.track()[what]; g.act('track.' + what, { t: U.t }); KM().announce(msg(on ? 'keys-' + what + '-on' : 'keys-' + what + '-off', { name: g.nice(g.track().name) })); return; }
-  if (id.startsWith('bus')) { const k = +id.slice(3), on = !S().buses[k]?.[what]; if (g.act('bus.' + what, { g: k })) KM().announce(msg(on ? 'keys-' + what + '-on' : 'keys-' + what + '-off', { name: g.busName(id) })); }
+  const sayKey = on => what === 'mute' ? (on ? 'keys-mute-on' : 'keys-mute-off') : (on ? 'keys-solo-on' : 'keys-solo-off');
+  if (!id) { const on = !g.track()[what]; g.act('track.' + what, { t: U.t }); KM().announce(msg(sayKey(on), { name: g.nice(g.track().name) })); return; }
+  if (id.startsWith('bus')) { const k = +id.slice(3), on = !S().buses[k]?.[what]; if (g.act('bus.' + what, { g: k })) KM().announce(msg(sayKey(on), { name: g.busName(id) })); }
 }
 /** the browser comes and goes beside the song, and the keyboard stays where it is: / is the key that searches */
 function browser() {
@@ -1388,7 +1389,7 @@ function newPlugin() {
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
-    name: 'stellate/studio', version: '1.0.0', api: 1, about: 'The studio: the song, its editors, the rooms and the library',
+    name: 'stellate/studio', version: '1.0.0', api: 1, about: msg('surface-studio-about'),
     tokens: { color: drawn.colors() },
     layouts: drawn.layouts, overlays: { flow: drawn.flow },
     kinds: {
@@ -1668,4 +1669,16 @@ const S88Surface = W.S88Surface = {
   /** for a room in it (ui/room-host.js) */
   page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave, outOfRoom },
 };
+W.S88App.onPage = true;
+if (W.S88Rooms) {
+  W.S88Rooms.page = S88Surface.page;
+  W.S88Rooms.enter = id => S88Surface.page.enter(id);
+  W.S88Rooms.roomId = () => S88Surface.room?.id || '';
+  W.S88Rooms.inRoom = () => !!S88Surface.room;
+  W.S88Rooms.inMap = () => /map/.test(S88Surface.app?.shell?.effective || '');
+  if (W.S88Daw && W.S88Rooms.doors) {
+    for (const [tab, l] of Object.entries(W.S88Rooms.doors)) W.S88Daw.plug(tab, gd => (gd.enter ? [{ id: 'doors', name: W.S88L10n.t('rooms-closer'), sections: [{ fits: true, body: () => W.S88Plain.h('div', { class: 'doors' }, l.map(([key, label]) => W.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => gd.enter('room:' + key) }, label()))) }] }] : []));
+  }
+}
+if (W.S88Scripts) W.S88Scripts.onChange = () => g?.browse?.again();
 })();

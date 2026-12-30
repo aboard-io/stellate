@@ -2,6 +2,7 @@ msetup-menu = MIDI setup…
 msetup-title = MIDI setup
 msetup-web = Web MIDI
 msetup-tabs = MIDI settings
+# MIDI keyboard keys input mode.
 msetup-keys = Keys
 msetup-clock = Clock
 msetup-learn = Controllers
@@ -12,6 +13,7 @@ msetup-host = The host handles MIDI devices and routing.
 msetup-empty = No MIDI inputs found.
 msetup-none = No MIDI outputs found.
 msetup-inputs = Inputs
+# Song track targeted by MIDI input.
 msetup-track = Track
 msetup-target = All inputs play
 msetup-by = Keys by channel

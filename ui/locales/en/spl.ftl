@@ -935,6 +935,7 @@ lesson-chords-down = Slide down
 lesson-chords-finger = Fingers, eighth { $n } of 16
 lesson-chords-fingers = Where the fingers play
 lesson-chords-homes = The home note
+# Piano keyboard keys to press for the chord.
 lesson-chords-keys = Piano keys: { $notes }
 lesson-chords-lower = Lower
 lesson-chords-lower-note = Lower { $note } by one key
@@ -1039,6 +1040,7 @@ lesson-pitch-first = The first
 lesson-pitch-from = It starts on { $name }.
 lesson-pitch-higher = Start one higher
 lesson-pitch-home = Home on
+# Musical key of the exercise (e.g., key C major).
 lesson-pitch-key = key { $key }
 lesson-pitch-less = Take one off
 # How much of the string sounds, in hundredths of its length.
@@ -1099,6 +1101,7 @@ lesson-line-line = The line
 lesson-line-listen = Listen
 lesson-line-low-word = low
 lesson-line-ms = { $ms } ms
+# Ordinal musical note number and pitch name in a melody.
 lesson-line-note = Note { $n }, { $name }
 lesson-line-notes = The notes of the scale
 lesson-line-nothing-laid = Nothing yet. Press a phrase.
@@ -1110,6 +1113,7 @@ lesson-line-phrases = Phrases
 lesson-line-pitch = The pitch of { $name }
 lesson-line-rate = How fast it goes
 lesson-line-rests = a place to rest
+# Musical scales studied in the melody lesson.
 lesson-line-scales = Scales
 lesson-line-shape-arch = Up and back
 lesson-line-shape-bowl = Down and back
@@ -1129,10 +1133,13 @@ lesson-colour-after = { $s } s after the start
 lesson-colour-apart = { $part }, beats a second
 lesson-colour-beats = { $n } beats a second
 lesson-colour-before = { $s } s before the start
+# One formal section (part) of the piece in the colour lesson.
 lesson-colour-block = Part { $n }
 lesson-colour-blocks = Parts of the piece
+# One instrument part inside a formal section of the song.
 lesson-colour-cell = { $part } in part { $n }
 lesson-colour-empty = Nothing yet. Add a part below.
+# Assigning one musical note to an instrument part.
 lesson-colour-gift = Note { $n } to { $part }
 lesson-colour-hear = Hear { $part }, or leave it out
 lesson-colour-higher = Octave higher
@@ -1140,6 +1147,7 @@ lesson-colour-hint-give = Press a place on a lane to give that note to that play
 lesson-colour-hint-layer = Press a place on a lane to let the part play there, or to silence it.
 lesson-colour-hint-letter = Press a part to change its letter.
 lesson-colour-hint-order = Add a part from the list. Press one in the piece to take it out.
+# Formal section (part) labeled with a form letter like A or B.
 lesson-colour-letter = Part { $n }: { $letter }
 lesson-colour-level = { $part }, how loud
 lesson-colour-lies = From { $lo } to { $hi }
@@ -1306,13 +1314,16 @@ lesson-chance-hint-roll = Press or draw on the picture to move the notes.
 lesson-chance-hint-table = Press a box to choose that bar.
 lesson-chance-hits = Hits
 lesson-chance-hold = Hold
+# Hold/repeat one musical measure (bar) in the chance lesson.
 lesson-chance-hold-bar = Hold bar { $bar }
 lesson-chance-in = In
 lesson-chance-in-name = Bring in { $name }
 lesson-chance-less = Less
 lesson-chance-long = Note { $n }, length { $long }
 lesson-chance-memory = It looks back
+# Markov memory of one previous musical note.
 lesson-chance-memory-1 = One note
+# Markov memory of two previous musical notes.
 lesson-chance-memory-2 = Two notes
 lesson-chance-more = More
 lesson-chance-new-number = New number
@@ -1405,8 +1416,10 @@ lesson-words-chest = chest
 lesson-words-choices = Choices
 lesson-words-early = { $ms } ms early
 lesson-words-fewer = A note fewer
+# Head voice vocal register (high, light singing tone).
 lesson-words-head = head
 lesson-words-higher = Higher
+# Musical key in the vocal/words lesson.
 lesson-words-key = { $key } key
 lesson-words-late = { $ms } ms late
 lesson-words-later = Later
@@ -1418,6 +1431,7 @@ lesson-words-lower = Lower
 lesson-words-more = A note more
 # A sound with no word on it.
 lesson-words-note = a note
+# Progress through the musical notes of a vocal line.
 lesson-words-note-of = note { $n } of { $all }
 lesson-words-on-time = On time
 lesson-words-shorter = Shorter
@@ -2138,6 +2152,7 @@ repl-cmd-lines = Songs in one line, to hear and change
 
 lesson-production-t-drums = Drums
 lesson-production-t-bass = Bass
+# Keyboard instrument track in the production lesson.
 lesson-production-t-keys = Keys
 lesson-production-t-lead = Lead
 lesson-production-reverb = Reverb
@@ -2180,6 +2195,7 @@ lesson-production-kept = It is your song now.
 lesson-production-keep = Keep as my song
 lesson-production-keep-tip = The page opens this mix as your song. Undo brings back the one that was open
 lesson-production-compare = Ways to compare
+# Song sections (parts) in the production lesson.
 lesson-production-parts = Parts
 lesson-production-solo = Solo
 lesson-production-bypass = Bypass A/B

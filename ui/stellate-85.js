@@ -391,7 +391,7 @@ function soundView(box) {
 function fileView(box) {
   const l = el(box, 'label', 's5-words'); el(l, 'span', 's5-lab', msg('stellate-85-name')); const n = el(l, 'input', '', null, { type: 'text', maxlength: D.NAME_MAX, 'data-k': 'name' }); n.value = S.p.name; n.onchange = () => change('NAME', p => { p.name = n.value.trim() || 'NEW PIECE'; });
   if (S.rack) { const x = S.rack.st(), row = el(box, 'div', 's5-row'), pick = (key, says, choices) => { const l = el(row, 'label', 's5-lab', says); menu(l, says, key, choices, x[key], v => S.rack.set({ [key]: v })); };
-    for (const m of S.rack.menu(x)) pick(m.key, msg(m.say).toUpperCase(), m.choices.map(([v, t]) => [v, t.toUpperCase()])); }
+    for (const m of S.rack.menu(x)) pick(m.key, root.S88L10n.fromKey(m.say).toUpperCase(), m.choices.map(([v, t]) => [v, t.toUpperCase()])); }
   const list = el(box, 'div', 's5-dir'), line = (text, about, key, act) => { const b = button(list, '', key, act); el(b, 'b', '', text); el(b, 'span', '', about); };
   line(msg('stellate-85-new-piece'), 'Four empty tracks', 'new', () => { S.pat = S.place = S.page = 0; S.view = 'song'; S.picked.clear(); change('NEW', p => { Object.assign(p, D.blank()); }); say(msg('stellate-85-a-new-piece-undo-brings-the')); });
   if (!S.hosted) { line(msg('stellate-85-keep'), 'Add the four tracks to your song', 'keep', keep); line('OPEN AS A NEW SONG', 'The whole piece, as ordinary tracks', 'open', asSong); }

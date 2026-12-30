@@ -368,7 +368,7 @@ function menu(at, items, o = {}) {
   }
   (document.querySelector('.pl') || document.body).append(box);
   // (asked for by the right button, it opens at the pointer: ui/right-click.js)
-  const by = root.S88RightClick?.at, r = by ? new DOMRect(by.x, by.y - 5, 0, 5) : at.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const by = root.S88Plain.menuAt, r = by ? new DOMRect(by.x, by.y - 5, 0, 5) : at.getBoundingClientRect(), b = box.getBoundingClientRect();
   box.style.left = clamp(r.left, 8, innerWidth - b.width - 8) + 'px';
   box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
   const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)

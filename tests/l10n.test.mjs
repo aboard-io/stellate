@@ -71,12 +71,11 @@ const element = () => ({
   textContent: 'icon',
   setAttribute(key, value) { this[key] = value; }
 });
-const button = api.el(element(), 'app-fit-button');
-assert.equal(button.textContent, 'Fit');
-assert.equal(button['aria-label'], 'Fit view');
-assert.match(button.title, /song/);
+const button = api.el(element(), 'app-play');
+assert.equal(button.textContent, 'Play');
 const input = api.el(element(), 'video-room-find');
 assert.equal(input.placeholder, 'Find');
+assert.equal(input['aria-label'], 'Find footage');
 assert.equal(input.textContent, 'icon');
 const table = api.table(() => [api.t('app-play')]);
 const changes = [];
@@ -154,15 +153,14 @@ const shownRoom = W.lessonWords('studio:rhythm-pulse', { lesson: [step] }, sampl
 assert.deepEqual(shownRoom.lesson, [{ ...step, ask: 'Try' }]);
 assert.equal(sampleLang.fromSource('world-unknown', 'File'), 'File');
 
-// A partial locale can supply the value while missing an individual attribute.
+// A partial locale can supply one attribute while missing another.
 const partial = view('en').api;
-partial.languages.es.files = ['app-fit-button = Test\n    .title = Test tooltip', 'app-fit-button = Said twice\napp-play = {'];
+partial.languages.es.files = ['video-room-find =\n    .placeholder = Buscar', 'video-room-find =\n    .placeholder = Twice\napp-play = {'];
 partial.setLang('es');
-const fallback = partial.el(element(), 'app-fit-button');
-assert.equal(fallback.textContent, 'Test');
-assert.equal(fallback.title, 'Test tooltip');
-assert.equal(fallback['aria-label'], 'Fit view');
-assert.equal(partial.missing.get('es/app-fit-button.aria-label'), 1);
+const fallback = partial.el(element(), 'video-room-find');
+assert.equal(fallback.placeholder, 'Buscar');
+assert.equal(fallback['aria-label'], 'Find footage');
+assert.equal(partial.missing.get('es/video-room-find.aria-label'), 1);
 
 // The page starts when a file of words is missing.
 for (const lost of ['fluent.js', 'catalog.js', 'catalog-en.js']) {
@@ -173,9 +171,9 @@ for (const lost of ['fluent.js', 'catalog.js', 'catalog-en.js']) {
 }
 // Numbers in a message use the digits of the language.
 const digits = view('en').api;
-digits.languages.ar.files = ['app-fit-button = { NUMBER($n) }'];
+digits.languages.ar.files = ['app-play = { NUMBER($n) }'];
 digits.setLang('ar');
-assert.match(digits.t('app-fit-button', { n: 12 }), /١٢/);
+assert.match(digits.t('app-play', { n: 12 }), /١٢/);
 
 const sample = scan('demo.js', `
   h('button', {class: 'pl-b', title: 'Help', 'data-k': 'mute'}, 'Mute');
