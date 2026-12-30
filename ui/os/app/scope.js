@@ -4,11 +4,15 @@
 'use strict';
 const {S88C:C,S88Ops:O}=root;
 const kind=()=>root.S88Tabletop.kind('scope');
-const find=(s,k)=>root.S88VideoPatch.find(s,k);
-const room=s=>root.S88VideoPatch.table(s);
-const state=s=>s.tracks[room(s)]?.host.state;
+const find=(/** @type {Song} */ s,/** @type {number} */ k)=>root.S88VideoPatch.find(s,k);
+const room=(/** @type {Song} */ s)=>root.S88VideoPatch.table(s);
+const state=(/** @type {Song} */ s)=>s.tracks[room(s)]?.host.state;
 const whole={bus:-1};
-let panel=null, liveSlot=null, generation=0;
+/** @type {{ kind: string; set: Record<string, number>; video: { arm?: number; hold?: number; A?: object; B?: object } } | null} */
+let panel=null;
+/** @type {number | null} */
+let liveSlot=null, generation=0;
+/** @param {Song} s @param {{ thing?: number; end?: number; t?: number; bus?: number; slot?: number } | null | undefined} p */
 function place(s,p) {
   if (!p || typeof p!=='object') return null;
   if (p.thing!=null) {
@@ -20,6 +24,7 @@ function place(s,p) {
   if(!track && !Number.isInteger(bus)) return null;
   const strip=track?s.tracks[p.t]:bus===-1?s.mix:s.buses?.[bus];
   if(!strip && (track || bus!==-1)) return null;
+  /** @type {{ t?: number; bus?: number; slot?: number }} */
   const q=track?{t:p.t}:{bus};
   if(p.slot!=null) {
     if(!Number.isInteger(p.slot) || !strip?.inserts?.[p.slot]) return null;
@@ -53,7 +58,9 @@ function enginePlace(s,at) {
   }
   return at;
 }
+/** @param {{ set?: Record<string, number> }} t */
 function settings(t) {
+  /** @type {Record<string, number>} */
   const values={};
   for(const d of kind().dials) {
     const v=t.set?.[d.id];

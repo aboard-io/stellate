@@ -12,7 +12,7 @@ test('MIDI packets are exact snapshots, even when the heap moves', async () => {
   const w = await worklet({ engine });
   const sent = w.p.port.postMessage;
   let packet;
-  w.p.port.postMessage = m => {
+  w.p.port.postMessage = (/** @type {{ type?: string }} */ m) => {
     if (m.type === 'midiout') {
       packet ??= m;
       assert.equal(m, packet);
@@ -45,7 +45,7 @@ test('clock order across messages, exact block boundary, and deferred status wit
   const w = await worklet({ engine });
   const ticks = [], clock = w.p.clock;
   w.tell({ type: 'clock', on: true, msgs: [[248, 0, 0, 128], [250, 0, 0, 7]] });
-  clock.message = st => ticks.push(st);
+  clock.message = (/** @type {number} */ st) => ticks.push(st);
   w.tell({ type: 'clock', msgs: [[251, 0, 0, 7], [252, 0, 0, 1]] });
   w.p.clockQ.sort = w.p.clockQ.shift = () => assert.fail('queue work in process');
   w.turn(1);
@@ -74,7 +74,7 @@ test('offline rehearsal releases strikes and hears a transient without a page tu
   let block = 0;
   engine.UTF8ToString = () => JSON.stringify({ meters: [0, +(block === 13)] });
   const w = await worklet({ engine, options: { rehearsal: { strikes: [[1, 60]], ms: 5000 } } });
-  w.p.tell = (...args) => calls.push([block, ...args]);
+  w.p.tell = (/** @type {unknown[]} */ ...args) => calls.push([block, ...args]);
   for (block = 1; block <= 375; ++block) w.p.process([], w.out);
   assert.deepEqual(calls, [[94, 'noteOff', 1, 60], [94, 'play']]);
   assert.deepEqual(w.said.find(m => m.type === 'heard').tracks, [1]);

@@ -1317,7 +1317,7 @@ M.SINGERS = [
 M.singerCards = {};
 M.singerFile = id => 'cards/singer-' + M.SINGERS[id].name.toLowerCase() + '.bin';
 // Older songs chose by throat length. The old named solos have direct successors.
-const singerId = (/** @type {any} */ o, /** @type {string | undefined} */ name) => M.SINGERS[o.singer] ? o.singer : name === 'Alto, sung' ? 2 : name === 'Man, sung' ? 4 : M.singsLow(o) ? 4 : 0;
+const singerId = (/** @type {{ singer: number; voiceType?: number }} */ o, /** @type {string | undefined} */ name) => M.SINGERS[o.singer] ? o.singer : name === 'Alto, sung' ? 2 : name === 'Man, sung' ? 4 : M.singsLow(o) ? 4 : 0;
 M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
 M.singerRest = (singer = 0) => {
   const { voiceType, breath, singRing } = M.SINGERS[singer];

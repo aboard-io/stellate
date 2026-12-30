@@ -201,9 +201,9 @@ const loudly = s => {
   const three = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   return three(s.at) && (s.span == null || Number.isFinite(s.span) && s.span > 0) && s.r > 0 && (s.wide == null && s.way == null || s.wide > 0 && s.wide <= 180 && three(s.way) && Math.hypot(...s.way) > 0) ? '' : 'sounds is { "at": [x, HIGH, z], "r": cm }, and if it points somewhere "way": [x, HIGH, z] and "wide": degrees';
 };
-const upper = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join('');
-const cId = s => s.replace(/-/g, '_');
-const js = s => JSON.stringify(s);
+const upper = (/** @type {string} */ s) => s.split(/[-_]/).map(w => (w[0] || '').toUpperCase() + w.slice(1)).join('');
+const cId = (/** @type {string} */ s) => s.replace(/-/g, '_');
+const js = (/** @type {unknown} */ s) => JSON.stringify(s);
 
 /** what is wrong with one thing, in sentences */
 export function check(name) {
@@ -279,7 +279,7 @@ function wordsForTable(things, starts, way) {
   const hints = new Map();
   const twoWays = /\b(?:notes?|keys?|bars?|voices?|tracks?|scales?|parts?|rests?|takes?|heads?|pads?)\b/i;
   const clear = /\d|\btakes? (?:it|one|away|back|out|off|from|the)\b/i;
-  const word = (id, text, note = '') => {
+  const word = (/** @type {string} */ id, /** @type {string} */ text, note = '') => {
     if (!text) return '';
     const key = 'tablething-' + id;
     if (key.endsWith('-hint') || key.includes('-when-')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
@@ -293,7 +293,7 @@ function wordsForTable(things, starts, way) {
   for (const t of things) {
     const rawTitle = t.title, rawAbout = t.about || '';
     lines.push('', '# ' + rawTitle);
-    const say = (field, text, note) => word(t.id + '-' + field, text, note);
+    const say = (/** @type {string} */ field, /** @type {string} */ text, note = '') => word(t.id + '-' + field, text, note);
     t.title = say('title', t.title, rawAbout);
     t.about = say('about', t.about);
     for (const key of QUESTIONS) t.when[key] = say('when-' + key, t.when[key]);

@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'products/products.json'), 'utf8'));
 // ** any depth, * within a folder
-const rx = g => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
+const rx = (/** @type {string} */ g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
 const rules = map.order.flatMap(name => map.products[name].files.map(g => ({ name, g, rx: rx(g), n: 0 })));
 
 /** the product that owns a file, or null */
@@ -24,7 +24,7 @@ export const home = f => { const r = rules.find(q => q.rx.test(f)); if (r) r.n++
 export const files = () => [...new Set(execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean))].filter(f => fs.existsSync(path.join(ROOT, f)));
 
 // comments and strings out, in one pass
-const strip = src => src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, m => m[0] === '/' ? '' : m[0] + m[0]);
+const strip = (/** @type {string} */ src) => src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, (/** @type {string} */ m) => m[0] === '/' ? '' : m[0] + m[0]);
 /** the reaches that are not allowed, as 'file -> product Global' */
 export function reaches() {
   const src = new Map(), def = new Map();

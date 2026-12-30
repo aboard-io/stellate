@@ -10,13 +10,92 @@ import { createRequire } from 'node:module';
 
 const need = createRequire(import.meta.url);
 
-/** @typedef {{ tag: string, attrs: Record<string, string>, props: Record<string, unknown>, children: (StubNode | string)[], textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
+/** @typedef {string | number | boolean | null | undefined | (() => void) | ((v: number, id: string) => void)} AttrVal */
+/** @typedef {Record<string, AttrVal>} AttrMap */
+/** @typedef {{ tag: string, attrs: Record<string, string>, props: AttrMap, children: (StubNode | string)[], textContent: string, click: () => void, find: (fn: (n: StubNode) => boolean) => StubNode | undefined, all: (fn: (n: StubNode) => boolean) => StubNode[] }} StubNode */
+/** @typedef {{ head?: string, label?: string, on?: boolean, go?: () => void }} MenuItem */
+/** @typedef {{ name?: string, rev?: number, mute?: number }} ClipStub */
+/** @typedef {{ mode?: number, arm?: number, clips?: ClipStub[], name?: string, inserts?: object[] }} TrackStub */
+/** @typedef {{ tracks: TrackStub[] }} SongStub */
+/** @typedef {{ name: string, presets: object[], mixes?: number[], knobs?: object }} LabStub */
+/** @typedef {{ params: Array<{ id: string, k: number, def?: number, label?: string, tip?: string, out?: boolean, group?: string, scale?: string, marks?: Record<string, string> }>, presets: Array<{ name: string, values: Record<number, number> }> }} EffectSheetStub */
+/** @typedef {{ slot: number, kind: string, title: string, summary: string, ownTrack?: number, hits: Array<{ at: number, n: number }> }} RoomSeqStub */
+/** @typedef {{ slot: number, kind: string, seq?: { follow?: boolean, track?: number } }} TableThingStub */
+/** @typedef {{ key: string, label: string, kind: string, command?: string, args?: object, hit: [number, number], perform?: (run?: (cmd: string, args: object) => void, id?: string, ev?: object | null) => void }} DeskControlStub */
+/** @typedef {{ page: number, pages: string[], presetPage: number, presetBanks: number, controls: DeskControlStub[] }} DeskWingStub */
+/** @typedef {{ id: string, name: string, cls: string, acts: StubNode[], sections: Array<{ body: () => StubNode, list: StubNode[] }> }} VoiceCardStub */
+/** @typedef {{
+ *   song: SongStub,
+ *   LABS: Record<string, LabStub>,
+ *   insert: (o: { type: string }) => object,
+ *   padOf: (tr: object, n: number) => number,
+ * }} S88ModelStub */
+/** @typedef {{
+ *   U: { track: number, audio?: { clip?: number } },
+ *   roomSequencers: (song: object) => RoomSeqStub[],
+ *   tabletop: () => { things: TableThingStub[] },
+ * }} S88AppStub */
+/** @typedef {{
+ *   exec: (id: string, args: object, opts?: object) => void,
+ *   when: (id: string, args: object) => boolean,
+ * }} S88CmdStub */
+/** @typedef {{ load: (song: object) => void, undo: () => void, seal: () => void }} S88DocStub */
+/** @typedef {{
+ *   from: (src: string, opts?: object) => { prog: { spl?: string } },
+ *   sheet: (prog: { spl?: string } | null | undefined) => { native?: string, presets: Array<{ name: string, values: Record<number, number> }> } | null,
+ * }} S88EffectStub */
+/** @typedef {{ effectSheet: (x: object, s: object) => EffectSheetStub | null }} S88DStub */
+/** @typedef {{ recordings: (g: object, t: number) => VoiceCardStub[] }} S88DawVoiceStub */
+/** @typedef {{ panel: (s: object, bank?: number, page?: number, presetPage?: number) => { wing: DeskWingStub | null } }} S88DeskStub */
+/** @typedef {{ sheetOf: (x: object, s: object) => { presets: Array<{ name: string, values: Record<number, number> }> } }} S88FxFaceStub */
+/** @typedef {{
+ *   document?: { createElement: (tag: string) => StubNode & { style: Record<string, string> } },
+ *   S88: S88ModelStub,
+ *   S88App: S88AppStub,
+ *   S88C: S88CmdStub,
+ *   S88Doc: S88DocStub,
+ *   S88Effect: S88EffectStub,
+ *   S88D: S88DStub,
+ *   S88Plain?: {
+ *     h: typeof makeNode,
+ *     icon: (name: string) => StubNode,
+ *     menu: (_at: object | null, list: MenuItem[]) => {
+ *       style: Record<string, string>,
+ *       getBoundingClientRect: () => { left: number, top: number, width: number, height: number, right: number, bottom: number },
+ *       querySelectorAll: () => Array<{ style: Record<string, string> }>,
+ *     },
+ *   },
+ *   S88SynthLook?: { paint: (c: object) => object },
+ *   S88Controls?: { control: (cfg: { id: string, k: string, label: string, value: number, set: (v: number, id: string) => void, done?: () => void }) => StubNode },
+ *   S88Daw?: { plug: () => void },
+ *   S88DawVoice?: S88DawVoiceStub,
+ *   S88RoomDesk?: S88DeskStub,
+ *   S88FxFace?: S88FxFaceStub,
+ * }} TestWindow */
 
-/** @param {string} tag @param {Record<string, unknown> | null | undefined} attrs @param {...unknown} kids @returns {StubNode} */
+/** @param {unknown} v @returns {v is { boot: () => { ready: Promise<void> } }} */
+function isHeadless(v) {
+  return typeof v === 'object' && v !== null && 'boot' in v && typeof v.boot === 'function';
+}
+
+/** @param {unknown} v @returns {v is TestWindow} */
+function isTestWindow(v) {
+  return typeof v === 'object' && v !== null && 'S88' in v && 'S88App' in v && 'S88C' in v && 'S88Doc' in v && 'S88Effect' in v && 'S88D' in v;
+}
+
+/** @returns {Record<string, string>} */
+const emptyStyle = () => ({});
+
+/** @param {unknown} v @returns {v is StubNode} */
+function isStubNode(v) {
+  return typeof v === 'object' && v !== null && 'tag' in v && 'attrs' in v && 'props' in v && 'children' in v && 'all' in v && 'find' in v && 'click' in v;
+}
+
+/** @param {string} tag @param {AttrMap | null | undefined} attrs @param {...unknown} kids @returns {StubNode} */
 function makeNode(tag, attrs, ...kids) {
   /** @type {Record<string, string>} */
   const cleanAttrs = {};
-  /** @type {Record<string, unknown>} */
+  /** @type {AttrMap} */
   const props = {};
   if (attrs && typeof attrs === 'object') {
     for (const [k, v] of Object.entries(attrs)) {
@@ -31,7 +110,7 @@ function makeNode(tag, attrs, ...kids) {
   const push = item => {
     if (item == null || item === false || item === true) return;
     if (Array.isArray(item)) { item.forEach(push); return; }
-    if (typeof item === 'object' && 'tag' in item) children.push(/** @type {StubNode} */ (item));
+    if (isStubNode(item)) children.push(item);
     else children.push(String(item));
   };
   kids.forEach(push);
@@ -46,7 +125,9 @@ function makeNode(tag, attrs, ...kids) {
     },
     click() {
       const fn = props.onclick;
-      if (typeof fn === 'function') fn();
+      if (typeof fn === 'function' && fn.length === 0) {
+        Reflect.apply(fn, undefined, []);
+      }
     },
     all(fn) {
       /** @type {StubNode[]} */
@@ -60,43 +141,39 @@ function makeNode(tag, attrs, ...kids) {
   return node;
 }
 
-const headless = /** @type {{ boot: () => { ready: Promise<void> } }} */ (need('./headless.js'));
-const H = headless.boot();
+const rawHeadless = need('./headless.js');
+if (!isHeadless(rawHeadless)) throw new Error('headless.js missing boot()');
+const H = rawHeadless.boot();
 await H.ready;
 
-/** @type {Record<string, unknown>} */
-const win = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis.window));
-/** @type {{ song: Record<string, unknown> & { tracks: Record<string, unknown>[] }, LABS: Record<string, { name: string, presets: unknown[], mixes?: number[], knobs?: Record<string, unknown> }>, insert: (o: { type: string }) => Record<string, unknown>, padOf: (tr: unknown, n: number) => number }} */
-const M = /** @type {typeof M} */ (win.S88);
-/** @type {{ U: Record<string, unknown> & { track: number, audio?: { clip?: number } }, roomSequencers: (song: unknown) => Array<{ slot: number, kind: string, title: string, summary: string, ownTrack?: number, hits: Array<{ at: number, n: number }> }>, tabletop: () => { things: Array<{ slot: number, kind: string, seq?: { follow?: boolean, track?: number } }> } }} */
-const A = /** @type {typeof A} */ (win.S88App);
-/** @type {{ exec: (id: string, args: Record<string, unknown>, opts?: Record<string, unknown>) => unknown, when: (id: string, args: Record<string, unknown>) => boolean }} */
-const C = /** @type {typeof C} */ (win.S88C);
-/** @type {{ load: (song: unknown) => void, undo: () => void, seal: () => void }} */
-const Doc = /** @type {typeof Doc} */ (win.S88Doc);
-/** @type {{ from: (src: string, opts?: Record<string, unknown>) => { prog: { spl?: string } }, sheet: (prog: { spl?: string } | null | undefined) => { native?: string, presets: Array<{ name: string, values: Record<number, number> }> } | null }} */
-const Effect = /** @type {typeof Effect} */ (win.S88Effect);
-
-/** @type {{ effectSheet: (x: unknown, s: unknown) => { params: Array<{ id: string, k: number, def?: number, label?: string, tip?: string, out?: boolean, group?: string, scale?: string, marks?: Record<string, string> }>, presets: Array<{ name: string, values: Record<number, number> }> } | null }} */
-const D = /** @type {typeof D} */ (win.S88D);
-/** @type {Array<{ head?: string, label?: string, on?: boolean, go?: () => void }>} */
+/** @type {unknown} */
+const rawWin = globalThis.window;
+if (!isTestWindow(rawWin)) throw new Error('headless window globals missing');
+const win = rawWin;
+const M = win.S88;
+const A = win.S88App;
+const C = win.S88C;
+const Doc = win.S88Doc;
+const Effect = win.S88Effect;
+const D = win.S88D;
+/** @type {MenuItem[]} */
 let lastMenu = [];
 
 // Minimal stubs to load daw-voice.js + Room desk/machine without a browser.
 if (!win.document) {
   win.document = {
-    createElement: (/** @type {string} */ tag) => ({ ...makeNode(tag, null), style: /** @type {Record<string, string>} */ ({}) })
+    createElement: (tag) => ({ ...makeNode(tag, null), style: emptyStyle() })
   };
 }
 if (!win.S88Plain) {
   win.S88Plain = {
     h: makeNode,
-    icon: (/** @type {string} */ name) => makeNode('svg', { 'data-icon': name }),
-    menu: (/** @type {unknown} */ _at, /** @type {typeof lastMenu} */ list) => {
+    icon: (name) => makeNode('svg', { 'data-icon': name }),
+    menu: (_at, list) => {
       lastMenu = list;
-      const btns = list.filter(it => it && !it.head).map(() => ({ style: /** @type {Record<string, string>} */ ({}) }));
+      const btns = list.filter(it => it && !it.head).map(() => ({ style: emptyStyle() }));
       return {
-        style: /** @type {Record<string, string>} */ ({}),
+        style: emptyStyle(),
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 180, height: 240, right: 180, bottom: 240 }),
         querySelectorAll: () => btns
       };
@@ -104,11 +181,11 @@ if (!win.S88Plain) {
   };
 }
 if (!win.S88SynthLook) {
-  win.S88SynthLook = { paint: (/** @type {unknown} */ c) => c };
+  win.S88SynthLook = { paint: (c) => c };
 }
 if (!win.S88Controls) {
   win.S88Controls = {
-    control: (/** @type {{ id: string, k: string, label: string, value: number, set: (v: number, id: string) => void, done?: () => void }} */ cfg) =>
+    control: (cfg) =>
       makeNode('div', { class: 'ctl', 'data-k': cfg.k, 'data-id': cfg.id, 'data-val': String(cfg.value) }, cfg.label)
   };
 }
@@ -120,12 +197,10 @@ for (const script of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 
   need('../ui/' + script + '.js');
 }
 
-/** @type {{ recordings: (g: unknown, t: number) => Array<{ id: string, name: string, cls: string, acts: StubNode[], sections: Array<{ body: () => StubNode, list: StubNode[] }> }> }} */
-const DawVoice = /** @type {typeof DawVoice} */ (win.S88DawVoice);
-/** @type {{ panel: (s: unknown, bank?: number, page?: number, presetPage?: number) => { wing: { page: number, pages: string[], presetPage: number, presetBanks: number, controls: Array<{ key: string, label: string, kind: string, command?: string, args?: Record<string, unknown>, hit: [number, number], perform?: (run?: (cmd: string, args: Record<string, unknown>) => void, id?: string, ev?: unknown) => void }> } | null } }} */
-const Desk = /** @type {typeof Desk} */ (win.S88RoomDesk);
-/** @type {{ sheetOf: (x: unknown, s: unknown) => { presets: Array<{ name: string, values: Record<number, number> }> } }} */
-const FxFace = /** @type {typeof FxFace} */ (win.S88FxFace);
+const DawVoice = win.S88DawVoice;
+const Desk = win.S88RoomDesk;
+const FxFace = win.S88FxFace;
+if (!DawVoice || !Desk || !FxFace) throw new Error('UI scripts failed to register globals');
 
 /** @param {string} rel */
 function loadSong(rel) {
@@ -139,7 +214,7 @@ test('A. Voice panel renders rich recording card, clip list, and controls on rec
   const t = 8; // River Track 8: VOICE (mode === 4, 15 audio clips)
   const tr = M.song.tracks[t];
   assert.ok(tr && tr.mode === 4, 'River Track 8 is a recording-only track (mode === 4)');
-  const clips = /** @type {Array<{ name?: string, rev?: number, mute?: number }>} */ (tr.clips);
+  const clips = tr.clips || [];
   assert.equal(clips.length, 15, 'River Track 8 holds 15 clips');
 
   /** @type {string[]} */
@@ -156,7 +231,7 @@ test('A. Voice panel renders rich recording card, clip list, and controls on rec
     },
     nice: (/** @type {string} */ s) => s,
     color: () => '#e07a5f',
-    act: (/** @type {string} */ id, /** @type {Record<string, unknown>} */ args) => C.exec(id, args),
+    act: (/** @type {string} */ id, /** @type {object} */ args) => C.exec(id, args),
     paint: () => { paints++; },
     enter: (/** @type {string} */ where) => entered.push(where)
   };
@@ -201,7 +276,7 @@ test('A. Voice panel renders rich recording card, clip list, and controls on rec
 
   // Exercise Backwards, Silent & Record arm commands with 1-step undo
   Doc.seal();
-  const clip0 = () => /** @type {Array<{ rev?: number, mute?: number }>} */ (M.song.tracks[t]?.clips)?.[0];
+  const clip0 = () => M.song.tracks[t]?.clips?.[0];
   const revBtn = sec.list.map(n => n.find(x => x.attrs['data-k'] === 'rec.rev')).find(Boolean);
   assert.ok(revBtn);
   const wasRev = Boolean(clip0()?.rev);
@@ -365,7 +440,7 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
     const allBtn = firstWing.controls.find(c => c.label === 'All presets');
     assert.ok(allBtn && typeof allBtn.perform === 'function', 'console wing has All presets menu button');
     lastMenu = [];
-    /** @type {Array<{ cmd: string, args: Record<string, unknown> }>} */
+    /** @type {Array<{ cmd: string, args: object }>} */
     const ran = [];
     allBtn.perform((cmd, args) => ran.push({ cmd, args }), 'presets.all', null);
     const items = lastMenu.filter(it => !it.head);

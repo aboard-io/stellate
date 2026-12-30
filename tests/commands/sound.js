@@ -20,7 +20,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     const A = window.S88App, C = window.S88C, U = window.S88State.U, R = A.soundRoom, start = JSON.stringify(M.song), names = (A.splRooms || []).filter((/** @type {string} */ n) => /^sound-/.test(n)), only = process.env.LESSON; assert(names.length, 'there are lessons');
     try {
       for (const name of only ? names.filter((/** @type {string} */ n) => n.includes(only)) : names) {
-        await C.exec('studio.open', { name }); assert.strictEqual(U.room.id, name); const l = A.room().lesson, scope = l.every((/** @type {any} */ q) => q.see === 'scope');
+        await C.exec('studio.open', { name }); assert.strictEqual(U.room.id, name); const l = A.room().lesson, scope = l.every((/** @type {{ see?: string }} */ q) => q.see === 'scope');
         if (scope) assert.strictEqual(l.length, 4, name + ' has 4 scope steps');
         else { assert(l.length >= 7 && l.length <= 9, name + ' has 7 to 9 steps'); assert(l[l.length - 1].check.carried && l[l.length - 2].check.yours, name + ' ends with yours, and keeping it'); }
         for (let k = 0; k < l.length; ++k) {

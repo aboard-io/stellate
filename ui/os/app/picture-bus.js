@@ -39,15 +39,18 @@ const presets=[
  ['Transit','An unlocked frame rolls through a colored afterimage.',{SYNC:74,ECHO:66,DYE:48}],
  ['Fire escape','A staircase of drifting red lines leads into the frame.',{LINE:27,FRAME:21,BEND:35,TURN:52,ZOOM:61,ECHO:78,HUE:90,DYE:84}]
 ];
+/** @param {Song} s @param {unknown} ref */
 const valid=(s,ref)=>{
   if(typeof ref!=='string'||ref.length>160) return false;
   if(/^(film|dry|glitch|field:[0-9a-fA-F]{6}|photo:[\w.-]+|clip:[\w.:-]+)$/.test(ref)) return true;
   const m=/^(camera|scope|synth|track):(\d+)$/.exec(ref);
   if(!m) return false;
-  if(m[1]==='track') return !!s.tracks[+m[2]];
-  return root.S88VideoPatch.find(s,+m[2])?.kind===(m[1]==='synth'?'videosynth':m[1]);
+  if(m[1]==='track') return !!s.tracks[Number(m[2])];
+  return root.S88VideoPatch.find(s,Number(m[2]))?.kind===(m[1]==='synth'?'videosynth':m[1]);
 };
+/** @param {Song} s */
 const read=s=>s.optics?.raster||{};
+/** @param {Song} s @param {string} id @param {CommandArgs} a */
 function change(s,id,a) {
   const d=read(s), next={...d}, {key,value,track,by,deep}=a;
   if(id==='cable') {
@@ -95,6 +98,7 @@ const actions={
  move:['Move glitch control',{key:'str',by:'str?',track:'int?',deep:'num?',lfo:'int?'}]
 };
 const keys=Object.keys(defaults);
+/** @param {string} id @param {CommandCtx} c @param {() => number} r */
 const genFor=(id,c,r)=>{
  if(id==='cable') return {port:r()<.5?'in':'key',from:r()<.5?'film':'dry'};
  if(id==='power'||id==='flashes') return {on:r()<.5};
@@ -104,8 +108,8 @@ const genFor=(id,c,r)=>{
 };
 C.defs('optics',Object.entries(actions).map(([id,[label,args]])=>({
  id:'optics.'+id,args,writes:id==='cable'?['optics','tracks']:['optics'],icon:'pVid',
- label:()=>label,tip:()=>label,when:(c,a)=>!!change(c.s,id,a),
- whyNot:()=> 'Check the source and control.',gen:(c,r)=>genFor(id,c,r),run:(c,a)=>change(c.s,id,a)
+ label:()=>label,tip:()=>label,when:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>!!change(c.s,id,a),
+ whyNot:()=> 'Check the source and control.',gen:(/** @type {CommandCtx} */ c,/** @type {() => number} */ r)=>genFor(id,c,r),run:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>change(c.s,id,a)
 })));
 // A preset can reuse a camera slot. Its cables and motion belong to the old camera.
 /** @param {any} old @param {any} s @param {any[]} edits */
