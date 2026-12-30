@@ -816,13 +816,14 @@ const ready = () => loading = loading || (async () => {
   if (!root.S88Racks) await script('os/core/racks.js');
   if (root.S88L) await root.S88L.presetsReady('kits');
   await root.S88Library?.ready().catch(() => {}); // (the names a rack of one's own may not have, and the families it may be in)
+  /** @type {Record<string, string>} */
   const MACHINE_ABOUT = {
     boom: 'rack-tracks-about-boom', club: 'rack-tracks-about-club', mayfly: 'rack-tracks-about-mayfly',
     sideboard: 'rack-tracks-about-sideboard', jacquard: 'rack-tracks-about-jacquard',
     glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade',
   };
   // (the drum machines have no script: each is its kit, on a track of its own)
-  if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => ({ id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: MACHINE_ABOUT[w.id] ? msg(MACHINE_ABOUT[w.id]) : '', cabinet: '', kit: w.kit })));
+  if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => { const ak = Object.hasOwn(MACHINE_ABOUT, w.id) ? MACHINE_ABOUT[w.id] : ''; return { id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: ak ? msg(ak) : '', cabinet: '', kit: w.kit }; }));
   // (a rack only looked at that leaves the song: its page is being closed)
   Doc().listeners.push(meanwhile, (why, _, __, more) => { if (!more?.look) Promise.resolve().then(() => refresh(why)); });
 })().catch(e => { loading = null; throw e; });
@@ -1320,5 +1321,6 @@ const still = (el, graph, t = -1) => lend({ el, track: t, card: true, narrow: fa
 const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
 
 root.S88RackStudio = { ready, refresh, leave, fetchText, lib, faceSet: (name, set, label) => edit(label, 'rack.face', { name, set }), panels, hangIn, still, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
-if (root.S88SoundKinds) root.S88SoundKinds.rackLoader = root.S88RackStudio;
+const soundKinds = Reflect.get(root, 'S88SoundKinds');
+if (soundKinds && typeof soundKinds === 'object') Reflect.set(soundKinds, 'rackLoader', root.S88RackStudio);
 })(typeof window !== 'undefined' ? window : globalThis);

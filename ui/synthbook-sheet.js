@@ -328,6 +328,8 @@ function bind(svg, page, st, hand) {
   return () => { for (const over of [...open]) over(); lift(); };
 }
 
-root.S88Sheet = { stateOf, svg, bind, show };
-if (root.S88Wholes) root.S88Wholes.sheet = root.S88Sheet;
+const sheet = { stateOf, svg, bind, show };
+root.S88Sheet = sheet;
+const wholes = Reflect.get(root, 'S88Wholes');
+if (wholes && typeof wholes === 'object') Reflect.set(wholes, 'sheet', sheet);
 })(typeof window !== 'undefined' ? window : globalThis);

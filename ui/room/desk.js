@@ -23,7 +23,7 @@ function board(cabinet, wide, pose) {
     controls.push({ kind, x, z, r, cap, label, key, command, args, min: 0,
       max: 100, step: .01, value: value ?? def, def, ...more });
   }
-  return { cabinet, wide, pose, plates, controls, words, bars, lamps,
+  return { cabinet, wide, pose, plates, controls, words, bars, lamps, presetPage: 0,
     plate: (...q) => plates.push(q), word: (...q) => words.push(q),
     knob: (...q) => add('knob', ...q),
     button(x, z, r, cap, label, command, args, on, more) {

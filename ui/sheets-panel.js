@@ -10,6 +10,7 @@ const { h } = P;
 const write = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 const button = (key, label, onclick, more = {}) => h('button', { class: 'pl-b', type: 'button', 'data-k': key, onclick, ...more }, label);
 
+/** @type {Record<string, string>} */
 const SETTING_NAME = {
   'copier-size': 'copier-size', 'copier-contrast': 'copier-contrast', 'copier-crooked': 'copier-crooked',
   'copier-wear': 'copier-wear', 'copier-dirt': 'copier-dirt', 'copier-line': 'copier-line',
@@ -17,6 +18,7 @@ const SETTING_NAME = {
   'notice-early': 'notice-early', 'notice-damage': 'notice-damage', 'notice-water': 'notice-water',
   'notice-tone': 'notice-tone', 'notice-soft': 'notice-soft', 'notice-level': 'notice-level',
 };
+/** @type {Record<string, string>} */
 const SETTING_HELP = {
   'copier-size': 'copier-size-help', 'copier-contrast': 'copier-contrast-help', 'copier-crooked': 'copier-crooked-help',
   'copier-wear': 'copier-wear-help', 'copier-dirt': 'copier-dirt-help', 'copier-line': 'copier-line-help',
@@ -26,7 +28,10 @@ const SETTING_HELP = {
 };
 
 function amount({ ns, key, store, run, format }) {
-  const k = ns + '-' + key, q = store.table[key], name = SETTING_NAME[k] ? msg(SETTING_NAME[k]) : key, about = SETTING_HELP[k] ? msg(SETTING_HELP[k]) : '';
+  const k = ns + '-' + key, q = store.table[key];
+  const nk = Object.hasOwn(SETTING_NAME, k) ? SETTING_NAME[k] : '';
+  const hk = Object.hasOwn(SETTING_HELP, k) ? SETTING_HELP[k] : '';
+  const name = nk ? msg(nk) : key, about = hk ? msg(hk) : '';
   const set = (value, drag) => run(ns + '.set', { key, value: +value.toFixed(4) }, ns + '.' + key + drag);
   const e = P.range({ id: key, label: name, about, min: q.lo, max: q.hi, step: q.step, def: q.def, value: q.def, format, set });
   e.setAttribute('aria-description', about);

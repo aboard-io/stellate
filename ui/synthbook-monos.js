@@ -4,6 +4,7 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const INK = '#141311', RED = '#d9381e', BLUE = '#1d6bff', GREEN = '#0b9e68', AMBER = '#e07a00', PLUM = '#7b2cbf', EDGE = [92, 422, 752];
+/** @type {Record<string, string>} */
 const LEGEND = {
   tune: 'synthbook-legend-tune', 'osc-2': 'synthbook-legend-osc-2', overdrive: 'synthbook-legend-overdrive',
   ring: 'synthbook-legend-ring', hpf: 'synthbook-legend-hpf', reso: 'synthbook-legend-reso', lpf: 'synthbook-legend-lpf',
@@ -15,9 +16,13 @@ const LEGEND = {
   level: 'synthbook-legend-level', 'fm-index': 'synthbook-legend-fm-index', pitch: 'synthbook-legend-pitch',
   fall: 'synthbook-legend-fall',
 };
+/** @type {Record<string, string>} */
 const MONO_SUB = { snapper: 'synthbook-snapper-subtitle', basement: 'synthbook-basement-subtitle', cricket: 'synthbook-cricket-subtitle', tandem: 'synthbook-tandem-subtitle', taproot: 'synthbook-taproot-subtitle', triphammer: 'synthbook-triphammer-subtitle' };
+/** @type {Record<string, string>} */
 const MONO_ABOUT = { snapper: 'synthbook-snapper-about', basement: 'synthbook-basement-about', cricket: 'synthbook-cricket-about', tandem: 'synthbook-tandem-about', taproot: 'synthbook-taproot-about', triphammer: 'synthbook-triphammer-about' };
+/** @type {Record<string, string>} */
 const MONO_BADGE = { snapper: 'synthbook-snapper-badge', basement: 'synthbook-basement-badge', cricket: 'synthbook-cricket-badge', tandem: 'synthbook-tandem-badge', taproot: 'synthbook-taproot-badge', triphammer: 'synthbook-triphammer-badge' };
+/** @type {Record<string, string>} */
 const MONO_BOX = {
   'snapper-1': 'synthbook-snapper-box-1', 'snapper-2': 'synthbook-snapper-box-2', 'snapper-3': 'synthbook-snapper-box-3',
   'basement-1': 'synthbook-basement-box-1', 'basement-2': 'synthbook-basement-box-2', 'basement-3': 'synthbook-basement-box-3',
@@ -26,21 +31,24 @@ const MONO_BOX = {
   'taproot-1': 'synthbook-taproot-box-1', 'taproot-2': 'synthbook-taproot-box-2', 'taproot-3': 'synthbook-taproot-box-3',
   'triphammer-1': 'synthbook-triphammer-box-1', 'triphammer-2': 'synthbook-triphammer-box-2', 'triphammer-3': 'synthbook-triphammer-box-3',
 };
+/** @type {Record<string, string>} */
 const MONO_NOTE = { snapper: 'synthbook-snapper-note', basement: 'synthbook-basement-note', cricket: 'synthbook-cricket-note', tandem: 'synthbook-tandem-note', taproot: 'synthbook-taproot-note', triphammer: 'synthbook-triphammer-note' };
+/** @type {Record<string, string>} */
 const MONO_WRONG = { snapper: 'synthbook-snapper-crossed-out', basement: 'synthbook-basement-crossed-out', cricket: 'synthbook-cricket-crossed-out', tandem: 'synthbook-tandem-crossed-out', taproot: 'synthbook-taproot-crossed-out', triphammer: 'synthbook-triphammer-crossed-out' };
+/** @type {Record<string, string>} */
 const MONO_RIGHT = { snapper: 'synthbook-snapper-instead', basement: 'synthbook-basement-instead', cricket: 'synthbook-cricket-instead', tandem: 'synthbook-tandem-instead', taproot: 'synthbook-taproot-instead', triphammer: 'synthbook-triphammer-instead' };
 // a knob or a switch: its name on the page, which third it is in, its place there (0 to 2), its row, where it stands, its colour, what it says
 const at = (box, col, row) => ({ x: EDGE[box] + 62 + 104 * col, y: row ? 326 : 208 });
-const knob = (id, box, col, row, val, color, label, r = 23) => ({ id, ...at(box, col, row), r, val, color, get label() { return msg(LEGEND[label] || 'synthbook-legend-tune'); } });
-const rocker = (id, box, col, row, on, color, label) => ({ id, ...at(box, col, row), on, color, get label() { return msg(LEGEND[label] || 'synthbook-legend-sync'); } });
+const knob = (id, box, col, row, val, color, label, r = 23) => ({ id, ...at(box, col, row), r, val, color, get label() { return msg((Object.hasOwn(LEGEND, label) && LEGEND[label]) || 'synthbook-legend-tune'); } });
+const rocker = (id, box, col, row, on, color, label) => ({ id, ...at(box, col, row), on, color, get label() { return msg((Object.hasOwn(LEGEND, label) && LEGEND[label]) || 'synthbook-legend-sync'); } });
 /** page NUM: id, year, what of it, its three boxes' names, colour, and the drawing's own things */
 const page = (num, id, year, accent, o, spec) => ({
-  id, num, chapter: 'analog', title: id.toUpperCase(), year, get subtitle() { return msg(MONO_SUB[id] || 'synthbook-snapper-subtitle'); }, rackPath: `spl/racks/${id}.spl`, mono: true, accent, get about() { return msg(MONO_ABOUT[id] || 'synthbook-snapper-about'); },
+  id, num, chapter: 'analog', title: id.toUpperCase(), year, get subtitle() { return msg((Object.hasOwn(MONO_SUB, id) && MONO_SUB[id]) || 'synthbook-snapper-subtitle'); }, rackPath: `spl/racks/${id}.spl`, mono: true, accent, get about() { return msg((Object.hasOwn(MONO_ABOUT, id) && MONO_ABOUT[id]) || 'synthbook-snapper-about'); },
   ...o, wire: Object.fromEntries(Object.entries(o.wire).map(([k, w]) => [k, `${id}.i_${w.replace(' ', '/v ')}`])), fixed: Object.fromEntries(Object.entries(o.fixed || {}).map(([k, v]) => [/\//.test(k) ? k : `${id}.i_${k}/v`, v])),
-  spec: { seed: 326 + num, get badge() { return msg(MONO_BADGE[id] || 'synthbook-snapper-badge'); },
-    boxes: EDGE.map((x, i) => ({ x, y: 114, w: 330, h: 352, get title() { return msg(MONO_BOX[`${id}-${i + 1}`] || 'synthbook-snapper-box-1'); } })),
-    whiteouts: [{ x: 124, y: 404, w: 260, h: 30, get text() { return msg(MONO_NOTE[id] || 'synthbook-snapper-note'); }, stroke: accent }],
-    crossouts: [{ x: 452, y: 430, get wrong() { return msg(MONO_WRONG[id] || 'synthbook-snapper-crossed-out'); }, get right() { return msg(MONO_RIGHT[id] || 'synthbook-snapper-instead'); }, rx: 600, ry: 428 }],
+  spec: { seed: 326 + num, get badge() { return msg((Object.hasOwn(MONO_BADGE, id) && MONO_BADGE[id]) || 'synthbook-snapper-badge'); },
+    boxes: EDGE.map((x, i) => ({ x, y: 114, w: 330, h: 352, get title() { const bk = `${id}-${i + 1}`; return msg((Object.hasOwn(MONO_BOX, bk) && MONO_BOX[bk]) || 'synthbook-snapper-box-1'); } })),
+    whiteouts: [{ x: 124, y: 404, w: 260, h: 30, get text() { return msg((Object.hasOwn(MONO_NOTE, id) && MONO_NOTE[id]) || 'synthbook-snapper-note'); }, stroke: accent }],
+    crossouts: [{ x: 452, y: 430, get wrong() { return msg((Object.hasOwn(MONO_WRONG, id) && MONO_WRONG[id]) || 'synthbook-snapper-crossed-out'); }, get right() { return msg((Object.hasOwn(MONO_RIGHT, id) && MONO_RIGHT[id]) || 'synthbook-snapper-instead'); }, rx: 600, ry: 428 }],
     keys: { x: 96, y: 536, w: 992, h: 174, low: o.low || 36, high: o.high || 60 }, ...spec } });
 
 root.S88SynthbookMonos = () => [

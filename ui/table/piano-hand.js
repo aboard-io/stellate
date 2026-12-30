@@ -38,9 +38,11 @@ function make(o) {
   const look = (slot = winSlot) => stand.look(T.at(o.table(), slot)?.kind || 'piano'); // (the thing's own: a clavinet's keys are not where a grand's are)
   /** the piano under a point, and what of it: { t, q } @param {TableVec2} xy */
   const under = xy => { for (const t of pianos()) { const q = stand.touch(t.slot, xy[0], xy[1]); if (q) return { t, q }; } return null; };
+  /** @type {Record<string, string>} */
   const LAY_KEY = { bolt: 'tabletop-lays-bolt', screw: 'tabletop-lays-screw', eraser: 'tabletop-lays-eraser', felt: 'tabletop-lays-felt', coin: 'tabletop-lays-coin', paper: 'tabletop-lays-paper', chain: 'tabletop-lays-chain', ball: 'tabletop-lays-ball' };
+  /** @type {Record<string, string>} */
   const LAY_TIP = { bolt: 'tabletop-lays-bolt-tip', screw: 'tabletop-lays-screw-tip', eraser: 'tabletop-lays-eraser-tip', felt: 'tabletop-lays-felt-tip', coin: 'tabletop-lays-coin-tip', paper: 'tabletop-lays-paper-tip', chain: 'tabletop-lays-chain-tip', ball: 'tabletop-lays-ball-tip' };
-  const words = (/** @type {string} */ what, /** @type {number} */ key) => msg('tabletop-lying', { what: LAY_KEY[what] ? msg(LAY_KEY[what]) : what, note: M.noteName(key) });
+  const words = (/** @type {string} */ what, /** @type {number} */ key) => { const lk = Object.hasOwn(LAY_KEY, what) ? LAY_KEY[what] : ''; return msg('tabletop-lying', { what: lk ? msg(lk) : what, note: M.noteName(key) }); };
   const touch = (/** @type {string} */ name, /** @type {Record<string, unknown>} */ args) => { if (C.when('room.' + name, args)) C.exec('room.' + name, args); };
   /** a place on the strings under a finger, kept to where things may lie; null off them @param {PianoGesture} g @param {TableVec2} xy */
   const place = (g, xy) => { const q = stand.touch(g.slot, xy[0], xy[1], 'strings'); return q && typeof q.key === 'number' ? { key: T.clamp(q.key, ...T.KEYS), along: Math.round(T.clamp(q.along ?? 0, ...T.LAY) * 10) / 10 } : null; };
@@ -175,7 +177,7 @@ function make(o) {
       }
       if (g.is === 'pedal' || g.is === 'rests' || (far < FAR && !g.moved)) return true; g.moved = true; P.dragging = true; const p = place(g, xy), t = T.at(o.table(), g.slot);
       if (g.is === 'tray' && g.what) {
-        if (!p) { o.says(xy, LAY_KEY[g.what] ? msg(LAY_KEY[g.what]) : g.what); return true; }
+        if (!p) { const lk = Object.hasOwn(LAY_KEY, g.what) ? LAY_KEY[g.what] : ''; o.says(xy, lk ? msg(lk) : g.what); return true; }
         if (run('room.lay', { slot: g.slot, what: g.what, ...p }, g.id) === false) { hands.delete(ev.pointerId); return true; }
         const cur = T.at(o.table(), g.slot);
         g.is = 'lies'; g.one = (cur?.lies.length ?? 1) - 1; g.on = p; picked = g.one; o.says(xy, words(g.what, p.key)); return true;
@@ -194,7 +196,7 @@ function make(o) {
       // From far off, a press on what is played sounds and brings it near — never opens the options ring.
       if (g.far && tapped && !g.went && (g.is === 'key' || g.is === 'string' || g.is === 'pedal')) go(g.slot, g.q, g.from);
       if (g.is === 'lies' && g.off && ev.type === 'pointerup') run('room.lift', { slot: g.slot, one: g.one }, g.id);
-      if ((g.is === 'tray' || g.is === 'lies') && tapped) { if (g.is === 'lies' && g.one != null) picked = g.one; const lie = g.is === 'lies' && g.one != null ? T.at(o.table(), g.slot)?.lies[g.one] : undefined; o.says(g.at, lie ? words(lie[0], lie[1]) : (LAY_TIP[g.what || ''] ? msg(LAY_TIP[g.what || '']) : '')); o.linger(); if (!g.mine && o.chosen) o.chosen(g.slot); else o.choose('g' + g.slot); }
+      if ((g.is === 'tray' || g.is === 'lies') && tapped) { if (g.is === 'lies' && g.one != null) picked = g.one; const lie = g.is === 'lies' && g.one != null ? T.at(o.table(), g.slot)?.lies[g.one] : undefined; const tipKey = g.what && Object.hasOwn(LAY_TIP, g.what) ? LAY_TIP[g.what] : ''; o.says(g.at, lie ? words(lie[0], lie[1]) : (tipKey ? msg(tipKey) : '')); o.linger(); if (!g.mine && o.chosen) o.chosen(g.slot); else o.choose('g' + g.slot); }
       else if (g.is === 'lid') o.linger(); else if (!hands.size) o.hush();
       if (!hands.size) { P.dragging = false; room.held(false); o.paint(); } return true;
     },
@@ -222,7 +224,7 @@ function make(o) {
     /** what lies on the strings of a piano, for its panel: each by name, and the one in hand with where it is */
     set(t, { btn, set, byDrag }) {
       const list = t.lies, one = Math.min(picked, list.length - 1), it = list[one], k = T.kind(t.kind), lays = k.lays || [];
-      const lay = (/** @type {HTMLElement} */ at) => P.menu(at, lays.map(what => ({ label: LAY_KEY[what] ? msg(LAY_KEY[what]) : what, go: () => { const free = [60, 48, 55, 67, 63, 52, 72, 43, 58, 75, 40, 70].find(n => !list.some(q => Math.abs(q[1] - n) < 2)) ?? 60; picked = list.length; run('room.lay', { slot: t.slot, what, key: free, along: 34 }); } })), { label: msg('tabletop-lay') });
+      const lay = (/** @type {HTMLElement} */ at) => P.menu(at, lays.map(what => { const lk = Object.hasOwn(LAY_KEY, what) ? LAY_KEY[what] : ''; return { label: lk ? msg(lk) : what, go: () => { const free = [60, 48, 55, 67, 63, 52, 72, 43, 58, 75, 40, 70].find(n => !list.some(q => Math.abs(q[1] - n) < 2)) ?? 60; picked = list.length; run('room.lay', { slot: t.slot, what, key: free, along: 34 }); } }; }), { label: msg('tabletop-lay') });
       const e = set(msg('tabletop-on-strings'), ...list.map((q, i) => btn(words(q[0], q[1]), null, () => { picked = i; o.paint(); }, { on: i === one, k: 'lies' + i })),
         btn(msg('tabletop-lay'), 'plus', lay, { menu: true, k: 'lay', off: list.length >= T.LAID }),
         it ? byDrag(msg('tabletop-lies-string'), it[1], ...T.KEYS, v => M.noteName(Math.round(v)), (key, g) => run('room.carry', { slot: t.slot, one, key }, g), { def: 60 }) : null,

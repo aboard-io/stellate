@@ -16,7 +16,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const IDLE_MS = 4500;
 const HUD_DEPTH = 48; // cm in front of the camera for foreground 3D plates & case
 const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
-/** @template T @param {() => T} make @returns {T} */
+/** @template {object} T @param {() => T} make @returns {T} */
 const tbl = make => root.S88L10n?.table ? root.S88L10n.table(make) : make();
 
 const ICONS = {

@@ -5,8 +5,11 @@
 (function (/** @type {any} */ root) {
 'use strict';
 const msg = root.S88L10n.t, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), NOTE = { frogs: 'frogs-frog', tide: 'tide-rock' };
+/** @type {Record<string, string>} */
 const ABOUT_TITLE = { frogs: 'frogs-title', tide: 'tide-title', purl: 'purl-title', proof: 'proof-title' };
+/** @type {Record<string, string>} */
 const ABOUT_HELP = { frogs: 'frogs-help', tide: 'tide-help', purl: 'purl-help', proof: 'proof-help' };
+/** @type {Record<string, string>} */
 const ABOUT_PIC = { frogs: 'frogs-picture', tide: 'tide-picture', purl: 'purl-picture', proof: 'proof-picture' };
 const THING = { frogs: 'frog', tide: 'rock' }, LIST = { frogs: 'frogs', tide: 'rocks' };
 let page = null;
@@ -40,8 +43,8 @@ function mount(el, id, host) {
   const sound = note => { if (playing() || t < 0) return; const e = env(), n = K.key(e, note, s.low); host.playNote(t, e.pads ? 36 + n : n, 300, s.loud); };
 
   // ---------------------------------------------------------------- the picture
-  const cvs = h('canvas', { class: 'un-pic', tabindex: 0, role: 'application', 'data-k': 'picture', 'aria-label': msg(ABOUT_PIC[id]), 'aria-description': msg(ABOUT_HELP[id]) }), line = h('p', { class: 'un-line', role: 'status' }), top = h('div', { class: 'un-top' }), rest_ = h('div', { class: 'un-top un-rest' }), open = h('div', { class: 'un-open', hidden: true }), hand = h('div', { class: 'un-hand' }), sets = h('div', { class: 'un-sets' });
-  const stage = h('div', { class: 'un-stage' }, cvs, open, line), box = h('section', { class: 'pl un', 'data-machine': id, 'aria-label': msg(ABOUT_TITLE[id]) }, top, rest_, stage, hand, h('h3', null, msg('unruly-settings')), sets); el.replaceChildren(box);
+  const cvs = h('canvas', { class: 'un-pic', tabindex: 0, role: 'application', 'data-k': 'picture', 'aria-label': msg((Object.hasOwn(ABOUT_PIC, id) && ABOUT_PIC[id]) || 'frogs-picture'), 'aria-description': msg((Object.hasOwn(ABOUT_HELP, id) && ABOUT_HELP[id]) || 'frogs-help') }), line = h('p', { class: 'un-line', role: 'status' }), top = h('div', { class: 'un-top' }), rest_ = h('div', { class: 'un-top un-rest' }), open = h('div', { class: 'un-open', hidden: true }), hand = h('div', { class: 'un-hand' }), sets = h('div', { class: 'un-sets' });
+  const stage = h('div', { class: 'un-stage' }, cvs, open, line), box = h('section', { class: 'pl un', 'data-machine': id, 'aria-label': msg((Object.hasOwn(ABOUT_TITLE, id) && ABOUT_TITLE[id]) || 'frogs-title') }, top, rest_, stage, hand, h('h3', null, msg('unruly-settings')), sets); el.replaceChildren(box);
   const look = () => { const n = now(); return { s, r: n.r, t: n.t, e: n.e, chosen, hold, near, pull: pulled, name: k => (n.e.pads ? String(k + 1) : M.noteName(k)), calm: calm.matches }; };
   // the lights: the picture's display and the notes' own under it, in one housing. Another size is another display, and the last one stays until it is lit
   let lamps = /** @type {any} */ (null), turn = 0, over_ = '', near = null; const dark = l => { if (l) { l.main.pause(); l.foot?.pause(); } };

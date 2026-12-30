@@ -209,11 +209,13 @@ W.S88Rooms.made.harmony = async (el, g) => {
   /** settings as lines, down a column and then to the next (.rg-pile, ui/kit/plain.css) */
   const pile = (l, cls = '') => { l = l.flat().filter(Boolean); return h('div', { class: 'rg-pile h-pile ' + cls, style: { '--rows': size === 'phone' ? l.length : R.rows } }, l); };
   /** its inversions from the lowest upwards, each by its lowest note, as keys on one line */
+  /** @type {Record<string, string>} */
   const TURN_KEY = { root: 'harmony-turn-root', first: 'harmony-turn-first', second: 'harmony-turn-second', third: 'harmony-turn-third' };
+  /** @type {Record<string, string>} */
   const TURNED_KEY = { root: 'harmony-turned-root', first: 'harmony-turned-first', second: 'harmony-turned-second', third: 'harmony-turned-third' };
   const lowest = () => { const all = Why.inversions(c.list, S(), i, c);
-    return h('div', { class: 'h-lows', role: 'group', 'aria-label': msg('harmony-inversion'), style: { '--n': all.length } }, all.map(v => { const best = v.best && all.length > 1, turn = msg(TURN_KEY[v.turn] || 'harmony-turn-root');
-      return button('inv' + v.inv, [h('b', null, v.why.a.bass), h('small', null, msg(TURNED_KEY[v.turn] || 'harmony-turned-root'))], () => { act('prog.chords', { p: c.p, chords: c.list.map((x, j) => j === i ? v.chord : x) }); F.hear(F.of(), i); },
+    return h('div', { class: 'h-lows', role: 'group', 'aria-label': msg('harmony-inversion'), style: { '--n': all.length } }, all.map(v => { const best = v.best && all.length > 1, turn = msg((Object.hasOwn(TURN_KEY, v.turn) && TURN_KEY[v.turn]) || 'harmony-turn-root');
+      return button('inv' + v.inv, [h('b', null, v.why.a.bass), h('small', null, msg((Object.hasOwn(TURNED_KEY, v.turn) && TURNED_KEY[v.turn]) || 'harmony-turned-root'))], () => { act('prog.chords', { p: c.p, chords: c.list.map((x, j) => j === i ? v.chord : x) }); F.hear(F.of(), i); },
         { class: best ? 'best' : '', 'aria-pressed': String(v.on), 'aria-label': v.name + ', ' + turn + (best ? ', ' + msg('harmony-leads-best') : ''), title: v.name + ', ' + turn + (best ? ' (' + msg('harmony-leads-best') + ')' : '') + '\n' + W.S88L10n.fromKey(v.why.head, v.why.a) + '. ' + W.S88L10n.fromKey(v.why.says, v.why.a) }); })); };
   const long = () => { const n = now().beats || 4; return P.range({ id: 'long', label: msg('harmony-length'), value: n, min: 1, max: Math.max(16, n), step: 1, def: 4, color: '#7350bd', format: lasts, set: (v, id) => { F.beats(c.k, i, v, id); look(); redraw(); }, done: () => g.paint() }); };
   /** what lies under it: a note of one's own, one that is held through the chords after it, its root once more; and its notes placed again */
