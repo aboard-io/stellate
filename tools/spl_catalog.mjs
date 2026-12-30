@@ -93,7 +93,7 @@ for (const name of Object.keys(studioPatches))
   if (!needed.has(name)) throw Error('Add '+name+' to editorstudios() in libraries/studios.spl');
 
 // Read the same DSP patches as the player. No command host is needed.
-Object.assign(ctx.window,{S88App:{editorStudios:cards,studioPatches},S88Doc:{},S88State:{U:{}},S88C:{defs(){},...words}});
+Object.assign(ctx.window,{S88App:{editorStudios:cards,studioPatches},S88Doc:{listeners:[]},S88State:{U:{}},S88C:{defs(){},...words}});
 for (const file of ['common','studios']) {
   const filename=join(ui,'os/app',file+'.js');
   runInContext(read(filename),ctx,{filename});
