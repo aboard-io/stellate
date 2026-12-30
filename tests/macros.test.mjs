@@ -33,6 +33,8 @@ async function replay(name, check, values = {}) {
 }
 
 const kit = add(3), next = add(3);
+press('track.rename', { t: kit, value: 'Drums Kit' });
+press('track.rename', { t: next, value: 'Drums Next' });
 C.front({ track: kit });
 press('macro.start');
 press('track.select', { t: next });
@@ -49,12 +51,14 @@ C.front({ track: next });
 await replay('Backbeat', () => assert.deepEqual(C.ctx().pat.notes, M.song.tracks[kit].patterns[0].notes));
 
 const t = add(0), other = add(0);
+press('track.rename', { t, value: 'Synth One' });
+press('track.rename', { t: other, value: 'Synth Two' });
 C.front({ track: t });
 const wrong = await C.run('macro.run', { name: 'Backbeat' });
 assert.equal(wrong.ok, false);
 assert.match(wrong.why, /drum/i);
 press('macro.start');
-const effects = ['FILTER', 'DRIVE', 'CHOPPER'];
+const effects = ['FILTERLAB', 'FUZZLAB', 'MODLAB'];
 for (const [slot, type] of effects.entries()) {
   press('insert.add', { t, type });
   for (const value of [32, 45, 71 + slot])
@@ -74,11 +78,11 @@ await replay('Heat', () => assert.deepEqual(C.ctx().tr.inserts, M.song.tracks[t]
 await replay('Heat', () => assert.equal(C.ctx().tr.inserts[0].p[0], 22), { [controls[0].key]: 22 });
 
 // A chain goes after the effects that a track has.
-press('insert.add', { t: other, type: 'FUZZ' });
-await replay('Heat', () => assert.deepEqual(C.ctx().tr.inserts.map(x => x.type), ['FUZZ', ...effects]));
+press('insert.add', { t: other, type: 'DELAYLAB' });
+await replay('Heat', () => assert.deepEqual(C.ctx().tr.inserts.map(x => x.type), ['DELAYLAB', ...effects]));
 
 // What cannot be done at the end takes back all that was done before it.
-press('macro.edit', { name: 'Heat then not', text: chain + 'insert.add track=chosen slot=0 type="FUZZ"\n' });
+press('macro.edit', { name: 'Heat then not', text: chain + 'insert.add track=chosen slot=0 type="DELAYLAB"\n' });
 press('track.level', { t: other, value: 55 });
 press('edit.undo');
 const before = song(), history = D.history.slice(), redo = D.future.slice();
@@ -186,13 +190,13 @@ C.front({ track: t });
 const removed = await roundTrip('Replace', () => {
   press('insert.param', { t, slot: 0, k: 0, value: 25 });
   press('insert.remove', { t, slot: 0 });
-  press('insert.add', { t, type: 'FUZZ' });
+  press('insert.add', { t, type: 'DELAYLAB' });
   press('insert.mix', { t, slot: 2, value: 48 });
 });
 assert.match(A.macroQuestions(removed)[0].label, /filter/i);
 await roundTrip('Slot left open', () => {
   press('insert.remove', { t, slot: 1, keep: true });
-  press('insert.add', { t, type: 'FUZZ' });
+  press('insert.add', { t, type: 'DELAYLAB' });
   press('insert.param', { t, slot: 1, k: 0, value: 36 });
 });
 
@@ -315,5 +319,70 @@ assert.ok((await C.run('macro.run', { name: 'Voice' })).ok);
 assert.equal(A.macroRecording(), 'REC 0');
 press('macro.cancel');
 press('edit.undo');
+
+// New coverage: C.front clip/comp, relative here.clip/chosen_clip bindings, song.name,
+// pattern.clear, song.edit (resolved through C.settersOf + fallback), choice/bool questions,
+// and saved macros exposed across reloads/resets.
+const audioTrack = add(4);
+const sampleData = new Float32Array(96000).fill(0.1);
+const media = await M.call('audioPut', 0, { rate: 48000, name: 'ClipRec' }, Buffer.from(sampleData.buffer).toString('base64'));
+assert.ok(media > 0);
+await M.refreshTakes();
+press('clip.add', { clip: { media, at: 0, lock: 0, passes: [24000] } }, { at: { track: audioTrack } });
+C.front({ track: audioTrack, clip: 0 });
+assert.equal(C.front().clip, 0);
+press('macro.start');
+press('clip.reverse', { k: 0 });
+const clipMacro = stop('FlipClip');
+assert.match(clipMacro, /let chosen_clip = here\.clip/);
+assert.match(clipMacro, /clip\.reverse .*clip=chosen_clip/);
+assert.equal(M.song.tracks[audioTrack].clips[0].rev, 1);
+press('clip.reverse', { k: 0 });
+await replay('FlipClip', () => assert.equal(M.song.tracks[audioTrack].clips[0].rev, 1));
+
+// Comp binding in C.front() and macro recording
+press('comp.make', { k: 0, len: 4 }, { at: { track: audioTrack } });
+const compId = M.song.tracks[audioTrack].comps[0].id;
+assert.equal(C.front().comp, compId);
+press('macro.start');
+press('comp.choose', { id: compId, lane: 0 });
+const compMacro = stop('PickLane0');
+assert.match(compMacro, /let chosen_comp = here\.comp/);
+assert.match(compMacro, /id=chosen_comp/);
+
+// song.name, pattern.clear, and song.edit (setter resolution + raw fallback)
+C.front({ track: other });
+press('macro.start');
+press('song.name', { value: 'MACRO SONG' });
+press('pattern.clear');
+press('song.edit', { ops: [{ op: 'set', path: ['tracks', other, 'level'], value: 44 }] });
+press('song.edit', { ops: [{ op: 'set', path: ['tracks', other, 'customNote'], value: 'keep' }] });
+const miscMacro = stop('MiscEdits');
+assert.match(miscMacro, /song\.name value="MACRO SONG"/);
+assert.match(miscMacro, /pattern\.clear/);
+assert.match(miscMacro, /track\.level .*value=44|value=level1\.value/);
+assert.match(miscMacro, /song\.edit ops=/);
+
+// Choice & boolean parameterization in A.macroQuestions()
+const choiceSrc = 'use "controls"\nlet m = choice("m", "Mode", ["Off", "On"], 1)\nlet k = choice("k", "Kind", ["A", "B", "C"], 2)\nlet b = toggle("b", "Bypass", false)\n';
+const qs = A.macroQuestions(choiceSrc);
+assert.deepEqual(qs.map(q => [q.kind, q.key, q.value]), [['choice', 'm', 1], ['choice', 'k', 2], ['toggle', 'b', false]]);
+assert.deepEqual(qs[0].options, ['Off', 'On']);
+
+// Boolean recording produces a choice question and parses cleanly
+C.front({ track: other });
+press('macro.start');
+press('io.track.arm', { t: other, value: true });
+const armMacro = stop('ArmIt');
+assert.ok(A.macroQuestions(armMacro).some(q => q.kind === 'choice'));
+
+// Saved macros remain visible across console resets (reloads) and A.splOpen('macros/...')
+A.consoleReset();
+assert.ok(A.macroNames().includes('FlipClip'));
+assert.equal(A.macroSource('FlipClip'), clipMacro);
+const opened = await A.splOpen('macros/flipclip');
+assert.equal(opened.ok, true);
+assert.equal(opened.src, clipMacro);
+
 assert.deepEqual(C.argErrors, []);
 console.log('ok   macros');

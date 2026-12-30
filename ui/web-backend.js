@@ -1016,28 +1016,106 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
         return post({ type: 'card', name: nm, json, bytes: blob.size });
       } catch (e) { log.warn('the card ' + nm, e); return { error: String(e && /** @type {any} */ (e).message || e) }; }
     },
-    // the AUDIO track (section 44): a file the engine does not read itself (WAV and AIFF it does) decoded here, as the
-    // plugin decodes it with JUCE's readers; then the engine's resampler, stereo
+    // the AUDIO track (section 44): long files and non-WAV imports stream through chunked S88Takes.put (no 600 s cap, no monolithic PCM base64)
     async audioImport(/** @type {string} */ b64, /** @type {string | undefined} */ name) {
-      const id = await post({ type: 'call', cmd: 'audioImport', args: [b64, name || 'TAKE'] });
-      if (id !== -1) return id;
-      const buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(fromBase64(b64).buffer).catch(() => null);
+      const takes = /** @type {any} */ (window).S88Takes;
+      const title = String(name || 'TAKE').slice(0, 40);
+      /** @type {Uint8Array | null} */
+      let raw = fromBase64(b64);
+      const wav = /** @type {any} */ (window).S88Clips?.wavSource?.(raw.buffer, raw.byteLength);
+      if (takes?.put && wav && wav.frames > 4 * 65536) {
+        const { rate, frames, start, align, decode } = wav;
+        const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+        try {
+          const got = await takes.put(0, { name: title, rate }, frames, (/** @type {number} */ k) => {
+            const count = Math.min(65536, frames - k * 65536);
+            return decode(view, start + k * 65536 * align, count);
+          });
+          return got > 0 ? got : -1;
+        } finally {
+          raw = null;
+        }
+      }
+      const id = await post({ type: 'call', cmd: 'audioImport', args: [b64, title] });
+      if (id !== -1) { raw = null; return id; }
+      /** @type {AudioBuffer | null} */
+      let buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(/** @type {ArrayBuffer} */ (raw.buffer)).catch(() => null);
+      raw = null;
       if (!buf) return -1;
-      const ch = Math.min(2, buf.numberOfChannels), n = Math.min(buf.length, Math.floor(buf.sampleRate * 600)), x = new Float32Array(n * ch);
-      for (let c = 0; c < ch; ++c) { const d = buf.getChannelData(c); for (let i = 0; i < n; ++i) x[i * ch + c] = d[i]; }
-      return post({ type: 'call', cmd: 'audioImportPcm', args: [toBase64(x), buf.sampleRate, ch, name || 'TAKE'] });
+      if (takes?.putDecoded) {
+        try {
+          const got = await takes.putDecoded({ name: title, rate: buf.sampleRate }, buf);
+          return got > 0 ? got : -1;
+        } finally {
+          buf = null;
+        }
+      }
+      const PART = 65536, frames = buf.length, rate = buf.sampleRate;
+      /** @type {Float32Array | null} */
+      let l = buf.getChannelData(0);
+      /** @type {Float32Array | null} */
+      let r = buf.numberOfChannels > 1 ? buf.getChannelData(1) : l;
+      if (takes?.put) {
+        try {
+          const got = await takes.put(0, { name: title, rate }, frames, (/** @type {number} */ k) => {
+            const from = k * PART, count = Math.max(0, Math.min(PART, frames - from)), out = new Float32Array(count * 2);
+            if (l && r) for (let i = 0; i < count; ++i) { out[i * 2] = l[from + i] ?? 0; out[i * 2 + 1] = r[from + i] ?? 0; }
+            if (from + count >= frames) { l = r = null; buf = null; }
+            return out;
+          });
+          return got > 0 ? got : -1;
+        } finally {
+          l = r = null; buf = null;
+        }
+      }
+      let takeId = 0;
+      for (let from = 0; from < frames; from += PART) {
+        const count = Math.min(PART, frames - from), out = new Float32Array(count * 2);
+        for (let i = 0; i < count; ++i) { out[i * 2] = l[from + i] ?? 0; out[i * 2 + 1] = r[from + i] ?? 0; }
+        const meta = { name: title, rate, ...(from ? { more: 1 } : {}), ...(from + count < frames ? { open: 1 } : {}) };
+        takeId = await post({ type: 'takePut', take: takeId, meta, data: out }, [out.buffer]);
+        if (!(takeId > 0)) break;
+      }
+      l = r = null; buf = null;
+      return takeId > 0 ? takeId : -1;
     },
     // the microphone into the worklet's input (the recorder's), asked for the first time it is wanted; off: let go
     async audioInput(/** @type {boolean} */ on, /** @type {string} */ device) { // (device: the input's own name for itself, or the browser's choice)
-      if (!on) { if (mic) { mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; } return false; }
+      const setSession = (/** @type {'playback' | 'play-and-record'} */ type) => {
+        try { const nav = /** @type {Navigator & { audioSession?: { type: string } }} */ (navigator); if (nav.audioSession) nav.audioSession.type = type; } catch (e) { /* older Safari */ }
+      };
+      if (!on) {
+        if (mic) { mic.src.disconnect(); mic.stream.getTracks().forEach(t => t.stop()); mic = null; }
+        setSession('playback');
+        return false;
+      }
       if (mic) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+      setSession('play-and-record');
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, ...(device ? { deviceId: { exact: device } } : {}) } });
+        const base = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(device ? { deviceId: { exact: device } } : {}) };
+        /** @type {MediaStream} */
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: { ...base, channelCount: 2 } });
+        } catch (err) {
+          const code = err && typeof err === 'object' ? /** @type {any} */ (err).name : '';
+          if (code === 'OverconstrainedError' || code === 'ConstraintNotSatisfiedError') {
+            try { stream = await navigator.mediaDevices.getUserMedia({ audio: base }); }
+            catch (err2) {
+              const code2 = err2 && typeof err2 === 'object' ? /** @type {any} */ (err2).name : '';
+              if (device && (code2 === 'OverconstrainedError' || code2 === 'ConstraintNotSatisfiedError')) stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              else throw err2;
+            }
+          } else throw err;
+        }
         const src = /** @type {AudioContext} */ (ctx).createMediaStreamSource(stream); src.connect(/** @type {AudioWorkletNode} */ (node)); mic = { stream, src };
         keepReady(); roundTrip();
         return true; // (after boot)
-      } catch (e) { return false; }
+      } catch (e) {
+        setSession('playback');
+        return false;
+      }
     },
     async listSongs() {
       // (Safari's IndexedDB can fail to open and never say so: the start-up line waited for ever. After 4 s, none)

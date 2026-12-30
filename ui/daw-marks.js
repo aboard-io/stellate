@@ -10,7 +10,7 @@ W.S88DawMarks = g => {
   function clipsOf(t) {
     const tr = S().tracks[t], white = 'rgba(255,255,255,.92)';
     if (!tr.free) {
-      return g.clipSpans(t).map((q, i) => ({ i, name: q.name, from: q.from, to: q.to,
+      return g.clipSpans(t).map((q, i) => ({ i, name: q.name, from: q.from, to: q.to, comp: tr.clips?.[i]?.comp || null,
         draw: (c, w, high) => W.S88DawClips.draw(c.getContext('2d'), t, i, w, high, white) }));
     }
     const FF = W.S88FreeForm, one = secondsOfBar();
@@ -29,18 +29,37 @@ W.S88DawMarks = g => {
   const free = t => { const { U } = g; return S().tracks[t].free && U.t === t && !U.shut && U.tab === 'sound' ? W.S88App.U.audio?.clip || 0 : null; };
   /** those of a row of the song, a bar `wide` px and the row `high` */
   function clips(t, wide, high) {
-    const { U } = g, tr = S().tracks[t], bars = g.bars(), open = free(t);
-    return clipsOf(t).filter(q => q.from < bars).map(q => {
+    const { U } = g, tr = S().tracks[t], bars = g.bars(), open = free(t), seenComps = new Set(), out = [];
+    for (const q of clipsOf(t).filter(x => x.from < bars)) {
       const w = Math.max(6, (Math.min(bars, q.to) - q.from) * wide - 2), c = h('canvas');
       const on = tr.free ? open === q.i : !U.bus && U.mark?.t === t && U.mark.i === q.i;
       const from = Math.floor(q.from) + 1;
+      const compObj = q.comp ? (tr.comps || []).find(x => x.id === q.comp) : null;
       c.width = Math.min(2048, Math.ceil(w * 2));
       c.height = Math.ceil((high - 10) * 2);
       q.draw(c, c.width, c.height);
-      return h('button', { type: 'button', class: 'clip4' + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
+      out.push(h('button', { type: 'button', class: 'clip4' + (q.comp ? ' comp-clip' : '') + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
+        'data-comp': q.comp || null,
         'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
-        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c);
-    });
+        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c));
+      if (compObj && !seenComps.has(compObj.id)) {
+        seenComps.add(compObj.id);
+        const expanded = !!g.TR?.openComps?.has(t);
+        const toggle = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          g.TR?.toggleComps?.(t);
+        };
+        out.push(h('button', { type: 'button', class: 'comp-toggle', 'data-k': `clcomp.${t}.${compObj.id}`, 'data-comp': compObj.id,
+          'aria-expanded': String(expanded),
+          'aria-label': `${compObj.name || msg('recording-takes')} (${compObj.lanes.length})`,
+          title: compObj.name || msg('recording-takes'),
+          style: { left: q.from * wide + 3 + 'px', maxWidth: Math.max(44, w - 6) + 'px' },
+          onclick: toggle },
+        `${expanded ? '▾' : '▸'} ${compObj.name || msg('recording-takes')} · ${compObj.lanes.length}`));
+      }
+    }
+    return out;
   }
   /** a clip that is pressed is the one in hand, and its cards come */
   function press(t, i) {
