@@ -203,7 +203,8 @@ function make(rackId, patch) {
       const x = left + (k.x+k.w/2)*w, d = length*(k.black ? root.S88Keybed.LONG : 1), z = .55 + d/2;
       const h = k.black ? 1.13 : 1.42, y = k.black ? 2.36 : 1.09, colour = paint(k.black ? keys.black : keys.white,k.black ? black : ivory);
       spot({ kind:'key',param:k.n },point(x,y+h/2,z+d*.27,true),k.w*w*.46);
-      active.push({ x,y,z,n:k.n,d,h,w:k.w*w-.074,colour,black:k.black });
+      const width = k.w*w-.074;
+      active.push({ x,y,z,n:k.n,d,h,w:width,colour,black:k.black,pose:{x,y,z,roll:0,size:[width,h,d]} });
     }
   }
   const shelfInk = lazy(unique+'shelf', () => {
@@ -382,7 +383,7 @@ function make(rackId, patch) {
     current = parts;
     // TapeBatch instances by (kind, one). Give each spindle its own instance number;
     // keep the one-off metalwork together, not a copy of every panel in every synth.
-    const group = owner && {kind:far ? 'synth.far' : 'synth.near',one:0,id:owner.id};
+    const group = owner && {kind:far ? 'synth.far' : 'synth.near',one:0,id:owner.id,exact:true};
     const first = P.list?.length;
     const controlsOn = list => {
       for (const q of list) {
@@ -463,9 +464,12 @@ function make(rackId, patch) {
         send(P,tray); controlsOn(keyShelf);
         if (!far && px > 10 && keyShelf.length && parts[shelfInk].i.length) P.part(shelfInk,'paper',ivory,{});
         if (far) send(P,printedKeys);
-        else for (const k of active) {
-          const v = clip(read(state.keys,k.n) || 0), roll = v*.048;
-          P.part(box,'enamel',k.colour,{x:k.x,y:k.y-roll*k.d/2,z:k.z,roll,size:[k.w,k.h,k.d]});
+        else for (let i=0; i<active.length; i++) {
+          const k = active[i], pose = k.pose;
+          pose.roll = clip(read(state.keys,k.n) || 0)*.048;
+          pose.y = k.y-pose.roll*k.d/2;
+          if (P.joint) P.joint(box,'enamel',k.colour,pose);
+          else P.part(box,'enamel',k.colour,pose);
         }
       });
       if (owner && P.list) for (let i = first; i < P.list.length; ++i) if (P.list[i][6] === owner) P.list[i][6] = group;

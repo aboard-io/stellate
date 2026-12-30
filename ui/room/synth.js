@@ -179,8 +179,20 @@ function also(P, e, v, alive) {
 }
 /** the keys that are down, whoever plays them: a finger, the song, a keyboard. Each goes down and comes up in its time */
 function down(l, t, who) {
-  const held = [...(root.S88.status?.heldNotes?.[who] || []), ...(fingers.get(t.slot) || [])], go = 1 - Math.exp(-(t.dt || 0) * 45);
-  for (const n of held) if (!l.down.has(n)) l.down.set(n, 0); for (const [n, v] of l.down) { const to = held.includes(n) ? 1 : 0, x = v + (to - v) * go; if (!to && x < 0.02) l.down.delete(n); else { l.down.set(n, x); if (Math.abs(to - x) > 0.01) wake(); } } return l.down;
+  const held = root.S88.status?.heldNotes?.[who], hand = fingers.get(t.slot);
+  const go = 1 - Math.exp(-(t.dt || 0) * 45);
+  if (held) for (const n of held) if (!l.down.has(n)) l.down.set(n,0);
+  if (hand) for (const n of hand) if (!l.down.has(n)) l.down.set(n,0);
+  for (const n of l.down.keys()) {
+    const to = held?.includes(n) || hand?.has(n) ? 1 : 0;
+    const v = l.down.get(n), x = v + (to-v)*go;
+    if (!to && x < .02) l.down.delete(n);
+    else {
+      l.down.set(n,x);
+      if (Math.abs(to-x) > .01) wake();
+    }
+  }
+  return l.down;
 }
 /** the loudspeaker: a closed box of its own, whose cone goes as the engine says */
 function speaker(P, t) {
